@@ -64,6 +64,137 @@ enum DefenseCallResponseClearGuard {
         return indices
     }
 
+    private static func buildPhraseAttackEvents(
+        phrase: DefensePhraseDefinition,
+        stage: DefenseStageDefinition,
+        repeats: Int,
+        mode: TimingMode,
+        barSec: Double,
+        eighthSec: Double
+    ) -> [AttackEvent] {
+        let pBars = DefenseCallResponseTier.resolvePhraseBars(phrase, stagePhraseBars: stage.phraseBars)
+        let phraseSec = Double(pBars) * barSec
+        let attacks = DefenseCallResponseTier.countPhraseAttacks(phrase, attackTrigger: stage.attackTrigger)
+        let measures = max(1, phrase.chords.count)
+        let offsets = buildPhraseOffsets(
+            attacks: attacks,
+            phraseSec: phraseSec,
+            eighthSec: eighthSec,
+            mode: mode
+        )
+        let measureEnds = buildMeasureEndIndices(attackCount: offsets.count, measureCount: measures)
+        var events: [AttackEvent] = []
+        events.reserveCapacity(repeats * offsets.count)
+        for rep in 0..<repeats {
+            let baseT = Double(rep) * phraseSec
+            for (ni, offset) in offsets.enumerated() {
+                events.append(AttackEvent(timeSec: baseT + offset, isMeasureEnd: measureEnds.contains(ni)))
+            }
+        }
+        return events
+    }
+
+    private static func runNonCallResponseDryRun(
+        stage: DefenseStageDefinition,
+        phrases: [DefensePhraseDefinition],
+        difficulty: DefenseDifficultyDefinition,
+        targetKills: Int,
+        mode: TimingMode,
+        endless: Bool,
+        accelCap: DefenseCallResponseTier.EndlessAccelCap?
+    ) -> DryRunResult {
+        guard !phrases.isEmpty, targetKills > 0 else {
+            return DryRunResult(cleared: false, playerHp: 0)
+        }
+
+        let bpm = max(1, stage.bpm)
+        let beatsPerBar = max(1, stage.beatsPerBar)
+        let barSec = (60 / bpm) * Double(beatsPerBar)
+        let eighthSec = 30 / bpm
+        let spEligible = stage.attackTrigger == .note && stage.playStyle != .chordVoicing
+
+        var runtime = DefenseRuntimeState(
+            playerHp: stage.playerHp,
+            surviveSeconds: TimeInterval(stage.surviveSeconds),
+            maxEnemies: difficulty.maxEnemies,
+            practiceMode: false,
+            tutorial: nil,
+            attackTrigger: stage.attackTrigger
+        )
+        runtime.callResponseActive = false
+        runtime.endlessPromptEnabled = false
+        if endless {
+            runtime.endlessMode = true
+            runtime.waveIndex = DefenseCallResponseCombat.endlessWaveIndex
+            runtime.waveSpawnCount = 0
+            runtime.targetEnemiesDefeated = 1
+            if let accelCap {
+                applyEndlessAccel(runtime: &runtime, cap: accelCap)
+            }
+        } else {
+            runtime.targetEnemiesDefeated = targetKills
+        }
+        runtime.spawnTimerSec = difficulty.spawnIntervalSec * 0.8
+        runtime.enemyBehavior = .approach
+
+        var phraseIdx = 0
+        let simLimit = endless ? endlessSurvivalSimSec : maxResponseSimSec
+        var totalSimSec = 0.0
+        var hpAtSteadyStart: Int?
+
+        while runtime.result == .playing, totalSimSec < simLimit {
+            let phrase = phrases[phraseIdx % phrases.count]
+            phraseIdx += 1
+            let reqCount = max(1, phrase.requiredCompletionCount ?? stage.requiredCompletionCount)
+            let events = buildPhraseAttackEvents(
+                phrase: phrase,
+                stage: stage,
+                repeats: reqCount,
+                mode: mode,
+                barSec: barSec,
+                eighthSec: eighthSec
+            )
+            let windowDur = (events.last?.timeSec ?? 0) + dryRunDtSec
+
+            var eventIndex = 0
+            var localT = 0.0
+            while localT < windowDur, runtime.result == .playing, totalSimSec < simLimit {
+                let step = min(dryRunDtSec, windowDur - localT)
+                localT += step
+                totalSimSec += step
+                runtime.endlessElapsedSec += step
+                if endless, let accelCap {
+                    applyEndlessAccel(runtime: &runtime, cap: accelCap)
+                    if totalSimSec >= endlessSurvivalSimSec - endlessSurvivalSteadySec, hpAtSteadyStart == nil {
+                        hpAtSteadyStart = runtime.playerHp
+                    }
+                    if let steadyHp = hpAtSteadyStart, runtime.playerHp < steadyHp {
+                        return DryRunResult(cleared: false, playerHp: runtime.playerHp)
+                    }
+                }
+
+                while eventIndex < events.count, events[eventIndex].timeSec <= localT + 1e-9 {
+                    _ = DefenseGameLoop.performSlash(runtime: &runtime, difficulty: difficulty)
+                    if runtime.result != .playing { break }
+                    if spEligible, events[eventIndex].isMeasureEnd {
+                        _ = DefenseGameLoop.chargeSp(runtime: &runtime)
+                    }
+                    eventIndex += 1
+                }
+                if runtime.result != .playing { break }
+                DefenseGameLoop.tick(runtime: &runtime, difficulty: difficulty, deltaTime: step)
+            }
+        }
+
+        if endless {
+            guard runtime.result == .playing, let steadyHp = hpAtSteadyStart else {
+                return DryRunResult(cleared: false, playerHp: runtime.playerHp)
+            }
+            return DryRunResult(cleared: runtime.playerHp >= steadyHp, playerHp: runtime.playerHp)
+        }
+        return DryRunResult(cleared: runtime.result == .clear, playerHp: runtime.playerHp)
+    }
+
     private static func runDryRun(
         stage: DefenseStageDefinition,
         phrases: [DefensePhraseDefinition],
@@ -73,6 +204,17 @@ enum DefenseCallResponseClearGuard {
     ) -> DryRunResult {
         guard !phrases.isEmpty, targetKills > 0 else {
             return DryRunResult(cleared: false, playerHp: 0)
+        }
+        if DefenseCallResponse.config(for: stage) == nil {
+            return runNonCallResponseDryRun(
+                stage: stage,
+                phrases: phrases,
+                difficulty: difficulty,
+                targetKills: targetKills,
+                mode: mode,
+                endless: false,
+                accelCap: nil
+            )
         }
 
         let bpm = max(1, stage.bpm)
@@ -188,6 +330,28 @@ enum DefenseCallResponseClearGuard {
         mode: TimingMode
     ) -> Bool {
         guard !phrases.isEmpty else { return false }
+        if DefenseCallResponse.config(for: stage) == nil {
+            let front = runNonCallResponseDryRun(
+                stage: stage,
+                phrases: phrases,
+                difficulty: difficulty,
+                targetKills: 1,
+                mode: mode,
+                endless: true,
+                accelCap: cap
+            )
+            guard front.cleared else { return false }
+            let back = runNonCallResponseDryRun(
+                stage: stage,
+                phrases: phrases,
+                difficulty: difficulty,
+                targetKills: 1,
+                mode: .back,
+                endless: true,
+                accelCap: cap
+            )
+            return back.cleared
+        }
 
         let bpm = max(1, stage.bpm)
         let beatsPerBar = max(1, stage.beatsPerBar)

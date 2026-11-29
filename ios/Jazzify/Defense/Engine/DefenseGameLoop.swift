@@ -373,7 +373,7 @@ enum DefenseGameLoop {
             if isEnemyKillClearMode(runtime),
                !runtime.endlessMode,
                runtime.enemiesDefeated >= runtime.targetEnemiesDefeated {
-                if runtime.callResponseActive, runtime.endlessPromptEnabled {
+                if runtime.endlessPromptEnabled {
                     runtime.awaitingEndlessChoice = true
                 } else {
                     runtime.result = .clear

@@ -559,7 +559,8 @@ final class SupabaseService: Sendable {
                     title,
                     title_en,
                     survive_seconds,
-                    difficulty_level
+                    difficulty_level,
+                    call_response_laps
                 ),
                 training:trainings (
                     id,
@@ -848,6 +849,75 @@ final class SupabaseService: Sendable {
                 bestStarRank: row.best_star_rank,
                 bestEndlessEnemiesDefeated: row.best_endless_enemies_defeated,
                 clearCount: row.clear_count
+            )
+        }
+    }
+
+    func recordDefenseStageClearV2(
+        stageId: UUID,
+        starRank: Int,
+        surviveSec: Int,
+        enemiesDefeated: Int
+    ) async throws -> RecordDefenseStageClearV2Result {
+        struct Params: Encodable {
+            let p_stage_id: UUID
+            let p_star_rank: Int
+            let p_survive_sec: Int
+            let p_enemies_defeated: Int
+        }
+        struct Payload: Decodable {
+            let is_first_clear: Bool?
+            let record_id: String?
+            let stage_id: UUID?
+            let error: String?
+        }
+        let payload: Payload = try await client
+            .rpc(
+                "rpc_record_defense_stage_clear_v2",
+                params: Params(
+                    p_stage_id: stageId,
+                    p_star_rank: starRank,
+                    p_survive_sec: surviveSec,
+                    p_enemies_defeated: enemiesDefeated
+                )
+            )
+            .execute()
+            .value
+        if let error = payload.error {
+            return RecordDefenseStageClearV2Result(
+                isFirstClear: false,
+                recordId: nil,
+                stageId: nil,
+                error: error
+            )
+        }
+        return RecordDefenseStageClearV2Result(
+            isFirstClear: payload.is_first_clear ?? false,
+            recordId: payload.record_id,
+            stageId: payload.stage_id,
+            error: nil
+        )
+    }
+
+    func fetchDefenseStageClears(stageIds: [UUID]) async throws -> [DefenseStageClearSummary] {
+        guard let userId = try await currentUserId(), !stageIds.isEmpty else { return [] }
+        struct Row: Decodable {
+            let stage_id: UUID
+            let best_star_rank: Int?
+            let best_endless_enemies_defeated: Int?
+        }
+        let rows: [Row] = try await client
+            .from("defense_stage_clears")
+            .select("stage_id, best_star_rank, best_endless_enemies_defeated")
+            .eq("user_id", value: userId.uuidString)
+            .in("stage_id", values: stageIds.map(\.uuidString))
+            .execute()
+            .value
+        return rows.map { row in
+            DefenseStageClearSummary(
+                stageId: row.stage_id,
+                bestStarRank: row.best_star_rank,
+                bestEndlessEnemiesDefeated: row.best_endless_enemies_defeated
             )
         }
     }

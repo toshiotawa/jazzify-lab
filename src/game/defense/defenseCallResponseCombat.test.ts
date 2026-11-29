@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   applyDefenseCallResponseDifficulty,
   computeDefenseCallResponseClearTarget,
+  computeDefenseEffectiveLaps,
   countDefensePhraseNotes,
   DEFENSE_MIN_CLEAR_NOTES,
   resolveDefenseCallResponseEnemySpeedPx,
@@ -140,12 +141,44 @@ describe('computeDefenseCallResponseClearTarget', () => {
     }
   });
 
-  it('returns null when call-response disabled', () => {
-    expect(computeDefenseCallResponseClearTarget(
-      { ...crStage, callResponseBars: null },
-      [makePhrase(6)],
+  it('returns positive kill target for non call-response stages', () => {
+    const nonCrStage = {
+      ...crStage,
+      callResponseBars: null,
+      callResponseResponseBars: null,
+      callResponseLaps: 2,
+    };
+    const target = computeDefenseCallResponseClearTarget(
+      nonCrStage,
+      [makePhrase(6), makePhrase(6)],
       lv5Difficulty,
-    )).toBeNull();
+    );
+    expect(target).not.toBeNull();
+    expect(target).toBeGreaterThan(0);
+  });
+
+  it('chord_voicing treats 12 keys as one lap', () => {
+    const cvStage = {
+      ...crStage,
+      callResponseBars: null,
+      playStyle: 'chord_voicing' as const,
+      attackTrigger: 'measure' as const,
+      callResponseLaps: 1,
+    };
+    const laps = computeDefenseEffectiveLaps(cvStage, [makePhrase(4, 1, 1)]);
+    expect(laps).not.toBeNull();
+    expect(laps?.notesPerLap).toBe(48);
+    expect(laps?.laps).toBe(1);
+  });
+
+  it('raises laps to satisfy DEFENSE_MIN_CLEAR_NOTES', () => {
+    const shortStage = {
+      ...crStage,
+      callResponseBars: null,
+      callResponseLaps: 1,
+    };
+    const laps = computeDefenseEffectiveLaps(shortStage, [makePhrase(6)]);
+    expect(laps?.laps).toBeGreaterThanOrEqual(2);
   });
 });
 

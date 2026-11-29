@@ -51,6 +51,9 @@ describe('DefenseRunPrepPanel', () => {
     );
 
     expect(screen.getByText('テストステージ')).toBeInTheDocument();
+    expect(screen.getByText(/Lv\.3/)).toBeInTheDocument();
+    expect(screen.getByText(/HP 5/)).toBeInTheDocument();
+    expect(screen.queryByText(/60s/)).not.toBeInTheDocument();
     expect(screen.queryByText(/譜面の音を順番に演奏すると/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '練習' }));
     fireEvent.click(screen.getByRole('button', { name: '本番' }));

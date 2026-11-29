@@ -19,6 +19,7 @@ interface DefenseResultProps {
   readonly enteredEndless?: boolean;
   readonly improvedEndlessBest?: boolean;
   readonly skipStageClearPersist?: boolean;
+  readonly backLabel?: string;
   readonly isEnglishCopy: boolean;
   readonly onRetry: () => void;
   readonly onBack: () => void;
@@ -37,6 +38,7 @@ export const DefenseResult: React.FC<DefenseResultProps> = ({
   enteredEndless,
   improvedEndlessBest,
   skipStageClearPersist = false,
+  backLabel,
   isEnglishCopy,
   onRetry,
   onBack,
@@ -136,7 +138,7 @@ export const DefenseResult: React.FC<DefenseResultProps> = ({
             className="rounded-lg bg-indigo-600 px-4 py-2 text-sm text-white hover:bg-indigo-500"
             onClick={onBack}
           >
-            {isEnglishCopy ? 'Back to map' : 'マップに戻る'}
+            {backLabel ?? (isEnglishCopy ? 'Back to map' : 'マップに戻る')}
           </button>
         </div>
       </div>

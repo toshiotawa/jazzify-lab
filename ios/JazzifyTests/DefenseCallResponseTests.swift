@@ -403,6 +403,217 @@ final class DefenseCallResponseTests: XCTestCase {
         XCTAssertEqual(runtime.enemiesDefeated, 2)
     }
 
+    func testResolveEffectiveDifficultyUnifyAt154ForNonCallResponse() {
+        var stage = crStage()
+        stage = DefenseStageDefinition(
+            id: stage.id,
+            slug: stage.slug,
+            stageNumber: stage.stageNumber,
+            title: stage.title,
+            titleEn: stage.titleEn,
+            bpm: stage.bpm,
+            beatsPerBar: stage.beatsPerBar,
+            audioRegistrationMode: stage.audioRegistrationMode,
+            audioUrl: stage.audioUrl,
+            melodyAudioUrl: stage.melodyAudioUrl,
+            progressionBars: stage.progressionBars,
+            phraseBars: stage.phraseBars,
+            audioLoopBars: nil,
+            callResponseBars: nil,
+            callResponseResponseBars: nil,
+            callResponseLaps: 1,
+            staffLayout: stage.staffLayout,
+            attackTrigger: stage.attackTrigger,
+            keyFifths: stage.keyFifths,
+            requiredCompletionCount: stage.requiredCompletionCount,
+            difficultyLevel: stage.difficultyLevel,
+            surviveSeconds: stage.surviveSeconds,
+            playerHp: stage.playerHp,
+            productionStaffHintMode: stage.productionStaffHintMode,
+            productionKeyboardHintMode: stage.productionKeyboardHintMode,
+            playStyle: stage.playStyle,
+            voicingKeyMode: stage.voicingKeyMode,
+            voicingLowestKey: stage.voicingLowestKey,
+            voicingStartKey: stage.voicingStartKey,
+            voicingMinLowestNote: stage.voicingMinLowestNote,
+            playRootOnChordChange: stage.playRootOnChordChange,
+            phrases: stage.phrases,
+            progressionChords: stage.progressionChords
+        )
+        XCTAssertNil(DefenseCallResponse.config(for: stage))
+        let legacyDiff = DefenseDifficultyDefinition(
+            level: 5,
+            enemyHp: 3,
+            spawnIntervalSec: 2,
+            maxEnemies: 6,
+            enemySpeedPxPerSec: 64,
+            enemyDamage: 2,
+            attackIntervalSec: 2,
+            attackRangePx: 52
+        )
+        let unified = DefenseCallResponseCombat.resolveEffectiveDifficulty(
+            stage: stage,
+            phrases: stage.phrases,
+            fetchedDifficulty: legacyDiff,
+            marketingVersion: "1.5.4"
+        )
+        XCTAssertTrue(unified.usesTierPath)
+    }
+
+    func testClearTargetWithoutCallResponseConfig() {
+        let stage = DefenseStageDefinition(
+            id: "legacy",
+            slug: "legacy",
+            stageNumber: 1,
+            title: "Legacy",
+            titleEn: "Legacy",
+            bpm: 120,
+            beatsPerBar: 4,
+            audioRegistrationMode: .perPhrase,
+            audioUrl: nil,
+            melodyAudioUrl: nil,
+            progressionBars: nil,
+            phraseBars: 4,
+            audioLoopBars: nil,
+            callResponseBars: nil,
+            callResponseResponseBars: nil,
+            callResponseLaps: 1,
+            staffLayout: .treble,
+            attackTrigger: .note,
+            keyFifths: 0,
+            requiredCompletionCount: 1,
+            difficultyLevel: 3,
+            surviveSeconds: 120,
+            playerHp: 16,
+            productionStaffHintMode: "always",
+            productionKeyboardHintMode: "always",
+            playStyle: .phrase,
+            voicingKeyMode: nil,
+            voicingLowestKey: nil,
+            voicingStartKey: nil,
+            voicingMinLowestNote: nil,
+            playRootOnChordChange: false,
+            phrases: [
+                DefensePhraseDefinition(
+                    id: "p1",
+                    orderIndex: 0,
+                    title: "p",
+                    audioUrl: "",
+                    loopStartMeasure: nil,
+                    loopEndMeasure: nil,
+                    keyFifths: nil,
+                    requiredCompletionCount: nil,
+                    chords: [
+                        SurvivalPhraseChord(
+                            id: "c",
+                            orderIndex: 0,
+                            chordName: "C",
+                            measureNumber: 1,
+                            notes: (0..<10).map { idx in
+                                SurvivalPhraseChordNote(
+                                    orderIndex: idx,
+                                    pitchMidi: 60 + idx,
+                                    pitchClass: idx % 12,
+                                    noteName: "C4",
+                                    staff: 1,
+                                    stepIndex: idx,
+                                    staffChordName: nil
+                                )
+                            }
+                        )
+                    ]
+                )
+            ],
+            progressionChords: []
+        )
+        let difficulty = DefenseDifficultyDefinition(
+            level: 3,
+            enemyHp: 3,
+            spawnIntervalSec: 2,
+            maxEnemies: 6,
+            enemySpeedPxPerSec: 64,
+            enemyDamage: 2,
+            attackIntervalSec: 2,
+            attackRangePx: 52
+        )
+        let target = DefenseCallResponseCombat.clearTarget(
+            stage: stage,
+            phrases: stage.phrases,
+            difficulty: difficulty
+        )
+        XCTAssertNotNil(target)
+    }
+
+    func testEffectiveLapsChordVoicingUsesTwelveKeys() {
+        let phrase = DefensePhraseDefinition(
+            id: "cv",
+            orderIndex: 0,
+            title: "cv",
+            audioUrl: "",
+            loopStartMeasure: nil,
+            loopEndMeasure: nil,
+            keyFifths: nil,
+            requiredCompletionCount: 1,
+            chords: [
+                SurvivalPhraseChord(
+                    id: "c",
+                    orderIndex: 0,
+                    chordName: "Dm7",
+                    measureNumber: 1,
+                    notes: (0..<4).map { idx in
+                        SurvivalPhraseChordNote(
+                            orderIndex: idx,
+                            pitchMidi: 60 + idx,
+                            pitchClass: idx % 12,
+                            noteName: "C4",
+                            staff: 1,
+                            stepIndex: idx,
+                            staffChordName: nil
+                        )
+                    }
+                )
+            ]
+        )
+        let stage = DefenseStageDefinition(
+            id: "cv-stage",
+            slug: "cv",
+            stageNumber: 1,
+            title: "CV",
+            titleEn: "CV",
+            bpm: 120,
+            beatsPerBar: 4,
+            audioRegistrationMode: .perPhrase,
+            audioUrl: nil,
+            melodyAudioUrl: nil,
+            progressionBars: nil,
+            phraseBars: 1,
+            audioLoopBars: nil,
+            callResponseBars: nil,
+            callResponseResponseBars: nil,
+            callResponseLaps: 2,
+            staffLayout: .treble,
+            attackTrigger: .note,
+            keyFifths: 0,
+            requiredCompletionCount: 1,
+            difficultyLevel: 3,
+            surviveSeconds: 120,
+            playerHp: 16,
+            productionStaffHintMode: "always",
+            productionKeyboardHintMode: "always",
+            playStyle: .chordVoicing,
+            voicingKeyMode: .order,
+            voicingLowestKey: nil,
+            voicingStartKey: "C",
+            voicingMinLowestNote: nil,
+            playRootOnChordChange: false,
+            phrases: [phrase],
+            progressionChords: []
+        )
+        let laps = DefenseCallResponseCombat.effectiveLaps(stage: stage, phrases: stage.phrases)
+        XCTAssertEqual(laps?.notesPerLap, 4 * TrainingTwoHandVoicingTables.allMajorKeys.count)
+        XCTAssertEqual(laps?.laps, 2)
+    }
+
     func testResolveEffectiveDifficultyGatedByMarketingVersion() {
         let stage = crStage()
         let legacyDiff = DefenseDifficultyDefinition(

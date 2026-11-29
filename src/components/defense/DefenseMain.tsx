@@ -8,12 +8,15 @@ import { DefenseGameScreen } from '@/components/defense/DefenseGameScreen';
 import { DefenseRunPrepPanel } from '@/components/defense/DefenseRunPrepPanel';
 import GameHeader from '@/components/ui/GameHeader';
 import LoadingScreen from '@/components/ui/LoadingScreen';
+import { resolveDefenseCallResponseGuardedDifficulty } from '@/game/defense/defenseCallResponseCombat';
+import { clampDefenseCallResponseTierLevel } from '@/game/defense/defenseCallResponseTier';
 import type { DefenseDifficulty, DefenseStage } from '@/game/defense/defenseTypes';
 import { unlockDefenseBackingAudioContext } from '@/game/defense/defenseBackingDeck';
 import { getWindow } from '@/platform';
 import {
-  fetchDefenseDifficultyLevel,
+  fetchDefenseStageClearSummary,
   fetchDefenseStageDetail,
+  type DefenseStageClearSummary,
 } from '@/platform/supabaseDefense';
 import { updateLessonRequirementProgress } from '@/platform/supabaseLessonRequirements';
 import { useAuthStore } from '@/stores/authStore';
@@ -45,6 +48,7 @@ const parseClearConditions = (raw: string | null): ClearConditions => {
 interface LoadedStage {
   readonly stage: DefenseStage;
   readonly difficulty: DefenseDifficulty;
+  readonly clearSummary: DefenseStageClearSummary | null;
 }
 
 interface ActiveSession {
@@ -98,16 +102,18 @@ const DefenseMain: React.FC = () => {
           setError(isEnglishCopy ? 'Defense stage could not be loaded.' : 'ディフェンスステージを読み込めませんでした。');
           return;
         }
-        const difficulty = await fetchDefenseDifficultyLevel(
-          detail.difficultyLevel,
-          detail.attackTrigger,
-        );
+        const tierLevel = clampDefenseCallResponseTierLevel(detail.difficultyLevel);
+        const difficulty = resolveDefenseCallResponseGuardedDifficulty(detail, detail.phrases, {
+          tierLevel,
+          bpm: detail.bpm,
+          beatsPerBar: detail.beatsPerBar,
+          phraseBars: detail.phraseBars,
+          attackTrigger: detail.attackTrigger,
+          phrases: detail.phrases,
+        });
+        const clearSummary = await fetchDefenseStageClearSummary(stageId);
         if (cancelled) return;
-        if (!difficulty) {
-          setError(isEnglishCopy ? 'Difficulty preset is missing.' : '難易度データが見つかりません。');
-          return;
-        }
-        setLoaded({ stage: detail, difficulty });
+        setLoaded({ stage: detail, difficulty, clearSummary });
       } catch {
         if (!cancelled) {
           setError(isEnglishCopy ? 'Failed to load stage.' : 'ステージ取得に失敗しました。');
@@ -180,6 +186,9 @@ const DefenseMain: React.FC = () => {
         onRetry={handleRetry}
         onApplyPracticeModeAndRestart={startSession}
         onClear={handleLessonClear}
+        onResultBack={handleBackToLesson}
+        resultBackLabel={isEnglishCopy ? 'Back to quest' : 'クエストに戻る'}
+        useCallResponseTierRecording
       />
     );
   }
@@ -200,6 +209,8 @@ const DefenseMain: React.FC = () => {
             <DefenseRunPrepPanel
               stage={loaded.stage}
               isEnglishCopy={isEnglishCopy}
+              bestStarRank={loaded.clearSummary?.bestStarRank ?? null}
+              bestEndlessEnemiesDefeated={loaded.clearSummary?.bestEndlessEnemiesDefeated ?? null}
               onStartPractice={() => startSession(true)}
               onStartPerformance={() => startSession(false)}
             />

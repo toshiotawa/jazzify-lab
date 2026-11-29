@@ -110,6 +110,19 @@ struct RecordDefenseClearV2Result: Sendable {
     let error: String?
 }
 
+struct RecordDefenseStageClearV2Result: Sendable {
+    let isFirstClear: Bool
+    let recordId: String?
+    let stageId: UUID?
+    let error: String?
+}
+
+struct DefenseStageClearSummary: Sendable, Equatable {
+    let stageId: UUID
+    let bestStarRank: Int?
+    let bestEndlessEnemiesDefeated: Int?
+}
+
 struct FinalizeDefenseEndlessRecordResult: Sendable {
     let recordId: String
     let nodeId: UUID
@@ -198,9 +211,14 @@ enum CodeRunRankCalculator {
 
 enum PlayMapDefenseStageResolve {
     static let callResponseMinMarketingVersion = "1.5.2"
+    static let defenseLessonUnifyMinMarketingVersion = "1.5.4"
 
     static func appSupportsCallResponsePlayMapStages(marketingVersion: String) -> Bool {
         marketingVersionCompare(marketingVersion, isAtLeast: callResponseMinMarketingVersion)
+    }
+
+    static func appSupportsDefenseLessonUnify(marketingVersion: String) -> Bool {
+        marketingVersionCompare(marketingVersion, isAtLeast: defenseLessonUnifyMinMarketingVersion)
     }
 
     static func resolvedDefenseStageId(

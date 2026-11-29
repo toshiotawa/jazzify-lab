@@ -623,9 +623,13 @@ struct DefenseDescentView: View {
     }
 
     private func usesCallResponseTierRecording(for session: StageLaunchSession) -> Bool {
-        usesCallResponsePlayMap
+        guard !session.practiceMode else { return false }
+        let marketingVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+        if PlayMapDefenseStageResolve.appSupportsDefenseLessonUnify(marketingVersion: marketingVersion) {
+            return true
+        }
+        return usesCallResponsePlayMap
             && DefenseCallResponse.config(for: session.stage) != nil
-            && !session.practiceMode
     }
 
     private func handlePlayMapClear(session: StageLaunchSession, usesTierRecording: Bool) async {

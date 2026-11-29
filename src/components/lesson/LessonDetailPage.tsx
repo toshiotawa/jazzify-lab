@@ -1586,17 +1586,19 @@ const LessonDetailPage: React.FC = () => {
                         {/* ディフェンス */}
                         {isDefense && (() => {
                           const ds = req.defense_stage as DefenseStageRow | undefined | null;
-                          const surviveSec = ds?.survive_seconds ?? 120;
+                          const tierLevel = ds?.difficulty_level != null
+                            ? Math.min(5, Math.max(1, ds.difficulty_level))
+                            : null;
                           return (
                             <div className="mb-3 text-sm">
                               <div className="text-gray-400 text-xs mt-1">
                                 {isEnglishCopy ? 'Task type: Defense' : '課題タイプ: ディフェンス'}
-                                {ds?.difficulty_level ? ` (Lv.${ds.difficulty_level})` : ''}
+                                {tierLevel != null ? ` (Lv.${tierLevel})` : ''}
                               </div>
                               <div className="text-gray-400 text-xs mt-1">
                                 {isEnglishCopy
-                                  ? `Clear: survive ${surviveSec}s (performance mode)`
-                                  : `クリア条件: 本番モードで${surviveSec}秒生存`}
+                                  ? 'Clear: complete the stage in performance mode'
+                                  : 'クリア条件: 本番モードでクリア'}
                               </div>
                             </div>
                           );

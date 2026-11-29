@@ -360,7 +360,7 @@ final class DefenseGameSession: ObservableObject {
         lastCallResponseLoopIndex = 0
 
         let killClearTarget: Int
-        if !practiceMode, tutorialOptions == nil, callResponseConfig != nil {
+        if !practiceMode, tutorialOptions == nil, usesCallResponseTierPath {
             killClearTarget = DefenseCallResponseCombat.clearTarget(
                 stage: stage,
                 phrases: activePhrases,
@@ -373,10 +373,8 @@ final class DefenseGameSession: ObservableObject {
         runtime.enemiesDefeated = 0
         runtime.callResponseActive = callResponseConfig != nil && tutorialOptions == nil
         runtime.endlessPromptEnabled = usesCallResponseTierPath
-            && callResponseConfig != nil
             && !practiceMode
             && tutorialOptions == nil
-            && playMapNodeId != nil
         runtime.awaitingEndlessChoice = false
         runtime.endlessMode = false
         runtime.endlessElapsedSec = 0
@@ -820,6 +818,17 @@ final class DefenseGameSession: ObservableObject {
 
         if let crConfig = callResponseConfig, !isSharedProgressionStage, !isSeparateTracksStage, !runtime.awaitingEndlessChoice {
             syncCallResponseRuntime(config: crConfig, deltaTime: dt)
+        } else if runtime.endlessMode, !runtime.awaitingEndlessChoice {
+            runtime.endlessElapsedSec += dt
+            let accel: DefenseCallResponseTier.EndlessAccel
+            if let cap = endlessAccelCap {
+                accel = DefenseCallResponseTier.endlessAccel(elapsedSec: runtime.endlessElapsedSec, cap: cap)
+            } else {
+                accel = DefenseCallResponseTier.endlessAccel(elapsedSec: runtime.endlessElapsedSec)
+            }
+            runtime.endlessSpeedMult = accel.speedMult
+            runtime.endlessSpawnMult = accel.spawnMult
+            runtime.endlessHpMult = accel.hpMult
         }
 
         if !runtime.awaitingEndlessChoice {
@@ -944,17 +953,20 @@ final class DefenseGameSession: ObservableObject {
         }
         lastCallResponsePhase = snapshot.phase
 
-        if runtime.endlessMode, snapshot.phase == .response {
-            runtime.endlessElapsedSec += deltaTime
-            let accel: DefenseCallResponseTier.EndlessAccel
-            if let cap = endlessAccelCap {
-                accel = DefenseCallResponseTier.endlessAccel(elapsedSec: runtime.endlessElapsedSec, cap: cap)
-            } else {
-                accel = DefenseCallResponseTier.endlessAccel(elapsedSec: runtime.endlessElapsedSec)
+        if runtime.endlessMode {
+            let inResponse = callResponseConfig == nil || snapshot.phase == .response
+            if inResponse {
+                runtime.endlessElapsedSec += deltaTime
+                let accel: DefenseCallResponseTier.EndlessAccel
+                if let cap = endlessAccelCap {
+                    accel = DefenseCallResponseTier.endlessAccel(elapsedSec: runtime.endlessElapsedSec, cap: cap)
+                } else {
+                    accel = DefenseCallResponseTier.endlessAccel(elapsedSec: runtime.endlessElapsedSec)
+                }
+                runtime.endlessSpeedMult = accel.speedMult
+                runtime.endlessSpawnMult = accel.spawnMult
+                runtime.endlessHpMult = accel.hpMult
             }
-            runtime.endlessSpeedMult = accel.speedMult
-            runtime.endlessSpawnMult = accel.spawnMult
-            runtime.endlessHpMult = accel.hpMult
         }
     }
 
@@ -1046,10 +1058,23 @@ final class DefenseGameSession: ObservableObject {
         surviveSec: Int,
         enemiesDefeated: Int
     ) async -> String? {
-        guard let nodeId = playMapNodeId, usesCallResponseTierPath, !practiceMode else { return nil }
-        guard let result = try? await SupabaseService.shared.recordDefenseClearV2(
-            nodeId: nodeId,
-            stageId: stage.id,
+        guard usesCallResponseTierPath, !practiceMode else { return nil }
+        if let nodeId = playMapNodeId {
+            guard let result = try? await SupabaseService.shared.recordDefenseClearV2(
+                nodeId: nodeId,
+                stageId: stage.id,
+                starRank: starRank,
+                surviveSec: surviveSec,
+                enemiesDefeated: enemiesDefeated
+            ) else { return nil }
+            performanceRecordId = result.recordId
+            return result.recordId
+        }
+        guard let lessonContext,
+              let stageUUID = UUID(uuidString: stage.id)
+        else { return nil }
+        guard let result = try? await SupabaseService.shared.recordDefenseStageClearV2(
+            stageId: stageUUID,
             starRank: starRank,
             surviveSec: surviveSec,
             enemiesDefeated: enemiesDefeated
@@ -1113,7 +1138,17 @@ final class DefenseGameSession: ObservableObject {
                 improvedEndlessBest: improvedEndlessBest
             )
             guard finalResult == .clear, !practiceMode else { return }
-            if usesCallResponseTierPath { return }
+            if usesCallResponseTierPath {
+                if let lessonContext {
+                    _ = try? await SupabaseService.shared.recordEarTrainingLessonProgress(
+                        lessonId: lessonContext.lessonId,
+                        lessonSongId: lessonContext.lessonSongId,
+                        rank: "S",
+                        clearConditions: lessonContext.clearConditions
+                    )
+                }
+                return
+            }
             if let userId = try? await SupabaseService.shared.currentUserId() {
                 _ = try? await SupabaseService.shared.upsertDefenseStageClear(
                     userId: userId,

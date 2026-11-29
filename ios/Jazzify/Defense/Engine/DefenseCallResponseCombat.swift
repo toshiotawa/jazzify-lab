@@ -11,16 +11,16 @@ enum DefenseCallResponseCombat {
         max(1, phrase.chords.count)
     }
 
-    private struct LapTotals {
+    struct EffectiveLaps: Equatable {
         let notesPerLap: Int
         let measuresPerLap: Int
         let laps: Int
     }
 
-    private static func resolveEffectiveLaps(
+    static func effectiveLaps(
         stage: DefenseStageDefinition,
         phrases: [DefensePhraseDefinition]
-    ) -> LapTotals? {
+    ) -> EffectiveLaps? {
         var notesPerLap = 0
         var measuresPerLap = 0
         for phrase in phrases {
@@ -28,11 +28,18 @@ enum DefenseCallResponseCombat {
             notesPerLap += countPhraseNotes(phrase) * req
             measuresPerLap += countPhraseMeasures(phrase) * req
         }
+        if stage.playStyle == .chordVoicing {
+            let keyCount = TrainingTwoHandVoicingTables.allMajorKeys.count
+            notesPerLap *= keyCount
+            measuresPerLap *= keyCount
+        }
         guard notesPerLap > 0 else { return nil }
         let configuredLaps = max(1, stage.callResponseLaps ?? 1)
-        let minLapsForNotes = max(1, Int(ceil(Double(minClearNotes) / Double(notesPerLap))))
+        let minLapsForNotes = stage.playStyle == .chordVoicing
+            ? configuredLaps
+            : max(1, Int(ceil(Double(minClearNotes) / Double(notesPerLap))))
         let laps = max(configuredLaps, minLapsForNotes)
-        return LapTotals(notesPerLap: notesPerLap, measuresPerLap: measuresPerLap, laps: laps)
+        return EffectiveLaps(notesPerLap: notesPerLap, measuresPerLap: measuresPerLap, laps: laps)
     }
 
     private static func waveKillBandStart(targetKills: Int, waveIndex: Int) -> Int {
@@ -93,7 +100,7 @@ enum DefenseCallResponseCombat {
 
     private static func resolveAttackBudget(
         stage: DefenseStageDefinition,
-        totals: LapTotals
+        totals: EffectiveLaps
     ) -> (totalSlashes: Int, totalFireballs: Int) {
         let slashEventsPerLap = stage.attackTrigger == .note ? totals.notesPerLap : totals.measuresPerLap
         let totalSlashes = max(1, slashEventsPerLap * totals.laps)
@@ -109,8 +116,8 @@ enum DefenseCallResponseCombat {
         phrases: [DefensePhraseDefinition],
         difficulty: DefenseDifficultyDefinition
     ) -> Int? {
-        guard DefenseCallResponse.config(for: stage) != nil, !phrases.isEmpty else { return nil }
-        guard let totals = resolveEffectiveLaps(stage: stage, phrases: phrases) else { return nil }
+        guard !phrases.isEmpty else { return nil }
+        guard let totals = effectiveLaps(stage: stage, phrases: phrases) else { return nil }
         let budget = resolveAttackBudget(stage: stage, totals: totals)
         let isWaveScaling = stage.attackTrigger == .note
         var low = 1
@@ -182,13 +189,22 @@ enum DefenseCallResponseCombat {
 
     static let endlessWaveIndex = 3
 
-    /// 1.5.2+ コール＆レスポンスは 5 段ティア＋ガード。それ以前は従来の速度カーブ。
+    /// 1.5.4+ は全ステージで 5 段ティア＋ガード。1.5.2〜1.5.3 は C&R のみ。それ以前は従来の速度カーブ。
     static func resolveEffectiveDifficulty(
         stage: DefenseStageDefinition,
         phrases: [DefensePhraseDefinition],
         fetchedDifficulty: DefenseDifficultyDefinition,
         marketingVersion: String
     ) -> (difficulty: DefenseDifficultyDefinition, usesTierPath: Bool) {
+        if PlayMapDefenseStageResolve.appSupportsDefenseLessonUnify(marketingVersion: marketingVersion) {
+            let tierLevel = DefenseCallResponseTier.clampTierLevel(fetchedDifficulty.level)
+            let guarded = DefenseCallResponseClearGuard.resolveGuardedDifficulty(
+                stage: stage,
+                phrases: phrases,
+                tierLevel: tierLevel
+            )
+            return (guarded, true)
+        }
         guard let crConfig = DefenseCallResponse.config(for: stage) else {
             return (fetchedDifficulty, false)
         }
