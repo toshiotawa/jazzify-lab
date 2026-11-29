@@ -404,12 +404,14 @@ struct DefenseStageSummary: Codable, Identifiable, Sendable {
     let titleEn: String?
     let surviveSeconds: Int?
     let difficultyLevel: Int?
+    let callResponseLaps: Int?
 
     enum CodingKeys: String, CodingKey {
         case id, slug, title
         case titleEn = "title_en"
         case surviveSeconds = "survive_seconds"
         case difficultyLevel = "difficulty_level"
+        case callResponseLaps = "call_response_laps"
     }
 
     func localizedTitle(_ locale: AppLocale) -> String {

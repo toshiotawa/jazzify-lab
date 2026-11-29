@@ -39,6 +39,8 @@ import {
 import {
   finalizeDefenseEndlessRecord,
   recordDefenseClearV2,
+  recordDefenseStageClearV2,
+  upsertDefenseStageClear,
 } from '@/platform/supabaseDefense';
 import { resolveDefenseTutorialAudioUrlForMidis } from '@/game/defense/tutorial/buildDefenseTutorialPhrase';
 import { buildDefenseTutorialStaffDisplay } from '@/game/defense/tutorial/buildDefenseTutorialStaffDisplay';
@@ -166,6 +168,7 @@ interface DefenseGameScreenProps {
   readonly onClear?: (detail?: { readonly isFirstClear?: boolean }) => void;
   readonly playMapNodeId?: string;
   readonly useCallResponseTierRecording?: boolean;
+  readonly resultBackLabel?: string;
   readonly resultNextStepLabel?: string;
   readonly onResultNextStep?: () => void;
   readonly tutorialOptions?: DefenseTutorialOptions | null;
@@ -203,6 +206,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   onClear,
   playMapNodeId,
   useCallResponseTierRecording = false,
+  resultBackLabel,
   resultNextStepLabel,
   onResultNextStep,
   tutorialOptions = null,
@@ -221,7 +225,10 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   const usesProgressionHud = !isChordVoicingStage && (isSharedProgressionStage || isSeparateTracksStage);
   const callResponseConfig = useMemo(() => getDefenseCallResponseConfig(stage), [stage]);
   const effectiveDifficulty = useMemo(() => {
-    if (callResponseConfig == null || useCallResponseTierRecording) {
+    if (useCallResponseTierRecording) {
+      return difficulty;
+    }
+    if (callResponseConfig == null) {
       return difficulty;
     }
     return applyDefenseCallResponseDifficulty(
@@ -301,13 +308,13 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     return buildTransposedVoicingPhrases(stage, voicingKeyState);
   }, [stage, isChordVoicingStage, voicingKeyState]);
   const endlessAccelCap = useMemo((): DefenseEndlessAccelCap | null => {
-    if (!useCallResponseTierRecording || callResponseConfig == null) {
+    if (!useCallResponseTierRecording || isTutorialSession) {
       return null;
     }
     return resolveDefenseEndlessAccelCap(stage, activePhrases, effectiveDifficulty);
   }, [
     useCallResponseTierRecording,
-    callResponseConfig,
+    isTutorialSession,
     stage,
     activePhrases,
     effectiveDifficulty,
@@ -326,6 +333,9 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const isSettingsOpenRef = useRef(false);
   const profile = useAuthStore((state) => state.profile);
+  const userId = useAuthStore((state) => state.user?.id ?? null);
+  const userIdRef = useRef(userId);
+  userIdRef.current = userId;
   const geoCountry = useGeoStore((state) => state.country);
   const isEnglishCopy = shouldUseEnglishCopy({
     rank: profile?.rank,
@@ -471,14 +481,18 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     lastCallResponsePhaseRef.current = 'call';
     lastCallResponseLoopIndexRef.current = 0;
 
-    const killClearTarget = !practiceMode && !isTutorialSession && callResponseConfig != null
+    const killClearTarget = !practiceMode && !isTutorialSession
+      && (useCallResponseTierRecording || callResponseConfig != null)
       ? computeDefenseCallResponseClearTarget(stage, activePhrases, effectiveDifficulty) ?? 0
       : 0;
     runtimeRef.current.targetEnemiesDefeated = killClearTarget;
     runtimeRef.current.enemiesDefeated = 0;
     runtimeRef.current.callResponseActive = callResponseConfig != null && !isTutorialSession;
     runtimeRef.current.endlessPromptEnabled = Boolean(
-      useCallResponseTierRecording && callResponseConfig != null && !isTutorialSession,
+      useCallResponseTierRecording
+      && !practiceMode
+      && !isTutorialSession
+      && killClearTarget > 0,
     );
     runtimeRef.current.awaitingEndlessChoice = false;
     runtimeRef.current.endlessMode = false;
@@ -506,6 +520,8 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
       spawnTutorialInitialEnemies(runtimeRef.current, effectiveDifficulty);
     } else if (callResponseConfig != null) {
       spawnCallResponseInitialEnemy(runtimeRef.current, effectiveDifficulty);
+    } else if (useCallResponseTierRecording && killClearTarget > 0) {
+      runtimeRef.current.spawnTimerSec = 0;
     }
 
     phaseRef.current = 'playing';
@@ -1387,6 +1403,18 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
               runtime.endlessHpMult = accel.hpMult;
             }
           }
+        } else if (
+          runtime.endlessMode
+          && !runtime.awaitingEndlessChoice
+          && useCallResponseTierRecording
+        ) {
+          runtime.endlessElapsedSec += dt;
+          const accel = endlessAccelCap != null
+            ? computeDefenseEndlessAccelWithCap(runtime.endlessElapsedSec, endlessAccelCap)
+            : computeDefenseEndlessAccel(runtime.endlessElapsedSec);
+          runtime.endlessSpeedMult = accel.speedMult;
+          runtime.endlessSpawnMult = accel.spawnMult;
+          runtime.endlessHpMult = accel.hpMult;
         }
 
         if (!runtime.awaitingEndlessChoice) {
@@ -1398,7 +1426,6 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
           && !clearCommitStartedRef.current
           && !practiceMode
           && useCallResponseTierRecording
-          && playMapNodeId
         ) {
           clearCommitStartedRef.current = true;
           const starRank = computeDefenseStarRank(runtime.playerHp, runtime.playerMaxHp);
@@ -1419,18 +1446,45 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
             }
             defenseBackingDeck.pause();
           }
-          clearCommitPromiseRef.current = recordDefenseClearV2({
-            nodeId: playMapNodeId,
+          const commitPayload = {
             stageId: stage.id,
             starRank,
             surviveSec: Math.floor(runtime.elapsedSec),
             enemiesDefeated: runtime.enemiesDefeated,
-          }).then((result) => {
-            playRecordIdRef.current = result.recordId;
-            onClearRef.current?.({ isFirstClear: result.isFirstClear });
-          }).catch(() => {
-            /* non-fatal */
-          });
+          };
+          clearCommitPromiseRef.current = (async () => {
+            if (playMapNodeId) {
+              try {
+                const result = await recordDefenseClearV2({
+                  ...commitPayload,
+                  nodeId: playMapNodeId,
+                });
+                playRecordIdRef.current = result.recordId;
+                onClearRef.current?.({ isFirstClear: result.isFirstClear });
+              } catch {
+                /* non-fatal */
+              }
+              return;
+            }
+            try {
+              const result = await recordDefenseStageClearV2(commitPayload);
+              if (!result.error) {
+                playRecordIdRef.current = result.recordId;
+              }
+              onClearRef.current?.({ isFirstClear: result.isFirstClear });
+            } catch {
+              const uid = userIdRef.current;
+              if (uid) {
+                await upsertDefenseStageClear(
+                  uid,
+                  stage.id,
+                  commitPayload.surviveSec,
+                  commitPayload.enemiesDefeated,
+                ).catch(() => undefined);
+              }
+              onClearRef.current?.();
+            }
+          })();
         }
 
         if (trackElapsedForHints) {
@@ -1600,6 +1654,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
         enteredEndless={finalStats.enteredEndless}
         improvedEndlessBest={finalStats.improvedEndlessBest}
         skipStageClearPersist={useCallResponseTierRecording}
+        backLabel={resultBackLabel}
         isEnglishCopy={isEnglishCopy}
         onRetry={onRetry}
         onBack={onResultBack ?? onExit}

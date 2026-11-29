@@ -22,13 +22,10 @@ import {
   fetchPlayMapNodes,
   recordPlayMapNodeClear,
 } from '@/platform/supabasePlayMap';
-import {
-  fetchDefenseDifficultyLevel,
-  fetchDefenseStageDetail,
-} from '@/platform/supabaseDefense';
+import { fetchDefenseStageDetail } from '@/platform/supabaseDefense';
 import type { DefenseDifficulty, DefenseStage } from '@/game/defense/defenseTypes';
-import { getDefenseCallResponseConfig } from '@/game/defense/defenseCallResponse';
 import { resolveDefenseCallResponseGuardedDifficulty } from '@/game/defense/defenseCallResponseCombat';
+import { clampDefenseCallResponseTierLevel } from '@/game/defense/defenseCallResponseTier';
 import { resolvePlayMapDefenseDifficultyLevel } from '@/game/defense/playMapDefenseDifficulty';
 import { awardPlayerXp } from '@/platform/supabasePlayerXp';
 import { grantAndToastUserBadges } from '@/utils/badgeToasts';
@@ -192,28 +189,19 @@ const DefenseMapMain: React.FC = () => {
         node.difficultyLevel,
         detail.difficultyLevel,
       );
-      const callResponseConfig = getDefenseCallResponseConfig(detail);
-      const useCallResponseTier = callResponseConfig != null;
-      let difficulty: DefenseDifficulty | null;
-      if (useCallResponseTier) {
-        difficulty = resolveDefenseCallResponseGuardedDifficulty(detail, detail.phrases, {
-          tierLevel: difficultyLevel ?? 3,
-          bpm: detail.bpm,
-          beatsPerBar: detail.beatsPerBar,
-          phraseBars: detail.phraseBars,
-          attackTrigger: detail.attackTrigger,
-          phrases: detail.phrases,
-        });
-      } else {
-        difficulty = await fetchDefenseDifficultyLevel(
-          difficultyLevel,
-          detail.attackTrigger,
-        );
-      }
-      if (!difficulty) return;
+      const tierLevel = clampDefenseCallResponseTierLevel(difficultyLevel ?? detail.difficultyLevel);
+      const useCallResponseTier = true;
+      const difficulty = resolveDefenseCallResponseGuardedDifficulty(detail, detail.phrases, {
+        tierLevel,
+        bpm: detail.bpm,
+        beatsPerBar: detail.beatsPerBar,
+        phraseBars: detail.phraseBars,
+        attackTrigger: detail.attackTrigger,
+        phrases: detail.phrases,
+      });
       setActiveNode(node);
       setLoaded({
-        stage: { ...detail, difficultyLevel },
+        stage: { ...detail, difficultyLevel: tierLevel },
         difficulty,
         useCallResponseTier,
       });

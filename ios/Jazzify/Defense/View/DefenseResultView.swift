@@ -16,6 +16,7 @@ struct DefenseResultView: View {
     let nextStepLabel: String?
     let onNextStep: (() -> Void)?
     let onRetry: () -> Void
+    var backButtonLabel: String? = nil
     let onBackToMap: () -> Void
 
     private var isStageCleared: Bool {
@@ -85,7 +86,10 @@ struct DefenseResultView: View {
                             .buttonStyle(.bordered)
                             .frame(maxWidth: .infinity)
                     }
-                    Button(locale == .ja ? "マップに戻る" : "Back to map", action: onBackToMap)
+                    Button(
+                        backButtonLabel ?? (locale == .ja ? "マップに戻る" : "Back to map"),
+                        action: onBackToMap
+                    )
                         .buttonStyle(.bordered)
                         .frame(maxWidth: .infinity)
                 }

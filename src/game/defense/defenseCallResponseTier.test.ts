@@ -275,6 +275,29 @@ describe('computeDefenseStarRank & endless accel', () => {
     expect(early.speedMult).toBeLessThan(late.speedMult);
   });
 
+  it('non-CR guarded speed and endless cap parity fixture', () => {
+    const nonCrStage = {
+      ...stageBase,
+      callResponseBars: null,
+      callResponseResponseBars: null,
+      callResponseLaps: 2,
+    };
+    const phrases = [makePhrase(6, 2, 2)];
+    const guarded = resolveDefenseCallResponseGuardedDifficulty(nonCrStage, phrases, {
+      tierLevel: 3,
+      bpm: nonCrStage.bpm,
+      beatsPerBar: nonCrStage.beatsPerBar,
+      phraseBars: nonCrStage.phraseBars,
+      attackTrigger: nonCrStage.attackTrigger,
+      phrases,
+    });
+    const cap = resolveDefenseEndlessAccelCap(nonCrStage, phrases, guarded);
+    expect(guarded.enemySpeedPxPerSec).toBeCloseTo(26.480405582923765, 5);
+    expect(cap.maxSpeedMult).toBeCloseTo(1.5525, 3);
+    expect(cap.maxSpawnMult).toBeCloseTo(1.5525, 3);
+    expect(cap.maxHpMult).toBeCloseTo(1.34, 2);
+  });
+
   it('resolveDefenseEndlessAccelCap yields caps that stay within bounds', () => {
     const stageBase: DefenseStage = {
       id: 'cr-1-1',

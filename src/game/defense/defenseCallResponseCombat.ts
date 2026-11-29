@@ -1,7 +1,7 @@
 /**
  * Call-and-response combat helpers: kill clear target, difficulty speed, wave from KO progress.
  */
-import { getDefenseCallResponseConfig } from '@/game/defense/defenseCallResponse';
+import { DEFENSE_MAJOR_KEYS } from '@/game/defense/defenseVoicingKeys';
 import {
   DEFENSE_DAMAGE_UNIT,
   DEFENSE_FIREBALL_DAMAGE_MULT,
@@ -35,16 +35,16 @@ const countDefensePhraseMeasures = (phrase: DefensePhrase): number => (
   Math.max(1, phrase.chords.length)
 );
 
-interface LapTotals {
+export interface DefenseEffectiveLaps {
   readonly notesPerLap: number;
   readonly measuresPerLap: number;
   readonly laps: number;
 }
 
-const resolveEffectiveLaps = (
-  stage: Pick<DefenseStage, 'requiredCompletionCount' | 'callResponseLaps'>,
+export const computeDefenseEffectiveLaps = (
+  stage: Pick<DefenseStage, 'requiredCompletionCount' | 'callResponseLaps' | 'playStyle'>,
   phrases: readonly DefensePhrase[],
-): LapTotals | null => {
+): DefenseEffectiveLaps | null => {
   let notesPerLap = 0;
   let measuresPerLap = 0;
   for (const phrase of phrases) {
@@ -52,11 +52,17 @@ const resolveEffectiveLaps = (
     notesPerLap += countDefensePhraseNotes(phrase) * req;
     measuresPerLap += countDefensePhraseMeasures(phrase) * req;
   }
+  if (stage.playStyle === 'chord_voicing') {
+    notesPerLap *= DEFENSE_MAJOR_KEYS.length;
+    measuresPerLap *= DEFENSE_MAJOR_KEYS.length;
+  }
   if (notesPerLap <= 0) {
     return null;
   }
   const configuredLaps = Math.max(1, stage.callResponseLaps ?? 1);
-  const minLapsForNotes = Math.max(1, Math.ceil(DEFENSE_MIN_CLEAR_NOTES / notesPerLap));
+  const minLapsForNotes = stage.playStyle === 'chord_voicing'
+    ? configuredLaps
+    : Math.max(1, Math.ceil(DEFENSE_MIN_CLEAR_NOTES / notesPerLap));
   const laps = Math.max(configuredLaps, minLapsForNotes);
   return { notesPerLap, measuresPerLap, laps };
 };
@@ -123,7 +129,7 @@ const minSlashHitsForKillCount = (
 const resolveAttackBudget = (
   attackTrigger: DefenseAttackTrigger,
   playStyle: DefensePlayStyle,
-  totals: LapTotals,
+  totals: DefenseEffectiveLaps,
 ): { totalSlashes: number; totalFireballs: number } => {
   const slashEventsPerLap = attackTrigger === 'note'
     ? totals.notesPerLap
@@ -150,10 +156,10 @@ export const computeDefenseCallResponseClearTarget = (
   phrases: readonly DefensePhrase[],
   difficulty: Pick<DefenseDifficulty, 'enemyHp' | 'maxEnemies' | 'enemySpeedPxPerSec' | 'enemyDamage' | 'attackIntervalSec' | 'attackRangePx' | 'level'>,
 ): number | null => {
-  if (getDefenseCallResponseConfig(stage) === null || phrases.length === 0) {
+  if (phrases.length === 0) {
     return null;
   }
-  const totals = resolveEffectiveLaps(stage, phrases);
+  const totals = computeDefenseEffectiveLaps(stage, phrases);
   if (totals === null) {
     return null;
   }

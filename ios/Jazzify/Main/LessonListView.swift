@@ -1257,6 +1257,13 @@ private struct DefenseLessonLaunch: Identifiable {
     let practiceMode: Bool
 }
 
+private struct DefenseLessonResultContext: Identifiable {
+    let id = UUID()
+    let prep: DefensePrepContext
+    let practiceMode: Bool
+    let summary: DefenseFinishSummary
+}
+
 /// トレーニング課題の練習/本番選択用。
 private struct TrainingPrepContext: Identifiable {
     let id = UUID()
@@ -1349,8 +1356,10 @@ struct LessonDetailView: View {
     @State private var balloonRushLessonLaunch: BalloonRushLessonLaunch?
     @State private var videoLessonLaunch: VideoLessonLaunch?
     @State private var defensePrep: DefensePrepContext?
+    @State private var defenseStageClears: [UUID: DefenseStageClearSummary] = [:]
     @State private var inputTutorialLaunch: InputTutorialLessonLaunch?
     @State private var defenseLessonLaunch: DefenseLessonLaunch?
+    @State private var defenseLessonResultContext: DefenseLessonResultContext?
     @State private var trainingPrep: TrainingPrepContext?
     @State private var trainingLessonLaunch: TrainingLessonLaunch?
     @State private var trainingGoalSetLaunch: TrainingGoalSetLaunch?
@@ -1456,6 +1465,7 @@ struct LessonDetailView: View {
             || balloonRushLessonLaunch != nil
             || videoLessonLaunch != nil
             || defenseLessonLaunch != nil
+            || defenseLessonResultContext != nil
             || inputTutorialLaunch != nil
             || trainingLessonLaunch != nil
             || trainingGoalSetLaunch != nil
@@ -1893,6 +1903,30 @@ struct LessonDetailView: View {
                 Button(locale == .ja ? "キャンセル" : "Cancel", role: .cancel) {
                     defensePrep = nil
                 }
+            } message: { prep in
+                Text(defensePrepDialogMessage(for: prep))
+            }
+            .fullScreenCover(item: $defenseLessonResultContext) { context in
+                DefenseResultView(
+                    stageTitle: defenseStageTitle(context.prep.stage),
+                    summary: context.summary,
+                    locale: locale,
+                    nextStepLabel: nil,
+                    onNextStep: nil,
+                    onRetry: {
+                        defenseLessonResultContext = nil
+                        PlayLaunchTiming.begin("DefensePlay")
+                        defenseLessonLaunch = DefenseLessonLaunch(
+                            prep: context.prep,
+                            practiceMode: context.practiceMode
+                        )
+                    },
+                    backButtonLabel: locale == .ja ? "クエストに戻る" : "Back to quest",
+                    onBackToMap: {
+                        defenseLessonResultContext = nil
+                        reloadLessonDetailAfterGame()
+                    }
+                )
             }
             .fullScreenCover(item: $inputTutorialLaunch) { launch in
                 DefenseTutorialView(
@@ -1921,6 +1955,14 @@ struct LessonDetailView: View {
                         defenseLessonLaunch = DefenseLessonLaunch(
                             prep: launch.prep,
                             practiceMode: nextPracticeMode
+                        )
+                    },
+                    onFinished: { summary in
+                        defenseLessonLaunch = nil
+                        defenseLessonResultContext = DefenseLessonResultContext(
+                            prep: launch.prep,
+                            practiceMode: launch.practiceMode,
+                            summary: summary
                         )
                     }
                 )
@@ -2393,20 +2435,10 @@ struct LessonDetailView: View {
             }
 
             if requirement.isDefense == true, let ds = requirement.defenseStage {
-                let taskPrefix = locale == .ja ? "課題タイプ" : "Task type"
-                let clearPrefix = locale == .ja ? "クリア条件" : "Clear"
-                let level = ds.difficultyLevel.map { " (Lv.\($0))" } ?? ""
-                let surviveSec = ds.surviveSeconds ?? 120
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("\(taskPrefix): \(locale == .ja ? "ディフェンス" : "Defense")\(level)")
-                        .font(.caption2)
-                        .foregroundStyle(.gray)
-                    Text("\(clearPrefix): \(locale == .ja ? "本番モードで\(surviveSec)秒生存" : "survive \(surviveSec)s in performance mode")")
-                        .font(.caption2)
-                        .foregroundStyle(.gray)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 2)
+                defenseRequirementInfoView(
+                    stage: ds,
+                    clear: defenseStageClears[ds.id]
+                )
             }
 
             if requirement.isTraining == true, let training = requirement.training {
@@ -2983,6 +3015,16 @@ struct LessonDetailView: View {
             }
 
             detail = fetchedDetail
+            let defenseStageIds = fetchedDetail.lessonSongs.compactMap { song in
+                song.defenseStage?.id ?? song.defenseStageId
+            }
+            if defenseStageIds.isEmpty {
+                defenseStageClears = [:]
+            } else if let rows = try? await SupabaseService.shared.fetchDefenseStageClears(stageIds: defenseStageIds) {
+                defenseStageClears = Dictionary(uniqueKeysWithValues: rows.map { ($0.stageId, $0) })
+            } else {
+                defenseStageClears = [:]
+            }
             prefetchEarTrainingStageDetails(from: fetchedDetail)
             prefetchSurvivalCatalogIfNeeded(from: fetchedDetail)
             videos = rawVideos.filter { $0.isVisible(for: appState.locale) }
@@ -3220,6 +3262,78 @@ struct LessonDetailView: View {
             Text(info.clearCondition)
                 .font(.caption2)
                 .foregroundStyle(.gray)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 2)
+    }
+
+    private func defenseStageTitle(_ stage: DefenseStageDefinition) -> String {
+        if locale == .en {
+            let en = stage.titleEn.trimmingCharacters(in: .whitespacesAndNewlines)
+            return en.isEmpty ? stage.title : en
+        }
+        return stage.title
+    }
+
+    private func defenseDisplayTierLevel(_ level: Int?) -> Int {
+        DefenseCallResponseTier.clampTierLevel(level ?? 1)
+    }
+
+    private func defensePrepDialogMessage(for prep: DefensePrepContext) -> String {
+        let tier = defenseDisplayTierLevel(prep.stage.difficultyLevel)
+        var lines: [String] = [
+            locale == .ja ? "Lv.\(tier)" : "Lv.\(tier)",
+            locale == .ja
+                ? "クリア条件: 本番モードで撃破ノルマを達成"
+                : "Clear: reach the KO quota in performance mode",
+        ]
+        if let stageUUID = UUID(uuidString: prep.stage.id),
+           let row = defenseStageClears[stageUUID] {
+            if let star = row.bestStarRank {
+                let label = locale == .ja
+                    ? "自己ベスト星: \(DefenseCallResponseTier.formatStarRank(star))"
+                    : "Best stars: \(DefenseCallResponseTier.formatStarRank(star))"
+                lines.append(label)
+            }
+            if let endlessBest = row.bestEndlessEnemiesDefeated, endlessBest > 0 {
+                let label = locale == .ja
+                    ? "エンドレス自己ベスト: \(endlessBest) 体"
+                    : "Endless best: \(endlessBest) KOs"
+                lines.append(label)
+            }
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    @ViewBuilder
+    private func defenseRequirementInfoView(
+        stage: DefenseStageSummary,
+        clear: DefenseStageClearSummary?
+    ) -> some View {
+        let taskPrefix = locale == .ja ? "課題タイプ" : "Task type"
+        let clearPrefix = locale == .ja ? "クリア条件" : "Clear"
+        let tier = defenseDisplayTierLevel(stage.difficultyLevel)
+        VStack(alignment: .leading, spacing: 4) {
+            Text("\(taskPrefix): \(locale == .ja ? "ディフェンス" : "Defense") (Lv.\(tier))")
+                .font(.caption2)
+                .foregroundStyle(.gray)
+            Text("\(clearPrefix): \(locale == .ja ? "本番モードで撃破ノルマを達成" : "reach the KO quota in performance mode")")
+                .font(.caption2)
+                .foregroundStyle(.gray)
+            if let star = clear?.bestStarRank {
+                Text(locale == .ja
+                     ? "自己ベスト星: \(DefenseCallResponseTier.formatStarRank(star))"
+                     : "Best stars: \(DefenseCallResponseTier.formatStarRank(star))")
+                    .font(.caption2)
+                    .foregroundStyle(Color.yellow.opacity(0.85))
+            }
+            if let endlessBest = clear?.bestEndlessEnemiesDefeated, endlessBest > 0 {
+                Text(locale == .ja
+                     ? "エンドレス自己ベスト: \(endlessBest) 体"
+                     : "Endless best: \(endlessBest) KOs")
+                    .font(.caption2)
+                    .foregroundStyle(Color.indigo.opacity(0.85))
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 2)

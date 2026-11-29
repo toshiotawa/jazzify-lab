@@ -477,6 +477,86 @@ interface RecordDefenseClearV2Result {
   readonly error?: string;
 }
 
+interface RecordDefenseStageClearV2Result {
+  readonly isFirstClear: boolean;
+  readonly recordId: string | null;
+  readonly stageId: string | null;
+  readonly error?: string;
+}
+
+export async function recordDefenseStageClearV2(params: {
+  readonly stageId: string;
+  readonly starRank: 1 | 2 | 3;
+  readonly surviveSec: number;
+  readonly enemiesDefeated: number;
+}): Promise<RecordDefenseStageClearV2Result> {
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase.rpc('rpc_record_defense_stage_clear_v2', {
+    p_stage_id: params.stageId,
+    p_star_rank: params.starRank,
+    p_survive_sec: params.surviveSec,
+    p_enemies_defeated: params.enemiesDefeated,
+  });
+  if (error) throw error;
+  const payload = data as {
+    is_first_clear?: boolean;
+    record_id?: string;
+    stage_id?: string;
+    error?: string;
+  } | null;
+  if (payload?.error) {
+    return {
+      isFirstClear: false,
+      recordId: null,
+      stageId: null,
+      error: payload.error,
+    };
+  }
+  return {
+    isFirstClear: Boolean(payload?.is_first_clear),
+    recordId: payload?.record_id ?? null,
+    stageId: payload?.stage_id ?? null,
+  };
+}
+
+export interface DefenseStageClearSummary {
+  readonly bestStarRank: 1 | 2 | 3 | null;
+  readonly bestEndlessEnemiesDefeated: number | null;
+}
+
+export async function fetchDefenseStageClearSummary(
+  stageId: string,
+): Promise<DefenseStageClearSummary | null> {
+  const supabase = getSupabaseClient();
+  const { data: auth } = await supabase.auth.getUser();
+  const userId = auth.user?.id;
+  if (!userId) return null;
+
+  const { data, error } = await supabase
+    .from('defense_stage_clears')
+    .select('best_star_rank, best_endless_enemies_defeated')
+    .eq('user_id', userId)
+    .eq('stage_id', stageId)
+    .maybeSingle();
+
+  if (error || !data) return null;
+  const row = data as {
+    best_star_rank?: number | null;
+    best_endless_enemies_defeated?: number | null;
+  };
+  const starRaw = row.best_star_rank;
+  const bestStarRank = starRaw != null && starRaw >= 1 && starRaw <= 3
+    ? (starRaw as 1 | 2 | 3)
+    : null;
+  return {
+    bestStarRank,
+    bestEndlessEnemiesDefeated:
+      typeof row.best_endless_enemies_defeated === 'number'
+        ? row.best_endless_enemies_defeated
+        : null,
+  };
+}
+
 export async function recordDefenseClearV2(params: {
   readonly nodeId: string;
   readonly stageId: string;
@@ -516,7 +596,8 @@ export async function recordDefenseClearV2(params: {
 
 interface FinalizeDefenseEndlessRecordResult {
   readonly recordId: string;
-  readonly nodeId: string;
+  readonly nodeId: string | null;
+  readonly stageId: string | null;
   readonly improvedEndlessBest: boolean;
   readonly enemiesDefeated: number;
   readonly error?: string;
@@ -537,6 +618,7 @@ export async function finalizeDefenseEndlessRecord(params: {
   const payload = data as {
     record_id?: string;
     node_id?: string;
+    stage_id?: string;
     improved_endless_best?: boolean;
     enemies_defeated?: number;
     error?: string;
@@ -544,7 +626,8 @@ export async function finalizeDefenseEndlessRecord(params: {
   if (payload?.error) {
     return {
       recordId: params.recordId,
-      nodeId: '',
+      nodeId: payload?.node_id ?? null,
+      stageId: payload?.stage_id ?? null,
       improvedEndlessBest: false,
       enemiesDefeated: params.enemiesDefeated,
       error: payload.error,
@@ -552,7 +635,8 @@ export async function finalizeDefenseEndlessRecord(params: {
   }
   return {
     recordId: payload?.record_id ?? params.recordId,
-    nodeId: payload?.node_id ?? '',
+    nodeId: payload?.node_id ?? null,
+    stageId: payload?.stage_id ?? null,
     improvedEndlessBest: Boolean(payload?.improved_endless_best),
     enemiesDefeated: Number(payload?.enemies_defeated) || params.enemiesDefeated,
   };

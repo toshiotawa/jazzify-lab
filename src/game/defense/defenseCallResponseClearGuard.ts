@@ -2,6 +2,7 @@
  * Layer-2 deterministic dry-run guard for call-and-response clear safety.
  * Runs once at stage start; not per frame.
  */
+import { getDefenseCallResponseConfig } from '@/game/defense/defenseCallResponse';
 import { computeDefenseCallResponseClearTarget } from '@/game/defense/defenseCallResponseCombat';
 import {
   buildDefenseCallResponseBaseDifficulty,
@@ -113,8 +114,11 @@ const runDryRun = (
   const beatsPerBar = Math.max(1, stage.beatsPerBar);
   const barSec = (60 / bpm) * beatsPerBar;
   const eighthSec = 30 / bpm;
-  const callBars = Math.max(1, stage.callResponseBars ?? 1);
-  const responseBars = Math.max(1, stage.callResponseResponseBars ?? 1);
+  const isCallResponse = getDefenseCallResponseConfig(stage) != null;
+  const callBars = isCallResponse ? Math.max(1, stage.callResponseBars ?? 1) : 0;
+  const responseBars = isCallResponse
+    ? Math.max(1, stage.callResponseResponseBars ?? 1)
+    : 1;
   const callSec = callBars * barSec;
   const responseSec = responseBars * barSec;
   const spEligible = stage.attackTrigger === 'note' && stage.playStyle !== 'chord_voicing';
@@ -126,18 +130,25 @@ const runDryRun = (
     false,
     stage.attackTrigger,
   );
-  runtime.callResponseActive = true;
+  runtime.callResponseActive = isCallResponse;
   runtime.endlessPromptEnabled = false;
   runtime.targetEnemiesDefeated = targetKills;
   runtime.spawnTimerSec = difficulty.spawnIntervalSec * 0.8;
   runtime.enemyBehavior = 'approach';
-  spawnCallResponseInitialEnemy(runtime, difficulty);
+  if (isCallResponse) {
+    spawnCallResponseInitialEnemy(runtime, difficulty);
+  } else {
+    runtime.spawnTimerSec = 0;
+  }
 
   let totalResponseSec = 0;
   let phraseIdx = 0;
 
   while (runtime.result === 'playing' && totalResponseSec < MAX_RESPONSE_SIM_SEC) {
-    const phrase = phrases[phraseIdx % phrases.length];
+    const templateIndex = stage.playStyle === 'chord_voicing'
+      ? 0
+      : phraseIdx % phrases.length;
+    const phrase = phrases[templateIndex];
     phraseIdx += 1;
     if (!phrase) break;
 
@@ -146,7 +157,9 @@ const runDryRun = (
     const attacks = countDefensePhraseAttacks(phrase, stage.attackTrigger);
     const measures = Math.max(1, phrase.chords.length);
     const reqCount = Math.max(1, phrase.requiredCompletionCount ?? stage.requiredCompletionCount);
-    const repsPerResponse = Math.max(1, Math.floor(responseBars / phraseBars));
+    const repsPerResponse = isCallResponse
+      ? Math.max(1, Math.floor(responseBars / phraseBars))
+      : reqCount;
     const offsets = buildPhraseOffsets(attacks, phraseSec, eighthSec, mode);
     const measureEnds = buildMeasureEndIndices(offsets.length, measures);
 
@@ -166,7 +179,9 @@ const runDryRun = (
       }
 
       const lastEventTime = events.length > 0 ? (events[events.length - 1]?.timeSec ?? 0) : 0;
-      const windowDur = isFinishingPhrase ? lastEventTime + DRY_RUN_DT_SEC : responseSec;
+      const windowDur = isFinishingPhrase
+        ? lastEventTime + DRY_RUN_DT_SEC
+        : (isCallResponse ? responseSec : phraseSec * repsThisWindow);
 
       runtime.enemyBehavior = 'approach';
       let eventIndex = 0;
@@ -191,15 +206,17 @@ const runDryRun = (
 
       if (runtime.result !== 'playing') break;
 
-      // Call phase: enemies dance (do not move, attack, or advance spawn timer).
-      runtime.enemyBehavior = 'dance';
-      for (const enemy of runtime.enemies) {
-        if (enemy.active) {
-          enemy.knockbackVx = 0;
-          enemy.attackHitPending = false;
+      if (isCallResponse) {
+        // Call phase: enemies dance (do not move, attack, or advance spawn timer).
+        runtime.enemyBehavior = 'dance';
+        for (const enemy of runtime.enemies) {
+          if (enemy.active) {
+            enemy.knockbackVx = 0;
+            enemy.attackHitPending = false;
+          }
         }
+        runtime.elapsedSec += callSec;
       }
-      runtime.elapsedSec += callSec;
       repsLeft -= repsThisWindow;
     }
   }
@@ -290,8 +307,11 @@ const runEndlessSurvivalDryRun = (
   const beatsPerBar = Math.max(1, stage.beatsPerBar);
   const barSec = (60 / bpm) * beatsPerBar;
   const eighthSec = 30 / bpm;
-  const callBars = Math.max(1, stage.callResponseBars ?? 1);
-  const responseBars = Math.max(1, stage.callResponseResponseBars ?? 1);
+  const isCallResponse = getDefenseCallResponseConfig(stage) != null;
+  const callBars = isCallResponse ? Math.max(1, stage.callResponseBars ?? 1) : 0;
+  const responseBars = isCallResponse
+    ? Math.max(1, stage.callResponseResponseBars ?? 1)
+    : 1;
   const callSec = callBars * barSec;
   const responseSec = responseBars * barSec;
   const spEligible = stage.attackTrigger === 'note' && stage.playStyle !== 'chord_voicing';
@@ -303,7 +323,7 @@ const runEndlessSurvivalDryRun = (
     false,
     stage.attackTrigger,
   );
-  runtime.callResponseActive = true;
+  runtime.callResponseActive = isCallResponse;
   runtime.endlessPromptEnabled = false;
   runtime.endlessMode = true;
   runtime.waveIndex = DEFENSE_ENDLESS_WAVE_INDEX;
@@ -312,14 +332,21 @@ const runEndlessSurvivalDryRun = (
   runtime.spawnTimerSec = difficulty.spawnIntervalSec * 0.8;
   runtime.enemyBehavior = 'approach';
   applyEndlessAccel(runtime, cap);
-  spawnCallResponseInitialEnemy(runtime, difficulty);
+  if (isCallResponse) {
+    spawnCallResponseInitialEnemy(runtime, difficulty);
+  } else {
+    runtime.spawnTimerSec = 0;
+  }
 
   let totalResponseSec = 0;
   let phraseIdx = 0;
   let hpAtSteadyStart: number | null = null;
 
   while (runtime.result === 'playing' && totalResponseSec < ENDLESS_SURVIVAL_SIM_SEC) {
-    const phrase = phrases[phraseIdx % phrases.length];
+    const templateIndex = stage.playStyle === 'chord_voicing'
+      ? 0
+      : phraseIdx % phrases.length;
+    const phrase = phrases[templateIndex];
     if (!phrase) break;
     phraseIdx += 1;
 
@@ -328,7 +355,9 @@ const runEndlessSurvivalDryRun = (
     const attacks = countDefensePhraseAttacks(phrase, stage.attackTrigger);
     const measures = Math.max(1, phrase.chords.length);
     const reqCount = Math.max(1, phrase.requiredCompletionCount ?? stage.requiredCompletionCount);
-    const repsPerResponse = Math.max(1, Math.floor(responseBars / phraseBars));
+    const repsPerResponse = isCallResponse
+      ? Math.max(1, Math.floor(responseBars / phraseBars))
+      : reqCount;
     const offsets = buildPhraseOffsets(attacks, phraseSec, eighthSec, mode);
     const measureEnds = buildMeasureEndIndices(offsets.length, measures);
 
@@ -348,7 +377,9 @@ const runEndlessSurvivalDryRun = (
       }
 
       const lastEventTime = events.length > 0 ? (events[events.length - 1]?.timeSec ?? 0) : 0;
-      const windowDur = isFinishingPhrase ? lastEventTime + DRY_RUN_DT_SEC : responseSec;
+      const windowDur = isFinishingPhrase
+        ? lastEventTime + DRY_RUN_DT_SEC
+        : (isCallResponse ? responseSec : phraseSec * repsThisWindow);
 
       runtime.enemyBehavior = 'approach';
       let eventIndex = 0;
@@ -382,14 +413,16 @@ const runEndlessSurvivalDryRun = (
 
       if (runtime.result !== 'playing') break;
 
-      runtime.enemyBehavior = 'dance';
-      for (const enemy of runtime.enemies) {
-        if (enemy.active) {
-          enemy.knockbackVx = 0;
-          enemy.attackHitPending = false;
+      if (isCallResponse) {
+        runtime.enemyBehavior = 'dance';
+        for (const enemy of runtime.enemies) {
+          if (enemy.active) {
+            enemy.knockbackVx = 0;
+            enemy.attackHitPending = false;
+          }
         }
+        runtime.elapsedSec += callSec;
       }
-      runtime.elapsedSec += callSec;
       repsLeft -= repsThisWindow;
     }
   }

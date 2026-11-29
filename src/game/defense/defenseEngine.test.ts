@@ -531,6 +531,20 @@ describe('defenseEngine', () => {
     expect(runtime.enemiesDefeated).toBe(1);
   });
 
+  it('awaits endless choice on non call-response kill clear when endless prompt is enabled', () => {
+    const runtime = createDefenseRuntime(5, 120, 3);
+    runtime.targetEnemiesDefeated = 1;
+    runtime.callResponseActive = false;
+    runtime.endlessPromptEnabled = true;
+    runtime.spawnTimerSec = 0;
+    spawnEnemyIfDue(runtime, easyDifficulty, 0);
+    expect(runtime.activeEnemyCount).toBe(1);
+    expect(performDefenseSlash(runtime, 0, easyDifficulty)).toBe(true);
+    expect(runtime.result).toBe('playing');
+    expect(runtime.awaitingEndlessChoice).toBe(true);
+    expect(runtime.enemiesDefeated).toBe(1);
+  });
+
   it('anti-whiff immediately spawns next enemy after C&R kill in the same frame', () => {
     const runtime = createDefenseRuntime(5, 120, 3);
     runtime.targetEnemiesDefeated = 5;

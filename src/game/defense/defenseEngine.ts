@@ -162,7 +162,8 @@ const spawnInstantEnemyIfEmpty = (
   runtime: DefenseRuntime,
   difficulty: DefenseDifficulty,
 ): void => {
-  if (!runtime.callResponseActive || runtime.tutorial != null) return;
+  if (runtime.tutorial != null) return;
+  if (!runtime.callResponseActive && !isEnemyKillClearMode(runtime)) return;
   if (runtime.result !== 'playing' || runtime.awaitingEndlessChoice) return;
   if (runtime.activeEnemyCount > 0) return;
   if (runtime.activeEnemyCount >= getEffectiveMaxEnemies(runtime, difficulty)) return;
@@ -217,7 +218,7 @@ const applyEnemyDamage = (
       && !runtime.endlessMode
       && runtime.enemiesDefeated >= runtime.targetEnemiesDefeated
     ) {
-      if (runtime.callResponseActive && runtime.endlessPromptEnabled) {
+      if (runtime.endlessPromptEnabled) {
         runtime.awaitingEndlessChoice = true;
       } else {
         runtime.result = 'clear';
@@ -418,7 +419,9 @@ export const spawnEnemyIfDue = (
 
   if (runtime.activeEnemyCount >= getEffectiveMaxEnemies(runtime, difficulty)) return;
 
-  const instantSpawn = runtime.callResponseActive && runtime.activeEnemyCount === 0;
+  const instantSpawn = (
+    runtime.callResponseActive || isEnemyKillClearMode(runtime)
+  ) && runtime.activeEnemyCount === 0;
   if (!instantSpawn) {
     runtime.spawnTimerSec += dt;
     if (runtime.spawnTimerSec < spawnIntervalSec) return;
