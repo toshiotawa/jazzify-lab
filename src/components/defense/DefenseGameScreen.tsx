@@ -40,6 +40,7 @@ import {
   finalizeDefenseEndlessRecord,
   recordDefenseClearV2,
   recordDefenseStageClearV2,
+  upsertDefenseStageClear,
 } from '@/platform/supabaseDefense';
 import { resolveDefenseTutorialAudioUrlForMidis } from '@/game/defense/tutorial/buildDefenseTutorialPhrase';
 import { buildDefenseTutorialStaffDisplay } from '@/game/defense/tutorial/buildDefenseTutorialStaffDisplay';
@@ -332,6 +333,9 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const isSettingsOpenRef = useRef(false);
   const profile = useAuthStore((state) => state.profile);
+  const userId = useAuthStore((state) => state.user?.id ?? null);
+  const userIdRef = useRef(userId);
+  userIdRef.current = userId;
   const geoCountry = useGeoStore((state) => state.country);
   const isEnglishCopy = shouldUseEnglishCopy({
     rank: profile?.rank,
@@ -1448,16 +1452,39 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
             surviveSec: Math.floor(runtime.elapsedSec),
             enemiesDefeated: runtime.enemiesDefeated,
           };
-          clearCommitPromiseRef.current = (
-            playMapNodeId
-              ? recordDefenseClearV2({ ...commitPayload, nodeId: playMapNodeId })
-              : recordDefenseStageClearV2(commitPayload)
-          ).then((result) => {
-            playRecordIdRef.current = result.recordId;
-            onClearRef.current?.({ isFirstClear: result.isFirstClear });
-          }).catch(() => {
-            /* non-fatal */
-          });
+          clearCommitPromiseRef.current = (async () => {
+            if (playMapNodeId) {
+              try {
+                const result = await recordDefenseClearV2({
+                  ...commitPayload,
+                  nodeId: playMapNodeId,
+                });
+                playRecordIdRef.current = result.recordId;
+                onClearRef.current?.({ isFirstClear: result.isFirstClear });
+              } catch {
+                /* non-fatal */
+              }
+              return;
+            }
+            try {
+              const result = await recordDefenseStageClearV2(commitPayload);
+              if (!result.error) {
+                playRecordIdRef.current = result.recordId;
+              }
+              onClearRef.current?.({ isFirstClear: result.isFirstClear });
+            } catch {
+              const uid = userIdRef.current;
+              if (uid) {
+                await upsertDefenseStageClear(
+                  uid,
+                  stage.id,
+                  commitPayload.surviveSec,
+                  commitPayload.enemiesDefeated,
+                ).catch(() => undefined);
+              }
+              onClearRef.current?.();
+            }
+          })();
         }
 
         if (trackElapsedForHints) {

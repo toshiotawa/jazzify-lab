@@ -315,7 +315,8 @@ enum DefenseGameLoop {
         runtime: inout DefenseRuntimeState,
         difficulty: DefenseDifficultyDefinition
     ) {
-        guard runtime.callResponseActive, runtime.tutorial == nil else { return }
+        guard runtime.tutorial == nil else { return }
+        guard runtime.callResponseActive || isEnemyKillClearMode(runtime) else { return }
         guard runtime.result == .playing, !runtime.awaitingEndlessChoice else { return }
         guard !runtime.enemies.contains(where: \.isActive) else { return }
         guard effectiveMaxEnemies(runtime: runtime, difficulty: difficulty) > 0 else { return }
@@ -473,7 +474,7 @@ enum DefenseGameLoop {
         }
         guard activeCount < effectiveMaxEnemies(runtime: runtime, difficulty: difficulty) else { return }
 
-        let instantSpawn = runtime.callResponseActive && activeCount == 0
+        let instantSpawn = (runtime.callResponseActive || isEnemyKillClearMode(runtime)) && activeCount == 0
         if !instantSpawn {
             runtime.spawnTimerSec += deltaTime
             guard runtime.spawnTimerSec >= interval else { return }

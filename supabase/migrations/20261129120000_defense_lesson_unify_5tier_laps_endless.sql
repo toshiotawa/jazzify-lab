@@ -200,6 +200,10 @@ BEGIN
     v_improved := true;
     UPDATE public.defense_stage_clears
     SET
+      best_enemies_defeated = GREATEST(
+        COALESCE(defense_stage_clears.best_enemies_defeated, 0),
+        v_final_enemies
+      ),
       best_endless_enemies_defeated = v_final_enemies,
       endless_achieved_at = now(),
       cleared_at = now()

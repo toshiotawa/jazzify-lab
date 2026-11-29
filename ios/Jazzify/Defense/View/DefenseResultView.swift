@@ -16,7 +16,7 @@ struct DefenseResultView: View {
     let nextStepLabel: String?
     let onNextStep: (() -> Void)?
     let onRetry: () -> Void
-    let backButtonLabel: String? = nil
+    var backButtonLabel: String? = nil
     let onBackToMap: () -> Void
 
     private var isStageCleared: Bool {

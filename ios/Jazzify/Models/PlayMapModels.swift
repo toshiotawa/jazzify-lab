@@ -125,7 +125,8 @@ struct DefenseStageClearSummary: Sendable, Equatable {
 
 struct FinalizeDefenseEndlessRecordResult: Sendable {
     let recordId: String
-    let nodeId: UUID
+    let nodeId: UUID?
+    let stageId: UUID?
     let improvedEndlessBest: Bool
     let enemiesDefeated: Int
     let error: String?

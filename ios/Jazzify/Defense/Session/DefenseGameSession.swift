@@ -1073,14 +1073,22 @@ final class DefenseGameSession: ObservableObject {
         guard let lessonContext,
               let stageUUID = UUID(uuidString: stage.id)
         else { return nil }
-        guard let result = try? await SupabaseService.shared.recordDefenseStageClearV2(
+        let result = try? await SupabaseService.shared.recordDefenseStageClearV2(
             stageId: stageUUID,
             starRank: starRank,
             surviveSec: surviveSec,
             enemiesDefeated: enemiesDefeated
-        ) else { return nil }
-        performanceRecordId = result.recordId
-        return result.recordId
+        )
+        if let result {
+            performanceRecordId = result.recordId
+        }
+        _ = try? await SupabaseService.shared.recordEarTrainingLessonProgress(
+            lessonId: lessonContext.lessonId,
+            lessonSongId: lessonContext.lessonSongId,
+            rank: "S",
+            clearConditions: lessonContext.clearConditions
+        )
+        return result?.recordId
     }
 
     private func finalizeEndlessIfNeeded(
@@ -1139,14 +1147,6 @@ final class DefenseGameSession: ObservableObject {
             )
             guard finalResult == .clear, !practiceMode else { return }
             if usesCallResponseTierPath {
-                if let lessonContext {
-                    _ = try? await SupabaseService.shared.recordEarTrainingLessonProgress(
-                        lessonId: lessonContext.lessonId,
-                        lessonSongId: lessonContext.lessonSongId,
-                        rank: "S",
-                        clearConditions: lessonContext.clearConditions
-                    )
-                }
                 return
             }
             if let userId = try? await SupabaseService.shared.currentUserId() {

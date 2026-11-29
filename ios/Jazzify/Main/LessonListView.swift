@@ -1465,6 +1465,7 @@ struct LessonDetailView: View {
             || balloonRushLessonLaunch != nil
             || videoLessonLaunch != nil
             || defenseLessonLaunch != nil
+            || defenseLessonResultContext != nil
             || inputTutorialLaunch != nil
             || trainingLessonLaunch != nil
             || trainingGoalSetLaunch != nil

@@ -13,6 +13,11 @@ import {
 } from '@/platform/supabaseLessonRequirements';
 import { clearSupabaseCache, clearCacheByKey } from '@/platform/supabaseClient';
 import { log } from '@/utils/logger';
+import { formatDefenseStarRank } from '@/game/defense/defenseCallResponseCombat';
+import {
+  fetchDefenseStageClearSummary,
+  type DefenseStageClearSummary,
+} from '@/platform/supabaseDefense';
 import { useAuthStore } from '@/stores/authStore';
 import { useToast, useToastStore } from '@/stores/toastStore';
 import { useGeoStore } from '@/stores/geoStore';
@@ -171,13 +176,16 @@ const LessonDetailPage: React.FC = () => {
   const [downloadingOsmdScoreKey, setDownloadingOsmdScoreKey] = useState<string | null>(null);
   const [shouldHideVideos, setShouldHideVideos] = useState(false);
   const [courseDifficultyTier, setCourseDifficultyTier] = useState<CourseDifficultyTier | null>(null);
+  const [defenseStageClears, setDefenseStageClears] = useState<
+    Record<string, DefenseStageClearSummary | null>
+  >({});
   const [lessonCourseIsMainQuest, setLessonCourseIsMainQuest] = useState(false);
   const [lessonCourseIsSoftLanding, setLessonCourseIsSoftLanding] = useState(false);
   const [lessonCourseMeta, setLessonCourseMeta] = useState<Course | null>(null);
   const [showSoftLandingOffer, setShowSoftLandingOffer] = useState(false);
   const [softLandingOfferEntry, setSoftLandingOfferEntry] = useState<SoftLandingOfferEntry>('chapter_complete');
 
-  const { profile } = useAuthStore();
+  const { profile, user } = useAuthStore();
   const toast = useToast();
   const lessonLoadGenerationRef = useRef(0);
   const geoCountry = useGeoStore(s => s.country);
@@ -287,6 +295,33 @@ const LessonDetailPage: React.FC = () => {
       }
     };
   }, [lesson?.course_id, lessonId, routeLessonId]);
+
+  useEffect(() => {
+    if (!lesson?.lesson_songs || !user?.id) {
+      setDefenseStageClears({});
+      return undefined;
+    }
+    const stageIds = lesson.lesson_songs
+      .map((ls) => (ls.is_defense ? ls.defense_stage_id : null))
+      .filter((id): id is string => Boolean(id));
+    if (stageIds.length === 0) {
+      setDefenseStageClears({});
+      return undefined;
+    }
+    let cancelled = false;
+    void Promise.all(
+      stageIds.map(async (stageId) => {
+        const summary = await fetchDefenseStageClearSummary(stageId);
+        return [stageId, summary] as const;
+      }),
+    ).then((rows) => {
+      if (cancelled) return;
+      setDefenseStageClears(Object.fromEntries(rows));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [lesson?.lesson_songs, user?.id]);
 
   const loadLessonData = useCallback(async (targetLessonId: string) => {
     const loadGen = ++lessonLoadGenerationRef.current;
@@ -1589,6 +1624,10 @@ const LessonDetailPage: React.FC = () => {
                           const tierLevel = ds?.difficulty_level != null
                             ? Math.min(5, Math.max(1, ds.difficulty_level))
                             : null;
+                          const stageKey = req.defense_stage_id ?? ds?.id ?? '';
+                          const clearSummary = stageKey
+                            ? defenseStageClears[stageKey] ?? null
+                            : null;
                           return (
                             <div className="mb-3 text-sm">
                               <div className="text-gray-400 text-xs mt-1">
@@ -1597,8 +1636,15 @@ const LessonDetailPage: React.FC = () => {
                               </div>
                               <div className="text-gray-400 text-xs mt-1">
                                 {isEnglishCopy
-                                  ? 'Clear: complete the stage in performance mode'
-                                  : 'クリア条件: 本番モードでクリア'}
+                                  ? 'Clear: reach the KO quota in performance mode'
+                                  : 'クリア条件: 本番モードで撃破ノルマを達成'}
+                              </div>
+                              <div className="text-gray-400 text-xs mt-1" aria-hidden>
+                                {formatDefenseStarRank(clearSummary?.bestStarRank ?? null)}
+                              </div>
+                              <div className="text-amber-200/80 text-xs mt-1">
+                                {isEnglishCopy ? 'Endless best KO: ' : '自己ベスト撃破数: '}
+                                {clearSummary?.bestEndlessEnemiesDefeated ?? '—'}
                               </div>
                             </div>
                           );

@@ -984,6 +984,7 @@ final class SupabaseService: Sendable {
         struct Payload: Decodable {
             let record_id: String?
             let node_id: UUID?
+            let stage_id: UUID?
             let improved_endless_best: Bool?
             let enemies_defeated: Int?
             let error: String?
@@ -1002,7 +1003,8 @@ final class SupabaseService: Sendable {
         if let error = payload.error {
             return FinalizeDefenseEndlessRecordResult(
                 recordId: recordId,
-                nodeId: UUID(),
+                nodeId: payload.node_id,
+                stageId: payload.stage_id,
                 improvedEndlessBest: false,
                 enemiesDefeated: enemiesDefeated,
                 error: error
@@ -1010,7 +1012,8 @@ final class SupabaseService: Sendable {
         }
         return FinalizeDefenseEndlessRecordResult(
             recordId: payload.record_id ?? recordId,
-            nodeId: payload.node_id ?? UUID(),
+            nodeId: payload.node_id,
+            stageId: payload.stage_id,
             improvedEndlessBest: payload.improved_endless_best ?? false,
             enemiesDefeated: payload.enemies_defeated ?? enemiesDefeated,
             error: nil

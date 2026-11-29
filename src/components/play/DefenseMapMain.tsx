@@ -201,7 +201,7 @@ const DefenseMapMain: React.FC = () => {
       });
       setActiveNode(node);
       setLoaded({
-        stage: { ...detail, difficultyLevel },
+        stage: { ...detail, difficultyLevel: tierLevel },
         difficulty,
         useCallResponseTier,
       });

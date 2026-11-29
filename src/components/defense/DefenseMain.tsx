@@ -156,9 +156,16 @@ const DefenseMain: React.FC = () => {
     setSession((prev) => (prev ? { ...prev, nonce: prev.nonce + 1 } : prev));
   }, []);
 
+  const reloadClearSummary = useCallback(async () => {
+    if (!stageId) return;
+    const clearSummary = await fetchDefenseStageClearSummary(stageId);
+    setLoaded((prev) => (prev ? { ...prev, clearSummary } : prev));
+  }, [stageId]);
+
   const handleExitGame = useCallback(() => {
     setSession(null);
-  }, []);
+    void reloadClearSummary();
+  }, [reloadClearSummary]);
 
   const handleLessonClear = useCallback(() => {
     if (!lessonContext) return;

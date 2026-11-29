@@ -801,6 +801,86 @@ final class DefenseCallResponseTests: XCTestCase {
         XCTAssertEqual(DefenseCallResponseTier.endlessProgress(elapsedSec: 30), 0.283465, accuracy: 0.001)
     }
 
+    func testNonCrGuardedDifficultyParityFixture() {
+        let phrase = DefensePhraseDefinition(
+            id: "p",
+            orderIndex: 0,
+            title: "t",
+            audioUrl: "",
+            loopStartMeasure: nil,
+            loopEndMeasure: nil,
+            keyFifths: nil,
+            requiredCompletionCount: 2,
+            chords: [
+                SurvivalPhraseChord(
+                    id: "c",
+                    orderIndex: 0,
+                    chordName: "Dm7",
+                    measureNumber: 1,
+                    notes: (0..<6).map {
+                        SurvivalPhraseNote(orderIndex: $0, pitchMidi: 60 + $0, pitchClass: $0 % 12, noteName: "C4", staff: 1)
+                    }
+                ),
+                SurvivalPhraseChord(
+                    id: "c2",
+                    orderIndex: 1,
+                    chordName: "G7",
+                    measureNumber: 2,
+                    notes: []
+                ),
+            ]
+        )
+        let stage = DefenseStageDefinition(
+            id: "non-cr",
+            slug: "non-cr",
+            stageNumber: 1,
+            title: "Non CR",
+            titleEn: "Non CR",
+            bpm: 120,
+            beatsPerBar: 4,
+            audioRegistrationMode: .perPhrase,
+            audioUrl: nil,
+            melodyAudioUrl: nil,
+            progressionBars: nil,
+            phraseBars: 1,
+            audioLoopBars: 4,
+            callResponseBars: nil,
+            callResponseResponseBars: nil,
+            callResponseLaps: 2,
+            staffLayout: .treble,
+            attackTrigger: .note,
+            keyFifths: 0,
+            requiredCompletionCount: 3,
+            difficultyLevel: 3,
+            surviveSeconds: 120,
+            playerHp: 16,
+            productionStaffHintMode: "always",
+            productionKeyboardHintMode: "always",
+            playStyle: .phrase,
+            voicingKeyMode: nil,
+            voicingLowestKey: nil,
+            voicingStartKey: nil,
+            voicingMinLowestNote: nil,
+            playRootOnChordChange: false,
+            phrases: [phrase],
+            progressionChords: []
+        )
+        let guarded = DefenseCallResponseClearGuard.resolveGuardedDifficulty(
+            stage: stage,
+            phrases: stage.phrases,
+            tierLevel: 3
+        )
+        let cap = DefenseCallResponseClearGuard.resolveEndlessAccelCap(
+            stage: stage,
+            phrases: stage.phrases,
+            difficulty: guarded
+        )
+        XCTAssertEqual(guarded.enemySpeedPxPerSec, 26.480405582923765, accuracy: 1e-4)
+        XCTAssertEqual(cap.maxSpeedMult, 1.5525, accuracy: 1e-3)
+        XCTAssertEqual(cap.maxSpawnMult, 1.5525, accuracy: 1e-3)
+        XCTAssertEqual(cap.maxHpMult, 1.34, accuracy: 1e-2)
+    }
+
     func testResolveEndlessAccelCapStaysWithinBoundsForTierStages() {
         let stage = crStage()
         let guarded = DefenseCallResponseClearGuard.resolveGuardedDifficulty(

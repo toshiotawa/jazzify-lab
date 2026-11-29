@@ -596,7 +596,8 @@ export async function recordDefenseClearV2(params: {
 
 interface FinalizeDefenseEndlessRecordResult {
   readonly recordId: string;
-  readonly nodeId: string;
+  readonly nodeId: string | null;
+  readonly stageId: string | null;
   readonly improvedEndlessBest: boolean;
   readonly enemiesDefeated: number;
   readonly error?: string;
@@ -617,6 +618,7 @@ export async function finalizeDefenseEndlessRecord(params: {
   const payload = data as {
     record_id?: string;
     node_id?: string;
+    stage_id?: string;
     improved_endless_best?: boolean;
     enemies_defeated?: number;
     error?: string;
@@ -624,7 +626,8 @@ export async function finalizeDefenseEndlessRecord(params: {
   if (payload?.error) {
     return {
       recordId: params.recordId,
-      nodeId: '',
+      nodeId: payload?.node_id ?? null,
+      stageId: payload?.stage_id ?? null,
       improvedEndlessBest: false,
       enemiesDefeated: params.enemiesDefeated,
       error: payload.error,
@@ -632,7 +635,8 @@ export async function finalizeDefenseEndlessRecord(params: {
   }
   return {
     recordId: payload?.record_id ?? params.recordId,
-    nodeId: payload?.node_id ?? '',
+    nodeId: payload?.node_id ?? null,
+    stageId: payload?.stage_id ?? null,
     improvedEndlessBest: Boolean(payload?.improved_endless_best),
     enemiesDefeated: Number(payload?.enemies_defeated) || params.enemiesDefeated,
   };
