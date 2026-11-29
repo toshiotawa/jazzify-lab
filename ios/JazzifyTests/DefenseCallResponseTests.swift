@@ -817,8 +817,16 @@ final class DefenseCallResponseTests: XCTestCase {
                     orderIndex: 0,
                     chordName: "Dm7",
                     measureNumber: 1,
-                    notes: (0..<6).map {
-                        SurvivalPhraseNote(orderIndex: $0, pitchMidi: 60 + $0, pitchClass: $0 % 12, noteName: "C4", staff: 1)
+                    notes: (0..<6).map { idx in
+                        SurvivalPhraseChordNote(
+                            orderIndex: idx,
+                            pitchMidi: 60 + idx,
+                            pitchClass: idx % 12,
+                            noteName: "C4",
+                            staff: 1,
+                            stepIndex: idx,
+                            staffChordName: nil
+                        )
                     }
                 ),
                 SurvivalPhraseChord(
