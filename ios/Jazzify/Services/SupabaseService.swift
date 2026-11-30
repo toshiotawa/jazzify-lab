@@ -900,7 +900,8 @@ final class SupabaseService: Sendable {
     }
 
     func fetchDefenseStageClears(stageIds: [UUID]) async throws -> [DefenseStageClearSummary] {
-        guard let userId = try await currentUserId(), !stageIds.isEmpty else { return [] }
+        guard !stageIds.isEmpty else { return [] }
+        let userId = try await currentUserId()
         struct Row: Decodable {
             let stage_id: UUID
             let best_star_rank: Int?
