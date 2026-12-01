@@ -55,6 +55,8 @@ final class DefenseBackingAudio: @unchecked Sendable {
     private var switchScheduleToken: UInt64 = 0
     private(set) var didSwitchGeneration: UInt64 = 0
     private(set) var audiblePhraseIndex = 0
+    private(set) var lastSwitchAtHostSec: Double?
+    var pendingSwitchAtHostSec: Double? { pendingOutgoingSwitch?.switchAtHostSec }
     private var outgoingStopWorkItem: DispatchWorkItem?
     private var oneFrameSilenceBuffer: AVAudioPCMBuffer?
 
@@ -246,16 +248,49 @@ final class DefenseBackingAudio: @unchecked Sendable {
         return await scheduleSwitch(buffer: native)
     }
 
-    func scheduleSwitchPhrase(at index: Int, forceNextBar: Bool = false) async throws -> Int64 {
+    func scheduleSwitchPhraseIfCached(at index: Int, forceNextBar: Bool = false) -> Double? {
+        var scheduledSec: Double?
+        let apply = { [weak self] in
+            guard let self else { return }
+            os_unfair_lock_lock(&self.lock)
+            let cached = self.phraseBuffersByIndex[index] ?? self.resolvedPhraseBufferSyncLocked(at: index)
+            os_unfair_lock_unlock(&self.lock)
+            let fallbackCurrent: AVAudioPCMBuffer? = (index == self.audiblePhraseIndex)
+                ? (self.activeIsA ? self.sourceBufferA : self.sourceBufferB)
+                : nil
+            guard let buffer = cached ?? fallbackCurrent else { return }
+            self.switchScheduleToken &+= 1
+            scheduledSec = self.scheduleSwitchOnMainSec(
+                buffer: buffer,
+                phraseIndex: index,
+                forceNextBar: forceNextBar
+            )
+        }
+        if Thread.isMainThread {
+            apply()
+        } else {
+            DispatchQueue.main.sync(execute: apply)
+        }
+        return scheduledSec
+    }
+
+    func scheduleSwitchPhraseSec(at index: Int, forceNextBar: Bool = false) async throws -> Double? {
         let token = await MainActor.run {
             self.switchScheduleToken &+= 1
             return self.switchScheduleToken
         }
         let buffer = try await bufferForPhrase(at: index)
         return await MainActor.run {
-            guard self.switchScheduleToken == token else { return 0 }
-            return self.scheduleSwitchOnMain(buffer: buffer, phraseIndex: index, forceNextBar: forceNextBar)
+            guard self.switchScheduleToken == token else { return nil }
+            return self.scheduleSwitchOnMainSec(buffer: buffer, phraseIndex: index, forceNextBar: forceNextBar)
         }
+    }
+
+    func scheduleSwitchPhrase(at index: Int, forceNextBar: Bool = false) async throws -> Int64 {
+        guard let sec = try await scheduleSwitchPhraseSec(at: index, forceNextBar: forceNextBar), sec > 0 else {
+            return 0
+        }
+        return Int64((sec * 1_000).rounded())
     }
 
     func elapsedFromTransportStart() -> Double? {
@@ -420,6 +455,7 @@ final class DefenseBackingAudio: @unchecked Sendable {
             self.bufferB = nil
             self.sourceBufferA = nil
             self.sourceBufferB = nil
+            self.lastSwitchAtHostSec = nil
             os_unfair_lock_lock(&self.lock)
             self.pcmDecodeGeneration &+= 1
             self.pcmDecodeTasks.removeAll()
@@ -640,6 +676,7 @@ final class DefenseBackingAudio: @unchecked Sendable {
         ensureGraph()
         stopPlayersAndResetPending()
         clearPendingOutgoingSwitch()
+        lastSwitchAtHostSec = nil
         switchScheduleToken &+= 1
         os_unfair_lock_lock(&lock)
         pausedPlaybackElapsedSec = nil
@@ -686,6 +723,21 @@ final class DefenseBackingAudio: @unchecked Sendable {
         phraseIndex: Int? = nil,
         forceNextBar: Bool = false
     ) -> Int64 {
+        guard let sec = scheduleSwitchOnMainSec(
+            buffer: buffer,
+            phraseIndex: phraseIndex,
+            forceNextBar: forceNextBar
+        ), sec > 0 else {
+            return 0
+        }
+        return Int64((sec * 1_000).rounded())
+    }
+
+    private func scheduleSwitchOnMainSec(
+        buffer: AVAudioPCMBuffer,
+        phraseIndex: Int? = nil,
+        forceNextBar: Bool = false
+    ) -> Double? {
         os_unfair_lock_lock(&lock)
         let isPaused = pausedPlaybackElapsedSec != nil || pausedAtHostSec != nil
         let bpmSnapshot = bpm
@@ -693,7 +745,7 @@ final class DefenseBackingAudio: @unchecked Sendable {
         let transportStart = transportStartHostSec
         let startOffsetSec = activePlayerStartOffsetSec
         os_unfair_lock_unlock(&lock)
-        guard !isPaused else { return 0 }
+        guard !isPaused else { return nil }
 
         clearPendingOutgoingSwitch()
 
@@ -714,7 +766,7 @@ final class DefenseBackingAudio: @unchecked Sendable {
         incoming.reset()
 
         if forceNextBar, let outgoingBuffer = activeIsA ? bufferA : bufferB,
-           let scheduledMs = scheduleSampleExactBarPhraseSwitch(
+           let switchAtHostSec = scheduleSampleExactBarPhraseSwitchSec(
             outputBuffer: outputBuffer,
             outgoingBuffer: outgoingBuffer,
             incoming: incoming,
@@ -722,7 +774,7 @@ final class DefenseBackingAudio: @unchecked Sendable {
             phraseIndex: phraseIndex,
             startOffsetSec: startOffsetSec
            ) {
-            return scheduledMs
+            return switchAtHostSec
         }
 
         let effectiveTransportStart: Double
@@ -738,7 +790,8 @@ final class DefenseBackingAudio: @unchecked Sendable {
             let switchAt = DefenseTransport.planNextBarSwitch(
                 now: now,
                 transportStart: effectiveTransportStart,
-                barSec: barSec
+                barSec: barSec,
+                minLeadSec: Self.barSwitchMinLeadSec
             )
             plan = DefenseSwitchPlan(switchAt: switchAt, immediate: false, cutAt: switchAt)
         } else {
@@ -779,7 +832,7 @@ final class DefenseBackingAudio: @unchecked Sendable {
             overshootSec: overshootSec
         )
 
-        return Int64((switchAt * 1_000).rounded())
+        return switchAt
     }
 
     private func renderClockTransportStart(
@@ -797,14 +850,14 @@ final class DefenseBackingAudio: @unchecked Sendable {
         return nodeHostSec - (startOffsetSec + renderedSec)
     }
 
-    private func scheduleSampleExactBarPhraseSwitch(
+    private func scheduleSampleExactBarPhraseSwitchSec(
         outputBuffer: AVAudioPCMBuffer,
         outgoingBuffer: AVAudioPCMBuffer,
         incoming: AVAudioPlayerNode,
         outgoing: AVAudioPlayerNode,
         phraseIndex: Int?,
         startOffsetSec: Double
-    ) -> Int64? {
+    ) -> Double? {
         guard let nodeTime = outgoing.lastRenderTime,
               let playerTime = outgoing.playerTime(forNodeTime: nodeTime),
               playerTime.sampleTime >= 0 else {
@@ -817,10 +870,15 @@ final class DefenseBackingAudio: @unchecked Sendable {
         guard barFrames > 0 else { return nil }
 
         let rate = playbackRateFactor()
+        let hostNow = Self.hostTimeSec()
+        let nodeHostSec = AVAudioTime.seconds(forHostTime: nodeTime.hostTime)
+        let hostLagSec = max(0, min(0.1, hostNow - nodeHostSec))
+        let hostLagFrames = Int64((hostLagSec * sampleRate * rate).rounded())
+        let effectiveCurrentSample = playerTime.sampleTime + hostLagFrames
         let startOffsetFrames = Int64((startOffsetSec * sampleRate * rate).rounded())
         let minLeadFrames = Int64((sampleRate * Self.barSwitchMinLeadSec).rounded())
         let targetSample = DefenseTransport.nextBarTargetPlayerSample(
-            currentPlayerSample: playerTime.sampleTime,
+            currentPlayerSample: effectiveCurrentSample,
             startOffsetFrames: startOffsetFrames,
             barFrames: barFrames,
             minLeadFrames: minLeadFrames
@@ -847,7 +905,7 @@ final class DefenseBackingAudio: @unchecked Sendable {
             cleanupAtHostSec: switchAtHostSec + Self.barSwitchMinLeadSec
         )
 
-        return Int64((switchAtHostSec * 1_000).rounded())
+        return switchAtHostSec
     }
 
     private func cancelOutgoingStopWork() {
@@ -1013,6 +1071,7 @@ final class DefenseBackingAudio: @unchecked Sendable {
             os_unfair_lock_unlock(&self.lock)
             self.pendingOutgoingSwitch = nil
             self.pendingSwitchRemainingSec = nil
+            self.lastSwitchAtHostSec = atHostSec
             self.didSwitchGeneration &+= 1
         }
         outgoingStopWorkItem = item

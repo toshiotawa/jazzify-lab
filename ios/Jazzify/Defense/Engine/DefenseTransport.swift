@@ -95,11 +95,20 @@ enum DefenseTransport {
     }
 
     /// Always schedules at the next bar line (no immediate switch within one beat).
-    static func planNextBarSwitch(now: Double, transportStart: Double, barSec: Double) -> Double {
+    static func planNextBarSwitch(
+        now: Double,
+        transportStart: Double,
+        barSec: Double,
+        minLeadSec: Double = 0
+    ) -> Double {
         guard barSec > 0 else { return now + scheduleMinQuantumSec }
         let elapsed = max(0, now - transportStart)
         let barIndex = floor(elapsed / barSec + 1e-9)
-        return transportStart + (barIndex + 1) * barSec
+        var switchAt = transportStart + (barIndex + 1) * barSec
+        if minLeadSec > 0, switchAt - now < minLeadSec {
+            switchAt += barSec
+        }
+        return switchAt
     }
 
     static func barSamples(sampleRate: Double, bpm: Double, beatsPerBar: Int) -> Int64 {

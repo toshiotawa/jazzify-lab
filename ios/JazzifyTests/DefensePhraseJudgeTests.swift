@@ -555,4 +555,61 @@ final class DefensePhraseJudgeTests: XCTestCase {
         XCTAssertTrue(hints.pendingMidis.contains(64))
         XCTAssertTrue(hints.pendingMidis.contains(67))
     }
+
+    func testPreserveClearedStateOnPendingSwitchKeepsFinalMeasureAndBlocksExtraNotes() {
+        let phraseB = DefensePhraseDefinition(
+            id: "b",
+            orderIndex: 1,
+            title: "B",
+            audioUrl: "https://example.com/b.mp3",
+            loopStartMeasure: nil,
+            loopEndMeasure: nil,
+            keyFifths: nil,
+            requiredCompletionCount: nil,
+            chords: phrase.chords
+        )
+        var state = DefensePhraseJudge.createInitialState(phrases: [phrase, phraseB])
+        state = DefensePhraseJudge.evaluateNoteOn(
+            state: state,
+            stageRequiredCompletionCount: 1,
+            pitchClass: 2,
+            preserveClearedStateOnPendingSwitch: true
+        ).nextState
+        state = DefensePhraseJudge.evaluateNoteOn(
+            state: state,
+            stageRequiredCompletionCount: 1,
+            pitchClass: 4,
+            preserveClearedStateOnPendingSwitch: true
+        ).nextState
+        let cleared = DefensePhraseJudge.evaluateNoteOn(
+            state: state,
+            stageRequiredCompletionCount: 1,
+            pitchClass: 7,
+            preserveClearedStateOnPendingSwitch: true
+        )
+
+        XCTAssertTrue(cleared.phraseCompleted)
+        XCTAssertTrue(cleared.pendingSwitch)
+        XCTAssertEqual(cleared.nextState.phraseIndex, 0)
+        XCTAssertEqual(cleared.nextState.chordIndex, 1)
+        XCTAssertEqual(cleared.nextState.targetStepIndex, 1)
+        XCTAssertEqual(cleared.nextState.correctNoteIndices, [0])
+        XCTAssertEqual(cleared.nextState.revealedNoteIndices, [0])
+        XCTAssertTrue(cleared.nextState.pendingSwitch)
+
+        let hints = DefensePhraseJudge.keyboardHints(state: cleared.nextState, sequential: false)
+        XCTAssertTrue(hints.allMidis.isEmpty)
+        let expected = DefensePhraseJudge.expectedPitchCandidates(state: cleared.nextState, sequential: true)
+        XCTAssertTrue(expected.midis.isEmpty)
+
+        let extra = DefensePhraseJudge.evaluateNoteOn(
+            state: cleared.nextState,
+            stageRequiredCompletionCount: 1,
+            pitchClass: 2,
+            preserveClearedStateOnPendingSwitch: true
+        )
+        XCTAssertFalse(extra.attack)
+        XCTAssertFalse(extra.phraseCompleted)
+        XCTAssertEqual(extra.nextState, cleared.nextState)
+    }
 }

@@ -586,5 +586,47 @@ describe('defensePhraseJudge', () => {
     expect(reset).not.toBe(state);
   });
 
+  it('preserveClearedStateOnPendingSwitch keeps final measure cleared and blocks double-advance', () => {
+    const phraseB: DefensePhrase = { ...phraseA, id: 'b', orderIndex: 1 };
+    const phrases = [phraseA, phraseB];
+    let state = createInitialPhraseJudgeState(0);
 
+    state = evaluateDefensePhraseNoteOn(phrases, 1, state, 2, false, 'note', true, 'phrase', false, true).nextState;
+    state = evaluateDefensePhraseNoteOn(phrases, 1, state, 4, false, 'note', true, 'phrase', false, true).nextState;
+    const cleared = evaluateDefensePhraseNoteOn(phrases, 1, state, 7, false, 'note', true, 'phrase', false, true);
+
+    expect(cleared.phraseCompleted).toBe(true);
+    expect(cleared.pendingSwitch).toBe(true);
+    expect(cleared.nextState.phraseIndex).toBe(0);
+    expect(cleared.nextState.chordIndex).toBe(1);
+    expect(cleared.nextState.targetStepIndex).toBe(1);
+    expect(cleared.nextState.correctNoteIndices).toEqual(new Set([0]));
+    expect(cleared.nextState.revealedNoteIndices).toEqual(new Set([0]));
+    expect(cleared.nextState.pendingSwitch).toBe(true);
+
+    // Keyboard hints and voice expected candidates are empty while cleared and awaiting switch.
+    expect(getDefensePhraseKeyboardHints(phrases, cleared.nextState, false)).toEqual({
+      nextMidi: null,
+      pendingMidis: [],
+      completedMidis: [],
+    });
+    expect(getDefenseExpectedPitchCandidates(phrases, cleared.nextState, true).midis).toEqual([]);
+
+    // Any extra note while pendingSwitch stays a no-op (no extra attack or double-advance).
+    const extra = evaluateDefensePhraseNoteOn(
+      phrases,
+      1,
+      cleared.nextState,
+      2,
+      false,
+      'note',
+      true,
+      'phrase',
+      false,
+      true,
+    );
+    expect(extra.attack).toBe(false);
+    expect(extra.phraseCompleted).toBe(false);
+    expect(extra.nextState).toBe(cleared.nextState);
+  });
 });

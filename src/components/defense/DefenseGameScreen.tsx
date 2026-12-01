@@ -76,9 +76,13 @@ import {
   stepDefensePracticeSpeedPercent,
 } from '@/game/defense/defensePracticeSpeed';
 import {
+  createDefenseCallResponsePendingSwitch,
   createDefenseCallResponseSnapshot,
   getDefenseCallResponseConfig,
   resolveDefenseCallResponseState,
+  scheduleDefenseCallResponsePendingSwitch,
+  shouldCommitDefenseCallResponsePendingSwitch,
+  type DefenseCallResponsePendingSwitch,
   type DefenseCallResponsePhase,
 } from '@/game/defense/defenseCallResponse';
 import {
@@ -102,7 +106,6 @@ import {
   resetDefensePhraseProgressForNextCycle,
   type DefensePhraseJudgeState,
 } from '@/game/defense/defensePhraseJudge';
-import { planDefenseNextBarSwitch } from '@/game/defense/defenseTransport';
 import {
   advanceVoicingKey,
   buildTransposedVoicingPhrases,
@@ -250,7 +253,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   const judgeRef = useRef<DefensePhraseJudgeState>(createInitialPhraseJudgeState(0));
   const lastVoiceAcceptedAtMsRef = useRef<number | null>(null);
   const pendingSwitchAtRef = useRef<number | null>(null);
-  const transitionWaitUntilAudioTimeRef = useRef<number | null>(null);
+  const pendingCallResponseSwitchRef = useRef<DefenseCallResponsePendingSwitch | null>(null);
   const lastCallResponsePhaseRef = useRef<DefenseCallResponsePhase>('call');
   const lastCallResponseLoopIndexRef = useRef(0);
   const callResponseScratchRef = useRef(createDefenseCallResponseSnapshot());
@@ -380,16 +383,27 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     setShowEndlessModal(false);
 
     if (callResponseConfig != null && !isSharedProgressionStage && !isSeparateTracksStage) {
+      if (judgeRef.current.pendingSwitch) {
+        const nextIndex = nextPhraseIndex(stage.phrases, judgeRef.current.phraseIndex);
+        if (stage.phrases[nextIndex]) {
+          judgeRef.current = {
+            ...createInitialPhraseJudgeState(nextIndex),
+            lastAcceptedPitchClass: judgeRef.current.lastAcceptedPitchClass,
+          };
+          setJudgeSnapshot(judgeRef.current);
+        }
+      } else {
+        const reset = resetDefensePhraseProgressForNextCycle(judgeRef.current);
+        if (reset !== judgeRef.current) {
+          judgeRef.current = reset;
+          setJudgeSnapshot(reset);
+        }
+      }
       const targetPhraseIndex = judgeRef.current.phraseIndex;
       const targetPhrase = stage.phrases[targetPhraseIndex];
-      const reset = resetDefensePhraseProgressForNextCycle(judgeRef.current);
-      if (reset !== judgeRef.current) {
-        judgeRef.current = reset;
-        setJudgeSnapshot(reset);
-      }
       pendingSwitchAtRef.current = null;
       scheduledNextPhraseIndexRef.current = null;
-      transitionWaitUntilAudioTimeRef.current = null;
+      pendingCallResponseSwitchRef.current = null;
       lastCallResponsePhaseRef.current = 'call';
       lastCallResponseLoopIndexRef.current = 0;
       runtime.enemyBehavior = 'dance';
@@ -477,7 +491,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     runtimeRef.current.elapsedSec = 0;
     elapsedIntRef.current = 0;
     lastFrameRef.current = null;
-    transitionWaitUntilAudioTimeRef.current = null;
+    pendingCallResponseSwitchRef.current = null;
     lastCallResponsePhaseRef.current = 'call';
     lastCallResponseLoopIndexRef.current = 0;
 
@@ -735,7 +749,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     const previousPhraseIndex = scheduledNextPhraseIndexRef.current;
     pendingSwitchAtRef.current = null;
     scheduledNextPhraseIndexRef.current = null;
-    transitionWaitUntilAudioTimeRef.current = null;
+    pendingCallResponseSwitchRef.current = null;
     lastCallResponsePhaseRef.current = 'call';
     lastCallResponseLoopIndexRef.current = 0;
     if (!isSharedProgressionStage && !isSeparateTracksStage && previousPendingSwitchAt !== null) {
@@ -885,20 +899,33 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     updateSettings({ notationOctaveShift: nextShift });
   }, [settings.notationOctaveShift, updateSettings]);
 
-  const commitScheduledAudioSwitch = useCallback((phraseIndex: number): void => {
+  const commitScheduledAudioSwitch = useCallback((
+    phraseIndex: number,
+    switchJudgeState = false,
+  ): void => {
     defenseBackingDeck.commitSwitch();
     setBackingPhraseIndex(phraseIndex);
     pendingSwitchAtRef.current = null;
     scheduledNextPhraseIndexRef.current = null;
+    pendingCallResponseSwitchRef.current = null;
     lastCallResponseLoopIndexRef.current = 0;
     lastCallResponsePhaseRef.current = 'call';
+
+    if (switchJudgeState) {
+      applyImmediatePhraseSwitch(phraseIndex);
+    }
 
     const nextIndex = nextPhraseIndex(stage.phrases, phraseIndex);
     const preloadUrls = resolveDefensePhrasePreloadUrls(stage, [nextIndex]);
     if (preloadUrls.length > 0) {
       void defenseBackingDeck.preload(preloadUrls);
     }
-  }, [stage]);
+    const nextPhrase = stage.phrases[nextIndex];
+    if (nextPhrase) {
+      const ratio = defensePracticeSpeedRatio(practiceSpeedPercentRef.current);
+      void defenseBackingDeck.preparePhraseBacking(stage, nextPhrase, ratio).catch(() => undefined);
+    }
+  }, [stage, applyImmediatePhraseSwitch]);
 
   const handleNoteOn = useCallback((
     midiNote: number,
@@ -910,29 +937,32 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     const runtime = runtimeRef.current;
     if (runtime.result !== 'playing' || runtime.awaitingEndlessChoice) return;
 
-    if (callResponseConfig != null) {
-      const pendingAt = pendingSwitchAtRef.current;
-      if (pendingAt !== null && defenseBackingDeck.getOutputTime() >= pendingAt) {
-        const nextIdx = scheduledNextPhraseIndexRef.current;
-        if (nextIdx !== null) {
-          commitScheduledAudioSwitch(nextIdx);
+    const isCallResponseBacking = callResponseConfig != null
+      && !isSharedProgressionStage
+      && !isSeparateTracksStage;
+
+    if (isCallResponseBacking) {
+      const pendingCr = pendingCallResponseSwitchRef.current;
+      if (pendingCr !== null && shouldCommitDefenseCallResponsePendingSwitch(pendingCr, defenseBackingDeck.getOutputTime())) {
+        commitScheduledAudioSwitch(pendingCr.targetPhraseIndex, true);
+      } else if (pendingCr === null) {
+        const pendingAt = pendingSwitchAtRef.current;
+        if (pendingAt !== null && defenseBackingDeck.getOutputTime() >= pendingAt) {
+          const nextIdx = scheduledNextPhraseIndexRef.current;
+          if (nextIdx !== null) {
+            commitScheduledAudioSwitch(nextIdx, false);
+          }
         }
-        transitionWaitUntilAudioTimeRef.current = null;
       }
-      const outputTime = defenseBackingDeck.getOutputTime();
       const elapsedFromStart = defenseBackingDeck.getElapsedFromTransportStart() ?? 0;
       const barSec = defenseBackingDeck.getBarSec();
-      let transitionWaitUntilElapsedSec: number | null = null;
-      const waitUntil = transitionWaitUntilAudioTimeRef.current;
-      if (waitUntil !== null && outputTime < waitUntil) {
-        transitionWaitUntilElapsedSec = waitUntil - (outputTime - elapsedFromStart);
-      }
       const snapshot = resolveDefenseCallResponseState({
         config: callResponseConfig,
         elapsedFromPhraseStartSec: elapsedFromStart,
         barSec,
         beatsPerBar: stage.beatsPerBar,
-        transitionWaitUntilElapsedSec,
+        transitionWaitUntilElapsedSec: null,
+        forceTransitionWait: pendingCallResponseSwitchRef.current !== null,
       }, callResponseScratchRef.current);
       if (!snapshot.judgeActive) return;
     }
@@ -942,6 +972,9 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     const autoAdvance = isTutorialSession
       ? Boolean(tutorialOptions?.autoAdvancePhrase)
       : !practiceMode;
+    const preserveClearedStateOnPendingSwitch = isCallResponseBacking
+      && !practiceMode
+      && !isTutorialSession;
 
     const evaluation = evaluateDefensePhraseNoteOn(
       activePhrases,
@@ -953,6 +986,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
       autoAdvance,
       stage.playStyle,
       stage.playRootOnChordChange,
+      preserveClearedStateOnPendingSwitch,
     );
 
     if (pitchDiagnosticRecording.enabled && effectiveInputMethod === 'voice') {
@@ -1012,7 +1046,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
         defenseBackingDeck.cancelPendingSwitch();
         pendingSwitchAtRef.current = null;
         scheduledNextPhraseIndexRef.current = null;
-        transitionWaitUntilAudioTimeRef.current = null;
+        pendingCallResponseSwitchRef.current = null;
       }
       return;
     }
@@ -1044,25 +1078,53 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
           nextIndex,
           sharedProgressionRequestRevisionRef.current,
         );
+      } else if (callResponseConfig != null) {
+        if (pendingCallResponseSwitchRef.current !== null || scheduledNextPhraseIndexRef.current !== null) {
+          return;
+        }
+        scheduledNextPhraseIndexRef.current = nextIndex;
+        runtime.enemyBehavior = 'pause';
+        runtime.callResponseCue = null;
+        const ratio = defensePracticeSpeedRatio(practiceSpeedPercentRef.current);
+        const cachedPlayback = defenseBackingDeck.getCachedPhraseBacking(stage, nextPhrase, ratio);
+        if (cachedPlayback !== null) {
+          const switchAt = defenseBackingDeck.scheduleSwitch(cachedPlayback, { forceNextBar: true });
+          pendingSwitchAtRef.current = switchAt;
+          pendingCallResponseSwitchRef.current = createDefenseCallResponsePendingSwitch(
+            nextIndex,
+            switchAt,
+          );
+          return;
+        }
+        pendingCallResponseSwitchRef.current = createDefenseCallResponsePendingSwitch(
+          nextIndex,
+          null,
+        );
+        const generation = backingRestartGenerationRef.current;
+        void (async () => {
+          try {
+            const playback = await defenseBackingDeck.preparePhraseBacking(stage, nextPhrase, ratio);
+            if (backingRestartGenerationRef.current !== generation) return;
+            if (scheduledNextPhraseIndexRef.current !== nextIndex) return;
+            const switchAt = defenseBackingDeck.scheduleSwitch(playback, { forceNextBar: true });
+            pendingSwitchAtRef.current = switchAt;
+            pendingCallResponseSwitchRef.current = scheduleDefenseCallResponsePendingSwitch(
+              pendingCallResponseSwitchRef.current,
+              nextIndex,
+              switchAt,
+            );
+          } catch {
+            if (scheduledNextPhraseIndexRef.current === nextIndex) {
+              scheduledNextPhraseIndexRef.current = null;
+              pendingSwitchAtRef.current = null;
+              pendingCallResponseSwitchRef.current = null;
+              applyImmediatePhraseSwitch(judgeRef.current.phraseIndex);
+            }
+          }
+        })();
       } else if (scheduledNextPhraseIndexRef.current === null) {
         scheduledNextPhraseIndexRef.current = nextIndex;
         applyImmediatePhraseSwitch(nextIndex);
-        if (callResponseConfig != null) {
-          runtime.enemyBehavior = 'pause';
-          runtime.callResponseCue = null;
-          const outputTime = defenseBackingDeck.getOutputTime();
-          const elapsedFromStart = defenseBackingDeck.getElapsedFromTransportStart();
-          const barSec = defenseBackingDeck.getBarSec();
-          if (elapsedFromStart !== null) {
-            const transportStart = outputTime - elapsedFromStart;
-            const plan = planDefenseNextBarSwitch({
-              now: outputTime,
-              transportStart,
-              barSec,
-            });
-            transitionWaitUntilAudioTimeRef.current = plan.cutAt;
-          }
-        }
         const generation = backingRestartGenerationRef.current;
         void (async () => {
           try {
@@ -1070,18 +1132,10 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
             const playback = await defenseBackingDeck.preparePhraseBacking(stage, nextPhrase, ratio);
             if (backingRestartGenerationRef.current !== generation) return;
             if (scheduledNextPhraseIndexRef.current !== nextIndex) return;
-            const switchAt = defenseBackingDeck.scheduleSwitch(
-              playback,
-              callResponseConfig != null ? { forceNextBar: true } : undefined,
-            );
-            pendingSwitchAtRef.current = switchAt;
-            if (callResponseConfig != null) {
-              transitionWaitUntilAudioTimeRef.current = switchAt;
-            }
+            pendingSwitchAtRef.current = defenseBackingDeck.scheduleSwitch(playback);
           } catch {
             if (scheduledNextPhraseIndexRef.current === nextIndex) {
               scheduledNextPhraseIndexRef.current = null;
-              transitionWaitUntilAudioTimeRef.current = null;
             }
           }
         })();
@@ -1347,34 +1401,37 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
         if (isSharedProgressionStage) {
           defenseSharedProgressionDeck.commitDueSwitch();
         } else {
-          const pendingAt = pendingSwitchAtRef.current;
-          if (pendingAt !== null && defenseBackingDeck.getOutputTime() >= pendingAt) {
-            const nextIdx = scheduledNextPhraseIndexRef.current;
-            if (nextIdx !== null) {
-              commitScheduledAudioSwitch(nextIdx);
+          const pendingCr = pendingCallResponseSwitchRef.current;
+          if (pendingCr !== null) {
+            if (shouldCommitDefenseCallResponsePendingSwitch(pendingCr, defenseBackingDeck.getOutputTime())) {
+              commitScheduledAudioSwitch(pendingCr.targetPhraseIndex, true);
             }
-            transitionWaitUntilAudioTimeRef.current = null;
+          } else {
+            const pendingAt = pendingSwitchAtRef.current;
+            if (pendingAt !== null && defenseBackingDeck.getOutputTime() >= pendingAt) {
+              const nextIdx = scheduledNextPhraseIndexRef.current;
+              if (nextIdx !== null) {
+                commitScheduledAudioSwitch(nextIdx, false);
+              }
+            }
           }
         }
 
-        if (callResponseConfig != null) {
-          const outputTime = defenseBackingDeck.getOutputTime();
+        if (
+          callResponseConfig != null
+          && !isSharedProgressionStage
+          && !isSeparateTracksStage
+          && !runtime.awaitingEndlessChoice
+        ) {
           const elapsedFromStart = defenseBackingDeck.getElapsedFromTransportStart();
           if (elapsedFromStart !== null) {
-            const waitUntil = transitionWaitUntilAudioTimeRef.current;
-            if (waitUntil !== null && outputTime >= waitUntil) {
-              transitionWaitUntilAudioTimeRef.current = null;
-            }
-            let transitionWaitUntilElapsedSec: number | null = null;
-            if (waitUntil !== null && outputTime < waitUntil) {
-              transitionWaitUntilElapsedSec = waitUntil - (outputTime - elapsedFromStart);
-            }
             const snapshot = resolveDefenseCallResponseState({
               config: callResponseConfig,
               elapsedFromPhraseStartSec: elapsedFromStart,
               barSec: defenseBackingDeck.getBarSec(),
               beatsPerBar: stage.beatsPerBar,
-              transitionWaitUntilElapsedSec,
+              transitionWaitUntilElapsedSec: null,
+              forceTransitionWait: pendingCallResponseSwitchRef.current !== null,
             }, callResponseScratchRef.current);
             runtime.enemyBehavior = snapshot.enemyBehavior;
             runtime.callResponseCue = snapshot.cue;
@@ -1383,7 +1440,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
             if (
               snapshot.loopIndex > prevLoopIndex
               && !judgeRef.current.pendingSwitch
-              && transitionWaitUntilAudioTimeRef.current === null
+              && pendingCallResponseSwitchRef.current === null
             ) {
               const reset = resetDefensePhraseProgressForNextCycle(judgeRef.current);
               if (reset !== judgeRef.current) {
@@ -1438,11 +1495,15 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
             defenseSharedProgressionDeck.pause();
           } else {
             if (callResponseConfig != null) {
+              const pendingCr = pendingCallResponseSwitchRef.current;
+              if (pendingCr !== null) {
+                applyImmediatePhraseSwitch(pendingCr.targetPhraseIndex);
+              }
               backingRestartGenerationRef.current += 1;
               defenseBackingDeck.cancelPendingSwitch();
               pendingSwitchAtRef.current = null;
               scheduledNextPhraseIndexRef.current = null;
-              transitionWaitUntilAudioTimeRef.current = null;
+              pendingCallResponseSwitchRef.current = null;
             }
             defenseBackingDeck.pause();
           }
@@ -1583,6 +1644,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   }, [
     effectiveDifficulty,
     callResponseConfig,
+    applyImmediatePhraseSwitch,
     commitScheduledAudioSwitch,
     practiceMode,
     trackElapsedForHints,

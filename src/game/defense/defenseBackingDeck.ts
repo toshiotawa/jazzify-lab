@@ -82,7 +82,38 @@ class DefenseBackingDeck {
   private userVolume = 1;
   private readonly rawBufferByUrl = new Map<string, Promise<AudioBuffer>>();
   private readonly processedBufferBySource = new WeakMap<AudioBuffer, Map<string, Promise<AudioBuffer>>>();
+  private readonly resolvedPlaybackByKey = new Map<string, DefensePhraseBackingPlayback>();
   private readonly bufferFactoryByUrl = new Map<string, (ctx: AudioContext) => AudioBuffer>();
+
+  private playbackCacheKey(
+    stage: DefenseStage,
+    phrase: DefensePhrase,
+    speedRatio: number,
+  ): string {
+    const safeRatio = Math.max(0.1, Math.min(8, speedRatio));
+    return [
+      stage.id,
+      stage.audioRegistrationMode,
+      stage.bpm,
+      stage.beatsPerBar,
+      stage.phraseBars,
+      stage.audioLoopBars ?? '',
+      phrase.id,
+      phrase.audioUrl,
+      phrase.loopStartMeasure ?? '',
+      phrase.loopEndMeasure ?? '',
+      safeRatio.toFixed(4),
+    ].join('|');
+  }
+
+  private clearResolvedPlaybacksForUrl(url: string): void {
+    const marker = `|${url}|`;
+    for (const key of this.resolvedPlaybackByKey.keys()) {
+      if (key.includes(marker)) {
+        this.resolvedPlaybackByKey.delete(key);
+      }
+    }
+  }
 
   private ensureGraph(): DeckGraph {
     if (this.graph) {
@@ -187,11 +218,21 @@ class DefenseBackingDeck {
   ): void {
     this.bufferFactoryByUrl.set(url, factory);
     this.rawBufferByUrl.delete(url);
+    this.clearResolvedPlaybacksForUrl(url);
   }
 
   unregisterBufferFactory(url: string): void {
     this.bufferFactoryByUrl.delete(url);
     this.rawBufferByUrl.delete(url);
+    this.clearResolvedPlaybacksForUrl(url);
+  }
+
+  getCachedPhraseBacking(
+    stage: DefenseStage,
+    phrase: DefensePhrase,
+    speedRatio: number,
+  ): DefensePhraseBackingPlayback | null {
+    return this.resolvedPlaybackByKey.get(this.playbackCacheKey(stage, phrase, speedRatio)) ?? null;
   }
 
   preparePhraseBacking(
@@ -199,6 +240,11 @@ class DefenseBackingDeck {
     phrase: DefensePhrase,
     speedRatio: number,
   ): Promise<DefensePhraseBackingPlayback> {
+    const cacheKey = this.playbackCacheKey(stage, phrase, speedRatio);
+    const cached = this.resolvedPlaybackByKey.get(cacheKey);
+    if (cached) {
+      return Promise.resolve(cached);
+    }
     const { ctx } = this.ensureGraph();
     return prepareDefensePhraseBackingPlayback(
       ctx,
@@ -207,7 +253,10 @@ class DefenseBackingDeck {
       speedRatio,
       (url) => this.decodeRawUrl(ctx, url),
       (buffer, ratio) => this.applyPlaybackRateInternal(buffer, ratio),
-    );
+    ).then((playback) => {
+      this.resolvedPlaybackByKey.set(cacheKey, playback);
+      return playback;
+    });
   }
 
   private decodeRawUrl(ctx: AudioContext, url: string): Promise<AudioBuffer> {
