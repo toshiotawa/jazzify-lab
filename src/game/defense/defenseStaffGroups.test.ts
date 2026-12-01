@@ -19,4 +19,13 @@ describe('buildDefenseStaffGroups staff chord names', () => {
     const built = buildDefenseStaffGroups(chord, new Set(), new Set(), 0, false);
     expect(built.groups.map((group) => group.chordName)).toEqual(['F7', '', 'D7', '']);
   });
+
+  it('renders cleared measure with all notes correct and no active target group', () => {
+    const allIndices = new Set([0, 1, 2, 3]);
+    const built = buildDefenseStaffGroups(chord, allIndices, allIndices, 4, true);
+    expect(built.activeGroupId).toBeNull();
+    expect(built.groups.every((group) => !group.isActive)).toBe(true);
+    expect(built.groups.every((group) => group.exemptFromFade)).toBe(true);
+    expect(built.correctPitchClassesByGroupId.size).toBe(4);
+  });
 });

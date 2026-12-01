@@ -15,6 +15,46 @@ export type DefenseEnemyBehavior = 'approach' | 'dance' | 'pause';
 
 export type DefenseCallResponseCue = 'listen' | 'play' | null;
 
+export interface DefenseCallResponsePendingSwitch {
+  readonly targetPhraseIndex: number;
+  readonly switchAtTime: number | null;
+  readonly audioSwitched: boolean;
+}
+
+export const createDefenseCallResponsePendingSwitch = (
+  targetPhraseIndex: number,
+  switchAtTime: number | null,
+  audioSwitched = true,
+): DefenseCallResponsePendingSwitch => ({
+  targetPhraseIndex,
+  switchAtTime,
+  audioSwitched,
+});
+
+export const scheduleDefenseCallResponsePendingSwitch = (
+  pending: DefenseCallResponsePendingSwitch | null,
+  targetPhraseIndex: number,
+  switchAtTime: number,
+): DefenseCallResponsePendingSwitch | null => {
+  if (pending === null || pending.targetPhraseIndex !== targetPhraseIndex) {
+    return pending;
+  }
+  return {
+    ...pending,
+    switchAtTime,
+  };
+};
+
+export const shouldCommitDefenseCallResponsePendingSwitch = (
+  pending: DefenseCallResponsePendingSwitch | null,
+  outputTime: number,
+): boolean => (
+  pending !== null
+  && pending.audioSwitched
+  && pending.switchAtTime !== null
+  && outputTime >= pending.switchAtTime
+);
+
 interface MutableDefenseCallResponseSnapshot {
   enabled: boolean;
   phase: DefenseCallResponsePhase;
@@ -83,10 +123,18 @@ export const resolveDefenseCallResponseState = (
     readonly barSec: number;
     readonly beatsPerBar: number;
     readonly transitionWaitUntilElapsedSec: number | null;
+    readonly forceTransitionWait?: boolean;
   },
   out: MutableDefenseCallResponseSnapshot = createDefenseCallResponseSnapshot(),
 ): MutableDefenseCallResponseSnapshot => {
-  const { config, elapsedFromPhraseStartSec, barSec, beatsPerBar, transitionWaitUntilElapsedSec } = params;
+  const {
+    config,
+    elapsedFromPhraseStartSec,
+    barSec,
+    beatsPerBar,
+    transitionWaitUntilElapsedSec,
+    forceTransitionWait = false,
+  } = params;
   if (config === null) {
     out.enabled = false;
     out.phase = 'response';
@@ -102,8 +150,11 @@ export const resolveDefenseCallResponseState = (
   const safeBarSec = Math.max(1e-6, barSec);
 
   if (
-    transitionWaitUntilElapsedSec !== null
-    && elapsedFromPhraseStartSec < transitionWaitUntilElapsedSec
+    forceTransitionWait
+    || (
+      transitionWaitUntilElapsedSec !== null
+      && elapsedFromPhraseStartSec < transitionWaitUntilElapsedSec
+    )
   ) {
     const tWait = Math.max(0, elapsedFromPhraseStartSec);
     const barIndex = Math.floor(tWait / safeBarSec);

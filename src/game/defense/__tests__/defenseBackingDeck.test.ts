@@ -334,4 +334,64 @@ describe('defenseBackingDeck pending switch', () => {
       'sozai/defense-call-response/defense-tutorial-call-response-root-58-bpm60.mp3',
     );
   });
+
+  it('returns cached phrase backing synchronously after preparePhraseBacking resolves', async () => {
+    installMockAudioContext();
+    const { fetchCachedFullAudioBuffer } = await import('@/utils/audioFetchCache');
+    const mockFetch = vi.mocked(fetchCachedFullAudioBuffer);
+    mockFetch.mockReset();
+    mockFetch.mockResolvedValueOnce(new ArrayBuffer(16));
+
+    const { defenseBackingDeck } = await import('../defenseBackingDeck');
+    const stage = {
+      id: 'cr-cache',
+      slug: 'cr-cache',
+      stageNumber: 102,
+      title: 'CR Cache',
+      titleEn: 'CR Cache',
+      bpm: 120,
+      beatsPerBar: 4,
+      audioRegistrationMode: 'per_phrase' as const,
+      audioUrl: null,
+      melodyAudioUrl: null,
+      progressionBars: null,
+      phraseBars: 1,
+      audioLoopBars: 4,
+      callResponseBars: 1,
+      callResponseResponseBars: 3,
+      staffLayout: 'treble' as const,
+      attackTrigger: 'note' as const,
+      keyFifths: 0,
+      requiredCompletionCount: 3,
+      difficultyLevel: 5,
+      surviveSeconds: 96,
+      playerHp: 16,
+      productionStaffHintMode: 'always' as const,
+      productionKeyboardHintMode: 'always' as const,
+      playStyle: 'phrase' as const,
+      voicingKeyMode: null,
+      voicingLowestKey: null,
+      voicingStartKey: null,
+      voicingMinLowestNote: null,
+      playRootOnChordChange: false,
+      phrases: [],
+      progressionChords: [],
+    };
+    const phrase = {
+      id: 'p-cache',
+      orderIndex: 0,
+      title: 'P Cache',
+      audioUrl: 'https://example.com/p-cache.mp3',
+      loopStartMeasure: null,
+      loopEndMeasure: null,
+      keyFifths: null,
+      requiredCompletionCount: null,
+      chords: [],
+    };
+
+    expect(defenseBackingDeck.getCachedPhraseBacking(stage, phrase, 1)).toBeNull();
+    const prepared = await defenseBackingDeck.preparePhraseBacking(stage, phrase, 1);
+    const cached = defenseBackingDeck.getCachedPhraseBacking(stage, phrase, 1);
+    expect(cached).toBe(prepared);
+  });
 });

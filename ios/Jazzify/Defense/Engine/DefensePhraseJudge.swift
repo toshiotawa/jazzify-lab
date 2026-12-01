@@ -51,7 +51,8 @@ enum DefensePhraseJudge {
         attackTrigger: DefenseAttackTrigger = .note,
         autoAdvance: Bool = true,
         playStyle: DefensePlayStyle = .phrase,
-        playRootOnChordChange: Bool = false
+        playRootOnChordChange: Bool = false,
+        preserveClearedStateOnPendingSwitch: Bool = false
     ) -> Evaluation {
         guard let phrase = state.phrases[safe: state.phraseIndex],
               let chord = phrase.chords[safe: state.chordIndex],
@@ -146,13 +147,14 @@ enum DefensePhraseJudge {
             : (evaluation.result == .measureComplete || attackTrigger == .note)
 
         if evaluation.result == .measureComplete {
-            next = advanceChord(next, phrase: phrase)
-            if next.chordIndex == 0 {
+            let afterChord = advanceChord(next, phrase: phrase)
+            if afterChord.chordIndex == 0 {
                 let required = phrase.requiredCompletionCount ?? stageRequiredCompletionCount
                 let nextCount = state.pendingSwitch ? state.completionCount : state.completionCount + 1
                 let pending = autoAdvance && (nextCount >= required || state.pendingSwitch)
-                next.completionCount = nextCount
-                next.pendingSwitch = pending
+                var resolvedNext = (pending && preserveClearedStateOnPendingSwitch) ? next : afterChord
+                resolvedNext.completionCount = nextCount
+                resolvedNext.pendingSwitch = pending
                 return Evaluation(
                     attack: attackOnStep,
                     phraseCompleted: true,
@@ -160,7 +162,7 @@ enum DefensePhraseJudge {
                     pendingSwitch: pending,
                     completionCount: nextCount,
                     playRootMidi: playRootMidi,
-                    nextState: next
+                    nextState: resolvedNext
                 )
             }
             return Evaluation(
@@ -170,7 +172,7 @@ enum DefensePhraseJudge {
                 pendingSwitch: state.pendingSwitch,
                 completionCount: state.completionCount,
                 playRootMidi: playRootMidi,
-                nextState: next
+                nextState: afterChord
             )
         }
 
@@ -303,7 +305,7 @@ enum DefensePhraseJudge {
         phrase: DefensePhraseDefinition,
         state: DefensePhraseJudgeState
     ) -> Bool {
-        guard !phrase.chords.isEmpty else { return false }
+        guard !state.pendingSwitch, !phrase.chords.isEmpty else { return false }
         let lastChordIndex = phrase.chords.count - 1
         guard state.chordIndex == lastChordIndex else { return false }
         guard let lastChord = phrase.chords[safe: lastChordIndex] else { return false }

@@ -85,7 +85,9 @@ export function buildDefenseStaffGroups(
     }
   });
 
-  const activeGroupId = showTargetHints ? `m0-s${targetStepIndex}` : null;
+  const activeGroupId = showTargetHints && targetStepIndex < steps.length
+    ? `m0-s${targetStepIndex}`
+    : null;
 
   return {
     groups,

@@ -905,6 +905,127 @@ final class DefenseCallResponseTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(cap.maxSpawnMult, 1)
         XCTAssertGreaterThanOrEqual(cap.maxHpMult, 1)
     }
+
+    func testEarlyClearBeat4AndHoldsTransitionWaitUntilBarBoundaryAndAudioSwitch() {
+        let transportStart = 100.0
+        var phraseIndex = 0
+        var pending: DefenseCallResponsePendingSwitch? = DefenseCallResponse.beginPendingSwitch(
+            targetPhraseIndex: 1,
+            switchAtHostSec: transportStart + 8.0,
+            audioSwitched: false
+        )
+
+        // Before bar 4: even after audioSwitched flips early (high presentation latency), wait for audible boundary.
+        pending = DefenseCallResponse.markAudioSwitched(
+            pending,
+            switchedPhraseIndex: 1,
+            fallbackSwitchAtHostSec: transportStart + 8.0
+        )
+        for elapsed in [7.75, 7.9, 7.99] {
+            let outputTime = transportStart + elapsed
+            XCTAssertFalse(DefenseCallResponse.shouldCommitPendingSwitch(pending, outputTime: outputTime))
+            let snap = DefenseCallResponse.resolve(
+                config: config4x1x3,
+                elapsedFromPhraseStartSec: elapsed,
+                barSec: barSec,
+                beatsPerBar: beatsPerBar,
+                transitionWaitUntilElapsedSec: nil,
+                forceTransitionWait: pending != nil
+            )
+            XCTAssertEqual(phraseIndex, 0)
+            XCTAssertEqual(snap.phase, .transitionWait)
+            XCTAssertFalse(snap.judgeActive)
+            XCTAssertNil(snap.cue)
+        }
+
+        // At bar 4 audible boundary: switch phraseIndex and enter Listen! together once.
+        XCTAssertTrue(DefenseCallResponse.shouldCommitPendingSwitch(pending, outputTime: transportStart + 8.0))
+        phraseIndex = pending?.targetPhraseIndex ?? phraseIndex
+        pending = nil
+
+        let afterCommit = DefenseCallResponse.resolve(
+            config: config4x1x3,
+            elapsedFromPhraseStartSec: 0,
+            barSec: barSec,
+            beatsPerBar: beatsPerBar,
+            transitionWaitUntilElapsedSec: nil,
+            forceTransitionWait: pending != nil
+        )
+        XCTAssertEqual(phraseIndex, 1)
+        XCTAssertEqual(afterCommit.phase, .call)
+        XCTAssertEqual(afterCommit.cue, .listen)
+        XCTAssertFalse(afterCommit.judgeActive)
+    }
+
+    func testEarlyClearSlippedToNextBarDoesNotLeakOldListenOrDoubleAdvance() {
+        // Beat 4-and (7.85s audible) with latency pushes audio switch to bar 5 (10.0s).
+        let transportStart = 100.0
+        var pending: DefenseCallResponsePendingSwitch? = DefenseCallResponse.beginPendingSwitch(
+            targetPhraseIndex: 1,
+            switchAtHostSec: transportStart + 10.0,
+            audioSwitched: false
+        )
+
+        for elapsed in [7.85, 8.0, 8.5, 9.97, 9.99] {
+            let outputTime = transportStart + elapsed
+            XCTAssertFalse(DefenseCallResponse.shouldCommitPendingSwitch(pending, outputTime: outputTime))
+            let snap = DefenseCallResponse.resolve(
+                config: config4x1x3,
+                elapsedFromPhraseStartSec: elapsed,
+                barSec: barSec,
+                beatsPerBar: beatsPerBar,
+                transitionWaitUntilElapsedSec: nil,
+                forceTransitionWait: pending != nil
+            )
+            XCTAssertEqual(snap.phase, .transitionWait)
+            XCTAssertFalse(snap.judgeActive)
+            XCTAssertNil(snap.cue)
+        }
+
+        // Low-latency case: outputTime crosses switchAtHostSec slightly before audioSwitched flips.
+        XCTAssertFalse(DefenseCallResponse.shouldCommitPendingSwitch(pending, outputTime: transportStart + 10.005))
+
+        pending = DefenseCallResponse.markAudioSwitched(
+            pending,
+            switchedPhraseIndex: 1,
+            fallbackSwitchAtHostSec: transportStart + 10.0
+        )
+        XCTAssertTrue(DefenseCallResponse.shouldCommitPendingSwitch(pending, outputTime: transportStart + 10.005))
+    }
+
+    func testPendingSwitchDoesNotCommitWhileUnscheduledAndUsesFallbackWhenAudioSwitchedFirst() {
+        var pending: DefenseCallResponsePendingSwitch? = DefenseCallResponse.beginPendingSwitch(
+            targetPhraseIndex: 1,
+            switchAtHostSec: nil,
+            audioSwitched: false
+        )
+        XCTAssertFalse(DefenseCallResponse.shouldCommitPendingSwitch(pending, outputTime: 999))
+
+        // Mismatched phrase index does not mutate pending switch.
+        pending = DefenseCallResponse.schedulePendingSwitch(pending, targetPhraseIndex: 2, switchAtHostSec: 108.0)
+        XCTAssertNil(pending?.switchAtHostSec)
+
+        // If outgoingStopWorkItem runs before async continuation resumes, fallbackSwitchAtHostSec populates deadline.
+        pending = DefenseCallResponse.markAudioSwitched(
+            pending,
+            switchedPhraseIndex: 1,
+            fallbackSwitchAtHostSec: 108.0
+        )
+        XCTAssertEqual(pending?.switchAtHostSec, 108.0)
+        XCTAssertFalse(DefenseCallResponse.shouldCommitPendingSwitch(pending, outputTime: 107.99))
+        XCTAssertTrue(DefenseCallResponse.shouldCommitPendingSwitch(pending, outputTime: 108.0))
+    }
+
+    func testPlanNextBarSwitchWithMinLeadSkipsBarInsideLeadWindow() {
+        let transportStart = 1.15
+        let switchAt = DefenseTransport.planNextBarSwitch(
+            now: 5.14,
+            transportStart: transportStart,
+            barSec: barSec,
+            minLeadSec: 0.015
+        )
+        XCTAssertEqual(switchAt, 7.15, accuracy: 1e-9)
+    }
 }
 
 private extension DefenseStageDefinition {

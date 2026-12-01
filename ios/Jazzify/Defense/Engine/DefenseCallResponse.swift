@@ -24,6 +24,12 @@ enum DefenseCallResponseCue: Equatable, Sendable {
     case play
 }
 
+struct DefenseCallResponsePendingSwitch: Equatable, Sendable {
+    let targetPhraseIndex: Int
+    var switchAtHostSec: Double?
+    var audioSwitched: Bool
+}
+
 struct DefenseCallResponseSnapshot: Equatable, Sendable {
     let enabled: Bool
     let phase: DefenseCallResponsePhase
@@ -77,19 +83,70 @@ enum DefenseCallResponse {
         )
     }
 
+    static func beginPendingSwitch(
+        targetPhraseIndex: Int,
+        switchAtHostSec: Double?,
+        audioSwitched: Bool = false
+    ) -> DefenseCallResponsePendingSwitch {
+        DefenseCallResponsePendingSwitch(
+            targetPhraseIndex: targetPhraseIndex,
+            switchAtHostSec: switchAtHostSec,
+            audioSwitched: audioSwitched
+        )
+    }
+
+    static func schedulePendingSwitch(
+        _ pending: DefenseCallResponsePendingSwitch?,
+        targetPhraseIndex: Int,
+        switchAtHostSec: Double
+    ) -> DefenseCallResponsePendingSwitch? {
+        guard var current = pending, current.targetPhraseIndex == targetPhraseIndex else {
+            return pending
+        }
+        current.switchAtHostSec = switchAtHostSec
+        return current
+    }
+
+    static func markAudioSwitched(
+        _ pending: DefenseCallResponsePendingSwitch?,
+        switchedPhraseIndex: Int,
+        fallbackSwitchAtHostSec: Double? = nil
+    ) -> DefenseCallResponsePendingSwitch? {
+        guard var current = pending, current.targetPhraseIndex == switchedPhraseIndex else {
+            return pending
+        }
+        current.audioSwitched = true
+        if current.switchAtHostSec == nil, let fallbackSwitchAtHostSec, fallbackSwitchAtHostSec > 0 {
+            current.switchAtHostSec = fallbackSwitchAtHostSec
+        }
+        return current
+    }
+
+    static func shouldCommitPendingSwitch(
+        _ pending: DefenseCallResponsePendingSwitch?,
+        outputTime: Double
+    ) -> Bool {
+        guard let pending,
+              pending.audioSwitched,
+              let switchAtHostSec = pending.switchAtHostSec
+        else { return false }
+        return outputTime >= switchAtHostSec
+    }
+
     static func resolve(
         config: DefenseCallResponseConfig?,
         elapsedFromPhraseStartSec: Double,
         barSec: Double,
         beatsPerBar: Int,
-        transitionWaitUntilElapsedSec: Double?
+        transitionWaitUntilElapsedSec: Double?,
+        forceTransitionWait: Bool = false
     ) -> DefenseCallResponseSnapshot {
         guard let config else { return disabledSnapshot }
 
         let safeBarSec = max(1e-6, barSec)
 
-        if let waitUntil = transitionWaitUntilElapsedSec,
-           elapsedFromPhraseStartSec < waitUntil {
+        let isWithinWaitUntil = transitionWaitUntilElapsedSec.map { elapsedFromPhraseStartSec < $0 } ?? false
+        if forceTransitionWait || isWithinWaitUntil {
             let tWait = max(0, elapsedFromPhraseStartSec)
             let barIndex = Int(floor(tWait / safeBarSec))
             return DefenseCallResponseSnapshot(

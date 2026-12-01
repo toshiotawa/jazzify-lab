@@ -224,6 +224,7 @@ export const evaluateDefensePhraseNoteOn = (
   autoAdvance = true,
   playStyle: DefensePlayStyle = 'phrase',
   playRootOnChordChange = false,
+  preserveClearedStateOnPendingSwitch = false,
 ): DefensePhraseNoteEvaluation => {
   const phrase = phrases[state.phraseIndex] ?? null;
   const chord = getCurrentChord(phrase, state.chordIndex);
@@ -282,6 +283,9 @@ export const evaluateDefensePhraseNoteOn = (
         ? state.completionCount
         : state.completionCount + 1;
       const pendingSwitch = autoAdvance && (nextCount >= required || state.pendingSwitch);
+      const baseNextState = pendingSwitch && preserveClearedStateOnPendingSwitch
+        ? progressedState
+        : afterChord;
       return {
         attack: attackOnStep,
         phraseCompleted: true,
@@ -290,7 +294,7 @@ export const evaluateDefensePhraseNoteOn = (
         completionCount: nextCount,
         playRootMidi,
         nextState: {
-          ...afterChord,
+          ...baseNextState,
           completionCount: nextCount,
           pendingSwitch,
         },
@@ -330,7 +334,7 @@ const isOnPhraseLoopBoundary = (
   phrase: DefensePhrase,
   state: DefensePhraseJudgeState,
 ): boolean => {
-  if (phrase.chords.length === 0) {
+  if (state.pendingSwitch || phrase.chords.length === 0) {
     return false;
   }
   const lastChordIndex = phrase.chords.length - 1;

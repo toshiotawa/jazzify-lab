@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  createDefenseCallResponsePendingSwitch,
   createDefenseCallResponseSnapshot,
   getDefenseCallResponseConfig,
   resolveDefenseCallResponseState,
+  scheduleDefenseCallResponsePendingSwitch,
+  shouldCommitDefenseCallResponsePendingSwitch,
+  type DefenseCallResponsePendingSwitch,
 } from '@/game/defense/defenseCallResponse';
 
 const config8x1 = {
@@ -277,5 +281,146 @@ describe('resolveDefenseCallResponseState', () => {
     }, scratch);
     expect(second).toBe(scratch);
     expect(scratch.phase).toBe('response');
+  });
+
+  it('holds transition_wait across bar boundary when forceTransitionWait is active', () => {
+    const atLoopWrap = resolveDefenseCallResponseState({
+      config: config4x1x3,
+      elapsedFromPhraseStartSec: 8.1,
+      barSec,
+      beatsPerBar,
+      transitionWaitUntilElapsedSec: null,
+      forceTransitionWait: true,
+    });
+    expect(atLoopWrap.phase).toBe('transition_wait');
+    expect(atLoopWrap.enemyBehavior).toBe('pause');
+    expect(atLoopWrap.judgeActive).toBe(false);
+    expect(atLoopWrap.cue).toBeNull();
+  });
+});
+
+describe('DefenseCallResponsePendingSwitch', () => {
+  it('holds phrase and Listen! in sync on beat-4-and early clear until bar boundary', () => {
+    // 120 BPM, 1:3 C&R (4-bar loop = 8s). Cleared on beat 4-and of bar 3 (elapsed = 7.75s, switchAt = 8.0s).
+    const transportStart = 10;
+    let phraseIndex = 0;
+    let pending: DefenseCallResponsePendingSwitch | null = createDefenseCallResponsePendingSwitch(
+      1,
+      transportStart + 8,
+    );
+
+    // Before bar 4 (t = 7.75s..7.99s): phrase stays 0, transition_wait active, no Listen! leak.
+    for (const elapsed of [7.75, 7.9, 7.99]) {
+      const outputTime = transportStart + elapsed;
+      expect(shouldCommitDefenseCallResponsePendingSwitch(pending, outputTime)).toBe(false);
+      const snap = resolveDefenseCallResponseState({
+        config: config4x1x3,
+        elapsedFromPhraseStartSec: elapsed,
+        barSec,
+        beatsPerBar,
+        transitionWaitUntilElapsedSec: null,
+        forceTransitionWait: pending !== null,
+      });
+      expect(phraseIndex).toBe(0);
+      expect(snap.phase).toBe('transition_wait');
+      expect(snap.judgeActive).toBe(false);
+      expect(snap.cue).toBeNull();
+    }
+
+    // At bar 4 boundary (outputTime = 18.0): audio, phraseIndex, and Listen! switch together once.
+    const commitTime = transportStart + 8;
+    expect(shouldCommitDefenseCallResponsePendingSwitch(pending, commitTime)).toBe(true);
+    phraseIndex = pending.targetPhraseIndex;
+    pending = null;
+
+    const afterCommit = resolveDefenseCallResponseState({
+      config: config4x1x3,
+      elapsedFromPhraseStartSec: 0,
+      barSec,
+      beatsPerBar,
+      transitionWaitUntilElapsedSec: null,
+      forceTransitionWait: pending !== null,
+    });
+    expect(phraseIndex).toBe(1);
+    expect(afterCommit.phase).toBe('call');
+    expect(afterCommit.cue).toBe('listen');
+    expect(afterCommit.judgeActive).toBe(false);
+  });
+
+  it('prevents premature Listen!/Play! leak when render latency pushes switch to next bar', () => {
+    // Player clears at beat 4-and (7.85s audible), but latency + minLead pushes audio switch to bar 5 (10.0s).
+    const transportStart = 10;
+    let phraseIndex = 0;
+    let pending: DefenseCallResponsePendingSwitch | null = createDefenseCallResponsePendingSwitch(
+      1,
+      transportStart + 10,
+    );
+
+    // Across bar 4 (8.0s..9.99s): audio is still phrase 0, phrase stays 0, no Listen! or judgeActive leak.
+    for (const elapsed of [7.85, 8.0, 8.5, 9.97, 9.99]) {
+      const outputTime = transportStart + elapsed;
+      expect(shouldCommitDefenseCallResponsePendingSwitch(pending, outputTime)).toBe(false);
+      const snap = resolveDefenseCallResponseState({
+        config: config4x1x3,
+        elapsedFromPhraseStartSec: elapsed,
+        barSec,
+        beatsPerBar,
+        transitionWaitUntilElapsedSec: null,
+        forceTransitionWait: pending !== null,
+      });
+      expect(phraseIndex).toBe(0);
+      expect(snap.phase).toBe('transition_wait');
+      expect(snap.judgeActive).toBe(false);
+      expect(snap.cue).toBeNull();
+    }
+
+    // At bar 5 (10.0s): switches to phrase 1 exactly once.
+    expect(shouldCommitDefenseCallResponsePendingSwitch(pending, transportStart + 10)).toBe(true);
+    phraseIndex = pending.targetPhraseIndex;
+    pending = null;
+    expect(phraseIndex).toBe(1);
+  });
+
+  it('holds transition_wait on earlier response bar clear (bar 1 / bar 2) without unlocking Play!', () => {
+    // 1:3 C&R, cleared mid bar 1 (elapsed = 3.0s) -> scheduled at bar 2 (4.0s).
+    const transportStart = 20;
+    const pending = createDefenseCallResponsePendingSwitch(1, transportStart + 4);
+    const midBar1 = resolveDefenseCallResponseState({
+      config: config4x1x3,
+      elapsedFromPhraseStartSec: 3.5,
+      barSec,
+      beatsPerBar,
+      transitionWaitUntilElapsedSec: null,
+      forceTransitionWait: true,
+    });
+    expect(midBar1.phase).toBe('transition_wait');
+    expect(midBar1.judgeActive).toBe(false);
+    expect(midBar1.cue).toBeNull();
+    expect(shouldCommitDefenseCallResponsePendingSwitch(pending, transportStart + 3.99)).toBe(false);
+    expect(shouldCommitDefenseCallResponsePendingSwitch(pending, transportStart + 4.0)).toBe(true);
+  });
+
+  it('never commits while async scheduling is still in flight (switchAtTime is null)', () => {
+    const unscheduled = createDefenseCallResponsePendingSwitch(1, null);
+    expect(shouldCommitDefenseCallResponsePendingSwitch(unscheduled, 999)).toBe(false);
+
+    // Mismatched target phrase index is ignored.
+    const unchanged = scheduleDefenseCallResponsePendingSwitch(unscheduled, 2, 18);
+    expect(unchanged?.switchAtTime).toBeNull();
+
+    // Matching target schedules the exact switch time.
+    const scheduled = scheduleDefenseCallResponsePendingSwitch(unscheduled, 1, 18);
+    expect(scheduled?.switchAtTime).toBe(18);
+    expect(shouldCommitDefenseCallResponsePendingSwitch(scheduled, 17.99)).toBe(false);
+    expect(shouldCommitDefenseCallResponsePendingSwitch(scheduled, 18)).toBe(true);
+  });
+
+  it('gates commit on audioSwitched when audio swap and audible output differ', () => {
+    const notSwitched = createDefenseCallResponsePendingSwitch(1, 18, false);
+    expect(shouldCommitDefenseCallResponsePendingSwitch(notSwitched, 18.01)).toBe(false);
+
+    const switchedButNotAudible = createDefenseCallResponsePendingSwitch(1, 18, true);
+    expect(shouldCommitDefenseCallResponsePendingSwitch(switchedButNotAudible, 17.9)).toBe(false);
+    expect(shouldCommitDefenseCallResponsePendingSwitch(switchedButNotAudible, 18)).toBe(true);
   });
 });
