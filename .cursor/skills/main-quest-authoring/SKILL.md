@@ -102,15 +102,15 @@ node scripts/generate-mq-block3-ch4-ch5-migration.mjs
 
 ### OSMD クリア条件（本番）
 
-アプリが MusicXML からターゲット数 N を数え、敵HP = N×100（既定）、正解ごと与ダメ 40〜60（ランダム）、ミス被ダメ 20 を自動適用。**作者が DB で指定するのは `player_hp` と必要に応じた `osmd_clear_mode` のみ**（ほかの戦闘列は NOT NULL のためダミーでよいが本番 OSMD では無視される）。
+アプリが MusicXML からターゲット数 T を数え、敵HP = T×100（既定）、正解ごと与ダメ 40〜60（ランダム）、ミス被ダメ 20 を自動適用。クリアは敵HP 0。**作者が DB で指定するのは `player_hp` と必要に応じた `osmd_hp_passes` のみ**（ほかの戦闘列は NOT NULL のためダミーでよいが本番 OSMD では無視される）。
 
 - `player_hp = 100`（任意）
 - `bpm=100`（素材に合わせる）, `is_swing=true`（ストレート記譜時）, `count_in_beats=0`, `osmd_targets_from_score=true`
-- `osmd_clear_mode`: `NULL`（または `'hp'`）で既定の敵HP撃破（敵HP = N×100 / 全問正解で譜面2周目安）。`'single_pass'` を指定すると、敵HP表示が1周基準（N×50）となり、ヒットでは1未満にならず、HPを残して全フレーズを1周完走した時点でクリア（全体正解率に応じたランクを保存）。
+- `osmd_hp_passes`: `NULL` で現行の敵HP（T×100 / 全問正解で譜面2周目安）。整数 N（CHECK で 1 以上）のとき敵HP = round(T × 50 × N)。与ダメ 40〜60 と HP 0 クリアはそのまま。1 なら約1周、2 は NULL と同じ HP、3 なら約3周。
 
 ```sql
 UPDATE public.ear_training_stages
-SET osmd_clear_mode = 'single_pass', updated_at = now()
+SET osmd_hp_passes = 1, updated_at = now()
 WHERE slug = '<stage-slug>' AND mode = 'chord_osmd';
 ```
 

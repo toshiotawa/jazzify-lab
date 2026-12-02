@@ -528,8 +528,8 @@ struct EarTrainingStage: Codable, Identifiable, Sendable {
     let quizDurationSeconds: Int?
     let quizRequiredCorrectCount: Int?
     let showKeyboardHintsInBattle: Bool?
-    /// Web `osmd_clear_mode`。未配信アプリは未知キーを無視する。nil / "hp" は従来の敵HP撃破。
-    let osmdClearMode: String? = nil
+    /// Web `osmd_hp_passes`。未配信アプリは未知キーを無視する。nil は従来の敵HP（目安2周）。
+    let osmdHpPasses: Int? = nil
 
     enum CodingKeys: String, CodingKey {
         case id, slug, title, description, bpm, mode
@@ -539,7 +539,7 @@ struct EarTrainingStage: Codable, Identifiable, Sendable {
         case quizDurationSeconds = "quiz_duration_seconds"
         case quizRequiredCorrectCount = "quiz_required_correct_count"
         case showKeyboardHintsInBattle = "show_keyboard_hints_in_battle"
-        case osmdClearMode = "osmd_clear_mode"
+        case osmdHpPasses = "osmd_hp_passes"
     }
 
     func localizedTitle(_ locale: AppLocale) -> String {
@@ -567,10 +567,10 @@ struct EarTrainingStage: Codable, Identifiable, Sendable {
                 ? "Answer at least \(r) questions correctly."
                 : "\(r)問以上正解"
         case .chordOSMD:
-            if osmdClearMode == "single_pass" {
+            if let passes = osmdHpPasses, passes >= 1, passes != 2 {
                 return isEnglish
-                    ? "Play through all phrases once without losing all HP."
-                    : "HPを残して全フレーズを1周完走する"
+                    ? "Reduce the enemy HP to 0. Clearing all targets in \(passes) passes is the default goal."
+                    : "敵HPを0にする。全問正解なら譜面\(passes)周が目安。"
             }
             return isEnglish
                 ? "Reduce the enemy HP to 0. Clearing all targets in two passes is the default goal."
