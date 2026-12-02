@@ -745,9 +745,6 @@ export type EarTrainingMode =
 /** 精密モード(chord_precision)の5段階ランク */
 export type PrecisionLessonRank = 'D' | 'C' | 'B' | 'A' | 'S';
 
-/** chord_osmd 本番バトルのクリア条件モード */
-export type EarTrainingOsmdClearMode = 'hp' | 'single_pass';
-
 /** chord_quiz モードの出題行（ステージ直下） */
 export interface EarTrainingChordQuizItem {
   id: string;
@@ -868,8 +865,11 @@ export interface EarTrainingStage {
   is_swing?: boolean;
   /** chord_osmd: ハンマー投擲を何小節前から開始するか（既定 1 = beats_per_measure 拍前） */
   hammer_lead_measures?: number;
-  /** chord_osmd: クリア条件モード（null/'hp'=既定の敵HP撃破[目安2周]、'single_pass'=全フレーズ1周完走クリア） */
-  osmd_clear_mode?: EarTrainingOsmdClearMode | null;
+  /**
+   * chord_osmd: 敵HPの周回数。NULL は現行（ターゲット数×100 ≒ 2周）。
+   * 1以上のとき敵HP = round(ターゲット数 × 50 × この値)。クリアは敵HP 0。
+   */
+  osmd_hp_passes?: number | null;
   created_at?: string;
   updated_at?: string;
   phrases?: EarTrainingPhrase[];

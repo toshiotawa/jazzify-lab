@@ -108,7 +108,7 @@ type EarTrainingLessonRequirementLines = {
 
 export const buildEarTrainingLessonRequirementDisplay = (
   stage: (Pick<EarTrainingStage, 'mode'> &
-    Partial<Pick<EarTrainingStage, 'quiz_duration_seconds' | 'quiz_required_correct_count' | 'osmd_clear_mode'>>)
+    Partial<Pick<EarTrainingStage, 'quiz_duration_seconds' | 'quiz_required_correct_count' | 'osmd_hp_passes'>>)
     | null
     | undefined,
   isEnglish: boolean,

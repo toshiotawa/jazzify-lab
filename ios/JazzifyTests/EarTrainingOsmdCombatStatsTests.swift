@@ -7,43 +7,12 @@ final class EarTrainingOsmdCombatStatsTests: XCTestCase {
         XCTAssertEqual(EarTrainingOsmdCombatStats.enemyMaxHp(targetCountPerLoop: 0), 0)
     }
 
-    func testSinglePassScalesHpToOneLoopAndClearsOnlyAtTheEnd() {
-        XCTAssertEqual(
-            EarTrainingOsmdCombatStats.enemyMaxHp(targetCountPerLoop: 12, clearMode: .singlePass),
-            600
-        )
-        XCTAssertEqual(
-            EarTrainingOsmdCombatStats.nextEnemyHpAfterHit(current: 40, damage: 60, clearMode: .hp),
-            0
-        )
-        XCTAssertEqual(
-            EarTrainingOsmdCombatStats.nextEnemyHpAfterHit(current: 40, damage: 60, clearMode: .singlePass),
-            1
-        )
-        XCTAssertTrue(EarTrainingOsmdCombatStats.shouldClearOnPhraseEnd(
-            clearMode: .singlePass,
-            phraseIndex: 1,
-            totalPhrases: 2,
-            practiceMode: false,
-            hasTutorial: false,
-            playerHp: 50
-        ))
-        XCTAssertFalse(EarTrainingOsmdCombatStats.shouldClearOnPhraseEnd(
-            clearMode: .hp,
-            phraseIndex: 1,
-            totalPhrases: 2,
-            practiceMode: false,
-            hasTutorial: false,
-            playerHp: 50
-        ))
-        XCTAssertFalse(EarTrainingOsmdCombatStats.shouldClearOnPhraseEnd(
-            clearMode: .singlePass,
-            phraseIndex: 0,
-            totalPhrases: 2,
-            practiceMode: false,
-            hasTutorial: false,
-            playerHp: 0
-        ))
+    func testHpPassesScalesEnemyHpForNullOneTwoAndThree() {
+        XCTAssertEqual(EarTrainingOsmdCombatStats.enemyMaxHp(targetCountPerLoop: 12, hpPasses: nil), 1200)
+        XCTAssertEqual(EarTrainingOsmdCombatStats.enemyMaxHp(targetCountPerLoop: 12, hpPasses: 1), 600)
+        XCTAssertEqual(EarTrainingOsmdCombatStats.enemyMaxHp(targetCountPerLoop: 12, hpPasses: 2), 1200)
+        XCTAssertEqual(EarTrainingOsmdCombatStats.enemyMaxHp(targetCountPerLoop: 12, hpPasses: 3), 1800)
+        XCTAssertEqual(EarTrainingOsmdCombatStats.enemyMaxHp(targetCountPerLoop: 12, hpPasses: 0), 1200)
     }
 
     func testRollHitDamageWithinRange() {

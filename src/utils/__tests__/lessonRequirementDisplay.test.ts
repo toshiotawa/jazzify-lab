@@ -28,15 +28,27 @@ describe('getEarTrainingLessonClearConditionText (quiz dynamic)', () => {
     ).toBe('5問以上正解');
   });
 
-  it('chord_osmd single_pass overrides the two-pass copy', () => {
+  it('chord_osmd hp passes changes the pass-count copy and NULL stays two passes', () => {
     expect(
       getEarTrainingLessonClearConditionText(
-        { mode: 'chord_osmd', osmd_clear_mode: 'single_pass' },
+        { mode: 'chord_osmd', osmd_hp_passes: 1 },
         false,
       ),
-    ).toBe('HPを残して全フレーズを1周完走する');
+    ).toBe('敵HPを0にする。全問正解なら譜面1周が目安。');
+    expect(
+      getEarTrainingLessonClearConditionText(
+        { mode: 'chord_osmd', osmd_hp_passes: 3 },
+        true,
+      ),
+    ).toBe('Reduce the enemy HP to 0. Clearing all targets in 3 passes is the default goal.');
     expect(
       getEarTrainingLessonClearConditionText({ mode: 'chord_osmd' }, false),
+    ).toBe('敵HPを0にする。全問正解なら譜面2周が目安。');
+    expect(
+      getEarTrainingLessonClearConditionText(
+        { mode: 'chord_osmd', osmd_hp_passes: 2 },
+        false,
+      ),
     ).toBe('敵HPを0にする。全問正解なら譜面2周が目安。');
   });
 

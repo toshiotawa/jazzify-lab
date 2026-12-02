@@ -1,9 +1,7 @@
 import {
   osmdEnemyMaxHpForTargetCount,
-  resolveEarTrainingOsmdClearMode,
-  resolveOsmdNextEnemyHpAfterHit,
+  resolveEarTrainingOsmdHpPasses,
   rollOsmdHitDamage,
-  shouldClearOsmdOnPhraseEnd,
 } from '@/utils/earTrainingOsmdCombatStats';
 
 const HIT_DAMAGE_MIN = 40;
@@ -23,51 +21,20 @@ describe('earTrainingOsmdCombatStats', () => {
     expect(perfectLoopDamage * 2).toBe(maxHp);
   });
 
-  it('keeps the 2-pass HP scale unless clear mode is single_pass', () => {
-    expect(resolveEarTrainingOsmdClearMode(undefined)).toBe('hp');
-    expect(resolveEarTrainingOsmdClearMode({ osmd_clear_mode: null })).toBe('hp');
-    expect(resolveEarTrainingOsmdClearMode({ osmd_clear_mode: 'hp' })).toBe('hp');
-    expect(resolveEarTrainingOsmdClearMode({ osmd_clear_mode: 'single_pass' })).toBe('single_pass');
-    expect(osmdEnemyMaxHpForTargetCount(12)).toBe(1200);
-    expect(osmdEnemyMaxHpForTargetCount(12, 'single_pass')).toBe(600);
-  });
+  it('scales enemy HP by osmd_hp_passes for NULL, 1, 2, and 3', () => {
+    expect(resolveEarTrainingOsmdHpPasses(undefined)).toBeNull();
+    expect(resolveEarTrainingOsmdHpPasses({ osmd_hp_passes: null })).toBeNull();
+    expect(resolveEarTrainingOsmdHpPasses({ osmd_hp_passes: 0 })).toBeNull();
+    expect(resolveEarTrainingOsmdHpPasses({ osmd_hp_passes: 1.9 })).toBe(1);
+    expect(resolveEarTrainingOsmdHpPasses({ osmd_hp_passes: 3 })).toBe(3);
 
-  it('holds single_pass enemy HP at 1 until the last phrase ends', () => {
-    expect(resolveOsmdNextEnemyHpAfterHit(40, 60, 'hp')).toBe(0);
-    expect(resolveOsmdNextEnemyHpAfterHit(40, 60, 'single_pass')).toBe(1);
-    expect(resolveOsmdNextEnemyHpAfterHit(200, 50, 'single_pass')).toBe(150);
-    expect(shouldClearOsmdOnPhraseEnd({
-      clearMode: 'single_pass',
-      phraseIndex: 2,
-      totalPhrases: 3,
-      practiceMode: false,
-      hasTutorial: false,
-      playerHp: 80,
-    })).toBe(true);
-    expect(shouldClearOsmdOnPhraseEnd({
-      clearMode: 'single_pass',
-      phraseIndex: 1,
-      totalPhrases: 3,
-      practiceMode: false,
-      hasTutorial: false,
-      playerHp: 80,
-    })).toBe(false);
-    expect(shouldClearOsmdOnPhraseEnd({
-      clearMode: 'hp',
-      phraseIndex: 2,
-      totalPhrases: 3,
-      practiceMode: false,
-      hasTutorial: false,
-      playerHp: 80,
-    })).toBe(false);
-    expect(shouldClearOsmdOnPhraseEnd({
-      clearMode: 'single_pass',
-      phraseIndex: 0,
-      totalPhrases: 1,
-      practiceMode: true,
-      hasTutorial: false,
-      playerHp: 80,
-    })).toBe(false);
+    const targets = 12;
+    expect(osmdEnemyMaxHpForTargetCount(targets, null)).toBe(1200);
+    expect(osmdEnemyMaxHpForTargetCount(targets)).toBe(1200);
+    expect(osmdEnemyMaxHpForTargetCount(targets, 1)).toBe(600);
+    expect(osmdEnemyMaxHpForTargetCount(targets, 2)).toBe(1200);
+    expect(osmdEnemyMaxHpForTargetCount(targets, 3)).toBe(1800);
+    expect(osmdEnemyMaxHpForTargetCount(3.7, 1)).toBe(150);
   });
 
   it('rolls hit damage within 40..60', () => {

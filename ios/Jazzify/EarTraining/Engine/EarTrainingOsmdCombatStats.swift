@@ -3,49 +3,22 @@ import Foundation
 /// Web `earTrainingOsmdCombatStats.ts` と同一の OSMD 本番バトル定数。
 enum EarTrainingOsmdCombatStats {
     static let hpPerTarget = 100
-    /// single_pass: 1周×平均50ダメージ分の表示HP。
-    static let singlePassHpPerTarget = 50
+    /// 正解ヒットの期待ダメージ。`osmd_hp_passes` の HP はこれ × 周回数。
+    static let hitDamageAverage = 50
     static let hitDamageMin = 40
     static let hitDamageMax = 60
     static let missDamage = 20
 
+    /// `hpPasses == nil` は現行式（ターゲット数 × 100）。1以上は round(ターゲット数 × 50 × N)。
     static func enemyMaxHp(
         targetCountPerLoop: Int,
-        clearMode: EarTrainingOsmdClearMode = .hp
+        hpPasses: Int? = nil
     ) -> Int {
-        let perTarget = clearMode == .singlePass ? singlePassHpPerTarget : hpPerTarget
-        return max(0, targetCountPerLoop) * perTarget
-    }
-
-    /// single_pass ではヒット乱数で最終フレーズ途中に HP 0 へしない。クリアは1周完了時。
-    static func nextEnemyHpAfterHit(
-        current: Int,
-        damage: Int,
-        clearMode: EarTrainingOsmdClearMode
-    ) -> Int {
-        let safeCurrent = max(0, current)
-        guard damage > 0, safeCurrent > 0 else { return safeCurrent }
-        let next = max(0, safeCurrent - damage)
-        if clearMode == .singlePass {
-            return max(1, next)
+        let safe = max(0, targetCountPerLoop)
+        guard let hpPasses, hpPasses >= 1 else {
+            return safe * hpPerTarget
         }
-        return next
-    }
-
-    static func shouldClearOnPhraseEnd(
-        clearMode: EarTrainingOsmdClearMode,
-        phraseIndex: Int,
-        totalPhrases: Int,
-        practiceMode: Bool,
-        hasTutorial: Bool,
-        playerHp: Int
-    ) -> Bool {
-        clearMode == .singlePass
-            && !practiceMode
-            && !hasTutorial
-            && playerHp > 0
-            && totalPhrases > 0
-            && phraseIndex >= totalPhrases - 1
+        return Int((Double(safe) * Double(hitDamageAverage) * Double(hpPasses)).rounded())
     }
 
     static func rollHitDamage() -> Int {
