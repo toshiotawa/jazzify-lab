@@ -174,7 +174,10 @@ import { countEarTrainingOsmdStageTargetsPerLoop } from '@/utils/countEarTrainin
 import {
   osmdEnemyMaxHpForTargetCount,
   OSMD_COMBAT_MISS_DAMAGE,
+  resolveEarTrainingOsmdClearMode,
+  resolveOsmdNextEnemyHpAfterHit,
   rollOsmdHitDamage,
+  shouldClearOsmdOnPhraseEnd,
   usesEarTrainingOsmdAutoCombatStats,
 } from '@/utils/earTrainingOsmdCombatStats';
 
@@ -238,6 +241,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   const timingCalibrationMode = tutorial?.bindings.timingCalibrationMode === true;
   const tutorialNoCombat = isEarTrainingTutorialNoCombat(tutorialUi);
   const usesOsmdAutoCombat = usesEarTrainingOsmdAutoCombatStats(stage, Boolean(tutorial));
+  const osmdClearMode = usesOsmdAutoCombat ? resolveEarTrainingOsmdClearMode(stage) : 'hp';
   const tutorialOsmdLoopRef = useRef(0);
   const tutorialAutoStartedRef = useRef(false);
   const tutorialDialogueHandleRef = useRef<DialogueScheduleHandle | null>(null);
@@ -360,12 +364,12 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       if (cancelled) {
         return;
       }
-      setOsmdAutoEnemyMaxHp(osmdEnemyMaxHpForTargetCount(targetCount));
+      setOsmdAutoEnemyMaxHp(osmdEnemyMaxHpForTargetCount(targetCount, osmdClearMode));
     });
     return () => {
       cancelled = true;
     };
-  }, [stage, usesOsmdAutoCombat]);
+  }, [osmdClearMode, stage, usesOsmdAutoCombat]);
 
   useQuestCompleteJingleOnStageClear(gameState);
   useGameOverJingleOnGameOver(gameState);
@@ -895,13 +899,17 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     if (damage <= 0 || practiceMode) {
       return;
     }
-    const nextEnemyHp = Math.max(0, enemyHpRef.current - damage);
+    const nextEnemyHp = resolveOsmdNextEnemyHpAfterHit(
+      enemyHpRef.current,
+      damage,
+      osmdClearMode,
+    );
     enemyHpRef.current = nextEnemyHp;
     setEnemyHp(nextEnemyHp);
     if (nextEnemyHp <= 0) {
       void finishStageClear(rankForClear ?? lastRankRef.current ?? 'Good');
     }
-  }, [finishStageClear, practiceMode]);
+  }, [finishStageClear, osmdClearMode, practiceMode]);
 
   const applyPlayerDamage = useCallback((damage: number) => {
     if (damage <= 0 || practiceMode || tutorialNoCombat) {
@@ -1182,6 +1190,23 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       if (!practiceMode && playerHpRef.current <= 0) {
         return;
       }
+      if (shouldClearOsmdOnPhraseEnd({
+        clearMode: osmdClearMode,
+        phraseIndex: phraseIndexRef.current,
+        totalPhrases: phrases.length,
+        practiceMode,
+        hasTutorial: Boolean(tutorial),
+        playerHp: playerHpRef.current,
+      })) {
+        enemyHpRef.current = 0;
+        setEnemyHp(0);
+        const overallAccuracy = totalJudgedTargetsRef.current > 0
+          ? totalCompletedTargetsRef.current / totalJudgedTargetsRef.current
+          : accuracy;
+        const overallRank = chordOsmdRankForAccuracy(overallAccuracy);
+        void finishStageClear(overallRank);
+        return;
+      }
       const nextIndex = getNextPhraseIndex(phraseIndexRef.current, phrases.length);
       startPhraseRef.current(nextIndex);
     };
@@ -1235,8 +1260,11 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     activeDamageConfig,
     applyEnemyDamage,
     applyPlayerDamage,
+    finishStageClear,
     isEnglishCopy,
+    osmdClearMode,
     phrases.length,
+    tutorial,
     practiceMode,
     publishTargetStates,
     registerBattleEffectImpact,

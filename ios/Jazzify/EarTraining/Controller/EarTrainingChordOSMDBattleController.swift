@@ -431,7 +431,10 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
                 stage: self.stage,
                 phrases: self.phrases
             )
-            self.osmdAutoEnemyMaxHp = EarTrainingOsmdCombatStats.enemyMaxHp(targetCountPerLoop: count)
+            self.osmdAutoEnemyMaxHp = EarTrainingOsmdCombatStats.enemyMaxHp(
+                targetCountPerLoop: count,
+                clearMode: self.stage.resolvedOsmdClearMode
+            )
         }
     }
 
@@ -1684,6 +1687,19 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             return
         }
 
+        if EarTrainingOsmdCombatStats.shouldClearOnPhraseEnd(
+            clearMode: stage.resolvedOsmdClearMode,
+            phraseIndex: phraseIndex,
+            totalPhrases: phrases.count,
+            practiceMode: practiceMode,
+            hasTutorial: tutorialHooks != nil,
+            playerHp: playerHp
+        ) {
+            enemyHp = 0
+            finishStageClear()
+            return
+        }
+
         let nextIndex = (phraseIndex + 1) % max(1, phrases.count)
         guard enemyHp > 0, playerHp > 0 else { return }
         startPhrase(at: nextIndex)
@@ -1707,7 +1723,12 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
     private func applyEnemyDamage(_ damage: Int) {
         guard !practiceMode else { return }
         guard damage > 0 else { return }
-        enemyHp = max(0, enemyHp - damage)
+        let clearMode = usesOsmdAutoCombat ? stage.resolvedOsmdClearMode : .hp
+        enemyHp = EarTrainingOsmdCombatStats.nextEnemyHpAfterHit(
+            current: enemyHp,
+            damage: damage,
+            clearMode: clearMode
+        )
         if enemyHp <= 0 {
             finishStageClear()
         }

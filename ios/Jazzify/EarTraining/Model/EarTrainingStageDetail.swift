@@ -36,6 +36,11 @@ enum EarTrainingMode: String, Codable, Sendable {
     }
 }
 
+enum EarTrainingOsmdClearMode: String, Sendable {
+    case hp
+    case singlePass = "single_pass"
+}
+
 struct EarTrainingChordQuizItem: Codable, Identifiable, Sendable {
     let id: UUID
     let stageId: UUID
@@ -110,6 +115,8 @@ struct EarTrainingStageDetail: Codable, Identifiable, Sendable {
     let isSwing: Bool?
     /// Web `hammer_lead_measures` — ハンマー投擲を何小節前から開始するか（既定 1）。
     let hammerLeadMeasures: Int?
+    /// Web `osmd_clear_mode` — chord_osmd クリア条件モード（nil / "hp"=敵HP撃破[目安2周]、"single_pass"=全フレーズ1周完走）。
+    let osmdClearMode: String?
     let chordQuizItems: [EarTrainingChordQuizItem]?
     /// Web `ear_training_stages.chord_voicing_composite_phrase`
     let chordVoicingCompositePhrase: Bool?
@@ -174,6 +181,10 @@ struct EarTrainingStageDetail: Codable, Identifiable, Sendable {
         max(1, hammerLeadMeasures ?? 1)
     }
 
+    var resolvedOsmdClearMode: EarTrainingOsmdClearMode {
+        osmdClearMode == EarTrainingOsmdClearMode.singlePass.rawValue ? .singlePass : .hp
+    }
+
     func resolvedQuizHideUnpressedNotationInBattle(practiceMode: Bool) -> Bool {
         guard practiceMode != true else { return false }
         return quizShowNotationInBattle == false
@@ -192,6 +203,11 @@ struct EarTrainingStageDetail: Codable, Identifiable, Sendable {
             }
             return "\(r)問以上正解"
         case .chordOSMD:
+            if resolvedOsmdClearMode == .singlePass {
+                return isEnglish
+                    ? "Play through all phrases once without losing all HP."
+                    : "HPを残して全フレーズを1周完走する"
+            }
             return isEnglish
                 ? "Reduce the enemy HP to 0. Clearing all targets in two passes is the default goal."
                 : "敵HPを0にする。全問正解なら譜面2周が目安。"
@@ -245,6 +261,7 @@ struct EarTrainingStageDetail: Codable, Identifiable, Sendable {
         case showScoreLyricsInBattle = "show_score_lyrics_in_battle"
         case isSwing = "is_swing"
         case hammerLeadMeasures = "hammer_lead_measures"
+        case osmdClearMode = "osmd_clear_mode"
         case chordQuizItems = "chord_quiz_items"
         case chordVoicingCompositePhrase = "chord_voicing_composite_phrase"
     }
@@ -291,6 +308,7 @@ struct EarTrainingStageDetail: Codable, Identifiable, Sendable {
         showScoreLyricsInBattle = try container.decodeIfPresent(Bool.self, forKey: .showScoreLyricsInBattle)
         isSwing = try container.decodeIfPresent(Bool.self, forKey: .isSwing)
         hammerLeadMeasures = try container.decodeIfPresent(Int.self, forKey: .hammerLeadMeasures)
+        osmdClearMode = try container.decodeIfPresent(String.self, forKey: .osmdClearMode)
         chordQuizItems = try container.decodeIfPresent([EarTrainingChordQuizItem].self, forKey: .chordQuizItems)
         chordVoicingCompositePhrase = try container.decodeIfPresent(Bool.self, forKey: .chordVoicingCompositePhrase)
         compositePhraseBootstrap = nil
@@ -339,6 +357,7 @@ struct EarTrainingStageDetail: Codable, Identifiable, Sendable {
         try container.encodeIfPresent(showScoreLyricsInBattle, forKey: .showScoreLyricsInBattle)
         try container.encodeIfPresent(isSwing, forKey: .isSwing)
         try container.encodeIfPresent(hammerLeadMeasures, forKey: .hammerLeadMeasures)
+        try container.encodeIfPresent(osmdClearMode, forKey: .osmdClearMode)
         try container.encodeIfPresent(chordQuizItems, forKey: .chordQuizItems)
         try container.encodeIfPresent(chordVoicingCompositePhrase, forKey: .chordVoicingCompositePhrase)
     }
@@ -384,6 +403,7 @@ struct EarTrainingStageDetail: Codable, Identifiable, Sendable {
         showScoreLyricsInBattle: Bool? = nil,
         isSwing: Bool? = nil,
         hammerLeadMeasures: Int? = nil,
+        osmdClearMode: String? = nil,
         chordQuizItems: [EarTrainingChordQuizItem]?,
         chordVoicingCompositePhrase: Bool?,
         compositePhraseBootstrap: EarTrainingCompositePhraseBootstrap?,
@@ -429,6 +449,7 @@ struct EarTrainingStageDetail: Codable, Identifiable, Sendable {
         self.showScoreLyricsInBattle = showScoreLyricsInBattle
         self.isSwing = isSwing
         self.hammerLeadMeasures = hammerLeadMeasures
+        self.osmdClearMode = osmdClearMode
         self.chordQuizItems = chordQuizItems
         self.chordVoicingCompositePhrase = chordVoicingCompositePhrase
         self.compositePhraseBootstrap = compositePhraseBootstrap

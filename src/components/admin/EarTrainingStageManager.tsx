@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useToast } from '@/stores/toastStore';
 import type {
+  EarTrainingOsmdClearMode,
   EarTrainingPhrase,
   EarTrainingPhraseChord,
   EarTrainingPhraseNote,
@@ -74,6 +75,7 @@ const defaultStageForm: StageForm = {
   show_score_lyrics_in_battle: false,
   is_swing: false,
   hammer_lead_measures: 1,
+  osmd_clear_mode: null,
 };
 
 const defaultPhraseForm: PhraseForm = {
@@ -182,6 +184,7 @@ const stageToForm = (stage: EarTrainingStage): StageForm => ({
   show_score_lyrics_in_battle: stage.show_score_lyrics_in_battle ?? false,
   is_swing: stage.is_swing ?? false,
   hammer_lead_measures: stage.hammer_lead_measures ?? 1,
+  osmd_clear_mode: stage.osmd_clear_mode ?? null,
 });
 
 const parseNotes = (text: string): Omit<EarTrainingPhraseNote, 'id' | 'phrase_id' | 'created_at'>[] =>
@@ -392,9 +395,13 @@ const EarTrainingStageManager: React.FC = () => {
 
     setSaving(true);
     try {
+      const { osmd_clear_mode: formOsmdClearMode, ...restStageForm } = stageForm;
+      const shouldIncludeOsmdClearMode =
+        formOsmdClearMode != null || (selectedStage?.osmd_clear_mode ?? null) != null;
       const stagePayload: StageForm = {
-        ...stageForm,
+        ...restStageForm,
         osmd_targets_from_score: resolveEarTrainingOsmdTargetsFromScore(stageForm),
+        ...(shouldIncludeOsmdClearMode ? { osmd_clear_mode: formOsmdClearMode ?? null } : {}),
       };
       if (selectedStage) {
         await updateEarTrainingStage(selectedStage.id, stagePayload);
@@ -796,6 +803,28 @@ const EarTrainingStageManager: React.FC = () => {
                   }))}
                 />
               )}
+              {stageForm.mode === 'chord_osmd' && (
+                <label className="text-sm">
+                  <span className="mb-1 block text-xs text-gray-300">OSMDクリア条件</span>
+                  <select
+                    className="select select-bordered select-sm w-full bg-slate-900"
+                    value={stageForm.osmd_clear_mode ?? ''}
+                    onChange={event => {
+                      const raw = event.target.value;
+                      const nextMode: EarTrainingOsmdClearMode | null =
+                        raw === 'single_pass' || raw === 'hp' ? raw : null;
+                      setStageForm(prev => ({
+                        ...prev,
+                        osmd_clear_mode: nextMode,
+                      }));
+                    }}
+                  >
+                    <option value="">既定（敵HP 0 / 目安2周）</option>
+                    <option value="hp">hp（敵HP 0 / 目安2周）</option>
+                    <option value="single_pass">single_pass（全フレーズ1周完走）</option>
+                  </select>
+                </label>
+              )}
               <NumberInput label="BPM" value={stageForm.bpm} onChange={value => setStageForm(prev => ({ ...prev, bpm: value }))} />
               <NumberInput label="拍/小節" value={stageForm.beats_per_measure} onChange={value => setStageForm(prev => ({ ...prev, beats_per_measure: value }))} />
               <NumberInput label="拍子分母" value={stageForm.beat_type} onChange={value => setStageForm(prev => ({ ...prev, beat_type: value }))} />
@@ -810,7 +839,9 @@ const EarTrainingStageManager: React.FC = () => {
               <NumberInput label="プレイヤーHP" value={stageForm.player_hp} onChange={value => setStageForm(prev => ({ ...prev, player_hp: value }))} />
               {stageForm.mode === 'chord_osmd' ? (
                 <p className="col-span-full text-sm text-gray-300 md:col-span-2">
-                  OSMD本番の敵HPはターゲット数×100（譜面2周が目安）、与ダメージは正解ごとに40〜60（ランダム）、ミス被ダメ20、制限時間なし。敵HP・与ダメージ等のDB値は本番では使いません。
+                  {stageForm.osmd_clear_mode === 'single_pass'
+                    ? 'OSMD本番（1周完走モード）: 敵HP表示はターゲット数×50（1周基準）、与ダメージは40〜60、ミス被ダメ20、制限時間なし。HPを残して全フレーズを1周完走するとクリア。'
+                    : 'OSMD本番の敵HPはターゲット数×100（譜面2周が目安）、与ダメージは正解ごとに40〜60（ランダム）、ミス被ダメ20、制限時間なし。敵HP・与ダメージ等のDB値は本番では使いません。'}
                 </p>
               ) : (
                 <>

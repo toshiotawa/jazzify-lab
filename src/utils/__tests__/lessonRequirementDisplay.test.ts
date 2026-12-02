@@ -28,6 +28,18 @@ describe('getEarTrainingLessonClearConditionText (quiz dynamic)', () => {
     ).toBe('5問以上正解');
   });
 
+  it('chord_osmd single_pass overrides the two-pass copy', () => {
+    expect(
+      getEarTrainingLessonClearConditionText(
+        { mode: 'chord_osmd', osmd_clear_mode: 'single_pass' },
+        false,
+      ),
+    ).toBe('HPを残して全フレーズを1周完走する');
+    expect(
+      getEarTrainingLessonClearConditionText({ mode: 'chord_osmd' }, false),
+    ).toBe('敵HPを0にする。全問正解なら譜面2周が目安。');
+  });
+
   it('EN uses DB quiz fields with defaults', () => {
     expect(
       getEarTrainingLessonClearConditionText(
