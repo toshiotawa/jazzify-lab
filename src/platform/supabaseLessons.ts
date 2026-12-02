@@ -165,12 +165,7 @@ const LESSON_DETAIL_SELECT = `
       training_goal_set_items (training_id, target_rank, sort_order)
     ),
     ear_training_stage:ear_training_stages (
-      id,
-      mode,
-      quiz_duration_seconds,
-      quiz_required_correct_count,
-      title,
-      title_en
+      *
     )
   )
 `;

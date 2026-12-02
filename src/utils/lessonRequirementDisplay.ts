@@ -107,10 +107,10 @@ type EarTrainingLessonRequirementLines = {
 };
 
 export const buildEarTrainingLessonRequirementDisplay = (
-  stage: Pick<
-    EarTrainingStage,
-    'mode' | 'quiz_duration_seconds' | 'quiz_required_correct_count'
-  > | null | undefined,
+  stage: (Pick<EarTrainingStage, 'mode'> &
+    Partial<Pick<EarTrainingStage, 'quiz_duration_seconds' | 'quiz_required_correct_count' | 'osmd_clear_mode'>>)
+    | null
+    | undefined,
   isEnglish: boolean,
 ): EarTrainingLessonRequirementLines => {
   const taskTypePrefix = isEnglish ? 'Task type' : '課題タイプ';
