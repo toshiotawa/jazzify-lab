@@ -48,6 +48,8 @@ export type LessonRequirementLaunchInput = LessonRequirement & {
   is_training_goal_set?: boolean;
   training_goal_set_id?: string | null;
   training_goal_set?: { id?: string } | null;
+  /** コーチングコースの課題。目標セット起動時だけクリア範囲をこの課題行に限る。 */
+  coaching_only?: boolean;
   ear_training_stage?: { id?: string } | null;
   ear_training_stage_id?: string | null;
   fantasy_stage?: { id?: string } | null;
@@ -83,6 +85,10 @@ export function buildLessonRequirementLaunchHash(
     params.set('view', 'goal');
     params.set('goalSetId', goalSetId);
     params.set('lessonId', req.lesson_id);
+    if (req.coaching_only === true && req.lesson_song_id) {
+      params.set('lessonSongId', req.lesson_song_id);
+      params.set('coachingGoal', '1');
+    }
     appendPlayMapContext(params, playMap);
     return `#training?${params.toString()}`;
   }

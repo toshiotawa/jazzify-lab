@@ -17,6 +17,7 @@ interface TrainingResultProps {
   readonly onRetry: () => void;
   readonly onRanking: () => void;
   readonly onExit: () => void;
+  readonly coachingGoalLessonSongId?: string | null;
 }
 
 export const TrainingResult: React.FC<TrainingResultProps> = ({
@@ -28,6 +29,7 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
   onRetry,
   onRanking,
   onExit,
+  coachingGoalLessonSongId = null,
 }) => {
   const profile = useAuthStore((state) => state.profile);
   const userName = profile?.nickname ?? 'Player';
@@ -46,6 +48,10 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
         setSavedRank(result.bestRank);
         setIsHighScore(result.isNewBest);
         setSaved(true);
+        if (coachingGoalLessonSongId) {
+          const { recordCoachingGoalSetLessonClear } = await import('@/platform/supabaseLessonRequirements');
+          await recordCoachingGoalSetLessonClear(coachingGoalLessonSongId);
+        }
         const { fetchMyTrainingSummary } = await import('@/platform/supabaseTraining');
         const summary = await fetchMyTrainingSummary();
         const mine = summary.find((row) => row.trainingId === trainingId);
@@ -57,7 +63,7 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [practiceMode, trainingId, score, rank]);
+  }, [practiceMode, trainingId, score, rank, coachingGoalLessonSongId]);
 
   const handleSaveImage = useCallback(() => {
     downloadTrainingResultImage({

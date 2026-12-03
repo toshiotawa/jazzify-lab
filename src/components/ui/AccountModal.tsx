@@ -64,7 +64,8 @@ import {
   nextBillingAmountFromPayload,
 } from '@/utils/billingStatusClient';
 
-import { isJapanStripeEligible, resolveDisplayBillingCurrency } from '@/utils/billingCurrency';
+import { resolveDisplayBillingCurrency } from '@/utils/billingCurrency';
+import { isJapanCoachingPurchaseEligible, isJapanResidentCountry } from '@/utils/coachingAccess';
 
 import { useAppRouteOpen } from '@/hooks/useAppRouteOpen';
 
@@ -136,6 +137,7 @@ const AccountPage: React.FC = () => {
   const [emailOtpVerifying, setEmailOtpVerifying] = useState(false);
 
   const geoCountry = useGeoStore((s) => s.country);
+  const geoStatus = useGeoStore((s) => s.status);
 
   const isEnglishCopy = shouldUseEnglishCopy({
     rank: profile?.rank,
@@ -596,28 +598,23 @@ const AccountPage: React.FC = () => {
 
   const coachingCheckoutEnabled = import.meta.env.VITE_ENABLE_STRIPE_COACHING_CHECKOUT === 'true';
 
-  const japanStripeEligible = isJapanStripeEligible({
-    country: profile?.country ?? null,
-    geoCountry: geoCountry ?? null,
-    billing_currency: profile?.billing_currency ?? null,
-    preferred_locale: profile?.preferred_locale ?? null,
-    isEnglishCopy,
+  const coachingCountryIsJapan = isJapanResidentCountry(profile?.country);
+  const coachingPurchaseEligible = isJapanCoachingPurchaseEligible({
+    country: profile?.country,
+    geoCountry,
   });
+  const coachingGeoPending = geoStatus === 'idle' || geoStatus === 'loading';
 
   const showCoachingCheckoutButton =
     coachingCheckoutEnabled &&
     !isIOSWebView() &&
-    billingPayload?.billing_currency === 'JPY' &&
-    japanStripeEligible &&
+    coachingPurchaseEligible &&
     billingPayload?.can_start_coaching === true;
 
   const showCoachingSection = Boolean(
     billingPayload &&
       (billingPayload.coaching_subscription ||
-        (coachingCheckoutEnabled &&
-          !isIOSWebView() &&
-          billingCurrency === 'JPY' &&
-          japanStripeEligible)),
+        (coachingCheckoutEnabled && !isIOSWebView() && coachingCountryIsJapan)),
   );
 
   /** フリー・期限切れでは次回更新日・請求額を出さない（DBに period 残存していても） */
@@ -1641,11 +1638,23 @@ const AccountPage: React.FC = () => {
                                     ? 'Apply for coaching'
                                     : '個別コーチングを申し込む'}
                               </button>
+                            ) : billingPayload.can_start_coaching === true && coachingGeoPending ? (
+                              <p className="text-xs text-amber-300">
+                                {isEnglishCopy
+                                  ? 'Checking whether this connection is in Japan.'
+                                  : '日本からのアクセスか確認しています。'}
+                              </p>
+                            ) : billingPayload.can_start_coaching === true ? (
+                              <p className="text-xs text-amber-300">
+                                {isEnglishCopy
+                                  ? 'Coaching checkout is available only while this connection is in Japan.'
+                                  : '個別コーチングの申込は、日本からのアクセスのときだけできます。'}
+                              </p>
                             ) : (
                               <p className="text-xs text-amber-300">
                                 {isEnglishCopy
-                                  ? 'Coaching applications are available only for active eligible JP Premium subscriptions outside iOS WebView.'
-                                  : '個別コーチングの申込は、有効な国内Premium契約かつiOS WebView外でのみ利用できます。'}
+                                  ? 'Coaching applications are available only for an active Premium subscription outside the iOS app.'
+                                  : '個別コーチングの申込は、有効なPremium契約かつiOSアプリ外でのみ利用できます。'}
                               </p>
                             )}
                           </>

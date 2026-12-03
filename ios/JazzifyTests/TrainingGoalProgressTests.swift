@@ -223,4 +223,17 @@ final class TrainingGoalProgressTests: XCTestCase {
         XCTAssertEqual(incomplete.cleared, 0)
         XCTAssertEqual(incomplete.total, 0)
     }
+
+    func testCoachingRequirementDisplayIgnoresSharedScores() {
+        let open = TrainingGoalProgress.coachingRequirementDisplay(isCompleted: false, itemCount: 3)
+        XCTAssertEqual(open.cleared, 0)
+        XCTAssertEqual(open.total, 3)
+        XCTAssertEqual(open.percent, 0)
+        XCTAssertFalse(open.isComplete)
+
+        let cleared = TrainingGoalProgress.coachingRequirementDisplay(isCompleted: true, itemCount: 3)
+        XCTAssertEqual(cleared.cleared, 3)
+        XCTAssertEqual(cleared.percent, 100)
+        XCTAssertTrue(cleared.isComplete)
+    }
 }

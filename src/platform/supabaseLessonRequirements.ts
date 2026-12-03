@@ -18,6 +18,8 @@ export interface LessonRequirementProgress {
   best_rank?: string;
   last_cleared_at?: string;
   is_completed: boolean;
+  clear_source?: string;
+  cleared_by?: string | null;
   created_at: string;
   updated_at: string;
   daily_progress?: Record<string, { count: number; completed: boolean }>; // 日ごとの進捗
@@ -81,6 +83,22 @@ export async function updateLessonRequirementProgress(
   clearSupabaseCache();
   
   return data || false;
+}
+
+/**
+ * コーチングの目標セット課題だけを、この lesson_song 行でクリアする。
+ * 目標未達、またはコーチング以外の課題では何も書かない。
+ */
+export async function recordCoachingGoalSetLessonClear(lessonSongId: string): Promise<boolean> {
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase.rpc('record_coaching_goal_set_lesson_clear', {
+    p_lesson_song_id: lessonSongId,
+  });
+  if (error || data !== true) {
+    return false;
+  }
+  clearSupabaseCache();
+  return true;
 }
 
 /**

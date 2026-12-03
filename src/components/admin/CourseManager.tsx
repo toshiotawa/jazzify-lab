@@ -26,6 +26,7 @@ type CourseFormData = Pick<Course, 'title' | 'description' | 'premium_only' | 'd
   audience: CourseAudience;
   is_visible: boolean;
   is_developer_only: boolean;
+  coaching_only: boolean;
   soft_landing_order: string;
 };
 
@@ -48,6 +49,7 @@ export const CourseManager: React.FC = () => {
       difficulty_tier: 'beginner',
       is_visible: true,
       is_developer_only: false,
+      coaching_only: false,
       soft_landing_order: '',
     },
   });
@@ -83,6 +85,7 @@ export const CourseManager: React.FC = () => {
       setValue('difficulty_tier', normalizeCourseDifficultyTier(course.difficulty_tier));
       setValue('is_visible', course.is_visible !== false);
       setValue('is_developer_only', course.is_developer_only === true);
+      setValue('coaching_only', course.coaching_only === true);
       setValue(
         'soft_landing_order',
         course.soft_landing_order != null ? String(course.soft_landing_order) : '',
@@ -97,6 +100,7 @@ export const CourseManager: React.FC = () => {
         difficulty_tier: 'beginner',
         is_visible: true,
         is_developer_only: false,
+        coaching_only: false,
         soft_landing_order: '',
       });
     }
@@ -129,6 +133,7 @@ export const CourseManager: React.FC = () => {
           difficulty_tier: formData.difficulty_tier,
           is_visible: formData.is_visible,
           is_developer_only: formData.is_developer_only,
+          coaching_only: formData.coaching_only,
           soft_landing_order: softLandingOrder,
         });
         toast.success('コースを更新しました。');
@@ -146,6 +151,7 @@ export const CourseManager: React.FC = () => {
           order_index: newOrderIndex,
           is_visible: formData.is_visible,
           is_developer_only: formData.is_developer_only,
+          coaching_only: formData.coaching_only,
           soft_landing_order: softLandingOrder,
         });
         toast.success('新しいコースを追加しました。');
@@ -288,6 +294,7 @@ export const CourseManager: React.FC = () => {
               <th>プレミアム限定</th>
               <th>一覧表示</th>
               <th>開発者専用</th>
+              <th>コーチング</th>
               <th>SL順</th>
               <th className="text-right">アクション</th>
             </tr>
@@ -295,11 +302,11 @@ export const CourseManager: React.FC = () => {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={11} className="text-center">読み込み中...</td>
+                <td colSpan={12} className="text-center">読み込み中...</td>
               </tr>
             ) : error ? (
               <tr>
-                <td colSpan={11} className="text-center text-red-500">
+                <td colSpan={12} className="text-center text-red-500">
                   <div className="py-4">
                     <p className="mb-2">エラー: {error}</p>
                     <button className="btn btn-sm btn-primary" onClick={loadCourses}>
@@ -310,7 +317,7 @@ export const CourseManager: React.FC = () => {
               </tr>
             ) : courses.length === 0 ? (
               <tr>
-                <td colSpan={11} className="text-center text-gray-400">
+                <td colSpan={12} className="text-center text-gray-400">
                   コースがありません。新規コースを追加してください。
                 </td>
               </tr>
@@ -318,7 +325,7 @@ export const CourseManager: React.FC = () => {
               if (row.kind === 'header') {
                 return (
                   <tr key={`h-${row.tier}`} className="bg-slate-800/80">
-                    <td colSpan={11} className="font-semibold text-sm py-2">
+                    <td colSpan={12} className="font-semibold text-sm py-2">
                       {COURSE_DIFFICULTY_LABELS[row.tier].ja}（{COURSE_DIFFICULTY_LABELS[row.tier].en}）
                     </td>
                   </tr>
@@ -371,6 +378,7 @@ export const CourseManager: React.FC = () => {
                   <td>{course.premium_only ? '✔' : ''}</td>
                   <td>{course.is_visible !== false ? '✔' : '—'}</td>
                   <td>{course.is_developer_only ? '✔' : '—'}</td>
+                  <td>{course.coaching_only ? '✔' : '—'}</td>
                   <td>{course.soft_landing_order ?? '—'}</td>
                   <td className="text-right">
                     <button className="btn btn-ghost btn-sm" onClick={() => openDialog(course)}>
@@ -478,6 +486,12 @@ export const CourseManager: React.FC = () => {
               <label className="label cursor-pointer">
                 <span className="label-text">開発者専用（本番アプリの一覧では非表示）</span>
                 <input type="checkbox" {...register('is_developer_only', { setValueAs: v => v === true || v === 'on' })} className="toggle toggle-primary" />
+              </label>
+            </div>
+            <div className="form-control">
+              <label className="label cursor-pointer">
+                <span className="label-text">コーチング専用（日本在住のコーチング会員と管理者だけ）</span>
+                <input type="checkbox" {...register('coaching_only', { setValueAs: v => v === true || v === 'on' })} className="toggle toggle-primary" />
               </label>
             </div>
             <div className="modal-action">

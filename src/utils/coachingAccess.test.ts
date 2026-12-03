@@ -1,0 +1,127 @@
+import {
+  canViewCoachingCourses,
+  isMissingCoachingOnlyColumn,
+  isJapanCoachingPurchaseEligible,
+  isJapanResidentCountry,
+  partitionCoachingCourses,
+  shouldShowForceClear,
+} from '@/utils/coachingAccess';
+import { isJapanCoachingPurchaseEligible as isServerJapanCoachingPurchaseEligible } from '../../netlify/functions/lib/stripeBilling';
+
+describe('coaching Japan access', () => {
+  it('accepts JP country codes and rejects empty or overseas countries', () => {
+    expect(isJapanResidentCountry('jp')).toBe(true);
+    expect(isJapanResidentCountry(' JPN ')).toBe(true);
+    expect(isJapanResidentCountry('Japan')).toBe(true);
+    expect(isJapanResidentCountry('')).toBe(false);
+    expect(isJapanResidentCountry(null)).toBe(false);
+    expect(isJapanResidentCountry('US')).toBe(false);
+  });
+
+  it('requires both profile country and purchase geo to be Japan', () => {
+    expect(isJapanCoachingPurchaseEligible({ country: 'JP', geoCountry: 'JP' })).toBe(true);
+    expect(isJapanCoachingPurchaseEligible({ country: 'Japan', geoCountry: 'jpn' })).toBe(true);
+    expect(isJapanCoachingPurchaseEligible({ country: 'JP', geoCountry: 'US' })).toBe(false);
+    expect(isJapanCoachingPurchaseEligible({ country: 'US', geoCountry: 'JP' })).toBe(false);
+    expect(isJapanCoachingPurchaseEligible({ country: 'JP', geoCountry: null })).toBe(false);
+    expect(isJapanCoachingPurchaseEligible({ country: null, geoCountry: 'JP' })).toBe(false);
+    expect(isJapanCoachingPurchaseEligible({})).toBe(false);
+  });
+
+  it('matches the checkout helper', () => {
+    const samples = [
+      { country: 'JP', geoCountry: 'JP' },
+      { country: 'JP', geoCountry: 'US' },
+      { country: null, geoCountry: 'JP' },
+      { country: 'JAPAN', geoCountry: 'jp' },
+    ];
+    for (const sample of samples) {
+      expect(isServerJapanCoachingPurchaseEligible(sample)).toBe(
+        isJapanCoachingPurchaseEligible(sample),
+      );
+    }
+  });
+
+  it('lets Japan residents with coaching rank or an active add-on view courses', () => {
+    expect(
+      canViewCoachingCourses({
+        country: 'JP',
+        rank: 'premium',
+        coachingEntitlementState: 'active',
+      }),
+    ).toBe(true);
+    expect(
+      canViewCoachingCourses({
+        country: 'JP',
+        rank: 'coaching',
+        coachingEntitlementState: null,
+      }),
+    ).toBe(true);
+    expect(
+      canViewCoachingCourses({
+        country: 'JP',
+        rank: 'premium',
+        coachingEntitlementState: 'payment_issue_with_access',
+      }),
+    ).toBe(true);
+    expect(
+      canViewCoachingCourses({
+        country: 'JP',
+        rank: 'premium',
+        coachingEntitlementState: 'cancelled_but_active_until_end',
+      }),
+    ).toBe(true);
+    expect(
+      canViewCoachingCourses({
+        country: 'JP',
+        rank: 'premium',
+        coachingEntitlementState: 'payment_issue_no_access',
+      }),
+    ).toBe(false);
+    expect(
+      canViewCoachingCourses({
+        country: 'JP',
+        rank: 'premium',
+        coachingEntitlementState: 'expired',
+      }),
+    ).toBe(false);
+    expect(canViewCoachingCourses({ country: null, rank: 'coaching' })).toBe(false);
+    expect(canViewCoachingCourses({ country: 'US', rank: 'coaching' })).toBe(false);
+    expect(
+      canViewCoachingCourses({
+        country: 'US',
+        rank: 'premium',
+        coachingEntitlementState: 'active',
+      }),
+    ).toBe(false);
+  });
+
+  it('lets admins view coaching courses from any country', () => {
+    expect(canViewCoachingCourses({ isAdmin: true, country: 'US', rank: 'free' })).toBe(true);
+    expect(canViewCoachingCourses({ isAdmin: true, country: null })).toBe(true);
+  });
+
+  it('splits coaching courses out of the regular audience list', () => {
+    const courses = [
+      { id: 'a', coaching_only: false },
+      { id: 'b', coaching_only: true },
+      { id: 'c' },
+    ];
+    expect(partitionCoachingCourses(courses)).toEqual({
+      coaching: [{ id: 'b', coaching_only: true }],
+      regular: [{ id: 'a', coaching_only: false }, { id: 'c' }],
+    });
+  });
+
+  it('detects a missing coaching_only column from the database error', () => {
+    expect(isMissingCoachingOnlyColumn('column courses.coaching_only does not exist')).toBe(true);
+    expect(isMissingCoachingOnlyColumn('permission denied')).toBe(false);
+    expect(isMissingCoachingOnlyColumn(null)).toBe(false);
+  });
+
+  it('shows force clear only on incomplete coaching tasks', () => {
+    expect(shouldShowForceClear({ coachingOnly: true, alreadyCompleted: false })).toBe(true);
+    expect(shouldShowForceClear({ coachingOnly: true, alreadyCompleted: true })).toBe(false);
+    expect(shouldShowForceClear({ coachingOnly: false, alreadyCompleted: false })).toBe(false);
+  });
+});

@@ -5,6 +5,7 @@ struct TrainingListView: View {
     private let forcedPracticeMode: Bool
     private let forcedGoalSetId: UUID?
     private let lessonContext: TrainingLessonContext?
+    private let coachingGoalLessonSongId: UUID?
     private let onLessonExit: (() -> Void)?
 
     @EnvironmentObject var appState: AppState
@@ -35,12 +36,14 @@ struct TrainingListView: View {
         forcedPracticeMode: Bool = false,
         forcedGoalSetId: UUID? = nil,
         lessonContext: TrainingLessonContext? = nil,
+        coachingGoalLessonSongId: UUID? = nil,
         onLessonExit: (() -> Void)? = nil
     ) {
         self.forcedTrainingId = forcedTrainingId
         self.forcedPracticeMode = forcedPracticeMode
         self.forcedGoalSetId = forcedGoalSetId
         self.lessonContext = lessonContext
+        self.coachingGoalLessonSongId = coachingGoalLessonSongId
         self.onLessonExit = onLessonExit
         _screen = State(initialValue: forcedGoalSetId == nil ? .list : .goal)
     }
@@ -136,6 +139,7 @@ struct TrainingListView: View {
                         score: finalScore,
                         practiceMode: practiceMode,
                         lessonContext: lessonContext,
+                        coachingGoalLessonSongId: coachingGoalLessonSongId,
                         locale: locale,
                         onRetry: {
                             presentGame(training: training, practice: practiceMode)

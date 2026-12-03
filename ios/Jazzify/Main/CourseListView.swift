@@ -3,6 +3,7 @@ import SwiftUI
 struct CourseListView: View {
     @EnvironmentObject var appState: AppState
     @State private var courses: [Course] = []
+    @State private var coachingCourses: [Course] = []
     @State private var mainQuestCourses: [Course] = []
     @State private var lessonsMap: [UUID: [Lesson]] = [:]
     @State private var progressMap: [UUID: Set<UUID>] = [:]
@@ -35,7 +36,7 @@ struct CourseListView: View {
                 if isLoading {
                     ProgressView()
                         .tint(.purple)
-                } else if courses.isEmpty {
+                } else if courses.isEmpty && coachingCourses.isEmpty && mainQuestCourses.isEmpty {
                     VStack(spacing: 12) {
                         Image(systemName: "square.grid.2x2")
                             .font(.system(size: 48))
@@ -52,6 +53,10 @@ struct CourseListView: View {
 
                             if !mainQuestCourses.isEmpty {
                                 mainQuestSection
+                            }
+
+                            if !coachingCourses.isEmpty {
+                                coachingSection
                             }
 
                             ForEach(CourseDifficultyTier.displayOrder, id: \.rawValue) { tier in
@@ -186,105 +191,105 @@ struct CourseListView: View {
         let percent = total > 0 ? Int((Double(done) / Double(total) * 100).rounded()) : 0
         let isPiano = course.mainQuestInstrument != "all"
 
-        return Button {
-            openMainQuest(for: course)
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: isPiano ? "pianokeys" : "music.note.list")
-                    .font(.title2)
-                    .foregroundStyle(.cyan)
-                    .frame(width: 36)
+        return VStack(alignment: .leading, spacing: 4) {
+            Button {
+                openMainQuest(for: course)
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: isPiano ? "pianokeys" : "music.note.list")
+                        .font(.title2)
+                        .foregroundStyle(.cyan)
+                        .frame(width: 36)
 
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(course.localizedTitle(locale))
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                    if let desc = course.localizedDescription(locale) {
-                        Text(desc)
-                            .font(.caption)
-                            .foregroundStyle(.gray)
-                            .lineLimit(2)
-                    }
-                }
-
-                Spacer()
-
-                Text("\(percent)%")
-                    .font(.caption.bold())
-                    .foregroundStyle(progressColor(percent: percent))
-
-                Image(systemName: "chevron.right")
-                    .foregroundStyle(.gray)
-            }
-            .padding(16)
-            .background(
-                LinearGradient(
-                    colors: [Color(hex: "0c4a6e").opacity(0.55), Color(hex: "1e293b")],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                ),
-                in: RoundedRectangle(cornerRadius: 12)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color.cyan.opacity(0.25), lineWidth: 1)
-            )
-            .contentShape(RoundedRectangle(cornerRadius: 12))
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func courseRow(_ course: Course) -> some View {
-        Button {
-            handleCourseTap(course)
-        } label: {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
                     Text(course.localizedTitle(locale))
                         .font(.headline)
                         .foregroundStyle(.white)
 
-                    if let desc = course.localizedDescription(locale) {
-                        Text(desc)
-                            .font(.caption)
-                            .foregroundStyle(.gray)
-                            .lineLimit(2)
-                    }
-                }
+                    Spacer()
 
-                Spacer()
-
-                if let lessons = lessonsMap[course.id],
-                   let completed = progressMap[course.id],
-                   lessons.count > 0 {
-                    let total = lessons.count
-                    let done = min(completed.count, total)
-                    let percent = Int((Double(done) / Double(total) * 100).rounded())
                     Text("\(percent)%")
                         .font(.caption.bold())
                         .foregroundStyle(progressColor(percent: percent))
-                        .padding(.trailing, 4)
-                }
 
-                if SoftLandingFreeTier.isSoftLandingCourse(course) && !appState.isPremium {
-                    Text(locale == .ja ? "第1ブロック無料" : "Block 1 free")
-                        .font(.caption2.bold())
-                        .foregroundStyle(.green)
-                        .padding(.trailing, 4)
-                } else if !appState.isPremium && course.premiumOnly == true && course.isTutorial != true {
-                    Image(systemName: "lock.fill")
-                        .foregroundStyle(.purple)
-                } else {
                     Image(systemName: "chevron.right")
                         .foregroundStyle(.gray)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
-            .background(Color(hex: "1e293b"), in: RoundedRectangle(cornerRadius: 12))
-            .contentShape(RoundedRectangle(cornerRadius: 12))
+            .buttonStyle(.plain)
+
+            if let desc = course.localizedDescription(locale) {
+                ExternalHttpsText(text: desc)
+                    .font(.caption)
+                    .foregroundStyle(.gray)
+                    .lineLimit(2)
+                    .padding(.leading, 48)
+            }
         }
-        .buttonStyle(.plain)
+        .padding(16)
+        .background(
+            LinearGradient(
+                colors: [Color(hex: "0c4a6e").opacity(0.55), Color(hex: "1e293b")],
+                startPoint: .leading,
+                endPoint: .trailing
+            ),
+            in: RoundedRectangle(cornerRadius: 12)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(Color.cyan.opacity(0.25), lineWidth: 1)
+        )
+    }
+
+    private func courseRow(_ course: Course) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Button {
+                handleCourseTap(course)
+            } label: {
+                HStack {
+                    Text(course.localizedTitle(locale))
+                        .font(.headline)
+                        .foregroundStyle(.white)
+
+                    Spacer()
+
+                    if let lessons = lessonsMap[course.id],
+                       let completed = progressMap[course.id],
+                       lessons.count > 0 {
+                        let total = lessons.count
+                        let done = min(completed.count, total)
+                        let percent = Int((Double(done) / Double(total) * 100).rounded())
+                        Text("\(percent)%")
+                            .font(.caption.bold())
+                            .foregroundStyle(progressColor(percent: percent))
+                            .padding(.trailing, 4)
+                    }
+
+                    if SoftLandingFreeTier.isSoftLandingCourse(course) && !appState.isPremium {
+                        Text(locale == .ja ? "第1ブロック無料" : "Block 1 free")
+                            .font(.caption2.bold())
+                            .foregroundStyle(.green)
+                            .padding(.trailing, 4)
+                    } else if !appState.isPremium && course.premiumOnly == true && course.isTutorial != true {
+                        Image(systemName: "lock.fill")
+                            .foregroundStyle(.purple)
+                    } else {
+                        Image(systemName: "chevron.right")
+                            .foregroundStyle(.gray)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(.plain)
+
+            if let desc = course.localizedDescription(locale) {
+                ExternalHttpsText(text: desc)
+                    .font(.caption)
+                    .foregroundStyle(.gray)
+                    .lineLimit(2)
+            }
+        }
+        .padding(16)
+        .background(Color(hex: "1e293b"), in: RoundedRectangle(cornerRadius: 12))
     }
 
     private func handleCourseTap(_ course: Course) {
@@ -333,12 +338,40 @@ struct CourseListView: View {
         }
     }
 
+    private var coachingSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(locale == .ja ? "個別コーチング" : "Personal coaching")
+                .font(.subheadline.bold())
+                .foregroundStyle(Color.green.opacity(0.9))
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            ForEach(coachingCourses) { course in
+                courseRow(course)
+            }
+        }
+    }
+
     private func loadCourses() async {
         isLoading = true
         do {
             let allCourses = try await SupabaseService.shared.fetchCourses()
+            let coaching = allCourses.filter { $0.coachingOnly == true && $0.isMainCourse != true }
+            let regular = allCourses.filter { $0.coachingOnly != true }
+            var visibleCoaching = coaching
+            if !coaching.isEmpty, appState.profile?.isAdmin != true {
+                let entitlement = await SupabaseService.shared.fetchCoachingEntitlement()
+                let allowed = !entitlement.failed && CoachingAccess.canViewCoachingCourses(
+                    isAdmin: false,
+                    country: appState.profile?.country,
+                    rank: appState.profile?.rank,
+                    entitlementState: entitlement.entitlementState
+                )
+                if !allowed {
+                    visibleCoaching = []
+                }
+            }
             let audienceFilter = locale == .en ? "global" : "japan"
-            let filtered = allCourses.filter { course in
+            let filtered = regular.filter { course in
                 let a = course.audience ?? "both"
                 return a == "both" || a == audienceFilter
             }
@@ -350,6 +383,12 @@ struct CourseListView: View {
                     if left != right { return left < right }
                     return lhs.orderIndex < rhs.orderIndex
                 }
+            coachingCourses = visibleCoaching.sorted { a, b in
+                let ta = a.resolvedDifficultyTier.sortIndex
+                let tb = b.resolvedDifficultyTier.sortIndex
+                if ta != tb { return ta < tb }
+                return a.orderIndex < b.orderIndex
+            }
             courses = filtered.filter { $0.isMainCourse != true }.sorted { a, b in
                 let ta = a.resolvedDifficultyTier.sortIndex
                 let tb = b.resolvedDifficultyTier.sortIndex
@@ -358,6 +397,7 @@ struct CourseListView: View {
             }
         } catch {
             courses = []
+            coachingCourses = []
         }
         isLoading = false
         await prefetchAllCourseProgress()
@@ -366,7 +406,7 @@ struct CourseListView: View {
 
     private func prefetchAllCourseProgress() async {
         let userId = appState.profile?.id
-        let targetCourses = mainQuestCourses + courses
+        let targetCourses = mainQuestCourses + coachingCourses + courses
 
         await withTaskGroup(of: (UUID, [Lesson]).self) { group in
             for course in targetCourses {

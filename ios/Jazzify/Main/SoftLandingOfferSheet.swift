@@ -25,7 +25,7 @@ struct SoftLandingOfferSheet: View {
                 .multilineTextAlignment(.center)
 
             if let description = course.localizedDescription(locale), !description.isEmpty {
-                Text(description)
+                ExternalHttpsText(text: description)
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.75))
                     .multilineTextAlignment(.center)

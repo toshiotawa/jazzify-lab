@@ -15,6 +15,7 @@ import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 import { shouldIncludeDeveloperLessonCoursesForUser } from '@/utils/environment';
 import { FaArrowLeft } from 'react-icons/fa';
 import GameHeader from '@/components/ui/GameHeader';
+import { LinkedText } from '@/components/ui/LinkedText';
 import { LessonRequirementProgress, fetchAggregatedRequirementsProgress } from '@/platform/supabaseLessonRequirements';
 import { buildLessonDetailHash, clearNavigationCacheForCourse } from '@/utils/lessonNavigation';
 import { buildLessonAccessGraph, LessonAccessGraph } from '@/utils/lessonAccess';
@@ -360,7 +361,9 @@ const CoursePage: React.FC = () => {
                     </div>
                   </div>
                   {courseDesc && (
-                    <p className="text-sm text-violet-100/75">{courseDesc}</p>
+                    <p className="text-sm text-violet-100/75 whitespace-pre-line">
+                      <LinkedText text={courseDesc} />
+                    </p>
                   )}
                   <div className="mt-3 h-1.5 bg-slate-900/60 rounded-full overflow-hidden">
                     <div

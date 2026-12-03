@@ -11,6 +11,7 @@ import {
   billingCorsHeaders,
   getStripeClient,
   isActiveEntitlementState,
+  isJapanCoachingPurchaseEligible,
   isJapanStripeEligible,
   resolveStripePriceByLookupKey,
   stripeLookupKeyForPlan,
@@ -161,7 +162,17 @@ export const handler: Handler = async (event, _context) => {
     }
 
     const geoCountry = readGeoCountryFromHeaders(event.headers);
-    if (!isJapanStripeEligible({ ...profile, geoCountry })) {
+    if (productKind === 'coaching') {
+      if (!isJapanCoachingPurchaseEligible({ country: profile.country, geoCountry })) {
+        return {
+          statusCode: 400,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({
+            error: 'Coaching checkout is available only for Japan residents accessing from Japan.',
+          }),
+        };
+      }
+    } else if (!isJapanStripeEligible({ ...profile, geoCountry })) {
       return {
         statusCode: 400,
         headers: billingCorsHeaders,

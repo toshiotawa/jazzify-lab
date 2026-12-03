@@ -69,6 +69,9 @@ const TrainingMain: React.FC = () => {
 
   const params = useMemo(() => getAppRouteSearchParams(getWindow().location), []);
   const lessonContext = useMemo<LessonContext | null>(() => {
+    if (params.get('view') === 'goal' || params.get('goalSetId') || params.get('coachingGoal') === '1') {
+      return null;
+    }
     const lessonId = params.get('lessonId');
     const lessonSongId = params.get('lessonSongId');
     if (!lessonId || !lessonSongId) return null;
@@ -84,6 +87,9 @@ const TrainingMain: React.FC = () => {
     }
   }, [params]);
 
+  const coachingGoalLessonSongId = params.get('coachingGoal') === '1'
+    ? (params.get('lessonSongId')?.trim() || null)
+    : null;
   const forcedTrainingId = params.get('trainingId')?.trim() ?? '';
   const lessonReturnId = searchParams.get('lessonId')?.trim()
     ?? params.get('lessonId')?.trim()
@@ -535,6 +541,7 @@ const TrainingMain: React.FC = () => {
             trainingKind={session.training.kind}
             score={finalScore}
             practiceMode={session.practiceMode}
+            coachingGoalLessonSongId={coachingGoalLessonSongId}
             onRetry={() => {
               setSession({ ...session, nonce: Date.now() });
               setScreen('game');

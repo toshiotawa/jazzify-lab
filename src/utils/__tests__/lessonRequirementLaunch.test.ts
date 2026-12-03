@@ -118,6 +118,19 @@ describe('buildLessonRequirementLaunchHash', () => {
     expect(hash).toContain('view=goal');
     expect(hash).toContain('goalSetId=goal-set-1');
     expect(hash).toContain('lessonId=lesson-1');
+    expect(hash).not.toContain('coachingGoal=1');
+    expect(hash).not.toContain('lessonSongId=');
+  });
+
+  it('scopes a coaching goal set launch to that lesson requirement', () => {
+    const hash = buildLessonRequirementLaunchHash(baseReq({
+      is_training_goal_set: true,
+      training_goal_set_id: 'goal-set-1',
+      coaching_only: true,
+    }));
+    expect(hash).toContain('coachingGoal=1');
+    expect(hash).toContain('lessonSongId=ls-1');
+    expect(hash).toContain('lessonId=lesson-1');
   });
 
   it('returns null for training goal set without id', () => {
