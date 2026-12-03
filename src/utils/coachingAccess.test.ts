@@ -1,5 +1,6 @@
 import {
   canViewCoachingCourses,
+  isMissingCoachingOnlyColumn,
   isJapanCoachingPurchaseEligible,
   isJapanResidentCountry,
   partitionCoachingCourses,
@@ -110,6 +111,12 @@ describe('coaching Japan access', () => {
       coaching: [{ id: 'b', coaching_only: true }],
       regular: [{ id: 'a', coaching_only: false }, { id: 'c' }],
     });
+  });
+
+  it('detects a missing coaching_only column from the database error', () => {
+    expect(isMissingCoachingOnlyColumn('column courses.coaching_only does not exist')).toBe(true);
+    expect(isMissingCoachingOnlyColumn('permission denied')).toBe(false);
+    expect(isMissingCoachingOnlyColumn(null)).toBe(false);
   });
 
   it('shows force clear only on incomplete coaching tasks', () => {

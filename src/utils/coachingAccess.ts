@@ -42,6 +42,9 @@ export const canViewCoachingCourses = (input: {
   return isActiveCoachingEntitlement(input.coachingEntitlementState);
 };
 
+export const isMissingCoachingOnlyColumn = (message: string | null | undefined): boolean =>
+  typeof message === 'string' && message.includes('coaching_only');
+
 export const partitionCoachingCourses = <T extends { coaching_only?: boolean | null }>(
   courses: readonly T[],
 ): { coaching: T[]; regular: T[] } => {

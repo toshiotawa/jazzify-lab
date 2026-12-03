@@ -35,6 +35,7 @@ import {
   buildVideoLessonRequirementDisplay,
   formatTrainingGoalSetProgressLabel,
 } from '@/utils/lessonRequirementDisplay';
+import { coachingGoalSetDisplayProgress, lessonRequirementClearScope } from '@/utils/coachingLessonClear';
 import { computeTrainingGoalSetLessonRequirementProgress } from '@/utils/trainingGoalSetLessonRequirementProgress';
 import type { TrainingScoreSummary } from '@/game/training/trainingTypes';
 import { isLegendOnlyLessonRequirement } from '@/utils/lessonRequirementFilters';
@@ -758,7 +759,10 @@ const LessonDetailPage: React.FC = () => {
     }).catch(() => undefined);
     prefetchPracticeResources(req);
 
-    const launchHash = buildLessonRequirementLaunchHash(extended, {
+    const launchHash = buildLessonRequirementLaunchHash({
+      ...extended,
+      coaching_only: lessonCourseMeta?.coaching_only === true,
+    }, {
       playMapNodeId: playMapNodeId ?? undefined,
       playMapMode: playMapMode ?? undefined,
     });
@@ -1603,6 +1607,9 @@ const LessonDetailPage: React.FC = () => {
                     if (isLegendOnlyLessonRequirement(req)) {
                       return null;
                     }
+                    const coachingOnlyLesson = lessonRequirementClearScope(
+                      lessonCourseMeta?.coaching_only === true,
+                    ) === 'requirement';
                     const progress = requirementsProgress.find(p =>
                       p.lesson_song_id === req.lesson_song_id,
                     );
@@ -1656,12 +1663,17 @@ const LessonDetailPage: React.FC = () => {
                         : (req.training_goal_set?.title_ja ?? req.training_goal_set?.title_en ?? ''))
                       : '';
                     const resolvedTaskTitle = taskTitle || goalSetTitle;
+                    const goalSetItemCount = Array.isArray(req.training_goal_set?.training_goal_set_items)
+                      ? req.training_goal_set.training_goal_set_items.length
+                      : 0;
                     const trainingGoalSetProgress = isTrainingGoalSet
-                      ? computeTrainingGoalSetLessonRequirementProgress(
-                        req.training_goal_set?.training_goal_set_items,
-                        trainingSummaryByTrainingId,
-                        isCompleted,
-                      )
+                      ? (coachingOnlyLesson
+                        ? coachingGoalSetDisplayProgress(isCompleted, goalSetItemCount)
+                        : computeTrainingGoalSetLessonRequirementProgress(
+                          req.training_goal_set?.training_goal_set_items,
+                          trainingSummaryByTrainingId,
+                          isCompleted,
+                        ))
                       : null;
                     const trainingGoalSetDisplay = isTrainingGoalSet
                       ? buildTrainingGoalSetRequirementDisplay(isEnglishCopy)
@@ -1794,7 +1806,7 @@ const LessonDetailPage: React.FC = () => {
                             ? Math.min(5, Math.max(1, ds.difficulty_level))
                             : null;
                           const stageKey = req.defense_stage_id ?? ds?.id ?? '';
-                          const clearSummary = stageKey
+                          const clearSummary = !coachingOnlyLesson && stageKey
                             ? defenseStageClears[stageKey] ?? null
                             : null;
                           return (

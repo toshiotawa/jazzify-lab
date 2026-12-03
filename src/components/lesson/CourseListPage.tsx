@@ -86,16 +86,14 @@ const CourseListPage: React.FC = () => {
         let visibleCoaching = coaching.filter(c => c.is_main_course !== true);
         if (visibleCoaching.length > 0 && profile.isAdmin !== true) {
           const entitlement = await fetchOwnCoachingEntitlementState();
-          if (!entitlement.failed) {
-            const allowed = canViewCoachingCourses({
-              isAdmin: profile.isAdmin,
-              country: profile.country,
-              rank: profile.rank,
-              coachingEntitlementState: entitlement.entitlementState,
-            });
-            if (!allowed) {
-              visibleCoaching = [];
-            }
+          const allowed = !entitlement.failed && canViewCoachingCourses({
+            isAdmin: profile.isAdmin,
+            country: profile.country,
+            rank: profile.rank,
+            coachingEntitlementState: entitlement.entitlementState,
+          });
+          if (!allowed) {
+            visibleCoaching = [];
           }
         }
 

@@ -30,6 +30,12 @@ final class HttpsLinkifyTests: XCTestCase {
         XCTAssertEqual(links.map(\.href), ["https://a.example/x?y=1", "https://b.example/z"])
     }
 
+    func testKeepsBalancedParenthesis() {
+        let segments = HttpsLinkify.segments(in: "参照 https://example.com/wiki/Jazz_(music).")
+        XCTAssertEqual(segments[1].href, "https://example.com/wiki/Jazz_(music)")
+        XCTAssertEqual(segments.last?.text, ".")
+    }
+
     func testRejectsUnsafeSchemes() {
         let input = "http://example.com javascript:alert(1) https://"
         let segments = HttpsLinkify.segments(in: input)

@@ -34,17 +34,27 @@ export const fetchOwnCoachingEntitlementState = async (): Promise<CoachingEntitl
   };
 };
 
+const isForceClearResult = (value: unknown): value is { ok: boolean } => {
+  if (typeof value !== 'object' || value === null || !('ok' in value)) {
+    return false;
+  }
+  return typeof value.ok === 'boolean';
+};
+
 export const forceClearLessonRequirement = async (
   targetUserId: string,
   lessonSongId: string,
 ): Promise<void> => {
   const supabase = getSupabaseClient();
-  const { error } = await supabase.rpc('force_clear_lesson_requirement', {
+  const { data, error } = await supabase.rpc('force_clear_lesson_requirement', {
     p_target_user_id: targetUserId,
     p_lesson_song_id: lessonSongId,
   });
   if (error) {
     throw new Error(error.message);
+  }
+  if (!isForceClearResult(data) || data.ok !== true) {
+    throw new Error('not allowed');
   }
   clearSupabaseCache();
 };

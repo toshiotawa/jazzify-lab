@@ -5,6 +5,7 @@ struct TrainingResultView: View {
     let score: Int
     let practiceMode: Bool
     let lessonContext: TrainingLessonContext?
+    let coachingGoalLessonSongId: UUID?
     let locale: AppLocale
     let onRetry: () -> Void
     let onRanking: () -> Void
@@ -99,6 +100,9 @@ struct TrainingResultView: View {
             savedRank = result.bestRank
             isHighScore = result.isNewBest
             saved = true
+            if let lessonSongId = coachingGoalLessonSongId {
+                _ = try? await SupabaseService.shared.recordCoachingGoalSetLessonClear(lessonSongId: lessonSongId)
+            }
             let summary = try await SupabaseService.shared.fetchMyTrainingSummary()
             rankPosition = summary.first(where: { $0.trainingId == training.id })?.rankPosition
             // 目標クリア数称号（Web と同じ `training_score` イベント）。失敗しても結果表示は継続

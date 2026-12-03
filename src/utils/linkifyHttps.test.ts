@@ -34,6 +34,18 @@ describe('linkifyHttps', () => {
     ]);
   });
 
+  it('keeps a balanced closing parenthesis inside the URL', () => {
+    expect(linkifyHttps('参照 https://example.com/wiki/Jazz_(music).')).toEqual([
+      { kind: 'text', text: '参照 ' },
+      {
+        kind: 'link',
+        text: 'https://example.com/wiki/Jazz_(music)',
+        href: 'https://example.com/wiki/Jazz_(music)',
+      },
+      { kind: 'text', text: '.' },
+    ]);
+  });
+
   it('does not link http, javascript, or hostless https', () => {
     const input = 'http://example.com javascript:alert(1) https://';
     expect(linkifyHttps(input)).toEqual([{ kind: 'text', text: input }]);

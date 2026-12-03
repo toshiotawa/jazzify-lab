@@ -14,7 +14,6 @@ enum HttpsLinkify {
     }
 
     private static let urlExpression = try? NSRegularExpression(pattern: #"https://[^\s<>"']+"#)
-    private static let trailingExpression = try? NSRegularExpression(pattern: #"[.,;:!?)\]]+$"#)
 
     static func segments(in text: String) -> [Segment] {
         guard !text.isEmpty else { return [] }
@@ -74,16 +73,34 @@ enum HttpsLinkify {
     }
 
     private static func splitTrailing(_ raw: String) -> (href: String, trailing: String) {
-        guard let expression = trailingExpression else { return (raw, "") }
-        let nsRaw = raw as NSString
-        guard let match = expression.firstMatch(in: raw, range: NSRange(location: 0, length: nsRaw.length)),
-              match.range.location > 0 else {
+        var end = raw.endIndex
+        while end > raw.startIndex {
+            let previous = raw.index(before: end)
+            let character = raw[previous]
+            if character == "." || character == "," || character == ";" || character == ":"
+                || character == "!" || character == "?" || character == "]" {
+                end = previous
+                continue
+            }
+            if character == ")" {
+                let head = raw[..<end]
+                let open = head.reduce(into: 0) { count, item in
+                    if item == "(" { count += 1 }
+                }
+                let close = head.reduce(into: 0) { count, item in
+                    if item == ")" { count += 1 }
+                }
+                if close > open {
+                    end = previous
+                    continue
+                }
+            }
+            break
+        }
+        if end == raw.endIndex || end == raw.startIndex {
             return (raw, "")
         }
-        return (
-            nsRaw.substring(to: match.range.location),
-            nsRaw.substring(from: match.range.location)
-        )
+        return (String(raw[..<end]), String(raw[end...]))
     }
 
     private static func isSafeHttps(_ value: String) -> Bool {

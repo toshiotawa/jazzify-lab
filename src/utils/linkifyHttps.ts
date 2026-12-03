@@ -3,7 +3,6 @@ type LinkSegment =
   | { kind: 'link'; text: string; href: string };
 
 const HTTPS_URL_PATTERN = /https:\/\/[^\s<>"']+/g;
-const TRAILING_PUNCTUATION = /[.,;:!?)\]]+$/;
 
 const isSafeHttpsUrl = (value: string): boolean => {
   try {
@@ -14,14 +13,38 @@ const isSafeHttpsUrl = (value: string): boolean => {
   }
 };
 
+const isAlwaysTrailing = (char: string): boolean =>
+  char === '.' || char === ',' || char === ';' || char === ':' || char === '!' || char === '?' || char === ']';
+
 const splitTrailingPunctuation = (raw: string): { href: string; trailing: string } => {
-  const match = raw.match(TRAILING_PUNCTUATION);
-  if (!match || match[0].length >= raw.length) {
+  let end = raw.length;
+  while (end > 0) {
+    const char = raw[end - 1] ?? '';
+    if (isAlwaysTrailing(char)) {
+      end -= 1;
+      continue;
+    }
+    if (char === ')') {
+      let open = 0;
+      let close = 0;
+      for (let index = 0; index < end; index += 1) {
+        const current = raw[index];
+        if (current === '(') open += 1;
+        else if (current === ')') close += 1;
+      }
+      if (close > open) {
+        end -= 1;
+        continue;
+      }
+    }
+    break;
+  }
+  if (end === 0 || end === raw.length) {
     return { href: raw, trailing: '' };
   }
   return {
-    href: raw.slice(0, raw.length - match[0].length),
-    trailing: match[0],
+    href: raw.slice(0, end),
+    trailing: raw.slice(end),
   };
 };
 

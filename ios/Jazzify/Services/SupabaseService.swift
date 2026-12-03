@@ -2289,6 +2289,18 @@ final class SupabaseService: Sendable {
         return result
     }
 
+    /// コーチングの目標セット課題を、この lesson_song 行だけクリアする。
+    func recordCoachingGoalSetLessonClear(lessonSongId: UUID) async throws -> Bool {
+        struct RpcParams: Encodable {
+            let p_lesson_song_id: UUID
+        }
+        let result: Bool = try await client
+            .rpc("record_coaching_goal_set_lesson_clear", params: RpcParams(p_lesson_song_id: lessonSongId))
+            .execute()
+            .value
+        return result
+    }
+
     func fetchCoachingEntitlement() async -> CoachingEntitlementLookup {
         do {
             let userId = try await currentUserId()

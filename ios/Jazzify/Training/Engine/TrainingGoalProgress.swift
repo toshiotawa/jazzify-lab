@@ -19,6 +19,18 @@ struct TrainingGoalProgress: Sendable, Equatable {
 
     static let empty = TrainingGoalProgress(cleared: 0, total: 0, percent: 0, isComplete: false, items: [])
 
+    /// コーチング課題は他コースのトレーニング成績を進捗にしない。
+    static func coachingRequirementDisplay(isCompleted: Bool, itemCount: Int) -> TrainingGoalProgress {
+        let total = itemCount > 0 ? itemCount : 1
+        return TrainingGoalProgress(
+            cleared: isCompleted ? total : 0,
+            total: total,
+            percent: isCompleted ? 100 : 0,
+            isComplete: isCompleted,
+            items: []
+        )
+    }
+
     static func compute(
         items: [TrainingGoalSetItem],
         summaryByTrainingId: [UUID: TrainingScoreSummary]

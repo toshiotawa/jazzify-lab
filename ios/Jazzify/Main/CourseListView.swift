@@ -191,105 +191,105 @@ struct CourseListView: View {
         let percent = total > 0 ? Int((Double(done) / Double(total) * 100).rounded()) : 0
         let isPiano = course.mainQuestInstrument != "all"
 
-        return Button {
-            openMainQuest(for: course)
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: isPiano ? "pianokeys" : "music.note.list")
-                    .font(.title2)
-                    .foregroundStyle(.cyan)
-                    .frame(width: 36)
+        return VStack(alignment: .leading, spacing: 4) {
+            Button {
+                openMainQuest(for: course)
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: isPiano ? "pianokeys" : "music.note.list")
+                        .font(.title2)
+                        .foregroundStyle(.cyan)
+                        .frame(width: 36)
 
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(course.localizedTitle(locale))
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                    if let desc = course.localizedDescription(locale) {
-                        ExternalHttpsText(text: desc)
-                            .font(.caption)
-                            .foregroundStyle(.gray)
-                            .lineLimit(2)
-                    }
-                }
-
-                Spacer()
-
-                Text("\(percent)%")
-                    .font(.caption.bold())
-                    .foregroundStyle(progressColor(percent: percent))
-
-                Image(systemName: "chevron.right")
-                    .foregroundStyle(.gray)
-            }
-            .padding(16)
-            .background(
-                LinearGradient(
-                    colors: [Color(hex: "0c4a6e").opacity(0.55), Color(hex: "1e293b")],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                ),
-                in: RoundedRectangle(cornerRadius: 12)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color.cyan.opacity(0.25), lineWidth: 1)
-            )
-            .contentShape(RoundedRectangle(cornerRadius: 12))
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func courseRow(_ course: Course) -> some View {
-        Button {
-            handleCourseTap(course)
-        } label: {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
                     Text(course.localizedTitle(locale))
                         .font(.headline)
                         .foregroundStyle(.white)
 
-                    if let desc = course.localizedDescription(locale) {
-                        ExternalHttpsText(text: desc)
-                            .font(.caption)
-                            .foregroundStyle(.gray)
-                            .lineLimit(2)
-                    }
-                }
+                    Spacer()
 
-                Spacer()
-
-                if let lessons = lessonsMap[course.id],
-                   let completed = progressMap[course.id],
-                   lessons.count > 0 {
-                    let total = lessons.count
-                    let done = min(completed.count, total)
-                    let percent = Int((Double(done) / Double(total) * 100).rounded())
                     Text("\(percent)%")
                         .font(.caption.bold())
                         .foregroundStyle(progressColor(percent: percent))
-                        .padding(.trailing, 4)
-                }
 
-                if SoftLandingFreeTier.isSoftLandingCourse(course) && !appState.isPremium {
-                    Text(locale == .ja ? "第1ブロック無料" : "Block 1 free")
-                        .font(.caption2.bold())
-                        .foregroundStyle(.green)
-                        .padding(.trailing, 4)
-                } else if !appState.isPremium && course.premiumOnly == true && course.isTutorial != true {
-                    Image(systemName: "lock.fill")
-                        .foregroundStyle(.purple)
-                } else {
                     Image(systemName: "chevron.right")
                         .foregroundStyle(.gray)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
-            .background(Color(hex: "1e293b"), in: RoundedRectangle(cornerRadius: 12))
-            .contentShape(RoundedRectangle(cornerRadius: 12))
+            .buttonStyle(.plain)
+
+            if let desc = course.localizedDescription(locale) {
+                ExternalHttpsText(text: desc)
+                    .font(.caption)
+                    .foregroundStyle(.gray)
+                    .lineLimit(2)
+                    .padding(.leading, 48)
+            }
         }
-        .buttonStyle(.plain)
+        .padding(16)
+        .background(
+            LinearGradient(
+                colors: [Color(hex: "0c4a6e").opacity(0.55), Color(hex: "1e293b")],
+                startPoint: .leading,
+                endPoint: .trailing
+            ),
+            in: RoundedRectangle(cornerRadius: 12)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(Color.cyan.opacity(0.25), lineWidth: 1)
+        )
+    }
+
+    private func courseRow(_ course: Course) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Button {
+                handleCourseTap(course)
+            } label: {
+                HStack {
+                    Text(course.localizedTitle(locale))
+                        .font(.headline)
+                        .foregroundStyle(.white)
+
+                    Spacer()
+
+                    if let lessons = lessonsMap[course.id],
+                       let completed = progressMap[course.id],
+                       lessons.count > 0 {
+                        let total = lessons.count
+                        let done = min(completed.count, total)
+                        let percent = Int((Double(done) / Double(total) * 100).rounded())
+                        Text("\(percent)%")
+                            .font(.caption.bold())
+                            .foregroundStyle(progressColor(percent: percent))
+                            .padding(.trailing, 4)
+                    }
+
+                    if SoftLandingFreeTier.isSoftLandingCourse(course) && !appState.isPremium {
+                        Text(locale == .ja ? "第1ブロック無料" : "Block 1 free")
+                            .font(.caption2.bold())
+                            .foregroundStyle(.green)
+                            .padding(.trailing, 4)
+                    } else if !appState.isPremium && course.premiumOnly == true && course.isTutorial != true {
+                        Image(systemName: "lock.fill")
+                            .foregroundStyle(.purple)
+                    } else {
+                        Image(systemName: "chevron.right")
+                            .foregroundStyle(.gray)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(.plain)
+
+            if let desc = course.localizedDescription(locale) {
+                ExternalHttpsText(text: desc)
+                    .font(.caption)
+                    .foregroundStyle(.gray)
+                    .lineLimit(2)
+            }
+        }
+        .padding(16)
+        .background(Color(hex: "1e293b"), in: RoundedRectangle(cornerRadius: 12))
     }
 
     private func handleCourseTap(_ course: Course) {
@@ -360,16 +360,14 @@ struct CourseListView: View {
             var visibleCoaching = coaching
             if !coaching.isEmpty, appState.profile?.isAdmin != true {
                 let entitlement = await SupabaseService.shared.fetchCoachingEntitlement()
-                if !entitlement.failed {
-                    let allowed = CoachingAccess.canViewCoachingCourses(
-                        isAdmin: false,
-                        country: appState.profile?.country,
-                        rank: appState.profile?.rank,
-                        entitlementState: entitlement.entitlementState
-                    )
-                    if !allowed {
-                        visibleCoaching = []
-                    }
+                let allowed = !entitlement.failed && CoachingAccess.canViewCoachingCourses(
+                    isAdmin: false,
+                    country: appState.profile?.country,
+                    rank: appState.profile?.rank,
+                    entitlementState: entitlement.entitlementState
+                )
+                if !allowed {
+                    visibleCoaching = []
                 }
             }
             let audienceFilter = locale == .en ? "global" : "japan"

@@ -1,5 +1,6 @@
 import { getSupabaseClient, fetchWithCache, clearCacheByPattern, clearCacheByKey } from './supabaseClient';
 import { Course } from '@/types';
+import { isMissingCoachingOnlyColumn } from '@/utils/coachingAccess';
 import { resolveCourseAccess, type MembershipRank } from '@/utils/lessonAccess';
 import { shouldIncludeDeveloperLessonCourses } from '@/utils/environment';
 import { findNextIncompleteLesson, sortLessonSongsByOrderIndex } from '@/utils/lessonNavigation';
@@ -129,8 +130,8 @@ export async function fetchCoursesForLessonList({
   const viewerId = sessionData.session?.user.id ?? 'anon';
   const cacheKey = `${coursesListCacheKey(includeHidden, includeDeveloperCourses)}:${viewerId}`;
 
-  const buildQuery = () => {
-    let q = supabase
+  const loadCourses = async () => {
+    let withCoaching = supabase
       .from('courses')
       .select(`
         id,
@@ -164,16 +165,59 @@ export async function fetchCoursesForLessonList({
       `)
       .order('order_index', { ascending: true });
     if (!includeHidden) {
-      q = q.eq('is_visible', true);
+      withCoaching = withCoaching.eq('is_visible', true);
     }
     if (!includeDeveloperCourses) {
-      q = q.eq('is_developer_only', false);
+      withCoaching = withCoaching.eq('is_developer_only', false);
     }
-    return q;
+    const withResult = await withCoaching;
+    if (!withResult.error || !isMissingCoachingOnlyColumn(withResult.error.message)) {
+      return withResult;
+    }
+
+    let withoutCoaching = supabase
+      .from('courses')
+      .select(`
+        id,
+        title,
+        title_en,
+        description,
+        description_en,
+        order_index,
+        is_visible,
+        is_developer_only,
+        premium_only,
+        difficulty_tier,
+        audience,
+        is_main_course,
+        soft_landing_order,
+        created_at,
+        updated_at,
+        lessons (
+          id,
+          title,
+          title_en,
+          order_index,
+          block_number,
+          block_name,
+          block_name_en,
+          block_description,
+          block_description_en,
+          course_id
+        )
+      `)
+      .order('order_index', { ascending: true });
+    if (!includeHidden) {
+      withoutCoaching = withoutCoaching.eq('is_visible', true);
+    }
+    if (!includeDeveloperCourses) {
+      withoutCoaching = withoutCoaching.eq('is_developer_only', false);
+    }
+    return withoutCoaching;
   };
 
   if (forceRefresh) {
-    const { data, error } = await buildQuery();
+    const { data, error } = await loadCourses();
     if (error) {
       console.error('Error fetching courses for lesson list:', error);
       throw error;
@@ -184,7 +228,7 @@ export async function fetchCoursesForLessonList({
 
   const { data, error } = await fetchWithCache(
     cacheKey,
-    async () => await buildQuery(),
+    loadCourses,
     60 * 60 * 1000,
   );
 
@@ -432,7 +476,30 @@ export async function fetchSoftLandingCandidates(
     `${SOFT_LANDING_CANDIDATES_CACHE_KEY}:${userId}`,
     async () => {
       const supabase = getSupabaseClient();
-      const { data: coursesData, error: coursesError } = await supabase
+      const softLandingSelect = `
+          id,
+          title,
+          title_en,
+          description,
+          description_en,
+          order_index,
+          premium_only,
+          difficulty_tier,
+          audience,
+          is_main_course,
+          soft_landing_order,
+          is_visible,
+          is_developer_only,
+          created_at,
+          updated_at,
+          lessons (
+            id,
+            order_index,
+            block_number,
+            course_id
+          )
+        ` as const;
+      const withCoaching = await supabase
         .from('courses')
         .select(`
           id,
@@ -463,6 +530,17 @@ export async function fetchSoftLandingCandidates(
         .eq('is_visible', true)
         .eq('is_developer_only', false)
         .order('soft_landing_order', { ascending: true });
+      const resolved = withCoaching.error && isMissingCoachingOnlyColumn(withCoaching.error.message)
+        ? await supabase
+          .from('courses')
+          .select(softLandingSelect)
+          .not('soft_landing_order', 'is', null)
+          .eq('is_visible', true)
+          .eq('is_developer_only', false)
+          .order('soft_landing_order', { ascending: true })
+        : withCoaching;
+      const coursesData = resolved.data;
+      const coursesError = resolved.error;
 
       if (coursesError) {
         throw coursesError;
@@ -803,18 +881,30 @@ export async function fetchMainQuestCourses(): Promise<Course[]> {
   const supabase = getSupabaseClient();
   const { data, error } = await fetchWithCache(
     'main_quest_courses_all',
-    async () => await supabase
-      .from('courses')
-      .select('id, title, title_en, description, description_en, order_index, main_quest_instrument, coaching_only, lessons(id)')
-      .eq('is_main_course', true)
-      .eq('coaching_only', false)
-      .eq('is_visible', true)
-      .eq('is_developer_only', false)
-      .order('order_index', { ascending: true }),
+    async () => {
+      const withCoaching = await supabase
+        .from('courses')
+        .select('id, title, title_en, description, description_en, order_index, main_quest_instrument, coaching_only, lessons(id)')
+        .eq('is_main_course', true)
+        .eq('coaching_only', false)
+        .eq('is_visible', true)
+        .eq('is_developer_only', false)
+        .order('order_index', { ascending: true });
+      if (!withCoaching.error || !isMissingCoachingOnlyColumn(withCoaching.error.message)) {
+        return withCoaching;
+      }
+      return supabase
+        .from('courses')
+        .select('id, title, title_en, description, description_en, order_index, main_quest_instrument, lessons(id)')
+        .eq('is_main_course', true)
+        .eq('is_visible', true)
+        .eq('is_developer_only', false)
+        .order('order_index', { ascending: true });
+    },
     60 * 60 * 1000,
   );
   if (error) throw error;
-  return (data ?? []) as Course[];
+  return (data ?? []) as unknown as Course[];
 }
 
 export { clearCacheByPattern as clearSupabaseCache };

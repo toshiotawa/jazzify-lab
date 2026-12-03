@@ -1288,6 +1288,7 @@ private struct TrainingLessonLaunch: Identifiable {
 private struct TrainingGoalSetLaunch: Identifiable {
     let id = UUID()
     let goalSetId: UUID
+    let lessonSongId: UUID?
 }
 
 /// 風船ラッシュ開始前の準備シート用。
@@ -2051,6 +2052,7 @@ struct LessonDetailView: View {
             .fullScreenCover(item: $trainingGoalSetLaunch) { launch in
                 TrainingListView(
                     forcedGoalSetId: launch.goalSetId,
+                    coachingGoalLessonSongId: launch.lessonSongId,
                     onLessonExit: { trainingGoalSetLaunch = nil }
                 )
                 .environmentObject(appState)
@@ -2325,6 +2327,12 @@ struct LessonDetailView: View {
             guard isTrainingGoalSet, let goalSet = requirement.trainingGoalSet else {
                 return .empty
             }
+            if courseMeta?.coachingOnly == true {
+                return TrainingGoalProgress.coachingRequirementDisplay(
+                    isCompleted: isCompleted,
+                    itemCount: goalSet.goalSetItems.count
+                )
+            }
             return TrainingGoalProgress.lessonRequirementProgress(
                 items: goalSet.goalSetItems,
                 summaryByTrainingId: trainingSummaryById,
@@ -2483,7 +2491,7 @@ struct LessonDetailView: View {
             if requirement.isDefense == true, let ds = requirement.defenseStage {
                 defenseRequirementInfoView(
                     stage: ds,
-                    clear: defenseStageClears[ds.id]
+                    clear: courseMeta?.coachingOnly == true ? nil : defenseStageClears[ds.id]
                 )
             }
 
@@ -3357,7 +3365,8 @@ struct LessonDetailView: View {
                 ? "クリア条件: 本番モードで撃破ノルマを達成"
                 : "Clear: reach the KO quota in performance mode",
         ]
-        if let stageUUID = UUID(uuidString: prep.stage.id),
+        if courseMeta?.coachingOnly != true,
+           let stageUUID = UUID(uuidString: prep.stage.id),
            let row = defenseStageClears[stageUUID] {
             if let star = row.bestStarRank {
                 let label = locale == .ja
@@ -4241,7 +4250,10 @@ struct LessonDetailView: View {
                     : "Training goal set is not configured."
                 return
             }
-            trainingGoalSetLaunch = TrainingGoalSetLaunch(goalSetId: goalSetId)
+            trainingGoalSetLaunch = TrainingGoalSetLaunch(
+                goalSetId: goalSetId,
+                lessonSongId: courseMeta?.coachingOnly == true ? requirement.id : nil
+            )
             isLaunchingGame = false
             return
         }
