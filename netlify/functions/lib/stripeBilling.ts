@@ -211,6 +211,85 @@ export interface JapanCoachingPurchaseInput {
 export const isJapanCoachingPurchaseEligible = (input: JapanCoachingPurchaseInput): boolean =>
   isJapanCountryCode(input.country) === true && isJapanCountryCode(input.geoCountry) === true;
 
+export const isBlankProfileCountry = (country: string | null | undefined): boolean =>
+  country == null || country.trim() === '';
+
+/**
+ * JPY Premium and coaching prices are tax-inclusive. Stripe Tax stays off
+ * unless STRIPE_JPY_AUTOMATIC_TAX=true.
+ */
+export const jpyCheckoutAutomaticTaxEnabled = (
+  env: Record<string, string | undefined> = process.env,
+): boolean => env.STRIPE_JPY_AUTOMATIC_TAX === 'true';
+
+export interface CoachingPremiumSubscriptionRow {
+  status: string | null;
+  entitlement_state: string | null;
+  pending_cancel_status: string | null;
+}
+
+/**
+ * Same paid-Premium rule as billing-status can_start_coaching.
+ * A subscriptions row wins. With no row, only lemon_subscription_status
+ * 'active' counts. 'on_trial' does not.
+ */
+export const hasPaidPremiumForCoaching = (input: {
+  subscription: CoachingPremiumSubscriptionRow | null;
+  lemonSubscriptionStatus?: string | null;
+}): boolean => {
+  if (input.subscription) {
+    return (
+      input.subscription.status === 'active' &&
+      input.subscription.entitlement_state === 'active' &&
+      input.subscription.pending_cancel_status == null
+    );
+  }
+  return input.lemonSubscriptionStatus === 'active';
+};
+
+export type ClaimBlankJapanCountryResult =
+  | { ok: true; country: string; claimed: boolean }
+  | { ok: false; reason: 'geo_not_japan' | 'update_failed' };
+
+/**
+ * Service-role write. Sets country to JP only when it is blank and the
+ * request geo is Japan. An existing country is never overwritten.
+ */
+export const claimBlankJapanCountry = async (
+  supabase: SupabaseClient,
+  userId: string,
+  currentCountry: string | null | undefined,
+  geoCountry: string | null | undefined,
+): Promise<ClaimBlankJapanCountryResult> => {
+  if (!isBlankProfileCountry(currentCountry)) {
+    return { ok: true, country: (currentCountry ?? '').trim(), claimed: false };
+  }
+  if (isJapanCountryCode(geoCountry) !== true) {
+    return { ok: false, reason: 'geo_not_japan' };
+  }
+
+  const baseUpdate = supabase.from('profiles').update({ country: 'JP' }).eq('id', userId);
+  const filteredUpdate =
+    currentCountry == null ? baseUpdate.is('country', null) : baseUpdate.eq('country', currentCountry);
+  const { data, error } = await filteredUpdate.select('country').maybeSingle();
+  if (!error && data?.country === 'JP') {
+    return { ok: true, country: 'JP', claimed: true };
+  }
+  if (error) {
+    return { ok: false, reason: 'update_failed' };
+  }
+
+  const { data: fresh, error: freshError } = await supabase
+    .from('profiles')
+    .select('country')
+    .eq('id', userId)
+    .maybeSingle();
+  if (freshError || typeof fresh?.country !== 'string' || isBlankProfileCountry(fresh.country)) {
+    return { ok: false, reason: 'update_failed' };
+  }
+  return { ok: true, country: fresh.country, claimed: false };
+};
+
 export interface StripeCoachingSubscriptionRow {
   provider: string;
   provider_subscription_id: string | null;
@@ -631,16 +710,26 @@ export const userHasPaidPremiumForCoaching = async (
   supabase: SupabaseClient,
   userId: string,
 ): Promise<boolean> => {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('subscriptions')
     .select('status, entitlement_state, pending_cancel_status')
     .eq('user_id', userId)
     .maybeSingle();
-  return (
-    data?.status === 'active' &&
-    data.entitlement_state === 'active' &&
-    data.pending_cancel_status == null
-  );
+  if (error) return false;
+  if (data) {
+    return hasPaidPremiumForCoaching({ subscription: data, lemonSubscriptionStatus: null });
+  }
+
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('lemon_subscription_status')
+    .eq('id', userId)
+    .maybeSingle();
+  if (profileError) return false;
+  return hasPaidPremiumForCoaching({
+    subscription: null,
+    lemonSubscriptionStatus: profile?.lemon_subscription_status ?? null,
+  });
 };
 
 export const userHasCurrentCoaching = async (

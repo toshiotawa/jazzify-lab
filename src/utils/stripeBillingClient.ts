@@ -91,6 +91,15 @@ export async function cancelStripeSubscriptionRequest(
   return { ok: false, error: await readError(response, 'Failed to cancel subscription') };
 }
 
+export async function claimJapanCountry(): Promise<{ ok: boolean; error?: string }> {
+  const response = await fetch('/.netlify/functions/claimJapanCountry', {
+    method: 'POST',
+    headers: await authHeaders(),
+  });
+  if (response.ok) return { ok: true };
+  return { ok: false, error: await readError(response, 'Failed to save country') };
+}
+
 export async function createStripeCheckoutSession(
   product: 'premium' | 'coaching',
   plan: 'monthly' | 'yearly' = 'monthly',
