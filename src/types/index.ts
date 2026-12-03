@@ -1161,6 +1161,8 @@ export interface Course {
   main_quest_instrument?: 'piano' | 'all' | null;
   /** ソフトランディング対象の提示順（NULL は対象外） */
   soft_landing_order?: number | null;
+  /** 日本のコーチングプラン専用。Stripe の rank は premium のままなので min_rank では判定しない */
+  coaching_only?: boolean;
   prerequisites?: CoursePrerequisite[];
 }
 

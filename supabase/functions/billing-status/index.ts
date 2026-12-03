@@ -134,20 +134,8 @@ function isJapanCountryCode(country: unknown): boolean | null {
   return JAPAN_COUNTRY_CODES.has(normalized);
 }
 
-function isJapanStripeEligible(profile: {
-  country?: string | null;
-  billing_currency?: string | null;
-  preferred_locale?: string | null;
-}): boolean {
-  if (profile.preferred_locale === 'en') return false;
-  if (profile.billing_currency === 'USD') return false;
-  const countryIsJapan = isJapanCountryCode(profile.country);
-  if (countryIsJapan === false) return false;
-  return (
-    countryIsJapan === true ||
-    profile.billing_currency === 'JPY' ||
-    profile.preferred_locale === 'ja'
-  );
+function isJapanCoachingCountry(country: unknown): boolean {
+  return isJapanCountryCode(country) === true;
 }
 
 function buildCoachingBillingStatus(row: Record<string, unknown> | null): CoachingBillingStatus {
@@ -277,7 +265,7 @@ function buildBillingResponse(
 
   coachingSubscription: CoachingBillingStatus = null,
 
-  japanStripeEligible: boolean = false,
+  coachingCountryEligible: boolean = false,
 ) {
   const caps = deriveBillingCapabilities(
     provider,
@@ -342,7 +330,7 @@ function buildBillingResponse(
     coaching_subscription: coachingSubscription,
 
     can_start_coaching:
-      japanStripeEligible &&
+      coachingCountryEligible &&
       coachingSubscription === null &&
       isPaidPremiumForCoaching(status, entitlementState, pendingCancelScheduled),
   };
@@ -452,11 +440,7 @@ Deno.serve(async (req: Request) => {
             ? 'USD'
             : 'JPY';
 
-    const japanStripeEligible = isJapanStripeEligible({
-      country: profileRow?.country ?? null,
-      billing_currency: profileRow?.billing_currency ?? null,
-      preferred_locale: profileRow?.preferred_locale ?? null,
-    });
+    const coachingCountryEligible = isJapanCoachingCountry(profileRow?.country);
 
     if (!subscription) {
       const { data: profile } = await supabase
@@ -503,7 +487,7 @@ Deno.serve(async (req: Request) => {
 
               coachingSubscription,
 
-              japanStripeEligible,
+              coachingCountryEligible,
             ),
           ),
           {
@@ -545,7 +529,7 @@ Deno.serve(async (req: Request) => {
 
             coachingSubscription,
 
-            japanStripeEligible,
+            coachingCountryEligible,
           ),
         ),
         {
@@ -596,7 +580,7 @@ Deno.serve(async (req: Request) => {
 
           coachingSubscription,
 
-          japanStripeEligible,
+          coachingCountryEligible,
         ),
       ),
       {

@@ -54,6 +54,8 @@ struct Course: Codable, Identifiable, Sendable {
     let isMainCourse: Bool?
     let mainQuestInstrument: String?
     let softLandingOrder: Int?
+    /// 日本のコーチングプラン専用。列が無いレスポンスでも壊れないよう optional。
+    let coachingOnly: Bool? = nil
 
     enum CodingKeys: String, CodingKey {
         case id, title, description, audience
@@ -67,6 +69,7 @@ struct Course: Codable, Identifiable, Sendable {
         case isMainCourse = "is_main_course"
         case mainQuestInstrument = "main_quest_instrument"
         case softLandingOrder = "soft_landing_order"
+        case coachingOnly = "coaching_only"
     }
 
     func localizedTitle(_ locale: AppLocale) -> String {
@@ -685,6 +688,7 @@ struct LessonRequirementProgressRow: Codable, Identifiable, Sendable {
     let clearDates: [String]
     let bestRank: String?
     let isCompleted: Bool
+    let clearSource: String? = nil
     let dailyProgress: [String: LessonRequirementDailyProgress]?
 
     enum CodingKeys: String, CodingKey {
@@ -697,6 +701,7 @@ struct LessonRequirementProgressRow: Codable, Identifiable, Sendable {
         case clearDates = "clear_dates"
         case bestRank = "best_rank"
         case isCompleted = "is_completed"
+        case clearSource = "clear_source"
         case dailyProgress = "daily_progress"
     }
 }

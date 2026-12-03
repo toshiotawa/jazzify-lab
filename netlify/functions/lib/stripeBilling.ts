@@ -202,6 +202,15 @@ export const isJapanStripeEligible = (profile: JapanStripeEligibilityInput): boo
   );
 };
 
+export interface JapanCoachingPurchaseInput {
+  country?: string | null;
+  geoCountry?: string | null;
+}
+
+/** Coaching checkout only. Both profile country and request geo must be Japan. */
+export const isJapanCoachingPurchaseEligible = (input: JapanCoachingPurchaseInput): boolean =>
+  isJapanCountryCode(input.country) === true && isJapanCountryCode(input.geoCountry) === true;
+
 export interface StripeCoachingSubscriptionRow {
   provider: string;
   provider_subscription_id: string | null;

@@ -556,7 +556,7 @@ struct MainQuestCourseView: View {
                         .font(.headline)
                         .foregroundStyle(.white)
                     if let description = block.description, !description.isEmpty {
-                        Text(description)
+                        ExternalHttpsText(text: description)
                             .font(.caption)
                             .foregroundStyle(Color(hex: "e9d5ff").opacity(0.86))
                             .lineLimit(2)
@@ -1370,6 +1370,15 @@ struct LessonDetailView: View {
     @State private var osmdScoreExportBusyRequirementId: UUID?
     @State private var courseKind: LessonCourseKind = .normal
     @State private var courseMeta: Course?
+    @State private var forceClearRequirement: LessonSong?
+    @State private var forceClearBusy = false
+    @State private var forceClearTargetUserId: UUID?
+    @State private var forceClearTargetLabel = ""
+    @State private var showForceClearUserPicker = false
+    @State private var forceClearUserQuery = ""
+    @State private var forceClearUserHits: [SupabaseService.AdminProfileHit] = []
+    @State private var adminTaskCompletion: [UUID: Bool] = [:]
+    @State private var adminTaskClearSource: [UUID: String] = [:]
     @State private var navigationState: LessonNavigationState?
     @State private var isNavigating = false
     @State private var showSubscriptionSheet = false
@@ -1554,6 +1563,27 @@ struct LessonDetailView: View {
                         ? { handlePaywallContinueFree() }
                         : nil
                 )
+            }
+            .confirmationDialog(
+                locale == .ja ? "この課題をクリア扱いにしますか？" : "Mark this task cleared?",
+                isPresented: Binding(
+                    get: { forceClearRequirement != nil },
+                    set: { if !$0 { forceClearRequirement = nil } }
+                ),
+                titleVisibility: .visible
+            ) {
+                Button(locale == .ja ? "クリア扱いにする" : "Mark cleared") {
+                    guard let requirement = forceClearRequirement else { return }
+                    Task { await applyForceClear(requirement) }
+                }
+                Button(locale == .ja ? "キャンセル" : "Cancel", role: .cancel) {
+                    forceClearRequirement = nil
+                }
+            } message: {
+                Text(forceClearConfirmMessage)
+            }
+            .sheet(isPresented: $showForceClearUserPicker) {
+                forceClearUserPicker
             }
             .sheet(isPresented: $showSoftLandingOffer, onDismiss: runPendingPresentation) {
                 if let candidate = softLandingOfferCandidate {
@@ -2190,7 +2220,7 @@ struct LessonDetailView: View {
                         .foregroundStyle(.white)
 
                     if let description = detail.localizedDescription(locale), !description.isEmpty {
-                        Text(description)
+                        ExternalHttpsText(text: description)
                             .font(.subheadline)
                             .foregroundStyle(Color(hex: "d1d5db"))
                     }
@@ -2235,7 +2265,7 @@ struct LessonDetailView: View {
             Text(locale == .ja ? "課題説明" : "Assignment")
                 .font(.headline)
                 .foregroundStyle(.white)
-            Text(assignment)
+            ExternalHttpsText(text: assignment)
                 .font(.subheadline)
                 .foregroundStyle(Color(hex: "d1d5db"))
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -2250,6 +2280,22 @@ struct LessonDetailView: View {
             Text(locale == .ja ? "実習課題" : "Tasks")
                 .font(.headline)
                 .foregroundStyle(.white)
+
+            if courseMeta?.coachingOnly == true, appState.profile?.isAdmin == true {
+                HStack {
+                    Text(locale == .ja ? "クリア対象" : "Clear for")
+                        .font(.caption)
+                        .foregroundStyle(.gray)
+                    Text(forceClearTargetUserId == nil ? (locale == .ja ? "自分" : "You") : forceClearTargetLabel)
+                        .font(.caption.bold())
+                        .foregroundStyle(.white)
+                    Spacer()
+                    Button(locale == .ja ? "変更" : "Change") {
+                        showForceClearUserPicker = true
+                    }
+                    .font(.caption.bold())
+                }
+            }
 
             if sortedRequirements.isEmpty {
                 Text(locale == .ja ? "実習課題がありません" : "No tasks")
@@ -2587,6 +2633,30 @@ struct LessonDetailView: View {
             }
             .buttonStyle(.plain)
             .disabled(isLaunchingGame)
+
+            if showForceClearButton(for: requirement) {
+                Button {
+                    forceClearRequirement = requirement
+                } label: {
+                    HStack {
+                        Image(systemName: "checkmark.seal")
+                        Text(locale == .ja ? "クリア扱いにする" : "Mark cleared")
+                        Spacer()
+                    }
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 12)
+                    .background(Color(hex: "334155"))
+                    .cornerRadius(12)
+                }
+                .buttonStyle(.plain)
+                .disabled(forceClearBusy)
+            } else if forceClearedNote(for: requirement) {
+                Text(locale == .ja ? "強制クリア済み（スコアなし）" : "Marked cleared without a score.")
+                    .font(.caption)
+                    .foregroundStyle(Color(hex: "fde68a"))
+            }
         }
         .padding(14)
         .background(
@@ -3615,6 +3685,137 @@ struct LessonDetailView: View {
         }
         isNavigating = true
         activeLesson = next
+    }
+
+    private var forceClearConfirmMessage: String {
+        let base = locale == .ja
+            ? "スコア・XP・ランキングには入りません。この操作は取り消せません。"
+            : "This does not add score, XP, or ranking. It cannot be undone."
+        guard let targetId = forceClearTargetUserId, targetId != appState.profile?.id else {
+            return base
+        }
+        return "\(forceClearTargetLabel)\n\(base)"
+    }
+
+    private var forceClearUserPicker: some View {
+        NavigationStack {
+            VStack(spacing: 12) {
+                TextField(locale == .ja ? "名前またはメール" : "Name or email", text: $forceClearUserQuery)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .padding(10)
+                    .background(Color(hex: "1e293b"))
+                    .cornerRadius(8)
+                Button(locale == .ja ? "検索" : "Search") {
+                    Task { await searchForceClearUsers() }
+                }
+                .buttonStyle(.borderedProminent)
+                List {
+                    Button(locale == .ja ? "自分" : "You") {
+                        forceClearTargetUserId = nil
+                        forceClearTargetLabel = ""
+                        adminTaskCompletion = [:]
+                        adminTaskClearSource = [:]
+                        showForceClearUserPicker = false
+                    }
+                    ForEach(forceClearUserHits) { hit in
+                        Button("\(hit.nickname) (\(hit.email))") {
+                            forceClearTargetUserId = hit.id
+                            forceClearTargetLabel = hit.nickname.isEmpty ? hit.email : hit.nickname
+                            showForceClearUserPicker = false
+                            Task { await loadAdminTaskProgress(for: hit.id) }
+                        }
+                    }
+                }
+                .listStyle(.plain)
+            }
+            .padding()
+            .navigationTitle(locale == .ja ? "対象ユーザー" : "Student")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(locale == .ja ? "閉じる" : "Close") {
+                        showForceClearUserPicker = false
+                    }
+                }
+            }
+        }
+    }
+
+    private func showForceClearButton(for requirement: LessonSong) -> Bool {
+        CoachingAccess.shouldShowForceClear(
+            coachingOnly: courseMeta?.coachingOnly == true,
+            alreadyCompleted: completedForForceClear(requirement)
+        )
+    }
+
+    private func forceClearedNote(for requirement: LessonSong) -> Bool {
+        guard completedForForceClear(requirement) else { return false }
+        if let targetId = forceClearTargetUserId, targetId != appState.profile?.id {
+            return adminTaskClearSource[requirement.id] == "force"
+        }
+        return progress(for: requirement)?.clearSource == "force"
+    }
+
+    private func completedForForceClear(_ requirement: LessonSong) -> Bool {
+        if let targetId = forceClearTargetUserId, targetId != appState.profile?.id {
+            return adminTaskCompletion[requirement.id] == true
+        }
+        return progress(for: requirement)?.isCompleted == true
+    }
+
+    private func searchForceClearUsers() async {
+        do {
+            forceClearUserHits = try await SupabaseService.shared.searchProfilesForAdmin(query: forceClearUserQuery)
+        } catch {
+            alertMessage = locale == .ja ? "ユーザーを検索できませんでした。" : "Could not search users."
+        }
+    }
+
+    private func loadAdminTaskProgress(for userId: UUID) async {
+        do {
+            let rows = try await SupabaseService.shared.fetchAdminLessonRequirementProgress(
+                targetUserId: userId,
+                lessonId: activeLesson.id
+            )
+            var completion: [UUID: Bool] = [:]
+            var sources: [UUID: String] = [:]
+            for row in rows {
+                guard let songId = row.lessonSongId else { continue }
+                completion[songId] = row.isCompleted
+                sources[songId] = row.clearSource
+            }
+            adminTaskCompletion = completion
+            adminTaskClearSource = sources
+        } catch {
+            alertMessage = locale == .ja ? "対象ユーザーの進捗を読み込めませんでした。" : "Could not load that student's progress."
+        }
+    }
+
+    private func applyForceClear(_ requirement: LessonSong) async {
+        let targetId = forceClearTargetUserId ?? appState.profile?.id
+        guard let targetId else { return }
+        forceClearBusy = true
+        defer {
+            forceClearBusy = false
+            forceClearRequirement = nil
+        }
+        do {
+            try await SupabaseService.shared.forceClearLessonRequirement(
+                targetUserId: targetId,
+                lessonSongId: requirement.id
+            )
+            if targetId == appState.profile?.id, let userId = appState.profile?.id {
+                requirementProgress = (try? await SupabaseService.shared.fetchLessonRequirementProgress(
+                    lessonId: activeLesson.id,
+                    userId: userId
+                )) ?? requirementProgress
+            } else {
+                await loadAdminTaskProgress(for: targetId)
+            }
+        } catch {
+            alertMessage = locale == .ja ? "クリア扱いにできませんでした。" : "Could not mark this task cleared."
+        }
     }
 
     private func progress(for requirement: LessonSong) -> LessonRequirementProgressRow? {

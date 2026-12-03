@@ -2289,6 +2289,100 @@ final class SupabaseService: Sendable {
         return result
     }
 
+    func fetchCoachingEntitlement() async -> CoachingEntitlementLookup {
+        do {
+            let userId = try await currentUserId()
+            struct Row: Decodable {
+                let entitlementState: String
+                enum CodingKeys: String, CodingKey {
+                    case entitlementState = "entitlement_state"
+                }
+            }
+            let rows: [Row] = try await client
+                .from("coaching_subscriptions")
+                .select("entitlement_state")
+                .eq("user_id", value: userId.uuidString)
+                .limit(5)
+                .execute()
+                .value
+            let active = rows.first { CoachingAccess.activeEntitlementStates.contains($0.entitlementState) }
+            return CoachingEntitlementLookup(failed: false, entitlementState: active?.entitlementState)
+        } catch {
+            return CoachingEntitlementLookup(failed: true, entitlementState: nil)
+        }
+    }
+
+    func forceClearLessonRequirement(targetUserId: UUID, lessonSongId: UUID) async throws {
+        struct Params: Encodable {
+            let p_target_user_id: UUID
+            let p_lesson_song_id: UUID
+        }
+        struct Result: Decodable {
+            let ok: Bool
+        }
+        let result: Result = try await client
+            .rpc(
+                "force_clear_lesson_requirement",
+                params: Params(p_target_user_id: targetUserId, p_lesson_song_id: lessonSongId)
+            )
+            .execute()
+            .value
+        if !result.ok {
+            throw SupabaseServiceError.invalidResponse
+        }
+    }
+
+    struct AdminRequirementProgress: Decodable, Sendable {
+        let lessonSongId: UUID?
+        let isCompleted: Bool
+        let clearSource: String
+
+        enum CodingKeys: String, CodingKey {
+            case lessonSongId = "lesson_song_id"
+            case isCompleted = "is_completed"
+            case clearSource = "clear_source"
+        }
+    }
+
+    func fetchAdminLessonRequirementProgress(targetUserId: UUID, lessonId: UUID) async throws -> [AdminRequirementProgress] {
+        struct Params: Encodable {
+            let p_target_user_id: UUID
+            let p_lesson_id: UUID
+        }
+        return try await client
+            .rpc(
+                "admin_lesson_requirement_progress",
+                params: Params(p_target_user_id: targetUserId, p_lesson_id: lessonId)
+            )
+            .execute()
+            .value
+    }
+
+    struct AdminProfileHit: Decodable, Identifiable, Sendable {
+        let id: UUID
+        let nickname: String
+        let email: String
+    }
+
+    func searchProfilesForAdmin(query: String) async throws -> [AdminProfileHit] {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count >= 2 else { return [] }
+        let safe = trimmed
+            .replacingOccurrences(of: "%", with: "")
+            .replacingOccurrences(of: "_", with: "")
+            .replacingOccurrences(of: ",", with: "")
+            .replacingOccurrences(of: "(", with: "")
+            .replacingOccurrences(of: ")", with: "")
+        guard safe.count >= 2 else { return [] }
+        return try await client
+            .from("profiles")
+            .select("id,nickname,email")
+            .or("nickname.ilike.%\(safe)%,email.ilike.%\(safe)%")
+            .limit(20)
+            .execute()
+            .value
+    }
+
     /// 動画視聴課題クリア時のレッスン要件進捗更新。
     /// Web `sourceType: 'video_lesson'` と等価。`p_rank` は常に `"S"`。
     @discardableResult

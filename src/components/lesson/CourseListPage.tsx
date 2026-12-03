@@ -12,6 +12,9 @@ import { useAuthStore } from '@/stores/authStore';
 import { useToast } from '@/stores/toastStore';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { courseDisplayDescription, courseDisplayTitle, filterCoursesForEnglishUi } from '@/utils/courseCopy';
+import { canViewCoachingCourses, partitionCoachingCourses } from '@/utils/coachingAccess';
+import { fetchOwnCoachingEntitlementState } from '@/platform/supabaseCoaching';
+import { LinkedText } from '@/components/ui/LinkedText';
 import {
   COURSE_DIFFICULTY_TIER_ORDER,
   difficultyTierLabel,
@@ -34,6 +37,7 @@ const CourseListPage: React.FC = () => {
     path: (pathname) => pathname === '/main/courses',
   });
   const [specificCourses, setSpecificCourses] = useState<Course[]>([]);
+  const [coachingCourses, setCoachingCourses] = useState<Course[]>([]);
   const [mainQuestCourses, setMainQuestCourses] = useState<Course[]>([]);
   const [completedCourseIds, setCompletedCourseIds] = useState<string[]>([]);
   const [allCoursesProgress, setAllCoursesProgress] = useState<Record<string, number>>({});
@@ -70,21 +74,39 @@ const CourseListPage: React.FC = () => {
           fetchMainQuestCourses(),
         ]);
 
+        const { coaching, regular } = partitionCoachingCourses(coursesData);
         const audienceFilter = isEnglishCopy ? 'global' : 'japan';
-        const visibleForAudience = coursesData.filter(c => {
+        const visibleForAudience = regular.filter(c => {
           const audience = c.audience || 'both';
           return audience === 'both' || audience === audienceFilter;
         });
         const sortedSpecific = sortCoursesByDifficultyThenOrder(
           visibleForAudience.filter(c => c.is_main_course !== true),
         );
+        let visibleCoaching = coaching.filter(c => c.is_main_course !== true);
+        if (visibleCoaching.length > 0 && profile.isAdmin !== true) {
+          const entitlement = await fetchOwnCoachingEntitlementState();
+          if (!entitlement.failed) {
+            const allowed = canViewCoachingCourses({
+              isAdmin: profile.isAdmin,
+              country: profile.country,
+              rank: profile.rank,
+              coachingEntitlementState: entitlement.entitlementState,
+            });
+            if (!allowed) {
+              visibleCoaching = [];
+            }
+          }
+        }
 
+        const visibleMainQuest = mainQuestRows.filter(c => c.coaching_only !== true);
         if (cancelled) return;
         setSpecificCourses(sortedSpecific);
-        setMainQuestCourses(mainQuestRows);
+        setCoachingCourses(sortCoursesByDifficultyThenOrder(visibleCoaching));
+        setMainQuestCourses(visibleMainQuest);
         setCompletedCourseIds(completedCourses);
 
-        const allListedCourses = [...mainQuestRows, ...sortedSpecific];
+        const allListedCourses = [...visibleMainQuest, ...sortedSpecific, ...visibleCoaching];
         const counts: Record<string, number> = {};
         const completedCountByCourse: Record<string, number> = {};
         allListedCourses.forEach(course => {
@@ -181,9 +203,21 @@ const CourseListPage: React.FC = () => {
     const courseDesc = courseDisplayDescription(course, isEnglishCopy);
     const cardInteractive = accessible;
 
+    const openCard = () => {
+      if (accessible) {
+        openCourse(course.id);
+      } else if (isDenied && course.premium_only) {
+        setShowPaywall(true);
+      } else if (isDenied) {
+        toast.warning(accessResult.reason || (isEnglishCopy ? 'Cannot access this course' : 'このコースにはアクセスできません'));
+      }
+    };
+
     return (
-      <button
+      <div
         key={course.id}
+        role="button"
+        tabIndex={cardInteractive ? 0 : -1}
         className={cn(
           'group relative text-left w-full border transition-all duration-200 rounded-xl p-5',
           isCompleted
@@ -192,13 +226,11 @@ const CourseListPage: React.FC = () => {
               ? 'border-violet-400/20 bg-[rgba(12,8,30,0.78)] hover:bg-violet-950/40 hover:border-violet-300/45'
               : 'border-slate-700/40 bg-slate-800/30 opacity-60 cursor-not-allowed',
         )}
-        onClick={() => {
-          if (accessible) {
-            openCourse(course.id);
-          } else if (isDenied && course.premium_only) {
-            setShowPaywall(true);
-          } else if (isDenied) {
-            toast.warning(accessResult.reason || (isEnglishCopy ? 'Cannot access this course' : 'このコースにはアクセスできません'));
+        onClick={openCard}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            openCard();
           }
         }}
       >
@@ -240,7 +272,9 @@ const CourseListPage: React.FC = () => {
         </h3>
 
         {courseDesc && (
-          <p className="text-xs text-gray-400 line-clamp-2 mb-3">{courseDesc}</p>
+          <p className="text-xs text-gray-400 line-clamp-2 mb-3 whitespace-pre-line">
+            <LinkedText text={courseDesc} />
+          </p>
         )}
 
         {isDenied && accessResult.reason && (
@@ -263,7 +297,7 @@ const CourseListPage: React.FC = () => {
             />
           </div>
         </div>
-      </button>
+      </div>
     );
   };
 
@@ -301,11 +335,18 @@ const CourseListPage: React.FC = () => {
                           ? (isEnglishCopy ? 'All instruments' : '全楽器')
                           : (isEnglishCopy ? 'Piano / keyboard' : 'ピアノ / キーボード');
                         return (
-                          <button
+                          <div
                             key={course.id}
-                            type="button"
+                            role="button"
+                            tabIndex={0}
                             className="group relative text-left w-full border border-cyan-400/30 bg-cyan-950/20 hover:bg-cyan-950/35 transition-all duration-200 rounded-xl p-5"
                             onClick={() => { openCourse(course.id); }}
+                            onKeyDown={(event) => {
+                              if (event.key === 'Enter' || event.key === ' ') {
+                                event.preventDefault();
+                                openCourse(course.id);
+                              }
+                            }}
                           >
                             <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 font-bold tracking-wide border border-cyan-500/30">
                               {subtitle}
@@ -314,8 +355,8 @@ const CourseListPage: React.FC = () => {
                               {courseDisplayTitle(course, isEnglishCopy)}
                             </h3>
                             {courseDisplayDescription(course, isEnglishCopy) ? (
-                              <p className="text-xs text-gray-400 line-clamp-2 mb-3">
-                                {courseDisplayDescription(course, isEnglishCopy)}
+                              <p className="text-xs text-gray-400 line-clamp-2 mb-3 whitespace-pre-line">
+                                <LinkedText text={courseDisplayDescription(course, isEnglishCopy) ?? ''} />
                               </p>
                             ) : null}
                             <div className="flex justify-between items-center text-xs text-gray-400 mb-1.5">
@@ -330,9 +371,21 @@ const CourseListPage: React.FC = () => {
                                 style={{ width: `${allCoursesProgress[course.id] ?? 0}%` }}
                               />
                             </div>
-                          </button>
+                          </div>
                         );
                       })}
+                    </div>
+                  </section>
+                ) : null}
+
+                {coachingCourses.length > 0 ? (
+                  <section>
+                    <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                      <span className="w-1 h-5 bg-emerald-400 rounded-full" />
+                      {isEnglishCopy ? 'Personal coaching' : '個別コーチング'}
+                    </h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {coachingCourses.map(renderCourseCard)}
                     </div>
                   </section>
                 ) : null}
@@ -361,7 +414,7 @@ const CourseListPage: React.FC = () => {
                   );
                 })}
 
-                {visibleSpecificCourses.length === 0 && (
+                {visibleSpecificCourses.length === 0 && coachingCourses.length === 0 && mainQuestCourses.length === 0 && (
                   <div className="text-center py-20 text-gray-400">
                     <p>{isEnglishCopy ? 'No courses available.' : '利用可能なコースがありません。'}</p>
                   </div>

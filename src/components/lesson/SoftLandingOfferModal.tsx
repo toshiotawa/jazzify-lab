@@ -2,6 +2,7 @@ import React from 'react';
 import { FaChevronRight } from 'react-icons/fa';
 import type { SoftLandingOfferCourse, SoftLandingOfferEntry } from '@/utils/analytics/softLandingOffer';
 import { courseDisplayDescription, courseDisplayTitle } from '@/utils/courseCopy';
+import { LinkedText } from '@/components/ui/LinkedText';
 
 export interface SoftLandingOfferModalProps {
   open: boolean;
@@ -66,7 +67,9 @@ export const SoftLandingOfferModal: React.FC<SoftLandingOfferModalProps> = ({
 
         {courseDesc ? (
           <div className="mb-5 rounded-lg border border-slate-600/80 bg-slate-900/70 p-4">
-            <p className="text-sm leading-relaxed text-gray-300">{courseDesc}</p>
+            <p className="text-sm leading-relaxed text-gray-300 whitespace-pre-line">
+              <LinkedText text={courseDesc} />
+            </p>
           </div>
         ) : null}
 

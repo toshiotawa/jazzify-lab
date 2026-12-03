@@ -70,6 +70,13 @@ import {
   resolveLessonCompletionState,
 } from '@/utils/lessonCompletionCopy';
 import { fetchCourseById, canAccessCourse, fetchUserCompletedCourses } from '@/platform/supabaseCourses';
+import {
+  fetchAdminLessonRequirementProgress,
+  forceClearLessonRequirement,
+} from '@/platform/supabaseCoaching';
+import { fetchAllUsers, type UserProfile } from '@/platform/supabaseAdmin';
+import { shouldShowForceClear } from '@/utils/coachingAccess';
+import { LinkedText } from '@/components/ui/LinkedText';
 import GameHeader from '@/components/ui/GameHeader';
 import { 
     FaCheck, 
@@ -182,6 +189,16 @@ const LessonDetailPage: React.FC = () => {
   const [lessonCourseIsMainQuest, setLessonCourseIsMainQuest] = useState(false);
   const [lessonCourseIsSoftLanding, setLessonCourseIsSoftLanding] = useState(false);
   const [lessonCourseMeta, setLessonCourseMeta] = useState<Course | null>(null);
+  const [forceClearTargetUserId, setForceClearTargetUserId] = useState<string | null>(null);
+  const [forceClearTargetLabel, setForceClearTargetLabel] = useState('');
+  const [forceClearSongId, setForceClearSongId] = useState<string | null>(null);
+  const [forceClearBusy, setForceClearBusy] = useState(false);
+  const [forceClearPickerOpen, setForceClearPickerOpen] = useState(false);
+  const [forceClearUserQuery, setForceClearUserQuery] = useState('');
+  const [adminUsers, setAdminUsers] = useState<UserProfile[] | null>(null);
+  const [targetRequirementProgress, setTargetRequirementProgress] = useState<
+    Record<string, { is_completed: boolean; clear_source: string }>
+  >({});
   const [showSoftLandingOffer, setShowSoftLandingOffer] = useState(false);
   const [softLandingOfferEntry, setSoftLandingOfferEntry] = useState<SoftLandingOfferEntry>('chapter_complete');
 
@@ -241,9 +258,126 @@ const LessonDetailPage: React.FC = () => {
             : `${a}日クリア / 必要${b}日`,
       countProgressFmt: (a: number, b: number) =>
         isEnglishCopy ? `${a} of ${b} clears` : `${a}回クリア / 必要${b}回`,
+      forceClear: isEnglishCopy ? 'Mark cleared' : 'クリア扱いにする',
+      forceCleared: isEnglishCopy ? 'Marked cleared without a score.' : '強制クリア済み（スコアなし）',
+      forceClearTitle: isEnglishCopy ? 'Mark this task cleared?' : 'この課題をクリア扱いにしますか？',
+      forceClearBody: isEnglishCopy
+        ? 'This does not add score, XP, or ranking. It cannot be undone.'
+        : 'スコア・XP・ランキングには入りません。この操作は取り消せません。',
+      forceClearConfirm: isEnglishCopy ? 'Mark cleared' : 'クリア扱いにする',
+      forceClearCancel: isEnglishCopy ? 'Cancel' : 'キャンセル',
+      forceClearFailed: isEnglishCopy ? 'Could not mark this task cleared.' : 'クリア扱いにできませんでした。',
+      forceClearDone: isEnglishCopy ? 'Marked the task cleared.' : '課題をクリア扱いにしました。',
+      forceClearTarget: isEnglishCopy ? 'Clear for' : 'クリア対象',
+      forceClearSelf: isEnglishCopy ? 'You' : '自分',
+      forceClearChange: isEnglishCopy ? 'Change' : '変更',
+      forceClearPick: isEnglishCopy ? 'Choose a student' : '対象ユーザー',
+      forceClearSearch: isEnglishCopy ? 'Name or email' : '名前またはメール',
+      forceClearProgressFailed: isEnglishCopy
+        ? "Could not load that student's progress."
+        : '対象ユーザーの進捗を読み込めませんでした。',
+      forceClearUsersFailed: isEnglishCopy ? 'Could not load users.' : 'ユーザー一覧を読み込めませんでした。',
     }),
     [isEnglishCopy],
   );
+
+  useEffect(() => {
+    const lessonId = lesson?.id;
+    const targetId = forceClearTargetUserId;
+    if (!lessonId || !targetId || profile?.isAdmin !== true || targetId === profile.id) {
+      return;
+    }
+    let cancelled = false;
+    void fetchAdminLessonRequirementProgress(targetId, lessonId)
+      .then((rows) => {
+        if (cancelled) return;
+        const next: Record<string, { is_completed: boolean; clear_source: string }> = {};
+        for (const row of rows) {
+          if (!row.lesson_song_id) continue;
+          next[row.lesson_song_id] = {
+            is_completed: row.is_completed,
+            clear_source: row.clear_source,
+          };
+        }
+        setTargetRequirementProgress(next);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          toast.error(practiceCopy.forceClearProgressFailed);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    forceClearTargetUserId,
+    lesson?.id,
+    practiceCopy.forceClearProgressFailed,
+    profile?.id,
+    profile?.isAdmin,
+    toast,
+  ]);
+
+  const applyForceClear = async () => {
+    const lessonSongId = forceClearSongId;
+    const targetUserId = forceClearTargetUserId ?? profile?.id;
+    const lessonId = lesson?.id;
+    if (!lessonSongId || !targetUserId || !lessonId) return;
+    setForceClearBusy(true);
+    try {
+      await forceClearLessonRequirement(targetUserId, lessonSongId);
+      if (targetUserId === profile?.id) {
+        const [rows, allDone] = await Promise.all([
+          fetchLessonRequirementsProgress(lessonId),
+          checkAllRequirementsCompleted(lessonId),
+        ]);
+        setRequirementsProgress(rows);
+        setAllRequirementsCompleted(allDone);
+      } else {
+        const rows = await fetchAdminLessonRequirementProgress(targetUserId, lessonId);
+        const next: Record<string, { is_completed: boolean; clear_source: string }> = {};
+        for (const row of rows) {
+          if (!row.lesson_song_id) continue;
+          next[row.lesson_song_id] = {
+            is_completed: row.is_completed,
+            clear_source: row.clear_source,
+          };
+        }
+        setTargetRequirementProgress(next);
+      }
+      toast.success(practiceCopy.forceClearDone);
+      setForceClearSongId(null);
+    } catch {
+      toast.error(practiceCopy.forceClearFailed);
+    } finally {
+      setForceClearBusy(false);
+    }
+  };
+
+  const openForceClearPicker = () => {
+    setForceClearPickerOpen(true);
+    if (adminUsers) return;
+    void fetchAllUsers()
+      .then((users) => setAdminUsers(users))
+      .catch(() => {
+        toast.error(practiceCopy.forceClearUsersFailed);
+      });
+  };
+
+  const filteredAdminUsers = useMemo(() => {
+    const query = forceClearUserQuery.trim().toLowerCase();
+    if (!query || !adminUsers) return [];
+    const matches: UserProfile[] = [];
+    for (const candidate of adminUsers) {
+      if (matches.length >= 20) break;
+      const nickname = candidate.nickname.toLowerCase();
+      const email = candidate.email.toLowerCase();
+      if (nickname.includes(query) || email.includes(query)) {
+        matches.push(candidate);
+      }
+    }
+    return matches;
+  }, [adminUsers, forceClearUserQuery]);
   const { fetchStats } = useUserStatsStore();
 
   const visibleAttachments = useMemo(
@@ -1405,7 +1539,7 @@ const LessonDetailPage: React.FC = () => {
                 )}
               </div>
               <p className="text-gray-200 whitespace-pre-line leading-relaxed">
-                {lesson ? lessonDisplayDescription(lesson, isEnglishCopy) : ''}
+                <LinkedText text={lesson ? lessonDisplayDescription(lesson, isEnglishCopy) : ''} />
               </p>
             </div>
 
@@ -1449,6 +1583,19 @@ const LessonDetailPage: React.FC = () => {
             {/* 実習課題セクション */}
             <div className="bg-slate-800 rounded-lg p-6">
               <h3 className="text-lg font-semibold mb-4">{practiceCopy.sectionTitle}</h3>
+              {lessonCourseMeta?.coaching_only === true && profile?.isAdmin === true && (
+                <div className="mb-4 flex flex-wrap items-center gap-2 text-sm text-gray-300">
+                  <span>
+                    {practiceCopy.forceClearTarget}:{' '}
+                    {forceClearTargetUserId && forceClearTargetUserId !== profile.id
+                      ? forceClearTargetLabel
+                      : practiceCopy.forceClearSelf}
+                  </span>
+                  <button type="button" className="btn btn-xs btn-outline" onClick={openForceClearPicker}>
+                    {practiceCopy.forceClearChange}
+                  </button>
+                </div>
+              )}
               
               {requirements.length > 0 ? (
                 <div className="space-y-4">
@@ -1464,6 +1611,28 @@ const LessonDetailPage: React.FC = () => {
                       isEnglishCopy,
                     );
                     const isCompleted = progress?.is_completed || false;
+                    const viewingOtherUser = Boolean(
+                      profile?.isAdmin &&
+                        forceClearTargetUserId &&
+                        forceClearTargetUserId !== profile.id,
+                    );
+                    const otherProgress =
+                      viewingOtherUser && req.lesson_song_id
+                        ? targetRequirementProgress[req.lesson_song_id]
+                        : undefined;
+                    const completedForForce = viewingOtherUser
+                      ? otherProgress?.is_completed === true
+                      : isCompleted;
+                    const clearSource = viewingOtherUser
+                      ? otherProgress?.clear_source
+                      : progress?.clear_source;
+                    const showForceClear =
+                      typeof req.lesson_song_id === 'string' &&
+                      shouldShowForceClear({
+                        coachingOnly: lessonCourseMeta?.coaching_only === true,
+                        alreadyCompleted: completedForForce,
+                      });
+                    const showForceClearedNote = completedForForce && clearSource === 'force';
                     const isClearRequired = req.is_clear_required !== false;
                     const clearCount = progress?.clear_count || 0;
                     const requiredCount = isClearRequired
@@ -1905,6 +2074,22 @@ const LessonDetailPage: React.FC = () => {
                         >
                           {isCompleted ? practiceCopy.retry : practiceCopy.startPractice}
                         </button>
+                        {showForceClear && (
+                          <button
+                            type="button"
+                            className="w-full mt-2 btn btn-sm btn-outline"
+                            onClick={() => {
+                              if (typeof req.lesson_song_id === 'string') {
+                                setForceClearSongId(req.lesson_song_id);
+                              }
+                            }}
+                          >
+                            {practiceCopy.forceClear}
+                          </button>
+                        )}
+                        {showForceClearedNote && (
+                          <p className="mt-2 text-xs text-amber-200">{practiceCopy.forceCleared}</p>
+                        )}
                       </div>
                     );
                   })}
@@ -1923,10 +2108,14 @@ const LessonDetailPage: React.FC = () => {
                 <h3 className="text-lg font-semibold mb-4">
                   {isEnglishCopy ? 'Assignment' : '課題説明'}
                 </h3>
-                <p className="text-gray-300">
-                  {isEnglishCopy
-                    ? lesson.assignment_description_en || lesson.assignment_description
-                    : lesson.assignment_description}
+                <p className="text-gray-300 whitespace-pre-line">
+                  <LinkedText
+                    text={
+                      (isEnglishCopy
+                        ? lesson.assignment_description_en || lesson.assignment_description
+                        : lesson.assignment_description) ?? ''
+                    }
+                  />
                 </p>
               </div>
             )}
@@ -2225,6 +2414,106 @@ const LessonDetailPage: React.FC = () => {
                 }}
               />
             ) : null}
+            {forceClearSongId &&
+              createPortal(
+                <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60" role="presentation">
+                  <div
+                    className="relative mx-4 w-full max-w-md rounded-xl border border-slate-600 bg-slate-800 p-6"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="force-clear-title"
+                  >
+                    <h3 id="force-clear-title" className="text-lg font-semibold text-white">
+                      {practiceCopy.forceClearTitle}
+                    </h3>
+                    {forceClearTargetUserId && forceClearTargetUserId !== profile?.id && (
+                      <p className="mt-2 text-sm text-gray-200">{forceClearTargetLabel}</p>
+                    )}
+                    <p className="mt-2 text-sm text-gray-300">{practiceCopy.forceClearBody}</p>
+                    <div className="mt-5 flex gap-2">
+                      <button
+                        type="button"
+                        className="btn btn-primary flex-1"
+                        disabled={forceClearBusy}
+                        onClick={() => {
+                          void applyForceClear();
+                        }}
+                      >
+                        {forceClearBusy ? '…' : practiceCopy.forceClearConfirm}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-outline flex-1"
+                        disabled={forceClearBusy}
+                        onClick={() => setForceClearSongId(null)}
+                      >
+                        {practiceCopy.forceClearCancel}
+                      </button>
+                    </div>
+                  </div>
+                </div>,
+                document.body,
+              )}
+            {forceClearPickerOpen &&
+              createPortal(
+                <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60" role="presentation">
+                  <div
+                    className="relative mx-4 w-full max-w-md rounded-xl border border-slate-600 bg-slate-800 p-5"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="force-clear-picker-title"
+                  >
+                    <h3 id="force-clear-picker-title" className="text-base font-semibold text-white">
+                      {practiceCopy.forceClearPick}
+                    </h3>
+                    <input
+                      className="input input-bordered mt-3 w-full"
+                      value={forceClearUserQuery}
+                      onChange={(event) => setForceClearUserQuery(event.target.value)}
+                      placeholder={practiceCopy.forceClearSearch}
+                      aria-label={practiceCopy.forceClearSearch}
+                    />
+                    <ul className="mt-3 max-h-64 space-y-1 overflow-y-auto">
+                      <li>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm w-full justify-start"
+                          onClick={() => {
+                            setForceClearTargetUserId(null);
+                            setForceClearTargetLabel('');
+                            setForceClearPickerOpen(false);
+                          }}
+                        >
+                          {practiceCopy.forceClearSelf}
+                        </button>
+                      </li>
+                      {filteredAdminUsers.map((candidate) => (
+                        <li key={candidate.id}>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm w-full justify-start"
+                            onClick={() => {
+                              setForceClearTargetUserId(candidate.id);
+                              setForceClearTargetLabel(candidate.nickname || candidate.email);
+                              setForceClearPickerOpen(false);
+                            }}
+                          >
+                            {candidate.nickname} ({candidate.email})
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline mt-3"
+                      onClick={() => setForceClearPickerOpen(false)}
+                    >
+                      {practiceCopy.forceClearCancel}
+                    </button>
+                  </div>
+                </div>,
+                document.body,
+              )}
             <WebPaywallModal
               open={showPaywall}
               onClose={handlePaywallClose}

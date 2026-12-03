@@ -14,6 +14,7 @@ import {
   FaPlay,
 } from 'react-icons/fa';
 import { cn } from '@/utils/cn';
+import { LinkedText } from '@/components/ui/LinkedText';
 import { useTapCancelOnDrag } from '@/hooks/useTapCancelOnDrag';
 import {
   nextLessonForContinue,
@@ -432,7 +433,7 @@ const MainQuestDashboard: React.FC<MainQuestDashboardProps> = ({
                 <h2 className="mt-1 text-base font-bold text-violet-50">{selectedBlock.title}</h2>
                 {selectedBlock.description && (
                   <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-violet-100/78">
-                    {selectedBlock.description}
+                    <LinkedText text={selectedBlock.description} />
                   </p>
                 )}
                 <div className="mt-3 max-w-[280px] space-y-1">

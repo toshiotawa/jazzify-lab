@@ -18,6 +18,8 @@ export interface LessonRequirementProgress {
   best_rank?: string;
   last_cleared_at?: string;
   is_completed: boolean;
+  clear_source?: string;
+  cleared_by?: string | null;
   created_at: string;
   updated_at: string;
   daily_progress?: Record<string, { count: number; completed: boolean }>; // 日ごとの進捗

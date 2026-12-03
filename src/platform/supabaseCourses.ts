@@ -124,15 +124,21 @@ export async function fetchCoursesForLessonList({
 }: FetchCoursesOptions = {}): Promise<Course[]> {
   const includeDeveloperCourses =
     includeDeveloperCoursesOption ?? shouldIncludeDeveloperLessonCourses();
-  const cacheKey = coursesListCacheKey(includeHidden, includeDeveloperCourses);
+  const supabase = getSupabaseClient();
+  const { data: sessionData } = await supabase.auth.getSession();
+  const viewerId = sessionData.session?.user.id ?? 'anon';
+  const cacheKey = `${coursesListCacheKey(includeHidden, includeDeveloperCourses)}:${viewerId}`;
 
   const buildQuery = () => {
-    let q = getSupabaseClient()
+    let q = supabase
       .from('courses')
       .select(`
         id,
         title,
         title_en,
+        description,
+        description_en,
+        coaching_only,
         order_index,
         is_visible,
         is_developer_only,
@@ -440,6 +446,7 @@ export async function fetchSoftLandingCandidates(
           audience,
           is_main_course,
           soft_landing_order,
+          coaching_only,
           is_visible,
           is_developer_only,
           created_at,
@@ -452,6 +459,7 @@ export async function fetchSoftLandingCandidates(
           )
         `)
         .not('soft_landing_order', 'is', null)
+        .eq('coaching_only', false)
         .eq('is_visible', true)
         .eq('is_developer_only', false)
         .order('soft_landing_order', { ascending: true });
@@ -797,8 +805,9 @@ export async function fetchMainQuestCourses(): Promise<Course[]> {
     'main_quest_courses_all',
     async () => await supabase
       .from('courses')
-      .select('id, title, title_en, description, description_en, order_index, main_quest_instrument, lessons(id)')
+      .select('id, title, title_en, description, description_en, order_index, main_quest_instrument, coaching_only, lessons(id)')
       .eq('is_main_course', true)
+      .eq('coaching_only', false)
       .eq('is_visible', true)
       .eq('is_developer_only', false)
       .order('order_index', { ascending: true }),
