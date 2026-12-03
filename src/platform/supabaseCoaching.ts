@@ -7,12 +7,6 @@ interface CoachingEntitlementLookup {
   entitlementState: string | null;
 }
 
-interface AdminLessonRequirementProgressRow {
-  lesson_song_id: string | null;
-  is_completed: boolean;
-  clear_source: string;
-}
-
 export const fetchOwnCoachingEntitlementState = async (): Promise<CoachingEntitlementLookup> => {
   const supabase = getSupabaseClient();
   const userId = await requireUserId();
@@ -41,14 +35,14 @@ const isForceClearResult = (value: unknown): value is { ok: boolean } => {
   return typeof value.ok === 'boolean';
 };
 
-export const forceClearLessonRequirement = async (
+export const forceClearCoachingLesson = async (
   targetUserId: string,
-  lessonSongId: string,
+  lessonId: string,
 ): Promise<void> => {
   const supabase = getSupabaseClient();
-  const { data, error } = await supabase.rpc('force_clear_lesson_requirement', {
+  const { data, error } = await supabase.rpc('force_clear_coaching_lesson', {
     p_target_user_id: targetUserId,
-    p_lesson_song_id: lessonSongId,
+    p_lesson_id: lessonId,
   });
   if (error) {
     throw new Error(error.message);
@@ -57,19 +51,4 @@ export const forceClearLessonRequirement = async (
     throw new Error('not allowed');
   }
   clearSupabaseCache();
-};
-
-export const fetchAdminLessonRequirementProgress = async (
-  targetUserId: string,
-  lessonId: string,
-): Promise<AdminLessonRequirementProgressRow[]> => {
-  const supabase = getSupabaseClient();
-  const { data, error } = await supabase.rpc('admin_lesson_requirement_progress', {
-    p_target_user_id: targetUserId,
-    p_lesson_id: lessonId,
-  });
-  if (error) {
-    throw new Error(error.message);
-  }
-  return (data ?? []) as AdminLessonRequirementProgressRow[];
 };

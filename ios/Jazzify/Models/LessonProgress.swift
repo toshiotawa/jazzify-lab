@@ -6,6 +6,7 @@ struct LessonProgressRow: Codable, Sendable {
     let lessonId: UUID
     let courseId: UUID
     let completed: Bool
+    let clearSource: String?
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -13,5 +14,6 @@ struct LessonProgressRow: Codable, Sendable {
         case lessonId = "lesson_id"
         case courseId = "course_id"
         case completed
+        case clearSource = "clear_source"
     }
 }
