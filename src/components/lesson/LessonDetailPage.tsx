@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { fetchLessonByIdForDetail, fetchLessonsByCourse, LESSONS_CACHE_KEY } from '@/platform/supabaseLessons';
 import { fetchLessonVideos, fetchLessonRequirements, LessonVideo, LessonRequirement, fetchLessonAttachments, LessonAttachment } from '@/platform/supabaseLessonContent';
-import { updateLessonProgress, fetchUserLessonProgress, LessonProgress, LESSON_PROGRESS_CACHE_KEY } from '@/platform/supabaseLessonProgress';
+import { updateLessonProgress, fetchUserLessonProgress, unlockFollowingContentAfterLessonClear, LessonProgress, LESSON_PROGRESS_CACHE_KEY } from '@/platform/supabaseLessonProgress';
 import { awardPlayerXp } from '@/platform/supabasePlayerXp';
 import { 
   checkAllRequirementsCompleted,
@@ -71,10 +71,7 @@ import {
   resolveLessonCompletionState,
 } from '@/utils/lessonCompletionCopy';
 import { fetchCourseById, canAccessCourse, fetchUserCompletedCourses } from '@/platform/supabaseCourses';
-import {
-  fetchAdminLessonRequirementProgress,
-  forceClearLessonRequirement,
-} from '@/platform/supabaseCoaching';
+import { forceClearCoachingLesson } from '@/platform/supabaseCoaching';
 import { fetchAllUsers, type UserProfile } from '@/platform/supabaseAdmin';
 import { shouldShowForceClear } from '@/utils/coachingAccess';
 import { LinkedText } from '@/components/ui/LinkedText';
@@ -192,14 +189,13 @@ const LessonDetailPage: React.FC = () => {
   const [lessonCourseMeta, setLessonCourseMeta] = useState<Course | null>(null);
   const [forceClearTargetUserId, setForceClearTargetUserId] = useState<string | null>(null);
   const [forceClearTargetLabel, setForceClearTargetLabel] = useState('');
-  const [forceClearSongId, setForceClearSongId] = useState<string | null>(null);
+  const [forceClearConfirmOpen, setForceClearConfirmOpen] = useState(false);
   const [forceClearBusy, setForceClearBusy] = useState(false);
   const [forceClearPickerOpen, setForceClearPickerOpen] = useState(false);
   const [forceClearUserQuery, setForceClearUserQuery] = useState('');
   const [adminUsers, setAdminUsers] = useState<UserProfile[] | null>(null);
-  const [targetRequirementProgress, setTargetRequirementProgress] = useState<
-    Record<string, { is_completed: boolean; clear_source: string }>
-  >({});
+  const [targetLessonCompleted, setTargetLessonCompleted] = useState<boolean | null>(null);
+  const [targetLessonClearSource, setTargetLessonClearSource] = useState<string | null>(null);
   const [showSoftLandingOffer, setShowSoftLandingOffer] = useState(false);
   const [softLandingOfferEntry, setSoftLandingOfferEntry] = useState<SoftLandingOfferEntry>('chapter_complete');
 
@@ -259,16 +255,16 @@ const LessonDetailPage: React.FC = () => {
             : `${a}日クリア / 必要${b}日`,
       countProgressFmt: (a: number, b: number) =>
         isEnglishCopy ? `${a} of ${b} clears` : `${a}回クリア / 必要${b}回`,
-      forceClear: isEnglishCopy ? 'Mark cleared' : 'クリア扱いにする',
-      forceCleared: isEnglishCopy ? 'Marked cleared without a score.' : '強制クリア済み（スコアなし）',
-      forceClearTitle: isEnglishCopy ? 'Mark this task cleared?' : 'この課題をクリア扱いにしますか？',
+      forceClear: isEnglishCopy ? 'Mark lesson cleared' : 'レッスンをクリア扱いにする',
+      forceCleared: isEnglishCopy ? 'Marked cleared without XP.' : '強制クリア済み（XPなし）',
+      forceClearTitle: isEnglishCopy ? 'Mark this lesson cleared?' : 'このレッスンをクリア扱いにしますか？',
       forceClearBody: isEnglishCopy
-        ? 'This does not add score, XP, or ranking. It cannot be undone.'
-        : 'スコア・XP・ランキングには入りません。この操作は取り消せません。',
+        ? 'Tasks stay as they are. This does not add score, XP, or ranking. It cannot be undone.'
+        : '課題のクリア状態はそのままです。スコア・XP・ランキングには入りません。この操作は取り消せません。',
       forceClearConfirm: isEnglishCopy ? 'Mark cleared' : 'クリア扱いにする',
       forceClearCancel: isEnglishCopy ? 'Cancel' : 'キャンセル',
-      forceClearFailed: isEnglishCopy ? 'Could not mark this task cleared.' : 'クリア扱いにできませんでした。',
-      forceClearDone: isEnglishCopy ? 'Marked the task cleared.' : '課題をクリア扱いにしました。',
+      forceClearFailed: isEnglishCopy ? 'Could not mark this lesson cleared.' : 'クリア扱いにできませんでした。',
+      forceClearDone: isEnglishCopy ? 'Marked the lesson cleared.' : 'レッスンをクリア扱いにしました。',
       forceClearTarget: isEnglishCopy ? 'Clear for' : 'クリア対象',
       forceClearSelf: isEnglishCopy ? 'You' : '自分',
       forceClearChange: isEnglishCopy ? 'Change' : '変更',
@@ -283,27 +279,25 @@ const LessonDetailPage: React.FC = () => {
   );
 
   useEffect(() => {
+    const courseId = lesson?.course_id;
     const lessonId = lesson?.id;
     const targetId = forceClearTargetUserId;
-    if (!lessonId || !targetId || profile?.isAdmin !== true || targetId === profile.id) {
+    if (!courseId || !lessonId || !targetId || profile?.isAdmin !== true || targetId === profile.id) {
+      setTargetLessonCompleted(null);
+      setTargetLessonClearSource(null);
       return;
     }
     let cancelled = false;
-    void fetchAdminLessonRequirementProgress(targetId, lessonId)
+    void fetchUserLessonProgress(courseId, targetId, { forceRefresh: true })
       .then((rows) => {
         if (cancelled) return;
-        const next: Record<string, { is_completed: boolean; clear_source: string }> = {};
-        for (const row of rows) {
-          if (!row.lesson_song_id) continue;
-          next[row.lesson_song_id] = {
-            is_completed: row.is_completed,
-            clear_source: row.clear_source,
-          };
-        }
-        setTargetRequirementProgress(next);
+        const row = rows.find((progress) => progress.lesson_id === lessonId);
+        setTargetLessonCompleted(row?.completed === true);
+        setTargetLessonClearSource(row?.clear_source ?? null);
       })
       .catch(() => {
         if (!cancelled) {
+          setTargetLessonCompleted(null);
           toast.error(practiceCopy.forceClearProgressFailed);
         }
       });
@@ -312,6 +306,7 @@ const LessonDetailPage: React.FC = () => {
     };
   }, [
     forceClearTargetUserId,
+    lesson?.course_id,
     lesson?.id,
     practiceCopy.forceClearProgressFailed,
     profile?.id,
@@ -320,34 +315,34 @@ const LessonDetailPage: React.FC = () => {
   ]);
 
   const applyForceClear = async () => {
-    const lessonSongId = forceClearSongId;
     const targetUserId = forceClearTargetUserId ?? profile?.id;
     const lessonId = lesson?.id;
-    if (!lessonSongId || !targetUserId || !lessonId) return;
+    const courseId = lesson?.course_id;
+    if (!targetUserId || !lessonId || !courseId) return;
     setForceClearBusy(true);
     try {
-      await forceClearLessonRequirement(targetUserId, lessonSongId);
+      await forceClearCoachingLesson(targetUserId, lessonId);
+      await unlockFollowingContentAfterLessonClear(targetUserId, courseId, lessonId);
       if (targetUserId === profile?.id) {
-        const [rows, allDone] = await Promise.all([
-          fetchLessonRequirementsProgress(lessonId),
-          checkAllRequirementsCompleted(lessonId),
-        ]);
-        setRequirementsProgress(rows);
-        setAllRequirementsCompleted(allDone);
+        setLessonProgress(prev => prev
+          ? { ...prev, completed: true, clear_source: 'force', completion_date: new Date().toISOString() }
+          : {
+              id: '',
+              user_id: targetUserId,
+              lesson_id: lessonId,
+              course_id: courseId,
+              completed: true,
+              clear_source: 'force',
+              completion_date: new Date().toISOString(),
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            });
       } else {
-        const rows = await fetchAdminLessonRequirementProgress(targetUserId, lessonId);
-        const next: Record<string, { is_completed: boolean; clear_source: string }> = {};
-        for (const row of rows) {
-          if (!row.lesson_song_id) continue;
-          next[row.lesson_song_id] = {
-            is_completed: row.is_completed,
-            clear_source: row.clear_source,
-          };
-        }
-        setTargetRequirementProgress(next);
+        setTargetLessonCompleted(true);
+        setTargetLessonClearSource('force');
       }
       toast.success(practiceCopy.forceClearDone);
-      setForceClearSongId(null);
+      setForceClearConfirmOpen(false);
     } catch {
       toast.error(practiceCopy.forceClearFailed);
     } finally {
@@ -1587,19 +1582,6 @@ const LessonDetailPage: React.FC = () => {
             {/* 実習課題セクション */}
             <div className="bg-slate-800 rounded-lg p-6">
               <h3 className="text-lg font-semibold mb-4">{practiceCopy.sectionTitle}</h3>
-              {lessonCourseMeta?.coaching_only === true && profile?.isAdmin === true && (
-                <div className="mb-4 flex flex-wrap items-center gap-2 text-sm text-gray-300">
-                  <span>
-                    {practiceCopy.forceClearTarget}:{' '}
-                    {forceClearTargetUserId && forceClearTargetUserId !== profile.id
-                      ? forceClearTargetLabel
-                      : practiceCopy.forceClearSelf}
-                  </span>
-                  <button type="button" className="btn btn-xs btn-outline" onClick={openForceClearPicker}>
-                    {practiceCopy.forceClearChange}
-                  </button>
-                </div>
-              )}
               
               {requirements.length > 0 ? (
                 <div className="space-y-4">
@@ -1618,28 +1600,6 @@ const LessonDetailPage: React.FC = () => {
                       isEnglishCopy,
                     );
                     const isCompleted = progress?.is_completed || false;
-                    const viewingOtherUser = Boolean(
-                      profile?.isAdmin &&
-                        forceClearTargetUserId &&
-                        forceClearTargetUserId !== profile.id,
-                    );
-                    const otherProgress =
-                      viewingOtherUser && req.lesson_song_id
-                        ? targetRequirementProgress[req.lesson_song_id]
-                        : undefined;
-                    const completedForForce = viewingOtherUser
-                      ? otherProgress?.is_completed === true
-                      : isCompleted;
-                    const clearSource = viewingOtherUser
-                      ? otherProgress?.clear_source
-                      : progress?.clear_source;
-                    const showForceClear =
-                      typeof req.lesson_song_id === 'string' &&
-                      shouldShowForceClear({
-                        coachingOnly: lessonCourseMeta?.coaching_only === true,
-                        alreadyCompleted: completedForForce,
-                      });
-                    const showForceClearedNote = completedForForce && clearSource === 'force';
                     const isClearRequired = req.is_clear_required !== false;
                     const clearCount = progress?.clear_count || 0;
                     const requiredCount = isClearRequired
@@ -2086,22 +2046,6 @@ const LessonDetailPage: React.FC = () => {
                         >
                           {isCompleted ? practiceCopy.retry : practiceCopy.startPractice}
                         </button>
-                        {showForceClear && (
-                          <button
-                            type="button"
-                            className="w-full mt-2 btn btn-sm btn-outline"
-                            onClick={() => {
-                              if (typeof req.lesson_song_id === 'string') {
-                                setForceClearSongId(req.lesson_song_id);
-                              }
-                            }}
-                          >
-                            {practiceCopy.forceClear}
-                          </button>
-                        )}
-                        {showForceClearedNote && (
-                          <p className="mt-2 text-xs text-amber-200">{practiceCopy.forceCleared}</p>
-                        )}
                       </div>
                     );
                   })}
@@ -2283,6 +2227,40 @@ const LessonDetailPage: React.FC = () => {
                   ) : null}
                 </span>
               </button>
+              {lessonCourseMeta?.coaching_only === true && profile?.isAdmin === true && (
+                <div className="flex flex-wrap items-center gap-2 text-sm text-gray-300">
+                  <span>
+                    {practiceCopy.forceClearTarget}:{' '}
+                    {forceClearTargetUserId && forceClearTargetUserId !== profile.id
+                      ? forceClearTargetLabel
+                      : practiceCopy.forceClearSelf}
+                  </span>
+                  <button type="button" className="btn btn-xs btn-outline" onClick={openForceClearPicker}>
+                    {practiceCopy.forceClearChange}
+                  </button>
+                </div>
+              )}
+              {shouldShowForceClear({
+                coachingOnly: lessonCourseMeta?.coaching_only === true && !isPlayMapQuestContext,
+                alreadyCompleted: forceClearTargetUserId && forceClearTargetUserId !== profile?.id
+                  ? targetLessonCompleted !== false
+                  : isQuestMarkedComplete,
+              }) && (
+                <button
+                  type="button"
+                  className="w-full btn btn-outline"
+                  onClick={() => setForceClearConfirmOpen(true)}
+                >
+                  {practiceCopy.forceClear}
+                </button>
+              )}
+              {(
+                forceClearTargetUserId && forceClearTargetUserId !== profile?.id
+                  ? targetLessonCompleted === true && targetLessonClearSource === 'force'
+                  : isQuestMarkedComplete && lessonProgress?.clear_source === 'force'
+              ) && (
+                <p className="text-xs text-amber-200">{practiceCopy.forceCleared}</p>
+              )}
               {isPlayMapQuestContext ? (
                 <button
                   type="button"
@@ -2426,7 +2404,7 @@ const LessonDetailPage: React.FC = () => {
                 }}
               />
             ) : null}
-            {forceClearSongId &&
+            {forceClearConfirmOpen &&
               createPortal(
                 <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60" role="presentation">
                   <div
@@ -2457,7 +2435,7 @@ const LessonDetailPage: React.FC = () => {
                         type="button"
                         className="btn btn-outline flex-1"
                         disabled={forceClearBusy}
-                        onClick={() => setForceClearSongId(null)}
+                        onClick={() => setForceClearConfirmOpen(false)}
                       >
                         {practiceCopy.forceClearCancel}
                       </button>

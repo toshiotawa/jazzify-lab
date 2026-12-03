@@ -119,7 +119,7 @@ describe('coaching Japan access', () => {
     expect(isMissingCoachingOnlyColumn(null)).toBe(false);
   });
 
-  it('shows force clear only on incomplete coaching tasks', () => {
+  it('shows force clear only on an incomplete coaching lesson', () => {
     expect(shouldShowForceClear({ coachingOnly: true, alreadyCompleted: false })).toBe(true);
     expect(shouldShowForceClear({ coachingOnly: true, alreadyCompleted: true })).toBe(false);
     expect(shouldShowForceClear({ coachingOnly: false, alreadyCompleted: false })).toBe(false);

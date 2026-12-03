@@ -13,6 +13,8 @@ export interface LessonProgress {
   is_unlocked?: boolean;
   completion_date?: string;
   unlock_date?: string;
+  clear_source?: string;
+  cleared_by?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -339,6 +341,21 @@ export async function lockBlock(courseId: string, blockNumber: number, targetUse
 /**
  * ブロック完了をチェックして次のブロックを解放
  */
+export async function unlockFollowingContentAfterLessonClear(
+  userId: string,
+  courseId: string,
+  completedLessonId: string,
+): Promise<void> {
+  await checkAndUnlockNextBlock(userId, courseId, completedLessonId);
+  try {
+    await unlockDependentCourses(userId);
+  } catch {
+    /* コース解放の失敗はレッスン完了を妨げない */
+  }
+  clearUserStatsCache(userId);
+  clearLessonProgressCachesForUser(userId, courseId);
+}
+
 async function checkAndUnlockNextBlock(userId: string, courseId: string, completedLessonId: string): Promise<void> {
   const supabase = getSupabaseClient();
   

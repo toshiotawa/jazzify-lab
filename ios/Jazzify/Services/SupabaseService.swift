@@ -2324,18 +2324,18 @@ final class SupabaseService: Sendable {
         }
     }
 
-    func forceClearLessonRequirement(targetUserId: UUID, lessonSongId: UUID) async throws {
+    func forceClearCoachingLesson(targetUserId: UUID, lessonId: UUID) async throws {
         struct Params: Encodable {
             let p_target_user_id: UUID
-            let p_lesson_song_id: UUID
+            let p_lesson_id: UUID
         }
         struct Result: Decodable {
             let ok: Bool
         }
         let result: Result = try await client
             .rpc(
-                "force_clear_lesson_requirement",
-                params: Params(p_target_user_id: targetUserId, p_lesson_song_id: lessonSongId)
+                "force_clear_coaching_lesson",
+                params: Params(p_target_user_id: targetUserId, p_lesson_id: lessonId)
             )
             .execute()
             .value
@@ -2344,30 +2344,46 @@ final class SupabaseService: Sendable {
         }
     }
 
-    struct AdminRequirementProgress: Decodable, Sendable {
-        let lessonSongId: UUID?
-        let isCompleted: Bool
-        let clearSource: String
-
-        enum CodingKeys: String, CodingKey {
-            case lessonSongId = "lesson_song_id"
-            case isCompleted = "is_completed"
-            case clearSource = "clear_source"
+    func unlockFollowingContentAfterLessonClear(userId: UUID, courseId: UUID, blockNumber: Int) async {
+        struct CheckParams: Encodable {
+            let p_user_id: UUID
+            let p_course_id: UUID
+            let p_block_number: Int
         }
-    }
-
-    func fetchAdminLessonRequirementProgress(targetUserId: UUID, lessonId: UUID) async throws -> [AdminRequirementProgress] {
-        struct Params: Encodable {
-            let p_target_user_id: UUID
-            let p_lesson_id: UUID
+        struct UnlockParams: Encodable {
+            let p_user_id: UUID
+            let p_course_id: UUID
+            let p_completed_block: Int
         }
-        return try await client
+        let blockComplete: Bool = (try? await client
             .rpc(
-                "admin_lesson_requirement_progress",
-                params: Params(p_target_user_id: targetUserId, p_lesson_id: lessonId)
+                "check_block_completion",
+                params: CheckParams(
+                    p_user_id: userId,
+                    p_course_id: courseId,
+                    p_block_number: blockNumber
+                )
             )
             .execute()
-            .value
+            .value) ?? false
+        if blockComplete {
+            _ = try? await client
+                .rpc(
+                    "unlock_next_block",
+                    params: UnlockParams(
+                        p_user_id: userId,
+                        p_course_id: courseId,
+                        p_completed_block: blockNumber
+                    )
+                )
+                .execute()
+        }
+        struct DependentParams: Encodable {
+            let p_user_id: UUID
+        }
+        _ = try? await client
+            .rpc("unlock_dependent_courses", params: DependentParams(p_user_id: userId))
+            .execute()
     }
 
     struct AdminProfileHit: Decodable, Identifiable, Sendable {
