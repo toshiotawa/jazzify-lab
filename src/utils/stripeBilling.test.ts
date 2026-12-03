@@ -1,13 +1,18 @@
 import Stripe from 'stripe';
 import { vi } from 'vitest';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import {
+  claimBlankJapanCountry,
   extractActiveScheduleId,
   getStripeClient,
+  hasPaidPremiumForCoaching,
   isJapanStripeEligible,
+  jpyCheckoutAutomaticTaxEnabled,
   mapStripeSubscriptionStatus,
   parseStripeBillingProduct,
   resolveExpectedStripeLivemode,
   resolvePendingPlanFromScheduleObject,
+  userHasPaidPremiumForCoaching,
 } from '../../netlify/functions/lib/stripeBilling';
 import { shouldSkipLemonMirrorForExistingProvider } from '../../netlify/functions/lib/lemonSubscriptionMirror';
 import { scheduleStripePlanChange } from '../../netlify/functions/stripeChangePlan';
@@ -229,4 +234,139 @@ describe('stripe billing helpers', () => {
       }),
     );
   });
+
+  it('treats a legacy Lemon active profile as paid Premium only when no subscription row exists', () => {
+    expect(
+      hasPaidPremiumForCoaching({
+        subscription: null,
+        lemonSubscriptionStatus: 'active',
+      }),
+    ).toBe(true);
+    expect(
+      hasPaidPremiumForCoaching({
+        subscription: null,
+        lemonSubscriptionStatus: 'on_trial',
+      }),
+    ).toBe(false);
+    expect(
+      hasPaidPremiumForCoaching({
+        subscription: {
+          status: 'expired',
+          entitlement_state: 'expired',
+          pending_cancel_status: null,
+        },
+        lemonSubscriptionStatus: 'active',
+      }),
+    ).toBe(false);
+    expect(
+      hasPaidPremiumForCoaching({
+        subscription: {
+          status: 'active',
+          entitlement_state: 'active',
+          pending_cancel_status: null,
+        },
+        lemonSubscriptionStatus: null,
+      }),
+    ).toBe(true);
+  });
+
+  it('reads the Lemon profile fallback from the same sources as billing-status', async () => {
+    const supabase = supabaseWithRows(null, 'active');
+    await expect(userHasPaidPremiumForCoaching(supabase, 'user-1')).resolves.toBe(true);
+
+    const trial = supabaseWithRows(null, 'on_trial');
+    await expect(userHasPaidPremiumForCoaching(trial, 'user-1')).resolves.toBe(false);
+
+    const expiredRow = supabaseWithRows(
+      {
+        status: 'expired',
+        entitlement_state: 'expired',
+        pending_cancel_status: null,
+      },
+      'active',
+    );
+    await expect(userHasPaidPremiumForCoaching(expiredRow, 'user-1')).resolves.toBe(false);
+  });
+
+  it('claims JP only for a blank country when geo is Japan, and never overwrites a country', async () => {
+    const writes: Array<{ country: string; match: string | null }> = [];
+    const supabase = supabaseCountryWriter(null, writes);
+    await expect(claimBlankJapanCountry(supabase, 'user-1', null, 'JP')).resolves.toEqual({
+      ok: true,
+      country: 'JP',
+      claimed: true,
+    });
+    expect(writes).toEqual([{ country: 'JP', match: null }]);
+
+    await expect(claimBlankJapanCountry(supabase, 'user-1', 'US', 'JP')).resolves.toEqual({
+      ok: true,
+      country: 'US',
+      claimed: false,
+    });
+    expect(writes).toHaveLength(1);
+
+    await expect(claimBlankJapanCountry(supabase, 'user-1', '   ', 'US')).resolves.toEqual({
+      ok: false,
+      reason: 'geo_not_japan',
+    });
+  });
+
+  it('keeps Stripe Tax off for JPY checkout unless the env flag is set', () => {
+    expect(jpyCheckoutAutomaticTaxEnabled({})).toBe(false);
+    expect(jpyCheckoutAutomaticTaxEnabled({ STRIPE_JPY_AUTOMATIC_TAX: 'false' })).toBe(false);
+    expect(jpyCheckoutAutomaticTaxEnabled({ STRIPE_JPY_AUTOMATIC_TAX: 'true' })).toBe(true);
+  });
 });
+
+const supabaseWithRows = (
+  subscription: {
+    status: string;
+    entitlement_state: string;
+    pending_cancel_status: string | null;
+  } | null,
+  lemonStatus: string | null,
+): SupabaseClient => {
+  const chainFor = (table: string) => {
+    const result =
+      table === 'subscriptions'
+        ? { data: subscription, error: null }
+        : { data: { lemon_subscription_status: lemonStatus }, error: null };
+    const chain = {
+      select: () => chain,
+      eq: () => chain,
+      maybeSingle: async () => result,
+    };
+    return chain;
+  };
+  return { from: (table: string) => chainFor(table) } as unknown as SupabaseClient;
+};
+
+const supabaseCountryWriter = (
+  current: string | null,
+  writes: Array<{ country: string; match: string | null }>,
+): SupabaseClient => {
+  const chain = {
+    match: current as string | null,
+    update(values: { country: string }) {
+      this.pending = values.country;
+      return this;
+    },
+    pending: '' as string,
+    eq(column: string, value: string) {
+      if (column === 'country') this.match = value;
+      return this;
+    },
+    is(column: string, value: null) {
+      if (column === 'country' && value === null) this.match = null;
+      return this;
+    },
+    select() {
+      return this;
+    },
+    async maybeSingle() {
+      writes.push({ country: this.pending, match: this.match });
+      return { data: { country: 'JP' }, error: null };
+    },
+  };
+  return { from: () => chain } as unknown as SupabaseClient;
+};

@@ -11,8 +11,10 @@ import {
   billingCorsHeaders,
   getStripeClient,
   isActiveEntitlementState,
+  claimBlankJapanCountry,
   isJapanCoachingPurchaseEligible,
   isJapanStripeEligible,
+  jpyCheckoutAutomaticTaxEnabled,
   resolveStripePriceByLookupKey,
   stripeLookupKeyForPlan,
   stripePlanCodeForLookupKey,
@@ -162,8 +164,23 @@ export const handler: Handler = async (event, _context) => {
     }
 
     const geoCountry = readGeoCountryFromHeaders(event.headers);
+    let profileCountry = profile.country as string | null;
     if (productKind === 'coaching') {
-      if (!isJapanCoachingPurchaseEligible({ country: profile.country, geoCountry })) {
+      const claimed = await claimBlankJapanCountry(supabase, userId, profileCountry, geoCountry);
+      if (!claimed.ok) {
+        return {
+          statusCode: claimed.reason === 'geo_not_japan' ? 400 : 500,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({
+            error:
+              claimed.reason === 'geo_not_japan'
+                ? 'Coaching checkout is available only for Japan residents accessing from Japan.'
+                : 'Failed to save country',
+          }),
+        };
+      }
+      profileCountry = claimed.country;
+      if (!isJapanCoachingPurchaseEligible({ country: profileCountry, geoCountry })) {
         return {
           statusCode: 400,
           headers: billingCorsHeaders,
@@ -362,12 +379,6 @@ export const handler: Handler = async (event, _context) => {
 
       cancel_url: `${siteUrl}/main#account`,
 
-      automatic_tax: { enabled: true },
-
-      customer_update: {
-        address: 'auto',
-      },
-
       client_reference_id: userId,
 
       metadata: {
@@ -399,6 +410,11 @@ export const handler: Handler = async (event, _context) => {
         ...(productKind === 'premium' && !trialAlreadyUsed ? { trial_period_days: 7 } : {}),
       },
     };
+
+    if (jpyCheckoutAutomaticTaxEnabled()) {
+      sessionConfig.automatic_tax = { enabled: true };
+      sessionConfig.customer_update = { address: 'auto' };
+    }
 
     const session = await stripe.checkout.sessions.create(sessionConfig);
 

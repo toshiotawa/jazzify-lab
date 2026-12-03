@@ -41,6 +41,7 @@ import {
 import {
   cancelPendingStripePlanChange,
   changeStripePlan,
+  claimJapanCountry,
   createStripeCheckoutSession,
   fetchStripeBillingLink,
 } from '@/utils/stripeBillingClient';
@@ -461,6 +462,27 @@ const AccountPage: React.FC = () => {
     }
   }, []);
 
+  const handleClaimJapanCountry = useCallback(async () => {
+    setBillingActionLoading('claim_japan_country');
+    try {
+      const result = await claimJapanCountry();
+      if (!result.ok) {
+        pushToast(
+          result.error ??
+            (isEnglishCopy ? 'Could not save Japan as your country.' : '居住国を保存できませんでした。'),
+          'error',
+        );
+        return;
+      }
+      await Promise.all([
+        useAuthStore.getState().fetchProfile({ forceRefresh: true }),
+        refetchBilling(),
+      ]);
+    } finally {
+      setBillingActionLoading(null);
+    }
+  }, [isEnglishCopy, pushToast, refetchBilling]);
+
   const handleStartCoachingCheckout = useCallback(async () => {
     setBillingActionLoading('coaching_checkout');
 
@@ -610,6 +632,11 @@ const AccountPage: React.FC = () => {
     !isIOSWebView() &&
     coachingPurchaseEligible &&
     billingPayload?.can_start_coaching === true;
+
+  const canClaimJapanCountry =
+    !profile?.country?.trim() &&
+    geoStatus === 'success' &&
+    isJapanResidentCountry(geoCountry);
 
   const showCoachingSection = Boolean(
     billingPayload &&
@@ -1477,6 +1504,23 @@ const AccountPage: React.FC = () => {
                         </button>
                       )}
                     </div>
+                  )}
+
+                  {canClaimJapanCountry && (
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline w-full mt-2"
+                      disabled={billingActionLoading !== null}
+                      onClick={() => void handleClaimJapanCountry()}
+                    >
+                      {billingActionLoading === 'claim_japan_country'
+                        ? isEnglishCopy
+                          ? 'Saving…'
+                          : '保存中…'
+                        : isEnglishCopy
+                          ? 'Save Japan as my country'
+                          : '居住国を日本として保存'}
+                    </button>
                   )}
 
                   {showCoachingSection && billingPayload && (
