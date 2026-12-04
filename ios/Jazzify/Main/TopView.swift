@@ -15,7 +15,7 @@ struct TopView: View {
     @State private var autoStartFirstQuestRequirement = false
     @State private var showSubscription = false
     @State private var subscriptionEntry: SubscriptionEntry = .default
-    @State private var showDefenseTrainingResumeSheet = false
+    @State private var showCoachingLaunchSheet = false
     @State private var showBlockCompleteSheet = false
     @State private var defenseTrainingGuidance: DefenseTrainingGuidance = .none
     @State private var todayStreakUpdated = false
@@ -33,7 +33,7 @@ struct TopView: View {
     }
 
     private var hasActiveTopPresentation: Bool {
-        showSubscription || showSoftLandingOffer || showDefenseTrainingResumeSheet || showBlockCompleteSheet
+        showSubscription || showSoftLandingOffer || showCoachingLaunchSheet || showBlockCompleteSheet
     }
 
     private var locale: AppLocale { appState.locale }
@@ -125,21 +125,18 @@ struct TopView: View {
                     )
                 }
             }
-            .sheet(isPresented: $showDefenseTrainingResumeSheet, onDismiss: {
-                DefenseTrainingResumePreferences.markShown()
+            .sheet(isPresented: $showCoachingLaunchSheet, onDismiss: {
+                CoachingLaunchModalPreferences.markShown()
                 runPendingPresentation()
             }) {
-                DefenseTrainingResumeSheet(
+                CoachingLaunchSheet(
                     locale: locale,
-                    guidance: defenseTrainingGuidance,
-                    kind: .resume,
-                    todayStreakUpdated: todayStreakUpdated,
-                    onContinue: {
-                        applyDefenseTrainingGuidance(defenseTrainingGuidance)
-                        showDefenseTrainingResumeSheet = false
+                    onOpen: {
+                        showCoachingLaunchSheet = false
+                        showCoachingHub = true
                     },
                     onLater: {
-                        showDefenseTrainingResumeSheet = false
+                        showCoachingLaunchSheet = false
                     }
                 )
             }
@@ -162,12 +159,12 @@ struct TopView: View {
             .onChange(of: appState.appUpdateNotice) { notice in
                 guard notice == nil, pendingResumeAfterUpdateNotice else { return }
                 pendingResumeAfterUpdateNotice = false
-                showDefenseTrainingResumeSheet = true
+                showCoachingLaunchSheet = true
             }
             .onChange(of: appState.isAppUpdateCheckComplete) { complete in
                 guard complete, pendingResumeAfterUpdateNotice, appState.appUpdateNotice == nil else { return }
                 pendingResumeAfterUpdateNotice = false
-                showDefenseTrainingResumeSheet = true
+                showCoachingLaunchSheet = true
             }
         }
     }
@@ -615,6 +612,11 @@ struct TopView: View {
             coachingBanner = nil
             return
         }
+        let audience = (try? await SupabaseService.shared.fetchCoachingSlideCatalogAudience()) ?? "admins_only"
+        guard CoachingAccess.canShowCoachingMenu(isAdmin: profile.isAdmin, audience: audience) else {
+            coachingBanner = nil
+            return
+        }
         let currentLocale = locale
         let entitlement = await SupabaseService.shared.fetchCoachingEntitlement()
         let subscribed = !entitlement.failed && CoachingAccess.canAccessCoaching(
@@ -674,19 +676,21 @@ struct TopView: View {
             }
         }()
 
-        async let defenseLastPlayedTask: Date? = {
-            try? await SupabaseService.shared.fetchDefenseLastPlayedAt()
+        async let launchModalEnabledTask = SupabaseService.shared.fetchCoachingLaunchModalEnabled()
+        async let launchAudienceTask: String = {
+            (try? await SupabaseService.shared.fetchCoachingSlideCatalogAudience()) ?? "admins_only"
         }()
 
         async let streakUpdatedTask = DefenseTrainingGuidanceResolver.loadTodayStreakUpdated(
             profile: appState.profile
         )
 
-        let (loadedStats, loadedBadges, loadedDefenseData, loadedDefenseLastPlayed, loadedStreakUpdated) = await (
+        let (loadedStats, loadedBadges, loadedDefenseData, launchModalEnabled, launchAudience, loadedStreakUpdated) = await (
             statsTask,
             badgeTask,
             defenseDataTask,
-            defenseLastPlayedTask,
+            launchModalEnabledTask,
+            launchAudienceTask,
             streakUpdatedTask
         )
         userStats = loadedStats
@@ -719,14 +723,19 @@ struct TopView: View {
             if resolvedGuidance != .none {
                 applyDefenseTrainingGuidance(resolvedGuidance)
             }
-        } else if resolvedGuidance != .none,
-                  let lastPlayedAt = loadedDefenseLastPlayed,
-                  DefenseTrainingResumePreferences.shouldShowResumeSheet(lastPlayedAt: lastPlayedAt) {
+        } else if CoachingAccess.shouldShowLaunchModal(
+            enabled: launchModalEnabled,
+            canOpenCoaching: CoachingAccess.canShowCoachingMenu(
+                isAdmin: profile?.isAdmin == true,
+                audience: launchAudience
+            ),
+            alreadyShown: CoachingLaunchModalPreferences.alreadyShown()
+        ) {
             await MainActor.run {
                 if !appState.isAppUpdateCheckComplete || appState.appUpdateNotice != nil {
                     pendingResumeAfterUpdateNotice = true
                 } else {
-                    showDefenseTrainingResumeSheet = true
+                    showCoachingLaunchSheet = true
                 }
             }
         }

@@ -10,6 +10,8 @@ import {
 } from '@/platform/supabaseCoachingHub';
 import { useAuthStore } from '@/stores/authStore';
 import { LinkedText } from '@/components/ui/LinkedText';
+import { formatCoachingMessageTimestamp } from '@/utils/coachingMessageTime';
+import { resolveUserTimezone } from '@/utils/trainingActivity';
 
 interface CoachingMessagesPanelProps {
   readonly isEnglishCopy: boolean;
@@ -17,6 +19,7 @@ interface CoachingMessagesPanelProps {
 
 const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({ isEnglishCopy }) => {
   const { profile } = useAuthStore();
+  const timezone = resolveUserTimezone(profile ?? undefined);
   const [messages, setMessages] = useState<CoachingMessageRow[]>([]);
   const [draft, setDraft] = useState('');
   const [attachmentUrls, setAttachmentUrls] = useState<Record<string, string>>({});
@@ -108,6 +111,7 @@ const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({ isEnglish
             );
           }
           const mine = message.sender_id === profile?.id;
+          const sentAt = formatCoachingMessageTimestamp(message.created_at, timezone);
           return (
             <div
               key={message.id}
@@ -132,6 +136,11 @@ const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({ isEnglish
                   <audio controls className="mt-2 w-full" src={attachmentUrls[message.id]} />
                 ) : null}
               </div>
+              {sentAt ? (
+                <p className={mine ? 'text-[11px] text-gray-400 mt-1 text-right' : 'text-[11px] text-gray-400 mt-1'}>
+                  {sentAt}
+                </p>
+              ) : null}
               {mine ? (
                 <button
                   type="button"

@@ -40,6 +40,22 @@ export const canAccessCoaching = (input: {
   return isActiveCoachingEntitlement(input.coachingEntitlementState);
 };
 
+/** コーチングへの遷移。`admins_only` のあいだは管理者だけ。`subscribers` で現状の公開に戻す。 */
+export const canShowCoachingMenu = (input: {
+  isAdmin?: boolean | null;
+  audience?: 'admins_only' | 'subscribers' | null;
+}): boolean => {
+  if (input.isAdmin === true) return true;
+  return input.audience === 'subscribers';
+};
+
+/** 起動時モーダル。DB の enabled が true で、コーチングを開けるときだけ出す。 */
+export const shouldShowCoachingLaunchModal = (input: {
+  enabled: boolean;
+  canOpenCoaching: boolean;
+  alreadyShown: boolean;
+}): boolean => input.enabled && input.canOpenCoaching && !input.alreadyShown;
+
 /** @deprecated Lesson-embedded coaching catalog; use canAccessCoaching for the dedicated page. */
 export const canViewCoachingCourses = (input: {
   isAdmin?: boolean | null;

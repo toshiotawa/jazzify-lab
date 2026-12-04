@@ -124,6 +124,11 @@ struct CoachingMessagesView: View {
                 ProgressView()
                     .task { await cacheAttachmentURL(messageId: message.id, path: path) }
             }
+            if let sentAt = messageSentAt(message.createdAt) {
+                Text(sentAt)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
             if isMine {
                 Button(locale == .ja ? "取り消し" : "Unsend") {
                     Task { await unsend(message.id) }
@@ -132,6 +137,12 @@ struct CoachingMessagesView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: isMine ? .trailing : .leading)
+    }
+
+    private func messageSentAt(_ raw: String) -> String? {
+        guard let date = TrainingActivity.parseInternetDate(raw) else { return nil }
+        let timezone = TrainingActivity.resolveUserTimezone(profile: appState.profile)
+        return TrainingActivity.formatLocalDateTime(date, timezone: timezone)
     }
 
     @MainActor

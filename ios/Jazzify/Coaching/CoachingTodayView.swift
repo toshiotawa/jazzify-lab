@@ -19,12 +19,8 @@ struct CoachingTodayView: View {
     private var locale: AppLocale { appState.locale }
 
     private var userTodayIso: String {
-        let formatter = DateFormatter()
-        formatter.calendar = Calendar(identifier: .gregorian)
-        formatter.locale = Locale(identifier: "en_CA")
-        formatter.timeZone = TimeZone.current
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.string(from: Date())
+        let timezone = TrainingActivity.resolveUserTimezone(profile: appState.profile)
+        return TrainingActivity.localDateKey(Date(), timezone: timezone)
     }
 
     var body: some View {
@@ -132,9 +128,53 @@ struct CoachingTodayView: View {
         }
     }
 
+    private func dayNavigation(for day: CoachingDayRow) -> some View {
+        let ordered = days.sorted { $0.dayNumber < $1.dayNumber }
+        let index = ordered.firstIndex(where: { $0.id == day.id })
+        let previous = index.flatMap { $0 > 0 ? ordered[$0 - 1] : nil }
+        let next = index.flatMap { $0 + 1 < ordered.count ? ordered[$0 + 1] : nil }
+        return HStack(spacing: 8) {
+            Button(locale == .ja ? "前の日" : "Previous day") {
+                guard let previous else { return }
+                selectedDayId = previous.id
+                Task { await reloadTasks() }
+            }
+            .buttonStyle(.bordered)
+            .disabled(previous == nil || accessState(previous) == .locked)
+
+            Button(locale == .ja ? "次の日" : "Next day") {
+                guard let next else { return }
+                selectedDayId = next.id
+                Task { await reloadTasks() }
+            }
+            .buttonStyle(.bordered)
+            .disabled(next == nil || accessState(next) == .locked)
+        }
+    }
+
+    private func accessState(_ day: CoachingDayRow?) -> CoachingDayAccessState {
+        guard let day else { return .locked }
+        return CoachingProgression.dayAccessState(
+            day: CoachingDayProgressInput(
+                id: day.id,
+                dayNumber: day.dayNumber,
+                scheduledDate: day.scheduledDate,
+                isCompleted: day.isCompleted
+            ),
+            days: dayInputs,
+            userTodayIso: userTodayIso
+        )
+    }
+
     @ViewBuilder
     private func dayDetail(_ day: CoachingDayRow) -> some View {
         VStack(alignment: .leading, spacing: 12) {
+            Text(day.scheduledDate == userTodayIso
+                ? (locale == .ja ? "今日 · \(day.scheduledDate)" : "Today · \(day.scheduledDate)")
+                : day.scheduledDate
+            )
+            .font(.caption.bold())
+            .foregroundStyle(.green)
             Text(localized(day.title, day.titleEn))
                 .font(.title3.bold())
             let message = localized(day.coachMessage, day.coachMessageEn)
@@ -145,6 +185,20 @@ struct CoachingTodayView: View {
             }
             ForEach(tasks) { task in
                 taskCard(task)
+            }
+            dayNavigation(for: day)
+            if CoachingProgression.showsRestUntilTomorrow(
+                scheduledDate: day.scheduledDate,
+                isCompleted: day.isCompleted,
+                userTodayIso: userTodayIso
+            ) {
+                Text(
+                    locale == .ja
+                        ? "今日はここまで。続きは明日開放されます。"
+                        : "That is all for today. The next day opens tomorrow."
+                )
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
             }
             if !day.isCompleted {
                 Button(
@@ -181,9 +235,17 @@ struct CoachingTodayView: View {
                 }
                 Spacer()
                 if task.isCompleted {
-                    Text(locale == .ja ? "完了" : "Done")
-                        .font(.subheadline.bold())
-                        .foregroundStyle(.green)
+                    VStack(alignment: .trailing, spacing: 6) {
+                        Text(locale == .ja ? "完了" : "Done")
+                            .font(.subheadline.bold())
+                            .foregroundStyle(.green)
+                        if !isTextReport {
+                            Button(locale == .ja ? "もう一度" : "Play again") {
+                                startTask(task)
+                            }
+                            .buttonStyle(.bordered)
+                        }
+                    }
                 } else if !isTextReport {
                     Button(locale == .ja ? "始める" : "Start") {
                         startTask(task)

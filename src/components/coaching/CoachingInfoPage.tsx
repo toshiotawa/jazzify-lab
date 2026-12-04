@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import GameHeader from '@/components/ui/GameHeader';
 import { useAppRouteOpen } from '@/hooks/useAppRouteOpen';
+import { fetchCoachingSlideCatalogAudience } from '@/platform/supabaseCoachingHub';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
+import { canShowCoachingMenu } from '@/utils/coachingAccess';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { isIOSWebView } from '@/utils/iosbridge';
 
@@ -10,13 +12,30 @@ const CoachingInfoPage: React.FC = () => {
   const open = useAppRouteOpen({ hash: '#coaching-info', path: '/main/coaching-info' });
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore((s) => s.country);
+  const [menuVisible, setMenuVisible] = useState(false);
   const isEnglishCopy = shouldUseEnglishCopy({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
 
-  if (!open) {
+  useEffect(() => {
+    if (!open || !profile?.id) {
+      setMenuVisible(false);
+      return;
+    }
+    let cancelled = false;
+    void fetchCoachingSlideCatalogAudience().then((audience) => {
+      if (!cancelled) {
+        setMenuVisible(canShowCoachingMenu({ isAdmin: profile.isAdmin, audience }));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, profile?.id, profile?.isAdmin]);
+
+  if (!open || !menuVisible) {
     return null;
   }
 

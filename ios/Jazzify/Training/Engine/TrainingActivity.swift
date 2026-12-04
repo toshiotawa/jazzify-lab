@@ -210,6 +210,35 @@ enum TrainingActivity {
         return "\(year)年\(month)月"
     }
 
+    /// コーチングメッセージ用。`yyyy/MM/dd HH:mm`（24時間、指定タイムゾーン）
+    static func formatLocalDateTime(_ date: Date, timezone: String) -> String {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: timezone) ?? TimeZone(identifier: fallbackTimezone)
+        formatter.dateFormat = "yyyy/MM/dd HH:mm"
+        return formatter.string(from: date)
+    }
+
+    static func parseInternetDate(_ raw: String) -> Date? {
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let date = fractional.date(from: raw) {
+            return date
+        }
+        let plain = ISO8601DateFormatter()
+        plain.formatOptions = [.withInternetDateTime]
+        if let date = plain.date(from: raw) {
+            return date
+        }
+        let trimmed = raw.replacingOccurrences(
+            of: #"(\.\d{3})\d+"#,
+            with: "$1",
+            options: .regularExpression
+        )
+        return fractional.date(from: trimmed) ?? plain.date(from: trimmed)
+    }
+
     /// `yyyy-MM-dd` → 表示用の `M/d`
     static func shortDayLabel(_ dateKey: String) -> String {
         let parts = dateKey.split(separator: "-")

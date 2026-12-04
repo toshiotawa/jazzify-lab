@@ -4,12 +4,14 @@ import { useAppRouteOpen } from '@/hooks/useAppRouteOpen';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
-import { canAccessCoaching } from '@/utils/coachingAccess';
+import { canAccessCoaching, canShowCoachingMenu } from '@/utils/coachingAccess';
 import { fetchOwnCoachingEntitlementState } from '@/platform/supabaseCoaching';
 import {
   fetchCoachingCycles,
   fetchCoachingDaysForCycle,
   fetchCoachingDayTasks,
+  fetchCoachingSlideCatalogAudience,
+  type CoachingSlideCatalogAudience,
   forceClearCoachingDay,
   recordCoachingDayTaskClear,
   type CoachingCycle,
@@ -19,6 +21,7 @@ import {
 import {
   coachingDayAccessState,
   coachingDefaultFocusDayId,
+  coachingShowsRestUntilTomorrow,
 } from '@/utils/coachingProgression';
 import { resolveUserTimezone } from '@/utils/trainingActivity';
 import { buildCoachingTaskLaunchHash, coachingTaskTypeLabel } from '@/utils/coachingTaskLaunch';
@@ -69,9 +72,36 @@ const CoachingPage: React.FC = () => {
   const [reportDrafts, setReportDrafts] = useState<Record<string, string>>({});
   const [reportBusyId, setReportBusyId] = useState<string | null>(null);
   const [reportError, setReportError] = useState<string | null>(null);
+  const [slideAudience, setSlideAudience] = useState<CoachingSlideCatalogAudience | null>(null);
 
   const timezone = resolveUserTimezone(profile ?? undefined);
+  const slidesVisible = profile?.isAdmin === true || slideAudience === 'subscribers';
+  const tabs = (['today', 'slides', 'messages'] as const).filter(
+    (key) => key !== 'slides' || slidesVisible,
+  );
   const userToday = useMemo(() => todayIsoInTimezone(timezone), [timezone]);
+  const dayProgress = useMemo(
+    () =>
+      days.map((day) => ({
+        id: day.id,
+        dayNumber: day.day_number,
+        scheduledDate: day.scheduled_date,
+        isCompleted: day.is_completed,
+      })),
+    [days],
+  );
+  const orderedDays = useMemo(
+    () => [...days].sort((a, b) => a.day_number - b.day_number),
+    [days],
+  );
+
+  useEffect(() => {
+    if (slideAudience === null || slidesVisible || tab !== 'slides') {
+      return;
+    }
+    setTab('today');
+    window.location.hash = '#coaching?tab=today';
+  }, [slideAudience, slidesVisible, tab]);
 
   useEffect(() => {
     if (!open || !profile?.id) {
@@ -79,8 +109,12 @@ const CoachingPage: React.FC = () => {
     }
     let cancelled = false;
     void (async () => {
-      const entitlement = await fetchOwnCoachingEntitlementState();
+      const [audience, entitlement] = await Promise.all([
+        fetchCoachingSlideCatalogAudience(),
+        fetchOwnCoachingEntitlementState(),
+      ]);
       const canOpen =
+        canShowCoachingMenu({ isAdmin: profile.isAdmin, audience }) &&
         !entitlement.failed &&
         canAccessCoaching({
           isAdmin: profile.isAdmin,
@@ -88,6 +122,7 @@ const CoachingPage: React.FC = () => {
           coachingEntitlementState: entitlement.entitlementState,
         });
       if (!cancelled) {
+        setSlideAudience(audience);
         setAllowed(canOpen);
       }
     })();
@@ -191,6 +226,9 @@ const CoachingPage: React.FC = () => {
     const hash = buildCoachingTaskLaunchHash(task);
     if (hash) {
       if (task.task_type === 'slide') {
+        if (!slidesVisible) {
+          return;
+        }
         setTab('slides');
       }
       window.location.hash = hash;
@@ -225,7 +263,14 @@ const CoachingPage: React.FC = () => {
     }
   };
 
-  if (!open) {
+  if (!open || allowed === null) {
+    return null;
+  }
+
+  if (
+    allowed === false &&
+    !canShowCoachingMenu({ isAdmin: profile?.isAdmin, audience: slideAudience })
+  ) {
     return null;
   }
 
@@ -247,7 +292,7 @@ const CoachingPage: React.FC = () => {
       <GameHeader />
       <div className="border-b border-slate-700 px-3 py-2 hidden sm:block">
         <div className="max-w-4xl mx-auto flex gap-2">
-          {(['today', 'slides', 'messages'] as const).map((key) => (
+          {tabs.map((key) => (
             <button
               key={key}
               type="button"
@@ -301,12 +346,7 @@ const CoachingPage: React.FC = () => {
                         scheduledDate: day.scheduled_date,
                         isCompleted: day.is_completed,
                       },
-                      days.map((entry) => ({
-                        id: entry.id,
-                        dayNumber: entry.day_number,
-                        scheduledDate: entry.scheduled_date,
-                        isCompleted: entry.is_completed,
-                      })),
+                      dayProgress,
                       userToday,
                     );
                     const disabled = state === 'locked';
@@ -333,7 +373,14 @@ const CoachingPage: React.FC = () => {
                 {selectedDay ? (
                   <div className="rounded-xl border border-slate-700 bg-slate-800/80 p-4 space-y-4">
                     <div>
-                      <h3 className="text-base font-bold">
+                      <p className="text-xs font-semibold text-emerald-300">
+                        {selectedDay.scheduled_date === userToday
+                          ? isEnglishCopy
+                            ? `Today · ${selectedDay.scheduled_date}`
+                            : `今日 · ${selectedDay.scheduled_date}`
+                          : selectedDay.scheduled_date}
+                      </p>
+                      <h3 className="text-base font-bold mt-1">
                         {isEnglishCopy
                           ? selectedDay.title_en || selectedDay.title
                           : selectedDay.title}
@@ -379,9 +426,20 @@ const CoachingPage: React.FC = () => {
                                 ) : null}
                               </div>
                               {task.is_completed ? (
-                                <span className="text-sm text-emerald-300 font-bold shrink-0">
-                                  {isEnglishCopy ? 'Done' : '完了'}
-                                </span>
+                                <div className="flex items-center gap-2 shrink-0">
+                                  <span className="text-sm text-emerald-300 font-bold">
+                                    {isEnglishCopy ? 'Done' : '完了'}
+                                  </span>
+                                  {!isTextReport ? (
+                                    <button
+                                      type="button"
+                                      className="btn btn-sm btn-outline"
+                                      onClick={() => launchTask(task)}
+                                    >
+                                      {isEnglishCopy ? 'Play again' : 'もう一度'}
+                                    </button>
+                                  ) : null}
+                                </div>
                               ) : !isTextReport ? (
                                 <button
                                   type="button"
@@ -435,6 +493,77 @@ const CoachingPage: React.FC = () => {
                         );
                       })}
                     </ul>
+                    {(() => {
+                      const selectedIndex = orderedDays.findIndex((day) => day.id === selectedDay.id);
+                      const previousDay = selectedIndex > 0 ? orderedDays[selectedIndex - 1] : null;
+                      const nextDay =
+                        selectedIndex >= 0 && selectedIndex < orderedDays.length - 1
+                          ? orderedDays[selectedIndex + 1]
+                          : null;
+                      const previousLocked =
+                        previousDay !== null &&
+                        coachingDayAccessState(
+                          {
+                            id: previousDay.id,
+                            dayNumber: previousDay.day_number,
+                            scheduledDate: previousDay.scheduled_date,
+                            isCompleted: previousDay.is_completed,
+                          },
+                          dayProgress,
+                          userToday,
+                        ) === 'locked';
+                      const nextLocked =
+                        nextDay !== null &&
+                        coachingDayAccessState(
+                          {
+                            id: nextDay.id,
+                            dayNumber: nextDay.day_number,
+                            scheduledDate: nextDay.scheduled_date,
+                            isCompleted: nextDay.is_completed,
+                          },
+                          dayProgress,
+                          userToday,
+                        ) === 'locked';
+                      return (
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline flex-1"
+                            disabled={previousDay === null || previousLocked}
+                            onClick={() => {
+                              if (previousDay) {
+                                void selectDay(previousDay.id);
+                              }
+                            }}
+                          >
+                            {isEnglishCopy ? 'Previous day' : '前の日'}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline flex-1"
+                            disabled={nextDay === null || nextLocked}
+                            onClick={() => {
+                              if (nextDay) {
+                                void selectDay(nextDay.id);
+                              }
+                            }}
+                          >
+                            {isEnglishCopy ? 'Next day' : '次の日'}
+                          </button>
+                        </div>
+                      );
+                    })()}
+                    {coachingShowsRestUntilTomorrow(
+                      selectedDay.scheduled_date,
+                      selectedDay.is_completed,
+                      userToday,
+                    ) ? (
+                      <p className="text-sm text-gray-300">
+                        {isEnglishCopy
+                          ? 'That is all for today. The next day opens tomorrow.'
+                          : '今日はここまで。続きは明日開放されます。'}
+                      </p>
+                    ) : null}
                     {!selectedDay.is_completed ? (
                       <button
                         type="button"
@@ -451,11 +580,16 @@ const CoachingPage: React.FC = () => {
             )}
           </div>
         ) : null}
-        {tab === 'slides' ? <CoachingSlidesPanel isEnglishCopy={isEnglishCopy} /> : null}
+        {tab === 'slides' && slidesVisible ? <CoachingSlidesPanel isEnglishCopy={isEnglishCopy} /> : null}
         {tab === 'messages' ? <CoachingMessagesPanel isEnglishCopy={isEnglishCopy} /> : null}
       </div>
-      <div className="sm:hidden fixed bottom-0 inset-x-0 border-t border-slate-700 bg-slate-900/95 backdrop-blur px-2 py-2 grid grid-cols-3 gap-1">
-        {(['today', 'slides', 'messages'] as const).map((key) => (
+      <div
+        className={cn(
+          'sm:hidden fixed bottom-0 inset-x-0 border-t border-slate-700 bg-slate-900/95 backdrop-blur px-2 py-2 grid gap-1',
+          tabs.length === 3 ? 'grid-cols-3' : 'grid-cols-2',
+        )}
+      >
+        {tabs.map((key) => (
           <button
             key={key}
             type="button"

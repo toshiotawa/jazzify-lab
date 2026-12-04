@@ -10,9 +10,30 @@ struct SettingsView: View {
     @State private var showMIDISettings = false
     @State private var rotateScreen180 = ScreenRotationPreferences.load()
     @State private var timezoneError: String?
+    @State private var coachingEntitlement: CoachingEntitlementLookup?
 
     private var locale: AppLocale { appState.locale }
     private var profile: Profile? { appState.profile }
+    private var coachingStatusActive: Bool {
+        guard let profile else { return false }
+        if coachingEntitlement == nil && profile.isAdmin == false && profile.rank != .coaching {
+            return false
+        }
+        return CoachingAccess.canAccessCoaching(
+            isAdmin: profile.isAdmin,
+            rank: profile.rank,
+            entitlementState: coachingEntitlement?.failed == true ? nil : coachingEntitlement?.entitlementState
+        )
+    }
+    private var coachingStatusLabel: String? {
+        guard let profile else { return nil }
+        if coachingEntitlement == nil && !profile.isAdmin && profile.rank != .coaching {
+            return nil
+        }
+        return coachingStatusActive
+            ? (locale == .ja ? "有効" : "Active")
+            : (locale == .ja ? "無効" : "Inactive")
+    }
 
     var body: some View {
         NavigationStack {
@@ -44,6 +65,9 @@ struct SettingsView: View {
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbarBackground(Color(hex: "0f172a"), for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
+            .task {
+                coachingEntitlement = await SupabaseService.shared.fetchCoachingEntitlement()
+            }
             .sheet(isPresented: $showSubscription) {
                 SubscriptionView(entry: subscriptionEntry)
             }
@@ -103,6 +127,16 @@ struct SettingsView: View {
                     Spacer()
                     Text(appState.displayPlanLabel)
                         .foregroundStyle(appState.displayPlanUsesPremiumAccent ? .purple : .white)
+                }
+
+                if let coachingStatusLabel {
+                    HStack {
+                        Text(locale == .ja ? "コーチング" : "Coaching")
+                            .foregroundStyle(.gray)
+                        Spacer()
+                        Text(coachingStatusLabel)
+                            .foregroundStyle(coachingStatusActive ? .green : .gray)
+                    }
                 }
             }
         } header: {

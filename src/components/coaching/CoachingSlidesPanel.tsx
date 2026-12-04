@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   FaBars,
   FaCheckCircle,
@@ -270,6 +271,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
   };
 
   const handleRetryQuiz = (): void => {
+    setAnswers({});
     setQuizResult(null);
     setQuizError(null);
   };
@@ -555,6 +557,24 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
                 {(detail.blocks ?? []).map((block, index) => {
                   const entry = block as Record<string, unknown>;
                   const type = typeof entry.type === 'string' ? entry.type : 'text';
+                  if (type === 'link' && typeof entry.url === 'string' && entry.url.startsWith('https://')) {
+                    const label =
+                      typeof entry.caption === 'string' && entry.caption.length > 0
+                        ? entry.caption
+                        : entry.url;
+                    return (
+                      <p key={index}>
+                        <a
+                          href={entry.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline text-sky-300 break-all"
+                        >
+                          {label}
+                        </a>
+                      </p>
+                    );
+                  }
                   if (type === 'text' && typeof entry.text === 'string') {
                     return (
                       <p key={index} className="text-sm sm:text-base leading-relaxed text-gray-200 whitespace-pre-line">
@@ -721,6 +741,17 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
                         ) : null}
                       </div>
 
+                      {quizResult.cleared ? (
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline"
+                          disabled={quizBusy}
+                          onClick={handleRetryQuiz}
+                        >
+                          {isEnglishCopy ? 'Play again' : 'もう一度'}
+                        </button>
+                      ) : null}
+
                       {!quizResult.cleared ? (
                         <div className="flex flex-wrap gap-2">
                           <button
@@ -837,9 +868,9 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
         </section>
       ) : null}
 
-      {/* 右スライドイン・アコーディオンメニュー（他コース・他スライドへ即移動） */}
-      {menuOpen ? (
-        <div className="fixed inset-0 z-[75] flex justify-end bg-black/65" role="presentation">
+      {menuOpen
+        ? createPortal(
+            <div className="fixed inset-0 z-[75] flex justify-end bg-black/65" role="presentation">
           <button
             type="button"
             aria-label={isEnglishCopy ? 'Close menu' : 'メニューを閉じる'}
@@ -949,19 +980,22 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
               })}
             </div>
           </aside>
-        </div>
-      ) : null}
-
-      {/* 画像ズームモーダル */}
-      {zoomUrl ? (
-        <div
-          className="fixed inset-0 z-[80] bg-black/85 flex items-center justify-center p-4"
-          role="presentation"
-          onClick={() => setZoomUrl(null)}
-        >
-          <img src={zoomUrl} alt="" className="max-w-full max-h-full rounded-lg" />
-        </div>
-      ) : null}
+            </div>,
+            document.body,
+          )
+        : null}
+      {zoomUrl
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-[80] bg-black/85 flex items-center justify-center p-4"
+              role="presentation"
+              onClick={() => setZoomUrl(null)}
+            >
+              <img src={zoomUrl} alt="" className="max-w-full max-h-full rounded-lg" />
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 };

@@ -96,6 +96,42 @@ extension SupabaseService {
         }
     }
 
+    func fetchCoachingLaunchModalEnabled() async -> Bool {
+        struct Row: Decodable {
+            let enabled: Bool
+        }
+        do {
+            let rows: [Row] = try await client
+                .from("coaching_settings")
+                .select("enabled")
+                .eq("key", value: "launch_modal")
+                .limit(1)
+                .execute()
+                .value
+            return rows.first?.enabled == true
+        } catch {
+            return false
+        }
+    }
+
+    func fetchCoachingSlideCatalogAudience() async throws -> String {
+        struct Row: Decodable {
+            let audience: String
+        }
+        let rows: [Row] = try await client
+            .from("coaching_settings")
+            .select("audience")
+            .eq("key", value: "slide_courses_audience")
+            .limit(1)
+            .execute()
+            .value
+        let audience = rows.first?.audience ?? "admins_only"
+        if audience == "subscribers" || audience == "admins_only" {
+            return audience
+        }
+        return "admins_only"
+    }
+
     func fetchCoachingSlideCatalog(userId: UUID) async throws -> [CoachingSlideCourseWithSlides] {
         struct SlideRow: Decodable {
             let id: UUID

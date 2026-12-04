@@ -21,13 +21,20 @@ struct CoachingRootView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var tab: CoachingHubTab = .today
     @State private var slideDeepLink: CoachingSlideDeepLink?
+    @State private var slideAudience = "admins_only"
 
     private var locale: AppLocale { appState.locale }
+    private var slidesVisible: Bool {
+        appState.profile?.isAdmin == true || slideAudience == "subscribers"
+    }
+    private var tabs: [CoachingHubTab] {
+        CoachingHubTab.allCases.filter { $0 != .slides || slidesVisible }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
             Picker("", selection: $tab) {
-                ForEach(CoachingHubTab.allCases) { item in
+                ForEach(tabs) { item in
                     Text(item.label(locale: locale)).tag(item)
                 }
             }
@@ -38,11 +45,16 @@ struct CoachingRootView: View {
                 switch tab {
                 case .today:
                     CoachingTodayView(onOpenSlide: { link in
+                        guard slidesVisible else { return }
                         slideDeepLink = link
                         tab = .slides
                     })
                 case .slides:
-                    CoachingSlidesView(deepLink: $slideDeepLink)
+                    if slidesVisible {
+                        CoachingSlidesView(deepLink: $slideDeepLink)
+                    } else {
+                        Color.clear
+                    }
                 case .messages:
                     CoachingMessagesView()
                 }
@@ -50,6 +62,16 @@ struct CoachingRootView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(Color(hex: "0f172a").ignoresSafeArea())
+        .task {
+            if let audience = try? await SupabaseService.shared.fetchCoachingSlideCatalogAudience() {
+                slideAudience = audience
+            }
+        }
+        .onChange(of: slidesVisible) { visible in
+            if !visible && tab == .slides {
+                tab = .today
+            }
+        }
         .navigationTitle(locale == .ja ? "コーチング" : "Coaching")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -57,5 +79,43 @@ struct CoachingRootView: View {
                 Button(locale == .ja ? "閉じる" : "Close") { dismiss() }
             }
         }
+    }
+}
+
+struct CoachingLaunchSheet: View {
+    let locale: AppLocale
+    let onOpen: () -> Void
+    let onLater: () -> Void
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Text(locale == .ja ? "今日のコーチングを始めますか？" : "Start today's coaching?")
+                .font(.title3.bold())
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+            Text(
+                locale == .ja
+                    ? "今日やることが決まっています。コーチングから続きを進められます。"
+                    : "Today's practice is ready. Continue from coaching."
+            )
+            .font(.subheadline)
+            .foregroundStyle(.white.opacity(0.75))
+            .multilineTextAlignment(.center)
+            VStack(spacing: 12) {
+                Button(locale == .ja ? "コーチングを開く" : "Open coaching", action: onOpen)
+                    .buttonStyle(.borderedProminent)
+                    .tint(Color(hex: "059669"))
+                    .controlSize(.large)
+                    .frame(maxWidth: .infinity)
+                Button(locale == .ja ? "あとで" : "Later", action: onLater)
+                    .buttonStyle(.bordered)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .presentationDetents([.medium])
+        .jazzifyPresentationBackground(Color(hex: "0f172a"))
+        .preferredColorScheme(.dark)
     }
 }

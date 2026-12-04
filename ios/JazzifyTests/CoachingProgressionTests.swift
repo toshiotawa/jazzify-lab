@@ -19,6 +19,43 @@ final class CoachingProgressionTests: XCTestCase {
         XCTAssertEqual(state, .locked)
     }
 
+    func testTomorrowStaysLockedAfterTodayIsCleared() {
+        let todayId = UUID()
+        let tomorrowId = UUID()
+        let days = [
+            CoachingDayProgressInput(
+                id: todayId,
+                dayNumber: 1,
+                scheduledDate: "2026-01-05",
+                isCompleted: true
+            ),
+            CoachingDayProgressInput(
+                id: tomorrowId,
+                dayNumber: 2,
+                scheduledDate: "2026-01-06",
+                isCompleted: false
+            ),
+        ]
+        XCTAssertEqual(
+            CoachingProgression.dayAccessState(day: days[1], days: days, userTodayIso: "2026-01-05"),
+            .locked
+        )
+        XCTAssertTrue(
+            CoachingProgression.showsRestUntilTomorrow(
+                scheduledDate: "2026-01-05",
+                isCompleted: true,
+                userTodayIso: "2026-01-05"
+            )
+        )
+        XCTAssertFalse(
+            CoachingProgression.showsRestUntilTomorrow(
+                scheduledDate: "2026-01-05",
+                isCompleted: false,
+                userTodayIso: "2026-01-05"
+            )
+        )
+    }
+
     func testSlideStatusLocksFirstWhenMaxUnlockedIsZero() {
         let slides = [
             CoachingSlideProgressInput(slideId: UUID(), orderIndex: 1, isCleared: false),

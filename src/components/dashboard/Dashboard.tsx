@@ -24,7 +24,7 @@ import { DEFAULT_AVATAR_URL } from '@/utils/constants';
 import CoachingBannerSection from '@/components/dashboard/CoachingBannerSection';
 import DashboardNoticeSection from '@/components/dashboard/DashboardNoticeSection';
 import DefenseGuidanceSection from '@/components/dashboard/DefenseGuidanceSection';
-import DefenseTrainingResumeModal from '@/components/dashboard/DefenseTrainingResumeModal';
+import CoachingLaunchModal from '@/components/dashboard/CoachingLaunchModal';
 import MarketingOptInBanner from '@/components/dashboard/MarketingOptInBanner';
 import PlayerLevelSection from '@/components/dashboard/PlayerLevelSection';
 import WebPaywallModal from '@/components/ui/WebPaywallModal';
@@ -124,7 +124,7 @@ const Dashboard: React.FC = () => {
           <CoachingBannerSection />
           <DashboardNoticeSection />
           <DefenseGuidanceSection />
-          <DefenseTrainingResumeModal />
+          <CoachingLaunchModal />
           <MarketingOptInBanner isEnglishCopy={isEnglishCopy} />
           {!isPremiumMember && (
             <button

@@ -79,6 +79,23 @@ final class TrainingActivityTests: XCTestCase {
         XCTAssertEqual(TrainingActivity.monthKey(fromDateKey: "2026-09-15"), "2026-09")
     }
 
+    func testFormatLocalDateTimeUsesProfileTimezone() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
+        let date = calendar.date(from: DateComponents(year: 2026, month: 12, day: 4, hour: 3, minute: 5))
+        XCTAssertEqual(TrainingActivity.formatLocalDateTime(date ?? Date(), timezone: "Asia/Tokyo"), "2026/12/04 12:05")
+        XCTAssertEqual(
+            TrainingActivity.formatLocalDateTime(date ?? Date(), timezone: "America/New_York"),
+            "2026/12/03 22:05"
+        )
+        XCTAssertEqual(TrainingActivity.formatLocalDateTime(date ?? Date(), timezone: "Not/AZone"), "2026/12/04 12:05")
+        let parsed = TrainingActivity.parseInternetDate("2026-12-04T03:05:00.123456+00:00")
+        XCTAssertEqual(
+            TrainingActivity.formatLocalDateTime(parsed ?? Date(), timezone: "Asia/Tokyo"),
+            "2026/12/04 12:05"
+        )
+    }
+
     func testResolveUserTimezonePrefersProfileThenCountry() {
         XCTAssertEqual(TrainingActivity.countryToTimezone("jp"), "Asia/Tokyo")
         XCTAssertNil(TrainingActivity.countryToTimezone("ZZ"))

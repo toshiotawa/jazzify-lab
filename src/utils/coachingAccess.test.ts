@@ -1,4 +1,6 @@
 import {
+  canShowCoachingMenu,
+  shouldShowCoachingLaunchModal,
   canViewCoachingCourses,
   isMissingCoachingOnlyColumn,
   isJapanCoachingPurchaseEligible,
@@ -71,6 +73,44 @@ describe('coaching Japan access', () => {
         coachingEntitlementState: 'expired',
       }),
     ).toBe(false);
+  });
+
+  it('shows the launch modal only when the database flag is on and coaching can open', () => {
+    expect(
+      shouldShowCoachingLaunchModal({
+        enabled: true,
+        canOpenCoaching: true,
+        alreadyShown: false,
+      }),
+    ).toBe(true);
+    expect(
+      shouldShowCoachingLaunchModal({
+        enabled: false,
+        canOpenCoaching: true,
+        alreadyShown: false,
+      }),
+    ).toBe(false);
+    expect(
+      shouldShowCoachingLaunchModal({
+        enabled: true,
+        canOpenCoaching: false,
+        alreadyShown: false,
+      }),
+    ).toBe(false);
+    expect(
+      shouldShowCoachingLaunchModal({
+        enabled: true,
+        canOpenCoaching: true,
+        alreadyShown: true,
+      }),
+    ).toBe(false);
+  });
+
+  it('shows the coaching menu only to admins until the audience is opened', () => {
+    expect(canShowCoachingMenu({ isAdmin: true, audience: 'admins_only' })).toBe(true);
+    expect(canShowCoachingMenu({ isAdmin: false, audience: 'admins_only' })).toBe(false);
+    expect(canShowCoachingMenu({ isAdmin: false, audience: null })).toBe(false);
+    expect(canShowCoachingMenu({ isAdmin: false, audience: 'subscribers' })).toBe(true);
   });
 
   it('lets admins view coaching courses from any country', () => {

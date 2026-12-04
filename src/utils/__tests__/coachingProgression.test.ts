@@ -1,6 +1,7 @@
 import {
   coachingDayAccessState,
   coachingDefaultFocusDayId,
+  coachingShowsRestUntilTomorrow,
   coachingSlideStatus,
 } from '@/utils/coachingProgression';
 
@@ -17,6 +18,17 @@ describe('coachingDayAccessState', () => {
 
   it('unlocks the next day after the previous is completed and date has arrived', () => {
     expect(coachingDayAccessState(days[1], days, '2026-01-05')).toBe('available');
+  });
+
+  it('keeps the next day locked after today is cleared', () => {
+    const clearedToday = [
+      { id: 'd1', dayNumber: 1, scheduledDate: '2026-01-05', isCompleted: true },
+      { id: 'd2', dayNumber: 2, scheduledDate: '2026-01-06', isCompleted: false },
+    ];
+    expect(coachingDayAccessState(clearedToday[1], clearedToday, '2026-01-05')).toBe('locked');
+    expect(coachingShowsRestUntilTomorrow('2026-01-05', true, '2026-01-05')).toBe(true);
+    expect(coachingShowsRestUntilTomorrow('2026-01-04', true, '2026-01-05')).toBe(false);
+    expect(coachingShowsRestUntilTomorrow('2026-01-05', false, '2026-01-05')).toBe(false);
   });
 
   it('locks future scheduled days even when previous is incomplete', () => {

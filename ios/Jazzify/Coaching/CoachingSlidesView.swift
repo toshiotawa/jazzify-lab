@@ -438,6 +438,13 @@ struct CoachingSlidesView: View {
                             Text(locale == .ja ? "このスライドをクリアしました！" : "Slide cleared!")
                                 .font(.caption.bold())
                                 .foregroundStyle(.green)
+                            Button(locale == .ja ? "もう一度" : "Play again") {
+                                quizResult = nil
+                                quizError = nil
+                                answers = [:]
+                            }
+                            .buttonStyle(.bordered)
+                            .disabled(quizBusy)
                         } else {
                             HStack(spacing: 10) {
                                 Button(locale == .ja ? "もう一度挑戦する" : "Try again") {

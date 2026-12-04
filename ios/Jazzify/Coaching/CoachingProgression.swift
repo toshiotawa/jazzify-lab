@@ -52,6 +52,14 @@ enum CoachingProgression {
         return previous?.isCompleted == true ? .available : .locked
     }
 
+    static func showsRestUntilTomorrow(
+        scheduledDate: String,
+        isCompleted: Bool,
+        userTodayIso: String
+    ) -> Bool {
+        scheduledDate == userTodayIso && isCompleted
+    }
+
     static func defaultFocusDayId(
         days: [CoachingDayProgressInput],
         userTodayIso: String

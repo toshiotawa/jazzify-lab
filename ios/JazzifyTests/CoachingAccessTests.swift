@@ -38,6 +38,20 @@ final class CoachingAccessTests: XCTestCase {
         ))
     }
 
+    func testLaunchModalFollowsDatabaseFlag() {
+        XCTAssertTrue(CoachingAccess.shouldShowLaunchModal(enabled: true, canOpenCoaching: true, alreadyShown: false))
+        XCTAssertFalse(CoachingAccess.shouldShowLaunchModal(enabled: false, canOpenCoaching: true, alreadyShown: false))
+        XCTAssertFalse(CoachingAccess.shouldShowLaunchModal(enabled: true, canOpenCoaching: false, alreadyShown: false))
+        XCTAssertFalse(CoachingAccess.shouldShowLaunchModal(enabled: true, canOpenCoaching: true, alreadyShown: true))
+    }
+
+    func testCoachingMenuIsAdminOnlyUntilOpened() {
+        XCTAssertTrue(CoachingAccess.canShowCoachingMenu(isAdmin: true, audience: "admins_only"))
+        XCTAssertFalse(CoachingAccess.canShowCoachingMenu(isAdmin: false, audience: "admins_only"))
+        XCTAssertFalse(CoachingAccess.canShowCoachingMenu(isAdmin: false, audience: nil))
+        XCTAssertTrue(CoachingAccess.canShowCoachingMenu(isAdmin: false, audience: "subscribers"))
+    }
+
     func testForceClearVisibility() {
         XCTAssertTrue(CoachingAccess.shouldShowForceClear(coachingOnly: true, alreadyCompleted: false))
         XCTAssertFalse(CoachingAccess.shouldShowForceClear(coachingOnly: true, alreadyCompleted: true))

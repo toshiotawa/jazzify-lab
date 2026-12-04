@@ -132,6 +132,11 @@ export interface CoachingSlideDetail {
   }>;
 }
 
+export type CoachingSlideCatalogAudience = 'admins_only' | 'subscribers';
+
+const isSlideCatalogAudience = (value: unknown): value is CoachingSlideCatalogAudience =>
+  value === 'admins_only' || value === 'subscribers';
+
 export interface CoachingMessageRow {
   id: string;
   user_id: string;
@@ -245,6 +250,30 @@ export const forceClearCoachingDay = async (
     throw new Error('not allowed');
   }
   clearSupabaseCache();
+};
+
+export const fetchCoachingLaunchModalEnabled = async (): Promise<boolean> => {
+  const { data, error } = await getSupabaseClient()
+    .from('coaching_settings')
+    .select('enabled')
+    .eq('key', 'launch_modal')
+    .maybeSingle();
+  if (error || data?.enabled !== true) {
+    return false;
+  }
+  return true;
+};
+
+export const fetchCoachingSlideCatalogAudience = async (): Promise<CoachingSlideCatalogAudience> => {
+  const { data, error } = await getSupabaseClient()
+    .from('coaching_settings')
+    .select('audience')
+    .eq('key', 'slide_courses_audience')
+    .maybeSingle();
+  if (error || !isSlideCatalogAudience(data?.audience)) {
+    return 'admins_only';
+  }
+  return data.audience;
 };
 
 export const fetchCoachingSlideCatalog = async (): Promise<CoachingSlideCourseWithSlides[]> => {

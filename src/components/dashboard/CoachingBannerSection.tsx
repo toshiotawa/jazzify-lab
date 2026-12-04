@@ -4,10 +4,11 @@ import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
-import { canAccessCoaching } from '@/utils/coachingAccess';
+import { canAccessCoaching, canShowCoachingMenu } from '@/utils/coachingAccess';
 import { fetchOwnCoachingEntitlementState } from '@/platform/supabaseCoaching';
 import {
   fetchCoachingDashboardBanner,
+  fetchCoachingSlideCatalogAudience,
   type CoachingDashboardBanner,
 } from '@/platform/supabaseCoachingHub';
 
@@ -33,6 +34,13 @@ const CoachingBannerSection: React.FC = () => {
         return;
       }
       try {
+        const audience = await fetchCoachingSlideCatalogAudience();
+        if (!canShowCoachingMenu({ isAdmin: profile.isAdmin, audience })) {
+          if (!cancelled) {
+            setBanner(null);
+          }
+          return;
+        }
         const entitlement = await fetchOwnCoachingEntitlementState();
         const subscribed =
           !entitlement.failed &&

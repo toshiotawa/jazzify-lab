@@ -43,6 +43,13 @@ export const coachingDayAccessState = (
   return 'locked';
 };
 
+/** 今日の課題を終えたとき、続きは明日まで閉じておく案内を出す。 */
+export const coachingShowsRestUntilTomorrow = (
+  scheduledDate: string,
+  isCompleted: boolean,
+  userTodayIso: string,
+): boolean => scheduledDate === userTodayIso && isCompleted;
+
 export const coachingDefaultFocusDayId = (
   days: readonly CoachingDayProgressInput[],
   userTodayIso: string,
