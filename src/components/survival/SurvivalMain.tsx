@@ -65,6 +65,10 @@ import { isIOSWebView, getIOSParam, sendGameCallback } from '@/utils/iosbridge';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 import { getAppRouteSearchParams } from '@/utils/appPaths';
 import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
+import {
+  exitGameplayToCoachingOr,
+  reportCoachingTaskClearIfNeeded,
+} from '@/utils/coachingTaskClearBridge';
 import { recordAssignmentStartFireAndForget } from '@/utils/analytics/assignmentStarts';
 import GameHeader from '@/components/ui/GameHeader';
 
@@ -505,8 +509,14 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
   ]);
 
   const handleLessonStageClear = useCallback(async () => {
-    if (!lessonContext || !profile) return;
+    if (!profile) return;
     try {
+      const coachingCleared = await reportCoachingTaskClearIfNeeded('S');
+      if (coachingCleared) {
+        lessonClearedThisSessionRef.current = true;
+        return;
+      }
+      if (!lessonContext) return;
       const completed = await updateLessonRequirementProgress(
         lessonContext.lessonId,
         lessonContext.lessonSongId,
@@ -521,13 +531,15 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
   }, [lessonContext, profile]);
 
   const navigateBackToLessonDetail = useCallback(() => {
-    if (!lessonContext) return;
-    window.location.hash = buildReturnFromAssignmentHash({
-      lessonId: lessonContext.lessonId,
-      justClearedLessonSongId: lessonClearedThisSessionRef.current
-        ? lessonContext.lessonSongId
-        : undefined,
-      searchParams: lessonParams ?? undefined,
+    exitGameplayToCoachingOr(() => {
+      if (!lessonContext) return;
+      window.location.hash = buildReturnFromAssignmentHash({
+        lessonId: lessonContext.lessonId,
+        justClearedLessonSongId: lessonClearedThisSessionRef.current
+          ? lessonContext.lessonSongId
+          : undefined,
+        searchParams: lessonParams ?? undefined,
+      });
     });
   }, [lessonContext, lessonParams]);
 

@@ -66,7 +66,7 @@ import {
 } from '@/utils/billingStatusClient';
 
 import { resolveDisplayBillingCurrency } from '@/utils/billingCurrency';
-import { isJapanCoachingPurchaseEligible, isJapanResidentCountry } from '@/utils/coachingAccess';
+import { isJapanResidentCountry } from '@/utils/coachingAccess';
 
 import { useAppRouteOpen } from '@/hooks/useAppRouteOpen';
 
@@ -620,17 +620,9 @@ const AccountPage: React.FC = () => {
 
   const coachingCheckoutEnabled = import.meta.env.VITE_ENABLE_STRIPE_COACHING_CHECKOUT === 'true';
 
-  const coachingCountryIsJapan = isJapanResidentCountry(profile?.country);
-  const coachingPurchaseEligible = isJapanCoachingPurchaseEligible({
-    country: profile?.country,
-    geoCountry,
-  });
-  const coachingGeoPending = geoStatus === 'idle' || geoStatus === 'loading';
-
   const showCoachingCheckoutButton =
     coachingCheckoutEnabled &&
     !isIOSWebView() &&
-    coachingPurchaseEligible &&
     billingPayload?.can_start_coaching === true;
 
   const canClaimJapanCountry =
@@ -641,7 +633,7 @@ const AccountPage: React.FC = () => {
   const showCoachingSection = Boolean(
     billingPayload &&
       (billingPayload.coaching_subscription ||
-        (coachingCheckoutEnabled && !isIOSWebView() && coachingCountryIsJapan)),
+        (coachingCheckoutEnabled && !isIOSWebView() && isPremiumMember)),
   );
 
   /** フリー・期限切れでは次回更新日・請求額を出さない（DBに period 残存していても） */
@@ -1682,18 +1674,6 @@ const AccountPage: React.FC = () => {
                                     ? 'Apply for coaching'
                                     : '個別コーチングを申し込む'}
                               </button>
-                            ) : billingPayload.can_start_coaching === true && coachingGeoPending ? (
-                              <p className="text-xs text-amber-300">
-                                {isEnglishCopy
-                                  ? 'Checking whether this connection is in Japan.'
-                                  : '日本からのアクセスか確認しています。'}
-                              </p>
-                            ) : billingPayload.can_start_coaching === true ? (
-                              <p className="text-xs text-amber-300">
-                                {isEnglishCopy
-                                  ? 'Coaching checkout is available only while this connection is in Japan.'
-                                  : '個別コーチングの申込は、日本からのアクセスのときだけできます。'}
-                              </p>
                             ) : (
                               <p className="text-xs text-amber-300">
                                 {isEnglishCopy

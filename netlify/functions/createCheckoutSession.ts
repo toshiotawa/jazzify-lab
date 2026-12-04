@@ -11,9 +11,8 @@ import {
   billingCorsHeaders,
   getStripeClient,
   isActiveEntitlementState,
-  claimBlankJapanCountry,
-  isJapanCoachingPurchaseEligible,
   isJapanStripeEligible,
+  resolveCoachingBillingCurrency,
   jpyCheckoutAutomaticTaxEnabled,
   resolveStripePriceByLookupKey,
   stripeLookupKeyForPlan,
@@ -164,32 +163,7 @@ export const handler: Handler = async (event, _context) => {
     }
 
     const geoCountry = readGeoCountryFromHeaders(event.headers);
-    let profileCountry = profile.country as string | null;
-    if (productKind === 'coaching') {
-      const claimed = await claimBlankJapanCountry(supabase, userId, profileCountry, geoCountry);
-      if (!claimed.ok) {
-        return {
-          statusCode: claimed.reason === 'geo_not_japan' ? 400 : 500,
-          headers: billingCorsHeaders,
-          body: JSON.stringify({
-            error:
-              claimed.reason === 'geo_not_japan'
-                ? 'Coaching checkout is available only for Japan residents accessing from Japan.'
-                : 'Failed to save country',
-          }),
-        };
-      }
-      profileCountry = claimed.country;
-      if (!isJapanCoachingPurchaseEligible({ country: profileCountry, geoCountry })) {
-        return {
-          statusCode: 400,
-          headers: billingCorsHeaders,
-          body: JSON.stringify({
-            error: 'Coaching checkout is available only for Japan residents accessing from Japan.',
-          }),
-        };
-      }
-    } else if (!isJapanStripeEligible({ ...profile, geoCountry })) {
+    if (productKind !== 'coaching' && !isJapanStripeEligible({ ...profile, geoCountry })) {
       return {
         statusCode: 400,
         headers: billingCorsHeaders,
@@ -288,7 +262,14 @@ export const handler: Handler = async (event, _context) => {
       }
     }
 
-    const lookupKey = stripeLookupKeyForPlan(productKind, planTarget);
+    const coachingCurrency =
+      productKind === 'coaching'
+        ? resolveCoachingBillingCurrency({
+            billing_currency: profile.billing_currency as string | null,
+            preferred_locale: profile.preferred_locale as string | null,
+          })
+        : 'JPY';
+    const lookupKey = stripeLookupKeyForPlan(productKind, planTarget, coachingCurrency);
 
     const price = await resolveStripePriceByLookupKey(stripe, lookupKey);
 

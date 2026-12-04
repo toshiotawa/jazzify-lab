@@ -26,6 +26,10 @@ import { recordAssignmentStartFireAndForget } from '@/utils/analytics/assignment
 import { getAppRouteSearchParams } from '@/utils/appPaths';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
+import {
+  exitGameplayToCoachingOr,
+  reportCoachingTaskClearIfNeeded,
+} from '@/utils/coachingTaskClearBridge';
 import { markAudioUserInteraction } from '@/utils/MidiController';
 
 const defaultClearConditions: ClearConditions = {
@@ -131,11 +135,13 @@ const DefenseMain: React.FC = () => {
   }, [stageId, isEnglishCopy]);
 
   const handleBackToLesson = useCallback(() => {
-    getWindow().location.hash = buildReturnFromAssignmentHash({
-      lessonId: lessonContext?.lessonId,
-      justClearedLessonSongId: lessonClearedThisSessionRef.current
-        ? lessonContext?.lessonSongId
-        : undefined,
+    exitGameplayToCoachingOr(() => {
+      getWindow().location.hash = buildReturnFromAssignmentHash({
+        lessonId: lessonContext?.lessonId,
+        justClearedLessonSongId: lessonClearedThisSessionRef.current
+          ? lessonContext?.lessonSongId
+          : undefined,
+      });
     });
   }, [lessonContext]);
 
@@ -168,18 +174,30 @@ const DefenseMain: React.FC = () => {
   }, [reloadClearSummary]);
 
   const handleLessonClear = useCallback(() => {
-    if (!lessonContext) return;
-    void updateLessonRequirementProgress(
-      lessonContext.lessonId,
-      lessonContext.lessonSongId,
-      'S',
-      lessonContext.clearConditions,
-      { sourceType: 'defense', lessonSongId: lessonContext.lessonSongId },
-    ).then((completed) => {
-      if (completed) {
-        lessonClearedThisSessionRef.current = true;
+    void (async () => {
+      try {
+        const coachingCleared = await reportCoachingTaskClearIfNeeded('S');
+        if (coachingCleared) {
+          lessonClearedThisSessionRef.current = true;
+          return;
+        }
+        if (!lessonContext) {
+          return;
+        }
+        const completed = await updateLessonRequirementProgress(
+          lessonContext.lessonId,
+          lessonContext.lessonSongId,
+          'S',
+          lessonContext.clearConditions,
+          { sourceType: 'defense', lessonSongId: lessonContext.lessonSongId },
+        );
+        if (completed) {
+          lessonClearedThisSessionRef.current = true;
+        }
+      } catch {
+        /* ignore */
       }
-    }).catch(() => undefined);
+    })();
   }, [lessonContext]);
 
   if (session && loaded) {

@@ -42,7 +42,7 @@ describe('coaching Japan access', () => {
     }
   });
 
-  it('lets Japan residents with coaching rank or an active add-on view courses', () => {
+  it('lets members with coaching rank or an active add-on access coaching globally', () => {
     expect(
       canViewCoachingCourses({
         country: 'JP',
@@ -52,46 +52,23 @@ describe('coaching Japan access', () => {
     ).toBe(true);
     expect(
       canViewCoachingCourses({
-        country: 'JP',
+        country: 'US',
         rank: 'coaching',
         coachingEntitlementState: null,
       }),
     ).toBe(true);
     expect(
       canViewCoachingCourses({
-        country: 'JP',
+        country: 'US',
         rank: 'premium',
-        coachingEntitlementState: 'payment_issue_with_access',
+        coachingEntitlementState: 'active',
       }),
     ).toBe(true);
-    expect(
-      canViewCoachingCourses({
-        country: 'JP',
-        rank: 'premium',
-        coachingEntitlementState: 'cancelled_but_active_until_end',
-      }),
-    ).toBe(true);
-    expect(
-      canViewCoachingCourses({
-        country: 'JP',
-        rank: 'premium',
-        coachingEntitlementState: 'payment_issue_no_access',
-      }),
-    ).toBe(false);
     expect(
       canViewCoachingCourses({
         country: 'JP',
         rank: 'premium',
         coachingEntitlementState: 'expired',
-      }),
-    ).toBe(false);
-    expect(canViewCoachingCourses({ country: null, rank: 'coaching' })).toBe(false);
-    expect(canViewCoachingCourses({ country: 'US', rank: 'coaching' })).toBe(false);
-    expect(
-      canViewCoachingCourses({
-        country: 'US',
-        rank: 'premium',
-        coachingEntitlementState: 'active',
       }),
     ).toBe(false);
   });

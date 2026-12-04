@@ -30,6 +30,8 @@ const CoursePage = React.lazy(() => import('@/components/lesson/CoursePage'));
 const LessonDetailPage = React.lazy(() => import('@/components/lesson/LessonDetailPage'));
 const InformationPage = React.lazy(() => import('@/components/information/InformationPage'));
 const AchievementsPage = React.lazy(() => import('@/components/achievements/AchievementsPage'));
+const CoachingPage = React.lazy(() => import('@/components/coaching/CoachingPage'));
+const CoachingInfoPage = React.lazy(() => import('@/components/coaching/CoachingInfoPage'));
 const PricingTable = React.lazy(() => import('@/components/subscription/PricingTable'));
 const renderDashboard = (): React.ReactNode => (
   <React.Suspense fallback={<LoadingScreen compact />}>
@@ -100,6 +102,8 @@ const AppShell: React.FC = () => {
         '#lesson-detail',
         '#information',
         '#achievements',
+        '#coaching',
+        '#coaching-info',
         '#survival',
         '#survival-lesson',
         '#survival-tutorial-lesson',
@@ -123,6 +127,8 @@ const AppShell: React.FC = () => {
         '/main/courses/',
         '/main/information',
         '/main/achievements',
+        '/main/coaching',
+        '/main/coaching-info',
         '/main/play',
         '/main/play/code-run',
         '/main/play/phrase-defense',
@@ -258,6 +264,22 @@ const AppShell: React.FC = () => {
               element={
                 <React.Suspense fallback={<LoadingScreen compact />}>
                   <AchievementsPage />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="coaching"
+              element={
+                <React.Suspense fallback={<LoadingScreen compact />}>
+                  <CoachingPage />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="coaching-info"
+              element={
+                <React.Suspense fallback={<LoadingScreen compact />}>
+                  <CoachingInfoPage />
                 </React.Suspense>
               }
             />

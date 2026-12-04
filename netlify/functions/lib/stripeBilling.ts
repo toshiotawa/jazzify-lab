@@ -33,19 +33,22 @@ export type StripePlanTarget = 'monthly' | 'yearly';
 export const STRIPE_PRICE_LOOKUP_KEYS = {
   premiumMonthly: 'jazzify_premium_monthly_jpy',
   premiumYearly: 'jazzify_premium_yearly_jpy',
-  coachingMonthly: 'jazzify_coaching_monthly_jpy',
+  coachingMonthlyJpy: 'jazzify_coaching_monthly_jpy',
+  coachingMonthlyUsd: 'jazzify_coaching_monthly_usd',
 } as const;
 
 const LOOKUP_KEY_TO_PRODUCT_KIND: Record<string, StripeProductKind> = {
   [STRIPE_PRICE_LOOKUP_KEYS.premiumMonthly]: 'premium',
   [STRIPE_PRICE_LOOKUP_KEYS.premiumYearly]: 'premium',
-  [STRIPE_PRICE_LOOKUP_KEYS.coachingMonthly]: 'coaching',
+  [STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyJpy]: 'coaching',
+  [STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyUsd]: 'coaching',
 };
 
 const LOOKUP_KEY_TO_PLAN_CODE: Record<string, string> = {
   [STRIPE_PRICE_LOOKUP_KEYS.premiumMonthly]: 'core_monthly',
   [STRIPE_PRICE_LOOKUP_KEYS.premiumYearly]: 'core_yearly',
-  [STRIPE_PRICE_LOOKUP_KEYS.coachingMonthly]: 'coaching_monthly',
+  [STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyJpy]: 'coaching_monthly',
+  [STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyUsd]: 'coaching_monthly',
 };
 
 const ACTIVE_ENTITLEMENT_STATES = new Set([
@@ -127,11 +130,28 @@ export const assertStripeResourceLivemode = (livemode: boolean, resourceName: st
   }
 };
 
+export const resolveCoachingBillingCurrency = (input: {
+  billing_currency?: string | null;
+  preferred_locale?: string | null;
+}): 'JPY' | 'USD' => {
+  if (input.billing_currency === 'USD') return 'USD';
+  if (input.billing_currency === 'JPY') return 'JPY';
+  return input.preferred_locale === 'en' ? 'USD' : 'JPY';
+};
+
+export const stripeCoachingLookupKeyForCurrency = (currency: 'JPY' | 'USD'): string =>
+  currency === 'USD'
+    ? STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyUsd
+    : STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyJpy;
+
 export const stripeLookupKeyForPlan = (
   productKind: StripeProductKind,
   target: StripePlanTarget = 'monthly',
+  coachingCurrency: 'JPY' | 'USD' = 'JPY',
 ): string => {
-  if (productKind === 'coaching') return STRIPE_PRICE_LOOKUP_KEYS.coachingMonthly;
+  if (productKind === 'coaching') {
+    return stripeCoachingLookupKeyForCurrency(coachingCurrency);
+  }
   return target === 'yearly'
     ? STRIPE_PRICE_LOOKUP_KEYS.premiumYearly
     : STRIPE_PRICE_LOOKUP_KEYS.premiumMonthly;
@@ -207,9 +227,12 @@ export interface JapanCoachingPurchaseInput {
   geoCountry?: string | null;
 }
 
-/** Coaching checkout only. Both profile country and request geo must be Japan. */
+/** @deprecated Coaching checkout is global; kept for legacy callers/tests. */
 export const isJapanCoachingPurchaseEligible = (input: JapanCoachingPurchaseInput): boolean =>
   isJapanCountryCode(input.country) === true && isJapanCountryCode(input.geoCountry) === true;
+
+/** Global coaching Stripe checkout (Premium required; currency selects price). */
+export const isGlobalCoachingCheckoutEligible = (): boolean => true;
 
 export const isBlankProfileCountry = (country: string | null | undefined): boolean =>
   country == null || country.trim() === '';

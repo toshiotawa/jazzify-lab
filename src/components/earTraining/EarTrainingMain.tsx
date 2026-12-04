@@ -21,6 +21,10 @@ import {
 } from '@/utils/earTrainingBattleAvatar';
 import { getAppRouteSearchParams } from '@/utils/appPaths';
 import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
+import {
+  exitGameplayToCoachingOr,
+  reportCoachingTaskClearIfNeeded,
+} from '@/utils/coachingTaskClearBridge';
 import { useGameMidiSession } from '@/hooks/useGameMidiSession';
 import { markAudioUserInteraction } from '@/utils/MidiController';
 import { recordAssignmentStartFireAndForget } from '@/utils/analytics/assignmentStarts';
@@ -231,15 +235,22 @@ const EarTrainingMain: React.FC = () => {
   );
 
   const handleBack = useCallback(() => {
-    getWindow().location.hash = buildReturnFromAssignmentHash({
-      lessonId: lessonContext?.lessonId,
-      justClearedLessonSongId: lessonClearedThisSessionRef.current
-        ? lessonContext?.lessonSongId
-        : undefined,
+    exitGameplayToCoachingOr(() => {
+      getWindow().location.hash = buildReturnFromAssignmentHash({
+        lessonId: lessonContext?.lessonId,
+        justClearedLessonSongId: lessonClearedThisSessionRef.current
+          ? lessonContext?.lessonSongId
+          : undefined,
+      });
     });
   }, [lessonContext]);
 
   const handleLessonStageClear = useCallback(async (lessonRank: 'S' | 'A' | 'B' | 'C') => {
+    const coachingCleared = await reportCoachingTaskClearIfNeeded(lessonRank);
+    if (coachingCleared) {
+      lessonClearedThisSessionRef.current = true;
+      return;
+    }
     if (!lessonContext) {
       return;
     }

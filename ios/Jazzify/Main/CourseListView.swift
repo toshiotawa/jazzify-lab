@@ -3,8 +3,6 @@ import SwiftUI
 struct CourseListView: View {
     @EnvironmentObject var appState: AppState
     @State private var courses: [Course] = []
-    @State private var coachingCourses: [Course] = []
-    @State private var mainQuestCourses: [Course] = []
     @State private var lessonsMap: [UUID: [Lesson]] = [:]
     @State private var progressMap: [UUID: Set<UUID>] = [:]
     @State private var isLoading = true
@@ -13,17 +11,9 @@ struct CourseListView: View {
     @State private var subscriptionEntry: SubscriptionEntry = .default
     @State private var journeyCourse: JourneyCourseLaunch?
     @State private var lastJourneyCourseId: UUID?
-    @State private var mainQuestLaunch: MainQuestCourseLaunch?
-    @State private var lastMainQuestCourseId: UUID?
-
     private var locale: AppLocale { appState.locale }
 
     private struct JourneyCourseLaunch: Identifiable {
-        let id: UUID
-        let course: Course
-    }
-
-    private struct MainQuestCourseLaunch: Identifiable {
         let id: UUID
         let course: Course
     }
@@ -36,7 +26,7 @@ struct CourseListView: View {
                 if isLoading {
                     ProgressView()
                         .tint(.purple)
-                } else if courses.isEmpty && coachingCourses.isEmpty && mainQuestCourses.isEmpty {
+                } else if courses.isEmpty {
                     VStack(spacing: 12) {
                         Image(systemName: "square.grid.2x2")
                             .font(.system(size: 48))
@@ -49,14 +39,6 @@ struct CourseListView: View {
                         LazyVStack(spacing: 12) {
                             if let bannerKind = appState.paymentIssueBannerKind {
                                 PaymentIssueBannerView(kind: bannerKind, locale: locale)
-                            }
-
-                            if !mainQuestCourses.isEmpty {
-                                mainQuestSection
-                            }
-
-                            if !coachingCourses.isEmpty {
-                                coachingSection
                             }
 
                             ForEach(CourseDifficultyTier.displayOrder, id: \.rawValue) { tier in
@@ -108,40 +90,10 @@ struct CourseListView: View {
                     .id(launch.course.id)
                 }
             }
-            .navigationDestination(
-                isPresented: Binding(
-                    get: { mainQuestLaunch != nil },
-                    set: { if !$0 { mainQuestLaunch = nil } }
-                )
-            ) {
-                if let launch = mainQuestLaunch {
-                    MainQuestCourseView(
-                        course: launch.course,
-                        lessons: lessonsMap[launch.course.id] ?? [],
-                        completedLessonIds: progressMap[launch.course.id] ?? [],
-                        onCompletedIdsChanged: { ids in
-                            progressMap[launch.course.id] = ids
-                        }
-                    )
-                    .id(launch.course.id)
-                }
-            }
             .onChange(of: journeyCourse == nil) { isNil in
                 guard isNil, let courseId = lastJourneyCourseId else { return }
                 lastJourneyCourseId = nil
                 Task { await reloadProgressForCourse(courseId: courseId) }
-            }
-            .onChange(of: mainQuestLaunch == nil) { isNil in
-                guard isNil, let courseId = lastMainQuestCourseId else { return }
-                lastMainQuestCourseId = nil
-                Task { await reloadProgressForCourse(courseId: courseId) }
-            }
-            .onChange(of: appState.pendingMainQuestCourseId) { courseId in
-                consumePendingMainQuestCourse(courseId)
-            }
-            .onChange(of: isLoading) { loading in
-                guard !loading else { return }
-                consumePendingMainQuestCourse(appState.pendingMainQuestCourseId)
             }
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
@@ -168,76 +120,6 @@ struct CourseListView: View {
                 .presentationDragIndicator(.visible)
             }
         }
-    }
-
-    private var mainQuestSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(locale == .ja ? "メインクエスト" : "Main Quest")
-                .font(.subheadline.bold())
-                .foregroundStyle(Color.cyan.opacity(0.9))
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            ForEach(mainQuestCourses) { course in
-                mainQuestCard(course)
-            }
-        }
-    }
-
-    private func mainQuestCard(_ course: Course) -> some View {
-        let lessons = lessonsMap[course.id] ?? []
-        let completed = progressMap[course.id] ?? []
-        let total = lessons.count
-        let done = min(completed.count, max(total, 1))
-        let percent = total > 0 ? Int((Double(done) / Double(total) * 100).rounded()) : 0
-        let isPiano = course.mainQuestInstrument != "all"
-
-        return VStack(alignment: .leading, spacing: 4) {
-            Button {
-                openMainQuest(for: course)
-            } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: isPiano ? "pianokeys" : "music.note.list")
-                        .font(.title2)
-                        .foregroundStyle(.cyan)
-                        .frame(width: 36)
-
-                    Text(course.localizedTitle(locale))
-                        .font(.headline)
-                        .foregroundStyle(.white)
-
-                    Spacer()
-
-                    Text("\(percent)%")
-                        .font(.caption.bold())
-                        .foregroundStyle(progressColor(percent: percent))
-
-                    Image(systemName: "chevron.right")
-                        .foregroundStyle(.gray)
-                }
-            }
-            .buttonStyle(.plain)
-
-            if let desc = course.localizedDescription(locale) {
-                ExternalHttpsText(text: desc)
-                    .font(.caption)
-                    .foregroundStyle(.gray)
-                    .lineLimit(2)
-                    .padding(.leading, 48)
-            }
-        }
-        .padding(16)
-        .background(
-            LinearGradient(
-                colors: [Color(hex: "0c4a6e").opacity(0.55), Color(hex: "1e293b")],
-                startPoint: .leading,
-                endPoint: .trailing
-            ),
-            in: RoundedRectangle(cornerRadius: 12)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(Color.cyan.opacity(0.25), lineWidth: 1)
-        )
     }
 
     private func courseRow(_ course: Course) -> some View {
@@ -317,79 +199,19 @@ struct CourseListView: View {
         journeyCourse = JourneyCourseLaunch(id: course.id, course: course)
     }
 
-    private func openMainQuest(for course: Course) {
-        lastMainQuestCourseId = course.id
-        mainQuestLaunch = MainQuestCourseLaunch(id: course.id, course: course)
-    }
-
-    private func consumePendingMainQuestCourse(_ courseId: UUID?) {
-        guard let courseId else { return }
-        // 初回はタブ切替時点でコース未取得のため、見つかるまで pending を消さない
-        if isLoading { return }
-        guard let course = mainQuestCourses.first(where: { $0.id == courseId }) else {
-            appState.pendingMainQuestCourseId = nil
-            return
-        }
-        appState.pendingMainQuestCourseId = nil
-        // タブ切替と同じ更新で destination を立てると第一階層で止まることがある
-        Task { @MainActor in
-            await Task.yield()
-            openMainQuest(for: course)
-        }
-    }
-
-    private var coachingSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(locale == .ja ? "個別コーチング" : "Personal coaching")
-                .font(.subheadline.bold())
-                .foregroundStyle(Color.green.opacity(0.9))
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            ForEach(coachingCourses) { course in
-                courseRow(course)
-            }
-        }
-    }
-
     private func loadCourses() async {
         isLoading = true
         do {
             let allCourses = try await SupabaseService.shared.fetchCourses()
-            let coaching = allCourses.filter { $0.coachingOnly == true && $0.isMainCourse != true }
-            let regular = allCourses.filter { $0.coachingOnly != true }
-            var visibleCoaching = coaching
-            if !coaching.isEmpty, appState.profile?.isAdmin != true {
-                let entitlement = await SupabaseService.shared.fetchCoachingEntitlement()
-                let allowed = !entitlement.failed && CoachingAccess.canViewCoachingCourses(
-                    isAdmin: false,
-                    country: appState.profile?.country,
-                    rank: appState.profile?.rank,
-                    entitlementState: entitlement.entitlementState
-                )
-                if !allowed {
-                    visibleCoaching = []
-                }
-            }
             let audienceFilter = locale == .en ? "global" : "japan"
-            let filtered = regular.filter { course in
+            let filtered = allCourses.filter { course in
+                if course.coachingOnly == true || course.isMainCourse == true {
+                    return false
+                }
                 let a = course.audience ?? "both"
                 return a == "both" || a == audienceFilter
             }
-            mainQuestCourses = filtered
-                .filter { $0.isMainCourse == true }
-                .sorted { lhs, rhs in
-                    let left = lhs.mainQuestInstrument == "piano" ? 0 : 1
-                    let right = rhs.mainQuestInstrument == "piano" ? 0 : 1
-                    if left != right { return left < right }
-                    return lhs.orderIndex < rhs.orderIndex
-                }
-            coachingCourses = visibleCoaching.sorted { a, b in
-                let ta = a.resolvedDifficultyTier.sortIndex
-                let tb = b.resolvedDifficultyTier.sortIndex
-                if ta != tb { return ta < tb }
-                return a.orderIndex < b.orderIndex
-            }
-            courses = filtered.filter { $0.isMainCourse != true }.sorted { a, b in
+            courses = filtered.sorted { a, b in
                 let ta = a.resolvedDifficultyTier.sortIndex
                 let tb = b.resolvedDifficultyTier.sortIndex
                 if ta != tb { return ta < tb }
@@ -397,16 +219,14 @@ struct CourseListView: View {
             }
         } catch {
             courses = []
-            coachingCourses = []
         }
         isLoading = false
         await prefetchAllCourseProgress()
-        consumePendingMainQuestCourse(appState.pendingMainQuestCourseId)
     }
 
     private func prefetchAllCourseProgress() async {
         let userId = appState.profile?.id
-        let targetCourses = mainQuestCourses + coachingCourses + courses
+        let targetCourses = courses
 
         await withTaskGroup(of: (UUID, [Lesson]).self) { group in
             for course in targetCourses {

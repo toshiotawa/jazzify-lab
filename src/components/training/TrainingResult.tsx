@@ -48,10 +48,15 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
         setSavedRank(result.bestRank);
         setIsHighScore(result.isNewBest);
         setSaved(true);
-        if (coachingGoalLessonSongId) {
+        const { reportCoachingTaskClearIfNeeded, resolveCoachingTaskIdFromLocation } = await import(
+          '@/utils/coachingTaskClearBridge'
+        );
+        const coachingTaskId = resolveCoachingTaskIdFromLocation();
+        if (!coachingTaskId && coachingGoalLessonSongId) {
           const { recordCoachingGoalSetLessonClear } = await import('@/platform/supabaseLessonRequirements');
           await recordCoachingGoalSetLessonClear(coachingGoalLessonSongId);
         }
+        await reportCoachingTaskClearIfNeeded(rank);
         const { fetchMyTrainingSummary } = await import('@/platform/supabaseTraining');
         const summary = await fetchMyTrainingSummary();
         const mine = summary.find((row) => row.trainingId === trainingId);

@@ -15,6 +15,10 @@ import type { ClearConditions, LessonContext, VideoLessonStage } from '@/types';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { getAppRouteSearchParams } from '@/utils/appPaths';
 import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
+import {
+  exitGameplayToCoachingOr,
+  reportCoachingTaskClearIfNeeded,
+} from '@/utils/coachingTaskClearBridge';
 import { recordAssignmentStartFireAndForget } from '@/utils/analytics/assignmentStarts';
 import { resolveVideoLessonSource } from '@/utils/videoLessonLocale';
 import {
@@ -265,19 +269,33 @@ const VideoLessonMain: React.FC = () => {
   }, [persistPosition]);
 
   const handleBack = useCallback(() => {
-    getWindow().location.hash = buildReturnFromAssignmentHash({
-      lessonId: lessonContext?.lessonId,
-      justClearedLessonSongId: lessonClearedThisSessionRef.current
-        ? lessonContext?.lessonSongId
-        : undefined,
+    exitGameplayToCoachingOr(() => {
+      getWindow().location.hash = buildReturnFromAssignmentHash({
+        lessonId: lessonContext?.lessonId,
+        justClearedLessonSongId: lessonClearedThisSessionRef.current
+          ? lessonContext?.lessonSongId
+          : undefined,
+      });
     });
   }, [lessonContext]);
 
   const handleComplete = useCallback(async (): Promise<void> => {
-    if (!lessonContext || !gateOpen || completing) return;
+    if (!gateOpen || completing) return;
     setCompleting(true);
     setCompleteError(null);
     try {
+      const coachingCleared = await reportCoachingTaskClearIfNeeded('S');
+      if (coachingCleared) {
+        lessonClearedThisSessionRef.current = true;
+        handleBack();
+        return;
+      }
+      if (!lessonContext) {
+        setCompleteError(
+          isEnglishCopy ? 'Could not mark the task as complete.' : '課題を完了として記録できませんでした。',
+        );
+        return;
+      }
       const completed = await updateLessonRequirementProgress(
         lessonContext.lessonId,
         lessonContext.lessonSongId,

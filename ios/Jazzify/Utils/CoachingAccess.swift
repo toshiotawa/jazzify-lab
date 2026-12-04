@@ -12,17 +12,25 @@ enum CoachingAccess {
         return normalized == "JP" || normalized == "JPN" || normalized == "JAPAN"
     }
 
+    static func canAccessCoaching(
+        isAdmin: Bool,
+        rank: MembershipRank?,
+        entitlementState: String?
+    ) -> Bool {
+        if isAdmin { return true }
+        if rank == .coaching { return true }
+        guard let entitlementState else { return false }
+        return activeEntitlementStates.contains(entitlementState)
+    }
+
     static func canViewCoachingCourses(
         isAdmin: Bool,
         country: String?,
         rank: MembershipRank?,
         entitlementState: String?
     ) -> Bool {
-        if isAdmin { return true }
-        guard isJapanCountry(country) else { return false }
-        if rank == .coaching { return true }
-        guard let entitlementState else { return false }
-        return activeEntitlementStates.contains(entitlementState)
+        _ = country
+        return canAccessCoaching(isAdmin: isAdmin, rank: rank, entitlementState: entitlementState)
     }
 
     static func shouldShowForceClear(coachingOnly: Bool, alreadyCompleted: Bool) -> Bool {

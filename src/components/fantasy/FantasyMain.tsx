@@ -25,6 +25,10 @@ import { useUtcResetInfo } from '@/utils/useUtcResetInfo';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 import { verifyLessonPlayAccessForFreeUser } from '@/utils/lessonPlayRouteAccess';
 import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
+import {
+  exitGameplayToCoachingOr,
+  reportCoachingTaskClearIfNeeded,
+} from '@/utils/coachingTaskClearBridge';
 import { incrementFantasyMissionProgressOnClear } from '@/platform/supabaseChallengeFantasy';
 import { getWindow } from '@/platform';
 import { isIOSWebView, sendGameCallback } from '@/utils/iosbridge';
@@ -633,6 +637,12 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
       }
 
       try {
+        const coachingCleared = await reportCoachingTaskClearIfNeeded(rank);
+        if (coachingCleared) {
+          setLessonClearResult({ success: true });
+          return;
+        }
+
         await updateLessonRequirementProgress(
           lessonContext.lessonId,
           lessonContext.lessonSongId,
@@ -815,8 +825,10 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
       if (isIOSWebView()) {
         sendGameCallback('gameEnd');
       }
-      getWindow().location.hash = buildReturnFromAssignmentHash({
-        lessonId: lessonContext.lessonId,
+      exitGameplayToCoachingOr(() => {
+        getWindow().location.hash = buildReturnFromAssignmentHash({
+          lessonId: lessonContext.lessonId,
+        });
       });
       return;
     }

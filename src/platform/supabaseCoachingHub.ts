@@ -1,0 +1,431 @@
+import { getSupabaseClient, fetchWithCache, clearSupabaseCache } from '@/platform/supabaseClient';
+import { requireUserId } from '@/platform/authHelpers';
+
+type CoachingDashboardBannerPlatform = 'web' | 'ios';
+type CoachingDashboardAudienceState = 'subscribed' | 'unsubscribed';
+
+export interface CoachingDashboardBanner {
+  id: string;
+  platform: CoachingDashboardBannerPlatform;
+  locale: 'ja' | 'en';
+  audience_state: CoachingDashboardAudienceState;
+  badge_text: string;
+  title: string;
+  body: string;
+  action_label: string;
+  action_target: string;
+  is_published: boolean;
+}
+
+export interface CoachingCycle {
+  id: string;
+  user_id: string;
+  cycle_number: number;
+  title: string;
+  title_en: string;
+  goal_summary: string;
+  goal_summary_en: string;
+  start_date: string;
+  end_date: string;
+  status: 'active' | 'completed' | 'upcoming';
+}
+
+export interface CoachingDay {
+  id: string;
+  cycle_id: string;
+  user_id: string;
+  day_number: number;
+  scheduled_date: string;
+  title: string;
+  title_en: string;
+  coach_message: string;
+  coach_message_en: string;
+  is_completed: boolean;
+  completed_at: string | null;
+  clear_source: 'play' | 'force' | null;
+}
+
+export type CoachingDayTaskType =
+  | 'slide'
+  | 'text_report'
+  | 'defense'
+  | 'ear_training'
+  | 'survival'
+  | 'training'
+  | 'training_goal_set'
+  | 'balloon_rush'
+  | 'video_lesson'
+  | 'fantasy'
+  | 'input_tutorial';
+
+export interface CoachingDayTask {
+  id: string;
+  day_id: string;
+  user_id: string;
+  order_index: number;
+  task_type: CoachingDayTaskType;
+  title: string;
+  title_en: string;
+  description: string;
+  description_en: string;
+  slide_id: string | null;
+  target_ref_id: string | null;
+  launch_config: Record<string, unknown>;
+  clear_conditions: Record<string, unknown>;
+  is_required: boolean;
+  is_completed: boolean;
+  completed_at: string | null;
+  best_rank: string | null;
+  completion_note?: string | null;
+}
+
+interface CoachingSlideCourse {
+  id: string;
+  slug: string;
+  title: string;
+  title_en: string;
+  description: string;
+  description_en: string;
+  order_index: number;
+}
+
+export interface CoachingSlideSummary {
+  id: string;
+  course_id: string;
+  order_index: number;
+  title: string;
+  title_en: string;
+  is_cleared: boolean;
+  max_unlocked_order: number;
+}
+
+export interface CoachingSlideCourseWithSlides {
+  course: CoachingSlideCourse;
+  max_unlocked_order: number;
+  slides: CoachingSlideSummary[];
+}
+
+export interface CoachingSlideQuizSubmitResult {
+  all_correct: boolean;
+  correct_count: number;
+  total_count: number;
+  cleared: boolean;
+  results: Array<{
+    question_id: string;
+    correct: boolean;
+    correct_option_id?: string | null;
+  }>;
+}
+
+export interface CoachingSlideDetail {
+  locked: boolean;
+  id?: string;
+  course_id?: string;
+  order_index?: number;
+  title?: string;
+  title_en?: string;
+  blocks?: unknown[];
+  quiz_questions?: Array<{
+    id: string;
+    prompt: string;
+    options: Array<{ id: string; label: string }>;
+  }>;
+}
+
+export interface CoachingMessageRow {
+  id: string;
+  user_id: string;
+  sender_id: string;
+  sender_role: 'student' | 'coach' | 'ai';
+  body: string;
+  attachment_type: 'image' | 'audio' | null;
+  attachment_path: string | null;
+  attachment_name: string | null;
+  deleted_at: string | null;
+  created_at: string;
+}
+
+export const fetchCoachingDashboardBanner = async (
+  platform: CoachingDashboardBannerPlatform,
+  locale: 'ja' | 'en',
+  audienceState: CoachingDashboardAudienceState,
+): Promise<CoachingDashboardBanner | null> => {
+  const cacheKey = `coaching_banner:${platform}:${locale}:${audienceState}`;
+  const { data, error } = await fetchWithCache(
+    cacheKey,
+    async () =>
+      await getSupabaseClient()
+        .from('coaching_dashboard_banners')
+        .select('*')
+        .eq('platform', platform)
+        .eq('locale', locale)
+        .eq('audience_state', audienceState)
+        .eq('is_published', true)
+        .maybeSingle(),
+    1000 * 60 * 5,
+  );
+  if (error) {
+    throw new Error(error.message);
+  }
+  return data ?? null;
+};
+
+export const fetchCoachingCycles = async (): Promise<CoachingCycle[]> => {
+  const userId = await requireUserId();
+  const { data, error } = await getSupabaseClient()
+    .from('coaching_cycles')
+    .select('*')
+    .eq('user_id', userId)
+    .order('cycle_number', { ascending: true });
+  if (error) {
+    throw new Error(error.message);
+  }
+  return data ?? [];
+};
+
+export const fetchCoachingDaysForCycle = async (cycleId: string): Promise<CoachingDay[]> => {
+  const userId = await requireUserId();
+  const { data, error } = await getSupabaseClient()
+    .from('coaching_days')
+    .select('*')
+    .eq('cycle_id', cycleId)
+    .eq('user_id', userId)
+    .order('day_number', { ascending: true });
+  if (error) {
+    throw new Error(error.message);
+  }
+  return data ?? [];
+};
+
+export const fetchCoachingDayTasks = async (dayId: string): Promise<CoachingDayTask[]> => {
+  const userId = await requireUserId();
+  const { data, error } = await getSupabaseClient()
+    .from('coaching_day_tasks')
+    .select('*')
+    .eq('day_id', dayId)
+    .eq('user_id', userId)
+    .order('order_index', { ascending: true });
+  if (error) {
+    throw new Error(error.message);
+  }
+  return data ?? [];
+};
+
+export const recordCoachingDayTaskClear = async (
+  taskId: string,
+  rank: string,
+  metadata: Record<string, unknown> = {},
+): Promise<void> => {
+  const { data, error } = await getSupabaseClient().rpc('record_coaching_day_task_clear', {
+    p_task_id: taskId,
+    p_rank: rank,
+    p_metadata: metadata,
+  });
+  if (error) {
+    throw new Error(error.message);
+  }
+  if (typeof data === 'object' && data !== null && 'ok' in data && data.ok !== true) {
+    throw new Error('clear failed');
+  }
+  clearSupabaseCache();
+};
+
+export const forceClearCoachingDay = async (
+  targetUserId: string,
+  dayId: string,
+): Promise<void> => {
+  const { data, error } = await getSupabaseClient().rpc('force_clear_coaching_day', {
+    p_target_user_id: targetUserId,
+    p_day_id: dayId,
+  });
+  if (error) {
+    throw new Error(error.message);
+  }
+  if (typeof data === 'object' && data !== null && 'ok' in data && data.ok !== true) {
+    throw new Error('not allowed');
+  }
+  clearSupabaseCache();
+};
+
+export const fetchCoachingSlideCatalog = async (): Promise<CoachingSlideCourseWithSlides[]> => {
+  const userId = await requireUserId();
+  const supabase = getSupabaseClient();
+  const [coursesResult, slidesResult, unlocksResult, progressResult] = await Promise.all([
+    supabase
+      .from('coaching_slide_courses')
+      .select('id, slug, title, title_en, description, description_en, order_index')
+      .eq('is_published', true)
+      .order('order_index', { ascending: true }),
+    supabase
+      .from('coaching_slides')
+      .select('id, course_id, order_index, title, title_en')
+      .eq('is_published', true)
+      .order('order_index', { ascending: true }),
+    supabase
+      .from('coaching_user_slide_unlocks')
+      .select('course_id, max_unlocked_order')
+      .eq('user_id', userId),
+    supabase
+      .from('coaching_user_slide_progress')
+      .select('slide_id, is_cleared')
+      .eq('user_id', userId),
+  ]);
+  if (coursesResult.error) {
+    throw new Error(coursesResult.error.message);
+  }
+  if (slidesResult.error) {
+    throw new Error(slidesResult.error.message);
+  }
+  const unlockMap = new Map<string, number>();
+  for (const row of unlocksResult.data ?? []) {
+    unlockMap.set(row.course_id, row.max_unlocked_order);
+  }
+  const clearedSet = new Set(
+    (progressResult.data ?? []).filter((row) => row.is_cleared).map((row) => row.slide_id),
+  );
+  const slidesByCourse = new Map<string, CoachingSlideSummary[]>();
+  for (const slide of slidesResult.data ?? []) {
+    const maxOrder = unlockMap.get(slide.course_id) ?? 0;
+    const list = slidesByCourse.get(slide.course_id) ?? [];
+    list.push({
+      ...slide,
+      is_cleared: clearedSet.has(slide.id),
+      max_unlocked_order: maxOrder,
+    });
+    slidesByCourse.set(slide.course_id, list);
+  }
+  return (coursesResult.data ?? []).map((course) => ({
+    course,
+    max_unlocked_order: unlockMap.get(course.id) ?? 0,
+    slides: slidesByCourse.get(course.id) ?? [],
+  }));
+};
+
+export const fetchCoachingSlideDetail = async (slideId: string): Promise<CoachingSlideDetail> => {
+  const { data, error } = await getSupabaseClient().rpc('fetch_coaching_slide_detail', {
+    p_slide_id: slideId,
+  });
+  if (error) {
+    throw new Error(error.message);
+  }
+  if (typeof data !== 'object' || data === null) {
+    return { locked: true };
+  }
+  return data as CoachingSlideDetail;
+};
+
+export const submitCoachingSlideQuiz = async (
+  slideId: string,
+  answers: Record<string, string>,
+  coachingTaskId?: string | null,
+  markCleared = false,
+): Promise<CoachingSlideQuizSubmitResult> => {
+  const { data, error } = await getSupabaseClient().rpc('submit_coaching_slide_quiz', {
+    p_slide_id: slideId,
+    p_answers: answers,
+    p_coaching_task_id: coachingTaskId ?? null,
+    p_mark_cleared: markCleared,
+  });
+  if (error) {
+    throw new Error(error.message);
+  }
+  if (typeof data !== 'object' || data === null) {
+    throw new Error('invalid quiz response');
+  }
+  const payload = data as Partial<CoachingSlideQuizSubmitResult>;
+  const results = payload.results ?? [];
+  const totalCount =
+    typeof payload.total_count === 'number' ? payload.total_count : results.length;
+  const correctCount =
+    typeof payload.correct_count === 'number'
+      ? payload.correct_count
+      : results.filter((row) => row.correct).length;
+  return {
+    all_correct: payload.all_correct === true,
+    correct_count: correctCount,
+    total_count: totalCount,
+    cleared: payload.cleared === true,
+    results,
+  };
+};
+
+export const fetchCoachingMessages = async (): Promise<CoachingMessageRow[]> => {
+  const userId = await requireUserId();
+  const { data, error } = await getSupabaseClient()
+    .from('coaching_messages')
+    .select('*')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: true });
+  if (error) {
+    throw new Error(error.message);
+  }
+  return data ?? [];
+};
+
+export const sendCoachingMessage = async (body: string): Promise<void> => {
+  const userId = await requireUserId();
+  const trimmed = body.trim();
+  if (!trimmed) {
+    return;
+  }
+  const { error } = await getSupabaseClient().from('coaching_messages').insert({
+    user_id: userId,
+    sender_id: userId,
+    sender_role: 'student',
+    body: trimmed,
+  });
+  if (error) {
+    throw new Error(error.message);
+  }
+};
+
+export const unsendCoachingMessage = async (messageId: string): Promise<void> => {
+  const { error } = await getSupabaseClient().rpc('unsend_coaching_message', {
+    p_message_id: messageId,
+  });
+  if (error) {
+    throw new Error(error.message);
+  }
+};
+
+export const createCoachingMessageSignedUrl = async (path: string): Promise<string> => {
+  const { data, error } = await getSupabaseClient()
+    .storage
+    .from('coaching-messages')
+    .createSignedUrl(path, 60 * 60);
+  if (error || !data?.signedUrl) {
+    throw new Error(error?.message ?? 'signed url failed');
+  }
+  return data.signedUrl;
+};
+
+export const uploadCoachingMessageAttachment = async (
+  file: File,
+  messageId: string,
+  attachmentType: 'image' | 'audio',
+): Promise<{ path: string; name: string }> => {
+  const userId = await requireUserId();
+  const safeName = file.name.replace(/[^\w.-]+/g, '_');
+  const path = `${userId}/${messageId}/${safeName}`;
+  const { error } = await getSupabaseClient()
+    .storage
+    .from('coaching-messages')
+    .upload(path, file, { upsert: false });
+  if (error) {
+    throw new Error(error.message);
+  }
+  const { error: insertError } = await getSupabaseClient().from('coaching_messages').insert({
+    user_id: userId,
+    sender_id: userId,
+    sender_role: 'student',
+    body: '',
+    attachment_type: attachmentType,
+    attachment_path: path,
+    attachment_name: file.name,
+    id: messageId,
+  });
+  if (insertError) {
+    throw new Error(insertError.message);
+  }
+  return { path, name: file.name };
+};

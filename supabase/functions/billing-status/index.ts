@@ -134,10 +134,6 @@ function isJapanCountryCode(country: unknown): boolean | null {
   return JAPAN_COUNTRY_CODES.has(normalized);
 }
 
-function isJapanCoachingCountry(country: unknown): boolean {
-  return isJapanCountryCode(country) === true;
-}
-
 function buildCoachingBillingStatus(row: Record<string, unknown> | null): CoachingBillingStatus {
   if (!row) return null;
 
@@ -265,7 +261,7 @@ function buildBillingResponse(
 
   coachingSubscription: CoachingBillingStatus = null,
 
-  coachingCountryEligible: boolean = false,
+  _coachingCountryEligibleDeprecated: boolean = false,
 ) {
   const caps = deriveBillingCapabilities(
     provider,
@@ -330,7 +326,6 @@ function buildBillingResponse(
     coaching_subscription: coachingSubscription,
 
     can_start_coaching:
-      coachingCountryEligible &&
       coachingSubscription === null &&
       isPaidPremiumForCoaching(status, entitlementState, pendingCancelScheduled),
   };
@@ -440,8 +435,6 @@ Deno.serve(async (req: Request) => {
             ? 'USD'
             : 'JPY';
 
-    const coachingCountryEligible = isJapanCoachingCountry(profileRow?.country);
-
     if (!subscription) {
       const { data: profile } = await supabase
 
@@ -487,7 +480,6 @@ Deno.serve(async (req: Request) => {
 
               coachingSubscription,
 
-              coachingCountryEligible,
             ),
           ),
           {
@@ -528,8 +520,6 @@ Deno.serve(async (req: Request) => {
             billingCurrency,
 
             coachingSubscription,
-
-            coachingCountryEligible,
           ),
         ),
         {
@@ -579,8 +569,6 @@ Deno.serve(async (req: Request) => {
           subscriptionBillingCurrency,
 
           coachingSubscription,
-
-          coachingCountryEligible,
         ),
       ),
       {

@@ -1,0 +1,261 @@
+import Foundation
+import Supabase
+
+extension SupabaseService {
+    func fetchCoachingDashboardBanner(
+        platform: String,
+        locale: AppLocale,
+        audienceState: String
+    ) async throws -> CoachingDashboardBannerRow? {
+        let rows: [CoachingDashboardBannerRow] = try await client
+            .from("coaching_dashboard_banners")
+            .select()
+            .eq("platform", value: platform)
+            .eq("locale", value: locale == .ja ? "ja" : "en")
+            .eq("audience_state", value: audienceState)
+            .eq("is_published", value: true)
+            .limit(1)
+            .execute()
+            .value
+        return rows.first
+    }
+
+    func fetchCoachingCycles(userId: UUID) async throws -> [CoachingCycleRow] {
+        try await client
+            .from("coaching_cycles")
+            .select()
+            .eq("user_id", value: userId.uuidString)
+            .order("cycle_number", ascending: true)
+            .execute()
+            .value
+    }
+
+    func fetchCoachingDays(cycleId: UUID, userId: UUID) async throws -> [CoachingDayRow] {
+        try await client
+            .from("coaching_days")
+            .select()
+            .eq("cycle_id", value: cycleId.uuidString)
+            .eq("user_id", value: userId.uuidString)
+            .order("day_number", ascending: true)
+            .execute()
+            .value
+    }
+
+    func fetchCoachingDayTasks(dayId: UUID, userId: UUID) async throws -> [CoachingDayTaskRow] {
+        try await client
+            .from("coaching_day_tasks")
+            .select()
+            .eq("day_id", value: dayId.uuidString)
+            .eq("user_id", value: userId.uuidString)
+            .order("order_index", ascending: true)
+            .execute()
+            .value
+    }
+
+    func recordCoachingDayTaskClear(
+        taskId: UUID,
+        rank: String,
+        note: String? = nil
+    ) async throws {
+        struct Params: Encodable {
+            let p_task_id: UUID
+            let p_rank: String
+            let p_metadata: [String: String]
+        }
+        struct Result: Decodable {
+            let ok: Bool?
+        }
+        var metadata: [String: String] = [:]
+        if let trimmed = note?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty {
+            metadata["note"] = trimmed
+        }
+        let result: Result = try await client
+            .rpc(
+                "record_coaching_day_task_clear",
+                params: Params(p_task_id: taskId, p_rank: rank, p_metadata: metadata)
+            )
+            .execute()
+            .value
+        if result.ok == false {
+            throw SupabaseServiceError.invalidResponse
+        }
+    }
+
+    func forceClearCoachingDay(targetUserId: UUID, dayId: UUID) async throws {
+        struct Params: Encodable {
+            let p_target_user_id: UUID
+            let p_day_id: UUID
+        }
+        struct Result: Decodable { let ok: Bool }
+        let result: Result = try await client
+            .rpc("force_clear_coaching_day", params: Params(p_target_user_id: targetUserId, p_day_id: dayId))
+            .execute()
+            .value
+        if !result.ok {
+            throw SupabaseServiceError.invalidResponse
+        }
+    }
+
+    func fetchCoachingSlideCatalog(userId: UUID) async throws -> [CoachingSlideCourseWithSlides] {
+        struct SlideRow: Decodable {
+            let id: UUID
+            let courseId: UUID
+            let orderIndex: Int
+            let title: String
+            let titleEn: String
+            enum CodingKeys: String, CodingKey {
+                case id, title
+                case courseId = "course_id"
+                case orderIndex = "order_index"
+                case titleEn = "title_en"
+            }
+        }
+        struct UnlockRow: Decodable {
+            let courseId: UUID
+            let maxUnlockedOrder: Int
+            enum CodingKeys: String, CodingKey {
+                case courseId = "course_id"
+                case maxUnlockedOrder = "max_unlocked_order"
+            }
+        }
+        struct ProgressRow: Decodable {
+            let slideId: UUID
+            let isCleared: Bool
+            enum CodingKeys: String, CodingKey {
+                case slideId = "slide_id"
+                case isCleared = "is_cleared"
+            }
+        }
+
+        let courses: [CoachingSlideCourseRow] = try await client
+            .from("coaching_slide_courses")
+            .select("id, slug, title, title_en, description, description_en, order_index")
+            .eq("is_published", value: true)
+            .order("order_index", ascending: true)
+            .execute()
+            .value
+
+        let slideRows: [SlideRow] = try await client
+            .from("coaching_slides")
+            .select("id, course_id, order_index, title, title_en")
+            .eq("is_published", value: true)
+            .order("order_index", ascending: true)
+            .execute()
+            .value
+
+        let unlockRows: [UnlockRow] = (try? await client
+            .from("coaching_user_slide_unlocks")
+            .select("course_id, max_unlocked_order")
+            .eq("user_id", value: userId.uuidString)
+            .execute()
+            .value) ?? []
+
+        let progressRows: [ProgressRow] = (try? await client
+            .from("coaching_user_slide_progress")
+            .select("slide_id, is_cleared")
+            .eq("user_id", value: userId.uuidString)
+            .execute()
+            .value) ?? []
+
+        let unlockByCourse = Dictionary(
+            uniqueKeysWithValues: unlockRows.map { ($0.courseId, $0.maxUnlockedOrder) }
+        )
+        let clearedSet = Set(progressRows.filter(\.isCleared).map(\.slideId))
+        let grouped = Dictionary(grouping: slideRows, by: \.courseId)
+
+        return courses.map { course in
+            let maxOrder = unlockByCourse[course.id] ?? 0
+            let slides = (grouped[course.id] ?? []).map { slide in
+                CoachingSlideListRow(
+                    id: slide.id,
+                    courseId: slide.courseId,
+                    orderIndex: slide.orderIndex,
+                    title: slide.title,
+                    titleEn: slide.titleEn,
+                    isCleared: clearedSet.contains(slide.id),
+                    maxUnlockedOrder: maxOrder
+                )
+            }
+            return CoachingSlideCourseWithSlides(
+                course: course,
+                maxUnlockedOrder: maxOrder,
+                slides: slides
+            )
+        }
+    }
+
+    func fetchCoachingSlideDetail(slideId: UUID) async throws -> CoachingSlideDetailDTO {
+        struct Params: Encodable { let p_slide_id: UUID }
+        return try await client
+            .rpc("fetch_coaching_slide_detail", params: Params(p_slide_id: slideId))
+            .execute()
+            .value
+    }
+
+    func submitCoachingSlideQuiz(
+        slideId: UUID,
+        answers: [String: String],
+        coachingTaskId: UUID?,
+        markCleared: Bool = false
+    ) async throws -> CoachingSlideQuizSubmitResult {
+        struct Params: Encodable {
+            let p_slide_id: UUID
+            let p_answers: [String: String]
+            let p_coaching_task_id: UUID?
+            let p_mark_cleared: Bool
+        }
+        return try await client
+            .rpc(
+                "submit_coaching_slide_quiz",
+                params: Params(
+                    p_slide_id: slideId,
+                    p_answers: answers,
+                    p_coaching_task_id: coachingTaskId,
+                    p_mark_cleared: markCleared
+                )
+            )
+            .execute()
+            .value
+    }
+
+    func fetchCoachingMessages(userId: UUID) async throws -> [CoachingMessageRow] {
+        try await client
+            .from("coaching_messages")
+            .select()
+            .eq("user_id", value: userId.uuidString)
+            .order("created_at", ascending: true)
+            .execute()
+            .value
+    }
+
+    func sendCoachingMessage(userId: UUID, body: String) async throws {
+        struct Insert: Encodable {
+            let user_id: UUID
+            let sender_id: UUID
+            let sender_role: String
+            let body: String
+        }
+        try await client
+            .from("coaching_messages")
+            .insert(Insert(user_id: userId, sender_id: userId, sender_role: "student", body: body))
+            .execute()
+    }
+
+    func unsendCoachingMessage(messageId: UUID) async throws {
+        struct Params: Encodable { let p_message_id: UUID }
+        try await client.rpc("unsend_coaching_message", params: Params(p_message_id: messageId)).execute()
+    }
+
+    func coachingMessageSignedUrl(path: String) async throws -> URL {
+        let response = try await client.storage
+            .from("coaching-messages")
+            .createSignedURL(path: path, expiresIn: 3600)
+        return response
+    }
+
+    func uploadCoachingMessageImage(path: String, data: Data) async throws {
+        try await client.storage
+            .from("coaching-messages")
+            .upload(path, data: data, options: FileOptions(contentType: "image/jpeg"))
+    }
+}

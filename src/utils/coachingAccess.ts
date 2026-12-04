@@ -30,17 +30,23 @@ export const isActiveCoachingEntitlement = (
   entitlementState === 'payment_issue_with_access' ||
   entitlementState === 'cancelled_but_active_until_end';
 
+export const canAccessCoaching = (input: {
+  isAdmin?: boolean | null;
+  rank?: string | null;
+  coachingEntitlementState?: string | null;
+}): boolean => {
+  if (input.isAdmin === true) return true;
+  if (input.rank === 'coaching') return true;
+  return isActiveCoachingEntitlement(input.coachingEntitlementState);
+};
+
+/** @deprecated Lesson-embedded coaching catalog; use canAccessCoaching for the dedicated page. */
 export const canViewCoachingCourses = (input: {
   isAdmin?: boolean | null;
   country?: string | null;
   rank?: string | null;
   coachingEntitlementState?: string | null;
-}): boolean => {
-  if (input.isAdmin === true) return true;
-  if (!isJapanResidentCountry(input.country)) return false;
-  if (input.rank === 'coaching') return true;
-  return isActiveCoachingEntitlement(input.coachingEntitlementState);
-};
+}): boolean => canAccessCoaching(input);
 
 export const isMissingCoachingOnlyColumn = (message: string | null | undefined): boolean =>
   typeof message === 'string' && message.includes('coaching_only');

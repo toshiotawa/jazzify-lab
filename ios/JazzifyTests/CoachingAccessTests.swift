@@ -24,11 +24,14 @@ final class CoachingAccessTests: XCTestCase {
         XCTAssertFalse(CoachingAccess.canViewCoachingCourses(
             isAdmin: false, country: "JP", rank: .premium, entitlementState: "payment_issue_no_access"
         ))
-        XCTAssertFalse(CoachingAccess.canViewCoachingCourses(
+        XCTAssertTrue(CoachingAccess.canViewCoachingCourses(
             isAdmin: false, country: nil, rank: .coaching, entitlementState: "active"
         ))
-        XCTAssertFalse(CoachingAccess.canViewCoachingCourses(
+        XCTAssertTrue(CoachingAccess.canViewCoachingCourses(
             isAdmin: false, country: "US", rank: .coaching, entitlementState: nil
+        ))
+        XCTAssertTrue(CoachingAccess.canViewCoachingCourses(
+            isAdmin: false, country: "US", rank: .premium, entitlementState: "active"
         ))
         XCTAssertTrue(CoachingAccess.canViewCoachingCourses(
             isAdmin: true, country: "US", rank: .free, entitlementState: nil

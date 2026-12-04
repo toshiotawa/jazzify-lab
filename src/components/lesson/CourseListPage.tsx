@@ -4,7 +4,6 @@ import type { Course, CourseDifficultyTier } from '@/types';
 import {
   fetchCoursesForLessonList,
   fetchUserCompletedCourses,
-  fetchMainQuestCourses,
   canAccessCourse,
 } from '@/platform/supabaseCourses';
 import { fetchUserLessonProgressAll } from '@/platform/supabaseLessonProgress';
@@ -12,8 +11,6 @@ import { useAuthStore } from '@/stores/authStore';
 import { useToast } from '@/stores/toastStore';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { courseDisplayDescription, courseDisplayTitle, filterCoursesForEnglishUi } from '@/utils/courseCopy';
-import { canViewCoachingCourses, partitionCoachingCourses } from '@/utils/coachingAccess';
-import { fetchOwnCoachingEntitlementState } from '@/platform/supabaseCoaching';
 import { LinkedText } from '@/components/ui/LinkedText';
 import {
   COURSE_DIFFICULTY_TIER_ORDER,
@@ -37,8 +34,6 @@ const CourseListPage: React.FC = () => {
     path: (pathname) => pathname === '/main/courses',
   });
   const [specificCourses, setSpecificCourses] = useState<Course[]>([]);
-  const [coachingCourses, setCoachingCourses] = useState<Course[]>([]);
-  const [mainQuestCourses, setMainQuestCourses] = useState<Course[]>([]);
   const [completedCourseIds, setCompletedCourseIds] = useState<string[]>([]);
   const [allCoursesProgress, setAllCoursesProgress] = useState<Record<string, number>>({});
   const [lessonCounts, setLessonCounts] = useState<Record<string, number>>({});
@@ -67,44 +62,26 @@ const CourseListPage: React.FC = () => {
       setLoading(true);
       try {
         const includeDevCourses = shouldIncludeDeveloperLessonCoursesForUser(profile.isAdmin);
-        const [coursesData, completedCourses, progressRows, mainQuestRows] = await Promise.all([
+        const [coursesData, completedCourses, progressRows] = await Promise.all([
           fetchCoursesForLessonList({ includeDeveloperCourses: includeDevCourses }),
           fetchUserCompletedCourses(profile.id, { includeDeveloperCourses: includeDevCourses }),
           fetchUserLessonProgressAll(),
-          fetchMainQuestCourses(),
         ]);
 
-        const { coaching, regular } = partitionCoachingCourses(coursesData);
         const audienceFilter = isEnglishCopy ? 'global' : 'japan';
-        const visibleForAudience = regular.filter(c => {
+        const visibleForAudience = coursesData.filter(c => {
+          if (c.coaching_only === true || c.is_main_course === true) {
+            return false;
+          }
           const audience = c.audience || 'both';
           return audience === 'both' || audience === audienceFilter;
         });
-        const sortedSpecific = sortCoursesByDifficultyThenOrder(
-          visibleForAudience.filter(c => c.is_main_course !== true),
-        );
-        let visibleCoaching = coaching.filter(c => c.is_main_course !== true);
-        if (visibleCoaching.length > 0 && profile.isAdmin !== true) {
-          const entitlement = await fetchOwnCoachingEntitlementState();
-          const allowed = !entitlement.failed && canViewCoachingCourses({
-            isAdmin: profile.isAdmin,
-            country: profile.country,
-            rank: profile.rank,
-            coachingEntitlementState: entitlement.entitlementState,
-          });
-          if (!allowed) {
-            visibleCoaching = [];
-          }
-        }
-
-        const visibleMainQuest = mainQuestRows.filter(c => c.coaching_only !== true);
+        const sortedSpecific = sortCoursesByDifficultyThenOrder(visibleForAudience);
         if (cancelled) return;
         setSpecificCourses(sortedSpecific);
-        setCoachingCourses(sortCoursesByDifficultyThenOrder(visibleCoaching));
-        setMainQuestCourses(visibleMainQuest);
         setCompletedCourseIds(completedCourses);
 
-        const allListedCourses = [...visibleMainQuest, ...sortedSpecific, ...visibleCoaching];
+        const allListedCourses = [...sortedSpecific];
         const counts: Record<string, number> = {};
         const completedCountByCourse: Record<string, number> = {};
         allListedCourses.forEach(course => {
@@ -310,7 +287,7 @@ const CourseListPage: React.FC = () => {
                 {isEnglishCopy ? 'Courses' : 'コース'}
               </h1>
               <p className="text-sm text-violet-200/70">
-                {isEnglishCopy ? 'Main quest and focused courses.' : 'メインクエストと目的別コースを選べます。'}
+                {isEnglishCopy ? 'Focused courses by topic and level.' : 'テーマやレベル別のコースを選べます。'}
               </p>
             </div>
 
@@ -320,74 +297,6 @@ const CourseListPage: React.FC = () => {
               </div>
             ) : (
               <>
-                {mainQuestCourses.length > 0 ? (
-                  <section>
-                    <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                      <span className="w-1 h-5 bg-cyan-400 rounded-full" />
-                      {isEnglishCopy ? 'Main Quest' : 'メインクエスト'}
-                    </h2>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {mainQuestCourses.map((course) => {
-                        const instrument = course.main_quest_instrument ?? 'piano';
-                        const subtitle = instrument === 'all'
-                          ? (isEnglishCopy ? 'All instruments' : '全楽器')
-                          : (isEnglishCopy ? 'Piano / keyboard' : 'ピアノ / キーボード');
-                        return (
-                          <div
-                            key={course.id}
-                            role="button"
-                            tabIndex={0}
-                            className="group relative text-left w-full border border-cyan-400/30 bg-cyan-950/20 hover:bg-cyan-950/35 transition-all duration-200 rounded-xl p-5"
-                            onClick={() => { openCourse(course.id); }}
-                            onKeyDown={(event) => {
-                              if (event.key === 'Enter' || event.key === ' ') {
-                                event.preventDefault();
-                                openCourse(course.id);
-                              }
-                            }}
-                          >
-                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 font-bold tracking-wide border border-cyan-500/30">
-                              {subtitle}
-                            </span>
-                            <h3 className="font-semibold mt-2 mb-1 line-clamp-2 text-base">
-                              {courseDisplayTitle(course, isEnglishCopy)}
-                            </h3>
-                            {courseDisplayDescription(course, isEnglishCopy) ? (
-                              <p className="text-xs text-gray-400 line-clamp-2 mb-3 whitespace-pre-line">
-                                <LinkedText text={courseDisplayDescription(course, isEnglishCopy) ?? ''} />
-                              </p>
-                            ) : null}
-                            <div className="flex justify-between items-center text-xs text-gray-400 mb-1.5">
-                              <span>
-                                {lessonCounts[course.id] ?? 0} {isEnglishCopy ? 'quests' : 'クエスト'}
-                              </span>
-                              <span>{allCoursesProgress[course.id] ?? 0}%</span>
-                            </div>
-                            <div className="h-1.5 bg-slate-900/70 rounded-full overflow-hidden">
-                              <div
-                                className="h-full rounded-full bg-cyan-500 transition-all duration-500"
-                                style={{ width: `${allCoursesProgress[course.id] ?? 0}%` }}
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </section>
-                ) : null}
-
-                {coachingCourses.length > 0 ? (
-                  <section>
-                    <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                      <span className="w-1 h-5 bg-emerald-400 rounded-full" />
-                      {isEnglishCopy ? 'Personal coaching' : '個別コーチング'}
-                    </h2>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {coachingCourses.map(renderCourseCard)}
-                    </div>
-                  </section>
-                ) : null}
-
                 {COURSE_DIFFICULTY_TIER_ORDER.map(tier => {
                   const list = coursesByTier.get(tier) ?? [];
                   if (list.length === 0) return null;
@@ -412,7 +321,7 @@ const CourseListPage: React.FC = () => {
                   );
                 })}
 
-                {visibleSpecificCourses.length === 0 && coachingCourses.length === 0 && mainQuestCourses.length === 0 && (
+                {visibleSpecificCourses.length === 0 && (
                   <div className="text-center py-20 text-gray-400">
                     <p>{isEnglishCopy ? 'No courses available.' : '利用可能なコースがありません。'}</p>
                   </div>

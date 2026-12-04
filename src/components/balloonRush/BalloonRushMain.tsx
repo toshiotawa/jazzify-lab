@@ -16,6 +16,10 @@ import { fetchLessonSongById } from '@/platform/supabaseLessons';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { getAppRouteSearchParams } from '@/utils/appPaths';
 import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
+import {
+  exitGameplayToCoachingOr,
+  reportCoachingTaskClearIfNeeded,
+} from '@/utils/coachingTaskClearBridge';
 import type { BalloonRushResolvedStage } from '@/utils/balloonRushStageDefinitions';
 import { resolveBalloonRushAllowedChordIds } from '@/utils/balloonRushStageDefinitions';
 import {
@@ -215,15 +219,22 @@ const BalloonRushMain: React.FC = () => {
   }, [stageIdFromUrl, lessonContext, isEnglishCopy]);
 
   const handleBack = useCallback(() => {
-    getWindow().location.hash = buildReturnFromAssignmentHash({
-      lessonId: lessonContext?.lessonId,
-      justClearedLessonSongId: lessonClearedThisSessionRef.current
-        ? lessonContext?.lessonSongId
-        : undefined,
+    exitGameplayToCoachingOr(() => {
+      getWindow().location.hash = buildReturnFromAssignmentHash({
+        lessonId: lessonContext?.lessonId,
+        justClearedLessonSongId: lessonClearedThisSessionRef.current
+          ? lessonContext?.lessonSongId
+          : undefined,
+      });
     });
   }, [lessonContext]);
 
   const handleLessonClear = useCallback(async (): Promise<void> => {
+    const coachingCleared = await reportCoachingTaskClearIfNeeded('S');
+    if (coachingCleared) {
+      lessonClearedThisSessionRef.current = true;
+      return;
+    }
     if (!lessonContext) return;
     const completed = await updateLessonRequirementProgress(
       lessonContext.lessonId,
