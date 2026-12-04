@@ -18,6 +18,9 @@ export const LpSolution: React.FC = () => {
           {copy.solution.heading}
         </h2>
 
+        <div className="lp-section-lead max-w-2xl mx-auto text-center space-y-3 mb-10">
+          {copy.solution.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        </div>
         <div
           className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto"
           data-animate="alt-cards"

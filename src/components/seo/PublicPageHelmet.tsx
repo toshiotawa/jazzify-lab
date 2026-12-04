@@ -6,12 +6,14 @@ import { buildPublicPageSeoUrls, type PublicPageSeoMeta } from '@/utils/publicPa
 
 interface PublicPageHelmetProps extends PublicPageSeoMeta {
   htmlLang?: 'ja' | 'en';
+  ogImage?: string;
 }
 
 const PublicPageHelmet: React.FC<PublicPageHelmetProps> = ({
   title,
   description,
   htmlLang,
+  ogImage,
 }) => {
   const { pathname } = useLocation();
   const seoUrls = useMemo(() => {
@@ -39,11 +41,11 @@ const PublicPageHelmet: React.FC<PublicPageHelmetProps> = ({
       <meta property="og:url" content={seoUrls.canonical} />
       <meta property="og:locale" content={seoUrls.ogLocale} />
       <meta property="og:locale:alternate" content={seoUrls.ogLocaleAlternate} />
-      <meta property="og:image" content={seoUrls.ogImage} />
+      <meta property="og:image" content={ogImage ?? seoUrls.ogImage} />
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={seoUrls.ogImage} />
+      <meta name="twitter:image" content={ogImage ?? seoUrls.ogImage} />
     </Helmet>
   );
 };

@@ -2,6 +2,7 @@ import React, { Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { navigateToDashboardPath } from '@/utils/appNavigation';
 
+const CoachingPublicPage = React.lazy(() => import('@/components/coaching/CoachingPublicPage'));
 const AuthLanding = React.lazy(() => import('@/components/auth/AuthLanding'));
 const VerifyOtpPage = React.lazy(() => import('@/components/auth/VerifyOtpPage'));
 const HelpIosMidi = React.lazy(() => import('@/components/help/HelpIosMidi'));
@@ -22,6 +23,7 @@ const PageFallback: React.FC = () => (
 const PublicInfoRoutes: React.FC = () => (
   <Suspense fallback={<PageFallback />}>
     <Routes>
+      <Route path="/coaching" element={<CoachingPublicPage />} />
       <Route path="/help/ios-midi" element={<HelpIosMidi />} />
       <Route path="/help/midi-keyboard-choice" element={<HelpMidiKeyboardChoice />} />
       <Route path="/contact" element={<ContactPage />} />

@@ -77,7 +77,7 @@ interface LandingMainQuestCopy {
 }
 
 export interface LandingRoadmapStep {
-  /** メインクエストの章番号。目的別コースなど章に紐づかない段は null */
+  /** コースの章番号。目的別コースなど章に紐づかない段は null */
   blockNumber: number | null;
   chapter: string;
   title: string;
@@ -323,28 +323,16 @@ const NAV_EN: LandingNavLink[] = [
 
 const COPY_JA: LandingCopy = {
   seo: {
-    title: 'Jazzify | ジャズピアノを、ゲームのように弾いて覚える',
-    description:
-      'Jazzifyは、MIDIキーボードをつないで遊ぶジャズピアノ学習サービス。コード、リズム、耳コピ、アドリブを、実際に鍵盤を弾きながらゲーム感覚で身につけます。無料で始められます。',
+    title: 'Jazzify | 今日、何を練習すればいいかがわかる',
+    description: '初回アンケートをもとに14日間の練習プランを作成。AIの支援と講師のフィードバックで、ジャズの練習を続けられます。',
   },
-  header: {
-    nav: NAV_JA,
-    login: 'ログイン',
-    signup: '無料で始める',
-    logoAlt: 'Jazzify ロゴ',
-  },
+  header: { nav: NAV_JA, login: 'ログイン', signup: 'コーチングを見る', logoAlt: 'Jazzify ロゴ' },
   hero: {
-    titleLines: ['はじめてのジャズアドリブを、', 'ブルースから。'],
-    subtitle: [
-      'コードは分かる。でも、アドリブになると何を弾けばいいか分からない。',
-      'Jazzifyなら、MIDIキーボードを弾くだけ。ゲームを進めながら、コード・リズム・アドリブが身につきます。',
-    ],
-    demoCta: '今すぐ弾いてみる',
-    signupCta: '無料で始める',
-    appStoreCta: 'App Storeでダウンロード',
-    note: '無料登録はクレジットカード不要 / 画面鍵盤またはMIDIキーボードで体験',
-    videoAlt: 'Jazzify サバイバルモードのプレイ映像',
-    videoBadge: '演奏をリアルタイムで判定',
+    titleLines: ['今日、何を練習すれば', 'いいかがわかる。'],
+    subtitle: ['初回アンケートをもとに、あなたに合った14日間の練習プランと日別の課題を作成。', 'AIが日々の練習を支援し、講師が14日ごとにフィードバックと次の目標設定を行います。'],
+    demoCta: '体験する', signupCta: 'コーチングを見る', appStoreCta: 'App Store',
+    note: 'コーチングは有料Premium会員向けの別契約です。',
+    videoAlt: '14日間のコーチング練習プランの例', videoBadge: '',
   },
   promoVideo: {
     eyebrow: 'PROMO VIDEO',
@@ -380,31 +368,22 @@ const COPY_JA: LandingCopy = {
     body: [],
   },
   solution: {
-    heading: '弾いて、反応をもらい、音楽の中で練習する。',
-    body: [],
+    heading: '14日ごとに、練習の道筋をつくる。',
+    body: ['初回アンケートをもとに、14日間のプランと日別の課題を作成します。', 'AIが日々の練習を支援。講師が14日ごとにフィードバックし、次の目標を設定します。'],
     values: [
-      {
-        title: '本物の鍵盤を弾く',
-        description: 'MIDIキーボードを接続するか、画面鍵盤から始められます。',
-      },
-      {
-        title: '即座にフィードバック',
-        description: 'Jazzifyが弾いた音を認識し、その場で反応します。',
-      },
-      {
-        title: '音楽の中で反復',
-        description: 'コード、リズム、フレーズを、プレイ可能な課題の中で繰り返します。',
-      },
+      { title: 'あなたに合った課題', description: '目標や経験に合わせて、今日の練習を確認できます。' },
+      { title: 'さまざまな楽器で', description: 'マイク音声入力で、サックスやギターなど音程のある楽器にも対応します。' },
+      { title: '続けながら見直す', description: 'AIの支援に加え、講師が14日ごとに振り返ります。' },
     ],
   },
   mainQuest: {
     heading: '最初の到達点：Cブルースを通して演奏する。',
     body: [
-      'メインクエストは、最初の成功体験までの一本道です。',
+      '練習プランに沿って進めます。',
       '日数の約束はしません。次に何を練習すればいいかは、常に画面が示します。',
     ],
     note: '最初のゴールは、Cブルースを1曲とおして演奏すること。',
-    imageAlt: 'メインクエストのチャプター画面',
+    imageAlt: 'コースのチャプター画面',
   },
   roadmap: {
     eyebrow: 'FIRST GOAL',
@@ -471,7 +450,7 @@ const COPY_JA: LandingCopy = {
   courses: {
     heading: '学べる内容',
     body: [
-      'メインクエストで基本を身につけたら、目的に合わせたコースでさらに練習できます。',
+      '目的に合わせたコースで練習できます。',
     ],
     items: [
       {
@@ -630,7 +609,7 @@ const COPY_JA: LandingCopy = {
       priceSuffix: '',
       badge: null,
       highlights: [],
-      features: ['基本体験（メインクエスト第1章）', 'MIDIキーボードの接続確認', '画面鍵盤での一部体験'],
+      features: ['基本体験（コース第1章）', 'MIDIキーボードの接続確認', '画面鍵盤での一部体験'],
       cta: '無料で始める',
     },
     monthly: {
@@ -657,6 +636,7 @@ const COPY_JA: LandingCopy = {
       cta: '年額プランを始める',
     },
     notes: [
+      'コーチングは有料Premium会員向けの別契約で、月額9,800円（税込）です。無料トライアル終了後に申し込めます。',
       'いつでも解約できます。解約後も、支払済み期間の終了までは利用できます。',
       'WebとiOSで同じアカウントを使えますが、課金はどちらか一方のみです（Webで購読中はiOSの課金画面は表示されず、その逆も同様）。',
     ],
@@ -680,6 +660,7 @@ const COPY_JA: LandingCopy = {
   faq: {
     heading: 'よくある質問',
     items: [
+      { question: 'ピアノ以外の楽器でも使えますか？', answer: ['マイク音声入力でサックスやギターなど音程のある楽器を使えます。'] },
       {
         question: '楽譜が読めなくても使えますか？',
         answer: [
@@ -723,17 +704,13 @@ const COPY_JA: LandingCopy = {
     ],
   },
   finalCta: {
-    heading: '今日から、ジャズを「勉強」ではなく「演奏」に変えよう。',
-    body: [
-      '最初から、自由にアドリブできなくても構いません。',
-      'まずは一つの音を弾く。次に、コードを一つ覚える。そして、音楽に合わせて鳴らしてみる。',
-      '小さな成功を積み重ねれば、ジャズは「難しい音楽」から、自分で演奏できる音楽に変わります。',
-    ],
-    cta: '無料で始める',
-    note: '無料登録はクレジットカード不要 / 画面鍵盤またはMIDIキーボードで体験',
+    heading: '今日の練習から、始めよう。',
+    body: ['あなたの目標に合わせた14日間のプランで、一歩ずつ。'],
+    cta: 'コーチングを見る',
+    note: '有料Premium会員向けの別契約です。',
   },
   footer: {
-    blurb: 'ジャズピアノを、ゲームのように弾いて覚える学習サービス。理論は分かるがアドリブで手が止まる人向け。',
+    blurb: 'あなたに合った練習プランで、ジャズを学ぶサービス。',
     serviceHeading: 'サービス',
     signupLink: '新規登録',
     loginLink: 'ログイン',
@@ -755,28 +732,16 @@ const COPY_JA: LandingCopy = {
 
 const COPY_EN: LandingCopy = {
   seo: {
-    title: 'Jazzify | Learn jazz piano by playing it like a game',
-    description:
-      'Jazzify is a jazz piano learning service you play with a MIDI keyboard. Build chords, rhythm, ear training, and improvisation by actually playing — like a game. Start for free.',
+    title: 'Jazzify | Know what to practice today',
+    description: 'Get a 14-day jazz practice plan and daily tasks based on your questionnaire, with AI support along the way.',
   },
-  header: {
-    nav: NAV_EN,
-    login: 'Log in',
-    signup: 'Start for free',
-    logoAlt: 'Jazzify logo',
-  },
+  header: { nav: NAV_EN, login: 'Log in', signup: 'Explore coaching', logoAlt: 'Jazzify logo' },
   hero: {
-    titleLines: ['Your first jazz improvisation,', 'starting with the blues.'],
-    subtitle: [
-      'You know the chords. But when it\u2019s time to improvise, you freeze \u2014 what should you play?',
-      'With Jazzify, just play a MIDI keyboard. Progress through the game, and chords, rhythm, and improvisation stick.',
-    ],
-    demoCta: 'Start playing now',
-    signupCta: 'Start for free',
-    appStoreCta: 'Download on the App Store',
-    note: 'No credit card required for free signup / Use on-screen keys or connect a MIDI keyboard',
-    videoAlt: 'Jazzify Survival mode gameplay video',
-    videoBadge: 'Your playing judged in real time',
+    titleLines: ['Know what to', 'practice today.'],
+    subtitle: ['Your initial questionnaire shapes a 14-day practice plan with daily tasks.', 'AI supports your practice as you work toward your goals.'],
+    demoCta: 'Try it', signupCta: 'Explore coaching', appStoreCta: 'App Store',
+    note: 'Coaching is a separate subscription for paid Premium members.',
+    videoAlt: 'Example of a 14-day coaching practice plan', videoBadge: '',
   },
   promoVideo: {
     eyebrow: 'PROMO VIDEO',
@@ -812,31 +777,22 @@ const COPY_EN: LandingCopy = {
     body: [],
   },
   solution: {
-    heading: 'Play, get feedback, and practice inside music.',
-    body: [],
+    heading: 'A clear practice plan, 14 days at a time.',
+    body: ['Your initial questionnaire shapes a 14-day plan and daily tasks.', 'AI supports your practice as you work through each block.'],
     values: [
-      {
-        title: 'Play real keys',
-        description: 'Connect a MIDI keyboard or begin with the on-screen keyboard.',
-      },
-      {
-        title: 'Get instant feedback',
-        description: 'Jazzify recognizes what you play and responds immediately.',
-      },
-      {
-        title: 'Practice inside music',
-        description: 'Repeat chords, rhythm, and phrases in playable challenges.',
-      },
+      { title: 'Your daily tasks', description: 'See what to practice based on your goals and experience.' },
+      { title: 'Play your instrument', description: 'Use microphone input with pitched instruments such as saxophone and guitar.' },
+      { title: 'Keep moving', description: 'Use AI support as you practice and progress through your plan.' },
     ],
   },
   mainQuest: {
     heading: 'Your first goal: play a complete C blues.',
     body: [
-      'The Main Quest is a single path to your first success.',
+      'Follow your practice plan at your own pace.',
       'We don\u2019t promise a timeline. The screen always tells you what to practice next.',
     ],
     note: 'Your first goal: play a full C blues, start to finish.',
-    imageAlt: 'Main Quest chapter screen',
+    imageAlt: 'course chapter screen',
   },
   roadmap: {
     eyebrow: 'FIRST GOAL',
@@ -903,7 +859,7 @@ const COPY_EN: LandingCopy = {
   courses: {
     heading: 'What you can learn',
     body: [
-      'Once you have the basics from the Main Quest, keep going with courses built around specific goals.',
+      'Practice with courses built around specific goals.',
     ],
     items: [
       {
@@ -1040,7 +996,7 @@ const COPY_EN: LandingCopy = {
       priceSuffix: '',
       badge: null,
       highlights: [],
-      features: ['Core experience (Main Quest chapter 1)', 'MIDI keyboard connection check', 'Partial play with on-screen keys'],
+      features: ['Core practice experience', 'MIDI keyboard connection check', 'Partial play with on-screen keys'],
       cta: 'Start for free',
     },
     monthly: {
@@ -1067,6 +1023,7 @@ const COPY_EN: LandingCopy = {
       cta: 'Start yearly plan',
     },
     notes: [
+      'Coaching is a separate monthly subscription for paid Premium members. Applications open after the Premium free trial ends.',
       'Cancel anytime. After cancellation, you keep access until the end of the period you have paid for.',
       'You can use the same account on Web and iOS, but billing is exclusive to one platform (if you subscribe on Web, iOS billing is unavailable, and vice versa).',
       'Prices are charged in US dollars (USD).',
@@ -1091,6 +1048,7 @@ const COPY_EN: LandingCopy = {
   faq: {
     heading: 'Frequently asked questions',
     items: [
+      { question: 'Can I use an instrument other than piano?', answer: ['Microphone input supports pitched instruments such as saxophone and guitar.'] },
       {
         question: "I can't read sheet music. Is that a problem?",
         answer: [
@@ -1134,17 +1092,13 @@ const COPY_EN: LandingCopy = {
     ],
   },
   finalCta: {
-    heading: 'Starting today, turn jazz from studying into playing.',
-    body: [
-      "You don't need to improvise freely from day one.",
-      'Play one note. Learn one chord. Then play it along with the music.',
-      'Stack up small wins, and jazz changes from "difficult music" into music you can play yourself.',
-    ],
-    cta: 'Start for free',
-    note: 'No credit card required for free signup / Use on-screen keys or connect a MIDI keyboard',
+    heading: 'Start with today’s practice.',
+    body: ['Take the next step with a 14-day plan shaped around your goals.'],
+    cta: 'Explore coaching',
+    note: 'Coaching is a separate subscription for paid Premium members.',
   },
   footer: {
-    blurb: 'Learn jazz piano by playing it like a game. For pianists who know the notes but freeze when it\u2019s time to improvise.',
+    blurb: 'Learn jazz with a practice plan shaped around your goals.',
     serviceHeading: 'Service',
     signupLink: 'Sign up',
     loginLink: 'Log in',

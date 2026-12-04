@@ -3,6 +3,7 @@ export const PUBLIC_INFO_PATHS = new Set([
   '/help/ios-midi',
   '/help/midi-keyboard-choice',
   '/contact',
+  '/coaching',
   '/terms',
   '/terms/ios',
   '/privacy',
