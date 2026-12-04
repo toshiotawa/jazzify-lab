@@ -14,10 +14,10 @@ final class PolyPitchPleaseSensitivityTests: XCTestCase {
         let low = PolyPitchPleaseSensitivity.thresholds(for: 1)
         let high = PolyPitchPleaseSensitivity.thresholds(for: 10)
         XCTAssertEqual(low.on, 0.8, accuracy: 0.0001)
-        XCTAssertEqual(high.on, 0.35, accuracy: 0.0001)
-        XCTAssertEqual(high.off, 0.2, accuracy: 0.0001)
-        XCTAssertEqual(high.expectedOnLevel, 0.28, accuracy: 0.0001)
-        XCTAssertEqual(high.strong, 0.75, accuracy: 0.0001)
+        XCTAssertEqual(high.on, 0.2, accuracy: 0.0001)
+        XCTAssertEqual(high.off, 0.1, accuracy: 0.0001)
+        XCTAssertEqual(high.expectedOnLevel, 0.14, accuracy: 0.0001)
+        XCTAssertEqual(high.strong, 0.42, accuracy: 0.0001)
         for thresholds in [low, high] {
             XCTAssertLessThan(thresholds.off, thresholds.expectedOnLevel)
             XCTAssertLessThan(thresholds.expectedOnLevel, thresholds.on)
@@ -33,7 +33,7 @@ final class PolyPitchPleaseSensitivityTests: XCTestCase {
         )
         XCTAssertEqual(
             PolyPitchPleaseSensitivity.speakerNoteOnThresholdRelaxationDb(for: 10),
-            -7.5,
+            -14,
             accuracy: 0.0001
         )
         let quietFive = VoiceInputAudioPolicy.noteOnThresholdDb(

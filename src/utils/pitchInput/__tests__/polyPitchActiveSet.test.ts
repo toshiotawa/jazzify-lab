@@ -46,15 +46,31 @@ describe('scalePolyOnsetForSensitivity', () => {
     const high = scalePolyOnsetForSensitivity(10);
     expect(low.thresholds.on).toBeCloseTo(0.8, 5);
     expect(low.thresholds.off).toBeCloseTo(0.488, 3);
-    expect(high.thresholds.on).toBeCloseTo(0.35, 5);
-    expect(high.thresholds.off).toBeCloseTo(0.2, 5);
-    expect(high.config.expectedOnLevel).toBeCloseTo(0.28, 5);
-    expect(high.config.strongLevel).toBeCloseTo(0.75, 5);
+    expect(high.thresholds.on).toBeCloseTo(0.2, 5);
+    expect(high.thresholds.off).toBeCloseTo(0.1, 5);
+    expect(high.config.expectedOnLevel).toBeCloseTo(0.14, 5);
+    expect(high.config.strongLevel).toBeCloseTo(0.42, 5);
+    expect(high.config.slowConfirmFrames).toBe(1);
     for (const scaled of [low, high]) {
       expect(scaled.thresholds.off).toBeLessThan(scaled.config.expectedOnLevel);
       expect(scaled.config.expectedOnLevel).toBeLessThan(scaled.thresholds.on);
       expect(scaled.thresholds.on).toBeLessThan(scaled.config.strongLevel);
     }
+  });
+
+  it('弱い確率 0.25 は感度 10 だけ ON する', () => {
+    const runOnce = (sensitivity: number): boolean => {
+      const { thresholds, config } = scalePolyOnsetForSensitivity(sensitivity);
+      const tracker = createPolyOnsetTracker();
+      const on = vi.fn();
+      const levels = stubLevels([[60, 0.25]]);
+      for (let i = 0; i < config.slowConfirmFrames; i += 1) {
+        stepPolyOnsetTracker(tracker, levels, thresholds, config, on, vi.fn(), 0);
+      }
+      return on.mock.calls.length > 0;
+    };
+    expect(runOnce(5)).toBe(false);
+    expect(runOnce(10)).toBe(true);
   });
 
   it('弱い確率 0.4 は感度 10 だけ ON する', () => {

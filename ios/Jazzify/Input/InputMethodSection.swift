@@ -249,8 +249,8 @@ struct InputMethodSection: View {
                 }
             Text(
                 isEnglishCopy
-                    ? "Higher values detect quieter notes. Too high may pick up noise."
-                    : "高いほど小さな音でも反応します。上げすぎると雑音を拾います。"
+                    ? "Recommended: 5. Higher values detect quieter notes; 10 is very loose and may pick up noise."
+                    : "おすすめ: 5。高いほど小さな音でも反応します。10 はかなり緩く、雑音も拾いやすいです。"
             )
             .font(.caption2)
             .foregroundStyle(.secondary)

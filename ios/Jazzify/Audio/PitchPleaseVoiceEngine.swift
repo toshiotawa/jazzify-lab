@@ -408,7 +408,9 @@ final class PitchPleaseVoiceEngine: NSObject {
     private func pushPitchThresholdsToWebView() {
         guard let webView else { return }
         let thresholds = PolyPitchPleaseSensitivity.thresholds(for: configuredMicSensitivity)
-        let script = "window.__jazzifySetPitchThresholds(\(thresholds.on),\(thresholds.off),\(thresholds.strong));"
+        let script = """
+        window.__jazzifySetPitchThresholds(\(thresholds.on),\(thresholds.off),\(thresholds.strong),\(thresholds.slowConfirmFrames));
+        """
         webView.evaluateJavaScript(script, completionHandler: nil)
     }
 

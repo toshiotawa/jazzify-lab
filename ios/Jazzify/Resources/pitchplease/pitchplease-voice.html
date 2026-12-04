@@ -9,12 +9,13 @@ import { KEY_COUNT, LOWEST_MIDI } from './engine/tracker.js';
 let ON = 0.6;
 let OFF = 0.36;
 let STRONG = 0.9;
-window.__jazzifySetPitchThresholds = (on, off, strong) => {
+window.__jazzifySetPitchThresholds = (on, off, strong, slow) => {
   ON = on;
   OFF = off;
   STRONG = strong;
+  if (typeof slow === 'number' && slow >= 1) SLOW = Math.round(slow);
 };
-const SLOW = 2;
+let SLOW = 2;
 const RELEASE = 5;
 const NEIGHBOR = 2;
 const MIN = 21;

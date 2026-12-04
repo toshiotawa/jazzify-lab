@@ -44,33 +44,70 @@ export interface ScaledPolyOnset {
   readonly config: PolyOnsetTrackerConfig;
 }
 
-/** 感度 1–10。5 が既定（現行の 0.6/0.36 と同じ）。高いほど弱い確率でも ON する。 */
+const POLY_SENSITIVITY_RECOMMENDED = 5;
+const POLY_SENSITIVITY_PERMISSIVE_ON = 0.2;
+const POLY_SENSITIVITY_PERMISSIVE_OFF = 0.1;
+const POLY_SENSITIVITY_PERMISSIVE_EXPECTED = 0.14;
+const POLY_SENSITIVITY_PERMISSIVE_STRONG = 0.42;
+const smoothstep01 = (t: number): number => {
+  const clamped = Math.max(0, Math.min(1, t));
+  return clamped * clamped * (3 - 2 * clamped);
+};
+
+/** 感度 1–10。5 が推奨・既定。10 はかなり緩い（雑音も拾いやすい）。 */
 export const scalePolyOnsetForSensitivity = (
   sensitivity: number,
   baseThresholds: PolyOnsetThresholds = PITCH_PLEASE_PIANO_THRESHOLDS,
   baseConfig: PolyOnsetTrackerConfig = DEFAULT_POLY_ONSET_CONFIG,
 ): ScaledPolyOnset => {
   const level = Math.max(1, Math.min(10, Math.round(sensitivity)));
-  const delta = level - 5;
-  const on = clampThreshold(baseThresholds.on - delta * 0.05, 0.2, 0.95);
-  const off = clampThreshold(baseThresholds.off - delta * 0.032, 0.1, on - 0.01);
-  const expectedOnLevel = clampThreshold(
-    baseConfig.expectedOnLevel - delta * 0.034,
-    off + 0.01,
-    on - 0.01,
-  );
-  const strongDrop = Math.max(0, level - 5) * 0.03;
-  const strongLevel = clampThreshold(
-    baseConfig.strongLevel - strongDrop,
-    expectedOnLevel + 0.01,
-    0.95,
-  );
+  let on: number;
+  let off: number;
+  let expectedOnLevel: number;
+  let strongLevel: number;
+  if (level <= POLY_SENSITIVITY_RECOMMENDED) {
+    const delta = level - POLY_SENSITIVITY_RECOMMENDED;
+    on = clampThreshold(baseThresholds.on - delta * 0.05, 0.2, 0.95);
+    off = clampThreshold(baseThresholds.off - delta * 0.032, 0.1, on - 0.01);
+    expectedOnLevel = clampThreshold(
+      baseConfig.expectedOnLevel - delta * 0.034,
+      off + 0.01,
+      on - 0.01,
+    );
+    strongLevel = baseConfig.strongLevel;
+  } else {
+    const eased = smoothstep01((level - POLY_SENSITIVITY_RECOMMENDED) / 5);
+    on = clampThreshold(
+      baseThresholds.on + eased * (POLY_SENSITIVITY_PERMISSIVE_ON - baseThresholds.on),
+      0.12,
+      0.95,
+    );
+    off = clampThreshold(
+      baseThresholds.off + eased * (POLY_SENSITIVITY_PERMISSIVE_OFF - baseThresholds.off),
+      0.08,
+      on - 0.01,
+    );
+    expectedOnLevel = clampThreshold(
+      baseConfig.expectedOnLevel
+        + eased * (POLY_SENSITIVITY_PERMISSIVE_EXPECTED - baseConfig.expectedOnLevel),
+      off + 0.01,
+      on - 0.01,
+    );
+    strongLevel = clampThreshold(
+      baseConfig.strongLevel
+        + eased * (POLY_SENSITIVITY_PERMISSIVE_STRONG - baseConfig.strongLevel),
+      expectedOnLevel + 0.01,
+      0.95,
+    );
+  }
+  const slowConfirmFrames = level >= 9 ? 1 : baseConfig.slowConfirmFrames;
   return {
     thresholds: { on, off },
     config: {
       ...baseConfig,
       expectedOnLevel,
       strongLevel,
+      slowConfirmFrames,
     },
   };
 };
