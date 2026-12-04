@@ -1,9 +1,128 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLandingCopy } from '@/components/landing/useLandingCopy';
 
+const HERO_POSTER_SRC = '/newLP/hero-poster.webp';
+const HERO_POSTER_MOBILE_SRC = '/newLP/hero-poster-640.webp';
+const HERO_VIDEO_WEBM = '/newLP/hero.webm';
+const HERO_VIDEO_MP4 = '/newLP/hero.mp4';
+
+interface NetworkConnectionInfo {
+  saveData?: boolean;
+  effectiveType?: string;
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+const isNetworkConnectionInfo = (value: unknown): value is NetworkConnectionInfo => {
+  if (!isRecord(value)) {
+    return false;
+  }
+  if ('saveData' in value && typeof value.saveData !== 'boolean') {
+    return false;
+  }
+  if ('effectiveType' in value && typeof value.effectiveType !== 'string') {
+    return false;
+  }
+  return true;
+};
+
+const getNetworkConnection = (): NetworkConnectionInfo | undefined => {
+  if (typeof navigator === 'undefined') {
+    return undefined;
+  }
+  const raw: unknown = Reflect.get(navigator, 'connection');
+  return isNetworkConnectionInfo(raw) ? raw : undefined;
+};
+
+const shouldDeferHeroVideo = (): boolean => {
+  if (typeof window === 'undefined') {
+    return true;
+  }
+  if (window.matchMedia('(max-width: 767px)').matches) {
+    return true;
+  }
+  const connection = getNetworkConnection();
+  if (connection?.saveData) {
+    return true;
+  }
+  const effectiveType = connection?.effectiveType;
+  if (effectiveType === 'slow-2g' || effectiveType === '2g' || effectiveType === '3g') {
+    return true;
+  }
+  return false;
+};
+
 export const LpHero: React.FC = () => {
-  const { copy, isEnglish: english } = useLandingCopy();
+  const { copy } = useLandingCopy();
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [videoActive, setVideoActive] = useState(false);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || shouldDeferHeroVideo()) return;
+
+    let cancelled = false;
+    let observer: IntersectionObserver | null = null;
+    let idleId: number | null = null;
+    let timeoutId: number | null = null;
+
+    const injectSourcesAndPlay = (): void => {
+      if (cancelled || video.querySelector('source')) return;
+
+      const webm = document.createElement('source');
+      webm.src = HERO_VIDEO_WEBM;
+      webm.type = 'video/webm';
+      const mp4 = document.createElement('source');
+      mp4.src = HERO_VIDEO_MP4;
+      mp4.type = 'video/mp4';
+      video.appendChild(webm);
+      video.appendChild(mp4);
+      video.load();
+      void video.play().then(() => {
+        if (!cancelled) setVideoActive(true);
+      }).catch(() => { /* autoplay policy */ });
+    };
+
+    const scheduleLoad = (): void => {
+      if (typeof window.requestIdleCallback === 'function') {
+        idleId = window.requestIdleCallback(injectSourcesAndPlay, { timeout: 4000 });
+        return;
+      }
+      timeoutId = window.setTimeout(injectSourcesAndPlay, 2000);
+    };
+
+    const startObserving = (): void => {
+      if (cancelled) return;
+      observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          scheduleLoad();
+          observer?.disconnect();
+        }
+      }, { threshold: 0, rootMargin: '0px' });
+      observer.observe(video);
+    };
+
+    if (document.readyState === 'complete') {
+      startObserving();
+    } else {
+      window.addEventListener('load', startObserving, { once: true });
+    }
+
+    return () => {
+      cancelled = true;
+      observer?.disconnect();
+      window.removeEventListener('load', startObserving);
+      if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timeoutId !== null) {
+        window.clearTimeout(timeoutId);
+      }
+    };
+  }, []);
+
   return (
     <section className="lp-dark hero-bg pt-28 pb-20 sm:pt-36 sm:pb-28">
       <div className="lp-container grid md:grid-cols-12 gap-12 items-center">
@@ -19,7 +138,40 @@ export const LpHero: React.FC = () => {
         </div>
         <div className="md:col-span-6 lg:col-span-7">
           <div className="lp-shot-stage" data-animate="from-behind">
-            <div className="lp-shot lp-hero-media"><img src={english ? '/coaching-examples/plan-en.webp' : '/coaching-examples/plan-ja.webp'} alt={copy.hero.videoAlt} loading="eager" decoding="async" fetchPriority="high" className="w-full h-auto block" /></div>
+            <div className="lp-shot lp-hero-media">
+              <picture>
+                <source
+                  srcSet={HERO_POSTER_MOBILE_SRC}
+                  media="(max-width: 767px)"
+                  type="image/webp"
+                />
+                <img
+                  src={HERO_POSTER_SRC}
+                  alt={copy.hero.videoAlt}
+                  width={1280}
+                  height={952}
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
+                  className={`w-full h-auto block transition-opacity duration-300 ${videoActive ? 'opacity-0 absolute inset-0 pointer-events-none' : ''}`}
+                />
+              </picture>
+              <video
+                ref={videoRef}
+                muted
+                loop
+                playsInline
+                preload="none"
+                poster={HERO_POSTER_SRC}
+                className={`w-full h-auto block ${videoActive ? '' : 'opacity-0 absolute inset-0 pointer-events-none'}`}
+                aria-label={copy.hero.videoAlt}
+              />
+            </div>
+            {copy.hero.videoBadge ? (
+              <span className="lp-shot-note absolute -bottom-3.5 left-5 sm:left-8">
+                {copy.hero.videoBadge}
+              </span>
+            ) : null}
           </div>
         </div>
       </div>

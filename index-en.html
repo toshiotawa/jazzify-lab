@@ -128,7 +128,8 @@
       }
       document.documentElement.classList.add('lp-first-paint');
       var heroPreloads = [
-        { href: '/coaching-examples/plan-en.webp', media: 'all' }
+        { href: '/newLP/hero-poster-640.webp', media: '(max-width: 767px)' },
+        { href: '/newLP/hero-poster.webp', media: '(min-width: 768px)' }
       ];
       heroPreloads.forEach(function (item) {
         var link = document.createElement('link');
@@ -319,7 +320,12 @@
     <div class="lp-root lp-static-shell" data-static-landing-shell="true">
       <main>
         <header><h1>Know what to practice today.</h1><p>Your initial questionnaire shapes a 14-day practice plan with daily tasks. AI supports your practice as you work toward your goals.</p><p><a class="lp-cta" href="/coaching">Explore coaching</a></p></header>
-        <figure data-lp-hero><img src="/coaching-examples/plan-en.webp" alt="Example of a 14-day coaching practice plan" fetchpriority="high" style="max-width:100%;height:auto"></figure>
+        <figure data-lp-hero style="margin: 2rem 0;">
+          <picture>
+            <source srcset="/newLP/hero-poster-640.webp" media="(max-width: 767px)" type="image/webp">
+            <img src="/newLP/hero-poster.webp" alt="Jazzify Survival mode gameplay video" width="1280" height="952" fetchpriority="high" decoding="async" style="max-width:100%;height:auto;border-radius:12px;border:1px solid #d8e0ec;">
+          </picture>
+        </figure>
         <section id="features"><h2>A clear practice plan, 14 days at a time.</h2><p>Use microphone input with pitched instruments such as saxophone and guitar.</p></section>
         <section id="pricing"><h2>Pricing</h2><p>Premium is $24.99/month or $199/year. Coaching is a separate monthly subscription for paid Premium members. Applications open after the Premium free trial ends.</p></section>
         <section id="faq"><h2>Frequently asked questions</h2><dl><dt>Can I use an instrument other than piano?</dt><dd>Microphone input supports pitched instruments such as saxophone and guitar.</dd></dl></section>

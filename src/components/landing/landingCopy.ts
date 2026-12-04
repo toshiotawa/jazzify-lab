@@ -333,7 +333,7 @@ const COPY_JA: LandingCopy = {
     subtitle: ['初回アンケートをもとに、あなたに合った14日間の練習プランと日別の課題を作成。', 'AIが日々の練習を支援し、講師が14日ごとにフィードバックと次の目標設定を行います。'],
     demoCta: '体験する', signupCta: 'コーチングを見る', appStoreCta: 'App Store',
     note: 'コーチングは有料Premium会員向けの別契約です。',
-    videoAlt: '14日間のコーチング練習プランの例', videoBadge: '',
+    videoAlt: 'Jazzify サバイバルモードのプレイ映像', videoBadge: '演奏をリアルタイムで判定',
   },
   promoVideo: {
     eyebrow: 'PROMO VIDEO',
@@ -742,7 +742,7 @@ const COPY_EN: LandingCopy = {
     subtitle: ['Your initial questionnaire shapes a 14-day practice plan with daily tasks.', 'AI supports your practice as you work toward your goals.'],
     demoCta: 'Try it', signupCta: 'Explore coaching', appStoreCta: 'App Store',
     note: 'Coaching is a separate subscription for paid Premium members.',
-    videoAlt: 'Example of a 14-day coaching practice plan', videoBadge: '',
+    videoAlt: 'Jazzify Survival mode gameplay video', videoBadge: 'Your playing judged in real time',
   },
   promoVideo: {
     eyebrow: 'PROMO VIDEO',

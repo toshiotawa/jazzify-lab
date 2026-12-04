@@ -7,6 +7,10 @@ describe('landing coaching copy', () => {
     const en = getLandingCopy(true, { inJapan: false });
     expect(ja.hero.subtitle.join(' ')).toContain('14日');
     expect(en.hero.subtitle.join(' ')).toContain('14-day');
+    expect(ja.hero.videoAlt).toContain('サバイバル');
+    expect(en.hero.videoAlt).toContain('Survival');
+    expect(ja.modes.chordRunVideo?.heading).toContain('コードラン');
+    expect(ja.courses.sixNoteScaleVideo?.heading).toContain('6音');
     expect(ja.pricing.notes.join(' ')).toContain('別契約');
     expect(en.pricing.notes.join(' ')).toContain('separate');
     expect(ja.solution.values.map((value) => value.description).join(' ')).toContain('サックス');
