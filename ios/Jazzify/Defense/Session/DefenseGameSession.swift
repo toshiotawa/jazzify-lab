@@ -8,6 +8,19 @@ struct DefenseLessonContext: Sendable {
     let lessonId: UUID
     let lessonSongId: UUID
     let clearConditions: LessonClearConditions?
+    let target: AssignmentClearTarget
+
+    init(
+        lessonId: UUID,
+        lessonSongId: UUID,
+        clearConditions: LessonClearConditions?,
+        target: AssignmentClearTarget? = nil
+    ) {
+        self.lessonId = lessonId
+        self.lessonSongId = lessonSongId
+        self.clearConditions = clearConditions
+        self.target = target ?? .lesson(lessonId: lessonId, lessonSongId: lessonSongId)
+    }
 }
 
 /// SwiftUI が購読する低頻度 HUD 状態。毎フレームではなく値が変わったときだけ publish する。
@@ -1153,9 +1166,8 @@ final class DefenseGameSession: ObservableObject {
         if let result {
             performanceRecordId = result.recordId
         }
-        _ = try? await SupabaseService.shared.recordEarTrainingLessonProgress(
-            lessonId: lessonContext.lessonId,
-            lessonSongId: lessonContext.lessonSongId,
+        _ = try? await SupabaseService.shared.recordAssignmentProgress(
+            target: lessonContext.target,
             rank: "S",
             clearConditions: lessonContext.clearConditions
         )
@@ -1230,9 +1242,8 @@ final class DefenseGameSession: ObservableObject {
                 )
             }
             if let lessonContext {
-                _ = try? await SupabaseService.shared.recordEarTrainingLessonProgress(
-                    lessonId: lessonContext.lessonId,
-                    lessonSongId: lessonContext.lessonSongId,
+                _ = try? await SupabaseService.shared.recordAssignmentProgress(
+                    target: lessonContext.target,
                     rank: "S",
                     clearConditions: lessonContext.clearConditions
                 )

@@ -10,7 +10,26 @@ struct VideoLessonView: View {
     let lessonSongId: UUID
     let clearConditions: LessonClearConditions?
     let locale: AppLocale
+    let progressTarget: AssignmentClearTarget
     let onClose: (_ cleared: Bool) -> Void
+
+    init(
+        stage: VideoLessonStageSummary,
+        lessonId: UUID,
+        lessonSongId: UUID,
+        clearConditions: LessonClearConditions?,
+        locale: AppLocale,
+        progressTarget: AssignmentClearTarget? = nil,
+        onClose: @escaping (_ cleared: Bool) -> Void
+    ) {
+        self.stage = stage
+        self.lessonId = lessonId
+        self.lessonSongId = lessonSongId
+        self.clearConditions = clearConditions
+        self.locale = locale
+        self.progressTarget = progressTarget ?? .lesson(lessonId: lessonId, lessonSongId: lessonSongId)
+        self.onClose = onClose
+    }
 
     @EnvironmentObject private var appState: AppState
     @State private var gateOpen = false
@@ -161,7 +180,14 @@ struct VideoLessonView: View {
     }
 
     private func positionKey() -> String {
-        "video_lesson_pos:\(lessonSongId.uuidString):\(stage.resolvedLocaleKey(locale: locale))"
+        let scope: String
+        switch progressTarget {
+        case let .lesson(_, lessonSongId):
+            scope = lessonSongId.uuidString
+        case let .coachingTask(taskId):
+            scope = taskId.uuidString
+        }
+        return "video_lesson_pos:\(scope):\(stage.resolvedLocaleKey(locale: locale))"
     }
 
     private func restorePositionIfNeeded() {
@@ -186,7 +212,9 @@ struct VideoLessonView: View {
     }
 
     private func recordAssignmentStartIfNeeded() {
-        guard !assignmentStartRecorded, let userId = appState.profile?.id else { return }
+        guard progressTarget.isLesson,
+              !assignmentStartRecorded,
+              let userId = appState.profile?.id else { return }
         assignmentStartRecorded = true
         AnalyticsTracker.trackAssignmentStart(
             userId: userId,
@@ -202,19 +230,28 @@ struct VideoLessonView: View {
         completing = true
         completeError = nil
         do {
-            let ok = try await SupabaseService.shared.recordVideoLessonProgress(
-                lessonId: lessonId,
-                lessonSongId: lessonSongId,
-                clearConditions: clearConditions
-            )
-            if ok {
-                persistPosition()
-                onClose(true)
+            if case .lesson = progressTarget {
+                let ok = try await SupabaseService.shared.recordVideoLessonProgress(
+                    lessonId: lessonId,
+                    lessonSongId: lessonSongId,
+                    clearConditions: clearConditions
+                )
+                guard ok else {
+                    completeError = locale == .ja
+                        ? "課題を完了として記録できませんでした。"
+                        : "Could not mark the task as complete."
+                    completing = false
+                    return
+                }
             } else {
-                completeError = locale == .ja
-                    ? "課題を完了として記録できませんでした。"
-                    : "Could not mark the task as complete."
+                try await SupabaseService.shared.recordAssignmentProgress(
+                    target: progressTarget,
+                    rank: "S",
+                    clearConditions: clearConditions
+                )
             }
+            persistPosition()
+            onClose(true)
         } catch {
             completeError = locale == .ja
                 ? "進捗の保存に失敗しました。"

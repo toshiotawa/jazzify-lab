@@ -253,9 +253,48 @@ extension SupabaseService {
         return response
     }
 
-    func uploadCoachingMessageImage(path: String, data: Data) async throws {
+    func uploadCoachingMessageAttachment(path: String, data: Data, contentType: String) async throws {
         try await client.storage
             .from("coaching-messages")
-            .upload(path, data: data, options: FileOptions(contentType: "image/jpeg"))
+            .upload(path, data: data, options: FileOptions(contentType: contentType))
+    }
+
+    func uploadCoachingMessageImage(path: String, data: Data) async throws {
+        let contentType = CoachingMessageAttachmentHelper.detectImageContentType(data: data) ?? "image/jpeg"
+        try await uploadCoachingMessageAttachment(path: path, data: data, contentType: contentType)
+    }
+
+    func insertCoachingMessageAttachment(
+        id: UUID,
+        userId: UUID,
+        attachmentType: String,
+        path: String,
+        name: String
+    ) async throws {
+        struct Insert: Encodable {
+            let id: UUID
+            let user_id: UUID
+            let sender_id: UUID
+            let sender_role: String
+            let body: String
+            let attachment_type: String
+            let attachment_path: String
+            let attachment_name: String
+        }
+        try await client
+            .from("coaching_messages")
+            .insert(
+                Insert(
+                    id: id,
+                    user_id: userId,
+                    sender_id: userId,
+                    sender_role: "student",
+                    body: "",
+                    attachment_type: attachmentType,
+                    attachment_path: path,
+                    attachment_name: name
+                )
+            )
+            .execute()
     }
 }

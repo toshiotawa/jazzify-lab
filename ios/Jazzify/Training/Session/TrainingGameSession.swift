@@ -304,9 +304,8 @@ final class TrainingGameSession: ObservableObject {
         guard TrainingRank.meetsRequirement(score: score, requiredRank: requiredRank, kind: training.kind) else { return }
         let rank = TrainingRank.scoreToRank(score, kind: training.kind).rawValue
         Task {
-            _ = try? await SupabaseService.shared.recordTrainingLessonProgress(
-                lessonId: lessonContext.lessonId,
-                lessonSongId: lessonContext.lessonSongId,
+            try? await SupabaseService.shared.recordAssignmentProgress(
+                target: lessonContext.target,
                 rank: rank,
                 clearConditions: lessonContext.clearConditions
             )

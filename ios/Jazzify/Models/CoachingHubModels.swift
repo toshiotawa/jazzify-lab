@@ -82,6 +82,7 @@ struct CoachingDayTaskRow: Codable, Identifiable, Sendable {
     let description: String
     let descriptionEn: String
     let slideId: UUID?
+    let targetRefId: String?
     let launchConfig: [String: CoachingJSONValue]
     let clearConditions: [String: CoachingJSONValue]
     let isRequired: Bool
@@ -97,6 +98,7 @@ struct CoachingDayTaskRow: Codable, Identifiable, Sendable {
         case titleEn = "title_en"
         case descriptionEn = "description_en"
         case slideId = "slide_id"
+        case targetRefId = "target_ref_id"
         case launchConfig = "launch_config"
         case clearConditions = "clear_conditions"
         case isRequired = "is_required"
@@ -116,6 +118,7 @@ struct CoachingDayTaskRow: Codable, Identifiable, Sendable {
         description = try container.decodeIfPresent(String.self, forKey: .description) ?? ""
         descriptionEn = try container.decodeIfPresent(String.self, forKey: .descriptionEn) ?? ""
         slideId = try container.decodeIfPresent(UUID.self, forKey: .slideId)
+        targetRefId = try container.decodeIfPresent(String.self, forKey: .targetRefId)
         launchConfig = try container.decodeIfPresent([String: CoachingJSONValue].self, forKey: .launchConfig) ?? [:]
         clearConditions = try container.decodeIfPresent([String: CoachingJSONValue].self, forKey: .clearConditions) ?? [:]
         isRequired = try container.decodeIfPresent(Bool.self, forKey: .isRequired) ?? true
@@ -244,6 +247,11 @@ struct CoachingMessageRow: Codable, Identifiable, Sendable {
 struct CoachingWebGameLaunch: Identifiable {
     let id = UUID()
     let hash: String
+}
+
+struct CoachingNativeLaunchTrigger: Identifiable {
+    let id: UUID
+    let task: CoachingDayTaskRow
 }
 
 struct CoachingSlideBlockDTO: Decodable, Sendable {

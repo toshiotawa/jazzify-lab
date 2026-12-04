@@ -1846,9 +1846,8 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         Task { @MainActor [weak self] in
             guard let self else { return }
             do {
-                _ = try await self.supabase.recordEarTrainingLessonProgress(
-                    lessonId: lessonContext.lessonId,
-                    lessonSongId: lessonContext.lessonSongId,
+                _ = try await self.supabase.recordAssignmentProgress(
+                    target: lessonContext.target,
                     rank: rank.rawValue,
                     clearConditions: lessonContext.clearConditions
                 )

@@ -267,6 +267,7 @@ struct EarTrainingGameView: View {
     private func recordAssignmentStartIfNeeded() {
         guard !assignmentStartRecorded,
               let lessonContext,
+              lessonContext.target.isLesson,
               let userId = appState.profile?.id else {
             return
         }

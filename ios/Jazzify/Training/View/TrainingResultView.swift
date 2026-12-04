@@ -6,10 +6,38 @@ struct TrainingResultView: View {
     let practiceMode: Bool
     let lessonContext: TrainingLessonContext?
     let coachingGoalLessonSongId: UUID?
+    let coachingGoalTaskId: UUID?
+    let coachingGoalSet: TrainingGoalSet?
     let locale: AppLocale
     let onRetry: () -> Void
     let onRanking: () -> Void
     let onExit: () -> Void
+
+    init(
+        training: TrainingRow,
+        score: Int,
+        practiceMode: Bool,
+        lessonContext: TrainingLessonContext?,
+        coachingGoalLessonSongId: UUID?,
+        coachingGoalTaskId: UUID? = nil,
+        coachingGoalSet: TrainingGoalSet? = nil,
+        locale: AppLocale,
+        onRetry: @escaping () -> Void,
+        onRanking: @escaping () -> Void,
+        onExit: @escaping () -> Void
+    ) {
+        self.training = training
+        self.score = score
+        self.practiceMode = practiceMode
+        self.lessonContext = lessonContext
+        self.coachingGoalLessonSongId = coachingGoalLessonSongId
+        self.coachingGoalTaskId = coachingGoalTaskId
+        self.coachingGoalSet = coachingGoalSet
+        self.locale = locale
+        self.onRetry = onRetry
+        self.onRanking = onRanking
+        self.onExit = onExit
+    }
 
     @EnvironmentObject var appState: AppState
     @State private var savedRank: TrainingLetterRank = .F
@@ -100,11 +128,21 @@ struct TrainingResultView: View {
             savedRank = result.bestRank
             isHighScore = result.isNewBest
             saved = true
-            if let lessonSongId = coachingGoalLessonSongId {
-                _ = try? await SupabaseService.shared.recordCoachingGoalSetLessonClear(lessonSongId: lessonSongId)
-            }
             let summary = try await SupabaseService.shared.fetchMyTrainingSummary()
             rankPosition = summary.first(where: { $0.trainingId == training.id })?.rankPosition
+            if let coachingGoalTaskId {
+                if let goalSet = coachingGoalSet {
+                    let summaryById = Dictionary(uniqueKeysWithValues: summary.map { ($0.trainingId, $0) })
+                    if TrainingGoalProgress.compute(goalSet: goalSet, summaryByTrainingId: summaryById).isComplete {
+                        _ = try? await SupabaseService.shared.recordCoachingDayTaskClear(
+                            taskId: coachingGoalTaskId,
+                            rank: "S"
+                        )
+                    }
+                }
+            } else if let lessonSongId = coachingGoalLessonSongId {
+                _ = try? await SupabaseService.shared.recordCoachingGoalSetLessonClear(lessonSongId: lessonSongId)
+            }
             // 目標クリア数称号（Web と同じ `training_score` イベント）。失敗しても結果表示は継続
             if let granted = try? await SupabaseService.shared.grantUserBadgesForEvent(event: "training_score") {
                 PlayerLevelHub.shared.ingestAchievementBadges(granted, usesEnglishUi: locale == .en)

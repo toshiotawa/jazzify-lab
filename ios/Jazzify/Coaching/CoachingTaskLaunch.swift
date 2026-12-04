@@ -1,6 +1,72 @@
 import Foundation
 
+enum CoachingClearConditionsParser {
+    static func parse(_ raw: [String: CoachingJSONValue]) -> LessonClearConditions? {
+        let hasValue = raw["key"] != nil
+            || raw["speed"] != nil
+            || raw["rank"] != nil
+            || raw["count"] != nil
+            || raw["notation_setting"] != nil
+            || raw["requires_days"] != nil
+            || raw["daily_count"] != nil
+        guard hasValue else { return nil }
+        return LessonClearConditions(
+            key: raw["key"]?.intValue,
+            speed: raw["speed"]?.doubleValue,
+            rank: raw["rank"]?.stringValue,
+            count: raw["count"]?.intValue,
+            notationSetting: raw["notation_setting"]?.stringValue,
+            requiresDays: raw["requires_days"]?.boolValue,
+            dailyCount: raw["daily_count"]?.intValue
+        )
+    }
+}
+
 enum CoachingTaskLaunch {
+    static func supportsNativeLaunch(_ taskType: String) -> Bool {
+        switch taskType {
+        case "defense", "ear_training", "survival", "training", "training_goal_set",
+             "balloon_rush", "video_lesson", "input_tutorial":
+            return true
+        default:
+            return false
+        }
+    }
+
+    static func resolveLessonIds(_ task: CoachingDayTaskRow) -> (UUID, UUID) {
+        let config = task.launchConfig
+        if let lessonId = config["lessonId"]?.stringValue.flatMap(UUID.init(uuidString:)),
+           let lessonSongId = config["lessonSongId"]?.stringValue.flatMap(UUID.init(uuidString:)) {
+            return (lessonId, lessonSongId)
+        }
+        return (task.userId, task.id)
+    }
+
+    static func coachingTarget(for task: CoachingDayTaskRow) -> AssignmentClearTarget {
+        .coachingTask(taskId: task.id)
+    }
+
+    static func uuid(from config: [String: CoachingJSONValue], key: String, fallbackRef: String? = nil) -> UUID? {
+        if let value = config[key]?.stringValue.flatMap(UUID.init(uuidString:)) {
+            return value
+        }
+        return fallbackRef.flatMap(UUID.init(uuidString:))
+    }
+
+    static func stageUUID(task: CoachingDayTaskRow) -> UUID? {
+        let config = task.launchConfig
+        if let stageId = config["stageId"]?.stringValue.flatMap(UUID.init(uuidString:)) {
+            return stageId
+        }
+        if let ref = task.targetRefId.flatMap(UUID.init(uuidString:)) {
+            return ref
+        }
+        return nil
+    }
+
+    static func isSurvivalTutorial(_ task: CoachingDayTaskRow) -> Bool {
+        task.launchConfig["is_survival_tutorial"]?.boolValue == true
+    }
     private static func encodeClearConditions(_ raw: [String: CoachingJSONValue]) -> String? {
         var dict: [String: Any] = [
             "key": raw["key"]?.intValue ?? 0,

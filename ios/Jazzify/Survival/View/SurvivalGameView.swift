@@ -329,6 +329,7 @@ struct SurvivalGameView: View {
     private func recordAssignmentStartIfNeeded() {
         guard !assignmentStartRecorded,
               let lessonContext,
+              lessonContext.target.isLesson,
               let userId = appState.profile?.id else {
             return
         }
@@ -2241,6 +2242,7 @@ private struct SurvivalCodeRunGameContent: View {
     private func recordAssignmentStartIfNeeded() {
         guard !assignmentStartRecorded,
               let lessonContext,
+              lessonContext.target.isLesson,
               let userId = appState.profile?.id else {
             return
         }
@@ -2260,9 +2262,8 @@ private struct SurvivalCodeRunGameContent: View {
         Task {
             do {
                 if let lessonContext {
-                    _ = try await SupabaseService.shared.recordEarTrainingLessonProgress(
-                        lessonId: lessonContext.lessonId,
-                        lessonSongId: lessonContext.lessonSongId,
+                    try await SupabaseService.shared.recordAssignmentProgress(
+                        target: lessonContext.target,
                         rank: "S",
                         clearConditions: lessonContext.clearConditions
                     )

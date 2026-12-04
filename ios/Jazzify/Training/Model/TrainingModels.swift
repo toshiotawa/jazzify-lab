@@ -370,6 +370,19 @@ struct TrainingLessonContext: Sendable {
     let lessonId: UUID
     let lessonSongId: UUID
     let clearConditions: LessonClearConditions?
+    let target: AssignmentClearTarget
+
+    init(
+        lessonId: UUID,
+        lessonSongId: UUID,
+        clearConditions: LessonClearConditions?,
+        target: AssignmentClearTarget? = nil
+    ) {
+        self.lessonId = lessonId
+        self.lessonSongId = lessonSongId
+        self.clearConditions = clearConditions
+        self.target = target ?? .lesson(lessonId: lessonId, lessonSongId: lessonSongId)
+    }
 }
 
 struct TrainingGoalSetItem: Sendable, Equatable {

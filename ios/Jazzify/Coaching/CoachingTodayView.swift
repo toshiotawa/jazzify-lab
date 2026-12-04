@@ -14,6 +14,7 @@ struct CoachingTodayView: View {
     @State private var reportBusyId: UUID?
     @State private var alertMessage: String?
     @State private var webGameLaunch: CoachingWebGameLaunch?
+    @State private var nativeLaunchTrigger: CoachingNativeLaunchTrigger?
 
     private var locale: AppLocale { appState.locale }
 
@@ -73,6 +74,9 @@ struct CoachingTodayView: View {
                 }
             )
             .environmentObject(appState)
+        }
+        .coachingNativeTaskLaunch(trigger: $nativeLaunchTrigger, locale: locale) {
+            Task { await reloadStructure() }
         }
     }
 
@@ -254,6 +258,18 @@ struct CoachingTodayView: View {
             } else {
                 onOpenSlide(nil)
             }
+            return
+        }
+        if task.taskType == "fantasy" {
+            guard let hash = CoachingTaskLaunch.webGameHash(for: task) else {
+                alertMessage = locale == .ja ? "起動できない課題です。" : "This task cannot be launched."
+                return
+            }
+            webGameLaunch = CoachingWebGameLaunch(hash: hash)
+            return
+        }
+        if CoachingTaskLaunch.supportsNativeLaunch(task.taskType) {
+            nativeLaunchTrigger = CoachingNativeLaunchTrigger(id: UUID(), task: task)
             return
         }
         guard let hash = CoachingTaskLaunch.webGameHash(for: task) else {

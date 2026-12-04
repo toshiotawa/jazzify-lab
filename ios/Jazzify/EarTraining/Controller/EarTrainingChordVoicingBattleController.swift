@@ -1495,9 +1495,8 @@ final class EarTrainingChordVoicingBattleController: ObservableObject {
         lessonProgressStatus = .saving
         let lessonRank = EarTrainingEngine.lessonRank(from: rank)
         do {
-            _ = try await supabase.recordEarTrainingLessonProgress(
-                lessonId: lessonContext.lessonId,
-                lessonSongId: lessonContext.lessonSongId,
+            _ = try await supabase.recordAssignmentProgress(
+                target: lessonContext.target,
                 rank: lessonRank,
                 clearConditions: lessonContext.clearConditions
             )

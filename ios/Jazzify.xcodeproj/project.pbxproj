@@ -376,6 +376,12 @@
 		C9E530B2D4F86130C2E708F4 /* HttpsLinkifyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9E530B2D4F86130C2E708F3 /* HttpsLinkifyTests.swift */; };
 		D0F641C3E5097241D3F81905 /* CoachingAccessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0F641C3E5097241D3F81904 /* CoachingAccessTests.swift */; };
 		C0A100150000000000000015 /* CoachingProgressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A100140000000000000014 /* CoachingProgressionTests.swift */; };
+		C0A100170000000000000017 /* AssignmentClearTarget.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A100160000000000000016 /* AssignmentClearTarget.swift */; };
+		C0A100190000000000000019 /* CoachingMessageAttachmentHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A100180000000000000018 /* CoachingMessageAttachmentHelper.swift */; };
+		C0A1001B000000000000001B /* SupabaseAssignmentProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A1001A000000000000001A /* SupabaseAssignmentProgress.swift */; };
+		C0A1001D000000000000001D /* AssignmentStageLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A1001C000000000000001C /* AssignmentStageLoader.swift */; };
+		C0A1001F000000000000001F /* CoachingNativeTaskLauncher.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A1001E000000000000001E /* CoachingNativeTaskLauncher.swift */; };
+		C0A100210000000000000021 /* CoachingTaskLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A100200000000000000020 /* CoachingTaskLaunchTests.swift */; };
 		B16A3D819A3A7CB6CAD4DA87 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 38BCDCE6710BA5E08D77BA6C /* InfoPlist.strings */; };
 		B1AAD5655726A894A74D95C6 /* EarTrainingBattleController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CCF670303A7790DA522DD30 /* EarTrainingBattleController.swift */; };
 		B1F14C2B56B6170044B78254 /* DefenseTutorialSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2576A0C6D7420F6B6D688B91 /* DefenseTutorialSetupView.swift */; };
@@ -787,6 +793,12 @@
 		C0A100100000000000000010 /* CoachingMessagesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingMessagesView.swift; sourceTree = "<group>"; };
 		C0A100120000000000000012 /* CoachingBannerCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingBannerCard.swift; sourceTree = "<group>"; };
 		C0A100140000000000000014 /* CoachingProgressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingProgressionTests.swift; sourceTree = "<group>"; };
+		C0A100160000000000000016 /* AssignmentClearTarget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssignmentClearTarget.swift; sourceTree = "<group>"; };
+		C0A100180000000000000018 /* CoachingMessageAttachmentHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingMessageAttachmentHelper.swift; sourceTree = "<group>"; };
+		C0A1001A000000000000001A /* SupabaseAssignmentProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseAssignmentProgress.swift; sourceTree = "<group>"; };
+		C0A1001C000000000000001C /* AssignmentStageLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssignmentStageLoader.swift; sourceTree = "<group>"; };
+		C0A1001E000000000000001E /* CoachingNativeTaskLauncher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingNativeTaskLauncher.swift; sourceTree = "<group>"; };
+		C0A100200000000000000020 /* CoachingTaskLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingTaskLaunchTests.swift; sourceTree = "<group>"; };
 		C9E530B2D4F86130C2E708F3 /* HttpsLinkifyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HttpsLinkifyTests.swift; sourceTree = "<group>"; };
 		D0F641C3E5097241D3F81904 /* CoachingAccessTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingAccessTests.swift; sourceTree = "<group>"; };
 		7BA990ADCDF7446E130A4DF0 /* SurvivalTutorialV3DemoPlayScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalTutorialV3DemoPlayScene.swift; sourceTree = "<group>"; };
@@ -1184,6 +1196,7 @@
 				9598C9898C52B457C3447906 /* SurvivalStageDefinition.swift */,
 				E8965BF87290861DA4507B67 /* UserStats.swift */,
 				C0A100010000000000000001 /* CoachingHubModels.swift */,
+				C0A100160000000000000016 /* AssignmentClearTarget.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -1193,6 +1206,7 @@
 			children = (
 				C0A100060000000000000006 /* CoachingProgression.swift */,
 				C0A100080000000000000008 /* CoachingTaskLaunch.swift */,
+				C0A1001E000000000000001E /* CoachingNativeTaskLauncher.swift */,
 				C0A1000A000000000000000A /* CoachingRootView.swift */,
 				C0A1000C000000000000000C /* CoachingTodayView.swift */,
 				C0A1000E000000000000000E /* CoachingSlidesView.swift */,
@@ -1209,6 +1223,7 @@
 				7B538D5014906D7BF75F2B41 /* SignupMetadata.swift */,
 				A7C31E90B2D64F18A0C5E6D1 /* HttpsLinkify.swift */,
 				B8D42FA1C3E75029B1D6F7E2 /* CoachingAccess.swift */,
+				C0A100180000000000000018 /* CoachingMessageAttachmentHelper.swift */,
 			);
 			path = Utils;
 			sourceTree = "<group>";
@@ -1450,6 +1465,8 @@
 				44BB606E44E08242A371BE80 /* BillingService.swift */,
 				400EB3722C2FF6DC44A98D12 /* SupabaseService.swift */,
 				C0A100030000000000000003 /* SupabaseCoachingHub.swift */,
+				C0A1001A000000000000001A /* SupabaseAssignmentProgress.swift */,
+				C0A1001C000000000000001C /* AssignmentStageLoader.swift */,
 				360D198BE9A0BD17E0F535A3 /* SurvivalMapAudio.swift */,
 			);
 			path = Services;
@@ -1520,6 +1537,7 @@
 				C9E530B2D4F86130C2E708F3 /* HttpsLinkifyTests.swift */,
 				D0F641C3E5097241D3F81904 /* CoachingAccessTests.swift */,
 				C0A100140000000000000014 /* CoachingProgressionTests.swift */,
+				C0A100200000000000000020 /* CoachingTaskLaunchTests.swift */,
 				E758BD476D51D3A10AD7B7A2 /* LessonNavigationHelpersTests.swift */,
 				CE26F8B55B5CAE2C0F475CD9 /* NotationInstrumentCatalogTests.swift */,
 				DA1F0878B82656E43D73E126 /* PianoKeyboardDisplayRangeTests.swift */,
@@ -2370,6 +2388,7 @@
 				C9E530B2D4F86130C2E708F4 /* HttpsLinkifyTests.swift in Sources */,
 				D0F641C3E5097241D3F81905 /* CoachingAccessTests.swift in Sources */,
 				C0A100150000000000000015 /* CoachingProgressionTests.swift in Sources */,
+				C0A100210000000000000021 /* CoachingTaskLaunchTests.swift in Sources */,
 				EC8D245E66D2CA889D49A103 /* LessonNavigationHelpersTests.swift in Sources */,
 				1E5323AD0C0AB8AD0235720D /* NotationInstrumentCatalogTests.swift in Sources */,
 				FC63B0AAE8812BA34265A56B /* PianoKeyboardDisplayRangeTests.swift in Sources */,
@@ -2672,10 +2691,15 @@
 				B0E0CFCE3583B03B3EB51DA3 /* SignupMetadata.swift in Sources */,
 				A7C31E90B2D64F18A0C5E6D2 /* HttpsLinkify.swift in Sources */,
 				B8D42FA1C3E75029B1D6F7E3 /* CoachingAccess.swift in Sources */,
+				C0A100190000000000000019 /* CoachingMessageAttachmentHelper.swift in Sources */,
 				C0A100020000000000000002 /* CoachingHubModels.swift in Sources */,
+				C0A100170000000000000017 /* AssignmentClearTarget.swift in Sources */,
 				C0A100040000000000000004 /* SupabaseCoachingHub.swift in Sources */,
+				C0A1001B000000000000001B /* SupabaseAssignmentProgress.swift in Sources */,
+				C0A1001D000000000000001D /* AssignmentStageLoader.swift in Sources */,
 				C0A100070000000000000007 /* CoachingProgression.swift in Sources */,
 				C0A100090000000000000009 /* CoachingTaskLaunch.swift in Sources */,
+				C0A1001F000000000000001F /* CoachingNativeTaskLauncher.swift in Sources */,
 				C0A1000B000000000000000B /* CoachingRootView.swift in Sources */,
 				C0A1000D000000000000000D /* CoachingTodayView.swift in Sources */,
 				C0A1000F000000000000000F /* CoachingSlidesView.swift in Sources */,

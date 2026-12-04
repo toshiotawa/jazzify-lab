@@ -236,4 +236,19 @@ struct EarTrainingLessonContext: Sendable {
     let clearConditions: LessonClearConditions?
     /// レッスン課題の `survival_lesson_overrides.bgmUrl`（コードクイズ BGM 上書き。未設定時は従来どおり）。
     let bgmUrl: String?
+    let target: AssignmentClearTarget
+
+    init(
+        lessonId: UUID,
+        lessonSongId: UUID,
+        clearConditions: LessonClearConditions?,
+        bgmUrl: String?,
+        target: AssignmentClearTarget? = nil
+    ) {
+        self.lessonId = lessonId
+        self.lessonSongId = lessonSongId
+        self.clearConditions = clearConditions
+        self.bgmUrl = bgmUrl
+        self.target = target ?? .lesson(lessonId: lessonId, lessonSongId: lessonSongId)
+    }
 }

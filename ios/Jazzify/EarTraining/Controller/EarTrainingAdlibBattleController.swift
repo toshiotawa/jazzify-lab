@@ -464,9 +464,8 @@ final class EarTrainingAdlibBattleController: ObservableObject {
         lessonProgressStatus = .saving
         publishSnapshot()
         do {
-            _ = try await supabase.recordEarTrainingLessonProgress(
-                lessonId: lessonContext.lessonId,
-                lessonSongId: lessonContext.lessonSongId,
+            _ = try await supabase.recordAssignmentProgress(
+                target: lessonContext.target,
                 rank: "B",
                 clearConditions: lessonContext.clearConditions
             )

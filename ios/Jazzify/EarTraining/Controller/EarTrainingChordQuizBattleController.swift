@@ -797,9 +797,8 @@ final class EarTrainingChordQuizBattleController: ObservableObject {
         let lessonRank = EarTrainingEngine.lessonRank(from: .perfect)
         Task { @MainActor in
             do {
-                _ = try await supabase.recordEarTrainingLessonProgress(
-                    lessonId: lessonContext.lessonId,
-                    lessonSongId: lessonContext.lessonSongId,
+                _ = try await supabase.recordAssignmentProgress(
+                    target: lessonContext.target,
                     rank: lessonRank,
                     clearConditions: lessonContext.clearConditions
                 )

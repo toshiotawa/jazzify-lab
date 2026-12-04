@@ -203,9 +203,8 @@ final class BalloonRushGameSession: SurvivalPlaySession {
         Task { [weak self] in
             guard let self else { return }
             do {
-                _ = try await self.supabase.recordEarTrainingLessonProgress(
-                    lessonId: ctx.lessonId,
-                    lessonSongId: ctx.lessonSongId,
+                try await self.supabase.recordAssignmentProgress(
+                    target: ctx.target,
                     rank: "S",
                     clearConditions: ctx.clearConditions
                 )

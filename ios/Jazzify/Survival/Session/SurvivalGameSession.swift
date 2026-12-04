@@ -387,9 +387,8 @@ final class SurvivalGameSession: SurvivalPlaySession {
             Task { [weak self] in
                 guard let self else { return }
                 do {
-                    _ = try await self.supabase.recordEarTrainingLessonProgress(
-                        lessonId: lessonContext.lessonId,
-                        lessonSongId: lessonContext.lessonSongId,
+                    try await self.supabase.recordAssignmentProgress(
+                        target: lessonContext.target,
                         rank: "S",
                         clearConditions: lessonContext.clearConditions
                     )

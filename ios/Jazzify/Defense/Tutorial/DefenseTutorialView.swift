@@ -10,6 +10,7 @@ private enum DefenseTutorialSaveStatus: Equatable {
 private struct DefenseTutorialClearModalView: View {
     let isEnglishCopy: Bool
     let fromLesson: Bool
+    let fromCoaching: Bool
     let fromPlayMap: Bool
     let saveStatus: DefenseTutorialSaveStatus
     let onDone: () -> Void
@@ -61,10 +62,12 @@ private struct DefenseTutorialClearModalView: View {
 
     private var doneLabel: String {
         if isEnglishCopy {
+            if fromCoaching { return "Done and return to coaching" }
             if fromLesson { return "Done and return to quest" }
             if fromPlayMap { return "Done and return to map" }
             return "Done"
         }
+        if fromCoaching { return "完了してコーチングへ" }
         if fromLesson { return "完了してクエストへ" }
         if fromPlayMap { return "完了してマップへ" }
         return "完了"
@@ -93,6 +96,7 @@ struct DefenseTutorialView: View {
     let lessonId: UUID?
     let lessonSongId: UUID?
     let clearConditions: LessonClearConditions?
+    let coachingTaskId: UUID?
     let onExit: (Bool) -> Void
 
     @State private var session: DefenseTutorialSessionState
@@ -110,12 +114,14 @@ struct DefenseTutorialView: View {
         lessonId: UUID? = nil,
         lessonSongId: UUID? = nil,
         clearConditions: LessonClearConditions? = nil,
+        coachingTaskId: UUID? = nil,
         onExit: @escaping (Bool) -> Void
     ) {
         self.playMapNodeId = playMapNodeId
         self.lessonId = lessonId
         self.lessonSongId = lessonSongId
         self.clearConditions = clearConditions
+        self.coachingTaskId = coachingTaskId
         self.onExit = onExit
         let instrumentId = NotationInstrumentPreferences.loadInstrumentId()
         let preset = NotationInstrumentCatalog.preset(for: instrumentId)
@@ -276,8 +282,9 @@ struct DefenseTutorialView: View {
             if session.clearModalVisible {
                 DefenseTutorialClearModalView(
                     isEnglishCopy: isEnglishCopy,
-                    fromLesson: lessonId != nil,
-                    fromPlayMap: playMapNodeId != nil && lessonId == nil,
+                    fromLesson: lessonId != nil && coachingTaskId == nil,
+                    fromCoaching: coachingTaskId != nil,
+                    fromPlayMap: playMapNodeId != nil && lessonId == nil && coachingTaskId == nil,
                     saveStatus: saveStatus,
                     onDone: { Task { await finishExit() } },
                     onKeepAdjusting: handleKeepAdjusting
@@ -393,11 +400,16 @@ struct DefenseTutorialView: View {
                 return false
             }
         }
-        if let lessonId, let lessonSongId {
+        if let coachingTaskId {
             do {
-                _ = try await SupabaseService.shared.recordEarTrainingLessonProgress(
-                    lessonId: lessonId,
-                    lessonSongId: lessonSongId,
+                try await SupabaseService.shared.recordCoachingDayTaskClear(taskId: coachingTaskId, rank: "S")
+            } catch {
+                return false
+            }
+        } else if let lessonId, let lessonSongId {
+            do {
+                try await SupabaseService.shared.recordAssignmentProgress(
+                    target: .lesson(lessonId: lessonId, lessonSongId: lessonSongId),
                     rank: "S",
                     clearConditions: clearConditions
                 )

@@ -4389,25 +4389,10 @@ struct LessonDetailView: View {
 
     /// 指定ステージがカタログに無いとき Supabase から再構築する（`SurvivalView.loadProgress` と同様）。
     private func ensureSurvivalCatalogLoadedIfNeeded(for category: SurvivalMapCategory, stageNumber: Int) async {
-        if SurvivalStageCatalog.stage(byNumber: stageNumber, in: category) != nil {
-            return
-        }
-        async let fetchedStages = SupabaseService.shared.fetchSurvivalStages()
-        async let fetchedBlocks = SupabaseService.shared.fetchSurvivalStageBlocks()
-        async let fetchedCompositeStages = SupabaseService.shared.fetchSurvivalCompositePhraseStages()
-        async let fetchedCompositeSources = SupabaseService.shared.fetchSurvivalCompositePhraseSources()
-        let rows = try? await fetchedStages
-        let blockRows = (try? await fetchedBlocks) ?? []
-        let compositeStages = (try? await fetchedCompositeStages) ?? []
-        let compositeSources = (try? await fetchedCompositeSources) ?? []
-        if let rows, !rows.isEmpty {
-            SurvivalStageCatalog.load(
-                rows: rows,
-                blockLabelRows: blockRows,
-                compositeStageRows: compositeStages,
-                compositeSourceRows: compositeSources
-            )
-        }
+        await AssignmentStageLoader.ensureSurvivalCatalogLoadedIfNeeded(
+            category: category,
+            stageNumber: stageNumber
+        )
     }
 
     private func buildHash(base: String, params: [String: String]) -> String {

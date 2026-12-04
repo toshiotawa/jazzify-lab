@@ -2459,6 +2459,31 @@ final class SupabaseService: Sendable {
             .execute()
     }
 
+    func fetchVideoLessonStage(id: UUID) async throws -> VideoLessonStageSummary? {
+        let rows: [VideoLessonStageSummary] = try await client
+            .from("video_lesson_stages")
+            .select(
+                """
+                id,
+                slug,
+                title,
+                title_en,
+                video_url,
+                video_url_en,
+                duration_sec,
+                duration_en_sec,
+                thumbnail_url,
+                thumbnail_url_en,
+                required_watch_ratio
+                """
+            )
+            .eq("id", value: id.uuidString)
+            .limit(1)
+            .execute()
+            .value
+        return rows.first
+    }
+
     func fetchBalloonRushStageById(_ id: UUID) async throws -> BalloonRushStageDefinition? {
         let row: BalloonRushStageRow = try await client
             .from("balloon_rush_stages")
