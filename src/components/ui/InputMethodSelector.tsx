@@ -1,4 +1,5 @@
 import { VoiceEchoCancellationControl } from '@/components/ui/VoiceEchoCancellationControl';
+import { VoiceRecognitionSensitivityControl } from '@/components/ui/VoiceRecognitionSensitivityControl';
 import { VoiceInputChannelControl } from '@/components/ui/VoiceInputChannelControl';
 import { PitchDiagnosticControls } from '@/components/ui/PitchDiagnosticControls';
 import React from 'react';
@@ -103,6 +104,7 @@ export const InputMethodSelector: React.FC<InputMethodSelectorProps> = ({
             onChange={(deviceId) => updateSettings({ selectedAudioDevice: deviceId })}
           />
           <VoiceEchoCancellationControl isEnglishCopy={en} />
+          <VoiceRecognitionSensitivityControl isEnglishCopy={en} />
           <VoiceInputChannelControl isEnglishCopy={en} />
           {!isProduction() ? <PitchDiagnosticControls isEnglishCopy={en} /> : null}
         </div>

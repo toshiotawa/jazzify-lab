@@ -161,7 +161,7 @@ export const useNoteInputSession = (audioProfile: GameMidiAudioProfile): NoteInp
               setIsInputConnected(connected);
             }
           },
-        }, deviceId, latest.voiceEchoCancellation ?? true, latest.voiceInputChannel ?? 1);
+        }, deviceId, latest.voiceEchoCancellation ?? true, latest.voiceInputChannel ?? 1, latest.voiceSensitivity ?? 5);
         if (!cancelled) setIsInputConnected(ok);
         return;
       }
@@ -186,6 +186,11 @@ export const useNoteInputSession = (audioProfile: GameMidiAudioProfile): NoteInp
     settings.inputMethod,
     isInputInitialized,
   ]);
+
+  useEffect(() => {
+    if (settings.inputMethod !== 'voice') return;
+    polyRef.current?.setSensitivity(settings.voiceSensitivity ?? 5);
+  }, [settings.inputMethod, settings.voiceSensitivity]);
 
   useEffect(() => {
     updateGlobalVolume(settings.midiVolume ?? 0.8);

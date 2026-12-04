@@ -1,8 +1,7 @@
 import {
-  DEFAULT_POLY_ONSET_CONFIG,
   MIDI_PIANO_MAX,
   MIDI_PIANO_MIN,
-  PITCH_PLEASE_PIANO_THRESHOLDS,
+  scalePolyOnsetForSensitivity,
 } from '@/utils/pitchInput/polyPitchActiveSet';
 import { pitchDiagnosticRecording } from '@/utils/pitchInput/pitchDiagnosticRecording';
 import {
@@ -142,6 +141,7 @@ export class PolyPitchVoiceInput {
   private callbacks: PolyPitchVoiceCallbacks | null = null;
   private inputChannel: 1 | 2 = 1;
   private echoCancellation = true;
+  private voiceSensitivity = 5;
   private expectedPitchClassMask = 0;
   private diagConnectRecorded = false;
   private operation: Promise<void> = Promise.resolve();
@@ -160,14 +160,22 @@ export class PolyPitchVoiceInput {
     });
   }
 
+  setSensitivity(level: number): void {
+    const clamped = Math.max(1, Math.min(10, Math.round(level)));
+    this.voiceSensitivity = clamped;
+    this.worker?.postMessage({ type: 'setSensitivity', level: clamped });
+  }
+
   async connect(
     callbacks: PolyPitchVoiceCallbacks,
     deviceId?: string,
     echoCancellation = true,
     inputChannel: 1 | 2 = 1,
+    voiceSensitivity = 5,
   ): Promise<boolean> {
     const sessionId = this.sessionId + 1;
     this.sessionId = sessionId;
+    this.voiceSensitivity = Math.max(1, Math.min(10, Math.round(voiceSensitivity)));
     return this.enqueue(() => this.connectSession(
       sessionId,
       callbacks,
@@ -391,6 +399,7 @@ export class PolyPitchVoiceInput {
         generationId: owned.generationId,
         diagnosticsEnabled,
         expectedPitchClassMask: this.expectedPitchClassMask,
+        voiceSensitivity: this.voiceSensitivity,
       });
       try {
         await readyWait;
@@ -555,12 +564,14 @@ export class PolyPitchVoiceInput {
     if (this.diagConnectRecorded) return;
     if (!pitchDiagnosticRecording.hasRecording && !pitchDiagnosticRecording.enabled) return;
     this.diagConnectRecorded = true;
+    const scaledOnset = scalePolyOnsetForSensitivity(this.voiceSensitivity);
     pitchDiagnosticRecording.record('polyConnect', {
       engine: ENGINE,
       echoCancellation: this.echoCancellation,
       inputChannel: this.inputChannel,
-      thresholds: PITCH_PLEASE_PIANO_THRESHOLDS,
-      onsetConfig: DEFAULT_POLY_ONSET_CONFIG,
+      voiceSensitivity: this.voiceSensitivity,
+      thresholds: scaledOnset.thresholds,
+      onsetConfig: scaledOnset.config,
       kernel: this.readyKernel,
       sampleRate: this.readySampleRate,
     });

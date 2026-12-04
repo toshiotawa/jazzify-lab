@@ -31,6 +31,13 @@ final class PitchPleaseVoiceEngine: NSObject {
     private var sessionOperation: Task<Void, Never>?
     private var webDelegate: VoiceWebDelegate?
     private var keepKernelWarm = false
+    private var configuredMicSensitivity = NoteInputPreferences.micSensitivity
+
+    func setMicSensitivity(_ level: Int) {
+        configuredMicSensitivity = max(1, min(10, level))
+        VoiceSpeakerBleedCoordinator.shared.setMicSensitivity(configuredMicSensitivity)
+        pushPitchThresholdsToWebView()
+    }
 
     func subscribe(_ handler: @escaping (UInt8, UInt8, UInt8) -> Void) -> MIDISubscription {
         let id = UUID()
@@ -50,6 +57,8 @@ final class PitchPleaseVoiceEngine: NSObject {
 
     func start(inputChannel: Int) {
         let channel = inputChannel == 2 ? 2 : 1
+        configuredMicSensitivity = NoteInputPreferences.micSensitivity
+        VoiceSpeakerBleedCoordinator.shared.setMicSensitivity(configuredMicSensitivity)
         if isVoicePipelineReady, configuredInputChannel == channel {
             return
         }
@@ -389,10 +398,18 @@ final class PitchPleaseVoiceEngine: NSObject {
     private func onKernelReady(generation: UInt64) {
         guard generation == sessionGeneration, generation == mountedSessionGeneration else { return }
         isKernelReady = true
+        pushPitchThresholdsToWebView()
         if isNativeCaptureReady {
             isActive = true
             lastError = nil
         }
+    }
+
+    private func pushPitchThresholdsToWebView() {
+        guard let webView else { return }
+        let thresholds = PolyPitchPleaseSensitivity.thresholds(for: configuredMicSensitivity)
+        let script = "window.__jazzifySetPitchThresholds(\(thresholds.on),\(thresholds.off),\(thresholds.strong));"
+        webView.evaluateJavaScript(script, completionHandler: nil)
     }
 
     fileprivate func handleNavigationFailure(_ message: String, sessionGeneration generation: UInt64) {

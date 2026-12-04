@@ -35,6 +35,46 @@ export const DEFAULT_POLY_ONSET_CONFIG: PolyOnsetTrackerConfig = Object.freeze({
   retriggerMinFrames: 3,
 });
 
+const clampThreshold = (value: number, min: number, max: number): number => (
+  Math.max(min, Math.min(max, value))
+);
+
+export interface ScaledPolyOnset {
+  readonly thresholds: PolyOnsetThresholds;
+  readonly config: PolyOnsetTrackerConfig;
+}
+
+/** 感度 1–10。5 が既定（現行の 0.6/0.36 と同じ）。高いほど弱い確率でも ON する。 */
+export const scalePolyOnsetForSensitivity = (
+  sensitivity: number,
+  baseThresholds: PolyOnsetThresholds = PITCH_PLEASE_PIANO_THRESHOLDS,
+  baseConfig: PolyOnsetTrackerConfig = DEFAULT_POLY_ONSET_CONFIG,
+): ScaledPolyOnset => {
+  const level = Math.max(1, Math.min(10, Math.round(sensitivity)));
+  const delta = level - 5;
+  const on = clampThreshold(baseThresholds.on - delta * 0.05, 0.2, 0.95);
+  const off = clampThreshold(baseThresholds.off - delta * 0.032, 0.1, on - 0.01);
+  const expectedOnLevel = clampThreshold(
+    baseConfig.expectedOnLevel - delta * 0.034,
+    off + 0.01,
+    on - 0.01,
+  );
+  const strongDrop = Math.max(0, level - 5) * 0.03;
+  const strongLevel = clampThreshold(
+    baseConfig.strongLevel - strongDrop,
+    expectedOnLevel + 0.01,
+    0.95,
+  );
+  return {
+    thresholds: { on, off },
+    config: {
+      ...baseConfig,
+      expectedOnLevel,
+      strongLevel,
+    },
+  };
+};
+
 export const createPolyMidiMask = (): Uint8Array => new Uint8Array(POLY_MIDI_COUNT);
 
 export const fillLevelsFromPitchPleaseProbs = (

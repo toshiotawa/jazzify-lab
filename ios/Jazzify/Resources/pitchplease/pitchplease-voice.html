@@ -6,9 +6,14 @@ import { loadModel } from './engine/models.js';
 import { resolveKernel } from './engine/kernel-load.js';
 import { KEY_COUNT, LOWEST_MIDI } from './engine/tracker.js';
 
-const ON = 0.6;
-const OFF = 0.36;
-const STRONG = 0.9;
+let ON = 0.6;
+let OFF = 0.36;
+let STRONG = 0.9;
+window.__jazzifySetPitchThresholds = (on, off, strong) => {
+  ON = on;
+  OFF = off;
+  STRONG = strong;
+};
 const SLOW = 2;
 const RELEASE = 5;
 const NEIGHBOR = 2;

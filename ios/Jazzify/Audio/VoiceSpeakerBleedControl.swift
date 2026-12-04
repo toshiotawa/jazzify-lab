@@ -22,10 +22,15 @@ enum VoiceInputAudioPolicy {
     }
 
     /// ヘッドホン時は常に通過するよう十分低い閾値を返す。
-    static func noteOnThresholdDb(hasHeadphones: Bool, effectiveOutputLevel: Float) -> Double {
+    static func noteOnThresholdDb(
+        hasHeadphones: Bool,
+        effectiveOutputLevel: Float,
+        micSensitivity: Int = 5
+    ) -> Double {
         guard !hasHeadphones else { return -120 }
         let level = Double(max(0, min(1, effectiveOutputLevel)))
-        return noteOnThresholdQuietDb + (noteOnThresholdLoudDb - noteOnThresholdQuietDb) * level
+        let base = noteOnThresholdQuietDb + (noteOnThresholdLoudDb - noteOnThresholdQuietDb) * level
+        return base + PolyPitchPleaseSensitivity.speakerNoteOnThresholdRelaxationDb(for: micSensitivity)
     }
 }
 
@@ -90,8 +95,20 @@ final class VoiceSpeakerBleedCoordinator: @unchecked Sendable {
     private var hasHeadphones = true
     private var voiceInputActive = false
     private var effectiveOutputLevel: Float = EarTrainingBattleVolumePreferences.loadPhraseVolume()
+    private var micSensitivity: Int = NoteInputPreferences.micSensitivity
 
     private init() {}
+
+    func setMicSensitivity(_ level: Int) {
+        let clamped = max(1, min(10, level))
+        lock.lock()
+        let changed = micSensitivity != clamped
+        micSensitivity = clamped
+        lock.unlock()
+        if changed {
+            postPolicyChange()
+        }
+    }
 
     func refreshRouteFromSession() {
         let headphones = AudioRouteHelper.hasHeadphoneOutput()
@@ -140,7 +157,8 @@ final class VoiceSpeakerBleedCoordinator: @unchecked Sendable {
             ),
             noteOnThresholdDb: VoiceInputAudioPolicy.noteOnThresholdDb(
                 hasHeadphones: hasHeadphones,
-                effectiveOutputLevel: effectiveOutputLevel
+                effectiveOutputLevel: effectiveOutputLevel,
+                micSensitivity: micSensitivity
             )
         )
     }
@@ -159,7 +177,8 @@ final class VoiceSpeakerBleedCoordinator: @unchecked Sendable {
             hasHeadphones: hasHeadphones,
             thresholdDb: VoiceInputAudioPolicy.noteOnThresholdDb(
                 hasHeadphones: hasHeadphones,
-                effectiveOutputLevel: effectiveOutputLevel
+                effectiveOutputLevel: effectiveOutputLevel,
+                micSensitivity: micSensitivity
             )
         )
     }

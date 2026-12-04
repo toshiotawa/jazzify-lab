@@ -8,8 +8,11 @@ import {
   createPolyOnsetTracker,
   fillLevelsFromPitchPleaseProbs,
   resetPolyOnsetTracker,
+  scalePolyOnsetForSensitivity,
   snapshotPolyLevelsForDiagnostics,
   stepPolyOnsetTracker,
+  type PolyOnsetThresholds,
+  type PolyOnsetTrackerConfig,
 } from '@/utils/pitchInput/polyPitchActiveSet';
 import {
   initPolyPitchWorkerEngine,
@@ -42,6 +45,12 @@ interface WorkerInitMessage {
   generationId: number;
   diagnosticsEnabled?: boolean;
   expectedPitchClassMask?: number;
+  voiceSensitivity?: number;
+}
+
+interface WorkerSetSensitivityMessage {
+  type: 'setSensitivity';
+  level: number;
 }
 
 interface WorkerSetMaskMessage {
@@ -62,6 +71,7 @@ type WorkerInbound =
   | WorkerInitMessage
   | WorkerSetMaskMessage
   | WorkerSetDiagnosticsMessage
+  | WorkerSetSensitivityMessage
   | WorkerConnectPortMessage;
 
 interface NoteEventMessage {
@@ -104,6 +114,15 @@ let lastSourceEndSample = 0;
 const tracker = createPolyOnsetTracker();
 const levels = new Float32Array(128);
 const chunkQueue = new PitchChunkQueue(POLY_PITCH_QUEUE_LIMIT_MS);
+
+let polyThresholds: PolyOnsetThresholds = PITCH_PLEASE_PIANO_THRESHOLDS;
+let polyOnsetConfig: PolyOnsetTrackerConfig = DEFAULT_POLY_ONSET_CONFIG;
+
+const applyVoiceSensitivity = (level: number): void => {
+  const scaled = scalePolyOnsetForSensitivity(level);
+  polyThresholds = scaled.thresholds;
+  polyOnsetConfig = scaled.config;
+};
 
 const post = (message: WorkerOutbound): void => {
   self.postMessage(message);
@@ -154,8 +173,8 @@ const emitPolyNotes = (audioContextTime: number): void => {
   stepPolyOnsetTracker(
     tracker,
     levels,
-    PITCH_PLEASE_PIANO_THRESHOLDS,
-    DEFAULT_POLY_ONSET_CONFIG,
+    polyThresholds,
+    polyOnsetConfig,
     (midi) => {
       post({
         type: 'noteOn',
@@ -281,10 +300,16 @@ self.onmessage = async (event: MessageEvent<WorkerInbound>) => {
       return;
     }
 
+    if (data.type === 'setSensitivity') {
+      applyVoiceSensitivity(data.level);
+      return;
+    }
+
     if (data.type === 'init') {
       generationId = data.generationId;
       expectedPitchClassMask = data.expectedPitchClassMask ?? 0;
       diagnosticsEnabled = data.diagnosticsEnabled ?? false;
+      applyVoiceSensitivity(data.voiceSensitivity ?? 5);
       resetPolyOnsetTracker(tracker);
       levels.fill(0);
       lastSourceEndSample = 0;

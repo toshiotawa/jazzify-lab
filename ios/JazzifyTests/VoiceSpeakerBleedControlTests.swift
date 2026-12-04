@@ -37,8 +37,16 @@ final class VoiceSpeakerBleedControlTests: XCTestCase {
     }
 
     func testNoteOnThresholdScalesWithOutputLevel() {
-        let quiet = VoiceInputAudioPolicy.noteOnThresholdDb(hasHeadphones: false, effectiveOutputLevel: 0)
-        let loud = VoiceInputAudioPolicy.noteOnThresholdDb(hasHeadphones: false, effectiveOutputLevel: 1)
+        let quiet = VoiceInputAudioPolicy.noteOnThresholdDb(
+            hasHeadphones: false,
+            effectiveOutputLevel: 0,
+            micSensitivity: 5
+        )
+        let loud = VoiceInputAudioPolicy.noteOnThresholdDb(
+            hasHeadphones: false,
+            effectiveOutputLevel: 1,
+            micSensitivity: 5
+        )
         XCTAssertLessThan(quiet, loud)
         XCTAssertEqual(quiet, -34, accuracy: 0.01)
         XCTAssertEqual(loud, -26, accuracy: 0.01)

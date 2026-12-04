@@ -216,6 +216,7 @@ struct DefenseTutorialInputPanelView: View {
                     let level = Int(newValue.rounded())
                     NoteInputPreferences.micSensitivity = level
                     PitchInputEngine.shared.setSensitivity(level)
+                    PitchPleaseVoiceEngine.shared.setMicSensitivity(level)
                 }
             Text(isEnglishCopy
                  ? "Recommended: 5. Higher values detect quieter and less certain pitches more easily. Lower if notes are picked up too often."

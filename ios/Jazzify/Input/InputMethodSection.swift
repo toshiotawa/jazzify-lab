@@ -19,6 +19,7 @@ struct InputMethodSection: View {
     @State private var engineActive = false
     @State private var monitorTimer: Timer?
     @State private var midiVolume = Double(NoteInputPreferences.midiVolume)
+    @State private var micSensitivity = Double(NoteInputPreferences.micSensitivity)
     @State private var isScreenCaptured = UIScreen.main.isCaptured
 
     var body: some View {
@@ -72,6 +73,7 @@ struct InputMethodSection: View {
         .onAppear {
             inputMethod = NoteInputPreferences.inputMethod
             midiVolume = Double(NoteInputPreferences.midiVolume)
+            micSensitivity = Double(NoteInputPreferences.micSensitivity)
             permission = PitchInputEngine.microphonePermission
             isScreenCaptured = UIScreen.main.isCaptured
             refreshHeadphoneState()
@@ -231,6 +233,28 @@ struct InputMethodSection: View {
             #endif
         }
 
+        VStack(alignment: .leading, spacing: 4) {
+            Text(
+                isEnglishCopy
+                    ? "Recognition sensitivity: \(Int(micSensitivity))"
+                    : "認識感度: \(Int(micSensitivity))"
+            )
+            .font(.caption)
+            Slider(value: $micSensitivity, in: 1...10, step: 1)
+                .onChange(of: micSensitivity) { newValue in
+                    let level = Int(newValue.rounded())
+                    NoteInputPreferences.micSensitivity = level
+                    PitchPleaseVoiceEngine.shared.setMicSensitivity(level)
+                    PitchInputEngine.shared.setSensitivity(level)
+                }
+            Text(
+                isEnglishCopy
+                    ? "Higher values detect quieter notes. Too high may pick up noise."
+                    : "高いほど小さな音でも反応します。上げすぎると雑音を拾います。"
+            )
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+        }
     }
 
     private func refreshHeadphoneState() {

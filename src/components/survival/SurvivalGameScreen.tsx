@@ -1625,13 +1625,18 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
         onNoteOff: (note) => {
           pixiRendererRef.current?.highlightKey(note, false);
         },
-      }, deviceId, latest.voiceEchoCancellation ?? true, latest.voiceInputChannel ?? 1);
+      }, deviceId, latest.voiceEchoCancellation ?? true, latest.voiceInputChannel ?? 1, latest.voiceSensitivity ?? 5);
     };
     void initVoiceInput();
     return () => {
       cancelled = true;
     };
   }, [settings.inputMethod, settings.selectedAudioDevice, settings.voiceEchoCancellation, settings.voiceInputChannel, survivalMidi]);
+
+  useEffect(() => {
+    if (survivalMidi || settings.inputMethod !== 'voice') return;
+    voiceControllerRef.current?.setSensitivity(settings.voiceSensitivity ?? 5);
+  }, [settings.inputMethod, settings.voiceSensitivity, survivalMidi]);
 
   useEffect(() => {
     return () => {

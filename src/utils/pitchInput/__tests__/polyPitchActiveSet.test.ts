@@ -5,6 +5,7 @@ import {
   createPolyOnsetTracker,
   releasePolyMidiMask,
   resetPolyOnsetTracker,
+  scalePolyOnsetForSensitivity,
   stepPolyOnsetTracker,
 } from '../polyPitchActiveSet';
 
@@ -30,6 +31,47 @@ describe('releasePolyMidiMask', () => {
 });
 
 const PITCH_PLEASE_PIANO_THR = { on: 0.6, off: 0.36 };
+
+describe('scalePolyOnsetForSensitivity', () => {
+  it('感度 5 は既定閾値のまま', () => {
+    const scaled = scalePolyOnsetForSensitivity(5);
+    expect(scaled.thresholds.on).toBeCloseTo(0.6, 5);
+    expect(scaled.thresholds.off).toBeCloseTo(0.36, 5);
+    expect(scaled.config.expectedOnLevel).toBeCloseTo(0.45, 5);
+    expect(scaled.config.strongLevel).toBeCloseTo(0.9, 5);
+  });
+
+  it('感度 1 / 10 の代表値と順序を保つ', () => {
+    const low = scalePolyOnsetForSensitivity(1);
+    const high = scalePolyOnsetForSensitivity(10);
+    expect(low.thresholds.on).toBeCloseTo(0.8, 5);
+    expect(low.thresholds.off).toBeCloseTo(0.488, 3);
+    expect(high.thresholds.on).toBeCloseTo(0.35, 5);
+    expect(high.thresholds.off).toBeCloseTo(0.2, 5);
+    expect(high.config.expectedOnLevel).toBeCloseTo(0.28, 5);
+    expect(high.config.strongLevel).toBeCloseTo(0.75, 5);
+    for (const scaled of [low, high]) {
+      expect(scaled.thresholds.off).toBeLessThan(scaled.config.expectedOnLevel);
+      expect(scaled.config.expectedOnLevel).toBeLessThan(scaled.thresholds.on);
+      expect(scaled.thresholds.on).toBeLessThan(scaled.config.strongLevel);
+    }
+  });
+
+  it('弱い確率 0.4 は感度 10 だけ ON する', () => {
+    const runOnce = (sensitivity: number): boolean => {
+      const { thresholds, config } = scalePolyOnsetForSensitivity(sensitivity);
+      const tracker = createPolyOnsetTracker();
+      const on = vi.fn();
+      const levels = stubLevels([[60, 0.4]]);
+      for (let i = 0; i < config.slowConfirmFrames; i += 1) {
+        stepPolyOnsetTracker(tracker, levels, thresholds, config, on, vi.fn(), 0);
+      }
+      return on.mock.calls.length > 0;
+    };
+    expect(runOnce(5)).toBe(false);
+    expect(runOnce(10)).toBe(true);
+  });
+});
 
 describe('stepPolyOnsetTracker', () => {
   const step = (
