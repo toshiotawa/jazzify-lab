@@ -1,20 +1,12 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { getLandingCopy } from '@/components/landing/landingCopy';
 import PublicPageHelmet from '@/components/seo/PublicPageHelmet';
 import { LpHeader } from '@/components/landing/sections/LpHeader';
 import { LpHero } from '@/components/landing/sections/LpHero';
-import { LpPromoVideo } from '@/components/landing/sections/LpPromoVideo';
-import { LpDemoPlaceholder } from '@/components/landing/sections/LpDemoPlaceholder';
 import { LpPain } from '@/components/landing/sections/LpPain';
-import { LpFirstGoal } from '@/components/landing/sections/LpFirstGoal';
 import { LpSolution } from '@/components/landing/sections/LpSolution';
-import { LpBeforeAfter } from '@/components/landing/sections/LpBeforeAfter';
 import { LpDeveloper } from '@/components/landing/sections/LpDeveloper';
-import { LpLearnContent } from '@/components/landing/sections/LpLearnContent';
-import { LpModes } from '@/components/landing/sections/LpModes';
-import { LpFit } from '@/components/landing/sections/LpFit';
-import { LpGettingStarted } from '@/components/landing/sections/LpGettingStarted';
 import { LpPricing } from '@/components/landing/sections/LpPricing';
 import { LpFaq } from '@/components/landing/sections/LpFaq';
 import { LpFinalCta } from '@/components/landing/sections/LpFinalCta';
@@ -22,41 +14,10 @@ import { LpFooter } from '@/components/landing/sections/LpFooter';
 
 import '@/landing.css';
 
-type LpDemoComponent = React.ComponentType<{ autoOpenOnMount?: boolean }>;
-
-const DemoUnavailable: React.FC = () => {
-  const copy = getLandingCopy(shouldUseEnglishCopy());
-  return (
-    <section className="py-16">
-      <div className="lp-container">
-        <div className="lp-card p-8 text-center" style={{ color: 'var(--lp-ink-muted)' }}>
-          {copy.demo.lazyPlaceholder}
-        </div>
-      </div>
-    </section>
-  );
-};
-
 const LandingPage: React.FC = () => {
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const [shouldRenderDemo, setShouldRenderDemo] = useState(false);
-  const [LpDemoComponent, setLpDemoComponent] = useState<LpDemoComponent | null>(null);
   const isEnglishLanding = shouldUseEnglishCopy();
   const copy = getLandingCopy(isEnglishLanding);
-
-  const activateDemo = useCallback(() => {
-    setShouldRenderDemo(true);
-    if (LpDemoComponent) {
-      return;
-    }
-    void import(/* @vite-ignore */ '@/components/landing/sections/LpDemo')
-      .then((module) => {
-        setLpDemoComponent(() => module.LpDemo);
-      })
-      .catch(() => {
-        setLpDemoComponent(() => DemoUnavailable);
-      });
-  }, [LpDemoComponent]);
 
   useEffect(() => {
     const scrollRoot = scrollRef.current;
@@ -95,7 +56,7 @@ const LandingPage: React.FC = () => {
       mutationObserver.disconnect();
       animateObserver.disconnect();
     };
-  }, [shouldRenderDemo]);
+  }, []);
 
   return (
     <div className="lp-root flex h-screen flex-col overflow-hidden">
@@ -103,36 +64,15 @@ const LandingPage: React.FC = () => {
         title={copy.seo.title}
         description={copy.seo.description}
         htmlLang={isEnglishLanding ? 'en' : 'ja'}
+        ogImage={isEnglishLanding ? 'https://en.jazzify.jp/coaching-examples/plan-en.webp' : 'https://jazzify.jp/coaching-examples/plan-ja.webp'}
       />
 
       <div className="relative flex-1 overflow-y-auto overflow-x-hidden" ref={scrollRef} style={{ background: 'var(--lp-bg)' }}>
         <LpHeader />
         <LpHero />
-        <LpPromoVideo />
-
-        <div id="demo" className="scroll-mt-20 lp-dark" style={{ background: 'var(--lp-night-2)' }}>
-          {shouldRenderDemo ? (
-            LpDemoComponent ? (
-              <LpDemoComponent autoOpenOnMount />
-            ) : (
-              <section className="py-20 text-center" style={{ color: 'var(--lp-ink-muted)' }}>
-                {copy.demo.loading}
-              </section>
-            )
-          ) : (
-            <LpDemoPlaceholder onActivate={activateDemo} />
-          )}
-        </div>
-
         <LpPain />
-        <LpFirstGoal />
         <LpSolution />
-        <LpBeforeAfter />
         <LpDeveloper />
-        <LpLearnContent />
-        <LpModes />
-        <LpFit />
-        <LpGettingStarted />
         <LpPricing />
         <LpFaq />
         <LpFinalCta />

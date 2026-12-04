@@ -40,7 +40,7 @@ const CoachingInfoPage: React.FC = () => {
   const canStartCoaching = billingPayload?.can_start_coaching === true;
   const inAppBrowserOnly = isIOSWebView();
   const showWebCheckout =
-    coachingCheckoutFlagEnabled && !inAppBrowserOnly && canStartCoaching;
+    coachingCheckoutFlagEnabled && menuVisible && !inAppBrowserOnly && canStartCoaching;
 
   useEffect(() => {
     if (!open || !profile?.id) {
@@ -80,7 +80,7 @@ const CoachingInfoPage: React.FC = () => {
     }
   }, [open]);
 
-  if (!open || !menuVisible || !redirectChecked) {
+  if (!open || !redirectChecked) {
     return null;
   }
 
@@ -122,6 +122,10 @@ const CoachingInfoPage: React.FC = () => {
           </p>
           <p className="text-sm text-gray-400">{priceHint}</p>
 
+          {!menuVisible ? (
+            <p className="text-sm text-gray-400">{isEnglishCopy ? 'Coaching applications are not open yet.' : 'コーチングの申し込みは現在準備中です。'}</p>
+          ) : null}
+
           {!isPremiumMember ? (
             <div className="rounded-lg border border-amber-500/40 bg-amber-950/30 p-4 space-y-3">
               <p className="text-sm text-amber-100">
@@ -129,7 +133,7 @@ const CoachingInfoPage: React.FC = () => {
                   ? 'Coaching requires an active paid Premium membership. Start or upgrade to Premium first.'
                   : 'コーチングのお申し込みには、有料 Premium 会員登録が必要です。'}
               </p>
-              {isPremiumMember && !canStartCoaching ? (
+              {!canStartCoaching ? (
                 <p className="text-xs text-amber-200/90">
                   {isEnglishCopy
                     ? 'If you are on a free trial, you can apply for coaching after your paid Premium subscription starts.'
@@ -146,6 +150,10 @@ const CoachingInfoPage: React.FC = () => {
                 {isEnglishCopy ? 'Get Premium' : 'Premium を購入する'}
               </button>
             </div>
+          ) : null}
+
+          {menuVisible && isPremiumMember && !canStartCoaching ? (
+            <p className="text-sm text-amber-200">{isEnglishCopy ? 'Coaching is available after your paid Premium subscription starts, subject to eligibility.' : 'お申し込みには有料 Premium への移行と対象条件の確認が必要です。'}</p>
           ) : null}
 
           {inAppBrowserOnly ? null : showWebCheckout ? (

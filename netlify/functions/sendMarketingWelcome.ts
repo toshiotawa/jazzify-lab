@@ -8,6 +8,7 @@ import type { Handler } from '@netlify/functions';
 import { authenticateRequest } from './lib/lemonNetlifyCommon';
 import {
   claimAndSendMarketingEmail,
+  getMarketingEmailResumeAt,
   resolveMarketingLocale,
   resolveMarketingPlatform,
 } from './lib/marketingEmailDelivery';
@@ -25,6 +26,10 @@ export const handler: Handler = async (event) => {
   }
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, headers, body: JSON.stringify({ error: 'Method not allowed' }) };
+  }
+
+  if (!getMarketingEmailResumeAt()) {
+    return { statusCode: 200, headers, body: JSON.stringify({ result: 'paused' }) };
   }
 
   const auth = await authenticateRequest(event.headers.authorization);

@@ -56,7 +56,7 @@ export const LpHeader: React.FC = () => {
           >
             {copy.header.login}
           </Link>
-          <Link to="/signup" className="lp-btn-gold px-4 py-2 text-sm">
+          <Link to="/coaching" className="lp-btn-gold px-4 py-2 text-sm">
             {copy.header.signup}
           </Link>
         </div>

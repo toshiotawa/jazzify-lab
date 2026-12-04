@@ -16,7 +16,13 @@ import {
   type MarketingEmailPlatform,
 } from './marketingEmails';
 
-export const MARKETING_EMAIL_RELEASE_CUTOFF = '2026-07-05T00:00:00Z';
+/** Both settings are required. The timestamp is the beginning of a new consent cohort. */
+export const getMarketingEmailResumeAt = (): string | null => {
+  const value = process.env.MARKETING_EMAIL_RESUME_AT;
+  if (process.env.MARKETING_EMAIL_ENABLED !== 'true' || !value || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(value)) return null;
+  const time = Date.parse(value);
+  return Number.isFinite(time) && time <= Date.now() ? new Date(time).toISOString() : null;
+};
 
 const SITE_BASE_URL = 'https://jazzify.jp';
 const REPLY_TO = 'toshiotawa@me.com';
@@ -66,7 +72,7 @@ export interface MarketingEmailRecipient {
   platform: MarketingEmailPlatform;
 }
 
-export type MarketingSendResult = 'sent' | 'already_sent' | 'send_failed' | 'not_configured';
+export type MarketingSendResult = 'sent' | 'already_sent' | 'send_failed' | 'not_configured' | 'paused' | 'not_eligible';
 
 /**
  * 送信ログをclaim（insert）してからResendで送る。
@@ -77,6 +83,18 @@ export const claimAndSendMarketingEmail = async (
   key: MarketingEmailKey,
   recipient: MarketingEmailRecipient,
 ): Promise<MarketingSendResult> => {
+  const resumeAt = getMarketingEmailResumeAt();
+  if (!resumeAt) return 'paused';
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('marketing_email_opt_in, marketing_email_opt_in_at')
+    .eq('id', recipient.userId)
+    .maybeSingle();
+  if (profileError || !profile?.marketing_email_opt_in ||
+      !profile.marketing_email_opt_in_at ||
+      Date.parse(profile.marketing_email_opt_in_at) < Date.parse(resumeAt) ||
+      Date.parse(profile.marketing_email_opt_in_at) > Date.now() ||
+      !Number.isFinite(Date.parse(profile.marketing_email_opt_in_at))) return 'not_eligible';
   const resendApiKey = process.env.RESEND_API_KEY;
   const unsubscribeUrl = buildUnsubscribeUrl(recipient.userId);
   if (!resendApiKey || !unsubscribeUrl) {

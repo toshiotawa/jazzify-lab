@@ -3,14 +3,14 @@ import Foundation
 /// メルマガ許諾チェックボックスの表示文言・同意証跡。
 /// Web版 `src/utils/marketingEmailOptIn.ts` と内容を揃える。
 enum MarketingEmailOptIn {
-    static let labelJa = "無料PDF「Bluesy Licks 5選」と、Jazzifyからの練習ヒント・お知らせをメールで受け取る"
-    static let labelEn = "Get the free \"5 Bluesy Licks\" PDF plus Jazzify practice tips and updates by email"
+    static let labelJa = "Jazzifyの使い方や練習のヒントをメールで受け取る（現在受付停止中）"
+    static let labelEn = "Get Jazzify guides and practice tips by email (currently paused)"
 
     /// バナー・登録フォーム共通の説明（チェックボックス専用の注記は含まない）
     static let descriptionJa =
-        "登録後、特典PDFに加え、練習のヒントやサービスに関するお知らせをお送りします。※いつでも配信停止できます。"
+        "メール配信と新規受付を一時停止しています。"
     static let descriptionEn =
-        "After signing up, we'll email you the PDF, practice tips, and product updates. Unsubscribe anytime."
+        "Email delivery and new subscriptions are currently paused."
 
     /// 登録時チェックボックス専用。バナーには出さない
     static let signupNoteJa = "チェックしなくても無料登録できます。"

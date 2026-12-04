@@ -4,6 +4,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useToast } from '@/stores/toastStore';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { useGeoStore } from '@/stores/geoStore';
+import { safeAuthRedirect } from '@/utils/authRedirect';
 import { navigateToDashboardPath } from '@/utils/appNavigation';
 import { trackEvent } from '@/utils/analytics/ga';
 
@@ -19,7 +20,7 @@ const VerifyOtpPage: React.FC = () => {
   const [otpCode, setOtpCode] = useState('');
 
   const searchParams = new URLSearchParams(location.search);
-  const redirect = searchParams.get('redirect') || '';
+  const redirect = safeAuthRedirect(searchParams.get('redirect'));
   const authMode = searchParams.get('mode') === 'signup' ? 'signup' : 'login';
 
   useEffect(() => {

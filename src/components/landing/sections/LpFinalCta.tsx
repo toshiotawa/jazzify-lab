@@ -3,10 +3,6 @@ import { Link } from 'react-router-dom';
 import { getLandingCopy } from '@/components/landing/landingCopy';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 
-const scrollToDemo = (): void => {
-  document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-};
-
 export const LpFinalCta: React.FC = () => {
   const copy = getLandingCopy(shouldUseEnglishCopy());
 
@@ -32,17 +28,9 @@ export const LpFinalCta: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap justify-center gap-4 mt-10">
-          <Link to="/signup" className="lp-btn-gold px-10 py-5 text-lg">
+          <Link to="/coaching" className="lp-btn-gold px-10 py-5 text-lg">
             {copy.finalCta.cta}
           </Link>
-          <button
-            type="button"
-            className="lp-btn-outline px-8 py-4"
-            aria-label={copy.hero.demoCta}
-            onClick={scrollToDemo}
-          >
-            {copy.hero.demoCta}
-          </button>
         </div>
 
         <p

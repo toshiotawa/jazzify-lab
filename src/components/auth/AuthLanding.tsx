@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useAuthStore } from '@/stores/authStore';
 import { useToast, handleApiError } from '@/stores/toastStore';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { safeAuthRedirect } from '@/utils/authRedirect';
 import { navigateToDashboardPath } from '@/utils/appNavigation';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { useGeoStore } from '@/stores/geoStore';
@@ -53,9 +54,9 @@ const AuthLanding: React.FC<AuthLandingProps> = ({ mode }) => {
   // ログイン画面にいるときは、既にログイン済みならダッシュボードへ即リダイレクト
   useEffect(() => {
     if (mode === 'login' && user) {
-      navigate(navigateToDashboardPath(), { replace: true });
+      navigate(safeAuthRedirect(new URLSearchParams(location.search).get('redirect')) || navigateToDashboardPath(), { replace: true });
     }
-  }, [mode, user, navigate]);
+  }, [mode, user, navigate, location.search]);
 
   // 地理情報の事前取得や国のローカル保存は行わない
 
@@ -75,7 +76,7 @@ const AuthLanding: React.FC<AuthLandingProps> = ({ mode }) => {
       try {
         await signInWithPassword(email.toLowerCase().trim(), password);
         const currentParams = new URLSearchParams(location.search);
-        const redirect = currentParams.get('redirect') || '';
+        const redirect = safeAuthRedirect(currentParams.get('redirect'));
         navigate(redirect || navigateToDashboardPath(), { replace: true });
       } catch (err) {
         toast.error(handleApiError(err, isEnglishCopy ? 'Login' : 'ログイン'));
@@ -96,7 +97,7 @@ const AuthLanding: React.FC<AuthLandingProps> = ({ mode }) => {
         });
 
       const currentParams = new URLSearchParams(location.search);
-      const redirect = currentParams.get('redirect') || '';
+      const redirect = safeAuthRedirect(currentParams.get('redirect'));
       const params = new URLSearchParams({ email, mode });
       if (redirect) params.set('redirect', redirect);
 
@@ -150,7 +151,7 @@ const AuthLanding: React.FC<AuthLandingProps> = ({ mode }) => {
                 role="tab"
                 aria-selected={mode === 'signup'}
                 className={`tab ${mode === 'signup' ? 'tab-active' : ''}`}
-                onClick={() => navigate('/signup')}
+                onClick={() => navigate(`/signup${location.search}`)}
               >
                 {tabSignupLabel}
               </button>
@@ -158,7 +159,7 @@ const AuthLanding: React.FC<AuthLandingProps> = ({ mode }) => {
                 role="tab"
                 aria-selected={mode === 'login'}
                 className={`tab ${mode === 'login' ? 'tab-active' : ''}`}
-                onClick={() => navigate('/login')}
+                onClick={() => navigate(`/login${location.search}`)}
               >
                 {tabLoginLabel}
               </button>
