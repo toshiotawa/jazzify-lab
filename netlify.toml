@@ -11,6 +11,12 @@
   # backup_data.sql / backup-database.js はビルドに含まれないが secrets scan の誤検知対象
   SECRETS_SCAN_OMIT_PATHS = "backup_data.sql,scripts/backup-database.js"
 
+# 海外 USD Premium → Stripe Managed Payments（日本 JPY / Lemon フォールバックは別フラグ）
+[context.production.environment]
+  VITE_ENABLE_STRIPE_GLOBAL_PREMIUM_CHECKOUT = "true"
+  STRIPE_ENABLE_GLOBAL_PREMIUM_CHECKOUT = "true"
+  STRIPE_BILLING_PORTAL_CONFIGURATION_ID = "bpc_1UiuT8A1EYnM1hyVdfaggwOu"
+
 # ステージングブランチ用の設定
 [context.stg]
   command = "(npm ci --no-audit --no-fund || (sleep 10 && npm ci --no-audit --no-fund)) && npm run subset-lp-fonts && npm run build"

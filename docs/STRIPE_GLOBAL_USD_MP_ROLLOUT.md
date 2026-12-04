@@ -32,13 +32,11 @@
 8. Lemon 加入済みテストユーザーは 409。Lemon の rank / subscription は不変。
 9. iOS は StoreKit のまま。Customer Portal はテスト用 `bpc_` configuration で支払い方法変更ができること。
 
-## マージ後の本番 Netlify 環境変数
+## 本番 Netlify 環境変数
 
-ユーザー OK 後に設定し、**再ビルド**する（`VITE_` はビルド時埋め込み）。
+本番のグローバル Stripe フラグと Portal configuration ID は [`netlify.toml`](../netlify.toml) の `[context.production.environment]` に設定済み（本番デプロイで再ビルドが走れば反映）。
 
-- `VITE_ENABLE_STRIPE_GLOBAL_PREMIUM_CHECKOUT=true`
-- `STRIPE_ENABLE_GLOBAL_PREMIUM_CHECKOUT=true`
-- `STRIPE_BILLING_PORTAL_CONFIGURATION_ID=bpc_1UiuT8A1EYnM1hyVdfaggwOu`
+ロールバック時は同ブロックを削除または `false` に戻し再デプロイする。
 
 変更しない: `VITE_ENABLE_STRIPE_PREMIUM_CHECKOUT`、`STRIPE_ENABLE_PREMIUM_CHECKOUT`、`STRIPE_JPY_AUTOMATIC_TAX`、`VITE_ENABLE_STRIPE_COACHING_CHECKOUT`（オフのまま）、本番 Webhook エンドポイントと API バージョン、`STRIPE_SECRET_KEY`。
 
