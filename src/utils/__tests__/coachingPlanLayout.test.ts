@@ -58,9 +58,9 @@ describe('coachingPlanLayout', () => {
   });
 
   it('switches practice section heading for today vs other day', () => {
-    expect(coachingPracticeSectionHeading('2026-12-04', '2026-12-04', false)).toBe('今日の練習');
-    expect(coachingPracticeSectionHeading('2026-12-03', '2026-12-04', false)).toBe('この日の練習');
-    expect(coachingPracticeSectionHeading('2026-12-04', '2026-12-04', true)).toBe("Today's practice");
+    expect(coachingPracticeSectionHeading(true, false)).toBe('今日の練習');
+    expect(coachingPracticeSectionHeading(false, false)).toBe('この日の練習');
+    expect(coachingPracticeSectionHeading(true, true)).toBe("Today's practice");
   });
 
   it('summarizes task completion counts', () => {

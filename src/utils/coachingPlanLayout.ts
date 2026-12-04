@@ -131,11 +131,10 @@ export const coachingTodayDayId = (
 };
 
 export const coachingPracticeSectionHeading = (
-  selectedScheduledDate: string,
-  userTodayIso: string,
+  isCurrentLesson: boolean,
   isEnglishCopy: boolean,
 ): string => {
-  if (selectedScheduledDate === userTodayIso) {
+  if (isCurrentLesson) {
     return isEnglishCopy ? "Today's practice" : '今日の練習';
   }
   return isEnglishCopy ? "This day's practice" : 'この日の練習';

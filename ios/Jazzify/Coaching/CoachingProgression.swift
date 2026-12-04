@@ -60,19 +60,16 @@ enum CoachingProgression {
         scheduledDate == userTodayIso && isCompleted
     }
 
+    /// 開いたときに出す日。未完了のうちいちばん若い日（完了数+1）。全部完了なら最後の日。
     static func defaultFocusDayId(
         days: [CoachingDayProgressInput],
-        userTodayIso: String
+        userTodayIso _: String
     ) -> UUID? {
         let sorted = days.sorted { $0.dayNumber < $1.dayNumber }
-        var deepestAvailable: CoachingDayProgressInput?
-        for day in sorted {
-            let state = dayAccessState(day: day, days: sorted, userTodayIso: userTodayIso)
-            if state == .available {
-                deepestAvailable = day
-            }
+        if let firstIncomplete = sorted.first(where: { !$0.isCompleted }) {
+            return firstIncomplete.id
         }
-        return deepestAvailable?.id ?? sorted.first?.id
+        return sorted.last?.id
     }
 
     static func slideStatus(

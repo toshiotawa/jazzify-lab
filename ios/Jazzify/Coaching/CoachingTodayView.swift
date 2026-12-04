@@ -127,6 +127,7 @@ struct CoachingTodayView: View {
                     userTodayIso: userTodayIso,
                     expandedCycleIds: $expandedCycleIds,
                     selectedDayId: selectedDayId,
+                    currentLessonDayId: todayFocusDayId,
                     locale: locale,
                     onSelectDay: { dayId in
                         selectedDayId = dayId
@@ -216,7 +217,7 @@ struct CoachingTodayView: View {
 
     @ViewBuilder
     private func dayPracticeContent(_ day: CoachingDayRow) -> some View {
-        let isViewingToday = day.scheduledDate == userTodayIso
+        let isViewingToday = day.id == todayFocusDayId
         let practiceTitle = isViewingToday
             ? (locale == .ja ? "今日の練習" : "Today's practice")
             : (locale == .ja ? "この日の練習" : "This day's practice")

@@ -6,6 +6,7 @@ struct CoachingBlockScheduleView: View {
     let userTodayIso: String
   @Binding var expandedCycleIds: Set<UUID>
     let selectedDayId: UUID?
+    let currentLessonDayId: UUID?
     let locale: AppLocale
     let onSelectDay: (UUID) -> Void
 
@@ -86,7 +87,7 @@ struct CoachingBlockScheduleView: View {
 
             if isOpen {
                 Divider().overlay(Color.white.opacity(0.08))
-                dayGrid(slots: slots)
+                dayGrid(slots: slots, currentLessonDayId: currentLessonDayId)
                     .padding(12)
             }
         }
@@ -99,7 +100,7 @@ struct CoachingBlockScheduleView: View {
     }
 
     @ViewBuilder
-    private func dayGrid(slots: [CoachingBlockDaySlot]) -> some View {
+    private func dayGrid(slots: [CoachingBlockDaySlot], currentLessonDayId: UUID?) -> some View {
         let note = CoachingPlanLayout.unpublishedNote(slots: slots)
         VStack(alignment: .leading, spacing: 10) {
             HStack {
@@ -113,7 +114,7 @@ struct CoachingBlockScheduleView: View {
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 7), spacing: 6) {
                 ForEach(slots, id: \.dayNumber) { slot in
-                    dayCell(slot: slot)
+                    dayCell(slot: slot, currentLessonDayId: currentLessonDayId)
                 }
             }
             if let note {
@@ -138,9 +139,10 @@ struct CoachingBlockScheduleView: View {
     }
 
     @ViewBuilder
-    private func dayCell(slot: CoachingBlockDaySlot) -> some View {
+    private func dayCell(slot: CoachingBlockDaySlot, currentLessonDayId: UUID?) -> some View {
+        let isCurrentLesson = slot.dayId != nil && slot.dayId == currentLessonDayId
         let canSelect = slot.dayId != nil
-            && (slot.slotState == .available || slot.slotState == .completed)
+            && (slot.slotState == .available || slot.slotState == .completed || isCurrentLesson)
         let isSelected = slot.dayId != nil && slot.dayId == selectedDayId
         Button {
             guard let id = slot.dayId else { return }
@@ -153,14 +155,11 @@ struct CoachingBlockScheduleView: View {
                     Image(systemName: "checkmark")
                         .font(.system(size: 8, weight: .bold))
                         .foregroundStyle(Color(hex: "34d399"))
-                } else if slot.isToday && !isSelected {
+                }
+                if isCurrentLesson {
                     Text(locale == .ja ? "今日" : "Today")
                         .font(.system(size: 8, weight: .semibold))
-                        .foregroundStyle(Color(hex: "c4b5fd"))
-                } else if isSelected && slot.isToday {
-                    Text(locale == .ja ? "今日" : "Today")
-                        .font(.system(size: 8, weight: .semibold))
-                        .foregroundStyle(Color(hex: "ddd6fe"))
+                        .foregroundStyle(isSelected ? Color(hex: "ddd6fe") : Color(hex: "c4b5fd"))
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 44)

@@ -23,6 +23,7 @@ interface CoachingPlanPanelProps {
   readonly cycles: readonly CoachingCycle[];
   readonly allDays: readonly CoachingDay[];
   readonly selectedDayId: string | null;
+  readonly currentLessonDayId: string | null;
   readonly tasks: readonly CoachingDayTask[];
   readonly userTodayIso: string;
   readonly isEnglishCopy: boolean;
@@ -43,6 +44,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
   cycles,
   allDays,
   selectedDayId,
+  currentLessonDayId,
   tasks,
   userTodayIso,
   isEnglishCopy,
@@ -74,7 +76,8 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
 
   const completion = useMemo(() => coachingTaskCompletionSummary(tasks), [tasks]);
   const nextTask = useMemo(() => coachingNextLaunchTask(tasks), [tasks]);
-  const isViewingToday = selectedDay?.scheduled_date === userTodayIso;
+  const isViewingCurrentLesson =
+    selectedDay !== null && selectedDay.id === currentLessonDayId;
 
   const handleSelectDay = (dayId: string): void => {
     onSelectDay(dayId);
@@ -88,7 +91,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
     : '';
 
   const practiceHeading = selectedDay
-    ? coachingPracticeSectionHeading(selectedDay.scheduled_date, userTodayIso, isEnglishCopy)
+    ? coachingPracticeSectionHeading(isViewingCurrentLesson, isEnglishCopy)
     : isEnglishCopy
       ? "Today's practice"
       : '今日の練習';
@@ -129,7 +132,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
             <h3 className="text-base font-bold mt-1">{practiceHeading}</h3>
           </div>
           <div className="flex flex-col items-end gap-2">
-            {!isViewingToday ? (
+            {!isViewingCurrentLesson && currentLessonDayId ? (
               <button
                 type="button"
                 className="text-xs font-semibold text-violet-300 hover:text-violet-200 flex items-center gap-1"
@@ -299,6 +302,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
                 allDays={allDays}
                 userTodayIso={userTodayIso}
                 selectedDayId={selectedDayId}
+                currentLessonDayId={currentLessonDayId}
                 isEnglishCopy={isEnglishCopy}
                 onSelectDay={handleSelectDay}
                 layout="sheet"
@@ -349,6 +353,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
               allDays={allDays}
               userTodayIso={userTodayIso}
               selectedDayId={selectedDayId}
+              currentLessonDayId={currentLessonDayId}
               isEnglishCopy={isEnglishCopy}
               onSelectDay={onSelectDay}
               layout="sidebar"

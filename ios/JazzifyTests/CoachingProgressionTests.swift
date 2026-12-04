@@ -116,6 +116,29 @@ final class CoachingProgressionTests: XCTestCase {
         XCTAssertEqual(slots[2].slotState, .unpublished)
     }
 
+    func testDefaultFocusOpensFirstIncompleteDay() {
+        let day1 = UUID()
+        let day2 = UUID()
+        let days = [
+            CoachingDayProgressInput(
+                id: day1,
+                dayNumber: 1,
+                scheduledDate: "2026-12-03",
+                isCompleted: true
+            ),
+            CoachingDayProgressInput(
+                id: day2,
+                dayNumber: 2,
+                scheduledDate: "2026-12-05",
+                isCompleted: false
+            ),
+        ]
+        XCTAssertEqual(
+            CoachingProgression.defaultFocusDayId(days: days, userTodayIso: "2026-12-04"),
+            day2
+        )
+    }
+
     func testUnpublishedNoteFromFirstLockedSlot() {
         let days = [
             CoachingDayProgressInput(

@@ -18,6 +18,7 @@ interface CoachingBlockScheduleProps {
   readonly allDays: readonly CoachingDay[];
   readonly userTodayIso: string;
   readonly selectedDayId: string | null;
+  readonly currentLessonDayId: string | null;
   readonly isEnglishCopy: boolean;
   readonly onSelectDay: (dayId: string) => void;
   readonly layout: 'sidebar' | 'sheet';
@@ -34,12 +35,16 @@ const dayProgressFromRows = (rows: readonly CoachingDay[]): CoachingDayProgressI
 const CoachingDayGrid: React.FC<{
   readonly slots: readonly CoachingBlockDaySlot[];
   readonly selectedDayId: string | null;
+  readonly currentLessonDayId: string | null;
   readonly isEnglishCopy: boolean;
   readonly onSelectDay: (dayId: string) => void;
-}> = ({ slots, selectedDayId, isEnglishCopy, onSelectDay }) => {
+}> = ({ slots, selectedDayId, currentLessonDayId, isEnglishCopy, onSelectDay }) => {
   const note = coachingUnpublishedNote(slots);
   const selectable = (slot: CoachingBlockDaySlot): boolean =>
-    slot.dayId !== null && (slot.slotState === 'available' || slot.slotState === 'completed');
+    slot.dayId !== null &&
+    (slot.slotState === 'available' ||
+      slot.slotState === 'completed' ||
+      slot.dayId === currentLessonDayId);
 
   return (
     <div className="space-y-3">
@@ -50,6 +55,7 @@ const CoachingDayGrid: React.FC<{
       <div className="grid grid-cols-7 gap-1.5">
         {slots.map((slot) => {
           const isSelected = slot.dayId !== null && slot.dayId === selectedDayId;
+          const isCurrentLesson = slot.dayId !== null && slot.dayId === currentLessonDayId;
           const canSelect = selectable(slot);
           return (
             <button
@@ -74,13 +80,12 @@ const CoachingDayGrid: React.FC<{
               {slot.slotState === 'completed' ? (
                 <FaCheck className="text-emerald-400 text-[10px] mt-0.5" aria-hidden />
               ) : null}
-              {slot.isToday && !isSelected ? (
-                <span className="text-[9px] font-semibold text-violet-300 mt-0.5">
-                  {isEnglishCopy ? 'Today' : '今日'}
-                </span>
-              ) : null}
-              {isSelected && slot.isToday ? (
-                <span className="text-[9px] font-semibold text-violet-200 mt-0.5">
+              {isCurrentLesson ? (
+                <span className={cn(
+                  'text-[9px] font-semibold mt-0.5',
+                  isSelected ? 'text-violet-200' : 'text-violet-300',
+                )}
+                >
                   {isEnglishCopy ? 'Today' : '今日'}
                 </span>
               ) : null}
@@ -107,6 +112,7 @@ const CoachingBlockSchedule: React.FC<CoachingBlockScheduleProps> = ({
   allDays,
   userTodayIso,
   selectedDayId,
+  currentLessonDayId,
   isEnglishCopy,
   onSelectDay,
   layout,
@@ -195,6 +201,7 @@ const CoachingBlockSchedule: React.FC<CoachingBlockScheduleProps> = ({
                   <CoachingDayGrid
                     slots={slots}
                     selectedDayId={selectedDayId}
+                    currentLessonDayId={currentLessonDayId}
                     isEnglishCopy={isEnglishCopy}
                     onSelectDay={onSelectDay}
                   />

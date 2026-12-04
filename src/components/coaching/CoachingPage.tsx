@@ -339,6 +339,7 @@ const CoachingPage: React.FC = () => {
             cycles={cycles}
             allDays={allDays}
             selectedDayId={selectedDayId}
+            currentLessonDayId={todayFocusDayId}
             tasks={tasks}
             userTodayIso={userToday}
             isEnglishCopy={isEnglishCopy}
