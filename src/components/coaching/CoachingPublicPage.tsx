@@ -37,7 +37,7 @@ const CoachingPublicPage: React.FC = () => {
             Jazzify
           </Link>
           <p className="text-cyan-300 tracking-widest text-sm uppercase">
-            Personal coaching
+            {en ? "Personal coaching" : "個別コーチング"}
           </p>
           <h1 className="text-4xl sm:text-6xl font-bold leading-tight">
             {en ? "Know what to practice next." : "迷わず、今日の一歩を。"}
@@ -167,7 +167,7 @@ const CoachingPublicPage: React.FC = () => {
           </p>
         </section>
         <section className="space-y-4">
-          <h2 className="text-3xl font-bold">FAQ</h2>
+          <h2 className="text-3xl font-bold">{en ? "FAQ" : "よくある質問"}</h2>
           <details className="rounded-xl bg-slate-900 p-5">
             <summary className="cursor-pointer font-semibold">
               {en

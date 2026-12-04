@@ -1,11 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { getLandingCopy } from '@/components/landing/landingCopy';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useLandingCopy } from '@/components/landing/useLandingCopy';
 
 export const LpHero: React.FC = () => {
-  const english = shouldUseEnglishCopy();
-  const copy = getLandingCopy(english);
+  const { copy, isEnglish: english } = useLandingCopy();
   return (
     <section className="lp-dark hero-bg pt-28 pb-20 sm:pt-36 sm:pb-28">
       <div className="lp-container grid md:grid-cols-12 gap-12 items-center">

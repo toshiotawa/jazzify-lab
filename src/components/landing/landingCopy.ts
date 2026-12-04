@@ -2,6 +2,7 @@ import {
   HELP_IOS_MIDI_PATH,
   HELP_MIDI_KEYBOARD_CHOICE_PATH,
 } from '@/components/landing/landingLinks';
+import { isJapanResidentCountry } from '@/utils/coachingAccess';
 
 /**
  * 新LP（2026年版）の日英コピーを一元管理するモジュール。
@@ -1118,4 +1119,79 @@ const COPY_EN: LandingCopy = {
   },
 };
 
-export const getLandingCopy = (english: boolean): LandingCopy => (english ? COPY_EN : COPY_JA);
+interface CoachingRegionLines {
+  seo: string;
+  hero: string;
+  solution: string;
+  review: string;
+}
+
+const JA_JAPAN_COACHING: CoachingRegionLines = {
+  seo: '初回アンケートをもとに14日間の練習プランを作成。AIの支援と講師のフィードバックで、ジャズの練習を続けられます。',
+  hero: 'AIが日々の練習を支援し、講師が14日ごとにフィードバックと次の目標設定を行います。',
+  solution: 'AIが日々の練習を支援。講師が14日ごとにフィードバックし、次の目標を設定します。',
+  review: 'AIの支援に加え、講師が14日ごとに振り返ります。',
+};
+
+const JA_OVERSEAS_COACHING: CoachingRegionLines = {
+  seo: '初回アンケートをもとに14日間の練習プランを作成。AIの支援で、ジャズの練習を続けられます。',
+  hero: 'AIが日々の練習を支援し、目標に合わせてプランを導きます。',
+  solution: 'AIが日々の練習を支援し、プランを導きます。',
+  review: 'AIが練習を支援し、進捗に合わせてプランを導きます。',
+};
+
+const EN_JAPAN_COACHING: CoachingRegionLines = {
+  seo: 'Get a 14-day jazz practice plan and daily tasks based on your questionnaire, with AI support and instructor feedback every 14 days.',
+  hero: 'AI supports your daily practice, and an instructor reviews your progress and sets the next goal every 14 days.',
+  solution: 'AI supports your daily practice. An instructor gives feedback and sets the next goal every 14 days.',
+  review: 'AI supports your practice, and an instructor reviews it every 14 days.',
+};
+
+const EN_OVERSEAS_COACHING: CoachingRegionLines = {
+  seo: 'Get a 14-day jazz practice plan and daily tasks based on your questionnaire, with AI support along the way.',
+  hero: 'AI supports your practice as you work toward your goals.',
+  solution: 'AI supports your practice as you work through each block.',
+  review: 'Use AI support as you practice and progress through your plan.',
+};
+
+export interface LandingCopyOptions {
+  inJapan?: boolean;
+}
+
+/** 国が分かるときは居住地、未取得のときは公開ホストで日本向け文面を決める。言語では決めない。 */
+export const resolveLandingInJapan = (
+  geoCountry: string | null | undefined,
+  hostname: string,
+): boolean => {
+  const trimmed = geoCountry?.trim() ?? '';
+  if (trimmed !== '') {
+    return isJapanResidentCountry(trimmed);
+  }
+  return hostname === 'jazzify.jp' || hostname === 'www.jazzify.jp';
+};
+
+const applyCoachingRegion = (copy: LandingCopy, lines: CoachingRegionLines): LandingCopy => ({
+  ...copy,
+  seo: { ...copy.seo, description: lines.seo },
+  hero: {
+    ...copy.hero,
+    subtitle: [copy.hero.subtitle[0] ?? '', lines.hero],
+  },
+  solution: {
+    ...copy.solution,
+    body: [copy.solution.body[0] ?? '', lines.solution],
+    values: copy.solution.values.map((value, index) => (
+      index === copy.solution.values.length - 1
+        ? { ...value, description: lines.review }
+        : value
+    )),
+  },
+});
+
+export const getLandingCopy = (english: boolean, options?: LandingCopyOptions): LandingCopy => {
+  const base = english ? COPY_EN : COPY_JA;
+  const lines = english
+    ? (options?.inJapan === true ? EN_JAPAN_COACHING : EN_OVERSEAS_COACHING)
+    : (options?.inJapan === true ? JA_JAPAN_COACHING : JA_OVERSEAS_COACHING);
+  return applyCoachingRegion(base, lines);
+};

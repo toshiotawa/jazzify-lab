@@ -172,7 +172,7 @@ const CoachingInfoPage: React.FC = () => {
               </button>
               {checkoutError ? <p className="text-sm text-rose-300 mt-2">{checkoutError}</p> : null}
             </div>
-          ) : isPremiumMember && !coachingCheckoutFlagEnabled ? (
+          ) : menuVisible && isPremiumMember && !coachingCheckoutFlagEnabled ? (
             <p className="text-sm text-gray-400">
               {isEnglishCopy
                 ? 'Coaching applications are not open yet. Please check back soon.'

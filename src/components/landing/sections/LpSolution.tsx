@@ -1,9 +1,8 @@
 import React from 'react';
-import { getLandingCopy } from '@/components/landing/landingCopy';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useLandingCopy } from '@/components/landing/useLandingCopy';
 
 export const LpSolution: React.FC = () => {
-  const copy = getLandingCopy(shouldUseEnglishCopy());
+  const { copy } = useLandingCopy();
 
   return (
     <section

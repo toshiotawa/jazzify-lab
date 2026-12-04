@@ -1,15 +1,40 @@
 import { describe, expect, it } from 'vitest';
-import { getLandingCopy } from '@/components/landing/landingCopy';
+import { getLandingCopy, resolveLandingInJapan } from '@/components/landing/landingCopy';
 
 describe('landing coaching copy', () => {
   it('explains the fourteen-day plan and the separate Premium subscription in both languages', () => {
-    const ja = getLandingCopy(false);
-    const en = getLandingCopy(true);
+    const ja = getLandingCopy(false, { inJapan: true });
+    const en = getLandingCopy(true, { inJapan: false });
     expect(ja.hero.subtitle.join(' ')).toContain('14日');
     expect(en.hero.subtitle.join(' ')).toContain('14-day');
     expect(ja.pricing.notes.join(' ')).toContain('別契約');
     expect(en.pricing.notes.join(' ')).toContain('separate');
     expect(ja.solution.values.map((value) => value.description).join(' ')).toContain('サックス');
     expect(en.solution.values.map((value) => value.description).join(' ')).toContain('saxophone');
+  });
+
+  it('promises an instructor only for Japan, in both languages', () => {
+    const jaJapan = getLandingCopy(false, { inJapan: true });
+    const jaOverseas = getLandingCopy(false, { inJapan: false });
+    const enJapan = getLandingCopy(true, { inJapan: true });
+    const enOverseas = getLandingCopy(true, { inJapan: false });
+    expect(jaJapan.seo.description).toContain('講師');
+    expect(jaJapan.hero.subtitle.join(' ')).toContain('講師');
+    expect(jaOverseas.seo.description).not.toContain('講師');
+    expect(jaOverseas.hero.subtitle.join(' ')).not.toContain('講師');
+    expect(jaOverseas.solution.body.join(' ')).not.toContain('講師');
+    expect(enJapan.seo.description.toLowerCase()).toContain('instructor');
+    expect(enJapan.solution.values.map((value) => value.description).join(' ').toLowerCase()).toContain('instructor');
+    expect(enOverseas.seo.description.toLowerCase()).not.toContain('instructor');
+    expect(enOverseas.hero.subtitle.join(' ').toLowerCase()).not.toContain('instructor');
+  });
+
+  it('uses residence when known and the public host only as a fallback', () => {
+    expect(resolveLandingInJapan('JP', 'en.jazzify.jp')).toBe(true);
+    expect(resolveLandingInJapan('US', 'jazzify.jp')).toBe(false);
+    expect(resolveLandingInJapan(null, 'jazzify.jp')).toBe(true);
+    expect(resolveLandingInJapan(null, 'www.jazzify.jp')).toBe(true);
+    expect(resolveLandingInJapan(null, 'en.jazzify.jp')).toBe(false);
+    expect(resolveLandingInJapan('', 'localhost')).toBe(false);
   });
 });

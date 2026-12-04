@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
-import { getLandingCopy } from '@/components/landing/landingCopy';
+import { useLandingCopy } from '@/components/landing/useLandingCopy';
 import PublicPageHelmet from '@/components/seo/PublicPageHelmet';
 import { LpHeader } from '@/components/landing/sections/LpHeader';
 import { LpHero } from '@/components/landing/sections/LpHero';
@@ -16,8 +15,7 @@ import '@/landing.css';
 
 const LandingPage: React.FC = () => {
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const isEnglishLanding = shouldUseEnglishCopy();
-  const copy = getLandingCopy(isEnglishLanding);
+  const { copy, isEnglish: isEnglishLanding } = useLandingCopy();
 
   useEffect(() => {
     const scrollRoot = scrollRef.current;
