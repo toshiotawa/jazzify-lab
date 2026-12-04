@@ -2288,7 +2288,6 @@ final class EarTrainingBattleScene: SKScene, EarTrainingBattleSceneHandle {
 
     private func playOSMDHammerEffect(_ command: EarTrainingBattleEffectCommand) {
         let travelDuration = max(0.12, min(4.2, command.travelDurationSec ?? 3.2))
-        holdCharacterForAction(.enemy, state: .attack, durationMs: min(980, travelDuration * 1000))
         let anchors = battleAnchors()
         let from = CGPoint(x: anchors.enemy.x - Self.battleLayoutPt(28), y: anchors.enemy.bodyY)
         let to = CGPoint(x: anchors.player.x, y: anchors.player.bodyY)

@@ -816,10 +816,9 @@ const addEnemyHammerThrowWave = (
 };
 
 const playOsmdHammerEffect = (ctx: EffectSchedulerContext, command: EarTrainingBattleEffectCommand): void => {
-  const { runtime, anchors, onDirty, scheduleImpact, enemyTimers, snapshot, width } = ctx;
+  const { runtime, anchors, onDirty, scheduleImpact } = ctx;
   const impactMs = Math.max(120, Math.round((command.travelDurationSec ?? 0.72) * 1000));
   addEnemyHammerThrowWave(runtime, anchors);
-  holdCharacterForAction(runtime.enemy, 'attack', 760, snapshot, runtime.player.x, width, enemyTimers, onDirty);
   const visuals: CanvasEffectVisual[] = [];
   addVisual(visuals, {
     kind: 'hammer',

@@ -148,3 +148,38 @@ describe('scheduleEarTrainingBattleEffect pairComplete', () => {
     expect(onImpact).not.toHaveBeenCalled();
   });
 });
+
+describe('scheduleEarTrainingBattleEffect osmdHammer', () => {
+  it('schedules hammer flight without enemy attack pose', () => {
+    const width = 390;
+    const height = 844;
+    const runtime = createTestRuntime(width, height);
+    const anchors = getBattleAnchors(width, height, baseSnapshot);
+    const scheduleImpact = vi.fn();
+
+    scheduleEarTrainingBattleEffect({
+      runtime,
+      snapshot: baseSnapshot,
+      anchors,
+      width,
+      height,
+      playerTimers: createCharacterMotionTimers(),
+      enemyTimers: createCharacterMotionTimers(),
+      onDirty: () => undefined,
+      onImpact: vi.fn(),
+      scheduleImpact,
+    }, {
+      id: 7,
+      kind: 'osmdHammer',
+      travelDurationSec: 0.5,
+    });
+
+    expect(runtime.enemy.motionState).not.toBe('attack');
+    expect(runtime.enemy.throwStartedAt).toBeUndefined();
+    const hammerVisuals = runtime.effects.flatMap((effect) =>
+      effect.visuals.filter((visual) => visual.kind === 'hammer'),
+    );
+    expect(hammerVisuals.length).toBeGreaterThanOrEqual(1);
+    expect(scheduleImpact).toHaveBeenCalledWith(7, 500);
+  });
+});
