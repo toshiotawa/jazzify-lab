@@ -18,7 +18,7 @@ import {
   type CoachingDay,
   type CoachingDayTask,
 } from '@/platform/supabaseCoachingHub';
-import { coachingDefaultFocusDayId } from '@/utils/coachingProgression';
+import { coachingDayAccessState, coachingDefaultFocusDayId } from '@/utils/coachingProgression';
 import { coachingTodayDayId } from '@/utils/coachingPlanLayout';
 import { resolveUserTimezone } from '@/utils/trainingActivity';
 import { buildCoachingTaskLaunchHash } from '@/utils/coachingTaskLaunch';
@@ -208,6 +208,27 @@ const CoachingPage: React.FC = () => {
   };
 
   const selectDay = async (dayId: string): Promise<void> => {
+    const day = allDays.find((entry) => entry.id === dayId);
+    if (!day) {
+      return;
+    }
+    const progress = dayProgressFromRows(
+      allDays.filter((entry) => entry.cycle_id === day.cycle_id),
+    );
+    if (
+      coachingDayAccessState(
+        {
+          id: day.id,
+          dayNumber: day.day_number,
+          scheduledDate: day.scheduled_date,
+          isCompleted: day.is_completed,
+        },
+        progress,
+        userToday,
+      ) === 'locked'
+    ) {
+      return;
+    }
     setSelectedDayId(dayId);
     const loadedTasks = await fetchCoachingDayTasks(dayId);
     setTasks(loadedTasks);

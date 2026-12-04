@@ -191,11 +191,10 @@ export const stripeGlobalPremiumCheckoutEnabled = (
 ): boolean => env.STRIPE_ENABLE_GLOBAL_PREMIUM_CHECKOUT === 'true';
 
 export const resolvePremiumCheckoutKind = (
-  productKind: StripeProductKind,
+  _productKind: StripeProductKind,
   isJapanEligible: boolean,
   env: Record<string, string | undefined> = process.env,
 ): StripeCheckoutSessionKind | 'ineligible' => {
-  if (productKind === 'coaching') return 'coaching';
   if (isJapanEligible) return 'japan_jpy';
   if (stripeGlobalPremiumCheckoutEnabled(env)) return 'global_usd_managed_payments';
   return 'ineligible';
@@ -262,6 +261,10 @@ export const buildStripeCheckoutSessionCreateParams = (
   if (input.sessionKind === 'global_usd_managed_payments') {
     sessionConfig.managed_payments = { enabled: true };
     return sessionConfig;
+  }
+
+  if (input.sessionKind === 'japan_jpy') {
+    sessionConfig.billing_address_collection = 'required';
   }
 
   if (jpyCheckoutAutomaticTaxEnabled()) {
@@ -348,6 +351,196 @@ export const isJapanStripeEligible = (profile: JapanStripeEligibilityInput): boo
     profile.billing_currency === 'JPY' ||
     profile.preferred_locale === 'ja'
   );
+};
+
+export type CheckoutRegionBlockCode =
+  | 'region_mismatch_use_japan'
+  | 'region_mismatch_use_global';
+
+const CHECKOUT_REGION_BLOCK_COPY: Record<
+  CheckoutRegionBlockCode,
+  { messageJa: string; messageEn: string }
+> = {
+  region_mismatch_use_japan: {
+    messageJa:
+      'アクセス元は日本ですが、アカウント設定が海外向けになっています。日本向け（円・JPY）の決済画面をご利用ください。言語・通貨・居住国を日本向けに合わせてからもう一度お試しください。',
+    messageEn:
+      'You appear to be in Japan, but your account is set for global (USD) checkout. Please use Japan (JPY) checkout or update your language, currency, and country for Japan.',
+  },
+  region_mismatch_use_global: {
+    messageJa:
+      'アクセス元が日本以外ですが、アカウント設定が日本向けになっています。海外向け（USD）の決済画面をご利用ください。VPNをご利用の場合はオフにしてお試しください。',
+    messageEn:
+      'You appear to be outside Japan, but your account is set for Japan (JPY) checkout. Please use global (USD) checkout or update your settings. If you use a VPN, try turning it off.',
+  },
+};
+
+export const profileIndicatesJapanCheckout = (profile: JapanStripeEligibilityInput): boolean =>
+  isJapanCountryCode(profile.country) === true ||
+  profile.preferred_locale === 'ja' ||
+  profile.billing_currency === 'JPY';
+
+export const profileIndicatesGlobalCheckout = (profile: JapanStripeEligibilityInput): boolean => {
+  if (profile.preferred_locale === 'en') return true;
+  if (profile.billing_currency === 'USD') return true;
+  const profileCountryIsJapan = isJapanCountryCode(profile.country);
+  return profileCountryIsJapan === false;
+};
+
+export type CheckoutRegionDecision =
+  | {
+      action: 'block';
+      code: CheckoutRegionBlockCode;
+      messageJa: string;
+      messageEn: string;
+    }
+  | {
+      action: 'allow';
+      japanEligible: boolean;
+      checkoutKind: StripeCheckoutSessionKind | 'ineligible';
+    };
+
+export const resolveCheckoutRegionDecision = (
+  profile: JapanStripeEligibilityInput,
+  geoCountry: string | null | undefined,
+  productKind: StripeProductKind,
+  env: Record<string, string | undefined> = process.env,
+): CheckoutRegionDecision => {
+  const geoJapan = isJapanCountryCode(geoCountry);
+  const geoKnownNonJapan =
+    geoCountry != null && geoCountry.trim() !== '' && geoJapan === false;
+
+  if (geoJapan === true && profileIndicatesGlobalCheckout(profile)) {
+    const copy = CHECKOUT_REGION_BLOCK_COPY.region_mismatch_use_japan;
+    return { action: 'block', code: 'region_mismatch_use_japan', ...copy };
+  }
+
+  if (geoKnownNonJapan && profileIndicatesJapanCheckout(profile)) {
+    const copy = CHECKOUT_REGION_BLOCK_COPY.region_mismatch_use_global;
+    return { action: 'block', code: 'region_mismatch_use_global', ...copy };
+  }
+
+  const japanEligible = isJapanStripeEligible({ ...profile, geoCountry });
+  const checkoutKind = resolvePremiumCheckoutKind(productKind, japanEligible, env);
+  return { action: 'allow', japanEligible, checkoutKind };
+};
+
+export const premiumCheckoutKindFromLookupKey = (
+  lookupKey: string | null | undefined,
+): StripePremiumCheckoutKind | null => {
+  if (!lookupKey) return null;
+  const lower = lookupKey.toLowerCase();
+  if (lower.includes('jpy')) return 'japan_jpy';
+  if (lower.includes('usd')) return 'global_usd_managed_payments';
+  return null;
+};
+
+export const evaluateCompletedCheckoutRegion = (
+  sessionKind: StripePremiumCheckoutKind,
+  billingCountry: string | null | undefined,
+  cardCountry: string | null | undefined,
+): CheckoutRegionBlockCode | null => {
+  const billingJapan = isJapanCountryCode(billingCountry);
+  const cardJapan = isJapanCountryCode(cardCountry);
+
+  if (sessionKind === 'japan_jpy') {
+    if (billingJapan === false) return 'region_mismatch_use_global';
+    if (billingJapan !== true && cardJapan === false) return 'region_mismatch_use_global';
+    return null;
+  }
+
+  if (billingJapan === true || cardJapan === true) {
+    return 'region_mismatch_use_japan';
+  }
+  return null;
+};
+
+const paymentMethodCardCountry = (
+  paymentMethod: Stripe.PaymentMethod | string | null | undefined,
+): string | null => {
+  if (paymentMethod == null || typeof paymentMethod === 'string') return null;
+  if (paymentMethod.type !== 'card' || paymentMethod.card == null) return null;
+  return paymentMethod.card.country ?? null;
+};
+
+export const extractCheckoutSessionCountries = async (
+  stripe: Stripe,
+  session: Stripe.Checkout.Session,
+): Promise<{ billingCountry: string | null; cardCountry: string | null }> => {
+  const billingCountry = session.customer_details?.address?.country ?? null;
+  let cardCountry: string | null = null;
+
+  const subscriptionRef = session.subscription;
+  const subscriptionId =
+    typeof subscriptionRef === 'string' ? subscriptionRef : subscriptionRef?.id ?? null;
+
+  if (subscriptionId) {
+    const subscription = await stripe.subscriptions.retrieve(subscriptionId, {
+      expand: ['default_payment_method'],
+    });
+    const defaultPm = subscription.default_payment_method;
+    cardCountry = paymentMethodCardCountry(
+      defaultPm as Stripe.PaymentMethod | string | null | undefined,
+    );
+  }
+
+  if (cardCountry == null) {
+    const paymentIntentRef = session.payment_intent;
+    const paymentIntentId =
+      typeof paymentIntentRef === 'string' ? paymentIntentRef : paymentIntentRef?.id ?? null;
+    if (paymentIntentId) {
+      const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId, {
+        expand: ['payment_method'],
+      });
+      cardCountry = paymentMethodCardCountry(
+        paymentIntent.payment_method as Stripe.PaymentMethod | string | null | undefined,
+      );
+    }
+  }
+
+  return { billingCountry, cardCountry };
+};
+
+export const subscriptionIdFromCheckoutSession = (
+  session: Pick<Stripe.Checkout.Session, 'subscription'>,
+): string | null => {
+  const subscription = session.subscription;
+  if (typeof subscription === 'string') return subscription;
+  return subscription?.id ?? null;
+};
+
+export const rollbackStripeCheckoutRegionMismatch = async (
+  stripe: Stripe,
+  session: Stripe.Checkout.Session,
+): Promise<void> => {
+  const subscriptionId = subscriptionIdFromCheckoutSession(session);
+  if (subscriptionId) {
+    try {
+      await stripe.subscriptions.cancel(subscriptionId);
+    } catch {
+      // Best-effort; entitlement mirror is skipped either way.
+    }
+  }
+
+  if (session.payment_status !== 'paid') {
+    return;
+  }
+
+  const paymentIntentRef = session.payment_intent;
+  const paymentIntentId =
+    typeof paymentIntentRef === 'string' ? paymentIntentRef : paymentIntentRef?.id ?? null;
+  if (!paymentIntentId) {
+    return;
+  }
+
+  try {
+    const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+    if (typeof paymentIntent.amount_received === 'number' && paymentIntent.amount_received > 0) {
+      await stripe.refunds.create({ payment_intent: paymentIntentId });
+    }
+  } catch {
+    // Preserve webhook retry behavior for transient Stripe failures.
+  }
 };
 
 export interface JapanCoachingPurchaseInput {

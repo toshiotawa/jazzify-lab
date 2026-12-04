@@ -15,6 +15,11 @@ import {
   parseStripeBillingProduct,
   resolveExpectedStripeLivemode,
   resolvePendingPlanFromScheduleObject,
+  evaluateCompletedCheckoutRegion,
+  premiumCheckoutKindFromLookupKey,
+  profileIndicatesGlobalCheckout,
+  profileIndicatesJapanCheckout,
+  resolveCheckoutRegionDecision,
   resolvePremiumCheckoutKind,
   stripeGlobalPremiumCheckoutEnabled,
   stripeLookupKeyForPlan,
@@ -332,8 +337,52 @@ describe('stripe billing helpers', () => {
     expect(stripeProductKindForLookupKey('unknown_key')).toBeNull();
   });
 
+  it('blocks checkout when geo and profile regions disagree', () => {
+    expect(
+      resolveCheckoutRegionDecision(
+        { country: 'JP', preferred_locale: 'en', billing_currency: 'USD' },
+        'JP',
+        'premium',
+      ).action,
+    ).toBe('block');
+    expect(
+      resolveCheckoutRegionDecision(
+        { country: 'JP', preferred_locale: 'ja', billing_currency: 'JPY' },
+        'US',
+        'premium',
+      ).action,
+    ).toBe('block');
+    expect(
+      resolveCheckoutRegionDecision(
+        { country: 'US', preferred_locale: 'en', billing_currency: 'USD' },
+        'US',
+        'premium',
+        { STRIPE_ENABLE_GLOBAL_PREMIUM_CHECKOUT: 'true' },
+      ),
+    ).toEqual({
+      action: 'allow',
+      japanEligible: false,
+      checkoutKind: 'global_usd_managed_payments',
+    });
+    expect(profileIndicatesJapanCheckout({ country: 'JP' })).toBe(true);
+    expect(profileIndicatesGlobalCheckout({ preferred_locale: 'en' })).toBe(true);
+  });
+
+  it('evaluates completed checkout billing and card countries', () => {
+    expect(premiumCheckoutKindFromLookupKey('jazzify_premium_monthly_jpy')).toBe('japan_jpy');
+    expect(evaluateCompletedCheckoutRegion('japan_jpy', 'US', null)).toBe(
+      'region_mismatch_use_global',
+    );
+    expect(evaluateCompletedCheckoutRegion('global_usd_managed_payments', 'JP', null)).toBe(
+      'region_mismatch_use_japan',
+    );
+    expect(evaluateCompletedCheckoutRegion('global_usd_managed_payments', 'US', 'US')).toBeNull();
+  });
+
   it('resolves premium checkout kind from Japan eligibility and the global server flag', () => {
-    expect(resolvePremiumCheckoutKind('coaching', false, {})).toBe('coaching');
+    expect(resolvePremiumCheckoutKind('coaching', false, { STRIPE_ENABLE_GLOBAL_PREMIUM_CHECKOUT: 'true' })).toBe(
+      'global_usd_managed_payments',
+    );
     expect(resolvePremiumCheckoutKind('premium', true, {})).toBe('japan_jpy');
     expect(resolvePremiumCheckoutKind('premium', false, {})).toBe('ineligible');
     expect(
@@ -372,6 +421,7 @@ describe('stripe billing helpers', () => {
       sessionKind: 'japan_jpy',
     });
     expect(jpySession.managed_payments).toBeUndefined();
+    expect(jpySession.billing_address_collection).toBe('required');
     expect(jpySession.automatic_tax).toBeUndefined();
 
     process.env.STRIPE_JPY_AUTOMATIC_TAX = 'true';

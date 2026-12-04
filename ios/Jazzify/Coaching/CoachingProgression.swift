@@ -41,12 +41,12 @@ enum CoachingProgression {
         days: [CoachingDayProgressInput],
         userTodayIso: String
     ) -> CoachingDayAccessState {
-        if day.isCompleted { return .completed }
         guard let today = parseDateOnly(userTodayIso),
               let scheduled = parseDateOnly(day.scheduledDate) else {
             return .locked
         }
         if scheduled > today { return .locked }
+        if day.isCompleted { return .completed }
         if day.dayNumber <= 1 { return .available }
         let previous = days.first(where: { $0.dayNumber == day.dayNumber - 1 })
         return previous?.isCompleted == true ? .available : .locked

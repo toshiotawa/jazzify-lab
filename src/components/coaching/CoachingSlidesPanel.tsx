@@ -10,6 +10,7 @@ import {
   FaTimes,
 } from 'react-icons/fa';
 import {
+  fetchCoachingDayTaskById,
   fetchCoachingSlideCatalog,
   fetchCoachingSlideDetail,
   submitCoachingSlideQuiz,
@@ -49,6 +50,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
   const [activeTaskId, setActiveTaskId] = useState<string | null>(
     () => readSlideHashParams().coachingTaskId,
   );
+  const [activeTaskCompleted, setActiveTaskCompleted] = useState<boolean | null>(null);
   const [detail, setDetail] = useState<CoachingSlideDetail | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
 
@@ -94,9 +96,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
       setAnswers({});
       setQuizResult(null);
       setQuizError(null);
-      if (options && 'taskId' in options) {
-        setActiveTaskId(options.taskId ?? null);
-      }
+      setActiveTaskId(options?.taskId ?? null);
       setLoadingDetail(true);
       try {
         const loadedDetail = await fetchCoachingSlideDetail(slideId);
@@ -147,6 +147,23 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
       cancelled = true;
     };
   }, [openSlideById]);
+
+  useEffect(() => {
+    if (!activeTaskId) {
+      setActiveTaskCompleted(null);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      const task = await fetchCoachingDayTaskById(activeTaskId);
+      if (!cancelled) {
+        setActiveTaskCompleted(task?.is_completed === true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTaskId]);
 
   useEffect(() => {
     const onHashChange = (): void => {
@@ -240,6 +257,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
       const result = await submitCoachingSlideQuiz(activeSlideId, answers, activeTaskId, false);
       setQuizResult(result);
       if (result.cleared) {
+        setActiveTaskCompleted(true);
         await refreshCatalog();
       }
     } catch {
@@ -260,6 +278,9 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
     try {
       const result = await submitCoachingSlideQuiz(activeSlideId, answers, activeTaskId, true);
       setQuizResult(result);
+      if (result.cleared) {
+        setActiveTaskCompleted(true);
+      }
       await refreshCatalog();
     } catch {
       setQuizError(
@@ -299,7 +320,13 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
   }
 
   const questions = detail?.quiz_questions ?? [];
-  const isCurrentCleared = activeSlideSummary?.is_cleared === true || quizResult?.cleared === true;
+  const coachingTaskCleared =
+    activeTaskId !== null &&
+    (activeTaskCompleted === true || quizResult?.cleared === true);
+  const isCurrentCleared =
+    activeTaskId !== null
+      ? coachingTaskCleared
+      : activeSlideSummary?.is_cleared === true || quizResult?.cleared === true;
 
   return (
     <div className="max-w-4xl mx-auto space-y-4">
@@ -802,9 +829,13 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
                   >
                     {quizBusy
                       ? '…'
-                      : isEnglishCopy
-                        ? 'Mark slide cleared'
-                        : 'このスライドをクリアにする'}
+                      : activeTaskId
+                        ? isEnglishCopy
+                          ? 'Mark this day’s task complete'
+                          : 'この日の課題をクリアにする'
+                        : isEnglishCopy
+                          ? 'Mark slide cleared'
+                          : 'このスライドをクリアにする'}
                   </button>
                 </div>
               ) : null}

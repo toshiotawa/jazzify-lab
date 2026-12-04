@@ -62,6 +62,18 @@ extension SupabaseService {
             .value
     }
 
+    func fetchCoachingDayTaskById(taskId: UUID, userId: UUID) async throws -> CoachingDayTaskRow? {
+        let rows: [CoachingDayTaskRow] = try await client
+            .from("coaching_day_tasks")
+            .select()
+            .eq("id", value: taskId.uuidString)
+            .eq("user_id", value: userId.uuidString)
+            .limit(1)
+            .execute()
+            .value
+        return rows.first
+    }
+
     func recordCoachingDayTaskClear(
         taskId: UUID,
         rank: String,

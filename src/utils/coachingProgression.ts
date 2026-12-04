@@ -25,13 +25,13 @@ export const coachingDayAccessState = (
   days: readonly CoachingDayProgressInput[],
   userTodayIso: string,
 ): CoachingDayAccessState => {
-  if (day.isCompleted) {
-    return 'completed';
-  }
   const today = parseDateOnly(userTodayIso);
   const scheduled = parseDateOnly(day.scheduledDate);
   if (scheduled > today) {
     return 'locked';
+  }
+  if (day.isCompleted) {
+    return 'completed';
   }
   if (day.dayNumber <= 1) {
     return 'available';

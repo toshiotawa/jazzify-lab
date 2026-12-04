@@ -14,6 +14,7 @@ import {
 
 const CoachingBannerSection: React.FC = () => {
   const [banner, setBanner] = useState<CoachingDashboardBanner | null>(null);
+  const [coachingSubscribed, setCoachingSubscribed] = useState(false);
   const [loading, setLoading] = useState(true);
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore((s) => s.country);
@@ -55,6 +56,7 @@ const CoachingBannerSection: React.FC = () => {
           subscribed ? 'subscribed' : 'unsubscribed',
         );
         if (!cancelled) {
+          setCoachingSubscribed(subscribed);
           setBanner(data);
         }
       } catch {
@@ -77,6 +79,10 @@ const CoachingBannerSection: React.FC = () => {
   }
 
   const handleAction = (): void => {
+    if (coachingSubscribed) {
+      navigate('/main/coaching');
+      return;
+    }
     const target = banner.action_target;
     if (target.startsWith('http://') || target.startsWith('https://')) {
       window.open(target, '_blank', 'noopener,noreferrer');

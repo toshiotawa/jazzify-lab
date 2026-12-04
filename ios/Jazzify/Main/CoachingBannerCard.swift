@@ -2,8 +2,10 @@ import SwiftUI
 
 struct CoachingBannerCard: View {
     let banner: CoachingDashboardBannerRow
+    let coachingSubscribed: Bool
     let locale: AppLocale
     let onCoaching: () -> Void
+    let onCoachingInfo: () -> Void
     let onExternal: (URL) -> Void
 
     var body: some View {
@@ -32,15 +34,23 @@ struct CoachingBannerCard: View {
     }
 
     private func handleAction() {
+        if coachingSubscribed {
+            onCoaching()
+            return
+        }
         let target = banner.actionTarget
         if target == "coaching" {
             onCoaching()
+            return
+        }
+        if target == "coaching-info" {
+            onCoachingInfo()
             return
         }
         if let url = URL(string: target), target.hasPrefix("http") {
             onExternal(url)
             return
         }
-        onCoaching()
+        onCoachingInfo()
     }
 }

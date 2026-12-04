@@ -17,6 +17,7 @@ struct CoachingSlidesView: View {
     @State private var selectedCourseId: UUID?
     @State private var selectedSlideId: UUID?
     @State private var activeTaskId: UUID?
+    @State private var activeTaskCompleted: Bool?
     @State private var detail: CoachingSlideDetailDTO?
     @State private var loadingDetail = false
 
@@ -62,6 +63,14 @@ struct CoachingSlidesView: View {
             }
         }
         .task { await initialLoad() }
+        .task(id: activeTaskId) {
+            guard let taskId = activeTaskId, let userId = appState.profile?.id else {
+                activeTaskCompleted = nil
+                return
+            }
+            let row = try? await SupabaseService.shared.fetchCoachingDayTaskById(taskId: taskId, userId: userId)
+            activeTaskCompleted = row?.isCompleted
+        }
         .onChange(of: deepLink) { next in
             guard let next else { return }
             Task { await handleDeepLink(next) }
@@ -278,9 +287,16 @@ struct CoachingSlidesView: View {
         }
     }
 
+    private var displaySlideCleared: Bool {
+        if activeTaskId != nil {
+            return activeTaskCompleted == true || quizResult?.cleared == true
+        }
+        return activeSlide?.isCleared == true || quizResult?.cleared == true
+    }
+
     @ViewBuilder
     private func slideHeader(_ detail: CoachingSlideDetailDTO) -> some View {
-        let cleared = activeSlide?.isCleared == true || quizResult?.cleared == true
+        let cleared = displaySlideCleared
         VStack(alignment: .leading, spacing: 4) {
             if let course = selectedCourse, let slide = activeSlide {
                 Text("\(localized(course.course.title, course.course.titleEn)) · #\(slide.orderIndex)")
@@ -354,7 +370,7 @@ struct CoachingSlidesView: View {
 
     @ViewBuilder
     private func slideQuizSection(_ questions: [CoachingQuizQuestionDTO]) -> some View {
-        let cleared = activeSlide?.isCleared == true || quizResult?.cleared == true
+        let cleared = displaySlideCleared
         if !questions.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
                 Divider()
@@ -476,7 +492,13 @@ struct CoachingSlidesView: View {
             }
         } else if !cleared {
             Divider()
-            Button(quizBusy ? "…" : (locale == .ja ? "このスライドをクリアにする" : "Mark slide cleared")) {
+            Button(
+                quizBusy
+                    ? "…"
+                    : (activeTaskId != nil
+                        ? (locale == .ja ? "この日の課題をクリアにする" : "Mark this day’s task complete")
+                        : (locale == .ja ? "このスライドをクリアにする" : "Mark slide cleared"))
+            ) {
                 Task { await markClearedAnyway() }
             }
             .buttonStyle(.borderedProminent)
@@ -706,6 +728,7 @@ struct CoachingSlidesView: View {
             )
             quizResult = result
             if result.cleared {
+                activeTaskCompleted = true
                 await reloadCatalog()
             }
         } catch {
@@ -726,6 +749,9 @@ struct CoachingSlidesView: View {
                 markCleared: true
             )
             quizResult = result
+            if result.cleared {
+                activeTaskCompleted = true
+            }
             await reloadCatalog()
         } catch {
             quizError = locale == .ja ? "クリア記録に失敗しました。" : "Could not mark cleared."

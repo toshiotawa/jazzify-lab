@@ -8,6 +8,8 @@ struct TopView: View {
     @State private var dashboardNotice: DashboardNoticeRow?
     @State private var coachingBanner: CoachingDashboardBannerRow?
     @State private var showCoachingHub = false
+    @State private var showCoachingInfo = false
+    @State private var coachingBannerSubscribed = false
     @State private var userStats: UserStats?
     @State private var earnedBadges: [SupabaseService.UserBadgeRow] = []
 
@@ -83,6 +85,9 @@ struct TopView: View {
             .navigationDestination(isPresented: $showCoachingHub) {
                 CoachingRootView()
                     .environmentObject(appState)
+            }
+            .navigationDestination(isPresented: $showCoachingInfo) {
+                CoachingInfoView(locale: locale)
             }
             .onChange(of: locale) { _ in
                 Task {
@@ -341,8 +346,10 @@ struct TopView: View {
         if let banner = coachingBanner {
             CoachingBannerCard(
                 banner: banner,
+                coachingSubscribed: coachingBannerSubscribed,
                 locale: locale,
                 onCoaching: { showCoachingHub = true },
+                onCoachingInfo: { showCoachingInfo = true },
                 onExternal: { openURL($0) }
             )
         }
@@ -624,6 +631,7 @@ struct TopView: View {
             rank: profile.rank,
             entitlementState: entitlement.entitlementState
         )
+        coachingBannerSubscribed = subscribed
         do {
             coachingBanner = try await SupabaseService.shared.fetchCoachingDashboardBanner(
                 platform: "ios",

@@ -25,7 +25,10 @@ import { resolveWebPaywallCopy } from '@/utils/webPaywallCopy';
 
 import { resolveAffiliateCheckoutUrl } from '@/utils/lemonAffiliateCheckout';
 
-import { createStripeCheckoutSession } from '@/utils/stripeBillingClient';
+import {
+  createStripeCheckoutSession,
+  stripeCheckoutUserMessage,
+} from '@/utils/stripeBillingClient';
 
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 
@@ -330,21 +333,23 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
 
     try {
       if (useStripeCheckout) {
-        const { url, error: checkoutError } = await createStripeCheckoutSession(
+        const checkoutResult = await createStripeCheckoutSession(
           'premium',
 
           selectedStripePlan,
         );
 
-        if (!url) {
-          setError(checkoutError ?? priceCopy.checkoutFailed);
+        if (!checkoutResult.url) {
+          setError(
+            stripeCheckoutUserMessage(checkoutResult, isEnglishCopy) ?? priceCopy.checkoutFailed,
+          );
 
           return;
         }
 
         setRedirecting(true);
 
-        window.location.href = url;
+        window.location.href = checkoutResult.url;
 
         return;
       }

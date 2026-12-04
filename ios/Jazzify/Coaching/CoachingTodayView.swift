@@ -130,6 +130,7 @@ struct CoachingTodayView: View {
                     currentLessonDayId: todayFocusDayId,
                     locale: locale,
                     onSelectDay: { dayId in
+                        guard canSelectDay(dayId: dayId) else { return }
                         selectedDayId = dayId
                         scheduleSheetPresented = false
                         Task { await reloadTasks() }
@@ -581,6 +582,27 @@ struct CoachingTodayView: View {
         } catch {
             alertMessage = locale == .ja ? "完了報告の送信に失敗しました。" : "Could not submit your report."
         }
+    }
+
+    private func canSelectDay(dayId: UUID) -> Bool {
+        guard let day = allDays.first(where: { $0.id == dayId }) else { return false }
+        let progress = allDays
+            .filter { $0.cycleId == day.cycleId }
+            .map {
+                CoachingDayProgressInput(
+                    id: $0.id,
+                    dayNumber: $0.dayNumber,
+                    scheduledDate: $0.scheduledDate,
+                    isCompleted: $0.isCompleted
+                )
+            }
+        let input = CoachingDayProgressInput(
+            id: day.id,
+            dayNumber: day.dayNumber,
+            scheduledDate: day.scheduledDate,
+            isCompleted: day.isCompleted
+        )
+        return CoachingProgression.dayAccessState(day: input, days: progress, userTodayIso: userTodayIso) != .locked
     }
 
     private func reloadStructure() async {

@@ -70,6 +70,8 @@ Node.js は `>=22.12.0`（`.node-version` 参照）。
   - `.env`, `.env.r2`, `/env.r2`, `ios/Secrets.xcconfig` などの秘密ファイルは絶対にコミット・出力しない。
 - **Supabase Edge Functions**:
   - `supabase/functions/` は Deno 環境。Node/Vitest 用の設定や依存と混同しない。
+- **Supabase マイグレーション（リモート適用）**:
+  - 手順・履歴ずれ・MCP 不可時の CLI 運用は [AGENTS.md §12](./AGENTS.md#12-supabase-マイグレーションリモート適用) を正本とする。
 
 ---
 

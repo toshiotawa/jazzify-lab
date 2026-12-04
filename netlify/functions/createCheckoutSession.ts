@@ -12,9 +12,7 @@ import {
   createStripeCheckoutSessionOnStripe,
   getStripeClient,
   isActiveEntitlementState,
-  isJapanStripeEligible,
-  resolveCoachingBillingCurrency,
-  resolvePremiumCheckoutKind,
+  resolveCheckoutRegionDecision,
   resolveStripePriceByLookupKey,
   stripeLookupKeyForPlan,
   stripePlanCodeForLookupKey,
@@ -154,8 +152,31 @@ export const handler: Handler = async (event, _context) => {
     }
 
     const geoCountry = readGeoCountryFromHeaders(event.headers);
-    const japanEligible = isJapanStripeEligible({ ...profile, geoCountry });
-    const checkoutKind = resolvePremiumCheckoutKind(productKind, japanEligible);
+    const regionDecision = resolveCheckoutRegionDecision(
+      {
+        country: profile.country,
+        geoCountry,
+        billing_currency: profile.billing_currency as string | null,
+        preferred_locale: profile.preferred_locale as string | null,
+      },
+      geoCountry,
+      productKind,
+    );
+
+    if (regionDecision.action === 'block') {
+      return {
+        statusCode: 403,
+        headers: billingCorsHeaders,
+        body: JSON.stringify({
+          error: regionDecision.messageEn,
+          error_code: regionDecision.code,
+          message_ja: regionDecision.messageJa,
+          message_en: regionDecision.messageEn,
+        }),
+      };
+    }
+
+    const checkoutKind = regionDecision.checkoutKind;
 
     if (checkoutKind === 'ineligible') {
       return {
@@ -270,16 +291,9 @@ export const handler: Handler = async (event, _context) => {
       }
     }
 
-    const premiumBillingCurrency: 'JPY' | 'USD' =
+    const checkoutBillingCurrency: 'JPY' | 'USD' =
       checkoutKind === 'global_usd_managed_payments' ? 'USD' : 'JPY';
-    const coachingCurrency =
-      productKind === 'coaching'
-        ? resolveCoachingBillingCurrency({
-            billing_currency: profile.billing_currency as string | null,
-            preferred_locale: profile.preferred_locale as string | null,
-          })
-        : premiumBillingCurrency;
-    const lookupKey = stripeLookupKeyForPlan(productKind, planTarget, coachingCurrency);
+    const lookupKey = stripeLookupKeyForPlan(productKind, planTarget, checkoutBillingCurrency);
 
     const price = await resolveStripePriceByLookupKey(stripe, lookupKey);
 

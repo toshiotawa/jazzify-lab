@@ -221,6 +221,22 @@ export const fetchCoachingDaysForUser = async (): Promise<CoachingDay[]> => {
   });
 };
 
+export const fetchCoachingDayTaskById = async (
+  taskId: string,
+): Promise<CoachingDayTask | null> => {
+  const userId = await requireUserId();
+  const { data, error } = await getSupabaseClient()
+    .from('coaching_day_tasks')
+    .select('*')
+    .eq('id', taskId)
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (error) {
+    throw new Error(error.message);
+  }
+  return data ?? null;
+};
+
 export const fetchCoachingDayTasks = async (dayId: string): Promise<CoachingDayTask[]> => {
   const userId = await requireUserId();
   const { data, error } = await getSupabaseClient()

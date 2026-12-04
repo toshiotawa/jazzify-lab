@@ -42,7 +42,6 @@ import {
   cancelPendingStripePlanChange,
   changeStripePlan,
   claimJapanCountry,
-  createStripeCheckoutSession,
   fetchStripeBillingLink,
 } from '@/utils/stripeBillingClient';
 
@@ -483,31 +482,6 @@ const AccountPage: React.FC = () => {
     }
   }, [isEnglishCopy, pushToast, refetchBilling]);
 
-  const handleStartCoachingCheckout = useCallback(async () => {
-    setBillingActionLoading('coaching_checkout');
-
-    try {
-      const { url, error } = await createStripeCheckoutSession('coaching', 'monthly');
-
-      if (!url) {
-        pushToast(
-          error ??
-            (isEnglishCopy
-              ? 'Failed to start coaching checkout'
-              : 'コーチング申込を開始できませんでした'),
-
-          'error',
-        );
-
-        return;
-      }
-
-      window.location.href = url;
-    } finally {
-      setBillingActionLoading(null);
-    }
-  }, [isEnglishCopy, pushToast]);
-
   const handleToggleInvoices = useCallback(async () => {
     if (invoicesExpanded) {
       setInvoicesExpanded(false);
@@ -619,11 +593,6 @@ const AccountPage: React.FC = () => {
   const showChangeToMonthly = canChangePlan && billingPayload?.plan_code === 'core_yearly';
 
   const coachingCheckoutEnabled = import.meta.env.VITE_ENABLE_STRIPE_COACHING_CHECKOUT === 'true';
-
-  const showCoachingCheckoutButton =
-    coachingCheckoutEnabled &&
-    !isIOSWebView() &&
-    billingPayload?.can_start_coaching === true;
 
   const canClaimJapanCountry =
     !profile?.country?.trim() &&
@@ -1655,30 +1624,31 @@ const AccountPage: React.FC = () => {
                           <>
                             <p className="text-xs text-gray-400">
                               {isEnglishCopy
-                                ? 'Monthly ¥9,800 via Stripe. Premium and coaching are billed separately.'
-                                : '月額9,800円（税込）。Premiumとは別契約・別請求です。'}
+                                ? billingCurrency === 'USD'
+                                  ? 'Monthly coaching via Stripe (USD). Billed separately from Premium.'
+                                  : 'Monthly ¥9,800 via Stripe. Premium and coaching are billed separately.'
+                                : billingCurrency === 'USD'
+                                  ? 'コーチングは月額（USD）・Stripe 決済。Premium とは別契約です。'
+                                  : '月額9,800円（税込）。Premiumとは別契約・別請求です。'}
                             </p>
 
-                            {showCoachingCheckoutButton ? (
+                            {!isIOSWebView() ? (
                               <button
                                 type="button"
-                                className="btn btn-sm btn-primary w-full"
-                                disabled={billingActionLoading !== null}
-                                onClick={() => void handleStartCoachingCheckout()}
+                                className="btn btn-sm btn-outline w-full"
+                                onClick={() => {
+                                  window.location.hash = '#coaching-info';
+                                }}
                               >
-                                {billingActionLoading === 'coaching_checkout'
-                                  ? isEnglishCopy
-                                    ? 'Opening…'
-                                    : '開いています…'
-                                  : isEnglishCopy
-                                    ? 'Apply for coaching'
-                                    : '個別コーチングを申し込む'}
+                                {isEnglishCopy
+                                  ? 'View coaching plans →'
+                                  : '個別コーチングの詳細を見る →'}
                               </button>
                             ) : (
                               <p className="text-xs text-amber-300">
                                 {isEnglishCopy
-                                  ? 'Coaching applications are available only for an active Premium subscription outside the iOS app.'
-                                  : '個別コーチングの申込は、有効なPremium契約かつiOSアプリ外でのみ利用できます。'}
+                                  ? 'Manage coaching from the Jazzify website in your browser.'
+                                  : 'コーチングの詳細・申込はブラウザ版 Jazzify からご確認ください。'}
                               </p>
                             )}
                           </>

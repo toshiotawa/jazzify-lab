@@ -1,11 +1,16 @@
 import Stripe from 'stripe';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
+  evaluateCompletedCheckoutRegion,
+  extractCheckoutSessionCountries,
   getStripeClient,
   getSupabaseServiceClient,
   mirrorStripeSubscription,
+  premiumCheckoutKindFromLookupKey,
   resolveExpectedStripeLivemode,
   retrieveExpandedStripeSubscription,
+  rollbackStripeCheckoutRegionMismatch,
+  subscriptionIdFromCheckoutSession,
 } from './lib/stripeBilling';
 
 interface NetlifyEvent {
@@ -164,12 +169,6 @@ const subscriptionIdFromInvoice = (invoice: Stripe.Invoice): string | null => {
   return subscription?.id ?? null;
 };
 
-const subscriptionIdFromCheckoutSession = (session: Stripe.Checkout.Session): string | null => {
-  const subscription = session.subscription;
-  if (typeof subscription === 'string') return subscription;
-  return subscription?.id ?? null;
-};
-
 export const subscriptionIdFromSchedule = (
   schedule: Pick<Stripe.SubscriptionSchedule, 'subscription' | 'released_subscription'>,
 ): string | null => {
@@ -182,15 +181,76 @@ export const subscriptionIdFromSchedule = (
 const markCheckoutIntent = async (
   session: Stripe.Checkout.Session,
   status: 'completed' | 'failed' | 'expired',
+  metadataPatch: Record<string, unknown> = {},
 ): Promise<void> => {
-  await getSupabaseServiceClient()
+  const client = getSupabaseServiceClient();
+  const { data: existing } = await client
+    .from('checkout_intents')
+    .select('metadata')
+    .eq('provider', 'stripe')
+    .eq('provider_checkout_session_id', session.id)
+    .maybeSingle();
+
+  const priorMetadata =
+    existing?.metadata != null && typeof existing.metadata === 'object' && !Array.isArray(existing.metadata)
+      ? (existing.metadata as Record<string, unknown>)
+      : {};
+
+  await client
     .from('checkout_intents')
     .update({
       status,
       completed_at: status === 'completed' ? new Date().toISOString() : null,
+      metadata: { ...priorMetadata, ...metadataPatch },
     })
     .eq('provider', 'stripe')
     .eq('provider_checkout_session_id', session.id);
+};
+
+const rejectCheckoutForRegionMismatch = async (
+  stripe: Stripe,
+  session: Stripe.Checkout.Session,
+  code: string,
+): Promise<void> => {
+  await rollbackStripeCheckoutRegionMismatch(stripe, session);
+  await markCheckoutIntent(session, 'failed', {
+    region_reject_code: code,
+    region_rejected_at: new Date().toISOString(),
+  });
+};
+
+const shouldMirrorCompletedCheckoutSession = async (
+  stripe: Stripe,
+  session: Stripe.Checkout.Session,
+): Promise<boolean> => {
+  const lookupKey =
+    session.metadata?.price_lookup_key ??
+    (typeof session.subscription === 'object' && session.subscription != null
+      ? (session.subscription as Stripe.Subscription).metadata?.price_lookup_key
+      : null);
+
+  const sessionKind = premiumCheckoutKindFromLookupKey(
+    typeof lookupKey === 'string' ? lookupKey : null,
+  );
+  if (!sessionKind) {
+    return true;
+  }
+
+  const expanded =
+    typeof session.subscription === 'string' || session.subscription == null
+      ? await stripe.checkout.sessions.retrieve(session.id, {
+          expand: ['subscription', 'payment_intent'],
+        })
+      : session;
+
+  const { billingCountry, cardCountry } = await extractCheckoutSessionCountries(stripe, expanded);
+  const rejectCode = evaluateCompletedCheckoutRegion(sessionKind, billingCountry, cardCountry);
+  if (!rejectCode) {
+    return true;
+  }
+
+  await rejectCheckoutForRegionMismatch(stripe, expanded, rejectCode);
+  return false;
 };
 
 const mirrorSubscriptionById = async (
@@ -267,8 +327,11 @@ export const handler = async (event: NetlifyEvent) => {
       case 'checkout.session.async_payment_succeeded': {
         const session = stripeEvent.data.object as Stripe.Checkout.Session;
         if (session.payment_status !== 'unpaid') {
-          await markCheckoutIntent(session, 'completed');
-          result = await mirrorSubscriptionById(stripe, subscriptionIdFromCheckoutSession(session));
+          const mirrorAllowed = await shouldMirrorCompletedCheckoutSession(stripe, session);
+          if (mirrorAllowed) {
+            await markCheckoutIntent(session, 'completed');
+            result = await mirrorSubscriptionById(stripe, subscriptionIdFromCheckoutSession(session));
+          }
         }
         break;
       }

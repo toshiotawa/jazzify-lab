@@ -16,6 +16,14 @@ describe('coachingDayAccessState', () => {
     expect(coachingDayAccessState(days[0], days, '2026-01-05')).toBe('completed');
   });
 
+  it('locks a future day even when the database marks it completed', () => {
+    const futureDone = [
+      { id: 'd1', dayNumber: 1, scheduledDate: '2026-01-05', isCompleted: true },
+      { id: 'd2', dayNumber: 2, scheduledDate: '2026-01-06', isCompleted: true },
+    ];
+    expect(coachingDayAccessState(futureDone[1], futureDone, '2026-01-05')).toBe('locked');
+  });
+
   it('unlocks the next day after the previous is completed and date has arrived', () => {
     expect(coachingDayAccessState(days[1], days, '2026-01-05')).toBe('available');
   });

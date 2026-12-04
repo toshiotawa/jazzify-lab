@@ -14,7 +14,11 @@ import {
   formatCoachingBlockDateRange,
   formatCoachingDayHeadingDate,
 } from '@/utils/coachingPlanLayout';
-import { coachingShowsRestUntilTomorrow, type CoachingDayProgressInput } from '@/utils/coachingProgression';
+import {
+  coachingDayAccessState,
+  coachingShowsRestUntilTomorrow,
+  type CoachingDayProgressInput,
+} from '@/utils/coachingProgression';
 import { coachingTaskTypeLabel } from '@/utils/coachingTaskLaunch';
 import { LinkedText } from '@/components/ui/LinkedText';
 import CoachingBlockSchedule from '@/components/coaching/CoachingBlockSchedule';
@@ -88,6 +92,24 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
         isCompleted: day.is_completed,
       }));
   }, [allDays, selectedCycle]);
+
+  const selectedDayLocked = useMemo((): boolean => {
+    if (!selectedDay || selectedCycleProgress.length === 0) {
+      return true;
+    }
+    return (
+      coachingDayAccessState(
+        {
+          id: selectedDay.id,
+          dayNumber: selectedDay.day_number,
+          scheduledDate: selectedDay.scheduled_date,
+          isCompleted: selectedDay.is_completed,
+        },
+        selectedCycleProgress,
+        userTodayIso,
+      ) === 'locked'
+    );
+  }, [selectedDay, selectedCycleProgress, userTodayIso]);
 
   const completion = useMemo(() => coachingTaskCompletionSummary(tasks), [tasks]);
   const nextTask = useMemo(() => coachingNextLaunchTask(tasks), [tasks]);
@@ -180,7 +202,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
 
         {reportError ? <p className="text-xs text-rose-300">{reportError}</p> : null}
 
-        {nextTask ? (
+        {nextTask && !selectedDayLocked ? (
           <NextTaskCard
             task={nextTask}
             isEnglishCopy={isEnglishCopy}
@@ -238,7 +260,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
                     </p>
                   ) : null}
                 </div>
-                {task.is_completed ? (
+                {task.is_completed && !selectedDayLocked ? (
                   <button
                     type="button"
                     className="text-xs text-gray-400 hover:text-gray-200 shrink-0 flex items-center gap-0.5"
@@ -265,7 +287,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
           </p>
         ) : null}
 
-        {!selectedDay.is_completed ? (
+        {!selectedDay.is_completed && !selectedDayLocked ? (
           <button
             type="button"
             className="text-xs text-gray-500 hover:text-gray-300 underline-offset-2 hover:underline"
