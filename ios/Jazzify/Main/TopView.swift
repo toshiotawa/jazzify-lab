@@ -53,7 +53,6 @@ struct TopView: View {
                         }
                         coachingBannerCard
                         dashboardNoticeCard
-                        MarketingOptInBannerView()
                         defenseGuidanceCard
                         profileCard
                         if appState.isPremium, let userId = profile?.id {

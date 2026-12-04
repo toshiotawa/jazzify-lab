@@ -142,7 +142,7 @@ const AccountRegistrationModal: React.FC<AccountModalProps> = ({ onSubmit, error
   const [nickname, setNickname] = useState('');
   const [instrumentId, setInstrumentId] = useState<NotationInstrumentId>(DEFAULT_NOTATION_INSTRUMENT_ID);
   const [agreed, setAgreed] = useState(false);
-  const [marketingEmailOptIn, setMarketingEmailOptIn] = useState(true);
+  const [marketingEmailOptIn, setMarketingEmailOptIn] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const accountRegistrationHeading = isEnglishCopy ? 'Account Registration' : 'アカウント登録';
   const profileConfirmedHeading = isEnglishCopy ? 'Profile Confirmation' : 'プロフィール確認';
@@ -274,7 +274,7 @@ const AccountRegistrationModal: React.FC<AccountModalProps> = ({ onSubmit, error
                   checked={marketingEmailOptIn}
                   onChange={e => setMarketingEmailOptIn(e.target.checked)}
                   className="mt-1"
-                  disabled={submitting}
+                  disabled
                 />
                 <span className="leading-relaxed">
                   <span className="block font-medium text-gray-100">{marketingOptInLabel}</span>

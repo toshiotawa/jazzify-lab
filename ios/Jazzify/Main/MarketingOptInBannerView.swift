@@ -33,7 +33,7 @@ struct MarketingOptInBannerView: View {
                 .clipShape(Circle())
 
             VStack(alignment: .leading, spacing: 6) {
-                Text(locale == .ja ? "無料PDF「Bluesy Licks 5選」を受け取る" : "Get the free \"5 Bluesy Licks\" PDF")
+                Text(locale == .ja ? "Jazzifyの使い方メールを受け取る" : "Get Jazzify guides by email")
                     .font(.subheadline.bold())
                     .foregroundStyle(.white)
 
@@ -80,7 +80,7 @@ struct MarketingOptInBannerView: View {
         if isSaving {
             return locale == .ja ? "保存中..." : "Saving..."
         }
-        return locale == .ja ? "PDFを受け取る" : "Get the PDF"
+        return locale == .ja ? "メールを受け取る" : "Get the emails"
     }
 
     private func dismiss() {

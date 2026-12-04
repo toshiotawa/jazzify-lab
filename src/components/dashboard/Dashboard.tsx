@@ -25,7 +25,6 @@ import CoachingBannerSection from '@/components/dashboard/CoachingBannerSection'
 import DashboardNoticeSection from '@/components/dashboard/DashboardNoticeSection';
 import DefenseGuidanceSection from '@/components/dashboard/DefenseGuidanceSection';
 import CoachingLaunchModal from '@/components/dashboard/CoachingLaunchModal';
-import MarketingOptInBanner from '@/components/dashboard/MarketingOptInBanner';
 import PlayerLevelSection from '@/components/dashboard/PlayerLevelSection';
 import WebPaywallModal from '@/components/ui/WebPaywallModal';
 import AchievementSummarySection from '@/components/achievements/AchievementSummarySection';
@@ -125,7 +124,6 @@ const Dashboard: React.FC = () => {
           <DashboardNoticeSection />
           <DefenseGuidanceSection />
           <CoachingLaunchModal />
-          <MarketingOptInBanner isEnglishCopy={isEnglishCopy} />
           {!isPremiumMember && (
             <button
               type="button"

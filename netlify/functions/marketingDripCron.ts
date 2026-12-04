@@ -17,7 +17,7 @@
 import { getSupabaseServiceClient } from './lib/lemonNetlifyCommon';
 import {
   claimAndSendMarketingEmail,
-  MARKETING_EMAIL_RELEASE_CUTOFF,
+  getMarketingEmailResumeAt,
   resolveMarketingLocale,
   resolveMarketingPlatform,
 } from './lib/marketingEmailDelivery';
@@ -30,7 +30,7 @@ const DRIP_WINDOW_MS = 35 * DAY_MS;
 /**
  * ステップの予定日から大きく遅れた場合は内容が状況に合わなくなるため送らずに飛ばす。
  * これがないと、ステップを増やしたときに既存ユーザーへ過去分がまとめて配信されてしまう。
- * day0 は特典PDFの引き渡しなので対象外。
+ * day0 も期限切れなら送らない。
  */
 const STEP_GRACE_DAYS = 3;
 /** 同じ人に短時間で複数通が届かないようにする最小間隔（trial_start は即時性を優先して対象外） */
@@ -57,9 +57,6 @@ const DRIP_SEQUENCE: ReadonlyArray<{ key: MarketingEmailKey; afterDays: number }
   { key: 'day21', afterDays: 21 },
   { key: 'day30', afterDays: 30 },
 ];
-
-/** ジャズ沼ラジオ動画を案内する定期便。英語ユーザーには送らず次の due ステップへ進める */
-const JA_ONLY_DRIP_KEYS: ReadonlySet<MarketingEmailKey> = new Set(['day10', 'day14']);
 
 interface OptedInProfileRow {
   id: string;
@@ -170,6 +167,8 @@ const fetchLastActivityAt = async (
 };
 
 export const handler = async () => {
+  const resumeAt = getMarketingEmailResumeAt();
+  if (!resumeAt) return { statusCode: 200, body: JSON.stringify({ result: 'paused' }) };
   const supabase = getSupabaseServiceClient();
   const nowMs = Date.now();
   const results: Record<string, string> = {};
@@ -182,7 +181,7 @@ export const handler = async () => {
       'id, email, preferred_locale, country, signup_platform, marketing_email_opt_in_at, created_at',
     )
     .eq('marketing_email_opt_in', true)
-    .gte('marketing_email_opt_in_at', MARKETING_EMAIL_RELEASE_CUTOFF)
+    .gte('marketing_email_opt_in_at', resumeAt)
     .limit(BATCH_LIMIT);
   if (optedInError) {
     return { statusCode: 500, body: JSON.stringify({ error: optedInError.message }) };
@@ -200,7 +199,8 @@ export const handler = async () => {
     .from('subscriptions')
     .select('user_id, trial_used_at')
     .eq('trial_used', true)
-    .or(`trial_used_at.is.null,trial_used_at.gte.${MARKETING_EMAIL_RELEASE_CUTOFF}`)
+    .gte('trial_used_at', resumeAt)
+    .gte('trial_used_at', new Date(nowMs - STEP_GRACE_DAYS * DAY_MS).toISOString())
     .limit(BATCH_LIMIT);
   if (trialRowsError) {
     return { statusCode: 500, body: JSON.stringify({ error: trialRowsError.message }) };
@@ -260,14 +260,15 @@ export const handler = async () => {
     );
   };
 
-  // --- trial_start: リリース以降に登録したユーザーで未送信なら送る（オプトイン不要） ---
+  // --- trial_start: 再開以降の同意済みユーザーのみ ---
   const trialPendingIds = trialUserIds.filter((id) => !sentKeys.get(id)?.has('trial_start'));
   if (trialPendingIds.length > 0) {
     const { data: trialProfiles, error: trialProfilesError } = await supabase
       .from('profiles')
       .select('id, email, preferred_locale, country, signup_platform')
       .in('id', trialPendingIds)
-      .gte('created_at', MARKETING_EMAIL_RELEASE_CUTOFF);
+      .eq('marketing_email_opt_in', true)
+      .gte('marketing_email_opt_in_at', resumeAt);
     if (trialProfilesError) {
       return { statusCode: 500, body: JSON.stringify({ error: trialProfilesError.message }) };
     }
@@ -291,7 +292,7 @@ export const handler = async () => {
       continue;
     }
     const paywallViewAt = milestones.get(profile.id)?.paywallViewAt ?? null;
-    if (paywallViewAt === null || nowMs - paywallViewAt < PAYWALL_NUDGE_AFTER_HOURS * HOUR_MS) {
+    if (paywallViewAt === null || paywallViewAt < Date.parse(resumeAt) || nowMs - paywallViewAt > (PAYWALL_NUDGE_AFTER_HOURS + 72) * HOUR_MS || nowMs - paywallViewAt < PAYWALL_NUDGE_AFTER_HOURS * HOUR_MS) {
       continue;
     }
     await send('paywall_nudge', profile);
@@ -308,13 +309,7 @@ export const handler = async () => {
     for (const step of DRIP_SEQUENCE) {
       if (elapsedDays < step.afterDays) break;
       if (!isPending(profile, step.key)) continue;
-      if (step.afterDays > 0 && elapsedDays - step.afterDays > STEP_GRACE_DAYS) continue;
-      if (
-        JA_ONLY_DRIP_KEYS.has(step.key) &&
-        resolveMarketingLocale(profile.preferred_locale, profile.country) !== 'ja'
-      ) {
-        continue;
-      }
+      if (elapsedDays - step.afterDays > STEP_GRACE_DAYS) continue;
       await send(step.key, profile);
       break;
     }
@@ -326,7 +321,7 @@ export const handler = async () => {
       continue;
     }
     const createdAt = parseTime(profile.created_at);
-    if (createdAt === null || nowMs - createdAt < NEVER_PLAYED_AFTER_DAYS * DAY_MS) {
+    if (createdAt === null || createdAt < Date.parse(resumeAt) || nowMs - createdAt > (NEVER_PLAYED_AFTER_DAYS + STEP_GRACE_DAYS) * DAY_MS || nowMs - createdAt < NEVER_PLAYED_AFTER_DAYS * DAY_MS) {
       continue;
     }
     const firstPlayAt = milestones.get(profile.id)?.firstPlayAt ?? null;
@@ -349,7 +344,7 @@ export const handler = async () => {
       continue;
     }
     const lastAt = lastActivityAt.get(profile.id);
-    if (lastAt === undefined || nowMs - lastAt < DORMANT_AFTER_DAYS * DAY_MS) {
+    if (lastAt === undefined || lastAt < Date.parse(resumeAt) || nowMs - lastAt > (DORMANT_AFTER_DAYS + STEP_GRACE_DAYS) * DAY_MS || nowMs - lastAt < DORMANT_AFTER_DAYS * DAY_MS) {
       continue;
     }
     await send('dormant_14d', profile);

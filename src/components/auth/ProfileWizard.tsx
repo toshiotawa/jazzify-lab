@@ -21,7 +21,7 @@ const ProfileWizard: React.FC = () => {
   const [nickname,setNickname] = useState('');
   const [instrumentId, setInstrumentId] = useState<NotationInstrumentId>(DEFAULT_NOTATION_INSTRUMENT_ID);
   const [agreed,setAgreed] = useState(false);
-  const [marketingEmailOptIn, setMarketingEmailOptIn] = useState(true);
+  const [marketingEmailOptIn, setMarketingEmailOptIn] = useState(false);
   const toast = useToast();
   const geoCountry = useGeoStore(state => state.country);
   const isEnglishCopy = shouldUseEnglishCopy({
@@ -120,6 +120,7 @@ const ProfileWizard: React.FC = () => {
           <input
             type="checkbox"
             className="checkbox mt-0.5"
+            disabled
             checked={marketingEmailOptIn}
             onChange={e => setMarketingEmailOptIn(e.target.checked)}
           />
