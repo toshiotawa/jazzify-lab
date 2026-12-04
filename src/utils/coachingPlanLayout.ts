@@ -73,6 +73,33 @@ export const formatCoachingShortMd = (scheduledDate: string): string => {
   return `${month}/${day}`;
 };
 
+/** 行が無い日は、直前の実在する日の翌日から続ける。開始日だけから数えない。 */
+export const coachingBlockDayDate = (
+  startDate: string,
+  days: readonly CoachingDayProgressInput[],
+  dayNumber: number,
+): string => {
+  const sorted = [...days].sort((a, b) => a.dayNumber - b.dayNumber);
+  const exact = sorted.find((day) => day.dayNumber === dayNumber);
+  if (exact) {
+    return exact.scheduledDate;
+  }
+  let previous: CoachingDayProgressInput | null = null;
+  for (const day of sorted) {
+    if (day.dayNumber < dayNumber) {
+      previous = day;
+    }
+  }
+  if (previous) {
+    return addDaysToIsoDate(previous.scheduledDate, dayNumber - previous.dayNumber);
+  }
+  const next = sorted.find((day) => day.dayNumber > dayNumber);
+  if (next) {
+    return addDaysToIsoDate(next.scheduledDate, dayNumber - next.dayNumber);
+  }
+  return addDaysToIsoDate(startDate, dayNumber - 1);
+};
+
 export const buildCoachingBlockDaySlots = (
   startDate: string,
   days: readonly CoachingDayProgressInput[],
@@ -81,7 +108,7 @@ export const buildCoachingBlockDaySlots = (
   const byNumber = new Map(days.map((day) => [day.dayNumber, day]));
   const slots: CoachingBlockDaySlot[] = [];
   for (let dayNumber = 1; dayNumber <= 14; dayNumber += 1) {
-    const scheduledDate = addDaysToIsoDate(startDate, dayNumber - 1);
+    const scheduledDate = coachingBlockDayDate(startDate, days, dayNumber);
     const row = byNumber.get(dayNumber);
     if (!row) {
       slots.push({

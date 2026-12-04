@@ -158,13 +158,34 @@ struct CoachingTodayView: View {
         let goal = locale == .en && !cycle.goalSummaryEn.isEmpty
             ? cycle.goalSummaryEn
             : cycle.goalSummary
+        let cycleDays = allDays
+            .filter { $0.cycleId == cycle.id }
+            .map {
+                CoachingDayProgressInput(
+                    id: $0.id,
+                    dayNumber: $0.dayNumber,
+                    scheduledDate: $0.scheduledDate,
+                    isCompleted: $0.isCompleted
+                )
+            }
+            .sorted { $0.dayNumber < $1.dayNumber }
+        let rangeStart = CoachingPlanLayout.blockDayDate(
+            startDate: cycle.startDate,
+            sortedDays: cycleDays,
+            dayNumber: 1
+        )
+        let rangeEnd = CoachingPlanLayout.blockDayDate(
+            startDate: cycle.startDate,
+            sortedDays: cycleDays,
+            dayNumber: 14
+        )
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(locale == .ja ? "第\(cycle.cycleNumber)ブロック" : "Block \(cycle.cycleNumber)")
                     .font(.caption.bold())
                     .foregroundStyle(.secondary)
                 Spacer()
-                Text("\(shortMd(cycle.startDate)) – \(shortMd(cycle.endDate))")
+                Text("\(shortMd(rangeStart)) – \(shortMd(rangeEnd))")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

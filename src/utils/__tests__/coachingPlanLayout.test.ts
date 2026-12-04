@@ -1,5 +1,4 @@
 import {
-  addDaysToIsoDate,
   buildCoachingBlockDaySlots,
   coachingNextLaunchTask,
   coachingPracticeSectionHeading,
@@ -23,8 +22,19 @@ describe('coachingPlanLayout', () => {
     expect(slots[0]?.dayId).toBe('d1');
     expect(slots[1]?.slotState).toBe('available');
     expect(slots[2]?.dayId).toBeNull();
-    expect(slots[2]?.scheduledDate).toBe(addDaysToIsoDate(startDate, 2));
+    expect(slots[2]?.scheduledDate).toBe('2026-12-05');
     expect(slots[2]?.slotState).toBe('unpublished');
+  });
+
+  it('continues missing days from the previous lesson date, not the cycle start', () => {
+    const days: CoachingDayProgressInput[] = [
+      { id: 'd1', dayNumber: 1, scheduledDate: '2026-12-03', isCompleted: true },
+      { id: 'd2', dayNumber: 2, scheduledDate: '2026-12-04', isCompleted: true },
+      { id: 'd3', dayNumber: 3, scheduledDate: '2026-12-05', isCompleted: true },
+    ];
+    const slots = buildCoachingBlockDaySlots('2026-12-04', days, '2026-12-04');
+    expect(slots[3]?.scheduledDate).toBe('2026-12-06');
+    expect(slots[3]?.dayId).toBeNull();
   });
 
   it('builds unpublished note from first locked or unpublished slot', () => {

@@ -135,8 +135,31 @@ final class CoachingProgressionTests: XCTestCase {
         ]
         XCTAssertEqual(
             CoachingProgression.defaultFocusDayId(days: days, userTodayIso: "2026-12-04"),
-            day2
+            day1
         )
+    }
+
+    func testMissingDayContinuesFromPreviousLessonDate() {
+        let days = [
+            CoachingDayProgressInput(
+                id: UUID(),
+                dayNumber: 1,
+                scheduledDate: "2026-12-03",
+                isCompleted: true
+            ),
+            CoachingDayProgressInput(
+                id: UUID(),
+                dayNumber: 3,
+                scheduledDate: "2026-12-05",
+                isCompleted: false
+            ),
+        ]
+        let slots = CoachingPlanLayout.buildBlockDaySlots(
+            startDate: "2026-12-04",
+            days: days,
+            userTodayIso: "2026-12-04"
+        )
+        XCTAssertEqual(slots[3].scheduledDate, "2026-12-06")
     }
 
     func testUnpublishedNoteFromFirstLockedSlot() {

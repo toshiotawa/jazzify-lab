@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { FaCalendarAlt, FaCheck, FaChevronDown, FaChevronRight, FaTimes } from 'react-icons/fa';
 import type { CoachingCycle, CoachingDay, CoachingDayTask } from '@/platform/supabaseCoachingHub';
 import {
+  coachingBlockDayDate,
   coachingBlockNumberLabel,
   coachingCompletionCountLabel,
   coachingDayProgressLabel,
@@ -13,7 +14,7 @@ import {
   formatCoachingBlockDateRange,
   formatCoachingDayHeadingDate,
 } from '@/utils/coachingPlanLayout';
-import { coachingShowsRestUntilTomorrow } from '@/utils/coachingProgression';
+import { coachingShowsRestUntilTomorrow, type CoachingDayProgressInput } from '@/utils/coachingProgression';
 import { coachingTaskTypeLabel } from '@/utils/coachingTaskLaunch';
 import { LinkedText } from '@/components/ui/LinkedText';
 import CoachingBlockSchedule from '@/components/coaching/CoachingBlockSchedule';
@@ -73,6 +74,20 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
     }
     return cycles.find((cycle) => cycle.id === selectedDay.cycle_id) ?? null;
   }, [cycles, selectedDay]);
+
+  const selectedCycleProgress = useMemo((): CoachingDayProgressInput[] => {
+    if (!selectedCycle) {
+      return [];
+    }
+    return allDays
+      .filter((day) => day.cycle_id === selectedCycle.id)
+      .map((day) => ({
+        id: day.id,
+        dayNumber: day.day_number,
+        scheduledDate: day.scheduled_date,
+        isCompleted: day.is_completed,
+      }));
+  }, [allDays, selectedCycle]);
 
   const completion = useMemo(() => coachingTaskCompletionSummary(tasks), [tasks]);
   const nextTask = useMemo(() => coachingNextLaunchTask(tasks), [tasks]);
@@ -323,7 +338,10 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
                 {coachingBlockNumberLabel(selectedCycle.cycle_number, isEnglishCopy)}
               </span>
               <span className="text-xs text-gray-500 shrink-0">
-                {formatCoachingBlockDateRange(selectedCycle.start_date, selectedCycle.end_date)}
+                {formatCoachingBlockDateRange(
+                  coachingBlockDayDate(selectedCycle.start_date, selectedCycleProgress, 1),
+                  coachingBlockDayDate(selectedCycle.start_date, selectedCycleProgress, 14),
+                )}
               </span>
             </div>
             <div>

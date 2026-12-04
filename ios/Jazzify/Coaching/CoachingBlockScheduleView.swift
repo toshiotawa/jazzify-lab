@@ -66,7 +66,10 @@ struct CoachingBlockScheduleView: View {
                                     .clipShape(Capsule())
                             }
                         }
-                        Text(dateRange(start: cycle.startDate, end: cycle.endDate))
+                        Text(dateRange(
+                            start: slots.first?.scheduledDate ?? cycle.startDate,
+                            end: slots.last?.scheduledDate ?? cycle.endDate
+                        ))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         Text(goal)

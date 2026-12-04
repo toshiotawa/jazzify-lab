@@ -51,16 +51,21 @@ export const coachingShowsRestUntilTomorrow = (
 ): boolean => scheduledDate === userTodayIso && isCompleted;
 
 /**
- * 開いたときに出す日。ブロック内で未完了のいちばん若い日（完了数+1）。
- * 日付が先でも、完了済みの1日目へ戻さない。全部完了なら最後の日。
+ * 開いたときに出す日。日付が来ている日のうち、未完了のいちばん若い日。
+ * それが無ければ今日の日。未来の日（例: 12/5）は今日として開かない。
  */
 export const coachingDefaultFocusDayId = (
   days: readonly CoachingDayProgressInput[],
-  _userTodayIso: string,
+  userTodayIso: string,
 ): string | null => {
   const sorted = [...days].sort((a, b) => a.dayNumber - b.dayNumber);
-  const firstIncomplete = sorted.find((day) => !day.isCompleted);
-  return firstIncomplete?.id ?? sorted[sorted.length - 1]?.id ?? null;
+  const reached = sorted.filter((day) => day.scheduledDate <= userTodayIso);
+  const firstIncomplete = reached.find((day) => !day.isCompleted);
+  if (firstIncomplete) {
+    return firstIncomplete.id;
+  }
+  const today = [...reached].reverse().find((day) => day.scheduledDate === userTodayIso);
+  return today?.id ?? reached[reached.length - 1]?.id ?? null;
 };
 
 export const coachingSlideStatus = (

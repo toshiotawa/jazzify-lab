@@ -60,16 +60,20 @@ enum CoachingProgression {
         scheduledDate == userTodayIso && isCompleted
     }
 
-    /// 開いたときに出す日。未完了のうちいちばん若い日（完了数+1）。全部完了なら最後の日。
+    /// 日付が来ている日のうち未完了のいちばん若い日。無ければ今日。未来の日は開かない。
     static func defaultFocusDayId(
         days: [CoachingDayProgressInput],
-        userTodayIso _: String
+        userTodayIso: String
     ) -> UUID? {
         let sorted = days.sorted { $0.dayNumber < $1.dayNumber }
-        if let firstIncomplete = sorted.first(where: { !$0.isCompleted }) {
+        let reached = sorted.filter { $0.scheduledDate <= userTodayIso }
+        if let firstIncomplete = reached.first(where: { !$0.isCompleted }) {
             return firstIncomplete.id
         }
-        return sorted.last?.id
+        if let today = reached.last(where: { $0.scheduledDate == userTodayIso }) {
+            return today.id
+        }
+        return reached.last?.id
     }
 
     static func slideStatus(
@@ -146,8 +150,13 @@ enum CoachingPlanLayout {
             byNumber[day.dayNumber] = day
         }
         var slots: [CoachingBlockDaySlot] = []
+        let sortedDays = days.sorted { $0.dayNumber < $1.dayNumber }
         for dayNumber in 1...14 {
-            let fallbackDate = addDaysToIsoDate(startDate, days: dayNumber - 1) ?? startDate
+            let fallbackDate = blockDayDate(
+                startDate: startDate,
+                sortedDays: sortedDays,
+                dayNumber: dayNumber
+            )
             guard let row = byNumber[dayNumber] else {
                 slots.append(
                     CoachingBlockDaySlot(
@@ -182,6 +191,25 @@ enum CoachingPlanLayout {
             )
         }
         return slots
+    }
+
+    static func blockDayDate(
+        startDate: String,
+        sortedDays: [CoachingDayProgressInput],
+        dayNumber: Int
+    ) -> String {
+        if let exact = sortedDays.first(where: { $0.dayNumber == dayNumber }) {
+            return exact.scheduledDate
+        }
+        if let previous = sortedDays.last(where: { $0.dayNumber < dayNumber }),
+           let shifted = addDaysToIsoDate(previous.scheduledDate, days: dayNumber - previous.dayNumber) {
+            return shifted
+        }
+        if let next = sortedDays.first(where: { $0.dayNumber > dayNumber }),
+           let shifted = addDaysToIsoDate(next.scheduledDate, days: dayNumber - next.dayNumber) {
+            return shifted
+        }
+        return addDaysToIsoDate(startDate, days: dayNumber - 1) ?? startDate
     }
 
     static func unpublishedNote(slots: [CoachingBlockDaySlot]) -> CoachingUnpublishedNote? {

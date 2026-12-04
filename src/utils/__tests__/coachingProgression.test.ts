@@ -50,10 +50,20 @@ describe('coachingDefaultFocusDayId', () => {
     expect(coachingDefaultFocusDayId(days, '2026-01-05')).toBe('d2');
   });
 
-  it('does not fall back to day 1 when the next lesson is still date-locked', () => {
+  it('stays on today when the next lesson is still in the future', () => {
     const days = [
       { id: 'd1', dayNumber: 1, scheduledDate: '2026-12-03', isCompleted: true },
-      { id: 'd2', dayNumber: 2, scheduledDate: '2026-12-05', isCompleted: false },
+      { id: 'd2', dayNumber: 2, scheduledDate: '2026-12-04', isCompleted: true },
+      { id: 'd3', dayNumber: 3, scheduledDate: '2026-12-05', isCompleted: false },
+    ];
+    expect(coachingDefaultFocusDayId(days, '2026-12-04')).toBe('d2');
+  });
+
+  it('opens the incomplete day whose date has already arrived', () => {
+    const days = [
+      { id: 'd1', dayNumber: 1, scheduledDate: '2026-12-03', isCompleted: true },
+      { id: 'd2', dayNumber: 2, scheduledDate: '2026-12-04', isCompleted: false },
+      { id: 'd3', dayNumber: 3, scheduledDate: '2026-12-05', isCompleted: false },
     ];
     expect(coachingDefaultFocusDayId(days, '2026-12-04')).toBe('d2');
   });
