@@ -146,6 +146,22 @@ describe('defenseBackingDeck pending switch', () => {
     expect(defenseBackingDeck.getElapsedFromTransportStart()).toBeCloseTo(0, 6);
   });
 
+  it('forceNextBar call-response switch does not skip into the same phrase call', async () => {
+    const clock = { currentTime: 1, outputLatency: 0 };
+    installMockAudioContext(clock);
+    const { defenseBackingDeck } = await import('../defenseBackingDeck');
+    defenseBackingDeck.setTransportConfig(120, 4);
+    defenseBackingDeck.start({ ...playback(), barCount: 4, loopEnd: 8 });
+    // transportStart = 1.15. 10ms before the 8s cycle boundary (9.15).
+    clock.currentTime = 9.14;
+    const switchAt = defenseBackingDeck.scheduleSwitch(
+      { ...playback(), barCount: 4, loopEnd: 8 },
+      { forceNextBar: true, callResponse: { cycleBars: 4, callBars: 1 } },
+    );
+    expect(switchAt).toBeCloseTo(9.14, 6);
+    expect(switchAt).toBeLessThan(9.15);
+  });
+
   it('forceNextBar switch stays on ctx.currentTime axis with output latency', async () => {
     const clock = { currentTime: 1, outputLatency: 0.1 };
     installMockAudioContext(clock);

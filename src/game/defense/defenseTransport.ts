@@ -142,3 +142,55 @@ export const planDefenseNextBarSwitch = (params: {
   }
   return { switchAt: cutAt, immediate: false, cutAt };
 };
+
+/**
+ * Phrase advance in call-and-response.
+ * A bar-lead skip must not land inside the next cycle's call: that replays the
+ * same phrase's call, then starts the next phrase's call when that call ends.
+ * If the cycle boundary can still be scheduled, cut there. If it is already
+ * inside the lead window, or the same phrase's call has already restarted, cut now.
+ */
+export const planDefenseCallResponsePhraseSwitch = (params: {
+  readonly now: number;
+  readonly transportStart: number;
+  readonly barSec: number;
+  readonly cycleBars: number;
+  readonly callBars: number;
+  readonly minLeadSec?: number;
+}): DefenseSwitchPlan => {
+  const {
+    now,
+    transportStart,
+    barSec,
+    cycleBars,
+    callBars,
+    minLeadSec = 0.015,
+  } = params;
+  if (barSec <= 0 || cycleBars < 1 || callBars < 1) {
+    return planDefenseNextBarSwitch({ now, transportStart, barSec, minLeadSec });
+  }
+
+  const elapsed = Math.max(0, now - transportStart);
+  const cycleSec = barSec * cycleBars;
+  const callSec = barSec * callBars;
+  const posInCycle = elapsed % cycleSec;
+  const wrappedIntoCall = posInCycle < callSec && elapsed >= callSec - 1e-9;
+  if (wrappedIntoCall) {
+    return { switchAt: now, immediate: true, cutAt: now };
+  }
+
+  const callRestartAt = now + (cycleSec - posInCycle);
+  const barPlan = planDefenseNextBarSwitch({
+    now,
+    transportStart,
+    barSec,
+    minLeadSec,
+  });
+  if (barPlan.switchAt <= callRestartAt + 1e-6) {
+    return barPlan;
+  }
+  if (callRestartAt - now >= minLeadSec) {
+    return { switchAt: callRestartAt, immediate: false, cutAt: callRestartAt };
+  }
+  return { switchAt: now, immediate: true, cutAt: now };
+};

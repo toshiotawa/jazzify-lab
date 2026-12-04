@@ -11,6 +11,7 @@ import {
   barSeconds,
   barSecondsFromLoop,
   defenseOutputTime,
+  planDefenseCallResponsePhraseSwitch,
   planDefenseNextBarSwitch,
   planDefenseSwitch,
   rebaseTransportStart,
@@ -395,18 +396,34 @@ class DefenseBackingDeck {
   /** 次の小節頭、または 1 拍以内のオーバーなら即時に切替を予約する。 */
   scheduleSwitch(
     nextPlayback: DefensePhraseBackingPlayback,
-    options?: { readonly forceNextBar?: boolean },
+    options?: {
+      readonly forceNextBar?: boolean;
+      /** Set for call-and-response so a lead skip cannot replay the same phrase's call. */
+      readonly callResponse?: {
+        readonly cycleBars: number;
+        readonly callBars: number;
+      };
+    },
   ): number {
     this.cancelPendingSwitch();
     const graph = this.ensureGraph();
     const now = graph.ctx.currentTime;
     const beatSec = this.barSec / Math.max(1, this.beatsPerBar);
+    const callResponse = options?.callResponse;
     const plan = options?.forceNextBar
-      ? planDefenseNextBarSwitch({
-        now,
-        transportStart: this.transportStart,
-        barSec: this.barSec,
-      })
+      ? (callResponse != null
+        ? planDefenseCallResponsePhraseSwitch({
+          now,
+          transportStart: this.transportStart,
+          barSec: this.barSec,
+          cycleBars: callResponse.cycleBars,
+          callBars: callResponse.callBars,
+        })
+        : planDefenseNextBarSwitch({
+          now,
+          transportStart: this.transportStart,
+          barSec: this.barSec,
+        }))
       : planDefenseSwitch({
         now,
         transportStart: this.transportStart,

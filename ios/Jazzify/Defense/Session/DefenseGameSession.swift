@@ -467,12 +467,16 @@ final class DefenseGameSession: ObservableObject {
         } else {
             pendingSwitchPhraseIndex = nextIndex
             let forceNextBar = callResponseConfig != nil
+            let cycleBars = callResponseConfig?.cycleBars
+            let callBars = callResponseConfig?.callBars
             Task {
                 var scheduledMs: Int64 = 0
                 do {
                     scheduledMs = try await DefenseBackingAudio.shared.scheduleSwitchPhrase(
                         at: nextIndex,
-                        forceNextBar: forceNextBar
+                        forceNextBar: forceNextBar,
+                        cycleBars: cycleBars,
+                        callBars: callBars
                     )
                 } catch {
                     scheduledMs = 0
@@ -699,14 +703,16 @@ final class DefenseGameSession: ObservableObject {
                 phrases: stage.phrases,
                 current: judgeState.phraseIndex
             )
-            if isCallResponseBacking {
+            if isCallResponseBacking, let crConfig = callResponseConfig {
                 guard pendingCallResponseSwitch == nil, pendingSwitchPhraseIndex == nil else { return }
                 runtime.enemyBehavior = .pause
                 runtime.callResponseCue = nil
                 pendingSwitchPhraseIndex = nextIndex
                 if let switchAtHostSec = DefenseBackingAudio.shared.scheduleSwitchPhraseIfCached(
                     at: nextIndex,
-                    forceNextBar: true
+                    forceNextBar: true,
+                    cycleBars: crConfig.cycleBars,
+                    callBars: crConfig.callBars
                 ), switchAtHostSec > 0 {
                     pendingCallResponseSwitch = DefenseCallResponse.beginPendingSwitch(
                         targetPhraseIndex: nextIndex,
@@ -725,7 +731,9 @@ final class DefenseGameSession: ObservableObject {
                     guard let self else { return }
                     let scheduledSec = (try? await DefenseBackingAudio.shared.scheduleSwitchPhraseSec(
                         at: nextIndex,
-                        forceNextBar: true
+                        forceNextBar: true,
+                        cycleBars: crConfig.cycleBars,
+                        callBars: crConfig.callBars
                     )) ?? nil
                     guard generation == self.startGeneration else { return }
                     guard self.pendingCallResponseSwitch?.targetPhraseIndex == nextIndex else { return }
@@ -985,6 +993,26 @@ final class DefenseGameSession: ObservableObject {
     private func syncCallResponseRuntime(config: DefenseCallResponseConfig, deltaTime: TimeInterval) {
         let barSec = DefenseBackingAudio.shared.currentBarSec()
         let elapsed = DefenseBackingAudio.shared.elapsedFromTransportStart() ?? runtime.elapsedSec
+        if let pending = pendingCallResponseSwitch,
+           judgeState.pendingSwitch,
+           judgeState.phraseIndex != pending.targetPhraseIndex {
+            let raw = DefenseCallResponse.resolve(
+                config: config,
+                elapsedFromPhraseStartSec: elapsed,
+                barSec: barSec,
+                beatsPerBar: stage.beatsPerBar,
+                transitionWaitUntilElapsedSec: nil,
+                forceTransitionWait: false
+            )
+            if raw.phase == .call {
+                judgeState = DefensePhraseJudge.resetToPhraseIndex(
+                    pending.targetPhraseIndex,
+                    phrases: activePhrases,
+                    lastAcceptedPitchClass: judgeState.lastAcceptedPitchClass
+                )
+                syncEffectiveProgressionChords(phraseIndex: pending.targetPhraseIndex)
+            }
+        }
         let snapshot = DefenseCallResponse.resolve(
             config: config,
             elapsedFromPhraseStartSec: elapsed,

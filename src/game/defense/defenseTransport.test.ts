@@ -3,6 +3,7 @@ import {
   barSecondsFromLoop,
   beatSeconds,
   nextSwitchTime,
+  planDefenseCallResponsePhraseSwitch,
   planDefenseNextBarSwitch,
   planDefenseSwitch,
   rebaseTransportStart,
@@ -109,5 +110,65 @@ describe('defenseTransport', () => {
     expect(plan.immediate).toBe(false);
     expect(plan.switchAt).toBeCloseTo(7.15);
     expect(plan.switchAt).toBeGreaterThan(5.14);
+  });
+
+  it('planDefenseCallResponsePhraseSwitch keeps an in-response clear on the next bar', () => {
+    const plan = planDefenseCallResponsePhraseSwitch({
+      now: 13,
+      transportStart: 10,
+      barSec: 2,
+      cycleBars: 4,
+      callBars: 1,
+      minLeadSec: 0.015,
+    });
+    expect(plan.immediate).toBe(false);
+    expect(plan.switchAt).toBeCloseTo(14);
+  });
+
+  it('planDefenseCallResponsePhraseSwitch lands on the response boundary when lead allows it', () => {
+    const plan = planDefenseCallResponsePhraseSwitch({
+      now: 17.85,
+      transportStart: 10,
+      barSec: 2,
+      cycleBars: 4,
+      callBars: 1,
+      minLeadSec: 0.015,
+    });
+    expect(plan.immediate).toBe(false);
+    expect(plan.switchAt).toBeCloseTo(18);
+  });
+
+  it('planDefenseCallResponsePhraseSwitch does not skip into the same phrase call', () => {
+    const slipped = planDefenseNextBarSwitch({
+      now: 17.99,
+      transportStart: 10,
+      barSec: 2,
+      minLeadSec: 0.015,
+    });
+    expect(slipped.switchAt).toBeCloseTo(20);
+
+    const plan = planDefenseCallResponsePhraseSwitch({
+      now: 17.99,
+      transportStart: 10,
+      barSec: 2,
+      cycleBars: 4,
+      callBars: 1,
+      minLeadSec: 0.015,
+    });
+    expect(plan.immediate).toBe(true);
+    expect(plan.switchAt).toBeCloseTo(17.99);
+  });
+
+  it('planDefenseCallResponsePhraseSwitch cuts immediately after the same phrase call has restarted', () => {
+    const plan = planDefenseCallResponsePhraseSwitch({
+      now: 18.2,
+      transportStart: 10,
+      barSec: 2,
+      cycleBars: 4,
+      callBars: 1,
+      minLeadSec: 0.015,
+    });
+    expect(plan.immediate).toBe(true);
+    expect(plan.switchAt).toBeCloseTo(18.2);
   });
 });

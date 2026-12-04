@@ -215,6 +215,119 @@ final class DefenseTransportTests: XCTestCase {
         XCTAssertEqual(target, barFrames - offset)
     }
 
+    func testCallResponsePhraseSwitchKeepsInResponseClearOnNextBar() {
+        let plan = DefenseTransport.planCallResponsePhraseSwitch(
+            now: 13,
+            transportStart: 10,
+            barSec: 2,
+            cycleBars: 4,
+            callBars: 1,
+            minLeadSec: 0.015
+        )
+        XCTAssertFalse(plan.immediate)
+        XCTAssertEqual(plan.switchAt, 14, accuracy: 1e-9)
+    }
+
+    func testCallResponsePhraseSwitchLandsOnResponseBoundaryWhenLeadAllows() {
+        let plan = DefenseTransport.planCallResponsePhraseSwitch(
+            now: 17.85,
+            transportStart: 10,
+            barSec: 2,
+            cycleBars: 4,
+            callBars: 1,
+            minLeadSec: 0.015
+        )
+        XCTAssertFalse(plan.immediate)
+        XCTAssertEqual(plan.switchAt, 18, accuracy: 1e-9)
+    }
+
+    func testCallResponsePhraseSwitchDoesNotSkipIntoSamePhraseCall() {
+        let slipped = DefenseTransport.planNextBarSwitch(
+            now: 17.99,
+            transportStart: 10,
+            barSec: 2,
+            minLeadSec: 0.015
+        )
+        XCTAssertEqual(slipped, 20, accuracy: 1e-9)
+
+        let plan = DefenseTransport.planCallResponsePhraseSwitch(
+            now: 17.99,
+            transportStart: 10,
+            barSec: 2,
+            cycleBars: 4,
+            callBars: 1,
+            minLeadSec: 0.015
+        )
+        XCTAssertTrue(plan.immediate)
+        XCTAssertEqual(plan.switchAt, 17.99, accuracy: 1e-9)
+    }
+
+    func testCallResponsePhraseSwitchCutsImmediatelyAfterCallRestarts() {
+        let plan = DefenseTransport.planCallResponsePhraseSwitch(
+            now: 18.2,
+            transportStart: 10,
+            barSec: 2,
+            cycleBars: 4,
+            callBars: 1,
+            minLeadSec: 0.015
+        )
+        XCTAssertTrue(plan.immediate)
+        XCTAssertEqual(plan.switchAt, 18.2, accuracy: 1e-9)
+    }
+
+    func testCallResponsePhraseSwitchPlayerSampleNearResponseEndDoesNotEnterCall() {
+        let barFrames: Int64 = 44_100
+        let lead: Int64 = 661
+        let current = barFrames * 4 - 441
+        let planned = DefenseTransport.callResponsePhraseSwitchPlayerSample(
+            currentPlayerSample: current,
+            startOffsetFrames: 0,
+            barFrames: barFrames,
+            cycleBars: 4,
+            callBars: 1,
+            minLeadFrames: lead
+        )
+        XCTAssertTrue(planned.immediate)
+        XCTAssertEqual(planned.playerSample, current)
+
+        let skipped = DefenseTransport.nextBarTargetPlayerSample(
+            currentPlayerSample: current,
+            startOffsetFrames: 0,
+            barFrames: barFrames,
+            minLeadFrames: lead
+        )
+        XCTAssertEqual(skipped, barFrames * 5)
+    }
+
+    func testCallResponsePhraseSwitchPlayerSampleKeepsNextBarInsideResponse() {
+        let barFrames: Int64 = 44_100
+        let planned = DefenseTransport.callResponsePhraseSwitchPlayerSample(
+            currentPlayerSample: barFrames + 10_000,
+            startOffsetFrames: 0,
+            barFrames: barFrames,
+            cycleBars: 4,
+            callBars: 1,
+            minLeadFrames: 661
+        )
+        XCTAssertFalse(planned.immediate)
+        XCTAssertEqual(planned.playerSample, barFrames * 2)
+    }
+
+    func testCallResponsePhraseSwitchPlayerSampleCutsOnceCallHasRestarted() {
+        let barFrames: Int64 = 44_100
+        let current = barFrames * 4 + 2_000
+        let planned = DefenseTransport.callResponsePhraseSwitchPlayerSample(
+            currentPlayerSample: current,
+            startOffsetFrames: 0,
+            barFrames: barFrames,
+            cycleBars: 4,
+            callBars: 1,
+            minLeadFrames: 661
+        )
+        XCTAssertTrue(planned.immediate)
+        XCTAssertEqual(planned.playerSample, current)
+    }
+
     func testElapsedFromPlayerSampleNegativeHostDelta() {
         XCTAssertEqual(
             DefenseTransport.elapsedFromPlayerSample(

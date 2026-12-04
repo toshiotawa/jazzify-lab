@@ -111,6 +111,102 @@ enum DefenseTransport {
         return switchAt
     }
 
+    struct CallResponsePhraseSwitchSample: Equatable {
+        let playerSample: Int64
+        let immediate: Bool
+    }
+
+    /// Phrase advance must not be scheduled inside the next cycle's call.
+    /// Missing the response boundary by the scheduling lead used to replay the
+    /// same phrase's call, then start the next phrase's call when that call ended.
+    static func planCallResponsePhraseSwitch(
+        now: Double,
+        transportStart: Double,
+        barSec: Double,
+        cycleBars: Int,
+        callBars: Int,
+        minLeadSec: Double = 0
+    ) -> DefenseSwitchPlan {
+        guard barSec > 0, cycleBars >= 1, callBars >= 1 else {
+            let switchAt = planNextBarSwitch(
+                now: now,
+                transportStart: transportStart,
+                barSec: barSec,
+                minLeadSec: minLeadSec
+            )
+            return DefenseSwitchPlan(switchAt: switchAt, immediate: false, cutAt: switchAt)
+        }
+
+        let elapsed = max(0, now - transportStart)
+        let cycleSec = barSec * Double(cycleBars)
+        let callSec = barSec * Double(callBars)
+        let posInCycle = elapsed.truncatingRemainder(dividingBy: cycleSec)
+        let wrappedIntoCall = posInCycle < callSec && elapsed >= callSec - 1e-9
+        if wrappedIntoCall {
+            return DefenseSwitchPlan(switchAt: now, immediate: true, cutAt: now)
+        }
+
+        let callRestartAt = now + (cycleSec - posInCycle)
+        let barSwitchAt = planNextBarSwitch(
+            now: now,
+            transportStart: transportStart,
+            barSec: barSec,
+            minLeadSec: minLeadSec
+        )
+        if barSwitchAt <= callRestartAt + 1e-6 {
+            return DefenseSwitchPlan(switchAt: barSwitchAt, immediate: false, cutAt: barSwitchAt)
+        }
+        if callRestartAt - now >= minLeadSec {
+            return DefenseSwitchPlan(switchAt: callRestartAt, immediate: false, cutAt: callRestartAt)
+        }
+        return DefenseSwitchPlan(switchAt: now, immediate: true, cutAt: now)
+    }
+
+    static func callResponsePhraseSwitchPlayerSample(
+        currentPlayerSample: Int64,
+        startOffsetFrames: Int64,
+        barFrames: Int64,
+        cycleBars: Int,
+        callBars: Int,
+        minLeadFrames: Int64
+    ) -> CallResponsePhraseSwitchSample {
+        guard barFrames > 0, cycleBars >= 1, callBars >= 1 else {
+            let sample = nextBarTargetPlayerSample(
+                currentPlayerSample: currentPlayerSample,
+                startOffsetFrames: startOffsetFrames,
+                barFrames: barFrames,
+                minLeadFrames: minLeadFrames
+            )
+            return CallResponsePhraseSwitchSample(playerSample: sample, immediate: false)
+        }
+
+        let safeCurrent = max(Int64(0), currentPlayerSample)
+        let timeline = startOffsetFrames + safeCurrent
+        let cycleFrames = barFrames * Int64(cycleBars)
+        let callFrames = barFrames * Int64(callBars)
+        let pos = timeline % cycleFrames
+        let wrappedIntoCall = pos < callFrames && timeline >= callFrames
+        if wrappedIntoCall {
+            return CallResponsePhraseSwitchSample(playerSample: safeCurrent, immediate: true)
+        }
+
+        let untilCall = cycleFrames - pos
+        let callRestartSample = safeCurrent + untilCall
+        let barTarget = nextBarTargetPlayerSample(
+            currentPlayerSample: safeCurrent,
+            startOffsetFrames: startOffsetFrames,
+            barFrames: barFrames,
+            minLeadFrames: minLeadFrames
+        )
+        if barTarget <= callRestartSample {
+            return CallResponsePhraseSwitchSample(playerSample: barTarget, immediate: false)
+        }
+        if untilCall >= max(Int64(0), minLeadFrames) {
+            return CallResponsePhraseSwitchSample(playerSample: callRestartSample, immediate: false)
+        }
+        return CallResponsePhraseSwitchSample(playerSample: safeCurrent, immediate: true)
+    }
+
     static func barSamples(sampleRate: Double, bpm: Double, beatsPerBar: Int) -> Int64 {
         let safeBpm = max(1.0, bpm)
         let safeBeats = max(1, beatsPerBar)
