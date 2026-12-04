@@ -1,4 +1,4 @@
-interface CoachingDayProgressInput {
+export interface CoachingDayProgressInput {
   readonly id: string;
   readonly dayNumber: number;
   readonly scheduledDate: string;

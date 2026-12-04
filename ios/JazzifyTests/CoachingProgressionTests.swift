@@ -87,4 +87,63 @@ final class CoachingProgressionTests: XCTestCase {
         )
         XCTAssertEqual(status, .locked)
     }
+
+    func testBuildBlockDaySlotsFillsMissingDays() {
+        let day1 = UUID()
+        let day2 = UUID()
+        let days = [
+            CoachingDayProgressInput(
+                id: day1,
+                dayNumber: 1,
+                scheduledDate: "2026-12-03",
+                isCompleted: true
+            ),
+            CoachingDayProgressInput(
+                id: day2,
+                dayNumber: 2,
+                scheduledDate: "2026-12-04",
+                isCompleted: false
+            ),
+        ]
+        let slots = CoachingPlanLayout.buildBlockDaySlots(
+            startDate: "2026-12-03",
+            days: days,
+            userTodayIso: "2026-12-04"
+        )
+        XCTAssertEqual(slots.count, 14)
+        XCTAssertEqual(slots[1].dayId, day2)
+        XCTAssertNil(slots[2].dayId)
+        XCTAssertEqual(slots[2].slotState, .unpublished)
+    }
+
+    func testUnpublishedNoteFromFirstLockedSlot() {
+        let days = [
+            CoachingDayProgressInput(
+                id: UUID(),
+                dayNumber: 1,
+                scheduledDate: "2026-12-03",
+                isCompleted: true
+            ),
+            CoachingDayProgressInput(
+                id: UUID(),
+                dayNumber: 2,
+                scheduledDate: "2026-12-04",
+                isCompleted: false
+            ),
+            CoachingDayProgressInput(
+                id: UUID(),
+                dayNumber: 3,
+                scheduledDate: "2026-12-05",
+                isCompleted: false
+            ),
+        ]
+        let slots = CoachingPlanLayout.buildBlockDaySlots(
+            startDate: "2026-12-03",
+            days: days,
+            userTodayIso: "2026-12-04"
+        )
+        let note = CoachingPlanLayout.unpublishedNote(slots: slots)
+        XCTAssertEqual(note?.fromDayNumber, 3)
+        XCTAssertEqual(note?.nextReleaseDate, "2026-12-05")
+    }
 }

@@ -1,0 +1,217 @@
+import { coachingDayAccessState, type CoachingDayProgressInput } from '@/utils/coachingProgression';
+import type { CoachingDayTaskType } from '@/platform/supabaseCoachingHub';
+
+export type CoachingBlockDaySlotState = 'completed' | 'available' | 'locked' | 'unpublished';
+
+export interface CoachingBlockDaySlot {
+  readonly dayNumber: number;
+  readonly scheduledDate: string;
+  readonly dayId: string | null;
+  readonly slotState: CoachingBlockDaySlotState;
+  readonly isToday: boolean;
+}
+
+export interface CoachingUnpublishedNote {
+  readonly fromDayNumber: number;
+  readonly nextReleaseDate: string;
+}
+
+export interface CoachingTaskCompletionSummary {
+  readonly completed: number;
+  readonly total: number;
+}
+
+const parseDateOnly = (isoDate: string): Date => {
+  const [y, m, d] = isoDate.split('-').map((part) => Number.parseInt(part, 10));
+  return new Date(y, (m ?? 1) - 1, d ?? 1);
+};
+
+const formatIsoDateOnly = (date: Date): string => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
+
+export const addDaysToIsoDate = (isoDate: string, days: number): string => {
+  const base = parseDateOnly(isoDate);
+  base.setDate(base.getDate() + days);
+  return formatIsoDateOnly(base);
+};
+
+export const formatCoachingBlockDateRange = (startDate: string, endDate: string): string => {
+  const short = (iso: string): string => {
+    const parts = iso.split('-');
+    const month = Number.parseInt(parts[1] ?? '1', 10);
+    const day = Number.parseInt(parts[2] ?? '1', 10);
+    return `${month}/${day}`;
+  };
+  return `${short(startDate)} – ${short(endDate)}`;
+};
+
+export const formatCoachingDayHeadingDate = (
+  scheduledDate: string,
+  isEnglishCopy: boolean,
+): string => {
+  const date = parseDateOnly(scheduledDate);
+  if (isEnglishCopy) {
+    return new Intl.DateTimeFormat('en-US', {
+      month: 'short',
+      day: 'numeric',
+      weekday: 'short',
+    }).format(date);
+  }
+  const monthDay = new Intl.DateTimeFormat('ja-JP', { month: 'long', day: 'numeric' }).format(date);
+  const weekday = new Intl.DateTimeFormat('ja-JP', { weekday: 'short' }).format(date);
+  return `${monthDay}（${weekday}）`;
+};
+
+export const formatCoachingShortMd = (scheduledDate: string): string => {
+  const parts = scheduledDate.split('-');
+  const month = Number.parseInt(parts[1] ?? '1', 10);
+  const day = Number.parseInt(parts[2] ?? '1', 10);
+  return `${month}/${day}`;
+};
+
+export const buildCoachingBlockDaySlots = (
+  startDate: string,
+  days: readonly CoachingDayProgressInput[],
+  userTodayIso: string,
+): CoachingBlockDaySlot[] => {
+  const byNumber = new Map(days.map((day) => [day.dayNumber, day]));
+  const slots: CoachingBlockDaySlot[] = [];
+  for (let dayNumber = 1; dayNumber <= 14; dayNumber += 1) {
+    const scheduledDate = addDaysToIsoDate(startDate, dayNumber - 1);
+    const row = byNumber.get(dayNumber);
+    if (!row) {
+      slots.push({
+        dayNumber,
+        scheduledDate,
+        dayId: null,
+        slotState: 'unpublished',
+        isToday: scheduledDate === userTodayIso,
+      });
+      continue;
+    }
+    const access = coachingDayAccessState(row, days, userTodayIso);
+    const slotState: CoachingBlockDaySlotState =
+      access === 'completed' ? 'completed' : access === 'available' ? 'available' : 'locked';
+    slots.push({
+      dayNumber,
+      scheduledDate: row.scheduledDate,
+      dayId: row.id,
+      slotState,
+      isToday: row.scheduledDate === userTodayIso,
+    });
+  }
+  return slots;
+};
+
+export const coachingUnpublishedNote = (
+  slots: readonly CoachingBlockDaySlot[],
+): CoachingUnpublishedNote | null => {
+  const firstLocked = slots.find(
+    (slot) => slot.slotState === 'locked' || slot.slotState === 'unpublished',
+  );
+  if (!firstLocked) {
+    return null;
+  }
+  return {
+    fromDayNumber: firstLocked.dayNumber,
+    nextReleaseDate: firstLocked.scheduledDate,
+  };
+};
+
+export const coachingTodayDayId = (
+  days: readonly CoachingDayProgressInput[],
+  userTodayIso: string,
+): string | null => {
+  const todayRow = days.find((day) => day.scheduledDate === userTodayIso);
+  return todayRow?.id ?? null;
+};
+
+export const coachingPracticeSectionHeading = (
+  selectedScheduledDate: string,
+  userTodayIso: string,
+  isEnglishCopy: boolean,
+): string => {
+  if (selectedScheduledDate === userTodayIso) {
+    return isEnglishCopy ? "Today's practice" : '今日の練習';
+  }
+  return isEnglishCopy ? "This day's practice" : 'この日の練習';
+};
+
+export interface CoachingNextLaunchTaskInput {
+  readonly id: string;
+  readonly task_type: CoachingDayTaskType;
+  readonly is_completed: boolean;
+  readonly order_index: number;
+}
+
+export const coachingNextLaunchTask = <T extends CoachingNextLaunchTaskInput>(
+  tasks: readonly T[],
+): T | null => {
+  const sorted = [...tasks].sort((a, b) => a.order_index - b.order_index);
+  return (
+    sorted.find((task) => !task.is_completed && task.task_type !== 'text_report') ?? null
+  );
+};
+
+export const coachingTaskCompletionSummary = (
+  tasks: readonly { readonly is_completed: boolean }[],
+): CoachingTaskCompletionSummary => {
+  const total = tasks.length;
+  const completed = tasks.filter((task) => task.is_completed).length;
+  return { completed, total };
+};
+
+export const coachingPrimaryLaunchLabel = (
+  taskType: CoachingDayTaskType,
+  isEnglishCopy: boolean,
+): string => {
+  if (taskType === 'slide') {
+    return isEnglishCopy ? 'Open slides' : 'スライドを開く';
+  }
+  return isEnglishCopy ? 'Start' : '始める';
+};
+
+export const coachingBlockNumberLabel = (cycleNumber: number, isEnglishCopy: boolean): string =>
+  isEnglishCopy ? `Block ${cycleNumber}` : `第${cycleNumber}ブロック`;
+
+export const coachingCycleStatusBadge = (
+  status: 'active' | 'completed' | 'upcoming',
+  isEnglishCopy: boolean,
+): string | null => {
+  if (status === 'active') {
+    return isEnglishCopy ? 'In progress' : '進行中';
+  }
+  if (status === 'completed') {
+    return isEnglishCopy ? 'Completed' : '完了';
+  }
+  return null;
+};
+
+export const coachingUnpublishedNoteText = (
+  note: CoachingUnpublishedNote,
+  isEnglishCopy: boolean,
+): string => {
+  const md = formatCoachingShortMd(note.nextReleaseDate);
+  if (isEnglishCopy) {
+    return `Day ${note.fromDayNumber} and later unlock on ${md}`;
+  }
+  return `${note.fromDayNumber}日目以降は未公開（次回 ${md}）`;
+};
+
+export const coachingDayProgressLabel = (
+  dayNumber: number,
+  isEnglishCopy: boolean,
+): string =>
+  isEnglishCopy ? `Day ${dayNumber} of 14` : `${dayNumber}日目 / 全14日`;
+
+export const coachingCompletionCountLabel = (
+  summary: CoachingTaskCompletionSummary,
+  isEnglishCopy: boolean,
+): string =>
+  isEnglishCopy
+    ? `${summary.completed} / ${summary.total} done`
+    : `${summary.completed} / ${summary.total}件完了`;

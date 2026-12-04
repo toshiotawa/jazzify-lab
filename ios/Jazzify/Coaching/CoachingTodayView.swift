@@ -5,7 +5,7 @@ struct CoachingTodayView: View {
     let onOpenSlide: (CoachingSlideDeepLink?) -> Void
 
     @State private var cycles: [CoachingCycleRow] = []
-    @State private var days: [CoachingDayRow] = []
+    @State private var allDays: [CoachingDayRow] = []
     @State private var tasks: [CoachingDayTaskRow] = []
     @State private var selectedDayId: UUID?
     @State private var loading = true
@@ -15,6 +15,8 @@ struct CoachingTodayView: View {
     @State private var alertMessage: String?
     @State private var webGameLaunch: CoachingWebGameLaunch?
     @State private var nativeLaunchTrigger: CoachingNativeLaunchTrigger?
+    @State private var scheduleSheetPresented = false
+  @State private var expandedCycleIds: Set<UUID> = []
 
     private var locale: AppLocale { appState.locale }
 
@@ -23,32 +25,72 @@ struct CoachingTodayView: View {
         return TrainingActivity.localDateKey(Date(), timezone: timezone)
     }
 
+    private var activeCycle: CoachingCycleRow? {
+        cycles.first(where: { $0.status == "active" }) ?? cycles.last
+    }
+
+    private var activeCycleDayInputs: [CoachingDayProgressInput] {
+        guard let activeCycle else { return [] }
+        return allDays
+            .filter { $0.cycleId == activeCycle.id }
+            .map {
+                CoachingDayProgressInput(
+                    id: $0.id,
+                    dayNumber: $0.dayNumber,
+                    scheduledDate: $0.scheduledDate,
+                    isCompleted: $0.isCompleted
+                )
+            }
+    }
+
+    private var todayFocusDayId: UUID? {
+        CoachingProgression.defaultFocusDayId(days: activeCycleDayInputs, userTodayIso: userTodayIso)
+    }
+
+    private var selectedDay: CoachingDayRow? {
+        guard let selectedDayId else { return nil }
+        return allDays.first(where: { $0.id == selectedDayId })
+    }
+
+    private var selectedCycle: CoachingCycleRow? {
+        guard let selectedDay else { return nil }
+        return cycles.first(where: { $0.id == selectedDay.cycleId })
+    }
+
+    private var completionSummary: (completed: Int, total: Int) {
+        let total = tasks.count
+        let completed = tasks.filter(\.isCompleted).count
+        return (completed, total)
+    }
+
+    private var nextLaunchTask: CoachingDayTaskRow? {
+        tasks
+            .sorted { $0.orderIndex < $1.orderIndex }
+            .first { !$0.isCompleted && $0.taskType != "text_report" }
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                if let cycle = activeCycle {
-                    Text(localized(cycle.title, cycle.titleEn))
-                        .font(.headline)
-                    if !cycle.goalSummary.isEmpty || !cycle.goalSummaryEn.isEmpty {
-                        Text(localized(cycle.goalSummary, cycle.goalSummaryEn))
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
+                if let cycle = selectedCycle {
+                    goalCard(cycle: cycle)
                 }
-
-                if days.isEmpty, !loading {
+                if loading {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                } else if selectedDay == nil {
                     Text(locale == .ja ? "まだ課題がありません。" : "No assignments yet.")
                         .foregroundStyle(.secondary)
                 } else {
-                    dayPicker
-                    if let day = selectedDay {
-                        dayDetail(day)
-                    }
+                    dayPracticeCard
                 }
             }
             .padding()
         }
         .task { await reloadStructure() }
+        .sheet(isPresented: $scheduleSheetPresented) {
+            scheduleSheet
+        }
         .alert(
             locale == .ja ? "お知らせ" : "Notice",
             isPresented: Binding(
@@ -76,117 +118,163 @@ struct CoachingTodayView: View {
         }
     }
 
-    private var activeCycle: CoachingCycleRow? {
-        cycles.first(where: { $0.status == "active" }) ?? cycles.last
-    }
-
-    private var dayInputs: [CoachingDayProgressInput] {
-        days.map {
-            CoachingDayProgressInput(
-                id: $0.id,
-                dayNumber: $0.dayNumber,
-                scheduledDate: $0.scheduledDate,
-                isCompleted: $0.isCompleted
-            )
-        }
-    }
-
-    private var selectedDay: CoachingDayRow? {
-        guard let selectedDayId else { return nil }
-        return days.first(where: { $0.id == selectedDayId })
-    }
-
-    private var dayPicker: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(days) { day in
-                    let input = CoachingDayProgressInput(
-                        id: day.id,
-                        dayNumber: day.dayNumber,
-                        scheduledDate: day.scheduledDate,
-                        isCompleted: day.isCompleted
-                    )
-                    let state = CoachingProgression.dayAccessState(
-                        day: input,
-                        days: dayInputs,
-                        userTodayIso: userTodayIso
-                    )
-                    Button {
-                        selectedDayId = day.id
+    private var scheduleSheet: some View {
+        NavigationStack {
+            ScrollView {
+                CoachingBlockScheduleView(
+                    cycles: cycles,
+                    allDays: allDays,
+                    userTodayIso: userTodayIso,
+                    expandedCycleIds: $expandedCycleIds,
+                    selectedDayId: selectedDayId,
+                    locale: locale,
+                    onSelectDay: { dayId in
+                        selectedDayId = dayId
+                        scheduleSheetPresented = false
                         Task { await reloadTasks() }
-                    } label: {
-                        Text("\(day.dayNumber)")
-                            .font(.subheadline.bold())
-                            .frame(minWidth: 36, minHeight: 36)
                     }
-                    .buttonStyle(.bordered)
-                    .tint(selectedDayId == day.id ? .green : .gray)
-                    .disabled(state == .locked)
-                    .opacity(state == .locked ? 0.4 : 1)
+                )
+                .padding()
+            }
+            .background(Color(hex: "0f172a").ignoresSafeArea())
+            .navigationTitle(locale == .ja ? "ブロックと日程" : "Blocks & schedule")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(locale == .ja ? "閉じる" : "Close") {
+                        scheduleSheetPresented = false
+                    }
                 }
             }
         }
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
+        .preferredColorScheme(.dark)
     }
 
-    private func dayNavigation(for day: CoachingDayRow) -> some View {
-        let ordered = days.sorted { $0.dayNumber < $1.dayNumber }
-        let index = ordered.firstIndex(where: { $0.id == day.id })
-        let previous = index.flatMap { $0 > 0 ? ordered[$0 - 1] : nil }
-        let next = index.flatMap { $0 + 1 < ordered.count ? ordered[$0 + 1] : nil }
-        return HStack(spacing: 8) {
-            Button(locale == .ja ? "前の日" : "Previous day") {
-                guard let previous else { return }
-                selectedDayId = previous.id
-                Task { await reloadTasks() }
+    @ViewBuilder
+    private func goalCard(cycle: CoachingCycleRow) -> some View {
+        let goal = locale == .en && !cycle.goalSummaryEn.isEmpty
+            ? cycle.goalSummaryEn
+            : cycle.goalSummary
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(locale == .ja ? "第\(cycle.cycleNumber)ブロック" : "Block \(cycle.cycleNumber)")
+                    .font(.caption.bold())
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text("\(shortMd(cycle.startDate)) – \(shortMd(cycle.endDate))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
-            .buttonStyle(.bordered)
-            .disabled(previous == nil || accessState(previous) == .locked)
-
-            Button(locale == .ja ? "次の日" : "Next day") {
-                guard let next else { return }
-                selectedDayId = next.id
-                Task { await reloadTasks() }
+            Text(locale == .ja ? "14日間の目標" : "14-day goal")
+                .font(.caption2.bold())
+                .foregroundStyle(.secondary)
+                .textCase(.uppercase)
+            Text(goal)
+                .font(.title3.bold())
+            Button {
+                scheduleSheetPresented = true
+            } label: {
+                HStack {
+                    Label(
+                        locale == .ja ? "ブロックと日程を見る" : "View blocks & schedule",
+                        systemImage: "calendar"
+                    )
+                    Spacer()
+                    Image(systemName: "chevron.down")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .font(.subheadline.bold())
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .background(Color.white.opacity(0.06))
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10)
+                        .stroke(Color.white.opacity(0.12), lineWidth: 1)
+                )
             }
-            .buttonStyle(.bordered)
-            .disabled(next == nil || accessState(next) == .locked)
+            .buttonStyle(.plain)
         }
-    }
-
-    private func accessState(_ day: CoachingDayRow?) -> CoachingDayAccessState {
-        guard let day else { return .locked }
-        return CoachingProgression.dayAccessState(
-            day: CoachingDayProgressInput(
-                id: day.id,
-                dayNumber: day.dayNumber,
-                scheduledDate: day.scheduledDate,
-                isCompleted: day.isCompleted
-            ),
-            days: dayInputs,
-            userTodayIso: userTodayIso
+        .padding(14)
+        .background(Color.white.opacity(0.06))
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(Color.white.opacity(0.12), lineWidth: 1)
         )
     }
 
     @ViewBuilder
-    private func dayDetail(_ day: CoachingDayRow) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(day.scheduledDate == userTodayIso
-                ? (locale == .ja ? "今日 · \(day.scheduledDate)" : "Today · \(day.scheduledDate)")
-                : day.scheduledDate
-            )
-            .font(.caption.bold())
-            .foregroundStyle(.green)
-            Text(localized(day.title, day.titleEn))
-                .font(.title3.bold())
-            let message = localized(day.coachMessage, day.coachMessageEn)
+    private var dayPracticeCard: some View {
+        if let day = selectedDay {
+            dayPracticeContent(day)
+        }
+    }
+
+    @ViewBuilder
+    private func dayPracticeContent(_ day: CoachingDayRow) -> some View {
+        let isViewingToday = day.scheduledDate == userTodayIso
+        let practiceTitle = isViewingToday
+            ? (locale == .ja ? "今日の練習" : "Today's practice")
+            : (locale == .ja ? "この日の練習" : "This day's practice")
+        let dayTitle = localized(day.title, day.titleEn)
+        let message = localized(day.coachMessage, day.coachMessageEn)
+        let sortedTasks = tasks.sorted { $0.orderIndex < $1.orderIndex }
+
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("\(formatHeadingDate(day.scheduledDate)) | \(dayProgressLabel(day.dayNumber))")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Text(practiceTitle)
+                        .font(.headline.bold())
+                }
+                Spacer(minLength: 8)
+                VStack(alignment: .trailing, spacing: 6) {
+                    if !isViewingToday {
+                        Button {
+                            returnToToday()
+                        } label: {
+                            Text(locale == .ja ? "← 今日に戻る" : "← Back to today")
+                                .font(.caption.bold())
+                                .foregroundStyle(Color(hex: "c4b5fd"))
+                        }
+                    }
+                    Text(completionCountLabel)
+                        .font(.caption.bold())
+                        .foregroundStyle(Color(hex: "6ee7b7"))
+                }
+            }
+
+            if !dayTitle.isEmpty {
+                Text("\(locale == .ja ? "練習テーマ：" : "Theme: ")\(dayTitle)")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
             if !message.isEmpty {
                 ExternalHttpsText(text: message)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
-            ForEach(tasks) { task in
-                taskCard(task)
+
+            if let next = nextLaunchTask {
+                nextTaskCard(next)
             }
-            dayNavigation(for: day)
+
+            ForEach(sortedTasks) { task in
+                if nextLaunchTask?.id == task.id {
+                    EmptyView()
+                } else if task.taskType == "text_report" {
+                    textReportRow(task)
+                } else {
+                    completedOrReviewRow(task)
+                }
+            }
+
             if CoachingProgression.showsRestUntilTomorrow(
                 scheduledDate: day.scheduledDate,
                 isCompleted: day.isCompleted,
@@ -208,55 +296,123 @@ struct CoachingTodayView: View {
                 ) {
                     Task { await forceClear(dayId: day.id) }
                 }
-                .buttonStyle(.bordered)
+                .font(.caption)
+                .foregroundStyle(.secondary)
                 .disabled(forceBusy)
             }
         }
+        .padding(14)
+        .background(Color.white.opacity(0.06))
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(Color.white.opacity(0.12), lineWidth: 1)
+        )
     }
 
     @ViewBuilder
-    private func taskCard(_ task: CoachingDayTaskRow) -> some View {
+    private func nextTaskCard(_ task: CoachingDayTaskRow) -> some View {
+        let title = localized(task.title, task.titleEn)
         let desc = localized(task.description, task.descriptionEn)
-        let isTextReport = task.taskType == "text_report"
-
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(taskTypeLabel(task.taskType))
-                        .font(.caption)
-                        .foregroundStyle(.green)
-                    Text(localized(task.title, task.titleEn))
-                        .font(.subheadline.bold())
-                    if !desc.isEmpty {
-                        ExternalHttpsText(text: desc)
+            Text("\(locale == .ja ? "次の課題" : "Next task") | \(taskTypeLabel(task.taskType))")
+                .font(.caption.bold())
+                .foregroundStyle(Color(hex: "c4b5fd"))
+            Text(title)
+                .font(.title3.bold())
+            if !desc.isEmpty {
+                ExternalHttpsText(text: desc)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            Button(primaryLaunchLabel(task.taskType)) {
+                startTask(task)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(Color(hex: "7c3aed"))
+            .frame(maxWidth: .infinity)
+        }
+        .padding(12)
+        .background(Color.white.opacity(0.04))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(Color(hex: "a78bfa").opacity(0.45), lineWidth: 1)
+        )
+    }
+
+    @ViewBuilder
+    private func completedOrReviewRow(_ task: CoachingDayTaskRow) -> some View {
+        let title = localized(task.title, task.titleEn)
+        HStack(spacing: 10) {
+            if task.isCompleted {
+                Image(systemName: "checkmark")
+                    .font(.caption.bold())
+                    .foregroundStyle(Color(hex: "34d399"))
+                    .frame(width: 14)
+            } else {
+                Color.clear.frame(width: 14, height: 1)
+            }
+            Text(title)
+                .font(.subheadline)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if task.isCompleted {
+                Button(locale == .ja ? "復習 ›" : "Review ›") {
+                    startTask(task)
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 8)
+        .padding(.horizontal, 10)
+        .background(Color.white.opacity(0.04))
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+    }
+
+    @ViewBuilder
+    private func textReportRow(_ task: CoachingDayTaskRow) -> some View {
+        let label = locale == .ja ? "今日の練習メモ" : "Today's practice note"
+        if task.isCompleted {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Image(systemName: "checkmark")
+                        .font(.caption.bold())
+                        .foregroundStyle(Color(hex: "34d399"))
+                    Text(label)
+                        .font(.subheadline)
+                    Spacer()
+                    if task.completionNote.isEmpty {
+                        Text(locale == .ja ? "未入力" : "Not entered")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text(locale == .ja ? "メモを見る ›" : "View note ›")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                 }
-                Spacer()
-                if task.isCompleted {
-                    VStack(alignment: .trailing, spacing: 6) {
-                        Text(locale == .ja ? "完了" : "Done")
-                            .font(.subheadline.bold())
-                            .foregroundStyle(.green)
-                        if !isTextReport {
-                            Button(locale == .ja ? "もう一度" : "Play again") {
-                                startTask(task)
-                            }
-                            .buttonStyle(.bordered)
-                        }
-                    }
-                } else if !isTextReport {
-                    Button(locale == .ja ? "始める" : "Start") {
-                        startTask(task)
-                    }
-                    .buttonStyle(.borderedProminent)
+                if !task.completionNote.isEmpty {
+                    Text(task.completionNote)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .padding(.leading, 22)
                 }
             }
-
-            if isTextReport && !task.isCompleted {
+            .padding(10)
+            .background(Color.white.opacity(0.04))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+        } else {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text(label).font(.subheadline.bold())
+                    Spacer()
+                    Text(locale == .ja ? "未入力" : "Optional")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 TextField(
-                    locale == .ja ? "練習メモ（任意：テンポや気づきなど）" : "Optional practice note",
+                    locale == .ja ? "練習メモ（任意）" : "Optional practice note",
                     text: Binding(
                         get: { reportDrafts[task.id] ?? "" },
                         set: { reportDrafts[task.id] = $0 }
@@ -265,35 +421,71 @@ struct CoachingTodayView: View {
                 )
                 .lineLimit(2...4)
                 .textFieldStyle(.roundedBorder)
-
                 Button(
                     reportBusyId == task.id
                         ? (locale == .ja ? "送信中…" : "Submitting…")
-                        : (locale == .ja ? "完了報告する" : "Submit completion report")
+                        : (locale == .ja ? "完了報告する" : "Submit report")
                 ) {
                     Task { await submitTextReport(task) }
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(Color(hex: "7c3aed"))
                 .disabled(reportBusyId == task.id)
             }
-
-            if isTextReport && task.isCompleted && !task.completionNote.isEmpty {
-                Text(task.completionNote)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .padding(8)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.white.opacity(0.05))
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
-            }
+            .padding(10)
+            .background(Color.white.opacity(0.04))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
         }
-        .padding()
-        .background(Color.white.opacity(0.06))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    private var completionCountLabel: String {
+        let summary = completionSummary
+        if locale == .ja {
+            return "\(summary.completed) / \(summary.total)件完了"
+        }
+        return "\(summary.completed) / \(summary.total) done"
+    }
+
+    private func dayProgressLabel(_ dayNumber: Int) -> String {
+        locale == .ja ? "\(dayNumber)日目 / 全14日" : "Day \(dayNumber) of 14"
+    }
+
+    private func returnToToday() {
+        guard let focusId = todayFocusDayId else { return }
+        selectedDayId = focusId
+        Task { await reloadTasks() }
     }
 
     private func localized(_ ja: String, _ en: String) -> String {
         locale == .en && !en.isEmpty ? en : ja
+    }
+
+    private func shortMd(_ iso: String) -> String {
+        let parts = iso.split(separator: "-")
+        guard parts.count >= 3,
+              let month = Int(parts[1]),
+              let day = Int(parts[2]) else { return iso }
+        return "\(month)/\(day)"
+    }
+
+    private func formatHeadingDate(_ iso: String) -> String {
+        let parts = iso.split(separator: "-").compactMap { Int($0) }
+        guard parts.count >= 3,
+              let date = Calendar.current.date(
+                from: DateComponents(year: parts[0], month: parts[1], day: parts[2])
+              ) else {
+            return iso
+        }
+        if locale == .en {
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US")
+            formatter.setLocalizedDateFormatFromTemplate("MMMdEEE")
+            return formatter.string(from: date)
+        }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.dateFormat = "M月d日（E）"
+        return formatter.string(from: date)
     }
 
     private func taskTypeLabel(_ type: String) -> String {
@@ -311,6 +503,13 @@ struct CoachingTodayView: View {
         case "input_tutorial": return locale == .ja ? "入力チュートリアル" : "Input tutorial"
         default: return type
         }
+    }
+
+    private func primaryLaunchLabel(_ type: String) -> String {
+        if type == "slide" {
+            return locale == .ja ? "スライドを開く →" : "Open slides →"
+        }
+        return locale == .ja ? "始める →" : "Start →"
     }
 
     private func startTask(_ task: CoachingDayTaskRow) {
@@ -368,15 +567,13 @@ struct CoachingTodayView: View {
         guard let userId = appState.profile?.id else { return }
         do {
             cycles = try await SupabaseService.shared.fetchCoachingCycles(userId: userId)
-            guard let cycle = cycles.first(where: { $0.status == "active" }) ?? cycles.last else {
-                days = []
-                tasks = []
-                return
+            allDays = try await SupabaseService.shared.fetchAllCoachingDays(userId: userId)
+            if let active = activeCycle, expandedCycleIds.isEmpty {
+                expandedCycleIds = [active.id]
             }
-            days = try await SupabaseService.shared.fetchCoachingDays(cycleId: cycle.id, userId: userId)
             if selectedDayId == nil {
                 selectedDayId = CoachingProgression.defaultFocusDayId(
-                    days: dayInputs,
+                    days: activeCycleDayInputs,
                     userTodayIso: userTodayIso
                 )
             }

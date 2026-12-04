@@ -202,6 +202,25 @@ export const fetchCoachingDaysForCycle = async (cycleId: string): Promise<Coachi
   return data ?? [];
 };
 
+export const fetchCoachingDaysForUser = async (): Promise<CoachingDay[]> => {
+  const userId = await requireUserId();
+  const { data, error } = await getSupabaseClient()
+    .from('coaching_days')
+    .select('*')
+    .eq('user_id', userId)
+    .order('day_number', { ascending: true });
+  if (error) {
+    throw new Error(error.message);
+  }
+  const rows = data ?? [];
+  return [...rows].sort((a, b) => {
+    if (a.cycle_id !== b.cycle_id) {
+      return a.cycle_id.localeCompare(b.cycle_id);
+    }
+    return a.day_number - b.day_number;
+  });
+};
+
 export const fetchCoachingDayTasks = async (dayId: string): Promise<CoachingDayTask[]> => {
   const userId = await requireUserId();
   const { data, error } = await getSupabaseClient()

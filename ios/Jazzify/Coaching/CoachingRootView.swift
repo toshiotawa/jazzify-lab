@@ -9,7 +9,7 @@ enum CoachingHubTab: String, CaseIterable, Identifiable {
 
     func label(locale: AppLocale) -> String {
         switch self {
-        case .today: return locale == .ja ? "今日" : "Today"
+        case .today: return locale == .ja ? "練習プラン" : "Practice plan"
         case .slides: return locale == .ja ? "スライド" : "Slides"
         case .messages: return locale == .ja ? "メッセージ" : "Messages"
         }
@@ -33,13 +33,9 @@ struct CoachingRootView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker("", selection: $tab) {
-                ForEach(tabs) { item in
-                    Text(item.label(locale: locale)).tag(item)
-                }
-            }
-            .pickerStyle(.segmented)
-            .padding()
+            coachingTabBar
+                .padding(.horizontal)
+                .padding(.top, 8)
 
             Group {
                 switch tab {
@@ -77,6 +73,27 @@ struct CoachingRootView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(locale == .ja ? "閉じる" : "Close") { dismiss() }
+            }
+        }
+    }
+
+    private var coachingTabBar: some View {
+        HStack(spacing: 0) {
+            ForEach(tabs) { item in
+                Button {
+                    tab = item
+                } label: {
+                    VStack(spacing: 6) {
+                        Text(item.label(locale: locale))
+                            .font(.subheadline.bold())
+                            .foregroundStyle(tab == item ? Color.white : Color.white.opacity(0.45))
+                        Rectangle()
+                            .fill(tab == item ? Color(hex: "a78bfa") : Color.clear)
+                            .frame(height: 2)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.plain)
             }
         }
     }

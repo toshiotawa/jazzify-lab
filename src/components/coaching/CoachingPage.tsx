@@ -8,7 +8,7 @@ import { canAccessCoaching, canShowCoachingMenu } from '@/utils/coachingAccess';
 import { fetchOwnCoachingEntitlementState } from '@/platform/supabaseCoaching';
 import {
   fetchCoachingCycles,
-  fetchCoachingDaysForCycle,
+  fetchCoachingDaysForUser,
   fetchCoachingDayTasks,
   fetchCoachingSlideCatalogAudience,
   type CoachingSlideCatalogAudience,
@@ -18,16 +18,13 @@ import {
   type CoachingDay,
   type CoachingDayTask,
 } from '@/platform/supabaseCoachingHub';
-import {
-  coachingDayAccessState,
-  coachingDefaultFocusDayId,
-  coachingShowsRestUntilTomorrow,
-} from '@/utils/coachingProgression';
+import { coachingDefaultFocusDayId } from '@/utils/coachingProgression';
+import { coachingTodayDayId } from '@/utils/coachingPlanLayout';
 import { resolveUserTimezone } from '@/utils/trainingActivity';
-import { buildCoachingTaskLaunchHash, coachingTaskTypeLabel } from '@/utils/coachingTaskLaunch';
-import { LinkedText } from '@/components/ui/LinkedText';
+import { buildCoachingTaskLaunchHash } from '@/utils/coachingTaskLaunch';
 import CoachingSlidesPanel from '@/components/coaching/CoachingSlidesPanel';
 import CoachingMessagesPanel from '@/components/coaching/CoachingMessagesPanel';
+import CoachingPlanPanel from '@/components/coaching/CoachingPlanPanel';
 import { cn } from '@/utils/cn';
 
 type CoachingTab = 'today' | 'slides' | 'messages';
@@ -51,6 +48,16 @@ const readTabFromHash = (): CoachingTab => {
   return 'today';
 };
 
+const dayProgressFromRows = (
+  rows: readonly CoachingDay[],
+): Array<{ id: string; dayNumber: number; scheduledDate: string; isCompleted: boolean }> =>
+  rows.map((day) => ({
+    id: day.id,
+    dayNumber: day.day_number,
+    scheduledDate: day.scheduled_date,
+    isCompleted: day.is_completed,
+  }));
+
 const CoachingPage: React.FC = () => {
   const open = useAppRouteOpen({ hash: '#coaching', path: '/main/coaching' });
   const { profile } = useAuthStore();
@@ -63,8 +70,7 @@ const CoachingPage: React.FC = () => {
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [tab, setTab] = useState<CoachingTab>(() => readTabFromHash());
   const [cycles, setCycles] = useState<CoachingCycle[]>([]);
-  const [activeCycleId, setActiveCycleId] = useState<string | null>(null);
-  const [days, setDays] = useState<CoachingDay[]>([]);
+  const [allDays, setAllDays] = useState<CoachingDay[]>([]);
   const [selectedDayId, setSelectedDayId] = useState<string | null>(null);
   const [tasks, setTasks] = useState<CoachingDayTask[]>([]);
   const [loadingToday, setLoadingToday] = useState(true);
@@ -80,19 +86,25 @@ const CoachingPage: React.FC = () => {
     (key) => key !== 'slides' || slidesVisible,
   );
   const userToday = useMemo(() => todayIsoInTimezone(timezone), [timezone]);
-  const dayProgress = useMemo(
+
+  const activeCycle = useMemo(
     () =>
-      days.map((day) => ({
-        id: day.id,
-        dayNumber: day.day_number,
-        scheduledDate: day.scheduled_date,
-        isCompleted: day.is_completed,
-      })),
-    [days],
+      cycles.find((cycle) => cycle.status === 'active') ??
+      cycles[cycles.length - 1] ??
+      null,
+    [cycles],
   );
-  const orderedDays = useMemo(
-    () => [...days].sort((a, b) => a.day_number - b.day_number),
-    [days],
+
+  const activeCycleDayProgress = useMemo(() => {
+    if (!activeCycle) {
+      return [];
+    }
+    return dayProgressFromRows(allDays.filter((day) => day.cycle_id === activeCycle.id));
+  }, [activeCycle, allDays]);
+
+  const todayFocusDayId = useMemo(
+    () => coachingDefaultFocusDayId(activeCycleDayProgress, userToday),
+    [activeCycleDayProgress, userToday],
   );
 
   useEffect(() => {
@@ -134,29 +146,24 @@ const CoachingPage: React.FC = () => {
   const loadTodayStructure = useCallback(async (): Promise<void> => {
     setLoadingToday(true);
     try {
-      const loadedCycles = await fetchCoachingCycles();
+      const [loadedCycles, loadedDays] = await Promise.all([
+        fetchCoachingCycles(),
+        fetchCoachingDaysForUser(),
+      ]);
       setCycles(loadedCycles);
+      setAllDays(loadedDays);
       const active =
         loadedCycles.find((cycle) => cycle.status === 'active') ??
         loadedCycles[loadedCycles.length - 1] ??
         null;
-      setActiveCycleId(active?.id ?? null);
       if (!active) {
-        setDays([]);
         setSelectedDayId(null);
         return;
       }
-      const loadedDays = await fetchCoachingDaysForCycle(active.id);
-      setDays(loadedDays);
-      const focusId = coachingDefaultFocusDayId(
-        loadedDays.map((day) => ({
-          id: day.id,
-          dayNumber: day.day_number,
-          scheduledDate: day.scheduled_date,
-          isCompleted: day.is_completed,
-        })),
-        userToday,
+      const progress = dayProgressFromRows(
+        loadedDays.filter((day) => day.cycle_id === active.id),
       );
+      const focusId = coachingDefaultFocusDayId(progress, userToday);
       setSelectedDayId((current) => current ?? focusId);
     } finally {
       setLoadingToday(false);
@@ -206,8 +213,13 @@ const CoachingPage: React.FC = () => {
     setTasks(loadedTasks);
   };
 
-  const activeCycle = cycles.find((cycle) => cycle.id === activeCycleId) ?? null;
-  const selectedDay = days.find((day) => day.id === selectedDayId) ?? null;
+  const handleReturnToToday = (): void => {
+    const focusId =
+      todayFocusDayId ?? coachingTodayDayId(activeCycleDayProgress, userToday);
+    if (focusId) {
+      void selectDay(focusId);
+    }
+  };
 
   const handleForceClearDay = async (): Promise<void> => {
     if (!profile?.id || !selectedDayId) {
@@ -217,6 +229,8 @@ const CoachingPage: React.FC = () => {
     try {
       await forceClearCoachingDay(profile.id, selectedDayId);
       await loadTodayStructure();
+      const refreshed = await fetchCoachingDayTasks(selectedDayId);
+      setTasks(refreshed);
     } finally {
       setForceBusy(false);
     }
@@ -263,6 +277,16 @@ const CoachingPage: React.FC = () => {
     }
   };
 
+  const tabLabel = (key: CoachingTab): string => {
+    if (key === 'today') {
+      return isEnglishCopy ? 'Practice plan' : '練習プラン';
+    }
+    if (key === 'slides') {
+      return isEnglishCopy ? 'Slides' : 'スライド';
+    }
+    return isEnglishCopy ? 'Messages' : 'メッセージ';
+  };
+
   if (!open || allowed === null) {
     return null;
   }
@@ -290,322 +314,51 @@ const CoachingPage: React.FC = () => {
   return (
     <div className="w-full h-full flex flex-col bg-gradient-game text-white">
       <GameHeader />
-      <div className="border-b border-slate-700 px-3 py-2 hidden sm:block">
-        <div className="max-w-4xl mx-auto flex gap-2">
+      <div className="border-b border-slate-700 px-3 sm:px-6">
+        <div className="max-w-6xl mx-auto flex gap-1 sm:gap-4 overflow-x-auto">
           {tabs.map((key) => (
             <button
               key={key}
               type="button"
               className={cn(
-                'px-4 py-2 rounded-lg text-sm font-bold',
-                tab === key ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-gray-300',
+                'px-3 sm:px-4 py-3 text-sm font-bold whitespace-nowrap border-b-2 -mb-px transition-colors',
+                tab === key
+                  ? 'border-violet-400 text-white'
+                  : 'border-transparent text-gray-400 hover:text-gray-200',
               )}
               onClick={() => setTabAndHash(key)}
             >
-              {key === 'today'
-                ? (isEnglishCopy ? 'Today' : '今日やること')
-                : key === 'slides'
-                  ? (isEnglishCopy ? 'Slides' : 'スライド')
-                  : (isEnglishCopy ? 'Messages' : 'メッセージ')}
+              {tabLabel(key)}
             </button>
           ))}
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6 pb-20 sm:pb-6">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 pb-6">
         {tab === 'today' ? (
-          <div className="max-w-4xl mx-auto space-y-5">
-            {activeCycle ? (
-              <div className="rounded-xl border border-slate-700 bg-slate-800/80 p-4">
-                <p className="text-xs text-emerald-300 font-semibold mb-1">
-                  {isEnglishCopy ? '2-week block' : '2週間ブロック'}
-                </p>
-                <h2 className="text-lg font-bold">
-                  {isEnglishCopy ? activeCycle.title_en || activeCycle.title : activeCycle.title}
-                </h2>
-                <p className="text-sm text-gray-300 mt-2 whitespace-pre-line">
-                  {isEnglishCopy
-                    ? activeCycle.goal_summary_en || activeCycle.goal_summary
-                    : activeCycle.goal_summary}
-                </p>
-              </div>
-            ) : null}
-            {loadingToday ? (
-              <p className="text-gray-400">{isEnglishCopy ? 'Loading…' : '読み込み中…'}</p>
-            ) : days.length === 0 ? (
-              <p className="text-gray-400">
-                {isEnglishCopy ? 'Your coaching plan will appear here.' : 'コーチングプランはここに表示されます。'}
-              </p>
-            ) : (
-              <>
-                <div className="flex flex-wrap gap-2">
-                  {days.map((day) => {
-                    const state = coachingDayAccessState(
-                      {
-                        id: day.id,
-                        dayNumber: day.day_number,
-                        scheduledDate: day.scheduled_date,
-                        isCompleted: day.is_completed,
-                      },
-                      dayProgress,
-                      userToday,
-                    );
-                    const disabled = state === 'locked';
-                    return (
-                      <button
-                        key={day.id}
-                        type="button"
-                        disabled={disabled}
-                        onClick={() => void selectDay(day.id)}
-                        className={cn(
-                          'min-w-[3rem] px-3 py-2 rounded-lg text-sm font-bold border',
-                          selectedDayId === day.id
-                            ? 'border-emerald-400 bg-emerald-900/40'
-                            : 'border-slate-600 bg-slate-800',
-                          disabled && 'opacity-40 cursor-not-allowed',
-                          state === 'completed' && 'text-emerald-300',
-                        )}
-                      >
-                        {day.day_number}
-                      </button>
-                    );
-                  })}
-                </div>
-                {selectedDay ? (
-                  <div className="rounded-xl border border-slate-700 bg-slate-800/80 p-4 space-y-4">
-                    <div>
-                      <p className="text-xs font-semibold text-emerald-300">
-                        {selectedDay.scheduled_date === userToday
-                          ? isEnglishCopy
-                            ? `Today · ${selectedDay.scheduled_date}`
-                            : `今日 · ${selectedDay.scheduled_date}`
-                          : selectedDay.scheduled_date}
-                      </p>
-                      <h3 className="text-base font-bold mt-1">
-                        {isEnglishCopy
-                          ? selectedDay.title_en || selectedDay.title
-                          : selectedDay.title}
-                      </h3>
-                      {(isEnglishCopy ? selectedDay.coach_message_en : selectedDay.coach_message) ? (
-                        <p className="text-sm text-gray-300 mt-2 whitespace-pre-line">
-                          <LinkedText
-                            text={
-                              isEnglishCopy
-                                ? selectedDay.coach_message_en || selectedDay.coach_message
-                                : selectedDay.coach_message
-                            }
-                          />
-                        </p>
-                      ) : null}
-                    </div>
-                    {reportError ? (
-                      <p className="text-xs text-rose-300">{reportError}</p>
-                    ) : null}
-                    <ul className="space-y-3">
-                      {tasks.map((task) => {
-                        const taskDescription = isEnglishCopy
-                          ? task.description_en || task.description
-                          : task.description;
-                        const isTextReport = task.task_type === 'text_report';
-                        return (
-                          <li
-                            key={task.id}
-                            className="rounded-lg border border-slate-600 bg-slate-900/50 p-3 space-y-2.5"
-                          >
-                            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                              <div className="flex-1 min-w-0">
-                                <p className="text-xs text-emerald-300">
-                                  {coachingTaskTypeLabel(task.task_type, isEnglishCopy)}
-                                </p>
-                                <p className="font-semibold">
-                                  {isEnglishCopy ? task.title_en || task.title : task.title}
-                                </p>
-                                {taskDescription ? (
-                                  <p className="text-xs text-gray-300 mt-1 whitespace-pre-line">
-                                    <LinkedText text={taskDescription} />
-                                  </p>
-                                ) : null}
-                              </div>
-                              {task.is_completed ? (
-                                <div className="flex items-center gap-2 shrink-0">
-                                  <span className="text-sm text-emerald-300 font-bold">
-                                    {isEnglishCopy ? 'Done' : '完了'}
-                                  </span>
-                                  {!isTextReport ? (
-                                    <button
-                                      type="button"
-                                      className="btn btn-sm btn-outline"
-                                      onClick={() => launchTask(task)}
-                                    >
-                                      {isEnglishCopy ? 'Play again' : 'もう一度'}
-                                    </button>
-                                  ) : null}
-                                </div>
-                              ) : !isTextReport ? (
-                                <button
-                                  type="button"
-                                  className="btn btn-sm btn-primary shrink-0"
-                                  onClick={() => launchTask(task)}
-                                >
-                                  {isEnglishCopy ? 'Start' : '始める'}
-                                </button>
-                              ) : null}
-                            </div>
-
-                            {isTextReport && !task.is_completed ? (
-                              <div className="space-y-2 pt-1 border-t border-slate-700/70">
-                                <textarea
-                                  rows={2}
-                                  value={reportDrafts[task.id] ?? ''}
-                                  onChange={(event) =>
-                                    setReportDrafts((prev) => ({
-                                      ...prev,
-                                      [task.id]: event.target.value,
-                                    }))
-                                  }
-                                  placeholder={
-                                    isEnglishCopy
-                                      ? 'Optional practice note (e.g. tempo, what felt tricky)…'
-                                      : '練習メモ（任意：テンポや気づきなど）…'
-                                  }
-                                  className="textarea textarea-bordered textarea-sm w-full bg-slate-950/70 text-sm"
-                                />
-                                <button
-                                  type="button"
-                                  className="btn btn-sm btn-primary"
-                                  disabled={reportBusyId === task.id}
-                                  onClick={() => void handleSubmitTextReport(task)}
-                                >
-                                  {reportBusyId === task.id
-                                    ? '…'
-                                    : isEnglishCopy
-                                      ? 'Submit completion report'
-                                      : '完了報告する'}
-                                </button>
-                              </div>
-                            ) : null}
-
-                            {isTextReport && task.is_completed && task.completion_note ? (
-                              <p className="text-xs text-gray-300 bg-slate-800/80 rounded-md px-2.5 py-1.5 whitespace-pre-line">
-                                {task.completion_note}
-                              </p>
-                            ) : null}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    {(() => {
-                      const selectedIndex = orderedDays.findIndex((day) => day.id === selectedDay.id);
-                      const previousDay = selectedIndex > 0 ? orderedDays[selectedIndex - 1] : null;
-                      const nextDay =
-                        selectedIndex >= 0 && selectedIndex < orderedDays.length - 1
-                          ? orderedDays[selectedIndex + 1]
-                          : null;
-                      const previousLocked =
-                        previousDay !== null &&
-                        coachingDayAccessState(
-                          {
-                            id: previousDay.id,
-                            dayNumber: previousDay.day_number,
-                            scheduledDate: previousDay.scheduled_date,
-                            isCompleted: previousDay.is_completed,
-                          },
-                          dayProgress,
-                          userToday,
-                        ) === 'locked';
-                      const nextLocked =
-                        nextDay !== null &&
-                        coachingDayAccessState(
-                          {
-                            id: nextDay.id,
-                            dayNumber: nextDay.day_number,
-                            scheduledDate: nextDay.scheduled_date,
-                            isCompleted: nextDay.is_completed,
-                          },
-                          dayProgress,
-                          userToday,
-                        ) === 'locked';
-                      return (
-                        <div className="flex gap-2">
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline flex-1"
-                            disabled={previousDay === null || previousLocked}
-                            onClick={() => {
-                              if (previousDay) {
-                                void selectDay(previousDay.id);
-                              }
-                            }}
-                          >
-                            {isEnglishCopy ? 'Previous day' : '前の日'}
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline flex-1"
-                            disabled={nextDay === null || nextLocked}
-                            onClick={() => {
-                              if (nextDay) {
-                                void selectDay(nextDay.id);
-                              }
-                            }}
-                          >
-                            {isEnglishCopy ? 'Next day' : '次の日'}
-                          </button>
-                        </div>
-                      );
-                    })()}
-                    {coachingShowsRestUntilTomorrow(
-                      selectedDay.scheduled_date,
-                      selectedDay.is_completed,
-                      userToday,
-                    ) ? (
-                      <p className="text-sm text-gray-300">
-                        {isEnglishCopy
-                          ? 'That is all for today. The next day opens tomorrow.'
-                          : '今日はここまで。続きは明日開放されます。'}
-                      </p>
-                    ) : null}
-                    {!selectedDay.is_completed ? (
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-outline w-full sm:w-auto"
-                        disabled={forceBusy}
-                        onClick={() => void handleForceClearDay()}
-                      >
-                        {isEnglishCopy ? 'Force clear day' : 'この日を強制クリア'}
-                      </button>
-                    ) : null}
-                  </div>
-                ) : null}
-              </>
-            )}
-          </div>
+          <CoachingPlanPanel
+            cycles={cycles}
+            allDays={allDays}
+            selectedDayId={selectedDayId}
+            tasks={tasks}
+            userTodayIso={userToday}
+            isEnglishCopy={isEnglishCopy}
+            loading={loadingToday}
+            forceBusy={forceBusy}
+            reportDrafts={reportDrafts}
+            reportBusyId={reportBusyId}
+            reportError={reportError}
+            onSelectDay={(dayId) => void selectDay(dayId)}
+            onReturnToToday={handleReturnToToday}
+            onLaunchTask={launchTask}
+            onReportDraftChange={(taskId, value) =>
+              setReportDrafts((prev) => ({ ...prev, [taskId]: value }))
+            }
+            onSubmitTextReport={(task) => void handleSubmitTextReport(task)}
+            onForceClearDay={() => void handleForceClearDay()}
+          />
         ) : null}
         {tab === 'slides' && slidesVisible ? <CoachingSlidesPanel isEnglishCopy={isEnglishCopy} /> : null}
         {tab === 'messages' ? <CoachingMessagesPanel isEnglishCopy={isEnglishCopy} /> : null}
-      </div>
-      <div
-        className={cn(
-          'sm:hidden fixed bottom-0 inset-x-0 border-t border-slate-700 bg-slate-900/95 backdrop-blur px-2 py-2 grid gap-1',
-          tabs.length === 3 ? 'grid-cols-3' : 'grid-cols-2',
-        )}
-      >
-        {tabs.map((key) => (
-          <button
-            key={key}
-            type="button"
-            className={cn(
-              'py-2 rounded-lg text-xs font-bold',
-              tab === key ? 'bg-emerald-600' : 'text-gray-400',
-            )}
-            onClick={() => setTabAndHash(key)}
-          >
-            {key === 'today'
-              ? (isEnglishCopy ? 'Today' : '今日')
-              : key === 'slides'
-                ? (isEnglishCopy ? 'Slides' : 'スライド')
-                : (isEnglishCopy ? 'Chat' : 'メッセージ')}
-          </button>
-        ))}
       </div>
     </div>
   );

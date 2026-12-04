@@ -91,3 +91,115 @@ enum CoachingProgression {
         return .unlocked
     }
 }
+
+enum CoachingBlockDaySlotState: Equatable {
+    case completed
+    case available
+    case locked
+    case unpublished
+}
+
+struct CoachingBlockDaySlot: Equatable {
+    let dayNumber: Int
+    let scheduledDate: String
+    let dayId: UUID?
+    let slotState: CoachingBlockDaySlotState
+    let isToday: Bool
+}
+
+struct CoachingUnpublishedNote: Equatable {
+    let fromDayNumber: Int
+    let nextReleaseDate: String
+}
+
+enum CoachingPlanLayout {
+    static func addDaysToIsoDate(_ isoDate: String, days: Int) -> String? {
+        guard let base = parseDateOnly(isoDate) else { return nil }
+        guard let shifted = Calendar.current.date(byAdding: .day, value: days, to: base) else {
+            return nil
+        }
+        return localDateKey(shifted)
+    }
+
+  private static func localDateKey(_ date: Date) -> String {
+        let comps = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        let y = comps.year ?? 2000
+        let m = comps.month ?? 1
+        let d = comps.day ?? 1
+        return String(format: "%04d-%02d-%02d", y, m, d)
+    }
+
+    private static func parseDateOnly(_ isoDate: String) -> Date? {
+        let parts = isoDate.split(separator: "-").compactMap { Int($0) }
+        guard parts.count >= 3 else { return nil }
+        var components = DateComponents()
+        components.year = parts[0]
+        components.month = parts[1]
+        components.day = parts[2]
+        return Calendar.current.date(from: components)
+    }
+
+    static func buildBlockDaySlots(
+        startDate: String,
+        days: [CoachingDayProgressInput],
+        userTodayIso: String
+    ) -> [CoachingBlockDaySlot] {
+        var byNumber: [Int: CoachingDayProgressInput] = [:]
+        for day in days {
+            byNumber[day.dayNumber] = day
+        }
+        var slots: [CoachingBlockDaySlot] = []
+        for dayNumber in 1...14 {
+            let fallbackDate = addDaysToIsoDate(startDate, days: dayNumber - 1) ?? startDate
+            guard let row = byNumber[dayNumber] else {
+                slots.append(
+                    CoachingBlockDaySlot(
+                        dayNumber: dayNumber,
+                        scheduledDate: fallbackDate,
+                        dayId: nil,
+                        slotState: .unpublished,
+                        isToday: fallbackDate == userTodayIso
+                    )
+                )
+                continue
+            }
+            let access = CoachingProgression.dayAccessState(
+                day: row,
+                days: days,
+                userTodayIso: userTodayIso
+            )
+            let slotState: CoachingBlockDaySlotState
+            switch access {
+            case .completed: slotState = .completed
+            case .available: slotState = .available
+            case .locked: slotState = .locked
+            }
+            slots.append(
+                CoachingBlockDaySlot(
+                    dayNumber: dayNumber,
+                    scheduledDate: row.scheduledDate,
+                    dayId: row.id,
+                    slotState: slotState,
+                    isToday: row.scheduledDate == userTodayIso
+                )
+            )
+        }
+        return slots
+    }
+
+    static func unpublishedNote(slots: [CoachingBlockDaySlot]) -> CoachingUnpublishedNote? {
+        guard let first = slots.first(where: {
+            $0.slotState == .locked || $0.slotState == .unpublished
+        }) else {
+            return nil
+        }
+        return CoachingUnpublishedNote(
+            fromDayNumber: first.dayNumber,
+            nextReleaseDate: first.scheduledDate
+        )
+    }
+
+    static func todayDayId(days: [CoachingDayProgressInput], userTodayIso: String) -> UUID? {
+        days.first(where: { $0.scheduledDate == userTodayIso })?.id
+    }
+}

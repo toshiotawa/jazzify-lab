@@ -372,6 +372,7 @@
 		C0A100090000000000000009 /* CoachingTaskLaunch.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A100080000000000000008 /* CoachingTaskLaunch.swift */; };
 		C0A1000B000000000000000B /* CoachingRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A1000A000000000000000A /* CoachingRootView.swift */; };
 		C0A1000D000000000000000D /* CoachingTodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A1000C000000000000000C /* CoachingTodayView.swift */; };
+		C0A100230000000000000023 /* CoachingBlockScheduleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A100220000000000000022 /* CoachingBlockScheduleView.swift */; };
 		C0A1000F000000000000000F /* CoachingSlidesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A1000E000000000000000E /* CoachingSlidesView.swift */; };
 		C0A100110000000000000011 /* CoachingMessagesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A100100000000000000010 /* CoachingMessagesView.swift */; };
 		C0A100130000000000000013 /* CoachingBannerCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A100120000000000000012 /* CoachingBannerCard.swift */; };
@@ -791,6 +792,7 @@
 		C0A100080000000000000008 /* CoachingTaskLaunch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingTaskLaunch.swift; sourceTree = "<group>"; };
 		C0A1000A000000000000000A /* CoachingRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingRootView.swift; sourceTree = "<group>"; };
 		C0A1000C000000000000000C /* CoachingTodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingTodayView.swift; sourceTree = "<group>"; };
+		C0A100220000000000000022 /* CoachingBlockScheduleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingBlockScheduleView.swift; sourceTree = "<group>"; };
 		C0A1000E000000000000000E /* CoachingSlidesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingSlidesView.swift; sourceTree = "<group>"; };
 		C0A100100000000000000010 /* CoachingMessagesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingMessagesView.swift; sourceTree = "<group>"; };
 		C0A100120000000000000012 /* CoachingBannerCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingBannerCard.swift; sourceTree = "<group>"; };
@@ -1213,6 +1215,7 @@
 				C0A1001E000000000000001E /* CoachingNativeTaskLauncher.swift */,
 				C0A1000A000000000000000A /* CoachingRootView.swift */,
 				C0A1000C000000000000000C /* CoachingTodayView.swift */,
+				C0A100220000000000000022 /* CoachingBlockScheduleView.swift */,
 				C0A1000E000000000000000E /* CoachingSlidesView.swift */,
 				C0A100100000000000000010 /* CoachingMessagesView.swift */,
 			);
@@ -2710,6 +2713,7 @@
 				C0A1001F000000000000001F /* CoachingNativeTaskLauncher.swift in Sources */,
 				C0A1000B000000000000000B /* CoachingRootView.swift in Sources */,
 				C0A1000D000000000000000D /* CoachingTodayView.swift in Sources */,
+				C0A100230000000000000023 /* CoachingBlockScheduleView.swift in Sources */,
 				C0A1000F000000000000000F /* CoachingSlidesView.swift in Sources */,
 				C0A100110000000000000011 /* CoachingMessagesView.swift in Sources */,
 				C0A100130000000000000013 /* CoachingBannerCard.swift in Sources */,
