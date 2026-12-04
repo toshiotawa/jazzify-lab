@@ -118,31 +118,6 @@ const CoachingPublicPage: React.FC = () => {
             ))}
           </div>
         </section>
-        <section className="space-y-5">
-          <h2 className="text-3xl font-bold">
-            {en ? "Support by region" : "地域ごとのサポート"}
-          </h2>
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="rounded-2xl bg-slate-900 p-6">
-              <h3 className="font-bold text-xl">{en ? "Japan" : "日本"}</h3>
-              <p className="mt-3 text-slate-300">
-                {en
-                  ? "AI supports your practice; an instructor reviews your progress and decides the next period every 14 days."
-                  : "AIが日々の練習を支援し、講師が14日ごとに振り返りと次の期間の方針を決めます。"}
-              </p>
-            </div>
-            <div className="rounded-2xl bg-slate-900 p-6">
-              <h3 className="font-bold text-xl">
-                {en ? "Outside Japan" : "海外"}
-              </h3>
-              <p className="mt-3 text-slate-300">
-                {en
-                  ? "AI provides practice support and helps guide your plan."
-                  : "AIが練習を支援し、プランを導きます。"}
-              </p>
-            </div>
-          </div>
-        </section>
         <section className="space-y-6">
           <h2 className="text-3xl font-bold">
             {en ? "A look inside" : "実際の画面例"}
