@@ -5,9 +5,11 @@ describe('landing coaching copy', () => {
   it('explains the fourteen-day plan and the separate Premium subscription in both languages', () => {
     const ja = getLandingCopy(false, { inJapan: true });
     const en = getLandingCopy(true, { inJapan: false });
-    expect(ja.hero.subtitle.join(' ')).toContain('14日');
+    expect(ja.hero.titleLines.join('')).toBe('毎日、ジャズがうまくなる道筋を。');
+    expect(ja.hero.subtitle).toEqual(['何を練習するかはJazzifyに。あなたの楽器で、ゲームを楽しむだけ。']);
     expect(ja.solution.highlights[1]?.paragraphs.join(' ')).toContain('実際のゲーム');
-    expect(en.hero.subtitle.join(' ')).toContain('14-day');
+    expect(en.hero.titleLines.join(' ')).toContain('better jazz');
+    expect(en.hero.subtitle.join(' ').toLowerCase()).toContain('your instrument');
     expect(en.solution.highlights[1]?.paragraphs.join(' ').toLowerCase()).toContain('playing the game');
     expect(ja.hero.videoAlt).toContain('サバイバル');
     expect(en.hero.videoAlt).toContain('Survival');
@@ -29,7 +31,7 @@ describe('landing coaching copy', () => {
     const enJapan = getLandingCopy(true, { inJapan: true });
     const enOverseas = getLandingCopy(true, { inJapan: false });
     expect(jaJapan.seo.description).toContain('講師');
-    expect(jaJapan.hero.subtitle.join(' ')).toContain('講師');
+    expect(jaJapan.hero.subtitle.join(' ')).not.toContain('講師');
     expect(jaOverseas.seo.description).not.toContain('講師');
     expect(jaOverseas.hero.subtitle.join(' ')).not.toContain('講師');
     expect(jaOverseas.solution.highlights[0]?.paragraphs.join(' ')).not.toContain('講師');

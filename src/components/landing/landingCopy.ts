@@ -323,13 +323,13 @@ const NAV_EN: LandingNavLink[] = [
 
 const COPY_JA: LandingCopy = {
   seo: {
-    title: 'Jazzify | 今日、何を練習すればいいかがわかる',
+    title: 'Jazzify | 毎日、ジャズがうまくなる道筋を。',
     description: '初回アンケートをもとに14日間の練習プランを作成。AIの支援と講師のフィードバックで、ジャズの練習を続けられます。',
   },
   header: { nav: NAV_JA, login: 'ログイン', signup: 'コーチングを見る', logoAlt: 'Jazzify ロゴ' },
   hero: {
-    titleLines: ['今日、何を練習すれば', 'いいかがわかる。'],
-    subtitle: ['初回アンケートをもとに、あなたに合った14日間の練習プランと日別の課題を作成。', 'AIが日々の練習を支援し、講師が14日ごとにフィードバックと次の目標設定を行います。'],
+    titleLines: ['毎日、', 'ジャズがうまくなる道筋を。'],
+    subtitle: ['何を練習するかはJazzifyに。あなたの楽器で、ゲームを楽しむだけ。'],
     demoCta: '体験する', signupCta: 'コーチングを見る', appStoreCta: 'App Store',
     note: 'コーチングは有料Premium会員向けの別契約です。',
     videoAlt: 'Jazzify サバイバルモードのプレイ映像', videoBadge: '演奏をリアルタイムで判定',
@@ -755,13 +755,13 @@ const COPY_JA: LandingCopy = {
 
 const COPY_EN: LandingCopy = {
   seo: {
-    title: 'Jazzify | Know what to practice today',
+    title: 'Jazzify | A daily path to better jazz.',
     description: 'Get a 14-day jazz practice plan and daily tasks based on your questionnaire, with AI support along the way.',
   },
   header: { nav: NAV_EN, login: 'Log in', signup: 'Explore coaching', logoAlt: 'Jazzify logo' },
   hero: {
-    titleLines: ['Know what to', 'practice today.'],
-    subtitle: ['Your initial questionnaire shapes a 14-day practice plan with daily tasks.', 'AI supports your practice as you work toward your goals.'],
+    titleLines: ['A daily path', 'to better jazz.'],
+    subtitle: ['Leave what to practice to Jazzify. Just enjoy the game on your instrument.'],
     demoCta: 'Try it', signupCta: 'Explore coaching', appStoreCta: 'App Store',
     note: 'Coaching is a separate subscription for paid Premium members.',
     videoAlt: 'Jazzify Survival mode gameplay video', videoBadge: 'Your playing judged in real time',
@@ -1166,31 +1166,26 @@ const COPY_EN: LandingCopy = {
 
 interface CoachingRegionLines {
   seo: string;
-  hero: string;
   solution: string;
 }
 
 const JA_JAPAN_COACHING: CoachingRegionLines = {
   seo: '初回アンケートをもとに14日間の練習プランを作成。AIの支援と講師のフィードバックで、ジャズの練習を続けられます。',
-  hero: 'AIが日々の練習を支援し、講師が14日ごとにフィードバックと次の目標設定を行います。',
   solution: 'AIが日々の練習を支援。講師が14日ごとにフィードバックし、次の目標を設定します。',
 };
 
 const JA_OVERSEAS_COACHING: CoachingRegionLines = {
   seo: '初回アンケートをもとに14日間の練習プランを作成。AIの支援で、ジャズの練習を続けられます。',
-  hero: 'AIが日々の練習を支援し、目標に合わせてプランを導きます。',
   solution: 'AIが日々の練習を支援し、プランを導きます。',
 };
 
 const EN_JAPAN_COACHING: CoachingRegionLines = {
   seo: 'Get a 14-day jazz practice plan and daily tasks based on your questionnaire, with AI support and instructor feedback every 14 days.',
-  hero: 'AI supports your daily practice, and an instructor reviews your progress and sets the next goal every 14 days.',
   solution: 'AI supports your daily practice. An instructor gives feedback and sets the next goal every 14 days.',
 };
 
 const EN_OVERSEAS_COACHING: CoachingRegionLines = {
   seo: 'Get a 14-day jazz practice plan and daily tasks based on your questionnaire, with AI support along the way.',
-  hero: 'AI supports your practice as you work toward your goals.',
   solution: 'AI supports your practice as you work through each block.',
 };
 
@@ -1213,10 +1208,6 @@ export const resolveLandingInJapan = (
 const applyCoachingRegion = (copy: LandingCopy, lines: CoachingRegionLines): LandingCopy => ({
   ...copy,
   seo: { ...copy.seo, description: lines.seo },
-  hero: {
-    ...copy.hero,
-    subtitle: [copy.hero.subtitle[0] ?? '', lines.hero],
-  },
   solution: {
     highlights: copy.solution.highlights.map((item, index) => (
       index === 0
