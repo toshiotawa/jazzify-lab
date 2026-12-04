@@ -22,6 +22,54 @@ export function isStripePremiumCheckoutEnabled(
   return flagValue === 'true';
 }
 
+export function isStripeGlobalPremiumCheckoutEnabled(
+  flagValue: string | undefined = import.meta.env.VITE_ENABLE_STRIPE_GLOBAL_PREMIUM_CHECKOUT,
+): boolean {
+  return flagValue === 'true';
+}
+
+export interface StripePremiumCheckoutEligibilityInput extends JapanStripeEligibilityInput {
+  isEnglishCopy: boolean;
+  billingCurrency: BillingCurrency;
+  isIOSWebView?: boolean;
+}
+
+export function shouldUseStripePremiumWebCheckout(
+  input: StripePremiumCheckoutEligibilityInput,
+): boolean {
+  if (input.isIOSWebView === true) return false;
+
+  if (
+    isStripePremiumCheckoutEnabled() &&
+    input.billingCurrency === 'JPY' &&
+    isJapanStripeEligible({
+      country: input.country,
+      geoCountry: input.geoCountry,
+      billing_currency: input.billing_currency,
+      preferred_locale: input.preferred_locale,
+      isEnglishCopy: input.isEnglishCopy,
+    })
+  ) {
+    return true;
+  }
+
+  if (
+    isStripeGlobalPremiumCheckoutEnabled() &&
+    input.billingCurrency === 'USD' &&
+    !isJapanStripeEligible({
+      country: input.country,
+      geoCountry: input.geoCountry,
+      billing_currency: input.billing_currency,
+      preferred_locale: input.preferred_locale,
+      isEnglishCopy: input.isEnglishCopy,
+    })
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
 export function isJapanStripeEligible(profile: JapanStripeEligibilityInput): boolean {
   if (profile.isEnglishCopy === true) return false;
   if (profile.preferred_locale === 'en') return false;

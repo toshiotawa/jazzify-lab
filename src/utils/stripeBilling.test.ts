@@ -2,6 +2,8 @@ import Stripe from 'stripe';
 import { vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
+  assertUsdPriceEligibleForManagedPayments,
+  buildStripeCheckoutSessionCreateParams,
   claimBlankJapanCountry,
   extractActiveScheduleId,
   getStripeClient,
@@ -9,9 +11,14 @@ import {
   isJapanStripeEligible,
   jpyCheckoutAutomaticTaxEnabled,
   mapStripeSubscriptionStatus,
+  mirrorStripeSubscription,
   parseStripeBillingProduct,
   resolveExpectedStripeLivemode,
   resolvePendingPlanFromScheduleObject,
+  resolvePremiumCheckoutKind,
+  stripeGlobalPremiumCheckoutEnabled,
+  stripeLookupKeyForPlan,
+  stripeProductKindForLookupKey,
   userHasPaidPremiumForCoaching,
 } from '../../netlify/functions/lib/stripeBilling';
 import { shouldSkipLemonMirrorForExistingProvider } from '../../netlify/functions/lib/lemonSubscriptionMirror';
@@ -315,6 +322,165 @@ describe('stripe billing helpers', () => {
     expect(jpyCheckoutAutomaticTaxEnabled({})).toBe(false);
     expect(jpyCheckoutAutomaticTaxEnabled({ STRIPE_JPY_AUTOMATIC_TAX: 'false' })).toBe(false);
     expect(jpyCheckoutAutomaticTaxEnabled({ STRIPE_JPY_AUTOMATIC_TAX: 'true' })).toBe(true);
+  });
+
+  it('maps USD premium lookup keys to premium product kinds', () => {
+    expect(stripeProductKindForLookupKey('jazzify_premium_monthly_usd')).toBe('premium');
+    expect(stripeProductKindForLookupKey('jazzify_premium_yearly_usd')).toBe('premium');
+    expect(stripeLookupKeyForPlan('premium', 'monthly', 'USD')).toBe('jazzify_premium_monthly_usd');
+    expect(stripeLookupKeyForPlan('premium', 'yearly', 'USD')).toBe('jazzify_premium_yearly_usd');
+    expect(stripeProductKindForLookupKey('unknown_key')).toBeNull();
+  });
+
+  it('resolves premium checkout kind from Japan eligibility and the global server flag', () => {
+    expect(resolvePremiumCheckoutKind('coaching', false, {})).toBe('coaching');
+    expect(resolvePremiumCheckoutKind('premium', true, {})).toBe('japan_jpy');
+    expect(resolvePremiumCheckoutKind('premium', false, {})).toBe('ineligible');
+    expect(
+      resolvePremiumCheckoutKind('premium', false, { STRIPE_ENABLE_GLOBAL_PREMIUM_CHECKOUT: 'true' }),
+    ).toBe('global_usd_managed_payments');
+    expect(stripeGlobalPremiumCheckoutEnabled({ STRIPE_ENABLE_GLOBAL_PREMIUM_CHECKOUT: 'true' })).toBe(
+      true,
+    );
+  });
+
+  it('builds Managed Payments sessions without unsupported params and JPY sessions separately', () => {
+    const common = {
+      customerId: 'cus_1',
+      userId: 'user-1',
+      checkoutIntentId: 'intent-1',
+      productKind: 'premium' as const,
+      lookupKey: 'jazzify_premium_monthly_usd',
+      priceId: 'price_usd',
+      siteUrl: 'https://example.com',
+      trialAlreadyUsed: false,
+    };
+
+    const mpSession = buildStripeCheckoutSessionCreateParams({
+      ...common,
+      sessionKind: 'global_usd_managed_payments',
+    });
+    expect(mpSession.managed_payments).toEqual({ enabled: true });
+    expect(mpSession.automatic_tax).toBeUndefined();
+    expect(mpSession.customer_update).toBeUndefined();
+    expect(mpSession.payment_method_types).toBeUndefined();
+
+    const jpySession = buildStripeCheckoutSessionCreateParams({
+      ...common,
+      lookupKey: 'jazzify_premium_monthly_jpy',
+      priceId: 'price_jpy',
+      sessionKind: 'japan_jpy',
+    });
+    expect(jpySession.managed_payments).toBeUndefined();
+    expect(jpySession.automatic_tax).toBeUndefined();
+
+    process.env.STRIPE_JPY_AUTOMATIC_TAX = 'true';
+    const taxedJpy = buildStripeCheckoutSessionCreateParams({
+      ...common,
+      lookupKey: 'jazzify_premium_monthly_jpy',
+      priceId: 'price_jpy',
+      sessionKind: 'japan_jpy',
+    });
+    expect(taxedJpy.automatic_tax).toEqual({ enabled: true });
+    expect(taxedJpy.customer_update).toEqual({ address: 'auto' });
+  });
+
+  it('requires inclusive USD prices for Managed Payments checkout', () => {
+    expect(() =>
+      assertUsdPriceEligibleForManagedPayments({
+        currency: 'jpy',
+        tax_behavior: 'inclusive',
+      } as Stripe.Price),
+    ).toThrow(/USD price/);
+    expect(() =>
+      assertUsdPriceEligibleForManagedPayments({
+        currency: 'usd',
+        tax_behavior: 'exclusive',
+      } as Stripe.Price),
+    ).toThrow(/tax_behavior=inclusive/);
+    expect(() =>
+      assertUsdPriceEligibleForManagedPayments({
+        currency: 'usd',
+        tax_behavior: 'inclusive',
+      } as Stripe.Price),
+    ).not.toThrow();
+  });
+
+  it('mirrors USD premium subscriptions into rank premium', async () => {
+    const writes: Array<{ table: string; payload: Record<string, unknown> }> = [];
+    const supabase = {
+      from: (table: string) => {
+        const chain = {
+          select: () => chain,
+          eq: () => chain,
+          maybeSingle: async () => {
+            if (table === 'profiles') return { data: { id: 'user-1' }, error: null };
+            if (table === 'subscriptions') {
+              return {
+                data: {
+                  provider: 'stripe',
+                  provider_subscription_id: 'sub_usd',
+                  entitlement_state: 'expired',
+                  trial_used: false,
+                  trial_used_at: null,
+                },
+                error: null,
+              };
+            }
+            return { data: null, error: null };
+          },
+          upsert: async (payload: Record<string, unknown>) => {
+            writes.push({ table, payload });
+            return { error: null };
+          },
+          update(payload: Record<string, unknown>) {
+            writes.push({ table, payload });
+            return {
+              eq: async () => ({ error: null }),
+            };
+          },
+        };
+        return chain;
+      },
+    } as unknown as SupabaseClient;
+
+    const subscription = {
+      id: 'sub_usd',
+      livemode: false,
+      status: 'active',
+      cancel_at_period_end: false,
+      current_period_start: 1,
+      current_period_end: 2,
+      customer: 'cus_1',
+      metadata: { user_id: 'user-1' },
+      items: {
+        data: [
+          {
+            price: {
+              id: 'price_usd',
+              lookup_key: 'jazzify_premium_monthly_usd',
+              currency: 'usd',
+              recurring: { interval: 'month' },
+              product: 'prod_1',
+            },
+          },
+        ],
+      },
+    } as Stripe.Subscription;
+
+    process.env.STRIPE_EXPECTED_LIVEMODE = 'false';
+    const result = await mirrorStripeSubscription(supabase, subscription);
+    expect(result.kind).toBe('premium');
+    expect(
+      writes.find((w) => w.table === 'profiles' && w.payload.rank === 'premium'),
+    ).toBeDefined();
+    expect(
+      writes.find(
+        (w) =>
+          w.table === 'subscriptions' &&
+          w.payload.provider_price_lookup_key === 'jazzify_premium_monthly_usd',
+      ),
+    ).toBeDefined();
   });
 });
 

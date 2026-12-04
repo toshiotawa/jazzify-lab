@@ -30,9 +30,13 @@ export const parseStripeBillingProduct = (
 };
 export type StripePlanTarget = 'monthly' | 'yearly';
 
+export const STRIPE_MANAGED_PAYMENTS_API_VERSION = '2025-03-31.basil' as const;
+
 export const STRIPE_PRICE_LOOKUP_KEYS = {
   premiumMonthly: 'jazzify_premium_monthly_jpy',
   premiumYearly: 'jazzify_premium_yearly_jpy',
+  premiumMonthlyUsd: 'jazzify_premium_monthly_usd',
+  premiumYearlyUsd: 'jazzify_premium_yearly_usd',
   coachingMonthlyJpy: 'jazzify_coaching_monthly_jpy',
   coachingMonthlyUsd: 'jazzify_coaching_monthly_usd',
 } as const;
@@ -40,6 +44,8 @@ export const STRIPE_PRICE_LOOKUP_KEYS = {
 const LOOKUP_KEY_TO_PRODUCT_KIND: Record<string, StripeProductKind> = {
   [STRIPE_PRICE_LOOKUP_KEYS.premiumMonthly]: 'premium',
   [STRIPE_PRICE_LOOKUP_KEYS.premiumYearly]: 'premium',
+  [STRIPE_PRICE_LOOKUP_KEYS.premiumMonthlyUsd]: 'premium',
+  [STRIPE_PRICE_LOOKUP_KEYS.premiumYearlyUsd]: 'premium',
   [STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyJpy]: 'coaching',
   [STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyUsd]: 'coaching',
 };
@@ -47,8 +53,18 @@ const LOOKUP_KEY_TO_PRODUCT_KIND: Record<string, StripeProductKind> = {
 const LOOKUP_KEY_TO_PLAN_CODE: Record<string, string> = {
   [STRIPE_PRICE_LOOKUP_KEYS.premiumMonthly]: 'core_monthly',
   [STRIPE_PRICE_LOOKUP_KEYS.premiumYearly]: 'core_yearly',
+  [STRIPE_PRICE_LOOKUP_KEYS.premiumMonthlyUsd]: 'core_monthly',
+  [STRIPE_PRICE_LOOKUP_KEYS.premiumYearlyUsd]: 'core_yearly',
   [STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyJpy]: 'coaching_monthly',
   [STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyUsd]: 'coaching_monthly',
+};
+
+export type StripePremiumCheckoutKind = 'japan_jpy' | 'global_usd_managed_payments';
+
+export type StripeCheckoutSessionKind = StripePremiumCheckoutKind | 'coaching';
+
+type ManagedPaymentsCheckoutSessionCreateParams = Stripe.Checkout.SessionCreateParams & {
+  managed_payments?: { enabled: boolean };
 };
 
 const ACTIVE_ENTITLEMENT_STATES = new Set([
@@ -68,6 +84,7 @@ export interface StripeSubscriptionRow {
   pending_cancel_status: string | null;
   current_period_ends_at: string | null;
   trial_used: boolean;
+  billing_currency: 'JPY' | 'USD' | null;
 }
 
 interface StripePriceInfo {
@@ -144,17 +161,128 @@ export const stripeCoachingLookupKeyForCurrency = (currency: 'JPY' | 'USD'): str
     ? STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyUsd
     : STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyJpy;
 
-export const stripeLookupKeyForPlan = (
-  productKind: StripeProductKind,
-  target: StripePlanTarget = 'monthly',
-  coachingCurrency: 'JPY' | 'USD' = 'JPY',
+export const stripePremiumLookupKeyForCurrency = (
+  target: StripePlanTarget,
+  currency: 'JPY' | 'USD',
 ): string => {
-  if (productKind === 'coaching') {
-    return stripeCoachingLookupKeyForCurrency(coachingCurrency);
+  if (currency === 'USD') {
+    return target === 'yearly'
+      ? STRIPE_PRICE_LOOKUP_KEYS.premiumYearlyUsd
+      : STRIPE_PRICE_LOOKUP_KEYS.premiumMonthlyUsd;
   }
   return target === 'yearly'
     ? STRIPE_PRICE_LOOKUP_KEYS.premiumYearly
     : STRIPE_PRICE_LOOKUP_KEYS.premiumMonthly;
+};
+
+export const stripeLookupKeyForPlan = (
+  productKind: StripeProductKind,
+  target: StripePlanTarget = 'monthly',
+  billingCurrency: 'JPY' | 'USD' = 'JPY',
+): string => {
+  if (productKind === 'coaching') {
+    return stripeCoachingLookupKeyForCurrency(billingCurrency);
+  }
+  return stripePremiumLookupKeyForCurrency(target, billingCurrency);
+};
+
+export const stripeGlobalPremiumCheckoutEnabled = (
+  env: Record<string, string | undefined> = process.env,
+): boolean => env.STRIPE_ENABLE_GLOBAL_PREMIUM_CHECKOUT === 'true';
+
+export const resolvePremiumCheckoutKind = (
+  productKind: StripeProductKind,
+  isJapanEligible: boolean,
+  env: Record<string, string | undefined> = process.env,
+): StripeCheckoutSessionKind | 'ineligible' => {
+  if (productKind === 'coaching') return 'coaching';
+  if (isJapanEligible) return 'japan_jpy';
+  if (stripeGlobalPremiumCheckoutEnabled(env)) return 'global_usd_managed_payments';
+  return 'ineligible';
+};
+
+export const assertUsdPriceEligibleForManagedPayments = (price: Stripe.Price): void => {
+  if (price.currency.toLowerCase() !== 'usd') {
+    throw new Error('Managed Payments USD checkout requires a USD price');
+  }
+  if (price.tax_behavior !== 'inclusive') {
+    throw new Error(
+      'Managed Payments USD checkout requires tax_behavior=inclusive on the Stripe price',
+    );
+  }
+};
+
+export interface BuildCheckoutSessionInput {
+  customerId: string;
+  userId: string;
+  checkoutIntentId: string;
+  productKind: StripeProductKind;
+  lookupKey: string;
+  priceId: string;
+  siteUrl: string;
+  trialAlreadyUsed: boolean;
+  sessionKind: StripeCheckoutSessionKind;
+}
+
+export const buildStripeCheckoutSessionCreateParams = (
+  input: BuildCheckoutSessionInput,
+): ManagedPaymentsCheckoutSessionCreateParams => {
+  const subscriptionDescription =
+    input.productKind === 'coaching'
+      ? 'Jazzify coaching add-on subscription'
+      : 'Jazzify Premium subscription';
+
+  const sessionConfig: ManagedPaymentsCheckoutSessionCreateParams = {
+    customer: input.customerId,
+    mode: 'subscription',
+    line_items: [{ price: input.priceId, quantity: 1 }],
+    success_url: `${input.siteUrl}/main#account?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${input.siteUrl}/main#account`,
+    client_reference_id: input.userId,
+    metadata: {
+      checkout_intent_id: input.checkoutIntentId,
+      user_id: input.userId,
+      product_kind: input.productKind,
+      price_lookup_key: input.lookupKey,
+    },
+    subscription_data: {
+      metadata: {
+        checkout_intent_id: input.checkoutIntentId,
+        user_id: input.userId,
+        product_kind: input.productKind,
+        price_lookup_key: input.lookupKey,
+      },
+      description: subscriptionDescription,
+      ...(input.productKind === 'premium' && !input.trialAlreadyUsed
+        ? { trial_period_days: 7 }
+        : {}),
+    },
+  };
+
+  if (input.sessionKind === 'global_usd_managed_payments') {
+    sessionConfig.managed_payments = { enabled: true };
+    return sessionConfig;
+  }
+
+  if (jpyCheckoutAutomaticTaxEnabled()) {
+    sessionConfig.automatic_tax = { enabled: true };
+    sessionConfig.customer_update = { address: 'auto' };
+  }
+
+  return sessionConfig;
+};
+
+export const createStripeCheckoutSessionOnStripe = async (
+  stripe: Stripe,
+  sessionConfig: ManagedPaymentsCheckoutSessionCreateParams,
+  sessionKind: StripeCheckoutSessionKind,
+): Promise<Stripe.Checkout.Session> => {
+  if (sessionKind === 'global_usd_managed_payments') {
+    return stripe.checkout.sessions.create(sessionConfig, {
+      apiVersion: STRIPE_MANAGED_PAYMENTS_API_VERSION,
+    });
+  }
+  return stripe.checkout.sessions.create(sessionConfig);
 };
 
 export const stripeProductKindForLookupKey = (
@@ -430,11 +558,14 @@ export const getUserStripeSubscription = async (
   const { data, error } = await supabase
     .from('subscriptions')
     .select(
-      'provider, provider_subscription_id, plan_code, entitlement_state, status, pending_plan_code, pending_status, pending_cancel_status, current_period_ends_at, trial_used',
+      'provider, provider_subscription_id, plan_code, entitlement_state, status, pending_plan_code, pending_status, pending_cancel_status, current_period_ends_at, trial_used, billing_currency',
     )
     .eq('user_id', userId)
     .maybeSingle();
   if (error || !data || data.provider !== 'stripe' || !data.provider_subscription_id) return null;
+  const billingCurrency = normalizeCurrency(
+    typeof data.billing_currency === 'string' ? data.billing_currency : null,
+  );
   return {
     provider: data.provider,
     provider_subscription_id: data.provider_subscription_id,
@@ -446,6 +577,7 @@ export const getUserStripeSubscription = async (
     pending_cancel_status: data.pending_cancel_status ?? null,
     current_period_ends_at: data.current_period_ends_at ?? null,
     trial_used: data.trial_used === true,
+    billing_currency: billingCurrency,
   };
 };
 

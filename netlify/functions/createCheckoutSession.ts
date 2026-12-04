@@ -1,19 +1,20 @@
 import type { Handler } from '@netlify/functions';
 
-import type Stripe from 'stripe';
-
 import { resolveSiteUrl } from './utils/resolveSiteUrl';
 
 import { readGeoCountryFromHeaders } from './lib/lemonCheckoutDefaults';
 
 import {
   authenticateRequest,
+  assertUsdPriceEligibleForManagedPayments,
   billingCorsHeaders,
+  buildStripeCheckoutSessionCreateParams,
+  createStripeCheckoutSessionOnStripe,
   getStripeClient,
   isActiveEntitlementState,
   isJapanStripeEligible,
   resolveCoachingBillingCurrency,
-  jpyCheckoutAutomaticTaxEnabled,
+  resolvePremiumCheckoutKind,
   resolveStripePriceByLookupKey,
   stripeLookupKeyForPlan,
   stripePlanCodeForLookupKey,
@@ -152,24 +153,31 @@ export const handler: Handler = async (event, _context) => {
       };
     }
 
-    if (productKind === 'premium' && process.env.STRIPE_ENABLE_PREMIUM_CHECKOUT === 'false') {
-      return {
-        statusCode: 503,
-        headers: billingCorsHeaders,
-        body: JSON.stringify({
-          error: 'Stripe checkout is temporarily disabled. Please use the standard checkout.',
-        }),
-      };
-    }
-
     const geoCountry = readGeoCountryFromHeaders(event.headers);
-    if (productKind !== 'coaching' && !isJapanStripeEligible({ ...profile, geoCountry })) {
+    const japanEligible = isJapanStripeEligible({ ...profile, geoCountry });
+    const checkoutKind = resolvePremiumCheckoutKind(productKind, japanEligible);
+
+    if (checkoutKind === 'ineligible') {
       return {
         statusCode: 400,
         headers: billingCorsHeaders,
         body: JSON.stringify({
           error:
             'Stripe checkout is available only for Japan users. Please use the global checkout.',
+        }),
+      };
+    }
+
+    if (
+      checkoutKind === 'japan_jpy' &&
+      productKind === 'premium' &&
+      process.env.STRIPE_ENABLE_PREMIUM_CHECKOUT === 'false'
+    ) {
+      return {
+        statusCode: 503,
+        headers: billingCorsHeaders,
+        body: JSON.stringify({
+          error: 'Stripe checkout is temporarily disabled. Please use the standard checkout.',
         }),
       };
     }
@@ -262,16 +270,22 @@ export const handler: Handler = async (event, _context) => {
       }
     }
 
+    const premiumBillingCurrency: 'JPY' | 'USD' =
+      checkoutKind === 'global_usd_managed_payments' ? 'USD' : 'JPY';
     const coachingCurrency =
       productKind === 'coaching'
         ? resolveCoachingBillingCurrency({
             billing_currency: profile.billing_currency as string | null,
             preferred_locale: profile.preferred_locale as string | null,
           })
-        : 'JPY';
+        : premiumBillingCurrency;
     const lookupKey = stripeLookupKeyForPlan(productKind, planTarget, coachingCurrency);
 
     const price = await resolveStripePriceByLookupKey(stripe, lookupKey);
+
+    if (checkoutKind === 'global_usd_managed_payments') {
+      assertUsdPriceEligibleForManagedPayments(price);
+    }
 
     const planCode = stripePlanCodeForLookupKey(lookupKey);
 
@@ -343,61 +357,19 @@ export const handler: Handler = async (event, _context) => {
       };
     }
 
-    const sessionConfig: Stripe.Checkout.SessionCreateParams = {
-      customer: customerId,
+    const sessionConfig = buildStripeCheckoutSessionCreateParams({
+      customerId,
+      userId,
+      checkoutIntentId: checkoutIntent.id,
+      productKind,
+      lookupKey,
+      priceId: price.id,
+      siteUrl,
+      trialAlreadyUsed,
+      sessionKind: checkoutKind,
+    });
 
-      mode: 'subscription',
-
-      line_items: [
-        {
-          price: price.id,
-
-          quantity: 1,
-        },
-      ],
-
-      success_url: `${siteUrl}/main#account?session_id={CHECKOUT_SESSION_ID}`,
-
-      cancel_url: `${siteUrl}/main#account`,
-
-      client_reference_id: userId,
-
-      metadata: {
-        checkout_intent_id: checkoutIntent.id,
-
-        user_id: userId,
-
-        product_kind: productKind,
-
-        price_lookup_key: lookupKey,
-      },
-
-      subscription_data: {
-        metadata: {
-          checkout_intent_id: checkoutIntent.id,
-
-          user_id: userId,
-
-          product_kind: productKind,
-
-          price_lookup_key: lookupKey,
-        },
-
-        description:
-          productKind === 'coaching'
-            ? 'Jazzify coaching add-on subscription'
-            : 'Jazzify Premium subscription',
-
-        ...(productKind === 'premium' && !trialAlreadyUsed ? { trial_period_days: 7 } : {}),
-      },
-    };
-
-    if (jpyCheckoutAutomaticTaxEnabled()) {
-      sessionConfig.automatic_tax = { enabled: true };
-      sessionConfig.customer_update = { address: 'auto' };
-    }
-
-    const session = await stripe.checkout.sessions.create(sessionConfig);
+    const session = await createStripeCheckoutSessionOnStripe(stripe, sessionConfig, checkoutKind);
 
     const { error: checkoutIntentUpdateError } = await supabase
 

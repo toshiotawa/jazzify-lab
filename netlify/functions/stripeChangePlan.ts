@@ -154,9 +154,10 @@ export const handler: Handler = async (event) => {
       };
     }
 
+    const billingCurrency = row.billing_currency === 'USD' ? 'USD' : 'JPY';
     const price = await resolveStripePriceByLookupKey(
       stripe,
-      stripeLookupKeyForPlan('premium', target),
+      stripeLookupKeyForPlan('premium', target, billingCurrency),
     );
 
     await scheduleStripePlanChange(stripe, current, price.id);

@@ -9,10 +9,10 @@ import { useAuthStore } from '@/stores/authStore';
 import { PREMIUM_PRICING_JPY, PREMIUM_PRICING_USD, formatUsdAmount } from '@/utils/premiumPricing';
 
 import {
-  isJapanStripeEligible,
-  isStripePremiumCheckoutEnabled,
   resolveDisplayBillingCurrency,
+  shouldUseStripePremiumWebCheckout,
 } from '@/utils/billingCurrency';
+import { isIOSWebView } from '@/utils/iosbridge';
 import { useGeoStore } from '@/stores/geoStore';
 
 import { trackEvent } from '@/utils/analytics/ga';
@@ -211,16 +211,15 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
     profile?.stripe_trial_start != null ||
     billingPayload?.trial_used === true;
 
-  const useStripeCheckout =
-    isStripePremiumCheckoutEnabled() &&
-    billingCurrency === 'JPY' &&
-    isJapanStripeEligible({
-      country: profile?.country ?? null,
-      geoCountry: geoCountry ?? null,
-      billing_currency: profile?.billing_currency ?? null,
-      preferred_locale: profile?.preferred_locale ?? null,
-      isEnglishCopy,
-    });
+  const useStripeCheckout = shouldUseStripePremiumWebCheckout({
+    country: profile?.country ?? null,
+    geoCountry: geoCountry ?? null,
+    billing_currency: profile?.billing_currency ?? null,
+    preferred_locale: profile?.preferred_locale ?? null,
+    isEnglishCopy,
+    billingCurrency,
+    isIOSWebView: isIOSWebView(),
+  });
 
   const copy = resolveWebPaywallCopy(
     source,
@@ -286,9 +285,13 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
     }
 
     const checkoutValue = useStripeCheckout
-      ? selectedStripePlan === 'yearly'
-        ? PREMIUM_PRICING_JPY.yearly
-        : PREMIUM_PRICING_JPY.monthly
+      ? billingCurrency === 'USD'
+        ? selectedStripePlan === 'yearly'
+          ? PREMIUM_PRICING_USD.yearly
+          : PREMIUM_PRICING_USD.monthly
+        : selectedStripePlan === 'yearly'
+          ? PREMIUM_PRICING_JPY.yearly
+          : PREMIUM_PRICING_JPY.monthly
       : billingCurrency === 'USD'
         ? PREMIUM_PRICING_USD.yearly
         : PREMIUM_PRICING_JPY.yearly;
