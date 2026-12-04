@@ -2208,7 +2208,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				AC8D3B5FD3E0A27E3E07081E /* XCRemoteSwiftPackageReference "supabase-swift" */,
-				5608AC06FE0A19E52F645823 /* XCRemoteSwiftPackageReference "onnxruntime-swift-package-manager" */,
+				5608AC06FE0A19E52F645823 /* XCLocalSwiftPackageReference "onnxruntime-swift-package-manager" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = D3C90A55DC4CE468656D6ABD /* Products */;
@@ -3118,15 +3118,14 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-		5608AC06FE0A19E52F645823 /* XCRemoteSwiftPackageReference "onnxruntime-swift-package-manager" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/microsoft/onnxruntime-swift-package-manager";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.20.0;
-			};
+/* Begin XCLocalSwiftPackageReference section */
+		5608AC06FE0A19E52F645823 /* XCLocalSwiftPackageReference "onnxruntime-swift-package-manager" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Vendor/onnxruntime-swift-package-manager;
 		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
 		AC8D3B5FD3E0A27E3E07081E /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/supabase/supabase-swift";
@@ -3140,7 +3139,7 @@
 /* Begin XCSwiftPackageProductDependency section */
 		2B181587246E5C03EE97C0F9 /* onnxruntime */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 5608AC06FE0A19E52F645823 /* XCRemoteSwiftPackageReference "onnxruntime-swift-package-manager" */;
+			package = 5608AC06FE0A19E52F645823 /* XCLocalSwiftPackageReference "onnxruntime-swift-package-manager" */;
 			productName = onnxruntime;
 		};
 		5FE9128F8E93AC30291509CF /* Supabase */ = {
