@@ -6,15 +6,21 @@ describe('landing coaching copy', () => {
     const ja = getLandingCopy(false, { inJapan: true });
     const en = getLandingCopy(true, { inJapan: false });
     expect(ja.hero.subtitle.join(' ')).toContain('14日');
+    expect(ja.solution.highlights[1]?.paragraphs.join(' ')).toContain('実際のゲーム');
     expect(en.hero.subtitle.join(' ')).toContain('14-day');
+    expect(en.solution.highlights[1]?.paragraphs.join(' ').toLowerCase()).toContain('playing the game');
     expect(ja.hero.videoAlt).toContain('サバイバル');
     expect(en.hero.videoAlt).toContain('Survival');
     expect(ja.modes.chordRunVideo?.heading).toContain('コードラン');
     expect(ja.courses.sixNoteScaleVideo?.heading).toContain('6音');
     expect(ja.pricing.notes.join(' ')).toContain('別契約');
     expect(en.pricing.notes.join(' ')).toContain('separate');
-    expect(ja.solution.values.map((value) => value.description).join(' ')).toContain('サックス');
-    expect(en.solution.values.map((value) => value.description).join(' ')).toContain('saxophone');
+    expect(ja.solution.highlights[2]?.paragraphs.join(' ')).toContain('サックス');
+    expect(en.solution.highlights[2]?.paragraphs.join(' ')).toContain('saxophone');
+    expect(ja.faq.items[0]?.answer.join(' ')).toContain('誤認識');
+    expect(ja.faq.items[1]?.answer.join(' ')).toContain('オーディオインターフェース');
+    expect(en.faq.items[0]?.answer.join(' ').toLowerCase()).toContain('unstable pitch');
+    expect(en.faq.items[1]?.answer.join(' ').toLowerCase()).toContain('audio interface');
   });
 
   it('promises an instructor only for Japan, in both languages', () => {
@@ -26,9 +32,9 @@ describe('landing coaching copy', () => {
     expect(jaJapan.hero.subtitle.join(' ')).toContain('講師');
     expect(jaOverseas.seo.description).not.toContain('講師');
     expect(jaOverseas.hero.subtitle.join(' ')).not.toContain('講師');
-    expect(jaOverseas.solution.body.join(' ')).not.toContain('講師');
+    expect(jaOverseas.solution.highlights[0]?.paragraphs.join(' ')).not.toContain('講師');
     expect(enJapan.seo.description.toLowerCase()).toContain('instructor');
-    expect(enJapan.solution.values.map((value) => value.description).join(' ').toLowerCase()).toContain('instructor');
+    expect(enJapan.solution.highlights[0]?.paragraphs.join(' ').toLowerCase()).toContain('instructor');
     expect(enOverseas.seo.description.toLowerCase()).not.toContain('instructor');
     expect(enOverseas.hero.subtitle.join(' ').toLowerCase()).not.toContain('instructor');
   });

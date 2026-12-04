@@ -59,15 +59,14 @@ interface LandingPainCopy {
   body: string[];
 }
 
-interface LandingValueItem {
+interface LandingHighlight {
   title: string;
-  description: string;
+  paragraphs: string[];
+  imageAlt: string;
 }
 
 interface LandingSolutionCopy {
-  heading: string;
-  body: string[];
-  values: LandingValueItem[];
+  highlights: LandingHighlight[];
 }
 
 interface LandingMainQuestCopy {
@@ -369,12 +368,22 @@ const COPY_JA: LandingCopy = {
     body: [],
   },
   solution: {
-    heading: '14日ごとに、練習の道筋をつくる。',
-    body: ['初回アンケートをもとに、14日間のプランと日別の課題を作成します。', 'AIが日々の練習を支援。講師が14日ごとにフィードバックし、次の目標を設定します。'],
-    values: [
-      { title: 'あなたに合った課題', description: '目標や経験に合わせて、今日の練習を確認できます。' },
-      { title: 'さまざまな楽器で', description: 'マイク音声入力で、サックスやギターなど音程のある楽器にも対応します。' },
-      { title: '続けながら見直す', description: 'AIの支援に加え、講師が14日ごとに振り返ります。' },
+    highlights: [
+      {
+        title: 'ジャズの練習、今日何をすればいいかがわかる。',
+        paragraphs: ['初回アンケートをもとに、14日間のプランと、今日やる課題をつくります。'],
+        imageAlt: '14日間の練習プランの例',
+      },
+      {
+        title: 'それを、ゲームで。',
+        paragraphs: ['課題は、実際のゲームをプレイして進めます。'],
+        imageAlt: 'コードランのプレイ画面',
+      },
+      {
+        title: 'あなたの楽器で。',
+        paragraphs: ['マイク音声入力で、サックスやギターなど音程のある楽器を使えます。'],
+        imageAlt: '聴いたフレーズを弾き返すプレイ画面',
+      },
     ],
   },
   mainQuest: {
@@ -661,7 +670,20 @@ const COPY_JA: LandingCopy = {
   faq: {
     heading: 'よくある質問',
     items: [
-      { question: 'ピアノ以外の楽器でも使えますか？', answer: ['マイク音声入力でサックスやギターなど音程のある楽器を使えます。'] },
+      {
+        question: '音声入力はすべての楽器でできますか？',
+        answer: [
+          'はい。',
+          '音量が小さいものや、ピッチが不安定なものは、誤認識されることがあります。',
+        ],
+      },
+      {
+        question: '音声入力に、特別なマイクは必要ですか？',
+        answer: [
+          '不要です。PCやスマホのマイクで使えます。',
+          'ギターやベースなどは、オーディオインターフェース経由で音を入れることもできます。大きい音を出せないときは、その方法も向いています。',
+        ],
+      },
       {
         question: '楽譜が読めなくても使えますか？',
         answer: [
@@ -778,12 +800,22 @@ const COPY_EN: LandingCopy = {
     body: [],
   },
   solution: {
-    heading: 'A clear practice plan, 14 days at a time.',
-    body: ['Your initial questionnaire shapes a 14-day plan and daily tasks.', 'AI supports your practice as you work through each block.'],
-    values: [
-      { title: 'Your daily tasks', description: 'See what to practice based on your goals and experience.' },
-      { title: 'Play your instrument', description: 'Use microphone input with pitched instruments such as saxophone and guitar.' },
-      { title: 'Keep moving', description: 'Use AI support as you practice and progress through your plan.' },
+    highlights: [
+      {
+        title: 'Know what to practice today.',
+        paragraphs: ['Your questionnaire shapes a 14-day plan and today’s tasks.'],
+        imageAlt: 'Example of a 14-day practice plan',
+      },
+      {
+        title: 'Do it in the game.',
+        paragraphs: ['You practice by playing the game.'],
+        imageAlt: 'Chord Run gameplay',
+      },
+      {
+        title: 'On your instrument.',
+        paragraphs: ['Use microphone input with pitched instruments such as saxophone and guitar.'],
+        imageAlt: 'Gameplay where you play back a phrase you heard',
+      },
     ],
   },
   mainQuest: {
@@ -1049,7 +1081,20 @@ const COPY_EN: LandingCopy = {
   faq: {
     heading: 'Frequently asked questions',
     items: [
-      { question: 'Can I use an instrument other than piano?', answer: ['Microphone input supports pitched instruments such as saxophone and guitar.'] },
+      {
+        question: 'Does voice input work with every instrument?',
+        answer: [
+          'Yes.',
+          'Quiet instruments, or ones with an unstable pitch, may be recognized incorrectly.',
+        ],
+      },
+      {
+        question: 'Do I need a special microphone for voice input?',
+        answer: [
+          'No. The microphone on your computer or phone is enough.',
+          'Guitar, bass, and similar instruments can also go through an audio interface. That option helps when you cannot play loudly.',
+        ],
+      },
       {
         question: "I can't read sheet music. Is that a problem?",
         answer: [
@@ -1123,35 +1168,30 @@ interface CoachingRegionLines {
   seo: string;
   hero: string;
   solution: string;
-  review: string;
 }
 
 const JA_JAPAN_COACHING: CoachingRegionLines = {
   seo: '初回アンケートをもとに14日間の練習プランを作成。AIの支援と講師のフィードバックで、ジャズの練習を続けられます。',
   hero: 'AIが日々の練習を支援し、講師が14日ごとにフィードバックと次の目標設定を行います。',
   solution: 'AIが日々の練習を支援。講師が14日ごとにフィードバックし、次の目標を設定します。',
-  review: 'AIの支援に加え、講師が14日ごとに振り返ります。',
 };
 
 const JA_OVERSEAS_COACHING: CoachingRegionLines = {
   seo: '初回アンケートをもとに14日間の練習プランを作成。AIの支援で、ジャズの練習を続けられます。',
   hero: 'AIが日々の練習を支援し、目標に合わせてプランを導きます。',
   solution: 'AIが日々の練習を支援し、プランを導きます。',
-  review: 'AIが練習を支援し、進捗に合わせてプランを導きます。',
 };
 
 const EN_JAPAN_COACHING: CoachingRegionLines = {
   seo: 'Get a 14-day jazz practice plan and daily tasks based on your questionnaire, with AI support and instructor feedback every 14 days.',
   hero: 'AI supports your daily practice, and an instructor reviews your progress and sets the next goal every 14 days.',
   solution: 'AI supports your daily practice. An instructor gives feedback and sets the next goal every 14 days.',
-  review: 'AI supports your practice, and an instructor reviews it every 14 days.',
 };
 
 const EN_OVERSEAS_COACHING: CoachingRegionLines = {
   seo: 'Get a 14-day jazz practice plan and daily tasks based on your questionnaire, with AI support along the way.',
   hero: 'AI supports your practice as you work toward your goals.',
   solution: 'AI supports your practice as you work through each block.',
-  review: 'Use AI support as you practice and progress through your plan.',
 };
 
 export interface LandingCopyOptions {
@@ -1178,12 +1218,10 @@ const applyCoachingRegion = (copy: LandingCopy, lines: CoachingRegionLines): Lan
     subtitle: [copy.hero.subtitle[0] ?? '', lines.hero],
   },
   solution: {
-    ...copy.solution,
-    body: [copy.solution.body[0] ?? '', lines.solution],
-    values: copy.solution.values.map((value, index) => (
-      index === copy.solution.values.length - 1
-        ? { ...value, description: lines.review }
-        : value
+    highlights: copy.solution.highlights.map((item, index) => (
+      index === 0
+        ? { ...item, paragraphs: [item.paragraphs[0] ?? '', lines.solution] }
+        : item
     )),
   },
 });

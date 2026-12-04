@@ -1,45 +1,81 @@
 import React from 'react';
 import { useLandingCopy } from '@/components/landing/useLandingCopy';
 
+interface HighlightShot {
+  src: string;
+  enSrc?: string;
+  width: number;
+  height: number;
+}
+
+const HIGHLIGHT_SHOTS: readonly HighlightShot[] = [
+  {
+    src: '/coaching-examples/plan-ja.webp',
+    enSrc: '/coaching-examples/plan-en.webp',
+    width: 1600,
+    height: 926,
+  },
+  {
+    src: '/newLP/chord-run.webp',
+    width: 1280,
+    height: 952,
+  },
+  {
+    src: '/newLP/battle.webp',
+    width: 1280,
+    height: 726,
+  },
+];
+
 export const LpSolution: React.FC = () => {
-  const { copy } = useLandingCopy();
+  const { copy, isEnglish } = useLandingCopy();
 
   return (
-    <section
-      id="features"
-      className="py-12 sm:py-20 scroll-mt-20"
-    >
-      <div className="lp-container">
-        <h2
-          className="lp-section-title text-2xl sm:text-3xl text-center mb-12"
-          data-animate="from-behind"
-        >
-          {copy.solution.heading}
-        </h2>
-
-        <div className="lp-section-lead max-w-2xl mx-auto text-center space-y-3 mb-10">
-          {copy.solution.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-        </div>
-        <div
-          className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto"
-          data-animate="alt-cards"
-        >
-          {copy.solution.values.map((value, index) => (
-            <div key={value.title} className="lp-card p-8 text-center">
-              <div
-                className="w-12 h-12 rounded-full mx-auto mb-4 flex items-center justify-center font-bold text-lg"
-                style={{ background: 'var(--lp-gold-tint)', color: 'var(--lp-gold-deep)' }}
-              >
-                {index + 1}
+    <>
+      {copy.solution.highlights.map((item, index) => {
+        const shot = HIGHLIGHT_SHOTS[index];
+        if (!shot) {
+          return null;
+        }
+        const imageFirst = index % 2 === 1;
+        return (
+          <section
+            key={item.title}
+            id={index === 0 ? 'features' : undefined}
+            className="py-12 sm:py-20 scroll-mt-20"
+            style={index % 2 === 1 ? { background: 'var(--lp-surface)' } : undefined}
+          >
+            <div className="lp-container grid md:grid-cols-2 gap-10 md:gap-14 items-center">
+              <div className={imageFirst ? 'md:order-2' : undefined}>
+                <h2
+                  className="lp-section-title text-2xl sm:text-3xl"
+                  data-animate="from-behind"
+                >
+                  {item.title}
+                </h2>
+                <div className="lp-section-lead mt-6 space-y-3" style={{ color: 'var(--lp-ink-muted)' }}>
+                  {item.paragraphs.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                </div>
               </div>
-              <h3 className="lp-subtitle text-lg mb-3">{value.title}</h3>
-              <p className="lp-card-body" style={{ color: 'var(--lp-ink-muted)' }}>
-                {value.description}
-              </p>
+              <div className={`lp-shot-stage ${imageFirst ? 'md:order-1' : ''}`} data-animate="from-behind">
+                <div className="lp-shot">
+                  <img
+                    src={isEnglish && shot.enSrc ? shot.enSrc : shot.src}
+                    alt={item.imageAlt}
+                    width={shot.width}
+                    height={shot.height}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-auto block"
+                  />
+                </div>
+              </div>
             </div>
-          ))}
-        </div>
-      </div>
-    </section>
+          </section>
+        );
+      })}
+    </>
   );
 };
