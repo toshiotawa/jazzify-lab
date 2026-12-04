@@ -1,6 +1,8 @@
 日本語で回答すること。
 
-# Cursor AI Coding Rules for This Project
+# AI Coding Rules for This Project
+
+> プロジェクト構成・主要コマンド・Antigravity スキル等のリポジトリ概要は `GEMINI.md` を参照。
 
 ## 0. Core Priority
 
@@ -26,7 +28,7 @@ Do not add broad per-frame logic unless there is no reasonable alternative.
 - Run `tsc --noEmit` and ensure 0 errors.
 - Run ESLint with `npm run lint` and ensure 0 errors and 0 warnings.
 - Run `npx ts-prune` and ensure there are no unused exports.
-- Run Jest tests with `npm test` when code is changed.
+- Run Vitest tests with `npm test` when code is changed.
 - Do not claim that commands were run unless they were actually run.
 - If commands cannot be run, clearly state which checks were not run.
 - Write clean, minimal code.
@@ -304,7 +306,7 @@ Do not introduce a new manager, service, registry, or framework-style abstractio
 
 ## 7. Testing Rules
 
-- Add Jest tests for new pure functions and important logic.
+- Add Vitest tests for new pure functions and important logic.
 - Prioritize tests for:
   - game rules
   - collision logic
