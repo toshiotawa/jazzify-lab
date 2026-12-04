@@ -904,7 +904,7 @@ values (
   'coaching-messages',
   false,
   20971520,
-  '["image/jpeg","image/png","image/webp","image/gif","audio/mpeg","audio/mp4","audio/wav","audio/x-m4a"]'
+  array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'audio/mpeg', 'audio/mp4', 'audio/wav', 'audio/x-m4a']::text[]
 )
 on conflict (id) do update set
   public = excluded.public,
