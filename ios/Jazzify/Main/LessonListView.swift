@@ -336,16 +336,16 @@ struct MainQuestCourseView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(block1Completed
                          ? (locale == .ja
-                            ? "第1チャプターをクリアしました。タップして第2チャプターを開く →"
-                            : "Chapter 1 complete. Tap to unlock Chapter 2 with Premium →")
+                            ? "第1ブロックをクリアしました。タップしてプレミアムへ →"
+                            : "Block 1 complete. Tap for Premium →")
                          : (locale == .ja
-                            ? "フリープランはメインクエスト第1チャプターまでプレイできます"
-                            : "Free plan: Main Quest chapter 1 only"))
+                            ? "フリーはフレーズディフェンスの第1ブロックまで"
+                            : "Free: Phrase Defense Block 1"))
                         .font(.caption.bold())
                         .foregroundStyle(.white)
                     Text(locale == .ja
-                         ? "プレミアムですべてのチャプターと目的別コースを解放 →"
-                         : "Subscribe for all chapters and topic courses →")
+                         ? "プレミアムで第2ブロック以降・クエスト・トレーニング →"
+                         : "Phrase Defense Block 2 on, Quests & Training →")
                         .font(.caption2)
                         .foregroundStyle(Color(hex: "fde68a"))
                 }
@@ -4426,8 +4426,8 @@ struct LessonDetailView: View {
         switch courseKind {
         case .mainQuest:
             return locale == .ja
-                ? "メインクエスト第2チャプター以降はプレミアムが必要です。7日間無料トライアルで続きをプレイできます。"
-                : "Main Quest chapters after Chapter 1 require Premium. Continue with a 7-day free trial."
+                ? "クエストの続きはプレミアムが必要です。7日間無料トライアルで続きをプレイできます。"
+                : "Quests beyond the free tier require Premium. Continue with a 7-day free trial."
         case .softLanding:
             return locale == .ja
                 ? "第2ブロック以降はプレミアムが必要です。7日間無料トライアルで続きをプレイできます。"

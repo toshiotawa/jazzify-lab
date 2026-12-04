@@ -13,6 +13,24 @@ interface WebPaywallResolvedCopy {
 
 type WebPaywallSelectedPlan = 'monthly' | 'yearly';
 
+export const PREMIUM_BENEFIT_FEATURES = {
+  ja: [
+    'フレーズディフェンスの第2ブロック以降',
+    'クエスト',
+    'トレーニング',
+  ],
+  en: [
+    'Phrase Defense from Block 2 on',
+    'Quests',
+    'Training',
+  ],
+} as const;
+
+export const FREE_TIER_PHRASE_DEFENSE_LABEL = {
+  ja: 'フレーズディフェンスの第1ブロック',
+  en: 'Phrase Defense Block 1',
+} as const;
+
 const planPricePhrase = (
   currency: BillingCurrency,
   isEnglishCopy: boolean,
@@ -65,90 +83,62 @@ const trialCtaFootnoteFor = (
 const COPY = {
   ja: {
     headline: 'ジャズの練習を、ここから先へ。',
-    subheadline: 'Jazzify Premiumで、全コース・全ステージ・学習記録を開放。',
-    mainQuestHeadline: '第2章の続きをプレイしよう',
-    mainQuestSubheadlineTrial: '7日間無料で、第2章のCブルースの続きがプレイできます。',
-    mainQuestSubheadlineSubscribe: '第2章のCブルースの続きがプレイできます。',
-    chapterCompleteHeadline: 'メインクエストの続きを開放',
-    chapterCompleteSubheadlineTrial:
-      'コードの響きをつかんで、アドリブを続けよう。次はCブルースのコードをつかむチャプターへ進みます。',
-    chapterCompleteSubheadlineSubscribe:
-      'コードの響きをつかんで、アドリブを続けよう。次はCブルースのコードをつかむチャプターへ進みます。',
+    subheadline:
+      'プレミアムで、フレーズディフェンス第2ブロック以降・クエスト・トレーニングを開放。',
+    unlockHeadline: 'プレミアムで続きをプレイ',
+    unlockSubheadlineTrial:
+      '7日間無料で、フレーズディフェンス第2ブロック以降・クエスト・トレーニングが遊べます。',
+    unlockSubheadlineSubscribe:
+      'フレーズディフェンス第2ブロック以降・クエスト・トレーニングが遊べます。',
     softLandingHeadline: 'このコースの続きを開放',
     softLandingSubheadlineTrial:
       '第1ブロックをクリアしました。7日間無料で、残りのブロックもすべてプレイできます。',
     softLandingSubheadlineSubscribe:
       '第1ブロックをクリアしました。プレミアムで残りのブロックもすべてプレイできます。',
-    features: [
-      '初心者向けメインクエストを最後まで進められる',
-      'アドリブ・両手ヴォイシングなど目的別に練習できる',
-      'サバイバル全ステージで反復練習できる',
-      'トレーニング全カテゴリで反復練習できる',
-      '学習記録で成長を確認できる',
-    ],
-    chapterCompleteFeatures: [
-      'メインクエストの全チャプター',
-      'ブルースで使える音・リズム・コードを段階的に習得',
-      'サバイバルで繰り返し実践',
-      '学習記録を保存',
-    ],
     ctaTrialGeneric: '7日間無料で始める',
-    ctaTrialChapter: '7日間無料で第2チャプターを始める',
-    ctaTrialChapterComplete: '7日間無料で次のチャプターを始める',
     ctaTrialSoftLanding: '7日間無料ですべて開放する',
-    ctaSubscribeGeneric: 'すべてのクエストを解放する',
-    ctaSubscribeChapter: '次のチャプターへ進む',
+    ctaSubscribeGeneric: 'プレミアムを始める',
     ctaSubscribeSoftLanding: 'コースの続きへ進む',
     codeRunHeadline: 'コードランの続きをプレイ',
     codeRunSubheadline: 'プレミアムで全ブロック・全ステージを開放できます。',
     phraseDefenseHeadline: 'フレーズディフェンスの続きをプレイ',
-    phraseDefenseSubheadline: 'プレミアムで全ブロック・全ステージを開放できます。',
+    phraseDefenseSubheadline: 'プレミアムで第2ブロック以降を開放できます。',
   },
   en: {
     headline: 'Take your jazz practice further.',
-    subheadline: 'Unlock all courses, stages, and learning records with Jazzify Premium.',
-    mainQuestHeadline: 'Play the rest of Chapter 2',
-    mainQuestSubheadlineTrial: 'Start a 7-day free trial and play Chapter 2 — C Blues and beyond.',
-    mainQuestSubheadlineSubscribe: 'Play Chapter 2 — C Blues and beyond.',
-    chapterCompleteHeadline: 'Unlock the rest of Main Quest',
-    chapterCompleteSubheadlineTrial:
-      'Keep improvising by learning chord colors. Next up: Get a Grip on C Blues Chords.',
-    chapterCompleteSubheadlineSubscribe:
-      'Keep improvising by learning chord colors. Next up: Get a Grip on C Blues Chords.',
+    subheadline:
+      'Unlock Phrase Defense from Block 2, Quests, and Training with Premium.',
+    unlockHeadline: 'Continue with Premium',
+    unlockSubheadlineTrial:
+      'Start a 7-day free trial to play Phrase Defense from Block 2, Quests, and Training.',
+    unlockSubheadlineSubscribe:
+      'Play Phrase Defense from Block 2, Quests, and Training.',
     softLandingHeadline: 'Unlock the rest of this course',
     softLandingSubheadlineTrial:
       'You cleared Block 1. Start a 7-day free trial to play every remaining block.',
     softLandingSubheadlineSubscribe:
       'You cleared Block 1. Go Premium to play every remaining block.',
-    features: [
-      'Finish the beginner Main Quest from start to end',
-      'Practice by goal—improv, two-hand voicings, and more',
-      'Drill every Survival stage tier',
-      'Unlock every Training category',
-      'Track your progress with learning records',
-    ],
-    chapterCompleteFeatures: [
-      'All Main Quest chapters',
-      'Learn blues notes, rhythm, and chords step by step',
-      'Practice repeatedly in Survival',
-      'Save your learning records',
-    ],
     ctaTrialGeneric: 'Start 7-day free trial',
-    ctaTrialChapter: 'Start Chapter 2 free for 7 days',
-    ctaTrialChapterComplete: 'Start the next chapter free for 7 days',
     ctaTrialSoftLanding: 'Unlock everything free for 7 days',
-    ctaSubscribeGeneric: 'Unlock all quests',
-    ctaSubscribeChapter: 'Continue to the next chapter',
+    ctaSubscribeGeneric: 'Start Premium',
     ctaSubscribeSoftLanding: 'Continue this course',
     codeRunHeadline: 'Continue Code Run',
     codeRunSubheadline: 'Unlock all blocks and stages with Premium.',
     phraseDefenseHeadline: 'Continue Phrase Defense',
-    phraseDefenseSubheadline: 'Unlock all blocks and stages with Premium.',
+    phraseDefenseSubheadline: 'Unlock from Block 2 on with Premium.',
   },
 } as const;
 
-const isChapterOrientedSource = (source: PaywallSource): boolean =>
-  source === 'main_quest' || source === 'chapter_complete' || source === 'resume_modal';
+const premiumFeatures = (isEnglishCopy: boolean): readonly string[] =>
+  isEnglishCopy ? PREMIUM_BENEFIT_FEATURES.en : PREMIUM_BENEFIT_FEATURES.ja;
+
+const unlockCopy = (
+  base: (typeof COPY)['ja'] | (typeof COPY)['en'],
+  trialUsed: boolean,
+): Pick<WebPaywallResolvedCopy, 'headline' | 'subheadline'> => ({
+  headline: base.unlockHeadline,
+  subheadline: trialUsed ? base.unlockSubheadlineSubscribe : base.unlockSubheadlineTrial,
+});
 
 export function resolveWebPaywallCopy(
   source: PaywallSource,
@@ -158,13 +148,15 @@ export function resolveWebPaywallCopy(
   selectedPlan: WebPaywallSelectedPlan = 'yearly',
 ): WebPaywallResolvedCopy {
   const base = isEnglishCopy ? COPY.en : COPY.ja;
-  const chapterOriented = isChapterOrientedSource(source);
+  const features = premiumFeatures(isEnglishCopy);
   const trialUsedNotice = trialUsed
     ? trialUsedNoticeFor(billingCurrency, isEnglishCopy, selectedPlan)
     : undefined;
   const trialCtaFootnote = trialUsed
     ? undefined
     : trialCtaFootnoteFor(billingCurrency, isEnglishCopy, selectedPlan);
+  const ctaTrial = base.ctaTrialGeneric;
+  const ctaSubscribe = base.ctaSubscribeGeneric;
 
   if (source === 'soft_landing') {
     return {
@@ -172,32 +164,23 @@ export function resolveWebPaywallCopy(
       subheadline: trialUsed
         ? base.softLandingSubheadlineSubscribe
         : base.softLandingSubheadlineTrial,
-      features: base.features,
+      features,
       ctaLabel: trialUsed ? base.ctaSubscribeSoftLanding : base.ctaTrialSoftLanding,
       trialUsedNotice,
       ctaFootnote: trialCtaFootnote,
     };
   }
 
-  if (source === 'chapter_complete' || source === 'resume_modal') {
+  if (
+    source === 'chapter_complete' ||
+    source === 'resume_modal' ||
+    source === 'main_quest'
+  ) {
+    const unlocked = unlockCopy(base, trialUsed);
     return {
-      headline: base.chapterCompleteHeadline,
-      subheadline: trialUsed
-        ? base.chapterCompleteSubheadlineSubscribe
-        : base.chapterCompleteSubheadlineTrial,
-      features: base.chapterCompleteFeatures,
-      ctaLabel: trialUsed ? base.ctaSubscribeChapter : base.ctaTrialChapterComplete,
-      trialUsedNotice,
-      ctaFootnote: trialCtaFootnote,
-    };
-  }
-
-  if (source === 'main_quest') {
-    return {
-      headline: base.mainQuestHeadline,
-      subheadline: trialUsed ? base.mainQuestSubheadlineSubscribe : base.mainQuestSubheadlineTrial,
-      features: base.features,
-      ctaLabel: trialUsed ? base.ctaSubscribeChapter : base.ctaTrialChapter,
+      ...unlocked,
+      features,
+      ctaLabel: trialUsed ? ctaSubscribe : ctaTrial,
       trialUsedNotice,
       ctaFootnote: trialCtaFootnote,
     };
@@ -207,8 +190,8 @@ export function resolveWebPaywallCopy(
     return {
       headline: base.codeRunHeadline,
       subheadline: base.codeRunSubheadline,
-      features: base.features,
-      ctaLabel: trialUsed ? base.ctaSubscribeGeneric : base.ctaTrialGeneric,
+      features,
+      ctaLabel: trialUsed ? ctaSubscribe : ctaTrial,
       trialUsedNotice,
       ctaFootnote: trialCtaFootnote,
     };
@@ -218,8 +201,8 @@ export function resolveWebPaywallCopy(
     return {
       headline: base.phraseDefenseHeadline,
       subheadline: base.phraseDefenseSubheadline,
-      features: base.features,
-      ctaLabel: trialUsed ? base.ctaSubscribeGeneric : base.ctaTrialGeneric,
+      features,
+      ctaLabel: trialUsed ? ctaSubscribe : ctaTrial,
       trialUsedNotice,
       ctaFootnote: trialCtaFootnote,
     };
@@ -228,14 +211,8 @@ export function resolveWebPaywallCopy(
   return {
     headline: base.headline,
     subheadline: base.subheadline,
-    features: base.features,
-    ctaLabel: trialUsed
-      ? chapterOriented
-        ? base.ctaSubscribeChapter
-        : base.ctaSubscribeGeneric
-      : chapterOriented
-        ? base.ctaTrialChapter
-        : base.ctaTrialGeneric,
+    features,
+    ctaLabel: trialUsed ? ctaSubscribe : ctaTrial,
     trialUsedNotice,
     ctaFootnote: trialCtaFootnote,
   };

@@ -16,33 +16,35 @@ extension View {
 
 private enum ChapterPremiumUpsellCopy {
     static func label(locale: AppLocale) -> String {
-        locale == .ja ? "チャプター 1 完了" : "CHAPTER 1 COMPLETE"
+        locale == .ja ? "無料枠クリア" : "FREE TIER COMPLETE"
     }
 
     static func heading(locale: AppLocale) -> String {
         locale == .ja
-            ? "ドとソで、ジャズの返事ができた！"
-            : "You can answer jazz with Do and Sol!"
+            ? "プレミアムで続きをプレイ"
+            : "Continue with Premium"
     }
 
     static func body(locale: AppLocale) -> String {
         locale == .ja
-            ? "ドとソだけで聴いて返す。アドリブの最初の一歩をクリアしました。"
-            : "Hear and answer with Do and Sol. You cleared the first step of improvising."
+            ? "フリー枠をクリアしました。プレミアムでさらに先へ進めます。"
+            : "You cleared the free tier. Go Premium to keep going."
     }
 
     static func nextChapterLabel(locale: AppLocale) -> String {
-        locale == .ja ? "次のチャプター" : "Next chapter"
+        locale == .ja ? "プレミアムで遊べる" : "With Premium"
     }
 
     static func nextChapterTitle(locale: AppLocale) -> String {
-        locale == .ja ? "Cブルースのコードをつかむ" : "Get a Grip on C Blues Chords"
+        locale == .ja
+            ? "フレーズディフェンス第2ブロック以降・クエスト・トレーニング"
+            : "Phrase Defense Block 2 on, Quests & Training"
     }
 
     static func nextChapterBody(locale: AppLocale) -> String {
         locale == .ja
-            ? "コードの響きと進行をつかむ。使える要素を増やしながら、自分のフレーズへ進みます。"
-            : "Learn chord colors and the blues progression. Add more tools and build your own phrases."
+            ? "第2ブロック以降のフレーズディフェンスと、クエスト・トレーニングを開放します。"
+            : "Unlock Phrase Defense from Block 2, Quests, and Training."
     }
 
     static func softLandingLabel(locale: AppLocale) -> String {
@@ -50,7 +52,7 @@ private enum ChapterPremiumUpsellCopy {
     }
 
     static func trialLabel(locale: AppLocale) -> String {
-        locale == .ja ? "第2章を7日無料で試す" : "Try Chapter 2 free for 7 days"
+        locale == .ja ? "7日間無料で始める" : "Start 7-day free trial"
     }
 
     static func stayLabel(locale: AppLocale) -> String {

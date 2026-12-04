@@ -148,8 +148,8 @@ enum LessonNavigationHelpers {
             switch courseKind {
             case .mainQuest:
                 return locale == .ja
-                    ? "メインクエスト第2チャプター以降はプレミアムが必要です。"
-                    : "Main Quest chapters after Chapter 1 require Premium."
+                    ? "クエストの続きはプレミアムが必要です。"
+                    : "Quests beyond the free tier require Premium."
             case .softLanding:
                 return locale == .ja
                     ? "第2ブロック以降はプレミアムが必要です。"

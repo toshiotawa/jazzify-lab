@@ -376,8 +376,8 @@ function blockedReasonMessage(
         : '先に現在のクエストを完了してください。';
     case 'premium_required':
       return isEnglishCopy
-        ? 'Main Quest chapters after Chapter 1 require Premium.'
-        : 'メインクエスト第2チャプター以降はプレミアムが必要です。';
+        ? 'Quests beyond the free tier require Premium.'
+        : 'クエストの続きはプレミアムが必要です。';
     case 'previous_block_incomplete': {
       const blockInfo = navigationInfo.nextLesson
         ? getLessonBlockInfo(navigationInfo.nextLesson, { isEnglishCopy })

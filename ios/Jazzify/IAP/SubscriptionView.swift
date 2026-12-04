@@ -234,10 +234,7 @@ struct SubscriptionView: View {
                 .foregroundStyle(.white)
 
             VStack(spacing: 4) {
-                featureRow(icon: "music.note.list", text: locale == .ja ? "メインクエスト全チャプター・目的別コースなどすべてのクエスト" : "All Main Quest chapters, topic courses, and quests")
-                featureRow(icon: "gamecontroller.fill", text: locale == .ja ? "全サバイバルステージ" : "All Survival stages")
-                featureRow(icon: "dumbbell.fill", text: locale == .ja ? "トレーニング全カテゴリ" : "All Training categories")
-                featureRow(icon: "chart.bar.fill", text: locale == .ja ? "詳細な統計情報" : "Detailed statistics")
+                premiumBenefitRows
             }
         }
         .padding(.top, 12)
@@ -256,6 +253,16 @@ struct SubscriptionView: View {
         .padding(.horizontal, 4)
     }
 
+    @ViewBuilder
+    private var premiumBenefitRows: some View {
+        featureRow(
+            icon: "shield.fill",
+            text: locale == .ja ? "フレーズディフェンスの第2ブロック以降" : "Phrase Defense from Block 2 on"
+        )
+        featureRow(icon: "music.note.list", text: locale == .ja ? "クエスト" : "Quests")
+        featureRow(icon: "dumbbell.fill", text: locale == .ja ? "トレーニング" : "Training")
+    }
+
     // MARK: - Already Active
 
     private var activeSubscriptionSection: some View {
@@ -267,8 +274,8 @@ struct SubscriptionView: View {
                     .multilineTextAlignment(.center)
 
                 Text(locale == .ja
-                     ? "すべてのクエスト・ゲームモード・学習記録が利用できます"
-                     : "All quests, game modes, and learning records are available")
+                     ? "フレーズディフェンス第2ブロック以降・クエスト・トレーニングが利用できます"
+                     : "Phrase Defense from Block 2, Quests, and Training are available")
                     .font(.subheadline)
                     .foregroundStyle(.gray)
                     .multilineTextAlignment(.center)
@@ -282,10 +289,7 @@ struct SubscriptionView: View {
                     .font(.subheadline.bold())
                     .foregroundStyle(.white)
 
-                featureRow(icon: "music.note.list", text: locale == .ja ? "メインクエスト全チャプター・目的別コースなどすべてのクエスト" : "All Main Quest chapters, topic courses, and quests")
-                featureRow(icon: "gamecontroller.fill", text: locale == .ja ? "全サバイバルステージ" : "All Survival stages")
-                featureRow(icon: "dumbbell.fill", text: locale == .ja ? "トレーニング全カテゴリ" : "All Training categories")
-                featureRow(icon: "chart.bar.fill", text: locale == .ja ? "詳細な統計情報" : "Detailed statistics")
+                premiumBenefitRows
             }
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -645,17 +649,8 @@ struct SubscriptionView: View {
 
     private var purchaseHeaderSection: some View {
         VStack(spacing: 16) {
-            if entry == .chapterComplete {
-                chapterCompleteHeaderSection
-            } else {
-                defaultPurchaseHeaderSection
-            }
-
-            if entry == .chapterComplete {
-                chapterCompleteFeatureSection
-            } else {
-                defaultFeatureSection
-            }
+            defaultPurchaseHeaderSection
+            defaultFeatureSection
         }
     }
 
@@ -667,25 +662,8 @@ struct SubscriptionView: View {
                 .multilineTextAlignment(.center)
 
             Text(locale == .ja
-                 ? "Jazzify Premiumで、全クエスト・ゲームモード・学習記録を開放"
-                 : "Unlock all quests, game modes, and learning records with Jazzify Premium")
-                .font(.subheadline)
-                .foregroundStyle(.gray)
-                .multilineTextAlignment(.center)
-        }
-        .padding(.top, 8)
-    }
-
-    private var chapterCompleteHeaderSection: some View {
-        VStack(spacing: 8) {
-            Text(locale == .ja ? "メインクエストの続きを開放" : "Unlock the rest of Main Quest")
-                .font(.title2.bold())
-                .foregroundStyle(.white)
-                .multilineTextAlignment(.center)
-
-            Text(locale == .ja
-                 ? "コードの響きをつかんで、アドリブを続けよう。次はCブルースのコードをつかむチャプターへ進みます。"
-                 : "Keep improvising by learning chord colors. Next up: Get a Grip on C Blues Chords.")
+                 ? "プレミアムで、フレーズディフェンス第2ブロック以降・クエスト・トレーニングを開放"
+                 : "Unlock Phrase Defense from Block 2, Quests, and Training with Premium")
                 .font(.subheadline)
                 .foregroundStyle(.gray)
                 .multilineTextAlignment(.center)
@@ -695,24 +673,7 @@ struct SubscriptionView: View {
 
     private var defaultFeatureSection: some View {
         VStack(spacing: 8) {
-            featureRow(icon: "music.note.list", text: locale == .ja ? "メインクエスト全チャプター・目的別コースなどすべてのクエスト" : "All Main Quest chapters, topic courses, and quests")
-            featureRow(icon: "gamecontroller.fill", text: locale == .ja ? "全サバイバルステージ" : "All Survival stages")
-            featureRow(icon: "dumbbell.fill", text: locale == .ja ? "トレーニング全カテゴリ" : "All Training categories")
-            featureRow(icon: "chart.bar.fill", text: locale == .ja ? "詳細な統計情報" : "Detailed statistics")
-        }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white.opacity(0.06))
-        .cornerRadius(12)
-    }
-
-    private var chapterCompleteFeatureSection: some View {
-        VStack(spacing: 8) {
-            featureRow(icon: "music.note.list", text: locale == .ja ? "メインクエストの全チャプター" : "All Main Quest chapters")
-            featureRow(icon: "waveform.path", text: locale == .ja ? "ブルースで使える音・リズム・コードを段階的に習得" : "Learn blues notes, rhythm, and chords step by step")
-            featureRow(icon: "gamecontroller.fill", text: locale == .ja ? "サバイバルで繰り返し実践" : "Practice repeatedly in Survival")
-            featureRow(icon: "dumbbell.fill", text: locale == .ja ? "トレーニングでスコアを伸ばす" : "Improve your scores in Training")
-            featureRow(icon: "chart.bar.fill", text: locale == .ja ? "学習記録を保存" : "Save your learning records")
+            premiumBenefitRows
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -970,9 +931,9 @@ struct SubscriptionView: View {
 
         if entry == .chapterComplete {
             if showIntroPaywallDetails, let offer = product.subscription?.introductoryOffer {
-                return chapterCompleteIntroTrialCTA(offer)
+                return introTrialCTA(offer)
             }
-            return locale == .ja ? "次のチャプターへ進む" : "Continue to the next chapter"
+            return locale == .ja ? "プレミアムを始める" : "Start Premium"
         }
 
         if showIntroPaywallDetails, let offer = product.subscription?.introductoryOffer {
@@ -1092,38 +1053,6 @@ struct SubscriptionView: View {
             return value == 1 ? "1-year free" : "\(value)-year free"
         @unknown default:
             return "Free trial"
-        }
-    }
-
-    /// 第1章完了後のトライアル対象者向けCTA
-    private func chapterCompleteIntroTrialCTA(_ offer: Product.SubscriptionOffer) -> String {
-        let unit = offer.period.unit
-        let value = offer.period.value
-        if locale == .ja {
-            switch unit {
-            case .day:
-                return "\(value)日間無料で次のチャプターを始める"
-            case .week:
-                return value == 1 ? "1週間無料で次のチャプターを始める" : "\(value)週間無料で次のチャプターを始める"
-            case .month:
-                return value == 1 ? "1か月無料で次のチャプターを始める" : "\(value)か月無料で次のチャプターを始める"
-            case .year:
-                return value == 1 ? "1年無料で次のチャプターを始める" : "\(value)年無料で次のチャプターを始める"
-            @unknown default:
-                return "無料で次のチャプターを始める"
-            }
-        }
-        switch unit {
-        case .day:
-            return value == 1 ? "Start the next chapter free for 1 day" : "Start the next chapter free for \(value) days"
-        case .week:
-            return value == 1 ? "Start the next chapter free for 1 week" : "Start the next chapter free for \(value) weeks"
-        case .month:
-            return value == 1 ? "Start the next chapter free for 1 month" : "Start the next chapter free for \(value) months"
-        case .year:
-            return value == 1 ? "Start the next chapter free for 1 year" : "Start the next chapter free for \(value) years"
-        @unknown default:
-            return "Start the next chapter free"
         }
     }
 

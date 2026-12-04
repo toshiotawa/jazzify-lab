@@ -333,11 +333,11 @@ const MainQuestDashboard: React.FC<MainQuestDashboardProps> = ({
           <span className="font-semibold block">
             {block1Completed
               ? (isEnglishCopy
-                ? 'Chapter 1 complete. Tap to unlock Chapter 2 with Premium →'
-                : '第1チャプターをクリアしました。タップして第2チャプターを開く →')
+                ? 'Block 1 complete. Tap to unlock Premium →'
+                : '第1ブロックをクリアしました。タップしてプレミアムへ →')
               : (isEnglishCopy
-                ? 'Free plan: Main Quest chapter 1 only. Tap for Premium.'
-                : 'フリープランはメインクエスト第1チャプターまでです。タップしてプレミアムへ →')}
+                ? 'Free: Phrase Defense Block 1. Tap for Premium →'
+                : 'フリーはフレーズディフェンスの第1ブロックまで。タップしてプレミアムへ →')}
           </span>
         </button>
       )}
