@@ -52,14 +52,15 @@ phrase {番号} countin{カウントイン小節数} {小節数}bars {BPM}BPM [p
 
 ### 前提条件
 
-- `.env.local` に Cloudflare R2 の認証情報が設定されていること
+- Netlify Functions 用の環境変数（本番は Netlify 環境変数、ローカルで Functions を動かす場合は `.env` 等）にサーバー専用の Cloudflare R2 認証情報が設定されていること（`VITE_` プレフィックスは絶対に付けない）
 
 ```
-VITE_CLOUDFLARE_ACCOUNT_ID=xxx
-VITE_CLOUDFLARE_ACCESS_KEY_ID=xxx
-VITE_CLOUDFLARE_SECRET_ACCESS_KEY=xxx
-VITE_R2_BUCKET_NAME=jazzify-storage
-VITE_R2_PUBLIC_URL=https://your-cdn.com
+R2_ACCOUNT_ID=xxx
+R2_ACCESS_KEY_ID=xxx
+R2_SECRET_ACCESS_KEY=xxx
+R2_BUCKET_NAME=jazzify-assets
+R2_PUBLIC_URL=https://jazzify-cdn.com
+VITE_R2_PUBLIC_URL=https://jazzify-cdn.com
 ```
 
 ### 手順
@@ -129,7 +130,7 @@ VITE_R2_PUBLIC_URL=https://your-cdn.com
 **キーローテーション（R2 API トークン）**
 
 - Cloudflare ダッシュボードで新トークン発行 → 古いトークンを失効 → `.env.r2` または `env.r2` の `CF_ACCESS_KEY` / `CF_SECRET_KEY` を差し替え（`--s3` 利用時のみ。Wrangler ログイン方式では未使用）
-- 管理画面からのブラウザアップロード用は `.env.local` の `VITE_CLOUDFLARE_*` も同様に揃える
+- 管理画面からのブラウザアップロード用は Netlify のサーバー専用環境変数 `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` も同様に差し替える（`VITE_CLOUDFLARE_*` は使用しない）
 
 コース全体（DB・マイグレーション・`order_index` の注意など）は [II_V_I_LESSON_COURSE_SETUP.md](./II_V_I_LESSON_COURSE_SETUP.md) を参照。
 
@@ -426,11 +427,12 @@ WHERE stage_number = '1-10' AND stage_tier = 'phrases';
 |---|---|
 | `VITE_SUPABASE_URL` | Supabase API エンドポイント |
 | `VITE_SUPABASE_ANON_KEY` | Supabase anon key（公開用） |
-| `VITE_CLOUDFLARE_ACCOUNT_ID` | Cloudflare R2 アカウントID |
-| `VITE_CLOUDFLARE_ACCESS_KEY_ID` | R2 アクセスキー |
-| `VITE_CLOUDFLARE_SECRET_ACCESS_KEY` | R2 シークレットキー |
-| `VITE_R2_BUCKET_NAME` | R2 バケット名 |
-| `VITE_R2_PUBLIC_URL` | R2 公開URL（CDN） |
+| `R2_ACCOUNT_ID` | Cloudflare R2 アカウントID（Netlify Functions サーバー専用・公開禁止） |
+| `R2_ACCESS_KEY_ID` | R2 アクセスキー（Netlify Functions サーバー専用・公開禁止） |
+| `R2_SECRET_ACCESS_KEY` | R2 シークレットキー（Netlify Functions サーバー専用・公開禁止） |
+| `R2_BUCKET_NAME` | R2 バケット名（既定: `jazzify-assets`、Netlify Functions 用） |
+| `R2_PUBLIC_URL` | R2 公開URL（既定: `https://jazzify-cdn.com`、Netlify Functions 用） |
+| `VITE_R2_PUBLIC_URL` | R2 公開URL（CDN・非シークレット） |
 | `.env.r2` または `env.r2` の `CF_ACCOUNT_ID` | II-V-I BGM 一括アップロード（Wrangler）用。Git に含めない |
 | 同上の `CF_ACCESS_KEY` / `CF_SECRET_KEY` | 一括アップロード `--s3` モード用（キーローテーション時に更新） |
 
