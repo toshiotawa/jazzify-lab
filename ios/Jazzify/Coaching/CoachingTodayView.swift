@@ -480,6 +480,16 @@ struct CoachingTodayView: View {
         let title = CoachingPlanLayout.taskDisplayTitle(task, locale: locale)
         let desc = localized(task.description, task.descriptionEn)
         let typeLabel = taskTypeLabel(task.taskType)
+        let targetRankBadge = CoachingTargetRank.badgeText(
+            targetRank: CoachingTargetRank.resolve(
+                taskType: task.taskType,
+                clearConditions: task.clearConditions,
+                launchConfig: task.launchConfig,
+                earTrainingMode: task.earTrainingMode,
+                goalSetRankSummary: task.goalSetTargetRankSummary
+            ),
+            locale: locale
+        )
         let actionLabel: String = {
             if task.isCompleted {
                 return locale == .ja ? "復習" : "Review"
@@ -514,6 +524,19 @@ struct CoachingTodayView: View {
                         Text(typeLabel)
                             .font(.caption2)
                             .foregroundStyle(.secondary)
+                    }
+                    if let targetRankBadge {
+                        Text(targetRankBadge)
+                            .font(.caption2.bold())
+                            .foregroundStyle(Color(hex: "fde68a"))
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 2)
+                            .background(Color.orange.opacity(0.18))
+                            .clipShape(Capsule())
+                            .overlay(
+                                Capsule()
+                                    .stroke(Color.orange.opacity(0.45), lineWidth: 1)
+                            )
                     }
                     if !task.isCompleted && !desc.isEmpty {
                         Text(desc)

@@ -52,8 +52,9 @@ extension SupabaseService {
     }
 
     func fetchCoachingDayTasks(dayId: UUID, userId: UUID) async throws -> [CoachingDayTaskRow] {
+        var rows: [CoachingDayTaskRow]
         do {
-            return try await client
+            rows = try await client
                 .from("coaching_day_tasks")
                 .select("*, slide:coaching_slides(title, title_en)")
                 .eq("day_id", value: dayId.uuidString)
@@ -62,7 +63,7 @@ extension SupabaseService {
                 .execute()
                 .value
         } catch {
-            return try await client
+            rows = try await client
                 .from("coaching_day_tasks")
                 .select()
                 .eq("day_id", value: dayId.uuidString)
@@ -70,6 +71,90 @@ extension SupabaseService {
                 .order("order_index", ascending: true)
                 .execute()
                 .value
+        }
+        return await enrichCoachingDayTasksMeta(rows)
+    }
+
+    private func enrichCoachingDayTasksMeta(_ rows: [CoachingDayTaskRow]) async -> [CoachingDayTaskRow] {
+        guard !rows.isEmpty else { return rows }
+
+        var earStageIds: Set<String> = []
+        var goalSetIds: Set<String> = []
+        for row in rows {
+            if row.taskType == "ear_training" {
+                let stageId = (row.launchConfig["stageId"]?.stringValue ?? row.targetRefId ?? "")
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                if UUID(uuidString: stageId) != nil {
+                    earStageIds.insert(stageId.lowercased())
+                }
+            } else if row.taskType == "training_goal_set" {
+                let goalSetId = (row.launchConfig["goalSetId"]?.stringValue ?? row.targetRefId ?? "")
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                if UUID(uuidString: goalSetId) != nil {
+                    goalSetIds.insert(goalSetId.lowercased())
+                }
+            }
+        }
+
+        struct StageModeRow: Decodable {
+            let id: UUID
+            let mode: String?
+        }
+        struct GoalItemRankRow: Decodable {
+            let goalSetId: UUID
+            let targetRank: String?
+            enum CodingKeys: String, CodingKey {
+                case goalSetId = "goal_set_id"
+                case targetRank = "target_rank"
+            }
+        }
+
+        var earModeById: [String: String] = [:]
+        if !earStageIds.isEmpty {
+            if let stageRows: [StageModeRow] = try? await client
+                .from("ear_training_stages")
+                .select("id, mode")
+                .in("id", values: Array(earStageIds))
+                .execute()
+                .value {
+                for stage in stageRows {
+                    if let mode = stage.mode {
+                        earModeById[stage.id.uuidString.lowercased()] = mode
+                    }
+                }
+            }
+        }
+
+        var goalRanksById: [String: [String]] = [:]
+        if !goalSetIds.isEmpty {
+            if let itemRows: [GoalItemRankRow] = try? await client
+                .from("training_goal_set_items")
+                .select("goal_set_id, target_rank")
+                .in("goal_set_id", values: Array(goalSetIds))
+                .execute()
+                .value {
+                for item in itemRows {
+                    if let rank = item.targetRank {
+                        goalRanksById[item.goalSetId.uuidString.lowercased(), default: []].append(rank)
+                    }
+                }
+            }
+        }
+
+        return rows.map { row in
+            var copy = row
+            if row.taskType == "ear_training" {
+                let stageId = (row.launchConfig["stageId"]?.stringValue ?? row.targetRefId ?? "")
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                    .lowercased()
+                copy.earTrainingMode = earModeById[stageId]
+            } else if row.taskType == "training_goal_set" {
+                let goalSetId = (row.launchConfig["goalSetId"]?.stringValue ?? row.targetRefId ?? "")
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                    .lowercased()
+                copy.goalSetTargetRankSummary = CoachingTargetRank.summarizeGoalSetRanks(goalRanksById[goalSetId] ?? [])
+            }
+            return copy
         }
     }
 

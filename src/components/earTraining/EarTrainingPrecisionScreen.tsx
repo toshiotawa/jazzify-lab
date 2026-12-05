@@ -143,6 +143,7 @@ import {
   saveEarTrainingPrecisionAutoPlayEnabled,
   type PrecisionAutoPlayCallbacks,
 } from '@/utils/earTrainingPrecisionAutoPlay';
+import { coachingRankMeetsTarget } from '@/utils/coachingTaskLaunch';
 import {
   buildLoopWindowNotes,
   globalToLoopPosition,
@@ -825,17 +826,31 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
     return displayXml;
   }, [isEnglishCopy]);
 
+  const requiredLessonRank = useMemo(() => {
+    const raw = lessonContext?.clearConditions?.rank;
+    if (typeof raw === 'string' && raw.trim()) {
+      return raw.trim().toUpperCase();
+    }
+    return null;
+  }, [lessonContext?.clearConditions?.rank]);
+
   const finishStageClear = useCallback(async (rank: PrecisionLessonRank, goodRate: number) => {
     setLastRank(rank);
     setLastGoodRate(goodRate);
     setGameState('stageClear');
-    if (practiceMode || !lessonContext || progressSaveStartedRef.current || !isPrecisionClearRank(rank)) {
+    if (
+      practiceMode ||
+      !lessonContext ||
+      progressSaveStartedRef.current ||
+      !isPrecisionClearRank(rank) ||
+      !coachingRankMeetsTarget(rank, requiredLessonRank)
+    ) {
       return;
     }
     progressSaveStartedRef.current = true;
     await onLessonStageClear(mapPrecisionRankToLessonRank(rank));
     setProgressSaved(true);
-  }, [lessonContext, onLessonStageClear, practiceMode]);
+  }, [lessonContext, onLessonStageClear, practiceMode, requiredLessonRank]);
 
   const tryFinishPhraseOnAudioEnded = useCallback((): void => {
     const phraseTimeSec = phrasePlayerRef.current?.getPhraseTimelineSec() ?? null;
@@ -2089,10 +2104,22 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
               </div>
             ) : null}
             <div className="text-sm">
-              {lessonContext
-                ? (progressSaved
-                  ? (isEnglishCopy ? 'Progress saved.' : '進捗を保存しました。')
-                  : (isEnglishCopy ? 'Saving…' : '保存中…'))
+              {lessonContext && !practiceMode
+                ? !isPrecisionClearRank(lastRank) || !coachingRankMeetsTarget(lastRank, requiredLessonRank)
+                  ? (
+                    <span className="font-semibold text-amber-700">
+                      {requiredLessonRank
+                        ? isEnglishCopy
+                          ? `Target rank ${requiredLessonRank} or higher is required to clear.`
+                          : `クリアには目標ランク ${requiredLessonRank} 以上が必要です。`
+                        : isEnglishCopy
+                          ? 'Rank C or higher is required to clear.'
+                          : 'クリアにはランク C 以上が必要です。'}
+                    </span>
+                  )
+                  : (progressSaved
+                    ? (isEnglishCopy ? 'Progress saved.' : '進捗を保存しました。')
+                    : (isEnglishCopy ? 'Saving…' : '保存中…'))
                 : null}
             </div>
             <button

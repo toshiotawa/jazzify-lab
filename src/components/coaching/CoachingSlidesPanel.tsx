@@ -31,8 +31,10 @@ import { coachingSlideAssignmentNotice } from '@/utils/coachingPlanLayout';
 import { coachingSlideStatus, type CoachingSlideStatus } from '@/utils/coachingProgression';
 import {
   buildCoachingSlideEmbeddedTaskLaunchHash,
+  coachingTargetRankBadgeText,
   coachingTaskTypeLabel,
   parseCoachingSlideEmbeddedGameTaskBlock,
+  resolveCoachingTaskTargetRank,
   type CoachingSlideEmbeddedGameTaskBlock,
 } from '@/utils/coachingTaskLaunch';
 import { LinkedText } from '@/components/ui/LinkedText';
@@ -919,6 +921,16 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                       embeddedTask.descriptionEn,
                     );
                     const typeLabel = coachingTaskTypeLabel(embeddedTask.taskType, isEnglishCopy);
+                    const targetRankBadge = coachingTargetRankBadgeText(
+                      resolveCoachingTaskTargetRank({
+                        taskType: embeddedTask.taskType,
+                        clearConditions: embeddedTask.clearConditions,
+                        launchConfig: embeddedTask.launchConfig,
+                        earTrainingMode: embeddedTask.earTrainingMode,
+                        resolvedTargetRank: embeddedTask.resolvedTargetRank,
+                      }),
+                      isEnglishCopy,
+                    );
                     return (
                       <div
                         key={embeddedTask.id}
@@ -930,10 +942,17 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                         )}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-violet-300">
-                            <FaGamepad aria-hidden />
-                            {typeLabel}
-                          </span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-violet-300">
+                              <FaGamepad aria-hidden />
+                              {typeLabel}
+                            </span>
+                            {targetRankBadge ? (
+                              <span className="inline-flex items-center rounded-full border border-amber-400/45 bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-200">
+                                {targetRankBadge}
+                              </span>
+                            ) : null}
+                          </div>
                           {done ? (
                             <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-300">
                               <FaCheckCircle aria-hidden />

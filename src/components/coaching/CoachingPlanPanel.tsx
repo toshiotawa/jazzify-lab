@@ -30,7 +30,11 @@ import {
   type CoachingDayNavigationEntry,
   type CoachingDayProgressInput,
 } from '@/utils/coachingProgression';
-import { coachingTaskTypeLabel } from '@/utils/coachingTaskLaunch';
+import {
+  coachingTargetRankBadgeText,
+  coachingTaskTypeLabel,
+  resolveCoachingTaskTargetRank,
+} from '@/utils/coachingTaskLaunch';
 import { LinkedText } from '@/components/ui/LinkedText';
 import CoachingBlockSchedule from '@/components/coaching/CoachingBlockSchedule';
 import { cn } from '@/utils/cn';
@@ -250,6 +254,16 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
             }
 
             const typeLabel = coachingTaskTypeLabel(task.task_type, isEnglishCopy);
+            const targetRankBadge = coachingTargetRankBadgeText(
+              resolveCoachingTaskTargetRank({
+                taskType: task.task_type,
+                clearConditions: task.clear_conditions,
+                launchConfig: task.launch_config,
+                earTrainingMode: task.ear_training_mode,
+                goalSetRankSummary: task.goal_set_target_rank_summary,
+              }),
+              isEnglishCopy,
+            );
             const actionLabel = task.is_completed
               ? isEnglishCopy
                 ? 'Review'
@@ -288,6 +302,11 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="text-sm font-medium text-gray-100">{taskTitle}</p>
                       <span className="text-[11px] text-gray-400">{typeLabel}</span>
+                      {targetRankBadge ? (
+                        <span className="inline-flex items-center rounded-full border border-amber-400/45 bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-200">
+                          {targetRankBadge}
+                        </span>
+                      ) : null}
                     </div>
                     {!task.is_completed && taskDescription ? (
                       <p className="text-xs text-gray-400 mt-0.5 line-clamp-2">

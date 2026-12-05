@@ -11,9 +11,13 @@ import {
 } from '@/utils/coachingPlanLayout';
 import {
   buildCoachingSlideEmbeddedTaskLaunchHash,
+  coachingRankMeetsTarget,
   coachingReturnHash,
+  coachingTargetRankBadgeText,
   parseCoachingSlideEmbeddedGameTaskBlock,
   resolveCoachingSlideEmbeddedReturn,
+  resolveCoachingTaskTargetRank,
+  summarizeGoalSetTargetRanks,
 } from '@/utils/coachingTaskLaunch';
 import type { CoachingDayProgressInput } from '@/utils/coachingProgression';
 
@@ -190,5 +194,67 @@ describe('coachingPlanLayout', () => {
         { is_completed: true },
       ]),
     ).toEqual({ completed: 2, total: 3 });
+  });
+
+  it('applies target ranks only to precision and training tasks (not defense or OSMD)', () => {
+    expect(
+      resolveCoachingTaskTargetRank({
+        taskType: 'defense',
+        clearConditions: { rank: 'S' },
+      }),
+    ).toBeNull();
+
+    expect(
+      resolveCoachingTaskTargetRank({
+        taskType: 'ear_training',
+        earTrainingMode: 'chord_osmd',
+        clearConditions: { rank: 'S' },
+      }),
+    ).toBeNull();
+
+    expect(
+      resolveCoachingTaskTargetRank({
+        taskType: 'ear_training',
+        earTrainingMode: 'chord_precision',
+        clearConditions: {},
+      }),
+    ).toBe('B');
+
+    expect(
+      resolveCoachingTaskTargetRank({
+        taskType: 'ear_training',
+        earTrainingMode: 'chord_precision',
+        clearConditions: { rank: 'A' },
+      }),
+    ).toBe('A');
+
+    expect(
+      resolveCoachingTaskTargetRank({
+        taskType: 'training',
+        clearConditions: {},
+      }),
+    ).toBe('C');
+
+    expect(
+      resolveCoachingTaskTargetRank({
+        taskType: 'training',
+        clearConditions: { rank: 'SS' },
+      }),
+    ).toBe('SS');
+
+    expect(
+      resolveCoachingTaskTargetRank({
+        taskType: 'training_goal_set',
+        goalSetRankSummary: summarizeGoalSetTargetRanks(['C', 'A', 'B']),
+      }),
+    ).toBe('C〜A');
+
+    expect(coachingTargetRankBadgeText('B', false)).toBe('目標ランク B');
+    expect(coachingTargetRankBadgeText('B', true)).toBe('Target: B');
+    expect(coachingTargetRankBadgeText(null, false)).toBeNull();
+
+    expect(coachingRankMeetsTarget('A', 'B')).toBe(true);
+    expect(coachingRankMeetsTarget('C', 'B')).toBe(false);
+    expect(coachingRankMeetsTarget('D', null)).toBe(true);
   });
 });

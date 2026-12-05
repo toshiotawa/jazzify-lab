@@ -26,6 +26,7 @@ import {
   isCoachingGameplayContext,
   reportCoachingTaskClearIfNeeded,
 } from '@/utils/coachingTaskClearBridge';
+import { coachingRankMeetsTarget } from '@/utils/coachingTaskLaunch';
 import { useGameMidiSession } from '@/hooks/useGameMidiSession';
 import { markAudioUserInteraction } from '@/utils/MidiController';
 import { recordAssignmentStartFireAndForget } from '@/utils/analytics/assignmentStarts';
@@ -248,9 +249,17 @@ const EarTrainingMain: React.FC = () => {
   }, [lessonContext]);
 
   const handleLessonStageClear = useCallback(async (lessonRank: 'S' | 'A' | 'B' | 'C') => {
-    const coachingCleared = await reportCoachingTaskClearIfNeeded(lessonRank);
-    if (coachingCleared) {
-      lessonClearedThisSessionRef.current = true;
+    if (isCoachingContext) {
+      if (stage?.mode === 'chord_precision') {
+        const requiredRank = lessonContext?.clearConditions?.rank || 'B';
+        if (!coachingRankMeetsTarget(lessonRank, requiredRank)) {
+          return;
+        }
+      }
+      const coachingCleared = await reportCoachingTaskClearIfNeeded(lessonRank);
+      if (coachingCleared) {
+        lessonClearedThisSessionRef.current = true;
+      }
       return;
     }
     if (!lessonContext) {
@@ -266,7 +275,7 @@ const EarTrainingMain: React.FC = () => {
     if (completed) {
       lessonClearedThisSessionRef.current = true;
     }
-  }, [lessonContext]);
+  }, [isCoachingContext, lessonContext, stage?.mode]);
 
   const lessonRestartProps =
     lessonContext !== null

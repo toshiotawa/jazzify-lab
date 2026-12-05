@@ -572,6 +572,16 @@ struct CoachingSlidesView: View {
         let title = localized(block.title ?? "", block.titleEn ?? "")
         let desc = localized(block.description ?? "", block.descriptionEn ?? "")
         let typeLabel = embeddedTaskTypeLabel(block.taskType ?? "")
+        let targetRankBadge = CoachingTargetRank.badgeText(
+            targetRank: CoachingTargetRank.resolve(
+                taskType: block.taskType ?? "",
+                clearConditions: block.clearConditions,
+                launchConfig: block.launchConfig,
+                earTrainingMode: block.earTrainingMode,
+                resolvedTargetRank: block.resolvedTargetRank
+            ),
+            locale: locale
+        )
 
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
@@ -581,6 +591,19 @@ struct CoachingSlidesView: View {
                 Text(typeLabel)
                     .font(.caption.bold())
                     .foregroundStyle(Color(hex: "c4b5fd"))
+                if let targetRankBadge {
+                    Text(targetRankBadge)
+                        .font(.caption2.bold())
+                        .foregroundStyle(Color(hex: "fde68a"))
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2)
+                        .background(Color.orange.opacity(0.18))
+                        .clipShape(Capsule())
+                        .overlay(
+                            Capsule()
+                                .stroke(Color.orange.opacity(0.45), lineWidth: 1)
+                        )
+                }
                 Spacer()
                 if done {
                     Label(locale == .ja ? "クリア済み" : "Completed", systemImage: "checkmark.circle.fill")

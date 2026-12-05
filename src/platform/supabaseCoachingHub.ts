@@ -1,5 +1,6 @@
 import { getSupabaseClient, fetchWithCache, clearSupabaseCache } from '@/platform/supabaseClient';
 import { requireUserId } from '@/platform/authHelpers';
+import { summarizeGoalSetTargetRanks } from '@/utils/coachingTaskLaunch';
 
 type CoachingDashboardBannerPlatform = 'web' | 'ios';
 type CoachingDashboardAudienceState = 'subscribed' | 'unsubscribed';
@@ -79,6 +80,8 @@ export interface CoachingDayTask {
   completed_at: string | null;
   best_rank: string | null;
   completion_note?: string | null;
+  ear_training_mode?: string | null;
+  goal_set_target_rank_summary?: string | null;
 }
 
 export interface CoachingDayTaskContext {
@@ -323,6 +326,91 @@ export const fetchCoachingDayTaskContext = async (
   };
 };
 
+const enrichCoachingDayTasksMeta = async (
+  rows: CoachingDayTask[],
+): Promise<CoachingDayTask[]> => {
+  if (rows.length === 0) {
+    return rows;
+  }
+  const supabase = getSupabaseClient();
+  const earStageIds = new Set<string>();
+  const goalSetIds = new Set<string>();
+
+  for (const row of rows) {
+    if (row.task_type === 'ear_training') {
+      const stageId =
+        typeof row.launch_config?.stageId === 'string' && row.launch_config.stageId.trim()
+          ? row.launch_config.stageId.trim()
+          : row.target_ref_id?.trim() ?? '';
+      if (stageId) {
+        earStageIds.add(stageId);
+      }
+    } else if (row.task_type === 'training_goal_set') {
+      const goalSetId =
+        typeof row.launch_config?.goalSetId === 'string' && row.launch_config.goalSetId.trim()
+          ? row.launch_config.goalSetId.trim()
+          : row.target_ref_id?.trim() ?? '';
+      if (goalSetId) {
+        goalSetIds.add(goalSetId);
+      }
+    }
+  }
+
+  const earModeById = new Map<string, string>();
+  const goalRanksById = new Map<string, string[]>();
+
+  await Promise.all([
+    earStageIds.size > 0
+      ? (async () => {
+          const { data } = await supabase
+            .from('ear_training_stages')
+            .select('id, mode')
+            .in('id', Array.from(earStageIds));
+          for (const stage of data ?? []) {
+            if (typeof stage.id === 'string' && typeof stage.mode === 'string') {
+              earModeById.set(stage.id, stage.mode);
+            }
+          }
+        })()
+      : Promise.resolve(),
+    goalSetIds.size > 0
+      ? (async () => {
+          const { data } = await supabase
+            .from('training_goal_set_items')
+            .select('goal_set_id, target_rank')
+            .in('goal_set_id', Array.from(goalSetIds));
+          for (const item of data ?? []) {
+            if (typeof item.goal_set_id === 'string' && typeof item.target_rank === 'string') {
+              const list = goalRanksById.get(item.goal_set_id) ?? [];
+              list.push(item.target_rank);
+              goalRanksById.set(item.goal_set_id, list);
+            }
+          }
+        })()
+      : Promise.resolve(),
+  ]);
+
+  return rows.map((row) => {
+    if (row.task_type === 'ear_training') {
+      const stageId =
+        typeof row.launch_config?.stageId === 'string' && row.launch_config.stageId.trim()
+          ? row.launch_config.stageId.trim()
+          : row.target_ref_id?.trim() ?? '';
+      const mode = stageId ? (earModeById.get(stageId) ?? null) : null;
+      return { ...row, ear_training_mode: mode };
+    }
+    if (row.task_type === 'training_goal_set') {
+      const goalSetId =
+        typeof row.launch_config?.goalSetId === 'string' && row.launch_config.goalSetId.trim()
+          ? row.launch_config.goalSetId.trim()
+          : row.target_ref_id?.trim() ?? '';
+      const ranks = goalSetId ? (goalRanksById.get(goalSetId) ?? []) : [];
+      return { ...row, goal_set_target_rank_summary: summarizeGoalSetTargetRanks(ranks) };
+    }
+    return row;
+  });
+};
+
 export const fetchCoachingDayTasks = async (dayId: string): Promise<CoachingDayTask[]> => {
   const userId = await requireUserId();
   const supabase = getSupabaseClient();
@@ -333,7 +421,7 @@ export const fetchCoachingDayTasks = async (dayId: string): Promise<CoachingDayT
     .eq('user_id', userId)
     .order('order_index', { ascending: true });
   if (!joined.error) {
-    return (joined.data ?? []).map((row) => {
+    const mapped = (joined.data ?? []).map((row) => {
       const slideRaw = Array.isArray(row.slide) ? row.slide[0] : row.slide;
       const slideTitle =
         slideRaw && typeof slideRaw === 'object' && 'title' in slideRaw && typeof slideRaw.title === 'string'
@@ -350,6 +438,7 @@ export const fetchCoachingDayTasks = async (dayId: string): Promise<CoachingDayT
         slide_title_en: slideTitleEn,
       } as CoachingDayTask;
     });
+    return enrichCoachingDayTasksMeta(mapped);
   }
   const fallback = await supabase
     .from('coaching_day_tasks')
@@ -360,7 +449,7 @@ export const fetchCoachingDayTasks = async (dayId: string): Promise<CoachingDayT
   if (fallback.error) {
     throw new Error(fallback.error.message);
   }
-  return fallback.data ?? [];
+  return enrichCoachingDayTasksMeta(fallback.data ?? []);
 };
 
 export const ensureCoachingOnboarding = async (): Promise<void> => {

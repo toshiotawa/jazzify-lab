@@ -506,10 +506,36 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
         loadError = nil
         defer { loading = false }
 
-        let clearConditions = CoachingClearConditionsParser.parse(task.clearConditions)
+        let rawConditions = CoachingClearConditionsParser.parse(task.clearConditions)
         let target = trigger?.clearTargetOverride ?? CoachingTaskLaunch.coachingTarget(for: task)
         let (lessonId, lessonSongId) = CoachingTaskLaunch.resolveLessonIds(task)
         let config = task.launchConfig
+        let clearConditionsWithoutRank: LessonClearConditions? = rawConditions.map {
+            LessonClearConditions(
+                key: $0.key,
+                speed: $0.speed,
+                rank: nil,
+                count: $0.count,
+                notationSetting: $0.notationSetting,
+                requiresDays: $0.requiresDays,
+                dailyCount: $0.dailyCount
+            )
+        }
+        let clearConditionsForRank: (String?) -> LessonClearConditions? = { requiredRank in
+            guard let normalized = CoachingTargetRank.normalize(requiredRank) else {
+                return clearConditionsWithoutRank
+            }
+            return LessonClearConditions(
+                key: rawConditions?.key,
+                speed: rawConditions?.speed,
+                rank: normalized,
+                count: rawConditions?.count,
+                notationSetting: rawConditions?.notationSetting,
+                requiresDays: rawConditions?.requiresDays,
+                dailyCount: rawConditions?.dailyCount
+            )
+        }
+        let clearConditions = clearConditionsWithoutRank
 
         switch task.taskType {
         case "defense":
@@ -534,14 +560,22 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
                 fail(locale == .ja ? "バトルモードステージが設定されていません。" : "Battle stage is not configured.")
                 return
             }
-            await EarTrainingStageDetailCache.shared.preload(stageIds: [stageId])
+            let loadedStage = try? await EarTrainingStageDetailCache.shared.stageDetail(for: stageId)
+            let loadedStageMode = loadedStage?.mode?.rawValue ?? task.earTrainingMode
+            let earTargetRank = CoachingTargetRank.resolve(
+                taskType: "ear_training",
+                clearConditions: task.clearConditions,
+                launchConfig: task.launchConfig,
+                earTrainingMode: loadedStageMode
+            )
+            let earClearConditions = clearConditionsForRank(earTargetRank)
             let bgmRaw = config["bgmUrl"]?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines)
             earTrainingLaunch = CoachingEarTrainingLaunch(
                 stageId: stageId,
                 lessonContext: EarTrainingLessonContext(
                     lessonId: lessonId,
                     lessonSongId: lessonSongId,
-                    clearConditions: clearConditions,
+                    clearConditions: earClearConditions,
                     bgmUrl: (bgmRaw?.isEmpty == false) ? bgmRaw : nil,
                     target: target
                 ),
@@ -602,13 +636,19 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
             }
             let title = (try? await SupabaseService.shared.fetchTraining(id: trainingId))?.localizedTitle(locale)
                 ?? (locale == .ja ? "トレーニング" : "Training")
+            let trainingTargetRank = CoachingTargetRank.resolve(
+                taskType: "training",
+                clearConditions: task.clearConditions,
+                launchConfig: task.launchConfig
+            )
+            let trainingClearConditions = clearConditionsForRank(trainingTargetRank)
             trainingPrep = CoachingTrainingPrep(
                 trainingId: trainingId,
                 trainingTitle: title,
                 lessonContext: TrainingLessonContext(
                     lessonId: lessonId,
                     lessonSongId: lessonSongId,
-                    clearConditions: clearConditions,
+                    clearConditions: trainingClearConditions,
                     target: target
                 )
             )

@@ -90,6 +90,8 @@ struct CoachingDayTaskRow: Codable, Identifiable, Sendable {
     let isRequired: Bool
     let isCompleted: Bool
     let completionNote: String
+    var earTrainingMode: String?
+    var goalSetTargetRankSummary: String?
 
     private struct SlideTitleJoin: Codable, Sendable {
         let title: String?
@@ -135,7 +137,9 @@ struct CoachingDayTaskRow: Codable, Identifiable, Sendable {
         clearConditions: [String: CoachingJSONValue],
         isRequired: Bool,
         isCompleted: Bool,
-        completionNote: String
+        completionNote: String,
+        earTrainingMode: String? = nil,
+        goalSetTargetRankSummary: String? = nil
     ) {
         self.id = id
         self.dayId = dayId
@@ -155,6 +159,8 @@ struct CoachingDayTaskRow: Codable, Identifiable, Sendable {
         self.isRequired = isRequired
         self.isCompleted = isCompleted
         self.completionNote = completionNote
+        self.earTrainingMode = earTrainingMode
+        self.goalSetTargetRankSummary = goalSetTargetRankSummary
     }
 
     init(from decoder: Decoder) throws {
@@ -186,6 +192,8 @@ struct CoachingDayTaskRow: Codable, Identifiable, Sendable {
         isRequired = try container.decodeIfPresent(Bool.self, forKey: .isRequired) ?? true
         isCompleted = try container.decodeIfPresent(Bool.self, forKey: .isCompleted) ?? false
         completionNote = try container.decodeIfPresent(String.self, forKey: .completionNote) ?? ""
+        earTrainingMode = nil
+        goalSetTargetRankSummary = nil
     }
 
     func encode(to encoder: Encoder) throws {
@@ -406,6 +414,8 @@ struct CoachingSlideBlockDTO: Decodable, Sendable {
     let targetRefId: String?
     let launchConfig: [String: CoachingJSONValue]?
     let clearConditions: [String: CoachingJSONValue]?
+    let earTrainingMode: String?
+    let resolvedTargetRank: String?
 
     enum CodingKeys: String, CodingKey {
         case type, id, text, url, caption, title, description
@@ -416,6 +426,8 @@ struct CoachingSlideBlockDTO: Decodable, Sendable {
         case targetRefId = "target_ref_id"
         case launchConfig = "launch_config"
         case clearConditions = "clear_conditions"
+        case earTrainingMode = "ear_training_mode"
+        case resolvedTargetRank = "resolved_target_rank"
     }
 }
 

@@ -12,7 +12,123 @@ export interface CoachingSlideEmbeddedGameTaskBlock {
   readonly targetRefId: string | null;
   readonly launchConfig: Record<string, unknown>;
   readonly clearConditions: Record<string, unknown>;
+  readonly earTrainingMode?: string | null;
+  readonly resolvedTargetRank?: string | null;
 }
+
+const RANK_SCORE_MAP: Readonly<Record<string, number>> = {
+  SS: 7,
+  S: 6,
+  A: 5,
+  B: 4,
+  C: 3,
+  D: 2,
+  E: 1,
+  F: 0,
+};
+
+const PRECISION_RANKS = new Set(['S', 'A', 'B', 'C']);
+
+const normalizeRankToken = (raw: unknown): string | null => {
+  if (typeof raw !== 'string') {
+    return null;
+  }
+  const upper = raw.trim().toUpperCase();
+  return upper in RANK_SCORE_MAP ? upper : null;
+};
+
+export const coachingRankMeetsTarget = (
+  achievedRank: string | null | undefined,
+  requiredRank: string | null | undefined,
+): boolean => {
+  const req = normalizeRankToken(requiredRank);
+  if (!req) {
+    return true;
+  }
+  const ach = normalizeRankToken(achievedRank);
+  if (!ach) {
+    return false;
+  }
+  return RANK_SCORE_MAP[ach] >= RANK_SCORE_MAP[req];
+};
+
+export const summarizeGoalSetTargetRanks = (ranks: readonly string[]): string | null => {
+  const valid = ranks
+    .map((r) => normalizeRankToken(r))
+    .filter((r): r is string => r !== null);
+  if (valid.length === 0) {
+    return null;
+  }
+  let minRank = valid[0];
+  let maxRank = valid[0];
+  for (const token of valid) {
+    if (RANK_SCORE_MAP[token] < RANK_SCORE_MAP[minRank]) {
+      minRank = token;
+    }
+    if (RANK_SCORE_MAP[token] > RANK_SCORE_MAP[maxRank]) {
+      maxRank = token;
+    }
+  }
+  return minRank === maxRank ? minRank : `${minRank}〜${maxRank}`;
+};
+
+export const resolveCoachingTaskTargetRank = (input: {
+  readonly taskType: CoachingDayTaskType;
+  readonly clearConditions?: Record<string, unknown> | null;
+  readonly launchConfig?: Record<string, unknown> | null;
+  readonly earTrainingMode?: string | null;
+  readonly resolvedTargetRank?: string | null;
+  readonly goalSetRankSummary?: string | null;
+}): string | null => {
+  const rawRank = normalizeRankToken(input.clearConditions?.rank);
+
+  if (input.taskType === 'training') {
+    const preResolved = normalizeRankToken(input.resolvedTargetRank);
+    return preResolved ?? rawRank ?? 'C';
+  }
+
+  if (input.taskType === 'training_goal_set') {
+    const pre = input.resolvedTargetRank?.trim() || input.goalSetRankSummary?.trim() || rawRank;
+    return pre || 'GOAL_SET';
+  }
+
+  if (input.taskType === 'ear_training') {
+    const configMode =
+      typeof input.launchConfig?.earTrainingMode === 'string'
+        ? input.launchConfig.earTrainingMode
+        : typeof input.launchConfig?.mode === 'string'
+          ? input.launchConfig.mode
+          : null;
+    const mode = (input.earTrainingMode ?? configMode ?? '').trim();
+    if (mode !== 'chord_precision') {
+      return null;
+    }
+    const preResolved = normalizeRankToken(input.resolvedTargetRank);
+    if (preResolved && PRECISION_RANKS.has(preResolved)) {
+      return preResolved;
+    }
+    if (rawRank && PRECISION_RANKS.has(rawRank)) {
+      return rawRank;
+    }
+    return 'B';
+  }
+
+  // Phrase Defense (`defense`) and all other modes have no target rank
+  return null;
+};
+
+export const coachingTargetRankBadgeText = (
+  targetRank: string | null,
+  isEnglishCopy: boolean,
+): string | null => {
+  if (!targetRank) {
+    return null;
+  }
+  if (targetRank === 'GOAL_SET') {
+    return isEnglishCopy ? 'Target ranks' : '目標ランクあり';
+  }
+  return isEnglishCopy ? `Target: ${targetRank}` : `目標ランク ${targetRank}`;
+};
 
 const VALID_GAME_TASK_TYPES = new Set<CoachingDayTaskType>([
   'defense',
@@ -51,6 +167,9 @@ export const parseCoachingSlideEmbeddedGameTaskBlock = (
     targetRefId: typeof raw.target_ref_id === 'string' ? raw.target_ref_id : null,
     launchConfig: isRecord(raw.launch_config) ? raw.launch_config : {},
     clearConditions: isRecord(raw.clear_conditions) ? raw.clear_conditions : {},
+    earTrainingMode: typeof raw.ear_training_mode === 'string' ? raw.ear_training_mode : null,
+    resolvedTargetRank:
+      typeof raw.resolved_target_rank === 'string' ? raw.resolved_target_rank : null,
   };
 };
 
@@ -125,6 +244,8 @@ const buildGameRequirementHash = (input: {
   readonly targetRefId: string | null;
   readonly launchConfig: Record<string, unknown>;
   readonly clearConditions: Record<string, unknown>;
+  readonly earTrainingMode?: string | null;
+  readonly resolvedTargetRank?: string | null;
 }): string | null => {
   const config = input.launchConfig;
   const lessonId = typeof config.lessonId === 'string' ? config.lessonId : '';
@@ -142,16 +263,31 @@ const buildGameRequirementHash = (input: {
       ? config.goalSetId
       : input.targetRefId;
 
-  const defaultConditions = {
-    key: 0,
-    speed: 1,
-    rank: 'S',
-    count: 1,
-    notation_setting: 'default',
-  };
+  const targetRank = resolveCoachingTaskTargetRank({
+    taskType: input.taskType,
+    clearConditions: input.clearConditions,
+    launchConfig: input.launchConfig,
+    earTrainingMode: input.earTrainingMode,
+    resolvedTargetRank: input.resolvedTargetRank,
+  });
+  const normalizedTargetRank = normalizeRankToken(targetRank);
+
+  const rawConditions = input.clearConditions as Partial<ClearConditions>;
   const mergedConditions = {
-    ...defaultConditions,
-    ...(input.clearConditions as Partial<ClearConditions>),
+    key: typeof rawConditions.key === 'number' ? rawConditions.key : 0,
+    speed: typeof rawConditions.speed === 'number' ? rawConditions.speed : 1,
+    rank: normalizedTargetRank ?? '',
+    count: typeof rawConditions.count === 'number' ? rawConditions.count : 1,
+    notation_setting:
+      typeof rawConditions.notation_setting === 'string'
+        ? rawConditions.notation_setting
+        : 'default',
+    ...(typeof rawConditions.requires_days === 'boolean'
+      ? { requires_days: rawConditions.requires_days }
+      : {}),
+    ...(typeof rawConditions.daily_count === 'number'
+      ? { daily_count: rawConditions.daily_count }
+      : {}),
   };
   const reqInput = {
     lesson_id: lessonId,
@@ -205,6 +341,7 @@ export const buildCoachingTaskLaunchHash = (task: CoachingDayTask): string | nul
     targetRefId: task.target_ref_id,
     launchConfig: task.launch_config,
     clearConditions: task.clear_conditions,
+    earTrainingMode: task.ear_training_mode,
   });
   if (!baseHash) {
     return `#coaching?${coachingTaskQuery(task.id)}`;
@@ -225,6 +362,8 @@ export const buildCoachingSlideEmbeddedTaskLaunchHash = (input: {
     targetRefId: input.block.targetRefId,
     launchConfig: input.block.launchConfig,
     clearConditions: input.block.clearConditions,
+    earTrainingMode: input.block.earTrainingMode,
+    resolvedTargetRank: input.block.resolvedTargetRank,
   });
   if (!baseHash) {
     return null;

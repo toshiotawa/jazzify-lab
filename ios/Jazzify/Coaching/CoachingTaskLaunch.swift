@@ -1,5 +1,95 @@
 import Foundation
 
+enum CoachingTargetRank {
+    private static let scoreMap: [String: Int] = [
+        "SS": 7, "S": 6, "A": 5, "B": 4, "C": 3, "D": 2, "E": 1, "F": 0,
+    ]
+    private static let precisionRanks: Set<String> = ["S", "A", "B", "C"]
+
+    static func normalize(_ raw: String?) -> String? {
+        guard let raw else { return nil }
+        let token = raw.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        return scoreMap[token] != nil ? token : nil
+    }
+
+    static func meetsTarget(achieved: String?, required: String?) -> Bool {
+        guard let req = normalize(required), let reqScore = scoreMap[req] else {
+            return true
+        }
+        guard let ach = normalize(achieved), let achScore = scoreMap[ach] else {
+            return false
+        }
+        return achScore >= reqScore
+    }
+
+    static func summarizeGoalSetRanks(_ ranks: [String]) -> String? {
+        let valid = ranks.compactMap { normalize($0) }
+        guard let first = valid.first else { return nil }
+        var minRank = first
+        var maxRank = first
+        for rank in valid {
+            if (scoreMap[rank] ?? 0) < (scoreMap[minRank] ?? 0) {
+                minRank = rank
+            }
+            if (scoreMap[rank] ?? 0) > (scoreMap[maxRank] ?? 0) {
+                maxRank = rank
+            }
+        }
+        return minRank == maxRank ? minRank : "\(minRank)〜\(maxRank)"
+    }
+
+    static func resolve(
+        taskType: String,
+        clearConditions: [String: CoachingJSONValue]?,
+        launchConfig: [String: CoachingJSONValue]?,
+        earTrainingMode: String? = nil,
+        resolvedTargetRank: String? = nil,
+        goalSetRankSummary: String? = nil
+    ) -> String? {
+        let rawRank = normalize(clearConditions?["rank"]?.stringValue)
+
+        if taskType == "training" {
+            return normalize(resolvedTargetRank) ?? rawRank ?? "C"
+        }
+
+        if taskType == "training_goal_set" {
+            if let pre = resolvedTargetRank?.trimmingCharacters(in: .whitespacesAndNewlines), !pre.isEmpty {
+                return pre
+            }
+            if let summary = goalSetRankSummary?.trimmingCharacters(in: .whitespacesAndNewlines), !summary.isEmpty {
+                return summary
+            }
+            return rawRank ?? "GOAL_SET"
+        }
+
+        if taskType == "ear_training" {
+            let configMode = launchConfig?["earTrainingMode"]?.stringValue ?? launchConfig?["mode"]?.stringValue
+            let mode = (earTrainingMode ?? configMode ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            guard mode == "chord_precision" else {
+                return nil
+            }
+            if let pre = normalize(resolvedTargetRank), precisionRanks.contains(pre) {
+                return pre
+            }
+            if let rawRank, precisionRanks.contains(rawRank) {
+                return rawRank
+            }
+            return "B"
+        }
+
+        // Phrase Defense (`defense`) and all other modes have no target rank
+        return nil
+    }
+
+    static func badgeText(targetRank: String?, locale: AppLocale) -> String? {
+        guard let targetRank, !targetRank.isEmpty else { return nil }
+        if targetRank == "GOAL_SET" {
+            return locale == .ja ? "目標ランクあり" : "Target ranks"
+        }
+        return locale == .ja ? "目標ランク \(targetRank)" : "Target: \(targetRank)"
+    }
+}
+
 enum CoachingClearConditionsParser {
     static func parse(_ raw: [String: CoachingJSONValue]) -> LessonClearConditions? {
         let hasValue = raw["key"] != nil
@@ -72,7 +162,9 @@ enum CoachingTaskLaunch {
             clearConditions: block.clearConditions ?? [:],
             isRequired: true,
             isCompleted: false,
-            completionNote: ""
+            completionNote: "",
+            earTrainingMode: block.earTrainingMode,
+            goalSetTargetRankSummary: block.resolvedTargetRank
         )
     }
 
@@ -122,14 +214,19 @@ enum CoachingTaskLaunch {
     static func isSurvivalTutorial(_ task: CoachingDayTaskRow) -> Bool {
         task.launchConfig["is_survival_tutorial"]?.boolValue == true
     }
-    private static func encodeClearConditions(_ raw: [String: CoachingJSONValue]) -> String? {
+    private static func encodeClearConditions(
+        _ raw: [String: CoachingJSONValue],
+        resolvedTargetRank: String?
+    ) -> String? {
         var dict: [String: Any] = [
             "key": raw["key"]?.intValue ?? 0,
             "speed": raw["speed"]?.doubleValue ?? 1,
-            "rank": raw["rank"]?.stringValue ?? "S",
             "count": raw["count"]?.intValue ?? 1,
             "notation_setting": raw["notation_setting"]?.stringValue ?? "default",
         ]
+        if let rank = CoachingTargetRank.normalize(resolvedTargetRank) {
+            dict["rank"] = rank
+        }
         if let requiresDays = raw["requires_days"]?.boolValue {
             dict["requires_days"] = requiresDays
         }
@@ -195,7 +292,14 @@ enum CoachingTaskLaunch {
         if !lessonSongId.isEmpty {
             params["lessonSongId"] = lessonSongId
         }
-        if let encoded = encodeClearConditions(task.clearConditions) {
+        let resolvedTargetRank = CoachingTargetRank.resolve(
+            taskType: task.taskType,
+            clearConditions: task.clearConditions,
+            launchConfig: task.launchConfig,
+            earTrainingMode: task.earTrainingMode,
+            goalSetRankSummary: task.goalSetTargetRankSummary
+        )
+        if let encoded = encodeClearConditions(task.clearConditions, resolvedTargetRank: resolvedTargetRank) {
             params["clearConditions"] = encoded
         }
 
