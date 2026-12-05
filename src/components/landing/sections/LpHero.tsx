@@ -133,7 +133,7 @@ export const LpHero: React.FC = () => {
           <div className="lp-hero-description mt-6 space-y-2" style={{ color: 'var(--lp-ink-muted)' }}>
             {copy.hero.subtitle.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </div>
-          <div className="mt-8"><Link to="/coaching" className="lp-btn-gold px-8 py-4 text-lg">{copy.hero.signupCta}</Link></div>
+          <div className="mt-8"><Link to="/signup" className="lp-btn-gold px-8 py-4 text-lg">{copy.hero.signupCta}</Link></div>
           <p className="lp-note mt-4" style={{ color: 'var(--lp-ink-muted)' }}>{copy.hero.note}</p>
         </div>
         <div className="md:col-span-6 lg:col-span-7">

@@ -330,8 +330,8 @@ const COPY_JA: LandingCopy = {
   hero: {
     titleLines: ['毎日、', 'ジャズがうまくなる道筋を。'],
     subtitle: ['何を練習するかはJazzifyに。あなたの楽器で、ゲームを楽しむだけ。'],
-    demoCta: '体験する', signupCta: 'コーチングを見る', appStoreCta: 'App Store',
-    note: 'コーチングは有料Premium会員向けの別契約です。',
+    demoCta: '体験する', signupCta: '新規登録', appStoreCta: 'App Store',
+    note: '無料登録はクレジットカード不要 / 画面鍵盤またはMIDIキーボードで体験',
     videoAlt: 'Jazzify サバイバルモードのプレイ映像', videoBadge: '演奏をリアルタイムで判定',
   },
   promoVideo: {
@@ -762,8 +762,8 @@ const COPY_EN: LandingCopy = {
   hero: {
     titleLines: ['A daily path', 'to better jazz.'],
     subtitle: ['Leave what to practice to Jazzify. Just enjoy the game on your instrument.'],
-    demoCta: 'Try it', signupCta: 'Explore coaching', appStoreCta: 'App Store',
-    note: 'Coaching is a separate subscription for paid Premium members.',
+    demoCta: 'Try it', signupCta: 'Sign up', appStoreCta: 'App Store',
+    note: 'No credit card required for free signup / Use on-screen keys or connect a MIDI keyboard',
     videoAlt: 'Jazzify Survival mode gameplay video', videoBadge: 'Your playing judged in real time',
   },
   promoVideo: {
