@@ -6,7 +6,6 @@ import {
   FaArrowRight,
   FaCheck,
   FaCalendarAlt,
-  FaCrown,
   FaTag,
   FaUserTie,
 } from 'react-icons/fa';
@@ -66,10 +65,7 @@ const PRICE_COPY = {
   ja: {
     priceBundle: `プレミアム＋コーチング 月額 ${formatJpyAmount(BUNDLE_PRICING_JPY.monthly)}`,
     priceBundleBreakdown: `プレミアム ${formatJpyAmount(PREMIUM_PRICING_JPY.monthly)} + コーチング ${formatJpyAmount(COACHING_PRICING_JPY.monthly)} / 月`,
-    priceMonthly: `月額 ${formatJpyAmount(PREMIUM_PRICING_JPY.monthly)}`,
-    priceYearly: `年額 ${formatJpyAmount(PREMIUM_PRICING_JPY.yearly)}（月あたり ${formatJpyAmount(PREMIUM_PRICING_JPY.yearlyPerMonth)}）`,
-    priceSavingsAmount: `年額なら年間 ${formatJpyAmount(PREMIUM_PRICING_JPY.yearlySavings)} お得`,
-    priceSavingsMonths: '約3ヶ月分お得',
+    priceMonthly: `月額 ${formatJpyAmount(PREMIUM_PRICING_JPY.monthly)}（税込）`,
     footnote: '次の画面でプランを確認できます。いつでも解約できます。',
     trialBadge: '同時申込で7日間無料',
     promoHint: 'クーポンコードをお持ちの方は次の決済画面で入力できます。',
@@ -87,10 +83,6 @@ const PRICE_COPY = {
     priceBundle: `Premium + Coaching ${formatJpyAmount(BUNDLE_PRICING_JPY.monthly)} / mo`,
     priceBundleBreakdown: `Premium ${formatJpyAmount(PREMIUM_PRICING_JPY.monthly)} + Coaching ${formatJpyAmount(COACHING_PRICING_JPY.monthly)} / month`,
     priceMonthly: `Monthly ${formatJpyAmount(PREMIUM_PRICING_JPY.monthly)}`,
-    priceYearly: `Yearly ${formatJpyAmount(PREMIUM_PRICING_JPY.yearly)}`,
-    priceYearlyPerMonth: `${formatJpyAmount(PREMIUM_PRICING_JPY.yearlyPerMonth)} per month`,
-    priceSavingsAmount: `Save ${formatJpyAmount(PREMIUM_PRICING_JPY.yearlySavings)} a year vs monthly`,
-    priceSavingsMonths: 'About 3 months free vs monthly',
     footnote: 'Review your plan on the next screen. Cancel anytime.',
     trialBadge: '7-day free trial with bundle',
     promoHint: 'Have a promo code? You can enter it on the next checkout screen.',
@@ -108,10 +100,6 @@ const PRICE_COPY = {
     priceBundle: `Premium + Coaching ${formatUsdAmount(BUNDLE_PRICING_USD.monthly)} / mo`,
     priceBundleBreakdown: `Premium ${formatUsdAmount(PREMIUM_PRICING_USD.monthly)} + Coaching ${formatUsdAmount(COACHING_PRICING_USD.monthly)} / month`,
     priceMonthly: `Monthly ${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}`,
-    priceYearly: `Yearly ${formatUsdAmount(PREMIUM_PRICING_USD.yearly)}`,
-    priceYearlyPerMonth: `${formatUsdAmount(PREMIUM_PRICING_USD.yearlyPerMonth)} per month`,
-    priceSavingsAmount: `Save ${formatUsdAmount(PREMIUM_PRICING_USD.yearlySavings)} a year vs monthly`,
-    priceSavingsMonths: 'About 3 months free vs monthly',
     footnote: 'Review your plan on the next screen. Cancel anytime.',
     trialBadge: '7-day free trial with bundle',
     promoHint: 'Have a promo code? You can enter it on the next checkout screen.',
@@ -126,23 +114,6 @@ const PRICE_COPY = {
     close: 'Close',
   },
 } as const;
-
-interface SavingsBadgeProps {
-  label: string;
-  tone?: 'amber' | 'green';
-}
-
-const SavingsBadge: React.FC<SavingsBadgeProps> = ({ label, tone = 'amber' }) => (
-  <span
-    className={
-      tone === 'green'
-        ? 'inline-flex rounded-full border border-emerald-500/45 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-200'
-        : 'inline-flex rounded-full border border-amber-500/45 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-200'
-    }
-  >
-    {label}
-  </span>
-);
 
 interface PriceRowProps {
   icon: React.ReactNode;
@@ -160,11 +131,8 @@ const PriceRow: React.FC<PriceRowProps> = ({ icon, label, sublabel }) => (
   </div>
 );
 
-const targetPlanForSelection = (selection: WebPaywallSelectedPlan): CampaignTargetPlan => {
-  if (selection === 'bundle_monthly') return 'bundle_monthly';
-  if (selection === 'yearly') return 'premium_yearly';
-  return 'premium_monthly';
-};
+const targetPlanForSelection = (selection: WebPaywallSelectedPlan): CampaignTargetPlan =>
+  selection === 'bundle_monthly' ? 'bundle_monthly' : 'premium_monthly';
 
 const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
   open,
@@ -214,11 +182,7 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
     (profile?.isAdmin === true || (coachingCheckoutFlagEnabled && coachingMenuVisible));
 
   const resolvedDefaultSelection: WebPaywallSelectedPlan =
-    defaultSelection === 'bundle_monthly' && canOfferBundle
-      ? 'bundle_monthly'
-      : defaultSelection === 'yearly'
-        ? 'yearly'
-        : 'monthly';
+    defaultSelection === 'bundle_monthly' && canOfferBundle ? 'bundle_monthly' : 'monthly';
 
   const [selectedStripePlan, setSelectedStripePlan] =
     useState<WebPaywallSelectedPlan>(resolvedDefaultSelection);
@@ -283,7 +247,7 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
     isEnglishCopy,
     trialUsed,
     billingCurrency,
-    useStripeCheckout ? effectiveSelection : 'yearly',
+    useStripeCheckout ? effectiveSelection : 'monthly',
   );
 
   const priceCopy = !isEnglishCopy
@@ -312,28 +276,16 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
     }
 
     const isBundle = useStripeCheckout && effectiveSelection === 'bundle_monthly';
-    const checkoutValue = useStripeCheckout
-      ? isBundle
-        ? billingCurrency === 'USD'
-          ? BUNDLE_PRICING_USD.monthly
-          : BUNDLE_PRICING_JPY.monthly
-        : billingCurrency === 'USD'
-          ? effectiveSelection === 'yearly'
-            ? PREMIUM_PRICING_USD.yearly
-            : PREMIUM_PRICING_USD.monthly
-          : effectiveSelection === 'yearly'
-            ? PREMIUM_PRICING_JPY.yearly
-            : PREMIUM_PRICING_JPY.monthly
+    const checkoutValue = isBundle
+      ? billingCurrency === 'USD'
+        ? BUNDLE_PRICING_USD.monthly
+        : BUNDLE_PRICING_JPY.monthly
       : billingCurrency === 'USD'
-        ? PREMIUM_PRICING_USD.yearly
-        : PREMIUM_PRICING_JPY.yearly;
+        ? PREMIUM_PRICING_USD.monthly
+        : PREMIUM_PRICING_JPY.monthly;
 
     const eventPlan = isBundle ? 'bundle' : 'premium';
-    const eventInterval = useStripeCheckout
-      ? isBundle
-        ? 'monthly'
-        : effectiveSelection
-      : 'provider_choice';
+    const eventInterval = useStripeCheckout ? 'monthly' : 'provider_choice';
 
     trackEvent(
       'paywall_click',
@@ -364,10 +316,7 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
       if (useStripeCheckout) {
         const checkoutResult = isBundle
           ? await createStripeCheckoutSession('bundle', 'monthly')
-          : await createStripeCheckoutSession(
-              'premium',
-              effectiveSelection === 'yearly' ? 'yearly' : 'monthly',
-            );
+          : await createStripeCheckoutSession('premium', 'monthly');
 
         if (!checkoutResult.url) {
           setError(
@@ -496,73 +445,50 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
             label={priceCopy.priceMonthly}
           />
 
-          <PriceRow
-            icon={<FaCrown className="w-4 h-4 text-amber-400/90" aria-hidden="true" />}
-            label={priceCopy.priceYearly}
-            sublabel={'priceYearlyPerMonth' in priceCopy ? priceCopy.priceYearlyPerMonth : undefined}
-          />
+          {canOfferBundle && !trialUsed && (
+            <div className="flex flex-wrap gap-2 pl-7">
+              <span className="inline-flex rounded-full border border-emerald-500/45 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-200">
+                {priceCopy.trialBadge}
+              </span>
+            </div>
+          )}
 
-          <div className="flex flex-wrap gap-2 pl-7">
-            {canOfferBundle && !trialUsed && (
-              <SavingsBadge label={priceCopy.trialBadge} tone="green" />
-            )}
-            <SavingsBadge label={priceCopy.priceSavingsAmount} />
-            <SavingsBadge label={priceCopy.priceSavingsMonths} />
-          </div>
-
-          {useStripeCheckout && (
+          {canOfferBundle && (
             <div className="space-y-2 pt-2">
-              {canOfferBundle && (
-                <button
-                  type="button"
-                  className={`w-full rounded-lg border px-3 py-2.5 text-left text-xs font-semibold transition-colors flex items-center justify-between gap-2 ${
-                    effectiveSelection === 'bundle_monthly'
-                      ? 'border-emerald-400 bg-emerald-500/15 text-emerald-100'
-                      : 'border-slate-600 bg-slate-900/40 text-gray-300 hover:border-slate-500'
-                  }`}
-                  onClick={() => setSelectedStripePlan('bundle_monthly')}
-                  disabled={checkoutBusy}
-                >
-                  <span>
-                    {isEnglishCopy
-                      ? 'Premium + Coaching (Monthly)'
-                      : 'プレミアム＋個別コーチング（月額）'}
+              <button
+                type="button"
+                className={`w-full rounded-lg border px-3 py-2.5 text-left text-xs font-semibold transition-colors flex items-center justify-between gap-2 ${
+                  effectiveSelection === 'bundle_monthly'
+                    ? 'border-emerald-400 bg-emerald-500/15 text-emerald-100'
+                    : 'border-slate-600 bg-slate-900/40 text-gray-300 hover:border-slate-500'
+                }`}
+                onClick={() => setSelectedStripePlan('bundle_monthly')}
+                disabled={checkoutBusy}
+              >
+                <span>
+                  {isEnglishCopy
+                    ? 'Premium + Coaching (Monthly)'
+                    : 'プレミアム＋個別コーチング（月額）'}
+                </span>
+                {!trialUsed && (
+                  <span className="shrink-0 rounded-full bg-emerald-500/25 border border-emerald-400/50 px-2 py-0.5 text-[10px] text-emerald-200">
+                    {isEnglishCopy ? '7-day free trial' : '7日間無料'}
                   </span>
-                  {!trialUsed && (
-                    <span className="shrink-0 rounded-full bg-emerald-500/25 border border-emerald-400/50 px-2 py-0.5 text-[10px] text-emerald-200">
-                      {isEnglishCopy ? '7-day free trial' : '7日間無料'}
-                    </span>
-                  )}
-                </button>
-              )}
+                )}
+              </button>
 
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
-                    effectiveSelection === 'monthly'
-                      ? 'border-amber-400 bg-amber-500/15 text-amber-100'
-                      : 'border-slate-600 bg-slate-900/40 text-gray-300 hover:border-slate-500'
-                  }`}
-                  onClick={() => setSelectedStripePlan('monthly')}
-                  disabled={checkoutBusy}
-                >
-                  {isEnglishCopy ? 'Premium Monthly' : 'プレミアム月額'}
-                </button>
-
-                <button
-                  type="button"
-                  className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
-                    effectiveSelection === 'yearly'
-                      ? 'border-amber-400 bg-amber-500/15 text-amber-100'
-                      : 'border-slate-600 bg-slate-900/40 text-gray-300 hover:border-slate-500'
-                  }`}
-                  onClick={() => setSelectedStripePlan('yearly')}
-                  disabled={checkoutBusy}
-                >
-                  {isEnglishCopy ? 'Premium Yearly' : 'プレミアム年額'}
-                </button>
-              </div>
+              <button
+                type="button"
+                className={`w-full rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
+                  effectiveSelection === 'monthly'
+                    ? 'border-amber-400 bg-amber-500/15 text-amber-100'
+                    : 'border-slate-600 bg-slate-900/40 text-gray-300 hover:border-slate-500'
+                }`}
+                onClick={() => setSelectedStripePlan('monthly')}
+                disabled={checkoutBusy}
+              >
+                {isEnglishCopy ? 'Premium Monthly' : 'プレミアム月額'}
+              </button>
             </div>
           )}
         </div>

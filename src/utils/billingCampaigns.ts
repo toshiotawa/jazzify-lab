@@ -11,7 +11,6 @@ export type CampaignBillingCurrency = BillingCurrency | 'ANY';
 export const CAMPAIGN_TARGET_PLANS: readonly CampaignTargetPlan[] = [
   'bundle_monthly',
   'premium_monthly',
-  'premium_yearly',
   'coaching_monthly',
 ] as const;
 

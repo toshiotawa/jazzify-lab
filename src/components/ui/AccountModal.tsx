@@ -166,7 +166,7 @@ const AccountPage: React.FC = () => {
 
   const [billingActionLoading, setBillingActionLoading] = useState<string | null>(null);
 
-  const [planChangeTarget, setPlanChangeTarget] = useState<'monthly' | 'yearly' | null>(null);
+  const [planChangeTarget, setPlanChangeTarget] = useState<'monthly' | null>(null);
 
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
 
@@ -239,7 +239,7 @@ const AccountPage: React.FC = () => {
     [billingPayload?.provider, isEnglishCopy],
   );
 
-  const handleChangePlan = useCallback(async (target: 'monthly' | 'yearly') => {
+  const handleChangePlan = useCallback(async (target: 'monthly') => {
     setPlanChangeTarget(target);
   }, []);
 
@@ -590,8 +590,6 @@ const AccountPage: React.FC = () => {
 
   const hasBundledCoaching =
     billingPayload?.coaching_subscription?.is_bundled_with_premium === true;
-
-  const showChangeToYearly = canChangePlan && billingPayload?.plan_code === 'core_monthly';
 
   const showChangeToMonthly = canChangePlan && billingPayload?.plan_code === 'core_yearly';
 
@@ -1348,26 +1346,6 @@ const AccountPage: React.FC = () => {
                             : 'Web課金（Lemon Squeezy）'}
                       </p>
 
-                      {showChangeToYearly && (
-                        <button
-                          type="button"
-
-                          className="btn btn-sm btn-outline w-full"
-
-                          disabled={billingActionLoading !== null}
-
-                          onClick={() => void handleChangePlan('yearly')}
-                        >
-                          {billingActionLoading === 'change_yearly'
-                            ? isEnglishCopy
-                              ? 'Processing…'
-                              : '処理中…'
-                            : isEnglishCopy
-                              ? 'Switch to yearly plan'
-                              : '年額プランに変更する'}
-                        </button>
-                      )}
-
                       {showChangeToMonthly && (
                         <button
                           type="button"
@@ -1387,18 +1365,6 @@ const AccountPage: React.FC = () => {
                               : '月額プランに変更する'}
                         </button>
                       )}
-
-                      {!canChangePlan &&
-                        hasBundledCoaching &&
-                        billingPayload?.plan_code === 'core_monthly' &&
-                        billingPayload?.entitlement_state === 'active' &&
-                        !isCancelScheduled && (
-                          <p className="text-xs text-gray-400">
-                            {isEnglishCopy
-                              ? 'Yearly billing is available after cancelling the bundled coaching add-on.'
-                              : '年額プランへの変更は、セット契約中のコーチング解約後に利用できます。'}
-                          </p>
-                        )}
 
                       {canCancelPendingPlanChange && pendingIntervalLabel && (
                         <button
@@ -1971,7 +1937,7 @@ const AccountPage: React.FC = () => {
       <PlanChangeConfirmModal
         open={planChangeTarget !== null}
 
-        target={planChangeTarget ?? 'yearly'}
+        target="monthly"
 
         periodEndLabel={periodEndLabel}
 
@@ -1981,9 +1947,7 @@ const AccountPage: React.FC = () => {
 
         provider={billingPayload?.provider ?? null}
 
-        loading={
-          billingActionLoading === 'change_monthly' || billingActionLoading === 'change_yearly'
-        }
+        loading={billingActionLoading === 'change_monthly'}
 
         onClose={() => setPlanChangeTarget(null)}
 

@@ -211,7 +211,10 @@ export function normalizeBillingStatusPayload(
 
     billing_currency: billingCurrency,
 
-    can_change_plan: (raw.can_change_plan ?? derived.can_change_plan) && !hasBundledCoaching,
+    can_change_plan:
+      (raw.can_change_plan ?? derived.can_change_plan) &&
+      planCode === 'core_yearly' &&
+      !hasBundledCoaching,
 
     can_resume: raw.can_resume ?? derived.can_resume,
 

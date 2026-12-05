@@ -19,7 +19,7 @@ describe('normalizeBillingStatusPayload', () => {
       current_period_ends_at: '2026-07-12T00:00:00.000Z',
     });
 
-    expect(payload.can_change_plan).toBe(true);
+    expect(payload.can_change_plan).toBe(false);
 
     expect(payload.can_cancel_pending_plan_change).toBe(false);
 
@@ -286,7 +286,7 @@ describe('normalizeBillingStatusPayload', () => {
 
     expect(optimistic?.can_resume).toBe(false);
 
-    expect(optimistic?.can_change_plan).toBe(true);
+    expect(optimistic?.can_change_plan).toBe(false);
 
     expect(optimistic?.next_billing_amount_jpy).toBe(3980);
   });
@@ -342,7 +342,7 @@ describe('normalizeBillingStatusPayload', () => {
 
     expect(optimistic?.can_resume).toBe(false);
 
-    expect(optimistic?.can_change_plan).toBe(true);
+    expect(optimistic?.can_change_plan).toBe(false);
   });
 
   it('keeps trial status after optimistic resume from cancelled grace', () => {

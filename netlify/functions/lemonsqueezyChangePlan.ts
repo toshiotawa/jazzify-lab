@@ -57,7 +57,14 @@ export const handler = async (event: NetlifyEvent) => {
       return {
         statusCode: 400,
         headers: billingCorsHeaders,
-        body: JSON.stringify({ error: 'Invalid target. Use monthly or yearly.' }),
+        body: JSON.stringify({ error: 'Invalid target. Use monthly.' }),
+      };
+    }
+    if (target === 'yearly') {
+      return {
+        statusCode: 400,
+        headers: billingCorsHeaders,
+        body: JSON.stringify({ error: 'Switching to the yearly plan is no longer available' }),
       };
     }
 

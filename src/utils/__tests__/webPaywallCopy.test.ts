@@ -8,7 +8,7 @@ const jaPremiumFeatures = [...PREMIUM_BENEFIT_FEATURES.ja];
 const jaBundleFeatures = [...BUNDLE_COACHING_FEATURES.ja];
 
 describe('resolveWebPaywallCopy', () => {
-  it('omits free trial copy for standalone Premium monthly and yearly plans', () => {
+  it('omits free trial copy for standalone Premium monthly plans', () => {
     const monthly = resolveWebPaywallCopy('chapter_complete', false, false, 'JPY', 'monthly');
     expect(monthly.headline).toBe('プレミアムで続きをプレイ');
     expect(monthly.features).toEqual(jaPremiumFeatures);
@@ -16,14 +16,9 @@ describe('resolveWebPaywallCopy', () => {
     expect(monthly.ctaFootnote).toBe('月額¥3,980（税込）。いつでも解約できます。');
     expect(monthly.trialUsedNotice).toBeUndefined();
 
-    const yearly = resolveWebPaywallCopy('dashboard', false, false, 'JPY', 'yearly');
-    expect(yearly.ctaLabel).toBe('プレミアムを始める');
-    expect(yearly.ctaFootnote).toBe('年額¥34,800（税込）。いつでも解約できます。');
-    expect(yearly.trialUsedNotice).toBeUndefined();
-
-    const usdYearly = resolveWebPaywallCopy('lesson_list', true, false, 'USD', 'yearly');
-    expect(usdYearly.ctaLabel).toBe('Start Premium');
-    expect(usdYearly.ctaFootnote).toBe('Billed at $199/year. Cancel anytime.');
+    const usdMonthly = resolveWebPaywallCopy('lesson_list', true, false, 'USD', 'monthly');
+    expect(usdMonthly.ctaLabel).toBe('Start Premium');
+    expect(usdMonthly.ctaFootnote).toBe('Billed at $24.99/month. Cancel anytime.');
   });
 
   it('applies 7-day free trial copy only to bundle_monthly when trial is unused', () => {

@@ -17,7 +17,7 @@ interface WebPaywallResolvedCopy {
   ctaFootnote?: string;
 }
 
-export type WebPaywallSelectedPlan = 'bundle_monthly' | 'monthly' | 'yearly';
+export type WebPaywallSelectedPlan = 'bundle_monthly' | 'monthly';
 
 export const PREMIUM_BENEFIT_FEATURES = {
   ja: [
@@ -65,24 +65,14 @@ const planPricePhrase = (
       ? `¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('en-US')}/month`
       : `月額¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('ja-JP')}`;
   }
-  if (selectedPlan === 'monthly') {
-    if (currency === 'USD') {
-      return isEnglishCopy
-        ? `$${PREMIUM_PRICING_USD.monthly}/month`
-        : `$${PREMIUM_PRICING_USD.monthly}/月`;
-    }
-    return isEnglishCopy
-      ? `¥${PREMIUM_PRICING_JPY.monthly.toLocaleString('en-US')}/month`
-      : `月額¥${PREMIUM_PRICING_JPY.monthly.toLocaleString('ja-JP')}`;
-  }
   if (currency === 'USD') {
     return isEnglishCopy
-      ? `$${PREMIUM_PRICING_USD.yearly}/year`
-      : `$${PREMIUM_PRICING_USD.yearly}/年`;
+      ? `$${PREMIUM_PRICING_USD.monthly}/month`
+      : `$${PREMIUM_PRICING_USD.monthly}/月`;
   }
   return isEnglishCopy
-    ? `¥${PREMIUM_PRICING_JPY.yearly.toLocaleString('en-US')}/year`
-    : `年額¥${PREMIUM_PRICING_JPY.yearly.toLocaleString('ja-JP')}`;
+    ? `¥${PREMIUM_PRICING_JPY.monthly.toLocaleString('en-US')}/month`
+    : `月額¥${PREMIUM_PRICING_JPY.monthly.toLocaleString('ja-JP')}`;
 };
 
 const trialUsedNoticeFor = (

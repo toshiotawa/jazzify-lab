@@ -332,7 +332,7 @@ function buildBillingResponse(
 
     billing_currency: billingCurrency,
 
-    can_change_plan: caps.can_change_plan && !hasBundledCoaching,
+    can_change_plan: caps.can_change_plan && planCode === 'core_yearly' && !hasBundledCoaching,
 
     can_resume: caps.can_resume,
 

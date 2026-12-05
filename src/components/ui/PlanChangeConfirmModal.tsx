@@ -87,6 +87,10 @@ const PlanChangeConfirmModal: React.FC<PlanChangeConfirmModalProps> = ({
 
         nextBillingLabel ? `Next charge: ${nextBillingLabel}` : null,
 
+        target === 'monthly'
+          ? 'You cannot switch back to the yearly plan after switching to monthly.'
+          : null,
+
         'No additional charge today.',
       ]
     : [
@@ -95,6 +99,10 @@ const PlanChangeConfirmModal: React.FC<PlanChangeConfirmModalProps> = ({
         `次回更新日から${targetInterval}プランに切り替わります。`,
 
         nextBillingLabel ? `次回請求額：${nextBillingLabel}` : null,
+
+        target === 'monthly'
+          ? '月額プランへ切り替えた後は、年額プランへ戻すことはできません。'
+          : null,
 
         '本日の追加請求：なし',
       ];
@@ -155,10 +163,10 @@ const PlanChangeConfirmModal: React.FC<PlanChangeConfirmModalProps> = ({
         <p className="mt-3 text-xs text-gray-500">
           {billingCurrency === 'USD'
             ? isEnglishCopy
-              ? `Amounts shown in USD (${formatAmountForCurrency(PREMIUM_PRICING_USD.monthly, 'USD')} / month, ${formatAmountForCurrency(PREMIUM_PRICING_USD.yearly, 'USD')} / year). Receipts follow Lemon Squeezy.`
-              : `表示金額は米ドル建てです。決済・領収書は Lemon Squeezy 上の表示に従います。`
+              ? `Amounts shown in USD (${formatAmountForCurrency(PREMIUM_PRICING_USD.monthly, 'USD')} / month). Receipts follow ${providerName}.`
+              : `表示金額は米ドル建てです。決済・領収書は ${providerName} 上の表示に従います。`
             : isEnglishCopy
-              ? `Amounts shown in JPY (¥${PREMIUM_PRICING_JPY.monthly.toLocaleString('en-US')} / month, ¥${PREMIUM_PRICING_JPY.yearly.toLocaleString('en-US')} / year). Receipts follow ${providerName}.`
+              ? `Amounts shown in JPY (¥${PREMIUM_PRICING_JPY.monthly.toLocaleString('en-US')} / month). Receipts follow ${providerName}.`
               : `表示金額は円建てです。決済・領収書は ${providerName} 上の表示に従います。`}
         </p>
 

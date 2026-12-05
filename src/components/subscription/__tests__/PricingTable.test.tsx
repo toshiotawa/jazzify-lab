@@ -57,6 +57,8 @@ describe('PricingTable', () => {
     expect(screen.getByText('クエスト')).toBeDefined();
     expect(screen.getByText('トレーニング')).toBeDefined();
     expect(screen.queryByText(/メインクエスト/)).toBeNull();
+    expect(screen.queryByText(/年額/)).toBeNull();
+    expect(screen.queryByText(/34,800/)).toBeNull();
   });
 
   it('opens paywall modal when premium CTA is clicked', () => {

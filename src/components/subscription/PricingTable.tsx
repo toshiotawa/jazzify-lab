@@ -33,8 +33,6 @@ interface Props {
 interface PremiumPriceDisplay {
   monthly: string;
   monthlySuffix: string;
-  yearlyNote: string;
-  yearlyPerMonth: string;
 }
 
 const buildPremiumPriceDisplay = (
@@ -45,23 +43,11 @@ const buildPremiumPriceDisplay = (
     return {
       monthly: formatUsdAmount(PREMIUM_PRICING_USD.monthly),
       monthlySuffix: isEnglishCopy ? '/ month' : '/ 月',
-      yearlyNote: isEnglishCopy
-        ? `${formatUsdAmount(PREMIUM_PRICING_USD.yearly)} / year`
-        : `年額 ${formatUsdAmount(PREMIUM_PRICING_USD.yearly)}`,
-      yearlyPerMonth: isEnglishCopy
-        ? `${formatUsdAmount(PREMIUM_PRICING_USD.yearlyPerMonth)} / month billed yearly`
-        : `月あたり ${formatUsdAmount(PREMIUM_PRICING_USD.yearlyPerMonth)}（年払い）`,
     };
   }
   return {
     monthly: formatAmountForCurrency(PREMIUM_PRICING_JPY.monthly, 'JPY'),
     monthlySuffix: isEnglishCopy ? '/ month (tax incl.)' : '/月（税込）',
-    yearlyNote: isEnglishCopy
-      ? `${formatAmountForCurrency(PREMIUM_PRICING_JPY.yearly, 'JPY')} / year (tax incl.)`
-      : `年額 ${formatAmountForCurrency(PREMIUM_PRICING_JPY.yearly, 'JPY')}（税込）`,
-    yearlyPerMonth: isEnglishCopy
-      ? `¥${PREMIUM_PRICING_JPY.yearlyPerMonth.toLocaleString('en-US')} / month billed yearly`
-      : `月あたり ¥${PREMIUM_PRICING_JPY.yearlyPerMonth.toLocaleString('ja-JP')}（年払い）`,
   };
 };
 
@@ -157,14 +143,14 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
     billingCurrency === 'USD'
       ? isEnglishCopy
         ? useStripeCheckout
-          ? `Premium is billed at ${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}/month or ${formatUsdAmount(PREMIUM_PRICING_USD.yearly)}/year via Stripe. Billing currency is USD.`
-          : `Premium is billed at ${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}/month or ${formatUsdAmount(PREMIUM_PRICING_USD.yearly)}/year via Lemon Squeezy. Billing currency is USD.`
+          ? `Premium is billed at ${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}/month via Stripe. Billing currency is USD.`
+          : `Premium is billed at ${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}/month via Lemon Squeezy. Billing currency is USD.`
         : useStripeCheckout
-          ? `月額${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}または年額${formatUsdAmount(PREMIUM_PRICING_USD.yearly)}が Stripe 経由で課金されます。`
-          : `月額${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}または年額${formatUsdAmount(PREMIUM_PRICING_USD.yearly)}が Lemon Squeezy 経由で課金されます。`
+          ? `月額${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}が Stripe 経由で課金されます。`
+          : `月額${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}が Lemon Squeezy 経由で課金されます。`
       : isEnglishCopy
-        ? `Premium is billed at ¥3,980/month or ¥34,800/year (tax included) via ${jpyProviderLabel}. Billing currency is JPY.`
-        : `月額3,980円（税込）または年額34,800円（税込）が ${jpyProviderLabel} 経由で課金されます。`;
+        ? `Premium is billed at ¥3,980/month (tax included) via ${jpyProviderLabel}. Billing currency is JPY.`
+        : `月額3,980円（税込）が ${jpyProviderLabel} 経由で課金されます。`;
 
   const handlePlanSelect = () => {
     if (!profile) {
@@ -260,8 +246,6 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
                   {premiumPrices.monthlySuffix}
                 </span>
               </p>
-              <p className="text-xs text-amber-200/90 mt-2">{premiumPrices.yearlyNote}</p>
-              <p className="text-xs text-slate-400">{premiumPrices.yearlyPerMonth}</p>
               {renderFeatureList(premiumFeatures, 'premium')}
               {mode === 'checkout' && (
                 <button

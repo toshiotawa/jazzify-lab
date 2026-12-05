@@ -110,17 +110,14 @@ export const handler: Handler = async (event, _context) => {
       : 'premium';
     const planTarget: StripePlanTarget = isStripePlanTarget(body.plan) ? body.plan : 'monthly';
 
-    if ((productKind === 'coaching' || productKind === 'bundle') && planTarget === 'yearly') {
+    if (planTarget === 'yearly') {
       return {
         statusCode: 400,
 
         headers: billingCorsHeaders,
 
         body: JSON.stringify({
-          error:
-            productKind === 'bundle'
-              ? 'Premium + Coaching bundle is monthly only'
-              : 'Coaching is monthly only',
+          error: 'Yearly plan is no longer available for new subscriptions',
         }),
       };
     }
