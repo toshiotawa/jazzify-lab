@@ -7,6 +7,7 @@ import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { canAccessCoaching, canShowCoachingMenu } from '@/utils/coachingAccess';
 import { fetchOwnCoachingEntitlementState } from '@/platform/supabaseCoaching';
 import {
+  ensureCoachingOnboarding,
   fetchCoachingCycles,
   fetchCoachingDaysForUser,
   fetchCoachingDayTasks,
@@ -14,13 +15,17 @@ import {
   type CoachingSlideCatalogAudience,
   forceClearCoachingDay,
   recordCoachingDayTaskClear,
+  syncCoachingTimezoneIfMissing,
   type CoachingCycle,
   type CoachingDay,
   type CoachingDayTask,
 } from '@/platform/supabaseCoachingHub';
-import { coachingDayAccessState, coachingDefaultFocusDayId } from '@/utils/coachingProgression';
+import {
+  coachingDayAccessState,
+  coachingDefaultFocusDayId,
+  resolveCoachingUserTimezone,
+} from '@/utils/coachingProgression';
 import { coachingTodayDayId } from '@/utils/coachingPlanLayout';
-import { resolveUserTimezone } from '@/utils/trainingActivity';
 import { buildCoachingTaskLaunchHash } from '@/utils/coachingTaskLaunch';
 import CoachingSlidesPanel from '@/components/coaching/CoachingSlidesPanel';
 import CoachingMessagesPanel from '@/components/coaching/CoachingMessagesPanel';
@@ -80,12 +85,37 @@ const CoachingPage: React.FC = () => {
   const [reportError, setReportError] = useState<string | null>(null);
   const [slideAudience, setSlideAudience] = useState<CoachingSlideCatalogAudience | null>(null);
 
-  const timezone = resolveUserTimezone(profile ?? undefined);
+  const timezone = resolveCoachingUserTimezone(profile ?? undefined);
   const slidesVisible = profile?.isAdmin === true || slideAudience === 'subscribers';
   const tabs = (['today', 'slides', 'messages'] as const).filter(
     (key) => key !== 'slides' || slidesVisible,
   );
-  const userToday = useMemo(() => todayIsoInTimezone(timezone), [timezone]);
+  const [userToday, setUserToday] = useState<string>(() => todayIsoInTimezone(timezone));
+  const [onboardingReady, setOnboardingReady] = useState(false);
+
+  useEffect(() => {
+    setUserToday(todayIsoInTimezone(timezone));
+    const refreshToday = (): void => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+        return;
+      }
+      const next = todayIsoInTimezone(timezone);
+      setUserToday((prev) => (prev === next ? prev : next));
+    };
+    window.addEventListener('focus', refreshToday);
+    document.addEventListener('visibilitychange', refreshToday);
+    return () => {
+      window.removeEventListener('focus', refreshToday);
+      document.removeEventListener('visibilitychange', refreshToday);
+    };
+  }, [timezone]);
+
+  useEffect(() => {
+    if (!open || !profile?.id || profile.timezone?.trim()) {
+      return;
+    }
+    void syncCoachingTimezoneIfMissing(profile.id, timezone);
+  }, [open, profile?.id, profile?.timezone, timezone]);
 
   const activeCycle = useMemo(
     () =>
@@ -109,6 +139,10 @@ const CoachingPage: React.FC = () => {
 
   useEffect(() => {
     if (slideAudience === null || slidesVisible || tab !== 'slides') {
+      return;
+    }
+    const query = window.location.hash.split('?')[1] ?? '';
+    if (new URLSearchParams(query).has('coachingTaskId')) {
       return;
     }
     setTab('today');
@@ -171,11 +205,28 @@ const CoachingPage: React.FC = () => {
   }, [userToday]);
 
   useEffect(() => {
-    if (!open || allowed !== true || tab !== 'today') {
+    if (!open || allowed !== true) {
+      setOnboardingReady(false);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      await ensureCoachingOnboarding();
+      if (!cancelled) {
+        setOnboardingReady(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [allowed, open]);
+
+  useEffect(() => {
+    if (!open || allowed !== true || !onboardingReady || tab !== 'today') {
       return;
     }
     void loadTodayStructure();
-  }, [allowed, loadTodayStructure, open, tab]);
+  }, [allowed, loadTodayStructure, onboardingReady, open, tab]);
 
   useEffect(() => {
     if (!selectedDayId || tab !== 'today') {
@@ -261,9 +312,6 @@ const CoachingPage: React.FC = () => {
     const hash = buildCoachingTaskLaunchHash(task);
     if (hash) {
       if (task.task_type === 'slide') {
-        if (!slidesVisible) {
-          return;
-        }
         setTab('slides');
       }
       window.location.hash = hash;
@@ -379,8 +427,15 @@ const CoachingPage: React.FC = () => {
             onForceClearDay={() => void handleForceClearDay()}
           />
         ) : null}
-        {tab === 'slides' && slidesVisible ? <CoachingSlidesPanel isEnglishCopy={isEnglishCopy} /> : null}
-        {tab === 'messages' ? <CoachingMessagesPanel isEnglishCopy={isEnglishCopy} /> : null}
+        {tab === 'slides' ? (
+          <CoachingSlidesPanel
+            isEnglishCopy={isEnglishCopy}
+            onReturnToPlan={() => setTabAndHash('today')}
+          />
+        ) : null}
+        {tab === 'messages' ? (
+          <CoachingMessagesPanel isEnglishCopy={isEnglishCopy} onboardingReady={onboardingReady} />
+        ) : null}
       </div>
     </div>
   );

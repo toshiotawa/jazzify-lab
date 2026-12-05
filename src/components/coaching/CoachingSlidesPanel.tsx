@@ -6,26 +6,39 @@ import {
   FaChevronDown,
   FaChevronLeft,
   FaChevronRight,
+  FaGamepad,
   FaLock,
   FaTimes,
 } from 'react-icons/fa';
 import {
-  fetchCoachingDayTaskById,
+  completeCoachingSlide,
+  fetchCoachingDayTaskContext,
   fetchCoachingSlideCatalog,
   fetchCoachingSlideDetail,
+  submitCoachingSlideQuestionnaire,
   submitCoachingSlideQuiz,
+  type CoachingDayTaskContext,
   type CoachingSlideCourseWithSlides,
   type CoachingSlideDetail,
+  type CoachingSlideQuestionnaireSubmitResult,
   type CoachingSlideQuizSubmitResult,
   type CoachingSlideSummary,
 } from '@/platform/supabaseCoachingHub';
 import { useAuthStore } from '@/stores/authStore';
+import { coachingSlideAssignmentNotice } from '@/utils/coachingPlanLayout';
 import { coachingSlideStatus, type CoachingSlideStatus } from '@/utils/coachingProgression';
+import {
+  buildCoachingSlideEmbeddedTaskLaunchHash,
+  coachingTaskTypeLabel,
+  parseCoachingSlideEmbeddedGameTaskBlock,
+  type CoachingSlideEmbeddedGameTaskBlock,
+} from '@/utils/coachingTaskLaunch';
 import { LinkedText } from '@/components/ui/LinkedText';
 import { cn } from '@/utils/cn';
 
 interface CoachingSlidesPanelProps {
   readonly isEnglishCopy: boolean;
+  readonly onReturnToPlan?: () => void;
 }
 
 type SlideViewMode = 'courses' | 'course' | 'slide';
@@ -39,7 +52,10 @@ const readSlideHashParams = (): { slideId: string | null; coachingTaskId: string
   };
 };
 
-const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy }) => {
+const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
+  isEnglishCopy,
+  onReturnToPlan,
+}) => {
   const isAdmin = useAuthStore((state) => state.profile?.isAdmin === true);
 
   const [catalog, setCatalog] = useState<CoachingSlideCourseWithSlides[]>([]);
@@ -50,7 +66,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
   const [activeTaskId, setActiveTaskId] = useState<string | null>(
     () => readSlideHashParams().coachingTaskId,
   );
-  const [activeTaskCompleted, setActiveTaskCompleted] = useState<boolean | null>(null);
+  const [activeTaskContext, setActiveTaskContext] = useState<CoachingDayTaskContext | null>(null);
   const [detail, setDetail] = useState<CoachingSlideDetail | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
 
@@ -58,6 +74,16 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
   const [quizResult, setQuizResult] = useState<CoachingSlideQuizSubmitResult | null>(null);
   const [quizBusy, setQuizBusy] = useState(false);
   const [quizError, setQuizError] = useState<string | null>(null);
+
+  const [questionnaireAnswers, setQuestionnaireAnswers] = useState<Record<string, string | string[]>>({});
+  const [questionnaireResult, setQuestionnaireResult] =
+    useState<CoachingSlideQuestionnaireSubmitResult | null>(null);
+  const [questionnaireBusy, setQuestionnaireBusy] = useState(false);
+  const [questionnaireError, setQuestionnaireError] = useState<string | null>(null);
+
+  const [completeBusy, setCompleteBusy] = useState(false);
+  const [completeError, setCompleteError] = useState<string | null>(null);
+  const [completedByButton, setCompletedByButton] = useState(false);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [expandedCourseIds, setExpandedCourseIds] = useState<Record<string, boolean>>({});
@@ -70,11 +96,19 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
       maxUnlockedOrder: number,
     ): CoachingSlideStatus =>
       coachingSlideStatus(
-        { slideId: slide.id, orderIndex: slide.order_index, isCleared: slide.is_cleared },
+        {
+          slideId: slide.id,
+          orderIndex: slide.order_index,
+          isCleared: slide.is_cleared,
+          isDirectlyUnlocked: slide.is_directly_unlocked,
+          isOnboardingDefault: slide.is_onboarding_default,
+        },
         courseSlides.map((row) => ({
           slideId: row.id,
           orderIndex: row.order_index,
           isCleared: row.is_cleared,
+          isDirectlyUnlocked: row.is_directly_unlocked,
+          isOnboardingDefault: row.is_onboarding_default,
         })),
         maxUnlockedOrder,
         { isAdmin },
@@ -84,23 +118,38 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
 
   const openSlideById = useCallback(
     async (
-      courseId: string,
+      courseId: string | null,
       slideId: string,
       options?: { readonly taskId?: string | null },
     ): Promise<void> => {
+      const nextTaskId = options?.taskId ?? null;
       setSelectedCourseId(courseId);
       setActiveSlideId(slideId);
       setView('slide');
-      setExpandedCourseIds((prev) => ({ ...prev, [courseId]: true }));
+      if (courseId) {
+        setExpandedCourseIds((prev) => ({ ...prev, [courseId]: true }));
+      }
       setMenuOpen(false);
       setAnswers({});
       setQuizResult(null);
       setQuizError(null);
-      setActiveTaskId(options?.taskId ?? null);
+      setQuestionnaireAnswers({});
+      setQuestionnaireResult(null);
+      setQuestionnaireError(null);
+      setCompleteError(null);
+      setCompletedByButton(false);
+      setActiveTaskId(nextTaskId);
       setLoadingDetail(true);
       try {
-        const loadedDetail = await fetchCoachingSlideDetail(slideId);
+        const [loadedDetail, loadedTaskContext] = await Promise.all([
+          fetchCoachingSlideDetail(slideId, nextTaskId),
+          nextTaskId ? fetchCoachingDayTaskContext(nextTaskId) : Promise.resolve(null),
+        ]);
         setDetail(loadedDetail);
+        if (!courseId && loadedDetail.course_id) {
+          setSelectedCourseId(loadedDetail.course_id);
+        }
+        setActiveTaskContext(loadedTaskContext);
       } finally {
         setLoadingDetail(false);
       }
@@ -129,8 +178,8 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
           const foundCourse = loaded.find((entry) =>
             entry.slides.some((slide) => slide.id === slideId),
           );
-          if (foundCourse) {
-            await openSlideById(foundCourse.course.id, slideId, { taskId: coachingTaskId });
+          if (foundCourse || coachingTaskId) {
+            await openSlideById(foundCourse?.course.id ?? null, slideId, { taskId: coachingTaskId });
             return;
           }
         }
@@ -150,14 +199,14 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
 
   useEffect(() => {
     if (!activeTaskId) {
-      setActiveTaskCompleted(null);
+      setActiveTaskContext(null);
       return;
     }
     let cancelled = false;
     void (async () => {
-      const task = await fetchCoachingDayTaskById(activeTaskId);
+      const ctx = await fetchCoachingDayTaskContext(activeTaskId);
       if (!cancelled) {
-        setActiveTaskCompleted(task?.is_completed === true);
+        setActiveTaskContext(ctx);
       }
     })();
     return () => {
@@ -174,8 +223,8 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
       const foundCourse = catalog.find((entry) =>
         entry.slides.some((slide) => slide.id === slideId),
       );
-      if (foundCourse) {
-        void openSlideById(foundCourse.course.id, slideId, { taskId: coachingTaskId });
+      if (foundCourse || coachingTaskId) {
+        void openSlideById(foundCourse?.course.id ?? null, slideId, { taskId: coachingTaskId });
       }
     };
     window.addEventListener('hashchange', onHashChange);
@@ -257,7 +306,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
       const result = await submitCoachingSlideQuiz(activeSlideId, answers, activeTaskId, false);
       setQuizResult(result);
       if (result.cleared) {
-        setActiveTaskCompleted(true);
+        setActiveTaskContext((prev) => (prev ? { ...prev, is_completed: true } : prev));
         await refreshCatalog();
       }
     } catch {
@@ -279,7 +328,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
       const result = await submitCoachingSlideQuiz(activeSlideId, answers, activeTaskId, true);
       setQuizResult(result);
       if (result.cleared) {
-        setActiveTaskCompleted(true);
+        setActiveTaskContext((prev) => (prev ? { ...prev, is_completed: true } : prev));
       }
       await refreshCatalog();
     } catch {
@@ -297,6 +346,119 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
     setQuizError(null);
   };
 
+  const handleSubmitQuestionnaire = async (): Promise<void> => {
+    if (!activeSlideId || !detail) {
+      return;
+    }
+    const qList = detail.questionnaire_questions ?? [];
+    for (const q of qList) {
+      if (!q.required) {
+        continue;
+      }
+      const val = questionnaireAnswers[q.id];
+      const missing =
+        q.type === 'multi_choice'
+          ? !Array.isArray(val) || val.length === 0
+          : typeof val !== 'string' || val.trim().length === 0;
+      if (missing) {
+        setQuestionnaireError(
+          isEnglishCopy
+            ? 'Please answer all required questions before submitting.'
+            : '必須項目をすべて入力・選択してから送信してください。',
+        );
+        return;
+      }
+    }
+    setQuestionnaireBusy(true);
+    setQuestionnaireError(null);
+    try {
+      const result = await submitCoachingSlideQuestionnaire(
+        activeSlideId,
+        questionnaireAnswers,
+        activeTaskId,
+      );
+      setQuestionnaireResult(result);
+      if (result.cleared) {
+        setActiveTaskContext((prev) => (prev ? { ...prev, is_completed: true } : prev));
+      }
+      const refreshedDetail = await fetchCoachingSlideDetail(activeSlideId, activeTaskId);
+      setDetail(refreshedDetail);
+      await refreshCatalog();
+    } catch {
+      setQuestionnaireError(
+        isEnglishCopy
+          ? 'Could not submit your questionnaire. Please try again.'
+          : 'アンケートの送信に失敗しました。もう一度お試しください。',
+      );
+    } finally {
+      setQuestionnaireBusy(false);
+    }
+  };
+
+  const handleCompleteSlide = async (): Promise<void> => {
+    if (!activeSlideId) {
+      return;
+    }
+    setCompleteBusy(true);
+    setCompleteError(null);
+    try {
+      const result = await completeCoachingSlide(activeSlideId, activeTaskId);
+      if (result.cleared) {
+        setCompletedByButton(true);
+        setActiveTaskContext((prev) => (prev ? { ...prev, is_completed: true } : prev));
+        const refreshedDetail = await fetchCoachingSlideDetail(activeSlideId, activeTaskId);
+        setDetail(refreshedDetail);
+        await refreshCatalog();
+      } else if (result.reason === 'embedded_tasks_incomplete') {
+        setCompleteError(
+          isEnglishCopy
+            ? `Complete ${result.remaining_embedded_count} more game challenge(s) before completing this slide.`
+            : `完了するにはゲーム課題をあと${result.remaining_embedded_count}個クリアしてください。`,
+        );
+      } else if (result.reason === 'questionnaire_required') {
+        setCompleteError(
+          isEnglishCopy
+            ? 'Please submit the questionnaire before completing this slide.'
+            : '先にアンケートを送信してから完了してください。',
+        );
+      } else {
+        setCompleteError(
+          isEnglishCopy ? 'Could not complete this slide.' : '完了記録に失敗しました。',
+        );
+      }
+    } catch {
+      setCompleteError(
+        isEnglishCopy ? 'Could not complete this slide.' : '完了記録に失敗しました。',
+      );
+    } finally {
+      setCompleteBusy(false);
+    }
+  };
+
+  const handleLaunchEmbeddedGameTask = (block: CoachingSlideEmbeddedGameTaskBlock): void => {
+    if (!activeSlideId) {
+      return;
+    }
+    const hash = buildCoachingSlideEmbeddedTaskLaunchHash({
+      slideId: activeSlideId,
+      block,
+      coachingTaskId: activeTaskId,
+    });
+    if (hash) {
+      window.location.hash = hash;
+    }
+  };
+
+  const toggleMultiChoice = (questionId: string, optionId: string): void => {
+    setQuestionnaireAnswers((prev) => {
+      const current = Array.isArray(prev[questionId]) ? prev[questionId] : [];
+      const next = current.includes(optionId)
+        ? current.filter((item) => item !== optionId)
+        : [...current, optionId];
+      return { ...prev, [questionId]: next };
+    });
+  };
+
   const toggleCourseAccordion = (courseId: string): void => {
     setExpandedCourseIds((prev) => ({ ...prev, [courseId]: !prev[courseId] }));
   };
@@ -311,7 +473,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
     );
   }
 
-  if (catalog.length === 0) {
+  if (catalog.length === 0 && view !== 'slide') {
     return (
       <p className="text-gray-400 max-w-4xl mx-auto">
         {isEnglishCopy ? 'No slide courses are published yet.' : '公開中のスライドコースはまだありません。'}
@@ -320,13 +482,42 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
   }
 
   const questions = detail?.quiz_questions ?? [];
+  const questionnaireQuestions = detail?.questionnaire_questions ?? [];
+  const completedEmbeddedSet = new Set(detail?.completed_embedded_task_ids ?? []);
+  const embeddedGameBlocks = (detail?.blocks ?? [])
+    .map((block) => parseCoachingSlideEmbeddedGameTaskBlock(block))
+    .filter((block): block is CoachingSlideEmbeddedGameTaskBlock => block !== null);
+  const embeddedTotalCount = detail?.embedded_tasks_total_count ?? embeddedGameBlocks.length;
+  const embeddedCompletedCount =
+    detail?.embedded_tasks_completed_count ??
+    embeddedGameBlocks.filter((block) => completedEmbeddedSet.has(block.id)).length;
+  const embeddedEffectiveRequiredCount =
+    detail?.embedded_tasks_effective_required_count ??
+    (embeddedTotalCount === 0
+      ? 0
+      : detail?.embedded_tasks_required_count == null
+        ? embeddedTotalCount
+        : Math.min(detail.embedded_tasks_required_count, embeddedTotalCount));
+  const embeddedTasksSatisfied =
+    detail?.embedded_tasks_satisfied ??
+    embeddedCompletedCount >= embeddedEffectiveRequiredCount;
+  const remainingEmbeddedCount = Math.max(
+    embeddedEffectiveRequiredCount - embeddedCompletedCount,
+    0,
+  );
   const coachingTaskCleared =
     activeTaskId !== null &&
-    (activeTaskCompleted === true || quizResult?.cleared === true);
+    (activeTaskContext?.is_completed === true ||
+      completedByButton ||
+      quizResult?.cleared === true ||
+      questionnaireResult?.cleared === true);
   const isCurrentCleared =
     activeTaskId !== null
       ? coachingTaskCleared
-      : activeSlideSummary?.is_cleared === true || quizResult?.cleared === true;
+      : activeSlideSummary?.is_cleared === true ||
+        completedByButton ||
+        quizResult?.cleared === true ||
+        questionnaireResult?.cleared === true;
 
   return (
     <div className="max-w-4xl mx-auto space-y-4">
@@ -579,9 +770,127 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
                 ) : null}
               </header>
 
+              {/* 練習プランからの遷移時のみ表示する課題コンテキストバナー */}
+              {activeTaskId ? (
+                <div
+                  className={cn(
+                    'rounded-xl border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm',
+                    coachingTaskCleared
+                      ? 'border-emerald-500/45 bg-emerald-950/35 text-emerald-200'
+                      : 'border-violet-500/50 bg-violet-950/35 text-violet-100',
+                  )}
+                >
+                  <p className="font-semibold">
+                    {coachingSlideAssignmentNotice({
+                      scheduledDate: activeTaskContext?.scheduled_date ?? null,
+                      slideAlreadyCleared: activeSlideSummary?.is_cleared === true,
+                      taskCompleted: coachingTaskCleared,
+                      isEnglishCopy,
+                    })}
+                  </p>
+                  {onReturnToPlan ? (
+                    <button
+                      type="button"
+                      className="text-xs font-bold underline underline-offset-2 hover:opacity-80 shrink-0"
+                      onClick={onReturnToPlan}
+                    >
+                      {isEnglishCopy ? '← Back to practice plan' : '← 練習プランに戻る'}
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {/* ゲーム課題クリア条件サマリー（全部 or N個） */}
+              {embeddedTotalCount > 0 ? (
+                <div
+                  className={cn(
+                    'rounded-lg border px-3.5 py-2.5 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2',
+                    embeddedTasksSatisfied
+                      ? 'border-emerald-500/45 bg-emerald-950/25 text-emerald-200'
+                      : 'border-amber-500/45 bg-amber-950/25 text-amber-100',
+                  )}
+                >
+                  <span className="font-semibold">
+                    {embeddedEffectiveRequiredCount === 0
+                      ? isEnglishCopy
+                        ? `Practice games: ${embeddedCompletedCount} / ${embeddedTotalCount} cleared (optional — you can complete this slide anytime)`
+                        : `ゲーム課題：${embeddedCompletedCount} / ${embeddedTotalCount} クリア（任意：クリアしなくても完了できます）`
+                      : embeddedTasksSatisfied
+                        ? isEnglishCopy
+                          ? `Game requirement met (${embeddedCompletedCount} / ${embeddedEffectiveRequiredCount} cleared)`
+                          : `ゲーム課題のクリア条件を達成しました（${embeddedCompletedCount} / ${embeddedEffectiveRequiredCount} クリア）`
+                        : embeddedEffectiveRequiredCount < embeddedTotalCount
+                          ? isEnglishCopy
+                            ? `Clear ${embeddedEffectiveRequiredCount} of ${embeddedTotalCount} game challenges to unlock completion (${embeddedCompletedCount} / ${embeddedEffectiveRequiredCount})`
+                            : `全${embeddedTotalCount}問中 ${embeddedEffectiveRequiredCount}問クリアで完了ボタンが押せます（現在 ${embeddedCompletedCount} / ${embeddedEffectiveRequiredCount}）`
+                          : isEnglishCopy
+                            ? `Clear all ${embeddedEffectiveRequiredCount} game challenges to unlock completion (${embeddedCompletedCount} / ${embeddedEffectiveRequiredCount})`
+                            : `全${embeddedEffectiveRequiredCount}問クリアで完了ボタンが押せます（現在 ${embeddedCompletedCount} / ${embeddedEffectiveRequiredCount}）`}
+                  </span>
+                </div>
+              ) : null}
+
               {/* スライド本文ブロック */}
               <div className="space-y-4">
                 {(detail.blocks ?? []).map((block, index) => {
+                  const embeddedTask = parseCoachingSlideEmbeddedGameTaskBlock(block);
+                  if (embeddedTask) {
+                    const done = completedEmbeddedSet.has(embeddedTask.id);
+                    const title = localized(embeddedTask.title, embeddedTask.titleEn);
+                    const description = localized(
+                      embeddedTask.description,
+                      embeddedTask.descriptionEn,
+                    );
+                    const typeLabel = coachingTaskTypeLabel(embeddedTask.taskType, isEnglishCopy);
+                    return (
+                      <div
+                        key={embeddedTask.id}
+                        className={cn(
+                          'rounded-xl border p-4 space-y-2.5',
+                          done
+                            ? 'border-emerald-500/45 bg-emerald-950/20'
+                            : 'border-violet-500/45 bg-slate-900/65',
+                        )}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-violet-300">
+                            <FaGamepad aria-hidden />
+                            {typeLabel}
+                          </span>
+                          {done ? (
+                            <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-300">
+                              <FaCheckCircle aria-hidden />
+                              {isEnglishCopy ? 'Completed' : 'クリア済み'}
+                            </span>
+                          ) : null}
+                        </div>
+                        {title ? <h4 className="text-base font-bold text-white">{title}</h4> : null}
+                        {description ? (
+                          <p className="text-xs sm:text-sm text-gray-300 whitespace-pre-line">
+                            <LinkedText text={description} />
+                          </p>
+                        ) : null}
+                        <button
+                          type="button"
+                          onClick={() => handleLaunchEmbeddedGameTask(embeddedTask)}
+                          className={cn(
+                            'btn btn-sm font-bold',
+                            done
+                              ? 'btn-outline border-slate-600 text-gray-200 hover:bg-slate-700'
+                              : 'bg-violet-600 hover:bg-violet-500 border-0 text-white',
+                          )}
+                        >
+                          {done
+                            ? isEnglishCopy
+                              ? 'Play again'
+                              : 'もう一度プレイ'
+                            : isEnglishCopy
+                              ? 'Start challenge →'
+                              : '課題に挑戦する →'}
+                        </button>
+                      </div>
+                    );
+                  }
                   const entry = block as Record<string, unknown>;
                   const type = typeof entry.type === 'string' ? entry.type : 'text';
                   if (type === 'link' && typeof entry.url === 'string' && entry.url.startsWith('https://')) {
@@ -603,9 +912,13 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
                     );
                   }
                   if (type === 'text' && typeof entry.text === 'string') {
+                    const textBody =
+                      isEnglishCopy && typeof entry.text_en === 'string' && entry.text_en.length > 0
+                        ? entry.text_en
+                        : entry.text;
                     return (
                       <p key={index} className="text-sm sm:text-base leading-relaxed text-gray-200 whitespace-pre-line">
-                        <LinkedText text={entry.text} />
+                        <LinkedText text={textBody} />
                       </p>
                     );
                   }
@@ -659,6 +972,172 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
                   return null;
                 })}
               </div>
+
+              {/* アンケート形式（選択肢・自由入力 / 毎回新規保存 / 何回でも入力可） */}
+              {questionnaireQuestions.length > 0 ? (
+                <div className="space-y-4 border-t border-slate-600 pt-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-bold text-base">
+                      {isEnglishCopy ? 'Questionnaire' : 'アンケート'}
+                    </h3>
+                    {(detail.questionnaire_submission_count ?? 0) > 0 ? (
+                      <span className="text-xs text-emerald-300 font-semibold">
+                        {isEnglishCopy
+                          ? `Submitted ${detail.questionnaire_submission_count} time${detail.questionnaire_submission_count === 1 ? '' : 's'}`
+                          : `${detail.questionnaire_submission_count}回回答済み（何度でも追記送信できます）`}
+                      </span>
+                    ) : null}
+                  </div>
+
+                  {questionnaireQuestions.map((question, qIndex) => {
+                    const promptText = localized(question.prompt, question.prompt_en ?? '');
+                    const placeholderText = localized(
+                      question.placeholder ?? '',
+                      question.placeholder_en ?? '',
+                    );
+                    const currentVal = questionnaireAnswers[question.id];
+                    return (
+                      <fieldset
+                        key={question.id}
+                        className="rounded-lg border border-slate-700 bg-slate-900/40 p-3.5 space-y-2.5"
+                      >
+                        <legend className="text-sm font-semibold px-1 text-white">
+                          Q{qIndex + 1}. {promptText}
+                          {question.required ? (
+                            <span className="ml-1.5 text-xs text-amber-300">
+                              {isEnglishCopy ? '*Required' : '*必須'}
+                            </span>
+                          ) : null}
+                        </legend>
+
+                        {question.type === 'single_choice' && question.options ? (
+                          <div className="space-y-2">
+                            {question.options.map((option) => (
+                              <label
+                                key={option.id}
+                                className="flex items-center gap-2.5 text-sm text-gray-200 cursor-pointer"
+                              >
+                                <input
+                                  type="radio"
+                                  name={`q_${question.id}`}
+                                  checked={currentVal === option.id}
+                                  onChange={() =>
+                                    setQuestionnaireAnswers((prev) => ({
+                                      ...prev,
+                                      [question.id]: option.id,
+                                    }))
+                                  }
+                                />
+                                <span>{localized(option.label, option.label_en ?? '')}</span>
+                              </label>
+                            ))}
+                          </div>
+                        ) : null}
+
+                        {question.type === 'multi_choice' && question.options ? (
+                          <div className="space-y-2">
+                            {question.options.map((option) => {
+                              const checked =
+                                Array.isArray(currentVal) && currentVal.includes(option.id);
+                              return (
+                                <label
+                                  key={option.id}
+                                  className="flex items-center gap-2.5 text-sm text-gray-200 cursor-pointer"
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={checked}
+                                    onChange={() => toggleMultiChoice(question.id, option.id)}
+                                  />
+                                  <span>{localized(option.label, option.label_en ?? '')}</span>
+                                </label>
+                              );
+                            })}
+                          </div>
+                        ) : null}
+
+                        {question.type === 'text' ? (
+                          <input
+                            type="text"
+                            value={typeof currentVal === 'string' ? currentVal : ''}
+                            onChange={(event) =>
+                              setQuestionnaireAnswers((prev) => ({
+                                ...prev,
+                                [question.id]: event.target.value,
+                              }))
+                            }
+                            placeholder={placeholderText}
+                            className="input input-bordered input-sm w-full bg-slate-950/70 text-sm"
+                          />
+                        ) : null}
+
+                        {question.type === 'textarea' ? (
+                          <textarea
+                            rows={3}
+                            value={typeof currentVal === 'string' ? currentVal : ''}
+                            onChange={(event) =>
+                              setQuestionnaireAnswers((prev) => ({
+                                ...prev,
+                                [question.id]: event.target.value,
+                              }))
+                            }
+                            placeholder={placeholderText}
+                            className="textarea textarea-bordered textarea-sm w-full bg-slate-950/70 text-sm"
+                          />
+                        ) : null}
+                      </fieldset>
+                    );
+                  })}
+
+                  {questionnaireError ? (
+                    <p className="text-xs text-rose-300">{questionnaireError}</p>
+                  ) : null}
+
+                  {questionnaireResult ? (
+                    <div
+                      className={cn(
+                        'rounded-xl border p-4 space-y-2',
+                        questionnaireResult.cleared
+                          ? 'border-emerald-500/50 bg-emerald-950/35'
+                          : 'border-amber-500/50 bg-amber-950/30',
+                      )}
+                    >
+                      <p className="text-sm font-bold text-white">
+                        {questionnaireResult.cleared
+                          ? isEnglishCopy
+                            ? 'Response saved and marked complete!'
+                            : '回答を保存し、クリアになりました！'
+                          : isEnglishCopy
+                            ? `Response saved! Clear ${questionnaireResult.remaining_embedded_count} more game challenge(s), then press the complete button below.`
+                            : `回答を保存しました！ゲーム課題をあと${questionnaireResult.remaining_embedded_count}個クリアすると下の完了ボタンが押せます。`}
+                      </p>
+                      <button
+                        type="button"
+                        className="btn btn-xs btn-outline"
+                        onClick={() => {
+                          setQuestionnaireAnswers({});
+                          setQuestionnaireResult(null);
+                        }}
+                      >
+                        {isEnglishCopy ? 'Submit another response' : '新しくもう一度回答する'}
+                      </button>
+                    </div>
+                  ) : null}
+
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-primary"
+                    disabled={questionnaireBusy}
+                    onClick={() => void handleSubmitQuestionnaire()}
+                  >
+                    {questionnaireBusy
+                      ? '…'
+                      : isEnglishCopy
+                        ? 'Submit questionnaire'
+                        : 'アンケートを送信する'}
+                  </button>
+                </div>
+              ) : null}
 
               {/* クイズ（最後にまとめて判定 + 正解数表示 + 全問正解でなくてもクリア可能） */}
               {questions.length > 0 ? (
@@ -765,6 +1244,12 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
                           <span className="text-xs font-bold text-emerald-300">
                             {isEnglishCopy ? 'Slide cleared!' : 'このスライドをクリアしました！'}
                           </span>
+                        ) : !quizResult.embedded_tasks_satisfied ? (
+                          <span className="text-xs font-bold text-amber-300">
+                            {isEnglishCopy
+                              ? `Clear ${quizResult.remaining_embedded_count} more game challenge(s), then press the complete button below.`
+                              : `ゲーム課題をあと${quizResult.remaining_embedded_count}個クリアすると下の完了ボタンが押せます。`}
+                          </span>
                         ) : null}
                       </div>
 
@@ -792,7 +1277,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
                           <button
                             type="button"
                             className="btn btn-sm btn-primary"
-                            disabled={quizBusy}
+                            disabled={quizBusy || !embeddedTasksSatisfied}
                             onClick={() => void handleMarkClearedAnyway()}
                           >
                             {quizBusy
@@ -819,23 +1304,45 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({ isEnglishCopy
                     </button>
                   )}
                 </div>
-              ) : !isCurrentCleared ? (
-                <div className="border-t border-slate-600 pt-4">
+              ) : null}
+
+              {/* 独立したスライド完了ボタン（ゲーム課題の必要数クリアで有効化） */}
+              {!isCurrentCleared &&
+              ((questions.length === 0 && questionnaireQuestions.length === 0) ||
+                (questionnaireQuestions.length > 0 &&
+                  (questionnaireResult !== null ||
+                    (detail.questionnaire_submission_count ?? 0) > 0) &&
+                  embeddedTotalCount > 0) ||
+                (questions.length > 0 && quizResult !== null && embeddedTotalCount > 0)) ? (
+                <div className="border-t border-slate-600 pt-4 space-y-2.5">
+                  {!embeddedTasksSatisfied ? (
+                    <p className="text-xs sm:text-sm text-amber-200 font-semibold">
+                      {isEnglishCopy
+                        ? `Clear ${remainingEmbeddedCount} more game challenge(s) above to enable the complete button.`
+                        : `上のゲーム課題をあと${remainingEmbeddedCount}個クリアすると完了ボタンが押せます。`}
+                    </p>
+                  ) : null}
+                  {completeError ? <p className="text-xs text-rose-300">{completeError}</p> : null}
                   <button
                     type="button"
-                    className="btn btn-sm btn-primary"
-                    disabled={quizBusy}
-                    onClick={() => void handleMarkClearedAnyway()}
+                    className={cn(
+                      'btn btn-sm font-bold',
+                      embeddedTasksSatisfied
+                        ? 'bg-emerald-600 hover:bg-emerald-500 border-0 text-white'
+                        : 'btn-disabled opacity-50 cursor-not-allowed',
+                    )}
+                    disabled={completeBusy || !embeddedTasksSatisfied}
+                    onClick={() => void handleCompleteSlide()}
                   >
-                    {quizBusy
+                    {completeBusy
                       ? '…'
                       : activeTaskId
                         ? isEnglishCopy
-                          ? 'Mark this day’s task complete'
-                          : 'この日の課題をクリアにする'
+                          ? 'Complete this day’s slide task'
+                          : 'この日のスライド課題を完了する'
                         : isEnglishCopy
-                          ? 'Mark slide cleared'
-                          : 'このスライドをクリアにする'}
+                          ? 'Complete this slide'
+                          : 'このスライドを完了する'}
                   </button>
                 </div>
               ) : null}

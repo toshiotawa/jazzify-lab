@@ -167,38 +167,12 @@ export const coachingPracticeSectionHeading = (
   return isEnglishCopy ? "This day's practice" : 'この日の練習';
 };
 
-export interface CoachingNextLaunchTaskInput {
-  readonly id: string;
-  readonly task_type: CoachingDayTaskType;
-  readonly is_completed: boolean;
-  readonly order_index: number;
-}
-
-export const coachingNextLaunchTask = <T extends CoachingNextLaunchTaskInput>(
-  tasks: readonly T[],
-): T | null => {
-  const sorted = [...tasks].sort((a, b) => a.order_index - b.order_index);
-  return (
-    sorted.find((task) => !task.is_completed && task.task_type !== 'text_report') ?? null
-  );
-};
-
 export const coachingTaskCompletionSummary = (
   tasks: readonly { readonly is_completed: boolean }[],
 ): CoachingTaskCompletionSummary => {
   const total = tasks.length;
   const completed = tasks.filter((task) => task.is_completed).length;
   return { completed, total };
-};
-
-export const coachingPrimaryLaunchLabel = (
-  taskType: CoachingDayTaskType,
-  isEnglishCopy: boolean,
-): string => {
-  if (taskType === 'slide') {
-    return isEnglishCopy ? 'Open slides' : 'スライドを開く';
-  }
-  return isEnglishCopy ? 'Start' : '始める';
 };
 
 export const coachingBlockNumberLabel = (cycleNumber: number, isEnglishCopy: boolean): string =>
@@ -233,6 +207,67 @@ export const coachingDayProgressLabel = (
   isEnglishCopy: boolean,
 ): string =>
   isEnglishCopy ? `Day ${dayNumber} of 14` : `${dayNumber}日目 / 全14日`;
+
+export const coachingPracticeNotePlaceholder = (isEnglishCopy: boolean): string =>
+  isEnglishCopy
+    ? "Share how today's practice felt and how the difficulty was (e.g., too easy or too hard)."
+    : '今日の感想や課題の難易度を教えてください。簡単すぎる/難しすぎるなどあれば教えてください。';
+
+export const coachingTaskDisplayTitle = (
+  task: {
+    readonly task_type: CoachingDayTaskType;
+    readonly title: string;
+    readonly title_en: string;
+    readonly slide_title?: string | null;
+    readonly slide_title_en?: string | null;
+  },
+  isEnglishCopy: boolean,
+): string => {
+  if (task.task_type === 'slide') {
+    const slideTitle = isEnglishCopy
+      ? task.slide_title_en || task.slide_title
+      : task.slide_title;
+    if (slideTitle && slideTitle.trim().length > 0) {
+      return slideTitle.trim();
+    }
+  }
+  return isEnglishCopy ? task.title_en || task.title : task.title;
+};
+
+export const coachingSlideAssignmentNotice = (input: {
+  readonly scheduledDate: string | null;
+  readonly slideAlreadyCleared: boolean;
+  readonly taskCompleted: boolean;
+  readonly isEnglishCopy: boolean;
+}): string => {
+  const md = input.scheduledDate ? formatCoachingShortMd(input.scheduledDate) : null;
+  if (input.taskCompleted) {
+    if (input.isEnglishCopy) {
+      return md
+        ? `Your ${md} assignment is complete.`
+        : 'This practice plan assignment is complete.';
+    }
+    return md ? `${md}分の課題はクリア済みです。` : 'この日の課題はクリア済みです。';
+  }
+  if (input.slideAlreadyCleared) {
+    if (input.isEnglishCopy) {
+      return md
+        ? `Please complete this again for your ${md} assignment.`
+        : 'Please complete this again for your practice plan assignment.';
+    }
+    return md
+      ? `${md}分の課題として、再度クリアしてください。`
+      : '練習プランの課題として、再度クリアしてください。';
+  }
+  if (input.isEnglishCopy) {
+    return md
+      ? `Complete this for your ${md} assignment.`
+      : 'Complete this for your practice plan assignment.';
+  }
+  return md
+    ? `${md}分の課題としてクリアしてください。`
+    : '練習プランの課題としてクリアしてください。';
+};
 
 export const coachingCompletionCountLabel = (
   summary: CoachingTaskCompletionSummary,

@@ -7,7 +7,12 @@ import UniformTypeIdentifiers
 
 struct CoachingMessagesView: View {
     @EnvironmentObject var appState: AppState
+    let onboardingReady: Bool
     @State private var messages: [CoachingMessageRow] = []
+
+    init(onboardingReady: Bool = true) {
+        self.onboardingReady = onboardingReady
+    }
     @State private var attachmentUrls: [UUID: URL] = [:]
     @State private var draft = ""
     @State private var sending = false
@@ -53,7 +58,8 @@ struct CoachingMessagesView: View {
             }
             .padding()
         }
-        .task(id: appState.profile?.id) {
+        .task(id: "\(appState.profile?.id.uuidString ?? "")-\(onboardingReady)") {
+            guard onboardingReady else { return }
             await bootstrapMessages()
         }
         .onChange(of: selectedPhoto) { item in
@@ -101,8 +107,16 @@ struct CoachingMessagesView: View {
 
     @ViewBuilder
     private func messageBubble(_ message: CoachingMessageRow) -> some View {
-        let isMine = message.senderId == appState.profile?.id
+        let isMine = message.senderRole == "student"
+        let senderLabel = message.senderRole == "ai"
+            ? (locale == .ja ? "AIコーチ" : "AI Coach")
+            : (locale == .ja ? "コーチ" : "Coach")
         VStack(alignment: isMine ? .trailing : .leading, spacing: 4) {
+            if !isMine {
+                Text(senderLabel)
+                    .font(.caption2.bold())
+                    .foregroundStyle(Color(hex: "c4b5fd"))
+            }
             if !message.body.isEmpty {
                 ExternalHttpsText(text: message.body)
                     .padding(10)
@@ -141,7 +155,7 @@ struct CoachingMessagesView: View {
 
     private func messageSentAt(_ raw: String) -> String? {
         guard let date = TrainingActivity.parseInternetDate(raw) else { return nil }
-        let timezone = TrainingActivity.resolveUserTimezone(profile: appState.profile)
+        let timezone = CoachingPlanLayout.resolveCoachingTimezone(profile: appState.profile)
         return TrainingActivity.formatLocalDateTime(date, timezone: timezone)
     }
 

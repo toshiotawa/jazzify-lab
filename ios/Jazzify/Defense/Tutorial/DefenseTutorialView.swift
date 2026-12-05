@@ -97,6 +97,7 @@ struct DefenseTutorialView: View {
     let lessonSongId: UUID?
     let clearConditions: LessonClearConditions?
     let coachingTaskId: UUID?
+    let coachingClearTarget: AssignmentClearTarget?
     let onExit: (Bool) -> Void
 
     @State private var session: DefenseTutorialSessionState
@@ -115,6 +116,7 @@ struct DefenseTutorialView: View {
         lessonSongId: UUID? = nil,
         clearConditions: LessonClearConditions? = nil,
         coachingTaskId: UUID? = nil,
+        coachingClearTarget: AssignmentClearTarget? = nil,
         onExit: @escaping (Bool) -> Void
     ) {
         self.playMapNodeId = playMapNodeId
@@ -122,6 +124,7 @@ struct DefenseTutorialView: View {
         self.lessonSongId = lessonSongId
         self.clearConditions = clearConditions
         self.coachingTaskId = coachingTaskId
+        self.coachingClearTarget = coachingClearTarget
         self.onExit = onExit
         let instrumentId = NotationInstrumentPreferences.loadInstrumentId()
         let preset = NotationInstrumentCatalog.preset(for: instrumentId)
@@ -282,9 +285,9 @@ struct DefenseTutorialView: View {
             if session.clearModalVisible {
                 DefenseTutorialClearModalView(
                     isEnglishCopy: isEnglishCopy,
-                    fromLesson: lessonId != nil && coachingTaskId == nil,
-                    fromCoaching: coachingTaskId != nil,
-                    fromPlayMap: playMapNodeId != nil && lessonId == nil && coachingTaskId == nil,
+                    fromLesson: lessonId != nil && coachingTaskId == nil && coachingClearTarget == nil,
+                    fromCoaching: coachingTaskId != nil || coachingClearTarget != nil,
+                    fromPlayMap: playMapNodeId != nil && lessonId == nil && coachingTaskId == nil && coachingClearTarget == nil,
                     saveStatus: saveStatus,
                     onDone: { Task { await finishExit() } },
                     onKeepAdjusting: handleKeepAdjusting
@@ -400,7 +403,17 @@ struct DefenseTutorialView: View {
                 return false
             }
         }
-        if let coachingTaskId {
+        if let coachingClearTarget {
+            do {
+                try await SupabaseService.shared.recordAssignmentProgress(
+                    target: coachingClearTarget,
+                    rank: "S",
+                    clearConditions: clearConditions
+                )
+            } catch {
+                return false
+            }
+        } else if let coachingTaskId {
             do {
                 try await SupabaseService.shared.recordCoachingDayTaskClear(taskId: coachingTaskId, rank: "S")
             } catch {

@@ -1,8 +1,10 @@
 import {
+  coachingAdjacentDays,
   coachingDayAccessState,
   coachingDefaultFocusDayId,
   coachingShowsRestUntilTomorrow,
   coachingSlideStatus,
+  resolveCoachingUserTimezone,
 } from '@/utils/coachingProgression';
 
 describe('coachingDayAccessState', () => {
@@ -114,5 +116,82 @@ describe('coachingSlideStatus', () => {
       { slideId: 's2', orderIndex: 2, isCleared: false },
     ];
     expect(coachingSlideStatus(clearedFirst[1], clearedFirst, 5)).toBe('unlocked');
+  });
+
+  it('keeps slide #50 locked in slide tab when #49 is uncleared, but allows review once cleared', () => {
+    const uncleared50 = [
+      { slideId: 's1', orderIndex: 1, isCleared: false },
+      { slideId: 's49', orderIndex: 49, isCleared: false },
+      { slideId: 's50', orderIndex: 50, isCleared: false, isDirectlyUnlocked: true },
+    ];
+    expect(coachingSlideStatus(uncleared50[2], uncleared50, 0)).toBe('locked');
+
+    const cleared50 = [
+      { slideId: 's1', orderIndex: 1, isCleared: false },
+      { slideId: 's49', orderIndex: 49, isCleared: false },
+      { slideId: 's50', orderIndex: 50, isCleared: true, isDirectlyUnlocked: true },
+    ];
+    expect(coachingSlideStatus(cleared50[2], cleared50, 0)).toBe('cleared');
+    expect(coachingSlideStatus(cleared50[1], cleared50, 0)).toBe('locked');
+  });
+
+  it('keeps slide #4 locked in slide tab even when unlocked up to 5 until #3 is cleared, and allows reviewing #4 once cleared via task', () => {
+    const beforeClear = [
+      { slideId: 's1', orderIndex: 1, isCleared: false },
+      { slideId: 's2', orderIndex: 2, isCleared: false },
+      { slideId: 's3', orderIndex: 3, isCleared: false },
+      { slideId: 's4', orderIndex: 4, isCleared: false },
+      { slideId: 's5', orderIndex: 5, isCleared: false },
+    ];
+    expect(coachingSlideStatus(beforeClear[0], beforeClear, 5)).toBe('unlocked');
+    expect(coachingSlideStatus(beforeClear[3], beforeClear, 5)).toBe('locked');
+
+    const afterTaskClear4 = [
+      { slideId: 's1', orderIndex: 1, isCleared: false },
+      { slideId: 's2', orderIndex: 2, isCleared: false },
+      { slideId: 's3', orderIndex: 3, isCleared: false },
+      { slideId: 's4', orderIndex: 4, isCleared: true },
+      { slideId: 's5', orderIndex: 5, isCleared: false },
+    ];
+    expect(coachingSlideStatus(afterTaskClear4[3], afterTaskClear4, 5)).toBe('cleared');
+    expect(coachingSlideStatus(afterTaskClear4[2], afterTaskClear4, 5)).toBe('locked');
+  });
+
+  it('unlocks onboarding questionnaire slide by default', () => {
+    const onboarding = [
+      { slideId: 'q1', orderIndex: 1, isCleared: false, isOnboardingDefault: true },
+    ];
+    expect(coachingSlideStatus(onboarding[0], onboarding, 0)).toBe('unlocked');
+  });
+});
+
+describe('coachingAdjacentDays', () => {
+  it('allows moving to past days and blocks future days', () => {
+    const entries = [
+      { id: 'd1', cycleId: 'c1', cycleNumber: 1, dayNumber: 1, scheduledDate: '2026-12-03', isCompleted: true },
+      { id: 'd2', cycleId: 'c1', cycleNumber: 1, dayNumber: 2, scheduledDate: '2026-12-04', isCompleted: true },
+      { id: 'd3', cycleId: 'c1', cycleNumber: 1, dayNumber: 3, scheduledDate: '2026-12-05', isCompleted: false },
+    ];
+    const adj = coachingAdjacentDays(entries, 'd2', '2026-12-04');
+    expect(adj.prev).toEqual({ id: 'd1', dayNumber: 1, scheduledDate: '2026-12-03', locked: false });
+    expect(adj.next).toEqual({ id: 'd3', dayNumber: 3, scheduledDate: '2026-12-05', locked: true });
+  });
+
+  it('allows moving to next unlocked day when date has arrived', () => {
+    const entries = [
+      { id: 'd1', cycleId: 'c1', cycleNumber: 1, dayNumber: 1, scheduledDate: '2026-12-03', isCompleted: true },
+      { id: 'd2', cycleId: 'c1', cycleNumber: 1, dayNumber: 2, scheduledDate: '2026-12-04', isCompleted: false },
+    ];
+    const adj = coachingAdjacentDays(entries, 'd1', '2026-12-05');
+    expect(adj.prev).toBeNull();
+    expect(adj.next).toEqual({ id: 'd2', dayNumber: 2, scheduledDate: '2026-12-04', locked: false });
+  });
+});
+
+describe('resolveCoachingUserTimezone', () => {
+  it('prefers explicit profile timezone', () => {
+    expect(resolveCoachingUserTimezone({ timezone: 'America/Los_Angeles', country: 'JP' })).toBe(
+      'America/Los_Angeles',
+    );
   });
 });

@@ -22,6 +22,7 @@ struct CoachingRootView: View {
     @State private var tab: CoachingHubTab = .today
     @State private var slideDeepLink: CoachingSlideDeepLink?
     @State private var slideAudience = "admins_only"
+    @State private var onboardingReady = false
 
     private var locale: AppLocale { appState.locale }
     private var slidesVisible: Bool {
@@ -40,31 +41,46 @@ struct CoachingRootView: View {
             Group {
                 switch tab {
                 case .today:
-                    CoachingTodayView(onOpenSlide: { link in
-                        guard slidesVisible else { return }
-                        slideDeepLink = link
-                        tab = .slides
-                    })
+                    CoachingTodayView(
+                        onboardingReady: onboardingReady,
+                        onOpenSlide: { link in
+                            slideDeepLink = link
+                            tab = .slides
+                        }
+                    )
                 case .slides:
-                    if slidesVisible {
-                        CoachingSlidesView(deepLink: $slideDeepLink)
-                    } else {
-                        Color.clear
-                    }
+                    CoachingSlidesView(
+                        deepLink: $slideDeepLink,
+                        onReturnToPlan: {
+                            tab = .today
+                        }
+                    )
                 case .messages:
-                    CoachingMessagesView()
+                    CoachingMessagesView(onboardingReady: onboardingReady)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(Color(hex: "0f172a").ignoresSafeArea())
         .task {
-            if let audience = try? await SupabaseService.shared.fetchCoachingSlideCatalogAudience() {
+            if let userId = appState.profile?.id {
+                let currentTz = appState.profile?.timezone?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                if currentTz.isEmpty {
+                    let deviceTz = TrainingActivity.detectDeviceTimezone()
+                    if !deviceTz.isEmpty {
+                        try? await SupabaseService.shared.updateProfileTimezone(userId: userId, timezone: deviceTz)
+                    }
+                }
+            }
+            async let audienceTask = try? SupabaseService.shared.fetchCoachingSlideCatalogAudience()
+            await SupabaseService.shared.ensureCoachingOnboarding()
+            if let audience = await audienceTask {
                 slideAudience = audience
             }
+            onboardingReady = true
         }
         .onChange(of: slidesVisible) { visible in
-            if !visible && tab == .slides {
+            if !visible && tab == .slides && slideDeepLink == nil {
                 tab = .today
             }
         }

@@ -1,22 +1,33 @@
 import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { FaCalendarAlt, FaCheck, FaChevronDown, FaChevronRight, FaTimes } from 'react-icons/fa';
+import {
+  FaCalendarAlt,
+  FaCheck,
+  FaChevronDown,
+  FaChevronLeft,
+  FaChevronRight,
+  FaLock,
+  FaTimes,
+} from 'react-icons/fa';
 import type { CoachingCycle, CoachingDay, CoachingDayTask } from '@/platform/supabaseCoachingHub';
 import {
   coachingBlockDayDate,
   coachingBlockNumberLabel,
   coachingCompletionCountLabel,
   coachingDayProgressLabel,
-  coachingNextLaunchTask,
+  coachingPracticeNotePlaceholder,
   coachingPracticeSectionHeading,
-  coachingPrimaryLaunchLabel,
   coachingTaskCompletionSummary,
+  coachingTaskDisplayTitle,
   formatCoachingBlockDateRange,
   formatCoachingDayHeadingDate,
+  formatCoachingShortMd,
 } from '@/utils/coachingPlanLayout';
 import {
+  coachingAdjacentDays,
   coachingDayAccessState,
   coachingShowsRestUntilTomorrow,
+  type CoachingDayNavigationEntry,
   type CoachingDayProgressInput,
 } from '@/utils/coachingProgression';
 import { coachingTaskTypeLabel } from '@/utils/coachingTaskLaunch';
@@ -111,8 +122,20 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
     );
   }, [selectedDay, selectedCycleProgress, userTodayIso]);
 
+  const adjacentDays = useMemo(() => {
+    const cycleNumberById = new Map(cycles.map((cycle) => [cycle.id, cycle.cycle_number]));
+    const entries: CoachingDayNavigationEntry[] = allDays.map((day) => ({
+      id: day.id,
+      cycleId: day.cycle_id,
+      cycleNumber: cycleNumberById.get(day.cycle_id) ?? 0,
+      dayNumber: day.day_number,
+      scheduledDate: day.scheduled_date,
+      isCompleted: day.is_completed,
+    }));
+    return coachingAdjacentDays(entries, selectedDayId, userTodayIso);
+  }, [allDays, cycles, selectedDayId, userTodayIso]);
+
   const completion = useMemo(() => coachingTaskCompletionSummary(tasks), [tasks]);
-  const nextTask = useMemo(() => coachingNextLaunchTask(tasks), [tasks]);
   const isViewingCurrentLesson =
     selectedDay !== null && selectedDay.id === currentLessonDayId;
 
@@ -202,33 +225,19 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
 
         {reportError ? <p className="text-xs text-rose-300">{reportError}</p> : null}
 
-        {nextTask && !selectedDayLocked ? (
-          <NextTaskCard
-            task={nextTask}
-            isEnglishCopy={isEnglishCopy}
-            onLaunch={() => onLaunchTask(nextTask)}
-          />
-        ) : null}
-
         <ul className="space-y-2">
           {sortedTasks.map((task) => {
-            const isNext = nextTask?.id === task.id;
             const isTextReport = task.task_type === 'text_report';
-            const taskTitle = isEnglishCopy ? task.title_en || task.title : task.title;
+            const taskTitle = coachingTaskDisplayTitle(task, isEnglishCopy);
             const taskDescription = isEnglishCopy
               ? task.description_en || task.description
               : task.description;
-
-            if (isNext) {
-              return null;
-            }
 
             if (isTextReport) {
               return (
                 <li key={task.id}>
                   <TextReportRow
                     task={task}
-                    taskTitle={taskTitle}
                     isEnglishCopy={isEnglishCopy}
                     reportDraft={reportDrafts[task.id] ?? ''}
                     reportBusy={reportBusyId === task.id}
@@ -239,37 +248,64 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
               );
             }
 
+            const typeLabel = coachingTaskTypeLabel(task.task_type, isEnglishCopy);
+            const actionLabel = task.is_completed
+              ? isEnglishCopy
+                ? 'Review'
+                : '復習'
+              : task.task_type === 'slide'
+                ? isEnglishCopy
+                  ? 'Open'
+                  : '開く'
+                : isEnglishCopy
+                  ? 'Start'
+                  : '始める';
+
             return (
-              <li
-                key={task.id}
-                className={cn(
-                  'flex items-center gap-3 rounded-lg border border-slate-700/80 bg-slate-900/40 px-3 py-2.5',
-                  task.is_completed && 'opacity-90',
-                )}
-              >
-                {task.is_completed ? (
-                  <FaCheck className="text-emerald-400 shrink-0 text-sm" aria-hidden />
-                ) : (
-                  <span className="w-3.5 shrink-0" aria-hidden />
-                )}
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-100">{taskTitle}</p>
-                  {!task.is_completed && taskDescription ? (
-                    <p className="text-xs text-gray-400 mt-0.5 line-clamp-2">
-                      <LinkedText text={taskDescription} />
-                    </p>
+              <li key={task.id}>
+                <button
+                  type="button"
+                  disabled={selectedDayLocked}
+                  onClick={() => onLaunchTask(task)}
+                  className={cn(
+                    'w-full text-left flex items-center gap-3 rounded-lg border px-3 py-2.5 transition-colors',
+                    task.is_completed
+                      ? 'border-slate-700/80 bg-slate-900/40 hover:border-slate-600 opacity-90'
+                      : 'border-slate-600/90 bg-slate-900/60 hover:border-violet-400/70 hover:bg-slate-900',
+                    selectedDayLocked && 'opacity-50 cursor-not-allowed',
+                  )}
+                >
+                  {task.is_completed ? (
+                    <FaCheck className="text-emerald-400 shrink-0 text-sm" aria-hidden />
+                  ) : (
+                    <span
+                      className="w-3.5 h-3.5 rounded-full border border-violet-400/80 shrink-0"
+                      aria-hidden
+                    />
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="text-sm font-medium text-gray-100">{taskTitle}</p>
+                      <span className="text-[11px] text-gray-400">{typeLabel}</span>
+                    </div>
+                    {!task.is_completed && taskDescription ? (
+                      <p className="text-xs text-gray-400 mt-0.5 line-clamp-2">
+                        <LinkedText text={taskDescription} />
+                      </p>
+                    ) : null}
+                  </div>
+                  {!selectedDayLocked ? (
+                    <span
+                      className={cn(
+                        'text-xs shrink-0 flex items-center gap-0.5 font-semibold',
+                        task.is_completed ? 'text-gray-400' : 'text-violet-300',
+                      )}
+                    >
+                      {actionLabel}
+                      <FaChevronRight className="text-[10px]" aria-hidden />
+                    </span>
                   ) : null}
-                </div>
-                {task.is_completed && !selectedDayLocked ? (
-                  <button
-                    type="button"
-                    className="text-xs text-gray-400 hover:text-gray-200 shrink-0 flex items-center gap-0.5"
-                    onClick={() => onLaunchTask(task)}
-                  >
-                    {isEnglishCopy ? 'Review' : '復習'}
-                    <FaChevronRight className="text-[10px]" aria-hidden />
-                  </button>
-                ) : null}
+                </button>
               </li>
             );
           })}
@@ -282,8 +318,8 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
         ) ? (
           <p className="text-sm text-gray-300">
             {isEnglishCopy
-              ? 'That is all for today. The next day opens tomorrow.'
-              : '今日はここまで。続きは明日開放されます。'}
+              ? 'That is all for today. The next day unlocks at 0:00 in your timezone.'
+              : '今日はここまで。続きはあなたのタイムゾーンの0:00に開放されます。'}
           </p>
         ) : null}
 
@@ -303,6 +339,75 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
                 : 'この日を強制クリア'}
           </button>
         ) : null}
+
+        {/* 前の日 / 次の日 移動UI（未来の日・ロック日には移動不可） */}
+        {(() => {
+          const prevDay = adjacentDays.prev && !adjacentDays.prev.locked ? adjacentDays.prev : null;
+          const nextDay = adjacentDays.next && !adjacentDays.next.locked ? adjacentDays.next : null;
+          return (
+            <div className="flex items-center justify-between gap-2 border-t border-slate-700/80 pt-3">
+              {prevDay ? (
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline border-slate-600 text-gray-200 hover:bg-slate-700 gap-1"
+                  onClick={() => onSelectDay(prevDay.id)}
+                >
+                  <FaChevronLeft className="text-[11px]" aria-hidden />
+                  <span>
+                    {isEnglishCopy
+                      ? `Prev day (${formatCoachingShortMd(prevDay.scheduledDate)})`
+                      : `前の日（${formatCoachingShortMd(prevDay.scheduledDate)}）`}
+                  </span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  className="btn btn-sm btn-outline border-slate-700/60 text-gray-500 opacity-45 gap-1 cursor-not-allowed"
+                >
+                  <FaChevronLeft className="text-[11px]" aria-hidden />
+                  <span>{isEnglishCopy ? 'Prev day' : '前の日'}</span>
+                </button>
+              )}
+
+              {nextDay ? (
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline border-slate-600 text-gray-200 hover:bg-slate-700 gap-1"
+                  onClick={() => onSelectDay(nextDay.id)}
+                >
+                  <span>
+                    {isEnglishCopy
+                      ? `Next day (${formatCoachingShortMd(nextDay.scheduledDate)})`
+                      : `次の日（${formatCoachingShortMd(nextDay.scheduledDate)}）`}
+                  </span>
+                  <FaChevronRight className="text-[11px]" aria-hidden />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  className="btn btn-sm btn-outline border-slate-700/60 text-gray-500 opacity-45 gap-1 cursor-not-allowed"
+                >
+                  <span>
+                    {adjacentDays.next
+                      ? isEnglishCopy
+                        ? `Next day (${formatCoachingShortMd(adjacentDays.next.scheduledDate)})`
+                        : `次の日（${formatCoachingShortMd(adjacentDays.next.scheduledDate)}）`
+                      : isEnglishCopy
+                        ? 'Next day'
+                        : '次の日'}
+                  </span>
+                  {adjacentDays.next?.locked ? (
+                    <FaLock className="text-[10px]" aria-hidden />
+                  ) : (
+                    <FaChevronRight className="text-[11px]" aria-hidden />
+                  )}
+                </button>
+              )}
+            </div>
+          );
+        })()}
       </div>
     );
   };
@@ -401,61 +506,27 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
           </div>
           <div className="rounded-xl border border-slate-700 bg-slate-800/80 p-4">{renderDayContent()}</div>
         </div>
+
+        <p className="text-xs text-gray-400 leading-relaxed px-1">
+          {isEnglishCopy
+            ? 'Note: Daily assignments only count as cleared when opened from this Practice plan tab (playing directly from the Slides tab or main menu will not mark the daily task as complete).'
+            : '※ 練習プランの課題は、この「練習プラン」タブの各課題から開いてプレイしないとクリア扱いになりません（スライドタブや通常メニューから直接プレイした場合は反映されません）。'}
+        </p>
       </div>
       {scheduleSheet}
     </>
   );
 };
 
-const NextTaskCard: React.FC<{
-  readonly task: CoachingDayTask;
-  readonly isEnglishCopy: boolean;
-  readonly onLaunch: () => void;
-}> = ({ task, isEnglishCopy, onLaunch }) => {
-  const taskTitle = isEnglishCopy ? task.title_en || task.title : task.title;
-  const taskDescription = isEnglishCopy
-    ? task.description_en || task.description
-    : task.description;
-  const typeLabel = coachingTaskTypeLabel(task.task_type, isEnglishCopy);
-
-  return (
-    <div className="rounded-xl border border-violet-500/35 bg-slate-900/60 p-4 space-y-3">
-      <p className="text-xs font-semibold text-violet-300">
-        {isEnglishCopy ? 'Next task' : '次の課題'}
-        <span className="text-gray-500 font-normal"> | </span>
-        {typeLabel}
-      </p>
-      <h4 className="text-lg font-bold leading-snug">{taskTitle}</h4>
-      {taskDescription ? (
-        <p className="text-sm text-gray-300 whitespace-pre-line">
-          <LinkedText text={taskDescription} />
-        </p>
-      ) : null}
-      <button
-        type="button"
-        className="btn w-full border-0 bg-violet-600 hover:bg-violet-500 text-white font-bold"
-        onClick={onLaunch}
-      >
-        {coachingPrimaryLaunchLabel(task.task_type, isEnglishCopy)}
-        <span className="ml-1" aria-hidden>
-          →
-        </span>
-      </button>
-    </div>
-  );
-};
-
 const TextReportRow: React.FC<{
   readonly task: CoachingDayTask;
-  readonly taskTitle: string;
   readonly isEnglishCopy: boolean;
   readonly reportDraft: string;
   readonly reportBusy: boolean;
   readonly onDraftChange: (value: string) => void;
   readonly onSubmit: () => void;
-}> = ({ task, taskTitle, isEnglishCopy, reportDraft, reportBusy, onDraftChange, onSubmit }) => {
-  const label =
-    isEnglishCopy ? "Today's practice note" : '今日の練習メモ';
+}> = ({ task, isEnglishCopy, reportDraft, reportBusy, onDraftChange, onSubmit }) => {
+  const label = isEnglishCopy ? "Today's practice note" : '今日の練習メモ';
 
   if (task.is_completed) {
     return (
@@ -483,21 +554,14 @@ const TextReportRow: React.FC<{
     <div className="rounded-lg border border-slate-700/80 bg-slate-900/40 p-3 space-y-2">
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-medium text-gray-200">{label}</span>
-        <span className="text-xs text-gray-500">{isEnglishCopy ? 'Optional' : '未入力'}</span>
+        <span className="text-xs text-gray-500">{isEnglishCopy ? 'Optional note' : '未入力'}</span>
       </div>
-      {!taskTitle ? null : (
-        <p className="text-xs text-gray-400">{taskTitle}</p>
-      )}
       <textarea
-        rows={2}
+        rows={3}
         value={reportDraft}
         onChange={(event) => onDraftChange(event.target.value)}
-        placeholder={
-          isEnglishCopy
-            ? 'Optional practice note…'
-            : '練習メモ（任意：テンポや気づきなど）…'
-        }
-        className="textarea textarea-bordered textarea-sm w-full bg-slate-950/70 text-sm"
+        placeholder={coachingPracticeNotePlaceholder(isEnglishCopy)}
+        className="textarea textarea-bordered textarea-sm w-full bg-slate-950/70 text-sm placeholder:text-gray-500/80"
       />
       <button
         type="button"
@@ -508,7 +572,7 @@ const TextReportRow: React.FC<{
         {reportBusy
           ? '…'
           : isEnglishCopy
-            ? 'Save note'
+            ? 'Submit note'
             : '完了報告する'}
       </button>
     </div>

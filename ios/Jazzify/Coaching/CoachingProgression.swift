@@ -23,6 +23,22 @@ struct CoachingSlideProgressInput: Equatable {
     let slideId: UUID
     let orderIndex: Int
     let isCleared: Bool
+    let isDirectlyUnlocked: Bool
+    let isOnboardingDefault: Bool
+
+    init(
+        slideId: UUID,
+        orderIndex: Int,
+        isCleared: Bool,
+        isDirectlyUnlocked: Bool = false,
+        isOnboardingDefault: Bool = false
+    ) {
+        self.slideId = slideId
+        self.orderIndex = orderIndex
+        self.isCleared = isCleared
+        self.isDirectlyUnlocked = isDirectlyUnlocked
+        self.isOnboardingDefault = isOnboardingDefault
+    }
 }
 
 enum CoachingProgression {
@@ -83,8 +99,9 @@ enum CoachingProgression {
         isAdmin: Bool = false
     ) -> CoachingSlideStatus {
         if slide.isCleared { return .cleared }
-        if isAdmin { return .unlocked }
-        if maxUnlockedOrder <= 0 || slide.orderIndex > maxUnlockedOrder { return .locked }
+        if isAdmin || slide.isOnboardingDefault { return .unlocked }
+        let withinOrderLimit = maxUnlockedOrder > 0 && slide.orderIndex <= maxUnlockedOrder
+        if !withinOrderLimit && !slide.isDirectlyUnlocked { return .locked }
         if slide.orderIndex > 1 {
             let previous = slides.first(where: { $0.orderIndex == slide.orderIndex - 1 })
             if previous?.isCleared != true { return .locked }
@@ -226,5 +243,143 @@ enum CoachingPlanLayout {
 
     static func todayDayId(days: [CoachingDayProgressInput], userTodayIso: String) -> UUID? {
         days.first(where: { $0.scheduledDate == userTodayIso })?.id
+    }
+
+    static func resolveCoachingTimezone(profile: Profile?) -> String {
+        if let tz = profile?.timezone?.trimmingCharacters(in: .whitespacesAndNewlines), !tz.isEmpty {
+            return tz
+        }
+        let deviceTz = TrainingActivity.detectDeviceTimezone().trimmingCharacters(in: .whitespacesAndNewlines)
+        if !deviceTz.isEmpty {
+            return deviceTz
+        }
+        return TrainingActivity.countryToTimezone(profile?.country) ?? "UTC"
+    }
+
+    static func practiceNotePlaceholder(locale: AppLocale) -> String {
+        if locale == .en {
+            return "Share how today's practice felt and how the difficulty was (e.g., too easy or too hard)."
+        }
+        return "今日の感想や課題の難易度を教えてください。簡単すぎる/難しすぎるなどあれば教えてください。"
+    }
+
+    static func taskDisplayTitle(_ task: CoachingDayTaskRow, locale: AppLocale) -> String {
+        if task.taskType == "slide" {
+            let slideTitle: String? = locale == .en
+                ? ((task.slideTitleEn?.isEmpty == false) ? task.slideTitleEn : task.slideTitle)
+                : task.slideTitle
+            if let trimmed = slideTitle?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty {
+                return trimmed
+            }
+        }
+        return locale == .en && !task.titleEn.isEmpty ? task.titleEn : task.title
+    }
+
+    static func slideAssignmentNotice(
+        scheduledDate: String?,
+        slideAlreadyCleared: Bool,
+        taskCompleted: Bool,
+        locale: AppLocale
+    ) -> String {
+        let md: String? = scheduledDate.flatMap { iso -> String? in
+            let parts = iso.split(separator: "-")
+            guard parts.count >= 3, let m = Int(parts[1]), let d = Int(parts[2]) else { return nil }
+            return "\(m)/\(d)"
+        }
+        if taskCompleted {
+            if locale == .en {
+                return md.map { "Your \($0) assignment is complete." } ?? "This practice plan assignment is complete."
+            }
+            return md.map { "\($0)分の課題はクリア済みです。" } ?? "この日の課題はクリア済みです。"
+        }
+        if slideAlreadyCleared {
+            if locale == .en {
+                return md.map { "Please complete this again for your \($0) assignment." }
+                    ?? "Please complete this again for your practice plan assignment."
+            }
+            return md.map { "\($0)分の課題として、再度クリアしてください。" }
+                ?? "練習プランの課題として、再度クリアしてください。"
+        }
+        if locale == .en {
+            return md.map { "Complete this for your \($0) assignment." }
+                ?? "Complete this for your practice plan assignment."
+        }
+        return md.map { "\($0)分の課題としてクリアしてください。" }
+            ?? "練習プランの課題としてクリアしてください。"
+    }
+}
+
+struct CoachingDayNavigationEntry: Equatable {
+    let id: UUID
+    let cycleId: UUID
+    let cycleNumber: Int
+    let dayNumber: Int
+    let scheduledDate: String
+    let isCompleted: Bool
+}
+
+struct CoachingAdjacentDayTarget: Equatable {
+    let id: UUID
+    let dayNumber: Int
+    let scheduledDate: String
+    let locked: Bool
+}
+
+struct CoachingAdjacentDaysResult: Equatable {
+    let prev: CoachingAdjacentDayTarget?
+    let next: CoachingAdjacentDayTarget?
+}
+
+extension CoachingProgression {
+    static func adjacentDays(
+        entries: [CoachingDayNavigationEntry],
+        selectedDayId: UUID?,
+        userTodayIso: String
+    ) -> CoachingAdjacentDaysResult {
+        guard let selectedDayId, !entries.isEmpty else {
+            return CoachingAdjacentDaysResult(prev: nil, next: nil)
+        }
+        let ordered = entries.sorted { lhs, rhs in
+            if lhs.cycleNumber != rhs.cycleNumber {
+                return lhs.cycleNumber < rhs.cycleNumber
+            }
+            return lhs.dayNumber < rhs.dayNumber
+        }
+        guard let index = ordered.firstIndex(where: { $0.id == selectedDayId }) else {
+            return CoachingAdjacentDaysResult(prev: nil, next: nil)
+        }
+        let grouped = Dictionary(grouping: ordered, by: \.cycleId)
+
+        func makeTarget(_ entry: CoachingDayNavigationEntry?) -> CoachingAdjacentDayTarget? {
+            guard let entry else { return nil }
+            let cycleDays = (grouped[entry.cycleId] ?? []).map {
+                CoachingDayProgressInput(
+                    id: $0.id,
+                    dayNumber: $0.dayNumber,
+                    scheduledDate: $0.scheduledDate,
+                    isCompleted: $0.isCompleted
+                )
+            }
+            let input = CoachingDayProgressInput(
+                id: entry.id,
+                dayNumber: entry.dayNumber,
+                scheduledDate: entry.scheduledDate,
+                isCompleted: entry.isCompleted
+            )
+            let state = dayAccessState(day: input, days: cycleDays, userTodayIso: userTodayIso)
+            return CoachingAdjacentDayTarget(
+                id: entry.id,
+                dayNumber: entry.dayNumber,
+                scheduledDate: entry.scheduledDate,
+                locked: state == .locked
+            )
+        }
+
+        let prevEntry = index > 0 ? ordered[index - 1] : nil
+        let nextEntry = index + 1 < ordered.count ? ordered[index + 1] : nil
+        return CoachingAdjacentDaysResult(
+            prev: makeTarget(prevEntry),
+            next: makeTarget(nextEntry)
+        )
     }
 }

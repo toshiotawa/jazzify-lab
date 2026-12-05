@@ -214,4 +214,63 @@ final class CoachingProgressionTests: XCTestCase {
         XCTAssertEqual(note?.fromDayNumber, 3)
         XCTAssertEqual(note?.nextReleaseDate, "2026-12-05")
     }
+
+    func testDirectUnlockSlide50RemainsLockedUntilClearedThenReviewable() {
+        let beforeClear = [
+            CoachingSlideProgressInput(slideId: UUID(), orderIndex: 49, isCleared: false),
+            CoachingSlideProgressInput(slideId: UUID(), orderIndex: 50, isCleared: false, isDirectlyUnlocked: true),
+        ]
+        XCTAssertEqual(
+            CoachingProgression.slideStatus(slide: beforeClear[1], slides: beforeClear, maxUnlockedOrder: 0),
+            .locked
+        )
+
+        let afterClear = [
+            CoachingSlideProgressInput(slideId: UUID(), orderIndex: 49, isCleared: false),
+            CoachingSlideProgressInput(slideId: UUID(), orderIndex: 50, isCleared: true, isDirectlyUnlocked: true),
+        ]
+        XCTAssertEqual(
+            CoachingProgression.slideStatus(slide: afterClear[1], slides: afterClear, maxUnlockedOrder: 0),
+            .cleared
+        )
+        XCTAssertEqual(
+            CoachingProgression.slideStatus(slide: afterClear[0], slides: afterClear, maxUnlockedOrder: 0),
+            .locked
+        )
+    }
+
+    func testAdjacentDaysBlocksFutureDayAndAllowsPastDay() {
+        let cycleId = UUID()
+        let d1 = UUID()
+        let d2 = UUID()
+        let d3 = UUID()
+        let entries = [
+            CoachingDayNavigationEntry(id: d1, cycleId: cycleId, cycleNumber: 1, dayNumber: 1, scheduledDate: "2026-12-03", isCompleted: true),
+            CoachingDayNavigationEntry(id: d2, cycleId: cycleId, cycleNumber: 1, dayNumber: 2, scheduledDate: "2026-12-04", isCompleted: true),
+            CoachingDayNavigationEntry(id: d3, cycleId: cycleId, cycleNumber: 1, dayNumber: 3, scheduledDate: "2026-12-05", isCompleted: false),
+        ]
+        let adj = CoachingProgression.adjacentDays(entries: entries, selectedDayId: d2, userTodayIso: "2026-12-04")
+        XCTAssertEqual(adj.prev?.id, d1)
+        XCTAssertEqual(adj.prev?.locked, false)
+        XCTAssertEqual(adj.next?.id, d3)
+        XCTAssertEqual(adj.next?.locked, true)
+    }
+
+    func testSlideAssignmentNoticeDistinguishesRepeatAndFirstTime() {
+        let repeatJa = CoachingPlanLayout.slideAssignmentNotice(
+            scheduledDate: "2026-12-04",
+            slideAlreadyCleared: true,
+            taskCompleted: false,
+            locale: .ja
+        )
+        XCTAssertEqual(repeatJa, "12/4分の課題として、再度クリアしてください。")
+
+        let firstJa = CoachingPlanLayout.slideAssignmentNotice(
+            scheduledDate: "2026-12-04",
+            slideAlreadyCleared: false,
+            taskCompleted: false,
+            locale: .ja
+        )
+        XCTAssertEqual(firstJa, "12/4分の課題としてクリアしてください。")
+    }
 }

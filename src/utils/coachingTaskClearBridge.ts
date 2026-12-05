@@ -1,6 +1,14 @@
-import { recordCoachingDayTaskClear } from '@/platform/supabaseCoachingHub';
+import {
+  recordCoachingDayTaskClear,
+  recordCoachingSlideEmbeddedTaskClear,
+} from '@/platform/supabaseCoachingHub';
 import { getAppRouteSearchParams } from '@/utils/appPaths';
-import { coachingReturnHash, isCoachingTaskReturn } from '@/utils/coachingTaskLaunch';
+import {
+  coachingReturnHash,
+  isCoachingTaskReturn,
+  resolveCoachingSlideEmbeddedReturn,
+  type CoachingSlideEmbeddedReturnContext,
+} from '@/utils/coachingTaskLaunch';
 
 export const resolveCoachingTaskIdFromLocation = (): string | null => {
   if (typeof window === 'undefined') {
@@ -9,7 +17,29 @@ export const resolveCoachingTaskIdFromLocation = (): string | null => {
   return isCoachingTaskReturn(window.location.search, window.location.hash);
 };
 
+export const resolveCoachingSlideEmbeddedFromLocation =
+  (): CoachingSlideEmbeddedReturnContext | null => {
+    if (typeof window === 'undefined') {
+      return null;
+    }
+    return resolveCoachingSlideEmbeddedReturn(window.location.search, window.location.hash);
+  };
+
+export const isCoachingGameplayContext = (): boolean =>
+  resolveCoachingSlideEmbeddedFromLocation() !== null ||
+  resolveCoachingTaskIdFromLocation() !== null;
+
 export const reportCoachingTaskClearIfNeeded = async (rank: string): Promise<boolean> => {
+  const embedded = resolveCoachingSlideEmbeddedFromLocation();
+  if (embedded) {
+    await recordCoachingSlideEmbeddedTaskClear(
+      embedded.slideId,
+      embedded.blockId,
+      embedded.coachingTaskId,
+      rank,
+    );
+    return true;
+  }
   const taskId = resolveCoachingTaskIdFromLocation();
   if (!taskId) {
     return false;
@@ -19,7 +49,8 @@ export const reportCoachingTaskClearIfNeeded = async (rank: string): Promise<boo
 };
 
 export const navigateAfterCoachingTaskClear = (): void => {
-  window.location.hash = coachingReturnHash();
+  const embedded = resolveCoachingSlideEmbeddedFromLocation();
+  window.location.hash = coachingReturnHash(embedded);
 };
 
 export const shouldReturnToCoachingHub = (): boolean => {
@@ -27,7 +58,12 @@ export const shouldReturnToCoachingHub = (): boolean => {
     return false;
   }
   const params = getAppRouteSearchParams(window.location);
-  return params.get('returnTo') === 'coaching' || resolveCoachingTaskIdFromLocation() !== null;
+  const returnTo = params.get('returnTo');
+  return (
+    returnTo === 'coaching' ||
+    returnTo === 'coaching-slide' ||
+    isCoachingGameplayContext()
+  );
 };
 
 export const exitGameplayToCoachingOr = (fallback: () => void): void => {

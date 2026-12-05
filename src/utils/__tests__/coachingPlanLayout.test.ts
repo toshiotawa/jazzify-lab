@@ -1,12 +1,20 @@
 import {
   buildCoachingBlockDaySlots,
-  coachingNextLaunchTask,
+  coachingPracticeNotePlaceholder,
   coachingPracticeSectionHeading,
+  coachingSlideAssignmentNotice,
   coachingTaskCompletionSummary,
+  coachingTaskDisplayTitle,
   coachingTodayDayId,
   coachingUnpublishedNote,
   coachingUnpublishedNoteText,
 } from '@/utils/coachingPlanLayout';
+import {
+  buildCoachingSlideEmbeddedTaskLaunchHash,
+  coachingReturnHash,
+  parseCoachingSlideEmbeddedGameTaskBlock,
+  resolveCoachingSlideEmbeddedReturn,
+} from '@/utils/coachingTaskLaunch';
 import type { CoachingDayProgressInput } from '@/utils/coachingProgression';
 
 describe('coachingPlanLayout', () => {
@@ -49,13 +57,103 @@ describe('coachingPlanLayout', () => {
     expect(coachingUnpublishedNoteText(note!, false)).toBe('3日目以降は未公開（次回 12/5）');
   });
 
-  it('picks next incomplete launch task', () => {
-    const tasks = [
-      { id: 'a', task_type: 'slide' as const, is_completed: true, order_index: 1 },
-      { id: 'b', task_type: 'slide' as const, is_completed: false, order_index: 2 },
-      { id: 'c', task_type: 'text_report' as const, is_completed: false, order_index: 3 },
-    ];
-    expect(coachingNextLaunchTask(tasks)?.id).toBe('b');
+  it('uses slide title for slide tasks when available', () => {
+    expect(
+      coachingTaskDisplayTitle(
+        {
+          task_type: 'slide',
+          title: 'タスクタイトル',
+          title_en: 'Task Title',
+          slide_title: '初回アンケート',
+          slide_title_en: 'Initial Questionnaire',
+        },
+        false,
+      ),
+    ).toBe('初回アンケート');
+    expect(
+      coachingTaskDisplayTitle(
+        {
+          task_type: 'slide',
+          title: 'タスクタイトル',
+          title_en: 'Task Title',
+          slide_title: '初回アンケート',
+          slide_title_en: 'Initial Questionnaire',
+        },
+        true,
+      ),
+    ).toBe('Initial Questionnaire');
+  });
+
+  it('formats slide assignment notice for first-time vs repeat clears', () => {
+    expect(
+      coachingSlideAssignmentNotice({
+        scheduledDate: '2026-12-04',
+        slideAlreadyCleared: true,
+        taskCompleted: false,
+        isEnglishCopy: false,
+      }),
+    ).toBe('12/4分の課題として、再度クリアしてください。');
+
+    expect(
+      coachingSlideAssignmentNotice({
+        scheduledDate: '2026-12-04',
+        slideAlreadyCleared: false,
+        taskCompleted: false,
+        isEnglishCopy: false,
+      }),
+    ).toBe('12/4分の課題としてクリアしてください。');
+
+    expect(
+      coachingSlideAssignmentNotice({
+        scheduledDate: '2026-12-04',
+        slideAlreadyCleared: true,
+        taskCompleted: true,
+        isEnglishCopy: false,
+      }),
+    ).toBe('12/4分の課題はクリア済みです。');
+  });
+
+  it('provides practice note placeholder guidance', () => {
+    expect(coachingPracticeNotePlaceholder(false)).toContain('簡単すぎる/難しすぎる');
+    expect(coachingPracticeNotePlaceholder(true)).toContain('too easy or too hard');
+  });
+
+  it('parses embedded game task blocks and builds return hash', () => {
+    const block = parseCoachingSlideEmbeddedGameTaskBlock({
+      type: 'game_task',
+      id: 'gt_1',
+      task_type: 'defense',
+      title: 'ディフェンス',
+      launch_config: { stageId: 'stage-1', lessonId: 'l1', lessonSongId: 'ls1' },
+    });
+    expect(block?.id).toBe('gt_1');
+    expect(block?.taskType).toBe('defense');
+    if (!block) {
+      throw new Error('expected embedded block');
+    }
+
+    const hash = buildCoachingSlideEmbeddedTaskLaunchHash({
+      slideId: 'slide-50',
+      block,
+      coachingTaskId: 'task-1',
+    });
+    expect(hash).toContain('slideId=slide-50');
+    expect(hash).toContain('slideBlockId=gt_1');
+    expect(hash).toContain('coachingTaskId=task-1');
+    expect(hash).toContain('returnTo=coaching-slide');
+    if (!hash) {
+      throw new Error('expected launch hash');
+    }
+
+    const parsed = resolveCoachingSlideEmbeddedReturn('', hash);
+    expect(parsed).toEqual({
+      slideId: 'slide-50',
+      blockId: 'gt_1',
+      coachingTaskId: 'task-1',
+    });
+    expect(coachingReturnHash(parsed)).toBe(
+      '#coaching?tab=slides&slideId=slide-50&coachingTaskId=task-1',
+    );
   });
 
   it('returns today day id when scheduled date matches', () => {

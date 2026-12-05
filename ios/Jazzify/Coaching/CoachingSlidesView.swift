@@ -4,6 +4,15 @@ import SwiftUI
 struct CoachingSlidesView: View {
     @EnvironmentObject var appState: AppState
     @Binding var deepLink: CoachingSlideDeepLink?
+    let onReturnToPlan: (() -> Void)?
+
+    init(
+        deepLink: Binding<CoachingSlideDeepLink?>,
+        onReturnToPlan: (() -> Void)? = nil
+    ) {
+        self._deepLink = deepLink
+        self.onReturnToPlan = onReturnToPlan
+    }
 
     private enum ViewMode {
         case courses
@@ -17,7 +26,7 @@ struct CoachingSlidesView: View {
     @State private var selectedCourseId: UUID?
     @State private var selectedSlideId: UUID?
     @State private var activeTaskId: UUID?
-    @State private var activeTaskCompleted: Bool?
+    @State private var activeTaskContext: CoachingDayTaskContextRow?
     @State private var detail: CoachingSlideDetailDTO?
     @State private var loadingDetail = false
 
@@ -25,6 +34,20 @@ struct CoachingSlidesView: View {
     @State private var quizResult: CoachingSlideQuizSubmitResult?
     @State private var quizBusy = false
     @State private var quizError: String?
+
+    @State private var questionnaireTextAnswers: [String: String] = [:]
+    @State private var questionnaireMultiAnswers: [String: Set<String>] = [:]
+    @State private var questionnaireResult: CoachingSlideQuestionnaireSubmitResult?
+    @State private var questionnaireBusy = false
+    @State private var questionnaireError: String?
+
+    @State private var completeBusy = false
+    @State private var completeError: String?
+    @State private var completedByButton = false
+
+    @State private var nativeLaunchTrigger: CoachingNativeLaunchTrigger?
+    @State private var webGameLaunch: CoachingWebGameLaunch?
+    @State private var launchError: String?
 
     @State private var showCourseMenu = false
     @State private var expandedCourseIds: Set<UUID> = []
@@ -46,7 +69,7 @@ struct CoachingSlidesView: View {
                 if loading {
                     ProgressView()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else if catalog.isEmpty {
+                } else if catalog.isEmpty && viewMode != .slide {
                     Text(locale == .ja ? "公開中のスライドコースはまだありません。" : "No slide courses published yet.")
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -63,14 +86,6 @@ struct CoachingSlidesView: View {
             }
         }
         .task { await initialLoad() }
-        .task(id: activeTaskId) {
-            guard let taskId = activeTaskId, let userId = appState.profile?.id else {
-                activeTaskCompleted = nil
-                return
-            }
-            let row = try? await SupabaseService.shared.fetchCoachingDayTaskById(taskId: taskId, userId: userId)
-            activeTaskCompleted = row?.isCompleted
-        }
         .onChange(of: deepLink) { next in
             guard let next else { return }
             Task { await handleDeepLink(next) }
@@ -80,6 +95,31 @@ struct CoachingSlidesView: View {
         }
         .sheet(item: $zoomItem) { item in
             CoachingZoomableImageSheet(url: item.url, locale: locale)
+        }
+        .alert(
+            locale == .ja ? "お知らせ" : "Notice",
+            isPresented: Binding(
+                get: { launchError != nil },
+                set: { if !$0 { launchError = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) { launchError = nil }
+        } message: {
+            Text(launchError ?? "")
+        }
+        .fullScreenCover(item: $webGameLaunch) { launch in
+            GameWebView(
+                mode: .webPage(hash: launch.hash),
+                locale: locale,
+                onClose: {
+                    webGameLaunch = nil
+                    Task { await refreshActiveSlideAfterGame() }
+                }
+            )
+            .environmentObject(appState)
+        }
+        .coachingNativeTaskLaunch(trigger: $nativeLaunchTrigger, locale: locale) {
+            Task { await refreshActiveSlideAfterGame() }
         }
     }
 
@@ -275,8 +315,19 @@ struct CoachingSlidesView: View {
                         .padding(.vertical, 40)
                 } else if let detail, !detail.locked {
                     slideHeader(detail)
+                    if activeTaskId != nil {
+                        assignmentContextBanner
+                    }
+                    if embeddedTotalCount > 0 {
+                        embeddedProgressBanner
+                    }
                     slideBlocks(detail.blocks ?? [])
+                    slideQuestionnaireSection(detail.questionnaireQuestions ?? [])
                     slideQuizSection(detail.quizQuestions ?? [])
+                    slideCompletionSection(
+                        hasQuiz: !(detail.quizQuestions ?? []).isEmpty,
+                        hasQuestionnaire: !(detail.questionnaireQuestions ?? []).isEmpty
+                    )
                     slidePrevNextFooter
                 } else {
                     Text(locale == .ja ? "このスライドはまだ解放されていません。" : "This slide is locked.")
@@ -287,11 +338,146 @@ struct CoachingSlidesView: View {
         }
     }
 
+    private var completedEmbeddedTaskIds: Set<String> {
+        Set(detail?.completedEmbeddedTaskIds ?? [])
+    }
+
+    private var embeddedGameBlocks: [CoachingSlideBlockDTO] {
+        (detail?.blocks ?? []).filter { $0.type == "game_task" }
+    }
+
+    private var embeddedTotalCount: Int {
+        detail?.embeddedTasksTotalCount ?? embeddedGameBlocks.count
+    }
+
+    private var embeddedCompletedCount: Int {
+        if let serverCount = detail?.embeddedTasksCompletedCount {
+            return serverCount
+        }
+        return embeddedGameBlocks.filter { block in
+            guard let bid = block.id, !bid.isEmpty else { return false }
+            return completedEmbeddedTaskIds.contains(bid)
+        }.count
+    }
+
+    private var embeddedEffectiveRequiredCount: Int {
+        if let serverRequired = detail?.embeddedTasksEffectiveRequiredCount {
+            return serverRequired
+        }
+        if embeddedTotalCount == 0 { return 0 }
+        if let raw = detail?.embeddedTasksRequiredCount {
+            return min(raw, embeddedTotalCount)
+        }
+        return embeddedTotalCount
+    }
+
+    private var embeddedTasksSatisfied: Bool {
+        detail?.embeddedTasksSatisfied ?? (embeddedCompletedCount >= embeddedEffectiveRequiredCount)
+    }
+
+    private var remainingEmbeddedCount: Int {
+        max(embeddedEffectiveRequiredCount - embeddedCompletedCount, 0)
+    }
+
+    private var coachingTaskCleared: Bool {
+        activeTaskId != nil && (
+            activeTaskContext?.isCompleted == true
+                || completedByButton
+                || quizResult?.cleared == true
+                || questionnaireResult?.cleared == true
+        )
+    }
+
     private var displaySlideCleared: Bool {
         if activeTaskId != nil {
-            return activeTaskCompleted == true || quizResult?.cleared == true
+            return coachingTaskCleared
         }
-        return activeSlide?.isCleared == true || quizResult?.cleared == true
+        return activeSlide?.isCleared == true
+            || completedByButton
+            || quizResult?.cleared == true
+            || questionnaireResult?.cleared == true
+    }
+
+    @ViewBuilder
+    private var embeddedProgressBanner: some View {
+        let message: String = {
+            if embeddedEffectiveRequiredCount == 0 {
+                return locale == .ja
+                    ? "ゲーム課題：\(embeddedCompletedCount) / \(embeddedTotalCount) クリア（任意：クリアしなくても完了できます）"
+                    : "Practice games: \(embeddedCompletedCount) / \(embeddedTotalCount) cleared (optional — you can complete this slide anytime)"
+            }
+            if embeddedTasksSatisfied {
+                return locale == .ja
+                    ? "ゲーム課題のクリア条件を達成しました（\(embeddedCompletedCount) / \(embeddedEffectiveRequiredCount) クリア）"
+                    : "Game requirement met (\(embeddedCompletedCount) / \(embeddedEffectiveRequiredCount) cleared)"
+            }
+            if embeddedEffectiveRequiredCount < embeddedTotalCount {
+                return locale == .ja
+                    ? "全\(embeddedTotalCount)問中 \(embeddedEffectiveRequiredCount)問クリアで完了ボタンが押せます（現在 \(embeddedCompletedCount) / \(embeddedEffectiveRequiredCount)）"
+                    : "Clear \(embeddedEffectiveRequiredCount) of \(embeddedTotalCount) game challenges to unlock completion (\(embeddedCompletedCount) / \(embeddedEffectiveRequiredCount))"
+            }
+            return locale == .ja
+                ? "全\(embeddedEffectiveRequiredCount)問クリアで完了ボタンが押せます（現在 \(embeddedCompletedCount) / \(embeddedEffectiveRequiredCount)）"
+                : "Clear all \(embeddedEffectiveRequiredCount) game challenges to unlock completion (\(embeddedCompletedCount) / \(embeddedEffectiveRequiredCount))"
+        }()
+
+        Text(message)
+            .font(.caption.bold())
+            .foregroundStyle(embeddedTasksSatisfied ? Color(hex: "6ee7b7") : Color.orange)
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(embeddedTasksSatisfied ? Color.green.opacity(0.14) : Color.orange.opacity(0.14))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(
+                        embeddedTasksSatisfied ? Color.green.opacity(0.4) : Color.orange.opacity(0.4),
+                        lineWidth: 1
+                    )
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+    }
+
+    @ViewBuilder
+    private var assignmentContextBanner: some View {
+        let notice = CoachingPlanLayout.slideAssignmentNotice(
+            scheduledDate: activeTaskContext?.scheduledDate,
+            slideAlreadyCleared: activeSlide?.isCleared == true,
+            taskCompleted: coachingTaskCleared,
+            locale: locale
+        )
+        VStack(alignment: .leading, spacing: 8) {
+            Text(notice)
+                .font(.subheadline.bold())
+                .foregroundStyle(coachingTaskCleared ? Color(hex: "6ee7b7") : Color(hex: "ddd6fe"))
+            if let onReturnToPlan {
+                Button {
+                    onReturnToPlan()
+                } label: {
+                    Text(locale == .ja ? "← 練習プランに戻る" : "← Back to practice plan")
+                        .font(.caption.bold())
+                        .foregroundStyle(.white)
+                        .underline()
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            coachingTaskCleared
+                ? Color.green.opacity(0.16)
+                : Color(hex: "7c3aed").opacity(0.22)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .stroke(
+                    coachingTaskCleared
+                        ? Color.green.opacity(0.45)
+                        : Color(hex: "a78bfa").opacity(0.5),
+                    lineWidth: 1
+                )
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 10))
     }
 
     @ViewBuilder
@@ -323,8 +509,13 @@ struct CoachingSlidesView: View {
         ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
             switch block.type {
             case "text":
-                ExternalHttpsText(text: block.text ?? "")
+                let bodyText = (locale == .en && block.textEn?.isEmpty == false)
+                    ? (block.textEn ?? "")
+                    : (block.text ?? "")
+                ExternalHttpsText(text: bodyText)
                     .font(.body)
+            case "game_task":
+                embeddedGameTaskCard(block)
             case "image":
                 if let urlString = block.url, let url = URL(string: urlString) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -369,8 +560,215 @@ struct CoachingSlidesView: View {
     }
 
     @ViewBuilder
+    private func embeddedGameTaskCard(_ block: CoachingSlideBlockDTO) -> some View {
+        let blockId = block.id ?? ""
+        let done = !blockId.isEmpty && completedEmbeddedTaskIds.contains(blockId)
+        let title = localized(block.title ?? "", block.titleEn ?? "")
+        let desc = localized(block.description ?? "", block.descriptionEn ?? "")
+        let typeLabel = embeddedTaskTypeLabel(block.taskType ?? "")
+
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "gamecontroller.fill")
+                    .font(.caption)
+                    .foregroundStyle(Color(hex: "c4b5fd"))
+                Text(typeLabel)
+                    .font(.caption.bold())
+                    .foregroundStyle(Color(hex: "c4b5fd"))
+                Spacer()
+                if done {
+                    Label(locale == .ja ? "クリア済み" : "Completed", systemImage: "checkmark.circle.fill")
+                        .font(.caption2.bold())
+                        .foregroundStyle(.green)
+                }
+            }
+            if !title.isEmpty {
+                Text(title)
+                    .font(.subheadline.bold())
+            }
+            if !desc.isEmpty {
+                ExternalHttpsText(text: desc)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Button(
+                done
+                    ? (locale == .ja ? "もう一度プレイ" : "Play again")
+                    : (locale == .ja ? "課題に挑戦する →" : "Start challenge →")
+            ) {
+                launchEmbeddedGameTask(block)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(done ? Color.gray.opacity(0.5) : Color(hex: "7c3aed"))
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(done ? Color.green.opacity(0.12) : Color.white.opacity(0.06))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(
+                    done ? Color.green.opacity(0.45) : Color(hex: "a78bfa").opacity(0.45),
+                    lineWidth: 1
+                )
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    @ViewBuilder
+    private func slideQuestionnaireSection(_ questions: [CoachingQuestionnaireQuestionDTO]) -> some View {
+        if !questions.isEmpty {
+            VStack(alignment: .leading, spacing: 14) {
+                Divider()
+                HStack {
+                    Text(locale == .ja ? "アンケート" : "Questionnaire")
+                        .font(.headline)
+                    Spacer()
+                    if let count = detail?.questionnaireSubmissionCount, count > 0 {
+                        Text(
+                            locale == .ja
+                                ? "\(count)回回答済み（何度でも追記可）"
+                                : "Submitted \(count) time\(count == 1 ? "" : "s")"
+                        )
+                        .font(.caption)
+                        .foregroundStyle(.green)
+                    }
+                }
+
+                ForEach(Array(questions.enumerated()), id: \.element.id) { idx, question in
+                    let prompt = localized(question.prompt, question.promptEn ?? "")
+                    let placeholder = localized(question.placeholder ?? "", question.placeholderEn ?? "")
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 4) {
+                            Text("Q\(idx + 1). \(prompt)")
+                                .font(.subheadline.bold())
+                            if question.required == true {
+                                Text(locale == .ja ? "*必須" : "*Required")
+                                    .font(.caption2.bold())
+                                    .foregroundStyle(.orange)
+                            }
+                        }
+
+                        if question.type == "single_choice", let options = question.options {
+                            ForEach(options) { option in
+                                let selected = questionnaireTextAnswers[question.id] == option.id
+                                Button {
+                                    questionnaireTextAnswers[question.id] = option.id
+                                } label: {
+                                    HStack(spacing: 8) {
+                                        Image(systemName: selected ? "largecircle.fill.circle" : "circle")
+                                            .foregroundStyle(selected ? .green : .secondary)
+                                        Text(localized(option.label, option.labelEn ?? ""))
+                                            .font(.subheadline)
+                                            .foregroundStyle(.primary)
+                                            .multilineTextAlignment(.leading)
+                                        Spacer()
+                                    }
+                                    .padding(.vertical, 3)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        } else if question.type == "multi_choice", let options = question.options {
+                            ForEach(options) { option in
+                                let selectedSet = questionnaireMultiAnswers[question.id] ?? []
+                                let checked = selectedSet.contains(option.id)
+                                Button {
+                                    var updated = selectedSet
+                                    if checked {
+                                        updated.remove(option.id)
+                                    } else {
+                                        updated.insert(option.id)
+                                    }
+                                    questionnaireMultiAnswers[question.id] = updated
+                                } label: {
+                                    HStack(spacing: 8) {
+                                        Image(systemName: checked ? "checkmark.square.fill" : "square")
+                                            .foregroundStyle(checked ? .green : .secondary)
+                                        Text(localized(option.label, option.labelEn ?? ""))
+                                            .font(.subheadline)
+                                            .foregroundStyle(.primary)
+                                            .multilineTextAlignment(.leading)
+                                        Spacer()
+                                    }
+                                    .padding(.vertical, 3)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        } else if question.type == "text" {
+                            TextField(
+                                placeholder,
+                                text: Binding(
+                                    get: { questionnaireTextAnswers[question.id] ?? "" },
+                                    set: { questionnaireTextAnswers[question.id] = $0 }
+                                )
+                            )
+                            .textFieldStyle(.roundedBorder)
+                        } else {
+                            TextField(
+                                placeholder,
+                                text: Binding(
+                                    get: { questionnaireTextAnswers[question.id] ?? "" },
+                                    set: { questionnaireTextAnswers[question.id] = $0 }
+                                ),
+                                axis: .vertical
+                            )
+                            .lineLimit(3...6)
+                            .textFieldStyle(.roundedBorder)
+                        }
+                    }
+                    .padding(12)
+                    .background(Color.white.opacity(0.05))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 10)
+                            .stroke(Color.white.opacity(0.1), lineWidth: 1)
+                    )
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                }
+
+                if let questionnaireError {
+                    Text(questionnaireError)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                }
+
+                if let result = questionnaireResult {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(
+                            result.cleared
+                                ? (locale == .ja ? "回答を保存し、クリアになりました！" : "Response saved and marked complete!")
+                                : (locale == .ja
+                                    ? "回答を保存しました！ゲーム課題をあと\(result.remainingEmbeddedCount)個クリアすると下の完了ボタンが押せます。"
+                                    : "Response saved! Clear \(result.remainingEmbeddedCount) more game challenge(s), then tap Complete below.")
+                        )
+                        .font(.subheadline.bold())
+                        .foregroundStyle(result.cleared ? .green : .orange)
+                        Button(locale == .ja ? "新しくもう一度回答する" : "Submit another response") {
+                            questionnaireTextAnswers = [:]
+                            questionnaireMultiAnswers = [:]
+                            questionnaireResult = nil
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(result.cleared ? Color.green.opacity(0.16) : Color.orange.opacity(0.16))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                }
+
+                Button(
+                    questionnaireBusy
+                        ? "…"
+                        : (locale == .ja ? "アンケートを送信する" : "Submit questionnaire")
+                ) {
+                    Task { await submitQuestionnaire(questions: questions) }
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(questionnaireBusy)
+            }
+        }
+    }
+
+    @ViewBuilder
     private func slideQuizSection(_ questions: [CoachingQuizQuestionDTO]) -> some View {
-        let cleared = displaySlideCleared
         if !questions.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
                 Divider()
@@ -462,6 +860,15 @@ struct CoachingSlidesView: View {
                             .buttonStyle(.bordered)
                             .disabled(quizBusy)
                         } else {
+                            if !result.embeddedTasksSatisfied {
+                                Text(
+                                    locale == .ja
+                                        ? "ゲーム課題をあと\(result.remainingEmbeddedCount)個クリアすると下の完了ボタンが押せます。"
+                                        : "Clear \(result.remainingEmbeddedCount) more game challenge(s), then tap Complete below."
+                                )
+                                .font(.caption.bold())
+                                .foregroundStyle(.orange)
+                            }
                             HStack(spacing: 10) {
                                 Button(locale == .ja ? "もう一度挑戦する" : "Try again") {
                                     quizResult = nil
@@ -474,7 +881,7 @@ struct CoachingSlidesView: View {
                                     Task { await markClearedAnyway() }
                                 }
                                 .buttonStyle(.borderedProminent)
-                                .disabled(quizBusy)
+                                .disabled(quizBusy || !embeddedTasksSatisfied)
                             }
                         }
                     }
@@ -490,19 +897,55 @@ struct CoachingSlidesView: View {
                     .disabled(quizBusy)
                 }
             }
-        } else if !cleared {
-            Divider()
-            Button(
-                quizBusy
-                    ? "…"
-                    : (activeTaskId != nil
-                        ? (locale == .ja ? "この日の課題をクリアにする" : "Mark this day’s task complete")
-                        : (locale == .ja ? "このスライドをクリアにする" : "Mark slide cleared"))
-            ) {
-                Task { await markClearedAnyway() }
+        }
+    }
+
+    @ViewBuilder
+    private func slideCompletionSection(hasQuiz: Bool, hasQuestionnaire: Bool) -> some View {
+        let showCompletionButton: Bool = {
+            if displaySlideCleared { return false }
+            if !hasQuiz && !hasQuestionnaire { return true }
+            if hasQuestionnaire
+                && (questionnaireResult != nil || (detail?.questionnaireSubmissionCount ?? 0) > 0)
+                && embeddedTotalCount > 0 {
+                return true
             }
-            .buttonStyle(.borderedProminent)
-            .disabled(quizBusy)
+            if hasQuiz && quizResult != nil && embeddedTotalCount > 0 {
+                return true
+            }
+            return false
+        }()
+
+        if showCompletionButton {
+            VStack(alignment: .leading, spacing: 10) {
+                Divider()
+                if !embeddedTasksSatisfied {
+                    Text(
+                        locale == .ja
+                            ? "上のゲーム課題をあと\(remainingEmbeddedCount)個クリアすると完了ボタンが押せます。"
+                            : "Clear \(remainingEmbeddedCount) more game challenge(s) above to enable the complete button."
+                    )
+                    .font(.caption.bold())
+                    .foregroundStyle(.orange)
+                }
+                if let completeError {
+                    Text(completeError)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                }
+                Button(
+                    completeBusy
+                        ? "…"
+                        : (activeTaskId != nil
+                            ? (locale == .ja ? "この日のスライド課題を完了する" : "Complete this day’s slide task")
+                            : (locale == .ja ? "このスライドを完了する" : "Complete this slide"))
+                ) {
+                    Task { await completeSlide() }
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Color(hex: "059669"))
+                .disabled(completeBusy || !embeddedTasksSatisfied)
+            }
         }
     }
 
@@ -643,13 +1086,17 @@ struct CoachingSlidesView: View {
             slide: CoachingSlideProgressInput(
                 slideId: slide.id,
                 orderIndex: slide.orderIndex,
-                isCleared: slide.isCleared
+                isCleared: slide.isCleared,
+                isDirectlyUnlocked: slide.isDirectlyUnlocked,
+                isOnboardingDefault: slide.isOnboardingDefault
             ),
             slides: entry.slides.map {
                 CoachingSlideProgressInput(
                     slideId: $0.id,
                     orderIndex: $0.orderIndex,
-                    isCleared: $0.isCleared
+                    isCleared: $0.isCleared,
+                    isDirectlyUnlocked: $0.isDirectlyUnlocked,
+                    isOnboardingDefault: $0.isOnboardingDefault
                 )
             },
             maxUnlockedOrder: entry.maxUnlockedOrder,
@@ -685,26 +1132,207 @@ struct CoachingSlidesView: View {
         if catalog.isEmpty {
             await reloadCatalog()
         }
-        if let found = catalog.first(where: { entry in
+        let found = catalog.first(where: { entry in
             entry.slides.contains(where: { $0.id == link.slideId })
-        }) {
-            await openSlide(courseId: found.course.id, slideId: link.slideId, taskId: link.coachingTaskId)
+        })
+        if found != nil || link.coachingTaskId != nil {
+            await openSlide(courseId: found?.course.id, slideId: link.slideId, taskId: link.coachingTaskId)
         }
         deepLink = nil
     }
 
-    private func openSlide(courseId: UUID, slideId: UUID, taskId: UUID?) async {
+    private func openSlide(courseId: UUID?, slideId: UUID, taskId: UUID?) async {
         selectedCourseId = courseId
         selectedSlideId = slideId
         activeTaskId = taskId
-        expandedCourseIds.insert(courseId)
+        if let courseId {
+            expandedCourseIds.insert(courseId)
+        }
         viewMode = .slide
         answers = [:]
         quizResult = nil
         quizError = nil
+        questionnaireTextAnswers = [:]
+        questionnaireMultiAnswers = [:]
+        questionnaireResult = nil
+        questionnaireError = nil
+        completeError = nil
+        completedByButton = false
         loadingDetail = true
         defer { loadingDetail = false }
-        detail = try? await SupabaseService.shared.fetchCoachingSlideDetail(slideId: slideId)
+        let loadedDetail = try? await SupabaseService.shared.fetchCoachingSlideDetail(
+            slideId: slideId,
+            coachingTaskId: taskId
+        )
+        detail = loadedDetail
+        if selectedCourseId == nil, let cid = loadedDetail?.courseId {
+            selectedCourseId = cid
+        }
+        if let taskId, let userId = appState.profile?.id {
+            activeTaskContext = try? await SupabaseService.shared.fetchCoachingDayTaskContext(
+                taskId: taskId,
+                userId: userId
+            )
+        } else {
+            activeTaskContext = nil
+        }
+    }
+
+    private func refreshActiveSlideAfterGame() async {
+        guard let slideId = selectedSlideId else { return }
+        if let updated = try? await SupabaseService.shared.fetchCoachingSlideDetail(
+            slideId: slideId,
+            coachingTaskId: activeTaskId
+        ) {
+            detail = updated
+        }
+        if let taskId = activeTaskId, let userId = appState.profile?.id {
+            activeTaskContext = try? await SupabaseService.shared.fetchCoachingDayTaskContext(
+                taskId: taskId,
+                userId: userId
+            )
+        }
+        await reloadCatalog()
+    }
+
+    private func embeddedTaskTypeLabel(_ type: String) -> String {
+        switch type {
+        case "defense": return locale == .ja ? "フレーズディフェンス" : "Phrase Defense"
+        case "ear_training": return locale == .ja ? "譜面バトル" : "Staff battle"
+        case "survival": return locale == .ja ? "サバイバル" : "Survival"
+        case "training": return locale == .ja ? "トレーニング" : "Training"
+        case "training_goal_set": return locale == .ja ? "トレーニング目標" : "Training goals"
+        case "balloon_rush": return locale == .ja ? "バルーンラッシュ" : "Balloon Rush"
+        case "video_lesson": return locale == .ja ? "動画" : "Video"
+        case "fantasy": return locale == .ja ? "ファンタジー" : "Fantasy"
+        case "input_tutorial": return locale == .ja ? "入力チュートリアル" : "Input tutorial"
+        default: return type
+        }
+    }
+
+    private func launchEmbeddedGameTask(_ block: CoachingSlideBlockDTO) {
+        guard let slideId = selectedSlideId,
+              let blockId = block.id, !blockId.isEmpty,
+              let userId = appState.profile?.id,
+              let virtualTask = CoachingTaskLaunch.virtualTaskRow(
+                from: block,
+                slideId: slideId,
+                userId: userId
+              ) else {
+            launchError = locale == .ja ? "起動できない課題です。" : "This task cannot be launched."
+            return
+        }
+        if virtualTask.taskType == "fantasy" {
+            guard let hash = CoachingTaskLaunch.webGameHashForEmbeddedBlock(
+                slideId: slideId,
+                block: block,
+                coachingTaskId: activeTaskId,
+                userId: userId
+            ) else {
+                launchError = locale == .ja ? "起動できない課題です。" : "This task cannot be launched."
+                return
+            }
+            webGameLaunch = CoachingWebGameLaunch(hash: hash)
+            return
+        }
+        if CoachingTaskLaunch.supportsNativeLaunch(virtualTask.taskType) {
+            let target = AssignmentClearTarget.coachingSlideEmbeddedTask(
+                slideId: slideId,
+                blockId: blockId,
+                coachingTaskId: activeTaskId
+            )
+            nativeLaunchTrigger = CoachingNativeLaunchTrigger(
+                id: UUID(),
+                task: virtualTask,
+                clearTargetOverride: target
+            )
+            return
+        }
+        guard let hash = CoachingTaskLaunch.webGameHashForEmbeddedBlock(
+            slideId: slideId,
+            block: block,
+            coachingTaskId: activeTaskId,
+            userId: userId
+        ) else {
+            launchError = locale == .ja ? "起動できない課題です。" : "This task cannot be launched."
+            return
+        }
+        webGameLaunch = CoachingWebGameLaunch(hash: hash)
+    }
+
+    private func submitQuestionnaire(questions: [CoachingQuestionnaireQuestionDTO]) async {
+        guard let slideId = selectedSlideId else { return }
+        var payload: [String: CoachingQuestionnaireAnswerValue] = [:]
+        for question in questions {
+            if question.type == "multi_choice" {
+                let values = Array(questionnaireMultiAnswers[question.id] ?? []).sorted()
+                if question.required == true && values.isEmpty {
+                    questionnaireError = locale == .ja
+                        ? "必須項目をすべて入力・選択してから送信してください。"
+                        : "Please answer all required questions before submitting."
+                    return
+                }
+                if !values.isEmpty {
+                    payload[question.id] = .multi(values)
+                }
+            } else {
+                let val = (questionnaireTextAnswers[question.id] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                if question.required == true && val.isEmpty {
+                    questionnaireError = locale == .ja
+                        ? "必須項目をすべて入力・選択してから送信してください。"
+                        : "Please answer all required questions before submitting."
+                    return
+                }
+                if !val.isEmpty {
+                    payload[question.id] = .string(val)
+                }
+            }
+        }
+        questionnaireBusy = true
+        questionnaireError = nil
+        defer { questionnaireBusy = false }
+        do {
+            let result = try await SupabaseService.shared.submitCoachingSlideQuestionnaire(
+                slideId: slideId,
+                answers: payload,
+                coachingTaskId: activeTaskId
+            )
+            questionnaireResult = result
+            await refreshActiveSlideAfterGame()
+        } catch {
+            questionnaireError = locale == .ja
+                ? "アンケートの送信に失敗しました。"
+                : "Could not submit your questionnaire."
+        }
+    }
+
+    private func completeSlide() async {
+        guard let slideId = selectedSlideId else { return }
+        completeBusy = true
+        completeError = nil
+        defer { completeBusy = false }
+        do {
+            let result = try await SupabaseService.shared.completeCoachingSlide(
+                slideId: slideId,
+                coachingTaskId: activeTaskId
+            )
+            if result.cleared {
+                completedByButton = true
+                await refreshActiveSlideAfterGame()
+            } else if result.reason == "embedded_tasks_incomplete" {
+                completeError = locale == .ja
+                    ? "完了するにはゲーム課題をあと\(result.remainingEmbeddedCount)個クリアしてください。"
+                    : "Clear \(result.remainingEmbeddedCount) more game challenge(s) before completing."
+            } else if result.reason == "questionnaire_required" {
+                completeError = locale == .ja
+                    ? "先にアンケートを送信してから完了してください。"
+                    : "Please submit the questionnaire before completing."
+            } else {
+                completeError = locale == .ja ? "完了記録に失敗しました。" : "Could not complete this slide."
+            }
+        } catch {
+            completeError = locale == .ja ? "完了記録に失敗しました。" : "Could not complete this slide."
+        }
     }
 
     private func gradeQuiz(questions: [CoachingQuizQuestionDTO]) async {
@@ -728,8 +1356,7 @@ struct CoachingSlidesView: View {
             )
             quizResult = result
             if result.cleared {
-                activeTaskCompleted = true
-                await reloadCatalog()
+                await refreshActiveSlideAfterGame()
             }
         } catch {
             quizError = locale == .ja ? "採点に失敗しました。" : "Could not grade your answers."
@@ -749,10 +1376,7 @@ struct CoachingSlidesView: View {
                 markCleared: true
             )
             quizResult = result
-            if result.cleared {
-                activeTaskCompleted = true
-            }
-            await reloadCatalog()
+            await refreshActiveSlideAfterGame()
         } catch {
             quizError = locale == .ja ? "クリア記録に失敗しました。" : "Could not mark cleared."
         }

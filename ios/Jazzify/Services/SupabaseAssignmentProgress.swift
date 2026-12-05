@@ -16,6 +16,13 @@ extension SupabaseService {
             )
         case let .coachingTask(taskId):
             try await recordCoachingDayTaskClear(taskId: taskId, rank: rank)
+        case let .coachingSlideEmbeddedTask(slideId, blockId, coachingTaskId):
+            _ = try await recordCoachingSlideEmbeddedTaskClear(
+                slideId: slideId,
+                blockId: blockId,
+                coachingTaskId: coachingTaskId,
+                rank: rank
+            )
         }
     }
 }

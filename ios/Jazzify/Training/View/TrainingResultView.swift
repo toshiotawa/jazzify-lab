@@ -7,6 +7,7 @@ struct TrainingResultView: View {
     let lessonContext: TrainingLessonContext?
     let coachingGoalLessonSongId: UUID?
     let coachingGoalTaskId: UUID?
+    let coachingGoalClearTarget: AssignmentClearTarget?
     let coachingGoalSet: TrainingGoalSet?
     let locale: AppLocale
     let onRetry: () -> Void
@@ -20,6 +21,7 @@ struct TrainingResultView: View {
         lessonContext: TrainingLessonContext?,
         coachingGoalLessonSongId: UUID?,
         coachingGoalTaskId: UUID? = nil,
+        coachingGoalClearTarget: AssignmentClearTarget? = nil,
         coachingGoalSet: TrainingGoalSet? = nil,
         locale: AppLocale,
         onRetry: @escaping () -> Void,
@@ -32,6 +34,7 @@ struct TrainingResultView: View {
         self.lessonContext = lessonContext
         self.coachingGoalLessonSongId = coachingGoalLessonSongId
         self.coachingGoalTaskId = coachingGoalTaskId
+        self.coachingGoalClearTarget = coachingGoalClearTarget
         self.coachingGoalSet = coachingGoalSet
         self.locale = locale
         self.onRetry = onRetry
@@ -130,7 +133,18 @@ struct TrainingResultView: View {
             saved = true
             let summary = try await SupabaseService.shared.fetchMyTrainingSummary()
             rankPosition = summary.first(where: { $0.trainingId == training.id })?.rankPosition
-            if let coachingGoalTaskId {
+            if let coachingGoalClearTarget {
+                if let goalSet = coachingGoalSet {
+                    let summaryById = Dictionary(uniqueKeysWithValues: summary.map { ($0.trainingId, $0) })
+                    if TrainingGoalProgress.compute(goalSet: goalSet, summaryByTrainingId: summaryById).isComplete {
+                        _ = try? await SupabaseService.shared.recordAssignmentProgress(
+                            target: coachingGoalClearTarget,
+                            rank: "S",
+                            clearConditions: nil
+                        )
+                    }
+                }
+            } else if let coachingGoalTaskId {
                 if let goalSet = coachingGoalSet {
                     let summaryById = Dictionary(uniqueKeysWithValues: summary.map { ($0.trainingId, $0) })
                     if TrainingGoalProgress.compute(goalSet: goalSet, summaryByTrainingId: summaryById).isComplete {

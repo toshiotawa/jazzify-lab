@@ -11,15 +11,19 @@ import {
 import { useAuthStore } from '@/stores/authStore';
 import { LinkedText } from '@/components/ui/LinkedText';
 import { formatCoachingMessageTimestamp } from '@/utils/coachingMessageTime';
-import { resolveUserTimezone } from '@/utils/trainingActivity';
+import { resolveCoachingUserTimezone } from '@/utils/coachingProgression';
 
 interface CoachingMessagesPanelProps {
   readonly isEnglishCopy: boolean;
+  readonly onboardingReady?: boolean;
 }
 
-const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({ isEnglishCopy }) => {
+const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({
+  isEnglishCopy,
+  onboardingReady = true,
+}) => {
   const { profile } = useAuthStore();
-  const timezone = resolveUserTimezone(profile ?? undefined);
+  const timezone = resolveCoachingUserTimezone(profile ?? undefined);
   const [messages, setMessages] = useState<CoachingMessageRow[]>([]);
   const [draft, setDraft] = useState('');
   const [attachmentUrls, setAttachmentUrls] = useState<Record<string, string>>({});
@@ -42,8 +46,11 @@ const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({ isEnglish
   };
 
   useEffect(() => {
+    if (!onboardingReady) {
+      return;
+    }
     void reload();
-  }, []);
+  }, [onboardingReady]);
 
   useEffect(() => {
     if (!profile?.id) {
@@ -110,18 +117,29 @@ const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({ isEnglish
               </p>
             );
           }
-          const mine = message.sender_id === profile?.id;
+          const mine = message.sender_role === 'student';
           const sentAt = formatCoachingMessageTimestamp(message.created_at, timezone);
+          const senderLabel =
+            message.sender_role === 'ai'
+              ? isEnglishCopy
+                ? 'AI Coach'
+                : 'AIコーチ'
+              : isEnglishCopy
+                ? 'Coach'
+                : 'コーチ';
           return (
             <div
               key={message.id}
               className={mine ? 'ml-auto max-w-[85%] text-right' : 'mr-auto max-w-[85%]'}
             >
+              {!mine ? (
+                <p className="text-[11px] font-semibold text-violet-300 mb-1">{senderLabel}</p>
+              ) : null}
               <div
                 className={
                   mine
-                    ? 'inline-block rounded-2xl rounded-br-md bg-emerald-700/80 px-3 py-2 text-sm text-left'
-                    : 'inline-block rounded-2xl rounded-bl-md bg-slate-700 px-3 py-2 text-sm'
+                    ? 'inline-block rounded-2xl rounded-br-md bg-emerald-700/80 px-3 py-2 text-sm text-left whitespace-pre-line'
+                    : 'inline-block rounded-2xl rounded-bl-md bg-slate-700 px-3 py-2 text-sm text-left whitespace-pre-line'
                 }
               >
                 {message.body ? <LinkedText text={message.body} /> : null}

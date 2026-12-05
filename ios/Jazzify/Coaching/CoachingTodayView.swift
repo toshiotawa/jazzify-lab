@@ -2,7 +2,17 @@ import SwiftUI
 
 struct CoachingTodayView: View {
     @EnvironmentObject var appState: AppState
+    @Environment(\.scenePhase) private var scenePhase
+    let onboardingReady: Bool
     let onOpenSlide: (CoachingSlideDeepLink?) -> Void
+
+    init(
+        onboardingReady: Bool = true,
+        onOpenSlide: @escaping (CoachingSlideDeepLink?) -> Void
+    ) {
+        self.onboardingReady = onboardingReady
+        self.onOpenSlide = onOpenSlide
+    }
 
     @State private var cycles: [CoachingCycleRow] = []
     @State private var allDays: [CoachingDayRow] = []
@@ -16,13 +26,14 @@ struct CoachingTodayView: View {
     @State private var webGameLaunch: CoachingWebGameLaunch?
     @State private var nativeLaunchTrigger: CoachingNativeLaunchTrigger?
     @State private var scheduleSheetPresented = false
-  @State private var expandedCycleIds: Set<UUID> = []
+    @State private var expandedCycleIds: Set<UUID> = []
+    @State private var nowTick = Date()
 
     private var locale: AppLocale { appState.locale }
 
     private var userTodayIso: String {
-        let timezone = TrainingActivity.resolveUserTimezone(profile: appState.profile)
-        return TrainingActivity.localDateKey(Date(), timezone: timezone)
+        let timezone = CoachingPlanLayout.resolveCoachingTimezone(profile: appState.profile)
+        return TrainingActivity.localDateKey(nowTick, timezone: timezone)
     }
 
     private var activeCycle: CoachingCycleRow? {
@@ -57,16 +68,50 @@ struct CoachingTodayView: View {
         return cycles.first(where: { $0.id == selectedDay.cycleId })
     }
 
+    private var selectedDayLocked: Bool {
+        guard let selectedDay else { return true }
+        let cycleDays = allDays
+            .filter { $0.cycleId == selectedDay.cycleId }
+            .map {
+                CoachingDayProgressInput(
+                    id: $0.id,
+                    dayNumber: $0.dayNumber,
+                    scheduledDate: $0.scheduledDate,
+                    isCompleted: $0.isCompleted
+                )
+            }
+        let input = CoachingDayProgressInput(
+            id: selectedDay.id,
+            dayNumber: selectedDay.dayNumber,
+            scheduledDate: selectedDay.scheduledDate,
+            isCompleted: selectedDay.isCompleted
+        )
+        return CoachingProgression.dayAccessState(day: input, days: cycleDays, userTodayIso: userTodayIso) == .locked
+    }
+
+    private var adjacentDays: CoachingAdjacentDaysResult {
+        let cycleNumById = Dictionary(uniqueKeysWithValues: cycles.map { ($0.id, $0.cycleNumber) })
+        let entries = allDays.map { day in
+            CoachingDayNavigationEntry(
+                id: day.id,
+                cycleId: day.cycleId,
+                cycleNumber: cycleNumById[day.cycleId] ?? 0,
+                dayNumber: day.dayNumber,
+                scheduledDate: day.scheduledDate,
+                isCompleted: day.isCompleted
+            )
+        }
+        return CoachingProgression.adjacentDays(
+            entries: entries,
+            selectedDayId: selectedDayId,
+            userTodayIso: userTodayIso
+        )
+    }
+
     private var completionSummary: (completed: Int, total: Int) {
         let total = tasks.count
         let completed = tasks.filter(\.isCompleted).count
         return (completed, total)
-    }
-
-    private var nextLaunchTask: CoachingDayTaskRow? {
-        tasks
-            .sorted { $0.orderIndex < $1.orderIndex }
-            .first { !$0.isCompleted && $0.taskType != "text_report" }
     }
 
     var body: some View {
@@ -84,10 +129,27 @@ struct CoachingTodayView: View {
                 } else {
                     dayPracticeCard
                 }
+                Text(
+                    locale == .ja
+                        ? "※ 練習プランの課題は、この「練習プラン」タブの各課題から開いてプレイしないとクリア扱いになりません（スライドタブや通常メニューから直接プレイした場合は反映されません）。"
+                        : "Note: Daily assignments only count as cleared when opened from this Practice plan tab (playing directly from the Slides tab or main menu will not mark the daily task as complete)."
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 2)
             }
             .padding()
         }
-        .task { await reloadStructure() }
+        .task(id: onboardingReady) {
+            guard onboardingReady else { return }
+            nowTick = Date()
+            await reloadStructure()
+        }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active {
+                nowTick = Date()
+            }
+        }
         .sheet(isPresented: $scheduleSheetPresented) {
             scheduleSheet
         }
@@ -284,17 +346,11 @@ struct CoachingTodayView: View {
                     .foregroundStyle(.secondary)
             }
 
-            if let next = nextLaunchTask {
-                nextTaskCard(next)
-            }
-
             ForEach(sortedTasks) { task in
-                if nextLaunchTask?.id == task.id {
-                    EmptyView()
-                } else if task.taskType == "text_report" {
+                if task.taskType == "text_report" {
                     textReportRow(task)
                 } else {
-                    completedOrReviewRow(task)
+                    uniformTaskRow(task)
                 }
             }
 
@@ -305,13 +361,13 @@ struct CoachingTodayView: View {
             ) {
                 Text(
                     locale == .ja
-                        ? "今日はここまで。続きは明日開放されます。"
-                        : "That is all for today. The next day opens tomorrow."
+                        ? "今日はここまで。続きはあなたのタイムゾーンの0:00に開放されます。"
+                        : "That is all for today. The next day unlocks at 0:00 in your timezone."
                 )
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             }
-            if !day.isCompleted {
+            if !day.isCompleted && !selectedDayLocked {
                 Button(
                     forceBusy
                         ? (locale == .ja ? "処理中…" : "Working…")
@@ -323,6 +379,9 @@ struct CoachingTodayView: View {
                 .foregroundStyle(.secondary)
                 .disabled(forceBusy)
             }
+
+            Divider().background(Color.white.opacity(0.12))
+            dayPrevNextFooter
         }
         .padding(14)
         .background(Color.white.opacity(0.06))
@@ -334,63 +393,150 @@ struct CoachingTodayView: View {
     }
 
     @ViewBuilder
-    private func nextTaskCard(_ task: CoachingDayTaskRow) -> some View {
-        let title = localized(task.title, task.titleEn)
-        let desc = localized(task.description, task.descriptionEn)
-        VStack(alignment: .leading, spacing: 10) {
-            Text("\(locale == .ja ? "次の課題" : "Next task") | \(taskTypeLabel(task.taskType))")
+    private var dayPrevNextFooter: some View {
+        let prevTarget = adjacentDays.prev.flatMap { $0.locked ? nil : $0 }
+        let nextTarget = adjacentDays.next.flatMap { $0.locked ? nil : $0 }
+        HStack(spacing: 10) {
+            Button {
+                if let prev = prevTarget {
+                    selectDay(prev.id)
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "chevron.left")
+                        .font(.caption2)
+                    if let prev = prevTarget {
+                        Text(
+                            locale == .ja
+                                ? "前の日（\(shortMd(prev.scheduledDate))）"
+                                : "Prev (\(shortMd(prev.scheduledDate)))"
+                        )
+                    } else {
+                        Text(locale == .ja ? "前の日" : "Prev day")
+                    }
+                }
                 .font(.caption.bold())
-                .foregroundStyle(Color(hex: "c4b5fd"))
-            Text(title)
-                .font(.title3.bold())
-            if !desc.isEmpty {
-                ExternalHttpsText(text: desc)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(Color.white.opacity(prevTarget == nil ? 0.03 : 0.08))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
             }
-            Button(primaryLaunchLabel(task.taskType)) {
-                startTask(task)
+            .buttonStyle(.plain)
+            .disabled(prevTarget == nil)
+            .opacity(prevTarget == nil ? 0.45 : 1)
+
+            Spacer()
+
+            Button {
+                if let next = nextTarget {
+                    selectDay(next.id)
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    if let next = nextTarget {
+                        Text(
+                            locale == .ja
+                                ? "次の日（\(shortMd(next.scheduledDate))）"
+                                : "Next (\(shortMd(next.scheduledDate)))"
+                        )
+                        Image(systemName: "chevron.right")
+                            .font(.caption2)
+                    } else if let lockedNext = adjacentDays.next {
+                        Text(
+                            locale == .ja
+                                ? "次の日（\(shortMd(lockedNext.scheduledDate))）"
+                                : "Next (\(shortMd(lockedNext.scheduledDate)))"
+                        )
+                        Image(systemName: "lock.fill")
+                            .font(.caption2)
+                    } else {
+                        Text(locale == .ja ? "次の日" : "Next day")
+                        Image(systemName: "chevron.right")
+                            .font(.caption2)
+                    }
+                }
+                .font(.caption.bold())
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(Color.white.opacity(nextTarget == nil ? 0.03 : 0.08))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
             }
-            .buttonStyle(.borderedProminent)
-            .tint(Color(hex: "7c3aed"))
-            .frame(maxWidth: .infinity)
+            .buttonStyle(.plain)
+            .disabled(nextTarget == nil)
+            .opacity(nextTarget == nil ? 0.45 : 1)
         }
-        .padding(12)
-        .background(Color.white.opacity(0.04))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(Color(hex: "a78bfa").opacity(0.45), lineWidth: 1)
-        )
     }
 
     @ViewBuilder
-    private func completedOrReviewRow(_ task: CoachingDayTaskRow) -> some View {
-        let title = localized(task.title, task.titleEn)
-        HStack(spacing: 10) {
+    private func uniformTaskRow(_ task: CoachingDayTaskRow) -> some View {
+        let title = CoachingPlanLayout.taskDisplayTitle(task, locale: locale)
+        let desc = localized(task.description, task.descriptionEn)
+        let typeLabel = taskTypeLabel(task.taskType)
+        let actionLabel: String = {
             if task.isCompleted {
-                Image(systemName: "checkmark")
-                    .font(.caption.bold())
-                    .foregroundStyle(Color(hex: "34d399"))
-                    .frame(width: 14)
-            } else {
-                Color.clear.frame(width: 14, height: 1)
+                return locale == .ja ? "復習" : "Review"
             }
-            Text(title)
-                .font(.subheadline)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if task.isCompleted {
-                Button(locale == .ja ? "復習 ›" : "Review ›") {
-                    startTask(task)
+            if task.taskType == "slide" {
+                return locale == .ja ? "開く" : "Open"
+            }
+            return locale == .ja ? "始める" : "Start"
+        }()
+
+        Button {
+            startTask(task)
+        } label: {
+            HStack(spacing: 10) {
+                if task.isCompleted {
+                    Image(systemName: "checkmark")
+                        .font(.caption.bold())
+                        .foregroundStyle(Color(hex: "34d399"))
+                        .frame(width: 16)
+                } else {
+                    Circle()
+                        .stroke(Color(hex: "a78bfa"), lineWidth: 1.5)
+                        .frame(width: 14, height: 14)
+                        .frame(width: 16)
                 }
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 6) {
+                        Text(title)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(.primary)
+                            .multilineTextAlignment(.leading)
+                        Text(typeLabel)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    if !task.isCompleted && !desc.isEmpty {
+                        Text(desc)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                    }
+                }
+                Spacer(minLength: 6)
+                if !selectedDayLocked {
+                    HStack(spacing: 2) {
+                        Text(actionLabel)
+                        Image(systemName: "chevron.right")
+                            .font(.caption2)
+                    }
+                    .font(.caption.bold())
+                    .foregroundStyle(task.isCompleted ? Color.secondary : Color(hex: "c4b5fd"))
+                }
             }
+            .padding(.vertical, 10)
+            .padding(.horizontal, 12)
+            .background(Color.white.opacity(task.isCompleted ? 0.04 : 0.07))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(Color.white.opacity(task.isCompleted ? 0.08 : 0.16), lineWidth: 1)
+            )
         }
-        .padding(.vertical, 8)
-        .padding(.horizontal, 10)
-        .background(Color.white.opacity(0.04))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .buttonStyle(.plain)
+        .disabled(selectedDayLocked)
     }
 
     @ViewBuilder
@@ -435,14 +581,14 @@ struct CoachingTodayView: View {
                         .foregroundStyle(.secondary)
                 }
                 TextField(
-                    locale == .ja ? "練習メモ（任意）" : "Optional practice note",
+                    CoachingPlanLayout.practiceNotePlaceholder(locale: locale),
                     text: Binding(
                         get: { reportDrafts[task.id] ?? "" },
                         set: { reportDrafts[task.id] = $0 }
                     ),
                     axis: .vertical
                 )
-                .lineLimit(2...4)
+                .lineLimit(3...5)
                 .textFieldStyle(.roundedBorder)
                 Button(
                     reportBusyId == task.id
@@ -471,6 +617,12 @@ struct CoachingTodayView: View {
 
     private func dayProgressLabel(_ dayNumber: Int) -> String {
         locale == .ja ? "\(dayNumber)日目 / 全14日" : "Day \(dayNumber) of 14"
+    }
+
+    private func selectDay(_ dayId: UUID) {
+        guard canSelectDay(dayId: dayId) else { return }
+        selectedDayId = dayId
+        Task { await reloadTasks() }
     }
 
     private func returnToToday() {
@@ -526,13 +678,6 @@ struct CoachingTodayView: View {
         case "input_tutorial": return locale == .ja ? "入力チュートリアル" : "Input tutorial"
         default: return type
         }
-    }
-
-    private func primaryLaunchLabel(_ type: String) -> String {
-        if type == "slide" {
-            return locale == .ja ? "スライドを開く →" : "Open slides →"
-        }
-        return locale == .ja ? "始める →" : "Start →"
     }
 
     private func startTask(_ task: CoachingDayTaskRow) {

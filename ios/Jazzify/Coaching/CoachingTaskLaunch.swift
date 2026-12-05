@@ -46,6 +46,61 @@ enum CoachingTaskLaunch {
         .coachingTask(taskId: task.id)
     }
 
+    static func virtualTaskRow(
+        from block: CoachingSlideBlockDTO,
+        slideId: UUID,
+        userId: UUID
+    ) -> CoachingDayTaskRow? {
+        guard block.type == "game_task",
+              let taskType = block.taskType,
+              !taskType.isEmpty else {
+            return nil
+        }
+        return CoachingDayTaskRow(
+            id: UUID(),
+            dayId: slideId,
+            userId: userId,
+            orderIndex: 0,
+            taskType: taskType,
+            title: block.title ?? "",
+            titleEn: block.titleEn ?? "",
+            description: block.description ?? "",
+            descriptionEn: block.descriptionEn ?? "",
+            slideId: slideId,
+            targetRefId: block.targetRefId,
+            launchConfig: block.launchConfig ?? [:],
+            clearConditions: block.clearConditions ?? [:],
+            isRequired: true,
+            isCompleted: false,
+            completionNote: ""
+        )
+    }
+
+    static func webGameHashForEmbeddedBlock(
+        slideId: UUID,
+        block: CoachingSlideBlockDTO,
+        coachingTaskId: UUID?,
+        userId: UUID
+    ) -> String? {
+        guard let blockId = block.id, !blockId.isEmpty,
+              let virtualTask = virtualTaskRow(from: block, slideId: slideId, userId: userId),
+              let base = webGameHash(for: virtualTask) else {
+            return nil
+        }
+        let parts = base.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)
+        let path = String(parts[0])
+        var params = (URLComponents(string: "?\(parts.count > 1 ? parts[1] : "")")?.queryItems ?? [])
+            .filter { $0.name != "coachingTaskId" && $0.name != "returnTo" }
+        params.append(URLQueryItem(name: "slideId", value: slideId.uuidString.lowercased()))
+        params.append(URLQueryItem(name: "slideBlockId", value: blockId))
+        params.append(URLQueryItem(name: "returnTo", value: "coaching-slide"))
+        if let coachingTaskId {
+            params.append(URLQueryItem(name: "coachingTaskId", value: coachingTaskId.uuidString.lowercased()))
+        }
+        let query = params.map { "\($0.name)=\($0.value ?? "")" }.joined(separator: "&")
+        return "\(path)?\(query)"
+    }
+
     static func uuid(from config: [String: CoachingJSONValue], key: String, fallbackRef: String? = nil) -> UUID? {
         if let value = config[key]?.stringValue.flatMap(UUID.init(uuidString:)) {
             return value

@@ -7,6 +7,7 @@ struct TrainingListView: View {
     private let lessonContext: TrainingLessonContext?
     private let coachingGoalLessonSongId: UUID?
     private let coachingGoalTaskId: UUID?
+    private let coachingGoalClearTarget: AssignmentClearTarget?
     private let onLessonExit: (() -> Void)?
 
     @EnvironmentObject var appState: AppState
@@ -39,6 +40,7 @@ struct TrainingListView: View {
         lessonContext: TrainingLessonContext? = nil,
         coachingGoalLessonSongId: UUID? = nil,
         coachingGoalTaskId: UUID? = nil,
+        coachingGoalClearTarget: AssignmentClearTarget? = nil,
         onLessonExit: (() -> Void)? = nil
     ) {
         self.forcedTrainingId = forcedTrainingId
@@ -47,6 +49,7 @@ struct TrainingListView: View {
         self.lessonContext = lessonContext
         self.coachingGoalLessonSongId = coachingGoalLessonSongId
         self.coachingGoalTaskId = coachingGoalTaskId
+        self.coachingGoalClearTarget = coachingGoalClearTarget
         self.onLessonExit = onLessonExit
         _screen = State(initialValue: forcedGoalSetId == nil ? .list : .goal)
     }
@@ -144,6 +147,7 @@ struct TrainingListView: View {
                         lessonContext: lessonContext,
                         coachingGoalLessonSongId: coachingGoalLessonSongId,
                         coachingGoalTaskId: coachingGoalTaskId,
+                        coachingGoalClearTarget: coachingGoalClearTarget,
                         coachingGoalSet: displayedGoalSet,
                         locale: locale,
                         onRetry: {
