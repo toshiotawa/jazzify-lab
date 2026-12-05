@@ -14,6 +14,7 @@ export interface CoachingBlockDaySlot {
 export interface CoachingUnpublishedNote {
   readonly fromDayNumber: number;
   readonly nextReleaseDate: string;
+  readonly isAwaitingPlan?: boolean;
 }
 
 export interface CoachingTaskCompletionSummary {
@@ -153,9 +154,15 @@ export const coachingUnpublishedNote = (
   if (!firstFutureOrUnpublished) {
     return null;
   }
+  const isAwaitingPlan =
+    firstFutureOrUnpublished.slotState === 'unpublished' &&
+    (userTodayIso
+      ? firstFutureOrUnpublished.scheduledDate <= userTodayIso
+      : firstFutureOrUnpublished.isToday);
   return {
     fromDayNumber: firstFutureOrUnpublished.dayNumber,
     nextReleaseDate: firstFutureOrUnpublished.scheduledDate,
+    isAwaitingPlan,
   };
 };
 
@@ -205,6 +212,12 @@ export const coachingUnpublishedNoteText = (
   note: CoachingUnpublishedNote,
   isEnglishCopy: boolean,
 ): string => {
+  if (note.isAwaitingPlan) {
+    if (isEnglishCopy) {
+      return `Day ${note.fromDayNumber} and later are being prepared`;
+    }
+    return `${note.fromDayNumber}日目以降のプランは準備中です`;
+  }
   const md = formatCoachingShortMd(note.nextReleaseDate);
   if (isEnglishCopy) {
     return `Day ${note.fromDayNumber} and later unlock on ${md}`;

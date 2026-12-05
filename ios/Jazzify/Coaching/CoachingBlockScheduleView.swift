@@ -122,7 +122,7 @@ struct CoachingBlockScheduleView: View {
             }
             if let note {
                 HStack(spacing: 6) {
-                    Image(systemName: "lock.fill")
+                    Image(systemName: note.isAwaitingPlan ? "clock" : "lock.fill")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                     Text(unpublishedText(note))
@@ -208,6 +208,12 @@ struct CoachingBlockScheduleView: View {
     }
 
     private func unpublishedText(_ note: CoachingUnpublishedNote) -> String {
+        if note.isAwaitingPlan {
+            if locale == .ja {
+                return "\(note.fromDayNumber)日目以降のプランは準備中です"
+            }
+            return "Day \(note.fromDayNumber) and later are being prepared"
+        }
         let md = shortMd(note.nextReleaseDate)
         if locale == .ja {
             return "\(note.fromDayNumber)日目以降は未公開（次回 \(md)）"

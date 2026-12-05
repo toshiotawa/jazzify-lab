@@ -138,6 +138,13 @@ struct CoachingBlockDaySlot: Equatable {
 struct CoachingUnpublishedNote: Equatable {
     let fromDayNumber: Int
     let nextReleaseDate: String
+    let isAwaitingPlan: Bool
+
+    init(fromDayNumber: Int, nextReleaseDate: String, isAwaitingPlan: Bool = false) {
+        self.fromDayNumber = fromDayNumber
+        self.nextReleaseDate = nextReleaseDate
+        self.isAwaitingPlan = isAwaitingPlan
+    }
 }
 
 enum CoachingPlanLayout {
@@ -258,9 +265,12 @@ enum CoachingPlanLayout {
         }) else {
             return nil
         }
+        let isAwaitingPlan = first.slotState == .unpublished
+            && (userTodayIso.map { first.scheduledDate <= $0 } ?? first.isToday)
         return CoachingUnpublishedNote(
             fromDayNumber: first.dayNumber,
-            nextReleaseDate: first.scheduledDate
+            nextReleaseDate: first.scheduledDate,
+            isAwaitingPlan: isAwaitingPlan
         )
     }
 

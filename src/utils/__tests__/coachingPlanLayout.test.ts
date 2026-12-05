@@ -57,8 +57,29 @@ describe('coachingPlanLayout', () => {
     ];
     const slots = buildCoachingBlockDaySlots(startDate, days, '2026-12-04');
     const note = coachingUnpublishedNote(slots, '2026-12-04');
-    expect(note).toEqual({ fromDayNumber: 3, nextReleaseDate: '2026-12-05' });
+    expect(note).toEqual({
+      fromDayNumber: 3,
+      nextReleaseDate: '2026-12-05',
+      isAwaitingPlan: false,
+    });
     expect(coachingUnpublishedNoteText(note!, false)).toBe('3日目以降は未公開（次回 12/5）');
+  });
+
+  it('shows awaiting-plan copy when an unpublished day is today or earlier', () => {
+    const days: CoachingDayProgressInput[] = [
+      { id: 'd1', dayNumber: 1, scheduledDate: '2026-12-03', isCompleted: true },
+      { id: 'd2', dayNumber: 2, scheduledDate: '2026-12-04', isCompleted: true },
+      { id: 'd3', dayNumber: 3, scheduledDate: '2026-12-05', isCompleted: true },
+    ];
+    const slots = buildCoachingBlockDaySlots('2026-12-04', days, '2026-12-06');
+    const note = coachingUnpublishedNote(slots, '2026-12-06');
+    expect(note).toEqual({
+      fromDayNumber: 4,
+      nextReleaseDate: '2026-12-06',
+      isAwaitingPlan: true,
+    });
+    expect(coachingUnpublishedNoteText(note!, false)).toBe('4日目以降のプランは準備中です');
+    expect(coachingUnpublishedNoteText(note!, true)).toBe('Day 4 and later are being prepared');
   });
 
   it('does not treat a past/today locked day as unpublished', () => {
@@ -69,7 +90,11 @@ describe('coachingPlanLayout', () => {
     ];
     const slots = buildCoachingBlockDaySlots(startDate, days, '2026-12-04');
     const note = coachingUnpublishedNote(slots, '2026-12-04');
-    expect(note).toEqual({ fromDayNumber: 3, nextReleaseDate: '2026-12-05' });
+    expect(note).toEqual({
+      fromDayNumber: 3,
+      nextReleaseDate: '2026-12-05',
+      isAwaitingPlan: false,
+    });
   });
 
   it('uses slide title for slide tasks when available', () => {
