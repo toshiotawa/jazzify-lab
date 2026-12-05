@@ -1645,10 +1645,10 @@ const AccountPage: React.FC = () => {
                               {isEnglishCopy
                                 ? billingCurrency === 'USD'
                                   ? 'Monthly $39 via Stripe. Billed separately from Premium.'
-                                  : 'Monthly ¥9,800 via Stripe. Premium and coaching are billed separately.'
+                                  : 'Monthly ¥5,980 via Stripe. Premium and coaching are billed separately.'
                                 : billingCurrency === 'USD'
                                   ? 'コーチングは月額$39（USD）・Stripe 決済。Premium とは別契約です。'
-                                  : '月額9,800円（税込）。Premiumとは別契約・別請求です。'}
+                                  : '月額5,980円（税込）。Premiumとは別契約・別請求です。'}
                             </p>
 
                             {!isIOSWebView() ? (

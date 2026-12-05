@@ -19,7 +19,7 @@ export const PREMIUM_PRICING_USD = {
 } as const;
 
 export const COACHING_PRICING_JPY = {
-  monthly: 9800,
+  monthly: 5980,
 } as const;
 
 export const COACHING_PRICING_USD = {

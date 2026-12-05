@@ -161,8 +161,8 @@ const CoachingPublicPage: React.FC = () => {
             </summary>
             <p className="mt-3 text-slate-300">
               {en
-                ? "An active paid Premium membership is required. Coaching is a separate monthly subscription; availability and checkout details are shown on the application page."
-                : "有料Premium会員登録が必要です。コーチングは別途月額契約です。受付状況や決済の詳細は申し込みページをご確認ください。"}
+                ? "Free members can bundle monthly Premium and Personal Coaching for $63.99/month (with a 7-day free trial on Web). Existing paid Premium members can add Coaching separately for $39/month."
+                : "Free会員の方はPremium月額との同時申込（月額¥9,960・税込、初回7日間無料）、既存Premium会員の方は追加契約（月額¥5,980・税込）としてお申し込みいただけます。"}
             </p>
           </details>
         </section>

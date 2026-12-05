@@ -227,7 +227,7 @@ interface LandingPricingCopy {
   trial: LandingPricingTrialCopy;
   free: LandingPricingPlan;
   monthly: LandingPricingPlan;
-  yearly: LandingPricingPlan;
+  coachingBundle: LandingPricingPlan;
   notes: string[];
 }
 
@@ -608,8 +608,8 @@ const COPY_JA: LandingCopy = {
     trial: {
       heading: '7日間無料トライアル',
       body: [
-        'プレミアムの手続きを開始したときに、7日間の無料トライアルが始まります（WebのCheckoutまたはApp Store）。',
-        '無料登録だけではトライアルは開始されません。トライアル開始時には支払い方法の登録が必要です。',
+        'Web版では「プレミアム＋コーチング（月額¥9,960）」を初めてお申し込みいただいた際に、7日間の無料トライアルが始まります。プレミアム単体プランにはトライアルは付きません。',
+        '無料登録だけではトライアルは開始されません。トライアル開始時には支払い方法の登録が必要で、期間中に解約すれば料金は発生しません。',
       ],
     },
     free: {
@@ -632,22 +632,27 @@ const COPY_JA: LandingCopy = {
       features: ['すべてのコース', 'すべてのモード', '目的別コース', '学習記録・称号'],
       cta: '月額プランを始める',
     },
-    yearly: {
-      name: 'プレミアム 年額',
-      price: '¥34,800',
-      jpyAmount: 34800,
-      priceSuffix: '/年（税込）',
-      badge: 'おすすめ',
+    coachingBundle: {
+      name: 'プレミアム＋コーチング',
+      price: '¥9,960',
+      jpyAmount: 9960,
+      priceSuffix: '/月（税込）',
+      badge: '初回7日間無料',
       highlights: [
-        { text: '月あたり¥2,900', jpyAmount: null },
-        { text: '月額払いより年間¥12,960お得', jpyAmount: null },
+        { text: '初回7日間無料トライアル付き', jpyAmount: null },
+        { text: '内訳：Premium ¥3,980 + コーチング ¥5,980', jpyAmount: null },
       ],
-      features: ['すべてのコース', 'すべてのモード', '目的別コース', '学習記録・称号'],
-      cta: '年額プランを始める',
+      features: [
+        'Premiumの全機能（全コース・全モード）',
+        '14日間の個別練習プラン',
+        '専用スライド教材',
+        'コーチとの進捗共有・メッセージ',
+      ],
+      cta: '7日間無料で始める',
     },
     notes: [
-      '個別コーチングは月額9,800円（税込）。Free会員はPremium月額との同時申込（初回7日間無料）、既存Premium会員は別契約として追加できます。',
-      'いつでも解約できます。解約後も、支払済み期間の終了までは利用できます。',
+      '既存Premium会員の方は、個別コーチング（月額5,980円・税込）を別契約として追加できます。',
+      'いつでも解約できます（コーチングのみの解約も可能）。解約後も、支払済み期間の終了までは利用できます。',
       'WebとiOSで同じアカウントを使えますが、課金はどちらか一方のみです（Webで購読中はiOSの課金画面は表示されず、その逆も同様）。',
     ],
   },
@@ -1018,8 +1023,8 @@ const COPY_EN: LandingCopy = {
     trial: {
       heading: '7-day free trial',
       body: [
-        'The 7-day free trial starts when you begin a Premium subscription (Web checkout or App Store).',
-        'It does not start at free signup. A payment method is required when the trial begins.',
+        'On the Web, the 7-day free trial starts when you subscribe to Premium + Coaching ($63.99/month) for the first time. Standalone Premium plans on Web do not include a free trial.',
+        'It does not start at free signup. A payment method is required when the trial begins, and you will not be charged if you cancel during the trial.',
       ],
     },
     free: {
@@ -1042,22 +1047,27 @@ const COPY_EN: LandingCopy = {
       features: ['All courses', 'All game modes', 'Focused courses', 'Progress tracking & titles'],
       cta: 'Start monthly plan',
     },
-    yearly: {
-      name: 'Premium Yearly',
-      price: '$199',
+    coachingBundle: {
+      name: 'Premium + Coaching',
+      price: '$63.99',
       jpyAmount: null,
-      priceSuffix: '/year',
-      badge: 'Best value',
+      priceSuffix: '/month',
+      badge: '7-day free trial',
       highlights: [
-        { text: '$16.58 per month', jpyAmount: null },
-        { text: 'Save $100.88 a year vs monthly', jpyAmount: null },
+        { text: 'Includes a 7-day free trial', jpyAmount: null },
+        { text: 'Premium $24.99 + Coaching $39', jpyAmount: null },
       ],
-      features: ['All courses', 'All game modes', 'Focused courses', 'Progress tracking & titles'],
-      cta: 'Start yearly plan',
+      features: [
+        'All Premium features',
+        '14-day personal practice plan',
+        'Dedicated slide lessons',
+        'Progress review & coach messaging',
+      ],
+      cta: 'Start 7-day free trial',
     },
     notes: [
-      'Coaching is a separate monthly subscription for paid Premium members. Applications open after the Premium free trial ends.',
-      'Cancel anytime. After cancellation, you keep access until the end of the period you have paid for.',
+      'Existing paid Premium members can also add Personal Coaching ($39/month) as a separate monthly subscription.',
+      'Cancel anytime (you can cancel coaching alone or both). After cancellation, you keep access until the end of the period you have paid for.',
       'You can use the same account on Web and iOS, but billing is exclusive to one platform (if you subscribe on Web, iOS billing is unavailable, and vice versa).',
       'Prices are charged in US dollars (USD).',
     ],

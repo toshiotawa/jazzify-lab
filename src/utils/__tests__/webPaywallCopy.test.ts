@@ -32,7 +32,7 @@ describe('resolveWebPaywallCopy', () => {
     expect(jpyTrial.features).toEqual(jaBundleFeatures);
     expect(jpyTrial.ctaLabel).toBe('7日間無料で始める');
     expect(jpyTrial.ctaFootnote).toBe(
-      '本日のお支払いはありません。7日後から月額¥13,780。いつでもキャンセルできます。',
+      '本日のお支払いはありません。7日後から月額¥9,960。いつでもキャンセルできます。',
     );
     expect(jpyTrial.trialUsedNotice).toBeUndefined();
 
@@ -48,9 +48,9 @@ describe('resolveWebPaywallCopy', () => {
     const jpyUsed = resolveWebPaywallCopy('account_modal', false, true, 'JPY', 'bundle_monthly');
     expect(jpyUsed.ctaLabel).toBe('プレミアム＋コーチングを始める');
     expect(jpyUsed.trialUsedNotice).toBe(
-      '無料トライアルは利用済みです。購入時に月額¥13,780が請求されます。',
+      '無料トライアルは利用済みです。購入時に月額¥9,960が請求されます。',
     );
-    expect(jpyUsed.ctaFootnote).toBe('月額¥13,780（税込）。いつでも解約できます。');
+    expect(jpyUsed.ctaFootnote).toBe('月額¥9,960（税込）。いつでも解約できます。');
 
     const usdUsed = resolveWebPaywallCopy('account_modal', true, true, 'USD', 'bundle_monthly');
     expect(usdUsed.ctaLabel).toBe('Start Premium + Coaching');

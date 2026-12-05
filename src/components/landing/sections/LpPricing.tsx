@@ -136,7 +136,7 @@ export const LpPricing: React.FC = () => {
         >
           <PricingCard plan={copy.pricing.free} emphasized={false} />
           <PricingCard plan={copy.pricing.monthly} emphasized={false} />
-          <PricingCard plan={copy.pricing.yearly} emphasized />
+          <PricingCard plan={copy.pricing.coachingBundle} emphasized />
         </div>
 
         <div

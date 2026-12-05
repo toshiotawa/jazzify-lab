@@ -75,7 +75,7 @@ describe('normalizeBillingStatusPayload', () => {
 
         pending_cancel_effective_at: null,
 
-        next_billing_amount_jpy: 9800,
+        next_billing_amount_jpy: 5980,
 
         billing_currency: 'JPY',
       },
@@ -83,7 +83,7 @@ describe('normalizeBillingStatusPayload', () => {
 
     expect(payload.coaching_subscription?.provider).toBe('stripe');
 
-    expect(payload.coaching_subscription?.next_billing_amount_jpy).toBe(9800);
+    expect(payload.coaching_subscription?.next_billing_amount_jpy).toBe(5980);
 
     expect(payload.can_start_coaching).toBe(false);
   });

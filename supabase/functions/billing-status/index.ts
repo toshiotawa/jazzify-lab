@@ -197,7 +197,7 @@ function buildCoachingBillingStatus(
     pending_cancel_effective_at:
       typeof row.pending_cancel_effective_at === 'string' ? row.pending_cancel_effective_at : null,
 
-    next_billing_amount_jpy: hideNextBilling || currency !== 'JPY' ? null : 9800,
+    next_billing_amount_jpy: hideNextBilling || currency !== 'JPY' ? null : 5980,
 
     next_billing_amount_usd: hideNextBilling || currency !== 'USD' ? null : 39,
 

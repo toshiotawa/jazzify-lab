@@ -54,7 +54,7 @@ describe('resolvePaymentIssueFromBillingPayload', () => {
         entitlement_state: 'active',
         current_period_ends_at: null,
         pending_cancel_effective_at: null,
-        next_billing_amount_jpy: 9800,
+        next_billing_amount_jpy: 5980,
         billing_currency: 'JPY',
         can_cancel: true,
         can_resume: false,

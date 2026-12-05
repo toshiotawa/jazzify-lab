@@ -15,6 +15,8 @@ describe('landing coaching copy', () => {
     expect(en.hero.videoAlt).toContain('Survival');
     expect(ja.modes.chordRunVideo?.heading).toContain('コードラン');
     expect(ja.courses.sixNoteScaleVideo?.heading).toContain('6音');
+    expect(ja.pricing.coachingBundle.price).toBe('¥9,960');
+    expect(en.pricing.coachingBundle.price).toBe('$63.99');
     expect(ja.pricing.notes.join(' ')).toContain('別契約');
     expect(en.pricing.notes.join(' ')).toContain('separate');
     expect(ja.solution.highlights[2]?.paragraphs.join(' ')).toContain('サックス');
