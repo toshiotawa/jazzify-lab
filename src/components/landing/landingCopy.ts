@@ -326,7 +326,7 @@ const COPY_JA: LandingCopy = {
     title: 'Jazzify | 毎日、ジャズがうまくなる道筋を。',
     description: '初回アンケートをもとに14日間の練習プランを作成。AIの支援と講師のフィードバックで、ジャズの練習を続けられます。',
   },
-  header: { nav: NAV_JA, login: 'ログイン', signup: 'コーチングを見る', logoAlt: 'Jazzify ロゴ' },
+  header: { nav: NAV_JA, login: 'ログイン', signup: '会員登録', logoAlt: 'Jazzify ロゴ' },
   hero: {
     titleLines: ['毎日、', 'ジャズがうまくなる道筋を。'],
     subtitle: ['何を練習するかはJazzifyに。あなたの楽器で、ゲームを楽しむだけ。'],
@@ -758,7 +758,7 @@ const COPY_EN: LandingCopy = {
     title: 'Jazzify | A daily path to better jazz.',
     description: 'Get a 14-day jazz practice plan and daily tasks based on your questionnaire, with AI support along the way.',
   },
-  header: { nav: NAV_EN, login: 'Log in', signup: 'Explore coaching', logoAlt: 'Jazzify logo' },
+  header: { nav: NAV_EN, login: 'Log in', signup: 'Sign up', logoAlt: 'Jazzify logo' },
   hero: {
     titleLines: ['A daily path', 'to better jazz.'],
     subtitle: ['Leave what to practice to Jazzify. Just enjoy the game on your instrument.'],
