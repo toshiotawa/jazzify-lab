@@ -1,12 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import GameHeader from '@/components/ui/GameHeader';
 import { useAppRouteOpen } from '@/hooks/useAppRouteOpen';
+import { getAppRouteSearchParams } from '@/utils/appPaths';
+import { isIOSWebView } from '@/utils/iosbridge';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { canAccessCoaching, canShowCoachingMenu } from '@/utils/coachingAccess';
 import { fetchOwnCoachingEntitlementState } from '@/platform/supabaseCoaching';
 import {
+  ensureCoachingOnboarding,
   fetchCoachingCycles,
   fetchCoachingDaysForUser,
   fetchCoachingDayTasks,
@@ -14,13 +18,17 @@ import {
   type CoachingSlideCatalogAudience,
   forceClearCoachingDay,
   recordCoachingDayTaskClear,
+  syncCoachingTimezoneIfMissing,
   type CoachingCycle,
   type CoachingDay,
   type CoachingDayTask,
 } from '@/platform/supabaseCoachingHub';
-import { coachingDayAccessState, coachingDefaultFocusDayId } from '@/utils/coachingProgression';
+import {
+  coachingDayAccessState,
+  coachingDefaultFocusDayId,
+  resolveCoachingUserTimezone,
+} from '@/utils/coachingProgression';
 import { coachingTodayDayId } from '@/utils/coachingPlanLayout';
-import { resolveUserTimezone } from '@/utils/trainingActivity';
 import { buildCoachingTaskLaunchHash } from '@/utils/coachingTaskLaunch';
 import CoachingSlidesPanel from '@/components/coaching/CoachingSlidesPanel';
 import CoachingMessagesPanel from '@/components/coaching/CoachingMessagesPanel';
@@ -30,18 +38,27 @@ import { cn } from '@/utils/cn';
 type CoachingTab = 'today' | 'slides' | 'messages';
 
 const todayIsoInTimezone = (timezone: string): string => {
-  const formatter = new Intl.DateTimeFormat('en-CA', {
-    timeZone: timezone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  });
-  return formatter.format(new Date());
+  try {
+    const formatter = new Intl.DateTimeFormat('en-CA', {
+      timeZone: timezone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    });
+    return formatter.format(new Date());
+  } catch {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'UTC',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+  }
 };
 
-const readTabFromHash = (): CoachingTab => {
-  const query = window.location.hash.split('?')[1] ?? '';
-  const tab = new URLSearchParams(query).get('tab');
+const readTabFromLocation = (): CoachingTab => {
+  const params = getAppRouteSearchParams(window.location);
+  const tab = params.get('tab');
   if (tab === 'slides' || tab === 'messages') {
     return tab;
   }
@@ -60,6 +77,8 @@ const dayProgressFromRows = (
 
 const CoachingPage: React.FC = () => {
   const open = useAppRouteOpen({ hash: '#coaching', path: '/main/coaching' });
+  const location = useLocation();
+  const navigate = useNavigate();
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore((s) => s.country);
   const isEnglishCopy = shouldUseEnglishCopy({
@@ -68,7 +87,9 @@ const CoachingPage: React.FC = () => {
     preferredLocale: profile?.preferred_locale,
   });
   const [allowed, setAllowed] = useState<boolean | null>(null);
-  const [tab, setTab] = useState<CoachingTab>(() => readTabFromHash());
+  const [entitlementError, setEntitlementError] = useState(false);
+  const [accessReloadNonce, setAccessReloadNonce] = useState(0);
+  const [tab, setTab] = useState<CoachingTab>(() => readTabFromLocation());
   const [cycles, setCycles] = useState<CoachingCycle[]>([]);
   const [allDays, setAllDays] = useState<CoachingDay[]>([]);
   const [selectedDayId, setSelectedDayId] = useState<string | null>(null);
@@ -80,12 +101,30 @@ const CoachingPage: React.FC = () => {
   const [reportError, setReportError] = useState<string | null>(null);
   const [slideAudience, setSlideAudience] = useState<CoachingSlideCatalogAudience | null>(null);
 
-  const timezone = resolveUserTimezone(profile ?? undefined);
+  const timezone = resolveCoachingUserTimezone(profile ?? undefined);
   const slidesVisible = profile?.isAdmin === true || slideAudience === 'subscribers';
   const tabs = (['today', 'slides', 'messages'] as const).filter(
     (key) => key !== 'slides' || slidesVisible,
   );
-  const userToday = useMemo(() => todayIsoInTimezone(timezone), [timezone]);
+  const [userToday, setUserToday] = useState<string>(() => todayIsoInTimezone(timezone));
+  const [onboardingReady, setOnboardingReady] = useState(false);
+
+  useEffect(() => {
+    setUserToday(todayIsoInTimezone(timezone));
+    const refreshToday = (): void => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+        return;
+      }
+      const next = todayIsoInTimezone(timezone);
+      setUserToday((prev) => (prev === next ? prev : next));
+    };
+    window.addEventListener('focus', refreshToday);
+    document.addEventListener('visibilitychange', refreshToday);
+    return () => {
+      window.removeEventListener('focus', refreshToday);
+      document.removeEventListener('visibilitychange', refreshToday);
+    };
+  }, [timezone]);
 
   const activeCycle = useMemo(
     () =>
@@ -111,37 +150,57 @@ const CoachingPage: React.FC = () => {
     if (slideAudience === null || slidesVisible || tab !== 'slides') {
       return;
     }
+    const params = getAppRouteSearchParams(window.location);
+    if (params.has('coachingTaskId')) {
+      return;
+    }
     setTab('today');
-    window.location.hash = '#coaching?tab=today';
-  }, [slideAudience, slidesVisible, tab]);
+    if (isIOSWebView()) {
+      window.location.hash = '#coaching?tab=today';
+    } else {
+      navigate('/main/coaching?tab=today', { replace: true });
+    }
+  }, [navigate, slideAudience, slidesVisible, tab]);
 
   useEffect(() => {
     if (!open || !profile?.id) {
       return;
     }
     let cancelled = false;
+    setEntitlementError(false);
     void (async () => {
-      const [audience, entitlement] = await Promise.all([
-        fetchCoachingSlideCatalogAudience(),
-        fetchOwnCoachingEntitlementState(),
-      ]);
-      const canOpen =
-        canShowCoachingMenu({ isAdmin: profile.isAdmin, audience }) &&
-        !entitlement.failed &&
-        canAccessCoaching({
-          isAdmin: profile.isAdmin,
-          rank: profile.rank,
-          coachingEntitlementState: entitlement.entitlementState,
-        });
-      if (!cancelled) {
+      try {
+        const [audience, entitlement] = await Promise.all([
+          fetchCoachingSlideCatalogAudience(),
+          fetchOwnCoachingEntitlementState(),
+        ]);
+        if (cancelled) {
+          return;
+        }
         setSlideAudience(audience);
+        if (entitlement.failed) {
+          setEntitlementError(true);
+          setAllowed(null);
+          return;
+        }
+        const canOpen =
+          canShowCoachingMenu({ isAdmin: profile.isAdmin, audience }) &&
+          canAccessCoaching({
+            isAdmin: profile.isAdmin,
+            rank: profile.rank,
+            coachingEntitlementState: entitlement.entitlementState,
+          });
         setAllowed(canOpen);
+      } catch {
+        if (!cancelled) {
+          setEntitlementError(true);
+        }
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [open, profile?.id, profile?.isAdmin, profile?.rank]);
+  }, [open, profile?.id, profile?.isAdmin, profile?.rank, accessReloadNonce]);
 
   const loadTodayStructure = useCallback(async (): Promise<void> => {
     setLoadingToday(true);
@@ -164,18 +223,40 @@ const CoachingPage: React.FC = () => {
         loadedDays.filter((day) => day.cycle_id === active.id),
       );
       const focusId = coachingDefaultFocusDayId(progress, userToday);
-      setSelectedDayId((current) => current ?? focusId);
+      setSelectedDayId((current) =>
+        current && loadedDays.some((day) => day.id === current) ? current : focusId,
+      );
     } finally {
       setLoadingToday(false);
     }
   }, [userToday]);
 
   useEffect(() => {
-    if (!open || allowed !== true || tab !== 'today') {
+    if (!open || allowed !== true || !profile?.id) {
+      setOnboardingReady(false);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      if (!profile.timezone?.trim()) {
+        await syncCoachingTimezoneIfMissing(profile.id, timezone);
+      }
+      await ensureCoachingOnboarding();
+      if (!cancelled) {
+        setOnboardingReady(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [allowed, open, profile?.id, profile?.timezone, timezone]);
+
+  useEffect(() => {
+    if (!open || allowed !== true || !onboardingReady || tab !== 'today') {
       return;
     }
     void loadTodayStructure();
-  }, [allowed, loadTodayStructure, open, tab]);
+  }, [allowed, loadTodayStructure, onboardingReady, open, tab]);
 
   useEffect(() => {
     if (!selectedDayId || tab !== 'today') {
@@ -184,9 +265,15 @@ const CoachingPage: React.FC = () => {
     }
     let cancelled = false;
     void (async () => {
-      const loadedTasks = await fetchCoachingDayTasks(selectedDayId);
-      if (!cancelled) {
-        setTasks(loadedTasks);
+      try {
+        const loadedTasks = await fetchCoachingDayTasks(selectedDayId);
+        if (!cancelled) {
+          setTasks(loadedTasks);
+        }
+      } catch {
+        if (!cancelled) {
+          setTasks([]);
+        }
       }
     })();
     return () => {
@@ -195,8 +282,12 @@ const CoachingPage: React.FC = () => {
   }, [selectedDayId, tab]);
 
   useEffect(() => {
+    setTab(readTabFromLocation());
+  }, [location.pathname, location.search, location.hash]);
+
+  useEffect(() => {
     const onHash = (): void => {
-      setTab(readTabFromHash());
+      setTab(readTabFromLocation());
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -204,10 +295,14 @@ const CoachingPage: React.FC = () => {
 
   const setTabAndHash = (next: CoachingTab): void => {
     setTab(next);
-    window.location.hash = `#coaching?tab=${next}`;
+    if (isIOSWebView()) {
+      window.location.hash = `#coaching?tab=${next}`;
+    } else {
+      navigate(`/main/coaching?tab=${next}`);
+    }
   };
 
-  const selectDay = async (dayId: string): Promise<void> => {
+  const selectDay = (dayId: string): void => {
     const day = allDays.find((entry) => entry.id === dayId);
     if (!day) {
       return;
@@ -229,16 +324,15 @@ const CoachingPage: React.FC = () => {
     ) {
       return;
     }
+    setReportError(null);
     setSelectedDayId(dayId);
-    const loadedTasks = await fetchCoachingDayTasks(dayId);
-    setTasks(loadedTasks);
   };
 
   const handleReturnToToday = (): void => {
     const focusId =
       todayFocusDayId ?? coachingTodayDayId(activeCycleDayProgress, userToday);
     if (focusId) {
-      void selectDay(focusId);
+      selectDay(focusId);
     }
   };
 
@@ -247,11 +341,16 @@ const CoachingPage: React.FC = () => {
       return;
     }
     setForceBusy(true);
+    setReportError(null);
     try {
       await forceClearCoachingDay(profile.id, selectedDayId);
       await loadTodayStructure();
       const refreshed = await fetchCoachingDayTasks(selectedDayId);
       setTasks(refreshed);
+    } catch {
+      setReportError(
+        isEnglishCopy ? 'Could not force-clear this day.' : 'この日の強制クリアに失敗しました。',
+      );
     } finally {
       setForceBusy(false);
     }
@@ -261,9 +360,6 @@ const CoachingPage: React.FC = () => {
     const hash = buildCoachingTaskLaunchHash(task);
     if (hash) {
       if (task.task_type === 'slide') {
-        if (!slidesVisible) {
-          return;
-        }
         setTab('slides');
       }
       window.location.hash = hash;
@@ -308,14 +404,33 @@ const CoachingPage: React.FC = () => {
     return isEnglishCopy ? 'Messages' : 'メッセージ';
   };
 
-  if (!open || allowed === null) {
+  if (!open) {
     return null;
   }
 
-  if (
-    allowed === false &&
-    !canShowCoachingMenu({ isAdmin: profile?.isAdmin, audience: slideAudience })
-  ) {
+  if (entitlementError) {
+    return (
+      <div className="w-full h-full flex flex-col bg-gradient-game text-white">
+        <GameHeader />
+        <div className="flex-1 flex flex-col items-center justify-center gap-3 p-6 text-center text-gray-300">
+          <p>
+            {isEnglishCopy
+              ? 'Could not verify your coaching subscription. Please try again.'
+              : 'コーチング契約状況の確認に失敗しました。再度お試しください。'}
+          </p>
+          <button
+            type="button"
+            className="btn btn-sm btn-primary"
+            onClick={() => setAccessReloadNonce((n) => n + 1)}
+          >
+            {isEnglishCopy ? 'Retry' : '再試行'}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (allowed === null) {
     return null;
   }
 
@@ -369,18 +484,27 @@ const CoachingPage: React.FC = () => {
             reportDrafts={reportDrafts}
             reportBusyId={reportBusyId}
             reportError={reportError}
-            onSelectDay={(dayId) => void selectDay(dayId)}
+            onSelectDay={(dayId) => selectDay(dayId)}
             onReturnToToday={handleReturnToToday}
             onLaunchTask={launchTask}
-            onReportDraftChange={(taskId, value) =>
-              setReportDrafts((prev) => ({ ...prev, [taskId]: value }))
-            }
+            onReportDraftChange={(taskId, value) => {
+              setReportError(null);
+              setReportDrafts((prev) => ({ ...prev, [taskId]: value }));
+            }}
             onSubmitTextReport={(task) => void handleSubmitTextReport(task)}
             onForceClearDay={() => void handleForceClearDay()}
           />
         ) : null}
-        {tab === 'slides' && slidesVisible ? <CoachingSlidesPanel isEnglishCopy={isEnglishCopy} /> : null}
-        {tab === 'messages' ? <CoachingMessagesPanel isEnglishCopy={isEnglishCopy} /> : null}
+        {tab === 'slides' ? (
+          <CoachingSlidesPanel
+            isEnglishCopy={isEnglishCopy}
+            onboardingReady={onboardingReady}
+            onReturnToPlan={() => setTabAndHash('today')}
+          />
+        ) : null}
+        {tab === 'messages' ? (
+          <CoachingMessagesPanel isEnglishCopy={isEnglishCopy} onboardingReady={onboardingReady} />
+        ) : null}
       </div>
     </div>
   );

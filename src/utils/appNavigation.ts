@@ -93,6 +93,10 @@ export const hashToAppPath = (hash: string): string | null => {
       return `${APP_BASE_PATH}/account`;
     case '#mypage':
       return `${APP_BASE_PATH}/mypage`;
+    case '#coaching':
+      return `${APP_BASE_PATH}/coaching${search}`;
+    case '#coaching-info':
+      return `${APP_BASE_PATH}/coaching-info${search}`;
     case '#fantasy':
       return `${APP_BASE_PATH}/play/fantasy${search}`;
     case '#Story':

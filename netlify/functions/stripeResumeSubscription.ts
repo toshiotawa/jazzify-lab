@@ -13,6 +13,7 @@ import {
   retrieveExpandedStripeSubscription,
   STRIPE_SUBSCRIPTION_EXPAND,
 } from './lib/stripeBilling';
+import { scheduleBundleCoachingRemoval } from './stripeCancelSubscription';
 
 export const handler: Handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 200, headers: billingCorsHeaders };
@@ -125,10 +126,25 @@ export const handler: Handler = async (event) => {
       };
     }
 
-    const updated = await stripe.subscriptions.update(current.id, {
+    const shouldRestoreBundleCoachingRemoval =
+      product === 'premium' &&
+      premiumItem !== null &&
+      coachingItem !== null &&
+      current.metadata?.bundle_coaching_cancelled === 'true';
+
+    let updated = await stripe.subscriptions.update(current.id, {
       cancel_at_period_end: false,
+      ...(shouldRestoreBundleCoachingRemoval
+        ? { metadata: { ...(current.metadata ?? {}), bundle_coaching_cancelled: '' } }
+        : {}),
       expand: [...STRIPE_SUBSCRIPTION_EXPAND],
     });
+
+    if (shouldRestoreBundleCoachingRemoval && premiumItem && coachingItem) {
+      await scheduleBundleCoachingRemoval(stripe, updated, premiumItem, coachingItem);
+      updated = await retrieveExpandedStripeSubscription(stripe, current.id);
+    }
+
     await mirrorStripeSubscription(supabase, updated, { stripe });
     await supabase.from('subscription_events').insert({
       user_id: userId,

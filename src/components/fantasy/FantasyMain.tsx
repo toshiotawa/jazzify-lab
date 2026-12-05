@@ -27,6 +27,7 @@ import { verifyLessonPlayAccessForFreeUser } from '@/utils/lessonPlayRouteAccess
 import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
 import {
   exitGameplayToCoachingOr,
+  isCoachingGameplayContext,
   reportCoachingTaskClearIfNeeded,
 } from '@/utils/coachingTaskClearBridge';
 import { incrementFantasyMissionProgressOnClear } from '@/platform/supabaseChallengeFantasy';
@@ -447,7 +448,8 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
       fullHash: window.location.hash
     });
     
-    if (lessonId && lessonSongId && stageId) {
+    const isCoaching = isCoachingGameplayContext();
+    if (((lessonId && lessonSongId) || isCoaching) && stageId) {
       // レッスンモード（clearConditionsはnull許容）
       setIsLessonMode(true);
       setLessonRunPrepDone(false);
@@ -455,8 +457,8 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
       try {
         const clearConditions = clearConditionsStr ? JSON.parse(clearConditionsStr) : {};
         setLessonContext({
-          lessonId,
-          lessonSongId,
+          lessonId: lessonId || 'coaching',
+          lessonSongId: lessonSongId || 'coaching',
           clearConditions,
           sourceType: 'fantasy'
         });

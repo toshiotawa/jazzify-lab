@@ -92,6 +92,7 @@ struct TopView: View {
                 Task {
                     await fetchDashboardAnnouncements()
                     await fetchDashboardNoticeCard()
+                    await fetchCoachingBannerCard()
                 }
             }
             .navigationDestination(
@@ -732,7 +733,7 @@ struct TopView: View {
             }
         } else if CoachingAccess.shouldShowLaunchModal(
             enabled: launchModalEnabled,
-            canOpenCoaching: CoachingAccess.canShowCoachingMenu(
+            canOpenCoaching: coachingBannerSubscribed && CoachingAccess.canShowCoachingMenu(
                 isAdmin: profile?.isAdmin == true,
                 audience: launchAudience
             ),

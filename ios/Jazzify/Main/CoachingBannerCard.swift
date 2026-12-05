@@ -39,11 +39,7 @@ struct CoachingBannerCard: View {
             return
         }
         let target = banner.actionTarget
-        if target == "coaching" {
-            onCoaching()
-            return
-        }
-        if target == "coaching-info" {
+        if target == "coaching" || target == "coaching-info" {
             onCoachingInfo()
             return
         }

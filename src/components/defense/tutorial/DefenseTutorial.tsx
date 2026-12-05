@@ -44,6 +44,7 @@ import { cn } from '@/utils/cn';
 import type { InputMethod } from '@/types';
 import { recordPlayMapNodeClear } from '@/platform/supabasePlayMap';
 import { updateLessonRequirementProgress } from '@/platform/supabaseLessonRequirements';
+import { reportCoachingTaskClearIfNeeded } from '@/utils/coachingTaskClearBridge';
 import type { ClearConditions } from '@/types';
 
 export interface DefenseTutorialLessonContext {
@@ -133,7 +134,8 @@ export const DefenseTutorial: React.FC<DefenseTutorialProps> = ({
       if (playMapNodeId) {
         await recordPlayMapNodeClear(playMapNodeId, {});
       }
-      if (lessonContext) {
+      const coachingCleared = await reportCoachingTaskClearIfNeeded('S');
+      if (!coachingCleared && lessonContext) {
         await updateLessonRequirementProgress(
           lessonContext.lessonId,
           lessonContext.lessonSongId,

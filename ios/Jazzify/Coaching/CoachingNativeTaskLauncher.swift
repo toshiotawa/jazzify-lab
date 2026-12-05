@@ -51,7 +51,7 @@ private struct CoachingSurvivalLaunch: Identifiable {
 
 private struct CoachingSurvivalTutorialLaunch: Identifiable {
     let id = UUID()
-    let taskId: UUID
+    let target: AssignmentClearTarget
     let scriptId: String
     let clearConditions: LessonClearConditions?
 }
@@ -100,11 +100,13 @@ private struct CoachingTrainingGoalLaunch: Identifiable {
     let id = UUID()
     let goalSetId: UUID
     let coachingGoalTaskId: UUID
+    let target: AssignmentClearTarget
 }
 
 private struct CoachingInputTutorialLaunch: Identifiable {
     let id = UUID()
     let taskId: UUID
+    let target: AssignmentClearTarget
     let clearConditions: LessonClearConditions?
 }
 
@@ -378,9 +380,10 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
                     lessonSongId: nil,
                     onClose: { closeNative() },
                     onComplete: {
-                        try? await SupabaseService.shared.recordCoachingDayTaskClear(
-                            taskId: launch.taskId,
-                            rank: launch.clearConditions?.rank ?? "S"
+                        try? await SupabaseService.shared.recordAssignmentProgress(
+                            target: launch.target,
+                            rank: launch.clearConditions?.rank ?? "S",
+                            clearConditions: launch.clearConditions
                         )
                     }
                 )
@@ -450,6 +453,7 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
                 TrainingListView(
                     forcedGoalSetId: launch.goalSetId,
                     coachingGoalTaskId: launch.coachingGoalTaskId,
+                    coachingGoalClearTarget: launch.target,
                     onLessonExit: { closeNative() }
                 )
                 .environmentObject(appState)
@@ -461,6 +465,7 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
                     lessonSongId: nil,
                     clearConditions: launch.clearConditions,
                     coachingTaskId: launch.taskId,
+                    coachingClearTarget: launch.target,
                     onExit: { _ in closeNative() }
                 )
                 .environmentObject(appState)
@@ -501,10 +506,36 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
         loadError = nil
         defer { loading = false }
 
-        let clearConditions = CoachingClearConditionsParser.parse(task.clearConditions)
-        let target = CoachingTaskLaunch.coachingTarget(for: task)
+        let rawConditions = CoachingClearConditionsParser.parse(task.clearConditions)
+        let target = trigger?.clearTargetOverride ?? CoachingTaskLaunch.coachingTarget(for: task)
         let (lessonId, lessonSongId) = CoachingTaskLaunch.resolveLessonIds(task)
         let config = task.launchConfig
+        let clearConditionsWithoutRank: LessonClearConditions? = rawConditions.map {
+            LessonClearConditions(
+                key: $0.key,
+                speed: $0.speed,
+                rank: nil,
+                count: $0.count,
+                notationSetting: $0.notationSetting,
+                requiresDays: $0.requiresDays,
+                dailyCount: $0.dailyCount
+            )
+        }
+        let clearConditionsForRank: (String?) -> LessonClearConditions? = { requiredRank in
+            guard let normalized = CoachingTargetRank.normalize(requiredRank) else {
+                return clearConditionsWithoutRank
+            }
+            return LessonClearConditions(
+                key: rawConditions?.key,
+                speed: rawConditions?.speed,
+                rank: normalized,
+                count: rawConditions?.count,
+                notationSetting: rawConditions?.notationSetting,
+                requiresDays: rawConditions?.requiresDays,
+                dailyCount: rawConditions?.dailyCount
+            )
+        }
+        let clearConditions = clearConditionsWithoutRank
 
         switch task.taskType {
         case "defense":
@@ -529,14 +560,22 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
                 fail(locale == .ja ? "バトルモードステージが設定されていません。" : "Battle stage is not configured.")
                 return
             }
-            await EarTrainingStageDetailCache.shared.preload(stageIds: [stageId])
+            let loadedStage = try? await EarTrainingStageDetailCache.shared.stageDetail(for: stageId)
+            let loadedStageMode = loadedStage?.mode?.rawValue ?? task.earTrainingMode
+            let earTargetRank = CoachingTargetRank.resolve(
+                taskType: "ear_training",
+                clearConditions: task.clearConditions,
+                launchConfig: task.launchConfig,
+                earTrainingMode: loadedStageMode
+            )
+            let earClearConditions = clearConditionsForRank(earTargetRank)
             let bgmRaw = config["bgmUrl"]?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines)
             earTrainingLaunch = CoachingEarTrainingLaunch(
                 stageId: stageId,
                 lessonContext: EarTrainingLessonContext(
                     lessonId: lessonId,
                     lessonSongId: lessonSongId,
-                    clearConditions: clearConditions,
+                    clearConditions: earClearConditions,
                     bgmUrl: (bgmRaw?.isEmpty == false) ? bgmRaw : nil,
                     target: target
                 ),
@@ -545,7 +584,7 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
         case "survival":
             if CoachingTaskLaunch.isSurvivalTutorial(task) {
                 survivalTutorialLaunch = CoachingSurvivalTutorialLaunch(
-                    taskId: task.id,
+                    target: target,
                     scriptId: config["survivalTutorialScriptId"]?.stringValue ?? "onboarding-v1",
                     clearConditions: clearConditions
                 )
@@ -597,13 +636,19 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
             }
             let title = (try? await SupabaseService.shared.fetchTraining(id: trainingId))?.localizedTitle(locale)
                 ?? (locale == .ja ? "トレーニング" : "Training")
+            let trainingTargetRank = CoachingTargetRank.resolve(
+                taskType: "training",
+                clearConditions: task.clearConditions,
+                launchConfig: task.launchConfig
+            )
+            let trainingClearConditions = clearConditionsForRank(trainingTargetRank)
             trainingPrep = CoachingTrainingPrep(
                 trainingId: trainingId,
                 trainingTitle: title,
                 lessonContext: TrainingLessonContext(
                     lessonId: lessonId,
                     lessonSongId: lessonSongId,
-                    clearConditions: clearConditions,
+                    clearConditions: trainingClearConditions,
                     target: target
                 )
             )
@@ -614,7 +659,8 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
             }
             trainingGoalLaunch = CoachingTrainingGoalLaunch(
                 goalSetId: goalSetId,
-                coachingGoalTaskId: task.id
+                coachingGoalTaskId: task.id,
+                target: target
             )
         case "video_lesson":
             guard let stageId = CoachingTaskLaunch.stageUUID(task: task) else {
@@ -640,6 +686,7 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
         case "input_tutorial":
             inputTutorialLaunch = CoachingInputTutorialLaunch(
                 taskId: task.id,
+                target: target,
                 clearConditions: clearConditions
             )
         default:

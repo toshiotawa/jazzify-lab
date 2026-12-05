@@ -1060,7 +1060,10 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
 
     private func saveLessonProgressIfNeeded(rank: EarTrainingPrecisionJudge.LessonRank) {
         guard let lessonContext, !practiceMode, !progressSaveStarted,
-              EarTrainingPrecisionJudge.isClearRank(rank) else { return }
+              EarTrainingPrecisionJudge.isClearRank(rank),
+              CoachingTargetRank.meetsTarget(achieved: rank.rawValue, required: lessonContext.clearConditions?.rank) else {
+            return
+        }
         progressSaveStarted = true
         lessonProgressStatus = .saving
         let lessonRank = EarTrainingPrecisionJudge.mapRankToLessonRank(rank)
@@ -1406,7 +1409,21 @@ extension EarTrainingPrecisionBattleController: EarTrainingLobbyPresentable {
     var canChangePracticeMode: Bool { lessonContext != nil }
 
     var lessonProgressText: String? {
-        guard lessonContext != nil, gameState == .stageClear else { return nil }
+        guard let lessonContext, gameState == .stageClear, !practiceMode else { return nil }
+        if let rank = lastPrecisionRank {
+            let requiredRank = CoachingTargetRank.normalize(lessonContext.clearConditions?.rank)
+            if !EarTrainingPrecisionJudge.isClearRank(rank)
+                || !CoachingTargetRank.meetsTarget(achieved: rank.rawValue, required: requiredRank) {
+                if let requiredRank {
+                    return isEnglishCopy
+                        ? "Target rank \(requiredRank) or higher is required to clear."
+                        : "クリアには目標ランク \(requiredRank) 以上が必要です。"
+                }
+                return isEnglishCopy
+                    ? "Rank C or higher is required to clear."
+                    : "クリアにはランク C 以上が必要です。"
+            }
+        }
         switch lessonProgressStatus {
         case .saving: return isEnglishCopy ? "Saving…" : "保存中…"
         case .saved: return isEnglishCopy ? "Progress saved." : "進捗を保存しました。"

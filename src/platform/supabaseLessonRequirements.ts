@@ -6,7 +6,7 @@ import {
   isClearRequiredLessonSong,
   isLessonSongRequirementCompleted,
 } from '@/utils/lessonRequirementProgress';
-import { resolveCoachingTaskIdFromLocation } from '@/utils/coachingTaskClearBridge';
+import { isCoachingGameplayContext } from '@/utils/coachingTaskClearBridge';
 
 export interface LessonRequirementProgress {
   id: string;
@@ -61,7 +61,7 @@ export async function updateLessonRequirementProgress(
     lessonSongId?: string;
   }
 ): Promise<boolean> {
-  if (typeof window !== 'undefined' && resolveCoachingTaskIdFromLocation()) {
+  if (typeof window !== 'undefined' && isCoachingGameplayContext()) {
     return false;
   }
   const supabase = getSupabaseClient();

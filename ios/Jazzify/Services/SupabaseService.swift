@@ -312,6 +312,19 @@ final class SupabaseService: Sendable {
             .execute()
     }
 
+    func syncProfileTimezoneIfMissing(userId: UUID, timezone: String) async throws {
+        struct TimezoneUpdate: Encodable {
+            let timezone: String
+        }
+
+        try await client
+            .from("profiles")
+            .update(TimezoneUpdate(timezone: timezone))
+            .eq("id", value: userId.uuidString)
+            .is("timezone", value: nil)
+            .execute()
+    }
+
     func updateSimpleEnharmonicDisplay(userId: UUID, enabled: Bool) async throws {
         struct SimpleEnharmonicDisplayUpdate: Encodable {
             let simple_enharmonic_display: Bool

@@ -335,7 +335,38 @@ export const handler = async (event: NetlifyEvent) => {
         }
         break;
       }
-      case 'customer.subscription.created':
+      case 'customer.subscription.created': {
+        const subscription = stripeEvent.data.object as Stripe.Subscription;
+        const createdLookupKey = subscription.metadata?.price_lookup_key;
+        const createdKind = premiumCheckoutKindFromLookupKey(
+          typeof createdLookupKey === 'string' ? createdLookupKey : null,
+        );
+        if (createdKind) {
+          const expanded = await stripe.subscriptions.retrieve(subscription.id, {
+            expand: ['default_payment_method', 'customer'],
+          });
+          const defaultPm = expanded.default_payment_method;
+          const cardCountry =
+            defaultPm && typeof defaultPm === 'object' && defaultPm.card?.country
+              ? defaultPm.card.country.toUpperCase()
+              : null;
+          const customerObj =
+            expanded.customer && typeof expanded.customer === 'object' && !('deleted' in expanded.customer)
+              ? expanded.customer
+              : null;
+          const billingCountry = customerObj?.address?.country?.toUpperCase() ?? null;
+          const rejectCode = evaluateCompletedCheckoutRegion(createdKind, billingCountry, cardCountry);
+          if (rejectCode) {
+            await updateRecordedStripeEvent(getSupabaseServiceClient(), stripeEvent, 'ignored', {
+              reason: 'region_mismatch_deferred_to_checkout',
+              reject_code: rejectCode,
+            });
+            return { statusCode: 200, headers, body: JSON.stringify({ received: true, ignored: true }) };
+          }
+        }
+        result = await mirrorSubscriptionById(stripe, subscription.id);
+        break;
+      }
       case 'customer.subscription.updated':
       case 'customer.subscription.deleted': {
         const subscription = stripeEvent.data.object as Stripe.Subscription;

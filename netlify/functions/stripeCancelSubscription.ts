@@ -12,6 +12,7 @@ import {
   getUserStripeSubscription,
   mirrorStripeSubscription,
   parseStripeBillingProduct,
+  resolveBundleCoachingRemovalForSubscription,
   retrieveExpandedStripeSubscription,
   type StripeBillingProductParam,
   type StripeSubscriptionItemInfo,
@@ -77,14 +78,19 @@ export const cancelStripeSubscriptionWithScheduleRelease = async (
 ): Promise<Stripe.Subscription> => {
   const { supabase, stripe, userId, product } = ctx;
 
+  let preserveBundleCoachingCancel = false;
   if (product === 'premium') {
     const activeScheduleId = extractActiveScheduleId(current);
     if (activeScheduleId) {
+      const bundleRemoval = await resolveBundleCoachingRemovalForSubscription(stripe, current);
+      preserveBundleCoachingCancel = bundleRemoval.scheduled;
       await stripe.subscriptionSchedules.release(activeScheduleId);
       await supabase.from('subscription_events').insert({
         user_id: userId,
         provider: 'stripe',
-        event_type: 'pending_plan_cancelled',
+        event_type: preserveBundleCoachingCancel
+          ? 'coaching_pending_cancel_preserved'
+          : 'pending_plan_cancelled',
         provider_event_id: null,
         payload: {
           provider_subscription_id: current.id,
@@ -97,8 +103,13 @@ export const cancelStripeSubscriptionWithScheduleRelease = async (
     }
   }
 
+  const nextMetadata: Stripe.MetadataParam | undefined = preserveBundleCoachingCancel
+    ? { ...(current.metadata ?? {}), bundle_coaching_cancelled: 'true' }
+    : undefined;
+
   const updated = await stripe.subscriptions.update(current.id, {
     cancel_at_period_end: true,
+    ...(nextMetadata ? { metadata: nextMetadata } : {}),
     expand: [...STRIPE_SUBSCRIPTION_EXPAND],
   });
   await mirrorStripeSubscription(supabase, updated, { stripe });

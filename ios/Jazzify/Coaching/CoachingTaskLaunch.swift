@@ -1,5 +1,95 @@
 import Foundation
 
+enum CoachingTargetRank {
+    private static let scoreMap: [String: Int] = [
+        "SS": 7, "S": 6, "A": 5, "B": 4, "C": 3, "D": 2, "E": 1, "F": 0,
+    ]
+    private static let precisionRanks: Set<String> = ["S", "A", "B", "C"]
+
+    static func normalize(_ raw: String?) -> String? {
+        guard let raw else { return nil }
+        let token = raw.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        return scoreMap[token] != nil ? token : nil
+    }
+
+    static func meetsTarget(achieved: String?, required: String?) -> Bool {
+        guard let req = normalize(required), let reqScore = scoreMap[req] else {
+            return true
+        }
+        guard let ach = normalize(achieved), let achScore = scoreMap[ach] else {
+            return false
+        }
+        return achScore >= reqScore
+    }
+
+    static func summarizeGoalSetRanks(_ ranks: [String]) -> String? {
+        let valid = ranks.compactMap { normalize($0) }
+        guard let first = valid.first else { return nil }
+        var minRank = first
+        var maxRank = first
+        for rank in valid {
+            if (scoreMap[rank] ?? 0) < (scoreMap[minRank] ?? 0) {
+                minRank = rank
+            }
+            if (scoreMap[rank] ?? 0) > (scoreMap[maxRank] ?? 0) {
+                maxRank = rank
+            }
+        }
+        return minRank == maxRank ? minRank : "\(minRank)〜\(maxRank)"
+    }
+
+    static func resolve(
+        taskType: String,
+        clearConditions: [String: CoachingJSONValue]?,
+        launchConfig: [String: CoachingJSONValue]?,
+        earTrainingMode: String? = nil,
+        resolvedTargetRank: String? = nil,
+        goalSetRankSummary: String? = nil
+    ) -> String? {
+        let rawRank = normalize(clearConditions?["rank"]?.stringValue)
+
+        if taskType == "training" {
+            return normalize(resolvedTargetRank) ?? rawRank ?? "C"
+        }
+
+        if taskType == "training_goal_set" {
+            if let pre = resolvedTargetRank?.trimmingCharacters(in: .whitespacesAndNewlines), !pre.isEmpty {
+                return pre
+            }
+            if let summary = goalSetRankSummary?.trimmingCharacters(in: .whitespacesAndNewlines), !summary.isEmpty {
+                return summary
+            }
+            return rawRank ?? "GOAL_SET"
+        }
+
+        if taskType == "ear_training" {
+            let configMode = launchConfig?["earTrainingMode"]?.stringValue ?? launchConfig?["mode"]?.stringValue
+            let mode = (earTrainingMode ?? configMode ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            guard mode == "chord_precision" else {
+                return nil
+            }
+            if let pre = normalize(resolvedTargetRank), precisionRanks.contains(pre) {
+                return pre
+            }
+            if let rawRank, precisionRanks.contains(rawRank) {
+                return rawRank
+            }
+            return "B"
+        }
+
+        // Phrase Defense (`defense`) and all other modes have no target rank
+        return nil
+    }
+
+    static func badgeText(targetRank: String?, locale: AppLocale) -> String? {
+        guard let targetRank, !targetRank.isEmpty else { return nil }
+        if targetRank == "GOAL_SET" {
+            return locale == .ja ? "目標ランクあり" : "Target ranks"
+        }
+        return locale == .ja ? "目標ランク \(targetRank)" : "Target: \(targetRank)"
+    }
+}
+
 enum CoachingClearConditionsParser {
     static func parse(_ raw: [String: CoachingJSONValue]) -> LessonClearConditions? {
         let hasValue = raw["key"] != nil
@@ -46,6 +136,63 @@ enum CoachingTaskLaunch {
         .coachingTask(taskId: task.id)
     }
 
+    static func virtualTaskRow(
+        from block: CoachingSlideBlockDTO,
+        slideId: UUID,
+        userId: UUID
+    ) -> CoachingDayTaskRow? {
+        guard block.type == "game_task",
+              let taskType = block.taskType,
+              !taskType.isEmpty else {
+            return nil
+        }
+        return CoachingDayTaskRow(
+            id: UUID(),
+            dayId: slideId,
+            userId: userId,
+            orderIndex: 0,
+            taskType: taskType,
+            title: block.title ?? "",
+            titleEn: block.titleEn ?? "",
+            description: block.description ?? "",
+            descriptionEn: block.descriptionEn ?? "",
+            slideId: slideId,
+            targetRefId: block.targetRefId,
+            launchConfig: block.launchConfig ?? [:],
+            clearConditions: block.clearConditions ?? [:],
+            isRequired: true,
+            isCompleted: false,
+            completionNote: "",
+            earTrainingMode: block.earTrainingMode,
+            goalSetTargetRankSummary: block.resolvedTargetRank
+        )
+    }
+
+    static func webGameHashForEmbeddedBlock(
+        slideId: UUID,
+        block: CoachingSlideBlockDTO,
+        coachingTaskId: UUID?,
+        userId: UUID
+    ) -> String? {
+        guard let blockId = block.id, !blockId.isEmpty,
+              let virtualTask = virtualTaskRow(from: block, slideId: slideId, userId: userId),
+              let base = webGameHash(for: virtualTask) else {
+            return nil
+        }
+        let parts = base.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)
+        let path = String(parts[0])
+        var params = (URLComponents(string: "?\(parts.count > 1 ? parts[1] : "")")?.queryItems ?? [])
+            .filter { $0.name != "coachingTaskId" && $0.name != "returnTo" }
+        params.append(URLQueryItem(name: "slideId", value: slideId.uuidString.lowercased()))
+        params.append(URLQueryItem(name: "slideBlockId", value: blockId))
+        params.append(URLQueryItem(name: "returnTo", value: "coaching-slide"))
+        if let coachingTaskId {
+            params.append(URLQueryItem(name: "coachingTaskId", value: coachingTaskId.uuidString.lowercased()))
+        }
+        let query = encodeQueryItems(params)
+        return "\(path)?\(query)"
+    }
+
     static func uuid(from config: [String: CoachingJSONValue], key: String, fallbackRef: String? = nil) -> UUID? {
         if let value = config[key]?.stringValue.flatMap(UUID.init(uuidString:)) {
             return value
@@ -67,14 +214,19 @@ enum CoachingTaskLaunch {
     static func isSurvivalTutorial(_ task: CoachingDayTaskRow) -> Bool {
         task.launchConfig["is_survival_tutorial"]?.boolValue == true
     }
-    private static func encodeClearConditions(_ raw: [String: CoachingJSONValue]) -> String? {
+    private static func encodeClearConditions(
+        _ raw: [String: CoachingJSONValue],
+        resolvedTargetRank: String?
+    ) -> String? {
         var dict: [String: Any] = [
             "key": raw["key"]?.intValue ?? 0,
             "speed": raw["speed"]?.doubleValue ?? 1,
-            "rank": raw["rank"]?.stringValue ?? "S",
             "count": raw["count"]?.intValue ?? 1,
             "notation_setting": raw["notation_setting"]?.stringValue ?? "default",
         ]
+        if let rank = CoachingTargetRank.normalize(resolvedTargetRank) {
+            dict["rank"] = rank
+        }
         if let requiresDays = raw["requires_days"]?.boolValue {
             dict["requires_days"] = requiresDays
         }
@@ -88,15 +240,25 @@ enum CoachingTaskLaunch {
         return string
     }
 
+    private static let queryValueAllowed: CharacterSet = {
+        var set = CharacterSet.urlQueryAllowed
+        set.remove(charactersIn: "&=+#")
+        return set
+    }()
+
+    private static func encodeQueryItems(_ items: [URLQueryItem]) -> String {
+        items.map { item in
+            let name = item.name.addingPercentEncoding(withAllowedCharacters: queryValueAllowed) ?? item.name
+            let value = (item.value ?? "").addingPercentEncoding(withAllowedCharacters: queryValueAllowed) ?? (item.value ?? "")
+            return "\(name)=\(value)"
+        }.joined(separator: "&")
+    }
+
     private static func buildHash(base: String, params: [String: String]) -> String {
-        let query = params
-            .map { key, value in
-                let encoded = value.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? value
-                return "\(key)=\(encoded)"
-            }
-            .sorted()
-            .joined(separator: "&")
-        return "\(base)?\(query)"
+        let items = params
+            .sorted { $0.key < $1.key }
+            .map { URLQueryItem(name: $0.key, value: $0.value) }
+        return "\(base)?\(encodeQueryItems(items))"
     }
 
     private static func appendCoachingQuery(to hash: String, taskId: UUID) -> String {
@@ -105,10 +267,7 @@ enum CoachingTaskLaunch {
         var params = URLComponents(string: "?\(parts.count > 1 ? parts[1] : "")")?.queryItems ?? []
         params.append(URLQueryItem(name: "coachingTaskId", value: taskId.uuidString.lowercased()))
         params.append(URLQueryItem(name: "returnTo", value: "coaching"))
-        let query = params
-            .map { "\($0.name)=\($0.value ?? "")" }
-            .joined(separator: "&")
-        return "\(path)?\(query)"
+        return "\(path)?\(encodeQueryItems(params))"
     }
 
     static func webGameHash(for task: CoachingDayTaskRow) -> String? {
@@ -124,26 +283,34 @@ enum CoachingTaskLaunch {
         let config = task.launchConfig
         let lessonId = config["lessonId"]?.stringValue ?? ""
         let lessonSongId = config["lessonSongId"]?.stringValue ?? ""
-        guard !lessonId.isEmpty, !lessonSongId.isEmpty else {
-            return "coaching?coachingTaskId=\(task.id.uuidString.lowercased())&returnTo=coaching"
-        }
+        let fallbackStageId = config["stageId"]?.stringValue ?? task.targetRefId
 
-        var params: [String: String] = [
-            "lessonId": lessonId,
-            "lessonSongId": lessonSongId,
-        ]
-        if let encoded = encodeClearConditions(task.clearConditions) {
+        var params: [String: String] = [:]
+        if !lessonId.isEmpty {
+            params["lessonId"] = lessonId
+        }
+        if !lessonSongId.isEmpty {
+            params["lessonSongId"] = lessonSongId
+        }
+        let resolvedTargetRank = CoachingTargetRank.resolve(
+            taskType: task.taskType,
+            clearConditions: task.clearConditions,
+            launchConfig: task.launchConfig,
+            earTrainingMode: task.earTrainingMode,
+            goalSetRankSummary: task.goalSetTargetRankSummary
+        )
+        if let encoded = encodeClearConditions(task.clearConditions, resolvedTargetRank: resolvedTargetRank) {
             params["clearConditions"] = encoded
         }
 
         let base: String?
         switch task.taskType {
         case "defense":
-            guard let stageId = config["stageId"]?.stringValue else { return nil }
+            guard let stageId = fallbackStageId, !stageId.isEmpty else { return nil }
             params["stageId"] = stageId
             base = buildHash(base: "defense-lesson", params: params)
         case "ear_training":
-            guard let stageId = config["stageId"]?.stringValue else { return nil }
+            guard let stageId = fallbackStageId, !stageId.isEmpty else { return nil }
             params["stageId"] = stageId
             base = buildHash(base: "ear-training-lesson", params: params)
         case "survival":
@@ -155,26 +322,28 @@ enum CoachingTaskLaunch {
             }
             base = buildHash(base: "survival-lesson", params: params)
         case "training":
-            guard let trainingId = config["trainingId"]?.stringValue else { return nil }
+            guard let trainingId = config["trainingId"]?.stringValue ?? task.targetRefId, !trainingId.isEmpty else { return nil }
             params["trainingId"] = trainingId
             base = buildHash(base: "training-lesson", params: params)
         case "training_goal_set":
-            guard let goalSetId = config["goalSetId"]?.stringValue else { return nil }
+            guard let goalSetId = config["goalSetId"]?.stringValue ?? task.targetRefId, !goalSetId.isEmpty else { return nil }
             params.removeAll()
             params["view"] = "goal"
             params["goalSetId"] = goalSetId
-            params["lessonId"] = lessonId
+            if !lessonId.isEmpty {
+                params["lessonId"] = lessonId
+            }
             base = buildHash(base: "training", params: params)
         case "balloon_rush":
-            guard let stageId = config["stageId"]?.stringValue else { return nil }
+            guard let stageId = fallbackStageId, !stageId.isEmpty else { return nil }
             params["stageId"] = stageId
             base = buildHash(base: "balloon-rush-lesson", params: params)
         case "video_lesson":
-            guard let stageId = config["stageId"]?.stringValue else { return nil }
+            guard let stageId = fallbackStageId, !stageId.isEmpty else { return nil }
             params["stageId"] = stageId
             base = buildHash(base: "video-lesson", params: params)
         case "fantasy":
-            guard let stageId = config["stageId"]?.stringValue else { return nil }
+            guard let stageId = fallbackStageId, !stageId.isEmpty else { return nil }
             params["stageId"] = stageId
             base = buildHash(base: "fantasy", params: params)
         case "input_tutorial":

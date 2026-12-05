@@ -78,6 +78,8 @@ const CoachingInfoPage: React.FC = () => {
     profile?.stripe_trial_start != null ||
     billingPayload?.trial_used === true;
 
+  const hasCoachingPaymentIssue =
+    billingPayload?.coaching_subscription?.entitlement_state === 'payment_issue_no_access';
   const canStartCoaching = billingPayload?.can_start_coaching === true;
   const canStartCoachingCheckout =
     (coachingCheckoutFlagEnabled || profile?.isAdmin === true) && menuVisible && !inAppBrowserOnly;
@@ -95,25 +97,37 @@ const CoachingInfoPage: React.FC = () => {
     }
     let cancelled = false;
     void (async () => {
-      const [audience, entitlement, activeCampaigns] = await Promise.all([
-        fetchCoachingSlideCatalogAudience(),
-        fetchOwnCoachingEntitlementState(),
-        fetchActiveBillingCampaigns(),
-      ]);
-      if (cancelled) {
-        return;
+      try {
+        const [audience, entitlement, activeCampaigns] = await Promise.all([
+          fetchCoachingSlideCatalogAudience(),
+          fetchOwnCoachingEntitlementState(),
+          fetchActiveBillingCampaigns(),
+        ]);
+        if (cancelled) {
+          return;
+        }
+        setMenuVisible(canShowCoachingMenu({ isAdmin: profile.isAdmin, audience }));
+        setCampaigns(activeCampaigns);
+        const hasCoaching =
+          !profile.isAdmin &&
+          !entitlement.failed &&
+          canAccessCoaching({
+            isAdmin: false,
+            rank: profile.rank,
+            coachingEntitlementState: entitlement.entitlementState,
+          });
+        if (hasCoaching) {
+          navigate('/main/coaching', { replace: true });
+        }
+      } catch {
+        if (!cancelled) {
+          setMenuVisible(profile.isAdmin === true);
+        }
+      } finally {
+        if (!cancelled) {
+          setRedirectChecked(true);
+        }
       }
-      setMenuVisible(canShowCoachingMenu({ isAdmin: profile.isAdmin, audience }));
-      setCampaigns(activeCampaigns);
-      const hasCoaching = canAccessCoaching({
-        isAdmin: profile.isAdmin,
-        rank: profile.rank,
-        coachingEntitlementState: entitlement.entitlementState,
-      });
-      if (hasCoaching) {
-        navigate('/main/coaching', { replace: true });
-      }
-      setRedirectChecked(true);
     })();
     return () => {
       cancelled = true;
@@ -195,16 +209,72 @@ const CoachingInfoPage: React.FC = () => {
     <div className="w-full h-full flex flex-col bg-gradient-game text-white">
       <GameHeader />
       <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-        <div className="max-w-2xl mx-auto space-y-4">
-          <h1 className="text-2xl font-bold">
-            {isEnglishCopy ? 'Personal coaching' : '個別コーチング'}
-          </h1>
-          <p className="text-sm text-gray-300 leading-relaxed">
-            {isEnglishCopy
-              ? 'Coaching gives you a clear daily plan, slide lessons, and messaging with your coach.'
-              : 'コーチングでは「今日やること」、スライド教材、コーチとのメッセージが使えます。'}
-          </p>
-          <p className="text-sm text-gray-400">{priceHint}</p>
+        <div className="max-w-3xl mx-auto space-y-6 pb-8">
+          <header className="space-y-3">
+            <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">
+              {isEnglishCopy ? 'Jazzify Personal Coaching' : 'Jazzify 個別コーチング'}
+            </p>
+            <h1 className="text-2xl sm:text-3xl font-bold leading-snug">
+              {isEnglishCopy
+                ? 'A personalized 14-day jazz practice plan, starting today.'
+                : '契約当日から始まる、あなた専用の14日間ジャズ練習プラン。'}
+            </h1>
+            <p className="text-sm text-gray-300 leading-relaxed">
+              {isEnglishCopy
+                ? 'Share your instrument, level, goals, and practice environment in the Day 1 questionnaire. Every day at 0:00 in your timezone, your next set of slides, interactive playing challenges, and practice note unlocks.'
+                : '契約したその日が第1ブロックの1日目。初回アンケートで楽器・経験・目標・音を出せる環境を共有するだけで、毎日0:00（あなたのタイムゾーン）に最適なスライド教材・実践ゲーム課題・練習メモが届きます。'}
+            </p>
+            <p className="text-sm text-gray-400">{priceHint}</p>
+          </header>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            {(isEnglishCopy
+              ? [
+                  {
+                    title: 'Day 1 starts with your questionnaire',
+                    body: 'Tell us your instrument, experience, daily practice time, and goals to shape your first 14-day block and longer-term roadmap.',
+                  },
+                  {
+                    title: 'Unlocks at 0:00 local time · catch up anytime',
+                    body: 'Days unlock in order at midnight in your timezone (future dates stay locked). Missed a day? Complete past days together whenever you have time.',
+                  },
+                  {
+                    title: 'Slides + embedded game drills + daily note',
+                    body: 'Learn concepts in slides, practice them directly in embedded challenges (Staff Battle, Phrase Defense, Precision Training), and report difficulty in your daily note.',
+                  },
+                  {
+                    title: 'Daily AI replies & schedule flexibility',
+                    body: 'AI replies once a day and refines your curriculum from your messages and progress. You can also request playing tasks only on days you can play out loud.',
+                  },
+                ]
+              : [
+                  {
+                    title: '1日目の初回アンケートから専用プラン設計',
+                    body: '楽器・経験・練習時間・中長期の目標を共有し、最初の14日間ブロックの課題とゴールを一緒に組み立てます。',
+                  },
+                  {
+                    title: '現地タイムゾーンの0:00開放・まとめ消化OK',
+                    body: '順番にクリアして次へ進み、未来の日付は当日までロック。練習できない日があっても後からまとめてプレイして追いつけます。',
+                  },
+                  {
+                    title: 'スライド教材・ゲーム実践課題・毎日の練習メモ',
+                    body: 'スライド内に譜面バトルやフレーズディフェンス、精密トレーニング等の実践課題を収録。「簡単／難しい」を毎日のメモで伝えられます。',
+                  },
+                  {
+                    title: '1日1回のAI返信＋2週間に1度の永吉俊雄による調整',
+                    body: '日々の返信は基本的にAIが1日1回対応。ブロック切替ごと（約2週間に1度）に永吉俊雄がカリキュラム調整・必要な手動返信を行います。音を出せる曜日のリクエストも可能です。',
+                  },
+                ]
+            ).map((card) => (
+              <div
+                key={card.title}
+                className="rounded-xl border border-slate-700/90 bg-slate-800/75 p-4 space-y-1.5"
+              >
+                <h2 className="text-sm font-bold text-white">{card.title}</h2>
+                <p className="text-xs text-gray-300 leading-relaxed">{card.body}</p>
+              </div>
+            ))}
+          </div>
 
           {!menuVisible ? (
             <p className="text-sm text-gray-400">
@@ -214,7 +284,26 @@ const CoachingInfoPage: React.FC = () => {
             </p>
           ) : null}
 
-          {!isPremiumMember ? (
+          {hasCoachingPaymentIssue ? (
+            <div className="rounded-lg border border-rose-500/40 bg-rose-950/30 p-4 space-y-3">
+              <p className="text-sm text-rose-100">
+                {isEnglishCopy
+                  ? 'Your coaching subscription is paused due to a billing issue. Please update your payment method in Account settings.'
+                  : 'お支払いの確認ができずコーチングが一時停止しています。アカウント設定からお支払い方法を更新してください。'}
+              </p>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => {
+                  navigate('/main/account');
+                }}
+              >
+                {isEnglishCopy ? 'Open Account settings' : 'アカウント設定を開く'}
+              </button>
+            </div>
+          ) : null}
+
+          {!hasCoachingPaymentIssue && !isPremiumMember ? (
             showWebBundleCheckout ? (
               <div className="rounded-xl border border-emerald-500/45 bg-emerald-950/30 p-5 space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
@@ -323,7 +412,7 @@ const CoachingInfoPage: React.FC = () => {
             )
           ) : null}
 
-          {menuVisible && isPremiumMember && !canStartCoaching ? (
+          {menuVisible && !hasCoachingPaymentIssue && isPremiumMember && billingPayload !== null && !canStartCoaching ? (
             <p className="text-sm text-amber-200">
               {isEnglishCopy
                 ? 'Coaching is available after your paid Premium subscription starts, subject to eligibility.'

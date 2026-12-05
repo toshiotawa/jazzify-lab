@@ -23,8 +23,10 @@ import { getAppRouteSearchParams } from '@/utils/appPaths';
 import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
 import {
   exitGameplayToCoachingOr,
+  isCoachingGameplayContext,
   reportCoachingTaskClearIfNeeded,
 } from '@/utils/coachingTaskClearBridge';
+import { coachingRankMeetsTarget } from '@/utils/coachingTaskLaunch';
 import { useGameMidiSession } from '@/hooks/useGameMidiSession';
 import { markAudioUserInteraction } from '@/utils/MidiController';
 import { recordAssignmentStartFireAndForget } from '@/utils/analytics/assignmentStarts';
@@ -90,9 +92,10 @@ const EarTrainingMain: React.FC = () => {
   const [stagePicked, setStagePicked] = useState(false);
 
   const params = useMemo(() => getAppRouteSearchParams(getWindow().location), []);
+  const isCoachingContext = useMemo(() => isCoachingGameplayContext(), []);
   const lessonContext = useMemo<EarTrainingLessonContext | null>(() => {
-    const lessonId = params.get('lessonId');
-    const lessonSongId = params.get('lessonSongId');
+    const lessonId = params.get('lessonId') || (isCoachingContext ? 'coaching' : '');
+    const lessonSongId = params.get('lessonSongId') || (isCoachingContext ? 'coaching' : '');
     if (!lessonId || !lessonSongId) {
       return null;
     }
@@ -103,7 +106,7 @@ const EarTrainingMain: React.FC = () => {
       clearConditions: parseClearConditions(params.get('clearConditions')),
       bgmUrl: bgmUrlRaw && bgmUrlRaw.length > 0 ? bgmUrlRaw : null,
     };
-  }, [params]);
+  }, [params, isCoachingContext]);
   const initialRunMode = useMemo(
     () => precisionRunModeFromPracticeParam(params.get('practice')),
     [params],
@@ -201,7 +204,7 @@ const EarTrainingMain: React.FC = () => {
   }, [isEnglishCopy, params]);
 
   useEffect(() => {
-    if (loading || error || !stage || !lessonContext || !profile?.id) {
+    if (loading || error || !stage || !lessonContext || !profile?.id || isCoachingContext) {
       return;
     }
     if (!params.get('stageId') && stages.length > 1 && !stagePicked) {
@@ -246,9 +249,17 @@ const EarTrainingMain: React.FC = () => {
   }, [lessonContext]);
 
   const handleLessonStageClear = useCallback(async (lessonRank: 'S' | 'A' | 'B' | 'C') => {
-    const coachingCleared = await reportCoachingTaskClearIfNeeded(lessonRank);
-    if (coachingCleared) {
-      lessonClearedThisSessionRef.current = true;
+    if (isCoachingContext) {
+      if (stage?.mode === 'chord_precision') {
+        const requiredRank = lessonContext?.clearConditions?.rank || 'B';
+        if (!coachingRankMeetsTarget(lessonRank, requiredRank)) {
+          return;
+        }
+      }
+      const coachingCleared = await reportCoachingTaskClearIfNeeded(lessonRank);
+      if (coachingCleared) {
+        lessonClearedThisSessionRef.current = true;
+      }
       return;
     }
     if (!lessonContext) {
@@ -264,7 +275,7 @@ const EarTrainingMain: React.FC = () => {
     if (completed) {
       lessonClearedThisSessionRef.current = true;
     }
-  }, [lessonContext]);
+  }, [isCoachingContext, lessonContext, stage?.mode]);
 
   const lessonRestartProps =
     lessonContext !== null

@@ -39,6 +39,11 @@ import { isPremiumTier } from '@/utils/membership';
 import { getWindow } from '@/platform';
 import { recordAssignmentStartFireAndForget } from '@/utils/analytics/assignmentStarts';
 import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
+import {
+  exitGameplayToCoachingOr,
+  isCoachingGameplayContext,
+  reportCoachingTaskClearIfNeeded,
+} from '@/utils/coachingTaskClearBridge';
 import { getLocalDateKey, resolveUserTimezone } from '@/utils/trainingActivity';
 
 type Screen = 'list' | 'goal' | 'goals' | 'records' | 'calendar' | 'ranking' | 'game' | 'result';
@@ -68,13 +73,15 @@ const TrainingMain: React.FC = () => {
   const timezone = resolveUserTimezone(profile);
 
   const params = useMemo(() => getAppRouteSearchParams(getWindow().location), []);
+  const isCoachingContext = useMemo(() => isCoachingGameplayContext(), []);
   const lessonContext = useMemo<LessonContext | null>(() => {
     if (params.get('view') === 'goal' || params.get('goalSetId') || params.get('coachingGoal') === '1') {
       return null;
     }
-    const lessonId = params.get('lessonId');
-    const lessonSongId = params.get('lessonSongId');
+    const lessonId = params.get('lessonId') || (isCoachingContext ? 'coaching' : '');
+    const lessonSongId = params.get('lessonSongId') || (isCoachingContext ? 'coaching' : '');
     if (!lessonId || !lessonSongId) return null;
+    if (isCoachingContext && !params.get('trainingId')?.trim()) return null;
     try {
       return {
         lessonId,
@@ -85,7 +92,7 @@ const TrainingMain: React.FC = () => {
     } catch {
       return null;
     }
-  }, [params]);
+  }, [params, isCoachingContext]);
 
   const coachingGoalLessonSongId = params.get('coachingGoal') === '1'
     ? (params.get('lessonSongId')?.trim() || null)
@@ -295,14 +302,14 @@ const TrainingMain: React.FC = () => {
     setResumeTrainingId(lessonTraining.id);
     setSession({ training: lessonTraining, practiceMode, nonce: Date.now() });
     setScreen('game');
-    if (lessonContext && profile?.id) {
+    if (lessonContext && profile?.id && !isCoachingContext) {
       recordAssignmentStartFireAndForget(profile.id, {
         lessonId: lessonContext.lessonId,
         lessonSongId: lessonContext.lessonSongId,
         isPractice: practiceMode,
       });
     }
-  }, [lessonTraining, lessonContext, profile?.id]);
+  }, [lessonTraining, lessonContext, profile?.id, isCoachingContext]);
 
   const handleSelectTraining = useCallback((trainingId: string, practiceMode: boolean) => {
     const training = findTraining(trainingId);
@@ -322,6 +329,10 @@ const TrainingMain: React.FC = () => {
   }, []);
 
   const leaveLessonIfNeeded = useCallback(() => {
+    if (isCoachingContext) {
+      exitGameplayToCoachingOr(() => {});
+      return true;
+    }
     if (lessonReturnId) {
       getWindow().location.hash = `#lesson-detail?id=${encodeURIComponent(lessonReturnId)}`;
       return true;
@@ -335,26 +346,32 @@ const TrainingMain: React.FC = () => {
       searchParams: params,
     });
     return true;
-  }, [lessonContext, lessonReturnId, params]);
+  }, [isCoachingContext, lessonContext, lessonReturnId, params]);
 
   const handleFinished = useCallback((score: number) => {
     setFinalScore(score);
     setScreen('result');
     if (lessonContext && session && !session.practiceMode) {
       const requiredRank = (lessonContext.clearConditions?.rank ?? 'C') as TrainingLetterRank;
-      if (meetsTrainingRankRequirement(score, requiredRank, session.training.kind)) {
+      const matchesTarget = !forcedTrainingId || session.training.id === forcedTrainingId;
+      if (matchesTarget && meetsTrainingRankRequirement(score, requiredRank, session.training.kind)) {
+        const achievedRank = scoreToTrainingRank(score, session.training.kind);
         lessonClearedRef.current = true;
-        void updateLessonRequirementProgress(
-          lessonContext.lessonId,
-          lessonContext.lessonSongId,
-          scoreToTrainingRank(score, session.training.kind),
-          lessonContext.clearConditions ?? { count: 1, rank: 'C' },
-          { sourceType: 'training', lessonSongId: lessonContext.lessonSongId },
-        );
+        if (isCoachingContext) {
+          void reportCoachingTaskClearIfNeeded(achievedRank);
+        } else {
+          void updateLessonRequirementProgress(
+            lessonContext.lessonId,
+            lessonContext.lessonSongId,
+            achievedRank,
+            lessonContext.clearConditions ?? { count: 1, rank: 'C' },
+            { sourceType: 'training', lessonSongId: lessonContext.lessonSongId },
+          );
+        }
       }
     }
     void reload();
-  }, [lessonContext, session, reload]);
+  }, [lessonContext, session, forcedTrainingId, isCoachingContext, reload]);
 
   useEffect(() => {
     if (screen !== 'list' && screen !== 'game' && screen !== 'result') {
@@ -458,6 +475,10 @@ const TrainingMain: React.FC = () => {
             trainingById={trainingById}
             isEnglish={isEnglish}
             onBack={() => {
+              if (isCoachingContext) {
+                exitGameplayToCoachingOr(() => openView('list'));
+                return;
+              }
               if (lessonReturnId) {
                 getWindow().location.hash = `#lesson-detail?id=${encodeURIComponent(lessonReturnId)}`;
                 return;
@@ -529,7 +550,11 @@ const TrainingMain: React.FC = () => {
           onApplyPracticeModeAndRestart={handlePracticeModeRestartFromSettings}
           onExit={() => {
             setSession(null);
-            setScreen('list');
+            if (isCoachingContext && !forcedGoalSetId) {
+              exitGameplayToCoachingOr(() => setScreen('list'));
+              return;
+            }
+            setScreen(forcedGoalSetId ? 'goal' : 'list');
           }}
         />
       )}
@@ -542,6 +567,7 @@ const TrainingMain: React.FC = () => {
             score={finalScore}
             practiceMode={session.practiceMode}
             coachingGoalLessonSongId={coachingGoalLessonSongId}
+            coachingGoalSet={isCoachingContext && forcedGoalSetId ? displayedGoalSet : null}
             onRetry={() => {
               setSession({ ...session, nonce: Date.now() });
               setScreen('game');
@@ -552,7 +578,11 @@ const TrainingMain: React.FC = () => {
             }}
             onExit={() => {
               setSession(null);
-              setScreen('list');
+              if (isCoachingContext && !forcedGoalSetId) {
+                exitGameplayToCoachingOr(() => setScreen('list'));
+                return;
+              }
+              setScreen(forcedGoalSetId ? 'goal' : 'list');
             }}
           />
         </div>

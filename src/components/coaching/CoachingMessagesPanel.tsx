@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { getSupabaseClient } from '@/platform/supabaseClient';
 import {
   createCoachingMessageSignedUrl,
@@ -11,39 +11,95 @@ import {
 import { useAuthStore } from '@/stores/authStore';
 import { LinkedText } from '@/components/ui/LinkedText';
 import { formatCoachingMessageTimestamp } from '@/utils/coachingMessageTime';
-import { resolveUserTimezone } from '@/utils/trainingActivity';
+import { resolveCoachingUserTimezone } from '@/utils/coachingProgression';
+
+const MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024;
+const ALLOWED_IMAGE_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+const ALLOWED_AUDIO_MIME = new Set(['audio/mpeg', 'audio/mp4', 'audio/wav', 'audio/x-m4a']);
 
 interface CoachingMessagesPanelProps {
   readonly isEnglishCopy: boolean;
+  readonly onboardingReady?: boolean;
 }
 
-const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({ isEnglishCopy }) => {
+const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({
+  isEnglishCopy,
+  onboardingReady = true,
+}) => {
   const { profile } = useAuthStore();
-  const timezone = resolveUserTimezone(profile ?? undefined);
+  const timezone = resolveCoachingUserTimezone(profile ?? undefined);
   const [messages, setMessages] = useState<CoachingMessageRow[]>([]);
   const [draft, setDraft] = useState('');
   const [attachmentUrls, setAttachmentUrls] = useState<Record<string, string>>({});
+  const [sending, setSending] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const signedUrlCacheRef = useRef<Map<string, string>>(new Map());
+  const reloadSeqRef = useRef(0);
+  const realtimeTimerRef = useRef<number | null>(null);
 
-  const reload = async (): Promise<void> => {
-    const rows = await fetchCoachingMessages();
-    setMessages(rows);
-    const urlMap: Record<string, string> = {};
-    for (const row of rows) {
-      if (row.attachment_path && !row.deleted_at) {
-        try {
-          urlMap[row.id] = await createCoachingMessageSignedUrl(row.attachment_path);
-        } catch {
-          /* ignore */
+  const reload = useCallback(async (): Promise<void> => {
+    const seq = reloadSeqRef.current + 1;
+    reloadSeqRef.current = seq;
+    try {
+      const rows = await fetchCoachingMessages();
+      if (seq !== reloadSeqRef.current) {
+        return;
+      }
+      setMessages(rows);
+      const missing = rows.filter(
+        (row) =>
+          row.attachment_path &&
+          !row.deleted_at &&
+          !signedUrlCacheRef.current.has(row.attachment_path),
+      );
+      if (missing.length > 0) {
+        const fetched = await Promise.all(
+          missing.map(async (row) => {
+            if (!row.attachment_path) return null;
+            try {
+              const url = await createCoachingMessageSignedUrl(row.attachment_path);
+              return { path: row.attachment_path, url };
+            } catch {
+              return null;
+            }
+          }),
+        );
+        if (seq !== reloadSeqRef.current) {
+          return;
+        }
+        for (const item of fetched) {
+          if (item) {
+            signedUrlCacheRef.current.set(item.path, item.url);
+          }
         }
       }
+      const nextMap: Record<string, string> = {};
+      for (const row of rows) {
+        if (row.attachment_path && !row.deleted_at) {
+          const cached = signedUrlCacheRef.current.get(row.attachment_path);
+          if (cached) {
+            nextMap[row.id] = cached;
+          }
+        }
+      }
+      setAttachmentUrls(nextMap);
+    } catch {
+      if (seq === reloadSeqRef.current) {
+        setErrorMessage(
+          isEnglishCopy ? 'Failed to load messages.' : 'メッセージの読み込みに失敗しました。',
+        );
+      }
     }
-    setAttachmentUrls(urlMap);
-  };
+  }, [isEnglishCopy]);
 
   useEffect(() => {
+    if (!onboardingReady) {
+      return;
+    }
     void reload();
-  }, []);
+  }, [onboardingReady, reload]);
 
   useEffect(() => {
     if (!profile?.id) {
@@ -61,42 +117,103 @@ const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({ isEnglish
           filter: `user_id=eq.${profile.id}`,
         },
         () => {
-          void reload();
+          if (realtimeTimerRef.current !== null) {
+            window.clearTimeout(realtimeTimerRef.current);
+          }
+          realtimeTimerRef.current = window.setTimeout(() => {
+            realtimeTimerRef.current = null;
+            void reload();
+          }, 150);
         },
       )
       .subscribe();
     return () => {
+      if (realtimeTimerRef.current !== null) {
+        window.clearTimeout(realtimeTimerRef.current);
+        realtimeTimerRef.current = null;
+      }
       void supabase.removeChannel(channel);
     };
-  }, [profile?.id]);
+  }, [profile?.id, reload]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+  }, [messages.length]);
 
   const handleSend = async (): Promise<void> => {
-    await sendCoachingMessage(draft);
-    setDraft('');
-    await reload();
+    if (sending || !draft.trim()) {
+      return;
+    }
+    setSending(true);
+    setErrorMessage(null);
+    try {
+      await sendCoachingMessage(draft);
+      setDraft('');
+      await reload();
+    } catch {
+      setErrorMessage(
+        isEnglishCopy ? 'Could not send message.' : 'メッセージの送信に失敗しました。',
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
   const handleUnsend = async (messageId: string): Promise<void> => {
-    await unsendCoachingMessage(messageId);
-    await reload();
+    setErrorMessage(null);
+    try {
+      await unsendCoachingMessage(messageId);
+      await reload();
+    } catch {
+      setErrorMessage(
+        isEnglishCopy ? 'Could not remove message.' : 'メッセージの取り消しに失敗しました。',
+      );
+    }
   };
 
   const handleFile = async (
     event: React.ChangeEvent<HTMLInputElement>,
     attachmentType: 'image' | 'audio',
   ): Promise<void> => {
-    const file = event.target.files?.[0];
-    if (!file) {
+    const input = event.target;
+    const file = input.files?.[0];
+    if (!file || uploading) {
+      input.value = '';
       return;
     }
-    const messageId = crypto.randomUUID();
-    await uploadCoachingMessageAttachment(file, messageId, attachmentType);
-    await reload();
-    event.target.value = '';
+    setErrorMessage(null);
+    if (file.size > MAX_ATTACHMENT_BYTES) {
+      setErrorMessage(
+        isEnglishCopy
+          ? 'File must be 20 MB or smaller.'
+          : 'ファイルサイズは 20MB 以下にしてください。',
+      );
+      input.value = '';
+      return;
+    }
+    const allowed = attachmentType === 'image' ? ALLOWED_IMAGE_MIME : ALLOWED_AUDIO_MIME;
+    if (file.type && !allowed.has(file.type)) {
+      setErrorMessage(
+        isEnglishCopy
+          ? 'Unsupported file format.'
+          : '対応していないファイル形式です（JPEG/PNG/WEBP/GIF または MP3/M4A/WAV）。',
+      );
+      input.value = '';
+      return;
+    }
+    setUploading(true);
+    try {
+      const messageId = crypto.randomUUID();
+      await uploadCoachingMessageAttachment(file, messageId, attachmentType);
+      await reload();
+    } catch {
+      setErrorMessage(
+        isEnglishCopy ? 'Failed to upload attachment.' : '添付ファイルの送信に失敗しました。',
+      );
+    } finally {
+      setUploading(false);
+      input.value = '';
+    }
   };
 
   return (
@@ -110,18 +227,29 @@ const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({ isEnglish
               </p>
             );
           }
-          const mine = message.sender_id === profile?.id;
+          const mine = message.sender_role === 'student';
           const sentAt = formatCoachingMessageTimestamp(message.created_at, timezone);
+          const senderLabel =
+            message.sender_role === 'ai'
+              ? isEnglishCopy
+                ? 'AI Coach'
+                : 'AIコーチ'
+              : isEnglishCopy
+                ? 'Coach'
+                : 'コーチ';
           return (
             <div
               key={message.id}
               className={mine ? 'ml-auto max-w-[85%] text-right' : 'mr-auto max-w-[85%]'}
             >
+              {!mine ? (
+                <p className="text-[11px] font-semibold text-violet-300 mb-1">{senderLabel}</p>
+              ) : null}
               <div
                 className={
                   mine
-                    ? 'inline-block rounded-2xl rounded-br-md bg-emerald-700/80 px-3 py-2 text-sm text-left'
-                    : 'inline-block rounded-2xl rounded-bl-md bg-slate-700 px-3 py-2 text-sm'
+                    ? 'inline-block rounded-2xl rounded-br-md bg-emerald-700/80 px-3 py-2 text-sm text-left whitespace-pre-line'
+                    : 'inline-block rounded-2xl rounded-bl-md bg-slate-700 px-3 py-2 text-sm text-left whitespace-pre-line'
                 }
               >
                 {message.body ? <LinkedText text={message.body} /> : null}
@@ -156,16 +284,23 @@ const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({ isEnglish
         <div ref={bottomRef} />
       </div>
       <div className="border-t border-slate-700 p-3 flex flex-col gap-2">
+        {errorMessage ? (
+          <p className="text-xs text-rose-300" role="alert">
+            {errorMessage}
+          </p>
+        ) : null}
         <div className="flex gap-2">
           <input
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            disabled={uploading}
             className="text-xs"
             onChange={(event) => void handleFile(event, 'image')}
           />
           <input
             type="file"
-            accept="audio/*"
+            accept="audio/mpeg,audio/mp4,audio/wav,audio/x-m4a"
+            disabled={uploading}
             className="text-xs"
             onChange={(event) => void handleFile(event, 'audio')}
           />
@@ -174,17 +309,23 @@ const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({ isEnglish
           <input
             type="text"
             value={draft}
+            disabled={sending}
             onChange={(event) => setDraft(event.target.value)}
             className="input input-sm input-bordered flex-1 bg-slate-900"
             placeholder={isEnglishCopy ? 'Type a message…' : 'メッセージを入力…'}
             onKeyDown={(event) => {
-              if (event.key === 'Enter' && !event.shiftKey) {
+              if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                 event.preventDefault();
                 void handleSend();
               }
             }}
           />
-          <button type="button" className="btn btn-sm btn-primary" onClick={() => void handleSend()}>
+          <button
+            type="button"
+            disabled={sending || !draft.trim()}
+            className="btn btn-sm btn-primary"
+            onClick={() => void handleSend()}
+          >
             {isEnglishCopy ? 'Send' : '送信'}
           </button>
         </div>

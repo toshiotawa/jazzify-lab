@@ -696,6 +696,43 @@ const paymentMethodCardCountry = (
   return paymentMethod.card.country ?? null;
 };
 
+const resolvePaymentIntentIdFromCheckoutSession = async (
+  stripe: Stripe,
+  session: Stripe.Checkout.Session,
+): Promise<string | null> => {
+  const directRef = session.payment_intent;
+  const directId = typeof directRef === 'string' ? directRef : directRef?.id ?? null;
+  if (directId) return directId;
+
+  const invoiceRef = session.invoice;
+  let invoiceId: string | null =
+    typeof invoiceRef === 'string' ? invoiceRef : invoiceRef?.id ?? null;
+
+  if (!invoiceId) {
+    const subscriptionId = subscriptionIdFromCheckoutSession(session);
+    if (subscriptionId) {
+      try {
+        const sub = await stripe.subscriptions.retrieve(subscriptionId);
+        const latestInvoice = sub.latest_invoice;
+        invoiceId =
+          typeof latestInvoice === 'string' ? latestInvoice : latestInvoice?.id ?? null;
+      } catch {
+        invoiceId = null;
+      }
+    }
+  }
+
+  if (!invoiceId) return null;
+
+  try {
+    const invoice = await stripe.invoices.retrieve(invoiceId);
+    const invPi = invoice.payment_intent;
+    return typeof invPi === 'string' ? invPi : invPi?.id ?? null;
+  } catch {
+    return null;
+  }
+};
+
 export const extractCheckoutSessionCountries = async (
   stripe: Stripe,
   session: Stripe.Checkout.Session,
@@ -718,9 +755,7 @@ export const extractCheckoutSessionCountries = async (
   }
 
   if (cardCountry == null) {
-    const paymentIntentRef = session.payment_intent;
-    const paymentIntentId =
-      typeof paymentIntentRef === 'string' ? paymentIntentRef : paymentIntentRef?.id ?? null;
+    const paymentIntentId = await resolvePaymentIntentIdFromCheckoutSession(stripe, session);
     if (paymentIntentId) {
       const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId, {
         expand: ['payment_method'],
@@ -747,6 +782,11 @@ export const rollbackStripeCheckoutRegionMismatch = async (
   session: Stripe.Checkout.Session,
 ): Promise<void> => {
   const subscriptionId = subscriptionIdFromCheckoutSession(session);
+  const paymentIntentId =
+    session.payment_status === 'paid'
+      ? await resolvePaymentIntentIdFromCheckoutSession(stripe, session)
+      : null;
+
   if (subscriptionId) {
     try {
       await stripe.subscriptions.cancel(subscriptionId);
@@ -755,13 +795,6 @@ export const rollbackStripeCheckoutRegionMismatch = async (
     }
   }
 
-  if (session.payment_status !== 'paid') {
-    return;
-  }
-
-  const paymentIntentRef = session.payment_intent;
-  const paymentIntentId =
-    typeof paymentIntentRef === 'string' ? paymentIntentRef : paymentIntentRef?.id ?? null;
   if (!paymentIntentId) {
     return;
   }
@@ -907,13 +940,17 @@ export const mapStripeSubscriptionStatus = (
 ): MappedSubscriptionStatus => {
   switch (subscription.status) {
     case 'trialing':
-      if (subscription.cancel_at_period_end && subscription.current_period_end > nowUnixSeconds) {
-        return { status: 'trial', entitlementState: 'cancelled_but_active_until_end' };
+      if (subscription.cancel_at_period_end) {
+        return subscription.current_period_end > nowUnixSeconds
+          ? { status: 'trial', entitlementState: 'cancelled_but_active_until_end' }
+          : { status: 'expired', entitlementState: 'expired' };
       }
       return { status: 'trial', entitlementState: 'active' };
     case 'active':
-      if (subscription.cancel_at_period_end && subscription.current_period_end > nowUnixSeconds) {
-        return { status: 'canceled', entitlementState: 'cancelled_but_active_until_end' };
+      if (subscription.cancel_at_period_end) {
+        return subscription.current_period_end > nowUnixSeconds
+          ? { status: 'canceled', entitlementState: 'cancelled_but_active_until_end' }
+          : { status: 'expired', entitlementState: 'expired' };
       }
       return { status: 'active', entitlementState: 'active' };
     case 'past_due':

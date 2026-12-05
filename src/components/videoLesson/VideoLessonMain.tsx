@@ -17,6 +17,7 @@ import { getAppRouteSearchParams } from '@/utils/appPaths';
 import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
 import {
   exitGameplayToCoachingOr,
+  isCoachingGameplayContext,
   reportCoachingTaskClearIfNeeded,
 } from '@/utils/coachingTaskClearBridge';
 import { recordAssignmentStartFireAndForget } from '@/utils/analytics/assignmentStarts';
@@ -91,9 +92,11 @@ const VideoLessonMain: React.FC = () => {
 
   const params = useMemo(() => readRouteParams(), [hashNonce]);
 
+  const isCoachingContext = useMemo(() => isCoachingGameplayContext(), []);
   const lessonContext = useMemo<LessonContext | null>(() => {
-    const lessonId = params.get('lessonId');
-    const lessonSongId = params.get('lessonSongId');
+    const lessonId = params.get('lessonId') || (isCoachingContext ? 'coaching' : '');
+    const lessonSongId =
+      params.get('lessonSongId') || (isCoachingContext ? (params.get('stageId') || 'coaching') : '');
     if (!lessonId || !lessonSongId) {
       return null;
     }
@@ -103,7 +106,7 @@ const VideoLessonMain: React.FC = () => {
       clearConditions: parseClearConditions(params.get('clearConditions')),
       sourceType: 'video_lesson',
     };
-  }, [params]);
+  }, [params, isCoachingContext]);
 
   const stageIdFromUrl = params.get('stageId');
 

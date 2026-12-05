@@ -14,7 +14,8 @@ export const fetchOwnCoachingEntitlementState = async (): Promise<CoachingEntitl
     .from('coaching_subscriptions')
     .select('entitlement_state')
     .eq('user_id', userId)
-    .limit(5);
+    .order('created_at', { ascending: false })
+    .limit(20);
 
   if (error) {
     return { failed: true, entitlementState: null };

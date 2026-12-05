@@ -36,10 +36,11 @@ const CoachingDayGrid: React.FC<{
   readonly slots: readonly CoachingBlockDaySlot[];
   readonly selectedDayId: string | null;
   readonly currentLessonDayId: string | null;
+  readonly userTodayIso: string;
   readonly isEnglishCopy: boolean;
   readonly onSelectDay: (dayId: string) => void;
-}> = ({ slots, selectedDayId, currentLessonDayId, isEnglishCopy, onSelectDay }) => {
-  const note = coachingUnpublishedNote(slots);
+}> = ({ slots, selectedDayId, currentLessonDayId, userTodayIso, isEnglishCopy, onSelectDay }) => {
+  const note = coachingUnpublishedNote(slots, userTodayIso);
   const selectable = (slot: CoachingBlockDaySlot): boolean =>
     slot.dayId !== null &&
     (slot.slotState === 'available' ||
@@ -205,6 +206,7 @@ const CoachingBlockSchedule: React.FC<CoachingBlockScheduleProps> = ({
                     slots={slots}
                     selectedDayId={selectedDayId}
                     currentLessonDayId={currentLessonDayId}
+                    userTodayIso={userTodayIso}
                     isEnglishCopy={isEnglishCopy}
                     onSelectDay={onSelectDay}
                   />

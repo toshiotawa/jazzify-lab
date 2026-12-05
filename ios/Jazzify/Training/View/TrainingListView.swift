@@ -7,6 +7,7 @@ struct TrainingListView: View {
     private let lessonContext: TrainingLessonContext?
     private let coachingGoalLessonSongId: UUID?
     private let coachingGoalTaskId: UUID?
+    private let coachingGoalClearTarget: AssignmentClearTarget?
     private let onLessonExit: (() -> Void)?
 
     @EnvironmentObject var appState: AppState
@@ -39,6 +40,7 @@ struct TrainingListView: View {
         lessonContext: TrainingLessonContext? = nil,
         coachingGoalLessonSongId: UUID? = nil,
         coachingGoalTaskId: UUID? = nil,
+        coachingGoalClearTarget: AssignmentClearTarget? = nil,
         onLessonExit: (() -> Void)? = nil
     ) {
         self.forcedTrainingId = forcedTrainingId
@@ -47,6 +49,7 @@ struct TrainingListView: View {
         self.lessonContext = lessonContext
         self.coachingGoalLessonSongId = coachingGoalLessonSongId
         self.coachingGoalTaskId = coachingGoalTaskId
+        self.coachingGoalClearTarget = coachingGoalClearTarget
         self.onLessonExit = onLessonExit
         _screen = State(initialValue: forcedGoalSetId == nil ? .list : .goal)
     }
@@ -120,7 +123,15 @@ struct TrainingListView: View {
                     initialTrainingId: trainingId,
                     timezone: timezone,
                     locale: locale,
-                    onBack: { returnToList(fromTraining: false) }
+                    onBack: {
+                        if isLessonGoalSetLaunch {
+                            screen = .goal
+                        } else if isLessonTrainingLaunch {
+                            onLessonExit?()
+                        } else {
+                            returnToList(fromTraining: false)
+                        }
+                    }
                 )
             case .calendar(let dateKey):
                 TrainingCalendarView(
@@ -129,11 +140,25 @@ struct TrainingListView: View {
                     timezone: timezone,
                     initialDateKey: dateKey,
                     locale: locale,
-                    onBack: { returnToList(fromTraining: false) }
+                    onBack: {
+                        if isLessonGoalSetLaunch {
+                            screen = .goal
+                        } else if isLessonTrainingLaunch {
+                            onLessonExit?()
+                        } else {
+                            returnToList(fromTraining: false)
+                        }
+                    }
                 )
             case .ranking:
                 TrainingRankingView(categories: categories) {
-                    returnToList(fromTraining: false)
+                    if isLessonGoalSetLaunch {
+                        screen = .goal
+                    } else if isLessonTrainingLaunch {
+                        onLessonExit?()
+                    } else {
+                        returnToList(fromTraining: false)
+                    }
                 }
             case .result:
                 if let training = activeTraining {
@@ -144,6 +169,7 @@ struct TrainingListView: View {
                         lessonContext: lessonContext,
                         coachingGoalLessonSongId: coachingGoalLessonSongId,
                         coachingGoalTaskId: coachingGoalTaskId,
+                        coachingGoalClearTarget: coachingGoalClearTarget,
                         coachingGoalSet: displayedGoalSet,
                         locale: locale,
                         onRetry: {
@@ -236,6 +262,15 @@ struct TrainingListView: View {
     private var listBody: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                if let onLessonExit {
+                    Button {
+                        onLessonExit()
+                    } label: {
+                        Label(locale == .ja ? "戻る" : "Back", systemImage: "chevron.left")
+                            .font(.subheadline.bold())
+                    }
+                    .padding(.horizontal)
+                }
                 HStack {
                     VStack(alignment: .leading) {
                         HStack(spacing: 6) {

@@ -104,7 +104,7 @@ struct CoachingBlockScheduleView: View {
 
     @ViewBuilder
     private func dayGrid(slots: [CoachingBlockDaySlot], currentLessonDayId: UUID?) -> some View {
-        let note = CoachingPlanLayout.unpublishedNote(slots: slots)
+        let note = CoachingPlanLayout.unpublishedNote(slots: slots, userTodayIso: userTodayIso)
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(locale == .ja ? "日を選ぶ" : "Pick a day")

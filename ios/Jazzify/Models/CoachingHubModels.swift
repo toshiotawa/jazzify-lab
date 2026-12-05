@@ -82,15 +82,28 @@ struct CoachingDayTaskRow: Codable, Identifiable, Sendable {
     let description: String
     let descriptionEn: String
     let slideId: UUID?
+    let slideTitle: String?
+    let slideTitleEn: String?
     let targetRefId: String?
     let launchConfig: [String: CoachingJSONValue]
     let clearConditions: [String: CoachingJSONValue]
     let isRequired: Bool
     let isCompleted: Bool
     let completionNote: String
+    var earTrainingMode: String?
+    var goalSetTargetRankSummary: String?
+
+    private struct SlideTitleJoin: Codable, Sendable {
+        let title: String?
+        let titleEn: String?
+        enum CodingKeys: String, CodingKey {
+            case title
+            case titleEn = "title_en"
+        }
+    }
 
     enum CodingKeys: String, CodingKey {
-        case id, title, description
+        case id, title, description, slide
         case dayId = "day_id"
         case userId = "user_id"
         case orderIndex = "order_index"
@@ -106,6 +119,50 @@ struct CoachingDayTaskRow: Codable, Identifiable, Sendable {
         case completionNote = "completion_note"
     }
 
+    init(
+        id: UUID,
+        dayId: UUID,
+        userId: UUID,
+        orderIndex: Int,
+        taskType: String,
+        title: String,
+        titleEn: String,
+        description: String,
+        descriptionEn: String,
+        slideId: UUID?,
+        slideTitle: String? = nil,
+        slideTitleEn: String? = nil,
+        targetRefId: String?,
+        launchConfig: [String: CoachingJSONValue],
+        clearConditions: [String: CoachingJSONValue],
+        isRequired: Bool,
+        isCompleted: Bool,
+        completionNote: String,
+        earTrainingMode: String? = nil,
+        goalSetTargetRankSummary: String? = nil
+    ) {
+        self.id = id
+        self.dayId = dayId
+        self.userId = userId
+        self.orderIndex = orderIndex
+        self.taskType = taskType
+        self.title = title
+        self.titleEn = titleEn
+        self.description = description
+        self.descriptionEn = descriptionEn
+        self.slideId = slideId
+        self.slideTitle = slideTitle
+        self.slideTitleEn = slideTitleEn
+        self.targetRefId = targetRefId
+        self.launchConfig = launchConfig
+        self.clearConditions = clearConditions
+        self.isRequired = isRequired
+        self.isCompleted = isCompleted
+        self.completionNote = completionNote
+        self.earTrainingMode = earTrainingMode
+        self.goalSetTargetRankSummary = goalSetTargetRankSummary
+    }
+
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(UUID.self, forKey: .id)
@@ -118,12 +175,89 @@ struct CoachingDayTaskRow: Codable, Identifiable, Sendable {
         description = try container.decodeIfPresent(String.self, forKey: .description) ?? ""
         descriptionEn = try container.decodeIfPresent(String.self, forKey: .descriptionEn) ?? ""
         slideId = try container.decodeIfPresent(UUID.self, forKey: .slideId)
+        if let join = try? container.decodeIfPresent(SlideTitleJoin.self, forKey: .slide) {
+            slideTitle = join.title
+            slideTitleEn = join.titleEn
+        } else if let joins = try? container.decodeIfPresent([SlideTitleJoin].self, forKey: .slide),
+                  let first = joins.first {
+            slideTitle = first.title
+            slideTitleEn = first.titleEn
+        } else {
+            slideTitle = nil
+            slideTitleEn = nil
+        }
         targetRefId = try container.decodeIfPresent(String.self, forKey: .targetRefId)
         launchConfig = try container.decodeIfPresent([String: CoachingJSONValue].self, forKey: .launchConfig) ?? [:]
         clearConditions = try container.decodeIfPresent([String: CoachingJSONValue].self, forKey: .clearConditions) ?? [:]
         isRequired = try container.decodeIfPresent(Bool.self, forKey: .isRequired) ?? true
         isCompleted = try container.decodeIfPresent(Bool.self, forKey: .isCompleted) ?? false
         completionNote = try container.decodeIfPresent(String.self, forKey: .completionNote) ?? ""
+        earTrainingMode = nil
+        goalSetTargetRankSummary = nil
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(dayId, forKey: .dayId)
+        try container.encode(userId, forKey: .userId)
+        try container.encode(orderIndex, forKey: .orderIndex)
+        try container.encode(taskType, forKey: .taskType)
+        try container.encode(title, forKey: .title)
+        try container.encode(titleEn, forKey: .titleEn)
+        try container.encode(description, forKey: .description)
+        try container.encode(descriptionEn, forKey: .descriptionEn)
+        try container.encodeIfPresent(slideId, forKey: .slideId)
+        try container.encodeIfPresent(targetRefId, forKey: .targetRefId)
+        try container.encode(launchConfig, forKey: .launchConfig)
+        try container.encode(clearConditions, forKey: .clearConditions)
+        try container.encode(isRequired, forKey: .isRequired)
+        try container.encode(isCompleted, forKey: .isCompleted)
+        try container.encode(completionNote, forKey: .completionNote)
+    }
+}
+
+struct CoachingDayTaskContextRow: Decodable, Sendable {
+    let id: UUID
+    let dayId: UUID
+    let slideId: UUID?
+    let isCompleted: Bool
+    let scheduledDate: String?
+    let dayNumber: Int?
+
+    private struct DayJoin: Decodable, Sendable {
+        let scheduledDate: String?
+        let dayNumber: Int?
+        enum CodingKeys: String, CodingKey {
+            case scheduledDate = "scheduled_date"
+            case dayNumber = "day_number"
+        }
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, day
+        case dayId = "day_id"
+        case slideId = "slide_id"
+        case isCompleted = "is_completed"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        dayId = try container.decode(UUID.self, forKey: .dayId)
+        slideId = try container.decodeIfPresent(UUID.self, forKey: .slideId)
+        isCompleted = try container.decodeIfPresent(Bool.self, forKey: .isCompleted) ?? false
+        if let join = try? container.decodeIfPresent(DayJoin.self, forKey: .day) {
+            scheduledDate = join.scheduledDate
+            dayNumber = join.dayNumber
+        } else if let joins = try? container.decodeIfPresent([DayJoin].self, forKey: .day),
+                  let first = joins.first {
+            scheduledDate = first.scheduledDate
+            dayNumber = first.dayNumber
+        } else {
+            scheduledDate = nil
+            dayNumber = nil
+        }
     }
 }
 
@@ -205,6 +339,8 @@ struct CoachingSlideListRow: Codable, Identifiable, Sendable {
     let title: String
     let titleEn: String
     var isCleared: Bool
+    var isDirectlyUnlocked: Bool
+    var isOnboardingDefault: Bool
     var maxUnlockedOrder: Int
 
     enum CodingKeys: String, CodingKey {
@@ -213,6 +349,8 @@ struct CoachingSlideListRow: Codable, Identifiable, Sendable {
         case orderIndex = "order_index"
         case titleEn = "title_en"
         case isCleared = "is_cleared"
+        case isDirectlyUnlocked = "is_directly_unlocked"
+        case isOnboardingDefault = "is_onboarding_default"
         case maxUnlockedOrder = "max_unlocked_order"
     }
 }
@@ -252,16 +390,85 @@ struct CoachingWebGameLaunch: Identifiable {
 struct CoachingNativeLaunchTrigger: Identifiable {
     let id: UUID
     let task: CoachingDayTaskRow
+    let clearTargetOverride: AssignmentClearTarget?
+
+    init(id: UUID, task: CoachingDayTaskRow, clearTargetOverride: AssignmentClearTarget? = nil) {
+        self.id = id
+        self.task = task
+        self.clearTargetOverride = clearTargetOverride
+    }
 }
 
 struct CoachingSlideBlockDTO: Decodable, Sendable {
     let type: String
+    let id: String?
     let text: String?
+    let textEn: String?
     let url: String?
     let caption: String?
+    let taskType: String?
+    let title: String?
+    let titleEn: String?
+    let description: String?
+    let descriptionEn: String?
+    let targetRefId: String?
+    let launchConfig: [String: CoachingJSONValue]?
+    let clearConditions: [String: CoachingJSONValue]?
+    let earTrainingMode: String?
+    let resolvedTargetRank: String?
 
     enum CodingKeys: String, CodingKey {
-        case type, text, url, caption
+        case type, id, text, url, caption, title, description
+        case textEn = "text_en"
+        case taskType = "task_type"
+        case titleEn = "title_en"
+        case descriptionEn = "description_en"
+        case targetRefId = "target_ref_id"
+        case launchConfig = "launch_config"
+        case clearConditions = "clear_conditions"
+        case earTrainingMode = "ear_training_mode"
+        case resolvedTargetRank = "resolved_target_rank"
+    }
+}
+
+struct CoachingQuestionnaireOptionDTO: Decodable, Sendable, Identifiable {
+    let id: String
+    let label: String
+    let labelEn: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id, label
+        case labelEn = "label_en"
+    }
+}
+
+struct CoachingQuestionnaireQuestionDTO: Decodable, Sendable, Identifiable {
+    let id: String
+    let type: String
+    let prompt: String
+    let promptEn: String?
+    let placeholder: String?
+    let placeholderEn: String?
+    let required: Bool?
+    let options: [CoachingQuestionnaireOptionDTO]?
+
+    enum CodingKeys: String, CodingKey {
+        case id, type, prompt, placeholder, required, options
+        case promptEn = "prompt_en"
+        case placeholderEn = "placeholder_en"
+    }
+}
+
+enum CoachingQuestionnaireAnswerValue: Encodable, Sendable {
+    case string(String)
+    case multi([String])
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        switch self {
+        case let .string(value): try container.encode(value)
+        case let .multi(values): try container.encode(values)
+        }
     }
 }
 
@@ -279,15 +486,108 @@ struct CoachingQuizQuestionDTO: Decodable, Sendable, Identifiable {
 struct CoachingSlideDetailDTO: Decodable, Sendable {
     let locked: Bool
     let id: UUID?
+    let courseId: UUID?
+    let orderIndex: Int?
     let title: String?
     let titleEn: String?
     let blocks: [CoachingSlideBlockDTO]?
     let quizQuestions: [CoachingQuizQuestionDTO]?
+    let questionnaireQuestions: [CoachingQuestionnaireQuestionDTO]?
+    let completedEmbeddedTaskIds: [String]?
+    let embeddedTasksRequiredCount: Int?
+    let embeddedTasksTotalCount: Int?
+    let embeddedTasksCompletedCount: Int?
+    let embeddedTasksEffectiveRequiredCount: Int?
+    let embeddedTasksSatisfied: Bool?
+    let questionnaireSubmissionCount: Int?
+    let questionnaireAnsweredInContext: Bool?
+    let quizAttemptedInContext: Bool?
 
     enum CodingKeys: String, CodingKey {
         case locked, id, title, blocks
+        case courseId = "course_id"
+        case orderIndex = "order_index"
         case titleEn = "title_en"
         case quizQuestions = "quiz_questions"
+        case questionnaireQuestions = "questionnaire_questions"
+        case completedEmbeddedTaskIds = "completed_embedded_task_ids"
+        case embeddedTasksRequiredCount = "embedded_tasks_required_count"
+        case embeddedTasksTotalCount = "embedded_tasks_total_count"
+        case embeddedTasksCompletedCount = "embedded_tasks_completed_count"
+        case embeddedTasksEffectiveRequiredCount = "embedded_tasks_effective_required_count"
+        case embeddedTasksSatisfied = "embedded_tasks_satisfied"
+        case questionnaireSubmissionCount = "questionnaire_submission_count"
+        case questionnaireAnsweredInContext = "questionnaire_answered_in_context"
+        case quizAttemptedInContext = "quiz_attempted_in_context"
+    }
+}
+
+struct CoachingSlideQuestionnaireSubmitResult: Decodable, Sendable {
+    let ok: Bool
+    let cleared: Bool
+    let embeddedTasksSatisfied: Bool
+    let remainingEmbeddedCount: Int
+
+    enum CodingKeys: String, CodingKey {
+        case ok, cleared
+        case embeddedTasksSatisfied = "embedded_tasks_satisfied"
+        case remainingEmbeddedCount = "remaining_embedded_count"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        ok = try container.decodeIfPresent(Bool.self, forKey: .ok) ?? false
+        cleared = try container.decodeIfPresent(Bool.self, forKey: .cleared) ?? false
+        embeddedTasksSatisfied = try container.decodeIfPresent(Bool.self, forKey: .embeddedTasksSatisfied) ?? true
+        remainingEmbeddedCount = try container.decodeIfPresent(Int.self, forKey: .remainingEmbeddedCount) ?? 0
+    }
+}
+
+struct CoachingSlideCompleteResult: Decodable, Sendable {
+    let ok: Bool
+    let cleared: Bool
+    let reason: String?
+    let remainingEmbeddedCount: Int
+
+    enum CodingKeys: String, CodingKey {
+        case ok, cleared, reason
+        case remainingEmbeddedCount = "remaining_embedded_count"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        ok = try container.decodeIfPresent(Bool.self, forKey: .ok) ?? false
+        cleared = try container.decodeIfPresent(Bool.self, forKey: .cleared) ?? false
+        reason = try container.decodeIfPresent(String.self, forKey: .reason)
+        remainingEmbeddedCount = try container.decodeIfPresent(Int.self, forKey: .remainingEmbeddedCount) ?? 0
+    }
+}
+
+struct CoachingSlideEmbeddedTaskClearResult: Decodable, Sendable {
+    let ok: Bool
+    let blockId: String
+    let embeddedTasksTotalCount: Int
+    let embeddedTasksCompletedCount: Int
+    let embeddedTasksEffectiveRequiredCount: Int
+    let embeddedTasksSatisfied: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case ok
+        case blockId = "block_id"
+        case embeddedTasksTotalCount = "embedded_tasks_total_count"
+        case embeddedTasksCompletedCount = "embedded_tasks_completed_count"
+        case embeddedTasksEffectiveRequiredCount = "embedded_tasks_effective_required_count"
+        case embeddedTasksSatisfied = "embedded_tasks_satisfied"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        ok = try container.decodeIfPresent(Bool.self, forKey: .ok) ?? false
+        blockId = try container.decodeIfPresent(String.self, forKey: .blockId) ?? ""
+        embeddedTasksTotalCount = try container.decodeIfPresent(Int.self, forKey: .embeddedTasksTotalCount) ?? 0
+        embeddedTasksCompletedCount = try container.decodeIfPresent(Int.self, forKey: .embeddedTasksCompletedCount) ?? 0
+        embeddedTasksEffectiveRequiredCount = try container.decodeIfPresent(Int.self, forKey: .embeddedTasksEffectiveRequiredCount) ?? 0
+        embeddedTasksSatisfied = try container.decodeIfPresent(Bool.self, forKey: .embeddedTasksSatisfied) ?? true
     }
 }
 
@@ -321,6 +621,8 @@ struct CoachingSlideQuizSubmitResult: Decodable, Sendable {
     let totalCount: Int
     let cleared: Bool
     let results: [CoachingSlideQuizResultRow]
+    let embeddedTasksSatisfied: Bool
+    let remainingEmbeddedCount: Int
 
     enum CodingKeys: String, CodingKey {
         case allCorrect = "all_correct"
@@ -328,6 +630,8 @@ struct CoachingSlideQuizSubmitResult: Decodable, Sendable {
         case totalCount = "total_count"
         case cleared
         case results
+        case embeddedTasksSatisfied = "embedded_tasks_satisfied"
+        case remainingEmbeddedCount = "remaining_embedded_count"
     }
 
     init(from decoder: Decoder) throws {
@@ -337,5 +641,7 @@ struct CoachingSlideQuizSubmitResult: Decodable, Sendable {
         totalCount = try container.decodeIfPresent(Int.self, forKey: .totalCount) ?? results.count
         correctCount = try container.decodeIfPresent(Int.self, forKey: .correctCount) ?? results.filter(\.correct).count
         cleared = try container.decodeIfPresent(Bool.self, forKey: .cleared) ?? allCorrect
+        embeddedTasksSatisfied = try container.decodeIfPresent(Bool.self, forKey: .embeddedTasksSatisfied) ?? true
+        remainingEmbeddedCount = try container.decodeIfPresent(Int.self, forKey: .remainingEmbeddedCount) ?? 0
     }
 }
