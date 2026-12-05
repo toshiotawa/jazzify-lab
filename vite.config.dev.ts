@@ -5,6 +5,15 @@ import { resolve } from 'path'
 import { defenseSeparateTracksWorkletPlugin } from './vite.defense-worklet-plugin'
 
 export default defineConfig({
+  envPrefix: [
+    'VITE_SUPABASE_',
+    'VITE_R2_PUBLIC_URL',
+    'VITE_APP_',
+    'VITE_API_',
+    'VITE_ENABLE_',
+    'VITE_GA_',
+    'VITE_INCLUDE_',
+  ],
   plugins: [react(), defenseSeparateTracksWorkletPlugin(), pestoModelAssetPlugin()],
   resolve: {
     alias: {

@@ -8,6 +8,17 @@ export default defineConfig(({ mode }) => {
   const isProduction = mode === 'production';
   
   return {
+    // Allowlist public client env prefixes so legacy VITE_CLOUDFLARE_* vars can never be inlined into dist/
+    // even when third-party libs (e.g. zustand) reference `import.meta.env` as an object.
+    envPrefix: [
+      'VITE_SUPABASE_',
+      'VITE_R2_PUBLIC_URL',
+      'VITE_APP_',
+      'VITE_API_',
+      'VITE_ENABLE_',
+      'VITE_GA_',
+      'VITE_INCLUDE_',
+    ],
     plugins: [react(), defenseSeparateTracksWorkletPlugin(), pestoModelAssetPlugin()],
     resolve: {
       alias: {
