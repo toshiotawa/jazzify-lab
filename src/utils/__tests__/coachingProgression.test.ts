@@ -155,6 +155,7 @@ describe('coachingSlideStatus', () => {
     ];
     expect(coachingSlideStatus(afterTaskClear4[3], afterTaskClear4, 5)).toBe('cleared');
     expect(coachingSlideStatus(afterTaskClear4[2], afterTaskClear4, 5)).toBe('locked');
+    expect(coachingSlideStatus(afterTaskClear4[4], afterTaskClear4, 5)).toBe('locked');
   });
 
   it('unlocks onboarding questionnaire slide by default', () => {

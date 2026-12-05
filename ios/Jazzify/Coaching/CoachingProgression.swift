@@ -103,8 +103,10 @@ enum CoachingProgression {
         let withinOrderLimit = maxUnlockedOrder > 0 && slide.orderIndex <= maxUnlockedOrder
         if !withinOrderLimit && !slide.isDirectlyUnlocked { return .locked }
         if slide.orderIndex > 1 {
-            let previous = slides.first(where: { $0.orderIndex == slide.orderIndex - 1 })
-            if previous?.isCleared != true { return .locked }
+            let priorSlides = slides.filter { $0.orderIndex < slide.orderIndex }
+            if priorSlides.isEmpty || priorSlides.contains(where: { !$0.isCleared }) {
+                return .locked
+            }
         }
         return .unlocked
     }

@@ -194,6 +194,7 @@ export interface CoachingSlideDetail {
   embedded_tasks_effective_required_count?: number;
   embedded_tasks_satisfied?: boolean;
   questionnaire_submission_count?: number;
+  questionnaire_answered_in_context?: boolean;
   latest_questionnaire_submitted_at?: string | null;
 }
 

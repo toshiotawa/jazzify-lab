@@ -488,6 +488,7 @@ struct CoachingSlideDetailDTO: Decodable, Sendable {
     let embeddedTasksEffectiveRequiredCount: Int?
     let embeddedTasksSatisfied: Bool?
     let questionnaireSubmissionCount: Int?
+    let questionnaireAnsweredInContext: Bool?
 
     enum CodingKeys: String, CodingKey {
         case locked, id, title, blocks
@@ -503,6 +504,7 @@ struct CoachingSlideDetailDTO: Decodable, Sendable {
         case embeddedTasksEffectiveRequiredCount = "embedded_tasks_effective_required_count"
         case embeddedTasksSatisfied = "embedded_tasks_satisfied"
         case questionnaireSubmissionCount = "questionnaire_submission_count"
+        case questionnaireAnsweredInContext = "questionnaire_answered_in_context"
     }
 }
 

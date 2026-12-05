@@ -150,6 +150,10 @@ struct CoachingTodayView: View {
                 nowTick = Date()
             }
         }
+        .onChange(of: userTodayIso) { _ in
+            guard onboardingReady else { return }
+            Task { await reloadStructure() }
+        }
         .sheet(isPresented: $scheduleSheetPresented) {
             scheduleSheet
         }

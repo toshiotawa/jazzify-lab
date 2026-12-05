@@ -258,16 +258,24 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
 
   const adjacentSlides = useMemo(() => {
     if (!selectedCourseEntry || !activeSlideSummary) {
-      return { prev: null, next: null, nextLocked: false };
+      return { prev: null, next: null, prevLocked: false, nextLocked: false };
     }
     const list = selectedCourseEntry.slides;
     const idx = list.findIndex((slide) => slide.id === activeSlideSummary.id);
     const prev = idx > 0 ? list[idx - 1] : null;
     const next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
+    const prevStatus = prev
+      ? getSlideStatus(prev, list, selectedCourseEntry.max_unlocked_order)
+      : 'locked';
     const nextStatus = next
       ? getSlideStatus(next, list, selectedCourseEntry.max_unlocked_order)
       : 'locked';
-    return { prev, next, nextLocked: next !== null && nextStatus === 'locked' };
+    return {
+      prev,
+      next,
+      prevLocked: prev !== null && prevStatus === 'locked',
+      nextLocked: next !== null && nextStatus === 'locked',
+    };
   }, [selectedCourseEntry, activeSlideSummary, getSlideStatus]);
 
   const openCourse = (courseId: string): void => {
@@ -420,6 +428,12 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
           isEnglishCopy
             ? 'Please submit the questionnaire before completing this slide.'
             : '先にアンケートを送信してから完了してください。',
+        );
+      } else if (result.reason === 'quiz_required') {
+        setCompleteError(
+          isEnglishCopy
+            ? 'Please complete the check quiz before completing this slide.'
+            : '先に確認クイズに回答してから完了してください。',
         );
       } else {
         setCompleteError(
@@ -1311,7 +1325,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
               ((questions.length === 0 && questionnaireQuestions.length === 0) ||
                 (questionnaireQuestions.length > 0 &&
                   (questionnaireResult !== null ||
-                    (detail.questionnaire_submission_count ?? 0) > 0) &&
+                    detail.questionnaire_answered_in_context === true) &&
                   embeddedTotalCount > 0) ||
                 (questions.length > 0 && quizResult !== null && embeddedTotalCount > 0)) ? (
                 <div className="border-t border-slate-600 pt-4 space-y-2.5">
@@ -1358,14 +1372,22 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                   return (
                     <button
                       type="button"
-                      className="btn btn-sm btn-outline gap-1"
+                      disabled={adjacentSlides.prevLocked}
+                      className={cn(
+                        'btn btn-sm gap-1',
+                        adjacentSlides.prevLocked ? 'btn-disabled opacity-50' : 'btn-outline',
+                      )}
                       onClick={() => void openSlideById(targetCourseId, prevSlide.id)}
                     >
                       <FaChevronLeft className="text-xs" aria-hidden />
                       <span>
-                        {isEnglishCopy
-                          ? `Prev (#${prevSlide.order_index})`
-                          : `前へ (#${prevSlide.order_index})`}
+                        {adjacentSlides.prevLocked
+                          ? isEnglishCopy
+                            ? `Locked (#${prevSlide.order_index})`
+                            : `ロック中 (#${prevSlide.order_index})`
+                          : isEnglishCopy
+                            ? `Prev (#${prevSlide.order_index})`
+                            : `前へ (#${prevSlide.order_index})`}
                       </span>
                     </button>
                   );

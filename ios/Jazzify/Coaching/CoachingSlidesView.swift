@@ -906,7 +906,7 @@ struct CoachingSlidesView: View {
             if displaySlideCleared { return false }
             if !hasQuiz && !hasQuestionnaire { return true }
             if hasQuestionnaire
-                && (questionnaireResult != nil || (detail?.questionnaireSubmissionCount ?? 0) > 0)
+                && (questionnaireResult != nil || detail?.questionnaireAnsweredInContext == true)
                 && embeddedTotalCount > 0 {
                 return true
             }
@@ -955,6 +955,7 @@ struct CoachingSlidesView: View {
            let idx = entry.slides.firstIndex(where: { $0.id == slide.id }) {
             let prev = idx > 0 ? entry.slides[idx - 1] : nil
             let next = idx + 1 < entry.slides.count ? entry.slides[idx + 1] : nil
+            let prevLocked = prev.map { statusFor(slide: $0, in: entry) == .locked } ?? false
             let nextLocked = next.map { statusFor(slide: $0, in: entry) == .locked } ?? false
 
             Divider()
@@ -963,12 +964,17 @@ struct CoachingSlidesView: View {
                     Button {
                         Task { await openSlide(courseId: entry.course.id, slideId: prev.id, taskId: nil) }
                     } label: {
-                        Label(
-                            locale == .ja ? "前へ (#\(prev.orderIndex))" : "Prev (#\(prev.orderIndex))",
-                            systemImage: "chevron.left"
-                        )
+                        HStack(spacing: 4) {
+                            Image(systemName: prevLocked ? "lock.fill" : "chevron.left")
+                            Text(
+                                prevLocked
+                                    ? (locale == .ja ? "ロック中 (#\(prev.orderIndex))" : "Locked (#\(prev.orderIndex))")
+                                    : (locale == .ja ? "前へ (#\(prev.orderIndex))" : "Prev (#\(prev.orderIndex))")
+                            )
+                        }
                     }
                     .buttonStyle(.bordered)
+                    .disabled(prevLocked)
                 }
                 Spacer()
                 if let next {
@@ -1327,6 +1333,10 @@ struct CoachingSlidesView: View {
                 completeError = locale == .ja
                     ? "先にアンケートを送信してから完了してください。"
                     : "Please submit the questionnaire before completing."
+            } else if result.reason == "quiz_required" {
+                completeError = locale == .ja
+                    ? "先に確認クイズに回答してから完了してください。"
+                    : "Please complete the check quiz before completing."
             } else {
                 completeError = locale == .ja ? "完了記録に失敗しました。" : "Could not complete this slide."
             }

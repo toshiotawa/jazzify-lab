@@ -239,6 +239,24 @@ final class CoachingProgressionTests: XCTestCase {
         )
     }
 
+    func testClearingSlide4ViaTaskDoesNotUnlockSlide5WhenPriorSlidesAreUncleared() {
+        let slides = [
+            CoachingSlideProgressInput(slideId: UUID(), orderIndex: 1, isCleared: false),
+            CoachingSlideProgressInput(slideId: UUID(), orderIndex: 2, isCleared: false),
+            CoachingSlideProgressInput(slideId: UUID(), orderIndex: 3, isCleared: false),
+            CoachingSlideProgressInput(slideId: UUID(), orderIndex: 4, isCleared: true),
+            CoachingSlideProgressInput(slideId: UUID(), orderIndex: 5, isCleared: false),
+        ]
+        XCTAssertEqual(
+            CoachingProgression.slideStatus(slide: slides[3], slides: slides, maxUnlockedOrder: 5),
+            .cleared
+        )
+        XCTAssertEqual(
+            CoachingProgression.slideStatus(slide: slides[4], slides: slides, maxUnlockedOrder: 5),
+            .locked
+        )
+    }
+
     func testAdjacentDaysBlocksFutureDayAndAllowsPastDay() {
         let cycleId = UUID()
         let d1 = UUID()

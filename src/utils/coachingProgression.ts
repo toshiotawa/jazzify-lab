@@ -171,8 +171,8 @@ export const coachingSlideStatus = (
     return 'locked';
   }
   if (slide.orderIndex > 1) {
-    const previous = slides.find((entry) => entry.orderIndex === slide.orderIndex - 1);
-    if (previous?.isCleared !== true) {
+    const priorSlides = slides.filter((entry) => entry.orderIndex < slide.orderIndex);
+    if (priorSlides.length === 0 || priorSlides.some((entry) => !entry.isCleared)) {
       return 'locked';
     }
   }
