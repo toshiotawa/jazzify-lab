@@ -195,6 +195,7 @@ export interface CoachingSlideDetail {
   embedded_tasks_satisfied?: boolean;
   questionnaire_submission_count?: number;
   questionnaire_answered_in_context?: boolean;
+  quiz_attempted_in_context?: boolean;
   latest_questionnaire_submitted_at?: string | null;
 }
 
@@ -692,11 +693,25 @@ export const sendCoachingMessage = async (body: string): Promise<void> => {
 };
 
 export const unsendCoachingMessage = async (messageId: string): Promise<void> => {
-  const { error } = await getSupabaseClient().rpc('unsend_coaching_message', {
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase.rpc('unsend_coaching_message', {
     p_message_id: messageId,
   });
   if (error) {
     throw new Error(error.message);
+  }
+  const attachmentPath =
+    data &&
+    typeof data === 'object' &&
+    'attachment_path' in data &&
+    typeof (data as { attachment_path?: unknown }).attachment_path === 'string'
+      ? (data as { attachment_path: string }).attachment_path
+      : null;
+  if (attachmentPath) {
+    await supabase.storage
+      .from('coaching-messages')
+      .remove([attachmentPath])
+      .catch(() => undefined);
   }
 };
 
@@ -717,16 +732,20 @@ export const uploadCoachingMessageAttachment = async (
   attachmentType: 'image' | 'audio',
 ): Promise<{ path: string; name: string }> => {
   const userId = await requireUserId();
-  const safeName = file.name.replace(/[^\w.-]+/g, '_');
+  const safeName = file.name
+    .replace(/\.{2,}/g, '_')
+    .replace(/[^\w.-]+/g, '_')
+    .replace(/^\.+/, '') || 'attachment';
   const path = `${userId}/${messageId}/${safeName}`;
-  const { error } = await getSupabaseClient()
+  const supabase = getSupabaseClient();
+  const { error } = await supabase
     .storage
     .from('coaching-messages')
     .upload(path, file, { upsert: false });
   if (error) {
     throw new Error(error.message);
   }
-  const { error: insertError } = await getSupabaseClient().from('coaching_messages').insert({
+  const { error: insertError } = await supabase.from('coaching_messages').insert({
     user_id: userId,
     sender_id: userId,
     sender_role: 'student',
@@ -737,6 +756,10 @@ export const uploadCoachingMessageAttachment = async (
     id: messageId,
   });
   if (insertError) {
+    await supabase.storage
+      .from('coaching-messages')
+      .remove([path])
+      .catch(() => undefined);
     throw new Error(insertError.message);
   }
   return { path, name: file.name };

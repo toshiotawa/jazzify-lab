@@ -7,6 +7,10 @@ import type { ClearConditions } from '@/types';
 import { getAppRouteSearchParams } from '@/utils/appPaths';
 
 import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
+import {
+  exitGameplayToCoachingOr,
+  reportCoachingTaskClearIfNeeded,
+} from '@/utils/coachingTaskClearBridge';
 import { recordAssignmentStartFireAndForget } from '@/utils/analytics/assignmentStarts';
 import { SurvivalLessonTutorialExperience } from './SurvivalLessonTutorialExperience';
 
@@ -32,8 +36,13 @@ const SurvivalTutorialMain: React.FC = () => {
   }, [params.clearConditions]);
 
   const handleTutorialCompleted = useCallback(async () => {
-    if (!profile || !lessonId || !lessonSongId) return;
     try {
+      const coachingCleared = await reportCoachingTaskClearIfNeeded(clearConditions.rank ?? 'S');
+      if (coachingCleared) {
+        clearedThisSessionRef.current = true;
+        return;
+      }
+      if (!profile || !lessonId || !lessonSongId) return;
       const completed = await updateLessonRequirementProgress(
         lessonId,
         lessonSongId,
@@ -50,9 +59,11 @@ const SurvivalTutorialMain: React.FC = () => {
   }, [profile, lessonId, lessonSongId, clearConditions]);
 
   const handleExit = useCallback(() => {
-    window.location.hash = buildReturnFromAssignmentHash({
-      lessonId: lessonId || null,
-      justClearedLessonSongId: clearedThisSessionRef.current ? lessonSongId : undefined,
+    exitGameplayToCoachingOr(() => {
+      window.location.hash = buildReturnFromAssignmentHash({
+        lessonId: lessonId || null,
+        justClearedLessonSongId: clearedThisSessionRef.current ? lessonSongId : undefined,
+      });
     });
   }, [lessonId, lessonSongId]);
 

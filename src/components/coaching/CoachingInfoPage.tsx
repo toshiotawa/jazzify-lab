@@ -78,6 +78,8 @@ const CoachingInfoPage: React.FC = () => {
     profile?.stripe_trial_start != null ||
     billingPayload?.trial_used === true;
 
+  const hasCoachingPaymentIssue =
+    billingPayload?.coaching_subscription?.entitlement_state === 'payment_issue_no_access';
   const canStartCoaching = billingPayload?.can_start_coaching === true;
   const canStartCoachingCheckout =
     (coachingCheckoutFlagEnabled || profile?.isAdmin === true) && menuVisible && !inAppBrowserOnly;
@@ -95,25 +97,37 @@ const CoachingInfoPage: React.FC = () => {
     }
     let cancelled = false;
     void (async () => {
-      const [audience, entitlement, activeCampaigns] = await Promise.all([
-        fetchCoachingSlideCatalogAudience(),
-        fetchOwnCoachingEntitlementState(),
-        fetchActiveBillingCampaigns(),
-      ]);
-      if (cancelled) {
-        return;
+      try {
+        const [audience, entitlement, activeCampaigns] = await Promise.all([
+          fetchCoachingSlideCatalogAudience(),
+          fetchOwnCoachingEntitlementState(),
+          fetchActiveBillingCampaigns(),
+        ]);
+        if (cancelled) {
+          return;
+        }
+        setMenuVisible(canShowCoachingMenu({ isAdmin: profile.isAdmin, audience }));
+        setCampaigns(activeCampaigns);
+        const hasCoaching =
+          !profile.isAdmin &&
+          !entitlement.failed &&
+          canAccessCoaching({
+            isAdmin: false,
+            rank: profile.rank,
+            coachingEntitlementState: entitlement.entitlementState,
+          });
+        if (hasCoaching) {
+          navigate('/main/coaching', { replace: true });
+        }
+      } catch {
+        if (!cancelled) {
+          setMenuVisible(profile.isAdmin === true);
+        }
+      } finally {
+        if (!cancelled) {
+          setRedirectChecked(true);
+        }
       }
-      setMenuVisible(canShowCoachingMenu({ isAdmin: profile.isAdmin, audience }));
-      setCampaigns(activeCampaigns);
-      const hasCoaching = canAccessCoaching({
-        isAdmin: profile.isAdmin,
-        rank: profile.rank,
-        coachingEntitlementState: entitlement.entitlementState,
-      });
-      if (hasCoaching) {
-        navigate('/main/coaching', { replace: true });
-      }
-      setRedirectChecked(true);
     })();
     return () => {
       cancelled = true;
@@ -270,7 +284,26 @@ const CoachingInfoPage: React.FC = () => {
             </p>
           ) : null}
 
-          {!isPremiumMember ? (
+          {hasCoachingPaymentIssue ? (
+            <div className="rounded-lg border border-rose-500/40 bg-rose-950/30 p-4 space-y-3">
+              <p className="text-sm text-rose-100">
+                {isEnglishCopy
+                  ? 'Your coaching subscription is paused due to a billing issue. Please update your payment method in Account settings.'
+                  : 'お支払いの確認ができずコーチングが一時停止しています。アカウント設定からお支払い方法を更新してください。'}
+              </p>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => {
+                  navigate('/main/account');
+                }}
+              >
+                {isEnglishCopy ? 'Open Account settings' : 'アカウント設定を開く'}
+              </button>
+            </div>
+          ) : null}
+
+          {!hasCoachingPaymentIssue && !isPremiumMember ? (
             showWebBundleCheckout ? (
               <div className="rounded-xl border border-emerald-500/45 bg-emerald-950/30 p-5 space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
@@ -379,7 +412,7 @@ const CoachingInfoPage: React.FC = () => {
             )
           ) : null}
 
-          {menuVisible && isPremiumMember && !canStartCoaching ? (
+          {menuVisible && !hasCoachingPaymentIssue && isPremiumMember && billingPayload !== null && !canStartCoaching ? (
             <p className="text-sm text-amber-200">
               {isEnglishCopy
                 ? 'Coaching is available after your paid Premium subscription starts, subject to eligibility.'

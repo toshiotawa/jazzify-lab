@@ -61,6 +61,17 @@ describe('stripe billing helpers', () => {
     expect(
       mapStripeSubscriptionStatus(
         {
+          status: 'active',
+          cancel_at_period_end: true,
+          current_period_end: 100,
+        },
+        100,
+      ),
+    ).toEqual({ status: 'expired', entitlementState: 'expired' });
+
+    expect(
+      mapStripeSubscriptionStatus(
+        {
           status: 'incomplete',
           cancel_at_period_end: true,
           current_period_end: 200,

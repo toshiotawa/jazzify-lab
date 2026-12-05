@@ -29,6 +29,8 @@ export const APP_HASH_BASES = new Set([
   '#plan-comparison',
   '#account',
   '#mypage',
+  '#coaching',
+  '#coaching-info',
   '#login',
   '#admin-fantasy-bgm',
   '#admin-fantasy-stages',

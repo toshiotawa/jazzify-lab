@@ -42,14 +42,22 @@ struct CoachingSlideProgressInput: Equatable {
 }
 
 enum CoachingProgression {
+    private static let gregorianUTC: Calendar = {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
+        return cal
+    }()
+
     private static func parseDateOnly(_ isoDate: String) -> Date? {
         let parts = isoDate.split(separator: "-").compactMap { Int($0) }
         guard parts.count >= 3 else { return nil }
         var components = DateComponents()
+        components.calendar = gregorianUTC
+        components.timeZone = gregorianUTC.timeZone
         components.year = parts[0]
         components.month = parts[1]
         components.day = parts[2]
-        return Calendar.current.date(from: components)
+        return gregorianUTC.date(from: components)
     }
 
     static func dayAccessState(
@@ -133,16 +141,22 @@ struct CoachingUnpublishedNote: Equatable {
 }
 
 enum CoachingPlanLayout {
+    private static let gregorianUTC: Calendar = {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
+        return cal
+    }()
+
     static func addDaysToIsoDate(_ isoDate: String, days: Int) -> String? {
         guard let base = parseDateOnly(isoDate) else { return nil }
-        guard let shifted = Calendar.current.date(byAdding: .day, value: days, to: base) else {
+        guard let shifted = gregorianUTC.date(byAdding: .day, value: days, to: base) else {
             return nil
         }
         return localDateKey(shifted)
     }
 
-  private static func localDateKey(_ date: Date) -> String {
-        let comps = Calendar.current.dateComponents([.year, .month, .day], from: date)
+    private static func localDateKey(_ date: Date) -> String {
+        let comps = gregorianUTC.dateComponents([.year, .month, .day], from: date)
         let y = comps.year ?? 2000
         let m = comps.month ?? 1
         let d = comps.day ?? 1
@@ -153,10 +167,12 @@ enum CoachingPlanLayout {
         let parts = isoDate.split(separator: "-").compactMap { Int($0) }
         guard parts.count >= 3 else { return nil }
         var components = DateComponents()
+        components.calendar = gregorianUTC
+        components.timeZone = gregorianUTC.timeZone
         components.year = parts[0]
         components.month = parts[1]
         components.day = parts[2]
-        return Calendar.current.date(from: components)
+        return gregorianUTC.date(from: components)
     }
 
     static func buildBlockDaySlots(
@@ -231,9 +247,14 @@ enum CoachingPlanLayout {
         return addDaysToIsoDate(startDate, days: dayNumber - 1) ?? startDate
     }
 
-    static func unpublishedNote(slots: [CoachingBlockDaySlot]) -> CoachingUnpublishedNote? {
-        guard let first = slots.first(where: {
-            $0.slotState == .locked || $0.slotState == .unpublished
+    static func unpublishedNote(slots: [CoachingBlockDaySlot], userTodayIso: String? = nil) -> CoachingUnpublishedNote? {
+        guard let first = slots.first(where: { slot in
+            if slot.slotState == .unpublished { return true }
+            guard slot.slotState == .locked else { return false }
+            if let userTodayIso {
+                return slot.scheduledDate > userTodayIso
+            }
+            return !slot.isToday
         }) else {
             return nil
         }

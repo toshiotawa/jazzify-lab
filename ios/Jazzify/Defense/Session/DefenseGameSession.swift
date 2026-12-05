@@ -1249,6 +1249,27 @@ final class DefenseGameSession: ObservableObject {
                     surviveSec: surviveSec
                 )
             }
+            if finalResult == .clear, !practiceMode {
+                if usesCallResponseTierPath {
+                    _ = await clearCommitTask?.value
+                } else {
+                    if let userId = try? await SupabaseService.shared.currentUserId() {
+                        _ = try? await SupabaseService.shared.upsertDefenseStageClear(
+                            userId: userId,
+                            stageId: stageId,
+                            surviveSec: surviveSec,
+                            enemiesDefeated: enemiesDefeated
+                        )
+                    }
+                    if let lessonContext {
+                        _ = try? await SupabaseService.shared.recordAssignmentProgress(
+                            target: lessonContext.target,
+                            rank: "S",
+                            clearConditions: lessonContext.clearConditions
+                        )
+                    }
+                }
+            }
             finishSummary = DefenseFinishSummary(
                 result: finalResult,
                 surviveSec: surviveSec,
@@ -1257,25 +1278,6 @@ final class DefenseGameSession: ObservableObject {
                 endlessMode: enteredEndless,
                 improvedEndlessBest: improvedEndlessBest
             )
-            guard finalResult == .clear, !practiceMode else { return }
-            if usesCallResponseTierPath {
-                return
-            }
-            if let userId = try? await SupabaseService.shared.currentUserId() {
-                _ = try? await SupabaseService.shared.upsertDefenseStageClear(
-                    userId: userId,
-                    stageId: stageId,
-                    surviveSec: surviveSec,
-                    enemiesDefeated: enemiesDefeated
-                )
-            }
-            if let lessonContext {
-                _ = try? await SupabaseService.shared.recordAssignmentProgress(
-                    target: lessonContext.target,
-                    rank: "S",
-                    clearConditions: lessonContext.clearConditions
-                )
-            }
         }
     }
 }

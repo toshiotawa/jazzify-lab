@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 
 import { downloadTrainingResultImage } from '@/components/training/trainingResultImage';
+import { computeTrainingGoalProgress } from '@/game/training/trainingGoalProgress';
 import { scoreToTrainingRank } from '@/game/training/trainingRank';
-import type { TrainingKind } from '@/game/training/trainingTypes';
+import type { TrainingGoalSet, TrainingKind, TrainingScoreSummary } from '@/game/training/trainingTypes';
 import type { TrainingLetterRank } from '@/game/training/trainingRank';
 import { upsertTrainingScore } from '@/platform/supabaseTraining';
 import { useAuthStore } from '@/stores/authStore';
@@ -18,6 +19,7 @@ interface TrainingResultProps {
   readonly onRanking: () => void;
   readonly onExit: () => void;
   readonly coachingGoalLessonSongId?: string | null;
+  readonly coachingGoalSet?: TrainingGoalSet | null;
 }
 
 export const TrainingResult: React.FC<TrainingResultProps> = ({
@@ -30,6 +32,7 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
   onRanking,
   onExit,
   coachingGoalLessonSongId = null,
+  coachingGoalSet = null,
 }) => {
   const profile = useAuthStore((state) => state.profile);
   const userName = profile?.nickname ?? 'Player';
@@ -56,9 +59,16 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
           const { recordCoachingGoalSetLessonClear } = await import('@/platform/supabaseLessonRequirements');
           await recordCoachingGoalSetLessonClear(coachingGoalLessonSongId);
         }
-        await reportCoachingTaskClearIfNeeded(rank);
         const { fetchMyTrainingSummary } = await import('@/platform/supabaseTraining');
         const summary = await fetchMyTrainingSummary();
+        if (coachingGoalSet) {
+          const summaryMap = new Map<string, TrainingScoreSummary>(
+            summary.map((row) => [row.trainingId, row]),
+          );
+          if (computeTrainingGoalProgress(coachingGoalSet, summaryMap).isComplete) {
+            await reportCoachingTaskClearIfNeeded('S');
+          }
+        }
         const mine = summary.find((row) => row.trainingId === trainingId);
         setRankPosition(mine?.rankPosition ?? null);
       })
@@ -68,7 +78,7 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [practiceMode, trainingId, score, rank, coachingGoalLessonSongId]);
+  }, [practiceMode, trainingId, score, rank, coachingGoalLessonSongId, coachingGoalSet]);
 
   const handleSaveImage = useCallback(() => {
     downloadTrainingResultImage({

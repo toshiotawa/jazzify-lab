@@ -4,13 +4,16 @@ import SwiftUI
 struct CoachingSlidesView: View {
     @EnvironmentObject var appState: AppState
     @Binding var deepLink: CoachingSlideDeepLink?
+    let onboardingReady: Bool
     let onReturnToPlan: (() -> Void)?
 
     init(
         deepLink: Binding<CoachingSlideDeepLink?>,
+        onboardingReady: Bool = true,
         onReturnToPlan: (() -> Void)? = nil
     ) {
         self._deepLink = deepLink
+        self.onboardingReady = onboardingReady
         self.onReturnToPlan = onReturnToPlan
     }
 
@@ -85,7 +88,10 @@ struct CoachingSlidesView: View {
                 }
             }
         }
-        .task { await initialLoad() }
+        .task(id: onboardingReady) {
+            guard onboardingReady else { return }
+            await initialLoad()
+        }
         .onChange(of: deepLink) { next in
             guard let next else { return }
             Task { await handleDeepLink(next) }
@@ -731,16 +737,21 @@ struct CoachingSlidesView: View {
                 }
 
                 if let result = questionnaireResult {
+                    let clearedNow = result.cleared || displaySlideCleared
                     VStack(alignment: .leading, spacing: 8) {
                         Text(
-                            result.cleared
+                            clearedNow
                                 ? (locale == .ja ? "回答を保存し、クリアになりました！" : "Response saved and marked complete!")
-                                : (locale == .ja
-                                    ? "回答を保存しました！ゲーム課題をあと\(result.remainingEmbeddedCount)個クリアすると下の完了ボタンが押せます。"
-                                    : "Response saved! Clear \(result.remainingEmbeddedCount) more game challenge(s), then tap Complete below.")
+                                : embeddedTasksSatisfied
+                                    ? (locale == .ja
+                                        ? "回答を保存しました！下の完了ボタンからスライドを完了してください。"
+                                        : "Response saved! Tap Complete below to finish this slide.")
+                                    : (locale == .ja
+                                        ? "回答を保存しました！ゲーム課題をあと\(remainingEmbeddedCount)個クリアすると下の完了ボタンが押せます。"
+                                        : "Response saved! Clear \(remainingEmbeddedCount) more game challenge(s), then tap Complete below.")
                         )
                         .font(.subheadline.bold())
-                        .foregroundStyle(result.cleared ? .green : .orange)
+                        .foregroundStyle(clearedNow ? .green : .orange)
                         Button(locale == .ja ? "新しくもう一度回答する" : "Submit another response") {
                             questionnaireTextAnswers = [:]
                             questionnaireMultiAnswers = [:]
@@ -750,7 +761,7 @@ struct CoachingSlidesView: View {
                     }
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(result.cleared ? Color.green.opacity(0.16) : Color.orange.opacity(0.16))
+                    .background(clearedNow ? Color.green.opacity(0.16) : Color.orange.opacity(0.16))
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
 
@@ -860,11 +871,11 @@ struct CoachingSlidesView: View {
                             .buttonStyle(.bordered)
                             .disabled(quizBusy)
                         } else {
-                            if !result.embeddedTasksSatisfied {
+                            if !embeddedTasksSatisfied {
                                 Text(
                                     locale == .ja
-                                        ? "ゲーム課題をあと\(result.remainingEmbeddedCount)個クリアすると下の完了ボタンが押せます。"
-                                        : "Clear \(result.remainingEmbeddedCount) more game challenge(s), then tap Complete below."
+                                        ? "ゲーム課題をあと\(remainingEmbeddedCount)個クリアすると下の完了ボタンが押せます。"
+                                        : "Clear \(remainingEmbeddedCount) more game challenge(s), then tap Complete below."
                                 )
                                 .font(.caption.bold())
                                 .foregroundStyle(.orange)
@@ -910,7 +921,9 @@ struct CoachingSlidesView: View {
                 && embeddedTotalCount > 0 {
                 return true
             }
-            if hasQuiz && quizResult != nil && embeddedTotalCount > 0 {
+            if hasQuiz
+                && (quizResult != nil || detail?.quizAttemptedInContext == true)
+                && embeddedTotalCount > 0 {
                 return true
             }
             return false
@@ -1118,6 +1131,7 @@ struct CoachingSlidesView: View {
         }
     }
 
+    @MainActor
     private func initialLoad() async {
         loading = true
         defer { loading = false }
@@ -1129,11 +1143,13 @@ struct CoachingSlidesView: View {
         }
     }
 
+    @MainActor
     private func reloadCatalog() async {
         guard let userId = appState.profile?.id else { return }
         catalog = (try? await SupabaseService.shared.fetchCoachingSlideCatalog(userId: userId)) ?? []
     }
 
+    @MainActor
     private func handleDeepLink(_ link: CoachingSlideDeepLink) async {
         if catalog.isEmpty {
             await reloadCatalog()
@@ -1147,6 +1163,7 @@ struct CoachingSlidesView: View {
         deepLink = nil
     }
 
+    @MainActor
     private func openSlide(courseId: UUID?, slideId: UUID, taskId: UUID?) async {
         selectedCourseId = courseId
         selectedSlideId = slideId
@@ -1184,6 +1201,7 @@ struct CoachingSlidesView: View {
         }
     }
 
+    @MainActor
     private func refreshActiveSlideAfterGame() async {
         guard let slideId = selectedSlideId else { return }
         if let updated = try? await SupabaseService.shared.fetchCoachingSlideDetail(
@@ -1266,6 +1284,7 @@ struct CoachingSlidesView: View {
         webGameLaunch = CoachingWebGameLaunch(hash: hash)
     }
 
+    @MainActor
     private func submitQuestionnaire(questions: [CoachingQuestionnaireQuestionDTO]) async {
         guard let slideId = selectedSlideId else { return }
         var payload: [String: CoachingQuestionnaireAnswerValue] = [:]
@@ -1312,6 +1331,7 @@ struct CoachingSlidesView: View {
         }
     }
 
+    @MainActor
     private func completeSlide() async {
         guard let slideId = selectedSlideId else { return }
         completeBusy = true
@@ -1345,6 +1365,7 @@ struct CoachingSlidesView: View {
         }
     }
 
+    @MainActor
     private func gradeQuiz(questions: [CoachingQuizQuestionDTO]) async {
         guard let slideId = selectedSlideId else { return }
         let unanswered = questions.filter { answers[$0.id] == nil }
@@ -1373,6 +1394,7 @@ struct CoachingSlidesView: View {
         }
     }
 
+    @MainActor
     private func markClearedAnyway() async {
         guard let slideId = selectedSlideId else { return }
         quizBusy = true
@@ -1398,6 +1420,7 @@ private struct CoachingSlideAudioPlayerBar: View {
     let locale: AppLocale
     @State private var player: AVPlayer?
     @State private var isPlaying = false
+    @State private var endObserver: NSObjectProtocol?
 
     var body: some View {
         HStack(spacing: 12) {
@@ -1418,6 +1441,10 @@ private struct CoachingSlideAudioPlayerBar: View {
         .background(Color.white.opacity(0.08))
         .clipShape(RoundedRectangle(cornerRadius: 10))
         .onDisappear {
+            if let observer = endObserver {
+                NotificationCenter.default.removeObserver(observer)
+                endObserver = nil
+            }
             player?.pause()
             player = nil
             isPlaying = false
@@ -1425,8 +1452,19 @@ private struct CoachingSlideAudioPlayerBar: View {
     }
 
     private func togglePlayback() {
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
+        try? AVAudioSession.sharedInstance().setActive(true)
         if player == nil {
-            player = AVPlayer(url: url)
+            let item = AVPlayerItem(url: url)
+            let created = AVPlayer(playerItem: item)
+            player = created
+            endObserver = NotificationCenter.default.addObserver(
+                forName: .AVPlayerItemDidPlayToEndTime,
+                object: item,
+                queue: .main
+            ) { _ in
+                isPlaying = false
+            }
         }
         if isPlaying {
             player?.pause()

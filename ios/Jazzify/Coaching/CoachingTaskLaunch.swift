@@ -97,7 +97,7 @@ enum CoachingTaskLaunch {
         if let coachingTaskId {
             params.append(URLQueryItem(name: "coachingTaskId", value: coachingTaskId.uuidString.lowercased()))
         }
-        let query = params.map { "\($0.name)=\($0.value ?? "")" }.joined(separator: "&")
+        let query = encodeQueryItems(params)
         return "\(path)?\(query)"
     }
 
@@ -143,15 +143,25 @@ enum CoachingTaskLaunch {
         return string
     }
 
+    private static let queryValueAllowed: CharacterSet = {
+        var set = CharacterSet.urlQueryAllowed
+        set.remove(charactersIn: "&=+#")
+        return set
+    }()
+
+    private static func encodeQueryItems(_ items: [URLQueryItem]) -> String {
+        items.map { item in
+            let name = item.name.addingPercentEncoding(withAllowedCharacters: queryValueAllowed) ?? item.name
+            let value = (item.value ?? "").addingPercentEncoding(withAllowedCharacters: queryValueAllowed) ?? (item.value ?? "")
+            return "\(name)=\(value)"
+        }.joined(separator: "&")
+    }
+
     private static func buildHash(base: String, params: [String: String]) -> String {
-        let query = params
-            .map { key, value in
-                let encoded = value.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? value
-                return "\(key)=\(encoded)"
-            }
-            .sorted()
-            .joined(separator: "&")
-        return "\(base)?\(query)"
+        let items = params
+            .sorted { $0.key < $1.key }
+            .map { URLQueryItem(name: $0.key, value: $0.value) }
+        return "\(base)?\(encodeQueryItems(items))"
     }
 
     private static func appendCoachingQuery(to hash: String, taskId: UUID) -> String {
@@ -160,10 +170,7 @@ enum CoachingTaskLaunch {
         var params = URLComponents(string: "?\(parts.count > 1 ? parts[1] : "")")?.queryItems ?? []
         params.append(URLQueryItem(name: "coachingTaskId", value: taskId.uuidString.lowercased()))
         params.append(URLQueryItem(name: "returnTo", value: "coaching"))
-        let query = params
-            .map { "\($0.name)=\($0.value ?? "")" }
-            .joined(separator: "&")
-        return "\(path)?\(query)"
+        return "\(path)?\(encodeQueryItems(params))"
     }
 
     static func webGameHash(for task: CoachingDayTaskRow) -> String? {
@@ -179,14 +186,15 @@ enum CoachingTaskLaunch {
         let config = task.launchConfig
         let lessonId = config["lessonId"]?.stringValue ?? ""
         let lessonSongId = config["lessonSongId"]?.stringValue ?? ""
-        guard !lessonId.isEmpty, !lessonSongId.isEmpty else {
-            return "coaching?coachingTaskId=\(task.id.uuidString.lowercased())&returnTo=coaching"
-        }
+        let fallbackStageId = config["stageId"]?.stringValue ?? task.targetRefId
 
-        var params: [String: String] = [
-            "lessonId": lessonId,
-            "lessonSongId": lessonSongId,
-        ]
+        var params: [String: String] = [:]
+        if !lessonId.isEmpty {
+            params["lessonId"] = lessonId
+        }
+        if !lessonSongId.isEmpty {
+            params["lessonSongId"] = lessonSongId
+        }
         if let encoded = encodeClearConditions(task.clearConditions) {
             params["clearConditions"] = encoded
         }
@@ -194,11 +202,11 @@ enum CoachingTaskLaunch {
         let base: String?
         switch task.taskType {
         case "defense":
-            guard let stageId = config["stageId"]?.stringValue else { return nil }
+            guard let stageId = fallbackStageId, !stageId.isEmpty else { return nil }
             params["stageId"] = stageId
             base = buildHash(base: "defense-lesson", params: params)
         case "ear_training":
-            guard let stageId = config["stageId"]?.stringValue else { return nil }
+            guard let stageId = fallbackStageId, !stageId.isEmpty else { return nil }
             params["stageId"] = stageId
             base = buildHash(base: "ear-training-lesson", params: params)
         case "survival":
@@ -210,26 +218,28 @@ enum CoachingTaskLaunch {
             }
             base = buildHash(base: "survival-lesson", params: params)
         case "training":
-            guard let trainingId = config["trainingId"]?.stringValue else { return nil }
+            guard let trainingId = config["trainingId"]?.stringValue ?? task.targetRefId, !trainingId.isEmpty else { return nil }
             params["trainingId"] = trainingId
             base = buildHash(base: "training-lesson", params: params)
         case "training_goal_set":
-            guard let goalSetId = config["goalSetId"]?.stringValue else { return nil }
+            guard let goalSetId = config["goalSetId"]?.stringValue ?? task.targetRefId, !goalSetId.isEmpty else { return nil }
             params.removeAll()
             params["view"] = "goal"
             params["goalSetId"] = goalSetId
-            params["lessonId"] = lessonId
+            if !lessonId.isEmpty {
+                params["lessonId"] = lessonId
+            }
             base = buildHash(base: "training", params: params)
         case "balloon_rush":
-            guard let stageId = config["stageId"]?.stringValue else { return nil }
+            guard let stageId = fallbackStageId, !stageId.isEmpty else { return nil }
             params["stageId"] = stageId
             base = buildHash(base: "balloon-rush-lesson", params: params)
         case "video_lesson":
-            guard let stageId = config["stageId"]?.stringValue else { return nil }
+            guard let stageId = fallbackStageId, !stageId.isEmpty else { return nil }
             params["stageId"] = stageId
             base = buildHash(base: "video-lesson", params: params)
         case "fantasy":
-            guard let stageId = config["stageId"]?.stringValue else { return nil }
+            guard let stageId = fallbackStageId, !stageId.isEmpty else { return nil }
             params["stageId"] = stageId
             base = buildHash(base: "fantasy", params: params)
         case "input_tutorial":

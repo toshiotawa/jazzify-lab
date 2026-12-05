@@ -9,6 +9,7 @@ import { getWindow } from '@/platform';
 import type { ClearConditions } from '@/types';
 import { getAppRouteSearchParams, APP_BASE_PATH } from '@/utils/appPaths';
 import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
+import { exitGameplayToCoachingOr } from '@/utils/coachingTaskClearBridge';
 
 const defaultClearConditions: ClearConditions = {
   count: 1,
@@ -73,14 +74,16 @@ const DefenseTutorialMain: React.FC = () => {
   }, [params]);
 
   const handleExit = (cleared: boolean): void => {
-    if (lessonContext) {
-      getWindow().location.hash = buildReturnFromAssignmentHash({
-        lessonId: lessonContext.lessonId,
-        ...(cleared ? { justClearedLessonSongId: lessonContext.lessonSongId } : {}),
-      });
-      return;
-    }
-    navigate(`${APP_BASE_PATH}/play`);
+    exitGameplayToCoachingOr(() => {
+      if (lessonContext) {
+        getWindow().location.hash = buildReturnFromAssignmentHash({
+          lessonId: lessonContext.lessonId,
+          ...(cleared ? { justClearedLessonSongId: lessonContext.lessonSongId } : {}),
+        });
+        return;
+      }
+      navigate(`${APP_BASE_PATH}/play`);
+    });
   };
 
   return (

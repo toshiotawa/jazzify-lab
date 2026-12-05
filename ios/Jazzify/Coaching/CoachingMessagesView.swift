@@ -3,6 +3,7 @@ import PhotosUI
 import Realtime
 import Supabase
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 
 struct CoachingMessagesView: View {
@@ -34,6 +35,7 @@ struct CoachingMessagesView: View {
                     }
                     .padding()
                 }
+                .scrollDismissesKeyboard(.interactively)
                 .onChange(of: messages.count) { _ in
                     scrollToBottom(proxy: proxy)
                 }
@@ -220,6 +222,7 @@ struct CoachingMessagesView: View {
         }
     }
 
+    @MainActor
     private func sendText() async {
         guard let userId = appState.profile?.id else { return }
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -231,41 +234,50 @@ struct CoachingMessagesView: View {
             draft = ""
             await reloadMessages(userId: userId)
         } catch {
-            await MainActor.run {
-                alertMessage = locale == .ja ? "送信に失敗しました。" : "Could not send your message."
-            }
+            alertMessage = locale == .ja ? "送信に失敗しました。" : "Could not send your message."
         }
     }
 
+    @MainActor
     private func unsend(_ id: UUID) async {
         guard let userId = appState.profile?.id else { return }
         try? await SupabaseService.shared.unsendCoachingMessage(messageId: id)
         await reloadMessages(userId: userId)
     }
 
+    @MainActor
     private func sendImage(item: PhotosPickerItem) async {
+        defer { selectedPhoto = nil }
         guard let userId = appState.profile?.id else { return }
-        guard let data = try? await item.loadTransferable(type: Data.self) else {
-            selectedPhoto = nil
+        guard let rawData = try? await item.loadTransferable(type: Data.self) else {
             return
         }
-        guard CoachingMessageAttachmentHelper.validateByteCount(data) else {
-            selectedPhoto = nil
-            await MainActor.run {
-                alertMessage = locale == .ja ? "20MB以下の画像を選んでください。" : "Please choose an image under 20MB."
-            }
+        let uploadData: Data
+        let contentType: String
+        if let detected = CoachingMessageAttachmentHelper.detectImageContentType(data: rawData) {
+            uploadData = rawData
+            contentType = detected
+        } else if let uiImage = UIImage(data: rawData),
+                  let jpegData = uiImage.jpegData(compressionQuality: 0.85) {
+            uploadData = jpegData
+            contentType = "image/jpeg"
+        } else {
+            alertMessage = locale == .ja ? "対応していない画像形式です。" : "Unsupported image format."
             return
         }
-        let contentType = CoachingMessageAttachmentHelper.detectImageContentType(data: data) ?? "image/jpeg"
+        guard CoachingMessageAttachmentHelper.validateByteCount(uploadData) else {
+            alertMessage = locale == .ja ? "20MB以下の画像を選んでください。" : "Please choose an image under 20MB."
+            return
+        }
         await uploadAttachment(
             userId: userId,
-            data: data,
+            data: uploadData,
             contentType: contentType,
             originalName: CoachingMessageAttachmentHelper.defaultFileName(contentType: contentType)
         )
-        selectedPhoto = nil
     }
 
+    @MainActor
     private func sendAudio(url: URL) async {
         guard let userId = appState.profile?.id else { return }
         let accessed = url.startAccessingSecurityScopedResource()

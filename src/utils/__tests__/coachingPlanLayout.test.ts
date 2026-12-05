@@ -52,9 +52,20 @@ describe('coachingPlanLayout', () => {
       { id: 'd3', dayNumber: 3, scheduledDate: '2026-12-05', isCompleted: false },
     ];
     const slots = buildCoachingBlockDaySlots(startDate, days, '2026-12-04');
-    const note = coachingUnpublishedNote(slots);
+    const note = coachingUnpublishedNote(slots, '2026-12-04');
     expect(note).toEqual({ fromDayNumber: 3, nextReleaseDate: '2026-12-05' });
     expect(coachingUnpublishedNoteText(note!, false)).toBe('3日目以降は未公開（次回 12/5）');
+  });
+
+  it('does not treat a past/today locked day as unpublished', () => {
+    const days: CoachingDayProgressInput[] = [
+      { id: 'd1', dayNumber: 1, scheduledDate: '2026-12-03', isCompleted: false },
+      { id: 'd2', dayNumber: 2, scheduledDate: '2026-12-04', isCompleted: false },
+      { id: 'd3', dayNumber: 3, scheduledDate: '2026-12-05', isCompleted: false },
+    ];
+    const slots = buildCoachingBlockDaySlots(startDate, days, '2026-12-04');
+    const note = coachingUnpublishedNote(slots, '2026-12-04');
+    expect(note).toEqual({ fromDayNumber: 3, nextReleaseDate: '2026-12-05' });
   });
 
   it('uses slide title for slide tasks when available', () => {

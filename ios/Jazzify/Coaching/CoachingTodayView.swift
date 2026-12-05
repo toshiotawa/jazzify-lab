@@ -4,23 +4,27 @@ struct CoachingTodayView: View {
     @EnvironmentObject var appState: AppState
     @Environment(\.scenePhase) private var scenePhase
     let onboardingReady: Bool
+    @Binding var selectedDayId: UUID?
+    @Binding var reportDrafts: [UUID: String]
     let onOpenSlide: (CoachingSlideDeepLink?) -> Void
 
     init(
         onboardingReady: Bool = true,
+        selectedDayId: Binding<UUID?>,
+        reportDrafts: Binding<[UUID: String]>,
         onOpenSlide: @escaping (CoachingSlideDeepLink?) -> Void
     ) {
         self.onboardingReady = onboardingReady
+        self._selectedDayId = selectedDayId
+        self._reportDrafts = reportDrafts
         self.onOpenSlide = onOpenSlide
     }
 
     @State private var cycles: [CoachingCycleRow] = []
     @State private var allDays: [CoachingDayRow] = []
     @State private var tasks: [CoachingDayTaskRow] = []
-    @State private var selectedDayId: UUID?
     @State private var loading = true
     @State private var forceBusy = false
-    @State private var reportDrafts: [UUID: String] = [:]
     @State private var reportBusyId: UUID?
     @State private var alertMessage: String?
     @State private var webGameLaunch: CoachingWebGameLaunch?
@@ -647,21 +651,32 @@ struct CoachingTodayView: View {
         return "\(month)/\(day)"
     }
 
+    private static let headingGregorianUTC: Calendar = {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
+        return cal
+    }()
+
     private func formatHeadingDate(_ iso: String) -> String {
         let parts = iso.split(separator: "-").compactMap { Int($0) }
-        guard parts.count >= 3,
-              let date = Calendar.current.date(
-                from: DateComponents(year: parts[0], month: parts[1], day: parts[2])
-              ) else {
+        guard parts.count >= 3 else { return iso }
+        var comps = DateComponents()
+        comps.calendar = Self.headingGregorianUTC
+        comps.timeZone = Self.headingGregorianUTC.timeZone
+        comps.year = parts[0]
+        comps.month = parts[1]
+        comps.day = parts[2]
+        guard let date = Self.headingGregorianUTC.date(from: comps) else {
             return iso
         }
+        let formatter = DateFormatter()
+        formatter.calendar = Self.headingGregorianUTC
+        formatter.timeZone = Self.headingGregorianUTC.timeZone
         if locale == .en {
-            let formatter = DateFormatter()
             formatter.locale = Locale(identifier: "en_US")
             formatter.setLocalizedDateFormatFromTemplate("MMMdEEE")
             return formatter.string(from: date)
         }
-        let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "ja_JP")
         formatter.dateFormat = "M月d日（E）"
         return formatter.string(from: date)
@@ -712,6 +727,7 @@ struct CoachingTodayView: View {
         webGameLaunch = CoachingWebGameLaunch(hash: hash)
     }
 
+    @MainActor
     private func submitTextReport(_ task: CoachingDayTaskRow) async {
         let note = (reportDrafts[task.id] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         if task.launchConfig["requireNote"]?.boolValue == true && note.isEmpty {
@@ -754,6 +770,7 @@ struct CoachingTodayView: View {
         return CoachingProgression.dayAccessState(day: input, days: progress, userTodayIso: userTodayIso) != .locked
     }
 
+    @MainActor
     private func reloadStructure() async {
         loading = true
         defer { loading = false }
@@ -764,7 +781,7 @@ struct CoachingTodayView: View {
             if let active = activeCycle, expandedCycleIds.isEmpty {
                 expandedCycleIds = [active.id]
             }
-            if selectedDayId == nil {
+            if selectedDayId == nil || !allDays.contains(where: { $0.id == selectedDayId }) {
                 selectedDayId = CoachingProgression.defaultFocusDayId(
                     days: activeCycleDayInputs,
                     userTodayIso: userTodayIso
@@ -776,6 +793,7 @@ struct CoachingTodayView: View {
         }
     }
 
+    @MainActor
     private func reloadTasks() async {
         guard let userId = appState.profile?.id, let dayId = selectedDayId else {
             tasks = []
@@ -784,6 +802,7 @@ struct CoachingTodayView: View {
         tasks = (try? await SupabaseService.shared.fetchCoachingDayTasks(dayId: dayId, userId: userId)) ?? []
     }
 
+    @MainActor
     private func forceClear(dayId: UUID) async {
         guard let userId = appState.profile?.id else { return }
         forceBusy = true

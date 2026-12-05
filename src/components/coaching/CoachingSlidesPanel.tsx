@@ -1,5 +1,7 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useLocation } from 'react-router-dom';
+import { getAppRouteSearchParams } from '@/utils/appPaths';
 import {
   FaBars,
   FaCheckCircle,
@@ -38,37 +40,45 @@ import { cn } from '@/utils/cn';
 
 interface CoachingSlidesPanelProps {
   readonly isEnglishCopy: boolean;
+  readonly onboardingReady?: boolean;
   readonly onReturnToPlan?: () => void;
 }
 
 type SlideViewMode = 'courses' | 'course' | 'slide';
 
-const readSlideHashParams = (): { slideId: string | null; coachingTaskId: string | null } => {
-  const query = window.location.hash.split('?')[1] ?? '';
-  const params = new URLSearchParams(query);
+const readSlideRouteParams = (): { slideId: string | null; coachingTaskId: string | null } => {
+  const params = getAppRouteSearchParams(window.location);
   return {
     slideId: params.get('slideId'),
     coachingTaskId: params.get('coachingTaskId'),
   };
 };
 
+const isSafeMediaUrl = (url: string): boolean =>
+  url.startsWith('https://') || url.startsWith('/');
+
 const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
   isEnglishCopy,
+  onboardingReady = true,
   onReturnToPlan,
 }) => {
   const isAdmin = useAuthStore((state) => state.profile?.isAdmin === true);
+  const location = useLocation();
 
   const [catalog, setCatalog] = useState<CoachingSlideCourseWithSlides[]>([]);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [view, setView] = useState<SlideViewMode>('courses');
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
   const [activeSlideId, setActiveSlideId] = useState<string | null>(null);
   const [activeTaskId, setActiveTaskId] = useState<string | null>(
-    () => readSlideHashParams().coachingTaskId,
+    () => readSlideRouteParams().coachingTaskId,
   );
   const [activeTaskContext, setActiveTaskContext] = useState<CoachingDayTaskContext | null>(null);
   const [detail, setDetail] = useState<CoachingSlideDetail | null>(null);
+  const [detailError, setDetailError] = useState<string | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
+  const slideRequestSeqRef = useRef(0);
 
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [quizResult, setQuizResult] = useState<CoachingSlideQuizSubmitResult | null>(null);
@@ -122,9 +132,13 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
       slideId: string,
       options?: { readonly taskId?: string | null },
     ): Promise<void> => {
+      const requestSeq = slideRequestSeqRef.current + 1;
+      slideRequestSeqRef.current = requestSeq;
       const nextTaskId = options?.taskId ?? null;
       setSelectedCourseId(courseId);
       setActiveSlideId(slideId);
+      setDetail(null);
+      setDetailError(null);
       setView('slide');
       if (courseId) {
         setExpandedCourseIds((prev) => ({ ...prev, [courseId]: true }));
@@ -139,22 +153,36 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
       setCompleteError(null);
       setCompletedByButton(false);
       setActiveTaskId(nextTaskId);
+      if (!nextTaskId) {
+        setActiveTaskContext(null);
+      }
       setLoadingDetail(true);
       try {
         const [loadedDetail, loadedTaskContext] = await Promise.all([
           fetchCoachingSlideDetail(slideId, nextTaskId),
           nextTaskId ? fetchCoachingDayTaskContext(nextTaskId) : Promise.resolve(null),
         ]);
+        if (requestSeq !== slideRequestSeqRef.current) {
+          return;
+        }
         setDetail(loadedDetail);
         if (!courseId && loadedDetail.course_id) {
           setSelectedCourseId(loadedDetail.course_id);
         }
         setActiveTaskContext(loadedTaskContext);
+      } catch {
+        if (requestSeq === slideRequestSeqRef.current) {
+          setDetailError(
+            isEnglishCopy ? 'Could not load this slide.' : 'スライドの読み込みに失敗しました。',
+          );
+        }
       } finally {
-        setLoadingDetail(false);
+        if (requestSeq === slideRequestSeqRef.current) {
+          setLoadingDetail(false);
+        }
       }
     },
-    [],
+    [isEnglishCopy],
   );
 
   const refreshCatalog = useCallback(async (): Promise<CoachingSlideCourseWithSlides[]> => {
@@ -164,16 +192,20 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
   }, []);
 
   useEffect(() => {
+    if (!onboardingReady) {
+      return;
+    }
     let cancelled = false;
     void (async () => {
       setLoading(true);
+      setCatalogError(null);
       try {
         const loaded = await fetchCoachingSlideCatalog();
         if (cancelled) {
           return;
         }
         setCatalog(loaded);
-        const { slideId, coachingTaskId } = readSlideHashParams();
+        const { slideId, coachingTaskId } = readSlideRouteParams();
         if (slideId) {
           const foundCourse = loaded.find((entry) =>
             entry.slides.some((slide) => slide.id === slideId),
@@ -186,6 +218,14 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
         if (loaded[0]) {
           setExpandedCourseIds({ [loaded[0].course.id]: true });
         }
+      } catch {
+        if (!cancelled) {
+          setCatalogError(
+            isEnglishCopy
+              ? 'Failed to load slide courses.'
+              : 'スライドコースの読み込みに失敗しました。',
+          );
+        }
       } finally {
         if (!cancelled) {
           setLoading(false);
@@ -195,29 +235,15 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [openSlideById]);
+  }, [isEnglishCopy, onboardingReady, openSlideById]);
 
   useEffect(() => {
-    if (!activeTaskId) {
-      setActiveTaskContext(null);
-      return;
-    }
-    let cancelled = false;
-    void (async () => {
-      const ctx = await fetchCoachingDayTaskContext(activeTaskId);
-      if (!cancelled) {
-        setActiveTaskContext(ctx);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [activeTaskId]);
-
-  useEffect(() => {
-    const onHashChange = (): void => {
-      const { slideId, coachingTaskId } = readSlideHashParams();
+    const syncFromRoute = (): void => {
+      const { slideId, coachingTaskId } = readSlideRouteParams();
       if (!slideId) {
+        return;
+      }
+      if (slideId === activeSlideId && coachingTaskId === activeTaskId && view === 'slide') {
         return;
       }
       const foundCourse = catalog.find((entry) =>
@@ -227,9 +253,10 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
         void openSlideById(foundCourse?.course.id ?? null, slideId, { taskId: coachingTaskId });
       }
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, [catalog, openSlideById]);
+    syncFromRoute();
+    window.addEventListener('hashchange', syncFromRoute);
+    return () => window.removeEventListener('hashchange', syncFromRoute);
+  }, [activeSlideId, activeTaskId, catalog, location.hash, location.search, openSlideById, view]);
 
   useEffect(() => {
     if (!menuOpen && !zoomUrl) {
@@ -279,18 +306,26 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
   }, [selectedCourseEntry, activeSlideSummary, getSlideStatus]);
 
   const openCourse = (courseId: string): void => {
+    slideRequestSeqRef.current += 1;
     setSelectedCourseId(courseId);
     setActiveSlideId(null);
+    setActiveTaskId(null);
+    setActiveTaskContext(null);
     setDetail(null);
+    setDetailError(null);
     setView('course');
     setExpandedCourseIds((prev) => ({ ...prev, [courseId]: true }));
     setMenuOpen(false);
   };
 
   const openCoursesHome = (): void => {
+    slideRequestSeqRef.current += 1;
     setView('courses');
     setActiveSlideId(null);
+    setActiveTaskId(null);
+    setActiveTaskContext(null);
     setDetail(null);
+    setDetailError(null);
     setMenuOpen(false);
   };
 
@@ -601,8 +636,14 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
         </button>
       </nav>
 
+      {catalogError ? (
+        <div className="rounded-xl border border-rose-500/40 bg-rose-950/30 p-4 text-sm text-rose-200">
+          {catalogError}
+        </div>
+      ) : null}
+
       {/* 階層1: コース一覧 */}
-      {view === 'courses' ? (
+      {view === 'courses' && !catalogError ? (
         <div className="grid gap-3 sm:grid-cols-2">
           {catalog.map((entry) => {
             const totalCount = entry.slides.length;
@@ -610,6 +651,9 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
             const unlockedLimit = isAdmin
               ? totalCount
               : Math.min(entry.max_unlocked_order, totalCount);
+            const accessibleCount = entry.slides.filter(
+              (slide) => getSlideStatus(slide, entry.slides, entry.max_unlocked_order) !== 'locked',
+            ).length;
             return (
               <button
                 key={entry.course.id}
@@ -639,9 +683,13 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                       ? isEnglishCopy
                         ? `Unlocked up to #${unlockedLimit}`
                         : `#${unlockedLimit} まで解放`
-                      : isEnglishCopy
-                        ? 'Locked'
-                        : '未解放'}
+                      : accessibleCount > 0
+                        ? isEnglishCopy
+                          ? 'Available'
+                          : '閲覧可能'
+                        : isEnglishCopy
+                          ? 'Locked'
+                          : '未解放'}
                   </span>
                 </div>
               </button>
@@ -744,6 +792,21 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
         <section className="rounded-xl border border-slate-700 bg-slate-800/80 p-4 sm:p-6 space-y-5">
           {loadingDetail ? (
             <p className="text-gray-400">{isEnglishCopy ? 'Loading slide…' : 'スライドを読み込み中…'}</p>
+          ) : detailError ? (
+            <div className="space-y-3 py-6 text-center">
+              <p className="text-rose-300 text-sm">{detailError}</p>
+              {activeSlideId ? (
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline"
+                  onClick={() =>
+                    void openSlideById(selectedCourseId, activeSlideId, { taskId: activeTaskId })
+                  }
+                >
+                  {isEnglishCopy ? 'Retry' : '再試行'}
+                </button>
+              ) : null}
+            </div>
           ) : !detail || detail.locked ? (
             <div className="space-y-3 py-6 text-center">
               <p className="text-gray-300">
@@ -937,7 +1000,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                     );
                   }
                   if (type === 'youtube' && typeof entry.url === 'string') {
-                    const match = entry.url.match(/(?:youtu\.be\/|v=|embed\/)([\w-]+)/);
+                    const match = entry.url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{6,})/);
                     const videoId = match?.[1];
                     if (!videoId) {
                       return null;
@@ -948,28 +1011,32 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                           title="YouTube"
                           className="w-full h-full"
                           src={`https://www.youtube.com/embed/${videoId}`}
+                          referrerPolicy="strict-origin-when-cross-origin"
                           allowFullScreen
                         />
                       </div>
                     );
                   }
-                  if (type === 'video' && typeof entry.url === 'string') {
+                  if (type === 'video' && typeof entry.url === 'string' && isSafeMediaUrl(entry.url)) {
                     return (
                       <video key={index} controls className="w-full rounded-lg bg-black" src={entry.url}>
                         <track kind="captions" />
                       </video>
                     );
                   }
-                  if (type === 'audio' && typeof entry.url === 'string') {
+                  if (type === 'audio' && typeof entry.url === 'string' && isSafeMediaUrl(entry.url)) {
                     return <audio key={index} controls className="w-full" src={entry.url} />;
                   }
-                  if (type === 'image' && typeof entry.url === 'string') {
+                  if (type === 'image' && typeof entry.url === 'string' && isSafeMediaUrl(entry.url)) {
                     const imageUrl = entry.url;
                     const caption = typeof entry.caption === 'string' ? entry.caption : '';
                     return (
                       <figure key={index} className="space-y-1.5">
                         <button
                           type="button"
+                          aria-label={
+                            caption || (isEnglishCopy ? 'Enlarge image' : '画像を拡大表示')
+                          }
                           onClick={() => setZoomUrl(imageUrl)}
                           className="block w-full group"
                         >
@@ -1327,7 +1394,9 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                   (questionnaireResult !== null ||
                     detail.questionnaire_answered_in_context === true) &&
                   embeddedTotalCount > 0) ||
-                (questions.length > 0 && quizResult !== null && embeddedTotalCount > 0)) ? (
+                (questions.length > 0 &&
+                  (quizResult !== null || detail.quiz_attempted_in_context === true) &&
+                  embeddedTotalCount > 0)) ? (
                 <div className="border-t border-slate-600 pt-4 space-y-2.5">
                   {!embeddedTasksSatisfied ? (
                     <p className="text-xs sm:text-sm text-amber-200 font-semibold">
@@ -1548,10 +1617,25 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
         ? createPortal(
             <div
               className="fixed inset-0 z-[80] bg-black/85 flex items-center justify-center p-4"
-              role="presentation"
-              onClick={() => setZoomUrl(null)}
+              role="dialog"
+              aria-modal="true"
+              aria-label={isEnglishCopy ? 'Enlarged image' : '拡大画像'}
             >
-              <img src={zoomUrl} alt="" className="max-w-full max-h-full rounded-lg" />
+              <button
+                type="button"
+                aria-label={isEnglishCopy ? 'Close image' : '閉じる'}
+                className="absolute inset-0 cursor-default"
+                onClick={() => setZoomUrl(null)}
+              />
+              <button
+                type="button"
+                aria-label={isEnglishCopy ? 'Close image' : '閉じる'}
+                className="absolute top-4 right-4 z-10 btn btn-sm btn-circle bg-slate-900/90 border-slate-600 text-white"
+                onClick={() => setZoomUrl(null)}
+              >
+                <FaTimes aria-hidden />
+              </button>
+              <img src={zoomUrl} alt="" className="relative z-10 max-w-full max-h-full rounded-lg" />
             </div>,
             document.body,
           )

@@ -21,7 +21,10 @@ struct CoachingRootView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var tab: CoachingHubTab = .today
     @State private var slideDeepLink: CoachingSlideDeepLink?
+    @State private var selectedDayId: UUID?
+    @State private var reportDrafts: [UUID: String] = [:]
     @State private var slideAudience = "admins_only"
+    @State private var accessAllowed: Bool?
     @State private var onboardingReady = false
 
     private var locale: AppLocale { appState.locale }
@@ -34,50 +37,57 @@ struct CoachingRootView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            coachingTabBar
-                .padding(.horizontal)
-                .padding(.top, 8)
-
-            Group {
-                switch tab {
-                case .today:
-                    CoachingTodayView(
-                        onboardingReady: onboardingReady,
-                        onOpenSlide: { link in
-                            slideDeepLink = link
-                            tab = .slides
-                        }
+            if accessAllowed == nil {
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if accessAllowed == false {
+                VStack(spacing: 12) {
+                    Text(
+                        locale == .ja
+                            ? "コーチングは契約中の会員向けです。"
+                            : "Coaching is available to coaching subscribers."
                     )
-                case .slides:
-                    CoachingSlidesView(
-                        deepLink: $slideDeepLink,
-                        onReturnToPlan: {
-                            tab = .today
-                        }
-                    )
-                case .messages:
-                    CoachingMessagesView(onboardingReady: onboardingReady)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
                 }
+                .padding(24)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                coachingTabBar
+                    .padding(.horizontal)
+                    .padding(.top, 8)
+
+                Group {
+                    switch tab {
+                    case .today:
+                        CoachingTodayView(
+                            onboardingReady: onboardingReady,
+                            selectedDayId: $selectedDayId,
+                            reportDrafts: $reportDrafts,
+                            onOpenSlide: { link in
+                                slideDeepLink = link
+                                tab = .slides
+                            }
+                        )
+                    case .slides:
+                        CoachingSlidesView(
+                            deepLink: $slideDeepLink,
+                            onboardingReady: onboardingReady,
+                            onReturnToPlan: {
+                                tab = .today
+                            }
+                        )
+                    case .messages:
+                        CoachingMessagesView(onboardingReady: onboardingReady)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(Color(hex: "0f172a").ignoresSafeArea())
         .task {
-            if let userId = appState.profile?.id {
-                let currentTz = appState.profile?.timezone?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                if currentTz.isEmpty {
-                    let deviceTz = TrainingActivity.detectDeviceTimezone()
-                    if !deviceTz.isEmpty {
-                        try? await SupabaseService.shared.updateProfileTimezone(userId: userId, timezone: deviceTz)
-                    }
-                }
-            }
-            async let audienceTask = try? SupabaseService.shared.fetchCoachingSlideCatalogAudience()
-            await SupabaseService.shared.ensureCoachingOnboarding()
-            if let audience = await audienceTask {
-                slideAudience = audience
-            }
-            onboardingReady = true
+            await bootstrapCoachingRoot()
         }
         .onChange(of: slidesVisible) { visible in
             if !visible && tab == .slides && slideDeepLink == nil {
@@ -91,6 +101,39 @@ struct CoachingRootView: View {
                 Button(locale == .ja ? "閉じる" : "Close") { dismiss() }
             }
         }
+    }
+
+    @MainActor
+    private func bootstrapCoachingRoot() async {
+        guard let profile = appState.profile else {
+            accessAllowed = false
+            return
+        }
+        async let audienceTask = (try? await SupabaseService.shared.fetchCoachingSlideCatalogAudience()) ?? "admins_only"
+        async let entitlementTask = SupabaseService.shared.fetchCoachingEntitlement()
+        let (audience, entitlement) = await (audienceTask, entitlementTask)
+        slideAudience = audience
+        let allowed = CoachingAccess.canShowCoachingMenu(isAdmin: profile.isAdmin, audience: audience)
+            && !entitlement.failed
+            && CoachingAccess.canAccessCoaching(
+                isAdmin: profile.isAdmin,
+                rank: profile.rank,
+                entitlementState: entitlement.entitlementState
+            )
+        accessAllowed = allowed
+        guard allowed else { return }
+
+        let currentTz = profile.timezone?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if currentTz.isEmpty {
+            let deviceTz = TrainingActivity.detectDeviceTimezone()
+            if !deviceTz.isEmpty {
+                if (try? await SupabaseService.shared.syncProfileTimezoneIfMissing(userId: profile.id, timezone: deviceTz)) != nil {
+                    appState.profile?.timezone = deviceTz
+                }
+            }
+        }
+        await SupabaseService.shared.ensureCoachingOnboarding()
+        onboardingReady = true
     }
 
     private var coachingTabBar: some View {

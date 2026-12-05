@@ -123,7 +123,15 @@ struct TrainingListView: View {
                     initialTrainingId: trainingId,
                     timezone: timezone,
                     locale: locale,
-                    onBack: { returnToList(fromTraining: false) }
+                    onBack: {
+                        if isLessonGoalSetLaunch {
+                            screen = .goal
+                        } else if isLessonTrainingLaunch {
+                            onLessonExit?()
+                        } else {
+                            returnToList(fromTraining: false)
+                        }
+                    }
                 )
             case .calendar(let dateKey):
                 TrainingCalendarView(
@@ -132,11 +140,25 @@ struct TrainingListView: View {
                     timezone: timezone,
                     initialDateKey: dateKey,
                     locale: locale,
-                    onBack: { returnToList(fromTraining: false) }
+                    onBack: {
+                        if isLessonGoalSetLaunch {
+                            screen = .goal
+                        } else if isLessonTrainingLaunch {
+                            onLessonExit?()
+                        } else {
+                            returnToList(fromTraining: false)
+                        }
+                    }
                 )
             case .ranking:
                 TrainingRankingView(categories: categories) {
-                    returnToList(fromTraining: false)
+                    if isLessonGoalSetLaunch {
+                        screen = .goal
+                    } else if isLessonTrainingLaunch {
+                        onLessonExit?()
+                    } else {
+                        returnToList(fromTraining: false)
+                    }
                 }
             case .result:
                 if let training = activeTraining {
@@ -240,6 +262,15 @@ struct TrainingListView: View {
     private var listBody: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                if let onLessonExit {
+                    Button {
+                        onLessonExit()
+                    } label: {
+                        Label(locale == .ja ? "戻る" : "Back", systemImage: "chevron.left")
+                            .font(.subheadline.bold())
+                    }
+                    .padding(.horizontal)
+                }
                 HStack {
                     VStack(alignment: .leading) {
                         HStack(spacing: 6) {

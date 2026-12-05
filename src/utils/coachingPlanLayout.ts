@@ -136,16 +136,26 @@ export const buildCoachingBlockDaySlots = (
 
 export const coachingUnpublishedNote = (
   slots: readonly CoachingBlockDaySlot[],
+  userTodayIso?: string,
 ): CoachingUnpublishedNote | null => {
-  const firstLocked = slots.find(
-    (slot) => slot.slotState === 'locked' || slot.slotState === 'unpublished',
-  );
-  if (!firstLocked) {
+  const firstFutureOrUnpublished = slots.find((slot) => {
+    if (slot.slotState === 'unpublished') {
+      return true;
+    }
+    if (slot.slotState !== 'locked') {
+      return false;
+    }
+    if (userTodayIso) {
+      return slot.scheduledDate > userTodayIso;
+    }
+    return !slot.isToday;
+  });
+  if (!firstFutureOrUnpublished) {
     return null;
   }
   return {
-    fromDayNumber: firstLocked.dayNumber,
-    nextReleaseDate: firstLocked.scheduledDate,
+    fromDayNumber: firstFutureOrUnpublished.dayNumber,
+    nextReleaseDate: firstFutureOrUnpublished.scheduledDate,
   };
 };
 

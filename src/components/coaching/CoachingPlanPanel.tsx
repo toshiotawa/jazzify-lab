@@ -239,6 +239,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
                   <TextReportRow
                     task={task}
                     isEnglishCopy={isEnglishCopy}
+                    disabled={selectedDayLocked}
                     reportDraft={reportDrafts[task.id] ?? ''}
                     reportBusy={reportBusyId === task.id}
                     onDraftChange={(value) => onReportDraftChange(task.id, value)}
@@ -521,12 +522,14 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
 const TextReportRow: React.FC<{
   readonly task: CoachingDayTask;
   readonly isEnglishCopy: boolean;
+  readonly disabled: boolean;
   readonly reportDraft: string;
   readonly reportBusy: boolean;
   readonly onDraftChange: (value: string) => void;
   readonly onSubmit: () => void;
-}> = ({ task, isEnglishCopy, reportDraft, reportBusy, onDraftChange, onSubmit }) => {
+}> = ({ task, isEnglishCopy, disabled, reportDraft, reportBusy, onDraftChange, onSubmit }) => {
   const label = isEnglishCopy ? "Today's practice note" : '今日の練習メモ';
+  const requireNote = task.launch_config.requireNote === true;
 
   if (task.is_completed) {
     return (
@@ -534,14 +537,9 @@ const TextReportRow: React.FC<{
         <div className="flex items-center gap-3 rounded-lg border border-slate-700/80 bg-slate-900/40 px-3 py-2.5">
           <FaCheck className="text-emerald-400 shrink-0 text-sm" aria-hidden />
           <span className="flex-1 text-sm font-medium text-gray-200">{label}</span>
-          {task.completion_note ? (
-            <span className="text-xs text-gray-400 flex items-center gap-0.5 shrink-0">
-              {isEnglishCopy ? 'View note' : 'メモを見る'}
-              <FaChevronRight className="text-[10px]" aria-hidden />
-            </span>
-          ) : (
+          {!task.completion_note ? (
             <span className="text-xs text-gray-500">{isEnglishCopy ? 'Not entered' : '未入力'}</span>
-          )}
+          ) : null}
         </div>
         {task.completion_note ? (
           <p className="text-xs text-gray-400 px-3 whitespace-pre-line">{task.completion_note}</p>
@@ -554,11 +552,20 @@ const TextReportRow: React.FC<{
     <div className="rounded-lg border border-slate-700/80 bg-slate-900/40 p-3 space-y-2">
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-medium text-gray-200">{label}</span>
-        <span className="text-xs text-gray-500">{isEnglishCopy ? 'Optional note' : '未入力'}</span>
+        <span className="text-xs text-gray-500">
+          {requireNote
+            ? isEnglishCopy
+              ? 'Required'
+              : '入力必須'
+            : isEnglishCopy
+              ? 'Optional note'
+              : '任意入力'}
+        </span>
       </div>
       <textarea
         rows={3}
         value={reportDraft}
+        disabled={disabled || reportBusy}
         onChange={(event) => onDraftChange(event.target.value)}
         placeholder={coachingPracticeNotePlaceholder(isEnglishCopy)}
         className="textarea textarea-bordered textarea-sm w-full bg-slate-950/70 text-sm placeholder:text-gray-500/80"
@@ -566,7 +573,7 @@ const TextReportRow: React.FC<{
       <button
         type="button"
         className="btn btn-sm bg-violet-600 hover:bg-violet-500 border-0 text-white"
-        disabled={reportBusy}
+        disabled={disabled || reportBusy}
         onClick={onSubmit}
       >
         {reportBusy

@@ -7,7 +7,12 @@ import {
   fetchCoachingLaunchModalEnabled,
   fetchCoachingSlideCatalogAudience,
 } from '@/platform/supabaseCoachingHub';
-import { canShowCoachingMenu, shouldShowCoachingLaunchModal } from '@/utils/coachingAccess';
+import { fetchOwnCoachingEntitlementState } from '@/platform/supabaseCoaching';
+import {
+  canAccessCoaching,
+  canShowCoachingMenu,
+  shouldShowCoachingLaunchModal,
+} from '@/utils/coachingAccess';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { useGeoStore } from '@/stores/geoStore';
 
@@ -45,13 +50,22 @@ const CoachingLaunchModal: React.FC = () => {
         return;
       }
       try {
-        const [enabled, audience] = await Promise.all([
+        const [enabled, audience, entitlement] = await Promise.all([
           fetchCoachingLaunchModalEnabled(),
           fetchCoachingSlideCatalogAudience(),
+          fetchOwnCoachingEntitlementState(),
         ]);
+        const canOpenCoaching =
+          canShowCoachingMenu({ isAdmin: profile.isAdmin, audience }) &&
+          !entitlement.failed &&
+          canAccessCoaching({
+            isAdmin: profile.isAdmin,
+            rank: profile.rank,
+            coachingEntitlementState: entitlement.entitlementState,
+          });
         const visible = shouldShowCoachingLaunchModal({
           enabled,
-          canOpenCoaching: canShowCoachingMenu({ isAdmin: profile.isAdmin, audience }),
+          canOpenCoaching,
           alreadyShown: readAlreadyShown(),
         });
         if (!cancelled && visible) {
@@ -66,7 +80,7 @@ const CoachingLaunchModal: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [profile?.id, profile?.isAdmin]);
+  }, [profile?.id, profile?.isAdmin, profile?.rank]);
 
   const close = (): void => {
     markShown();

@@ -47,6 +47,8 @@ struct TrainingResultView: View {
     @State private var rankPosition: Int?
     @State private var isHighScore = false
     @State private var saved = false
+    @State private var isSavingClear = false
+    @State private var saveTask: Task<Void, Never>?
     @State private var shareImage: UIImage?
 
     var body: some View {
@@ -109,23 +111,39 @@ struct TrainingResultView: View {
                             }
                         }
                         .buttonStyle(.borderedProminent)
-                        Button(locale == .ja ? "終了" : "Exit", action: onExit)
+                        Button(locale == .ja ? "終了" : "Exit") {
+                            Task {
+                                if let task = saveTask {
+                                    await task.value
+                                }
+                                onExit()
+                            }
+                        }
                             .buttonStyle(.bordered)
+                            .disabled(isSavingClear)
                     }
                     .padding(.top, 8)
                 }
                 .padding(24)
             }
         }
-        .task { await saveScoreIfNeeded() }
+        .onAppear {
+            guard saveTask == nil else { return }
+            saveTask = Task { @MainActor in
+                await saveScoreIfNeeded()
+            }
+        }
     }
 
+    @MainActor
     private func saveScoreIfNeeded() async {
         savedRank = TrainingRank.scoreToRank(score, kind: training.kind)
         guard !practiceMode else {
             saved = true
             return
         }
+        isSavingClear = true
+        defer { isSavingClear = false }
         do {
             let result = try await SupabaseService.shared.upsertTrainingScore(trainingId: training.id, score: score)
             savedRank = result.bestRank

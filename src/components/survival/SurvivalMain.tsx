@@ -67,6 +67,7 @@ import { getAppRouteSearchParams } from '@/utils/appPaths';
 import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
 import {
   exitGameplayToCoachingOr,
+  isCoachingGameplayContext,
   reportCoachingTaskClearIfNeeded,
 } from '@/utils/coachingTaskClearBridge';
 import { recordAssignmentStartFireAndForget } from '@/utils/analytics/assignmentStarts';
@@ -342,8 +343,9 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
       return;
     }
 
-    const lessonId = lessonParams.get('lessonId') || '';
-    const lessonSongId = lessonParams.get('lessonSongId') || '';
+    const isCoaching = isCoachingGameplayContext();
+    const lessonId = lessonParams.get('lessonId') || (isCoaching ? 'coaching' : '');
+    const lessonSongId = lessonParams.get('lessonSongId') || (isCoaching ? 'coaching' : '');
     const stageNumber = parseInt(lessonParams.get('stageNumber') || '0', 10);
     let clearConditions: Record<string, unknown> = {};
 
@@ -352,7 +354,9 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
     } catch { /* ignore */ }
 
     if (!lessonId || !lessonSongId) {
-      window.location.hash = buildReturnFromAssignmentHash({ lessonId: lessonId || null, searchParams: lessonParams });
+      exitGameplayToCoachingOr(() => {
+        window.location.hash = buildReturnFromAssignmentHash({ lessonId: lessonId || null, searchParams: lessonParams });
+      });
       return;
     }
 
@@ -367,27 +371,35 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
         rebuildDescentLayouts();
       } catch { /* ignore */ }
 
-      let lessonSong;
-      try {
-        lessonSong = await fetchLessonSongById(lessonSongId);
-      } catch {
-        window.location.hash = buildReturnFromAssignmentHash({ lessonId: lessonId || null, searchParams: lessonParams });
-        return;
+      let lessonSong: Awaited<ReturnType<typeof fetchLessonSongById>> | null = null;
+      if (!isCoaching || (lessonParams.get('lessonSongId') ?? '').trim().length > 0) {
+        try {
+          lessonSong = await fetchLessonSongById(lessonSongId);
+        } catch {
+          if (!isCoaching) {
+            window.location.hash = buildReturnFromAssignmentHash({ lessonId: lessonId || null, searchParams: lessonParams });
+            return;
+          }
+        }
       }
 
       let stageDef: StageDefinition | undefined;
       let inlinePhrases: readonly SurvivalPhraseDefinition[] | null = null;
 
-      if (lessonSongHasInlineComposite(lessonSong.survival_composite_config)) {
+      if (lessonSong && lessonSongHasInlineComposite(lessonSong.survival_composite_config)) {
         const compositeConfig = lessonSong.survival_composite_config;
         if (!compositeConfig) {
-          window.location.hash = buildReturnFromAssignmentHash({ lessonId: lessonId || null, searchParams: lessonParams });
+          exitGameplayToCoachingOr(() => {
+            window.location.hash = buildReturnFromAssignmentHash({ lessonId: lessonId || null, searchParams: lessonParams });
+          });
           return;
         }
         try {
           inlinePhrases = buildSurvivalPhrasesFromLessonCompositeConfig(compositeConfig, lessonSongId);
         } catch {
-          window.location.hash = buildReturnFromAssignmentHash({ lessonId: lessonId || null, searchParams: lessonParams });
+          exitGameplayToCoachingOr(() => {
+            window.location.hash = buildReturnFromAssignmentHash({ lessonId: lessonId || null, searchParams: lessonParams });
+          });
           return;
         }
         stageDef = buildLessonCompositeStageDefinition(
@@ -397,12 +409,16 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
         );
       } else {
         if (!stageNumber) {
-          window.location.hash = buildReturnFromAssignmentHash({ lessonId: lessonId || null, searchParams: lessonParams });
+          exitGameplayToCoachingOr(() => {
+            window.location.hash = buildReturnFromAssignmentHash({ lessonId: lessonId || null, searchParams: lessonParams });
+          });
           return;
         }
         stageDef = findStageForLesson(stageNumber, survivalMapCategory);
         if (!stageDef) {
-          window.location.hash = buildReturnFromAssignmentHash({ lessonId: lessonId || null, searchParams: lessonParams });
+          exitGameplayToCoachingOr(() => {
+            window.location.hash = buildReturnFromAssignmentHash({ lessonId: lessonId || null, searchParams: lessonParams });
+          });
           return;
         }
       }
@@ -433,7 +449,7 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
           isBlockLastStage(stageDef.stageNumber, stageDef.mapCategory),
         ) === 'boss';
       const isPhraseMode = stageDef.mapCategory === 'phrases';
-      const runtime = resolveSurvivalLessonRuntime(lessonSong.survival_lesson_overrides, {
+      const runtime = resolveSurvivalLessonRuntime(lessonSong?.survival_lesson_overrides ?? null, {
         stageDefinition: stageDef,
         baseConfig,
         isBossStage,
@@ -442,7 +458,7 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
         isFirstBlockBoss: isFirstBlockBossStageDef(stageDef),
       });
       const defaultBgm = resolveStageBgmUrl(stageDef, bgmSettings);
-      const randomChordEntries = parseSurvivalLessonRandomChords(lessonSong.survival_random_chords);
+      const randomChordEntries = parseSurvivalLessonRandomChords(lessonSong?.survival_random_chords ?? null);
       const appliedRandom = applyLessonRandomChords(
         stageDef.allowedChords,
         randomChordEntries,
@@ -470,8 +486,8 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
         appliedRandom.overrides.size > 0 ? appliedRandom.overrides : undefined,
       );
       setLessonProductionHintOverrides({
-        staff: lessonSong.override_production_staff_hint_mode ?? null,
-        keyboard: lessonSong.override_production_keyboard_hint_mode ?? null,
+        staff: lessonSong?.override_production_staff_hint_mode ?? null,
+        keyboard: lessonSong?.override_production_keyboard_hint_mode ?? null,
       });
       setActiveHintMode(false);
       setScreen('lessonPrep');
@@ -482,7 +498,7 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
   }, [lessonMode, lessonParams, lessonInitialized, isPremiumMember, demoMode, isIOSSurvival]);
 
   useEffect(() => {
-    if (!lessonMode || !lessonContext || !profile?.id || screen !== 'game' || !lessonInitialized) {
+    if (!lessonMode || !lessonContext || !profile?.id || screen !== 'game' || !lessonInitialized || isCoachingGameplayContext()) {
       return;
     }
     if (!selectedConfig || !activeStageDefinition) {
