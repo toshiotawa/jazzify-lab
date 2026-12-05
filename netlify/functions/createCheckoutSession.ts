@@ -10,14 +10,18 @@ import {
   billingCorsHeaders,
   buildStripeCheckoutSessionCreateParams,
   createStripeCheckoutSessionOnStripe,
+  findActiveBillingCampaign,
   getStripeClient,
   isActiveEntitlementState,
+  resolveCampaignTargetPlan,
   resolveCheckoutRegionDecision,
   resolveStripePriceByLookupKey,
+  stripeCoachingLookupKeyForCurrency,
   stripeLookupKeyForPlan,
   stripePlanCodeForLookupKey,
   userHasCurrentCoaching,
   userHasPaidPremiumForCoaching,
+  validateStripeCouponForCheckout,
   type StripePlanTarget,
   type StripeProductKind,
 } from './lib/stripeBilling';
@@ -38,10 +42,13 @@ const parseCheckoutBody = (rawBody: string | null): CheckoutRequestBody | null =
 };
 
 const isStripeProductKind = (value: unknown): value is StripeProductKind =>
-  value === 'premium' || value === 'coaching';
+  value === 'premium' || value === 'coaching' || value === 'bundle';
 
 const isStripePlanTarget = (value: unknown): value is StripePlanTarget =>
   value === 'monthly' || value === 'yearly';
+
+const productIdFromPrice = (price: { product: string | { id: string } | null }): string | null =>
+  typeof price.product === 'string' ? price.product : (price.product?.id ?? null);
 
 export const handler: Handler = async (event, _context) => {
   if (event.httpMethod === 'OPTIONS') {
@@ -103,13 +110,18 @@ export const handler: Handler = async (event, _context) => {
       : 'premium';
     const planTarget: StripePlanTarget = isStripePlanTarget(body.plan) ? body.plan : 'monthly';
 
-    if (productKind === 'coaching' && planTarget === 'yearly') {
+    if ((productKind === 'coaching' || productKind === 'bundle') && planTarget === 'yearly') {
       return {
         statusCode: 400,
 
         headers: billingCorsHeaders,
 
-        body: JSON.stringify({ error: 'Coaching is monthly only' }),
+        body: JSON.stringify({
+          error:
+            productKind === 'bundle'
+              ? 'Premium + Coaching bundle is monthly only'
+              : 'Coaching is monthly only',
+        }),
       };
     }
 
@@ -191,7 +203,7 @@ export const handler: Handler = async (event, _context) => {
 
     if (
       checkoutKind === 'japan_jpy' &&
-      productKind === 'premium' &&
+      (productKind === 'premium' || productKind === 'bundle') &&
       process.env.STRIPE_ENABLE_PREMIUM_CHECKOUT === 'false'
     ) {
       return {
@@ -214,7 +226,7 @@ export const handler: Handler = async (event, _context) => {
       .maybeSingle();
 
     if (
-      productKind === 'premium' &&
+      (productKind === 'premium' || productKind === 'bundle') &&
       subscriptionRow &&
       isActiveEntitlementState(subscriptionRow.entitlement_state)
     ) {
@@ -227,11 +239,23 @@ export const handler: Handler = async (event, _context) => {
       };
     }
 
-    if (productKind === 'premium' && profile.rank && profile.rank !== 'free') {
+    if (
+      (productKind === 'premium' || productKind === 'bundle') &&
+      profile.rank &&
+      profile.rank !== 'free'
+    ) {
       return {
         statusCode: 409,
         headers: billingCorsHeaders,
         body: JSON.stringify({ error: 'Premium subscription is already active' }),
+      };
+    }
+
+    if (productKind === 'bundle' && (await userHasCurrentCoaching(supabase, userId))) {
+      return {
+        statusCode: 409,
+        headers: billingCorsHeaders,
+        body: JSON.stringify({ error: 'Coaching subscription is already active' }),
       };
     }
 
@@ -293,25 +317,69 @@ export const handler: Handler = async (event, _context) => {
 
     const checkoutBillingCurrency: 'JPY' | 'USD' =
       checkoutKind === 'global_usd_managed_payments' ? 'USD' : 'JPY';
-    const lookupKey = stripeLookupKeyForPlan(productKind, planTarget, checkoutBillingCurrency);
+    const lookupKey =
+      productKind === 'bundle'
+        ? stripeLookupKeyForPlan('premium', 'monthly', checkoutBillingCurrency)
+        : stripeLookupKeyForPlan(productKind, planTarget, checkoutBillingCurrency);
+    const secondaryLookupKey =
+      productKind === 'bundle'
+        ? stripeCoachingLookupKeyForCurrency(checkoutBillingCurrency)
+        : null;
 
     const price = await resolveStripePriceByLookupKey(stripe, lookupKey);
+    const secondaryPrice = secondaryLookupKey
+      ? await resolveStripePriceByLookupKey(stripe, secondaryLookupKey)
+      : null;
 
     if (checkoutKind === 'global_usd_managed_payments') {
       assertUsdPriceEligibleForManagedPayments(price);
+      if (secondaryPrice) {
+        assertUsdPriceEligibleForManagedPayments(secondaryPrice);
+      }
     }
 
-    const planCode = stripePlanCodeForLookupKey(lookupKey);
+    const planCode =
+      productKind === 'bundle' ? 'bundle_monthly' : stripePlanCodeForLookupKey(lookupKey);
 
     const trialAlreadyUsed =
       subscriptionRow?.trial_used === true ||
       profile.lemon_trial_used === true ||
       profile.stripe_trial_start != null;
+    const willApplyTrial = productKind === 'bundle' && !trialAlreadyUsed;
+
+    const campaignTargetPlan = resolveCampaignTargetPlan(productKind, planTarget);
+    const activeCampaign = await findActiveBillingCampaign(supabase, {
+      targetPlan: campaignTargetPlan,
+      currency: checkoutBillingCurrency,
+      willApplyTrial,
+    });
+
+    let appliedCouponId: string | null = null;
+    let appliedCampaignId: string | null = null;
+    let couponFallbackReason: string | null = null;
+    if (activeCampaign) {
+      const targetProductIds = [
+        productIdFromPrice(price),
+        secondaryPrice ? productIdFromPrice(secondaryPrice) : null,
+      ];
+      const validation = await validateStripeCouponForCheckout(
+        stripe,
+        activeCampaign.stripe_coupon_id,
+        checkoutBillingCurrency,
+        targetProductIds,
+      );
+      if (validation.valid) {
+        appliedCouponId = validation.couponId;
+        appliedCampaignId = activeCampaign.id;
+      } else {
+        couponFallbackReason = validation.reason;
+      }
+    }
 
     const nowIso = new Date().toISOString();
     const { data: openIntent } = await supabase
       .from('checkout_intents')
-      .select('id, provider_checkout_session_id, price_lookup_key')
+      .select('id, provider_checkout_session_id, price_lookup_key, metadata')
       .eq('user_id', userId)
       .eq('provider', 'stripe')
       .eq('product_kind', productKind)
@@ -321,7 +389,29 @@ export const handler: Handler = async (event, _context) => {
       .limit(1)
       .maybeSingle();
 
-    if (openIntent?.provider_checkout_session_id && openIntent.price_lookup_key === lookupKey) {
+    const openIntentMeta =
+      openIntent?.metadata != null &&
+      typeof openIntent.metadata === 'object' &&
+      !Array.isArray(openIntent.metadata)
+        ? (openIntent.metadata as Record<string, unknown>)
+        : {};
+    const openIntentSecondaryKey =
+      typeof openIntentMeta.coaching_price_lookup_key === 'string'
+        ? openIntentMeta.coaching_price_lookup_key
+        : null;
+    const openIntentCouponId =
+      typeof openIntentMeta.applied_coupon_id === 'string'
+        ? openIntentMeta.applied_coupon_id
+        : null;
+    const openIntentTrialApplied = openIntentMeta.trial_applied === true;
+
+    if (
+      openIntent?.provider_checkout_session_id &&
+      openIntent.price_lookup_key === lookupKey &&
+      openIntentSecondaryKey === secondaryLookupKey &&
+      openIntentCouponId === appliedCouponId &&
+      openIntentTrialApplied === willApplyTrial
+    ) {
       const existingSession = await stripe.checkout.sessions.retrieve(
         openIntent.provider_checkout_session_id,
       );
@@ -335,6 +425,22 @@ export const handler: Handler = async (event, _context) => {
           }),
         };
       }
+    }
+
+    const intentMetadata: Record<string, unknown> = {
+      trial_applied: willApplyTrial,
+    };
+    if (secondaryLookupKey) {
+      intentMetadata.coaching_price_lookup_key = secondaryLookupKey;
+    }
+    if (appliedCampaignId) {
+      intentMetadata.campaign_id = appliedCampaignId;
+    }
+    if (appliedCouponId) {
+      intentMetadata.applied_coupon_id = appliedCouponId;
+    }
+    if (couponFallbackReason) {
+      intentMetadata.coupon_fallback_reason = couponFallbackReason;
     }
 
     const { data: checkoutIntent, error: intentError } = await supabase
@@ -355,6 +461,8 @@ export const handler: Handler = async (event, _context) => {
         provider_customer_id: customerId,
 
         livemode: price.livemode,
+
+        metadata: intentMetadata,
       })
 
       .select('id')
@@ -378,6 +486,10 @@ export const handler: Handler = async (event, _context) => {
       productKind,
       lookupKey,
       priceId: price.id,
+      secondaryPriceId: secondaryPrice?.id ?? null,
+      secondaryLookupKey,
+      appliedCouponId,
+      campaignId: appliedCampaignId,
       siteUrl,
       trialAlreadyUsed,
       sessionKind: checkoutKind,

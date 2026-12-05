@@ -125,7 +125,7 @@ export function stripeCheckoutUserMessage(
 }
 
 export async function createStripeCheckoutSession(
-  product: 'premium' | 'coaching',
+  product: 'premium' | 'coaching' | 'bundle',
   plan: 'monthly' | 'yearly' = 'monthly',
 ): Promise<StripeCheckoutSessionResult> {
   const response = await fetch('/.netlify/functions/createCheckoutSession', {

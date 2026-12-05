@@ -63,7 +63,11 @@ export interface CoachingBillingStatus {
 
   next_billing_amount_jpy: number | null;
 
+  next_billing_amount_usd?: number | null;
+
   billing_currency: BillingCurrency;
+
+  is_bundled_with_premium?: boolean;
 
   can_cancel: boolean;
 
@@ -175,6 +179,9 @@ export function normalizeBillingStatusPayload(
     ? null
     : nextBillingAmountForCurrency(planCode, pendingPlanCode, billingCurrency);
 
+  const normalizedCoaching = normalizeCoachingBillingStatus(raw.coaching_subscription);
+  const hasBundledCoaching = normalizedCoaching?.is_bundled_with_premium === true;
+
   return {
     provider: raw.provider,
 
@@ -204,7 +211,7 @@ export function normalizeBillingStatusPayload(
 
     billing_currency: billingCurrency,
 
-    can_change_plan: raw.can_change_plan ?? derived.can_change_plan,
+    can_change_plan: (raw.can_change_plan ?? derived.can_change_plan) && !hasBundledCoaching,
 
     can_resume: raw.can_resume ?? derived.can_resume,
 
@@ -215,7 +222,7 @@ export function normalizeBillingStatusPayload(
 
     has_lemon_billing_history: raw.has_lemon_billing_history ?? false,
 
-    coaching_subscription: normalizeCoachingBillingStatus(raw.coaching_subscription),
+    coaching_subscription: normalizedCoaching,
 
     can_start_coaching: raw.can_start_coaching === true,
   };
@@ -264,7 +271,12 @@ function normalizeCoachingBillingStatus(value: unknown): CoachingBillingStatus |
     next_billing_amount_jpy:
       typeof record.next_billing_amount_jpy === 'number' ? record.next_billing_amount_jpy : null,
 
+    next_billing_amount_usd:
+      typeof record.next_billing_amount_usd === 'number' ? record.next_billing_amount_usd : null,
+
     billing_currency: record.billing_currency === 'USD' ? 'USD' : 'JPY',
+
+    is_bundled_with_premium: record.is_bundled_with_premium === true,
 
     can_cancel:
       typeof record.can_cancel === 'boolean'

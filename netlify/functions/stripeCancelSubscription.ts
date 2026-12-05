@@ -6,6 +6,7 @@ import {
   authenticateRequest,
   billingCorsHeaders,
   extractActiveScheduleId,
+  extractSubscriptionItemsByKind,
   getStripeClient,
   getUserStripeCoachingSubscription,
   getUserStripeSubscription,
@@ -13,6 +14,7 @@ import {
   parseStripeBillingProduct,
   retrieveExpandedStripeSubscription,
   type StripeBillingProductParam,
+  type StripeSubscriptionItemInfo,
 } from './lib/stripeBilling';
 
 interface StripeCancelContext {
@@ -21,6 +23,53 @@ interface StripeCancelContext {
   userId: string;
   product: StripeBillingProductParam;
 }
+
+export const scheduleBundleCoachingRemoval = async (
+  stripe: Stripe,
+  current: Stripe.Subscription,
+  premiumItem: StripeSubscriptionItemInfo,
+  coachingItem: StripeSubscriptionItemInfo,
+): Promise<string> => {
+  const schedule = await stripe.subscriptionSchedules.create({ from_subscription: current.id });
+  const currentPhase = schedule.current_phase;
+  const phaseStart = currentPhase?.start_date ?? current.current_period_start;
+  const phaseEnd = currentPhase?.end_date ?? current.current_period_end;
+  const firstPhaseTrialEnd = schedule.phases?.[0]?.trial_end;
+  const trialEndCandidate = firstPhaseTrialEnd ?? current.trial_end;
+  const trialEnd =
+    typeof trialEndCandidate === 'number' && trialEndCandidate > phaseStart
+      ? trialEndCandidate
+      : undefined;
+
+  try {
+    await stripe.subscriptionSchedules.update(schedule.id, {
+      end_behavior: 'release',
+      phases: [
+        {
+          start_date: phaseStart,
+          end_date: phaseEnd,
+          items: [
+            { price: premiumItem.priceId, quantity: premiumItem.quantity },
+            { price: coachingItem.priceId, quantity: coachingItem.quantity },
+          ],
+          proration_behavior: 'none',
+          ...(trialEnd ? { trial_end: trialEnd } : {}),
+        },
+        {
+          start_date: phaseEnd,
+          items: [{ price: premiumItem.priceId, quantity: premiumItem.quantity }],
+          iterations: 1,
+          proration_behavior: 'none',
+        },
+      ],
+    });
+  } catch (error) {
+    await stripe.subscriptionSchedules.release(schedule.id).catch(() => undefined);
+    throw error;
+  }
+
+  return new Date(phaseEnd * 1000).toISOString();
+};
 
 export const cancelStripeSubscriptionWithScheduleRelease = async (
   ctx: StripeCancelContext,
@@ -138,6 +187,54 @@ export const handler: Handler = async (event) => {
         statusCode: 409,
         headers: billingCorsHeaders,
         body: JSON.stringify({ error: 'Cancellation already scheduled', scheduled: true }),
+      };
+    }
+
+    const { premium: premiumItem, coaching: coachingItem } =
+      extractSubscriptionItemsByKind(current);
+    const isBundledCoachingCancel =
+      product === 'coaching' && premiumItem !== null && coachingItem !== null;
+
+    if (isBundledCoachingCancel) {
+      if (extractActiveScheduleId(current)) {
+        return {
+          statusCode: 409,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({ error: 'Cancellation already scheduled', scheduled: true }),
+        };
+      }
+      const effectiveAt = await scheduleBundleCoachingRemoval(
+        stripe,
+        current,
+        premiumItem,
+        coachingItem,
+      );
+      const refreshed = await retrieveExpandedStripeSubscription(stripe, current.id);
+      await mirrorStripeSubscription(supabase, refreshed, { stripe });
+      await supabase.from('subscription_events').insert({
+        user_id: userId,
+        provider: 'stripe',
+        event_type: 'coaching_pending_cancel_scheduled',
+        provider_event_id: null,
+        payload: {
+          provider_subscription_id: refreshed.id,
+          product: 'coaching',
+          bundled: true,
+          pending_cancel_effective_at: effectiveAt,
+        },
+        processing_status: 'processed',
+        processed_at: new Date().toISOString(),
+        livemode: refreshed.livemode,
+      });
+
+      return {
+        statusCode: 200,
+        headers: billingCorsHeaders,
+        body: JSON.stringify({
+          ok: true,
+          scheduled: true,
+          effective_at: effectiveAt,
+        }),
       };
     }
 

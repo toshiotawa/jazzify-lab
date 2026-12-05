@@ -140,8 +140,8 @@ const Dashboard: React.FC = () => {
                   </h3>
                   <p className="text-sm text-gray-400 mt-0.5">
                     {isEnglishCopy
-                      ? 'Unlock all quests, modes, and features. 7-day free trial available.'
-                      : 'すべてのクエスト・モード・機能を解放。7日間無料トライアルあり。'}
+                      ? 'Unlock all quests, modes, and features.'
+                      : 'すべてのクエスト・モード・機能を解放。'}
                   </p>
                 </div>
                 <span className="text-amber-400 text-sm font-semibold shrink-0">

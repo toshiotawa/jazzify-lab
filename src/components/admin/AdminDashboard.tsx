@@ -6,6 +6,7 @@ import { LessonManager } from './LessonManager';
 import MissionManager from './MissionManager';
 import UserManager from './UserManager';
 import AnnouncementManager from './AnnouncementManager';
+import CampaignManager from './CampaignManager';
 import DashboardNoticeManager from './DashboardNoticeManager';
 import FantasyBgmManager from './FantasyBgmManager';
 import FantasyStageManager from './FantasyStageManager';
@@ -77,6 +78,7 @@ const AdminDashboard: React.FC = () => {
            <SidebarLink hash="#admin-users" label="会員管理" />
            <SidebarLink hash="#admin-announcements" label="お知らせ管理" />
            <SidebarLink hash="#admin-dashboard-notices" label="ダッシュボード案内" />
+           <SidebarLink hash="#admin-campaigns" label="キャンペーン管理" />
          </nav>
         <button className="btn btn-sm btn-outline w-full" onClick={() => { window.location.href = '/main#dashboard'; }}>
           閉じる
@@ -106,6 +108,7 @@ const AdminDashboard: React.FC = () => {
            <MobileTabLink hash="#admin-users" label="会員" />
            <MobileTabLink hash="#admin-announcements" label="お知らせ" />
            <MobileTabLink hash="#admin-dashboard-notices" label="DB案内" />
+           <MobileTabLink hash="#admin-campaigns" label="キャンペーン" />
          </nav>
       </div>
 
@@ -168,6 +171,7 @@ const DashboardContent: React.FC = () => {
    if (currentHash.startsWith('#admin-users')) return <UserManager />;
    if (currentHash.startsWith('#admin-announcements')) return <AnnouncementManager />;
    if (currentHash.startsWith('#admin-dashboard-notices')) return <DashboardNoticeManager />;
+   if (currentHash.startsWith('#admin-campaigns')) return <CampaignManager />;
   return (
     <div className="flex items-center justify-center h-full">
       <p className="text-gray-400 text-center px-4">

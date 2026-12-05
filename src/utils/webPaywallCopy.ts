@@ -1,6 +1,12 @@
 import type { PaywallSource } from '@/utils/analytics/paywallSource';
 import type { BillingCurrency } from '@/utils/billingCurrency';
-import { PREMIUM_PRICING_JPY, PREMIUM_PRICING_USD } from '@/utils/premiumPricing';
+import {
+  BUNDLE_PRICING_JPY,
+  BUNDLE_PRICING_USD,
+  PREMIUM_PRICING_JPY,
+  PREMIUM_PRICING_USD,
+  formatUsdAmount,
+} from '@/utils/premiumPricing';
 
 interface WebPaywallResolvedCopy {
   headline: string;
@@ -11,7 +17,7 @@ interface WebPaywallResolvedCopy {
   ctaFootnote?: string;
 }
 
-type WebPaywallSelectedPlan = 'monthly' | 'yearly';
+export type WebPaywallSelectedPlan = 'bundle_monthly' | 'monthly' | 'yearly';
 
 export const PREMIUM_BENEFIT_FEATURES = {
   ja: [
@@ -26,6 +32,19 @@ export const PREMIUM_BENEFIT_FEATURES = {
   ],
 } as const;
 
+export const BUNDLE_COACHING_FEATURES = {
+  ja: [
+    'フレーズディフェンスの第2ブロック以降・クエスト・トレーニング',
+    '14日間の個別練習プランとスライド教材',
+    'コーチとの進捗共有・メッセージ',
+  ],
+  en: [
+    'Phrase Defense from Block 2 on, Quests, and Training',
+    '14-day personalized practice plan & slide lessons',
+    'Progress review & messaging with your coach',
+  ],
+} as const;
+
 export const FREE_TIER_PHRASE_DEFENSE_LABEL = {
   ja: 'フレーズディフェンスの第1ブロック',
   en: 'Phrase Defense Block 1',
@@ -36,6 +55,16 @@ const planPricePhrase = (
   isEnglishCopy: boolean,
   selectedPlan: WebPaywallSelectedPlan,
 ): string => {
+  if (selectedPlan === 'bundle_monthly') {
+    if (currency === 'USD') {
+      return isEnglishCopy
+        ? `${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}/month`
+        : `${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}/月`;
+    }
+    return isEnglishCopy
+      ? `¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('en-US')}/month`
+      : `月額¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('ja-JP')}`;
+  }
   if (selectedPlan === 'monthly') {
     if (currency === 'USD') {
       return isEnglishCopy
@@ -80,23 +109,36 @@ const trialCtaFootnoteFor = (
   return `本日のお支払いはありません。7日後から${price}。いつでもキャンセルできます。`;
 };
 
+const paidCtaFootnoteFor = (
+  currency: BillingCurrency,
+  isEnglishCopy: boolean,
+  selectedPlan: WebPaywallSelectedPlan,
+): string => {
+  const price = planPricePhrase(currency, isEnglishCopy, selectedPlan);
+  if (isEnglishCopy) {
+    return `Billed at ${price}. Cancel anytime.`;
+  }
+  return `${price}（税込）。いつでも解約できます。`;
+};
+
 const COPY = {
   ja: {
     headline: 'ジャズの練習を、ここから先へ。',
     subheadline:
       'プレミアムで、フレーズディフェンス第2ブロック以降・クエスト・トレーニングを開放。',
+    bundleHeadline: 'プレミアム＋個別コーチングで最短上達',
+    bundleSubheadlineTrial:
+      '同時申込なら初回7日間無料。Premium全機能と個別コーチングをまとめて始められます。',
+    bundleSubheadlinePaid:
+      'Premium全機能と個別コーチングをまとめて月額契約できます。',
     unlockHeadline: 'プレミアムで続きをプレイ',
-    unlockSubheadlineTrial:
-      '7日間無料で、フレーズディフェンス第2ブロック以降・クエスト・トレーニングが遊べます。',
-    unlockSubheadlineSubscribe:
+    unlockSubheadline:
       'フレーズディフェンス第2ブロック以降・クエスト・トレーニングが遊べます。',
     softLandingHeadline: 'このコースの続きを開放',
-    softLandingSubheadlineTrial:
-      '第1ブロックをクリアしました。7日間無料で、残りのブロックもすべてプレイできます。',
-    softLandingSubheadlineSubscribe:
+    softLandingSubheadline:
       '第1ブロックをクリアしました。プレミアムで残りのブロックもすべてプレイできます。',
     ctaTrialGeneric: '7日間無料で始める',
-    ctaTrialSoftLanding: '7日間無料ですべて開放する',
+    ctaBundleSubscribe: 'プレミアム＋コーチングを始める',
     ctaSubscribeGeneric: 'プレミアムを始める',
     ctaSubscribeSoftLanding: 'コースの続きへ進む',
     codeRunHeadline: 'コードランの続きをプレイ',
@@ -108,18 +150,19 @@ const COPY = {
     headline: 'Take your jazz practice further.',
     subheadline:
       'Unlock Phrase Defense from Block 2, Quests, and Training with Premium.',
+    bundleHeadline: 'Premium + Personal Coaching',
+    bundleSubheadlineTrial:
+      'Start both Premium and Personal Coaching with a 7-day free trial.',
+    bundleSubheadlinePaid:
+      'Bundle Premium and Personal Coaching into one monthly subscription.',
     unlockHeadline: 'Continue with Premium',
-    unlockSubheadlineTrial:
-      'Start a 7-day free trial to play Phrase Defense from Block 2, Quests, and Training.',
-    unlockSubheadlineSubscribe:
+    unlockSubheadline:
       'Play Phrase Defense from Block 2, Quests, and Training.',
     softLandingHeadline: 'Unlock the rest of this course',
-    softLandingSubheadlineTrial:
-      'You cleared Block 1. Start a 7-day free trial to play every remaining block.',
-    softLandingSubheadlineSubscribe:
+    softLandingSubheadline:
       'You cleared Block 1. Go Premium to play every remaining block.',
     ctaTrialGeneric: 'Start 7-day free trial',
-    ctaTrialSoftLanding: 'Unlock everything free for 7 days',
+    ctaBundleSubscribe: 'Start Premium + Coaching',
     ctaSubscribeGeneric: 'Start Premium',
     ctaSubscribeSoftLanding: 'Continue this course',
     codeRunHeadline: 'Continue Code Run',
@@ -132,42 +175,44 @@ const COPY = {
 const premiumFeatures = (isEnglishCopy: boolean): readonly string[] =>
   isEnglishCopy ? PREMIUM_BENEFIT_FEATURES.en : PREMIUM_BENEFIT_FEATURES.ja;
 
-const unlockCopy = (
-  base: (typeof COPY)['ja'] | (typeof COPY)['en'],
-  trialUsed: boolean,
-): Pick<WebPaywallResolvedCopy, 'headline' | 'subheadline'> => ({
-  headline: base.unlockHeadline,
-  subheadline: trialUsed ? base.unlockSubheadlineSubscribe : base.unlockSubheadlineTrial,
-});
+const bundleFeatures = (isEnglishCopy: boolean): readonly string[] =>
+  isEnglishCopy ? BUNDLE_COACHING_FEATURES.en : BUNDLE_COACHING_FEATURES.ja;
 
 export function resolveWebPaywallCopy(
   source: PaywallSource,
   isEnglishCopy: boolean,
   trialUsed: boolean,
   billingCurrency: BillingCurrency = 'JPY',
-  selectedPlan: WebPaywallSelectedPlan = 'yearly',
+  selectedPlan: WebPaywallSelectedPlan = 'monthly',
 ): WebPaywallResolvedCopy {
   const base = isEnglishCopy ? COPY.en : COPY.ja;
+
+  if (selectedPlan === 'bundle_monthly') {
+    return {
+      headline: base.bundleHeadline,
+      subheadline: trialUsed ? base.bundleSubheadlinePaid : base.bundleSubheadlineTrial,
+      features: bundleFeatures(isEnglishCopy),
+      ctaLabel: trialUsed ? base.ctaBundleSubscribe : base.ctaTrialGeneric,
+      trialUsedNotice: trialUsed
+        ? trialUsedNoticeFor(billingCurrency, isEnglishCopy, 'bundle_monthly')
+        : undefined,
+      ctaFootnote: trialUsed
+        ? paidCtaFootnoteFor(billingCurrency, isEnglishCopy, 'bundle_monthly')
+        : trialCtaFootnoteFor(billingCurrency, isEnglishCopy, 'bundle_monthly'),
+    };
+  }
+
+  // Premium standalone plans (monthly / yearly) do not include a free trial on Web Stripe.
   const features = premiumFeatures(isEnglishCopy);
-  const trialUsedNotice = trialUsed
-    ? trialUsedNoticeFor(billingCurrency, isEnglishCopy, selectedPlan)
-    : undefined;
-  const trialCtaFootnote = trialUsed
-    ? undefined
-    : trialCtaFootnoteFor(billingCurrency, isEnglishCopy, selectedPlan);
-  const ctaTrial = base.ctaTrialGeneric;
-  const ctaSubscribe = base.ctaSubscribeGeneric;
+  const ctaFootnote = paidCtaFootnoteFor(billingCurrency, isEnglishCopy, selectedPlan);
 
   if (source === 'soft_landing') {
     return {
       headline: base.softLandingHeadline,
-      subheadline: trialUsed
-        ? base.softLandingSubheadlineSubscribe
-        : base.softLandingSubheadlineTrial,
+      subheadline: base.softLandingSubheadline,
       features,
-      ctaLabel: trialUsed ? base.ctaSubscribeSoftLanding : base.ctaTrialSoftLanding,
-      trialUsedNotice,
-      ctaFootnote: trialCtaFootnote,
+      ctaLabel: base.ctaSubscribeSoftLanding,
+      ctaFootnote,
     };
   }
 
@@ -176,13 +221,12 @@ export function resolveWebPaywallCopy(
     source === 'resume_modal' ||
     source === 'main_quest'
   ) {
-    const unlocked = unlockCopy(base, trialUsed);
     return {
-      ...unlocked,
+      headline: base.unlockHeadline,
+      subheadline: base.unlockSubheadline,
       features,
-      ctaLabel: trialUsed ? ctaSubscribe : ctaTrial,
-      trialUsedNotice,
-      ctaFootnote: trialCtaFootnote,
+      ctaLabel: base.ctaSubscribeGeneric,
+      ctaFootnote,
     };
   }
 
@@ -191,9 +235,8 @@ export function resolveWebPaywallCopy(
       headline: base.codeRunHeadline,
       subheadline: base.codeRunSubheadline,
       features,
-      ctaLabel: trialUsed ? ctaSubscribe : ctaTrial,
-      trialUsedNotice,
-      ctaFootnote: trialCtaFootnote,
+      ctaLabel: base.ctaSubscribeGeneric,
+      ctaFootnote,
     };
   }
 
@@ -202,9 +245,8 @@ export function resolveWebPaywallCopy(
       headline: base.phraseDefenseHeadline,
       subheadline: base.phraseDefenseSubheadline,
       features,
-      ctaLabel: trialUsed ? ctaSubscribe : ctaTrial,
-      trialUsedNotice,
-      ctaFootnote: trialCtaFootnote,
+      ctaLabel: base.ctaSubscribeGeneric,
+      ctaFootnote,
     };
   }
 
@@ -212,8 +254,7 @@ export function resolveWebPaywallCopy(
     headline: base.headline,
     subheadline: base.subheadline,
     features,
-    ctaLabel: trialUsed ? ctaSubscribe : ctaTrial,
-    trialUsedNotice,
-    ctaFootnote: trialCtaFootnote,
+    ctaLabel: base.ctaSubscribeGeneric,
+    ctaFootnote,
   };
 }

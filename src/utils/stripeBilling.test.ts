@@ -5,6 +5,7 @@ import {
   assertUsdPriceEligibleForManagedPayments,
   buildStripeCheckoutSessionCreateParams,
   claimBlankJapanCountry,
+  createStripeCheckoutSessionOnStripe,
   extractActiveScheduleId,
   getStripeClient,
   hasPaidPremiumForCoaching,
@@ -13,8 +14,11 @@ import {
   mapStripeSubscriptionStatus,
   mirrorStripeSubscription,
   parseStripeBillingProduct,
+  resolveBundleCoachingRemovalFromScheduleObject,
+  resolveCampaignTargetPlan,
   resolveExpectedStripeLivemode,
   resolvePendingPlanFromScheduleObject,
+  selectBestBillingCampaignRow,
   evaluateCompletedCheckoutRegion,
   premiumCheckoutKindFromLookupKey,
   profileIndicatesGlobalCheckout,
@@ -25,9 +29,11 @@ import {
   stripeLookupKeyForPlan,
   stripeProductKindForLookupKey,
   userHasPaidPremiumForCoaching,
+  validateStripeCouponForCheckout,
 } from '../../netlify/functions/lib/stripeBilling';
 import { shouldSkipLemonMirrorForExistingProvider } from '../../netlify/functions/lib/lemonSubscriptionMirror';
 import { scheduleStripePlanChange } from '../../netlify/functions/stripeChangePlan';
+import { scheduleBundleCoachingRemoval } from '../../netlify/functions/stripeCancelSubscription';
 import {
   isJapanStripeEligible as isClientJapanStripeEligible,
   isStripePremiumCheckoutEnabled,
@@ -531,6 +537,352 @@ describe('stripe billing helpers', () => {
           w.payload.provider_price_lookup_key === 'jazzify_premium_monthly_usd',
       ),
     ).toBeDefined();
+  });
+
+  it('applies 7-day trial only to first-time bundles and switches discounts vs allow_promotion_codes exclusively', () => {
+    const standalonePremium = buildStripeCheckoutSessionCreateParams({
+      customerId: 'cus_1',
+      userId: 'user-1',
+      checkoutIntentId: 'intent-1',
+      productKind: 'premium',
+      lookupKey: 'jazzify_premium_monthly_jpy',
+      priceId: 'price_prem_jpy',
+      siteUrl: 'https://example.com',
+      trialAlreadyUsed: false,
+      sessionKind: 'japan_jpy',
+    });
+    expect(standalonePremium.subscription_data?.trial_period_days).toBeUndefined();
+    expect(standalonePremium.allow_promotion_codes).toBe(true);
+    expect(standalonePremium.discounts).toBeUndefined();
+
+    const firstBundleWithCampaign = buildStripeCheckoutSessionCreateParams({
+      customerId: 'cus_1',
+      userId: 'user-1',
+      checkoutIntentId: 'intent-2',
+      productKind: 'bundle',
+      lookupKey: 'jazzify_premium_monthly_jpy',
+      priceId: 'price_prem_jpy',
+      secondaryPriceId: 'price_coach_jpy',
+      secondaryLookupKey: 'jazzify_coaching_monthly_jpy',
+      appliedCouponId: 'WINTER50',
+      campaignId: 'camp-1',
+      siteUrl: 'https://example.com',
+      trialAlreadyUsed: false,
+      sessionKind: 'japan_jpy',
+    });
+    expect(firstBundleWithCampaign.line_items).toEqual([
+      { price: 'price_prem_jpy', quantity: 1 },
+      { price: 'price_coach_jpy', quantity: 1 },
+    ]);
+    expect(firstBundleWithCampaign.subscription_data?.trial_period_days).toBe(7);
+    expect(firstBundleWithCampaign.discounts).toEqual([{ coupon: 'WINTER50' }]);
+    expect(firstBundleWithCampaign.allow_promotion_codes).toBeUndefined();
+    expect(firstBundleWithCampaign.metadata?.coaching_price_lookup_key).toBe(
+      'jazzify_coaching_monthly_jpy',
+    );
+
+    const repeatBundle = buildStripeCheckoutSessionCreateParams({
+      customerId: 'cus_1',
+      userId: 'user-1',
+      checkoutIntentId: 'intent-3',
+      productKind: 'bundle',
+      lookupKey: 'jazzify_premium_monthly_usd',
+      priceId: 'price_prem_usd',
+      secondaryPriceId: 'price_coach_usd',
+      secondaryLookupKey: 'jazzify_coaching_monthly_usd',
+      siteUrl: 'https://example.com',
+      trialAlreadyUsed: true,
+      sessionKind: 'global_usd_managed_payments',
+    });
+    expect(repeatBundle.subscription_data?.trial_period_days).toBeUndefined();
+    expect(repeatBundle.allow_promotion_codes).toBe(true);
+    expect(repeatBundle.managed_payments).toEqual({ enabled: true });
+  });
+
+  it('validates Stripe coupons and selects best matching campaign rows', async () => {
+    expect(resolveCampaignTargetPlan('bundle', 'monthly')).toBe('bundle_monthly');
+    expect(resolveCampaignTargetPlan('premium', 'yearly')).toBe('premium_yearly');
+    expect(resolveCampaignTargetPlan('coaching', 'monthly')).toBe('coaching_monthly');
+
+    const picked = selectBestBillingCampaignRow(
+      [
+        {
+          id: 'c-any',
+          name: 'Any',
+          stripe_coupon_id: 'ANY50',
+          billing_currency: 'ANY',
+          target_plans: ['bundle_monthly'],
+          priority: 1,
+          allow_with_trial: true,
+        },
+        {
+          id: 'c-jpy',
+          name: 'JPY',
+          stripe_coupon_id: 'JPY500',
+          billing_currency: 'JPY',
+          target_plans: ['bundle_monthly'],
+          priority: 1,
+          allow_with_trial: true,
+        },
+      ],
+      'bundle_monthly',
+      'JPY',
+      true,
+    );
+    expect(picked?.id).toBe('c-jpy');
+
+    const retrieve = vi.fn();
+    const stripe = { coupons: { retrieve } } as unknown as Stripe;
+
+    retrieve.mockResolvedValueOnce({
+      id: 'COUPON_OK',
+      valid: true,
+      amount_off: 1000,
+      currency: 'jpy',
+      applies_to: { products: ['prod_prem'] },
+    });
+    await expect(
+      validateStripeCouponForCheckout(stripe, 'COUPON_OK', 'JPY', ['prod_prem', 'prod_coach']),
+    ).resolves.toEqual({ valid: true, couponId: 'COUPON_OK' });
+
+    retrieve.mockResolvedValueOnce({
+      id: 'COUPON_WRONG_CUR',
+      valid: true,
+      amount_off: 1000,
+      currency: 'usd',
+    });
+    await expect(
+      validateStripeCouponForCheckout(stripe, 'COUPON_WRONG_CUR', 'JPY', ['prod_prem']),
+    ).resolves.toEqual({ valid: false, reason: 'coupon_currency_mismatch' });
+
+    retrieve.mockResolvedValueOnce({
+      id: 'COUPON_WRONG_PROD',
+      valid: true,
+      percent_off: 20,
+      applies_to: { products: ['prod_other'] },
+    });
+    await expect(
+      validateStripeCouponForCheckout(stripe, 'COUPON_WRONG_PROD', 'JPY', ['prod_prem']),
+    ).resolves.toEqual({ valid: false, reason: 'coupon_product_mismatch' });
+  });
+
+  it('falls back cleanly when Managed Payments rejects discount parameters', async () => {
+    const create = vi
+      .fn()
+      .mockRejectedValueOnce({
+        type: 'StripeInvalidRequestError',
+        param: 'allow_promotion_codes',
+        message: 'allow_promotion_codes is not supported with managed_payments',
+      })
+      .mockResolvedValueOnce({ id: 'cs_fallback', url: 'https://checkout.stripe.com/ok' });
+    const stripe = { checkout: { sessions: { create } } } as unknown as Stripe;
+
+    const session = await createStripeCheckoutSessionOnStripe(
+      stripe,
+      {
+        mode: 'subscription',
+        allow_promotion_codes: true,
+        managed_payments: { enabled: true },
+      },
+      'global_usd_managed_payments',
+    );
+    expect(session.id).toBe('cs_fallback');
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(create.mock.calls[1]?.[0].allow_promotion_codes).toBeUndefined();
+  });
+
+  it('mirrors bundled subscriptions into both tables, detects coaching-only scheduled removal, and expires removed coaching', async () => {
+    const writes: Array<{ table: string; op: string; payload: Record<string, unknown> }> = [];
+    let staleCoachingRow: { id: number; entitlement_state: string } | null = null;
+
+    const supabase = {
+      from: (table: string) => {
+        const chain = {
+          select: () => chain,
+          eq: () => chain,
+          maybeSingle: async () => {
+            if (table === 'profiles') return { data: { id: 'user-1' }, error: null };
+            if (table === 'subscriptions') return { data: null, error: null };
+            if (table === 'coaching_subscriptions') return { data: staleCoachingRow, error: null };
+            return { data: null, error: null };
+          },
+          upsert: async (payload: Record<string, unknown>) => {
+            writes.push({ table, op: 'upsert', payload });
+            return { error: null };
+          },
+          update: (payload: Record<string, unknown>) => {
+            writes.push({ table, op: 'update', payload });
+            return { eq: async () => ({ error: null }) };
+          },
+        };
+        return chain;
+      },
+    } as unknown as SupabaseClient;
+
+    const removalSchedule = {
+      id: 'sub_sched_1',
+      status: 'active',
+      current_phase: { start_date: 1000, end_date: 2000 },
+      phases: [
+        {
+          start_date: 1000,
+          end_date: 2000,
+          items: [
+            { price: { id: 'price_prem', lookup_key: 'jazzify_premium_monthly_jpy' } },
+            { price: { id: 'price_coach', lookup_key: 'jazzify_coaching_monthly_jpy' } },
+          ],
+        },
+        {
+          start_date: 2000,
+          items: [{ price: { id: 'price_prem', lookup_key: 'jazzify_premium_monthly_jpy' } }],
+        },
+      ],
+    } as unknown as Stripe.SubscriptionSchedule;
+
+    expect(resolveBundleCoachingRemovalFromScheduleObject(removalSchedule, false)).toEqual({
+      scheduled: true,
+      effectiveAt: new Date(2000 * 1000).toISOString(),
+    });
+
+    const bundledSub = {
+      id: 'sub_bundle_1',
+      livemode: false,
+      status: 'trialing',
+      cancel_at_period_end: false,
+      current_period_start: 1000,
+      current_period_end: 2000,
+      trial_start: 1000,
+      trial_end: 2000,
+      customer: 'cus_1',
+      schedule: removalSchedule,
+      metadata: { user_id: 'user-1' },
+      items: {
+        data: [
+          {
+            id: 'si_prem',
+            quantity: 1,
+            price: {
+              id: 'price_prem',
+              lookup_key: 'jazzify_premium_monthly_jpy',
+              currency: 'jpy',
+              recurring: { interval: 'month' },
+              product: 'prod_prem',
+            },
+          },
+          {
+            id: 'si_coach',
+            quantity: 1,
+            price: {
+              id: 'price_coach',
+              lookup_key: 'jazzify_coaching_monthly_jpy',
+              currency: 'jpy',
+              recurring: { interval: 'month' },
+              product: 'prod_coach',
+            },
+          },
+        ],
+      },
+    } as unknown as Stripe.Subscription;
+
+    const bundleResult = await mirrorStripeSubscription(supabase, bundledSub);
+    expect(bundleResult).toEqual({ kind: 'bundle', userId: 'user-1' });
+
+    const premiumUpsert = writes.find((w) => w.table === 'subscriptions' && w.op === 'upsert');
+    const coachingUpsert = writes.find(
+      (w) => w.table === 'coaching_subscriptions' && w.op === 'upsert',
+    );
+    expect(premiumUpsert?.payload.entitlement_state).toBe('active');
+    expect(premiumUpsert?.payload.pending_cancel_status).toBeNull();
+    expect(coachingUpsert?.payload.entitlement_state).toBe('cancelled_but_active_until_end');
+    expect(coachingUpsert?.payload.pending_cancel_status).toBe('scheduled');
+    expect(coachingUpsert?.payload.pending_cancel_effective_at).toBe(
+      new Date(2000 * 1000).toISOString(),
+    );
+
+    // After phase transition, Coaching item is gone and only Premium remains.
+    writes.length = 0;
+    staleCoachingRow = { id: 77, entitlement_state: 'cancelled_but_active_until_end' };
+    const postTransitionSub = {
+      ...bundledSub,
+      status: 'active',
+      schedule: null,
+      items: { data: [bundledSub.items.data[0]] },
+    } as unknown as Stripe.Subscription;
+
+    const afterResult = await mirrorStripeSubscription(supabase, postTransitionSub);
+    expect(afterResult).toEqual({ kind: 'premium', userId: 'user-1' });
+    const expiredUpdate = writes.find(
+      (w) => w.table === 'coaching_subscriptions' && w.op === 'update',
+    );
+    expect(expiredUpdate?.payload.entitlement_state).toBe('expired');
+    expect(expiredUpdate?.payload.status).toBe('expired');
+  });
+
+  it('creates a Subscription Schedule that removes only coaching at period end', async () => {
+    const create = vi.fn().mockResolvedValue({
+      id: 'sub_sched_99',
+      current_phase: { start_date: 1000, end_date: 2000 },
+      phases: [{ trial_end: 2000 }],
+    });
+    const update = vi.fn().mockResolvedValue({});
+    const stripe = {
+      subscriptionSchedules: { create, update, release: vi.fn() },
+    } as unknown as Stripe;
+
+    const effectiveAt = await scheduleBundleCoachingRemoval(
+      stripe,
+      {
+        id: 'sub_bundle_1',
+        current_period_start: 1000,
+        current_period_end: 2000,
+        trial_end: 2000,
+      } as Stripe.Subscription,
+      {
+        itemId: 'si_p',
+        priceId: 'price_prem',
+        productId: 'prod_p',
+        lookupKey: 'jazzify_premium_monthly_jpy',
+        productKind: 'premium',
+        planCode: 'core_monthly',
+        currency: 'JPY',
+        interval: 'month',
+        quantity: 1,
+      },
+      {
+        itemId: 'si_c',
+        priceId: 'price_coach',
+        productId: 'prod_c',
+        lookupKey: 'jazzify_coaching_monthly_jpy',
+        productKind: 'coaching',
+        planCode: 'coaching_monthly',
+        currency: 'JPY',
+        interval: 'month',
+        quantity: 1,
+      },
+    );
+
+    expect(effectiveAt).toBe(new Date(2000 * 1000).toISOString());
+    expect(update).toHaveBeenCalledWith(
+      'sub_sched_99',
+      expect.objectContaining({
+        end_behavior: 'release',
+        phases: [
+          expect.objectContaining({
+            start_date: 1000,
+            end_date: 2000,
+            trial_end: 2000,
+            items: [
+              { price: 'price_prem', quantity: 1 },
+              { price: 'price_coach', quantity: 1 },
+            ],
+          }),
+          expect.objectContaining({
+            start_date: 2000,
+            items: [{ price: 'price_prem', quantity: 1 }],
+          }),
+        ],
+      }),
+    );
   });
 });
 

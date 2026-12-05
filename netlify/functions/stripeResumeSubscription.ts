@@ -2,11 +2,14 @@ import type { Handler } from '@netlify/functions';
 import {
   authenticateRequest,
   billingCorsHeaders,
+  extractActiveScheduleId,
+  extractSubscriptionItemsByKind,
   getStripeClient,
   getUserStripeCoachingSubscription,
   getUserStripeSubscription,
   mirrorStripeSubscription,
   parseStripeBillingProduct,
+  resolveBundleCoachingRemovalForSubscription,
   retrieveExpandedStripeSubscription,
   STRIPE_SUBSCRIPTION_EXPAND,
 } from './lib/stripeBilling';
@@ -63,6 +66,57 @@ export const handler: Handler = async (event) => {
         body: JSON.stringify({ error: 'Resume is not available for this Stripe subscription' }),
       };
     }
+    const { premium: premiumItem, coaching: coachingItem } =
+      extractSubscriptionItemsByKind(current);
+    const isBundledCoaching =
+      product === 'coaching' && premiumItem !== null && coachingItem !== null;
+
+    if (isBundledCoaching) {
+      if (current.cancel_at_period_end) {
+        return {
+          statusCode: 409,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({
+            error: 'Resume your Premium subscription to keep coaching active',
+          }),
+        };
+      }
+      const activeScheduleId = extractActiveScheduleId(current);
+      const bundleRemoval = await resolveBundleCoachingRemovalForSubscription(stripe, current);
+      if (!activeScheduleId || !bundleRemoval.scheduled) {
+        return {
+          statusCode: 409,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({ error: 'Subscription is not scheduled to cancel' }),
+        };
+      }
+
+      await stripe.subscriptionSchedules.release(activeScheduleId);
+      const refreshed = await retrieveExpandedStripeSubscription(stripe, current.id);
+      await mirrorStripeSubscription(supabase, refreshed, { stripe });
+      await supabase.from('subscription_events').insert({
+        user_id: userId,
+        provider: 'stripe',
+        event_type: 'coaching_pending_cancel_cleared',
+        provider_event_id: null,
+        payload: {
+          provider_subscription_id: refreshed.id,
+          product: 'coaching',
+          bundled: true,
+          reason: 'user_resume_before_period_end',
+        },
+        processing_status: 'processed',
+        processed_at: new Date().toISOString(),
+        livemode: refreshed.livemode,
+      });
+
+      return {
+        statusCode: 200,
+        headers: billingCorsHeaders,
+        body: JSON.stringify({ ok: true, cleared_scheduled_cancel: true }),
+      };
+    }
+
     if (!current.cancel_at_period_end) {
       return {
         statusCode: 409,

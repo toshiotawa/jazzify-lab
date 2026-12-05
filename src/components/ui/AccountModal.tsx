@@ -588,6 +588,9 @@ const AccountPage: React.FC = () => {
         )
       : null;
 
+  const hasBundledCoaching =
+    billingPayload?.coaching_subscription?.is_bundled_with_premium === true;
+
   const showChangeToYearly = canChangePlan && billingPayload?.plan_code === 'core_monthly';
 
   const showChangeToMonthly = canChangePlan && billingPayload?.plan_code === 'core_yearly';
@@ -1385,6 +1388,18 @@ const AccountPage: React.FC = () => {
                         </button>
                       )}
 
+                      {!canChangePlan &&
+                        hasBundledCoaching &&
+                        billingPayload?.plan_code === 'core_monthly' &&
+                        billingPayload?.entitlement_state === 'active' &&
+                        !isCancelScheduled && (
+                          <p className="text-xs text-gray-400">
+                            {isEnglishCopy
+                              ? 'Yearly billing is available after cancelling the bundled coaching add-on.'
+                              : '年額プランへの変更は、セット契約中のコーチング解約後に利用できます。'}
+                          </p>
+                        )}
+
                       {canCancelPendingPlanChange && pendingIntervalLabel && (
                         <button
                           type="button"
@@ -1530,9 +1545,13 @@ const AccountPage: React.FC = () => {
 
                               return (
                                 <p className="text-xs text-gray-400">
-                                  {isEnglishCopy
-                                    ? 'Coaching add-on is active as a separate subscription.'
-                                    : '個別コーチングはPremiumとは別契約として有効です。'}
+                                  {coachingSub.is_bundled_with_premium
+                                    ? isEnglishCopy
+                                      ? 'Coaching is bundled with your monthly Premium subscription.'
+                                      : '個別コーチングはPremiumとまとめて月額請求中です。'
+                                    : isEnglishCopy
+                                      ? 'Coaching add-on is active as a separate subscription.'
+                                      : '個別コーチングはPremiumとは別契約として有効です。'}
                                 </p>
                               );
                             })()}
@@ -1625,10 +1644,10 @@ const AccountPage: React.FC = () => {
                             <p className="text-xs text-gray-400">
                               {isEnglishCopy
                                 ? billingCurrency === 'USD'
-                                  ? 'Monthly coaching via Stripe (USD). Billed separately from Premium.'
+                                  ? 'Monthly $39 via Stripe. Billed separately from Premium.'
                                   : 'Monthly ¥9,800 via Stripe. Premium and coaching are billed separately.'
                                 : billingCurrency === 'USD'
-                                  ? 'コーチングは月額（USD）・Stripe 決済。Premium とは別契約です。'
+                                  ? 'コーチングは月額$39（USD）・Stripe 決済。Premium とは別契約です。'
                                   : '月額9,800円（税込）。Premiumとは別契約・別請求です。'}
                             </p>
 
@@ -1946,6 +1965,7 @@ const AccountPage: React.FC = () => {
         onClose={() => setShowPaywall(false)}
         isEnglishCopy={isEnglishCopy}
         source="account_modal"
+        defaultSelection="bundle_monthly"
       />
 
       <PlanChangeConfirmModal
@@ -1976,6 +1996,8 @@ const AccountPage: React.FC = () => {
         periodEndLabel={periodEndLabel}
 
         pendingPlanCode={pendingPlanCode}
+
+        hasBundledCoaching={hasBundledCoaching}
 
         isEnglishCopy={isEnglishCopy}
 

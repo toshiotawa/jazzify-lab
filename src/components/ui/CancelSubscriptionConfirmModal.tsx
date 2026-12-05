@@ -7,6 +7,7 @@ export interface CancelSubscriptionConfirmModalProps {
   periodEndLabel: string | null;
   pendingPlanCode: string | null;
   productKind?: 'premium' | 'coaching';
+  hasBundledCoaching?: boolean;
   isEnglishCopy: boolean;
   loading: boolean;
   onClose: () => void;
@@ -18,6 +19,7 @@ const CancelSubscriptionConfirmModal: React.FC<CancelSubscriptionConfirmModalPro
   periodEndLabel,
   pendingPlanCode,
   productKind = 'premium',
+  hasBundledCoaching = false,
   isEnglishCopy,
   loading,
   onClose,
@@ -48,11 +50,17 @@ const CancelSubscriptionConfirmModal: React.FC<CancelSubscriptionConfirmModalPro
     : isEnglishCopy
       ? [
           'Your cancellation will be scheduled. You can keep using premium features until the end of the current billing period.',
+          hasBundledCoaching
+            ? 'Your bundled personal coaching add-on will also be cancelled at the end of the current period.'
+            : null,
           periodEndLabel ? `Access until: ${periodEndLabel}` : null,
           pendingPlanCode ? 'Your scheduled plan change will also be cancelled.' : null,
         ]
       : [
           '解約を予約しても、現在の請求期間の終了日まではプレミアム機能を利用できます。期間終了後は自動更新されません。',
+          hasBundledCoaching
+            ? 'セット契約中の個別コーチングも同時に期間終了時に解約されます。'
+            : null,
           periodEndLabel ? `利用期限: ${periodEndLabel}` : null,
           pendingPlanCode ? '予約中のプラン変更も取り消されます。' : null,
         ];

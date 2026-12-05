@@ -88,6 +88,35 @@ describe('normalizeBillingStatusPayload', () => {
     expect(payload.can_start_coaching).toBe(false);
   });
 
+  it('disables can_change_plan and preserves USD coaching amount when bundled with Premium', () => {
+    const payload = normalizeBillingStatusPayload({
+      provider: 'stripe',
+      status: 'active',
+      entitlement_state: 'active',
+      plan_code: 'core_monthly',
+      billing_currency: 'USD',
+      can_change_plan: true,
+      coaching_subscription: {
+        provider: 'stripe',
+        status: 'active',
+        entitlement_state: 'active',
+        current_period_ends_at: '2027-01-12T00:00:00.000Z',
+        pending_cancel_effective_at: null,
+        next_billing_amount_jpy: null,
+        next_billing_amount_usd: 39,
+        billing_currency: 'USD',
+        is_bundled_with_premium: true,
+        can_cancel: true,
+        can_resume: false,
+        can_manage_payment: true,
+      },
+    });
+
+    expect(payload.can_change_plan).toBe(false);
+    expect(payload.coaching_subscription?.is_bundled_with_premium).toBe(true);
+    expect(payload.coaching_subscription?.next_billing_amount_usd).toBe(39);
+  });
+
   it('derives pending plan capabilities and next billing amount', () => {
     const payload = normalizeBillingStatusPayload({
       provider: 'lemon',

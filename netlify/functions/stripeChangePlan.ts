@@ -4,6 +4,7 @@ import {
   authenticateRequest,
   billingCorsHeaders,
   extractActiveScheduleId,
+  extractSubscriptionItemsByKind,
   getStripeClient,
   getUserStripeSubscription,
   mirrorStripeSubscription,
@@ -143,6 +144,16 @@ export const handler: Handler = async (event) => {
         headers: billingCorsHeaders,
         body: JSON.stringify({
           error: 'Plan change is not available for this Stripe subscription',
+        }),
+      };
+    }
+    const { coaching: bundledCoachingItem } = extractSubscriptionItemsByKind(current);
+    if (bundledCoachingItem) {
+      return {
+        statusCode: 409,
+        headers: billingCorsHeaders,
+        body: JSON.stringify({
+          error: 'Plan change is not available while coaching is bundled with this subscription',
         }),
       };
     }

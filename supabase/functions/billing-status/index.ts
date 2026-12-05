@@ -33,7 +33,11 @@ type CoachingBillingStatus = {
 
   next_billing_amount_jpy: number | null;
 
+  next_billing_amount_usd: number | null;
+
   billing_currency: 'JPY' | 'USD';
+
+  is_bundled_with_premium: boolean;
 
   can_cancel: boolean;
 
@@ -134,8 +138,14 @@ function isJapanCountryCode(country: unknown): boolean | null {
   return JAPAN_COUNTRY_CODES.has(normalized);
 }
 
-function buildCoachingBillingStatus(row: Record<string, unknown> | null): CoachingBillingStatus {
+function buildCoachingBillingStatus(
+  row: Record<string, unknown> | null,
+  options: { isBundledWithPremium?: boolean; premiumPendingCancelScheduled?: boolean } = {},
+): CoachingBillingStatus {
   if (!row) return null;
+
+  const isBundledWithPremium = options.isBundledWithPremium === true;
+  const premiumPendingCancelScheduled = options.premiumPendingCancelScheduled === true;
 
   const entitlementState =
     typeof row.entitlement_state === 'string' ? row.entitlement_state : 'expired';
@@ -167,6 +177,9 @@ function buildCoachingBillingStatus(row: Record<string, unknown> | null): Coachi
   const canCancel =
     provider === 'stripe' && entitlementState === 'active' && !pendingCancelScheduled;
 
+  const canResume =
+    isBundledWithPremium && premiumPendingCancelScheduled ? false : caps.can_resume;
+
   return {
     provider,
 
@@ -186,11 +199,15 @@ function buildCoachingBillingStatus(row: Record<string, unknown> | null): Coachi
 
     next_billing_amount_jpy: hideNextBilling || currency !== 'JPY' ? null : 9800,
 
+    next_billing_amount_usd: hideNextBilling || currency !== 'USD' ? null : 39,
+
     billing_currency: currency,
+
+    is_bundled_with_premium: isBundledWithPremium,
 
     can_cancel: canCancel,
 
-    can_resume: caps.can_resume,
+    can_resume: canResume,
 
     can_manage_payment: caps.can_manage_payment,
   };
@@ -280,6 +297,8 @@ function buildBillingResponse(
     pendingCancelScheduled ||
     entitlementState === 'cancelled_but_active_until_end';
 
+  const hasBundledCoaching = coachingSubscription?.is_bundled_with_premium === true;
+
   return {
     provider,
 
@@ -313,7 +332,7 @@ function buildBillingResponse(
 
     billing_currency: billingCurrency,
 
-    can_change_plan: caps.can_change_plan,
+    can_change_plan: caps.can_change_plan && !hasBundledCoaching,
 
     can_resume: caps.can_resume,
 
@@ -393,7 +412,7 @@ Deno.serve(async (req: Request) => {
       .from('coaching_subscriptions')
 
       .select(
-        'provider, status, entitlement_state, current_period_ends_at, pending_cancel_effective_at, pending_cancel_status, billing_currency',
+        'provider, provider_subscription_id, status, entitlement_state, current_period_ends_at, pending_cancel_effective_at, pending_cancel_status, billing_currency',
       )
 
       .eq('user_id', user.id)
@@ -414,7 +433,22 @@ Deno.serve(async (req: Request) => {
 
       .maybeSingle();
 
-    const coachingSubscription = buildCoachingBillingStatus(coachingRow ?? null);
+    const isBundledWithPremium =
+      subscription != null &&
+      subscription.provider === 'stripe' &&
+      coachingRow != null &&
+      coachingRow.provider === 'stripe' &&
+      typeof subscription.provider_subscription_id === 'string' &&
+      subscription.provider_subscription_id.length > 0 &&
+      subscription.provider_subscription_id === coachingRow.provider_subscription_id;
+
+    const premiumPendingCancelForCoaching =
+      subscription != null && isPendingCancelScheduled(subscription.pending_cancel_status ?? null);
+
+    const coachingSubscription = buildCoachingBillingStatus(coachingRow ?? null, {
+      isBundledWithPremium,
+      premiumPendingCancelScheduled: premiumPendingCancelForCoaching,
+    });
 
     const { data: profileRow } = await supabase
 

@@ -1,96 +1,61 @@
 import {
+  BUNDLE_COACHING_FEATURES,
   PREMIUM_BENEFIT_FEATURES,
   resolveWebPaywallCopy,
 } from '@/utils/webPaywallCopy';
 
 const jaPremiumFeatures = [...PREMIUM_BENEFIT_FEATURES.ja];
+const jaBundleFeatures = [...BUNDLE_COACHING_FEATURES.ja];
 
 describe('resolveWebPaywallCopy', () => {
-  it('returns chapter-complete copy with trial CTA when trial is unused', () => {
-    const copy = resolveWebPaywallCopy('chapter_complete', false, false);
-    expect(copy.headline).toBe('プレミアムで続きをプレイ');
-    expect(copy.features).toEqual(jaPremiumFeatures);
-    expect(copy.ctaLabel).toBe('7日間無料で始める');
-    expect(copy.ctaFootnote).toBe(
-      '本日のお支払いはありません。7日後から年額¥34,800。いつでもキャンセルできます。',
-    );
-    expect(copy.trialUsedNotice).toBeUndefined();
+  it('omits free trial copy for standalone Premium monthly and yearly plans', () => {
+    const monthly = resolveWebPaywallCopy('chapter_complete', false, false, 'JPY', 'monthly');
+    expect(monthly.headline).toBe('プレミアムで続きをプレイ');
+    expect(monthly.features).toEqual(jaPremiumFeatures);
+    expect(monthly.ctaLabel).toBe('プレミアムを始める');
+    expect(monthly.ctaFootnote).toBe('月額¥3,980（税込）。いつでも解約できます。');
+    expect(monthly.trialUsedNotice).toBeUndefined();
+
+    const yearly = resolveWebPaywallCopy('dashboard', false, false, 'JPY', 'yearly');
+    expect(yearly.ctaLabel).toBe('プレミアムを始める');
+    expect(yearly.ctaFootnote).toBe('年額¥34,800（税込）。いつでも解約できます。');
+    expect(yearly.trialUsedNotice).toBeUndefined();
+
+    const usdYearly = resolveWebPaywallCopy('lesson_list', true, false, 'USD', 'yearly');
+    expect(usdYearly.ctaLabel).toBe('Start Premium');
+    expect(usdYearly.ctaFootnote).toBe('Billed at $199/year. Cancel anytime.');
   });
 
-  it('returns chapter-complete subscribe copy when trial is used', () => {
-    const copy = resolveWebPaywallCopy('chapter_complete', false, true);
-    expect(copy.subheadline).toContain('フレーズディフェンス第2ブロック以降');
-    expect(copy.ctaLabel).toBe('プレミアムを始める');
-    expect(copy.trialUsedNotice).toBe(
-      '無料トライアルは利用済みです。購入時に年額¥34,800が請求されます。',
+  it('applies 7-day free trial copy only to bundle_monthly when trial is unused', () => {
+    const jpyTrial = resolveWebPaywallCopy('account_modal', false, false, 'JPY', 'bundle_monthly');
+    expect(jpyTrial.headline).toBe('プレミアム＋個別コーチングで最短上達');
+    expect(jpyTrial.features).toEqual(jaBundleFeatures);
+    expect(jpyTrial.ctaLabel).toBe('7日間無料で始める');
+    expect(jpyTrial.ctaFootnote).toBe(
+      '本日のお支払いはありません。7日後から月額¥13,780。いつでもキャンセルできます。',
     );
-    expect(copy.ctaFootnote).toBeUndefined();
+    expect(jpyTrial.trialUsedNotice).toBeUndefined();
+
+    const usdTrial = resolveWebPaywallCopy('account_modal', true, false, 'USD', 'bundle_monthly');
+    expect(usdTrial.ctaLabel).toBe('Start 7-day free trial');
+    expect(usdTrial.ctaFootnote).toBe(
+      'No charge today. $63.99/month after 7 days. Cancel anytime.',
+    );
+    expect(usdTrial.trialUsedNotice).toBeUndefined();
   });
 
-  it('returns main_quest trial-aware CTA with footnote', () => {
-    const trialCopy = resolveWebPaywallCopy('main_quest', false, false);
-    expect(trialCopy.ctaLabel).toBe('7日間無料で始める');
-    expect(trialCopy.ctaFootnote).toBe(
-      '本日のお支払いはありません。7日後から年額¥34,800。いつでもキャンセルできます。',
+  it('shows trial-used notice for bundle_monthly when trial was already used', () => {
+    const jpyUsed = resolveWebPaywallCopy('account_modal', false, true, 'JPY', 'bundle_monthly');
+    expect(jpyUsed.ctaLabel).toBe('プレミアム＋コーチングを始める');
+    expect(jpyUsed.trialUsedNotice).toBe(
+      '無料トライアルは利用済みです。購入時に月額¥13,780が請求されます。',
     );
-    expect(trialCopy.trialUsedNotice).toBeUndefined();
+    expect(jpyUsed.ctaFootnote).toBe('月額¥13,780（税込）。いつでも解約できます。');
 
-    const usedCopy = resolveWebPaywallCopy('main_quest', false, true);
-    expect(usedCopy.ctaLabel).toBe('プレミアムを始める');
-    expect(usedCopy.ctaFootnote).toBeUndefined();
-    expect(usedCopy.trialUsedNotice).toBe(
-      '無料トライアルは利用済みです。購入時に年額¥34,800が請求されます。',
-    );
-  });
-
-  it('returns generic dashboard trial footnote and notice', () => {
-    const trialCopy = resolveWebPaywallCopy('dashboard', false, false);
-    expect(trialCopy.ctaLabel).toBe('7日間無料で始める');
-    expect(trialCopy.ctaFootnote).toBe(
-      '本日のお支払いはありません。7日後から年額¥34,800。いつでもキャンセルできます。',
-    );
-    expect(trialCopy.trialUsedNotice).toBeUndefined();
-
-    const usedCopy = resolveWebPaywallCopy('dashboard', false, true);
-    expect(usedCopy.ctaLabel).toBe('プレミアムを始める');
-    expect(usedCopy.ctaFootnote).toBeUndefined();
-    expect(usedCopy.trialUsedNotice).toBe(
-      '無料トライアルは利用済みです。購入時に年額¥34,800が請求されます。',
-    );
-  });
-
-  it('returns english JPY trial footnote for lesson_list', () => {
-    const copy = resolveWebPaywallCopy('lesson_list', true, false, 'JPY');
-    expect(copy.ctaLabel).toBe('Start 7-day free trial');
-    expect(copy.ctaFootnote).toBe(
-      'No charge today. ¥34,800/year after 7 days. Cancel anytime.',
-    );
-  });
-
-  it('returns english USD trial footnote for lesson_list', () => {
-    const copy = resolveWebPaywallCopy('lesson_list', true, false, 'USD');
-    expect(copy.ctaLabel).toBe('Start 7-day free trial');
-    expect(copy.ctaFootnote).toBe(
-      'No charge today. $199/year after 7 days. Cancel anytime.',
-    );
-  });
-
-  it('returns english USD trial-used notice', () => {
-    const copy = resolveWebPaywallCopy('dashboard', true, true, 'USD');
-    expect(copy.trialUsedNotice).toBe(
-      'Your free trial has already been used. You will be charged $199/year at purchase.',
-    );
-  });
-
-  it('uses monthly JPY pricing when selectedPlan is monthly', () => {
-    const copy = resolveWebPaywallCopy('dashboard', false, false, 'JPY', 'monthly');
-    expect(copy.ctaFootnote).toBe(
-      '本日のお支払いはありません。7日後から月額¥3,980。いつでもキャンセルできます。',
-    );
-
-    const used = resolveWebPaywallCopy('dashboard', false, true, 'JPY', 'monthly');
-    expect(used.trialUsedNotice).toBe(
-      '無料トライアルは利用済みです。購入時に月額¥3,980が請求されます。',
+    const usdUsed = resolveWebPaywallCopy('account_modal', true, true, 'USD', 'bundle_monthly');
+    expect(usdUsed.ctaLabel).toBe('Start Premium + Coaching');
+    expect(usdUsed.trialUsedNotice).toBe(
+      'Your free trial has already been used. You will be charged $63.99/month at purchase.',
     );
   });
 });
