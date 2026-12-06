@@ -235,8 +235,8 @@ export interface GameSettings {
   /** Webマイクのエコーキャンセル。falseで演奏音の抑制を切り分ける。未指定はtrue。 */
   voiceEchoCancellation?: boolean;
 
-  /** Webマイクの取得チャンネル。1=左/モノラル、2=右（ステレオ取得必須）。 */
-  voiceInputChannel?: 1 | 2;
+  /** Webマイクの取得チャンネル（1始まり。2以上はマルチチャンネル取得・AEC自動OFF）。 */
+  voiceInputChannel?: number;
 
   /** 低音読み取り: ON で認識入力を +12 半音してから実音へ戻す */
   voiceLowRegister?: boolean;

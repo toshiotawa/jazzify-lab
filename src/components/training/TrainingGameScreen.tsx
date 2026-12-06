@@ -241,17 +241,21 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
 
   useEffect(() => {
     if (phase !== 'playing') return undefined;
+    let cancelled = false;
     const loop = new EarTrainingChordVoicingDrumLoop();
+    const ctx = new AudioContext();
     bgmRef.current = loop;
     void (async () => {
-      const ctx = new AudioContext();
       await loop.prepare(training.bgmUrl || CHORD_VOICING_SELF_PACED_DRUM_LOOP_URL, ctx);
+      if (cancelled) return;
       loop.setVolume(0.45);
       loop.start();
     })();
     return () => {
+      cancelled = true;
       loop.stop();
       bgmRef.current = null;
+      void ctx.close().catch(() => undefined);
     };
   }, [phase, training.bgmUrl]);
 
@@ -403,6 +407,11 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
     if (isSettingsOpen) return undefined;
     if (phase !== 'playing' && phase !== 'countdown') return undefined;
     lastFrameRef.current = null;
+    let lastDrawNow = 0;
+    let lastRemainSec = -1;
+    let lastScore = -1;
+    let lastCountdownSec = -1;
+    let lastPhaseDrawn: string = '';
 
     const tick = (now: number): void => {
       const last = lastFrameRef.current ?? now;
@@ -440,7 +449,28 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
         }
       }
 
-      canvasRef.current?.draw(runtime, hudRef.current);
+      // スラッシュ/ガード演出や敵の移動中、または HUD 数値変化時は即描画。
+      // 静止待機中は 120ms 間隔 (~8fps) に間引き、画面録画時の不要な 60fps 全面再描画を防ぐ。
+      const hasActiveAction =
+        runtime.enemy.slashUntilSec > runtime.elapsedSec
+        || runtime.dyingEnemy.active
+        || runtime.enemy.fadeAlpha < 1
+        || runtime.guardPoseUntilSec > runtime.elapsedSec;
+      const hudChanged =
+        hud.remainSec !== lastRemainSec
+        || hud.score !== lastScore
+        || hud.countdownSec !== lastCountdownSec
+        || hud.phase !== lastPhaseDrawn;
+
+      if (hasActiveAction || hudChanged || now - lastDrawNow >= 120) {
+        lastDrawNow = now;
+        lastRemainSec = hud.remainSec;
+        lastScore = hud.score;
+        lastCountdownSec = hud.countdownSec;
+        lastPhaseDrawn = hud.phase;
+        canvasRef.current?.draw(runtime, hudRef.current);
+      }
+
       rafRef.current = window.requestAnimationFrame(tick);
     };
 

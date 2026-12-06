@@ -1,22 +1,19 @@
 /**
  * pesto-capture-worklet.js
- * 状態保持リサンプル + 連番/サンプル位置付き 240 サンプルチャンクを Worker へ転送。
+ * 状態保持リサンプル + 任意チャンネル抽出 + 連番/サンプル位置付きチャンクを Worker へ転送。
  */
 
-const TARGET_CHUNK = 240;
+const DEFAULT_TARGET_CHUNK = 240;
 const TARGET_RATE = 48000;
-// iOS同様、取り込み側で原音40msに制限する。Workerの同期WASM推論中も
-// MessagePortへ無制限に積まない。2転送の窓で返却配送の待ちを吸収する。
-const POOL_SIZE = 16;
-const QUEUE_LIMIT_SAMPLES = TARGET_RATE * 0.04;
-const MAX_IN_FLIGHT = 2;
+const DEFAULT_POOL_SIZE = 16;
+const DEFAULT_QUEUE_LIMIT_MS = 40;
+const DEFAULT_MAX_IN_FLIGHT = 2;
 const RESAMPLE_SCRATCH = 4096;
-// このモデルのcacheは直前3976個のPCMそのもの。欠落時だけ実音声で復元する。
-// 40msの待機分も含めて参照できる固定長リングと、転送窓分の復元用プール。
+// PESTO モデルの cache は直前 3976 個の PCM。欠落時だけ実音声で復元する（PitchPlease では不要）。
 const CACHE_SIZE = 3976;
 const HISTORY_SIZE = 8192;
 
-const computeChunkMetrics = (samples) => {
+const fillChunkMetrics = (samples, target) => {
   let sumSq = 0;
   let peak = 0;
   let clipCount = 0;
@@ -28,14 +25,36 @@ const computeChunkMetrics = (samples) => {
     if (abs >= 0.999) clipCount += 1;
   }
   const rms = Math.sqrt(sumSq / Math.max(1, samples.length));
-  const rmsDbfs = 20 * Math.log10(Math.max(rms, 1e-12));
-  return { rmsDbfs, peak, clipCount };
+  target.rmsDbfs = 20 * Math.log10(Math.max(rms, 1e-12));
+  target.peak = peak;
+  target.clipCount = clipCount;
 };
 
 class PestoCaptureProcessor extends AudioWorkletProcessor {
   constructor(options) {
     super();
-    this.inputChannel = options?.processorOptions?.inputChannel === 1 ? 1 : 0;
+    const opts = options?.processorOptions ?? {};
+    const rawChannel = Number(opts.inputChannel);
+    this.inputChannel = Number.isFinite(rawChannel) && rawChannel > 0 ? Math.floor(rawChannel) : 0;
+
+    const rawChunk = Number(opts.chunkSize);
+    this.targetChunk = Number.isFinite(rawChunk) && rawChunk >= 128
+      ? Math.floor(rawChunk)
+      : DEFAULT_TARGET_CHUNK;
+
+    const rawQueueLimitMs = Number(opts.queueLimitMs);
+    const queueLimitMs = Number.isFinite(rawQueueLimitMs) && rawQueueLimitMs >= 20
+      ? rawQueueLimitMs
+      : DEFAULT_QUEUE_LIMIT_MS;
+    this.queueLimitSamples = Math.round((TARGET_RATE * queueLimitMs) / 1000);
+
+    const rawMaxInFlight = Number(opts.maxInFlight);
+    this.maxInFlight = Number.isFinite(rawMaxInFlight) && rawMaxInFlight >= 1
+      ? Math.floor(rawMaxInFlight)
+      : DEFAULT_MAX_IN_FLIGHT;
+
+    this.enableRecoveryCache = opts.enableRecoveryCache !== false;
+
     this.workerPort = null;
     this.generationId = 0;
     this.sequence = 0;
@@ -43,20 +62,37 @@ class PestoCaptureProcessor extends AudioWorkletProcessor {
     this.streamStartTimeSec = null;
     this.resampleRatio = sampleRate / TARGET_RATE;
     this.resamplePhase = 0;
+    this.prevSourceSample = 0;
+    this.hasPrevSourceSample = false;
+    this.lpfState = 0;
+    this.lpfAlpha = this.resampleRatio > 1.05
+      ? Math.min(1, 0.85 / this.resampleRatio)
+      : 1;
     this.accumulatedLength = 0;
     this.resampleScratch = new Float32Array(RESAMPLE_SCRATCH);
+    this.metricsScratch = { rmsDbfs: -120, peak: 0, clipCount: 0 };
+    this.reportedChannelCount = -1;
+    this.reportedChannelUnavailable = false;
     this.pool = [];
     this.pendingChunks = [];
     this.inFlight = 0;
-    this.history = new Float32Array(HISTORY_SIZE);
+    this.history = this.enableRecoveryCache ? new Float32Array(HISTORY_SIZE) : null;
     this.historyWriteIndex = 0;
     this.historyPool = [];
     this.lastSentSourceEndSample = 0;
-    for (let i = 0; i < MAX_IN_FLIGHT; i += 1) {
-      this.historyPool.push(new Float32Array(CACHE_SIZE));
+
+    if (this.enableRecoveryCache) {
+      for (let i = 0; i < this.maxInFlight; i += 1) {
+        this.historyPool.push(new Float32Array(CACHE_SIZE));
+      }
     }
-    for (let i = 0; i < POOL_SIZE; i += 1) {
-      this.pool.push(new Float32Array(TARGET_CHUNK));
+
+    const poolSize = Math.max(
+      DEFAULT_POOL_SIZE,
+      Math.ceil(this.queueLimitSamples / this.targetChunk) + this.maxInFlight + 4,
+    );
+    for (let i = 0; i < poolSize; i += 1) {
+      this.pool.push(new Float32Array(this.targetChunk));
     }
     this.active = this.pool.pop();
 
@@ -67,12 +103,13 @@ class PestoCaptureProcessor extends AudioWorkletProcessor {
         this.workerPort.onmessage = (workerEvent) => {
           const payload = workerEvent.data;
           if (payload?.type === 'recycle' && payload.buffer instanceof ArrayBuffer
-              && payload.buffer.byteLength === TARGET_CHUNK * 4) {
+              && payload.buffer.byteLength === this.targetChunk * 4) {
             this.pool.push(new Float32Array(payload.buffer));
             this.inFlight = Math.max(0, this.inFlight - 1);
             this.sendPendingChunks();
           }
-          if (payload?.type === 'recycleHistory' && payload.buffer instanceof ArrayBuffer
+          if (this.enableRecoveryCache && payload?.type === 'recycleHistory'
+              && payload.buffer instanceof ArrayBuffer
               && payload.buffer.byteLength === CACHE_SIZE * 4) {
             this.historyPool.push(new Float32Array(payload.buffer));
             this.sendPendingChunks();
@@ -100,23 +137,26 @@ class PestoCaptureProcessor extends AudioWorkletProcessor {
     this.totalSourceSamples = 0;
     this.streamStartTimeSec = null;
     this.resamplePhase = 0;
+    this.prevSourceSample = 0;
+    this.hasPrevSourceSample = false;
+    this.lpfState = 0;
     this.accumulatedLength = 0;
     this.historyWriteIndex = 0;
     this.lastSentSourceEndSample = 0;
-    // 旧世代の転送も返却されるまで数える。世代切替で転送窓を増やさない。
   }
 
   sendPendingChunks() {
-    while (this.workerPort && this.inFlight < MAX_IN_FLIGHT && this.pendingChunks.length > 0) {
+    while (this.workerPort && this.inFlight < this.maxInFlight && this.pendingChunks.length > 0) {
       const next = this.pendingChunks[0];
-      const hasGap = next.sourceStartSample !== this.lastSentSourceEndSample;
-      // 復元用バッファも返却まで再利用しない。取り込み側の待機上限は維持する。
+      const hasGap = this.enableRecoveryCache
+        && next.sourceStartSample !== this.lastSentSourceEndSample;
       if (hasGap && this.historyPool.length === 0) return;
       const chunk = this.pendingChunks.shift();
+      if (!chunk) return;
       chunk.captureQueueAgeMs = (this.totalSourceSamples - chunk.sourceEndSample) / TARGET_RATE * 1000;
       this.inFlight += 1;
       this.lastSentSourceEndSample = chunk.sourceEndSample;
-      if (hasGap) {
+      if (hasGap && this.history) {
         const history = this.historyPool.pop();
         const start = chunk.sourceStartSample - CACHE_SIZE;
         for (let i = 0; i < CACHE_SIZE; i += 1) {
@@ -136,18 +176,40 @@ class PestoCaptureProcessor extends AudioWorkletProcessor {
       return { source: input, length: input.length };
     }
 
+    const useLpf = this.lpfAlpha < 1;
+    let lpf = this.lpfState;
+    const alpha = this.lpfAlpha;
+    const prev = this.hasPrevSourceSample ? this.prevSourceSample : (input[0] ?? 0);
+
+    // 高レート入力（96kHz/192kHz 等）はダウンサンプル前に1次 LPF で折り返しノイズを低減。
+    let filtered = input;
+    if (useLpf) {
+      if (!this.lpfScratch || this.lpfScratch.length < input.length) {
+        this.lpfScratch = new Float32Array(input.length);
+      }
+      for (let i = 0; i < input.length; i += 1) {
+        lpf += alpha * (input[i] - lpf);
+        this.lpfScratch[i] = lpf;
+      }
+      this.lpfState = lpf;
+      filtered = this.lpfScratch;
+    }
+
     let outLen = 0;
     let phase = this.resamplePhase;
-    while (phase < input.length && outLen < this.resampleScratch.length) {
+    // phase は [-1, input.length - 1] の範囲を取り、-1 は直前量子の末尾サンプルを参照する。
+    while (phase < input.length - 1 && outLen < this.resampleScratch.length) {
       const idx = Math.floor(phase);
       const frac = phase - idx;
-      const s0 = input[idx] ?? 0;
-      const s1 = input[idx + 1] ?? s0;
+      const s0 = idx < 0 ? prev : filtered[idx];
+      const s1 = filtered[idx + 1];
       this.resampleScratch[outLen] = s0 + (s1 - s0) * frac;
       outLen += 1;
       phase += this.resampleRatio;
     }
     this.resamplePhase = phase - input.length;
+    this.prevSourceSample = filtered[input.length - 1] ?? 0;
+    this.hasPrevSourceSample = true;
     return { source: this.resampleScratch, length: outLen };
   }
 
@@ -161,14 +223,13 @@ class PestoCaptureProcessor extends AudioWorkletProcessor {
     }
 
     const sourceEndSample = this.totalSourceSamples;
-    const sourceStartSample = sourceEndSample - TARGET_CHUNK;
+    const sourceStartSample = sourceEndSample - this.targetChunk;
     const sourceEndTimeSec = this.streamStartTimeSec + sourceEndSample / TARGET_RATE;
-    const metrics = computeChunkMetrics(chunk);
+    fillChunkMetrics(chunk, this.metricsScratch);
 
-    // iOSのenqueueCaptureChunkと同じく、上限超過時は古い待機音声を全て回収する。
-    // 転送窓のうち実行中の1個以外も待機音声として40ms枠に含める。
     const oldest = this.pendingChunks[0];
-    const pendingLimitSamples = QUEUE_LIMIT_SAMPLES - Math.max(0, this.inFlight - 1) * TARGET_CHUNK;
+    const pendingLimitSamples = this.queueLimitSamples
+      - Math.max(0, this.inFlight - 1) * this.targetChunk;
     if (oldest && sourceEndSample - oldest.sourceStartSample > pendingLimitSamples) {
       this.clearPendingChunks();
     }
@@ -181,9 +242,9 @@ class PestoCaptureProcessor extends AudioWorkletProcessor {
         sourceEndSample,
         sourceEndTimeSec,
         samples: chunk,
-        rawRmsDbfs: metrics.rmsDbfs,
-        rawPeak: metrics.peak,
-        clipCount: metrics.clipCount,
+        rawRmsDbfs: this.metricsScratch.rmsDbfs,
+        rawPeak: this.metricsScratch.peak,
+        clipCount: this.metricsScratch.clipCount,
       },
     );
     this.sequence += 1;
@@ -191,8 +252,30 @@ class PestoCaptureProcessor extends AudioWorkletProcessor {
   }
 
   process(inputs) {
-    const input = inputs[0]?.[this.inputChannel];
+    const inputBus = inputs[0];
+    if (!inputBus || inputBus.length === 0) {
+      return true;
+    }
+
+    if (inputBus.length !== this.reportedChannelCount) {
+      this.reportedChannelCount = inputBus.length;
+      this.port?.postMessage?.({
+        type: 'channelInfo',
+        channelCount: inputBus.length,
+        inputChannel: this.inputChannel,
+      });
+    }
+
+    const input = inputBus[this.inputChannel];
     if (!input || input.length === 0) {
+      if (this.inputChannel >= inputBus.length && !this.reportedChannelUnavailable) {
+        this.reportedChannelUnavailable = true;
+        this.port?.postMessage?.({
+          type: 'channelUnavailable',
+          channelCount: inputBus.length,
+          inputChannel: this.inputChannel,
+        });
+      }
       return true;
     }
 
@@ -203,16 +286,18 @@ class PestoCaptureProcessor extends AudioWorkletProcessor {
     const resampled = this.resampleTo48k(input);
     const source = resampled.source;
     const length = resampled.length;
+    const history = this.history;
 
     let offset = 0;
     while (offset < length) {
       if (!this.active) {
         this.active = this.pool.pop() ?? null;
         if (!this.active) {
-          // 欠落した原音時間を維持し、次チャンクの連番で Worker に不連続を伝える。
-          for (let i = offset; i < length; i += 1) {
-            this.history[this.historyWriteIndex] = source[i];
-            this.historyWriteIndex = (this.historyWriteIndex + 1) & (HISTORY_SIZE - 1);
+          if (history) {
+            for (let i = offset; i < length; i += 1) {
+              history[this.historyWriteIndex] = source[i];
+              this.historyWriteIndex = (this.historyWriteIndex + 1) & (HISTORY_SIZE - 1);
+            }
           }
           this.totalSourceSamples += length - offset;
           this.sequence += 1;
@@ -221,18 +306,23 @@ class PestoCaptureProcessor extends AudioWorkletProcessor {
         }
       }
 
-      const toCopy = Math.min(TARGET_CHUNK - this.accumulatedLength, length - offset);
+      const toCopy = Math.min(this.targetChunk - this.accumulatedLength, length - offset);
       const base = this.accumulatedLength;
-      for (let i = 0; i < toCopy; i += 1) {
-        this.active[base + i] = source[offset + i];
-        this.history[this.historyWriteIndex] = source[offset + i];
-        this.historyWriteIndex = (this.historyWriteIndex + 1) & (HISTORY_SIZE - 1);
+      if (history) {
+        for (let i = 0; i < toCopy; i += 1) {
+          const sample = source[offset + i];
+          this.active[base + i] = sample;
+          history[this.historyWriteIndex] = sample;
+          this.historyWriteIndex = (this.historyWriteIndex + 1) & (HISTORY_SIZE - 1);
+        }
+      } else {
+        this.active.set(source.subarray(offset, offset + toCopy), base);
       }
       this.accumulatedLength += toCopy;
       offset += toCopy;
       this.totalSourceSamples += toCopy;
 
-      if (this.accumulatedLength >= TARGET_CHUNK) {
+      if (this.accumulatedLength >= this.targetChunk) {
         this.sendChunk();
       }
     }

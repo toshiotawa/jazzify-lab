@@ -10,6 +10,10 @@ import { isIOSWebView } from '@/utils/iosbridge';
 
 export type GameMidiAudioProfile = 'survival' | 'battle';
 
+interface NoteInputSessionOptions {
+  readonly enabled?: boolean;
+}
+
 export type NoteInputBindings = {
   registerNoteHandler: (handler: (note: number, domTimeStampMs?: number) => void) => () => void;
   registerNoteOffHandler: (handler: (note: number) => void) => () => void;
@@ -36,12 +40,17 @@ const initBattleAudio = async (): Promise<void> => {
   });
 };
 
-export const useNoteInputSession = (audioProfile: GameMidiAudioProfile): NoteInputBindings => {
+export const useNoteInputSession = (
+  audioProfile: GameMidiAudioProfile,
+  options?: NoteInputSessionOptions,
+): NoteInputBindings => {
+  const enabled = options?.enabled ?? true;
   const settings = useGameStore((state) => state.settings);
   const [isInputConnected, setIsInputConnected] = useState(false);
   const [isInputInitialized, setIsInputInitialized] = useState(false);
   const midiControllerRef = useRef<MIDIController | null>(null);
   const polyRef = useRef<PolyPitchVoiceInput | null>(null);
+  const activeVoiceKeyRef = useRef<string | null>(null);
   const initPromiseRef = useRef<Promise<void> | null>(null);
   const noteHandlerRef = useRef<(note: number, domTimeStampMs?: number) => void>(() => undefined);
   const noteOffHandlerRef = useRef<(note: number) => void>(() => undefined);
@@ -88,6 +97,7 @@ export const useNoteInputSession = (audioProfile: GameMidiAudioProfile): NoteInp
       void polyRef.current?.disconnect();
       midiControllerRef.current = null;
       polyRef.current = null;
+      activeVoiceKeyRef.current = null;
       initPromiseRef.current = null;
       setIsInputInitialized(false);
       setIsInputConnected(false);
@@ -125,28 +135,44 @@ export const useNoteInputSession = (audioProfile: GameMidiAudioProfile): NoteInp
   useEffect(() => {
     let cancelled = false;
     const connect = async () => {
+      const midi = midiControllerRef.current;
+      if (!midi) return;
+
+      if (!enabled) {
+        midi.disconnect();
+        activeVoiceKeyRef.current = null;
+        await polyRef.current?.disconnect();
+        if (!cancelled) setIsInputConnected(false);
+        return;
+      }
+
       if (initPromiseRef.current) {
         await initPromiseRef.current;
       }
       if (cancelled) return;
 
-      const midi = midiControllerRef.current;
-      if (!midi) return;
-
       if (settings.inputMethod === 'voice') {
         midi.disconnect();
         if (!isVoiceMicrophoneSupported()) {
+          activeVoiceKeyRef.current = null;
           setIsInputConnected(false);
+          return;
+        }
+        const latest = useGameStore.getState().settings;
+        const deviceId = latest.selectedAudioDevice && latest.selectedAudioDevice !== 'default'
+          ? latest.selectedAudioDevice
+          : undefined;
+        const echoCancellation = latest.voiceEchoCancellation ?? true;
+        const inputChannel = latest.voiceInputChannel ?? 1;
+        const voiceKey = `${deviceId ?? ''}|${echoCancellation ? 1 : 0}|${inputChannel}`;
+        if (activeVoiceKeyRef.current === voiceKey && polyRef.current) {
           return;
         }
         const { PolyPitchVoiceInput } = await import('@/utils/pitchInput/polyPitchVoiceInput');
         if (cancelled) return;
         const poly = polyRef.current ?? new PolyPitchVoiceInput();
         polyRef.current = poly;
-        const latest = useGameStore.getState().settings;
-        const deviceId = latest.selectedAudioDevice && latest.selectedAudioDevice !== 'default'
-          ? latest.selectedAudioDevice
-          : undefined;
+        activeVoiceKeyRef.current = voiceKey;
         const ok = await poly.connect({
           onNoteOn: (note, domTimeStampMs) => {
             noteHandlerRef.current(note, domTimeStampMs);
@@ -161,11 +187,15 @@ export const useNoteInputSession = (audioProfile: GameMidiAudioProfile): NoteInp
               setIsInputConnected(connected);
             }
           },
-        }, deviceId, latest.voiceEchoCancellation ?? true, latest.voiceInputChannel ?? 1, latest.voiceSensitivity ?? 5);
+        }, deviceId, echoCancellation, inputChannel, latest.voiceSensitivity ?? 5);
+        if (!ok && activeVoiceKeyRef.current === voiceKey) {
+          activeVoiceKeyRef.current = null;
+        }
         if (!cancelled) setIsInputConnected(ok);
         return;
       }
 
+      activeVoiceKeyRef.current = null;
       await polyRef.current?.disconnect();
       const deviceId = settings.selectedMidiDevice;
       if (deviceId) {
@@ -179,6 +209,7 @@ export const useNoteInputSession = (audioProfile: GameMidiAudioProfile): NoteInp
       cancelled = true;
     };
   }, [
+    enabled,
     settings.selectedMidiDevice,
     settings.selectedAudioDevice,
     settings.voiceEchoCancellation,

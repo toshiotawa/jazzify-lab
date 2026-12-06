@@ -33,7 +33,7 @@ import SurvivalSettingsModal, { loadSurvivalDisplaySettings, type SurvivalDispla
 import { EmbedMidiSettingsModal } from '@/embed/EmbedMidiSettingsModal';
 import { SurvivalMapAudio } from '@/utils/SurvivalMapAudio';
 import { duckBgmForVoiceInput } from '@/utils/voiceInputBgmDuck';
-import CodeRunCanvas from './CodeRunCanvas';
+import CodeRunCanvas, { type CodeRunCanvasHandle } from './CodeRunCanvas';
 import { createCodeRunMapById, createCodeRunMapFromDb, resolveCodeRunMapId } from './defaultCodeRunMap';
 import {
   CODE_RUN_MAX_HP,
@@ -181,8 +181,15 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
   const runMapId = resolveCodeRunMapId(stageDefinition, autoRun);
   const [mapSpec, setMapSpec] = useState<CodeRunMapSpec>(() => createCodeRunMapById(runMapId));
   const mapSpecRef = useRef(mapSpec);
-  const [runState, setRunState] = useState<CodeRunState>(() => createInitialCodeRunState(mapSpec));
-  const stateRef = useRef(runState);
+  const [initialRunState, setInitialRunState] = useState<CodeRunState>(() => createInitialCodeRunState(mapSpec));
+  const stateRef = useRef(initialRunState);
+  const codeRunCanvasRef = useRef<CodeRunCanvasHandle | null>(null);
+  const [hudHp, setHudHp] = useState(initialRunState.player.hp);
+  const hudHpRef = useRef(initialRunState.player.hp);
+  const [chordLocked, setChordLocked] = useState(initialRunState.player.chordLockedUntilLanding);
+  const chordLockedRef = useRef(initialRunState.player.chordLockedUntilLanding);
+  const [elapsedIntSec, setElapsedIntSec] = useState(0);
+  const elapsedIntSecRef = useRef(0);
   const inputRef = useRef<CodeRunInputState>({ left: false, right: false, analogX: 0 });
   const resultRef = useRef<SurvivalGameResult | null>(null);
   const [result, setResult] = useState<SurvivalGameResult | null>(null);
@@ -270,12 +277,11 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
 
   const currentChord = isRandomStage ? randomCurrentChord : progressionCurrentChord;
   const nextChord = isRandomStage ? randomNextChord : progressionNextChord;
-  const chordLocked = runState.player.chordLockedUntilLanding;
   const keyboardProductionMode = lessonProductionHintOverrides?.keyboard
     ?? stageDefinition.productionKeyboardHintMode
     ?? 'fade_15s';
   const timeRemainingSec = demoMode
-    ? Math.max(0, Math.ceil(demoMode.timeLimitSec - runState.elapsedSec))
+    ? Math.max(0, Math.ceil(demoMode.timeLimitSec - elapsedIntSec))
     : null;
 
   const restoreFocus = useCallback(() => {
@@ -316,13 +322,36 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
     inputRef.current = { left: false, right: false, analogX: 0 };
   }, [autoRun]);
 
+  const syncHudFromState = useCallback((next: CodeRunState): void => {
+    if (next.player.hp !== hudHpRef.current) {
+      hudHpRef.current = next.player.hp;
+      setHudHp(next.player.hp);
+    }
+    if (next.player.chordLockedUntilLanding !== chordLockedRef.current) {
+      chordLockedRef.current = next.player.chordLockedUntilLanding;
+      setChordLocked(next.player.chordLockedUntilLanding);
+    }
+    const nextIntSec = Math.floor(next.elapsedSec);
+    if (nextIntSec !== elapsedIntSecRef.current) {
+      elapsedIntSecRef.current = nextIntSec;
+      setElapsedIntSec(nextIntSec);
+    }
+  }, []);
+
   const resetRun = useCallback((nextMap?: CodeRunMapSpec) => {
     const targetMap = nextMap ?? mapSpecRef.current;
     const initial = createInitialCodeRunState(targetMap);
     stateRef.current = initial;
     applyAutoRunInput();
     resultRef.current = null;
-    setRunState(initial);
+    setInitialRunState(initial);
+    hudHpRef.current = initial.player.hp;
+    setHudHp(initial.player.hp);
+    chordLockedRef.current = initial.player.chordLockedUntilLanding;
+    setChordLocked(initial.player.chordLockedUntilLanding);
+    elapsedIntSecRef.current = 0;
+    setElapsedIntSec(0);
+    codeRunCanvasRef.current?.draw(initial);
     setResult(null);
     setIsPaused(false);
     currentChordIndexRef.current = 0;
@@ -448,7 +477,10 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
       if (!isPaused && !resultRef.current) {
         const next = tickCodeRun(stateRef.current, inputRef.current, dt);
         stateRef.current = next;
-        setRunState(next);
+        // 毎フレームの React 再レンダーを廃止し、Canvas は命令的 draw で直接描画、
+        // HUD state（HP・着地ロック・整数秒）だけ変化時に更新する。
+        codeRunCanvasRef.current?.draw(next);
+        syncHudFromState(next);
         if (
           demoMode
           && next.status === 'playing'
@@ -463,7 +495,7 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [demoMode, finishRun, isPaused]);
+  }, [demoMode, finishRun, isPaused, syncHudFromState]);
 
   const handleNoteInput = useCallback((note: number, sequential = false) => {
     const latestState = stateRef.current;
@@ -491,7 +523,8 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
     FantasySoundManager.playCorrectRootBassNote(bassRoot).catch(() => undefined);
     const jumped = triggerCodeRunJump(stateRef.current, chord.displayName);
     stateRef.current = jumped;
-    setRunState(jumped);
+    codeRunCanvasRef.current?.draw(jumped);
+    syncHudFromState(jumped);
     if (isRandomStage) {
       const advanced = randomNextChordRef.current
         ?? pickCodeRunRandomChord(randomAllowedChords, chord.id, lessonRandomChordOverrides);
@@ -516,6 +549,7 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
     lessonRandomChordOverrides,
     progressionChords,
     randomAllowedChords,
+    syncHudFromState,
     syncRandomChordRefs,
   ]);
 
@@ -571,7 +605,7 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
     const completedArray = [...completedPitchClasses];
     if (settings.inputMethod === 'voice') {
       const hints = computeOrderedChordKeyboardHintsFromMidis(currentChord.notes, completedArray);
-      const opacity = computeKeyboardHintOpacity(runState.elapsedSec, {
+      const opacity = computeKeyboardHintOpacity(elapsedIntSec, {
         hintMode,
         hintBuffActive: false,
         productionHintMode: keyboardProductionMode,
@@ -584,7 +618,7 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
     }
     const completed = currentChord.notes.filter((note) => completedPitchClasses.has(pitchClass(note)));
     const pending = currentChord.notes.filter((note) => !completedPitchClasses.has(pitchClass(note)));
-    const opacity = computeKeyboardHintOpacity(runState.elapsedSec, {
+    const opacity = computeKeyboardHintOpacity(elapsedIntSec, {
       hintMode,
       hintBuffActive: false,
       productionHintMode: keyboardProductionMode,
@@ -593,7 +627,7 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
       isGameOver: !!result,
     });
     applySurvivalVoicingHintsWithOpacity(renderer, pending, completed, opacity);
-  }, [chordLocked, completedPitchClasses, currentChord, hintMode, isPaused, keyboardProductionMode, result, runState.elapsedSec, settings.inputMethod]);
+  }, [chordLocked, completedPitchClasses, currentChord, elapsedIntSec, hintMode, isPaused, keyboardProductionMode, result, settings.inputMethod]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -638,9 +672,9 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
     const lines = stageDefinition.runDialogueScript?.lines ?? [];
     return lines.find((line) => {
       const duration = line.durationSeconds ?? 4;
-      return runState.elapsedSec >= line.atSeconds && runState.elapsedSec < line.atSeconds + duration;
+      return elapsedIntSec >= line.atSeconds && elapsedIntSec < line.atSeconds + duration;
     });
-  }, [runState.elapsedSec, stageDefinition.runDialogueScript]);
+  }, [elapsedIntSec, stageDefinition.runDialogueScript]);
 
   const currentLabel = chordLocked ? '-' : (currentChord?.displayName ?? '-');
   const nextLabel = chordLocked ? '-' : (nextChord?.displayName ?? '-');
@@ -672,7 +706,8 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
       >
         <div className="absolute inset-0 overflow-hidden">
           <CodeRunCanvas
-            state={runState}
+            ref={codeRunCanvasRef}
+            state={initialRunState}
             className="h-full w-full"
             pixelScaleMode={isMobileViewport ? 'cover' : 'fit'}
             pixelScaleFactor={mobilePixelScaleFactor}
@@ -683,14 +718,14 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
           <button
             type="button"
             onClick={onBackToSelect}
-            className="pointer-events-auto rounded-md border border-white/15 bg-black/45 px-3 py-2 text-xs font-semibold text-white backdrop-blur transition hover:bg-white/10"
+            className="pointer-events-auto rounded-md border border-white/15 bg-black/70 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/15"
           >
             {isEnglishCopy ? 'BACK' : '戻る'}
           </button>
           <button
             type="button"
             onClick={() => setIsSettingsOpen(true)}
-            className="pointer-events-auto rounded-md border border-white/15 bg-black/45 px-3 py-2 text-xs font-semibold text-white backdrop-blur transition hover:bg-white/10"
+            className="pointer-events-auto rounded-md border border-white/15 bg-black/70 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/15"
           >
             {isEnglishCopy ? 'SETTINGS' : '設定'}
           </button>
@@ -698,7 +733,7 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
             <button
               type="button"
               onClick={() => { void handleToggleFullscreen(); }}
-              className="pointer-events-auto rounded-md border border-white/15 bg-black/45 px-3 py-2 text-xs font-semibold text-white backdrop-blur transition hover:bg-white/10"
+              className="pointer-events-auto rounded-md border border-white/15 bg-black/70 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/15"
             >
               {isFullscreen
                 ? (isEnglishCopy ? 'EXIT FS' : '全画面解除')
@@ -709,7 +744,7 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
             <button
               type="button"
               onClick={onOpenFullscreenTab}
-              className="pointer-events-auto rounded-md border border-white/15 bg-black/45 px-3 py-2 text-xs font-semibold text-white backdrop-blur transition hover:bg-white/10 md:hidden"
+              className="pointer-events-auto rounded-md border border-white/15 bg-black/70 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/15 md:hidden"
             >
               {isEnglishCopy ? 'OPEN TAB' : '別タブ'}
             </button>
@@ -717,12 +752,12 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
         </div>
 
         <div className="pointer-events-none absolute right-3 top-3 z-20 flex flex-col items-end gap-1.5">
-          <div className="flex items-center gap-2 rounded-md border border-white/15 bg-black/50 px-3 py-1.5 backdrop-blur">
+          <div className="flex items-center gap-2 rounded-md border border-white/15 bg-black/70 px-3 py-1.5">
             <div className="flex gap-0.5" aria-label={isEnglishCopy ? 'HP' : 'HP'}>
               {Array.from({ length: CODE_RUN_MAX_HP }, (_, i) => (
                 <span
                   key={i}
-                  className={cn('text-sm leading-none', i < runState.player.hp ? 'text-rose-400' : 'text-white/25')}
+                  className={cn('text-sm leading-none', i < hudHp ? 'text-rose-400' : 'text-white/25')}
                   aria-hidden
                 >
                   ♥
@@ -731,12 +766,12 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
             </div>
           </div>
           {timeRemainingSec !== null && (
-            <div className="rounded-md border border-white/15 bg-black/50 px-3 py-1 text-right text-[10px] font-bold text-white/80 backdrop-blur">
+            <div className="rounded-md border border-white/15 bg-black/70 px-3 py-1 text-right text-[10px] font-bold text-white/80">
               {isEnglishCopy ? `${timeRemainingSec}s` : `残り${timeRemainingSec}秒`}
             </div>
           )}
           {hintMode && (
-            <div className="rounded-md border border-white/15 bg-black/50 px-3 py-1 text-right text-[10px] font-bold text-white/65 backdrop-blur">
+            <div className="rounded-md border border-white/15 bg-black/70 px-3 py-1 text-right text-[10px] font-bold text-white/65">
               HINT
             </div>
           )}
@@ -772,10 +807,10 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
         {dialogueText && (
           <div
             className={cn(
-              'pointer-events-none absolute z-20 max-w-[min(520px,80vw)] rounded-xl border px-4 py-3 text-sm font-semibold leading-relaxed shadow-2xl backdrop-blur',
+              'pointer-events-none absolute z-20 max-w-[min(520px,80vw)] rounded-xl border px-4 py-3 text-sm font-semibold leading-relaxed shadow-2xl',
               activeDialogue?.speaker === 'jajii'
-                ? 'left-[58%] top-[24%] border-amber-200/40 bg-amber-950/65 text-amber-50'
-                : 'left-[16%] top-[22%] border-sky-200/40 bg-sky-950/65 text-sky-50',
+                ? 'left-[58%] top-[24%] border-amber-200/40 bg-amber-950/85 text-amber-50'
+                : 'left-[16%] top-[22%] border-sky-200/40 bg-sky-950/85 text-sky-50',
             )}
           >
             {dialogueText}

@@ -105,4 +105,65 @@ describe('polyPitchWorker', () => {
       level: 95,
     });
   });
+
+  it('無音が一定時間続くと推論をスキップし、音量復帰で即座に推論を再開する', () => {
+    push.mockImplementation(() => []);
+    const sendSilent = (sequence: number, rawRmsDbfs: number) => {
+      const start = sequence * 480;
+      const samples = new Float32Array(480);
+      port.onmessage?.({
+        data: {
+          type: 'audioChunk',
+          generationId: 1,
+          sequence,
+          sourceStartSample: start,
+          sourceEndSample: start + 480,
+          sourceEndTimeSec: (start + 480) / 48_000,
+          samples,
+          rawRmsDbfs,
+          rawPeak: 0,
+          clipCount: 0,
+        },
+      });
+    };
+
+    // 40チャンク (400ms) まではホールド、それ以降の無音は推論スキップ
+    for (let i = 0; i < 50; i += 1) {
+      sendSilent(i, -90);
+    }
+    expect(push.mock.calls.length).toBeLessThan(50);
+
+    const callsBeforeWake = push.mock.calls.length;
+    sendSilent(50, -25);
+    expect(push.mock.calls.length).toBe(callsBeforeWake + 1);
+  });
+
+  it('ドロップ後の frame.t が永久ドリフトせず最新チャンク基準で計算される', () => {
+    push.mockImplementation(() => {
+      const probs = new Float32Array(88);
+      probs[64 - MIDI_PIANO_MIN] = 0.95;
+      return [{ probs, t: 0.01 }];
+    });
+    // sequence 0 (0..480) 後に 0.5秒 (24000 samples) ドロップした想定で sequence 51 を送信
+    const samples = new Float32Array(480).fill(0.1);
+    port.onmessage?.({
+      data: {
+        type: 'audioChunk',
+        generationId: 1,
+        sequence: 51,
+        sourceStartSample: 24_000,
+        sourceEndSample: 24_480,
+        sourceEndTimeSec: 24_480 / 48_000,
+        samples,
+        rawRmsDbfs: -20,
+        rawPeak: 0.1,
+        clipCount: 0,
+      },
+    });
+    const noteOn = worker.postMessage.mock.calls.find(
+      ([message]) => message.type === 'noteOn',
+    );
+    // pushedSamplesToDetector=480 (0.01s), sourceEndTimeSec=0.51s => effectiveStart=0.50s, frame.t=0.01s => 0.51s
+    expect(noteOn?.[0]?.audioContextTime).toBeCloseTo(24_480 / 48_000, 5);
+  });
 });

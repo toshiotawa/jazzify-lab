@@ -35,11 +35,15 @@ enum NoteInputPreferences {
         }
     }
 
-    /// 低音読み取り: ON で認識入力を +12 半音してから実音へ戻す
-    /// 1 または 2。PitchPlease に渡す前のチャンネル。
+    /// 1 始まりの入力チャンネル（USB オーディオインターフェースの多チャンネルにも対応）。
     static var voiceInputChannel: Int {
-        get { UserDefaults.standard.integer(forKey: voiceInputChannelKey) == 2 ? 2 : 1 }
-        set { UserDefaults.standard.set(newValue == 2 ? 2 : 1, forKey: voiceInputChannelKey) }
+        get {
+            let stored = UserDefaults.standard.integer(forKey: voiceInputChannelKey)
+            return stored >= 1 ? min(32, stored) : 1
+        }
+        set {
+            UserDefaults.standard.set(max(1, min(32, newValue)), forKey: voiceInputChannelKey)
+        }
     }
 
     static var voiceLowRegister: Bool {

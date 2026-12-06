@@ -111,7 +111,7 @@ export const drawTintedImageCopy = (
   offCtx.fillRect(0, 0, width, height);
   targetCtx.save();
   targetCtx.globalAlpha = tintAlpha;
-  targetCtx.drawImage(tintCanvas, x, y, width, height);
+  targetCtx.drawImage(tintCanvas, 0, 0, width, height, x, y, width, height);
   targetCtx.restore();
 };
 

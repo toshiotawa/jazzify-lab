@@ -1782,11 +1782,13 @@ const ChordVoicingStaff: React.FC<ChordVoicingStaffProps> = ({
     clefOverride,
     fixedActiveStaves,
   );
-  const activeStaves = effectiveFixedActiveStaves ?? (
-    (hasRestGroups || showEmptyStaff) ? ([1, 2] as const) : ([1, 2] as const).filter(staff => (
-      renderState.groups.some(group => group.notes.some(note => note.staff === staff))
-    ))
-  );
+  const activeStaves = useMemo<readonly (1 | 2)[]>(() => (
+    effectiveFixedActiveStaves ?? (
+      (hasRestGroups || showEmptyStaff) ? ([1, 2] as const) : ([1, 2] as const).filter(staff => (
+        renderState.groups.some(group => group.notes.some(note => note.staff === staff))
+      ))
+    )
+  ), [effectiveFixedActiveStaves, hasRestGroups, renderState.groups, showEmptyStaff]);
   const measureZeroNoteTotal = staffGroups.reduce((sum, group) => {
     if ((group.measureOffset ?? 0) !== 0 || group.isRest === true) {
       return sum;
@@ -1802,7 +1804,10 @@ const ChordVoicingStaff: React.FC<ChordVoicingStaffProps> = ({
     ? compactChordStaffLineRightX(writtenFifths)
     : STAFF_LINE_RIGHT_X;
   const viewBoxWidth = staffLineRightX + VIEWBOX_EDGE_PAD_X;
-  const layout = getStaffLayoutMetrics(writtenFifths, wideFirstMeasure, effectiveSingleMeasureLayout, staffLineRightX);
+  const layout = useMemo(
+    () => getStaffLayoutMetrics(writtenFifths, wideFirstMeasure, effectiveSingleMeasureLayout, staffLineRightX),
+    [effectiveSingleMeasureLayout, staffLineRightX, wideFirstMeasure, writtenFifths],
+  );
   const effectiveUnpressedNoteOpacity = hideUnpressedNotes
     ? 0
     : (unpressedNoteOpacityProp ?? 1);
@@ -1909,7 +1914,7 @@ const ChordVoicingStaff: React.FC<ChordVoicingStaffProps> = ({
           aria-busy={!clefFontsLoaded}
           aria-label={chordName ? `${chordName} battle mode staff` : 'Battle mode staff'}
           className={cn(
-            'overflow-visible drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]',
+            'overflow-visible',
             fitParentHeight ? 'h-full w-auto max-w-full' : 'h-auto w-full',
           )}
           role="img"
@@ -2025,4 +2030,4 @@ const ChordVoicingStaff: React.FC<ChordVoicingStaffProps> = ({
   );
 };
 
-export default ChordVoicingStaff;
+export default React.memo(ChordVoicingStaff);

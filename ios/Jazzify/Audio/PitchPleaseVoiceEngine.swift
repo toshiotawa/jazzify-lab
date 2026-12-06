@@ -56,7 +56,7 @@ final class PitchPleaseVoiceEngine: NSObject {
     }
 
     func start(inputChannel: Int) {
-        let channel = inputChannel == 2 ? 2 : 1
+        let channel = max(1, min(32, inputChannel))
         configuredMicSensitivity = NoteInputPreferences.micSensitivity
         VoiceSpeakerBleedCoordinator.shared.setMicSensitivity(configuredMicSensitivity)
         if isVoicePipelineReady, configuredInputChannel == channel {
@@ -161,10 +161,14 @@ final class PitchPleaseVoiceEngine: NSObject {
         )
 
         if canReuseKernel {
+            let channelChanged = configuredInputChannel != channel
             configuredInputChannel = channel
             captureGeneration &+= 1
             let sessionGen = sessionGeneration
             let captureGen = captureGeneration
+            if channelChanged {
+                stopNativeCaptureOnly()
+            }
             isNativeCaptureReady = false
             lastError = nil
             do {
@@ -276,7 +280,11 @@ final class PitchPleaseVoiceEngine: NSObject {
             )
         } catch {
             guard generation == sessionGeneration else { return }
-            lastError = "PitchPlease の配信を開始できません"
+            if let channelError = error as? PitchCaptureExternalChannelError {
+                lastError = channelError.localizedDescription
+            } else {
+                lastError = "PitchPlease の配信を開始できません"
+            }
             await tearDownWebSession(stopCapture: true)
             await stopServersIfGenerationStill(generation)
         }
@@ -422,6 +430,17 @@ final class PitchPleaseVoiceEngine: NSObject {
         stopNativeCaptureOnly()
     }
 
+    fileprivate func handleWebContentProcessTerminated(sessionGeneration generation: UInt64) {
+        guard generation == sessionGeneration, generation == mountedSessionGeneration else { return }
+        let channel = configuredInputChannel ?? NoteInputPreferences.voiceInputChannel
+        let shouldAutoRestart = isActive || isNativeCaptureReady
+        isActive = false
+        isKernelReady = false
+        keepKernelWarm = false
+        guard shouldAutoRestart else { return }
+        start(inputChannel: channel)
+    }
+
     private func notify(status: UInt8, note: UInt8, velocity: UInt8) {
         let hostTime = mach_absolute_time()
         subscriberLock.lock()
@@ -473,6 +492,10 @@ private final class VoiceWebDelegate: NSObject, WKScriptMessageHandler, WKNaviga
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
         engine?.handleNavigationFailure(error.localizedDescription, sessionGeneration: sessionGeneration)
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        engine?.handleWebContentProcessTerminated(sessionGeneration: sessionGeneration)
     }
 
     @available(iOS 15.0, *)

@@ -141,7 +141,17 @@ const EarTrainingMain: React.FC = () => {
 
   const effectiveRunMode = lessonContext ? confirmedRunMode : initialRunMode;
   const effectivePracticeMode = isPrecisionPracticeRunMode(effectiveRunMode);
-  const earMidi = useGameMidiSession('battle');
+  // 独自に useStandaloneNoteInput を持つ 6 モードでは親の earMidi を無効化し、
+  // マイク・AudioContext・PitchPlease Worker の二重起動を防ぐ。
+  const usesParentEarMidi = !loading && stage !== null && (
+    stage.mode !== 'chord_voicing'
+    && stage.mode !== 'chord_quiz'
+    && stage.mode !== 'chord_osmd'
+    && stage.mode !== 'adlib_call_response'
+    && stage.mode !== 'adlib'
+    && stage.mode !== 'phrase_pair_adlib'
+  );
+  const earMidi = useGameMidiSession('battle', { enabled: usesParentEarMidi });
 
   const handlePracticeModeRestartFromSettings = useCallback((nextPracticeMode: boolean) => {
     setConfirmedPracticeMode(nextPracticeMode);

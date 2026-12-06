@@ -83,10 +83,10 @@ const EarTrainingPrecisionLoopOsmdScore = memo(forwardRef<
                 }
               }}
               musicXmlText={xmlText}
-              activeMeasureNumber={activeMeasureNumber}
+              activeMeasureNumber={isActive ? activeMeasureNumber : 1}
               measureDurationSec={measureDurationSec}
               countInDurationSec={countInDurationSec}
-              scrollActive={scrollActive}
+              scrollActive={scrollActive && isActive}
               renderKeyValue={renderKeyValue + semitone}
               isEnglishCopy={isEnglishCopy}
               hidden={hidden}

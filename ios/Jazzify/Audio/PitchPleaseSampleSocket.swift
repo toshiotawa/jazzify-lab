@@ -2,15 +2,20 @@ import Foundation
 import Network
 
 /// ループバック WebSocket で 48kHz Float32 PCM チャンクを PitchPlease ページへ送る。
+///
+/// 5ms (240 samples) 入力を 2 チャンク分 (480 samples = 10ms / 100Hz) にまとめて送信し、
+/// WKWebView からの処理完了 ACK によるエンドツーエンド背圧でキュー滞留スパイラルを防ぐ。
 final class PitchPleaseSampleSocket: @unchecked Sendable {
     enum StartError: Error {
         case listenerFailed(String)
     }
 
-    private static let chunkSampleCount = 240
-    private static let chunkByteCount = chunkSampleCount * MemoryLayout<Float>.size
-    private static let maxQueuedMs: Double = 160
-    private static let msPerChunk: Double = Double(chunkSampleCount) / 48_000 * 1000
+    private static let inputChunkSampleCount = 240
+    private static let batchChunkCount = 2
+    private static let batchSampleCount = inputChunkSampleCount * batchChunkCount
+    private static let batchByteCount = batchSampleCount * MemoryLayout<Float>.size
+    /// WebView 未処理の最大滞留数（6 × 10ms = 60ms）。超過時は最新優先でドロップする。
+    private static let maxInFlightClientChunks = 6
 
     private let queue = DispatchQueue(label: "jazzify.pitchplease.sample-socket", qos: .userInitiated)
     private let lock = NSLock()
@@ -18,7 +23,10 @@ final class PitchPleaseSampleSocket: @unchecked Sendable {
     private var connection: NWConnection?
     private var sessionToken = ""
     private var clientAuthenticated = false
-    private var queuedChunkCount = 0
+    private var inFlightClientChunks = 0
+    /// `send()` 呼び出し元（inferenceQueue）専有の 10ms 結合バッファ。
+    private var batchBuffer = [Float](repeating: 0, count: batchSampleCount)
+    private var batchOffset = 0
 
     func start() async throws -> (port: UInt16, token: String) {
         await stop()
@@ -76,8 +84,9 @@ final class PitchPleaseSampleSocket: @unchecked Sendable {
         self.listener = listener
         sessionToken = token
         clientAuthenticated = false
-        queuedChunkCount = 0
+        inFlightClientChunks = 0
         lock.unlock()
+        batchOffset = 0
 
         return (port, token)
     }
@@ -89,7 +98,7 @@ final class PitchPleaseSampleSocket: @unchecked Sendable {
                 let activeConnection = connection
                 connection = nil
                 clientAuthenticated = false
-                queuedChunkCount = 0
+                inFlightClientChunks = 0
                 sessionToken = ""
                 let activeListener = listener
                 listener = nil
@@ -108,42 +117,68 @@ final class PitchPleaseSampleSocket: @unchecked Sendable {
         return clientAuthenticated && connection != nil
     }
 
-    /// 推論キューから呼ぶ。240 サンプル単位の Float32 バッファ。
+    /// 推論キューから呼ぶ。240 サンプル単位の Float32 バッファを 480 サンプル (10ms) へまとめて送る。
     func send(samples: UnsafePointer<Float>, count: Int) {
-        guard count == Self.chunkSampleCount else { return }
+        guard count == Self.inputChunkSampleCount else { return }
+
         lock.lock()
         let shouldSend = clientAuthenticated && connection != nil
+        let isBackpressured = inFlightClientChunks >= Self.maxInFlightClientChunks
         lock.unlock()
-        guard shouldSend else { return }
-        let payload = Data(bytes: samples, count: Self.chunkByteCount)
+        guard shouldSend else {
+            batchOffset = 0
+            return
+        }
+
+        let destOffset = batchOffset
+        batchBuffer.withUnsafeMutableBufferPointer { dst in
+            guard let base = dst.baseAddress else { return }
+            base.advanced(by: destOffset).update(from: samples, count: count)
+        }
+        batchOffset += count
+        guard batchOffset >= Self.batchSampleCount else { return }
+        batchOffset = 0
+
+        // WebView 側が詰まっているときは最新優先で破棄し、TCP/WS 受信キュー滞留を防ぐ。
+        if isBackpressured {
+            return
+        }
+
+        let payload = batchBuffer.withUnsafeBytes { raw in
+            Data(bytes: raw.baseAddress!, count: Self.batchByteCount)
+        }
         queue.async { [weak self] in
-            self?.sendLocked(payload: payload)
+            self?.sendOnSocketQueue(payload: payload)
         }
     }
 
-    private func sendLocked(payload: Data) {
-        guard clientAuthenticated, let connection else { return }
-        if Double(queuedChunkCount) * Self.msPerChunk > Self.maxQueuedMs {
+    private func sendOnSocketQueue(payload: Data) {
+        lock.lock()
+        guard clientAuthenticated, let activeConnection = connection else {
+            lock.unlock()
             return
         }
-        queuedChunkCount += 1
+        if inFlightClientChunks >= Self.maxInFlightClientChunks {
+            lock.unlock()
+            return
+        }
+        inFlightClientChunks += 1
+        lock.unlock()
+
         let metadata = NWProtocolWebSocket.Metadata(opcode: .binary)
         let context = NWConnection.ContentContext(
             identifier: "pcm",
             metadata: [metadata]
         )
-        connection.send(
+        activeConnection.send(
             content: payload,
             contentContext: context,
             isComplete: true,
             completion: .contentProcessed { [weak self] error in
                 guard let self else { return }
-                self.lock.lock()
-                self.queuedChunkCount = max(0, self.queuedChunkCount - 1)
-                self.lock.unlock()
                 if error != nil {
-                    connection.cancel()
-                    self.closeActiveConnection(connection)
+                    activeConnection.cancel()
+                    self.closeActiveConnection(activeConnection)
                 }
             }
         )
@@ -160,7 +195,7 @@ final class PitchPleaseSampleSocket: @unchecked Sendable {
             }
             self.connection = connection
             self.clientAuthenticated = false
-            self.queuedChunkCount = 0
+            self.inFlightClientChunks = 0
             self.lock.unlock()
 
             connection.stateUpdateHandler = { [weak self, weak connection] state in
@@ -195,6 +230,7 @@ final class PitchPleaseSampleSocket: @unchecked Sendable {
 
             self.lock.lock()
             self.clientAuthenticated = true
+            self.inFlightClientChunks = 0
             self.lock.unlock()
 
             let ok = Data("ok".utf8)
@@ -211,11 +247,22 @@ final class PitchPleaseSampleSocket: @unchecked Sendable {
     }
 
     private func drainClientMessages(connection: NWConnection) {
-        connection.receiveMessage { [weak self] _, _, _, error in
+        connection.receiveMessage { [weak self] content, context, _, error in
             guard let self else { return }
             if error != nil {
                 self.closeActiveConnection(connection)
                 return
+            }
+            if let content,
+               let metadata = context?.protocolMetadata(definition: NWProtocolWebSocket.definition) as? NWProtocolWebSocket.Metadata,
+               metadata.opcode == .text,
+               content.count == 1,
+               content[0] == UInt8(ascii: "a") {
+                self.lock.lock()
+                if self.connection === connection {
+                    self.inFlightClientChunks = max(0, self.inFlightClientChunks - 1)
+                }
+                self.lock.unlock()
             }
             self.drainClientMessages(connection: connection)
         }
@@ -226,7 +273,7 @@ final class PitchPleaseSampleSocket: @unchecked Sendable {
         if self.connection === connection {
             self.connection = nil
             self.clientAuthenticated = false
-            self.queuedChunkCount = 0
+            self.inFlightClientChunks = 0
         }
         lock.unlock()
     }

@@ -5,7 +5,7 @@
  * AudioDeviceSelector: 音声入力デバイス選択コンポーネント
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { PitchInputController } from '@/utils/PitchInputController';
 import { useGameStore } from '@/stores/gameStore';
@@ -14,6 +14,10 @@ import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
 import { useMidiDevices } from '@/hooks/useMidiDevices';
 import { isIOSWebView } from '@/utils/iosbridge';
+import {
+  getVoiceInputRuntimeStatus,
+  subscribeVoiceInputRuntimeStatus,
+} from '@/utils/pitchInput/voiceInputRuntimeStatus';
 
 export { useMidiDevices } from '@/hooks/useMidiDevices';
 
@@ -169,6 +173,7 @@ export const useAudioDevices = () => {
 
       const deviceList = await tempController.getAudioDevices({ requestPermission: options?.requestPermission });
       tempController.destroy();
+      PitchInputController.releaseCachedStream();
 
       setDevices(deviceList);
     } catch (err) {
@@ -199,8 +204,7 @@ export const useAudioDevices = () => {
     if (!navigator.mediaDevices) return;
 
     const handleDeviceChange = () => {
-      console.log('🎤 Audio device change detected');
-      refreshDevices();
+      void refreshDevices();
     };
 
     navigator.mediaDevices.addEventListener('devicechange', handleDeviceChange);
@@ -231,6 +235,11 @@ export const AudioDeviceSelector: React.FC<AudioDeviceSelectorProps> = ({
   className = ''
 }) => {
   const { devices, isRefreshing, error, isSupported, refreshDevices } = useAudioDevices();
+  const runtimeStatus = useSyncExternalStore(
+    subscribeVoiceInputRuntimeStatus,
+    getVoiceInputRuntimeStatus,
+    getVoiceInputRuntimeStatus,
+  );
   const profile = useAuthStore((s) => s.profile);
   const geoCountry = useGeoStore((s) => s.country);
   const en = shouldUseEnglishCopy({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
@@ -249,6 +258,7 @@ export const AudioDeviceSelector: React.FC<AudioDeviceSelectorProps> = ({
       if (!permissionOk) {
         return;
       }
+      PitchInputController.releaseCachedStream();
       void refreshDevices({ requestPermission: false });
     }
 
@@ -330,9 +340,9 @@ export const AudioDeviceSelector: React.FC<AudioDeviceSelectorProps> = ({
           </div>
         )}
 
-        {error && (
+        {(error || runtimeStatus.lastError) && (
           <div className="text-red-400 text-xs mt-2 p-2 bg-red-900 bg-opacity-30 rounded">
-            ❌ {error}
+            ❌ {error || runtimeStatus.lastError}
           </div>
         )}
       </div>

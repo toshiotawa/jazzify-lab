@@ -109,6 +109,8 @@ interface ApplyPlayheadDomParams {
   animating: boolean;
   /** 小節端へ向かうトランジションの予約。一時停止で取り消せるよう呼び出し側が保持する。 */
   pendingTransitionRafRef: React.MutableRefObject<number | null>;
+  /** 命令的フレーム同期時は CSS transition / 強制リフローを使わず GPU transform を直接更新する。 */
+  imperativeMode?: boolean;
 }
 
 const applyPlayheadDom = ({
@@ -120,6 +122,7 @@ const applyPlayheadDom = ({
   activeMeasureNumber,
   animating,
   pendingTransitionRafRef,
+  imperativeMode = false,
 }: ApplyPlayheadDomParams): void => {
   const progress = computeOsmdMeasurePlayheadProgress({
     phraseTimelineSec,
@@ -141,22 +144,24 @@ const applyPlayheadDom = ({
     pendingTransitionRafRef.current = null;
   }
 
-  if (!animating || inCountInPhase) {
-    playhead.style.transition = 'none';
-    playhead.style.left = `${offsetPx}px`;
+  // GPU コンポジット専用の translate3d で更新し、毎フレームの強制リフロー (offsetWidth) と
+  // 非コンポジット left 描画による巨大 SVG 再ペイントを回避する。
+  if (imperativeMode || !animating || inCountInPhase) {
+    if (playhead.style.transition !== 'none') {
+      playhead.style.transition = 'none';
+    }
+    playhead.style.transform = `translate3d(${offsetPx}px, 0, 0)`;
     return;
   }
 
   const safeMeasureDurationSec = Math.max(1e-6, measureDurationSec);
-  // 下限を 1 フレーム相当にする。100ms だと小節末で減速して見え、小節切替で飛ぶ。
   const remainingMs = Math.max(16, (1 - progress) * safeMeasureDurationSec * 1000);
   playhead.style.transition = 'none';
-  playhead.style.left = `${offsetPx}px`;
-  void playhead.offsetWidth;
+  playhead.style.transform = `translate3d(${offsetPx}px, 0, 0)`;
   pendingTransitionRafRef.current = requestAnimationFrame(() => {
     pendingTransitionRafRef.current = null;
-    playhead.style.transition = `left ${remainingMs}ms linear`;
-    playhead.style.left = `${endOffsetPx}px`;
+    playhead.style.transition = `transform ${remainingMs}ms linear`;
+    playhead.style.transform = `translate3d(${endOffsetPx}px, 0, 0)`;
   });
 };
 
@@ -326,11 +331,16 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
     }) * userZoom
     : cssScale * userZoom;
 
+  const onContentHeightFitRef = useRef(onContentHeightFit);
+  const lastHighlightLeftPxRef = useRef<number | null>(null);
+  const lastHighlightWidthPxRef = useRef<number | null>(null);
+
   cssScaleRef.current = cssScale;
   userZoomRef.current = userZoom;
   effectiveScaleRef.current = effectiveScale;
   maxMeasureNumberRef.current = maxMeasureNumber;
   layoutRef.current = layout;
+  onContentHeightFitRef.current = onContentHeightFit;
 
   const applyScoreTransform = useCallback((baseOffsetPx: number, manualOffsetPx: number): void => {
     const scoreContent = scoreContentRef.current;
@@ -347,15 +357,24 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
       return;
     }
     measureHighlightBaseLeftPxRef.current = baseLeftPx;
-    highlight.style.left = `${baseLeftPx - manualOffsetPx}px`;
+    const nextLeftPx = baseLeftPx - manualOffsetPx;
+    if (lastHighlightLeftPxRef.current !== nextLeftPx) {
+      lastHighlightLeftPxRef.current = nextLeftPx;
+      highlight.style.transform = `translate3d(${nextLeftPx}px, 0, 0)`;
+    }
   }, []);
 
   const resetManualScroll = useCallback((): void => {
+    const hadManualOffset = manualScrollOffsetPxRef.current !== 0
+      || isManualDraggingRef.current
+      || isTwoFingerTouchRef.current;
     manualScrollOffsetPxRef.current = 0;
     isManualDraggingRef.current = false;
     isTwoFingerTouchRef.current = false;
-    applyScoreTransform(scrollOffsetPxRef.current, 0);
-    applyHighlightLeftWithManual(measureHighlightBaseLeftPxRef.current, 0);
+    if (hadManualOffset) {
+      applyScoreTransform(scrollOffsetPxRef.current, 0);
+      applyHighlightLeftWithManual(measureHighlightBaseLeftPxRef.current, 0);
+    }
   }, [applyHighlightLeftWithManual, applyScoreTransform]);
 
   const applyManualScrollOffset = useCallback((manualOffsetPx: number): void => {
@@ -399,9 +418,16 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
     if (!measureHighlightNow.visible) {
       return;
     }
-    highlight.style.left = `${measureHighlightNow.leftPx - manualScrollOffsetPxRef.current}px`;
+    const nextLeftPx = measureHighlightNow.leftPx - manualScrollOffsetPxRef.current;
+    if (lastHighlightLeftPxRef.current !== nextLeftPx) {
+      lastHighlightLeftPxRef.current = nextLeftPx;
+      highlight.style.transform = `translate3d(${nextLeftPx}px, 0, 0)`;
+    }
     measureHighlightBaseLeftPxRef.current = measureHighlightNow.leftPx;
-    highlight.style.width = `${measureHighlightNow.widthPx}px`;
+    if (lastHighlightWidthPxRef.current !== measureHighlightNow.widthPx) {
+      lastHighlightWidthPxRef.current = measureHighlightNow.widthPx;
+      highlight.style.width = `${measureHighlightNow.widthPx}px`;
+    }
     applyPlayheadDom({
       playhead,
       anchorOffsets: computeOsmdPlayheadAnchorOffsetsPx({
@@ -415,8 +441,9 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
       activeMeasureNumber: params.activeMeasureNumber,
       animating: params.animating,
       pendingTransitionRafRef: playheadTransitionRafRef,
+      imperativeMode: useImperativePlayhead,
     });
-  }, [applyScoreTransform, countInDurationSec, hidden, measureDurationSec, musicXmlText, scrollActive, scrollLayout]);
+  }, [countInDurationSec, hidden, measureDurationSec, musicXmlText, scrollActive, scrollLayout, useImperativePlayhead]);
 
   useImperativeHandle(ref, () => ({
     syncPlayhead: (params: OsmdPlayheadSyncParams): void => {
@@ -729,8 +756,9 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
         if (isCurrent()) {
           setLayout(nextLayout);
         }
-        if (onContentHeightFit && measuredBeforeScale > 0) {
-          onContentHeightFit(Math.ceil(measuredBeforeScale * nextCssScale + 6));
+        const fitCallback = onContentHeightFitRef.current;
+        if (fitCallback && measuredBeforeScale > 0) {
+          fitCallback(Math.ceil(measuredBeforeScale * nextCssScale + 6));
         }
       } catch {
         if (isCurrent()) {
@@ -760,7 +788,6 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
     musicXmlText,
     mobileLandscapeOsmdShrink,
     osmdDisplayMusicXml,
-    onContentHeightFit,
   ]);
 
   useEffect(() => {
@@ -1040,23 +1067,24 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
         <div
           ref={measureHighlightRef}
           // overflow は切らない。プレイヘッドは小節末で次小節の最初の音符まで進む。
-          className="pointer-events-none absolute bottom-0 top-0 z-[9]"
+          className="pointer-events-none absolute bottom-0 left-0 top-0 z-[9] will-change-transform"
           style={{
-            left: `${measureHighlight.leftPx}px`,
+            transform: `translate3d(${measureHighlight.leftPx}px, 0, 0)`,
             width: `${measureHighlight.widthPx}px`,
           }}
           aria-hidden
         >
           <div
             ref={measurePlayheadRef}
-            className="pointer-events-none absolute bottom-0 top-0 w-0.5 bg-red-500/95"
-            style={{ left: 0 }}
+            className="pointer-events-none absolute bottom-0 left-0 top-0 w-0.5 bg-red-500/95 will-change-transform"
+            style={{ transform: 'translate3d(0, 0, 0)' }}
           />
         </div>
       )}
       <div
         ref={scoreContentRef}
-        className="absolute left-0 top-0 min-w-full origin-top-left"
+        className="absolute left-0 top-0 min-w-full origin-top-left will-change-transform"
+        style={{ contain: 'layout style' }}
       >
         <div
           ref={scoreRef}

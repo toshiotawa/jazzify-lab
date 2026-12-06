@@ -1,13 +1,17 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { cn } from '@/utils/cn';
-import { getEffectiveCanvasDpr } from '@/utils/getEffectiveCanvasDpr';
 import type { CodeRunPixelScaleMode } from '@/utils/codeRunLayout';
 import { computeCodeRunPixelScale, computeCodeRunVisibleCameraAxis } from '@/utils/codeRunLayout';
 import type { CodeRunChordNameText, CodeRunJumpFeedbackEffect, CodeRunMapSpec, CodeRunPlayer, CodeRunState, CodeRunTileKind } from './CodeRunTypes';
 
 type ImageMap = Record<string, HTMLImageElement>;
 
+export interface CodeRunCanvasHandle {
+  draw: (state: CodeRunState) => void;
+}
+
 interface CodeRunCanvasProps {
+  /** 初期マップおよび命令的 draw() 呼び出し前の描画用状態 */
   state: CodeRunState;
   className?: string;
   pixelScaleMode?: CodeRunPixelScaleMode;
@@ -39,8 +43,6 @@ const collectAssetUrls = (map: CodeRunMapSpec): string[] => {
   urls.add(tiles.flag);
   return [...urls];
 };
-
-/** コンテナに収まるピクセルアート向け表示倍率は @/utils/codeRunLayout を使用 */
 
 const applySharpCanvas = (ctx: CanvasRenderingContext2D): void => {
   ctx.imageSmoothingEnabled = false;
@@ -160,19 +162,31 @@ export const computeBackgroundLayout = (
   return { drawW, drawH, drawY: roundedDrawY, gradientTop };
 };
 
+interface CachedBgGradient {
+  topY: number;
+  viewHeight: number;
+  gradient: CanvasGradient;
+}
+
 const drawBackgroundGradient = (
   ctx: CanvasRenderingContext2D,
   gradientTop: number,
   viewWidth: number,
   viewHeight: number,
+  cacheRef: React.MutableRefObject<CachedBgGradient | null>,
 ): void => {
   const topY = Math.max(0, Math.round(gradientTop));
   if (topY >= viewHeight) return;
-  const gradient = ctx.createLinearGradient(0, topY, 0, viewHeight);
-  gradient.addColorStop(0, CODE_RUN_BG_GRADIENT_TOP);
-  gradient.addColorStop(0.45, CODE_RUN_BG_GRADIENT_MID);
-  gradient.addColorStop(1, CODE_RUN_BG_GRADIENT_BOTTOM);
-  ctx.fillStyle = gradient;
+  let cached = cacheRef.current;
+  if (!cached || cached.topY !== topY || cached.viewHeight !== viewHeight) {
+    const gradient = ctx.createLinearGradient(0, topY, 0, viewHeight);
+    gradient.addColorStop(0, CODE_RUN_BG_GRADIENT_TOP);
+    gradient.addColorStop(0.45, CODE_RUN_BG_GRADIENT_MID);
+    gradient.addColorStop(1, CODE_RUN_BG_GRADIENT_BOTTOM);
+    cached = { topY, viewHeight, gradient };
+    cacheRef.current = cached;
+  }
+  ctx.fillStyle = cached.gradient;
   ctx.fillRect(0, topY, viewWidth, viewHeight - topY);
 };
 
@@ -182,6 +196,7 @@ const drawBackground = (
   images: ImageMap,
   cameraX: number,
   cameraY: number,
+  gradientCacheRef: React.MutableRefObject<CachedBgGradient | null>,
 ): void => {
   const { map } = state;
   const bg = images[map.assets.background];
@@ -199,7 +214,7 @@ const drawBackground = (
     const drawW = Math.round(layout.drawW);
     const drawH = Math.round(layout.drawH);
     if (layout.gradientTop !== null) {
-      drawBackgroundGradient(ctx, layout.gradientTop, map.viewWidth, map.viewHeight);
+      drawBackgroundGradient(ctx, layout.gradientTop, map.viewWidth, map.viewHeight, gradientCacheRef);
     }
     const parallax = -(cameraX * 0.18) % drawW;
     for (let x = parallax - drawW; x < map.viewWidth + drawW; x += drawW) {
@@ -304,25 +319,26 @@ const drawChordNameTexts = (
   player: CodeRunPlayer,
   elapsedSec: number,
 ): void => {
+  if (texts.length === 0) return;
   const headX = player.x + player.width / 2;
   const headY = player.y - 12;
+  ctx.save();
+  ctx.font = 'bold 26px system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+  ctx.lineWidth = 3;
+  ctx.fillStyle = '#d9f2ff';
   for (const text of texts) {
     const progress = (elapsedSec - text.startedAtSec) / text.durationSec;
     if (progress < 0 || progress >= 1) continue;
     const alpha = 1 - progress;
     const offsetY = -40 * progress;
-    ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.font = 'bold 26px system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-    ctx.lineWidth = 3;
     ctx.strokeText(text.text, headX + 1.5, headY + offsetY - 1.5);
-    ctx.fillStyle = '#d9f2ff';
     ctx.fillText(text.text, headX, headY + offsetY);
-    ctx.restore();
   }
+  ctx.restore();
 };
 
 const shouldBlinkInvulnerable = (state: CodeRunState): boolean => {
@@ -331,18 +347,148 @@ const shouldBlinkInvulnerable = (state: CodeRunState): boolean => {
   return Math.floor(tick / 4) % 2 === 0;
 };
 
-const CodeRunCanvas: React.FC<CodeRunCanvasProps> = ({
+const CodeRunCanvasInner = forwardRef<CodeRunCanvasHandle, CodeRunCanvasProps>(({
   state,
   className,
   pixelScaleMode = 'fit',
   pixelScaleFactor = 1,
-}) => {
+}, ref) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
+  const gradientCacheRef = useRef<CachedBgGradient | null>(null);
+  const latestStateRef = useRef<CodeRunState>(state);
   const images = useImages(state.map);
+  const imagesRef = useRef<ImageMap>(images);
+  imagesRef.current = images;
+
+  // マップ毎の地面表面列をキャッシュし、毎フレームの全タイル走査と Set 確保を無くす。
+  const groundSurfaceCacheRef = useRef<{ map: CodeRunMapSpec; columns: Set<number> } | null>(null);
+
   const { viewWidth, viewHeight } = state.map;
   const [pixelScale, setPixelScale] = useState(1);
+  const pixelScaleRef = useRef(pixelScale);
+  pixelScaleRef.current = pixelScale;
+  const bufferScaleRef = useRef(1);
   const containerSizeRef = useRef({ width: 0, height: 0 });
+
+  const renderState = useCallback((targetState: CodeRunState): void => {
+    latestStateRef.current = targetState;
+    const ctx = ctxRef.current;
+    if (!ctx) return;
+
+    const { map } = targetState;
+    const scale = pixelScaleRef.current;
+    const bufferScale = bufferScaleRef.current;
+
+    ctx.setTransform(bufferScale, 0, 0, bufferScale, 0, 0);
+    applySharpCanvas(ctx);
+
+    // cover 表示では見切れた分だけカメラを寄せ直さないと、プレイヤーが画面外へ出てしまう。
+    const container = containerSizeRef.current;
+    const visibleWidth = scale > 0
+      ? Math.min(map.viewWidth, container.width / scale)
+      : map.viewWidth;
+    const visibleHeight = scale > 0
+      ? Math.min(map.viewHeight, container.height / scale)
+      : map.viewHeight;
+    const cameraX = computeCodeRunVisibleCameraAxis(
+      targetState.cameraX,
+      targetState.player.x + targetState.player.width / 2,
+      visibleWidth,
+      map.viewWidth,
+      map.worldWidth,
+    );
+    const cameraY = computeCodeRunVisibleCameraAxis(
+      targetState.cameraY,
+      targetState.player.y + targetState.player.height / 2,
+      visibleHeight,
+      map.viewHeight,
+      map.worldHeight,
+    );
+
+    const activeImages = imagesRef.current;
+    drawBackground(ctx, targetState, activeImages, cameraX, cameraY, gradientCacheRef);
+    ctx.save();
+    ctx.translate(-Math.round(cameraX), -Math.round(cameraY));
+
+    const tileImages = map.assets.tiles;
+    const groundSurfaceY = map.groundRow * map.tileSize;
+    let groundSurfaceCache = groundSurfaceCacheRef.current;
+    if (!groundSurfaceCache || groundSurfaceCache.map !== map) {
+      groundSurfaceCache = {
+        map,
+        columns: buildGroundSurfaceColumns(map.solids, groundSurfaceY, map.tileSize),
+      };
+      groundSurfaceCacheRef.current = groundSurfaceCache;
+    }
+    const groundSurfaceColumns = groundSurfaceCache.columns;
+
+    for (const tile of map.solids) {
+      if (tile.x + tile.width < cameraX - map.tileSize || tile.x > cameraX + map.viewWidth + map.tileSize) continue;
+      if (tile.y + tile.height < cameraY - map.tileSize || tile.y > cameraY + map.viewHeight + map.tileSize) continue;
+      const url = tileImageUrl(tileImages, tile.kind, tile, groundSurfaceY, map.tileSize, groundSurfaceColumns);
+      drawImageOrRect(
+        ctx,
+        activeImages[url],
+        tile.x,
+        tile.y,
+        tile.width,
+        tile.height,
+        tileColor[tile.kind],
+      );
+    }
+
+    for (const spike of map.spikes) {
+      if (spike.x + spike.width < cameraX - map.tileSize || spike.x > cameraX + map.viewWidth + map.tileSize) continue;
+      if (spike.y + spike.height < cameraY - map.tileSize || spike.y > cameraY + map.viewHeight + map.tileSize) continue;
+      drawImageOrRect(ctx, activeImages[tileImages.spike], spike.x, spike.y, spike.width, spike.height, '#5a6078');
+    }
+
+    const flag = activeImages[tileImages.flag];
+    const flagY = map.goalY ?? map.groundRow * map.tileSize - 84;
+    ctx.fillStyle = '#3a3048';
+    ctx.fillRect(map.goalX, flagY, 5, 84);
+    drawImageOrRect(ctx, flag, map.goalX + 3, flagY, 56, 48, '#e8a040');
+
+    const slimeFrames = map.assets.slime;
+    const enemyScale = 1.12;
+    for (const enemy of targetState.enemies) {
+      if (!enemy.alive) continue;
+      const frame = slimeFrames[Math.abs(Math.floor(enemy.anim)) % slimeFrames.length];
+      const ew = enemy.width * enemyScale;
+      const eh = enemy.height * enemyScale;
+      const ex = enemy.x - (ew - enemy.width) / 2;
+      const ey = enemy.y - (eh - enemy.height);
+      drawImageOrRect(ctx, activeImages[frame], ex, ey, ew, eh, '#7fd75a');
+    }
+
+    drawJumpFeedbackEffect(ctx, targetState.jumpFeedbackEffect, targetState.elapsedSec);
+    if (!shouldBlinkInvulnerable(targetState)) {
+      const playerFrames = map.assets.player;
+      const useHurt = targetState.player.hurtFrames > 0;
+      const playerIndex = useHurt
+        ? -1
+        : !targetState.player.onGround
+          ? Math.min(3, playerFrames.length - 1)
+          : Math.abs(targetState.player.vx) > 0.3
+            ? Math.abs(Math.floor(targetState.player.runPhase)) % Math.max(1, playerFrames.length - 1)
+            : 0;
+      const frameUrl = useHurt
+        ? map.assets.playerHurt
+        : (playerFrames[playerIndex] ?? playerFrames[0]);
+      const playerImage = activeImages[frameUrl];
+      drawPlayerSprite(ctx, playerImage, targetState.player, '#e9d7ff');
+    }
+    drawChordNameTexts(ctx, targetState.chordNameTexts, targetState.player, targetState.elapsedSec);
+
+    ctx.restore();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }, []);
+
+  useImperativeHandle(ref, () => ({
+    draw: renderState,
+  }), [renderState]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -365,121 +511,27 @@ const CodeRunCanvas: React.FC<CodeRunCanvasProps> = ({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const dpr = getEffectiveCanvasDpr();
-    canvas.width = Math.round(viewWidth * pixelScale * dpr);
-    canvas.height = Math.round(viewHeight * pixelScale * dpr);
+    // ドット絵 (imageRendering: 'pixelated') のため Retina DPR 倍率は掛けず、
+    // バッファ倍率を最大 2 に抑えて画面録画時のピクセル転送・GPU 負荷を大幅削減する。
+    const bufferScale = Math.max(1, Math.min(2, pixelScale));
+    bufferScaleRef.current = bufferScale;
+    canvas.width = Math.round(viewWidth * bufferScale);
+    canvas.height = Math.round(viewHeight * bufferScale);
     canvas.style.width = `${viewWidth * pixelScale}px`;
     canvas.style.height = `${viewHeight * pixelScale}px`;
 
-    const ctx = canvas.getContext('2d');
-    if (ctx) applySharpCanvas(ctx);
-  }, [viewWidth, viewHeight, pixelScale]);
+    const ctx = canvas.getContext('2d', { alpha: false });
+    ctxRef.current = ctx;
+    gradientCacheRef.current = null;
+    if (ctx) {
+      applySharpCanvas(ctx);
+      renderState(latestStateRef.current);
+    }
+  }, [viewWidth, viewHeight, pixelScale, renderState]);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const dpr = getEffectiveCanvasDpr();
-    const transformScale = pixelScale * dpr;
-    ctx.setTransform(transformScale, 0, 0, transformScale, 0, 0);
-    applySharpCanvas(ctx);
-    ctx.clearRect(0, 0, viewWidth, viewHeight);
-
-    const { map } = state;
-
-    // cover 表示では見切れた分だけカメラを寄せ直さないと、プレイヤーが画面外へ出てしまう。
-    const container = containerSizeRef.current;
-    const visibleWidth = pixelScale > 0
-      ? Math.min(viewWidth, container.width / pixelScale)
-      : viewWidth;
-    const visibleHeight = pixelScale > 0
-      ? Math.min(viewHeight, container.height / pixelScale)
-      : viewHeight;
-    const cameraX = computeCodeRunVisibleCameraAxis(
-      state.cameraX,
-      state.player.x + state.player.width / 2,
-      visibleWidth,
-      viewWidth,
-      map.worldWidth,
-    );
-    const cameraY = computeCodeRunVisibleCameraAxis(
-      state.cameraY,
-      state.player.y + state.player.height / 2,
-      visibleHeight,
-      viewHeight,
-      map.worldHeight,
-    );
-
-    drawBackground(ctx, state, images, cameraX, cameraY);
-    ctx.save();
-    ctx.translate(-Math.round(cameraX), -Math.round(cameraY));
-
-    const tileImages = state.map.assets.tiles;
-    const groundSurfaceY = map.groundRow * map.tileSize;
-    const groundSurfaceColumns = buildGroundSurfaceColumns(map.solids, groundSurfaceY, map.tileSize);
-    for (const tile of map.solids) {
-      if (tile.x + tile.width < cameraX - map.tileSize || tile.x > cameraX + map.viewWidth + map.tileSize) continue;
-      if (tile.y + tile.height < cameraY - map.tileSize || tile.y > cameraY + map.viewHeight + map.tileSize) continue;
-      const url = tileImageUrl(tileImages, tile.kind, tile, groundSurfaceY, map.tileSize, groundSurfaceColumns);
-      drawImageOrRect(
-        ctx,
-        images[url],
-        tile.x,
-        tile.y,
-        tile.width,
-        tile.height,
-        tileColor[tile.kind],
-      );
-    }
-
-    for (const spike of map.spikes) {
-      if (spike.x + spike.width < cameraX - map.tileSize || spike.x > cameraX + map.viewWidth + map.tileSize) continue;
-      if (spike.y + spike.height < cameraY - map.tileSize || spike.y > cameraY + map.viewHeight + map.tileSize) continue;
-      drawImageOrRect(ctx, images[tileImages.spike], spike.x, spike.y, spike.width, spike.height, '#5a6078');
-    }
-
-    const flag = images[tileImages.flag];
-    const flagY = map.goalY ?? map.groundRow * map.tileSize - 84;
-    ctx.fillStyle = '#3a3048';
-    ctx.fillRect(map.goalX, flagY, 5, 84);
-    drawImageOrRect(ctx, flag, map.goalX + 3, flagY, 56, 48, '#e8a040');
-
-    const slimeFrames = map.assets.slime;
-    const enemyScale = 1.12;
-    for (const enemy of state.enemies) {
-      if (!enemy.alive) continue;
-      const frame = slimeFrames[Math.abs(Math.floor(enemy.anim)) % slimeFrames.length];
-      const ew = enemy.width * enemyScale;
-      const eh = enemy.height * enemyScale;
-      const ex = enemy.x - (ew - enemy.width) / 2;
-      const ey = enemy.y - (eh - enemy.height);
-      drawImageOrRect(ctx, images[frame], ex, ey, ew, eh, '#7fd75a');
-    }
-
-    drawJumpFeedbackEffect(ctx, state.jumpFeedbackEffect, state.elapsedSec);
-    if (!shouldBlinkInvulnerable(state)) {
-      const playerFrames = map.assets.player;
-      const useHurt = state.player.hurtFrames > 0;
-      const playerIndex = useHurt
-        ? -1
-        : !state.player.onGround
-          ? Math.min(3, playerFrames.length - 1)
-          : Math.abs(state.player.vx) > 0.3
-            ? Math.abs(Math.floor(state.player.runPhase)) % Math.max(1, playerFrames.length - 1)
-            : 0;
-      const frameUrl = useHurt
-        ? map.assets.playerHurt
-        : (playerFrames[playerIndex] ?? playerFrames[0]);
-      const playerImage = images[frameUrl];
-      drawPlayerSprite(ctx, playerImage, state.player, '#e9d7ff');
-    }
-    drawChordNameTexts(ctx, state.chordNameTexts, state.player, state.elapsedSec);
-
-    ctx.restore();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-  }, [images, pixelScale, state, viewWidth, viewHeight]);
+    renderState(state);
+  }, [images, state, renderState]);
 
   return (
     <div
@@ -492,6 +544,10 @@ const CodeRunCanvas: React.FC<CodeRunCanvasProps> = ({
       />
     </div>
   );
-};
+});
+
+CodeRunCanvasInner.displayName = 'CodeRunCanvas';
+
+const CodeRunCanvas = React.memo(CodeRunCanvasInner);
 
 export default CodeRunCanvas;

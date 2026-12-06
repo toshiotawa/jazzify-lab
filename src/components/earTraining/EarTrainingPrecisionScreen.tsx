@@ -2001,7 +2001,7 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
 
           {!showLobby && activeLyricText ? (
             <div className="pointer-events-none absolute inset-x-0 bottom-[calc(96px+18%)] z-20 flex justify-center px-4">
-              <div className="max-w-[92%] whitespace-pre-line rounded-xl bg-slate-900/45 px-4 py-2 text-center text-base leading-relaxed text-white backdrop-blur-[2px]">
+              <div className="max-w-[92%] whitespace-pre-line rounded-xl bg-slate-900/75 px-4 py-2 text-center text-base leading-relaxed text-white">
                 {activeLyricText}
               </div>
             </div>

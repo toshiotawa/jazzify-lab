@@ -6,14 +6,21 @@ import {
 import { pitchDiagnosticRecording } from '@/utils/pitchInput/pitchDiagnosticRecording';
 import {
   capturedVoiceInputChannelCount,
-  VOICE_INPUT_CHANNEL_UNAVAILABLE,
+  capturedVoiceInputEchoCancellation,
+  capturedVoiceInputMaxChannels,
+  voiceInputChannelUnavailableMessage,
 } from '@/utils/pitchInput/polyPitchCaptureStream';
 import {
   createPolyInputLevelMeter,
   type PolyInputLevelMeter,
 } from '@/utils/pitchInput/polyInputLevelMeter';
 import { parsePolyPitchWorkerMessage } from '@/utils/pitchInput/polyPitchWorkerMessages';
-import { voiceMicrophoneConstraints } from '@/utils/pitchInput/voiceMicrophoneSupport';
+import {
+  normalizeVoiceInputChannel,
+  resolveEffectiveVoiceEchoCancellation,
+  voiceMicrophoneConstraints,
+} from '@/utils/pitchInput/voiceMicrophoneSupport';
+import { updateVoiceInputRuntimeStatus } from '@/utils/pitchInput/voiceInputRuntimeStatus';
 
 export interface PolyPitchVoiceCallbacks {
   onNoteOn: (note: number, domTimeStampMs?: number) => void;
@@ -26,11 +33,46 @@ const DIAG_FRAME_BATCH_SIZE = 16;
 const PITCH_PLEASE_START_ERROR = 'PitchPlease を開始できませんでした';
 const MICROPHONE_ERROR = 'マイクへのアクセスに失敗しました';
 const ENGINE = 'pitchplease-piano';
-const CAPTURE_WORKLET_URL = '/js/audio/pesto-capture-worklet.js?v=input-channel-2';
+const CAPTURE_WORKLET_URL = '/js/audio/pesto-capture-worklet.js?v=input-channel-3';
+// PitchPlease は 11.6ms (256@22.05kHz) ホップで推論するため 10ms (480@48kHz) 送信で十分。
+// 200Hz → 100Hz へ IPC とオブジェクト生成を半減させ、録画時のスパイク耐性 (120ms) と整合させる。
+const POLY_CAPTURE_CHUNK_SIZE = 480;
+const POLY_CAPTURE_QUEUE_LIMIT_MS = 120;
+const POLY_CAPTURE_MAX_IN_FLIGHT = 4;
 
-const resolveGetUserMediaError = (error: unknown, inputChannel: 1 | 2): string => {
-  if (inputChannel === 2 && error instanceof DOMException && error.name === 'OverconstrainedError') {
-    return VOICE_INPUT_CHANNEL_UNAVAILABLE;
+const extractConstraintName = (error: unknown): string | null => {
+  if (typeof error !== 'object' || error === null) return null;
+  if ('constraint' in error && typeof error.constraint === 'string') {
+    return error.constraint;
+  }
+  return null;
+};
+
+const isDeviceNotFoundConstraintError = (error: unknown): boolean => {
+  if (error instanceof DOMException) {
+    if (error.name === 'NotFoundError') return true;
+    if (error.name === 'OverconstrainedError') {
+      const constraint = extractConstraintName(error);
+      return constraint === 'deviceId';
+    }
+  }
+  if (typeof error === 'object' && error !== null && 'name' in error) {
+    if (error.name === 'NotFoundError') return true;
+    if (error.name === 'OverconstrainedError' && extractConstraintName(error) === 'deviceId') {
+      return true;
+    }
+  }
+  return false;
+};
+
+const resolveGetUserMediaError = (error: unknown, inputChannel: number): string => {
+  const isOverconstrained = (error instanceof DOMException && error.name === 'OverconstrainedError')
+    || (typeof error === 'object' && error !== null && 'name' in error && error.name === 'OverconstrainedError');
+  if (inputChannel > 1 && isOverconstrained) {
+    const constraint = extractConstraintName(error);
+    if (constraint === null || constraint === 'channelCount') {
+      return voiceInputChannelUnavailableMessage(inputChannel);
+    }
   }
   return MICROPHONE_ERROR;
 };
@@ -110,6 +152,38 @@ const resolveAudioContextConstructor = (): typeof AudioContext | null => {
   return null;
 };
 
+const createAudioContextForStream = async (
+  AudioContextClass: typeof AudioContext,
+  stream: MediaStream,
+): Promise<{ audioContext: AudioContext; sourceNode: MediaStreamAudioSourceNode }> => {
+  const attempt = async (options: AudioContextOptions): Promise<{
+    audioContext: AudioContext;
+    sourceNode: MediaStreamAudioSourceNode;
+  }> => {
+    const audioContext = new AudioContextClass(options);
+    try {
+      if (audioContext.state === 'suspended') {
+        await audioContext.resume();
+      }
+      const sourceNode = audioContext.createMediaStreamSource(stream);
+      sourceNode.channelCountMode = 'max';
+      sourceNode.channelInterpretation = 'discrete';
+      return { audioContext, sourceNode };
+    } catch (error) {
+      await audioContext.close().catch(() => undefined);
+      throw error;
+    }
+  };
+
+  try {
+    return await attempt({ sampleRate: 48_000, latencyHint: 'interactive' });
+  } catch {
+    // 44.1kHz / 96kHz / 192kHz 固定のオーディオインターフェースや Firefox では
+    // sampleRate: 48000 指定で createMediaStreamSource が失敗する場合があるためネイティブレートへフォールバック。
+    return attempt({ latencyHint: 'interactive' });
+  }
+};
+
 const releaseActivePolyNotes = (
   active: Uint8Array,
   onNoteOff: (midi: number) => void,
@@ -118,6 +192,29 @@ const releaseActivePolyNotes = (
     if (active[midi] === 0) continue;
     active[midi] = 0;
     onNoteOff(midi);
+  }
+};
+
+const acquireMicrophoneStream = async (
+  deviceId: string | undefined,
+  echoCancellation: boolean,
+  inputChannel: number,
+): Promise<MediaStream> => {
+  try {
+    return await navigator.mediaDevices.getUserMedia({
+      audio: voiceMicrophoneConstraints(deviceId, echoCancellation, inputChannel),
+      video: false,
+    });
+  } catch (error) {
+    // 保存済みデバイス ID（取り外したオーディオ I/F やローテーション後の古い ID）が
+    // 見つからない場合はシステム既定デバイスへフォールバックする。
+    if (deviceId && isDeviceNotFoundConstraintError(error)) {
+      return navigator.mediaDevices.getUserMedia({
+        audio: voiceMicrophoneConstraints(undefined, echoCancellation, inputChannel),
+        video: false,
+      });
+    }
+    throw error;
   }
 };
 
@@ -139,7 +236,7 @@ export class PolyPitchVoiceInput {
   private readyKernel: string | null = null;
   private readySampleRate = 0;
   private callbacks: PolyPitchVoiceCallbacks | null = null;
-  private inputChannel: 1 | 2 = 1;
+  private inputChannel = 1;
   private echoCancellation = true;
   private voiceSensitivity = 5;
   private expectedPitchClassMask = 0;
@@ -151,6 +248,7 @@ export class PolyPitchVoiceInput {
   private workerReadyRejecter: ((error: Error) => void) | null = null;
   private workerReadyTimeoutId: ReturnType<typeof globalThis.setTimeout> | null = null;
   private diagnosticUnsubscribe: (() => void) | null = null;
+  private trackedAudioTrack: MediaStreamTrack | null = null;
 
   setExpectedPitchClassMask(mask: number): void {
     this.expectedPitchClassMask = mask & 0xfff;
@@ -170,18 +268,19 @@ export class PolyPitchVoiceInput {
     callbacks: PolyPitchVoiceCallbacks,
     deviceId?: string,
     echoCancellation = true,
-    inputChannel: 1 | 2 = 1,
+    inputChannel = 1,
     voiceSensitivity = 5,
   ): Promise<boolean> {
     const sessionId = this.sessionId + 1;
     this.sessionId = sessionId;
     this.voiceSensitivity = Math.max(1, Math.min(10, Math.round(voiceSensitivity)));
+    const normalizedChannel = normalizeVoiceInputChannel(inputChannel);
     return this.enqueue(() => this.connectSession(
       sessionId,
       callbacks,
       deviceId,
       echoCancellation,
-      inputChannel,
+      normalizedChannel,
     ));
   }
 
@@ -229,16 +328,68 @@ export class PolyPitchVoiceInput {
 
   private syncDiagnosticsToWorker(): void {
     if (!this.worker) return;
-    const enabled = pitchDiagnosticRecording.hasRecording || pitchDiagnosticRecording.enabled;
+    const enabled = pitchDiagnosticRecording.enabled;
     this.worker.postMessage({ type: 'setDiagnostics', enabled });
   }
 
   private readonly onDiagnosticStateChange = (): void => {
     this.syncDiagnosticsToWorker();
-    if (!pitchDiagnosticRecording.hasRecording && !pitchDiagnosticRecording.enabled) return;
+    if (!pitchDiagnosticRecording.enabled) {
+      this.flushDiagFrameBatch();
+      this.inputLevelMeter?.dispose();
+      this.inputLevelMeter = null;
+      return;
+    }
     this.maybeRecordPolyConnect();
     if (!this.inputLevelMeter && this.stream) {
-      this.inputLevelMeter = createPolyInputLevelMeter(this.stream);
+      this.inputLevelMeter = createPolyInputLevelMeter(this.stream, this.inputChannel);
+    }
+  };
+
+  private readonly onAudioContextStateChange = (): void => {
+    const ctx = this.audioContext;
+    if (!ctx) return;
+    const state = ctx.state as string;
+    if (state === 'suspended' || state === 'interrupted') {
+      void ctx.resume().catch(() => undefined);
+    }
+  };
+
+  private readonly onTrackEnded = (): void => {
+    const message = 'マイク入力が切断されました。デバイス接続を確認してください。';
+    updateVoiceInputRuntimeStatus({ connected: false, lastError: message });
+    this.callbacks?.onError?.(message);
+    void this.disconnect();
+  };
+
+  private readonly onWorkletPortMessage = (event: MessageEvent): void => {
+    const data = event.data as {
+      type?: string;
+      channelCount?: number;
+      inputChannel?: number;
+    } | null;
+    if (!data || typeof data.type !== 'string') return;
+
+    if (data.type === 'channelInfo' && typeof data.channelCount === 'number' && data.channelCount > 0) {
+      updateVoiceInputRuntimeStatus({
+        detectedChannelCount: data.channelCount,
+        maxChannelCount: data.channelCount,
+      });
+      return;
+    }
+
+    if (data.type === 'channelUnavailable') {
+      const detected = typeof data.channelCount === 'number' ? data.channelCount : null;
+      const message = voiceInputChannelUnavailableMessage(this.inputChannel, detected);
+      updateVoiceInputRuntimeStatus({
+        connected: false,
+        detectedChannelCount: detected,
+        maxChannelCount: detected,
+        lastError: message,
+      });
+      pitchDiagnosticRecording.recordPolyConnectionFailure(message);
+      this.callbacks?.onError?.(message);
+      void this.disconnect();
     }
   };
 
@@ -308,6 +459,7 @@ export class PolyPitchVoiceInput {
   };
 
   private handleWorkerError(message: string): void {
+    updateVoiceInputRuntimeStatus({ connected: false, lastError: message });
     pitchDiagnosticRecording.record('polyError', { engine: ENGINE, message });
     this.callbacks?.onError?.(message);
     if (!this.workerStartupComplete) return;
@@ -319,14 +471,19 @@ export class PolyPitchVoiceInput {
     callbacks: PolyPitchVoiceCallbacks,
     deviceId: string | undefined,
     echoCancellation: boolean,
-    inputChannel: 1 | 2,
+    inputChannel: number,
   ): Promise<boolean> {
     await this.release();
     if (sessionId !== this.sessionId) return false;
 
+    const effectiveEchoCancellation = resolveEffectiveVoiceEchoCancellation(
+      echoCancellation,
+      inputChannel,
+    );
+
     this.activeNotes.fill(0);
     this.inputChannel = inputChannel;
-    this.echoCancellation = echoCancellation;
+    this.echoCancellation = effectiveEchoCancellation;
     this.diagFrameBatch.length = 0;
     this.diagInputDbBatch.length = 0;
     this.diagConnectRecorded = false;
@@ -338,10 +495,7 @@ export class PolyPitchVoiceInput {
     let committed = false;
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: voiceMicrophoneConstraints(deviceId, echoCancellation, inputChannel),
-        video: false,
-      });
+      const stream = await acquireMicrophoneStream(deviceId, echoCancellation, inputChannel);
       owned.stream = stream;
       owned.ownsStream = true;
       if (sessionId !== this.sessionId) {
@@ -351,10 +505,24 @@ export class PolyPitchVoiceInput {
       }
 
       const capturedChannels = capturedVoiceInputChannelCount(stream);
-      if (inputChannel === 2 && (capturedChannels === null || capturedChannels < 2)) {
+      const maxChannels = capturedVoiceInputMaxChannels(stream);
+      const actualEc = capturedVoiceInputEchoCancellation(stream);
+
+      // Firefox や一部 Safari では getSettings().channelCount が undefined (null) になるため、
+      // 数値が明確に不足している場合のみここで拒否し、null の場合は Worklet 側で実チャンネル数を検証する。
+      if (inputChannel > 1 && capturedChannels !== null && capturedChannels < inputChannel) {
+        const message = voiceInputChannelUnavailableMessage(inputChannel, capturedChannels);
         await this.abandonOwned(owned);
-        pitchDiagnosticRecording.recordPolyConnectionFailure(VOICE_INPUT_CHANNEL_UNAVAILABLE);
-        callbacks.onError?.(VOICE_INPUT_CHANNEL_UNAVAILABLE);
+        updateVoiceInputRuntimeStatus({
+          connected: false,
+          activeInputChannel: inputChannel,
+          detectedChannelCount: capturedChannels,
+          maxChannelCount: maxChannels,
+          actualEchoCancellation: actualEc,
+          lastError: message,
+        });
+        pitchDiagnosticRecording.recordPolyConnectionFailure(message);
+        callbacks.onError?.(message);
         callbacks.onConnectionChange?.(false);
         this.dropCallbacks(callbacks);
         return false;
@@ -365,13 +533,9 @@ export class PolyPitchVoiceInput {
         throw new Error('AudioContext is not supported');
       }
 
-      owned.audioContext = new AudioContextClass({
-        sampleRate: 48_000,
-        latencyHint: 'interactive',
-      });
-      if (owned.audioContext.state === 'suspended') {
-        await owned.audioContext.resume();
-      }
+      const audioGraph = await createAudioContextForStream(AudioContextClass, stream);
+      owned.audioContext = audioGraph.audioContext;
+      owned.sourceNode = audioGraph.sourceNode;
       this.cachedInputLatencySec = resolveCachedInputLatencySec(stream, owned.audioContext);
 
       owned.worker = new Worker(
@@ -390,7 +554,7 @@ export class PolyPitchVoiceInput {
       owned.workerChannel = new MessageChannel();
       owned.worker.postMessage({ type: 'connectPort' }, [owned.workerChannel.port1]);
 
-      const diagnosticsEnabled = pitchDiagnosticRecording.hasRecording || pitchDiagnosticRecording.enabled;
+      const diagnosticsEnabled = pitchDiagnosticRecording.enabled;
       owned.generationId = 1;
       this.generationId = owned.generationId;
       const readyWait = this.waitForWorkerReady();
@@ -408,6 +572,7 @@ export class PolyPitchVoiceInput {
           ? startupError.message
           : PITCH_PLEASE_START_ERROR;
         await this.abandonOwned(owned);
+        updateVoiceInputRuntimeStatus({ connected: false, lastError: message });
         pitchDiagnosticRecording.recordPolyConnectionFailure(message);
         callbacks.onError?.(message);
         callbacks.onConnectionChange?.(false);
@@ -428,9 +593,16 @@ export class PolyPitchVoiceInput {
         {
           channelCountMode: 'max',
           channelInterpretation: 'discrete',
-          processorOptions: { inputChannel: inputChannel - 1 },
+          processorOptions: {
+            inputChannel: inputChannel - 1,
+            chunkSize: POLY_CAPTURE_CHUNK_SIZE,
+            queueLimitMs: POLY_CAPTURE_QUEUE_LIMIT_MS,
+            maxInFlight: POLY_CAPTURE_MAX_IN_FLIGHT,
+            enableRecoveryCache: false,
+          },
         },
       );
+      owned.workletNode.port.onmessage = this.onWorkletPortMessage;
       owned.workletNode.port.postMessage({
         type: 'connectWorker',
         port: owned.workerChannel.port2,
@@ -443,12 +615,11 @@ export class PolyPitchVoiceInput {
       owned.silentGain = owned.audioContext.createGain();
       owned.silentGain.gain.value = 0;
       owned.silentGain.connect(owned.audioContext.destination);
-      owned.sourceNode = owned.audioContext.createMediaStreamSource(stream);
       owned.sourceNode.connect(owned.workletNode);
       owned.workletNode.connect(owned.silentGain);
 
       if (diagnosticsEnabled) {
-        owned.inputLevelMeter = createPolyInputLevelMeter(stream);
+        owned.inputLevelMeter = createPolyInputLevelMeter(stream, inputChannel);
       }
 
       this.stream = owned.stream;
@@ -462,8 +633,25 @@ export class PolyPitchVoiceInput {
       this.inputLevelMeter = owned.inputLevelMeter;
       this.generationId = owned.generationId;
       committed = true;
+
+      this.audioContext.addEventListener?.('statechange', this.onAudioContextStateChange);
+      const track = stream.getAudioTracks()[0] ?? null;
+      this.trackedAudioTrack = track;
+      track?.addEventListener?.('ended', this.onTrackEnded);
+
       this.diagnosticUnsubscribe = pitchDiagnosticRecording.subscribe(this.onDiagnosticStateChange);
       this.recordPolyConnectIfNeeded();
+      updateVoiceInputRuntimeStatus({
+        connected: true,
+        activeInputChannel: inputChannel,
+        detectedChannelCount: capturedChannels,
+        maxChannelCount: maxChannels,
+        sampleRate: typeof owned.audioContext.sampleRate === 'number'
+          ? owned.audioContext.sampleRate
+          : null,
+        actualEchoCancellation: actualEc,
+        lastError: null,
+      });
       callbacks.onConnectionChange?.(true);
       return true;
     } catch (error) {
@@ -476,6 +664,11 @@ export class PolyPitchVoiceInput {
         await this.release();
       } else {
         const message = resolveGetUserMediaError(error, inputChannel);
+        updateVoiceInputRuntimeStatus({
+          connected: false,
+          activeInputChannel: inputChannel,
+          lastError: message,
+        });
         pitchDiagnosticRecording.recordPolyConnectionFailure(message);
         callbacks.onError?.(message);
         callbacks.onConnectionChange?.(false);
@@ -494,7 +687,10 @@ export class PolyPitchVoiceInput {
     owned.workerChannel = null;
     owned.sourceNode?.disconnect?.();
     owned.sourceNode = null;
-    owned.workletNode?.disconnect();
+    if (owned.workletNode) {
+      owned.workletNode.port.onmessage = null;
+      owned.workletNode.disconnect();
+    }
     owned.workletNode = null;
     owned.silentGain?.disconnect();
     owned.silentGain = null;
@@ -522,6 +718,9 @@ export class PolyPitchVoiceInput {
     this.clearWorkerReadyWait();
     this.diagnosticUnsubscribe?.();
     this.diagnosticUnsubscribe = null;
+    this.audioContext?.removeEventListener?.('statechange', this.onAudioContextStateChange);
+    this.trackedAudioTrack?.removeEventListener?.('ended', this.onTrackEnded);
+    this.trackedAudioTrack = null;
     this.flushDiagFrameBatch();
     this.worker?.removeEventListener('message', this.onWorkerMessage);
     this.worker?.terminate();
@@ -530,7 +729,10 @@ export class PolyPitchVoiceInput {
     this.workerStartupComplete = false;
     this.sourceNode?.disconnect?.();
     this.sourceNode = null;
-    this.workletNode?.disconnect();
+    if (this.workletNode) {
+      this.workletNode.port.onmessage = null;
+      this.workletNode.disconnect();
+    }
     this.workletNode = null;
     this.silentGain?.disconnect();
     this.silentGain = null;
@@ -553,6 +755,7 @@ export class PolyPitchVoiceInput {
     this.diagConnectRecorded = false;
     this.readyKernel = null;
     this.readySampleRate = 0;
+    updateVoiceInputRuntimeStatus({ connected: false });
   }
 
   private recordPolyConnectIfNeeded(): void {
@@ -562,7 +765,7 @@ export class PolyPitchVoiceInput {
 
   private maybeRecordPolyConnect(): void {
     if (this.diagConnectRecorded) return;
-    if (!pitchDiagnosticRecording.hasRecording && !pitchDiagnosticRecording.enabled) return;
+    if (!pitchDiagnosticRecording.enabled) return;
     this.diagConnectRecorded = true;
     const scaledOnset = scalePolyOnsetForSensitivity(this.voiceSensitivity);
     pitchDiagnosticRecording.record('polyConnect', {
@@ -591,7 +794,7 @@ export class PolyPitchVoiceInput {
     if (!pitchDiagnosticRecording.enabled) return;
     this.maybeRecordPolyConnect();
     if (!this.inputLevelMeter && this.stream) {
-      this.inputLevelMeter = createPolyInputLevelMeter(this.stream);
+      this.inputLevelMeter = createPolyInputLevelMeter(this.stream, this.inputChannel);
     }
     const measuredDb = this.inputLevelMeter?.sampleInputDb() ?? inputDb;
     this.diagFrameBatch.push(levels);

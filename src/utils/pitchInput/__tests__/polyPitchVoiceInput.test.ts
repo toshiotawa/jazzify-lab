@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { pitchDiagnosticRecording } from '@/utils/pitchInput/pitchDiagnosticRecording';
 import { PolyPitchVoiceInput } from '@/utils/pitchInput/polyPitchVoiceInput';
+import {
+  getVoiceInputRuntimeStatus,
+  resetVoiceInputRuntimeStatus,
+} from '@/utils/pitchInput/voiceInputRuntimeStatus';
 
 const createStream = (channelCount?: number) => {
   const stop = vi.fn();
@@ -23,6 +27,11 @@ describe('PolyPitchVoiceInput', () => {
   const postMessage = vi.fn();
   const createWorklet = vi.fn();
   let workerTarget: EventTarget;
+  let lastWorkletPort: {
+    postMessage: ReturnType<typeof vi.fn>;
+    close: ReturnType<typeof vi.fn>;
+    onmessage: ((event: MessageEvent) => void) | null;
+  } | null = null;
   let failWorkerInit = false;
 
   const callbacks = () => ({
@@ -39,7 +48,9 @@ describe('PolyPitchVoiceInput', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     failWorkerInit = false;
+    lastWorkletPort = null;
     pendingMics.length = 0;
+    resetVoiceInputRuntimeStatus();
     pitchDiagnosticRecording.stop();
     pitchDiagnosticRecording.clearLastPolyConnectionError();
     getUserMedia.mockImplementation(() => new Promise((resolve) => {
@@ -73,11 +84,16 @@ describe('PolyPitchVoiceInput', () => {
       terminate() {}
     });
     vi.stubGlobal('AudioWorkletNode', class extends EventTarget {
+      port = {
+        postMessage: vi.fn(),
+        close: vi.fn(),
+        onmessage: null as ((event: MessageEvent) => void) | null,
+      };
       constructor(...args: unknown[]) {
         super();
         createWorklet(...args);
+        lastWorkletPort = this.port;
       }
-      port = { postMessage: vi.fn(), close: vi.fn() };
       connect() {}
       disconnect() {}
     });
@@ -138,7 +154,7 @@ describe('PolyPitchVoiceInput', () => {
     await input.disconnect();
   });
 
-  it('入力2では 2 チャンネルを exact で要求し、不足時は接続しない', async () => {
+  it('入力2では echoCancellation: false と channelCount: { min: 2 } で要求し、不足時は接続しない', async () => {
     const input = new PolyPitchVoiceInput();
     const hooks = callbacks();
     const pending = input.connect(hooks, undefined, true, 2);
@@ -146,12 +162,77 @@ describe('PolyPitchVoiceInput', () => {
       expect(getUserMedia).toHaveBeenCalledTimes(1);
     });
     const audio = getUserMedia.mock.calls[0]?.[0]?.audio as MediaTrackConstraints;
-    expect(audio.channelCount).toEqual({ exact: 2 });
+    expect(audio.echoCancellation).toBe(false);
+    expect(audio.channelCount).toEqual({ min: 2 });
     pendingMics[0]?.(createStream(1).stream);
 
     await expect(pending).resolves.toBe(false);
     expect(hooks.onError).toHaveBeenCalledWith(expect.stringContaining('入力2'));
+    expect(getVoiceInputRuntimeStatus().lastError).toContain('入力2');
     expect(createWorklet).not.toHaveBeenCalled();
+  });
+
+  it('4ch オーディオインターフェースで入力3を指定でき、Worklet に 0-based index 2 を渡す', async () => {
+    const input = new PolyPitchVoiceInput();
+    const hooks = callbacks();
+    const pending = input.connect(hooks, 'iface-4ch', true, 3);
+    await vi.waitFor(() => {
+      expect(getUserMedia).toHaveBeenCalledTimes(1);
+    });
+    const audio = getUserMedia.mock.calls[0]?.[0]?.audio as MediaTrackConstraints;
+    expect(audio.echoCancellation).toBe(false);
+    expect(audio.channelCount).toEqual({ min: 3 });
+    pendingMics[0]?.(createStream(4).stream);
+    await expect(pending).resolves.toBe(true);
+    expect(createWorklet).toHaveBeenCalledWith(expect.anything(), 'pesto-capture-processor', {
+      channelCountMode: 'max',
+      channelInterpretation: 'discrete',
+      processorOptions: {
+        inputChannel: 2,
+        chunkSize: 480,
+        queueLimitMs: 120,
+        maxInFlight: 4,
+        enableRecoveryCache: false,
+      },
+    });
+    expect(getVoiceInputRuntimeStatus().detectedChannelCount).toBe(4);
+    await input.disconnect();
+  });
+
+  it('getSettings().channelCount が未返却でも接続を進め、Worklet 側でチャンネル不足を検知する', async () => {
+    const input = new PolyPitchVoiceInput();
+    const hooks = callbacks();
+    const pending = input.connect(hooks, undefined, false, 2);
+    await vi.waitFor(() => {
+      expect(getUserMedia).toHaveBeenCalledTimes(1);
+    });
+    pendingMics[0]?.(createStream(undefined).stream);
+    await expect(pending).resolves.toBe(true);
+
+    lastWorkletPort?.onmessage?.(new MessageEvent('message', {
+      data: { type: 'channelUnavailable', channelCount: 1, inputChannel: 1 },
+    }));
+    await vi.waitFor(() => {
+      expect(hooks.onError).toHaveBeenCalledWith(expect.stringContaining('入力2'));
+    });
+    expect(getVoiceInputRuntimeStatus().detectedChannelCount).toBe(1);
+  });
+
+  it('保存済み deviceId が見つからない場合は既定デバイスへフォールバックする', async () => {
+    getUserMedia.mockRejectedValueOnce(
+      Object.assign(new DOMException('device not found', 'OverconstrainedError'), { constraint: 'deviceId' }),
+    );
+    const input = new PolyPitchVoiceInput();
+    const hooks = callbacks();
+    const pending = input.connect(hooks, 'disconnected-usb-if', false, 1);
+    await vi.waitFor(() => {
+      expect(getUserMedia).toHaveBeenCalledTimes(2);
+    });
+    const fallbackAudio = getUserMedia.mock.calls[1]?.[0]?.audio as MediaTrackConstraints;
+    expect(fallbackAudio.deviceId).toBeUndefined();
+    pendingMics[0]?.(createStream(2).stream);
+    await expect(pending).resolves.toBe(true);
+    await input.disconnect();
   });
 
   it('Worker ready 後に capture Worklet を構成する', async () => {
@@ -166,7 +247,13 @@ describe('PolyPitchVoiceInput', () => {
     expect(createWorklet).toHaveBeenCalledWith(expect.anything(), 'pesto-capture-processor', {
       channelCountMode: 'max',
       channelInterpretation: 'discrete',
-      processorOptions: { inputChannel: 1 },
+      processorOptions: {
+        inputChannel: 1,
+        chunkSize: 480,
+        queueLimitMs: 120,
+        maxInFlight: 4,
+        enableRecoveryCache: false,
+      },
     });
     await input.disconnect();
   });
@@ -242,6 +329,7 @@ describe('PolyPitchVoiceInput', () => {
     expect(postMessage).toHaveBeenCalledWith({ type: 'setDiagnostics', enabled: true });
 
     pitchDiagnosticRecording.stop();
+    expect(postMessage).toHaveBeenCalledWith({ type: 'setDiagnostics', enabled: false });
     await input.disconnect();
   });
 
@@ -262,6 +350,7 @@ describe('PolyPitchVoiceInput', () => {
     expect(noteEntry?.details).toMatchObject({ midi: 64, kind: 'on', level: 88 });
 
     pitchDiagnosticRecording.stop();
+    expect(postMessage).toHaveBeenCalledWith({ type: 'setDiagnostics', enabled: false });
     await input.disconnect();
   });
 

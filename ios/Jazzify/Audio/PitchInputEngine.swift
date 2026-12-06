@@ -15,10 +15,13 @@ import UIKit
 /// 可変状態はすべて上記いずれかのスレッドに閉じ込めるか NSLock で保護しているため
 /// `@unchecked Sendable` として扱う。
 enum PitchCaptureExternalChannelError: LocalizedError {
-    case channelUnavailable
+    case channelUnavailable(requested: Int, available: Int)
 
     var errorDescription: String? {
-        "入力2を選択できません。ブラウザから2チャンネルの音声を取得できていません。"
+        switch self {
+        case .channelUnavailable(let requested, let available):
+            return "入力\(requested)を選択できません（検出チャンネル数: \(available)ch）。入力1または別の入力チャンネルを選択してください。"
+        }
     }
 }
 
@@ -168,6 +171,8 @@ final class PitchInputEngine: @unchecked Sendable {
     private var engineConfigurationChangeObserver: NSObjectProtocol?
     private var restartWorkItem: DispatchWorkItem?
     private var activeTapSampleRate: Double = 0
+    private var activeTapChannelCount: Int = 0
+    private var activeTapChannelIndex: Int = 0
     private var captureSinkNode: AVAudioSinkNode?
     private var capturePipeline: CapturePipeline?
 
@@ -459,9 +464,14 @@ final class PitchInputEngine: @unchecked Sendable {
         inputChannel: Int,
         onChunk: @escaping @Sendable (UnsafePointer<Float>, Int) -> Void
     ) async throws {
+        let desiredIndex = max(0, min(31, inputChannel - 1))
+        let needsChannelReconfigure = isRunning && activeTapChannelIndex != desiredIndex
+        if needsChannelReconfigure {
+            tearDownEngine(releaseRecordingSession: false)
+        }
         captureConsumerLock.lock()
         captureOutputMode = .pitchPleaseForward
-        captureInputChannelIndex = inputChannel == 2 ? 1 : 0
+        captureInputChannelIndex = desiredIndex
         externalChunkConsumer = onChunk
         captureConsumerLock.unlock()
         try await startCaptureCore(loadOnnxModel: false)
@@ -559,32 +569,41 @@ final class PitchInputEngine: @unchecked Sendable {
         let connectFormat: AVAudioFormat
         if inputFormat.commonFormat == .pcmFormatFloat32, !inputFormat.isInterleaved {
             connectFormat = inputFormat
-        } else if let standard = AVAudioFormat(
-            standardFormatWithSampleRate: inputFormat.sampleRate,
-            channels: inputFormat.channelCount
-        ) {
+        } else if inputFormat.channelCount <= 2,
+                  let standard = AVAudioFormat(
+                      standardFormatWithSampleRate: inputFormat.sampleRate,
+                      channels: inputFormat.channelCount
+                  ) {
             connectFormat = standard
+        } else if let discreteLayout = AVAudioChannelLayout(
+            layoutTag: kAudioChannelLayoutTag_DiscreteInOrder | inputFormat.channelCount
+        ) {
+            connectFormat = AVAudioFormat(
+                commonFormat: .pcmFormatFloat32,
+                sampleRate: inputFormat.sampleRate,
+                interleaved: false,
+                channelLayout: discreteLayout
+            )
         } else {
-            throw PitchInputEngineError.inputUnavailable
-        }
-
-        if captureInputChannelIndex > 0, connectFormat.channelCount < 2 {
-            throw PitchCaptureExternalChannelError.channelUnavailable
+            connectFormat = inputFormat
         }
 
         let tapChannelCount = Int(connectFormat.channelCount)
-        let converterInputFormat: AVAudioFormat
-        if captureInputChannelIndex > 0,
-           let monoTap = AVAudioFormat(
-               standardFormatWithSampleRate: connectFormat.sampleRate,
-               channels: 1
-           ) {
-            converterInputFormat = monoTap
-        } else {
-            converterInputFormat = connectFormat
+        if captureInputChannelIndex >= tapChannelCount {
+            throw PitchCaptureExternalChannelError.channelUnavailable(
+                requested: captureInputChannelIndex + 1,
+                available: tapChannelCount
+            )
         }
 
-        guard let outputFormat = AVAudioFormat(
+        // 全チャンネル数 (1ch〜32ch) で常に単一チャンネル抽出後に 1ch→1ch 変換する。
+        // 入力1でも 2ch+ I/F の無音チャンネル合成 (-6dB 減衰) や 3ch+ の AVAudioConverter 生成失敗を防ぐ。
+        guard let converterInputFormat = AVAudioFormat(
+            commonFormat: .pcmFormatFloat32,
+            sampleRate: connectFormat.sampleRate,
+            channels: 1,
+            interleaved: false
+        ), let outputFormat = AVAudioFormat(
             commonFormat: .pcmFormatFloat32,
             sampleRate: Self.targetSampleRate,
             channels: 1,
@@ -667,6 +686,8 @@ final class PitchInputEngine: @unchecked Sendable {
         capturePipeline = pipeline
         isRunning = true
         activeTapSampleRate = connectFormat.sampleRate
+        activeTapChannelCount = tapChannelCount
+        activeTapChannelIndex = captureChannelIndex
         VoiceSpeakerBleedCoordinator.shared.setEffectiveOutputLevel(
             EarTrainingBattleVolumePreferences.loadPhraseVolume()
         )
@@ -710,7 +731,9 @@ final class PitchInputEngine: @unchecked Sendable {
               hardwareFormat.sampleRate > 0,
               hardwareFormat.channelCount > 0,
               abs(outputFormat.sampleRate - hardwareFormat.sampleRate) < 1.0,
-              abs(activeTapSampleRate - outputFormat.sampleRate) < 1.0
+              abs(activeTapSampleRate - outputFormat.sampleRate) < 1.0,
+              activeTapChannelCount == Int(outputFormat.channelCount),
+              activeTapChannelIndex == captureInputChannelIndex
         else {
             return false
         }
@@ -817,6 +840,8 @@ final class PitchInputEngine: @unchecked Sendable {
         capturePipeline = nil
         isRunning = false
         activeTapSampleRate = 0
+        activeTapChannelCount = 0
+        activeTapChannelIndex = 0
 
         stateLock.lock()
         let heldNote = activeNote
@@ -1558,12 +1583,16 @@ private final class CapturePipeline {
            let channelBytes = bufferListPointer[sourceChannelIndex].mData {
             let channelSource = channelBytes.assumingMemoryBound(to: Float.self)
             let channelSamples = Int(bufferListPointer[sourceChannelIndex].mDataByteSize) / MemoryLayout<Float>.size
-            let monoCount = min(copyCount, channelSamples, Int(inputScratch.frameCapacity))
+            let monoCount = min(Int(frameCount), channelSamples, Int(inputScratch.frameCapacity))
             scratchDst.update(from: channelSource, count: monoCount)
             inputScratch.frameLength = AVAudioFrameCount(monoCount)
-        } else if sourceChannelIndex > 0, sourceChannelCount > 1 {
+        } else if bufferListPointer.count == 1, sourceChannelCount > 1, sourceChannelIndex < sourceChannelCount {
             let source = sourceBytes.assumingMemoryBound(to: Float.self)
-            let frames = min(copyCount / sourceChannelCount, Int(inputScratch.frameCapacity))
+            let frames = min(
+                Int(frameCount),
+                availableSamples / sourceChannelCount,
+                Int(inputScratch.frameCapacity)
+            )
             for frame in 0..<frames {
                 scratchDst[frame] = source[frame * sourceChannelCount + sourceChannelIndex]
             }

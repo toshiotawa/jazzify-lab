@@ -210,17 +210,18 @@ const drawNoteLabels = (
   }
   let x = centerX - totalWidth / 2;
   ctx.globalAlpha = alpha;
-  ctx.shadowColor = OSU_NOTE_LABEL_SHADOW;
-  ctx.shadowBlur = 3;
+  ctx.lineWidth = 3;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = OSU_NOTE_LABEL_SHADOW;
   ctx.fillStyle = OSU_NOTE_LABEL_COLOR;
   for (let i = 0; i < labels.length; i++) {
     const label = labels[i];
     const width = scratchLabelWidths[i] ?? 0;
     if (label === undefined) continue;
+    ctx.strokeText(label, x, centerY);
     ctx.fillText(label, x, centerY);
     x += width + OSU_NOTE_LABEL_GAP;
   }
-  ctx.shadowBlur = 0;
 };
 
 export const drawOsuCircles = (

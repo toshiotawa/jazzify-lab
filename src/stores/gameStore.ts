@@ -6,6 +6,7 @@ import { createWithEqualityFn } from 'zustand/traditional';
 import { devtools } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
 import { normalizeWebKeyboardDisplayMode } from '@/utils/webKeyboardDisplayRange';
+import { normalizeVoiceInputChannel } from '@/utils/pitchInput/voiceMicrophoneSupport';
 import {
   DEFAULT_NOTATION_INSTRUMENT_ID,
   NOTATION_OCTAVE_SHIFT_MAX,
@@ -126,6 +127,7 @@ const validateSettings = (
   }
 
   normalized.webKeyboardDisplayMode = normalizeWebKeyboardDisplayMode(normalized.webKeyboardDisplayMode);
+  normalized.voiceInputChannel = normalizeVoiceInputChannel(normalized.voiceInputChannel);
   return {
     valid: errors.length === 0,
     errors,

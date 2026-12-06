@@ -23,10 +23,14 @@ vi.mock('@/utils/pitchInput/polyPitchVoiceInput', () => ({
     setSensitivity = setSensitivity;
   },
 }));
-vi.mock('@/utils/pitchInput/voiceMicrophoneSupport', () => ({
-  isVoiceMicrophoneSupported: () => true,
-  voiceMicrophoneConstraints: () => ({}),
-}));
+vi.mock('@/utils/pitchInput/voiceMicrophoneSupport', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/utils/pitchInput/voiceMicrophoneSupport')>();
+  return {
+    ...actual,
+    isVoiceMicrophoneSupported: () => true,
+    voiceMicrophoneConstraints: () => ({}),
+  };
+});
 vi.mock('@/utils/MidiController', () => ({
   updateGlobalVolume: vi.fn(),
   MIDIController: class {

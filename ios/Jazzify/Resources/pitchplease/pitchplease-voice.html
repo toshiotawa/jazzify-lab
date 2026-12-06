@@ -20,6 +20,8 @@ const RELEASE = 5;
 const NEIGHBOR = 2;
 const MIN = 21;
 const MAX = 108;
+const SILENCE_MEAN_SQ_THRESHOLD = 1.58e-7; // 約 -68 dBFS
+const SILENCE_HOLD_SAMPLES = 48000 * 0.4; // 400ms
 const params = new URLSearchParams(location.search);
 const wsPort = Number(params.get('wsPort') ?? '0');
 const token = params.get('token') ?? '';
@@ -33,6 +35,8 @@ const confirm = new Int32Array(128);
 const release = new Int32Array(128);
 const sinceOn = new Int32Array(128);
 sinceOn.fill(-1);
+let activeNoteCount = 0;
+let consecutiveSilentSamples = 0;
 
 const stepFromProbs = (probs) => {
   if (!probs || probs.length < KEY_COUNT) return;
@@ -50,6 +54,7 @@ const stepFromProbs = (probs) => {
         confirm[midi] = 0;
         release[midi] = 0;
         sinceOn[midi] = -1;
+        activeNoteCount = Math.max(0, activeNoteCount - 1);
         post({ kind: 'off', midi });
       }
       continue;
@@ -77,11 +82,31 @@ const stepFromProbs = (probs) => {
     confirm[midi] = 0;
     release[midi] = 0;
     sinceOn[midi] = 0;
+    activeNoteCount += 1;
     post({ kind: 'on', midi, name: noteName(midi) });
   }
   for (let midi = MIN; midi <= MAX; midi += 1) {
     if (sinceOn[midi] >= 0) sinceOn[midi] += 1;
   }
+};
+
+const isSilentChunk = (samples) => {
+  if (activeNoteCount > 0) {
+    consecutiveSilentSamples = 0;
+    return false;
+  }
+  let sumSq = 0;
+  for (let i = 0; i < samples.length; i += 1) {
+    const v = samples[i];
+    sumSq += v * v;
+  }
+  const meanSq = sumSq / Math.max(1, samples.length);
+  if (meanSq < SILENCE_MEAN_SQ_THRESHOLD) {
+    consecutiveSilentSamples += samples.length;
+    return consecutiveSilentSamples > SILENCE_HOLD_SAMPLES;
+  }
+  consecutiveSilentSamples = 0;
+  return false;
 };
 
 try {
@@ -116,16 +141,22 @@ try {
       return;
     }
     const samples = new Float32Array(event.data);
-    let frames;
-    try {
-      frames = detector.push(samples);
-    } catch (error) {
-      post({ kind: 'error', message: String(error?.message || error) });
-      ws.close();
-      return;
+    if (!isSilentChunk(samples)) {
+      let frames;
+      try {
+        frames = detector.push(samples);
+      } catch (error) {
+        post({ kind: 'error', message: String(error?.message || error) });
+        ws.close();
+        return;
+      }
+      for (const frame of frames) {
+        stepFromProbs(frame.probs);
+      }
     }
-    for (const frame of frames) {
-      stepFromProbs(frame.probs);
+    // 処理完了 ACK を返し、ネイティブ側のエンドツーエンド背圧ウィンドウを進める。
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.send('a');
     }
   };
 } catch (error) {

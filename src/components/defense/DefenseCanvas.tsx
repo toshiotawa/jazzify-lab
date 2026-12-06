@@ -3,6 +3,7 @@
  * so no React state changes per frame.
  */
 import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import { getEffectiveCanvasDpr } from '@/utils/canvasOptimizations';
 
 import { BACKGROUND_IMAGE_URLS } from '@/game/earTraining/canvas/earTrainingBattleBackground';
 import { BATTLE_EFFECT_SPRITE_URLS } from '@/game/earTraining/canvas/earTrainingBattleImageAssets';
@@ -99,7 +100,7 @@ export const DefenseCanvas = forwardRef<DefenseCanvasHandle, DefenseCanvasProps>
     useEffect(() => {
       const canvas = canvasRef.current;
       if (!canvas) return undefined;
-      const ctx = canvas.getContext('2d');
+      const ctx = canvas.getContext('2d', { alpha: false });
       if (!ctx) return undefined;
       ctxRef.current = ctx;
 
@@ -107,7 +108,7 @@ export const DefenseCanvas = forwardRef<DefenseCanvasHandle, DefenseCanvasProps>
         const parent = canvas.parentElement;
         const width = parent?.clientWidth ?? 800;
         const height = parent?.clientHeight ?? 400;
-        const dpr = window.devicePixelRatio || 1;
+        const dpr = getEffectiveCanvasDpr();
         canvas.width = Math.floor(width * dpr);
         canvas.height = Math.floor(height * dpr);
         canvas.style.width = `${width}px`;

@@ -20,10 +20,11 @@
 
 @keyframes voicingChordNameGlow {
   0% {
-    filter: drop-shadow(0 0 6px #22c55e) drop-shadow(0 0 12px #4ade80);
+    fill: #4ade80;
+    opacity: 1;
   }
   100% {
-    filter: none;
+    opacity: 1;
   }
 }
 

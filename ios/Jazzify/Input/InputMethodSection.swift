@@ -20,6 +20,8 @@ struct InputMethodSection: View {
     @State private var monitorTimer: Timer?
     @State private var midiVolume = Double(NoteInputPreferences.midiVolume)
     @State private var micSensitivity = Double(NoteInputPreferences.micSensitivity)
+    @State private var voiceInputChannel = NoteInputPreferences.voiceInputChannel
+    @State private var availableInputChannels = AppAudioSession.shared.availableInputChannelCount
     @State private var isScreenCaptured = UIScreen.main.isCaptured
 
     var body: some View {
@@ -59,14 +61,33 @@ struct InputMethodSection: View {
                 midiVolumeControl
             } else {
                 voiceSettings
-                Picker(isEnglishCopy ? "Input channel" : "入力チャンネル", selection: Binding(
-                    get: { NoteInputPreferences.voiceInputChannel },
-                    set: { NoteInputPreferences.voiceInputChannel = $0 }
-                )) {
-                    Text(isEnglishCopy ? "Input 1" : "入力1").tag(1)
-                    Text(isEnglishCopy ? "Input 2" : "入力2").tag(2)
+                let maxSelectableChannels = max(2, availableInputChannels, voiceInputChannel)
+                Picker(isEnglishCopy ? "Input channel" : "入力チャンネル", selection: $voiceInputChannel) {
+                    ForEach(1...maxSelectableChannels, id: \.self) { ch in
+                        Text(isEnglishCopy ? "Input \(ch)" : "入力\(ch)").tag(ch)
+                    }
                 }
                 .font(.caption)
+                .onChange(of: voiceInputChannel) { newChannel in
+                    NoteInputPreferences.voiceInputChannel = newChannel
+                    Task {
+                        if NoteInputManager.shared.hasActiveSubscribers {
+                            await NoteInputManager.shared.refreshActiveInput()
+                        } else {
+                            PitchPleaseVoiceEngine.shared.start(inputChannel: newChannel)
+                        }
+                        refreshMonitor()
+                    }
+                }
+                if availableInputChannels > 1 {
+                    Text(
+                        isEnglishCopy
+                            ? "Detected input channels: \(availableInputChannels)ch"
+                            : "検出入力チャンネル数: \(availableInputChannels)ch"
+                    )
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                }
             }
 
         }
@@ -74,6 +95,7 @@ struct InputMethodSection: View {
             inputMethod = NoteInputPreferences.inputMethod
             midiVolume = Double(NoteInputPreferences.midiVolume)
             micSensitivity = Double(NoteInputPreferences.micSensitivity)
+            voiceInputChannel = NoteInputPreferences.voiceInputChannel
             permission = PitchInputEngine.microphonePermission
             isScreenCaptured = UIScreen.main.isCaptured
             refreshHeadphoneState()
@@ -259,6 +281,7 @@ struct InputMethodSection: View {
 
     private func refreshHeadphoneState() {
         hasHeadphones = AudioRouteHelper.hasHeadphoneOutput()
+        availableInputChannels = AppAudioSession.shared.availableInputChannelCount
     }
 
     @MainActor
@@ -286,7 +309,7 @@ struct InputMethodSection: View {
 
     private func startMonitorTimer() {
         stopMonitorTimer()
-        monitorTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 30.0, repeats: true) { _ in
+        monitorTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 15.0, repeats: true) { _ in
             Task { @MainActor in
                 refreshMonitor()
             }

@@ -16,10 +16,10 @@ export const applyIOSCanvasOptimizations = (ctx: CanvasRenderingContext2D): void
 };
 
 /**
- * iOS WebView では DPR を 1.5 上限としてダウンサンプリングする。
+ * Retina / 4K 環境および画面録画時の GPU フィルレート負荷を抑えるため、
+ * 全環境で Canvas バッファの DPR 上限を 1.5 に制限する。
  */
 export const getEffectiveCanvasDpr = (): number => {
   const raw = typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1;
-  if (isIOSWebView()) return Math.min(raw, 1.5);
-  return raw;
+  return Math.min(raw, 1.5);
 };

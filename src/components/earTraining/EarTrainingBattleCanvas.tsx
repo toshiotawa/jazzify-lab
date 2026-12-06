@@ -543,7 +543,7 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
       dirtyRef.current = false;
       pruneExpiredEffects(runtime, now);
 
-      const ctx = canvas.getContext('2d');
+      const ctx = canvas.getContext('2d', { alpha: false });
       if (!ctx) {
         rafRef.current = requestAnimationFrame(drawFrame);
         return;

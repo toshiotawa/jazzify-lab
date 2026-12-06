@@ -149,7 +149,7 @@ export class FantasyPIXIInstance {
     this.height = height;
     this.isWebKit = isLikelyWebKitRenderer();
     const rawDpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-    this.pixelRatio = this.isWebKit ? Math.min(rawDpr, 1.25) : rawDpr;
+    this.pixelRatio = this.isWebKit ? Math.min(rawDpr, 1.25) : Math.min(rawDpr, 1.5);
     this.defaultMonsterIcon = '';
     this.imageTexturesRef = imageTexturesRef;
     this.onMonsterDefeated = onMonsterDefeated;
@@ -568,9 +568,15 @@ export class FantasyPIXIInstance {
       
       // フラッシュ効果（ダメージ時）は削除 - バウンスアニメーションのみで表現
       
-      // 怒り時の赤みがかった色合い（太鼓多ノーツ時は filter 省略）
+      // 怒り時の赤み表現: 毎フレームの ctx.filter は Chrome Canvas2D で極めて重いため、
+      // 軽量な赤いオーラ円で表現してフレーム落ちを防ぐ。
       if (isEnraged && !heavyTaiko) {
-        ctx.filter = 'sepia(30%) saturate(150%) hue-rotate(-10deg)';
+        ctx.save();
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.24)';
+        ctx.beginPath();
+        ctx.arc(0, 0, monsterSize * 0.56, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
       
       // 非同期ロード完了後にキャッシュから画像を反映

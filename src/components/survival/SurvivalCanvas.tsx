@@ -26,7 +26,6 @@ import {
   BOSS_SPRITE_PATH,
   BOSS_DISPLAY_SIZE,
 } from './boss/SurvivalBossTypes';
-import { isIOSWebView } from '../../utils/iosbridge';
 import {
   getSurvivalDefaultSpriteForDirection,
   SURVIVAL_DEFAULT_SPRITE_PATHS,
@@ -41,31 +40,27 @@ import {
 import type { BalloonRushDrawSnapshot } from '@/components/balloonRush/balloonRushWorldDraw';
 
 /**
- * iOS WebKit では shadowBlur が極端に重い（1 回で数 ms）。
- * ボス戦の 1 フレームには 20 回以上 shadowBlur が呼ばれることがあり、
- * これだけでフレーム落ちの原因になる。
- * iOS では一律 0 に固定する。
+ * Canvas 2D の shadowBlur は Chrome / WebKit の画面録画時に極めて重く、
+ * ボス戦では 1 フレームに 20 回以上呼ばれてフレーム落ちの主因になるため、
+ * 一律 0 に固定する（iOS WebView と同一の描画パスに統一）。
  */
-const applyIOSCanvasOptimizations = (ctx: CanvasRenderingContext2D): void => {
-  if (!isIOSWebView()) return;
+const applyCanvasPerformanceOptimizations = (ctx: CanvasRenderingContext2D): void => {
   try {
     Object.defineProperty(ctx, 'shadowBlur', {
       configurable: true,
       get: () => 0,
-      set: () => { /* noop: iOS では shadowBlur 無効化 */ },
+      set: () => { /* noop */ },
     });
   } catch { /* ignore */ }
 };
 
 /**
- * iOS の Retina 画面は dpr が 2〜3 に達するため、フルスクリーン Canvas の
- * ピクセル数が 4〜9 倍に跳ね上がる。これがボス戦の描画負荷を支配するため
- * iOS WebView では 1.5 を上限としてダウンサンプリングする。
+ * Retina / 4K 環境および画面録画時のピクセル数肥大（4〜9倍）を抑えるため
+ * 全環境で 1.5 を上限とする。
  */
 const getEffectiveDpr = (): number => {
   const raw = typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1;
-  if (isIOSWebView()) return Math.min(raw, 1.5);
-  return raw;
+  return Math.min(raw, 1.5);
 };
 
 // 方向から角度を取得するヘルパー
@@ -1998,10 +1993,10 @@ const SurvivalCanvas: React.FC<SurvivalCanvasProps> = ({
     canvas.style.width = `${viewportWidth}px`;
     canvas.style.height = `${viewportHeight}px`;
 
-    // コンテキスト生成直後に iOS 向けの shadowBlur 無効化を適用
-    const ctx = canvas.getContext('2d');
+    // コンテキスト生成直後に shadowBlur 無効化と不透明コンテキストを適用
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (ctx) {
-      applyIOSCanvasOptimizations(ctx);
+      applyCanvasPerformanceOptimizations(ctx);
       ctx.imageSmoothingEnabled = false;
     }
   }, [viewportWidth, viewportHeight]);
@@ -2011,7 +2006,7 @@ const SurvivalCanvas: React.FC<SurvivalCanvasProps> = ({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
 
     const dpr = getEffectiveDpr();
@@ -2040,4 +2035,4 @@ const SurvivalCanvas: React.FC<SurvivalCanvasProps> = ({
   );
 };
 
-export default SurvivalCanvas;
+export default React.memo(SurvivalCanvas);

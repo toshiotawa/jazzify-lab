@@ -104,12 +104,18 @@ type WorkerOutbound =
   | WorkerErrorMessage
   | PolyDiagFrameMessage;
 
+const SILENCE_GATE_DBFS = -68;
+const SILENCE_HOLD_SAMPLES = Math.round(PESTO_TARGET_SAMPLE_RATE * 0.4);
+
 let audioPort: MessagePort | null = null;
 let engine: PolyPitchWorkerEngine | null = null;
 let generationId = 0;
 let expectedPitchClassMask = 0;
 let diagnosticsEnabled = false;
 let lastSourceEndSample = 0;
+let pushedSamplesToDetector = 0;
+let consecutiveSilentSamples = 0;
+let activeNoteCount = 0;
 
 const tracker = createPolyOnsetTracker();
 const levels = new Float32Array(128);
@@ -176,6 +182,7 @@ const emitPolyNotes = (audioContextTime: number): void => {
     polyThresholds,
     polyOnsetConfig,
     (midi) => {
+      activeNoteCount += 1;
       post({
         type: 'noteOn',
         note: midi,
@@ -184,6 +191,7 @@ const emitPolyNotes = (audioContextTime: number): void => {
       });
     },
     (midi) => {
+      activeNoteCount = Math.max(0, activeNoteCount - 1);
       post({
         type: 'noteOff',
         note: midi,
@@ -194,20 +202,40 @@ const emitPolyNotes = (audioContextTime: number): void => {
   );
 };
 
+const shouldSkipSilentChunk = (chunk: CapturedChunk): boolean => {
+  if (diagnosticsEnabled || activeNoteCount > 0) {
+    consecutiveSilentSamples = 0;
+    return false;
+  }
+  if (Number.isFinite(chunk.rawRmsDbfs) && chunk.rawRmsDbfs < SILENCE_GATE_DBFS) {
+    consecutiveSilentSamples += chunk.samples.length;
+    return consecutiveSilentSamples > SILENCE_HOLD_SAMPLES;
+  }
+  consecutiveSilentSamples = 0;
+  return false;
+};
+
 const processChunk = (chunk: CapturedChunk): void => {
   if (!engine) {
     recycleChunk(chunk);
     return;
   }
-  const streamStartTimeSec = chunk.sourceEndTimeSec
-    - chunk.sourceEndSample / PESTO_TARGET_SAMPLE_RATE;
+  if (shouldSkipSilentChunk(chunk)) {
+    recycleChunk(chunk);
+    return;
+  }
+  pushedSamplesToDetector += chunk.samples.length;
+  // detector の内部時刻 frame.t は実際に push された累計サンプル数ベースのため、
+  // ドロップや無音スキップ後のズレを防ぐよう pushedSamplesToDetector で基準時刻を補正する。
+  const effectiveStreamStartSec = chunk.sourceEndTimeSec
+    - pushedSamplesToDetector / PESTO_TARGET_SAMPLE_RATE;
   try {
     const frames = engine.detector.push(chunk.samples);
     for (const frame of frames) {
       fillLevelsFromPitchPleaseProbs(levels, frame.probs);
       recordDiagFrame(chunk.rawRmsDbfs);
       const frameTimeSec = typeof frame.t === 'number' && Number.isFinite(frame.t)
-        ? streamStartTimeSec + frame.t
+        ? effectiveStreamStartSec + frame.t
         : chunk.sourceEndTimeSec;
       emitPolyNotes(frameTimeSec);
     }
@@ -292,6 +320,9 @@ self.onmessage = async (event: MessageEvent<WorkerInbound>) => {
 
     if (data.type === 'setDiagnostics') {
       diagnosticsEnabled = data.enabled;
+      if (diagnosticsEnabled) {
+        consecutiveSilentSamples = 0;
+      }
       return;
     }
 
@@ -313,6 +344,9 @@ self.onmessage = async (event: MessageEvent<WorkerInbound>) => {
       resetPolyOnsetTracker(tracker);
       levels.fill(0);
       lastSourceEndSample = 0;
+      pushedSamplesToDetector = 0;
+      consecutiveSilentSamples = 0;
+      activeNoteCount = 0;
       resetChunkQueue();
       if (!engine) {
         engine = await initPolyPitchWorkerEngine(PESTO_TARGET_SAMPLE_RATE);

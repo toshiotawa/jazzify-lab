@@ -9,7 +9,8 @@ export type EnqueueResult =
   | { ok: false; reason: 'sequenceGap' | 'sampleGap' | 'queueOverflow' | 'generationMismatch' };
 
 export class PitchChunkQueue {
-  private queue: CapturedChunk[] = [];
+  private queue: Array<CapturedChunk | undefined> = [];
+  private head = 0;
   private expectedSequence = 0;
   private activeGenerationId = 0;
   private expectedSourceSample: number | null = null;
@@ -18,6 +19,7 @@ export class PitchChunkQueue {
 
   reset(generationId: number, nextSequence = 0): void {
     this.queue = [];
+    this.head = 0;
     this.expectedSequence = nextSequence;
     this.expectedSourceSample = null;
     this.activeGenerationId = generationId;
@@ -36,8 +38,8 @@ export class PitchChunkQueue {
     this.expectedSequence = chunk.sequence + 1;
     this.expectedSourceSample = chunk.sourceEndSample;
 
-    if (this.queue.length > 0) {
-      const oldest = this.queue[0];
+    const oldest = this.peekOldest();
+    if (oldest) {
       const depthMs =
         ((chunk.sourceEndSample - oldest.sourceStartSample) / PESTO_TARGET_SAMPLE_RATE) * 1000;
       if (depthMs > this.queueLimitMs) {
@@ -50,26 +52,38 @@ export class PitchChunkQueue {
   }
 
   dequeue(): CapturedChunk | null {
-    return this.queue.shift() ?? null;
+    if (this.head >= this.queue.length) return null;
+    const item = this.queue[this.head] ?? null;
+    this.queue[this.head] = undefined;
+    this.head += 1;
+    if (this.head >= this.queue.length) {
+      this.queue.length = 0;
+      this.head = 0;
+    } else if (this.head >= 32) {
+      this.queue = this.queue.slice(this.head);
+      this.head = 0;
+    }
+    return item;
   }
 
   peekOldest(): CapturedChunk | null {
-    return this.queue[0] ?? null;
+    return this.head < this.queue.length ? (this.queue[this.head] ?? null) : null;
   }
 
   depthMs(): number {
-    if (this.queue.length < 2) return 0;
-    const oldest = this.queue[0];
+    if (this.size() < 2) return 0;
+    const oldest = this.peekOldest();
     const newest = this.queue[this.queue.length - 1];
     if (!oldest || !newest) return 0;
     return ((newest.sourceEndSample - oldest.sourceStartSample) / PESTO_TARGET_SAMPLE_RATE) * 1000;
   }
 
   size(): number {
-    return this.queue.length;
+    return this.queue.length - this.head;
   }
 
   clear(): void {
     this.queue = [];
+    this.head = 0;
   }
 }

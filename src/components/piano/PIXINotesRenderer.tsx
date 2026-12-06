@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import type { ActiveNote } from '@/types';
 import { pianoKeyboardTheme } from '@/theme/pianoKeyboardTheme';
+import { getEffectiveCanvasDpr } from '@/utils/canvasOptimizations';
 import { cn } from '@/utils/cn';
 import { PianoKeyHoldCounter } from '@/utils/pianoKeyHoldCounter';
 import { mapMidiToVisibleKeyboard } from '@/utils/webKeyboardDisplayRange';
@@ -266,12 +267,12 @@ export class PIXINotesRendererInstance {
 
   constructor(canvas: HTMLCanvasElement, width: number, height: number) {
     this.canvas = canvas;
-    const context = canvas.getContext('2d');
+    const context = canvas.getContext('2d', { alpha: false });
     if (!context) {
       throw new Error('Canvas 2D context is not available');
     }
     this.ctx = context;
-    this.pixelRatio = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+    this.pixelRatio = getEffectiveCanvasDpr();
     this.width = width;
     this.height = height;
     this.settings.hitLineY = height - this.settings.pianoHeight;
@@ -416,6 +417,25 @@ export class PIXINotesRendererInstance {
     this.requestRender();
   }
 
+  private setMatchesClampedList(target: Set<number>, values: readonly number[]): boolean {
+    if (values.length === 0) return target.size === 0;
+    if (target.size === 0) return false;
+    let uniqueCount = 0;
+    for (let i = 0; i < values.length; i += 1) {
+      const clamped = this.clampMidi(values[i]);
+      if (!target.has(clamped)) return false;
+      let seenBefore = false;
+      for (let j = 0; j < i; j += 1) {
+        if (this.clampMidi(values[j]) === clamped) {
+          seenBefore = true;
+          break;
+        }
+      }
+      if (!seenBefore) uniqueCount += 1;
+    }
+    return uniqueCount === target.size;
+  }
+
   /**
    * 耳コピヴォイシング練習モード用の構成音ヒントを設定する。
    * pending = マリーゴールド、completed = 緑。判定はピッチクラスのため、
@@ -426,6 +446,16 @@ export class PIXINotesRendererInstance {
     completedMidiNotes: readonly number[],
     referenceMidiNotes: readonly number[] = [],
   ): void {
+    if (
+      this.voicingHintPendingStrongKeys.size === 0
+      && this.voicingHintPendingMediumKeys.size === 0
+      && this.voicingHintPendingSoftKeys.size === 0
+      && this.setMatchesClampedList(this.voicingHintPendingKeys, pendingMidiNotes)
+      && this.setMatchesClampedList(this.voicingHintCompletedKeys, completedMidiNotes)
+      && this.setMatchesClampedList(this.voicingHintReferenceKeys, referenceMidiNotes)
+    ) {
+      return;
+    }
     this.voicingHintPendingStrongKeys.clear();
     this.voicingHintPendingMediumKeys.clear();
     this.voicingHintPendingSoftKeys.clear();
@@ -454,6 +484,16 @@ export class PIXINotesRendererInstance {
     softMidis: readonly number[],
     completedMidiNotes: readonly number[],
   ): void {
+    if (
+      this.voicingHintPendingKeys.size === 0
+      && this.voicingHintReferenceKeys.size === 0
+      && this.setMatchesClampedList(this.voicingHintPendingStrongKeys, strongMidis)
+      && this.setMatchesClampedList(this.voicingHintPendingMediumKeys, mediumMidis)
+      && this.setMatchesClampedList(this.voicingHintPendingSoftKeys, softMidis)
+      && this.setMatchesClampedList(this.voicingHintCompletedKeys, completedMidiNotes)
+    ) {
+      return;
+    }
     this.voicingHintPendingKeys.clear();
     this.voicingHintPendingStrongKeys.clear();
     this.voicingHintPendingMediumKeys.clear();
@@ -1624,7 +1664,7 @@ export class PIXINotesRendererInstance {
   }
 }
 
-export const PIXINotesRenderer: React.FC<PIXINotesRendererProps> = ({
+export const PIXINotesRenderer: React.FC<PIXINotesRendererProps> = React.memo(({
   width,
   height,
   minMidi = MIN_MIDI,
@@ -1665,6 +1705,8 @@ export const PIXINotesRenderer: React.FC<PIXINotesRendererProps> = ({
       className={cn('block touch-none select-none', className)}
     />
   );
-};
+});
+
+PIXINotesRenderer.displayName = 'PIXINotesRenderer';
 
 export default PIXINotesRenderer;

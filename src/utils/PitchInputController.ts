@@ -163,6 +163,14 @@ export class PitchInputController {
     return PitchInputController._permissionGranted;
   }
 
+  /** デバイス列挙・権限確認後に残った一時ストリームを解放する（権限済みフラグは維持） */
+  static releaseCachedStream(): void {
+    if (PitchInputController._cachedStream) {
+      PitchInputController._cachedStream.getTracks().forEach((track) => track.stop());
+      PitchInputController._cachedStream = null;
+    }
+  }
+
   static getLatencyStats(): PitchInputLatencyStats {
     return PitchInputController._latestLatencyStats;
   }

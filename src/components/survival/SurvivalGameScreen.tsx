@@ -1189,6 +1189,9 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
   const voiceControllerRef = useRef<PolyPitchVoiceInput | null>(null);
   const pixiRendererRef = useRef<PIXINotesRendererInstance | null>(null);
   const gameAreaRef = useRef<HTMLDivElement>(null);
+  const [pianoWidth, setPianoWidth] = useState<number>(() => (
+    typeof window !== 'undefined' ? Math.max(1, window.innerWidth) : 800
+  ));
   const canvasWrapperRef = useRef<HTMLDivElement>(null);
   const survivalKeyboardScrollAnchorMidiRef = useRef<number | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -4385,7 +4388,9 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
             player: {
               ...prev.player,
               stats: { ...prev.player.stats },
-              statusEffects: [...prev.player.statusEffects],
+              statusEffects: prev.player.statusEffects.length === 0
+                ? prev.player.statusEffects
+                : [...prev.player.statusEffects],
             },
             projectiles: [...prev.projectiles],
             damageTexts: [...prev.damageTexts],
@@ -4668,7 +4673,9 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
         newState.player = {
           ...movedPlayer,
           stats: { ...movedPlayer.stats },
-          statusEffects: [...movedPlayer.statusEffects],
+          statusEffects: movedPlayer.statusEffects.length === 0
+            ? movedPlayer.statusEffects
+            : [...movedPlayer.statusEffects],
         };
 
         if (isBalloonRushMode && balloonRushStageRef.current && balloonPhysicsRef.current) {
@@ -4685,7 +4692,9 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
           newState.player = {
             ...ticked.player,
             stats: { ...ticked.player.stats },
-            statusEffects: [...ticked.player.statusEffects],
+            statusEffects: ticked.player.statusEffects.length === 0
+              ? ticked.player.statusEffects
+              : [...ticked.player.statusEffects],
           };
           newState.enemiesDefeated = ticked.enemiesDefeated;
           const jp = jajiiWorldPosRef.current;
@@ -6004,6 +6013,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
     const syncPianoSize = (): void => {
       const width = Math.max(1, el.clientWidth || window.innerWidth);
       const height = survivalPianoHeightRef.current;
+      setPianoWidth((prev) => (prev === width ? prev : width));
       renderer.resize(width, height);
       renderer.updateSettings({
         pianoHeight: height,
@@ -6431,11 +6441,8 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
   
-  // ピアノ幅（表示レンジ全体を画面幅へフィット）
-  const calculatePianoWidth = () => {
-    const rawWidth = gameAreaRef.current?.clientWidth ?? window.innerWidth;
-    return Math.max(1, rawWidth);
-  };
+  // ピアノ幅（ResizeObserver でキャッシュした幅を使用し、毎フレームの clientWidth 強制リフローを防ぐ）
+  const calculatePianoWidth = () => pianoWidth;
 
   return (
     <div
@@ -6482,7 +6489,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
             return (
               <div
                 key={notification.id}
-                className="survival-skill-notify bg-gradient-to-r from-yellow-600/90 to-amber-600/90 backdrop-blur-sm rounded-lg px-4 py-2 border border-yellow-400/50 shadow-lg animate-bounce"
+                className="survival-skill-notify bg-gradient-to-r from-yellow-600/95 to-amber-600/95 rounded-lg px-4 py-2 border border-yellow-400/50 shadow-lg animate-bounce"
                 style={{
                   transform: `translateY(${yOffset}px)`,
                 }}
@@ -6516,7 +6523,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
               top: floatingStick.baseY - 48,
             }}
           >
-            <div className="relative w-24 h-24 rounded-full border-2 border-white/40 bg-black/30 backdrop-blur-sm">
+            <div className="relative w-24 h-24 rounded-full border-2 border-white/40 bg-black/55">
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                 <div className="absolute top-1 text-white/40 text-xs">▲</div>
                 <div className="absolute bottom-1 text-white/40 text-xs">▼</div>
