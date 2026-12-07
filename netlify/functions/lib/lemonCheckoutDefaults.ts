@@ -46,11 +46,32 @@ export const resolveCheckoutDefaults = (input: ResolveCheckoutDefaultsInput): Ch
   return { country: 'US', locale: 'en' };
 };
 
+const decodeNetlifyGeoHeaderCountry = (encoded: string | undefined): string | null => {
+  if (!encoded) return null;
+  const trimmed = encoded.trim();
+  if (!trimmed) return null;
+  try {
+    const json = Buffer.from(trimmed, 'base64').toString('utf8');
+    const parsed: unknown = JSON.parse(json);
+    if (typeof parsed !== 'object' || parsed === null) return null;
+    const country = (parsed as { country?: unknown }).country;
+    if (typeof country !== 'object' || country === null) return null;
+    const code = (country as { code?: unknown }).code;
+    if (typeof code !== 'string') return null;
+    const normalized = code.trim().toUpperCase();
+    return /^[A-Z]{2}$/.test(normalized) ? normalized : null;
+  } catch {
+    return null;
+  }
+};
+
 export const readGeoCountryFromHeaders = (
   headers: Record<string, string | undefined>,
 ): string | null => {
   const raw = headers['x-country'] ?? headers['X-Country'];
-  if (!raw) return null;
-  const trimmed = raw.trim();
-  return trimmed ? trimmed.toUpperCase() : null;
+  if (raw) {
+    const trimmed = raw.trim().toUpperCase();
+    if (trimmed) return trimmed;
+  }
+  return decodeNetlifyGeoHeaderCountry(headers['x-nf-geo'] ?? headers['X-Nf-Geo']);
 };

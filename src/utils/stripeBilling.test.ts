@@ -28,6 +28,7 @@ import {
   stripeGlobalPremiumCheckoutEnabled,
   stripeLookupKeyForPlan,
   stripeProductKindForLookupKey,
+  syncUserBillingRegion,
   userHasPaidPremiumForCoaching,
   validateStripeCouponForCheckout,
 } from '../../netlify/functions/lib/stripeBilling';
@@ -119,6 +120,14 @@ describe('stripe billing helpers', () => {
       isClientJapanStripeEligible({
         country: 'JP',
         billing_currency: 'JPY',
+        preferred_locale: 'ja',
+        isEnglishCopy: true,
+      }),
+    ).toBe(true);
+    expect(
+      isClientJapanStripeEligible({
+        country: 'JP',
+        billing_currency: null,
         preferred_locale: 'ja',
         isEnglishCopy: true,
       }),
@@ -354,7 +363,7 @@ describe('stripe billing helpers', () => {
     expect(stripeProductKindForLookupKey('unknown_key')).toBeNull();
   });
 
-  it('blocks checkout when geo and profile regions disagree', () => {
+  it('blocks checkout when geo and profile regions disagree or region is tax-unsupported', () => {
     expect(
       resolveCheckoutRegionDecision(
         { country: 'JP', preferred_locale: 'en', billing_currency: 'USD' },
@@ -381,11 +390,84 @@ describe('stripe billing helpers', () => {
       japanEligible: false,
       checkoutKind: 'global_usd_managed_payments',
     });
+    // Overseas Japanese-speaking user synced to US / USD is allowed without mismatch block.
+    expect(
+      resolveCheckoutRegionDecision(
+        { country: 'US', preferred_locale: 'ja', billing_currency: 'USD' },
+        'US',
+        'premium',
+        { STRIPE_ENABLE_GLOBAL_PREMIUM_CHECKOUT: 'true' },
+      ),
+    ).toEqual({
+      action: 'allow',
+      japanEligible: false,
+      checkoutKind: 'global_usd_managed_payments',
+    });
+    // Japan resident viewing English UI synced to JP / JPY is allowed on Japan JPY checkout.
+    expect(
+      resolveCheckoutRegionDecision(
+        { country: 'JP', preferred_locale: 'en', billing_currency: 'JPY' },
+        'JP',
+        'premium',
+      ),
+    ).toEqual({
+      action: 'allow',
+      japanEligible: true,
+      checkoutKind: 'japan_jpy',
+    });
+
+    // Brazil and Argentina are blocked as tax-unsupported Managed Payments regions.
+    const brDecision = resolveCheckoutRegionDecision(
+      { country: 'BR', preferred_locale: 'en', billing_currency: 'USD' },
+      'BR',
+      'premium',
+      { STRIPE_ENABLE_GLOBAL_PREMIUM_CHECKOUT: 'true' },
+    );
+    expect(brDecision.action).toBe('block');
+    if (brDecision.action === 'block') {
+      expect(brDecision.code).toBe('unsupported_region_tax');
+    }
+
+    const arDecision = resolveCheckoutRegionDecision(
+      { country: 'AR', preferred_locale: 'en', billing_currency: 'USD' },
+      'AR',
+      'premium',
+      { STRIPE_ENABLE_GLOBAL_PREMIUM_CHECKOUT: 'true' },
+    );
+    expect(arDecision.action).toBe('block');
+    if (arDecision.action === 'block') {
+      expect(arDecision.code).toBe('unsupported_region_tax');
+    }
+
+    // Missing geo header still blocks when stored profile country is tax-unsupported.
+    const missingGeoBr = resolveCheckoutRegionDecision(
+      { country: 'BR', preferred_locale: 'en', billing_currency: 'USD' },
+      null,
+      'premium',
+      { STRIPE_ENABLE_GLOBAL_PREMIUM_CHECKOUT: 'true' },
+    );
+    expect(missingGeoBr.action).toBe('block');
+    if (missingGeoBr.action === 'block') {
+      expect(missingGeoBr.code).toBe('unsupported_region_tax');
+    }
+
+    // Stored BR profile accessing from supported US geo prompts region sync rather than hard tax block.
+    const movedFromBrToUs = resolveCheckoutRegionDecision(
+      { country: 'BR', preferred_locale: 'en', billing_currency: 'USD' },
+      'US',
+      'premium',
+      { STRIPE_ENABLE_GLOBAL_PREMIUM_CHECKOUT: 'true' },
+    );
+    expect(movedFromBrToUs.action).toBe('block');
+    if (movedFromBrToUs.action === 'block') {
+      expect(movedFromBrToUs.code).toBe('region_mismatch_use_global');
+    }
+
     expect(profileIndicatesJapanCheckout({ country: 'JP' })).toBe(true);
     expect(profileIndicatesGlobalCheckout({ preferred_locale: 'en' })).toBe(true);
   });
 
-  it('evaluates completed checkout billing and card countries', () => {
+  it('evaluates completed checkout billing and card countries including tax-unsupported regions', () => {
     expect(premiumCheckoutKindFromLookupKey('jazzify_premium_monthly_jpy')).toBe('japan_jpy');
     expect(evaluateCompletedCheckoutRegion('japan_jpy', 'US', null)).toBe(
       'region_mismatch_use_global',
@@ -394,6 +476,17 @@ describe('stripe billing helpers', () => {
       'region_mismatch_use_japan',
     );
     expect(evaluateCompletedCheckoutRegion('global_usd_managed_payments', 'US', 'US')).toBeNull();
+    expect(evaluateCompletedCheckoutRegion('global_usd_managed_payments', 'BR', 'BR')).toBe(
+      'unsupported_region_tax',
+    );
+    expect(evaluateCompletedCheckoutRegion('global_usd_managed_payments', 'AR', null)).toBe(
+      'unsupported_region_tax',
+    );
+    expect(evaluateCompletedCheckoutRegion('global_usd_managed_payments', null, 'BR')).toBe(
+      'unsupported_region_tax',
+    );
+    // Supported US billing address with a foreign card is allowed.
+    expect(evaluateCompletedCheckoutRegion('global_usd_managed_payments', 'US', 'BR')).toBeNull();
   });
 
   it('resolves premium checkout kind from Japan eligibility and the global server flag', () => {
@@ -894,6 +987,99 @@ describe('stripe billing helpers', () => {
         ],
       }),
     );
+  });
+
+  it('syncs billing region and currency to verified geo country with safety guards', async () => {
+    const writes: Array<Record<string, unknown>> = [];
+    const makeSyncSupabase = (options: {
+      profile: Record<string, unknown>;
+      subscription?: { provider: string; entitlement_state: string } | null;
+      coachingActive?: boolean;
+    }) =>
+      ({
+        from: (table: string) => {
+          const chain = {
+            select: () => chain,
+            eq: () => chain,
+            in: () => chain,
+            limit: () => chain,
+            maybeSingle: async () => {
+              if (table === 'profiles') return { data: options.profile, error: null };
+              if (table === 'subscriptions') return { data: options.subscription ?? null, error: null };
+              if (table === 'coaching_subscriptions') {
+                return { data: options.coachingActive ? { id: 1 } : null, error: null };
+              }
+              return { data: null, error: null };
+            },
+            update: (payload: Record<string, unknown>) => {
+              writes.push(payload);
+              return { eq: async () => ({ error: null }) };
+            },
+          };
+          return chain;
+        },
+      }) as unknown as SupabaseClient;
+
+    await expect(
+      syncUserBillingRegion(makeSyncSupabase({ profile: {} }), 'user-1', null),
+    ).resolves.toMatchObject({ ok: false, statusCode: 400, reason: 'geo_unavailable' });
+
+    await expect(
+      syncUserBillingRegion(
+        makeSyncSupabase({
+          profile: { country: 'US', billing_currency: 'USD' },
+          subscription: { provider: 'stripe', entitlement_state: 'active' },
+        }),
+        'user-1',
+        'JP',
+      ),
+    ).resolves.toMatchObject({ ok: false, statusCode: 409, reason: 'active_subscription_exists' });
+
+    await expect(
+      syncUserBillingRegion(
+        makeSyncSupabase({
+          profile: { country: 'JP', billing_currency: 'JPY', lemon_customer_id: 'lc_1' },
+        }),
+        'user-1',
+        'US',
+      ),
+    ).resolves.toMatchObject({
+      ok: false,
+      statusCode: 409,
+      reason: 'lemon_history_currency_locked',
+    });
+
+    await expect(
+      syncUserBillingRegion(
+        makeSyncSupabase({
+          profile: { country: 'US', billing_currency: 'USD' },
+        }),
+        'user-1',
+        'JP',
+      ),
+    ).resolves.toEqual({
+      ok: true,
+      country: 'JP',
+      billingCurrency: 'JPY',
+      checkoutSupported: true,
+    });
+    expect(writes.at(-1)).toEqual({ country: 'JP', billing_currency: 'JPY' });
+
+    await expect(
+      syncUserBillingRegion(
+        makeSyncSupabase({
+          profile: { country: 'JP', billing_currency: 'JPY' },
+        }),
+        'user-1',
+        'BR',
+      ),
+    ).resolves.toEqual({
+      ok: true,
+      country: 'BR',
+      billingCurrency: 'USD',
+      checkoutSupported: false,
+    });
+    expect(writes.at(-1)).toEqual({ country: 'BR', billing_currency: 'USD' });
   });
 });
 

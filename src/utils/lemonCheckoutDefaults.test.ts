@@ -71,4 +71,13 @@ describe('readGeoCountryFromHeaders', () => {
     expect(readGeoCountryFromHeaders({ 'X-Country': 'us' })).toBe('US');
     expect(readGeoCountryFromHeaders({})).toBeNull();
   });
+
+  it('falls back to base64-encoded x-nf-geo header when x-country is missing', () => {
+    const encoded = Buffer.from(JSON.stringify({ country: { code: 'br' } }), 'utf8').toString(
+      'base64',
+    );
+    expect(readGeoCountryFromHeaders({ 'x-nf-geo': encoded })).toBe('BR');
+    expect(readGeoCountryFromHeaders({ 'x-country': 'us', 'x-nf-geo': encoded })).toBe('US');
+    expect(readGeoCountryFromHeaders({ 'x-nf-geo': 'not-valid-base64!!!' })).toBeNull();
+  });
 });

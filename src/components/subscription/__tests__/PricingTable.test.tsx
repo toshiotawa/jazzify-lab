@@ -10,13 +10,15 @@ const mockProfile = {
   billing_currency: 'JPY' as const,
 };
 
+let mockGeoCountry: string | null = 'JP';
+
 vi.mock('@/stores/authStore', () => ({
   useAuthStore: () => ({ profile: mockProfile }),
 }));
 
 vi.mock('@/stores/geoStore', () => ({
   useGeoStore: (selector: (state: { country: string | null }) => unknown) =>
-    selector({ country: 'JP' }),
+    selector({ country: mockGeoCountry }),
 }));
 
 vi.mock('@/utils/useBillingAwareMembership', () => ({
@@ -61,10 +63,23 @@ describe('PricingTable', () => {
     expect(screen.queryByText(/34,800/)).toBeNull();
   });
 
+  afterEach(() => {
+    mockGeoCountry = 'JP';
+  });
+
   it('opens paywall modal when premium CTA is clicked', () => {
     render(<PricingTable />);
 
     fireEvent.click(screen.getByRole('button', { name: 'プレミアムを始める' }));
     expect(screen.getByTestId('web-paywall-modal')).toBeDefined();
+  });
+
+  it('disables web checkout CTA and shows regional alert in tax-unsupported countries such as Brazil', () => {
+    mockGeoCountry = 'BR';
+    render(<PricingTable />);
+
+    const cta = screen.getByRole('button', { name: 'お住まいの地域では Web 決済非対応' });
+    expect((cta as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole('alert').textContent).toContain('BR');
   });
 });

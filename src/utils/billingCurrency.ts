@@ -1,3 +1,8 @@
+import {
+  isWebCheckoutSupportedCountry,
+  normalizeIsoCountryCode,
+} from '@/utils/managedPaymentsCountries';
+
 export type BillingCurrency = 'JPY' | 'USD';
 
 const JAPAN_COUNTRY_CODES = new Set(['JP', 'JPN', 'JAPAN']);
@@ -71,8 +76,6 @@ export function shouldUseStripePremiumWebCheckout(
 }
 
 export function isJapanStripeEligible(profile: JapanStripeEligibilityInput): boolean {
-  if (profile.isEnglishCopy === true) return false;
-  if (profile.preferred_locale === 'en') return false;
   if (profile.billing_currency === 'USD') return false;
 
   const profileCountryIsJapan = isJapanCountryCode(profile.country);
@@ -81,6 +84,14 @@ export function isJapanStripeEligible(profile: JapanStripeEligibilityInput): boo
   const geoCountryIsJapan =
     profileCountryIsJapan === null ? isJapanCountryCode(profile.geoCountry) : null;
   if (geoCountryIsJapan === false) return false;
+
+  // Explicitly synced Japan + JPY accounts use JPY Stripe even when UI language is English.
+  if (profileCountryIsJapan === true && profile.billing_currency === 'JPY') {
+    return true;
+  }
+
+  if (profile.isEnglishCopy === true) return false;
+  if (profile.preferred_locale === 'en') return false;
 
   return (
     profileCountryIsJapan === true ||
@@ -98,4 +109,50 @@ export function resolveDisplayBillingCurrency(options: {
     return options.profileBillingCurrency;
   }
   return options.isEnglishCopy ? 'USD' : 'JPY';
+}
+
+export function resolveEffectiveBillingCountry(
+  geoCountry: string | null | undefined,
+  profileCountry: string | null | undefined,
+): string | null {
+  return normalizeIsoCountryCode(geoCountry) ?? normalizeIsoCountryCode(profileCountry);
+}
+
+export function isWebCheckoutBlockedByTaxRegion(
+  geoCountry: string | null | undefined,
+  profileCountry: string | null | undefined,
+): boolean {
+  const geo = normalizeIsoCountryCode(geoCountry);
+  if (geo) {
+    return !isWebCheckoutSupportedCountry(geo);
+  }
+  const profileCode = normalizeIsoCountryCode(profileCountry);
+  if (profileCode) {
+    return !isWebCheckoutSupportedCountry(profileCode);
+  }
+  return false;
+}
+
+export function hasBillingRegionMismatch(input: {
+  country?: string | null;
+  billing_currency?: string | null;
+  geoCountry?: string | null;
+}): boolean {
+  const geo = normalizeIsoCountryCode(input.geoCountry);
+  if (!geo) return false;
+
+  const expectedCurrency: BillingCurrency = geo === 'JP' ? 'JPY' : 'USD';
+  const profileCountry = normalizeIsoCountryCode(input.country);
+
+  if (profileCountry === null) return true;
+  if ((geo === 'JP') !== (profileCountry === 'JP')) return true;
+  if (input.billing_currency !== expectedCurrency) return true;
+  if (
+    profileCountry !== 'JP' &&
+    !isWebCheckoutSupportedCountry(profileCountry) &&
+    isWebCheckoutSupportedCountry(geo)
+  ) {
+    return true;
+  }
+  return false;
 }

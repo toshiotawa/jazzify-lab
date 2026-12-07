@@ -41,8 +41,10 @@ import {
 import {
   cancelPendingStripePlanChange,
   changeStripePlan,
-  claimJapanCountry,
+  fetchCheckoutRejectionForSession,
   fetchStripeBillingLink,
+  syncBillingRegion,
+  type CheckoutRegionRejectionInfo,
 } from '@/utils/stripeBillingClient';
 
 import {
@@ -64,8 +66,16 @@ import {
   nextBillingAmountFromPayload,
 } from '@/utils/billingStatusClient';
 
-import { resolveDisplayBillingCurrency } from '@/utils/billingCurrency';
-import { isJapanResidentCountry } from '@/utils/coachingAccess';
+import {
+  hasBillingRegionMismatch,
+  isWebCheckoutBlockedByTaxRegion,
+  resolveDisplayBillingCurrency,
+  resolveEffectiveBillingCountry,
+} from '@/utils/billingCurrency';
+import {
+  normalizeIsoCountryCode,
+  UNSUPPORTED_WEB_CHECKOUT_REGION_COPY,
+} from '@/utils/managedPaymentsCountries';
 
 import { useAppRouteOpen } from '@/hooks/useAppRouteOpen';
 
@@ -135,6 +145,10 @@ const AccountPage: React.FC = () => {
   const [emailOtpCode, setEmailOtpCode] = useState('');
 
   const [emailOtpVerifying, setEmailOtpVerifying] = useState(false);
+
+  const [checkoutRejection, setCheckoutRejection] = useState<CheckoutRegionRejectionInfo | null>(
+    null,
+  );
 
   const geoCountry = useGeoStore((s) => s.country);
   const geoStatus = useGeoStore((s) => s.status);
@@ -461,22 +475,32 @@ const AccountPage: React.FC = () => {
     }
   }, []);
 
-  const handleClaimJapanCountry = useCallback(async () => {
-    setBillingActionLoading('claim_japan_country');
+  const handleSyncBillingRegion = useCallback(async () => {
+    setBillingActionLoading('sync_billing_region');
     try {
-      const result = await claimJapanCountry();
+      const result = await syncBillingRegion();
       if (!result.ok) {
         pushToast(
-          result.error ??
-            (isEnglishCopy ? 'Could not save Japan as your country.' : '居住国を保存できませんでした。'),
+          (isEnglishCopy ? result.messageEn : result.messageJa) ??
+            result.error ??
+            (isEnglishCopy
+              ? 'Could not update your region and currency.'
+              : '居住国・課金通貨を更新できませんでした。'),
           'error',
         );
         return;
       }
+      setCheckoutRejection(null);
       await Promise.all([
         useAuthStore.getState().fetchProfile({ forceRefresh: true }),
         refetchBilling(),
       ]);
+      pushToast(
+        isEnglishCopy
+          ? `Updated region to ${result.country ?? ''} (${result.billingCurrency ?? ''}).`
+          : `居住国・課金通貨を ${result.country ?? ''}（${result.billingCurrency ?? ''}）に合わせました。`,
+        'success',
+      );
     } finally {
       setBillingActionLoading(null);
     }
@@ -595,10 +619,27 @@ const AccountPage: React.FC = () => {
 
   const coachingCheckoutEnabled = import.meta.env.VITE_ENABLE_STRIPE_COACHING_CHECKOUT === 'true';
 
-  const canClaimJapanCountry =
-    !profile?.country?.trim() &&
+  const normalizedGeoCountry = normalizeIsoCountryCode(geoCountry);
+  const normalizedProfileCountry = normalizeIsoCountryCode(profile?.country);
+  const effectiveBillingCountry = resolveEffectiveBillingCountry(geoCountry, profile?.country);
+  const expectedSyncCurrency = normalizedGeoCountry === 'JP' ? 'JPY' : 'USD';
+  const hasActiveCoachingSubscription = billingPayload?.coaching_subscription != null;
+  const isTaxUnsupportedRegion =
+    !isIOSWebView() &&
+    !showAppleBillingNotice &&
+    isWebCheckoutBlockedByTaxRegion(geoCountry, profile?.country);
+  const canSyncBillingRegion =
+    !isIOSWebView() &&
+    !showAppleBillingNotice &&
+    !isPremiumMember &&
+    !hasActiveCoachingSubscription &&
     geoStatus === 'success' &&
-    isJapanResidentCountry(geoCountry);
+    normalizedGeoCountry !== null &&
+    hasBillingRegionMismatch({
+      country: profile?.country ?? null,
+      billing_currency: profile?.billing_currency ?? null,
+      geoCountry,
+    });
 
   const showCoachingSection = Boolean(
     billingPayload &&
@@ -613,8 +654,6 @@ const AccountPage: React.FC = () => {
 
   /** deleteAccount と同様: profiles.rank が free かつ課金上もフリー相当のときのみ退会可 */
 
-  const hasActiveCoachingSubscription = billingPayload?.coaching_subscription != null;
-
   const canWithdrawAccount =
     (profile?.rank ?? 'free') === 'free' && !isPremiumMember && !hasActiveCoachingSubscription;
 
@@ -627,7 +666,16 @@ const AccountPage: React.FC = () => {
 
     const initialRank = profile.rank;
 
-    const hasCheckoutSession = window.location.hash.includes('session_id=');
+    const extractSessionId = (): string | null => {
+      const hashQueryIndex = window.location.hash.indexOf('?');
+      const hashQuery = hashQueryIndex >= 0 ? window.location.hash.slice(hashQueryIndex + 1) : '';
+      const fromHash = new URLSearchParams(hashQuery).get('session_id');
+      if (fromHash) return fromHash;
+      return new URLSearchParams(window.location.search).get('session_id');
+    };
+
+    const checkoutSessionId = extractSessionId();
+    const hasCheckoutSession = checkoutSessionId !== null;
 
     const refreshOnce = async () => {
       await Promise.all([
@@ -641,15 +689,25 @@ const AccountPage: React.FC = () => {
       const maxTries = 7; // 約10秒（1.5s * 6回 + 初回）
 
       for (let i = 0; i < maxTries && !cancelled; i++) {
-        await Promise.all([
+        const [, , rejection] = await Promise.all([
           useAuthStore.getState().fetchProfile({ forceRefresh: true }),
 
           refetchBilling(),
+
+          checkoutSessionId ? fetchCheckoutRejectionForSession(checkoutSessionId) : Promise.resolve(null),
         ]);
+
+        if (cancelled) break;
+
+        if (rejection) {
+          setCheckoutRejection(rejection);
+          break;
+        }
 
         const currentRank = useAuthStore.getState().profile?.rank;
 
         if (currentRank && currentRank !== initialRank) {
+          setCheckoutRejection(null);
           break;
         }
 
@@ -840,6 +898,11 @@ const AccountPage: React.FC = () => {
                               };
                             }
                           });
+
+                          await Promise.all([
+                            useAuthStore.getState().fetchProfile({ forceRefresh: true }),
+                            refetchBilling(),
+                          ]);
 
                           pushToast(
                             isEnglishCopy ? 'Language updated' : '表示言語を更新しました',
@@ -1308,11 +1371,62 @@ const AccountPage: React.FC = () => {
                     </p>
                   )}
 
+                  {checkoutRejection && (
+                    <div
+                      role="alert"
+                      className="rounded-lg border border-rose-500/45 bg-rose-950/35 p-3 text-xs text-rose-100 space-y-1.5 mt-2"
+                    >
+                      <p className="font-semibold text-rose-200">
+                        {checkoutRejection.code === 'unsupported_region_tax'
+                          ? isEnglishCopy
+                            ? 'Payment canceled: unsupported billing region'
+                            : '決済は自動キャンセルされました（対象外地域）'
+                          : isEnglishCopy
+                            ? 'Payment canceled: region mismatch'
+                            : '決済は自動キャンセルされました（地域不一致）'}
+                      </p>
+                      <p className="leading-relaxed">
+                        {checkoutRejection.code === 'unsupported_region_tax'
+                          ? isEnglishCopy
+                            ? UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageEn
+                            : UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageJa
+                          : isEnglishCopy
+                            ? 'Your billing address or card country did not match your account checkout region, so the subscription was automatically canceled.'
+                            : '請求先住所またはカード発行国がアカウントの決済地域と一致しなかったため、サブスクリプションを自動キャンセルしました。'}
+                        {checkoutRejection.refunded
+                          ? isEnglishCopy
+                            ? ' A full refund has been issued.'
+                            : ' お支払い済み金額の返金処理も完了しています。'
+                          : ''}
+                      </p>
+                    </div>
+                  )}
+
+                  {!isPremiumMember && !showAppleBillingNotice && isTaxUnsupportedRegion && (
+                    <div
+                      role="alert"
+                      className="rounded-lg border border-amber-500/45 bg-amber-950/35 p-3 text-xs text-amber-100 space-y-1 mt-2"
+                    >
+                      <p className="font-semibold text-amber-200">
+                        {isEnglishCopy
+                          ? `Web checkout unavailable (${effectiveBillingCountry ?? 'Unsupported region'})`
+                          : `Web 決済対象外地域（${effectiveBillingCountry ?? '非対応地域'}）`}
+                      </p>
+                      <p className="leading-relaxed">
+                        {isEnglishCopy
+                          ? UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageEn
+                          : UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageJa}
+                      </p>
+                    </div>
+                  )}
+
                   {!isPremiumMember && !showAppleBillingNotice && (
                     <button
                       type="button"
 
-                      className="w-full py-2.5 rounded-lg font-semibold text-sm bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black transition-all duration-200 mt-2"
+                      className="w-full py-2.5 rounded-lg font-semibold text-sm bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black transition-all duration-200 mt-2 disabled:opacity-50"
+
+                      disabled={isTaxUnsupportedRegion}
 
                       onClick={() => setShowPaywall(true)}
                     >
@@ -1448,21 +1562,35 @@ const AccountPage: React.FC = () => {
                     </div>
                   )}
 
-                  {canClaimJapanCountry && (
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-outline w-full mt-2"
-                      disabled={billingActionLoading !== null}
-                      onClick={() => void handleClaimJapanCountry()}
-                    >
-                      {billingActionLoading === 'claim_japan_country'
-                        ? isEnglishCopy
-                          ? 'Saving…'
-                          : '保存中…'
-                        : isEnglishCopy
-                          ? 'Save Japan as my country'
-                          : '居住国を日本として保存'}
-                    </button>
+                  {!isIOSWebView() && !showAppleBillingNotice && (
+                    <div className="pt-2 border-t border-slate-700/60 mt-2 space-y-1.5">
+                      <div className="flex items-center justify-between text-xs text-gray-400">
+                        <span>
+                          {isEnglishCopy ? 'Billing region / currency' : '居住国・課金通貨'}
+                        </span>
+                        <span className="text-gray-200 font-medium">
+                          {normalizedProfileCountry ?? (isEnglishCopy ? 'Unset' : '未設定')} /{' '}
+                          {billingCurrency}
+                        </span>
+                      </div>
+
+                      {canSyncBillingRegion && (
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline w-full mt-1"
+                          disabled={billingActionLoading !== null}
+                          onClick={() => void handleSyncBillingRegion()}
+                        >
+                          {billingActionLoading === 'sync_billing_region'
+                            ? isEnglishCopy
+                              ? 'Updating…'
+                              : '更新中…'
+                            : isEnglishCopy
+                              ? `Sync to current region (${normalizedGeoCountry} / ${expectedSyncCurrency})`
+                              : `現在の地域（${normalizedGeoCountry} / ${expectedSyncCurrency}）に合わせる`}
+                        </button>
+                      )}
+                    </div>
                   )}
 
                   {showCoachingSection && billingPayload && (

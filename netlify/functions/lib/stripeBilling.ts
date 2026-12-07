@@ -1,6 +1,13 @@
 import Stripe from 'stripe';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
+  isManagedPaymentsTaxSupportedCountry,
+  isWebCheckoutSupportedCountry,
+  normalizeIsoCountryCode,
+  UNSUPPORTED_WEB_CHECKOUT_REGION_COPY,
+  type ManagedPaymentsCountryEnvOverrides,
+} from '../../../src/utils/managedPaymentsCountries';
+import {
   authenticateRequest,
   billingCorsHeaders,
   ensureEnv,
@@ -495,6 +502,7 @@ export const createStripeCheckoutSessionOnStripe = async (
   stripe: Stripe,
   sessionConfig: ManagedPaymentsCheckoutSessionCreateParams,
   sessionKind: StripeCheckoutSessionKind,
+  options?: { onDiscountFallback?: () => void },
 ): Promise<Stripe.Checkout.Session> => {
   if (sessionKind === 'global_usd_managed_payments') {
     try {
@@ -511,6 +519,7 @@ export const createStripeCheckoutSessionOnStripe = async (
         };
         delete fallbackConfig.discounts;
         delete fallbackConfig.allow_promotion_codes;
+        options?.onDiscountFallback?.();
         return stripe.checkout.sessions.create(fallbackConfig, {
           apiVersion: STRIPE_MANAGED_PAYMENTS_API_VERSION,
         });
@@ -568,7 +577,6 @@ export interface JapanStripeEligibilityInput {
 }
 
 export const isJapanStripeEligible = (profile: JapanStripeEligibilityInput): boolean => {
-  if (profile.preferred_locale === 'en') return false;
   if (profile.billing_currency === 'USD') return false;
 
   const profileCountryIsJapan = isJapanCountryCode(profile.country);
@@ -577,6 +585,13 @@ export const isJapanStripeEligible = (profile: JapanStripeEligibilityInput): boo
   const geoCountryIsJapan =
     profileCountryIsJapan === null ? isJapanCountryCode(profile.geoCountry) : null;
   if (geoCountryIsJapan === false) return false;
+
+  // Allow explicitly synced Japan + JPY accounts even when display language is English.
+  if (profileCountryIsJapan === true && profile.billing_currency === 'JPY') {
+    return true;
+  }
+
+  if (profile.preferred_locale === 'en') return false;
 
   return (
     profileCountryIsJapan === true ||
@@ -588,7 +603,8 @@ export const isJapanStripeEligible = (profile: JapanStripeEligibilityInput): boo
 
 export type CheckoutRegionBlockCode =
   | 'region_mismatch_use_japan'
-  | 'region_mismatch_use_global';
+  | 'region_mismatch_use_global'
+  | 'unsupported_region_tax';
 
 const CHECKOUT_REGION_BLOCK_COPY: Record<
   CheckoutRegionBlockCode,
@@ -596,28 +612,41 @@ const CHECKOUT_REGION_BLOCK_COPY: Record<
 > = {
   region_mismatch_use_japan: {
     messageJa:
-      'アクセス元は日本ですが、アカウント設定が海外向けになっています。日本向け（円・JPY）の決済画面をご利用ください。言語・通貨・居住国を日本向けに合わせてからもう一度お試しください。',
+      'アクセス元は日本ですが、アカウントの居住国または課金通貨が海外向け（USD）になっています。下のボタンまたはアカウント設定から現在の地域（日本 / JPY）に合わせてからもう一度お試しください。',
     messageEn:
-      'You appear to be in Japan, but your account is set for global (USD) checkout. Please use Japan (JPY) checkout or update your language, currency, and country for Japan.',
+      'You appear to be in Japan, but your account region or billing currency is set for global (USD) checkout. Sync your region to Japan (JPY) using the button below or in Account settings, then try again.',
   },
   region_mismatch_use_global: {
     messageJa:
-      'アクセス元が日本以外ですが、アカウント設定が日本向けになっています。海外向け（USD）の決済画面をご利用ください。VPNをご利用の場合はオフにしてお試しください。',
+      'アクセス元が日本以外ですが、アカウントの居住国または課金通貨が日本向け（JPY）になっています。下のボタンまたはアカウント設定から現在の地域（USD）に合わせてからもう一度お試しください。VPN をご利用の場合はオフにしてお試しください。',
     messageEn:
-      'You appear to be outside Japan, but your account is set for Japan (JPY) checkout. Please use global (USD) checkout or update your settings. If you use a VPN, try turning it off.',
+      'You appear to be outside Japan, but your account region or billing currency is set for Japan (JPY) checkout. Sync your region to your current location (USD) using the button below or in Account settings, then try again. If you use a VPN, try turning it off.',
   },
+  unsupported_region_tax: UNSUPPORTED_WEB_CHECKOUT_REGION_COPY,
 };
 
-export const profileIndicatesJapanCheckout = (profile: JapanStripeEligibilityInput): boolean =>
-  isJapanCountryCode(profile.country) === true ||
-  profile.preferred_locale === 'ja' ||
-  profile.billing_currency === 'JPY';
+const hasExplicitProfileRegionOrCurrency = (profile: JapanStripeEligibilityInput): boolean =>
+  isJapanCountryCode(profile.country) !== null ||
+  profile.billing_currency === 'JPY' ||
+  profile.billing_currency === 'USD';
+
+export const profileIndicatesJapanCheckout = (profile: JapanStripeEligibilityInput): boolean => {
+  if (isJapanCountryCode(profile.country) === true || profile.billing_currency === 'JPY') {
+    return true;
+  }
+  if (hasExplicitProfileRegionOrCurrency(profile)) {
+    return false;
+  }
+  return profile.preferred_locale === 'ja';
+};
 
 export const profileIndicatesGlobalCheckout = (profile: JapanStripeEligibilityInput): boolean => {
-  if (profile.preferred_locale === 'en') return true;
   if (profile.billing_currency === 'USD') return true;
-  const profileCountryIsJapan = isJapanCountryCode(profile.country);
-  return profileCountryIsJapan === false;
+  if (isJapanCountryCode(profile.country) === false) return true;
+  if (hasExplicitProfileRegionOrCurrency(profile)) {
+    return false;
+  }
+  return profile.preferred_locale === 'en';
 };
 
 export type CheckoutRegionDecision =
@@ -642,6 +671,22 @@ export const resolveCheckoutRegionDecision = (
   const geoJapan = isJapanCountryCode(geoCountry);
   const geoKnownNonJapan =
     geoCountry != null && geoCountry.trim() !== '' && geoJapan === false;
+  const countryEnv: ManagedPaymentsCountryEnvOverrides = env;
+
+  if (geoKnownNonJapan && !isManagedPaymentsTaxSupportedCountry(geoCountry, countryEnv)) {
+    const copy = CHECKOUT_REGION_BLOCK_COPY.unsupported_region_tax;
+    return { action: 'block', code: 'unsupported_region_tax', ...copy };
+  }
+
+  const profileCountryIsJapan = isJapanCountryCode(profile.country);
+  if (
+    !geoCountry?.trim() &&
+    profileCountryIsJapan === false &&
+    !isManagedPaymentsTaxSupportedCountry(profile.country, countryEnv)
+  ) {
+    const copy = CHECKOUT_REGION_BLOCK_COPY.unsupported_region_tax;
+    return { action: 'block', code: 'unsupported_region_tax', ...copy };
+  }
 
   if (geoJapan === true && profileIndicatesGlobalCheckout(profile)) {
     const copy = CHECKOUT_REGION_BLOCK_COPY.region_mismatch_use_japan;
@@ -655,6 +700,16 @@ export const resolveCheckoutRegionDecision = (
 
   const japanEligible = isJapanStripeEligible({ ...profile, geoCountry });
   const checkoutKind = resolvePremiumCheckoutKind(productKind, japanEligible, env);
+
+  if (
+    checkoutKind === 'global_usd_managed_payments' &&
+    profileCountryIsJapan === false &&
+    !isManagedPaymentsTaxSupportedCountry(profile.country, countryEnv)
+  ) {
+    const copy = CHECKOUT_REGION_BLOCK_COPY.region_mismatch_use_global;
+    return { action: 'block', code: 'region_mismatch_use_global', ...copy };
+  }
+
   return { action: 'allow', japanEligible, checkoutKind };
 };
 
@@ -672,6 +727,7 @@ export const evaluateCompletedCheckoutRegion = (
   sessionKind: StripePremiumCheckoutKind,
   billingCountry: string | null | undefined,
   cardCountry: string | null | undefined,
+  env: Record<string, string | undefined> = process.env,
 ): CheckoutRegionBlockCode | null => {
   const billingJapan = isJapanCountryCode(billingCountry);
   const cardJapan = isJapanCountryCode(cardCountry);
@@ -685,6 +741,17 @@ export const evaluateCompletedCheckoutRegion = (
   if (billingJapan === true || cardJapan === true) {
     return 'region_mismatch_use_japan';
   }
+
+  const normalizedBilling = normalizeIsoCountryCode(billingCountry);
+  if (normalizedBilling && !isManagedPaymentsTaxSupportedCountry(normalizedBilling, env)) {
+    return 'unsupported_region_tax';
+  }
+
+  const normalizedCard = normalizeIsoCountryCode(cardCountry);
+  if (!normalizedBilling && normalizedCard && !isManagedPaymentsTaxSupportedCountry(normalizedCard, env)) {
+    return 'unsupported_region_tax';
+  }
+
   return null;
 };
 
@@ -777,36 +844,56 @@ export const subscriptionIdFromCheckoutSession = (
   return subscription?.id ?? null;
 };
 
+export interface StripeRollbackResult {
+  subscriptionCancelled: boolean;
+  cancelError: string | null;
+  refunded: boolean;
+  refundError: string | null;
+  paymentIntentId: string | null;
+}
+
 export const rollbackStripeCheckoutRegionMismatch = async (
   stripe: Stripe,
   session: Stripe.Checkout.Session,
-): Promise<void> => {
+): Promise<StripeRollbackResult> => {
   const subscriptionId = subscriptionIdFromCheckoutSession(session);
   const paymentIntentId =
     session.payment_status === 'paid'
       ? await resolvePaymentIntentIdFromCheckoutSession(stripe, session)
       : null;
 
+  let subscriptionCancelled = false;
+  let cancelError: string | null = null;
   if (subscriptionId) {
     try {
       await stripe.subscriptions.cancel(subscriptionId);
-    } catch {
-      // Best-effort; entitlement mirror is skipped either way.
+      subscriptionCancelled = true;
+    } catch (error) {
+      cancelError = error instanceof Error ? error.message.slice(0, 200) : 'cancel_failed';
     }
   }
 
-  if (!paymentIntentId) {
-    return;
+  let refunded = false;
+  let refundError: string | null = null;
+  if (paymentIntentId) {
+    try {
+      const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+      if (typeof paymentIntent.amount_received === 'number' && paymentIntent.amount_received > 0) {
+        await stripe.refunds.create({ payment_intent: paymentIntentId });
+        refunded = true;
+      }
+    } catch (error) {
+      refundError = error instanceof Error ? error.message.slice(0, 200) : 'refund_failed';
+    }
   }
 
-  try {
-    const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
-    if (typeof paymentIntent.amount_received === 'number' && paymentIntent.amount_received > 0) {
-      await stripe.refunds.create({ payment_intent: paymentIntentId });
-    }
-  } catch {
-    // Preserve webhook retry behavior for transient Stripe failures.
-  }
+  return {
+    subscriptionCancelled,
+    cancelError,
+    refunded,
+    refundError,
+    paymentIntentId,
+  };
 };
 
 export interface JapanCoachingPurchaseInput {
@@ -898,6 +985,147 @@ export const claimBlankJapanCountry = async (
     return { ok: false, reason: 'update_failed' };
   }
   return { ok: true, country: fresh.country, claimed: false };
+};
+
+export type SyncBillingRegionResult =
+  | {
+      ok: true;
+      country: string;
+      billingCurrency: 'JPY' | 'USD';
+      checkoutSupported: boolean;
+    }
+  | {
+      ok: false;
+      statusCode: 400 | 409 | 500;
+      reason:
+        | 'geo_unavailable'
+        | 'active_subscription_exists'
+        | 'lemon_history_currency_locked'
+        | 'profile_not_found'
+        | 'update_failed';
+      messageJa: string;
+      messageEn: string;
+    };
+
+/**
+ * Service-role write. Syncs profile `country` and `billing_currency` to the
+ * verified request geo country when the user has no active subscription and
+ * no conflicting Lemon billing history.
+ */
+export const syncUserBillingRegion = async (
+  supabase: SupabaseClient,
+  userId: string,
+  geoCountry: string | null | undefined,
+  env: Record<string, string | undefined> = process.env,
+): Promise<SyncBillingRegionResult> => {
+  const targetCountry = normalizeIsoCountryCode(geoCountry);
+  if (!targetCountry) {
+    return {
+      ok: false,
+      statusCode: 400,
+      reason: 'geo_unavailable',
+      messageJa: '現在の接続地域を検出できませんでした。しばらくしてからもう一度お試しください。',
+      messageEn: 'Unable to detect your current region. Please try again later.',
+    };
+  }
+
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('country, billing_currency, lemon_customer_id, lemon_subscription_id')
+    .eq('id', userId)
+    .maybeSingle();
+
+  if (profileError || !profile) {
+    return {
+      ok: false,
+      statusCode: 500,
+      reason: 'profile_not_found',
+      messageJa: 'プロフィール情報の取得に失敗しました。',
+      messageEn: 'Failed to load your account profile.',
+    };
+  }
+
+  const { data: subscriptionRow } = await supabase
+    .from('subscriptions')
+    .select('provider, entitlement_state')
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  if (subscriptionRow && isActiveEntitlementState(subscriptionRow.entitlement_state)) {
+    return {
+      ok: false,
+      statusCode: 409,
+      reason: 'active_subscription_exists',
+      messageJa: 'ご契約中のプランがあるため、居住国・課金通貨は変更できません。',
+      messageEn: 'Region and billing currency cannot be changed while a subscription is active.',
+    };
+  }
+
+  if (await userHasCurrentCoaching(supabase, userId)) {
+    return {
+      ok: false,
+      statusCode: 409,
+      reason: 'active_subscription_exists',
+      messageJa: 'ご契約中のコーチングプランがあるため、居住国・課金通貨は変更できません。',
+      messageEn:
+        'Region and billing currency cannot be changed while a coaching subscription is active.',
+    };
+  }
+
+  const targetCurrency: 'JPY' | 'USD' = targetCountry === 'JP' ? 'JPY' : 'USD';
+  const currentCurrency: 'JPY' | 'USD' | null =
+    profile.billing_currency === 'USD'
+      ? 'USD'
+      : profile.billing_currency === 'JPY'
+        ? 'JPY'
+        : null;
+
+  const hasLemonHistory =
+    subscriptionRow?.provider === 'lemon' ||
+    (typeof profile.lemon_customer_id === 'string' && profile.lemon_customer_id.trim() !== '') ||
+    (typeof profile.lemon_subscription_id === 'string' &&
+      profile.lemon_subscription_id.trim() !== '');
+
+  if (hasLemonHistory && currentCurrency !== null && currentCurrency !== targetCurrency) {
+    return {
+      ok: false,
+      statusCode: 409,
+      reason: 'lemon_history_currency_locked',
+      messageJa:
+        '過去の課金履歴（Lemon Squeezy）があるため、課金通貨を自動で切り替えられません。サポートまでお問い合わせください。',
+      messageEn:
+        'Your billing currency is locked due to prior Lemon Squeezy billing history. Please contact support to change regions.',
+    };
+  }
+
+  const updatePayload: { country: string; billing_currency?: 'JPY' | 'USD' } = {
+    country: targetCountry,
+  };
+  if (!hasLemonHistory) {
+    updatePayload.billing_currency = targetCurrency;
+  }
+
+  const { error: updateError } = await supabase
+    .from('profiles')
+    .update(updatePayload)
+    .eq('id', userId);
+
+  if (updateError) {
+    return {
+      ok: false,
+      statusCode: 500,
+      reason: 'update_failed',
+      messageJa: '居住国・課金通貨の更新に失敗しました。',
+      messageEn: 'Failed to update region and billing currency.',
+    };
+  }
+
+  return {
+    ok: true,
+    country: targetCountry,
+    billingCurrency: hasLemonHistory && currentCurrency ? currentCurrency : targetCurrency,
+    checkoutSupported: isWebCheckoutSupportedCountry(targetCountry, env),
+  };
 };
 
 export interface StripeCoachingSubscriptionRow {

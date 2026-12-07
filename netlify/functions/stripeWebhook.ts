@@ -11,6 +11,8 @@ import {
   retrieveExpandedStripeSubscription,
   rollbackStripeCheckoutRegionMismatch,
   subscriptionIdFromCheckoutSession,
+  type CheckoutRegionBlockCode,
+  type StripeRollbackResult,
 } from './lib/stripeBilling';
 
 interface NetlifyEvent {
@@ -210,19 +212,37 @@ const markCheckoutIntent = async (
 const rejectCheckoutForRegionMismatch = async (
   stripe: Stripe,
   session: Stripe.Checkout.Session,
-  code: string,
-): Promise<void> => {
-  await rollbackStripeCheckoutRegionMismatch(stripe, session);
+  code: CheckoutRegionBlockCode,
+  countries: { billingCountry: string | null; cardCountry: string | null },
+): Promise<StripeRollbackResult> => {
+  const rollback = await rollbackStripeCheckoutRegionMismatch(stripe, session);
   await markCheckoutIntent(session, 'failed', {
     region_reject_code: code,
     region_rejected_at: new Date().toISOString(),
+    billing_country: countries.billingCountry,
+    card_country: countries.cardCountry,
+    rollback_subscription_cancelled: rollback.subscriptionCancelled,
+    rollback_cancel_error: rollback.cancelError,
+    rollback_refunded: rollback.refunded,
+    rollback_refund_error: rollback.refundError,
   });
+  return rollback;
 };
+
+type CompletedCheckoutRegionCheck =
+  | { allowed: true }
+  | {
+      allowed: false;
+      rejectCode: CheckoutRegionBlockCode;
+      billingCountry: string | null;
+      cardCountry: string | null;
+      rollback: StripeRollbackResult;
+    };
 
 const shouldMirrorCompletedCheckoutSession = async (
   stripe: Stripe,
   session: Stripe.Checkout.Session,
-): Promise<boolean> => {
+): Promise<CompletedCheckoutRegionCheck> => {
   const lookupKey =
     session.metadata?.price_lookup_key ??
     (typeof session.subscription === 'object' && session.subscription != null
@@ -233,7 +253,7 @@ const shouldMirrorCompletedCheckoutSession = async (
     typeof lookupKey === 'string' ? lookupKey : null,
   );
   if (!sessionKind) {
-    return true;
+    return { allowed: true };
   }
 
   const expanded =
@@ -243,14 +263,82 @@ const shouldMirrorCompletedCheckoutSession = async (
         })
       : session;
 
-  const { billingCountry, cardCountry } = await extractCheckoutSessionCountries(stripe, expanded);
-  const rejectCode = evaluateCompletedCheckoutRegion(sessionKind, billingCountry, cardCountry);
+  const countries = await extractCheckoutSessionCountries(stripe, expanded);
+  const rejectCode = evaluateCompletedCheckoutRegion(
+    sessionKind,
+    countries.billingCountry,
+    countries.cardCountry,
+  );
   if (!rejectCode) {
-    return true;
+    return { allowed: true };
   }
 
-  await rejectCheckoutForRegionMismatch(stripe, expanded, rejectCode);
-  return false;
+  const rollback = await rejectCheckoutForRegionMismatch(stripe, expanded, rejectCode, countries);
+  return {
+    allowed: false,
+    rejectCode,
+    billingCountry: countries.billingCountry,
+    cardCountry: countries.cardCountry,
+    rollback,
+  };
+};
+
+const checkUnmirroredSubscriptionRegionReject = async (
+  supabase: SupabaseClient,
+  stripe: Stripe,
+  subscriptionId: string,
+): Promise<CheckoutRegionBlockCode | null> => {
+  const { data: existingSub } = await supabase
+    .from('subscriptions')
+    .select('provider_subscription_id')
+    .eq('provider', 'stripe')
+    .eq('provider_subscription_id', subscriptionId)
+    .maybeSingle();
+  if (existingSub?.provider_subscription_id === subscriptionId) {
+    return null;
+  }
+
+  const expanded = await stripe.subscriptions.retrieve(subscriptionId, {
+    expand: ['default_payment_method', 'customer'],
+  });
+  const checkoutIntentId = expanded.metadata?.checkout_intent_id;
+  if (typeof checkoutIntentId === 'string' && checkoutIntentId.length > 0) {
+    const { data: intentRow } = await supabase
+      .from('checkout_intents')
+      .select('status, metadata')
+      .eq('id', checkoutIntentId)
+      .maybeSingle();
+    if (intentRow?.status === 'failed' && intentRow.metadata && typeof intentRow.metadata === 'object') {
+      const code = (intentRow.metadata as { region_reject_code?: unknown }).region_reject_code;
+      if (
+        code === 'region_mismatch_use_japan' ||
+        code === 'region_mismatch_use_global' ||
+        code === 'unsupported_region_tax'
+      ) {
+        return code;
+      }
+    }
+  }
+
+  const lookupKey = expanded.metadata?.price_lookup_key;
+  const sessionKind = premiumCheckoutKindFromLookupKey(
+    typeof lookupKey === 'string' ? lookupKey : null,
+  );
+  if (!sessionKind) {
+    return null;
+  }
+
+  const defaultPm = expanded.default_payment_method;
+  const cardCountry =
+    defaultPm && typeof defaultPm === 'object' && defaultPm.card?.country
+      ? defaultPm.card.country.toUpperCase()
+      : null;
+  const customerObj =
+    expanded.customer && typeof expanded.customer === 'object' && !('deleted' in expanded.customer)
+      ? expanded.customer
+      : null;
+  const billingCountry = customerObj?.address?.country?.toUpperCase() ?? null;
+  return evaluateCompletedCheckoutRegion(sessionKind, billingCountry, cardCountry);
 };
 
 const mirrorSubscriptionById = async (
@@ -310,7 +398,9 @@ export const handler = async (event: NetlifyEvent) => {
     }
 
     const stripe = getStripeClient();
+    const supabase = getSupabaseServiceClient();
     let result: Awaited<ReturnType<typeof mirrorStripeSubscription>> | null = null;
+    let extraEventPayload: Record<string, unknown> = {};
 
     switch (stripeEvent.type) {
       case 'checkout.session.async_payment_failed': {
@@ -327,37 +417,33 @@ export const handler = async (event: NetlifyEvent) => {
       case 'checkout.session.async_payment_succeeded': {
         const session = stripeEvent.data.object as Stripe.Checkout.Session;
         if (session.payment_status !== 'unpaid') {
-          const mirrorAllowed = await shouldMirrorCompletedCheckoutSession(stripe, session);
-          if (mirrorAllowed) {
+          const regionCheck = await shouldMirrorCompletedCheckoutSession(stripe, session);
+          if (regionCheck.allowed) {
             await markCheckoutIntent(session, 'completed');
             result = await mirrorSubscriptionById(stripe, subscriptionIdFromCheckoutSession(session));
+          } else {
+            extraEventPayload = {
+              reason: 'region_rejected_and_rolled_back',
+              reject_code: regionCheck.rejectCode,
+              billing_country: regionCheck.billingCountry,
+              card_country: regionCheck.cardCountry,
+              rollback: regionCheck.rollback,
+            };
           }
         }
         break;
       }
-      case 'customer.subscription.created': {
+      case 'customer.subscription.created':
+      case 'customer.subscription.updated': {
         const subscription = stripeEvent.data.object as Stripe.Subscription;
-        const createdLookupKey = subscription.metadata?.price_lookup_key;
-        const createdKind = premiumCheckoutKindFromLookupKey(
-          typeof createdLookupKey === 'string' ? createdLookupKey : null,
-        );
-        if (createdKind) {
-          const expanded = await stripe.subscriptions.retrieve(subscription.id, {
-            expand: ['default_payment_method', 'customer'],
-          });
-          const defaultPm = expanded.default_payment_method;
-          const cardCountry =
-            defaultPm && typeof defaultPm === 'object' && defaultPm.card?.country
-              ? defaultPm.card.country.toUpperCase()
-              : null;
-          const customerObj =
-            expanded.customer && typeof expanded.customer === 'object' && !('deleted' in expanded.customer)
-              ? expanded.customer
-              : null;
-          const billingCountry = customerObj?.address?.country?.toUpperCase() ?? null;
-          const rejectCode = evaluateCompletedCheckoutRegion(createdKind, billingCountry, cardCountry);
+        if (subscription.status !== 'canceled' && subscription.status !== 'incomplete_expired') {
+          const rejectCode = await checkUnmirroredSubscriptionRegionReject(
+            supabase,
+            stripe,
+            subscription.id,
+          );
           if (rejectCode) {
-            await updateRecordedStripeEvent(getSupabaseServiceClient(), stripeEvent, 'ignored', {
+            await updateRecordedStripeEvent(supabase, stripeEvent, 'ignored', {
               reason: 'region_mismatch_deferred_to_checkout',
               reject_code: rejectCode,
             });
@@ -367,7 +453,6 @@ export const handler = async (event: NetlifyEvent) => {
         result = await mirrorSubscriptionById(stripe, subscription.id);
         break;
       }
-      case 'customer.subscription.updated':
       case 'customer.subscription.deleted': {
         const subscription = stripeEvent.data.object as Stripe.Subscription;
         result = await mirrorSubscriptionById(stripe, subscription.id);
@@ -377,7 +462,22 @@ export const handler = async (event: NetlifyEvent) => {
       case 'invoice.payment_succeeded':
       case 'invoice.payment_failed': {
         const invoice = stripeEvent.data.object as Stripe.Invoice;
-        result = await mirrorSubscriptionById(stripe, subscriptionIdFromInvoice(invoice));
+        const invoiceSubId = subscriptionIdFromInvoice(invoice);
+        if (invoiceSubId) {
+          const rejectCode = await checkUnmirroredSubscriptionRegionReject(
+            supabase,
+            stripe,
+            invoiceSubId,
+          );
+          if (rejectCode) {
+            await updateRecordedStripeEvent(supabase, stripeEvent, 'ignored', {
+              reason: 'region_mismatch_deferred_to_checkout',
+              reject_code: rejectCode,
+            });
+            return { statusCode: 200, headers, body: JSON.stringify({ received: true, ignored: true }) };
+          }
+        }
+        result = await mirrorSubscriptionById(stripe, invoiceSubId);
         break;
       }
       case 'subscription_schedule.updated':
@@ -393,13 +493,16 @@ export const handler = async (event: NetlifyEvent) => {
     }
 
     await updateRecordedStripeEvent(
-      getSupabaseServiceClient(),
+      supabase,
       stripeEvent,
-      result?.kind === 'ignored' ? 'ignored' : 'processed',
+      result?.kind === 'ignored' || extraEventPayload.reason === 'region_rejected_and_rolled_back'
+        ? 'ignored'
+        : 'processed',
       {
         mirror_kind: result?.kind ?? null,
         user_id: result?.userId ?? null,
         reason: result?.reason ?? null,
+        ...extraEventPayload,
       },
     );
 

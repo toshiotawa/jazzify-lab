@@ -1,4 +1,5 @@
 import { useAuthStore } from '@/stores/authStore';
+import { getSupabaseClient } from '@/platform/supabaseClient';
 
 type StripeBillingLinkPurpose = 'payment_method';
 
@@ -91,18 +92,10 @@ export async function cancelStripeSubscriptionRequest(
   return { ok: false, error: await readError(response, 'Failed to cancel subscription') };
 }
 
-export async function claimJapanCountry(): Promise<{ ok: boolean; error?: string }> {
-  const response = await fetch('/.netlify/functions/claimJapanCountry', {
-    method: 'POST',
-    headers: await authHeaders(),
-  });
-  if (response.ok) return { ok: true };
-  return { ok: false, error: await readError(response, 'Failed to save country') };
-}
-
 export type StripeCheckoutRegionBlockCode =
   | 'region_mismatch_use_japan'
-  | 'region_mismatch_use_global';
+  | 'region_mismatch_use_global'
+  | 'unsupported_region_tax';
 
 export interface StripeCheckoutSessionResult {
   url: string | null;
@@ -113,7 +106,94 @@ export interface StripeCheckoutSessionResult {
 }
 
 const isCheckoutRegionBlockCode = (value: unknown): value is StripeCheckoutRegionBlockCode =>
-  value === 'region_mismatch_use_japan' || value === 'region_mismatch_use_global';
+  value === 'region_mismatch_use_japan' ||
+  value === 'region_mismatch_use_global' ||
+  value === 'unsupported_region_tax';
+
+export const isRegionMismatchBlockCode = (
+  code: StripeCheckoutRegionBlockCode | undefined,
+): boolean => code === 'region_mismatch_use_japan' || code === 'region_mismatch_use_global';
+
+interface SyncBillingRegionResponse {
+  ok: boolean;
+  country?: string;
+  billingCurrency?: 'JPY' | 'USD';
+  checkoutSupported?: boolean;
+  error?: string;
+  messageJa?: string;
+  messageEn?: string;
+}
+
+export async function syncBillingRegion(): Promise<SyncBillingRegionResponse> {
+  const response = await fetch('/.netlify/functions/syncBillingRegion', {
+    method: 'POST',
+    headers: await authHeaders(),
+  });
+  const data = (await response.json().catch(() => null)) as {
+    country?: unknown;
+    billing_currency?: unknown;
+    checkout_supported?: unknown;
+    error?: string;
+    message_ja?: string;
+    message_en?: string;
+  } | null;
+
+  if (!response.ok) {
+    return {
+      ok: false,
+      error: data?.error ?? 'Failed to sync billing region',
+      messageJa: typeof data?.message_ja === 'string' ? data.message_ja : undefined,
+      messageEn: typeof data?.message_en === 'string' ? data.message_en : undefined,
+    };
+  }
+
+  return {
+    ok: true,
+    country: typeof data?.country === 'string' ? data.country : undefined,
+    billingCurrency:
+      data?.billing_currency === 'USD'
+        ? 'USD'
+        : data?.billing_currency === 'JPY'
+          ? 'JPY'
+          : undefined,
+    checkoutSupported: typeof data?.checkout_supported === 'boolean' ? data.checkout_supported : undefined,
+  };
+}
+
+export interface CheckoutRegionRejectionInfo {
+  code: StripeCheckoutRegionBlockCode;
+  billingCountry: string | null;
+  cardCountry: string | null;
+  refunded: boolean;
+}
+
+export async function fetchCheckoutRejectionForSession(
+  sessionId: string,
+): Promise<CheckoutRegionRejectionInfo | null> {
+  const trimmed = sessionId.trim();
+  if (!trimmed) return null;
+
+  const { data, error } = await getSupabaseClient()
+    .from('checkout_intents')
+    .select('status, metadata')
+    .eq('provider', 'stripe')
+    .eq('provider_checkout_session_id', trimmed)
+    .maybeSingle();
+
+  if (error || !data || data.status !== 'failed') return null;
+  const meta =
+    data.metadata != null && typeof data.metadata === 'object' && !Array.isArray(data.metadata)
+      ? (data.metadata as Record<string, unknown>)
+      : null;
+  if (!meta || !isCheckoutRegionBlockCode(meta.region_reject_code)) return null;
+
+  return {
+    code: meta.region_reject_code,
+    billingCountry: typeof meta.billing_country === 'string' ? meta.billing_country : null,
+    cardCountry: typeof meta.card_country === 'string' ? meta.card_country : null,
+    refunded: meta.rollback_refunded === true,
+  };
+}
 
 export function stripeCheckoutUserMessage(
   result: Pick<StripeCheckoutSessionResult, 'error' | 'messageJa' | 'messageEn'>,

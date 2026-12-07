@@ -14,9 +14,16 @@ import {
   type ActiveBillingCampaign,
 } from '@/utils/billingCampaigns';
 import {
+  hasBillingRegionMismatch,
+  isWebCheckoutBlockedByTaxRegion,
   resolveDisplayBillingCurrency,
+  resolveEffectiveBillingCountry,
   shouldUseStripePremiumWebCheckout,
 } from '@/utils/billingCurrency';
+import {
+  normalizeIsoCountryCode,
+  UNSUPPORTED_WEB_CHECKOUT_REGION_COPY,
+} from '@/utils/managedPaymentsCountries';
 import { canAccessCoaching, canShowCoachingMenu } from '@/utils/coachingAccess';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { isIOSWebView } from '@/utils/iosbridge';
@@ -32,7 +39,10 @@ import {
 } from '@/utils/premiumPricing';
 import {
   createStripeCheckoutSession,
+  isRegionMismatchBlockCode,
   stripeCheckoutUserMessage,
+  syncBillingRegion,
+  type StripeCheckoutRegionBlockCode,
 } from '@/utils/stripeBillingClient';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 
@@ -46,7 +56,11 @@ const CoachingInfoPage: React.FC = () => {
   const geoCountry = useGeoStore((s) => s.country);
   const [menuVisible, setMenuVisible] = useState(false);
   const [checkoutBusy, setCheckoutBusy] = useState(false);
+  const [syncingRegion, setSyncingRegion] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [checkoutErrorCode, setCheckoutErrorCode] = useState<
+    StripeCheckoutRegionBlockCode | undefined
+  >(undefined);
   const [redirectChecked, setRedirectChecked] = useState(false);
   const [campaigns, setCampaigns] = useState<ActiveBillingCampaign[]>([]);
 
@@ -56,11 +70,27 @@ const CoachingInfoPage: React.FC = () => {
     preferredLocale: profile?.preferred_locale,
   });
   const localeCode = isEnglishCopy ? 'en' : 'ja';
-  const { isPremiumMember, billingPayload } = useBillingAwareMembership(localeCode);
+  const { isPremiumMember, billingPayload, refetchBilling } =
+    useBillingAwareMembership(localeCode);
   const billingCurrency = resolveDisplayBillingCurrency({
     profileBillingCurrency: profile?.billing_currency ?? billingPayload?.billing_currency ?? null,
     isEnglishCopy,
   });
+
+  const normalizedGeoCountry = normalizeIsoCountryCode(geoCountry);
+  const effectiveBillingCountry = resolveEffectiveBillingCountry(geoCountry, profile?.country);
+  const isTaxUnsupportedRegion = isWebCheckoutBlockedByTaxRegion(geoCountry, profile?.country);
+  const expectedSyncCurrency = normalizedGeoCountry === 'JP' ? 'JPY' : 'USD';
+  const showRegionSyncButton =
+    !isTaxUnsupportedRegion &&
+    !isPremiumMember &&
+    normalizedGeoCountry !== null &&
+    (isRegionMismatchBlockCode(checkoutErrorCode) ||
+      hasBillingRegionMismatch({
+        country: profile?.country ?? null,
+        billing_currency: profile?.billing_currency ?? null,
+        geoCountry,
+      }));
 
   const inAppBrowserOnly = isIOSWebView();
   const useStripeCheckout = shouldUseStripePremiumWebCheckout({
@@ -138,6 +168,7 @@ const CoachingInfoPage: React.FC = () => {
     if (!open) {
       setRedirectChecked(false);
       setCheckoutError(null);
+      setCheckoutErrorCode(undefined);
     }
   }, [open]);
 
@@ -172,12 +203,46 @@ const CoachingInfoPage: React.FC = () => {
     return null;
   }
 
+  const handleSyncRegion = async (): Promise<void> => {
+    setSyncingRegion(true);
+    setCheckoutError(null);
+    try {
+      const result = await syncBillingRegion();
+      if (!result.ok) {
+        setCheckoutError(
+          (isEnglishCopy ? result.messageEn : result.messageJa) ??
+            result.error ??
+            (isEnglishCopy ? 'Failed to sync billing region.' : '地域設定の更新に失敗しました。'),
+        );
+        return;
+      }
+      setCheckoutErrorCode(undefined);
+      await Promise.all([
+        useAuthStore.getState().fetchProfile({ forceRefresh: true }),
+        refetchBilling(),
+      ]);
+    } finally {
+      setSyncingRegion(false);
+    }
+  };
+
   const handleApply = async (product: 'coaching' | 'bundle'): Promise<void> => {
+    if (isTaxUnsupportedRegion) {
+      setCheckoutErrorCode('unsupported_region_tax');
+      setCheckoutError(
+        isEnglishCopy
+          ? UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageEn
+          : UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageJa,
+      );
+      return;
+    }
     setCheckoutBusy(true);
     setCheckoutError(null);
+    setCheckoutErrorCode(undefined);
     try {
       const result = await createStripeCheckoutSession(product, 'monthly');
       if (!result.url) {
+        setCheckoutErrorCode(result.errorCode);
         setCheckoutError(stripeCheckoutUserMessage(result, isEnglishCopy));
         return;
       }
@@ -364,7 +429,7 @@ const CoachingInfoPage: React.FC = () => {
                   <button
                     type="button"
                     className="btn btn-primary"
-                    disabled={checkoutBusy}
+                    disabled={checkoutBusy || syncingRegion || isTaxUnsupportedRegion}
                     onClick={() => void handleApply('bundle')}
                   >
                     {checkoutBusy
@@ -380,7 +445,7 @@ const CoachingInfoPage: React.FC = () => {
                   <button
                     type="button"
                     className="btn btn-outline btn-sm self-center"
-                    disabled={checkoutBusy}
+                    disabled={checkoutBusy || syncingRegion}
                     onClick={() => {
                       window.location.hash = '#pricing';
                     }}
@@ -388,8 +453,31 @@ const CoachingInfoPage: React.FC = () => {
                     {isEnglishCopy ? 'View Premium only' : 'Premium 単体を見る'}
                   </button>
                 </div>
-                {checkoutError ? (
+                {isTaxUnsupportedRegion ? (
+                  <p role="alert" className="text-xs text-amber-200 mt-1">
+                    {isEnglishCopy
+                      ? `Web checkout unavailable (${effectiveBillingCountry ?? 'Unsupported region'}): ${UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageEn}`
+                      : `Web 決済対象外地域（${effectiveBillingCountry ?? '非対応地域'}）: ${UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageJa}`}
+                  </p>
+                ) : null}
+                {checkoutError && !isTaxUnsupportedRegion ? (
                   <p className="text-sm text-rose-300 mt-1">{checkoutError}</p>
+                ) : null}
+                {showRegionSyncButton ? (
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline mt-1"
+                    disabled={checkoutBusy || syncingRegion}
+                    onClick={() => void handleSyncRegion()}
+                  >
+                    {syncingRegion
+                      ? isEnglishCopy
+                        ? 'Syncing region…'
+                        : '地域設定を更新中…'
+                      : isEnglishCopy
+                        ? `Sync account to ${normalizedGeoCountry} (${expectedSyncCurrency})`
+                        : `現在の地域（${normalizedGeoCountry} / ${expectedSyncCurrency}）に合わせる`}
+                  </button>
                 ) : null}
               </div>
             ) : (
@@ -450,7 +538,7 @@ const CoachingInfoPage: React.FC = () => {
               <button
                 type="button"
                 className="btn btn-primary"
-                disabled={checkoutBusy}
+                disabled={checkoutBusy || isTaxUnsupportedRegion}
                 onClick={() => void handleApply('coaching')}
               >
                 {checkoutBusy
@@ -459,7 +547,16 @@ const CoachingInfoPage: React.FC = () => {
                     ? 'Apply for coaching'
                     : 'コーチングを申し込む'}
               </button>
-              {checkoutError ? <p className="text-sm text-rose-300 mt-2">{checkoutError}</p> : null}
+              {isTaxUnsupportedRegion ? (
+                <p role="alert" className="text-xs text-amber-200 mt-2">
+                  {isEnglishCopy
+                    ? `Web checkout unavailable (${effectiveBillingCountry ?? 'Unsupported region'}): ${UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageEn}`
+                    : `Web 決済対象外地域（${effectiveBillingCountry ?? '非対応地域'}）: ${UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageJa}`}
+                </p>
+              ) : null}
+              {checkoutError && !isTaxUnsupportedRegion ? (
+                <p className="text-sm text-rose-300 mt-2">{checkoutError}</p>
+              ) : null}
             </div>
           ) : menuVisible && isPremiumMember && !coachingCheckoutFlagEnabled && !profile?.isAdmin ? (
             <p className="text-sm text-gray-400">

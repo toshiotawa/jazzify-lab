@@ -5,6 +5,7 @@ import { resolveSiteUrl } from './utils/resolveSiteUrl';
 import { readGeoCountryFromHeaders } from './lib/lemonCheckoutDefaults';
 
 import {
+  STRIPE_MANAGED_PAYMENTS_API_VERSION,
   authenticateRequest,
   assertUsdPriceEligibleForManagedPayments,
   billingCorsHeaders,
@@ -409,18 +410,25 @@ export const handler: Handler = async (event, _context) => {
       openIntentCouponId === appliedCouponId &&
       openIntentTrialApplied === willApplyTrial
     ) {
-      const existingSession = await stripe.checkout.sessions.retrieve(
-        openIntent.provider_checkout_session_id,
-      );
-      if (existingSession.status === 'open' && existingSession.url) {
-        return {
-          statusCode: 200,
-          headers: billingCorsHeaders,
-          body: JSON.stringify({
-            sessionId: existingSession.id,
-            url: existingSession.url,
-          }),
-        };
+      try {
+        const existingSession =
+          checkoutKind === 'global_usd_managed_payments'
+            ? await stripe.checkout.sessions.retrieve(openIntent.provider_checkout_session_id, {
+                apiVersion: STRIPE_MANAGED_PAYMENTS_API_VERSION,
+              })
+            : await stripe.checkout.sessions.retrieve(openIntent.provider_checkout_session_id);
+        if (existingSession.status === 'open' && existingSession.url) {
+          return {
+            statusCode: 200,
+            headers: billingCorsHeaders,
+            body: JSON.stringify({
+              sessionId: existingSession.id,
+              url: existingSession.url,
+            }),
+          };
+        }
+      } catch {
+        // Fall through and create a fresh checkout session when reuse lookup fails.
       }
     }
 
@@ -492,7 +500,34 @@ export const handler: Handler = async (event, _context) => {
       sessionKind: checkoutKind,
     });
 
-    const session = await createStripeCheckoutSessionOnStripe(stripe, sessionConfig, checkoutKind);
+    let discountStrippedForManagedPayments = false;
+    let session;
+    try {
+      session = await createStripeCheckoutSessionOnStripe(stripe, sessionConfig, checkoutKind, {
+        onDiscountFallback: () => {
+          discountStrippedForManagedPayments = true;
+        },
+      });
+    } catch (createError) {
+      const errorDetail =
+        createError instanceof Error ? createError.message.slice(0, 240) : 'checkout_create_failed';
+      await supabase
+        .from('checkout_intents')
+        .update({
+          status: 'failed',
+          metadata: {
+            ...intentMetadata,
+            create_error: errorDetail,
+            failed_at: new Date().toISOString(),
+          },
+        })
+        .eq('id', checkoutIntent.id);
+      throw createError;
+    }
+
+    const finalMetadata = discountStrippedForManagedPayments
+      ? { ...intentMetadata, managed_payments_discount_stripped: true }
+      : intentMetadata;
 
     const { error: checkoutIntentUpdateError } = await supabase
 
@@ -502,6 +537,8 @@ export const handler: Handler = async (event, _context) => {
         provider_checkout_session_id: session.id,
 
         status: 'checkout_created',
+
+        metadata: finalMetadata,
       })
 
       .eq('id', checkoutIntent.id);

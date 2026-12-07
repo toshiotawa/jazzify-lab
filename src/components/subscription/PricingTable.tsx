@@ -11,10 +11,13 @@ import WebPaywallModal from '@/components/ui/WebPaywallModal';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 import { hasNonExpiredBillingProvider } from '@/utils/membershipDisplay';
 import {
+  isWebCheckoutBlockedByTaxRegion,
   resolveDisplayBillingCurrency,
+  resolveEffectiveBillingCountry,
   shouldUseStripePremiumWebCheckout,
   type BillingCurrency,
 } from '@/utils/billingCurrency';
+import { UNSUPPORTED_WEB_CHECKOUT_REGION_COPY } from '@/utils/managedPaymentsCountries';
 import {
   PREMIUM_PRICING_JPY,
   PREMIUM_PRICING_USD,
@@ -72,6 +75,8 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
 
   const showAppleBillingNotice = hasNonExpiredBillingProvider(billingPayload, 'apple');
   const isIOS = isIOSWebView();
+  const isTaxUnsupportedRegion = isWebCheckoutBlockedByTaxRegion(geoCountry, profile?.country);
+  const effectiveBillingCountry = resolveEffectiveBillingCountry(geoCountry, profile?.country);
 
   const premiumPrices = useMemo(
     () => buildPremiumPriceDisplay(isEnglishCopy, billingCurrency),
@@ -250,14 +255,39 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
               {mode === 'checkout' && (
                 <button
                   type="button"
-                  className="btn btn-primary w-full mt-auto pt-6 rounded-full font-semibold"
+                  className="btn btn-primary w-full mt-auto pt-6 rounded-full font-semibold disabled:opacity-50"
+                  disabled={isTaxUnsupportedRegion}
                   onClick={() => handlePlanSelect()}
                 >
-                  {isEnglishCopy ? 'Start Premium' : 'プレミアムを始める'}
+                  {isTaxUnsupportedRegion
+                    ? isEnglishCopy
+                      ? 'Unavailable on Web in your region'
+                      : 'お住まいの地域では Web 決済非対応'
+                    : isEnglishCopy
+                      ? 'Start Premium'
+                      : 'プレミアムを始める'}
                 </button>
               )}
             </article>
           </div>
+
+          {isTaxUnsupportedRegion && (
+            <div
+              role="alert"
+              className="mt-6 rounded-xl border border-amber-500/45 bg-amber-950/35 px-4 py-3 text-xs text-amber-100 max-w-2xl mx-auto text-center space-y-1"
+            >
+              <p className="font-semibold text-amber-200">
+                {isEnglishCopy
+                  ? `Web checkout unavailable (${effectiveBillingCountry ?? 'Unsupported region'})`
+                  : `Web 決済対象外地域（${effectiveBillingCountry ?? '非対応地域'}）`}
+              </p>
+              <p>
+                {isEnglishCopy
+                  ? UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageEn
+                  : UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageJa}
+              </p>
+            </div>
+          )}
 
           <p className="text-xs text-slate-500 text-center mt-8 max-w-2xl mx-auto">
             {billingDescription}

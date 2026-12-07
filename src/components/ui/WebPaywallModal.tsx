@@ -21,9 +21,16 @@ import {
   formatUsdAmount,
 } from '@/utils/premiumPricing';
 import {
+  hasBillingRegionMismatch,
+  isWebCheckoutBlockedByTaxRegion,
   resolveDisplayBillingCurrency,
+  resolveEffectiveBillingCountry,
   shouldUseStripePremiumWebCheckout,
 } from '@/utils/billingCurrency';
+import {
+  normalizeIsoCountryCode,
+  UNSUPPORTED_WEB_CHECKOUT_REGION_COPY,
+} from '@/utils/managedPaymentsCountries';
 import { isIOSWebView } from '@/utils/iosbridge';
 import { useGeoStore } from '@/stores/geoStore';
 import { trackEvent } from '@/utils/analytics/ga';
@@ -36,7 +43,10 @@ import {
 import { resolveAffiliateCheckoutUrl } from '@/utils/lemonAffiliateCheckout';
 import {
   createStripeCheckoutSession,
+  isRegionMismatchBlockCode,
   stripeCheckoutUserMessage,
+  syncBillingRegion,
+  type StripeCheckoutRegionBlockCode,
 } from '@/utils/stripeBillingClient';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 import { fetchCoachingSlideCatalogAudience } from '@/platform/supabaseCoachingHub';
@@ -147,7 +157,9 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
 
   const [loading, setLoading] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
+  const [syncingRegion, setSyncingRegion] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<StripeCheckoutRegionBlockCode | undefined>(undefined);
   const [coachingMenuVisible, setCoachingMenuVisible] = useState<boolean>(
     () => profile?.isAdmin === true,
   );
@@ -158,7 +170,25 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
     isEnglishCopy,
   });
 
-  const { billingPayload } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
+  const { billingPayload, refetchBilling } = useBillingAwareMembership(
+    isEnglishCopy ? 'en' : 'ja',
+  );
+
+  const normalizedGeoCountry = normalizeIsoCountryCode(geoCountry);
+  const effectiveBillingCountry = resolveEffectiveBillingCountry(geoCountry, profile?.country);
+  const isTaxUnsupportedRegion = isWebCheckoutBlockedByTaxRegion(geoCountry, profile?.country);
+  const regionMismatchDetected =
+    !isTaxUnsupportedRegion &&
+    hasBillingRegionMismatch({
+      country: profile?.country ?? null,
+      billing_currency: profile?.billing_currency ?? null,
+      geoCountry,
+    });
+  const expectedSyncCurrency = normalizedGeoCountry === 'JP' ? 'JPY' : 'USD';
+  const showRegionSyncButton =
+    !isTaxUnsupportedRegion &&
+    normalizedGeoCountry !== null &&
+    (regionMismatchDetected || isRegionMismatchBlockCode(errorCode));
 
   const trialUsed =
     profile?.lemon_trial_used === true ||
@@ -191,7 +221,9 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
     if (!open) {
       setLoading(false);
       setRedirecting(false);
+      setSyncingRegion(false);
       setError(null);
+      setErrorCode(undefined);
       return;
     }
 
@@ -256,7 +288,33 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
       ? PRICE_COPY.enUsd
       : PRICE_COPY.enJpy;
 
-  const checkoutBusy = loading || redirecting;
+  const checkoutBusy = loading || redirecting || syncingRegion;
+
+  const handleSyncRegion = useCallback(async () => {
+    if (syncingRegion || redirecting) return;
+    setSyncingRegion(true);
+    setError(null);
+    try {
+      const result = await syncBillingRegion();
+      if (!result.ok) {
+        setError(
+          (isEnglishCopy ? result.messageEn : result.messageJa) ??
+            result.error ??
+            priceCopy.error,
+        );
+        return;
+      }
+      setErrorCode(undefined);
+      await Promise.all([
+        useAuthStore.getState().fetchProfile({ forceRefresh: true }),
+        refetchBilling(),
+      ]);
+    } catch {
+      setError(priceCopy.error);
+    } finally {
+      setSyncingRegion(false);
+    }
+  }, [isEnglishCopy, priceCopy.error, redirecting, refetchBilling, syncingRegion]);
 
   const handleDismiss = useCallback(() => {
     if (redirecting) {
@@ -309,8 +367,19 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
 
     recordUserMilestoneFireAndForget(profile.id, 'checkout_click', source);
 
+    if (isTaxUnsupportedRegion) {
+      setErrorCode('unsupported_region_tax');
+      setError(
+        isEnglishCopy
+          ? UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageEn
+          : UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageJa,
+      );
+      return;
+    }
+
     setLoading(true);
     setError(null);
+    setErrorCode(undefined);
 
     try {
       if (useStripeCheckout) {
@@ -319,6 +388,7 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
           : await createStripeCheckoutSession('premium', 'monthly');
 
         if (!checkoutResult.url) {
+          setErrorCode(checkoutResult.errorCode);
           setError(
             stripeCheckoutUserMessage(checkoutResult, isEnglishCopy) ?? priceCopy.checkoutFailed,
           );
@@ -368,6 +438,7 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
     effectiveSelection,
     source,
     isEnglishCopy,
+    isTaxUnsupportedRegion,
   ]);
 
   if (!open) return null;
@@ -516,10 +587,52 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
           </div>
         )}
 
-        {error && (
+        {isTaxUnsupportedRegion && (
+          <div
+            role="alert"
+            className="mb-3 rounded-xl border border-amber-500/45 bg-amber-950/40 px-3.5 py-2.5 text-xs text-amber-100 leading-relaxed space-y-1"
+          >
+            <p className="font-semibold text-amber-200">
+              {isEnglishCopy
+                ? `Web checkout unavailable (${effectiveBillingCountry ?? 'Unsupported region'})`
+                : `Web 決済対象外地域（${effectiveBillingCountry ?? '非対応地域'}）`}
+            </p>
+            <p>
+              {isEnglishCopy
+                ? UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageEn
+                : UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageJa}
+            </p>
+          </div>
+        )}
+
+        {error && !isTaxUnsupportedRegion && (
           <p role="alert" className="text-red-400 text-xs text-center mb-3">
             {error}
           </p>
+        )}
+
+        {showRegionSyncButton && (
+          <div className="mb-3 rounded-xl border border-sky-500/40 bg-sky-950/35 px-3.5 py-2.5 space-y-2">
+            <p className="text-xs text-sky-100 leading-relaxed">
+              {isEnglishCopy
+                ? `Your account region/currency does not match your current location (${normalizedGeoCountry} / ${expectedSyncCurrency}).`
+                : `アカウントの居住国・課金通貨が現在の接続地域（${normalizedGeoCountry} / ${expectedSyncCurrency}）と一致していません。`}
+            </p>
+            <button
+              type="button"
+              className="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-100 transition-colors disabled:opacity-50"
+              disabled={checkoutBusy}
+              onClick={() => void handleSyncRegion()}
+            >
+              {syncingRegion
+                ? isEnglishCopy
+                  ? 'Syncing region...'
+                  : '地域設定を更新中...'
+                : isEnglishCopy
+                  ? `Sync account to ${normalizedGeoCountry} (${expectedSyncCurrency})`
+                  : `現在の地域（${normalizedGeoCountry} / ${expectedSyncCurrency}）に合わせる`}
+            </button>
+          </div>
         )}
 
         {copy.trialUsedNotice ? (
@@ -532,7 +645,7 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
           type="button"
           className="w-full py-3.5 rounded-xl font-bold text-base bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black transition-all duration-200 shadow-lg shadow-amber-900/30 hover:shadow-amber-500/25 disabled:opacity-60 flex items-center justify-center gap-2"
           onClick={() => void handleCheckout()}
-          disabled={checkoutBusy}
+          disabled={checkoutBusy || isTaxUnsupportedRegion}
         >
           <FaMusic className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span className="flex-1 text-center">
@@ -545,7 +658,7 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
           {copy.ctaFootnote ?? priceCopy.footnote}
         </p>
 
-        {useStripeCheckout && !activeCampaignTexts && (
+        {useStripeCheckout && billingCurrency === 'JPY' && !activeCampaignTexts && (
           <p className="text-[11px] text-slate-400 text-center mt-1">{priceCopy.promoHint}</p>
         )}
 
