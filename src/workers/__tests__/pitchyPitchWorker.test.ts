@@ -22,7 +22,7 @@ describe('Pitchy production worker pipeline', () => {
     await worker.onmessage({ data, ports: [port] });
   };
   const init = async (interval: number, shift = 0) => {
-    await control({ type: 'init', pitchEngine: 'pitchy', generationId: 1, sensitivity: 5,
+    await control({ type: 'init', pitchEngine: 'pitchy', generationId: 1, sensitivity: 3,
       shiftSemitones: shift, inferenceIntervalMs: interval, config: { pitchStableFrames: 4 },
       diagnostics: { deviceLabel: 'synthetic', sampleRate: 48000, requestedEchoCancellation: false, actualEchoCancellation: false },
     });

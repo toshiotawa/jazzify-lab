@@ -4,8 +4,8 @@ import Foundation
 enum VoiceInputAudioPolicy {
     static let defaultSpeakerDuckFactor: Float = 0.25
     static let defaultMelodyGain: Float = 0.5
-    private static let noteOnThresholdQuietDb: Double = -34
-    private static let noteOnThresholdLoudDb: Double = -26
+    private static let noteOnThresholdQuietDb: Double = -44
+    private static let noteOnThresholdLoudDb: Double = -32
 
     static func duckFactor(hasHeadphones: Bool, voiceInputActive: Bool) -> Float {
         guard voiceInputActive else { return 1 }
@@ -25,7 +25,7 @@ enum VoiceInputAudioPolicy {
     static func noteOnThresholdDb(
         hasHeadphones: Bool,
         effectiveOutputLevel: Float,
-        micSensitivity: Int = 5
+        micSensitivity: Int = PolyPitchPleaseSensitivity.recommendedLevel
     ) -> Double {
         guard !hasHeadphones else { return -120 }
         let level = Double(max(0, min(1, effectiveOutputLevel)))
@@ -45,7 +45,7 @@ struct VoiceInputPolicySnapshot: Sendable {
 /// 直近チャンクの RMS をピークホールドで追跡し、スピーカー時の微弱漏れ音 noteOn を抑止する。
 struct VoiceSpeakerInputGate: Sendable {
     private static let silenceDb: Double = -120
-    private static let peakHoldMs: Double = 80
+    private static let peakHoldMs: Double = 180
 
     private(set) var peakDb: Double = silenceDb
     private var peakHoldUntilMs: Double = 0
@@ -100,7 +100,7 @@ final class VoiceSpeakerBleedCoordinator: @unchecked Sendable {
     private init() {}
 
     func setMicSensitivity(_ level: Int) {
-        let clamped = max(1, min(10, level))
+        let clamped = max(1, min(PolyPitchPleaseSensitivity.maxLevel, level))
         lock.lock()
         let changed = micSensitivity != clamped
         micSensitivity = clamped

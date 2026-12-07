@@ -80,22 +80,26 @@ export const DEFAULT_ONSET_CONFIG: PitchOnsetTrackerConfig = {
   allowImmediateFirstFrame: true,
 };
 
-/** 感度 1-10 の minConfidence。9 は 0.30、10 は 0.28。 */
-const minConfidenceForSensitivity = (level: number): number => {
-  if (level >= 10) return 0.28;
-  if (level === 9) return 0.30;
-  if (level >= 5) return 0.5 - (level - 5) * 0.03;
-  return 0.5 + (5 - level) * 0.0375;
+const toLegacyOnsetSensitivity = (level: number): number => {
+  const safe = Number.isFinite(level) ? level : 3;
+  const clamped = Math.max(1, Math.min(5, Math.round(safe)));
+  return clamped <= 3 ? 5 + (clamped - 3) * 2 : 5 + (clamped - 3) * 1.5;
 };
 
-/** 感度 1-10 から dB / confidence しきい値をスケール */
+/** 感度 1-5（3=旧5相当, 5=旧8相当）の minConfidence。 */
+const minConfidenceForSensitivity = (legacyLevel: number): number => {
+  if (legacyLevel >= 5) return 0.5 - (legacyLevel - 5) * 0.03;
+  return 0.5 + (5 - legacyLevel) * 0.0375;
+};
+
+/** 感度 1-5（3=おすすめ, 5=最大/旧8相当）から dB / confidence しきい値をスケール */
 export const scaleOnsetConfigForSensitivity = (
   sensitivity: number,
   base: PitchOnsetTrackerConfig = DEFAULT_ONSET_CONFIG,
 ): PitchOnsetTrackerConfig => {
-  const level = Math.max(1, Math.min(10, Math.round(sensitivity)));
-  const scale = Math.pow(10, (5 - level) * 0.17);
-  const minConfidence = minConfidenceForSensitivity(level);
+  const legacyLevel = toLegacyOnsetSensitivity(sensitivity);
+  const scale = Math.pow(10, (5 - legacyLevel) * 0.17);
+  const minConfidence = minConfidenceForSensitivity(legacyLevel);
   return {
     ...base,
     onsetLevelDb: base.onsetLevelDb + 10 * Math.log10(scale),

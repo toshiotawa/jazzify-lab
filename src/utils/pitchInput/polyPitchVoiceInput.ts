@@ -238,7 +238,7 @@ export class PolyPitchVoiceInput {
   private callbacks: PolyPitchVoiceCallbacks | null = null;
   private inputChannel = 1;
   private echoCancellation = true;
-  private voiceSensitivity = 5;
+  private voiceSensitivity = 3;
   private expectedPitchClassMask = 0;
   private diagConnectRecorded = false;
   private operation: Promise<void> = Promise.resolve();
@@ -259,7 +259,8 @@ export class PolyPitchVoiceInput {
   }
 
   setSensitivity(level: number): void {
-    const clamped = Math.max(1, Math.min(10, Math.round(level)));
+    const safe = Number.isFinite(level) ? level : 3;
+    const clamped = Math.max(1, Math.min(5, Math.round(safe)));
     this.voiceSensitivity = clamped;
     this.worker?.postMessage({ type: 'setSensitivity', level: clamped });
   }
@@ -269,11 +270,12 @@ export class PolyPitchVoiceInput {
     deviceId?: string,
     echoCancellation = true,
     inputChannel = 1,
-    voiceSensitivity = 5,
+    voiceSensitivity = 3,
   ): Promise<boolean> {
     const sessionId = this.sessionId + 1;
     this.sessionId = sessionId;
-    this.voiceSensitivity = Math.max(1, Math.min(10, Math.round(voiceSensitivity)));
+    const safe = Number.isFinite(voiceSensitivity) ? voiceSensitivity : 3;
+    this.voiceSensitivity = Math.max(1, Math.min(5, Math.round(safe)));
     const normalizedChannel = normalizeVoiceInputChannel(inputChannel);
     return this.enqueue(() => this.connectSession(
       sessionId,

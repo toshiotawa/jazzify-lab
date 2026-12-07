@@ -187,7 +187,7 @@ export const useNoteInputSession = (
               setIsInputConnected(connected);
             }
           },
-        }, deviceId, echoCancellation, inputChannel, latest.voiceSensitivity ?? 5);
+        }, deviceId, echoCancellation, inputChannel, latest.voiceSensitivity ?? 3);
         if (!ok && activeVoiceKeyRef.current === voiceKey) {
           activeVoiceKeyRef.current = null;
         }
@@ -220,7 +220,7 @@ export const useNoteInputSession = (
 
   useEffect(() => {
     if (settings.inputMethod !== 'voice') return;
-    polyRef.current?.setSensitivity(settings.voiceSensitivity ?? 5);
+    polyRef.current?.setSensitivity(settings.voiceSensitivity ?? 3);
   }, [settings.inputMethod, settings.voiceSensitivity]);
 
   useEffect(() => {

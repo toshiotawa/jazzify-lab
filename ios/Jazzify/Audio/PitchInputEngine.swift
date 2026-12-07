@@ -88,7 +88,7 @@ final class PitchInputEngine: @unchecked Sendable {
     private var repeatPitchClassMaskForEnvelope = 0
     private var frameIndex = 0
     private var inferenceFrameSec = PitchInputEngine.baseFrameSec
-    private var configuredSensitivity = 5
+    private var configuredSensitivity = 3
     private var configuredPitchStableFrames = 4
     private var shiftSemitones = 0
     private var generationId = 0
@@ -239,7 +239,7 @@ final class PitchInputEngine: @unchecked Sendable {
     // MARK: - 設定
 
     func setSensitivity(_ level: Int) {
-        configuredSensitivity = max(1, min(10, level))
+        configuredSensitivity = max(1, min(5, level))
         inferenceQueue.async { [self] in
             self.applyTrackerConfig()
         }

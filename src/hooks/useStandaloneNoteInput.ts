@@ -194,7 +194,7 @@ export const useStandaloneNoteInput = ({
           setIsConnected(false);
           setConnectionStatus('error');
         },
-      }, deviceId, latest.voiceEchoCancellation ?? true, latest.voiceInputChannel ?? 1, latest.voiceSensitivity ?? 5);
+      }, deviceId, latest.voiceEchoCancellation ?? true, latest.voiceInputChannel ?? 1, latest.voiceSensitivity ?? 3);
       if (connectGenerationRef.current !== generation) return;
       poly.setExpectedPitchClassMask(expectedPitchClassMaskRef.current);
       setIsConnected(ok);
@@ -235,7 +235,7 @@ export const useStandaloneNoteInput = ({
 
   useEffect(() => {
     if (effectiveMethod !== 'voice') return;
-    const sensitivity = useGameStore.getState().settings.voiceSensitivity ?? 5;
+    const sensitivity = useGameStore.getState().settings.voiceSensitivity ?? 3;
     polyRef.current?.setSensitivity(sensitivity);
   }, [effectiveMethod, settings.voiceSensitivity]);
 

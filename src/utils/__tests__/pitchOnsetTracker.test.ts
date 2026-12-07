@@ -83,14 +83,14 @@ describe('PitchOnsetTracker', () => {
 
   it('scales sensitivity thresholds', () => {
     const low = scaleOnsetConfigForSensitivity(1);
-    const mid = scaleOnsetConfigForSensitivity(5);
-    const nine = scaleOnsetConfigForSensitivity(9);
-    const high = scaleOnsetConfigForSensitivity(10);
+    const mid = scaleOnsetConfigForSensitivity(3);
+    const four = scaleOnsetConfigForSensitivity(4);
+    const high = scaleOnsetConfigForSensitivity(5);
     expect(low.onsetLevelDb).toBeGreaterThan(high.onsetLevelDb);
-    expect(low.minConfidence).toBe(0.65);
-    expect(mid.minConfidence).toBe(0.5);
-    expect(nine.minConfidence).toBe(0.3);
-    expect(high.minConfidence).toBe(0.28);
+    expect(low.minConfidence).toBeCloseTo(0.65, 5);
+    expect(mid.minConfidence).toBeCloseTo(0.5, 5);
+    expect(four.minConfidence).toBeCloseTo(0.455, 5);
+    expect(high.minConfidence).toBeCloseTo(0.41, 5);
   });
 
   it('reset clears state', () => {

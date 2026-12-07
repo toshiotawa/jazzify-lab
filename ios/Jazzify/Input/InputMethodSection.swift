@@ -262,7 +262,7 @@ struct InputMethodSection: View {
                     : "認識感度: \(Int(micSensitivity))"
             )
             .font(.caption)
-            Slider(value: $micSensitivity, in: 1...10, step: 1)
+            Slider(value: $micSensitivity, in: 1...5, step: 1)
                 .onChange(of: micSensitivity) { newValue in
                     let level = Int(newValue.rounded())
                     NoteInputPreferences.micSensitivity = level
@@ -271,8 +271,8 @@ struct InputMethodSection: View {
                 }
             Text(
                 isEnglishCopy
-                    ? "Recommended: 5. Higher values detect quieter notes; 10 is very loose and may pick up noise."
-                    : "おすすめ: 5。高いほど小さな音でも反応します。10 はかなり緩く、雑音も拾いやすいです。"
+                    ? "Recommended: 3. Higher values detect quieter notes; 5 is the most sensitive and may pick up noise."
+                    : "おすすめ: 3。高いほど小さな音でも反応します。5 は最も高く、雑音も拾いやすいです。"
             )
             .font(.caption2)
             .foregroundStyle(.secondary)

@@ -1,0 +1,791 @@
+// src/utils/pitchInput/adaptiveCochlearPreprocessor.ts
+var INPUT_RATE = 48e3;
+var SUB_LPF_CUTOFF_HZ = 165;
+var SUB_BAND_Q = 0.70710678;
+var SUB_BAND_GAIN = 3.5;
+var onePoleLowpassAlpha = (cutoffHz, sampleRate) => 1 - Math.exp(-2 * Math.PI * cutoffHz / sampleRate);
+var onePoleHighpassCoeff = (cutoffHz, sampleRate) => Math.exp(-2 * Math.PI * cutoffHz / sampleRate);
+var butterworthBiquadLpfCoeffs = (cutoffHz, sampleRate, q) => {
+  const w0 = 2 * Math.PI * cutoffHz / sampleRate;
+  const cos = Math.cos(w0);
+  const alpha = Math.sin(w0) / (2 * q);
+  const a0 = 1 + alpha;
+  return {
+    b0: (1 - cos) / 2 / a0,
+    b1: (1 - cos) / a0,
+    b2: (1 - cos) / 2 / a0,
+    a1: -2 * cos / a0,
+    a2: (1 - alpha) / a0
+  };
+};
+var sanitizeSample = (value) => Number.isFinite(value) ? value : 0;
+var clampSample = (value) => {
+  if (value > 1) return 1;
+  if (value < -1) return -1;
+  return value;
+};
+var AdaptiveCochlearPreprocessor = class {
+  subB0;
+  subB1;
+  subB2;
+  subA1;
+  subA2;
+  aLpRef;
+  aHpHigh;
+  aLpHigh;
+  aHpDc;
+  aEnvFast;
+  aFloorDown;
+  aFloorUp;
+  low1 = 0;
+  low2 = 0;
+  hp1InPrev = 0;
+  hp1Out = 0;
+  hp2InPrev = 0;
+  hp2Out = 0;
+  highBand = 0;
+  rectPrev = 0;
+  dcRemoved = 0;
+  subBqZ1 = 0;
+  subBqZ2 = 0;
+  eLowFast = 1e-12;
+  eLowFloor = 1e-12;
+  eHighFast = 1e-12;
+  eHighFloor = 1e-12;
+  initialized = false;
+  constructor(sampleRate = INPUT_RATE) {
+    const sub = butterworthBiquadLpfCoeffs(SUB_LPF_CUTOFF_HZ, sampleRate, SUB_BAND_Q);
+    this.subB0 = sub.b0;
+    this.subB1 = sub.b1;
+    this.subB2 = sub.b2;
+    this.subA1 = sub.a1;
+    this.subA2 = sub.a2;
+    this.aLpRef = onePoleLowpassAlpha(780, sampleRate);
+    this.aHpHigh = onePoleHighpassCoeff(1050, sampleRate);
+    this.aLpHigh = onePoleLowpassAlpha(4200, sampleRate);
+    this.aHpDc = onePoleHighpassCoeff(30, sampleRate);
+    this.aEnvFast = onePoleLowpassAlpha(35, sampleRate);
+    this.aFloorDown = onePoleLowpassAlpha(12, sampleRate);
+    this.aFloorUp = onePoleLowpassAlpha(0.8, sampleRate);
+  }
+  processInPlace(samples, strength) {
+    const envBlend = Math.max(0, Math.min(1, strength));
+    if (envBlend <= 0) return;
+    for (let i = 0; i < samples.length; i += 1) {
+      const x = sanitizeSample(samples[i]);
+      this.low1 += this.aLpRef * (x - this.low1);
+      this.low2 += this.aLpRef * (this.low1 - this.low2);
+      this.hp1Out = this.aHpHigh * (this.hp1Out + x - this.hp1InPrev);
+      this.hp1InPrev = x;
+      this.hp2Out = this.aHpHigh * (this.hp2Out + this.hp1Out - this.hp2InPrev);
+      this.hp2InPrev = this.hp1Out;
+      this.highBand += this.aLpHigh * (this.hp2Out - this.highBand);
+      const powerLow = this.low2 * this.low2;
+      const powerHigh = this.highBand * this.highBand;
+      if (!this.initialized) {
+        this.eLowFast = powerLow;
+        this.eLowFloor = powerLow;
+        this.eHighFast = powerHigh;
+        this.eHighFloor = powerHigh;
+        this.initialized = true;
+      }
+      this.eLowFast += this.aEnvFast * (powerLow - this.eLowFast);
+      this.eHighFast += this.aEnvFast * (powerHigh - this.eHighFast);
+      if (this.eLowFast < this.eLowFloor) {
+        this.eLowFloor += this.aFloorDown * (this.eLowFast - this.eLowFloor);
+      } else {
+        this.eLowFloor += this.aFloorUp * (this.eLowFast - this.eLowFloor);
+      }
+      if (this.eHighFast < this.eHighFloor) {
+        this.eHighFloor += this.aFloorDown * (this.eHighFast - this.eHighFloor);
+      } else {
+        this.eHighFloor += this.aFloorUp * (this.eHighFast - this.eHighFloor);
+      }
+      const activeLow = Math.max(0, this.eLowFast - 1.8 * this.eLowFloor);
+      const activeHigh = Math.max(0, this.eHighFast - 1.8 * this.eHighFloor);
+      const ratio = activeHigh / (activeLow + 1e-14);
+      const tiltGate = activeHigh <= 2.5 * this.eHighFloor ? 0 : Math.min(1, Math.max(0, (ratio - 1.5) / 4));
+      const rect = this.highBand > 0 ? this.highBand : 0;
+      this.dcRemoved = this.aHpDc * (this.dcRemoved + rect - this.rectPrev);
+      this.rectPrev = rect;
+      const subIn = this.dcRemoved;
+      const subOut = this.subB0 * subIn + this.subBqZ1;
+      this.subBqZ1 = this.subB1 * subIn - this.subA1 * subOut + this.subBqZ2;
+      this.subBqZ2 = this.subB2 * subIn - this.subA2 * subOut;
+      const out = x + envBlend * tiltGate * SUB_BAND_GAIN * subOut;
+      samples[i] = clampSample(out);
+    }
+  }
+};
+
+// src/utils/pitchInput/enhancedPitchPleaseDetector.ts
+var SR = 22050;
+var HOP = 256;
+var WIN = 43844;
+var N_OCT = 9;
+var N_BINS = 309;
+var NFFT = 512;
+var NB = 257;
+var NBP = 258;
+var SHIFTS = [-36, 0, 36, 57, 72, 84, 93, 101];
+var END_OFF = [68, 34, 17, 8, 4, 2, 1, 0, 0];
+var SR_IN = 48e3;
+var QUANTUM = 128;
+var RESAMPLER_DELAY = 48 / SR_IN;
+var RING = 256;
+var L = 2;
+var HOPF = 1;
+var D = 0;
+var R = 8;
+var LOG_POWER_EPS = 1e-12;
+var BIN_LIN_EPS = 1e-12;
+var LINE_INPUT_RAW_PROM_DB = 28;
+var LINE_INPUT_SPECTRUM_MAX_DB = -95;
+var MAX_WINDOW_FRAMES = 26;
+var DECAY_DB_PER_FRAME = 0.75;
+var PROM_WARMUP_FRAMES = 171;
+var PROM_COLD_START_BINS = 45;
+var isRecord = (value) => typeof value === "object" && value !== null;
+var isFloat32ArrayRecord = (value) => {
+  if (!isRecord(value)) return false;
+  for (const key of Object.keys(value)) {
+    if (!(value[key] instanceof Float32Array)) return false;
+  }
+  return Object.keys(value).length > 0;
+};
+var isPitchPleaseParsedWeights = (value) => {
+  if (!isRecord(value) || !("tensors" in value)) return false;
+  return isFloat32ArrayRecord(value.tensors);
+};
+var normalizePitchSensitivity = (level) => {
+  if (!Number.isFinite(level)) return 3;
+  return Math.max(1, Math.min(5, Math.round(level)));
+};
+var isWasmMemory = (value) => value instanceof WebAssembly.Memory;
+var isWasmFn = (value) => typeof value === "function";
+var instantiateWasm = (wasmModule) => {
+  const exp = new WebAssembly.Instance(wasmModule, {}).exports;
+  const memory = exp.memory;
+  const init = exp.init;
+  const head = exp.head;
+  const cqt = exp.cqt;
+  const gmul = exp.gmul;
+  if (!isWasmMemory(memory) || !isWasmFn(init) || !isWasmFn(head) || !isWasmFn(cqt) || !isWasmFn(gmul)) {
+    throw new Error("incport WASM \u30A8\u30AF\u30B9\u30DD\u30FC\u30C8\u304C\u4E0D\u6B63\u3067\u3059");
+  }
+  const ptr = (name) => {
+    const fn = exp[name];
+    if (!isWasmFn(fn)) {
+      throw new Error(`incport WASM \u30A8\u30AF\u30B9\u30DD\u30FC\u30C8\u304C\u4E0D\u6B63\u3067\u3059: ${name}`);
+    }
+    return () => {
+      const result = fn();
+      if (typeof result !== "number") {
+        throw new Error(`incport WASM \u30DD\u30A4\u30F3\u30BF\u304C\u4E0D\u6B63\u3067\u3059: ${name}`);
+      }
+      return result;
+    };
+  };
+  return {
+    memory,
+    init: (hasS2, crB, c3B) => {
+      init(hasS2, crB, c3B);
+    },
+    ka_ptr: ptr("ka_ptr"),
+    kb_ptr: ptr("kb_ptr"),
+    seg_ptr: ptr("seg_ptr"),
+    raw_ptr: ptr("raw_ptr"),
+    gre_ptr: ptr("gre_ptr"),
+    gim_ptr: ptr("gim_ptr"),
+    c1b_ptr: ptr("c1b_ptr"),
+    crw_ptr: ptr("crw_ptr"),
+    c2w_ptr: ptr("c2w_ptr"),
+    c2b_ptr: ptr("c2b_ptr"),
+    c3w_ptr: ptr("c3w_ptr"),
+    s2w_ptr: ptr("s2w_ptr"),
+    s2b_ptr: ptr("s2b_ptr"),
+    p_ptr: ptr("p_ptr"),
+    q_ptr: ptr("q_ptr"),
+    ure_ptr: ptr("ure_ptr"),
+    uim_ptr: ptr("uim_ptr"),
+    are_ptr: ptr("are_ptr"),
+    aim_ptr: ptr("aim_ptr"),
+    slots_ptr: ptr("slots_ptr"),
+    probs_ptr: ptr("probs_ptr"),
+    cqt: () => {
+      cqt();
+    },
+    gmul: () => {
+      gmul();
+    },
+    head: (a, b) => {
+      head(a, b);
+    }
+  };
+};
+var clamp01 = (value) => {
+  if (!Number.isFinite(value) || value <= 0) return 0;
+  if (value >= 1) return 1;
+  return value;
+};
+var smoothstep01 = (t) => {
+  const clamped = clamp01(t);
+  return clamped * clamped * (3 - 2 * clamped);
+};
+var cochlearStrengthForPitchSensitivity = (level) => sensitivityKernelParams(level).cochlearStrength;
+var sensitivityKernelParams = (level) => {
+  const lv = normalizePitchSensitivity(level);
+  const legacy = lv <= 3 ? 5 + (lv - 3) * 2 : 5 + (lv - 3) * 1.5;
+  const gateLowPromDb = 14.4 - (legacy - 5) * (legacy > 5 ? 0.14 : 0.45);
+  const gateHighPromDb = gateLowPromDb + (legacy > 5 ? 2.2 : 2.8);
+  const cochlearStrength = legacy > 5 ? 0.75 + (legacy - 5) * 0.05 : 0.75;
+  return { gateLowPromDb, gateHighPromDb, cochlearStrength };
+};
+var makeFFT = (n) => {
+  const levels = Math.log2(n) | 0;
+  const rev = new Uint32Array(n);
+  for (let i = 0; i < n; i += 1) {
+    let r = 0;
+    for (let b = 0; b < levels; b += 1) {
+      r |= (i >> b & 1) << levels - 1 - b;
+    }
+    rev[i] = r;
+  }
+  const cos = new Float64Array(n / 2);
+  const sin = new Float64Array(n / 2);
+  for (let i = 0; i < n / 2; i += 1) {
+    cos[i] = Math.cos(2 * Math.PI * i / n);
+    sin[i] = Math.sin(2 * Math.PI * i / n);
+  }
+  return (re, im, sign) => {
+    for (let i = 0; i < n; i += 1) {
+      const j = rev[i];
+      if (j > i) {
+        const tr = re[i];
+        re[i] = re[j];
+        re[j] = tr;
+        const ti = im[i];
+        im[i] = im[j];
+        im[j] = ti;
+      }
+    }
+    for (let size = 2; size <= n; size <<= 1) {
+      const half = size >> 1;
+      const step = n / size;
+      for (let s = 0; s < n; s += size) {
+        for (let j = 0, k = 0; j < half; j += 1, k += step) {
+          const wr = cos[k];
+          const wi = sign * sin[k];
+          const a = s + j;
+          const b = a + half;
+          const xr = re[b] * wr - im[b] * wi;
+          const xi = re[b] * wi + im[b] * wr;
+          re[b] = re[a] - xr;
+          im[b] = im[a] - xi;
+          re[a] += xr;
+          im[a] += xi;
+        }
+      }
+    }
+  };
+};
+var createEnhancedPitchPleaseDetector = (weights, opts) => {
+  const wasmModule = opts.wasmModule instanceof WebAssembly.Module ? opts.wasmModule : new WebAssembly.Module(opts.wasmModule);
+  const X = instantiateWasm(wasmModule);
+  const mem = X.memory.buffer;
+  const v64 = (ptr, len) => new Float64Array(mem, ptr, len);
+  const v32 = (ptr, len) => new Float32Array(mem, ptr, len);
+  const inputRate = opts.inputRate ?? SR_IN;
+  const W = weights.tensors;
+  const bnMul = W.bn_mul[0];
+  const bnAdd = W.bn_add[0];
+  v64(X.ka_ptr(), 36 * 256).set(W.cqt_a);
+  v64(X.kb_ptr(), 36 * 256).set(W.cqt_b);
+  const wSeg = v64(X.seg_ptr(), 9 * 256);
+  const raw = v64(X.raw_ptr(), N_OCT * 72);
+  const lowpass = Float64Array.from(W.lowpass);
+  const scale = Float64Array.from(W.cqt_scale);
+  {
+    const gr = v64(X.gre_ptr(), 192 * NBP);
+    const gi = v64(X.gim_ptr(), 192 * NBP);
+    for (let r = 0; r < 192; r += 1) {
+      for (let k = 0; k < NB; k += 1) {
+        gr[r * NBP + k] = W.G_re[r * NB + k];
+        gi[r * NBP + k] = W.G_im[r * NB + k];
+      }
+    }
+  }
+  const Qk = Float64Array.from(W.Qk);
+  v64(X.c1b_ptr(), 8).set(W.c1_b);
+  v32(X.crw_ptr(), 200).set(W.cr_w);
+  v32(X.c2w_ptr(), 32 * 49).set(W.c2_w);
+  v32(X.c2b_ptr(), 32).set(W.c2_b);
+  v32(X.c3w_ptr(), 32 * 21).set(W.c3_w);
+  const s2W = W.s2_w ?? null;
+  if (s2W) {
+    v32(X.s2w_ptr(), 32 * 8 * 49).set(s2W);
+    v32(X.s2b_ptr(), 32).set(W.s2_b);
+  }
+  X.init(s2W ? 1 : 0, W.cr_b[0], W.c3_b[0]);
+  const slots = new Int32Array(mem, X.slots_ptr(), 16);
+  const wProbs = v64(X.probs_ptr(), 88);
+  const fft = makeFFT(NFFT);
+  const resampler = inputRate === SR ? null : opts.createResampler();
+  const cochlear = new AdaptiveCochlearPreprocessor(inputRate);
+  let scratch48k = new Float32Array(4096);
+  const oct = [];
+  const obase = new Float64Array(N_OCT);
+  const octaveEndIndices = new Int32Array(N_OCT);
+  for (let o = 0; o < N_OCT; o += 1) {
+    const cap = o === 0 ? 1 << 17 : Math.max(4096, 1 << 17 >> o);
+    oct.push(new Float64Array(cap));
+  }
+  const nfin = new Float64Array(N_OCT);
+  let nY = 0;
+  let nextE = HOP;
+  let nIn48 = 0;
+  let last = null;
+  const lpMin = new Float64Array(RING);
+  const lpMax = new Float64Array(RING);
+  const lpProm = new Float64Array(RING);
+  const promSeen = new Int32Array(RING).fill(-1);
+  const RP = 128;
+  const P = v64(X.p_ptr(), RP * 8 * 264);
+  const Q = v64(X.q_ptr(), RP * 8 * 264);
+  const pKey = new Float64Array(RP).fill(-1e9);
+  const qKey = new Float64Array(RP).fill(-1e9);
+  const RT = 16;
+  const taps = new Float64Array(RT * 3 * 8 * 264);
+  const tKey = new Float64Array(RT).fill(-1e9);
+  const lp = new Float64Array(N_BINS);
+  const linPow = new Float64Array(N_BINS);
+  const binLinMean = new Float64Array(N_BINS).fill(BIN_LIN_EPS);
+  const binInit = new Uint8Array(N_BINS);
+  const u = new Float64Array(8 * 264);
+  const Ure = v64(X.ure_ptr(), 8 * NBP);
+  const Uim = v64(X.uim_ptr(), 8 * NBP);
+  const Are = v64(X.are_ptr(), 24 * NBP);
+  const Aim = v64(X.aim_ptr(), 24 * NBP);
+  const fr = new Float64Array(NFFT);
+  const fi = new Float64Array(NFFT);
+  const newTaps = new Float64Array(3 * 8 * 264);
+  let envMax = -140;
+  let gateLowPromDb = 14.4;
+  let gateHighPromDb = 17.2;
+  let cochlearStrength = 0.75;
+  const setSensitivity = (level) => {
+    const params = sensitivityKernelParams(normalizePitchSensitivity(level));
+    gateLowPromDb = params.gateLowPromDb;
+    gateHighPromDb = params.gateHighPromDb;
+    cochlearStrength = params.cochlearStrength;
+  };
+  setSensitivity(normalizePitchSensitivity(opts.initialSensitivity ?? 3));
+  const ensure = (o, endIdx, keepFrom) => {
+    const a = oct[o];
+    if (endIdx - obase[o] <= a.length) return;
+    const drop = Math.max(0, Math.floor(keepFrom - obase[o]));
+    if (drop > 0) {
+      a.copyWithin(0, drop);
+      obase[o] += drop;
+    }
+    if (endIdx - obase[o] > a.length) {
+      const grown = new Float64Array(2 * (endIdx - obase[o]));
+      grown.set(a);
+      oct[o] = grown;
+    }
+  };
+  const octaves = (F) => {
+    for (let o = 0; o < N_OCT; o += 1) {
+      octaveEndIndices[o] = Math.floor(F * 256 / 2 ** o) + END_OFF[o];
+    }
+    let finLen = octaveEndIndices[0];
+    for (let o = 0; o < N_OCT - 1; o += 1) {
+      const j0 = nfin[o + 1];
+      const jEnd = octaveEndIndices[o + 1];
+      const srcLen = octaveEndIndices[o];
+      const src = oct[o];
+      const sb = obase[o];
+      if (jEnd > j0) {
+        ensure(o + 1, jEnd, jEnd - 8192);
+        const dst = oct[o + 1];
+        const db = obase[o + 1];
+        for (let j = j0; j < jEnd; j += 1) {
+          let acc = 0;
+          const s0 = 2 * j - 127;
+          const kLo = Math.max(0, -s0);
+          const kHi = Math.min(256, srcLen - s0);
+          for (let k = kLo; k < kHi; k += 1) {
+            acc += src[s0 + k - sb] * lowpass[k];
+          }
+          dst[j - db] = acc;
+        }
+      }
+      nfin[o + 1] = Math.max(j0, Math.min(jEnd, Math.floor((finLen - 129) / 2) + 1));
+      finLen = nfin[o + 1];
+    }
+    return octaveEndIndices;
+  };
+  const column = (E, f, out) => {
+    for (let o = N_OCT - 1; o >= 0; o -= 1) {
+      const s = oct[o];
+      const sb = obase[o];
+      const e = E[o];
+      const c = Math.floor(f * 256 / 2 ** o);
+      const so = o * 256;
+      for (let k = 0; k < 256; k += 1) {
+        let idx = c + k - 128;
+        if (idx >= e) idx = 2 * (e - 1) - idx;
+        wSeg[so + k] = idx >= 0 ? s[idx - sb] : 0;
+      }
+    }
+    X.cqt();
+    const skip = N_OCT * 36 - N_BINS;
+    for (let i = 0; i < N_BINS; i += 1) {
+      const re = raw[2 * (i + skip)] * scale[i];
+      const im = raw[2 * (i + skip) + 1] * scale[i];
+      const p = re * re + im * im + LOG_POWER_EPS;
+      linPow[i] = p;
+      out[i] = 10 * Math.log10(p);
+    }
+  };
+  const updateProminenceForFrame = (f, lpRow, frameMaxDb) => {
+    const rs = (f % RING + RING) % RING;
+    if (f < PROM_WARMUP_FRAMES || promSeen[rs] === f) return;
+    promSeen[rs] = f;
+    const relativeFrame = f - PROM_WARMUP_FRAMES;
+    const startBin = relativeFrame < PROM_COLD_START_BINS ? 36 : 0;
+    let snrTop1 = -1e9;
+    let snrTop2 = -1e9;
+    let snrTop3 = -1e9;
+    let snrTop4 = -1e9;
+    let snrTop5 = -1e9;
+    let rawTop1 = -1e9;
+    let rawTop2 = -1e9;
+    let rawTop3 = -1e9;
+    let rawTop4 = -1e9;
+    let rawTop5 = -1e9;
+    let snrSum = 0;
+    let rawSum = 0;
+    let count = 0;
+    const rawCount = N_BINS - startBin;
+    for (let i = startBin; i < N_BINS; i += 1) {
+      const p = linPow[i];
+      const lpVal = lpRow[i];
+      rawSum += lpVal;
+      if (lpVal > rawTop1) {
+        rawTop5 = rawTop4;
+        rawTop4 = rawTop3;
+        rawTop3 = rawTop2;
+        rawTop2 = rawTop1;
+        rawTop1 = lpVal;
+      } else if (lpVal > rawTop2) {
+        rawTop5 = rawTop4;
+        rawTop4 = rawTop3;
+        rawTop3 = rawTop2;
+        rawTop2 = lpVal;
+      } else if (lpVal > rawTop3) {
+        rawTop5 = rawTop4;
+        rawTop4 = rawTop3;
+        rawTop3 = lpVal;
+      } else if (lpVal > rawTop4) {
+        rawTop5 = rawTop4;
+        rawTop4 = lpVal;
+      } else if (lpVal > rawTop5) {
+        rawTop5 = lpVal;
+      }
+      if (binInit[i] === 0) {
+        binLinMean[i] = Math.max(p, BIN_LIN_EPS);
+        binInit[i] = 1;
+        continue;
+      }
+      const mean = Math.max(binLinMean[i], BIN_LIN_EPS);
+      const snr = 10 * Math.log10(p / mean);
+      snrSum += snr;
+      count += 1;
+      if (snr > snrTop1) {
+        snrTop5 = snrTop4;
+        snrTop4 = snrTop3;
+        snrTop3 = snrTop2;
+        snrTop2 = snrTop1;
+        snrTop1 = snr;
+      } else if (snr > snrTop2) {
+        snrTop5 = snrTop4;
+        snrTop4 = snrTop3;
+        snrTop3 = snrTop2;
+        snrTop2 = snr;
+      } else if (snr > snrTop3) {
+        snrTop5 = snrTop4;
+        snrTop4 = snrTop3;
+        snrTop3 = snr;
+      } else if (snr > snrTop4) {
+        snrTop5 = snrTop4;
+        snrTop4 = snr;
+      } else if (snr > snrTop5) {
+        snrTop5 = snr;
+      }
+    }
+    const snrProm = count >= 5 ? (snrTop1 + snrTop2 + snrTop3 + snrTop4 + snrTop5) * 0.2 - (snrSum / count + 0.915) : 0;
+    const rawProm = rawCount >= 5 ? (rawTop1 + rawTop2 + rawTop3 + rawTop4 + rawTop5) * 0.2 - rawSum / rawCount : 0;
+    const lineInputBypass = frameMaxDb > LINE_INPUT_SPECTRUM_MAX_DB && rawProm > LINE_INPUT_RAW_PROM_DB ? rawProm : 0;
+    const prom = Math.max(snrProm, lineInputBypass);
+    lpProm[rs] = prom;
+    const adaptRate = prom < 13.8 ? 0.06 : 1e-3;
+    for (let i = startBin; i < N_BINS; i += 1) {
+      if (binInit[i] === 0) continue;
+      const mean = Math.max(binLinMean[i], BIN_LIN_EPS);
+      const rate = linPow[i] < mean ? 0.08 : adaptRate;
+      binLinMean[i] += rate * (linPow[i] - mean);
+    }
+  };
+  const slotP = (t) => {
+    const s = (t % RP + RP) % RP;
+    if (pKey[s] !== t) {
+      pKey[s] = t;
+      P.fill(0, s * 2112, (s + 1) * 2112);
+    }
+    return s * 2112;
+  };
+  const slotQ = (t) => {
+    const s = (t % RP + RP) % RP;
+    if (qKey[s] !== t) {
+      qKey[s] = t;
+      Q.fill(0, s * 2112, (s + 1) * 2112);
+    }
+    return s * 2112;
+  };
+  const addRow = (f, lpRow) => {
+    let mn = Infinity;
+    let mx = -Infinity;
+    for (let i = 0; i < N_BINS; i += 1) {
+      const v = lpRow[i];
+      if (v < mn) mn = v;
+      if (v > mx) mx = v;
+    }
+    const rs = (f % RING + RING) % RING;
+    lpMin[rs] = mn;
+    lpMax[rs] = mx;
+    updateProminenceForFrame(f, lpRow, mx);
+    for (let c = 0; c < 8; c += 1) {
+      const shift = SHIFTS[c];
+      for (let j = 0; j < 264; j += 1) {
+        const k = j + shift;
+        u[c * 264 + j] = k >= 0 && k < N_BINS ? lpRow[k] : 0;
+      }
+    }
+    for (let p = 0; p < 4; p += 1) {
+      fr.fill(0);
+      fi.fill(0);
+      for (let j = 0; j < 264; j += 1) {
+        fr[j] = u[2 * p * 264 + j];
+        fi[j] = u[(2 * p + 1) * 264 + j];
+      }
+      fft(fr, fi, -1);
+      for (let k = 0; k < NB; k += 1) {
+        const nk = NFFT - k & NFFT - 1;
+        const zr = fr[k];
+        const zi = fi[k];
+        const cr = fr[nk];
+        const ci = -fi[nk];
+        const dr = zr - cr;
+        const di = zi - ci;
+        Ure[2 * p * NBP + k] = 0.5 * (zr + cr);
+        Uim[2 * p * NBP + k] = 0.5 * (zi + ci);
+        Ure[(2 * p + 1) * NBP + k] = 0.5 * di;
+        Uim[(2 * p + 1) * NBP + k] = -0.5 * dr;
+      }
+    }
+    X.gmul();
+    for (let kt = 0; kt < 3; kt += 1) {
+      for (let op = 0; op < 4; op += 1) {
+        const a0 = (kt * 8 + 2 * op) * NBP;
+        const b0 = a0 + NBP;
+        for (let k = 0; k < NFFT; k += 1) {
+          let Ar;
+          let Ai;
+          let Br;
+          let Bi;
+          if (k < NB) {
+            Ar = Are[a0 + k];
+            Ai = Aim[a0 + k];
+            Br = Are[b0 + k];
+            Bi = Aim[b0 + k];
+          } else {
+            const m = NFFT - k;
+            Ar = Are[a0 + m];
+            Ai = -Aim[a0 + m];
+            Br = Are[b0 + m];
+            Bi = -Aim[b0 + m];
+          }
+          fr[k] = Ar - Bi;
+          fi[k] = Ai + Br;
+        }
+        fft(fr, fi, 1);
+        const base0 = (kt * 8 + 2 * op) * 264;
+        const base1 = base0 + 264;
+        for (let j = 0; j < 264; j += 1) {
+          newTaps[base0 + j] = fr[j] / NFFT;
+          newTaps[base1 + j] = fi[j] / NFFT;
+        }
+      }
+    }
+    const ts = (f % RT + RT) % RT;
+    const hasOld = tKey[ts] === f;
+    const ob = ts * 6336;
+    for (let kt = 0; kt < 3; kt += 1) {
+      const t = f - kt + 1;
+      const pb = slotP(t);
+      const nb = kt * 2112;
+      if (!hasOld) {
+        const qb = slotQ(t);
+        for (let i = 0; i < 2112; i += 1) {
+          P[pb + i] += newTaps[nb + i];
+          Q[qb + i] += Qk[nb + i];
+        }
+      } else {
+        for (let i = 0; i < 2112; i += 1) {
+          P[pb + i] += newTaps[nb + i] - taps[ob + nb + i];
+        }
+      }
+    }
+    tKey[ts] = f;
+    taps.set(newTaps, ob);
+  };
+  const call = (F) => {
+    const Fp = F - D;
+    const E = octaves(F);
+    const lo = Fp - 171;
+    const start = last === null ? lo : Math.max(lo, Math.min(last + 1, Fp - R + 1));
+    if (Fp >= start) {
+      for (let f = start; f <= Fp; f += 1) {
+        column(E, f, lp);
+        addRow(f, lp);
+      }
+      last = Fp;
+    }
+    for (let s = 0; s < RT; s += 1) {
+      if (tKey[s] <= Fp - R) tKey[s] = -1e9;
+    }
+    let mn = Infinity;
+    let localMx = -Infinity;
+    let recentProm = 0;
+    for (let f = lo; f <= Fp; f += 1) {
+      const ringSlot = (f % RING + RING) % RING;
+      if (lpMin[ringSlot] < mn) mn = lpMin[ringSlot];
+    }
+    const windowLo = Math.max(lo, Fp - MAX_WINDOW_FRAMES);
+    for (let f = windowLo; f <= Fp; f += 1) {
+      const ringSlot = (f % RING + RING) % RING;
+      if (lpMax[ringSlot] > localMx) localMx = lpMax[ringSlot];
+    }
+    const promLo = Math.max(lo, Fp - 4);
+    for (let f = promLo; f <= Fp; f += 1) {
+      const ringSlot = (f % RING + RING) % RING;
+      if (lpProm[ringSlot] > recentProm) recentProm = lpProm[ringSlot];
+    }
+    envMax = Math.max(localMx, envMax - DECAY_DB_PER_FRAME);
+    const tGate = clamp01((recentProm - gateLowPromDb) / (gateHighPromDb - gateLowPromDb));
+    const g = smoothstep01(tGate);
+    const aRaw = envMax > mn ? bnMul / (envMax - mn) : 0;
+    const a = g * aRaw;
+    const b = bnAdd - mn * a;
+    const tLo = F - L - HOPF + 1;
+    const rLo = tLo - 8;
+    for (let r = 0; r < 11; r += 1) {
+      const pb = slotP(rLo + r);
+      const qb = slotQ(rLo + r);
+      if (pb !== qb) {
+        throw new Error("P/Q slot mismatch");
+      }
+      slots[r] = pb;
+    }
+    X.head(a, b);
+    return { frame: tLo, probs: Float32Array.from(wProbs) };
+  };
+  const feed22 = (y, emitOverride) => {
+    const out = [];
+    ensure(0, WIN + nY + y.length, WIN + nY - 8192);
+    const z = oct[0];
+    const zb = obase[0];
+    for (let i = 0; i < y.length; i += 1) {
+      z[WIN + nY + i - zb] = y[i];
+    }
+    nY += y.length;
+    while (nextE <= nY) {
+      const e = nextE;
+      nextE += HOP * HOPF;
+      const F = Math.floor(e / HOP) + 171;
+      const { frame, probs } = call(F);
+      const t = (frame * HOP - WIN) / SR;
+      if (t < 0) continue;
+      const emit = emitOverride ?? Math.ceil(((e - 1) / SR + RESAMPLER_DELAY) * SR_IN / QUANTUM - 1e-9) * QUANTUM / SR_IN;
+      out.push({ t, emit, probs });
+    }
+    return out;
+  };
+  const ensureScratch = (length) => {
+    if (scratch48k.length < length) {
+      scratch48k = new Float32Array(Math.max(length, scratch48k.length * 2));
+    }
+    return scratch48k;
+  };
+  const preprocessChunk = (x) => {
+    if (cochlearStrength <= 0) return x;
+    const scratch = ensureScratch(x.length);
+    scratch.set(x);
+    cochlear.processInPlace(scratch.subarray(0, x.length), cochlearStrength);
+    return scratch.subarray(0, x.length);
+  };
+  return {
+    setSensitivity,
+    push(x) {
+      const processed = preprocessChunk(x);
+      if (!resampler) {
+        return feed22(processed);
+      }
+      nIn48 += x.length;
+      return feed22(resampler.push(processed), nIn48 / SR_IN);
+    }
+  };
+};
+var frameProbsAsFloat32 = (probs) => probs instanceof Float32Array ? probs : Float32Array.from(probs);
+var mapCochlearPushFrames = (frames) => {
+  const out = [];
+  for (const frame of frames) {
+    const t = typeof frame.t === "number" && Number.isFinite(frame.t) ? frame.t : 0;
+    out.push({ t, emit: frame.emit, probs: frameProbsAsFloat32(frame.probs) });
+  }
+  return out;
+};
+var wrapPitchDetectorWithCochlear = (inner, inputRate, initialSensitivity) => {
+  const cochlear = new AdaptiveCochlearPreprocessor(inputRate);
+  let cochlearStrength = cochlearStrengthForPitchSensitivity(initialSensitivity);
+  let scratch = new Float32Array(0);
+  const ensureScratch = (length) => {
+    if (scratch.length < length) {
+      scratch = new Float32Array(Math.max(length, scratch.length * 2 || 480));
+    }
+    return scratch;
+  };
+  return {
+    push(samples) {
+      if (cochlearStrength <= 0) {
+        return mapCochlearPushFrames(inner.push(samples));
+      }
+      const buf = ensureScratch(samples.length);
+      buf.set(samples);
+      cochlear.processInPlace(buf.subarray(0, samples.length), cochlearStrength);
+      return mapCochlearPushFrames(inner.push(buf.subarray(0, samples.length)));
+    },
+    setSensitivity(level) {
+      const normalized = normalizePitchSensitivity(level);
+      cochlearStrength = cochlearStrengthForPitchSensitivity(normalized);
+      inner.setSensitivity?.(normalized);
+    }
+  };
+};
+export {
+  createEnhancedPitchPleaseDetector,
+  isPitchPleaseParsedWeights,
+  normalizePitchSensitivity,
+  wrapPitchDetectorWithCochlear
+};

@@ -1628,7 +1628,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
         onNoteOff: (note) => {
           pixiRendererRef.current?.highlightKey(note, false);
         },
-      }, deviceId, latest.voiceEchoCancellation ?? true, latest.voiceInputChannel ?? 1, latest.voiceSensitivity ?? 5);
+      }, deviceId, latest.voiceEchoCancellation ?? true, latest.voiceInputChannel ?? 1, latest.voiceSensitivity ?? 3);
     };
     void initVoiceInput();
     return () => {
@@ -1638,7 +1638,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
 
   useEffect(() => {
     if (survivalMidi || settings.inputMethod !== 'voice') return;
-    voiceControllerRef.current?.setSensitivity(settings.voiceSensitivity ?? 5);
+    voiceControllerRef.current?.setSensitivity(settings.voiceSensitivity ?? 3);
   }, [settings.inputMethod, settings.voiceSensitivity, survivalMidi]);
 
   useEffect(() => {

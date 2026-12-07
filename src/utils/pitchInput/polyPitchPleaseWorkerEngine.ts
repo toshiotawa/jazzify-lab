@@ -2,6 +2,13 @@
  * PitchPlease piano detector for the polyphonic Web Worker (non-Worklet path).
  */
 
+import {
+  createEnhancedPitchPleaseDetector,
+  isPitchPleaseParsedWeights,
+  normalizePitchSensitivity,
+  type EnhancedPitchPleaseDetector,
+  wrapPitchDetectorWithCochlear,
+} from '@/utils/pitchInput/enhancedPitchPleaseDetector';
 import { PITCH_PLEASE_ASSET_BASE } from '@/utils/pitchLab/pitchPleaseLab';
 
 export interface PolyPitchFrame {
@@ -11,6 +18,7 @@ export interface PolyPitchFrame {
 
 export interface PolyPitchDetector {
   push(samples: Float32Array): PolyPitchFrame[];
+  setSensitivity?(level: number): void;
 }
 
 export interface PolyPitchWorkerEngine {
@@ -29,6 +37,15 @@ type LoadModelFn = (
   baseUrl: string,
 ) => Promise<{ manifest: unknown; weights: ArrayBuffer }>;
 
+type KernelImpl = {
+  createDetector: (
+    weights: unknown,
+    options: { inputRate: number; wasmModule?: WebAssembly.Module | ArrayBuffer },
+  ) => PolyPitchDetector;
+  createResampler: () => { push(x: Float32Array): Float32Array };
+  parseWeights: (manifest: unknown, weights: ArrayBuffer) => unknown;
+};
+
 type ResolveKernelFn = (
   preference: 'auto',
   wasmFormat: 'bytes',
@@ -36,14 +53,8 @@ type ResolveKernelFn = (
   baseUrl: string,
 ) => Promise<{
   choice: { id: string };
-  impl: {
-    createDetector: (
-      weights: unknown,
-      options: { inputRate: number; wasmModule: WebAssembly.Module | ArrayBuffer },
-    ) => PolyPitchDetector;
-    parseWeights: (manifest: unknown, weights: ArrayBuffer) => unknown;
-  };
-  wasm: WebAssembly.Module | ArrayBuffer;
+  impl: KernelImpl;
+  wasm?: WebAssembly.Module | ArrayBuffer;
 }>;
 
 const isLoadModelFn = (value: unknown): value is LoadModelFn => typeof value === 'function';
@@ -69,16 +80,48 @@ const loadVendorModules = async (baseUrl: string) => {
 /** Loads the piano PitchPlease kernel and detector for 48 kHz PCM chunks. */
 export const initPolyPitchWorkerEngine = async (
   inputRate = 48_000,
+  initialSensitivity = 3,
 ): Promise<PolyPitchWorkerEngine> => {
+  const sensitivity = normalizePitchSensitivity(initialSensitivity);
   const baseUrl = PITCH_PLEASE_ASSET_BASE;
   const { loadModel, resolveKernel } = await loadVendorModules(baseUrl);
   const [loaded, kernel] = await Promise.all([
     loadModel('piano', undefined, baseUrl),
     resolveKernel('auto', 'bytes', undefined, baseUrl),
   ]);
-  const detector = kernel.impl.createDetector(
-    kernel.impl.parseWeights(loaded.manifest, loaded.weights),
-    { inputRate, wasmModule: kernel.wasm },
-  );
+  const parsed = kernel.impl.parseWeights(loaded.manifest, loaded.weights);
+  if (!isPitchPleaseParsedWeights(parsed)) {
+    throw new Error('PitchPlease 重みのパース結果が不正です');
+  }
+
+  let detector: PolyPitchDetector;
+  if (kernel.wasm !== undefined) {
+    const enhanced: EnhancedPitchPleaseDetector = createEnhancedPitchPleaseDetector(parsed, {
+      inputRate,
+      wasmModule: kernel.wasm,
+      createResampler: kernel.impl.createResampler,
+      initialSensitivity: sensitivity,
+    });
+    detector = {
+      push(samples) {
+        return enhanced.push(samples);
+      },
+      setSensitivity(level) {
+        enhanced.setSensitivity(normalizePitchSensitivity(level));
+      },
+    };
+  } else {
+    const base = kernel.impl.createDetector(parsed, { inputRate });
+    const wrapped = wrapPitchDetectorWithCochlear(base, inputRate, sensitivity);
+    detector = {
+      push(samples) {
+        return wrapped.push(samples);
+      },
+      setSensitivity(level) {
+        wrapped.setSensitivity(level);
+      },
+    };
+  }
+
   return { detector, kernelId: kernel.choice.id, inputRate };
 };

@@ -22,4 +22,12 @@ describe('useGameStore updateSettings', () => {
     expect(useGameStore.getState().settings.selectedAudioDevice).toBe('mic-1');
     expect(useGameStore.getState().settings.soundEffectVolume).toBe(0.5);
   });
+
+  it('voiceSensitivity の既定値は 3 で 1〜5 にクランプされる', () => {
+    expect(useGameStore.getState().settings.voiceSensitivity).toBe(3);
+    useGameStore.getState().updateSettings({ voiceSensitivity: 10 });
+    expect(useGameStore.getState().settings.voiceSensitivity).toBe(5);
+    useGameStore.getState().updateSettings({ voiceSensitivity: 0 });
+    expect(useGameStore.getState().settings.voiceSensitivity).toBe(1);
+  });
 });

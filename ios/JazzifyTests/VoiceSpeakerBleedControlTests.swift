@@ -40,16 +40,16 @@ final class VoiceSpeakerBleedControlTests: XCTestCase {
         let quiet = VoiceInputAudioPolicy.noteOnThresholdDb(
             hasHeadphones: false,
             effectiveOutputLevel: 0,
-            micSensitivity: 5
+            micSensitivity: 3
         )
         let loud = VoiceInputAudioPolicy.noteOnThresholdDb(
             hasHeadphones: false,
             effectiveOutputLevel: 1,
-            micSensitivity: 5
+            micSensitivity: 3
         )
         XCTAssertLessThan(quiet, loud)
-        XCTAssertEqual(quiet, -34, accuracy: 0.01)
-        XCTAssertEqual(loud, -26, accuracy: 0.01)
+        XCTAssertEqual(quiet, -44, accuracy: 0.01)
+        XCTAssertEqual(loud, -32, accuracy: 0.01)
         XCTAssertEqual(
             VoiceInputAudioPolicy.noteOnThresholdDb(hasHeadphones: true, effectiveOutputLevel: 1),
             -120,
@@ -66,6 +66,9 @@ final class VoiceSpeakerBleedControlTests: XCTestCase {
         XCTAssertTrue(gate.allowsNoteOn(hasHeadphones: false, thresholdDb: -50))
 
         gate.recordChunkRms(linearRms: 1e-6, nowMs: 50)
+        XCTAssertTrue(gate.allowsNoteOn(hasHeadphones: false, thresholdDb: threshold))
+
+        gate.recordChunkRms(linearRms: 1e-6, nowMs: 150)
         XCTAssertTrue(gate.allowsNoteOn(hasHeadphones: false, thresholdDb: threshold))
 
         gate.recordChunkRms(linearRms: 1e-6, nowMs: 200)

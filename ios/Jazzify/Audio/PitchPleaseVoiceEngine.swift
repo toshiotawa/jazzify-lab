@@ -34,7 +34,7 @@ final class PitchPleaseVoiceEngine: NSObject {
     private var configuredMicSensitivity = NoteInputPreferences.micSensitivity
 
     func setMicSensitivity(_ level: Int) {
-        configuredMicSensitivity = max(1, min(10, level))
+        configuredMicSensitivity = max(1, min(PolyPitchPleaseSensitivity.maxLevel, level))
         VoiceSpeakerBleedCoordinator.shared.setMicSensitivity(configuredMicSensitivity)
         pushPitchThresholdsToWebView()
     }
@@ -60,6 +60,7 @@ final class PitchPleaseVoiceEngine: NSObject {
         configuredMicSensitivity = NoteInputPreferences.micSensitivity
         VoiceSpeakerBleedCoordinator.shared.setMicSensitivity(configuredMicSensitivity)
         if isVoicePipelineReady, configuredInputChannel == channel {
+            pushPitchThresholdsToWebView()
             return
         }
 
@@ -178,6 +179,7 @@ final class PitchPleaseVoiceEngine: NSObject {
                     captureGeneration: captureGen
                 )
                 if isKernelReady, isNativeCaptureReady {
+                    pushPitchThresholdsToWebView()
                     isActive = true
                     return
                 }
@@ -417,7 +419,7 @@ final class PitchPleaseVoiceEngine: NSObject {
         guard let webView else { return }
         let thresholds = PolyPitchPleaseSensitivity.thresholds(for: configuredMicSensitivity)
         let script = """
-        window.__jazzifySetPitchThresholds(\(thresholds.on),\(thresholds.off),\(thresholds.strong),\(thresholds.slowConfirmFrames));
+        window.__jazzifySetPitchSensitivity?.(\(configuredMicSensitivity),\(thresholds.on),\(thresholds.off),\(thresholds.strong),\(thresholds.slowConfirmFrames));
         """
         webView.evaluateJavaScript(script, completionHandler: nil)
     }

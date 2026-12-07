@@ -1,7 +1,7 @@
 import { useGameStore } from '@/stores/gameStore';
 
 export const VoiceRecognitionSensitivityControl = ({ isEnglishCopy }: { isEnglishCopy: boolean }) => {
-  const sensitivity = useGameStore((state) => state.settings.voiceSensitivity ?? 5);
+  const sensitivity = useGameStore((state) => state.settings.voiceSensitivity ?? 3);
   const updateSettings = useGameStore((state) => state.updateSettings);
 
   return (
@@ -13,7 +13,7 @@ export const VoiceRecognitionSensitivityControl = ({ isEnglishCopy }: { isEnglis
         <input
           type="range"
           min={1}
-          max={10}
+          max={5}
           step={1}
           aria-label={isEnglishCopy ? 'Recognition sensitivity' : '認識感度'}
           className="range range-primary range-xs w-28"
@@ -26,8 +26,8 @@ export const VoiceRecognitionSensitivityControl = ({ isEnglishCopy }: { isEnglis
       </label>
       <p className="text-xs text-gray-400">
         {isEnglishCopy
-          ? 'Recommended: 5. Higher values detect quieter notes; 10 is very loose and may pick up noise.'
-          : 'おすすめ: 5。高いほど小さな音でも反応します。10 はかなり緩く、雑音も拾いやすいです。'}
+          ? 'Recommended: 3. Higher values detect quieter notes; 5 is the most sensitive and may pick up noise.'
+          : 'おすすめ: 3。高いほど小さな音でも反応します。5 は最も高く、雑音も拾いやすいです。'}
       </p>
     </div>
   );

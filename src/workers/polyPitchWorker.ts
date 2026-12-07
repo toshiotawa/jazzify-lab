@@ -104,7 +104,7 @@ type WorkerOutbound =
   | WorkerErrorMessage
   | PolyDiagFrameMessage;
 
-const SILENCE_GATE_DBFS = -68;
+const SILENCE_GATE_DBFS = -82;
 const SILENCE_HOLD_SAMPLES = Math.round(PESTO_TARGET_SAMPLE_RATE * 0.4);
 
 let audioPort: MessagePort | null = null;
@@ -123,11 +123,19 @@ const chunkQueue = new PitchChunkQueue(POLY_PITCH_QUEUE_LIMIT_MS);
 
 let polyThresholds: PolyOnsetThresholds = PITCH_PLEASE_PIANO_THRESHOLDS;
 let polyOnsetConfig: PolyOnsetTrackerConfig = DEFAULT_POLY_ONSET_CONFIG;
+let currentVoiceSensitivity = 3;
+
+const normalizeVoiceSensitivity = (level: number): number => {
+  if (!Number.isFinite(level)) return 3;
+  return Math.max(1, Math.min(5, Math.round(level)));
+};
 
 const applyVoiceSensitivity = (level: number): void => {
-  const scaled = scalePolyOnsetForSensitivity(level);
+  currentVoiceSensitivity = normalizeVoiceSensitivity(level);
+  const scaled = scalePolyOnsetForSensitivity(currentVoiceSensitivity);
   polyThresholds = scaled.thresholds;
   polyOnsetConfig = scaled.config;
+  engine?.detector.setSensitivity?.(currentVoiceSensitivity);
 };
 
 const post = (message: WorkerOutbound): void => {
@@ -340,7 +348,10 @@ self.onmessage = async (event: MessageEvent<WorkerInbound>) => {
       generationId = data.generationId;
       expectedPitchClassMask = data.expectedPitchClassMask ?? 0;
       diagnosticsEnabled = data.diagnosticsEnabled ?? false;
-      applyVoiceSensitivity(data.voiceSensitivity ?? 5);
+      currentVoiceSensitivity = normalizeVoiceSensitivity(data.voiceSensitivity ?? 3);
+      const scaled = scalePolyOnsetForSensitivity(currentVoiceSensitivity);
+      polyThresholds = scaled.thresholds;
+      polyOnsetConfig = scaled.config;
       resetPolyOnsetTracker(tracker);
       levels.fill(0);
       lastSourceEndSample = 0;
@@ -349,8 +360,12 @@ self.onmessage = async (event: MessageEvent<WorkerInbound>) => {
       activeNoteCount = 0;
       resetChunkQueue();
       if (!engine) {
-        engine = await initPolyPitchWorkerEngine(PESTO_TARGET_SAMPLE_RATE);
+        engine = await initPolyPitchWorkerEngine(
+          PESTO_TARGET_SAMPLE_RATE,
+          currentVoiceSensitivity,
+        );
       }
+      engine.detector.setSensitivity?.(currentVoiceSensitivity);
       audioPort?.postMessage({ type: 'resetCapture', generationId });
       post({
         type: 'ready',

@@ -226,7 +226,7 @@ export interface GameSettings {
   /** パフォーマンスモード（軽量化） */
   performanceMode: 'standard' | 'lightweight' | 'ultra_light';
   
-  /** 音声認識の感度 (1-10, デフォルト5) */
+  /** 音声認識の感度 (1-5, デフォルト3) */
   voiceSensitivity: number;
 
   /** Webピッチ推定方式。未指定はPESTO。多声はフレーズディフェンスとOSMDだけがON/OFFに使う。 */

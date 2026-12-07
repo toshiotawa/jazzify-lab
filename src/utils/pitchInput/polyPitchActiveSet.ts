@@ -44,29 +44,36 @@ export interface ScaledPolyOnset {
   readonly config: PolyOnsetTrackerConfig;
 }
 
-const POLY_SENSITIVITY_RECOMMENDED = 5;
-const POLY_SENSITIVITY_PERMISSIVE_ON = 0.2;
-const POLY_SENSITIVITY_PERMISSIVE_OFF = 0.1;
-const POLY_SENSITIVITY_PERMISSIVE_EXPECTED = 0.14;
-const POLY_SENSITIVITY_PERMISSIVE_STRONG = 0.42;
+const POLY_SENSITIVITY_RECOMMENDED = 3;
+const POLY_SENSITIVITY_MAX = 5;
+const POLY_SENSITIVITY_PERMISSIVE_ON = 0.43152;
+const POLY_SENSITIVITY_PERMISSIVE_OFF = 0.24984;
+const POLY_SENSITIVITY_PERMISSIVE_EXPECTED = 0.3204;
+const POLY_SENSITIVITY_PERMISSIVE_STRONG = 0.69264;
+const HARMONIC_GHOST_FUNDAMENTAL_MAX_MIDI = 55;
+const HARMONIC_GHOST_FUNDAMENTAL_LEVEL = 0.75;
+const HARMONIC_GHOST_HIGH_MIDI = 76;
+const HARMONIC_GHOST_SEMITONE_SPAN = 36;
+const HARMONIC_GHOST_HIGH_MAX_LEVEL = 0.78;
 const smoothstep01 = (t: number): number => {
   const clamped = Math.max(0, Math.min(1, t));
   return clamped * clamped * (3 - 2 * clamped);
 };
 
-/** 感度 1–10。5 が推奨・既定。10 はかなり緩い（雑音も拾いやすい）。 */
+/** 感度 1–5。3 がおすすめ・既定（旧 5 相当）。5 が最大（旧 8 相当）。 */
 export const scalePolyOnsetForSensitivity = (
   sensitivity: number,
   baseThresholds: PolyOnsetThresholds = PITCH_PLEASE_PIANO_THRESHOLDS,
   baseConfig: PolyOnsetTrackerConfig = DEFAULT_POLY_ONSET_CONFIG,
 ): ScaledPolyOnset => {
-  const level = Math.max(1, Math.min(10, Math.round(sensitivity)));
+  const safeSensitivity = Number.isFinite(sensitivity) ? sensitivity : POLY_SENSITIVITY_RECOMMENDED;
+  const level = Math.max(1, Math.min(POLY_SENSITIVITY_MAX, Math.round(safeSensitivity)));
   let on: number;
   let off: number;
   let expectedOnLevel: number;
   let strongLevel: number;
   if (level <= POLY_SENSITIVITY_RECOMMENDED) {
-    const delta = level - POLY_SENSITIVITY_RECOMMENDED;
+    const delta = (level - POLY_SENSITIVITY_RECOMMENDED) * 2;
     on = clampThreshold(baseThresholds.on - delta * 0.05, 0.2, 0.95);
     off = clampThreshold(baseThresholds.off - delta * 0.032, 0.1, on - 0.01);
     expectedOnLevel = clampThreshold(
@@ -76,15 +83,17 @@ export const scalePolyOnsetForSensitivity = (
     );
     strongLevel = baseConfig.strongLevel;
   } else {
-    const eased = smoothstep01((level - POLY_SENSITIVITY_RECOMMENDED) / 5);
+    const eased = smoothstep01(
+      (level - POLY_SENSITIVITY_RECOMMENDED) / (POLY_SENSITIVITY_MAX - POLY_SENSITIVITY_RECOMMENDED),
+    );
     on = clampThreshold(
       baseThresholds.on + eased * (POLY_SENSITIVITY_PERMISSIVE_ON - baseThresholds.on),
-      0.12,
+      0.28,
       0.95,
     );
     off = clampThreshold(
       baseThresholds.off + eased * (POLY_SENSITIVITY_PERMISSIVE_OFF - baseThresholds.off),
-      0.08,
+      0.15,
       on - 0.01,
     );
     expectedOnLevel = clampThreshold(
@@ -100,16 +109,55 @@ export const scalePolyOnsetForSensitivity = (
       0.95,
     );
   }
-  const slowConfirmFrames = level >= 9 ? 1 : baseConfig.slowConfirmFrames;
   return {
     thresholds: { on, off },
     config: {
       ...baseConfig,
       expectedOnLevel,
       strongLevel,
-      slowConfirmFrames,
+      slowConfirmFrames: baseConfig.slowConfirmFrames,
     },
   };
+};
+
+const isExpectedPitchClass = (midi: number, expectedPitchClassMask: number): boolean => {
+  if (expectedPitchClassMask === 0 || midi < MIDI_PIANO_MIN || midi > MIDI_PIANO_MAX) {
+    return false;
+  }
+  const pitchClass = ((midi % 12) + 12) % 12;
+  return (expectedPitchClassMask & (1 << pitchClass)) !== 0;
+};
+
+const HARMONIC_GHOST_FUNDAMENTAL_ONSET_MAX_FRAMES = 2;
+
+const harmonicGhostSuppressesOnset = (
+  midi: number,
+  level: number,
+  levels: Float32Array,
+  tracker: PolyOnsetTracker,
+  expectedPitchClassMask: number,
+  onThreshold: number,
+): boolean => {
+  const fundamentalLevelGate = Math.max(HARMONIC_GHOST_FUNDAMENTAL_LEVEL, onThreshold);
+  if (isExpectedPitchClass(midi, expectedPitchClassMask)) {
+    return false;
+  }
+  if (midi < HARMONIC_GHOST_HIGH_MIDI || level >= HARMONIC_GHOST_HIGH_MAX_LEVEL) {
+    return false;
+  }
+  for (
+    let fundamental = MIDI_PIANO_MIN;
+    fundamental <= HARMONIC_GHOST_FUNDAMENTAL_MAX_MIDI;
+    fundamental += 1
+  ) {
+    if (levels[fundamental] < fundamentalLevelGate) continue;
+    const lowOnsetFresh = tracker.emitted[fundamental] !== 1
+      || tracker.framesSinceOn[fundamental] <= HARMONIC_GHOST_FUNDAMENTAL_ONSET_MAX_FRAMES;
+    if (!lowOnsetFresh) continue;
+    if (midi - fundamental < HARMONIC_GHOST_SEMITONE_SPAN) continue;
+    return true;
+  }
+  return false;
 };
 
 export const createPolyMidiMask = (): Uint8Array => new Uint8Array(POLY_MIDI_COUNT);
@@ -148,14 +196,6 @@ export const resetPolyOnsetTracker = (tracker: PolyOnsetTracker): void => {
   tracker.releaseFrames.fill(0);
   tracker.framesSinceOn.fill(0);
   tracker.dipped.fill(0);
-};
-
-const isExpectedPitchClass = (midi: number, expectedPitchClassMask: number): boolean => {
-  if (expectedPitchClassMask === 0 || midi < MIDI_PIANO_MIN || midi > MIDI_PIANO_MAX) {
-    return false;
-  }
-  const pitchClass = ((midi % 12) + 12) % 12;
-  return (expectedPitchClassMask & (1 << pitchClass)) !== 0;
 };
 
 const neighborSuppressesOnset = (
@@ -208,6 +248,17 @@ export const stepPolyOnsetTracker = (
         continue;
       }
       if (neighborSuppressesOnset(midi, level, levels, thresholds, tracker, config)) {
+        tracker.confirmFrames[midi] = 0;
+        continue;
+      }
+      if (harmonicGhostSuppressesOnset(
+        midi,
+        level,
+        levels,
+        tracker,
+        expectedPitchClassMask,
+        thresholds.on,
+      )) {
         tracker.confirmFrames[midi] = 0;
         continue;
       }

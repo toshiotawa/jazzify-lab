@@ -859,18 +859,22 @@ final class PitchOnsetTracker {
 }
 
 enum PitchOnsetSensitivity {
-    /// 感度 1-10 の minConfidence。9 は 0.30、10 は 0.28。
+    private static func legacyLevel(for sensitivity: Int) -> Double {
+        let level = max(1, min(5, sensitivity))
+        return level <= 3 ? 5.0 + Double(level - 3) * 2.0 : 5.0 + Double(level - 3) * 1.5
+    }
+
+    /// 感度 1-5（3=おすすめ/旧5相当, 5=最大/旧8相当）の minConfidence。
     static func minConfidence(for level: Int) -> Double {
-        if level >= 10 { return 0.28 }
-        if level == 9 { return 0.30 }
-        if level >= 5 { return 0.5 - Double(level - 5) * 0.03 }
-        return 0.5 + Double(5 - level) * 0.0375
+        let legacy = legacyLevel(for: level)
+        if legacy >= 5 { return 0.5 - (legacy - 5) * 0.03 }
+        return 0.5 + (5 - legacy) * 0.0375
     }
 
     static func scaleConfig(sensitivity: Int, base: PitchOnsetTrackerConfig = PitchOnsetTrackerConfig()) -> PitchOnsetTrackerConfig {
-        let level = max(1, min(10, sensitivity))
-        let scale = pow(10, Double(5 - level) * 0.17)
-        let minConfidence = Self.minConfidence(for: level)
+        let legacy = legacyLevel(for: sensitivity)
+        let scale = pow(10, (5.0 - legacy) * 0.17)
+        let minConfidence = Self.minConfidence(for: sensitivity)
         var config = base
         config.onsetLevelDb = base.onsetLevelDb + 10 * log10(scale)
         config.releaseLevelDb = base.releaseLevelDb + 10 * log10(scale)

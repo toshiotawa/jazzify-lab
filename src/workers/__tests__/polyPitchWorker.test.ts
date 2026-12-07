@@ -1,14 +1,21 @@
 import { vi } from 'vitest';
 import { MIDI_PIANO_MIN } from '@/utils/pitchInput/polyPitchActiveSet';
 
-const push = vi.fn();
+const workerEngineMocks = vi.hoisted(() => {
+  const push = vi.fn();
+  const setSensitivity = vi.fn();
+  const initPolyPitchWorkerEngine = vi.fn(
+    async (inputRate = 48_000, _initialSensitivity = 5) => ({
+      detector: { push, setSensitivity },
+      kernelId: 'test-kernel',
+      inputRate,
+    }),
+  );
+  return { push, setSensitivity, initPolyPitchWorkerEngine };
+});
 
 vi.mock('@/utils/pitchInput/polyPitchPleaseWorkerEngine', () => ({
-  initPolyPitchWorkerEngine: async () => ({
-    detector: { push },
-    kernelId: 'test-kernel',
-    inputRate: 48_000,
-  }),
+  initPolyPitchWorkerEngine: workerEngineMocks.initPolyPitchWorkerEngine,
 }));
 
 interface WorkerHarness {
@@ -54,11 +61,13 @@ describe('polyPitchWorker', () => {
 
   beforeEach(async () => {
     vi.resetModules();
-    push.mockReset().mockImplementation(() => {
+    workerEngineMocks.push.mockReset().mockImplementation(() => {
       const probs = new Float32Array(88);
       probs[64 - MIDI_PIANO_MIN] = 0.95;
       return [{ probs }];
     });
+    workerEngineMocks.setSensitivity.mockReset();
+    workerEngineMocks.initPolyPitchWorkerEngine.mockClear();
     worker = { onmessage: null, postMessage: vi.fn() };
     port = { onmessage: null, postMessage: vi.fn() };
     vi.stubGlobal('self', worker);
@@ -86,11 +95,11 @@ describe('polyPitchWorker', () => {
   it('drops audio from stale generations', () => {
     send(0, 0, 2);
     expect(recycled()).toHaveLength(1);
-    expect(push).not.toHaveBeenCalled();
+    expect(workerEngineMocks.push).not.toHaveBeenCalled();
   });
 
   it('noteOn に frame.t を反映した audioContextTime を付与する', () => {
-    push.mockImplementation(() => {
+    workerEngineMocks.push.mockImplementation(() => {
       const probs = new Float32Array(88);
       probs[64 - MIDI_PIANO_MIN] = 0.95;
       return [{ probs, t: 0.04 }];
@@ -107,7 +116,7 @@ describe('polyPitchWorker', () => {
   });
 
   it('無音が一定時間続くと推論をスキップし、音量復帰で即座に推論を再開する', () => {
-    push.mockImplementation(() => []);
+    workerEngineMocks.push.mockImplementation(() => []);
     const sendSilent = (sequence: number, rawRmsDbfs: number) => {
       const start = sequence * 480;
       const samples = new Float32Array(480);
@@ -131,15 +140,15 @@ describe('polyPitchWorker', () => {
     for (let i = 0; i < 50; i += 1) {
       sendSilent(i, -90);
     }
-    expect(push.mock.calls.length).toBeLessThan(50);
+    expect(workerEngineMocks.push.mock.calls.length).toBeLessThan(50);
 
-    const callsBeforeWake = push.mock.calls.length;
+    const callsBeforeWake = workerEngineMocks.push.mock.calls.length;
     sendSilent(50, -25);
-    expect(push.mock.calls.length).toBe(callsBeforeWake + 1);
+    expect(workerEngineMocks.push.mock.calls.length).toBe(callsBeforeWake + 1);
   });
 
   it('ドロップ後の frame.t が永久ドリフトせず最新チャンク基準で計算される', () => {
-    push.mockImplementation(() => {
+    workerEngineMocks.push.mockImplementation(() => {
       const probs = new Float32Array(88);
       probs[64 - MIDI_PIANO_MIN] = 0.95;
       return [{ probs, t: 0.01 }];
@@ -165,5 +174,54 @@ describe('polyPitchWorker', () => {
     );
     // pushedSamplesToDetector=480 (0.01s), sourceEndTimeSec=0.51s => effectiveStart=0.50s, frame.t=0.01s => 0.51s
     expect(noteOn?.[0]?.audioContextTime).toBeCloseTo(24_480 / 48_000, 5);
+  });
+
+  it('init の voiceSensitivity をエンジン初期化と setSensitivity に渡す', async () => {
+    expect(workerEngineMocks.initPolyPitchWorkerEngine).toHaveBeenCalledWith(48_000, 3);
+    expect(workerEngineMocks.setSensitivity).toHaveBeenCalledWith(3);
+  });
+
+  it('setSensitivity メッセージで detector を更新する', async () => {
+    await control({ type: 'setSensitivity', level: 5 });
+    expect(workerEngineMocks.setSensitivity).toHaveBeenCalledWith(5);
+  });
+});
+
+describe('polyPitchWorker init voiceSensitivity', () => {
+  let worker: WorkerHarness;
+  let port: PortHarness;
+
+  const control = async (data: unknown, ports: unknown[] = []) => {
+    if (!worker.onmessage) throw new Error('worker not initialized');
+    await worker.onmessage({ data, ports });
+  };
+
+  beforeEach(async () => {
+    vi.resetModules();
+    workerEngineMocks.push.mockReset().mockImplementation(() => {
+      const probs = new Float32Array(88);
+      probs[64 - MIDI_PIANO_MIN] = 0.95;
+      return [{ probs }];
+    });
+    workerEngineMocks.setSensitivity.mockReset();
+    workerEngineMocks.initPolyPitchWorkerEngine.mockClear();
+    worker = { onmessage: null, postMessage: vi.fn() };
+    port = { onmessage: null, postMessage: vi.fn() };
+    vi.stubGlobal('self', worker);
+    await import('../polyPitchWorker');
+    await control({ type: 'connectPort' }, [port]);
+    await control({
+      type: 'init',
+      generationId: 7,
+      expectedPitchClassMask: 0,
+      voiceSensitivity: 5,
+    });
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('非デフォルト voiceSensitivity をエンジン初期化と setSensitivity に渡す', () => {
+    expect(workerEngineMocks.initPolyPitchWorkerEngine).toHaveBeenCalledWith(48_000, 5);
+    expect(workerEngineMocks.setSensitivity).toHaveBeenCalledWith(5);
   });
 });

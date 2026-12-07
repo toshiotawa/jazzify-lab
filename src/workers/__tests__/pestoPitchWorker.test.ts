@@ -53,7 +53,7 @@ describe('PESTO worker buffer recovery', () => {
     vi.stubGlobal('self', worker);
     await import('../pestoPitchWorker');
     await control({ type: 'connectPort' });
-    await control({ type: 'init', sensitivity: 5, inferenceIntervalMs: 5, generationId: 1, shiftSemitones: 0,
+    await control({ type: 'init', sensitivity: 3, inferenceIntervalMs: 5, generationId: 1, shiftSemitones: 0,
       diagnostics: { deviceLabel: 'test mic', sampleRate: 48_000, requestedEchoCancellation: true, actualEchoCancellation: true },
     });
   });
@@ -65,7 +65,7 @@ describe('PESTO worker buffer recovery', () => {
     { shift: 12, invalid: 10 },
     { shift: 24, invalid: 24 },
   ] as const)('drops unrestorable model notes and recovers at shift $shift', async ({ shift, invalid }) => {
-    await control({ type: 'init', sensitivity: 5, inferenceIntervalMs: 5, generationId: 1, shiftSemitones: shift });
+    await control({ type: 'init', sensitivity: 3, inferenceIntervalMs: 5, generationId: 1, shiftSemitones: shift });
     let prediction: number = invalid;
     run.mockImplementation(async () => output(prediction));
     let sequence = 0;
@@ -406,7 +406,7 @@ describe('PESTO worker buffer recovery', () => {
   });
 
   it.each([12, 24])('matches iOS low-register accumulation and restores concert pitch at shift +%s', async (shift) => {
-    await control({ type: 'init', sensitivity: 5, generationId: 1, shiftSemitones: shift });
+    await control({ type: 'init', sensitivity: 3, generationId: 1, shiftSemitones: shift });
     const factor = shift === 12 ? 2 : 4;
     for (let sequence = 0; sequence < 12 * factor; sequence += 1) {
       const buffer = send(sequence);

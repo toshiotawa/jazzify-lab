@@ -4,6 +4,7 @@
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildSync } from 'esbuild';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pitchPleaseRoot = join(root, 'node_modules/@markusstrasser/pitchplease');
@@ -25,3 +26,13 @@ const versions = {
 };
 mkdirSync(join(root, 'public/vendor'), { recursive: true });
 writeFileSync(join(root, 'public/vendor/pitch-lab-versions.json'), `${JSON.stringify(versions, null, 2)}\n`);
+
+const enhancedTs = join(root, 'src/utils/pitchInput/enhancedPitchPleaseDetector.ts');
+const enhancedIos = join(root, 'ios/Jazzify/Resources/pitchplease/engine/enhanced-detector.js');
+buildSync({
+  entryPoints: [enhancedTs],
+  bundle: true,
+  format: 'esm',
+  platform: 'browser',
+  outfile: enhancedIos,
+});

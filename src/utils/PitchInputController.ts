@@ -241,7 +241,7 @@ export class PitchInputController {
   private inputChannel: 1 | 2 = 1;
   private pitchEngine: PitchEngine = 'pesto';
   private captureChannelCount: number | null = null;
-  private sensitivityLevel = 5;
+  private sensitivityLevel = 3;
   private pitchStableFrames = 4;
   private expectedPitchMask = 0;
   private expectedPitchMidis: number[] = [];
@@ -705,7 +705,8 @@ export class PitchInputController {
   }
 
   setSensitivity(level: number): void {
-    this.sensitivityLevel = Math.max(1, Math.min(10, Math.round(level)));
+    const safe = Number.isFinite(level) ? level : 3;
+    this.sensitivityLevel = Math.max(1, Math.min(5, Math.round(safe)));
     this.recordDiagnostic('sensitivityChanged');
     this.worker?.postMessage({
       type: 'setSensitivity',

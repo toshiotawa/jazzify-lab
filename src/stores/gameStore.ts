@@ -48,7 +48,7 @@ const defaultSettings: GameSettings = {
   latencyAdjustment: 0,
   practiceGuide: 'key',
   performanceMode: 'standard',
-  voiceSensitivity: 5,
+  voiceSensitivity: 3,
   voicePitchEngine: 'pesto',
   voiceEchoCancellation: true,
   voiceInputChannel: 1,
@@ -128,6 +128,9 @@ const validateSettings = (
 
   normalized.webKeyboardDisplayMode = normalizeWebKeyboardDisplayMode(normalized.webKeyboardDisplayMode);
   normalized.voiceInputChannel = normalizeVoiceInputChannel(normalized.voiceInputChannel);
+  normalized.voiceSensitivity = Number.isFinite(normalized.voiceSensitivity)
+    ? Math.max(1, Math.min(5, Math.round(normalized.voiceSensitivity)))
+    : 3;
   return {
     valid: errors.length === 0,
     errors,
@@ -200,9 +203,22 @@ export const useSettingsValidation = () => {
   return { updateSettingsSafe, clearSettingsErrors };
 };
 
+const VOICE_SENSITIVITY_SCALE_V2_KEY = 'jazzify.voiceSensitivityScaleV2';
+
+const migrateLegacyVoiceSensitivity = (legacyLevel: number): number => {
+  if (!Number.isFinite(legacyLevel)) return 3;
+  const rounded = Math.round(legacyLevel);
+  if (rounded <= 2) return 1;
+  if (rounded <= 4) return 2;
+  if (rounded === 5) return 3;
+  if (rounded <= 7) return 4;
+  return 5;
+};
+
 if (typeof window !== 'undefined') {
   try {
     const saved = localStorage.getItem('gameSettings');
+    const migratedScale = localStorage.getItem(VOICE_SENSITIVITY_SCALE_V2_KEY) === '1';
     if (saved) {
       const parsed = JSON.parse(saved) as Partial<GameSettings> & {
         noteOctaveShift?: number;
@@ -211,12 +227,18 @@ if (typeof window !== 'undefined') {
       if (typeof parsed.noteOctaveShift === 'number' && parsed.notationOctaveShift === undefined) {
         parsed.notationOctaveShift = parsed.noteOctaveShift;
       }
+      if (!migratedScale && typeof parsed.voiceSensitivity === 'number') {
+        parsed.voiceSensitivity = migrateLegacyVoiceSensitivity(parsed.voiceSensitivity);
+      }
       delete parsed.noteOctaveShift;
       delete parsed.transposingInstrument;
       delete parsed.playbackSpeed;
       delete parsed.showSheetMusic;
       delete parsed.sheetMusicChordsOnly;
       useGameStore.getState().updateSettings(parsed);
+    }
+    if (!migratedScale) {
+      localStorage.setItem(VOICE_SENSITIVITY_SCALE_V2_KEY, '1');
     }
   } catch {
     /* ignore corrupt localStorage */

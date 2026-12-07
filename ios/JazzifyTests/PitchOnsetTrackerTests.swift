@@ -129,13 +129,13 @@ final class PitchOnsetTrackerTests: XCTestCase {
 
     func testScalesMinConfidenceWithSensitivity() {
         let low = PitchOnsetSensitivity.scaleConfig(sensitivity: 1)
-        let mid = PitchOnsetSensitivity.scaleConfig(sensitivity: 5)
-        let nine = PitchOnsetSensitivity.scaleConfig(sensitivity: 9)
-        let high = PitchOnsetSensitivity.scaleConfig(sensitivity: 10)
+        let mid = PitchOnsetSensitivity.scaleConfig(sensitivity: 3)
+        let four = PitchOnsetSensitivity.scaleConfig(sensitivity: 4)
+        let high = PitchOnsetSensitivity.scaleConfig(sensitivity: 5)
         XCTAssertEqual(low.minConfidence, 0.65, accuracy: 0.0001)
         XCTAssertEqual(mid.minConfidence, 0.5, accuracy: 0.0001)
-        XCTAssertEqual(nine.minConfidence, 0.30, accuracy: 0.0001)
-        XCTAssertEqual(high.minConfidence, 0.28, accuracy: 0.0001)
+        XCTAssertEqual(four.minConfidence, 0.455, accuracy: 0.0001)
+        XCTAssertEqual(high.minConfidence, 0.41, accuracy: 0.0001)
         XCTAssertGreaterThan(low.onsetLevelDb, high.onsetLevelDb)
     }
 

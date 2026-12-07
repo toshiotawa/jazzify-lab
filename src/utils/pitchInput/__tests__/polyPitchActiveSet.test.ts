@@ -33,59 +33,117 @@ describe('releasePolyMidiMask', () => {
 const PITCH_PLEASE_PIANO_THR = { on: 0.6, off: 0.36 };
 
 describe('scalePolyOnsetForSensitivity', () => {
-  it('感度 5 は既定閾値のまま', () => {
-    const scaled = scalePolyOnsetForSensitivity(5);
+  it('感度 3 は既定閾値のまま（旧 5 相当）', () => {
+    const scaled = scalePolyOnsetForSensitivity(3);
     expect(scaled.thresholds.on).toBeCloseTo(0.6, 5);
     expect(scaled.thresholds.off).toBeCloseTo(0.36, 5);
     expect(scaled.config.expectedOnLevel).toBeCloseTo(0.45, 5);
     expect(scaled.config.strongLevel).toBeCloseTo(0.9, 5);
   });
 
-  it('感度 1 / 10 の代表値と順序を保つ', () => {
+  it('感度 1 / 5 の代表値と順序を保つ（5 は旧 8 相当）', () => {
     const low = scalePolyOnsetForSensitivity(1);
-    const high = scalePolyOnsetForSensitivity(10);
+    const mid = scalePolyOnsetForSensitivity(4);
+    const high = scalePolyOnsetForSensitivity(5);
     expect(low.thresholds.on).toBeCloseTo(0.8, 5);
     expect(low.thresholds.off).toBeCloseTo(0.488, 3);
-    expect(high.thresholds.on).toBeCloseTo(0.2, 5);
-    expect(high.thresholds.off).toBeCloseTo(0.1, 5);
-    expect(high.config.expectedOnLevel).toBeCloseTo(0.14, 5);
-    expect(high.config.strongLevel).toBeCloseTo(0.42, 5);
-    expect(high.config.slowConfirmFrames).toBe(1);
-    for (const scaled of [low, high]) {
+    expect(high.thresholds.on).toBeCloseTo(0.43152, 5);
+    expect(high.thresholds.off).toBeCloseTo(0.24984, 5);
+    expect(high.config.expectedOnLevel).toBeCloseTo(0.3204, 5);
+    expect(high.config.strongLevel).toBeCloseTo(0.69264, 5);
+    expect(high.config.slowConfirmFrames).toBe(2);
+    expect(mid.thresholds.on).toBeGreaterThan(high.thresholds.on);
+    expect(mid.thresholds.on).toBeLessThan(0.6);
+    for (const scaled of [low, mid, high]) {
       expect(scaled.thresholds.off).toBeLessThan(scaled.config.expectedOnLevel);
       expect(scaled.config.expectedOnLevel).toBeLessThan(scaled.thresholds.on);
       expect(scaled.thresholds.on).toBeLessThan(scaled.config.strongLevel);
     }
   });
 
-  it('弱い確率 0.25 は感度 10 だけ ON する', () => {
+  it('弱い確率 0.45 は感度 5 だけ ON する', () => {
     const runOnce = (sensitivity: number): boolean => {
       const { thresholds, config } = scalePolyOnsetForSensitivity(sensitivity);
       const tracker = createPolyOnsetTracker();
       const on = vi.fn();
-      const levels = stubLevels([[60, 0.25]]);
+      const levels = stubLevels([[60, 0.45]]);
       for (let i = 0; i < config.slowConfirmFrames; i += 1) {
         stepPolyOnsetTracker(tracker, levels, thresholds, config, on, vi.fn(), 0);
       }
       return on.mock.calls.length > 0;
     };
-    expect(runOnce(5)).toBe(false);
-    expect(runOnce(10)).toBe(true);
+    expect(runOnce(3)).toBe(false);
+    expect(runOnce(5)).toBe(true);
   });
 
-  it('弱い確率 0.4 は感度 10 だけ ON する', () => {
+  it('弱い確率 0.55 は感度 4 / 5 で ON し感度 3 では ON しない', () => {
     const runOnce = (sensitivity: number): boolean => {
       const { thresholds, config } = scalePolyOnsetForSensitivity(sensitivity);
       const tracker = createPolyOnsetTracker();
       const on = vi.fn();
-      const levels = stubLevels([[60, 0.4]]);
+      const levels = stubLevels([[60, 0.55]]);
       for (let i = 0; i < config.slowConfirmFrames; i += 1) {
         stepPolyOnsetTracker(tracker, levels, thresholds, config, on, vi.fn(), 0);
       }
       return on.mock.calls.length > 0;
     };
-    expect(runOnce(5)).toBe(false);
-    expect(runOnce(10)).toBe(true);
+    expect(runOnce(3)).toBe(false);
+    expect(runOnce(4)).toBe(true);
+    expect(runOnce(5)).toBe(true);
+  });
+});
+
+describe('harmonic ghost suppression', () => {
+  it('低音基音が強いとき遠方高域の弱いピークを抑える', () => {
+    const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+    const tracker = createPolyOnsetTracker();
+    const on = vi.fn();
+    const levels = stubLevels([[33, 0.9], [88, 0.65]]);
+    for (let i = 0; i < config.slowConfirmFrames; i += 1) {
+      stepPolyOnsetTracker(tracker, levels, thresholds, config, on, vi.fn(), 0);
+    }
+    expect(on).toHaveBeenCalledWith(33);
+    expect(on).not.toHaveBeenCalledWith(88);
+  });
+
+  it('左手低音が持続中は右手高音メロディをブロックしない', () => {
+    const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+    const tracker = createPolyOnsetTracker();
+    const on = vi.fn();
+    const bassOnly = stubLevels([[33, 0.92]]);
+    for (let i = 0; i < 5; i += 1) {
+      stepPolyOnsetTracker(tracker, bassOnly, thresholds, config, on, vi.fn(), 0);
+    }
+    on.mockClear();
+    const both = stubLevels([[33, 0.92], [88, 0.72]]);
+    for (let i = 0; i < config.slowConfirmFrames; i += 1) {
+      stepPolyOnsetTracker(tracker, both, thresholds, config, on, vi.fn(), 0);
+    }
+    expect(on).toHaveBeenCalledWith(88);
+  });
+
+  it('期待ピッチクラスの高域弱ピークはブロックしない', () => {
+    const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+    const tracker = createPolyOnsetTracker();
+    const on = vi.fn();
+    const expectedMask = 1 << (88 % 12);
+    const levels = stubLevels([[33, 0.9], [88, 0.55]]);
+    for (let i = 0; i < config.slowConfirmFrames; i += 1) {
+      stepPolyOnsetTracker(tracker, levels, thresholds, config, on, vi.fn(), expectedMask);
+    }
+    expect(on).toHaveBeenCalledWith(88);
+  });
+
+  it('未発音の弱い低音が on 未満のとき高域を永続ブロックしない', () => {
+    const { config } = scalePolyOnsetForSensitivity(3);
+    const thresholds = { on: 0.77, off: 0.45 };
+    const tracker = createPolyOnsetTracker();
+    const on = vi.fn();
+    const levels = stubLevels([[33, 0.76], [88, 0.775]]);
+    for (let i = 0; i < config.slowConfirmFrames; i += 1) {
+      stepPolyOnsetTracker(tracker, levels, thresholds, config, on, vi.fn(), 0);
+    }
+    expect(on).toHaveBeenCalledWith(88);
   });
 });
 
