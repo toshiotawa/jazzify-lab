@@ -3,9 +3,12 @@ import {
   shouldShowCoachingLaunchModal,
   canViewCoachingCourses,
   isMissingCoachingOnlyColumn,
-  isJapanCoachingPurchaseEligible,
+  isMissingRpcFunction,
+  isMissingSlideAudienceColumn,  isJapanCoachingPurchaseEligible,
   isJapanResidentCountry,
   partitionCoachingCourses,
+  resolveCatalogEffectiveAudience,
+  resolveCourseEffectiveAudience,
   shouldShowForceClear,
 } from '@/utils/coachingAccess';
 import { isJapanCoachingPurchaseEligible as isServerJapanCoachingPurchaseEligible } from '../../netlify/functions/lib/stripeBilling';
@@ -113,6 +116,68 @@ describe('coaching Japan access', () => {
     expect(canShowCoachingMenu({ isAdmin: false, audience: 'subscribers' })).toBe(true);
   });
 
+  it('resolves per-course audience with inheritance from the global setting', () => {
+    expect(resolveCourseEffectiveAudience({ courseAudience: null, globalAudience: 'subscribers' })).toBe(
+      'subscribers',
+    );
+    expect(resolveCourseEffectiveAudience({ globalAudience: 'subscribers' })).toBe('subscribers');
+    expect(resolveCourseEffectiveAudience({ courseAudience: null, globalAudience: null })).toBe(
+      'admins_only',
+    );
+    expect(resolveCourseEffectiveAudience({})).toBe('admins_only');
+    expect(
+      resolveCourseEffectiveAudience({ courseAudience: 'subscribers', globalAudience: 'admins_only' }),
+    ).toBe('subscribers');
+    expect(
+      resolveCourseEffectiveAudience({ courseAudience: 'admins_only', globalAudience: 'subscribers' }),
+    ).toBe('admins_only');
+  });
+
+  it('opens the catalog gate only when a published course is effectively for subscribers', () => {
+    expect(
+      resolveCatalogEffectiveAudience({
+        courses: [
+          { isPublished: true, audience: null },
+          { isPublished: true, audience: null },
+        ],
+        globalAudience: 'admins_only',
+      }),
+    ).toBe('admins_only');
+    expect(
+      resolveCatalogEffectiveAudience({
+        courses: [{ isPublished: true, audience: null }],
+        globalAudience: 'subscribers',
+      }),
+    ).toBe('subscribers');
+    expect(
+      resolveCatalogEffectiveAudience({
+        courses: [
+          { isPublished: true, audience: 'subscribers' },
+          { isPublished: true, audience: null },
+        ],
+        globalAudience: 'admins_only',
+      }),
+    ).toBe('subscribers');
+    expect(
+      resolveCatalogEffectiveAudience({
+        courses: [{ isPublished: false, audience: 'subscribers' }],
+        globalAudience: 'admins_only',
+      }),
+    ).toBe('admins_only');
+    expect(
+      resolveCatalogEffectiveAudience({
+        courses: [
+          { isPublished: true, audience: 'admins_only' },
+          { isPublished: true, audience: 'admins_only' },
+        ],
+        globalAudience: 'subscribers',
+      }),
+    ).toBe('admins_only');
+    expect(resolveCatalogEffectiveAudience({ courses: [], globalAudience: 'subscribers' })).toBe(
+      'admins_only',
+    );
+  });
+
   it('lets admins view coaching courses from any country', () => {
     expect(canViewCoachingCourses({ isAdmin: true, country: 'US', rank: 'free' })).toBe(true);
     expect(canViewCoachingCourses({ isAdmin: true, country: null })).toBe(true);
@@ -134,6 +199,20 @@ describe('coaching Japan access', () => {
     expect(isMissingCoachingOnlyColumn('column courses.coaching_only does not exist')).toBe(true);
     expect(isMissingCoachingOnlyColumn('permission denied')).toBe(false);
     expect(isMissingCoachingOnlyColumn(null)).toBe(false);
+  });
+
+  it('detects a missing audience column and missing RPC errors narrowly', () => {
+    expect(isMissingSlideAudienceColumn({ code: '42703', message: 'x' })).toBe(true);
+    expect(
+      isMissingSlideAudienceColumn({ message: 'column coaching_slide_courses.audience does not exist' }),
+    ).toBe(true);
+    expect(isMissingSlideAudienceColumn({ code: '500', message: 'timeout' })).toBe(false);
+    expect(isMissingSlideAudienceColumn(null)).toBe(false);
+    expect(isMissingRpcFunction({ code: 'PGRST202' }, 'fn_x')).toBe(true);
+    expect(isMissingRpcFunction({ code: '42883' }, 'fn_x')).toBe(true);
+    expect(isMissingRpcFunction({ message: 'Could not find the function public.fn_x' }, 'fn_x')).toBe(true);
+    expect(isMissingRpcFunction({ code: '57014', message: 'statement timeout' }, 'fn_x')).toBe(false);
+    expect(isMissingRpcFunction(null, 'fn_x')).toBe(false);
   });
 
   it('shows force clear only on an incomplete coaching lesson', () => {

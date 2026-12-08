@@ -40,10 +40,37 @@ export const canAccessCoaching = (input: {
   return isActiveCoachingEntitlement(input.coachingEntitlementState);
 };
 
+export type CoachingSlideAudience = 'admins_only' | 'subscribers';
+
+/** コース個別設定（NULL は全体設定を継承）→ 全体設定 → 'admins_only' の順で有効な公開範囲を決める。 */
+export const resolveCourseEffectiveAudience = (input: {
+  courseAudience?: CoachingSlideAudience | null;
+  globalAudience?: CoachingSlideAudience | null;
+}): CoachingSlideAudience => input.courseAudience ?? input.globalAudience ?? 'admins_only';
+
+/** 公開中コースのうち 1 件でも有効 audience が `subscribers` なら `subscribers`。 */
+export const resolveCatalogEffectiveAudience = (input: {
+  courses: ReadonlyArray<{
+    isPublished: boolean;
+    audience?: CoachingSlideAudience | null;
+  }>;
+  globalAudience?: CoachingSlideAudience | null;
+}): CoachingSlideAudience =>
+  input.courses.some(
+    (course) =>
+      course.isPublished &&
+      resolveCourseEffectiveAudience({
+        courseAudience: course.audience,
+        globalAudience: input.globalAudience,
+      }) === 'subscribers',
+  )
+    ? 'subscribers'
+    : 'admins_only';
+
 /** コーチングへの遷移。`admins_only` のあいだは管理者だけ。`subscribers` で現状の公開に戻す。 */
 export const canShowCoachingMenu = (input: {
   isAdmin?: boolean | null;
-  audience?: 'admins_only' | 'subscribers' | null;
+  audience?: CoachingSlideAudience | null;
 }): boolean => {
   if (input.isAdmin === true) return true;
   return input.audience === 'subscribers';
@@ -66,6 +93,25 @@ export const canViewCoachingCourses = (input: {
 
 export const isMissingCoachingOnlyColumn = (message: string | null | undefined): boolean =>
   typeof message === 'string' && message.includes('coaching_only');
+
+interface PostgrestErrorLike {
+  code?: string | null;
+  message?: string | null;
+}
+
+export const isMissingSlideAudienceColumn = (error: PostgrestErrorLike | null | undefined): boolean =>
+  !!error &&
+  (error.code === '42703' ||
+    (typeof error.message === 'string' && error.message.includes('audience')));
+
+export const isMissingRpcFunction = (
+  error: PostgrestErrorLike | null | undefined,
+  functionName: string,
+): boolean =>
+  !!error &&
+  (error.code === 'PGRST202' ||
+    error.code === '42883' ||
+    (typeof error.message === 'string' && error.message.includes(functionName)));
 
 export const partitionCoachingCourses = <T extends { coaching_only?: boolean | null }>(
   courses: readonly T[],
