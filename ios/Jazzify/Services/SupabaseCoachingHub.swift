@@ -56,21 +56,32 @@ extension SupabaseService {
         do {
             rows = try await client
                 .from("coaching_day_tasks")
-                .select("*, slide:coaching_slides(title, title_en)")
+                .select("*, slide:coaching_slides(title, title_en, course:coaching_slide_courses(slug))")
                 .eq("day_id", value: dayId.uuidString)
                 .eq("user_id", value: userId.uuidString)
                 .order("order_index", ascending: true)
                 .execute()
                 .value
         } catch {
-            rows = try await client
-                .from("coaching_day_tasks")
-                .select()
-                .eq("day_id", value: dayId.uuidString)
-                .eq("user_id", value: userId.uuidString)
-                .order("order_index", ascending: true)
-                .execute()
-                .value
+            do {
+                rows = try await client
+                    .from("coaching_day_tasks")
+                    .select("*, slide:coaching_slides(title, title_en)")
+                    .eq("day_id", value: dayId.uuidString)
+                    .eq("user_id", value: userId.uuidString)
+                    .order("order_index", ascending: true)
+                    .execute()
+                    .value
+            } catch {
+                rows = try await client
+                    .from("coaching_day_tasks")
+                    .select()
+                    .eq("day_id", value: dayId.uuidString)
+                    .eq("user_id", value: userId.uuidString)
+                    .order("order_index", ascending: true)
+                    .execute()
+                    .value
+            }
         }
         return await enrichCoachingDayTasksMeta(rows)
     }
@@ -161,7 +172,7 @@ extension SupabaseService {
     func fetchCoachingDayTaskContext(taskId: UUID, userId: UUID) async throws -> CoachingDayTaskContextRow? {
         let rows: [CoachingDayTaskContextRow] = try await client
             .from("coaching_day_tasks")
-            .select("id, day_id, slide_id, is_completed, day:coaching_days(scheduled_date, day_number)")
+            .select("id, day_id, slide_id, is_completed, clear_source, day:coaching_days(scheduled_date, day_number)")
             .eq("id", value: taskId.uuidString)
             .eq("user_id", value: userId.uuidString)
             .limit(1)
@@ -174,48 +185,105 @@ extension SupabaseService {
         _ = try? await client.rpc("ensure_coaching_onboarding").execute()
     }
 
+    @discardableResult
     func recordCoachingDayTaskClear(
         taskId: UUID,
         rank: String,
         note: String? = nil
-    ) async throws {
+    ) async throws -> CoachingDayTaskActionResult {
         struct Params: Encodable {
             let p_task_id: UUID
             let p_rank: String
             let p_metadata: [String: String]
         }
-        struct Result: Decodable {
-            let ok: Bool?
-        }
         var metadata: [String: String] = [:]
         if let trimmed = note?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty {
             metadata["note"] = trimmed
         }
-        let result: Result = try await client
+        let result: CoachingDayTaskActionResult = try await client
             .rpc(
                 "record_coaching_day_task_clear",
                 params: Params(p_task_id: taskId, p_rank: rank, p_metadata: metadata)
             )
             .execute()
             .value
-        if result.ok == false {
+        if !result.ok {
             throw SupabaseServiceError.invalidResponse
         }
+        return result
     }
 
-    func forceClearCoachingDay(targetUserId: UUID, dayId: UUID) async throws {
+    func skipCoachingDayTask(taskId: UUID) async throws -> CoachingDayTaskActionResult {
         struct Params: Encodable {
-            let p_target_user_id: UUID
-            let p_day_id: UUID
+            let p_task_id: UUID
         }
-        struct Result: Decodable { let ok: Bool }
-        let result: Result = try await client
-            .rpc("force_clear_coaching_day", params: Params(p_target_user_id: targetUserId, p_day_id: dayId))
+        let result: CoachingDayTaskActionResult = try await client
+            .rpc("skip_coaching_day_task", params: Params(p_task_id: taskId))
             .execute()
             .value
         if !result.ok {
             throw SupabaseServiceError.invalidResponse
         }
+        return result
+    }
+
+    func skipCoachingSlideEmbeddedTask(
+        slideId: UUID,
+        blockId: String,
+        coachingTaskId: UUID?
+    ) async throws -> CoachingSlideEmbeddedTaskClearResult {
+        struct Params: Encodable {
+            let p_slide_id: UUID
+            let p_block_id: String
+            let p_coaching_task_id: UUID?
+        }
+        return try await client
+            .rpc(
+                "skip_coaching_slide_embedded_task",
+                params: Params(
+                    p_slide_id: slideId,
+                    p_block_id: blockId,
+                    p_coaching_task_id: coachingTaskId
+                )
+            )
+            .execute()
+            .value
+    }
+
+    func getOrInitCoachingReviewState(cycleId: UUID) async throws -> CoachingBlockReviewStateRow {
+        struct Params: Encodable {
+            let p_cycle_id: UUID
+        }
+        return try await client
+            .rpc("get_or_init_coaching_review_state", params: Params(p_cycle_id: cycleId))
+            .execute()
+            .value
+    }
+
+    func advanceCoachingReviewItem(
+        cycleId: UUID,
+        expectedItemKey: String,
+        action: String,
+        rank: String = "S"
+    ) async throws -> CoachingReviewAdvanceResult {
+        struct Params: Encodable {
+            let p_cycle_id: UUID
+            let p_expected_item_key: String
+            let p_action: String
+            let p_rank: String
+        }
+        return try await client
+            .rpc(
+                "advance_coaching_review_item",
+                params: Params(
+                    p_cycle_id: cycleId,
+                    p_expected_item_key: expectedItemKey,
+                    p_action: action,
+                    p_rank: rank
+                )
+            )
+            .execute()
+            .value
     }
 
     func fetchCoachingLaunchModalEnabled() async -> Bool {
@@ -279,9 +347,11 @@ extension SupabaseService {
         struct ProgressRow: Decodable {
             let slideId: UUID
             let isCleared: Bool
+            let completionStatus: String?
             enum CodingKeys: String, CodingKey {
                 case slideId = "slide_id"
                 case isCleared = "is_cleared"
+                case completionStatus = "completion_status"
             }
         }
         struct DirectUnlockRow: Decodable {
@@ -316,7 +386,7 @@ extension SupabaseService {
 
         let progressRows: [ProgressRow] = (try? await client
             .from("coaching_user_slide_progress")
-            .select("slide_id, is_cleared")
+            .select("slide_id, is_cleared, completion_status")
             .eq("user_id", value: userId.uuidString)
             .execute()
             .value) ?? []
@@ -331,7 +401,17 @@ extension SupabaseService {
         let unlockByCourse = Dictionary(
             uniqueKeysWithValues: unlockRows.map { ($0.courseId, $0.maxUnlockedOrder) }
         )
-        let clearedSet = Set(progressRows.filter(\.isCleared).map(\.slideId))
+        let progressBySlide = Dictionary(
+            uniqueKeysWithValues: progressRows.map { row -> (UUID, (Bool, CoachingCompletionStatus)) in
+                let status: CoachingCompletionStatus
+                if let raw = row.completionStatus, let parsed = CoachingCompletionStatus(rawValue: raw) {
+                    status = parsed
+                } else {
+                    status = row.isCleared ? .full : .incomplete
+                }
+                return (row.slideId, (row.isCleared, status))
+            }
+        )
         let directUnlockSet = Set(directUnlockRows.map(\.slideId))
         let slugByCourse = Dictionary(uniqueKeysWithValues: courses.map { ($0.id, $0.slug) })
         let grouped = Dictionary(grouping: slideRows, by: \.courseId)
@@ -340,13 +420,15 @@ extension SupabaseService {
             let maxOrder = unlockByCourse[course.id] ?? 0
             let isOnboardingCourse = slugByCourse[course.id] == "onboarding-questionnaire"
             let slides = (grouped[course.id] ?? []).map { slide in
-                CoachingSlideListRow(
+                let progress = progressBySlide[slide.id]
+                return CoachingSlideListRow(
                     id: slide.id,
                     courseId: slide.courseId,
                     orderIndex: slide.orderIndex,
                     title: slide.title,
                     titleEn: slide.titleEn,
-                    isCleared: clearedSet.contains(slide.id),
+                    isCleared: progress?.0 ?? false,
+                    completionStatus: progress?.1 ?? .incomplete,
                     isDirectlyUnlocked: directUnlockSet.contains(slide.id),
                     isOnboardingDefault: isOnboardingCourse && slide.orderIndex == 1,
                     maxUnlockedOrder: maxOrder

@@ -31,6 +31,9 @@ export interface CoachingCycle {
   status: 'active' | 'completed' | 'upcoming';
 }
 
+export type CoachingCompletionStatus = 'incomplete' | 'partial' | 'full';
+export type CoachingTaskClearSource = 'play' | 'skip' | 'partial' | 'force' | null;
+
 export interface CoachingDay {
   id: string;
   cycle_id: string;
@@ -43,7 +46,8 @@ export interface CoachingDay {
   coach_message_en: string;
   is_completed: boolean;
   completed_at: string | null;
-  clear_source: 'play' | 'force' | null;
+  clear_source: 'play' | 'partial' | 'force' | 'skip' | null;
+  completion_status?: CoachingCompletionStatus | null;
 }
 
 export type CoachingDayTaskType =
@@ -72,12 +76,14 @@ export interface CoachingDayTask {
   slide_id: string | null;
   slide_title?: string | null;
   slide_title_en?: string | null;
+  slide_course_slug?: string | null;
   target_ref_id: string | null;
   launch_config: Record<string, unknown>;
   clear_conditions: Record<string, unknown>;
   is_required: boolean;
   is_completed: boolean;
   completed_at: string | null;
+  clear_source?: CoachingTaskClearSource;
   best_rank: string | null;
   completion_note?: string | null;
   ear_training_mode?: string | null;
@@ -89,8 +95,58 @@ export interface CoachingDayTaskContext {
   day_id: string;
   slide_id: string | null;
   is_completed: boolean;
+  clear_source: CoachingTaskClearSource;
   scheduled_date: string | null;
   day_number: number | null;
+}
+
+interface CoachingDayTaskActionResult {
+  ok: boolean;
+  task_id?: string;
+  clear_source?: CoachingTaskClearSource;
+  day_id?: string;
+  day_is_completed?: boolean;
+  day_completion_status?: CoachingCompletionStatus;
+  day_just_completed?: boolean;
+  reason?: string;
+}
+
+export interface CoachingReviewItem {
+  item_key: string;
+  source_type: 'day_task' | 'slide_embedded';
+  source_task_id: string | null;
+  slide_id: string | null;
+  block_id: string | null;
+  task_type: CoachingDayTaskType;
+  title: string;
+  title_en: string;
+  description: string;
+  description_en: string;
+  target_ref_id: string | null;
+  launch_config: Record<string, unknown>;
+  clear_conditions: Record<string, unknown>;
+  ear_training_mode: string | null;
+  resolved_target_rank: string | null;
+  has_unmastered_source: boolean;
+}
+
+export interface CoachingBlockReviewState {
+  ok: boolean;
+  cycle_id: string;
+  has_items: boolean;
+  total_count: number;
+  position: number;
+  cycle_round: number;
+  current_item: CoachingReviewItem | null;
+}
+
+interface CoachingReviewAdvanceResult {
+  ok: boolean;
+  advanced: boolean;
+  already_advanced?: boolean;
+  reason?: string;
+  upgraded_step_numbers: number[];
+  state: CoachingBlockReviewState | null;
 }
 
 interface CoachingSlideCourse {
@@ -110,6 +166,7 @@ export interface CoachingSlideSummary {
   title: string;
   title_en: string;
   is_cleared: boolean;
+  completion_status: CoachingCompletionStatus;
   is_directly_unlocked?: boolean;
   is_onboarding_default?: boolean;
   max_unlocked_order: number;
@@ -126,13 +183,17 @@ export interface CoachingSlideQuizSubmitResult {
   correct_count: number;
   total_count: number;
   cleared: boolean;
+  completion_status?: CoachingCompletionStatus;
   results: Array<{
     question_id: string;
     correct: boolean;
     correct_option_id?: string | null;
   }>;
   embedded_tasks_satisfied: boolean;
+  embedded_tasks_fully_satisfied?: boolean;
   remaining_embedded_count: number;
+  day_just_completed?: boolean;
+  day_completion_status?: CoachingCompletionStatus;
 }
 
 interface CoachingSlideQuestionnaireOption {
@@ -156,24 +217,35 @@ export interface CoachingSlideQuestionnaireSubmitResult {
   ok: boolean;
   response_id?: string;
   cleared: boolean;
+  completion_status?: CoachingCompletionStatus;
   embedded_tasks_satisfied: boolean;
+  embedded_tasks_fully_satisfied?: boolean;
   remaining_embedded_count: number;
+  day_just_completed?: boolean;
+  day_completion_status?: CoachingCompletionStatus;
 }
 
 interface CoachingSlideCompleteResult {
   ok: boolean;
   cleared: boolean;
+  completion_status?: CoachingCompletionStatus;
   reason?: string;
   remaining_embedded_count: number;
+  day_just_completed?: boolean;
+  day_completion_status?: CoachingCompletionStatus;
 }
 
 interface CoachingSlideEmbeddedTaskClearResult {
   ok: boolean;
   block_id: string;
+  clear_source?: 'play' | 'skip';
   embedded_tasks_total_count: number;
   embedded_tasks_completed_count: number;
+  embedded_tasks_full_completed_count?: number;
+  embedded_tasks_skipped_count?: number;
   embedded_tasks_effective_required_count: number;
   embedded_tasks_satisfied: boolean;
+  embedded_tasks_fully_satisfied?: boolean;
 }
 
 export interface CoachingSlideDetail {
@@ -191,11 +263,17 @@ export interface CoachingSlideDetail {
   }>;
   questionnaire_questions?: CoachingSlideQuestionnaireQuestion[];
   completed_embedded_task_ids?: string[];
+  full_completed_embedded_task_ids?: string[];
+  skipped_embedded_task_ids?: string[];
   embedded_tasks_required_count?: number | null;
   embedded_tasks_total_count?: number;
   embedded_tasks_completed_count?: number;
+  embedded_tasks_full_completed_count?: number;
+  embedded_tasks_skipped_count?: number;
   embedded_tasks_effective_required_count?: number;
   embedded_tasks_satisfied?: boolean;
+  embedded_tasks_fully_satisfied?: boolean;
+  slide_completion_status?: CoachingCompletionStatus;
   questionnaire_submission_count?: number;
   questionnaire_answered_in_context?: boolean;
   quiz_attempted_in_context?: boolean;
@@ -291,13 +369,87 @@ export const fetchCoachingDaysForUser = async (): Promise<CoachingDay[]> => {
   });
 };
 
+const parseCompletionStatus = (
+  value: unknown,
+  fallbackCleared = false,
+): CoachingCompletionStatus => {
+  if (value === 'full' || value === 'partial' || value === 'incomplete') {
+    return value;
+  }
+  return fallbackCleared ? 'full' : 'incomplete';
+};
+
+const parseTaskClearSource = (value: unknown): CoachingTaskClearSource => {
+  if (value === 'play' || value === 'skip' || value === 'partial' || value === 'force') {
+    return value;
+  }
+  return null;
+};
+
+const isPlainRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const parseReviewItem = (raw: unknown): CoachingReviewItem | null => {
+  if (!isPlainRecord(raw)) {
+    return null;
+  }
+  const itemKey = typeof raw.item_key === 'string' ? raw.item_key : '';
+  const taskType = typeof raw.task_type === 'string' ? raw.task_type : '';
+  if (!itemKey || !taskType) {
+    return null;
+  }
+  return {
+    item_key: itemKey,
+    source_type: raw.source_type === 'slide_embedded' ? 'slide_embedded' : 'day_task',
+    source_task_id: typeof raw.source_task_id === 'string' ? raw.source_task_id : null,
+    slide_id: typeof raw.slide_id === 'string' ? raw.slide_id : null,
+    block_id: typeof raw.block_id === 'string' ? raw.block_id : null,
+    task_type: taskType as CoachingDayTaskType,
+    title: typeof raw.title === 'string' ? raw.title : '',
+    title_en: typeof raw.title_en === 'string' ? raw.title_en : '',
+    description: typeof raw.description === 'string' ? raw.description : '',
+    description_en: typeof raw.description_en === 'string' ? raw.description_en : '',
+    target_ref_id: typeof raw.target_ref_id === 'string' ? raw.target_ref_id : null,
+    launch_config: isPlainRecord(raw.launch_config) ? raw.launch_config : {},
+    clear_conditions: isPlainRecord(raw.clear_conditions) ? raw.clear_conditions : {},
+    ear_training_mode: typeof raw.ear_training_mode === 'string' ? raw.ear_training_mode : null,
+    resolved_target_rank:
+      typeof raw.resolved_target_rank === 'string' ? raw.resolved_target_rank : null,
+    has_unmastered_source: raw.has_unmastered_source === true,
+  };
+};
+
+const parseBlockReviewState = (raw: unknown, fallbackCycleId: string): CoachingBlockReviewState => {
+  if (!isPlainRecord(raw)) {
+    return {
+      ok: false,
+      cycle_id: fallbackCycleId,
+      has_items: false,
+      total_count: 0,
+      position: 0,
+      cycle_round: 1,
+      current_item: null,
+    };
+  }
+  const currentItem = parseReviewItem(raw.current_item);
+  return {
+    ok: raw.ok !== false,
+    cycle_id: typeof raw.cycle_id === 'string' ? raw.cycle_id : fallbackCycleId,
+    has_items: raw.has_items === true && currentItem !== null,
+    total_count: typeof raw.total_count === 'number' ? raw.total_count : 0,
+    position: typeof raw.position === 'number' ? raw.position : 0,
+    cycle_round: typeof raw.cycle_round === 'number' ? raw.cycle_round : 1,
+    current_item: currentItem,
+  };
+};
+
 export const fetchCoachingDayTaskContext = async (
   taskId: string,
 ): Promise<CoachingDayTaskContext | null> => {
   const userId = await requireUserId();
   const { data, error } = await getSupabaseClient()
     .from('coaching_day_tasks')
-    .select('id, day_id, slide_id, is_completed, day:coaching_days(scheduled_date, day_number)')
+    .select('id, day_id, slide_id, is_completed, clear_source, day:coaching_days(scheduled_date, day_number)')
     .eq('id', taskId)
     .eq('user_id', userId)
     .maybeSingle();
@@ -321,6 +473,7 @@ export const fetchCoachingDayTaskContext = async (
     day_id: data.day_id,
     slide_id: data.slide_id ?? null,
     is_completed: data.is_completed === true,
+    clear_source: parseTaskClearSource(data.clear_source),
     scheduled_date: scheduledDate,
     day_number: dayNumber,
   };
@@ -414,6 +567,43 @@ const enrichCoachingDayTasksMeta = async (
 export const fetchCoachingDayTasks = async (dayId: string): Promise<CoachingDayTask[]> => {
   const userId = await requireUserId();
   const supabase = getSupabaseClient();
+  const joinedWithCourse = await supabase
+    .from('coaching_day_tasks')
+    .select('*, slide:coaching_slides(title, title_en, course:coaching_slide_courses(slug))')
+    .eq('day_id', dayId)
+    .eq('user_id', userId)
+    .order('order_index', { ascending: true });
+  if (!joinedWithCourse.error) {
+    const mapped = (joinedWithCourse.data ?? []).map((row) => {
+      const slideRaw = Array.isArray(row.slide) ? row.slide[0] : row.slide;
+      const slideTitle =
+        slideRaw && typeof slideRaw === 'object' && 'title' in slideRaw && typeof slideRaw.title === 'string'
+          ? slideRaw.title
+          : null;
+      const slideTitleEn =
+        slideRaw && typeof slideRaw === 'object' && 'title_en' in slideRaw && typeof slideRaw.title_en === 'string'
+          ? slideRaw.title_en
+          : null;
+      const courseRaw =
+        slideRaw && typeof slideRaw === 'object' && 'course' in slideRaw
+          ? Array.isArray(slideRaw.course)
+            ? slideRaw.course[0]
+            : slideRaw.course
+          : null;
+      const slideCourseSlug =
+        courseRaw && typeof courseRaw === 'object' && 'slug' in courseRaw && typeof courseRaw.slug === 'string'
+          ? courseRaw.slug
+          : null;
+      const { slide: _ignoredSlide, ...rest } = row;
+      return {
+        ...rest,
+        slide_title: slideTitle,
+        slide_title_en: slideTitleEn,
+        slide_course_slug: slideCourseSlug,
+      } as CoachingDayTask;
+    });
+    return enrichCoachingDayTasksMeta(mapped);
+  }
   const joined = await supabase
     .from('coaching_day_tasks')
     .select('*, slide:coaching_slides(title, title_en)')
@@ -475,11 +665,32 @@ export const syncCoachingTimezoneIfMissing = async (
     .is('timezone', null);
 };
 
+const parseDayTaskActionResult = (data: unknown): CoachingDayTaskActionResult => {
+  if (!isPlainRecord(data)) {
+    return { ok: true };
+  }
+  return {
+    ok: data.ok !== false,
+    task_id: typeof data.task_id === 'string' ? data.task_id : undefined,
+    clear_source: parseTaskClearSource(data.clear_source),
+    day_id: typeof data.day_id === 'string' ? data.day_id : undefined,
+    day_is_completed: typeof data.day_is_completed === 'boolean' ? data.day_is_completed : undefined,
+    day_completion_status:
+      data.day_completion_status === 'full' ||
+      data.day_completion_status === 'partial' ||
+      data.day_completion_status === 'incomplete'
+        ? data.day_completion_status
+        : undefined,
+    day_just_completed: data.day_just_completed === true,
+    reason: typeof data.reason === 'string' ? data.reason : undefined,
+  };
+};
+
 export const recordCoachingDayTaskClear = async (
   taskId: string,
   rank: string,
   metadata: Record<string, unknown> = {},
-): Promise<void> => {
+): Promise<CoachingDayTaskActionResult> => {
   const { data, error } = await getSupabaseClient().rpc('record_coaching_day_task_clear', {
     p_task_id: taskId,
     p_rank: rank,
@@ -488,27 +699,124 @@ export const recordCoachingDayTaskClear = async (
   if (error) {
     throw new Error(error.message);
   }
-  if (typeof data === 'object' && data !== null && 'ok' in data && data.ok !== true) {
-    throw new Error('clear failed');
+  const parsed = parseDayTaskActionResult(data);
+  if (!parsed.ok) {
+    throw new Error(parsed.reason ?? 'clear failed');
   }
   clearSupabaseCache();
+  return parsed;
 };
 
-export const forceClearCoachingDay = async (
-  targetUserId: string,
-  dayId: string,
-): Promise<void> => {
-  const { data, error } = await getSupabaseClient().rpc('force_clear_coaching_day', {
-    p_target_user_id: targetUserId,
-    p_day_id: dayId,
+export const skipCoachingDayTask = async (
+  taskId: string,
+): Promise<CoachingDayTaskActionResult> => {
+  const { data, error } = await getSupabaseClient().rpc('skip_coaching_day_task', {
+    p_task_id: taskId,
   });
   if (error) {
     throw new Error(error.message);
   }
-  if (typeof data === 'object' && data !== null && 'ok' in data && data.ok !== true) {
-    throw new Error('not allowed');
+  const parsed = parseDayTaskActionResult(data);
+  if (!parsed.ok) {
+    throw new Error(parsed.reason ?? 'skip failed');
   }
   clearSupabaseCache();
+  return parsed;
+};
+
+export const skipCoachingSlideEmbeddedTask = async (
+  slideId: string,
+  blockId: string,
+  coachingTaskId?: string | null,
+): Promise<CoachingSlideEmbeddedTaskClearResult> => {
+  const { data, error } = await getSupabaseClient().rpc('skip_coaching_slide_embedded_task', {
+    p_slide_id: slideId,
+    p_block_id: blockId,
+    p_coaching_task_id: coachingTaskId ?? null,
+  });
+  if (error) {
+    throw new Error(error.message);
+  }
+  if (!isPlainRecord(data)) {
+    throw new Error('invalid skip embedded task response');
+  }
+  clearSupabaseCache();
+  return {
+    ok: data.ok === true,
+    block_id: typeof data.block_id === 'string' ? data.block_id : blockId,
+    clear_source: data.clear_source === 'play' ? 'play' : 'skip',
+    embedded_tasks_total_count:
+      typeof data.embedded_tasks_total_count === 'number' ? data.embedded_tasks_total_count : 0,
+    embedded_tasks_completed_count:
+      typeof data.embedded_tasks_completed_count === 'number'
+        ? data.embedded_tasks_completed_count
+        : 0,
+    embedded_tasks_full_completed_count:
+      typeof data.embedded_tasks_full_completed_count === 'number'
+        ? data.embedded_tasks_full_completed_count
+        : undefined,
+    embedded_tasks_skipped_count:
+      typeof data.embedded_tasks_skipped_count === 'number'
+        ? data.embedded_tasks_skipped_count
+        : undefined,
+    embedded_tasks_effective_required_count:
+      typeof data.embedded_tasks_effective_required_count === 'number'
+        ? data.embedded_tasks_effective_required_count
+        : 0,
+    embedded_tasks_satisfied: data.embedded_tasks_satisfied !== false,
+    embedded_tasks_fully_satisfied:
+      typeof data.embedded_tasks_fully_satisfied === 'boolean'
+        ? data.embedded_tasks_fully_satisfied
+        : undefined,
+  };
+};
+
+export const getOrInitCoachingReviewState = async (
+  cycleId: string,
+): Promise<CoachingBlockReviewState> => {
+  const { data, error } = await getSupabaseClient().rpc('get_or_init_coaching_review_state', {
+    p_cycle_id: cycleId,
+  });
+  if (error) {
+    throw new Error(error.message);
+  }
+  return parseBlockReviewState(data, cycleId);
+};
+
+export const advanceCoachingReviewItem = async (
+  cycleId: string,
+  expectedItemKey: string,
+  action: 'clear' | 'skip',
+  rank = 'S',
+): Promise<CoachingReviewAdvanceResult> => {
+  const { data, error } = await getSupabaseClient().rpc('advance_coaching_review_item', {
+    p_cycle_id: cycleId,
+    p_expected_item_key: expectedItemKey,
+    p_action: action,
+    p_rank: rank,
+  });
+  if (error) {
+    throw new Error(error.message);
+  }
+  if (!isPlainRecord(data)) {
+    throw new Error('invalid review advance response');
+  }
+  const ok = data.ok !== false;
+  const upgraded = Array.isArray(data.upgraded_step_numbers)
+    ? data.upgraded_step_numbers.filter((n): n is number => typeof n === 'number')
+    : [];
+  const nextState = isPlainRecord(data.state) ? parseBlockReviewState(data.state, cycleId) : null;
+  if (ok) {
+    clearSupabaseCache();
+  }
+  return {
+    ok,
+    advanced: data.advanced === true,
+    already_advanced: data.already_advanced === true,
+    reason: typeof data.reason === 'string' ? data.reason : undefined,
+    upgraded_step_numbers: upgraded,
+    state: nextState,
+  };
 };
 
 export const fetchCoachingLaunchModalEnabled = async (): Promise<boolean> => {
@@ -556,7 +864,7 @@ export const fetchCoachingSlideCatalog = async (): Promise<CoachingSlideCourseWi
         .eq('user_id', userId),
       supabase
         .from('coaching_user_slide_progress')
-        .select('slide_id, is_cleared')
+        .select('slide_id, is_cleared, completion_status')
         .eq('user_id', userId),
       supabase
         .from('coaching_user_slide_direct_unlocks')
@@ -573,9 +881,15 @@ export const fetchCoachingSlideCatalog = async (): Promise<CoachingSlideCourseWi
   for (const row of unlocksResult.data ?? []) {
     unlockMap.set(row.course_id, row.max_unlocked_order);
   }
-  const clearedSet = new Set(
-    (progressResult.data ?? []).filter((row) => row.is_cleared).map((row) => row.slide_id),
-  );
+  const progressStatusMap = new Map<string, { cleared: boolean; status: CoachingCompletionStatus }>();
+  for (const row of progressResult.data ?? []) {
+    const cleared = row.is_cleared === true;
+    const status = parseCompletionStatus(
+      'completion_status' in row ? row.completion_status : undefined,
+      cleared,
+    );
+    progressStatusMap.set(row.slide_id, { cleared, status });
+  }
   const directUnlockSet = new Set<string>(
     (directUnlocksResult.data ?? []).map((row) => row.slide_id),
   );
@@ -587,10 +901,12 @@ export const fetchCoachingSlideCatalog = async (): Promise<CoachingSlideCourseWi
     const maxOrder = unlockMap.get(slide.course_id) ?? 0;
     const isOnboardingDefault =
       courseSlugById.get(slide.course_id) === 'onboarding-questionnaire' && slide.order_index === 1;
+    const progress = progressStatusMap.get(slide.id);
     const list = slidesByCourse.get(slide.course_id) ?? [];
     list.push({
       ...slide,
-      is_cleared: clearedSet.has(slide.id),
+      is_cleared: progress?.cleared === true,
+      completion_status: progress?.status ?? 'incomplete',
       is_directly_unlocked: directUnlockSet.has(slide.id),
       is_onboarding_default: isOnboardingDefault,
       max_unlocked_order: maxOrder,
@@ -652,10 +968,22 @@ export const submitCoachingSlideQuiz = async (
     correct_count: correctCount,
     total_count: totalCount,
     cleared: payload.cleared === true,
+    completion_status: parseCompletionStatus(payload.completion_status, payload.cleared === true),
     results,
     embedded_tasks_satisfied: payload.embedded_tasks_satisfied !== false,
+    embedded_tasks_fully_satisfied:
+      typeof payload.embedded_tasks_fully_satisfied === 'boolean'
+        ? payload.embedded_tasks_fully_satisfied
+        : undefined,
     remaining_embedded_count:
       typeof payload.remaining_embedded_count === 'number' ? payload.remaining_embedded_count : 0,
+    day_just_completed: payload.day_just_completed === true,
+    day_completion_status:
+      payload.day_completion_status === 'full' ||
+      payload.day_completion_status === 'partial' ||
+      payload.day_completion_status === 'incomplete'
+        ? payload.day_completion_status
+        : undefined,
   };
 };
 
@@ -681,9 +1009,21 @@ export const submitCoachingSlideQuestionnaire = async (
     ok: payload.ok === true,
     response_id: typeof payload.response_id === 'string' ? payload.response_id : undefined,
     cleared: payload.cleared === true,
+    completion_status: parseCompletionStatus(payload.completion_status, payload.cleared === true),
     embedded_tasks_satisfied: payload.embedded_tasks_satisfied !== false,
+    embedded_tasks_fully_satisfied:
+      typeof payload.embedded_tasks_fully_satisfied === 'boolean'
+        ? payload.embedded_tasks_fully_satisfied
+        : undefined,
     remaining_embedded_count:
       typeof payload.remaining_embedded_count === 'number' ? payload.remaining_embedded_count : 0,
+    day_just_completed: payload.day_just_completed === true,
+    day_completion_status:
+      payload.day_completion_status === 'full' ||
+      payload.day_completion_status === 'partial' ||
+      payload.day_completion_status === 'incomplete'
+        ? payload.day_completion_status
+        : undefined,
   };
 };
 
@@ -706,9 +1046,17 @@ export const completeCoachingSlide = async (
   return {
     ok: payload.ok === true,
     cleared: payload.cleared === true,
+    completion_status: parseCompletionStatus(payload.completion_status, payload.cleared === true),
     reason: typeof payload.reason === 'string' ? payload.reason : undefined,
     remaining_embedded_count:
       typeof payload.remaining_embedded_count === 'number' ? payload.remaining_embedded_count : 0,
+    day_just_completed: payload.day_just_completed === true,
+    day_completion_status:
+      payload.day_completion_status === 'full' ||
+      payload.day_completion_status === 'partial' ||
+      payload.day_completion_status === 'incomplete'
+        ? payload.day_completion_status
+        : undefined,
   };
 };
 

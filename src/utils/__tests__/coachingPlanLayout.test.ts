@@ -1,20 +1,26 @@
 import {
   buildCoachingBlockDaySlots,
+  canSkipCoachingDayTask,
+  coachingBlockStepProgress,
+  coachingBlockStepProgressLabel,
   coachingPracticeNotePlaceholder,
   coachingPracticeSectionHeading,
   coachingSlideAssignmentNotice,
+  coachingStepLabel,
+  coachingStepProgressLabel,
   coachingTaskCompletionSummary,
   coachingTaskDisplayTitle,
-  coachingTodayDayId,
   coachingUnpublishedNote,
   coachingUnpublishedNoteText,
 } from '@/utils/coachingPlanLayout';
 import {
+  buildCoachingReviewItemLaunchHash,
   buildCoachingSlideEmbeddedTaskLaunchHash,
   coachingRankMeetsTarget,
   coachingReturnHash,
   coachingTargetRankBadgeText,
   parseCoachingSlideEmbeddedGameTaskBlock,
+  resolveCoachingReviewReturn,
   resolveCoachingSlideEmbeddedReturn,
   resolveCoachingTaskTargetRank,
   summarizeGoalSetTargetRanks,
@@ -24,32 +30,54 @@ import type { CoachingDayProgressInput } from '@/utils/coachingProgression';
 describe('coachingPlanLayout', () => {
   const startDate = '2026-12-03';
 
-  it('fills 14 slots with dates from block start when rows are missing', () => {
+  it('builds 14 step slots with full ○ and partial △ completion states', () => {
     const days: CoachingDayProgressInput[] = [
-      { id: 'd1', dayNumber: 1, scheduledDate: '2026-12-03', isCompleted: true },
-      { id: 'd2', dayNumber: 2, scheduledDate: '2026-12-04', isCompleted: false },
+      {
+        id: 'd1',
+        dayNumber: 1,
+        scheduledDate: '2026-12-03',
+        isCompleted: true,
+        completionStatus: 'full',
+      },
+      {
+        id: 'd2',
+        dayNumber: 2,
+        scheduledDate: '2026-12-04',
+        isCompleted: true,
+        completionStatus: 'partial',
+      },
+      { id: 'd3', dayNumber: 3, scheduledDate: '2026-12-04', isCompleted: false },
     ];
     const slots = buildCoachingBlockDaySlots(startDate, days, '2026-12-04');
     expect(slots).toHaveLength(14);
-    expect(slots[0]?.dayId).toBe('d1');
-    expect(slots[1]?.slotState).toBe('available');
-    expect(slots[2]?.dayId).toBeNull();
-    expect(slots[2]?.scheduledDate).toBe('2026-12-05');
-    expect(slots[2]?.slotState).toBe('unpublished');
-  });
-
-  it('continues missing days from the previous lesson date, not the cycle start', () => {
-    const days: CoachingDayProgressInput[] = [
-      { id: 'd1', dayNumber: 1, scheduledDate: '2026-12-03', isCompleted: true },
-      { id: 'd2', dayNumber: 2, scheduledDate: '2026-12-04', isCompleted: true },
-      { id: 'd3', dayNumber: 3, scheduledDate: '2026-12-05', isCompleted: true },
-    ];
-    const slots = buildCoachingBlockDaySlots('2026-12-04', days, '2026-12-04');
-    expect(slots[3]?.scheduledDate).toBe('2026-12-06');
+    expect(slots[0]?.slotState).toBe('completed');
+    expect(slots[0]?.completionStatus).toBe('full');
+    expect(slots[1]?.slotState).toBe('completed');
+    expect(slots[1]?.completionStatus).toBe('partial');
+    expect(slots[2]?.slotState).toBe('available');
+    expect(slots[2]?.completionStatus).toBe('incomplete');
     expect(slots[3]?.dayId).toBeNull();
+    expect(slots[3]?.slotState).toBe('unpublished');
   });
 
-  it('builds unpublished note from first locked or unpublished slot', () => {
+  it('computes block step progress counts without exposing dates', () => {
+    const days: CoachingDayProgressInput[] = [
+      { id: 'd1', dayNumber: 1, scheduledDate: '2026-12-01', isCompleted: true, completionStatus: 'full' },
+      { id: 'd2', dayNumber: 2, scheduledDate: '2026-12-02', isCompleted: true, completionStatus: 'partial' },
+      { id: 'd3', dayNumber: 3, scheduledDate: '2026-12-03', isCompleted: false },
+    ];
+    const progress = coachingBlockStepProgress(days, '2026-12-04');
+    expect(progress).toEqual({
+      completedSteps: 2,
+      fullClearedSteps: 1,
+      partialClearedSteps: 1,
+      totalSteps: 14,
+    });
+    expect(coachingBlockStepProgressLabel(progress, false)).toBe('2 / 14 ステップ');
+    expect(coachingBlockStepProgressLabel(progress, true)).toBe('2 / 14 steps');
+  });
+
+  it('formats unpublished notes with STEP notation and no dates', () => {
     const days: CoachingDayProgressInput[] = [
       { id: 'd1', dayNumber: 1, scheduledDate: '2026-12-03', isCompleted: true },
       { id: 'd2', dayNumber: 2, scheduledDate: '2026-12-04', isCompleted: false },
@@ -59,13 +87,14 @@ describe('coachingPlanLayout', () => {
     const note = coachingUnpublishedNote(slots, '2026-12-04');
     expect(note).toEqual({
       fromDayNumber: 3,
-      nextReleaseDate: '2026-12-05',
       isAwaitingPlan: false,
     });
-    expect(coachingUnpublishedNoteText(note!, false)).toBe('3日目以降は未公開（次回 12/5）');
+    expect(coachingUnpublishedNoteText(note!, false)).toBe('STEP 3 以降は順次解放されます');
+    expect(coachingUnpublishedNoteText(note!, false)).not.toContain('12/5');
+    expect(coachingUnpublishedNoteText(note!, true)).toBe('STEP 3 and later unlock sequentially');
   });
 
-  it('shows awaiting-plan copy when an unpublished day is today or earlier', () => {
+  it('shows awaiting-plan copy in STEP format when an unpublished step is today or earlier', () => {
     const days: CoachingDayProgressInput[] = [
       { id: 'd1', dayNumber: 1, scheduledDate: '2026-12-03', isCompleted: true },
       { id: 'd2', dayNumber: 2, scheduledDate: '2026-12-04', isCompleted: true },
@@ -75,26 +104,37 @@ describe('coachingPlanLayout', () => {
     const note = coachingUnpublishedNote(slots, '2026-12-06');
     expect(note).toEqual({
       fromDayNumber: 4,
-      nextReleaseDate: '2026-12-06',
       isAwaitingPlan: true,
     });
-    expect(coachingUnpublishedNoteText(note!, false)).toBe('4日目以降のプランは準備中です');
-    expect(coachingUnpublishedNoteText(note!, true)).toBe('Day 4 and later are being prepared');
+    expect(coachingUnpublishedNoteText(note!, false)).toBe('STEP 4 以降のプランは準備中です');
+    expect(coachingUnpublishedNoteText(note!, true)).toBe('STEP 4 and later are being prepared');
   });
 
-  it('does not treat a past/today locked day as unpublished', () => {
-    const days: CoachingDayProgressInput[] = [
-      { id: 'd1', dayNumber: 1, scheduledDate: '2026-12-03', isCompleted: false },
-      { id: 'd2', dayNumber: 2, scheduledDate: '2026-12-04', isCompleted: false },
-      { id: 'd3', dayNumber: 3, scheduledDate: '2026-12-05', isCompleted: false },
-    ];
-    const slots = buildCoachingBlockDaySlots(startDate, days, '2026-12-04');
-    const note = coachingUnpublishedNote(slots, '2026-12-04');
-    expect(note).toEqual({
-      fromDayNumber: 3,
-      nextReleaseDate: '2026-12-05',
-      isAwaitingPlan: false,
-    });
+  it('uses STEP notation for headings and progress labels without dates', () => {
+    expect(coachingStepLabel(3)).toBe('STEP 3');
+    expect(coachingStepProgressLabel(3)).toBe('STEP 3 / 14');
+    expect(coachingPracticeSectionHeading(3, false)).toBe('STEP 3 の練習');
+    expect(coachingPracticeSectionHeading(3, true)).toBe('STEP 3 practice');
+  });
+
+  it('restricts skipping appropriately for text_report, onboarding questionnaire, and completed tasks', () => {
+    expect(canSkipCoachingDayTask({ task_type: 'defense', is_completed: false })).toBe(true);
+    expect(
+      canSkipCoachingDayTask({
+        task_type: 'slide',
+        is_completed: false,
+        slide_course_slug: 'test-guide-tones',
+      }),
+    ).toBe(true);
+    expect(
+      canSkipCoachingDayTask({
+        task_type: 'slide',
+        is_completed: false,
+        slide_course_slug: 'onboarding-questionnaire',
+      }),
+    ).toBe(false);
+    expect(canSkipCoachingDayTask({ task_type: 'text_report', is_completed: false })).toBe(false);
+    expect(canSkipCoachingDayTask({ task_type: 'defense', is_completed: true })).toBe(false);
   });
 
   it('uses slide title for slide tasks when available', () => {
@@ -124,33 +164,44 @@ describe('coachingPlanLayout', () => {
     ).toBe('Initial Questionnaire');
   });
 
-  it('formats slide assignment notice for first-time vs repeat clears', () => {
+  it('formats slide assignment notice with STEP notation and partial status', () => {
     expect(
       coachingSlideAssignmentNotice({
-        scheduledDate: '2026-12-04',
+        dayNumber: 2,
         slideAlreadyCleared: true,
         taskCompleted: false,
         isEnglishCopy: false,
       }),
-    ).toBe('12/4分の課題として、再度クリアしてください。');
+    ).toBe('STEP 2 の課題として、再度クリアしてください。');
 
     expect(
       coachingSlideAssignmentNotice({
-        scheduledDate: '2026-12-04',
+        dayNumber: 2,
         slideAlreadyCleared: false,
         taskCompleted: false,
         isEnglishCopy: false,
       }),
-    ).toBe('12/4分の課題としてクリアしてください。');
+    ).toBe('STEP 2 の課題としてクリアしてください。');
 
     expect(
       coachingSlideAssignmentNotice({
-        scheduledDate: '2026-12-04',
+        dayNumber: 2,
         slideAlreadyCleared: true,
         taskCompleted: true,
+        taskCompletionStatus: 'full',
         isEnglishCopy: false,
       }),
-    ).toBe('12/4分の課題はクリア済みです。');
+    ).toBe('STEP 2 の課題はクリア済みです。');
+
+    expect(
+      coachingSlideAssignmentNotice({
+        dayNumber: 2,
+        slideAlreadyCleared: true,
+        taskCompleted: true,
+        taskCompletionStatus: 'partial',
+        isEnglishCopy: false,
+      }),
+    ).toContain('STEP 2 の課題は一部クリア（△）です');
   });
 
   it('provides practice note placeholder guidance', () => {
@@ -196,29 +247,48 @@ describe('coachingPlanLayout', () => {
     );
   });
 
-  it('returns today day id when scheduled date matches', () => {
-    const days: CoachingDayProgressInput[] = [
-      { id: 'd1', dayNumber: 1, scheduledDate: '2026-12-03', isCompleted: true },
-      { id: 'd2', dayNumber: 2, scheduledDate: '2026-12-04', isCompleted: false },
-    ];
-    expect(coachingTodayDayId(days, '2026-12-04')).toBe('d2');
-    expect(coachingTodayDayId(days, '2099-01-01')).toBeNull();
+  it('builds and parses review item launch hashes and preserves cycle focus on return', () => {
+    const hash = buildCoachingReviewItemLaunchHash('cycle-123', {
+      item_key: 'defense::stage-1::k=0|s=1|r=|c=1|n=default',
+      source_type: 'day_task',
+      source_task_id: 'task-1',
+      slide_id: null,
+      block_id: null,
+      task_type: 'defense',
+      title: 'テストディフェンス',
+      title_en: 'Test Defense',
+      description: '',
+      description_en: '',
+      target_ref_id: 'stage-1',
+      launch_config: { stageId: 'stage-1' },
+      clear_conditions: {},
+      ear_training_mode: null,
+      resolved_target_rank: null,
+      has_unmastered_source: true,
+    });
+    expect(hash).toContain('coachingReviewCycleId=cycle-123');
+    expect(hash).toContain('returnTo=coaching-review');
+    if (!hash) {
+      throw new Error('expected review launch hash');
+    }
+    const reviewCtx = resolveCoachingReviewReturn('', hash);
+    expect(reviewCtx).toEqual({
+      cycleId: 'cycle-123',
+      itemKey: 'defense::stage-1::k=0|s=1|r=|c=1|n=default',
+    });
+    expect(coachingReturnHash(null, reviewCtx)).toBe(
+      '#coaching?tab=today&focus=review&cycleId=cycle-123',
+    );
   });
 
-  it('switches practice section heading for today vs other day', () => {
-    expect(coachingPracticeSectionHeading(true, false)).toBe('今日の練習');
-    expect(coachingPracticeSectionHeading(false, false)).toBe('この日の練習');
-    expect(coachingPracticeSectionHeading(true, true)).toBe("Today's practice");
-  });
-
-  it('summarizes task completion counts', () => {
+  it('summarizes task completion counts separating full ○ and partial △', () => {
     expect(
       coachingTaskCompletionSummary([
-        { is_completed: true },
-        { is_completed: false },
-        { is_completed: true },
+        { is_completed: true, clear_source: 'play' },
+        { is_completed: false, clear_source: null },
+        { is_completed: true, clear_source: 'skip' },
       ]),
-    ).toEqual({ completed: 2, total: 3 });
+    ).toEqual({ completed: 2, fullCleared: 1, partialCleared: 1, total: 3 });
   });
 
   it('applies target ranks only to precision and training tasks (not defense or OSMD)', () => {

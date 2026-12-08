@@ -193,6 +193,52 @@ enum CoachingTaskLaunch {
         return "\(path)?\(query)"
     }
 
+    static func virtualTaskRow(
+        from reviewItem: CoachingReviewItemRow,
+        cycleId: UUID,
+        userId: UUID
+    ) -> CoachingDayTaskRow {
+        CoachingDayTaskRow(
+            id: reviewItem.sourceTaskId ?? UUID(),
+            dayId: cycleId,
+            userId: userId,
+            orderIndex: 0,
+            taskType: reviewItem.taskType,
+            title: reviewItem.title,
+            titleEn: reviewItem.titleEn,
+            description: reviewItem.description,
+            descriptionEn: reviewItem.descriptionEn,
+            slideId: reviewItem.slideId,
+            targetRefId: reviewItem.targetRefId,
+            launchConfig: reviewItem.launchConfig,
+            clearConditions: reviewItem.clearConditions,
+            isRequired: true,
+            isCompleted: false,
+            completionNote: "",
+            earTrainingMode: reviewItem.earTrainingMode,
+            goalSetTargetRankSummary: reviewItem.resolvedTargetRank
+        )
+    }
+
+    static func webGameHash(
+        for reviewItem: CoachingReviewItemRow,
+        cycleId: UUID,
+        userId: UUID
+    ) -> String? {
+        let virtualTask = virtualTaskRow(from: reviewItem, cycleId: cycleId, userId: userId)
+        guard let base = webGameHash(for: virtualTask) else {
+            return nil
+        }
+        let parts = base.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)
+        let path = String(parts[0])
+        var params = (URLComponents(string: "?\(parts.count > 1 ? parts[1] : "")")?.queryItems ?? [])
+            .filter { $0.name != "coachingTaskId" && $0.name != "returnTo" }
+        params.append(URLQueryItem(name: "coachingReviewCycleId", value: cycleId.uuidString.lowercased()))
+        params.append(URLQueryItem(name: "coachingReviewItemKey", value: reviewItem.itemKey))
+        params.append(URLQueryItem(name: "returnTo", value: "coaching-review"))
+        return "\(path)?\(encodeQueryItems(params))"
+    }
+
     static func uuid(from config: [String: CoachingJSONValue], key: String, fallbackRef: String? = nil) -> UUID? {
         if let value = config[key]?.stringValue.flatMap(UUID.init(uuidString:)) {
             return value

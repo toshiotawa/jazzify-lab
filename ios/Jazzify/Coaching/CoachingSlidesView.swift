@@ -6,15 +6,18 @@ struct CoachingSlidesView: View {
     @Binding var deepLink: CoachingSlideDeepLink?
     let onboardingReady: Bool
     let onReturnToPlan: (() -> Void)?
+    let onStepJustCompleted: ((UUID, CoachingCompletionStatus) -> Void)?
 
     init(
         deepLink: Binding<CoachingSlideDeepLink?>,
         onboardingReady: Bool = true,
-        onReturnToPlan: (() -> Void)? = nil
+        onReturnToPlan: (() -> Void)? = nil,
+        onStepJustCompleted: ((UUID, CoachingCompletionStatus) -> Void)? = nil
     ) {
         self._deepLink = deepLink
         self.onboardingReady = onboardingReady
         self.onReturnToPlan = onReturnToPlan
+        self.onStepJustCompleted = onStepJustCompleted
     }
 
     private enum ViewMode {
@@ -47,6 +50,9 @@ struct CoachingSlidesView: View {
     @State private var completeBusy = false
     @State private var completeError: String?
     @State private var completedByButton = false
+    @State private var lastCompletionStatus: CoachingCompletionStatus?
+    @State private var skipEmbeddedBusyId: String?
+    @State private var embeddedError: String?
 
     @State private var nativeLaunchTrigger: CoachingNativeLaunchTrigger?
     @State private var webGameLaunch: CoachingWebGameLaunch?
@@ -205,6 +211,7 @@ struct CoachingSlidesView: View {
                 ForEach(catalog) { entry in
                     let total = entry.slides.count
                     let cleared = entry.slides.filter(\.isCleared).count
+                    let partialCount = entry.slides.filter { $0.isCleared && $0.completionStatus == .partial }.count
                     let unlockedLimit = isAdmin ? total : min(entry.maxUnlockedOrder, total)
                     Button {
                         selectedCourseId = entry.course.id
@@ -236,6 +243,15 @@ struct CoachingSlidesView: View {
                                     .padding(.vertical, 3)
                                     .background(Color.green.opacity(0.15))
                                     .clipShape(Capsule())
+                                if partialCount > 0 {
+                                    Text(locale == .ja ? "一部クリア △\(partialCount)" : "△ \(partialCount)")
+                                        .font(.caption2.bold())
+                                        .foregroundStyle(Color(hex: "fde68a"))
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 3)
+                                        .background(Color.orange.opacity(0.18))
+                                        .clipShape(Capsule())
+                                }
                                 Text(
                                     unlockedLimit > 0
                                         ? (locale == .ja ? "#\(unlockedLimit)まで解放" : "Up to #\(unlockedLimit)")
@@ -284,7 +300,11 @@ struct CoachingSlidesView: View {
                                 Text("#\(slide.orderIndex)")
                                     .font(.subheadline.bold())
                                     .frame(width: 38, height: 38)
-                                    .background(status == .cleared ? Color.green.opacity(0.25) : Color.white.opacity(0.08))
+                                    .background(
+                                        status == .cleared
+                                            ? Color.green.opacity(0.25)
+                                            : (status == .partial ? Color.orange.opacity(0.25) : Color.white.opacity(0.08))
+                                    )
                                     .clipShape(RoundedRectangle(cornerRadius: 8))
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(localized(slide.title, slide.titleEn))
@@ -295,8 +315,18 @@ struct CoachingSlidesView: View {
                                         .foregroundStyle(.secondary)
                                 }
                                 Spacer()
-                                Image(systemName: status == .cleared ? "checkmark.circle.fill" : (locked ? "lock.fill" : "chevron.right"))
-                                    .foregroundStyle(status == .cleared ? .green : .secondary)
+                                if status == .cleared {
+                                    Text("○")
+                                        .font(.headline.bold())
+                                        .foregroundStyle(Color(hex: "34d399"))
+                                } else if status == .partial {
+                                    Text("△")
+                                        .font(.headline.bold())
+                                        .foregroundStyle(Color(hex: "fcd34d"))
+                                } else {
+                                    Image(systemName: locked ? "lock.fill" : "chevron.right")
+                                        .foregroundStyle(.secondary)
+                                }
                             }
                             .padding(12)
                             .background(Color.white.opacity(0.06))
@@ -327,6 +357,11 @@ struct CoachingSlidesView: View {
                     if embeddedTotalCount > 0 {
                         embeddedProgressBanner
                     }
+                    if let embeddedError {
+                        Text(embeddedError)
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                    }
                     slideBlocks(detail.blocks ?? [])
                     slideQuestionnaireSection(detail.questionnaireQuestions ?? [])
                     slideQuizSection(detail.quizQuestions ?? [])
@@ -348,6 +383,14 @@ struct CoachingSlidesView: View {
         Set(detail?.completedEmbeddedTaskIds ?? [])
     }
 
+    private var fullCompletedEmbeddedTaskIds: Set<String> {
+        Set(detail?.fullCompletedEmbeddedTaskIds ?? detail?.completedEmbeddedTaskIds ?? [])
+    }
+
+    private var skippedEmbeddedTaskIds: Set<String> {
+        Set(detail?.skippedEmbeddedTaskIds ?? [])
+    }
+
     private var embeddedGameBlocks: [CoachingSlideBlockDTO] {
         (detail?.blocks ?? []).filter { $0.type == "game_task" }
     }
@@ -366,6 +409,16 @@ struct CoachingSlidesView: View {
         }.count
     }
 
+    private var embeddedFullCompletedCount: Int {
+        if let serverCount = detail?.embeddedTasksFullCompletedCount {
+            return serverCount
+        }
+        return embeddedGameBlocks.filter { block in
+            guard let bid = block.id, !bid.isEmpty else { return false }
+            return fullCompletedEmbeddedTaskIds.contains(bid)
+        }.count
+    }
+
     private var embeddedEffectiveRequiredCount: Int {
         if let serverRequired = detail?.embeddedTasksEffectiveRequiredCount {
             return serverRequired
@@ -381,27 +434,55 @@ struct CoachingSlidesView: View {
         detail?.embeddedTasksSatisfied ?? (embeddedCompletedCount >= embeddedEffectiveRequiredCount)
     }
 
+    private var embeddedTasksFullySatisfied: Bool {
+        detail?.embeddedTasksFullySatisfied ?? (embeddedFullCompletedCount >= embeddedEffectiveRequiredCount)
+    }
+
     private var remainingEmbeddedCount: Int {
         max(embeddedEffectiveRequiredCount - embeddedCompletedCount, 0)
     }
 
+    private var taskCompletionStatus: CoachingCompletionStatus {
+        guard activeTaskId != nil else { return .incomplete }
+        if let lastCompletionStatus {
+            return lastCompletionStatus
+        }
+        if let ctx = activeTaskContext {
+            return CoachingProgression.resolveTaskCompletionStatus(
+                isCompleted: ctx.isCompleted,
+                clearSource: ctx.clearSource
+            )
+        }
+        if completedByButton || quizResult?.cleared == true || questionnaireResult?.cleared == true {
+            return .full
+        }
+        return .incomplete
+    }
+
     private var coachingTaskCleared: Bool {
-        activeTaskId != nil && (
-            activeTaskContext?.isCompleted == true
-                || completedByButton
-                || quizResult?.cleared == true
-                || questionnaireResult?.cleared == true
-        )
+        activeTaskId != nil && taskCompletionStatus != .incomplete
+    }
+
+    private var currentCompletionStatus: CoachingCompletionStatus {
+        if activeTaskId != nil {
+            return taskCompletionStatus
+        }
+        if let lastCompletionStatus {
+            return lastCompletionStatus
+        }
+        if let raw = detail?.slideCompletionStatus, let parsed = CoachingCompletionStatus(rawValue: raw) {
+            return parsed
+        }
+        if let activeSlide {
+            return activeSlide.completionStatus
+        }
+        return (completedByButton || quizResult?.cleared == true || questionnaireResult?.cleared == true)
+            ? .full
+            : .incomplete
     }
 
     private var displaySlideCleared: Bool {
-        if activeTaskId != nil {
-            return coachingTaskCleared
-        }
-        return activeSlide?.isCleared == true
-            || completedByButton
-            || quizResult?.cleared == true
-            || questionnaireResult?.cleared == true
+        currentCompletionStatus != .incomplete
     }
 
     @ViewBuilder
@@ -409,34 +490,40 @@ struct CoachingSlidesView: View {
         let message: String = {
             if embeddedEffectiveRequiredCount == 0 {
                 return locale == .ja
-                    ? "ゲーム課題：\(embeddedCompletedCount) / \(embeddedTotalCount) クリア（任意：クリアしなくても完了できます）"
-                    : "Practice games: \(embeddedCompletedCount) / \(embeddedTotalCount) cleared (optional — you can complete this slide anytime)"
+                    ? "ゲーム課題：\(embeddedFullCompletedCount) / \(embeddedTotalCount) クリア（任意：クリアしなくても完了できます）"
+                    : "Practice games: \(embeddedFullCompletedCount) / \(embeddedTotalCount) cleared (optional — you can complete this slide anytime)"
+            }
+            if embeddedTasksFullySatisfied {
+                return locale == .ja
+                    ? "ゲーム課題のクリア条件を達成しました（\(embeddedFullCompletedCount) / \(embeddedEffectiveRequiredCount) ○）"
+                    : "Game requirement cleared (\(embeddedFullCompletedCount) / \(embeddedEffectiveRequiredCount) ○)"
             }
             if embeddedTasksSatisfied {
+                let skipCount = max(embeddedCompletedCount - embeddedFullCompletedCount, 0)
                 return locale == .ja
-                    ? "ゲーム課題のクリア条件を達成しました（\(embeddedCompletedCount) / \(embeddedEffectiveRequiredCount) クリア）"
-                    : "Game requirement met (\(embeddedCompletedCount) / \(embeddedEffectiveRequiredCount) cleared)"
+                    ? "スキップを含めて完了可能です（通常クリア \(embeddedFullCompletedCount)・スキップ \(skipCount) → △ 一部クリア）"
+                    : "Ready to complete with skips (\(embeddedFullCompletedCount) cleared, \(skipCount) skipped — counts as △)"
             }
             if embeddedEffectiveRequiredCount < embeddedTotalCount {
                 return locale == .ja
-                    ? "全\(embeddedTotalCount)問中 \(embeddedEffectiveRequiredCount)問クリアで完了ボタンが押せます（現在 \(embeddedCompletedCount) / \(embeddedEffectiveRequiredCount)）"
-                    : "Clear \(embeddedEffectiveRequiredCount) of \(embeddedTotalCount) game challenges to unlock completion (\(embeddedCompletedCount) / \(embeddedEffectiveRequiredCount))"
+                    ? "全\(embeddedTotalCount)問中 \(embeddedEffectiveRequiredCount)問完了（スキップ可）で完了ボタンが押せます（現在 \(embeddedCompletedCount) / \(embeddedEffectiveRequiredCount)）"
+                    : "Complete \(embeddedEffectiveRequiredCount) of \(embeddedTotalCount) game challenges to unlock completion (\(embeddedCompletedCount) / \(embeddedEffectiveRequiredCount))"
             }
             return locale == .ja
-                ? "全\(embeddedEffectiveRequiredCount)問クリアで完了ボタンが押せます（現在 \(embeddedCompletedCount) / \(embeddedEffectiveRequiredCount)）"
-                : "Clear all \(embeddedEffectiveRequiredCount) game challenges to unlock completion (\(embeddedCompletedCount) / \(embeddedEffectiveRequiredCount))"
+                ? "全\(embeddedEffectiveRequiredCount)問完了（スキップ可）で完了ボタンが押せます（現在 \(embeddedCompletedCount) / \(embeddedEffectiveRequiredCount)）"
+                : "Complete all \(embeddedEffectiveRequiredCount) game challenges to unlock completion (\(embeddedCompletedCount) / \(embeddedEffectiveRequiredCount))"
         }()
 
         Text(message)
             .font(.caption.bold())
-            .foregroundStyle(embeddedTasksSatisfied ? Color(hex: "6ee7b7") : Color.orange)
+            .foregroundStyle(embeddedTasksFullySatisfied ? Color(hex: "6ee7b7") : Color.orange)
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(embeddedTasksSatisfied ? Color.green.opacity(0.14) : Color.orange.opacity(0.14))
+            .background(embeddedTasksFullySatisfied ? Color.green.opacity(0.14) : Color.orange.opacity(0.14))
             .overlay(
                 RoundedRectangle(cornerRadius: 10)
                     .stroke(
-                        embeddedTasksSatisfied ? Color.green.opacity(0.4) : Color.orange.opacity(0.4),
+                        embeddedTasksFullySatisfied ? Color.green.opacity(0.4) : Color.orange.opacity(0.4),
                         lineWidth: 1
                     )
             )
@@ -446,15 +533,20 @@ struct CoachingSlidesView: View {
     @ViewBuilder
     private var assignmentContextBanner: some View {
         let notice = CoachingPlanLayout.slideAssignmentNotice(
-            scheduledDate: activeTaskContext?.scheduledDate,
+            dayNumber: activeTaskContext?.dayNumber,
             slideAlreadyCleared: activeSlide?.isCleared == true,
             taskCompleted: coachingTaskCleared,
+            taskCompletionStatus: taskCompletionStatus,
             locale: locale
         )
         VStack(alignment: .leading, spacing: 8) {
             Text(notice)
                 .font(.subheadline.bold())
-                .foregroundStyle(coachingTaskCleared ? Color(hex: "6ee7b7") : Color(hex: "ddd6fe"))
+                .foregroundStyle(
+                    taskCompletionStatus == .full
+                        ? Color(hex: "6ee7b7")
+                        : (taskCompletionStatus == .partial ? Color(hex: "fde68a") : Color(hex: "ddd6fe"))
+                )
             if let onReturnToPlan {
                 Button {
                     onReturnToPlan()
@@ -470,16 +562,20 @@ struct CoachingSlidesView: View {
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            coachingTaskCleared
+            taskCompletionStatus == .full
                 ? Color.green.opacity(0.16)
-                : Color(hex: "7c3aed").opacity(0.22)
+                : (taskCompletionStatus == .partial
+                    ? Color.orange.opacity(0.16)
+                    : Color(hex: "7c3aed").opacity(0.22))
         )
         .overlay(
             RoundedRectangle(cornerRadius: 10)
                 .stroke(
-                    coachingTaskCleared
+                    taskCompletionStatus == .full
                         ? Color.green.opacity(0.45)
-                        : Color(hex: "a78bfa").opacity(0.5),
+                        : (taskCompletionStatus == .partial
+                            ? Color.orange.opacity(0.45)
+                            : Color(hex: "a78bfa").opacity(0.5)),
                     lineWidth: 1
                 )
         )
@@ -488,7 +584,7 @@ struct CoachingSlidesView: View {
 
     @ViewBuilder
     private func slideHeader(_ detail: CoachingSlideDetailDTO) -> some View {
-        let cleared = displaySlideCleared
+        let status = currentCompletionStatus
         VStack(alignment: .leading, spacing: 4) {
             if let course = selectedCourse, let slide = activeSlide {
                 Text("\(localized(course.course.title, course.course.titleEn)) · #\(slide.orderIndex)")
@@ -501,10 +597,14 @@ struct CoachingSlidesView: View {
                         .font(.title3.bold())
                 }
                 Spacer()
-                if cleared {
-                    Label(locale == .ja ? "クリア済み" : "Cleared", systemImage: "checkmark.circle.fill")
+                if status == .full {
+                    Text(locale == .ja ? "○ 完全クリア" : "○ Cleared")
                         .font(.caption.bold())
-                        .foregroundStyle(.green)
+                        .foregroundStyle(Color(hex: "6ee7b7"))
+                } else if status == .partial {
+                    Text(locale == .ja ? "△ 一部クリア" : "△ Partial")
+                        .font(.caption.bold())
+                        .foregroundStyle(Color(hex: "fde68a"))
                 }
             }
         }
@@ -565,10 +665,10 @@ struct CoachingSlidesView: View {
         }
     }
 
-    @ViewBuilder
     private func embeddedGameTaskCard(_ block: CoachingSlideBlockDTO) -> some View {
         let blockId = block.id ?? ""
-        let done = !blockId.isEmpty && completedEmbeddedTaskIds.contains(blockId)
+        let isFullCleared = !blockId.isEmpty && fullCompletedEmbeddedTaskIds.contains(blockId)
+        let isSkipped = !isFullCleared && !blockId.isEmpty && skippedEmbeddedTaskIds.contains(blockId)
         let title = localized(block.title ?? "", block.titleEn ?? "")
         let desc = localized(block.description ?? "", block.descriptionEn ?? "")
         let typeLabel = embeddedTaskTypeLabel(block.taskType ?? "")
@@ -582,35 +682,35 @@ struct CoachingSlidesView: View {
             ),
             locale: locale
         )
-
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
-                Image(systemName: "gamecontroller.fill")
-                    .font(.caption)
-                    .foregroundStyle(Color(hex: "c4b5fd"))
-                Text(typeLabel)
-                    .font(.caption.bold())
-                    .foregroundStyle(Color(hex: "c4b5fd"))
-                if let targetRankBadge {
-                    Text(targetRankBadge)
-                        .font(.caption2.bold())
-                        .foregroundStyle(Color(hex: "fde68a"))
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 2)
-                        .background(Color.orange.opacity(0.18))
-                        .clipShape(Capsule())
-                        .overlay(
-                            Capsule()
-                                .stroke(Color.orange.opacity(0.45), lineWidth: 1)
-                        )
-                }
-                Spacer()
-                if done {
-                    Label(locale == .ja ? "クリア済み" : "Completed", systemImage: "checkmark.circle.fill")
-                        .font(.caption2.bold())
-                        .foregroundStyle(.green)
-                }
+        let actionTitle: String = {
+            if isFullCleared {
+                return locale == .ja ? "もう一度プレイ" : "Play again"
             }
+            if isSkipped {
+                return locale == .ja ? "再挑戦する →" : "Retry challenge →"
+            }
+            return locale == .ja ? "課題に挑戦する →" : "Start challenge →"
+        }()
+        let actionTint: Color = isFullCleared
+            ? Color.gray.opacity(0.5)
+            : (isSkipped ? Color.orange : Color(hex: "7c3aed"))
+        let skipLabel: String = skipEmbeddedBusyId == blockId
+            ? (locale == .ja ? "スキップ中…" : "Skipping…")
+            : (locale == .ja ? "この課題をスキップして進む" : "Skip this task and continue")
+        let cardBackground: Color = isFullCleared
+            ? Color.green.opacity(0.12)
+            : (isSkipped ? Color.orange.opacity(0.12) : Color.white.opacity(0.06))
+        let cardBorder: Color = isFullCleared
+            ? Color.green.opacity(0.45)
+            : (isSkipped ? Color.orange.opacity(0.45) : Color(hex: "a78bfa").opacity(0.45))
+
+        return VStack(alignment: .leading, spacing: 8) {
+            embeddedGameTaskHeader(
+                typeLabel: typeLabel,
+                targetRankBadge: targetRankBadge,
+                isFullCleared: isFullCleared,
+                isSkipped: isSkipped
+            )
             if !title.isEmpty {
                 Text(title)
                     .font(.subheadline.bold())
@@ -620,27 +720,74 @@ struct CoachingSlidesView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            Button(
-                done
-                    ? (locale == .ja ? "もう一度プレイ" : "Play again")
-                    : (locale == .ja ? "課題に挑戦する →" : "Start challenge →")
-            ) {
-                launchEmbeddedGameTask(block)
+            HStack(spacing: 12) {
+                Button(actionTitle) {
+                    launchEmbeddedGameTask(block)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(actionTint)
+
+                if !isFullCleared && !isSkipped && !blockId.isEmpty {
+                    Button {
+                        Task { await skipEmbeddedGameTask(blockId: blockId) }
+                    } label: {
+                        Text(skipLabel)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .underline()
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(skipEmbeddedBusyId != nil)
+                }
             }
-            .buttonStyle(.borderedProminent)
-            .tint(done ? Color.gray.opacity(0.5) : Color(hex: "7c3aed"))
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(done ? Color.green.opacity(0.12) : Color.white.opacity(0.06))
+        .background(cardBackground)
         .overlay(
             RoundedRectangle(cornerRadius: 12)
-                .stroke(
-                    done ? Color.green.opacity(0.45) : Color(hex: "a78bfa").opacity(0.45),
-                    lineWidth: 1
-                )
+                .stroke(cardBorder, lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    private func embeddedGameTaskHeader(
+        typeLabel: String,
+        targetRankBadge: String?,
+        isFullCleared: Bool,
+        isSkipped: Bool
+    ) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "gamecontroller.fill")
+                .font(.caption)
+                .foregroundStyle(Color(hex: "c4b5fd"))
+            Text(typeLabel)
+                .font(.caption.bold())
+                .foregroundStyle(Color(hex: "c4b5fd"))
+            if let targetRankBadge {
+                Text(targetRankBadge)
+                    .font(.caption2.bold())
+                    .foregroundStyle(Color(hex: "fde68a"))
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2)
+                    .background(Color.orange.opacity(0.18))
+                    .clipShape(Capsule())
+                    .overlay(
+                        Capsule()
+                            .stroke(Color.orange.opacity(0.45), lineWidth: 1)
+                    )
+            }
+            Spacer()
+            if isFullCleared {
+                Text(locale == .ja ? "○ クリア済み" : "○ Cleared")
+                    .font(.caption2.bold())
+                    .foregroundStyle(Color(hex: "6ee7b7"))
+            } else if isSkipped {
+                Text(locale == .ja ? "△ スキップ済み" : "△ Skipped")
+                    .font(.caption2.bold())
+                    .foregroundStyle(Color(hex: "fde68a"))
+            }
+        }
     }
 
     @ViewBuilder
@@ -937,16 +1084,17 @@ struct CoachingSlidesView: View {
     @ViewBuilder
     private func slideCompletionSection(hasQuiz: Bool, hasQuestionnaire: Bool) -> some View {
         let showCompletionButton: Bool = {
-            if displaySlideCleared { return false }
+            if currentCompletionStatus == .full { return false }
+            if currentCompletionStatus == .partial && !embeddedTasksFullySatisfied { return false }
             if !hasQuiz && !hasQuestionnaire { return true }
             if hasQuestionnaire
                 && (questionnaireResult != nil || detail?.questionnaireAnsweredInContext == true)
-                && embeddedTotalCount > 0 {
+                && (embeddedTotalCount > 0 || currentCompletionStatus == .partial) {
                 return true
             }
             if hasQuiz
                 && (quizResult != nil || detail?.quizAttemptedInContext == true)
-                && embeddedTotalCount > 0 {
+                && (embeddedTotalCount > 0 || currentCompletionStatus == .partial) {
                 return true
             }
             return false
@@ -958,8 +1106,8 @@ struct CoachingSlidesView: View {
                 if !embeddedTasksSatisfied {
                     Text(
                         locale == .ja
-                            ? "上のゲーム課題をあと\(remainingEmbeddedCount)個クリアすると完了ボタンが押せます。"
-                            : "Clear \(remainingEmbeddedCount) more game challenge(s) above to enable the complete button."
+                            ? "上のゲーム課題をあと\(remainingEmbeddedCount)個クリア（またはスキップ）すると完了ボタンが押せます。"
+                            : "Complete \(remainingEmbeddedCount) more game challenge(s) above (or skip) to enable the complete button."
                     )
                     .font(.caption.bold())
                     .foregroundStyle(.orange)
@@ -972,9 +1120,11 @@ struct CoachingSlidesView: View {
                 Button(
                     completeBusy
                         ? "…"
-                        : (activeTaskId != nil
-                            ? (locale == .ja ? "この日のスライド課題を完了する" : "Complete this day’s slide task")
-                            : (locale == .ja ? "このスライドを完了する" : "Complete this slide"))
+                        : (currentCompletionStatus == .partial
+                            ? (locale == .ja ? "通常クリア（○）にする" : "Complete for ○")
+                            : (activeTaskId != nil
+                                ? (locale == .ja ? "このステップのスライド課題を完了する" : "Complete this step’s slide task")
+                                : (locale == .ja ? "このスライドを完了する" : "Complete this slide")))
                 ) {
                     Task { await completeSlide() }
                 }
@@ -1083,8 +1233,13 @@ struct CoachingSlidesView: View {
                                         .foregroundStyle(selectedSlideId == slide.id ? .green : .primary)
                                     Spacer()
                                     if status == .cleared {
-                                        Image(systemName: "checkmark.circle.fill")
-                                            .foregroundStyle(.green)
+                                        Text("○")
+                                            .font(.subheadline.bold())
+                                            .foregroundStyle(Color(hex: "34d399"))
+                                    } else if status == .partial {
+                                        Text("△")
+                                            .font(.subheadline.bold())
+                                            .foregroundStyle(Color(hex: "fcd34d"))
                                     } else if locked {
                                         Image(systemName: "lock.fill")
                                             .foregroundStyle(.secondary)
@@ -1129,6 +1284,7 @@ struct CoachingSlidesView: View {
                 slideId: slide.id,
                 orderIndex: slide.orderIndex,
                 isCleared: slide.isCleared,
+                completionStatus: slide.completionStatus,
                 isDirectlyUnlocked: slide.isDirectlyUnlocked,
                 isOnboardingDefault: slide.isOnboardingDefault
             ),
@@ -1137,6 +1293,7 @@ struct CoachingSlidesView: View {
                     slideId: $0.id,
                     orderIndex: $0.orderIndex,
                     isCleared: $0.isCleared,
+                    completionStatus: $0.completionStatus,
                     isDirectlyUnlocked: $0.isDirectlyUnlocked,
                     isOnboardingDefault: $0.isOnboardingDefault
                 )
@@ -1148,7 +1305,8 @@ struct CoachingSlidesView: View {
 
     private func statusLabel(_ status: CoachingSlideStatus) -> String {
         switch status {
-        case .cleared: return locale == .ja ? "クリア済み" : "Cleared"
+        case .cleared: return locale == .ja ? "完全クリア（○）" : "Cleared (○)"
+        case .partial: return locale == .ja ? "一部クリア（△）" : "Partial (△)"
         case .unlocked: return locale == .ja ? "閲覧可能" : "Available"
         case .locked: return locale == .ja ? "ロック中" : "Locked"
         }
@@ -1204,6 +1362,8 @@ struct CoachingSlidesView: View {
         questionnaireError = nil
         completeError = nil
         completedByButton = false
+        lastCompletionStatus = nil
+        embeddedError = nil
         loadingDetail = true
         defer { loadingDetail = false }
         let loadedDetail = try? await SupabaseService.shared.fetchCoachingSlideDetail(
@@ -1308,6 +1468,26 @@ struct CoachingSlidesView: View {
     }
 
     @MainActor
+    private func skipEmbeddedGameTask(blockId: String) async {
+        guard let slideId = selectedSlideId else { return }
+        skipEmbeddedBusyId = blockId
+        embeddedError = nil
+        defer { skipEmbeddedBusyId = nil }
+        do {
+            _ = try await SupabaseService.shared.skipCoachingSlideEmbeddedTask(
+                slideId: slideId,
+                blockId: blockId,
+                coachingTaskId: activeTaskId
+            )
+            await refreshActiveSlideAfterGame()
+        } catch {
+            embeddedError = locale == .ja
+                ? "この課題のスキップに失敗しました。"
+                : "Could not skip this game challenge."
+        }
+    }
+
+    @MainActor
     private func submitQuestionnaire(questions: [CoachingQuestionnaireQuestionDTO]) async {
         guard let slideId = selectedSlideId else { return }
         var payload: [String: CoachingQuestionnaireAnswerValue] = [:]
@@ -1346,6 +1526,14 @@ struct CoachingSlidesView: View {
                 coachingTaskId: activeTaskId
             )
             questionnaireResult = result
+            if result.cleared {
+                let status = CoachingCompletionStatus(rawValue: result.completionStatus ?? "full") ?? .full
+                lastCompletionStatus = status
+                if result.dayJustCompleted, let dayId = activeTaskContext?.dayId {
+                    let dayStatus = CoachingCompletionStatus(rawValue: result.dayCompletionStatus ?? status.rawValue) ?? status
+                    onStepJustCompleted?(dayId, dayStatus)
+                }
+            }
             await refreshActiveSlideAfterGame()
         } catch {
             questionnaireError = locale == .ja
@@ -1366,8 +1554,14 @@ struct CoachingSlidesView: View {
                 coachingTaskId: activeTaskId
             )
             if result.cleared {
+                let status = CoachingCompletionStatus(rawValue: result.completionStatus ?? "full") ?? .full
                 completedByButton = true
+                lastCompletionStatus = status
                 await refreshActiveSlideAfterGame()
+                if result.dayJustCompleted, let dayId = activeTaskContext?.dayId {
+                    let dayStatus = CoachingCompletionStatus(rawValue: result.dayCompletionStatus ?? status.rawValue) ?? status
+                    onStepJustCompleted?(dayId, dayStatus)
+                }
             } else if result.reason == "embedded_tasks_incomplete" {
                 completeError = locale == .ja
                     ? "完了するにはゲーム課題をあと\(result.remainingEmbeddedCount)個クリアしてください。"
@@ -1410,7 +1604,13 @@ struct CoachingSlidesView: View {
             )
             quizResult = result
             if result.cleared {
+                let status = CoachingCompletionStatus(rawValue: result.completionStatus ?? "full") ?? .full
+                lastCompletionStatus = status
                 await refreshActiveSlideAfterGame()
+                if result.dayJustCompleted, let dayId = activeTaskContext?.dayId {
+                    let dayStatus = CoachingCompletionStatus(rawValue: result.dayCompletionStatus ?? status.rawValue) ?? status
+                    onStepJustCompleted?(dayId, dayStatus)
+                }
             }
         } catch {
             quizError = locale == .ja ? "採点に失敗しました。" : "Could not grade your answers."
@@ -1431,7 +1631,15 @@ struct CoachingSlidesView: View {
                 markCleared: true
             )
             quizResult = result
+            if result.cleared {
+                let status = CoachingCompletionStatus(rawValue: result.completionStatus ?? "full") ?? .full
+                lastCompletionStatus = status
+            }
             await refreshActiveSlideAfterGame()
+            if result.cleared && result.dayJustCompleted, let dayId = activeTaskContext?.dayId {
+                let dayStatus = CoachingCompletionStatus(rawValue: result.dayCompletionStatus ?? "full") ?? .full
+                onStepJustCompleted?(dayId, dayStatus)
+            }
         } catch {
             quizError = locale == .ja ? "クリア記録に失敗しました。" : "Could not mark cleared."
         }

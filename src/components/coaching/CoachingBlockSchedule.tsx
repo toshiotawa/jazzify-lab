@@ -1,14 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { FaCheck, FaChevronDown, FaChevronUp, FaLock } from 'react-icons/fa';
+import { FaChevronDown, FaChevronUp, FaLock } from 'react-icons/fa';
 import type { CoachingCycle, CoachingDay } from '@/platform/supabaseCoachingHub';
 import type { CoachingDayProgressInput } from '@/utils/coachingProgression';
 import {
   buildCoachingBlockDaySlots,
   coachingBlockNumberLabel,
+  coachingBlockStepProgress,
+  coachingBlockStepProgressLabel,
   coachingCycleStatusBadge,
   coachingUnpublishedNote,
   coachingUnpublishedNoteText,
-  formatCoachingBlockDateRange,
   type CoachingBlockDaySlot,
 } from '@/utils/coachingPlanLayout';
 import { cn } from '@/utils/cn';
@@ -30,6 +31,8 @@ const dayProgressFromRows = (rows: readonly CoachingDay[]): CoachingDayProgressI
     dayNumber: day.day_number,
     scheduledDate: day.scheduled_date,
     isCompleted: day.is_completed,
+    completionStatus: day.completion_status,
+    clearSource: day.clear_source,
   }));
 
 const CoachingDayGrid: React.FC<{
@@ -50,44 +53,61 @@ const CoachingDayGrid: React.FC<{
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between text-xs text-gray-400">
-        <span>{isEnglishCopy ? 'Pick a day' : '日を選ぶ'}</span>
-        <span>{isEnglishCopy ? '14 days' : '全14日'}</span>
+        <span>{isEnglishCopy ? 'Pick a step' : 'ステップを選ぶ'}</span>
+        <span>{isEnglishCopy ? '14 steps' : '全14ステップ'}</span>
       </div>
       <div className="grid grid-cols-7 gap-1.5">
         {slots.map((slot) => {
           const isSelected = slot.dayId !== null && slot.dayId === selectedDayId;
-          const isCurrentLesson = slot.dayId !== null && slot.dayId === currentLessonDayId;
+          const isCurrentLesson =
+            slot.dayId !== null &&
+            slot.dayId === currentLessonDayId &&
+            slot.slotState === 'available';
           const canSelect = selectable(slot);
+          const isFullCleared =
+            slot.slotState === 'completed' && slot.completionStatus === 'full';
+          const isPartialCleared =
+            slot.slotState === 'completed' && slot.completionStatus === 'partial';
           return (
             <button
               key={slot.dayNumber}
               type="button"
               disabled={!canSelect}
+              aria-label={`STEP ${slot.dayNumber}`}
               onClick={() => {
                 if (slot.dayId) {
                   onSelectDay(slot.dayId);
                 }
               }}
               className={cn(
-                'relative flex flex-col items-center justify-center rounded-lg border py-2 min-h-[3rem] text-sm font-bold transition-colors',
+                'relative flex flex-col items-center justify-center rounded-lg border py-2 min-h-[3.25rem] text-sm font-bold transition-colors',
                 isSelected
                   ? 'border-violet-400 bg-violet-950/50 text-white'
                   : 'border-slate-600/80 bg-slate-900/40 text-gray-200',
                 !canSelect && 'opacity-45 cursor-not-allowed',
-                slot.slotState === 'completed' && !isSelected && 'text-emerald-200',
+                isFullCleared && !isSelected && 'text-emerald-200 border-emerald-500/40',
+                isPartialCleared && !isSelected && 'text-amber-200 border-amber-500/40',
               )}
             >
               <span>{slot.dayNumber}</span>
-              {slot.slotState === 'completed' ? (
-                <FaCheck className="text-emerald-400 text-[10px] mt-0.5" aria-hidden />
+              {isFullCleared ? (
+                <span className="text-[11px] font-extrabold text-emerald-400 leading-none mt-0.5" aria-hidden>
+                  ○
+                </span>
+              ) : null}
+              {isPartialCleared ? (
+                <span className="text-[11px] font-extrabold text-amber-300 leading-none mt-0.5" aria-hidden>
+                  △
+                </span>
               ) : null}
               {isCurrentLesson ? (
-                <span className={cn(
-                  'text-[9px] font-semibold mt-0.5',
-                  isSelected ? 'text-violet-200' : 'text-violet-300',
-                )}
+                <span
+                  className={cn(
+                    'text-[9px] font-semibold mt-0.5 leading-none',
+                    isSelected ? 'text-violet-200' : 'text-violet-300',
+                  )}
                 >
-                  {isEnglishCopy ? 'Today' : '今日'}
+                  {isEnglishCopy ? 'Now' : '挑戦中'}
                 </span>
               ) : null}
             </button>
@@ -100,10 +120,16 @@ const CoachingDayGrid: React.FC<{
           {coachingUnpublishedNoteText(note, isEnglishCopy)}
         </p>
       ) : null}
-      <p className="flex items-center gap-1.5 text-[10px] text-gray-500">
-        <FaCheck className="text-emerald-400" aria-hidden />
-        {isEnglishCopy ? 'Completed' : '完了'}
-      </p>
+      <div className="flex flex-wrap items-center gap-3 text-[11px] text-gray-400">
+        <span className="inline-flex items-center gap-1">
+          <span className="font-extrabold text-emerald-400" aria-hidden>○</span>
+          {isEnglishCopy ? 'Cleared' : '完全クリア'}
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="font-extrabold text-amber-300" aria-hidden>△</span>
+          {isEnglishCopy ? 'Partial' : '一部クリア'}
+        </span>
+      </div>
     </div>
   );
 };
@@ -143,7 +169,7 @@ const CoachingBlockSchedule: React.FC<CoachingBlockScheduleProps> = ({
   const daysForCycle = (cycleId: string): CoachingDay[] =>
     allDays.filter((day) => day.cycle_id === cycleId);
 
-  const sidebarTitle = isEnglishCopy ? 'Blocks & schedule' : 'ブロックと日程';
+  const sidebarTitle = isEnglishCopy ? 'Blocks & steps' : 'ブロックとステップ';
 
   return (
     <div className={cn(layout === 'sidebar' && 'space-y-3')}>
@@ -155,6 +181,7 @@ const CoachingBlockSchedule: React.FC<CoachingBlockScheduleProps> = ({
           const rows = daysForCycle(cycle.id);
           const progress = dayProgressFromRows(rows);
           const slots = buildCoachingBlockDaySlots(cycle.start_date, progress, userTodayIso);
+          const stepProgress = coachingBlockStepProgress(progress, userTodayIso);
           const isOpen = expanded[cycle.id] === true;
           const statusBadge = coachingCycleStatusBadge(cycle.status, isEnglishCopy);
           const goal = isEnglishCopy
@@ -183,10 +210,7 @@ const CoachingBlockSchedule: React.FC<CoachingBlockScheduleProps> = ({
                     ) : null}
                   </div>
                   <p className="text-xs text-gray-400 mt-0.5">
-                    {formatCoachingBlockDateRange(
-                      slots[0]?.scheduledDate ?? cycle.start_date,
-                      slots[13]?.scheduledDate ?? cycle.end_date,
-                    )}
+                    {coachingBlockStepProgressLabel(stepProgress, isEnglishCopy)}
                   </p>
                   {isOpen ? (
                     <p className="text-xs text-gray-300 mt-2 leading-snug">{goal}</p>

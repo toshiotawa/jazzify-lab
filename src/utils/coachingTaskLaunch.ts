@@ -1,5 +1,9 @@
 import { buildLessonRequirementLaunchHash } from '@/utils/lessonRequirementLaunch';
-import type { CoachingDayTask, CoachingDayTaskType } from '@/platform/supabaseCoachingHub';
+import type {
+  CoachingDayTask,
+  CoachingDayTaskType,
+  CoachingReviewItem,
+} from '@/platform/supabaseCoachingHub';
 import type { ClearConditions } from '@/types';
 
 export interface CoachingSlideEmbeddedGameTaskBlock {
@@ -204,6 +208,11 @@ export interface CoachingSlideEmbeddedReturnContext {
   readonly coachingTaskId: string | null;
 }
 
+export interface CoachingReviewReturnContext {
+  readonly cycleId: string;
+  readonly itemKey: string;
+}
+
 export const resolveCoachingSlideEmbeddedReturn = (
   search: string,
   hash: string,
@@ -221,8 +230,26 @@ export const resolveCoachingSlideEmbeddedReturn = (
   return { slideId, blockId, coachingTaskId };
 };
 
+export const resolveCoachingReviewReturn = (
+  search: string,
+  hash: string,
+): CoachingReviewReturnContext | null => {
+  const searchParams = new URLSearchParams(search);
+  const hashQuery = hash.includes('?') ? hash.split('?')[1] : '';
+  const hashParams = new URLSearchParams(hashQuery);
+  const cycleId =
+    searchParams.get('coachingReviewCycleId') ?? hashParams.get('coachingReviewCycleId');
+  const itemKey =
+    searchParams.get('coachingReviewItemKey') ?? hashParams.get('coachingReviewItemKey');
+  if (!cycleId || !itemKey) {
+    return null;
+  }
+  return { cycleId, itemKey };
+};
+
 export const coachingReturnHash = (
   slideContext?: CoachingSlideEmbeddedReturnContext | null,
+  reviewContext?: CoachingReviewReturnContext | null,
 ): string => {
   if (slideContext) {
     const params = new URLSearchParams();
@@ -231,6 +258,13 @@ export const coachingReturnHash = (
     if (slideContext.coachingTaskId) {
       params.set('coachingTaskId', slideContext.coachingTaskId);
     }
+    return `#coaching?${params.toString()}`;
+  }
+  if (reviewContext) {
+    const params = new URLSearchParams();
+    params.set('tab', 'today');
+    params.set('focus', 'review');
+    params.set('cycleId', reviewContext.cycleId);
     return `#coaching?${params.toString()}`;
   }
   return '#coaching';
@@ -377,6 +411,28 @@ export const buildCoachingSlideEmbeddedTaskLaunchHash = (input: {
     extra.coachingTaskId = input.coachingTaskId;
   }
   return appendQueryParams(baseHash, extra);
+};
+
+export const buildCoachingReviewItemLaunchHash = (
+  cycleId: string,
+  item: CoachingReviewItem,
+): string | null => {
+  const baseHash = buildGameRequirementHash({
+    taskType: item.task_type,
+    targetRefId: item.target_ref_id,
+    launchConfig: item.launch_config,
+    clearConditions: item.clear_conditions,
+    earTrainingMode: item.ear_training_mode,
+    resolvedTargetRank: item.resolved_target_rank,
+  });
+  if (!baseHash) {
+    return null;
+  }
+  return appendQueryParams(baseHash, {
+    coachingReviewCycleId: cycleId,
+    coachingReviewItemKey: item.item_key,
+    returnTo: 'coaching-review',
+  });
 };
 
 export const coachingTaskTypeLabel = (

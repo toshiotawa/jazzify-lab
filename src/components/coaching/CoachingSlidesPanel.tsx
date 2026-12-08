@@ -4,7 +4,6 @@ import { useLocation } from 'react-router-dom';
 import { getAppRouteSearchParams } from '@/utils/appPaths';
 import {
   FaBars,
-  FaCheckCircle,
   FaChevronDown,
   FaChevronLeft,
   FaChevronRight,
@@ -17,8 +16,10 @@ import {
   fetchCoachingDayTaskContext,
   fetchCoachingSlideCatalog,
   fetchCoachingSlideDetail,
+  skipCoachingSlideEmbeddedTask,
   submitCoachingSlideQuestionnaire,
   submitCoachingSlideQuiz,
+  type CoachingCompletionStatus,
   type CoachingDayTaskContext,
   type CoachingSlideCourseWithSlides,
   type CoachingSlideDetail,
@@ -28,7 +29,11 @@ import {
 } from '@/platform/supabaseCoachingHub';
 import { useAuthStore } from '@/stores/authStore';
 import { coachingSlideAssignmentNotice } from '@/utils/coachingPlanLayout';
-import { coachingSlideStatus, type CoachingSlideStatus } from '@/utils/coachingProgression';
+import {
+  coachingSlideStatus,
+  resolveCoachingTaskCompletionStatus,
+  type CoachingSlideStatus,
+} from '@/utils/coachingProgression';
 import {
   buildCoachingSlideEmbeddedTaskLaunchHash,
   coachingTargetRankBadgeText,
@@ -44,6 +49,7 @@ interface CoachingSlidesPanelProps {
   readonly isEnglishCopy: boolean;
   readonly onboardingReady?: boolean;
   readonly onReturnToPlan?: () => void;
+  readonly onStepJustCompleted?: (dayId: string, completionStatus: CoachingCompletionStatus) => void;
 }
 
 type SlideViewMode = 'courses' | 'course' | 'slide';
@@ -63,6 +69,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
   isEnglishCopy,
   onboardingReady = true,
   onReturnToPlan,
+  onStepJustCompleted,
 }) => {
   const isAdmin = useAuthStore((state) => state.profile?.isAdmin === true);
   const location = useLocation();
@@ -96,6 +103,10 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
   const [completeBusy, setCompleteBusy] = useState(false);
   const [completeError, setCompleteError] = useState<string | null>(null);
   const [completedByButton, setCompletedByButton] = useState(false);
+  const [lastCompletionStatus, setLastCompletionStatus] =
+    useState<CoachingCompletionStatus | null>(null);
+  const [skipEmbeddedBusyId, setSkipEmbeddedBusyId] = useState<string | null>(null);
+  const [embeddedError, setEmbeddedError] = useState<string | null>(null);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [expandedCourseIds, setExpandedCourseIds] = useState<Record<string, boolean>>({});
@@ -112,6 +123,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
           slideId: slide.id,
           orderIndex: slide.order_index,
           isCleared: slide.is_cleared,
+          completionStatus: slide.completion_status,
           isDirectlyUnlocked: slide.is_directly_unlocked,
           isOnboardingDefault: slide.is_onboarding_default,
         },
@@ -119,6 +131,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
           slideId: row.id,
           orderIndex: row.order_index,
           isCleared: row.is_cleared,
+          completionStatus: row.completion_status,
           isDirectlyUnlocked: row.is_directly_unlocked,
           isOnboardingDefault: row.is_onboarding_default,
         })),
@@ -154,6 +167,8 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
       setQuestionnaireError(null);
       setCompleteError(null);
       setCompletedByButton(false);
+      setLastCompletionStatus(null);
+      setEmbeddedError(null);
       setActiveTaskId(nextTaskId);
       if (!nextTaskId) {
         setActiveTaskContext(null);
@@ -351,8 +366,24 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
       const result = await submitCoachingSlideQuiz(activeSlideId, answers, activeTaskId, false);
       setQuizResult(result);
       if (result.cleared) {
-        setActiveTaskContext((prev) => (prev ? { ...prev, is_completed: true } : prev));
+        const nextStatus = result.completion_status ?? 'full';
+        setLastCompletionStatus(nextStatus);
+        setActiveTaskContext((prev) =>
+          prev
+            ? {
+                ...prev,
+                is_completed: true,
+                clear_source: nextStatus === 'partial' ? 'partial' : 'play',
+              }
+            : prev,
+        );
         await refreshCatalog();
+        if (result.day_just_completed && activeTaskContext?.day_id && onStepJustCompleted) {
+          onStepJustCompleted(
+            activeTaskContext.day_id,
+            result.day_completion_status ?? nextStatus,
+          );
+        }
       }
     } catch {
       setQuizError(
@@ -373,7 +404,23 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
       const result = await submitCoachingSlideQuiz(activeSlideId, answers, activeTaskId, true);
       setQuizResult(result);
       if (result.cleared) {
-        setActiveTaskContext((prev) => (prev ? { ...prev, is_completed: true } : prev));
+        const nextStatus = result.completion_status ?? 'full';
+        setLastCompletionStatus(nextStatus);
+        setActiveTaskContext((prev) =>
+          prev
+            ? {
+                ...prev,
+                is_completed: true,
+                clear_source: nextStatus === 'partial' ? 'partial' : 'play',
+              }
+            : prev,
+        );
+        if (result.day_just_completed && activeTaskContext?.day_id && onStepJustCompleted) {
+          onStepJustCompleted(
+            activeTaskContext.day_id,
+            result.day_completion_status ?? nextStatus,
+          );
+        }
       }
       await refreshCatalog();
     } catch {
@@ -424,7 +471,23 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
       );
       setQuestionnaireResult(result);
       if (result.cleared) {
-        setActiveTaskContext((prev) => (prev ? { ...prev, is_completed: true } : prev));
+        const nextStatus = result.completion_status ?? 'full';
+        setLastCompletionStatus(nextStatus);
+        setActiveTaskContext((prev) =>
+          prev
+            ? {
+                ...prev,
+                is_completed: true,
+                clear_source: nextStatus === 'partial' ? 'partial' : 'play',
+              }
+            : prev,
+        );
+        if (result.day_just_completed && activeTaskContext?.day_id && onStepJustCompleted) {
+          onStepJustCompleted(
+            activeTaskContext.day_id,
+            result.day_completion_status ?? nextStatus,
+          );
+        }
       }
       const refreshedDetail = await fetchCoachingSlideDetail(activeSlideId, activeTaskId);
       setDetail(refreshedDetail);
@@ -449,11 +512,27 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
     try {
       const result = await completeCoachingSlide(activeSlideId, activeTaskId);
       if (result.cleared) {
+        const nextStatus = result.completion_status ?? 'full';
         setCompletedByButton(true);
-        setActiveTaskContext((prev) => (prev ? { ...prev, is_completed: true } : prev));
+        setLastCompletionStatus(nextStatus);
+        setActiveTaskContext((prev) =>
+          prev
+            ? {
+                ...prev,
+                is_completed: true,
+                clear_source: nextStatus === 'partial' ? 'partial' : 'play',
+              }
+            : prev,
+        );
         const refreshedDetail = await fetchCoachingSlideDetail(activeSlideId, activeTaskId);
         setDetail(refreshedDetail);
         await refreshCatalog();
+        if (result.day_just_completed && activeTaskContext?.day_id && onStepJustCompleted) {
+          onStepJustCompleted(
+            activeTaskContext.day_id,
+            result.day_completion_status ?? nextStatus,
+          );
+        }
       } else if (result.reason === 'embedded_tasks_incomplete') {
         setCompleteError(
           isEnglishCopy
@@ -500,6 +579,30 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
     }
   };
 
+  const handleSkipEmbeddedGameTask = async (
+    block: CoachingSlideEmbeddedGameTaskBlock,
+  ): Promise<void> => {
+    if (!activeSlideId) {
+      return;
+    }
+    setSkipEmbeddedBusyId(block.id);
+    setEmbeddedError(null);
+    try {
+      await skipCoachingSlideEmbeddedTask(activeSlideId, block.id, activeTaskId);
+      const refreshedDetail = await fetchCoachingSlideDetail(activeSlideId, activeTaskId);
+      setDetail(refreshedDetail);
+      await refreshCatalog();
+    } catch {
+      setEmbeddedError(
+        isEnglishCopy
+          ? 'Could not skip this game challenge.'
+          : 'この課題のスキップに失敗しました。',
+      );
+    } finally {
+      setSkipEmbeddedBusyId(null);
+    }
+  };
+
   const toggleMultiChoice = (questionId: string, optionId: string): void => {
     setQuestionnaireAnswers((prev) => {
       const current = Array.isArray(prev[questionId]) ? prev[questionId] : [];
@@ -535,6 +638,10 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
   const questions = detail?.quiz_questions ?? [];
   const questionnaireQuestions = detail?.questionnaire_questions ?? [];
   const completedEmbeddedSet = new Set(detail?.completed_embedded_task_ids ?? []);
+  const fullCompletedEmbeddedSet = new Set(
+    detail?.full_completed_embedded_task_ids ?? detail?.completed_embedded_task_ids ?? [],
+  );
+  const skippedEmbeddedSet = new Set(detail?.skipped_embedded_task_ids ?? []);
   const embeddedGameBlocks = (detail?.blocks ?? [])
     .map((block) => parseCoachingSlideEmbeddedGameTaskBlock(block))
     .filter((block): block is CoachingSlideEmbeddedGameTaskBlock => block !== null);
@@ -542,6 +649,9 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
   const embeddedCompletedCount =
     detail?.embedded_tasks_completed_count ??
     embeddedGameBlocks.filter((block) => completedEmbeddedSet.has(block.id)).length;
+  const embeddedFullCompletedCount =
+    detail?.embedded_tasks_full_completed_count ??
+    embeddedGameBlocks.filter((block) => fullCompletedEmbeddedSet.has(block.id)).length;
   const embeddedEffectiveRequiredCount =
     detail?.embedded_tasks_effective_required_count ??
     (embeddedTotalCount === 0
@@ -552,23 +662,35 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
   const embeddedTasksSatisfied =
     detail?.embedded_tasks_satisfied ??
     embeddedCompletedCount >= embeddedEffectiveRequiredCount;
+  const embeddedTasksFullySatisfied =
+    detail?.embedded_tasks_fully_satisfied ??
+    embeddedFullCompletedCount >= embeddedEffectiveRequiredCount;
   const remainingEmbeddedCount = Math.max(
     embeddedEffectiveRequiredCount - embeddedCompletedCount,
     0,
   );
-  const coachingTaskCleared =
-    activeTaskId !== null &&
-    (activeTaskContext?.is_completed === true ||
-      completedByButton ||
-      quizResult?.cleared === true ||
-      questionnaireResult?.cleared === true);
-  const isCurrentCleared =
+  const taskCompletionStatus: CoachingCompletionStatus =
+    activeTaskId === null
+      ? 'incomplete'
+      : lastCompletionStatus !== null
+        ? lastCompletionStatus
+        : activeTaskContext
+          ? resolveCoachingTaskCompletionStatus({
+              is_completed: activeTaskContext.is_completed,
+              clear_source: activeTaskContext.clear_source,
+            })
+          : completedByButton || quizResult?.cleared === true || questionnaireResult?.cleared === true
+            ? 'full'
+            : 'incomplete';
+  const coachingTaskCleared = activeTaskId !== null && taskCompletionStatus !== 'incomplete';
+  const currentCompletionStatus: CoachingCompletionStatus =
     activeTaskId !== null
-      ? coachingTaskCleared
-      : activeSlideSummary?.is_cleared === true ||
-        completedByButton ||
-        quizResult?.cleared === true ||
-        questionnaireResult?.cleared === true;
+      ? taskCompletionStatus
+      : lastCompletionStatus ??
+        detail?.slide_completion_status ??
+        activeSlideSummary?.completion_status ??
+        (activeSlideSummary?.is_cleared === true ? 'full' : 'incomplete');
+  const isCurrentCleared = currentCompletionStatus !== 'incomplete';
 
   return (
     <div className="max-w-4xl mx-auto space-y-4">
@@ -616,13 +738,21 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
               </li>
             </>
           ) : null}
-          {view === 'slide' && activeSlideSummary ? (
+          {view === 'slide' && (activeSlideSummary || detail?.title) ? (
             <>
               <li className="text-gray-500" aria-hidden>
                 <FaChevronRight className="text-[10px]" />
               </li>
-              <li className="px-2 py-1 rounded-md font-bold text-emerald-300 bg-emerald-950/60">
-                #{activeSlideSummary.order_index}
+              <li className="px-2 py-1 rounded-md font-bold text-emerald-300 bg-emerald-950/60 flex items-center gap-1.5 max-w-[200px] sm:max-w-[340px] lg:max-w-[480px]">
+                <span className="shrink-0">
+                  #{activeSlideSummary?.order_index ?? detail?.order_index ?? ''}
+                </span>
+                <span className="hidden sm:inline truncate">
+                  {localized(
+                    activeSlideSummary?.title ?? detail?.title ?? '',
+                    activeSlideSummary?.title_en ?? detail?.title_en ?? '',
+                  )}
+                </span>
               </li>
             </>
           ) : null}
@@ -649,7 +779,13 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
         <div className="grid gap-3 sm:grid-cols-2">
           {catalog.map((entry) => {
             const totalCount = entry.slides.length;
-            const clearedCount = entry.slides.filter((slide) => slide.is_cleared).length;
+            const fullClearedCount = entry.slides.filter(
+              (slide) => slide.is_cleared && slide.completion_status !== 'partial',
+            ).length;
+            const partialClearedCount = entry.slides.filter(
+              (slide) => slide.is_cleared && slide.completion_status === 'partial',
+            ).length;
+            const clearedCount = fullClearedCount + partialClearedCount;
             const unlockedLimit = isAdmin
               ? totalCount
               : Math.min(entry.max_unlocked_order, totalCount);
@@ -680,6 +816,13 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                       ? `Cleared ${clearedCount} / ${totalCount}`
                       : `クリア ${clearedCount} / ${totalCount}`}
                   </span>
+                  {partialClearedCount > 0 ? (
+                    <span className="px-2 py-0.5 rounded-full bg-amber-950/60 border border-amber-500/40 text-amber-200 font-semibold">
+                      {isEnglishCopy
+                        ? `△ ${partialClearedCount}`
+                        : `一部クリア △${partialClearedCount}`}
+                    </span>
+                  ) : null}
                   <span className="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-600 text-gray-300">
                     {unlockedLimit > 0
                       ? isEnglishCopy
@@ -748,9 +891,11 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                           'w-9 h-9 rounded-lg flex items-center justify-center text-sm font-extrabold shrink-0',
                           status === 'cleared'
                             ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/50'
-                            : status === 'unlocked'
-                              ? 'bg-slate-800 text-white border border-slate-500'
-                              : 'bg-slate-800/60 text-gray-500 border border-slate-700',
+                            : status === 'partial'
+                              ? 'bg-amber-600/25 text-amber-200 border border-amber-500/50'
+                              : status === 'unlocked'
+                                ? 'bg-slate-800 text-white border border-slate-500'
+                                : 'bg-slate-800/60 text-gray-500 border border-slate-700',
                         )}
                       >
                         #{slide.order_index}
@@ -762,19 +907,35 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                         <p className="text-xs mt-0.5 text-gray-400">
                           {status === 'cleared'
                             ? isEnglishCopy
-                              ? 'Cleared'
-                              : 'クリア済み'
-                            : status === 'unlocked'
+                              ? 'Cleared (○)'
+                              : '完全クリア（○）'
+                            : status === 'partial'
                               ? isEnglishCopy
-                                ? 'Available'
-                                : '閲覧可能'
-                              : isEnglishCopy
-                                ? 'Locked'
-                                : 'ロック中'}
+                                ? 'Partial (△)'
+                                : '一部クリア（△）'
+                              : status === 'unlocked'
+                                ? isEnglishCopy
+                                  ? 'Available'
+                                  : '閲覧可能'
+                                : isEnglishCopy
+                                  ? 'Locked'
+                                  : 'ロック中'}
                         </p>
                       </div>
                       {status === 'cleared' ? (
-                        <FaCheckCircle className="text-emerald-400 shrink-0" aria-hidden />
+                        <span
+                          className="text-emerald-400 font-extrabold text-base shrink-0"
+                          aria-label={isEnglishCopy ? 'Cleared' : '完全クリア'}
+                        >
+                          ○
+                        </span>
+                      ) : status === 'partial' ? (
+                        <span
+                          className="text-amber-300 font-extrabold text-base shrink-0"
+                          aria-label={isEnglishCopy ? 'Partial' : '一部クリア'}
+                        >
+                          △
+                        </span>
                       ) : locked ? (
                         <FaLock className="text-gray-500 shrink-0 text-xs" aria-hidden />
                       ) : (
@@ -841,10 +1002,15 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                     {localized(detail.title ?? '', detail.title_en ?? '')}
                   </h2>
                 </div>
-                {isCurrentCleared ? (
+                {currentCompletionStatus === 'full' ? (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 text-xs font-bold">
-                    <FaCheckCircle aria-hidden />
-                    {isEnglishCopy ? 'Cleared' : 'クリア済み'}
+                    <span aria-hidden>○</span>
+                    {isEnglishCopy ? 'Cleared' : '完全クリア'}
+                  </span>
+                ) : currentCompletionStatus === 'partial' ? (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-950/70 border border-amber-500/45 text-amber-200 text-xs font-bold">
+                    <span aria-hidden>△</span>
+                    {isEnglishCopy ? 'Partial' : '一部クリア'}
                   </span>
                 ) : null}
               </header>
@@ -854,16 +1020,19 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                 <div
                   className={cn(
                     'rounded-xl border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm',
-                    coachingTaskCleared
+                    taskCompletionStatus === 'full'
                       ? 'border-emerald-500/45 bg-emerald-950/35 text-emerald-200'
-                      : 'border-violet-500/50 bg-violet-950/35 text-violet-100',
+                      : taskCompletionStatus === 'partial'
+                        ? 'border-amber-500/45 bg-amber-950/35 text-amber-100'
+                        : 'border-violet-500/50 bg-violet-950/35 text-violet-100',
                   )}
                 >
                   <p className="font-semibold">
                     {coachingSlideAssignmentNotice({
-                      scheduledDate: activeTaskContext?.scheduled_date ?? null,
+                      dayNumber: activeTaskContext?.day_number ?? null,
                       slideAlreadyCleared: activeSlideSummary?.is_cleared === true,
                       taskCompleted: coachingTaskCleared,
+                      taskCompletionStatus,
                       isEnglishCopy,
                     })}
                   </p>
@@ -879,42 +1048,52 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                 </div>
               ) : null}
 
-              {/* ゲーム課題クリア条件サマリー（全部 or N個） */}
+              {/* ゲーム課題クリア条件サマリー（全部 or N個 / 通常クリア vs スキップ） */}
               {embeddedTotalCount > 0 ? (
                 <div
                   className={cn(
                     'rounded-lg border px-3.5 py-2.5 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2',
-                    embeddedTasksSatisfied
+                    embeddedTasksFullySatisfied
                       ? 'border-emerald-500/45 bg-emerald-950/25 text-emerald-200'
-                      : 'border-amber-500/45 bg-amber-950/25 text-amber-100',
+                      : embeddedTasksSatisfied
+                        ? 'border-amber-500/45 bg-amber-950/25 text-amber-100'
+                        : 'border-amber-500/45 bg-amber-950/25 text-amber-100',
                   )}
                 >
                   <span className="font-semibold">
                     {embeddedEffectiveRequiredCount === 0
                       ? isEnglishCopy
-                        ? `Practice games: ${embeddedCompletedCount} / ${embeddedTotalCount} cleared (optional — you can complete this slide anytime)`
-                        : `ゲーム課題：${embeddedCompletedCount} / ${embeddedTotalCount} クリア（任意：クリアしなくても完了できます）`
-                      : embeddedTasksSatisfied
+                        ? `Practice games: ${embeddedFullCompletedCount} / ${embeddedTotalCount} cleared (optional — you can complete this slide anytime)`
+                        : `ゲーム課題：${embeddedFullCompletedCount} / ${embeddedTotalCount} クリア（任意：クリアしなくても完了できます）`
+                      : embeddedTasksFullySatisfied
                         ? isEnglishCopy
-                          ? `Game requirement met (${embeddedCompletedCount} / ${embeddedEffectiveRequiredCount} cleared)`
-                          : `ゲーム課題のクリア条件を達成しました（${embeddedCompletedCount} / ${embeddedEffectiveRequiredCount} クリア）`
-                        : embeddedEffectiveRequiredCount < embeddedTotalCount
+                          ? `Game requirement cleared (${embeddedFullCompletedCount} / ${embeddedEffectiveRequiredCount} ○)`
+                          : `ゲーム課題のクリア条件を達成しました（${embeddedFullCompletedCount} / ${embeddedEffectiveRequiredCount} ○）`
+                        : embeddedTasksSatisfied
                           ? isEnglishCopy
-                            ? `Clear ${embeddedEffectiveRequiredCount} of ${embeddedTotalCount} game challenges to unlock completion (${embeddedCompletedCount} / ${embeddedEffectiveRequiredCount})`
-                            : `全${embeddedTotalCount}問中 ${embeddedEffectiveRequiredCount}問クリアで完了ボタンが押せます（現在 ${embeddedCompletedCount} / ${embeddedEffectiveRequiredCount}）`
-                          : isEnglishCopy
-                            ? `Clear all ${embeddedEffectiveRequiredCount} game challenges to unlock completion (${embeddedCompletedCount} / ${embeddedEffectiveRequiredCount})`
-                            : `全${embeddedEffectiveRequiredCount}問クリアで完了ボタンが押せます（現在 ${embeddedCompletedCount} / ${embeddedEffectiveRequiredCount}）`}
+                            ? `Ready to complete with skips (${embeddedFullCompletedCount} cleared, ${embeddedCompletedCount - embeddedFullCompletedCount} skipped — counts as △)`
+                            : `スキップを含めて完了可能です（通常クリア ${embeddedFullCompletedCount}・スキップ ${embeddedCompletedCount - embeddedFullCompletedCount} → △ 一部クリア）`
+                          : embeddedEffectiveRequiredCount < embeddedTotalCount
+                            ? isEnglishCopy
+                              ? `Complete ${embeddedEffectiveRequiredCount} of ${embeddedTotalCount} game challenges to unlock completion (${embeddedCompletedCount} / ${embeddedEffectiveRequiredCount})`
+                              : `全${embeddedTotalCount}問中 ${embeddedEffectiveRequiredCount}問完了（スキップ可）で完了ボタンが押せます（現在 ${embeddedCompletedCount} / ${embeddedEffectiveRequiredCount}）`
+                            : isEnglishCopy
+                              ? `Complete all ${embeddedEffectiveRequiredCount} game challenges to unlock completion (${embeddedCompletedCount} / ${embeddedEffectiveRequiredCount})`
+                              : `全${embeddedEffectiveRequiredCount}問完了（スキップ可）で完了ボタンが押せます（現在 ${embeddedCompletedCount} / ${embeddedEffectiveRequiredCount}）`}
                   </span>
                 </div>
               ) : null}
+
+              {embeddedError ? <p className="text-xs text-rose-300">{embeddedError}</p> : null}
 
               {/* スライド本文ブロック */}
               <div className="space-y-4">
                 {(detail.blocks ?? []).map((block, index) => {
                   const embeddedTask = parseCoachingSlideEmbeddedGameTaskBlock(block);
                   if (embeddedTask) {
-                    const done = completedEmbeddedSet.has(embeddedTask.id);
+                    const isFullCleared = fullCompletedEmbeddedSet.has(embeddedTask.id);
+                    const isSkipped = !isFullCleared && skippedEmbeddedSet.has(embeddedTask.id);
+                    const isSkippingThis = skipEmbeddedBusyId === embeddedTask.id;
                     const title = localized(embeddedTask.title, embeddedTask.titleEn);
                     const description = localized(
                       embeddedTask.description,
@@ -936,9 +1115,11 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                         key={embeddedTask.id}
                         className={cn(
                           'rounded-xl border p-4 space-y-2.5',
-                          done
+                          isFullCleared
                             ? 'border-emerald-500/45 bg-emerald-950/20'
-                            : 'border-violet-500/45 bg-slate-900/65',
+                            : isSkipped
+                              ? 'border-amber-500/50 bg-amber-950/20'
+                              : 'border-violet-500/45 bg-slate-900/65',
                         )}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -953,10 +1134,15 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                               </span>
                             ) : null}
                           </div>
-                          {done ? (
+                          {isFullCleared ? (
                             <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-300">
-                              <FaCheckCircle aria-hidden />
-                              {isEnglishCopy ? 'Completed' : 'クリア済み'}
+                              <span aria-hidden>○</span>
+                              {isEnglishCopy ? 'Cleared' : 'クリア済み'}
+                            </span>
+                          ) : isSkipped ? (
+                            <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-200">
+                              <span aria-hidden>△</span>
+                              {isEnglishCopy ? 'Skipped' : 'スキップ済み'}
                             </span>
                           ) : null}
                         </div>
@@ -966,24 +1152,48 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                             <LinkedText text={description} />
                           </p>
                         ) : null}
-                        <button
-                          type="button"
-                          onClick={() => handleLaunchEmbeddedGameTask(embeddedTask)}
-                          className={cn(
-                            'btn btn-sm font-bold',
-                            done
-                              ? 'btn-outline border-slate-600 text-gray-200 hover:bg-slate-700'
-                              : 'bg-violet-600 hover:bg-violet-500 border-0 text-white',
-                          )}
-                        >
-                          {done
-                            ? isEnglishCopy
-                              ? 'Play again'
-                              : 'もう一度プレイ'
-                            : isEnglishCopy
-                              ? 'Start challenge →'
-                              : '課題に挑戦する →'}
-                        </button>
+                        <div className="flex flex-wrap items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => handleLaunchEmbeddedGameTask(embeddedTask)}
+                            className={cn(
+                              'btn btn-sm font-bold',
+                              isFullCleared
+                                ? 'btn-outline border-slate-600 text-gray-200 hover:bg-slate-700'
+                                : isSkipped
+                                  ? 'bg-amber-600 hover:bg-amber-500 border-0 text-white'
+                                  : 'bg-violet-600 hover:bg-violet-500 border-0 text-white',
+                            )}
+                          >
+                            {isFullCleared
+                              ? isEnglishCopy
+                                ? 'Play again'
+                                : 'もう一度プレイ'
+                              : isSkipped
+                                ? isEnglishCopy
+                                  ? 'Retry challenge →'
+                                  : '再挑戦する →'
+                                : isEnglishCopy
+                                  ? 'Start challenge →'
+                                  : '課題に挑戦する →'}
+                          </button>
+                          {!isFullCleared && !isSkipped ? (
+                            <button
+                              type="button"
+                              disabled={skipEmbeddedBusyId !== null}
+                              onClick={() => void handleSkipEmbeddedGameTask(embeddedTask)}
+                              className="text-xs text-gray-400 hover:text-gray-200 underline underline-offset-2 disabled:opacity-50"
+                            >
+                              {isSkippingThis
+                                ? isEnglishCopy
+                                  ? 'Skipping…'
+                                  : 'スキップ中…'
+                                : isEnglishCopy
+                                  ? 'Skip this task and continue'
+                                  : 'この課題をスキップして進む'}
+                            </button>
+                          ) : null}
+                        </div>
                       </div>
                     );
                   }
@@ -1406,22 +1616,23 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                 </div>
               ) : null}
 
-              {/* 独立したスライド完了ボタン（ゲーム課題の必要数クリアで有効化） */}
-              {!isCurrentCleared &&
+              {/* 独立したスライド完了ボタン（ゲーム課題の必要数完了で有効化、△から○への昇格も対応） */}
+              {(!isCurrentCleared ||
+                (currentCompletionStatus === 'partial' && embeddedTasksFullySatisfied)) &&
               ((questions.length === 0 && questionnaireQuestions.length === 0) ||
                 (questionnaireQuestions.length > 0 &&
                   (questionnaireResult !== null ||
                     detail.questionnaire_answered_in_context === true) &&
-                  embeddedTotalCount > 0) ||
+                  (embeddedTotalCount > 0 || currentCompletionStatus === 'partial')) ||
                 (questions.length > 0 &&
                   (quizResult !== null || detail.quiz_attempted_in_context === true) &&
-                  embeddedTotalCount > 0)) ? (
+                  (embeddedTotalCount > 0 || currentCompletionStatus === 'partial'))) ? (
                 <div className="border-t border-slate-600 pt-4 space-y-2.5">
                   {!embeddedTasksSatisfied ? (
                     <p className="text-xs sm:text-sm text-amber-200 font-semibold">
                       {isEnglishCopy
-                        ? `Clear ${remainingEmbeddedCount} more game challenge(s) above to enable the complete button.`
-                        : `上のゲーム課題をあと${remainingEmbeddedCount}個クリアすると完了ボタンが押せます。`}
+                        ? `Complete ${remainingEmbeddedCount} more game challenge(s) above (or skip) to enable the complete button.`
+                        : `上のゲーム課題をあと${remainingEmbeddedCount}個クリア（またはスキップ）すると完了ボタンが押せます。`}
                     </p>
                   ) : null}
                   {completeError ? <p className="text-xs text-rose-300">{completeError}</p> : null}
@@ -1438,18 +1649,22 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                   >
                     {completeBusy
                       ? '…'
-                      : activeTaskId
+                      : currentCompletionStatus === 'partial'
                         ? isEnglishCopy
-                          ? 'Complete this day’s slide task'
-                          : 'この日のスライド課題を完了する'
-                        : isEnglishCopy
-                          ? 'Complete this slide'
-                          : 'このスライドを完了する'}
+                          ? 'Complete for ○'
+                          : '通常クリア（○）にする'
+                        : activeTaskId
+                          ? isEnglishCopy
+                            ? 'Complete this step’s slide task'
+                            : 'このステップのスライド課題を完了する'
+                          : isEnglishCopy
+                            ? 'Complete this slide'
+                            : 'このスライドを完了する'}
                   </button>
                 </div>
               ) : null}
 
-              {/* 前へ・次へスライド移動 */}
+              {/* 前へ・次へスライド移動（PC版ではタイトルも表示、モバイルは番号のみ） */}
               <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-700 pt-4">
                 {(() => {
                   const prevSlide = adjacentSlides.prev;
@@ -1457,18 +1672,19 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                     return <span />;
                   }
                   const targetCourseId = selectedCourseEntry.course.id;
+                  const prevTitle = localized(prevSlide.title, prevSlide.title_en);
                   return (
                     <button
                       type="button"
                       disabled={adjacentSlides.prevLocked}
                       className={cn(
-                        'btn btn-sm gap-1',
+                        'btn btn-sm gap-1 max-w-full sm:max-w-[48%]',
                         adjacentSlides.prevLocked ? 'btn-disabled opacity-50' : 'btn-outline',
                       )}
                       onClick={() => void openSlideById(targetCourseId, prevSlide.id)}
                     >
-                      <FaChevronLeft className="text-xs" aria-hidden />
-                      <span>
+                      <FaChevronLeft className="text-xs shrink-0" aria-hidden />
+                      <span className="truncate">
                         {adjacentSlides.prevLocked
                           ? isEnglishCopy
                             ? `Locked (#${prevSlide.order_index})`
@@ -1477,6 +1693,11 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                             ? `Prev (#${prevSlide.order_index})`
                             : `前へ (#${prevSlide.order_index})`}
                       </span>
+                      {!adjacentSlides.prevLocked && prevTitle ? (
+                        <span className="hidden md:inline truncate text-xs font-normal opacity-80">
+                          {prevTitle}
+                        </span>
+                      ) : null}
                     </button>
                   );
                 })()}
@@ -1487,17 +1708,18 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                     return null;
                   }
                   const targetCourseId = selectedCourseEntry.course.id;
+                  const nextTitle = localized(nextSlide.title, nextSlide.title_en);
                   return (
                     <button
                       type="button"
                       disabled={adjacentSlides.nextLocked}
                       className={cn(
-                        'btn btn-sm gap-1',
+                        'btn btn-sm gap-1 max-w-full sm:max-w-[48%]',
                         adjacentSlides.nextLocked ? 'btn-disabled opacity-50' : 'btn-primary',
                       )}
                       onClick={() => void openSlideById(targetCourseId, nextSlide.id)}
                     >
-                      <span>
+                      <span className="truncate">
                         {adjacentSlides.nextLocked
                           ? isEnglishCopy
                             ? `Locked (#${nextSlide.order_index})`
@@ -1506,7 +1728,12 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                             ? `Next (#${nextSlide.order_index})`
                             : `次へ (#${nextSlide.order_index})`}
                       </span>
-                      <FaChevronRight className="text-xs" aria-hidden />
+                      {!adjacentSlides.nextLocked && nextTitle ? (
+                        <span className="hidden md:inline truncate text-xs font-normal opacity-90">
+                          {nextTitle}
+                        </span>
+                      ) : null}
+                      <FaChevronRight className="text-xs shrink-0" aria-hidden />
                     </button>
                   );
                 })()}
@@ -1614,7 +1841,19 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                                 {localized(slide.title, slide.title_en)}
                               </span>
                               {status === 'cleared' ? (
-                                <FaCheckCircle className="text-emerald-400 shrink-0" aria-hidden />
+                                <span
+                                  className="text-emerald-400 font-extrabold shrink-0"
+                                  aria-label={isEnglishCopy ? 'Cleared' : '完全クリア'}
+                                >
+                                  ○
+                                </span>
+                              ) : status === 'partial' ? (
+                                <span
+                                  className="text-amber-300 font-extrabold shrink-0"
+                                  aria-label={isEnglishCopy ? 'Partial' : '一部クリア'}
+                                >
+                                  △
+                                </span>
                               ) : locked ? (
                                 <FaLock className="text-gray-500 shrink-0 text-[10px]" aria-hidden />
                               ) : null}

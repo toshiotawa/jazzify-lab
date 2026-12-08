@@ -51,11 +51,11 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
         setSavedRank(result.bestRank);
         setIsHighScore(result.isNewBest);
         setSaved(true);
-        const { reportCoachingTaskClearIfNeeded, resolveCoachingTaskIdFromLocation } = await import(
-          '@/utils/coachingTaskClearBridge'
-        );
-        const coachingTaskId = resolveCoachingTaskIdFromLocation();
-        if (!coachingTaskId && coachingGoalLessonSongId) {
+        const {
+          isCoachingGameplayContext,
+          reportCoachingTaskClearIfNeeded,
+        } = await import('@/utils/coachingTaskClearBridge');
+        if (!isCoachingGameplayContext() && coachingGoalLessonSongId) {
           const { recordCoachingGoalSetLessonClear } = await import('@/platform/supabaseLessonRequirements');
           await recordCoachingGoalSetLessonClear(coachingGoalLessonSongId);
         }

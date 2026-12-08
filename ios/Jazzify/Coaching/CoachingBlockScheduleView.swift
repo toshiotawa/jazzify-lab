@@ -4,7 +4,7 @@ struct CoachingBlockScheduleView: View {
     let cycles: [CoachingCycleRow]
     let allDays: [CoachingDayRow]
     let userTodayIso: String
-  @Binding var expandedCycleIds: Set<UUID>
+    @Binding var expandedCycleIds: Set<UUID>
     let selectedDayId: UUID?
     let currentLessonDayId: UUID?
     let locale: AppLocale
@@ -30,7 +30,9 @@ struct CoachingBlockScheduleView: View {
                 id: $0.id,
                 dayNumber: $0.dayNumber,
                 scheduledDate: $0.scheduledDate,
-                isCompleted: $0.isCompleted
+                isCompleted: $0.isCompleted,
+                completionStatus: $0.completionStatus,
+                clearSource: $0.clearSource
             )
         }
         let slots = CoachingPlanLayout.buildBlockDaySlots(
@@ -38,6 +40,7 @@ struct CoachingBlockScheduleView: View {
             days: progress,
             userTodayIso: userTodayIso
         )
+        let stepProgress = CoachingPlanLayout.blockStepProgress(days: progress, userTodayIso: userTodayIso)
         let isOpen = expandedCycleIds.contains(cycle.id)
         let goal = locale == .en && !cycle.goalSummaryEn.isEmpty
             ? cycle.goalSummaryEn
@@ -66,10 +69,7 @@ struct CoachingBlockScheduleView: View {
                                     .clipShape(Capsule())
                             }
                         }
-                        Text(dateRange(
-                            start: slots.first?.scheduledDate ?? cycle.startDate,
-                            end: slots.last?.scheduledDate ?? cycle.endDate
-                        ))
+                        Text(CoachingPlanLayout.blockStepProgressLabel(stepProgress, locale: locale))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         Text(goal)
@@ -107,11 +107,11 @@ struct CoachingBlockScheduleView: View {
         let note = CoachingPlanLayout.unpublishedNote(slots: slots, userTodayIso: userTodayIso)
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text(locale == .ja ? "日を選ぶ" : "Pick a day")
+                Text(locale == .ja ? "ステップを選ぶ" : "Pick a step")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
-                Text(locale == .ja ? "全14日" : "14 days")
+                Text(locale == .ja ? "全14ステップ" : "14 steps")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -125,28 +125,40 @@ struct CoachingBlockScheduleView: View {
                     Image(systemName: note.isAwaitingPlan ? "clock" : "lock.fill")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
-                    Text(unpublishedText(note))
+                    Text(CoachingPlanLayout.unpublishedNoteText(note, locale: locale))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
             }
-            HStack(spacing: 4) {
-                Image(systemName: "checkmark")
-                    .font(.caption2)
-                    .foregroundStyle(Color(hex: "34d399"))
-                Text(locale == .ja ? "完了" : "Completed")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+            HStack(spacing: 12) {
+                HStack(spacing: 4) {
+                    Text("○")
+                        .font(.caption2.bold())
+                        .foregroundStyle(Color(hex: "34d399"))
+                    Text(locale == .ja ? "完全クリア" : "Cleared")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                HStack(spacing: 4) {
+                    Text("△")
+                        .font(.caption2.bold())
+                        .foregroundStyle(Color(hex: "fcd34d"))
+                    Text(locale == .ja ? "一部クリア" : "Partial")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
     }
 
     @ViewBuilder
     private func dayCell(slot: CoachingBlockDaySlot, currentLessonDayId: UUID?) -> some View {
-        let isCurrentLesson = slot.dayId != nil && slot.dayId == currentLessonDayId
+        let isCurrentLesson = slot.dayId != nil && slot.dayId == currentLessonDayId && slot.slotState == .available
         let canSelect = slot.dayId != nil
-            && (slot.slotState == .available || slot.slotState == .completed || isCurrentLesson)
+            && (slot.slotState == .available || slot.slotState == .completed || slot.dayId == currentLessonDayId)
         let isSelected = slot.dayId != nil && slot.dayId == selectedDayId
+        let isFullCleared = slot.slotState == .completed && slot.completionStatus == .full
+        let isPartialCleared = slot.slotState == .completed && slot.completionStatus == .partial
         Button {
             guard let id = slot.dayId else { return }
             onSelectDay(id)
@@ -154,18 +166,29 @@ struct CoachingBlockScheduleView: View {
             VStack(spacing: 2) {
                 Text("\(slot.dayNumber)")
                     .font(.subheadline.bold())
-                if slot.slotState == .completed {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 8, weight: .bold))
+                    .foregroundStyle(
+                        isSelected
+                            ? .white
+                            : (isFullCleared
+                                ? Color(hex: "a7f3d0")
+                                : (isPartialCleared ? Color(hex: "fde68a") : .primary))
+                    )
+                if isFullCleared {
+                    Text("○")
+                        .font(.system(size: 10, weight: .heavy))
                         .foregroundStyle(Color(hex: "34d399"))
+                } else if isPartialCleared {
+                    Text("△")
+                        .font(.system(size: 10, weight: .heavy))
+                        .foregroundStyle(Color(hex: "fcd34d"))
                 }
                 if isCurrentLesson {
-                    Text(locale == .ja ? "今日" : "Today")
+                    Text(locale == .ja ? "挑戦中" : "Now")
                         .font(.system(size: 8, weight: .semibold))
                         .foregroundStyle(isSelected ? Color(hex: "ddd6fe") : Color(hex: "c4b5fd"))
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .frame(maxWidth: .infinity, minHeight: 46)
             .background(
                 RoundedRectangle(cornerRadius: 8)
                     .fill(isSelected ? Color(hex: "5b21b6").opacity(0.45) : Color.white.opacity(0.04))
@@ -173,7 +196,11 @@ struct CoachingBlockScheduleView: View {
             .overlay(
                 RoundedRectangle(cornerRadius: 8)
                     .stroke(
-                        isSelected ? Color(hex: "a78bfa") : Color.white.opacity(0.15),
+                        isSelected
+                            ? Color(hex: "a78bfa")
+                            : (isFullCleared
+                                ? Color(hex: "34d399").opacity(0.35)
+                                : (isPartialCleared ? Color(hex: "fcd34d").opacity(0.4) : Color.white.opacity(0.15))),
                         lineWidth: isSelected ? 1.5 : 1
                     )
             )
@@ -181,22 +208,11 @@ struct CoachingBlockScheduleView: View {
         }
         .buttonStyle(.plain)
         .disabled(!canSelect)
+        .accessibilityLabel("STEP \(slot.dayNumber)")
     }
 
     private func blockLabel(_ number: Int) -> String {
         locale == .ja ? "第\(number)ブロック" : "Block \(number)"
-    }
-
-    private func dateRange(start: String, end: String) -> String {
-        "\(shortMd(start)) – \(shortMd(end))"
-    }
-
-    private func shortMd(_ iso: String) -> String {
-        let parts = iso.split(separator: "-")
-        guard parts.count >= 3,
-              let month = Int(parts[1]),
-              let day = Int(parts[2]) else { return iso }
-        return "\(month)/\(day)"
     }
 
     private func statusBadge(_ status: String) -> String? {
@@ -205,19 +221,5 @@ struct CoachingBlockScheduleView: View {
         case "completed": return locale == .ja ? "完了" : "Completed"
         default: return nil
         }
-    }
-
-    private func unpublishedText(_ note: CoachingUnpublishedNote) -> String {
-        if note.isAwaitingPlan {
-            if locale == .ja {
-                return "\(note.fromDayNumber)日目以降のプランは準備中です"
-            }
-            return "Day \(note.fromDayNumber) and later are being prepared"
-        }
-        let md = shortMd(note.nextReleaseDate)
-        if locale == .ja {
-            return "\(note.fromDayNumber)日目以降は未公開（次回 \(md)）"
-        }
-        return "Day \(note.fromDayNumber) and later unlock on \(md)"
     }
 }

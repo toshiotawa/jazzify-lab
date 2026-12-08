@@ -10,32 +10,51 @@ import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { canAccessCoaching, canShowCoachingMenu } from '@/utils/coachingAccess';
 import { fetchOwnCoachingEntitlementState } from '@/platform/supabaseCoaching';
 import {
+  advanceCoachingReviewItem,
   ensureCoachingOnboarding,
   fetchCoachingCycles,
   fetchCoachingDaysForUser,
   fetchCoachingDayTasks,
   fetchCoachingSlideCatalogAudience,
-  type CoachingSlideCatalogAudience,
-  forceClearCoachingDay,
+  getOrInitCoachingReviewState,
   recordCoachingDayTaskClear,
+  skipCoachingDayTask,
   syncCoachingTimezoneIfMissing,
+  type CoachingBlockReviewState,
+  type CoachingCompletionStatus,
   type CoachingCycle,
   type CoachingDay,
   type CoachingDayTask,
+  type CoachingReviewItem,
+  type CoachingSlideCatalogAudience,
 } from '@/platform/supabaseCoachingHub';
 import {
+  coachingBlockAllReleasedStepsCompleted,
   coachingDayAccessState,
   coachingDefaultFocusDayId,
+  coachingSelectNextPracticeAction,
   resolveCoachingUserTimezone,
+  type CoachingDayProgressInput,
 } from '@/utils/coachingProgression';
-import { coachingTodayDayId } from '@/utils/coachingPlanLayout';
-import { buildCoachingTaskLaunchHash } from '@/utils/coachingTaskLaunch';
+import {
+  buildCoachingReviewItemLaunchHash,
+  buildCoachingTaskLaunchHash,
+} from '@/utils/coachingTaskLaunch';
+import { consumePendingCoachingStepCelebration } from '@/utils/coachingTaskClearBridge';
 import CoachingSlidesPanel from '@/components/coaching/CoachingSlidesPanel';
 import CoachingMessagesPanel from '@/components/coaching/CoachingMessagesPanel';
 import CoachingPlanPanel from '@/components/coaching/CoachingPlanPanel';
+import CoachingStepCelebrationModal from '@/components/coaching/CoachingStepCelebrationModal';
 import { cn } from '@/utils/cn';
 
 type CoachingTab = 'today' | 'slides' | 'messages';
+
+interface StepCelebrationState {
+  readonly dayId: string;
+  readonly cycleId: string;
+  readonly stepNumber: number;
+  readonly completionStatus: CoachingCompletionStatus;
+}
 
 const todayIsoInTimezone = (timezone: string): string => {
   try {
@@ -65,14 +84,22 @@ const readTabFromLocation = (): CoachingTab => {
   return 'today';
 };
 
-const dayProgressFromRows = (
-  rows: readonly CoachingDay[],
-): Array<{ id: string; dayNumber: number; scheduledDate: string; isCompleted: boolean }> =>
+const readReviewReturnParams = (): { focusReview: boolean; cycleId: string | null } => {
+  const params = getAppRouteSearchParams(window.location);
+  return {
+    focusReview: params.get('focus') === 'review',
+    cycleId: params.get('cycleId'),
+  };
+};
+
+const dayProgressFromRows = (rows: readonly CoachingDay[]): CoachingDayProgressInput[] =>
   rows.map((day) => ({
     id: day.id,
     dayNumber: day.day_number,
     scheduledDate: day.scheduled_date,
     isCompleted: day.is_completed,
+    completionStatus: day.completion_status,
+    clearSource: day.clear_source,
   }));
 
 const CoachingPage: React.FC = () => {
@@ -95,11 +122,18 @@ const CoachingPage: React.FC = () => {
   const [selectedDayId, setSelectedDayId] = useState<string | null>(null);
   const [tasks, setTasks] = useState<CoachingDayTask[]>([]);
   const [loadingToday, setLoadingToday] = useState(true);
-  const [forceBusy, setForceBusy] = useState(false);
+  const [skipBusyTaskId, setSkipBusyTaskId] = useState<string | null>(null);
   const [reportDrafts, setReportDrafts] = useState<Record<string, string>>({});
   const [reportBusyId, setReportBusyId] = useState<string | null>(null);
   const [reportError, setReportError] = useState<string | null>(null);
   const [slideAudience, setSlideAudience] = useState<CoachingSlideCatalogAudience | null>(null);
+
+  const [reviewState, setReviewState] = useState<CoachingBlockReviewState | null>(null);
+  const [reviewLoading, setReviewLoading] = useState(false);
+  const [reviewBusy, setReviewBusy] = useState(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+  const [reviewFocusNonce, setReviewFocusNonce] = useState(0);
+  const [celebration, setCelebration] = useState<StepCelebrationState | null>(null);
 
   const timezone = resolveCoachingUserTimezone(profile ?? undefined);
   const slidesVisible = profile?.isAdmin === true || slideAudience === 'subscribers';
@@ -134,6 +168,25 @@ const CoachingPage: React.FC = () => {
     [cycles],
   );
 
+  const selectedDay = useMemo(
+    () => allDays.find((day) => day.id === selectedDayId) ?? null,
+    [allDays, selectedDayId],
+  );
+
+  const selectedCycle = useMemo(() => {
+    if (selectedDay) {
+      return cycles.find((cycle) => cycle.id === selectedDay.cycle_id) ?? activeCycle;
+    }
+    return activeCycle;
+  }, [activeCycle, cycles, selectedDay]);
+
+  const selectedCycleDayProgress = useMemo(() => {
+    if (!selectedCycle) {
+      return [];
+    }
+    return dayProgressFromRows(allDays.filter((day) => day.cycle_id === selectedCycle.id));
+  }, [selectedCycle, allDays]);
+
   const activeCycleDayProgress = useMemo(() => {
     if (!activeCycle) {
       return [];
@@ -144,6 +197,11 @@ const CoachingPage: React.FC = () => {
   const todayFocusDayId = useMemo(
     () => coachingDefaultFocusDayId(activeCycleDayProgress, userToday),
     [activeCycleDayProgress, userToday],
+  );
+
+  const showReviewSection = useMemo(
+    () => coachingBlockAllReleasedStepsCompleted(selectedCycleDayProgress, userToday),
+    [selectedCycleDayProgress, userToday],
   );
 
   useEffect(() => {
@@ -202,7 +260,10 @@ const CoachingPage: React.FC = () => {
     };
   }, [open, profile?.id, profile?.isAdmin, profile?.rank, accessReloadNonce]);
 
-  const loadTodayStructure = useCallback(async (): Promise<void> => {
+  const loadTodayStructure = useCallback(async (): Promise<{
+    loadedCycles: CoachingCycle[];
+    loadedDays: CoachingDay[];
+  }> => {
     setLoadingToday(true);
     try {
       const [loadedCycles, loadedDays] = await Promise.all([
@@ -211,21 +272,50 @@ const CoachingPage: React.FC = () => {
       ]);
       setCycles(loadedCycles);
       setAllDays(loadedDays);
-      const active =
-        loadedCycles.find((cycle) => cycle.status === 'active') ??
-        loadedCycles[loadedCycles.length - 1] ??
-        null;
-      if (!active) {
-        setSelectedDayId(null);
-        return;
+
+      const { focusReview, cycleId: reviewCycleId } = readReviewReturnParams();
+      if (focusReview && reviewCycleId) {
+        const targetCycleDays = dayProgressFromRows(
+          loadedDays.filter((day) => day.cycle_id === reviewCycleId),
+        );
+        const reviewCycleFocusDayId = coachingDefaultFocusDayId(targetCycleDays, userToday);
+        if (reviewCycleFocusDayId) {
+          setSelectedDayId(reviewCycleFocusDayId);
+          setReviewFocusNonce((n) => n + 1);
+        }
+      } else {
+        const active =
+          loadedCycles.find((cycle) => cycle.status === 'active') ??
+          loadedCycles[loadedCycles.length - 1] ??
+          null;
+        if (!active) {
+          setSelectedDayId(null);
+        } else {
+          const progress = dayProgressFromRows(
+            loadedDays.filter((day) => day.cycle_id === active.id),
+          );
+          const focusId = coachingDefaultFocusDayId(progress, userToday);
+          setSelectedDayId((current) =>
+            current && loadedDays.some((day) => day.id === current) ? current : focusId,
+          );
+        }
       }
-      const progress = dayProgressFromRows(
-        loadedDays.filter((day) => day.cycle_id === active.id),
-      );
-      const focusId = coachingDefaultFocusDayId(progress, userToday);
-      setSelectedDayId((current) =>
-        current && loadedDays.some((day) => day.id === current) ? current : focusId,
-      );
+
+      const pendingCelebration = consumePendingCoachingStepCelebration();
+      if (pendingCelebration) {
+        const completedDay = loadedDays.find((day) => day.id === pendingCelebration.dayId);
+        if (completedDay) {
+          setSelectedDayId(completedDay.id);
+          setCelebration({
+            dayId: completedDay.id,
+            cycleId: completedDay.cycle_id,
+            stepNumber: completedDay.day_number,
+            completionStatus: pendingCelebration.completionStatus,
+          });
+        }
+      }
+
+      return { loadedCycles, loadedDays };
     } finally {
       setLoadingToday(false);
     }
@@ -281,6 +371,38 @@ const CoachingPage: React.FC = () => {
     };
   }, [selectedDayId, tab]);
 
+  const loadReviewForCycle = useCallback(async (cycleId: string): Promise<void> => {
+    setReviewLoading(true);
+    setReviewError(null);
+    try {
+      const state = await getOrInitCoachingReviewState(cycleId);
+      setReviewState(state);
+    } catch {
+      setReviewState(null);
+      setReviewError(
+        isEnglishCopy ? 'Could not load review challenge.' : '復習課題の読み込みに失敗しました。',
+      );
+    } finally {
+      setReviewLoading(false);
+    }
+  }, [isEnglishCopy]);
+
+  useEffect(() => {
+    if (
+      !open ||
+      allowed !== true ||
+      !onboardingReady ||
+      tab !== 'today' ||
+      !showReviewSection ||
+      !selectedCycle
+    ) {
+      setReviewState(null);
+      setReviewError(null);
+      return;
+    }
+    void loadReviewForCycle(selectedCycle.id);
+  }, [allowed, loadReviewForCycle, onboardingReady, open, selectedCycle, showReviewSection, tab]);
+
   useEffect(() => {
     setTab(readTabFromLocation());
   }, [location.pathname, location.search, location.hash]);
@@ -317,6 +439,8 @@ const CoachingPage: React.FC = () => {
           dayNumber: day.day_number,
           scheduledDate: day.scheduled_date,
           isCompleted: day.is_completed,
+          completionStatus: day.completion_status,
+          clearSource: day.clear_source,
         },
         progress,
         userToday,
@@ -328,31 +452,52 @@ const CoachingPage: React.FC = () => {
     setSelectedDayId(dayId);
   };
 
-  const handleReturnToToday = (): void => {
-    const focusId =
-      todayFocusDayId ?? coachingTodayDayId(activeCycleDayProgress, userToday);
-    if (focusId) {
-      selectDay(focusId);
+  const handleReturnToCurrentStep = (): void => {
+    if (todayFocusDayId) {
+      selectDay(todayFocusDayId);
     }
   };
 
-  const handleForceClearDay = async (): Promise<void> => {
-    if (!profile?.id || !selectedDayId) {
+  const triggerStepCelebrationIfNeeded = (
+    dayId: string,
+    completionStatus: CoachingCompletionStatus,
+    loadedDays: readonly CoachingDay[],
+  ): void => {
+    const day = loadedDays.find((entry) => entry.id === dayId);
+    if (!day) {
       return;
     }
-    setForceBusy(true);
+    setCelebration({
+      dayId: day.id,
+      cycleId: day.cycle_id,
+      stepNumber: day.day_number,
+      completionStatus,
+    });
+  };
+
+  const handleSkipTask = async (task: CoachingDayTask): Promise<void> => {
+    setSkipBusyTaskId(task.id);
     setReportError(null);
     try {
-      await forceClearCoachingDay(profile.id, selectedDayId);
-      await loadTodayStructure();
-      const refreshed = await fetchCoachingDayTasks(selectedDayId);
-      setTasks(refreshed);
+      const result = await skipCoachingDayTask(task.id);
+      const { loadedDays } = await loadTodayStructure();
+      if (selectedDayId) {
+        const refreshed = await fetchCoachingDayTasks(selectedDayId);
+        setTasks(refreshed);
+      }
+      if (result.day_just_completed && result.day_id) {
+        triggerStepCelebrationIfNeeded(
+          result.day_id,
+          result.day_completion_status ?? 'partial',
+          loadedDays,
+        );
+      }
     } catch {
       setReportError(
-        isEnglishCopy ? 'Could not force-clear this day.' : 'この日の強制クリアに失敗しました。',
+        isEnglishCopy ? 'Could not skip this task.' : 'この課題のスキップに失敗しました。',
       );
     } finally {
-      setForceBusy(false);
+      setSkipBusyTaskId(null);
     }
   };
 
@@ -378,12 +523,19 @@ const CoachingPage: React.FC = () => {
     setReportBusyId(task.id);
     setReportError(null);
     try {
-      await recordCoachingDayTaskClear(task.id, 'done', note ? { note } : {});
+      const result = await recordCoachingDayTaskClear(task.id, 'done', note ? { note } : {});
       setReportDrafts((prev) => ({ ...prev, [task.id]: '' }));
-      await loadTodayStructure();
+      const { loadedDays } = await loadTodayStructure();
       if (selectedDayId) {
         const refreshed = await fetchCoachingDayTasks(selectedDayId);
         setTasks(refreshed);
+      }
+      if (result.day_just_completed && result.day_id) {
+        triggerStepCelebrationIfNeeded(
+          result.day_id,
+          result.day_completion_status ?? 'full',
+          loadedDays,
+        );
       }
     } catch {
       setReportError(
@@ -391,6 +543,84 @@ const CoachingPage: React.FC = () => {
       );
     } finally {
       setReportBusyId(null);
+    }
+  };
+
+  const handleLaunchReviewItem = (item: CoachingReviewItem): void => {
+    if (!selectedCycle) {
+      return;
+    }
+    const hash = buildCoachingReviewItemLaunchHash(selectedCycle.id, item);
+    if (hash) {
+      window.location.hash = hash;
+    }
+  };
+
+  const handleSkipReviewItem = async (item: CoachingReviewItem): Promise<void> => {
+    if (!selectedCycle) {
+      return;
+    }
+    setReviewBusy(true);
+    setReviewError(null);
+    try {
+      const result = await advanceCoachingReviewItem(selectedCycle.id, item.item_key, 'skip');
+      if (result.state) {
+        setReviewState(result.state);
+      } else {
+        await loadReviewForCycle(selectedCycle.id);
+      }
+    } catch {
+      setReviewError(
+        isEnglishCopy ? 'Could not skip this review task.' : '復習課題のスキップに失敗しました。',
+      );
+    } finally {
+      setReviewBusy(false);
+    }
+  };
+
+  const handleSlideStepJustCompleted = useCallback(
+    async (dayId: string, completionStatus: CoachingCompletionStatus): Promise<void> => {
+      const { loadedDays } = await loadTodayStructure();
+      const completedDay = loadedDays.find((day) => day.id === dayId);
+      if (completedDay) {
+        setSelectedDayId(completedDay.id);
+        setCelebration({
+          dayId: completedDay.id,
+          cycleId: completedDay.cycle_id,
+          stepNumber: completedDay.day_number,
+          completionStatus,
+        });
+      }
+    },
+    [loadTodayStructure],
+  );
+
+  const handleContinuePracticeFromCelebration = (): void => {
+    if (!celebration) {
+      return;
+    }
+    const targetCycleDays = dayProgressFromRows(
+      allDays.filter((day) => day.cycle_id === celebration.cycleId),
+    );
+    const nextAction = coachingSelectNextPracticeAction(targetCycleDays, userToday);
+    setCelebration(null);
+    if (tab !== 'today') {
+      setTabAndHash('today');
+    }
+    if (nextAction.kind === 'step') {
+      setReportError(null);
+      setSelectedDayId(nextAction.dayId);
+      return;
+    }
+    // Next step is locked / block finished -> focus review section for this block
+    void loadReviewForCycle(celebration.cycleId);
+    setReviewFocusNonce((n) => n + 1);
+  };
+
+  const handleFinishPracticeFromCelebration = (): void => {
+    setCelebration(null);
+    if (tab !== 'today') {
+      setTabAndHash('today');
     }
   };
 
@@ -480,19 +710,27 @@ const CoachingPage: React.FC = () => {
             userTodayIso={userToday}
             isEnglishCopy={isEnglishCopy}
             loading={loadingToday}
-            forceBusy={forceBusy}
+            skipBusyTaskId={skipBusyTaskId}
             reportDrafts={reportDrafts}
             reportBusyId={reportBusyId}
             reportError={reportError}
+            showReviewSection={showReviewSection}
+            reviewState={reviewState}
+            reviewLoading={reviewLoading}
+            reviewBusy={reviewBusy}
+            reviewError={reviewError}
+            reviewFocusNonce={reviewFocusNonce}
             onSelectDay={(dayId) => selectDay(dayId)}
-            onReturnToToday={handleReturnToToday}
+            onReturnToCurrentStep={handleReturnToCurrentStep}
             onLaunchTask={launchTask}
+            onSkipTask={(task) => void handleSkipTask(task)}
             onReportDraftChange={(taskId, value) => {
               setReportError(null);
               setReportDrafts((prev) => ({ ...prev, [taskId]: value }));
             }}
             onSubmitTextReport={(task) => void handleSubmitTextReport(task)}
-            onForceClearDay={() => void handleForceClearDay()}
+            onLaunchReviewItem={handleLaunchReviewItem}
+            onSkipReviewItem={(item) => void handleSkipReviewItem(item)}
           />
         ) : null}
         {tab === 'slides' ? (
@@ -500,12 +738,24 @@ const CoachingPage: React.FC = () => {
             isEnglishCopy={isEnglishCopy}
             onboardingReady={onboardingReady}
             onReturnToPlan={() => setTabAndHash('today')}
+            onStepJustCompleted={(dayId, status) =>
+              void handleSlideStepJustCompleted(dayId, status)
+            }
           />
         ) : null}
         {tab === 'messages' ? (
           <CoachingMessagesPanel isEnglishCopy={isEnglishCopy} onboardingReady={onboardingReady} />
         ) : null}
       </div>
+      {celebration ? (
+        <CoachingStepCelebrationModal
+          stepNumber={celebration.stepNumber}
+          completionStatus={celebration.completionStatus}
+          isEnglishCopy={isEnglishCopy}
+          onFinish={handleFinishPracticeFromCelebration}
+          onContinuePractice={handleContinuePracticeFromCelebration}
+        />
+      ) : null}
     </div>
   );
 };
