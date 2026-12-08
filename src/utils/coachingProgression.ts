@@ -1,10 +1,16 @@
 import { countryToTimezone, detectBrowserTimezone } from '@/utils/trainingActivity';
+import type {
+  CoachingCompletionStatus,
+  CoachingTaskClearSource,
+} from '@/platform/supabaseCoachingHub';
 
 export interface CoachingDayProgressInput {
   readonly id: string;
   readonly dayNumber: number;
   readonly scheduledDate: string;
   readonly isCompleted: boolean;
+  readonly completionStatus?: CoachingCompletionStatus | null;
+  readonly clearSource?: string | null;
 }
 
 export interface CoachingDayNavigationEntry extends CoachingDayProgressInput {
@@ -23,6 +29,48 @@ interface CoachingAdjacentDaysResult {
   readonly prev: CoachingAdjacentDayTarget | null;
   readonly next: CoachingAdjacentDayTarget | null;
 }
+
+type CoachingNextPracticeAction =
+  | { readonly kind: 'step'; readonly dayId: string; readonly dayNumber: number }
+  | { readonly kind: 'review' };
+
+export const resolveCoachingDayCompletionStatus = (day: {
+  readonly isCompleted: boolean;
+  readonly completionStatus?: CoachingCompletionStatus | null;
+  readonly clearSource?: string | null;
+}): CoachingCompletionStatus => {
+  if (!day.isCompleted) {
+    return 'incomplete';
+  }
+  if (day.completionStatus === 'partial' || day.completionStatus === 'full') {
+    return day.completionStatus;
+  }
+  if (
+    day.clearSource === 'force' ||
+    day.clearSource === 'skip' ||
+    day.clearSource === 'partial'
+  ) {
+    return 'partial';
+  }
+  return 'full';
+};
+
+export const resolveCoachingTaskCompletionStatus = (task: {
+  readonly is_completed: boolean;
+  readonly clear_source?: CoachingTaskClearSource;
+}): CoachingCompletionStatus => {
+  if (!task.is_completed) {
+    return 'incomplete';
+  }
+  if (
+    task.clear_source === 'skip' ||
+    task.clear_source === 'partial' ||
+    task.clear_source === 'force'
+  ) {
+    return 'partial';
+  }
+  return 'full';
+};
 
 /**
  * コーチング用のタイムゾーン解決。
@@ -93,13 +141,14 @@ interface CoachingSlideProgressInput {
   readonly slideId: string;
   readonly orderIndex: number;
   readonly isCleared: boolean;
+  readonly completionStatus?: CoachingCompletionStatus;
   readonly isDirectlyUnlocked?: boolean;
   readonly isOnboardingDefault?: boolean;
 }
 
 type CoachingDayAccessState = 'locked' | 'available' | 'completed';
 
-export type CoachingSlideStatus = 'locked' | 'unlocked' | 'cleared';
+export type CoachingSlideStatus = 'locked' | 'unlocked' | 'partial' | 'cleared';
 
 const parseDateOnly = (isoDate: string): Date => {
   const [y, m, d] = isoDate.split('-').map((part) => Number.parseInt(part, 10));
@@ -129,16 +178,9 @@ export const coachingDayAccessState = (
   return 'locked';
 };
 
-/** 今日の課題を終えたとき、続きは明日まで閉じておく案内を出す。 */
-export const coachingShowsRestUntilTomorrow = (
-  scheduledDate: string,
-  isCompleted: boolean,
-  userTodayIso: string,
-): boolean => scheduledDate === userTodayIso && isCompleted;
-
 /**
- * 開いたときに出す日。日付が来ている日のうち、未完了のいちばん若い日。
- * それが無ければ今日の日。未来の日（例: 12/5）は今日として開かない。
+ * 開いたときに出すステップ。解放済みステップのうち、未完了のいちばん若いステップ。
+ * それが無ければ解放済みの最終ステップ。未解放ステップは開かない。
  */
 export const coachingDefaultFocusDayId = (
   days: readonly CoachingDayProgressInput[],
@@ -146,12 +188,57 @@ export const coachingDefaultFocusDayId = (
 ): string | null => {
   const sorted = [...days].sort((a, b) => a.dayNumber - b.dayNumber);
   const reached = sorted.filter((day) => day.scheduledDate <= userTodayIso);
+  const firstAvailable = reached.find(
+    (day) => coachingDayAccessState(day, sorted, userTodayIso) === 'available',
+  );
+  if (firstAvailable) {
+    return firstAvailable.id;
+  }
   const firstIncomplete = reached.find((day) => !day.isCompleted);
   if (firstIncomplete) {
     return firstIncomplete.id;
   }
-  const today = [...reached].reverse().find((day) => day.scheduledDate === userTodayIso);
-  return today?.id ?? reached[reached.length - 1]?.id ?? null;
+  return reached[reached.length - 1]?.id ?? null;
+};
+
+/**
+ * 選択中ブロックの解放済みステップがすべて完了しているか（復習セクション表示条件）。
+ * 解放済みの未完了ステップが1つでもある場合は false（未完了ステップを優先）。
+ */
+export const coachingBlockAllReleasedStepsCompleted = (
+  days: readonly CoachingDayProgressInput[],
+  userTodayIso: string,
+): boolean => {
+  if (days.length === 0) {
+    return false;
+  }
+  const reached = days.filter((day) => day.scheduledDate <= userTodayIso);
+  if (reached.length === 0) {
+    return false;
+  }
+  return reached.every((day) => day.isCompleted);
+};
+
+/**
+ * 達成画面で「もう少し練習する」を選んだときの自動遷移先。
+ * 優先順位: 1. 解放済みの未完了ステップ  2. 現在ブロックの復習課題
+ */
+export const coachingSelectNextPracticeAction = (
+  days: readonly CoachingDayProgressInput[],
+  userTodayIso: string,
+): CoachingNextPracticeAction => {
+  const sorted = [...days].sort((a, b) => a.dayNumber - b.dayNumber);
+  const nextAvailable = sorted.find(
+    (day) => coachingDayAccessState(day, sorted, userTodayIso) === 'available',
+  );
+  if (nextAvailable) {
+    return {
+      kind: 'step',
+      dayId: nextAvailable.id,
+      dayNumber: nextAvailable.dayNumber,
+    };
+  }
+  return { kind: 'review' };
 };
 
 export const coachingSlideStatus = (
@@ -161,7 +248,7 @@ export const coachingSlideStatus = (
   options?: { readonly isAdmin?: boolean },
 ): CoachingSlideStatus => {
   if (slide.isCleared) {
-    return 'cleared';
+    return slide.completionStatus === 'partial' ? 'partial' : 'cleared';
   }
   if (options?.isAdmin === true || slide.isOnboardingDefault === true) {
     return 'unlocked';
