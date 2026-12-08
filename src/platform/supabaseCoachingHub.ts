@@ -1,6 +1,11 @@
 import { getSupabaseClient, fetchWithCache, clearSupabaseCache } from '@/platform/supabaseClient';
 import { requireUserId } from '@/platform/authHelpers';
 import { summarizeGoalSetTargetRanks } from '@/utils/coachingTaskLaunch';
+import {
+  isMissingRpcFunction,
+  isMissingSlideAudienceColumn,
+  type CoachingSlideAudience,
+} from '@/utils/coachingAccess';
 
 type CoachingDashboardBannerPlatform = 'web' | 'ios';
 type CoachingDashboardAudienceState = 'subscribed' | 'unsubscribed';
@@ -157,6 +162,8 @@ interface CoachingSlideCourse {
   description: string;
   description_en: string;
   order_index: number;
+  audience: CoachingSlideAudience | null;
+  is_published: boolean;
 }
 
 export interface CoachingSlideSummary {
@@ -280,7 +287,7 @@ export interface CoachingSlideDetail {
   latest_questionnaire_submitted_at?: string | null;
 }
 
-export type CoachingSlideCatalogAudience = 'admins_only' | 'subscribers';
+export type CoachingSlideCatalogAudience = CoachingSlideAudience;
 
 const isSlideCatalogAudience = (value: unknown): value is CoachingSlideCatalogAudience =>
   value === 'admins_only' || value === 'subscribers';
@@ -831,7 +838,7 @@ export const fetchCoachingLaunchModalEnabled = async (): Promise<boolean> => {
   return true;
 };
 
-export const fetchCoachingSlideCatalogAudience = async (): Promise<CoachingSlideCatalogAudience> => {
+export const fetchCoachingGlobalSlideAudience = async (): Promise<CoachingSlideCatalogAudience> => {
   const { data, error } = await getSupabaseClient()
     .from('coaching_settings')
     .select('audience')
@@ -843,16 +850,82 @@ export const fetchCoachingSlideCatalogAudience = async (): Promise<CoachingSlide
   return data.audience;
 };
 
+/** Menu gate: 'subscribers' when any published course is effectively open. Falls back to the global setting if the RPC is unavailable. */
+export const fetchCoachingSlideCatalogAudience = async (): Promise<CoachingSlideCatalogAudience> => {
+  const functionName = 'fetch_coaching_slide_effective_audience';
+  const { data, error } = await getSupabaseClient().rpc(functionName);
+  if (!error && isSlideCatalogAudience(data)) {
+    return data;
+  }
+  if (error && isMissingRpcFunction(error, functionName)) {
+    return fetchCoachingGlobalSlideAudience();
+  }
+  return 'admins_only';
+};
+
+export const updateCoachingSlideCourseAudience = async (
+  courseId: string,
+  audience: CoachingSlideCatalogAudience | null,
+): Promise<void> => {
+  const { data, error } = await getSupabaseClient()
+    .from('coaching_slide_courses')
+    .update({ audience, updated_at: new Date().toISOString() })
+    .eq('id', courseId)
+    .select('id')
+    .maybeSingle();
+  if (error) {
+    throw new Error(error.message);
+  }
+  if (!data) {
+    throw new Error('Failed to update course audience');
+  }
+};
+
+const fetchCoachingSlideCourseRows = async (): Promise<{
+  rows: CoachingSlideCourse[];
+  errorMessage: string | null;
+}> => {
+  const supabase = getSupabaseClient();
+  const withAudience = await supabase
+    .from('coaching_slide_courses')
+    .select(
+      'id, slug, title, title_en, description, description_en, order_index, audience, is_published',
+    )
+    .eq('is_published', true)
+    .order('order_index', { ascending: true });
+  if (!withAudience.error) {
+    return {
+      rows: (withAudience.data ?? []).map((course) => ({
+        ...course,
+        audience: isSlideCatalogAudience(course.audience) ? course.audience : null,
+        is_published: course.is_published === true,
+      })),
+      errorMessage: null,
+    };
+  }
+  if (!isMissingSlideAudienceColumn(withAudience.error)) {
+    return { rows: [], errorMessage: withAudience.error.message };
+  }
+  const legacy = await supabase
+    .from('coaching_slide_courses')
+    .select('id, slug, title, title_en, description, description_en, order_index')
+    .eq('is_published', true)
+    .order('order_index', { ascending: true });
+  if (legacy.error) {
+    return { rows: [], errorMessage: legacy.error.message };
+  }
+  return {
+    rows: (legacy.data ?? []).map((course) => ({ ...course, audience: null, is_published: true })),
+    errorMessage: null,
+  };
+};
+
 export const fetchCoachingSlideCatalog = async (): Promise<CoachingSlideCourseWithSlides[]> => {
   const userId = await requireUserId();
   const supabase = getSupabaseClient();
   const [coursesResult, slidesResult, unlocksResult, progressResult, directUnlocksResult] =
     await Promise.all([
-      supabase
-        .from('coaching_slide_courses')
-        .select('id, slug, title, title_en, description, description_en, order_index')
-        .eq('is_published', true)
-        .order('order_index', { ascending: true }),
+      fetchCoachingSlideCourseRows(),
       supabase
         .from('coaching_slides')
         .select('id, course_id, order_index, title, title_en')
@@ -871,8 +944,8 @@ export const fetchCoachingSlideCatalog = async (): Promise<CoachingSlideCourseWi
         .select('slide_id')
         .eq('user_id', userId),
     ]);
-  if (coursesResult.error) {
-    throw new Error(coursesResult.error.message);
+  if (coursesResult.errorMessage !== null) {
+    throw new Error(coursesResult.errorMessage);
   }
   if (slidesResult.error) {
     throw new Error(slidesResult.error.message);
@@ -894,7 +967,7 @@ export const fetchCoachingSlideCatalog = async (): Promise<CoachingSlideCourseWi
     (directUnlocksResult.data ?? []).map((row) => row.slide_id),
   );
   const courseSlugById = new Map(
-    (coursesResult.data ?? []).map((course) => [course.id, course.slug]),
+    coursesResult.rows.map((course) => [course.id, course.slug]),
   );
   const slidesByCourse = new Map<string, CoachingSlideSummary[]>();
   for (const slide of slidesResult.data ?? []) {
@@ -913,7 +986,7 @@ export const fetchCoachingSlideCatalog = async (): Promise<CoachingSlideCourseWi
     });
     slidesByCourse.set(slide.course_id, list);
   }
-  return (coursesResult.data ?? []).map((course) => ({
+  return coursesResult.rows.map((course) => ({
     course,
     max_unlocked_order: unlockMap.get(course.id) ?? 0,
     slides: slidesByCourse.get(course.id) ?? [],

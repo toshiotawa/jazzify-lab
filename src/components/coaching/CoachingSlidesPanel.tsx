@@ -14,13 +14,16 @@ import {
 import {
   completeCoachingSlide,
   fetchCoachingDayTaskContext,
+  fetchCoachingGlobalSlideAudience,
   fetchCoachingSlideCatalog,
   fetchCoachingSlideDetail,
   skipCoachingSlideEmbeddedTask,
   submitCoachingSlideQuestionnaire,
   submitCoachingSlideQuiz,
+  updateCoachingSlideCourseAudience,
   type CoachingCompletionStatus,
   type CoachingDayTaskContext,
+  type CoachingSlideCatalogAudience,
   type CoachingSlideCourseWithSlides,
   type CoachingSlideDetail,
   type CoachingSlideQuestionnaireSubmitResult,
@@ -28,6 +31,10 @@ import {
   type CoachingSlideSummary,
 } from '@/platform/supabaseCoachingHub';
 import { useAuthStore } from '@/stores/authStore';
+import {
+  resolveCatalogEffectiveAudience,
+  resolveCourseEffectiveAudience,
+} from '@/utils/coachingAccess';
 import { coachingSlideAssignmentNotice } from '@/utils/coachingPlanLayout';
 import {
   coachingSlideStatus,
@@ -77,6 +84,11 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
   const [catalog, setCatalog] = useState<CoachingSlideCourseWithSlides[]>([]);
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [globalAudience, setGlobalAudience] = useState<CoachingSlideCatalogAudience | null>(null);
+  const [audienceBusyCourseIds, setAudienceBusyCourseIds] = useState<ReadonlySet<string>>(
+    () => new Set<string>(),
+  );
+  const [audienceError, setAudienceError] = useState<string | null>(null);
   const [view, setView] = useState<SlideViewMode>('courses');
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
   const [activeSlideId, setActiveSlideId] = useState<string | null>(null);
@@ -253,6 +265,54 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
       cancelled = true;
     };
   }, [isEnglishCopy, onboardingReady, openSlideById]);
+
+  useEffect(() => {
+    if (!isAdmin) {
+      return;
+    }
+    let cancelled = false;
+    void fetchCoachingGlobalSlideAudience()
+      .then((audience) => {
+        if (!cancelled) {
+          setGlobalAudience(audience);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setGlobalAudience('admins_only');
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin]);
+
+  const handleCourseAudienceChange = async (courseId: string, rawValue: string): Promise<void> => {
+    const next: CoachingSlideCatalogAudience | null =
+      rawValue === 'admins_only' || rawValue === 'subscribers' ? rawValue : null;
+    setAudienceBusyCourseIds((prev) => new Set(prev).add(courseId));
+    setAudienceError(null);
+    try {
+      await updateCoachingSlideCourseAudience(courseId, next);
+      setCatalog((prev) =>
+        prev.map((entry) =>
+          entry.course.id === courseId
+            ? { ...entry, course: { ...entry.course, audience: next } }
+            : entry,
+        ),
+      );
+    } catch {
+      setAudienceError(
+        isEnglishCopy ? 'Failed to update audience.' : '公開範囲の更新に失敗しました。',
+      );
+    } finally {
+      setAudienceBusyCourseIds((prev) => {
+        const nextIds = new Set(prev);
+        nextIds.delete(courseId);
+        return nextIds;
+      });
+    }
+  };
 
   useEffect(() => {
     const syncFromRoute = (): void => {
@@ -777,6 +837,28 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
       {/* 階層1: コース一覧 */}
       {view === 'courses' && !catalogError ? (
         <div className="grid gap-3 sm:grid-cols-2">
+          {isAdmin ? (
+            <div className="sm:col-span-2 flex flex-wrap items-center gap-2 text-xs text-gray-300">
+              {globalAudience !== null ? (
+              <span className="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-600">
+                {resolveCatalogEffectiveAudience({
+                  courses: catalog.map((entry) => ({
+                    isPublished: entry.course.is_published,
+                    audience: entry.course.audience,
+                  })),
+                  globalAudience,
+                }) === 'subscribers'
+                  ? isEnglishCopy
+                    ? 'Menu: members'
+                    : 'メニュー: 会員に公開'
+                  : isEnglishCopy
+                    ? 'Menu: admins only'
+                    : 'メニュー: 管理者のみ'}
+              </span>
+              ) : null}
+              {audienceError ? <span className="text-rose-300">{audienceError}</span> : null}
+            </div>
+          ) : null}
           {catalog.map((entry) => {
             const totalCount = entry.slides.length;
             const fullClearedCount = entry.slides.filter(
@@ -793,11 +875,14 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
               (slide) => getSlideStatus(slide, entry.slides, entry.max_unlocked_order) !== 'locked',
             ).length;
             return (
-              <button
+              <div
                 key={entry.course.id}
+                className="rounded-xl border border-slate-700 bg-slate-800/80 hover:border-emerald-400/70 hover:bg-slate-800 transition-colors"
+              >
+              <button
                 type="button"
                 onClick={() => openCourse(entry.course.id)}
-                className="text-left rounded-xl border border-slate-700 bg-slate-800/80 hover:border-emerald-400/70 hover:bg-slate-800 p-4 transition-colors space-y-2"
+                className="w-full text-left p-4 space-y-2"
               >
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="text-base font-bold text-white">
@@ -838,6 +923,43 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                   </span>
                 </div>
               </button>
+              {isAdmin ? (
+                <div className="flex flex-wrap items-center gap-2 border-t border-slate-700 px-4 py-2 text-xs text-gray-300">
+                  <select
+                    value={entry.course.audience ?? ''}
+                    disabled={audienceBusyCourseIds.has(entry.course.id)}
+                    onChange={(event) => {
+                      void handleCourseAudienceChange(entry.course.id, event.target.value);
+                    }}
+                    aria-label={isEnglishCopy ? 'Course audience' : 'コース公開範囲'}
+                    className="rounded-md border border-slate-600 bg-slate-900 px-2 py-1 text-gray-100"
+                  >
+                    <option value="">{isEnglishCopy ? 'Inherit' : '継承'}</option>
+                    <option value="admins_only">{isEnglishCopy ? 'Admins only' : '管理者のみ'}</option>
+                    <option value="subscribers">{isEnglishCopy ? 'Members' : '会員に公開'}</option>
+                  </select>
+                  {globalAudience !== null ? (
+                  <span className="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-600">
+                    {resolveCourseEffectiveAudience({
+                      courseAudience: entry.course.audience,
+                      globalAudience,
+                    }) === 'subscribers'
+                      ? isEnglishCopy
+                        ? 'Effective: members'
+                        : '実効: 会員に公開'
+                      : isEnglishCopy
+                        ? 'Effective: admins only'
+                        : '実効: 管理者のみ'}
+                  </span>
+                  ) : null}
+                  {entry.course.slug === 'onboarding-questionnaire' ? (
+                    <span className="text-amber-200">
+                      {isEnglishCopy ? 'Onboarding exception' : 'オンボーディング特例'}
+                    </span>
+                  ) : null}
+                </div>
+              ) : null}
+              </div>
             );
           })}
         </div>
