@@ -2,7 +2,9 @@ import Stripe from 'stripe';
 import { vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
+  STRIPE_SUBSCRIPTION_EXPAND,
   assertUsdPriceEligibleForManagedPayments,
+  buildPreservedPhaseItemDiscounts,
   buildPreservedScheduleDiscounts,
   buildStripeCheckoutSessionCreateParams,
   claimBlankJapanCountry,
@@ -20,6 +22,7 @@ import {
   resolveCampaignTargetPlan,
   resolveExpectedStripeLivemode,
   resolvePendingPlanFromScheduleObject,
+  resolvePreservedScheduleDiscounts,
   selectBestBillingCampaignRow,
   evaluateCompletedCheckoutRegion,
   premiumCheckoutKindFromLookupKey,
@@ -1178,6 +1181,681 @@ describe('stripe billing helpers', () => {
           }),
           expect.objectContaining({
             discounts: [{ discount: 'di_forever' }],
+          }),
+        ],
+      }),
+    );
+  });
+
+  it('includes items.data.discounts in STRIPE_SUBSCRIPTION_EXPAND within Stripe depth limits', () => {
+    expect(STRIPE_SUBSCRIPTION_EXPAND).toContain('items.data.discounts');
+    expect(STRIPE_SUBSCRIPTION_EXPAND).toContain('discounts');
+    expect(STRIPE_SUBSCRIPTION_EXPAND).toContain('items.data.price.product');
+    expect(STRIPE_SUBSCRIPTION_EXPAND).toContain('schedule');
+  });
+
+  it('resolves unexpanded coupon applies_to via coupons.retrieve when removing bundled coaching', async () => {
+    const premiumItemInfo = {
+      itemId: 'si_p',
+      priceId: 'price_prem',
+      productId: 'prod_p',
+      lookupKey: 'jazzify_premium_monthly_jpy',
+      productKind: 'premium' as const,
+      planCode: 'core_monthly',
+      currency: 'JPY' as const,
+      interval: 'month' as const,
+      quantity: 1,
+    };
+    const coachingItemInfo = {
+      itemId: 'si_c',
+      priceId: 'price_coach',
+      productId: 'prod_c',
+      lookupKey: 'jazzify_coaching_monthly_jpy',
+      productKind: 'coaching' as const,
+      planCode: 'coaching_monthly',
+      currency: 'JPY' as const,
+      interval: 'month' as const,
+      quantity: 1,
+    };
+
+    // Case 1: unexpanded coaching-only coupon is excluded from phase 2 (discounts omitted)
+    const coachOnlyDiscount = {
+      id: 'di_coach_unexpanded',
+      end: null,
+      coupon: { id: 'COACH_ONLY', duration: 'forever' },
+    } as unknown as Stripe.Discount;
+
+    const retrieveCoupon = vi.fn().mockResolvedValue({
+      id: 'COACH_ONLY',
+      valid: true,
+      applies_to: { products: ['prod_c'] },
+    });
+    const update = vi.fn().mockResolvedValue({});
+    const stripeCoachOnly = {
+      coupons: { retrieve: retrieveCoupon },
+      subscriptionSchedules: {
+        create: vi.fn().mockResolvedValue({
+          id: 'sub_sched_coach_only',
+          current_phase: { start_date: 1000, end_date: 2000 },
+          phases: [{ trial_end: null, discounts: [{ discount: 'di_coach_unexpanded' }] }],
+        }),
+        update,
+        release: vi.fn(),
+      },
+    } as unknown as Stripe;
+
+    await scheduleBundleCoachingRemoval(
+      stripeCoachOnly,
+      {
+        id: 'sub_coach_only',
+        current_period_start: 1000,
+        current_period_end: 2000,
+        trial_end: null,
+        discount: coachOnlyDiscount,
+        discounts: [coachOnlyDiscount],
+      } as unknown as Stripe.Subscription,
+      premiumItemInfo,
+      coachingItemInfo,
+    );
+
+    expect(retrieveCoupon).toHaveBeenCalledTimes(1);
+    expect(retrieveCoupon).toHaveBeenCalledWith('COACH_ONLY', { expand: ['applies_to'] });
+    const updateCallArg = update.mock.calls[0]?.[1] as {
+      phases: Array<{ discounts?: unknown[] }>;
+    };
+    expect(updateCallArg.phases[0].discounts).toEqual([{ discount: 'di_coach_unexpanded' }]);
+    expect(updateCallArg.phases[1].discounts).toBeUndefined();
+
+    // Case 2: all-product coupon (no applies_to) and bundle-wide coupon (['prod_p', 'prod_c']) stay on phase 2
+    const allProductDiscount = {
+      id: 'di_all',
+      end: null,
+      coupon: { id: 'ALL_PRODUCTS', duration: 'forever' },
+    } as unknown as Stripe.Discount;
+    const sharedBundleDiscount = {
+      id: 'di_shared',
+      end: null,
+      coupon: { id: 'SHARED_BUNDLE', duration: 'forever' },
+    } as unknown as Stripe.Discount;
+
+    const retrieveMulti = vi.fn().mockImplementation(async (couponId: string) => {
+      if (couponId === 'SHARED_BUNDLE') {
+        return { id: 'SHARED_BUNDLE', valid: true, applies_to: { products: ['prod_p', 'prod_c'] } };
+      }
+      if (couponId === 'COACH_ONLY') {
+        return { id: 'COACH_ONLY', valid: true, applies_to: { products: ['prod_c'] } };
+      }
+      return { id: couponId, valid: true };
+    });
+    const updateMulti = vi.fn().mockResolvedValue({});
+    const stripeMulti = {
+      coupons: { retrieve: retrieveMulti },
+      subscriptionSchedules: {
+        create: vi.fn().mockResolvedValue({
+          id: 'sub_sched_multi',
+          current_phase: { start_date: 1000, end_date: 2000 },
+          phases: [{ trial_end: null, discounts: [] }],
+        }),
+        update: updateMulti,
+        release: vi.fn(),
+      },
+    } as unknown as Stripe;
+
+    await scheduleBundleCoachingRemoval(
+      stripeMulti,
+      {
+        id: 'sub_multi_disc',
+        current_period_start: 1000,
+        current_period_end: 2000,
+        trial_end: null,
+        discounts: [coachOnlyDiscount, allProductDiscount, sharedBundleDiscount],
+      } as unknown as Stripe.Subscription,
+      premiumItemInfo,
+      coachingItemInfo,
+    );
+
+    const multiPhases = (
+      updateMulti.mock.calls[0]?.[1] as { phases: Array<{ discounts?: unknown[] }> }
+    ).phases;
+    expect(multiPhases[0].discounts).toEqual([
+      { discount: 'di_coach_unexpanded' },
+      { discount: 'di_all' },
+      { discount: 'di_shared' },
+    ]);
+    expect(multiPhases[1].discounts).toEqual([
+      { discount: 'di_all' },
+      { discount: 'di_shared' },
+    ]);
+  });
+
+  it('supports 2025-03-31.basil discount.source.coupon (string ID and object) with deduplication', async () => {
+    const basilCoachDiscount = {
+      id: 'di_basil_coach',
+      end: null,
+      source: { type: 'coupon', coupon: 'COACH_USD' },
+    } as unknown as Stripe.Discount;
+    const basilPremDiscount = {
+      id: 'di_basil_prem',
+      end: 3000,
+      source: { type: 'coupon', coupon: { id: 'PREM_USD', duration: 'repeating' } },
+    } as unknown as Stripe.Discount;
+
+    const retrieveCoupon = vi.fn().mockImplementation(async (couponId: string) => {
+      if (couponId === 'COACH_USD') {
+        return { id: 'COACH_USD', valid: true, applies_to: { products: ['prod_c'] } };
+      }
+      return { id: 'PREM_USD', valid: true, applies_to: { products: ['prod_p'] } };
+    });
+
+    const stripe = {
+      coupons: { retrieve: retrieveCoupon },
+    } as unknown as Stripe;
+
+    const schedule = {
+      phases: [
+        {
+          discounts: [
+            { discount: 'di_basil_coach', coupon: 'COACH_USD', promotion_code: null },
+            { coupon: 'COACH_USD', discount: null, promotion_code: null },
+            { discount: 'di_basil_prem', coupon: null, promotion_code: null },
+          ],
+        },
+      ],
+    } as unknown as Stripe.SubscriptionSchedule;
+
+    const resolved = await resolvePreservedScheduleDiscounts(
+      stripe,
+      schedule,
+      { discounts: [basilCoachDiscount, basilPremDiscount] },
+      2000,
+      ['prod_p'],
+    );
+
+    expect(retrieveCoupon).toHaveBeenCalledTimes(2);
+    expect(retrieveCoupon).toHaveBeenCalledWith('COACH_USD', { expand: ['applies_to'] });
+    expect(retrieveCoupon).toHaveBeenCalledWith('PREM_USD', { expand: ['applies_to'] });
+    // Duplicate { coupon: 'COACH_USD' } was deduplicated via seenCouponIds from di_basil_coach.
+    expect(resolved.currentPhaseDiscounts).toEqual([
+      { discount: 'di_basil_coach' },
+      { discount: 'di_basil_prem' },
+    ]);
+    expect(resolved.nextPhaseDiscounts).toEqual([{ discount: 'di_basil_prem' }]);
+  });
+
+  it('handles once (with trial), repeating (expired vs active), and valid=false coupons accurately', async () => {
+    const oncePrem = {
+      id: 'di_once_prem',
+      end: null,
+      coupon: { id: 'ONCE_PREM', duration: 'once' },
+    } as unknown as Stripe.Discount;
+    const onceAll = {
+      id: 'di_once_all',
+      end: null,
+      coupon: { id: 'ONCE_ALL', duration: 'once' },
+    } as unknown as Stripe.Discount;
+    const onceCoach = {
+      id: 'di_once_coach',
+      end: null,
+      coupon: { id: 'ONCE_COACH', duration: 'once' },
+    } as unknown as Stripe.Discount;
+    const repeatingExpired = {
+      id: 'di_repeat_exp',
+      end: 2000,
+      coupon: { id: 'REPEAT_EXP', duration: 'repeating' },
+    } as unknown as Stripe.Discount;
+    const repeatingActiveCoach = {
+      id: 'di_repeat_coach',
+      end: 5000,
+      coupon: { id: 'REPEAT_COACH', duration: 'repeating' },
+    } as unknown as Stripe.Discount;
+    const repeatingActivePrem = {
+      id: 'di_repeat_prem',
+      end: 5000,
+      coupon: { id: 'REPEAT_PREM', duration: 'repeating' },
+    } as unknown as Stripe.Discount;
+    const inactivePromo = {
+      id: 'di_old_promo',
+      end: null,
+      coupon: { id: 'OLD_PROMO', duration: 'forever' },
+    } as unknown as Stripe.Discount;
+
+    const retrieveCoupon = vi.fn().mockImplementation(async (couponId: string) => {
+      switch (couponId) {
+        case 'ONCE_PREM':
+          return { id: 'ONCE_PREM', valid: true, applies_to: { products: ['prod_p'] } };
+        case 'ONCE_ALL':
+          return { id: 'ONCE_ALL', valid: true };
+        case 'ONCE_COACH':
+          return { id: 'ONCE_COACH', valid: true, applies_to: { products: ['prod_c'] } };
+        case 'REPEAT_COACH':
+          return { id: 'REPEAT_COACH', valid: true, applies_to: { products: ['prod_c'] } };
+        case 'REPEAT_PREM':
+          return { id: 'REPEAT_PREM', valid: true, applies_to: { products: ['prod_p'] } };
+        case 'OLD_PROMO':
+          return { id: 'OLD_PROMO', valid: false, applies_to: { products: ['prod_p'] } };
+        default:
+          return { id: couponId, valid: true };
+      }
+    });
+
+    const stripe = { coupons: { retrieve: retrieveCoupon } } as unknown as Stripe;
+    const resolved = await resolvePreservedScheduleDiscounts(
+      stripe,
+      { phases: [{ trial_end: 2000, discounts: [] }] } as unknown as Stripe.SubscriptionSchedule,
+      {
+        discounts: [
+          oncePrem,
+          onceAll,
+          onceCoach,
+          repeatingExpired,
+          repeatingActiveCoach,
+          repeatingActivePrem,
+          inactivePromo,
+        ],
+      },
+      2000,
+      ['prod_p'],
+    );
+
+    // REPEAT_EXP (end <= phaseEnd) must NOT trigger coupons.retrieve.
+    expect(retrieveCoupon).not.toHaveBeenCalledWith('REPEAT_EXP', expect.anything());
+    expect(retrieveCoupon).toHaveBeenCalledTimes(6);
+
+    expect(resolved.nextPhaseDiscounts).toEqual([
+      { discount: 'di_once_prem' },
+      { discount: 'di_once_all' },
+      { discount: 'di_repeat_prem' },
+      { discount: 'di_old_promo' },
+    ]);
+  });
+
+  it('fails safe and avoids redundant coupons.retrieve calls on errors, string-only discounts, empty products, deleted coupons, and inline applies_to', async () => {
+    const deletedCouponDiscount = {
+      id: 'di_deleted',
+      end: null,
+      coupon: { id: 'DEL_COUPON', deleted: true },
+    } as unknown as Stripe.Discount;
+    const inlineDiscount = {
+      id: 'di_inline',
+      end: null,
+      coupon: {
+        id: 'INLINE_COACH',
+        duration: 'forever',
+        applies_to: { products: ['prod_c'] },
+      },
+    } as unknown as Stripe.Discount;
+    const failingDiscount = {
+      id: 'di_fail',
+      end: null,
+      coupon: { id: 'FAIL_RETRIEVE', duration: 'forever' },
+    } as unknown as Stripe.Discount;
+    const duplicateCouponDiscount = {
+      id: 'di_dup_2',
+      end: null,
+      coupon: { id: 'FAIL_RETRIEVE', duration: 'forever' },
+    } as unknown as Stripe.Discount;
+
+    const retrieveCoupon = vi.fn().mockRejectedValue(new Error('Stripe temporary outage'));
+    const stripe = { coupons: { retrieve: retrieveCoupon } } as unknown as Stripe;
+
+    const resolved = await resolvePreservedScheduleDiscounts(
+      stripe,
+      {
+        phases: [
+          {
+            discounts: [
+              { discount: 'di_string_only', coupon: null, promotion_code: null },
+              { discount: 'di_inline', coupon: 'INLINE_COACH', promotion_code: null },
+            ],
+          },
+        ],
+      } as unknown as Stripe.SubscriptionSchedule,
+      {
+        discounts: [
+          'di_string_only',
+          deletedCouponDiscount,
+          inlineDiscount,
+          failingDiscount,
+          duplicateCouponDiscount,
+        ],
+      },
+      2000,
+      ['prod_p'],
+    );
+
+    // INLINE_COACH already has inline applies_to; FAIL_RETRIEVE is deduplicated to 1 call; DEL_COUPON & di_string_only are skipped.
+    expect(retrieveCoupon).toHaveBeenCalledTimes(1);
+    expect(retrieveCoupon).toHaveBeenCalledWith('FAIL_RETRIEVE', { expand: ['applies_to'] });
+
+    // Inline coaching discount is removed; all indeterminate/errored discounts fail safe and stay on phase 2.
+    expect(resolved.nextPhaseDiscounts).toEqual([
+      { discount: 'di_string_only' },
+      { discount: 'di_deleted' },
+      { discount: 'di_fail' },
+      { discount: 'di_dup_2' },
+    ]);
+
+    // Empty nextPhaseProductIds skips coupons.retrieve completely and keeps all discounts.
+    const retrieveEmpty = vi.fn();
+    const resolvedEmptyProducts = await resolvePreservedScheduleDiscounts(
+      { coupons: { retrieve: retrieveEmpty } } as unknown as Stripe,
+      { phases: [{ discounts: [] }] } as unknown as Stripe.SubscriptionSchedule,
+      { discounts: [failingDiscount] },
+      2000,
+      [],
+    );
+    expect(retrieveEmpty).not.toHaveBeenCalled();
+    expect(resolvedEmptyProducts.nextPhaseDiscounts).toEqual([{ discount: 'di_fail' }]);
+  });
+
+  it('filters phase-0 coupon, legacy phase.coupon, and expanded promotion_code entries using applies_to', async () => {
+    const retrieveCoupon = vi.fn().mockImplementation(async (couponId: string) => {
+      if (couponId === 'COACH_ONLY' || couponId === 'LEGACY_COACH' || couponId === 'PROMO_COACH') {
+        return { id: couponId, valid: true, applies_to: { products: ['prod_c'] } };
+      }
+      return { id: couponId, valid: true, applies_to: { products: ['prod_p'] } };
+    });
+    const stripe = { coupons: { retrieve: retrieveCoupon } } as unknown as Stripe;
+
+    // 1. Phase-0 { coupon } and expanded { promotion_code }
+    const phaseEntriesResult = await resolvePreservedScheduleDiscounts(
+      stripe,
+      {
+        phases: [
+          {
+            discounts: [
+              { discount: null, coupon: 'COACH_ONLY', promotion_code: null },
+              { discount: null, coupon: 'PREM_ONLY', promotion_code: null },
+              {
+                discount: null,
+                coupon: null,
+                promotion_code: { id: 'promo_coach', coupon: { id: 'PROMO_COACH' } },
+              },
+              {
+                discount: null,
+                coupon: null,
+                promotion_code: { id: 'promo_prem', coupon: { id: 'PROMO_PREM' } },
+              },
+            ],
+          },
+        ],
+      } as unknown as Stripe.SubscriptionSchedule,
+      { discount: null, discounts: [] },
+      2000,
+      ['prod_p'],
+    );
+    expect(phaseEntriesResult.currentPhaseDiscounts).toEqual([
+      { coupon: 'COACH_ONLY' },
+      { coupon: 'PREM_ONLY' },
+      { promotion_code: 'promo_coach' },
+      { promotion_code: 'promo_prem' },
+    ]);
+    expect(phaseEntriesResult.nextPhaseDiscounts).toEqual([
+      { coupon: 'PREM_ONLY' },
+      { promotion_code: 'promo_prem' },
+    ]);
+
+    // 2. Legacy phase.coupon
+    const legacyCoachResult = await resolvePreservedScheduleDiscounts(
+      stripe,
+      { phases: [{ coupon: 'LEGACY_COACH', discounts: [] }] } as unknown as Stripe.SubscriptionSchedule,
+      { discount: null, discounts: [] },
+      2000,
+      ['prod_p'],
+    );
+    expect(legacyCoachResult.currentPhaseDiscounts).toEqual([{ coupon: 'LEGACY_COACH' }]);
+    expect(legacyCoachResult.nextPhaseDiscounts).toEqual([]);
+  });
+
+  it('filters item-level discounts (items.data.discounts) for phase 2 without leaking coaching item discounts', async () => {
+    const expiredPremItemDiscount = {
+      id: 'di_item_prem_exp',
+      end: 2000,
+      coupon: { id: 'ITEM_REPEAT_EXP', duration: 'repeating' },
+    } as unknown as Stripe.Discount;
+    const coachRestrictedPremItemDiscount = {
+      id: 'di_item_prem_coach_only',
+      end: null,
+      coupon: { id: 'ITEM_COACH_ONLY', duration: 'forever' },
+    } as unknown as Stripe.Discount;
+    const validPremItemDiscount = {
+      id: 'di_item_prem_valid',
+      end: 5000,
+      coupon: { id: 'ITEM_PREM_VALID', duration: 'repeating' },
+    } as unknown as Stripe.Discount;
+    const coachItemDiscount = {
+      id: 'di_item_coach',
+      end: null,
+      coupon: { id: 'ITEM_COACH_BUNDLE', duration: 'forever' },
+    } as unknown as Stripe.Discount;
+
+    const retrieveCoupon = vi.fn().mockImplementation(async (couponId: string) => {
+      if (couponId === 'ITEM_COACH_ONLY') {
+        return { id: couponId, valid: true, applies_to: { products: ['prod_c'] } };
+      }
+      return { id: couponId, valid: true, applies_to: { products: ['prod_p'] } };
+    });
+    const update = vi.fn().mockResolvedValue({});
+    const stripe = {
+      coupons: { retrieve: retrieveCoupon },
+      subscriptionSchedules: {
+        create: vi.fn().mockResolvedValue({
+          id: 'sub_sched_item_disc',
+          current_phase: { start_date: 1000, end_date: 2000 },
+          phases: [
+            {
+              trial_end: null,
+              discounts: [],
+              items: [
+                {
+                  price: 'price_prem',
+                  quantity: 1,
+                  discounts: [
+                    { discount: 'di_item_prem_exp', coupon: null, promotion_code: null },
+                    { discount: 'di_item_prem_coach_only', coupon: null, promotion_code: null },
+                    { discount: 'di_item_prem_valid', coupon: null, promotion_code: null },
+                  ],
+                },
+                {
+                  price: 'price_coach',
+                  quantity: 1,
+                  discounts: [{ discount: 'di_item_coach', coupon: null, promotion_code: null }],
+                },
+              ],
+            },
+          ],
+        }),
+        update,
+        release: vi.fn(),
+      },
+    } as unknown as Stripe;
+
+    await scheduleBundleCoachingRemoval(
+      stripe,
+      {
+        id: 'sub_item_disc',
+        current_period_start: 1000,
+        current_period_end: 2000,
+        trial_end: null,
+        discounts: [],
+        items: {
+          data: [
+            {
+              id: 'si_p',
+              price: { id: 'price_prem', product: { id: 'prod_p' } },
+              quantity: 1,
+              discounts: [
+                expiredPremItemDiscount,
+                coachRestrictedPremItemDiscount,
+                validPremItemDiscount,
+              ],
+            },
+            {
+              id: 'si_c',
+              price: { id: 'price_coach', product: { id: 'prod_c' } },
+              quantity: 1,
+              discounts: [coachItemDiscount],
+            },
+          ],
+        },
+      } as unknown as Stripe.Subscription,
+      {
+        itemId: 'si_p',
+        priceId: 'price_prem',
+        productId: 'prod_p',
+        lookupKey: 'jazzify_premium_monthly_jpy',
+        productKind: 'premium',
+        planCode: 'core_monthly',
+        currency: 'JPY',
+        interval: 'month',
+        quantity: 1,
+      },
+      {
+        itemId: 'si_c',
+        priceId: 'price_coach',
+        productId: 'prod_c',
+        lookupKey: 'jazzify_coaching_monthly_jpy',
+        productKind: 'coaching',
+        planCode: 'coaching_monthly',
+        currency: 'JPY',
+        interval: 'month',
+        quantity: 1,
+      },
+    );
+
+    // Only non-expired premium item coupons are retrieved; expired & coaching item coupons are not fetched.
+    expect(retrieveCoupon).not.toHaveBeenCalledWith('ITEM_REPEAT_EXP', expect.anything());
+    expect(retrieveCoupon).not.toHaveBeenCalledWith('ITEM_COACH_BUNDLE', expect.anything());
+    expect(retrieveCoupon).toHaveBeenCalledTimes(2);
+
+    const phases = (
+      update.mock.calls[0]?.[1] as {
+        phases: Array<{
+          items: Array<{ price: string; discounts?: Array<{ discount?: string }> }>;
+        }>;
+      }
+    ).phases;
+    expect(phases[0].items[0].discounts).toEqual([
+      { discount: 'di_item_prem_exp' },
+      { discount: 'di_item_prem_coach_only' },
+      { discount: 'di_item_prem_valid' },
+    ]);
+    expect(phases[0].items[1].discounts).toEqual([{ discount: 'di_item_coach' }]);
+    expect(phases[1].items).toEqual([
+      {
+        price: 'price_prem',
+        quantity: 1,
+        discounts: [{ discount: 'di_item_prem_valid' }],
+      },
+    ]);
+
+    // Direct helper check for unexpanded string-ID item discounts (fail-safe).
+    const stringItemPreserved = buildPreservedPhaseItemDiscounts(
+      {
+        phases: [
+          {
+            items: [
+              {
+                price: 'price_prem',
+                discounts: [{ discount: 'di_item_unexpanded', coupon: null, promotion_code: null }],
+              },
+            ],
+          },
+        ],
+      } as unknown as Stripe.SubscriptionSchedule,
+      {
+        items: {
+          data: [
+            {
+              price: { id: 'price_prem', product: 'prod_p' },
+              discounts: ['di_item_unexpanded'],
+            },
+          ],
+        },
+      } as unknown as Partial<Pick<Stripe.Subscription, 'items'>>,
+      'price_prem',
+      2000,
+      'prod_p',
+    );
+    expect(stringItemPreserved).toEqual({
+      currentPhaseItemDiscounts: [{ discount: 'di_item_unexpanded' }],
+      nextPhaseItemDiscounts: [{ discount: 'di_item_unexpanded' }],
+    });
+  });
+
+  it('scheduleStripePlanChange excludes unexpanded incompatible coupons and keeps compatible or unspecified-target coupons', async () => {
+    const yearlyOnlyDiscount = {
+      id: 'di_yearly_only',
+      end: null,
+      coupon: { id: 'YEARLY_ONLY', duration: 'forever' },
+    } as unknown as Stripe.Discount;
+    const allPlansDiscount = {
+      id: 'di_all_plans',
+      end: null,
+      coupon: { id: 'ALL_PLANS', duration: 'forever' },
+    } as unknown as Stripe.Discount;
+
+    const retrieveCoupon = vi.fn().mockImplementation(async (couponId: string) => {
+      if (couponId === 'YEARLY_ONLY') {
+        return { id: 'YEARLY_ONLY', valid: true, applies_to: { products: ['prod_yearly_only'] } };
+      }
+      return { id: 'ALL_PLANS', valid: true, applies_to: { products: ['prod_p'] } };
+    });
+    const planUpdate = vi.fn().mockResolvedValue({});
+    const planStripe = {
+      coupons: { retrieve: retrieveCoupon },
+      subscriptionSchedules: {
+        create: vi.fn().mockResolvedValue({
+          id: 'sub_sched_plan_applies_to',
+          current_phase: { start_date: 1000, end_date: 2000 },
+          phases: [{ discounts: [] }],
+        }),
+        update: planUpdate,
+        release: vi.fn(),
+      },
+    } as unknown as Stripe;
+
+    const sub = {
+      id: 'sub_plan_change_coupon',
+      current_period_start: 1000,
+      current_period_end: 2000,
+      trial_end: null,
+      discounts: [yearlyOnlyDiscount, allPlansDiscount],
+      items: { data: [{ price: { id: 'price_y' }, quantity: 1 }] },
+    } as unknown as Stripe.Subscription;
+
+    await scheduleStripePlanChange(planStripe, sub, 'price_m', 'prod_p');
+
+    expect(retrieveCoupon).toHaveBeenCalledTimes(2);
+    expect(planUpdate).toHaveBeenCalledWith(
+      'sub_sched_plan_applies_to',
+      expect.objectContaining({
+        phases: [
+          expect.objectContaining({
+            discounts: [{ discount: 'di_yearly_only' }, { discount: 'di_all_plans' }],
+          }),
+          expect.objectContaining({
+            discounts: [{ discount: 'di_all_plans' }],
+          }),
+        ],
+      }),
+    );
+
+    // When targetProductId is omitted, fail safe without calling coupons.retrieve.
+    retrieveCoupon.mockClear();
+    planUpdate.mockClear();
+    await scheduleStripePlanChange(planStripe, sub, 'price_m');
+
+    expect(retrieveCoupon).not.toHaveBeenCalled();
+    expect(planUpdate).toHaveBeenCalledWith(
+      'sub_sched_plan_applies_to',
+      expect.objectContaining({
+        phases: [
+          expect.objectContaining({
+            discounts: [{ discount: 'di_yearly_only' }, { discount: 'di_all_plans' }],
+          }),
+          expect.objectContaining({
+            discounts: [{ discount: 'di_yearly_only' }, { discount: 'di_all_plans' }],
           }),
         ],
       }),
