@@ -5,7 +5,7 @@ import {
   STRIPE_SUBSCRIPTION_EXPAND,
   authenticateRequest,
   billingCorsHeaders,
-  buildPreservedScheduleDiscounts,
+  buildPreservedPhaseItemDiscounts,
   extractActiveScheduleId,
   extractPreservedPhaseItemDiscounts,
   extractSubscriptionItemsByKind,
@@ -15,6 +15,7 @@ import {
   mirrorStripeSubscription,
   parseStripeBillingProduct,
   resolveBundleCoachingRemovalForSubscription,
+  resolvePreservedScheduleDiscounts,
   retrieveExpandedStripeSubscription,
   type StripeBillingProductParam,
   type StripeSubscriptionItemInfo,
@@ -44,16 +45,24 @@ export const scheduleBundleCoachingRemoval = async (
       ? trialEndCandidate
       : undefined;
 
-  const { currentPhaseDiscounts, nextPhaseDiscounts } = buildPreservedScheduleDiscounts(
-    schedule,
-    current,
-    phaseEnd,
-    [premiumItem.productId],
-  );
-  const premiumItemDiscounts = extractPreservedPhaseItemDiscounts(schedule, premiumItem.priceId);
-  const coachingItemDiscounts = extractPreservedPhaseItemDiscounts(schedule, coachingItem.priceId);
-
   try {
+    const { currentPhaseDiscounts, nextPhaseDiscounts, couponAppliesToProducts } =
+      await resolvePreservedScheduleDiscounts(stripe, schedule, current, phaseEnd, [
+        premiumItem.productId,
+      ]);
+    const {
+      currentPhaseItemDiscounts: premiumCurrentItemDiscounts,
+      nextPhaseItemDiscounts: premiumNextItemDiscounts,
+    } = buildPreservedPhaseItemDiscounts(
+      schedule,
+      current,
+      premiumItem.priceId,
+      phaseEnd,
+      premiumItem.productId,
+      { couponAppliesToProducts },
+    );
+    const coachingItemDiscounts = extractPreservedPhaseItemDiscounts(schedule, coachingItem.priceId);
+
     await stripe.subscriptionSchedules.update(schedule.id, {
       end_behavior: 'release',
       phases: [
@@ -64,7 +73,9 @@ export const scheduleBundleCoachingRemoval = async (
             {
               price: premiumItem.priceId,
               quantity: premiumItem.quantity,
-              ...(premiumItemDiscounts.length > 0 ? { discounts: premiumItemDiscounts } : {}),
+              ...(premiumCurrentItemDiscounts.length > 0
+                ? { discounts: premiumCurrentItemDiscounts }
+                : {}),
             },
             {
               price: coachingItem.priceId,
@@ -82,7 +93,9 @@ export const scheduleBundleCoachingRemoval = async (
             {
               price: premiumItem.priceId,
               quantity: premiumItem.quantity,
-              ...(premiumItemDiscounts.length > 0 ? { discounts: premiumItemDiscounts } : {}),
+              ...(premiumNextItemDiscounts.length > 0
+                ? { discounts: premiumNextItemDiscounts }
+                : {}),
             },
           ],
           iterations: 1,

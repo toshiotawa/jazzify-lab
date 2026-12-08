@@ -172,6 +172,7 @@ export const resolveExpectedStripeLivemode = (): boolean => {
 
 export const STRIPE_SUBSCRIPTION_EXPAND = [
   'items.data.price.product',
+  'items.data.discounts',
   'schedule',
   'discounts',
 ] as const;
@@ -1416,6 +1417,21 @@ export interface PreservedScheduleDiscounts {
   nextPhaseDiscounts: Stripe.SubscriptionScheduleUpdateParams.Phase.Discount[];
 }
 
+export interface BuildPreservedScheduleDiscountsOptions {
+  couponAppliesToProducts?: ReadonlyMap<string, readonly string[] | null>;
+}
+
+export interface PreservedPhaseItemDiscounts {
+  currentPhaseItemDiscounts: Stripe.SubscriptionScheduleUpdateParams.Phase.Item.Discount[];
+  nextPhaseItemDiscounts: Stripe.SubscriptionScheduleUpdateParams.Phase.Item.Discount[];
+}
+
+export interface ResolvedPreservedScheduleDiscounts extends PreservedScheduleDiscounts {
+  couponAppliesToProducts: ReadonlyMap<string, readonly string[] | null>;
+}
+
+type DiscountCouponRef = string | Stripe.Coupon | Stripe.DeletedCoupon | null | undefined;
+
 const isStripeDiscountObject = (value: unknown): value is Stripe.Discount =>
   typeof value === 'object' && value !== null && 'id' in value && typeof value.id === 'string';
 
@@ -1426,9 +1442,13 @@ const isNonDeletedCouponObject = (value: unknown): value is Stripe.Coupon =>
   typeof value.id === 'string' &&
   !('deleted' in value && value.deleted === true);
 
-const extractCouponIdFromValue = (
-  value: string | Stripe.Coupon | Stripe.DeletedCoupon | null | undefined,
-): string | null => {
+const isDiscountCouponRef = (value: unknown): value is DiscountCouponRef =>
+  value === null ||
+  value === undefined ||
+  typeof value === 'string' ||
+  (typeof value === 'object' && 'id' in value && typeof value.id === 'string');
+
+const extractCouponIdFromValue = (value: DiscountCouponRef): string | null => {
   if (typeof value === 'string') return value || null;
   if (isNonDeletedCouponObject(value)) return value.id;
   return null;
@@ -1444,59 +1464,188 @@ const extractPromoCodeIdFromValue = (
   return null;
 };
 
-const discountAppliesToNextPhase = (
+/**
+ * Reads the coupon reference from a Stripe Discount across both `2023-10-16`
+ * (`discount.coupon`) and `2025-03-31.basil` (`discount.source.coupon`).
+ */
+const extractCouponRefFromDiscount = (
   discountObj: Stripe.Discount | undefined,
-  phaseEnd: number,
-  nextPhaseProductIds: readonly string[],
-): boolean => {
-  if (!discountObj) return true;
-  if (typeof discountObj.end === 'number' && discountObj.end <= phaseEnd) {
-    return false;
-  }
-  const restrictedProducts = discountObj.coupon?.applies_to?.products;
+): DiscountCouponRef => {
+  if (!discountObj) return undefined;
+  const candidate: { coupon?: unknown; source?: unknown } = discountObj;
   if (
-    nextPhaseProductIds.length > 0 &&
-    Array.isArray(restrictedProducts) &&
-    restrictedProducts.length > 0
+    candidate.coupon !== undefined &&
+    candidate.coupon !== null &&
+    isDiscountCouponRef(candidate.coupon)
   ) {
+    return candidate.coupon;
+  }
+  if (typeof candidate.source === 'object' && candidate.source !== null) {
+    const source: { type?: unknown; coupon?: unknown } = candidate.source;
+    if (
+      (source.type === undefined || source.type === 'coupon') &&
+      isDiscountCouponRef(source.coupon)
+    ) {
+      return source.coupon;
+    }
+  }
+  return undefined;
+};
+
+const extractCouponIdFromDiscount = (discountObj: Stripe.Discount | undefined): string | null =>
+  extractCouponIdFromValue(extractCouponRefFromDiscount(discountObj));
+
+const extractInlineAppliesToProducts = (
+  couponRef: DiscountCouponRef,
+): readonly string[] | undefined => {
+  if (!isNonDeletedCouponObject(couponRef)) return undefined;
+  const products = couponRef.applies_to?.products;
+  return Array.isArray(products) ? products : undefined;
+};
+
+const extractCouponRefFromPromoCode = (
+  value: string | Stripe.PromotionCode | null | undefined,
+): DiscountCouponRef => {
+  if (
+    typeof value === 'object' &&
+    value !== null &&
+    'coupon' in value &&
+    isDiscountCouponRef(value.coupon)
+  ) {
+    return value.coupon;
+  }
+  return undefined;
+};
+
+const couponAppliesToNextPhase = (
+  couponRef: DiscountCouponRef,
+  couponId: string | null,
+  nextPhaseProductIds: readonly string[],
+  couponAppliesToProducts?: ReadonlyMap<string, readonly string[] | null>,
+  inlineCouponMap?: ReadonlyMap<string, DiscountCouponRef>,
+): boolean => {
+  if (nextPhaseProductIds.length === 0) return true;
+  const resolvedCouponId = couponId ?? extractCouponIdFromValue(couponRef);
+  const restrictedProducts =
+    extractInlineAppliesToProducts(couponRef) ??
+    (resolvedCouponId
+      ? extractInlineAppliesToProducts(inlineCouponMap?.get(resolvedCouponId))
+      : undefined) ??
+    (resolvedCouponId ? (couponAppliesToProducts?.get(resolvedCouponId) ?? undefined) : undefined);
+  if (Array.isArray(restrictedProducts) && restrictedProducts.length > 0) {
     return nextPhaseProductIds.some((id) => restrictedProducts.includes(id));
   }
   return true;
 };
 
-/**
- * Extracts active discounts from a Stripe Subscription and its newly-created
- * SubscriptionSchedule (from `from_subscription`) so that `subscriptionSchedules.update`
- * preserves discounts on both the active phase and the upcoming phase.
- *
- * Reusing existing `discount` IDs (`di_...`) preserves `repeating` remaining duration
- * and `once` redemption semantics without creating duplicate discount redemptions.
- */
-export const buildPreservedScheduleDiscounts = (
-  schedule: Pick<Stripe.SubscriptionSchedule, 'phases'>,
-  subscription: Pick<Stripe.Subscription, 'discount' | 'discounts'>,
+const discountAppliesToNextPhase = (
+  discountObj: Stripe.Discount | undefined,
   phaseEnd: number,
-  nextPhaseProductIds: readonly (string | null | undefined)[] = [],
-): PreservedScheduleDiscounts => {
+  nextPhaseProductIds: readonly string[],
+  couponAppliesToProducts?: ReadonlyMap<string, readonly string[] | null>,
+  fallbackCouponRef?: DiscountCouponRef,
+  inlineCouponMap?: ReadonlyMap<string, DiscountCouponRef>,
+): boolean => {
+  if (!discountObj) {
+    return fallbackCouponRef !== undefined && fallbackCouponRef !== null
+      ? couponAppliesToNextPhase(
+          fallbackCouponRef,
+          null,
+          nextPhaseProductIds,
+          couponAppliesToProducts,
+          inlineCouponMap,
+        )
+      : true;
+  }
+  if (typeof discountObj.end === 'number' && discountObj.end <= phaseEnd) {
+    return false;
+  }
+  const couponRef = extractCouponRefFromDiscount(discountObj) ?? fallbackCouponRef;
+  return couponAppliesToNextPhase(
+    couponRef,
+    null,
+    nextPhaseProductIds,
+    couponAppliesToProducts,
+    inlineCouponMap,
+  );
+};
+
+interface CollectedDiscountEntries {
+  currentEntries: Stripe.SubscriptionScheduleUpdateParams.Phase.Discount[];
+  discountMap: Map<string, Stripe.Discount>;
+  discountFallbackCouponMap: Map<string, DiscountCouponRef>;
+  inlineCouponMap: Map<string, DiscountCouponRef>;
+  promoCouponMap: Map<string, DiscountCouponRef>;
+}
+
+const collectDiscountEntries = (
+  subscriptionDiscounts: readonly (string | Stripe.Discount)[],
+  phaseDiscounts: readonly Stripe.SubscriptionSchedule.Phase.Discount[] | undefined,
+  legacyPhaseCoupon?: DiscountCouponRef,
+): CollectedDiscountEntries => {
   const discountMap = new Map<string, Stripe.Discount>();
-  const registerDiscountObj = (candidate: unknown): void => {
-    if (isStripeDiscountObject(candidate)) {
-      discountMap.set(candidate.id, candidate);
+  const discountFallbackCouponMap = new Map<string, DiscountCouponRef>();
+  const inlineCouponMap = new Map<string, DiscountCouponRef>();
+  const promoCouponMap = new Map<string, DiscountCouponRef>();
+
+  const registerInlineCoupon = (couponRef: DiscountCouponRef): void => {
+    const couponId = extractCouponIdFromValue(couponRef);
+    if (!couponId) return;
+    if (!inlineCouponMap.has(couponId) || extractInlineAppliesToProducts(couponRef) !== undefined) {
+      inlineCouponMap.set(couponId, couponRef);
     }
   };
 
-  if (Array.isArray(subscription.discounts)) {
-    for (const entry of subscription.discounts) {
-      registerDiscountObj(entry);
+  const registerDiscountObj = (candidate: unknown): void => {
+    if (!isStripeDiscountObject(candidate)) return;
+    discountMap.set(candidate.id, candidate);
+    registerInlineCoupon(extractCouponRefFromDiscount(candidate));
+    const promoId = extractPromoCodeIdFromValue(candidate.promotion_code);
+    const promoCouponRef = extractCouponRefFromPromoCode(candidate.promotion_code);
+    if (promoId && promoCouponRef !== undefined) {
+      promoCouponMap.set(promoId, promoCouponRef);
+      registerInlineCoupon(promoCouponRef);
+    }
+  };
+
+  for (const entry of subscriptionDiscounts) {
+    registerDiscountObj(entry);
+  }
+
+  if (Array.isArray(phaseDiscounts)) {
+    for (const entry of phaseDiscounts) {
+      registerDiscountObj(entry.discount);
+      registerInlineCoupon(entry.coupon);
+
+      const promoId = extractPromoCodeIdFromValue(entry.promotion_code);
+      const promoCouponRef = extractCouponRefFromPromoCode(entry.promotion_code);
+      if (promoId && promoCouponRef !== undefined) {
+        promoCouponMap.set(promoId, promoCouponRef);
+        registerInlineCoupon(promoCouponRef);
+      }
+
+      const discountId =
+        typeof entry.discount === 'string'
+          ? entry.discount
+          : isStripeDiscountObject(entry.discount)
+            ? entry.discount.id
+            : null;
+      if (discountId) {
+        const fallbackRef =
+          entry.coupon !== null && entry.coupon !== undefined ? entry.coupon : promoCouponRef;
+        if (
+          fallbackRef !== undefined &&
+          fallbackRef !== null &&
+          !discountFallbackCouponMap.has(discountId)
+        ) {
+          discountFallbackCouponMap.set(discountId, fallbackRef);
+        }
+      }
     }
   }
-  registerDiscountObj(subscription.discount);
 
-  const firstPhase = schedule.phases?.[0];
-  if (Array.isArray(firstPhase?.discounts)) {
-    for (const entry of firstPhase.discounts) {
-      registerDiscountObj(entry.discount);
-    }
+  if (legacyPhaseCoupon !== undefined && legacyPhaseCoupon !== null) {
+    registerInlineCoupon(legacyPhaseCoupon);
   }
 
   const currentEntries: Stripe.SubscriptionScheduleUpdateParams.Phase.Discount[] = [];
@@ -1507,7 +1656,9 @@ export const buildPreservedScheduleDiscounts = (
   const pushDiscountId = (discountId: string): void => {
     if (!discountId || seenDiscountIds.has(discountId)) return;
     seenDiscountIds.add(discountId);
-    const couponId = discountMap.get(discountId)?.coupon?.id;
+    const couponId =
+      extractCouponIdFromDiscount(discountMap.get(discountId)) ??
+      extractCouponIdFromValue(discountFallbackCouponMap.get(discountId));
     if (couponId) seenCouponIds.add(couponId);
     currentEntries.push({ discount: discountId });
   };
@@ -1528,6 +1679,8 @@ export const buildPreservedScheduleDiscounts = (
     if (promoId) {
       if (seenPromoIds.has(promoId)) return;
       seenPromoIds.add(promoId);
+      const promoCouponId = extractCouponIdFromValue(promoCouponMap.get(promoId));
+      if (promoCouponId) seenCouponIds.add(promoCouponId);
       currentEntries.push({ promotion_code: promoId });
       return;
     }
@@ -1540,51 +1693,176 @@ export const buildPreservedScheduleDiscounts = (
     }
   };
 
-  // Prefer existing discount IDs already active on the subscription.
-  if (Array.isArray(subscription.discounts)) {
-    for (const entry of subscription.discounts) {
-      const id = typeof entry === 'string' ? entry : isStripeDiscountObject(entry) ? entry.id : null;
-      if (id) pushDiscountId(id);
-    }
-  }
-  if (isStripeDiscountObject(subscription.discount)) {
-    pushDiscountId(subscription.discount.id);
+  for (const entry of subscriptionDiscounts) {
+    const id = typeof entry === 'string' ? entry : isStripeDiscountObject(entry) ? entry.id : null;
+    if (id) pushDiscountId(id);
   }
 
-  // Merge any phase-level discounts captured on the schedule's initial phase.
-  if (Array.isArray(firstPhase?.discounts)) {
-    for (const entry of firstPhase.discounts) {
+  if (Array.isArray(phaseDiscounts)) {
+    for (const entry of phaseDiscounts) {
       pushPhaseDiscountEntry(entry);
     }
   }
 
-  // Legacy fallback: single `coupon` field on phase 0 (older API / minimal mocks).
-  if (currentEntries.length === 0) {
-    const phaseCouponId = extractCouponIdFromValue(firstPhase?.coupon);
+  if (
+    currentEntries.length === 0 &&
+    legacyPhaseCoupon !== undefined &&
+    legacyPhaseCoupon !== null
+  ) {
+    const phaseCouponId = extractCouponIdFromValue(legacyPhaseCoupon);
     if (phaseCouponId && !seenCouponIds.has(phaseCouponId)) {
       seenCouponIds.add(phaseCouponId);
       currentEntries.push({ coupon: phaseCouponId });
     }
   }
 
-  const validNextProductIds = nextPhaseProductIds.filter(
-    (id): id is string => typeof id === 'string' && id.length > 0,
-  );
+  return {
+    currentEntries,
+    discountMap,
+    discountFallbackCouponMap,
+    inlineCouponMap,
+    promoCouponMap,
+  };
+};
 
-  const nextEntries = currentEntries.filter((entry) => {
+const filterNextPhaseDiscountEntries = (
+  collected: CollectedDiscountEntries,
+  phaseEnd: number,
+  validNextProductIds: readonly string[],
+  couponAppliesToProducts?: ReadonlyMap<string, readonly string[] | null>,
+): Stripe.SubscriptionScheduleUpdateParams.Phase.Discount[] =>
+  collected.currentEntries.filter((entry) => {
     if (entry.discount) {
       return discountAppliesToNextPhase(
-        discountMap.get(entry.discount),
+        collected.discountMap.get(entry.discount),
         phaseEnd,
         validNextProductIds,
+        couponAppliesToProducts,
+        collected.discountFallbackCouponMap.get(entry.discount),
+        collected.inlineCouponMap,
+      );
+    }
+    if (entry.coupon) {
+      return couponAppliesToNextPhase(
+        collected.inlineCouponMap.get(entry.coupon),
+        entry.coupon,
+        validNextProductIds,
+        couponAppliesToProducts,
+        collected.inlineCouponMap,
+      );
+    }
+    if (entry.promotion_code) {
+      return couponAppliesToNextPhase(
+        collected.promoCouponMap.get(entry.promotion_code),
+        null,
+        validNextProductIds,
+        couponAppliesToProducts,
+        collected.inlineCouponMap,
       );
     }
     return true;
   });
 
+const collectMissingCouponIdsFromCollected = (
+  collected: CollectedDiscountEntries,
+  phaseEnd: number,
+  target: Set<string>,
+): void => {
+  for (const entry of collected.currentEntries) {
+    let couponRef: DiscountCouponRef;
+    let couponId: string | null = null;
+
+    if (entry.discount) {
+      const discountObj = collected.discountMap.get(entry.discount);
+      if (discountObj && typeof discountObj.end === 'number' && discountObj.end <= phaseEnd) {
+        continue;
+      }
+      couponRef =
+        extractCouponRefFromDiscount(discountObj) ??
+        collected.discountFallbackCouponMap.get(entry.discount);
+      couponId = extractCouponIdFromValue(couponRef);
+    } else if (entry.coupon) {
+      couponId = entry.coupon;
+      couponRef = collected.inlineCouponMap.get(couponId);
+    } else if (entry.promotion_code) {
+      couponRef = collected.promoCouponMap.get(entry.promotion_code);
+      couponId = extractCouponIdFromValue(couponRef);
+    }
+
+    if (!couponId) continue;
+    const hasInlineAppliesTo =
+      extractInlineAppliesToProducts(couponRef) !== undefined ||
+      extractInlineAppliesToProducts(collected.inlineCouponMap.get(couponId)) !== undefined;
+    if (!hasInlineAppliesTo) {
+      target.add(couponId);
+    }
+  }
+};
+
+const getSubscriptionLevelDiscounts = (
+  subscription: Partial<Pick<Stripe.Subscription, 'discount' | 'discounts'>>,
+): Array<string | Stripe.Discount> => {
+  const result: Array<string | Stripe.Discount> = [];
+  if (Array.isArray(subscription.discounts)) {
+    result.push(...subscription.discounts);
+  }
+  if (isStripeDiscountObject(subscription.discount)) {
+    result.push(subscription.discount);
+  }
+  return result;
+};
+
+const findMatchingPhaseItem = (
+  schedule: Pick<Stripe.SubscriptionSchedule, 'phases'>,
+  priceId: string,
+): Stripe.SubscriptionSchedule.Phase.Item | undefined => {
+  const firstPhaseItems = schedule.phases?.[0]?.items;
+  if (!Array.isArray(firstPhaseItems)) return undefined;
+  return firstPhaseItems.find((item) => {
+    const itemPriceId = typeof item.price === 'string' ? item.price : item.price?.id;
+    return itemPriceId === priceId;
+  });
+};
+
+const findMatchingSubscriptionItem = (
+  subscription: Partial<Pick<Stripe.Subscription, 'items'>>,
+  priceId: string,
+): Stripe.SubscriptionItem | undefined =>
+  subscription.items?.data?.find((item) => item.price?.id === priceId);
+
+/**
+ * Extracts active discounts from a Stripe Subscription and its newly-created
+ * SubscriptionSchedule (from `from_subscription`) so that `subscriptionSchedules.update`
+ * preserves discounts on both the active phase and the upcoming phase.
+ *
+ * Reusing existing `discount` IDs (`di_...`) preserves `repeating` remaining duration
+ * and `once` redemption semantics without creating duplicate discount redemptions.
+ */
+export const buildPreservedScheduleDiscounts = (
+  schedule: Pick<Stripe.SubscriptionSchedule, 'phases'>,
+  subscription: Partial<Pick<Stripe.Subscription, 'discount' | 'discounts'>>,
+  phaseEnd: number,
+  nextPhaseProductIds: readonly (string | null | undefined)[] = [],
+  options?: BuildPreservedScheduleDiscountsOptions,
+): PreservedScheduleDiscounts => {
+  const firstPhase = schedule.phases?.[0];
+  const collected = collectDiscountEntries(
+    getSubscriptionLevelDiscounts(subscription),
+    firstPhase?.discounts,
+    firstPhase?.coupon,
+  );
+  const validNextProductIds = nextPhaseProductIds.filter(
+    (id): id is string => typeof id === 'string' && id.length > 0,
+  );
+
   return {
-    currentPhaseDiscounts: currentEntries,
-    nextPhaseDiscounts: nextEntries,
+    currentPhaseDiscounts: collected.currentEntries,
+    nextPhaseDiscounts: filterNextPhaseDiscountEntries(
+      collected,
+      phaseEnd,
+      validNextProductIds,
+      options?.couponAppliesToProducts,
+    ),
   };
 };
 
@@ -1592,39 +1870,124 @@ export const extractPreservedPhaseItemDiscounts = (
   schedule: Pick<Stripe.SubscriptionSchedule, 'phases'>,
   priceId: string,
 ): Stripe.SubscriptionScheduleUpdateParams.Phase.Item.Discount[] => {
-  const firstPhaseItems = schedule.phases?.[0]?.items;
-  if (!Array.isArray(firstPhaseItems)) return [];
+  const matchedItem = findMatchingPhaseItem(schedule, priceId);
+  if (!Array.isArray(matchedItem?.discounts) || matchedItem.discounts.length === 0) return [];
+  return collectDiscountEntries([], matchedItem.discounts).currentEntries;
+};
 
-  const matchedItem = firstPhaseItems.find((item) => {
-    const itemPriceId = typeof item.price === 'string' ? item.price : item.price?.id;
-    return itemPriceId === priceId;
-  });
-  const rawDiscounts = matchedItem?.discounts;
-  if (!Array.isArray(rawDiscounts) || rawDiscounts.length === 0) return [];
+/**
+ * Builds preserved item-level discounts for the current phase and filtered discounts
+ * for the next phase, removing expired or product-incompatible item discounts.
+ */
+export const buildPreservedPhaseItemDiscounts = (
+  schedule: Pick<Stripe.SubscriptionSchedule, 'phases'>,
+  subscription: Partial<Pick<Stripe.Subscription, 'items'>>,
+  priceId: string,
+  phaseEnd: number,
+  nextPhaseProductId: string | null | undefined,
+  options?: BuildPreservedScheduleDiscountsOptions,
+): PreservedPhaseItemDiscounts => {
+  const matchedPhaseItem = findMatchingPhaseItem(schedule, priceId);
+  const matchedSubItem = findMatchingSubscriptionItem(subscription, priceId);
+  const collected = collectDiscountEntries(
+    Array.isArray(matchedSubItem?.discounts) ? matchedSubItem.discounts : [],
+    matchedPhaseItem?.discounts,
+  );
+  const validNextProductIds =
+    typeof nextPhaseProductId === 'string' && nextPhaseProductId.length > 0
+      ? [nextPhaseProductId]
+      : [];
 
-  const result: Stripe.SubscriptionScheduleUpdateParams.Phase.Item.Discount[] = [];
-  for (const entry of rawDiscounts) {
-    const discountId =
-      typeof entry.discount === 'string'
-        ? entry.discount
-        : isStripeDiscountObject(entry.discount)
-          ? entry.discount.id
-          : null;
-    if (discountId) {
-      result.push({ discount: discountId });
-      continue;
-    }
-    const promoId = extractPromoCodeIdFromValue(entry.promotion_code);
-    if (promoId) {
-      result.push({ promotion_code: promoId });
-      continue;
-    }
-    const couponId = extractCouponIdFromValue(entry.coupon);
-    if (couponId) {
-      result.push({ coupon: couponId });
-    }
+  return {
+    currentPhaseItemDiscounts: collected.currentEntries,
+    nextPhaseItemDiscounts: filterNextPhaseDiscountEntries(
+      collected,
+      phaseEnd,
+      validNextProductIds,
+      options?.couponAppliesToProducts,
+    ),
+  };
+};
+
+/**
+ * Resolves `coupon.applies_to.products` via `stripe.coupons.retrieve` for any active,
+ * non-expired discounts lacking inline `applies_to`, then builds preserved schedule discounts.
+ * Failures fail safe by keeping discounts on the next phase.
+ */
+export const resolvePreservedScheduleDiscounts = async (
+  stripe: Stripe,
+  schedule: Pick<Stripe.SubscriptionSchedule, 'phases'>,
+  subscription: Partial<Pick<Stripe.Subscription, 'discount' | 'discounts' | 'items'>>,
+  phaseEnd: number,
+  nextPhaseProductIds: readonly (string | null | undefined)[] = [],
+): Promise<ResolvedPreservedScheduleDiscounts> => {
+  const validNextProductIds = nextPhaseProductIds.filter(
+    (id): id is string => typeof id === 'string' && id.length > 0,
+  );
+  const couponAppliesToProducts = new Map<string, readonly string[] | null>();
+
+  if (validNextProductIds.length === 0) {
+    const preserved = buildPreservedScheduleDiscounts(
+      schedule,
+      subscription,
+      phaseEnd,
+      validNextProductIds,
+      { couponAppliesToProducts },
+    );
+    return { ...preserved, couponAppliesToProducts };
   }
-  return result;
+
+  const couponIdsToRetrieve = new Set<string>();
+  const firstPhase = schedule.phases?.[0];
+  const subCollected = collectDiscountEntries(
+    getSubscriptionLevelDiscounts(subscription),
+    firstPhase?.discounts,
+    firstPhase?.coupon,
+  );
+  collectMissingCouponIdsFromCollected(subCollected, phaseEnd, couponIdsToRetrieve);
+
+  for (const subItem of subscription.items?.data ?? []) {
+    const productId = getStringId(subItem.price?.product);
+    if (!productId || !validNextProductIds.includes(productId)) continue;
+    const priceId = subItem.price?.id;
+    const phaseItem = priceId ? findMatchingPhaseItem(schedule, priceId) : undefined;
+    const itemCollected = collectDiscountEntries(
+      Array.isArray(subItem.discounts) ? subItem.discounts : [],
+      phaseItem?.discounts,
+    );
+    collectMissingCouponIdsFromCollected(itemCollected, phaseEnd, couponIdsToRetrieve);
+  }
+
+  if (couponIdsToRetrieve.size > 0 && typeof stripe.coupons?.retrieve === 'function') {
+    await Promise.all(
+      Array.from(couponIdsToRetrieve).map(async (couponId) => {
+        try {
+          const coupon = await stripe.coupons.retrieve(couponId, {
+            expand: ['applies_to'],
+          });
+          const products = Array.isArray(coupon.applies_to?.products)
+            ? coupon.applies_to.products
+            : null;
+          couponAppliesToProducts.set(couponId, products);
+        } catch {
+          couponAppliesToProducts.set(couponId, null);
+        }
+      }),
+    );
+  }
+
+  const preserved = buildPreservedScheduleDiscounts(
+    schedule,
+    subscription,
+    phaseEnd,
+    validNextProductIds,
+    { couponAppliesToProducts },
+  );
+
+  return {
+    ...preserved,
+    couponAppliesToProducts,
+  };
 };
 
 export interface BundleCoachingRemovalResolution {

@@ -3,13 +3,13 @@ import Stripe from 'stripe';
 import {
   authenticateRequest,
   billingCorsHeaders,
-  buildPreservedScheduleDiscounts,
   extractActiveScheduleId,
   extractPreservedPhaseItemDiscounts,
   extractSubscriptionItemsByKind,
   getStripeClient,
   getUserStripeSubscription,
   mirrorStripeSubscription,
+  resolvePreservedScheduleDiscounts,
   resolveStripePriceByLookupKey,
   retrieveExpandedStripeSubscription,
   stripeLookupKeyForPlan,
@@ -53,15 +53,16 @@ export const scheduleStripePlanChange = async (
       ? trialEndCandidate
       : undefined;
 
-  const { currentPhaseDiscounts, nextPhaseDiscounts } = buildPreservedScheduleDiscounts(
-    schedule,
-    current,
-    phaseEnd,
-    targetProductId ? [targetProductId] : [],
-  );
-  const currentItemDiscounts = extractPreservedPhaseItemDiscounts(schedule, currentPriceId);
-
   try {
+    const { currentPhaseDiscounts, nextPhaseDiscounts } = await resolvePreservedScheduleDiscounts(
+      stripe,
+      schedule,
+      current,
+      phaseEnd,
+      targetProductId ? [targetProductId] : [],
+    );
+    const currentItemDiscounts = extractPreservedPhaseItemDiscounts(schedule, currentPriceId);
+
     await stripe.subscriptionSchedules.update(schedule.id, {
       end_behavior: 'release',
       phases: [
