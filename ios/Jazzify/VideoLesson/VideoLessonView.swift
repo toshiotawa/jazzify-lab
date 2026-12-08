@@ -188,6 +188,8 @@ struct VideoLessonView: View {
             scope = taskId.uuidString
         case let .coachingSlideEmbeddedTask(slideId, blockId, coachingTaskId):
             scope = "\(slideId.uuidString):\(blockId):\(coachingTaskId?.uuidString ?? "slide")"
+        case let .coachingReviewItem(cycleId, itemKey):
+            scope = "review:\(cycleId.uuidString):\(itemKey)"
         }
         return "video_lesson_pos:\(scope):\(stage.resolvedLocaleKey(locale: locale))"
     }

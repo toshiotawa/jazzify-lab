@@ -63,16 +63,8 @@ final class CoachingProgressionTests: XCTestCase {
             .locked
         )
         XCTAssertTrue(
-            CoachingProgression.showsRestUntilTomorrow(
-                scheduledDate: "2026-01-05",
-                isCompleted: true,
-                userTodayIso: "2026-01-05"
-            )
-        )
-        XCTAssertFalse(
-            CoachingProgression.showsRestUntilTomorrow(
-                scheduledDate: "2026-01-05",
-                isCompleted: false,
+            CoachingProgression.blockAllReleasedStepsCompleted(
+                days: days,
                 userTodayIso: "2026-01-05"
             )
         )
@@ -210,9 +202,15 @@ final class CoachingProgressionTests: XCTestCase {
             days: days,
             userTodayIso: "2026-12-04"
         )
-        let note = CoachingPlanLayout.unpublishedNote(slots: slots)
+        let note = CoachingPlanLayout.unpublishedNote(slots: slots, userTodayIso: "2026-12-04")
         XCTAssertEqual(note?.fromDayNumber, 3)
-        XCTAssertEqual(note?.nextReleaseDate, "2026-12-05")
+        XCTAssertEqual(note?.isAwaitingPlan, false)
+        if let note {
+            let textJa = CoachingPlanLayout.unpublishedNoteText(note, locale: .ja)
+            XCTAssertTrue(textJa.contains("STEP 3"))
+            XCTAssertFalse(textJa.contains("12/5"))
+            XCTAssertFalse(textJa.contains("2026-12-05"))
+        }
     }
 
     func testDirectUnlockSlide50RemainsLockedUntilClearedThenReviewable() {
@@ -276,19 +274,328 @@ final class CoachingProgressionTests: XCTestCase {
 
     func testSlideAssignmentNoticeDistinguishesRepeatAndFirstTime() {
         let repeatJa = CoachingPlanLayout.slideAssignmentNotice(
-            scheduledDate: "2026-12-04",
+            dayNumber: 4,
             slideAlreadyCleared: true,
             taskCompleted: false,
             locale: .ja
         )
-        XCTAssertEqual(repeatJa, "12/4分の課題として、再度クリアしてください。")
+        XCTAssertEqual(repeatJa, "STEP 4 の課題として、再度クリアしてください。")
 
         let firstJa = CoachingPlanLayout.slideAssignmentNotice(
-            scheduledDate: "2026-12-04",
+            dayNumber: 4,
             slideAlreadyCleared: false,
             taskCompleted: false,
             locale: .ja
         )
-        XCTAssertEqual(firstJa, "12/4分の課題としてクリアしてください。")
+        XCTAssertEqual(firstJa, "STEP 4 の課題としてクリアしてください。")
+
+        let partialJa = CoachingPlanLayout.slideAssignmentNotice(
+            dayNumber: 4,
+            slideAlreadyCleared: true,
+            taskCompleted: true,
+            taskCompletionStatus: .partial,
+            locale: .ja
+        )
+        XCTAssertTrue(partialJa.contains("STEP 4"))
+        XCTAssertTrue(partialJa.contains("△"))
+        XCTAssertTrue(partialJa.contains("○"))
+    }
+
+    func testResolveDayCompletionStatusHandlesFullPartialAndLegacyForce() {
+        XCTAssertEqual(
+            CoachingProgression.resolveDayCompletionStatus(
+                isCompleted: false,
+                completionStatus: "full",
+                clearSource: "play"
+            ),
+            .incomplete
+        )
+        XCTAssertEqual(
+            CoachingProgression.resolveDayCompletionStatus(
+                isCompleted: true,
+                completionStatus: "full",
+                clearSource: "play"
+            ),
+            .full
+        )
+        XCTAssertEqual(
+            CoachingProgression.resolveDayCompletionStatus(
+                isCompleted: true,
+                completionStatus: "partial",
+                clearSource: "partial"
+            ),
+            .partial
+        )
+        XCTAssertEqual(
+            CoachingProgression.resolveDayCompletionStatus(
+                isCompleted: true,
+                completionStatus: nil,
+                clearSource: "force"
+            ),
+            .partial
+        )
+        XCTAssertEqual(
+            CoachingProgression.resolveDayCompletionStatus(
+                isCompleted: true,
+                completionStatus: nil,
+                clearSource: nil
+            ),
+            .full
+        )
+    }
+
+    func testResolveTaskCompletionStatusDistinguishesPlayAndSkip() {
+        XCTAssertEqual(
+            CoachingProgression.resolveTaskCompletionStatus(isCompleted: false, clearSource: nil),
+            .incomplete
+        )
+        XCTAssertEqual(
+            CoachingProgression.resolveTaskCompletionStatus(isCompleted: true, clearSource: "play"),
+            .full
+        )
+        XCTAssertEqual(
+            CoachingProgression.resolveTaskCompletionStatus(isCompleted: true, clearSource: "skip"),
+            .partial
+        )
+        XCTAssertEqual(
+            CoachingProgression.resolveTaskCompletionStatus(isCompleted: true, clearSource: "partial"),
+            .partial
+        )
+        XCTAssertEqual(
+            CoachingProgression.resolveTaskCompletionStatus(isCompleted: true, clearSource: "force"),
+            .partial
+        )
+    }
+
+    func testSelectNextPracticeActionPrioritizesAvailableStepThenReview() {
+        let day1 = UUID()
+        let day2 = UUID()
+        let day3 = UUID()
+        let withAvailableStep = [
+            CoachingDayProgressInput(
+                id: day1,
+                dayNumber: 1,
+                scheduledDate: "2026-12-03",
+                isCompleted: true,
+                completionStatus: "partial",
+                clearSource: "partial"
+            ),
+            CoachingDayProgressInput(
+                id: day2,
+                dayNumber: 2,
+                scheduledDate: "2026-12-04",
+                isCompleted: false
+            ),
+            CoachingDayProgressInput(
+                id: day3,
+                dayNumber: 3,
+                scheduledDate: "2026-12-05",
+                isCompleted: false
+            ),
+        ]
+        XCTAssertEqual(
+            CoachingProgression.selectNextPracticeAction(days: withAvailableStep, userTodayIso: "2026-12-04"),
+            .step(dayId: day2, dayNumber: 2)
+        )
+        XCTAssertFalse(
+            CoachingProgression.blockAllReleasedStepsCompleted(days: withAvailableStep, userTodayIso: "2026-12-04")
+        )
+
+        let allReleasedDone = [
+            CoachingDayProgressInput(
+                id: day1,
+                dayNumber: 1,
+                scheduledDate: "2026-12-03",
+                isCompleted: true,
+                completionStatus: "full",
+                clearSource: "play"
+            ),
+            CoachingDayProgressInput(
+                id: day2,
+                dayNumber: 2,
+                scheduledDate: "2026-12-04",
+                isCompleted: true,
+                completionStatus: "partial",
+                clearSource: "partial"
+            ),
+            CoachingDayProgressInput(
+                id: day3,
+                dayNumber: 3,
+                scheduledDate: "2026-12-05",
+                isCompleted: false
+            ),
+        ]
+        XCTAssertEqual(
+            CoachingProgression.selectNextPracticeAction(days: allReleasedDone, userTodayIso: "2026-12-04"),
+            .review
+        )
+        XCTAssertTrue(
+            CoachingProgression.blockAllReleasedStepsCompleted(days: allReleasedDone, userTodayIso: "2026-12-04")
+        )
+    }
+
+    func testSlideStatusPartialUnlocksNextSlide() {
+        let slides = [
+            CoachingSlideProgressInput(
+                slideId: UUID(),
+                orderIndex: 1,
+                isCleared: true,
+                completionStatus: .partial
+            ),
+            CoachingSlideProgressInput(
+                slideId: UUID(),
+                orderIndex: 2,
+                isCleared: false
+            ),
+        ]
+        XCTAssertEqual(
+            CoachingProgression.slideStatus(slide: slides[0], slides: slides, maxUnlockedOrder: 2),
+            .partial
+        )
+        XCTAssertEqual(
+            CoachingProgression.slideStatus(slide: slides[1], slides: slides, maxUnlockedOrder: 2),
+            .unlocked
+        )
+    }
+
+    func testBlockStepProgressCountsFullAndPartialWithinFourteenSteps() {
+        let days = [
+            CoachingDayProgressInput(
+                id: UUID(),
+                dayNumber: 1,
+                scheduledDate: "2026-12-03",
+                isCompleted: true,
+                completionStatus: "full",
+                clearSource: "play"
+            ),
+            CoachingDayProgressInput(
+                id: UUID(),
+                dayNumber: 2,
+                scheduledDate: "2026-12-04",
+                isCompleted: true,
+                completionStatus: "partial",
+                clearSource: "partial"
+            ),
+            CoachingDayProgressInput(
+                id: UUID(),
+                dayNumber: 3,
+                scheduledDate: "2026-12-05",
+                isCompleted: false
+            ),
+        ]
+        let summary = CoachingPlanLayout.blockStepProgress(days: days, userTodayIso: "2026-12-04")
+        XCTAssertEqual(summary.completedSteps, 2)
+        XCTAssertEqual(summary.fullClearedSteps, 1)
+        XCTAssertEqual(summary.partialClearedSteps, 1)
+        XCTAssertEqual(summary.totalSteps, 14)
+        XCTAssertEqual(CoachingPlanLayout.blockStepProgressLabel(summary, locale: .ja), "2 / 14 ステップ")
+        XCTAssertEqual(CoachingPlanLayout.blockStepProgressLabel(summary, locale: .en), "2 / 14 steps")
+    }
+
+    func testCanSkipDayTaskBlocksCompletedTextReportAndOnboardingQuestionnaire() {
+        let dayId = UUID()
+        let userId = UUID()
+        let gameTask = CoachingDayTaskRow(
+            id: UUID(),
+            dayId: dayId,
+            userId: userId,
+            orderIndex: 0,
+            taskType: "defense",
+            title: "Defense",
+            titleEn: "Defense",
+            description: "",
+            descriptionEn: "",
+            slideId: nil,
+            targetRefId: UUID().uuidString,
+            launchConfig: [:],
+            clearConditions: [:],
+            isRequired: true,
+            isCompleted: false,
+            completionNote: ""
+        )
+        XCTAssertTrue(CoachingPlanLayout.canSkipDayTask(gameTask))
+
+        let completedTask = CoachingDayTaskRow(
+            id: UUID(),
+            dayId: dayId,
+            userId: userId,
+            orderIndex: 1,
+            taskType: "defense",
+            title: "Defense",
+            titleEn: "Defense",
+            description: "",
+            descriptionEn: "",
+            slideId: nil,
+            targetRefId: UUID().uuidString,
+            launchConfig: [:],
+            clearConditions: [:],
+            isRequired: true,
+            isCompleted: true,
+            clearSource: "play",
+            completionNote: ""
+        )
+        XCTAssertFalse(CoachingPlanLayout.canSkipDayTask(completedTask))
+
+        let textReportTask = CoachingDayTaskRow(
+            id: UUID(),
+            dayId: dayId,
+            userId: userId,
+            orderIndex: 2,
+            taskType: "text_report",
+            title: "Memo",
+            titleEn: "Memo",
+            description: "",
+            descriptionEn: "",
+            slideId: nil,
+            targetRefId: nil,
+            launchConfig: [:],
+            clearConditions: [:],
+            isRequired: false,
+            isCompleted: false,
+            completionNote: ""
+        )
+        XCTAssertFalse(CoachingPlanLayout.canSkipDayTask(textReportTask))
+
+        let onboardingSlide = CoachingDayTaskRow(
+            id: UUID(),
+            dayId: dayId,
+            userId: userId,
+            orderIndex: 3,
+            taskType: "slide",
+            title: "Questionnaire",
+            titleEn: "Questionnaire",
+            description: "",
+            descriptionEn: "",
+            slideId: UUID(),
+            slideCourseSlug: "onboarding-questionnaire",
+            targetRefId: nil,
+            launchConfig: [:],
+            clearConditions: [:],
+            isRequired: true,
+            isCompleted: false,
+            completionNote: ""
+        )
+        XCTAssertFalse(CoachingPlanLayout.canSkipDayTask(onboardingSlide))
+
+        let regularSlide = CoachingDayTaskRow(
+            id: UUID(),
+            dayId: dayId,
+            userId: userId,
+            orderIndex: 4,
+            taskType: "slide",
+            title: "Lesson",
+            titleEn: "Lesson",
+            description: "",
+            descriptionEn: "",
+            slideId: UUID(),
+            slideCourseSlug: "jazz-basics",
+            targetRefId: nil,
+            launchConfig: [:],
+            clearConditions: [:],
+            isRequired: true,
+            isCompleted: false,
+            completionNote: ""
+        )
+        XCTAssertTrue(CoachingPlanLayout.canSkipDayTask(regularSlide))
     }
 }

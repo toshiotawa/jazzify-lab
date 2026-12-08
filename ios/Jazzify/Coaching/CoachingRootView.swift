@@ -26,6 +26,7 @@ struct CoachingRootView: View {
     @State private var slideAudience = "admins_only"
     @State private var accessAllowed: Bool?
     @State private var onboardingReady = false
+    @State private var pendingSlideCelebration: CoachingStepCompletedNotificationPayload?
 
     private var locale: AppLocale { appState.locale }
     private var slidesVisible: Bool {
@@ -65,6 +66,7 @@ struct CoachingRootView: View {
                             onboardingReady: onboardingReady,
                             selectedDayId: $selectedDayId,
                             reportDrafts: $reportDrafts,
+                            pendingExternalCelebration: $pendingSlideCelebration,
                             onOpenSlide: { link in
                                 slideDeepLink = link
                                 tab = .slides
@@ -75,6 +77,13 @@ struct CoachingRootView: View {
                             deepLink: $slideDeepLink,
                             onboardingReady: onboardingReady,
                             onReturnToPlan: {
+                                tab = .today
+                            },
+                            onStepJustCompleted: { dayId, status in
+                                pendingSlideCelebration = CoachingStepCompletedNotificationPayload(
+                                    dayId: dayId,
+                                    completionStatus: status
+                                )
                                 tab = .today
                             }
                         )
@@ -165,14 +174,14 @@ struct CoachingLaunchSheet: View {
 
     var body: some View {
         VStack(spacing: 20) {
-            Text(locale == .ja ? "今日のコーチングを始めますか？" : "Start today's coaching?")
+            Text(locale == .ja ? "コーチングを始めますか？" : "Start your coaching practice?")
                 .font(.title3.bold())
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
             Text(
                 locale == .ja
-                    ? "今日やることが決まっています。コーチングから続きを進められます。"
-                    : "Today's practice is ready. Continue from coaching."
+                    ? "次のステップが準備できています。コーチングから続きを進められます。"
+                    : "Your next step is ready. Continue from coaching."
             )
             .font(.subheadline)
             .foregroundStyle(.white.opacity(0.75))

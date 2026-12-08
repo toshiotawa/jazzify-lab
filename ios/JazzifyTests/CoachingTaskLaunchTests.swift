@@ -51,4 +51,50 @@ final class CoachingTaskLaunchTests: XCTestCase {
         }
         XCTAssertFalse(target.isLesson)
     }
+
+    func testCoachingReviewTarget_isNotLesson() {
+        let cycleId = UUID()
+        let target = AssignmentClearTarget.coachingReviewItem(cycleId: cycleId, itemKey: "defense|abc|{}")
+        if case let .coachingReviewItem(id, key) = target {
+            XCTAssertEqual(id, cycleId)
+            XCTAssertEqual(key, "defense|abc|{}")
+        } else {
+            XCTFail("expected coaching review item target")
+        }
+        XCTAssertFalse(target.isLesson)
+    }
+
+    func testReviewItemVirtualTaskAndWebGameHash() throws {
+        let cycleId = UUID()
+        let userId = UUID()
+        let stageId = UUID()
+        let json = """
+        {
+          "item_key": "fantasy|\(stageId.uuidString.lowercased())|{}",
+          "source_type": "day_task",
+          "task_type": "fantasy",
+          "title": "ブルース実践",
+          "title_en": "Blues Practice",
+          "description": "",
+          "description_en": "",
+          "target_ref_id": "\(stageId.uuidString.lowercased())",
+          "launch_config": { "stageId": "\(stageId.uuidString.lowercased())" },
+          "clear_conditions": {},
+          "has_unmastered_source": true
+        }
+        """
+        let item = try JSONDecoder().decode(CoachingReviewItemRow.self, from: Data(json.utf8))
+        let virtualTask = CoachingTaskLaunch.virtualTaskRow(from: item, cycleId: cycleId, userId: userId)
+        XCTAssertEqual(virtualTask.taskType, "fantasy")
+        XCTAssertEqual(virtualTask.title, "ブルース実践")
+        XCTAssertEqual(virtualTask.targetRefId, stageId.uuidString.lowercased())
+
+        let hash = try XCTUnwrap(
+            CoachingTaskLaunch.webGameHash(for: item, cycleId: cycleId, userId: userId)
+        )
+        XCTAssertTrue(hash.hasPrefix("fantasy?"))
+        XCTAssertTrue(hash.contains("coachingReviewCycleId=\(cycleId.uuidString.lowercased())"))
+        XCTAssertTrue(hash.contains("returnTo=coaching-review"))
+        XCTAssertFalse(hash.contains("coachingTaskId="))
+    }
 }

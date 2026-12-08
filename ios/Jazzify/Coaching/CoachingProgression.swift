@@ -9,7 +9,13 @@ enum CoachingDayAccessState: Equatable {
 enum CoachingSlideStatus: Equatable {
     case locked
     case unlocked
+    case partial
     case cleared
+}
+
+enum CoachingNextPracticeAction: Equatable {
+    case step(dayId: UUID, dayNumber: Int)
+    case review
 }
 
 struct CoachingDayProgressInput: Equatable {
@@ -17,12 +23,31 @@ struct CoachingDayProgressInput: Equatable {
     let dayNumber: Int
     let scheduledDate: String
     let isCompleted: Bool
+    let completionStatus: String?
+    let clearSource: String?
+
+    init(
+        id: UUID,
+        dayNumber: Int,
+        scheduledDate: String,
+        isCompleted: Bool,
+        completionStatus: String? = nil,
+        clearSource: String? = nil
+    ) {
+        self.id = id
+        self.dayNumber = dayNumber
+        self.scheduledDate = scheduledDate
+        self.isCompleted = isCompleted
+        self.completionStatus = completionStatus
+        self.clearSource = clearSource
+    }
 }
 
 struct CoachingSlideProgressInput: Equatable {
     let slideId: UUID
     let orderIndex: Int
     let isCleared: Bool
+    let completionStatus: CoachingCompletionStatus
     let isDirectlyUnlocked: Bool
     let isOnboardingDefault: Bool
 
@@ -30,12 +55,14 @@ struct CoachingSlideProgressInput: Equatable {
         slideId: UUID,
         orderIndex: Int,
         isCleared: Bool,
+        completionStatus: CoachingCompletionStatus? = nil,
         isDirectlyUnlocked: Bool = false,
         isOnboardingDefault: Bool = false
     ) {
         self.slideId = slideId
         self.orderIndex = orderIndex
         self.isCleared = isCleared
+        self.completionStatus = completionStatus ?? (isCleared ? .full : .incomplete)
         self.isDirectlyUnlocked = isDirectlyUnlocked
         self.isOnboardingDefault = isOnboardingDefault
     }
@@ -60,6 +87,35 @@ enum CoachingProgression {
         return gregorianUTC.date(from: components)
     }
 
+    static func resolveDayCompletionStatus(
+        isCompleted: Bool,
+        completionStatus: String?,
+        clearSource: String?
+    ) -> CoachingCompletionStatus {
+        guard isCompleted else { return .incomplete }
+        if completionStatus == CoachingCompletionStatus.partial.rawValue {
+            return .partial
+        }
+        if completionStatus == CoachingCompletionStatus.full.rawValue {
+            return .full
+        }
+        if clearSource == "force" || clearSource == "skip" || clearSource == "partial" {
+            return .partial
+        }
+        return .full
+    }
+
+    static func resolveTaskCompletionStatus(
+        isCompleted: Bool,
+        clearSource: String?
+    ) -> CoachingCompletionStatus {
+        guard isCompleted else { return .incomplete }
+        if clearSource == "skip" || clearSource == "partial" || clearSource == "force" {
+            return .partial
+        }
+        return .full
+    }
+
     static func dayAccessState(
         day: CoachingDayProgressInput,
         days: [CoachingDayProgressInput],
@@ -76,28 +132,47 @@ enum CoachingProgression {
         return previous?.isCompleted == true ? .available : .locked
     }
 
-    static func showsRestUntilTomorrow(
-        scheduledDate: String,
-        isCompleted: Bool,
-        userTodayIso: String
-    ) -> Bool {
-        scheduledDate == userTodayIso && isCompleted
-    }
-
-    /// 日付が来ている日のうち未完了のいちばん若い日。無ければ今日。未来の日は開かない。
+    /// 解放済みステップのうち未完了のいちばん若いステップ。無ければ解放済みの最終ステップ。
     static func defaultFocusDayId(
         days: [CoachingDayProgressInput],
         userTodayIso: String
     ) -> UUID? {
         let sorted = days.sorted { $0.dayNumber < $1.dayNumber }
         let reached = sorted.filter { $0.scheduledDate <= userTodayIso }
+        if let firstAvailable = reached.first(where: {
+            dayAccessState(day: $0, days: sorted, userTodayIso: userTodayIso) == .available
+        }) {
+            return firstAvailable.id
+        }
         if let firstIncomplete = reached.first(where: { !$0.isCompleted }) {
             return firstIncomplete.id
         }
-        if let today = reached.last(where: { $0.scheduledDate == userTodayIso }) {
-            return today.id
-        }
         return reached.last?.id
+    }
+
+    /// 選択中ブロックの解放済みステップがすべて完了しているか（復習セクション表示条件）
+    static func blockAllReleasedStepsCompleted(
+        days: [CoachingDayProgressInput],
+        userTodayIso: String
+    ) -> Bool {
+        guard !days.isEmpty else { return false }
+        let reached = days.filter { $0.scheduledDate <= userTodayIso }
+        guard !reached.isEmpty else { return false }
+        return reached.allSatisfy(\.isCompleted)
+    }
+
+    /// 達成画面で「もう少し練習する」を押したときの自動遷移先
+    static func selectNextPracticeAction(
+        days: [CoachingDayProgressInput],
+        userTodayIso: String
+    ) -> CoachingNextPracticeAction {
+        let sorted = days.sorted { $0.dayNumber < $1.dayNumber }
+        if let nextAvailable = sorted.first(where: {
+            dayAccessState(day: $0, days: sorted, userTodayIso: userTodayIso) == .available
+        }) {
+            return .step(dayId: nextAvailable.id, dayNumber: nextAvailable.dayNumber)
+        }
+        return .review
     }
 
     static func slideStatus(
@@ -106,7 +181,9 @@ enum CoachingProgression {
         maxUnlockedOrder: Int,
         isAdmin: Bool = false
     ) -> CoachingSlideStatus {
-        if slide.isCleared { return .cleared }
+        if slide.isCleared {
+            return slide.completionStatus == .partial ? .partial : .cleared
+        }
         if isAdmin || slide.isOnboardingDefault { return .unlocked }
         let withinOrderLimit = maxUnlockedOrder > 0 && slide.orderIndex <= maxUnlockedOrder
         if !withinOrderLimit && !slide.isDirectlyUnlocked { return .locked }
@@ -132,22 +209,29 @@ struct CoachingBlockDaySlot: Equatable {
     let scheduledDate: String
     let dayId: UUID?
     let slotState: CoachingBlockDaySlotState
-    let isToday: Bool
+    let completionStatus: CoachingCompletionStatus
 }
 
 struct CoachingUnpublishedNote: Equatable {
     let fromDayNumber: Int
-    let nextReleaseDate: String
     let isAwaitingPlan: Bool
 
-    init(fromDayNumber: Int, nextReleaseDate: String, isAwaitingPlan: Bool = false) {
+    init(fromDayNumber: Int, isAwaitingPlan: Bool = false) {
         self.fromDayNumber = fromDayNumber
-        self.nextReleaseDate = nextReleaseDate
         self.isAwaitingPlan = isAwaitingPlan
     }
 }
 
+struct CoachingBlockStepProgressSummary: Equatable {
+    let completedSteps: Int
+    let fullClearedSteps: Int
+    let partialClearedSteps: Int
+    let totalSteps: Int
+}
+
 enum CoachingPlanLayout {
+    static let totalBlockSteps = 14
+
     private static let gregorianUTC: Calendar = {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
@@ -193,7 +277,7 @@ enum CoachingPlanLayout {
         }
         var slots: [CoachingBlockDaySlot] = []
         let sortedDays = days.sorted { $0.dayNumber < $1.dayNumber }
-        for dayNumber in 1...14 {
+        for dayNumber in 1...totalBlockSteps {
             let fallbackDate = blockDayDate(
                 startDate: startDate,
                 sortedDays: sortedDays,
@@ -206,7 +290,7 @@ enum CoachingPlanLayout {
                         scheduledDate: fallbackDate,
                         dayId: nil,
                         slotState: .unpublished,
-                        isToday: fallbackDate == userTodayIso
+                        completionStatus: .incomplete
                     )
                 )
                 continue
@@ -222,17 +306,64 @@ enum CoachingPlanLayout {
             case .available: slotState = .available
             case .locked: slotState = .locked
             }
+            let completionStatus: CoachingCompletionStatus = slotState == .completed
+                ? CoachingProgression.resolveDayCompletionStatus(
+                    isCompleted: row.isCompleted,
+                    completionStatus: row.completionStatus,
+                    clearSource: row.clearSource
+                )
+                : .incomplete
             slots.append(
                 CoachingBlockDaySlot(
                     dayNumber: dayNumber,
                     scheduledDate: row.scheduledDate,
                     dayId: row.id,
                     slotState: slotState,
-                    isToday: row.scheduledDate == userTodayIso
+                    completionStatus: completionStatus
                 )
             )
         }
         return slots
+    }
+
+    static func blockStepProgress(
+        days: [CoachingDayProgressInput],
+        userTodayIso: String
+    ) -> CoachingBlockStepProgressSummary {
+        var completed = 0
+        var full = 0
+        var partial = 0
+        for day in days {
+            guard CoachingProgression.dayAccessState(day: day, days: days, userTodayIso: userTodayIso) == .completed else {
+                continue
+            }
+            completed += 1
+            let status = CoachingProgression.resolveDayCompletionStatus(
+                isCompleted: day.isCompleted,
+                completionStatus: day.completionStatus,
+                clearSource: day.clearSource
+            )
+            if status == .partial {
+                partial += 1
+            } else {
+                full += 1
+            }
+        }
+        return CoachingBlockStepProgressSummary(
+            completedSteps: completed,
+            fullClearedSteps: full,
+            partialClearedSteps: partial,
+            totalSteps: totalBlockSteps
+        )
+    }
+
+    static func blockStepProgressLabel(
+        _ summary: CoachingBlockStepProgressSummary,
+        locale: AppLocale
+    ) -> String {
+        locale == .en
+            ? "\(summary.completedSteps) / \(summary.totalSteps) steps"
+            : "\(summary.completedSteps) / \(summary.totalSteps) ステップ"
     }
 
     static func blockDayDate(
@@ -254,28 +385,60 @@ enum CoachingPlanLayout {
         return addDaysToIsoDate(startDate, days: dayNumber - 1) ?? startDate
     }
 
-    static func unpublishedNote(slots: [CoachingBlockDaySlot], userTodayIso: String? = nil) -> CoachingUnpublishedNote? {
+    static func unpublishedNote(
+        slots: [CoachingBlockDaySlot],
+        userTodayIso: String? = nil
+    ) -> CoachingUnpublishedNote? {
         guard let first = slots.first(where: { slot in
             if slot.slotState == .unpublished { return true }
             guard slot.slotState == .locked else { return false }
             if let userTodayIso {
                 return slot.scheduledDate > userTodayIso
             }
-            return !slot.isToday
+            return true
         }) else {
             return nil
         }
         let isAwaitingPlan = first.slotState == .unpublished
-            && (userTodayIso.map { first.scheduledDate <= $0 } ?? first.isToday)
+            && (userTodayIso.map { first.scheduledDate <= $0 } ?? false)
         return CoachingUnpublishedNote(
             fromDayNumber: first.dayNumber,
-            nextReleaseDate: first.scheduledDate,
             isAwaitingPlan: isAwaitingPlan
         )
     }
 
-    static func todayDayId(days: [CoachingDayProgressInput], userTodayIso: String) -> UUID? {
-        days.first(where: { $0.scheduledDate == userTodayIso })?.id
+    static func unpublishedNoteText(_ note: CoachingUnpublishedNote, locale: AppLocale) -> String {
+        if note.isAwaitingPlan {
+            if locale == .ja {
+                return "STEP \(note.fromDayNumber) 以降のプランは準備中です"
+            }
+            return "STEP \(note.fromDayNumber) and later are being prepared"
+        }
+        if locale == .ja {
+            return "STEP \(note.fromDayNumber) 以降は順次解放されます"
+        }
+        return "STEP \(note.fromDayNumber) and later unlock sequentially"
+    }
+
+    static func stepLabel(_ dayNumber: Int) -> String {
+        "STEP \(dayNumber)"
+    }
+
+    static func stepProgressLabel(_ dayNumber: Int) -> String {
+        "STEP \(dayNumber) / \(totalBlockSteps)"
+    }
+
+    static func practiceSectionHeading(dayNumber: Int, locale: AppLocale) -> String {
+        locale == .en ? "STEP \(dayNumber) practice" : "STEP \(dayNumber) の練習"
+    }
+
+    static func canSkipDayTask(_ task: CoachingDayTaskRow) -> Bool {
+        if task.isCompleted { return false }
+        if task.taskType == "text_report" { return false }
+        if task.taskType == "slide" && task.slideCourseSlug == "onboarding-questionnaire" {
+            return false
+        }
+        return true
     }
 
     static func resolveCoachingTimezone(profile: Profile?) -> String {
@@ -291,9 +454,9 @@ enum CoachingPlanLayout {
 
     static func practiceNotePlaceholder(locale: AppLocale) -> String {
         if locale == .en {
-            return "Share how today's practice felt and how the difficulty was (e.g., too easy or too hard)."
+            return "Share how this practice felt and how the difficulty was (e.g., too easy or too hard)."
         }
-        return "今日の感想や課題の難易度を教えてください。簡単すぎる/難しすぎるなどあれば教えてください。"
+        return "今回の感想や課題の難易度を教えてください。簡単すぎる/難しすぎるなどあれば教えてください。"
     }
 
     static func taskDisplayTitle(_ task: CoachingDayTaskRow, locale: AppLocale) -> String {
@@ -309,35 +472,41 @@ enum CoachingPlanLayout {
     }
 
     static func slideAssignmentNotice(
-        scheduledDate: String?,
+        dayNumber: Int?,
         slideAlreadyCleared: Bool,
         taskCompleted: Bool,
+        taskCompletionStatus: CoachingCompletionStatus = .incomplete,
         locale: AppLocale
     ) -> String {
-        let md: String? = scheduledDate.flatMap { iso -> String? in
-            let parts = iso.split(separator: "-")
-            guard parts.count >= 3, let m = Int(parts[1]), let d = Int(parts[2]) else { return nil }
-            return "\(m)/\(d)"
-        }
+        let step = dayNumber.map { "STEP \($0)" }
         if taskCompleted {
-            if locale == .en {
-                return md.map { "Your \($0) assignment is complete." } ?? "This practice plan assignment is complete."
+            if taskCompletionStatus == .partial {
+                if locale == .en {
+                    return step.map { "\($0) assignment is partially cleared (△). Clear skipped game challenges to achieve ○." }
+                        ?? "This assignment is partially cleared (△). Clear skipped game challenges to achieve ○."
+                }
+                return step.map { "\($0) の課題は一部クリア（△）です。スキップしたゲーム課題をクリアすると○になります。" }
+                    ?? "この課題は一部クリア（△）です。スキップしたゲーム課題をクリアすると○になります。"
             }
-            return md.map { "\($0)分の課題はクリア済みです。" } ?? "この日の課題はクリア済みです。"
+            if locale == .en {
+                return step.map { "Your \($0) assignment is complete." }
+                    ?? "This practice plan assignment is complete."
+            }
+            return step.map { "\($0) の課題はクリア済みです。" } ?? "このステップの課題はクリア済みです。"
         }
         if slideAlreadyCleared {
             if locale == .en {
-                return md.map { "Please complete this again for your \($0) assignment." }
+                return step.map { "Please complete this again for your \($0) assignment." }
                     ?? "Please complete this again for your practice plan assignment."
             }
-            return md.map { "\($0)分の課題として、再度クリアしてください。" }
+            return step.map { "\($0) の課題として、再度クリアしてください。" }
                 ?? "練習プランの課題として、再度クリアしてください。"
         }
         if locale == .en {
-            return md.map { "Complete this for your \($0) assignment." }
+            return step.map { "Complete this for your \($0) assignment." }
                 ?? "Complete this for your practice plan assignment."
         }
-        return md.map { "\($0)分の課題としてクリアしてください。" }
+        return step.map { "\($0) の課題としてクリアしてください。" }
             ?? "練習プランの課題としてクリアしてください。"
     }
 }
