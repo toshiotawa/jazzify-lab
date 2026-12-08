@@ -3,10 +3,12 @@ import { vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   assertUsdPriceEligibleForManagedPayments,
+  buildPreservedScheduleDiscounts,
   buildStripeCheckoutSessionCreateParams,
   claimBlankJapanCountry,
   createStripeCheckoutSessionOnStripe,
   extractActiveScheduleId,
+  extractPreservedPhaseItemDiscounts,
   getStripeClient,
   hasPaidPremiumForCoaching,
   isJapanStripeEligible,
@@ -983,6 +985,199 @@ describe('stripe billing helpers', () => {
           expect.objectContaining({
             start_date: 2000,
             items: [{ price: 'price_prem', quantity: 1 }],
+          }),
+        ],
+      }),
+    );
+  });
+
+  it('preserves active discounts across current and next phases when removing bundled coaching or changing plans', async () => {
+    const activeForeverDiscount = {
+      id: 'di_forever',
+      end: null,
+      coupon: { id: 'CAMP20', duration: 'forever' },
+    } as unknown as Stripe.Discount;
+
+    const expiringRepeatingDiscount = {
+      id: 'di_expiring',
+      end: 2000,
+      coupon: { id: 'REPEAT_END', duration: 'repeating' },
+    } as unknown as Stripe.Discount;
+
+    const coachingOnlyDiscount = {
+      id: 'di_coach_only',
+      end: null,
+      coupon: {
+        id: 'COACH_ONLY',
+        duration: 'forever',
+        applies_to: { products: ['prod_c'] },
+      },
+    } as unknown as Stripe.Discount;
+
+    const scheduleWithDiscounts = {
+      id: 'sub_sched_disc',
+      current_phase: { start_date: 1000, end_date: 2000 },
+      phases: [
+        {
+          trial_end: null,
+          discounts: [{ discount: 'di_forever', coupon: 'CAMP20', promotion_code: null }],
+          items: [
+            {
+              price: 'price_prem',
+              quantity: 1,
+              discounts: [{ discount: 'di_item_prem', coupon: null, promotion_code: null }],
+            },
+            {
+              price: 'price_coach',
+              quantity: 1,
+              discounts: [{ discount: 'di_item_coach', coupon: null, promotion_code: null }],
+            },
+          ],
+        },
+      ],
+    } as unknown as Stripe.SubscriptionSchedule;
+
+    const preserved = buildPreservedScheduleDiscounts(
+      scheduleWithDiscounts,
+      {
+        discount: activeForeverDiscount,
+        discounts: [activeForeverDiscount, expiringRepeatingDiscount, coachingOnlyDiscount],
+      },
+      2000,
+      ['prod_p'],
+    );
+    expect(preserved.currentPhaseDiscounts).toEqual([
+      { discount: 'di_forever' },
+      { discount: 'di_expiring' },
+      { discount: 'di_coach_only' },
+    ]);
+    // Expiring discount (end <= phaseEnd) and coaching-only discount are excluded from next Premium-only phase.
+    expect(preserved.nextPhaseDiscounts).toEqual([{ discount: 'di_forever' }]);
+
+    // Legacy phase coupon fallback works when subscription discount objects are absent.
+    const legacyPreserved = buildPreservedScheduleDiscounts(
+      { phases: [{ coupon: 'LEGACY50', discounts: [] }] } as unknown as Stripe.SubscriptionSchedule,
+      { discount: null, discounts: [] },
+      2000,
+    );
+    expect(legacyPreserved).toEqual({
+      currentPhaseDiscounts: [{ coupon: 'LEGACY50' }],
+      nextPhaseDiscounts: [{ coupon: 'LEGACY50' }],
+    });
+
+    expect(extractPreservedPhaseItemDiscounts(scheduleWithDiscounts, 'price_prem')).toEqual([
+      { discount: 'di_item_prem' },
+    ]);
+
+    const update = vi.fn().mockResolvedValue({});
+    const stripe = {
+      subscriptionSchedules: {
+        create: vi.fn().mockResolvedValue(scheduleWithDiscounts),
+        update,
+        release: vi.fn(),
+      },
+    } as unknown as Stripe;
+
+    await scheduleBundleCoachingRemoval(
+      stripe,
+      {
+        id: 'sub_bundle_disc',
+        current_period_start: 1000,
+        current_period_end: 2000,
+        trial_end: null,
+        discount: activeForeverDiscount,
+        discounts: [activeForeverDiscount, expiringRepeatingDiscount, coachingOnlyDiscount],
+      } as unknown as Stripe.Subscription,
+      {
+        itemId: 'si_p',
+        priceId: 'price_prem',
+        productId: 'prod_p',
+        lookupKey: 'jazzify_premium_monthly_jpy',
+        productKind: 'premium',
+        planCode: 'core_monthly',
+        currency: 'JPY',
+        interval: 'month',
+        quantity: 1,
+      },
+      {
+        itemId: 'si_c',
+        priceId: 'price_coach',
+        productId: 'prod_c',
+        lookupKey: 'jazzify_coaching_monthly_jpy',
+        productKind: 'coaching',
+        planCode: 'coaching_monthly',
+        currency: 'JPY',
+        interval: 'month',
+        quantity: 1,
+      },
+    );
+
+    expect(update).toHaveBeenCalledWith(
+      'sub_sched_disc',
+      expect.objectContaining({
+        end_behavior: 'release',
+        phases: [
+          expect.objectContaining({
+            start_date: 1000,
+            end_date: 2000,
+            discounts: [
+              { discount: 'di_forever' },
+              { discount: 'di_expiring' },
+              { discount: 'di_coach_only' },
+            ],
+            items: [
+              { price: 'price_prem', quantity: 1, discounts: [{ discount: 'di_item_prem' }] },
+              { price: 'price_coach', quantity: 1, discounts: [{ discount: 'di_item_coach' }] },
+            ],
+          }),
+          expect.objectContaining({
+            start_date: 2000,
+            discounts: [{ discount: 'di_forever' }],
+            items: [
+              { price: 'price_prem', quantity: 1, discounts: [{ discount: 'di_item_prem' }] },
+            ],
+          }),
+        ],
+      }),
+    );
+
+    const planUpdate = vi.fn().mockResolvedValue({});
+    const planStripe = {
+      subscriptionSchedules: {
+        create: vi.fn().mockResolvedValue({
+          id: 'sub_sched_plan_disc',
+          current_phase: { start_date: 1000, end_date: 2000 },
+          phases: [{ discounts: [{ discount: 'di_forever', coupon: null, promotion_code: null }] }],
+        }),
+        update: planUpdate,
+        release: vi.fn(),
+      },
+    } as unknown as Stripe;
+
+    await scheduleStripePlanChange(
+      planStripe,
+      {
+        id: 'sub_yearly_disc',
+        current_period_start: 1000,
+        current_period_end: 2000,
+        trial_end: null,
+        discount: activeForeverDiscount,
+        discounts: [activeForeverDiscount],
+        items: { data: [{ price: { id: 'price_y' }, quantity: 1 }] },
+      } as unknown as Stripe.Subscription,
+      'price_m',
+      'prod_p',
+    );
+
+    expect(planUpdate).toHaveBeenCalledWith(
+      'sub_sched_plan_disc',
+      expect.objectContaining({
+        phases: [
+          expect.objectContaining({
+            discounts: [{ discount: 'di_forever' }],
+          }),
+          expect.objectContaining({
+            discounts: [{ discount: 'di_forever' }],
           }),
         ],
       }),

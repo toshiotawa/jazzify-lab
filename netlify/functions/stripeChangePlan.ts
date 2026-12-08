@@ -3,7 +3,9 @@ import Stripe from 'stripe';
 import {
   authenticateRequest,
   billingCorsHeaders,
+  buildPreservedScheduleDiscounts,
   extractActiveScheduleId,
+  extractPreservedPhaseItemDiscounts,
   extractSubscriptionItemsByKind,
   getStripeClient,
   getUserStripeSubscription,
@@ -32,6 +34,7 @@ export const scheduleStripePlanChange = async (
   stripe: Stripe,
   current: Stripe.Subscription,
   targetPriceId: string,
+  targetProductId?: string | null,
 ): Promise<void> => {
   const schedule = await stripe.subscriptionSchedules.create({ from_subscription: current.id });
   const currentPhase = schedule.current_phase;
@@ -50,6 +53,14 @@ export const scheduleStripePlanChange = async (
       ? trialEndCandidate
       : undefined;
 
+  const { currentPhaseDiscounts, nextPhaseDiscounts } = buildPreservedScheduleDiscounts(
+    schedule,
+    current,
+    phaseEnd,
+    targetProductId ? [targetProductId] : [],
+  );
+  const currentItemDiscounts = extractPreservedPhaseItemDiscounts(schedule, currentPriceId);
+
   try {
     await stripe.subscriptionSchedules.update(schedule.id, {
       end_behavior: 'release',
@@ -57,15 +68,23 @@ export const scheduleStripePlanChange = async (
         {
           start_date: phaseStart,
           end_date: phaseEnd,
-          items: [{ price: currentPriceId, quantity }],
+          items: [
+            {
+              price: currentPriceId,
+              quantity,
+              ...(currentItemDiscounts.length > 0 ? { discounts: currentItemDiscounts } : {}),
+            },
+          ],
           proration_behavior: 'none',
           ...(trialEnd ? { trial_end: trialEnd } : {}),
+          ...(currentPhaseDiscounts.length > 0 ? { discounts: currentPhaseDiscounts } : {}),
         },
         {
           start_date: phaseEnd,
           items: [{ price: targetPriceId, quantity }],
           iterations: 1,
           proration_behavior: 'none',
+          ...(nextPhaseDiscounts.length > 0 ? { discounts: nextPhaseDiscounts } : {}),
         },
       ],
     });
@@ -178,7 +197,9 @@ export const handler: Handler = async (event) => {
       stripeLookupKeyForPlan('premium', target, billingCurrency),
     );
 
-    await scheduleStripePlanChange(stripe, current, price.id);
+    const targetProductId =
+      typeof price.product === 'string' ? price.product : (price.product?.id ?? null);
+    await scheduleStripePlanChange(stripe, current, price.id, targetProductId);
 
     const refreshed = await retrieveExpandedStripeSubscription(stripe, current.id);
     await mirrorStripeSubscription(supabase, refreshed, { stripe });

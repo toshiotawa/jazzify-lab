@@ -5,7 +5,9 @@ import {
   STRIPE_SUBSCRIPTION_EXPAND,
   authenticateRequest,
   billingCorsHeaders,
+  buildPreservedScheduleDiscounts,
   extractActiveScheduleId,
+  extractPreservedPhaseItemDiscounts,
   extractSubscriptionItemsByKind,
   getStripeClient,
   getUserStripeCoachingSubscription,
@@ -42,6 +44,15 @@ export const scheduleBundleCoachingRemoval = async (
       ? trialEndCandidate
       : undefined;
 
+  const { currentPhaseDiscounts, nextPhaseDiscounts } = buildPreservedScheduleDiscounts(
+    schedule,
+    current,
+    phaseEnd,
+    [premiumItem.productId],
+  );
+  const premiumItemDiscounts = extractPreservedPhaseItemDiscounts(schedule, premiumItem.priceId);
+  const coachingItemDiscounts = extractPreservedPhaseItemDiscounts(schedule, coachingItem.priceId);
+
   try {
     await stripe.subscriptionSchedules.update(schedule.id, {
       end_behavior: 'release',
@@ -50,17 +61,33 @@ export const scheduleBundleCoachingRemoval = async (
           start_date: phaseStart,
           end_date: phaseEnd,
           items: [
-            { price: premiumItem.priceId, quantity: premiumItem.quantity },
-            { price: coachingItem.priceId, quantity: coachingItem.quantity },
+            {
+              price: premiumItem.priceId,
+              quantity: premiumItem.quantity,
+              ...(premiumItemDiscounts.length > 0 ? { discounts: premiumItemDiscounts } : {}),
+            },
+            {
+              price: coachingItem.priceId,
+              quantity: coachingItem.quantity,
+              ...(coachingItemDiscounts.length > 0 ? { discounts: coachingItemDiscounts } : {}),
+            },
           ],
           proration_behavior: 'none',
           ...(trialEnd ? { trial_end: trialEnd } : {}),
+          ...(currentPhaseDiscounts.length > 0 ? { discounts: currentPhaseDiscounts } : {}),
         },
         {
           start_date: phaseEnd,
-          items: [{ price: premiumItem.priceId, quantity: premiumItem.quantity }],
+          items: [
+            {
+              price: premiumItem.priceId,
+              quantity: premiumItem.quantity,
+              ...(premiumItemDiscounts.length > 0 ? { discounts: premiumItemDiscounts } : {}),
+            },
+          ],
           iterations: 1,
           proration_behavior: 'none',
+          ...(nextPhaseDiscounts.length > 0 ? { discounts: nextPhaseDiscounts } : {}),
         },
       ],
     });

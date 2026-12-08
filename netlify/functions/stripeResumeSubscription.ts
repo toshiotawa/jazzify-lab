@@ -1,4 +1,5 @@
 import type { Handler } from '@netlify/functions';
+import type Stripe from 'stripe';
 import {
   authenticateRequest,
   billingCorsHeaders,
@@ -132,7 +133,7 @@ export const handler: Handler = async (event) => {
       coachingItem !== null &&
       current.metadata?.bundle_coaching_cancelled === 'true';
 
-    let updated = await stripe.subscriptions.update(current.id, {
+    let updated: Stripe.Subscription = await stripe.subscriptions.update(current.id, {
       cancel_at_period_end: false,
       ...(shouldRestoreBundleCoachingRemoval
         ? { metadata: { ...(current.metadata ?? {}), bundle_coaching_cancelled: '' } }
