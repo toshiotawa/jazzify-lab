@@ -108,6 +108,9 @@ final class DefenseGameSession: ObservableObject {
     private var startGeneration: UInt64 = 0
     /// `restartInPlace` ごとに増える。前ランの非同期完了が次ランの状態を上書きしないためのガード。
     private var runGeneration: UInt64 = 0
+    #if DEBUG
+    private(set) var qaNoteInputCount = 0
+    #endif
     /// 伴奏の読み込み完了済みなら、その時点の practiceMode。nil は未読み込み（再起動時に再取得が必要）。
     private var preparedAudioPracticeMode: Bool?
     private var pauseWaiters: [CheckedContinuation<Void, Never>] = []
@@ -502,6 +505,15 @@ final class DefenseGameSession: ObservableObject {
         }
         phase = .playing
         PlayLaunchTiming.end("DefensePlay")
+        #if DEBUG
+        if QAHarness.isActive {
+            if QAHarness.shared.autoClear {
+                qaForceClear()
+            } else if QAHarness.shared.autoGameOver {
+                qaForceGameOver()
+            }
+        }
+        #endif
 
         if tutorialOptions == nil, !isSharedProgressionStage, !isSeparateTracksStage {
             let stageSnapshot = stage
@@ -725,6 +737,11 @@ final class DefenseGameSession: ObservableObject {
         let preserveClearedStateOnPendingSwitch = isCallResponseBacking
             && !practiceMode
             && tutorialOptions == nil
+        #if DEBUG
+        if QAHarness.isActive {
+            qaNoteInputCount += 1
+        }
+        #endif
         let evaluation = DefensePhraseJudge.evaluateNoteOn(
             state: judgeState,
             stageRequiredCompletionCount: stage.requiredCompletionCount,
@@ -1247,6 +1264,8 @@ final class DefenseGameSession: ObservableObject {
             }
         } else {
             runtime.result = .clear
+            hud.awaitingEndlessChoice = false
+            hud.result = .clear
             if !resultHandled {
                 resultHandled = true
                 handleResult()
@@ -1386,6 +1405,70 @@ final class DefenseGameSession: ObservableObject {
             )
         }
     }
+
+    #if DEBUG
+    var qaSessionId: String {
+        String(UInt(bitPattern: ObjectIdentifier(self)))
+    }
+
+    var qaRunGeneration: UInt64 {
+        runGeneration
+    }
+
+    var qaSupportsEndlessPrompt: Bool {
+        runtime.endlessPromptEnabled && !practiceMode && tutorialOptions == nil
+    }
+
+    var qaAudioPlaying: Bool {
+        if isSeparateTracksStage {
+            return DefenseSeparateTracksAudio.shared.qaIsPlaying
+        }
+        if isSharedProgressionStage {
+            return DefenseSharedProgressionAudio.shared.qaIsPlaying
+        }
+        return DefenseBackingAudio.shared.qaIsPlaying
+    }
+
+    func qaForceEndlessPrompt() {
+        guard phase == .playing, runtime.result == .playing, !practiceMode, runtime.endlessPromptEnabled else { return }
+        runtime.enemiesDefeated = max(1, runtime.targetEnemiesDefeated)
+        runtime.awaitingEndlessChoice = true
+        advanceFrame(currentTime: lastFrameTime ?? 0)
+    }
+
+    func qaForceClear() {
+        guard phase == .playing, runtime.result == .playing else { return }
+        if !practiceMode && usesCallResponseTierPath {
+            if !runtime.awaitingEndlessChoice {
+                runtime.enemiesDefeated = max(1, runtime.targetEnemiesDefeated)
+                runtime.awaitingEndlessChoice = true
+                advanceFrame(currentTime: lastFrameTime ?? 0)
+            }
+            respondToEndlessChoice(continueEndless: false)
+        } else {
+            runtime.result = .clear
+            hud.result = .clear
+            if !resultHandled {
+                resultHandled = true
+                handleResult()
+            }
+        }
+    }
+
+    func qaForceGameOver() {
+        guard phase == .playing, runtime.result == .playing else { return }
+        runtime.awaitingEndlessChoice = false
+        runtime.playerHp = 0
+        runtime.result = .gameOver
+        hud.playerHp = 0
+        hud.awaitingEndlessChoice = false
+        hud.result = .gameOver
+        if !resultHandled {
+            resultHandled = true
+            handleResult()
+        }
+    }
+    #endif
 }
 
 private extension Array {

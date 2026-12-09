@@ -310,6 +310,14 @@ class DefenseSeparateTracksDeck {
   isPaused(): boolean {
     return this.paused;
   }
+
+  isPlaying(): boolean {
+    return !this.paused && this.workletNode !== null && this.getAudioContextState() === 'running';
+  }
+
+  getAudioContextState(): AudioContextState | null {
+    return sharedAudioContext?.state ?? null;
+  }
 }
 
 export const defenseSeparateTracksDeck = new DefenseSeparateTracksDeck();

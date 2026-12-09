@@ -247,6 +247,18 @@ class DefenseSharedProgressionDeck {
     return this.graph?.ctx.currentTime ?? 0;
   }
 
+  getAudioContextState(): AudioContextState | null {
+    return this.graph?.ctx.state ?? sharedAudioContext?.state ?? null;
+  }
+
+  isPaused(): boolean {
+    return this.paused;
+  }
+
+  isPlaying(): boolean {
+    return !this.paused && (this.slotA !== null || this.slotB !== null) && this.getAudioContextState() === 'running';
+  }
+
   getAudiblePhraseIndex(): number {
     return this.audiblePhraseIndex;
   }

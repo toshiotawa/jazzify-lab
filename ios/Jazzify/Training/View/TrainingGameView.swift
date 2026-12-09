@@ -74,6 +74,12 @@ struct TrainingGameView<ResultContent: View>: View {
         .onAppear {
             OrientationManager.shared.lock(.portrait)
             scene.session = session
+            #if DEBUG
+            if QAHarness.isActive {
+                QAHarness.shared.registerTrainingSession(session)
+                QAHarness.shared.incrementViewAppearCount()
+            }
+            #endif
         }
         .task {
             await session.start()
@@ -81,6 +87,11 @@ struct TrainingGameView<ResultContent: View>: View {
         .onDisappear {
             OrientationManager.shared.lock(.portrait)
             session.stop()
+            #if DEBUG
+            if QAHarness.isActive {
+                QAHarness.shared.unregisterTrainingSession(session)
+            }
+            #endif
         }
         .sheet(isPresented: $isSettingsOpen, onDismiss: {
             session.isPaused = false

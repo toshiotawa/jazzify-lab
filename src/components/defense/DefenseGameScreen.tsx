@@ -165,6 +165,25 @@ import {
   computeUnpressedNoteOpacity,
 } from '@/utils/survivalStaffHintOpacity';
 
+export interface DefenseQaHookHandle {
+  readonly mountId: string;
+  readonly forceClear: () => void;
+  readonly forceGameOver: () => void;
+  readonly forceEndlessPrompt: () => void;
+  readonly getSnapshot: () => {
+    readonly phase: string;
+    readonly runGeneration: number;
+    readonly practiceMode: boolean;
+    readonly audioContextState: AudioContextState | 'none';
+    readonly isPlaying: boolean;
+    readonly isPaused: boolean;
+    readonly speedRatio: number;
+    readonly preparedRatio: number;
+    readonly score: number;
+    readonly elapsedSec: number;
+  };
+}
+
 interface DefenseGameScreenProps {
   readonly stage: DefenseStage;
   readonly difficulty: DefenseDifficulty;
@@ -188,6 +207,8 @@ interface DefenseGameScreenProps {
   readonly tutorialConcertMidis?: readonly [number, number, number];
   readonly onTutorialPhraseSucceeded?: () => void;
   readonly suppressResultScreen?: boolean;
+  readonly qaHookRef?: React.MutableRefObject<DefenseQaHookHandle | null>;
+  readonly onQaMount?: (mountId: string) => void;
 }
 
 interface FinalStats {
@@ -226,6 +247,8 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   tutorialConcertMidis: tutorialConcertMidisProp,
   onTutorialPhraseSucceeded,
   suppressResultScreen = false,
+  qaHookRef,
+  onQaMount,
 }) => {
   const tutorialConcertMidis = tutorialConcertMidisProp ?? DEFAULT_TUTORIAL_CONCERT_MIDIS;
   const isTutorialSession = tutorialOptions != null;
@@ -340,6 +363,9 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     defenseStartCountdownDisplaySec(DEFENSE_START_COUNTDOWN_SEC),
   );
   const [finalStats, setFinalStats] = useState<FinalStats | null>(null);
+  const finalStatsRef = useRef<FinalStats | null>(null);
+  finalStatsRef.current = finalStats;
+  const qaMountIdRef = useRef<string | null>(null);
   const [backingPhraseIndex, setBackingPhraseIndex] = useState(0);
   const [progressionActiveIndex, setProgressionActiveIndex] = useState(-1);
   const progressionActiveIndexRef = useRef(-1);
@@ -1921,6 +1947,102 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
       keyboardHintOpacity,
     );
   }, [keyboardHints, showTargetHints, keyboardHintOpacity, voiceSequential]);
+
+  useEffect(() => {
+    if (!import.meta.env.DEV || !qaHookRef) {
+      return undefined;
+    }
+    if (qaMountIdRef.current === null) {
+      qaMountIdRef.current = `defense-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      onQaMount?.(qaMountIdRef.current);
+    }
+    const mountId = qaMountIdRef.current;
+    qaHookRef.current = {
+      mountId,
+      forceClear: () => {
+        const runtime = runtimeRef.current;
+        if (phaseRef.current !== 'playing') return;
+        if (!runtime.practiceMode && runtime.targetEnemiesDefeated === 0) {
+          runtime.elapsedSec = Math.max(runtime.elapsedSec, runtime.surviveSeconds);
+        } else if (
+          !runtime.practiceMode
+          && runtime.targetEnemiesDefeated > 0
+          && !runtime.endlessPromptEnabled
+        ) {
+          runtime.enemiesDefeated = Math.max(runtime.enemiesDefeated, runtime.targetEnemiesDefeated);
+          runtime.result = 'clear';
+        } else {
+          runtime.awaitingEndlessChoice = false;
+          runtime.result = 'clear';
+        }
+      },
+      forceGameOver: () => {
+        const runtime = runtimeRef.current;
+        if (phaseRef.current !== 'playing') return;
+        runtime.awaitingEndlessChoice = false;
+        const enemy = runtime.enemies[0];
+        if (enemy && !runtime.practiceMode) {
+          if (!enemy.active) {
+            enemy.active = true;
+            runtime.activeEnemyCount += 1;
+          }
+          enemy.x = runtime.playerX;
+          enemy.damage = Math.max(1, runtime.playerHp);
+          enemy.lastAttackAt = runtime.elapsedSec - 1;
+          enemy.attackHitPending = true;
+          runtime.enemyBehavior = 'approach';
+          return;
+        }
+        runtime.playerHp = 0;
+        runtime.result = 'gameover';
+      },
+      forceEndlessPrompt: () => {
+        const runtime = runtimeRef.current;
+        if (phaseRef.current !== 'playing') return;
+        if (!runtime.endlessPromptEnabled || runtime.practiceMode) return;
+        runtime.enemiesDefeated = Math.max(runtime.enemiesDefeated, runtime.targetEnemiesDefeated);
+        runtime.awaitingEndlessChoice = true;
+      },
+      getSnapshot: () => {
+        const runtime = runtimeRef.current;
+        const reportedPhase = finalStatsRef.current
+          ? 'result'
+          : runtime.awaitingEndlessChoice
+            ? 'endlessPrompt'
+            : phaseRef.current;
+        const audioContextState = isSeparateTracksStage
+          ? defenseSeparateTracksDeck.getAudioContextState()
+          : isSharedProgressionStage
+            ? defenseSharedProgressionDeck.getAudioContextState()
+            : defenseBackingDeck.getAudioContextState();
+        const isPlaying = isSeparateTracksStage
+          ? defenseSeparateTracksDeck.isPlaying()
+          : isSharedProgressionStage
+            ? defenseSharedProgressionDeck.isPlaying()
+            : defenseBackingDeck.isPlaying();
+        const isPaused = isSeparateTracksStage
+          ? defenseSeparateTracksDeck.isPaused()
+          : isSharedProgressionStage
+            ? defenseSharedProgressionDeck.isPaused()
+            : defenseBackingDeck.isPaused();
+        return {
+          phase: reportedPhase,
+          runGeneration: runGenerationRef.current,
+          practiceMode: practiceModeRef.current,
+          audioContextState: audioContextState ?? 'none',
+          isPlaying,
+          isPaused,
+          speedRatio: defensePracticeSpeedRatio(practiceSpeedPercentRef.current),
+          preparedRatio: preparedRatioRef.current,
+          score: runtime.enemiesDefeated,
+          elapsedSec: runtime.elapsedSec,
+        };
+      },
+    };
+    return () => {
+      qaHookRef.current = null;
+    };
+  }, [qaHookRef, onQaMount, isSeparateTracksStage, isSharedProgressionStage]);
 
   return (
     <div className="defense-game-screen relative h-[100dvh] overflow-hidden bg-slate-950 text-white">

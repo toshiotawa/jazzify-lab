@@ -90,6 +90,11 @@ final class SupabaseService: Sendable {
     }
 
     func currentUserId() async throws -> UUID {
+        #if DEBUG
+        if QAHarness.isActive {
+            return QAHarness.dummyUserId
+        }
+        #endif
         let session = try await client.auth.session
         return session.user.id
     }
@@ -872,6 +877,17 @@ final class SupabaseService: Sendable {
         surviveSec: Int,
         enemiesDefeated: Int
     ) async throws -> RecordDefenseStageClearV2Result {
+        #if DEBUG
+        if QAHarness.isActive {
+            let recordId = QAHarness.shared.record("recordDefenseStageClearV2")
+            return RecordDefenseStageClearV2Result(
+                isFirstClear: false,
+                recordId: recordId,
+                stageId: stageId,
+                error: nil
+            )
+        }
+        #endif
         struct Params: Encodable {
             let p_stage_id: UUID
             let p_star_rank: Int
@@ -943,6 +959,17 @@ final class SupabaseService: Sendable {
         surviveSec: Int,
         enemiesDefeated: Int
     ) async throws -> RecordDefenseClearV2Result {
+        #if DEBUG
+        if QAHarness.isActive {
+            let recordId = QAHarness.shared.record("recordDefenseClearV2")
+            return RecordDefenseClearV2Result(
+                isFirstClear: false,
+                recordId: recordId,
+                nodeId: nodeId,
+                error: nil
+            )
+        }
+        #endif
         struct Params: Encodable {
             let p_node_id: UUID
             let p_stage_id: String
@@ -990,6 +1017,19 @@ final class SupabaseService: Sendable {
         enemiesDefeated: Int,
         surviveSec: Int? = nil
     ) async throws -> FinalizeDefenseEndlessRecordResult {
+        #if DEBUG
+        if QAHarness.isActive {
+            _ = QAHarness.shared.record("finalizeDefenseEndlessRecord")
+            return FinalizeDefenseEndlessRecordResult(
+                recordId: recordId,
+                nodeId: nil,
+                stageId: nil,
+                improvedEndlessBest: true,
+                enemiesDefeated: enemiesDefeated,
+                error: nil
+            )
+        }
+        #endif
         struct Params: Encodable {
             let p_record_id: String
             let p_enemies_defeated: Int
@@ -2666,6 +2706,11 @@ final class SupabaseService: Sendable {
         mode: String? = nil,
         tier: String? = nil
     ) async throws -> [UserBadgeRow] {
+        #if DEBUG
+        if QAHarness.isActive {
+            return []
+        }
+        #endif
         let params = BadgeGrantParams(
             p_event: event,
             p_map_category: mapCategory,
@@ -3224,6 +3269,12 @@ final class SupabaseService: Sendable {
         surviveSec: Int,
         enemiesDefeated: Int
     ) async throws -> Bool {
+        #if DEBUG
+        if QAHarness.isActive {
+            _ = QAHarness.shared.record("upsertDefenseStageClear")
+            return false
+        }
+        #endif
         struct Existing: Decodable { let id: String; let clear_count: Int? }
         struct ClearUpsert: Encodable {
             let user_id: UUID
@@ -3362,6 +3413,11 @@ final class SupabaseService: Sendable {
     }
 
     func fetchMyTrainingSummary() async throws -> [TrainingScoreSummary] {
+        #if DEBUG
+        if QAHarness.isActive {
+            return []
+        }
+        #endif
         struct SummaryRow: Decodable {
             let training_id: UUID
             let best_score: Int
@@ -3385,6 +3441,11 @@ final class SupabaseService: Sendable {
     }
 
     func fetchTrainingRanking(trainingId: UUID, limit: Int = 100) async throws -> [TrainingRankingEntry] {
+        #if DEBUG
+        if QAHarness.isActive {
+            return []
+        }
+        #endif
         struct RankingRow: Decodable {
             let rank_position: Int
             let user_id: UUID
@@ -3419,6 +3480,16 @@ final class SupabaseService: Sendable {
     }
 
     func upsertTrainingScore(trainingId: UUID, score: Int) async throws -> TrainingUpsertResult {
+        #if DEBUG
+        if QAHarness.isActive {
+            _ = QAHarness.shared.record("upsertTrainingScore")
+            return TrainingUpsertResult(
+                bestScore: score,
+                bestRank: TrainingRank.scoreToRank(score, kind: .noteReading),
+                isNewBest: score > 0
+            )
+        }
+        #endif
         struct RpcParams: Encodable {
             let p_training_id: UUID
             let p_score: Int

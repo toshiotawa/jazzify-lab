@@ -125,18 +125,34 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         DEVELOPMENT_TEAM: ""
 
+  JazzifyUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: JazzifyUITests
+    dependencies:
+      - target: Jazzify
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: jp.jazzify.app.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Jazzify
+        DEVELOPMENT_TEAM: ""
+
 schemes:
   Jazzify:
     build:
       targets:
         Jazzify: all
         JazzifyTests: [test]
+        JazzifyUITests: [test]
     run:
       config: Debug
     test:
       config: Debug
       targets:
         - JazzifyTests
+        - JazzifyUITests
     profile:
       config: Release
     analyze:
@@ -155,3 +171,15 @@ schemes:
       config: Debug
       targets:
         - JazzifyPestoTests
+
+  JazzifyUITests:
+    build:
+      targets:
+        Jazzify: all
+        JazzifyUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - JazzifyUITests

@@ -48,12 +48,12 @@
     "incremental": true,
     "tsBuildInfoFile": "./node_modules/.cache/tsbuildinfo.json"
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "e2e/**/*"],
   "exclude": [
     "node_modules",
     "dist",
-    "**/*.test.*",
-    "**/*.spec.*",
+    "src/**/*.test.*",
+    "src/**/*.spec.*",
     "src/game/defense/audio/defenseSeparateTracksProcessor.entry.ts"
   ],
   "references": [{ "path": "./tsconfig.node.json" }]

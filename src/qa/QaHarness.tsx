@@ -1,0 +1,478 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import type { User } from '@supabase/supabase-js';
+
+import {
+  DefenseGameScreen,
+  type DefenseQaHookHandle,
+} from '@/components/defense/DefenseGameScreen';
+import {
+  TrainingGameScreen,
+  type TrainingQaHookHandle,
+} from '@/components/training/TrainingGameScreen';
+import { TrainingResult } from '@/components/training/TrainingResult';
+import {
+  QA_DEFENSE_DIFFICULTY,
+  QA_DEFENSE_SHARED_PROGRESSION_STAGE,
+  QA_DEFENSE_SIMPLE_STAGE,
+  QA_HARNESS_BUNDLE_MARKER,
+  QA_TRAINING_CHORD_ROW,
+} from '@/qa/qaFixtures';
+import { useAuthStore } from '@/stores/authStore';
+import { useGameStore } from '@/stores/gameStore';
+
+type QaScenario =
+  | 'defense-simple'
+  | 'defense-tier'
+  | 'defense-shared-progression'
+  | 'training-basic';
+
+type QaScreen = 'game' | 'ranking' | 'home';
+
+interface QaRecordCounts {
+  recordDefenseClearV2: number;
+  recordDefenseStageClearV2: number;
+  defenseStageClearUpsert: number;
+  onClear: number;
+  finalizeDefenseEndless: number;
+  upsertTrainingScore: number;
+}
+
+interface QaStateSnapshot {
+  readonly screen: QaScreen;
+  readonly mountId: string | null;
+  readonly mountCount: number;
+  readonly phase: string;
+  readonly runGeneration: number;
+  readonly practiceMode: boolean;
+  readonly audioContextState: AudioContextState | 'none';
+  readonly isPlaying: boolean;
+  readonly isPaused: boolean;
+  readonly audioLoadCount: number;
+  readonly audioFetchCount: number;
+  readonly audioDecodeCount: number;
+  readonly speedRatio: number;
+  readonly preparedRatio: number;
+  readonly score: number;
+  readonly elapsedSec: number;
+  readonly recordCounts: QaRecordCounts & { readonly totalClearRecords: number };
+}
+
+interface QaWindowApi {
+  readonly forceClear: () => void;
+  readonly forceGameOver: () => void;
+  readonly forceEndlessPrompt: () => void;
+  readonly answerCurrentQuestion: () => boolean;
+  readonly getState: () => QaStateSnapshot;
+}
+
+declare global {
+  interface Window {
+    __QA__?: QaWindowApi;
+    __QA_ALLOW_LOOPBACK_ROUTES__?: boolean;
+  }
+}
+
+const QA_USER: User = {
+  id: 'qa-user-1',
+  app_metadata: {},
+  user_metadata: {},
+  aud: 'authenticated',
+  created_at: '2026-01-01T00:00:00.000Z',
+};
+
+const createEmptyRecordCounts = (): QaRecordCounts => ({
+  recordDefenseClearV2: 0,
+  recordDefenseStageClearV2: 0,
+  defenseStageClearUpsert: 0,
+  onClear: 0,
+  finalizeDefenseEndless: 0,
+  upsertTrainingScore: 0,
+});
+
+const parseScenario = (pathname: string): QaScenario => {
+  const slug = pathname.replace(/^\/__qa\/?/, '').split('/')[0] ?? '';
+  if (
+    slug === 'defense-tier'
+    || slug === 'defense-shared-progression'
+    || slug === 'training-basic'
+  ) {
+    return slug;
+  }
+  return 'defense-simple';
+};
+
+const resolveRequestUrl = (input: RequestInfo | URL): string => {
+  if (typeof input === 'string') return input;
+  if (input instanceof URL) return input.href;
+  return input.url;
+};
+
+const resolveRequestMethod = (input: RequestInfo | URL, init?: RequestInit): string => {
+  const raw = init?.method ?? (input instanceof Request ? input.method : 'GET');
+  return raw.toUpperCase();
+};
+
+const isAudioUrl = (url: string): boolean => (
+  url.includes('/__qa-audio/')
+  || /\.(?:wav|mp3|ogg|m4a)(?:$|\?)/i.test(url)
+);
+
+const isSupabaseEndpoint = (url: string): boolean => (
+  url.includes('.supabase.co')
+  || url.includes('/rest/v1/')
+  || url.includes('/auth/v1/')
+  || url.includes('/functions/v1/')
+  || url.includes('/storage/v1/')
+);
+
+const jsonResponse = (body: unknown, status = 200): Response => (
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  })
+);
+
+const buildMockSupabaseResponse = (
+  url: string,
+  method: string,
+  counts: QaRecordCounts,
+): Response => {
+  if (url.includes('/rest/v1/rpc/rpc_record_defense_clear_v2')) {
+    return jsonResponse({
+      is_first_clear: counts.recordDefenseClearV2 === 1,
+      record_id: `qa-clear-rec-${counts.recordDefenseClearV2}`,
+      node_id: 'qa-node-1',
+    });
+  }
+  if (url.includes('/rest/v1/rpc/rpc_record_defense_stage_clear_v2')) {
+    return jsonResponse({
+      is_first_clear: counts.recordDefenseStageClearV2 === 1,
+      record_id: `qa-stage-rec-${counts.recordDefenseStageClearV2}`,
+      stage_id: 'qa-stage-simple-1',
+    });
+  }
+  if (url.includes('/rest/v1/rpc/rpc_finalize_defense_endless_record')) {
+    return jsonResponse({
+      record_id: 'qa-clear-rec-1',
+      node_id: 'qa-node-1',
+      stage_id: 'qa-stage-simple-1',
+      improved_endless_best: true,
+      enemies_defeated: 5,
+    });
+  }
+  if (url.includes('/rest/v1/rpc/rpc_upsert_training_score')) {
+    return jsonResponse([
+      {
+        best_score: 5,
+        best_rank: 'A',
+        is_new_best: counts.upsertTrainingScore === 1,
+      },
+    ]);
+  }
+  if (url.includes('/rest/v1/rpc/rpc_get_my_training_summary')) {
+    return jsonResponse([
+      {
+        training_id: 'qa-training-chord-1',
+        best_score: 5,
+        best_rank: 'A',
+        rank_position: 1,
+      },
+    ]);
+  }
+  if (url.includes('/rest/v1/defense_stage_clears')) {
+    return method === 'POST' ? jsonResponse([], 201) : jsonResponse(null);
+  }
+  if (url.includes('/auth/v1/')) {
+    return jsonResponse({ user: null });
+  }
+  if (url.includes('/functions/v1/')) {
+    return jsonResponse({});
+  }
+  return jsonResponse([]);
+};
+
+const QaHarness: React.FC = () => {
+  const location = useLocation();
+  const scenario = useMemo(() => parseScenario(location.pathname), [location.pathname]);
+  const initialPracticeMode = useMemo(() => {
+    const params = new URLSearchParams(location.search);
+    const raw = params.get('practice');
+    if (raw === '1' || raw === 'true') return true;
+    if (raw === '0' || raw === 'false') return false;
+    return scenario === 'defense-shared-progression';
+  }, [location.search, scenario]);
+
+  const [practiceMode, setPracticeMode] = useState(initialPracticeMode);
+  const practiceModeRef = useRef(practiceMode);
+  practiceModeRef.current = practiceMode;
+  const [screen, setScreen] = useState<QaScreen>('game');
+  const screenRef = useRef<QaScreen>(screen);
+  screenRef.current = screen;
+  const [ready, setReady] = useState(false);
+
+  const defenseHookRef = useRef<DefenseQaHookHandle | null>(null);
+  const trainingHookRef = useRef<TrainingQaHookHandle | null>(null);
+  const mountIdRef = useRef<string | null>(null);
+  const mountCountRef = useRef(0);
+  const audioFetchCountRef = useRef(0);
+  const audioDecodeCountRef = useRef(0);
+  const recordCountsRef = useRef<QaRecordCounts>(createEmptyRecordCounts());
+
+  useEffect(() => {
+    setPracticeMode(initialPracticeMode);
+  }, [initialPracticeMode]);
+
+  useEffect(() => {
+    setScreen('game');
+    mountIdRef.current = null;
+    mountCountRef.current = 0;
+    audioFetchCountRef.current = 0;
+    audioDecodeCountRef.current = 0;
+    recordCountsRef.current = createEmptyRecordCounts();
+
+    useAuthStore.setState({
+      user: QA_USER,
+      session: null,
+      loading: false,
+      error: null,
+      isGuest: false,
+      guestId: null,
+      hasProfile: true,
+      profile: {
+        id: QA_USER.id,
+        nickname: 'QA Player',
+        rank: 'premium',
+        level: 1,
+        xp: 0,
+        isAdmin: false,
+        preferred_locale: 'ja',
+        notation_instrument: 'piano',
+      },
+    });
+    useGameStore.getState().updateSettings({
+      notationInstrumentId: 'piano',
+      notationOctaveShift: 0,
+      inputMethod: 'midi',
+    });
+
+    const origFetch = window.fetch.bind(window);
+    window.fetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+      const url = resolveRequestUrl(input);
+      if (isAudioUrl(url)) {
+        audioFetchCountRef.current += 1;
+        return origFetch(input, init);
+      }
+      if (isSupabaseEndpoint(url)) {
+        const method = resolveRequestMethod(input, init);
+        const counts = recordCountsRef.current;
+        if (url.includes('/rest/v1/')) {
+          if (url.includes('rpc_record_defense_clear_v2')) {
+            counts.recordDefenseClearV2 += 1;
+          } else if (url.includes('rpc_record_defense_stage_clear_v2')) {
+            counts.recordDefenseStageClearV2 += 1;
+          } else if (url.includes('rpc_finalize_defense_endless_record')) {
+            counts.finalizeDefenseEndless += 1;
+          } else if (url.includes('rpc_upsert_training_score')) {
+            counts.upsertTrainingScore += 1;
+          } else if (url.includes('/rest/v1/defense_stage_clears') && method === 'POST') {
+            counts.defenseStageClearUpsert += 1;
+          }
+        }
+        const allowLoopbackRoute = Boolean(window.__QA_ALLOW_LOOPBACK_ROUTES__)
+          && url.startsWith('http://127.0.0.1:54321/')
+          && (url.includes('/rest/v1/') || url.includes('/auth/v1/'));
+        if (allowLoopbackRoute) {
+          return origFetch(input, init);
+        }
+        return Promise.resolve(buildMockSupabaseResponse(url, method, counts));
+      }
+      return origFetch(input, init);
+    };
+
+    const AudioCtxProto = window.AudioContext?.prototype;
+    const origDecodeAudioData = AudioCtxProto?.decodeAudioData;
+    if (AudioCtxProto && origDecodeAudioData) {
+      AudioCtxProto.decodeAudioData = function decodeAudioDataSpy(
+        audioData: ArrayBuffer,
+        successCallback?: DecodeSuccessCallback,
+        errorCallback?: DecodeErrorCallback,
+      ): Promise<AudioBuffer> {
+        audioDecodeCountRef.current += 1;
+        return origDecodeAudioData.call(this, audioData, successCallback, errorCallback);
+      };
+    }
+
+    window.__QA__ = {
+      forceClear: () => {
+        defenseHookRef.current?.forceClear();
+        trainingHookRef.current?.forceClear();
+      },
+      forceGameOver: () => {
+        defenseHookRef.current?.forceGameOver();
+        trainingHookRef.current?.forceGameOver();
+      },
+      forceEndlessPrompt: () => {
+        defenseHookRef.current?.forceEndlessPrompt();
+      },
+      answerCurrentQuestion: () => trainingHookRef.current?.answerCurrentQuestion() ?? false,
+      getState: (): QaStateSnapshot => {
+        const counts = recordCountsRef.current;
+        const hook = scenario === 'training-basic' ? trainingHookRef.current : defenseHookRef.current;
+        const snapshot = hook?.getSnapshot();
+        const totalClearRecords = counts.recordDefenseClearV2
+          + counts.recordDefenseStageClearV2
+          + counts.defenseStageClearUpsert
+          + counts.onClear;
+        return {
+          screen: screenRef.current,
+          mountId: mountIdRef.current,
+          mountCount: mountCountRef.current,
+          phase: snapshot?.phase ?? 'unmounted',
+          runGeneration: snapshot?.runGeneration ?? 0,
+          practiceMode: snapshot?.practiceMode ?? practiceModeRef.current,
+          audioContextState: snapshot?.audioContextState ?? 'none',
+          isPlaying: snapshot?.isPlaying ?? false,
+          isPaused: snapshot?.isPaused ?? false,
+          audioLoadCount: audioDecodeCountRef.current,
+          audioFetchCount: audioFetchCountRef.current,
+          audioDecodeCount: audioDecodeCountRef.current,
+          speedRatio: snapshot?.speedRatio ?? 1,
+          preparedRatio: snapshot?.preparedRatio ?? 1,
+          score: snapshot?.score ?? 0,
+          elapsedSec: snapshot?.elapsedSec ?? 0,
+          recordCounts: {
+            ...counts,
+            totalClearRecords,
+          },
+        };
+      },
+    };
+
+    setReady(true);
+
+    return () => {
+      setReady(false);
+      window.fetch = origFetch;
+      if (AudioCtxProto && origDecodeAudioData) {
+        AudioCtxProto.decodeAudioData = origDecodeAudioData;
+      }
+      delete window.__QA__;
+    };
+  }, [scenario]);
+
+  const handleQaMount = useCallback((mountId: string) => {
+    mountIdRef.current = mountId;
+    mountCountRef.current += 1;
+  }, []);
+
+  const handleDefenseClear = useCallback(() => {
+    recordCountsRef.current.onClear += 1;
+  }, []);
+
+  const handleDefenseRetry = useCallback(() => {
+    /* in-place restart handled inside DefenseGameScreen */
+  }, []);
+
+  const handleApplyPracticeMode = useCallback((nextPracticeMode: boolean) => {
+    setPracticeMode(nextPracticeMode);
+  }, []);
+
+  const handleOpenRanking = useCallback(() => {
+    setScreen('ranking');
+  }, []);
+
+  const handleExitToHome = useCallback(() => {
+    setScreen('home');
+  }, []);
+
+  const handleRelaunch = useCallback(() => {
+    setScreen('game');
+  }, []);
+
+  const handleTrainingFinished = useCallback((_score: number) => {
+    /* TrainingResult handles score persistence; no catalog reload needed in QA harness */
+  }, []);
+
+  if (!ready) {
+    return (
+      <div
+        data-qa-marker={QA_HARNESS_BUNDLE_MARKER}
+        className="flex h-[100dvh] items-center justify-center bg-slate-950 text-white"
+      >
+        Loading QA Harness...
+      </div>
+    );
+  }
+
+  if (screen !== 'game') {
+    return (
+      <div
+        data-qa-marker={QA_HARNESS_BUNDLE_MARKER}
+        data-qa-scenario={scenario}
+        data-qa-screen={screen}
+        className="flex h-[100dvh] flex-col items-center justify-center gap-4 bg-slate-950 text-white"
+      >
+        <p data-testid="qa-harness-home" className="text-lg font-semibold">
+          {`qa.harnessHome screen=${screen}`}
+        </p>
+        <button
+          type="button"
+          data-testid={scenario === 'training-basic' ? 'qa-relaunch-training' : 'qa-relaunch-defense'}
+          onClick={handleRelaunch}
+          className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500"
+        >
+          {scenario === 'training-basic' ? 'トレーニング開始' : 'ディフェンス開始'}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div data-qa-marker={QA_HARNESS_BUNDLE_MARKER} data-qa-scenario={scenario} data-qa-screen={screen}>
+      {scenario === 'training-basic' ? (
+        <TrainingGameScreen
+          training={QA_TRAINING_CHORD_ROW}
+          practiceMode={practiceMode}
+          onFinished={handleTrainingFinished}
+          onApplyPracticeModeAndRestart={handleApplyPracticeMode}
+          onExit={handleExitToHome}
+          qaHookRef={trainingHookRef}
+          onQaMount={handleQaMount}
+          renderResult={({ score, practiceMode: resultPracticeMode, onRetry }) => (
+            <TrainingResult
+              trainingTitle={QA_TRAINING_CHORD_ROW.titleJa}
+              trainingId={QA_TRAINING_CHORD_ROW.id}
+              trainingKind={QA_TRAINING_CHORD_ROW.kind}
+              score={score}
+              practiceMode={resultPracticeMode}
+              onRetry={onRetry}
+              onRanking={handleOpenRanking}
+              onExit={handleExitToHome}
+            />
+          )}
+        />
+      ) : (
+        <DefenseGameScreen
+          stage={
+            scenario === 'defense-shared-progression'
+              ? QA_DEFENSE_SHARED_PROGRESSION_STAGE
+              : QA_DEFENSE_SIMPLE_STAGE
+          }
+          difficulty={QA_DEFENSE_DIFFICULTY}
+          practiceMode={practiceMode}
+          onExit={handleExitToHome}
+          onRetry={handleDefenseRetry}
+          onApplyPracticeModeAndRestart={handleApplyPracticeMode}
+          onClear={handleDefenseClear}
+          playMapNodeId={scenario === 'defense-tier' ? 'qa-node-1' : undefined}
+          useCallResponseTierRecording={scenario === 'defense-tier'}
+          qaHookRef={defenseHookRef}
+          onQaMount={handleQaMount}
+        />
+      )}
+    </div>
+  );
+};
+
+export default QaHarness;

@@ -618,6 +618,11 @@ final class DefenseSharedProgressionAudio: @unchecked Sendable {
             guard buffer.frameLength > 0 else {
                 throw URLError(.cannotDecodeContentData)
             }
+            #if DEBUG
+            if QAHarness.isActive {
+                QAHarness.shared.incrementAudioLoadCount()
+            }
+            #endif
             return buffer
         }.value
     }
@@ -734,4 +739,10 @@ final class DefenseSharedProgressionAudio: @unchecked Sendable {
             scheduleDesiredSwitch()
         }
     }
+
+    #if DEBUG
+    var qaIsPlaying: Bool {
+        graphReady && !paused && engine.isRunning && (playerA.isPlaying || playerB.isPlaying)
+    }
+    #endif
 }

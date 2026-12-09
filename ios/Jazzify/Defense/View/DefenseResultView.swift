@@ -95,5 +95,8 @@ struct DefenseResultView: View {
             }
             .padding(24)
         }
+        #if DEBUG
+        .qaAccessibilityContainer("qa.defenseResultOverlay")
+        #endif
     }
 }

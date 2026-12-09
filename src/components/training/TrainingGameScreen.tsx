@@ -73,6 +73,25 @@ import { FantasySoundManager } from '@/utils/FantasySoundManager';
 import { markAudioUserInteraction, playNote, stopNote } from '@/utils/MidiController';
 import { cn } from '@/utils/cn';
 
+export interface TrainingQaHookHandle {
+  readonly mountId: string;
+  readonly forceClear: () => void;
+  readonly forceGameOver: () => void;
+  readonly answerCurrentQuestion: () => boolean;
+  readonly getSnapshot: () => {
+    readonly phase: string;
+    readonly runGeneration: number;
+    readonly practiceMode: boolean;
+    readonly audioContextState: AudioContextState | 'none';
+    readonly isPlaying: boolean;
+    readonly isPaused: boolean;
+    readonly speedRatio: number;
+    readonly preparedRatio: number;
+    readonly score: number;
+    readonly elapsedSec: number;
+  };
+}
+
 interface TrainingGameScreenProps {
   readonly training: TrainingRow;
   readonly practiceMode: boolean;
@@ -84,6 +103,8 @@ interface TrainingGameScreenProps {
     readonly practiceMode: boolean;
     readonly onRetry: () => void;
   }) => React.ReactNode;
+  readonly qaHookRef?: React.MutableRefObject<TrainingQaHookHandle | null>;
+  readonly onQaMount?: (mountId: string) => void;
 }
 
 type Phase = 'countdown' | 'playing' | 'finished';
@@ -97,6 +118,8 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
   onApplyPracticeModeAndRestart,
   onExit,
   renderResult,
+  qaHookRef,
+  onQaMount,
 }) => {
   const runtimeRef = useRef<TrainingRuntime>(createTrainingRestartRuntime(practiceMode));
   const canvasRef = useRef<TrainingCanvasHandle | null>(null);
@@ -104,6 +127,7 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
   const rafRef = useRef<number | null>(null);
   const lastFrameRef = useRef<number | null>(null);
   const bgmRef = useRef<EarTrainingChordVoicingDrumLoop | null>(null);
+  const bgmAudioCtxRef = useRef<AudioContext | null>(null);
   const bgmPreparePromiseRef = useRef<Promise<void> | null>(null);
   const prevQuestionKeyRef = useRef<string | null>(null);
   const progressionUnitsRef = useRef<readonly TrainingProgressionUnit[] | null>(null);
@@ -127,9 +151,15 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
   const voiceSequential = false;
 
   const [phase, setPhase] = useState<Phase>('countdown');
+  const phaseRef = useRef<Phase>('countdown');
+  phaseRef.current = phase;
   const [countdownSec, setCountdownSec] = useState(TRAINING_COUNTDOWN_SEC);
   const [finalScore, setFinalScore] = useState<number | null>(null);
   const [runId, setRunId] = useState(0);
+  const runIdRef = useRef(0);
+  runIdRef.current = runId;
+  const qaMountIdRef = useRef<string | null>(null);
+  const handleNoteOnRef = useRef<(midiNote: number) => void>(() => undefined);
   const [question, setQuestion] = useState<TrainingQuestion | null>(null);
   const [correctIndices, setCorrectIndices] = useState<readonly number[]>([]);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -266,6 +296,7 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
 
   useEffect(() => {
     const ctx = new AudioContext();
+    bgmAudioCtxRef.current = ctx;
     const loop = new EarTrainingChordVoicingDrumLoop();
     bgmRef.current = loop;
     bgmPreparePromiseRef.current = loop.prepare(
@@ -276,6 +307,7 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
       loop.dispose();
       bgmRef.current = null;
       bgmPreparePromiseRef.current = null;
+      bgmAudioCtxRef.current = null;
       void ctx.close().catch(() => undefined);
     };
   }, [training.bgmUrl]);
@@ -421,6 +453,7 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
     usesProgressionUnits,
     advanceProgressionAfterCorrect,
   ]);
+  handleNoteOnRef.current = handleNoteOn;
 
   const handlePianoKeyDown = useCallback((midiNote: number) => {
     markAudioUserInteraction();
@@ -524,6 +557,68 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
       lastFrameRef.current = null;
     };
   }, [phase, countdownSec, isSettingsOpen, practiceMode, runId]);
+
+  useEffect(() => {
+    if (!import.meta.env.DEV || !qaHookRef) {
+      return undefined;
+    }
+    if (qaMountIdRef.current === null) {
+      qaMountIdRef.current = `training-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      onQaMount?.(qaMountIdRef.current);
+    }
+    const mountId = qaMountIdRef.current;
+    qaHookRef.current = {
+      mountId,
+      forceClear: () => {
+        const runtime = runtimeRef.current;
+        if (phaseRef.current !== 'playing' || runtime.result !== 'playing') return;
+        if (!Number.isFinite(runtime.durationSec)) {
+          runtime.durationSec = runtime.elapsedSec;
+        } else {
+          runtime.elapsedSec = Math.max(runtime.elapsedSec, runtime.durationSec);
+        }
+      },
+      forceGameOver: () => {
+        const runtime = runtimeRef.current;
+        if (phaseRef.current !== 'playing' || runtime.result !== 'playing') return;
+        if (!Number.isFinite(runtime.durationSec)) {
+          runtime.durationSec = runtime.elapsedSec;
+        } else {
+          runtime.elapsedSec = Math.max(runtime.elapsedSec, runtime.durationSec);
+        }
+      },
+      answerCurrentQuestion: () => {
+        const current = runtimeRef.current.question;
+        if (phaseRef.current !== 'playing' || !current) return false;
+        const targetMidis: number[] = [];
+        current.notes.forEach((note, index) => {
+          if (note.isTarget && !runtimeRef.current.correctTargetIndices.includes(index)) {
+            targetMidis.push(note.midi);
+          }
+        });
+        if (targetMidis.length === 0) return false;
+        for (const midi of targetMidis) {
+          handleNoteOnRef.current(midi);
+        }
+        return true;
+      },
+      getSnapshot: () => ({
+        phase: phaseRef.current,
+        runGeneration: runIdRef.current,
+        practiceMode: practiceModeRef.current,
+        audioContextState: bgmAudioCtxRef.current?.state ?? 'none',
+        isPlaying: bgmAudioCtxRef.current?.state === 'running' && phaseRef.current === 'playing' && !isSettingsOpenRef.current,
+        isPaused: bgmAudioCtxRef.current?.state === 'suspended',
+        speedRatio: 1,
+        preparedRatio: 1,
+        score: runtimeRef.current.score,
+        elapsedSec: runtimeRef.current.elapsedSec,
+      }),
+    };
+    return () => {
+      qaHookRef.current = null;
+    };
+  }, [qaHookRef, onQaMount]);
 
   return (
     <div className="training-game-screen fixed inset-0 z-[70] overflow-hidden bg-slate-950">

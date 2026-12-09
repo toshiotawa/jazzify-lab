@@ -684,6 +684,11 @@ final class DefenseBackingAudio: @unchecked Sendable {
         guard buffer.frameLength > 0 else {
             throw URLError(.cannotDecodeContentData)
         }
+        #if DEBUG
+        if QAHarness.isActive {
+            QAHarness.shared.incrementAudioLoadCount()
+        }
+        #endif
         return buffer
     }
 
@@ -1516,4 +1521,16 @@ final class DefenseBackingAudio: @unchecked Sendable {
         }
         masterMixer.outputVolume = output
     }
+
+    #if DEBUG
+    var qaIsPlaying: Bool {
+        guard graphReady else { return false }
+        os_unfair_lock_lock(&lock)
+        let isPaused = pausedPlaybackElapsedSec != nil || pausedAtHostSec != nil
+        let intended = playbackIntended
+        os_unfair_lock_unlock(&lock)
+        guard intended, !isPaused else { return false }
+        return engine.isRunning && (playerA.isPlaying || playerB.isPlaying)
+    }
+    #endif
 }

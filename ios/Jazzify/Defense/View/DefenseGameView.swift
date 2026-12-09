@@ -112,6 +112,12 @@ struct DefenseGameView: View {
             OrientationManager.shared.lock(.portrait)
             scene.session = session
             PitchInputEngine.shared.setExpectedPitchCandidates(expectedPitchCandidates)
+            #if DEBUG
+            if QAHarness.isActive {
+                QAHarness.shared.registerDefenseSession(session)
+                QAHarness.shared.incrementViewAppearCount()
+            }
+            #endif
         }
         .task {
             await session.start()
@@ -120,6 +126,11 @@ struct DefenseGameView: View {
             OrientationManager.shared.lock(.portrait)
             session.stop()
             PitchInputEngine.shared.setExpectedPitchCandidates(.empty)
+            #if DEBUG
+            if QAHarness.isActive {
+                QAHarness.shared.unregisterDefenseSession(session)
+            }
+            #endif
         }
         .onChange(of: expectedPitchCandidates) { candidates in
             PitchInputEngine.shared.setExpectedPitchCandidates(candidates)

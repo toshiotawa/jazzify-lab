@@ -189,6 +189,12 @@ struct PianoKeyboardTouchOverlay: UIViewRepresentable {
     view.coordinator = context.coordinator
     view.layoutSpec = layoutSpec
     view.isUserInteractionEnabled = isInteractionEnabled
+    #if DEBUG
+    if QAHarness.isActive {
+      view.isAccessibilityElement = true
+      view.accessibilityIdentifier = "qa.pianoKeyboard"
+    }
+    #endif
     context.coordinator.attachResignActiveObserver(to: view)
     return view
   }
@@ -200,13 +206,20 @@ struct PianoKeyboardTouchOverlay: UIViewRepresentable {
     uiView.layoutSpec = layoutSpec
     uiView.isUserInteractionEnabled = isInteractionEnabled
     if !isInteractionEnabled {
-      context.coordinator.releaseAllTouches(from: uiView)
+      context.coordinator.releaseAllTouches(from: uiView, notifyState: true, deferStateUpdate: true)
     }
   }
 
   static func dismantleUIView(_ uiView: PianoKeyboardTouchOverlayUIView, coordinator: Coordinator) {
     coordinator.detachResignActiveObserver()
-    coordinator.releaseAllTouches(from: uiView)
+    let transition = coordinator.releaseAllTouches(from: uiView, notifyState: false)
+    let hadPendingDeferredEmpty = coordinator.consumePendingDeferredEmptyNotification()
+    if !transition.noteOffs.isEmpty || hadPendingDeferredEmpty {
+      let notify = coordinator.onTouchedMidisChange
+      DispatchQueue.main.async {
+        notify([])
+      }
+    }
   }
 
   private var layoutSpec: PianoKeyboardHitTestLayout {
@@ -222,6 +235,8 @@ struct PianoKeyboardTouchOverlay: UIViewRepresentable {
     var onRelease: (Int) -> Void
     var onTouchedMidisChange: (Set<Int>) -> Void
     private var tracker = PianoKeyboardTouchTracker()
+    private var lastReportedActiveMidis: Set<Int> = []
+    private var pendingDeferredEmptyNotification = false
     private weak var observedView: PianoKeyboardTouchOverlayUIView?
     private var resignActiveObserver: NSObjectProtocol?
 
@@ -256,14 +271,45 @@ struct PianoKeyboardTouchOverlay: UIViewRepresentable {
       observedView = nil
     }
 
-    func apply(_ transition: PianoKeyboardTouchTransition) {
+    func consumePendingDeferredEmptyNotification() -> Bool {
+      let pending = pendingDeferredEmptyNotification
+      pendingDeferredEmptyNotification = false
+      return pending
+    }
+
+    func apply(
+      _ transition: PianoKeyboardTouchTransition,
+      notifyState: Bool = true,
+      deferStateUpdate: Bool = false
+    ) {
       for midi in transition.noteOns {
         onPress(midi)
       }
       for midi in transition.noteOffs {
         onRelease(midi)
       }
-      onTouchedMidisChange(transition.activeMidis)
+      guard notifyState else {
+        lastReportedActiveMidis = transition.activeMidis
+        pendingDeferredEmptyNotification = false
+        return
+      }
+      guard transition.activeMidis != lastReportedActiveMidis else { return }
+      lastReportedActiveMidis = transition.activeMidis
+      if deferStateUpdate {
+        let next = transition.activeMidis
+        pendingDeferredEmptyNotification = next.isEmpty
+        DispatchQueue.main.async { [weak self] in
+          guard let self, self.lastReportedActiveMidis == next else { return }
+          if next.isEmpty {
+            guard self.pendingDeferredEmptyNotification else { return }
+            self.pendingDeferredEmptyNotification = false
+          }
+          self.onTouchedMidisChange(next)
+        }
+      } else {
+        pendingDeferredEmptyNotification = false
+        onTouchedMidisChange(transition.activeMidis)
+      }
     }
 
     func touchBegan(token: ObjectIdentifier, midi: Int) {
@@ -281,10 +327,18 @@ struct PianoKeyboardTouchOverlay: UIViewRepresentable {
       apply(transition)
     }
 
-    func releaseAllTouches(from view: PianoKeyboardTouchOverlayUIView) {
+    @discardableResult
+    func releaseAllTouches(
+      from view: PianoKeyboardTouchOverlayUIView,
+      notifyState: Bool = true,
+      deferStateUpdate: Bool = false
+    ) -> PianoKeyboardTouchTransition {
       let transition = tracker.releaseAll()
-      apply(transition)
-      view.setNeedsLayout()
+      apply(transition, notifyState: notifyState, deferStateUpdate: deferStateUpdate)
+      if notifyState {
+        view.setNeedsLayout()
+      }
+      return transition
     }
   }
 }
@@ -312,7 +366,7 @@ final class PianoKeyboardTouchOverlayUIView: UIView {
   override func didMoveToWindow() {
     super.didMoveToWindow()
     if window == nil {
-      coordinator?.releaseAllTouches(from: self)
+      coordinator?.releaseAllTouches(from: self, notifyState: true, deferStateUpdate: true)
     }
   }
 

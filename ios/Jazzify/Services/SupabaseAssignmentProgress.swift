@@ -15,6 +15,12 @@ extension SupabaseService {
         rank: String,
         clearConditions: LessonClearConditions?
     ) async throws {
+        #if DEBUG
+        if QAHarness.isActive {
+            QAHarness.shared.record("recordAssignmentProgress")
+            return
+        }
+        #endif
         switch target {
         case let .lesson(lessonId, lessonSongId):
             _ = try await recordEarTrainingLessonProgress(

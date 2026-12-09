@@ -1,7 +1,7 @@
 /**
  * Defense mode result screen.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import type { DefenseGameResult } from '@/game/defense/defenseTypes';
 import { upsertDefenseStageClear } from '@/platform/supabaseDefense';
@@ -47,17 +47,28 @@ export const DefenseResult: React.FC<DefenseResultProps> = ({
 }) => {
   const userId = useAuthStore((state) => state.user?.id ?? null);
   const [saved, setSaved] = useState(practiceMode || skipStageClearPersist);
+  const persistRef = useRef<{ key: string; promise: Promise<{ isFirstClear: boolean }> } | null>(null);
 
   useEffect(() => {
     if (practiceMode || skipStageClearPersist || result !== 'clear' || !userId) {
       return undefined;
     }
     let cancelled = false;
-    void upsertDefenseStageClear(userId, stageId, surviveSec, enemiesDefeated)
+    const key = `${userId}|${stageId}|${surviveSec}|${enemiesDefeated}`;
+    if (persistRef.current?.key !== key) {
+      persistRef.current = {
+        key,
+        promise: upsertDefenseStageClear(userId, stageId, surviveSec, enemiesDefeated),
+      };
+    }
+    void persistRef.current.promise
       .then(() => {
         if (!cancelled) setSaved(true);
       })
       .catch(() => {
+        if (persistRef.current?.key === key) {
+          persistRef.current = null;
+        }
         if (!cancelled) setSaved(false);
       });
     return () => {

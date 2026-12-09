@@ -29,6 +29,9 @@ final class TrainingGameSession: ObservableObject {
     var isPaused = false
     private var countdownTask: Task<Void, Never>?
     private var runGeneration: UInt64 = 0
+    #if DEBUG
+    private(set) var qaNoteInputCount = 0
+    #endif
     private var isStopped = false
     private let midiSubscriptionHolder = MIDISubscriptionHolder()
 
@@ -141,14 +144,18 @@ final class TrainingGameSession: ObservableObject {
         )
 
         if finished {
-            runtime.result = .finished
-            hud.phase = .finished
-            DefenseBackingAudio.shared.pausePlayback()
-            if !practiceMode {
-                SurvivalGameAudio.shared.playEffect(.stageClear)
-            }
-            recordLessonProgressIfNeeded()
+            finishRun()
         }
+    }
+
+    private func finishRun() {
+        runtime.result = .finished
+        hud.phase = .finished
+        DefenseBackingAudio.shared.pausePlayback()
+        if !practiceMode {
+            SurvivalGameAudio.shared.playEffect(.stageClear)
+        }
+        recordLessonProgressIfNeeded()
     }
 
     private func startCountdown() {
@@ -174,6 +181,11 @@ final class TrainingGameSession: ObservableObject {
                     DefenseBackingAudio.shared.pausePlayback()
                 }
             }
+            #if DEBUG
+            if QAHarness.isActive, QAHarness.shared.autoClear {
+                qaForceFinish()
+            }
+            #endif
         }
     }
 
@@ -214,6 +226,11 @@ final class TrainingGameSession: ObservableObject {
 
     func handleNoteOn(midiNote: Int) {
         guard !isPaused, hud.phase == .playing, runtime.result == .playing else { return }
+        #if DEBUG
+        if QAHarness.isActive {
+            qaNoteInputCount += 1
+        }
+        #endif
         guard let current = runtime.question else { return }
 
         let previousCorrectIndices = runtime.correctTargetIndices
@@ -349,4 +366,23 @@ final class TrainingGameSession: ObservableObject {
             )
         }
     }
+
+    #if DEBUG
+    var qaSessionId: String {
+        String(UInt(bitPattern: ObjectIdentifier(self)))
+    }
+
+    var qaRunGeneration: UInt64 {
+        runGeneration
+    }
+
+    var qaAudioPlaying: Bool {
+        DefenseBackingAudio.shared.qaIsPlaying
+    }
+
+    func qaForceFinish() {
+        guard hud.phase == .playing, runtime.result == .playing else { return }
+        finishRun()
+    }
+    #endif
 }

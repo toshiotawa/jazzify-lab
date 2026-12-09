@@ -137,6 +137,9 @@ struct TrainingResultView: View {
                 .padding(24)
             }
         }
+        #if DEBUG
+        .qaAccessibilityContainer("qa.trainingResultOverlay")
+        #endif
         .onAppear {
             guard saveTask == nil else { return }
             saveTask = Task { @MainActor in

@@ -35,6 +35,20 @@
                ReferencedContainer = "container:Jazzify.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "4CB6655AC0D5F3F354F2EC4A"
+               BuildableName = "JazzifyUITests.xctest"
+               BlueprintName = "JazzifyUITests"
+               ReferencedContainer = "container:Jazzify.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
@@ -61,6 +75,16 @@
                BlueprintIdentifier = "1422B8BE57AB5C3E6D6FC203"
                BuildableName = "JazzifyTests.xctest"
                BlueprintName = "JazzifyTests"
+               ReferencedContainer = "container:Jazzify.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "4CB6655AC0D5F3F354F2EC4A"
+               BuildableName = "JazzifyUITests.xctest"
+               BlueprintName = "JazzifyUITests"
                ReferencedContainer = "container:Jazzify.xcodeproj">
             </BuildableReference>
          </TestableReference>
