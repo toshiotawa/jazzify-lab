@@ -40,7 +40,7 @@ struct DefenseResultView: View {
 
     var body: some View {
         ZStack {
-            Color(hex: "09070f").ignoresSafeArea()
+            Color(hex: "09070f").opacity(0.94).ignoresSafeArea()
             VStack(spacing: 16) {
                 Text(titleText)
                     .font(.largeTitle.bold())
@@ -81,11 +81,9 @@ struct DefenseResultView: View {
                             .buttonStyle(.borderedProminent)
                             .frame(maxWidth: .infinity)
                     }
-                    if summary.result != .clear || summary.endlessMode {
-                        Button(locale == .ja ? "もう一度" : "Retry", action: onRetry)
-                            .buttonStyle(.bordered)
-                            .frame(maxWidth: .infinity)
-                    }
+                    Button(locale == .ja ? "もう一度" : "Retry", action: onRetry)
+                        .buttonStyle(.bordered)
+                        .frame(maxWidth: .infinity)
                     Button(
                         backButtonLabel ?? (locale == .ja ? "マップに戻る" : "Back to map"),
                         action: onBackToMap

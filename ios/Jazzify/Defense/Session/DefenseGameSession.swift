@@ -62,7 +62,7 @@ final class DefenseGameSession: ObservableObject {
     private let endlessAccelCap: DefenseCallResponseTier.EndlessAccelCap?
     private(set) var usesCallResponseTierPath = false
     private let playMapNodeId: UUID?
-    let practiceMode: Bool
+    @Published private(set) var practiceMode: Bool
     let tutorialOptions: DefenseTutorialOptions?
     let tutorialConcertMidis: [Int]?
     private let lessonContext: DefenseLessonContext?
@@ -106,6 +106,10 @@ final class DefenseGameSession: ObservableObject {
         }
     }
     private var startGeneration: UInt64 = 0
+    /// `restartInPlace` ごとに増える。前ランの非同期完了が次ランの状態を上書きしないためのガード。
+    private var runGeneration: UInt64 = 0
+    /// 伴奏の読み込み完了済みなら、その時点の practiceMode。nil は未読み込み（再起動時に再取得が必要）。
+    private var preparedAudioPracticeMode: Bool?
     private var pauseWaiters: [CheckedContinuation<Void, Never>] = []
     private var countdownTask: Task<Void, Never>?
     private var lastVoiceAcceptedAtMs: Double?
@@ -122,18 +126,9 @@ final class DefenseGameSession: ObservableObject {
         self.stage = stage
         self.difficulty = difficulty
         self.playMapNodeId = playMapNodeId
-        let initialVoicingKeyState: DefenseVoicingKeyState?
-        let initialActivePhrases: [DefensePhraseDefinition]
-        if DefenseVoicingKeys.isChordVoicingStage(stage),
-           let mode = stage.voicingKeyMode,
-           let startKey = stage.voicingStartKey {
-            let keyState = DefenseVoicingKeys.createInitialKeyState(mode: mode, startKey: startKey)
-            initialVoicingKeyState = keyState
-            initialActivePhrases = DefenseVoicingKeys.buildActivePhrases(stage: stage, keyState: keyState)
-        } else {
-            initialVoicingKeyState = nil
-            initialActivePhrases = stage.phrases
-        }
+        let initialPhrases = Self.initialPhraseState(stage: stage)
+        let initialVoicingKeyState = initialPhrases.voicingKeyState
+        let initialActivePhrases = initialPhrases.activePhrases
         let marketingVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
         let resolved = DefenseCallResponseCombat.resolveEffectiveDifficulty(
             stage: stage,
@@ -154,21 +149,39 @@ final class DefenseGameSession: ObservableObject {
         self.tutorialOptions = tutorialOptions
         self.tutorialConcertMidis = tutorialConcertMidis
         self.lessonContext = lessonContext
-        let maxEnemies = tutorialOptions?.maxEnemies ?? resolved.difficulty.maxEnemies
-        let runtime = DefenseRuntimeState(
-            playerHp: stage.playerHp,
-            surviveSeconds: TimeInterval(stage.surviveSeconds),
-            maxEnemies: maxEnemies,
+        let runtime = Self.makeRuntime(
+            stage: stage,
+            difficulty: resolved.difficulty,
             practiceMode: practiceMode,
-            tutorial: tutorialOptions,
-            attackTrigger: stage.attackTrigger,
-            initialSpGauge: tutorialOptions?.initialSpGauge ?? 0
+            tutorialOptions: tutorialOptions
         )
         self.runtime = runtime
         self.voicingKeyState = initialVoicingKeyState
         self.activePhrases = initialActivePhrases
         self.judgeState = DefensePhraseJudge.createInitialState(phrases: initialActivePhrases)
-        self.hud = DefenseHudState(
+        self.hud = Self.makeInitialHud(runtime: runtime, practiceMode: practiceMode)
+        syncEffectiveProgressionChords(phraseIndex: judgeState.phraseIndex)
+    }
+
+    private static func makeRuntime(
+        stage: DefenseStageDefinition,
+        difficulty: DefenseDifficultyDefinition,
+        practiceMode: Bool,
+        tutorialOptions: DefenseTutorialOptions?
+    ) -> DefenseRuntimeState {
+        DefenseRuntimeState(
+            playerHp: stage.playerHp,
+            surviveSeconds: TimeInterval(stage.surviveSeconds),
+            maxEnemies: tutorialOptions?.maxEnemies ?? difficulty.maxEnemies,
+            practiceMode: practiceMode,
+            tutorial: tutorialOptions,
+            attackTrigger: stage.attackTrigger,
+            initialSpGauge: tutorialOptions?.initialSpGauge ?? 0
+        )
+    }
+
+    private static func makeInitialHud(runtime: DefenseRuntimeState, practiceMode: Bool) -> DefenseHudState {
+        DefenseHudState(
             playerHp: runtime.playerHp,
             playerMaxHp: runtime.playerMaxHp,
             remainSec: Int(runtime.surviveSeconds),
@@ -180,7 +193,6 @@ final class DefenseGameSession: ObservableObject {
             endlessMode: false,
             awaitingEndlessChoice: false
         )
-        syncEffectiveProgressionChords(phraseIndex: judgeState.phraseIndex)
     }
 
     private func syncEffectiveProgressionChords(phraseIndex: Int) {
@@ -228,7 +240,81 @@ final class DefenseGameSession: ObservableObject {
             PlayLaunchTiming.end("DefensePlay")
             return
         }
+        preparedAudioPracticeMode = practiceMode
         startCountdown(generation: generation)
+    }
+
+    /// ビューを閉じずに同じステージを最初からやり直す。ロード済みの伴奏バッファを再利用し、
+    /// `practiceMode` を渡すと練習↔本番もインプレースで切り替える。
+    func restartInPlace(practiceMode nextPracticeMode: Bool? = nil) {
+        guard tutorialOptions == nil else { return }
+        let nextMode = nextPracticeMode ?? practiceMode
+        let modeChanged = nextMode != practiceMode
+        let speedWasReset = !nextMode && practiceSpeedPercent != 100
+        startGeneration += 1
+        runGeneration += 1
+        let generation = startGeneration
+        countdownTask?.cancel()
+        countdownTask = nil
+        isPaused = false
+        resumePauseWaiters()
+        pauseAllBackingAudio()
+        practiceMode = nextMode
+        if speedWasReset {
+            practiceSpeedPercent = 100
+        }
+        resetRunState()
+        let usesBackingDeck = !isSharedProgressionStage && !isSeparateTracksStage
+        if preparedAudioPracticeMode != nil, !(usesBackingDeck && modeChanged), !speedWasReset {
+            startCountdown(generation: generation)
+        } else {
+            phase = .loading
+            Task { await start() }
+        }
+    }
+
+    private func resetRunState() {
+        pendingSwitchPhraseIndex = nil
+        pendingCallResponseSwitch = nil
+        lastCallResponsePhase = nil
+        lastCallResponseLoopIndex = 0
+        lastVoiceAcceptedAtMs = nil
+        sharedProgressionRequestRevision = 0
+        separateTracksRequestRevision = 0
+        lastFrameTime = nil
+        resultHandled = false
+        clearCommitStarted = false
+        clearCommitTask = nil
+        endlessFinalized = false
+        stageClearStarRank = nil
+        performanceRecordId = nil
+        finishSummary = nil
+        progressionActiveIndex = -1
+        let initial = Self.initialPhraseState(stage: stage)
+        voicingKeyState = initial.voicingKeyState
+        activePhrases = initial.activePhrases
+        judgeState = DefensePhraseJudge.createInitialState(phrases: initial.activePhrases)
+        syncEffectiveProgressionChords(phraseIndex: judgeState.phraseIndex)
+        let freshRuntime = Self.makeRuntime(
+            stage: stage,
+            difficulty: effectiveDifficulty,
+            practiceMode: practiceMode,
+            tutorialOptions: tutorialOptions
+        )
+        runtime = freshRuntime
+        hud = Self.makeInitialHud(runtime: freshRuntime, practiceMode: practiceMode)
+    }
+
+    private static func initialPhraseState(
+        stage: DefenseStageDefinition
+    ) -> (voicingKeyState: DefenseVoicingKeyState?, activePhrases: [DefensePhraseDefinition]) {
+        if DefenseVoicingKeys.isChordVoicingStage(stage),
+           let mode = stage.voicingKeyMode,
+           let startKey = stage.voicingStartKey {
+            let keyState = DefenseVoicingKeys.createInitialKeyState(mode: mode, startKey: startKey)
+            return (keyState, DefenseVoicingKeys.buildActivePhrases(stage: stage, keyState: keyState))
+        }
+        return (nil, stage.phrases)
     }
 
     private func prepareStartAudio(speedRatio: Double) async -> Bool {
@@ -531,6 +617,7 @@ final class DefenseGameSession: ObservableObject {
 
     func stop() {
         startGeneration += 1
+        preparedAudioPracticeMode = nil
         countdownTask?.cancel()
         countdownTask = nil
         resumePauseWaiters()
@@ -862,12 +949,14 @@ final class DefenseGameSession: ObservableObject {
             pauseAllBackingAudio()
             let surviveSecAtClear = Int(runtime.elapsedSec.rounded(.down))
             let enemiesAtClear = runtime.enemiesDefeated
+            let clearRunGeneration = runGeneration
             clearCommitTask = Task { [weak self] () -> String? in
                 guard let self else { return nil }
                 return await self.recordPerformanceClearV2(
                     starRank: starRank,
                     surviveSec: surviveSecAtClear,
-                    enemiesDefeated: enemiesAtClear
+                    enemiesDefeated: enemiesAtClear,
+                    runGeneration: clearRunGeneration
                 )
             }
         }
@@ -1168,9 +1257,10 @@ final class DefenseGameSession: ObservableObject {
     private func recordPerformanceClearV2(
         starRank: Int,
         surviveSec: Int,
-        enemiesDefeated: Int
+        enemiesDefeated: Int,
+        runGeneration capturedRunGeneration: UInt64
     ) async -> String? {
-        guard usesCallResponseTierPath, !practiceMode else { return nil }
+        guard usesCallResponseTierPath else { return nil }
         if let nodeId = playMapNodeId {
             guard let result = try? await SupabaseService.shared.recordDefenseClearV2(
                 nodeId: nodeId,
@@ -1179,7 +1269,9 @@ final class DefenseGameSession: ObservableObject {
                 surviveSec: surviveSec,
                 enemiesDefeated: enemiesDefeated
             ) else { return nil }
-            performanceRecordId = result.recordId
+            if capturedRunGeneration == runGeneration {
+                performanceRecordId = result.recordId
+            }
             return result.recordId
         }
         guard let lessonContext,
@@ -1191,7 +1283,7 @@ final class DefenseGameSession: ObservableObject {
             surviveSec: surviveSec,
             enemiesDefeated: enemiesDefeated
         )
-        if let result {
+        if let result, capturedRunGeneration == runGeneration {
             performanceRecordId = result.recordId
         }
         _ = try? await SupabaseService.shared.recordAssignmentProgress(
@@ -1204,15 +1296,15 @@ final class DefenseGameSession: ObservableObject {
 
     private func finalizeEndlessIfNeeded(
         enemiesDefeated: Int,
-        surviveSec: Int
+        surviveSec: Int,
+        capturedRecordId: String?,
+        commitTask: Task<String?, Never>?
     ) async -> Bool {
-        guard !endlessFinalized else { return false }
-        endlessFinalized = true
         let recordId: String?
-        if let existing = performanceRecordId {
+        if let existing = capturedRecordId {
             recordId = existing
-        } else if let task = clearCommitTask {
-            recordId = await task.value
+        } else if let commitTask {
+            recordId = await commitTask.value
         } else {
             recordId = nil
         }
@@ -1241,17 +1333,30 @@ final class DefenseGameSession: ObservableObject {
         let starRank = stageClearStarRank
         let stageId = stage.id
         let lessonContext = lessonContext
+        let practice = practiceMode
+        let commitTask = clearCommitTask
+        let capturedRecordId = performanceRecordId
+        let shouldFinalizeEndless = enteredEndless && finalResult == .gameOver && !endlessFinalized
+        if shouldFinalizeEndless {
+            endlessFinalized = true
+        }
+        let resultRunGeneration = runGeneration
+        if tutorialOptions == nil {
+            pauseAllBackingAudio()
+        }
         Task {
             var improvedEndlessBest = false
-            if enteredEndless, finalResult == .gameOver {
+            if shouldFinalizeEndless {
                 improvedEndlessBest = await finalizeEndlessIfNeeded(
                     enemiesDefeated: enemiesDefeated,
-                    surviveSec: surviveSec
+                    surviveSec: surviveSec,
+                    capturedRecordId: capturedRecordId,
+                    commitTask: commitTask
                 )
             }
-            if finalResult == .clear, !practiceMode {
+            if finalResult == .clear, !practice {
                 if usesCallResponseTierPath {
-                    _ = await clearCommitTask?.value
+                    _ = await commitTask?.value
                 } else {
                     if let userId = try? await SupabaseService.shared.currentUserId() {
                         _ = try? await SupabaseService.shared.upsertDefenseStageClear(
@@ -1270,6 +1375,7 @@ final class DefenseGameSession: ObservableObject {
                     }
                 }
             }
+            guard resultRunGeneration == runGeneration else { return }
             finishSummary = DefenseFinishSummary(
                 result: finalResult,
                 surviveSec: surviveSec,

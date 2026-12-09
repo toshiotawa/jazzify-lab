@@ -1257,13 +1257,6 @@ private struct DefenseLessonLaunch: Identifiable {
     let practiceMode: Bool
 }
 
-private struct DefenseLessonResultContext: Identifiable {
-    let id = UUID()
-    let prep: DefensePrepContext
-    let practiceMode: Bool
-    let summary: DefenseFinishSummary
-}
-
 /// トレーニング課題の練習/本番選択用。
 private struct TrainingPrepContext: Identifiable {
     let id = UUID()
@@ -1360,7 +1353,6 @@ struct LessonDetailView: View {
     @State private var defenseStageClears: [UUID: DefenseStageClearSummary] = [:]
     @State private var inputTutorialLaunch: InputTutorialLessonLaunch?
     @State private var defenseLessonLaunch: DefenseLessonLaunch?
-    @State private var defenseLessonResultContext: DefenseLessonResultContext?
     @State private var trainingPrep: TrainingPrepContext?
     @State private var trainingLessonLaunch: TrainingLessonLaunch?
     @State private var trainingGoalSetLaunch: TrainingGoalSetLaunch?
@@ -1476,7 +1468,6 @@ struct LessonDetailView: View {
             || balloonRushLessonLaunch != nil
             || videoLessonLaunch != nil
             || defenseLessonLaunch != nil
-            || defenseLessonResultContext != nil
             || inputTutorialLaunch != nil
             || trainingLessonLaunch != nil
             || trainingGoalSetLaunch != nil
@@ -1934,28 +1925,6 @@ struct LessonDetailView: View {
             } message: { prep in
                 Text(defensePrepDialogMessage(for: prep))
             }
-            .fullScreenCover(item: $defenseLessonResultContext) { context in
-                DefenseResultView(
-                    stageTitle: defenseStageTitle(context.prep.stage),
-                    summary: context.summary,
-                    locale: locale,
-                    nextStepLabel: nil,
-                    onNextStep: nil,
-                    onRetry: {
-                        defenseLessonResultContext = nil
-                        PlayLaunchTiming.begin("DefensePlay")
-                        defenseLessonLaunch = DefenseLessonLaunch(
-                            prep: context.prep,
-                            practiceMode: context.practiceMode
-                        )
-                    },
-                    backButtonLabel: locale == .ja ? "クエストに戻る" : "Back to quest",
-                    onBackToMap: {
-                        defenseLessonResultContext = nil
-                        reloadLessonDetailAfterGame()
-                    }
-                )
-            }
             .fullScreenCover(item: $inputTutorialLaunch) { launch in
                 DefenseTutorialView(
                     playMapNodeId: nil,
@@ -1977,22 +1946,8 @@ struct LessonDetailView: View {
                         clearConditions: launch.prep.clearConditions
                     ),
                     locale: locale,
-                    onClose: { defenseLessonLaunch = nil },
-                    onApplyPracticeModeAndRestart: { nextPracticeMode in
-                        PlayLaunchTiming.begin("DefensePlay")
-                        defenseLessonLaunch = DefenseLessonLaunch(
-                            prep: launch.prep,
-                            practiceMode: nextPracticeMode
-                        )
-                    },
-                    onFinished: { summary in
-                        defenseLessonLaunch = nil
-                        defenseLessonResultContext = DefenseLessonResultContext(
-                            prep: launch.prep,
-                            practiceMode: launch.practiceMode,
-                            summary: summary
-                        )
-                    }
+                    backButtonLabel: locale == .ja ? "クエストに戻る" : "Back to quest",
+                    onClose: { defenseLessonLaunch = nil }
                 )
                 .id(launch.id)
             }
@@ -3345,14 +3300,6 @@ struct LessonDetailView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 2)
-    }
-
-    private func defenseStageTitle(_ stage: DefenseStageDefinition) -> String {
-        if locale == .en {
-            let en = stage.titleEn.trimmingCharacters(in: .whitespacesAndNewlines)
-            return en.isEmpty ? stage.title : en
-        }
-        return stage.title
     }
 
     private func defenseDisplayTierLevel(_ level: Int?) -> Int {

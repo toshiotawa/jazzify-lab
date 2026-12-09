@@ -71,6 +71,25 @@ final class DefenseScene: SKScene {
         }
     }
 
+    /// `restartInPlace` 後に、前ランの演出（レベルアップ等）と描画キャッシュだけを初期化する。ノード/テクスチャは再利用。
+    func resetVisualState() {
+        lastWaveStartedAt = DefenseEnemyConfig.noWaveStart
+        lastSpGauge = -1
+        lastCallResponseCueKey = ""
+        levelUpLabel.removeAllActions()
+        levelUpLabel.isHidden = true
+        levelUpRing.removeAllActions()
+        levelUpRing.isHidden = true
+        for spark in levelUpSparks {
+            spark.removeAllActions()
+            spark.isHidden = true
+        }
+        playerSpriteNode?.removeAction(forKey: "levelUpTint")
+        playerSpriteNode?.colorBlendFactor = 0
+        playerRimNode?.removeAction(forKey: "levelUpTint")
+        playerRimNode?.colorBlendFactor = 0
+    }
+
     override func update(_ currentTime: TimeInterval) {
         guard let session else { return }
         session.advanceFrame(currentTime: currentTime)

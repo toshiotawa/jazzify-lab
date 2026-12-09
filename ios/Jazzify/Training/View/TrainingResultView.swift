@@ -105,9 +105,19 @@ struct TrainingResultView: View {
                         }
                         Button(locale == .ja ? "画像保存" : "Save image") {
                             shareImage = renderShareImage()
-                            if let shareImage {
+                            if let shareImage, let presenter = UIApplication.shared.topMostViewController {
                                 let controller = UIActivityViewController(activityItems: [shareImage], applicationActivities: nil)
-                                UIApplication.shared.firstKeyWindow?.rootViewController?.present(controller, animated: true)
+                                if let popover = controller.popoverPresentationController {
+                                    popover.sourceView = presenter.view
+                                    popover.sourceRect = CGRect(
+                                        x: presenter.view.bounds.midX,
+                                        y: presenter.view.bounds.midY,
+                                        width: 0,
+                                        height: 0
+                                    )
+                                    popover.permittedArrowDirections = []
+                                }
+                                presenter.present(controller, animated: true)
                             }
                         }
                         .buttonStyle(.borderedProminent)
@@ -232,5 +242,13 @@ private extension UIApplication {
             .compactMap { $0 as? UIWindowScene }
             .flatMap(\.windows)
             .first { $0.isKeyWindow }
+    }
+
+    var topMostViewController: UIViewController? {
+        var top = firstKeyWindow?.rootViewController
+        while let presented = top?.presentedViewController {
+            top = presented
+        }
+        return top
     }
 }

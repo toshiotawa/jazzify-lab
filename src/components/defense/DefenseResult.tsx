@@ -124,15 +124,13 @@ export const DefenseResult: React.FC<DefenseResultProps> = ({
               {nextStepLabel}
             </button>
           ) : null}
-          {(!isClear || enteredEndless) ? (
-            <button
-              type="button"
-              className="rounded-lg bg-slate-700 px-4 py-2 text-sm text-white hover:bg-slate-600"
-              onClick={onRetry}
-            >
-              {isEnglishCopy ? 'Retry' : 'もう一度'}
-            </button>
-          ) : null}
+          <button
+            type="button"
+            className="rounded-lg bg-slate-700 px-4 py-2 text-sm text-white hover:bg-slate-600"
+            onClick={onRetry}
+          >
+            {isEnglishCopy ? 'Retry' : 'もう一度'}
+          </button>
           <button
             type="button"
             className="rounded-lg bg-indigo-600 px-4 py-2 text-sm text-white hover:bg-indigo-500"
