@@ -2,7 +2,7 @@ import SpriteKit
 import SwiftUI
 import UIKit
 
-struct TrainingGameView: View {
+struct TrainingGameView<ResultContent: View>: View {
     @StateObject private var session: TrainingGameSession
     @State private var scene: TrainingScene
     @State private var keyboardDisplayMode = PianoKeyboardDisplayPreferences.load()
@@ -10,10 +10,10 @@ struct TrainingGameView: View {
     @State private var isSettingsOpen = false
     let locale: AppLocale
     let onClose: () -> Void
-    let onFinished: (Int) -> Void
-    let onApplyPracticeModeAndRestart: (Bool) -> Void
+    /// 結果オーバーレイ。引数は (スコア, 練習モード, インプレース再挑戦)。
+    let resultContent: (Int, Bool, @escaping () -> Void) -> ResultContent
 
-    private static let pianoHeight: CGFloat = EarTrainingBattleStageKit.chordPadKeyboardHeight
+    private static var pianoHeight: CGFloat { EarTrainingBattleStageKit.chordPadKeyboardHeight }
 
     init(
         training: TrainingRow,
@@ -21,8 +21,7 @@ struct TrainingGameView: View {
         lessonContext: TrainingLessonContext?,
         locale: AppLocale,
         onClose: @escaping () -> Void,
-        onFinished: @escaping (Int) -> Void,
-        onApplyPracticeModeAndRestart: @escaping (Bool) -> Void
+        @ViewBuilder resultContent: @escaping (Int, Bool, @escaping () -> Void) -> ResultContent
     ) {
         _session = StateObject(wrappedValue: TrainingGameSession(
             training: training,
@@ -32,8 +31,7 @@ struct TrainingGameView: View {
         _scene = State(initialValue: TrainingScene(size: CGSize(width: 800, height: 600)))
         self.locale = locale
         self.onClose = onClose
-        self.onFinished = onFinished
-        self.onApplyPracticeModeAndRestart = onApplyPracticeModeAndRestart
+        self.resultContent = resultContent
         let ignoreNotationInstrument = training.clefMode == .bassConcert || training.clefMode == .grandConcert
         _stageKeyboardRange = State(initialValue: TrainingKeyboardRange.stageRange(
             training: training,
@@ -64,11 +62,24 @@ struct TrainingGameView: View {
                 }
             }
         }
+        .overlay {
+            if session.hud.phase == .finished {
+                resultContent(session.runtime.score, session.practiceMode) {
+                    session.restartInPlace()
+                }
+            }
+        }
         .preferredColorScheme(.dark)
         .syncPianoKeyboardDisplayMode($keyboardDisplayMode)
         .onAppear {
             OrientationManager.shared.lock(.portrait)
             scene.session = session
+            #if DEBUG
+            if QAHarness.isActive {
+                QAHarness.shared.registerTrainingSession(session)
+                QAHarness.shared.incrementViewAppearCount()
+            }
+            #endif
         }
         .task {
             await session.start()
@@ -76,11 +87,11 @@ struct TrainingGameView: View {
         .onDisappear {
             OrientationManager.shared.lock(.portrait)
             session.stop()
-        }
-        .onChange(of: session.hud.phase) { phase in
-            if phase == .finished {
-                onFinished(session.runtime.score)
+            #if DEBUG
+            if QAHarness.isActive {
+                QAHarness.shared.unregisterTrainingSession(session)
             }
+            #endif
         }
         .sheet(isPresented: $isSettingsOpen, onDismiss: {
             session.isPaused = false
@@ -91,7 +102,7 @@ struct TrainingGameView: View {
                     practiceMode: session.practiceMode,
                     onApplyPracticeModeAndRestart: { mode in
                         isSettingsOpen = false
-                        onApplyPracticeModeAndRestart(mode)
+                        session.restartInPlace(practiceMode: mode)
                     }
                 ),
                 onDismiss: { isSettingsOpen = false },

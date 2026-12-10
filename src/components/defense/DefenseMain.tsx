@@ -57,7 +57,6 @@ interface LoadedStage {
 
 interface ActiveSession {
   readonly practiceMode: boolean;
-  readonly nonce: number;
 }
 
 const DefenseMain: React.FC = () => {
@@ -148,7 +147,7 @@ const DefenseMain: React.FC = () => {
   const startSession = useCallback((practiceMode: boolean) => {
     markAudioUserInteraction();
     unlockDefenseBackingAudioContext();
-    setSession((prev) => ({ practiceMode, nonce: (prev?.nonce ?? 0) + 1 }));
+    setSession({ practiceMode });
     if (!practiceMode && lessonContext && profile?.id) {
       recordAssignmentStartFireAndForget(profile.id, {
         lessonId: lessonContext.lessonId,
@@ -159,7 +158,7 @@ const DefenseMain: React.FC = () => {
   }, [lessonContext, profile?.id]);
 
   const handleRetry = useCallback(() => {
-    setSession((prev) => (prev ? { ...prev, nonce: prev.nonce + 1 } : prev));
+    /* in-place restart is handled inside DefenseGameScreen */
   }, []);
 
   const reloadClearSummary = useCallback(async () => {
@@ -203,7 +202,6 @@ const DefenseMain: React.FC = () => {
   if (session && loaded) {
     return (
       <DefenseGameScreen
-        key={session.nonce}
         stage={loaded.stage}
         difficulty={loaded.difficulty}
         practiceMode={session.practiceMode}

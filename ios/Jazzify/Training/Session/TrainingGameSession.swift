@@ -17,7 +17,7 @@ final class TrainingGameSession: ObservableObject {
     @Published private(set) var midiHeldKeys: Set<Int> = []
 
     let training: TrainingRow
-    let practiceMode: Bool
+    @Published private(set) var practiceMode: Bool
     let ignoreNotationInstrument: Bool
     private let lessonContext: TrainingLessonContext?
 
@@ -28,6 +28,11 @@ final class TrainingGameSession: ObservableObject {
     private let progressionShuffleUnits: Bool
     var isPaused = false
     private var countdownTask: Task<Void, Never>?
+    private var runGeneration: UInt64 = 0
+    #if DEBUG
+    private(set) var qaNoteInputCount = 0
+    #endif
+    private var isStopped = false
     private let midiSubscriptionHolder = MIDISubscriptionHolder()
 
     init(
@@ -51,12 +56,20 @@ final class TrainingGameSession: ObservableObject {
         } else {
             self.progressionUnits = nil
         }
+        self.runtime = Self.makeRuntime(practiceMode: practiceMode)
+        self.hud = Self.makeInitialHud(practiceMode: practiceMode)
+    }
+
+    private static func makeRuntime(practiceMode: Bool) -> TrainingRuntime {
         var runtime = TrainingEngine.createInitialRuntime()
         if practiceMode {
             runtime.durationSec = .infinity
         }
-        self.runtime = runtime
-        self.hud = TrainingHudState(
+        return runtime
+    }
+
+    private static func makeInitialHud(practiceMode: Bool) -> TrainingHudState {
+        TrainingHudState(
             remainSec: practiceMode ? 0 : Int(TrainingConstants.gameDurationSec),
             score: 0,
             countdownSec: TrainingConstants.countdownSec,
@@ -65,6 +78,7 @@ final class TrainingGameSession: ObservableObject {
     }
 
     func start() async {
+        isStopped = false
         SurvivalGameAudio.shared.start(playBackgroundMusic: false)
         subscribeMidi()
         spawnQuestion()
@@ -74,7 +88,27 @@ final class TrainingGameSession: ObservableObject {
         }
     }
 
+    /// ビューを閉じずに最初からやり直す。デコード済みの BGM バッファは再利用し、`practiceMode` を渡すと練習↔本番もインプレースで切り替える。
+    func restartInPlace(practiceMode nextPracticeMode: Bool? = nil) {
+        isStopped = false
+        runGeneration += 1
+        countdownTask?.cancel()
+        countdownTask = nil
+        DefenseBackingAudio.shared.pausePlayback()
+        isPaused = false
+        practiceMode = nextPracticeMode ?? practiceMode
+        runtime = Self.makeRuntime(practiceMode: practiceMode)
+        hud = Self.makeInitialHud(practiceMode: practiceMode)
+        lastFrameTime = nil
+        previousQuestionKey = nil
+        progressionCursor = nil
+        spawnQuestion()
+        startCountdown()
+    }
+
     func stop() {
+        isStopped = true
+        runGeneration += 1
         countdownTask?.cancel()
         countdownTask = nil
         midiSubscriptionHolder.cancel()
@@ -110,32 +144,48 @@ final class TrainingGameSession: ObservableObject {
         )
 
         if finished {
-            runtime.result = .finished
-            hud.phase = .finished
-            DefenseBackingAudio.shared.stop()
-            if !practiceMode {
-                SurvivalGameAudio.shared.playEffect(.stageClear)
-            }
-            recordLessonProgressIfNeeded()
+            finishRun()
         }
+    }
+
+    private func finishRun() {
+        runtime.result = .finished
+        hud.phase = .finished
+        DefenseBackingAudio.shared.pausePlayback()
+        if !practiceMode {
+            SurvivalGameAudio.shared.playEffect(.stageClear)
+        }
+        recordLessonProgressIfNeeded()
     }
 
     private func startCountdown() {
         countdownTask?.cancel()
+        let generation = runGeneration
         countdownTask = Task { @MainActor in
             var remaining = TrainingConstants.countdownSec
             hud.countdownSec = remaining
             while remaining > 0 {
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
-                if Task.isCancelled { return }
+                if Task.isCancelled || generation != runGeneration { return }
                 remaining -= 1
                 hud.countdownSec = remaining
             }
+            guard !Task.isCancelled, generation == runGeneration else { return }
             hud.phase = .playing
             runtime.elapsedSec = 0
             if let url = URL(string: training.bgmUrl) {
                 try? await DefenseBackingAudio.shared.start(firstUrl: url)
+                if isStopped {
+                    DefenseBackingAudio.shared.stop()
+                } else if Task.isCancelled || generation != runGeneration {
+                    DefenseBackingAudio.shared.pausePlayback()
+                }
             }
+            #if DEBUG
+            if QAHarness.isActive, QAHarness.shared.autoClear {
+                qaForceFinish()
+            }
+            #endif
         }
     }
 
@@ -176,6 +226,11 @@ final class TrainingGameSession: ObservableObject {
 
     func handleNoteOn(midiNote: Int) {
         guard !isPaused, hud.phase == .playing, runtime.result == .playing else { return }
+        #if DEBUG
+        if QAHarness.isActive {
+            qaNoteInputCount += 1
+        }
+        #endif
         guard let current = runtime.question else { return }
 
         let previousCorrectIndices = runtime.correctTargetIndices
@@ -311,4 +366,23 @@ final class TrainingGameSession: ObservableObject {
             )
         }
     }
+
+    #if DEBUG
+    var qaSessionId: String {
+        String(UInt(bitPattern: ObjectIdentifier(self)))
+    }
+
+    var qaRunGeneration: UInt64 {
+        runGeneration
+    }
+
+    var qaAudioPlaying: Bool {
+        DefenseBackingAudio.shared.qaIsPlaying
+    }
+
+    func qaForceFinish() {
+        guard hud.phase == .playing, runtime.result == .playing else { return }
+        finishRun()
+    }
+    #endif
 }

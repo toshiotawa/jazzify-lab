@@ -9,16 +9,29 @@ struct JazzifyApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .environmentObject(appState)
-                .task {
-                    await appState.bootstrap()
-                }
-                .onChange(of: scenePhase) { phase in
-                    guard phase == .active else { return }
-                    Task { await appState.forceRefreshBilling() }
-                }
+            #if DEBUG
+            if let harnessMode = QAHarness.shared.activeMode {
+                QAHarnessRootView(mode: harnessMode)
+                    .environmentObject(appState)
+            } else {
+                normalRootView
+            }
+            #else
+            normalRootView
+            #endif
         }
+    }
+
+    private var normalRootView: some View {
+        RootView()
+            .environmentObject(appState)
+            .task {
+                await appState.bootstrap()
+            }
+            .onChange(of: scenePhase) { phase in
+                guard phase == .active else { return }
+                Task { await appState.forceRefreshBilling() }
+            }
     }
 }
 

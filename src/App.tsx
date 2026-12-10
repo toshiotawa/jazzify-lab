@@ -41,6 +41,8 @@ const App: React.FC = () => {
   const [authReady, setAuthReady] = useState(false);
   const authBootstrapStartedRef = useRef(false);
   const pathname = normalizePathname(location.pathname);
+  const isQaRoute = import.meta.env.DEV && pathname.startsWith('/__qa');
+  const [QaHarnessComponent, setQaHarnessComponent] = useState<React.ComponentType | null>(null);
   // Document headers change at the game boundary; SPA navigation cannot apply them.
   const documentIsolatedPath = useRef(isPestoIsolatedPath(window.location.pathname));
   const needsDocumentNavigation = documentIsolatedPath.current !== isPestoIsolatedPath(pathname);
@@ -57,6 +59,25 @@ const App: React.FC = () => {
   useAppStylesheets(shouldLoadAppAssets);
 
   useEffect(() => {
+    if (!import.meta.env.DEV || !isQaRoute) {
+      setQaHarnessComponent(null);
+      return undefined;
+    }
+    let cancelled = false;
+    void import('@/qa/QaHarness').then((module) => {
+      if (!cancelled) {
+        setQaHarnessComponent(() => module.default);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isQaRoute]);
+
+  useEffect(() => {
+    if (isQaRoute) {
+      return undefined;
+    }
     const cached = buildLoadedRoute(routeKind);
     if (cached) {
       setLoadedRoute(cached);
@@ -73,10 +94,10 @@ const App: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [routeKind]);
+  }, [routeKind, isQaRoute]);
 
   useEffect(() => {
-    if (routeKind !== 'app' || authReady || authBootstrapStartedRef.current) {
+    if (isQaRoute || routeKind !== 'app' || authReady || authBootstrapStartedRef.current) {
       return;
     }
     authBootstrapStartedRef.current = true;
@@ -92,7 +113,7 @@ const App: React.FC = () => {
       setAuthReady(true);
     };
     void initializeAuth();
-  }, [authReady, routeKind]);
+  }, [authReady, routeKind, isQaRoute]);
 
   useEffect(() => {
     if (isLandingPath(pathname)) {
@@ -113,6 +134,9 @@ const App: React.FC = () => {
   }
 
   const routeElement = (() => {
+    if (import.meta.env.DEV && isQaRoute) {
+      return QaHarnessComponent ? <QaHarnessComponent /> : <PageFallback />;
+    }
     if (!loadedRoute || loadedRoute.kind !== routeKind) {
       return <PageFallback />;
     }

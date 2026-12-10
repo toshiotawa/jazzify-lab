@@ -10,7 +10,8 @@ struct DefenseGameView: View {
     @State private var notationOctaveShift = NotationInstrumentPreferences.loadOctaveShift()
     let locale: AppLocale
     let onClose: () -> Void
-    let onApplyPracticeModeAndRestart: (Bool) -> Void
+    /// チュートリアル専用。nil のときは `session.restartInPlace` で再マウントなしに切り替える。
+    let onApplyPracticeModeAndRestart: ((Bool) -> Void)?
     let playMapNodeId: UUID?
     let tutorialOptions: DefenseTutorialOptions?
     let tutorialStaffGroups: [DefenseTutorialStaffGroup]?
@@ -18,8 +19,12 @@ struct DefenseGameView: View {
     let tutorialConcertPitchClasses: [Int]?
     let tutorialConcertMidis: [Int]?
     let suppressResultScreen: Bool
+    let nextStepLabel: String?
+    let onNextStep: (() -> Void)?
+    let backButtonLabel: String?
+    let onResultClose: (() -> Void)?
+    let onRestart: (() -> Void)?
     let onPlayMapCleared: (() -> Void)?
-    let onFinished: ((DefenseFinishSummary) -> Void)?
     let onTutorialPhraseSucceeded: (() -> Void)?
 
     init(
@@ -36,10 +41,14 @@ struct DefenseGameView: View {
         tutorialConcertPitchClasses: [Int]? = nil,
         tutorialConcertMidis: [Int]? = nil,
         suppressResultScreen: Bool = false,
+        nextStepLabel: String? = nil,
+        onNextStep: (() -> Void)? = nil,
+        backButtonLabel: String? = nil,
         onClose: @escaping () -> Void,
-        onApplyPracticeModeAndRestart: @escaping (Bool) -> Void,
+        onResultClose: (() -> Void)? = nil,
+        onApplyPracticeModeAndRestart: ((Bool) -> Void)? = nil,
+        onRestart: (() -> Void)? = nil,
         onPlayMapCleared: (() -> Void)? = nil,
-        onFinished: ((DefenseFinishSummary) -> Void)? = nil,
         onTutorialPhraseSucceeded: (() -> Void)? = nil
     ) {
         _session = StateObject(wrappedValue: DefenseGameSession(
@@ -60,10 +69,14 @@ struct DefenseGameView: View {
         self.tutorialConcertPitchClasses = tutorialConcertPitchClasses
         self.tutorialConcertMidis = tutorialConcertMidis
         self.suppressResultScreen = suppressResultScreen
+        self.nextStepLabel = nextStepLabel
+        self.onNextStep = onNextStep
+        self.backButtonLabel = backButtonLabel
         self.onClose = onClose
+        self.onResultClose = onResultClose
         self.onApplyPracticeModeAndRestart = onApplyPracticeModeAndRestart
+        self.onRestart = onRestart
         self.onPlayMapCleared = onPlayMapCleared
-        self.onFinished = onFinished
         self.onTutorialPhraseSucceeded = onTutorialPhraseSucceeded
     }
 
@@ -92,12 +105,19 @@ struct DefenseGameView: View {
                 }
             }
         }
+        .overlay { finishOverlay }
         .preferredColorScheme(.dark)
         .syncPianoKeyboardDisplayMode($keyboardDisplayMode)
         .onAppear {
             OrientationManager.shared.lock(.portrait)
             scene.session = session
             PitchInputEngine.shared.setExpectedPitchCandidates(expectedPitchCandidates)
+            #if DEBUG
+            if QAHarness.isActive {
+                QAHarness.shared.registerDefenseSession(session)
+                QAHarness.shared.incrementViewAppearCount()
+            }
+            #endif
         }
         .task {
             await session.start()
@@ -106,6 +126,11 @@ struct DefenseGameView: View {
             OrientationManager.shared.lock(.portrait)
             session.stop()
             PitchInputEngine.shared.setExpectedPitchCandidates(.empty)
+            #if DEBUG
+            if QAHarness.isActive {
+                QAHarness.shared.unregisterDefenseSession(session)
+            }
+            #endif
         }
         .onChange(of: expectedPitchCandidates) { candidates in
             PitchInputEngine.shared.setExpectedPitchCandidates(candidates)
@@ -117,12 +142,6 @@ struct DefenseGameView: View {
                !session.practiceMode,
                !session.usesCallResponseTierPath {
                 onPlayMapCleared?()
-            }
-        }
-        .onChange(of: session.finishSummary) { summary in
-            if isTutorialSession { return }
-            if let summary, let onFinished {
-                onFinished(summary)
             }
         }
         .onChange(of: session.performanceRecordId) { recordId in
@@ -137,7 +156,9 @@ struct DefenseGameView: View {
             onTutorialPhraseSucceeded?()
         }
         .sheet(isPresented: $isSettingsOpen, onDismiss: {
-            session.setSharedProgressionPaused(false)
+            if session.phase == .playing {
+                session.setSharedProgressionPaused(false)
+            }
             session.isPaused = false
         }) {
             EarTrainingSettingsSheet(
@@ -146,11 +167,46 @@ struct DefenseGameView: View {
                     practiceMode: session.practiceMode,
                     onApplyPracticeModeAndRestart: { mode in
                         isSettingsOpen = false
-                        onApplyPracticeModeAndRestart(mode)
+                        if let onApplyPracticeModeAndRestart {
+                            onApplyPracticeModeAndRestart(mode)
+                        } else {
+                            restartInPlace(practiceMode: mode)
+                        }
                     }
                 ),
                 onDismiss: { isSettingsOpen = false },
                 onExit: onClose
+            )
+        }
+    }
+
+    private func restartInPlace(practiceMode: Bool?) {
+        scene.resetVisualState()
+        session.restartInPlace(practiceMode: practiceMode)
+        onRestart?()
+    }
+
+    private var stageTitle: String {
+        if locale == .en {
+            let en = session.stage.titleEn.trimmingCharacters(in: .whitespacesAndNewlines)
+            return en.isEmpty ? session.stage.title : en
+        }
+        return session.stage.title
+    }
+
+    /// 縦向き（iPhone の 90° 回転の外側）で表示する。ゲームビューとセッションは破棄しない。
+    @ViewBuilder
+    private var finishOverlay: some View {
+        if !isTutorialSession, !suppressResultScreen, let summary = session.finishSummary {
+            DefenseResultView(
+                stageTitle: stageTitle,
+                summary: summary,
+                locale: locale,
+                nextStepLabel: nextStepLabel,
+                onNextStep: onNextStep,
+                onRetry: { restartInPlace(practiceMode: nil) },
+                backButtonLabel: backButtonLabel,
+                onBackToMap: onResultClose ?? onClose
             )
         }
     }
@@ -253,10 +309,6 @@ struct DefenseGameView: View {
                 )
                 .equatable()
                 .frame(height: Self.pianoHeight)
-            }
-
-            if session.hud.result != .playing, onFinished == nil, !suppressResultScreen {
-                resultOverlay
             }
 
             if session.phase == .loading {
@@ -646,21 +698,6 @@ struct DefenseGameView: View {
             phrases: session.activePhrases,
             displayMode: keyboardDisplayMode
         )
-    }
-
-    private var resultOverlay: some View {
-        VStack(spacing: 12) {
-            Text(session.hud.result == .clear
-                 ? (locale == .ja ? "クリア！" : "Clear!")
-                 : (locale == .ja ? "ゲームオーバー" : "Game Over"))
-                .font(.title.bold())
-            Text(locale == .ja ? "撃破 \(session.runtime.enemiesDefeated)" : "Defeated \(session.runtime.enemiesDefeated)")
-            Button(locale == .ja ? "閉じる" : "Close", action: onClose)
-                .buttonStyle(.borderedProminent)
-        }
-        .padding(24)
-        .background(.ultraThinMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 }
 

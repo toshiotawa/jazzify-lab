@@ -34,8 +34,12 @@ import { applySequentialSurvivalVoicingHints } from '@/utils/survivalStaffHintOp
 import { computeTrainingStageMidis } from '@/game/training/trainingKeyboardRange';
 import type { MutableTrainingSceneHud } from '@/game/training/trainingSceneHud';
 import {
+  createTrainingRestartHud,
+  createTrainingRestartRuntime,
+  resolveTrainingRestartPracticeMode,
+} from '@/game/training/trainingRestartState';
+import {
   buildTrainingQuestion,
-  createInitialTrainingRuntime,
   getTrainingConcertStaffBottom,
 } from '@/game/training/trainingQuestionBuilder';
 import {
@@ -69,12 +73,38 @@ import { FantasySoundManager } from '@/utils/FantasySoundManager';
 import { markAudioUserInteraction, playNote, stopNote } from '@/utils/MidiController';
 import { cn } from '@/utils/cn';
 
+export interface TrainingQaHookHandle {
+  readonly mountId: string;
+  readonly forceClear: () => void;
+  readonly forceGameOver: () => void;
+  readonly answerCurrentQuestion: () => boolean;
+  readonly getSnapshot: () => {
+    readonly phase: string;
+    readonly runGeneration: number;
+    readonly practiceMode: boolean;
+    readonly audioContextState: AudioContextState | 'none';
+    readonly isPlaying: boolean;
+    readonly isPaused: boolean;
+    readonly speedRatio: number;
+    readonly preparedRatio: number;
+    readonly score: number;
+    readonly elapsedSec: number;
+  };
+}
+
 interface TrainingGameScreenProps {
   readonly training: TrainingRow;
   readonly practiceMode: boolean;
   readonly onFinished: (score: number) => void;
   readonly onApplyPracticeModeAndRestart: (nextPracticeMode: boolean) => void;
   readonly onExit: () => void;
+  readonly renderResult?: (params: {
+    readonly score: number;
+    readonly practiceMode: boolean;
+    readonly onRetry: () => void;
+  }) => React.ReactNode;
+  readonly qaHookRef?: React.MutableRefObject<TrainingQaHookHandle | null>;
+  readonly onQaMount?: (mountId: string) => void;
 }
 
 type Phase = 'countdown' | 'playing' | 'finished';
@@ -87,25 +117,26 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
   onFinished,
   onApplyPracticeModeAndRestart,
   onExit,
+  renderResult,
+  qaHookRef,
+  onQaMount,
 }) => {
-  const runtimeRef = useRef<TrainingRuntime>(createInitialTrainingRuntime());
+  const runtimeRef = useRef<TrainingRuntime>(createTrainingRestartRuntime(practiceMode));
   const canvasRef = useRef<TrainingCanvasHandle | null>(null);
   const pianoRef = useRef<EarTrainingPianoOverlayHandle | null>(null);
   const rafRef = useRef<number | null>(null);
   const lastFrameRef = useRef<number | null>(null);
   const bgmRef = useRef<EarTrainingChordVoicingDrumLoop | null>(null);
+  const bgmAudioCtxRef = useRef<AudioContext | null>(null);
+  const bgmPreparePromiseRef = useRef<Promise<void> | null>(null);
   const prevQuestionKeyRef = useRef<string | null>(null);
   const progressionUnitsRef = useRef<readonly TrainingProgressionUnit[] | null>(null);
   const progressionCursorRef = useRef<TrainingProgressionCursor | null>(null);
   const onFinishedRef = useRef(onFinished);
   const isSettingsOpenRef = useRef(false);
-  const hudRef = useRef<MutableTrainingSceneHud>({
-    phase: 'countdown',
-    countdownSec: TRAINING_COUNTDOWN_SEC,
-    remainSec: TRAINING_GAME_DURATION_SEC,
-    score: 0,
-    endless: practiceMode,
-  });
+  const practiceModeRef = useRef(practiceMode);
+  practiceModeRef.current = practiceMode;
+  const hudRef = useRef<MutableTrainingSceneHud>(createTrainingRestartHud(practiceMode));
 
   const profile = useAuthStore((state) => state.profile);
   const geoCountry = useGeoStore((state) => state.country);
@@ -120,7 +151,15 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
   const voiceSequential = false;
 
   const [phase, setPhase] = useState<Phase>('countdown');
+  const phaseRef = useRef<Phase>('countdown');
+  phaseRef.current = phase;
   const [countdownSec, setCountdownSec] = useState(TRAINING_COUNTDOWN_SEC);
+  const [finalScore, setFinalScore] = useState<number | null>(null);
+  const [runId, setRunId] = useState(0);
+  const runIdRef = useRef(0);
+  runIdRef.current = runId;
+  const qaMountIdRef = useRef<string | null>(null);
+  const handleNoteOnRef = useRef<(midiNote: number) => void>(() => undefined);
   const [question, setQuestion] = useState<TrainingQuestion | null>(null);
   const [correctIndices, setCorrectIndices] = useState<readonly number[]>([]);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -206,13 +245,29 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
   }, [progressionShuffleUnits]);
 
   useEffect(() => {
-    runtimeRef.current.durationSec = practiceMode
-      ? Number.POSITIVE_INFINITY
-      : TRAINING_GAME_DURATION_SEC;
-    hudRef.current.endless = practiceMode;
     progressionCursorRef.current = null;
     spawnQuestion();
-  }, [spawnQuestion, practiceMode]);
+  }, [spawnQuestion]);
+
+  const restartInPlace = useCallback((requestedPracticeMode?: boolean): void => {
+    const nextMode = resolveTrainingRestartPracticeMode(requestedPracticeMode, practiceModeRef.current);
+    practiceModeRef.current = nextMode;
+    bgmRef.current?.stop();
+    runtimeRef.current = createTrainingRestartRuntime(nextMode);
+    hudRef.current = createTrainingRestartHud(nextMode);
+    lastFrameRef.current = null;
+    prevQuestionKeyRef.current = null;
+    progressionCursorRef.current = null;
+    spawnQuestion();
+    setFinalScore(null);
+    setCountdownSec(TRAINING_COUNTDOWN_SEC);
+    setPhase('countdown');
+    setIsSettingsOpen(false);
+    setRunId((id) => id + 1);
+    if (requestedPracticeMode !== undefined) {
+      onApplyPracticeModeAndRestart(nextMode);
+    }
+  }, [onApplyPracticeModeAndRestart, spawnQuestion]);
 
   useEffect(() => {
     FantasySoundManager.enableRootSound(
@@ -237,27 +292,44 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
       setCountdownSec((prev) => prev - 1);
     }, 1000);
     return () => window.clearTimeout(timer);
-  }, [phase, countdownSec, isSettingsOpen]);
+  }, [phase, countdownSec, isSettingsOpen, runId]);
+
+  useEffect(() => {
+    const ctx = new AudioContext();
+    bgmAudioCtxRef.current = ctx;
+    const loop = new EarTrainingChordVoicingDrumLoop();
+    bgmRef.current = loop;
+    bgmPreparePromiseRef.current = loop.prepare(
+      training.bgmUrl || CHORD_VOICING_SELF_PACED_DRUM_LOOP_URL,
+      ctx,
+    ).catch(() => undefined);
+    return () => {
+      loop.dispose();
+      bgmRef.current = null;
+      bgmPreparePromiseRef.current = null;
+      bgmAudioCtxRef.current = null;
+      void ctx.close().catch(() => undefined);
+    };
+  }, [training.bgmUrl]);
 
   useEffect(() => {
     if (phase !== 'playing') return undefined;
     let cancelled = false;
-    const loop = new EarTrainingChordVoicingDrumLoop();
-    const ctx = new AudioContext();
-    bgmRef.current = loop;
     void (async () => {
-      await loop.prepare(training.bgmUrl || CHORD_VOICING_SELF_PACED_DRUM_LOOP_URL, ctx);
+      if (bgmPreparePromiseRef.current) {
+        await bgmPreparePromiseRef.current;
+      }
       if (cancelled) return;
+      const loop = bgmRef.current;
+      if (!loop) return;
       loop.setVolume(0.45);
       loop.start();
     })();
     return () => {
       cancelled = true;
-      loop.stop();
-      bgmRef.current = null;
-      void ctx.close().catch(() => undefined);
+      bgmRef.current?.stop();
     };
-  }, [phase, training.bgmUrl]);
+  }, [phase, runId]);
 
   const hintMidis = useMemo(
     () => (question ? getTrainingKeyboardHintMidis(question, correctIndices, showHints) : []),
@@ -381,6 +453,7 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
     usesProgressionUnits,
     advanceProgressionAfterCorrect,
   ]);
+  handleNoteOnRef.current = handleNoteOn;
 
   const handlePianoKeyDown = useCallback((midiNote: number) => {
     markAudioUserInteraction();
@@ -442,9 +515,11 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
         if (finished) {
           runtime.result = 'finished';
           setPhase('finished');
+          setFinalScore(runtime.score);
           bgmRef.current?.stop();
           FantasySoundManager.playStageClear();
           onFinishedRef.current(runtime.score);
+          canvasRef.current?.draw(runtime, hudRef.current);
           return;
         }
       }
@@ -481,7 +556,69 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
       }
       lastFrameRef.current = null;
     };
-  }, [phase, countdownSec, isSettingsOpen, practiceMode]);
+  }, [phase, countdownSec, isSettingsOpen, practiceMode, runId]);
+
+  useEffect(() => {
+    if (!import.meta.env.DEV || !qaHookRef) {
+      return undefined;
+    }
+    if (qaMountIdRef.current === null) {
+      qaMountIdRef.current = `training-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      onQaMount?.(qaMountIdRef.current);
+    }
+    const mountId = qaMountIdRef.current;
+    qaHookRef.current = {
+      mountId,
+      forceClear: () => {
+        const runtime = runtimeRef.current;
+        if (phaseRef.current !== 'playing' || runtime.result !== 'playing') return;
+        if (!Number.isFinite(runtime.durationSec)) {
+          runtime.durationSec = runtime.elapsedSec;
+        } else {
+          runtime.elapsedSec = Math.max(runtime.elapsedSec, runtime.durationSec);
+        }
+      },
+      forceGameOver: () => {
+        const runtime = runtimeRef.current;
+        if (phaseRef.current !== 'playing' || runtime.result !== 'playing') return;
+        if (!Number.isFinite(runtime.durationSec)) {
+          runtime.durationSec = runtime.elapsedSec;
+        } else {
+          runtime.elapsedSec = Math.max(runtime.elapsedSec, runtime.durationSec);
+        }
+      },
+      answerCurrentQuestion: () => {
+        const current = runtimeRef.current.question;
+        if (phaseRef.current !== 'playing' || !current) return false;
+        const targetMidis: number[] = [];
+        current.notes.forEach((note, index) => {
+          if (note.isTarget && !runtimeRef.current.correctTargetIndices.includes(index)) {
+            targetMidis.push(note.midi);
+          }
+        });
+        if (targetMidis.length === 0) return false;
+        for (const midi of targetMidis) {
+          handleNoteOnRef.current(midi);
+        }
+        return true;
+      },
+      getSnapshot: () => ({
+        phase: phaseRef.current,
+        runGeneration: runIdRef.current,
+        practiceMode: practiceModeRef.current,
+        audioContextState: bgmAudioCtxRef.current?.state ?? 'none',
+        isPlaying: bgmAudioCtxRef.current?.state === 'running' && phaseRef.current === 'playing' && !isSettingsOpenRef.current,
+        isPaused: bgmAudioCtxRef.current?.state === 'suspended',
+        speedRatio: 1,
+        preparedRatio: 1,
+        score: runtimeRef.current.score,
+        elapsedSec: runtimeRef.current.elapsedSec,
+      }),
+    };
+    return () => {
+      qaHookRef.current = null;
+    };
+  }, [qaHookRef, onQaMount]);
 
   return (
     <div className="training-game-screen fixed inset-0 z-[70] overflow-hidden bg-slate-950">
@@ -567,9 +704,17 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
         isMidiConnected={isMidiConnected}
         practiceRunMode={{
           practiceMode,
-          onApplyPracticeModeAndRestart: onApplyPracticeModeAndRestart,
+          onApplyPracticeModeAndRestart: (nextMode) => restartInPlace(nextMode),
         }}
       />
+
+      {phase === 'finished' && finalScore !== null && renderResult
+        ? renderResult({
+          score: finalScore,
+          practiceMode,
+          onRetry: () => restartInPlace(),
+        })
+        : null}
     </div>
   );
 };

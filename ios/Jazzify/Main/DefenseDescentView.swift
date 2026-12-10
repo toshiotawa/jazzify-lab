@@ -19,7 +19,6 @@ struct DefenseDescentView: View {
 
     @State private var pendingSelectNodeId: UUID?
     @State private var stageLaunchSession: StageLaunchSession?
-    @State private var mapResultContext: MapResultContext?
     @State private var isStarting = false
     @State private var isFetchingStage = false
     @State private var lessonToOpen: LessonPlayMapLaunch?
@@ -27,6 +26,8 @@ struct DefenseDescentView: View {
     @State private var alertMessage: String?
     @State private var nextStepPrompt: NextStepPrompt?
     @State private var resultNextStepLabel: String?
+    /// インプレース再プレイごとに増える。前ランの遅延 `handlePlayMapClear` が次ランの結果表示を汚さないためのガード。
+    @State private var mapRunToken = 0
     @State private var todayStreakUpdated = false
     @State private var endlessRankingLaunch: EndlessRankingLaunch?
 
@@ -51,15 +52,6 @@ struct DefenseDescentView: View {
         let stage: DefenseStageDefinition
         let difficulty: DefenseDifficultyDefinition
         let practiceMode: Bool
-    }
-
-    private struct MapResultContext: Identifiable {
-        let id = UUID()
-        let node: PlayMapNode
-        let stage: DefenseStageDefinition
-        let difficulty: DefenseDifficultyDefinition
-        let practiceMode: Bool
-        let summary: DefenseFinishSummary
     }
 
     private struct TutorialLaunchContext: Identifiable {
@@ -190,35 +182,38 @@ struct DefenseDescentView: View {
                 lessonContext: nil,
                 locale: locale,
                 playMapNodeId: session.node.id,
+                nextStepLabel: resultNextStepLabel,
+                onNextStep: resultNextStepLabel == nil ? nil : {
+                    stageLaunchSession = nil
+                    resultNextStepLabel = nil
+                    Task { await handlePerformanceNextStep() }
+                },
                 onClose: {
                     stageLaunchSession = nil
+                    resultNextStepLabel = nil
                     Task { await reloadMap() }
                 },
-                onApplyPracticeModeAndRestart: { nextPracticeMode in
-                    stageLaunchSession = StageLaunchSession(
-                        node: session.node,
-                        stage: session.stage,
-                        difficulty: session.difficulty,
-                        practiceMode: nextPracticeMode
-                    )
+                onResultClose: {
+                    stageLaunchSession = nil
+                    resultNextStepLabel = nil
+                    Task {
+                        await reloadMap()
+                        await maybeShowBlockCompleteSheet()
+                    }
+                },
+                onRestart: {
+                    mapRunToken += 1
+                    resultNextStepLabel = nil
                 },
                 onPlayMapCleared: {
+                    let runToken = mapRunToken
                     Task {
                         await handlePlayMapClear(
                             session: session,
-                            usesTierRecording: usesCallResponseTierRecording(for: session)
+                            usesTierRecording: usesCallResponseTierRecording(for: session),
+                            runToken: runToken
                         )
                     }
-                },
-                onFinished: { summary in
-                    stageLaunchSession = nil
-                    mapResultContext = MapResultContext(
-                        node: session.node,
-                        stage: session.stage,
-                        difficulty: session.difficulty,
-                        practiceMode: session.practiceMode,
-                        summary: summary
-                    )
                 }
             )
             .id(session.id)
@@ -232,37 +227,6 @@ struct DefenseDescentView: View {
                 stageNodes: descentStageNodes,
                 initialNodeId: launch.id,
                 onBack: { endlessRankingLaunch = nil }
-            )
-        }
-        .fullScreenCover(item: $mapResultContext) { context in
-            DefenseResultView(
-                stageTitle: context.stage.title,
-                summary: context.summary,
-                locale: locale,
-                nextStepLabel: resultNextStepLabel,
-                onNextStep: resultNextStepLabel == nil ? nil : {
-                    mapResultContext = nil
-                    resultNextStepLabel = nil
-                    Task { await handlePerformanceNextStep() }
-                },
-                onRetry: {
-                    mapResultContext = nil
-                    resultNextStepLabel = nil
-                    stageLaunchSession = StageLaunchSession(
-                        node: context.node,
-                        stage: context.stage,
-                        difficulty: context.difficulty,
-                        practiceMode: context.practiceMode
-                    )
-                },
-                onBackToMap: {
-                    mapResultContext = nil
-                    resultNextStepLabel = nil
-                    Task {
-                        await reloadMap()
-                        await maybeShowBlockCompleteSheet()
-                    }
-                }
             )
         }
         .fullScreenCover(item: $softLandingLessonLaunch) { launch in
@@ -607,6 +571,8 @@ struct DefenseDescentView: View {
                 : "Failed to load difficulty settings."
             return
         }
+        mapRunToken += 1
+        resultNextStepLabel = nil
         stageLaunchSession = StageLaunchSession(
             node: node,
             stage: stage,
@@ -622,8 +588,8 @@ struct DefenseDescentView: View {
         }
     }
 
+    /// `DefenseGameView.onPlayMapCleared` は本番クリア時のみ発火する（練習モードでは呼ばれない）。
     private func usesCallResponseTierRecording(for session: StageLaunchSession) -> Bool {
-        guard !session.practiceMode else { return false }
         let marketingVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
         if PlayMapDefenseStageResolve.appSupportsDefenseLessonUnify(marketingVersion: marketingVersion) {
             return true
@@ -632,7 +598,11 @@ struct DefenseDescentView: View {
             && DefenseCallResponse.config(for: session.stage) != nil
     }
 
-    private func handlePlayMapClear(session: StageLaunchSession, usesTierRecording: Bool) async {
+    private func handlePlayMapClear(
+        session: StageLaunchSession,
+        usesTierRecording: Bool,
+        runToken: Int
+    ) async {
         let node = session.node
         let stage = session.stage
         if usesTierRecording {
@@ -641,15 +611,12 @@ struct DefenseDescentView: View {
             if wasFirst {
                 await awardFirstClearRewards(nodeId: node.id)
             }
-            if !session.practiceMode {
-                await refreshTodayStreakUpdated()
-                resultNextStepLabel = DefenseTrainingGuidanceResolver.resultNextStepLabel(
-                    for: resolveGuidance(),
-                    locale: locale
-                )
-            } else {
-                resultNextStepLabel = nil
-            }
+            await refreshTodayStreakUpdated()
+            guard runToken == mapRunToken else { return }
+            resultNextStepLabel = DefenseTrainingGuidanceResolver.resultNextStepLabel(
+                for: resolveGuidance(),
+                locale: locale
+            )
             return
         }
         do {
@@ -661,15 +628,12 @@ struct DefenseDescentView: View {
                 await awardFirstClearRewards(nodeId: node.id)
             }
             await reloadMap()
-            if !session.practiceMode {
-                await refreshTodayStreakUpdated()
-                resultNextStepLabel = DefenseTrainingGuidanceResolver.resultNextStepLabel(
-                    for: resolveGuidance(),
-                    locale: locale
-                )
-            } else {
-                resultNextStepLabel = nil
-            }
+            await refreshTodayStreakUpdated()
+            guard runToken == mapRunToken else { return }
+            resultNextStepLabel = DefenseTrainingGuidanceResolver.resultNextStepLabel(
+                for: resolveGuidance(),
+                locale: locale
+            )
         } catch {
             /* non-fatal */
         }

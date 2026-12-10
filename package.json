@@ -25,6 +25,7 @@
     "preview:prod": "vite build --mode production && vite preview",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "type-check": "tsc --noEmit",
     "check:blog": "npm run check --workspace en-blog",
     "verify:blog": "npm run verify --workspace en-blog --",
@@ -91,6 +92,7 @@
   "devDependencies": {
     "@fontsource/space-grotesk": "^5.2.10",
     "@fontsource/zen-kaku-gothic-new": "^5.2.7",
+    "@playwright/test": "^1.65.2",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.1",
     "@types/react": "^18.2.43",

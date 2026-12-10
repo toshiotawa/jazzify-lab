@@ -181,5 +181,9 @@ tmp-ear-training-build/
 # WASM files (will be added separately)
 # *.wasm
 
+# Playwright E2E artifacts
+test-results/
+playwright-report/
+
 # Large JSON files (except sample data)
 # Keep small sample files for development

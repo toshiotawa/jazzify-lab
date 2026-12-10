@@ -173,6 +173,18 @@ class DefenseBackingDeck {
     return this.graph?.ctx.currentTime ?? 0;
   }
 
+  getAudioContextState(): AudioContextState | null {
+    return this.graph?.ctx.state ?? sharedAudioContext?.state ?? null;
+  }
+
+  isPaused(): boolean {
+    return this.getAudioContextState() === 'suspended';
+  }
+
+  isPlaying(): boolean {
+    return (this.slotA !== null || this.slotB !== null) && this.getAudioContextState() === 'running';
+  }
+
   getOutputTime(): number {
     return this.graph ? defenseOutputTime(this.graph.ctx) : 0;
   }

@@ -46,12 +46,11 @@ import {
 } from '@/utils/coachingTaskClearBridge';
 import { getLocalDateKey, resolveUserTimezone } from '@/utils/trainingActivity';
 
-type Screen = 'list' | 'goal' | 'goals' | 'records' | 'calendar' | 'ranking' | 'game' | 'result';
+type Screen = 'list' | 'goal' | 'goals' | 'records' | 'calendar' | 'ranking' | 'game';
 
 interface ActiveSession {
   readonly training: TrainingRow;
   readonly practiceMode: boolean;
-  readonly nonce: number;
 }
 
 const parseClearConditions = (raw: string | null): ClearConditions => ({
@@ -121,7 +120,6 @@ const TrainingMain: React.FC = () => {
   const [activeDays, setActiveDays] = useState<readonly string[]>([]);
   const [summaryMap, setSummaryMap] = useState<Map<string, Awaited<ReturnType<typeof fetchMyTrainingSummary>>[number]>>(new Map());
   const [session, setSession] = useState<ActiveSession | null>(null);
-  const [finalScore, setFinalScore] = useState(0);
   const [showPaywall, setShowPaywall] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [pageInfo, setPageInfo] = useState<TrainingUiText | null>(null);
@@ -238,7 +236,7 @@ const TrainingMain: React.FC = () => {
 
   const openView = useCallback((view: Screen, extra: Record<string, string | null> = {}) => {
     setScreen(view);
-    if (view === 'list' || view === 'game' || view === 'result' || view === 'ranking') {
+    if (view === 'list' || view === 'game' || view === 'ranking') {
       updateViewParams({ view: null, trainingId: null, date: null, month: null, ...extra });
       return;
     }
@@ -300,7 +298,7 @@ const TrainingMain: React.FC = () => {
     }
     lessonClearedRef.current = false;
     setResumeTrainingId(lessonTraining.id);
-    setSession({ training: lessonTraining, practiceMode, nonce: Date.now() });
+    setSession({ training: lessonTraining, practiceMode });
     setScreen('game');
     if (lessonContext && profile?.id && !isCoachingContext) {
       recordAssignmentStartFireAndForget(profile.id, {
@@ -316,16 +314,15 @@ const TrainingMain: React.FC = () => {
     if (!training) return;
     lessonClearedRef.current = false;
     setResumeTrainingId(trainingId);
-    setSession({ training, practiceMode, nonce: Date.now() });
+    setSession({ training, practiceMode });
     setScreen('game');
   }, [findTraining]);
 
   const handlePracticeModeRestartFromSettings = useCallback((nextPracticeMode: boolean) => {
     setSession((prev) => {
       if (!prev) return prev;
-      return { ...prev, practiceMode: nextPracticeMode, nonce: Date.now() };
+      return { ...prev, practiceMode: nextPracticeMode };
     });
-    setScreen('game');
   }, []);
 
   const leaveLessonIfNeeded = useCallback(() => {
@@ -349,8 +346,6 @@ const TrainingMain: React.FC = () => {
   }, [isCoachingContext, lessonContext, lessonReturnId, params]);
 
   const handleFinished = useCallback((score: number) => {
-    setFinalScore(score);
-    setScreen('result');
     if (lessonContext && session && !session.practiceMode) {
       const requiredRank = (lessonContext.clearConditions?.rank ?? 'C') as TrainingLetterRank;
       const matchesTarget = !forcedTrainingId || session.training.id === forcedTrainingId;
@@ -374,7 +369,7 @@ const TrainingMain: React.FC = () => {
   }, [lessonContext, session, forcedTrainingId, isCoachingContext, reload]);
 
   useEffect(() => {
-    if (screen !== 'list' && screen !== 'game' && screen !== 'result') {
+    if (screen !== 'list' && screen !== 'game') {
       setResumeTrainingId(null);
     }
   }, [screen]);
@@ -543,7 +538,6 @@ const TrainingMain: React.FC = () => {
       )}
       {screen === 'game' && session && (
         <TrainingGameScreen
-          key={session.nonce}
           training={session.training}
           practiceMode={session.practiceMode}
           onFinished={handleFinished}
@@ -556,36 +550,31 @@ const TrainingMain: React.FC = () => {
             }
             setScreen(forcedGoalSetId ? 'goal' : 'list');
           }}
+          renderResult={({ score, practiceMode: resultPracticeMode, onRetry }) => (
+            <TrainingResult
+              trainingTitle={isEnglish ? session.training.titleEn : session.training.titleJa}
+              trainingId={session.training.id}
+              trainingKind={session.training.kind}
+              score={score}
+              practiceMode={resultPracticeMode}
+              coachingGoalLessonSongId={coachingGoalLessonSongId}
+              coachingGoalSet={isCoachingContext && forcedGoalSetId ? displayedGoalSet : null}
+              onRetry={onRetry}
+              onRanking={() => {
+                setSession(null);
+                setScreen('ranking');
+              }}
+              onExit={() => {
+                setSession(null);
+                if (isCoachingContext && !forcedGoalSetId) {
+                  exitGameplayToCoachingOr(() => setScreen('list'));
+                  return;
+                }
+                setScreen(forcedGoalSetId ? 'goal' : 'list');
+              }}
+            />
+          )}
         />
-      )}
-      {screen === 'result' && session && (
-        <div className="min-h-0 flex-1 overflow-y-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
-          <TrainingResult
-            trainingTitle={isEnglish ? session.training.titleEn : session.training.titleJa}
-            trainingId={session.training.id}
-            trainingKind={session.training.kind}
-            score={finalScore}
-            practiceMode={session.practiceMode}
-            coachingGoalLessonSongId={coachingGoalLessonSongId}
-            coachingGoalSet={isCoachingContext && forcedGoalSetId ? displayedGoalSet : null}
-            onRetry={() => {
-              setSession({ ...session, nonce: Date.now() });
-              setScreen('game');
-            }}
-            onRanking={() => {
-              setSession(null);
-              setScreen('ranking');
-            }}
-            onExit={() => {
-              setSession(null);
-              if (isCoachingContext && !forcedGoalSetId) {
-                exitGameplayToCoachingOr(() => setScreen('list'));
-                return;
-              }
-              setScreen(forcedGoalSetId ? 'goal' : 'list');
-            }}
-          />
-        </div>
       )}
       <WebPaywallModal open={showPaywall} onClose={() => setShowPaywall(false)} isEnglishCopy={isEnglish} source="training" />
       {switchedGoalTitle && (

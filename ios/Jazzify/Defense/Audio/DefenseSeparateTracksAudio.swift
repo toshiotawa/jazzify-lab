@@ -551,6 +551,13 @@ final class DefenseSeparateTracksAudio: @unchecked Sendable {
             : 1
         masterMixer.outputVolume = userVolume * duck * Self.masterHeadroomGain
     }
+
+    #if DEBUG
+    var qaIsPlaying: Bool {
+        guard let state = mixerState else { return false }
+        return !state.paused && engine.isRunning
+    }
+    #endif
 }
 
 enum DefenseSeparateTracksAudioError: Error {

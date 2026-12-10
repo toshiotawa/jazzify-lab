@@ -64,7 +64,6 @@ interface LoadedStage {
 
 interface ActiveSession {
   readonly practiceMode: boolean;
-  readonly nonce: number;
 }
 
 type ActionableDefenseGuidance = Exclude<DefenseTrainingGuidance, { kind: 'none' }>;
@@ -98,6 +97,7 @@ const DefenseMapMain: React.FC = () => {
   const [defenseStageNodes, setDefenseStageNodes] = useState<PlayMapNode[]>([]);
   const skipSoftLandingOnPaywallCloseRef = useRef(false);
   const launchingRef = useRef(false);
+  const mapRunTokenRef = useRef(0);
 
   const {
     nextCourse: nextSoftLandingCourse,
@@ -158,7 +158,9 @@ const DefenseMapMain: React.FC = () => {
   const startSession = useCallback((practiceMode: boolean) => {
     markAudioUserInteraction();
     unlockDefenseBackingAudioContext();
-    setSession((prev) => ({ practiceMode, nonce: (prev?.nonce ?? 0) + 1 }));
+    mapRunTokenRef.current += 1;
+    setResultNextStepLabel(null);
+    setSession({ practiceMode });
     setScreen('game');
   }, []);
 
@@ -314,6 +316,7 @@ const DefenseMapMain: React.FC = () => {
 
   const handleClear = useCallback(async (detail?: { readonly isFirstClear?: boolean }) => {
     if (!activeNode || !loaded || session?.practiceMode) return;
+    const runToken = mapRunTokenRef.current;
     if (loaded.useCallResponseTier) {
       if (detail?.isFirstClear) {
         const xp = await awardPlayerXp('defense_node_first_clear', activeNode.id, 80);
@@ -340,8 +343,10 @@ const DefenseMapMain: React.FC = () => {
     }
     try {
       const { guidance } = await loadGuidance();
+      if (mapRunTokenRef.current !== runToken) return;
       setResultNextStepLabel(defenseResultNextStepLabel(guidance, isEnglishCopy));
     } catch {
+      if (mapRunTokenRef.current !== runToken) return;
       setResultNextStepLabel(null);
     }
   }, [activeNode, isEnglishCopy, loadGuidance, loaded, session?.practiceMode, toast]);
@@ -428,8 +433,8 @@ const DefenseMapMain: React.FC = () => {
   }, [nextStageLaunchNode, startFromNode]);
 
   const handleRetry = useCallback(() => {
+    mapRunTokenRef.current += 1;
     setResultNextStepLabel(null);
-    setSession((prev) => (prev ? { ...prev, nonce: prev.nonce + 1 } : prev));
   }, []);
 
   const handleSoftLandingOfferAccept = useCallback(() => {
@@ -457,7 +462,6 @@ const DefenseMapMain: React.FC = () => {
     return (
       <>
         <DefenseGameScreen
-          key={session.nonce}
           stage={loaded.stage}
           difficulty={loaded.difficulty}
           practiceMode={session.practiceMode}

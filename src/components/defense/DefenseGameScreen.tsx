@@ -109,12 +109,19 @@ import {
 import {
   advanceVoicingKey,
   buildTransposedVoicingPhrases,
-  createInitialVoicingKeyState,
   currentVoicingKey,
   isDefenseChordVoicingStage,
   stepVoicingKey,
   type DefenseVoicingKeyState,
 } from '@/game/defense/defenseVoicingKeys';
+import {
+  commitDefenseCallResponseClear,
+  createDefenseInitialVoicingKeyState,
+  createDefenseRestartSnapshot,
+  resolveDefenseRestartAudioPlan,
+  resolveDefenseRestartPracticeMode,
+  shouldResetDefenseSpeedOnRestart,
+} from '@/game/defense/defenseRestartState';
 import type {
   DefenseDifficulty,
   DefenseGameResult,
@@ -158,6 +165,25 @@ import {
   computeUnpressedNoteOpacity,
 } from '@/utils/survivalStaffHintOpacity';
 
+export interface DefenseQaHookHandle {
+  readonly mountId: string;
+  readonly forceClear: () => void;
+  readonly forceGameOver: () => void;
+  readonly forceEndlessPrompt: () => void;
+  readonly getSnapshot: () => {
+    readonly phase: string;
+    readonly runGeneration: number;
+    readonly practiceMode: boolean;
+    readonly audioContextState: AudioContextState | 'none';
+    readonly isPlaying: boolean;
+    readonly isPaused: boolean;
+    readonly speedRatio: number;
+    readonly preparedRatio: number;
+    readonly score: number;
+    readonly elapsedSec: number;
+  };
+}
+
 interface DefenseGameScreenProps {
   readonly stage: DefenseStage;
   readonly difficulty: DefenseDifficulty;
@@ -181,6 +207,8 @@ interface DefenseGameScreenProps {
   readonly tutorialConcertMidis?: readonly [number, number, number];
   readonly onTutorialPhraseSucceeded?: () => void;
   readonly suppressResultScreen?: boolean;
+  readonly qaHookRef?: React.MutableRefObject<DefenseQaHookHandle | null>;
+  readonly onQaMount?: (mountId: string) => void;
 }
 
 interface FinalStats {
@@ -219,6 +247,8 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   tutorialConcertMidis: tutorialConcertMidisProp,
   onTutorialPhraseSucceeded,
   suppressResultScreen = false,
+  qaHookRef,
+  onQaMount,
 }) => {
   const tutorialConcertMidis = tutorialConcertMidisProp ?? DEFAULT_TUTORIAL_CONCERT_MIDIS;
   const isTutorialSession = tutorialOptions != null;
@@ -289,18 +319,22 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   const finalStatsCommittedRef = useRef(false);
   const playRecordIdRef = useRef<string | null>(null);
   const confirmedStarRankRef = useRef<1 | 2 | 3 | null>(null);
+  const runGenerationRef = useRef(0);
+  const audioLoadGenRef = useRef(0);
+  const preparedAudioRef = useRef(false);
+  const preparedRatioRef = useRef(1);
+  const practiceModeRef = useRef(practiceMode);
+  practiceModeRef.current = practiceMode;
+  const [runId, setRunId] = useState(0);
   const [showEndlessModal, setShowEndlessModal] = useState(false);
   const [confirmedStarRank, setConfirmedStarRank] = useState<1 | 2 | 3>(1);
 
   const [judgeSnapshot, setJudgeSnapshot] = useState<DefensePhraseJudgeState>(
     createInitialPhraseJudgeState(0),
   );
-  const [voicingKeyState, setVoicingKeyState] = useState<DefenseVoicingKeyState | null>(() => {
-    if (!isDefenseChordVoicingStage(stage)) return null;
-    const mode = stage.voicingKeyMode ?? 'order';
-    const startKey = stage.voicingStartKey ?? 'C';
-    return createInitialVoicingKeyState(mode, startKey);
-  });
+  const [voicingKeyState, setVoicingKeyState] = useState<DefenseVoicingKeyState | null>(() => (
+    createDefenseInitialVoicingKeyState(stage)
+  ));
   const voicingKeyStateRef = useRef(voicingKeyState);
   voicingKeyStateRef.current = voicingKeyState;
 
@@ -329,6 +363,9 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     defenseStartCountdownDisplaySec(DEFENSE_START_COUNTDOWN_SEC),
   );
   const [finalStats, setFinalStats] = useState<FinalStats | null>(null);
+  const finalStatsRef = useRef<FinalStats | null>(null);
+  finalStatsRef.current = finalStats;
+  const qaMountIdRef = useRef<string | null>(null);
   const [backingPhraseIndex, setBackingPhraseIndex] = useState(0);
   const [progressionActiveIndex, setProgressionActiveIndex] = useState(-1);
   const progressionActiveIndexRef = useRef(-1);
@@ -363,13 +400,24 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     setShowEndlessModal(false);
     if (!finalStatsCommittedRef.current) {
       finalStatsCommittedRef.current = true;
-      setFinalStats({
-        result: 'clear',
-        surviveSec: Math.floor(runtime.elapsedSec),
-        enemiesDefeated: runtime.enemiesDefeated,
-        starRank: confirmedStarRankRef.current ?? undefined,
-        enteredEndless: false,
-      });
+      const surviveSec = Math.floor(runtime.elapsedSec);
+      const enemiesDefeated = runtime.enemiesDefeated;
+      const starRank = confirmedStarRankRef.current ?? undefined;
+      const capturedRunGen = runGenerationRef.current;
+      const commitPromise = clearCommitPromiseRef.current;
+      void (async () => {
+        if (commitPromise) {
+          await commitPromise;
+        }
+        if (runGenerationRef.current !== capturedRunGen) return;
+        setFinalStats({
+          result: 'clear',
+          surviveSec,
+          enemiesDefeated,
+          starRank,
+          enteredEndless: false,
+        });
+      })();
     }
   }, []);
 
@@ -468,6 +516,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
 
   const beginPlay = useCallback((): void => {
     const ratio = defensePracticeSpeedRatio(practiceSpeedPercentRef.current);
+    const activePracticeMode = practiceModeRef.current;
 
     if (isSeparateTracksStage) {
       pendingPlaybackRef.current = null;
@@ -480,12 +529,35 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
       pendingPlaybackRef.current = null;
       defenseSharedProgressionDeck.start(judgeRef.current.phraseIndex);
     } else {
-      const playback = pendingPlaybackRef.current;
-      if (!playback) return;
+      const firstPhrase = stage.phrases[0];
+      const playback = pendingPlaybackRef.current
+        ?? (firstPhrase ? defenseBackingDeck.getCachedPhraseBacking(stage, firstPhrase, ratio) : null);
       pendingPlaybackRef.current = null;
-      defenseBackingDeck.setTransportConfig(stage.bpm * ratio, stage.beatsPerBar);
-      defenseBackingDeck.start(playback);
-      setBackingPhraseIndex(0);
+      if (playback) {
+        defenseBackingDeck.resume();
+        defenseBackingDeck.setTransportConfig(stage.bpm * ratio, stage.beatsPerBar);
+        defenseBackingDeck.start(playback);
+        setBackingPhraseIndex(0);
+      } else if (firstPhrase) {
+        const generation = backingRestartGenerationRef.current + 1;
+        backingRestartGenerationRef.current = generation;
+        const capturedRunGen = runGenerationRef.current;
+        void defenseBackingDeck.preparePhraseBacking(stage, firstPhrase, ratio)
+          .then((prepared) => {
+            if (
+              backingRestartGenerationRef.current !== generation
+              || runGenerationRef.current !== capturedRunGen
+              || phaseRef.current !== 'playing'
+            ) {
+              return;
+            }
+            defenseBackingDeck.resume();
+            defenseBackingDeck.setTransportConfig(stage.bpm * ratio, stage.beatsPerBar);
+            defenseBackingDeck.start(prepared);
+            setBackingPhraseIndex(0);
+          })
+          .catch(() => undefined);
+      }
     }
 
     runtimeRef.current.elapsedSec = 0;
@@ -495,7 +567,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     lastCallResponsePhaseRef.current = 'call';
     lastCallResponseLoopIndexRef.current = 0;
 
-    const killClearTarget = !practiceMode && !isTutorialSession
+    const killClearTarget = !activePracticeMode && !isTutorialSession
       && (useCallResponseTierRecording || callResponseConfig != null)
       ? computeDefenseCallResponseClearTarget(stage, activePhrases, effectiveDifficulty) ?? 0
       : 0;
@@ -504,7 +576,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     runtimeRef.current.callResponseActive = callResponseConfig != null && !isTutorialSession;
     runtimeRef.current.endlessPromptEnabled = Boolean(
       useCallResponseTierRecording
-      && !practiceMode
+      && !activePracticeMode
       && !isTutorialSession
       && killClearTarget > 0,
     );
@@ -545,7 +617,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
       !isTutorialSession
       && !isSharedProgressionStage
       && !isSeparateTracksStage
-      && callResponseConfig != null
+      && (activePracticeMode || callResponseConfig != null)
     ) {
       const ratioSnapshot = defensePracticeSpeedRatio(practiceSpeedPercentRef.current);
       void (async () => {
@@ -560,15 +632,12 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     }
   }, [
     stage,
-    stage.bpm,
-    stage.beatsPerBar,
     effectiveDifficulty,
     callResponseConfig,
     isTutorialSession,
     useCallResponseTierRecording,
     isSharedProgressionStage,
     isSeparateTracksStage,
-    practiceMode,
     activePhrases,
   ]);
 
@@ -783,11 +852,13 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
       try {
         if (intent === 'speed') {
           await defenseSharedProgressionDeck.prepare(stage, ratio);
+          preparedRatioRef.current = ratio;
           if (backingRestartGenerationRef.current !== generation) return;
           backingRestartGenerationRef.current += 1;
           defenseSharedProgressionDeck.restartFromProgressionStart(phraseIndex, ratio);
         } else {
           await defenseSharedProgressionDeck.prepare(stage, ratio);
+          preparedRatioRef.current = ratio;
           if (backingRestartGenerationRef.current !== generation) return;
           sharedProgressionRequestRevisionRef.current += 1;
           defenseSharedProgressionDeck.requestPhrase(
@@ -1251,8 +1322,29 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     };
   }, [voiceInput, isTutorialSession, settings.bgmVolume, settings.musicVolume, settings.masterVolume, isSharedProgressionStage, isSeparateTracksStage]);
 
-  useEffect(() => {
-    let cancelled = false;
+  const pauseBackingForResult = useCallback((): void => {
+    if (isTutorialSession) {
+      return;
+    }
+    if (isSeparateTracksStage) {
+      defenseSeparateTracksDeck.pause();
+      return;
+    }
+    if (isSharedProgressionStage) {
+      defenseSharedProgressionDeck.pause();
+      return;
+    }
+    backingRestartGenerationRef.current += 1;
+    defenseBackingDeck.cancelPendingSwitch();
+    defenseBackingDeck.clearTransportForRestart();
+  }, [isTutorialSession, isSeparateTracksStage, isSharedProgressionStage]);
+
+  const prepareAndStartCountdown = useCallback((): void => {
+    const loadGen = audioLoadGenRef.current + 1;
+    audioLoadGenRef.current = loadGen;
+    const isStale = (): boolean => audioLoadGenRef.current !== loadGen;
+
+    preparedAudioRef.current = false;
     phaseRef.current = 'loading';
     progressionActiveIndexRef.current = -1;
     setProgressionActiveIndex(-1);
@@ -1292,16 +1384,19 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
         try {
           await defenseSeparateTracksDeck.prepare(stage, initialRatio);
         } catch {
-          if (cancelled) return;
+          if (isStale()) return;
           phaseRef.current = 'loadError';
           setPhase('loadError');
           return;
         }
-        if (cancelled) return;
+        if (isStale()) return;
+        preparedAudioRef.current = true;
+        preparedRatioRef.current = initialRatio;
         pendingPlaybackRef.current = null;
         phaseRef.current = 'countdown';
         setPhase('countdown');
         setCountdownSec(defenseStartCountdownDisplaySec(DEFENSE_START_COUNTDOWN_SEC));
+        setRunId((id) => id + 1);
         return;
       }
 
@@ -1309,20 +1404,23 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
         try {
           await defenseSharedProgressionDeck.prepare(stage, initialRatio);
         } catch {
-          if (cancelled) return;
+          if (isStale()) return;
           phaseRef.current = 'loadError';
           setPhase('loadError');
           return;
         }
-        if (cancelled) return;
+        if (isStale()) return;
+        preparedAudioRef.current = true;
+        preparedRatioRef.current = initialRatio;
         pendingPlaybackRef.current = null;
         phaseRef.current = 'countdown';
         setPhase('countdown');
         setCountdownSec(defenseStartCountdownDisplaySec(DEFENSE_START_COUNTDOWN_SEC));
+        setRunId((id) => id + 1);
         return;
       }
 
-      const preloadIndices = practiceMode || useCallResponseTierRecording
+      const preloadIndices = practiceModeRef.current || useCallResponseTierRecording
         ? stage.phrases.map((_, index) => index)
         : [0, 1].filter((index) => index < stage.phrases.length);
       const preloadUrls = resolveDefensePhrasePreloadUrls(stage, preloadIndices);
@@ -1348,27 +1446,41 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
               initialRatio,
             );
           } catch {
-            if (cancelled) return;
+            if (isStale()) return;
             phaseRef.current = 'loadError';
             setPhase('loadError');
             return;
           }
         } else {
-          if (cancelled) return;
+          if (isStale()) return;
           phaseRef.current = 'loadError';
           setPhase('loadError');
           return;
         }
       }
-      if (cancelled) return;
+      if (isStale()) return;
+      preparedAudioRef.current = true;
+      preparedRatioRef.current = initialRatio;
       pendingPlaybackRef.current = playback;
       phaseRef.current = 'countdown';
       setPhase('countdown');
       setCountdownSec(defenseStartCountdownDisplaySec(DEFENSE_START_COUNTDOWN_SEC));
+      setRunId((id) => id + 1);
     })();
+  }, [
+    stage,
+    isTutorialSession,
+    isSharedProgressionStage,
+    isSeparateTracksStage,
+    useCallResponseTierRecording,
+  ]);
 
+  useEffect(() => {
+    prepareAndStartCountdown();
     return () => {
-      cancelled = true;
+      audioLoadGenRef.current += 1;
+      runGenerationRef.current += 1;
+      preparedAudioRef.current = false;
       pendingPlaybackRef.current = null;
       defenseBackingDeck.stop();
       if (isSharedProgressionStage) {
@@ -1378,7 +1490,112 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
         defenseSeparateTracksDeck.stop();
       }
     };
-  }, [stage, practiceMode, isTutorialSession, isSharedProgressionStage, isSeparateTracksStage, tutorialConcertMidis]);
+  }, [prepareAndStartCountdown, isSharedProgressionStage, isSeparateTracksStage, tutorialConcertMidis]);
+
+  const restartInPlace = useCallback((requestedPracticeMode?: boolean): void => {
+    if (isTutorialSession) {
+      if (requestedPracticeMode !== undefined) {
+        onApplyPracticeModeAndRestart(requestedPracticeMode);
+      } else {
+        onRetry();
+      }
+      return;
+    }
+    const nextMode = resolveDefenseRestartPracticeMode(requestedPracticeMode, practiceModeRef.current);
+    const speedWasReset = shouldResetDefenseSpeedOnRestart(nextMode, practiceSpeedPercentRef.current);
+    runGenerationRef.current += 1;
+    backingRestartGenerationRef.current += 1;
+    audioLoadGenRef.current += 1;
+    sharedProgressionRequestRevisionRef.current = 0;
+    separateTracksRequestRevisionRef.current = 0;
+    practiceModeRef.current = nextMode;
+    if (speedWasReset) {
+      practiceSpeedPercentRef.current = 100;
+      setPracticeSpeedPercent(100);
+    }
+    pauseBackingForResult();
+
+    const snapshot = createDefenseRestartSnapshot({
+      stage,
+      effectiveDifficulty,
+      practiceMode: nextMode,
+      tutorialOptions,
+    });
+    runtimeRef.current = snapshot.runtime;
+    hudRef.current = snapshot.hud;
+    judgeRef.current = snapshot.judge;
+    voicingKeyStateRef.current = snapshot.voicingKeyState;
+    clearCommitStartedRef.current = snapshot.recordFlags.clearCommitStarted;
+    clearCommitPromiseRef.current = null;
+    finalStatsCommittedRef.current = snapshot.recordFlags.finalStatsCommitted;
+    playRecordIdRef.current = snapshot.recordFlags.playRecordId;
+    confirmedStarRankRef.current = snapshot.recordFlags.confirmedStarRank;
+    elapsedIntRef.current = snapshot.recordFlags.elapsedInt;
+    progressionActiveIndexRef.current = snapshot.recordFlags.progressionActiveIndex;
+    pendingSwitchAtRef.current = snapshot.recordFlags.pendingSwitchAt;
+    scheduledNextPhraseIndexRef.current = snapshot.recordFlags.scheduledNextPhraseIndex;
+    pendingCallResponseSwitchRef.current = snapshot.recordFlags.pendingCallResponseSwitch;
+    lastCallResponsePhaseRef.current = snapshot.recordFlags.lastCallResponsePhase;
+    lastCallResponseLoopIndexRef.current = snapshot.recordFlags.lastCallResponseLoopIndex;
+    lastVoiceAcceptedAtMsRef.current = snapshot.recordFlags.lastVoiceAcceptedAtMs;
+
+    setVoicingKeyState(snapshot.voicingKeyState);
+    setJudgeSnapshot(snapshot.judge);
+    setFinalStats(null);
+    setShowEndlessModal(false);
+    setElapsedInt(0);
+    setProgressionActiveIndex(-1);
+    setBackingPhraseIndex(0);
+    setIsSettingsOpen(false);
+
+    const ratio = defensePracticeSpeedRatio(practiceSpeedPercentRef.current);
+    const audioPlan = resolveDefenseRestartAudioPlan({
+      preparedAudio: preparedAudioRef.current,
+      isSharedProgressionStage,
+      isSeparateTracksStage,
+      preparedRatio: preparedRatioRef.current,
+      nextRatio: ratio,
+    });
+    if (audioPlan.deckKind === 'separateTracks') {
+      unlockDefenseSeparateTracksAudioContext();
+    } else if (audioPlan.deckKind === 'sharedProgression') {
+      unlockDefenseSharedProgressionAudioContext();
+    } else {
+      unlockDefenseBackingAudioContext();
+      if (audioPlan.shouldResumeBackingDeck) {
+        defenseBackingDeck.resume();
+      }
+    }
+    if (audioPlan.shouldReprepare) {
+      prepareAndStartCountdown();
+    } else {
+      const firstPhrase = stage.phrases[0];
+      pendingPlaybackRef.current = !isSharedProgressionStage && !isSeparateTracksStage && firstPhrase
+        ? defenseBackingDeck.getCachedPhraseBacking(stage, firstPhrase, ratio)
+        : null;
+      phaseRef.current = 'countdown';
+      setPhase('countdown');
+      setCountdownSec(defenseStartCountdownDisplaySec(DEFENSE_START_COUNTDOWN_SEC));
+      setRunId((id) => id + 1);
+    }
+
+    if (requestedPracticeMode !== undefined) {
+      onApplyPracticeModeAndRestart(nextMode);
+    } else {
+      onRetry();
+    }
+  }, [
+    isTutorialSession,
+    onApplyPracticeModeAndRestart,
+    onRetry,
+    pauseBackingForResult,
+    stage,
+    effectiveDifficulty,
+    tutorialOptions,
+    isSharedProgressionStage,
+    isSeparateTracksStage,
+    prepareAndStartCountdown,
+  ]);
 
   useEffect(() => {
     if (isSettingsOpen) return undefined;
@@ -1396,7 +1613,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     return () => {
       window.clearTimeout(timer);
     };
-  }, [phase, countdownSec, isSettingsOpen, beginPlay]);
+  }, [phase, countdownSec, isSettingsOpen, beginPlay, runId]);
 
   useEffect(() => {
     if (isSettingsOpen) return undefined;
@@ -1552,39 +1769,22 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
             surviveSec: Math.floor(runtime.elapsedSec),
             enemiesDefeated: runtime.enemiesDefeated,
           };
-          clearCommitPromiseRef.current = (async () => {
-            if (playMapNodeId) {
-              try {
-                const result = await recordDefenseClearV2({
-                  ...commitPayload,
-                  nodeId: playMapNodeId,
-                });
-                playRecordIdRef.current = result.recordId;
-                onClearRef.current?.({ isFirstClear: result.isFirstClear });
-              } catch {
-                /* non-fatal */
-              }
-              return;
-            }
-            try {
-              const result = await recordDefenseStageClearV2(commitPayload);
-              if (!result.error) {
-                playRecordIdRef.current = result.recordId;
-              }
-              onClearRef.current?.({ isFirstClear: result.isFirstClear });
-            } catch {
-              const uid = userIdRef.current;
-              if (uid) {
-                await upsertDefenseStageClear(
-                  uid,
-                  stage.id,
-                  commitPayload.surviveSec,
-                  commitPayload.enemiesDefeated,
-                ).catch(() => undefined);
-              }
-              onClearRef.current?.();
-            }
-          })();
+          const capturedRunGen = runGenerationRef.current;
+          clearCommitPromiseRef.current = commitDefenseCallResponseClear(commitPayload, {
+            playMapNodeId,
+            userId: userIdRef.current,
+            capturedRunGen,
+            getRunGeneration: () => runGenerationRef.current,
+            setPlayRecordId: (recordId) => {
+              playRecordIdRef.current = recordId;
+            },
+            onClear: (detail) => {
+              onClearRef.current?.(detail);
+            },
+            recordDefenseClearV2,
+            recordDefenseStageClearV2,
+            upsertDefenseStageClear,
+          });
         }
 
         if (trackElapsedForHints) {
@@ -1631,15 +1831,18 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
         const result = runtime.result;
         if (!finalStatsCommittedRef.current) {
           finalStatsCommittedRef.current = true;
+          pauseBackingForResult();
           const enteredEndless = runtime.endlessMode;
           const finalSurviveSec = Math.floor(runtime.elapsedSec);
           const finalDefeated = runtime.enemiesDefeated;
+          const capturedRunGen = runGenerationRef.current;
           void (async () => {
             let improvedEndlessBest = false;
             if (enteredEndless && result === 'gameover') {
               if (clearCommitPromiseRef.current) {
                 await clearCommitPromiseRef.current;
               }
+              if (runGenerationRef.current !== capturedRunGen) return;
               if (playRecordIdRef.current) {
                 try {
                   const endlessResult = await finalizeDefenseEndlessRecord({
@@ -1653,6 +1856,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
                 }
               }
             }
+            if (runGenerationRef.current !== capturedRunGen) return;
             setFinalStats({
               result,
               surviveSec: finalSurviveSec,
@@ -1697,6 +1901,8 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     useCallResponseTierRecording,
     playMapNodeId,
     stage.id,
+    pauseBackingForResult,
+    runId,
   ]);
 
   useEffect(() => {
@@ -1742,28 +1948,101 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     );
   }, [keyboardHints, showTargetHints, keyboardHintOpacity, voiceSequential]);
 
-  if (finalStats && !suppressResultScreen) {
-    return (
-      <DefenseResult
-        result={finalStats.result}
-        stageId={stage.id}
-        stageTitle={stage.title}
-        practiceMode={practiceMode}
-        surviveSec={finalStats.surviveSec}
-        enemiesDefeated={finalStats.enemiesDefeated}
-        starRank={finalStats.starRank}
-        enteredEndless={finalStats.enteredEndless}
-        improvedEndlessBest={finalStats.improvedEndlessBest}
-        skipStageClearPersist={useCallResponseTierRecording}
-        backLabel={resultBackLabel}
-        isEnglishCopy={isEnglishCopy}
-        onRetry={onRetry}
-        onBack={onResultBack ?? onExit}
-        nextStepLabel={resultNextStepLabel}
-        onNextStep={onResultNextStep}
-      />
-    );
-  }
+  useEffect(() => {
+    if (!import.meta.env.DEV || !qaHookRef) {
+      return undefined;
+    }
+    if (qaMountIdRef.current === null) {
+      qaMountIdRef.current = `defense-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      onQaMount?.(qaMountIdRef.current);
+    }
+    const mountId = qaMountIdRef.current;
+    qaHookRef.current = {
+      mountId,
+      forceClear: () => {
+        const runtime = runtimeRef.current;
+        if (phaseRef.current !== 'playing') return;
+        if (!runtime.practiceMode && runtime.targetEnemiesDefeated === 0) {
+          runtime.elapsedSec = Math.max(runtime.elapsedSec, runtime.surviveSeconds);
+        } else if (
+          !runtime.practiceMode
+          && runtime.targetEnemiesDefeated > 0
+          && !runtime.endlessPromptEnabled
+        ) {
+          runtime.enemiesDefeated = Math.max(runtime.enemiesDefeated, runtime.targetEnemiesDefeated);
+          runtime.result = 'clear';
+        } else {
+          runtime.awaitingEndlessChoice = false;
+          runtime.result = 'clear';
+        }
+      },
+      forceGameOver: () => {
+        const runtime = runtimeRef.current;
+        if (phaseRef.current !== 'playing') return;
+        runtime.awaitingEndlessChoice = false;
+        const enemy = runtime.enemies[0];
+        if (enemy && !runtime.practiceMode) {
+          if (!enemy.active) {
+            enemy.active = true;
+            runtime.activeEnemyCount += 1;
+          }
+          enemy.x = runtime.playerX;
+          enemy.damage = Math.max(1, runtime.playerHp);
+          enemy.lastAttackAt = runtime.elapsedSec - 1;
+          enemy.attackHitPending = true;
+          runtime.enemyBehavior = 'approach';
+          return;
+        }
+        runtime.playerHp = 0;
+        runtime.result = 'gameover';
+      },
+      forceEndlessPrompt: () => {
+        const runtime = runtimeRef.current;
+        if (phaseRef.current !== 'playing') return;
+        if (!runtime.endlessPromptEnabled || runtime.practiceMode) return;
+        runtime.enemiesDefeated = Math.max(runtime.enemiesDefeated, runtime.targetEnemiesDefeated);
+        runtime.awaitingEndlessChoice = true;
+      },
+      getSnapshot: () => {
+        const runtime = runtimeRef.current;
+        const reportedPhase = finalStatsRef.current
+          ? 'result'
+          : runtime.awaitingEndlessChoice
+            ? 'endlessPrompt'
+            : phaseRef.current;
+        const audioContextState = isSeparateTracksStage
+          ? defenseSeparateTracksDeck.getAudioContextState()
+          : isSharedProgressionStage
+            ? defenseSharedProgressionDeck.getAudioContextState()
+            : defenseBackingDeck.getAudioContextState();
+        const isPlaying = isSeparateTracksStage
+          ? defenseSeparateTracksDeck.isPlaying()
+          : isSharedProgressionStage
+            ? defenseSharedProgressionDeck.isPlaying()
+            : defenseBackingDeck.isPlaying();
+        const isPaused = isSeparateTracksStage
+          ? defenseSeparateTracksDeck.isPaused()
+          : isSharedProgressionStage
+            ? defenseSharedProgressionDeck.isPaused()
+            : defenseBackingDeck.isPaused();
+        return {
+          phase: reportedPhase,
+          runGeneration: runGenerationRef.current,
+          practiceMode: practiceModeRef.current,
+          audioContextState: audioContextState ?? 'none',
+          isPlaying,
+          isPaused,
+          speedRatio: defensePracticeSpeedRatio(practiceSpeedPercentRef.current),
+          preparedRatio: preparedRatioRef.current,
+          score: runtime.enemiesDefeated,
+          elapsedSec: runtime.elapsedSec,
+        };
+      },
+    };
+    return () => {
+      qaHookRef.current = null;
+    };
+  }, [qaHookRef, onQaMount, isSeparateTracksStage, isSharedProgressionStage]);
 
   return (
     <div className="defense-game-screen relative h-[100dvh] overflow-hidden bg-slate-950 text-white">
@@ -1825,7 +2104,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
           <button
             type="button"
             className="rounded-md bg-slate-700 px-4 py-2 text-sm text-white hover:bg-slate-600"
-            onClick={onRetry}
+            onClick={() => restartInPlace()}
           >
             {isEnglishCopy ? 'Retry' : '再試行'}
           </button>
@@ -1916,8 +2195,29 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
           isMidiConnected={false}
           practiceRunMode={{
             practiceMode,
-            onApplyPracticeModeAndRestart: onApplyPracticeModeAndRestart,
+            onApplyPracticeModeAndRestart: (nextMode) => restartInPlace(nextMode),
           }}
+        />
+      ) : null}
+
+      {finalStats && !suppressResultScreen ? (
+        <DefenseResult
+          result={finalStats.result}
+          stageId={stage.id}
+          stageTitle={stage.title}
+          practiceMode={practiceMode}
+          surviveSec={finalStats.surviveSec}
+          enemiesDefeated={finalStats.enemiesDefeated}
+          starRank={finalStats.starRank}
+          enteredEndless={finalStats.enteredEndless}
+          improvedEndlessBest={finalStats.improvedEndlessBest}
+          skipStageClearPersist={useCallResponseTierRecording}
+          backLabel={resultBackLabel}
+          isEnglishCopy={isEnglishCopy}
+          onRetry={() => restartInPlace()}
+          onBack={onResultBack ?? onExit}
+          nextStepLabel={resultNextStepLabel}
+          onNextStep={onResultNextStep}
         />
       ) : null}
     </div>

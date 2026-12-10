@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import { downloadTrainingResultImage } from '@/components/training/trainingResultImage';
 import { computeTrainingGoalProgress } from '@/game/training/trainingGoalProgress';
@@ -41,40 +41,70 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
   const [rankPosition, setRankPosition] = useState<number | null>(null);
   const [isHighScore, setIsHighScore] = useState(false);
   const [saved, setSaved] = useState(practiceMode);
+  const persistRef = useRef<{
+    key: string;
+    promise: Promise<{ bestScore: number; bestRank: TrainingLetterRank; isNewBest: boolean }>;
+  } | null>(null);
 
   useEffect(() => {
     if (practiceMode) return undefined;
     let cancelled = false;
-    void upsertTrainingScore(trainingId, score)
-      .then(async (result) => {
-        if (cancelled) return;
-        setSavedRank(result.bestRank);
-        setIsHighScore(result.isNewBest);
-        setSaved(true);
+    const key = `${trainingId}|${score}`;
+    if (persistRef.current?.key !== key) {
+      persistRef.current = {
+        key,
+        promise: upsertTrainingScore(trainingId, score),
+      };
+    }
+    const activePersist = persistRef.current;
+    const persistAndSync = async () => {
+      let result: { bestScore: number; bestRank: TrainingLetterRank; isNewBest: boolean };
+      try {
+        result = await activePersist.promise;
+      } catch {
+        if (persistRef.current?.key === key) {
+          persistRef.current = null;
+        }
+        if (!cancelled) setSaved(false);
+        return;
+      }
+      if (cancelled) return;
+      setSavedRank(result.bestRank);
+      setIsHighScore(result.isNewBest);
+      setSaved(true);
+
+      try {
         const {
           isCoachingGameplayContext,
           reportCoachingTaskClearIfNeeded,
         } = await import('@/utils/coachingTaskClearBridge');
+        if (cancelled) return;
         if (!isCoachingGameplayContext() && coachingGoalLessonSongId) {
           const { recordCoachingGoalSetLessonClear } = await import('@/platform/supabaseLessonRequirements');
+          if (cancelled) return;
           await recordCoachingGoalSetLessonClear(coachingGoalLessonSongId);
+          if (cancelled) return;
         }
         const { fetchMyTrainingSummary } = await import('@/platform/supabaseTraining');
+        if (cancelled) return;
         const summary = await fetchMyTrainingSummary();
+        if (cancelled) return;
         if (coachingGoalSet) {
           const summaryMap = new Map<string, TrainingScoreSummary>(
             summary.map((row) => [row.trainingId, row]),
           );
           if (computeTrainingGoalProgress(coachingGoalSet, summaryMap).isComplete) {
             await reportCoachingTaskClearIfNeeded('S');
+            if (cancelled) return;
           }
         }
         const mine = summary.find((row) => row.trainingId === trainingId);
         setRankPosition(mine?.rankPosition ?? null);
-      })
-      .catch(() => {
-        if (!cancelled) setSaved(false);
-      });
+      } catch {
+        /* スコア保存は完了済みのため順位取得・コーチング記録失敗で saved/persistRef を巻き戻さない */
+      }
+    };
+    void persistAndSync();
     return () => {
       cancelled = true;
     };

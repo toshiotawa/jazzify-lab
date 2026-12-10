@@ -16,13 +16,6 @@ private struct CoachingDefenseLaunch: Identifiable {
     let practiceMode: Bool
 }
 
-private struct CoachingDefenseResult: Identifiable {
-    let id = UUID()
-    let prep: CoachingDefensePrep
-    let practiceMode: Bool
-    let summary: DefenseFinishSummary
-}
-
 private struct CoachingEarTrainingLaunch: Identifiable {
     let id = UUID()
     let stageId: UUID
@@ -123,9 +116,6 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
     @State private var loadError: String?
     @State private var defensePrep: CoachingDefensePrep?
     @State private var defenseLaunch: CoachingDefenseLaunch?
-    @State private var pendingDefenseLaunch: CoachingDefenseLaunch?
-    @State private var defenseResult: CoachingDefenseResult?
-    @State private var pendingDefenseResult: CoachingDefenseResult?
     @State private var earTrainingLaunch: CoachingEarTrainingLaunch?
     @State private var survivalTutorialLaunch: CoachingSurvivalTutorialLaunch?
     @State private var survivalPrep: CoachingSurvivalPrep?
@@ -300,12 +290,7 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
                     }
                 )
             }
-            .fullScreenCover(item: $defenseLaunch, onDismiss: {
-                if let result = pendingDefenseResult {
-                    pendingDefenseResult = nil
-                    defenseResult = result
-                }
-            }) { launch in
+            .fullScreenCover(item: $defenseLaunch) { launch in
                 DefenseGameView(
                     stage: launch.prep.stage,
                     difficulty: launch.prep.difficulty,
@@ -317,49 +302,10 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
                         target: launch.prep.target
                     ),
                     locale: locale,
-                    onClose: { closeNative() },
-                    onApplyPracticeModeAndRestart: { nextPractice in
-                        PlayLaunchTiming.begin("DefensePlay")
-                        defenseLaunch = CoachingDefenseLaunch(prep: launch.prep, practiceMode: nextPractice)
-                    },
-                    onFinished: { summary in
-                        pendingDefenseResult = CoachingDefenseResult(
-                            prep: launch.prep,
-                            practiceMode: launch.practiceMode,
-                            summary: summary
-                        )
-                        defenseLaunch = nil
-                    }
+                    backButtonLabel: locale == .ja ? "コーチングに戻る" : "Back to coaching",
+                    onClose: { closeNative() }
                 )
                 .id(launch.id)
-                .environmentObject(appState)
-            }
-            .fullScreenCover(item: $defenseResult, onDismiss: {
-                if let retry = pendingDefenseLaunch {
-                    pendingDefenseLaunch = nil
-                    PlayLaunchTiming.begin("DefensePlay")
-                    defenseLaunch = retry
-                }
-            }) { context in
-                DefenseResultView(
-                    stageTitle: localizedDefenseTitle(context.prep.stage),
-                    summary: context.summary,
-                    locale: locale,
-                    nextStepLabel: nil,
-                    onNextStep: nil,
-                    onRetry: {
-                        pendingDefenseLaunch = CoachingDefenseLaunch(
-                            prep: context.prep,
-                            practiceMode: context.practiceMode
-                        )
-                        defenseResult = nil
-                    },
-                    backButtonLabel: locale == .ja ? "コーチングに戻る" : "Back to coaching",
-                    onBackToMap: {
-                        defenseResult = nil
-                        closeNative()
-                    }
-                )
                 .environmentObject(appState)
             }
             .fullScreenCover(item: $earTrainingLaunch) { launch in
@@ -472,19 +418,8 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
             }
     }
 
-    private func localizedDefenseTitle(_ stage: DefenseStageDefinition) -> String {
-        if locale == .en {
-            let en = stage.titleEn.trimmingCharacters(in: .whitespacesAndNewlines)
-            return en.isEmpty ? stage.title : en
-        }
-        return stage.title
-    }
-
     private func closeNative() {
         defenseLaunch = nil
-        pendingDefenseLaunch = nil
-        defenseResult = nil
-        pendingDefenseResult = nil
         earTrainingLaunch = nil
         survivalTutorialLaunch = nil
         pendingSurvivalLaunch = nil

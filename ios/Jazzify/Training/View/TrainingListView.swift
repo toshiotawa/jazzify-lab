@@ -20,9 +20,6 @@ struct TrainingListView: View {
     @State private var todayKey = ""
     @State private var isLoading = true
     @State private var screen: TrainingScreen
-    @State private var activeTraining: TrainingRow?
-    @State private var practiceMode = false
-    @State private var finalScore = 0
     @State private var showSubscription = false
     @State private var infoSheetItem: TrainingInfoSheetItem?
     @State private var pageInfo: TrainingUiText?
@@ -160,41 +157,6 @@ struct TrainingListView: View {
                         returnToList(fromTraining: false)
                     }
                 }
-            case .result:
-                if let training = activeTraining {
-                    TrainingResultView(
-                        training: training,
-                        score: finalScore,
-                        practiceMode: practiceMode,
-                        lessonContext: lessonContext,
-                        coachingGoalLessonSongId: coachingGoalLessonSongId,
-                        coachingGoalTaskId: coachingGoalTaskId,
-                        coachingGoalClearTarget: coachingGoalClearTarget,
-                        coachingGoalSet: displayedGoalSet,
-                        locale: locale,
-                        onRetry: {
-                            presentGame(training: training, practice: practiceMode)
-                        },
-                        onRanking: {
-                            activeTraining = nil
-                            resumeTrainingId = nil
-                            screen = .ranking
-                        },
-                        onExit: {
-                            if isLessonTrainingLaunch {
-                                onLessonExit?()
-                            } else if isLessonGoalSetLaunch {
-                                activeTraining = nil
-                                screen = .goal
-                                Task { await reload() }
-                            } else {
-                                activeTraining = nil
-                                screen = .list
-                                Task { await reload() }
-                            }
-                        }
-                    )
-                }
             }
         }
         .toolbar(playSession == nil ? .visible : .hidden, for: .tabBar)
@@ -216,18 +178,39 @@ struct TrainingListView: View {
                     } else {
                         returnToList(fromTraining: true)
                     }
-                },
-                onFinished: { score in
-                    finalScore = score
-                    activeTraining = session.training
-                    practiceMode = session.practiceMode
-                    screen = .result
-                    playSession = nil
-                },
-                onApplyPracticeModeAndRestart: { nextPracticeMode in
-                    presentGame(training: session.training, practice: nextPracticeMode)
                 }
-            )
+            ) { score, practice, onRetry in
+                TrainingResultView(
+                    training: session.training,
+                    score: score,
+                    practiceMode: practice,
+                    lessonContext: lessonContext,
+                    coachingGoalLessonSongId: coachingGoalLessonSongId,
+                    coachingGoalTaskId: coachingGoalTaskId,
+                    coachingGoalClearTarget: coachingGoalClearTarget,
+                    coachingGoalSet: displayedGoalSet,
+                    locale: locale,
+                    onRetry: onRetry,
+                    onRanking: {
+                        playSession = nil
+                        resumeTrainingId = nil
+                        screen = .ranking
+                    },
+                    onExit: {
+                        playSession = nil
+                        if isLessonTrainingLaunch {
+                            onLessonExit?()
+                        } else if isLessonGoalSetLaunch {
+                            screen = .goal
+                            Task { await reload() }
+                        } else {
+                            screen = .list
+                            Task { await reload() }
+                        }
+                    }
+                )
+                .environmentObject(appState)
+            }
             .id(session.id)
             .onAppear {
                 isLaunchingGame = false
@@ -478,8 +461,6 @@ struct TrainingListView: View {
         resumeTrainingId = training.id
         Task { @MainActor in
             await Task.yield()
-            activeTraining = training
-            practiceMode = practice
             playSession = TrainingPlaySession(training: training, practiceMode: practice)
         }
     }

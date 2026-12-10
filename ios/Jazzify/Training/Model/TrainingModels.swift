@@ -496,7 +496,6 @@ enum TrainingScreen: Equatable {
     case records(trainingId: UUID?)
     case calendar(dateKey: String)
     case ranking
-    case result
 }
 
 enum TrainingConstants {
