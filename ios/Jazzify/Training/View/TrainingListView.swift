@@ -29,6 +29,8 @@ struct TrainingListView: View {
     @State private var resumeTrainingId: UUID?
     @State private var didLaunchForcedTraining = false
     @State private var isLaunchingGame = false
+    @State private var reviewQueue = TrainingReviewQueue()
+    @State private var activeReviewSessionId: UUID?
 
     init(
         forcedTrainingId: UUID? = nil,
@@ -170,6 +172,9 @@ struct TrainingListView: View {
                 lessonContext: lessonContext,
                 locale: locale,
                 onClose: {
+                    if activeReviewSessionId == session.id {
+                        activeReviewSessionId = nil
+                    }
                     playSession = nil
                     if isLessonTrainingLaunch {
                         onLessonExit?()
@@ -190,13 +195,28 @@ struct TrainingListView: View {
                     coachingGoalClearTarget: coachingGoalClearTarget,
                     coachingGoalSet: displayedGoalSet,
                     locale: locale,
-                    onRetry: onRetry,
+                    onRetry: {
+                        if !practice {
+                            consumeReviewLaunchAndAdvance(sessionId: session.id)
+                        }
+                        onRetry()
+                    },
                     onRanking: {
+                        if !practice {
+                            consumeReviewLaunchAndAdvance(sessionId: session.id)
+                        } else if activeReviewSessionId == session.id {
+                            activeReviewSessionId = nil
+                        }
                         playSession = nil
                         resumeTrainingId = nil
                         screen = .ranking
                     },
                     onExit: {
+                        if !practice {
+                            consumeReviewLaunchAndAdvance(sessionId: session.id)
+                        } else if activeReviewSessionId == session.id {
+                            activeReviewSessionId = nil
+                        }
                         playSession = nil
                         if isLessonTrainingLaunch {
                             onLessonExit?()
@@ -215,6 +235,13 @@ struct TrainingListView: View {
             .onAppear {
                 isLaunchingGame = false
             }
+            #if DEBUG
+            .overlay(alignment: .top) {
+                if let harnessMode = QAHarness.shared.activeMode, harnessMode == .trainingListReview {
+                    QADebugStrip(mode: harnessMode)
+                }
+            }
+            #endif
         }
         .alert(
             locale == .ja ? "目標セットを切り替えました" : "Goal set switched",
@@ -233,6 +260,11 @@ struct TrainingListView: View {
         .onChange(of: playSession?.id) { sessionId in
             if sessionId == nil {
                 isLaunchingGame = false
+            }
+        }
+        .onChange(of: appState.isPremium) { _ in
+            if !isLoading && !categories.isEmpty {
+                syncReviewQueueAfterReload()
             }
         }
 
@@ -302,6 +334,16 @@ struct TrainingListView: View {
                                 activeDays: activeDays,
                                 locale: locale,
                                 onOpenCalendar: { dateKey in openSecondaryScreen(.calendar(dateKey: dateKey)) }
+                            )
+                        }
+                        if !categories.isEmpty {
+                            TrainingReviewCardView(
+                                training: currentReviewTraining,
+                                categoryTitle: currentReviewCategoryTitle,
+                                summary: currentReviewTraining.flatMap { summaryById[$0.id] },
+                                locale: locale,
+                                onPlay: playReviewItem,
+                                onSkip: skipReviewItem
                             )
                         }
                     }
@@ -456,12 +498,71 @@ struct TrainingListView: View {
         }
     }
 
-    private func presentGame(training: TrainingRow, practice: Bool) {
+    private var reviewUserId: UUID? {
+        #if DEBUG
+        if QAHarness.isActive {
+            return appState.profile?.id ?? QAHarness.dummyUserId
+        }
+        #endif
+        return appState.profile?.id
+    }
+
+    private var currentReviewTraining: TrainingRow? {
+        guard let id = reviewQueue.currentTrainingId else { return nil }
+        return trainingById[id]
+    }
+
+    private var currentReviewCategoryTitle: String? {
+        guard let training = currentReviewTraining else { return nil }
+        return categories.first(where: { $0.category.id == training.categoryId })?.category.localizedTitle(locale)
+    }
+
+    private func syncReviewQueueAfterReload() {
+        guard !isLessonLaunch else { return }
+        let eligibleIds = TrainingReviewQueue.eligibleTrainingIds(
+            categories: categories,
+            summaryById: summaryById,
+            isPremium: appState.isPremium
+        )
+        var nextQueue = TrainingReviewStore.shared.load(userId: reviewUserId)
+        nextQueue.reconcile(eligibleIds: eligibleIds)
+        reviewQueue = nextQueue
+        TrainingReviewStore.shared.save(nextQueue, userId: reviewUserId)
+    }
+
+    private func playReviewItem() {
+        guard let training = currentReviewTraining else { return }
+        guard !isTrainingLocked(training) else {
+            showSubscription = true
+            return
+        }
+        presentGame(training: training, practice: false, isReviewLaunch: true)
+    }
+
+    private func skipReviewItem() {
+        var nextQueue = reviewQueue
+        nextQueue.advance()
+        reviewQueue = nextQueue
+        TrainingReviewStore.shared.save(nextQueue, userId: reviewUserId)
+    }
+
+    private func consumeReviewLaunchAndAdvance(sessionId: UUID) {
+        guard activeReviewSessionId == sessionId else { return }
+        activeReviewSessionId = nil
+        var nextQueue = reviewQueue
+        nextQueue.advance()
+        reviewQueue = nextQueue
+        TrainingReviewStore.shared.save(nextQueue, userId: reviewUserId)
+    }
+
+    private func presentGame(training: TrainingRow, practice: Bool, isReviewLaunch: Bool = false) {
         isLaunchingGame = true
         resumeTrainingId = training.id
+        let session = TrainingPlaySession(training: training, practiceMode: practice)
+        activeReviewSessionId = isReviewLaunch ? session.id : nil
         Task { @MainActor in
             await Task.yield()
-            playSession = TrainingPlaySession(training: training, practiceMode: practice)
+            playSession = session
         }
     }
 
@@ -507,6 +608,7 @@ struct TrainingListView: View {
                 nextSummaryById[row.trainingId] = row
             }
             summaryById = nextSummaryById
+            syncReviewQueueAfterReload()
             await launchForcedTrainingIfNeeded()
         } catch {
             categories = []
@@ -531,6 +633,15 @@ struct TrainingListView: View {
     private func reloadGoalsAndActivity() async {
         let tz = timezone
         todayKey = TrainingActivity.localDateKey(Date(), timezone: tz)
+        #if DEBUG
+        if QAHarness.shared.activeMode == .trainingListReview {
+            goalSets = []
+            activeGoalSetId = nil
+            activeDays = []
+            pageInfo = nil
+            return
+        }
+        #endif
         async let goalSetsTask = SupabaseService.shared.fetchTrainingGoalSets()
         async let goalIdTask = SupabaseService.shared.fetchMyTrainingGoalId()
         async let activityTask = SupabaseService.shared.fetchTrainingActivityDays(timezone: tz)

@@ -6,6 +6,7 @@ enum QAHarnessMode: String {
     case defense
     case defenseSharedProgression
     case training
+    case trainingListReview
 
     static func fromProcessArguments(_ arguments: [String] = ProcessInfo.processInfo.arguments) -> QAHarnessMode? {
         guard let flagIndex = arguments.firstIndex(of: "-UITestHarness"),
@@ -45,6 +46,10 @@ final class QAHarness: @unchecked Sendable {
         self.activeMode = QAHarnessMode.fromProcessArguments(args)
         self.autoClear = args.contains("-UITestAutoClear")
         self.autoGameOver = args.contains("-UITestAutoGameOver")
+        if self.activeMode == .trainingListReview {
+            TrainingReviewStore(baseDirectoryURL: TrainingReviewStore.qaDirectoryURL)
+                .reset(userId: Self.dummyUserId)
+        }
     }
 
     func incrementAudioLoadCount() {
@@ -127,7 +132,7 @@ final class QAHarness: @unchecked Sendable {
 
         let modeStr = activeMode?.rawValue ?? "none"
 
-        if activeMode == .training {
+        if activeMode == .training || activeMode == .trainingListReview {
             if let session = trainingSession {
                 let phaseStr: String
                 switch session.hud.phase {
@@ -400,6 +405,131 @@ extension View {
         } else {
             self
         }
+    }
+}
+
+extension QAHarness {
+    func makeTrainingReviewFixtureCatalog() -> [TrainingCategoryWithTrainings] {
+        let wavURL = synthesizeWavFile(filename: "qa-training-bgm.wav", durationSec: 4.0)
+        let freeCategoryId = UUID(uuidString: "00000000-0000-4000-8000-00000000c001")!
+        let premiumCategoryId = UUID(uuidString: "00000000-0000-4000-8000-00000000c002")!
+
+        let freeCategory = TrainingCategoryRow(
+            id: freeCategoryId,
+            slug: "qa-basics",
+            titleJa: "基礎トレーニング",
+            titleEn: "Basics",
+            descriptionJa: "",
+            descriptionEn: "",
+            sortOrder: 1,
+            isFree: true,
+            isActive: true
+        )
+        let premiumCategory = TrainingCategoryRow(
+            id: premiumCategoryId,
+            slug: "qa-advanced",
+            titleJa: "アドバンス",
+            titleEn: "Advanced",
+            descriptionJa: "",
+            descriptionEn: "",
+            sortOrder: 2,
+            isFree: false,
+            isActive: true
+        )
+
+        let freeTrainings: [TrainingRow] = [
+            TrainingRow(
+                id: UUID(uuidString: "00000000-0000-4000-8000-00000000a001")!,
+                categoryId: freeCategoryId,
+                slug: "qa-review-note-treble",
+                titleJa: "音名読み（ト音記号）",
+                titleEn: "Note Reading (Treble)",
+                sortOrder: 1,
+                kind: .noteReading,
+                clefMode: .instrument,
+                useKeySignature: false,
+                playRootOnCorrect: false,
+                bgmUrl: wavURL.absoluteString,
+                config: TrainingConfig(clef: "treble", includeAccidentals: false),
+                isActive: true
+            ),
+            TrainingRow(
+                id: UUID(uuidString: "00000000-0000-4000-8000-00000000a002")!,
+                categoryId: freeCategoryId,
+                slug: "qa-review-major-triad",
+                titleJa: "メジャートライアド",
+                titleEn: "Major Triads",
+                sortOrder: 2,
+                kind: .chord,
+                clefMode: .instrument,
+                useKeySignature: false,
+                playRootOnCorrect: false,
+                bgmUrl: wavURL.absoluteString,
+                config: TrainingConfig(roots: ["C", "F", "G"], quality: "major", clef: "treble"),
+                isActive: true
+            ),
+            TrainingRow(
+                id: UUID(uuidString: "00000000-0000-4000-8000-00000000a003")!,
+                categoryId: freeCategoryId,
+                slug: "qa-review-note-bass",
+                titleJa: "音名読み（ヘ音記号）",
+                titleEn: "Note Reading (Bass)",
+                sortOrder: 3,
+                kind: .noteReading,
+                clefMode: .instrument,
+                useKeySignature: false,
+                playRootOnCorrect: false,
+                bgmUrl: wavURL.absoluteString,
+                config: TrainingConfig(clef: "bass", includeAccidentals: false),
+                isActive: true
+            ),
+        ]
+
+        let premiumTrainings: [TrainingRow] = [
+            TrainingRow(
+                id: UUID(uuidString: "00000000-0000-4000-8000-00000000a004")!,
+                categoryId: premiumCategoryId,
+                slug: "qa-review-locked-premium",
+                titleJa: "マイナーセブンス（プレミアム限定）",
+                titleEn: "Minor 7th (Premium)",
+                sortOrder: 1,
+                kind: .chord,
+                clefMode: .instrument,
+                useKeySignature: false,
+                playRootOnCorrect: false,
+                bgmUrl: wavURL.absoluteString,
+                config: TrainingConfig(roots: ["D", "G", "A"], quality: "m7", clef: "treble"),
+                isActive: true
+            ),
+        ]
+
+        return [
+            TrainingCategoryWithTrainings(category: freeCategory, trainings: freeTrainings),
+            TrainingCategoryWithTrainings(category: premiumCategory, trainings: premiumTrainings),
+        ]
+    }
+
+    func makeTrainingReviewFixtureSummaries() -> [TrainingScoreSummary] {
+        [
+            TrainingScoreSummary(
+                trainingId: UUID(uuidString: "00000000-0000-4000-8000-00000000a001")!,
+                bestScore: 42,
+                bestRank: .B,
+                rankPosition: 12
+            ),
+            TrainingScoreSummary(
+                trainingId: UUID(uuidString: "00000000-0000-4000-8000-00000000a002")!,
+                bestScore: 55,
+                bestRank: .A,
+                rankPosition: 5
+            ),
+            TrainingScoreSummary(
+                trainingId: UUID(uuidString: "00000000-0000-4000-8000-00000000a004")!,
+                bestScore: 30,
+                bestRank: .C,
+                rankPosition: 20
+            ),
+        ]
     }
 }
 #endif

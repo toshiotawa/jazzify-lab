@@ -3365,6 +3365,11 @@ final class SupabaseService: Sendable {
     }
 
     func fetchTrainingCatalog() async throws -> [TrainingCategoryWithTrainings] {
+        #if DEBUG
+        if QAHarness.shared.activeMode == .trainingListReview {
+            return QAHarness.shared.makeTrainingReviewFixtureCatalog()
+        }
+        #endif
         struct CategoryRow: Decodable {
             let id: UUID
             let slug: String
@@ -3415,6 +3420,9 @@ final class SupabaseService: Sendable {
     func fetchMyTrainingSummary() async throws -> [TrainingScoreSummary] {
         #if DEBUG
         if QAHarness.isActive {
+            if QAHarness.shared.activeMode == .trainingListReview {
+                return QAHarness.shared.makeTrainingReviewFixtureSummaries()
+            }
             return []
         }
         #endif

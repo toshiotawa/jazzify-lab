@@ -28,7 +28,9 @@ struct QAHarnessRootView: View {
 
     var body: some View {
         ZStack {
-            if mode == .training {
+            if mode == .trainingListReview {
+                TrainingListView()
+            } else if mode == .training {
                 harnessHomeView
             } else if isDefenseActive {
                 DefenseGameView(
@@ -57,7 +59,7 @@ struct QAHarnessRootView: View {
             }
         }
         .overlay(alignment: .top) {
-            if mode != .training || trainingPlaySession == nil {
+            if mode != .trainingListReview && (mode != .training || trainingPlaySession == nil) {
                 QADebugStrip(mode: mode)
             }
         }
@@ -146,7 +148,7 @@ struct QAHarnessRootView: View {
     }
 }
 
-private struct QADebugStrip: View {
+struct QADebugStrip: View {
     let mode: QAHarnessMode
     @State private var stateText = QAHarness.shared.stateString()
     private let ticker = Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()
@@ -155,7 +157,7 @@ private struct QADebugStrip: View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
                 Button("Clear") {
-                    if mode == .training {
+                    if mode == .training || mode == .trainingListReview {
                         QAHarness.shared.activeTrainingSession?.qaForceFinish()
                     } else {
                         QAHarness.shared.activeDefenseSession?.qaForceClear()
@@ -164,7 +166,7 @@ private struct QADebugStrip: View {
                 }
                 .accessibilityIdentifier("qa.forceClear")
 
-                if mode != .training {
+                if mode != .training && mode != .trainingListReview {
                     Button("Over") {
                         QAHarness.shared.activeDefenseSession?.qaForceGameOver()
                         refreshState()

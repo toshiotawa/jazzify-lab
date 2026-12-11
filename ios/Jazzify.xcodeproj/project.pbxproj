@@ -436,6 +436,11 @@
 		D047B3B95F054521AE349FEE /* DefenseSeparateTracksMix.swift in Sources */ = {isa = PBXBuildFile; fileRef = F406EBA2331848B4A6E7A81E /* DefenseSeparateTracksMix.swift */; };
 		D092F0BC2C89F78117E0D86F /* SurvivalGameEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6116747FF78CFB5A21A4FCB6 /* SurvivalGameEngine.swift */; };
 		D0D441282E58F2D4DB8E801E /* TrainingActivityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89E2B5077C050313A3429046 /* TrainingActivityTests.swift */; };
+		D1E2F3A4B5C6000100000002 /* TrainingReviewQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E2F3A4B5C6000100000001 /* TrainingReviewQueue.swift */; };
+		D1E2F3A4B5C6000200000002 /* TrainingReviewStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E2F3A4B5C6000200000001 /* TrainingReviewStore.swift */; };
+		D1E2F3A4B5C6000300000002 /* TrainingReviewCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E2F3A4B5C6000300000001 /* TrainingReviewCardView.swift */; };
+		D1E2F3A4B5C6000400000002 /* TrainingReviewQueueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E2F3A4B5C6000400000001 /* TrainingReviewQueueTests.swift */; };
+		D1E2F3A4B5C6000500000002 /* TrainingReviewUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E2F3A4B5C6000500000001 /* TrainingReviewUITests.swift */; };
 		D0F641C3E5097241D3F81905 /* CoachingAccessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0F641C3E5097241D3F81904 /* CoachingAccessTests.swift */; };
 		D1118E4278DCD402CEFBA5F0 /* pesto-mir1k-g7-48000-240-refill.onnx in Resources */ = {isa = PBXBuildFile; fileRef = 4F8B3B95C18A0D73876DCCD4 /* pesto-mir1k-g7-48000-240-refill.onnx */; };
 		D204BC856CFE1CE66F44EB8A /* SurvivalGameAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB529DBA6D08CBD90704203E /* SurvivalGameAudio.swift */; };
@@ -983,6 +988,11 @@
 		CF7628682E3A1A524E570D3F /* EarTrainingChordOsmdRhythm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingChordOsmdRhythm.swift; sourceTree = "<group>"; };
 		D0D52543D5D2C698BD559C23 /* SurvivalDescentLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalDescentLayout.swift; sourceTree = "<group>"; };
 		D0F641C3E5097241D3F81904 /* CoachingAccessTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingAccessTests.swift; sourceTree = "<group>"; };
+		D1E2F3A4B5C6000100000001 /* TrainingReviewQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingReviewQueue.swift; sourceTree = "<group>"; };
+		D1E2F3A4B5C6000200000001 /* TrainingReviewStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingReviewStore.swift; sourceTree = "<group>"; };
+		D1E2F3A4B5C6000300000001 /* TrainingReviewCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingReviewCardView.swift; sourceTree = "<group>"; };
+		D1E2F3A4B5C6000400000001 /* TrainingReviewQueueTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingReviewQueueTests.swift; sourceTree = "<group>"; };
+		D1E2F3A4B5C6000500000001 /* TrainingReviewUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TrainingReviewUITests.swift; sourceTree = "<group>"; };
 		D14C91DAE7FB2D560A5FDE5A /* DefenseSharedProgressionTransportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefenseSharedProgressionTransportTests.swift; sourceTree = "<group>"; };
 		D1E8E57E80A86CD8B5085935 /* onboarding-v1.script.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "onboarding-v1.script.json"; sourceTree = "<group>"; };
 		D235B58DC036F1F82F4CC6BC /* EarTrainingBattleJustParryBodyGlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingBattleJustParryBodyGlow.swift; sourceTree = "<group>"; };
@@ -1152,6 +1162,8 @@
 				76B83A7CEC8E09D2A75F237C /* TrainingProgression.swift */,
 				898722C93A5DEA98A0A89DEF /* TrainingQuestionBuilder.swift */,
 				9E74BE1BD8F3E870D38B620A /* TrainingRank.swift */,
+				D1E2F3A4B5C6000100000001 /* TrainingReviewQueue.swift */,
+				D1E2F3A4B5C6000200000001 /* TrainingReviewStore.swift */,
 				F3EB9ADDFC3159726B6B0950 /* TrainingTwoHandVoicingTables.swift */,
 			);
 			path = Engine;
@@ -1486,6 +1498,7 @@
 				220F331FD520F3D4BF9BC5AB /* TrainingRankingView.swift */,
 				58ED12A786B3991317CA0BA3 /* TrainingRecordsView.swift */,
 				CF5E909EA4722474A424FC37 /* TrainingResultView.swift */,
+				D1E2F3A4B5C6000300000001 /* TrainingReviewCardView.swift */,
 				6DA1A4F9234D8971DEEB8F29 /* TrainingScene.swift */,
 				EEE77F3923D7E2C0D070BF5E /* TrainingStaffView.swift */,
 			);
@@ -1511,6 +1524,7 @@
 			isa = PBXGroup;
 			children = (
 				8D9FFF339CBB0AA9B61A4B1E /* PR1ReplayUITests.swift */,
+				D1E2F3A4B5C6000500000001 /* TrainingReviewUITests.swift */,
 			);
 			name = JazzifyUITests;
 			path = JazzifyUITests;
@@ -1628,6 +1642,7 @@
 				DCD4D6A91C7EFC87DB7F0518 /* TrainingProgressionTests.swift */,
 				718B539D8ADF7BEFB659DE6A /* TrainingQuestionBuilderTests.swift */,
 				7F7628C3F98B25623FB909C2 /* TrainingRankTests.swift */,
+				D1E2F3A4B5C6000400000001 /* TrainingReviewQueueTests.swift */,
 				B60718293A4B5C6D7E8F903 /* VoiceSpeakerBleedControlTests.swift */,
 				C0FFEE0123456789ABCD0003 /* PolyPitchPleaseSensitivityTests.swift */,
 			);
@@ -2546,6 +2561,7 @@
 				BC2EBE7FECE023D22DA18179 /* TrainingProgressionTests.swift in Sources */,
 				1D6B4B7C684F2084328F9DBC /* TrainingQuestionBuilderTests.swift in Sources */,
 				2C3C3A7EA8B728871D655EF0 /* TrainingRankTests.swift in Sources */,
+				D1E2F3A4B5C6000400000002 /* TrainingReviewQueueTests.swift in Sources */,
 				B60718293A4B5C6D7E8F904 /* VoiceSpeakerBleedControlTests.swift in Sources */,
 				C0FFEE0123456789ABCD0004 /* PolyPitchPleaseSensitivityTests.swift in Sources */,
 			);
@@ -2944,6 +2960,9 @@
 				6E602616B42F970A84B18E0D /* TrainingProgression.swift in Sources */,
 				524DB205B53D4CB109A95408 /* TrainingQuestionBuilder.swift in Sources */,
 				9E5FE80FAAAD098F83CF448B /* TrainingRank.swift in Sources */,
+				D1E2F3A4B5C6000100000002 /* TrainingReviewQueue.swift in Sources */,
+				D1E2F3A4B5C6000200000002 /* TrainingReviewStore.swift in Sources */,
+				D1E2F3A4B5C6000300000002 /* TrainingReviewCardView.swift in Sources */,
 				DF8EC2226F1EFC994818491C /* TrainingRankingView.swift in Sources */,
 				BCA0DE2803C661FFB8968BF2 /* TrainingRecordsView.swift in Sources */,
 				5CAF2D6C5FDD175A4DCACC7E /* TrainingResultView.swift in Sources */,
@@ -2969,6 +2988,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C8753A7F82016A9E952FE45D /* PR1ReplayUITests.swift in Sources */,
+				D1E2F3A4B5C6000500000002 /* TrainingReviewUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
