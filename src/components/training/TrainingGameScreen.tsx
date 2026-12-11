@@ -226,9 +226,11 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
     [usesProgressionUnits, training, notationInstrumentId, ignoreNotationInstrument],
   );
   progressionUnitsRef.current = progressionUnits;
-  const showHints = practiceMode;
+  // 苦手復習は本番結果からのみ入るが、将来の変更に備えて練習モード扱いを明示的に無効化する
+  const effectivePracticeMode = practiceMode && !isWeakReview;
+  const showHints = effectivePracticeMode;
   const staffNoteOpacity = trainingStaffNoteOpacity(
-    practiceMode,
+    effectivePracticeMode,
     training.kind,
     training.config.scorePerVoicing === true,
   );
@@ -755,12 +757,12 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
       mountId,
       forceClear: () => {
         const runtime = runtimeRef.current;
-        if (phaseRef.current !== 'playing' || runtime.result !== 'playing') return;
+        if (isWeakReviewRef.current || phaseRef.current !== 'playing' || runtime.result !== 'playing') return;
         runtime.durationSec = runtime.elapsedSec;
       },
       forceGameOver: () => {
         const runtime = runtimeRef.current;
-        if (phaseRef.current !== 'playing' || runtime.result !== 'playing') return;
+        if (isWeakReviewRef.current || phaseRef.current !== 'playing' || runtime.result !== 'playing') return;
         runtime.durationSec = runtime.elapsedSec;
       },
       answerCurrentQuestion: () => {

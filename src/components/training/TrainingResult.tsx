@@ -146,10 +146,14 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
         <p className="mt-6 text-7xl font-black text-amber-300">{savedRank}</p>
         <p className="mt-2 text-5xl font-bold text-white">{score}</p>
         {!practiceMode && rankPosition != null && (
-          <p className="mt-4 text-sm text-indigo-200">あなたの順位 … {rankPosition}位</p>
+          <p className="mt-4 text-sm text-indigo-200">
+            {isEnglishCopy ? `Your rank … #${rankPosition}` : `あなたの順位 … ${rankPosition}位`}
+          </p>
         )}
         {!practiceMode && (
-          <p className="mt-2 text-xs text-slate-500">{saved ? 'スコアを保存しました' : '保存中…'}</p>
+          <p className="mt-2 text-xs text-slate-500">{saved
+              ? (isEnglishCopy ? 'Score saved' : 'スコアを保存しました')
+              : (isEnglishCopy ? 'Saving…' : '保存中…')}</p>
         )}
         {!practiceMode && weakItems.length > 0 && (
           <section
@@ -196,13 +200,17 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
                 : `苦手な問題だけ再プレイ（${weakItems.length}件）`}
             </button>
           )}
-          <button type="button" className={actionBtn} onClick={onRetry}>再挑戦</button>
-          <button type="button" className={actionBtn} onClick={onRanking}>ランキングを見る</button>
+          <button type="button" className={actionBtn} onClick={onRetry}>
+            {isEnglishCopy ? 'Retry' : '再挑戦'}
+          </button>
+          <button type="button" className={actionBtn} onClick={onRanking}>
+            {isEnglishCopy ? 'View ranking' : 'ランキングを見る'}
+          </button>
           <button type="button" className={cn(actionBtn, 'col-span-2 bg-emerald-700 hover:bg-emerald-600')} onClick={handleSaveImage}>
-            画像保存
+            {isEnglishCopy ? 'Save image' : '画像保存'}
           </button>
           <button type="button" className={cn(actionBtn, 'col-span-2 bg-slate-700 hover:bg-slate-600')} onClick={onExit}>
-            終了
+            {isEnglishCopy ? 'Exit' : '終了'}
           </button>
         </div>
       </div>

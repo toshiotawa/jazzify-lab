@@ -23,7 +23,7 @@ BEGIN
         EXISTS (
           SELECT 1
           FROM public.profiles
-          WHERE profiles.id = auth.uid()
+          WHERE profiles.id = (SELECT auth.uid())
             AND profiles.is_admin IS TRUE
         )
       );
@@ -104,6 +104,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_catalog;
 
+REVOKE ALL ON FUNCTION public.rpc_upsert_training_score_v2(uuid, integer, jsonb) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.rpc_upsert_training_score_v2(uuid, integer, jsonb) TO authenticated;
 
 COMMIT;

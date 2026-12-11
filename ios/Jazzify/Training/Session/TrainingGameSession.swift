@@ -237,8 +237,8 @@ final class TrainingGameSession: ObservableObject {
     private func finishWeakReview() {
         hud.weakReviewRemaining = 0
         runtime.result = .finished
-        hud.phase = .finished
         weakReviewCompleted = true
+        hud.phase = .finished
         DefenseBackingAudio.shared.pausePlayback()
         SurvivalGameAudio.shared.playEffect(.stageClear)
     }
@@ -263,10 +263,13 @@ final class TrainingGameSession: ObservableObject {
                 try? await DefenseBackingAudio.shared.start(firstUrl: url)
                 if isStopped {
                     DefenseBackingAudio.shared.stop()
+                    return
                 } else if Task.isCancelled || generation != runGeneration {
                     DefenseBackingAudio.shared.pausePlayback()
+                    return
                 }
             }
+            guard !Task.isCancelled, generation == runGeneration, !isStopped else { return }
             #if DEBUG
             if QAHarness.isActive {
                 if isWeakReview {
@@ -556,7 +559,7 @@ final class TrainingGameSession: ObservableObject {
     }
 
     func qaForceFinish(score: Int? = nil) {
-        guard hud.phase == .playing, runtime.result == .playing else { return }
+        guard !isWeakReview, hud.phase == .playing, runtime.result == .playing else { return }
         if let score {
             runtime.score = score
             hud.score = score
