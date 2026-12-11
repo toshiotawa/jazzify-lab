@@ -34,6 +34,7 @@ final class SurvivalGameSession: SurvivalPlaySession {
     private let lessonRuntime: ResolvedSurvivalLessonRuntime?
     private let randomChordOverrides: [String: SurvivalResolvedChord]
     private let supabase = SupabaseService.shared
+    private var attemptSubmitGuard = CoachingAttemptSubmitGuard()
     private var uiForward: AnyCancellable?
     /// `start()` 内の非同期フレーズ取得タスク。dispose 後に audio/gameLoop を触らないよう保持して cancel する。
     private var startTask: Task<Void, Never>?
@@ -279,6 +280,7 @@ final class SurvivalGameSession: SurvivalPlaySession {
         }
         stopAudio()
         input.clear()
+        attemptSubmitGuard.reset()
         gameLoop.resetForSameStage(hintMode: hintMode)
         viewModel.applyFullReset(from: gameLoop, now: CACurrentMediaTime())
         viewModel.prepareForSceneRestart()
@@ -380,7 +382,29 @@ final class SurvivalGameSession: SurvivalPlaySession {
     }
 
     private func submitClearReportIfEligible(cleared: Bool) {
-        guard cleared, !hintMode, !isDemo else { return }
+        if !cleared {
+            guard !hintMode, !isDemo, let lessonContext, attemptSubmitGuard.tryClaim() else { return }
+            let elapsed = Int(gameLoop.runtime.elapsedSeconds.rounded(.down))
+            let defeated = gameLoop.runtime.enemiesDefeated
+            let hp = gameLoop.runtime.player.hp
+            let playMode = stage.playMode.rawValue
+            Task { [supabase, lessonContext] in
+                await supabase.recordAssignmentAttempt(
+                    target: lessonContext.target,
+                    taskType: "survival",
+                    outcome: .gameOver,
+                    score: defeated,
+                    metrics: [
+                        "elapsed_sec": .int(elapsed),
+                        "enemies_defeated": .int(defeated),
+                        "player_hp": .int(hp),
+                        "play_mode": .string(playMode)
+                    ]
+                )
+            }
+            return
+        }
+        guard !hintMode, !isDemo else { return }
         guard viewModel.beginSupabaseClearReport() else { return }
 
         if let lessonContext {

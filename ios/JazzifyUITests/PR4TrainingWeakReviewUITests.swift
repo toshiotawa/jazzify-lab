@@ -113,6 +113,43 @@ final class PR4TrainingWeakReviewUITests: XCTestCase {
         }
     }
 
+    /// 短いラベル（音名など）は回転後もほぼ正方形になるため、縦横比ではなく存在＋ウィンドウ内包含のみ検証する。
+    private func assertVisibleText(
+        _ element: XCUIElement,
+        in app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let windowFrame = app.windows.firstMatch.frame
+        XCTAssertTrue(element.exists, "Expected text to exist: \(element)", file: file, line: line)
+        XCTAssertTrue(
+            windowFrame.insetBy(dx: -1, dy: -1).contains(element.frame),
+            "Text \(element.frame) must be within window \(windowFrame)",
+            file: file,
+            line: line
+        )
+    }
+
+    /// 表示順（上から下）を検証する。iPhone の横向き回転表示では画面座標の X 軸、それ以外は Y 軸で並ぶ。
+    private func assertDisplayOrder(
+        _ elements: [XCUIElement],
+        in app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let windowFrame = app.windows.firstMatch.frame
+        let rotated = windowFrame.height > windowFrame.width && windowFrame.width < 600
+        let positions = elements.map { rotated ? $0.frame.midX : $0.frame.midY }
+        guard positions.count >= 2 else { return }
+        let increasing = zip(positions, positions.dropFirst()).allSatisfy { $0 < $1 }
+        let decreasing = zip(positions, positions.dropFirst()).allSatisfy { $0 > $1 }
+        if rotated {
+            XCTAssertTrue(increasing || decreasing, "Rotated items must be in a consistent order: \(positions)", file: file, line: line)
+        } else {
+            XCTAssertTrue(increasing, "Items must be ordered top-to-bottom: \(positions)", file: file, line: line)
+        }
+    }
+
     private func assertRotatedLandscapeButton(
         _ element: XCUIElement,
         in app: XCUIApplication,
@@ -159,13 +196,21 @@ final class PR4TrainingWeakReviewUITests: XCTestCase {
         XCTAssertEqual(finished["answerLogsCount"], "4")
 
         assertRotatedLandscapeText(app.staticTexts["苦手な問題（3.1秒以上）"], in: app)
-        assertRotatedLandscapeText(app.staticTexts["G4"], in: app)
+        assertVisibleText(app.staticTexts["G4"], in: app)
         assertRotatedLandscapeText(app.staticTexts["5.4秒"], in: app)
         assertRotatedLandscapeText(app.staticTexts["(時間切れ)"], in: app)
-        assertRotatedLandscapeText(app.staticTexts["F#4"], in: app)
+        assertVisibleText(app.staticTexts["F#4"], in: app)
         assertRotatedLandscapeText(app.staticTexts["4.2秒"], in: app)
-        assertRotatedLandscapeText(app.staticTexts["D4"], in: app)
+        assertVisibleText(app.staticTexts["D4"], in: app)
         assertRotatedLandscapeText(app.staticTexts["3.1秒"], in: app)
+        assertDisplayOrder(
+            [app.staticTexts["5.4秒"], app.staticTexts["4.2秒"], app.staticTexts["3.1秒"]],
+            in: app
+        )
+        assertDisplayOrder(
+            [app.staticTexts["G4"], app.staticTexts["F#4"], app.staticTexts["D4"]],
+            in: app
+        )
 
         XCTAssertFalse(app.staticTexts["2.8秒"].exists)
 

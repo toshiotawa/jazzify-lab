@@ -1177,7 +1177,7 @@ final class EarTrainingChordVoicingBattleController: ObservableObject {
                 let next = max(0, self.timeRemaining - 1)
                 self.timeRemaining = next
                 if next <= 0 {
-                    self.finishGameOver(message: self.copy.timeOver)
+                    self.finishGameOver(message: self.copy.timeOver, failureReason: "time_over")
                     return
                 }
             }
@@ -1398,7 +1398,7 @@ final class EarTrainingChordVoicingBattleController: ObservableObject {
                 phraseFailed: false
             )
             if outcome == .gameOver {
-                self.finishGameOver(message: self.copy.gameOver)
+                self.finishGameOver(message: self.copy.gameOver, failureReason: "lose")
             }
         }
     }
@@ -1462,7 +1462,7 @@ final class EarTrainingChordVoicingBattleController: ObservableObject {
                 phraseFailed: true
             )
             if outcome == .gameOver {
-                self.finishGameOver(message: self.copy.gameOver)
+                self.finishGameOver(message: self.copy.gameOver, failureReason: "lose")
                 return
             }
             self.gameState = .phraseFail
@@ -1506,7 +1506,7 @@ final class EarTrainingChordVoicingBattleController: ObservableObject {
         }
     }
 
-    private func finishGameOver(message: String) {
+    private func finishGameOver(message: String, failureReason: String? = nil) {
         cancelAllTimers()
         gameState = .gameOver
         QuestJinglePlayer.playGameOver()
@@ -1514,6 +1514,22 @@ final class EarTrainingChordVoicingBattleController: ObservableObject {
         audio.stopDrumLoop()
         audio.stopPhrase()
         publishSnapshot()
+
+        if let failureReason, !effectivePracticeMode, let lessonContext, !progressSaveStarted {
+            progressSaveStarted = true
+            let mode = stage.mode?.rawValue ?? "chord_voicing"
+            Task { [supabase, lessonContext, mode] in
+                await supabase.recordAssignmentAttempt(
+                    target: lessonContext.target,
+                    taskType: "ear_training",
+                    outcome: .gameOver,
+                    metrics: [
+                        "mode": .string(mode),
+                        "result": .string(failureReason)
+                    ]
+                )
+            }
+        }
     }
 
     private func publishSnapshot() {

@@ -100,9 +100,12 @@ struct TrainingResultView: View {
 
     private func landscapeContent(width: CGFloat, availableHeight: CGFloat) -> some View {
         let contentHeight = max(0, availableHeight - 32)
+        let isCompactForWeakItems = !practiceMode && !weakItems.isEmpty
+        let rankFontSize: CGFloat = isCompactForWeakItems ? 52 : 64
+        let scoreFontSize: CGFloat = isCompactForWeakItems ? 36 : 44
         return HStack(alignment: .center, spacing: 24) {
             ScrollView(.vertical, showsIndicators: false) {
-                VStack(spacing: 8) {
+                VStack(spacing: isCompactForWeakItems ? 6 : 8) {
                     Text(locale == .ja ? "トレーニング結果" : "Training Result")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.indigo.opacity(0.8))
@@ -119,11 +122,11 @@ struct TrainingResultView: View {
 
                     HStack(alignment: .firstTextBaseline, spacing: 16) {
                         Text(savedRank.rawValue)
-                            .font(.system(size: 64, weight: .black, design: .rounded))
+                            .font(.system(size: rankFontSize, weight: .black, design: .rounded))
                             .foregroundStyle(.yellow)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("\(score)")
-                                .font(.system(size: 44, weight: .bold, design: .rounded))
+                                .font(.system(size: scoreFontSize, weight: .bold, design: .rounded))
                             if isHighScore, !practiceMode {
                                 Text("High Score!!")
                                     .font(.headline.weight(.black))
@@ -274,7 +277,8 @@ struct TrainingResultView: View {
             if hasWeakReplayButton, let onStartWeakReview {
                 Button(action: onStartWeakReview) {
                     Text(weakReplayButtonTitle)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
                         .minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity)
                 }
@@ -330,7 +334,8 @@ struct TrainingResultView: View {
             if hasWeakReplayButton, let onStartWeakReview {
                 Button(action: onStartWeakReview) {
                     Text(weakReplayButtonTitle)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
                         .minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity)
                 }
@@ -420,32 +425,47 @@ struct TrainingResultView: View {
             let result = try await SupabaseService.shared.upsertTrainingScore(
                 trainingId: training.id,
                 score: score,
-                answerLogs: answerLogsPayload.isEmpty ? nil : answerLogsPayload
+                answerLogs: answerLogsPayload
             )
             savedRank = result.bestRank
             isHighScore = result.isNewBest
             saved = true
             let summary = try await SupabaseService.shared.fetchMyTrainingSummary()
             rankPosition = summary.first(where: { $0.trainingId == training.id })?.rankPosition
-            if let coachingGoalClearTarget {
+            if let goalTarget: AssignmentClearTarget = coachingGoalClearTarget ?? coachingGoalTaskId.map({ .coachingTask(taskId: $0) }) {
                 if let goalSet = coachingGoalSet {
                     let summaryById = Dictionary(uniqueKeysWithValues: summary.map { ($0.trainingId, $0) })
-                    if TrainingGoalProgress.compute(goalSet: goalSet, summaryByTrainingId: summaryById).isComplete {
+                    let progress = TrainingGoalProgress.compute(goalSet: goalSet, summaryByTrainingId: summaryById)
+                    if progress.isComplete {
                         _ = try? await SupabaseService.shared.recordAssignmentProgress(
-                            target: coachingGoalClearTarget,
+                            target: goalTarget,
                             rank: "S",
                             clearConditions: nil
                         )
-                    }
-                }
-            } else if let coachingGoalTaskId {
-                if let goalSet = coachingGoalSet {
-                    let summaryById = Dictionary(uniqueKeysWithValues: summary.map { ($0.trainingId, $0) })
-                    if TrainingGoalProgress.compute(goalSet: goalSet, summaryByTrainingId: summaryById).isComplete {
-                        _ = try? await SupabaseService.shared.recordCoachingDayTaskClear(
-                            taskId: coachingGoalTaskId,
-                            rank: "S"
-                        )
+                    } else {
+                        let achievedRank = TrainingRank.scoreToRank(score, kind: training.kind).rawValue
+                        let goalSetId = goalSet.id.uuidString
+                        let trainingId = training.id.uuidString
+                        let capturedScore = score
+                        let clearedCount = progress.cleared
+                        let totalCount = progress.total
+                        Task {
+                            await SupabaseService.shared.recordAssignmentAttempt(
+                                target: goalTarget,
+                                taskType: "training_goal_set",
+                                outcome: .conditionFailed,
+                                achievedRank: achievedRank,
+                                score: capturedScore,
+                                metrics: [
+                                    "goal_set_id": .string(goalSetId),
+                                    "training_id": .string(trainingId),
+                                    "score": .int(capturedScore),
+                                    "rank": .string(achievedRank),
+                                    "cleared_count": .int(clearedCount),
+                                    "total_count": .int(totalCount)
+                                ]
+                            )
+                        }
                     }
                 }
             } else if let lessonSongId = coachingGoalLessonSongId {

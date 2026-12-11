@@ -70,6 +70,11 @@ interface CodeRunGameScreenProps {
   character?: SurvivalCharacter;
   stageDefinition: StageDefinition;
   onLessonStageClear?: () => void;
+  onLessonStageFail?: (detail: {
+    readonly elapsedSec: number;
+    readonly playerHp: number;
+    readonly status: string;
+  }) => void;
   onMissionStageClear?: () => void;
   isLessonMode?: boolean;
   hintMode?: boolean;
@@ -152,6 +157,7 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
   character,
   stageDefinition,
   onLessonStageClear,
+  onLessonStageFail,
   onMissionStageClear,
   isLessonMode = false,
   hintMode = false,
@@ -465,8 +471,14 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
     if (clear && !hintMode) {
       onLessonStageClear?.();
       onMissionStageClear?.();
+    } else if (!clear && !hintMode) {
+      onLessonStageFail?.({
+        elapsedSec: Math.floor(nextState.elapsedSec),
+        playerHp: nextState.player.hp,
+        status: nextState.status,
+      });
     }
-  }, [demoMode, hintMode, onLessonStageClear, onMissionStageClear, stopBgm]);
+  }, [demoMode, hintMode, onLessonStageClear, onLessonStageFail, onMissionStageClear, stopBgm]);
 
   useEffect(() => {
     let raf = 0;

@@ -151,6 +151,7 @@ struct TrainingGameView<ResultContent: View>: View {
             }
             .ignoresSafeArea(edges: .top)
             .allowsHitTesting(!isFinished)
+            .accessibilityHidden(isFinished)
 
             if let question = session.question, session.hud.phase != .countdown {
                 staffOverlay(question: question, size: size)
@@ -177,6 +178,7 @@ struct TrainingGameView<ResultContent: View>: View {
                 .frame(height: Self.pianoHeight)
             }
             .allowsHitTesting(!isFinished)
+            .accessibilityHidden(isFinished)
 
             if session.hud.phase == .finished {
                 if session.weakReviewCompleted, let queue = session.activeWeakReviewQueue {
@@ -192,7 +194,7 @@ struct TrainingGameView<ResultContent: View>: View {
                         onFinish: onClose
                     )
                     .zIndex(50)
-                } else {
+                } else if !session.isWeakReview {
                     resultContent(
                         session.runtime.score,
                         session.practiceMode,

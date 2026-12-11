@@ -448,9 +448,10 @@ const readErrorStringProp = (error: object, key: string): string => {
 
 const isMissingV2RpcError = (error: unknown): boolean => {
   if (!error || typeof error !== 'object') return false;
-  if (readErrorStringProp(error, 'code') === 'PGRST202') return true;
+  const code = readErrorStringProp(error, 'code');
+  if (code === 'PGRST202' || code === '42883') return true;
   const text = `${readErrorStringProp(error, 'message')} ${readErrorStringProp(error, 'details')} ${readErrorStringProp(error, 'hint')}`;
-  return text.includes('rpc_upsert_training_score_v2') || text.includes('not found');
+  return text.includes('rpc_upsert_training_score_v2') || text.includes('Could not find the function');
 };
 
 export const upsertTrainingScore = async (

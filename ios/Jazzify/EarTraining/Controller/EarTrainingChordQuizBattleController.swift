@@ -754,7 +754,7 @@ final class EarTrainingChordQuizBattleController: ObservableObject {
             cancelCountdownTask()
             pendingImpactHandlers.removeAll()
             clearStaffShiftQueue()
-            finishQuizFail()
+            finishQuizFail(failureReason: "lose")
         default:
             break
         }
@@ -797,7 +797,7 @@ final class EarTrainingChordQuizBattleController: ObservableObject {
         recomputeVoicingHints()
         pendingImpactHandlers.removeAll()
         clearStaffShiftQueue()
-        finishQuizFail()
+        finishQuizFail(failureReason: "time_over")
         publishSnapshot()
         updatePlayerQuoteBubble()
     }
@@ -830,13 +830,28 @@ final class EarTrainingChordQuizBattleController: ObservableObject {
         }
     }
 
-    private func finishQuizFail() {
+    private func finishQuizFail(failureReason: String = "lose") {
         cancelCountdownTask()
         clearStaffShiftQueue()
         gameState = .gameOver
         QuestJinglePlayer.playGameOver()
         statusText = isEnglishCopy ? "Try again" : "残念…"
         audio.stopDrumLoop()
+
+        if !practiceMode, let lessonContext, !progressSaveStarted {
+            progressSaveStarted = true
+            Task { [supabase, lessonContext] in
+                await supabase.recordAssignmentAttempt(
+                    target: lessonContext.target,
+                    taskType: "ear_training",
+                    outcome: .gameOver,
+                    metrics: [
+                        "mode": .string("chord_quiz"),
+                        "result": .string(failureReason)
+                    ]
+                )
+            }
+        }
     }
 
     private func cancelQuizTicker() {

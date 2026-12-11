@@ -42,6 +42,7 @@ import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
 import {
   exitGameplayToCoachingOr,
   isCoachingGameplayContext,
+  reportCoachingTaskAttemptIfNeeded,
   reportCoachingTaskClearIfNeeded,
 } from '@/utils/coachingTaskClearBridge';
 import { getLocalDateKey, resolveUserTimezone } from '@/utils/trainingActivity';
@@ -349,8 +350,8 @@ const TrainingMain: React.FC = () => {
     if (lessonContext && session && !session.practiceMode) {
       const requiredRank = (lessonContext.clearConditions?.rank ?? 'C') as TrainingLetterRank;
       const matchesTarget = !forcedTrainingId || session.training.id === forcedTrainingId;
+      const achievedRank = scoreToTrainingRank(score, session.training.kind);
       if (matchesTarget && meetsTrainingRankRequirement(score, requiredRank, session.training.kind)) {
-        const achievedRank = scoreToTrainingRank(score, session.training.kind);
         lessonClearedRef.current = true;
         if (isCoachingContext) {
           void reportCoachingTaskClearIfNeeded(achievedRank);
@@ -363,6 +364,19 @@ const TrainingMain: React.FC = () => {
             { sourceType: 'training', lessonSongId: lessonContext.lessonSongId },
           );
         }
+      } else if (matchesTarget && isCoachingContext) {
+        void reportCoachingTaskAttemptIfNeeded({
+          outcome: 'condition_failed',
+          taskType: 'training',
+          achievedRank,
+          score,
+          metrics: {
+            training_id: session.training.id,
+            score,
+            rank: achievedRank,
+            required_rank: requiredRank,
+          },
+        });
       }
     }
     void reload();

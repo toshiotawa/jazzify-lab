@@ -121,6 +121,7 @@ import {
   scheduleOsmdTimedLinesForLoop,
   type DialogueScheduleHandle,
 } from '@/components/earTraining/tutorial/scheduleTimedDialogueLines';
+import type { EarTrainingStageFailurePayload } from '@/utils/coachingTaskClearBridge';
 interface EarTrainingLessonContext {
   lessonId: string;
   lessonSongId: string;
@@ -133,6 +134,7 @@ interface EarTrainingChordVoicingScreenProps {
   lessonContext: EarTrainingLessonContext | null;
   initialPracticeMode: boolean;
   onLessonStageClear: (lessonRank: 'S' | 'A' | 'B' | 'C') => Promise<void>;
+  onLessonStageFail?: (payload: EarTrainingStageFailurePayload) => void;
   onBack: () => void;
   onPracticeModeRestartFromSettings?: (nextPracticeMode: boolean) => void;
   tutorial?: (
@@ -258,6 +260,7 @@ const EarTrainingChordVoicingScreen: React.FC<EarTrainingChordVoicingScreenProps
   lessonContext,
   initialPracticeMode,
   onLessonStageClear,
+  onLessonStageFail,
   onBack,
   onPracticeModeRestartFromSettings,
   tutorial,
@@ -780,7 +783,7 @@ const EarTrainingChordVoicingScreen: React.FC<EarTrainingChordVoicingScreenProps
     triggerFeedback,
   ]);
 
-  const finishGameOver = useCallback((message: string) => {
+  const finishGameOver = useCallback((message: string, failureReason?: 'lose' | 'time_over') => {
     pendingImpactHandlersRef.current.clear();
     clearFailTimer();
     clearTransitionTimer();
@@ -791,7 +794,24 @@ const EarTrainingChordVoicingScreen: React.FC<EarTrainingChordVoicingScreenProps
     stopSelfPacedDrumLoop();
     setGameState('gameOver');
     setStatusText(message);
-  }, [clearFailTimer, clearMeasureShiftQueue, clearTimeLimitTimer, clearTransitionTimer, stopPhraseAudio, stopSelfPacedDrumLoop]);
+    if (failureReason && !practiceModeEffective && lessonContext && !progressSaveStartedRef.current) {
+      progressSaveStartedRef.current = true;
+      onLessonStageFail?.({
+        outcome: 'game_over',
+        metrics: { result: failureReason },
+      });
+    }
+  }, [
+    clearFailTimer,
+    clearMeasureShiftQueue,
+    clearTimeLimitTimer,
+    clearTransitionTimer,
+    lessonContext,
+    onLessonStageFail,
+    practiceModeEffective,
+    stopPhraseAudio,
+    stopSelfPacedDrumLoop,
+  ]);
 
   const failCurrentPhrase = useCallback(() => {
     const currentAttempt = attemptRef.current;
@@ -830,7 +850,7 @@ const EarTrainingChordVoicingScreen: React.FC<EarTrainingChordVoicingScreenProps
         phraseFailed: true,
       });
       if (outcome === 'gameOver' && !shouldTutorialBlockGameOver(nextPlayerHp, Boolean(tutorialUi?.playerInvincible))) {
-        finishGameOver(copy.gameOver);
+        finishGameOver(copy.gameOver, 'lose');
         return;
       }
       setGameState('phraseFail');
@@ -940,7 +960,7 @@ const EarTrainingChordVoicingScreen: React.FC<EarTrainingChordVoicingScreenProps
         phraseFailed: false,
       });
       if (outcome === 'gameOver') {
-        finishGameOver(copy.gameOver);
+        finishGameOver(copy.gameOver, 'lose');
       }
     });
   }, [
@@ -1338,7 +1358,7 @@ const EarTrainingChordVoicingScreen: React.FC<EarTrainingChordVoicingScreenProps
       setTimeRemaining(prev => {
         const next = Math.max(0, prev - 1);
         if (next <= 0) {
-          finishGameOver(copy.timeOver);
+          finishGameOver(copy.timeOver, 'time_over');
         }
         return next;
       });

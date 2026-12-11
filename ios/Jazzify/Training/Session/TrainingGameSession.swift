@@ -237,8 +237,8 @@ final class TrainingGameSession: ObservableObject {
     private func finishWeakReview() {
         hud.weakReviewRemaining = 0
         runtime.result = .finished
-        hud.phase = .finished
         weakReviewCompleted = true
+        hud.phase = .finished
         DefenseBackingAudio.shared.pausePlayback()
         SurvivalGameAudio.shared.playEffect(.stageClear)
     }
@@ -263,10 +263,13 @@ final class TrainingGameSession: ObservableObject {
                 try? await DefenseBackingAudio.shared.start(firstUrl: url)
                 if isStopped {
                     DefenseBackingAudio.shared.stop()
+                    return
                 } else if Task.isCancelled || generation != runGeneration {
                     DefenseBackingAudio.shared.pausePlayback()
+                    return
                 }
             }
+            guard !Task.isCancelled, generation == runGeneration, !isStopped else { return }
             #if DEBUG
             if QAHarness.isActive {
                 if isWeakReview {
@@ -531,14 +534,32 @@ final class TrainingGameSession: ObservableObject {
         guard !practiceMode, let lessonContext else { return }
         let requiredRank = TrainingRank.parseLetterRank(lessonContext.clearConditions?.rank ?? "C")
         let score = runtime.score
-        guard TrainingRank.meetsRequirement(score: score, requiredRank: requiredRank, kind: training.kind) else { return }
         let rank = TrainingRank.scoreToRank(score, kind: training.kind).rawValue
-        Task {
-            try? await SupabaseService.shared.recordAssignmentProgress(
-                target: lessonContext.target,
-                rank: rank,
-                clearConditions: lessonContext.clearConditions
-            )
+        if TrainingRank.meetsRequirement(score: score, requiredRank: requiredRank, kind: training.kind) {
+            Task {
+                try? await SupabaseService.shared.recordAssignmentProgress(
+                    target: lessonContext.target,
+                    rank: rank,
+                    clearConditions: lessonContext.clearConditions
+                )
+            }
+        } else {
+            let trainingId = training.id.uuidString
+            Task {
+                await SupabaseService.shared.recordAssignmentAttempt(
+                    target: lessonContext.target,
+                    taskType: "training",
+                    outcome: .conditionFailed,
+                    achievedRank: rank,
+                    score: score,
+                    metrics: [
+                        "training_id": .string(trainingId),
+                        "score": .int(score),
+                        "rank": .string(rank),
+                        "required_rank": .string(requiredRank.rawValue)
+                    ]
+                )
+            }
         }
     }
 
@@ -556,7 +577,7 @@ final class TrainingGameSession: ObservableObject {
     }
 
     func qaForceFinish(score: Int? = nil) {
-        guard hud.phase == .playing, runtime.result == .playing else { return }
+        guard !isWeakReview, hud.phase == .playing, runtime.result == .playing else { return }
         if let score {
             runtime.score = score
             hud.score = score

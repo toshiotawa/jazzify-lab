@@ -82,6 +82,8 @@ import {
   type DialogueScheduleHandle,
 } from '@/components/earTraining/tutorial/scheduleTimedDialogueLines';
 
+import type { EarTrainingStageFailurePayload } from '@/utils/coachingTaskClearBridge';
+
 interface EarTrainingLessonContext {
   lessonId: string;
   lessonSongId: string;
@@ -94,6 +96,7 @@ interface EarTrainingAdlibScreenProps {
   lessonContext: EarTrainingLessonContext | null;
   initialPracticeMode: boolean;
   onLessonStageClear: (lessonRank: 'S' | 'A' | 'B' | 'C') => Promise<void>;
+  onLessonStageFail?: (payload: EarTrainingStageFailurePayload) => void;
   onBack: () => void;
   onPracticeModeRestartFromSettings?: (nextPracticeMode: boolean) => void;
   tutorial?: EarTrainingTutorialAdlibConfig & { onSceneComplete: () => void };
@@ -138,6 +141,7 @@ const EarTrainingAdlibScreen: React.FC<EarTrainingAdlibScreenProps> = ({
   lessonContext,
   initialPracticeMode,
   onLessonStageClear,
+  onLessonStageFail,
   onBack,
   onPracticeModeRestartFromSettings,
   tutorial,
@@ -373,14 +377,21 @@ const EarTrainingAdlibScreen: React.FC<EarTrainingAdlibScreenProps> = ({
     triggerFeedback,
   ]);
 
-  const finishGameOver = useCallback((message: string) => {
+  const finishGameOver = useCallback((message: string, failureReason?: 'lose' | 'time_over') => {
     pendingImpactHandlersRef.current.clear();
     clearTimeLimitTimer();
     gameStateRef.current = 'gameOver';
     stopPhraseAudio();
     setGameState('gameOver');
     setStatusText(message);
-  }, [clearTimeLimitTimer, stopPhraseAudio]);
+    if (failureReason && !practiceMode && lessonContext && !progressSaveStartedRef.current) {
+      progressSaveStartedRef.current = true;
+      onLessonStageFail?.({
+        outcome: 'game_over',
+        metrics: { result: failureReason },
+      });
+    }
+  }, [clearTimeLimitTimer, lessonContext, onLessonStageFail, practiceMode, stopPhraseAudio]);
 
   const startTimeLimit = useCallback(() => {
     clearTimeLimitTimer();
@@ -391,7 +402,7 @@ const EarTrainingAdlibScreen: React.FC<EarTrainingAdlibScreenProps> = ({
       setTimeRemaining(prev => {
         const next = Math.max(0, prev - 1);
         if (next <= 0) {
-          finishGameOver(copy.timeOver);
+          finishGameOver(copy.timeOver, 'time_over');
         }
         return next;
       });

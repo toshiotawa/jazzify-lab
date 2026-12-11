@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 extension Notification.Name {
     static let coachingStepJustCompleted = Notification.Name("JazzifyCoachingStepJustCompleted")
@@ -60,6 +61,40 @@ extension SupabaseService {
             if !result.ok {
                 throw SupabaseServiceError.invalidResponse
             }
+        }
+    }
+
+    func recordAssignmentAttempt(
+        target: AssignmentClearTarget,
+        taskType: String,
+        outcome: CoachingTaskAttemptOutcome,
+        achievedRank: String? = nil,
+        score: Int? = nil,
+        metrics: [String: CoachingJSONValue] = [:]
+    ) async {
+        #if DEBUG
+        if QAHarness.isActive {
+            QAHarness.shared.record("recordAssignmentAttempt")
+            return
+        }
+        #endif
+        guard let payload = CoachingTaskAttemptPayloadBuilder.build(
+            target: target,
+            taskType: taskType,
+            outcome: outcome,
+            achievedRank: achievedRank,
+            score: score,
+            metrics: metrics
+        ) else {
+            return
+        }
+        do {
+            try await recordCoachingTaskAttempt(payload: payload)
+        } catch {
+            Logger(
+                subsystem: Bundle.main.bundleIdentifier ?? "jp.jazzify.app",
+                category: "CoachingAttempt"
+            ).warning("Failed to record coaching attempt: \(error.localizedDescription, privacy: .public)")
         }
     }
 }

@@ -58,6 +58,7 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
     key: string;
     promise: Promise<{ bestScore: number; bestRank: TrainingLetterRank; isNewBest: boolean }>;
   } | null>(null);
+  const attemptReportedKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (practiceMode) return undefined;
@@ -89,6 +90,7 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
       try {
         const {
           isCoachingGameplayContext,
+          reportCoachingTaskAttemptIfNeeded,
           reportCoachingTaskClearIfNeeded,
         } = await import('@/utils/coachingTaskClearBridge');
         if (cancelled) return;
@@ -106,9 +108,26 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
           const summaryMap = new Map<string, TrainingScoreSummary>(
             summary.map((row) => [row.trainingId, row]),
           );
-          if (computeTrainingGoalProgress(coachingGoalSet, summaryMap).isComplete) {
+          const goalProgress = computeTrainingGoalProgress(coachingGoalSet, summaryMap);
+          if (goalProgress.isComplete) {
             await reportCoachingTaskClearIfNeeded('S');
             if (cancelled) return;
+          } else if (isCoachingGameplayContext() && attemptReportedKeyRef.current !== key) {
+            attemptReportedKeyRef.current = key;
+            void reportCoachingTaskAttemptIfNeeded({
+              outcome: 'condition_failed',
+              taskType: 'training_goal_set',
+              achievedRank: rank,
+              score,
+              metrics: {
+                goal_set_id: coachingGoalSet.id,
+                training_id: trainingId,
+                score,
+                rank,
+                cleared_count: goalProgress.cleared,
+                total_count: goalProgress.total,
+              },
+            });
           }
         }
         const mine = summary.find((row) => row.trainingId === trainingId);
@@ -146,10 +165,14 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
         <p className="mt-6 text-7xl font-black text-amber-300">{savedRank}</p>
         <p className="mt-2 text-5xl font-bold text-white">{score}</p>
         {!practiceMode && rankPosition != null && (
-          <p className="mt-4 text-sm text-indigo-200">あなたの順位 … {rankPosition}位</p>
+          <p className="mt-4 text-sm text-indigo-200">
+            {isEnglishCopy ? `Your rank … #${rankPosition}` : `あなたの順位 … ${rankPosition}位`}
+          </p>
         )}
         {!practiceMode && (
-          <p className="mt-2 text-xs text-slate-500">{saved ? 'スコアを保存しました' : '保存中…'}</p>
+          <p className="mt-2 text-xs text-slate-500">{saved
+              ? (isEnglishCopy ? 'Score saved' : 'スコアを保存しました')
+              : (isEnglishCopy ? 'Saving…' : '保存中…')}</p>
         )}
         {!practiceMode && weakItems.length > 0 && (
           <section
@@ -196,13 +219,17 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
                 : `苦手な問題だけ再プレイ（${weakItems.length}件）`}
             </button>
           )}
-          <button type="button" className={actionBtn} onClick={onRetry}>再挑戦</button>
-          <button type="button" className={actionBtn} onClick={onRanking}>ランキングを見る</button>
+          <button type="button" className={actionBtn} onClick={onRetry}>
+            {isEnglishCopy ? 'Retry' : '再挑戦'}
+          </button>
+          <button type="button" className={actionBtn} onClick={onRanking}>
+            {isEnglishCopy ? 'View ranking' : 'ランキングを見る'}
+          </button>
           <button type="button" className={cn(actionBtn, 'col-span-2 bg-emerald-700 hover:bg-emerald-600')} onClick={handleSaveImage}>
-            画像保存
+            {isEnglishCopy ? 'Save image' : '画像保存'}
           </button>
           <button type="button" className={cn(actionBtn, 'col-span-2 bg-slate-700 hover:bg-slate-600')} onClick={onExit}>
-            終了
+            {isEnglishCopy ? 'Exit' : '終了'}
           </button>
         </div>
       </div>

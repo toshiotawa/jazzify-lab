@@ -444,7 +444,7 @@ final class EarTrainingPhrasePairAdlibBattleController: ObservableObject {
                 self.timeRemaining = next
                 self.publishSnapshot()
                 if next <= 0 {
-                    self.finishGameOver(message: self.copy.timeOver)
+                    self.finishGameOver(message: self.copy.timeOver, failureReason: "time_over")
                     return
                 }
             }
@@ -475,12 +475,28 @@ final class EarTrainingPhrasePairAdlibBattleController: ObservableObject {
         publishSnapshot()
     }
 
-    private func finishGameOver(message: String) {
+    private func finishGameOver(message: String, failureReason: String? = nil) {
         cancelAllTimers()
         gameState = .gameOver
         audio.stopDrumLoop()
         statusText = message
         publishSnapshot()
+
+        if let failureReason, !practiceMode, let lessonContext, !progressSaveStarted {
+            progressSaveStarted = true
+            let mode = stage.mode?.rawValue ?? "phrase_pair_adlib"
+            Task { [supabase, lessonContext, mode] in
+                await supabase.recordAssignmentAttempt(
+                    target: lessonContext.target,
+                    taskType: "ear_training",
+                    outcome: .gameOver,
+                    metrics: [
+                        "mode": .string(mode),
+                        "result": .string(failureReason)
+                    ]
+                )
+            }
+        }
     }
 
     private func triggerBattleEffect(

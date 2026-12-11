@@ -76,6 +76,7 @@ import {
 } from '@/components/earTraining/tutorial/earTrainingTutorialBindings';
 import type { EarTrainingTutorialQuizConfig } from '@/components/earTraining/tutorial/earTrainingTutorialSceneConfig';
 import { localizedText } from '@/components/earTraining/tutorial/earTrainingTutorialScriptTypes';
+import type { EarTrainingStageFailurePayload } from '@/utils/coachingTaskClearBridge';
 
 interface EarTrainingLessonContext {
   lessonId: string;
@@ -104,6 +105,7 @@ interface EarTrainingChordQuizScreenProps {
   lessonContext: EarTrainingLessonContext | null;
   initialPracticeMode: boolean;
   onLessonStageClear: (lessonRank: 'S' | 'A' | 'B' | 'C') => Promise<void>;
+  onLessonStageFail?: (payload: EarTrainingStageFailurePayload) => void;
   onBack: () => void;
   onPracticeModeRestartFromSettings?: (nextPracticeMode: boolean) => void;
   tutorial?: EarTrainingTutorialQuizConfig & { onSceneComplete: () => void };
@@ -226,6 +228,7 @@ const EarTrainingChordQuizScreen: React.FC<EarTrainingChordQuizScreenProps> = ({
   lessonContext,
   initialPracticeMode,
   onLessonStageClear,
+  onLessonStageFail,
   onBack,
   onPracticeModeRestartFromSettings,
   tutorial,
@@ -555,7 +558,7 @@ const EarTrainingChordQuizScreen: React.FC<EarTrainingChordQuizScreenProps> = ({
     clearStaffShiftQueue,
   ]);
 
-  const finishQuizFail = useCallback(() => {
+  const finishQuizFail = useCallback((failureReason: 'lose' | 'time_over') => {
     pendingImpactHandlersRef.current.clear();
     clearStaffShiftQueue();
     clearQuizTimer();
@@ -564,14 +567,30 @@ const EarTrainingChordQuizScreen: React.FC<EarTrainingChordQuizScreenProps> = ({
     stopSelfPacedDrumLoop();
     setGameState('gameOver');
     setStatusText(isEnglishCopy ? 'Try again' : '残念…');
-  }, [clearCountdownTimer, clearQuizTimer, clearStaffShiftQueue, isEnglishCopy, stopSelfPacedDrumLoop]);
+    if (!practiceMode && lessonContext && !progressSaveStartedRef.current) {
+      progressSaveStartedRef.current = true;
+      onLessonStageFail?.({
+        outcome: 'game_over',
+        metrics: { result: failureReason },
+      });
+    }
+  }, [
+    clearCountdownTimer,
+    clearQuizTimer,
+    clearStaffShiftQueue,
+    isEnglishCopy,
+    lessonContext,
+    onLessonStageFail,
+    practiceMode,
+    stopSelfPacedDrumLoop,
+  ]);
 
   const evaluateTimeUp = useCallback(() => {
     if (practiceMode || quizEndedRef.current) {
       return;
     }
     quizEndedRef.current = true;
-    finishQuizFail();
+    finishQuizFail('time_over');
   }, [finishQuizFail, practiceMode]);
 
   const applyQuizHpOutcome = useCallback((nextEnemyHp: number, nextPlayerHp: number) => {
@@ -589,7 +608,7 @@ const EarTrainingChordQuizScreen: React.FC<EarTrainingChordQuizScreenProps> = ({
       quizEndedRef.current = true;
       clearQuizTimer();
       clearCountdownTimer();
-      finishQuizFail();
+      finishQuizFail('lose');
     }
   }, [clearCountdownTimer, clearQuizTimer, finishQuizFail]);
 
