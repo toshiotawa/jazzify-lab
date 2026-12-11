@@ -212,7 +212,10 @@ final class PR1ReplayUITests: XCTestCase {
         let overState = waitForState(app, description: "game over summary") {
             $0["result"] == "gameOver" && $0["hasSummary"] == "true"
         }
-        XCTAssertEqual(overState["recordCounts"], "none")
+        // PR5: 本編ゲームオーバー時はフレーズ周回ログのみ 1 回送信される（クリア記録等は送らない）
+        var overCounts = parseRecordCounts(overState["recordCounts"])
+        XCTAssertLessThanOrEqual(overCounts.removeValue(forKey: "recordDefensePhraseLoopLogs") ?? 0, 1)
+        XCTAssertTrue(overCounts.isEmpty, "unexpected records on game over: \(overCounts)")
         attachScreenshot(app, name: "defense-gameover")
 
         app.buttons["もう一度"].tap()
