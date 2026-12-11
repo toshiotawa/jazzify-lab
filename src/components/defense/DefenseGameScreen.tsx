@@ -1374,7 +1374,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     }
 
     if (
-      (runtime.awaitingEndlessChoice || runtime.result === 'clear')
+      (runtime.awaitingEndlessChoice || (runtime.result as DefenseGameResult) === 'clear')
       && !practiceMode
       && !isTutorialSession
       && !isWeakReviewRef.current
@@ -2546,7 +2546,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
             judgeRef.current,
             false,
           );
-          const nextMidi = hints.nextMidis[0] ?? hints.pendingMidis[0];
+          const nextMidi = hints.nextMidi ?? hints.pendingMidis[0];
           if (nextMidi === undefined) {
             break;
           }
