@@ -295,6 +295,9 @@ struct TrainingGameView<ResultContent: View>: View {
 
             Spacer()
 
+            // 結果/復習完了オーバーレイ表示中は HUD ボタンをツリーから外す（コンテナの
+            // accessibilityHidden だけでは iOS 27 で Button が a11y ツリーに残るため）。
+            if session.hud.phase != .finished {
             HStack(spacing: 8) {
                 Button {
                     session.isPaused = true
@@ -318,6 +321,7 @@ struct TrainingGameView<ResultContent: View>: View {
                         .clipShape(RoundedRectangle(cornerRadius: 8))
                 }
                 .buttonStyle(.plain)
+            }
             }
         }
         .padding(.horizontal, 18)

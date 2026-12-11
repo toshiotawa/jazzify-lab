@@ -14,6 +14,13 @@ final class PR4TrainingWeakReviewUITests: XCTestCase {
         return app
     }
 
+    private func attachScreenshot(_ app: XCUIApplication, name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     private func readState(_ app: XCUIApplication) -> [String: String] {
         let stateElement = app.staticTexts["qa.state"]
         guard stateElement.exists else { return [:] }
@@ -224,6 +231,7 @@ final class PR4TrainingWeakReviewUITests: XCTestCase {
         for label in buttonLabels {
             assertRotatedLandscapeButton(overlayButton(label, inContainer: "qa.trainingResultOverlay", app: app), in: app)
         }
+        attachScreenshot(app, name: "pr4-01-training-result-weak-list")
     }
 
     // MARK: - 2. Weak review flow: replay weak items -> complete overlay (2 buttons) -> retry -> finish review
@@ -252,6 +260,7 @@ final class PR4TrainingWeakReviewUITests: XCTestCase {
         let completeOverlay = overlayContainer("qa.weakReviewCompleteOverlay", in: app)
         XCTAssertTrue(completeOverlay.waitForExistence(timeout: 12))
         assertRotatedLandscapeText(app.staticTexts["復習完了！"], in: app)
+        attachScreenshot(app, name: "pr4-03-weak-review-complete-overlay")
 
         let retryBtn = overlayButton("もう一度", inContainer: "qa.weakReviewCompleteOverlay", app: app)
         let finishBtn = overlayButton("復習終了", inContainer: "qa.weakReviewCompleteOverlay", app: app)
@@ -321,6 +330,7 @@ final class PR4TrainingWeakReviewUITests: XCTestCase {
         }
         XCTAssertEqual(reviewStart["isWeakReview"], "true")
         XCTAssertTrue(app.staticTexts["残り 3/3"].waitForExistence(timeout: 6))
+        attachScreenshot(app, name: "pr4-02-weak-review-playing-3of3")
 
         waitAndTap(app.buttons["qa.answerCurrent"])
         waitForState(app, description: "weak review 2/3") {
@@ -366,6 +376,7 @@ final class PR4TrainingWeakReviewUITests: XCTestCase {
         assertRotatedLandscapeText(app.staticTexts["3.6秒"], in: app)
         XCTAssertFalse(app.staticTexts["Key of C"].exists)
         XCTAssertFalse(app.staticTexts["2.7秒"].exists)
+        attachScreenshot(app, name: "pr4-04-progression-result-weak-by-key")
 
         let replayWeakBtn = overlayButton("苦手な問題だけ再プレイ（2件）", inContainer: "qa.trainingResultOverlay", app: app)
         assertRotatedLandscapeButton(replayWeakBtn, in: app)
@@ -394,5 +405,6 @@ final class PR4TrainingWeakReviewUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["苦手な問題（3.1秒以上）"].exists)
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "苦手な問題だけ再プレイ")).firstMatch.exists)
         assertRotatedLandscapeButton(overlayButton("再挑戦", inContainer: "qa.trainingResultOverlay", app: app), in: app)
+        attachScreenshot(app, name: "pr4-05-training-result-no-weak-items")
     }
 }
