@@ -275,4 +275,32 @@ describe('defenseRestartState', () => {
     expect(setPlayRecordId).not.toHaveBeenCalled();
     expect(onClear).toHaveBeenCalledTimes(1);
   });
+
+  it('initializes weak review snapshot with initialPhraseIndex, voicingKeyStateOverride, and HUD remaining count', () => {
+    const voicingOverride = {
+      mode: 'order' as const,
+      keys: ['Db', 'F'] as const,
+      index: 0,
+    };
+    const snapshot = createDefenseRestartSnapshot({
+      stage: makeStage({ playStyle: 'chord_voicing', voicingKeyMode: 'order', voicingStartKey: 'C' }),
+      effectiveDifficulty: difficulty,
+      practiceMode: false,
+      tutorialOptions: null,
+      weakReviewMode: true,
+      initialPhraseIndex: 2,
+      voicingKeyStateOverride: voicingOverride,
+      weakReviewTotal: 3,
+      isEnglishCopy: true,
+    });
+
+    expect(snapshot.runtime.weakReviewMode).toBe(true);
+    expect(snapshot.runtime.practiceMode).toBe(false);
+    expect(snapshot.judge.phraseIndex).toBe(2);
+    expect(snapshot.voicingKeyState).toEqual(voicingOverride);
+    expect(snapshot.hud.wave).toBe(0);
+    expect(snapshot.hud.weakReviewRemaining).toBe(3);
+    expect(snapshot.hud.weakReviewTotal).toBe(3);
+    expect(snapshot.hud.isEnglishCopy).toBe(true);
+  });
 });

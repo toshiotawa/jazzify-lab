@@ -81,6 +81,101 @@ export const QA_DEFENSE_SIMPLE_STAGE: DefenseStage = {
   progressionChords: [],
 };
 
+export const QA_DEFENSE_MULTI_PHRASE_STAGE: DefenseStage = {
+  ...QA_DEFENSE_SIMPLE_STAGE,
+  id: 'qa-stage-defense-weak-1',
+  slug: 'qa-stage-defense-weak-1',
+  title: 'QA 苦手復習ディフェンス',
+  titleEn: 'QA Defense Weak Review',
+  surviveSeconds: 60,
+  phrases: [
+    {
+      id: 'qa-weak-phrase-1',
+      orderIndex: 0,
+      title: 'QA Phrase 1',
+      audioUrl: QA_AUDIO_URLS.defenseSimple,
+      loopStartMeasure: null,
+      loopEndMeasure: null,
+      keyFifths: 0,
+      requiredCompletionCount: 1,
+      chords: [
+        {
+          id: 'qa-weak-chord-1',
+          orderIndex: 0,
+          chordName: 'C',
+          measureNumber: 1,
+          notes: [
+            { orderIndex: 0, pitchMidi: 60, pitchClass: 0, noteName: 'C4', staff: 1, stepIndex: 0 },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'qa-weak-phrase-2',
+      orderIndex: 1,
+      title: 'QA Phrase 2',
+      audioUrl: QA_AUDIO_URLS.defenseSimple,
+      loopStartMeasure: null,
+      loopEndMeasure: null,
+      keyFifths: 0,
+      requiredCompletionCount: 1,
+      chords: [
+        {
+          id: 'qa-weak-chord-2',
+          orderIndex: 0,
+          chordName: 'Dm',
+          measureNumber: 1,
+          notes: [
+            { orderIndex: 0, pitchMidi: 62, pitchClass: 2, noteName: 'D4', staff: 1, stepIndex: 0 },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'qa-weak-phrase-3',
+      orderIndex: 2,
+      title: 'QA Phrase 3',
+      audioUrl: QA_AUDIO_URLS.defenseSimple,
+      loopStartMeasure: null,
+      loopEndMeasure: null,
+      keyFifths: 0,
+      requiredCompletionCount: 1,
+      chords: [
+        {
+          id: 'qa-weak-chord-3',
+          orderIndex: 0,
+          chordName: 'Em',
+          measureNumber: 1,
+          notes: [
+            { orderIndex: 0, pitchMidi: 64, pitchClass: 4, noteName: 'E4', staff: 1, stepIndex: 0 },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'qa-weak-phrase-4',
+      orderIndex: 3,
+      title: 'QA Phrase 4',
+      audioUrl: QA_AUDIO_URLS.defenseSimple,
+      loopStartMeasure: null,
+      loopEndMeasure: null,
+      keyFifths: 0,
+      requiredCompletionCount: 1,
+      chords: [
+        {
+          id: 'qa-weak-chord-4',
+          orderIndex: 0,
+          chordName: 'F',
+          measureNumber: 1,
+          notes: [
+            { orderIndex: 0, pitchMidi: 65, pitchClass: 5, noteName: 'F4', staff: 1, stepIndex: 0 },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 export const QA_DEFENSE_SHARED_PROGRESSION_STAGE: DefenseStage = {
   id: 'qa-stage-shared-progression-1',
   slug: 'qa-stage-shared-progression-1',

@@ -1074,6 +1074,43 @@ final class SupabaseService: Sendable {
         )
     }
 
+    func recordDefensePhraseLoopLogs(
+        stageId: UUID,
+        nodeId: UUID?,
+        playRecordId: UUID?,
+        result: String,
+        phraseLogs: [DefensePhraseLoopLogPayload]
+    ) async throws {
+        guard !phraseLogs.isEmpty else { return }
+        let truncated = Array(phraseLogs.prefix(DefenseWeakPhrases.maxLogItems))
+        #if DEBUG
+        if QAHarness.isActive {
+            _ = QAHarness.shared.record("recordDefensePhraseLoopLogs")
+            QAHarness.shared.recordDefensePhraseLoopLogsCount(truncated.count)
+            return
+        }
+        #endif
+        struct Params: Encodable {
+            let p_stage_id: UUID
+            let p_result: String
+            let p_phrase_logs: [DefensePhraseLoopLogPayload]
+            let p_node_id: UUID?
+            let p_play_record_id: UUID?
+        }
+        _ = try await client
+            .rpc(
+                "rpc_record_defense_phrase_loop_logs",
+                params: Params(
+                    p_stage_id: stageId,
+                    p_result: result,
+                    p_phrase_logs: truncated,
+                    p_node_id: nodeId,
+                    p_play_record_id: playRecordId
+                )
+            )
+            .execute()
+    }
+
     func fetchDefenseEndlessRanking(nodeId: UUID, limit: Int = 100) async throws -> [DefenseEndlessRankingEntry] {
         struct Params: Encodable {
             let p_node_id: UUID

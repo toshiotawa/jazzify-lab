@@ -96,6 +96,7 @@ const applyResolvedStatsToEnemy = (
 
 const isEnemyKillClearMode = (runtime: DefenseRuntime): boolean => (
   !runtime.practiceMode
+  && !runtime.weakReviewMode
   && runtime.tutorial == null
   && runtime.targetEnemiesDefeated > 0
 );
@@ -106,7 +107,7 @@ const syncKillClearWaveState = (
   runtime: DefenseRuntime,
   spawnIntervalSec: number,
 ): void => {
-  if (runtime.practiceMode) return;
+  if (runtime.practiceMode || runtime.weakReviewMode) return;
   if (runtime.endlessMode) {
     if (runtime.waveIndex !== DEFENSE_ENDLESS_WAVE_INDEX) {
       runtime.waveIndex = DEFENSE_ENDLESS_WAVE_INDEX;
@@ -131,7 +132,7 @@ const syncWaveState = (
   runtime: DefenseRuntime,
   spawnIntervalSec: number,
 ): void => {
-  if (runtime.practiceMode) return;
+  if (runtime.practiceMode || runtime.weakReviewMode) return;
 
   const nextWaveIndex = getDefenseWaveIndex(runtime.elapsedSec, runtime.surviveSeconds);
   if (nextWaveIndex === runtime.waveIndex) return;
@@ -480,7 +481,7 @@ export const updateDefenseEnemies = (
       runtime.impactX = runtime.playerX;
       runtime.impactY = runtime.playerY;
       enemy.attackHitPending = false;
-      if (enemyAttacksEnabled && !runtime.practiceMode) {
+      if (enemyAttacksEnabled && !runtime.practiceMode && !runtime.weakReviewMode) {
         runtime.playerHp = Math.max(0, runtime.playerHp - enemy.damage);
         if (runtime.playerHp <= 0) {
           runtime.result = 'gameover';
@@ -578,7 +579,7 @@ export const performDefenseSlash = (
 
 const isTimedClearEnabled = (runtime: DefenseRuntime): boolean => {
   if (isEnemyKillClearMode(runtime)) return false;
-  if (runtime.practiceMode) return false;
+  if (runtime.practiceMode || runtime.weakReviewMode) return false;
   if (runtime.tutorial) return runtime.tutorial.timedClearEnabled;
   return true;
 };

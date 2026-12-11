@@ -390,7 +390,15 @@ const drawDefenseHud = (
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
-  if (hud.practiceMode) {
+  const isWeakReviewHud = hud.weakReviewTotal != null && hud.weakReviewRemaining != null;
+  if (isWeakReviewHud) {
+    const remainingText = hud.isEnglishCopy
+      ? `${hud.weakReviewRemaining}/${hud.weakReviewTotal} left`
+      : `残り ${hud.weakReviewRemaining}/${hud.weakReviewTotal}`;
+    ctx.fillStyle = '#fcd34d';
+    ctx.font = `900 28px ${HUD_FONT}`;
+    ctx.fillText(remainingText, width / 2, 18);
+  } else if (hud.practiceMode) {
     ctx.fillStyle = '#67e8f9';
     ctx.font = `900 30px ${HUD_FONT}`;
     ctx.fillText('PRACTICE', width / 2, 18);
@@ -409,11 +417,13 @@ const drawDefenseHud = (
   }
 
   const isKillClearHud = !hud.practiceMode && hud.targetEnemiesDefeated > 0;
-  const koLabel = isKillClearHud
-    ? (hud.wave > 0 ? `WAVE ${hud.wave}/${DEFENSE_WAVE_COUNT}` : '')
-    : (hud.wave > 0
-      ? `KO ${hud.enemiesDefeated}  ·  WAVE ${hud.wave}/${DEFENSE_WAVE_COUNT}`
-      : `KO ${hud.enemiesDefeated}`);
+  const koLabel = isWeakReviewHud
+    ? (hud.isEnglishCopy ? 'REVIEW' : '苦手復習')
+    : isKillClearHud
+      ? (hud.wave > 0 ? `WAVE ${hud.wave}/${DEFENSE_WAVE_COUNT}` : '')
+      : (hud.wave > 0
+        ? `KO ${hud.enemiesDefeated}  ·  WAVE ${hud.wave}/${DEFENSE_WAVE_COUNT}`
+        : `KO ${hud.enemiesDefeated}`);
   if (koLabel.length > 0) {
     ctx.fillStyle = '#fbbf24';
     ctx.font = `900 14px ${HUD_FONT}`;
@@ -432,7 +442,7 @@ const drawLevelUpEffect = (
   runtime: DefenseRuntime,
   hud: DefenseSceneHud,
 ): void => {
-  if (hud.practiceMode || hud.wave <= 1 || runtime.waveStartedAt < 0) return;
+  if (hud.practiceMode || hud.weakReviewTotal != null || hud.wave <= 1 || runtime.waveStartedAt < 0) return;
   const age = runtime.elapsedSec - runtime.waveStartedAt;
   if (age < 0 || age > DEFENSE_LEVEL_UP_SEC) return;
 
@@ -551,6 +561,7 @@ export const drawDefenseScene = (
     && runtime.elapsedSec - runtime.impactAt >= 0
     && runtime.elapsedSec - runtime.impactAt < DEFENSE_IMPACT_SEC;
   const levelUpActive = !hud.practiceMode
+    && hud.weakReviewTotal == null
     && hud.wave > 1
     && runtime.waveStartedAt >= 0
     && runtime.elapsedSec - runtime.waveStartedAt >= 0

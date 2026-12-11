@@ -385,4 +385,52 @@ final class DefenseGameLoopTests: XCTestCase {
             accuracy: 0.0001
         )
     }
+
+    func testWeakReviewModePreventsHpDamageAndGameOver() {
+        var runtime = DefenseRuntimeState(
+            playerHp: 5,
+            surviveSeconds: 2,
+            maxEnemies: 3,
+            practiceMode: false,
+            weakReviewMode: true
+        )
+        runtime.enemies[0].isActive = true
+        runtime.enemies[0].type = .goblin
+        runtime.enemies[0].x = runtime.playerX + 40
+        runtime.enemies[0].y = DefenseEnemyConfig.centerY(for: .goblin)
+        applyGoblinStats(&runtime.enemies[0])
+        runtime.enemies[0].damage = 5
+        runtime.enemies[0].lastAttackAt = 1.0
+        runtime.enemies[0].attackHitPending = true
+        runtime.elapsedSec = 1.1
+
+        DefenseGameLoop.tick(runtime: &runtime, difficulty: difficulty, deltaTime: 0.1)
+        XCTAssertEqual(runtime.playerHp, 5)
+        XCTAssertEqual(runtime.result, .playing)
+        XCTAssertEqual(runtime.impactAt, 1.2, accuracy: 0.001)
+        XCTAssertFalse(runtime.enemies[0].attackHitPending)
+    }
+
+    func testWeakReviewModeDisablesTimedClearAndKillClear() {
+        var runtime = DefenseRuntimeState(
+            playerHp: 5,
+            surviveSeconds: 2,
+            maxEnemies: 3,
+            practiceMode: false,
+            weakReviewMode: true
+        )
+        runtime.targetEnemiesDefeated = 1
+        runtime.endlessPromptEnabled = true
+        runtime.callResponseActive = true
+        DefenseGameLoop.spawnCallResponseInitialEnemy(runtime: &runtime, difficulty: difficulty)
+
+        XCTAssertTrue(DefenseGameLoop.performSlash(runtime: &runtime, guardPoseSec: 0, difficulty: difficulty))
+        XCTAssertEqual(runtime.enemiesDefeated, 1)
+        XCTAssertEqual(runtime.result, .playing)
+        XCTAssertFalse(runtime.awaitingEndlessChoice)
+
+        DefenseGameLoop.tick(runtime: &runtime, difficulty: difficulty, deltaTime: 5.0)
+        XCTAssertEqual(runtime.result, .playing)
+        XCTAssertEqual(runtime.waveIndex, 0)
+    }
 }

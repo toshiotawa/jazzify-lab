@@ -3,6 +3,10 @@
  */
 import { getSupabaseClient } from '@/platform/supabaseClient';
 import {
+  DEFENSE_PHRASE_LOOP_LOGS_MAX_ITEMS,
+  type DefensePhraseLoopLogPayload,
+} from '@/game/defense/defenseWeakPhrases';
+import {
   parseDefenseAudioRegistrationMode,
   validateDefenseSeparateTracksStage,
   validateDefenseSharedProgressionStage,
@@ -705,4 +709,33 @@ export async function fetchMyDefenseEndlessSummary(): Promise<readonly DefenseEn
     starRank: row.star_rank != null ? (Number(row.star_rank) as 1 | 2 | 3) : null,
     rankPosition: row.rank_position != null ? Number(row.rank_position) : null,
   }));
+}
+
+export async function recordDefensePhraseLoopLogs(params: {
+  readonly stageId: string;
+  readonly nodeId?: string | null;
+  readonly playRecordId?: string | null;
+  readonly result: 'clear' | 'gameover';
+  readonly phraseLogs: readonly DefensePhraseLoopLogPayload[];
+}): Promise<string | null> {
+  if (params.phraseLogs.length === 0) {
+    return null;
+  }
+  try {
+    const supabase = getSupabaseClient();
+    const payload = params.phraseLogs.slice(0, DEFENSE_PHRASE_LOOP_LOGS_MAX_ITEMS);
+    const { data, error } = await supabase.rpc('rpc_record_defense_phrase_loop_logs', {
+      p_stage_id: params.stageId,
+      p_result: params.result,
+      p_phrase_logs: payload,
+      p_node_id: params.nodeId ?? null,
+      p_play_record_id: params.playRecordId ?? null,
+    });
+    if (error) {
+      return null;
+    }
+    return typeof data === 'string' ? data : null;
+  } catch {
+    return null;
+  }
 }

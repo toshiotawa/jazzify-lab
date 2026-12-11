@@ -194,6 +194,7 @@ export interface DefenseRuntime {
   playerMaxHp: number;
   surviveSeconds: number;
   practiceMode: boolean;
+  weakReviewMode: boolean;
   tutorial: DefenseTutorialOptions | null;
   attackTrigger: DefenseAttackTrigger;
   result: DefenseGameResult;
@@ -271,12 +272,14 @@ export const createDefenseRuntime = (
   practiceMode = false,
   attackTrigger: DefenseAttackTrigger = 'note',
   tutorial: DefenseTutorialOptions | null = null,
+  weakReviewMode = false,
 ): DefenseRuntime => ({
   elapsedSec: 0,
   playerHp: playerMaxHp,
   playerMaxHp,
   surviveSeconds,
   practiceMode,
+  weakReviewMode,
   tutorial,
   attackTrigger,
   result: 'playing',
@@ -294,7 +297,7 @@ export const createDefenseRuntime = (
   nextEnemyIndex: 0,
   waveIndex: 0,
   waveSpawnCount: 0,
-  waveStartedAt: practiceMode ? DEFENSE_NO_WAVE_START : 0,
+  waveStartedAt: practiceMode || weakReviewMode ? DEFENSE_NO_WAVE_START : 0,
   enemies: Array.from({ length: maxEnemies }, (_, index) => ({
     id: `enemy-slot-${index}`,
     slotIndex: index,

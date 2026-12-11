@@ -10,6 +10,9 @@ export interface DefenseSceneHud {
   readonly wave: number;
   readonly practiceMode: boolean;
   readonly endlessMode: boolean;
+  readonly weakReviewRemaining?: number | null;
+  readonly weakReviewTotal?: number | null;
+  readonly isEnglishCopy?: boolean;
 }
 
 export type MutableDefenseSceneHud = {
