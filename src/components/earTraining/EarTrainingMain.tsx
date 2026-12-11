@@ -24,7 +24,9 @@ import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
 import {
   exitGameplayToCoachingOr,
   isCoachingGameplayContext,
+  reportCoachingTaskAttemptIfNeeded,
   reportCoachingTaskClearIfNeeded,
+  type EarTrainingStageFailurePayload,
 } from '@/utils/coachingTaskClearBridge';
 import { coachingRankMeetsTarget } from '@/utils/coachingTaskLaunch';
 import { useGameMidiSession } from '@/hooks/useGameMidiSession';
@@ -263,6 +265,17 @@ const EarTrainingMain: React.FC = () => {
       if (stage?.mode === 'chord_precision') {
         const requiredRank = lessonContext?.clearConditions?.rank || 'B';
         if (!coachingRankMeetsTarget(lessonRank, requiredRank)) {
+          void reportCoachingTaskAttemptIfNeeded({
+            outcome: 'condition_failed',
+            taskType: 'ear_training',
+            achievedRank: lessonRank,
+            metrics: {
+              mode: 'chord_precision',
+              result: 'rank_not_met',
+              rank: lessonRank,
+              required_rank: requiredRank,
+            },
+          });
           return;
         }
       }
@@ -286,6 +299,25 @@ const EarTrainingMain: React.FC = () => {
       lessonClearedThisSessionRef.current = true;
     }
   }, [isCoachingContext, lessonContext, stage?.mode]);
+
+  const handleLessonStageFail = useCallback(
+    (payload: EarTrainingStageFailurePayload) => {
+      if (!isCoachingContext) {
+        return;
+      }
+      void reportCoachingTaskAttemptIfNeeded({
+        outcome: payload.outcome,
+        taskType: 'ear_training',
+        achievedRank: payload.achievedRank ?? null,
+        score: payload.score ?? null,
+        metrics: {
+          mode: stage?.mode ?? 'unknown',
+          ...(payload.metrics ?? {}),
+        },
+      });
+    },
+    [isCoachingContext, stage?.mode],
+  );
 
   const lessonRestartProps =
     lessonContext !== null
@@ -350,6 +382,7 @@ const EarTrainingMain: React.FC = () => {
           lessonContext={lessonContext}
           initialPracticeMode={stage.chord_voicing_composite_phrase ? false : effectivePracticeMode}
           onLessonStageClear={handleLessonStageClear}
+          onLessonStageFail={handleLessonStageFail}
           onBack={handleBack}
           {...lessonRestartProps}
         />
@@ -366,6 +399,7 @@ const EarTrainingMain: React.FC = () => {
           lessonContext={lessonContext}
           initialPracticeMode={effectivePracticeMode}
           onLessonStageClear={handleLessonStageClear}
+          onLessonStageFail={handleLessonStageFail}
           onBack={handleBack}
           {...lessonRestartProps}
         />
@@ -383,6 +417,7 @@ const EarTrainingMain: React.FC = () => {
           initialPracticeMode={effectivePracticeMode}
           autoStartBattle={restartFromTimingAdjustment}
           onLessonStageClear={handleLessonStageClear}
+          onLessonStageFail={handleLessonStageFail}
           onBack={handleBack}
           {...lessonRestartProps}
         />
@@ -399,6 +434,7 @@ const EarTrainingMain: React.FC = () => {
           lessonContext={lessonContext}
           initialPracticeMode={effectivePracticeMode}
           onLessonStageClear={handleLessonStageClear}
+          onLessonStageFail={handleLessonStageFail}
           onBack={handleBack}
           {...lessonRestartProps}
         />
@@ -415,6 +451,7 @@ const EarTrainingMain: React.FC = () => {
           initialRunMode={effectiveRunMode}
           initialPracticeMode={effectivePracticeMode}
           onLessonStageClear={handleLessonStageClear}
+          onLessonStageFail={handleLessonStageFail}
           onBack={handleBack}
           earMidi={earMidi}
           onRunModeRestartFromSettings={
@@ -435,6 +472,7 @@ const EarTrainingMain: React.FC = () => {
           lessonContext={lessonContext}
           initialPracticeMode={effectivePracticeMode}
           onLessonStageClear={handleLessonStageClear}
+          onLessonStageFail={handleLessonStageFail}
           onBack={handleBack}
           {...lessonRestartProps}
         />
@@ -451,6 +489,7 @@ const EarTrainingMain: React.FC = () => {
           lessonContext={lessonContext}
           initialPracticeMode={effectivePracticeMode}
           onLessonStageClear={handleLessonStageClear}
+          onLessonStageFail={handleLessonStageFail}
           onBack={handleBack}
           {...lessonRestartProps}
         />
@@ -466,6 +505,7 @@ const EarTrainingMain: React.FC = () => {
         lessonContext={lessonContext}
         initialPracticeMode={effectivePracticeMode}
         onLessonStageClear={handleLessonStageClear}
+        onLessonStageFail={handleLessonStageFail}
         onBack={handleBack}
         earMidi={earMidi}
         {...lessonRestartProps}

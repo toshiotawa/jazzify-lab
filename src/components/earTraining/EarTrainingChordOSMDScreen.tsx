@@ -71,6 +71,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useGameStore } from '@/stores/gameStore';
 import { useGeoStore } from '@/stores/geoStore';
 import { getEarTrainingLessonClearConditionText } from '@/utils/earTrainingLessonClearCondition';
+import type { EarTrainingStageFailurePayload } from '@/utils/coachingTaskClearBridge';
 import {
   EarTrainingChordVoicingPhrasePlayer,
   unlockEarTrainingPhraseAudioContext,
@@ -191,6 +192,7 @@ interface EarTrainingChordOSMDScreenProps {
   lessonContext: EarTrainingLessonContext | null;
   initialPracticeMode: boolean;
   onLessonStageClear: (lessonRank: 'S' | 'A' | 'B' | 'C') => Promise<void>;
+  onLessonStageFail?: (payload: EarTrainingStageFailurePayload) => void;
   onBack: () => void;
   onPracticeModeRestartFromSettings?: (nextPracticeMode: boolean) => void;
   /** タイミング調整から戻ったときなど、ロビーを出さずにバトルを開始する */
@@ -229,6 +231,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   lessonContext,
   initialPracticeMode,
   onLessonStageClear,
+  onLessonStageFail,
   onBack,
   onPracticeModeRestartFromSettings,
   autoStartBattle = false,
@@ -884,14 +887,21 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     triggerFeedback,
   ]);
 
-  const finishGameOver = useCallback((message: string) => {
+  const finishGameOver = useCallback((message: string, failureReason?: 'lose' | 'time_over') => {
     pendingImpactHandlersRef.current.clear();
     clearScheduledTimers();
     gameStateRef.current = 'gameOver';
     stopPhraseAudio();
     setGameState('gameOver');
     setStatusText(message);
-  }, [clearScheduledTimers, stopPhraseAudio]);
+    if (failureReason && !practiceMode && lessonContext && !progressSaveStartedRef.current) {
+      progressSaveStartedRef.current = true;
+      onLessonStageFail?.({
+        outcome: 'game_over',
+        metrics: { result: failureReason },
+      });
+    }
+  }, [clearScheduledTimers, lessonContext, onLessonStageFail, practiceMode, stopPhraseAudio]);
 
   const applyEnemyDamage = useCallback((damage: number, rankForClear: EarTrainingRank | null) => {
     if (damage <= 0 || practiceMode) {
@@ -920,7 +930,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       nextPlayerHp <= 0
       && !shouldTutorialBlockGameOver(nextPlayerHp, Boolean(tutorialUi?.playerInvincible))
     ) {
-      finishGameOver(copy.gameOver);
+      finishGameOver(copy.gameOver, 'lose');
     }
   }, [copy.gameOver, finishGameOver, practiceMode, tutorialNoCombat, tutorialUi?.playerInvincible]);
 

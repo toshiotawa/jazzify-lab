@@ -11,6 +11,7 @@ const mockUpsertTrainingScore = vi.fn();
 const mockFetchMyTrainingSummary = vi.fn();
 const mockIsCoachingGameplayContext = vi.fn(() => false);
 const mockReportCoachingTaskClearIfNeeded = vi.fn();
+const mockReportCoachingTaskAttemptIfNeeded = vi.fn();
 
 vi.mock('@/platform/supabaseTraining', () => ({
   upsertTrainingScore: (...args: unknown[]) => mockUpsertTrainingScore(...args),
@@ -20,6 +21,7 @@ vi.mock('@/platform/supabaseTraining', () => ({
 vi.mock('@/utils/coachingTaskClearBridge', () => ({
   isCoachingGameplayContext: () => mockIsCoachingGameplayContext(),
   reportCoachingTaskClearIfNeeded: (...args: unknown[]) => mockReportCoachingTaskClearIfNeeded(...args),
+  reportCoachingTaskAttemptIfNeeded: (...args: unknown[]) => mockReportCoachingTaskAttemptIfNeeded(...args),
 }));
 
 vi.mock('@/stores/authStore', () => ({
@@ -103,6 +105,134 @@ describe('TrainingResult', () => {
 
     expect(screen.getByText('保存中…')).toBeInTheDocument();
     expect(screen.queryByText('スコアを保存しました')).not.toBeInTheDocument();
+  });
+
+  it('reports condition_failed once without calling clear when coaching goal set is incomplete', async () => {
+    mockIsCoachingGameplayContext.mockReturnValue(true);
+    mockUpsertTrainingScore.mockResolvedValue({
+      bestScore: 5,
+      bestRank: 'B',
+      isNewBest: true,
+    });
+    mockFetchMyTrainingSummary.mockResolvedValue([
+      { trainingId: 'training-1', bestScore: 5, bestRank: 'B', rankPosition: 1 },
+      { trainingId: 'training-2', bestScore: 1, bestRank: 'D', rankPosition: 10 },
+    ]);
+    mockReportCoachingTaskAttemptIfNeeded.mockResolvedValue(true);
+
+    render(
+      <TrainingResult
+        trainingTitle="テストトレーニング"
+        trainingId="training-1"
+        trainingKind="chord"
+        score={5}
+        practiceMode={false}
+        coachingGoalSet={{
+          id: 'goal-set-1',
+          titleJa: '目標1',
+          titleEn: 'Goal 1',
+          orderIndex: 1,
+          items: [
+            { id: 'item-1', trainingId: 'training-1', targetRank: 'B', orderIndex: 1 },
+            { id: 'item-2', trainingId: 'training-2', targetRank: 'A', orderIndex: 2 },
+          ],
+        }}
+        onRetry={vi.fn()}
+        onRanking={vi.fn()}
+        onExit={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(mockReportCoachingTaskAttemptIfNeeded).toHaveBeenCalledTimes(1);
+    });
+    expect(mockReportCoachingTaskAttemptIfNeeded).toHaveBeenCalledWith({
+      outcome: 'condition_failed',
+      taskType: 'training_goal_set',
+      achievedRank: 'F',
+      score: 5,
+      metrics: {
+        goal_set_id: 'goal-set-1',
+        training_id: 'training-1',
+        score: 5,
+        rank: 'F',
+        cleared_count: 1,
+        total_count: 2,
+      },
+    });
+    expect(mockReportCoachingTaskClearIfNeeded).not.toHaveBeenCalled();
+  });
+
+  it('calls only clear RPC and not attempt RPC when coaching goal set is complete', async () => {
+    mockIsCoachingGameplayContext.mockReturnValue(true);
+    mockUpsertTrainingScore.mockResolvedValue({
+      bestScore: 5,
+      bestRank: 'S',
+      isNewBest: true,
+    });
+    mockFetchMyTrainingSummary.mockResolvedValue([
+      { trainingId: 'training-1', bestScore: 5, bestRank: 'S', rankPosition: 1 },
+    ]);
+    mockReportCoachingTaskClearIfNeeded.mockResolvedValue(true);
+
+    render(
+      <TrainingResult
+        trainingTitle="テストトレーニング"
+        trainingId="training-1"
+        trainingKind="chord"
+        score={5}
+        practiceMode={false}
+        coachingGoalSet={{
+          id: 'goal-set-1',
+          titleJa: '目標1',
+          titleEn: 'Goal 1',
+          orderIndex: 1,
+          items: [
+            { id: 'item-1', trainingId: 'training-1', targetRank: 'B', orderIndex: 1 },
+          ],
+        }}
+        onRetry={vi.fn()}
+        onRanking={vi.fn()}
+        onExit={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(mockReportCoachingTaskClearIfNeeded).toHaveBeenCalledWith('S');
+    });
+    expect(mockReportCoachingTaskAttemptIfNeeded).not.toHaveBeenCalled();
+  });
+
+  it('calls neither clear nor attempt RPC in practiceMode', async () => {
+    mockIsCoachingGameplayContext.mockReturnValue(true);
+
+    render(
+      <TrainingResult
+        trainingTitle="テストトレーニング"
+        trainingId="training-1"
+        trainingKind="chord"
+        score={5}
+        practiceMode
+        coachingGoalSet={{
+          id: 'goal-set-1',
+          titleJa: '目標1',
+          titleEn: 'Goal 1',
+          orderIndex: 1,
+          items: [
+            { id: 'item-1', trainingId: 'training-1', targetRank: 'B', orderIndex: 1 },
+          ],
+        }}
+        onRetry={vi.fn()}
+        onRanking={vi.fn()}
+        onExit={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(mockUpsertTrainingScore).not.toHaveBeenCalled();
+    });
+    expect(mockReportCoachingTaskClearIfNeeded).not.toHaveBeenCalled();
+    expect(mockReportCoachingTaskAttemptIfNeeded).not.toHaveBeenCalled();
   });
 
   it('renders weak items sorted list, passes answerLogsPayload, and triggers weak review', async () => {

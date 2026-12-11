@@ -432,25 +432,40 @@ struct TrainingResultView: View {
             saved = true
             let summary = try await SupabaseService.shared.fetchMyTrainingSummary()
             rankPosition = summary.first(where: { $0.trainingId == training.id })?.rankPosition
-            if let coachingGoalClearTarget {
+            if let goalTarget: AssignmentClearTarget = coachingGoalClearTarget ?? coachingGoalTaskId.map({ .coachingTask(taskId: $0) }) {
                 if let goalSet = coachingGoalSet {
                     let summaryById = Dictionary(uniqueKeysWithValues: summary.map { ($0.trainingId, $0) })
-                    if TrainingGoalProgress.compute(goalSet: goalSet, summaryByTrainingId: summaryById).isComplete {
+                    let progress = TrainingGoalProgress.compute(goalSet: goalSet, summaryByTrainingId: summaryById)
+                    if progress.isComplete {
                         _ = try? await SupabaseService.shared.recordAssignmentProgress(
-                            target: coachingGoalClearTarget,
+                            target: goalTarget,
                             rank: "S",
                             clearConditions: nil
                         )
-                    }
-                }
-            } else if let coachingGoalTaskId {
-                if let goalSet = coachingGoalSet {
-                    let summaryById = Dictionary(uniqueKeysWithValues: summary.map { ($0.trainingId, $0) })
-                    if TrainingGoalProgress.compute(goalSet: goalSet, summaryByTrainingId: summaryById).isComplete {
-                        _ = try? await SupabaseService.shared.recordCoachingDayTaskClear(
-                            taskId: coachingGoalTaskId,
-                            rank: "S"
-                        )
+                    } else {
+                        let achievedRank = TrainingRank.scoreToRank(score, kind: training.kind).rawValue
+                        let goalSetId = goalSet.id.uuidString
+                        let trainingId = training.id.uuidString
+                        let capturedScore = score
+                        let clearedCount = progress.cleared
+                        let totalCount = progress.total
+                        Task {
+                            await SupabaseService.shared.recordAssignmentAttempt(
+                                target: goalTarget,
+                                taskType: "training_goal_set",
+                                outcome: .conditionFailed,
+                                achievedRank: achievedRank,
+                                score: capturedScore,
+                                metrics: [
+                                    "goal_set_id": .string(goalSetId),
+                                    "training_id": .string(trainingId),
+                                    "score": .int(capturedScore),
+                                    "rank": .string(achievedRank),
+                                    "cleared_count": .int(clearedCount),
+                                    "total_count": .int(totalCount)
+                                ]
+                            )
+                        }
                     }
                 }
             } else if let lessonSongId = coachingGoalLessonSongId {

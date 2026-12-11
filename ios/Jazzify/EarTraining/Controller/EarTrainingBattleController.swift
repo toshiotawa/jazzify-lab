@@ -531,7 +531,7 @@ final class EarTrainingBattleController: ObservableObject {
                     let next = max(0, self.timeRemaining - 1)
                     self.timeRemaining = next
                     if next <= 0 {
-                        self.finishGameOver(message: self.copy.timeOver)
+                        self.finishGameOver(message: self.copy.timeOver, failureReason: "time_over")
                         return true
                     }
                     return false
@@ -604,7 +604,7 @@ final class EarTrainingBattleController: ObservableObject {
                 phraseFailed: true
             )
             if outcome == .gameOver {
-                self.finishGameOver(message: self.copy.gameOver)
+                self.finishGameOver(message: self.copy.gameOver, failureReason: "lose")
                 return
             }
             self.gameState = .phraseFail
@@ -683,7 +683,7 @@ final class EarTrainingBattleController: ObservableObject {
         }
     }
 
-    private func finishGameOver(message: String) {
+    private func finishGameOver(message: String, failureReason: String? = nil) {
         pendingImpactHandlers.removeAll()
         cancelFailTimer()
         cancelTransitionTimer()
@@ -694,6 +694,22 @@ final class EarTrainingBattleController: ObservableObject {
         audio.stopPhrase()
         statusText = message
         publishSnapshot()
+
+        if let failureReason, !practiceMode, let lessonContext, !progressSaveStarted {
+            progressSaveStarted = true
+            let mode = stage.mode?.rawValue ?? "phrase"
+            Task { [supabase, lessonContext, mode] in
+                await supabase.recordAssignmentAttempt(
+                    target: lessonContext.target,
+                    taskType: "ear_training",
+                    outcome: .gameOver,
+                    metrics: [
+                        "mode": .string(mode),
+                        "result": .string(failureReason)
+                    ]
+                )
+            }
+        }
     }
 
     // MARK: - Audio time observer

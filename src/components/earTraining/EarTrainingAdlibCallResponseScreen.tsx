@@ -139,6 +139,8 @@ import {
   type DialogueScheduleHandle,
 } from '@/components/earTraining/tutorial/scheduleTimedDialogueLines';
 
+import type { EarTrainingStageFailurePayload } from '@/utils/coachingTaskClearBridge';
+
 interface EarTrainingLessonContext {
   lessonId: string;
   lessonSongId: string;
@@ -151,6 +153,7 @@ interface EarTrainingAdlibCallResponseScreenProps {
   lessonContext: EarTrainingLessonContext | null;
   initialPracticeMode: boolean;
   onLessonStageClear: (lessonRank: 'S' | 'A' | 'B' | 'C') => Promise<void>;
+  onLessonStageFail?: (payload: EarTrainingStageFailurePayload) => void;
   onBack: () => void;
   onPracticeModeRestartFromSettings?: (nextPracticeMode: boolean) => void;
   tutorial?: EarTrainingTutorialAdlibCallResponseConfig & {
@@ -226,6 +229,7 @@ const EarTrainingAdlibCallResponseScreen: React.FC<EarTrainingAdlibCallResponseS
   lessonContext,
   initialPracticeMode,
   onLessonStageClear,
+  onLessonStageFail,
   onBack,
   onPracticeModeRestartFromSettings,
   tutorial,
@@ -736,14 +740,21 @@ const EarTrainingAdlibCallResponseScreen: React.FC<EarTrainingAdlibCallResponseS
     triggerFeedback,
   ]);
 
-  const finishGameOver = useCallback((message: string) => {
+  const finishGameOver = useCallback((message: string, failureReason?: 'lose' | 'time_over') => {
     pendingImpactHandlersRef.current.clear();
     clearScheduledTimers();
     gameStateRef.current = 'gameOver';
     stopPhraseAudio();
     setGameState('gameOver');
     setStatusText(message);
-  }, [clearScheduledTimers, stopPhraseAudio]);
+    if (failureReason && !practiceMode && lessonContext && !progressSaveStartedRef.current) {
+      progressSaveStartedRef.current = true;
+      onLessonStageFail?.({
+        outcome: 'game_over',
+        metrics: { result: failureReason },
+      });
+    }
+  }, [clearScheduledTimers, lessonContext, onLessonStageFail, practiceMode, stopPhraseAudio]);
 
   const applyEnemyDamage = useCallback((damage: number, rankForClear: EarTrainingRank | null) => {
     if (damage <= 0 || practiceMode) {
@@ -772,7 +783,7 @@ const EarTrainingAdlibCallResponseScreen: React.FC<EarTrainingAdlibCallResponseS
       nextPlayerHp <= 0
       && !shouldTutorialBlockGameOver(nextPlayerHp, Boolean(tutorialUi?.playerInvincible))
     ) {
-      finishGameOver(copy.gameOver);
+      finishGameOver(copy.gameOver, 'lose');
     }
   }, [copy.gameOver, finishGameOver, practiceMode, tutorialNoCombat, tutorialUi?.playerInvincible]);
 

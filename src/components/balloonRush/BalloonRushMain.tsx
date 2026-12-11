@@ -18,6 +18,7 @@ import { getAppRouteSearchParams } from '@/utils/appPaths';
 import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
 import {
   exitGameplayToCoachingOr,
+  reportCoachingTaskAttemptIfNeeded,
   reportCoachingTaskClearIfNeeded,
 } from '@/utils/coachingTaskClearBridge';
 import type { BalloonRushResolvedStage } from '@/utils/balloonRushStageDefinitions';
@@ -248,6 +249,26 @@ const BalloonRushMain: React.FC = () => {
     }
   }, [lessonContext]);
 
+  const handleLessonFail = useCallback(
+    (detail: {
+      readonly elapsedSec: number;
+      readonly enemiesDefeated: number;
+      readonly playerHp: number;
+    }): void => {
+      void reportCoachingTaskAttemptIfNeeded({
+        outcome: 'game_over',
+        taskType: 'balloon_rush',
+        score: detail.enemiesDefeated,
+        metrics: {
+          elapsed_sec: detail.elapsedSec,
+          enemies_defeated: detail.enemiesDefeated,
+          player_hp: detail.playerHp,
+        },
+      });
+    },
+    [],
+  );
+
   useEffect(() => {
     if (!lessonContext || !profile?.id || screen !== 'game' || loading || error !== null) {
       return;
@@ -355,6 +376,7 @@ const BalloonRushMain: React.FC = () => {
         lessonRandomChordOverrides={lessonRandomChordOverrides}
         lessonProductionHintOverrides={lessonProductionHintOverrides}
         onLessonClear={handleLessonClear}
+        onLessonFail={handleLessonFail}
         onBack={handleBack}
       />
       <OrientationLandscapePrompt isEnglishCopy={isEnglishCopy} />

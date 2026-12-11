@@ -413,6 +413,11 @@ interface SurvivalGameScreenProps {
   character?: SurvivalCharacter;
   stageDefinition?: import('./SurvivalStageDefinitions').StageDefinition;
   onLessonStageClear?: () => void;
+  onLessonStageFail?: (detail: {
+    readonly elapsedSec: number;
+    readonly enemiesDefeated: number;
+    readonly playerHp: number;
+  }) => void;
   onMissionStageClear?: () => void;
   isLessonMode?: boolean;
   hintMode?: boolean;
@@ -476,6 +481,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
   character,
   stageDefinition,
   onLessonStageClear,
+  onLessonStageFail,
   onMissionStageClear,
   isLessonMode = false,
   hintMode = false,
@@ -1418,6 +1424,8 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
   }, []);
 
   // result 表示時のクリア / ゲームオーバー SE を単一経路から 1 回だけ再生
+  const onLessonStageFailRef = useRef(onLessonStageFail);
+  onLessonStageFailRef.current = onLessonStageFail;
   const resultSoundPlayedRef = useRef<'clear' | 'gameover' | null>(null);
   useEffect(() => {
     if (!result) {
@@ -1439,9 +1447,16 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
       return;
     }
     resultSoundPlayedRef.current = 'gameover';
+    if (!hintMode && !scenarioOverridesRef.current.disableResultScreen) {
+      onLessonStageFailRef.current?.({
+        elapsedSec: Math.floor(result.survivalTime),
+        enemiesDefeated: result.enemiesDefeated,
+        playerHp: result.playerStats.hp,
+      });
+    }
     stopAllSurvivalBackgroundMusic();
     try { FantasySoundManager.playGameOverJingle(); } catch { /* noop */ }
-  }, [result, stopAllSurvivalBackgroundMusic]);
+  }, [hintMode, result, stopAllSurvivalBackgroundMusic]);
   
   // MIDIコントローラー初期化（ファンタジーモードと同様の挙動）
   useEffect(() => {

@@ -17,6 +17,7 @@ final class BalloonRushGameSession: SurvivalPlaySession {
     private let locale: AppLocale
     private let onExit: () -> Void
     private let supabase = SupabaseService.shared
+    private var attemptSubmitGuard = CoachingAttemptSubmitGuard()
     private var displayLink: CADisplayLink?
     private var lastFrameTime: TimeInterval = 0
     private var uiForward: AnyCancellable?
@@ -133,6 +134,7 @@ final class BalloonRushGameSession: SurvivalPlaySession {
         }
         audioController.stop()
         input.clear()
+        attemptSubmitGuard.reset()
         gameLoop.resetForSameStage(hintMode: hintMode)
         syncViewModel()
         viewModel.prepareForSceneRestart()
@@ -177,6 +179,12 @@ final class BalloonRushGameSession: SurvivalPlaySession {
                 audioController.playEffect(.stageClear)
             case .failed:
                 audioController.playEffect(.stageGameOver)
+                if !hintMode, let ctx = lessonContext, attemptSubmitGuard.tryClaim() {
+                    let elapsedSec = Int(gameLoop.elapsedSeconds.rounded(.down))
+                    let popped = gameLoop.poppedCount
+                    let hp = gameLoop.player.hp
+                    submitLessonFailure(ctx, elapsedSec: elapsedSec, popped: popped, hp: hp)
+                }
             case .playing:
                 break
             }
@@ -214,6 +222,27 @@ final class BalloonRushGameSession: SurvivalPlaySession {
                     self.viewModel.endSupabaseClearReport(error: error.localizedDescription)
                 }
             }
+        }
+    }
+
+    private func submitLessonFailure(
+        _ ctx: BalloonRushLessonContext,
+        elapsedSec: Int,
+        popped: Int,
+        hp: Int
+    ) {
+        Task { [supabase] in
+            await supabase.recordAssignmentAttempt(
+                target: ctx.target,
+                taskType: "balloon_rush",
+                outcome: .gameOver,
+                score: popped,
+                metrics: [
+                    "elapsed_sec": .int(elapsedSec),
+                    "enemies_defeated": .int(popped),
+                    "player_hp": .int(hp)
+                ]
+            )
         }
     }
 }

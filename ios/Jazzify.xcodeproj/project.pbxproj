@@ -408,6 +408,8 @@
 		C0A100210000000000000021 /* CoachingTaskLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A100200000000000000020 /* CoachingTaskLaunchTests.swift */; };
 		C0A100230000000000000023 /* CoachingBlockScheduleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A100220000000000000022 /* CoachingBlockScheduleView.swift */; };
 		C0A100250000000000000025 /* CoachingInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A100240000000000000024 /* CoachingInfoView.swift */; };
+		C0A100270000000000000027 /* CoachingTaskAttempt.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A100260000000000000026 /* CoachingTaskAttempt.swift */; };
+		C0A100290000000000000029 /* CoachingTaskAttemptTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A100280000000000000028 /* CoachingTaskAttemptTests.swift */; };
 		C0FFEE0123456789ABCD0002 /* PolyPitchPleaseSensitivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE0123456789ABCD0001 /* PolyPitchPleaseSensitivity.swift */; };
 		C0FFEE0123456789ABCD0004 /* PolyPitchPleaseSensitivityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE0123456789ABCD0003 /* PolyPitchPleaseSensitivityTests.swift */; };
 		C2066F3C674DE5E97A286AE5 /* SurvivalStageConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69CB855F4C23E91D831AFA2B /* SurvivalStageConfig.swift */; };
@@ -947,6 +949,8 @@
 		C0A100200000000000000020 /* CoachingTaskLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingTaskLaunchTests.swift; sourceTree = "<group>"; };
 		C0A100220000000000000022 /* CoachingBlockScheduleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingBlockScheduleView.swift; sourceTree = "<group>"; };
 		C0A100240000000000000024 /* CoachingInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingInfoView.swift; sourceTree = "<group>"; };
+		C0A100260000000000000026 /* CoachingTaskAttempt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingTaskAttempt.swift; sourceTree = "<group>"; };
+		C0A100280000000000000028 /* CoachingTaskAttemptTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingTaskAttemptTests.swift; sourceTree = "<group>"; };
 		C0FFEE0123456789ABCD0001 /* PolyPitchPleaseSensitivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PolyPitchPleaseSensitivity.swift; sourceTree = "<group>"; };
 		C0FFEE0123456789ABCD0003 /* PolyPitchPleaseSensitivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PolyPitchPleaseSensitivityTests.swift; sourceTree = "<group>"; };
 		C19CE4C88C2E79AE483C7398 /* EarTrainingAdlibCallResponseTargetsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingAdlibCallResponseTargetsTests.swift; sourceTree = "<group>"; };
@@ -1605,6 +1609,7 @@
 				D0F641C3E5097241D3F81904 /* CoachingAccessTests.swift */,
 				C0A100140000000000000014 /* CoachingProgressionTests.swift */,
 				C0A100200000000000000020 /* CoachingTaskLaunchTests.swift */,
+				C0A100280000000000000028 /* CoachingTaskAttemptTests.swift */,
 				E758BD476D51D3A10AD7B7A2 /* LessonNavigationHelpersTests.swift */,
 				CE26F8B55B5CAE2C0F475CD9 /* NotationInstrumentCatalogTests.swift */,
 				DA1F0878B82656E43D73E126 /* PianoKeyboardDisplayRangeTests.swift */,
@@ -1990,6 +1995,7 @@
 			children = (
 				C0A100060000000000000006 /* CoachingProgression.swift */,
 				C0A100080000000000000008 /* CoachingTaskLaunch.swift */,
+				C0A100260000000000000026 /* CoachingTaskAttempt.swift */,
 				C0A1001E000000000000001E /* CoachingNativeTaskLauncher.swift */,
 				C0A1000A000000000000000A /* CoachingRootView.swift */,
 				C0A100240000000000000024 /* CoachingInfoView.swift */,
@@ -2525,6 +2531,7 @@
 				D0F641C3E5097241D3F81905 /* CoachingAccessTests.swift in Sources */,
 				C0A100150000000000000015 /* CoachingProgressionTests.swift in Sources */,
 				C0A100210000000000000021 /* CoachingTaskLaunchTests.swift in Sources */,
+				C0A100290000000000000029 /* CoachingTaskAttemptTests.swift in Sources */,
 				EC8D245E66D2CA889D49A103 /* LessonNavigationHelpersTests.swift in Sources */,
 				1E5323AD0C0AB8AD0235720D /* NotationInstrumentCatalogTests.swift in Sources */,
 				FC63B0AAE8812BA34265A56B /* PianoKeyboardDisplayRangeTests.swift in Sources */,
@@ -2838,6 +2845,7 @@
 				C0A1001D000000000000001D /* AssignmentStageLoader.swift in Sources */,
 				C0A100070000000000000007 /* CoachingProgression.swift in Sources */,
 				C0A100090000000000000009 /* CoachingTaskLaunch.swift in Sources */,
+				C0A100270000000000000027 /* CoachingTaskAttempt.swift in Sources */,
 				C0A1001F000000000000001F /* CoachingNativeTaskLauncher.swift in Sources */,
 				C0A1000B000000000000000B /* CoachingRootView.swift in Sources */,
 				C0A100250000000000000025 /* CoachingInfoView.swift in Sources */,
