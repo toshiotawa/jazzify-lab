@@ -1314,6 +1314,7 @@ private struct SurvivalCodeRunGameContent: View {
     @State private var showSettings = false
     @State private var showResult = false
     @State private var submittedClear = false
+    @State private var attemptSubmitGuard = CoachingAttemptSubmitGuard()
     @State private var midiSubscriptionHolder = MIDISubscriptionHolder()
     @State private var audioStartupTask: Task<Void, Never>?
     @State private var mapLoadTask: Task<Void, Never>?
@@ -2234,7 +2235,11 @@ private struct SurvivalCodeRunGameContent: View {
         status = next
         showResult = true
         audio.playEffect(next == .clear ? .stageClear : .stageGameOver)
-        if next == .clear { submitClearIfNeeded() }
+        if next == .clear {
+            submitClearIfNeeded()
+        } else {
+            submitFailureAttemptIfNeeded(status: next)
+        }
     }
 
     private func resetRun() {
@@ -2248,6 +2253,7 @@ private struct SurvivalCodeRunGameContent: View {
         status = .playing
         showResult = false
         submittedClear = false
+        attemptSubmitGuard.reset()
         currentChordIndex = 0
         inputX = autoRun ? 1 : 0
         completedPitchClasses.removeAll()
@@ -2355,6 +2361,31 @@ private struct SurvivalCodeRunGameContent: View {
             } catch {
                 /* Result UI remains available even if reporting fails. */
             }
+        }
+    }
+
+    private func submitFailureAttemptIfNeeded(status nextStatus: SurvivalCodeRunNativeStatus) {
+        guard !hintMode, let lessonContext, attemptSubmitGuard.tryClaim() else { return }
+        let elapsedSec = Int(elapsed.rounded(.down))
+        let hp = player.hp
+        let statusLabel: String
+        switch nextStatus {
+        case .playing: statusLabel = "playing"
+        case .clear: statusLabel = "clear"
+        case .failed: statusLabel = "failed"
+        }
+        Task {
+            await SupabaseService.shared.recordAssignmentAttempt(
+                target: lessonContext.target,
+                taskType: "survival",
+                outcome: .gameOver,
+                metrics: [
+                    "elapsed_sec": .int(elapsedSec),
+                    "player_hp": .int(hp),
+                    "play_mode": .string("code_run"),
+                    "status": .string(statusLabel)
+                ]
+            )
         }
     }
 

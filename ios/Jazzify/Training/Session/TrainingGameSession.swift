@@ -361,14 +361,32 @@ final class TrainingGameSession: ObservableObject {
         guard !practiceMode, let lessonContext else { return }
         let requiredRank = TrainingRank.parseLetterRank(lessonContext.clearConditions?.rank ?? "C")
         let score = runtime.score
-        guard TrainingRank.meetsRequirement(score: score, requiredRank: requiredRank, kind: training.kind) else { return }
         let rank = TrainingRank.scoreToRank(score, kind: training.kind).rawValue
-        Task {
-            try? await SupabaseService.shared.recordAssignmentProgress(
-                target: lessonContext.target,
-                rank: rank,
-                clearConditions: lessonContext.clearConditions
-            )
+        if TrainingRank.meetsRequirement(score: score, requiredRank: requiredRank, kind: training.kind) {
+            Task {
+                try? await SupabaseService.shared.recordAssignmentProgress(
+                    target: lessonContext.target,
+                    rank: rank,
+                    clearConditions: lessonContext.clearConditions
+                )
+            }
+        } else {
+            let trainingId = training.id.uuidString
+            Task {
+                await SupabaseService.shared.recordAssignmentAttempt(
+                    target: lessonContext.target,
+                    taskType: "training",
+                    outcome: .conditionFailed,
+                    achievedRank: rank,
+                    score: score,
+                    metrics: [
+                        "training_id": .string(trainingId),
+                        "score": .int(score),
+                        "rank": .string(rank),
+                        "required_rank": .string(requiredRank.rawValue)
+                    ]
+                )
+            }
         }
     }
 

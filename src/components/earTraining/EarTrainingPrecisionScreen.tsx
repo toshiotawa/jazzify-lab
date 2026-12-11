@@ -145,6 +145,10 @@ import {
 } from '@/utils/earTrainingPrecisionAutoPlay';
 import { coachingRankMeetsTarget } from '@/utils/coachingTaskLaunch';
 import {
+  isCoachingGameplayContext,
+  type EarTrainingStageFailurePayload,
+} from '@/utils/coachingTaskClearBridge';
+import {
   buildLoopWindowNotes,
   globalToLoopPosition,
   loopCycleWindowSize,
@@ -174,6 +178,7 @@ interface EarTrainingPrecisionScreenProps {
   initialPracticeMode: boolean;
   initialRunMode?: PrecisionRunMode;
   onLessonStageClear: (lessonRank: 'S' | 'A' | 'B' | 'C') => Promise<void>;
+  onLessonStageFail?: (payload: EarTrainingStageFailurePayload) => void;
   onBack: () => void;
   onPracticeModeRestartFromSettings?: (nextPracticeMode: boolean) => void;
   onRunModeRestartFromSettings?: (nextRunMode: PrecisionRunMode) => void;
@@ -213,6 +218,7 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
   initialPracticeMode,
   initialRunMode,
   onLessonStageClear,
+  onLessonStageFail,
   onBack,
   onPracticeModeRestartFromSettings,
   onRunModeRestartFromSettings,
@@ -831,7 +837,7 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
     if (typeof raw === 'string' && raw.trim()) {
       return raw.trim().toUpperCase();
     }
-    return null;
+    return isCoachingGameplayContext() ? 'B' : null;
   }, [lessonContext?.clearConditions?.rank]);
 
   const finishStageClear = useCallback(async (rank: PrecisionLessonRank, goodRate: number) => {
@@ -841,16 +847,29 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
     if (
       practiceMode ||
       !lessonContext ||
-      progressSaveStartedRef.current ||
-      !isPrecisionClearRank(rank) ||
-      !coachingRankMeetsTarget(rank, requiredLessonRank)
+      progressSaveStartedRef.current
     ) {
+      return;
+    }
+    if (!isPrecisionClearRank(rank) || !coachingRankMeetsTarget(rank, requiredLessonRank)) {
+      progressSaveStartedRef.current = true;
+      onLessonStageFail?.({
+        outcome: 'condition_failed',
+        achievedRank: rank,
+        score: Math.round(goodRate * 100),
+        metrics: {
+          result: 'rank_not_met',
+          good_rate: Math.round(goodRate * 100),
+          rank,
+          required_rank: requiredLessonRank,
+        },
+      });
       return;
     }
     progressSaveStartedRef.current = true;
     await onLessonStageClear(mapPrecisionRankToLessonRank(rank));
     setProgressSaved(true);
-  }, [lessonContext, onLessonStageClear, practiceMode, requiredLessonRank]);
+  }, [lessonContext, onLessonStageClear, onLessonStageFail, practiceMode, requiredLessonRank]);
 
   const tryFinishPhraseOnAudioEnded = useCallback((): void => {
     const phraseTimeSec = phrasePlayerRef.current?.getPhraseTimelineSec() ?? null;

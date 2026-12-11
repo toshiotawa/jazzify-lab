@@ -87,6 +87,7 @@ import {
   pickPhrasePairDisplayPattern,
 } from '@/utils/earTrainingPhrasePairStaff';
 
+import type { EarTrainingStageFailurePayload } from '@/utils/coachingTaskClearBridge';
 interface EarTrainingLessonContext {
   lessonId: string;
   lessonSongId: string;
@@ -99,6 +100,7 @@ interface EarTrainingPhrasePairAdlibScreenProps {
   lessonContext: EarTrainingLessonContext | null;
   initialPracticeMode: boolean;
   onLessonStageClear: (lessonRank: 'S' | 'A' | 'B' | 'C') => Promise<void>;
+  onLessonStageFail?: (payload: EarTrainingStageFailurePayload) => void;
   onBack: () => void;
   onPracticeModeRestartFromSettings?: (nextPracticeMode: boolean) => void;
   tutorial?: EarTrainingTutorialPhrasePairAdlibConfig & { onSceneComplete: () => void };
@@ -137,6 +139,7 @@ const EarTrainingPhrasePairAdlibScreen: React.FC<EarTrainingPhrasePairAdlibScree
   lessonContext,
   initialPracticeMode,
   onLessonStageClear,
+  onLessonStageFail,
   onBack,
   onPracticeModeRestartFromSettings,
   tutorial,
@@ -462,14 +465,21 @@ const EarTrainingPhrasePairAdlibScreen: React.FC<EarTrainingPhrasePairAdlibScree
     triggerFeedback,
   ]);
 
-  const finishGameOver = useCallback((message: string) => {
+  const finishGameOver = useCallback((message: string, failureReason?: 'lose' | 'time_over') => {
     pendingImpactHandlersRef.current.clear();
     clearTimeLimitTimer();
     gameStateRef.current = 'gameOver';
     stopPhraseAudio();
     setGameState('gameOver');
     setStatusText(message);
-  }, [clearTimeLimitTimer, stopPhraseAudio]);
+    if (failureReason && !practiceMode && lessonContext && !progressSaveStartedRef.current) {
+      progressSaveStartedRef.current = true;
+      onLessonStageFail?.({
+        outcome: 'game_over',
+        metrics: { result: failureReason },
+      });
+    }
+  }, [clearTimeLimitTimer, lessonContext, onLessonStageFail, practiceMode, stopPhraseAudio]);
 
   const startTimeLimit = useCallback(() => {
     clearTimeLimitTimer();
@@ -478,7 +488,7 @@ const EarTrainingPhrasePairAdlibScreen: React.FC<EarTrainingPhrasePairAdlibScree
       setTimeRemaining(prev => {
         const next = Math.max(0, prev - 1);
         if (next <= 0) {
-          finishGameOver(copy.timeOver);
+          finishGameOver(copy.timeOver, 'time_over');
         }
         return next;
       });

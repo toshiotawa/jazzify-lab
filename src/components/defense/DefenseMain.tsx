@@ -28,6 +28,7 @@ import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
 import {
   exitGameplayToCoachingOr,
+  reportCoachingTaskAttemptIfNeeded,
   reportCoachingTaskClearIfNeeded,
 } from '@/utils/coachingTaskClearBridge';
 import { markAudioUserInteraction } from '@/utils/MidiController';
@@ -199,6 +200,28 @@ const DefenseMain: React.FC = () => {
     })();
   }, [lessonContext]);
 
+  const handleLessonGameOver = useCallback(
+    (detail: {
+      readonly surviveSec: number;
+      readonly enemiesDefeated: number;
+      readonly targetEnemies: number;
+      readonly playerHp: number;
+    }) => {
+      void reportCoachingTaskAttemptIfNeeded({
+        outcome: 'game_over',
+        taskType: 'defense',
+        score: detail.enemiesDefeated,
+        metrics: {
+          survive_sec: detail.surviveSec,
+          enemies_defeated: detail.enemiesDefeated,
+          target_enemies: detail.targetEnemies,
+          player_hp: detail.playerHp,
+        },
+      });
+    },
+    [],
+  );
+
   if (session && loaded) {
     return (
       <DefenseGameScreen
@@ -209,6 +232,7 @@ const DefenseMain: React.FC = () => {
         onRetry={handleRetry}
         onApplyPracticeModeAndRestart={startSession}
         onClear={handleLessonClear}
+        onGameOver={handleLessonGameOver}
         onResultBack={handleBackToLesson}
         resultBackLabel={isEnglishCopy ? 'Back to quest' : 'クエストに戻る'}
         useCallResponseTierRecording

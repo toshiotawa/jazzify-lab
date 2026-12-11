@@ -2,8 +2,12 @@ import {
   advanceCoachingReviewItem,
   recordCoachingDayTaskClear,
   recordCoachingSlideEmbeddedTaskClear,
+  recordCoachingTaskAttempt,
   type CoachingCompletionStatus,
+  type CoachingTaskAttemptOutcome,
+  type RecordCoachingTaskAttemptParams,
 } from '@/platform/supabaseCoachingHub';
+import { log } from '@/utils/logger';
 import { getAppRouteSearchParams } from '@/utils/appPaths';
 import {
   coachingReturnHash,
@@ -123,6 +127,99 @@ export const reportCoachingTaskClearIfNeeded = async (rank: string): Promise<boo
     });
   }
   return true;
+};
+
+export interface CoachingTaskAttemptInput {
+  readonly outcome: CoachingTaskAttemptOutcome;
+  readonly taskType: string;
+  readonly achievedRank?: string | null;
+  readonly score?: number | null;
+  readonly metrics?: Record<string, unknown>;
+}
+
+export interface EarTrainingStageFailurePayload {
+  readonly outcome: 'game_over' | 'condition_failed';
+  readonly achievedRank?: string | null;
+  readonly score?: number | null;
+  readonly metrics?: Record<string, unknown>;
+}
+
+export const resolveCoachingTaskAttemptParams = (
+  search: string,
+  hash: string,
+  input: CoachingTaskAttemptInput,
+): RecordCoachingTaskAttemptParams | null => {
+  const normalizedScore =
+    typeof input.score === 'number' && Number.isFinite(input.score)
+      ? Math.round(input.score)
+      : null;
+  const base = {
+    taskType: input.taskType,
+    outcome: input.outcome,
+    achievedRank: input.achievedRank ?? null,
+    score: normalizedScore,
+    metrics: input.metrics ?? {},
+  };
+
+  const review = resolveCoachingReviewReturn(search, hash);
+  if (review) {
+    return {
+      ...base,
+      scope: 'review_item',
+      cycleId: review.cycleId,
+      reviewItemKey: review.itemKey,
+    };
+  }
+
+  const embedded = resolveCoachingSlideEmbeddedReturn(search, hash);
+  if (embedded) {
+    return {
+      ...base,
+      scope: 'slide_embedded',
+      slideId: embedded.slideId,
+      blockId: embedded.blockId,
+      coachingTaskId: embedded.coachingTaskId ?? null,
+    };
+  }
+
+  const taskId = isCoachingTaskReturn(search, hash);
+  if (taskId) {
+    return {
+      ...base,
+      scope: 'day_task',
+      coachingTaskId: taskId,
+    };
+  }
+
+  return null;
+};
+
+export const reportCoachingTaskAttemptIfNeeded = async (
+  input: CoachingTaskAttemptInput,
+): Promise<boolean> => {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  const params = resolveCoachingTaskAttemptParams(
+    window.location.search,
+    window.location.hash,
+    input,
+  );
+  if (!params) {
+    return false;
+  }
+  try {
+    await recordCoachingTaskAttempt(params);
+    return true;
+  } catch (error) {
+    log.warn('Failed to record coaching task attempt', {
+      scope: params.scope,
+      taskType: params.taskType,
+      outcome: params.outcome,
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return false;
+  }
 };
 
 const navigateAfterCoachingTaskClear = (): void => {

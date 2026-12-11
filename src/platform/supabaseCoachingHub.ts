@@ -714,6 +714,56 @@ export const recordCoachingDayTaskClear = async (
   return parsed;
 };
 
+type CoachingTaskAttemptScope = 'day_task' | 'slide_embedded' | 'review_item';
+
+export type CoachingTaskAttemptOutcome =
+  | 'cleared'
+  | 'condition_failed'
+  | 'game_over'
+  | 'abandoned';
+
+export interface RecordCoachingTaskAttemptParams {
+  readonly scope: CoachingTaskAttemptScope;
+  readonly coachingTaskId?: string | null;
+  readonly slideId?: string | null;
+  readonly blockId?: string | null;
+  readonly cycleId?: string | null;
+  readonly reviewItemKey?: string | null;
+  readonly taskType?: CoachingDayTaskType | string | null;
+  readonly outcome: CoachingTaskAttemptOutcome;
+  readonly achievedRank?: string | null;
+  readonly score?: number | null;
+  readonly metrics?: Record<string, unknown>;
+}
+
+export const recordCoachingTaskAttempt = async (
+  params: RecordCoachingTaskAttemptParams,
+): Promise<{ ok: boolean; attempt_id?: string }> => {
+  const { data, error } = await getSupabaseClient().rpc('record_coaching_task_attempt', {
+    p_scope: params.scope,
+    p_coaching_task_id: params.coachingTaskId ?? null,
+    p_slide_id: params.slideId ?? null,
+    p_block_id: params.blockId ?? null,
+    p_cycle_id: params.cycleId ?? null,
+    p_review_item_key: params.reviewItemKey ?? null,
+    p_task_type: params.taskType ?? null,
+    p_outcome: params.outcome,
+    p_achieved_rank: params.achievedRank ?? null,
+    p_score: params.score ?? null,
+    p_metrics: params.metrics ?? {},
+  });
+  if (error) {
+    throw new Error(error.message);
+  }
+  if (!isPlainRecord(data)) {
+    return { ok: true };
+  }
+  return {
+    ok: data.ok !== false,
+    attempt_id: typeof data.attempt_id === 'string' ? data.attempt_id : undefined,
+  };
+};
+
 export const skipCoachingDayTask = async (
   taskId: string,
 ): Promise<CoachingDayTaskActionResult> => {
