@@ -31,6 +31,8 @@ struct TrainingListView: View {
     @State private var isLaunchingGame = false
     @State private var reviewQueue = TrainingReviewQueue()
     @State private var activeReviewSessionId: UUID?
+    @State private var loadedReviewUserId: UUID?
+    @State private var hasLoadedReviewQueue = false
 
     init(
         forcedTrainingId: UUID? = nil,
@@ -72,7 +74,7 @@ struct TrainingListView: View {
     }
 
     private var showsLaunchOverlay: Bool {
-        isLaunchingGame || (isLessonTrainingLaunch && isLoading && forcedTrainingId != nil)
+        (isLaunchingGame && playSession == nil) || (isLessonTrainingLaunch && isLoading && forcedTrainingId != nil)
     }
 
     var body: some View {
@@ -263,7 +265,7 @@ struct TrainingListView: View {
             }
         }
         .onChange(of: appState.isPremium) { _ in
-            if !isLoading && !categories.isEmpty {
+            if !categories.isEmpty {
                 syncReviewQueueAfterReload()
             }
         }
@@ -519,15 +521,23 @@ struct TrainingListView: View {
 
     private func syncReviewQueueAfterReload() {
         guard !isLessonLaunch else { return }
+        let userId = reviewUserId
         let eligibleIds = TrainingReviewQueue.eligibleTrainingIds(
             categories: categories,
             summaryById: summaryById,
             isPremium: appState.isPremium
         )
-        var nextQueue = TrainingReviewStore.shared.load(userId: reviewUserId)
+        var nextQueue: TrainingReviewQueue
+        if hasLoadedReviewQueue && loadedReviewUserId == userId {
+            nextQueue = reviewQueue
+        } else {
+            nextQueue = TrainingReviewStore.shared.load(userId: userId)
+        }
         nextQueue.reconcile(eligibleIds: eligibleIds)
         reviewQueue = nextQueue
-        TrainingReviewStore.shared.save(nextQueue, userId: reviewUserId)
+        loadedReviewUserId = userId
+        hasLoadedReviewQueue = true
+        TrainingReviewStore.shared.save(nextQueue, userId: userId)
     }
 
     private func playReviewItem() {
@@ -594,19 +604,19 @@ struct TrainingListView: View {
         do {
             async let catalog = SupabaseService.shared.fetchTrainingCatalog()
             async let summary = SupabaseService.shared.fetchMyTrainingSummary()
-            let loadedCategories = try await catalog
-            categories = loadedCategories
+            let (loadedCategories, loadedSummary) = try await (catalog, summary)
             var nextTrainingById: [UUID: TrainingRow] = [:]
             for category in loadedCategories {
                 for training in category.trainings {
                     nextTrainingById[training.id] = training
                 }
             }
-            trainingById = nextTrainingById
             var nextSummaryById: [UUID: TrainingScoreSummary] = [:]
-            for row in try await summary {
+            for row in loadedSummary {
                 nextSummaryById[row.trainingId] = row
             }
+            categories = loadedCategories
+            trainingById = nextTrainingById
             summaryById = nextSummaryById
             syncReviewQueueAfterReload()
             await launchForcedTrainingIfNeeded()

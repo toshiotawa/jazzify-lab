@@ -27,7 +27,9 @@ struct TrainingReviewCardView: View {
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .layoutPriority(1)
+                                #if DEBUG
                                 .accessibilityIdentifier("qa.trainingReviewTitle")
+                                #endif
                             if let categoryTitle, !categoryTitle.isEmpty {
                                 Text(categoryTitle)
                                     .font(.caption2)
@@ -56,7 +58,9 @@ struct TrainingReviewCardView: View {
                         }
                         .buttonStyle(.borderedProminent)
                         .tint(Color(hex: "7c3aed"))
+                        #if DEBUG
                         .accessibilityIdentifier("qa.trainingReviewPlay")
+                        #endif
 
                         Button(
                             locale == .ja ? "スキップ" : "Skip",
@@ -64,7 +68,9 @@ struct TrainingReviewCardView: View {
                         )
                         .buttonStyle(.bordered)
                         .font(.subheadline)
+                        #if DEBUG
                         .accessibilityIdentifier("qa.trainingReviewSkip")
+                        #endif
                     }
                 }
                 .padding(12)
@@ -94,7 +100,8 @@ struct TrainingReviewCardView: View {
                 .stroke(Color(hex: "a78bfa").opacity(0.5), lineWidth: 1)
         )
         .padding(.horizontal)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("qa.trainingReviewCard")
+        #if DEBUG
+        .qaAccessibilityContainer("qa.trainingReviewCard")
+        #endif
     }
 }

@@ -97,7 +97,7 @@ final class TrainingReviewUITests: XCTestCase {
         playButton.tap()
 
         _ = waitForState(app, description: "training playing after review play") {
-            $0["phase"] == "playing"
+            $0["phase"] == "playing" && $0["audioPlaying"] == "true"
         }
         let keyboard = app.otherElements["qa.pianoKeyboard"]
         XCTAssertTrue(keyboard.waitForExistence(timeout: 6), "Training game keyboard should appear while playing")
@@ -138,7 +138,7 @@ final class TrainingReviewUITests: XCTestCase {
         playButton.tap()
 
         _ = waitForState(app, description: "training playing before mid-run quit") {
-            $0["phase"] == "playing"
+            $0["phase"] == "playing" && $0["audioPlaying"] == "true"
         }
         let hudExitButton = app.buttons["終了"]
         XCTAssertTrue(hudExitButton.waitForExistence(timeout: 6))
