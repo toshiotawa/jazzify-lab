@@ -36,6 +36,9 @@ struct DefenseHudState: Equatable {
     var result: DefenseGameResult
     var endlessMode: Bool
     var awaitingEndlessChoice: Bool
+    /// 苦手復習中のみ非 nil。残りフレーズ数 / 全体数。
+    var weakReviewRemaining: Int? = nil
+    var weakReviewTotal: Int? = nil
 }
 
 @MainActor
@@ -117,6 +120,22 @@ final class DefenseGameSession: ObservableObject {
     private var countdownTask: Task<Void, Never>?
     private var lastVoiceAcceptedAtMs: Double?
     private let midiSubscriptionHolder = MIDISubscriptionHolder()
+    private let locale: AppLocale
+
+    // MARK: 苦手フレーズ復習（PR5）
+    @Published private(set) var isWeakReview = false
+    @Published private(set) var weakReviewCompleted = false
+    @Published private(set) var weakPhrases: [DefenseWeakPhraseItem] = []
+    private(set) var activeWeakReviewQueue: DefenseWeakReviewQueue?
+    private var weakReviewCursor = 0
+    /// 本編（練習・チュートリアル・復習以外）のフレーズ周回ログ。イベント駆動でのみ追加する。
+    private(set) var phraseLoopLogs: [DefensePhraseLoopLogEntry] = []
+    private var mainRunLoopLogsFrozen = false
+    private var currentPhraseLogged = false
+    private var currentCallResponseMaxLoops = 1
+    private var phraseStartedAtElapsedSec: TimeInterval = 0
+    private var phraseAccumulatedBars: Double = 0
+    private var loopLogsPersisted = false
     init(
         stage: DefenseStageDefinition,
         difficulty: DefenseDifficultyDefinition,
@@ -124,8 +143,10 @@ final class DefenseGameSession: ObservableObject {
         lessonContext: DefenseLessonContext?,
         playMapNodeId: UUID? = nil,
         tutorialOptions: DefenseTutorialOptions? = nil,
-        tutorialConcertMidis: [Int]? = nil
+        tutorialConcertMidis: [Int]? = nil,
+        locale: AppLocale = .ja
     ) {
+        self.locale = locale
         self.stage = stage
         self.difficulty = difficulty
         self.playMapNodeId = playMapNodeId
@@ -266,6 +287,11 @@ final class DefenseGameSession: ObservableObject {
         if speedWasReset {
             practiceSpeedPercent = 100
         }
+        isWeakReview = false
+        weakReviewCompleted = false
+        activeWeakReviewQueue = nil
+        weakReviewCursor = 0
+        weakPhrases = []
         resetRunState()
         let usesBackingDeck = !isSharedProgressionStage && !isSeparateTracksStage
         if preparedAudioPracticeMode != nil, !(usesBackingDeck && modeChanged), !speedWasReset {
@@ -293,6 +319,10 @@ final class DefenseGameSession: ObservableObject {
         performanceRecordId = nil
         finishSummary = nil
         progressionActiveIndex = -1
+        phraseLoopLogs = []
+        mainRunLoopLogsFrozen = false
+        loopLogsPersisted = false
+        resetPhraseLoopCounters(startedAt: 0)
         let initial = Self.initialPhraseState(stage: stage)
         voicingKeyState = initial.voicingKeyState
         activePhrases = initial.activePhrases
@@ -306,6 +336,199 @@ final class DefenseGameSession: ObservableObject {
         )
         runtime = freshRuntime
         hud = Self.makeInitialHud(runtime: freshRuntime, practiceMode: practiceMode)
+    }
+
+    /// 苦手なフレーズだけをインプレースで再プレイする。ロード済み伴奏を再利用し、HP は減らない。
+    func startWeakReview(queue: DefenseWeakReviewQueue) {
+        guard tutorialOptions == nil, !queue.items.isEmpty else { return }
+        startGeneration += 1
+        runGeneration += 1
+        let generation = startGeneration
+        countdownTask?.cancel()
+        countdownTask = nil
+        isPaused = false
+        resumePauseWaiters()
+        pauseAllBackingAudio()
+        practiceMode = false
+        isWeakReview = true
+        weakReviewCompleted = false
+        activeWeakReviewQueue = queue
+        weakReviewCursor = 0
+        resetRunState()
+        runtime = DefenseRuntimeState(
+            playerHp: stage.playerHp,
+            surviveSeconds: TimeInterval(stage.surviveSeconds),
+            maxEnemies: effectiveDifficulty.maxEnemies,
+            practiceMode: false,
+            tutorial: nil,
+            attackTrigger: stage.attackTrigger,
+            initialSpGauge: 0,
+            weakReviewMode: true
+        )
+        if isChordVoicingStage {
+            let keys = queue.items.compactMap { item -> String? in
+                let trimmed = item.voicingKey?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                return trimmed.isEmpty ? nil : trimmed
+            }
+            if !keys.isEmpty {
+                applyVoicingKeyState(DefenseVoicingKeyState(mode: .order, keys: keys, index: 0))
+            }
+        } else if let first = queue.items.first, stage.phrases.indices.contains(first.phraseIndex) {
+            judgeState = DefensePhraseJudge.resetToPhraseIndex(
+                first.phraseIndex,
+                phrases: activePhrases,
+                lastAcceptedPitchClass: nil
+            )
+            syncEffectiveProgressionChords(phraseIndex: first.phraseIndex)
+        }
+        var nextHud = Self.makeInitialHud(runtime: runtime, practiceMode: false)
+        nextHud.wave = 0
+        nextHud.weakReviewRemaining = queue.items.count
+        nextHud.weakReviewTotal = queue.items.count
+        hud = nextHud
+        if preparedAudioPracticeMode != nil {
+            startCountdown(generation: generation)
+        } else {
+            phase = .loading
+            Task { await start() }
+        }
+    }
+
+    /// 復習完了。記録系（クリア保存・マップクリア・周回ログ保存）は一切呼ばない。
+    private func finishWeakReview() {
+        guard isWeakReview, !weakReviewCompleted else { return }
+        pendingSwitchPhraseIndex = nil
+        pendingCallResponseSwitch = nil
+        if !isSharedProgressionStage, !isSeparateTracksStage {
+            DefenseBackingAudio.shared.invalidatePendingSwitch()
+        }
+        pauseAllBackingAudio()
+        SurvivalGameAudio.shared.playEffect(.stageClear)
+        resultHandled = true
+        weakReviewCompleted = true
+        runtime.result = .clear
+        var nextHud = hud
+        nextHud.weakReviewRemaining = 0
+        nextHud.result = .clear
+        hud = nextHud
+    }
+
+    /// 復習中の次フレーズへ進む。末尾なら完了して nil を返す。
+    private func advanceWeakReviewCursor() -> Int? {
+        guard let queue = activeWeakReviewQueue else { return nil }
+        let nextCursor = weakReviewCursor + 1
+        if nextCursor >= queue.items.count {
+            finishWeakReview()
+            return nil
+        }
+        weakReviewCursor = nextCursor
+        return queue.items[nextCursor].phraseIndex
+    }
+
+    private var weakReviewRemainingCount: Int? {
+        guard isWeakReview, let queue = activeWeakReviewQueue else { return nil }
+        if weakReviewCompleted { return 0 }
+        return max(0, queue.items.count - weakReviewCursor)
+    }
+
+    // MARK: フレーズ周回数ログ（イベント駆動のみ。毎フレーム計算はしない）
+
+    private var shouldTrackPhraseLoops: Bool {
+        !practiceMode && tutorialOptions == nil && !isWeakReview && !mainRunLoopLogsFrozen
+    }
+
+    private func resetPhraseLoopCounters(startedAt elapsedSec: TimeInterval) {
+        currentPhraseLogged = false
+        currentCallResponseMaxLoops = 1
+        phraseStartedAtElapsedSec = elapsedSec
+        phraseAccumulatedBars = 0
+    }
+
+    private var isCallResponseBackingStage: Bool {
+        callResponseConfig != nil && !isSharedProgressionStage && !isSeparateTracksStage
+    }
+
+    /// 直前の速度変更以降に経過した小節数。
+    private func currentPhraseSegmentBars() -> Double {
+        if !isSharedProgressionStage, !isSeparateTracksStage, !isChordVoicingStage {
+            let barSec = DefenseBackingAudio.shared.currentBarSec()
+            if let elapsed = DefenseBackingAudio.shared.elapsedFromTransportStart(), barSec > 0 {
+                return max(0, elapsed) / barSec
+            }
+        }
+        let barSec = DefenseWeakPhrases.resolveBarSec(
+            bpm: stage.bpm,
+            speedRatio: DefensePracticeSpeed.ratio(practiceSpeedPercent),
+            beatsPerBar: stage.beatsPerBar
+        )
+        guard barSec > 0 else { return 0 }
+        return max(0, runtime.elapsedSec - phraseStartedAtElapsedSec) / barSec
+    }
+
+    private func currentPhraseLoopsTaken() -> Int {
+        if isCallResponseBackingStage {
+            return max(1, currentCallResponseMaxLoops, lastCallResponseLoopIndex + 1)
+        }
+        let phraseIndex = isChordVoicingStage ? 0 : judgeState.phraseIndex
+        let phrase = stage.phrases[safe: phraseIndex] ?? stage.phrases.first
+        let totalBars = phraseAccumulatedBars + currentPhraseSegmentBars()
+        return DefenseWeakPhrases.computeLoopsTaken(
+            elapsedBars: totalBars,
+            phraseLoopBars: DefenseWeakPhrases.resolvePhraseLoopBars(stage: stage, phrase: phrase)
+        )
+    }
+
+    private func recordCurrentPhraseLoop(switched: Bool) {
+        guard shouldTrackPhraseLoops, !currentPhraseLogged else { return }
+        let phraseIndex = isChordVoicingStage ? 0 : judgeState.phraseIndex
+        let phrase = stage.phrases[safe: phraseIndex] ?? stage.phrases.first
+        let voicingKey = isChordVoicingStage ? voicingKeyState?.currentKey : nil
+        let label = DefenseWeakPhrases.displayLabel(
+            playStyle: stage.playStyle,
+            phraseTitle: phrase?.title ?? "",
+            phraseIndex: phraseIndex,
+            voicingKey: voicingKey,
+            locale: locale
+        )
+        phraseLoopLogs.append(DefensePhraseLoopLogEntry(
+            phraseId: phrase?.id ?? "",
+            phraseIndex: phraseIndex,
+            label: label,
+            voicingKey: voicingKey,
+            loopsTaken: currentPhraseLoopsTaken(),
+            switched: switched
+        ))
+        currentPhraseLogged = true
+    }
+
+    /// 本編終了（クリア・エンドレス突入・ゲームオーバー）で周回ログを凍結し、苦手フレーズを確定する。
+    private func freezeMainRunLoopLogs(lastPhraseSwitched: Bool = false) {
+        guard !practiceMode, tutorialOptions == nil, !isWeakReview, !mainRunLoopLogsFrozen else { return }
+        recordCurrentPhraseLoop(switched: lastPhraseSwitched)
+        mainRunLoopLogsFrozen = true
+        weakPhrases = DefenseWeakPhrases.buildWeakPhrases(logs: phraseLoopLogs, locale: locale)
+    }
+
+    /// 周回ログを 1 回だけ fire-and-forget で保存する。失敗しても結果画面・復習をブロックしない。
+    private func persistPhraseLoopLogsIfNeeded(result: String, commitTask: Task<String?, Never>?) {
+        guard !practiceMode, tutorialOptions == nil, !isWeakReview, !loopLogsPersisted else { return }
+        let payload = DefenseWeakPhrases.serializePayload(logs: phraseLoopLogs)
+        guard !payload.isEmpty, let stageUUID = UUID(uuidString: stage.id) else { return }
+        loopLogsPersisted = true
+        let nodeId = playMapNodeId
+        Task {
+            var playRecordId: UUID?
+            if let commitTask, let recordId = await commitTask.value {
+                playRecordId = UUID(uuidString: recordId)
+            }
+            try? await SupabaseService.shared.recordDefensePhraseLoopLogs(
+                stageId: stageUUID,
+                nodeId: nodeId,
+                playRecordId: playRecordId,
+                result: result,
+                phraseLogs: payload
+            )
+        }
     }
 
     private static func initialPhraseState(
@@ -445,9 +668,16 @@ final class DefenseGameSession: ObservableObject {
         } else if isSharedProgressionStage {
             DefenseSharedProgressionAudio.shared.start(initialPhraseIndex: judgeState.phraseIndex)
         } else {
-            try? await DefenseBackingAudio.shared.startPhrase(at: 0)
+            let startPhraseIndex = stage.phrases.indices.contains(judgeState.phraseIndex) ? judgeState.phraseIndex : 0
+            if isWeakReview {
+                if !DefenseBackingAudio.shared.restartPhraseFromBeginningIfCached(at: startPhraseIndex) {
+                    try? await DefenseBackingAudio.shared.startPhrase(at: startPhraseIndex)
+                }
+            } else {
+                try? await DefenseBackingAudio.shared.startPhrase(at: startPhraseIndex)
+            }
             lastSwitchGeneration = DefenseBackingAudio.shared.didSwitchGeneration
-            syncEffectiveProgressionChords(phraseIndex: 0)
+            syncEffectiveProgressionChords(phraseIndex: startPhraseIndex)
         }
         guard generation == startGeneration, !Task.isCancelled else { return }
         if isSharedProgressionStage {
@@ -461,8 +691,10 @@ final class DefenseGameSession: ObservableObject {
         lastCallResponsePhase = .call
         lastCallResponseLoopIndex = 0
 
+        resetPhraseLoopCounters(startedAt: 0)
+
         let killClearTarget: Int
-        if !practiceMode, tutorialOptions == nil, usesCallResponseTierPath {
+        if !practiceMode, !isWeakReview, tutorialOptions == nil, usesCallResponseTierPath {
             killClearTarget = DefenseCallResponseCombat.clearTarget(
                 stage: stage,
                 phrases: activePhrases,
@@ -476,6 +708,7 @@ final class DefenseGameSession: ObservableObject {
         runtime.callResponseActive = callResponseConfig != nil && tutorialOptions == nil
         runtime.endlessPromptEnabled = usesCallResponseTierPath
             && !practiceMode
+            && !isWeakReview
             && tutorialOptions == nil
         runtime.awaitingEndlessChoice = false
         runtime.endlessMode = false
@@ -507,10 +740,19 @@ final class DefenseGameSession: ObservableObject {
         PlayLaunchTiming.end("DefensePlay")
         #if DEBUG
         if QAHarness.isActive {
-            if QAHarness.shared.autoClear {
-                qaForceClear()
-            } else if QAHarness.shared.autoGameOver {
-                qaForceGameOver()
+            if isWeakReview {
+                if QAHarness.shared.autoCompleteWeakReview {
+                    qaCompleteWeakReview()
+                }
+            } else {
+                if QAHarness.shared.defenseWeakSeed, !practiceMode {
+                    qaSeedWeakPhraseLoops()
+                }
+                if QAHarness.shared.autoClear {
+                    qaForceClear()
+                } else if QAHarness.shared.autoGameOver {
+                    qaForceGameOver()
+                }
             }
         }
         #endif
@@ -589,6 +831,10 @@ final class DefenseGameSession: ObservableObject {
     func stepSpeed(_ delta: Int) {
         let nextSpeed = DefensePracticeSpeed.stepped(practiceSpeedPercent, delta: delta)
         guard nextSpeed != practiceSpeedPercent else { return }
+        if shouldTrackPhraseLoops, !currentPhraseLogged, phase == .playing, !isCallResponseBackingStage {
+            phraseAccumulatedBars += currentPhraseSegmentBars()
+            phraseStartedAtElapsedSec = runtime.elapsedSec
+        }
         practiceSpeedPercent = nextSpeed
         let ratio = Float(DefensePracticeSpeed.ratio(nextSpeed))
         pendingSwitchPhraseIndex = nil
@@ -775,6 +1021,9 @@ final class DefenseGameSession: ObservableObject {
         if evaluation.measureCompleted, stage.attackTrigger == .note, !isChordVoicingStage {
             _ = DefenseGameLoop.chargeSp(runtime: &runtime)
         }
+        if runtime.awaitingEndlessChoice || runtime.result == .clear {
+            freezeMainRunLoopLogs(lastPhraseSwitched: evaluation.pendingSwitch)
+        }
         if runtime.awaitingEndlessChoice {
             if !practiceMode, evaluation.pendingSwitch {
                 if isChordVoicingStage, let keyState = voicingKeyState {
@@ -799,14 +1048,30 @@ final class DefenseGameSession: ObservableObject {
             return
         }
         if !practiceMode, evaluation.pendingSwitch {
+            let weakNextIndex: Int?
+            if isWeakReview {
+                if !isSharedProgressionStage, !isSeparateTracksStage, !isChordVoicingStage,
+                   pendingSwitchPhraseIndex != nil || pendingCallResponseSwitch != nil {
+                    return
+                }
+                guard let next = advanceWeakReviewCursor() else { return }
+                weakNextIndex = next
+            } else {
+                weakNextIndex = nil
+                recordCurrentPhraseLoop(switched: true)
+            }
             if isChordVoicingStage, let keyState = voicingKeyState {
                 applyVoicingKeyState(DefenseVoicingKeys.advanceKeyState(keyState))
+                resetPhraseLoopCounters(startedAt: runtime.elapsedSec)
                 return
             }
-            let nextIndex = DefensePhraseJudge.nextPhraseIndex(
+            let nextIndex = weakNextIndex ?? DefensePhraseJudge.nextPhraseIndex(
                 phrases: stage.phrases,
                 current: judgeState.phraseIndex
             )
+            if isSharedProgressionStage || isSeparateTracksStage {
+                resetPhraseLoopCounters(startedAt: runtime.elapsedSec)
+            }
             if isCallResponseBacking, let crConfig = callResponseConfig {
                 guard pendingCallResponseSwitch == nil, pendingSwitchPhraseIndex == nil else { return }
                 runtime.enemyBehavior = .pause
@@ -964,6 +1229,7 @@ final class DefenseGameSession: ObservableObject {
                 DefenseBackingAudio.shared.invalidatePendingSwitch()
             }
             pauseAllBackingAudio()
+            freezeMainRunLoopLogs()
             let surviveSecAtClear = Int(runtime.elapsedSec.rounded(.down))
             let enemiesAtClear = runtime.enemiesDefeated
             let clearRunGeneration = runGeneration
@@ -976,6 +1242,7 @@ final class DefenseGameSession: ObservableObject {
                     runGeneration: clearRunGeneration
                 )
             }
+            persistPhraseLoopLogsIfNeeded(result: "clear", commitTask: clearCommitTask)
         }
 
         let nextHud = DefenseHudState(
@@ -988,7 +1255,9 @@ final class DefenseGameSession: ObservableObject {
             elapsedInt: elapsedInt,
             result: runtime.result,
             endlessMode: runtime.endlessMode,
-            awaitingEndlessChoice: runtime.awaitingEndlessChoice
+            awaitingEndlessChoice: runtime.awaitingEndlessChoice,
+            weakReviewRemaining: weakReviewRemainingCount,
+            weakReviewTotal: isWeakReview ? activeWeakReviewQueue?.items.count : nil
         )
         if nextHud != hud {
             hud = nextHud
@@ -1031,15 +1300,22 @@ final class DefenseGameSession: ObservableObject {
 
         if runtime.result != .playing, !resultHandled {
             resultHandled = true
+            if isWeakReview { return }
             handleResult()
         }
     }
 
     private func preloadNextPhraseAudio(after phraseIndex: Int) {
-        let preloadIndex = DefensePhraseJudge.nextPhraseIndex(
-            phrases: stage.phrases,
-            current: phraseIndex
-        )
+        let preloadIndex: Int
+        if isWeakReview {
+            guard let queued = activeWeakReviewQueue?.items[safe: weakReviewCursor + 1]?.phraseIndex else { return }
+            preloadIndex = queued
+        } else {
+            preloadIndex = DefensePhraseJudge.nextPhraseIndex(
+                phrases: stage.phrases,
+                current: phraseIndex
+            )
+        }
         let preloadUrls = DefensePhraseBacking.preloadUrls(for: stage, phraseIndices: [preloadIndex])
         guard !preloadUrls.isEmpty else { return }
         let stageSnapshot = stage
@@ -1067,6 +1343,9 @@ final class DefenseGameSession: ObservableObject {
                 if pendingSwitchPhraseIndex == switchedToIndex {
                     pendingSwitchPhraseIndex = nil
                 }
+                if currentPhraseLogged {
+                    resetPhraseLoopCounters(startedAt: runtime.elapsedSec)
+                }
                 lastCallResponseLoopIndex = 0
                 lastCallResponsePhase = .call
                 syncEffectiveProgressionChords(phraseIndex: switchedToIndex)
@@ -1091,6 +1370,7 @@ final class DefenseGameSession: ObservableObject {
             )
             lastCallResponseLoopIndex = 0
             lastCallResponsePhase = .call
+            resetPhraseLoopCounters(startedAt: runtime.elapsedSec)
             syncEffectiveProgressionChords(phraseIndex: targetIndex)
             preloadNextPhraseAudio(after: targetIndex)
         }
@@ -1139,6 +1419,9 @@ final class DefenseGameSession: ObservableObject {
                 judgeState = reset
             }
             lastCallResponseLoopIndex = snapshot.loopIndex
+            if !currentPhraseLogged {
+                currentCallResponseMaxLoops = max(currentCallResponseMaxLoops, snapshot.loopIndex + 1)
+            }
         }
         lastCallResponsePhase = snapshot.phase
 
@@ -1345,7 +1628,13 @@ final class DefenseGameSession: ObservableObject {
     }
 
     private func handleResult() {
+        guard !isWeakReview else { return }
         let finalResult = runtime.result
+        freezeMainRunLoopLogs()
+        persistPhraseLoopLogsIfNeeded(
+            result: finalResult == .clear ? "clear" : "gameover",
+            commitTask: nil
+        )
         let surviveSec = Int(runtime.elapsedSec.rounded(.down))
         let enemiesDefeated = runtime.enemiesDefeated
         let enteredEndless = runtime.endlessMode
@@ -1437,7 +1726,7 @@ final class DefenseGameSession: ObservableObject {
     }
 
     func qaForceClear() {
-        guard phase == .playing, runtime.result == .playing else { return }
+        guard !isWeakReview, phase == .playing, runtime.result == .playing else { return }
         if !practiceMode && usesCallResponseTierPath {
             if !runtime.awaitingEndlessChoice {
                 runtime.enemiesDefeated = max(1, runtime.targetEnemiesDefeated)
@@ -1455,8 +1744,89 @@ final class DefenseGameSession: ObservableObject {
         }
     }
 
-    func qaForceGameOver() {
+    var qaPhraseLoopLogsCount: Int {
+        phraseLoopLogs.count
+    }
+
+    /// 決定的な周回ログを注入する（Phrase1:2周, Phrase2:3周, Phrase3:5周, Phrase4:3周未切替）。
+    func qaSeedWeakPhraseLoops() {
+        guard !practiceMode, !isWeakReview, tutorialOptions == nil else { return }
+        let loops = [2, 3, 5, 3]
+        var seeded: [DefensePhraseLoopLogEntry] = []
+        for (index, loopsTaken) in loops.enumerated() {
+            guard let phrase = stage.phrases[safe: index] else { break }
+            seeded.append(DefensePhraseLoopLogEntry(
+                phraseId: phrase.id,
+                phraseIndex: index,
+                label: DefenseWeakPhrases.displayLabel(
+                    playStyle: stage.playStyle,
+                    phraseTitle: phrase.title,
+                    phraseIndex: index,
+                    voicingKey: nil,
+                    locale: locale
+                ),
+                voicingKey: nil,
+                loopsTaken: loopsTaken,
+                switched: index < loops.count - 1
+            ))
+        }
+        phraseLoopLogs = seeded
+        currentPhraseLogged = true
+        mainRunLoopLogsFrozen = true
+        weakPhrases = DefenseWeakPhrases.buildWeakPhrases(logs: phraseLoopLogs, locale: locale)
+    }
+
+    /// 復習中の現在フレーズを完了扱いにして次へ進める（末尾なら復習完了）。
+    func qaCompleteCurrentPhrase() {
+        guard isWeakReview, phase == .playing, runtime.result == .playing else { return }
+        guard let nextIndex = advanceWeakReviewCursor() else { return }
+        if isChordVoicingStage, let keyState = voicingKeyState {
+            applyVoicingKeyState(DefenseVoicingKeys.advanceKeyState(keyState))
+            return
+        }
+        judgeState = DefensePhraseJudge.resetToPhraseIndex(
+            nextIndex,
+            phrases: activePhrases,
+            lastAcceptedPitchClass: judgeState.lastAcceptedPitchClass
+        )
+        syncEffectiveProgressionChords(phraseIndex: nextIndex)
+        if isSeparateTracksStage {
+            separateTracksRequestRevision += 1
+            DefenseSeparateTracksAudio.shared.requestPhrase(at: nextIndex, requestRevision: separateTracksRequestRevision)
+        } else if isSharedProgressionStage {
+            sharedProgressionRequestRevision += 1
+            DefenseSharedProgressionAudio.shared.requestPhrase(at: nextIndex, requestRevision: sharedProgressionRequestRevision)
+        } else {
+            pendingSwitchPhraseIndex = nextIndex
+            Task {
+                let scheduledMs = (try? await DefenseBackingAudio.shared.scheduleSwitchPhrase(at: nextIndex)) ?? 0
+                if scheduledMs <= 0, pendingSwitchPhraseIndex == nextIndex {
+                    pendingSwitchPhraseIndex = nil
+                }
+            }
+        }
+        advanceFrame(currentTime: lastFrameTime ?? 0)
+    }
+
+    func qaCompleteWeakReview() {
+        guard isWeakReview, phase == .playing, runtime.result == .playing else { return }
+        finishWeakReview()
+    }
+
+    /// 敵の攻撃ヒットと同じ HP 減算条件で 1 ダメージを与える（復習中・練習中は減らない）。
+    func qaSimulateEnemyHit() {
         guard phase == .playing, runtime.result == .playing else { return }
+        if !runtime.practiceMode, !runtime.weakReviewMode {
+            runtime.playerHp = max(0, runtime.playerHp - 1)
+            if runtime.playerHp <= 0 {
+                runtime.result = .gameOver
+            }
+        }
+        advanceFrame(currentTime: lastFrameTime ?? 0)
+    }
+
+    func qaForceGameOver() {
+        guard !isWeakReview, phase == .playing, runtime.result == .playing else { return }
         runtime.awaitingEndlessChoice = false
         runtime.playerHp = 0
         runtime.result = .gameOver
