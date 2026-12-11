@@ -68,6 +68,7 @@ import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
 import {
   exitGameplayToCoachingOr,
   isCoachingGameplayContext,
+  reportCoachingTaskAttemptIfNeeded,
   reportCoachingTaskClearIfNeeded,
 } from '@/utils/coachingTaskClearBridge';
 import { recordAssignmentStartFireAndForget } from '@/utils/analytics/assignmentStarts';
@@ -546,6 +547,30 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
     } catch { /* ignore */ }
   }, [lessonContext, profile]);
 
+  const handleLessonStageFail = useCallback(
+    (detail: {
+      readonly elapsedSec: number;
+      readonly enemiesDefeated?: number;
+      readonly playerHp: number;
+      readonly status?: string;
+    }) => {
+      if (!profile) return;
+      void reportCoachingTaskAttemptIfNeeded({
+        outcome: 'game_over',
+        taskType: 'survival',
+        score: detail.enemiesDefeated ?? null,
+        metrics: {
+          elapsed_sec: detail.elapsedSec,
+          enemies_defeated: detail.enemiesDefeated ?? 0,
+          player_hp: detail.playerHp,
+          play_mode: activeStageDefinition?.playMode ?? 'survival',
+          ...(detail.status ? { status: detail.status } : {}),
+        },
+      });
+    },
+    [activeStageDefinition?.playMode, profile],
+  );
+
   const navigateBackToLessonDetail = useCallback(() => {
     exitGameplayToCoachingOr(() => {
       if (!lessonContext) return;
@@ -790,6 +815,7 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
           lessonRandomChordOverrides={lessonRandomChordOverrides}
           lessonProductionHintOverrides={lessonProductionHintOverrides}
           onLessonStageClear={lessonMode ? handleLessonStageClear : undefined}
+          onLessonStageFail={lessonMode ? handleLessonStageFail : undefined}
           isLessonMode={!!lessonMode}
           hintMode={activeHintMode}
           autoRun={activeAutoRun}
@@ -816,6 +842,7 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
         lessonRandomChordOverrides={lessonRandomChordOverrides}
         lessonProductionHintOverrides={lessonProductionHintOverrides}
         onLessonStageClear={lessonMode ? handleLessonStageClear : undefined}
+        onLessonStageFail={lessonMode ? handleLessonStageFail : undefined}
         isLessonMode={!!lessonMode}
         hintMode={activeHintMode}
         onRetryWithHint={activeStageDefinition ? handleRetryWithHint : undefined}

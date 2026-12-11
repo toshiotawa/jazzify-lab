@@ -45,6 +45,7 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
     key: string;
     promise: Promise<{ bestScore: number; bestRank: TrainingLetterRank; isNewBest: boolean }>;
   } | null>(null);
+  const attemptReportedKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (practiceMode) return undefined;
@@ -76,6 +77,7 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
       try {
         const {
           isCoachingGameplayContext,
+          reportCoachingTaskAttemptIfNeeded,
           reportCoachingTaskClearIfNeeded,
         } = await import('@/utils/coachingTaskClearBridge');
         if (cancelled) return;
@@ -93,9 +95,26 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
           const summaryMap = new Map<string, TrainingScoreSummary>(
             summary.map((row) => [row.trainingId, row]),
           );
-          if (computeTrainingGoalProgress(coachingGoalSet, summaryMap).isComplete) {
+          const goalProgress = computeTrainingGoalProgress(coachingGoalSet, summaryMap);
+          if (goalProgress.isComplete) {
             await reportCoachingTaskClearIfNeeded('S');
             if (cancelled) return;
+          } else if (isCoachingGameplayContext() && attemptReportedKeyRef.current !== key) {
+            attemptReportedKeyRef.current = key;
+            void reportCoachingTaskAttemptIfNeeded({
+              outcome: 'condition_failed',
+              taskType: 'training_goal_set',
+              achievedRank: rank,
+              score,
+              metrics: {
+                goal_set_id: coachingGoalSet.id,
+                training_id: trainingId,
+                score,
+                rank,
+                cleared_count: goalProgress.cleared,
+                total_count: goalProgress.total,
+              },
+            });
           }
         }
         const mine = summary.find((row) => row.trainingId === trainingId);

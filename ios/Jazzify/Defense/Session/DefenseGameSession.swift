@@ -1348,6 +1348,8 @@ final class DefenseGameSession: ObservableObject {
         let finalResult = runtime.result
         let surviveSec = Int(runtime.elapsedSec.rounded(.down))
         let enemiesDefeated = runtime.enemiesDefeated
+        let targetEnemies = runtime.targetEnemiesDefeated
+        let playerHp = runtime.playerHp
         let enteredEndless = runtime.endlessMode
         let starRank = stageClearStarRank
         let stageId = stage.id
@@ -1392,6 +1394,21 @@ final class DefenseGameSession: ObservableObject {
                             clearConditions: lessonContext.clearConditions
                         )
                     }
+                }
+            } else if finalResult == .gameOver, !enteredEndless, !practice, let lessonContext {
+                Task {
+                    await SupabaseService.shared.recordAssignmentAttempt(
+                        target: lessonContext.target,
+                        taskType: "defense",
+                        outcome: .gameOver,
+                        score: enemiesDefeated,
+                        metrics: [
+                            "survive_sec": .int(surviveSec),
+                            "enemies_defeated": .int(enemiesDefeated),
+                            "target_enemies": .int(targetEnemies),
+                            "player_hp": .int(playerHp)
+                        ]
+                    )
                 }
             }
             guard resultRunGeneration == runGeneration else { return }

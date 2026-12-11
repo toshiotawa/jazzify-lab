@@ -25,6 +25,11 @@ export interface BalloonRushGameScreenProps {
     readonly keyboard?: ProductionHintMode | null;
   };
   readonly onLessonClear?: () => void | Promise<void>;
+  readonly onLessonFail?: (detail: {
+    readonly elapsedSec: number;
+    readonly enemiesDefeated: number;
+    readonly playerHp: number;
+  }) => void;
   readonly onBack: () => void;
 }
 
@@ -38,6 +43,7 @@ const BalloonRushGameScreen: React.FC<BalloonRushGameScreenProps> = ({
   lessonRandomChordOverrides,
   lessonProductionHintOverrides,
   onLessonClear,
+  onLessonFail,
   onBack,
 }) => {
   const config = useMemo(
@@ -72,6 +78,7 @@ const BalloonRushGameScreen: React.FC<BalloonRushGameScreenProps> = ({
       isLessonMode={lessonContext !== null}
       hintMode={hintMode}
       onLessonStageClear={onLessonClear}
+      onLessonStageFail={onLessonFail}
       initialScenarioOverrides={scenarioOverrides}
       scenarioMode
       embeddedFullHeight

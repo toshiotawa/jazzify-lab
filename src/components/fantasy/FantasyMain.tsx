@@ -28,6 +28,7 @@ import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
 import {
   exitGameplayToCoachingOr,
   isCoachingGameplayContext,
+  reportCoachingTaskAttemptIfNeeded,
   reportCoachingTaskClearIfNeeded,
 } from '@/utils/coachingTaskClearBridge';
 import { incrementFantasyMissionProgressOnClear } from '@/platform/supabaseChallengeFantasy';
@@ -246,6 +247,7 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
     todayCompleted?: boolean;
     isCompleted?: boolean;
   } | null>(null);
+  const attemptReportedForGameKeyRef = useRef<number | null>(null);
   const embeddedFantasyUrlOnMount = useMemo(() => {
     try {
       return isEmbeddedFantasyRoute(getWindow().location);
@@ -621,6 +623,22 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
     // レッスンモードの場合の処理
     if (isLessonMode && lessonContext) {
       if (result !== 'clear') {
+        if (playMode !== 'practice' && attemptReportedForGameKeyRef.current !== gameKey) {
+          attemptReportedForGameKeyRef.current = gameKey;
+          void reportCoachingTaskAttemptIfNeeded({
+            outcome: 'game_over',
+            taskType: 'fantasy',
+            achievedRank: rank,
+            score,
+            metrics: {
+              result,
+              correct_answers: correctAnswers,
+              total_questions: totalQuestions,
+              player_hp: playerHp,
+              max_hp: maxHp,
+            },
+          });
+        }
         setLessonClearResult({ success: false });
         return;
       }
@@ -634,6 +652,24 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
       }
 
       if (!rankMeetsRequirement) {
+        if (playMode !== 'practice' && attemptReportedForGameKeyRef.current !== gameKey) {
+          attemptReportedForGameKeyRef.current = gameKey;
+          void reportCoachingTaskAttemptIfNeeded({
+            outcome: 'condition_failed',
+            taskType: 'fantasy',
+            achievedRank: rank,
+            score,
+            metrics: {
+              result,
+              rank,
+              required_rank: lessonContext.clearConditions.rank ?? null,
+              correct_answers: correctAnswers,
+              total_questions: totalQuestions,
+              player_hp: playerHp,
+              max_hp: maxHp,
+            },
+          });
+        }
         setLessonClearResult({ success: false });
         return;
       }
@@ -820,7 +856,7 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
       }
     }
 
-  }, [profile, currentStage, isLessonMode, lessonContext, toast, isFreeOrGuest, isMissionMode, missionContext]);
+  }, [profile, currentStage, isLessonMode, lessonContext, toast, isFreeOrGuest, isMissionMode, missionContext, playMode, gameKey]);
 
   const handleBackToStageSelect = useCallback(() => {
     if (isLessonMode && lessonContext) {

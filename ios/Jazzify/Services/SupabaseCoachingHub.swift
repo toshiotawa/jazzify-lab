@@ -213,6 +213,40 @@ extension SupabaseService {
         return result
     }
 
+    func recordCoachingTaskAttempt(payload: CoachingTaskAttemptPayload) async throws {
+        struct Params: Encodable {
+            let p_scope: String
+            let p_coaching_task_id: UUID?
+            let p_slide_id: UUID?
+            let p_block_id: String?
+            let p_cycle_id: UUID?
+            let p_review_item_key: String?
+            let p_task_type: String
+            let p_outcome: String
+            let p_achieved_rank: String?
+            let p_score: Int?
+            let p_metrics: [String: CoachingJSONValue]
+        }
+        _ = try await client
+            .rpc(
+                "record_coaching_task_attempt",
+                params: Params(
+                    p_scope: payload.scope.rawValue,
+                    p_coaching_task_id: payload.coachingTaskId,
+                    p_slide_id: payload.slideId,
+                    p_block_id: payload.blockId,
+                    p_cycle_id: payload.cycleId,
+                    p_review_item_key: payload.reviewItemKey,
+                    p_task_type: payload.taskType,
+                    p_outcome: payload.outcome.rawValue,
+                    p_achieved_rank: payload.achievedRank,
+                    p_score: payload.score,
+                    p_metrics: payload.metrics
+                )
+            )
+            .execute()
+    }
+
     func skipCoachingDayTask(taskId: UUID) async throws -> CoachingDayTaskActionResult {
         struct Params: Encodable {
             let p_task_id: UUID

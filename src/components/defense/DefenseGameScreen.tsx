@@ -195,6 +195,13 @@ interface DefenseGameScreenProps {
   readonly onResultBack?: () => void;
   /** 本番モードでクリアしたときに1回だけ呼ばれる（レッスン進捗の記録用） */
   readonly onClear?: (detail?: { readonly isFirstClear?: boolean }) => void;
+  /** 本番モードでゲームオーバーになったときに1回だけ呼ばれる */
+  readonly onGameOver?: (detail: {
+    readonly surviveSec: number;
+    readonly enemiesDefeated: number;
+    readonly targetEnemies: number;
+    readonly playerHp: number;
+  }) => void;
   readonly playMapNodeId?: string;
   readonly useCallResponseTierRecording?: boolean;
   readonly resultBackLabel?: string;
@@ -235,6 +242,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   onApplyPracticeModeAndRestart,
   onResultBack,
   onClear,
+  onGameOver,
   playMapNodeId,
   useCallResponseTierRecording = false,
   resultBackLabel,
@@ -300,6 +308,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   const pianoRef = useRef<EarTrainingPianoOverlayHandle | null>(null);
   const canvasRef = useRef<DefenseCanvasHandle | null>(null);
   const onClearRef = useRef(onClear);
+  const onGameOverRef = useRef(onGameOver);
   const onTutorialPhraseSucceededRef = useRef(onTutorialPhraseSucceeded);
   const tutorialConcertMidisRef = useRef(tutorialConcertMidis);
   tutorialConcertMidisRef.current = tutorialConcertMidis;
@@ -505,6 +514,10 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   useEffect(() => {
     onClearRef.current = onClear;
   }, [onClear]);
+
+  useEffect(() => {
+    onGameOverRef.current = onGameOver;
+  }, [onGameOver]);
 
   useEffect(() => {
     onTutorialPhraseSucceededRef.current = onTutorialPhraseSucceeded;
@@ -1835,6 +1848,14 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
           const enteredEndless = runtime.endlessMode;
           const finalSurviveSec = Math.floor(runtime.elapsedSec);
           const finalDefeated = runtime.enemiesDefeated;
+          if (result === 'gameover' && !practiceMode && !enteredEndless) {
+            onGameOverRef.current?.({
+              surviveSec: finalSurviveSec,
+              enemiesDefeated: finalDefeated,
+              targetEnemies: runtime.targetEnemiesDefeated,
+              playerHp: runtime.playerHp,
+            });
+          }
           const capturedRunGen = runGenerationRef.current;
           void (async () => {
             let improvedEndlessBest = false;

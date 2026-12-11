@@ -1059,9 +1059,33 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
     }
 
     private func saveLessonProgressIfNeeded(rank: EarTrainingPrecisionJudge.LessonRank) {
-        guard let lessonContext, !practiceMode, !progressSaveStarted,
-              EarTrainingPrecisionJudge.isClearRank(rank),
-              CoachingTargetRank.meetsTarget(achieved: rank.rawValue, required: lessonContext.clearConditions?.rank) else {
+        guard let lessonContext, !practiceMode, !progressSaveStarted else {
+            return
+        }
+        let effectiveRequiredRank = lessonContext.clearConditions?.rank ?? (lessonContext.target.isLesson ? nil : "B")
+        let meetsRank = EarTrainingPrecisionJudge.isClearRank(rank) &&
+            CoachingTargetRank.meetsTarget(achieved: rank.rawValue, required: effectiveRequiredRank)
+        if !meetsRank {
+            progressSaveStarted = true
+            let achievedRank = rank.rawValue
+            let goodRate = lastGoodRatePercent ?? 0
+            let requiredRank = effectiveRequiredRank ?? "B"
+            Task { [supabase, lessonContext, achievedRank, goodRate, requiredRank] in
+                await supabase.recordAssignmentAttempt(
+                    target: lessonContext.target,
+                    taskType: "ear_training",
+                    outcome: .conditionFailed,
+                    achievedRank: achievedRank,
+                    score: goodRate,
+                    metrics: [
+                        "mode": .string("chord_precision"),
+                        "result": .string("rank_not_met"),
+                        "good_rate": .int(goodRate),
+                        "rank": .string(achievedRank),
+                        "required_rank": .string(requiredRank)
+                    ]
+                )
+            }
             return
         }
         progressSaveStarted = true

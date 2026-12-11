@@ -59,6 +59,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useGameStore } from '@/stores/gameStore';
 import { useGeoStore } from '@/stores/geoStore';
 import { getEarTrainingLessonClearConditionText } from '@/utils/earTrainingLessonClearCondition';
+import type { EarTrainingStageFailurePayload } from '@/utils/coachingTaskClearBridge';
 
 interface EarTrainingLessonContext {
   lessonId: string;
@@ -72,6 +73,7 @@ interface EarTrainingGameScreenProps {
   lessonContext: EarTrainingLessonContext | null;
   initialPracticeMode: boolean;
   onLessonStageClear: (lessonRank: 'S' | 'A' | 'B' | 'C') => Promise<void>;
+  onLessonStageFail?: (payload: EarTrainingStageFailurePayload) => void;
   onBack: () => void;
   onPracticeModeRestartFromSettings?: (nextPracticeMode: boolean) => void;
   earMidi: GameMidiBindings;
@@ -194,6 +196,7 @@ const EarTrainingGameScreen: React.FC<EarTrainingGameScreenProps> = ({
   lessonContext,
   initialPracticeMode,
   onLessonStageClear,
+  onLessonStageFail,
   onBack,
   onPracticeModeRestartFromSettings,
   earMidi,
@@ -447,7 +450,7 @@ const EarTrainingGameScreen: React.FC<EarTrainingGameScreenProps> = ({
     triggerFeedback,
   ]);
 
-  const finishGameOver = useCallback((message: string) => {
+  const finishGameOver = useCallback((message: string, failureReason?: 'lose' | 'time_over') => {
     pendingImpactHandlersRef.current.clear();
     clearFailTimer();
     clearTransitionTimer();
@@ -456,7 +459,22 @@ const EarTrainingGameScreen: React.FC<EarTrainingGameScreenProps> = ({
     stopPhraseAudio();
     setGameState('gameOver');
     setStatusText(message);
-  }, [clearFailTimer, clearTimeLimitTimer, clearTransitionTimer, stopPhraseAudio]);
+    if (failureReason && !practiceMode && lessonContext && !progressSaveStartedRef.current) {
+      progressSaveStartedRef.current = true;
+      onLessonStageFail?.({
+        outcome: 'game_over',
+        metrics: { result: failureReason },
+      });
+    }
+  }, [
+    clearFailTimer,
+    clearTimeLimitTimer,
+    clearTransitionTimer,
+    lessonContext,
+    onLessonStageFail,
+    practiceMode,
+    stopPhraseAudio,
+  ]);
 
   const failCurrentPhrase = useCallback(() => {
     const currentAttempt = attemptRef.current;
@@ -484,7 +502,7 @@ const EarTrainingGameScreen: React.FC<EarTrainingGameScreenProps> = ({
       });
 
       if (outcome === 'gameOver') {
-        finishGameOver(copy.gameOver);
+        finishGameOver(copy.gameOver, 'lose');
         return;
       }
 
@@ -569,7 +587,7 @@ const EarTrainingGameScreen: React.FC<EarTrainingGameScreenProps> = ({
       setTimeRemaining(prev => {
         const next = Math.max(0, prev - 1);
         if (next <= 0) {
-          finishGameOver(copy.timeOver);
+          finishGameOver(copy.timeOver, 'time_over');
         }
         return next;
       });

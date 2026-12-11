@@ -1000,7 +1000,7 @@ final class EarTrainingAdlibCallResponseBattleController: ObservableObject {
         guard damage > 0 else { return }
         playerHp = max(0, playerHp - damage)
         if playerHp <= 0 {
-            finishGameOver(message: copy.gameOver)
+            finishGameOver(message: copy.gameOver, failureReason: "lose")
         }
     }
 
@@ -1119,7 +1119,7 @@ final class EarTrainingAdlibCallResponseBattleController: ObservableObject {
         guard damage > 0 else { return }
         playerHp = max(0, playerHp - damage)
         if playerHp <= 0 {
-            finishGameOver(message: copy.gameOver)
+            finishGameOver(message: copy.gameOver, failureReason: "lose")
         }
     }
 
@@ -1155,7 +1155,7 @@ final class EarTrainingAdlibCallResponseBattleController: ObservableObject {
         saveLessonProgressIfNeeded(rank: lastRankStorage ?? .good)
     }
 
-    private func finishGameOver(message: String) {
+    private func finishGameOver(message: String, failureReason: String? = nil) {
         guard gameState != .gameOver else { return }
         pendingImpactHandlers.removeAll()
         cancelAllTasks(keepsAudio: true)
@@ -1165,6 +1165,22 @@ final class EarTrainingAdlibCallResponseBattleController: ObservableObject {
         QuestJinglePlayer.playGameOver()
         statusText = message
         publishSnapshot()
+
+        if let failureReason, !practiceMode, let lessonContext, !progressSaveStarted {
+            progressSaveStarted = true
+            let mode = stage.mode?.rawValue ?? "adlib_call_response"
+            Task { [supabase, lessonContext, mode] in
+                await supabase.recordAssignmentAttempt(
+                    target: lessonContext.target,
+                    taskType: "ear_training",
+                    outcome: .gameOver,
+                    metrics: [
+                        "mode": .string(mode),
+                        "result": .string(failureReason)
+                    ]
+                )
+            }
+        }
     }
 
     private func rank(for accuracy: Double) -> EarTrainingRank {
