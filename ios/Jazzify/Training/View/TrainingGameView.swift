@@ -10,8 +10,15 @@ struct TrainingGameView<ResultContent: View>: View {
     @State private var isSettingsOpen = false
     let locale: AppLocale
     let onClose: () -> Void
-    /// 結果オーバーレイ。引数は (スコア, 練習モード, インプレース再挑戦)。
-    let resultContent: (Int, Bool, @escaping () -> Void) -> ResultContent
+    /// 結果オーバーレイ。引数は (スコア, 練習モード, 苦手項目一覧, 回答ログペイロード, インプレース再挑戦, 苦手復習開始)。
+    let resultContent: (
+        Int,
+        Bool,
+        [TrainingWeakSummaryItem],
+        [TrainingAnswerLogPayload],
+        @escaping () -> Void,
+        @escaping () -> Void
+    ) -> ResultContent
 
     private static var pianoHeight: CGFloat { EarTrainingBattleStageKit.chordPadKeyboardHeight }
 
@@ -21,7 +28,14 @@ struct TrainingGameView<ResultContent: View>: View {
         lessonContext: TrainingLessonContext?,
         locale: AppLocale,
         onClose: @escaping () -> Void,
-        @ViewBuilder resultContent: @escaping (Int, Bool, @escaping () -> Void) -> ResultContent
+        @ViewBuilder resultContent: @escaping (
+            Int,
+            Bool,
+            [TrainingWeakSummaryItem],
+            [TrainingAnswerLogPayload],
+            @escaping () -> Void,
+            @escaping () -> Void
+        ) -> ResultContent
     ) {
         _session = StateObject(wrappedValue: TrainingGameSession(
             training: training,
@@ -101,13 +115,15 @@ struct TrainingGameView<ResultContent: View>: View {
         }) {
             EarTrainingSettingsSheet(
                 isEnglishCopy: locale == .en,
-                stageRunMode: EarTrainingStageRunModeConfig(
-                    practiceMode: session.practiceMode,
-                    onApplyPracticeModeAndRestart: { mode in
-                        isSettingsOpen = false
-                        session.restartInPlace(practiceMode: mode)
-                    }
-                ),
+                stageRunMode: session.isWeakReview
+                    ? nil
+                    : EarTrainingStageRunModeConfig(
+                        practiceMode: session.practiceMode,
+                        onApplyPracticeModeAndRestart: { mode in
+                            isSettingsOpen = false
+                            session.restartInPlace(practiceMode: mode)
+                        }
+                    ),
                 onDismiss: { isSettingsOpen = false },
                 onExit: onClose
             )
@@ -135,6 +151,7 @@ struct TrainingGameView<ResultContent: View>: View {
             }
             .ignoresSafeArea(edges: .top)
             .allowsHitTesting(!isFinished)
+            .accessibilityHidden(isFinished)
 
             if let question = session.question, session.hud.phase != .countdown {
                 staffOverlay(question: question, size: size)
@@ -161,12 +178,37 @@ struct TrainingGameView<ResultContent: View>: View {
                 .frame(height: Self.pianoHeight)
             }
             .allowsHitTesting(!isFinished)
+            .accessibilityHidden(isFinished)
 
             if session.hud.phase == .finished {
-                resultContent(session.runtime.score, session.practiceMode) {
-                    session.restartInPlace()
+                if session.weakReviewCompleted, let queue = session.activeWeakReviewQueue {
+                    WeakReviewCompleteOverlayView(
+                        subtitle: session.training.localizedTitle(locale),
+                        summaryText: locale == .ja
+                            ? "\(queue.items.count)件の苦手な問題を復習しました"
+                            : "Reviewed \(queue.items.count) weak items",
+                        locale: locale,
+                        onRetry: {
+                            session.startWeakReview(queue: queue)
+                        },
+                        onFinish: onClose
+                    )
+                    .zIndex(50)
+                } else if !session.isWeakReview {
+                    resultContent(
+                        session.runtime.score,
+                        session.practiceMode,
+                        session.weakItems,
+                        session.answerLogsPayload,
+                        { session.restartInPlace() },
+                        {
+                            if let queue = TrainingWeakItems.buildReviewQueue(from: session.weakItems) {
+                                session.startWeakReview(queue: queue)
+                            }
+                        }
+                    )
+                    .zIndex(50)
                 }
-                .zIndex(50)
             }
         }
     }
@@ -220,9 +262,20 @@ struct TrainingGameView<ResultContent: View>: View {
     }
 
     private var trainingHud: some View {
+        let leftLabel: String
+        if session.isWeakReview {
+            leftLabel = locale == .en ? "REVIEW" : "復習"
+        } else {
+            leftLabel = "SCORE \(session.hud.score)"
+        }
+
         let timeLabel: String
         if session.hud.phase == .countdown {
             timeLabel = "\(session.hud.countdownSec)"
+        } else if session.isWeakReview,
+                  let remaining = session.hud.weakReviewRemaining,
+                  let total = session.hud.weakReviewTotal {
+            timeLabel = locale == .en ? "\(remaining)/\(total) left" : "残り \(remaining)/\(total)"
         } else if session.practiceMode {
             timeLabel = "∞"
         } else {
@@ -230,7 +283,7 @@ struct TrainingGameView<ResultContent: View>: View {
         }
 
         return HStack {
-            Text("SCORE \(session.hud.score)")
+            Text(leftLabel)
                 .font(.system(size: 18, weight: .black, design: .rounded))
                 .foregroundStyle(.yellow)
 
@@ -242,6 +295,9 @@ struct TrainingGameView<ResultContent: View>: View {
 
             Spacer()
 
+            // 結果/復習完了オーバーレイ表示中は HUD ボタンをツリーから外す（コンテナの
+            // accessibilityHidden だけでは iOS 27 で Button が a11y ツリーに残るため）。
+            if session.hud.phase != .finished {
             HStack(spacing: 8) {
                 Button {
                     session.isPaused = true
@@ -265,6 +321,7 @@ struct TrainingGameView<ResultContent: View>: View {
                         .clipShape(RoundedRectangle(cornerRadius: 8))
                 }
                 .buttonStyle(.plain)
+            }
             }
         }
         .padding(.horizontal, 18)

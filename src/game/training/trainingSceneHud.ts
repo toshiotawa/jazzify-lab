@@ -4,6 +4,9 @@ export interface TrainingSceneHud {
   readonly remainSec: number;
   readonly score: number;
   readonly endless: boolean;
+  readonly weakReviewRemaining?: number | null;
+  readonly weakReviewTotal?: number | null;
+  readonly isEnglishCopy?: boolean;
 }
 
 export type MutableTrainingSceneHud = {

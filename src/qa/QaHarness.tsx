@@ -17,6 +17,7 @@ import {
   QA_DEFENSE_SIMPLE_STAGE,
   QA_HARNESS_BUNDLE_MARKER,
   QA_TRAINING_CHORD_ROW,
+  QA_TRAINING_PROGRESSION_ROW,
 } from '@/qa/qaFixtures';
 import { useAuthStore } from '@/stores/authStore';
 import { useGameStore } from '@/stores/gameStore';
@@ -25,7 +26,8 @@ type QaScenario =
   | 'defense-simple'
   | 'defense-tier'
   | 'defense-shared-progression'
-  | 'training-basic';
+  | 'training-basic'
+  | 'training-progression';
 
 type QaScreen = 'game' | 'ranking' | 'home';
 
@@ -55,6 +57,12 @@ interface QaStateSnapshot {
   readonly preparedRatio: number;
   readonly score: number;
   readonly elapsedSec: number;
+  readonly isWeakReview: boolean;
+  readonly weakReviewRemaining: number | null;
+  readonly weakReviewTotal: number | null;
+  readonly weakReviewCompleted: boolean;
+  readonly weakItemCount: number;
+  readonly lastTrainingAnswerLogsCount: number | null;
   readonly recordCounts: QaRecordCounts & { readonly totalClearRecords: number };
 }
 
@@ -63,6 +71,7 @@ interface QaWindowApi {
   readonly forceGameOver: () => void;
   readonly forceEndlessPrompt: () => void;
   readonly answerCurrentQuestion: () => boolean;
+  readonly seedWeakAnswers: () => void;
   readonly getState: () => QaStateSnapshot;
 }
 
@@ -96,10 +105,23 @@ const parseScenario = (pathname: string): QaScenario => {
     slug === 'defense-tier'
     || slug === 'defense-shared-progression'
     || slug === 'training-basic'
+    || slug === 'training-progression'
   ) {
     return slug;
   }
   return 'defense-simple';
+};
+
+const extractAnswerLogsCountFromBody = (body: BodyInit | null | undefined): number | null => {
+  if (typeof body !== 'string') return null;
+  try {
+    const parsed: unknown = JSON.parse(body);
+    if (!parsed || typeof parsed !== 'object') return null;
+    const logs: unknown = Reflect.get(parsed, 'p_answer_logs');
+    return Array.isArray(logs) ? logs.length : null;
+  } catch {
+    return null;
+  }
 };
 
 const resolveRequestUrl = (input: RequestInfo | URL): string => {
@@ -218,6 +240,7 @@ const QaHarness: React.FC = () => {
   const audioFetchCountRef = useRef(0);
   const audioDecodeCountRef = useRef(0);
   const recordCountsRef = useRef<QaRecordCounts>(createEmptyRecordCounts());
+  const lastTrainingAnswerLogsCountRef = useRef<number | null>(null);
 
   useEffect(() => {
     setPracticeMode(initialPracticeMode);
@@ -230,6 +253,7 @@ const QaHarness: React.FC = () => {
     audioFetchCountRef.current = 0;
     audioDecodeCountRef.current = 0;
     recordCountsRef.current = createEmptyRecordCounts();
+    lastTrainingAnswerLogsCountRef.current = null;
 
     useAuthStore.setState({
       user: QA_USER,
@@ -275,6 +299,10 @@ const QaHarness: React.FC = () => {
             counts.finalizeDefenseEndless += 1;
           } else if (url.includes('rpc_upsert_training_score')) {
             counts.upsertTrainingScore += 1;
+            const logsCount = extractAnswerLogsCountFromBody(init?.body);
+            if (logsCount !== null) {
+              lastTrainingAnswerLogsCountRef.current = logsCount;
+            }
           } else if (url.includes('/rest/v1/defense_stage_clears') && method === 'POST') {
             counts.defenseStageClearUpsert += 1;
           }
@@ -316,10 +344,14 @@ const QaHarness: React.FC = () => {
         defenseHookRef.current?.forceEndlessPrompt();
       },
       answerCurrentQuestion: () => trainingHookRef.current?.answerCurrentQuestion() ?? false,
+      seedWeakAnswers: () => {
+        trainingHookRef.current?.seedWeakAnswers();
+      },
       getState: (): QaStateSnapshot => {
         const counts = recordCountsRef.current;
-        const hook = scenario === 'training-basic' ? trainingHookRef.current : defenseHookRef.current;
-        const snapshot = hook?.getSnapshot();
+        const isTrainingScenario = scenario === 'training-basic' || scenario === 'training-progression';
+        const trainingSnapshot = isTrainingScenario ? trainingHookRef.current?.getSnapshot() : undefined;
+        const defenseSnapshot = !isTrainingScenario ? defenseHookRef.current?.getSnapshot() : undefined;
         const totalClearRecords = counts.recordDefenseClearV2
           + counts.recordDefenseStageClearV2
           + counts.defenseStageClearUpsert
@@ -328,19 +360,25 @@ const QaHarness: React.FC = () => {
           screen: screenRef.current,
           mountId: mountIdRef.current,
           mountCount: mountCountRef.current,
-          phase: snapshot?.phase ?? 'unmounted',
-          runGeneration: snapshot?.runGeneration ?? 0,
-          practiceMode: snapshot?.practiceMode ?? practiceModeRef.current,
-          audioContextState: snapshot?.audioContextState ?? 'none',
-          isPlaying: snapshot?.isPlaying ?? false,
-          isPaused: snapshot?.isPaused ?? false,
+          phase: trainingSnapshot?.phase ?? defenseSnapshot?.phase ?? 'unmounted',
+          runGeneration: trainingSnapshot?.runGeneration ?? defenseSnapshot?.runGeneration ?? 0,
+          practiceMode: trainingSnapshot?.practiceMode ?? defenseSnapshot?.practiceMode ?? practiceModeRef.current,
+          audioContextState: trainingSnapshot?.audioContextState ?? defenseSnapshot?.audioContextState ?? 'none',
+          isPlaying: trainingSnapshot?.isPlaying ?? defenseSnapshot?.isPlaying ?? false,
+          isPaused: trainingSnapshot?.isPaused ?? defenseSnapshot?.isPaused ?? false,
           audioLoadCount: audioDecodeCountRef.current,
           audioFetchCount: audioFetchCountRef.current,
           audioDecodeCount: audioDecodeCountRef.current,
-          speedRatio: snapshot?.speedRatio ?? 1,
-          preparedRatio: snapshot?.preparedRatio ?? 1,
-          score: snapshot?.score ?? 0,
-          elapsedSec: snapshot?.elapsedSec ?? 0,
+          speedRatio: trainingSnapshot?.speedRatio ?? defenseSnapshot?.speedRatio ?? 1,
+          preparedRatio: trainingSnapshot?.preparedRatio ?? defenseSnapshot?.preparedRatio ?? 1,
+          score: trainingSnapshot?.score ?? defenseSnapshot?.score ?? 0,
+          elapsedSec: trainingSnapshot?.elapsedSec ?? defenseSnapshot?.elapsedSec ?? 0,
+          isWeakReview: trainingSnapshot?.isWeakReview ?? false,
+          weakReviewRemaining: trainingSnapshot?.weakReviewRemaining ?? null,
+          weakReviewTotal: trainingSnapshot?.weakReviewTotal ?? null,
+          weakReviewCompleted: trainingSnapshot?.weakReviewCompleted ?? false,
+          weakItemCount: trainingSnapshot?.weakItemCount ?? 0,
+          lastTrainingAnswerLogsCount: lastTrainingAnswerLogsCountRef.current,
           recordCounts: {
             ...counts,
             totalClearRecords,
@@ -418,34 +456,55 @@ const QaHarness: React.FC = () => {
         </p>
         <button
           type="button"
-          data-testid={scenario === 'training-basic' ? 'qa-relaunch-training' : 'qa-relaunch-defense'}
+          data-testid={
+            scenario === 'training-basic' || scenario === 'training-progression'
+              ? 'qa-relaunch-training'
+              : 'qa-relaunch-defense'
+          }
           onClick={handleRelaunch}
           className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500"
         >
-          {scenario === 'training-basic' ? 'トレーニング開始' : 'ディフェンス開始'}
+          {scenario === 'training-basic' || scenario === 'training-progression'
+            ? 'トレーニング開始'
+            : 'ディフェンス開始'}
         </button>
       </div>
     );
   }
 
+  const isTrainingScenario = scenario === 'training-basic' || scenario === 'training-progression';
+  const trainingRow = scenario === 'training-progression'
+    ? QA_TRAINING_PROGRESSION_ROW
+    : QA_TRAINING_CHORD_ROW;
+
   return (
     <div data-qa-marker={QA_HARNESS_BUNDLE_MARKER} data-qa-scenario={scenario} data-qa-screen={screen}>
-      {scenario === 'training-basic' ? (
+      {isTrainingScenario ? (
         <TrainingGameScreen
-          training={QA_TRAINING_CHORD_ROW}
+          training={trainingRow}
           practiceMode={practiceMode}
           onFinished={handleTrainingFinished}
           onApplyPracticeModeAndRestart={handleApplyPracticeMode}
           onExit={handleExitToHome}
           qaHookRef={trainingHookRef}
           onQaMount={handleQaMount}
-          renderResult={({ score, practiceMode: resultPracticeMode, onRetry }) => (
+          renderResult={({
+            score,
+            practiceMode: resultPracticeMode,
+            weakItems,
+            answerLogsPayload,
+            onRetry,
+            onStartWeakReview,
+          }) => (
             <TrainingResult
-              trainingTitle={QA_TRAINING_CHORD_ROW.titleJa}
-              trainingId={QA_TRAINING_CHORD_ROW.id}
-              trainingKind={QA_TRAINING_CHORD_ROW.kind}
+              trainingTitle={trainingRow.titleJa}
+              trainingId={trainingRow.id}
+              trainingKind={trainingRow.kind}
               score={score}
               practiceMode={resultPracticeMode}
+              weakItems={weakItems}
+              answerLogsPayload={answerLogsPayload}
+              onStartWeakReview={onStartWeakReview}
               onRetry={onRetry}
               onRanking={handleOpenRanking}
               onExit={handleExitToHome}

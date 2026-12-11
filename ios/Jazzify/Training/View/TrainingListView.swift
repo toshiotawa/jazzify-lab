@@ -179,7 +179,7 @@ struct TrainingListView: View {
                         returnToList(fromTraining: true)
                     }
                 }
-            ) { score, practice, onRetry in
+            ) { score, practice, weakItems, answerLogsPayload, onRetry, onStartWeakReview in
                 TrainingResultView(
                     training: session.training,
                     score: score,
@@ -189,8 +189,11 @@ struct TrainingListView: View {
                     coachingGoalTaskId: coachingGoalTaskId,
                     coachingGoalClearTarget: coachingGoalClearTarget,
                     coachingGoalSet: displayedGoalSet,
+                    weakItems: weakItems,
+                    answerLogsPayload: answerLogsPayload,
                     locale: locale,
                     onRetry: onRetry,
+                    onStartWeakReview: onStartWeakReview,
                     onRanking: {
                         playSession = nil
                         resumeTrainingId = nil

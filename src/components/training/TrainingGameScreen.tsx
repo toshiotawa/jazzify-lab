@@ -6,6 +6,7 @@ import React, {
   useState,
 } from 'react';
 
+import { WeakReviewCompleteOverlay } from '@/components/common/WeakReviewCompleteOverlay';
 import EarTrainingSettingsModal from '@/components/earTraining/EarTrainingSettingsModal';
 import { TrainingCanvas, type TrainingCanvasHandle } from '@/components/training/TrainingCanvas';
 import { TrainingStaff } from '@/components/training/TrainingStaff';
@@ -57,6 +58,18 @@ import type {
   TrainingRuntime,
 } from '@/game/training/trainingTypes';
 import {
+  buildTrainingWeakItems,
+  buildTrainingWeakReviewQueue,
+  deriveProgressionUnitKeyLabel,
+  isProgressionKeyAggregation,
+  resolveTrainingQuestionDisplayLabel,
+  serializeTrainingAnswerLogs,
+  type TrainingAnswerLogEntry,
+  type TrainingAnswerLogPayload,
+  type TrainingWeakReviewQueue,
+  type TrainingWeakSummaryItem,
+} from '@/game/training/trainingWeakItems';
+import {
   TRAINING_COUNTDOWN_SEC,
   TRAINING_GAME_DURATION_SEC,
   TRAINING_GUARD_POSE_SEC,
@@ -78,6 +91,7 @@ export interface TrainingQaHookHandle {
   readonly forceClear: () => void;
   readonly forceGameOver: () => void;
   readonly answerCurrentQuestion: () => boolean;
+  readonly seedWeakAnswers: () => void;
   readonly getSnapshot: () => {
     readonly phase: string;
     readonly runGeneration: number;
@@ -89,6 +103,11 @@ export interface TrainingQaHookHandle {
     readonly preparedRatio: number;
     readonly score: number;
     readonly elapsedSec: number;
+    readonly isWeakReview: boolean;
+    readonly weakReviewRemaining: number | null;
+    readonly weakReviewTotal: number | null;
+    readonly weakReviewCompleted: boolean;
+    readonly weakItemCount: number;
   };
 }
 
@@ -101,7 +120,10 @@ interface TrainingGameScreenProps {
   readonly renderResult?: (params: {
     readonly score: number;
     readonly practiceMode: boolean;
+    readonly weakItems: readonly TrainingWeakSummaryItem[];
+    readonly answerLogsPayload: readonly TrainingAnswerLogPayload[];
     readonly onRetry: () => void;
+    readonly onStartWeakReview: () => void;
   }) => React.ReactNode;
   readonly qaHookRef?: React.MutableRefObject<TrainingQaHookHandle | null>;
   readonly onQaMount?: (mountId: string) => void;
@@ -136,7 +158,14 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
   const isSettingsOpenRef = useRef(false);
   const practiceModeRef = useRef(practiceMode);
   practiceModeRef.current = practiceMode;
-  const hudRef = useRef<MutableTrainingSceneHud>(createTrainingRestartHud(practiceMode));
+  const questionShownAtSecRef = useRef(0);
+  const answerLogsRef = useRef<TrainingAnswerLogEntry[]>([]);
+  const unitAttemptIdRef = useRef(0);
+  const weakReviewQueueRef = useRef<TrainingWeakReviewQueue | null>(null);
+  const weakReviewItemIndexRef = useRef(0);
+  const weakReviewQuestionIndexRef = useRef(0);
+  const isWeakReviewRef = useRef(false);
+  const qaSeededWeakAnswersRef = useRef(false);
 
   const profile = useAuthStore((state) => state.profile);
   const geoCountry = useGeoStore((state) => state.country);
@@ -145,6 +174,7 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const hudRef = useRef<MutableTrainingSceneHud>(createTrainingRestartHud(practiceMode, null, isEnglishCopy));
   const settings = useGameStore((state) => state.settings);
   const updateSettings = useGameStore((state) => state.updateSettings);
   const notationInstrumentId = settings.notationInstrumentId;
@@ -155,6 +185,14 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
   phaseRef.current = phase;
   const [countdownSec, setCountdownSec] = useState(TRAINING_COUNTDOWN_SEC);
   const [finalScore, setFinalScore] = useState<number | null>(null);
+  const [isWeakReview, setIsWeakReview] = useState(false);
+  const [weakReviewCompleted, setWeakReviewCompleted] = useState(false);
+  const weakReviewCompletedRef = useRef(false);
+  weakReviewCompletedRef.current = weakReviewCompleted;
+  const [finalWeakItems, setFinalWeakItems] = useState<readonly TrainingWeakSummaryItem[]>([]);
+  const finalWeakItemsRef = useRef<readonly TrainingWeakSummaryItem[]>([]);
+  finalWeakItemsRef.current = finalWeakItems;
+  const [finalAnswerLogsPayload, setFinalAnswerLogsPayload] = useState<readonly TrainingAnswerLogPayload[]>([]);
   const [runId, setRunId] = useState(0);
   const runIdRef = useRef(0);
   runIdRef.current = runId;
@@ -188,9 +226,11 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
     [usesProgressionUnits, training, notationInstrumentId, ignoreNotationInstrument],
   );
   progressionUnitsRef.current = progressionUnits;
-  const showHints = practiceMode;
+  // 苦手復習は本番結果からのみ入るが、将来の変更に備えて練習モード扱いを明示的に無効化する
+  const effectivePracticeMode = practiceMode && !isWeakReview;
+  const showHints = effectivePracticeMode;
   const staffNoteOpacity = trainingStaffNoteOpacity(
-    practiceMode,
+    effectivePracticeMode,
     training.kind,
     training.config.scorePerVoicing === true,
   );
@@ -201,13 +241,26 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
 
   const spawnQuestion = useCallback((): TrainingQuestion => {
     let built: TrainingQuestion;
-    if (usesProgressionUnits) {
+    const activeWeakQueue = weakReviewQueueRef.current;
+    if (activeWeakQueue) {
+      const item = activeWeakQueue.items[weakReviewItemIndexRef.current];
+      const queued = item?.questions[weakReviewQuestionIndexRef.current];
+      if (!queued) {
+        throw new Error(`Training ${training.slug}: weak review question missing`);
+      }
+      built = queued;
+      hudRef.current.weakReviewRemaining = Math.max(0, activeWeakQueue.items.length - weakReviewItemIndexRef.current);
+      hudRef.current.weakReviewTotal = activeWeakQueue.items.length;
+    } else if (usesProgressionUnits) {
       const units = progressionUnitsRef.current;
       if (!units || units.length === 0) {
         throw new Error(`Training ${training.slug}: progression units missing`);
       }
       if (progressionCursorRef.current == null) {
         progressionCursorRef.current = pickInitialProgressionCursor(units, progressionShuffleUnits);
+      }
+      if (progressionCursorRef.current.chordIndex === 0) {
+        unitAttemptIdRef.current += 1;
       }
       built = questionAtProgressionCursor(units, progressionCursorRef.current);
     } else {
@@ -218,6 +271,7 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
         previousQuestionKey: prevQuestionKeyRef.current,
       });
     }
+    questionShownAtSecRef.current = runtimeRef.current.elapsedSec;
     prevQuestionKeyRef.current = built.questionKey;
     runtimeRef.current.question = built;
     runtimeRef.current.correctTargetIndices = [];
@@ -232,6 +286,56 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
     usesProgressionUnits,
     progressionShuffleUnits,
   ]);
+
+  const recordCurrentAnswer = useCallback((completed: boolean): void => {
+    if (practiceModeRef.current || weakReviewQueueRef.current != null) return;
+    const current = runtimeRef.current.question;
+    if (!current) return;
+    const durationMs = Math.max(0, Math.round((runtimeRef.current.elapsedSec - questionShownAtSecRef.current) * 1000));
+    if (!completed && durationMs <= 0) return;
+
+    const cursor = usesProgressionUnits ? progressionCursorRef.current : null;
+    const unit = cursor && progressionUnitsRef.current
+      ? progressionUnitsRef.current[cursor.unitIndex] ?? null
+      : null;
+    const keyLabel = unit ? deriveProgressionUnitKeyLabel(unit) : null;
+
+    answerLogsRef.current.push({
+      questionKey: current.questionKey,
+      label: resolveTrainingQuestionDisplayLabel(current),
+      durationMs,
+      completed,
+      unitIndex: cursor ? cursor.unitIndex : null,
+      unitAttemptId: cursor ? unitAttemptIdRef.current : null,
+      keyFifths: unit ? unit.keyFifths : null,
+      keyLabel,
+      questionSnapshot: current,
+    });
+  }, [usesProgressionUnits]);
+
+  const advanceWeakReviewOrFinish = useCallback((): void => {
+    const queue = weakReviewQueueRef.current;
+    if (!queue) return;
+    const currentItem = queue.items[weakReviewItemIndexRef.current];
+    if (currentItem && weakReviewQuestionIndexRef.current + 1 < currentItem.questions.length) {
+      weakReviewQuestionIndexRef.current += 1;
+      spawnQuestion();
+      return;
+    }
+    if (weakReviewItemIndexRef.current + 1 < queue.items.length) {
+      weakReviewItemIndexRef.current += 1;
+      weakReviewQuestionIndexRef.current = 0;
+      spawnQuestion();
+      return;
+    }
+    hudRef.current.weakReviewRemaining = 0;
+    runtimeRef.current.result = 'finished';
+    bgmRef.current?.stop();
+    FantasySoundManager.playStageClear();
+    setWeakReviewCompleted(true);
+    setPhase('finished');
+    canvasRef.current?.draw(runtimeRef.current, hudRef.current);
+  }, [spawnQuestion]);
 
   const advanceProgressionAfterCorrect = useCallback((): void => {
     const units = progressionUnitsRef.current;
@@ -252,13 +356,25 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
   const restartInPlace = useCallback((requestedPracticeMode?: boolean): void => {
     const nextMode = resolveTrainingRestartPracticeMode(requestedPracticeMode, practiceModeRef.current);
     practiceModeRef.current = nextMode;
+    weakReviewQueueRef.current = null;
+    weakReviewItemIndexRef.current = 0;
+    weakReviewQuestionIndexRef.current = 0;
+    isWeakReviewRef.current = false;
+    qaSeededWeakAnswersRef.current = false;
+    answerLogsRef.current = [];
+    unitAttemptIdRef.current = 0;
+    questionShownAtSecRef.current = 0;
     bgmRef.current?.stop();
-    runtimeRef.current = createTrainingRestartRuntime(nextMode);
-    hudRef.current = createTrainingRestartHud(nextMode);
+    runtimeRef.current = createTrainingRestartRuntime(nextMode, false);
+    hudRef.current = createTrainingRestartHud(nextMode, null, isEnglishCopy);
     lastFrameRef.current = null;
     prevQuestionKeyRef.current = null;
     progressionCursorRef.current = null;
     spawnQuestion();
+    setIsWeakReview(false);
+    setWeakReviewCompleted(false);
+    setFinalWeakItems([]);
+    setFinalAnswerLogsPayload([]);
     setFinalScore(null);
     setCountdownSec(TRAINING_COUNTDOWN_SEC);
     setPhase('countdown');
@@ -267,7 +383,32 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
     if (requestedPracticeMode !== undefined) {
       onApplyPracticeModeAndRestart(nextMode);
     }
-  }, [onApplyPracticeModeAndRestart, spawnQuestion]);
+  }, [isEnglishCopy, onApplyPracticeModeAndRestart, spawnQuestion]);
+
+  const startWeakReview = useCallback((queue: TrainingWeakReviewQueue): void => {
+    if (queue.items.length === 0) return;
+    bgmRef.current?.stop();
+    weakReviewQueueRef.current = queue;
+    weakReviewItemIndexRef.current = 0;
+    weakReviewQuestionIndexRef.current = 0;
+    isWeakReviewRef.current = true;
+    qaSeededWeakAnswersRef.current = false;
+    practiceModeRef.current = false;
+    questionShownAtSecRef.current = 0;
+    runtimeRef.current = createTrainingRestartRuntime(false, true);
+    hudRef.current = createTrainingRestartHud(false, queue.items.length, isEnglishCopy);
+    lastFrameRef.current = null;
+    prevQuestionKeyRef.current = null;
+    progressionCursorRef.current = null;
+    spawnQuestion();
+    setIsWeakReview(true);
+    setWeakReviewCompleted(false);
+    setFinalScore(null);
+    setCountdownSec(TRAINING_COUNTDOWN_SEC);
+    setPhase('countdown');
+    setIsSettingsOpen(false);
+    setRunId((id) => id + 1);
+  }, [isEnglishCopy, spawnQuestion]);
 
   useEffect(() => {
     FantasySoundManager.enableRootSound(
@@ -286,6 +427,7 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
     if (countdownSec <= 0) {
       setPhase('playing');
       runtimeRef.current.elapsedSec = 0;
+      questionShownAtSecRef.current = 0;
       return undefined;
     }
     const timer = window.setTimeout(() => {
@@ -415,9 +557,18 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
           }
         }
         performTrainingDefeat(runtimeRef.current, runtimeRef.current.elapsedSec, TRAINING_GUARD_POSE_SEC);
-        runtimeRef.current.score += 1;
+        if (!weakReviewQueueRef.current) {
+          runtimeRef.current.score += 1;
+        }
       }
       if (!result.completed) return;
+      if (weakReviewQueueRef.current) {
+        advanceWeakReviewOrFinish();
+        return;
+      }
+      if (!practiceModeRef.current) {
+        recordCurrentAnswer(true);
+      }
       if (usesProgressionUnits) {
         advanceProgressionAfterCorrect();
       }
@@ -439,7 +590,14 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
     }
 
     performTrainingDefeat(runtimeRef.current, runtimeRef.current.elapsedSec, TRAINING_GUARD_POSE_SEC);
+    if (weakReviewQueueRef.current) {
+      advanceWeakReviewOrFinish();
+      return;
+    }
     runtimeRef.current.score += 1;
+    if (!practiceModeRef.current) {
+      recordCurrentAnswer(true);
+    }
     if (usesProgressionUnits) {
       advanceProgressionAfterCorrect();
     }
@@ -449,9 +607,12 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
     spawnQuestion,
     training.kind,
     training.playRootOnCorrect,
+    training.config.playRootOnFirstVoicingComplete,
     voiceSequential,
     usesProgressionUnits,
     advanceProgressionAfterCorrect,
+    recordCurrentAnswer,
+    advanceWeakReviewOrFinish,
   ]);
   handleNoteOnRef.current = handleNoteOn;
 
@@ -485,6 +646,8 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
     let lastScore = -1;
     let lastCountdownSec = -1;
     let lastPhaseDrawn: string = '';
+    let lastWeakRemaining: number | null = null;
+    let lastWeakTotal: number | null = null;
 
     const tick = (now: number): void => {
       const last = lastFrameRef.current ?? now;
@@ -493,12 +656,13 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
 
       const runtime = runtimeRef.current;
       const hud = hudRef.current;
+      const endless = practiceMode || isWeakReviewRef.current;
 
       if (phase === 'countdown') {
         hud.phase = 'countdown';
         hud.countdownSec = countdownSec;
-        hud.remainSec = practiceMode ? 0 : TRAINING_GAME_DURATION_SEC;
-        hud.endless = practiceMode;
+        hud.remainSec = endless ? 0 : TRAINING_GAME_DURATION_SEC;
+        hud.endless = endless;
         hud.score = runtime.score;
       } else {
         const finished = tickTrainingTimer(runtime, dt);
@@ -506,19 +670,37 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
 
         hud.phase = 'playing';
         hud.countdownSec = 0;
-        hud.endless = practiceMode;
-        hud.remainSec = practiceMode
+        hud.endless = endless;
+        hud.remainSec = endless
           ? 0
           : Math.max(0, Math.ceil(runtime.durationSec - runtime.elapsedSec));
         hud.score = runtime.score;
 
         if (finished) {
           runtime.result = 'finished';
+          if (!practiceModeRef.current && !weakReviewQueueRef.current) {
+            if (!qaSeededWeakAnswersRef.current) {
+              recordCurrentAnswer(false);
+            }
+            const aggregateByUnit = isProgressionKeyAggregation(progressionUnitsRef.current);
+            const weak = buildTrainingWeakItems(answerLogsRef.current, {
+              aggregateByUnit,
+              progressionUnits: progressionUnitsRef.current,
+            });
+            const serialized = serializeTrainingAnswerLogs(answerLogsRef.current);
+            setFinalWeakItems(weak);
+            setFinalAnswerLogsPayload(serialized);
+          } else {
+            setFinalWeakItems([]);
+            setFinalAnswerLogsPayload([]);
+          }
           setPhase('finished');
           setFinalScore(runtime.score);
           bgmRef.current?.stop();
           FantasySoundManager.playStageClear();
-          onFinishedRef.current(runtime.score);
+          if (!weakReviewQueueRef.current) {
+            onFinishedRef.current(runtime.score);
+          }
           canvasRef.current?.draw(runtime, hudRef.current);
           return;
         }
@@ -535,7 +717,9 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
         hud.remainSec !== lastRemainSec
         || hud.score !== lastScore
         || hud.countdownSec !== lastCountdownSec
-        || hud.phase !== lastPhaseDrawn;
+        || hud.phase !== lastPhaseDrawn
+        || (hud.weakReviewRemaining ?? null) !== lastWeakRemaining
+        || (hud.weakReviewTotal ?? null) !== lastWeakTotal;
 
       if (hasActiveAction || hudChanged || now - lastDrawNow >= 120) {
         lastDrawNow = now;
@@ -543,6 +727,8 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
         lastScore = hud.score;
         lastCountdownSec = hud.countdownSec;
         lastPhaseDrawn = hud.phase;
+        lastWeakRemaining = hud.weakReviewRemaining ?? null;
+        lastWeakTotal = hud.weakReviewTotal ?? null;
         canvasRef.current?.draw(runtime, hudRef.current);
       }
 
@@ -556,7 +742,7 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
       }
       lastFrameRef.current = null;
     };
-  }, [phase, countdownSec, isSettingsOpen, practiceMode, runId]);
+  }, [phase, countdownSec, isSettingsOpen, practiceMode, runId, recordCurrentAnswer]);
 
   useEffect(() => {
     if (!import.meta.env.DEV || !qaHookRef) {
@@ -571,21 +757,13 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
       mountId,
       forceClear: () => {
         const runtime = runtimeRef.current;
-        if (phaseRef.current !== 'playing' || runtime.result !== 'playing') return;
-        if (!Number.isFinite(runtime.durationSec)) {
-          runtime.durationSec = runtime.elapsedSec;
-        } else {
-          runtime.elapsedSec = Math.max(runtime.elapsedSec, runtime.durationSec);
-        }
+        if (isWeakReviewRef.current || phaseRef.current !== 'playing' || runtime.result !== 'playing') return;
+        runtime.durationSec = runtime.elapsedSec;
       },
       forceGameOver: () => {
         const runtime = runtimeRef.current;
-        if (phaseRef.current !== 'playing' || runtime.result !== 'playing') return;
-        if (!Number.isFinite(runtime.durationSec)) {
-          runtime.durationSec = runtime.elapsedSec;
-        } else {
-          runtime.elapsedSec = Math.max(runtime.elapsedSec, runtime.durationSec);
-        }
+        if (isWeakReviewRef.current || phaseRef.current !== 'playing' || runtime.result !== 'playing') return;
+        runtime.durationSec = runtime.elapsedSec;
       },
       answerCurrentQuestion: () => {
         const current = runtimeRef.current.question;
@@ -602,6 +780,114 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
         }
         return true;
       },
+      seedWeakAnswers: () => {
+        qaSeededWeakAnswersRef.current = true;
+        const units = progressionUnitsRef.current;
+        if (usesProgressionUnits && units && units.length >= 3) {
+          const seeded: TrainingAnswerLogEntry[] = [];
+          const unitDurations: readonly [number, readonly number[], boolean][] = [
+            [2, [1800, 1700, 1700], false],
+            [1, [1200, 1200, 1200], true],
+            [0, [900, 900, 900], true],
+          ];
+          unitDurations.forEach(([unitIndex, chordDurations, unitCompleted], attemptOffset) => {
+            const unit = units[unitIndex];
+            if (!unit) return;
+            const keyLabel = deriveProgressionUnitKeyLabel(unit);
+            unit.questions.forEach((q, chordIndex) => {
+              const durationMs = chordDurations[chordIndex] ?? 900;
+              const isLast = chordIndex === unit.questions.length - 1;
+              seeded.push({
+                questionKey: q.questionKey,
+                label: resolveTrainingQuestionDisplayLabel(q),
+                durationMs,
+                completed: isLast ? unitCompleted : true,
+                unitIndex: unit.unitIndex,
+                unitAttemptId: 100 + attemptOffset,
+                keyFifths: unit.keyFifths,
+                keyLabel,
+                questionSnapshot: q,
+              });
+            });
+          });
+          answerLogsRef.current = seeded;
+          return;
+        }
+        const roots = training.config.roots ?? ['G', 'F', 'C'];
+        const q0 = buildTrainingQuestion({
+          training,
+          notationInstrumentId,
+          ignoreNotationInstrument,
+          lessonRoots: [roots[2] ?? 'G'],
+        });
+        const q1 = buildTrainingQuestion({
+          training,
+          notationInstrumentId,
+          ignoreNotationInstrument,
+          lessonRoots: [roots[1] ?? 'F'],
+        });
+        const q2 = buildTrainingQuestion({
+          training,
+          notationInstrumentId,
+          ignoreNotationInstrument,
+          lessonRoots: [roots[0] ?? 'C'],
+        });
+        const qFast = buildTrainingQuestion({
+          training: {
+            ...training,
+            config: { ...training.config, roots: ['D'] },
+          },
+          notationInstrumentId,
+          ignoreNotationInstrument,
+          lessonRoots: ['D'],
+        });
+        answerLogsRef.current = [
+          {
+            questionKey: q0.questionKey,
+            label: resolveTrainingQuestionDisplayLabel(q0),
+            durationMs: 5400,
+            completed: false,
+            unitIndex: null,
+            unitAttemptId: null,
+            keyFifths: null,
+            keyLabel: null,
+            questionSnapshot: q0,
+          },
+          {
+            questionKey: q1.questionKey,
+            label: resolveTrainingQuestionDisplayLabel(q1),
+            durationMs: 4200,
+            completed: true,
+            unitIndex: null,
+            unitAttemptId: null,
+            keyFifths: null,
+            keyLabel: null,
+            questionSnapshot: q1,
+          },
+          {
+            questionKey: q2.questionKey,
+            label: resolveTrainingQuestionDisplayLabel(q2),
+            durationMs: 3100,
+            completed: true,
+            unitIndex: null,
+            unitAttemptId: null,
+            keyFifths: null,
+            keyLabel: null,
+            questionSnapshot: q2,
+          },
+          {
+            questionKey: qFast.questionKey,
+            label: resolveTrainingQuestionDisplayLabel(qFast),
+            durationMs: 2800,
+            completed: true,
+            unitIndex: null,
+            unitAttemptId: null,
+            keyFifths: null,
+            keyLabel: null,
+            questionSnapshot: qFast,
+          },
+        ];
+      },
       getSnapshot: () => ({
         phase: phaseRef.current,
         runGeneration: runIdRef.current,
@@ -613,12 +899,17 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
         preparedRatio: 1,
         score: runtimeRef.current.score,
         elapsedSec: runtimeRef.current.elapsedSec,
+        isWeakReview: isWeakReviewRef.current,
+        weakReviewRemaining: hudRef.current.weakReviewRemaining ?? null,
+        weakReviewTotal: hudRef.current.weakReviewTotal ?? null,
+        weakReviewCompleted: weakReviewCompletedRef.current,
+        weakItemCount: finalWeakItemsRef.current.length,
       }),
     };
     return () => {
       qaHookRef.current = null;
     };
-  }, [qaHookRef, onQaMount]);
+  }, [qaHookRef, onQaMount, training, notationInstrumentId, ignoreNotationInstrument, usesProgressionUnits]);
 
   return (
     <div className="training-game-screen fixed inset-0 z-[70] overflow-hidden bg-slate-950">
@@ -702,17 +993,45 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
         midiDeviceId={settings.selectedMidiDevice}
         onMidiDeviceChange={handleMidiDeviceChange}
         isMidiConnected={isMidiConnected}
-        practiceRunMode={{
-          practiceMode,
-          onApplyPracticeModeAndRestart: (nextMode) => restartInPlace(nextMode),
-        }}
+        practiceRunMode={
+          isWeakReview
+            ? undefined
+            : {
+                practiceMode,
+                onApplyPracticeModeAndRestart: (nextMode) => restartInPlace(nextMode),
+              }
+        }
       />
 
-      {phase === 'finished' && finalScore !== null && renderResult
+      {phase === 'finished' && weakReviewCompleted && weakReviewQueueRef.current ? (
+        <WeakReviewCompleteOverlay
+          subtitle={isEnglishCopy ? training.titleEn : training.titleJa}
+          summaryText={
+            isEnglishCopy
+              ? `Reviewed ${weakReviewQueueRef.current.items.length} weak items`
+              : `${weakReviewQueueRef.current.items.length}件の苦手な問題を復習しました`
+          }
+          isEnglishCopy={isEnglishCopy}
+          onRetry={() => {
+            if (weakReviewQueueRef.current) {
+              startWeakReview(weakReviewQueueRef.current);
+            }
+          }}
+          onFinish={onExit}
+        />
+      ) : phase === 'finished' && finalScore !== null && renderResult
         ? renderResult({
           score: finalScore,
           practiceMode,
+          weakItems: finalWeakItems,
+          answerLogsPayload: finalAnswerLogsPayload,
           onRetry: () => restartInPlace(),
+          onStartWeakReview: () => {
+            const queue = buildTrainingWeakReviewQueue(finalWeakItems);
+            if (queue) {
+              startWeakReview(queue);
+            }
+          },
         })
         : null}
     </div>

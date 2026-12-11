@@ -31,6 +31,9 @@ describe('trainingRestartState', () => {
       remainSec: TRAINING_GAME_DURATION_SEC,
       score: 0,
       endless: false,
+      weakReviewRemaining: null,
+      weakReviewTotal: null,
+      isEnglishCopy: false,
     });
   });
 
@@ -45,6 +48,26 @@ describe('trainingRestartState', () => {
       remainSec: 0,
       score: 0,
       endless: true,
+      weakReviewRemaining: null,
+      weakReviewTotal: null,
+      isEnglishCopy: false,
+    });
+  });
+
+  it('creates weak review runtime and hud with infinite duration and remaining counters', () => {
+    const runtime = createTrainingRestartRuntime(false, true);
+    const hud = createTrainingRestartHud(false, 3, true);
+
+    expect(runtime.durationSec).toBe(Number.POSITIVE_INFINITY);
+    expect(hud).toEqual({
+      phase: 'countdown',
+      countdownSec: TRAINING_COUNTDOWN_SEC,
+      remainSec: 0,
+      score: 0,
+      endless: true,
+      weakReviewRemaining: 3,
+      weakReviewTotal: 3,
+      isEnglishCopy: true,
     });
   });
 });

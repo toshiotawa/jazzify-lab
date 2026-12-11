@@ -184,3 +184,33 @@ export const QA_TRAINING_CHORD_ROW: TrainingRow = {
   },
   isActive: true,
 };
+
+export const QA_TRAINING_PROGRESSION_ROW: TrainingRow = {
+  id: 'qa-training-progression-1',
+  categoryId: 'qa-cat-1',
+  slug: 'qa-training-progression-1',
+  titleJa: 'QA II-V-I 進行（3キー）',
+  titleEn: 'QA II-V-I Progression (3 Keys)',
+  sortOrder: 2,
+  kind: 'progression',
+  clefMode: 'instrument',
+  useKeySignature: true,
+  playRootOnCorrect: true,
+  bgmUrl: QA_AUDIO_URLS.trainingBgm,
+  config: {
+    unitSize: 3,
+    shuffleUnits: false,
+    progression: [
+      { name: 'Dm7', voicing: [62, 65, 69, 72], voicingNames: ['D4', 'F4', 'A4', 'C5'], keyFifths: 0 },
+      { name: 'G7', voicing: [55, 59, 62, 65], voicingNames: ['G3', 'B3', 'D4', 'F4'], keyFifths: 0 },
+      { name: 'CM7', voicing: [60, 64, 67, 71], voicingNames: ['C4', 'E4', 'G4', 'B4'], keyFifths: 0 },
+      { name: 'Gm7', voicing: [67, 70, 74, 77], voicingNames: ['G4', 'Bb4', 'D5', 'F5'], keyFifths: -1 },
+      { name: 'C7', voicing: [60, 64, 67, 70], voicingNames: ['C4', 'E4', 'G4', 'Bb4'], keyFifths: -1 },
+      { name: 'FM7', voicing: [65, 69, 72, 76], voicingNames: ['F4', 'A4', 'C5', 'E5'], keyFifths: -1 },
+      { name: 'Cm7', voicing: [60, 63, 67, 70], voicingNames: ['C4', 'Eb4', 'G4', 'Bb4'], keyFifths: -2 },
+      { name: 'F7', voicing: [65, 69, 72, 75], voicingNames: ['F4', 'A4', 'C5', 'Eb5'], keyFifths: -2 },
+      { name: 'BbM7', voicing: [58, 62, 65, 69], voicingNames: ['Bb3', 'D4', 'F4', 'A4'], keyFifths: -2 },
+    ],
+  },
+  isActive: true,
+};

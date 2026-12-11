@@ -6,6 +6,8 @@ struct TrainingHudState: Equatable {
     var score: Int
     var countdownSec: Int
     var phase: TrainingGamePhase
+    var weakReviewRemaining: Int?
+    var weakReviewTotal: Int?
 }
 
 @MainActor
@@ -18,6 +20,11 @@ final class TrainingGameSession: ObservableObject {
 
     let training: TrainingRow
     @Published private(set) var practiceMode: Bool
+    @Published private(set) var isWeakReview = false
+    @Published private(set) var weakReviewCompleted = false
+    @Published private(set) var weakItems: [TrainingWeakSummaryItem] = []
+    private(set) var answerLogsPayload: [TrainingAnswerLogPayload] = []
+    private(set) var activeWeakReviewQueue: TrainingWeakReviewQueue?
     let ignoreNotationInstrument: Bool
     private let lessonContext: TrainingLessonContext?
 
@@ -26,11 +33,17 @@ final class TrainingGameSession: ObservableObject {
     private let progressionUnits: [TrainingProgressionUnit]?
     private var progressionCursor: TrainingProgressionCursor?
     private let progressionShuffleUnits: Bool
+    private var questionShownAtSec: TimeInterval = 0
+    private var answerLogs: [TrainingAnswerLogEntry] = []
+    private var unitAttemptId = 0
+    private var weakReviewItemIndex = 0
+    private var weakReviewQuestionIndex = 0
     var isPaused = false
     private var countdownTask: Task<Void, Never>?
     private var runGeneration: UInt64 = 0
     #if DEBUG
     private(set) var qaNoteInputCount = 0
+    private var qaDidSeedWeakAnswers = false
     #endif
     private var isStopped = false
     private let midiSubscriptionHolder = MIDISubscriptionHolder()
@@ -60,20 +73,22 @@ final class TrainingGameSession: ObservableObject {
         self.hud = Self.makeInitialHud(practiceMode: practiceMode)
     }
 
-    private static func makeRuntime(practiceMode: Bool) -> TrainingRuntime {
+    private static func makeRuntime(practiceMode: Bool, isWeakReview: Bool = false) -> TrainingRuntime {
         var runtime = TrainingEngine.createInitialRuntime()
-        if practiceMode {
+        if practiceMode || isWeakReview {
             runtime.durationSec = .infinity
         }
         return runtime
     }
 
-    private static func makeInitialHud(practiceMode: Bool) -> TrainingHudState {
+    private static func makeInitialHud(practiceMode: Bool, weakReviewTotal: Int? = nil) -> TrainingHudState {
         TrainingHudState(
-            remainSec: practiceMode ? 0 : Int(TrainingConstants.gameDurationSec),
+            remainSec: (practiceMode || weakReviewTotal != nil) ? 0 : Int(TrainingConstants.gameDurationSec),
             score: 0,
             countdownSec: TrainingConstants.countdownSec,
-            phase: .countdown
+            phase: .countdown,
+            weakReviewRemaining: weakReviewTotal,
+            weakReviewTotal: weakReviewTotal
         )
     }
 
@@ -97,8 +112,48 @@ final class TrainingGameSession: ObservableObject {
         DefenseBackingAudio.shared.pausePlayback()
         isPaused = false
         practiceMode = nextPracticeMode ?? practiceMode
-        runtime = Self.makeRuntime(practiceMode: practiceMode)
-        hud = Self.makeInitialHud(practiceMode: practiceMode)
+        isWeakReview = false
+        weakReviewCompleted = false
+        activeWeakReviewQueue = nil
+        weakItems = []
+        answerLogs = []
+        answerLogsPayload = []
+        unitAttemptId = 0
+        questionShownAtSec = 0
+        weakReviewItemIndex = 0
+        weakReviewQuestionIndex = 0
+        #if DEBUG
+        qaDidSeedWeakAnswers = false
+        #endif
+        runtime = Self.makeRuntime(practiceMode: practiceMode, isWeakReview: false)
+        hud = Self.makeInitialHud(practiceMode: practiceMode, weakReviewTotal: nil)
+        lastFrameTime = nil
+        previousQuestionKey = nil
+        progressionCursor = nil
+        spawnQuestion()
+        startCountdown()
+    }
+
+    func startWeakReview(queue: TrainingWeakReviewQueue) {
+        guard !queue.items.isEmpty else { return }
+        isStopped = false
+        runGeneration += 1
+        countdownTask?.cancel()
+        countdownTask = nil
+        DefenseBackingAudio.shared.pausePlayback()
+        isPaused = false
+        practiceMode = false
+        isWeakReview = true
+        weakReviewCompleted = false
+        activeWeakReviewQueue = queue
+        weakReviewItemIndex = 0
+        weakReviewQuestionIndex = 0
+        questionShownAtSec = 0
+        #if DEBUG
+        qaDidSeedWeakAnswers = false
+        #endif
+        runtime = Self.makeRuntime(practiceMode: false, isWeakReview: true)
+        hud = Self.makeInitialHud(practiceMode: false, weakReviewTotal: queue.items.count)
         lastFrameTime = nil
         previousQuestionKey = nil
         progressionCursor = nil
@@ -130,7 +185,7 @@ final class TrainingGameSession: ObservableObject {
         guard hud.phase == .playing else { return }
 
         let finished = TrainingEngine.tickTimer(runtime: &runtime, dt: dt)
-        if !practiceMode, runtime.durationSec.isFinite {
+        if !practiceMode && !isWeakReview, runtime.durationSec.isFinite {
             let remainSec = max(0, Int(runtime.durationSec - runtime.elapsedSec.rounded(.down)))
             if remainSec != hud.remainSec {
                 hud.remainSec = remainSec
@@ -150,12 +205,42 @@ final class TrainingGameSession: ObservableObject {
 
     private func finishRun() {
         runtime.result = .finished
+        if !practiceMode && !isWeakReview {
+            #if DEBUG
+            if !qaDidSeedWeakAnswers {
+                recordCurrentAnswer(completed: false)
+            }
+            #else
+            recordCurrentAnswer(completed: false)
+            #endif
+            let aggregateByUnit = TrainingWeakItems.isProgressionKeyAggregation(units: progressionUnits)
+            weakItems = TrainingWeakItems.buildWeakItems(
+                logs: answerLogs,
+                aggregateByUnit: aggregateByUnit,
+                progressionUnits: progressionUnits
+            )
+            answerLogsPayload = TrainingWeakItems.serializePayload(logs: answerLogs)
+        } else {
+            weakItems = []
+            answerLogsPayload = []
+        }
         hud.phase = .finished
         DefenseBackingAudio.shared.pausePlayback()
         if !practiceMode {
             SurvivalGameAudio.shared.playEffect(.stageClear)
         }
-        recordLessonProgressIfNeeded()
+        if !isWeakReview {
+            recordLessonProgressIfNeeded()
+        }
+    }
+
+    private func finishWeakReview() {
+        hud.weakReviewRemaining = 0
+        runtime.result = .finished
+        weakReviewCompleted = true
+        hud.phase = .finished
+        DefenseBackingAudio.shared.pausePlayback()
+        SurvivalGameAudio.shared.playEffect(.stageClear)
     }
 
     private func startCountdown() {
@@ -173,17 +258,28 @@ final class TrainingGameSession: ObservableObject {
             guard !Task.isCancelled, generation == runGeneration else { return }
             hud.phase = .playing
             runtime.elapsedSec = 0
+            questionShownAtSec = 0
             if let url = URL(string: training.bgmUrl) {
                 try? await DefenseBackingAudio.shared.start(firstUrl: url)
                 if isStopped {
                     DefenseBackingAudio.shared.stop()
+                    return
                 } else if Task.isCancelled || generation != runGeneration {
                     DefenseBackingAudio.shared.pausePlayback()
+                    return
                 }
             }
+            guard !Task.isCancelled, generation == runGeneration, !isStopped else { return }
             #if DEBUG
             if QAHarness.isActive {
-                if QAHarness.shared.autoClear {
+                if isWeakReview {
+                    if QAHarness.shared.autoCompleteWeakReview {
+                        qaCompleteWeakReview()
+                    }
+                } else if QAHarness.shared.autoClear {
+                    if QAHarness.shared.trainingWeakSeed && !practiceMode {
+                        qaSeedWeakAnswers()
+                    }
                     let targetScore = QAHarness.shared.activeMode == .coachingTraining ? 60 : nil
                     qaForceFinish(score: targetScore)
                 } else if QAHarness.shared.autoGameOver {
@@ -274,12 +370,21 @@ final class TrainingGameSession: ObservableObject {
                     nowSec: runtime.elapsedSec,
                     guardPoseSec: TrainingConstants.guardPoseSec
                 )
-                runtime.score += 1
-                if runtime.score != hud.score {
-                    hud.score = runtime.score
+                if !isWeakReview {
+                    runtime.score += 1
+                    if runtime.score != hud.score {
+                        hud.score = runtime.score
+                    }
                 }
             }
             guard result.completed else { return }
+            if isWeakReview {
+                advanceWeakReviewAfterCorrect()
+                return
+            }
+            if !practiceMode {
+                recordCurrentAnswer(completed: true)
+            }
             if TrainingQuestionBuilder.usesProgressionUnits(training: training) {
                 advanceProgressionAfterCorrect()
             }
@@ -304,9 +409,16 @@ final class TrainingGameSession: ObservableObject {
             nowSec: runtime.elapsedSec,
             guardPoseSec: TrainingConstants.guardPoseSec
         )
+        if isWeakReview {
+            advanceWeakReviewAfterCorrect()
+            return
+        }
         runtime.score += 1
         if runtime.score != hud.score {
             hud.score = runtime.score
+        }
+        if !practiceMode {
+            recordCurrentAnswer(completed: true)
         }
         if TrainingQuestionBuilder.usesProgressionUnits(training: training) {
             advanceProgressionAfterCorrect()
@@ -314,9 +426,66 @@ final class TrainingGameSession: ObservableObject {
         spawnQuestion()
     }
 
+    private func recordCurrentAnswer(completed: Bool) {
+        guard !practiceMode, !isWeakReview, let current = runtime.question else { return }
+        let durationMs = max(0, Int(((runtime.elapsedSec - questionShownAtSec) * 1000.0).rounded()))
+        if !completed && durationMs <= 0 {
+            return
+        }
+        let isProgression = TrainingQuestionBuilder.usesProgressionUnits(training: training)
+        let cursor = isProgression ? progressionCursor : nil
+        let unit: TrainingProgressionUnit?
+        if let cursor, let units = progressionUnits, cursor.unitIndex >= 0, cursor.unitIndex < units.count {
+            unit = units[cursor.unitIndex]
+        } else {
+            unit = nil
+        }
+        let keyLabel = unit.map { TrainingWeakItems.deriveProgressionUnitKeyLabel($0) }
+        answerLogs.append(TrainingAnswerLogEntry(
+            questionKey: current.questionKey,
+            label: TrainingWeakItems.displayLabel(for: current),
+            durationMs: durationMs,
+            completed: completed,
+            unitIndex: cursor?.unitIndex,
+            unitAttemptId: cursor != nil ? unitAttemptId : nil,
+            keyFifths: unit?.keyFifths,
+            keyLabel: keyLabel,
+            questionSnapshot: current
+        ))
+    }
+
+    private func advanceWeakReviewAfterCorrect() {
+        guard let queue = activeWeakReviewQueue else { return }
+        if weakReviewItemIndex >= 0,
+           weakReviewItemIndex < queue.items.count,
+           weakReviewQuestionIndex + 1 < queue.items[weakReviewItemIndex].questions.count {
+            weakReviewQuestionIndex += 1
+            spawnQuestion()
+            return
+        }
+        if weakReviewItemIndex + 1 < queue.items.count {
+            weakReviewItemIndex += 1
+            weakReviewQuestionIndex = 0
+            spawnQuestion()
+            return
+        }
+        finishWeakReview()
+    }
+
     private func spawnQuestion() {
         let built: TrainingQuestion
-        if TrainingQuestionBuilder.usesProgressionUnits(training: training) {
+        if let queue = activeWeakReviewQueue {
+            guard weakReviewItemIndex >= 0,
+                  weakReviewItemIndex < queue.items.count,
+                  weakReviewQuestionIndex >= 0,
+                  weakReviewQuestionIndex < queue.items[weakReviewItemIndex].questions.count else {
+                finishWeakReview()
+                return
+            }
+            built = queue.items[weakReviewItemIndex].questions[weakReviewQuestionIndex]
+            hud.weakReviewRemaining = max(0, queue.items.count - weakReviewItemIndex)
+            hud.weakReviewTotal = queue.items.count
+        } else if TrainingQuestionBuilder.usesProgressionUnits(training: training) {
             guard let units = progressionUnits, !units.isEmpty else {
                 fatalError("Training \(training.slug): progression units missing")
             }
@@ -328,6 +497,9 @@ final class TrainingGameSession: ObservableObject {
             }
             guard let cursor = progressionCursor else {
                 fatalError("Training \(training.slug): progression cursor missing")
+            }
+            if cursor.chordIndex == 0 {
+                unitAttemptId += 1
             }
             built = TrainingProgression.questionAt(units: units, cursor: cursor)
         } else {
@@ -341,6 +513,7 @@ final class TrainingGameSession: ObservableObject {
                 previousQuestionKey: previousQuestionKey
             ))
         }
+        questionShownAtSec = runtime.elapsedSec
         previousQuestionKey = built.questionKey
         runtime.question = built
         runtime.correctTargetIndices = []
@@ -404,12 +577,149 @@ final class TrainingGameSession: ObservableObject {
     }
 
     func qaForceFinish(score: Int? = nil) {
-        guard hud.phase == .playing, runtime.result == .playing else { return }
+        guard !isWeakReview, hud.phase == .playing, runtime.result == .playing else { return }
         if let score {
             runtime.score = score
             hud.score = score
         }
         finishRun()
+    }
+
+    @discardableResult
+    func qaAnswerCurrentQuestion() -> Bool {
+        guard hud.phase == .playing,
+              runtime.result == .playing,
+              let current = runtime.question else {
+            return false
+        }
+        var targetMidis: [Int] = []
+        for (index, note) in current.notes.enumerated() where note.isTarget {
+            if !runtime.correctTargetIndices.contains(index) {
+                targetMidis.append(note.midi)
+            }
+        }
+        guard !targetMidis.isEmpty else { return false }
+        for midi in targetMidis {
+            handleNoteOn(midiNote: midi)
+        }
+        return true
+    }
+
+    func qaSeedWeakAnswers() {
+        qaDidSeedWeakAnswers = true
+        if TrainingQuestionBuilder.usesProgressionUnits(training: training),
+           let units = progressionUnits,
+           units.count >= 3 {
+            var seeded: [TrainingAnswerLogEntry] = []
+            let specs: [(unitIndex: Int, chordDurations: [Int], unitCompleted: Bool, attemptId: Int)] = [
+                (2, [1800, 1700, 1700], false, 100),
+                (1, [1200, 1200, 1200], true, 101),
+                (0, [900, 900, 900], true, 102)
+            ]
+            for spec in specs {
+                let unit = units[spec.unitIndex]
+                let keyLabel = TrainingWeakItems.deriveProgressionUnitKeyLabel(unit)
+                for (chordIndex, q) in unit.questions.enumerated() {
+                    let ms = chordIndex < spec.chordDurations.count ? spec.chordDurations[chordIndex] : 900
+                    let isLast = chordIndex == unit.questions.count - 1
+                    seeded.append(TrainingAnswerLogEntry(
+                        questionKey: q.questionKey,
+                        label: TrainingWeakItems.displayLabel(for: q),
+                        durationMs: ms,
+                        completed: isLast ? spec.unitCompleted : true,
+                        unitIndex: unit.unitIndex,
+                        unitAttemptId: spec.attemptId,
+                        keyFifths: unit.keyFifths,
+                        keyLabel: keyLabel,
+                        questionSnapshot: q
+                    ))
+                }
+            }
+            answerLogs = seeded
+            return
+        }
+
+        func makeSeedQuestion(key: String, noteName: String, midi: Int) -> TrainingQuestion {
+            TrainingQuestion(
+                questionKey: key,
+                promptLabel: "",
+                notes: [
+                    TrainingQuestionNote(
+                        noteName: noteName,
+                        midi: midi,
+                        pitchClass: ((midi % 12) + 12) % 12,
+                        staff: 1,
+                        isTarget: true
+                    )
+                ],
+                layout: .stacked,
+                ordered: false,
+                keyFifths: 0,
+                rootMidi: midi
+            )
+        }
+
+        let qG4 = makeSeedQuestion(key: "note:67:G4", noteName: "G4", midi: 67)
+        let qFs4 = makeSeedQuestion(key: "note:66:F#4", noteName: "F#4", midi: 66)
+        let qD4 = makeSeedQuestion(key: "note:62:D4", noteName: "D4", midi: 62)
+        let qC4 = makeSeedQuestion(key: "note:60:C4", noteName: "C4", midi: 60)
+
+        answerLogs = [
+            TrainingAnswerLogEntry(
+                questionKey: qG4.questionKey,
+                label: TrainingWeakItems.displayLabel(for: qG4),
+                durationMs: 5400,
+                completed: false,
+                unitIndex: nil,
+                unitAttemptId: nil,
+                keyFifths: nil,
+                keyLabel: nil,
+                questionSnapshot: qG4
+            ),
+            TrainingAnswerLogEntry(
+                questionKey: qFs4.questionKey,
+                label: TrainingWeakItems.displayLabel(for: qFs4),
+                durationMs: 4200,
+                completed: true,
+                unitIndex: nil,
+                unitAttemptId: nil,
+                keyFifths: nil,
+                keyLabel: nil,
+                questionSnapshot: qFs4
+            ),
+            TrainingAnswerLogEntry(
+                questionKey: qD4.questionKey,
+                label: TrainingWeakItems.displayLabel(for: qD4),
+                durationMs: 3100,
+                completed: true,
+                unitIndex: nil,
+                unitAttemptId: nil,
+                keyFifths: nil,
+                keyLabel: nil,
+                questionSnapshot: qD4
+            ),
+            TrainingAnswerLogEntry(
+                questionKey: qC4.questionKey,
+                label: TrainingWeakItems.displayLabel(for: qC4),
+                durationMs: 2800,
+                completed: true,
+                unitIndex: nil,
+                unitAttemptId: nil,
+                keyFifths: nil,
+                keyLabel: nil,
+                questionSnapshot: qC4
+            )
+        ]
+    }
+
+    func qaCompleteWeakReview() {
+        guard isWeakReview, hud.phase == .playing, runtime.result == .playing else { return }
+        for _ in 0..<500 {
+            guard hud.phase == .playing, runtime.result == .playing else { break }
+            if !qaAnswerCurrentQuestion() {
+                break
+            }
+        }
     }
     #endif
 }

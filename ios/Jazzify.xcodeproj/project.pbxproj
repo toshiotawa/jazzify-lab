@@ -8,6 +8,10 @@
 
 /* Begin PBXBuildFile section */
 		0001DB9D114F5FDE7277099C /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 611CAFDFC9C51C7A54B21C68 /* AppState.swift */; };
+		D28F4A1E9C0411E8A7100001 /* TrainingWeakItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = D28F4A1E9C0411E8A7100002 /* TrainingWeakItems.swift */; };
+		D28F4A1E9C0411E8A7100003 /* WeakReviewCompleteOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D28F4A1E9C0411E8A7100004 /* WeakReviewCompleteOverlayView.swift */; };
+		D28F4A1E9C0411E8A7100005 /* TrainingWeakItemsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D28F4A1E9C0411E8A7100006 /* TrainingWeakItemsTests.swift */; };
+		D28F4A1E9C0411E8A7100007 /* PR4TrainingWeakReviewUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D28F4A1E9C0411E8A7100008 /* PR4TrainingWeakReviewUITests.swift */; };
 		004B08074C6CC228DBFCA985 /* NotationInstrumentPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D2755D120140F04DE4FF8C7 /* NotationInstrumentPreferences.swift */; };
 		0095BD48BE53E3FA30FEBC84 /* PestoDecimatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 892204BECA94E2EC395D9CE3 /* PestoDecimatorTests.swift */; };
 		0112323F2749D7DCC77C03C1 /* WebViewCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18861FA349C6ECEAA2F6CC96 /* WebViewCoordinator.swift */; };
@@ -580,6 +584,10 @@
 		0EAC1D3A84EAB85EC9544B6B /* LessonJourneyLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonJourneyLayout.swift; sourceTree = "<group>"; };
 		0FCFA864013086E71B71E5C5 /* EarTrainingAdlibCallResponseTargets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingAdlibCallResponseTargets.swift; sourceTree = "<group>"; };
 		0FD9B8F66958E3F1531B228A /* pesto-mir1k-g7-48000-240.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "pesto-mir1k-g7-48000-240.onnx"; sourceTree = "<group>"; };
+		D28F4A1E9C0411E8A7100002 /* TrainingWeakItems.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingWeakItems.swift; sourceTree = "<group>"; };
+		D28F4A1E9C0411E8A7100004 /* WeakReviewCompleteOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeakReviewCompleteOverlayView.swift; sourceTree = "<group>"; };
+		D28F4A1E9C0411E8A7100006 /* TrainingWeakItemsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingWeakItemsTests.swift; sourceTree = "<group>"; };
+		D28F4A1E9C0411E8A7100008 /* PR4TrainingWeakReviewUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PR4TrainingWeakReviewUITests.swift; sourceTree = "<group>"; };
 		107BBAD0B88E8E84331F0F80 /* TrainingMusicTheory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingMusicTheory.swift; sourceTree = "<group>"; };
 		10DD1CE67E095CAEF6F59BC7 /* MarketingOptInBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarketingOptInBannerView.swift; sourceTree = "<group>"; };
 		1130D644A84F3CA0E9B33763 /* BuildDefenseTutorialStaffDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildDefenseTutorialStaffDisplay.swift; sourceTree = "<group>"; };
@@ -1157,6 +1165,7 @@
 				898722C93A5DEA98A0A89DEF /* TrainingQuestionBuilder.swift */,
 				9E74BE1BD8F3E870D38B620A /* TrainingRank.swift */,
 				F3EB9ADDFC3159726B6B0950 /* TrainingTwoHandVoicingTables.swift */,
+				D28F4A1E9C0411E8A7100002 /* TrainingWeakItems.swift */,
 			);
 			path = Engine;
 			sourceTree = "<group>";
@@ -1515,6 +1524,7 @@
 			isa = PBXGroup;
 			children = (
 				8D9FFF339CBB0AA9B61A4B1E /* PR1ReplayUITests.swift */,
+				D28F4A1E9C0411E8A7100008 /* PR4TrainingWeakReviewUITests.swift */,
 			);
 			name = JazzifyUITests;
 			path = JazzifyUITests;
@@ -1633,6 +1643,7 @@
 				DCD4D6A91C7EFC87DB7F0518 /* TrainingProgressionTests.swift */,
 				718B539D8ADF7BEFB659DE6A /* TrainingQuestionBuilderTests.swift */,
 				7F7628C3F98B25623FB909C2 /* TrainingRankTests.swift */,
+				D28F4A1E9C0411E8A7100006 /* TrainingWeakItemsTests.swift */,
 				B60718293A4B5C6D7E8F903 /* VoiceSpeakerBleedControlTests.swift */,
 				C0FFEE0123456789ABCD0003 /* PolyPitchPleaseSensitivityTests.swift */,
 			);
@@ -1701,6 +1712,7 @@
 			isa = PBXGroup;
 			children = (
 				D73D057F68847B32D28B910E /* LessonAttachmentPreview.swift */,
+				D28F4A1E9C0411E8A7100004 /* WeakReviewCompleteOverlayView.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -2553,6 +2565,7 @@
 				BC2EBE7FECE023D22DA18179 /* TrainingProgressionTests.swift in Sources */,
 				1D6B4B7C684F2084328F9DBC /* TrainingQuestionBuilderTests.swift in Sources */,
 				2C3C3A7EA8B728871D655EF0 /* TrainingRankTests.swift in Sources */,
+				D28F4A1E9C0411E8A7100005 /* TrainingWeakItemsTests.swift in Sources */,
 				B60718293A4B5C6D7E8F904 /* VoiceSpeakerBleedControlTests.swift in Sources */,
 				C0FFEE0123456789ABCD0004 /* PolyPitchPleaseSensitivityTests.swift in Sources */,
 			);
@@ -2952,9 +2965,11 @@
 				6E602616B42F970A84B18E0D /* TrainingProgression.swift in Sources */,
 				524DB205B53D4CB109A95408 /* TrainingQuestionBuilder.swift in Sources */,
 				9E5FE80FAAAD098F83CF448B /* TrainingRank.swift in Sources */,
+				D28F4A1E9C0411E8A7100001 /* TrainingWeakItems.swift in Sources */,
 				DF8EC2226F1EFC994818491C /* TrainingRankingView.swift in Sources */,
 				BCA0DE2803C661FFB8968BF2 /* TrainingRecordsView.swift in Sources */,
 				5CAF2D6C5FDD175A4DCACC7E /* TrainingResultView.swift in Sources */,
+				D28F4A1E9C0411E8A7100003 /* WeakReviewCompleteOverlayView.swift in Sources */,
 				7A581F56FE2F569E74A0A1EC /* TrainingScene.swift in Sources */,
 				61021F05FA818052CB89758F /* TrainingStaffView.swift in Sources */,
 				888D0C88EC70F43FD4FAEA72 /* TrainingTwoHandVoicingTables.swift in Sources */,
@@ -2977,6 +2992,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C8753A7F82016A9E952FE45D /* PR1ReplayUITests.swift in Sources */,
+				D28F4A1E9C0411E8A7100007 /* PR4TrainingWeakReviewUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

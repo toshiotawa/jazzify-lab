@@ -564,7 +564,14 @@ const TrainingMain: React.FC = () => {
             }
             setScreen(forcedGoalSetId ? 'goal' : 'list');
           }}
-          renderResult={({ score, practiceMode: resultPracticeMode, onRetry }) => (
+          renderResult={({
+            score,
+            practiceMode: resultPracticeMode,
+            weakItems,
+            answerLogsPayload,
+            onRetry,
+            onStartWeakReview,
+          }) => (
             <TrainingResult
               trainingTitle={isEnglish ? session.training.titleEn : session.training.titleJa}
               trainingId={session.training.id}
@@ -573,6 +580,10 @@ const TrainingMain: React.FC = () => {
               practiceMode={resultPracticeMode}
               coachingGoalLessonSongId={coachingGoalLessonSongId}
               coachingGoalSet={isCoachingContext && forcedGoalSetId ? displayedGoalSet : null}
+              isEnglishCopy={isEnglish}
+              weakItems={weakItems}
+              answerLogsPayload={answerLogsPayload}
+              onStartWeakReview={onStartWeakReview}
               onRetry={onRetry}
               onRanking={() => {
                 setSession(null);

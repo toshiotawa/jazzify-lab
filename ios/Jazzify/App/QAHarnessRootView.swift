@@ -28,10 +28,20 @@ struct QAHarnessRootView: View {
         _defenseDifficulty = State(initialValue: QAHarness.shared.makeDefenseDifficulty())
     }
 
+    private var isTrainingMode: Bool {
+        mode == .training || mode == .coachingTraining || mode == .trainingProgression
+    }
+
+    private func makeTrainingRowForMode() -> TrainingRow {
+        mode == .trainingProgression
+            ? QAHarness.shared.makeTrainingProgressionRow()
+            : QAHarness.shared.makeTrainingRow()
+    }
+
     var body: some View {
         ZStack {
             switch mode {
-            case .training, .coachingTraining:
+            case .training, .coachingTraining, .trainingProgression:
                 harnessHomeView
             case .earTraining:
                 if isEarTrainingActive {
@@ -120,7 +130,7 @@ struct QAHarnessRootView: View {
             }
         }
         .overlay(alignment: .topLeading) {
-            if (mode != .training && mode != .coachingTraining) || trainingPlaySession == nil {
+            if !isTrainingMode || trainingPlaySession == nil {
                 QADebugStrip(mode: mode)
             }
         }
@@ -137,15 +147,18 @@ struct QAHarnessRootView: View {
                     screenName = "home"
                     trainingPlaySession = nil
                 }
-            ) { score, practice, onRetry in
+            ) { score, practice, weakItems, answerLogsPayload, onRetry, onStartWeakReview in
                 TrainingResultView(
                     training: play.training,
                     score: score,
                     practiceMode: practice,
                     lessonContext: lessonCtx,
                     coachingGoalLessonSongId: nil,
+                    weakItems: weakItems,
+                    answerLogsPayload: answerLogsPayload,
                     locale: .ja,
                     onRetry: onRetry,
+                    onStartWeakReview: onStartWeakReview,
                     onRanking: {
                         QAHarness.shared.setCurrentScreen("ranking")
                         screenName = "ranking"
@@ -166,12 +179,12 @@ struct QAHarnessRootView: View {
         }
         .onAppear {
             appState.locale = .ja
-            if (mode == .training || mode == .coachingTraining), !didInitialLaunch {
+            if isTrainingMode, !didInitialLaunch {
                 didInitialLaunch = true
                 QAHarness.shared.setCurrentScreen("game")
                 screenName = "game"
                 trainingPlaySession = QATrainingPlaySession(
-                    training: QAHarness.shared.makeTrainingRow(),
+                    training: makeTrainingRowForMode(),
                     practiceMode: false
                 )
             }
@@ -186,12 +199,12 @@ struct QAHarnessRootView: View {
                 .accessibilityIdentifier("qa.harnessHome")
 
             switch mode {
-            case .training, .coachingTraining:
+            case .training, .coachingTraining, .trainingProgression:
                 Button("トレーニング開始") {
                     QAHarness.shared.setCurrentScreen("game")
                     screenName = "game"
                     trainingPlaySession = QATrainingPlaySession(
-                        training: QAHarness.shared.makeTrainingRow(),
+                        training: makeTrainingRowForMode(),
                         practiceMode: false
                     )
                 }
@@ -281,6 +294,13 @@ private struct QADebugStrip: View {
                 Button("Endless") { triggerForceEndless() }
                     .accessibilityIdentifier("qa.forceEndlessPrompt")
             }
+
+            if supportsTrainingQaActions {
+                Button("Answer") { triggerAnswerCurrent() }
+                    .accessibilityIdentifier("qa.answerCurrent")
+                Button("CompleteReview") { triggerCompleteWeakReview() }
+                    .accessibilityIdentifier("qa.completeWeakReview")
+            }
         }
         .buttonStyle(.borderedProminent)
         .controlSize(.mini)
@@ -295,6 +315,10 @@ private struct QADebugStrip: View {
             }
             if supportsEndlessPrompt {
                 stealthButton(identifier: "qa.forceEndlessPrompt") { triggerForceEndless() }
+            }
+            if supportsTrainingQaActions {
+                stealthButton(identifier: "qa.answerCurrent") { triggerAnswerCurrent() }
+                stealthButton(identifier: "qa.completeWeakReview") { triggerCompleteWeakReview() }
             }
         }
     }
@@ -319,16 +343,26 @@ private struct QADebugStrip: View {
     }
 
     private var supportsGameOver: Bool {
-        mode != .training
+        mode != .training && mode != .trainingProgression
     }
 
     private var supportsEndlessPrompt: Bool {
         mode == .defense || mode == .defenseSharedProgression || mode == .coachingDefense
     }
 
+    private var supportsTrainingQaActions: Bool {
+        mode == .training || mode == .coachingTraining || mode == .trainingProgression
+    }
+
     private func triggerForceClear() {
         switch mode {
-        case .training:
+        case .training, .trainingProgression:
+            if QAHarness.shared.trainingWeakSeed,
+               let session = QAHarness.shared.activeTrainingSession,
+               !session.practiceMode,
+               !session.isWeakReview {
+                session.qaSeedWeakAnswers()
+            }
             QAHarness.shared.activeTrainingSession?.qaForceFinish()
         case .coachingTraining:
             QAHarness.shared.activeTrainingSession?.qaForceFinish(score: 60)
@@ -352,7 +386,7 @@ private struct QADebugStrip: View {
             QAHarness.shared.activeDefenseSession?.qaForceGameOver()
         case .coachingTraining:
             QAHarness.shared.activeTrainingSession?.qaForceFinish(score: 0)
-        case .training:
+        case .training, .trainingProgression:
             break
         }
         refreshState()
@@ -360,6 +394,16 @@ private struct QADebugStrip: View {
 
     private func triggerForceEndless() {
         QAHarness.shared.activeDefenseSession?.qaForceEndlessPrompt()
+        refreshState()
+    }
+
+    private func triggerAnswerCurrent() {
+        _ = QAHarness.shared.activeTrainingSession?.qaAnswerCurrentQuestion()
+        refreshState()
+    }
+
+    private func triggerCompleteWeakReview() {
+        QAHarness.shared.activeTrainingSession?.qaCompleteWeakReview()
         refreshState()
     }
 
