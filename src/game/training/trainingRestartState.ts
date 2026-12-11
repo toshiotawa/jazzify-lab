@@ -14,18 +14,28 @@ export const resolveTrainingRestartPracticeMode = (
   currentPracticeMode: boolean,
 ): boolean => requestedPracticeMode ?? currentPracticeMode;
 
-export const createTrainingRestartRuntime = (practiceMode: boolean): TrainingRuntime => {
+export const createTrainingRestartRuntime = (
+  practiceMode: boolean,
+  isWeakReview = false,
+): TrainingRuntime => {
   const runtime = createInitialTrainingRuntime();
-  if (practiceMode) {
+  if (practiceMode || isWeakReview) {
     runtime.durationSec = Number.POSITIVE_INFINITY;
   }
   return runtime;
 };
 
-export const createTrainingRestartHud = (practiceMode: boolean): MutableTrainingSceneHud => ({
+export const createTrainingRestartHud = (
+  practiceMode: boolean,
+  weakReviewTotal: number | null = null,
+  isEnglishCopy = false,
+): MutableTrainingSceneHud => ({
   phase: 'countdown',
   countdownSec: TRAINING_COUNTDOWN_SEC,
-  remainSec: practiceMode ? 0 : TRAINING_GAME_DURATION_SEC,
+  remainSec: practiceMode || weakReviewTotal != null ? 0 : TRAINING_GAME_DURATION_SEC,
   score: 0,
-  endless: practiceMode,
+  endless: practiceMode || weakReviewTotal != null,
+  weakReviewRemaining: weakReviewTotal,
+  weakReviewTotal,
+  isEnglishCopy,
 });

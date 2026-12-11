@@ -6,6 +6,7 @@ enum QAHarnessMode: String {
     case defense
     case defenseSharedProgression
     case training
+    case trainingProgression
     case earTraining
     case codeRun
     case coachingDefense
@@ -38,12 +39,15 @@ final class QAHarness: @unchecked Sendable {
     let autoGameOver: Bool
     let hideDebugStrip: Bool
     let defenseNextStep: Bool
+    let trainingWeakSeed: Bool
+    let autoCompleteWeakReview: Bool
     let backButtonLabelOverride: String?
 
     private let lock = NSLock()
     private var audioLoadCount = 0
     private var viewAppearCount = 0
     private var recordCounts: [String: Int] = [:]
+    private var lastTrainingAnswerLogsCount: Int?
     private var cachedWavURLs: [String: URL] = [:]
 
     @MainActor private weak var defenseSession: DefenseGameSession?
@@ -61,6 +65,8 @@ final class QAHarness: @unchecked Sendable {
         self.autoGameOver = args.contains("-UITestAutoGameOver")
         self.hideDebugStrip = args.contains("-UITestHideDebugStrip")
         self.defenseNextStep = args.contains("-UITestDefenseNextStep")
+        self.trainingWeakSeed = args.contains("-UITestTrainingWeakSeed")
+        self.autoCompleteWeakReview = args.contains("-UITestAutoCompleteWeakReview")
         if let labelIdx = args.firstIndex(of: "-UITestBackButtonLabel"),
            args.indices.contains(labelIdx + 1) {
             self.backButtonLabelOverride = args[labelIdx + 1]
@@ -78,6 +84,12 @@ final class QAHarness: @unchecked Sendable {
     func incrementViewAppearCount() {
         lock.lock()
         viewAppearCount += 1
+        lock.unlock()
+    }
+
+    func recordTrainingAnswerLogsCount(_ count: Int) {
+        lock.lock()
+        lastTrainingAnswerLogsCount = count
         lock.unlock()
     }
 
@@ -197,6 +209,7 @@ final class QAHarness: @unchecked Sendable {
         let audioLoads = audioLoadCount
         let viewAppears = viewAppearCount
         let records = recordCounts
+        let answerLogsCount = lastTrainingAnswerLogsCount
         lock.unlock()
 
         let recordSummary: String
@@ -240,7 +253,7 @@ final class QAHarness: @unchecked Sendable {
             ].joined(separator: " ")
         }
 
-        if activeMode == .training || activeMode == .coachingTraining {
+        if activeMode == .training || activeMode == .coachingTraining || activeMode == .trainingProgression {
             if let session = trainingSession {
                 let phaseStr: String
                 switch session.hud.phase {
@@ -260,6 +273,12 @@ final class QAHarness: @unchecked Sendable {
                     "audioPlaying=\(session.qaAudioPlaying)",
                     "noteInputCount=\(session.qaNoteInputCount)",
                     "score=\(session.hud.score)",
+                    "isWeakReview=\(session.isWeakReview)",
+                    "weakReviewCompleted=\(session.weakReviewCompleted)",
+                    "weakItemCount=\(session.weakItems.count)",
+                    "weakReviewRemaining=\(session.hud.weakReviewRemaining ?? -1)",
+                    "weakReviewTotal=\(session.hud.weakReviewTotal ?? -1)",
+                    "answerLogsCount=\(answerLogsCount ?? -1)",
                     "recordCounts=\(recordSummary)",
                 ].joined(separator: " ")
             }
@@ -275,6 +294,12 @@ final class QAHarness: @unchecked Sendable {
                 "audioPlaying=false",
                 "noteInputCount=0",
                 "score=0",
+                "isWeakReview=false",
+                "weakReviewCompleted=false",
+                "weakItemCount=0",
+                "weakReviewRemaining=-1",
+                "weakReviewTotal=-1",
+                "answerLogsCount=\(answerLogsCount ?? -1)",
                 "recordCounts=\(recordSummary)",
             ].joined(separator: " ")
         }
@@ -498,6 +523,39 @@ final class QAHarness: @unchecked Sendable {
             playRootOnCorrect: false,
             bgmUrl: wavURL.absoluteString,
             config: TrainingConfig(clef: "treble", includeAccidentals: false),
+            isActive: true
+        )
+    }
+
+    func makeTrainingProgressionRow() -> TrainingRow {
+        let wavURL = synthesizeWavFile(filename: "qa-training-bgm.wav", durationSec: 4.0)
+        return TrainingRow(
+            id: UUID(uuidString: "00000000-0000-4000-8000-00000000a002")!,
+            categoryId: UUID(uuidString: "00000000-0000-4000-8000-00000000c001")!,
+            slug: "qa-training-progression",
+            titleJa: "QA II-V-I 進行（3キー）",
+            titleEn: "QA II-V-I Progression (3 Keys)",
+            sortOrder: 2,
+            kind: .progression,
+            clefMode: .instrument,
+            useKeySignature: true,
+            playRootOnCorrect: true,
+            bgmUrl: wavURL.absoluteString,
+            config: TrainingConfig(
+                progression: [
+                    TrainingProgressionEntry(name: "Dm7", voicing: [62, 65, 69, 72], voicingNames: ["D4", "F4", "A4", "C5"], keyFifths: 0),
+                    TrainingProgressionEntry(name: "G7", voicing: [55, 59, 62, 65], voicingNames: ["G3", "B3", "D4", "F4"], keyFifths: 0),
+                    TrainingProgressionEntry(name: "CM7", voicing: [60, 64, 67, 71], voicingNames: ["C4", "E4", "G4", "B4"], keyFifths: 0),
+                    TrainingProgressionEntry(name: "Gm7", voicing: [67, 70, 74, 77], voicingNames: ["G4", "Bb4", "D5", "F5"], keyFifths: -1),
+                    TrainingProgressionEntry(name: "C7", voicing: [60, 64, 67, 70], voicingNames: ["C4", "E4", "G4", "Bb4"], keyFifths: -1),
+                    TrainingProgressionEntry(name: "FM7", voicing: [65, 69, 72, 76], voicingNames: ["F4", "A4", "C5", "E5"], keyFifths: -1),
+                    TrainingProgressionEntry(name: "Cm7", voicing: [60, 63, 67, 70], voicingNames: ["C4", "Eb4", "G4", "Bb4"], keyFifths: -2),
+                    TrainingProgressionEntry(name: "F7", voicing: [65, 69, 72, 75], voicingNames: ["F4", "A4", "C5", "Eb5"], keyFifths: -2),
+                    TrainingProgressionEntry(name: "BbM7", voicing: [58, 62, 65, 69], voicingNames: ["Bb3", "D4", "F4", "A4"], keyFifths: -2)
+                ],
+                unitSize: 3,
+                shuffleUnits: false
+            ),
             isActive: true
         )
     }

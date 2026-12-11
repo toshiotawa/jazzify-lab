@@ -15,6 +15,7 @@ import type {
   TrainingUiText,
 } from '@/game/training/trainingTypes';
 import type { TrainingLetterRank } from '@/game/training/trainingRank';
+import type { TrainingAnswerLogPayload } from '@/game/training/trainingWeakItems';
 import { mapTrainingConfig } from '@/game/training/mapTrainingConfig';
 import { dispatchBadgesUpdated, grantUserBadgesForEvent } from '@/platform/supabaseBadges';
 
@@ -440,15 +441,53 @@ export const fetchTrainingRanking = async (
   return rows;
 };
 
+const readErrorStringProp = (error: object, key: string): string => {
+  const value: unknown = Reflect.get(error, key);
+  return typeof value === 'string' ? value : '';
+};
+
+const isMissingV2RpcError = (error: unknown): boolean => {
+  if (!error || typeof error !== 'object') return false;
+  if (readErrorStringProp(error, 'code') === 'PGRST202') return true;
+  const text = `${readErrorStringProp(error, 'message')} ${readErrorStringProp(error, 'details')} ${readErrorStringProp(error, 'hint')}`;
+  return text.includes('rpc_upsert_training_score_v2') || text.includes('not found');
+};
+
 export const upsertTrainingScore = async (
   trainingId: string,
   score: number,
+  answerLogs?: readonly TrainingAnswerLogPayload[],
 ): Promise<{ bestScore: number; bestRank: TrainingLetterRank; isNewBest: boolean }> => {
   const supabase = getSupabaseClient();
-  const { data, error } = await supabase.rpc('rpc_upsert_training_score', {
-    p_training_id: trainingId,
-    p_score: score,
-  });
+  let data: unknown = null;
+  let error: unknown = null;
+
+  if (answerLogs !== undefined) {
+    const v2Result = await supabase.rpc('rpc_upsert_training_score_v2', {
+      p_training_id: trainingId,
+      p_score: score,
+      p_answer_logs: answerLogs,
+    });
+    data = v2Result.data;
+    error = v2Result.error;
+
+    if (error && isMissingV2RpcError(error)) {
+      const legacyResult = await supabase.rpc('rpc_upsert_training_score', {
+        p_training_id: trainingId,
+        p_score: score,
+      });
+      data = legacyResult.data;
+      error = legacyResult.error;
+    }
+  } else {
+    const legacyResult = await supabase.rpc('rpc_upsert_training_score', {
+      p_training_id: trainingId,
+      p_score: score,
+    });
+    data = legacyResult.data;
+    error = legacyResult.error;
+  }
+
   if (error) {
     throw error;
   }

@@ -9,8 +9,11 @@ struct TrainingResultView: View {
     let coachingGoalTaskId: UUID?
     let coachingGoalClearTarget: AssignmentClearTarget?
     let coachingGoalSet: TrainingGoalSet?
+    let weakItems: [TrainingWeakSummaryItem]
+    let answerLogsPayload: [TrainingAnswerLogPayload]
     let locale: AppLocale
     let onRetry: () -> Void
+    let onStartWeakReview: (() -> Void)?
     let onRanking: () -> Void
     let onExit: () -> Void
 
@@ -23,8 +26,11 @@ struct TrainingResultView: View {
         coachingGoalTaskId: UUID? = nil,
         coachingGoalClearTarget: AssignmentClearTarget? = nil,
         coachingGoalSet: TrainingGoalSet? = nil,
+        weakItems: [TrainingWeakSummaryItem] = [],
+        answerLogsPayload: [TrainingAnswerLogPayload] = [],
         locale: AppLocale,
         onRetry: @escaping () -> Void,
+        onStartWeakReview: (() -> Void)? = nil,
         onRanking: @escaping () -> Void,
         onExit: @escaping () -> Void
     ) {
@@ -36,8 +42,11 @@ struct TrainingResultView: View {
         self.coachingGoalTaskId = coachingGoalTaskId
         self.coachingGoalClearTarget = coachingGoalClearTarget
         self.coachingGoalSet = coachingGoalSet
+        self.weakItems = weakItems
+        self.answerLogsPayload = answerLogsPayload
         self.locale = locale
         self.onRetry = onRetry
+        self.onStartWeakReview = onStartWeakReview
         self.onRanking = onRanking
         self.onExit = onExit
     }
@@ -136,6 +145,11 @@ struct TrainingResultView: View {
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
+
+                    if !practiceMode, !weakItems.isEmpty {
+                        weakItemsSection
+                            .padding(.top, 4)
+                    }
                 }
                 .frame(maxWidth: .infinity, minHeight: contentHeight, alignment: .center)
             }
@@ -191,14 +205,83 @@ struct TrainingResultView: View {
                     .foregroundStyle(.secondary)
             }
 
+            if !practiceMode, !weakItems.isEmpty {
+                weakItemsSection
+            }
+
             actionButtons
                 .padding(.top, 8)
         }
         .frame(maxWidth: 420)
     }
 
+    private var hasWeakReplayButton: Bool {
+        !practiceMode && !weakItems.isEmpty && onStartWeakReview != nil
+    }
+
+    private var weakReplayButtonTitle: String {
+        locale == .ja
+            ? "苦手な問題だけ再プレイ（\(weakItems.count)件）"
+            : "Replay weak items (\(weakItems.count))"
+    }
+
+    private var weakItemsSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(locale == .ja ? "苦手な問題（3.1秒以上）" : "Weak items (3.1s+)")
+                .font(.caption.bold())
+                .foregroundStyle(.yellow)
+
+            ForEach(Array(weakItems.enumerated()), id: \.element.id) { index, item in
+                HStack(spacing: 8) {
+                    Text("\(index + 1).")
+                        .font(.caption2.bold())
+                        .foregroundStyle(.secondary)
+                    Text(item.label)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                    Spacer(minLength: 4)
+                    if item.timedOut {
+                        Text(locale == .ja ? "(時間切れ)" : "(Timed out)")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.red.opacity(0.95))
+                    }
+                    Text(TrainingWeakItems.formatDuration(item.durationMs, locale: locale))
+                        .font(.caption.bold().monospacedDigit())
+                        .foregroundStyle(.yellow)
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 5)
+                .background(Color.white.opacity(0.08))
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+            }
+        }
+        .padding(10)
+        .background(Color.black.opacity(0.28))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .stroke(Color.yellow.opacity(0.25), lineWidth: 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+        #if DEBUG
+        .qaAccessibilityContainer("qa.trainingWeakList")
+        #endif
+    }
+
     private var landscapeActionButtons: some View {
-        VStack(spacing: 8) {
+        let buttonSpacing: CGFloat = hasWeakReplayButton ? 6 : 8
+        let content = VStack(spacing: buttonSpacing) {
+            if hasWeakReplayButton, let onStartWeakReview {
+                Button(action: onStartWeakReview) {
+                    Text(weakReplayButtonTitle)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.orange)
+            }
+
             Button(action: onRetry) {
                 Text(locale == .ja ? "再挑戦" : "Retry")
                     .lineLimit(1)
@@ -232,10 +315,28 @@ struct TrainingResultView: View {
             .buttonStyle(.bordered)
             .disabled(isSavingClear)
         }
+
+        return Group {
+            if hasWeakReplayButton {
+                content.controlSize(.small)
+            } else {
+                content
+            }
+        }
     }
 
     private var actionButtons: some View {
         VStack(spacing: 10) {
+            if hasWeakReplayButton, let onStartWeakReview {
+                Button(action: onStartWeakReview) {
+                    Text(weakReplayButtonTitle)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.orange)
+            }
             HStack(spacing: 8) {
                 Button(action: onRetry) {
                     Text(locale == .ja ? "再挑戦" : "Retry")
@@ -316,7 +417,11 @@ struct TrainingResultView: View {
         isSavingClear = true
         defer { isSavingClear = false }
         do {
-            let result = try await SupabaseService.shared.upsertTrainingScore(trainingId: training.id, score: score)
+            let result = try await SupabaseService.shared.upsertTrainingScore(
+                trainingId: training.id,
+                score: score,
+                answerLogs: answerLogsPayload.isEmpty ? nil : answerLogsPayload
+            )
             savedRank = result.bestRank
             isHighScore = result.isNewBest
             saved = true

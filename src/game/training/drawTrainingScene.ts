@@ -147,11 +147,16 @@ const drawTrainingHud = (
   ctx.fillRect(0, 0, width, TRAINING_HUD_HEIGHT_PX);
   ctx.strokeRect(0, 0, width, TRAINING_HUD_HEIGHT_PX);
 
+  const isWeakReview = hud.weakReviewTotal != null && hud.weakReviewRemaining != null;
+
   ctx.fillStyle = '#fbbf24';
   ctx.font = `900 18px ${HUD_FONT}`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(`SCORE ${hud.score}`, 18, TRAINING_HUD_HEIGHT_PX / 2);
+  const leftLabel = isWeakReview
+    ? (hud.isEnglishCopy ? 'REVIEW' : '復習')
+    : `SCORE ${hud.score}`;
+  ctx.fillText(leftLabel, 18, TRAINING_HUD_HEIGHT_PX / 2);
 
   ctx.fillStyle = '#ffffff';
   ctx.font = `900 30px ${HUD_FONT}`;
@@ -159,6 +164,11 @@ const drawTrainingHud = (
   ctx.textBaseline = 'middle';
   if (hud.phase === 'countdown') {
     ctx.fillText(String(hud.countdownSec), width / 2, TRAINING_HUD_HEIGHT_PX / 2);
+  } else if (isWeakReview && hud.weakReviewRemaining != null && hud.weakReviewTotal != null) {
+    const centerLabel = hud.isEnglishCopy
+      ? `${hud.weakReviewRemaining}/${hud.weakReviewTotal} left`
+      : `残り ${hud.weakReviewRemaining}/${hud.weakReviewTotal}`;
+    ctx.fillText(centerLabel, width / 2, TRAINING_HUD_HEIGHT_PX / 2);
   } else {
     ctx.fillText(hud.endless ? '∞' : `${hud.remainSec}s`, width / 2, TRAINING_HUD_HEIGHT_PX / 2);
   }

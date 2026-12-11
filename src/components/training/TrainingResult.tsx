@@ -5,6 +5,11 @@ import { computeTrainingGoalProgress } from '@/game/training/trainingGoalProgres
 import { scoreToTrainingRank } from '@/game/training/trainingRank';
 import type { TrainingGoalSet, TrainingKind, TrainingScoreSummary } from '@/game/training/trainingTypes';
 import type { TrainingLetterRank } from '@/game/training/trainingRank';
+import {
+  formatTrainingWeakDuration,
+  type TrainingAnswerLogPayload,
+  type TrainingWeakSummaryItem,
+} from '@/game/training/trainingWeakItems';
 import { upsertTrainingScore } from '@/platform/supabaseTraining';
 import { useAuthStore } from '@/stores/authStore';
 import { cn } from '@/utils/cn';
@@ -20,6 +25,10 @@ interface TrainingResultProps {
   readonly onExit: () => void;
   readonly coachingGoalLessonSongId?: string | null;
   readonly coachingGoalSet?: TrainingGoalSet | null;
+  readonly isEnglishCopy?: boolean;
+  readonly weakItems?: readonly TrainingWeakSummaryItem[];
+  readonly answerLogsPayload?: readonly TrainingAnswerLogPayload[];
+  readonly onStartWeakReview?: () => void;
 }
 
 export const TrainingResult: React.FC<TrainingResultProps> = ({
@@ -33,6 +42,10 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
   onExit,
   coachingGoalLessonSongId = null,
   coachingGoalSet = null,
+  isEnglishCopy = false,
+  weakItems = [],
+  answerLogsPayload,
+  onStartWeakReview,
 }) => {
   const profile = useAuthStore((state) => state.profile);
   const userName = profile?.nickname ?? 'Player';
@@ -53,7 +66,7 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
     if (persistRef.current?.key !== key) {
       persistRef.current = {
         key,
-        promise: upsertTrainingScore(trainingId, score),
+        promise: upsertTrainingScore(trainingId, score, answerLogsPayload),
       };
     }
     const activePersist = persistRef.current;
@@ -108,7 +121,7 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [practiceMode, trainingId, score, rank, coachingGoalLessonSongId, coachingGoalSet]);
+  }, [practiceMode, trainingId, score, rank, coachingGoalLessonSongId, coachingGoalSet, answerLogsPayload]);
 
   const handleSaveImage = useCallback(() => {
     downloadTrainingResultImage({
@@ -138,7 +151,51 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
         {!practiceMode && (
           <p className="mt-2 text-xs text-slate-500">{saved ? 'スコアを保存しました' : '保存中…'}</p>
         )}
+        {!practiceMode && weakItems.length > 0 && (
+          <section
+            data-testid="training-weak-items"
+            className="mt-5 rounded-xl border border-amber-400/25 bg-slate-950/55 p-3 text-left"
+          >
+            <p className="text-xs font-bold tracking-wide text-amber-300">
+              {isEnglishCopy ? 'Weak items (3.1s+)' : '苦手な問題（3.1秒以上）'}
+            </p>
+            <ul className="mt-2 max-h-40 space-y-1.5 overflow-y-auto pr-1">
+              {weakItems.map((item, index) => (
+                <li
+                  key={item.id}
+                  className="flex items-center justify-between gap-2 rounded-lg bg-white/5 px-2.5 py-1.5 text-sm"
+                >
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="shrink-0 text-xs font-bold text-slate-400">{index + 1}.</span>
+                    <span className="truncate font-semibold text-white">{item.label}</span>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5 text-xs">
+                    {item.timedOut && (
+                      <span className="rounded bg-rose-500/20 px-1.5 py-0.5 font-semibold text-rose-300">
+                        {isEnglishCopy ? '(Timed out)' : '(時間切れ)'}
+                      </span>
+                    )}
+                    <span className="font-bold tabular-nums text-amber-300">
+                      {formatTrainingWeakDuration(item.durationMs, isEnglishCopy)}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <div className="mt-8 grid grid-cols-2 gap-3">
+          {!practiceMode && weakItems.length > 0 && onStartWeakReview && (
+            <button
+              type="button"
+              className={cn(actionBtn, 'col-span-2 bg-amber-600 hover:bg-amber-500')}
+              onClick={onStartWeakReview}
+            >
+              {isEnglishCopy
+                ? `Replay weak items (${weakItems.length})`
+                : `苦手な問題だけ再プレイ（${weakItems.length}件）`}
+            </button>
+          )}
           <button type="button" className={actionBtn} onClick={onRetry}>再挑戦</button>
           <button type="button" className={actionBtn} onClick={onRanking}>ランキングを見る</button>
           <button type="button" className={cn(actionBtn, 'col-span-2 bg-emerald-700 hover:bg-emerald-600')} onClick={handleSaveImage}>

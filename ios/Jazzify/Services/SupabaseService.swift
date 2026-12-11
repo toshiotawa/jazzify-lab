@@ -3479,10 +3479,17 @@ final class SupabaseService: Sendable {
         }
     }
 
-    func upsertTrainingScore(trainingId: UUID, score: Int) async throws -> TrainingUpsertResult {
+    func upsertTrainingScore(
+        trainingId: UUID,
+        score: Int,
+        answerLogs: [TrainingAnswerLogPayload]? = nil
+    ) async throws -> TrainingUpsertResult {
         #if DEBUG
         if QAHarness.isActive {
             _ = QAHarness.shared.record("upsertTrainingScore")
+            if let answerLogs {
+                QAHarness.shared.recordTrainingAnswerLogsCount(answerLogs.count)
+            }
             return TrainingUpsertResult(
                 bestScore: score,
                 bestRank: TrainingRank.scoreToRank(score, kind: .noteReading),
@@ -3495,16 +3502,52 @@ final class SupabaseService: Sendable {
             let p_score: Int
         }
 
+        struct RpcParamsV2: Encodable {
+            let p_training_id: UUID
+            let p_score: Int
+            let p_answer_logs: [TrainingAnswerLogPayload]?
+        }
+
         struct UpsertRow: Decodable {
             let best_score: Int
             let best_rank: String
             let is_new_best: Bool
         }
 
-        let rows: [UpsertRow] = try await client
-            .rpc("rpc_upsert_training_score", params: RpcParams(p_training_id: trainingId, p_score: score))
-            .execute()
-            .value
+        let rows: [UpsertRow]
+        if let answerLogs {
+            do {
+                rows = try await client
+                    .rpc(
+                        "rpc_upsert_training_score_v2",
+                        params: RpcParamsV2(
+                            p_training_id: trainingId,
+                            p_score: score,
+                            p_answer_logs: answerLogs
+                        )
+                    )
+                    .execute()
+                    .value
+            } catch {
+                let message = String(describing: error) + " " + error.localizedDescription
+                let shouldFallback = message.contains("PGRST202")
+                    || message.contains("rpc_upsert_training_score_v2")
+                    || message.contains("Could not find the function")
+                if shouldFallback {
+                    rows = try await client
+                        .rpc("rpc_upsert_training_score", params: RpcParams(p_training_id: trainingId, p_score: score))
+                        .execute()
+                        .value
+                } else {
+                    throw error
+                }
+            }
+        } else {
+            rows = try await client
+                .rpc("rpc_upsert_training_score", params: RpcParams(p_training_id: trainingId, p_score: score))
+                .execute()
+                .value
+        }
 
         let row = rows.first
         return TrainingUpsertResult(
