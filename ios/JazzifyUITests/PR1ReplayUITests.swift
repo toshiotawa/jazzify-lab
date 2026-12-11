@@ -215,7 +215,8 @@ final class PR1ReplayUITests: XCTestCase {
             overlay.frame.contains(keyboardFrame),
             "Result overlay frame (\(overlay.frame)) must cover keyboard frame (\(keyboardFrame))"
         )
-        XCTAssertFalse(keyboard.isHittable, "Keyboard underneath result overlay must not be hittable")
+        // iOS 27 以降の XCUITest では覆われた要素でも isHittable が true を返すため、keyboard.isHittable は判定しない。
+        // 被覆は上のフレーム包含と overlay.isHittable で、ゲーム入力が受理されないことは下の noteInputCount で検証する。
 
         // Tap the exact same screen coordinate where the keyboard sits underneath.
         keyboardCoord.tap()

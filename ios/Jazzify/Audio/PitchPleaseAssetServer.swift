@@ -35,8 +35,9 @@ final class PitchPleaseAssetServer: @unchecked Sendable {
         )
         parameters.allowLocalEndpointReuse = true
 
-        let listener: NWListener = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<NWListener, Error>) in
-            queue.async {
+        let serverQueue = self.queue
+        let listener: NWListener = try await withCheckedThrowingContinuation { [weak self] (continuation: CheckedContinuation<NWListener, Error>) in
+            serverQueue.async { [weak self] in
                 do {
                     let created = try NWListener(using: parameters)
                     let resumeGuard = ListenerResumeGuard()
@@ -64,7 +65,7 @@ final class PitchPleaseAssetServer: @unchecked Sendable {
                     created.newConnectionHandler = { [weak self] connection in
                         self?.accept(connection: connection, documentRoot: standardized)
                     }
-                    created.start(queue: self.queue)
+                    created.start(queue: serverQueue)
                 } catch {
                     continuation.resume(throwing: StartError.listenerFailed(error.localizedDescription))
                 }

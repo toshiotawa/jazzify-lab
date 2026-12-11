@@ -39,8 +39,9 @@ final class PitchPleaseSampleSocket: @unchecked Sendable {
         parameters.requiredLocalEndpoint = NWEndpoint.hostPort(host: .ipv4(.loopback), port: .any)
         parameters.allowLocalEndpointReuse = true
 
-        let listener: NWListener = try await withCheckedThrowingContinuation { continuation in
-            queue.async {
+        let socketQueue = self.queue
+        let listener: NWListener = try await withCheckedThrowingContinuation { [weak self] continuation in
+            socketQueue.async { [weak self] in
                 do {
                     let created = try NWListener(using: parameters)
                     let resumeGuard = ListenerResumeGuard()
@@ -68,7 +69,7 @@ final class PitchPleaseSampleSocket: @unchecked Sendable {
                     created.newConnectionHandler = { [weak self] connection in
                         self?.accept(connection: connection, expectedToken: token)
                     }
-                    created.start(queue: self.queue)
+                    created.start(queue: socketQueue)
                 } catch {
                     continuation.resume(throwing: StartError.listenerFailed(error.localizedDescription))
                 }
@@ -186,27 +187,30 @@ final class PitchPleaseSampleSocket: @unchecked Sendable {
 
     private func accept(connection: NWConnection, expectedToken: String) {
         queue.async { [weak self] in
-            guard let self else { return }
-            self.lock.lock()
-            if self.connection != nil {
-                self.lock.unlock()
-                connection.cancel()
-                return
-            }
-            self.connection = connection
-            self.clientAuthenticated = false
-            self.inFlightClientChunks = 0
-            self.lock.unlock()
-
-            connection.stateUpdateHandler = { [weak self, weak connection] state in
-                guard let self, let connection else { return }
-                if case .failed = state {
-                    self.closeActiveConnection(connection)
-                }
-            }
-            connection.start(queue: self.queue)
-            self.receiveHandshake(connection: connection, expectedToken: expectedToken)
+            self?.acceptOnSocketQueue(connection: connection, expectedToken: expectedToken)
         }
+    }
+
+    private func acceptOnSocketQueue(connection: NWConnection, expectedToken: String) {
+        lock.lock()
+        if self.connection != nil {
+            lock.unlock()
+            connection.cancel()
+            return
+        }
+        self.connection = connection
+        clientAuthenticated = false
+        inFlightClientChunks = 0
+        lock.unlock()
+
+        connection.stateUpdateHandler = { [weak self, weak connection] state in
+            guard let self, let connection else { return }
+            if case .failed = state {
+                self.closeActiveConnection(connection)
+            }
+        }
+        connection.start(queue: queue)
+        receiveHandshake(connection: connection, expectedToken: expectedToken)
     }
 
     private func receiveHandshake(connection: NWConnection, expectedToken: String) {
