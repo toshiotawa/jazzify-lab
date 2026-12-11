@@ -12,6 +12,7 @@
 		D28F4A1E9C0411E8A7100003 /* WeakReviewCompleteOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D28F4A1E9C0411E8A7100004 /* WeakReviewCompleteOverlayView.swift */; };
 		D28F4A1E9C0411E8A7100005 /* TrainingWeakItemsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D28F4A1E9C0411E8A7100006 /* TrainingWeakItemsTests.swift */; };
 		D28F4A1E9C0411E8A7100007 /* PR4TrainingWeakReviewUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D28F4A1E9C0411E8A7100008 /* PR4TrainingWeakReviewUITests.swift */; };
+		D28F4A1E9C0411E8A71000A5 /* PR5DefenseWeakReviewUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D28F4A1E9C0411E8A71000A6 /* PR5DefenseWeakReviewUITests.swift */; };
 		004B08074C6CC228DBFCA985 /* NotationInstrumentPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D2755D120140F04DE4FF8C7 /* NotationInstrumentPreferences.swift */; };
 		0095BD48BE53E3FA30FEBC84 /* PestoDecimatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 892204BECA94E2EC395D9CE3 /* PestoDecimatorTests.swift */; };
 		0112323F2749D7DCC77C03C1 /* WebViewCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18861FA349C6ECEAA2F6CC96 /* WebViewCoordinator.swift */; };
@@ -191,6 +192,7 @@
 		54984AEFC83A27AAA4EAE456 /* EarTrainingOsmdTimingAdjustment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D5A3E7BE005EF76C082BA82 /* EarTrainingOsmdTimingAdjustment.swift */; };
 		54BB97124499EE3DE3B06419 /* DailyChallengeRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFAE8D0093BDBE728653392A /* DailyChallengeRecord.swift */; };
 		54FFCB32F2C995F454A1628D /* DefenseGameLoop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5106A36A97FB80AEAE3E34AB /* DefenseGameLoop.swift */; };
+		D28F4A1E9C0411E8A71000A1 /* DefenseWeakPhrases.swift in Sources */ = {isa = PBXBuildFile; fileRef = D28F4A1E9C0411E8A71000A2 /* DefenseWeakPhrases.swift */; };
 		5559EB7A6E740B1C36FEBB78 /* DefenseCallResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 613E0021504F19F56CE30E5E /* DefenseCallResponse.swift */; };
 		55F54C4BA1E268879298B4D9 /* SurvivalRunPrepSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A43BC0A05D209E54BAAB95B5 /* SurvivalRunPrepSheet.swift */; };
 		56798F7B79D567C225C5CB37 /* TopView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F034080E04C73977D21BFCEC /* TopView.swift */; };
@@ -242,6 +244,7 @@
 		709B226EB8D64FE8ABD3E015 /* EarTrainingHudModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DA63AA83529F2E065F4FF88 /* EarTrainingHudModel.swift */; };
 		70BF445A4167DD4784A1C64A /* PianoVelocityCurveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7EC1358AF809BB683C1BF59 /* PianoVelocityCurveTests.swift */; };
 		7110A125B7F64F5A546D2D80 /* DefenseGameLoopTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F7A966C7DBE6629C4DC5C1C /* DefenseGameLoopTests.swift */; };
+		D28F4A1E9C0411E8A71000A3 /* DefenseWeakPhrasesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D28F4A1E9C0411E8A71000A4 /* DefenseWeakPhrasesTests.swift */; };
 		73404858DC7ED47DE8628CD9 /* EarTrainingChordVoicingGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86B19C7BDC14CCB6328F106D /* EarTrainingChordVoicingGameView.swift */; };
 		738D19BC5354BB44964977DF /* QAHarnessRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3AA0BE2D14F8D4B204A3F9B /* QAHarnessRootView.swift */; };
 		73D5C548A7D5FF93706E169D /* SurvivalScenarioOverrides.swift in Sources */ = {isa = PBXBuildFile; fileRef = B89D81207B3C7BA9E51011AC /* SurvivalScenarioOverrides.swift */; };
@@ -588,6 +591,7 @@
 		D28F4A1E9C0411E8A7100004 /* WeakReviewCompleteOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeakReviewCompleteOverlayView.swift; sourceTree = "<group>"; };
 		D28F4A1E9C0411E8A7100006 /* TrainingWeakItemsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingWeakItemsTests.swift; sourceTree = "<group>"; };
 		D28F4A1E9C0411E8A7100008 /* PR4TrainingWeakReviewUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PR4TrainingWeakReviewUITests.swift; sourceTree = "<group>"; };
+		D28F4A1E9C0411E8A71000A6 /* PR5DefenseWeakReviewUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PR5DefenseWeakReviewUITests.swift; sourceTree = "<group>"; };
 		107BBAD0B88E8E84331F0F80 /* TrainingMusicTheory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingMusicTheory.swift; sourceTree = "<group>"; };
 		10DD1CE67E095CAEF6F59BC7 /* MarketingOptInBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarketingOptInBannerView.swift; sourceTree = "<group>"; };
 		1130D644A84F3CA0E9B33763 /* BuildDefenseTutorialStaffDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildDefenseTutorialStaffDisplay.swift; sourceTree = "<group>"; };
@@ -643,6 +647,7 @@
 		2EB1E961D354C30BF3C17B37 /* EarTrainingPrecisionBattleController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingPrecisionBattleController.swift; sourceTree = "<group>"; };
 		2F0B6768B12EFBB46CA04DD3 /* SurvivalCodeRunRandomChordsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalCodeRunRandomChordsTests.swift; sourceTree = "<group>"; };
 		2F7A966C7DBE6629C4DC5C1C /* DefenseGameLoopTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefenseGameLoopTests.swift; sourceTree = "<group>"; };
+		D28F4A1E9C0411E8A71000A4 /* DefenseWeakPhrasesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefenseWeakPhrasesTests.swift; sourceTree = "<group>"; };
 		3064223A090AABB08DF8E5FA /* EarTrainingResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingResultView.swift; sourceTree = "<group>"; };
 		32387275CA44EE2125A0DAC5 /* EarTrainingBattleOsuCirclePool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingBattleOsuCirclePool.swift; sourceTree = "<group>"; };
 		342682E586DCCE6032CF9125 /* GameWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameWebView.swift; sourceTree = "<group>"; };
@@ -703,6 +708,7 @@
 		4F8B3B95C18A0D73876DCCD4 /* pesto-mir1k-g7-48000-240-refill.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "pesto-mir1k-g7-48000-240-refill.onnx"; sourceTree = "<group>"; };
 		500C82D0353711972FDF74C0 /* SurvivalAssetPreloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalAssetPreloader.swift; sourceTree = "<group>"; };
 		5106A36A97FB80AEAE3E34AB /* DefenseGameLoop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefenseGameLoop.swift; sourceTree = "<group>"; };
+		D28F4A1E9C0411E8A71000A2 /* DefenseWeakPhrases.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefenseWeakPhrases.swift; sourceTree = "<group>"; };
 		519C033031ADA5E8D43A12DC /* CourseListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CourseListView.swift; sourceTree = "<group>"; };
 		51A4E61E2702D5B49F7554F1 /* NotationInstrumentModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotationInstrumentModels.swift; sourceTree = "<group>"; };
 		51C3C7772B87C9B96D5320F7 /* SurvivalLessonConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalLessonConfig.swift; sourceTree = "<group>"; };
@@ -1525,6 +1531,7 @@
 			children = (
 				8D9FFF339CBB0AA9B61A4B1E /* PR1ReplayUITests.swift */,
 				D28F4A1E9C0411E8A7100008 /* PR4TrainingWeakReviewUITests.swift */,
+				D28F4A1E9C0411E8A71000A6 /* PR5DefenseWeakReviewUITests.swift */,
 			);
 			name = JazzifyUITests;
 			path = JazzifyUITests;
@@ -1560,6 +1567,7 @@
 				E9316179970F7C7C7172D3FD /* DefenseDescentAccessTests.swift */,
 				70286E8CB46BF37F45570F06 /* DefenseEnemyDisplayConfigTests.swift */,
 				2F7A966C7DBE6629C4DC5C1C /* DefenseGameLoopTests.swift */,
+				D28F4A1E9C0411E8A71000A4 /* DefenseWeakPhrasesTests.swift */,
 				CCAF5923DBBEF6C3DEFA3F16 /* DefensePhraseJudgeTests.swift */,
 				A60718293A4B5C6D7E8F0902 /* DefenseVoicingKeysTests.swift */,
 				6301BE46016E005162395020 /* DefenseCallResponseTests.swift */,
@@ -1854,6 +1862,7 @@
 				03FB8865EC5967E066B0FFFE /* DefenseAudioRegistrationMode.swift */,
 				F1A2B3C4D5E6470890ABCD001 /* DefenseProgressionTimeline.swift */,
 				5106A36A97FB80AEAE3E34AB /* DefenseGameLoop.swift */,
+				D28F4A1E9C0411E8A71000A2 /* DefenseWeakPhrases.swift */,
 				613E0021504F19F56CE30E5E /* DefenseCallResponse.swift */,
 				F1C2A3B4C5D6E7F8091A2B3 /* DefenseCallResponseCombat.swift */,
 				F1C2A3B4C5D6E7F8091A2C3 /* DefenseCallResponseClearGuard.swift */,
@@ -2482,6 +2491,7 @@
 				B203671EAE58746C79D191EB /* DefenseDescentAccessTests.swift in Sources */,
 				C9E56979BA797BC8A54182DF /* DefenseEnemyDisplayConfigTests.swift in Sources */,
 				7110A125B7F64F5A546D2D80 /* DefenseGameLoopTests.swift in Sources */,
+				D28F4A1E9C0411E8A71000A3 /* DefenseWeakPhrasesTests.swift in Sources */,
 				0B18AFAF841CF7E5CFDA41AF /* DefensePhraseJudgeTests.swift in Sources */,
 				F5A60718293A4B5C6D7E8F01 /* DefenseVoicingKeysTests.swift in Sources */,
 				06FDAEA15B1673DF7D3FEA52 /* DefenseCallResponseTests.swift in Sources */,
@@ -2629,6 +2639,7 @@
 				EC9124EC0A2B27AEE8C0E387 /* DefenseDescentView.swift in Sources */,
 				3FD4BB724A21CADA0602A18D /* DefenseEnemyConfig.swift in Sources */,
 				54FFCB32F2C995F454A1628D /* DefenseGameLoop.swift in Sources */,
+				D28F4A1E9C0411E8A71000A1 /* DefenseWeakPhrases.swift in Sources */,
 				5559EB7A6E740B1C36FEBB78 /* DefenseCallResponse.swift in Sources */,
 				F1C2A3B4C5D6E7F8091A2B4 /* DefenseCallResponseCombat.swift in Sources */,
 				F1C2A3B4C5D6E7F8091A2C4 /* DefenseCallResponseClearGuard.swift in Sources */,
@@ -2993,6 +3004,7 @@
 			files = (
 				C8753A7F82016A9E952FE45D /* PR1ReplayUITests.swift in Sources */,
 				D28F4A1E9C0411E8A7100007 /* PR4TrainingWeakReviewUITests.swift in Sources */,
+				D28F4A1E9C0411E8A71000A5 /* PR5DefenseWeakReviewUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

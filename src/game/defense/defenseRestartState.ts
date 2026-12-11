@@ -193,8 +193,23 @@ export const createDefenseRestartSnapshot = (params: {
   readonly effectiveDifficulty: DefenseDifficulty;
   readonly practiceMode: boolean;
   readonly tutorialOptions: DefenseTutorialOptions | null;
+  readonly weakReviewMode?: boolean;
+  readonly initialPhraseIndex?: number;
+  readonly voicingKeyStateOverride?: DefenseVoicingKeyState | null;
+  readonly weakReviewTotal?: number | null;
+  readonly isEnglishCopy?: boolean;
 }): DefenseRestartSnapshot => {
-  const { stage, effectiveDifficulty, practiceMode, tutorialOptions } = params;
+  const {
+    stage,
+    effectiveDifficulty,
+    practiceMode,
+    tutorialOptions,
+    weakReviewMode = false,
+    initialPhraseIndex = 0,
+    voicingKeyStateOverride,
+    weakReviewTotal = null,
+    isEnglishCopy = false,
+  } = params;
   const runtime = createDefenseRuntime(
     stage.playerHp,
     stage.surviveSeconds,
@@ -202,7 +217,11 @@ export const createDefenseRestartSnapshot = (params: {
     practiceMode,
     stage.attackTrigger,
     tutorialOptions,
+    weakReviewMode,
   );
+  const resolvedVoicingKeyState = voicingKeyStateOverride !== undefined
+    ? voicingKeyStateOverride
+    : createDefenseInitialVoicingKeyState(stage);
   return {
     runtime,
     hud: {
@@ -211,12 +230,17 @@ export const createDefenseRestartSnapshot = (params: {
       remainSec: stage.surviveSeconds,
       targetEnemiesDefeated: 0,
       enemiesDefeated: 0,
-      wave: practiceMode ? 0 : 1,
+      wave: practiceMode || weakReviewMode ? 0 : 1,
       practiceMode,
       endlessMode: false,
+      ...(weakReviewMode ? {
+        weakReviewRemaining: weakReviewTotal,
+        weakReviewTotal,
+      } : {}),
+      ...(isEnglishCopy ? { isEnglishCopy: true } : {}),
     },
-    judge: createInitialPhraseJudgeState(0),
-    voicingKeyState: createDefenseInitialVoicingKeyState(stage),
+    judge: createInitialPhraseJudgeState(initialPhraseIndex),
+    voicingKeyState: resolvedVoicingKeyState,
     recordFlags: createDefenseRunRecordFlags(),
   };
 };

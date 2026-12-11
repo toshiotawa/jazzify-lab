@@ -13,6 +13,7 @@ import {
 import { TrainingResult } from '@/components/training/TrainingResult';
 import {
   QA_DEFENSE_DIFFICULTY,
+  QA_DEFENSE_MULTI_PHRASE_STAGE,
   QA_DEFENSE_SHARED_PROGRESSION_STAGE,
   QA_DEFENSE_SIMPLE_STAGE,
   QA_HARNESS_BUNDLE_MARKER,
@@ -24,6 +25,7 @@ import { useGameStore } from '@/stores/gameStore';
 
 type QaScenario =
   | 'defense-simple'
+  | 'defense-weak'
   | 'defense-tier'
   | 'defense-shared-progression'
   | 'training-basic'
@@ -35,6 +37,7 @@ interface QaRecordCounts {
   recordDefenseClearV2: number;
   recordDefenseStageClearV2: number;
   defenseStageClearUpsert: number;
+  recordDefensePhraseLoopLogs: number;
   onClear: number;
   finalizeDefenseEndless: number;
   upsertTrainingScore: number;
@@ -57,12 +60,15 @@ interface QaStateSnapshot {
   readonly preparedRatio: number;
   readonly score: number;
   readonly elapsedSec: number;
+  readonly playerHp: number;
+  readonly playerMaxHp: number;
   readonly isWeakReview: boolean;
   readonly weakReviewRemaining: number | null;
   readonly weakReviewTotal: number | null;
   readonly weakReviewCompleted: boolean;
   readonly weakItemCount: number;
   readonly lastTrainingAnswerLogsCount: number | null;
+  readonly lastDefensePhraseLoopLogsCount: number | null;
   readonly recordCounts: QaRecordCounts & { readonly totalClearRecords: number };
 }
 
@@ -72,6 +78,10 @@ interface QaWindowApi {
   readonly forceEndlessPrompt: () => void;
   readonly answerCurrentQuestion: () => boolean;
   readonly seedWeakAnswers: () => void;
+  readonly seedWeakPhraseLoops: () => void;
+  readonly completeCurrentPhrase: () => boolean;
+  readonly completeWeakReview: () => void;
+  readonly simulateEnemyHit: () => void;
   readonly getState: () => QaStateSnapshot;
 }
 
@@ -94,6 +104,7 @@ const createEmptyRecordCounts = (): QaRecordCounts => ({
   recordDefenseClearV2: 0,
   recordDefenseStageClearV2: 0,
   defenseStageClearUpsert: 0,
+  recordDefensePhraseLoopLogs: 0,
   onClear: 0,
   finalizeDefenseEndless: 0,
   upsertTrainingScore: 0,
@@ -102,7 +113,8 @@ const createEmptyRecordCounts = (): QaRecordCounts => ({
 const parseScenario = (pathname: string): QaScenario => {
   const slug = pathname.replace(/^\/__qa\/?/, '').split('/')[0] ?? '';
   if (
-    slug === 'defense-tier'
+    slug === 'defense-weak'
+    || slug === 'defense-tier'
     || slug === 'defense-shared-progression'
     || slug === 'training-basic'
     || slug === 'training-progression'
@@ -112,12 +124,15 @@ const parseScenario = (pathname: string): QaScenario => {
   return 'defense-simple';
 };
 
-const extractAnswerLogsCountFromBody = (body: BodyInit | null | undefined): number | null => {
+const extractArrayFieldCountFromBody = (
+  body: BodyInit | null | undefined,
+  fieldName: string,
+): number | null => {
   if (typeof body !== 'string') return null;
   try {
     const parsed: unknown = JSON.parse(body);
     if (!parsed || typeof parsed !== 'object') return null;
-    const logs: unknown = Reflect.get(parsed, 'p_answer_logs');
+    const logs: unknown = Reflect.get(parsed, fieldName);
     return Array.isArray(logs) ? logs.length : null;
   } catch {
     return null;
@@ -183,6 +198,9 @@ const buildMockSupabaseResponse = (
       enemies_defeated: 5,
     });
   }
+  if (url.includes('/rest/v1/rpc/rpc_record_defense_phrase_loop_logs')) {
+    return jsonResponse('00000000-0000-4000-8000-00000000e999');
+  }
   if (url.includes('/rest/v1/rpc/rpc_upsert_training_score')) {
     return jsonResponse([
       {
@@ -241,6 +259,7 @@ const QaHarness: React.FC = () => {
   const audioDecodeCountRef = useRef(0);
   const recordCountsRef = useRef<QaRecordCounts>(createEmptyRecordCounts());
   const lastTrainingAnswerLogsCountRef = useRef<number | null>(null);
+  const lastDefensePhraseLoopLogsCountRef = useRef<number | null>(null);
 
   useEffect(() => {
     setPracticeMode(initialPracticeMode);
@@ -254,6 +273,7 @@ const QaHarness: React.FC = () => {
     audioDecodeCountRef.current = 0;
     recordCountsRef.current = createEmptyRecordCounts();
     lastTrainingAnswerLogsCountRef.current = null;
+    lastDefensePhraseLoopLogsCountRef.current = null;
 
     useAuthStore.setState({
       user: QA_USER,
@@ -297,9 +317,15 @@ const QaHarness: React.FC = () => {
             counts.recordDefenseStageClearV2 += 1;
           } else if (url.includes('rpc_finalize_defense_endless_record')) {
             counts.finalizeDefenseEndless += 1;
+          } else if (url.includes('rpc_record_defense_phrase_loop_logs')) {
+            counts.recordDefensePhraseLoopLogs += 1;
+            const logsCount = extractArrayFieldCountFromBody(init?.body, 'p_phrase_logs');
+            if (logsCount !== null) {
+              lastDefensePhraseLoopLogsCountRef.current = logsCount;
+            }
           } else if (url.includes('rpc_upsert_training_score')) {
             counts.upsertTrainingScore += 1;
-            const logsCount = extractAnswerLogsCountFromBody(init?.body);
+            const logsCount = extractArrayFieldCountFromBody(init?.body, 'p_answer_logs');
             if (logsCount !== null) {
               lastTrainingAnswerLogsCountRef.current = logsCount;
             }
@@ -347,6 +373,16 @@ const QaHarness: React.FC = () => {
       seedWeakAnswers: () => {
         trainingHookRef.current?.seedWeakAnswers();
       },
+      seedWeakPhraseLoops: () => {
+        defenseHookRef.current?.seedWeakPhraseLoops();
+      },
+      completeCurrentPhrase: () => defenseHookRef.current?.completeCurrentPhrase() ?? false,
+      completeWeakReview: () => {
+        defenseHookRef.current?.completeWeakReview();
+      },
+      simulateEnemyHit: () => {
+        defenseHookRef.current?.simulateEnemyHit();
+      },
       getState: (): QaStateSnapshot => {
         const counts = recordCountsRef.current;
         const isTrainingScenario = scenario === 'training-basic' || scenario === 'training-progression';
@@ -373,12 +409,15 @@ const QaHarness: React.FC = () => {
           preparedRatio: trainingSnapshot?.preparedRatio ?? defenseSnapshot?.preparedRatio ?? 1,
           score: trainingSnapshot?.score ?? defenseSnapshot?.score ?? 0,
           elapsedSec: trainingSnapshot?.elapsedSec ?? defenseSnapshot?.elapsedSec ?? 0,
-          isWeakReview: trainingSnapshot?.isWeakReview ?? false,
-          weakReviewRemaining: trainingSnapshot?.weakReviewRemaining ?? null,
-          weakReviewTotal: trainingSnapshot?.weakReviewTotal ?? null,
-          weakReviewCompleted: trainingSnapshot?.weakReviewCompleted ?? false,
-          weakItemCount: trainingSnapshot?.weakItemCount ?? 0,
+          playerHp: defenseSnapshot?.playerHp ?? 0,
+          playerMaxHp: defenseSnapshot?.playerMaxHp ?? 0,
+          isWeakReview: trainingSnapshot?.isWeakReview ?? defenseSnapshot?.isWeakReview ?? false,
+          weakReviewRemaining: trainingSnapshot?.weakReviewRemaining ?? defenseSnapshot?.weakReviewRemaining ?? null,
+          weakReviewTotal: trainingSnapshot?.weakReviewTotal ?? defenseSnapshot?.weakReviewTotal ?? null,
+          weakReviewCompleted: trainingSnapshot?.weakReviewCompleted ?? defenseSnapshot?.weakReviewCompleted ?? false,
+          weakItemCount: trainingSnapshot?.weakItemCount ?? defenseSnapshot?.weakPhraseCount ?? 0,
           lastTrainingAnswerLogsCount: lastTrainingAnswerLogsCountRef.current,
+          lastDefensePhraseLoopLogsCount: lastDefensePhraseLoopLogsCountRef.current,
           recordCounts: {
             ...counts,
             totalClearRecords,
@@ -516,7 +555,9 @@ const QaHarness: React.FC = () => {
           stage={
             scenario === 'defense-shared-progression'
               ? QA_DEFENSE_SHARED_PROGRESSION_STAGE
-              : QA_DEFENSE_SIMPLE_STAGE
+              : scenario === 'defense-weak'
+                ? QA_DEFENSE_MULTI_PHRASE_STAGE
+                : QA_DEFENSE_SIMPLE_STAGE
           }
           difficulty={QA_DEFENSE_DIFFICULTY}
           practiceMode={practiceMode}

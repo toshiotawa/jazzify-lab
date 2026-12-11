@@ -24,7 +24,10 @@ struct QAHarnessRootView: View {
     init(mode: QAHarnessMode) {
         self.mode = mode
         let shared = mode == .defenseSharedProgression
-        _defenseStage = State(initialValue: QAHarness.shared.makeDefenseStage(sharedProgression: shared))
+        _defenseStage = State(initialValue: QAHarness.shared.makeDefenseStage(
+            sharedProgression: shared,
+            phraseCount: mode == .defenseWeak ? 4 : 1
+        ))
         _defenseDifficulty = State(initialValue: QAHarness.shared.makeDefenseDifficulty())
     }
 
@@ -93,7 +96,7 @@ struct QAHarnessRootView: View {
                 } else {
                     harnessHomeView
                 }
-            case .defense, .defenseSharedProgression:
+            case .defense, .defenseSharedProgression, .defenseWeak:
                 if isDefenseActive {
                     DefenseGameView(
                         stage: defenseStage,
@@ -226,7 +229,7 @@ struct QAHarnessRootView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .accessibilityIdentifier("qa.relaunchCodeRun")
-            case .defense, .defenseSharedProgression, .coachingDefense:
+            case .defense, .defenseSharedProgression, .defenseWeak, .coachingDefense:
                 Button("ディフェンス開始") {
                     QAHarness.shared.setCurrentScreen("game")
                     screenName = "game"
@@ -301,6 +304,15 @@ private struct QADebugStrip: View {
                 Button("CompleteReview") { triggerCompleteWeakReview() }
                     .accessibilityIdentifier("qa.completeWeakReview")
             }
+
+            if supportsDefenseWeakActions {
+                Button("Phrase") { triggerCompletePhrase() }
+                    .accessibilityIdentifier("qa.completePhrase")
+                Button("CompleteReview") { triggerCompleteDefenseWeakReview() }
+                    .accessibilityIdentifier("qa.completeWeakReview")
+                Button("Hit") { triggerSimulateEnemyHit() }
+                    .accessibilityIdentifier("qa.simulateEnemyHit")
+            }
         }
         .buttonStyle(.borderedProminent)
         .controlSize(.mini)
@@ -319,6 +331,11 @@ private struct QADebugStrip: View {
             if supportsTrainingQaActions {
                 stealthButton(identifier: "qa.answerCurrent") { triggerAnswerCurrent() }
                 stealthButton(identifier: "qa.completeWeakReview") { triggerCompleteWeakReview() }
+            }
+            if supportsDefenseWeakActions {
+                stealthButton(identifier: "qa.completePhrase") { triggerCompletePhrase() }
+                stealthButton(identifier: "qa.completeWeakReview") { triggerCompleteDefenseWeakReview() }
+                stealthButton(identifier: "qa.simulateEnemyHit") { triggerSimulateEnemyHit() }
             }
         }
     }
@@ -350,6 +367,10 @@ private struct QADebugStrip: View {
         mode == .defense || mode == .defenseSharedProgression || mode == .coachingDefense
     }
 
+    private var supportsDefenseWeakActions: Bool {
+        mode == .defenseWeak
+    }
+
     private var supportsTrainingQaActions: Bool {
         mode == .training || mode == .coachingTraining || mode == .trainingProgression
     }
@@ -372,6 +393,14 @@ private struct QADebugStrip: View {
             QAHarness.shared.forceCodeRunFinish(clear: true)
         case .defense, .defenseSharedProgression, .coachingDefense:
             QAHarness.shared.activeDefenseSession?.qaForceClear()
+        case .defenseWeak:
+            if QAHarness.shared.defenseWeakSeed,
+               let session = QAHarness.shared.activeDefenseSession,
+               !session.practiceMode,
+               !session.isWeakReview {
+                session.qaSeedWeakPhraseLoops()
+            }
+            QAHarness.shared.activeDefenseSession?.qaForceClear()
         }
         refreshState()
     }
@@ -382,7 +411,7 @@ private struct QADebugStrip: View {
             QAHarness.shared.activeEarTrainingController?.qaForceLose()
         case .codeRun:
             QAHarness.shared.forceCodeRunFinish(clear: false)
-        case .defense, .defenseSharedProgression, .coachingDefense:
+        case .defense, .defenseSharedProgression, .defenseWeak, .coachingDefense:
             QAHarness.shared.activeDefenseSession?.qaForceGameOver()
         case .coachingTraining:
             QAHarness.shared.activeTrainingSession?.qaForceFinish(score: 0)
@@ -404,6 +433,21 @@ private struct QADebugStrip: View {
 
     private func triggerCompleteWeakReview() {
         QAHarness.shared.activeTrainingSession?.qaCompleteWeakReview()
+        refreshState()
+    }
+
+    private func triggerCompletePhrase() {
+        QAHarness.shared.activeDefenseSession?.qaCompleteCurrentPhrase()
+        refreshState()
+    }
+
+    private func triggerCompleteDefenseWeakReview() {
+        QAHarness.shared.activeDefenseSession?.qaCompleteWeakReview()
+        refreshState()
+    }
+
+    private func triggerSimulateEnemyHit() {
+        QAHarness.shared.activeDefenseSession?.qaSimulateEnemyHit()
         refreshState()
     }
 

@@ -5,6 +5,7 @@ import SwiftUI
 enum QAHarnessMode: String {
     case defense
     case defenseSharedProgression
+    case defenseWeak
     case training
     case trainingProgression
     case earTraining
@@ -41,6 +42,7 @@ final class QAHarness: @unchecked Sendable {
     let defenseNextStep: Bool
     let trainingWeakSeed: Bool
     let autoCompleteWeakReview: Bool
+    let defenseWeakSeed: Bool
     let backButtonLabelOverride: String?
 
     private let lock = NSLock()
@@ -48,6 +50,7 @@ final class QAHarness: @unchecked Sendable {
     private var viewAppearCount = 0
     private var recordCounts: [String: Int] = [:]
     private var lastTrainingAnswerLogsCount: Int?
+    private var lastDefensePhraseLoopLogsCount: Int?
     private var cachedWavURLs: [String: URL] = [:]
 
     @MainActor private weak var defenseSession: DefenseGameSession?
@@ -67,6 +70,7 @@ final class QAHarness: @unchecked Sendable {
         self.defenseNextStep = args.contains("-UITestDefenseNextStep")
         self.trainingWeakSeed = args.contains("-UITestTrainingWeakSeed")
         self.autoCompleteWeakReview = args.contains("-UITestAutoCompleteWeakReview")
+        self.defenseWeakSeed = args.contains("-UITestDefenseWeakSeed")
         if let labelIdx = args.firstIndex(of: "-UITestBackButtonLabel"),
            args.indices.contains(labelIdx + 1) {
             self.backButtonLabelOverride = args[labelIdx + 1]
@@ -90,6 +94,12 @@ final class QAHarness: @unchecked Sendable {
     func recordTrainingAnswerLogsCount(_ count: Int) {
         lock.lock()
         lastTrainingAnswerLogsCount = count
+        lock.unlock()
+    }
+
+    func recordDefensePhraseLoopLogsCount(_ count: Int) {
+        lock.lock()
+        lastDefensePhraseLoopLogsCount = count
         lock.unlock()
     }
 
@@ -189,7 +199,9 @@ final class QAHarness: @unchecked Sendable {
     @MainActor
     var isShowingResultOverlay: Bool {
         if let defenseSession {
-            return defenseSession.finishSummary != nil || defenseSession.hud.awaitingEndlessChoice
+            return defenseSession.finishSummary != nil
+                || defenseSession.hud.awaitingEndlessChoice
+                || defenseSession.weakReviewCompleted
         }
         if let trainingSession {
             return trainingSession.hud.phase == .finished
@@ -210,6 +222,7 @@ final class QAHarness: @unchecked Sendable {
         let viewAppears = viewAppearCount
         let records = recordCounts
         let answerLogsCount = lastTrainingAnswerLogsCount
+        let defenseLoopLogsSent = lastDefensePhraseLoopLogsCount
         lock.unlock()
 
         let recordSummary: String
@@ -333,6 +346,15 @@ final class QAHarness: @unchecked Sendable {
                 "audioLoadCount=\(audioLoads)",
                 "audioPlaying=\(session.qaAudioPlaying)",
                 "noteInputCount=\(session.qaNoteInputCount)",
+                "isWeakReview=\(session.isWeakReview)",
+                "weakReviewCompleted=\(session.weakReviewCompleted)",
+                "weakPhraseCount=\(session.weakPhrases.count)",
+                "weakReviewRemaining=\(session.hud.weakReviewRemaining ?? -1)",
+                "weakReviewTotal=\(session.hud.weakReviewTotal ?? -1)",
+                "playerHp=\(session.hud.playerHp)",
+                "playerMaxHp=\(session.hud.playerMaxHp)",
+                "phraseLoopLogsCount=\(session.qaPhraseLoopLogsCount)",
+                "sentPhraseLoopLogsCount=\(defenseLoopLogsSent ?? -1)",
                 "recordCounts=\(recordSummary)",
             ].joined(separator: " ")
         }
@@ -410,7 +432,7 @@ final class QAHarness: @unchecked Sendable {
         return url
     }
 
-    func makeDefenseStage(sharedProgression: Bool) -> DefenseStageDefinition {
+    func makeDefenseStage(sharedProgression: Bool, phraseCount: Int = 1) -> DefenseStageDefinition {
         let wavURL = synthesizeWavFile(
             filename: sharedProgression ? "qa-defense-shared.wav" : "qa-defense-backing.wav",
             durationSec: 4.0
@@ -439,17 +461,20 @@ final class QAHarness: @unchecked Sendable {
             ),
         ]
 
-        let phrase = DefensePhraseDefinition(
-            id: "00000000-0000-4000-8000-00000000e001",
-            orderIndex: 0,
-            title: "QA Phrase 1",
-            audioUrl: wavURL.absoluteString,
-            loopStartMeasure: sharedProgression ? 1 : nil,
-            loopEndMeasure: sharedProgression ? 1 : nil,
-            keyFifths: 0,
-            requiredCompletionCount: 1,
-            chords: phraseChords
-        )
+        let isMultiPhrase = phraseCount > 1
+        let phrases: [DefensePhraseDefinition] = (0..<max(1, phraseCount)).map { index in
+            DefensePhraseDefinition(
+                id: String(format: "00000000-0000-4000-8000-00000000e%03d", index + 1),
+                orderIndex: index,
+                title: "QA Phrase \(index + 1)",
+                audioUrl: wavURL.absoluteString,
+                loopStartMeasure: sharedProgression ? 1 : nil,
+                loopEndMeasure: sharedProgression ? 1 : nil,
+                keyFifths: 0,
+                requiredCompletionCount: 1,
+                chords: phraseChords
+            )
+        }
 
         let progressionChords: [DefenseStageProgressionChord] = sharedProgression
             ? [
@@ -460,10 +485,10 @@ final class QAHarness: @unchecked Sendable {
 
         return DefenseStageDefinition(
             id: "00000000-0000-4000-8000-00000000d001",
-            slug: sharedProgression ? "qa-defense-shared" : "qa-defense-basic",
+            slug: sharedProgression ? "qa-defense-shared" : (isMultiPhrase ? "qa-defense-weak" : "qa-defense-basic"),
             stageNumber: 1,
-            title: sharedProgression ? "QAディフェンス(Shared)" : "QAディフェンス",
-            titleEn: sharedProgression ? "QA Defense (Shared)" : "QA Defense",
+            title: sharedProgression ? "QAディフェンス(Shared)" : (isMultiPhrase ? "QAディフェンス(苦手復習)" : "QAディフェンス"),
+            titleEn: sharedProgression ? "QA Defense (Shared)" : (isMultiPhrase ? "QA Defense (Weak)" : "QA Defense"),
             bpm: 120,
             beatsPerBar: 4,
             audioRegistrationMode: sharedProgression ? .sharedProgression : .perPhrase,
@@ -490,7 +515,7 @@ final class QAHarness: @unchecked Sendable {
             voicingStartKey: nil,
             voicingMinLowestNote: nil,
             playRootOnChordChange: false,
-            phrases: [phrase],
+            phrases: phrases,
             progressionChords: progressionChords
         )
     }

@@ -90,12 +90,14 @@ enum DefenseGameLoop {
 
     private static func isEnemyKillClearMode(_ runtime: DefenseRuntimeState) -> Bool {
         !runtime.practiceMode
+            && !runtime.weakReviewMode
             && runtime.tutorial == nil
             && runtime.targetEnemiesDefeated > 0
     }
 
     private static func timedClearEnabled(runtime: DefenseRuntimeState) -> Bool {
         if isEnemyKillClearMode(runtime) { return false }
+        if runtime.practiceMode || runtime.weakReviewMode { return false }
         if let tutorial = runtime.tutorial {
             return tutorial.timedClearEnabled
         }
@@ -209,7 +211,7 @@ enum DefenseGameLoop {
         runtime: inout DefenseRuntimeState,
         spawnIntervalSec: Double
     ) {
-        guard !runtime.practiceMode else { return }
+        guard !runtime.practiceMode, !runtime.weakReviewMode else { return }
         if runtime.endlessMode {
             if runtime.waveIndex != DefenseCallResponseCombat.endlessWaveIndex {
                 runtime.waveIndex = DefenseCallResponseCombat.endlessWaveIndex
@@ -234,7 +236,7 @@ enum DefenseGameLoop {
         runtime: inout DefenseRuntimeState,
         spawnIntervalSec: Double
     ) {
-        guard !runtime.practiceMode else { return }
+        guard !runtime.practiceMode, !runtime.weakReviewMode else { return }
         let nextWaveIndex = DefenseEnemyConfig.waveIndex(
             elapsedSec: runtime.elapsedSec,
             surviveSeconds: runtime.surviveSeconds
@@ -522,7 +524,7 @@ enum DefenseGameLoop {
                 runtime.impactX = runtime.playerX
                 runtime.impactY = runtime.playerY
                 enemy.attackHitPending = false
-                if enemyAttacksEnabled(runtime: runtime), !runtime.practiceMode {
+                if enemyAttacksEnabled(runtime: runtime), !runtime.practiceMode, !runtime.weakReviewMode {
                     runtime.playerHp = max(0, runtime.playerHp - enemy.damage)
                     if runtime.playerHp <= 0 {
                         runtime.result = .gameOver

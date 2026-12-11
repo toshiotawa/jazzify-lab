@@ -592,4 +592,43 @@ describe('defenseEngine', () => {
     expect(runtime.result).toBe('playing');
   });
 
+  it('weakReviewMode prevents HP damage and gameover on enemy hit', () => {
+    const runtime = createDefenseRuntime(5, 2, 3, false, 'note', null, true);
+    const enemy = runtime.enemies[0];
+    if (!enemy) throw new Error('missing enemy slot');
+    enemy.active = true;
+    enemy.type = 'goblin';
+    enemy.x = DEFENSE_PLAYER_X + 40;
+    enemy.y = getDefenseEnemyCenterY('goblin');
+    applyGoblinStats(enemy);
+    enemy.damage = 5;
+    enemy.lastAttackAt = 1.0;
+    enemy.attackHitPending = true;
+    runtime.elapsedSec = 1.19;
+    runtime.activeEnemyCount = 1;
+
+    updateDefenseEnemies(runtime, 0);
+    expect(runtime.playerHp).toBe(5);
+    expect(runtime.result).toBe('playing');
+    expect(runtime.impactAt).toBeCloseTo(1.19);
+    expect(enemy.attackHitPending).toBe(false);
+  });
+
+  it('weakReviewMode disables timed clear and kill clear / endless prompt', () => {
+    const runtime = createDefenseRuntime(5, 2, 3, false, 'note', null, true);
+    runtime.targetEnemiesDefeated = 1;
+    runtime.endlessPromptEnabled = true;
+    runtime.callResponseActive = true;
+    spawnCallResponseInitialEnemy(runtime, easyDifficulty);
+
+    expect(performDefenseSlash(runtime, 0, easyDifficulty)).toBe(true);
+    expect(runtime.enemiesDefeated).toBe(1);
+    expect(runtime.result).toBe('playing');
+    expect(runtime.awaitingEndlessChoice).toBe(false);
+
+    tickDefenseSimulation(runtime, easyDifficulty, 5);
+    expect(runtime.result).toBe('playing');
+    expect(runtime.waveIndex).toBe(0);
+  });
+
 });

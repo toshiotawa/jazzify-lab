@@ -58,7 +58,8 @@ struct DefenseGameView: View {
             lessonContext: lessonContext,
             playMapNodeId: playMapNodeId,
             tutorialOptions: tutorialOptions,
-            tutorialConcertMidis: tutorialConcertMidis
+            tutorialConcertMidis: tutorialConcertMidis,
+            locale: locale
         ))
         _scene = State(initialValue: DefenseScene(size: CGSize(width: 800, height: 600)))
         self.locale = locale
@@ -83,7 +84,9 @@ struct DefenseGameView: View {
     private var isTutorialSession: Bool { tutorialOptions != nil }
 
     private var isShowingFinishOverlay: Bool {
-        !isTutorialSession && !suppressResultScreen && session.finishSummary != nil
+        !isTutorialSession
+            && !suppressResultScreen
+            && (session.finishSummary != nil || session.weakReviewCompleted)
     }
 
     var body: some View {
@@ -144,7 +147,7 @@ struct DefenseGameView: View {
             PitchInputEngine.shared.setExpectedPitchCandidates(candidates)
         }
         .onChange(of: session.hud.result) { result in
-            if isTutorialSession { return }
+            if isTutorialSession || session.isWeakReview { return }
             if result == .clear,
                playMapNodeId != nil,
                !session.practiceMode,
@@ -154,6 +157,7 @@ struct DefenseGameView: View {
         }
         .onChange(of: session.performanceRecordId) { recordId in
             guard recordId != nil,
+                  !session.isWeakReview,
                   session.usesCallResponseTierPath,
                   playMapNodeId != nil,
                   !session.practiceMode else { return }
@@ -171,7 +175,7 @@ struct DefenseGameView: View {
         }) {
             EarTrainingSettingsSheet(
                 isEnglishCopy: locale == .en,
-                stageRunMode: EarTrainingStageRunModeConfig(
+                stageRunMode: session.isWeakReview ? nil : EarTrainingStageRunModeConfig(
                     practiceMode: session.practiceMode,
                     onApplyPracticeModeAndRestart: { mode in
                         isSettingsOpen = false
@@ -194,6 +198,11 @@ struct DefenseGameView: View {
         onRestart?()
     }
 
+    private func startWeakReview(queue: DefenseWeakReviewQueue) {
+        scene.resetVisualState()
+        session.startWeakReview(queue: queue)
+    }
+
     private var stageTitle: String {
         if locale == .en {
             let en = session.stage.titleEn.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -205,17 +214,38 @@ struct DefenseGameView: View {
     /// 横向き（playfield 内・ゲームと同じ向き）で表示する。ゲームビューとセッションは破棄しない。
     @ViewBuilder
     private var finishOverlay: some View {
-        if !isTutorialSession, !suppressResultScreen, let summary = session.finishSummary {
-            DefenseResultView(
-                stageTitle: stageTitle,
-                summary: summary,
-                locale: locale,
-                nextStepLabel: nextStepLabel,
-                onNextStep: onNextStep,
-                onRetry: { restartInPlace(practiceMode: nil) },
-                backButtonLabel: backButtonLabel,
-                onBackToMap: onResultClose ?? onClose
-            )
+        if !isTutorialSession, !suppressResultScreen {
+            if session.weakReviewCompleted, let queue = session.activeWeakReviewQueue {
+                WeakReviewCompleteOverlayView(
+                    subtitle: stageTitle,
+                    summaryText: locale == .ja
+                        ? "\(queue.items.count)件の苦手なフレーズを復習しました"
+                        : "Reviewed \(queue.items.count) weak phrases",
+                    locale: locale,
+                    backgroundColors: [Color(hex: "09070f"), Color(hex: "141028")],
+                    onRetry: { startWeakReview(queue: queue) },
+                    onFinish: onResultClose ?? onClose
+                )
+            } else if !session.isWeakReview, let summary = session.finishSummary {
+                let weakPhrases = session.practiceMode ? [] : session.weakPhrases
+                DefenseResultView(
+                    stageTitle: stageTitle,
+                    summary: summary,
+                    locale: locale,
+                    nextStepLabel: nextStepLabel,
+                    onNextStep: onNextStep,
+                    onRetry: { restartInPlace(practiceMode: nil) },
+                    backButtonLabel: backButtonLabel,
+                    onBackToMap: onResultClose ?? onClose,
+                    weakPhrases: weakPhrases,
+                    onStartWeakReview: DefenseWeakPhrases.buildReviewQueue(
+                        stage: session.stage,
+                        weakPhrases: weakPhrases
+                    ).map { queue -> () -> Void in
+                        { startWeakReview(queue: queue) }
+                    }
+                )
+            }
         }
     }
 
@@ -239,6 +269,7 @@ struct DefenseGameView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .ignoresSafeArea(edges: .top)
             .allowsHitTesting(!blockBackgroundInput)
+            .accessibilityHidden(isShowingFinishOverlay)
 
             if isTutorialSession,
                let tutorialStaffGroups,
@@ -326,6 +357,7 @@ struct DefenseGameView: View {
                 .frame(height: Self.pianoHeight)
             }
             .allowsHitTesting(!blockBackgroundInput)
+            .accessibilityHidden(isShowingFinishOverlay)
 
             if session.phase == .loading {
                 GameLaunchLoadingOverlay(
@@ -599,7 +631,13 @@ struct DefenseGameView: View {
     private var defenseHud: some View {
         let labels = EarTrainingBattleHudLabels.make(isEnglish: locale == .en)
         let timeLabel: String
-        if session.practiceMode {
+        if session.isWeakReview,
+           let remaining = session.hud.weakReviewRemaining,
+           let total = session.hud.weakReviewTotal {
+            timeLabel = locale == .ja
+                ? "苦手復習  ·  残り \(remaining)/\(total)"
+                : "REVIEW  ·  \(remaining)/\(total) left"
+        } else if session.practiceMode {
             timeLabel = "∞  ·  KO \(session.hud.enemiesDefeated)"
         } else if session.hud.endlessMode {
             timeLabel = "ENDLESS · KO \(session.hud.enemiesDefeated)"

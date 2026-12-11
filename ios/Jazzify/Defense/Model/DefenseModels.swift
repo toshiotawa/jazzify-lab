@@ -227,6 +227,7 @@ struct DefenseRuntimeState: Sendable {
     var playerMaxHp: Int
     var surviveSeconds: TimeInterval
     var practiceMode: Bool
+    var weakReviewMode: Bool = false
     var tutorial: DefenseTutorialOptions?
     var attackTrigger: DefenseAttackTrigger
     var result: DefenseGameResult = .playing
@@ -274,16 +275,18 @@ struct DefenseRuntimeState: Sendable {
         practiceMode: Bool = false,
         tutorial: DefenseTutorialOptions? = nil,
         attackTrigger: DefenseAttackTrigger = .note,
-        initialSpGauge: Int = 0
+        initialSpGauge: Int = 0,
+        weakReviewMode: Bool = false
     ) {
         self.playerHp = playerHp
         self.playerMaxHp = playerHp
         self.surviveSeconds = surviveSeconds
         self.practiceMode = practiceMode
+        self.weakReviewMode = weakReviewMode
         self.tutorial = tutorial
         self.attackTrigger = attackTrigger
         self.spGauge = initialSpGauge
-        self.waveStartedAt = practiceMode ? DefenseEnemyConfig.noWaveStart : 0
+        self.waveStartedAt = (practiceMode || weakReviewMode) ? DefenseEnemyConfig.noWaveStart : 0
         self.damagePopups = Array(repeating: DefenseDamagePopupState(), count: DefenseEnemyConfig.damagePopupPoolSize)
         self.fireballs = Array(repeating: DefenseFireballState(), count: DefenseEnemyConfig.fireballPoolSize)
         self.enemies = (0..<maxEnemies).map { index in
