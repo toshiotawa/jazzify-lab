@@ -16,6 +16,7 @@ struct PrecisionNotesCanvasView: UIViewRepresentable {
         uiView.controller = controller
         uiView.pianoHeight = pianoHeight
         uiView.fallLeadSec = fallLeadSec
+        uiView.isUserInteractionEnabled = !(controller.showLobbyControls || controller.isSettingsOpen)
         uiView.setNeedsLayout()
     }
 

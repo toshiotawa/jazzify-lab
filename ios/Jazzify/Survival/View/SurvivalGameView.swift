@@ -1392,8 +1392,26 @@ private struct SurvivalCodeRunGameContent: View {
             OrientationManager.shared.lock(.portrait)
             startAudioAndMidi(lifecycleID: id)
             onContentAppeared?()
+            #if DEBUG
+            if QAHarness.isActive {
+                QAHarness.shared.registerCodeRunFinish { clear in
+                    finish(clear ? .clear : .failed)
+                }
+                if QAHarness.shared.autoClear {
+                    finish(.clear)
+                } else if QAHarness.shared.autoGameOver {
+                    finish(.failed)
+                }
+                QAHarness.shared.setCodeRunState(showingResult: showResult, status: Self.qaStatusString(status))
+            }
+            #endif
         }
         .onDisappear {
+            #if DEBUG
+            if QAHarness.isActive {
+                QAHarness.shared.unregisterCodeRunFinish()
+            }
+            #endif
             isViewActive = false
             lifecycleID = UUID()
             audioStartupTask?.cancel()
@@ -1412,6 +1430,18 @@ private struct SurvivalCodeRunGameContent: View {
                 onClose: { showSettings = false }
             )
         }
+        #if DEBUG
+        .onChange(of: showResult) { showing in
+            if QAHarness.isActive {
+                QAHarness.shared.setCodeRunState(showingResult: showing, status: Self.qaStatusString(status))
+            }
+        }
+        .onChange(of: status) { nextStatus in
+            if QAHarness.isActive {
+                QAHarness.shared.setCodeRunState(showingResult: showResult, status: Self.qaStatusString(nextStatus))
+            }
+        }
+        #endif
     }
 
     @ViewBuilder
@@ -1457,6 +1487,7 @@ private struct SurvivalCodeRunGameContent: View {
             .id("\(chordPadDisplayRange.minMidi)-\(chordPadDisplayRange.maxMidi)")
             .frame(height: keyboardHeight)
         }
+        .allowsHitTesting(!showResult)
         .background(Color.black)
         .overlay { resultOverlay }
         .overlay {
@@ -1484,8 +1515,9 @@ private struct SurvivalCodeRunGameContent: View {
     }
 
     private var chordPadSnapshot: SurvivalChordPadSnapshot {
-        guard status == .playing, !player.chordLockedUntilLanding, let chord = currentChord else {
-            return SurvivalChordPadSnapshot(hintMidis: [], nextHintMidis: [], completedHintMidis: [], hintPendingOpacity: 0, midiHeldKeys: heldKeys, isEnabled: true, scrollAnchorMidi: keyboardScrollAnchorMidi)
+        let canPlay = status == .playing && !showResult
+        guard canPlay, !player.chordLockedUntilLanding, let chord = currentChord else {
+            return SurvivalChordPadSnapshot(hintMidis: [], nextHintMidis: [], completedHintMidis: [], hintPendingOpacity: 0, midiHeldKeys: heldKeys, isEnabled: canPlay, scrollAnchorMidi: keyboardScrollAnchorMidi)
         }
         let completedMidis = Set(chord.midiNotes.filter { completedPitchClasses.contains(Self.pitchClass($0)) })
         let pendingOpacity = SurvivalStaffHintOpacity.computeKeyboardHintOpacity(
@@ -1511,7 +1543,7 @@ private struct SurvivalCodeRunGameContent: View {
             completedHintMidis: completedMidis,
             hintPendingOpacity: pendingOpacity,
             midiHeldKeys: heldKeys,
-            isEnabled: true,
+            isEnabled: canPlay,
             scrollAnchorMidi: keyboardScrollAnchorMidi
         )
     }
@@ -1617,24 +1649,51 @@ private struct SurvivalCodeRunGameContent: View {
 
     @ViewBuilder private var resultOverlay: some View {
         if showResult {
-            VStack(spacing: 14) {
-                Text(status == .clear ? "STAGE CLEAR!" : (locale == .ja ? "ゲームオーバー" : "GAME OVER"))
-                    .font(.title.bold())
-                    .foregroundStyle(status == .clear ? .green : .red)
-                Text(status == .clear
-                     ? (locale == .ja ? "クリア時間: \(formatElapsed())" : "Clear time: \(formatElapsed())")
-                     : (locale == .ja ? "経過時間: \(formatElapsed())" : "Elapsed time: \(formatElapsed())"))
-                    .font(.headline.monospacedDigit())
-                HStack {
-                    Button(locale == .ja ? "リトライ" : "Retry") { resetRun() }.buttonStyle(.borderedProminent)
-                    Button(locale == .ja ? "戻る" : "Back") { onClose() }.buttonStyle(.bordered)
+            ZStack {
+                Color.black.opacity(0.6).ignoresSafeArea()
+                GeometryReader { proxy in
+                    ScrollView(.vertical, showsIndicators: false) {
+                        VStack(spacing: 14) {
+                            Text(status == .clear ? "STAGE CLEAR!" : (locale == .ja ? "ゲームオーバー" : "GAME OVER"))
+                                .font(.title.bold())
+                                .foregroundStyle(status == .clear ? .green : .red)
+                            Text(status == .clear
+                                 ? (locale == .ja ? "クリア時間: \(formatElapsed())" : "Clear time: \(formatElapsed())")
+                                 : (locale == .ja ? "経過時間: \(formatElapsed())" : "Elapsed time: \(formatElapsed())"))
+                                .font(.headline.monospacedDigit())
+                            HStack(spacing: 12) {
+                                Button(locale == .ja ? "リトライ" : "Retry") { resetRun() }
+                                    .buttonStyle(.borderedProminent)
+                                Button(locale == .ja ? "戻る" : "Back") { onClose() }
+                                    .buttonStyle(.bordered)
+                            }
+                        }
+                        .padding(24)
+                        .background(.black.opacity(0.82), in: RoundedRectangle(cornerRadius: 14))
+                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(0.16), lineWidth: 1))
+                        .padding(16)
+                        .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .center)
+                    }
+                    .resultOverlayScrollEdgeEffectHidden()
                 }
             }
-            .padding(24)
-            .background(.black.opacity(0.82), in: RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(0.16), lineWidth: 1))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+            #if DEBUG
+            .qaAccessibilityContainer("qa.codeRunResultOverlay")
+            #endif
         }
     }
+
+    #if DEBUG
+    private static func qaStatusString(_ status: SurvivalCodeRunNativeStatus) -> String {
+        switch status {
+        case .playing: return "playing"
+        case .clear: return "clear"
+        case .failed: return "failed"
+        }
+    }
+    #endif
 
     private func gameCanvas(size: CGSize, letterboxed: Bool, applyPhoneZoom: Bool) -> some View {
         Canvas { context, canvasSize in

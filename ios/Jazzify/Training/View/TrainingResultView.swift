@@ -60,83 +60,24 @@ struct TrainingResultView: View {
             )
             .ignoresSafeArea()
 
-            ScrollView {
-                VStack(spacing: 16) {
-                    Text(locale == .ja ? "トレーニング結果" : "Training Result")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.indigo.opacity(0.8))
-                    Text(training.localizedTitle(locale))
-                        .font(.title2.bold())
-                        .multilineTextAlignment(.center)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.6)
-                        .padding(.horizontal, 4)
-                    Text(appState.profile?.nickname ?? "Player")
-                        .foregroundStyle(.secondary)
-                    if isHighScore, !practiceMode {
-                        Text("High Score!!")
-                            .font(.title2.weight(.black))
-                            .foregroundStyle(.yellow)
+            GeometryReader { proxy in
+                let isCompactLandscape = proxy.size.width > proxy.size.height && proxy.size.height < 450
+                if isCompactLandscape {
+                    landscapeContent(width: proxy.size.width, availableHeight: proxy.size.height)
+                        .frame(width: proxy.size.width, height: proxy.size.height, alignment: .center)
+                } else {
+                    ScrollView(.vertical, showsIndicators: false) {
+                        portraitContent
+                            .padding(.horizontal, 24)
+                            .padding(.vertical, 24)
+                            .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .center)
                     }
-                    Text(savedRank.rawValue)
-                        .font(.system(size: 88, weight: .black, design: .rounded))
-                        .foregroundStyle(.yellow)
-                    Text("\(score)")
-                        .font(.system(size: 56, weight: .bold, design: .rounded))
-                    if let rankPosition, !practiceMode {
-                        Text(locale == .ja ? "あなたの順位 … \(rankPosition)位" : "Your rank … #\(rankPosition)")
-                            .font(.subheadline)
-                            .foregroundStyle(.indigo.opacity(0.9))
-                    }
-                    if !practiceMode {
-                        Text(saved
-                             ? (locale == .ja ? "スコアを保存しました" : "Score saved")
-                             : (locale == .ja ? "保存中…" : "Saving…"))
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                    }
-
-                    VStack(spacing: 10) {
-                        HStack {
-                            Button(locale == .ja ? "再挑戦" : "Retry", action: onRetry)
-                                .buttonStyle(.borderedProminent)
-                            Button(locale == .ja ? "ランキング" : "Ranking", action: onRanking)
-                                .buttonStyle(.bordered)
-                        }
-                        Button(locale == .ja ? "画像保存" : "Save image") {
-                            shareImage = renderShareImage()
-                            if let shareImage, let presenter = UIApplication.shared.topMostViewController {
-                                let controller = UIActivityViewController(activityItems: [shareImage], applicationActivities: nil)
-                                if let popover = controller.popoverPresentationController {
-                                    popover.sourceView = presenter.view
-                                    popover.sourceRect = CGRect(
-                                        x: presenter.view.bounds.midX,
-                                        y: presenter.view.bounds.midY,
-                                        width: 0,
-                                        height: 0
-                                    )
-                                    popover.permittedArrowDirections = []
-                                }
-                                presenter.present(controller, animated: true)
-                            }
-                        }
-                        .buttonStyle(.borderedProminent)
-                        Button(locale == .ja ? "終了" : "Exit") {
-                            Task {
-                                if let task = saveTask {
-                                    await task.value
-                                }
-                                onExit()
-                            }
-                        }
-                            .buttonStyle(.bordered)
-                            .disabled(isSavingClear)
-                    }
-                    .padding(.top, 8)
+                    .resultOverlayScrollEdgeEffectHidden()
                 }
-                .padding(24)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .contentShape(Rectangle())
         #if DEBUG
         .qaAccessibilityContainer("qa.trainingResultOverlay")
         #endif
@@ -145,6 +86,223 @@ struct TrainingResultView: View {
             saveTask = Task { @MainActor in
                 await saveScoreIfNeeded()
             }
+        }
+    }
+
+    private func landscapeContent(width: CGFloat, availableHeight: CGFloat) -> some View {
+        let contentHeight = max(0, availableHeight - 32)
+        return HStack(alignment: .center, spacing: 24) {
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(spacing: 8) {
+                    Text(locale == .ja ? "トレーニング結果" : "Training Result")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.indigo.opacity(0.8))
+                    Text(training.localizedTitle(locale))
+                        .font(.title3.bold())
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.6)
+                        .padding(.horizontal, 4)
+                    Text(appState.profile?.nickname ?? "Player")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+
+                    HStack(alignment: .firstTextBaseline, spacing: 16) {
+                        Text(savedRank.rawValue)
+                            .font(.system(size: 64, weight: .black, design: .rounded))
+                            .foregroundStyle(.yellow)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(score)")
+                                .font(.system(size: 44, weight: .bold, design: .rounded))
+                            if isHighScore, !practiceMode {
+                                Text("High Score!!")
+                                    .font(.headline.weight(.black))
+                                    .foregroundStyle(.yellow)
+                            }
+                            if let rankPosition, !practiceMode {
+                                Text(locale == .ja ? "あなたの順位 … \(rankPosition)位" : "Your rank … #\(rankPosition)")
+                                    .font(.caption)
+                                    .foregroundStyle(.indigo.opacity(0.9))
+                            }
+                        }
+                    }
+                    .padding(.vertical, 2)
+
+                    if !practiceMode {
+                        Text(saved
+                             ? (locale == .ja ? "スコアを保存しました" : "Score saved")
+                             : (locale == .ja ? "保存中…" : "Saving…"))
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: contentHeight, alignment: .center)
+            }
+            .resultOverlayScrollEdgeEffectHidden()
+            .frame(maxWidth: .infinity, maxHeight: contentHeight)
+
+            ScrollView(.vertical, showsIndicators: false) {
+                landscapeActionButtons
+                    .frame(maxWidth: .infinity, minHeight: contentHeight, alignment: .center)
+            }
+            .resultOverlayScrollEdgeEffectHidden()
+            .frame(width: min(260, max(210, width * 0.38)))
+            .frame(maxHeight: contentHeight)
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 16)
+        .frame(maxWidth: 700)
+    }
+
+    private var portraitContent: some View {
+        VStack(spacing: 16) {
+            Text(locale == .ja ? "トレーニング結果" : "Training Result")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.indigo.opacity(0.8))
+            Text(training.localizedTitle(locale))
+                .font(.title2.bold())
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
+                .padding(.horizontal, 4)
+            Text(appState.profile?.nickname ?? "Player")
+                .foregroundStyle(.secondary)
+            if isHighScore, !practiceMode {
+                Text("High Score!!")
+                    .font(.title2.weight(.black))
+                    .foregroundStyle(.yellow)
+            }
+            Text(savedRank.rawValue)
+                .font(.system(size: 88, weight: .black, design: .rounded))
+                .foregroundStyle(.yellow)
+            Text("\(score)")
+                .font(.system(size: 56, weight: .bold, design: .rounded))
+            if let rankPosition, !practiceMode {
+                Text(locale == .ja ? "あなたの順位 … \(rankPosition)位" : "Your rank … #\(rankPosition)")
+                    .font(.subheadline)
+                    .foregroundStyle(.indigo.opacity(0.9))
+            }
+            if !practiceMode {
+                Text(saved
+                     ? (locale == .ja ? "スコアを保存しました" : "Score saved")
+                     : (locale == .ja ? "保存中…" : "Saving…"))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+
+            actionButtons
+                .padding(.top, 8)
+        }
+        .frame(maxWidth: 420)
+    }
+
+    private var landscapeActionButtons: some View {
+        VStack(spacing: 8) {
+            Button(action: onRetry) {
+                Text(locale == .ja ? "再挑戦" : "Retry")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+
+            Button(action: onRanking) {
+                Text(locale == .ja ? "ランキング" : "Ranking")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+
+            Button(action: presentShareSheet) {
+                Text(locale == .ja ? "画像保存" : "Save image")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+
+            Button(action: handleExit) {
+                Text(locale == .ja ? "終了" : "Exit")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .disabled(isSavingClear)
+        }
+    }
+
+    private var actionButtons: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 8) {
+                Button(action: onRetry) {
+                    Text(locale == .ja ? "再挑戦" : "Retry")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+
+                Button(action: onRanking) {
+                    Text(locale == .ja ? "ランキング" : "Ranking")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+            }
+            Button(action: presentShareSheet) {
+                Text(locale == .ja ? "画像保存" : "Save image")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            Button(action: handleExit) {
+                Text(locale == .ja ? "終了" : "Exit")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .disabled(isSavingClear)
+        }
+    }
+
+    private func presentShareSheet() {
+        shareImage = renderShareImage()
+        guard let shareImage, let presenter = UIApplication.shared.topMostViewController else { return }
+        let controller = UIActivityViewController(activityItems: [shareImage], applicationActivities: nil)
+        controller.completionWithItemsHandler = { _, _, _, _ in
+            Task { @MainActor in
+                ScreenRotationApplier.shared.applyCurrentPreference()
+            }
+        }
+        if let popover = controller.popoverPresentationController {
+            popover.sourceView = presenter.view
+            popover.sourceRect = CGRect(
+                x: presenter.view.bounds.midX,
+                y: presenter.view.bounds.midY,
+                width: 0,
+                height: 0
+            )
+            popover.permittedArrowDirections = []
+        }
+        presenter.present(controller, animated: true) {
+            Task { @MainActor in
+                ScreenRotationApplier.shared.applyCurrentPreference()
+            }
+        }
+    }
+
+    private func handleExit() {
+        Task {
+            if let task = saveTask {
+                await task.value
+            }
+            onExit()
         }
     }
 

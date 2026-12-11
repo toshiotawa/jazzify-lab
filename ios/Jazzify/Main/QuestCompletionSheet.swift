@@ -12,6 +12,20 @@ extension View {
             self.background(color)
         }
     }
+
+    /// iOS 26+ のスクロール端エフェクト（ぼかし）を結果オーバーレイでは無効にする。
+    @ViewBuilder
+    func resultOverlayScrollEdgeEffectHidden() -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            self.scrollEdgeEffectHidden(true, for: .all)
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
 }
 
 private enum ChapterPremiumUpsellCopy {

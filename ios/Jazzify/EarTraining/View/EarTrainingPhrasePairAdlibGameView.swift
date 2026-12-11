@@ -253,7 +253,9 @@ private struct EarTrainingPhrasePairAdlibContent: View {
                 )
                 Spacer()
             }
+            .allowsHitTesting(!controller.showLobbyControls)
             staffOverlay(size: size)
+                .accessibilityHidden(controller.showLobbyControls)
             VStack(spacing: 0) {
                 Spacer()
                 EarTrainingPianoView(
@@ -261,11 +263,13 @@ private struct EarTrainingPhrasePairAdlibContent: View {
                     displayRange: EarTrainingKeyboardScroll.resolvedDisplayRange(
                         for: controller.stage,
                         displayMode: keyboardDisplayMode
-                    )
+                    ),
+                    isInteractionEnabled: !controller.showLobbyControls
                 )
                     .ignoresSafeArea(.container, edges: .horizontal)
                     .padding(.bottom, 4)
             }
+            .allowsHitTesting(!controller.showLobbyControls)
             EarTrainingResultView(host: controller)
         }
     }

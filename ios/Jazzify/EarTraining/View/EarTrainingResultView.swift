@@ -8,76 +8,177 @@ struct EarTrainingResultView<Host: EarTrainingLobbyPresentable>: View {
         if host.showLobbyControls {
             ZStack {
                 Color.black.opacity(0.55).ignoresSafeArea()
-                VStack(spacing: 14) {
-                    titleLine
-                    if let rules = host.quizRulesLine?.trimmingCharacters(in: .whitespacesAndNewlines), !rules.isEmpty {
-                        Text(rules)
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundColor(.white.opacity(0.88))
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    if let rankLine = host.resultRankLine {
-                        Text(rankLine)
-                            .font(.system(size: 16, weight: .heavy))
-                            .foregroundColor(rankColor)
-                    }
-                    if host.gameState == .gameOver {
-                        Text(host.statusText)
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundColor(.white.opacity(0.86))
-                    }
-                    practiceToggle
-                    if host.practiceMode, let description = host.lobbyPracticeModeDescription {
-                        Text(description)
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundColor(.white.opacity(0.75))
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Button(action: { host.startBattle() }) {
-                        Text(host.startButtonLabel)
-                            .font(.system(size: 17, weight: .heavy))
-                            .foregroundColor(Color(hex: "0f172a"))
-                            .padding(.horizontal, 28)
+                GeometryReader { proxy in
+                    let isCompactLandscape = proxy.size.width > proxy.size.height && proxy.size.height < 450
+                    if isCompactLandscape {
+                        compactLandscapeCard(availableWidth: proxy.size.width, availableHeight: proxy.size.height)
+                            .padding(.horizontal, 20)
                             .padding(.vertical, 12)
-                            .background(Color(hex: "facc15"))
-                            .clipShape(Capsule())
-                    }
-                    Button(action: { host.handleBack() }) {
-                        Text(host.hudLabels.lobbyBack)
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundColor(.white.opacity(0.85))
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 8)
-                            .overlay(
-                                Capsule().stroke(Color.white.opacity(0.5), lineWidth: 1)
-                            )
-                    }
-                    if let progressText = host.lessonProgressText {
-                        HStack(spacing: 4) {
-                            if host.lessonProgressStatus == .saving {
-                                ProgressView()
-                                    .progressViewStyle(.circular)
-                                    .scaleEffect(0.6)
-                                    .tint(.white)
-                            }
-                            Text(progressText)
-                                .font(.system(size: 11, weight: .semibold))
-                                .foregroundColor(.white.opacity(0.85))
+                            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .center)
+                    } else {
+                        ScrollView(.vertical, showsIndicators: false) {
+                            regularCard
+                                .padding(.horizontal, 24)
+                                .padding(.vertical, 24)
+                                .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .center)
                         }
+                        .resultOverlayScrollEdgeEffectHidden()
                     }
                 }
-                .padding(24)
-                .frame(maxWidth: 320)
-                .background(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .fill(Color(hex: "0f172a").opacity(0.88))
-                )
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+            #if DEBUG
+            .qaAccessibilityContainer("qa.earTrainingResultOverlay")
+            #endif
+        }
+    }
+
+    private func compactLandscapeCard(availableWidth: CGFloat, availableHeight: CGFloat) -> some View {
+        let columnMaxHeight = max(120, availableHeight - 64)
+        return HStack(alignment: .center, spacing: 20) {
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(spacing: 10) {
+                    titleLine
+                    rulesView
+                    rankLineView
+                    gameOverStatusView
+                }
+                .frame(maxWidth: .infinity, alignment: .center)
+            }
+            .resultOverlayScrollEdgeEffectHidden()
+            .frame(maxWidth: .infinity, maxHeight: columnMaxHeight)
+
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(spacing: 10) {
+                    practiceToggle
+                    practiceDescriptionView
+                    startButton
+                    backButton
+                    lessonProgressView
+                }
+                .frame(maxWidth: .infinity, alignment: .center)
+            }
+            .resultOverlayScrollEdgeEffectHidden()
+            .frame(width: min(230, max(180, availableWidth * 0.36)))
+            .frame(maxHeight: columnMaxHeight)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(20)
+        .frame(maxWidth: max(0, min(availableWidth - 40, 560)))
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(Color(hex: "0f172a").opacity(0.88))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(Color.white.opacity(0.18), lineWidth: 1)
+        )
+    }
+
+    private var regularCard: some View {
+        VStack(spacing: 14) {
+            titleLine
+            rulesView
+            rankLineView
+            gameOverStatusView
+            practiceToggle
+            practiceDescriptionView
+            startButton
+            backButton
+            lessonProgressView
+        }
+        .padding(24)
+        .frame(maxWidth: 320)
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(Color(hex: "0f172a").opacity(0.88))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(Color.white.opacity(0.18), lineWidth: 1)
+        )
+    }
+
+    @ViewBuilder
+    private var rulesView: some View {
+        if let rules = host.quizRulesLine?.trimmingCharacters(in: .whitespacesAndNewlines), !rules.isEmpty {
+            Text(rules)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundColor(.white.opacity(0.88))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder
+    private var rankLineView: some View {
+        if let rankLine = host.resultRankLine {
+            Text(rankLine)
+                .font(.system(size: 16, weight: .heavy))
+                .foregroundColor(rankColor)
+        }
+    }
+
+    @ViewBuilder
+    private var gameOverStatusView: some View {
+        if host.gameState == .gameOver {
+            Text(host.statusText)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundColor(.white.opacity(0.86))
+                .multilineTextAlignment(.center)
+        }
+    }
+
+    @ViewBuilder
+    private var practiceDescriptionView: some View {
+        if host.practiceMode, let description = host.lobbyPracticeModeDescription {
+            Text(description)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundColor(.white.opacity(0.75))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var startButton: some View {
+        Button(action: { host.startBattle() }) {
+            Text(host.startButtonLabel)
+                .font(.system(size: 17, weight: .heavy))
+                .foregroundColor(Color(hex: "0f172a"))
+                .padding(.horizontal, 28)
+                .padding(.vertical, 12)
+                .background(Color(hex: "facc15"))
+                .clipShape(Capsule())
+        }
+    }
+
+    private var backButton: some View {
+        Button(action: { host.handleBack() }) {
+            Text(host.hudLabels.lobbyBack)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(.white.opacity(0.85))
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .stroke(Color.white.opacity(0.18), lineWidth: 1)
+                    Capsule().stroke(Color.white.opacity(0.5), lineWidth: 1)
                 )
+        }
+    }
+
+    @ViewBuilder
+    private var lessonProgressView: some View {
+        if let progressText = host.lessonProgressText {
+            HStack(spacing: 4) {
+                if host.lessonProgressStatus == .saving {
+                    ProgressView()
+                        .progressViewStyle(.circular)
+                        .scaleEffect(0.6)
+                        .tint(.white)
+                }
+                Text(progressText)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundColor(.white.opacity(0.85))
             }
         }
     }

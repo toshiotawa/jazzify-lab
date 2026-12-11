@@ -82,6 +82,10 @@ struct DefenseGameView: View {
 
     private var isTutorialSession: Bool { tutorialOptions != nil }
 
+    private var isShowingFinishOverlay: Bool {
+        !isTutorialSession && !suppressResultScreen && session.finishSummary != nil
+    }
+
     var body: some View {
         Group {
             if Self.isPhone {
@@ -105,7 +109,11 @@ struct DefenseGameView: View {
                 }
             }
         }
-        .overlay { finishOverlay }
+        .background {
+            if isShowingFinishOverlay {
+                Color(hex: "09070f").ignoresSafeArea()
+            }
+        }
         .preferredColorScheme(.dark)
         .syncPianoKeyboardDisplayMode($keyboardDisplayMode)
         .onAppear {
@@ -194,7 +202,7 @@ struct DefenseGameView: View {
         return session.stage.title
     }
 
-    /// 縦向き（iPhone の 90° 回転の外側）で表示する。ゲームビューとセッションは破棄しない。
+    /// 横向き（playfield 内・ゲームと同じ向き）で表示する。ゲームビューとセッションは破棄しない。
     @ViewBuilder
     private var finishOverlay: some View {
         if !isTutorialSession, !suppressResultScreen, let summary = session.finishSummary {
@@ -211,8 +219,13 @@ struct DefenseGameView: View {
         }
     }
 
+    private var isBlockingPlayfieldOverlay: Bool {
+        isShowingFinishOverlay || (session.hud.awaitingEndlessChoice && !session.practiceMode)
+    }
+
     @ViewBuilder
     private func playfield(size: CGSize) -> some View {
+        let blockBackgroundInput = isBlockingPlayfieldOverlay
         ZStack {
             Color(uiColor: EarTrainingBattleStageKit.jazzBackdropEdgeColor)
                 .ignoresSafeArea()
@@ -225,6 +238,7 @@ struct DefenseGameView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .ignoresSafeArea(edges: .top)
+            .allowsHitTesting(!blockBackgroundInput)
 
             if isTutorialSession,
                let tutorialStaffGroups,
@@ -291,6 +305,7 @@ struct DefenseGameView: View {
                             + EarTrainingBattleStageKit.characterDisplaySize / 2 + 12)
                         .padding(.bottom, Self.pianoHeight + 8)
                 }
+                .allowsHitTesting(!blockBackgroundInput)
             }
 
             VStack(spacing: 0) {
@@ -310,6 +325,7 @@ struct DefenseGameView: View {
                 .equatable()
                 .frame(height: Self.pianoHeight)
             }
+            .allowsHitTesting(!blockBackgroundInput)
 
             if session.phase == .loading {
                 GameLaunchLoadingOverlay(
@@ -345,6 +361,9 @@ struct DefenseGameView: View {
             if session.hud.awaitingEndlessChoice, !session.practiceMode {
                 defenseEndlessContinueOverlay
             }
+
+            finishOverlay
+                .zIndex(50)
         }
     }
 
@@ -687,7 +706,11 @@ struct DefenseGameView: View {
             completedHintMidis: keyboardHints.completedMidis,
             hintPendingOpacity: keyboardHintOpacity,
             midiHeldKeys: session.midiHeldKeys,
-            isEnabled: session.phase == .playing && session.hud.result == .playing && !isSettingsOpen,
+            isEnabled: session.phase == .playing
+                && session.hud.result == .playing
+                && !session.hud.awaitingEndlessChoice
+                && !isShowingFinishOverlay
+                && !isSettingsOpen,
             scrollAnchorMidi: nil
         )
     }

@@ -6,6 +6,10 @@ enum QAHarnessMode: String {
     case defense
     case defenseSharedProgression
     case training
+    case earTraining
+    case codeRun
+    case coachingDefense
+    case coachingTraining
 
     static func fromProcessArguments(_ arguments: [String] = ProcessInfo.processInfo.arguments) -> QAHarnessMode? {
         guard let flagIndex = arguments.firstIndex(of: "-UITestHarness"),
@@ -25,10 +29,16 @@ final class QAHarness: @unchecked Sendable {
 
     static let dummyUserId = UUID(uuidString: "00000000-0000-4000-8000-000000000001")!
     static let dummyPlayMapNodeId = UUID(uuidString: "00000000-0000-4000-8000-00000000b001")!
+    static let dummyCoachingTaskId = UUID(uuidString: "00000000-0000-4000-8000-00000000d101")!
+    static let dummyLessonId = UUID(uuidString: "00000000-0000-4000-8000-00000000d201")!
+    static let dummyLessonSongId = UUID(uuidString: "00000000-0000-4000-8000-00000000d301")!
 
     let activeMode: QAHarnessMode?
     let autoClear: Bool
     let autoGameOver: Bool
+    let hideDebugStrip: Bool
+    let defenseNextStep: Bool
+    let backButtonLabelOverride: String?
 
     private let lock = NSLock()
     private var audioLoadCount = 0
@@ -38,6 +48,10 @@ final class QAHarness: @unchecked Sendable {
 
     @MainActor private weak var defenseSession: DefenseGameSession?
     @MainActor private weak var trainingSession: TrainingGameSession?
+    @MainActor private weak var earTrainingController: EarTrainingChordQuizBattleController?
+    @MainActor private var codeRunFinishHandler: ((Bool) -> Void)?
+    @MainActor private var codeRunShowingResult = false
+    @MainActor private var codeRunStatus = "playing"
     @MainActor private var currentScreen = "game"
 
     private init() {
@@ -45,6 +59,14 @@ final class QAHarness: @unchecked Sendable {
         self.activeMode = QAHarnessMode.fromProcessArguments(args)
         self.autoClear = args.contains("-UITestAutoClear")
         self.autoGameOver = args.contains("-UITestAutoGameOver")
+        self.hideDebugStrip = args.contains("-UITestHideDebugStrip")
+        self.defenseNextStep = args.contains("-UITestDefenseNextStep")
+        if let labelIdx = args.firstIndex(of: "-UITestBackButtonLabel"),
+           args.indices.contains(labelIdx + 1) {
+            self.backButtonLabelOverride = args[labelIdx + 1]
+        } else {
+            self.backButtonLabelOverride = nil
+        }
     }
 
     func incrementAudioLoadCount() {
@@ -111,6 +133,65 @@ final class QAHarness: @unchecked Sendable {
     }
 
     @MainActor
+    func registerEarTrainingController(_ controller: EarTrainingChordQuizBattleController) {
+        earTrainingController = controller
+        currentScreen = "game"
+    }
+
+    @MainActor
+    func unregisterEarTrainingController(_ controller: EarTrainingChordQuizBattleController) {
+        if earTrainingController === controller {
+            earTrainingController = nil
+        }
+    }
+
+    @MainActor
+    var activeEarTrainingController: EarTrainingChordQuizBattleController? {
+        earTrainingController
+    }
+
+    @MainActor
+    func registerCodeRunFinish(_ handler: @escaping (Bool) -> Void) {
+        codeRunFinishHandler = handler
+        currentScreen = "game"
+    }
+
+    @MainActor
+    func unregisterCodeRunFinish() {
+        codeRunFinishHandler = nil
+        codeRunShowingResult = false
+        codeRunStatus = "playing"
+    }
+
+    @MainActor
+    func setCodeRunState(showingResult: Bool, status: String) {
+        codeRunShowingResult = showingResult
+        codeRunStatus = status
+    }
+
+    @MainActor
+    func forceCodeRunFinish(clear: Bool) {
+        codeRunFinishHandler?(clear)
+    }
+
+    @MainActor
+    var isShowingResultOverlay: Bool {
+        if let defenseSession {
+            return defenseSession.finishSummary != nil || defenseSession.hud.awaitingEndlessChoice
+        }
+        if let trainingSession {
+            return trainingSession.hud.phase == .finished
+        }
+        if let earTrainingController {
+            return earTrainingController.showLobbyControls
+        }
+        if activeMode == .codeRun {
+            return codeRunShowingResult
+        }
+        return false
+    }
+
+    @MainActor
     func stateString() -> String {
         lock.lock()
         let audioLoads = audioLoadCount
@@ -127,7 +208,39 @@ final class QAHarness: @unchecked Sendable {
 
         let modeStr = activeMode?.rawValue ?? "none"
 
-        if activeMode == .training {
+        if activeMode == .earTraining {
+            if let controller = earTrainingController {
+                return [
+                    "mode=\(modeStr)",
+                    "screen=\(currentScreen)",
+                    "gameState=\(controller.gameState.rawValue)",
+                    "showLobby=\(controller.showLobbyControls)",
+                    "practiceMode=\(controller.practiceMode)",
+                    "recordCounts=\(recordSummary)",
+                ].joined(separator: " ")
+            }
+            return [
+                "mode=\(modeStr)",
+                "screen=\(currentScreen)",
+                "gameState=none",
+                "showLobby=false",
+                "practiceMode=false",
+                "recordCounts=\(recordSummary)",
+            ].joined(separator: " ")
+        }
+
+        if activeMode == .codeRun {
+            return [
+                "mode=\(modeStr)",
+                "screen=\(currentScreen)",
+                "ready=\(codeRunFinishHandler != nil)",
+                "showResult=\(codeRunShowingResult)",
+                "status=\(codeRunStatus)",
+                "recordCounts=\(recordSummary)",
+            ].joined(separator: " ")
+        }
+
+        if activeMode == .training || activeMode == .coachingTraining {
             if let session = trainingSession {
                 let phaseStr: String
                 switch session.hud.phase {
@@ -386,6 +499,138 @@ final class QAHarness: @unchecked Sendable {
             bgmUrl: wavURL.absoluteString,
             config: TrainingConfig(clef: "treble", includeAccidentals: false),
             isActive: true
+        )
+    }
+
+    func makeEarTrainingStageDetail() -> EarTrainingStageDetail {
+        let stageId = UUID(uuidString: "00000000-0000-4000-8000-00000000f001")!
+        let quizItems = [
+            EarTrainingChordQuizItem(
+                id: UUID(uuidString: "00000000-0000-4000-8000-00000000f101")!,
+                stageId: stageId,
+                orderIndex: 0,
+                measureNumber: 1,
+                beatOffset: 0,
+                durationBeats: 4,
+                chordName: "C",
+                voicing: ["C4", "E4", "G4"],
+                voicingStaves: [1, 1, 1],
+                keyFifths: 0
+            ),
+            EarTrainingChordQuizItem(
+                id: UUID(uuidString: "00000000-0000-4000-8000-00000000f102")!,
+                stageId: stageId,
+                orderIndex: 1,
+                measureNumber: 2,
+                beatOffset: 0,
+                durationBeats: 4,
+                chordName: "G7",
+                voicing: ["G3", "B3", "D4", "F4"],
+                voicingStaves: [1, 1, 1, 1],
+                keyFifths: 0
+            ),
+        ]
+        return EarTrainingStageDetail(
+            id: stageId,
+            slug: "qa-ear-training-quiz",
+            title: "QA耳コピコードクイズ",
+            titleEn: "QA Ear Training Quiz",
+            description: nil,
+            descriptionEn: nil,
+            bpm: 120,
+            beatsPerMeasure: 4,
+            beatType: 4,
+            loopMeasures: 2,
+            maxLoopsPerPhrase: 4,
+            countInBeats: 0,
+            timeLimitSec: 60,
+            playerHp: 100,
+            enemyHp: 100,
+            perCorrectNoteDamage: 10,
+            goodCompletionDamage: 20,
+            greatCompletionDamage: 30,
+            perfectCompletionDamage: 40,
+            missDamage: 5,
+            failDamage: 10,
+            perfectMaxMisses: 0,
+            greatMaxMisses: 2,
+            backgroundTheme: nil,
+            isActive: true,
+            mode: .chordQuiz,
+            keyFifths: 0,
+            phrases: nil,
+            chordVoicingSelfPaced: true,
+            quizDurationSeconds: 60,
+            quizQuestionOrder: "sequential",
+            quizShowNotationInBattle: true,
+            hideChordNamesInBattle: false,
+            quizRequiredCorrectCount: 5,
+            showKeyboardHintsInBattle: true,
+            chordQuizItems: quizItems,
+            chordVoicingCompositePhrase: false,
+            compositePhraseBootstrap: nil
+        )
+    }
+
+    func makeCodeRunStage() -> SurvivalStageDefinition {
+        SurvivalStageDefinition(
+            mapCategory: .basic,
+            stageNumber: 1,
+            stageType: .random,
+            nameJa: "QAコードラン",
+            nameEn: "QA Code Run",
+            difficulty: .easy,
+            chordSuffix: "",
+            chordDisplayJa: "トライアド",
+            chordDisplayEn: "Triads",
+            rootPattern: .cde,
+            rootPatternJa: "C D E",
+            rootPatternEn: "C D E",
+            allowedChords: ["C", "Dm", "Em"],
+            blockKey: SurvivalBlockKey(rawValue: "major"),
+            isMixedStage: false,
+            chordProgression: nil,
+            lessonOnly: false,
+            grandStaffMode: false,
+            compositePhraseSources: nil,
+            compositePhraseBossType: nil,
+            compositePhraseKeyFifths: nil,
+            compositePhraseBgmUrl: nil,
+            playMode: .codeRun
+        )
+    }
+
+    func makeCoachingDefenseLessonContext() -> DefenseLessonContext {
+        DefenseLessonContext(
+            lessonId: Self.dummyLessonId,
+            lessonSongId: Self.dummyLessonSongId,
+            clearConditions: LessonClearConditions(
+                key: nil,
+                speed: nil,
+                rank: nil,
+                count: 1,
+                notationSetting: nil,
+                requiresDays: nil,
+                dailyCount: nil
+            ),
+            target: .coachingTask(taskId: Self.dummyCoachingTaskId)
+        )
+    }
+
+    func makeCoachingTrainingLessonContext() -> TrainingLessonContext {
+        TrainingLessonContext(
+            lessonId: Self.dummyLessonId,
+            lessonSongId: Self.dummyLessonSongId,
+            clearConditions: LessonClearConditions(
+                key: nil,
+                speed: nil,
+                rank: "B",
+                count: nil,
+                notationSetting: nil,
+                requiresDays: nil,
+                dailyCount: nil
+            ),
+            target: .coachingTask(taskId: Self.dummyCoachingTaskId)
         )
     }
 }

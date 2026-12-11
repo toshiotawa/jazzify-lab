@@ -62,11 +62,14 @@ struct TrainingGameView<ResultContent: View>: View {
                 }
             }
         }
-        .overlay {
+        .background {
             if session.hud.phase == .finished {
-                resultContent(session.runtime.score, session.practiceMode) {
-                    session.restartInPlace()
-                }
+                LinearGradient(
+                    colors: [Color(red: 0.12, green: 0.11, blue: 0.29), Color(red: 0.19, green: 0.18, blue: 0.45)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .ignoresSafeArea()
             }
         }
         .preferredColorScheme(.dark)
@@ -113,6 +116,7 @@ struct TrainingGameView<ResultContent: View>: View {
 
     @ViewBuilder
     private func playfield(size: CGSize) -> some View {
+        let isFinished = session.hud.phase == .finished
         ZStack {
             Color(uiColor: EarTrainingBattleStageKit.jazzBackdropEdgeColor)
                 .ignoresSafeArea()
@@ -130,6 +134,7 @@ struct TrainingGameView<ResultContent: View>: View {
                 Spacer(minLength: 0)
             }
             .ignoresSafeArea(edges: .top)
+            .allowsHitTesting(!isFinished)
 
             if let question = session.question, session.hud.phase != .countdown {
                 staffOverlay(question: question, size: size)
@@ -154,6 +159,14 @@ struct TrainingGameView<ResultContent: View>: View {
                     keyboardHeight: Self.pianoHeight
                 )
                 .frame(height: Self.pianoHeight)
+            }
+            .allowsHitTesting(!isFinished)
+
+            if session.hud.phase == .finished {
+                resultContent(session.runtime.score, session.practiceMode) {
+                    session.restartInPlace()
+                }
+                .zIndex(50)
             }
         }
     }

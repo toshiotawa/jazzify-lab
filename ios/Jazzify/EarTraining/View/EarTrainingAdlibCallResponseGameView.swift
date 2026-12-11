@@ -320,16 +320,19 @@ private struct EarTrainingAdlibCallResponseContent: View {
                 )
                 Spacer()
             }
+            .allowsHitTesting(!controller.showLobbyControls)
 
             VStack(spacing: 0) {
                 Spacer()
                 EarTrainingPianoView(
                     player: controller,
-                    displayRange: controller.keyboardDisplayRange
+                    displayRange: controller.keyboardDisplayRange,
+                    isInteractionEnabled: !controller.showLobbyControls
                 )
                     .ignoresSafeArea(.container, edges: .horizontal)
                     .padding(.bottom, 4)
             }
+            .allowsHitTesting(!controller.showLobbyControls)
 
             EarTrainingResultView(host: controller)
         }

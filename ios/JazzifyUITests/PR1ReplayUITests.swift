@@ -72,6 +72,81 @@ final class PR1ReplayUITests: XCTestCase {
         element.tap()
     }
 
+    private func overlayContainer(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    private func overlayButton(_ label: String, inContainer identifier: String, app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(identifier: identifier)
+            .buttons[label]
+            .firstMatch
+    }
+
+    @discardableResult
+    private func waitUntilHittable(_ element: XCUIElement, timeout: TimeInterval = 6) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if element.exists && element.isHittable {
+                return true
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+        }
+        return element.exists && element.isHittable
+    }
+
+    private func assertRotatedLandscapeText(
+        _ element: XCUIElement,
+        in app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let windowFrame = app.windows.firstMatch.frame
+        XCTAssertTrue(element.exists, "Expected text to exist: \(element)", file: file, line: line)
+        XCTAssertTrue(
+            windowFrame.insetBy(dx: -1, dy: -1).contains(element.frame),
+            "Text \(element.frame) must be within window \(windowFrame)",
+            file: file,
+            line: line
+        )
+        if windowFrame.height > windowFrame.width && windowFrame.width < 600 {
+            XCTAssertGreaterThan(
+                element.frame.height,
+                element.frame.width,
+                "Text should be rendered in landscape (90° rotated on iPhone): \(element.frame)",
+                file: file,
+                line: line
+            )
+        }
+    }
+
+    private func assertRotatedLandscapeButton(
+        _ element: XCUIElement,
+        in app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let windowFrame = app.windows.firstMatch.frame
+        XCTAssertTrue(waitUntilHittable(element, timeout: 4), "Expected button to exist and be hittable: \(element)", file: file, line: line)
+        XCTAssertTrue(element.exists, "Expected button to exist: \(element)", file: file, line: line)
+        XCTAssertTrue(element.isHittable, "Expected button to be hittable: \(element)", file: file, line: line)
+        XCTAssertTrue(
+            windowFrame.insetBy(dx: -1, dy: -1).contains(element.frame),
+            "Button \(element.frame) must be within window \(windowFrame)",
+            file: file,
+            line: line
+        )
+        if windowFrame.height > windowFrame.width && windowFrame.width < 600 {
+            XCTAssertGreaterThan(
+                element.frame.height,
+                element.frame.width,
+                "Button should be rendered in landscape (90° rotated on iPhone): \(element.frame)",
+                file: file,
+                line: line
+            )
+        }
+    }
+
     // MARK: - 1. Defense clear -> retry in place -> second clear
 
     func testDefenseClearRetryAndSecondClear() {
@@ -182,9 +257,9 @@ final class PR1ReplayUITests: XCTestCase {
         XCTAssertEqual(restarted["runGeneration"], "1")
     }
 
-    // MARK: - 4. Overlay is portrait and blocks keyboard
+    // MARK: - 4. Overlay is landscape and blocks keyboard
 
-    func testDefenseOverlayIsPortraitAndBlocksKeyboard() {
+    func testDefenseOverlayIsLandscapeAndBlocksKeyboard() {
         let app = launchHarness("defense")
         _ = waitForState(app, description: "defense playing") {
             $0["phase"] == "playing"
@@ -206,11 +281,25 @@ final class PR1ReplayUITests: XCTestCase {
 
         waitAndTap(app.buttons["qa.forceClear"])
 
-        let overlay = app.otherElements["qa.defenseResultOverlay"]
+        let overlay = overlayContainer("qa.defenseResultOverlay", in: app)
         XCTAssertTrue(overlay.waitForExistence(timeout: 6))
-        XCTAssertTrue(app.staticTexts["クリア！"].waitForExistence(timeout: 6))
-        XCTAssertGreaterThan(overlay.frame.height, overlay.frame.width, "Result overlay should be portrait on iPhone")
-        XCTAssertTrue(overlay.isHittable, "Result overlay must be hittable")
+        let clearTitle = app.staticTexts["クリア！"]
+        XCTAssertTrue(clearTitle.waitForExistence(timeout: 6))
+        let retryButton = overlayButton("もう一度", inContainer: "qa.defenseResultOverlay", app: app)
+        let backButton = overlayButton("マップに戻る", inContainer: "qa.defenseResultOverlay", app: app)
+        assertRotatedLandscapeText(clearTitle, in: app)
+        assertRotatedLandscapeButton(retryButton, in: app)
+        assertRotatedLandscapeButton(backButton, in: app)
+        let windowFrame = app.windows.firstMatch.frame
+        if windowFrame.height > windowFrame.width && windowFrame.width < 600 {
+            XCTAssertLessThan(
+                clearTitle.frame.midY,
+                retryButton.frame.midY,
+                "Left column title should sit above right column action buttons when rotated +90° on iPhone"
+            )
+        }
+        XCTAssertFalse(app.buttons["qa.forceClear"].exists, "QADebugStrip action buttons must stay hidden while result overlay is shown")
+        XCTAssertTrue(overlay.isHittable || retryButton.isHittable, "Result overlay must be hittable")
         XCTAssertTrue(
             overlay.frame.contains(keyboardFrame),
             "Result overlay frame (\(overlay.frame)) must cover keyboard frame (\(keyboardFrame))"
@@ -306,6 +395,12 @@ final class PR1ReplayUITests: XCTestCase {
         _ = waitForState(app, description: "training score upsert 1") {
             self.parseRecordCounts($0["recordCounts"])["upsertTrainingScore"] == 1
         }
+        assertRotatedLandscapeText(app.staticTexts["トレーニング結果"], in: app)
+        assertRotatedLandscapeButton(overlayButton("再挑戦", inContainer: "qa.trainingResultOverlay", app: app), in: app)
+        assertRotatedLandscapeButton(overlayButton("ランキング", inContainer: "qa.trainingResultOverlay", app: app), in: app)
+        assertRotatedLandscapeButton(overlayButton("画像保存", inContainer: "qa.trainingResultOverlay", app: app), in: app)
+        let initialResultExit = overlayButton("終了", inContainer: "qa.trainingResultOverlay", app: app)
+        assertRotatedLandscapeButton(initialResultExit, in: app)
         attachScreenshot(app, name: "training-result")
 
         // Open share sheet (UIActivityViewController) and dismiss it.
@@ -371,5 +466,254 @@ final class PR1ReplayUITests: XCTestCase {
         XCTAssertTrue(homeExit.waitForExistence(timeout: 6))
         XCTAssertTrue(homeExit.label.contains("screen=home"))
         attachScreenshot(app, name: "training-after-exit")
+    }
+
+    // MARK: - 7. Defense clear with next step 3-button landscape layout & stealth strip
+
+    func testDefenseClearWithNextStepLandscapeLayout() {
+        let app = launchHarness("defense", extraArgs: ["-UITestDefenseNextStep", "-UITestHideDebugStrip"])
+        _ = waitForState(app, description: "defense playing") {
+            $0["phase"] == "playing"
+        }
+
+        waitAndTap(app.buttons["qa.forceClear"])
+
+        let title = app.staticTexts["クリア！"]
+        XCTAssertTrue(title.waitForExistence(timeout: 6))
+        let nextButton = overlayButton("次のステージ", inContainer: "qa.defenseResultOverlay", app: app)
+        let retryButton = overlayButton("もう一度", inContainer: "qa.defenseResultOverlay", app: app)
+        let backButton = overlayButton("マップに戻る", inContainer: "qa.defenseResultOverlay", app: app)
+        assertRotatedLandscapeText(title, in: app)
+        assertRotatedLandscapeButton(nextButton, in: app)
+        assertRotatedLandscapeButton(retryButton, in: app)
+        assertRotatedLandscapeButton(backButton, in: app)
+        XCTAssertFalse(app.buttons["qa.forceClear"].exists)
+        attachScreenshot(app, name: "defense-clear-next-step-landscape")
+
+        nextButton.tap()
+
+        let nextHome = app.staticTexts["qa.harnessHome"]
+        XCTAssertTrue(nextHome.waitForExistence(timeout: 6))
+        XCTAssertTrue(nextHome.label.contains("screen=nextStep"))
+        let finalState = waitForState(app, description: "onNextStep recorded") {
+            self.parseRecordCounts($0["recordCounts"])["onNextStep"] == 1
+        }
+        XCTAssertEqual(finalState["screen"], "nextStep")
+    }
+
+    // MARK: - 8. Defense endless complete landscape layout
+
+    func testDefenseEndlessCompleteLandscapeLayout() {
+        let app = launchHarness("defense", extraArgs: ["-UITestHideDebugStrip"])
+        _ = waitForState(app, description: "defense playing") {
+            $0["phase"] == "playing"
+        }
+
+        waitAndTap(app.buttons["qa.forceEndlessPrompt"])
+        XCTAssertTrue(app.staticTexts["ステージクリア！"].waitForExistence(timeout: 6))
+        waitAndTap(app.buttons["はい"])
+
+        _ = waitForState(app, description: "endless mode active") {
+            $0["endless"] == "true" && $0["awaitingEndless"] == "false"
+        }
+
+        waitAndTap(app.buttons["qa.forceGameOver"])
+
+        let endlessTitle = app.staticTexts["エンドレス終了！"]
+        XCTAssertTrue(endlessTitle.waitForExistence(timeout: 6))
+        let retryButton = overlayButton("もう一度", inContainer: "qa.defenseResultOverlay", app: app)
+        let backButton = overlayButton("マップに戻る", inContainer: "qa.defenseResultOverlay", app: app)
+        assertRotatedLandscapeText(endlessTitle, in: app)
+        assertRotatedLandscapeButton(retryButton, in: app)
+        assertRotatedLandscapeButton(backButton, in: app)
+        attachScreenshot(app, name: "defense-endless-complete-landscape")
+
+        backButton.tap()
+        let home = app.staticTexts["qa.harnessHome"]
+        XCTAssertTrue(home.waitForExistence(timeout: 6))
+        XCTAssertTrue(home.label.contains("screen=home"))
+    }
+
+    // MARK: - 9. EarTraining lobby & win result landscape layout
+
+    func testEarTrainingResultLandscapeLayout() {
+        let app = launchHarness("earTraining", extraArgs: ["-UITestHideDebugStrip"])
+        _ = waitForState(app, description: "earTraining lobby ready") {
+            $0["gameState"] == "idle" && $0["showLobby"] == "true"
+        }
+
+        let overlay = overlayContainer("qa.earTrainingResultOverlay", in: app)
+        XCTAssertTrue(overlay.waitForExistence(timeout: 8))
+        let startButton = overlayButton("START", inContainer: "qa.earTrainingResultOverlay", app: app)
+        let lobbyBack = overlayButton("戻る", inContainer: "qa.earTrainingResultOverlay", app: app)
+        XCTAssertTrue(waitUntilHittable(startButton, timeout: 6), "START button should become hittable after preparing overlay finishes")
+        assertRotatedLandscapeButton(startButton, in: app)
+        assertRotatedLandscapeButton(lobbyBack, in: app)
+        XCTAssertFalse(app.buttons["qa.forceClear"].exists)
+        attachScreenshot(app, name: "eartraining-lobby-landscape")
+
+        startButton.tap()
+        _ = waitForState(app, description: "earTraining playing") {
+            $0["gameState"] == "playingPhrase" && $0["showLobby"] == "false"
+        }
+
+        waitAndTap(app.buttons["qa.forceClear"])
+
+        XCTAssertTrue(overlay.waitForExistence(timeout: 6))
+        let retryButton = overlayButton("RETRY", inContainer: "qa.earTrainingResultOverlay", app: app)
+        let winBack = overlayButton("戻る", inContainer: "qa.earTrainingResultOverlay", app: app)
+        XCTAssertTrue(waitUntilHittable(retryButton, timeout: 6))
+        assertRotatedLandscapeButton(retryButton, in: app)
+        assertRotatedLandscapeButton(winBack, in: app)
+        attachScreenshot(app, name: "eartraining-win-landscape")
+
+        winBack.tap()
+        let home = app.staticTexts["qa.harnessHome"]
+        XCTAssertTrue(home.waitForExistence(timeout: 6))
+        XCTAssertTrue(home.label.contains("screen=home"))
+    }
+
+    // MARK: - 10. CodeRun clear & game over result landscape layout
+
+    func testCodeRunResultLandscapeLayout() {
+        let app = launchHarness("codeRun", extraArgs: ["-UITestHideDebugStrip"])
+        _ = waitForState(app, description: "codeRun ready") {
+            $0["ready"] == "true" && $0["showResult"] == "false"
+        }
+
+        waitAndTap(app.buttons["qa.forceClear"])
+
+        let overlay = overlayContainer("qa.codeRunResultOverlay", in: app)
+        XCTAssertTrue(overlay.waitForExistence(timeout: 6))
+        let clearTitle = app.staticTexts["STAGE CLEAR!"]
+        XCTAssertTrue(clearTitle.waitForExistence(timeout: 6))
+        let retryButton = overlayButton("リトライ", inContainer: "qa.codeRunResultOverlay", app: app)
+        let backButton = overlayButton("戻る", inContainer: "qa.codeRunResultOverlay", app: app)
+        assertRotatedLandscapeText(clearTitle, in: app)
+        assertRotatedLandscapeButton(retryButton, in: app)
+        assertRotatedLandscapeButton(backButton, in: app)
+        attachScreenshot(app, name: "coderun-clear-landscape")
+
+        retryButton.tap()
+        _ = waitForState(app, description: "codeRun restarted") {
+            $0["showResult"] == "false" && $0["status"] == "playing"
+        }
+
+        waitAndTap(app.buttons["qa.forceGameOver"])
+
+        XCTAssertTrue(overlay.waitForExistence(timeout: 6))
+        let gameOverTitle = app.staticTexts["ゲームオーバー"]
+        XCTAssertTrue(gameOverTitle.waitForExistence(timeout: 6))
+        let gameOverRetry = overlayButton("リトライ", inContainer: "qa.codeRunResultOverlay", app: app)
+        let gameOverBack = overlayButton("戻る", inContainer: "qa.codeRunResultOverlay", app: app)
+        assertRotatedLandscapeText(gameOverTitle, in: app)
+        assertRotatedLandscapeButton(gameOverRetry, in: app)
+        assertRotatedLandscapeButton(gameOverBack, in: app)
+        attachScreenshot(app, name: "coderun-gameover-landscape")
+
+        gameOverBack.tap()
+        let home = app.staticTexts["qa.harnessHome"]
+        XCTAssertTrue(home.waitForExistence(timeout: 6))
+        XCTAssertTrue(home.label.contains("screen=home"))
+    }
+
+    // MARK: - 11. Coaching Defense clear & game over landscape layout
+
+    func testCoachingDefenseClearAndBackToCoaching() {
+        let app = launchHarness("coachingDefense", extraArgs: ["-UITestAutoClear", "-UITestHideDebugStrip"])
+        let overlay = overlayContainer("qa.defenseResultOverlay", in: app)
+        XCTAssertTrue(overlay.waitForExistence(timeout: 8))
+        let clearTitle = app.staticTexts["クリア！"]
+        XCTAssertTrue(clearTitle.waitForExistence(timeout: 6))
+        let retryButton = overlayButton("もう一度", inContainer: "qa.defenseResultOverlay", app: app)
+        let backButton = overlayButton("コーチングに戻る", inContainer: "qa.defenseResultOverlay", app: app)
+
+        assertRotatedLandscapeText(clearTitle, in: app)
+        assertRotatedLandscapeButton(retryButton, in: app)
+        assertRotatedLandscapeButton(backButton, in: app)
+        _ = waitForState(app, description: "coaching defense assignment recorded") {
+            self.parseRecordCounts($0["recordCounts"])["recordAssignmentProgress"] == 1
+        }
+        attachScreenshot(app, name: "coaching-defense-clear-landscape")
+
+        backButton.tap()
+        let home = app.staticTexts["qa.harnessHome"]
+        XCTAssertTrue(home.waitForExistence(timeout: 6))
+        XCTAssertTrue(home.label.contains("screen=home"))
+    }
+
+    func testCoachingDefenseGameOverAndBackToCoaching() {
+        let app = launchHarness("coachingDefense", extraArgs: ["-UITestAutoGameOver", "-UITestHideDebugStrip"])
+        let overlay = overlayContainer("qa.defenseResultOverlay", in: app)
+        XCTAssertTrue(overlay.waitForExistence(timeout: 8))
+        let gameOverTitle = app.staticTexts["ゲームオーバー"]
+        XCTAssertTrue(gameOverTitle.waitForExistence(timeout: 6))
+        let retryButton = overlayButton("もう一度", inContainer: "qa.defenseResultOverlay", app: app)
+        let backButton = overlayButton("コーチングに戻る", inContainer: "qa.defenseResultOverlay", app: app)
+
+        assertRotatedLandscapeText(gameOverTitle, in: app)
+        assertRotatedLandscapeButton(retryButton, in: app)
+        assertRotatedLandscapeButton(backButton, in: app)
+        attachScreenshot(app, name: "coaching-defense-gameover-landscape")
+
+        backButton.tap()
+        let home = app.staticTexts["qa.harnessHome"]
+        XCTAssertTrue(home.waitForExistence(timeout: 6))
+        XCTAssertTrue(home.label.contains("screen=home"))
+    }
+
+    // MARK: - 12. Coaching Training clear & not-reached landscape layout
+
+    func testCoachingTrainingClearAndNotReachedResults() {
+        let clearApp = launchHarness("coachingTraining", extraArgs: ["-UITestAutoClear", "-UITestHideDebugStrip"])
+        let clearOverlay = overlayContainer("qa.trainingResultOverlay", in: clearApp)
+        XCTAssertTrue(clearOverlay.waitForExistence(timeout: 8))
+        let clearTitle = clearApp.staticTexts["トレーニング結果"]
+        XCTAssertTrue(clearTitle.waitForExistence(timeout: 6))
+
+        let retryClear = overlayButton("再挑戦", inContainer: "qa.trainingResultOverlay", app: clearApp)
+        let rankingClear = overlayButton("ランキング", inContainer: "qa.trainingResultOverlay", app: clearApp)
+        let shareClear = overlayButton("画像保存", inContainer: "qa.trainingResultOverlay", app: clearApp)
+        let exitClear = overlayButton("終了", inContainer: "qa.trainingResultOverlay", app: clearApp)
+
+        assertRotatedLandscapeText(clearTitle, in: clearApp)
+        assertRotatedLandscapeButton(retryClear, in: clearApp)
+        assertRotatedLandscapeButton(rankingClear, in: clearApp)
+        assertRotatedLandscapeButton(shareClear, in: clearApp)
+        assertRotatedLandscapeButton(exitClear, in: clearApp)
+        _ = waitForState(clearApp, description: "coaching training clear recorded") {
+            let counts = self.parseRecordCounts($0["recordCounts"])
+            return counts["upsertTrainingScore"] == 1 && counts["recordAssignmentProgress"] == 1
+        }
+        attachScreenshot(clearApp, name: "coaching-training-clear-landscape")
+
+        exitClear.tap()
+        let clearHome = clearApp.staticTexts["qa.harnessHome"]
+        XCTAssertTrue(clearHome.waitForExistence(timeout: 6))
+        XCTAssertTrue(clearHome.label.contains("screen=home"))
+        clearApp.terminate()
+
+        let failApp = launchHarness("coachingTraining", extraArgs: ["-UITestAutoGameOver", "-UITestHideDebugStrip"])
+        let failOverlay = overlayContainer("qa.trainingResultOverlay", in: failApp)
+        XCTAssertTrue(failOverlay.waitForExistence(timeout: 8))
+        let failTitle = failApp.staticTexts["トレーニング結果"]
+        XCTAssertTrue(failTitle.waitForExistence(timeout: 6))
+
+        let retryFail = overlayButton("再挑戦", inContainer: "qa.trainingResultOverlay", app: failApp)
+        let rankingFail = overlayButton("ランキング", inContainer: "qa.trainingResultOverlay", app: failApp)
+        let shareFail = overlayButton("画像保存", inContainer: "qa.trainingResultOverlay", app: failApp)
+        let exitFail = overlayButton("終了", inContainer: "qa.trainingResultOverlay", app: failApp)
+
+        assertRotatedLandscapeText(failTitle, in: failApp)
+        assertRotatedLandscapeButton(retryFail, in: failApp)
+        assertRotatedLandscapeButton(rankingFail, in: failApp)
+        assertRotatedLandscapeButton(shareFail, in: failApp)
+        assertRotatedLandscapeButton(exitFail, in: failApp)
+        attachScreenshot(failApp, name: "coaching-training-not-achieved-landscape")
+
+        exitFail.tap()
+        let failHome = failApp.staticTexts["qa.harnessHome"]
+        XCTAssertTrue(failHome.waitForExistence(timeout: 6))
+        XCTAssertTrue(failHome.label.contains("screen=home"))
     }
 }
