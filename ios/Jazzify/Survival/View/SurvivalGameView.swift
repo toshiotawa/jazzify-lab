@@ -166,8 +166,9 @@ struct SurvivalGameView: View {
         }
         .task {
             guard stage.playMode != .codeRun else {
+                // 子ビューの onAppear（onContentAppeared）が先に走る場合があるため、ここでは ready を戻さない。
+                // ヒント/自動走行の切替時は onChange で false に戻す。
                 isLoading = false
-                isCodeRunContentReady = false
                 return
             }
             bootstrapTask?.cancel()
