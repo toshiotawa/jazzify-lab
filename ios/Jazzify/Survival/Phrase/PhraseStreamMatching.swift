@@ -34,9 +34,6 @@ enum PhraseStreamMatching {
         let pattern: [Int]
     }
 
-    private static var compositeCache: [ObjectIdentifier: PitchPatternCache] = [:]
-    private static var chordNotesCache: [ObjectIdentifier: PitchPatternCache] = [:]
-
     static func chordPitchPattern(
         notes: [SurvivalPhraseChordNote]
     ) -> [Int] {
@@ -44,14 +41,7 @@ enum PhraseStreamMatching {
     }
 
     static func getChordPatternCache(notes: [SurvivalPhraseChordNote]) -> PitchPatternCache {
-        let key = ObjectIdentifier(notes as NSArray)
-        if let cached = chordNotesCache[key] {
-            return cached
-        }
-        let pattern = chordPitchPattern(notes: notes)
-        let entry = PitchPatternCache(pattern: pattern)
-        chordNotesCache[key] = entry
-        return entry
+        PitchPatternCache(pattern: chordPitchPattern(notes: notes))
     }
 
     static func getChordKmpCache(notes: [SurvivalPhraseChordNote]) -> PitchPatternCache {
@@ -69,14 +59,7 @@ enum PhraseStreamMatching {
     }
 
     static func getCompositePatternCache(chords: [SurvivalPhraseChord]) -> PitchPatternCache {
-        let key = ObjectIdentifier(chords as NSArray)
-        if let cached = compositeCache[key] {
-            return cached
-        }
-        let pattern = compositePitchPattern(chords: chords)
-        let entry = PitchPatternCache(pattern: pattern)
-        compositeCache[key] = entry
-        return entry
+        PitchPatternCache(pattern: compositePitchPattern(chords: chords))
     }
 
     static func getCompositeKmpCache(chords: [SurvivalPhraseChord]) -> PitchPatternCache {
@@ -156,14 +139,7 @@ enum PhraseStreamMatching {
     static func getEarTrainingCompositePatternCache(
         chords: [EarTrainingCompositePhraseChord]
     ) -> PitchPatternCache {
-        let key = ObjectIdentifier(chords as NSArray)
-        if let cached = compositeCache[key] {
-            return cached
-        }
-        let pattern = earTrainingCompositePitchPattern(chords: chords)
-        let entry = PitchPatternCache(pattern: pattern)
-        compositeCache[key] = entry
-        return entry
+        PitchPatternCache(pattern: earTrainingCompositePitchPattern(chords: chords))
     }
 
     static func getEarTrainingCompositeKmpCache(

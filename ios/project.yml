@@ -84,6 +84,9 @@ targets:
           cp "${PITCH_SRC}/models/piano.bin" "${PITCH_DEST}/models/piano.bin"
       - name: Remove onnxruntime stub framework
         basedOnDependencyAnalysis: false
+        inputFiles:
+          - "$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/onnxruntime.framework"
+          - "$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/onnxruntime.framework/_CodeSignature"
         script: |
           set -eu
           # The SPM binary is a static archive. Xcode embeds a codeless stub
