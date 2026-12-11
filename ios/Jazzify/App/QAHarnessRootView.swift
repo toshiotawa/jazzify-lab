@@ -13,6 +13,8 @@ struct QAHarnessRootView: View {
     let mode: QAHarnessMode
 
     @State private var isDefenseActive = true
+    @State private var isEarTrainingActive = true
+    @State private var isCodeRunActive = true
     @State private var defenseStage: DefenseStageDefinition
     @State private var defenseDifficulty: DefenseDifficultyDefinition
     @State private var trainingPlaySession: QATrainingPlaySession?
@@ -28,44 +30,107 @@ struct QAHarnessRootView: View {
 
     var body: some View {
         ZStack {
-            if mode == .training {
+            switch mode {
+            case .training, .coachingTraining:
                 harnessHomeView
-            } else if isDefenseActive {
-                DefenseGameView(
-                    stage: defenseStage,
-                    difficulty: defenseDifficulty,
-                    practiceMode: false,
-                    lessonContext: nil,
-                    locale: .ja,
-                    playMapNodeId: QAHarness.dummyPlayMapNodeId,
-                    onClose: {
-                        QAHarness.shared.setCurrentScreen("home")
-                        screenName = "home"
-                        isDefenseActive = false
-                    },
-                    onResultClose: {
-                        QAHarness.shared.setCurrentScreen("home")
-                        screenName = "home"
-                        isDefenseActive = false
-                    },
-                    onPlayMapCleared: {
-                        QAHarness.shared.record("onPlayMapCleared")
-                    }
-                )
-            } else {
-                harnessHomeView
+            case .earTraining:
+                if isEarTrainingActive {
+                    EarTrainingChordQuizGameView(
+                        source: .embedded(QAHarness.shared.makeEarTrainingStageDetail()),
+                        lessonContext: nil,
+                        locale: .ja,
+                        onClose: {
+                            QAHarness.shared.setCurrentScreen("home")
+                            screenName = "home"
+                            isEarTrainingActive = false
+                        }
+                    )
+                } else {
+                    harnessHomeView
+                }
+            case .codeRun:
+                if isCodeRunActive {
+                    SurvivalGameView(
+                        stage: QAHarness.shared.makeCodeRunStage(),
+                        hintMode: false,
+                        autoRun: false,
+                        characterId: "fai",
+                        locale: .ja,
+                        onClose: {
+                            QAHarness.shared.setCurrentScreen("home")
+                            screenName = "home"
+                            isCodeRunActive = false
+                        }
+                    )
+                } else {
+                    harnessHomeView
+                }
+            case .coachingDefense:
+                if isDefenseActive {
+                    DefenseGameView(
+                        stage: defenseStage,
+                        difficulty: defenseDifficulty,
+                        practiceMode: false,
+                        lessonContext: QAHarness.shared.makeCoachingDefenseLessonContext(),
+                        locale: .ja,
+                        backButtonLabel: QAHarness.shared.backButtonLabelOverride ?? "コーチングに戻る",
+                        onClose: {
+                            QAHarness.shared.setCurrentScreen("home")
+                            screenName = "home"
+                            isDefenseActive = false
+                        }
+                    )
+                } else {
+                    harnessHomeView
+                }
+            case .defense, .defenseSharedProgression:
+                if isDefenseActive {
+                    DefenseGameView(
+                        stage: defenseStage,
+                        difficulty: defenseDifficulty,
+                        practiceMode: false,
+                        lessonContext: nil,
+                        locale: .ja,
+                        playMapNodeId: QAHarness.dummyPlayMapNodeId,
+                        nextStepLabel: QAHarness.shared.defenseNextStep ? "次のステージ" : nil,
+                        onNextStep: QAHarness.shared.defenseNextStep ? {
+                            QAHarness.shared.record("onNextStep")
+                            QAHarness.shared.setCurrentScreen("nextStep")
+                            screenName = "nextStep"
+                            isDefenseActive = false
+                        } : nil,
+                        backButtonLabel: QAHarness.shared.backButtonLabelOverride,
+                        onClose: {
+                            QAHarness.shared.setCurrentScreen("home")
+                            screenName = "home"
+                            isDefenseActive = false
+                        },
+                        onResultClose: {
+                            QAHarness.shared.setCurrentScreen("home")
+                            screenName = "home"
+                            isDefenseActive = false
+                        },
+                        onPlayMapCleared: {
+                            QAHarness.shared.record("onPlayMapCleared")
+                        }
+                    )
+                } else {
+                    harnessHomeView
+                }
             }
         }
-        .overlay(alignment: .top) {
-            if mode != .training || trainingPlaySession == nil {
+        .overlay(alignment: .topLeading) {
+            if (mode != .training && mode != .coachingTraining) || trainingPlaySession == nil {
                 QADebugStrip(mode: mode)
             }
         }
         .fullScreenCover(item: $trainingPlaySession) { play in
+            let isCoachingTraining = mode == .coachingTraining
+            let lessonCtx = isCoachingTraining ? QAHarness.shared.makeCoachingTrainingLessonContext() : nil
             TrainingGameView(
                 training: play.training,
                 practiceMode: play.practiceMode,
-                lessonContext: nil,
+                lessonContext: lessonCtx,
                 locale: .ja,
                 onClose: {
                     QAHarness.shared.setCurrentScreen("home")
@@ -77,7 +142,7 @@ struct QAHarnessRootView: View {
                     training: play.training,
                     score: score,
                     practiceMode: practice,
-                    lessonContext: nil,
+                    lessonContext: lessonCtx,
                     coachingGoalLessonSongId: nil,
                     locale: .ja,
                     onRetry: onRetry,
@@ -95,13 +160,13 @@ struct QAHarnessRootView: View {
                 .environmentObject(appState)
             }
             .id(play.id)
-            .overlay(alignment: .top) {
+            .overlay(alignment: .topLeading) {
                 QADebugStrip(mode: mode)
             }
         }
         .onAppear {
             appState.locale = .ja
-            if mode == .training, !didInitialLaunch {
+            if (mode == .training || mode == .coachingTraining), !didInitialLaunch {
                 didInitialLaunch = true
                 QAHarness.shared.setCurrentScreen("game")
                 screenName = "game"
@@ -120,7 +185,8 @@ struct QAHarnessRootView: View {
                 .foregroundStyle(.white)
                 .accessibilityIdentifier("qa.harnessHome")
 
-            if mode == .training {
+            switch mode {
+            case .training, .coachingTraining:
                 Button("トレーニング開始") {
                     QAHarness.shared.setCurrentScreen("game")
                     screenName = "game"
@@ -131,7 +197,23 @@ struct QAHarnessRootView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .accessibilityIdentifier("qa.relaunchTraining")
-            } else {
+            case .earTraining:
+                Button("耳コピ開始") {
+                    QAHarness.shared.setCurrentScreen("game")
+                    screenName = "game"
+                    isEarTrainingActive = true
+                }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("qa.relaunchEarTraining")
+            case .codeRun:
+                Button("コードラン開始") {
+                    QAHarness.shared.setCurrentScreen("game")
+                    screenName = "game"
+                    isCodeRunActive = true
+                }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("qa.relaunchCodeRun")
+            case .defense, .defenseSharedProgression, .coachingDefense:
                 Button("ディフェンス開始") {
                     QAHarness.shared.setCurrentScreen("game")
                     screenName = "game"
@@ -149,59 +231,146 @@ struct QAHarnessRootView: View {
 private struct QADebugStrip: View {
     let mode: QAHarnessMode
     @State private var stateText = QAHarness.shared.stateString()
+    @State private var isShowingResult = QAHarness.shared.isShowingResultOverlay
     private let ticker = Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()
+    private var hideDebugStrip: Bool { QAHarness.shared.hideDebugStrip }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(spacing: 6) {
-                Button("Clear") {
-                    if mode == .training {
-                        QAHarness.shared.activeTrainingSession?.qaForceFinish()
-                    } else {
-                        QAHarness.shared.activeDefenseSession?.qaForceClear()
-                    }
-                    refreshState()
+        Group {
+            if isShowingResult {
+                stealthStateLabel
+                    .ignoresSafeArea()
+            } else if hideDebugStrip {
+                HStack(spacing: 2) {
+                    stealthActionButtons
+                    stealthStateLabel
                 }
-                .accessibilityIdentifier("qa.forceClear")
-
-                if mode != .training {
-                    Button("Over") {
-                        QAHarness.shared.activeDefenseSession?.qaForceGameOver()
-                        refreshState()
-                    }
-                    .accessibilityIdentifier("qa.forceGameOver")
-
-                    Button("Endless") {
-                        QAHarness.shared.activeDefenseSession?.qaForceEndlessPrompt()
-                        refreshState()
-                    }
-                    .accessibilityIdentifier("qa.forceEndlessPrompt")
+                .padding(.leading, 8)
+            } else {
+                VStack(alignment: .leading, spacing: 3) {
+                    standardActionButtons
+                    Text(stateText)
+                        .font(.system(size: 9, weight: .medium, design: .monospaced))
+                        .foregroundStyle(.white)
+                        .lineLimit(2)
+                        .accessibilityIdentifier("qa.state")
+                        .accessibilityLabel(stateText)
                 }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.black.opacity(0.75))
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.mini)
-            .font(.caption2.bold())
-
-            Text(stateText)
-                .font(.system(size: 9, weight: .medium, design: .monospaced))
-                .foregroundStyle(.white)
-                .lineLimit(2)
-                .accessibilityIdentifier("qa.state")
-                .accessibilityLabel(stateText)
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.black.opacity(0.75))
         .zIndex(9999)
         .onAppear { refreshState() }
         .onReceive(ticker) { _ in refreshState() }
+    }
+
+    private var standardActionButtons: some View {
+        HStack(spacing: 6) {
+            Button("Clear") { triggerForceClear() }
+                .accessibilityIdentifier("qa.forceClear")
+
+            if supportsGameOver {
+                Button("Over") { triggerForceGameOver() }
+                    .accessibilityIdentifier("qa.forceGameOver")
+            }
+
+            if supportsEndlessPrompt {
+                Button("Endless") { triggerForceEndless() }
+                    .accessibilityIdentifier("qa.forceEndlessPrompt")
+            }
+        }
+        .buttonStyle(.borderedProminent)
+        .controlSize(.mini)
+        .font(.caption2.bold())
+    }
+
+    private var stealthActionButtons: some View {
+        HStack(spacing: 2) {
+            stealthButton(identifier: "qa.forceClear") { triggerForceClear() }
+            if supportsGameOver {
+                stealthButton(identifier: "qa.forceGameOver") { triggerForceGameOver() }
+            }
+            if supportsEndlessPrompt {
+                stealthButton(identifier: "qa.forceEndlessPrompt") { triggerForceEndless() }
+            }
+        }
+    }
+
+    private func stealthButton(identifier: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Color.white.opacity(0.015)
+                .frame(width: 24, height: 14)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(identifier)
+    }
+
+    private var stealthStateLabel: some View {
+        Text(stateText)
+            .font(.system(size: 1))
+            .foregroundStyle(Color.white.opacity(0.015))
+            .frame(width: 2, height: 2)
+            .allowsHitTesting(false)
+            .accessibilityIdentifier("qa.state")
+            .accessibilityLabel(stateText)
+    }
+
+    private var supportsGameOver: Bool {
+        mode != .training
+    }
+
+    private var supportsEndlessPrompt: Bool {
+        mode == .defense || mode == .defenseSharedProgression || mode == .coachingDefense
+    }
+
+    private func triggerForceClear() {
+        switch mode {
+        case .training:
+            QAHarness.shared.activeTrainingSession?.qaForceFinish()
+        case .coachingTraining:
+            QAHarness.shared.activeTrainingSession?.qaForceFinish(score: 60)
+        case .earTraining:
+            QAHarness.shared.activeEarTrainingController?.qaForceWin()
+        case .codeRun:
+            QAHarness.shared.forceCodeRunFinish(clear: true)
+        case .defense, .defenseSharedProgression, .coachingDefense:
+            QAHarness.shared.activeDefenseSession?.qaForceClear()
+        }
+        refreshState()
+    }
+
+    private func triggerForceGameOver() {
+        switch mode {
+        case .earTraining:
+            QAHarness.shared.activeEarTrainingController?.qaForceLose()
+        case .codeRun:
+            QAHarness.shared.forceCodeRunFinish(clear: false)
+        case .defense, .defenseSharedProgression, .coachingDefense:
+            QAHarness.shared.activeDefenseSession?.qaForceGameOver()
+        case .coachingTraining:
+            QAHarness.shared.activeTrainingSession?.qaForceFinish(score: 0)
+        case .training:
+            break
+        }
+        refreshState()
+    }
+
+    private func triggerForceEndless() {
+        QAHarness.shared.activeDefenseSession?.qaForceEndlessPrompt()
+        refreshState()
     }
 
     private func refreshState() {
         let next = QAHarness.shared.stateString()
         if next != stateText {
             stateText = next
+        }
+        let nextShowing = QAHarness.shared.isShowingResultOverlay
+        if nextShowing != isShowingResult {
+            isShowingResult = nextShowing
         }
     }
 }

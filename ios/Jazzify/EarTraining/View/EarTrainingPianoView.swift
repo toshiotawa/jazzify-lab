@@ -50,6 +50,7 @@ private struct EarTrainingPianoKeyboardLayout {
 struct EarTrainingPianoView<Player: EarTrainingPianoPlayable>: View {
     @ObservedObject var player: Player
     let displayRange: PianoStagePitchRange
+    var isInteractionEnabled: Bool = true
 
     @State private var touchedMidis: Set<Int> = []
 
@@ -85,6 +86,7 @@ struct EarTrainingPianoView<Player: EarTrainingPianoPlayable>: View {
             .background(Color.black.opacity(0.55))
         }
         .frame(height: keyboardHeight)
+        .allowsHitTesting(isInteractionEnabled)
         .defersSystemGestures(on: .all)
     }
 
@@ -136,7 +138,7 @@ struct EarTrainingPianoView<Player: EarTrainingPianoPlayable>: View {
             PianoKeyboardTouchOverlay(
                 displayRange: displayRange,
                 keyboardHeight: keyboardHeight,
-                isInteractionEnabled: true,
+                isInteractionEnabled: isInteractionEnabled,
                 blackKeyWidthRatio: blackKeyWidthRatio,
                 blackKeyHeightRatio: blackKeyHeightRatio,
                 onPress: { midi in

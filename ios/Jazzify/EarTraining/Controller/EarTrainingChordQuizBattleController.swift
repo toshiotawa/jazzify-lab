@@ -225,8 +225,24 @@ final class EarTrainingChordQuizBattleController: ObservableObject {
     }
 
     func start() {
+        #if DEBUG
+        if QAHarness.isActive {
+            QAHarness.shared.registerEarTrainingController(self)
+        }
+        #endif
         audio.start()
         publishSnapshot()
+        #if DEBUG
+        if QAHarness.isActive {
+            if QAHarness.shared.autoClear {
+                qaForceWin()
+                return
+            } else if QAHarness.shared.autoGameOver {
+                qaForceLose()
+                return
+            }
+        }
+        #endif
         guard tutorialHooks?.ui.hideLobby == true else { return }
         Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: 120_000_000)
@@ -241,6 +257,11 @@ final class EarTrainingChordQuizBattleController: ObservableObject {
     }
 
     func tearDown() {
+        #if DEBUG
+        if QAHarness.isActive {
+            QAHarness.shared.unregisterEarTrainingController(self)
+        }
+        #endif
         cancelQuizTicker()
         cancelCountdownTask()
         clearStaffShiftQueue()
@@ -1052,6 +1073,28 @@ final class EarTrainingChordQuizBattleController: ObservableObject {
         }
     }
 }
+
+#if DEBUG
+extension EarTrainingChordQuizBattleController {
+    func qaForceWin() {
+        guard !quizEnded else { return }
+        quizEnded = true
+        cancelQuizTicker()
+        finishQuizSuccess()
+        publishSnapshot()
+        updatePlayerQuoteBubble()
+    }
+
+    func qaForceLose() {
+        guard !quizEnded else { return }
+        quizEnded = true
+        cancelQuizTicker()
+        finishQuizFail()
+        publishSnapshot()
+        updatePlayerQuoteBubble()
+    }
+}
+#endif
 
 extension EarTrainingChordQuizBattleController: EarTrainingBattleSceneDriving {}
 extension EarTrainingChordQuizBattleController: EarTrainingPianoPlayable {}

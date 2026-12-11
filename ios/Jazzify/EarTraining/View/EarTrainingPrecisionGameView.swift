@@ -352,6 +352,7 @@ private struct EarTrainingPrecisionGameContent: View {
                 }
             }
             .padding(.trailing, Self.landscapeTrailingInset())
+            .allowsHitTesting(!controller.showLobbyControls)
 
             if let dropdown = openTransportDropdown {
                 Color.black.opacity(0.45)

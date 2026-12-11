@@ -305,8 +305,10 @@ private struct EarTrainingChordVoicingContent: View {
                 )
                 Spacer()
             }
+            .allowsHitTesting(!controller.showLobbyControls)
 
             staffOverlay(size: size)
+                .accessibilityHidden(controller.showLobbyControls)
             chordVoicingSlotsOverlay(size: size)
 
             VStack(spacing: 0) {
@@ -316,11 +318,13 @@ private struct EarTrainingChordVoicingContent: View {
                     displayRange: EarTrainingKeyboardScroll.resolvedDisplayRange(
                         for: controller.stage,
                         displayMode: keyboardDisplayMode
-                    )
+                    ),
+                    isInteractionEnabled: !controller.showLobbyControls
                 )
                     .ignoresSafeArea(.container, edges: .horizontal)
                     .padding(.bottom, 4)
             }
+            .allowsHitTesting(!controller.showLobbyControls)
 
             EarTrainingResultView(host: controller)
         }

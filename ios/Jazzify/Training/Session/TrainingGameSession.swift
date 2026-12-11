@@ -182,8 +182,13 @@ final class TrainingGameSession: ObservableObject {
                 }
             }
             #if DEBUG
-            if QAHarness.isActive, QAHarness.shared.autoClear {
-                qaForceFinish()
+            if QAHarness.isActive {
+                if QAHarness.shared.autoClear {
+                    let targetScore = QAHarness.shared.activeMode == .coachingTraining ? 60 : nil
+                    qaForceFinish(score: targetScore)
+                } else if QAHarness.shared.autoGameOver {
+                    qaForceFinish(score: 0)
+                }
             }
             #endif
         }
@@ -380,8 +385,12 @@ final class TrainingGameSession: ObservableObject {
         DefenseBackingAudio.shared.qaIsPlaying
     }
 
-    func qaForceFinish() {
+    func qaForceFinish(score: Int? = nil) {
         guard hud.phase == .playing, runtime.result == .playing else { return }
+        if let score {
+            runtime.score = score
+            hud.score = score
+        }
         finishRun()
     }
     #endif

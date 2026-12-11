@@ -369,9 +369,12 @@ private struct EarTrainingChordOSMDContent: View {
                 )
                 Spacer()
             }
+            .allowsHitTesting(!controller.showLobbyControls)
 
             if !hideScoreForTiming {
                 scoreOverlay(size: size)
+                    .allowsHitTesting(!controller.showLobbyControls)
+                    .accessibilityHidden(controller.showLobbyControls)
             }
 
             VStack(spacing: 0) {
@@ -388,12 +391,14 @@ private struct EarTrainingChordOSMDContent: View {
                 } else {
                     EarTrainingPianoView(
                         player: controller,
-                        displayRange: controller.keyboardDisplayRange
+                        displayRange: controller.keyboardDisplayRange,
+                        isInteractionEnabled: !controller.showLobbyControls
                     )
                         .ignoresSafeArea(.container, edges: .horizontal)
                         .padding(.bottom, 4)
                 }
             }
+            .allowsHitTesting(!controller.showLobbyControls)
 
             if timingCalibrationMode && controller.loopConfirmVisible {
                 loopConfirmOverlay

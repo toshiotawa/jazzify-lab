@@ -347,6 +347,7 @@ private struct EarTrainingGameContent: View {
                 )
                 Spacer()
             }
+            .allowsHitTesting(!controller.showLobbyControls)
 
             VStack(spacing: 0) {
                 Spacer()
@@ -355,11 +356,13 @@ private struct EarTrainingGameContent: View {
                     displayRange: EarTrainingKeyboardScroll.resolvedDisplayRange(
                         for: controller.stage,
                         displayMode: keyboardDisplayMode
-                    )
+                    ),
+                    isInteractionEnabled: !controller.showLobbyControls
                 )
                     .ignoresSafeArea(.container, edges: .horizontal)
                     .padding(.bottom, 4)
             }
+            .allowsHitTesting(!controller.showLobbyControls)
 
             EarTrainingResultView(host: controller)
         }
