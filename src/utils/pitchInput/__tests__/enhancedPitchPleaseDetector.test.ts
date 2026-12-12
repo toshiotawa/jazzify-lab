@@ -206,7 +206,11 @@ const appendPianoChord = (
 
 // Use the bundled mono Felt Piano recordings. Shape the decay, reduce high
 // frequencies and add seeded noise. This is not a device microphone recording.
-const renderQuietSixteenths = (notes: readonly number[]): Float32Array => {
+const renderQuietSixteenths = (
+  notes: readonly number[],
+  signalDb: number,
+  lowPass: number,
+): Float32Array => {
   const bank = readFileSync(join(root, 'ios/Jazzify/Resources/FuchsMoehrFeltPianoLite.sf2'));
   const data = bank.indexOf('smpl') + 8;
   const headers = bank.lastIndexOf('shdr') + 8;
@@ -228,18 +232,19 @@ const renderQuietSixteenths = (notes: readonly number[]): Float32Array => {
       const f = pos - index;
       const a = bank.readInt16LE(start + index * 2);
       const b = bank.readInt16LE(start + index * 2 + 2);
-      filtered += 0.1 * (a + f * (b - a) - filtered);
+      filtered += lowPass * (a + f * (b - a) - filtered);
       sample[i] = filtered * Math.exp(-Math.max(0, i - 3200) / 850);
       energy += sample[i] ** 2;
     }
-    const gain = 10 ** (-55 / 20) / Math.sqrt(energy / step);
+    const gain = 10 ** (signalDb / 20) / Math.sqrt(energy / step);
     for (let i = 0; i < sample.length; i += 1) signal[24000 + k * step + i] += gain * sample[i];
   }
+  const noiseGain = 10 ** ((signalDb - 10) / 20);
   let seed = 12345;
   for (let i = 0; i < signal.length; i += 1) {
     seed = (seed * 16807) % 2147483647;
     const noise = (seed / 1073741823.5 - 1) * 1.6 + 0.3 * Math.sin(2 * Math.PI * 120 * i / 48000);
-    signal[i] += 10 ** (-65 / 20) * noise;
+    signal[i] += noiseGain * noise;
   }
   return signal;
 };
@@ -249,11 +254,13 @@ describe.runIf(canRun)('createEnhancedPitchPleaseDetector', () => {
     const vendor = await loadVendor();
     const bundle = await import(/* @vite-ignore */ new URL('file://' + iosBundlePath).href);
     const { config, thresholds } = scalePolyOnsetForSensitivity(3);
-    for (const notes of [
-      [60, 60, 60, 60, 62, 62, 62, 62, 67, 67, 67, 67, 69, 69, 69, 69],
-      [60, 62, 64, 65, 67, 69, 71, 72, 71, 69, 67, 65, 64, 62, 60, 59],
+    for (const { notes, signalDb, lowPass } of [
+      { notes: [60, 60, 60, 60, 62, 62, 62, 62, 67, 67, 67, 67, 69, 69, 69, 69], signalDb: -55, lowPass: 0.1 },
+      { notes: [60, 62, 64, 65, 67, 69, 71, 72, 71, 69, 67, 65, 64, 62, 60, 59], signalDb: -55, lowPass: 0.1 },
+      // Quieter, more strongly muffled treble run with short subharmonic peaks.
+      { notes: [72, 76, 79, 83, 84, 83, 79, 76, 74, 77, 81, 84, 86, 84, 81, 77], signalDb: -62, lowPass: 0.06 },
     ]) {
-      const signal = renderQuietSixteenths(notes);
+      const signal = renderQuietSixteenths(notes, signalDb, lowPass);
       for (const chunk of [480, 240]) {
         const api: typeof web = chunk === 480 ? web : bundle;
         const det = api.createEnhancedPitchPleaseDetector(vendor.parsed, vendor);
@@ -273,7 +280,7 @@ describe.runIf(canRun)('createEnhancedPitchPleaseDetector', () => {
                 expect(delta).toBeLessThan(0.089);
                 active.add(midi);
                 ons.push(midi);
-                if (db !== undefined && db >= -56) verified += 1;
+                if (db !== undefined && db >= signalDb - 1) verified += 1;
               },
               (midi: number) => { expect(active.delete(midi)).toBe(true); },
               0, frame);

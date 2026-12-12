@@ -476,3 +476,43 @@ describe('PitchPlease acoustic evidence', () => {
     expect(events).toEqual([60, 72]);
   });
 });
+
+describe('PitchPlease spectrum and note boundaries', () => {
+  const createTrace = () => {
+    const tracker = createPolyOnsetTracker();
+    const events: number[] = [];
+    const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+    const push = (level: number, attackMidi = -1, repeatMidi = -1, neighbor = 0) => {
+      stepPolyOnsetTracker(tracker, stubLevels([[60, level], [61, neighbor]]), thresholds, config,
+        (midi) => { events.push(midi); }, (midi) => { events.push(-midi); }, 0,
+        { dominantMidi: 60, attackMidi, repeatMidi, peakDb: -63 });
+    };
+    return { tracker, events, push };
+  };
+
+  it('requires renewed partials for a continuous note and ignores a competing semitone', () => {
+    const { events, push } = createTrace();
+    push(0.98, 60);
+    for (let i = 0; i < 7; i += 1) push(0.98);
+    push(0.97, 60);
+    push(0.97, -1, 60, 0.8);
+    push(0.97, -1, 61);
+    expect(events).toEqual([60]);
+    push(0.97, -1, 60);
+    push(0.97, -1, 60);
+    expect(events).toEqual([60, -60, 60]);
+  });
+
+  it('rejects quiet tails after release but accepts a fresh strike and resets cleanly', () => {
+    const { events, push, tracker } = createTrace();
+    push(0.98, 60);
+    for (let i = 0; i < 6; i += 1) push(0);
+    for (let i = 0; i < 10; i += 1) push(0.96);
+    expect(events).toEqual([60, -60]);
+    push(0.98, 60);
+    expect(events).toEqual([60, -60, 60]);
+    for (let i = 0; i < 6; i += 1) push(0);
+    resetPolyOnsetTracker(tracker);
+    expect(tracker.releaseTail.some(Boolean)).toBe(false);
+  });
+});

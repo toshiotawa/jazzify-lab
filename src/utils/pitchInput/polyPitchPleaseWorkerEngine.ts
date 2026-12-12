@@ -15,6 +15,8 @@ export interface PolyPitchFrame {
   readonly probs: Float32Array | readonly number[];
   readonly t?: number;
   readonly attackMidi?: number;
+  readonly repeatMidi?: number;
+  readonly dominantMidi?: number;
   readonly peakDb?: number;
 }
 

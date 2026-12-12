@@ -35,6 +35,8 @@ interface EnhancedPitchPleaseFrame {
   readonly t: number;
   readonly emit?: number;
   readonly attackMidi?: number;
+  readonly repeatMidi?: number;
+  readonly dominantMidi?: number;
   readonly peakDb?: number;
   readonly probs: Float32Array;
 }
@@ -335,7 +337,39 @@ export const createEnhancedPitchPleaseDetector = (
   // Track the short RMS envelope at the model hop, independent of capture packet size.
   const hopDb = new Float64Array(8);
   let peakBin = 0;
+  // Compare the same CQT output row across hops, not the reflected right
+  // edge of the window. Four hops (~46 ms) fit inside a 160 BPM sixteenth.
+  const spectra = new Float64Array(4 * N_BINS);
+  let dominantMidi = -1;
+  let fundamentalRise = 0;
+  let partialRise = 0;
   let outputProminence = 0;
+
+  const bandPeak = (row: Float64Array, bin: number): number => (
+    Math.max(row[bin - 1], row[bin], row[bin + 1])
+  );
+
+  const trackSpectrum = (f: number, row: Float64Array, maxDb: number): void => {
+    const start = (f & 3) * N_BINS;
+    const bin = Math.round(peakBin / 3) * 3;
+    dominantMidi = 21 + bin / 3;
+    fundamentalRise = 0;
+    partialRise = 0;
+    if (bin > 0 && dominantMidi <= 108) {
+      fundamentalRise = maxDb - bandPeak(spectra, start + bin);
+      // A repeated strike can leave the fundamental ringing continuously.
+      // Look for a renewed upper partial above the local noise instead.
+      for (let h = 3; h <= 5; h += 1) {
+        const partial = bin + SHIFTS[h];
+        if (partial + 1 >= N_BINS) break;
+        const energy = bandPeak(row, partial);
+        if (energy >= maxDb - 25) {
+          partialRise = Math.max(partialRise, energy - bandPeak(spectra, start + partial));
+        }
+      }
+    }
+    spectra.set(row, start);
+  };
 
   const lpMin = new Float64Array(RING);
   const lpMax = new Float64Array(RING);
@@ -572,6 +606,7 @@ export const createEnhancedPitchPleaseDetector = (
       }
     }
     const rs = ((f % RING) + RING) % RING;
+    if (outputRow) trackSpectrum(f, lpRow, mx);
     lpMin[rs] = mn;
     lpMax[rs] = mx;
     updateProminenceForFrame(f, lpRow, mx);
@@ -662,7 +697,7 @@ export const createEnhancedPitchPleaseDetector = (
     taps.set(newTaps, ob);
   };
 
-  const call = (F: number): { frame: number; probs: Float32Array } => {
+  const call = (F: number, riseDb: number): { frame: number; probs: Float32Array } => {
     const Fp = F - D;
     const E = octaves(F);
     const lo = Fp - 171;
@@ -697,8 +732,11 @@ export const createEnhancedPitchPleaseDetector = (
     }
     envMax = Math.max(localMx, envMax - DECAY_DB_PER_FRAME);
 
-    outputProminence = recentProm;
-    const tGate = clamp01((recentProm - gateLowPromDb) / (gateHighPromDb - gateLowPromDb));
+    // A short, narrow attack may end before the normal prominence gate
+    // opens fully. Only restore the model input for a coincident power rise.
+    const boost = riseDb >= 4 && fundamentalRise >= 12 && dominantMidi <= 108 ? 2 : 0;
+    outputProminence = recentProm + boost;
+    const tGate = clamp01((outputProminence - gateLowPromDb) / (gateHighPromDb - gateLowPromDb));
     const g = smoothstep01(tGate);
     const aRaw = envMax > mn ? bnMul / (envMax - mn) : 0;
     const a = g * aRaw;
@@ -742,7 +780,8 @@ export const createEnhancedPitchPleaseDetector = (
       const peakDb = Math.max(hopDb[h & 7], hopDb[(h - 1) & 7], hopDb[(h - 2) & 7]);
       const floorDb = Math.min(hopDb[(h - 3) & 7], hopDb[(h - 4) & 7],
         hopDb[(h - 5) & 7], hopDb[(h - 6) & 7]);
-      const { frame, probs } = call(F);
+      const riseDb = h >= 7 ? peakDb - floorDb : 0;
+      const { frame, probs } = call(F, riseDb);
       const t = (frame * HOP - WIN) / SR;
       if (t < 0) continue;
       const emit = emitOverride ?? (
@@ -750,9 +789,31 @@ export const createEnhancedPitchPleaseDetector = (
       ) / SR_IN;
       // CQT has three bins per semitone starting at A0. This is supporting
       // evidence only: a spectral peak by itself must never produce a key.
-      const attackMidi = h >= 7 && peakDb - floorDb >= 6 && outputProminence >= 20
-        ? 21 + peakBin / 3 : -1;
-      out.push({ t, emit, probs, peakDb, attackMidi });
+      // A strong isolated strike can drift by two CQT bins. Only resolve
+      // that ambiguity when the model clearly favors one of the two keys.
+      const nearby = Math.min(probs.length - 2, Math.floor(peakBin / 3));
+      const neighbor = probs[nearby] > probs[nearby + 1] ? nearby : nearby + 1;
+      const isolated = riseDb >= 10 && outputProminence >= 20 && probs[neighbor] >= 0.85
+        && Math.abs(probs[nearby] - probs[nearby + 1]) > 0.5
+        && Math.abs(peakBin - 3 * neighbor) <= 2;
+      // In a legato line the new key can replace the old one with little
+      // change in total RMS. Require a clearly rising, confident new peak.
+      const legato = riseDb >= 2 && fundamentalRise >= 12 && dominantMidi <= 108
+        && probs[dominantMidi - 21] >= 0.9;
+      const rising = outputProminence >= 16 && (legato || (riseDb >= 3 && fundamentalRise >= 5));
+      let attackMidi = rising ? dominantMidi : -1;
+      if (isolated) attackMidi = 21 + neighbor;
+      // A distant bass note may have a stronger 2nd or 3rd harmonic.
+      // Only verify its octave when the model unambiguously resolves it.
+      if (!isolated && rising && dominantMidi <= 108 && probs[dominantMidi - 21] < 0.4) {
+        const octave = dominantMidi - 12;
+        const twelfth = dominantMidi - 19;
+        if (octave >= 21 && probs[octave - 21] >= 0.9) attackMidi = octave;
+        else if (twelfth >= 21 && probs[twelfth - 21] >= 0.9) attackMidi = twelfth;
+      }
+      const repeatMidi = outputProminence >= 20 && riseDb >= 3.5 && partialRise >= 3.5
+        ? dominantMidi : -1;
+      out.push({ t, emit, probs, peakDb, attackMidi, repeatMidi, dominantMidi });
     }
     return out;
   };
