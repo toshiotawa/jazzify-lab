@@ -259,6 +259,11 @@ describe.runIf(canRun)('createEnhancedPitchPleaseDetector', () => {
       { notes: [60, 62, 64, 65, 67, 69, 71, 72, 71, 69, 67, 65, 64, 62, 60, 59], signalDb: -55, lowPass: 0.1 },
       // Quieter, more strongly muffled treble run with short subharmonic peaks.
       { notes: [72, 76, 79, 83, 84, 83, 79, 76, 74, 77, 81, 84, 86, 84, 81, 77], signalDb: -62, lowPass: 0.06 },
+      // The second partial overtakes the bass fundamental, including on the return run.
+      { notes: [48, 50, 52, 53, 55, 57, 59, 60, 59, 57, 55, 53, 52, 50, 48, 47], signalDb: -62, lowPass: 0.06 },
+      // Jump an octave after repeated C4s. The first C5 must not retrigger C4.
+      { notes: [67, 67, 67, 67, 64, 64, 64, 64, 60, 60, 60, 60, 72, 72, 72, 72], signalDb: -62, lowPass: 0.06 },
+      { notes: [60, 62, 60, 62, 64, 65, 64, 65, 67, 69, 67, 69, 71, 72, 71, 72], signalDb: -55, lowPass: 0.1 },
     ]) {
       const signal = renderQuietSixteenths(notes, signalDb, lowPass);
       for (const chunk of [480, 240]) {
@@ -269,15 +274,22 @@ describe.runIf(canRun)('createEnhancedPitchPleaseDetector', () => {
         const ons: number[] = [];
         const active = new Set<number>();
         let verified = 0;
+        let clearAttacks = 0;
         for (let i = 0; i < signal.length; i += chunk) {
           for (const frame of det.push(signal.subarray(i, i + chunk))) {
             api.fillLevelsFromPitchPleaseProbs(levels, frame.probs);
             api.stepPolyOnsetTracker(tracker, levels, thresholds, config,
-              (midi: number, db?: number) => {
+              (midi: number, db?: number, clear?: boolean) => {
                 expect(active.has(midi)).toBe(false);
                 const delta = frame.t - 0.5 - ons.length * 0.09375;
                 expect(delta).toBeGreaterThan(-0.026);
                 expect(delta).toBeLessThan(0.089);
+                if (clear) {
+                  expect(frame.clearAttackMidi).toBe(midi);
+                  expect(db).toBe(frame.peakDb);
+                  expect(levels[midi]).toBeGreaterThanOrEqual(0.75);
+                  clearAttacks += 1;
+                }
                 active.add(midi);
                 ons.push(midi);
                 if (db !== undefined && db >= signalDb - 1) verified += 1;
@@ -289,8 +301,39 @@ describe.runIf(canRun)('createEnhancedPitchPleaseDetector', () => {
         expect(ons).toEqual(notes);
         expect(active.size).toBe(0);
         expect(verified).toBeGreaterThanOrEqual(10);
+        expect(clearAttacks).toBeGreaterThanOrEqual(8);
       }
     }
+  }, 30000);
+
+  it('保持中の単発クリックで再打鍵を出さない', async () => {
+    const vendor = await loadVendor();
+    const bank = readFileSync(join(root, 'ios/Jazzify/Resources/FuchsMoehrFeltPianoLite.sf2'));
+    const header = bank.lastIndexOf('shdr') + 8 + 46 * ((60 - 21) / 3);
+    const start = bank.indexOf('smpl') + 8 + bank.readUInt32LE(header + 20) * 2;
+    let filtered = 0;
+    let energy = 0;
+    for (let i = 0; i < 8500; i += 1) {
+      filtered += 0.06 * (bank.readInt16LE(start + i * 2) - filtered);
+      energy += (filtered * Math.exp(-Math.max(0, i - 3200) / 850)) ** 2;
+    }
+    const gain = 10 ** (-58 / 20) / Math.sqrt(energy / 4500);
+    const signal = new Float32Array(48000);
+    for (let i = 0; i < signal.length; i += 1) signal[i] = bank.readInt16LE(start + i * 2) * gain;
+    signal[33600] += 0.026;
+    const det = createEnhancedPitchPleaseDetector(vendor.parsed, vendor);
+    const tracker = createPolyOnsetTracker();
+    const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+    const levels = new Float32Array(128);
+    const ons: number[] = [];
+    for (let i = 0; i < signal.length; i += CHUNK) {
+      for (const frame of det.push(signal.subarray(i, i + CHUNK))) {
+        fillLevelsFromPitchPleaseProbs(levels, frame.probs);
+        stepPolyOnsetTracker(tracker, levels, thresholds, config,
+          (midi) => { ons.push(midi); }, () => {}, 0, frame);
+      }
+    }
+    expect(ons).toEqual([60]);
   }, 30000);
 
   it('部屋ノイズ＋ファンハムでは最大感度5でも誤発火しない', async () => {

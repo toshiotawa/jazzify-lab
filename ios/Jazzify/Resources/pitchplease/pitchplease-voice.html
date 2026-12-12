@@ -36,9 +36,9 @@ const levels = new Float32Array(128);
 let activeNoteCount = 0;
 let consecutiveSilentSamples = 0;
 
-const onNoteOn = (midi, verifiedAttackDb) => {
+const onNoteOn = (midi, verifiedAttackDb, clearAttack = false) => {
   activeNoteCount += 1;
-  post({ kind: 'on', midi, name: noteName(midi), verifiedAttackDb: verifiedAttackDb ?? null });
+  post({ kind: 'on', midi, name: noteName(midi), verifiedAttackDb: verifiedAttackDb ?? null, clearAttack });
 };
 const onNoteOff = (midi) => {
   activeNoteCount = Math.max(0, activeNoteCount - 1);

@@ -334,11 +334,14 @@ var createEnhancedPitchPleaseDetector = (weights, opts) => {
   let nIn48 = 0;
   let last = null;
   const hopDb = new Float64Array(8);
+  let impulseMask = 0;
   let peakBin = 0;
   const spectra = new Float64Array(4 * N_BINS);
   let dominantMidi = -1;
   let fundamentalRise = 0;
   let partialRise = 0;
+  let octaveRise = 0;
+  let lowerOctaveRising = false;
   let outputProminence = 0;
   const bandPeak = (row, bin) => Math.max(row[bin - 1], row[bin], row[bin + 1]);
   const trackSpectrum = (f, row, maxDb) => {
@@ -347,8 +350,18 @@ var createEnhancedPitchPleaseDetector = (weights, opts) => {
     dominantMidi = 21 + bin / 3;
     fundamentalRise = 0;
     partialRise = 0;
+    octaveRise = 0;
+    lowerOctaveRising = false;
     if (bin > 0 && dominantMidi <= 108) {
       fundamentalRise = maxDb - bandPeak(spectra, start + bin);
+      const lower = bin + SHIFTS[0];
+      if (lower > 0) {
+        const energy = bandPeak(row, lower);
+        lowerOctaveRising = energy >= maxDb - 12 && energy - bandPeak(spectra, start + lower) >= 8;
+      }
+      const upper = bin + SHIFTS[2];
+      const second = bandPeak(row, upper);
+      if (second >= maxDb - 22) octaveRise = second - bandPeak(spectra, start + upper);
       for (let h = 3; h <= 5; h += 1) {
         const partial = bin + SHIFTS[h];
         if (partial + 1 >= N_BINS) break;
@@ -736,9 +749,13 @@ var createEnhancedPitchPleaseDetector = (weights, opts) => {
       nextE += HOP * HOPF;
       const F = Math.floor(e / HOP) + 171;
       let power = 0;
+      let peakPower = 0;
       for (let j = WIN + e - HOP - zb; j < WIN + e - zb; j += 1) {
-        power += z[j] * z[j];
+        const samplePower = z[j] * z[j];
+        power += samplePower;
+        peakPower = Math.max(peakPower, samplePower);
       }
+      impulseMask = (impulseMask << 1 | (peakPower * HOP > power * 36 ? 1 : 0)) & 7;
       const h = e / HOP;
       hopDb[h & 7] = 10 * Math.log10(Math.max(1e-12, power / HOP));
       const peakDb = Math.max(hopDb[h & 7], hopDb[h - 1 & 7], hopDb[h - 2 & 7]);
@@ -755,19 +772,37 @@ var createEnhancedPitchPleaseDetector = (weights, opts) => {
       const emit = emitOverride ?? Math.ceil(((e - 1) / SR + RESAMPLER_DELAY) * SR_IN / QUANTUM - 1e-9) * QUANTUM / SR_IN;
       const nearby = Math.min(probs.length - 2, Math.floor(peakBin / 3));
       const neighbor = probs[nearby] > probs[nearby + 1] ? nearby : nearby + 1;
-      const isolated = riseDb >= 10 && outputProminence >= 20 && probs[neighbor] >= 0.85 && Math.abs(probs[nearby] - probs[nearby + 1]) > 0.5 && Math.abs(peakBin - 3 * neighbor) <= 2;
+      const isolated = (fundamentalRise > 0 || peakBin <= 1) && riseDb >= 10 && outputProminence >= 20 && probs[neighbor] >= 0.85 && Math.abs(probs[nearby] - probs[nearby + 1]) > 0.5 && Math.abs(peakBin - 3 * neighbor) <= 2;
       const legato = riseDb >= 2 && fundamentalRise >= 12 && dominantMidi <= 108 && probs[dominantMidi - 21] >= 0.9;
       const rising = outputProminence >= 16 && (legato || riseDb >= 3 && fundamentalRise >= 5);
       let attackMidi = rising ? dominantMidi : -1;
       if (isolated) attackMidi = 21 + neighbor;
-      if (!isolated && rising && dominantMidi <= 108 && probs[dominantMidi - 21] < 0.4) {
-        const octave = dominantMidi - 12;
+      const octave = dominantMidi - 12;
+      if (rising && lowerOctaveRising && probs[octave - 21] >= 0.75 && probs[octave - 21] >= probs[dominantMidi - 21] + 0.25) {
+        attackMidi = octave;
+      } else if (!isolated && rising && dominantMidi <= 108 && probs[dominantMidi - 21] < 0.4) {
         const twelfth = dominantMidi - 19;
         if (octave >= 21 && probs[octave - 21] >= 0.9) attackMidi = octave;
         else if (twelfth >= 21 && probs[twelfth - 21] >= 0.9) attackMidi = twelfth;
       }
-      const repeatMidi = outputProminence >= 20 && riseDb >= 3.5 && partialRise >= 3.5 ? dominantMidi : -1;
-      out.push({ t, emit, probs, peakDb, attackMidi, repeatMidi, dominantMidi });
+      const renewedOctave = octaveRise >= 5 && riseDb >= 5 && fundamentalRise >= -1;
+      const repeatMidi = outputProminence >= 20 && riseDb >= 3.5 && (partialRise >= 3.5 || renewedOctave) ? dominantMidi : -1;
+      let clearAttackMidi = -1;
+      if (riseDb >= 6 && outputProminence >= 22) {
+        if (fundamentalRise >= 6 && (attackMidi === dominantMidi || attackMidi === octave && lowerOctaveRising)) clearAttackMidi = attackMidi;
+        else if (fundamentalRise < 6 && repeatMidi === dominantMidi) clearAttackMidi = repeatMidi;
+      }
+      out.push({
+        t,
+        emit,
+        probs,
+        peakDb,
+        attackMidi,
+        repeatMidi,
+        dominantMidi,
+        clearAttackMidi,
+        repeatBlocked: impulseMask !== 0
+      });
     }
     return out;
   };
@@ -978,8 +1013,10 @@ var competingHarmonic = (midi, level, levels) => {
   const upperGate = Math.max(0.78, level + 0.12);
   return levels[midi - 12] >= lowerGate || levels[midi - 19] >= lowerGate || levels[midi + 12] >= upperGate || levels[midi + 19] >= upperGate;
 };
-var emitOnset = (onNoteOn, midi, verifiedAttackDb) => {
+var isYoungStrike = (other, levels, tracker, config) => levels[other] >= 0.5 && (tracker.emitted[other] !== 1 || tracker.framesSinceOn[other] <= config.neighborYoungFrames);
+var emitOnset = (onNoteOn, midi, verifiedAttackDb, clearAttack) => {
   if (verifiedAttackDb === void 0) onNoteOn(midi);
+  else if (clearAttack) onNoteOn(midi, verifiedAttackDb, true);
   else onNoteOn(midi, verifiedAttackDb);
 };
 var stepPolyOnsetTracker = (tracker, levels, thresholds, config, onNoteOn, onNoteOff, expectedPitchClassMask = 0, evidence) => {
@@ -1032,9 +1069,11 @@ var stepPolyOnsetTracker = (tracker, levels, thresholds, config, onNoteOn, onNot
       if (!leadingAttack && competingHarmonic(midi, level, levels)) tracker.harmonicCandidate[midi] = 1;
       tracker.confirmFrames[midi] += 1;
       let required = level >= config.strongLevel ? config.fastConfirmFrames : config.slowConfirmFrames;
-      if (tracker.harmonicCandidate[midi] === 1) required = Math.max(required, 4);
+      const resolvedBass = attacked && dominant === midi + 12 && level >= 0.8 && level >= levels[midi + 12] + 0.25;
+      if (tracker.harmonicCandidate[midi] === 1) required = Math.max(required, resolvedBass ? 2 : 4);
       if (dominant !== void 0 && !attacked && dominant !== midi) {
-        required = Math.max(required, 3);
+        const ambiguous = strongKeys >= 3 && attackMidi < 0 && (evidence?.peakDb ?? 0) < -50 && levels[dominant] < thresholds.on;
+        required = Math.max(required, ambiguous ? 5 : 3);
       }
       if (checkDominance && !attacked) {
         const supportedBass = dominant - midi === 12 || dominant - midi === 19;
@@ -1051,7 +1090,12 @@ var stepPolyOnsetTracker = (tracker, levels, thresholds, config, onNoteOn, onNot
       tracker.framesSinceOn[midi] = 0;
       tracker.dipped[midi] = 0;
       tracker.recentDip[midi] = 0;
-      emitOnset(onNoteOn, midi, attacked && level >= 0.75 ? evidence?.peakDb : void 0);
+      emitOnset(
+        onNoteOn,
+        midi,
+        attacked && level >= 0.75 ? evidence?.peakDb : void 0,
+        evidence?.clearAttackMidi === midi && level >= 0.8 && strongKeys === 1
+      );
       continue;
     }
     if (expected && tracker.framesSinceOn[midi] >= config.retriggerMinFrames && level < thresholds.off) {
@@ -1059,10 +1103,12 @@ var stepPolyOnsetTracker = (tracker, levels, thresholds, config, onNoteOn, onNot
     }
     if (level < 0.65) tracker.recentDip[midi] = 5;
     else if (tracker.recentDip[midi] > 0) tracker.recentDip[midi] -= 1;
-    const renewedPartial = evidence?.repeatMidi === midi && strongKeys <= 1 && levels[midi - 1] < 0.5 && levels[midi + 1] < 0.5;
-    const repeatAttack = (renewedPartial || attacked && tracker.recentDip[midi] > 0) && tracker.framesSinceOn[midi] >= 6 && level >= Math.max(0.85, thresholds.on) && !competingHarmonic(midi, level, levels);
+    const renewedPartial = evidence?.repeatMidi === midi && strongKeys <= 1;
+    const clearRepeat = evidence?.clearAttackMidi === midi && strongKeys <= 1 && tracker.recentDip[midi] > 0;
+    const repeatAttack = (renewedPartial || attacked && tracker.recentDip[midi] > 0) && tracker.framesSinceOn[midi] >= 6 && level >= Math.max(clearRepeat ? 0.75 : 0.85, thresholds.on) && !competingHarmonic(midi, level, levels);
     const expectedRepeat = expected && tracker.dipped[midi] === 1 && level >= config.strongLevel && (evidence?.attackMidi === void 0 || attacked && tracker.framesSinceOn[midi] >= 6);
-    if (repeatAttack || expectedRepeat) {
+    const competingStrike = (repeatAttack || expectedRepeat) && (dominant !== void 0 || renewedPartial) && (isYoungStrike(midi + 12, levels, tracker, config) || isYoungStrike(midi + 19, levels, tracker, config) || isYoungStrike(midi - 1, levels, tracker, config) || isYoungStrike(midi + 1, levels, tracker, config));
+    if ((repeatAttack || expectedRepeat) && !competingStrike && !evidence?.repeatBlocked) {
       tracker.recentDip[midi] = 0;
       tracker.emitted[midi] = 0;
       tracker.releaseFrames[midi] = 0;
@@ -1072,7 +1118,12 @@ var stepPolyOnsetTracker = (tracker, levels, thresholds, config, onNoteOn, onNot
       onNoteOff(midi);
       tracker.emitted[midi] = 1;
       tracker.framesSinceOn[midi] = 0;
-      emitOnset(onNoteOn, midi, attacked && level >= 0.75 || renewedPartial ? evidence?.peakDb : void 0);
+      emitOnset(
+        onNoteOn,
+        midi,
+        attacked && level >= 0.75 || renewedPartial ? evidence?.peakDb : void 0,
+        evidence?.clearAttackMidi === midi && strongKeys === 1 && (level >= 0.8 || clearRepeat)
+      );
       continue;
     }
     if (level >= thresholds.off) {
