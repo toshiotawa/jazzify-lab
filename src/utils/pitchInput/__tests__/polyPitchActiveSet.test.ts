@@ -588,3 +588,33 @@ describe('Quiet microphone attacks', () => {
     expect(on).toHaveBeenCalledWith(59);
   });
 });
+
+describe('isolated quiet clear repeats', () => {
+  const run = (level: number, otherLevel: number, dominantMidi: number, repeatBlocked = false) => {
+    const tracker = createPolyOnsetTracker();
+    const on = vi.fn();
+    const off = vi.fn();
+    const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+    tracker.emitted[60] = 1;
+    tracker.framesSinceOn[60] = 7;
+    tracker.recentDip[60] = 3;
+    stepPolyOnsetTracker(tracker, stubLevels([[60, level], [64, otherLevel]]), thresholds, config,
+      on, off, 0, { attackMidi: 60, clearAttackMidi: 60, dominantMidi, peakDb: -55, repeatBlocked });
+    return { on, off };
+  };
+
+  it('sends the verified peak and clear flag for an isolated repeat', () => {
+    const { on, off } = run(0.71, 0, 60);
+    expect(off).toHaveBeenCalledWith(60);
+    expect(on).toHaveBeenCalledWith(60, -55, true);
+  });
+
+  it.each([
+    [0.71, 0.65, 60, false], [0.71, 0.8, 60, false], [0.71, 0, 64, false],
+    [0.69, 0, 60, false], [0.71, 0, 60, true],
+  ])('rejects an ambiguous, too weak, or blocked repeat', (level, otherLevel, dominantMidi, blocked) => {
+    const { on, off } = run(level, otherLevel, dominantMidi, blocked);
+    expect(on.mock.calls.every((call) => call[0] !== 60)).toBe(true);
+    expect(off.mock.calls.every((call) => call[0] !== 60)).toBe(true);
+  });
+});
