@@ -1,5 +1,5 @@
 // Reproduces the 160 BPM, 50-pattern synthetic piano benchmark.
-// Usage: node scripts/benchmark-voice-input.mjs [detector-bundle.js]
+// Usage: node scripts/benchmark-voice-input.mjs [detector-bundle.js] [--gate] [--stress]
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -9,7 +9,10 @@ import { parseWeights, createResampler } from '../ios/Jazzify/Resources/pitchple
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const resources = resolve(root, 'ios/Jazzify/Resources');
 const engine = resolve(resources, 'pitchplease/engine');
-const bundle = resolve(process.argv[2] ?? `${engine}/enhanced-detector.js`);
+const args = process.argv.slice(2);
+const gate = args.includes('--gate');
+const stress = args.includes('--stress');
+const bundle = resolve(args.find((arg) => !arg.startsWith('--')) ?? `${engine}/enhanced-detector.js`);
 const api = await import(pathToFileURL(bundle).href);
 const bank = readFileSync(resolve(resources, 'FuchsMoehrFeltPianoLite.sf2'));
 const model = readFileSync(resolve(resources, 'pitchplease/models/piano.bin'));
@@ -42,12 +45,12 @@ const hold = [
   [60,60,62,62,64,64,65,65,67,67,69,69,71,71,72,72],
 ];
 
-function render(notes, [db, lowPass, snr, sustain, initialSeed = 12345], isHold) {
+function render(notes, [db, lowPass, snr, sustain, initialSeed = 12345], isHold, sampleLength = 8500) {
   const data = bank.indexOf('smpl') + 8;
   const headers = bank.lastIndexOf('shdr') + 8;
   const step = 4500;
-  const signal = new Float32Array(48000 + step * notes.length);
-  const sample = new Float32Array(8500);
+  const signal = new Float32Array(Math.max(48000 + step * notes.length, 48000 + sampleLength));
+  const sample = new Float32Array(sampleLength);
   for (const [k, midi] of notes.entries()) {
     const key = Math.round(midi / 3) * 3;
     const header = headers + 46 * ((key - 21) / 3);
@@ -90,27 +93,83 @@ function render(notes, [db, lowPass, snr, sustain, initialSeed = 12345], isHold)
   return signal;
 }
 
-const groups = [
+function filteredNoise(length, amplitude, initialSeed) {
+  const result = new Float32Array(length);
+  let state = 0;
+  let seed = initialSeed;
+  for (let i = 0; i < length; i++) {
+    seed = (seed * 16807) % 2147483647;
+    state += 0.045 * (seed / 1073741823.5 - 1 - state);
+    result[i] = amplitude * (state + 0.12 * Math.sin(2 * Math.PI * 83 * i / 48000));
+  }
+  return result;
+}
+
+function resample(signal, fromRate, toRate) {
+  const result = new Float32Array(Math.round(signal.length * toRate / fromRate));
+  for (let i = 0; i < result.length; i++) {
+    const position = i * fromRate / toRate;
+    const index = Math.floor(position);
+    const fraction = position - index;
+    result[i] = signal[index] * (1 - fraction) + signal[Math.min(index + 1, signal.length - 1)] * fraction;
+  }
+  return result;
+}
+
+const stressNotes = [
+  [45,48,52,55,54,50,47,43,46,49,53,56,52,48,45,41],
+  [77,79,82,80,83,85,81,78,75,77,80,82,84,81,78,74],
+  [57,57,64,57,62,62,69,62,66,65,66,65,73,73,70,68],
+];
+const groups = stress ? [] : [
   ['normal', normal, [[-62,0.06,10,3200],[-65,0.04,6,4000],[-55,0.1,10,3200]], false],
   ['hold', hold, [[-59,0.08,9,3500,9321],[-63,0.055,7,3700,333]], true],
 ];
+if (stress) {
+  const noise = filteredNoise(120000, 0.00035, 24731);
+  for (let tap = 0; tap < 6; tap++) for (let j = 0; j < 240; j++) {
+    noise[26000 + tap * 9000 + j] += 0.002 * Math.exp(-j / 45) * Math.sin(j * 1.73);
+  }
+  const signals = stressNotes.map((notes, id) => {
+    const signal = render(notes, [-66,0.035,8,3800,8147 + id], true);
+    const addedNoise = filteredNoise(signal.length, 0.00011, 5003 + id);
+    for (let i = 0; i < signal.length; i++) signal[i] += addedNoise[i];
+    return [notes, signal];
+  });
+  const single = render([60], [-57,0.08,10,40000,6421], true, 48000);
+  for (let i = 0; i < single.length; i++) single[i] += noise[i];
+  signals.push([[], noise], [[60], single]);
+  for (const [mode, convert] of [['48k', (signal) => signal],
+    ['44.1k-roundtrip', (signal) => resample(resample(signal, 48000, 44100), 44100, 48000)]]) {
+    groups.push([`stress-${mode}`, signals.map(([notes]) => notes), [[mode]], false, signals.map(([, signal]) => convert(signal))]);
+  }
+}
 const overall = { total: 0, ok: 0, extra: 0, withDetail: 0 };
+const gateOverall = { total: 0, ok: 0, extra: 0 };
+if (gate) console.log('Gate approximation: iOS speaker, sensitivity 3, output 0.7, held peak below threshold; not a real-device measurement.');
 console.log(`Bundle: ${bundle}\nSynthetic piano samples; 160 BPM; sensitivity 3\nMatch window: -0.27 to +0.95 sixteenth notes (-25.3125 to +89.0625 ms), end exclusive\nRows: group parameters pattern matched withDetail extra [misses/extras]; withDetail counts matched onsets with a defined callback detail`);
-for (const [name, sets, cases, isHold] of groups) {
+for (const [name, sets, cases, isHold, signals] of groups) {
   const summary = { total: 0, ok: 0, extra: 0, withDetail: 0 };
+  const gateSummary = { total: 0, ok: 0, extra: 0 };
   for (const params of cases) for (const [id, notes] of sets.entries()) {
-    const signal = render(notes, params, isHold);
+    const signal = signals ? signals[id] : render(notes, params, isHold);
     const detector = api.createEnhancedPitchPleaseDetector(parsed, { wasmModule, createResampler, initialSensitivity: 3 });
     const tracker = api.createPolyOnsetTracker();
     const { thresholds, config } = api.scalePolyOnsetForSensitivity(3);
     const levels = new Float32Array(128);
     const onsets = [];
+    const gatedOnsets = [];
     for (let i = 0; i < signal.length; i += 480) {
       for (const frame of detector.push(signal.subarray(i, i + 480))) {
         const time = (frame.t - 0.5) / 0.09375;
         api.fillLevelsFromPitchPleaseProbs(levels, frame.probs);
         api.stepPolyOnsetTracker(tracker, levels, thresholds, config,
-          (midi, detail) => onsets.push([time, midi, detail]), () => {}, 0, frame);
+          (midi, detail, clearAttack) => {
+            onsets.push([time, midi, detail]);
+            if (gate && Number.isFinite(detail) && detail <= 0 && detail >= (clearAttack ? -62.6 : -51.6)) {
+              gatedOnsets.push([time, midi]);
+            }
+          }, () => {}, 0, frame);
       }
     }
     let good = 0;
@@ -129,8 +188,23 @@ for (const [name, sets, cases, isHold] of groups) {
     summary.ok += good;
     summary.withDetail += withDetail;
     summary.extra += onsets.length;
+    if (gate) {
+      let gatedGood = 0;
+      for (const [k, midi] of notes.entries()) {
+        const index = gatedOnsets.findIndex(([time, found]) => midi === found && time >= k - 0.27 && time < k + 0.95);
+        if (index >= 0) { gatedOnsets.splice(index, 1); gatedGood++; }
+      }
+      gateSummary.total += notes.length;
+      gateSummary.ok += gatedGood;
+      gateSummary.extra += gatedOnsets.length;
+    }
   }
   for (const key of Object.keys(overall)) overall[key] += summary[key];
   console.log(`${name} summary: ${JSON.stringify(summary)}`);
+  if (gate) {
+    for (const key of Object.keys(gateOverall)) gateOverall[key] += gateSummary[key];
+    console.log(`${name} gate summary: ${JSON.stringify(gateSummary)}`);
+  }
 }
 console.log(`overall: ${JSON.stringify(overall)}`);
+if (gate) console.log(`gate overall: ${JSON.stringify(gateOverall)}`);
