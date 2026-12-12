@@ -141,7 +141,9 @@ if (stress) {
   signals.push([[], noise], [[60], single]);
   for (const [mode, convert] of [['48k', (signal) => signal],
     ['44.1k-roundtrip', (signal) => resample(resample(signal, 48000, 44100), 44100, 48000)]]) {
-    groups.push([`stress-${mode}`, signals.map(([notes]) => notes), [[mode]], false, signals.map(([, signal]) => convert(signal))]);
+    for (const [label, cases] of [['stress', signals.slice(0, 3)], ['negative', signals.slice(3)]]) {
+      groups.push([`${label}-${mode}`, cases.map(([notes]) => notes), [[mode]], false, cases.map(([, signal]) => convert(signal))]);
+    }
   }
 }
 const overall = { total: 0, ok: 0, extra: 0, withDetail: 0 };
