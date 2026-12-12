@@ -1,5 +1,5 @@
 // Reproduces the 160 BPM, 50-pattern synthetic piano benchmark.
-// Usage: node scripts/benchmark-voice-input.mjs [detector-bundle.js] [--gate] [--stress]
+// Usage: node scripts/benchmark-voice-input.mjs [detector-bundle.js] [--gate] [--stress|--transfer]
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -12,6 +12,8 @@ const engine = resolve(resources, 'pitchplease/engine');
 const args = process.argv.slice(2);
 const gate = args.includes('--gate');
 const stress = args.includes('--stress');
+const transfer = args.includes('--transfer');
+if (stress && transfer) throw new Error('--stress and --transfer cannot be combined');
 const bundle = resolve(args.find((arg) => !arg.startsWith('--')) ?? `${engine}/enhanced-detector.js`);
 const api = await import(pathToFileURL(bundle).href);
 const bank = readFileSync(resolve(resources, 'FuchsMoehrFeltPianoLite.sf2'));
@@ -45,7 +47,7 @@ const hold = [
   [60,60,62,62,64,64,65,65,67,67,69,69,71,71,72,72],
 ];
 
-function render(notes, [db, lowPass, snr, sustain, initialSeed = 12345], isHold, sampleLength = 8500) {
+function render(notes, [db, lowPass, snr, sustain, initialSeed = 12345], isHold, sampleLength = 8500, reflection = [0.19, -0.14, 0.10]) {
   const data = bank.indexOf('smpl') + 8;
   const headers = bank.lastIndexOf('shdr') + 8;
   const step = 4500;
@@ -87,7 +89,7 @@ function render(notes, [db, lowPass, snr, sustain, initialSeed = 12345], isHold,
   }
   if (isHold) {
     for (let i = signal.length - 1; i >= 2200; i--) {
-      signal[i] += 0.19 * signal[i - 841] - 0.14 * signal[i - 1673] + 0.10 * signal[i - 2134];
+      signal[i] += reflection[0] * signal[i - 841] + reflection[1] * signal[i - 1673] + reflection[2] * signal[i - 2134];
     }
   }
   return signal;
@@ -121,7 +123,10 @@ const stressNotes = [
   [77,79,82,80,83,85,81,78,75,77,80,82,84,81,78,74],
   [57,57,64,57,62,62,69,62,66,65,66,65,73,73,70,68],
 ];
-const groups = stress ? [] : [
+const groups = stress ? [] : transfer ? [
+  ['transfer-normal', normal.map((notes) => notes.map((note) => note + 2)), [[-64,0.05,8,3600,24681]], false],
+  ['transfer-hold', hold.map((notes) => notes.map((note) => note - 3)), [[-62,0.06,8,3700,13579]], true],
+] : [
   ['normal', normal, [[-62,0.06,10,3200],[-65,0.04,6,4000],[-55,0.1,10,3200]], false],
   ['hold', hold, [[-59,0.08,9,3500,9321],[-63,0.055,7,3700,333]], true],
 ];
@@ -154,7 +159,9 @@ for (const [name, sets, cases, isHold, signals] of groups) {
   const summary = { total: 0, ok: 0, extra: 0, withDetail: 0 };
   const gateSummary = { total: 0, ok: 0, extra: 0 };
   for (const params of cases) for (const [id, notes] of sets.entries()) {
-    const signal = signals ? signals[id] : render(notes, params, isHold);
+    const signal = signals ? signals[id] : transfer
+      ? render(notes, [...params.slice(0, 4), params[4] + id * 137], isHold, 8500, [0.15, -0.11, 0.08])
+      : render(notes, params, isHold);
     const detector = api.createEnhancedPitchPleaseDetector(parsed, { wasmModule, createResampler, initialSensitivity: 3 });
     const tracker = api.createPolyOnsetTracker();
     const { thresholds, config } = api.scalePolyOnsetForSensitivity(3);
