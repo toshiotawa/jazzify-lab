@@ -394,7 +394,8 @@ final class PitchPleaseVoiceEngine: NSObject {
             lastError = body["message"] as? String
         case "on":
             guard let midi = (body["midi"] as? NSNumber)?.intValue, midi >= 0, midi <= 127 else { return }
-            guard VoiceSpeakerBleedCoordinator.shared.shouldAllowNoteOn() else { return }
+            let attackDb = (body["verifiedAttackDb"] as? NSNumber)?.doubleValue
+            guard VoiceSpeakerBleedCoordinator.shared.shouldAllowNoteOn(verifiedAttackDb: attackDb) else { return }
             detectedNoteName = body["name"] as? String
             notify(status: 0x90, note: UInt8(midi), velocity: 64)
         case "off":
@@ -417,9 +418,8 @@ final class PitchPleaseVoiceEngine: NSObject {
 
     private func pushPitchThresholdsToWebView() {
         guard let webView else { return }
-        let thresholds = PolyPitchPleaseSensitivity.thresholds(for: configuredMicSensitivity)
         let script = """
-        window.__jazzifySetPitchSensitivity?.(\(configuredMicSensitivity),\(thresholds.on),\(thresholds.off),\(thresholds.strong),\(thresholds.slowConfirmFrames));
+        window.__jazzifySetPitchSensitivity?.(\(configuredMicSensitivity));
         """
         webView.evaluateJavaScript(script, completionHandler: nil)
     }

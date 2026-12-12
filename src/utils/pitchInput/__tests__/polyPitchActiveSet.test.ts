@@ -409,3 +409,70 @@ describe('stepPolyOnsetTracker', () => {
     expect(on.mock.calls.filter((call) => call[0] === midi).length).toBeGreaterThanOrEqual(2);
   });
 });
+
+describe('PitchPlease acoustic evidence', () => {
+  const setup = () => {
+    const tracker = createPolyOnsetTracker();
+    const events: number[] = [];
+    const verified: (number | undefined)[] = [];
+    const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+    const push = (level: number, attackMidi = -1, peakDb = -50, octave = 0, mask = 0) => {
+      stepPolyOnsetTracker(tracker, stubLevels([[60, level], [72, octave]]), thresholds, config,
+        (note, db) => { events.push(note); verified.push(db); },
+        (note) => { events.push(-note); }, mask, { attackMidi, peakDb });
+    };
+    return { push, events, verified };
+  };
+
+  it('pairs each repeat with an off and needs both the dip and a new matching attack', () => {
+    const { push, events, verified } = setup();
+    push(0.98, 60);
+    for (let i = 0; i < 6; i += 1) push(0.95);
+    push(0.97, 60);
+    push(0.4);
+    push(0.99, 62);
+    expect(events).toEqual([60]);
+    push(0.91, 60.33, -52);
+    push(0.98, 60);
+    expect(events).toEqual([60, -60, 60]);
+    expect(verified).toEqual([-50, -52]);
+  });
+
+  it('does not interpret a probability dip on a held expected note as a new strike', () => {
+    const { push, events } = setup();
+    for (const p of [0.99, 0.95, 0.9, 0.18, 0.94, 0.95, 0.95, 0.96]) push(p, -1, -40, 0, 1);
+    expect(events).toEqual([60]);
+  });
+
+  it('rejects near-silence, invalid output and persistent subthreshold estimates', () => {
+    const { push, events } = setup();
+    for (let i = 0; i < 8; i += 1) {
+      push(1, 60, -84);
+      push(Number.NaN, 60);
+      push(0.55, 60);
+      push(0.54, 60);
+    }
+    expect(events).toEqual([]);
+    push(0.72, 60);
+    expect(events).toEqual([60]);
+  });
+
+  it('rejects transient fan hum and a subharmonic that outlasts its source', () => {
+    const { push, events } = setup();
+    for (const level of [0.7, 0.95, 0.85, 0.74, 0]) push(level, -1, -64);
+    expect(events).toEqual([]);
+    push(0.65, 72, -38, 0.98);
+    push(0.69, 72, -38, 0.93);
+    push(0.74, 72, -38, 0.72);
+    push(0, -1, -42, 0.61);
+    expect(events).toEqual([72]);
+  });
+
+  it('waits out short harmonic peaks but permits a persistent octave chord', () => {
+    const { push, events } = setup();
+    for (const octave of [0.92, 0.83, 0.75, 0, 0]) push(0.98, 60, -40, octave);
+    expect(events).toEqual([60]);
+    for (let i = 0; i < 4; i += 1) push(0.98, 72, -40, 0.95);
+    expect(events).toEqual([60, 72]);
+  });
+});

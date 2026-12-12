@@ -145,18 +145,6 @@ var MAX_WINDOW_FRAMES = 26;
 var DECAY_DB_PER_FRAME = 0.75;
 var PROM_WARMUP_FRAMES = 171;
 var PROM_COLD_START_BINS = 45;
-var isRecord = (value) => typeof value === "object" && value !== null;
-var isFloat32ArrayRecord = (value) => {
-  if (!isRecord(value)) return false;
-  for (const key of Object.keys(value)) {
-    if (!(value[key] instanceof Float32Array)) return false;
-  }
-  return Object.keys(value).length > 0;
-};
-var isPitchPleaseParsedWeights = (value) => {
-  if (!isRecord(value) || !("tensors" in value)) return false;
-  return isFloat32ArrayRecord(value.tensors);
-};
 var normalizePitchSensitivity = (level) => {
   if (!Number.isFinite(level)) return 3;
   return Math.max(1, Math.min(5, Math.round(level)));
@@ -345,6 +333,9 @@ var createEnhancedPitchPleaseDetector = (weights, opts) => {
   let nextE = HOP;
   let nIn48 = 0;
   let last = null;
+  const hopDb = new Float64Array(8);
+  let peakBin = 0;
+  let outputProminence = 0;
   const lpMin = new Float64Array(RING);
   const lpMax = new Float64Array(RING);
   const lpProm = new Float64Array(RING);
@@ -553,13 +544,16 @@ var createEnhancedPitchPleaseDetector = (weights, opts) => {
     }
     return s * 2112;
   };
-  const addRow = (f, lpRow) => {
+  const addRow = (f, lpRow, outputRow) => {
     let mn = Infinity;
     let mx = -Infinity;
     for (let i = 0; i < N_BINS; i += 1) {
       const v = lpRow[i];
       if (v < mn) mn = v;
-      if (v > mx) mx = v;
+      if (v > mx) {
+        mx = v;
+        if (outputRow) peakBin = i;
+      }
     }
     const rs = (f % RING + RING) % RING;
     lpMin[rs] = mn;
@@ -658,7 +652,7 @@ var createEnhancedPitchPleaseDetector = (weights, opts) => {
     if (Fp >= start) {
       for (let f = start; f <= Fp; f += 1) {
         column(E, f, lp);
-        addRow(f, lp);
+        addRow(f, lp, f === Fp - L);
       }
       last = Fp;
     }
@@ -683,6 +677,7 @@ var createEnhancedPitchPleaseDetector = (weights, opts) => {
       if (lpProm[ringSlot] > recentProm) recentProm = lpProm[ringSlot];
     }
     envMax = Math.max(localMx, envMax - DECAY_DB_PER_FRAME);
+    outputProminence = recentProm;
     const tGate = clamp01((recentProm - gateLowPromDb) / (gateHighPromDb - gateLowPromDb));
     const g = smoothstep01(tGate);
     const aRaw = envMax > mn ? bnMul / (envMax - mn) : 0;
@@ -714,11 +709,25 @@ var createEnhancedPitchPleaseDetector = (weights, opts) => {
       const e = nextE;
       nextE += HOP * HOPF;
       const F = Math.floor(e / HOP) + 171;
+      let power = 0;
+      for (let j = WIN + e - HOP - zb; j < WIN + e - zb; j += 1) {
+        power += z[j] * z[j];
+      }
+      const h = e / HOP;
+      hopDb[h & 7] = 10 * Math.log10(Math.max(1e-12, power / HOP));
+      const peakDb = Math.max(hopDb[h & 7], hopDb[h - 1 & 7], hopDb[h - 2 & 7]);
+      const floorDb = Math.min(
+        hopDb[h - 3 & 7],
+        hopDb[h - 4 & 7],
+        hopDb[h - 5 & 7],
+        hopDb[h - 6 & 7]
+      );
       const { frame, probs } = call(F);
       const t = (frame * HOP - WIN) / SR;
       if (t < 0) continue;
       const emit = emitOverride ?? Math.ceil(((e - 1) / SR + RESAMPLER_DELAY) * SR_IN / QUANTUM - 1e-9) * QUANTUM / SR_IN;
-      out.push({ t, emit, probs });
+      const attackMidi = h >= 7 && peakDb - floorDb >= 6 && outputProminence >= 20 ? 21 + peakBin / 3 : -1;
+      out.push({ t, emit, probs, peakDb, attackMidi });
     }
     return out;
   };
@@ -783,9 +792,249 @@ var wrapPitchDetectorWithCochlear = (inner, inputRate, initialSensitivity) => {
     }
   };
 };
+
+// src/utils/pitchInput/polyPitchActiveSet.ts
+var MIDI_PIANO_MIN = 21;
+var MIDI_PIANO_MAX = 108;
+var POLY_MIDI_COUNT = 128;
+var PITCH_PLEASE_PIANO_THRESHOLDS = Object.freeze({ on: 0.6, off: 0.36 });
+var DEFAULT_POLY_ONSET_CONFIG = Object.freeze({
+  strongLevel: 0.9,
+  fastConfirmFrames: 1,
+  slowConfirmFrames: 2,
+  releaseFrames: 5,
+  neighborYoungFrames: 2,
+  expectedOnLevel: 0.45,
+  retriggerMinFrames: 3
+});
+var clampThreshold = (value, min, max) => Math.max(min, Math.min(max, value));
+var POLY_SENSITIVITY_RECOMMENDED = 3;
+var POLY_SENSITIVITY_MAX = 5;
+var POLY_SENSITIVITY_PERMISSIVE_ON = 0.43152;
+var POLY_SENSITIVITY_PERMISSIVE_OFF = 0.24984;
+var POLY_SENSITIVITY_PERMISSIVE_EXPECTED = 0.3204;
+var POLY_SENSITIVITY_PERMISSIVE_STRONG = 0.69264;
+var HARMONIC_GHOST_FUNDAMENTAL_MAX_MIDI = 55;
+var HARMONIC_GHOST_FUNDAMENTAL_LEVEL = 0.75;
+var HARMONIC_GHOST_HIGH_MIDI = 76;
+var HARMONIC_GHOST_SEMITONE_SPAN = 36;
+var HARMONIC_GHOST_HIGH_MAX_LEVEL = 0.78;
+var smoothstep012 = (t) => {
+  const clamped = Math.max(0, Math.min(1, t));
+  return clamped * clamped * (3 - 2 * clamped);
+};
+var scalePolyOnsetForSensitivity = (sensitivity, baseThresholds = PITCH_PLEASE_PIANO_THRESHOLDS, baseConfig = DEFAULT_POLY_ONSET_CONFIG) => {
+  const safeSensitivity = Number.isFinite(sensitivity) ? sensitivity : POLY_SENSITIVITY_RECOMMENDED;
+  const level = Math.max(1, Math.min(POLY_SENSITIVITY_MAX, Math.round(safeSensitivity)));
+  let on;
+  let off;
+  let expectedOnLevel;
+  let strongLevel;
+  if (level <= POLY_SENSITIVITY_RECOMMENDED) {
+    const delta = (level - POLY_SENSITIVITY_RECOMMENDED) * 2;
+    on = clampThreshold(baseThresholds.on - delta * 0.05, 0.2, 0.95);
+    off = clampThreshold(baseThresholds.off - delta * 0.032, 0.1, on - 0.01);
+    expectedOnLevel = clampThreshold(
+      baseConfig.expectedOnLevel - delta * 0.034,
+      off + 0.01,
+      on - 0.01
+    );
+    strongLevel = baseConfig.strongLevel;
+  } else {
+    const eased = smoothstep012(
+      (level - POLY_SENSITIVITY_RECOMMENDED) / (POLY_SENSITIVITY_MAX - POLY_SENSITIVITY_RECOMMENDED)
+    );
+    on = clampThreshold(
+      baseThresholds.on + eased * (POLY_SENSITIVITY_PERMISSIVE_ON - baseThresholds.on),
+      0.28,
+      0.95
+    );
+    off = clampThreshold(
+      baseThresholds.off + eased * (POLY_SENSITIVITY_PERMISSIVE_OFF - baseThresholds.off),
+      0.15,
+      on - 0.01
+    );
+    expectedOnLevel = clampThreshold(
+      baseConfig.expectedOnLevel + eased * (POLY_SENSITIVITY_PERMISSIVE_EXPECTED - baseConfig.expectedOnLevel),
+      off + 0.01,
+      on - 0.01
+    );
+    strongLevel = clampThreshold(
+      baseConfig.strongLevel + eased * (POLY_SENSITIVITY_PERMISSIVE_STRONG - baseConfig.strongLevel),
+      expectedOnLevel + 0.01,
+      0.95
+    );
+  }
+  return {
+    thresholds: { on, off },
+    config: {
+      ...baseConfig,
+      expectedOnLevel,
+      strongLevel,
+      slowConfirmFrames: baseConfig.slowConfirmFrames
+    }
+  };
+};
+var isExpectedPitchClass = (midi, expectedPitchClassMask) => {
+  if (expectedPitchClassMask === 0 || midi < MIDI_PIANO_MIN || midi > MIDI_PIANO_MAX) {
+    return false;
+  }
+  const pitchClass = (midi % 12 + 12) % 12;
+  return (expectedPitchClassMask & 1 << pitchClass) !== 0;
+};
+var HARMONIC_GHOST_FUNDAMENTAL_ONSET_MAX_FRAMES = 2;
+var harmonicGhostSuppressesOnset = (midi, level, levels, tracker, expectedPitchClassMask, onThreshold) => {
+  const fundamentalLevelGate = Math.max(HARMONIC_GHOST_FUNDAMENTAL_LEVEL, onThreshold);
+  if (isExpectedPitchClass(midi, expectedPitchClassMask)) {
+    return false;
+  }
+  if (midi < HARMONIC_GHOST_HIGH_MIDI || level >= HARMONIC_GHOST_HIGH_MAX_LEVEL) {
+    return false;
+  }
+  for (let fundamental = MIDI_PIANO_MIN; fundamental <= HARMONIC_GHOST_FUNDAMENTAL_MAX_MIDI; fundamental += 1) {
+    if (levels[fundamental] < fundamentalLevelGate) continue;
+    const lowOnsetFresh = tracker.emitted[fundamental] !== 1 || tracker.framesSinceOn[fundamental] <= HARMONIC_GHOST_FUNDAMENTAL_ONSET_MAX_FRAMES;
+    if (!lowOnsetFresh) continue;
+    if (midi - fundamental < HARMONIC_GHOST_SEMITONE_SPAN) continue;
+    return true;
+  }
+  return false;
+};
+var createPolyMidiMask = () => new Uint8Array(POLY_MIDI_COUNT);
+var fillLevelsFromPitchPleaseProbs = (levelOut, probs) => {
+  levelOut.fill(0);
+  if (!probs) return;
+  const count = Math.min(probs.length, MIDI_PIANO_MAX - MIDI_PIANO_MIN + 1);
+  for (let i = 0; i < count; i += 1) {
+    levelOut[MIDI_PIANO_MIN + i] = probs[i];
+  }
+};
+var createPolyOnsetTracker = () => ({
+  emitted: createPolyMidiMask(),
+  confirmFrames: new Int32Array(POLY_MIDI_COUNT),
+  releaseFrames: new Int32Array(POLY_MIDI_COUNT),
+  framesSinceOn: new Int32Array(POLY_MIDI_COUNT),
+  dipped: createPolyMidiMask(),
+  recentDip: createPolyMidiMask(),
+  harmonicCandidate: createPolyMidiMask()
+});
+var neighborSuppressesOnset = (midi, level, levels, thresholds, tracker, config) => {
+  for (let delta = -1; delta <= 1; delta += 2) {
+    const neighbor = midi + delta;
+    if (neighbor < MIDI_PIANO_MIN || neighbor > MIDI_PIANO_MAX) continue;
+    const neighborLevel = levels[neighbor];
+    if (neighborLevel < thresholds.on) continue;
+    const neighborStronger = delta < 0 ? neighborLevel >= level : neighborLevel > level;
+    if (!neighborStronger) continue;
+    const neighborEstablished = tracker.emitted[neighbor] === 1 && tracker.framesSinceOn[neighbor] > config.neighborYoungFrames;
+    if (neighborEstablished) continue;
+    return true;
+  }
+  return false;
+};
+var competingHarmonic = (midi, level, levels) => {
+  const lowerGate = Math.max(0.75, level - 0.12);
+  const upperGate = Math.max(0.78, level + 0.12);
+  return levels[midi - 12] >= lowerGate || levels[midi - 19] >= lowerGate || levels[midi + 12] >= upperGate || levels[midi + 19] >= upperGate;
+};
+var emitOnset = (onNoteOn, midi, verifiedAttackDb) => {
+  if (verifiedAttackDb === void 0) onNoteOn(midi);
+  else onNoteOn(midi, verifiedAttackDb);
+};
+var stepPolyOnsetTracker = (tracker, levels, thresholds, config, onNoteOn, onNoteOff, expectedPitchClassMask = 0, evidence) => {
+  const audible = (evidence?.peakDb ?? 0) >= -76;
+  const attackMidi = evidence?.attackMidi ?? -1;
+  for (let midi = MIDI_PIANO_MIN; midi <= MIDI_PIANO_MAX; midi += 1) {
+    if (tracker.emitted[midi] === 1) {
+      tracker.framesSinceOn[midi] += 1;
+    }
+  }
+  for (let midi = MIDI_PIANO_MIN; midi <= MIDI_PIANO_MAX; midi += 1) {
+    const level = audible && Number.isFinite(levels[midi]) ? levels[midi] : 0;
+    const attacked = Math.abs(attackMidi - midi) <= 0.7;
+    const expected = isExpectedPitchClass(midi, expectedPitchClassMask);
+    if (tracker.emitted[midi] !== 1) {
+      const onThreshold = expected ? config.expectedOnLevel : thresholds.on;
+      const marginal = attacked && level >= onThreshold - 0.1 && level >= 0.5;
+      if (level < onThreshold && !marginal) {
+        tracker.confirmFrames[midi] = 0;
+        continue;
+      }
+      if (neighborSuppressesOnset(midi, level, levels, thresholds, tracker, config)) {
+        tracker.confirmFrames[midi] = 0;
+        continue;
+      }
+      if (harmonicGhostSuppressesOnset(
+        midi,
+        level,
+        levels,
+        tracker,
+        expectedPitchClassMask,
+        thresholds.on
+      )) {
+        tracker.confirmFrames[midi] = 0;
+        continue;
+      }
+      if (level < onThreshold) {
+        tracker.harmonicCandidate[midi] = 0;
+        tracker.confirmFrames[midi] = 1;
+        continue;
+      }
+      if (tracker.confirmFrames[midi] === 0) tracker.harmonicCandidate[midi] = 0;
+      if (competingHarmonic(midi, level, levels)) tracker.harmonicCandidate[midi] = 1;
+      tracker.confirmFrames[midi] += 1;
+      let required = level >= config.strongLevel ? config.fastConfirmFrames : config.slowConfirmFrames;
+      if (tracker.harmonicCandidate[midi] === 1) required = Math.max(required, 4);
+      if ((evidence?.peakDb ?? 0) < -60 && attackMidi < 0) required = Math.max(required, 5);
+      if (tracker.confirmFrames[midi] < required) continue;
+      tracker.emitted[midi] = 1;
+      tracker.confirmFrames[midi] = 0;
+      tracker.releaseFrames[midi] = 0;
+      tracker.framesSinceOn[midi] = 0;
+      tracker.dipped[midi] = 0;
+      tracker.recentDip[midi] = 0;
+      emitOnset(onNoteOn, midi, attacked && level >= 0.75 ? evidence?.peakDb : void 0);
+      continue;
+    }
+    if (expected && tracker.framesSinceOn[midi] >= config.retriggerMinFrames && level < thresholds.off) {
+      tracker.dipped[midi] = 1;
+    }
+    if (level < 0.65) tracker.recentDip[midi] = 5;
+    else if (tracker.recentDip[midi] > 0) tracker.recentDip[midi] -= 1;
+    const repeatAttack = attacked && tracker.framesSinceOn[midi] >= 6 && tracker.recentDip[midi] > 0 && level >= Math.max(0.85, thresholds.on) && !competingHarmonic(midi, level, levels);
+    const expectedRepeat = expected && tracker.dipped[midi] === 1 && level >= config.strongLevel && (evidence?.attackMidi === void 0 || attacked && tracker.framesSinceOn[midi] >= 6);
+    if (repeatAttack || expectedRepeat) {
+      tracker.recentDip[midi] = 0;
+      tracker.emitted[midi] = 0;
+      tracker.releaseFrames[midi] = 0;
+      tracker.confirmFrames[midi] = 0;
+      tracker.framesSinceOn[midi] = 0;
+      tracker.dipped[midi] = 0;
+      onNoteOff(midi);
+      tracker.emitted[midi] = 1;
+      tracker.framesSinceOn[midi] = 0;
+      emitOnset(onNoteOn, midi, attacked && level >= 0.75 ? evidence?.peakDb : void 0);
+      continue;
+    }
+    if (level >= thresholds.off) {
+      tracker.releaseFrames[midi] = 0;
+      continue;
+    }
+    tracker.releaseFrames[midi] += 1;
+    if (tracker.releaseFrames[midi] < config.releaseFrames) continue;
+    tracker.emitted[midi] = 0;
+    tracker.releaseFrames[midi] = 0;
+    tracker.confirmFrames[midi] = 0;
+    tracker.framesSinceOn[midi] = 0;
+    tracker.dipped[midi] = 0;
+    onNoteOff(midi);
+  }
+};
 export {
   createEnhancedPitchPleaseDetector,
-  isPitchPleaseParsedWeights,
-  normalizePitchSensitivity,
+  createPolyOnsetTracker,
+  fillLevelsFromPitchPleaseProbs,
+  scalePolyOnsetForSensitivity,
+  stepPolyOnsetTracker,
   wrapPitchDetectorWithCochlear
 };

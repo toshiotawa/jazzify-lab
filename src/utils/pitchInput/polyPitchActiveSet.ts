@@ -180,6 +180,8 @@ export interface PolyOnsetTracker {
   readonly releaseFrames: Int32Array;
   readonly framesSinceOn: Int32Array;
   readonly dipped: Uint8Array;
+  readonly recentDip: Uint8Array;
+  readonly harmonicCandidate: Uint8Array;
 }
 
 export const createPolyOnsetTracker = (): PolyOnsetTracker => ({
@@ -188,6 +190,8 @@ export const createPolyOnsetTracker = (): PolyOnsetTracker => ({
   releaseFrames: new Int32Array(POLY_MIDI_COUNT),
   framesSinceOn: new Int32Array(POLY_MIDI_COUNT),
   dipped: createPolyMidiMask(),
+  recentDip: createPolyMidiMask(),
+  harmonicCandidate: createPolyMidiMask(),
 });
 
 export const resetPolyOnsetTracker = (tracker: PolyOnsetTracker): void => {
@@ -196,6 +200,8 @@ export const resetPolyOnsetTracker = (tracker: PolyOnsetTracker): void => {
   tracker.releaseFrames.fill(0);
   tracker.framesSinceOn.fill(0);
   tracker.dipped.fill(0);
+  tracker.recentDip.fill(0);
+  tracker.harmonicCandidate.fill(0);
 };
 
 const neighborSuppressesOnset = (
@@ -206,7 +212,7 @@ const neighborSuppressesOnset = (
   tracker: PolyOnsetTracker,
   config: PolyOnsetTrackerConfig,
 ): boolean => {
-  for (const delta of [-1, 1] as const) {
+  for (let delta = -1; delta <= 1; delta += 2) {
     const neighbor = midi + delta;
     if (neighbor < MIDI_PIANO_MIN || neighbor > MIDI_PIANO_MAX) continue;
     const neighborLevel = levels[neighbor];
@@ -221,16 +227,37 @@ const neighborSuppressesOnset = (
   return false;
 };
 
+// A weaker simultaneous octave or twelfth often comes from the same attack.
+// Wait for persistence, allowing real octave chords and later independent notes.
+const competingHarmonic = (midi: number, level: number, levels: Float32Array): boolean => {
+  const lowerGate = Math.max(0.75, level - 0.12);
+  const upperGate = Math.max(0.78, level + 0.12);
+  return levels[midi - 12] >= lowerGate || levels[midi - 19] >= lowerGate
+    || levels[midi + 12] >= upperGate || levels[midi + 19] >= upperGate;
+};
+
+const emitOnset = (
+  onNoteOn: (midi: number, verifiedAttackDb?: number) => void,
+  midi: number,
+  verifiedAttackDb: number | undefined,
+): void => {
+  if (verifiedAttackDb === undefined) onNoteOn(midi);
+  else onNoteOn(midi, verifiedAttackDb);
+};
+
 /** 鍵ごとの確率レベルを打鍵・離鍵保持で note on/off にする。 */
 export const stepPolyOnsetTracker = (
   tracker: PolyOnsetTracker,
   levels: Float32Array,
   thresholds: PolyOnsetThresholds,
   config: PolyOnsetTrackerConfig,
-  onNoteOn: (midi: number) => void,
+  onNoteOn: (midi: number, verifiedAttackDb?: number) => void,
   onNoteOff: (midi: number) => void,
   expectedPitchClassMask = 0,
+  evidence?: { readonly attackMidi?: number; readonly peakDb?: number },
 ): void => {
+  const audible = (evidence?.peakDb ?? 0) >= -76;
+  const attackMidi = evidence?.attackMidi ?? -1;
   for (let midi = MIDI_PIANO_MIN; midi <= MIDI_PIANO_MAX; midi += 1) {
     if (tracker.emitted[midi] === 1) {
       tracker.framesSinceOn[midi] += 1;
@@ -238,12 +265,17 @@ export const stepPolyOnsetTracker = (
   }
 
   for (let midi = MIDI_PIANO_MIN; midi <= MIDI_PIANO_MAX; midi += 1) {
-    const level = levels[midi];
+    const level = audible && Number.isFinite(levels[midi])
+      ? levels[midi] : 0;
+    const attacked = Math.abs(attackMidi - midi) <= 0.7;
     const expected = isExpectedPitchClass(midi, expectedPitchClassMask);
 
     if (tracker.emitted[midi] !== 1) {
       const onThreshold = expected ? config.expectedOnLevel : thresholds.on;
-      if (level < onThreshold) {
+      // A corroborated attack can bridge one marginal frame. Still require
+      // a full-threshold observation before starting a new note.
+      const marginal = attacked && level >= onThreshold - 0.1 && level >= 0.5;
+      if (level < onThreshold && !marginal) {
         tracker.confirmFrames[midi] = 0;
         continue;
       }
@@ -262,17 +294,28 @@ export const stepPolyOnsetTracker = (
         tracker.confirmFrames[midi] = 0;
         continue;
       }
+      if (level < onThreshold) {
+        tracker.harmonicCandidate[midi] = 0;
+        tracker.confirmFrames[midi] = 1;
+        continue;
+      }
+      // Keep the harmonic check for the whole candidate, even if the
+      // fundamental fades a frame before its overtone.
+      if (tracker.confirmFrames[midi] === 0) tracker.harmonicCandidate[midi] = 0;
+      if (competingHarmonic(midi, level, levels)) tracker.harmonicCandidate[midi] = 1;
       tracker.confirmFrames[midi] += 1;
-      const required = level >= config.strongLevel
-        ? config.fastConfirmFrames
-        : config.slowConfirmFrames;
+      let required = level >= config.strongLevel ? config.fastConfirmFrames : config.slowConfirmFrames;
+      if (tracker.harmonicCandidate[midi] === 1) required = Math.max(required, 4);
+      // Quiet, steady fan hum can survive a few hops at high sensitivity.
+      if ((evidence?.peakDb ?? 0) < -60 && attackMidi < 0) required = Math.max(required, 5);
       if (tracker.confirmFrames[midi] < required) continue;
       tracker.emitted[midi] = 1;
       tracker.confirmFrames[midi] = 0;
       tracker.releaseFrames[midi] = 0;
       tracker.framesSinceOn[midi] = 0;
       tracker.dipped[midi] = 0;
-      onNoteOn(midi);
+      tracker.recentDip[midi] = 0;
+      emitOnset(onNoteOn, midi, attacked && level >= 0.75 ? evidence?.peakDb : undefined);
       continue;
     }
 
@@ -283,7 +326,17 @@ export const stepPolyOnsetTracker = (
     ) {
       tracker.dipped[midi] = 1;
     }
-    if (expected && tracker.dipped[midi] === 1 && level >= config.strongLevel) {
+    // At 160 BPM a sixteenth lasts ~8 hops. A dip alone can be vibrato or
+    // model jitter. Require a matching acoustic attack for unprompted repeats.
+    if (level < 0.65) tracker.recentDip[midi] = 5;
+    else if (tracker.recentDip[midi] > 0) tracker.recentDip[midi] -= 1;
+    const repeatAttack = attacked && tracker.framesSinceOn[midi] >= 6
+      && tracker.recentDip[midi] > 0 && level >= Math.max(0.85, thresholds.on)
+      && !competingHarmonic(midi, level, levels);
+    const expectedRepeat = expected && tracker.dipped[midi] === 1 && level >= config.strongLevel
+      && (evidence?.attackMidi === undefined || (attacked && tracker.framesSinceOn[midi] >= 6));
+    if (repeatAttack || expectedRepeat) {
+      tracker.recentDip[midi] = 0;
       tracker.emitted[midi] = 0;
       tracker.releaseFrames[midi] = 0;
       tracker.confirmFrames[midi] = 0;
@@ -292,7 +345,7 @@ export const stepPolyOnsetTracker = (
       onNoteOff(midi);
       tracker.emitted[midi] = 1;
       tracker.framesSinceOn[midi] = 0;
-      onNoteOn(midi);
+      emitOnset(onNoteOn, midi, attacked && level >= 0.75 ? evidence?.peakDb : undefined);
       continue;
     }
 

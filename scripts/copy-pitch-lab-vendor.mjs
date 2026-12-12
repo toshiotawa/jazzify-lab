@@ -27,10 +27,17 @@ const versions = {
 mkdirSync(join(root, 'public/vendor'), { recursive: true });
 writeFileSync(join(root, 'public/vendor/pitch-lab-versions.json'), `${JSON.stringify(versions, null, 2)}\n`);
 
-const enhancedTs = join(root, 'src/utils/pitchInput/enhancedPitchPleaseDetector.ts');
 const enhancedIos = join(root, 'ios/Jazzify/Resources/pitchplease/engine/enhanced-detector.js');
 buildSync({
-  entryPoints: [enhancedTs],
+  stdin: {
+    resolveDir: join(root, 'src/utils/pitchInput'),
+    contents: `
+      export { createEnhancedPitchPleaseDetector, wrapPitchDetectorWithCochlear }
+        from './enhancedPitchPleaseDetector';
+      export { createPolyOnsetTracker, fillLevelsFromPitchPleaseProbs,
+        scalePolyOnsetForSensitivity, stepPolyOnsetTracker } from './polyPitchActiveSet';
+    `,
+  },
   bundle: true,
   format: 'esm',
   platform: 'browser',

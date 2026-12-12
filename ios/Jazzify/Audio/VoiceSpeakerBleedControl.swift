@@ -58,9 +58,12 @@ struct VoiceSpeakerInputGate: Sendable {
         }
     }
 
-    func allowsNoteOn(hasHeadphones: Bool, thresholdDb: Double) -> Bool {
-        if hasHeadphones { return true }
-        return peakDb >= thresholdDb
+    func allowsNoteOn(hasHeadphones: Bool, thresholdDb: Double, verifiedAttackDb: Double? = nil) -> Bool {
+        if hasHeadphones || peakDb >= thresholdDb { return true }
+        // Only the matching model hop may qualify a quiet strike. The held peak
+        // can belong to the previous sixteenth or to speaker bleed.
+        guard let db = verifiedAttackDb, db.isFinite, db <= 0 else { return false }
+        return db >= max(-58, thresholdDb - 16)
     }
 
     mutating func reset() {
@@ -170,7 +173,7 @@ final class VoiceSpeakerBleedCoordinator: @unchecked Sendable {
         lock.unlock()
     }
 
-    nonisolated func shouldAllowNoteOn() -> Bool {
+    nonisolated func shouldAllowNoteOn(verifiedAttackDb: Double?) -> Bool {
         lock.lock()
         defer { lock.unlock() }
         return gate.allowsNoteOn(
@@ -179,7 +182,8 @@ final class VoiceSpeakerBleedCoordinator: @unchecked Sendable {
                 hasHeadphones: hasHeadphones,
                 effectiveOutputLevel: effectiveOutputLevel,
                 micSensitivity: micSensitivity
-            )
+            ),
+            verifiedAttackDb: verifiedAttackDb
         )
     }
 

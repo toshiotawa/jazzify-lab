@@ -3,6 +3,15 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { AdaptiveCochlearPreprocessor } from '../adaptiveCochlearPreprocessor';
 import { createEnhancedPitchPleaseDetector } from '../enhancedPitchPleaseDetector';
+import {
+  createPolyOnsetTracker,
+  fillLevelsFromPitchPleaseProbs,
+  scalePolyOnsetForSensitivity,
+  stepPolyOnsetTracker,
+} from '../polyPitchActiveSet';
+
+const web = { createEnhancedPitchPleaseDetector, createPolyOnsetTracker,
+  fillLevelsFromPitchPleaseProbs, stepPolyOnsetTracker };
 
 const root = join(import.meta.dirname, '../../../..');
 const wasmPath = join(root, 'ios/Jazzify/Resources/pitchplease/engine/incport.wasm');
@@ -195,7 +204,88 @@ const appendPianoChord = (
   }
 };
 
+// Use the bundled mono Felt Piano recordings. Shape the decay, reduce high
+// frequencies and add seeded noise. This is not a device microphone recording.
+const renderQuietSixteenths = (notes: readonly number[]): Float32Array => {
+  const bank = readFileSync(join(root, 'ios/Jazzify/Resources/FuchsMoehrFeltPianoLite.sf2'));
+  const data = bank.indexOf('smpl') + 8;
+  const headers = bank.lastIndexOf('shdr') + 8;
+  const step = 4500; // 48000 * 60 / (160 * 4)
+  const signal = new Float32Array(48000 + step * notes.length);
+  const sample = new Float32Array(8500);
+  for (const [k, midi] of notes.entries()) {
+    const key = Math.round(midi / 3) * 3;
+    const header = headers + 46 * ((key - 21) / 3);
+    expect(bank.toString('ascii', header, header + 4)).toBe(`f${key}L`);
+    expect(bank.readUInt32LE(header + 36)).toBe(48000);
+    const start = data + bank.readUInt32LE(header + 20) * 2;
+    const ratio = 2 ** ((midi - key) / 12);
+    let filtered = 0;
+    let energy = 0;
+    for (let i = 0; i < sample.length; i += 1) {
+      const pos = i * ratio;
+      const index = Math.floor(pos);
+      const f = pos - index;
+      const a = bank.readInt16LE(start + index * 2);
+      const b = bank.readInt16LE(start + index * 2 + 2);
+      filtered += 0.1 * (a + f * (b - a) - filtered);
+      sample[i] = filtered * Math.exp(-Math.max(0, i - 3200) / 850);
+      energy += sample[i] ** 2;
+    }
+    const gain = 10 ** (-55 / 20) / Math.sqrt(energy / step);
+    for (let i = 0; i < sample.length; i += 1) signal[24000 + k * step + i] += gain * sample[i];
+  }
+  let seed = 12345;
+  for (let i = 0; i < signal.length; i += 1) {
+    seed = (seed * 16807) % 2147483647;
+    const noise = (seed / 1073741823.5 - 1) * 1.6 + 0.3 * Math.sin(2 * Math.PI * 120 * i / 48000);
+    signal[i] += 10 ** (-65 / 20) * noise;
+  }
+  return signal;
+};
+
 describe.runIf(canRun)('createEnhancedPitchPleaseDetector', () => {
+  it('160 BPM 弱音の16分音符を実モデルで追い、余分な打鍵・離鍵を出さない', async () => {
+    const vendor = await loadVendor();
+    const bundle = await import(/* @vite-ignore */ new URL('file://' + iosBundlePath).href);
+    const { config, thresholds } = scalePolyOnsetForSensitivity(3);
+    for (const notes of [
+      [60, 60, 60, 60, 62, 62, 62, 62, 67, 67, 67, 67, 69, 69, 69, 69],
+      [60, 62, 64, 65, 67, 69, 71, 72, 71, 69, 67, 65, 64, 62, 60, 59],
+    ]) {
+      const signal = renderQuietSixteenths(notes);
+      for (const chunk of [480, 240]) {
+        const api: typeof web = chunk === 480 ? web : bundle;
+        const det = api.createEnhancedPitchPleaseDetector(vendor.parsed, vendor);
+        const tracker = api.createPolyOnsetTracker();
+        const levels = new Float32Array(128);
+        const ons: number[] = [];
+        const active = new Set<number>();
+        let verified = 0;
+        for (let i = 0; i < signal.length; i += chunk) {
+          for (const frame of det.push(signal.subarray(i, i + chunk))) {
+            api.fillLevelsFromPitchPleaseProbs(levels, frame.probs);
+            api.stepPolyOnsetTracker(tracker, levels, thresholds, config,
+              (midi: number, db?: number) => {
+                expect(active.has(midi)).toBe(false);
+                const delta = frame.t - 0.5 - ons.length * 0.09375;
+                expect(delta).toBeGreaterThan(-0.026);
+                expect(delta).toBeLessThan(0.089);
+                active.add(midi);
+                ons.push(midi);
+                if (db !== undefined && db >= -56) verified += 1;
+              },
+              (midi: number) => { expect(active.delete(midi)).toBe(true); },
+              0, frame);
+          }
+        }
+        expect(ons).toEqual(notes);
+        expect(active.size).toBe(0);
+        expect(verified).toBeGreaterThanOrEqual(10);
+      }
+    }
+  }, 30000);
+
   it('部屋ノイズ＋ファンハムでは最大感度5でも誤発火しない', async () => {
     const { parsed, wasmModule, createResampler } = await loadVendor();
     const sr = 48_000;

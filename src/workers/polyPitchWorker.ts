@@ -16,6 +16,7 @@ import {
 } from '@/utils/pitchInput/polyPitchActiveSet';
 import {
   initPolyPitchWorkerEngine,
+  type PolyPitchFrame,
   type PolyPitchWorkerEngine,
 } from '@/utils/pitchInput/polyPitchPleaseWorkerEngine';
 import { PitchChunkQueue } from '@/utils/pitchInput/pitchChunkQueue';
@@ -183,7 +184,7 @@ const recordDiagFrame = (rawRmsDbfs: number): void => {
   });
 };
 
-const emitPolyNotes = (audioContextTime: number): void => {
+const emitPolyNotes = (audioContextTime: number, frame: PolyPitchFrame): void => {
   stepPolyOnsetTracker(
     tracker,
     levels,
@@ -207,6 +208,7 @@ const emitPolyNotes = (audioContextTime: number): void => {
       });
     },
     expectedPitchClassMask,
+    frame,
   );
 };
 
@@ -245,7 +247,7 @@ const processChunk = (chunk: CapturedChunk): void => {
       const frameTimeSec = typeof frame.t === 'number' && Number.isFinite(frame.t)
         ? effectiveStreamStartSec + frame.t
         : chunk.sourceEndTimeSec;
-      emitPolyNotes(frameTimeSec);
+      emitPolyNotes(frameTimeSec, frame);
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

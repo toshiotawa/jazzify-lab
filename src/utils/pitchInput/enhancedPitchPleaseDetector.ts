@@ -34,6 +34,8 @@ const PROM_COLD_START_BINS = 45;
 interface EnhancedPitchPleaseFrame {
   readonly t: number;
   readonly emit?: number;
+  readonly attackMidi?: number;
+  readonly peakDb?: number;
   readonly probs: Float32Array;
 }
 
@@ -330,6 +332,10 @@ export const createEnhancedPitchPleaseDetector = (
   let nextE = HOP;
   let nIn48 = 0;
   let last: number | null = null;
+  // Track the short RMS envelope at the model hop, independent of capture packet size.
+  const hopDb = new Float64Array(8);
+  let peakBin = 0;
+  let outputProminence = 0;
 
   const lpMin = new Float64Array(RING);
   const lpMax = new Float64Array(RING);
@@ -554,13 +560,16 @@ export const createEnhancedPitchPleaseDetector = (
     return s * 2112;
   };
 
-  const addRow = (f: number, lpRow: Float64Array): void => {
+  const addRow = (f: number, lpRow: Float64Array, outputRow: boolean): void => {
     let mn = Infinity;
     let mx = -Infinity;
     for (let i = 0; i < N_BINS; i += 1) {
       const v = lpRow[i];
       if (v < mn) mn = v;
-      if (v > mx) mx = v;
+      if (v > mx) {
+        mx = v;
+        if (outputRow) peakBin = i;
+      }
     }
     const rs = ((f % RING) + RING) % RING;
     lpMin[rs] = mn;
@@ -661,7 +670,7 @@ export const createEnhancedPitchPleaseDetector = (
     if (Fp >= start) {
       for (let f = start; f <= Fp; f += 1) {
         column(E, f, lp);
-        addRow(f, lp);
+        addRow(f, lp, f === Fp - L);
       }
       last = Fp;
     }
@@ -688,6 +697,7 @@ export const createEnhancedPitchPleaseDetector = (
     }
     envMax = Math.max(localMx, envMax - DECAY_DB_PER_FRAME);
 
+    outputProminence = recentProm;
     const tGate = clamp01((recentProm - gateLowPromDb) / (gateHighPromDb - gateLowPromDb));
     const g = smoothstep01(tGate);
     const aRaw = envMax > mn ? bnMul / (envMax - mn) : 0;
@@ -721,13 +731,28 @@ export const createEnhancedPitchPleaseDetector = (
       const e = nextE;
       nextE += HOP * HOPF;
       const F = Math.floor(e / HOP) + 171;
+      // Compare three hops around the model output with the preceding trough.
+      // Use only PCM already available to the two-hop lookahead.
+      let power = 0;
+      for (let j = WIN + e - HOP - zb; j < WIN + e - zb; j += 1) {
+        power += z[j] * z[j];
+      }
+      const h = e / HOP;
+      hopDb[h & 7] = 10 * Math.log10(Math.max(1e-12, power / HOP));
+      const peakDb = Math.max(hopDb[h & 7], hopDb[(h - 1) & 7], hopDb[(h - 2) & 7]);
+      const floorDb = Math.min(hopDb[(h - 3) & 7], hopDb[(h - 4) & 7],
+        hopDb[(h - 5) & 7], hopDb[(h - 6) & 7]);
       const { frame, probs } = call(F);
       const t = (frame * HOP - WIN) / SR;
       if (t < 0) continue;
       const emit = emitOverride ?? (
         Math.ceil((((e - 1) / SR + RESAMPLER_DELAY) * SR_IN) / QUANTUM - 1e-9) * QUANTUM
       ) / SR_IN;
-      out.push({ t, emit, probs });
+      // CQT has three bins per semitone starting at A0. This is supporting
+      // evidence only: a spectral peak by itself must never produce a key.
+      const attackMidi = h >= 7 && peakDb - floorDb >= 6 && outputProminence >= 20
+        ? 21 + peakBin / 3 : -1;
+      out.push({ t, emit, probs, peakDb, attackMidi });
     }
     return out;
   };

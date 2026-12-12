@@ -7,33 +7,20 @@ import { resolveKernel } from './engine/kernel-load.js';
 import {
   createEnhancedPitchPleaseDetector,
   wrapPitchDetectorWithCochlear,
+  createPolyOnsetTracker,
+  fillLevelsFromPitchPleaseProbs,
+  scalePolyOnsetForSensitivity,
+  stepPolyOnsetTracker,
 } from './engine/enhanced-detector.js';
-import { KEY_COUNT, LOWEST_MIDI } from './engine/tracker.js';
-
-let ON = 0.6;
-let OFF = 0.36;
-let STRONG = 0.9;
-let SLOW = 2;
 let detector = null;
 let currentSensitivity = 3;
-window.__jazzifySetPitchSensitivity = (level, on, off, strong, slow) => {
-  ON = on;
-  OFF = off;
-  STRONG = strong;
-  if (typeof slow === 'number' && slow >= 1) SLOW = Math.round(slow);
+let onset = scalePolyOnsetForSensitivity(currentSensitivity);
+window.__jazzifySetPitchSensitivity = (level) => {
   const safeLevel = Number.isFinite(level) ? level : 3;
   currentSensitivity = Math.max(1, Math.min(5, Math.round(safeLevel)));
+  onset = scalePolyOnsetForSensitivity(currentSensitivity);
   detector?.setSensitivity?.(currentSensitivity);
 };
-const RELEASE = 5;
-const NEIGHBOR = 2;
-const MIN = 21;
-const MAX = 108;
-const HARMONIC_GHOST_FUNDAMENTAL_MAX = 55;
-const HARMONIC_GHOST_FUNDAMENTAL_LEVEL = 0.75;
-const HARMONIC_GHOST_HIGH_MIDI = 76;
-const HARMONIC_GHOST_SEMITONE_SPAN = 36;
-const HARMONIC_GHOST_HIGH_MAX_LEVEL = 0.78;
 const SILENCE_MEAN_SQ_THRESHOLD = 6.31e-9; // 約 -82 dBFS
 const SILENCE_HOLD_SAMPLES = 48000 * 0.4; // 400ms
 const params = new URLSearchParams(location.search);
@@ -44,98 +31,18 @@ const post = (payload) => {
 };
 const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const noteName = (midi) => `${names[((midi % 12) + 12) % 12]}${Math.floor(midi / 12) - 1}`;
-const emitted = new Uint8Array(128);
-const confirm = new Int32Array(128);
-const release = new Int32Array(128);
-const sinceOn = new Int32Array(128);
-sinceOn.fill(-1);
+const tracker = createPolyOnsetTracker();
+const levels = new Float32Array(128);
 let activeNoteCount = 0;
 let consecutiveSilentSamples = 0;
 
-const levelAt = (probs, midi) => {
-  const keyIndex = midi - LOWEST_MIDI;
-  return keyIndex >= 0 && keyIndex < probs.length ? probs[keyIndex] : 0;
+const onNoteOn = (midi, verifiedAttackDb) => {
+  activeNoteCount += 1;
+  post({ kind: 'on', midi, name: noteName(midi), verifiedAttackDb: verifiedAttackDb ?? null });
 };
-
-const neighborSuppressesOnset = (midi, level, probs) => {
-  for (const neighbor of [midi - 1, midi + 1]) {
-    if (neighbor < MIN || neighbor > MAX) continue;
-    const neighborLevel = levelAt(probs, neighbor);
-    if (neighborLevel < ON) continue;
-    const neighborStronger = neighbor < midi
-      ? neighborLevel >= level
-      : neighborLevel > level;
-    if (!neighborStronger) continue;
-    const neighborEstablished = emitted[neighbor] === 1 && sinceOn[neighbor] > NEIGHBOR;
-    if (neighborEstablished) continue;
-    return true;
-  }
-  return false;
-};
-
-const HARMONIC_GHOST_FUNDAMENTAL_ONSET_MAX_FRAMES = 2;
-
-const harmonicGhostFundamentalGate = () => Math.max(HARMONIC_GHOST_FUNDAMENTAL_LEVEL, ON);
-
-const harmonicGhostSuppressesOnset = (midi, level, probs) => {
-  if (midi < HARMONIC_GHOST_HIGH_MIDI || level >= HARMONIC_GHOST_HIGH_MAX_LEVEL) return false;
-  const fundamentalGate = harmonicGhostFundamentalGate();
-  for (let fundamental = MIN; fundamental <= HARMONIC_GHOST_FUNDAMENTAL_MAX; fundamental += 1) {
-    if (levelAt(probs, fundamental) < fundamentalGate) continue;
-    const lowOnsetFresh = !emitted[fundamental]
-      || sinceOn[fundamental] <= HARMONIC_GHOST_FUNDAMENTAL_ONSET_MAX_FRAMES;
-    if (!lowOnsetFresh) continue;
-    if (midi - fundamental < HARMONIC_GHOST_SEMITONE_SPAN) continue;
-    return true;
-  }
-  return false;
-};
-
-const stepFromProbs = (probs) => {
-  if (!probs || probs.length < KEY_COUNT) return;
-  for (let midi = MIN; midi <= MAX; midi += 1) {
-    if (sinceOn[midi] >= 0) sinceOn[midi] += 1;
-  }
-  for (let midi = MIN; midi <= MAX; midi += 1) {
-    const level = levelAt(probs, midi);
-    if (emitted[midi]) {
-      if (level >= OFF) {
-        release[midi] = 0;
-        continue;
-      }
-      release[midi] += 1;
-      if (release[midi] >= RELEASE) {
-        emitted[midi] = 0;
-        confirm[midi] = 0;
-        release[midi] = 0;
-        sinceOn[midi] = -1;
-        activeNoteCount = Math.max(0, activeNoteCount - 1);
-        post({ kind: 'off', midi });
-      }
-      continue;
-    }
-    if (level < ON) {
-      confirm[midi] = 0;
-      continue;
-    }
-    if (neighborSuppressesOnset(midi, level, probs)) {
-      confirm[midi] = 0;
-      continue;
-    }
-    if (harmonicGhostSuppressesOnset(midi, level, probs)) {
-      confirm[midi] = 0;
-      continue;
-    }
-    confirm[midi] += 1;
-    const need = level >= STRONG ? 1 : SLOW;
-    if (confirm[midi] < need) continue;
-    emitted[midi] = 1;
-    confirm[midi] = 0;
-    release[midi] = 0;
-    sinceOn[midi] = 0;
-    activeNoteCount += 1;
-    post({ kind: 'on', midi, name: noteName(midi) });
-  }
+const onNoteOff = (midi) => {
+  activeNoteCount = Math.max(0, activeNoteCount - 1);
+  post({ kind: 'off', midi });
 };
 
 const isSilentChunk = (samples) => {
@@ -210,7 +117,9 @@ try {
         return;
       }
       for (const frame of frames) {
-        stepFromProbs(frame.probs);
+        fillLevelsFromPitchPleaseProbs(levels, frame.probs);
+        stepPolyOnsetTracker(tracker, levels, onset.thresholds, onset.config,
+          onNoteOn, onNoteOff, 0, frame);
       }
     }
     if (ws.readyState === WebSocket.OPEN) {

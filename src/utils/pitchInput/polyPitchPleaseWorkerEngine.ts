@@ -14,6 +14,8 @@ import { PITCH_PLEASE_ASSET_BASE } from '@/utils/pitchLab/pitchPleaseLab';
 export interface PolyPitchFrame {
   readonly probs: Float32Array | readonly number[];
   readonly t?: number;
+  readonly attackMidi?: number;
+  readonly peakDb?: number;
 }
 
 export interface PolyPitchDetector {
