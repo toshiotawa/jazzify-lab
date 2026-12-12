@@ -36,6 +36,7 @@ interface EnhancedPitchPleaseFrame {
   readonly emit?: number;
   readonly attackMidi?: number;
   readonly repeatMidi?: number;
+  readonly clearAttackMidi?: number;
   readonly dominantMidi?: number;
   readonly peakDb?: number;
   readonly probs: Float32Array;
@@ -343,6 +344,8 @@ export const createEnhancedPitchPleaseDetector = (
   let dominantMidi = -1;
   let fundamentalRise = 0;
   let partialRise = 0;
+  let octaveRise = 0;
+  let lowerOctaveRising = false;
   let outputProminence = 0;
 
   const bandPeak = (row: Float64Array, bin: number): number => (
@@ -355,8 +358,19 @@ export const createEnhancedPitchPleaseDetector = (
     dominantMidi = 21 + bin / 3;
     fundamentalRise = 0;
     partialRise = 0;
+    octaveRise = 0;
+    lowerOctaveRising = false;
     if (bin > 0 && dominantMidi <= 108) {
       fundamentalRise = maxDb - bandPeak(spectra, start + bin);
+      // A quiet bass key and its stronger second harmonic should rise together.
+      const lower = bin + SHIFTS[0];
+      if (lower > 0) {
+        const energy = bandPeak(row, lower);
+        lowerOctaveRising = energy >= maxDb - 12 && energy - bandPeak(spectra, start + lower) >= 8;
+      }
+      const upper = bin + SHIFTS[2];
+      const second = bandPeak(row, upper);
+      if (second >= maxDb - 22) octaveRise = second - bandPeak(spectra, start + upper);
       // A repeated strike can leave the fundamental ringing continuously.
       // Look for a renewed upper partial above the local noise instead.
       for (let h = 3; h <= 5; h += 1) {
@@ -793,7 +807,7 @@ export const createEnhancedPitchPleaseDetector = (
       // that ambiguity when the model clearly favors one of the two keys.
       const nearby = Math.min(probs.length - 2, Math.floor(peakBin / 3));
       const neighbor = probs[nearby] > probs[nearby + 1] ? nearby : nearby + 1;
-      const isolated = riseDb >= 10 && outputProminence >= 20 && probs[neighbor] >= 0.85
+      const isolated = fundamentalRise > 0 && riseDb >= 10 && outputProminence >= 20 && probs[neighbor] >= 0.85
         && Math.abs(probs[nearby] - probs[nearby + 1]) > 0.5
         && Math.abs(peakBin - 3 * neighbor) <= 2;
       // In a legato line the new key can replace the old one with little
@@ -805,15 +819,24 @@ export const createEnhancedPitchPleaseDetector = (
       if (isolated) attackMidi = 21 + neighbor;
       // A distant bass note may have a stronger 2nd or 3rd harmonic.
       // Only verify its octave when the model unambiguously resolves it.
-      if (!isolated && rising && dominantMidi <= 108 && probs[dominantMidi - 21] < 0.4) {
-        const octave = dominantMidi - 12;
+      const octave = dominantMidi - 12;
+      if (rising && lowerOctaveRising && probs[octave - 21] >= 0.75
+        && probs[octave - 21] >= probs[dominantMidi - 21] + 0.25) {
+        attackMidi = octave;
+      } else if (!isolated && rising && dominantMidi <= 108 && probs[dominantMidi - 21] < 0.4) {
         const twelfth = dominantMidi - 19;
         if (octave >= 21 && probs[octave - 21] >= 0.9) attackMidi = octave;
         else if (twelfth >= 21 && probs[twelfth - 21] >= 0.9) attackMidi = twelfth;
       }
-      const repeatMidi = outputProminence >= 20 && riseDb >= 3.5 && partialRise >= 3.5
+      // The second partial often survives when the microphone rolls off higher ones.
+      const renewedOctave = octaveRise >= 5 && riseDb >= 5 && fundamentalRise >= -1;
+      const repeatMidi = outputProminence >= 20 && riseDb >= 3.5 && (partialRise >= 3.5 || renewedOctave)
         ? dominantMidi : -1;
-      out.push({ t, emit, probs, peakDb, attackMidi, repeatMidi, dominantMidi });
+      // Require a local energy jump AND a distinct spectral attack. This is
+      // stricter than the ordinary attack used to confirm model candidates.
+      const clearAttackMidi = riseDb >= 6 && outputProminence >= 22
+        ? (fundamentalRise >= 6 ? attackMidi : repeatMidi) : -1;
+      out.push({ t, emit, probs, peakDb, attackMidi, repeatMidi, dominantMidi, clearAttackMidi });
     }
     return out;
   };

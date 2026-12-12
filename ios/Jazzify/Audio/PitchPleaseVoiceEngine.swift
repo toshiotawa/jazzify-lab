@@ -395,7 +395,10 @@ final class PitchPleaseVoiceEngine: NSObject {
         case "on":
             guard let midi = (body["midi"] as? NSNumber)?.intValue, midi >= 0, midi <= 127 else { return }
             let attackDb = (body["verifiedAttackDb"] as? NSNumber)?.doubleValue
-            guard VoiceSpeakerBleedCoordinator.shared.shouldAllowNoteOn(verifiedAttackDb: attackDb) else { return }
+            guard VoiceSpeakerBleedCoordinator.shared.shouldAllowNoteOn(
+                verifiedAttackDb: attackDb,
+                clearAttack: body["clearAttack"] as? Bool ?? false
+            ) else { return }
             detectedNoteName = body["name"] as? String
             notify(status: 0x90, note: UInt8(midi), velocity: 64)
         case "off":

@@ -516,3 +516,48 @@ describe('PitchPlease spectrum and note boundaries', () => {
     expect(tracker.releaseTail.some(Boolean)).toBe(false);
   });
 });
+
+describe('Quiet microphone attacks', () => {
+  const setup = () => {
+    const tracker = createPolyOnsetTracker();
+    const on = vi.fn();
+    const off = vi.fn();
+    const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+    const push = (entries: readonly (readonly [number, number])[], attackMidi: number,
+      clearAttackMidi = -1, dominantMidi = 60, mask = 0) => {
+      stepPolyOnsetTracker(tracker, stubLevels(entries), thresholds, config, on, off, mask,
+        { attackMidi, clearAttackMidi, dominantMidi, peakDb: -61 });
+    };
+    return { push, on, off };
+  };
+
+  it('uses a clear matching attack after a dip, never an expected pitch alone', () => {
+    const { push, on, off } = setup();
+    push([[60, 0.95]], 60, 60);
+    expect(on).toHaveBeenCalledWith(60, -61, true);
+    for (let i = 0; i < 6; i += 1) push([[60, 0.91]], -1);
+    push([[60, 0.3]], -1, -1, 60, 1);
+    push([[60, 0.96], [72, 0.83]], 60, 60, 60, 1);
+    push([[60, 0.79]], 60, 61);
+    expect(off).not.toHaveBeenCalled();
+    push([[60, 0.79]], 60, 60);
+    expect(off).toHaveBeenCalledWith(60);
+    expect(on).toHaveBeenCalledTimes(2);
+    expect(on).toHaveBeenLastCalledWith(60, -61);
+  });
+
+  it('does not grant extra speaker headroom to a chord or a different pitch', () => {
+    const { push, on } = setup();
+    push([[60, 0.95], [64, 0.94]], 60, 60);
+    push([[67, 0.93]], 67, 60, 67);
+    expect(on.mock.calls).toEqual([[60, -61], [67, -61]]);
+  });
+
+  it('holds back short chord guesses when the loudest frequency is unrelated', () => {
+    const { push, on } = setup();
+    for (let i = 0; i < 4; i += 1) push([[43, 0.93], [59, 0.98], [62, 0.9]], -1, -1, 57);
+    expect(on).not.toHaveBeenCalled();
+    push([[43, 0.93], [59, 0.98], [62, 0.9]], -1, -1, 57);
+    expect(on).toHaveBeenCalledWith(59);
+  });
+});

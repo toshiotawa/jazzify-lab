@@ -89,6 +89,23 @@ final class VoiceSpeakerBleedControlTests: XCTestCase {
         XCTAssertFalse(gate.allowsNoteOn(hasHeadphones: false, thresholdDb: -44, verifiedAttackDb: .infinity))
     }
 
+    func testDistantStrikeNeedsIndependentEvidenceAndStillHasAFloor() {
+        let gate = VoiceSpeakerInputGate()
+        let threshold = VoiceInputAudioPolicy.noteOnThresholdDb(hasHeadphones: false, effectiveOutputLevel: 0.7)
+        XCTAssertFalse(gate.allowsNoteOn(hasHeadphones: false, thresholdDb: threshold, verifiedAttackDb: -61))
+        XCTAssertTrue(gate.allowsNoteOn(
+            hasHeadphones: false, thresholdDb: threshold, verifiedAttackDb: -61, clearAttack: true
+        ))
+        XCTAssertFalse(gate.allowsNoteOn(
+            hasHeadphones: false, thresholdDb: -32, verifiedAttackDb: -61, clearAttack: true
+        ))
+        for db: Double? in [nil, .nan, .infinity, 1, -67] {
+            XCTAssertFalse(gate.allowsNoteOn(
+                hasHeadphones: false, thresholdDb: -44, verifiedAttackDb: db, clearAttack: true
+            ))
+        }
+    }
+
     func testRmsLinearToDb() {
         XCTAssertEqual(VoiceSpeakerInputGate.rmsLinearToDb(0), -120, accuracy: 0.01)
         XCTAssertEqual(VoiceSpeakerInputGate.rmsLinearToDb(0.1), -20, accuracy: 0.1)

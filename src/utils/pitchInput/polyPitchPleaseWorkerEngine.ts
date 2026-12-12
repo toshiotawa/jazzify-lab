@@ -16,6 +16,7 @@ export interface PolyPitchFrame {
   readonly t?: number;
   readonly attackMidi?: number;
   readonly repeatMidi?: number;
+  readonly clearAttackMidi?: number;
   readonly dominantMidi?: number;
   readonly peakDb?: number;
 }

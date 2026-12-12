@@ -239,12 +239,16 @@ const competingHarmonic = (midi: number, level: number, levels: Float32Array): b
     || levels[midi + 12] >= upperGate || levels[midi + 19] >= upperGate;
 };
 
+type NoteOnHandler = (midi: number, verifiedAttackDb?: number, clearAttack?: boolean) => void;
+
 const emitOnset = (
-  onNoteOn: (midi: number, verifiedAttackDb?: number) => void,
+  onNoteOn: NoteOnHandler,
   midi: number,
   verifiedAttackDb: number | undefined,
+  clearAttack: boolean,
 ): void => {
   if (verifiedAttackDb === undefined) onNoteOn(midi);
+  else if (clearAttack) onNoteOn(midi, verifiedAttackDb, true);
   else onNoteOn(midi, verifiedAttackDb);
 };
 
@@ -254,7 +258,7 @@ export const stepPolyOnsetTracker = (
   levels: Float32Array,
   thresholds: PolyOnsetThresholds,
   config: PolyOnsetTrackerConfig,
-  onNoteOn: (midi: number, verifiedAttackDb?: number) => void,
+  onNoteOn: NoteOnHandler,
   onNoteOff: (midi: number) => void,
   expectedPitchClassMask = 0,
   evidence?: {
@@ -262,6 +266,7 @@ export const stepPolyOnsetTracker = (
     readonly peakDb?: number;
     readonly dominantMidi?: number;
     readonly repeatMidi?: number;
+    readonly clearAttackMidi?: number;
   },
 ): void => {
   const audible = (evidence?.peakDb ?? 0) >= -76;
@@ -329,11 +334,17 @@ export const stepPolyOnsetTracker = (
       if (!leadingAttack && competingHarmonic(midi, level, levels)) tracker.harmonicCandidate[midi] = 1;
       tracker.confirmFrames[midi] += 1;
       let required = level >= config.strongLevel ? config.fastConfirmFrames : config.slowConfirmFrames;
-      if (tracker.harmonicCandidate[midi] === 1) required = Math.max(required, 4);
+      const resolvedBass = attacked && dominant === midi + 12 && level >= 0.8
+        && level >= levels[midi + 12] + 0.25;
+      if (tracker.harmonicCandidate[midi] === 1) required = Math.max(required, resolvedBass ? 2 : 4);
       // In the WASM path give short uncorroborated peaks time to settle.
       // Keep sustained chord voices even when another key is louder.
       if (dominant !== undefined && !attacked && dominant !== midi) {
-        required = Math.max(required, 3);
+        // A burst of guesses over an unrelated, sustained spectral peak
+        // can look like a chord. Let it settle before emitting its voices.
+        const ambiguous = strongKeys >= 3 && attackMidi < 0 && (evidence?.peakDb ?? 0) < -50
+          && levels[dominant] < thresholds.on;
+        required = Math.max(required, ambiguous ? 5 : 3);
       }
       if (checkDominance && !attacked) {
         const supportedBass = dominant - midi === 12 || dominant - midi === 19;
@@ -351,7 +362,8 @@ export const stepPolyOnsetTracker = (
       tracker.framesSinceOn[midi] = 0;
       tracker.dipped[midi] = 0;
       tracker.recentDip[midi] = 0;
-      emitOnset(onNoteOn, midi, attacked && level >= 0.75 ? evidence?.peakDb : undefined);
+      emitOnset(onNoteOn, midi, attacked && level >= 0.75 ? evidence?.peakDb : undefined,
+        evidence?.clearAttackMidi === midi && level >= 0.8 && strongKeys === 1);
       continue;
     }
 
@@ -368,14 +380,19 @@ export const stepPolyOnsetTracker = (
     else if (tracker.recentDip[midi] > 0) tracker.recentDip[midi] -= 1;
     // With a ringing fundamental, a fresh upper partial can replace the
     // dip only for a single, unambiguous note.
-    const renewedPartial = evidence?.repeatMidi === midi && strongKeys <= 1
-      && levels[midi - 1] < 0.5 && levels[midi + 1] < 0.5;
+    const renewedPartial = evidence?.repeatMidi === midi && strongKeys <= 1;
+    const clearRepeat = evidence?.clearAttackMidi === midi && strongKeys <= 1
+      && tracker.recentDip[midi] > 0;
     const repeatAttack = (renewedPartial || (attacked && tracker.recentDip[midi] > 0))
-      && tracker.framesSinceOn[midi] >= 6 && level >= Math.max(0.85, thresholds.on)
+      && tracker.framesSinceOn[midi] >= 6 && level >= Math.max(clearRepeat ? 0.75 : 0.85, thresholds.on)
       && !competingHarmonic(midi, level, levels);
     const expectedRepeat = expected && tracker.dipped[midi] === 1 && level >= config.strongLevel
       && (evidence?.attackMidi === undefined || (attacked && tracker.framesSinceOn[midi] >= 6));
-    if (repeatAttack || expectedRepeat) {
+    // A new octave or neighbouring note can lift the RMS of a fading key.
+    const competingStrike = (dominant !== undefined || renewedPartial)
+      && (levels[midi + 12] >= 0.5 || levels[midi + 19] >= 0.5
+        || levels[midi - 1] >= 0.5 || levels[midi + 1] >= 0.5);
+    if ((repeatAttack || expectedRepeat) && !competingStrike) {
       tracker.recentDip[midi] = 0;
       tracker.emitted[midi] = 0;
       tracker.releaseFrames[midi] = 0;
@@ -385,7 +402,8 @@ export const stepPolyOnsetTracker = (
       onNoteOff(midi);
       tracker.emitted[midi] = 1;
       tracker.framesSinceOn[midi] = 0;
-      emitOnset(onNoteOn, midi, (attacked && level >= 0.75) || renewedPartial ? evidence?.peakDb : undefined);
+      emitOnset(onNoteOn, midi, (attacked && level >= 0.75) || renewedPartial ? evidence?.peakDb : undefined,
+        evidence?.clearAttackMidi === midi && level >= 0.8 && strongKeys === 1);
       continue;
     }
 
