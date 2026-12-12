@@ -106,4 +106,44 @@ final class CoachingTaskAttemptTests: XCTestCase {
         XCTAssertFalse(guardState.hasSubmitted)
         XCTAssertTrue(guardState.tryClaim())
     }
+
+    func testReviewAdvanceParams_encodesPlayIdOnlyWhenPresent() throws {
+        let cycleId = UUID(uuidString: "C1111111-1111-4111-8111-111111111111")!
+        let playId = UUID(uuidString: "AAAAAAAA-0000-4000-8000-000000000001")!
+        let withPlay = CoachingReviewAdvanceParams(
+            cycleId: cycleId,
+            expectedItemKey: "training::abc",
+            action: "clear",
+            rank: "S",
+            playId: playId
+        )
+        let json = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: JSONEncoder().encode(withPlay)) as? [String: Any]
+        )
+        XCTAssertEqual(json["p_play_id"] as? String, "aaaaaaaa-0000-4000-8000-000000000001")
+        XCTAssertEqual(json["p_expected_item_key"] as? String, "training::abc")
+        XCTAssertEqual(json["p_action"] as? String, "clear")
+        XCTAssertEqual(json["p_rank"] as? String, "S")
+
+        let legacy = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: JSONEncoder().encode(withPlay.withoutPlayId())) as? [String: Any]
+        )
+        XCTAssertNil(legacy["p_play_id"])
+        XCTAssertEqual(Set(legacy.keys), ["p_cycle_id", "p_expected_item_key", "p_action", "p_rank"])
+    }
+
+    func testRpcCompatibility_detectsMissingFunctionSignature() {
+        struct FakeError: Error, CustomStringConvertible {
+            let description: String
+        }
+        XCTAssertTrue(CoachingRpcCompatibility.isMissingFunctionSignature(
+            FakeError(description: "PostgrestError(code: PGRST202, message: Could not find the function)")
+        ))
+        XCTAssertTrue(CoachingRpcCompatibility.isMissingFunctionSignature(
+            FakeError(description: "Could not find the function public.advance_coaching_review_item(p_action, p_cycle_id, p_expected_item_key, p_play_id, p_rank) in the schema cache")
+        ))
+        XCTAssertFalse(CoachingRpcCompatibility.isMissingFunctionSignature(
+            FakeError(description: "not allowed (42501)")
+        ))
+    }
 }

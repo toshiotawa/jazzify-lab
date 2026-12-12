@@ -14,7 +14,8 @@ extension SupabaseService {
     func recordAssignmentProgress(
         target: AssignmentClearTarget,
         rank: String,
-        clearConditions: LessonClearConditions?
+        clearConditions: LessonClearConditions?,
+        playId: UUID? = nil
     ) async throws {
         #if DEBUG
         if QAHarness.isActive {
@@ -56,7 +57,9 @@ extension SupabaseService {
                 cycleId: cycleId,
                 expectedItemKey: itemKey,
                 action: "clear",
-                rank: rank
+                rank: rank,
+                // 1 回の呼び出し = 1 プレイ。呼び出し側が同一プレイの ID を渡せば再送も 1 回に畳まれる
+                playId: playId ?? UUID()
             )
             if !result.ok {
                 throw SupabaseServiceError.invalidResponse

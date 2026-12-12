@@ -58,6 +58,8 @@ struct TrainingResultView: View {
     @State private var saved = false
     @State private var isSavingClear = false
     @State private var saveTask: Task<Void, Never>?
+    /// この結果画面（= 1 プレイ）の冪等キー。復習進行の再送を DB 側で 1 回に畳む
+    @State private var playId = UUID()
     @State private var shareImage: UIImage?
 
     var body: some View {
@@ -440,7 +442,8 @@ struct TrainingResultView: View {
                         _ = try? await SupabaseService.shared.recordAssignmentProgress(
                             target: goalTarget,
                             rank: "S",
-                            clearConditions: nil
+                            clearConditions: nil,
+                            playId: playId
                         )
                     } else {
                         let achievedRank = TrainingRank.scoreToRank(score, kind: training.kind).rawValue

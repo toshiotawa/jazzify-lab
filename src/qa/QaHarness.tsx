@@ -67,6 +67,8 @@ interface QaStateSnapshot {
   readonly weakReviewTotal: number | null;
   readonly weakReviewCompleted: boolean;
   readonly weakItemCount: number;
+  readonly judgePhraseIndex: number | null;
+  readonly backingSwitchPending: boolean;
   readonly lastTrainingAnswerLogsCount: number | null;
   readonly lastDefensePhraseLoopLogsCount: number | null;
   readonly recordCounts: QaRecordCounts & { readonly totalClearRecords: number };
@@ -80,6 +82,7 @@ interface QaWindowApi {
   readonly seedWeakAnswers: () => void;
   readonly seedWeakPhraseLoops: () => void;
   readonly completeCurrentPhrase: () => boolean;
+  readonly pressNote: (midiNote: number) => boolean;
   readonly completeWeakReview: () => void;
   readonly simulateEnemyHit: () => void;
   readonly getState: () => QaStateSnapshot;
@@ -150,10 +153,24 @@ const resolveRequestMethod = (input: RequestInfo | URL, init?: RequestInit): str
   return raw.toUpperCase();
 };
 
-const isAudioUrl = (url: string): boolean => (
-  url.includes('/__qa-audio/')
-  || /\.(?:wav|mp3|ogg|m4a)(?:$|\?)/i.test(url)
-);
+/**
+ * 伴奏（QA 用 WAV）の取得だけを数える。効果音（/sounds/*.mp3 など）は対象外。
+ * 再検証レポート: 以前は効果音 9 件も数えていたため、伴奏の再取得が無いことを正しく検証できなかった。
+ */
+const isQaBackingAudioUrl = (url: string): boolean => url.includes('/__qa-audio/');
+
+/** デコード数は WAV（RIFF/WAVE ヘッダ）のみ数える。効果音 mp3 のデコードは対象外。 */
+const isWavArrayBuffer = (audioData: ArrayBuffer): boolean => {
+  if (!(audioData instanceof ArrayBuffer) || audioData.byteLength < 12) return false;
+  const bytes = new Uint8Array(audioData, 0, 12);
+  const tag = (offset: number): string => String.fromCharCode(
+    bytes[offset] ?? 0,
+    bytes[offset + 1] ?? 0,
+    bytes[offset + 2] ?? 0,
+    bytes[offset + 3] ?? 0,
+  );
+  return tag(0) === 'RIFF' && tag(8) === 'WAVE';
+};
 
 const isSupabaseEndpoint = (url: string): boolean => (
   url.includes('.supabase.co')
@@ -303,7 +320,7 @@ const QaHarness: React.FC = () => {
     const origFetch = window.fetch.bind(window);
     window.fetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
       const url = resolveRequestUrl(input);
-      if (isAudioUrl(url)) {
+      if (isQaBackingAudioUrl(url)) {
         audioFetchCountRef.current += 1;
         return origFetch(input, init);
       }
@@ -352,7 +369,9 @@ const QaHarness: React.FC = () => {
         successCallback?: DecodeSuccessCallback,
         errorCallback?: DecodeErrorCallback,
       ): Promise<AudioBuffer> {
-        audioDecodeCountRef.current += 1;
+        if (isWavArrayBuffer(audioData)) {
+          audioDecodeCountRef.current += 1;
+        }
         return origDecodeAudioData.call(this, audioData, successCallback, errorCallback);
       };
     }
@@ -377,6 +396,7 @@ const QaHarness: React.FC = () => {
         defenseHookRef.current?.seedWeakPhraseLoops();
       },
       completeCurrentPhrase: () => defenseHookRef.current?.completeCurrentPhrase() ?? false,
+      pressNote: (midiNote: number) => defenseHookRef.current?.pressNote(midiNote) ?? false,
       completeWeakReview: () => {
         defenseHookRef.current?.completeWeakReview();
       },
@@ -416,6 +436,8 @@ const QaHarness: React.FC = () => {
           weakReviewTotal: trainingSnapshot?.weakReviewTotal ?? defenseSnapshot?.weakReviewTotal ?? null,
           weakReviewCompleted: trainingSnapshot?.weakReviewCompleted ?? defenseSnapshot?.weakReviewCompleted ?? false,
           weakItemCount: trainingSnapshot?.weakItemCount ?? defenseSnapshot?.weakPhraseCount ?? 0,
+          judgePhraseIndex: defenseSnapshot?.judgePhraseIndex ?? null,
+          backingSwitchPending: defenseSnapshot?.backingSwitchPending ?? false,
           lastTrainingAnswerLogsCount: lastTrainingAnswerLogsCountRef.current,
           lastDefensePhraseLoopLogsCount: lastDefensePhraseLoopLogsCountRef.current,
           recordCounts: {

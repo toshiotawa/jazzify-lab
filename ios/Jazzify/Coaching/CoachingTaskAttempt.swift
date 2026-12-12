@@ -116,3 +116,52 @@ struct CoachingAttemptSubmitGuard: Sendable, Equatable {
         hasSubmitted = false
     }
 }
+
+
+/// 復習進行 RPC `advance_coaching_review_item` のパラメータ。
+/// `p_play_id` は 1 プレイにつき 1 つ発行する冪等キーで、同じプレイの再送・同時送信を DB 側で 1 回に畳む。
+/// nil のときはキー自体を送らない（旧 DB / スキップ操作との互換）。
+struct CoachingReviewAdvanceParams: Encodable, Equatable, Sendable {
+    let cycleId: UUID
+    let expectedItemKey: String
+    let action: String
+    let rank: String
+    let playId: UUID?
+
+    enum CodingKeys: String, CodingKey {
+        case cycleId = "p_cycle_id"
+        case expectedItemKey = "p_expected_item_key"
+        case action = "p_action"
+        case rank = "p_rank"
+        case playId = "p_play_id"
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(cycleId, forKey: .cycleId)
+        try container.encode(expectedItemKey, forKey: .expectedItemKey)
+        try container.encode(action, forKey: .action)
+        try container.encode(rank, forKey: .rank)
+        try container.encodeIfPresent(playId?.uuidString.lowercased(), forKey: .playId)
+    }
+
+    func withoutPlayId() -> CoachingReviewAdvanceParams {
+        CoachingReviewAdvanceParams(
+            cycleId: cycleId,
+            expectedItemKey: expectedItemKey,
+            action: action,
+            rank: rank,
+            playId: nil
+        )
+    }
+}
+
+enum CoachingRpcCompatibility {
+    /// PostgREST が「その引数の組み合わせの関数が無い」（PGRST202）と返したか。
+    /// p_play_id 対応マイグレーション未適用の DB へフォールバックするために使う。
+    static func isMissingFunctionSignature(_ error: Error) -> Bool {
+        let text = String(describing: error) + " " + error.localizedDescription
+        return text.contains("PGRST202")
+            || text.range(of: "could not find the function", options: .caseInsensitive) != nil
+    }
+}

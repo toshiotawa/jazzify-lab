@@ -192,6 +192,43 @@ export const buildDefenseWeakReviewQueue = (
   };
 };
 
+export type DefenseWeakReviewAdvanceDecision =
+  | { readonly kind: 'wait_for_backing_switch' }
+  | { readonly kind: 'finish' }
+  | { readonly kind: 'advance'; readonly nextCursor: number };
+
+export interface DefenseWeakReviewAdvanceInput {
+  /** 復習キューの件数 */
+  readonly queueLength: number;
+  /** いま判定中のキュー位置 */
+  readonly cursor: number;
+  /**
+   * 伴奏切替（per_phrase / コール＆レスポンス）を待ってから次へ進むステージか。
+   * 共有進行・別トラック・コードヴォイシングは判定と伴奏が同時に切り替わるため待たない（iOS と同じ）。
+   */
+  readonly waitsForBackingSwitch: boolean;
+  /** 直前のフレーズへの伴奏切替がまだ確定していないか */
+  readonly backingSwitchPending: boolean;
+}
+
+/**
+ * 苦手フレーズ復習でフレーズ完了を検出したときに、キューを進めてよいかを決める。
+ * 伴奏切替の確定前に完了が重なっても位置と残件数を進めない（速い入力で最後の復習を飛ばさない）。
+ * iOS `DefenseGameSession` の切替待ちガードと同じ判定。
+ */
+export const resolveDefenseWeakReviewAdvance = (
+  input: DefenseWeakReviewAdvanceInput,
+): DefenseWeakReviewAdvanceDecision => {
+  if (input.waitsForBackingSwitch && input.backingSwitchPending) {
+    return { kind: 'wait_for_backing_switch' };
+  }
+  const nextCursor = input.cursor + 1;
+  if (nextCursor >= input.queueLength) {
+    return { kind: 'finish' };
+  }
+  return { kind: 'advance', nextCursor };
+};
+
 export const serializeDefensePhraseLoopLogs = (
   logs: readonly DefensePhraseLoopLogEntry[],
   maxItems = DEFENSE_PHRASE_LOOP_LOGS_MAX_ITEMS,

@@ -122,6 +122,7 @@ import type { MajorKey } from '@/utils/twoHandVoicingIntermediateCourse';
 import {
   buildDefenseWeakPhrases,
   buildDefenseWeakReviewQueue,
+  resolveDefenseWeakReviewAdvance,
   computeDefenseLoopsTaken,
   resolveDefenseBarSec,
   resolveDefensePhraseDisplayLabel,
@@ -189,6 +190,8 @@ export interface DefenseQaHookHandle {
   readonly forceEndlessPrompt: () => void;
   readonly seedWeakPhraseLoops: () => void;
   readonly completeCurrentPhrase: () => boolean;
+  /** 実際の音符判定処理に 1 音入力する（QA 用）。判定状態が変わったら true */
+  readonly pressNote: (midiNote: number) => boolean;
   readonly completeWeakReview: () => void;
   readonly simulateEnemyHit: () => void;
   readonly getSnapshot: () => {
@@ -209,6 +212,8 @@ export interface DefenseQaHookHandle {
     readonly weakPhraseCount: number;
     readonly playerHp: number;
     readonly playerMaxHp: number;
+    readonly judgePhraseIndex: number;
+    readonly backingSwitchPending: boolean;
   };
 }
 
@@ -1416,11 +1421,23 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
       const activeWeakQueue = isWeakReviewRef.current ? weakReviewQueueRef.current : null;
       let targetNextIndex: number;
       if (activeWeakQueue != null) {
-        const nextCursor = weakReviewCursorRef.current + 1;
-        if (nextCursor >= activeWeakQueue.items.length) {
+        // 伴奏切替の確定前に次の完了が来ても、復習の位置・残件数を進めない（iOS と同じ切替待ちガード）。
+        // ここで進めると、判定中のフレーズとキュー位置がずれて最後の復習を弾かずに完了してしまう。
+        const decision = resolveDefenseWeakReviewAdvance({
+          queueLength: activeWeakQueue.items.length,
+          cursor: weakReviewCursorRef.current,
+          waitsForBackingSwitch: !isSharedProgressionStage && !isSeparateTracksStage && !isChordVoicingStage,
+          backingSwitchPending: scheduledNextPhraseIndexRef.current !== null
+            || pendingCallResponseSwitchRef.current !== null,
+        });
+        if (decision.kind === 'wait_for_backing_switch') {
+          return;
+        }
+        if (decision.kind === 'finish') {
           finishWeakReview();
           return;
         }
+        const nextCursor = decision.nextCursor;
         weakReviewCursorRef.current = nextCursor;
         hudRef.current.weakReviewRemaining = activeWeakQueue.items.length - nextCursor;
         if (isChordVoicingStage && voicingKeyStateRef.current != null) {
@@ -2559,6 +2576,14 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
         }
         return acceptedAny;
       },
+      pressNote: (midiNote: number) => {
+        if (phaseRef.current !== 'playing' || runtimeRef.current.result !== 'playing') {
+          return false;
+        }
+        const prevJudge = judgeRef.current;
+        handleNoteOnRef.current(midiNote, false);
+        return judgeRef.current !== prevJudge;
+      },
       completeWeakReview: () => {
         if (!isWeakReviewRef.current || phaseRef.current !== 'playing') return;
         finishWeakReviewRef.current();
@@ -2622,6 +2647,9 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
           weakPhraseCount: finalStatsRef.current?.weakPhrases.length ?? 0,
           playerHp: runtime.playerHp,
           playerMaxHp: runtime.playerMaxHp,
+          judgePhraseIndex: judgeRef.current.phraseIndex,
+          backingSwitchPending: scheduledNextPhraseIndexRef.current !== null
+            || pendingCallResponseSwitchRef.current !== null,
         };
       },
     };
