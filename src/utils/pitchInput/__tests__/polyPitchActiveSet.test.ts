@@ -612,7 +612,7 @@ describe('isolated quiet clear repeats', () => {
   it.each([
     [0.71, 0.65, 60, false], [0.71, 0.8, 60, false], [0.71, 0, 64, false],
     [0.69, 0, 60, false], [0.71, 0, 60, true],
-  ])('rejects an ambiguous, too weak, or blocked repeat', (level, otherLevel, dominantMidi, blocked) => {
+  ] as const)('rejects an ambiguous, too weak, or blocked repeat', (level, otherLevel, dominantMidi, blocked) => {
     const { on, off } = run(level, otherLevel, dominantMidi, blocked);
     expect(on.mock.calls.every((call) => call[0] !== 60)).toBe(true);
     expect(off.mock.calls.every((call) => call[0] !== 60)).toBe(true);

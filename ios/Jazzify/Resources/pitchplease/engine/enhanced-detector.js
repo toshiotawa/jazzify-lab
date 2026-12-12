@@ -788,7 +788,8 @@ var createEnhancedPitchPleaseDetector = (weights, opts) => {
       const renewedOctave = octaveRise >= 5 && riseDb >= 5 && fundamentalRise >= -1;
       const repeatMidi = outputProminence >= 20 && riseDb >= 3.5 && (partialRise >= 3.5 || renewedOctave) ? dominantMidi : -1;
       let clearAttackMidi = -1;
-      if (riseDb >= 6 && outputProminence >= 22) {
+      const clearLegato = legato && riseDb >= 3 && attackMidi === dominantMidi && impulseMask === 0;
+      if ((riseDb >= 6 || clearLegato) && outputProminence >= 22) {
         if (fundamentalRise >= 6 && (attackMidi === dominantMidi || attackMidi === octave && lowerOctaveRising)) clearAttackMidi = attackMidi;
         else if (fundamentalRise < 6 && repeatMidi === dominantMidi) clearAttackMidi = repeatMidi;
       }
