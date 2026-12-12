@@ -278,8 +278,10 @@ export const stepPolyOnsetTracker = (
   const attackMidi = evidence?.attackMidi ?? -1;
   const dominant = evidence?.dominantMidi;
   let strongKeys = 0;
+  let candidateKeys = 0;
   for (let midi = MIDI_PIANO_MIN; midi <= MIDI_PIANO_MAX; midi += 1) {
     if (levels[midi] >= 0.75) strongKeys += 1;
+    if (levels[midi] >= thresholds.on) candidateKeys += 1;
     if (tracker.releaseTail[midi] > 0) tracker.releaseTail[midi] -= 1;
     if (tracker.emitted[midi] === 1) {
       tracker.framesSinceOn[midi] += 1;
@@ -388,8 +390,13 @@ export const stepPolyOnsetTracker = (
     const renewedPartial = evidence?.repeatMidi === midi && strongKeys <= 1;
     const clearRepeat = evidence?.clearAttackMidi === midi && strongKeys <= 1
       && tracker.recentDip[midi] > 0;
+    // A quiet repeat needs its own clear spectral attack and no other candidate.
+    const isolatedClearRepeat = clearRepeat && strongKeys === 0 && candidateKeys === 1
+      && level >= Math.max(0.7, thresholds.on) && dominant === midi
+      && (midi + 12 > MIDI_PIANO_MAX || levels[midi + 12] < POLY_SENSITIVITY_PERMISSIVE_OFF)
+      && (midi + 19 > MIDI_PIANO_MAX || levels[midi + 19] < POLY_SENSITIVITY_PERMISSIVE_OFF);
     const repeatAttack = (renewedPartial || (attacked && tracker.recentDip[midi] > 0))
-      && tracker.framesSinceOn[midi] >= 6 && level >= Math.max(clearRepeat ? 0.75 : 0.85, thresholds.on)
+      && tracker.framesSinceOn[midi] >= 6 && level >= Math.max(isolatedClearRepeat ? 0.7 : clearRepeat ? 0.75 : 0.85, thresholds.on)
       && !competingHarmonic(midi, level, levels);
     const expectedRepeat = expected && tracker.dipped[midi] === 1 && level >= config.strongLevel
       && (evidence?.attackMidi === undefined || (attacked && tracker.framesSinceOn[midi] >= 6));
@@ -407,8 +414,10 @@ export const stepPolyOnsetTracker = (
       onNoteOff(midi);
       tracker.emitted[midi] = 1;
       tracker.framesSinceOn[midi] = 0;
-      emitOnset(onNoteOn, midi, (attacked && level >= 0.75) || renewedPartial ? evidence?.peakDb : undefined,
-        evidence?.clearAttackMidi === midi && strongKeys === 1 && (level >= 0.8 || clearRepeat));
+      emitOnset(onNoteOn, midi, (attacked && level >= 0.75) || renewedPartial || isolatedClearRepeat
+        ? evidence?.peakDb : undefined,
+        isolatedClearRepeat || (evidence?.clearAttackMidi === midi && strongKeys === 1
+          && level >= 0.75 && (level >= 0.8 || clearRepeat)));
       continue;
     }
 

@@ -278,6 +278,7 @@ describe.runIf(canRun)('createEnhancedPitchPleaseDetector', () => {
         for (let i = 0; i < signal.length; i += chunk) {
           for (const frame of det.push(signal.subarray(i, i + chunk))) {
             api.fillLevelsFromPitchPleaseProbs(levels, frame.probs);
+            const offsThisFrame = new Set<number>();
             api.stepPolyOnsetTracker(tracker, levels, thresholds, config,
               (midi: number, db?: number, clear?: boolean) => {
                 expect(active.has(midi)).toBe(false);
@@ -287,14 +288,26 @@ describe.runIf(canRun)('createEnhancedPitchPleaseDetector', () => {
                 if (clear) {
                   expect(frame.clearAttackMidi).toBe(midi);
                   expect(db).toBe(frame.peakDb);
-                  expect(levels[midi]).toBeGreaterThanOrEqual(0.75);
+                  if (levels[midi] < 0.75) {
+                    expect(offsThisFrame.has(midi)).toBe(true);
+                    expect(levels[midi]).toBeGreaterThanOrEqual(0.7);
+                    expect(frame.dominantMidi).toBe(midi);
+                    expect(frame.repeatBlocked).not.toBe(true);
+                    expect(Array.from(levels).filter((level) => level >= thresholds.on)).toHaveLength(1);
+                    expect(Array.from(levels).filter((level) => level >= 0.75)).toHaveLength(0);
+                  } else {
+                    expect(levels[midi]).toBeGreaterThanOrEqual(0.75);
+                  }
                   clearAttacks += 1;
                 }
                 active.add(midi);
                 ons.push(midi);
                 if (db !== undefined && db >= signalDb - 1) verified += 1;
               },
-              (midi: number) => { expect(active.delete(midi)).toBe(true); },
+              (midi: number) => {
+                expect(active.delete(midi)).toBe(true);
+                offsThisFrame.add(midi);
+              },
               0, frame);
           }
         }
