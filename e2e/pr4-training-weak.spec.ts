@@ -171,11 +171,13 @@ test.describe('PR4 Training weak items & in-place weak review', () => {
     await expect(page.getByText('Training Result')).toBeVisible();
     await expect(page.getByText('スコアを保存しました')).toBeVisible();
     await expect(page.getByTestId('training-weak-items')).toBeVisible();
-    await expect(page.getByText('5.4秒')).toBeVisible();
+    // 見出し「苦手な問題（3.1秒以上）」と明細の両方に一致しないよう完全一致で検索する
+    await expect(page.getByText('5.4秒', { exact: true })).toBeVisible();
     await expect(page.getByText('(時間切れ)')).toBeVisible();
-    await expect(page.getByText('4.2秒')).toBeVisible();
-    await expect(page.getByText('3.1秒')).toBeVisible();
-    await expect(page.getByText('2.8秒')).toHaveCount(0);
+    await expect(page.getByText('4.2秒', { exact: true })).toBeVisible();
+    await expect(page.getByText('3.1秒', { exact: true })).toBeVisible();
+    await expect(page.getByText('苦手な問題（3.1秒以上）', { exact: true })).toBeVisible();
+    await expect(page.getByText('2.8秒', { exact: true })).toHaveCount(0);
 
     const afterResult = await readQaState(page);
     expect(afterResult.weakItemCount).toBe(3);

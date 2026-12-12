@@ -60,6 +60,13 @@ export interface TrainingWeakReviewQueue {
   readonly items: readonly TrainingWeakSummaryItem[];
 }
 
+/**
+ * 苦手判定は「回答（または時間切れ）までの所要時間が 3,000ms を超えたか」だけで決める。
+ * 時間切れは独立した抽出条件ではない: 時間切れでも所要 3,000ms 以下（制限時間の直前に出題され、
+ * 考える時間がほとんど無かった問題）は意図的に除外する。表示は 0.1 秒単位の切り上げなので
+ * 3,001ms は「3.1秒」と表示され、見出し「苦手な問題（3.1秒以上）」と一致する。iOS
+ * `TrainingWeakItems.isWeakDuration` と同じ規則。
+ */
 const isWeakTrainingDuration = (durationMs: number): boolean => (
   Math.round(durationMs) > TRAINING_WEAK_THRESHOLD_MS
 );

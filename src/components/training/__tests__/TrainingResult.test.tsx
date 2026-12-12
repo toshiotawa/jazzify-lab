@@ -19,9 +19,13 @@ vi.mock('@/platform/supabaseTraining', () => ({
 }));
 
 vi.mock('@/utils/coachingTaskClearBridge', () => ({
-  isCoachingGameplayContext: () => mockIsCoachingGameplayContext(),
-  reportCoachingTaskClearIfNeeded: (...args: unknown[]) => mockReportCoachingTaskClearIfNeeded(...args),
-  reportCoachingTaskAttemptIfNeeded: (...args: unknown[]) => mockReportCoachingTaskAttemptIfNeeded(...args),
+  isCoachingGameplayContextAt: () => mockIsCoachingGameplayContext(),
+  reportCoachingTaskClearForLocation: (_location: unknown, ...args: unknown[]) => (
+    mockReportCoachingTaskClearIfNeeded(...args)
+  ),
+  reportCoachingTaskAttemptForLocation: (_location: unknown, ...args: unknown[]) => (
+    mockReportCoachingTaskAttemptIfNeeded(...args)
+  ),
 }));
 
 vi.mock('@/stores/authStore', () => ({
@@ -198,7 +202,10 @@ describe('TrainingResult', () => {
     );
 
     await waitFor(() => {
-      expect(mockReportCoachingTaskClearIfNeeded).toHaveBeenCalledWith('S');
+      expect(mockReportCoachingTaskClearIfNeeded).toHaveBeenCalledWith(
+        'S',
+        expect.objectContaining({ playId: expect.any(String) }),
+      );
     });
     expect(mockReportCoachingTaskAttemptIfNeeded).not.toHaveBeenCalled();
   });

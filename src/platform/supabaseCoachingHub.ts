@@ -840,18 +840,40 @@ export const getOrInitCoachingReviewState = async (
   return parseBlockReviewState(data, cycleId);
 };
 
+/**
+ * PostgREST が「その引数の組み合わせの関数が無い」と返したか。
+ * p_play_id 付きの新シグネチャが未適用の DB（マイグレーション前）へのフォールバック判定に使う。
+ */
+const isMissingRpcSignatureError = (error: { code?: string; message?: string } | null): boolean => {
+  if (!error) return false;
+  if (error.code === 'PGRST202') return true;
+  const message = error.message ?? '';
+  return /could not find the function/i.test(message);
+};
+
 export const advanceCoachingReviewItem = async (
   cycleId: string,
   expectedItemKey: string,
   action: 'clear' | 'skip',
   rank = 'S',
+  playId?: string | null,
 ): Promise<CoachingReviewAdvanceResult> => {
-  const { data, error } = await getSupabaseClient().rpc('advance_coaching_review_item', {
+  const baseParams = {
     p_cycle_id: cycleId,
     p_expected_item_key: expectedItemKey,
     p_action: action,
     p_rank: rank,
-  });
+  };
+  const client = getSupabaseClient();
+  let response = await client.rpc(
+    'advance_coaching_review_item',
+    playId ? { ...baseParams, p_play_id: playId } : baseParams,
+  );
+  if (response.error && playId && isMissingRpcSignatureError(response.error)) {
+    // 旧 DB（p_play_id 未対応）でも従来どおり進行できるようにする
+    response = await client.rpc('advance_coaching_review_item', baseParams);
+  }
+  const { data, error } = response;
   if (error) {
     throw new Error(error.message);
   }

@@ -11,6 +11,7 @@ import {
   type TrainingWeakSummaryItem,
 } from '@/game/training/trainingWeakItems';
 import { upsertTrainingScore } from '@/platform/supabaseTraining';
+import type { CoachingGameplayLocationSnapshot } from '@/utils/coachingTaskClearBridge';
 import { useAuthStore } from '@/stores/authStore';
 import { cn } from '@/utils/cn';
 
@@ -30,6 +31,107 @@ interface TrainingResultProps {
   readonly answerLogsPayload?: readonly TrainingAnswerLogPayload[];
   readonly onStartWeakReview?: () => void;
 }
+
+type TrainingPersistResult = { bestScore: number; bestRank: TrainingLetterRank; isNewBest: boolean };
+
+type TrainingPostSaveOutcome =
+  | { readonly status: 'persist_failed' }
+  | { readonly status: 'saved'; readonly rankPosition: number | null };
+
+interface TrainingPostSaveParams {
+  readonly persist: Promise<TrainingPersistResult>;
+  readonly trainingId: string;
+  readonly score: number;
+  readonly rank: TrainingLetterRank;
+  readonly coachingGoalLessonSongId: string | null;
+  readonly coachingGoalSet: TrainingGoalSet | null;
+  readonly location: CoachingGameplayLocationSnapshot;
+  readonly playId: string;
+}
+
+const captureTrainingPlayLocation = (): CoachingGameplayLocationSnapshot => (
+  typeof window === 'undefined'
+    ? { search: '', hash: '' }
+    : { search: window.location.search, hash: window.location.hash }
+);
+
+const createTrainingPlayId = (): string => {
+  const cryptoApi = typeof globalThis !== 'undefined' ? globalThis.crypto : undefined;
+  if (cryptoApi && typeof cryptoApi.randomUUID === 'function') {
+    return cryptoApi.randomUUID();
+  }
+  // p_play_id は uuid 型のため、randomUUID が無い環境でも UUID v4 形式で発行する
+  const bytes = new Uint8Array(16);
+  for (let i = 0; i < bytes.length; i += 1) {
+    bytes[i] = Math.floor(Math.random() * 256);
+  }
+  if (cryptoApi && typeof cryptoApi.getRandomValues === 'function') {
+    cryptoApi.getRandomValues(bytes);
+  }
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+};
+
+/**
+ * スコア保存後の順位取得・コーチング目標セットの達成/未達記録。
+ * コンポーネントのライフサイクルから切り離して最後まで実行する（結果画面を閉じても記録が欠けない）。
+ * 呼び出し側は 1 プレイにつき 1 回だけ起動し、返り値は UI 更新にのみ使う。
+ */
+const runTrainingResultPostSave = async (
+  params: TrainingPostSaveParams,
+): Promise<TrainingPostSaveOutcome> => {
+  try {
+    await params.persist;
+  } catch {
+    return { status: 'persist_failed' };
+  }
+  let rankPosition: number | null = null;
+  try {
+    const {
+      isCoachingGameplayContextAt,
+      reportCoachingTaskAttemptForLocation,
+      reportCoachingTaskClearForLocation,
+    } = await import('@/utils/coachingTaskClearBridge');
+    const inCoachingContext = isCoachingGameplayContextAt(params.location);
+    if (!inCoachingContext && params.coachingGoalLessonSongId) {
+      const { recordCoachingGoalSetLessonClear } = await import('@/platform/supabaseLessonRequirements');
+      await recordCoachingGoalSetLessonClear(params.coachingGoalLessonSongId);
+    }
+    const { fetchMyTrainingSummary } = await import('@/platform/supabaseTraining');
+    const summary = await fetchMyTrainingSummary();
+    rankPosition = summary.find((row) => row.trainingId === params.trainingId)?.rankPosition ?? null;
+    const goalSet = params.coachingGoalSet;
+    if (goalSet) {
+      const summaryMap = new Map<string, TrainingScoreSummary>(
+        summary.map((row) => [row.trainingId, row]),
+      );
+      const goalProgress = computeTrainingGoalProgress(goalSet, summaryMap);
+      if (goalProgress.isComplete) {
+        await reportCoachingTaskClearForLocation(params.location, 'S', { playId: params.playId });
+      } else if (inCoachingContext) {
+        await reportCoachingTaskAttemptForLocation(params.location, {
+          outcome: 'condition_failed',
+          taskType: 'training_goal_set',
+          achievedRank: params.rank,
+          score: params.score,
+          metrics: {
+            goal_set_id: goalSet.id,
+            training_id: params.trainingId,
+            score: params.score,
+            rank: params.rank,
+            cleared_count: goalProgress.cleared,
+            total_count: goalProgress.total,
+          },
+        });
+      }
+    }
+  } catch {
+    /* スコア保存は完了済みのため順位取得・コーチング記録失敗で saved/persistRef を巻き戻さない */
+  }
+  return { status: 'saved', rankPosition };
+};
 
 export const TrainingResult: React.FC<TrainingResultProps> = ({
   trainingTitle,
@@ -56,9 +158,22 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
   const [saved, setSaved] = useState(practiceMode);
   const persistRef = useRef<{
     key: string;
-    promise: Promise<{ bestScore: number; bestRank: TrainingLetterRank; isNewBest: boolean }>;
+    promise: Promise<TrainingPersistResult>;
   } | null>(null);
-  const attemptReportedKeyRef = useRef<string | null>(null);
+  const postSaveRef = useRef<{
+    key: string;
+    promise: Promise<TrainingPostSaveOutcome>;
+  } | null>(null);
+  // プレイ終了（= 結果画面の表示）時点のコーチング文脈と冪等キーを確定する。
+  // 結果画面を閉じて hash が変わっても、この値で記録を最後まで行う。
+  const playLocationRef = useRef<CoachingGameplayLocationSnapshot | null>(null);
+  if (playLocationRef.current === null) {
+    playLocationRef.current = captureTrainingPlayLocation();
+  }
+  const playIdRef = useRef<string | null>(null);
+  if (playIdRef.current === null) {
+    playIdRef.current = createTrainingPlayId();
+  }
 
   useEffect(() => {
     if (practiceMode) return undefined;
@@ -71,13 +186,34 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
       };
     }
     const activePersist = persistRef.current;
-    const persistAndSync = async () => {
-      let result: { bestScore: number; bestRank: TrainingLetterRank; isNewBest: boolean };
+    if (postSaveRef.current?.key !== key) {
+      // 記録処理はアンマウントで中断しない（1 プレイにつき 1 回だけ起動する）
+      postSaveRef.current = {
+        key,
+        promise: runTrainingResultPostSave({
+          persist: activePersist.promise,
+          trainingId,
+          score,
+          rank,
+          coachingGoalLessonSongId,
+          coachingGoalSet,
+          location: playLocationRef.current ?? captureTrainingPlayLocation(),
+          playId: playIdRef.current ?? createTrainingPlayId(),
+        }),
+      };
+    }
+    const activePostSave = postSaveRef.current;
+
+    const syncUi = async () => {
+      let result: TrainingPersistResult;
       try {
         result = await activePersist.promise;
       } catch {
         if (persistRef.current?.key === key) {
           persistRef.current = null;
+        }
+        if (postSaveRef.current?.key === key) {
+          postSaveRef.current = null;
         }
         if (!cancelled) setSaved(false);
         return;
@@ -87,57 +223,13 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
       setIsHighScore(result.isNewBest);
       setSaved(true);
 
-      try {
-        const {
-          isCoachingGameplayContext,
-          reportCoachingTaskAttemptIfNeeded,
-          reportCoachingTaskClearIfNeeded,
-        } = await import('@/utils/coachingTaskClearBridge');
-        if (cancelled) return;
-        if (!isCoachingGameplayContext() && coachingGoalLessonSongId) {
-          const { recordCoachingGoalSetLessonClear } = await import('@/platform/supabaseLessonRequirements');
-          if (cancelled) return;
-          await recordCoachingGoalSetLessonClear(coachingGoalLessonSongId);
-          if (cancelled) return;
-        }
-        const { fetchMyTrainingSummary } = await import('@/platform/supabaseTraining');
-        if (cancelled) return;
-        const summary = await fetchMyTrainingSummary();
-        if (cancelled) return;
-        if (coachingGoalSet) {
-          const summaryMap = new Map<string, TrainingScoreSummary>(
-            summary.map((row) => [row.trainingId, row]),
-          );
-          const goalProgress = computeTrainingGoalProgress(coachingGoalSet, summaryMap);
-          if (goalProgress.isComplete) {
-            await reportCoachingTaskClearIfNeeded('S');
-            if (cancelled) return;
-          } else if (isCoachingGameplayContext() && attemptReportedKeyRef.current !== key) {
-            attemptReportedKeyRef.current = key;
-            void reportCoachingTaskAttemptIfNeeded({
-              outcome: 'condition_failed',
-              taskType: 'training_goal_set',
-              achievedRank: rank,
-              score,
-              metrics: {
-                goal_set_id: coachingGoalSet.id,
-                training_id: trainingId,
-                score,
-                rank,
-                cleared_count: goalProgress.cleared,
-                total_count: goalProgress.total,
-              },
-            });
-          }
-        }
-        const mine = summary.find((row) => row.trainingId === trainingId);
-        setRankPosition(mine?.rankPosition ?? null);
-      } catch {
-        /* スコア保存は完了済みのため順位取得・コーチング記録失敗で saved/persistRef を巻き戻さない */
-      }
+      const outcome = await activePostSave.promise;
+      if (cancelled || outcome.status !== 'saved') return;
+      setRankPosition(outcome.rankPosition);
     };
-    void persistAndSync();
+    void syncUi();
     return () => {
+      // 画面更新だけを止める。保存・コーチング記録は runTrainingResultPostSave 側で継続する
       cancelled = true;
     };
   }, [practiceMode, trainingId, score, rank, coachingGoalLessonSongId, coachingGoalSet, answerLogsPayload]);

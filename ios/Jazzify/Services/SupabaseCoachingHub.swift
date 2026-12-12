@@ -298,26 +298,31 @@ extension SupabaseService {
         cycleId: UUID,
         expectedItemKey: String,
         action: String,
-        rank: String = "S"
+        rank: String = "S",
+        playId: UUID? = nil
     ) async throws -> CoachingReviewAdvanceResult {
-        struct Params: Encodable {
-            let p_cycle_id: UUID
-            let p_expected_item_key: String
-            let p_action: String
-            let p_rank: String
+        let params = CoachingReviewAdvanceParams(
+            cycleId: cycleId,
+            expectedItemKey: expectedItemKey,
+            action: action,
+            rank: rank,
+            playId: playId
+        )
+        do {
+            return try await client
+                .rpc("advance_coaching_review_item", params: params)
+                .execute()
+                .value
+        } catch {
+            // p_play_id 未対応の DB（マイグレーション適用前）では従来の 4 引数で再試行する
+            guard playId != nil, CoachingRpcCompatibility.isMissingFunctionSignature(error) else {
+                throw error
+            }
+            return try await client
+                .rpc("advance_coaching_review_item", params: params.withoutPlayId())
+                .execute()
+                .value
         }
-        return try await client
-            .rpc(
-                "advance_coaching_review_item",
-                params: Params(
-                    p_cycle_id: cycleId,
-                    p_expected_item_key: expectedItemKey,
-                    p_action: action,
-                    p_rank: rank
-                )
-            )
-            .execute()
-            .value
     }
 
     func fetchCoachingLaunchModalEnabled() async -> Bool {

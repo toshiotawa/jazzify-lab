@@ -43,6 +43,9 @@ enum TrainingWeakItems {
         "Cb", "Gb", "Db", "Ab", "Eb", "Bb", "F", "C", "G", "D", "A", "E", "B", "F#", "C#"
     ]
 
+    /// 苦手判定は所要時間が 3,000ms を超えたかだけで決める（Web `isWeakTrainingDuration` と同じ）。
+    /// 時間切れは独立した抽出条件ではなく、時間切れでも所要 3,000ms 以下（制限時間の直前に出題された問題）は意図的に除外する。
+    /// 表示は 0.1 秒単位の切り上げなので 3,001ms は「3.1秒」になり、見出し「3.1秒以上」と一致する。
     static func isWeakDuration(_ durationMs: Int) -> Bool {
         durationMs > weakThresholdMs
     }

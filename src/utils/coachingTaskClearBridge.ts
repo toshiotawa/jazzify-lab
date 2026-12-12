@@ -95,13 +95,76 @@ export const isCoachingGameplayContext = (): boolean =>
   resolveCoachingSlideEmbeddedFromLocation() !== null ||
   resolveCoachingTaskIdFromLocation() !== null;
 
-export const reportCoachingTaskClearIfNeeded = async (rank: string): Promise<boolean> => {
-  const review = resolveCoachingReviewFromLocation();
+/**
+ * プレイ終了時点の URL（search / hash）のスナップショット。
+ * 結果画面を閉じて hash が変わった後でも、プレイしたコーチング課題へ確実に記録するために使う。
+ */
+export interface CoachingGameplayLocationSnapshot {
+  readonly search: string;
+  readonly hash: string;
+}
+
+export const captureCoachingGameplayLocation = (): CoachingGameplayLocationSnapshot => {
+  if (typeof window === 'undefined') {
+    return { search: '', hash: '' };
+  }
+  return { search: window.location.search, hash: window.location.hash };
+};
+
+export const isCoachingGameplayContextAt = (
+  location: CoachingGameplayLocationSnapshot,
+): boolean =>
+  resolveCoachingReviewReturn(location.search, location.hash) !== null ||
+  resolveCoachingSlideEmbeddedReturn(location.search, location.hash) !== null ||
+  isCoachingTaskReturn(location.search, location.hash) !== null;
+
+/** 1 プレイにつき 1 つ発行する冪等キー（復習進行 RPC の p_play_id）。 */
+export const createCoachingPlayId = (): string => {
+  const cryptoApi = typeof globalThis !== 'undefined' ? globalThis.crypto : undefined;
+  if (cryptoApi && typeof cryptoApi.randomUUID === 'function') {
+    return cryptoApi.randomUUID();
+  }
+  const bytes = new Uint8Array(16);
+  if (cryptoApi && typeof cryptoApi.getRandomValues === 'function') {
+    cryptoApi.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i += 1) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+};
+
+export interface CoachingTaskClearOptions {
+  /** 同一プレイの再送・同時送信を DB 側で 1 回に畳むための ID。未指定なら呼び出しごとに発行する。 */
+  readonly playId?: string;
+}
+
+export const reportCoachingTaskClearIfNeeded = async (
+  rank: string,
+  options: CoachingTaskClearOptions = {},
+): Promise<boolean> => reportCoachingTaskClearForLocation(captureCoachingGameplayLocation(), rank, options);
+
+export const reportCoachingTaskClearForLocation = async (
+  location: CoachingGameplayLocationSnapshot,
+  rank: string,
+  options: CoachingTaskClearOptions = {},
+): Promise<boolean> => {
+  const review = resolveCoachingReviewReturn(location.search, location.hash);
   if (review) {
-    const result = await advanceCoachingReviewItem(review.cycleId, review.itemKey, 'clear', rank);
+    const result = await advanceCoachingReviewItem(
+      review.cycleId,
+      review.itemKey,
+      'clear',
+      rank,
+      options.playId ?? createCoachingPlayId(),
+    );
     return result.ok;
   }
-  const embedded = resolveCoachingSlideEmbeddedFromLocation();
+  const embedded = resolveCoachingSlideEmbeddedReturn(location.search, location.hash);
   if (embedded) {
     await recordCoachingSlideEmbeddedTaskClear(
       embedded.slideId,
@@ -111,7 +174,7 @@ export const reportCoachingTaskClearIfNeeded = async (rank: string): Promise<boo
     );
     return true;
   }
-  const taskId = resolveCoachingTaskIdFromLocation();
+  const taskId = isCoachingTaskReturn(location.search, location.hash);
   if (!taskId) {
     return false;
   }
@@ -200,9 +263,16 @@ export const reportCoachingTaskAttemptIfNeeded = async (
   if (typeof window === 'undefined') {
     return false;
   }
+  return reportCoachingTaskAttemptForLocation(captureCoachingGameplayLocation(), input);
+};
+
+export const reportCoachingTaskAttemptForLocation = async (
+  location: CoachingGameplayLocationSnapshot,
+  input: CoachingTaskAttemptInput,
+): Promise<boolean> => {
   const params = resolveCoachingTaskAttemptParams(
-    window.location.search,
-    window.location.hash,
+    location.search,
+    location.hash,
     input,
   );
   if (!params) {

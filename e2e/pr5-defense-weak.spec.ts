@@ -18,6 +18,8 @@ interface QaState {
   readonly weakReviewTotal: number | null;
   readonly weakReviewCompleted: boolean;
   readonly weakItemCount: number;
+  readonly judgePhraseIndex: number | null;
+  readonly backingSwitchPending: boolean;
   readonly lastDefensePhraseLoopLogsCount: number | null;
   readonly recordCounts: {
     readonly recordDefensePhraseLoopLogs: number;
@@ -32,6 +34,7 @@ interface QaWindowApi {
   readonly forceGameOver: () => void;
   readonly seedWeakPhraseLoops: () => void;
   readonly completeCurrentPhrase: () => boolean;
+  readonly pressNote: (midiNote: number) => boolean;
   readonly completeWeakReview: () => void;
   readonly simulateEnemyHit: () => void;
   readonly getState: () => QaState;
@@ -58,6 +61,34 @@ const waitForPhase = async (page: Page, expectedPhase: string): Promise<QaState>
   );
   return readQaState(page);
 };
+
+/** 伴奏切替（per_phrase の次ループ境界）が確定するまで待つ */
+const waitForBackingSwitchSettled = async (page: Page): Promise<QaState> => {
+  await page.waitForFunction(
+    () => {
+      const api = (window as Window & { __QA__?: QaWindowApi }).__QA__;
+      return Boolean(api && !api.getState().backingSwitchPending);
+    },
+    undefined,
+    { timeout: 15_000 },
+  );
+  return readQaState(page);
+};
+
+const pressNote = async (page: Page, midiNote: number): Promise<QaState> => (
+  page.evaluate((note) => {
+    const api = (window as Window & { __QA__?: QaWindowApi }).__QA__;
+    if (!api) {
+      throw new Error('window.__QA__ is not defined');
+    }
+    api.pressNote(note);
+    return api.getState();
+  }, midiNote)
+);
+
+const MIDI_MI = 64;
+const MIDI_RE = 62;
+const MIDI_FA = 65;
 
 const setupDefenseQaRoutes = async (page: Page): Promise<{ loopLogsPosts: number; lastPhraseLogsCount: number | null }> => {
   await page.addInitScript(() => {
@@ -191,7 +222,8 @@ test.describe('PR5 Defense weak phrases & in-place weak review', () => {
 
     for (let step = 0; step < 3; step += 1) {
       const expectedRemaining = 3 - step;
-      const stateBefore = await readQaState(page);
+      // 伴奏切替の確定前は復習位置を進めない仕様（iOS と同じ）。切替確定を待ってから次を弾く
+      const stateBefore = await waitForBackingSwitchSettled(page);
       expect(stateBefore.weakReviewRemaining).toBe(expectedRemaining);
       const ok = await page.evaluate(() => {
         const api = (window as Window & { __QA__?: QaWindowApi }).__QA__;
@@ -227,6 +259,64 @@ test.describe('PR5 Defense weak phrases & in-place weak review', () => {
 
     await completeOverlay.getByRole('button', { name: '復習終了' }).click();
     await expect(page.getByTestId('qa-harness-home')).toHaveText('qa.harnessHome screen=home');
+  });
+
+  test('fast 120ms input during weak review cannot complete before the last phrase (ファ) is played', async ({ page }) => {
+    await setupDefenseQaRoutes(page);
+    await page.goto('/__qa/defense-weak');
+    await waitForPhase(page, 'playing');
+    await page.evaluate(() => {
+      const api = (window as Window & { __QA__?: QaWindowApi }).__QA__;
+      api?.seedWeakPhraseLoops();
+      api?.forceClear();
+    });
+    await waitForPhase(page, 'result');
+    await page.getByRole('button', { name: '苦手なフレーズだけ再プレイ（3件）' }).click();
+    const reviewPlaying = await waitForPhase(page, 'playing');
+    expect(reviewPlaying.weakReviewTotal).toBe(3);
+
+    // 復習キューは QA Phrase 3（ミ）→ 2（レ）→ 4（ファ）
+    const ready = await waitForBackingSwitchSettled(page);
+    expect(ready.judgePhraseIndex).toBe(2);
+    expect(ready.weakReviewRemaining).toBe(3);
+
+    // ミ→レ→レ→ファを 120ms 間隔で入力
+    const afterMi = await pressNote(page, MIDI_MI);
+    expect(afterMi.weakReviewRemaining).toBe(2);
+    expect(afterMi.weakReviewCompleted).toBe(false);
+    await page.waitForTimeout(120);
+    const afterRe1 = await pressNote(page, MIDI_RE);
+    await page.waitForTimeout(120);
+    const afterRe2 = await pressNote(page, MIDI_RE);
+    // 2 回目のレの直後でも完了しない（伴奏切替前に位置を進めない）
+    expect(afterRe2.weakReviewCompleted).toBe(false);
+    expect(afterRe2.weakReviewRemaining).toBeGreaterThanOrEqual(1);
+    expect([1, 2]).toContain(afterRe2.weakReviewRemaining);
+    expect(afterRe1.weakReviewCompleted).toBe(false);
+    await page.waitForTimeout(120);
+    const afterFa = await pressNote(page, MIDI_FA);
+    // ファの伴奏へ切り替わる前なので、ファを弾いてもまだ完了しない
+    expect(afterFa.weakReviewCompleted).toBe(false);
+    expect(afterFa.weakReviewRemaining).toBeGreaterThanOrEqual(1);
+    await expect(page.getByTestId('weak-review-complete-overlay')).toHaveCount(0);
+
+    // レの伴奏が確定した後にレを弾くと残り 1（判定はファへ）
+    let state = await waitForBackingSwitchSettled(page);
+    if (state.weakReviewRemaining === 2) {
+      expect(state.judgePhraseIndex).toBe(1);
+      state = await pressNote(page, MIDI_RE);
+    }
+    expect(state.weakReviewRemaining).toBe(1);
+    expect(state.weakReviewCompleted).toBe(false);
+    expect(state.judgePhraseIndex).toBe(3);
+
+    // ファの伴奏が確定してからファを弾いて初めて完了
+    const beforeFa = await waitForBackingSwitchSettled(page);
+    expect(beforeFa.weakReviewCompleted).toBe(false);
+    const done = await pressNote(page, MIDI_FA);
+    expect(done.weakReviewCompleted).toBe(true);
+    expect(done.weakReviewRemaining).toBe(0);
+    await expect(page.getByTestId('weak-review-complete-overlay')).toBeVisible();
   });
 
   test('gameover result shows weak phrases and persists loop logs once', async ({ page }) => {
