@@ -287,7 +287,7 @@ describe.runIf(canRun)('createEnhancedPitchPleaseDetector', () => {
                 if (clear) {
                   expect(frame.clearAttackMidi).toBe(midi);
                   expect(db).toBe(frame.peakDb);
-                  expect(levels[midi]).toBeGreaterThanOrEqual(0.8);
+                  expect(levels[midi]).toBeGreaterThanOrEqual(0.75);
                   clearAttacks += 1;
                 }
                 active.add(midi);

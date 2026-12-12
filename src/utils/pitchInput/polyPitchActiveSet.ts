@@ -239,6 +239,10 @@ const competingHarmonic = (midi: number, level: number, levels: Float32Array): b
     || levels[midi + 12] >= upperGate || levels[midi + 19] >= upperGate;
 };
 
+const isYoungStrike = (other: number, levels: Float32Array, tracker: PolyOnsetTracker,
+  config: PolyOnsetTrackerConfig): boolean => levels[other] >= 0.5
+  && (tracker.emitted[other] !== 1 || tracker.framesSinceOn[other] <= config.neighborYoungFrames);
+
 type NoteOnHandler = (midi: number, verifiedAttackDb?: number, clearAttack?: boolean) => void;
 
 const emitOnset = (
@@ -389,9 +393,9 @@ export const stepPolyOnsetTracker = (
     const expectedRepeat = expected && tracker.dipped[midi] === 1 && level >= config.strongLevel
       && (evidence?.attackMidi === undefined || (attacked && tracker.framesSinceOn[midi] >= 6));
     // A new octave or neighbouring note can lift the RMS of a fading key.
-    const competingStrike = (dominant !== undefined || renewedPartial)
-      && (levels[midi + 12] >= 0.5 || levels[midi + 19] >= 0.5
-        || levels[midi - 1] >= 0.5 || levels[midi + 1] >= 0.5);
+    const competingStrike = (repeatAttack || expectedRepeat) && (dominant !== undefined || renewedPartial)
+      && (isYoungStrike(midi + 12, levels, tracker, config) || isYoungStrike(midi + 19, levels, tracker, config)
+        || isYoungStrike(midi - 1, levels, tracker, config) || isYoungStrike(midi + 1, levels, tracker, config));
     if ((repeatAttack || expectedRepeat) && !competingStrike) {
       tracker.recentDip[midi] = 0;
       tracker.emitted[midi] = 0;
@@ -403,7 +407,7 @@ export const stepPolyOnsetTracker = (
       tracker.emitted[midi] = 1;
       tracker.framesSinceOn[midi] = 0;
       emitOnset(onNoteOn, midi, (attacked && level >= 0.75) || renewedPartial ? evidence?.peakDb : undefined,
-        evidence?.clearAttackMidi === midi && level >= 0.8 && strongKeys === 1);
+        evidence?.clearAttackMidi === midi && strongKeys === 1 && (level >= 0.8 || clearRepeat));
       continue;
     }
 

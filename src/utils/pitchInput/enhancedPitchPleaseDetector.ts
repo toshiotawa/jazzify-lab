@@ -807,7 +807,7 @@ export const createEnhancedPitchPleaseDetector = (
       // that ambiguity when the model clearly favors one of the two keys.
       const nearby = Math.min(probs.length - 2, Math.floor(peakBin / 3));
       const neighbor = probs[nearby] > probs[nearby + 1] ? nearby : nearby + 1;
-      const isolated = fundamentalRise > 0 && riseDb >= 10 && outputProminence >= 20 && probs[neighbor] >= 0.85
+      const isolated = (fundamentalRise > 0 || peakBin <= 1) && riseDb >= 10 && outputProminence >= 20 && probs[neighbor] >= 0.85
         && Math.abs(probs[nearby] - probs[nearby + 1]) > 0.5
         && Math.abs(peakBin - 3 * neighbor) <= 2;
       // In a legato line the new key can replace the old one with little
@@ -834,8 +834,12 @@ export const createEnhancedPitchPleaseDetector = (
         ? dominantMidi : -1;
       // Require a local energy jump AND a distinct spectral attack. This is
       // stricter than the ordinary attack used to confirm model candidates.
-      const clearAttackMidi = riseDb >= 6 && outputProminence >= 22
-        ? (fundamentalRise >= 6 ? attackMidi : repeatMidi) : -1;
+      let clearAttackMidi = -1;
+      if (riseDb >= 6 && outputProminence >= 22) {
+        if (fundamentalRise >= 6 && (attackMidi === dominantMidi
+          || (attackMidi === octave && lowerOctaveRising))) clearAttackMidi = attackMidi;
+        else if (fundamentalRise < 6 && repeatMidi === dominantMidi) clearAttackMidi = repeatMidi;
+      }
       out.push({ t, emit, probs, peakDb, attackMidi, repeatMidi, dominantMidi, clearAttackMidi });
     }
     return out;

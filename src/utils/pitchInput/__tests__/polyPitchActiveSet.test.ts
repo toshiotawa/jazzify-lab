@@ -543,7 +543,26 @@ describe('Quiet microphone attacks', () => {
     push([[60, 0.79]], 60, 60);
     expect(off).toHaveBeenCalledWith(60);
     expect(on).toHaveBeenCalledTimes(2);
-    expect(on).toHaveBeenLastCalledWith(60, -61);
+    expect(on).toHaveBeenLastCalledWith(60, -61, true);
+  });
+
+  it.each([61, 72, 79])('allows a repeat over an established holding note %i', (held) => {
+    const { push, on, off } = setup();
+    push([[held, 0.95]], held, -1, held);
+    for (let i = 0; i < 4; i += 1) push([[held, 0.7]], -1, -1, held);
+    expect(on).toHaveBeenCalledWith(held, -61);
+    for (let i = 0; i < 8; i += 1) push([[60, 0.95], [held, 0.7]], 60);
+    push([[60, 0.5], [held, 0.7]], -1);
+    push([[60, 0.79], [held, 0.7]], 60, 60);
+    expect(off).toHaveBeenCalledWith(60);
+    expect(on).toHaveBeenLastCalledWith(60, -61, true);
+  });
+
+  it('does not mark an initial 0.79 attack as clear', () => {
+    const { push, on } = setup();
+    push([[60, 0.79]], 60, 60);
+    push([[60, 0.79]], 60, 60);
+    expect(on).toHaveBeenCalledWith(60, -61);
   });
 
   it('does not grant extra speaker headroom to a chord or a different pitch', () => {

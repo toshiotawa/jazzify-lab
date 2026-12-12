@@ -767,7 +767,7 @@ var createEnhancedPitchPleaseDetector = (weights, opts) => {
       const emit = emitOverride ?? Math.ceil(((e - 1) / SR + RESAMPLER_DELAY) * SR_IN / QUANTUM - 1e-9) * QUANTUM / SR_IN;
       const nearby = Math.min(probs.length - 2, Math.floor(peakBin / 3));
       const neighbor = probs[nearby] > probs[nearby + 1] ? nearby : nearby + 1;
-      const isolated = fundamentalRise > 0 && riseDb >= 10 && outputProminence >= 20 && probs[neighbor] >= 0.85 && Math.abs(probs[nearby] - probs[nearby + 1]) > 0.5 && Math.abs(peakBin - 3 * neighbor) <= 2;
+      const isolated = (fundamentalRise > 0 || peakBin <= 1) && riseDb >= 10 && outputProminence >= 20 && probs[neighbor] >= 0.85 && Math.abs(probs[nearby] - probs[nearby + 1]) > 0.5 && Math.abs(peakBin - 3 * neighbor) <= 2;
       const legato = riseDb >= 2 && fundamentalRise >= 12 && dominantMidi <= 108 && probs[dominantMidi - 21] >= 0.9;
       const rising = outputProminence >= 16 && (legato || riseDb >= 3 && fundamentalRise >= 5);
       let attackMidi = rising ? dominantMidi : -1;
@@ -782,7 +782,11 @@ var createEnhancedPitchPleaseDetector = (weights, opts) => {
       }
       const renewedOctave = octaveRise >= 5 && riseDb >= 5 && fundamentalRise >= -1;
       const repeatMidi = outputProminence >= 20 && riseDb >= 3.5 && (partialRise >= 3.5 || renewedOctave) ? dominantMidi : -1;
-      const clearAttackMidi = riseDb >= 6 && outputProminence >= 22 ? fundamentalRise >= 6 ? attackMidi : repeatMidi : -1;
+      let clearAttackMidi = -1;
+      if (riseDb >= 6 && outputProminence >= 22) {
+        if (fundamentalRise >= 6 && (attackMidi === dominantMidi || attackMidi === octave && lowerOctaveRising)) clearAttackMidi = attackMidi;
+        else if (fundamentalRise < 6 && repeatMidi === dominantMidi) clearAttackMidi = repeatMidi;
+      }
       out.push({ t, emit, probs, peakDb, attackMidi, repeatMidi, dominantMidi, clearAttackMidi });
     }
     return out;
@@ -994,6 +998,7 @@ var competingHarmonic = (midi, level, levels) => {
   const upperGate = Math.max(0.78, level + 0.12);
   return levels[midi - 12] >= lowerGate || levels[midi - 19] >= lowerGate || levels[midi + 12] >= upperGate || levels[midi + 19] >= upperGate;
 };
+var isYoungStrike = (other, levels, tracker, config) => levels[other] >= 0.5 && (tracker.emitted[other] !== 1 || tracker.framesSinceOn[other] <= config.neighborYoungFrames);
 var emitOnset = (onNoteOn, midi, verifiedAttackDb, clearAttack) => {
   if (verifiedAttackDb === void 0) onNoteOn(midi);
   else if (clearAttack) onNoteOn(midi, verifiedAttackDb, true);
@@ -1087,7 +1092,7 @@ var stepPolyOnsetTracker = (tracker, levels, thresholds, config, onNoteOn, onNot
     const clearRepeat = evidence?.clearAttackMidi === midi && strongKeys <= 1 && tracker.recentDip[midi] > 0;
     const repeatAttack = (renewedPartial || attacked && tracker.recentDip[midi] > 0) && tracker.framesSinceOn[midi] >= 6 && level >= Math.max(clearRepeat ? 0.75 : 0.85, thresholds.on) && !competingHarmonic(midi, level, levels);
     const expectedRepeat = expected && tracker.dipped[midi] === 1 && level >= config.strongLevel && (evidence?.attackMidi === void 0 || attacked && tracker.framesSinceOn[midi] >= 6);
-    const competingStrike = (dominant !== void 0 || renewedPartial) && (levels[midi + 12] >= 0.5 || levels[midi + 19] >= 0.5 || levels[midi - 1] >= 0.5 || levels[midi + 1] >= 0.5);
+    const competingStrike = (repeatAttack || expectedRepeat) && (dominant !== void 0 || renewedPartial) && (isYoungStrike(midi + 12, levels, tracker, config) || isYoungStrike(midi + 19, levels, tracker, config) || isYoungStrike(midi - 1, levels, tracker, config) || isYoungStrike(midi + 1, levels, tracker, config));
     if ((repeatAttack || expectedRepeat) && !competingStrike) {
       tracker.recentDip[midi] = 0;
       tracker.emitted[midi] = 0;
@@ -1102,7 +1107,7 @@ var stepPolyOnsetTracker = (tracker, levels, thresholds, config, onNoteOn, onNot
         onNoteOn,
         midi,
         attacked && level >= 0.75 || renewedPartial ? evidence?.peakDb : void 0,
-        evidence?.clearAttackMidi === midi && level >= 0.8 && strongKeys === 1
+        evidence?.clearAttackMidi === midi && strongKeys === 1 && (level >= 0.8 || clearRepeat)
       );
       continue;
     }
