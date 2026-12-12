@@ -37,6 +37,7 @@ interface EnhancedPitchPleaseFrame {
   readonly attackMidi?: number;
   readonly repeatMidi?: number;
   readonly clearAttackMidi?: number;
+  readonly repeatBlocked?: boolean;
   readonly dominantMidi?: number;
   readonly peakDb?: number;
   readonly probs: Float32Array;
@@ -337,6 +338,7 @@ export const createEnhancedPitchPleaseDetector = (
   let last: number | null = null;
   // Track the short RMS envelope at the model hop, independent of capture packet size.
   const hopDb = new Float64Array(8);
+  let impulseMask = 0;
   let peakBin = 0;
   // Compare the same CQT output row across hops, not the reflected right
   // edge of the window. Four hops (~46 ms) fit inside a 160 BPM sixteenth.
@@ -786,9 +788,14 @@ export const createEnhancedPitchPleaseDetector = (
       // Compare three hops around the model output with the preceding trough.
       // Use only PCM already available to the two-hop lookahead.
       let power = 0;
+      let peakPower = 0;
       for (let j = WIN + e - HOP - zb; j < WIN + e - zb; j += 1) {
-        power += z[j] * z[j];
+        const samplePower = z[j] * z[j];
+        power += samplePower;
+        peakPower = Math.max(peakPower, samplePower);
       }
+      // A peak above 36 times mean power blocks repeats for the three-hop attack window.
+      impulseMask = ((impulseMask << 1) | (peakPower * HOP > power * 36 ? 1 : 0)) & 7;
       const h = e / HOP;
       hopDb[h & 7] = 10 * Math.log10(Math.max(1e-12, power / HOP));
       const peakDb = Math.max(hopDb[h & 7], hopDb[(h - 1) & 7], hopDb[(h - 2) & 7]);
@@ -840,7 +847,8 @@ export const createEnhancedPitchPleaseDetector = (
           || (attackMidi === octave && lowerOctaveRising))) clearAttackMidi = attackMidi;
         else if (fundamentalRise < 6 && repeatMidi === dominantMidi) clearAttackMidi = repeatMidi;
       }
-      out.push({ t, emit, probs, peakDb, attackMidi, repeatMidi, dominantMidi, clearAttackMidi });
+      out.push({ t, emit, probs, peakDb, attackMidi, repeatMidi, dominantMidi, clearAttackMidi,
+        repeatBlocked: impulseMask !== 0 });
     }
     return out;
   };

@@ -271,6 +271,7 @@ export const stepPolyOnsetTracker = (
     readonly dominantMidi?: number;
     readonly repeatMidi?: number;
     readonly clearAttackMidi?: number;
+    readonly repeatBlocked?: boolean;
   },
 ): void => {
   const audible = (evidence?.peakDb ?? 0) >= -76;
@@ -396,7 +397,7 @@ export const stepPolyOnsetTracker = (
     const competingStrike = (repeatAttack || expectedRepeat) && (dominant !== undefined || renewedPartial)
       && (isYoungStrike(midi + 12, levels, tracker, config) || isYoungStrike(midi + 19, levels, tracker, config)
         || isYoungStrike(midi - 1, levels, tracker, config) || isYoungStrike(midi + 1, levels, tracker, config));
-    if ((repeatAttack || expectedRepeat) && !competingStrike) {
+    if ((repeatAttack || expectedRepeat) && !competingStrike && !evidence?.repeatBlocked) {
       tracker.recentDip[midi] = 0;
       tracker.emitted[midi] = 0;
       tracker.releaseFrames[midi] = 0;

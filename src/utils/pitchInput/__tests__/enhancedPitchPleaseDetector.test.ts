@@ -306,6 +306,36 @@ describe.runIf(canRun)('createEnhancedPitchPleaseDetector', () => {
     }
   }, 30000);
 
+  it('保持中の単発クリックで再打鍵を出さない', async () => {
+    const vendor = await loadVendor();
+    const bank = readFileSync(join(root, 'ios/Jazzify/Resources/FuchsMoehrFeltPianoLite.sf2'));
+    const header = bank.lastIndexOf('shdr') + 8 + 46 * ((60 - 21) / 3);
+    const start = bank.indexOf('smpl') + 8 + bank.readUInt32LE(header + 20) * 2;
+    let filtered = 0;
+    let energy = 0;
+    for (let i = 0; i < 8500; i += 1) {
+      filtered += 0.06 * (bank.readInt16LE(start + i * 2) - filtered);
+      energy += (filtered * Math.exp(-Math.max(0, i - 3200) / 850)) ** 2;
+    }
+    const gain = 10 ** (-58 / 20) / Math.sqrt(energy / 4500);
+    const signal = new Float32Array(48000);
+    for (let i = 0; i < signal.length; i += 1) signal[i] = bank.readInt16LE(start + i * 2) * gain;
+    signal[33600] += 0.026;
+    const det = createEnhancedPitchPleaseDetector(vendor.parsed, vendor);
+    const tracker = createPolyOnsetTracker();
+    const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+    const levels = new Float32Array(128);
+    const ons: number[] = [];
+    for (let i = 0; i < signal.length; i += CHUNK) {
+      for (const frame of det.push(signal.subarray(i, i + CHUNK))) {
+        fillLevelsFromPitchPleaseProbs(levels, frame.probs);
+        stepPolyOnsetTracker(tracker, levels, thresholds, config,
+          (midi) => { ons.push(midi); }, () => {}, 0, frame);
+      }
+    }
+    expect(ons).toEqual([60]);
+  }, 30000);
+
   it('部屋ノイズ＋ファンハムでは最大感度5でも誤発火しない', async () => {
     const { parsed, wasmModule, createResampler } = await loadVendor();
     const sr = 48_000;

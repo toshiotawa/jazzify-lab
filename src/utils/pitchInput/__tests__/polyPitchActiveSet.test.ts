@@ -524,9 +524,9 @@ describe('Quiet microphone attacks', () => {
     const off = vi.fn();
     const { thresholds, config } = scalePolyOnsetForSensitivity(3);
     const push = (entries: readonly (readonly [number, number])[], attackMidi: number,
-      clearAttackMidi = -1, dominantMidi = 60, mask = 0) => {
+      clearAttackMidi = -1, dominantMidi = 60, mask = 0, repeatMidi = -1) => {
       stepPolyOnsetTracker(tracker, stubLevels(entries), thresholds, config, on, off, mask,
-        { attackMidi, clearAttackMidi, dominantMidi, peakDb: -61 });
+        { attackMidi, clearAttackMidi, dominantMidi, repeatMidi, peakDb: -61 });
     };
     return { push, on, off };
   };
@@ -554,6 +554,14 @@ describe('Quiet microphone attacks', () => {
     for (let i = 0; i < 8; i += 1) push([[60, 0.95], [held, 0.7]], 60);
     push([[60, 0.5], [held, 0.7]], -1);
     push([[60, 0.79], [held, 0.7]], 60, 60);
+    expect(off).toHaveBeenCalledWith(60);
+    expect(on).toHaveBeenLastCalledWith(60, -61, true);
+  });
+
+  it('preserves clear renewed partials without a dip', () => {
+    const { push, on, off } = setup();
+    for (let i = 0; i < 8; i += 1) push([[60, 0.95]], 60, 60);
+    push([[60, 0.9]], -1, 60, 60, 0, 60);
     expect(off).toHaveBeenCalledWith(60);
     expect(on).toHaveBeenLastCalledWith(60, -61, true);
   });

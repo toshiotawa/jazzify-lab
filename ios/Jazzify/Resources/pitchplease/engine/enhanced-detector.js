@@ -334,6 +334,7 @@ var createEnhancedPitchPleaseDetector = (weights, opts) => {
   let nIn48 = 0;
   let last = null;
   const hopDb = new Float64Array(8);
+  let impulseMask = 0;
   let peakBin = 0;
   const spectra = new Float64Array(4 * N_BINS);
   let dominantMidi = -1;
@@ -748,9 +749,13 @@ var createEnhancedPitchPleaseDetector = (weights, opts) => {
       nextE += HOP * HOPF;
       const F = Math.floor(e / HOP) + 171;
       let power = 0;
+      let peakPower = 0;
       for (let j = WIN + e - HOP - zb; j < WIN + e - zb; j += 1) {
-        power += z[j] * z[j];
+        const samplePower = z[j] * z[j];
+        power += samplePower;
+        peakPower = Math.max(peakPower, samplePower);
       }
+      impulseMask = (impulseMask << 1 | (peakPower * HOP > power * 36 ? 1 : 0)) & 7;
       const h = e / HOP;
       hopDb[h & 7] = 10 * Math.log10(Math.max(1e-12, power / HOP));
       const peakDb = Math.max(hopDb[h & 7], hopDb[h - 1 & 7], hopDb[h - 2 & 7]);
@@ -787,7 +792,17 @@ var createEnhancedPitchPleaseDetector = (weights, opts) => {
         if (fundamentalRise >= 6 && (attackMidi === dominantMidi || attackMidi === octave && lowerOctaveRising)) clearAttackMidi = attackMidi;
         else if (fundamentalRise < 6 && repeatMidi === dominantMidi) clearAttackMidi = repeatMidi;
       }
-      out.push({ t, emit, probs, peakDb, attackMidi, repeatMidi, dominantMidi, clearAttackMidi });
+      out.push({
+        t,
+        emit,
+        probs,
+        peakDb,
+        attackMidi,
+        repeatMidi,
+        dominantMidi,
+        clearAttackMidi,
+        repeatBlocked: impulseMask !== 0
+      });
     }
     return out;
   };
@@ -1093,7 +1108,7 @@ var stepPolyOnsetTracker = (tracker, levels, thresholds, config, onNoteOn, onNot
     const repeatAttack = (renewedPartial || attacked && tracker.recentDip[midi] > 0) && tracker.framesSinceOn[midi] >= 6 && level >= Math.max(clearRepeat ? 0.75 : 0.85, thresholds.on) && !competingHarmonic(midi, level, levels);
     const expectedRepeat = expected && tracker.dipped[midi] === 1 && level >= config.strongLevel && (evidence?.attackMidi === void 0 || attacked && tracker.framesSinceOn[midi] >= 6);
     const competingStrike = (repeatAttack || expectedRepeat) && (dominant !== void 0 || renewedPartial) && (isYoungStrike(midi + 12, levels, tracker, config) || isYoungStrike(midi + 19, levels, tracker, config) || isYoungStrike(midi - 1, levels, tracker, config) || isYoungStrike(midi + 1, levels, tracker, config));
-    if ((repeatAttack || expectedRepeat) && !competingStrike) {
+    if ((repeatAttack || expectedRepeat) && !competingStrike && !evidence?.repeatBlocked) {
       tracker.recentDip[midi] = 0;
       tracker.emitted[midi] = 0;
       tracker.releaseFrames[midi] = 0;
