@@ -609,6 +609,55 @@ describe('isolated quiet clear repeats', () => {
     expect(on).toHaveBeenCalledWith(60, -55, true);
   });
 
+  it('rejects a weak upper octave candidate before it becomes dominant', () => {
+    const tracker = createPolyOnsetTracker();
+    const on = vi.fn();
+    const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+    tracker.emitted[59] = 1;
+    tracker.framesSinceOn[59] = 8;
+    tracker.recentDip[59] = 5;
+    stepPolyOnsetTracker(tracker, stubLevels([[59, 0.726], [71, 0.29]]), thresholds, config,
+      on, vi.fn(), 0, { attackMidi: -1, repeatMidi: 59, clearAttackMidi: 59, dominantMidi: 59, peakDb: -62.3 });
+    expect(on.mock.calls.every((call) => call[0] !== 59)).toBe(true);
+  });
+
+  it('rejects a weak upper twelfth candidate', () => {
+    const tracker = createPolyOnsetTracker();
+    const on = vi.fn();
+    const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+    tracker.emitted[59] = 1;
+    tracker.framesSinceOn[59] = 8;
+    tracker.recentDip[59] = 5;
+    stepPolyOnsetTracker(tracker, stubLevels([[59, 0.726], [78, 0.29]]), thresholds, config,
+      on, vi.fn(), 0, { attackMidi: -1, repeatMidi: 59, clearAttackMidi: 59, dominantMidi: 59, peakDb: -62.3 });
+    expect(on.mock.calls.every((call) => call[0] !== 59)).toBe(true);
+  });
+
+  it('does not mark a sub-0.7 expected repeat as a clear attack', () => {
+    const tracker = createPolyOnsetTracker();
+    const on = vi.fn();
+    const { thresholds, config } = scalePolyOnsetForSensitivity(5);
+    tracker.emitted[60] = 1;
+    tracker.framesSinceOn[60] = 8;
+    tracker.recentDip[60] = 5;
+    tracker.dipped[60] = 1;
+    stepPolyOnsetTracker(tracker, stubLevels([[60, 0.695]]), thresholds, config,
+      on, vi.fn(), 1, { attackMidi: 60, clearAttackMidi: 60, dominantMidi: 60, peakDb: -55 });
+    expect(on).toHaveBeenCalledWith(60);
+  });
+
+  it('accepts an isolated repeat at the top of the piano range', () => {
+    const tracker = createPolyOnsetTracker();
+    const on = vi.fn();
+    const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+    tracker.emitted[108] = 1;
+    tracker.framesSinceOn[108] = 8;
+    tracker.recentDip[108] = 5;
+    stepPolyOnsetTracker(tracker, stubLevels([[108, 0.71]]), thresholds, config,
+      on, vi.fn(), 0, { attackMidi: 108, clearAttackMidi: 108, dominantMidi: 108, peakDb: -55 });
+    expect(on).toHaveBeenCalledWith(108, -55, true);
+  });
+
   it.each([
     [0.71, 0.65, 60, false], [0.71, 0.8, 60, false], [0.71, 0, 64, false],
     [0.69, 0, 60, false], [0.71, 0, 60, true],
