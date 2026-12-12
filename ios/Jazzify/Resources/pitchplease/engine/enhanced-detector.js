@@ -788,7 +788,8 @@ var createEnhancedPitchPleaseDetector = (weights, opts) => {
       const renewedOctave = octaveRise >= 5 && riseDb >= 5 && fundamentalRise >= -1;
       const repeatMidi = outputProminence >= 20 && riseDb >= 3.5 && (partialRise >= 3.5 || renewedOctave) ? dominantMidi : -1;
       let clearAttackMidi = -1;
-      if (riseDb >= 6 && outputProminence >= 22) {
+      const clearLegato = legato && riseDb >= 3 && attackMidi === dominantMidi && impulseMask === 0;
+      if ((riseDb >= 6 || clearLegato) && outputProminence >= 22) {
         if (fundamentalRise >= 6 && (attackMidi === dominantMidi || attackMidi === octave && lowerOctaveRising)) clearAttackMidi = attackMidi;
         else if (fundamentalRise < 6 && repeatMidi === dominantMidi) clearAttackMidi = repeatMidi;
       }
@@ -1024,8 +1025,10 @@ var stepPolyOnsetTracker = (tracker, levels, thresholds, config, onNoteOn, onNot
   const attackMidi = evidence?.attackMidi ?? -1;
   const dominant = evidence?.dominantMidi;
   let strongKeys = 0;
+  let candidateKeys = 0;
   for (let midi = MIDI_PIANO_MIN; midi <= MIDI_PIANO_MAX; midi += 1) {
     if (levels[midi] >= 0.75) strongKeys += 1;
+    if (levels[midi] >= thresholds.on) candidateKeys += 1;
     if (tracker.releaseTail[midi] > 0) tracker.releaseTail[midi] -= 1;
     if (tracker.emitted[midi] === 1) {
       tracker.framesSinceOn[midi] += 1;
@@ -1105,7 +1108,8 @@ var stepPolyOnsetTracker = (tracker, levels, thresholds, config, onNoteOn, onNot
     else if (tracker.recentDip[midi] > 0) tracker.recentDip[midi] -= 1;
     const renewedPartial = evidence?.repeatMidi === midi && strongKeys <= 1;
     const clearRepeat = evidence?.clearAttackMidi === midi && strongKeys <= 1 && tracker.recentDip[midi] > 0;
-    const repeatAttack = (renewedPartial || attacked && tracker.recentDip[midi] > 0) && tracker.framesSinceOn[midi] >= 6 && level >= Math.max(clearRepeat ? 0.75 : 0.85, thresholds.on) && !competingHarmonic(midi, level, levels);
+    const isolatedClearRepeat = clearRepeat && strongKeys === 0 && candidateKeys === 1 && level >= Math.max(0.7, thresholds.on) && dominant === midi && (midi + 12 > MIDI_PIANO_MAX || levels[midi + 12] < POLY_SENSITIVITY_PERMISSIVE_OFF) && (midi + 19 > MIDI_PIANO_MAX || levels[midi + 19] < POLY_SENSITIVITY_PERMISSIVE_OFF);
+    const repeatAttack = (renewedPartial || attacked && tracker.recentDip[midi] > 0) && tracker.framesSinceOn[midi] >= 6 && level >= Math.max(isolatedClearRepeat ? 0.7 : clearRepeat ? 0.75 : 0.85, thresholds.on) && !competingHarmonic(midi, level, levels);
     const expectedRepeat = expected && tracker.dipped[midi] === 1 && level >= config.strongLevel && (evidence?.attackMidi === void 0 || attacked && tracker.framesSinceOn[midi] >= 6);
     const competingStrike = (repeatAttack || expectedRepeat) && (dominant !== void 0 || renewedPartial) && (isYoungStrike(midi + 12, levels, tracker, config) || isYoungStrike(midi + 19, levels, tracker, config) || isYoungStrike(midi - 1, levels, tracker, config) || isYoungStrike(midi + 1, levels, tracker, config));
     if ((repeatAttack || expectedRepeat) && !competingStrike && !evidence?.repeatBlocked) {
@@ -1121,8 +1125,8 @@ var stepPolyOnsetTracker = (tracker, levels, thresholds, config, onNoteOn, onNot
       emitOnset(
         onNoteOn,
         midi,
-        attacked && level >= 0.75 || renewedPartial ? evidence?.peakDb : void 0,
-        evidence?.clearAttackMidi === midi && strongKeys === 1 && (level >= 0.8 || clearRepeat)
+        attacked && level >= 0.75 || renewedPartial || isolatedClearRepeat ? evidence?.peakDb : void 0,
+        isolatedClearRepeat || evidence?.clearAttackMidi === midi && strongKeys === 1 && level >= 0.75 && (level >= 0.8 || clearRepeat)
       );
       continue;
     }

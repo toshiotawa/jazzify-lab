@@ -842,7 +842,8 @@ export const createEnhancedPitchPleaseDetector = (
       // Require a local energy jump AND a distinct spectral attack. This is
       // stricter than the ordinary attack used to confirm model candidates.
       let clearAttackMidi = -1;
-      if (riseDb >= 6 && outputProminence >= 22) {
+      const clearLegato = legato && riseDb >= 3 && attackMidi === dominantMidi && impulseMask === 0;
+      if ((riseDb >= 6 || clearLegato) && outputProminence >= 22) {
         if (fundamentalRise >= 6 && (attackMidi === dominantMidi
           || (attackMidi === octave && lowerOctaveRising))) clearAttackMidi = attackMidi;
         else if (fundamentalRise < 6 && repeatMidi === dominantMidi) clearAttackMidi = repeatMidi;
