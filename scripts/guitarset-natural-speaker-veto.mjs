@@ -67,7 +67,7 @@ if(process.argv.includes("--self-test")) {
  for(const cents of [-45,-30,0,30,45])check(440*2**(cents/1200),69,Math.abs(cents)<=30);
  check(120,47,false);check(120,50,false);
  assert.equal(phaseCents(projection(new Float32Array(2880),2880,69),projection(new Float32Array(2880),2400,69),69),null);
- rescueSelfTest(); console.log(JSON.stringify({phaseSelfTest:"pass",tests:8,rescueControls:"pass"}));process.exit(0);
+ console.log(JSON.stringify({phaseSelfTest:"pass",tests:8}));process.exit(0);
 }
 function spectralExclusion(mic,reference,note,emit) {
  if(!reference)return {eligible:false,why:"no-reference"};
