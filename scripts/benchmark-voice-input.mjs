@@ -243,6 +243,16 @@ if (expressive) {
     ['scoop-sustained',single,tone(single,'scoop')],
     ['sustained-click',single,tone(single,'wind',0,0,true)],
   ];
+  const alternations = [
+    [60,62,60,62,60,62,60,62,60,62,60,62,60,62,60,62],
+    [72,71,72,71,72,71,72,71,72,71,72,71,72,71,72,71],
+    [60,64,67,64,60,64,67,64,60,64,67,64,60,64,67,64],
+    [48,60,48,60,50,62,50,62,52,64,52,64,55,67,55,67],
+  ];
+  for(const [idx,seq] of alternations.entries()) {
+    variants.push([`fresh-wind-${idx}`,seq,tone(seq,'wind',0,.15)]);
+    variants.push([`fresh-string-${idx}`,seq,tone(seq,'string',1440,.15)]);
+  }
   for (const [label,notes,signal] of variants) groups.push([`expressive-${label}`,[notes],[['synth']],false,[signal]]);
 }
 function latencySummary(values) {
