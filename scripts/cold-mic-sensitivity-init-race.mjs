@@ -231,6 +231,14 @@ try{
    output.push(await executeOne(saved,0,0,-62,sustain,true,singleLabel,instrument+'-nsynth-sustain-tail'));
   }
  }
+ for(const paired of output.filter(x=>x.caseId.startsWith('piano-plus-dm7-g7-'))){
+  const parts=paired.caseId.split('-'),bgmDb=parts[4],bgmOffset=parts[5];
+  const control=output.find(x=>x.saved===paired.saved&&x.caseId==='jazzify-dm7-g7-only-'+bgmDb+'-'+bgmOffset);
+  for(const proof of paired.shadowProofs){
+   proof.sameMidiBgmOnlyGateEvent=control?.fullSpeakerGate.extras.some(e=>e.midi===proof.midi&&Math.abs(e.timeMs-proof.deliveryMs)<=93.75)??false;
+   proof.incrementalStrictHit=Boolean(proof.strictLabelHit)&&!proof.sameMidiBgmOnlyGateEvent;
+  }
+ }
  const rows=output.map(x=>({caseId:x.caseId,saved:x.saved,targetDb:x.targetDb,rawOnCount:x.rawOnCount,
   rawMatches:x.raw.matches.map(m=>[m.id,Number(m.delayMs.toFixed(1))]),rawMisses:x.raw.misses,
   gatedMatches:x.fullSpeakerGate.matches.map(m=>[m.id,Number(m.delayMs.toFixed(1))]),gatedMisses:x.fullSpeakerGate.misses,
