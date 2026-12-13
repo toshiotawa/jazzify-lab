@@ -50,9 +50,19 @@ final class DefenseSeparateTracksAudio: @unchecked Sendable {
     private var userVolume: Float = EarTrainingBattleVolumePreferences.loadPhraseVolume()
     private var voiceInputDucking = false
     private static let masterHeadroomGain: Float = 0.7
+    private let readVoicePolicy: () -> VoiceInputPolicySnapshot
+
     private init() {
+        readVoicePolicy = { VoiceSpeakerBleedCoordinator.shared.snapshot() }
         registerLifecycleObservers()
     }
+
+    #if DEBUG
+    // An isolated test instance uses the real installer and renderer without touching the audio route.
+    init(fixedVoicePolicy: VoiceInputPolicySnapshot) {
+        readVoicePolicy = { fixedVoicePolicy }
+    }
+    #endif
 
     func prepare(stage: DefenseStageDefinition, speedRatio: Double) async throws {
         guard stage.audioRegistrationMode == .sharedProgressionSeparateTracks else {
@@ -78,8 +88,7 @@ final class DefenseSeparateTracksAudio: @unchecked Sendable {
             )
             state.bgmGain = 0.5
             state.melodyGain = 0.5
-            self.mixerState = state
-            self.applyVoiceInputPlaybackGains()
+            self.installMixerState(state)
         }
     }
 
@@ -530,12 +539,18 @@ final class DefenseSeparateTracksAudio: @unchecked Sendable {
         }
     }
 
+    @MainActor
+    func installMixerState(_ state: DefenseSeparateTracksMixerState) {
+        mixerState = state
+        applyVoiceInputPlaybackGains()
+    }
+
     private func applyVoiceInputPlaybackGains() {
         guard let state = mixerState else {
             applyMasterVolume()
             return
         }
-        let snap = VoiceSpeakerBleedCoordinator.shared.snapshot()
+        let snap = readVoicePolicy()
         if voiceInputDucking, snap.voiceInputActive {
             state.melodyGain = snap.separateTracksMelodyGain
             state.bgmGain = VoiceInputAudioPolicy.defaultMelodyGain
@@ -548,7 +563,7 @@ final class DefenseSeparateTracksAudio: @unchecked Sendable {
 
     private func applyMasterVolume() {
         let duck = voiceInputDucking
-            ? VoiceSpeakerBleedCoordinator.shared.snapshot().duckFactor
+            ? readVoicePolicy().duckFactor
             : 1
         masterMixer.outputVolume = userVolume * duck * Self.masterHeadroomGain
     }
