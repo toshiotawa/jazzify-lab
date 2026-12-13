@@ -1,0 +1,3 @@
+# Frozen-calibration stereo reference study (research only)
+
+This branch copies the prior #1153 fixed baseline harness and its pinned assets without changing production code. A causal, backing-only calibration experiment will be added only after its algorithm and controls are frozen. The copied #1153 spectral candidates are old rejected comparisons, not the new candidate. Input microphone and speaker transfer are simulated; no physical device or performance claim is justified. Source attribution and prior notes: https://github.com/toshiotawa/jazzify-lab/pull/1153. Base master 0630345a697e5fae0c1f265a014debc3e91a276a.
