@@ -1,0 +1,110 @@
+{
+  "schema": "bassoon-anchors/v1",
+  "source": {
+    "credit": "Kathleen (Kat) Walsh, bassoon; recorded at Studio Gmaxwell, 2005-06-05. Bassoon-technical-articulations.ogg",
+    "url": "https://commons.wikimedia.org/wiki/File:Bassoon-technical-articulations.ogg",
+    "license": "https://www.gnu.org/licenses/old-licenses/fdl-1.2.html",
+    "licenseVersion": "GFDL-1.2-only",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Bassoon-technical-articulations.ogg",
+    "sha1": "e2456afc007cf0130ec77327bdc3d67af3e8b435",
+    "sha256": "3ff7712f49885e8a2ad15120bd3ab839681e1af981641b6df12cca5ab2650f49",
+    "decode": "ffmpeg -i Bassoon-technical-articulations.ogg -ac 2 -ar 48000 -c:a pcm_s16le bassoon.wav",
+    "localFfmpegVersion": "7.1.6-0+deb13u1",
+    "caveat": "Full decoded WAV hash depends on decoder, architecture and headers; first verify the original Ogg. No audio is distributed."
+  },
+  "protocol": [
+    "Detectors see only 48 kHz PCM16 stereo (L+R)/65536, cold state each clip. Annotations [MIDI, absolute WAV time ms] are independent spectral estimates before model replay; time intervals [startMs,endMs), one-to-one delivery offsets [-25,+150) ms.",
+    "Publisher lists staccato, legato, legato+vibrato, slurred. Second and fourth ascending scales checked via 38–70 ms Hann spectra, 10 ms steps and 24 ms RMS, not an official score. F2 family ~264/351/439/527 Hz; G2 ~294/392/492/590; A2 ~111/333/445/553; Bb2 ~117/350/466; C3 ~131/263/394/525; D3 ~147/295/443/591; E3 ~333/499/667; F3 ~175/351/527/704.",
+    "One player, one studio take, slow connected notes. Not evidence for 160 BPM, low-level off-axis microphones or device output."
+  ],
+  "files": {
+    "bassoon": {
+      "wav": "bassoon.wav",
+      "sha256": "d442728a1070c2c35b13f7156ddb6c442b604e338ea447a03535b3910456a0ea"
+    }
+  },
+  "clips": [
+    {
+      "id": "bassoon-legato",
+      "file": "bassoon",
+      "startMs": 5750,
+      "endMs": 11500,
+      "notes": [
+        [
+          41,
+          5900
+        ],
+        [
+          43,
+          7160
+        ],
+        [
+          45,
+          7740
+        ],
+        [
+          46,
+          8370
+        ],
+        [
+          48,
+          8940
+        ],
+        [
+          50,
+          9540
+        ],
+        [
+          52,
+          10150
+        ],
+        [
+          53,
+          10750
+        ]
+      ],
+      "uncertaintyMs": 35
+    },
+    {
+      "id": "bassoon-slurred",
+      "file": "bassoon",
+      "startMs": 31650,
+      "endMs": 35500,
+      "notes": [
+        [
+          41,
+          31765
+        ],
+        [
+          43,
+          32560
+        ],
+        [
+          45,
+          32970
+        ],
+        [
+          46,
+          33355
+        ],
+        [
+          48,
+          33690
+        ],
+        [
+          50,
+          34140
+        ],
+        [
+          52,
+          34515
+        ],
+        [
+          53,
+          34900
+        ]
+      ],
+      "uncertaintyMs": 35
+    }
+  ]
+}

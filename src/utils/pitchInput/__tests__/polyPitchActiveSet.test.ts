@@ -667,3 +667,40 @@ describe('isolated quiet clear repeats', () => {
     expect(off.mock.calls.every((call) => call[0] !== 60)).toBe(true);
   });
 });
+
+describe('quiet adjacent candidates', () => {
+  it.each([0, 1 << (68 % 12)])('waits for a competing neighbor even for an expected pitch (mask %i)', (mask) => {
+    const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+    const tracker = createPolyOnsetTracker();
+    const on = vi.fn();
+    const off = vi.fn();
+    stepPolyOnsetTracker(tracker, stubLevels([[67, 0.647], [68, 0.911]]), thresholds, config,
+      on, off, mask, { peakDb: -60.5, attackMidi: 68, dominantMidi: 68 });
+    expect(on).not.toHaveBeenCalled();
+    stepPolyOnsetTracker(tracker, stubLevels([[67, 0.961], [68, 0.813]]), thresholds, config,
+      on, off, mask, { peakDb: -60.5, attackMidi: 67, dominantMidi: 67 });
+    expect(on).not.toHaveBeenCalled();
+    stepPolyOnsetTracker(tracker, stubLevels([[67, 0.987], [68, 0.873]]), thresholds, config,
+      on, off, mask, { peakDb: -60.5, attackMidi: 67, dominantMidi: 67 });
+    expect(on.mock.calls.map(([midi]) => midi)).toEqual([67]);
+  });
+
+  it('keeps immediate detection at normal volume', () => {
+    const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+    const on = vi.fn();
+    stepPolyOnsetTracker(createPolyOnsetTracker(), stubLevels([[67, 0.647], [68, 0.911]]),
+      thresholds, config, on, vi.fn(), 0, { peakDb: -50, attackMidi: 68, dominantMidi: 68 });
+    expect(on.mock.calls.map(([midi]) => midi)).toEqual([68]);
+  });
+
+  it('does not delay a semitone next to an established note', () => {
+    const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+    const tracker = createPolyOnsetTracker();
+    tracker.emitted[67] = 1;
+    tracker.framesSinceOn[67] = 10;
+    const on = vi.fn();
+    stepPolyOnsetTracker(tracker, stubLevels([[67, 0.75], [68, 0.95]]), thresholds, config,
+      on, vi.fn(), 0, { peakDb: -65, attackMidi: 68, dominantMidi: 68 });
+    expect(on.mock.calls.map(([midi]) => midi)).toEqual([68]);
+  });
+});

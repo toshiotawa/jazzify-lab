@@ -1,0 +1,129 @@
+{
+  "schema": "guitar-style-anchors/v1",
+  "source": {
+    "credit": "Antonia Petrogianni, Theodoros Giannakopoulos, Christos Nikou, ellievak. magcil/guitar_style_dataset: Initial Release (2023).",
+    "url": "https://doi.org/10.5281/zenodo.10075352",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "paper": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10698518/",
+    "repository": "magcil/guitar_style_dataset",
+    "ref": "v1.0.0",
+    "commit": "eb27d7b0bd7172e7ce31b5ec40ebd4700b7651d2"
+  },
+  "protocol": [
+    "Independent manual review of first-staff concert MIDI and ~32/70 ms Hann-window spectra with 10 ms RMS; not official timestamps. Score tempo ignored. Labels frozen before auditioning any detector output on these files.",
+    "For each clip reset, downmix 48 kHz signed PCM16 stereo (L + R) / 65536; no gain, filter, padding or resampling. All times are absolute milliseconds from the individual WAV start; start inclusive and end exclusive.",
+    "Notes are [MIDI, approximate arrival ms]. Use one-to-one identical MIDI match in [-25,+150) ms from arrival, no horizon beyond endMs. Also report before-next counts (last note has no deadline), missed, late-only and spurious pitches. No detector access to labels.",
+    "One electric guitarist recorded on an Android phone. Not clean isolated tones, wind, exact tempo, iOS, Web or a test of the production audio path. Not for tuning."
+  ],
+  "files": {
+    "1": {
+      "wav": "data/wav/legato/class_1_carvin_dc-modern_1_1.wav",
+      "sha256": "e7907af91399e4265ea1152c5891376558ba0ef5a77782f88a91709fac04a0dd",
+      "gitBlob": "8096e2e58889fbf85446c4a1a58a349745a58038",
+      "score": "data/musescore/Class_1/Legato_Exercise_1.mscz",
+      "scoreGitBlob": "0d63edca37f767598878ac9bcbdaec9f175b8b5a"
+    },
+    "4": {
+      "wav": "data/wav/vibrato/class_4_carvin_dc-modern_1_1.wav",
+      "sha256": "4d2e0e36d2b4eae102e3ce100ae0754be2f3cd44ac5367356f6d0bf847fd345f",
+      "gitBlob": "8bd6b0da3927ee1d23a74b3b6d3c5e0abed13c3a",
+      "score": "data/musescore/Class_4/Chromatic_Vibrato.mscz",
+      "scoreGitBlob": "1488c8622e850f6bfa74ebb3309525a544f48236"
+    },
+    "7": {
+      "wav": "data/wav/slide/class_7_carvin_dc-modern_1_1.wav",
+      "sha256": "6077bff8da83267966dce1143d289b0cf632ef7c42808cee8798dc016cd26ce4",
+      "gitBlob": "d49c24158975def259458a4e8c589befbf9c1bb4",
+      "score": "data/musescore/Class_7/Exercise_1.mscz",
+      "scoreGitBlob": "c866e458739edfb0e7d32f0bcbd32348992e52ce"
+    }
+  },
+  "clips": [
+    {
+      "id": "legato-first-six",
+      "file": "1",
+      "startMs": 430,
+      "endMs": 1065,
+      "notes": [
+        [
+          72,
+          495
+        ],
+        [
+          71,
+          610
+        ],
+        [
+          69,
+          700
+        ],
+        [
+          67,
+          785
+        ],
+        [
+          66,
+          870
+        ],
+        [
+          64,
+          965
+        ]
+      ],
+      "uncertaintyMs": 15,
+      "evidence": "Opening slurred run, heard as spectral families ~521/1042/1562; 492/1478; 440/1760/2200; 392/784; 370/741; 330/660/1650 Hz. Strong unrelated ~120 Hz and decays overlap. Stress case, last note only 100 ms context."
+    },
+    {
+      "id": "slide-up",
+      "file": "7",
+      "startMs": 7100,
+      "endMs": 8080,
+      "notes": [
+        [
+          66,
+          7125
+        ],
+        [
+          75,
+          7580
+        ]
+      ],
+      "departureMs": 7380,
+      "uncertaintyMs": 20,
+      "evidence": "Bar 5, string 0 frets 2 to 11. ~372/742/1858 Hz, then upward motion through 392, 430, 483, 521, 552, 587 toward sustained ~621 Hz. No intermediary targets."
+    },
+    {
+      "id": "slide-down",
+      "file": "7",
+      "startMs": 15300,
+      "endMs": 16300,
+      "notes": [
+        [
+          75,
+          15370
+        ],
+        [
+          66,
+          15830
+        ]
+      ],
+      "departureMs": 15665,
+      "uncertaintyMs": 20,
+      "evidence": "Bar 10, string 0 frets 11 to 2. ~621/1243/1866 Hz descends through 591, 553, 515, 474, 439, 410 toward ~371/741/1853 Hz. No intermediary targets."
+    },
+    {
+      "id": "vibrato-e4",
+      "file": "4",
+      "startMs": 0,
+      "endMs": 980,
+      "notes": [
+        [
+          64,
+          120
+        ]
+      ],
+      "uncertaintyMs": 25,
+      "evidence": "Bar 1 first half note marked guitarVibratoWide. ~330 Hz bends near 345-350 Hz at ~315, 565 and 815 ms and returns each time. F4 starts after clip; no second target."
+    }
+  ]
+}
