@@ -67,7 +67,7 @@ if(process.argv.includes("--self-test")) {
  for(const cents of [-45,-30,0,30,45])check(440*2**(cents/1200),69,Math.abs(cents)<=30);
  check(120,47,false);check(120,50,false);
  assert.equal(phaseCents(projection(new Float32Array(2880),2880,69),projection(new Float32Array(2880),2400,69),69),null);
- console.log(JSON.stringify({phaseSelfTest:"pass",tests:8}));process.exit(0);
+ rescueSelfTest(); console.log(JSON.stringify({phaseSelfTest:"pass",tests:8,rescueControls:"pass"}));process.exit(0);
 }
 function spectralExclusion(mic,reference,note,emit) {
  if(!reference)return {eligible:false,why:"no-reference"};
@@ -316,7 +316,7 @@ for(const [name,[L,R]] of backs)for(const path of ["nominal","asymmetric","color
  const contaminated=Float32Array.from(bg,(v,i)=>i>=7200&&i<19200?v+(clips[0].out[i+31200]??0)*.02:v);
  const badfit=fitCalibration(contaminated,L,R);
  let contaminatedResult={fit:{ok:badfit.ok,why:badfit.why??null,erle:badfit.erle??null},rescued:[]};
- if(badfit.ok){const diff=Float32Array.from(bg,(v,i)=>v-badfit.pred[i]);const sh=detect(diff,null,true), r=rescueCalibrated(baseBg,sh,{...badfit,diff},bg);contaminatedResult.rescued=r.filter(e=>e.calibrated).map(e=>[e.note,e.deliveryMs]);}
+ if(badfit.ok){const diff=badfit.diff, contaminatedBase=detect(contaminated,null,true);const sh=detect(diff,null,true), r=rescueCalibrated(contaminatedBase,sh,badfit,contaminated);contaminatedResult.rescued=r.filter(e=>e.calibrated).map(e=>[e.note,e.deliveryMs]);}
  if(fit.ok){
    const swapped=trackPath(R,L,path);
    const scenarios=[
@@ -351,3 +351,16 @@ const sLeak=trackPath(sL,sR,"nominal"),sBg=combine(sLeak,null,0),sMix=combine(sL
 for(const [mode,pcm] of [["backing-only",sBg],["mixed-identical-player",sMix]]){const orig=detect(pcm,null,true), diff=sFit.ok?Float32Array.from(pcm,(v,i)=>v-sFit.pred[i]):null, sh=sFit.ok?detect(diff,null,true):[];
  const result=rescueCalibrated(orig,sh,{...sFit,diff},pcm);console.log(JSON.stringify({control:"same-recorded-wave-plus-existing-backing",mode,fit:{ok:sFit.ok,why:sFit.why??null,erle:sFit.erle??null},baseline:score(orig,sameClip.labels,true),trial:score(result,sameClip.labels,true),rescued:result.filter(e=>e.calibrated).map(e=>[e.note,e.originalOnMs,e.deliveryMs])}));}
 
+
+function rescueSelfTest(){
+ const n=50000,pred=new Float32Array(n),diff=new Float32Array(n),actual=new Float32Array(n);
+ for(let i=0;i<n;i++){const v=Math.cos(2*Math.PI*440*i/48000);pred[i]=.0001*v;diff[i]=(i<38400?.000001:.01)*v;actual[i]=pred[i]+diff[i]}
+ const fit={ok:true,pred,diff},e={note:69,deliveryMs:850,offMs:1000,normal:false},p={note:69,deliveryMs:860,offMs:1000,normal:true,clear:true,detail:-50};
+ assert.equal(rescueCalibrated([e],[p],fit,actual)[0].calibrated,true,"positive");
+ assert.equal(rescueCalibrated([{...e,offMs:855}],[p],fit,actual)[0].calibrated,false,"expired original");
+ assert.equal(rescueCalibrated([e],[{...p,offMs:855}],fit,actual)[0].calibrated,false,"expired proof");
+ assert.equal(rescueCalibrated([e,e],[p],fit,actual).filter(z=>z.calibrated).length,1,"one-use");
+ const clipped=Float32Array.from(actual);clipped[40000]=1;
+ assert.equal(rescueCalibrated([e],[p],fit,clipped)[0].calibrated,false,"clip");
+ assert.equal(rescueCalibrated([{...e,deliveryMs:790}],[{...p,deliveryMs:795}],fit,actual)[0].calibrated,false,"prefix");
+}
