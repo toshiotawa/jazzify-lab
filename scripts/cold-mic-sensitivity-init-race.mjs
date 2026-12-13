@@ -114,34 +114,41 @@ async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=
   return {matches,misses,extras:pool.map(e=>({midi:e.midi,timeMs:e.timeMs,verifiedAttackDb:e.verifiedAttackDb,
    clearAttack:e.clearAttack,gate:gateAllows(e,peakAt(e.timeMs),saved)}))};
  }
+ const raw=score(false),gated=score(true);
+ const pending=state.events.filter(e=>e.kind==='on'&&!gateAllows(e,peakAt(e.timeMs),saved)&&
+  !Number.isFinite(e.verifiedAttackDb)&&!e.clearAttack);
+ const shadowProofs=[];
+ for(const p of pending){
+  const proof=window.__shadowEvents.find(e=>e.kind==='on'&&e.midi===p.midi&&e.clearAttack===true&&
+   Number.isFinite(e.verifiedAttackDb)&&e.verifiedAttackDb>=-62.6&&e.verifiedAttackDb<=0&&
+   e.hop-p.hop>=1&&e.hop-p.hop<=2&&gateAllows(e,peakAt(e.timeMs),saved));
+  const off=state.events.some(e=>e.kind==='off'&&e.midi===p.midi&&e.hop>p.hop&&(!proof||e.hop<=proof.hop));
+  const competingHighOn=state.events.some(e=>e.kind==='on'&&e.hop>p.hop&&(!proof||e.hop<=proof.hop));
+  const competingShadow=window.__shadowEvents.some(e=>e.kind==='on'&&e.midi!==p.midi&&e.hop>p.hop&&(!proof||e.hop<=proof.hop));
+  if(proof&&!off&&!competingHighOn&&!competingShadow)shadowProofs.push({midi:p.midi,pendingHop:p.hop,proofHop:proof.hop,
+   lagHops:proof.hop-p.hop,verifiedAttackDb:proof.verifiedAttackDb,clearAttack:proof.clearAttack});
+ }
  return {saved,pcmOffsetMs:pcmOffset,setterDelayMs:earlySetter?-1:setterDelay,targetDb,steadyReference:earlySetter,
-  raw:score(false),fullSpeakerGate:score(true),rawOnCount:state.events.filter(e=>e.kind==='on').length,
-  falseEventIds:score(true).extras.map(e=>'on-'+e.midi+'@'+e.timeMs)};
+  raw,fullSpeakerGate:gated,rawOnCount:state.events.filter(e=>e.kind==='on').length,
+  falseEventIds:gated.extras.map(e=>'on-'+e.midi+'@'+e.timeMs),timeline:state.events,shadowEvents:window.__shadowEvents,
+  shadowProofs};
 }
 try{
  const output=[];
  for(const targetDb of [-62,-55]){
   const clip=buildClip(targetDb,targetDb-8);
-  for(const saved of [1,3,4,5]){
-   output.push(await executeOne(saved,0,0,targetDb,clip,true));
-   for(const pcmOffset of [0,10,20,40,60])for(const setterDelay of [0,10,20,40,60]){
-    output.push(await executeOne(saved,pcmOffset,setterDelay,targetDb,clip,false));
-   }
-  }
+  for(const saved of [4,5])output.push(await executeOne(saved,0,0,targetDb,clip,true));
  }
- const rows=[];
- for(const targetDb of [-62,-55])for(const saved of [1,3,4,5]){
-  const ref=output.find(x=>x.targetDb===targetDb&&x.saved===saved&&x.steadyReference);
-  rows.push({targetDb,saved,reference:{gatedMatches:ref.fullSpeakerGate.matches.length,misses:ref.fullSpeakerGate.misses,
-   falseEventIds:ref.falseEventIds,rawMatches:ref.raw.matches.length},scenarios:output.filter(x=>x.targetDb===targetDb&&x.saved===saved&&!x.steadyReference)
-   .map(x=>({pcmOffsetMs:x.pcmOffsetMs,setterDelayMs:x.setterDelayMs,
-    raw:{matched:x.raw.matches.map(m=>[m.id,Number(m.delayMs.toFixed(1))]),misses:x.raw.misses},
-    gate:{matched:x.fullSpeakerGate.matches.map(m=>[m.id,Number(m.delayMs.toFixed(1))]),misses:x.fullSpeakerGate.misses,
-      falseEventIds:x.falseEventIds}}))});
- }
+ const rows=output.map(x=>({saved:x.saved,targetDb:x.targetDb,rawOnCount:x.rawOnCount,
+  rawMatches:x.raw.matches.map(m=>[m.id,Number(m.delayMs.toFixed(1))]),rawMisses:x.raw.misses,
+  gatedMatches:x.fullSpeakerGate.matches.map(m=>[m.id,Number(m.delayMs.toFixed(1))]),gatedMisses:x.fullSpeakerGate.misses,
+  falseEventIds:x.falseEventIds,shadowOn:x.shadowEvents.filter(e=>e.kind==='on').map(e=>({midi:e.midi,hop:e.hop,
+   verifiedAttackDb:e.verifiedAttackDb,clearAttack:e.clearAttack})),shadowProofs:x.shadowProofs,
+  deniedUnverifiedActive:x.timeline.filter(e=>e.kind==='on'&&!gateAllows(e,x.fullSpeakerGate.matches.find(m=>m.note===e.midi)?.verifiedAttackDb??-120,x.saved)&&
+   !Number.isFinite(e.verifiedAttackDb)&&!e.clearAttack).length}));
  console.log(JSON.stringify({study:'exact inline pitchplease-voice.html module; repo PitchPlease JS/WASM/piano.bin; Fuchs SF2 16th notes; no production edits',
-  initialization:'production default 3, saved value applied by mock Swift only after HTML posts ready; separate immediate-setter same-saved-level reference',
-  timing:'PCM offsets and async setter delays independently swept 0/10/20/40/60ms after ready; PCM wins exact-timestamp tie',
+  shadow:'separate standard-3 onset tracker over the exact same high-sensitivity detector frame.probs; shadow-only, no production behavior change',
+  timing:'one immediate-setter path per selected sensitivity to isolate high-sensitivity candidate and same-frame standard-3 shadow behavior',
   sample:'pinned FuchsMoehrFeltPianoLite.sf2, MIDI 60,62,64,65,67,69,71,72, 93.75ms spacing; -62/-55 dBFS measured first-step RMS; deterministic seeded noise',
   gate:'VoiceInputAudioPolicy + VoiceSpeakerInputGate semantics replicated from master; saved sensitivity used for native gate in both arms; no-headphones route; phrase-volume default .7; simulated only',
   rows},null,2));
