@@ -274,7 +274,7 @@ function detect(pcm, impl=api) {
           if(frame.emit*1000>=PREFIX*1000) events.push({
             note:prior.note,modelMs:frame.t*1000,deliveryMs:frame.emit*1000,
             normal:true,shadow:true,priorReject:prior.rejectReason,
-            previousDeliveryMs:prior.previousEmit*1000,currentHopDb:frame.currentHopDb
+            previousDeliveryMs:prior.previousEmit*1000,currentHopDb:frame.currentHopDb,peakDbThreeHop:frame.peakDb
           });
       }
     }
@@ -364,12 +364,12 @@ for(const [id,pcm] of [["noise",room],["click",impulse],["sustain",sustain],["vi
  const e=detect(pcm);console.log(JSON.stringify({control:id,base:e.filter(x=>x.normal&&!x.shadow),shadow:e.filter(x=>x.shadow)}));
 }
 // Instrumentation changes data collection only. Assert event-level baseline parity.
-for(const pcm of [fast.out,mixture(ref,zero)]) {
+for(const pcm of [fast.out,fastAlt.out,fastRepeat.out,slide.out,mixture(ref,zero),mixture(ref,fast.out),room,impulse,vibrato]) {
  const strip=e=>e.filter(x=>!x.shadow).map(x=>[x.note,x.modelMs,x.deliveryMs,x.normal]);
  if(JSON.stringify(strip(detect(pcm)))!==JSON.stringify(strip(detect(pcm,realApi))))
    throw Error("instrumented detector changed baseline outputs");
 }
-console.log(JSON.stringify({parity:"baseline events match master on two PCM controls"}));
+console.log(JSON.stringify({parity:"baseline events match master on nine PCM controls"}));
 for(const [path,params] of paths) {
  const back=detect(withRoom(params?mixture(ref,zero,params):zero));
  for(const gain of [1,.5,.35])for(const [kind,tgt] of kinds) {
