@@ -262,6 +262,19 @@ const vibrato=guitarSetClip("vibrato",0,980,[[64,120]]);
 addCase(results,"guitarset-vibrato",vibrato.out,vibrato.labels,"natural-guitar-vibrato-control",
   {license:"CC BY 4.0",vibrato:true});
 
+// Astra's explicit adversarial counterexample: one sustained harmonic tone with deep
+// 93.75ms AM. Amplitude is normalized only to avoid clipping; projection ratios are invariant.
+const amTone=padded();
+for(let i=0;i<N-PREFIX_SAMPLES;i++) {
+  const t=i/SR, env=(1-.9*Math.cos(2*Math.PI*i/INTERVAL))/1.9;
+  amTone[PREFIX_SAMPLES+i]=.18*env*(Math.sin(2*Math.PI*440*t)+.5*Math.sin(2*Math.PI*880*t)+.2*Math.sin(2*Math.PI*1320*t));
+}
+addCase(results,"analytic-440-harmonics-deep-am",amTone,
+  [{id:"analytic-am-initial-only",note:69,arrivalMs:PREFIX*1000,nextMs:null}],
+  "synthetic-sustained-am-adversarial-control",
+  {fundamentalHz:440,harmonics:[1,.5,.2],modulationPeriodMs:93.75,modulationDepth:.9,
+   normalizedEnvelope:true,synthetic:true,noRepeatedAttack:true});
+
 const summary=results.map(r=>({
   id:r.id,role:r.role,tags:r.tags,
   baselineRawHit:r.baseline.raw.matches.length,baselineGateHit:r.baseline.gated.matches.length,
