@@ -1,0 +1,56 @@
+name: PitchPlease warm restart research
+on:
+  push:
+    branches: ['research/pitchplease-warm-boundary-20261213']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  warm-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare pinned CC BY 4.0 source audio
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/replay"
+          BASE=https://raw.githubusercontent.com/magcil/guitar_style_dataset/eb27d7b0bd7172e7ce31b5ec40ebd4700b7651d2/data/wav
+          curl --fail --location --retry 3 --max-time 120 "$BASE/legato/class_1_carvin_dc-modern_1_1.wav" -o "$RUNNER_TEMP/replay/legato.wav"
+          curl --fail --location --retry 3 --max-time 120 "$BASE/slide/class_7_carvin_dc-modern_1_1.wav" -o "$RUNNER_TEMP/replay/slide.wav"
+          curl --fail --location --retry 3 --max-time 120 "$BASE/vibrato/class_4_carvin_dc-modern_1_1.wav" -o "$RUNNER_TEMP/replay/vibrato.wav"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          curl --fail --location --retry 3 --max-time 120 'https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/guitar_acoustic_002/060-025.mp3' -o "$RUNNER_TEMP/replay/guitar_acoustic_002-060-025.mp3"
+          echo '0471dc71b190f9ec75d3dc397679015bbd863dcb91836757ff0f549a21dc8878  '"$RUNNER_TEMP/replay/guitar_acoustic_002-060-025.mp3" | sha256sum -c -
+          ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/guitar_acoustic_002-060-025.mp3" -t 2 -ar 48000 -ac 1 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/guitar_acoustic_002-060-025.f32"
+          curl --fail --location --retry 3 --max-time 120 'https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/guitar_acoustic_003/072-100.mp3' -o "$RUNNER_TEMP/replay/guitar_acoustic_003-072-100.mp3"
+          echo 'd65f7ec91080f0b3cb54bdecc0f7e2aefbb0f34c2c8cd8b73a4857637e254aa6  '"$RUNNER_TEMP/replay/guitar_acoustic_003-072-100.mp3" | sha256sum -c -
+          ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/guitar_acoustic_003-072-100.mp3" -t 2 -ar 48000 -ac 1 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/guitar_acoustic_003-072-100.f32"
+          curl --fail --location --retry 3 --max-time 120 'https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/flute_acoustic_003/060-025.mp3' -o "$RUNNER_TEMP/replay/flute_acoustic_003-060-025.mp3"
+          echo '4692b10ff1f8c154f5c2de5b1c002d434cb819d59053bb51abb2d9145d44f3cd  '"$RUNNER_TEMP/replay/flute_acoustic_003-060-025.mp3" | sha256sum -c -
+          ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/flute_acoustic_003-060-025.mp3" -t 2 -ar 48000 -ac 1 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/flute_acoustic_003-060-025.f32"
+          curl --fail --location --retry 3 --max-time 120 'https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/flute_acoustic_004/072-025.mp3' -o "$RUNNER_TEMP/replay/flute_acoustic_004-072-025.mp3"
+          echo '2a28fe6c1cf4e1755032671f326247c8218900637a627f56bbf6d56343fb0e1d  '"$RUNNER_TEMP/replay/flute_acoustic_004-072-025.mp3" | sha256sum -c -
+          ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/flute_acoustic_004-072-025.mp3" -t 2 -ar 48000 -ac 1 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/flute_acoustic_004-072-025.f32"
+          curl --fail --location --retry 3 --max-time 120 'https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/brass_acoustic_002/060-025.mp3' -o "$RUNNER_TEMP/replay/brass_acoustic_002-060-025.mp3"
+          echo 'f2c018ab763fc4bef7117ce1bc2db5deaa6d0c4503469c49a68de7e97242848a  '"$RUNNER_TEMP/replay/brass_acoustic_002-060-025.mp3" | sha256sum -c -
+          ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/brass_acoustic_002-060-025.mp3" -t 2 -ar 48000 -ac 1 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/brass_acoustic_002-060-025.f32"
+          curl --fail --location --retry 3 --max-time 120 'https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/brass_acoustic_003/072-025.mp3' -o "$RUNNER_TEMP/replay/brass_acoustic_003-072-025.mp3"
+          echo 'fc4d1da8f31a844a7948ed2b0ca35650c72457bf6e7e9ea687d6f2997c6ca415  '"$RUNNER_TEMP/replay/brass_acoustic_003-072-025.mp3" | sha256sum -c -
+          ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/brass_acoustic_003-072-025.mp3" -t 2 -ar 48000 -ac 1 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/brass_acoustic_003-072-025.f32"
+      - name: Replay exact HTML adapter across capture boundaries
+        env:
+          REPLAY_DIR: ${{ runner.temp }}/replay
+        run: |
+          set -o pipefail
+          node scripts/pitchplease-warm-restart-research.mjs | tee warm-restart-results.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: warm-restart-results
+          path: warm-restart-results.jsonl
+          if-no-files-found: warn
