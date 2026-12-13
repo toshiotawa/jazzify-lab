@@ -137,7 +137,7 @@ for(const c of nsynthCases)clips.push(nsynthClip(c));
 const SCALE=.05;
 const priorIds=["nsynth-guitar_acoustic_002-060-025","nsynth-flute_acoustic_004-072-025","legato"];
 const priorClips=priorIds.map(id=>{const v=clips.find(c=>c.id===id);if(!v)throw Error("fixture "+id);return v});
-const other=clips.find(c=>c.id==="nsynth-guitar_acoustic_003-072-100"),passage=clips.find(c=>c.id==="legato");
+const otherLow=clips.find(c=>c.id==="nsynth-guitar_acoustic_002-060-025"),otherHigh=clips.find(c=>c.id==="nsynth-guitar_acoustic_003-072-100"),passage=clips.find(c=>c.id==="legato");
 const slice=(c,gain)=>Float32Array.from(c.out.subarray(38400,Math.min(c.out.length,38400+48000)),x=>x*gain);
 const noInput=new Float32Array(48000);
 const sleepPrefix=(pcm,ms)=>{const z=new Float32Array(Math.round(ms*48)+pcm.length);z.set(pcm,Math.round(ms*48));return z};
@@ -157,6 +157,7 @@ async function freshRun(key,pcm,pre){
  const p=await createPage(),events=play(p,sleepPrefix(pcm,pre));freshCache.set(id,events);return events;
 }
 for(const prior of priorClips)for(const delay of [0,100])for(const pre of [0,20,40])for(const carry of [0,1]){
+ const other=prior.labels[0].note===60?otherHigh:otherLow;
  const scenarios=[["same",prior,.02],["same-quiet",prior,.01],["different",other,.02],["passage",passage,.02],["silence",null,0]];
  for(const [kind,next,gain] of scenarios){
   const p=await createPage(),old=slice(prior,SCALE);
@@ -176,6 +177,6 @@ for(const prior of priorClips)for(const delay of [0,100])for(const pre of [0,20,
   const nextArrival=next?.labels[1]?pre+(next.labels[1].arrivalMs-800):Infinity;
   const deadline=arrival===null?null:Math.min(arrival+93.75,nextArrival);
   const hit=ev=>ev.some(e=>e.kind==="on"&&e.note===expected&&e.normal&&e.deliveryMs>=arrival&&e.deliveryMs<deadline);
-  console.log(JSON.stringify({prior:prior.id,delay,pre,carry:half.length,kind,gain,priorFirstOnMs:firstOn,priorEvents,expected,arrival,deadline: Number.isFinite(deadline)?deadline:null,freshHit:next?hit(fresh):null,warmHit:next?hit(warm):null,fresh,warm}));
+  console.log(JSON.stringify({prior:prior.id,delay,pre,carry:half.length,kind,gain,priorFirstOnMs:firstOn,priorEvents,duplicateScenario:kind==="passage"&&prior.id==="legato",expected,arrival,deadline: Number.isFinite(deadline)?deadline:null,freshHit:next?hit(fresh):null,warmHit:next?hit(warm):null,fresh,warm}));
  }
 }
