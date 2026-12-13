@@ -68,7 +68,7 @@ async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=
  globalThis.__state=state;globalThis.__token='cold-init-test-token';globalThis.__acks=0;
  globalThis.location={href:pathToFileURL(htmlPath).href+'?channel=1&wsPort=8765&token='+globalThis.__token,
   search:'?channel=1&wsPort=8765&token='+globalThis.__token};
- globalThis.window={__shadowEvents:[],__shadowHop:0,webkit:{messageHandlers:{pitch:{postMessage(message){
+ globalThis.window={__state:state,__shadowEvents:[],__shadowHop:0,webkit:{messageHandlers:{pitch:{postMessage(message){
   if(message.kind==='ready')state.ready=true;
   if(message.kind==='on'||message.kind==='off')state.events.push({kind:message.kind,midi:message.midi,
    verifiedAttackDb:message.verifiedAttackDb,clearAttack:message.clearAttack??false,timeMs:state.now,hop:window.__shadowHop});
@@ -116,16 +116,18 @@ async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=
  }
  const raw=score(false),gated=score(true);
  const pending=state.events.filter(e=>e.kind==='on'&&!gateAllows(e,peakAt(e.timeMs),saved)&&
-  !Number.isFinite(e.verifiedAttackDb)&&!e.clearAttack);
+  (e.verifiedAttackDb===null||e.verifiedAttackDb===undefined)&&!e.clearAttack);
  const shadowProofs=[];
  for(const p of pending){
   const proof=window.__shadowEvents.find(e=>e.kind==='on'&&e.midi===p.midi&&e.clearAttack===true&&
    Number.isFinite(e.verifiedAttackDb)&&e.verifiedAttackDb>=-62.6&&e.verifiedAttackDb<=0&&
    e.hop-p.hop>=1&&e.hop-p.hop<=2&&gateAllows(e,peakAt(e.timeMs),saved));
   const off=state.events.some(e=>e.kind==='off'&&e.midi===p.midi&&e.hop>p.hop&&(!proof||e.hop<=proof.hop));
+  const priorOn=state.events.some(e=>e.kind==='on'&&e.midi===p.midi&&e.hop<p.hop&&
+   !state.events.some(o=>o.kind==='off'&&o.midi===p.midi&&o.hop>e.hop&&o.hop<p.hop)&&gateAllows(e,peakAt(e.timeMs),saved));
   const competingHighOn=state.events.some(e=>e.kind==='on'&&e.hop>p.hop&&(!proof||e.hop<=proof.hop));
   const competingShadow=window.__shadowEvents.some(e=>e.kind==='on'&&e.midi!==p.midi&&e.hop>p.hop&&(!proof||e.hop<=proof.hop));
-  if(proof&&!off&&!competingHighOn&&!competingShadow)shadowProofs.push({midi:p.midi,pendingHop:p.hop,proofHop:proof.hop,
+  if(proof&&!off&&!priorOn&&!competingHighOn&&!competingShadow)shadowProofs.push({midi:p.midi,pendingHop:p.hop,proofHop:proof.hop,
    lagHops:proof.hop-p.hop,verifiedAttackDb:proof.verifiedAttackDb,clearAttack:proof.clearAttack});
  }
  return {saved,pcmOffsetMs:pcmOffset,setterDelayMs:earlySetter?-1:setterDelay,targetDb,steadyReference:earlySetter,
