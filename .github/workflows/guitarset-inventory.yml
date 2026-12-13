@@ -11,14 +11,16 @@ jobs:
   inspect:
     runs-on: ubuntu-latest
     timeout-minutes: 18
-    env:
-      GUITARSET_DIR: ${{ runner.temp }}/guitarset
-      GUITARSET_ANNOTATIONS: ${{ runner.temp }}/guitarset/annotations.zip
-      GUITARSET_PANEL_JSON: ${{ runner.temp }}/guitarset/panel.json
     steps:
       - uses: actions/checkout@v4
       - name: Fetch CC BY 4.0 annotations and preselect before audio
         run: |
+          export GUITARSET_DIR="$RUNNER_TEMP/guitarset"
+          export GUITARSET_ANNOTATIONS="$GUITARSET_DIR/annotations.zip"
+          export GUITARSET_PANEL_JSON="$GUITARSET_DIR/panel.json"
+          echo "GUITARSET_DIR=$GUITARSET_DIR" >> "$GITHUB_ENV"
+          echo "GUITARSET_ANNOTATIONS=$GUITARSET_ANNOTATIONS" >> "$GITHUB_ENV"
+          echo "GUITARSET_PANEL_JSON=$GUITARSET_PANEL_JSON" >> "$GITHUB_ENV"
           mkdir -p "$GUITARSET_DIR"
           curl -fsSL --retry 2 --max-time 180 'https://zenodo.org/records/3371780/files/annotation.zip?download=1' -o "$GUITARSET_ANNOTATIONS"
           python3 scripts/guitarset-natural-repeat-inventory.py
