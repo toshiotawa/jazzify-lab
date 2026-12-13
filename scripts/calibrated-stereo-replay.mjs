@@ -404,12 +404,12 @@ const arrivalControls={
  500:[["defense-160-current-v2","nominal",48,1000],["defense-160-current-v2","nominal",48,1375],["defense-phrase-cue","nominal",62,880],["survival-phrases","nominal",76,1050],["survival-phrases","nominal",59,1430],["survival-phrases","nominal",65,1700],["survival-phrases","asymmetric",76,1040],["survival-phrases","asymmetric",64,1850]],
  3500:[["defense-160-current-v2","nominal",48,1000],["defense-160-current-v2","nominal",48,1375],["drums","nominal",59,2250],["dm7-g7","asymmetric",59,1480],["dm7-g7","asymmetric",35,1830],["defense-phrase-cue","nominal",74,890],["defense-phrase-cue","nominal",65,1360],["defense-phrase-cue","nominal",62,1890],["defense-phrase-cue","asymmetric",74,880],["defense-phrase-cue","asymmetric",65,1390],["defense-phrase-cue","asymmetric",62,1880],["survival-phrases","nominal",59,1450]]
 };
-for(const [asset,path,note,time] of arrivalControls[Number(process.env.BACKING_OFFSET_MS??500)]??[]){
+for(const [asset,path,note,time] of arrivalControls[Number(process.env.BACKING_OFFSET_MS??500)]??[])for(const playerGain of [.02,.01]){
  const k=fitCache.get(asset+':'+path),player=new Float32Array(N),rate=2**((note-72)/12),offset=Math.round((time-50)*48);
- for(let j=0;j<Math.round(.20*SR)&&offset+j<N;j++){const sourcepos=.495*SR+(j-.010*SR)*rate,lo=Math.floor(sourcepos),f=sourcepos-lo;player[offset+j]=((sources[0][lo]??0)*(1-f)+(sources[0][lo+1]??0)*f)*.02}
+ for(let j=0;j<Math.round(.20*SR)&&offset+j<N;j++){const sourcepos=.495*SR+(j-.010*SR)*rate,lo=Math.floor(sourcepos),f=sourcepos-lo;player[offset+j]=((sources[0][lo]??0)*(1-f)+(sources[0][lo+1]??0)*f)*playerGain}
  const label=[{id:asset+":"+path+":"+note+":"+time,note,arrivalMs:time-40,nextMs:null}],pcm=Float32Array.from(k.bg,(v,i)=>v+player[i]);
  const dry=Float32Array.from(noise,(v,i)=>v+player[i]),base=detect(pcm,null,true),diff=k.fit.ok?Float32Array.from(pcm,(v,i)=>v-k.fit.pred[i]):null;
  const veto=vetoEcho(base,{...k.fit,diff},pcm), bgEv=detect(k.bg,null,true);
- console.log(JSON.stringify({control:"independent-guitar-same-note",asset,path,note,time,player:"pitch-shifted original CC-BY 4.0 guitar clip",gain:.02,fit:{ok:k.fit.ok,why:k.fit.why??null},
+ console.log(JSON.stringify({control:"independent-guitar-same-note",asset,path,note,time,player:"pitch-shifted original CC-BY 4.0 guitar clip",gain:playerGain,fit:{ok:k.fit.ok,why:k.fit.why??null},
   dry:score(detect(dry,null,true),label,true),background:score(bgEv,label,true),baseline:score(base,label,true),veto:score(veto,label,true),vetoed:veto.filter(e=>e.vetoed).map(e=>[e.note,e.deliveryMs])}));
 }
