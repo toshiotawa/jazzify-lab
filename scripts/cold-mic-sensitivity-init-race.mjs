@@ -29,7 +29,7 @@ function pianoSample(midi,targetDb){
  return Float32Array.from(sample,x=>x*gain);
 }
 function buildClip(targetDb,noiseDb){
- const signal=new Float32Array(STEP*NOTES.length+ACTIVE);
+ const signal=new Float32Array(Math.ceil((STEP*NOTES.length+ACTIVE)/BLOCK)*BLOCK);
  NOTES.forEach((note,k)=>{const sample=pianoSample(note,targetDb),start=k*STEP;for(let i=0;i<sample.length;i++)signal[start+i]+=sample[i];});
  let seed=81421;const ng=10**(noiseDb/20);
  for(let i=0;i<signal.length;i++){seed=seed*16807%2147483647;signal[i]+=ng*(seed/1073741823.5-1+.12*Math.sin(2*Math.PI*120*i/SR));}
