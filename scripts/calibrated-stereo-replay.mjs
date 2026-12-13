@@ -312,10 +312,15 @@ for(const [name,[L,R]] of backs)for(const path of ["nominal","asymmetric","color
  const leak=trackPath(L,R,path),bg=combine(leak,null,0),fit=fitCalibration(bg,L,R);
  const baseBg=detect(bg,null,true),shadowBg=fit.ok?detect(fit.diff,null,true):[],calBg=rescueCalibrated(baseBg,shadowBg,fit,bg);
  const failureModes=[];
+ const contaminated=Float32Array.from(bg,(v,i)=>i>=7200&&i<19200?v+(clips[0].out[i+31200]??0)*.02:v);
+ const badfit=fitCalibration(contaminated,L,R);
+ let contaminatedResult={fit:{ok:badfit.ok,why:badfit.why??null,erle:badfit.erle??null},rescued:[]};
+ if(badfit.ok){const diff=Float32Array.from(bg,(v,i)=>v-badfit.pred[i]);const sh=detect(diff,null,true), r=rescueCalibrated(baseBg,sh,{...badfit,diff},bg);contaminatedResult.rescued=r.filter(e=>e.calibrated).map(e=>[e.note,e.deliveryMs]);}
  if(fit.ok){
    const swapped=trackPath(R,L,path);
    const scenarios=[
     ["gain-jump",Float32Array.from(bg,(v,i)=>i>=38400?v+leak[i]*.5:v)],
+    ["delay-jump-3ms",Float32Array.from(bg,(v,i)=>i>=38400?noise[i]+(leak[i-144]??0):v)],
     ["channel-swap",Float32Array.from(bg,(v,i)=>i>=38400?noise[i]+swapped[i]:v)],
     ["clipping",Float32Array.from(bg,(v,i)=>i>=38400&&i<40000?1:v)]
    ];
@@ -331,7 +336,7 @@ for(const [name,[L,R]] of backs)for(const path of ["nominal","asymmetric","color
   console.log(JSON.stringify({asset:name,path,clip:clip.id,gain,fit:{ok:fit.ok,why:fit.why??null,erle:fit.erle??null,taps:fit.taps??null,coeff:fit.coeff??null},baseline:score(base,clip.labels,true),trial:score(trial,clip.labels,true),
     raw:score(base,clip.labels,false),rescued:trial.filter(e=>e.calibrated).map(e=>({note:e.note,deliveryMs:e.deliveryMs,proofMs:e.proofMs})),
     bgBase:bgBase.map(e=>[e.note,e.deliveryMs]),bgTrial:bgTrial.map(e=>[e.note,e.deliveryMs]),bgRescued:calBg.filter(e=>e.calibrated).map(e=>[e.note,e.deliveryMs]),
-    bgCollisionIDs:coll.matches.map(m=>m.id),bgRawCollisionIDs:rawColl.matches.map(m=>m.id), stages:trial.reduce((m,e)=>(m[e.calibratedWhy]=(m[e.calibratedWhy]??0)+1,m),{}), failureModes
+    contaminatedResult,bgCollisionIDs:coll.matches.map(m=>m.id),bgRawCollisionIDs:rawColl.matches.map(m=>m.id), stages:trial.reduce((m,e)=>(m[e.calibratedWhy]=(m[e.calibratedWhy]??0)+1,m),{}), failureModes
   }));
  }
 }
