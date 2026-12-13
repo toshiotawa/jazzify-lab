@@ -98,7 +98,8 @@ function spectralExclusion(mic,reference,note,emit) {
    onsets for which one fundamental window falls below -66dB. */
 function harmonicEvidence(mic,reference,note,emit) {
  const fail=why=>({eligible:false,why});
- if(!reference)return fail("no-reference");
+ if(!Array.isArray(reference)||reference.length!==4||reference.some(ch=>!(ch instanceof Float32Array)))return fail("invalid-reference-channels");
+ if(!(mic instanceof Float32Array) || !Number.isFinite(emit) || emit<=0 || mic.length<Math.floor(emit*SR+1e-6) || reference.some(ch=>ch.length<Math.floor(emit*SR+1e-6)))return fail("reference-or-mic-too-short");
  const fundamental=noteFrequency(note);
  if(!(fundamental>=50 && fundamental*4<SR/2))return fail("frequency-outside-safe-resolution");
  const end=Math.floor(emit*SR+1e-6), windows=[end,end-480];
@@ -152,6 +153,12 @@ if(process.argv.includes("--harmonic-self-test")) {
  const positive=harmonicEvidence(valid,refs1,69,1);
  assert.equal(positive.eligible,true,JSON.stringify(positive));
  assert.equal(harmonicEvidence(valid,null,69,1).eligible,false);
+ assert.equal(harmonicEvidence(valid,[],69,1).eligible,false);
+ assert.equal(harmonicEvidence(valid,[unrelated],69,1).eligible,false);
+ assert.equal(harmonicEvidence(valid,[unrelated,unrelated,null,zero],69,1).eligible,false);
+ assert.equal(harmonicEvidence(valid,[unrelated,unrelated,unrelated,new Float32Array(100)],69,1).eligible,false);
+ const nanRef=Float32Array.from(unrelated); nanRef[40000]=NaN;
+ assert.equal(harmonicEvidence(valid,[unrelated,unrelated,nanRef,zero],69,1).eligible,false);
  const same=[valid,valid,valid,zero];
  assert.equal(harmonicEvidence(valid,same,69,1).eligible,false);
  const inverse=Float32Array.from(valid,x=>-x);
@@ -159,7 +166,7 @@ if(process.argv.includes("--harmonic-self-test")) {
  assert.equal(harmonicEvidence(tone(120,.001),refs1,47,1).eligible,false);
  const offTune=add(tone(440,amp),tone(910,amp));
  assert.equal(harmonicEvidence(offTune,refs1,69,1).eligible,false);
- console.log(JSON.stringify({harmonicSelfTest:"pass",tests:6}));process.exit(0);
+ console.log(JSON.stringify({harmonicSelfTest:"pass",tests:11}));process.exit(0);
 }
 
 function detect(pcm, reference=null, includePrefix=false) {
