@@ -28,11 +28,11 @@ const shadowOnset = scalePolyOnsetForSensitivity(3);`)
           midi=>window.__shadowEvents.push({kind:'off',midi,hop:window.__shadowHop,timeMs:window.__state.now}),0,frame);`);
 writeFileSync(inlinePath,instrumentedModule);
 const bank=readFileSync(resolve(root,'ios/Jazzify/Resources/FuchsMoehrFeltPianoLite.sf2'));
+const SR=48000,BLOCK=480,HALF=240,STEP=4500,ACTIVE=7500,NOTES=[60,62,64,65,67,69,71,72];
 const bgmPath=resolve(root,'public/Dm7-G7 Loop.mp3');
 const bgmBytes=execFileSync('ffmpeg',['-v','error','-i',bgmPath,'-f','f32le','-ac','1','-ar',String(SR),'pipe:1'],{maxBuffer:128*1024*1024});
 const bgmSamples=new Float32Array(bgmBytes.buffer,bgmBytes.byteOffset,bgmBytes.byteLength/4);
 const bgmRms=Math.sqrt(bgmSamples.reduce((s,x)=>s+x*x,0)/bgmSamples.length);
-const SR=48000,BLOCK=480,HALF=240,STEP=4500,ACTIVE=7500,NOTES=[60,62,64,65,67,69,71,72];
 function pianoSample(midi,targetDb){
  const key=Math.round(midi/3)*3,data=bank.indexOf('smpl')+8,headers=bank.lastIndexOf('shdr')+8;
  const header=headers+46*((key-21)/3);
