@@ -413,3 +413,23 @@ for(const [asset,path,note,time] of arrivalControls[Number(process.env.BACKING_O
  console.log(JSON.stringify({control:"independent-guitar-same-note",asset,path,note,time,player:"pitch-shifted original CC-BY 4.0 guitar clip",gain:playerGain,fit:{ok:k.fit.ok,why:k.fit.why??null},
   dry:score(detect(dry,null,true),label,true),background:score(bgEv,label,true),baseline:score(base,label,true),veto:score(veto,label,true),vetoed:veto.filter(e=>e.vetoed).map(e=>[e.note,e.deliveryMs])}));
 }
+
+function loadNSynth(name){
+ const b=readFileSync(SAMPLE_DIR+"/"+name),x=new Float32Array(b.length/4);for(let i=0;i<x.length;i++)x[i]=b.readFloatLE(i*4);
+ const rms=[];for(let j=0;j<Math.min(24000,x.length);j+=240){let e=0;for(let k=j;k<j+240&&k<x.length;k++)e+=x[k]*x[k];rms.push(Math.sqrt(e/240))}
+ const peak=Math.max(...rms),idx=rms.findIndex(q=>q>=peak*10**(-30/20));
+ if(idx<0||peak<=0)throw Error("source has no onset: "+name);
+ const onset=idx*240;let power=0,n=0;for(let i=onset;i<Math.min(onset+7200,x.length);i++){power+=x[i]*x[i];n++}
+ if(!n||power<=0)throw Error("source has no useful energy: "+name);
+ return {x,onset,rms:Math.sqrt(power/n)};
+}
+const nsources=[["guitar",loadNSynth("nsynth-guitar48.f32")],["flute",loadNSynth("nsynth-flute48.f32")]];
+for(const [asset,path,T] of [["defense-160-current-v2","nominal",1090],["defense-160-current-v2","nominal",1450],["defense-160-current-v2","nominal",1820],["defense-160-current-v2","nominal",2200],["defense-160-current-v2","asymmetric",2220]]){
+ const k=fitCache.get(asset+':'+path);
+ for(const [instrument,src] of nsources)for(const db of [-48,-62]){
+  const player=new Float32Array(N),target=Math.round((T-40)*48),offset=target-src.onset,scale=10**(db/20)/src.rms;
+  for(let i=0;i<src.x.length;i++)if(offset+i>=0&&offset+i<N)player[offset+i]=src.x[i]*scale;
+  const label=[{id:instrument+':'+T+':'+db,note:48,arrivalMs:T-40,nextMs:null}],pcm=Float32Array.from(k.bg,(v,i)=>v+player[i]),dry=Float32Array.from(noise,(v,i)=>v+player[i]),base=detect(pcm,null,true),diff=k.fit.ok?Float32Array.from(pcm,(v,i)=>v-k.fit.pred[i]):null,veto=vetoEcho(base,{...k.fit,diff},pcm);
+  console.log(JSON.stringify({control:"nsynth-independent-unshifted-c3",instrument,asset,path,T,db,model:"untransposed real instrument sample",fit:{ok:k.fit.ok,mode:k.fit.mode??null,why:k.fit.why??null},dry:score(detect(dry,null,true),label,true),background:score(detect(k.bg,null,true),label,true),baseline:score(base,label,true),veto:score(veto,label,true),vetoed:veto.filter(e=>e.vetoed).map(e=>[e.note,e.deliveryMs])}));
+ }
+}

@@ -43,6 +43,12 @@ jobs:
           curl -fsSL --retry 2 --max-time 90 'https://jazzify-cdn.com/fantasy-bgm/defense-nows-the-time-separate-bgm-v2.wav' -o "$RUNNER_TEMP/replay/current-defense.wav"
           echo '53b448685a5864bb9bbe65d0cf62355395208cda6fc66b7ab9ccccfdbdeedeee  '"$RUNNER_TEMP/replay/current-defense.wav" | sha256sum -c -
           ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/current-defense.wav" -t 6 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/current-defense.f32"
+          curl -fsSL --retry 2 --max-time 90 'https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/guitar_acoustic_002/048-100.mp3' -o "$RUNNER_TEMP/replay/nsynth-guitar.mp3"
+          curl -fsSL --retry 2 --max-time 90 'https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/flute_acoustic_003/048-100.mp3' -o "$RUNNER_TEMP/replay/nsynth-flute.mp3"
+          echo '17e0a8cab206911f4b5f357e46f9f9d4cd3b8c8e18afb8cc4282d15f4b8c0beb  '"$RUNNER_TEMP/replay/nsynth-guitar.mp3" | sha256sum -c -
+          echo 'd35a6642a70f05a1afc0b8ff1f6eb9c720d4aa5706f037b91ed363e53fd14e82  '"$RUNNER_TEMP/replay/nsynth-flute.mp3" | sha256sum -c -
+          ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/nsynth-guitar.mp3" -ar 48000 -ac 1 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/nsynth-guitar48.f32"
+          ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/nsynth-flute.mp3" -ar 48000 -ac 1 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/nsynth-flute48.f32"
       - name: Check phase projection controls
         run: node scripts/calibrated-stereo-replay.mjs --self-test
       - name: Replay real guitar and Jazzify assets
