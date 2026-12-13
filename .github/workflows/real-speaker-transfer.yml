@@ -22,7 +22,9 @@ jobs:
           curl --fail --location --retry 3 --max-time 120 "$BASE/legato/class_1_carvin_dc-modern_1_1.wav" -o "$RUNNER_TEMP/replay/legato.wav"
           curl --fail --location --retry 3 --max-time 120 "$BASE/slide/class_7_carvin_dc-modern_1_1.wav" -o "$RUNNER_TEMP/replay/slide.wav"
           curl --fail --location --retry 3 --max-time 120 "$BASE/vibrato/class_4_carvin_dc-modern_1_1.wav" -o "$RUNNER_TEMP/replay/vibrato.wav"
-          command -v ffmpeg
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          ffmpeg -version | head -1
           test "$(git hash-object 'public/Drums160Loop.mp3')" = 09fbff86dc1fcbad157c35221314b2039b7e3246
           test "$(git hash-object 'public/Dm7-G7 Loop.mp3')" = 80762fbec49109b61af66ec708baab8ca69e30a5
           test "$(git hash-object 'public/sozai/defense-call-response/defense-stage-1-1-cr-phrase-1-bpm120.mp3')" = a118546e73c56236b03e66289348347f27228ec7

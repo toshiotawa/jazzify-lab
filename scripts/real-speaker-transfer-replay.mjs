@@ -56,8 +56,13 @@ function spectralExclusion(mic,reference,note,emit) {
  if(micNow.p < -66 || micPrev.p < -66 || micNow.c < -14 || micPrev.c < -14)
    return {eligible:false,why:"mic-evidence",micNow,micPrev};
  let maxRef=-Infinity,maxRef250=-Infinity;
- for(const channel of reference)for(const offset of [0,480])for(let lag=0;lag<=12000;lag+=240){
-   const value=projection(channel,end-offset-lag,note);
+ for(let channelIndex=0;channelIndex<reference.length;channelIndex++)for(const offset of [0,480])for(let lag=0;lag<=12000;lag+=240){
+   const channel=reference[channelIndex],windowEnd=end-offset-lag;
+   const value=projection(channel,windowEnd,note);
+   if(!value && channelIndex===3 && windowEnd>=WINLEN && windowEnd<=channel.length){
+     let energy=0,finite=true; for(let j=windowEnd-WINLEN;j<windowEnd;j++){const v=channel[j];if(!Number.isFinite(v)){finite=false;break}energy+=v*v*HANN[j-(windowEnd-WINLEN)]}
+     if(finite && energy/HSUM<=1e-14) continue;
+   }
    if(!value){ if(lag<=4800)return {eligible:false,why:"unpopulated-reference",micNow,micPrev}; maxRef250=Infinity; continue; }
    if(lag<=4800) maxRef=Math.max(maxRef,value.c);
    maxRef250=Math.max(maxRef250,value.c);
@@ -67,7 +72,7 @@ function spectralExclusion(mic,reference,note,emit) {
     why:"evaluated",micNow,micPrev,maxRef,maxRef250};
 }
 
-function detect(pcm, reference=null) {
+function detect(pcm, reference=null, includePrefix=false) {
   const d = api.createEnhancedPitchPleaseDetector(parsed, {
       wasmModule,
       createResampler,
@@ -78,7 +83,7 @@ function detect(pcm, reference=null) {
     lev = new Float32Array(128),
     events = [];
   let held = -120,
-    until = 0;
+    until = 0, activeNoteCount=0, consecutiveSilentSamples=0;
   for (let i = 0; i < pcm.length; i += 480) {
     const block = pcm.subarray(i, i + 480);
     // iOS collects 240 samples / 5ms per gate meter update, then the
@@ -88,6 +93,13 @@ function detect(pcm, reference=null) {
       let p=0; for(const sample of half) p+=sample*sample;
       const rms=Math.sqrt(p/half.length), db=rms>1e-12?20*Math.log10(rms):-120;
       if(db>held || now>=until) {held=db; until=now+180;}
+    }
+    // Match pitchplease-voice.html: skip extended silence only if no active JS notes.
+    if(activeNoteCount>0) consecutiveSilentSamples=0;
+    else {
+      let sum=0; for(const v of block)sum+=v*v;
+      consecutiveSilentSamples = sum/Math.max(1,block.length)<6.31e-9 ? consecutiveSilentSamples+block.length : 0;
+      if(consecutiveSilentSamples>19200) continue;
     }
     for (const frame of d.push(block)) {
       api.fillLevelsFromPitchPleaseProbs(lev, frame.probs);
@@ -102,14 +114,15 @@ function detect(pcm, reference=null) {
             (Number.isFinite(detail) &&
               detail <= 0 &&
               detail >= (clear ? -62.6 : -51.6));
+          activeNoteCount++;
           const probe=!normal ? spectralExclusion(pcm,reference,note,(i+block.length)/SR) : {eligible:false,why:"already-accepted"};
-          if (frame.emit * 1000 >= PREFIX * 1000)
+          if (includePrefix || (i+block.length)/48 >= PREFIX * 1000)
             events.push({
               note, modelMs:frame.t*1000, deliveryMs:(i+block.length)/48, modelEmitMs:frame.emit*1000,
               normal, rescue:probe.eligible, rescue250:probe.eligible250, probe
             });
         },
-        () => {},
+        () => { activeNoteCount=Math.max(0,activeNoteCount-1) },
         0,
         frame,
       );
@@ -190,8 +203,7 @@ function readRaw(name){
 const backs=[["drums",readRaw("drums.f32")],["dm7-g7",readRaw("dm7g7.f32")],["defense-phrase-cue",readRaw("defense.f32")]];
 function refs(L,R){
  const mid=Float32Array.from(L,(v,i)=>(v+R[i])*.5),side=Float32Array.from(L,(v,i)=>(v-R[i])*.5);
- const arr=[L,R,mid]; const energy=side.reduce((a,b)=>a+b*b,0)/N;
- if(energy>1e-14)arr.push(side);return arr;
+ return [L,R,mid,side];
 }
 function trackPath(L,R,path){
  const y=new Float32Array(N);
@@ -215,15 +227,15 @@ function compact(events,labels){return score(events,labels,true)}
 const oracles=new Map();
 for(const clip of clips)for(const gain of [.02,.01]){
  const pcm=combine(null,clip.out,gain),ev=detect(pcm,null);
- oracles.set(clip.id+":"+gain,compact(ev,clip.labels));
+ oracles.set(clip.id+":"+gain,{gated:compact(ev,clip.labels),raw:score(ev,clip.labels,false),events:ev});
 }
 for(const [name,[L,R]] of backs)for(const path of ["nominal","asymmetric","colored"]){
- const ref=refs(L,R),leak=trackPath(L,R,path),bg=detect(combine(leak,null,0),ref);
+ const ref=refs(L,R),leak=trackPath(L,R,path),bg=detect(combine(leak,null,0),ref,true);
  for(const clip of clips)for(const gain of [.02,.01]){
-  const ev=detect(combine(leak,clip.out,gain),ref),baseline=compact(ev,clip.labels),trial=compact(upgrade(ev),clip.labels);
+  const ev=detect(combine(leak,clip.out,gain),ref,true),baseline=compact(ev,clip.labels),trial=compact(upgrade(ev),clip.labels);
   const bgBase=compact(bg,[]),bgTrial=compact(upgrade(bg),[]),bgTrial250=compact(upgrade250(bg),[]);
   const collisions=compact(bg,clip.labels),rawCollisions=score(bg,clip.labels,false);
-  console.log(JSON.stringify({asset:name,path,clip:clip.id,gain,oracle:oracles.get(clip.id+":"+gain),baseline,trial,
+  console.log(JSON.stringify({asset:name,path,clip:clip.id,gain,oracle:oracles.get(clip.id+":"+gain),baseline,trial,raw:score(ev,clip.labels,false),rawEvents:ev,mixedPrefix:ev.filter(e=>e.deliveryMs<800),
    rescued:ev.filter(e=>e.rescue),trial250:compact(upgrade250(ev),clip.labels),bgBase:bgBase.unmatched,bgTrial:bgTrial.unmatched,bgTrial250:bgTrial250.unmatched,
    backingCollisionIDs:collisions.matches.map(m=>m.id),backingRawCollisionIDs:rawCollisions.matches.map(m=>m.id)}));
  }
