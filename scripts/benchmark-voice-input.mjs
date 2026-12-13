@@ -1,5 +1,5 @@
 // Reproduces the 160 BPM, 50-pattern synthetic piano benchmark.
-// Usage: node scripts/benchmark-voice-input.mjs [detector-bundle.js] [--gate] [--diagnose-gate] [--diagnose-model] [--gate-counterfactual] [--stress|--transfer|--holdout|--bleed]
+// Usage: node scripts/benchmark-voice-input.mjs [detector-bundle.js] [--gate] [--diagnose-gate] [--diagnose-model] [--gate-counterfactual] [--stress|--transfer|--holdout|--bleed|--expressive-test]
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -20,7 +20,8 @@ const stress = args.includes('--stress');
 const transfer = args.includes('--transfer');
 const holdout = args.includes('--holdout');
 const bleed = args.includes('--bleed');
-if ([stress, transfer, holdout, bleed].filter(Boolean).length > 1) throw new Error('--stress, --transfer, --holdout and --bleed cannot be combined');
+const expressive = args.includes('--expressive-test');
+if ([stress, transfer, holdout, bleed, expressive].filter(Boolean).length > 1) throw new Error('fixture modes cannot be combined');
 const bundle = resolve(args.find((arg) => !arg.startsWith('--')) ?? `${engine}/enhanced-detector.js`);
 const api = await import(pathToFileURL(bundle).href);
 const bank = readFileSync(resolve(resources, 'FuchsMoehrFeltPianoLite.sf2'));
@@ -209,6 +210,41 @@ if (bleed) {
   }
 }
 
+if (expressive) {
+  // Synthetic held-envelope harmonic tones and slides, not recorded instruments.
+  // Endpoint-only labels are a fixture convention, not a rule for live slides.
+  groups.length = 0;
+  const passage = [60,62,64,65,67,69,71,72,71,69,67,65,64,62,60,59];
+  const single = [69];
+  function tone(notes, style, glide = 0, vibrato = 0, clicks = false) {
+    const a = new Float32Array(120000);
+    let phase = 0;
+    for (let i=24000;i<a.length-4800;i++) {
+      const elapsed=i-24000, index=Math.min(notes.length-1, Math.floor(elapsed/4500));
+      const within=elapsed-index*4500, target=notes[index], prev=index ? notes[index-1] : target;
+      const mix=glide ? Math.min(1, within/glide) : 1;
+      let pitch=prev + (target-prev)*mix;
+      if (style==='scoop' && index===0) pitch=target-3*(1-Math.min(1,elapsed/3000));
+      pitch+=vibrato * Math.sin(2*Math.PI*5.5*elapsed/48000);
+      phase+=2*Math.PI*440*2**((pitch-69)/12)/48000;
+      const envelope=Math.min(1,elapsed/960) * Math.min(1,(a.length-4800-i)/1200);
+      const harmonic = style==='wind' ? Math.sin(phase)+.30*Math.sin(2*phase)+.12*Math.sin(3*phase) : Math.sin(phase)+.48*Math.sin(2*phase)+.26*Math.sin(3*phase)+.12*Math.sin(4*phase);
+      a[i]=0.008*envelope*harmonic;
+    }
+    if (clicks) for(let tap=0;tap<7;tap++) for(let j=0;j<300;j++) a[25000+tap*10000+j] += .0015*Math.exp(-j/40)*Math.sin(j*1.3);
+    return a;
+  }
+  const variants=[
+    ['wind-legato',passage,tone(passage,'wind')],
+    ['string-slide',passage,tone(passage,'string',1440)],
+    ['string-long-glide',[60,67],tone([60,67],'string',3600)],
+    ['vibrato-sustained',single,tone(single,'wind',0,.3)],
+    ['wide-vibrato-sustained',single,tone(single,'wind',0,.6)],
+    ['scoop-sustained',single,tone(single,'scoop')],
+    ['sustained-click',single,tone(single,'wind',0,0,true)],
+  ];
+  for (const [label,notes,signal] of variants) groups.push([`expressive-${label}`,[notes],[['synth']],false,[signal]]);
+}
 function latencySummary(values) {
   const sorted = [...values].sort((a, b) => a - b);
   const round = (value) => Math.round(value * 1000) / 1000;
@@ -229,11 +265,12 @@ function classifyGate(detail, clearAttack) {
   if (detail < (clearAttack ? -62.6 : -51.6)) return clearAttack ? 'belowClear' : 'belowRegular';
   return clearAttack ? 'acceptedClear' : 'acceptedRegular';
 }
+if (expressive) console.log('Expressive fixtures: synthetic constant-envelope harmonic tones, 30 ms and 75 ms slides, vibrato and a 62.5 ms scoop; no instrument or device recordings. Slides use endpoint-only labels; matching and latency reference transition starts, not endpoint arrival; the 75 ms glide has only ~14 ms after arrival in the match window, and late intended notes can count as extras.');
 if (bleed) console.log('Bleed fixture: same-bank synthetic piano notes aligned with target; not a speaker, microphone or room recording.');
 if (counterfactualGate) console.log('Counterfactual applies absolute clear-attack floors -62.6, -64.6, -66.6 dB; -66.6 is below the Swift cap (-66). These are not production thresholds. nearClear counts independently matched events below -62.6, not guaranteed net new matches.');
 if (gate) console.log('Gate approximation: iOS speaker, sensitivity 3, output 0.7, held peak below threshold; not a real-device measurement.');
 console.log('Delivery latency: frame.emit minus expected onset in input-stream time; excludes device, capture, scheduling and inference wall-clock latency.');
-console.log(`Bundle: ${bundle}\nSynthetic piano samples; 160 BPM; sensitivity 3\nMatch window: -0.27 to +0.95 sixteenth notes (-25.3125 to +89.0625 ms), end exclusive\nRows: group parameters pattern matched withDetail extra [misses/extras]; withDetail counts matched onsets with a defined callback detail`);
+console.log(`Bundle: ${bundle}\n${expressive ? 'Synthetic sustained harmonic tones (piano detection model)' : 'Synthetic piano samples'}; 160 BPM; sensitivity 3\nMatch window: -0.27 to +0.95 sixteenth notes (-25.3125 to +89.0625 ms), end exclusive\nRows: group parameters pattern matched withDetail extra [misses/extras]; withDetail counts matched onsets with a defined callback detail`);
 for (const [name, sets, cases, isHold, signals] of groups) {
   const summary = { total: 0, ok: 0, extra: 0, withDetail: 0 };
   const gateSummary = { total: 0, ok: 0, extra: 0 };
