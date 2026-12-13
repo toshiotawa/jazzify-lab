@@ -11,7 +11,11 @@ const html=readFileSync(htmlPath,'utf8');
 const match=html.match(/<script type="module">([\s\S]*?)<\/script>/);
 if(!match)throw Error('app inline module missing');
 const inlinePath=resolve(dirname(htmlPath),'.cold-sensitivity-inline-harness.mjs');
-writeFileSync(inlinePath,match[1]);
+const instrumentedModule=match[1]
+ .replace('let detector = null;','let detector = null;\nconst shadowTracker = createPolyOnsetTracker();\nconst shadowLevels = new Float32Array(128);\nconst shadowOnset = scalePolyOnsetForSensitivity(3);')
+ .replace('for (const frame of frames) {','for (const frame of frames) {\n        window.__shadowHop = (window.__shadowHop || 0) + 1;')
+ .replace('stepPolyOnsetTracker(tracker, levels, onset.thresholds, onset.config,\n          onNoteOn, onNoteOff, 0, frame);','stepPolyOnsetTracker(tracker, levels, onset.thresholds, onset.config,\n          onNoteOn, onNoteOff, 0, frame);\n        fillLevelsFromPitchPleaseProbs(shadowLevels, frame.probs);\n        stepPolyOnsetTracker(shadowTracker, shadowLevels, shadowOnset.thresholds, shadowOnset.config,\n          (midi,verifiedAttackDb,clearAttack=false)=>window.__shadowEvents.push({kind:"on",midi,verifiedAttackDb,clearAttack,hop:window.__shadowHop,timeMs:window.__state.now}),\n          midi=>window.__shadowEvents.push({kind:"off",midi,hop:window.__shadowHop,timeMs:window.__state.now}),0,frame);');
+writeFileSync(inlinePath,instrumentedModule);
 const bank=readFileSync(resolve(root,'ios/Jazzify/Resources/FuchsMoehrFeltPianoLite.sf2'));
 const SR=48000,BLOCK=480,HALF=240,STEP=4500,ACTIVE=7500,NOTES=[60,62,64,65,67,69,71,72];
 function pianoSample(midi,targetDb){
@@ -64,10 +68,10 @@ async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=
  globalThis.__state=state;globalThis.__token='cold-init-test-token';globalThis.__acks=0;
  globalThis.location={href:pathToFileURL(htmlPath).href+'?channel=1&wsPort=8765&token='+globalThis.__token,
   search:'?channel=1&wsPort=8765&token='+globalThis.__token};
- globalThis.window={webkit:{messageHandlers:{pitch:{postMessage(message){
+ globalThis.window={__shadowEvents:[],__shadowHop:0,webkit:{messageHandlers:{pitch:{postMessage(message){
   if(message.kind==='ready')state.ready=true;
   if(message.kind==='on'||message.kind==='off')state.events.push({kind:message.kind,midi:message.midi,
-   verifiedAttackDb:message.verifiedAttackDb,clearAttack:message.clearAttack??false,timeMs:state.now});
+   verifiedAttackDb:message.verifiedAttackDb,clearAttack:message.clearAttack??false,timeMs:state.now,hop:window.__shadowHop});
   if(message.kind==='error')state.error=message.message;
  }}}}};
  globalThis.WebSocket=FakeWS;
