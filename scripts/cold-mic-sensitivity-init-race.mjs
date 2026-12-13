@@ -163,10 +163,12 @@ async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=
  for(const p of pending){
   const proof=window.__shadowEvents.find(e=>e.kind==='on'&&e.midi===p.midi&&e.clearAttack===true&&
    Number.isFinite(e.verifiedAttackDb)&&e.verifiedAttackDb>=-62.6&&e.verifiedAttackDb<=0&&
-   e.attackMidi===p.midi&&e.repeatMidi!==p.midi&&e.clearAttackMidi===p.midi&&e.dominantMidi===p.midi&&e.repeatBlocked===false&&e.strongKeys===1&&
+   e.attackMidi===p.midi&&e.clearAttackMidi===p.midi&&e.dominantMidi===p.midi&&e.repeatBlocked===false&&e.strongKeys===1&&
    Number.isFinite(e.frameT)&&Number.isFinite(p.frameT)&&Math.abs((e.frameT-p.frameT)-256/22050)<1e-6&&
    e.hop-p.hop===1&&!usedShadow.has(e)&&gateAllows(e,peakAt(e.timeMs),saved));
   const off=state.events.some(e=>e.kind==='off'&&e.midi===p.midi&&e.hop>p.hop&&(!proof||e.hop<=proof.hop));
+  const sameHopHighRetrigger=state.events.some(e=>e.kind==='off'&&e.midi===p.midi&&(e.hop===p.hop||proof&&e.hop===proof.hop));
+  const sameHopShadowRetrigger=window.__shadowEvents.some(e=>e.kind==='off'&&e.midi===p.midi&&(e.hop===p.hop||proof&&e.hop===proof.hop));
   const priorRawOn=state.events.some(e=>e.kind==='on'&&e.midi===p.midi&&e.hop<p.hop&&
    !state.events.some(o=>o.kind==='off'&&o.midi===p.midi&&o.hop>e.hop&&o.hop<p.hop));
   const priorShadowOn=window.__shadowEvents.some(e=>e.kind==='on'&&e.midi===p.midi&&e.hop<p.hop&&
@@ -175,7 +177,7 @@ async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=
    !state.events.some(o=>o.kind==='off'&&o.midi===p.midi&&o.hop>e.hop&&o.hop<p.hop)&&gateAllows(e,peakAt(e.timeMs),saved));
   const competingHighOn=state.events.some(e=>e.kind==='on'&&e.midi!==p.midi&&e.hop>=p.hop&&(!proof||e.hop<=proof.hop));
   const competingShadow=window.__shadowEvents.some(e=>e.kind==='on'&&e.midi!==p.midi&&e.hop>=p.hop&&(!proof||e.hop<=proof.hop));
-  if(proof&&!off&&!priorRawOn&&!priorShadowOn&&!priorOn&&!competingHighOn&&!competingShadow){
+  if(proof&&!off&&!sameHopHighRetrigger&&!sameHopShadowRetrigger&&!priorRawOn&&!priorShadowOn&&!priorOn&&!competingHighOn&&!competingShadow){
    usedShadow.add(proof);
    const label=labels.find(l=>l.note===p.midi&&proof.timeMs>=pcmOffset+l.arrival&&proof.timeMs<pcmOffset+Math.min(l.arrival+93.75,l.next??Infinity)&&!gated.matches.some(m=>m.id===l.id)&&!usedLabels.has(l.id));
    if(label)usedLabels.add(label.id);
