@@ -2,6 +2,8 @@ name: Fast repeated note shadow research
 on:
   push:
     branches: ['research/retrigger-shadow-20261213']
+  pull_request:
+    branches: ['master']
   workflow_dispatch:
 permissions:
   contents: read
