@@ -1,0 +1,19 @@
+name: Probe current Defense 160 BPM reference
+on:
+  push:
+    branches: ['research/calibrated-stereo-reference-20261214']
+permissions:
+  contents: read
+jobs:
+  inspect-public-reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Download public reference without uploading audio
+        run: |
+          set -euo pipefail
+          URL='https://jazzify-cdn.com/fantasy-bgm/defense-nows-the-time-separate-bgm-v2.wav'
+          curl -fsSL --retry 2 --max-time 90 "$URL" -o "$RUNNER_TEMP/current-defense.wav"
+          sha256sum "$RUNNER_TEMP/current-defense.wav"
+          stat -c 'bytes=%s' "$RUNNER_TEMP/current-defense.wav"
+          ffprobe -v error -show_entries format=duration:stream=codec_name,sample_rate,channels -of default=noprint_wrappers=1 "$RUNNER_TEMP/current-defense.wav"
