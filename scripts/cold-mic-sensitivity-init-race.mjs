@@ -35,7 +35,7 @@ function buildClip(targetDb,noiseDb){
  for(let i=0;i<signal.length;i++){seed=seed*16807%2147483647;signal[i]+=ng*(seed/1073741823.5-1+.12*Math.sin(2*Math.PI*120*i/SR));}
  return signal;
 }
-function speakerThreshold(sensitivity,output=.27){
+function speakerThreshold(sensitivity,output=.7){
  const level=Math.max(1,Math.min(5,sensitivity)),base=-44+12*Math.max(0,Math.min(1,output));
  return base+(level<=3?(level-3)*-3:-10.8*(level-3)/2);
 }
@@ -112,7 +112,7 @@ async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=
  }
  return {saved,pcmOffsetMs:pcmOffset,setterDelayMs:earlySetter?-1:setterDelay,targetDb,steadyReference:earlySetter,
   raw:score(false),fullSpeakerGate:score(true),rawOnCount:state.events.filter(e=>e.kind==='on').length,
-  falseEventIds:score(true).extras.map(e=>'on-'+e.midi+'@'+e.timeMs),timeline:state.events};
+  falseEventIds:score(true).extras.map(e=>'on-'+e.midi+'@'+e.timeMs)};
 }
 try{
  const output=[];
@@ -128,15 +128,15 @@ try{
  const rows=[];
  for(const targetDb of [-62,-55])for(const saved of [1,3,4,5]){
   const ref=output.find(x=>x.targetDb===targetDb&&x.saved===saved&&x.steadyReference);
-  rows.push({targetDb,saved,ref:{gatedMatches:ref.fullSpeakerGate.matches,misses:ref.fullSpeakerGate.misses,
-   extras:ref.fullSpeakerGate.extras},scenarios:output.filter(x=>x.targetDb===targetDb&&x.saved===saved&&!x.steadyReference)
-   .map(x=>({pcmOffsetMs:x.pcmOffsetMs,setterDelayMs:x.setterDelayMs,gatedMatches:x.fullSpeakerGate.matches,
-    misses:x.fullSpeakerGate.misses,falseEventIds:x.falseEventIds,rawMatches:x.raw.matches,rawMisses:x.raw.misses}))});
+  rows.push({targetDb,saved,reference:{gatedMatches:ref.fullSpeakerGate.matches.length,misses:ref.fullSpeakerGate.misses,
+   falseEventIds:ref.falseEventIds,rawMatches:ref.raw.matches.length},scenarios:output.filter(x=>x.targetDb===targetDb&&x.saved===saved&&!x.steadyReference)
+   .map(x=>({pcmOffsetMs:x.pcmOffsetMs,setterDelayMs:x.setterDelayMs,gatedMatches:x.fullSpeakerGate.matches.length,
+    misses:x.fullSpeakerGate.misses,falseEventIds:x.falseEventIds,rawMatches:x.raw.matches.length,rawMisses:x.raw.misses}))});
  }
  console.log(JSON.stringify({study:'exact inline pitchplease-voice.html module; repo PitchPlease JS/WASM/piano.bin; Fuchs SF2 16th notes; no production edits',
   initialization:'production default 3, saved value applied by mock Swift only after HTML posts ready; separate immediate-setter same-saved-level reference',
   timing:'PCM offsets and async setter delays independently swept 0/10/20/40/60ms after ready; PCM wins exact-timestamp tie',
   sample:'pinned FuchsMoehrFeltPianoLite.sf2, MIDI 60,62,64,65,67,69,71,72, 93.75ms spacing; -62/-55 dBFS measured first-step RMS; deterministic seeded noise',
-  gate:'VoiceInputAudioPolicy + VoiceSpeakerInputGate semantics replicated from master; saved sensitivity used for native gate in both arms; no-headphones route; phrase-volume default .27; simulated only',
-  rows,output},null,2));
+  gate:'VoiceInputAudioPolicy + VoiceSpeakerInputGate semantics replicated from master; saved sensitivity used for native gate in both arms; no-headphones route; phrase-volume default .7; simulated only',
+  rows},null,2));
 }finally{try{unlinkSync(inlinePath);}catch{}}
