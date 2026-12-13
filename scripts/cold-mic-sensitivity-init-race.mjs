@@ -105,7 +105,7 @@ class FakeWS{
  deliver(samples){this.onmessage?.({data:samples.buffer.slice(samples.byteOffset,samples.byteOffset+samples.byteLength)});}
  close(){this.readyState=3;}
 }
-async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=false,labels=labelNotes,caseId='piano-arpeggio',packetSamples=BLOCK){
+async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=false,labels=labelNotes,caseId='piano-arpeggio',callbackMs=10){
  const state={saved,events:[],now:0,ready:false};
  globalThis.__state=state;globalThis.__token='cold-init-test-token';globalThis.__acks=0;
  globalThis.location={href:pathToFileURL(htmlPath).href+'?channel=1&wsPort=8765&token='+globalThis.__token,
@@ -126,10 +126,10 @@ async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=
  if(earlySetter)events.push({time:-1,type:'setter'});
  else events.push({time:setterDelay,type:'setter'});
  const chunks=[];
- for(let i=0;i<clip.length;i+=packetSamples)chunks.push(clip.subarray(i,Math.min(i+packetSamples,clip.length)));
- const packetMs=packetSamples/SR*1000;
- chunks.forEach((_,i)=>events.push({time:pcmOffset+(i+1)*packetMs,type:'pcm',index:i}));
- events.sort((a,b)=>a.time-b.time||(a.type==='pcm'?-1:1)); // PCM wins tie, conservatively models async Swift setter.
+ for(let i=0;i<clip.length;i+=BLOCK)chunks.push(clip.subarray(i,Math.min(i+BLOCK,clip.length)));
+ const packetMs=BLOCK/SR*1000,callbackSamples=SR*callbackMs/1000;
+ chunks.forEach((_,i)=>events.push({time:pcmOffset+Math.ceil(((i+1)*BLOCK)/callbackSamples)*callbackMs,type:'pcm',index:i}));
+ events.sort((a,b)=>a.time-b.time||(a.index??-1)-(b.index??-1)); // PCM wins tie, conservatively models async Swift setter.
  let peak=-120,holdUntil=0;const peaks=[];
  for(const item of events){
   state.now=item.time;
@@ -187,7 +187,7 @@ async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=
     actualSavedGatePass:gateAllows(proof,peakAt(proof.timeMs),saved),strictLabelHit:label?.id??null,strictLabelFalse:!label});
   }
  }
- return {caseId,saved,pcmOffsetMs:pcmOffset,setterDelayMs:earlySetter?-1:setterDelay,targetDb,packetMs,steadyReference:earlySetter,
+ return {caseId,saved,pcmOffsetMs:pcmOffset,setterDelayMs:earlySetter?-1:setterDelay,targetDb,packetMs,callbackMs,steadyReference:earlySetter,
   raw,fullSpeakerGate:gated,rawOnCount:state.events.filter(e=>e.kind==='on').length,
   falseEventIds:gated.extras.map(e=>'on-'+e.midi+'@'+e.timeMs),deniedUnverifiedActive:pending.length,timeline:state.events,shadowEvents:window.__shadowEvents,
   shadowProofs};
@@ -211,9 +211,9 @@ try{
  for(const saved of [4,5])output.push(await executeOne(saved,0,0,-62,noiseClip(-62),true,[],'noise-only'));
  const weakPiano=buildClip(-62,-70),weakBgm=buildClip(-62,-70,{withNotes:true,bgmDb:-62,bgmOffset:1.5}),silentBgm=buildClip(-62,-70,{withNotes:false,bgmDb:-62,bgmOffset:1.5});
  for(const saved of [4,5]){
-  output.push(await executeOne(saved,0,0,-62,weakPiano,true,labelNotes,'piano-40ms-capture',1920));
-  output.push(await executeOne(saved,0,0,-62,weakBgm,true,labelNotes,'piano-plus-dm7-g7-40ms-capture',1920));
-  output.push(await executeOne(saved,0,0,-62,silentBgm,true,[],'dm7-g7-only-40ms-capture',1920));
+  output.push(await executeOne(saved,0,0,-62,weakPiano,true,labelNotes,'piano-40ms-callback',40));
+  output.push(await executeOne(saved,0,0,-62,weakBgm,true,labelNotes,'piano-plus-dm7-g7-40ms-callback',40));
+  output.push(await executeOne(saved,0,0,-62,silentBgm,true,[],'dm7-g7-only-40ms-callback',40));
  }
  // Same BGM/offset/noise subset in full S3 mode for comparison with the S3-threshold shadow.
  for(const [bgmDb,bgmOffset] of [[-62,1.5],[-42,1.5]]){
@@ -247,7 +247,7 @@ try{
    proof.incrementalStrictHit=Boolean(proof.strictLabelHit)&&!proof.sameMidiBgmOnlyGateEvent;
   }
  }
- const rows=output.map(x=>({caseId:x.caseId,saved:x.saved,targetDb:x.targetDb,packetMs:x.packetMs,rawOnCount:x.rawOnCount,
+ const rows=output.map(x=>({caseId:x.caseId,saved:x.saved,targetDb:x.targetDb,packetMs:x.packetMs,callbackMs:x.callbackMs,rawOnCount:x.rawOnCount,
   rawMatches:x.raw.matches.map(m=>[m.id,Number(m.delayMs.toFixed(1))]),rawMisses:x.raw.misses,
   gatedMatches:x.fullSpeakerGate.matches.map(m=>[m.id,Number(m.delayMs.toFixed(1))]),gatedMisses:x.fullSpeakerGate.misses,
   falseEventIds:x.falseEventIds,shadowOn:x.shadowEvents.filter(e=>e.kind==='on').map(e=>({midi:e.midi,hop:e.hop,
