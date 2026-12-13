@@ -105,6 +105,7 @@ function detect(pcm, reference=null, includePrefix=false) {
     events = [];
   let held = -120,
     until = 0, activeNoteCount=0, consecutiveSilentSamples=0;
+  const active = new Map();
   for (let i = 0; i < pcm.length; i += 480) {
     const block = pcm.subarray(i, i + 480);
     // iOS collects 240 samples / 5ms per gate meter update, then the
@@ -137,13 +138,13 @@ function detect(pcm, reference=null, includePrefix=false) {
               detail >= (clear ? -62.6 : -51.6));
           activeNoteCount++;
           const probe=!normal ? spectralExclusion(pcm,reference,note,(i+block.length)/SR) : {eligible:false,why:"already-accepted"};
-          if (includePrefix || (i+block.length)/48 >= PREFIX * 1000)
-            events.push({
+          if (includePrefix || (i+block.length)/48 >= PREFIX * 1000) {
+            const item={
               note, modelMs:frame.t*1000, deliveryMs:(i+block.length)/48, modelEmitMs:frame.emit*1000,
-              normal, rescue:probe.eligible, rescue250:probe.eligible250, rescuePhase:probe.eligiblePhase, probe
-            });
+              normal, detail, clear, rescue:probe.eligible, rescue250:probe.eligible250, rescuePhase:probe.eligiblePhase, probe, offMs:Infinity
+            }; events.push(item); active.set(note,item); }
         },
-        () => { activeNoteCount=Math.max(0,activeNoteCount-1) },
+        (note) => { activeNoteCount=Math.max(0,activeNoteCount-1); const a=active.get(note); if(a) a.offMs=(i+block.length)/48; active.delete(note); },
         0,
         frame,
       );
@@ -242,31 +243,93 @@ function trackPath(L,R,path){
 }
 let seed=81421;const noise=new Float32Array(N);for(let i=0;i<N;i++){seed=seed*16807%2147483647;noise[i]=.00008*(seed/1073741823.5-1)}
 const combine=(leak,player,gain)=>Float32Array.from(noise,(n,i)=>n+(leak?.[i]??0)+(player?.[i]??0)*gain);
-const upgrade=ev=>ev.map(e=>({...e,normal:e.normal||e.rescue}));
-const upgrade250=ev=>ev.map(e=>({...e,normal:e.normal||e.rescue250}));
-const upgradePhase=ev=>ev.map(e=>({...e,normal:e.normal||e.rescuePhase}));
-function compact(events,labels){return score(events,labels,true)}
-// Independent true player-only oracle; labels remain evaluation-only.
-const oracles=new Map();
-for(const clip of clips)for(const gain of [.02,.01]){
- const pcm=combine(null,clip.out,gain),ev=detect(pcm,null);
- oracles.set(clip.id+":"+gain,{gated:compact(ev,clip.labels),raw:score(ev,clip.labels,false),events:ev});
+
+function solve(A,b){
+ const n=b.length, M=A.map((r,i)=>[...r,b[i]]);
+ for(let i=0;i<n;i++){let k=i;for(let j=i+1;j<n;j++)if(Math.abs(M[j][i])>Math.abs(M[k][i]))k=j;
+ if(Math.abs(M[k][i])<1e-12)return null;[M[k],M[i]]=[M[i],M[k]];
+ const d=M[i][i];for(let c=i;c<=n;c++)M[i][c]/=d;
+ for(let j=0;j<n;j++)if(j!==i){let x=M[j][i];for(let c=i;c<=n;c++)M[j][c]-=x*M[i][c];}}
+ return M.map(r=>r[n]);
 }
+function fitCalibration(pcm,L,R){
+ const st=2400,en=24000,valEnd=38400, maxlag=2400,stride=4,taps=[], residual=new Float64Array(pcm);
+ let ll=0,rr=0,lr=0;for(let i=st;i<en;i+=4){ll+=L[i]*L[i];rr+=R[i]*R[i];lr+=L[i]*R[i]}
+ if(!Number.isFinite(ll+rr+lr)||ll<1e-12||rr<1e-12)return {ok:false,why:"weak-reference"};
+ if(1-lr*lr/(ll*rr)<1e-4)return {ok:false,why:"near-mono"};
+ for(let i=0;i<valEnd;i++)if(!Number.isFinite(pcm[i])||Math.abs(pcm[i])>=.98)return {ok:false,why:"clipped-or-invalid"};
+ let coeff=[];
+ for(let iteration=0;iteration<6;iteration++){
+   let best=null;
+   for(let ch=0;ch<2;ch++){const x=ch?R:L;
+    for(let lag=0;lag<=maxlag;lag+=4){
+      if(taps.some(t=>t.ch===ch&&t.lag===lag))continue;
+      let dot=0,power=0;for(let i=st;i<en;i+=stride){let v=x[i-lag]??0;dot+=residual[i]*v;power+=v*v}
+      if(power>1e-15){let v=Math.abs(dot)/Math.sqrt(power);if(!best||v>best.v)best={ch,lag,v}}
+   }}
+   if(!best)return {ok:false,why:"singular-selection"};
+   taps.push({ch:best.ch,lag:best.lag});const n=taps.length,A=Array.from({length:n},()=>Array(n).fill(0)),b=Array(n).fill(0);
+   for(let i=st;i<en;i+=stride){const x=taps.map(t=>(t.ch?R:L)[i-t.lag]??0);
+    for(let j=0;j<n;j++){b[j]+=x[j]*pcm[i];for(let k=0;k<n;k++)A[j][k]+=x[j]*x[k]}}
+   const ridge=1e-6*A.reduce((v,r,i)=>v+r[i],0)/n;for(let i=0;i<n;i++)A[i][i]+=ridge;
+   coeff=solve(A,b);if(!coeff||coeff.some(v=>!Number.isFinite(v)))return {ok:false,why:"singular-gram"};
+   for(let i=st;i<en;i+=stride){let p=0;for(let j=0;j<n;j++)p+=coeff[j]*((taps[j].ch?R:L)[i-taps[j].lag]??0);residual[i]=pcm[i]-p}
+ }
+ if(coeff.reduce((a,b)=>a+Math.abs(b),0)>2)return {ok:false,why:"large-gains"};
+ const pred=new Float32Array(pcm.length),diff=new Float32Array(pcm.length);
+ for(let i=0;i<pcm.length;i++){let p=0;for(let j=0;j<taps.length;j++)p+=coeff[j]*((taps[j].ch?R:L)[i-taps[j].lag]??0);pred[i]=p;diff[i]=pcm[i]-p}
+ let e=0,d=0;for(let i=en;i<valEnd;i++){e+=pcm[i]*pcm[i];d+=diff[i]*diff[i]}
+ const erle=10*Math.log10(e/Math.max(d,1e-30));
+ if(!Number.isFinite(erle)||erle<12)return {ok:false,why:"heldout-erle",erle,taps,coeff};
+ return {ok:true,erle,taps,coeff,pred,diff};
+}
+function rescueCalibrated(original,shadow,fit){
+ if(!fit.ok)return original.map(e=>({...e,calibrated:false}));
+ return original.map(e=>{
+  let why="originally-accepted",calibrated=false,proofMs=null;
+  if(!e.normal){
+   for(let i=38400;i<Math.min(fit.diff.length,Math.floor(e.deliveryMs*48));i++) if(Math.abs(fit.diff[i]+fit.pred[i])>=.98)return {...e,calibrated:false,calibratedWhy:"clipped"};
+   why="no-corresponding-clear-proof";
+   const proof=shadow.find(p=>p.note===e.note&&p.deliveryMs>=e.deliveryMs-20&&p.deliveryMs<=e.deliveryMs+20&&p.deliveryMs<e.offMs&&p.clear&&Number.isFinite(p.detail)&&p.detail>=-62.6&&p.detail<=0&&p.normal);
+   if(proof){
+    const end=Math.floor(Math.max(e.deliveryMs,proof.deliveryMs)*48), mic=projection(fit.diff,end,e.note);
+    let maxPred=-Infinity,maxVal=-Infinity,available=!!mic;
+    for(let lag=0;lag<=1920;lag+=240){let q=projection(fit.pred,end-lag,e.note);if(!q){available=false;break}maxPred=Math.max(maxPred,q.p)}
+    for(let endv=24000;endv<=38400;endv+=480){let q=projection(fit.diff,endv,e.note);if(q)maxVal=Math.max(maxVal,q.p)}
+    if(!Number.isFinite(maxVal))available=false;
+    if(available&&mic.p>=-66&&mic.p>=maxPred+12&&mic.p>=maxVal+12){
+      calibrated=true;proofMs=proof.deliveryMs;why="rescued";
+    } else why="residual-evidence";
+   }
+  }
+  return {...e,normal:e.normal||calibrated,calibrated,proofMs,calibratedWhy:why,deliveryMs:calibrated?Math.max(e.deliveryMs,proofMs):e.deliveryMs};
+ });
+}
+
 for(const [name,[L,R]] of backs)for(const path of ["nominal","asymmetric","colored"]){
- const ref=refs(L,R),leak=trackPath(L,R,path),bg=detect(combine(leak,null,0),ref,true);
+ const leak=trackPath(L,R,path),bg=combine(leak,null,0),fit=fitCalibration(bg,L,R);
+ const baseBg=detect(bg,null,true),shadowBg=fit.ok?detect(fit.diff,null,true):[],calBg=rescueCalibrated(baseBg,shadowBg,fit);
+ const failureModes=[];
+ if(fit.ok){
+   const scenarios=[
+    ["gain-jump",Float32Array.from(bg,(v,i)=>i>=38400?v+leak[i]*.5:v)],
+    ["channel-swap",Float32Array.from(bg,(v,i)=>i>=38400?noise[i]+trackSwapped(i,L,R):v)],
+    ["clipping",Float32Array.from(bg,(v,i)=>i>=38400&&i<40000?1:v)]
+   ];
+   for(const [label,y] of scenarios){const later=Float32Array.from(y,(v,i)=>v-fit.pred[i]),events=detect(y,null,true),sh=detect(later,null,true),result=rescueCalibrated(events,sh,fit);
+    failureModes.push({label,base:events.filter(e=>e.normal).map(e=>[e.note,e.deliveryMs]),candidate:result.filter(e=>e.calibrated).map(e=>[e.note,e.deliveryMs])});
+   }
+ }
  for(const clip of clips)for(const gain of [.02,.01]){
-  const ev=detect(combine(leak,clip.out,gain),ref,true),baseline=compact(ev,clip.labels),trial=compact(upgrade(ev),clip.labels);
-  const bgBase=compact(bg,[]),bgTrial=compact(upgrade(bg),[]),bgTrial250=compact(upgrade250(bg),[]);
-  const collisions=compact(bg,clip.labels),rawCollisions=score(bg,clip.labels,false);
-  console.log(JSON.stringify({asset:name,path,clip:clip.id,gain,oracle:oracles.get(clip.id+":"+gain),baseline,trial,raw:score(ev,clip.labels,false),rawEvents:ev,mixedPrefix:ev.filter(e=>e.deliveryMs<800),
-   rescued:ev.filter(e=>e.rescue),trial250:compact(upgrade250(ev),clip.labels),phaseTrial:compact(upgradePhase(ev),clip.labels),bgBase:bgBase.unmatched,bgTrial:bgTrial.unmatched,bgTrial250:bgTrial250.unmatched,bgPhase:compact(upgradePhase(bg),[]).unmatched,
-   backingCollisionIDs:collisions.matches.map(m=>m.id),backingRawCollisionIDs:rawCollisions.matches.map(m=>m.id)}));
+  const pcm=combine(leak,clip.out,gain),residual=fit.ok?Float32Array.from(pcm,(v,i)=>v-fit.pred[i]):null;
+  const base=detect(pcm,null,true),shadow=fit.ok?detect(residual,null,true):[], trial=rescueCalibrated(base,shadow,fit);
+  const bgTrial=score(calBg,[],true).unmatched,bgBase=score(baseBg,[],true).unmatched;
+  const coll=score(baseBg,clip.labels,true),rawColl=score(baseBg,clip.labels,false);
+  console.log(JSON.stringify({asset:name,path,clip:clip.id,gain,fit:{ok:fit.ok,why:fit.why??null,erle:fit.erle??null,taps:fit.taps??null,coeff:fit.coeff??null},baseline:score(base,clip.labels,true),trial:score(trial,clip.labels,true),
+    raw:score(base,clip.labels,false),rescued:trial.filter(e=>e.calibrated).map(e=>({note:e.note,deliveryMs:e.deliveryMs,proofMs:e.proofMs})),
+    bgBase:bgBase.map(e=>[e.note,e.deliveryMs]),bgTrial:bgTrial.map(e=>[e.note,e.deliveryMs]),bgRescued:calBg.filter(e=>e.calibrated).map(e=>[e.note,e.deliveryMs]),
+    bgCollisionIDs:coll.matches.map(m=>m.id),bgRawCollisionIDs:rawColl.matches.map(m=>m.id), failureModes
+  }));
  }
 }
-// Identical recorded wave in backing and player: explicitly source-confounded.
-const target=clips[0],same=Float32Array.from(target.out,x=>x*.02),sameRef=refs(same,same);
-const sameLeak=trackPath(same,same,"nominal");
-for(const mode of ["background-only","mixed"]){
- const ev=detect(combine(sameLeak,mode==="mixed"?target.out:null,.02),sameRef);
- console.log(JSON.stringify({control:"same-recorded-wave",mode,baseline:compact(ev,target.labels),trial:compact(upgrade(ev),target.labels),rescued:ev.filter(e=>e.rescue)}))
-}
+function trackSwapped(i,L,R){return .4*(R[i-384]??0)+.22*(L[i-576]??0)+.08*(R[i-1200]??0)}
