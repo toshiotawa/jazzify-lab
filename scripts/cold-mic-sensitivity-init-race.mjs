@@ -12,9 +12,19 @@ const match=html.match(/<script type="module">([\s\S]*?)<\/script>/);
 if(!match)throw Error('app inline module missing');
 const inlinePath=resolve(dirname(htmlPath),'.cold-sensitivity-inline-harness.mjs');
 const instrumentedModule=match[1]
- .replace('let detector = null;','let detector = null;\nconst shadowTracker = createPolyOnsetTracker();\nconst shadowLevels = new Float32Array(128);\nconst shadowOnset = scalePolyOnsetForSensitivity(3);')
- .replace('for (const frame of frames) {','for (const frame of frames) {\n        window.__shadowHop = (window.__shadowHop || 0) + 1;')
- .replace('stepPolyOnsetTracker(tracker, levels, onset.thresholds, onset.config,\n          onNoteOn, onNoteOff, 0, frame);','stepPolyOnsetTracker(tracker, levels, onset.thresholds, onset.config,\n          onNoteOn, onNoteOff, 0, frame);\n        fillLevelsFromPitchPleaseProbs(shadowLevels, frame.probs);\n        stepPolyOnsetTracker(shadowTracker, shadowLevels, shadowOnset.thresholds, shadowOnset.config,\n          (midi,verifiedAttackDb,clearAttack=false)=>window.__shadowEvents.push({kind:"on",midi,verifiedAttackDb,clearAttack,hop:window.__shadowHop,timeMs:window.__state.now}),\n          midi=>window.__shadowEvents.push({kind:"off",midi,hop:window.__shadowHop,timeMs:window.__state.now}),0,frame);');
+ .replace('let detector = null;','let detector = null;
+const shadowTracker = createPolyOnsetTracker();
+const shadowLevels = new Float32Array(128);
+const shadowOnset = scalePolyOnsetForSensitivity(3);')
+ .replace('for (const frame of frames) {','for (const frame of frames) {
+        window.__shadowHop = (window.__shadowHop || 0) + 1;')
+ .replace('stepPolyOnsetTracker(tracker, levels, onset.thresholds, onset.config,
+          onNoteOn, onNoteOff, 0, frame);','stepPolyOnsetTracker(tracker, levels, onset.thresholds, onset.config,
+          onNoteOn, onNoteOff, 0, frame);
+        fillLevelsFromPitchPleaseProbs(shadowLevels, frame.probs);
+        stepPolyOnsetTracker(shadowTracker, shadowLevels, shadowOnset.thresholds, shadowOnset.config,
+          (midi,verifiedAttackDb,clearAttack=false)=>window.__shadowEvents.push({kind:"on",midi,verifiedAttackDb,clearAttack,hop:window.__shadowHop,timeMs:window.__state.now}),
+          midi=>window.__shadowEvents.push({kind:"off",midi,hop:window.__shadowHop,timeMs:window.__state.now}),0,frame);');
 writeFileSync(inlinePath,instrumentedModule);
 const bank=readFileSync(resolve(root,'ios/Jazzify/Resources/FuchsMoehrFeltPianoLite.sf2'));
 const SR=48000,BLOCK=480,HALF=240,STEP=4500,ACTIVE=7500,NOTES=[60,62,64,65,67,69,71,72];
@@ -128,7 +138,12 @@ async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=
    !state.events.some(o=>o.kind==='off'&&o.midi===p.midi&&o.hop>e.hop&&o.hop<p.hop)&&gateAllows(e,peakAt(e.timeMs),saved));
   const competingHighOn=state.events.some(e=>e.kind==='on'&&e.hop>p.hop&&(!proof||e.hop<=proof.hop));
   const competingShadow=window.__shadowEvents.some(e=>e.kind==='on'&&e.midi!==p.midi&&e.hop>p.hop&&(!proof||e.hop<=proof.hop));
-  if(proof&&!off&&!priorOn&&!competingHighOn&&!competingShadow){\n   const label=labels.find(l=>l.note===p.midi&&proof.timeMs>=pcmOffset+l.arrival&&proof.timeMs<pcmOffset+Math.min(l.arrival+93.75,l.next??Infinity)&&!gated.matches.some(m=>m.id===l.id));\n   shadowProofs.push({midi:p.midi,pendingHop:p.hop,proofHop:proof.hop,lagHops:proof.hop-p.hop,pendingTimeMs:p.timeMs,deliveryMs:proof.timeMs,\n    pendingVerifiedAttackDb:p.verifiedAttackDb??null,pendingClearAttack:p.clearAttack,proofVerifiedAttackDb:proof.verifiedAttackDb,proofClearAttack:proof.clearAttack,\n    actualSavedGatePass:gateAllows(proof,peakAt(proof.timeMs),saved),strictLabelHit:label?.id??null,strictLabelFalse:!label});\n  }
+  if(proof&&!off&&!priorOn&&!competingHighOn&&!competingShadow){
+   const label=labels.find(l=>l.note===p.midi&&proof.timeMs>=pcmOffset+l.arrival&&proof.timeMs<pcmOffset+Math.min(l.arrival+93.75,l.next??Infinity)&&!gated.matches.some(m=>m.id===l.id));
+   shadowProofs.push({midi:p.midi,pendingHop:p.hop,proofHop:proof.hop,lagHops:proof.hop-p.hop,pendingTimeMs:p.timeMs,deliveryMs:proof.timeMs,
+    pendingVerifiedAttackDb:p.verifiedAttackDb??null,pendingClearAttack:p.clearAttack,proofVerifiedAttackDb:proof.verifiedAttackDb,proofClearAttack:proof.clearAttack,
+    actualSavedGatePass:gateAllows(proof,peakAt(proof.timeMs),saved),strictLabelHit:label?.id??null,strictLabelFalse:!label});
+  }
  }
  return {caseId,saved,pcmOffsetMs:pcmOffset,setterDelayMs:earlySetter?-1:setterDelay,targetDb,steadyReference:earlySetter,
   raw,fullSpeakerGate:gated,rawOnCount:state.events.filter(e=>e.kind==='on').length,
