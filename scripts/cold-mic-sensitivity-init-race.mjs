@@ -1,0 +1,142 @@
+// Offline harness for cold microphone-sensitivity initialization.
+// Extracts and executes the exact inline module from pitchplease-voice.html, with bundled
+// PitchPlease model/WASM and a deterministic mock of its native WebSocket/bridge.
+// SF2 source is pinned in-repository; this is not a live iPhone recording.
+import {readFileSync,writeFileSync,unlinkSync} from 'node:fs';
+import {resolve,dirname} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const htmlPath=resolve(root,'ios/Jazzify/Resources/pitchplease/pitchplease-voice.html');
+const html=readFileSync(htmlPath,'utf8');
+const match=html.match(/<script type="module">([\s\S]*?)<\/script>/);
+if(!match)throw Error('app inline module missing');
+const inlinePath=resolve(dirname(htmlPath),'.cold-sensitivity-inline-harness.mjs');
+writeFileSync(inlinePath,match[1]);
+const bank=readFileSync(resolve(root,'ios/Jazzify/Resources/FuchsMoehrFeltPianoLite.sf2'));
+const SR=48000,BLOCK=480,HALF=240,STEP=4500,ACTIVE=7500,NOTES=[60,62,64,65,67,69,71,72];
+function pianoSample(midi,targetDb){
+ const key=Math.round(midi/3)*3,data=bank.indexOf('smpl')+8,headers=bank.lastIndexOf('shdr')+8;
+ const header=headers+46*((key-21)/3);
+ if(bank.toString('ascii',header,header+4)!=='f'+key+'L'||bank.readUInt32LE(header+36)!==SR)throw Error('unexpected SF2 sample header');
+ const start=data+bank.readUInt32LE(header+20)*2,ratio=2**((midi-key)/12),sample=new Float32Array(ACTIVE);
+ let low=0,energy=0;
+ for(let i=0;i<sample.length;i++){
+  const pos=i*ratio,j=Math.floor(pos),frac=pos-j,a=bank.readInt16LE(start+j*2),b=bank.readInt16LE(start+j*2+2);
+  low+=.08*(a+frac*(b-a)-low);sample[i]=low*Math.exp(-Math.max(0,i-3600)/850);
+  if(i<STEP)energy+=sample[i]*sample[i];
+ }
+ const gain=10**(targetDb/20)/Math.sqrt(energy/STEP);
+ return Float32Array.from(sample,x=>x*gain);
+}
+function buildClip(targetDb,noiseDb){
+ const signal=new Float32Array(STEP*NOTES.length+ACTIVE);
+ NOTES.forEach((note,k)=>{const sample=pianoSample(note,targetDb),start=k*STEP;for(let i=0;i<sample.length;i++)signal[start+i]+=sample[i];});
+ let seed=81421;const ng=10**(noiseDb/20);
+ for(let i=0;i<signal.length;i++){seed=seed*16807%2147483647;signal[i]+=ng*(seed/1073741823.5-1+.12*Math.sin(2*Math.PI*120*i/SR));}
+ return signal;
+}
+function speakerThreshold(sensitivity,output=.27){
+ const level=Math.max(1,Math.min(5,sensitivity)),base=-44+12*Math.max(0,Math.min(1,output));
+ return base+(level<=3?(level-3)*-3:-10.8*(level-3)/2);
+}
+function gateAllows(e,peak,sensitivity){
+ const threshold=speakerThreshold(sensitivity);
+ if(peak>=threshold)return true;
+ const db=e.verifiedAttackDb;
+ if(!Number.isFinite(db)||db>0)return false;
+ return e.clearAttack?db>=Math.max(-66,threshold-27):db>=Math.max(-58,threshold-16);
+}
+const labelNotes=NOTES.map((note,k)=>({id:'sixteenth-'+k,note,arrival:k*93.75,next:k<NOTES.length-1?(k+1)*93.75:null}));
+class FakeWS{
+ static OPEN=1;
+ constructor(url){this.url=url;this.readyState=0;globalThis.__ws=this;}
+ open(){this.readyState=1;this.onopen?.();}
+ send(data){
+  if(data===globalThis.__token){queueMicrotask(()=>this.onmessage?.({data:'ok'}));return;}
+  if(data==='a'){globalThis.__acks++;return;}
+  throw Error('unexpected WebSocket message');
+ }
+ deliver(samples){this.onmessage?.({data:samples.buffer.slice(samples.byteOffset,samples.byteOffset+samples.byteLength)});}
+ close(){this.readyState=3;}
+}
+async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=false){
+ const state={saved,events:[],now:0,ready:false};
+ globalThis.__state=state;globalThis.__token='cold-init-test-token';globalThis.__acks=0;
+ globalThis.location={href:pathToFileURL(htmlPath).href+'?channel=1&wsPort=8765&token='+globalThis.__token,
+  search:'?channel=1&wsPort=8765&token='+globalThis.__token};
+ globalThis.window={webkit:{messageHandlers:{pitch:{postMessage(message){
+  if(message.kind==='ready')state.ready=true;
+  if(message.kind==='on'||message.kind==='off')state.events.push({kind:message.kind,midi:message.midi,
+   verifiedAttackDb:message.verifiedAttackDb,clearAttack:message.clearAttack??false,timeMs:state.now});
+  if(message.kind==='error')state.error=message.message;
+ }}}}};
+ globalThis.WebSocket=FakeWS;
+ await import(pathToFileURL(inlinePath).href+'?scenario='+Math.random());
+ const ws=globalThis.__ws;if(!ws)throw Error('production HTML did not construct WebSocket');
+ ws.open();
+ for(let i=0;i<300&&!state.ready;i++)await new Promise(r=>setTimeout(r,1));
+ if(!state.ready)throw Error('production JS did not report ready: '+state.error);
+ const events=[];
+ if(earlySetter)events.push({time:-1,type:'setter'});
+ else events.push({time:setterDelay,type:'setter'});
+ const chunks=[];
+ for(let i=0;i<clip.length;i+=BLOCK)chunks.push(clip.subarray(i,Math.min(i+BLOCK,clip.length)));
+ chunks.forEach((_,i)=>events.push({time:pcmOffset+(i+1)*10,type:'pcm',index:i}));
+ events.sort((a,b)=>a.time-b.time||(a.type==='pcm'?-1:1)); // PCM wins tie, conservatively models async Swift setter.
+ let peak=-120,holdUntil=0;const peaks=[];
+ for(const item of events){
+  state.now=item.time;
+  if(item.type==='setter'){window.__jazzifySetPitchSensitivity(saved);continue;}
+  const samples=chunks[item.index];
+  for(let off=0;off<samples.length;off+=HALF){
+   const h=samples.subarray(off,Math.min(off+HALF,samples.length));let sum=0;for(const x of h)sum+=x*x;
+   const t=pcmOffset+item.index*10+(off+h.length)/48,rms=Math.sqrt(sum/Math.max(1,h.length));
+   const level=rms>1e-12?20*Math.log10(rms):-120;
+   if(level>peak||t>=holdUntil){peak=level;holdUntil=t+180;}peaks.push({t,peak});
+  }
+  ws.deliver(samples);
+ }
+ ws.close();
+ const peakAt=t=>{let v=-120;for(const p of peaks){if(p.t>t)break;v=p.peak;}return v;};
+ function score(useGate){
+  const pool=state.events.filter(e=>e.kind==='on'&&(!useGate||gateAllows(e,peakAt(e.timeMs),saved))).slice();
+  const matches=[],misses=[];
+  for(const label of labelNotes){
+   const i=pool.findIndex(e=>e.midi===label.note&&e.timeMs>=pcmOffset+label.arrival&&
+    e.timeMs<pcmOffset+Math.min(label.arrival+93.75,label.next??Infinity));
+   if(i<0)misses.push(label.id);else{const e=pool.splice(i,1)[0];matches.push({id:label.id,note:e.midi,
+    delayMs:e.timeMs-(pcmOffset+label.arrival),verifiedAttackDb:e.verifiedAttackDb,clearAttack:e.clearAttack});}
+  }
+  return {matches,misses,extras:pool.map(e=>({midi:e.midi,timeMs:e.timeMs,verifiedAttackDb:e.verifiedAttackDb,
+   clearAttack:e.clearAttack,gate:gateAllows(e,peakAt(e.timeMs),saved)}))};
+ }
+ return {saved,pcmOffsetMs:pcmOffset,setterDelayMs:earlySetter?-1:setterDelay,targetDb,steadyReference:earlySetter,
+  raw:score(false),fullSpeakerGate:score(true),rawOnCount:state.events.filter(e=>e.kind==='on').length,
+  falseEventIds:score(true).extras.map(e=>'on-'+e.midi+'@'+e.timeMs),timeline:state.events};
+}
+try{
+ const output=[];
+ for(const targetDb of [-62,-55]){
+  const clip=buildClip(targetDb,targetDb-8);
+  for(const saved of [1,3,4,5]){
+   output.push(await executeOne(saved,0,0,targetDb,clip,true));
+   for(const pcmOffset of [0,10,20,40,60])for(const setterDelay of [0,10,20,40,60]){
+    output.push(await executeOne(saved,pcmOffset,setterDelay,targetDb,clip,false));
+   }
+  }
+ }
+ const rows=[];
+ for(const targetDb of [-62,-55])for(const saved of [1,3,4,5]){
+  const ref=output.find(x=>x.targetDb===targetDb&&x.saved===saved&&x.steadyReference);
+  rows.push({targetDb,saved,ref:{gatedMatches:ref.fullSpeakerGate.matches,misses:ref.fullSpeakerGate.misses,
+   extras:ref.fullSpeakerGate.extras},scenarios:output.filter(x=>x.targetDb===targetDb&&x.saved===saved&&!x.steadyReference)
+   .map(x=>({pcmOffsetMs:x.pcmOffsetMs,setterDelayMs:x.setterDelayMs,gatedMatches:x.fullSpeakerGate.matches,
+    misses:x.fullSpeakerGate.misses,falseEventIds:x.falseEventIds,rawMatches:x.raw.matches,rawMisses:x.raw.misses}))});
+ }
+ console.log(JSON.stringify({study:'exact inline pitchplease-voice.html module; repo PitchPlease JS/WASM/piano.bin; Fuchs SF2 16th notes; no production edits',
+  initialization:'production default 3, saved value applied by mock Swift only after HTML posts ready; separate immediate-setter same-saved-level reference',
+  timing:'PCM offsets and async setter delays independently swept 0/10/20/40/60ms after ready; PCM wins exact-timestamp tie',
+  sample:'pinned FuchsMoehrFeltPianoLite.sf2, MIDI 60,62,64,65,67,69,71,72, 93.75ms spacing; -62/-55 dBFS measured first-step RMS; deterministic seeded noise',
+  gate:'VoiceInputAudioPolicy + VoiceSpeakerInputGate semantics replicated from master; saved sensitivity used for native gate in both arms; no-headphones route; phrase-volume default .27; simulated only',
+  rows,output},null,2));
+}finally{try{unlinkSync(inlinePath);}catch{}}
