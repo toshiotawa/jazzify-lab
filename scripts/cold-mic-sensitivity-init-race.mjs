@@ -227,22 +227,25 @@ try{
   const paired=buildClip(-62,-70,{withNotes:true,bgmDb,bgmOffset});
   output.push(await executeOne(3,0,0,-62,paired,true,labelNotes,'piano-plus-dm7-g7-s3-'+bgmDb+'-'+bgmOffset));
  }
- const keyboard=fetchNsynth('https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/keyboard_acoustic_000/060-025.mp3','1771ed444f27928910564b3d38ab345f5f9944f6a9ed42a35679d50c1f15a3');
+ const keyboard=fetchNsynth('https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/keyboard_acoustic_000/060-025.mp3','1771ed444f27928910564b3d38ab345f5f9944f6a9ed42a35679d50e8c1f15a3');
  const transferNotes=[72,65,71,64,69,62,67,60];
  const transferLabels=transferNotes.map((note,k)=>({id:'keyboard-transfer-'+k,note,arrival:k*93.75,next:k<7?(k+1)*93.75:null}));
  const keyboardPhrase=nsynthPhrase(keyboard,60,transferNotes,-62);
  const keyboardMixed=mixBgmAndNoise(keyboardPhrase,-62,1.5,-70);
+ const keyboardNoPlayer=mixBgmAndNoise(new Float32Array(keyboardPhrase.length),-62,1.5,-70);
  const sampleCallbackMs=512/SR*1000;
  output.push(await executeOne(3,0,0,-62,keyboardPhrase,true,transferLabels,'nsynth-keyboard-S3-reference'));
  for(const saved of [4,5]){
   output.push(await executeOne(saved,0,0,-62,keyboardPhrase,true,transferLabels,'nsynth-keyboard-descending-jumps'));
   output.push(await executeOne(saved,0,0,-62,keyboardMixed,true,transferLabels,'nsynth-keyboard-plus-dm7-g7--62-1.5'));
+  output.push(await executeOne(saved,0,0,-62,keyboardNoPlayer,true,[],'nsynth-keyboard-dm7-g7-only'));
+  output.push(await executeOne(saved,0,0,-62,keyboardMixed,true,transferLabels,'nsynth-keyboard-plus-dm7-g7-40ms-callback',40));
+  output.push(await executeOne(saved,0,0,-62,keyboardNoPlayer,true,[],'nsynth-keyboard-dm7-g7-only-40ms-callback',40));
   for(const phase of [0,3.2,6.4]){
    output.push(await executeOne(saved,phase,0,-62,keyboardPhrase,true,transferLabels,'nsynth-keyboard-10.67ms-phase-'+phase,sampleCallbackMs));
   }
   output.push(await executeOne(saved,0,0,-62,keyboardMixed,true,transferLabels,'nsynth-keyboard-plus-dm7-g7-10.67ms',sampleCallbackMs));
-  const noPlayer=mixBgmAndNoise(new Float32Array(keyboardPhrase.length),-62,1.5,-70);
-  output.push(await executeOne(saved,0,0,-62,noPlayer,true,[],'nsynth-keyboard-dm7-g7-only-10.67ms',sampleCallbackMs));
+  output.push(await executeOne(saved,0,0,-62,keyboardNoPlayer,true,[],'nsynth-keyboard-dm7-g7-only-10.67ms',sampleCallbackMs));
  }
  const guitar=fetchNsynth('https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/guitar_acoustic_000/060-025.mp3','0568a11e4975f60e702379cd4f54533308c27241db22d31231bf0157ee1b47e2');
  const flute=fetchNsynth('https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/flute_acoustic_000/060-025.mp3','f1e7d4c796416e24fcadc2d5d0f52b07964255777cfec1749f01158df546d614');
@@ -262,8 +265,10 @@ try{
  }
  for(const paired of output.filter(x=>x.caseId.includes('-plus-dm7-g7-'))){
   let control;
-  if(paired.caseId.includes('40ms-callback'))control=output.find(x=>x.saved===paired.saved&&x.caseId==='dm7-g7-only-40ms-callback');
-  else if(paired.caseId.includes('10.67ms'))control=output.find(x=>x.saved===paired.saved&&x.caseId==='nsynth-keyboard-dm7-g7-only-10.67ms');
+  if(paired.caseId.startsWith('nsynth-keyboard-')&&paired.caseId.includes('40ms-callback'))control=output.find(x=>x.saved===paired.saved&&x.caseId==='nsynth-keyboard-dm7-g7-only-40ms-callback');
+  else if(paired.caseId.startsWith('nsynth-keyboard-')&&paired.caseId.includes('10.67ms'))control=output.find(x=>x.saved===paired.saved&&x.caseId==='nsynth-keyboard-dm7-g7-only-10.67ms');
+  else if(paired.caseId.startsWith('nsynth-keyboard-'))control=output.find(x=>x.saved===paired.saved&&x.caseId==='nsynth-keyboard-dm7-g7-only');
+  else if(paired.caseId.includes('40ms-callback'))control=output.find(x=>x.saved===paired.saved&&x.caseId==='dm7-g7-only-40ms-callback');
   else {
    const parts=paired.caseId.match(/^(.+)-plus-dm7-g7-(-?\d+)-([0-9.]+)$/);if(!parts)continue;
    const bgmDb=parts[2],bgmOffset=parts[3];
