@@ -133,7 +133,7 @@ async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=
  const chunks=[];
  for(let i=0;i<clip.length;i+=BLOCK)chunks.push(clip.subarray(i,Math.min(i+BLOCK,clip.length)));
  const packetMs=BLOCK/SR*1000,callbackSamples=SR*callbackMs/1000;
- chunks.forEach((_,i)=>events.push({time:pcmOffset+Math.ceil(((i+1)*BLOCK)/callbackSamples)*callbackMs,type:'pcm',index:i}));
+ chunks.forEach((_,i)=>events.push({time:Math.ceil((pcmOffset+(i+1)*BLOCK/SR*1000)/callbackMs)*callbackMs,type:'pcm',index:i}));
  events.sort((a,b)=>a.time-b.time||(a.index??-1)-(b.index??-1)); // PCM wins tie, conservatively models async Swift setter.
  let peak=-120,holdUntil=0;const peaks=[];
  for(const item of events){
@@ -232,11 +232,17 @@ try{
  const transferLabels=transferNotes.map((note,k)=>({id:'keyboard-transfer-'+k,note,arrival:k*93.75,next:k<7?(k+1)*93.75:null}));
  const keyboardPhrase=nsynthPhrase(keyboard,60,transferNotes,-62);
  const keyboardMixed=mixBgmAndNoise(keyboardPhrase,-62,1.5,-70);
+ const sampleCallbackMs=512/SR*1000;
+ output.push(await executeOne(3,0,0,-62,keyboardPhrase,true,transferLabels,'nsynth-keyboard-S3-reference'));
  for(const saved of [4,5]){
   output.push(await executeOne(saved,0,0,-62,keyboardPhrase,true,transferLabels,'nsynth-keyboard-descending-jumps'));
   output.push(await executeOne(saved,0,0,-62,keyboardMixed,true,transferLabels,'nsynth-keyboard-plus-dm7-g7--62-1.5'));
-  output.push(await executeOne(saved,0,0,-62,keyboardPhrase,true,transferLabels,'nsynth-keyboard-40ms-callback',40));
-  output.push(await executeOne(saved,0,0,-62,keyboardMixed,true,transferLabels,'nsynth-keyboard-plus-dm7-g7-40ms-callback',40));
+  for(const phase of [0,3.2,6.4]){
+   output.push(await executeOne(saved,phase,0,-62,keyboardPhrase,true,transferLabels,'nsynth-keyboard-10.67ms-phase-'+phase,sampleCallbackMs));
+  }
+  output.push(await executeOne(saved,0,0,-62,keyboardMixed,true,transferLabels,'nsynth-keyboard-plus-dm7-g7-10.67ms',sampleCallbackMs));
+  const noPlayer=mixBgmAndNoise(new Float32Array(keyboardPhrase.length),-62,1.5,-70);
+  output.push(await executeOne(saved,0,0,-62,noPlayer,true,[],'nsynth-keyboard-dm7-g7-only-10.67ms',sampleCallbackMs));
  }
  const guitar=fetchNsynth('https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/guitar_acoustic_000/060-025.mp3','0568a11e4975f60e702379cd4f54533308c27241db22d31231bf0157ee1b47e2');
  const flute=fetchNsynth('https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/flute_acoustic_000/060-025.mp3','f1e7d4c796416e24fcadc2d5d0f52b07964255777cfec1749f01158df546d614');
