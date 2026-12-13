@@ -9,12 +9,16 @@ final class PitchPleaseSampleSocketTests: XCTestCase {
             group.addTask { try await task.receive() }
             group.addTask {
                 try await Task.sleep(nanoseconds: 10_000_000_000)
-                task.cancel(with: .goingAway, reason: nil)
                 throw ReceiveDeadline.exceeded
             }
             defer { group.cancelAll() }
-            guard let value = try await group.next() else { throw ReceiveDeadline.exceeded }
-            return value
+            do {
+                guard let value = try await group.next() else { throw ReceiveDeadline.exceeded }
+                return value
+            } catch {
+                task.cancel(with: .goingAway, reason: nil)
+                throw error
+            }
         }
     }
 
