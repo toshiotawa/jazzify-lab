@@ -2,6 +2,9 @@ name: Natural GuitarSet annotation inventory
 on:
   push:
     branches: ['research/guitarset-natural-repeats-20261214']
+concurrency:
+  group: guitarset-natural-repeats
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

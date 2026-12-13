@@ -24,8 +24,12 @@ with zipfile.ZipFile(p) as z:
         players.add(track.split("_")[0])
         for x,y in zip(events,events[1:]):
             dt=y["t"]-x["t"]
-            if 0.07<=dt<=0.15 and abs(x["midi"]-y["midi"])<0.05 and x["string"]==y["string"]:
+            if 0.085<=dt<=0.105 and y["dur"]>=0.075 and abs(x["midi"]-y["midi"])<0.05 and x["string"]==y["string"]:
                 # Reject an overlapping different string for a monophonic note test.
-                if any(q["string"]!=x["string"] and q["t"]<y["t"]+0.01 and q["t"]+q["dur"]>x["t"]-0.01 for q in events):continue
+                if any(q["string"]!=x["string"] and q["t"]<y["t"]+0.09375 and q["t"]+q["dur"]>x["t"]-0.01 for q in events):continue
                 candidates.append({"track":track,"player":track.split("_")[0],"string":x["string"],"midi":x["midi"],"first_s":round(x["t"],6),"second_s":round(y["t"],6),"interval_ms":round(dt*1000,3),"durations_ms":[round(x["dur"]*1000,3),round(y["dur"]*1000,3)]})
-print(json.dumps({"archive_md5":h.hexdigest(),"solo_tracks":tracks,"players":sorted(players),"repeat_candidates":len(candidates),"first_candidates":candidates[:60]},sort_keys=True))
+panel=[]
+for player in sorted(players):
+    a=next((x for x in candidates if x["player"]==player),None)
+    if a:panel.append(a)
+print(json.dumps({"selected_by_annotation":panel,"archive_md5":h.hexdigest(),"solo_tracks":tracks,"players":sorted(players),"repeat_candidates":len(candidates),"first_candidates":candidates[:60]},sort_keys=True))
