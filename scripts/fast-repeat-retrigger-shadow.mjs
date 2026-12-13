@@ -77,7 +77,7 @@ function attackEvidence(pcm, endSample, midi) {
   // Shared selected partial must be >=10% of the three-partial P at both ends,
   // and f0 plus that same harmonic must each rise >=3dB from valley to post.
   if (pre.powers[0]/pre.P < .10 || post.powers[0]/post.P < .10 ||
-      dbRise(pre.powers[0],valley.powers[0])<3 || dbRise(post.powers[0],valley.powers[0])<3) return null;
+      dbRise(post.powers[0],valley.powers[0])<3) return null;
   const sharedHarmonic=[1,2].some(h =>
     pre.powers[h]/pre.P >= .10 && post.powers[h]/post.P >= .10 &&
     dbRise(post.powers[h],valley.powers[h]) >= 3);
@@ -225,22 +225,30 @@ for(const sample of nsynth) {
   const entry=sample, repeated=repeatClip(entry,8,1);
   for(const gain of [.02,.01]) {
     const pcm=Float32Array.from(repeated.out,x=>x*gain);
-    addCase(results,`synthetic-repeat:${sample.id}:gain-${gain}`,pcm,repeated.labels,"synthetic-spliced-player-repeat",
+    addCase(results,`synthetic-repeat:${sample.item.id}:gain-${gain}`,pcm,repeated.labels,"synthetic-spliced-player-repeat",
       {instrument:sample.item.instrument,midi:sample.item.midi,velocity:sample.item.velocity,gain,intervalMs:93.75,edited:true,license:sample.item.license});
   }
   const sustained=sustainClip(entry,.02,false);
-  addCase(results,`sustain:${sample.id}`,Float32Array.from(sustained.out),sustained.labels,"continuous-single-note-control",
+  addCase(results,`sustain:${sample.item.id}`,Float32Array.from(sustained.out),sustained.labels,"continuous-single-note-control",
     {instrument:sample.item.instrument,synthetic:false,gain:.02});
   const trem=sustainClip(entry,.02,true);
-  addCase(results,`deep-am:${sample.id}`,Float32Array.from(trem.out),trem.labels,"synthetic-deep-am-no-retrigger-control",
+  addCase(results,`deep-am:${sample.item.id}`,Float32Array.from(trem.out),trem.labels,"synthetic-deep-am-no-retrigger-control",
     {instrument:sample.item.instrument,modulationPeriodMs:93.75,amEnvelope:'(1-0.9*cos(2πt/93.75ms))/1.9',depth:.9,synthetic:true,gain:.02});
   const echo=echoClip(entry,.02);
-  addCase(results,`single-onset-echo:${sample.id}`,echo.out,echo.labels,"no-player-echo-control",
+  addCase(results,`single-onset-echo:${sample.item.id}`,echo.out,echo.labels,"no-player-echo-control",
     {instrument:sample.item.instrument,echoDelayMs:93.75,echoGain:.5,synthetic:true});
   const backing=repeatClip(entry,8,.02);
-  addCase(results,`backing-only-repeat:${sample.id}`,backing.out,[],"no-player-same-pitch-accompaniment-control",
-    {instrument:sample.item.instrument,synthetic:true,intervalMs:93.75});
+  addCase(results,`backing-only-repeat:${sample.item.id}`,backing.out,[],"no-player-same-pitch-accompaniment-control",
+    {instrument:sample.item.instrument,synthetic:true,sourceConfoundedWithPlayerRepeat:true,intervalMs:93.75});
 }
+// Independent backing-only pitch-matched negatives from a different instrument.
+for(let i=0;i<nsynth.length;i++) {
+  const backing=nsynth[(i+1)%nsynth.length], clip=repeatClip(backing,8,.02);
+  addCase(results,`independent-backing-only:${backing.item.id}`,clip.out,[],
+    "no-player-cross-instrument-accompaniment-control",
+    {instrument:backing.item.instrument,synthetic:true,independentSource:true,intervalMs:93.75});
+}
+
 const alternating=padded(), altLabels=[];
 for(let k=0;k<8;k++) {
   const sample=nsynth[k%nsynth.length],start=Math.min(sample.pcm.length,sample.item.sourceOnsetSample),pos=PREFIX_SAMPLES+k*INTERVAL;
@@ -257,15 +265,34 @@ addCase(results,"off-axis-lowpass-guitar-repeat",lowpass(offaxis.out,.5),offaxis
 // Natural guitar controls, with #1153's frozen endpoint/legato labels. Unmatched slide
 // pitches remain ambiguous; they are reported, never automatically called false notes.
 addCase(results,"guitar-style-legato",guitarStyleClip("legato",430,1065,[[72,495],[71,610],[69,700],[67,785],[66,870],[64,965]]).out,
-  guitarSetClip("legato",430,1065,[[72,495],[71,610],[69,700],[67,785],[66,870],[64,965]]).labels,
+  guitarStyleClip("legato",430,1065,[[72,495],[71,610],[69,700],[67,785],[66,870],[64,965]]).labels,
   "natural-guitar-legato-control",{license:"CC BY 4.0",repeatLabels:"frozen #1153"});
-const slideUp=guitarSetClip("slide",7100,8080,[[66,7125],[75,7580]],true);
+// Exact #1153 transfer control only: edited legato slice from 485ms, repeats every
+// 4,500 samples with no gap, labels 810+93.75k ms. Not natural-repeat evidence.
+function edited1153Repeat() {
+  const src=guitarTake("legato"), first=Math.round(485*48), out=padded(), labels=[];
+  if(first+4500>src.length) throw Error("frozen #1153 legato slice unavailable");
+  for(let k=0;k<8;k++) {
+    const pos=Math.round(810*48)+k*4500;
+    addAt(out,src.subarray(first,first+4500),pos,.02,4500);
+    labels.push({id:`frozen-1153-edited-legato-${k}`,note:72,arrivalMs:810+93.75*k,
+      nextMs:k<7?810+93.75*(k+1):null});
+  }
+  return {out,labels};
+}
+const transfer=edited1153Repeat();
+addCase(results,"frozen-1153-edited-legato-transfer",transfer.out,transfer.labels,
+  "synthetic-spliced-transfer-control",{source:"Guitar Style Dataset v1.0.0 legato",
+    sourceStartMs:485,sliceSamples:4500,gapSamples:0,intervalMs:93.75,labelStartMs:810,
+    synthetic:true,notNaturalRepeat:true});
+
+const slideUp=guitarStyleClip("slide",7100,8080,[[66,7125],[75,7580]],true);
 addCase(results,"guitar-style-slide-up",slideUp.out,slideUp.labels,"natural-guitar-slide-control",
   {license:"CC BY 4.0",slideCorridorMidi:[66,75],slide:true});
-const slideDown=guitarSetClip("slide",15300,16300,[[75,15370],[66,15830]],true);
+const slideDown=guitarStyleClip("slide",15300,16300,[[75,15370],[66,15830]],true);
 addCase(results,"guitarset-slide-down",slideDown.out,slideDown.labels,"natural-guitar-slide-control",
   {license:"CC BY 4.0",slideCorridorMidi:[66,75],slide:true});
-const vibrato=guitarSetClip("vibrato",0,980,[[64,120]]);
+const vibrato=guitarStyleClip("vibrato",0,980,[[64,120]]);
 addCase(results,"guitar-style-vibrato",vibrato.out,vibrato.labels,"natural-guitar-vibrato-control",
   {license:"CC BY 4.0",vibrato:true});
 
@@ -305,8 +332,8 @@ const report={schemaVersion:1,offlineShadowOnly:true,model:"master PitchPlease e
     concentration:"10log10((P1+P2+P3)/E)>=-14dB at post",
     partials:"f0 and same one of 2f0/3f0 each >=10% of P at pre/post, each valley-to-post >=3dB",
     gate:"existing master speaker gate unchanged; candidate verifiedAttackDb=current frame peakDb; clear=false"},
-  limitations:["NSynth repeated-note clips are artificial cuts/splices, not natural performance or device evidence.",
-    "GuitarSet legato/slide/vibrato controls are one existing dataset source; GuitarSet control labels are approximate and slide intermediate pitches remain unresolved.",
+  limitations:["NSynth and frozen #1153 transfer repeat clips are artificial cuts/splices, not natural performance or device evidence.",
+    "Guitar Style Dataset v1.0.0 legato/slide/vibrato are natural single-performance controls, not natural repeat examples; slide intermediate pitches remain unresolved.",
     "Synthetic AM/echo/off-axis are controls, not measured iPhone room or mic transfer.",
     "No live iPhone speaker/microphone or end-to-end route/timestamp/power test.",
     "No threshold sweep; source material and fixed prespec were chosen before model output."],
