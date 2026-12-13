@@ -27,13 +27,14 @@ GUITARSET = [
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
-def decode(data, name):
+def decode(data, name, duration=3):
     source = OUT / (name + '.source')
     source.write_bytes(data)
-    pcm = subprocess.run(
-        ['ffmpeg', '-nostdin', '-v', 'error', '-i', str(source), '-t', '3',
-         '-ar', '48000', '-ac', '1', '-f', 'f32le', 'pipe:1'],
-        check=True, stdout=subprocess.PIPE).stdout
+    command = ['ffmpeg', '-nostdin', '-v', 'error', '-i', str(source)]
+    if duration is not None:
+        command += ['-t', str(duration)]
+    command += ['-ar', '48000', '-ac', '1', '-f', 'f32le', 'pipe:1']
+    pcm = subprocess.run(command, check=True, stdout=subprocess.PIPE).stdout
     if len(pcm) % 4:
         raise ValueError('invalid f32 byte count: ' + name)
     values = array.array('f')
@@ -77,7 +78,7 @@ def main():
         raw = urllib.request.urlopen(url, timeout=90).read()
         if sha(raw) != expected:
             raise ValueError('GuitarSet source hash mismatch: ' + name)
-        values = decode(raw, 'guitarset-' + name)
+        values = decode(raw, 'guitarset-' + name, duration=None)
         out = OUT / ('guitarset-' + name + '.f32')
         data = values.tobytes()
         out.write_bytes(data)
