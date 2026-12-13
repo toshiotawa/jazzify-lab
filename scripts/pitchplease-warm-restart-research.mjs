@@ -176,7 +176,7 @@ const priorIds=["nsynth-guitar_acoustic_002-060-025","nsynth-flute_acoustic_004-
 const priorClips=priorIds.map(id=>{const v=clips.find(c=>c.id===id);if(!v)throw Error("fixture "+id);return v});
 const otherLow=clips.find(c=>c.id==="nsynth-guitar_acoustic_002-060-025"),otherHigh=clips.find(c=>c.id==="nsynth-guitar_acoustic_003-072-100"),passage=clips.find(c=>c.id==="legato");
 const actualPrefix=clip("legato-actual-prefix",0,0,1065,notes);
-const slice=(c,gain)=>Float32Array.from(c.out.subarray(38400,Math.min(c.out.length,38400+48000)),x=>x*gain);
+const slice=(c,gain)=>Float32Array.from(c.out.subarray(38400,Math.min(c.out.length,38400+62400)),x=>x*gain);
 const noInput=new Float32Array(48000);
 const sleepPrefix=(pcm,ms)=>{const z=new Float32Array(Math.round(ms*48)+pcm.length);z.set(pcm,Math.round(ms*48));return z};
 function play(page,samples,tail=new Float32Array(0),isWarm=false){
@@ -219,9 +219,11 @@ for(const prior of priorClips)for(const delay of [0,100])for(const pre of [0,20,
   const expected=next?.labels[0]?.note??null;
   const arrival=next?pre+(next.labels[0].arrivalMs-800):null;
   const nextArrival=next?.labels[1]?pre+(next.labels[1].arrivalMs-800):Infinity;
+  const nextLabels=next?next.labels.map(l=>({...l,arrivalMs:pre+l.arrivalMs-800,nextMs:l.nextMs===null?null:pre+l.nextMs-800})):[];
+  const captureEndMs=newSamples.length/48;
   const deadline=arrival===null?null:Math.min(arrival+93.75,nextArrival);
   const hit=ev=>hasStrictHit(ev,expected,arrival,deadline);
-  console.log(JSON.stringify({prior:prior.id,delay,pre,carry:half.length,kind,gain,priorFirstOnMs:firstOn,priorEvents,duplicateScenario:kind==="passage"&&prior.id==="legato",expected,arrival,deadline: Number.isFinite(deadline)?deadline:null,freshHit:next?hit(fresh):null,primedHit:next?hit(prime):null,warmHit:next?hit(warm):null,quiet,qualified,guardedHit:next?hit(guarded):null,warmNoCarryHit:next?hit(warmNoCarry):null,earlyOffsSuppressed:decision.earlyOffs,guarded,warmNoCarry,fresh,prime,warm}));
+  console.log(JSON.stringify({prior:prior.id,delay,pre,carry:half.length,kind,gain,priorFirstOnMs:firstOn,priorEvents,duplicateScenario:kind==="passage"&&prior.id==="legato",expected,arrival,nextLabels,captureEndMs,deadline: Number.isFinite(deadline)?deadline:null,freshHit:next?hit(fresh):null,primedHit:next?hit(prime):null,warmHit:next?hit(warm):null,quiet,qualified,guardedHit:next?hit(guarded):null,warmNoCarryHit:next?hit(warmNoCarry):null,earlyOffsSuppressed:decision.earlyOffs,guarded,warmNoCarry,fresh,prime,warm}));
  }
 }
 
