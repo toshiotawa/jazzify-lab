@@ -140,24 +140,18 @@ final class PitchInputEngine: @unchecked Sendable {
     fileprivate var captureInputChannelIndex: Int = 0
     nonisolated(unsafe) private var externalChunkConsumer: ((UnsafePointer<Float>, Int) -> Void)?
     #if DEBUG
-    /// Debug-only provenance, observed on inferenceQueue. Host-clock validity is
-    /// unknown: the conversion callback currently does not propagate mFlags.
+    /// Only accessed synchronously on inferenceQueue while calling forward().
+    /// Converted mHostTime validity flags are not yet propagated.
     struct DebugForwardChunk: Sendable {
         let sequence: Int
         let sourceStartSample: Int
         let sourceEndSample: Int
         let generationId: Int
+        let discontinuityCount: Int
         let adjustedEndHostTime: UInt64
         let hostClockValidityKnown: Bool
     }
-    nonisolated(unsafe) private var debugForwardObserver: (@Sendable (DebugForwardChunk) -> Void)?
-
-    @MainActor
-    func setDebugForwardObserver(_ observer: (@Sendable (DebugForwardChunk) -> Void)?) {
-        captureConsumerLock.lock()
-        debugForwardObserver = observer
-        captureConsumerLock.unlock()
-    }
+    nonisolated(unsafe) private(set) var debugCurrentForwardChunk: DebugForwardChunk?
     #endif
 
 
@@ -559,9 +553,6 @@ final class PitchInputEngine: @unchecked Sendable {
         captureConsumerLock.lock()
         captureOutputMode = .pesto
         externalChunkConsumer = nil
-        #if DEBUG
-        debugForwardObserver = nil
-        #endif
         captureInputChannelIndex = 0
         captureConsumerLock.unlock()
     }
@@ -1340,9 +1331,6 @@ final class PitchInputEngine: @unchecked Sendable {
         captureConsumerLock.lock()
         let mode = captureOutputMode
         let forward = externalChunkConsumer
-        #if DEBUG
-        let debugObserver = debugForwardObserver
-        #endif
         captureConsumerLock.unlock()
 
         if mode == .pitchPleaseForward {
@@ -1350,14 +1338,13 @@ final class PitchInputEngine: @unchecked Sendable {
             let slotBase = chunkPool + chunk.slot * chunkSize
             if let forward {
                 #if DEBUG
-                debugObserver?(DebugForwardChunk(
-                    sequence: chunk.sequence,
-                    sourceStartSample: chunk.sourceStartSample,
-                    sourceEndSample: chunk.sourceEndSample,
-                    generationId: chunk.generationId,
-                    adjustedEndHostTime: chunk.hostTime,
+                debugCurrentForwardChunk = DebugForwardChunk(
+                    sequence: chunk.sequence, sourceStartSample: chunk.sourceStartSample,
+                    sourceEndSample: chunk.sourceEndSample, generationId: chunk.generationId,
+                    discontinuityCount: discontinuityCount, adjustedEndHostTime: chunk.hostTime,
                     hostClockValidityKnown: false
-                ))
+                )
+                defer { debugCurrentForwardChunk = nil }
                 #endif
                 forward(slotBase, chunkSize)
             }

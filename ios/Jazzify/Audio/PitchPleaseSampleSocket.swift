@@ -44,6 +44,7 @@ struct DebugCapturePairTracker {
         let next = previous.sequence.addingReportingOverflow(1)
         guard !next.overflow, next.partialValue == chunk.sequence,
               firstEpoch == captureEpoch, previous.generationId == chunk.generationId,
+              previous.discontinuityCount == chunk.discontinuityCount,
               previous.sourceEndSample == chunk.sourceStartSample,
               chunk.adjustedEndHostTime > previous.adjustedEndHostTime else {
             invalidate()
