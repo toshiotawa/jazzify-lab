@@ -1,0 +1,25 @@
+name: Speaker gain offline research
+on:
+  push:
+    branches: ['research/iphone-speaker-gain-20261213']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gain-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run fixed-player BGM gain comparison on exact master bundle
+        run: |
+          set -o pipefail
+          node scripts/speaker-bgm-gain-research.mjs | tee speaker-gain-results.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: speaker-bgm-gain
+          path: speaker-gain-results.jsonl
