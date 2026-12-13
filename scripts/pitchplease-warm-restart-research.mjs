@@ -158,7 +158,7 @@ async function freshRun(key,pcm,pre){
 }
 for(const prior of priorClips)for(const delay of [0,100])for(const pre of [0,20,40])for(const carry of [0,1]){
  const other=prior.labels[0].note===60?otherHigh:otherLow;
- const scenarios=[["same",prior,.02],["same-quiet",prior,.01],["different",other,.02],["passage",passage,.02],["silence",null,0]];
+ const scenarios=[["same-strong",prior,.05],["same",prior,.02],["same-quiet",prior,.01],["different",other,.02],["passage",passage,.02],["silence",null,0]];
  for(const [kind,next,gain] of scenarios){
   const p=await createPage(),old=slice(prior,SCALE);
   let pos=0,firstOn=null,stopAt=null;
