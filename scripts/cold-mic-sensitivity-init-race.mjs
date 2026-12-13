@@ -159,7 +159,7 @@ async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=
  }
  const raw=score(false),gated=score(true);
  const pending=state.events.filter(e=>e.kind==='on'&&!gateAllows(e,peakAt(e.timeMs),saved)&&
-  (e.verifiedAttackDb===null||e.verifiedAttackDb===undefined)&&!e.clearAttack&&e.evidence?.repeatMidi!==e.midi&&e.evidence?.repeatBlocked===false);
+  (e.verifiedAttackDb===null||e.verifiedAttackDb===undefined)&&!e.clearAttack&&e.evidence?.repeatBlocked===false);
  const shadowProofs=[];const usedShadow=new Set(),usedLabels=new Set();
  for(const p of pending){
   const proof=window.__shadowEvents.find(e=>e.kind==='on'&&e.midi===p.midi&&e.clearAttack===true&&
