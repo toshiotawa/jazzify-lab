@@ -1,5 +1,4 @@
-import { test } from "node:test";
-import assert from "node:assert/strict";
+import { assert, test } from "vitest";
 import { classifyPassages } from "./voice-slide-passage-research.mjs";
 const c = {
   startMs: 100,
@@ -18,7 +17,7 @@ test("valid optional crossings occur once in directional order; upper boundary e
     c,
     [60, 64],
   );
-  assert.equal(x.passage.length, 3);
+  assert.strictEqual(x.passage.length, 3);
   assert.deepEqual(
     x.unresolved.map((y) => y.reason),
     ["repeated-passage", "outside-certified-window"],
@@ -38,7 +37,7 @@ test("reverse, wrong time, ambiguous and missing acoustic timestamp never forgiv
     c,
     [60, 64],
   );
-  assert.equal(x.passage.length, 1);
+  assert.strictEqual(x.passage.length, 1);
   assert.deepEqual(
     x.unresolved.map((y) => y.reason),
     [
@@ -48,7 +47,7 @@ test("reverse, wrong time, ambiguous and missing acoustic timestamp never forgiv
       "no-acoustic-timestamp",
     ],
   );
-  assert.equal(x.unrelated.length, 2);
+  assert.strictEqual(x.unrelated.length, 2);
 });
 test("descending and duplicate events require strict direction", () => {
   const d = {
@@ -65,11 +64,11 @@ test("descending and duplicate events require strict direction", () => {
     d,
     [64, 60],
   );
-  assert.equal(x.passage.length, 3);
-  assert.equal(x.unresolved[0].reason, "repeated-passage");
+  assert.strictEqual(x.passage.length, 3);
+  assert.strictEqual(x.unresolved[0].reason, "repeated-passage");
 });
 test("outside boundaries, endpoint and no slide", () => {
-  assert.equal(
+  assert.strictEqual(
     classifyPassages([e(61, 200), e(60, 120)], c, [60, 64]).unrelated.length,
     2,
   );
