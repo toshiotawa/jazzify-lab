@@ -2,6 +2,85 @@ import XCTest
 @testable import Jazzify
 
 final class DefenseSeparateTracksTransportTests: XCTestCase {
+    func testVoiceInputDuckingIsAppliedBeforeFirstRender() async {
+        await MainActor.run {
+            let grid = DefenseSeparateTracksTransport.computeGrid(
+                sampleRate: 1_000, bpm: 120, beatsPerBar: 4,
+                phraseBars: .two, progressionBars: 12, playbackRatio: 1
+            )
+            let phrase = DefenseSeparateTracksPhrasePcm(
+                left: Array(repeating: 0.8, count: grid.cycleFrames),
+                right: Array(repeating: 0.6, count: grid.cycleFrames)
+            )
+            let prepared = DefenseSeparateTracksPreparedSet(
+                grid: grid,
+                bgmLeft: Array(repeating: 0.2, count: grid.bgmFrames),
+                bgmRight: Array(repeating: 0.4, count: grid.bgmFrames),
+                phrasePcms: [phrase],
+                speedPercent: 100,
+                setId: 1
+            )
+            let speaker = VoiceInputPolicySnapshot(
+                voiceInputActive: true, hasHeadphones: false, duckFactor: 0.25,
+                separateTracksMelodyGain: 0, noteOnThresholdDb: -44
+            )
+            let headphones = VoiceInputPolicySnapshot(
+                voiceInputActive: true, hasHeadphones: true, duckFactor: 1,
+                separateTracksMelodyGain: 0.5, noteOnThresholdDb: -120
+            )
+            let inactive = VoiceInputPolicySnapshot(
+                voiceInputActive: false, hasHeadphones: false, duckFactor: 1,
+                separateTracksMelodyGain: 0.5, noteOnThresholdDb: -44
+            )
+
+            func freshState() -> DefenseSeparateTracksMixerState {
+                DefenseSeparateTracksMixerState(
+                    preparedSet: prepared, sessionGeneration: 1, initialPhraseIndex: 0
+                )
+            }
+
+            func assertSample(
+                _ state: DefenseSeparateTracksMixerState, left expectedLeft: Float,
+                right expectedRight: Float, _ context: String
+            ) {
+                var left: Float = 0
+                var right: Float = 0
+                _ = DefenseSeparateTracksMix.renderBlock(
+                    state: state, outputLeft: &left, outputRight: &right, blockFrames: 1,
+                    phraseRequest: nil, tempoRequest: nil,
+                    phraseEvalAbsoluteCycle: state.absoluteCycle, phraseEvalPhaseFrame: state.phaseFrame
+                )
+                XCTAssertEqual(left, expectedLeft, accuracy: 0.0001, context)
+                XCTAssertEqual(right, expectedRight, accuracy: 0.0001, context)
+            }
+
+            let voiceFirst = DefenseSeparateTracksAudio(fixedVoicePolicy: speaker)
+            voiceFirst.setVoiceInputDucking(true)
+            let firstState = freshState()
+            voiceFirst.installMixerState(firstState)
+            assertSample(firstState, left: 0.1, right: 0.2, "voice first")
+
+            let replacement = freshState()
+            voiceFirst.installMixerState(replacement)
+            assertSample(replacement, left: 0.1, right: 0.2, "warm replacement")
+
+            let prepareFirst = DefenseSeparateTracksAudio(fixedVoicePolicy: speaker)
+            let readyState = freshState()
+            prepareFirst.installMixerState(readyState)
+            assertSample(readyState, left: 0.5, right: 0.5, "before local ducking")
+            prepareFirst.setVoiceInputDucking(true)
+            assertSample(readyState, left: 0.1, right: 0.2, "after local ducking")
+
+            for (label, policy) in [("headphones", headphones), ("inactive", inactive)] {
+                let audio = DefenseSeparateTracksAudio(fixedVoicePolicy: policy)
+                let state = freshState()
+                audio.setVoiceInputDucking(true)
+                audio.installMixerState(state)
+                assertSample(state, left: 0.5, right: 0.5, label)
+            }
+        }
+    }
+
     func testGridMatchesWebFixtureDefault() {
         let grid = DefenseSeparateTracksTransport.computeGrid(
             sampleRate: 44100,

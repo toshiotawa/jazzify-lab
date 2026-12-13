@@ -49,6 +49,16 @@ jobs:
             -only-testing:JazzifyPestoTests/PestoModelInputsTests \
             -only-testing:JazzifyPestoTests/PestoDecimatorTests \
             CODE_SIGNING_ALLOWED=NO SWIFT_VERSION=5 test 2>&1 | tee artifacts/xcodebuild.log
+      - name: Run separate-tracks first-render speaker regression
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/Jazzify.xcodeproj -scheme Jazzify -configuration Debug \
+            -destination "platform=iOS Simulator,id=$PESTO_SIMULATOR" \
+            -resultBundlePath artifacts/VoiceSpeakerBleed.xcresult \
+            -parallel-testing-enabled NO \
+            -only-testing:JazzifyTests/DefenseSeparateTracksTransportTests/testVoiceInputDuckingIsAppliedBeforeFirstRender \
+            CODE_SIGNING_ALLOWED=NO SWIFT_VERSION=5 test 2>&1 | tee artifacts/xcodebuild-speaker-bleed.log
+          grep -E 'Test Case .*testVoiceInputDuckingIsAppliedBeforeFirstRender.*passed' artifacts/xcodebuild-speaker-bleed.log
       - name: Restore canonical dependency lock
         if: always()
         run: ios/ensure-package-resolved.sh
