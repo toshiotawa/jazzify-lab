@@ -172,7 +172,7 @@ try{
   for(const saved of [4,5]){
    const musicOnly=buildClip(-62,-80,{withNotes:false,bgmDb});
    output.push(await executeOne(saved,0,0,bgmDb,musicOnly,true,[],'jazzify-drumloop-only-'+bgmDb));
-   if(bgmDb<=-50){const paired=buildClip(-62,-70,{withNotes:true,bgmDb});
+   {const paired=buildClip(-62,-70,{withNotes:true,bgmDb});
     output.push(await executeOne(saved,0,0,-62,paired,true,labelNotes,'piano-plus-drumloop-'+bgmDb));}
   }
  }
