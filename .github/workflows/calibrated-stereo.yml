@@ -3,6 +3,9 @@ on:
   push:
     branches: ['research/calibrated-stereo-reference-20261214']
   workflow_dispatch:
+concurrency:
+  group: calibrated-stereo-research
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
