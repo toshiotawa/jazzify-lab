@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import vm from "node:vm";
+import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { unpackModel } from "../ios/Jazzify/Resources/pitchplease/engine/models.js";
 import { parseWeights,createResampler } from "../ios/Jazzify/Resources/pitchplease/engine/incport-wasm.js";
@@ -26,6 +27,7 @@ async function createPage() {
  }
  const window={webkit:{messageHandlers:{pitch:{postMessage(p){
   if(p.kind==="on"||p.kind==="off"){
+   if(!Number.isInteger(p.midi))throw Error("HTML emitted missing/noninteger MIDI");
    const normal=p.kind!=="on"||state.held>=-35.6||(Number.isFinite(p.verifiedAttackDb)&&p.verifiedAttackDb<=0&&p.verifiedAttackDb>=(p.clearAttack?-62.6:-51.6));
    state.events.push({...p,deliveryMs:state.now,normal});
   }
@@ -134,6 +136,17 @@ function nsynthClip(c){
 for(const c of nsynthCases)clips.push(nsynthClip(c));
 
 
+
+function hasStrictHit(events,expected,arrival,deadline){
+ for(const e of events)if((e.kind==="on"||e.kind==="off")&&!Number.isInteger(e.midi))throw Error("HTML emitted missing/noninteger MIDI");
+ return events.some(e=>e.kind==="on"&&e.midi===expected&&e.normal&&e.deliveryMs>=arrival&&e.deliveryMs<deadline);
+}
+assert.equal(hasStrictHit([{kind:"on",midi:60,normal:true,deliveryMs:100}],60,100,120),true);
+assert.equal(hasStrictHit([{kind:"on",midi:61,normal:true,deliveryMs:100}],60,100,120),false);
+assert.equal(hasStrictHit([{kind:"on",midi:60,normal:true,deliveryMs:120}],60,100,120),false);
+assert.equal(hasStrictHit([{kind:"on",midi:60,normal:false,deliveryMs:100}],60,100,120),false);
+assert.throws(()=>hasStrictHit([{kind:"on",normal:true,deliveryMs:100}],60,100,120),/MIDI/);
+
 const SCALE=.05;
 const priorIds=["nsynth-guitar_acoustic_002-060-025","nsynth-flute_acoustic_004-072-025","legato"];
 const priorClips=priorIds.map(id=>{const v=clips.find(c=>c.id===id);if(!v)throw Error("fixture "+id);return v});
@@ -176,7 +189,7 @@ for(const prior of priorClips)for(const delay of [0,100])for(const pre of [0,20,
   const arrival=next?pre+(next.labels[0].arrivalMs-800):null;
   const nextArrival=next?.labels[1]?pre+(next.labels[1].arrivalMs-800):Infinity;
   const deadline=arrival===null?null:Math.min(arrival+93.75,nextArrival);
-  const hit=ev=>ev.some(e=>e.kind==="on"&&e.note===expected&&e.normal&&e.deliveryMs>=arrival&&e.deliveryMs<deadline);
+  const hit=ev=>hasStrictHit(ev,expected,arrival,deadline);
   console.log(JSON.stringify({prior:prior.id,delay,pre,carry:half.length,kind,gain,priorFirstOnMs:firstOn,priorEvents,duplicateScenario:kind==="passage"&&prior.id==="legato",expected,arrival,deadline: Number.isFinite(deadline)?deadline:null,freshHit:next?hit(fresh):null,warmHit:next?hit(warm):null,fresh,warm}));
  }
 }
