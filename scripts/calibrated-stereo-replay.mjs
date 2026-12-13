@@ -333,8 +333,10 @@ for(const [name,[L,R]] of backs)for(const path of ["nominal","asymmetric","color
  const failureModes=[];
  const contaminated=Float32Array.from(bg,(v,i)=>i>=7200&&i<19200?v+(clips[0].out[i+31200]??0)*.02:v);
  const badfit=fitCalibration(contaminated,L,R);
- let contaminatedResult={fit:{ok:badfit.ok,why:badfit.why??null,erle:badfit.erle??null},rescued:[]};
- if(badfit.ok){const diff=badfit.diff, contaminatedBase=detect(contaminated,null,true);const sh=detect(diff,null,true), r=rescueCalibrated(contaminatedBase,sh,badfit,contaminated);contaminatedResult.rescued=r.filter(e=>e.calibrated).map(e=>[e.note,e.deliveryMs]);}
+ const continuousEarlyPlayer=Float32Array.from(bg,(v,i)=>i>=7200&&i<62400?v+(sources[0][Math.round(.485*SR)+(i-7200)%12000]??0)*.02:v),continuousFit=fitCalibration(continuousEarlyPlayer,L,R),continuousBase=detect(continuousEarlyPlayer,null,true),continuousVeto=vetoEcho(continuousBase,continuousFit,continuousEarlyPlayer);
+ const continuousResult={fit:{ok:continuousFit.ok,why:continuousFit.why??null,erle:continuousFit.erle??null},vetoed:continuousVeto.filter(e=>e.vetoed).map(e=>[e.note,e.deliveryMs])};
+ let contaminatedResult={fit:{ok:badfit.ok,why:badfit.why??null,erle:badfit.erle??null},rescued:[],vetoed:[]};
+ if(badfit.ok){const diff=badfit.diff, contaminatedBase=detect(contaminated,null,true);const sh=detect(diff,null,true), r=rescueCalibrated(contaminatedBase,sh,badfit,contaminated);contaminatedResult.rescued=r.filter(e=>e.calibrated).map(e=>[e.note,e.deliveryMs]);contaminatedResult.vetoed=vetoEcho(contaminatedBase,badfit,contaminated).filter(e=>e.vetoed).map(e=>[e.note,e.deliveryMs]);}
  if(fit.ok){
    const swapped=trackPath(R,L,path);
    const scenarios=[
@@ -344,7 +346,7 @@ for(const [name,[L,R]] of backs)for(const path of ["nominal","asymmetric","color
     ["clipping",Float32Array.from(bg,(v,i)=>i>=38400&&i<40000?1:v)]
    ];
    for(const [label,y] of scenarios){const later=Float32Array.from(y,(v,i)=>v-fit.pred[i]),events=detect(y,null,true),sh=detect(later,null,true),result=rescueCalibrated(events,sh,{...fit,diff:later},y);
-    failureModes.push({label,base:events.filter(e=>e.normal).map(e=>[e.note,e.deliveryMs]),candidate:result.filter(e=>e.calibrated).map(e=>[e.note,e.deliveryMs])});
+    failureModes.push({label,base:events.filter(e=>e.normal).map(e=>[e.note,e.deliveryMs]),candidate:result.filter(e=>e.calibrated).map(e=>[e.note,e.deliveryMs]),vetoed:vetoEcho(events,{...fit,diff:later},y).filter(e=>e.vetoed).map(e=>[e.note,e.deliveryMs])});
    }
  }
  for(const clip of clips)for(const gain of [.02,.01]){
@@ -355,7 +357,7 @@ for(const [name,[L,R]] of backs)for(const path of ["nominal","asymmetric","color
   console.log(JSON.stringify({asset:name,path,clip:clip.id,gain,dryOracle:dryOracle.get(clip.id+':'+gain),fit:{ok:fit.ok,why:fit.why??null,erle:fit.erle??null,taps:fit.taps??null,coeff:fit.coeff??null},baseline:score(base,clip.labels,true),trial:score(trial,clip.labels,true),veto:score(veto,clip.labels,true),vetoed:veto.filter(e=>e.vetoed).map(e=>[e.note,e.deliveryMs]),vetoBg:vetoBg.filter(e=>e.vetoed).map(e=>[e.note,e.deliveryMs]),
     raw:score(base,clip.labels,false),rescued:trial.filter(e=>e.calibrated).map(e=>({note:e.note,deliveryMs:e.deliveryMs,proofMs:e.proofMs,originalOnMs:e.originalOnMs})),
     bgBase:bgBase.map(e=>[e.note,e.deliveryMs]),bgTrial:bgTrial.map(e=>[e.note,e.deliveryMs]),bgRescued:calBg.filter(e=>e.calibrated).map(e=>[e.note,e.deliveryMs]),
-    contaminatedResult,bgCollisionIDs:coll.matches.map(m=>m.id),bgRawCollisionIDs:rawColl.matches.map(m=>m.id), stages:trial.reduce((m,e)=>(m[e.calibratedWhy]=(m[e.calibratedWhy]??0)+1,m),{}), failureModes
+    contaminatedResult,continuousResult,bgCollisionIDs:coll.matches.map(m=>m.id),bgRawCollisionIDs:rawColl.matches.map(m=>m.id), stages:trial.reduce((m,e)=>(m[e.calibratedWhy]=(m[e.calibratedWhy]??0)+1,m),{}), failureModes
   }));
  }
 }
@@ -397,7 +399,7 @@ const arrivalControls={
 };
 for(const [asset,path,note,time] of arrivalControls[Number(process.env.BACKING_OFFSET_MS??500)]??[]){
  const k=fitCache.get(asset+':'+path),player=new Float32Array(N),rate=2**((note-72)/12),offset=Math.round((time-50)*48);
- for(let j=0;j<Math.round(.20*SR)&&offset+j<N;j++){const sourcepos=.485*SR+j*rate,lo=Math.floor(sourcepos),f=sourcepos-lo;player[offset+j]=((sources[0][lo]??0)*(1-f)+(sources[0][lo+1]??0)*f)*.02}
+ for(let j=0;j<Math.round(.20*SR)&&offset+j<N;j++){const sourcepos=.495*SR+(j-.010*SR)*rate,lo=Math.floor(sourcepos),f=sourcepos-lo;player[offset+j]=((sources[0][lo]??0)*(1-f)+(sources[0][lo+1]??0)*f)*.02}
  const label=[{id:asset+":"+path+":"+note+":"+time,note,arrivalMs:time-40,nextMs:null}],pcm=Float32Array.from(k.bg,(v,i)=>v+player[i]);
  const dry=Float32Array.from(noise,(v,i)=>v+player[i]),base=detect(pcm,null,true),diff=k.fit.ok?Float32Array.from(pcm,(v,i)=>v-k.fit.pred[i]):null;
  const veto=vetoEcho(base,{...k.fit,diff},pcm), bgEv=detect(k.bg,null,true);
