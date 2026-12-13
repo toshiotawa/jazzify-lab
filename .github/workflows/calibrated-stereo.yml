@@ -49,6 +49,12 @@ jobs:
           echo 'd35a6642a70f05a1afc0b8ff1f6eb9c720d4aa5706f037b91ed363e53fd14e82  '"$RUNNER_TEMP/replay/nsynth-flute.mp3" | sha256sum -c -
           ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/nsynth-guitar.mp3" -ar 48000 -ac 1 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/nsynth-guitar48.f32"
           ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/nsynth-flute.mp3" -ar 48000 -ac 1 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/nsynth-flute48.f32"
+          curl -fsSL --retry 2 --max-time 90 'https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/brass_acoustic_002/048-100.mp3' -o "$RUNNER_TEMP/replay/nsynth-brass002.mp3"
+          curl -fsSL --retry 2 --max-time 90 'https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/brass_acoustic_003/048-100.mp3' -o "$RUNNER_TEMP/replay/nsynth-brass003.mp3"
+          echo '85e960a95043ccf21083a7779eec0fa3bec665fe5239b3313d46d8631951db4f  '"$RUNNER_TEMP/replay/nsynth-brass002.mp3" | sha256sum -c -
+          echo '995c17f23eaa16294eb651d6635ec42870ed1ecfce04bd34fbb0f7a8a21f7746  '"$RUNNER_TEMP/replay/nsynth-brass003.mp3" | sha256sum -c -
+          ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/nsynth-brass002.mp3" -ar 48000 -ac 1 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/nsynth-brass002.f32"
+          ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/nsynth-brass003.mp3" -ar 48000 -ac 1 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/nsynth-brass003.f32"
       - name: Check phase projection controls
         run: node scripts/calibrated-stereo-replay.mjs --self-test
       - name: Replay real guitar and Jazzify assets

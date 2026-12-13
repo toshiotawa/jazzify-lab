@@ -421,15 +421,18 @@ function loadNSynth(name){
  if(idx<0||peak<=0)throw Error("source has no onset: "+name);
  const onset=idx*240;let power=0,n=0;for(let i=onset;i<Math.min(onset+7200,x.length);i++){power+=x[i]*x[i];n++}
  if(!n||power<=0)throw Error("source has no useful energy: "+name);
- return {x,onset,rms:Math.sqrt(power/n)};
+ const start=onset+960,win=4096,maxTau=Math.min(960,x.length-start-win-1),norms=[1];let csum=0,chosen=0,best=Infinity;
+ for(let tau=1;tau<=maxTau;tau++){let d=0;for(let j=0;j<win;j++){const q=x[start+j]-x[start+j+tau];d+=q*q}csum+=d;const norm=csum>0?d*tau/csum:1;norms[tau]=norm;if(tau>=50&&norms[tau-1]<.2&&norms[tau-1]<=norms[tau-2]&&norms[tau-1]<norm){chosen=tau-1;best=norms[tau-1];break}}
+ const f0=chosen?48000/chosen:null, f0Verified=f0!==null&&Math.abs(1200*Math.log2(f0/130.81278265))<=50&&best<.2;
+ return {x,onset,rms:Math.sqrt(power/n),f0,cmnd:best,f0Verified};
 }
-const nsources=[["guitar",loadNSynth("nsynth-guitar48.f32")],["flute",loadNSynth("nsynth-flute48.f32")]];
+const nsources=[["guitar",loadNSynth("nsynth-guitar48.f32")],["flute",loadNSynth("nsynth-flute48.f32")],["brass002",loadNSynth("nsynth-brass002.f32")],["brass003",loadNSynth("nsynth-brass003.f32")]];
 for(const [asset,path,T] of [["defense-160-current-v2","nominal",1090],["defense-160-current-v2","nominal",1450],["defense-160-current-v2","nominal",1820],["defense-160-current-v2","nominal",2200],["defense-160-current-v2","asymmetric",2220]]){
  const k=fitCache.get(asset+':'+path);
- for(const [instrument,src] of nsources)for(const db of [-48,-62]){
+ for(const [instrument,src] of nsources)for(const db of (instrument.startsWith('brass')?[-48]:[-48,-62])){
   const player=new Float32Array(N),target=Math.round((T-40)*48),offset=target-src.onset,scale=10**(db/20)/src.rms;
   for(let i=0;i<src.x.length;i++)if(offset+i>=0&&offset+i<N)player[offset+i]=src.x[i]*scale;
   const label=[{id:instrument+':'+T+':'+db,note:48,arrivalMs:T-40,nextMs:null}],pcm=Float32Array.from(k.bg,(v,i)=>v+player[i]),dry=Float32Array.from(noise,(v,i)=>v+player[i]),base=detect(pcm,null,true),diff=k.fit.ok?Float32Array.from(pcm,(v,i)=>v-k.fit.pred[i]):null,veto=vetoEcho(base,{...k.fit,diff},pcm);
-  console.log(JSON.stringify({control:"nsynth-independent-unshifted-c3",instrument,asset,path,T,db,model:"untransposed real instrument sample",fit:{ok:k.fit.ok,mode:k.fit.mode??null,why:k.fit.why??null},dry:score(detect(dry,null,true),label,true),background:score(detect(k.bg,null,true),label,true),baseline:score(base,label,true),veto:score(veto,label,true),vetoed:veto.filter(e=>e.vetoed).map(e=>[e.note,e.deliveryMs])}));
+  console.log(JSON.stringify({control:"nsynth-independent-unshifted-c3",instrument,asset,path,T,db,model:'untransposed recorded source',estimatedF0Hz:src.f0,cmnd:src.cmnd,f0Verified:src.f0Verified,sourceOnsetSample:src.onset,fit:{ok:k.fit.ok,mode:k.fit.mode??null,why:k.fit.why??null},dry:score(detect(dry,null,true),label,true),background:score(detect(k.bg,null,true),label,true),baseline:score(base,label,true),veto:score(veto,label,true),vetoed:veto.filter(e=>e.vetoed).map(e=>[e.note,e.deliveryMs])}));
  }
 }
