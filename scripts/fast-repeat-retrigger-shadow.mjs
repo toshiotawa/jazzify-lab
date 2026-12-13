@@ -241,12 +241,6 @@ for(const sample of nsynth) {
   addCase(results,`backing-only-repeat:${sample.item.id}`,backing.out,[],"no-player-same-pitch-accompaniment-control",
     {instrument:sample.item.instrument,synthetic:true,sourceConfoundedWithPlayerRepeat:true,intervalMs:93.75});
 }
-// These three repeated NSynth waveforms are reused in player cases; keep one
-// source-confounded no-player control and never count it as independent replication.
-const sharedBacking=repeatClip(nsynth[1],8,.02);
-addCase(results,`shared-pcm-backing-only:${nsynth[1].item.id}`,sharedBacking.out,[],
-  "no-player-source-confounded-pitch-matched-control",
-  {instrument:nsynth[1].item.instrument,synthetic:true,sourceConfoundedWithPlayerRepeat:true,intervalMs:93.75});
 
 const alternating=padded(), altLabels=[];
 for(let k=0;k<8;k++) {
