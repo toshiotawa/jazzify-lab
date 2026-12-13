@@ -152,6 +152,25 @@ assert.equal(hasStrictHit([{kind:"on",midi:60,normal:true,deliveryMs:120}],60,10
 assert.equal(hasStrictHit([{kind:"on",midi:60,normal:false,deliveryMs:100}],60,100,120),false);
 assert.throws(()=>hasStrictHit([{kind:"on",normal:true,deliveryMs:100}],60,100,120),/MIDI/);
 
+
+function qualifiesQuietBoundary(samples){
+ if(!(samples instanceof Float32Array)||samples.length<1920)return false;
+ for(let i=0;i<1920;i+=480){let sum=0;for(let j=i;j<i+480;j++){const v=samples[j];if(!Number.isFinite(v))return false;sum+=v*v}if(!(sum/480<6.31e-9))return false}
+ return true;
+}
+assert.equal(qualifiesQuietBoundary(new Float32Array(1920).fill(.000079)),true);
+assert.equal(qualifiesQuietBoundary(new Float32Array(1920).fill(.000080)),false);
+const badBoundary=new Float32Array(1920).fill(.000079);badBoundary[1919]=NaN;
+assert.equal(qualifiesQuietBoundary(badBoundary),false);
+const crossed=new Float32Array(1920).fill(.000079);crossed.fill(.000080,1440);
+assert.equal(qualifiesQuietBoundary(crossed),false);
+function conditionalEvents(warm,fresh,qualified){
+ // Existing warm events are not delayed/suppressed during first 40ms.
+ // At exactly 40ms switch to a fresh detector that has consumed and
+ // replayed those *same actual* four packets; no artificial priming.
+ return qualified?[...warm.filter(e=>e.deliveryMs<40),...fresh.filter(e=>e.deliveryMs>=40)]:warm;
+}
+
 const SCALE=.05;
 const priorIds=["nsynth-guitar_acoustic_002-060-025","nsynth-flute_acoustic_004-072-025","legato"];
 const priorClips=priorIds.map(id=>{const v=clips.find(c=>c.id===id);if(!v)throw Error("fixture "+id);return v});
@@ -191,12 +210,14 @@ for(const prior of priorClips)for(const delay of [0,100])for(const pre of [0,20,
   const fresh=await freshRun((next?.id??"silence")+":"+gain,pcm,pre);
   const prime=await freshRun((next?.id??"silence")+":"+gain,pcm,pre,true);
   const warm=play(p,sleepPrefix(pcm,pre),half,true);
+  const newSamples=sleepPrefix(pcm,pre),qualified=qualifiesQuietBoundary(newSamples);
+  const guarded=conditionalEvents(warm,fresh,qualified);
   const expected=next?.labels[0]?.note??null;
   const arrival=next?pre+(next.labels[0].arrivalMs-800):null;
   const nextArrival=next?.labels[1]?pre+(next.labels[1].arrivalMs-800):Infinity;
   const deadline=arrival===null?null:Math.min(arrival+93.75,nextArrival);
   const hit=ev=>hasStrictHit(ev,expected,arrival,deadline);
-  console.log(JSON.stringify({prior:prior.id,delay,pre,carry:half.length,kind,gain,priorFirstOnMs:firstOn,priorEvents,duplicateScenario:kind==="passage"&&prior.id==="legato",expected,arrival,deadline: Number.isFinite(deadline)?deadline:null,freshHit:next?hit(fresh):null,primedHit:next?hit(prime):null,warmHit:next?hit(warm):null,fresh,prime,warm}));
+  console.log(JSON.stringify({prior:prior.id,delay,pre,carry:half.length,kind,gain,priorFirstOnMs:firstOn,priorEvents,duplicateScenario:kind==="passage"&&prior.id==="legato",expected,arrival,deadline: Number.isFinite(deadline)?deadline:null,freshHit:next?hit(fresh):null,primedHit:next?hit(prime):null,warmHit:next?hit(warm):null,qualified,guardedHit:next?hit(guarded):null,guarded,fresh,prime,warm}));
  }
 }
 
@@ -218,4 +239,21 @@ for(const name of ["drums","dm7g7"])for(const off of [500,3500]){
 for(const [id,pcm] of np){
  const cold=await freshRun("control-"+id,pcm,0), prime=await freshRun("control-"+id,pcm,0,true);
  console.log(JSON.stringify({control:id,warning:id==="sustained-440"?"not no-player, tone physically present":"no-player",cold,prime}));
+}
+
+for(const name of ["drums","dm7g7"]){
+ const clean=backingMono(name,500), clipped=Float32Array.from(clean,x=>Math.max(-.00008,Math.min(.00008,x)));
+ np.push([name+"-clipped",clipped]);
+}
+for(const [name,amp] of [["below-threshold",.000079],["above-threshold",.000080]]){
+ np.push([name,Float32Array.from({length:48000},(_,i)=>i%2?amp:-amp)]);
+}
+const boundaryCross=new Float32Array(48000).fill(.000079);boundaryCross.fill(.000080,1440,1920);np.push(["fourth-chunk-above",boundaryCross]);
+for(const prior of [priorClips[0],priorClips[2]])for(const carry of [0,1])for(const [control,pcm] of np){
+ const p=await createPage(),old=slice(prior,SCALE);let pos=0,on=null;
+ while(pos+480<=old.length){p.feed(old.subarray(pos,pos+480),(pos+480)/48);pos+=480;if(p.events.some(e=>e.kind==="on")){on=true;break}}
+ if(!on){console.log(JSON.stringify({boundaryControl:control,prior:prior.id,unavailable:"prior no on"}));continue}
+ const tail=(carry&&pos+240<=old.length)?old.subarray(pos,pos+240):new Float32Array(0);
+ const before=p.events.slice(),warm=play(p,pcm,tail,true),fresh=await freshRun("boundary-control-"+control,pcm,0),qualified=qualifiesQuietBoundary(pcm),guarded=conditionalEvents(warm,fresh,qualified);
+ console.log(JSON.stringify({boundaryControl:control,prior:prior.id,carry:tail.length,qualified,priorEvents:before,warm,fresh,guarded}));
 }
