@@ -1,5 +1,5 @@
 // Reproduces the 160 BPM, 50-pattern synthetic piano benchmark.
-// Usage: node scripts/benchmark-voice-input.mjs [detector-bundle.js] [--gate] [--diagnose-gate] [--stress|--transfer|--holdout]
+// Usage: node scripts/benchmark-voice-input.mjs [detector-bundle.js] [--gate] [--diagnose-gate] [--gate-counterfactual] [--stress|--transfer|--holdout|--bleed]
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -12,11 +12,14 @@ const engine = resolve(resources, 'pitchplease/engine');
 const args = process.argv.slice(2);
 const gate = args.includes('--gate');
 const diagnoseGate = args.includes('--diagnose-gate');
+const counterfactualGate = args.includes('--gate-counterfactual');
+if (counterfactualGate && !gate) throw new Error('--gate-counterfactual requires --gate');
 if (diagnoseGate && !gate) throw new Error('--diagnose-gate requires --gate');
 const stress = args.includes('--stress');
 const transfer = args.includes('--transfer');
 const holdout = args.includes('--holdout');
-if ([stress, transfer, holdout].filter(Boolean).length > 1) throw new Error('--stress, --transfer and --holdout cannot be combined');
+const bleed = args.includes('--bleed');
+if ([stress, transfer, holdout, bleed].filter(Boolean).length > 1) throw new Error('--stress, --transfer, --holdout and --bleed cannot be combined');
 const bundle = resolve(args.find((arg) => !arg.startsWith('--')) ?? `${engine}/enhanced-detector.js`);
 const api = await import(pathToFileURL(bundle).href);
 const bank = readFileSync(resolve(resources, 'FuchsMoehrFeltPianoLite.sf2'));
@@ -126,7 +129,7 @@ const stressNotes = [
   [77,79,82,80,83,85,81,78,75,77,80,82,84,81,78,74],
   [57,57,64,57,62,62,69,62,66,65,66,65,73,73,70,68],
 ];
-const groups = stress || holdout ? [] : transfer ? [
+const groups = stress || holdout || bleed ? [] : transfer ? [
   ['transfer-normal', normal.map((notes) => notes.map((note) => note + 2)), [[-64,0.05,8,3600,24681]], false],
   ['transfer-hold', hold.map((notes) => notes.map((note) => note - 3)), [[-62,0.06,8,3700,13579]], true],
 ] : [
@@ -191,6 +194,20 @@ if (holdout) {
   }
 }
 
+if (bleed) {
+  // Same-bank synthetic piano accompaniment, aligned with target onsets.
+  // It is not a recording through a speaker, microphone, or room.
+  const target = [72,74,76,77,79,81,83,84,83,81,79,77,76,74,72,71];
+  const accompaniment = [48,55,60,64,50,57,62,65,52,59,64,67,48,55,60,64];
+  for (const db of [-70, -64, -58]) {
+    const source = render(accompaniment, [db,0.055,9,3400,4242], true);
+    const mixed = render(target, [-62,0.06,8,3500,8391], true);
+    for (let i = 0; i < mixed.length; i++) mixed[i] += source[i] || 0;
+    groups.push([`bleed-only-${db}db`, [[]], [[`bleed${db}`]], false, [source]]);
+    groups.push([`bleed-mixed-${db}db`, [target], [[`bleed${db}`]], false, [mixed]]);
+  }
+}
+
 function latencySummary(values) {
   const sorted = [...values].sort((a, b) => a - b);
   const round = (value) => Math.round(value * 1000) / 1000;
@@ -211,6 +228,8 @@ function classifyGate(detail, clearAttack) {
   if (detail < (clearAttack ? -62.6 : -51.6)) return clearAttack ? 'belowClear' : 'belowRegular';
   return clearAttack ? 'acceptedClear' : 'acceptedRegular';
 }
+if (bleed) console.log('Bleed fixture: same-bank synthetic piano notes aligned with target; not a speaker, microphone or room recording.');
+if (counterfactualGate) console.log('Counterfactual applies absolute clear-attack floors -62.6, -64.6, -66.6 dB; -66.6 is below the Swift cap (-66). These are not production thresholds. nearClear counts independently matched events below -62.6, not guaranteed net new matches.');
 if (gate) console.log('Gate approximation: iOS speaker, sensitivity 3, output 0.7, held peak below threshold; not a real-device measurement.');
 console.log('Delivery latency: frame.emit minus expected onset in input-stream time; excludes device, capture, scheduling and inference wall-clock latency.');
 console.log(`Bundle: ${bundle}\nSynthetic piano samples; 160 BPM; sensitivity 3\nMatch window: -0.27 to +0.95 sixteenth notes (-25.3125 to +89.0625 ms), end exclusive\nRows: group parameters pattern matched withDetail extra [misses/extras]; withDetail counts matched onsets with a defined callback detail`);
@@ -220,6 +239,7 @@ for (const [name, sets, cases, isHold, signals] of groups) {
   const gateDiagnosis = { acceptedRegular: 0, acceptedClear: 0, missingOrInvalid: 0, belowRegular: 0, belowClear: 0 };
   const latencies = [];
   const gatedLatencies = [];
+  const alt = Object.fromEntries([0, 2, 4].map((margin) => [margin, {ok:0, extra:0, nearClear:0}]));
   for (const params of cases) for (const [id, notes] of sets.entries()) {
     const signal = signals ? signals[id] : transfer
       ? render(notes, [...params.slice(0, 4), params[4] + id * 137], isHold, 8500, [0.15, -0.11, 0.08])
@@ -243,6 +263,7 @@ for (const [name, sets, cases, isHold, signals] of groups) {
           }, () => {}, 0, frame);
       }
     }
+    const rawOnsetsForAlt = onsets.slice();
     let good = 0;
     let withDetail = 0;
     const details = [];
@@ -262,6 +283,14 @@ for (const [name, sets, cases, isHold, signals] of groups) {
     summary.withDetail += withDetail;
     summary.extra += onsets.length;
     if (gate) {
+      if (counterfactualGate) for (const margin of [0, 2, 4]) {
+        const events = rawOnsetsForAlt.filter(([, , d, , clear]) => Number.isFinite(d) && d <= 0 && d >= (clear ? -62.6 - margin : -51.6));
+        for (const [k, midi] of notes.entries()) {
+          const ix = events.findIndex(([t, n]) => n === midi && t >= k - 0.27 && t < k + 0.95);
+          if (ix >= 0) { const [, , d, , clear] = events.splice(ix, 1)[0]; alt[margin].ok++; if (clear && d < -62.6) alt[margin].nearClear++; }
+        }
+        alt[margin].extra += events.length;
+      }
       let gatedGood = 0;
       for (const [k, midi] of notes.entries()) {
         const index = gatedOnsets.findIndex(([time, found]) => midi === found && time >= k - 0.27 && time < k + 0.95);
@@ -282,6 +311,7 @@ for (const [name, sets, cases, isHold, signals] of groups) {
   if (gate) {
     for (const key of Object.keys(gateOverall)) gateOverall[key] += gateSummary[key];
     console.log(`${name} gate summary: ${JSON.stringify(gateSummary)}`);
+    if (counterfactualGate) console.log(`${name} counterfactual clear floor only (diagnostic, independent matching): ${JSON.stringify(alt)}`);
     console.log(`${name} gate delivery latency (ms, matched onsets): ${JSON.stringify(latencySummary(gatedLatencies))}`);
     if (diagnoseGate) {
       for (const key of Object.keys(gateDiagnosisOverall)) gateDiagnosisOverall[key] += gateDiagnosis[key];
