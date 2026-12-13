@@ -156,8 +156,8 @@ async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=
   const competingShadow=window.__shadowEvents.some(e=>e.kind==='on'&&e.midi!==p.midi&&e.hop>=p.hop&&(!proof||e.hop<=proof.hop));
   if(proof&&!off&&!priorRawOn&&!priorShadowOn&&!priorOn&&!competingHighOn&&!competingShadow){
    usedShadow.add(proof);
-   if(label)usedLabels.add(label.id);
    const label=labels.find(l=>l.note===p.midi&&proof.timeMs>=pcmOffset+l.arrival&&proof.timeMs<pcmOffset+Math.min(l.arrival+93.75,l.next??Infinity)&&!gated.matches.some(m=>m.id===l.id)&&!usedLabels.has(l.id));
+   if(label)usedLabels.add(label.id);
    shadowProofs.push({midi:p.midi,pendingHop:p.hop,proofHop:proof.hop,lagHops:proof.hop-p.hop,pendingTimeMs:p.timeMs,deliveryMs:proof.timeMs,pendingFrameT:p.frameT,proofFrameT:proof.frameT,
     pendingVerifiedAttackDb:p.verifiedAttackDb??null,pendingClearAttack:p.clearAttack,proofVerifiedAttackDb:proof.verifiedAttackDb,proofClearAttack:proof.clearAttack,attackMidi:proof.attackMidi,clearAttackMidi:proof.clearAttackMidi,dominantMidi:proof.dominantMidi,peakDb:proof.peakDb,repeatBlocked:proof.repeatBlocked,strongKeys:proof.strongKeys,
     actualSavedGatePass:gateAllows(proof,peakAt(proof.timeMs),saved),strictLabelHit:label?.id??null,strictLabelFalse:!label});
