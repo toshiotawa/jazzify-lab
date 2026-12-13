@@ -216,14 +216,14 @@ const clips=[
 const repeat={id:"edited-repeat",out:new Float32Array(N),labels:[]};
 for(let k=0;k<6;k++){const start=Math.round((.8+k*.09375)*SR);for(let j=0;j<Math.round(.09375*SR);j++)repeat.out[start+j]=sources[0][Math.round(.485*SR)+j]??0;repeat.labels.push({id:"edited-repeat-"+k,note:72,arrivalMs:810+k*93.75,nextMs:k<5?810+(k+1)*93.75:null})}
 clips.push(repeat);
-function readRaw(name){
+function readRaw(name,scale=.02){
  const b=readFileSync(SAMPLE_DIR+"/"+name); if(b.length < (N+24000)*8)throw Error("backing too short "+name);
  const L=new Float32Array(N),R=new Float32Array(N),off=Math.round(Number(process.env.BACKING_OFFSET_MS??500)*48);
  if(b.length < (N+off)*8)throw Error("backing too short for offset "+name);
- for(let i=0;i<N;i++){L[i]=b.readFloatLE((i+off)*8)*.02;R[i]=b.readFloatLE((i+off)*8+4)*.02}
+ for(let i=0;i<N;i++){L[i]=b.readFloatLE((i+off)*8)*scale;R[i]=b.readFloatLE((i+off)*8+4)*scale}
  return [L,R];
 }
-const backs=[["drums",readRaw("drums.f32")],["dm7-g7",readRaw("dm7g7.f32")],["defense-phrase-cue",readRaw("defense.f32")],["survival-phrases",readRaw("survival.f32")]];
+const backs=[["drums",readRaw("drums.f32")],["dm7-g7",readRaw("dm7g7.f32")],["defense-phrase-cue",readRaw("defense.f32")],["survival-phrases",readRaw("survival.f32")],["defense-160-current-v2",readRaw("current-defense.f32",.06125)]];
 function refs(L,R){
  const mid=Float32Array.from(L,(v,i)=>(v+R[i])*.5),side=Float32Array.from(L,(v,i)=>(v-R[i])*.5);
  return [L,R,mid,side];
@@ -256,12 +256,13 @@ function fitCalibration(pcm,L,R){
  const st=2400,en=24000,valEnd=38400, maxlag=2400,stride=4,taps=[], residual=new Float64Array(pcm);
  let ll=0,rr=0,lr=0;for(let i=st;i<en;i+=4){ll+=L[i]*L[i];rr+=R[i]*R[i];lr+=L[i]*R[i]}
  if(!Number.isFinite(ll+rr+lr)||ll<1e-12||rr<1e-12)return {ok:false,why:"weak-reference"};
- if(1-lr*lr/(ll*rr)<1e-4)return {ok:false,why:"near-mono"};
+ let exactMono=true;for(let i=0;i<valEnd;i++)if(L[i]!==R[i]||!Number.isFinite(L[i])){exactMono=false;break}
+ if(!exactMono&&1-lr*lr/(ll*rr)<1e-4)return {ok:false,why:"near-mono"};
  for(let i=0;i<valEnd;i++)if(!Number.isFinite(pcm[i])||Math.abs(pcm[i])>=.98)return {ok:false,why:"clipped-or-invalid"};
  let coeff=[];
  for(let iteration=0;iteration<6;iteration++){
    let best=null;
-   for(let ch=0;ch<2;ch++){const x=ch?R:L;
+   for(let ch=0;ch<(exactMono?1:2);ch++){const x=ch?R:L;
     for(let lag=0;lag<=maxlag;lag++){
       if(taps.some(t=>t.ch===ch&&t.lag===lag))continue;
       let dot=0,power=0;for(let i=st;i<en;i+=stride){let v=x[i-lag]??0;dot+=residual[i]*v;power+=v*v}
@@ -281,11 +282,11 @@ function fitCalibration(pcm,L,R){
  let e=0,d=0;for(let i=en;i<valEnd;i++){e+=pcm[i]*pcm[i];d+=diff[i]*diff[i]}
  const erle=10*Math.log10(e/Math.max(d,1e-30));
  if(!Number.isFinite(erle)||erle<12)return {ok:false,why:"heldout-erle",erle,taps,coeff};
- return {ok:true,erle,taps,coeff,pred,diff};
+ return {ok:true,erle,taps,coeff,pred,diff,mode:exactMono?'exact-mono':'stereo',left:L,right:R};
 }
 function rescueCalibrated(original,shadow,fit,actual){
  const used=new Set();
- if(!fit.ok)return original.map(e=>({...e,calibrated:false,calibratedWhy:'fit-'+fit.why,originalOnMs:e.deliveryMs}));
+ if(!fit.ok||fit.mode==='exact-mono')return original.map(e=>({...e,calibrated:false,calibratedWhy:'fit-'+(fit.why??'mono-shadow-disabled'),originalOnMs:e.deliveryMs}));
  return original.map(e=>{
   let why="originally-accepted",calibrated=false,proofMs=null;
   if(!e.normal){
@@ -315,6 +316,7 @@ function vetoEcho(events,fit,pcm){
  return events.map(e=>{
   if(!e.normal||e.deliveryMs<880)return {...e,vetoed:false,vetoWhy:'not-eligible'};
   const end=Math.floor(e.deliveryMs*48);let okay=true;
+  if(fit.mode==='exact-mono')for(let i=0;i<Math.min(end,fit.left.length);i++)if(fit.left[i]!==fit.right[i]||!Number.isFinite(fit.left[i])){okay=false;break}
   for(let i=38400;i<Math.min(end,pcm.length);i++)if(!Number.isFinite(pcm[i])||Math.abs(pcm[i])>=.98){okay=false;break}
   for(const off of [0,480]){
    const tail=end-off,lo=tail-1920,mic=projection(pcm,tail,e.note),pred=projection(fit.pred,tail,e.note),res=projection(fit.diff,tail,e.note);
@@ -354,7 +356,7 @@ for(const [name,[L,R]] of backs)for(const path of ["nominal","asymmetric","color
   const base=detect(pcm,null,true),shadow=fit.ok?detect(residual,null,true):[], trial=rescueCalibrated(base,shadow,{...fit,diff:residual},pcm), veto=vetoEcho(base,{...fit,diff:residual},pcm);
   const bgTrial=score(calBg,[],true).unmatched,bgBase=score(baseBg,[],true).unmatched;
   const coll=score(baseBg,clip.labels,true),rawColl=score(baseBg,clip.labels,false);
-  console.log(JSON.stringify({asset:name,path,clip:clip.id,gain,dryOracle:dryOracle.get(clip.id+':'+gain),fit:{ok:fit.ok,why:fit.why??null,erle:fit.erle??null,taps:fit.taps??null,coeff:fit.coeff??null},baseline:score(base,clip.labels,true),trial:score(trial,clip.labels,true),veto:score(veto,clip.labels,true),vetoed:veto.filter(e=>e.vetoed).map(e=>[e.note,e.deliveryMs]),vetoBg:vetoBg.filter(e=>e.vetoed).map(e=>[e.note,e.deliveryMs]),
+  console.log(JSON.stringify({asset:name,path,clip:clip.id,gain,dryOracle:dryOracle.get(clip.id+':'+gain),fit:{ok:fit.ok,why:fit.why??null,mode:fit.mode??null,erle:fit.erle??null,taps:fit.taps??null,coeff:fit.coeff??null},baseline:score(base,clip.labels,true),trial:score(trial,clip.labels,true),veto:score(veto,clip.labels,true),vetoed:veto.filter(e=>e.vetoed).map(e=>[e.note,e.deliveryMs]),vetoBg:vetoBg.filter(e=>e.vetoed).map(e=>[e.note,e.deliveryMs]),
     raw:score(base,clip.labels,false),rescued:trial.filter(e=>e.calibrated).map(e=>({note:e.note,deliveryMs:e.deliveryMs,proofMs:e.proofMs,originalOnMs:e.originalOnMs})),
     bgBase:bgBase.map(e=>[e.note,e.deliveryMs]),bgTrial:bgTrial.map(e=>[e.note,e.deliveryMs]),bgRescued:calBg.filter(e=>e.calibrated).map(e=>[e.note,e.deliveryMs]),
     contaminatedResult,continuousResult,bgCollisionIDs:coll.matches.map(m=>m.id),bgRawCollisionIDs:rawColl.matches.map(m=>m.id), stages:trial.reduce((m,e)=>(m[e.calibratedWhy]=(m[e.calibratedWhy]??0)+1,m),{}), failureModes
@@ -390,12 +392,17 @@ function rescueSelfTest(){
  assert.equal(vetoEcho([test],fit2,clip2)[0].vetoed,false,"veto clipped");
  const active=Float32Array.from(diff2,(v,i)=>v+pred2[i]*.5),mix=Float32Array.from(pred2,(v,i)=>v+active[i]);
  assert.equal(vetoEcho([test],{...fit2,diff:active},mix)[0].vetoed,false,"veto player energy");
+ const right2=Float32Array.from(pred2), mono2={...fit2,mode:'exact-mono',left:pred2,right:right2};
+ assert.equal(vetoEcho([test],mono2,pcm2)[0].vetoed,true,"veto mono");
+ right2[40001]+=1e-7;
+ assert.equal(vetoEcho([test],mono2,pcm2)[0].vetoed,false,"veto mono divergence");
+
 
 }
 
 const arrivalControls={
- 500:[["defense-phrase-cue","nominal",62,880],["survival-phrases","nominal",76,1050],["survival-phrases","nominal",59,1430],["survival-phrases","nominal",65,1700],["survival-phrases","asymmetric",76,1040],["survival-phrases","asymmetric",64,1850]],
- 3500:[["drums","nominal",59,2250],["dm7-g7","asymmetric",59,1480],["dm7-g7","asymmetric",35,1830],["defense-phrase-cue","nominal",74,890],["defense-phrase-cue","nominal",65,1360],["defense-phrase-cue","nominal",62,1890],["defense-phrase-cue","asymmetric",74,880],["defense-phrase-cue","asymmetric",65,1390],["defense-phrase-cue","asymmetric",62,1880],["survival-phrases","nominal",59,1450]]
+ 500:[["defense-160-current-v2","nominal",48,1000],["defense-160-current-v2","nominal",48,1375],["defense-phrase-cue","nominal",62,880],["survival-phrases","nominal",76,1050],["survival-phrases","nominal",59,1430],["survival-phrases","nominal",65,1700],["survival-phrases","asymmetric",76,1040],["survival-phrases","asymmetric",64,1850]],
+ 3500:[["defense-160-current-v2","nominal",48,1000],["defense-160-current-v2","nominal",48,1375],["drums","nominal",59,2250],["dm7-g7","asymmetric",59,1480],["dm7-g7","asymmetric",35,1830],["defense-phrase-cue","nominal",74,890],["defense-phrase-cue","nominal",65,1360],["defense-phrase-cue","nominal",62,1890],["defense-phrase-cue","asymmetric",74,880],["defense-phrase-cue","asymmetric",65,1390],["defense-phrase-cue","asymmetric",62,1880],["survival-phrases","nominal",59,1450]]
 };
 for(const [asset,path,note,time] of arrivalControls[Number(process.env.BACKING_OFFSET_MS??500)]??[]){
  const k=fitCache.get(asset+':'+path),player=new Float32Array(N),rate=2**((note-72)/12),offset=Math.round((time-50)*48);

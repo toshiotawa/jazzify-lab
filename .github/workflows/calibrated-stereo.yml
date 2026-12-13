@@ -40,6 +40,9 @@ jobs:
           ffmpeg -nostdin -v error -i 'public/Dm7-G7 Loop.mp3' -t 6 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/dm7g7.f32"
           ffmpeg -nostdin -v error -i 'public/sozai/defense-call-response/defense-stage-1-1-cr-phrase-1-bpm120.mp3' -t 6 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/defense.f32"
           ffmpeg -nostdin -v error -i 'public/Survival_Phrases/1-5.mp3' -t 6 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/survival.f32"
+          curl -fsSL --retry 2 --max-time 90 'https://jazzify-cdn.com/fantasy-bgm/defense-nows-the-time-separate-bgm-v2.wav' -o "$RUNNER_TEMP/replay/current-defense.wav"
+          echo '53b448685a5864bb9bbe65d0cf62355395208cda6fc66b7ab9ccccfdbdeedeee  '"$RUNNER_TEMP/replay/current-defense.wav" | sha256sum -c -
+          ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/current-defense.wav" -t 6 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/current-defense.f32"
       - name: Check phase projection controls
         run: node scripts/calibrated-stereo-replay.mjs --self-test
       - name: Replay real guitar and Jazzify assets
