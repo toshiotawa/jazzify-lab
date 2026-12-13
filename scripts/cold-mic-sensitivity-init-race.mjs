@@ -12,19 +12,19 @@ const match=html.match(/<script type="module">([\s\S]*?)<\/script>/);
 if(!match)throw Error('app inline module missing');
 const inlinePath=resolve(dirname(htmlPath),'.cold-sensitivity-inline-harness.mjs');
 const instrumentedModule=match[1]
- .replace('let detector = null;','let detector = null;
+ .replace('let detector = null;',`let detector = null;
 const shadowTracker = createPolyOnsetTracker();
 const shadowLevels = new Float32Array(128);
-const shadowOnset = scalePolyOnsetForSensitivity(3);')
- .replace('for (const frame of frames) {','for (const frame of frames) {
-        window.__shadowHop = (window.__shadowHop || 0) + 1;')
- .replace('stepPolyOnsetTracker(tracker, levels, onset.thresholds, onset.config,
-          onNoteOn, onNoteOff, 0, frame);','stepPolyOnsetTracker(tracker, levels, onset.thresholds, onset.config,
+const shadowOnset = scalePolyOnsetForSensitivity(3);`)
+ .replace('for (const frame of frames) {',`for (const frame of frames) {
+        window.__shadowHop = (window.__shadowHop || 0) + 1;`)
+ .replace(`stepPolyOnsetTracker(tracker, levels, onset.thresholds, onset.config,
+          onNoteOn, onNoteOff, 0, frame);`,`stepPolyOnsetTracker(tracker, levels, onset.thresholds, onset.config,
           onNoteOn, onNoteOff, 0, frame);
         fillLevelsFromPitchPleaseProbs(shadowLevels, frame.probs);
         stepPolyOnsetTracker(shadowTracker, shadowLevels, shadowOnset.thresholds, shadowOnset.config,
-          (midi,verifiedAttackDb,clearAttack=false)=>window.__shadowEvents.push({kind:"on",midi,verifiedAttackDb,clearAttack,hop:window.__shadowHop,timeMs:window.__state.now}),
-          midi=>window.__shadowEvents.push({kind:"off",midi,hop:window.__shadowHop,timeMs:window.__state.now}),0,frame);');
+          (midi,verifiedAttackDb,clearAttack=false)=>window.__shadowEvents.push({kind:'on',midi,verifiedAttackDb,clearAttack,hop:window.__shadowHop,timeMs:window.__state.now}),
+          midi=>window.__shadowEvents.push({kind:'off',midi,hop:window.__shadowHop,timeMs:window.__state.now}),0,frame);`);
 writeFileSync(inlinePath,instrumentedModule);
 const bank=readFileSync(resolve(root,'ios/Jazzify/Resources/FuchsMoehrFeltPianoLite.sf2'));
 const SR=48000,BLOCK=480,HALF=240,STEP=4500,ACTIVE=7500,NOTES=[60,62,64,65,67,69,71,72];
