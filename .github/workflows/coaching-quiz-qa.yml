@@ -1,0 +1,73 @@
+name: Coaching quiz localization validation
+on:
+  push:
+    branches: ['qa/coaching-quiz-language']
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ed446495104f95b014d05083ccd4402420a3bf91
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+      - run: npm ci --no-audit --no-fund
+      - name: Exercise the slide quiz component and coaching regressions
+        run: npx vitest run src/components/coaching src/utils/__tests__/coaching src/platform/supabaseCoachingHubSlideAudience.test.ts
+      - name: Inspect exports
+        run: |
+          set -o pipefail
+          npx ts-prune | tee "$RUNNER_TEMP/prune.txt" | tail -30
+          echo "reported=$(wc -l < "$RUNNER_TEMP/prune.txt")"
+      - name: Full Web test suite
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee "$RUNNER_TEMP/all-tests.txt" | tail -80
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ed446495104f95b014d05083ccd4402420a3bf91
+          persist-credentials: false
+      - name: Prepare simulator and build settings
+        run: |
+          # Offline placeholders satisfy Config's launch-time format checks.
+          # This token has no valid signature and cannot authorize any real project.
+          cat > ios/Secrets.xcconfig <<'CONFIG'
+          SUPABASE_HOST = 127.0.0.1
+          SUPABASE_ANON_KEY = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsInJlZiI6ImNpLXBsYWNlaG9sZGVyIn0.bm90LWEtcmVhbC1zaWduYXR1cmU
+          WEB_APP_HOST = 127.0.0.1
+          CONFIG
+          ios/ensure-package-resolved.sh
+          mkdir -p artifacts
+          xcrun simctl list devices available -j > "$RUNNER_TEMP/simulators.json"
+          python3 - <<'PY'
+          import json, os
+          with open(os.environ['RUNNER_TEMP'] + '/simulators.json') as stream:
+              devices = json.load(stream)['devices']
+          phone = next(device for runtime, entries in devices.items() if 'iOS' in runtime
+                       for device in entries if device['name'].startswith('iPhone'))
+          with open(os.environ['GITHUB_ENV'], 'a') as stream:
+              stream.write('PESTO_SIMULATOR=' + phone['udid'] + '\n')
+          PY
+      - name: Exercise actual iOS DTO decoding, translations, fallback and stable IDs
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/Jazzify.xcodeproj -scheme Jazzify -configuration Debug \
+            -destination "platform=iOS Simulator,id=$PESTO_SIMULATOR" \
+            -parallel-testing-enabled NO \
+            -only-testing:JazzifyTests/CoachingQuizLocalizationTests \
+            -only-testing:JazzifyTests/CoachingProgressionTests \
+            CODE_SIGNING_ALLOWED=NO SWIFT_VERSION=5 test 2>&1 | tee artifacts/coaching.log | tail -80
+          grep -E 'Test Case .*testBilingualQuizDecodingKeepsOriginalIDsAndOrder.*passed' artifacts/coaching.log
+      - name: Restore canonical dependency lock
+        if: always()
+        run: ios/ensure-package-resolved.sh
