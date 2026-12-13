@@ -3,6 +3,7 @@
 // Freeze #1151 thresholds before examining results. Artificial transfers are
 // sensitivity tests, not measured room impulse responses or device claims.
 import { createHash } from "node:crypto";
+import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { unpackModel } from "../ios/Jazzify/Resources/pitchplease/engine/models.js";
@@ -47,7 +48,26 @@ function projection(samples,end,note) {
  energy/=HSUM;
  const power=2*(re*re+im*im)/(HSUM*HSUM);
  if(!(energy>1e-14))return null;
- return {p:10*Math.log10(Math.max(1e-30,power)),c:10*Math.log10(Math.max(1e-30,power/energy))};
+ return {p:10*Math.log10(Math.max(1e-30,power)),c:10*Math.log10(Math.max(1e-30,power/energy)),re,im};
+}
+function phaseCents(now,prev,note) {
+ if(!now || !prev) return null;
+ const f=noteFrequency(note);
+ const d=Math.atan2(now.im*prev.re-now.re*prev.im, now.re*prev.re+now.im*prev.im)-2*Math.PI*f*.01;
+ const observed=f+Math.atan2(Math.sin(d),Math.cos(d))/(2*Math.PI*.01);
+ if(!Number.isFinite(observed)||observed<=0)return null;
+ return 1200*Math.log2(observed/f);
+}
+if(process.argv.includes("--self-test")) {
+ function tone(freq){return Float32Array.from({length:2880},(_,i)=>.1*Math.cos(2*Math.PI*freq*i/SR))}
+ function check(freq,note,expected) {
+  const x=tone(freq), cents=phaseCents(projection(x,2880,note),projection(x,2400,note),note);
+  assert.equal(cents!==null && Math.abs(cents)<=35,expected,JSON.stringify({freq,note,cents}));
+ }
+ for(const cents of [-45,-30,0,30,45])check(440*2**(cents/1200),69,Math.abs(cents)<=30);
+ check(120,47,false);check(120,50,false);
+ assert.equal(phaseCents(projection(new Float32Array(2880),2880,69),projection(new Float32Array(2880),2400,69),69),null);
+ console.log(JSON.stringify({phaseSelfTest:"pass",tests:8}));process.exit(0);
 }
 function spectralExclusion(mic,reference,note,emit) {
  if(!reference)return {eligible:false,why:"no-reference"};
@@ -67,8 +87,9 @@ function spectralExclusion(mic,reference,note,emit) {
    if(lag<=4800) maxRef=Math.max(maxRef,value.c);
    maxRef250=Math.max(maxRef250,value.c);
  }
+ const phase=phaseCents(micNow,micPrev,note), eligible250=Math.min(micNow.c,micPrev.c)>=maxRef250+12;
  return {eligible: Math.min(micNow.c,micPrev.c)>=maxRef+12,
-    eligible250:Math.min(micNow.c,micPrev.c)>=maxRef250+12,
+    eligible250,eligiblePhase:eligible250&&phase!==null&&Math.abs(phase)<=35,phaseCents:phase,
     why:"evaluated",micNow,micPrev,maxRef,maxRef250};
 }
 
@@ -119,7 +140,7 @@ function detect(pcm, reference=null, includePrefix=false) {
           if (includePrefix || (i+block.length)/48 >= PREFIX * 1000)
             events.push({
               note, modelMs:frame.t*1000, deliveryMs:(i+block.length)/48, modelEmitMs:frame.emit*1000,
-              normal, rescue:probe.eligible, rescue250:probe.eligible250, probe
+              normal, rescue:probe.eligible, rescue250:probe.eligible250, rescuePhase:probe.eligiblePhase, probe
             });
         },
         () => { activeNoteCount=Math.max(0,activeNoteCount-1) },
@@ -196,11 +217,12 @@ for(let k=0;k<6;k++){const start=Math.round((.8+k*.09375)*SR);for(let j=0;j<Math
 clips.push(repeat);
 function readRaw(name){
  const b=readFileSync(SAMPLE_DIR+"/"+name); if(b.length < (N+24000)*8)throw Error("backing too short "+name);
- const L=new Float32Array(N),R=new Float32Array(N),off=24000;
+ const L=new Float32Array(N),R=new Float32Array(N),off=Math.round(Number(process.env.BACKING_OFFSET_MS??500)*48);
+ if(b.length < (N+off)*8)throw Error("backing too short for offset "+name);
  for(let i=0;i<N;i++){L[i]=b.readFloatLE((i+off)*8)*.02;R[i]=b.readFloatLE((i+off)*8+4)*.02}
  return [L,R];
 }
-const backs=[["drums",readRaw("drums.f32")],["dm7-g7",readRaw("dm7g7.f32")],["defense-phrase-cue",readRaw("defense.f32")]];
+const backs=[["drums",readRaw("drums.f32")],["dm7-g7",readRaw("dm7g7.f32")],["defense-phrase-cue",readRaw("defense.f32")],["survival-phrases",readRaw("survival.f32")]];
 function refs(L,R){
  const mid=Float32Array.from(L,(v,i)=>(v+R[i])*.5),side=Float32Array.from(L,(v,i)=>(v-R[i])*.5);
  return [L,R,mid,side];
@@ -222,6 +244,7 @@ let seed=81421;const noise=new Float32Array(N);for(let i=0;i<N;i++){seed=seed*16
 const combine=(leak,player,gain)=>Float32Array.from(noise,(n,i)=>n+(leak?.[i]??0)+(player?.[i]??0)*gain);
 const upgrade=ev=>ev.map(e=>({...e,normal:e.normal||e.rescue}));
 const upgrade250=ev=>ev.map(e=>({...e,normal:e.normal||e.rescue250}));
+const upgradePhase=ev=>ev.map(e=>({...e,normal:e.normal||e.rescuePhase}));
 function compact(events,labels){return score(events,labels,true)}
 // Independent true player-only oracle; labels remain evaluation-only.
 const oracles=new Map();
@@ -236,7 +259,7 @@ for(const [name,[L,R]] of backs)for(const path of ["nominal","asymmetric","color
   const bgBase=compact(bg,[]),bgTrial=compact(upgrade(bg),[]),bgTrial250=compact(upgrade250(bg),[]);
   const collisions=compact(bg,clip.labels),rawCollisions=score(bg,clip.labels,false);
   console.log(JSON.stringify({asset:name,path,clip:clip.id,gain,oracle:oracles.get(clip.id+":"+gain),baseline,trial,raw:score(ev,clip.labels,false),rawEvents:ev,mixedPrefix:ev.filter(e=>e.deliveryMs<800),
-   rescued:ev.filter(e=>e.rescue),trial250:compact(upgrade250(ev),clip.labels),bgBase:bgBase.unmatched,bgTrial:bgTrial.unmatched,bgTrial250:bgTrial250.unmatched,
+   rescued:ev.filter(e=>e.rescue),trial250:compact(upgrade250(ev),clip.labels),phaseTrial:compact(upgradePhase(ev),clip.labels),bgBase:bgBase.unmatched,bgTrial:bgTrial.unmatched,bgTrial250:bgTrial250.unmatched,bgPhase:compact(upgradePhase(bg),[]).unmatched,
    backingCollisionIDs:collisions.matches.map(m=>m.id),backingRawCollisionIDs:rawCollisions.matches.map(m=>m.id)}));
  }
 }

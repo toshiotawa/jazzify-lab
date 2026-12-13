@@ -9,6 +9,10 @@ jobs:
   offline-replay:
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        offset_ms: [500, 3500]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,18 +32,23 @@ jobs:
           test "$(git hash-object 'public/Drums160Loop.mp3')" = 09fbff86dc1fcbad157c35221314b2039b7e3246
           test "$(git hash-object 'public/Dm7-G7 Loop.mp3')" = 80762fbec49109b61af66ec708baab8ca69e30a5
           test "$(git hash-object 'public/sozai/defense-call-response/defense-stage-1-1-cr-phrase-1-bpm120.mp3')" = a118546e73c56236b03e66289348347f27228ec7
-          ffmpeg -nostdin -v error -i 'public/Drums160Loop.mp3' -t 3 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/drums.f32"
-          ffmpeg -nostdin -v error -i 'public/Dm7-G7 Loop.mp3' -t 3 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/dm7g7.f32"
-          ffmpeg -nostdin -v error -i 'public/sozai/defense-call-response/defense-stage-1-1-cr-phrase-1-bpm120.mp3' -t 3 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/defense.f32"
+          test "$(git hash-object 'public/Survival_Phrases/1-5.mp3')" = d957ebd1ff89a18ec0dfb29496bcc0e31129ffa0
+          ffmpeg -nostdin -v error -i 'public/Drums160Loop.mp3' -t 6 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/drums.f32"
+          ffmpeg -nostdin -v error -i 'public/Dm7-G7 Loop.mp3' -t 6 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/dm7g7.f32"
+          ffmpeg -nostdin -v error -i 'public/sozai/defense-call-response/defense-stage-1-1-cr-phrase-1-bpm120.mp3' -t 6 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/defense.f32"
+          ffmpeg -nostdin -v error -i 'public/Survival_Phrases/1-5.mp3' -t 6 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/survival.f32"
+      - name: Check phase projection controls
+        run: node scripts/real-speaker-transfer-replay.mjs --self-test
       - name: Replay real guitar and Jazzify assets
         env:
           REPLAY_DIR: ${{ runner.temp }}/replay
+          BACKING_OFFSET_MS: ${{ matrix.offset_ms }}
         run: |
           set -o pipefail
           node scripts/real-speaker-transfer-replay.mjs | tee real-speaker-transfer.jsonl
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: real-speaker-transfer-results
+          name: real-speaker-transfer-results-${{ matrix.offset_ms }}
           path: real-speaker-transfer.jsonl
           if-no-files-found: warn
