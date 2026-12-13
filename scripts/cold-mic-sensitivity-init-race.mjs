@@ -130,8 +130,10 @@ try{
   const ref=output.find(x=>x.targetDb===targetDb&&x.saved===saved&&x.steadyReference);
   rows.push({targetDb,saved,reference:{gatedMatches:ref.fullSpeakerGate.matches.length,misses:ref.fullSpeakerGate.misses,
    falseEventIds:ref.falseEventIds,rawMatches:ref.raw.matches.length},scenarios:output.filter(x=>x.targetDb===targetDb&&x.saved===saved&&!x.steadyReference)
-   .map(x=>({pcmOffsetMs:x.pcmOffsetMs,setterDelayMs:x.setterDelayMs,gatedMatches:x.fullSpeakerGate.matches.length,
-    misses:x.fullSpeakerGate.misses,falseEventIds:x.falseEventIds,rawMatches:x.raw.matches.length,rawMisses:x.raw.misses}))});
+   .map(x=>({pcmOffsetMs:x.pcmOffsetMs,setterDelayMs:x.setterDelayMs,
+    raw:{matched:x.raw.matches.map(m=>[m.id,Number(m.delayMs.toFixed(1))]),misses:x.raw.misses},
+    gate:{matched:x.fullSpeakerGate.matches.map(m=>[m.id,Number(m.delayMs.toFixed(1))]),misses:x.fullSpeakerGate.misses,
+      falseEventIds:x.falseEventIds}}))});
  }
  console.log(JSON.stringify({study:'exact inline pitchplease-voice.html module; repo PitchPlease JS/WASM/piano.bin; Fuchs SF2 16th notes; no production edits',
   initialization:'production default 3, saved value applied by mock Swift only after HTML posts ready; separate immediate-setter same-saved-level reference',
