@@ -37,4 +37,7 @@ fast=[]
 for player in sorted(players):
     opts=[x for x in candidates if x["player"]==player and x["interval_ms"]<=93.75]
     if opts:fast.append(min(opts,key=lambda x:(abs(x["interval_ms"]-93.75),x["track"],x["first_s"])))
+out={"fast_by_annotation":fast,"selected_by_annotation":panel,"archive_md5":h.hexdigest(),"solo_tracks":tracks,"players":sorted(players),"repeat_candidates":len(candidates),"first_candidates":candidates[:60]}
+if os.environ.get("GUITARSET_PANEL_JSON"):
+    with open(os.environ["GUITARSET_PANEL_JSON"],"w") as f: json.dump(out,f,sort_keys=True)
 print(json.dumps({"fast_by_annotation":fast,"selected_by_annotation":panel,"archive_md5":h.hexdigest(),"solo_tracks":tracks,"players":sorted(players),"repeat_candidates":len(candidates),"first_candidates":candidates[:60]},sort_keys=True))

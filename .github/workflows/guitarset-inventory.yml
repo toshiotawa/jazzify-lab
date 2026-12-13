@@ -10,12 +10,24 @@ permissions:
 jobs:
   inspect:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 18
+    env:
+      GUITARSET_DIR: ${{ runner.temp }}/guitarset
+      GUITARSET_ANNOTATIONS: ${{ runner.temp }}/guitarset/annotations.zip
+      GUITARSET_PANEL_JSON: ${{ runner.temp }}/guitarset/panel.json
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch CC BY 4.0 original annotation archive
-        run: curl -fsSL --retry 2 --max-time 180 'https://zenodo.org/records/3371780/files/annotation.zip?download=1' -o "$RUNNER_TEMP/guitarset-annotations.zip"
-      - name: Identify same-string natural repeat candidates
-        env:
-          GUITARSET_ANNOTATIONS: ${{ runner.temp }}/guitarset-annotations.zip
-        run: python3 scripts/guitarset-natural-repeat-inventory.py
+      - name: Fetch CC BY 4.0 annotations and preselect before audio
+        run: |
+          mkdir -p "$GUITARSET_DIR"
+          curl -fsSL --retry 2 --max-time 180 'https://zenodo.org/records/3371780/files/annotation.zip?download=1' -o "$GUITARSET_ANNOTATIONS"
+          python3 scripts/guitarset-natural-repeat-inventory.py
+      - name: Fetch original public microphone recordings
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 2 --max-time 450 'https://zenodo.org/records/3371780/files/audio_mono-mic.zip?download=1' -o "$GUITARSET_DIR/audio_mono-mic.zip"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python3 scripts/guitarset-select-recordings.py
+      - name: Replay independent natural attacks through master model
+        run: node scripts/guitarset-natural-repeat-replay.mjs
