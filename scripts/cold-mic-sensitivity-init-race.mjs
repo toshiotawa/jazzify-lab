@@ -128,17 +128,22 @@ async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=
  const raw=score(false),gated=score(true);
  const pending=state.events.filter(e=>e.kind==='on'&&!gateAllows(e,peakAt(e.timeMs),saved)&&
   (e.verifiedAttackDb===null||e.verifiedAttackDb===undefined)&&!e.clearAttack);
- const shadowProofs=[];
+ const shadowProofs=[];const usedShadow=new Set();
  for(const p of pending){
   const proof=window.__shadowEvents.find(e=>e.kind==='on'&&e.midi===p.midi&&e.clearAttack===true&&
    Number.isFinite(e.verifiedAttackDb)&&e.verifiedAttackDb>=-62.6&&e.verifiedAttackDb<=0&&
-   e.hop-p.hop>=1&&e.hop-p.hop<=2&&gateAllows(e,peakAt(e.timeMs),saved));
+   e.hop-p.hop===1&&!usedShadow.has(e)&&gateAllows(e,peakAt(e.timeMs),saved));
   const off=state.events.some(e=>e.kind==='off'&&e.midi===p.midi&&e.hop>p.hop&&(!proof||e.hop<=proof.hop));
+  const priorRawOn=state.events.some(e=>e.kind==='on'&&e.midi===p.midi&&e.hop<p.hop&&
+   !state.events.some(o=>o.kind==='off'&&o.midi===p.midi&&o.hop>e.hop&&o.hop<p.hop));
+  const priorShadowOn=window.__shadowEvents.some(e=>e.kind==='on'&&e.midi===p.midi&&e.hop<p.hop&&
+   !window.__shadowEvents.some(o=>o.kind==='off'&&o.midi===p.midi&&o.hop>e.hop&&o.hop<p.hop));
   const priorOn=state.events.some(e=>e.kind==='on'&&e.midi===p.midi&&e.hop<p.hop&&
    !state.events.some(o=>o.kind==='off'&&o.midi===p.midi&&o.hop>e.hop&&o.hop<p.hop)&&gateAllows(e,peakAt(e.timeMs),saved));
   const competingHighOn=state.events.some(e=>e.kind==='on'&&e.hop>p.hop&&(!proof||e.hop<=proof.hop));
   const competingShadow=window.__shadowEvents.some(e=>e.kind==='on'&&e.midi!==p.midi&&e.hop>p.hop&&(!proof||e.hop<=proof.hop));
-  if(proof&&!off&&!priorOn&&!competingHighOn&&!competingShadow){
+  if(proof&&!off&&!priorRawOn&&!priorShadowOn&&!priorOn&&!competingHighOn&&!competingShadow){
+   usedShadow.add(proof);
    const label=labels.find(l=>l.note===p.midi&&proof.timeMs>=pcmOffset+l.arrival&&proof.timeMs<pcmOffset+Math.min(l.arrival+93.75,l.next??Infinity)&&!gated.matches.some(m=>m.id===l.id));
    shadowProofs.push({midi:p.midi,pendingHop:p.hop,proofHop:proof.hop,lagHops:proof.hop-p.hop,pendingTimeMs:p.timeMs,deliveryMs:proof.timeMs,
     pendingVerifiedAttackDb:p.verifiedAttackDb??null,pendingClearAttack:p.clearAttack,proofVerifiedAttackDb:proof.verifiedAttackDb,proofClearAttack:proof.clearAttack,
@@ -147,7 +152,7 @@ async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=
  }
  return {caseId,saved,pcmOffsetMs:pcmOffset,setterDelayMs:earlySetter?-1:setterDelay,targetDb,steadyReference:earlySetter,
   raw,fullSpeakerGate:gated,rawOnCount:state.events.filter(e=>e.kind==='on').length,
-  falseEventIds:gated.extras.map(e=>'on-'+e.midi+'@'+e.timeMs),deniedUnverifiedActive:pending.filter(p=>!state.events.some(e=>e.kind==='off'&&e.midi===p.midi&&e.hop>p.hop)).length,timeline:state.events,shadowEvents:window.__shadowEvents,
+  falseEventIds:gated.extras.map(e=>'on-'+e.midi+'@'+e.timeMs),deniedUnverifiedActive:pending.length,timeline:state.events,shadowEvents:window.__shadowEvents,
   shadowProofs};
 }
 try{
