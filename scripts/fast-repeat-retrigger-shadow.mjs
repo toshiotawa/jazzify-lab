@@ -222,24 +222,24 @@ function addCase(results, id, pcm, labels, role, tags={}) {
 }
 const results=[];
 for(const sample of nsynth) {
-  const entry=audio[sample.id], repeated=repeatClip(entry,8,1);
+  const entry=sample, repeated=repeatClip(entry,8,1);
   for(const gain of [.02,.01]) {
     const pcm=Float32Array.from(repeated.out,x=>x*gain);
     addCase(results,`synthetic-repeat:${sample.id}:gain-${gain}`,pcm,repeated.labels,"synthetic-spliced-player-repeat",
-      {instrument:sample.instrument,midi:sample.midi,velocity:sample.velocity,gain,intervalMs:93.75,edited:true,license:sample.license});
+      {instrument:sample.item.instrument,midi:sample.item.midi,velocity:sample.item.velocity,gain,intervalMs:93.75,edited:true,license:sample.item.license});
   }
   const sustained=sustainClip(entry,.02,false);
   addCase(results,`sustain:${sample.id}`,Float32Array.from(sustained.out),sustained.labels,"continuous-single-note-control",
-    {instrument:sample.instrument,synthetic:false,gain:.02});
+    {instrument:sample.item.instrument,synthetic:false,gain:.02});
   const trem=sustainClip(entry,.02,true);
   addCase(results,`deep-am:${sample.id}`,Float32Array.from(trem.out),trem.labels,"synthetic-deep-am-no-retrigger-control",
-    {instrument:sample.instrument,modulationPeriodMs:93.75,amEnvelope:'(1-0.9*cos(2πt/93.75ms))/1.9',depth:.9,synthetic:true,gain:.02});
+    {instrument:sample.item.instrument,modulationPeriodMs:93.75,amEnvelope:'(1-0.9*cos(2πt/93.75ms))/1.9',depth:.9,synthetic:true,gain:.02});
   const echo=echoClip(entry,.02);
   addCase(results,`single-onset-echo:${sample.id}`,echo.out,echo.labels,"no-player-echo-control",
-    {instrument:sample.instrument,echoDelayMs:93.75,echoGain:.5,synthetic:true});
+    {instrument:sample.item.instrument,echoDelayMs:93.75,echoGain:.5,synthetic:true});
   const backing=repeatClip(entry,8,.02);
   addCase(results,`backing-only-repeat:${sample.id}`,backing.out,[],"no-player-same-pitch-accompaniment-control",
-    {instrument:sample.instrument,synthetic:true,intervalMs:93.75});
+    {instrument:sample.item.instrument,synthetic:true,intervalMs:93.75});
 }
 const alternating=padded(), altLabels=[];
 for(let k=0;k<8;k++) {
@@ -249,24 +249,24 @@ for(let k=0;k<8;k++) {
     nextMs:k<7?(PREFIX_SAMPLES+(k+1)*INTERVAL)/48:null});
 }
 addCase(results,"instrument-switch-spliced-real-attacks",alternating,altLabels,"synthetic-cross-instrument-attack-control",
-  {instruments:nsynth.map(x=>x.instrument),sameMidi:true,synthetic:true,intervalMs:93.75});
-const offaxis=repeatClip(audio[nsynth[0].id],8,.01);
+  {instruments:nsynth.map(x=>x.item.instrument),sameMidi:true,synthetic:true,intervalMs:93.75});
+const offaxis=repeatClip(nsynth[0],8,.01);
 addCase(results,"off-axis-lowpass-guitar-repeat",lowpass(offaxis.out,.5),offaxis.labels,"synthetic-off-axis-approximation",
-  {instrument:nsynth[0].instrument,lowpassHz:3500,attenuation:.5,synthetic:true});
+  {instrument:nsynth[0].item.instrument,lowpassHz:3500,attenuation:.5,synthetic:true});
 
 // Natural guitar controls, with #1153's frozen endpoint/legato labels. Unmatched slide
 // pitches remain ambiguous; they are reported, never automatically called false notes.
-addCase(results,"guitarset-legato",guitarStyleClip("legato",430,1065,[[72,495],[71,610],[69,700],[67,785],[66,870],[64,965]]).out,
+addCase(results,"guitar-style-legato",guitarStyleClip("legato",430,1065,[[72,495],[71,610],[69,700],[67,785],[66,870],[64,965]]).out,
   guitarSetClip("legato",430,1065,[[72,495],[71,610],[69,700],[67,785],[66,870],[64,965]]).labels,
   "natural-guitar-legato-control",{license:"CC BY 4.0",repeatLabels:"frozen #1153"});
 const slideUp=guitarSetClip("slide",7100,8080,[[66,7125],[75,7580]],true);
-addCase(results,"guitarset-slide-up",slideUp.out,slideUp.labels,"natural-guitar-slide-control",
+addCase(results,"guitar-style-slide-up",slideUp.out,slideUp.labels,"natural-guitar-slide-control",
   {license:"CC BY 4.0",slideCorridorMidi:[66,75],slide:true});
 const slideDown=guitarSetClip("slide",15300,16300,[[75,15370],[66,15830]],true);
 addCase(results,"guitarset-slide-down",slideDown.out,slideDown.labels,"natural-guitar-slide-control",
   {license:"CC BY 4.0",slideCorridorMidi:[66,75],slide:true});
 const vibrato=guitarSetClip("vibrato",0,980,[[64,120]]);
-addCase(results,"guitarset-vibrato",vibrato.out,vibrato.labels,"natural-guitar-vibrato-control",
+addCase(results,"guitar-style-vibrato",vibrato.out,vibrato.labels,"natural-guitar-vibrato-control",
   {license:"CC BY 4.0",vibrato:true});
 
 // Astra's explicit adversarial counterexample: one sustained harmonic tone with deep
