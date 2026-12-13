@@ -39,6 +39,7 @@ function buildClip(targetDb,noiseDb){
  for(let i=0;i<signal.length;i++){seed=seed*16807%2147483647;signal[i]+=ng*(seed/1073741823.5-1+.12*Math.sin(2*Math.PI*120*i/SR));}
  return signal;
 }
+function noiseClip(db,durationMs=1000){const n=Math.round(SR*durationMs/1000),out=new Float32Array(n),amp=10**(db/20);let seed=19471;for(let i=0;i<n;i++){seed=seed*16807%2147483647;out[i]=amp*(2*seed/2147483647-1);}return out;}
 function speakerThreshold(sensitivity,output=.7){
  const level=Math.max(1,Math.min(5,sensitivity)),base=-44+12*Math.max(0,Math.min(1,output));
  return base+(level<=3?(level-3)*-3:-10.8*(level-3)/2);
@@ -63,7 +64,7 @@ class FakeWS{
  deliver(samples){this.onmessage?.({data:samples.buffer.slice(samples.byteOffset,samples.byteOffset+samples.byteLength)});}
  close(){this.readyState=3;}
 }
-async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=false){
+async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=false,labels=labelNotes,caseId='piano-arpeggio'){
  const state={saved,events:[],now:0,ready:false};
  globalThis.__state=state;globalThis.__token='cold-init-test-token';globalThis.__acks=0;
  globalThis.location={href:pathToFileURL(htmlPath).href+'?channel=1&wsPort=8765&token='+globalThis.__token,
@@ -105,7 +106,7 @@ async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=
  function score(useGate){
   const pool=state.events.filter(e=>e.kind==='on'&&(!useGate||gateAllows(e,peakAt(e.timeMs),saved))).slice();
   const matches=[],misses=[];
-  for(const label of labelNotes){
+  for(const label of labels){
    const i=pool.findIndex(e=>e.midi===label.note&&e.timeMs>=pcmOffset+label.arrival&&
     e.timeMs<pcmOffset+Math.min(label.arrival+93.75,label.next??Infinity));
    if(i<0)misses.push(label.id);else{const e=pool.splice(i,1)[0];matches.push({id:label.id,note:e.midi,
@@ -127,10 +128,9 @@ async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=
    !state.events.some(o=>o.kind==='off'&&o.midi===p.midi&&o.hop>e.hop&&o.hop<p.hop)&&gateAllows(e,peakAt(e.timeMs),saved));
   const competingHighOn=state.events.some(e=>e.kind==='on'&&e.hop>p.hop&&(!proof||e.hop<=proof.hop));
   const competingShadow=window.__shadowEvents.some(e=>e.kind==='on'&&e.midi!==p.midi&&e.hop>p.hop&&(!proof||e.hop<=proof.hop));
-  if(proof&&!off&&!priorOn&&!competingHighOn&&!competingShadow)shadowProofs.push({midi:p.midi,pendingHop:p.hop,proofHop:proof.hop,
-   lagHops:proof.hop-p.hop,verifiedAttackDb:proof.verifiedAttackDb,clearAttack:proof.clearAttack});
+  if(proof&&!off&&!priorOn&&!competingHighOn&&!competingShadow){\n   const label=labels.find(l=>l.note===p.midi&&proof.timeMs>=pcmOffset+l.arrival&&proof.timeMs<pcmOffset+Math.min(l.arrival+93.75,l.next??Infinity)&&!gated.matches.some(m=>m.id===l.id));\n   shadowProofs.push({midi:p.midi,pendingHop:p.hop,proofHop:proof.hop,lagHops:proof.hop-p.hop,pendingTimeMs:p.timeMs,deliveryMs:proof.timeMs,\n    pendingVerifiedAttackDb:p.verifiedAttackDb??null,pendingClearAttack:p.clearAttack,proofVerifiedAttackDb:proof.verifiedAttackDb,proofClearAttack:proof.clearAttack,\n    actualSavedGatePass:gateAllows(proof,peakAt(proof.timeMs),saved),strictLabelHit:label?.id??null,strictLabelFalse:!label});\n  }
  }
- return {saved,pcmOffsetMs:pcmOffset,setterDelayMs:earlySetter?-1:setterDelay,targetDb,steadyReference:earlySetter,
+ return {caseId,saved,pcmOffsetMs:pcmOffset,setterDelayMs:earlySetter?-1:setterDelay,targetDb,steadyReference:earlySetter,
   raw,fullSpeakerGate:gated,rawOnCount:state.events.filter(e=>e.kind==='on').length,
   falseEventIds:gated.extras.map(e=>'on-'+e.midi+'@'+e.timeMs),deniedUnverifiedActive:pending.filter(p=>!state.events.some(e=>e.kind==='off'&&e.midi===p.midi&&e.hop>p.hop)).length,timeline:state.events,shadowEvents:window.__shadowEvents,
   shadowProofs};
@@ -139,9 +139,10 @@ try{
  const output=[];
  for(const targetDb of [-62,-55]){
   const clip=buildClip(targetDb,targetDb-8);
-  for(const saved of [4,5])output.push(await executeOne(saved,0,0,targetDb,clip,true));
+  for(const saved of [4,5])output.push(await executeOne(saved,0,0,targetDb,clip,true,labelNotes,'piano-arpeggio'));
  }
- const rows=output.map(x=>({saved:x.saved,targetDb:x.targetDb,rawOnCount:x.rawOnCount,
+ for(const saved of [4,5])output.push(await executeOne(saved,0,0,-62,noiseClip(-62),true,[],'noise-only'));
+ const rows=output.map(x=>({caseId:x.caseId,saved:x.saved,targetDb:x.targetDb,rawOnCount:x.rawOnCount,
   rawMatches:x.raw.matches.map(m=>[m.id,Number(m.delayMs.toFixed(1))]),rawMisses:x.raw.misses,
   gatedMatches:x.fullSpeakerGate.matches.map(m=>[m.id,Number(m.delayMs.toFixed(1))]),gatedMisses:x.fullSpeakerGate.misses,
   falseEventIds:x.falseEventIds,shadowOn:x.shadowEvents.filter(e=>e.kind==='on').map(e=>({midi:e.midi,hop:e.hop,
@@ -150,7 +151,7 @@ try{
  console.log(JSON.stringify({study:'exact inline pitchplease-voice.html module; repo PitchPlease JS/WASM/piano.bin; Fuchs SF2 16th notes; no production edits',
   shadow:'separate standard-3 onset tracker over the exact same high-sensitivity detector frame.probs; shadow-only, no production behavior change',
   timing:'one immediate-setter path per selected sensitivity to isolate high-sensitivity candidate and same-frame standard-3 shadow behavior',
-  sample:'pinned FuchsMoehrFeltPianoLite.sf2, MIDI 60,62,64,65,67,69,71,72, 93.75ms spacing; -62/-55 dBFS measured first-step RMS; deterministic seeded noise',
+  sample:'pinned FuchsMoehrFeltPianoLite.sf2, MIDI 60,62,64,65,67,69,71,72, 93.75ms spacing; -62/-55 dBFS measured first-step RMS; plus deterministic no-player noise control',
   gate:'VoiceInputAudioPolicy + VoiceSpeakerInputGate semantics replicated from master; saved sensitivity used for native gate in both arms; no-headphones route; phrase-volume default .7; simulated only',
   rows},null,2));
 }finally{try{unlinkSync(inlinePath);}catch{}}
