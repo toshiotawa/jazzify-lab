@@ -139,6 +139,27 @@ final class PitchInputEngine: @unchecked Sendable {
     nonisolated(unsafe) private var captureOutputMode: CaptureOutputMode = .pesto
     fileprivate var captureInputChannelIndex: Int = 0
     nonisolated(unsafe) private var externalChunkConsumer: ((UnsafePointer<Float>, Int) -> Void)?
+    #if DEBUG
+    /// Debug-only provenance, observed on inferenceQueue. Host-clock validity is
+    /// unknown: the conversion callback currently does not propagate mFlags.
+    struct DebugForwardChunk: Sendable {
+        let sequence: Int
+        let sourceStartSample: Int
+        let sourceEndSample: Int
+        let generationId: Int
+        let adjustedEndHostTime: UInt64
+        let hostClockValidityKnown: Bool
+    }
+    nonisolated(unsafe) private var debugForwardObserver: (@Sendable (DebugForwardChunk) -> Void)?
+
+    @MainActor
+    func setDebugForwardObserver(_ observer: (@Sendable (DebugForwardChunk) -> Void)?) {
+        captureConsumerLock.lock()
+        debugForwardObserver = observer
+        captureConsumerLock.unlock()
+    }
+    #endif
+
 
     /// 設定 UI 用モニタ（推論スレッドが更新、MainActor が 30Hz で読む）。
     private let monitorLock = NSLock()
@@ -538,6 +559,9 @@ final class PitchInputEngine: @unchecked Sendable {
         captureConsumerLock.lock()
         captureOutputMode = .pesto
         externalChunkConsumer = nil
+        #if DEBUG
+        debugForwardObserver = nil
+        #endif
         captureInputChannelIndex = 0
         captureConsumerLock.unlock()
     }
@@ -1316,12 +1340,25 @@ final class PitchInputEngine: @unchecked Sendable {
         captureConsumerLock.lock()
         let mode = captureOutputMode
         let forward = externalChunkConsumer
+        #if DEBUG
+        let debugObserver = debugForwardObserver
+        #endif
         captureConsumerLock.unlock()
 
         if mode == .pitchPleaseForward {
             let chunkSize = Self.chunkSize
             let slotBase = chunkPool + chunk.slot * chunkSize
             if let forward {
+                #if DEBUG
+                debugObserver?(DebugForwardChunk(
+                    sequence: chunk.sequence,
+                    sourceStartSample: chunk.sourceStartSample,
+                    sourceEndSample: chunk.sourceEndSample,
+                    generationId: chunk.generationId,
+                    adjustedEndHostTime: chunk.hostTime,
+                    hostClockValidityKnown: false
+                ))
+                #endif
                 forward(slotBase, chunkSize)
             }
             let rms = VoiceSpeakerInputGate.rmsFromFloatSamples(slotBase, count: chunkSize)

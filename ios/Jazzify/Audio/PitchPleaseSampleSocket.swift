@@ -1,6 +1,63 @@
 import Foundation
 import Network
 
+#if DEBUG
+/// Debug-only inference-queue metadata. "assembled" is NOT proof of WebSocket
+/// delivery, capture/render synchronization, or host-clock validity.
+struct DebugCapturePairTracker {
+    enum Evidence: Equatable {
+        case none
+        case waiting
+        case sampleContinuousHostUnverified
+        case invalid
+    }
+    private(set) var evidence: Evidence = .none
+    private var first: PitchInputEngine.DebugForwardChunk?
+    private var firstEpoch: UInt64 = 0
+    var canTimeAlign: Bool { false }
+
+    mutating func invalidate() {
+        first = nil
+        firstEpoch = 0
+        evidence = .invalid
+    }
+
+    mutating func observe(_ chunk: PitchInputEngine.DebugForwardChunk,
+                          captureEpoch: UInt64, batchOffset: Int) {
+        let length = chunk.sourceEndSample.subtractingReportingOverflow(chunk.sourceStartSample)
+        guard captureEpoch != 0, chunk.sequence >= 0, chunk.generationId >= 0,
+              chunk.sourceStartSample >= 0, !length.overflow, length.partialValue == 240,
+              chunk.adjustedEndHostTime > 0 else {
+            invalidate()
+            return
+        }
+        if batchOffset == 0 {
+            first = chunk
+            firstEpoch = captureEpoch
+            evidence = .waiting
+            return
+        }
+        guard batchOffset == 240, let previous = first else {
+            invalidate()
+            return
+        }
+        let next = previous.sequence.addingReportingOverflow(1)
+        guard !next.overflow, next.partialValue == chunk.sequence,
+              firstEpoch == captureEpoch, previous.generationId == chunk.generationId,
+              previous.sourceEndSample == chunk.sourceStartSample,
+              chunk.adjustedEndHostTime > previous.adjustedEndHostTime else {
+            invalidate()
+            return
+        }
+        first = nil
+        firstEpoch = 0
+        // The code path does not currently propagate timestamp validity flags.
+        // Even consecutive, nonzero ticks must never authorize timing alignment.
+        evidence = .sampleContinuousHostUnverified
+    }
+}
+#endif
+
 /// ループバック WebSocket で 48kHz Float32 PCM チャンクを PitchPlease ページへ送る。
 ///
 /// 5ms (240 samples) 入力を 2 チャンク分 (480 samples = 10ms / 100Hz) にまとめて送信し、
@@ -27,6 +84,15 @@ final class PitchPleaseSampleSocket: @unchecked Sendable {
     /// `send()` 呼び出し元（inferenceQueue）専有の 10ms 結合バッファ。
     private var batchBuffer = [Float](repeating: 0, count: batchSampleCount)
     private var batchOffset = 0
+    #if DEBUG
+    // Owned only by the same inferenceQueue as batchOffset; no new lock.
+    private(set) var debugCapturePair = DebugCapturePairTracker()
+
+    func debugObserveCapture(_ chunk: PitchInputEngine.DebugForwardChunk, captureEpoch: UInt64) {
+        debugCapturePair.observe(chunk, captureEpoch: captureEpoch, batchOffset: batchOffset)
+    }
+    #endif
+
 
     func start() async throws -> (port: UInt16, token: String) {
         await stop()
@@ -127,6 +193,9 @@ final class PitchPleaseSampleSocket: @unchecked Sendable {
         let isBackpressured = inFlightClientChunks >= Self.maxInFlightClientChunks
         lock.unlock()
         guard shouldSend else {
+            #if DEBUG
+            debugCapturePair.invalidate()
+            #endif
             batchOffset = 0
             return
         }
@@ -142,6 +211,9 @@ final class PitchPleaseSampleSocket: @unchecked Sendable {
 
         // WebView 側が詰まっているときは最新優先で破棄し、TCP/WS 受信キュー滞留を防ぐ。
         if isBackpressured {
+            #if DEBUG
+            debugCapturePair.invalidate()
+            #endif
             return
         }
 
