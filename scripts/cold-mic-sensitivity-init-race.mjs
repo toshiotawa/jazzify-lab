@@ -263,6 +263,7 @@ try{
  for(const paired of output.filter(x=>x.caseId.includes('-plus-dm7-g7-'))){
   let control;
   if(paired.caseId.includes('40ms-callback'))control=output.find(x=>x.saved===paired.saved&&x.caseId==='dm7-g7-only-40ms-callback');
+  else if(paired.caseId.includes('10.67ms'))control=output.find(x=>x.saved===paired.saved&&x.caseId==='nsynth-keyboard-dm7-g7-only-10.67ms');
   else {
    const parts=paired.caseId.match(/^(.+)-plus-dm7-g7-(-?\d+)-([0-9.]+)$/);if(!parts)continue;
    const bgmDb=parts[2],bgmOffset=parts[3];
