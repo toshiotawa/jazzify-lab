@@ -715,15 +715,42 @@ enum CoachingQuestionnaireAnswerValue: Encodable, Sendable {
     }
 }
 
+private func coachingQuizText(_ original: String, _ english: String?, locale: AppLocale) -> String {
+    guard locale == .en,
+          let translation = english?.trimmingCharacters(in: .whitespacesAndNewlines),
+          !translation.isEmpty else { return original }
+    return translation
+}
+
 struct CoachingQuizOptionDTO: Decodable, Sendable, Identifiable {
     let id: String
     let label: String
+    let labelEn: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id, label
+        case labelEn = "label_en"
+    }
+
+    func displayLabel(locale: AppLocale) -> String {
+        coachingQuizText(label, labelEn, locale: locale)
+    }
 }
 
 struct CoachingQuizQuestionDTO: Decodable, Sendable, Identifiable {
     let id: String
     let prompt: String
+    let promptEn: String?
     let options: [CoachingQuizOptionDTO]
+
+    enum CodingKeys: String, CodingKey {
+        case id, prompt, options
+        case promptEn = "prompt_en"
+    }
+
+    func displayPrompt(locale: AppLocale) -> String {
+        coachingQuizText(prompt, promptEn, locale: locale)
+    }
 }
 
 struct CoachingSlideDetailDTO: Decodable, Sendable {

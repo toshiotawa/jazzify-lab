@@ -957,7 +957,11 @@ struct CoachingSlidesView: View {
                     Text(locale == .ja ? "確認クイズ" : "Check Quiz")
                         .font(.headline)
                     Spacer()
-                    Text(locale == .ja ? "全 \(questions.count) 問" : "\(questions.count) questions")
+                    Text(
+                        locale == .ja
+                            ? "全 \(questions.count) 問"
+                            : (questions.count == 1 ? "1 question" : "\(questions.count) questions")
+                    )
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -965,7 +969,7 @@ struct CoachingSlidesView: View {
                 ForEach(Array(questions.enumerated()), id: \.element.id) { idx, question in
                     let feedback = quizResult?.results.first(where: { $0.questionId == question.id })
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Q\(idx + 1). \(question.prompt)")
+                        Text("Q\(idx + 1). \(question.displayPrompt(locale: locale))")
                             .font(.subheadline.bold())
                         ForEach(question.options) { option in
                             let isCorrectChoice = feedback?.correct == false && feedback?.correctOptionId == option.id
@@ -976,7 +980,7 @@ struct CoachingSlidesView: View {
                                 HStack(spacing: 8) {
                                     Image(systemName: answers[question.id] == option.id ? "largecircle.fill.circle" : "circle")
                                         .foregroundStyle(answers[question.id] == option.id ? .green : .secondary)
-                                    Text(option.label)
+                                    Text(option.displayLabel(locale: locale))
                                         .font(.subheadline)
                                         .foregroundStyle(.primary)
                                         .multilineTextAlignment(.leading)

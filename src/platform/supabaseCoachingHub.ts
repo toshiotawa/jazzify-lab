@@ -266,7 +266,8 @@ export interface CoachingSlideDetail {
   quiz_questions?: Array<{
     id: string;
     prompt: string;
-    options: Array<{ id: string; label: string }>;
+    prompt_en?: string | null;
+    options: Array<{ id: string; label: string; label_en?: string | null }>;
   }>;
   questionnaire_questions?: CoachingSlideQuestionnaireQuestion[];
   completed_embedded_task_ids?: string[];

@@ -1602,7 +1602,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                         )}
                       >
                         <legend className="text-sm font-semibold px-1 text-white">
-                          Q{qIndex + 1}. {question.prompt}
+                          Q{qIndex + 1}. {localized(question.prompt, question.prompt_en?.trim() ?? '')}
                         </legend>
                         <div className="space-y-2">
                           {question.options.map((option) => {
@@ -1629,7 +1629,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                                     setAnswers((prev) => ({ ...prev, [question.id]: option.id }));
                                   }}
                                 />
-                                <span>{option.label}</span>
+                                <span>{localized(option.label, option.label_en?.trim() ?? '')}</span>
                               </label>
                             );
                           })}
