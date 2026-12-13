@@ -175,7 +175,73 @@ final class DebugEchoABExperimentTests: XCTestCase {
         another.revalidate(fake)
         XCTAssertTrue(another.invalid)
         XCTAssertFalse(another.valid)
+        XCTAssertEqual(fake.calls, [true, false, true])
+        XCTAssertEqual(another.priorChangedPreference, false)
+        fake.builtInRoute = true
+        another.revalidate(fake) // even invalid trials retry safe cleanup
         XCTAssertEqual(fake.calls, [true, false, true, false])
+    }
+    func testOffFromTrueRestoresTrueOnEnd() {
+        let fake = FakeDebugEchoSession()
+        fake.preference = true; fake.enabled = true
+        let trial = DebugEchoABExperiment(arguments: ["--jazzify-echo-ab=off"])
+        trial.begin(fake, categoryOK: true)
+        trial.activated(fake, activationOK: true)
+        XCTAssertTrue(trial.valid)
+        trial.end(fake)
+        XCTAssertEqual(fake.calls, [false, true])
+        XCTAssertTrue(trial.ended)
+    }
+    func testDuplicateFlagNeverCallsSetter() {
+        let fake = FakeDebugEchoSession()
+        let trial = DebugEchoABExperiment(arguments: ["--jazzify-echo-ab=on", "--jazzify-echo-ab=off"])
+        trial.begin(fake, categoryOK: true)
+        trial.activated(fake, activationOK: true)
+        trial.end(fake)
+        XCTAssertTrue(fake.calls.isEmpty)
+    }
+    func testThrownSetterInvalidatesAndDoesNotClaimValid() {
+        let fake = FakeDebugEchoSession()
+        fake.throwsOnSet = true
+        let trial = DebugEchoABExperiment(arguments: ["--jazzify-echo-ab=on"])
+        trial.begin(fake, categoryOK: true)
+        trial.activated(fake, activationOK: true)
+        XCTAssertTrue(trial.invalid)
+        XCTAssertFalse(trial.valid)
+    }
+    func testRepeatedCategoryFailureInvalidates() {
+        let fake = FakeDebugEchoSession()
+        let trial = DebugEchoABExperiment(arguments: ["--jazzify-echo-ab=on"])
+        trial.begin(fake, categoryOK: true)
+        trial.activated(fake, activationOK: true)
+        trial.begin(fake, categoryOK: false)
+        XCTAssertTrue(trial.invalid)
+        XCTAssertFalse(trial.valid)
+        XCTAssertEqual(fake.calls, [true, false])
+    }
+    func testEndedOnOtherRouteDefersCleanupUntilSafe() {
+        let fake = FakeDebugEchoSession()
+        let trial = DebugEchoABExperiment(arguments: ["--jazzify-echo-ab=on"])
+        trial.begin(fake, categoryOK: true)
+        trial.activated(fake, activationOK: true)
+        fake.builtInRoute = false
+        trial.end(fake)
+        XCTAssertEqual(fake.calls, [true])
+        XCTAssertEqual(trial.priorChangedPreference, false)
+        fake.builtInRoute = true
+        trial.revalidate(fake)
+        XCTAssertEqual(fake.calls, [true, false])
+    }
+    func testPreferenceDivergenceInvalidates() {
+        let fake = FakeDebugEchoSession()
+        let trial = DebugEchoABExperiment(arguments: ["--jazzify-echo-ab=on"])
+        trial.begin(fake, categoryOK: true)
+        trial.activated(fake, activationOK: true)
+        fake.preference = false
+        trial.revalidate(fake)
+        XCTAssertTrue(trial.invalid)
+        XCTAssertFalse(trial.valid)
+        XCTAssertEqual(fake.calls, [true])
     }
     func testFailedCleanupKeepsPriorForLaterRetry() {
         let fake = FakeDebugEchoSession()

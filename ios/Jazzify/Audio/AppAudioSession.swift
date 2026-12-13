@@ -228,7 +228,6 @@ final class AppAudioSession {
         lastAppliedIOBufferDuration = targetBuffer
         #if DEBUG && os(iOS) && !targetEnvironment(simulator) && !targetEnvironment(macCatalyst)
         let debugActivationOK = (try? session.setActive(true, options: [])) != nil
-        if recordingEnabled { debugEchoAB.activated(debugEchoSession, activationOK: debugActivationOK) }
         #else
         try? session.setActive(true, options: [])
         #endif
@@ -239,6 +238,10 @@ final class AppAudioSession {
                 try? session.setPreferredInputNumberOfChannels(min(maxChannels, 32))
             }
         }
+
+        #if DEBUG && os(iOS) && !targetEnvironment(simulator) && !targetEnvironment(macCatalyst)
+        if recordingEnabled { debugEchoAB.activated(debugEchoSession, activationOK: debugActivationOK) }
+        #endif
 
         let updatedSampleRate = session.sampleRate
         if updatedSampleRate > 0 {
@@ -410,6 +413,7 @@ final class DebugEchoABExperiment {
     private(set) var attempted = false
     private(set) var valid = false
     private(set) var invalid = false
+    private(set) var ended = false
     private(set) var priorChangedPreference: Bool?
     init(arguments: [String]) {
         let flags = arguments.filter { $0.hasPrefix("--jazzify-echo-ab=") }
@@ -419,7 +423,11 @@ final class DebugEchoABExperiment {
     }
     func begin(_ session: DebugEchoABSession, categoryOK: Bool) {
         guard let requested else { return }
-        if attempted { if invalid { restore(session) }; return }
+        if attempted {
+            if !categoryOK && !ended { invalidate(session, reason: "reconfigure-category-failed") }
+            else if invalid { restore(session) }
+            return
+        }
         attempted = true
         guard categoryOK, session.recordingDefault, session.available, session.builtInRoute else {
             invalid = true; print("JAZZIFY_ECHO_AB invalid unavailable/category/route"); return
@@ -436,46 +444,51 @@ final class DebugEchoABExperiment {
         }
     }
     func activated(_ session: DebugEchoABSession, activationOK: Bool) {
-        guard let requested, attempted, !invalid else { return }
+        guard let requested, attempted, !invalid, !ended else { return }
+        let enabled = session.enabled
         guard activationOK, session.recordingDefault, session.available,
-              session.builtInRoute, session.enabled == requested else {
+              session.builtInRoute, session.preference == requested, enabled == requested else {
             invalid = true; valid = false
             print("JAZZIFY_ECHO_AB invalid activation/route/enabled")
             restore(session)
             return
         }
         valid = true
-        print("JAZZIFY_ECHO_AB valid requested=\(requested) enabled=\(session.enabled)")
+        print("JAZZIFY_ECHO_AB valid requested=\(requested) enabled=\(enabled)")
     }
     func revalidate(_ session: DebugEchoABSession) {
-        guard let requested, valid, !invalid else { return }
+        if invalid || ended { restore(session) }
+        guard let requested, valid, !invalid, !ended else { return }
+        let enabled = session.enabled
         guard session.recordingDefault, session.available, session.builtInRoute,
-              session.enabled == requested else {
+              session.preference == requested, enabled == requested else {
             invalidate(session, reason: "route-or-enabled-changed"); return
         }
     }
     func invalidate(_ session: DebugEchoABSession, reason: String) {
-        guard requested != nil, attempted else { return }
+        guard requested != nil, attempted, !ended else { return }
         invalid = true; valid = false
         print("JAZZIFY_ECHO_AB invalid \(reason)")
         restore(session)
     }
     func end(_ session: DebugEchoABSession) {
         guard requested != nil, attempted else { return }
-        valid = false; invalid = true
+        valid = false; invalid = true; ended = true
+        if priorChangedPreference == nil { print("JAZZIFY_ECHO_AB cleanup no-owned-change") }
         print("JAZZIFY_ECHO_AB trial ended")
         restore(session)
     }
     func restore(_ session: DebugEchoABSession) {
         guard let requested, let previous = priorChangedPreference else { return }
+        // Do not trust preference readback or set on an unavailable/other route.
+        guard session.recordingDefault, session.available, session.builtInRoute else {
+            print("JAZZIFY_ECHO_AB cleanup pending unavailable-or-route"); return
+        }
         // Do not overwrite another owner's later change.
         guard session.preference == requested else {
             priorChangedPreference = nil
             print("JAZZIFY_ECHO_AB cleanup skipped preference-changed")
             return
-        }
-        guard session.recordingDefault, session.available else {
-            print("JAZZIFY_ECHO_AB cleanup pending unavailable"); return
         }
         do {
             try session.setPreference(previous)
