@@ -161,7 +161,7 @@ function sustainClip(sample,gain=1,modulate=false) {
   const out=padded(),src=sample.pcm,start=Math.min(src.length,sample.item.sourceOnsetSample);
   const length=Math.min(SR,src.length-start);
   for(let i=0;i<length && PREFIX_SAMPLES+i<N;i++) {
-    const env=modulate ? .1+.9*(.5+.5*Math.sin(2*Math.PI*7.5*i/SR)) : 1;
+    const env=modulate ? (1-.9*Math.cos(2*Math.PI*i/INTERVAL))/1.9 : 1;
     out[PREFIX_SAMPLES+i]=src[start+i]*gain*env;
   }
   return {out,labels:[{id:`initial-${sample.item.id}`,note:sample.item.midi,arrivalMs:PREFIX_SAMPLES/48,nextMs:null}]};
@@ -226,7 +226,7 @@ for(const sample of nsynth) {
     {instrument:sample.instrument,synthetic:false,gain:.02});
   const trem=sustainClip(entry,.02,true);
   addCase(results,`deep-am:${sample.id}`,Float32Array.from(trem.out),trem.labels,"synthetic-deep-am-no-retrigger-control",
-    {instrument:sample.instrument,modulationHz:7.5,depth:.9,synthetic:true,gain:.02});
+    {instrument:sample.instrument,modulationPeriodMs:93.75,amEnvelope:'(1-0.9*cos(2πt/93.75ms))/1.9',depth:.9,synthetic:true,gain:.02});
   const echo=echoClip(entry,.02);
   addCase(results,`single-onset-echo:${sample.id}`,echo.out,echo.labels,"no-player-echo-control",
     {instrument:sample.instrument,echoDelayMs:93.75,echoGain:.5,synthetic:true});
