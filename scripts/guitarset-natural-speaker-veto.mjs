@@ -273,11 +273,11 @@ let seed=81421;const noise=new Float32Array(N);for(let i=0;i<N;i++){seed=seed*16
 for(const path of ['nominal','asymmetric','colored']){
  const leak=leakPath(path),bg=Float32Array.from(noise,(v,i)=>v+leak[i]),fit=fitCalibration(bg,L,R),bgEv=detect(bg,null,true),bgVeto=vetoEcho(bgEv,fit,bg);
  for(const row of rows){const data=readFileSync(root+'/'+row.raw_name),clip=new Float32Array(data.length/4);for(let i=0;i<clip.length;i++)clip[i]=data.readFloatLE(i*4);
-  const first=850+(row.first_s-row.clip_start_s)*1000,second=850+(row.second_s-row.clip_start_s)*1000,next=row.next_s?850+(row.next_s-row.clip_start_s)*1000:null,note=Math.round(row.midi);
+  const first=Math.round(850+(row.first_s-row.clip_start_s)*1000),second=850+(row.second_s-row.clip_start_s)*1000,next=row.next_s?850+(row.next_s-row.clip_start_s)*1000:null,note=Math.round(row.midi);
   const labels=[{id:'first',note,arrivalMs:first,nextMs:second},{id:'second',note,arrivalMs:second,nextMs:next}];
   for(const gain of [.1,.02,.01]){const player=new Float32Array(N);for(let i=0;i<clip.length&&40800+i<N;i++)player[40800+i]=clip[i]*gain;
-   const dry=Float32Array.from(noise,(v,i)=>v+player[i]),pcm=Float32Array.from(bg,(v,i)=>v+player[i]),ev=detect(pcm,null,true),diff=fit.ok?Float32Array.from(pcm,(v,i)=>v-fit.pred[i]):null,veto=vetoEcho(ev,{...fit,diff},pcm);
-   console.log(JSON.stringify({path,track:row.track,player:row.player,group:row.group,gain,source_sha256:row.recording_sha256,firstMs:first,secondMs:second,fit:{ok:fit.ok,why:fit.why??null,mode:fit.mode??null,erle:fit.erle??null},dry:score(detect(dry,null,true),labels,true),bg:score(bgEv,labels,true),bgVeto:score(bgVeto,labels,true),baseline:score(ev,labels,true),veto:score(veto,labels,true),vetoed:veto.filter(x=>x.vetoed).map(x=>[x.note,x.deliveryMs])}));
+   const dry=Float32Array.from(noise,(v,i)=>v+player[i]),dryEv=detect(dry,null,true),pcm=Float32Array.from(bg,(v,i)=>v+player[i]),ev=detect(pcm,null,true),diff=fit.ok?Float32Array.from(pcm,(v,i)=>v-fit.pred[i]):null,veto=vetoEcho(ev,{...fit,diff},pcm);
+   console.log(JSON.stringify({path,track:row.track,player:row.player,group:row.group,gain,source_sha256:row.recording_sha256,firstMs:first,secondMs:second,fit:{ok:fit.ok,why:fit.why??null,mode:fit.mode??null,erle:fit.erle??null},dry:score(dryEv,labels,true),dryRaw:score(dryEv,labels,false),bg:score(bgEv,labels,true),bgRaw:score(bgEv,labels,false),raw:score(ev,labels,false),bgVeto:score(bgVeto,labels,true),baseline:score(ev,labels,true),veto:score(veto,labels,true),vetoed:veto.filter(x=>x.vetoed).map(x=>[x.note,x.deliveryMs])}));
   }
  }
 }
