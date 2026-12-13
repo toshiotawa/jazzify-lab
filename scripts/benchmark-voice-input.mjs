@@ -1,5 +1,5 @@
 // Reproduces the 160 BPM, 50-pattern synthetic piano benchmark.
-// Usage: node scripts/benchmark-voice-input.mjs [detector-bundle.js] [--gate] [--stress|--transfer|--holdout]
+// Usage: node scripts/benchmark-voice-input.mjs [detector-bundle.js] [--gate] [--diagnose-gate] [--stress|--transfer|--holdout]
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -11,6 +11,8 @@ const resources = resolve(root, 'ios/Jazzify/Resources');
 const engine = resolve(resources, 'pitchplease/engine');
 const args = process.argv.slice(2);
 const gate = args.includes('--gate');
+const diagnoseGate = args.includes('--diagnose-gate');
+if (diagnoseGate && !gate) throw new Error('--diagnose-gate requires --gate');
 const stress = args.includes('--stress');
 const transfer = args.includes('--transfer');
 const holdout = args.includes('--holdout');
@@ -203,12 +205,19 @@ function latencySummary(values) {
 
 const overall = { total: 0, ok: 0, extra: 0, withDetail: 0 };
 const gateOverall = { total: 0, ok: 0, extra: 0 };
+const gateDiagnosisOverall = { acceptedRegular: 0, acceptedClear: 0, missingOrInvalid: 0, belowRegular: 0, belowClear: 0 };
+function classifyGate(detail, clearAttack) {
+  if (!Number.isFinite(detail) || detail > 0) return 'missingOrInvalid';
+  if (detail < (clearAttack ? -62.6 : -51.6)) return clearAttack ? 'belowClear' : 'belowRegular';
+  return clearAttack ? 'acceptedClear' : 'acceptedRegular';
+}
 if (gate) console.log('Gate approximation: iOS speaker, sensitivity 3, output 0.7, held peak below threshold; not a real-device measurement.');
 console.log('Delivery latency: frame.emit minus expected onset in input-stream time; excludes device, capture, scheduling and inference wall-clock latency.');
 console.log(`Bundle: ${bundle}\nSynthetic piano samples; 160 BPM; sensitivity 3\nMatch window: -0.27 to +0.95 sixteenth notes (-25.3125 to +89.0625 ms), end exclusive\nRows: group parameters pattern matched withDetail extra [misses/extras]; withDetail counts matched onsets with a defined callback detail`);
 for (const [name, sets, cases, isHold, signals] of groups) {
   const summary = { total: 0, ok: 0, extra: 0, withDetail: 0 };
   const gateSummary = { total: 0, ok: 0, extra: 0 };
+  const gateDiagnosis = { acceptedRegular: 0, acceptedClear: 0, missingOrInvalid: 0, belowRegular: 0, belowClear: 0 };
   const latencies = [];
   const gatedLatencies = [];
   for (const params of cases) for (const [id, notes] of sets.entries()) {
@@ -227,7 +236,7 @@ for (const [name, sets, cases, isHold, signals] of groups) {
         api.fillLevelsFromPitchPleaseProbs(levels, frame.probs);
         api.stepPolyOnsetTracker(tracker, levels, thresholds, config,
           (midi, detail, clearAttack) => {
-            onsets.push([time, midi, detail, frame.emit]);
+            onsets.push([time, midi, detail, frame.emit, clearAttack]);
             if (gate && Number.isFinite(detail) && detail <= 0 && detail >= (clearAttack ? -62.6 : -51.6)) {
               gatedOnsets.push([time, midi, frame.emit]);
             }
@@ -240,7 +249,8 @@ for (const [name, sets, cases, isHold, signals] of groups) {
     for (const [k, midi] of notes.entries()) {
       const index = onsets.findIndex(([time, found]) => midi === found && time >= k - 0.27 && time < k + 0.95);
       if (index < 0) { details.push(`-${k}/${midi}`); continue; }
-      const [, , detail, emit] = onsets.splice(index, 1)[0];
+      const [, , detail, emit, clearAttack] = onsets.splice(index, 1)[0];
+      if (diagnoseGate) gateDiagnosis[classifyGate(detail, clearAttack)]++;
       if (Number.isFinite(emit)) latencies.push((emit - (0.5 + k * 0.09375)) * 1000);
       good++;
       if (detail !== undefined) withDetail++;
@@ -273,7 +283,12 @@ for (const [name, sets, cases, isHold, signals] of groups) {
     for (const key of Object.keys(gateOverall)) gateOverall[key] += gateSummary[key];
     console.log(`${name} gate summary: ${JSON.stringify(gateSummary)}`);
     console.log(`${name} gate delivery latency (ms, matched onsets): ${JSON.stringify(latencySummary(gatedLatencies))}`);
+    if (diagnoseGate) {
+      for (const key of Object.keys(gateDiagnosisOverall)) gateDiagnosisOverall[key] += gateDiagnosis[key];
+      console.log(`${name} gate diagnosis (raw matched events; independent matching): ${JSON.stringify(gateDiagnosis)}`);
+    }
   }
 }
 console.log(`overall: ${JSON.stringify(overall)}`);
 if (gate) console.log(`gate overall: ${JSON.stringify(gateOverall)}`);
+if (diagnoseGate) console.log(`gate diagnosis overall (raw matched events; independent matching): ${JSON.stringify(gateDiagnosisOverall)}`);
