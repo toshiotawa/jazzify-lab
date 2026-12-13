@@ -132,7 +132,7 @@ async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=
  }
  return {saved,pcmOffsetMs:pcmOffset,setterDelayMs:earlySetter?-1:setterDelay,targetDb,steadyReference:earlySetter,
   raw,fullSpeakerGate:gated,rawOnCount:state.events.filter(e=>e.kind==='on').length,
-  falseEventIds:gated.extras.map(e=>'on-'+e.midi+'@'+e.timeMs),timeline:state.events,shadowEvents:window.__shadowEvents,
+  falseEventIds:gated.extras.map(e=>'on-'+e.midi+'@'+e.timeMs),deniedUnverifiedActive:pending.filter(p=>!state.events.some(e=>e.kind==='off'&&e.midi===p.midi&&e.hop>p.hop)).length,timeline:state.events,shadowEvents:window.__shadowEvents,
   shadowProofs};
 }
 try{
@@ -146,8 +146,7 @@ try{
   gatedMatches:x.fullSpeakerGate.matches.map(m=>[m.id,Number(m.delayMs.toFixed(1))]),gatedMisses:x.fullSpeakerGate.misses,
   falseEventIds:x.falseEventIds,shadowOn:x.shadowEvents.filter(e=>e.kind==='on').map(e=>({midi:e.midi,hop:e.hop,
    verifiedAttackDb:e.verifiedAttackDb,clearAttack:e.clearAttack})),shadowProofs:x.shadowProofs,
-  deniedUnverifiedActive:x.timeline.filter(e=>e.kind==='on'&&!gateAllows(e,x.fullSpeakerGate.matches.find(m=>m.note===e.midi)?.verifiedAttackDb??-120,x.saved)&&
-   !Number.isFinite(e.verifiedAttackDb)&&!e.clearAttack).length}));
+  deniedUnverifiedActive:x.deniedUnverifiedActive}));
  console.log(JSON.stringify({study:'exact inline pitchplease-voice.html module; repo PitchPlease JS/WASM/piano.bin; Fuchs SF2 16th notes; no production edits',
   shadow:'separate standard-3 onset tracker over the exact same high-sensitivity detector frame.probs; shadow-only, no production behavior change',
   timing:'one immediate-setter path per selected sensitivity to isolate high-sensitivity candidate and same-frame standard-3 shadow behavior',
