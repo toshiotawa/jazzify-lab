@@ -153,7 +153,7 @@ function detect(pcm, reference=null, includePrefix=false) {
   return events;
 }
 function score(events, labels, gate) {
-  const remaining = events.filter((e) => !gate || e.normal).slice(),
+  const remaining = events.filter((e) => !gate || e.normal).slice().sort((a,b)=>a.deliveryMs-b.deliveryMs),
     matches = [],
     misses = [];
   for (const label of labels) {
@@ -285,16 +285,16 @@ function fitCalibration(pcm,L,R){
 }
 function rescueCalibrated(original,shadow,fit,actual){
  const used=new Set();
- if(!fit.ok)return original.map(e=>({...e,calibrated:false}));
+ if(!fit.ok)return original.map(e=>({...e,calibrated:false,calibratedWhy:'fit-'+fit.why,originalOnMs:e.deliveryMs}));
  return original.map(e=>{
   let why="originally-accepted",calibrated=false,proofMs=null;
   if(!e.normal){
-   if(e.deliveryMs<800)return {...e,calibrated:false,calibratedWhy:"calibration-prefix"};
+   if(e.deliveryMs<800)return {...e,calibrated:false,calibratedWhy:"calibration-prefix",originalOnMs:e.deliveryMs};
    why="no-corresponding-clear-proof";
    const proof=shadow.find(p=>!used.has(p)&&p.note===e.note&&p.deliveryMs>=800&&p.deliveryMs>=e.deliveryMs-20&&p.deliveryMs<=e.deliveryMs+20&&Math.max(e.deliveryMs,p.deliveryMs)<e.offMs&&Math.max(e.deliveryMs,p.deliveryMs)<p.offMs&&p.clear&&Number.isFinite(p.detail)&&p.detail>=-62.6&&p.detail<=0&&p.normal);
    if(proof){
     const end=Math.floor(Math.max(e.deliveryMs,proof.deliveryMs)*48), mic=projection(fit.diff,end,e.note);
-    for(let i=38400;i<Math.min(actual.length,end);i++)if(!Number.isFinite(actual[i])||Math.abs(actual[i])>=.98)return {...e,calibrated:false,calibratedWhy:'clipped-or-invalid'};
+    for(let i=38400;i<Math.min(actual.length,end);i++)if(!Number.isFinite(actual[i])||Math.abs(actual[i])>=.98)return {...e,calibrated:false,calibratedWhy:'clipped-or-invalid',originalOnMs:e.deliveryMs};
     let maxPred=-Infinity,maxVal=-Infinity,available=!!mic;
     for(let lag=0;lag<=1920;lag+=240){let q=projection(fit.pred,end-lag,e.note);if(!q){available=false;break}maxPred=Math.max(maxPred,q.p)}
     for(let endv=25920;endv<=38400;endv+=480){let q=projection(fit.diff,endv,e.note);if(q)maxVal=Math.max(maxVal,q.p)}
@@ -304,10 +304,11 @@ function rescueCalibrated(original,shadow,fit,actual){
     } else why="residual-evidence";
    }
   }
-  return {...e,normal:e.normal||calibrated,calibrated,proofMs,calibratedWhy:why,deliveryMs:calibrated?Math.max(e.deliveryMs,proofMs):e.deliveryMs};
+  return {...e,normal:e.normal||calibrated,calibrated,proofMs,originalOnMs:e.deliveryMs,calibratedWhy:why,deliveryMs:calibrated?Math.max(e.deliveryMs,proofMs):e.deliveryMs};
  });
 }
 
+const dryOracle=new Map();for(const clip of clips)for(const gain of [.02,.01])dryOracle.set(clip.id+':'+gain,score(detect(combine(null,clip.out,gain),null,true),clip.labels,true));
 for(const [name,[L,R]] of backs)for(const path of ["nominal","asymmetric","colored"]){
  const leak=trackPath(L,R,path),bg=combine(leak,null,0),fit=fitCalibration(bg,L,R);
  const baseBg=detect(bg,null,true),shadowBg=fit.ok?detect(fit.diff,null,true):[],calBg=rescueCalibrated(baseBg,shadowBg,fit,bg);
@@ -333,8 +334,8 @@ for(const [name,[L,R]] of backs)for(const path of ["nominal","asymmetric","color
   const base=detect(pcm,null,true),shadow=fit.ok?detect(residual,null,true):[], trial=rescueCalibrated(base,shadow,{...fit,diff:residual},pcm);
   const bgTrial=score(calBg,[],true).unmatched,bgBase=score(baseBg,[],true).unmatched;
   const coll=score(baseBg,clip.labels,true),rawColl=score(baseBg,clip.labels,false);
-  console.log(JSON.stringify({asset:name,path,clip:clip.id,gain,fit:{ok:fit.ok,why:fit.why??null,erle:fit.erle??null,taps:fit.taps??null,coeff:fit.coeff??null},baseline:score(base,clip.labels,true),trial:score(trial,clip.labels,true),
-    raw:score(base,clip.labels,false),rescued:trial.filter(e=>e.calibrated).map(e=>({note:e.note,deliveryMs:e.deliveryMs,proofMs:e.proofMs})),
+  console.log(JSON.stringify({asset:name,path,clip:clip.id,gain,dryOracle:dryOracle.get(clip.id+':'+gain),fit:{ok:fit.ok,why:fit.why??null,erle:fit.erle??null,taps:fit.taps??null,coeff:fit.coeff??null},baseline:score(base,clip.labels,true),trial:score(trial,clip.labels,true),
+    raw:score(base,clip.labels,false),rescued:trial.filter(e=>e.calibrated).map(e=>({note:e.note,deliveryMs:e.deliveryMs,proofMs:e.proofMs,originalOnMs:e.originalOnMs})),
     bgBase:bgBase.map(e=>[e.note,e.deliveryMs]),bgTrial:bgTrial.map(e=>[e.note,e.deliveryMs]),bgRescued:calBg.filter(e=>e.calibrated).map(e=>[e.note,e.deliveryMs]),
     contaminatedResult,bgCollisionIDs:coll.matches.map(m=>m.id),bgRawCollisionIDs:rawColl.matches.map(m=>m.id), stages:trial.reduce((m,e)=>(m[e.calibratedWhy]=(m[e.calibratedWhy]??0)+1,m),{}), failureModes
   }));
@@ -342,5 +343,11 @@ for(const [name,[L,R]] of backs)for(const path of ["nominal","asymmetric","color
 }
 
 
-const sameClip=clips[0],mono=Float32Array.from(sameClip.out,v=>v*.02),sameFit=fitCalibration(combine(mono,null,0),mono,mono);
-console.log(JSON.stringify({control:"identical-stereo-same-player",fit:{ok:sameFit.ok,why:sameFit.why??null}}));
+
+const sameClip=clips[0],[baseL,baseR]=backs[1][1],monoFit=fitCalibration(combine(trackPath(baseL,baseL,"nominal"),null,0),baseL,baseL);
+console.log(JSON.stringify({control:"non-silent-exact-mono",fit:{ok:monoFit.ok,why:monoFit.why??null}}));
+const sL=Float32Array.from(baseL,(v,i)=>v+(i>=38400?sameClip.out[i]*.02:0)), sR=Float32Array.from(baseR,(v,i)=>v+(i>=38400?sameClip.out[i]*.02:0));
+const sLeak=trackPath(sL,sR,"nominal"),sBg=combine(sLeak,null,0),sMix=combine(sLeak,sameClip.out,.02),sFit=fitCalibration(sBg,sL,sR);
+for(const [mode,pcm] of [["backing-only",sBg],["mixed-identical-player",sMix]]){const orig=detect(pcm,null,true), diff=sFit.ok?Float32Array.from(pcm,(v,i)=>v-sFit.pred[i]):null, sh=sFit.ok?detect(diff,null,true):[];
+ const result=rescueCalibrated(orig,sh,{...sFit,diff},pcm);console.log(JSON.stringify({control:"same-recorded-wave-plus-existing-backing",mode,fit:{ok:sFit.ok,why:sFit.why??null,erle:sFit.erle??null},baseline:score(orig,sameClip.labels,true),trial:score(result,sameClip.labels,true),rescued:result.filter(e=>e.calibrated).map(e=>[e.note,e.originalOnMs,e.deliveryMs])}));}
+
