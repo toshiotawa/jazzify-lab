@@ -187,7 +187,7 @@ function compact(events,labels){return score(events,labels,true)}
 const hopSec=256/22050, validNoteOrAbsent=(v,m)=>Number.isInteger(v)&&(v===-1||v===m);
 function allowsAdjacent(p,q) {
  if(!p||!q||!p.valid||!q.valid||p.midi!==q.midi)return false;
- if(Math.abs(q.t-p.t-hopSec)>1e-8)return false;
+ if(!Number.isFinite(p.t)||!Number.isFinite(q.t)||Math.abs(q.t-p.t-hopSec)>1e-8)return false;
  if(!Number.isFinite(p.currentHopDb)||p.currentHopDb>0||!Number.isFinite(q.currentHopDb)||q.currentHopDb>0)return false;
  const db=Math.min(p.currentHopDb,q.currentHopDb);
  return db>=-62.6;
@@ -200,6 +200,8 @@ assert.equal(allowsAdjacent({valid:true,midi:60,t:1,currentHopDb:NaN},{valid:tru
 assert.equal(allowsAdjacent({valid:true,midi:60,t:1,currentHopDb:-60},{valid:false,midi:60,t:1+hopSec,currentHopDb:-61}),false);
 assert.equal(allowsAdjacent(null,{valid:true,midi:60,t:1+hopSec,currentHopDb:-61}),false);
 assert.equal(allowsAdjacent({valid:true,midi:60,t:1,currentHopDb:1},{valid:true,midi:60,t:1+hopSec,currentHopDb:-61}),false);
+assert.equal(allowsAdjacent({valid:true,midi:60,t:NaN,currentHopDb:-60},{valid:true,midi:60,t:1+hopSec,currentHopDb:-61}),false);
+assert.equal(allowsAdjacent({valid:true,midi:60,currentHopDb:-60},{valid:true,midi:60,t:1+hopSec,currentHopDb:-61}),false);
 function replay(pcm,engine,enableShadow,drop) {
  const d=engine.createEnhancedPitchPleaseDetector(parsed,{wasmModule,createResampler,initialSensitivity:3});
  const tr=engine.createPolyOnsetTracker(),{thresholds,config}=engine.scalePolyOnsetForSensitivity(3);
@@ -236,8 +238,8 @@ function replay(pcm,engine,enableShadow,drop) {
       const m=candidates[0],level=levels[m];
       const valid=beforeConfirm[m]===0&&beforeEmitted[m]!==1&&tr.confirmFrames[m]===1&&tr.emitted[m]!==1&&
         tr.harmonicCandidate[m]===0&&beforeTail[m]===0&&tr.releaseTail[m]===0&&
-        !emitted.some(e=>e.note===m)&&!off.includes(m)&&level>=.80&&level<config.strongLevel&&
-        f.attackMidi===m&&f.clearAttackMidi===m&&f.dominantMidi===m&&f.repeatMidi===-1&&f.repeatBlocked===false&&
+        emitted.length===0&&!off.includes(m)&&level>=.80&&level<config.strongLevel&&
+        f.attackMidi===m&&f.clearAttackMidi===m&&f.dominantMidi===m&&validNoteOrAbsent(f.repeatMidi,m)&&f.repeatBlocked===false&&
         Number.isFinite(f.currentHopDb)&&f.currentHopDb<=0;
       if(valid)prev={valid:true,midi:m,t:f.t,currentHopDb:f.currentHopDb,level};
     }
