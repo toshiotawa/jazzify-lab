@@ -1072,6 +1072,9 @@ var stepPolyOnsetTracker = (tracker, levels, thresholds, config, onNoteOn, onNot
       if (!leadingAttack && competingHarmonic(midi, level, levels)) tracker.harmonicCandidate[midi] = 1;
       tracker.confirmFrames[midi] += 1;
       let required = level >= config.strongLevel ? config.fastConfirmFrames : config.slowConfirmFrames;
+      if (required < 2 && (evidence?.peakDb ?? 0) < -60 && (levels[midi - 1] >= thresholds.on && tracker.emitted[midi - 1] !== 1 || levels[midi + 1] >= thresholds.on && tracker.emitted[midi + 1] !== 1)) {
+        required = 2;
+      }
       const resolvedBass = attacked && dominant === midi + 12 && level >= 0.8 && level >= levels[midi + 12] + 0.25;
       if (tracker.harmonicCandidate[midi] === 1) required = Math.max(required, resolvedBass ? 2 : 4);
       if (dominant !== void 0 && !attacked && dominant !== midi) {
