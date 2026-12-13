@@ -16,7 +16,8 @@ import {
   parseWeights,
   createResampler,
 } from "../ios/Jazzify/Resources/pitchplease/engine/incport-wasm.js";
-import * as api from "../ios/Jazzify/Resources/pitchplease/engine/enhanced-detector.js";
+import * as realApi from "../ios/Jazzify/Resources/pitchplease/engine/enhanced-detector.js";
+import * as api from "./speaker-shadow-instrumented-detector.mjs";
 const SR = 48000,
   PREFIX = 0.8,
   END = 2.25,
@@ -214,14 +215,14 @@ function subtract(ref, mic, cal, { dropAt = null, guard = false } = {}) {
     guardTriggerMs: trigger,
   };
 }
-function detect(pcm) {
-  const d = api.createEnhancedPitchPleaseDetector(parsed, {
+function detect(pcm, impl=api) {
+  const d = impl.createEnhancedPitchPleaseDetector(parsed, {
       wasmModule,
       createResampler,
       initialSensitivity: 3,
     }),
-    tr = api.createPolyOnsetTracker(),
-    { thresholds, config } = api.scalePolyOnsetForSensitivity(3),
+    tr = impl.createPolyOnsetTracker(),
+    { thresholds, config } = impl.scalePolyOnsetForSensitivity(3),
     lev = new Float32Array(128),
     events = [];
   let held = -120, until = 0, pending=null; const accepted=new Set(), shadowAccepted=new Set();
@@ -236,9 +237,9 @@ function detect(pcm) {
       if(db>held || now>=until) {held=db; until=now+180;}
     }
     for (const frame of d.push(block)) {
-      api.fillLevelsFromPitchPleaseProbs(lev, frame.probs);
+      impl.fillLevelsFromPitchPleaseProbs(lev, frame.probs);
       const prior=pending; pending=null; let frameOn=new Set(), frameOff=new Set();
-      api.stepPolyOnsetTracker(
+      impl.stepPolyOnsetTracker(
         tr,
         lev,
         thresholds,
@@ -262,10 +263,10 @@ function detect(pcm) {
       );
       // Shadow only: previous rejected on, exactly adjacent model frame.
       if(prior && tr.emitted[prior.note]===1 && !frameOff.has(prior.note) &&
-         !frameOn.has(prior.note) && !accepted.has(prior.note) && !shadowAccepted.has(prior.note) &&
+         frameOn.size===0 && !tr.emitted.some((v,n)=>v===1 && n!==prior.note) && !accepted.has(prior.note) && !shadowAccepted.has(prior.note) &&
          frame.attackMidi===prior.note && frame.dominantMidi===prior.note &&
          frame.clearAttackMidi===prior.note && !frame.repeatBlocked &&
-         Number.isFinite(frame.peakDb) && frame.peakDb<=0 && frame.peakDb>=-62.6 &&
+         Number.isFinite(frame.currentHopDb) && frame.currentHopDb<=0 && frame.currentHopDb>=-62.6 &&
          lev[prior.note]>=0.9 &&
          [...lev].filter(x=>x>=0.75).length===1 &&
          [...lev].filter(x=>x>=thresholds.on).length===1) {
@@ -273,7 +274,7 @@ function detect(pcm) {
           if(frame.emit*1000>=PREFIX*1000) events.push({
             note:prior.note,modelMs:frame.t*1000,deliveryMs:frame.emit*1000,
             normal:true,shadow:true,priorReject:prior.rejectReason,
-            previousDeliveryMs:prior.previousEmit*1000,peakDb:frame.peakDb
+            previousDeliveryMs:prior.previousEmit*1000,currentHopDb:frame.currentHopDb
           });
       }
     }
@@ -362,6 +363,13 @@ for(let i=0;i<N;i++){
 for(const [id,pcm] of [["noise",room],["click",impulse],["sustain",sustain],["vibrato",vibrato]]){
  const e=detect(pcm);console.log(JSON.stringify({control:id,base:e.filter(x=>x.normal&&!x.shadow),shadow:e.filter(x=>x.shadow)}));
 }
+// Instrumentation changes data collection only. Assert event-level baseline parity.
+for(const pcm of [fast.out,mixture(ref,zero)]) {
+ const strip=e=>e.filter(x=>!x.shadow).map(x=>[x.note,x.modelMs,x.deliveryMs,x.normal]);
+ if(JSON.stringify(strip(detect(pcm)))!==JSON.stringify(strip(detect(pcm,realApi))))
+   throw Error("instrumented detector changed baseline outputs");
+}
+console.log(JSON.stringify({parity:"baseline events match master on two PCM controls"}));
 for(const [path,params] of paths) {
  const back=detect(withRoom(params?mixture(ref,zero,params):zero));
  for(const gain of [1,.5,.35])for(const [kind,tgt] of kinds) {
