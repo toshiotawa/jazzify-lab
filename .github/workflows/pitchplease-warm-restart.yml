@@ -42,6 +42,12 @@ jobs:
           curl --fail --location --retry 3 --max-time 120 'https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/brass_acoustic_003/072-025.mp3' -o "$RUNNER_TEMP/replay/brass_acoustic_003-072-025.mp3"
           echo 'fc4d1da8f31a844a7948ed2b0ca35650c72457bf6e7e9ea687d6f2997c6ca415  '"$RUNNER_TEMP/replay/brass_acoustic_003-072-025.mp3" | sha256sum -c -
           ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/brass_acoustic_003-072-025.mp3" -t 2 -ar 48000 -ac 1 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/brass_acoustic_003-072-025.f32"
+      - name: Decode real Jazzify no-player controls
+        run: |
+          test "$(git hash-object 'public/Drums160Loop.mp3')" = 09fbff86dc1fcbad157c35221314b2039b7e3246
+          test "$(git hash-object 'public/Dm7-G7 Loop.mp3')" = 80762fbec49109b61af66ec708baab8ca69e30a5
+          ffmpeg -nostdin -v error -i 'public/Drums160Loop.mp3' -t 6 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/drums.f32"
+          ffmpeg -nostdin -v error -i 'public/Dm7-G7 Loop.mp3' -t 6 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/dm7g7.f32"
       - name: Replay exact HTML adapter across capture boundaries
         env:
           REPLAY_DIR: ${{ runner.temp }}/replay

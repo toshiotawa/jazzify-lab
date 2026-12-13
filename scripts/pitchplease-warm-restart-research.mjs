@@ -18,7 +18,7 @@ const raw=matched[1], stripped=raw.replace(/import\s*\{[\s\S]*?\}\s*from\s*'[^']
 if(stripped.includes("import "))throw Error("unexpected import");
 const bind={loadModel:async()=>model,resolveKernel:async()=>({wasm,impl:{parseWeights,createResampler}}),...api};
 const names=Object.keys(bind).join(",");
-async function createPage() {
+async function createPage(primed=false) {
  const state={events:[],now:0,held:-120,until:0,socket:null};
  class FakeSocket {
   static OPEN=1; readyState=1;
@@ -41,6 +41,7 @@ async function createPage() {
   for(let i=0;i<meter.length;i+=240){const chunk=meter.subarray(i,i+240);if(!chunk.length)continue;let p=0;for(const v of chunk)p+=v*v;const rms=Math.sqrt(p/chunk.length),db=rms>1e-12?20*Math.log10(rms):-120,now=clock-(meter.length-i-chunk.length)/48;if(db>state.held||now>=state.until){state.held=db;state.until=now+180}}
   const exact=Float32Array.from(audio);state.socket.onmessage({data:exact.buffer});
  };
+ if(primed){for(let i=0;i<9;i++)state.feed(new Float32Array(480),-90+(i+1)*10);state.events=[];state.held=-120;state.until=0;}
  return state;
 }
 const SAMPLE_DIR=process.env.REPLAY_DIR;
@@ -164,10 +165,10 @@ function play(page,samples,tail=new Float32Array(0),isWarm=false){
  }
  return page.events;
 }
-const freshCache=new Map();
-async function freshRun(key,pcm,pre){
- const id=key+":"+pre;if(freshCache.has(id))return freshCache.get(id);
- const p=await createPage(),events=play(p,sleepPrefix(pcm,pre));freshCache.set(id,events);return events;
+const freshCache=new Map(),primedCache=new Map();
+async function freshRun(key,pcm,pre,primed=false){
+ const cache=primed?primedCache:freshCache,id=key+":"+pre;if(cache.has(id))return cache.get(id);
+ const p=await createPage(primed),events=play(p,sleepPrefix(pcm,pre));cache.set(id,events);return events;
 }
 for(const prior of priorClips)for(const delay of [0,100])for(const pre of [0,20,40])for(const carry of [0,1]){
  const other=prior.labels[0].note===60?otherHigh:otherLow;
@@ -184,12 +185,33 @@ for(const prior of priorClips)for(const delay of [0,100])for(const pre of [0,20,
   const priorEvents=p.events.slice(),half=(carry&&pos+240<=old.length)?old.subarray(pos,pos+240):new Float32Array(0);
   const pcm=next?slice(next,gain):noInput;
   const fresh=await freshRun((next?.id??"silence")+":"+gain,pcm,pre);
+  const prime=await freshRun((next?.id??"silence")+":"+gain,pcm,pre,true);
   const warm=play(p,sleepPrefix(pcm,pre),half,true);
   const expected=next?.labels[0]?.note??null;
   const arrival=next?pre+(next.labels[0].arrivalMs-800):null;
   const nextArrival=next?.labels[1]?pre+(next.labels[1].arrivalMs-800):Infinity;
   const deadline=arrival===null?null:Math.min(arrival+93.75,nextArrival);
   const hit=ev=>hasStrictHit(ev,expected,arrival,deadline);
-  console.log(JSON.stringify({prior:prior.id,delay,pre,carry:half.length,kind,gain,priorFirstOnMs:firstOn,priorEvents,duplicateScenario:kind==="passage"&&prior.id==="legato",expected,arrival,deadline: Number.isFinite(deadline)?deadline:null,freshHit:next?hit(fresh):null,warmHit:next?hit(warm):null,fresh,warm}));
+  console.log(JSON.stringify({prior:prior.id,delay,pre,carry:half.length,kind,gain,priorFirstOnMs:firstOn,priorEvents,duplicateScenario:kind==="passage"&&prior.id==="legato",expected,arrival,deadline: Number.isFinite(deadline)?deadline:null,freshHit:next?hit(fresh):null,primedHit:next?hit(prime):null,warmHit:next?hit(warm):null,fresh,prime,warm}));
  }
+}
+
+/* Independent no-player controls: real Jazzify background at fixed positions,
+   synthetic leakage and deterministic low noise; no audio file is uploaded. */
+function backingMono(name,offsetMs){
+ const b=readFileSync(SAMPLE_DIR+"/"+name+".f32"),start=offsetMs*48,n=Math.min(48000,Math.floor(b.length/8)-start);
+ if(n<48000)throw Error("backing too short "+name+" "+offsetMs);
+ return Float32Array.from({length:n},(_,i)=>(b.readFloatLE((i+start)*8)+b.readFloatLE((i+start)*8+4))*.005);
+}
+let seed=81421;const ambient=new Float32Array(48000);
+for(let i=0;i<ambient.length;i++){seed=seed*16807%2147483647;ambient[i]=.00008*(seed/1073741823.5-1)}
+const sustain=Float32Array.from({length:48000},(_,i)=>.001*Math.cos(2*Math.PI*440*i/SR)+ambient[i]);
+const np=[["silence",new Float32Array(48000)],["noise",ambient],["sustained-440",sustain]];
+for(const name of ["drums","dm7g7"])for(const off of [500,3500]){
+ const signal=backingMono(name,off);for(let i=0;i<signal.length;i++)signal[i]+=ambient[i];
+ np.push([name+"-"+off,signal]);
+}
+for(const [id,pcm] of np){
+ const cold=await freshRun("control-"+id,pcm,0), prime=await freshRun("control-"+id,pcm,0,true);
+ console.log(JSON.stringify({control:id,warning:id==="sustained-440"?"not no-player, tone physically present":"no-player",cold,prime}));
 }
