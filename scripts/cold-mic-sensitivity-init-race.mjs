@@ -18,14 +18,17 @@ const shadowTracker = createPolyOnsetTracker();
 const shadowLevels = new Float32Array(128);
 const shadowOnset = scalePolyOnsetForSensitivity(3);`)
  .replace('for (const frame of frames) {',`for (const frame of frames) {
-        window.__shadowHop = (window.__shadowHop || 0) + 1;`)
+        window.__shadowHop = (window.__shadowHop || 0) + 1;
+        window.__frameT = frame.t;`)
  .replace(`stepPolyOnsetTracker(tracker, levels, onset.thresholds, onset.config,
           onNoteOn, onNoteOff, 0, frame);`,`stepPolyOnsetTracker(tracker, levels, onset.thresholds, onset.config,
           onNoteOn, onNoteOff, 0, frame);
         fillLevelsFromPitchPleaseProbs(shadowLevels, frame.probs);
         stepPolyOnsetTracker(shadowTracker, shadowLevels, shadowOnset.thresholds, shadowOnset.config,
-          (midi,verifiedAttackDb,clearAttack=false)=>window.__shadowEvents.push({kind:'on',midi,verifiedAttackDb,clearAttack,hop:window.__shadowHop,timeMs:window.__state.now}),
-          midi=>window.__shadowEvents.push({kind:'off',midi,hop:window.__shadowHop,timeMs:window.__state.now}),0,frame);`);
+          (midi,verifiedAttackDb,clearAttack=false)=>window.__shadowEvents.push({kind:'on',midi,verifiedAttackDb,clearAttack,hop:window.__shadowHop,timeMs:window.__state.now,frameT:window.__frameT,
+           attackMidi:frame.attackMidi,clearAttackMidi:frame.clearAttackMidi,dominantMidi:frame.dominantMidi,peakDb:frame.peakDb,repeatBlocked:frame.repeatBlocked,
+           strongKeys:shadowLevels.reduce((n,v)=>n+(v>=0.75?1:0),0)}),
+          midi=>window.__shadowEvents.push({kind:'off',midi,hop:window.__shadowHop,timeMs:window.__state.now,frameT:window.__frameT}),0,frame);`);
 writeFileSync(inlinePath,instrumentedModule);
 const bank=readFileSync(resolve(root,'ios/Jazzify/Resources/FuchsMoehrFeltPianoLite.sf2'));
 const SR=48000,BLOCK=480,HALF=240,STEP=4500,ACTIVE=7500,NOTES=[60,62,64,65,67,69,71,72];
@@ -89,7 +92,7 @@ async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=
  globalThis.window={__state:state,__shadowEvents:[],__shadowHop:0,webkit:{messageHandlers:{pitch:{postMessage(message){
   if(message.kind==='ready')state.ready=true;
   if(message.kind==='on'||message.kind==='off')state.events.push({kind:message.kind,midi:message.midi,
-   verifiedAttackDb:message.verifiedAttackDb,clearAttack:message.clearAttack??false,timeMs:state.now,hop:window.__shadowHop});
+   verifiedAttackDb:message.verifiedAttackDb,clearAttack:message.clearAttack??false,timeMs:state.now,hop:window.__shadowHop,frameT:window.__frameT});
   if(message.kind==='error')state.error=message.message;
  }}}}};
  globalThis.WebSocket=FakeWS;
@@ -135,10 +138,12 @@ async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=
  const raw=score(false),gated=score(true);
  const pending=state.events.filter(e=>e.kind==='on'&&!gateAllows(e,peakAt(e.timeMs),saved)&&
   (e.verifiedAttackDb===null||e.verifiedAttackDb===undefined)&&!e.clearAttack);
- const shadowProofs=[];const usedShadow=new Set();
+ const shadowProofs=[];const usedShadow=new Set(),usedLabels=new Set();
  for(const p of pending){
   const proof=window.__shadowEvents.find(e=>e.kind==='on'&&e.midi===p.midi&&e.clearAttack===true&&
    Number.isFinite(e.verifiedAttackDb)&&e.verifiedAttackDb>=-62.6&&e.verifiedAttackDb<=0&&
+   e.attackMidi===p.midi&&e.clearAttackMidi===p.midi&&e.dominantMidi===p.midi&&e.repeatBlocked===false&&e.strongKeys===1&&
+   Number.isFinite(e.frameT)&&Number.isFinite(p.frameT)&&Math.abs((e.frameT-p.frameT)-256/22050)<1e-6&&
    e.hop-p.hop===1&&!usedShadow.has(e)&&gateAllows(e,peakAt(e.timeMs),saved));
   const off=state.events.some(e=>e.kind==='off'&&e.midi===p.midi&&e.hop>p.hop&&(!proof||e.hop<=proof.hop));
   const priorRawOn=state.events.some(e=>e.kind==='on'&&e.midi===p.midi&&e.hop<p.hop&&
@@ -147,13 +152,14 @@ async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=
    !window.__shadowEvents.some(o=>o.kind==='off'&&o.midi===p.midi&&o.hop>e.hop&&o.hop<p.hop));
   const priorOn=state.events.some(e=>e.kind==='on'&&e.midi===p.midi&&e.hop<p.hop&&
    !state.events.some(o=>o.kind==='off'&&o.midi===p.midi&&o.hop>e.hop&&o.hop<p.hop)&&gateAllows(e,peakAt(e.timeMs),saved));
-  const competingHighOn=state.events.some(e=>e.kind==='on'&&e.hop>p.hop&&(!proof||e.hop<=proof.hop));
-  const competingShadow=window.__shadowEvents.some(e=>e.kind==='on'&&e.midi!==p.midi&&e.hop>p.hop&&(!proof||e.hop<=proof.hop));
+  const competingHighOn=state.events.some(e=>e.kind==='on'&&e.midi!==p.midi&&e.hop>=p.hop&&(!proof||e.hop<=proof.hop));
+  const competingShadow=window.__shadowEvents.some(e=>e.kind==='on'&&e.midi!==p.midi&&e.hop>=p.hop&&(!proof||e.hop<=proof.hop));
   if(proof&&!off&&!priorRawOn&&!priorShadowOn&&!priorOn&&!competingHighOn&&!competingShadow){
    usedShadow.add(proof);
-   const label=labels.find(l=>l.note===p.midi&&proof.timeMs>=pcmOffset+l.arrival&&proof.timeMs<pcmOffset+Math.min(l.arrival+93.75,l.next??Infinity)&&!gated.matches.some(m=>m.id===l.id));
-   shadowProofs.push({midi:p.midi,pendingHop:p.hop,proofHop:proof.hop,lagHops:proof.hop-p.hop,pendingTimeMs:p.timeMs,deliveryMs:proof.timeMs,
-    pendingVerifiedAttackDb:p.verifiedAttackDb??null,pendingClearAttack:p.clearAttack,proofVerifiedAttackDb:proof.verifiedAttackDb,proofClearAttack:proof.clearAttack,
+   if(label)usedLabels.add(label.id);
+   const label=labels.find(l=>l.note===p.midi&&proof.timeMs>=pcmOffset+l.arrival&&proof.timeMs<pcmOffset+Math.min(l.arrival+93.75,l.next??Infinity)&&!gated.matches.some(m=>m.id===l.id)&&!usedLabels.has(l.id));
+   shadowProofs.push({midi:p.midi,pendingHop:p.hop,proofHop:proof.hop,lagHops:proof.hop-p.hop,pendingTimeMs:p.timeMs,deliveryMs:proof.timeMs,pendingFrameT:p.frameT,proofFrameT:proof.frameT,
+    pendingVerifiedAttackDb:p.verifiedAttackDb??null,pendingClearAttack:p.clearAttack,proofVerifiedAttackDb:proof.verifiedAttackDb,proofClearAttack:proof.clearAttack,attackMidi:proof.attackMidi,clearAttackMidi:proof.clearAttackMidi,dominantMidi:proof.dominantMidi,peakDb:proof.peakDb,repeatBlocked:proof.repeatBlocked,strongKeys:proof.strongKeys,
     actualSavedGatePass:gateAllows(proof,peakAt(proof.timeMs),saved),strictLabelHit:label?.id??null,strictLabelFalse:!label});
   }
  }
