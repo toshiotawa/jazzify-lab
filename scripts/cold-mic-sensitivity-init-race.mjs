@@ -80,6 +80,11 @@ function nsynthPhrase(source,sourceMidi,notes,targetDb,step=STEP,activeSamples=3
  }
  return signal;
 }
+function mixBgmAndNoise(signal,bgmDb,bgmOffset=0,noiseDb=-70){
+ const out=new Float32Array(signal.length),gain=10**(bgmDb/20)/Math.max(1e-12,bgmRms),offset=Math.round(bgmOffset*SR);let seed=81421,ng=10**(noiseDb/20);
+ for(let i=0;i<out.length;i++){seed=seed*16807%2147483647;out[i]=signal[i]+bgmSamples[(i+offset)%bgmSamples.length]*gain+ng*(seed/2147483647*2-1);}
+ return out;
+}
 function noiseClip(db,durationMs=1000){const n=Math.round(SR*durationMs/1000),out=new Float32Array(n),amp=10**(db/20);let seed=19471;for(let i=0;i<n;i++){seed=seed*16807%2147483647;out[i]=amp*(2*seed/2147483647-1);}return out;}
 function speakerThreshold(sensitivity,output=.7){
  const level=Math.max(1,Math.min(5,sensitivity)),base=-44+12*Math.max(0,Math.min(1,output));
@@ -222,6 +227,17 @@ try{
   const paired=buildClip(-62,-70,{withNotes:true,bgmDb,bgmOffset});
   output.push(await executeOne(3,0,0,-62,paired,true,labelNotes,'piano-plus-dm7-g7-s3-'+bgmDb+'-'+bgmOffset));
  }
+ const keyboard=fetchNsynth('https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/keyboard_acoustic_000/060-025.mp3','1771ed444f27928910564b3d38ab345f5f9944f6a9ed42a35679d50c1f15a3');
+ const transferNotes=[72,65,71,64,69,62,67,60];
+ const transferLabels=transferNotes.map((note,k)=>({id:'keyboard-transfer-'+k,note,arrival:k*93.75,next:k<7?(k+1)*93.75:null}));
+ const keyboardPhrase=nsynthPhrase(keyboard,60,transferNotes,-62);
+ const keyboardMixed=mixBgmAndNoise(keyboardPhrase,-62,1.5,-70);
+ for(const saved of [4,5]){
+  output.push(await executeOne(saved,0,0,-62,keyboardPhrase,true,transferLabels,'nsynth-keyboard-descending-jumps'));
+  output.push(await executeOne(saved,0,0,-62,keyboardMixed,true,transferLabels,'nsynth-keyboard-plus-dm7-g7--62-1.5'));
+  output.push(await executeOne(saved,0,0,-62,keyboardPhrase,true,transferLabels,'nsynth-keyboard-40ms-callback',40));
+  output.push(await executeOne(saved,0,0,-62,keyboardMixed,true,transferLabels,'nsynth-keyboard-plus-dm7-g7-40ms-callback',40));
+ }
  const guitar=fetchNsynth('https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/guitar_acoustic_000/060-025.mp3','0568a11e4975f60e702379cd4f54533308c27241db22d31231bf0157ee1b47e2');
  const flute=fetchNsynth('https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/flute_acoustic_000/060-025.mp3','f1e7d4c796416e24fcadc2d5d0f52b07964255777cfec1749f01158df546d614');
  const repeatLabels=Array.from({length:8},(_,k)=>({id:'repeat-'+k,note:60,arrival:k*93.75,next:k<7?(k+1)*93.75:null}));
@@ -238,9 +254,9 @@ try{
    output.push(await executeOne(saved,0,0,-62,sustain,true,singleLabel,instrument+'-nsynth-sustain-tail'));
   }
  }
- for(const paired of output.filter(x=>x.caseId.startsWith('piano-plus-dm7-g7-'))){
-  const parts=paired.caseId.match(/^piano-plus-dm7-g7-(-?\d+)-([0-9.]+)$/);if(!parts)continue;
-  const bgmDb=parts[1],bgmOffset=parts[2];
+ for(const paired of output.filter(x=>x.caseId.includes('-plus-dm7-g7-'))){
+  const parts=paired.caseId.match(/^(.+)-plus-dm7-g7-(-?\d+)-([0-9.]+)$/);if(!parts)continue;
+  const bgmDb=parts[2],bgmOffset=parts[3];
   const control=output.find(x=>x.saved===paired.saved&&x.caseId==='jazzify-dm7-g7-only-'+bgmDb+'-'+bgmOffset);
   for(const proof of paired.shadowProofs){
    proof.sameMidiBgmOnlyGateEvent=control?.fullSpeakerGate.extras.some(e=>e.midi===proof.midi&&Math.abs(e.timeMs-proof.deliveryMs)<=93.75)??false;
@@ -256,7 +272,7 @@ try{
  console.log(JSON.stringify({study:'exact inline pitchplease-voice.html module; repo PitchPlease JS/WASM/piano.bin; Fuchs SF2 16th notes; no production edits',
   shadow:'separate standard-3 onset tracker over the exact same high-sensitivity detector frame.probs; shadow-only, no production behavior change',
   timing:'one immediate-setter path per selected sensitivity to isolate high-sensitivity candidate and same-frame standard-3 shadow behavior',
-  sample:'pinned FuchsMoehrFeltPianoLite.sf2 plus SHA-verified NSynth guitar/flute samples (synthetic splice/transposition where noted), MIDI 60,62,64,65,67,69,71,72, 93.75ms spacing; actual Jazzify public/Dm7-G7 Loop.mp3 (master blob 80762fbec49109b61af66ec708baab8ca69e30a5) decoded mono/48kHz and mixed at -62/-50/-42 dBFS RMS across 0/1.5/3s excerpts; deterministic no-player noise control',
+  sample:'pinned FuchsMoehrFeltPianoLite.sf2 plus SHA-verified NSynth keyboard/guitar/flute samples (synthetic splice/transposition where noted), MIDI 60,62,64,65,67,69,71,72, 93.75ms spacing; actual Jazzify public/Dm7-G7 Loop.mp3 (master blob 80762fbec49109b61af66ec708baab8ca69e30a5) decoded mono/48kHz and mixed at -62/-50/-42 dBFS RMS across 0/1.5/3s excerpts; deterministic no-player noise control',
   gate:'VoiceInputAudioPolicy + VoiceSpeakerInputGate semantics replicated from master; saved sensitivity used for native gate in both arms; no-headphones route; phrase-volume default .7; simulated only',
   rows},null,2));
 }finally{try{unlinkSync(inlinePath);}catch{}}
