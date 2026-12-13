@@ -1,6 +1,6 @@
 // Offline master-detector shadow only. No runtime/app code is changed.
 // Repeated NSynth clips are cut/spliced controls, not natural performance evidence.
-// GuitarSet legato/slide/vibrato are natural controls; repeated notes were not collected.
+// Guitar Style Dataset legato/slide/vibrato are natural controls; repeated notes were not collected.
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -24,8 +24,8 @@ const loadPcm = item => {
   return values;
 };
 const audio = Object.fromEntries(meta.sources.map(item => [item.id, {item, pcm: loadPcm(item)}]));
-const nsynth = meta.sources.filter(x => x.license === "NSynth CC BY 4.0");
-const guitarTake = name => audio["guitarset-" + name].pcm;
+const nsynth = meta.sources.filter(x => x.license === "NSynth CC BY 4.0").map(x => audio[x.id]);
+const guitarTake = name => audio["guitar-style-" + name].pcm;
 
 const resource = fileURLToPath(new URL("../ios/Jazzify/Resources/pitchplease/", import.meta.url));
 const modelBytes = readFileSync(resolve(resource, "models/piano.bin"));
@@ -76,7 +76,8 @@ function attackEvidence(pcm, endSample, midi) {
       dbRise(intermediate.P,valley.P)<3 || clampDb(post.P/post.E)<-14) return null;
   // Shared selected partial must be >=10% of the three-partial P at both ends,
   // and f0 plus that same harmonic must each rise >=3dB from valley to post.
-  if (dbRise(post.powers[0],valley.powers[0])<3) return null;
+  if (pre.powers[0]/pre.P < .10 || post.powers[0]/post.P < .10 ||
+      dbRise(pre.powers[0],valley.powers[0])<3 || dbRise(post.powers[0],valley.powers[0])<3) return null;
   const sharedHarmonic=[1,2].some(h =>
     pre.powers[h]/pre.P >= .10 && post.powers[h]/post.P >= .10 &&
     dbRise(post.powers[h],valley.powers[h]) >= 3);
@@ -85,9 +86,10 @@ function attackEvidence(pcm, endSample, midi) {
           postDb:clampDb(post.P), postConcentrationDb:clampDb(post.P/post.E)};
 }
 
-function gatePass(heldDb, verifiedAttackDb) {
+function gatePass(heldDb, verifiedAttackDb, clearAttack=false) {
+  const threshold=clearAttack ? -62.6 : -51.6;
   return heldDb >= -35.6 ||
-    (Number.isFinite(verifiedAttackDb) && verifiedAttackDb <= 0 && verifiedAttackDb >= -51.6);
+    (Number.isFinite(verifiedAttackDb) && verifiedAttackDb <= 0 && verifiedAttackDb >= threshold);
 }
 function runMasterShadow(pcm, caseId) {
   const detector=api.createEnhancedPitchPleaseDetector(parsed,{wasmModule,createResampler,initialSensitivity:3});
@@ -95,7 +97,7 @@ function runMasterShadow(pcm, caseId) {
   const {thresholds,config}=api.scalePolyOnsetForSensitivity(3);
   const levels=new Float32Array(128), master=[], shadow=[];
   const lastOnMs=new Float64Array(128).fill(-Infinity);
-  let held=-120, heldUntil=0, activeCount=0, silentSamples=0, serial=0;
+  let held=-120, heldUntil=0, activeCount=0, silentSamples=0, serial=0, shadowDisabledUntil=0;
   for (let i=0;i<pcm.length;i+=BLOCK) {
     const block=pcm.subarray(i,Math.min(i+BLOCK,pcm.length));
     for (let off=0;off<block.length;off+=240) {
@@ -109,7 +111,7 @@ function runMasterShadow(pcm, caseId) {
     else {
       let sq=0; for(const x of block) sq+=x*x;
       silentSamples=sq/Math.max(1,block.length)<6.31e-9?silentSamples+block.length:0;
-      if(silentSamples>19200) continue;
+      if(silentSamples>19200) { shadowDisabledUntil=Math.max(shadowDisabledUntil,i+block.length+Math.round(.060*SR)); continue; }
     }
     for(const frame of detector.push(block)) {
       api.fillLevelsFromPitchPleaseProbs(levels,frame.probs);
@@ -118,7 +120,7 @@ function runMasterShadow(pcm, caseId) {
         (note,detail,clear) => {
           currentOn.add(note); lastOnMs[note]=now; activeCount++;
           master.push({id:`master:${caseId}:${++serial}`,note,deliveryMs:now,modelMs:frame.t*1000,
-            normal:gatePass(held,detail),verifiedAttackDb:detail,clearAttack:!!clear,source:"master"});
+            normal:gatePass(held,detail,!!clear),verifiedAttackDb:detail,clearAttack:!!clear,source:"master"});
         },
         note => {currentOff.add(note);activeCount=Math.max(0,activeCount-1);},
         0,frame);
@@ -126,6 +128,7 @@ function runMasterShadow(pcm, caseId) {
       for(let note=21;note<=108;note++)if(levels[note]>=.75)strong.push(note);
       // Shadow additions only. No detector/tracker state or scoring/gate thresholds are changed.
       for(let note=21;note<=108;note++) {
+        if(i+block.length<shadowDisabledUntil) continue;
         if(tracker.emitted[note]!==1 || currentOn.has(note) || currentOff.has(note)) continue;
         if(levels[note]<Math.max(.75,thresholds.on) || strong.some(n=>n!==note) || frame.repeatBlocked) continue;
         if(now-lastOnMs[note]<70) continue;
@@ -177,11 +180,11 @@ function lowpass(input,gain=.5) {
   for(let i=0;i<input.length;i++){y+=a*(input[i]-y);out[i]=y*gain;}
   return out;
 }
-function guitarSetClip(name,startMs,endMs,notes,slide=false) {
+function guitarStyleClip(name,startMs,endMs,notes,slide=false) {
   const source=guitarTake(name), out=padded(), start=Math.round(startMs*48), end=Math.min(source.length,Math.round(endMs*48));
   const dest=PREFIX_SAMPLES, length=Math.max(0,Math.min(end-start,N-dest));
   if(length)out.set(source.subarray(start,start+length),dest);
-  const labels=notes.map(([note,ms],i)=>({id:`guitarset-${name}-${i}`,note,
+  const labels=notes.map(([note,ms],i)=>({id:`guitar-style-${name}-${i}`,note,
     arrivalMs:PREFIX*1000+(ms-startMs),nextMs:i+1<notes.length?PREFIX*1000+(notes[i+1][1]-startMs):null}));
   return {out,labels,slide};
 }
@@ -205,10 +208,14 @@ function addCase(results, id, pcm, labels, role, tags={}) {
   const rawShadow=match(all,labels,false), gatedShadow=match(all,labels,true);
   const shadowMatched=new Set(gatedShadow.matches.filter(m=>m.shadow).map(m=>m.eventId));
   const unlabelledShadow=shadow.filter(e=>!shadowMatched.has(e.id));
+  const baselineRawIds=new Set(rawBase.matches.map(m=>m.labelId));
+  const baselineGatedIds=new Set(gatedBase.matches.map(m=>m.labelId));
+  const labelOrder=new Map(labels.map((x,i)=>[x.id,i]));
+  const incrementalRawHits=rawShadow.matches.filter(m=>!baselineRawIds.has(m.labelId) && (labelOrder.get(m.labelId)??0)>0).length;
+  const incrementalGatedHits=gatedShadow.matches.filter(m=>!baselineGatedIds.has(m.labelId) && (labelOrder.get(m.labelId)??0)>0).length;
   const result={id,role,tags,labels,baseline:{raw:rawBase,gated:gatedBase},
     shadow:{raw:rawShadow,gated:gatedShadow,addedRaw:shadow.length,
-      addedGate:shadow.filter(e=>e.normal).length,
-      incrementalGatedHits:gatedShadow.matches.filter(m=>m.shadow).length,
+      addedGate:shadow.filter(e=>e.normal).length,incrementalRawHits,incrementalGatedHits,
       unlabelledShadowIds:unlabelledShadow.map(e=>({id:e.id,note:e.note,deliveryMs:e.deliveryMs,normal:e.normal,evidence:e.evidence}))},
     allMasterEvents:master,allShadowEvents:shadow};
   results.push(result);
@@ -249,7 +256,7 @@ addCase(results,"off-axis-lowpass-guitar-repeat",lowpass(offaxis.out,.5),offaxis
 
 // Natural guitar controls, with #1153's frozen endpoint/legato labels. Unmatched slide
 // pitches remain ambiguous; they are reported, never automatically called false notes.
-addCase(results,"guitarset-legato",guitarSetClip("legato",430,1065,[[72,495],[71,610],[69,700],[67,785],[66,870],[64,965]]).out,
+addCase(results,"guitarset-legato",guitarStyleClip("legato",430,1065,[[72,495],[71,610],[69,700],[67,785],[66,870],[64,965]]).out,
   guitarSetClip("legato",430,1065,[[72,495],[71,610],[69,700],[67,785],[66,870],[64,965]]).labels,
   "natural-guitar-legato-control",{license:"CC BY 4.0",repeatLabels:"frozen #1153"});
 const slideUp=guitarSetClip("slide",7100,8080,[[66,7125],[75,7580]],true);
@@ -280,6 +287,7 @@ const summary=results.map(r=>({
   baselineRawHit:r.baseline.raw.matches.length,baselineGateHit:r.baseline.gated.matches.length,
   shadowRawHit:r.shadow.raw.matches.length,shadowGateHit:r.shadow.gated.matches.length,
   addedRaw:r.shadow.addedRaw,addedGate:r.shadow.addedGate,
+  incrementalRawHits:r.shadow.incrementalRawHits,
   incrementalGatedHits:r.shadow.incrementalGatedHits,
   misses:r.shadow.gated.misses,
   allShadowIds:r.allShadowEvents.map(e=>({id:e.id,note:e.note,deliveryMs:e.deliveryMs,gate:e.normal,
@@ -304,6 +312,14 @@ const report={schemaVersion:1,offlineShadowOnly:true,model:"master PitchPlease e
     "No threshold sweep; source material and fixed prespec were chosen before model output."],
   sources:meta.sources,summary,results};
 writeFileSync(outputPath,JSON.stringify(report,null,2)+"\n");
+// Emit every per-case false/unmatched candidate ID in Actions logs, not only the artifact.
+for(const r of results) console.log(JSON.stringify({caseId:r.id,role:r.role,
+  baselineRawMatches:r.baseline.raw.matches,baselineGatedMatches:r.baseline.gated.matches,
+  shadowRawMatches:r.shadow.raw.matches,shadowGatedMatches:r.shadow.gated.matches,
+  incrementalRawHits:r.shadow.incrementalRawHits,incrementalGatedHits:r.shadow.incrementalGatedHits,
+  allShadowIds:r.allShadowEvents.map(e=>({id:e.id,note:e.note,deliveryMs:e.deliveryMs,gate:e.normal,
+    matchedRaw:r.shadow.raw.matches.some(m=>m.eventId===e.id),matchedGate:r.shadow.gated.matches.some(m=>m.eventId===e.id),
+    evidence:e.evidence}))}));
 console.log(JSON.stringify({outputPath,caseCount:results.length,
   totals:summary.reduce((a,x)=>({baselineGate:a.baselineGate+x.baselineGateHit,shadowGate:a.shadowGate+x.shadowGateHit,
     addedRaw:a.addedRaw+x.addedRaw,addedGate:a.addedGate+x.addedGate}),{baselineGate:0,shadowGate:0,addedRaw:0,addedGate:0}),
