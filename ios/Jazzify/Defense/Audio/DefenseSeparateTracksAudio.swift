@@ -79,6 +79,7 @@ final class DefenseSeparateTracksAudio: @unchecked Sendable {
             state.bgmGain = 0.5
             state.melodyGain = 0.5
             self.mixerState = state
+            self.applyVoiceInputPlaybackGains()
         }
     }
 
