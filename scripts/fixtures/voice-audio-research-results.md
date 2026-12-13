@@ -1,0 +1,26 @@
+# Offline audio-input research (2026-12-13)
+
+Research only. None of these scripts is routed into Jazzify. No production detection or speaker gate was changed. These tests do not represent iPhone/MacBook recordings, the full application, or measured hardware latency. Model/tracker replay below is based on the detector bundle at PR head `26faf7f60ba4c8d0733574736496d8823fd76f24`, sensitivity 3, mask 0, cold state, no gate, no padding beyond each crop. The score uses stream delivery time, not inferred model time. Expected pitches and approximate timing are independently annotated and never supplied to detectors.
+
+## Reproduction
+
+- `node scripts/voice-trajectory-signed-research.mjs --independent`
+- `node scripts/voice-trajectory-signed-research.mjs --signed --independent`
+- `node scripts/voice-partial-veto-research.mjs`
+- `node scripts/voice-audio-score-research.mjs --wav-dir /path/to/audio`
+- `node scripts/voice-audio-score-research.mjs --wav-dir /path/to/audio --bassoon`
+
+The frozen manifests identify source, credit, license, hashes, clip bounds and annotation uncertainty. Audio is not included. The guitar WAVs are CC BY 4.0; the bassoon source is GFDL 1.2 only. Bassoon's Ogg and decoding instructions are in its manifest; the script checks the recorded decoded WAV hash, while the original Ogg hash is provided for separate verification. Decoder/header variations can change the decoded WAV hash.
+
+Scoring matches one-to-one same pitches in [arrival −25 ms, arrival +150 ms), with the upper bound excluded. This is a matching window, **not** a 150 ms timing guarantee. The next-transition/departure metrics and timestamps are separate. An unmatched same-pitch event may be early, late or a duplicate; a score-non-target pitch can be a physically present overtone, and a glissando endpoint-only annotation is a test convention. The manual reference has ±15–35 ms uncertainty. Each clip is reset and cropped; the guitar legato last note has only 100 ms context.
+
+## Findings
+
+- Three short electric-guitar takes: PitchPlease raw tracker matched 6/6 annotated legato notes (4/5 before the next annotated arrival), both endpoints in each slide (3 and 4 score-non-target note-ons), and the vibrato note (2 score-non-target note-ons). Fractional trajectory probe matched 1/6 legato notes, 0/2 upward endpoints and 1/2 downward endpoints nominally, with out-of-window same-pitch events and a score-non-target low pitch; wide vibrato target was more than 500 ms late. Downward endpoint results near +150 ms are within annotation uncertainty. This is one guitarist, not a broad evaluation.
+- A separate studio bassoon recording: PitchPlease matched 8/8 on each of two slow scales, with 8 and 6 score-non-target note-ons plus one unmatched same-pitch event per clip. The signed trajectory mode matched 2/8 and 3/8, with unmatched same-pitch events; neither clip establishes 160 BPM or device behavior.
+- Synthetic independent controls: signed-drift plus a 60 ms fast-transition latch improves some 160 BPM sequences and suppresses slowly traversed intermediates, but introduces an extra semitone during an already-anchored ±90-cent, 3 Hz vibrato. A stricter adjacent-note condition removes that extra while losing previously correct fast notes. Initial ±60/±90-cent vibrato anchors and polyphonic input remain unsupported. Do not route this lane into the product.
+- A separate partial-persistence veto is a callback-only counterfactual; the tracker state is not modified. Although it can flag two guitar score-non-target low notes used while developing the heuristic, it would veto genuinely played lower MIDI 60 in two synthetic held-upper/soft-lower cases (19- and 24-semitone intervals). Reject the veto; do not classify the guitar clips as independent holdout for it.
+
+`results/*.jsonl` preserves exact per-event observations, synthetic inputs/expected events are in the scripts, and the two human-annotation manifests contain no WAV data. New validation should include disjoint real instruments, quiet/off-axis recording, mixtures and genuine interval changes, platform-specific playback conditions, and an independent final review.
+
+The veto script checks whether MIDI 60 appears between 625 and 1,000 ms for its synthetic lower-entry controls. This broad presence check is not the −25/+150 ms match-window or a timing-accuracy result.
