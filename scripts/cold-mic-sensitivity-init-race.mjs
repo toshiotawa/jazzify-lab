@@ -195,7 +195,7 @@ try{
  const output=[];
  for(const targetDb of [-62,-55]){
   const clip=buildClip(targetDb,targetDb-8);
-  for(const saved of [4,5])output.push(await executeOne(saved,0,0,targetDb,clip,true,labelNotes,'piano-arpeggio'));
+  for(const saved of [3,4,5])output.push(await executeOne(saved,0,0,targetDb,clip,true,labelNotes,'piano-arpeggio'));
  }
  for(const bgmDb of [-62,-50,-42]){
   for(const bgmOffset of [0,1.5,3]){
@@ -208,6 +208,29 @@ try{
   }
  }
  for(const saved of [4,5])output.push(await executeOne(saved,0,0,-62,noiseClip(-62),true,[],'noise-only'));
+ // Same BGM/offset/noise subset in full S3 mode for comparison with the S3-threshold shadow.
+ for(const [bgmDb,bgmOffset] of [[-62,1.5],[-42,1.5]]){
+  const control=buildClip(-62,-70,{withNotes:false,bgmDb,bgmOffset});
+  output.push(await executeOne(3,0,0,bgmDb,control,true,[],'jazzify-dm7-g7-only-s3-'+bgmDb+'-'+bgmOffset));
+  const paired=buildClip(-62,-70,{withNotes:true,bgmDb,bgmOffset});
+  output.push(await executeOne(3,0,0,-62,paired,true,labelNotes,'piano-plus-dm7-g7-s3-'+bgmDb+'-'+bgmOffset));
+ }
+ const guitar=fetchNsynth('https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/guitar_acoustic_000/060-025.mp3','0568a11e4975f60e702379cd4f54533308c27241db22d31231bf0157ee1b47e2');
+ const flute=fetchNsynth('https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/flute_acoustic_000/060-025.mp3','f1e7d4c796416e24fcadc2d5d0f52b07964255777cfec1749f01158df546d614');
+ const repeatLabels=Array.from({length:8},(_,k)=>({id:'repeat-'+k,note:60,arrival:k*93.75,next:k<7?(k+1)*93.75:null}));
+ const singleLabel=[{id:'sustain-0',note:60,arrival:0,next:null}];
+ for(const [instrument,source] of [['guitar',guitar],['flute',flute]]){
+  const phrase=nsynthPhrase(source,60,NOTES,-62);
+  const repeats=nsynthPhrase(source,60,Array(8).fill(60),-62,4500,3600);
+  const sourceRms=Math.sqrt(source.slice(0,Math.min(SR,source.length)).reduce((a,x)=>a+x*x,0)/Math.min(SR,source.length));
+  const n=Math.min(source.length,Math.round(SR*1.2)),sustain=new Float32Array(n+Math.round(SR*.35)),scale=10**(-62/20)/Math.max(1e-12,sourceRms);
+  for(let i=0;i<n;i++)sustain[i]=source[i]*scale;
+  for(const saved of [4,5]){
+   output.push(await executeOne(saved,0,0,-62,phrase,true,labelNotes,instrument+'-nsynth-phrase'));
+   output.push(await executeOne(saved,0,0,-62,repeats,true,repeatLabels,instrument+'-nsynth-same-pitch-repeat'));
+   output.push(await executeOne(saved,0,0,-62,sustain,true,singleLabel,instrument+'-nsynth-sustain-tail'));
+  }
+ }
  const rows=output.map(x=>({caseId:x.caseId,saved:x.saved,targetDb:x.targetDb,rawOnCount:x.rawOnCount,
   rawMatches:x.raw.matches.map(m=>[m.id,Number(m.delayMs.toFixed(1))]),rawMisses:x.raw.misses,
   gatedMatches:x.fullSpeakerGate.matches.map(m=>[m.id,Number(m.delayMs.toFixed(1))]),gatedMisses:x.fullSpeakerGate.misses,
@@ -217,7 +240,7 @@ try{
  console.log(JSON.stringify({study:'exact inline pitchplease-voice.html module; repo PitchPlease JS/WASM/piano.bin; Fuchs SF2 16th notes; no production edits',
   shadow:'separate standard-3 onset tracker over the exact same high-sensitivity detector frame.probs; shadow-only, no production behavior change',
   timing:'one immediate-setter path per selected sensitivity to isolate high-sensitivity candidate and same-frame standard-3 shadow behavior',
-  sample:'pinned FuchsMoehrFeltPianoLite.sf2, MIDI 60,62,64,65,67,69,71,72, 93.75ms spacing; actual Jazzify public/Dm7-G7 Loop.mp3 (master blob 80762fbec49109b61af66ec708baab8ca69e30a5) decoded mono/48kHz and mixed at -62/-50/-42 dBFS RMS across 0/1.5/3s excerpts; deterministic no-player noise control',
+  sample:'pinned FuchsMoehrFeltPianoLite.sf2 plus SHA-verified NSynth guitar/flute samples (synthetic splice/transposition where noted), MIDI 60,62,64,65,67,69,71,72, 93.75ms spacing; actual Jazzify public/Dm7-G7 Loop.mp3 (master blob 80762fbec49109b61af66ec708baab8ca69e30a5) decoded mono/48kHz and mixed at -62/-50/-42 dBFS RMS across 0/1.5/3s excerpts; deterministic no-player noise control',
   gate:'VoiceInputAudioPolicy + VoiceSpeakerInputGate semantics replicated from master; saved sensitivity used for native gate in both arms; no-headphones route; phrase-volume default .7; simulated only',
   rows},null,2));
 }finally{try{unlinkSync(inlinePath);}catch{}}
