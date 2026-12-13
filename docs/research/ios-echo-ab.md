@@ -1,0 +1,13 @@
+# Debug-only iPhone echo A/B (research, default off)
+  
+This is a research harness, NOT a release candidate and not an audio-quality improvement. Leave the branch unmerged. No flag means no echo preference setter. Release excludes this code. It does not record or upload audio.
+
+Requires macOS/Xcode with iOS 18.2+ SDK, a supported physical iPhone (Apple says certain 2024+ models), a compatible iOS release, built-in microphone and speaker. Headphones, USB and Bluetooth routes are not valid for this trial. Actual support is decided by the system, not by model year alone. Apple's setting can affect other recording sessions. Close other recordings first.
+
+1. Build and run the **Debug** Jazzify scheme on a physical device from this branch. In Xcode Edit Scheme → Run → Arguments Passed On Launch, add exactly one: `--jazzify-echo-ab=off` (baseline) or `--jazzify-echo-ab=on` (candidate). No flag, duplicate flags or any other value leaves the probe off. Never use both.
+2. Start directly at the intended phrase-defense audio-input test. The first microphone recording epoch consumes the one-shot trial. Do not visit microphone settings first. No route switching, headset connection, interruptions, backgrounding, or recording restart within a run.
+3. In Xcode's console check `JAZZIFY_ECHO_AB valid requested=false enabled=false` for baseline or `valid requested=true enabled=true` for candidate **and no later `invalid`**. If unavailable, route differs, setter/activation fails or enabled state differs, discard the run. Simulator cannot test this feature. Closing audio input prints cleanup status; if cleanup is pending, discard the trial and do not claim preference restored.
+4. Terminate the app, select the other flag, relaunch and repeat with the same backing, output volume, phone position, room, input instrument and soft 160 BPM sixteenths (93.75 ms). Include backing-only, same-pitch backing, low notes, wind-like legato and real slides; count correct notes, missed notes and extra events, and whether delivery precedes the next note. Alternate order and repeat; label timing and source-confounded same-pitch matches separately. Do not change detector sensitivity or slider between trials. Observe whether accompaniment remains audible.
+5. Note device model, OS, available/enabled state, route, trial order and results. The probe emits status only; **it does not capture, export, or upload microphone samples**. Do not report quality or ship based on simulator build alone.
+
+Experimental path tries to restore only a preference it changed and still owns, before leaving recording. A failed restore stays pending for a later safe configuration; a media-services reset invalidates the run and discards stale cleanup. Testers must check cleanup output.

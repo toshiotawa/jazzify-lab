@@ -43,6 +43,11 @@ final class AppAudioSession {
     /// この時刻まで routeChange 由来の自動再構成を抑制する（非同期配信の自己発火対策）。
     private var suppressAutomaticReconfigureUntil: CFTimeInterval = 0
 
+    #if DEBUG && os(iOS) && !targetEnvironment(simulator) && !targetEnvironment(macCatalyst)
+    private let debugEchoAB = DebugEchoABExperiment(arguments: ProcessInfo.processInfo.arguments)
+    private var debugEchoSession: DebugEchoABSystemSession { DebugEchoABSystemSession(AVAudioSession.sharedInstance()) }
+    #endif
+
     private init() {}
 
     /// アプリがバックグラウンドにあるときは `AVAudioSession.setActive(true)` / `AVAudioEngine.start()` が
@@ -112,6 +117,9 @@ final class AppAudioSession {
         recordingDisableWorkItem = nil
 
         if immediate {
+            #if DEBUG && os(iOS) && !targetEnvironment(simulator) && !targetEnvironment(macCatalyst)
+            debugEchoAB.end(debugEchoSession)
+            #endif
             recordingEnabled = false
             let didChange = configure(force: true)
             postReconfigureIfNeeded(didChange)
@@ -120,6 +128,9 @@ final class AppAudioSession {
 
         let work = DispatchWorkItem { [weak self] in
             guard let self else { return }
+            #if DEBUG && os(iOS) && !targetEnvironment(simulator) && !targetEnvironment(macCatalyst)
+            self.debugEchoAB.end(self.debugEchoSession)
+            #endif
             self.recordingEnabled = false
             let didChange = self.configure(force: true)
             self.postReconfigureIfNeeded(didChange)
@@ -197,7 +208,12 @@ final class AppAudioSession {
 
         suppressAutomaticReconfigure(for: Self.automaticReconfigureSuppression)
 
+        #if DEBUG && os(iOS) && !targetEnvironment(simulator) && !targetEnvironment(macCatalyst)
+        let debugCategoryOK = (try? session.setCategory(targetCategory, mode: .default, options: targetOptions)) != nil
+        if recordingEnabled { debugEchoAB.begin(debugEchoSession, categoryOK: debugCategoryOK) }
+        #else
         try? session.setCategory(targetCategory, mode: .default, options: targetOptions)
+        #endif
         if recordingEnabled {
             // PESTO の 48 kHz と揃え、カテゴリ切替後のレート変動による BGM 再構築を抑える。
             try? session.setPreferredSampleRate(Self.recordingPreferredSampleRate)
@@ -210,7 +226,12 @@ final class AppAudioSession {
         // 録画中のみ 40ms へ緩め、CPU 負荷下のアンダーラン（「ガガガ」）を抑える。
         try? session.setPreferredIOBufferDuration(targetBuffer)
         lastAppliedIOBufferDuration = targetBuffer
+        #if DEBUG && os(iOS) && !targetEnvironment(simulator) && !targetEnvironment(macCatalyst)
+        let debugActivationOK = (try? session.setActive(true, options: [])) != nil
+        if recordingEnabled { debugEchoAB.activated(debugEchoSession, activationOK: debugActivationOK) }
+        #else
         try? session.setActive(true, options: [])
+        #endif
 
         if recordingEnabled {
             let maxChannels = session.maximumInputNumberOfChannels
@@ -270,6 +291,9 @@ final class AppAudioSession {
             object: nil,
             queue: .main
         ) { [weak self] _ in
+            #if DEBUG && os(iOS) && !targetEnvironment(simulator) && !targetEnvironment(macCatalyst)
+            self?.debugEchoAB.mediaReset()
+            #endif
             self?.scheduleReconfigure()
         }
 
@@ -287,6 +311,9 @@ final class AppAudioSession {
             queue: .main
         ) { [weak self] _ in
             guard let self else { return }
+            #if DEBUG && os(iOS) && !targetEnvironment(simulator) && !targetEnvironment(macCatalyst)
+            self.debugEchoAB.invalidate(self.debugEchoSession, reason: "background")
+            #endif
             self.isBackgrounded = true
             self.reconfigureWorkItem?.cancel()
             self.reconfigureWorkItem = nil
@@ -307,6 +334,9 @@ final class AppAudioSession {
     }
 
     private func handleInterruption(_ notification: Notification) {
+        #if DEBUG && os(iOS) && !targetEnvironment(simulator) && !targetEnvironment(macCatalyst)
+        debugEchoAB.invalidate(debugEchoSession, reason: "interruption")
+        #endif
         guard let typeValue = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
               let type = AVAudioSession.InterruptionType(rawValue: typeValue) else {
             return
@@ -322,6 +352,9 @@ final class AppAudioSession {
     }
 
     private func handleRouteChange(_ notification: Notification) {
+        #if DEBUG && os(iOS) && !targetEnvironment(simulator) && !targetEnvironment(macCatalyst)
+        debugEchoAB.revalidate(debugEchoSession)
+        #endif
         guard let reasonValue = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
               let reason = AVAudioSession.RouteChangeReason(rawValue: reasonValue) else {
             scheduleReconfigure()
@@ -360,3 +393,129 @@ final class AppAudioSession {
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.reconfigureDelay, execute: work)
     }
 }
+
+
+#if DEBUG && os(iOS)
+/// Debug-only, one-recording-epoch probe. No microphone data is saved.
+protocol DebugEchoABSession {
+    var available: Bool { get }
+    var preference: Bool { get }
+    var enabled: Bool { get }
+    var builtInRoute: Bool { get }
+    var recordingDefault: Bool { get }
+    func setPreference(_ value: Bool) throws
+}
+final class DebugEchoABExperiment {
+    private let requested: Bool?
+    private(set) var attempted = false
+    private(set) var valid = false
+    private(set) var invalid = false
+    private(set) var priorChangedPreference: Bool?
+    init(arguments: [String]) {
+        let flags = arguments.filter { $0.hasPrefix("--jazzify-echo-ab=") }
+        if flags == ["--jazzify-echo-ab=on"] { requested = true }
+        else if flags == ["--jazzify-echo-ab=off"] { requested = false }
+        else { requested = nil }
+    }
+    func begin(_ session: DebugEchoABSession, categoryOK: Bool) {
+        guard let requested else { return }
+        if attempted { if invalid { restore(session) }; return }
+        attempted = true
+        guard categoryOK, session.recordingDefault, session.available, session.builtInRoute else {
+            invalid = true; print("JAZZIFY_ECHO_AB invalid unavailable/category/route"); return
+        }
+        let previous = session.preference
+        guard previous != requested else { return }
+        // Own only this change and retain the original value for cleanup.
+        priorChangedPreference = previous
+        do { try session.setPreference(requested) }
+        catch {
+            invalid = true
+            print("JAZZIFY_ECHO_AB invalid set-preference")
+            restore(session)
+        }
+    }
+    func activated(_ session: DebugEchoABSession, activationOK: Bool) {
+        guard let requested, attempted, !invalid else { return }
+        guard activationOK, session.recordingDefault, session.available,
+              session.builtInRoute, session.enabled == requested else {
+            invalid = true; valid = false
+            print("JAZZIFY_ECHO_AB invalid activation/route/enabled")
+            restore(session)
+            return
+        }
+        valid = true
+        print("JAZZIFY_ECHO_AB valid requested=\(requested) enabled=\(session.enabled)")
+    }
+    func revalidate(_ session: DebugEchoABSession) {
+        guard let requested, valid, !invalid else { return }
+        guard session.recordingDefault, session.available, session.builtInRoute,
+              session.enabled == requested else {
+            invalidate(session, reason: "route-or-enabled-changed"); return
+        }
+    }
+    func invalidate(_ session: DebugEchoABSession, reason: String) {
+        guard requested != nil, attempted else { return }
+        invalid = true; valid = false
+        print("JAZZIFY_ECHO_AB invalid \(reason)")
+        restore(session)
+    }
+    func end(_ session: DebugEchoABSession) {
+        guard requested != nil, attempted else { return }
+        valid = false; invalid = true
+        print("JAZZIFY_ECHO_AB trial ended")
+        restore(session)
+    }
+    func restore(_ session: DebugEchoABSession) {
+        guard let requested, let previous = priorChangedPreference else { return }
+        // Do not overwrite another owner's later change.
+        guard session.preference == requested else {
+            priorChangedPreference = nil
+            print("JAZZIFY_ECHO_AB cleanup skipped preference-changed")
+            return
+        }
+        guard session.recordingDefault, session.available else {
+            print("JAZZIFY_ECHO_AB cleanup pending unavailable"); return
+        }
+        do {
+            try session.setPreference(previous)
+            if session.preference == previous {
+                priorChangedPreference = nil
+                print("JAZZIFY_ECHO_AB cleanup restored")
+            } else { print("JAZZIFY_ECHO_AB cleanup pending readback") }
+        } catch { print("JAZZIFY_ECHO_AB cleanup pending error") }
+    }
+    func mediaReset() {
+        guard attempted else { return }
+        // The OS replaced the underlying session; never write the stale value.
+        invalid = true; valid = false; priorChangedPreference = nil
+        print("JAZZIFY_ECHO_AB invalid media-reset")
+    }
+}
+
+final class DebugEchoABSystemSession: DebugEchoABSession {
+    private let session: AVAudioSession
+    init(_ session: AVAudioSession) { self.session = session }
+    var available: Bool {
+        if #available(iOS 18.2, *) { return session.isEchoCancelledInputAvailable }
+        return false
+    }
+    var preference: Bool {
+        if #available(iOS 18.2, *) { return session.prefersEchoCancelledInput }
+        return false
+    }
+    var enabled: Bool {
+        if #available(iOS 18.2, *) { return session.isEchoCancelledInputEnabled }
+        return false
+    }
+    var builtInRoute: Bool {
+        let route = session.currentRoute
+        return route.inputs.count == 1 && route.outputs.count == 1
+            && route.inputs[0].portType == .builtInMic && route.outputs[0].portType == .builtInSpeaker
+    }
+    var recordingDefault: Bool { session.category == .playAndRecord && session.mode == .default }
+    func setPreference(_ value: Bool) throws {
+        if #available(iOS 18.2, *) { try session.setPrefersEchoCancelledInput(value) }
+    }
+}
+#endif
