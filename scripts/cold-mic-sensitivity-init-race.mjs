@@ -4,6 +4,7 @@
 // SF2 source is pinned in-repository; this is not a live iPhone recording.
 import {readFileSync,writeFileSync,unlinkSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {resolve,dirname} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
@@ -58,6 +59,25 @@ function buildClip(targetDb,noiseDb,{withNotes=true,bgmDb=null,bgmOffset=0}={}){
   for(let i=0;i<signal.length;i++)signal[i]+=bgmSamples[(i+offset)%bgmSamples.length]*gain;}
  let seed=81421;const ng=10**(noiseDb/20);
  for(let i=0;i<signal.length;i++){seed=seed*16807%2147483647;signal[i]+=ng*(seed/2147483647*2-1+.12*Math.sin(2*Math.PI*120*i/SR));}
+ return signal;
+}
+
+function fetchNsynth(url,expectedSha){
+ const bytes=execFileSync('curl',['-L','--fail','--silent','--show-error',url],{maxBuffer:32*1024*1024});
+ const sha=createHash('sha256').update(bytes).digest('hex');
+ if(sha!==expectedSha)throw Error('NSynth source checksum mismatch: '+sha);
+ const pcm=execFileSync('ffmpeg',['-v','error','-i','pipe:0','-f','f32le','-ac','1','-ar',String(SR),'pipe:1'],{input:bytes,maxBuffer:32*1024*1024});
+ return new Float32Array(pcm.buffer,pcm.byteOffset,pcm.byteLength/4);
+}
+function nsynthPhrase(source,sourceMidi,notes,targetDb,step=STEP,activeSamples=3600){
+ const signal=new Float32Array(Math.ceil((step*(notes.length-1)+activeSamples)/BLOCK)*BLOCK);
+ for(let k=0;k<notes.length;k++){
+  const midi=notes[k],ratio=2**((midi-sourceMidi)/12),len=Math.min(activeSamples,Math.floor((source.length-2)/ratio));
+  let energy=0;for(let i=0;i<len;i++){const pos=i*ratio,j=Math.floor(pos),frac=pos-j;const v=source[j]+frac*(source[j+1]-source[j]);energy+=v*v;}
+  const rms=Math.sqrt(energy/Math.max(1,len)),gain=10**(targetDb/20)/Math.max(1e-12,rms),start=k*step;
+  for(let i=0;i<len;i++){const pos=i*ratio,j=Math.floor(pos),frac=pos-j;let v=(source[j]+frac*(source[j+1]-source[j]))*gain;
+   if(i>len-480)v*=Math.max(0,(len-i)/480);signal[start+i]+=v;}
+ }
  return signal;
 }
 function noiseClip(db,durationMs=1000){const n=Math.round(SR*durationMs/1000),out=new Float32Array(n),amp=10**(db/20);let seed=19471;for(let i=0;i<n;i++){seed=seed*16807%2147483647;out[i]=amp*(2*seed/2147483647-1);}return out;}
