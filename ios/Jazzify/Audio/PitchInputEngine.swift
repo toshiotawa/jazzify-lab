@@ -139,6 +139,21 @@ final class PitchInputEngine: @unchecked Sendable {
     nonisolated(unsafe) private var captureOutputMode: CaptureOutputMode = .pesto
     fileprivate var captureInputChannelIndex: Int = 0
     nonisolated(unsafe) private var externalChunkConsumer: ((UnsafePointer<Float>, Int) -> Void)?
+    #if DEBUG
+    /// Only accessed synchronously on inferenceQueue while calling forward().
+    /// Converted mHostTime validity flags are not yet propagated.
+    struct DebugForwardChunk: Sendable {
+        let sequence: Int
+        let sourceStartSample: Int
+        let sourceEndSample: Int
+        let generationId: Int
+        let discontinuityCount: Int
+        let adjustedEndHostTime: UInt64
+        let hostClockValidityKnown: Bool
+    }
+    nonisolated(unsafe) private(set) var debugCurrentForwardChunk: DebugForwardChunk?
+    #endif
+
 
     /// 設定 UI 用モニタ（推論スレッドが更新、MainActor が 30Hz で読む）。
     private let monitorLock = NSLock()
@@ -1322,6 +1337,15 @@ final class PitchInputEngine: @unchecked Sendable {
             let chunkSize = Self.chunkSize
             let slotBase = chunkPool + chunk.slot * chunkSize
             if let forward {
+                #if DEBUG
+                debugCurrentForwardChunk = DebugForwardChunk(
+                    sequence: chunk.sequence, sourceStartSample: chunk.sourceStartSample,
+                    sourceEndSample: chunk.sourceEndSample, generationId: chunk.generationId,
+                    discontinuityCount: discontinuityCount, adjustedEndHostTime: chunk.hostTime,
+                    hostClockValidityKnown: false
+                )
+                defer { debugCurrentForwardChunk = nil }
+                #endif
                 forward(slotBase, chunkSize)
             }
             let rms = VoiceSpeakerInputGate.rmsFromFloatSamples(slotBase, count: chunkSize)

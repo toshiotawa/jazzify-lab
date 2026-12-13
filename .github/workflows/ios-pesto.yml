@@ -12,7 +12,7 @@ permissions:
 jobs:
   native-pesto:
     runs-on: macos-15
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Validate reproducible model generation
@@ -59,6 +59,18 @@ jobs:
             -only-testing:JazzifyTests/DefenseSeparateTracksTransportTests/testVoiceInputDuckingIsAppliedBeforeFirstRender \
             CODE_SIGNING_ALLOWED=NO SWIFT_VERSION=5 test 2>&1 | tee artifacts/xcodebuild-speaker-bleed.log
           grep -E 'Test Case .*testVoiceInputDuckingIsAppliedBeforeFirstRender.*passed' artifacts/xcodebuild-speaker-bleed.log
+      - name: Run capture provenance and exact 480-sample socket regression
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/Jazzify.xcodeproj -scheme Jazzify -configuration Debug \
+            -destination "platform=iOS Simulator,id=$PESTO_SIMULATOR" \
+            -resultBundlePath artifacts/CaptureProvenance.xcresult \
+            -parallel-testing-enabled NO \
+            -only-testing:JazzifyTests/PitchPleaseSampleSocketTests/testRejectsWrongTokenAndAcceptsBinaryPayload \
+            -only-testing:JazzifyTests/PitchPleaseSampleSocketTests/testDebugCapturePairFailsClosed \
+            CODE_SIGNING_ALLOWED=NO SWIFT_VERSION=5 test 2>&1 | tee artifacts/xcodebuild-capture-provenance.log
+          grep -E 'Test Case .*testRejectsWrongTokenAndAcceptsBinaryPayload.*passed' artifacts/xcodebuild-capture-provenance.log
+          grep -E 'Test Case .*testDebugCapturePairFailsClosed.*passed' artifacts/xcodebuild-capture-provenance.log
       - name: Restore canonical dependency lock
         if: always()
         run: ios/ensure-package-resolved.sh

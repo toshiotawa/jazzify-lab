@@ -302,6 +302,11 @@ final class PitchPleaseVoiceEngine: NSObject {
 
         do {
             try await PitchInputEngine.shared.startForwardingCapturedChunks(inputChannel: channel) { samples, count in
+                #if DEBUG
+                if let chunk = PitchInputEngine.shared.debugCurrentForwardChunk {
+                    socket.debugObserveCapture(chunk, captureEpoch: captureGen)
+                }
+                #endif
                 socket.send(samples: samples, count: count)
             }
             guard captureGen == captureGeneration, sessionGen == sessionGeneration else {
