@@ -1,5 +1,5 @@
 // Reproduces the 160 BPM, 50-pattern synthetic piano benchmark.
-// Usage: node scripts/benchmark-voice-input.mjs [detector-bundle.js] [--gate] [--diagnose-gate] [--gate-counterfactual] [--stress|--transfer|--holdout|--bleed]
+// Usage: node scripts/benchmark-voice-input.mjs [detector-bundle.js] [--gate] [--diagnose-gate] [--diagnose-model] [--gate-counterfactual] [--stress|--transfer|--holdout|--bleed]
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -12,6 +12,7 @@ const engine = resolve(resources, 'pitchplease/engine');
 const args = process.argv.slice(2);
 const gate = args.includes('--gate');
 const diagnoseGate = args.includes('--diagnose-gate');
+const diagnoseModel = args.includes('--diagnose-model');
 const counterfactualGate = args.includes('--gate-counterfactual');
 if (counterfactualGate && !gate) throw new Error('--gate-counterfactual requires --gate');
 if (diagnoseGate && !gate) throw new Error('--diagnose-gate requires --gate');
@@ -239,6 +240,7 @@ for (const [name, sets, cases, isHold, signals] of groups) {
   const gateDiagnosis = { acceptedRegular: 0, acceptedClear: 0, missingOrInvalid: 0, belowRegular: 0, belowClear: 0 };
   const latencies = [];
   const gatedLatencies = [];
+  const missedProb = { atLeast90:0, from75ToBelow90:0, from50ToBelow75:0, positiveBelow50:0, zeroOrNoFrames:0 };
   const alt = Object.fromEntries([0, 2, 4].map((margin) => [margin, {ok:0, extra:0, nearClear:0}]));
   for (const params of cases) for (const [id, notes] of sets.entries()) {
     const signal = signals ? signals[id] : transfer
@@ -250,9 +252,11 @@ for (const [name, sets, cases, isHold, signals] of groups) {
     const levels = new Float32Array(128);
     const onsets = [];
     const gatedOnsets = [];
+    const peakProbs = diagnoseModel ? new Float32Array(notes.length) : null;
     for (let i = 0; i < signal.length; i += 480) {
       for (const frame of detector.push(signal.subarray(i, i + 480))) {
         const time = (frame.t - 0.5) / 0.09375;
+        if (peakProbs) for (let k = 0; k < notes.length; k++) if (time >= k - 0.27 && time < k + 0.95) peakProbs[k] = Math.max(peakProbs[k], frame.probs[notes[k] - 21] ?? 0);
         api.fillLevelsFromPitchPleaseProbs(levels, frame.probs);
         api.stepPolyOnsetTracker(tracker, levels, thresholds, config,
           (midi, detail, clearAttack) => {
@@ -269,7 +273,7 @@ for (const [name, sets, cases, isHold, signals] of groups) {
     const details = [];
     for (const [k, midi] of notes.entries()) {
       const index = onsets.findIndex(([time, found]) => midi === found && time >= k - 0.27 && time < k + 0.95);
-      if (index < 0) { details.push(`-${k}/${midi}`); continue; }
+      if (index < 0) { if (peakProbs) { const p=peakProbs[k]; missedProb[p>=0.9?'atLeast90':p>=0.75?'from75ToBelow90':p>=0.5?'from50ToBelow75':p>0?'positiveBelow50':'zeroOrNoFrames']++; } details.push(`-${k}/${midi}`); continue; }
       const [, , detail, emit, clearAttack] = onsets.splice(index, 1)[0];
       if (diagnoseGate) gateDiagnosis[classifyGate(detail, clearAttack)]++;
       if (Number.isFinite(emit)) latencies.push((emit - (0.5 + k * 0.09375)) * 1000);
@@ -307,6 +311,7 @@ for (const [name, sets, cases, isHold, signals] of groups) {
   }
   for (const key of Object.keys(overall)) overall[key] += summary[key];
   console.log(`${name} summary: ${JSON.stringify(summary)}`);
+  if (diagnoseModel) console.log(`${name} raw misses: peak target-model probability within matching window, exclusive bins (not tracker diagnosis): ${JSON.stringify(missedProb)}`);
   console.log(`${name} delivery latency (ms, matched onsets): ${JSON.stringify(latencySummary(latencies))}`);
   if (gate) {
     for (const key of Object.keys(gateOverall)) gateOverall[key] += gateSummary[key];
