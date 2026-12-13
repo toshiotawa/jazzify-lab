@@ -70,7 +70,7 @@ function fetchNsynth(url,expectedSha){
  return new Float32Array(pcm.buffer,pcm.byteOffset,pcm.byteLength/4);
 }
 function nsynthPhrase(source,sourceMidi,notes,targetDb,step=STEP,activeSamples=3600){
- const signal=new Float32Array(Math.ceil((step*(notes.length-1)+activeSamples)/BLOCK)*BLOCK);
+ const signal=new Float32Array(Math.ceil((step*(notes.length-1)+activeSamples+Math.round(SR*.35))/BLOCK)*BLOCK);
  for(let k=0;k<notes.length;k++){
   const midi=notes[k],ratio=2**((midi-sourceMidi)/12),len=Math.min(activeSamples,Math.floor((source.length-2)/ratio));
   let energy=0;for(let i=0;i<len;i++){const pos=i*ratio,j=Math.floor(pos),frac=pos-j;const v=source[j]+frac*(source[j+1]-source[j]);energy+=v*v;}
@@ -158,7 +158,7 @@ async function executeOne(saved,pcmOffset,setterDelay,targetDb,clip,earlySetter=
  }
  const raw=score(false),gated=score(true);
  const pending=state.events.filter(e=>e.kind==='on'&&!gateAllows(e,peakAt(e.timeMs),saved)&&
-  (e.verifiedAttackDb===null||e.verifiedAttackDb===undefined)&&!e.clearAttack&&e.evidence?.repeatMidi!==e.midi&&e.evidence?.repeatBlocked!==true);
+  (e.verifiedAttackDb===null||e.verifiedAttackDb===undefined)&&!e.clearAttack&&e.evidence?.repeatMidi!==e.midi&&e.evidence?.repeatBlocked===false);
  const shadowProofs=[];const usedShadow=new Set(),usedLabels=new Set();
  for(const p of pending){
   const proof=window.__shadowEvents.find(e=>e.kind==='on'&&e.midi===p.midi&&e.clearAttack===true&&
