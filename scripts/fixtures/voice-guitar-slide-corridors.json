@@ -1,0 +1,125 @@
+{
+  "schema": "slide-acoustic-corridors/v1",
+  "source": {
+    "manifest": "voice-guitar-blind-anchors.json",
+    "manifestSha256": "d3c548c0d779d934596530959a3f4cb0b7bf95317d2070c96bdc4c3b98a0c77d",
+    "file": "7",
+    "sha256": "6077bff8da83267966dce1143d289b0cf632ef7c42808cee8798dc016cd26ce4"
+  },
+  "protocol": [
+    "Retrospective exploratory annotation after seeing events; NOT a new blind holdout, product classifier, or change to original target labels. No detector receives annotations. One ascending and one descending real guitar slide only.",
+    "All times are absolute source milliseconds. windows=[MIDI, inclusive start, exclusive end], ambiguous=[inclusive start, exclusive end]. Use original acoustic model timestamp for passage only, not delayed delivery; never adjust the endpoint scoring or deadlines. Each verified pitch traversal is optional and neutral once, not another target. Never forgive a repeated, reversed, out-of-range or out-of-time event just because a pitch falls between endpoints.",
+    "Evidence: signed PCM16 stereo (L+R)/65536 at 48 kHz. On each integer ms from the frozen slide departure to endpoint arrival (exclusive), take centered 24, 32 and 40 ms segments, remove each mean, multiply by symmetric Hann, compute magnitude of the 32768-point real FFT, take the largest bin in [floor(90*N/48000),floor(2500*N/48000)), convert to nearest MIDI using A4=440 Hz. Use agreement of at least two of three windows. These are spectral ridges, not calibrated F0 estimates. Centered windows make this offline annotation only.",
+    "Review with surrounding harmonic families and original score. Keep connected, directionally ordered interior runs only. Exclude short reversals, interfering peaks and the switch to the second harmonic near the descending endpoint; no assumed interpolation over ambiguous gaps. Approximate times, not claims of millisecond precision. Disagreement near boundaries must be reported, not silently forgiven.",
+    "For this downmix the two 74 crossings are visible in all three windows near the corresponding events and the right channel, but the left channel contains competing energy. Other channels, resamplers, instrument recordings, room acoustics and app routing may behave differently."
+  ],
+  "clips": [
+    {
+      "id": "slide-up",
+      "startMs": 7380,
+      "endMs": 7580,
+      "windows": [
+        [
+          67,
+          7384,
+          7435
+        ],
+        [
+          68,
+          7435,
+          7459
+        ],
+        [
+          69,
+          7459,
+          7471
+        ],
+        [
+          70,
+          7491,
+          7498
+        ],
+        [
+          71,
+          7498,
+          7515
+        ],
+        [
+          72,
+          7515,
+          7531
+        ],
+        [
+          73,
+          7531,
+          7550
+        ],
+        [
+          74,
+          7550,
+          7570
+        ]
+      ],
+      "ambiguous": [
+        [
+          7471,
+          7491
+        ],
+        [
+          7570,
+          7577
+        ]
+      ],
+      "evidence": "The ridge briefly drops from 69 toward 67, then recovers; mixed ~405 and 462 Hz peaks near 7480 ms. It dips briefly below 74 before settling near 621 Hz at the endpoint."
+    },
+    {
+      "id": "slide-down",
+      "startMs": 15665,
+      "endMs": 15830,
+      "windows": [
+        [
+          74,
+          15674,
+          15701
+        ],
+        [
+          73,
+          15701,
+          15717
+        ],
+        [
+          72,
+          15717,
+          15733
+        ],
+        [
+          71,
+          15733,
+          15749
+        ],
+        [
+          70,
+          15749,
+          15763
+        ],
+        [
+          69,
+          15763,
+          15774
+        ],
+        [
+          68,
+          15774,
+          15812
+        ]
+      ],
+      "ambiguous": [
+        [
+          15812,
+          15830
+        ]
+      ],
+      "evidence": "~621 Hz drops through ~591, 553, 515, 474, 439 and 410 Hz. Near the end the strongest ridge moves to ~741 Hz (second harmonic of ~371); no certified 67 crossing or 78 event. At 16168 ms ~123 Hz and continuing ~373/739 Hz coexist, after the slide. A B2 note-on is not a passage even if its frequency is present."
+    }
+  ]
+}

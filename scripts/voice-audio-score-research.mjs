@@ -5,6 +5,7 @@
 // Add --bassoon for the separately annotated GFDL source; audio is not included.
 // No detector receives pitch labels. Each clip starts with a fresh tracker.
 import { readFileSync } from "node:fs";
+import { classifyPassages } from "./voice-slide-passage-research.mjs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
@@ -24,6 +25,24 @@ const manifest = JSON.parse(
     "utf8",
   ),
 );
+const auditPassage = process.argv.includes("--trajectory-passage");
+if (auditPassage && process.argv.includes("--bassoon"))
+  throw Error("no bassoon passage annotations");
+let corridors = null;
+if (auditPassage) {
+  const raw = readFileSync(
+    join(dir, "fixtures/voice-guitar-blind-anchors.json"),
+  );
+  corridors = JSON.parse(
+    readFileSync(
+      join(dir, "fixtures/voice-guitar-slide-corridors.json"),
+      "utf8",
+    ),
+  );
+  const hash = createHash("sha256").update(raw).digest("hex");
+  if (hash !== corridors.source.manifestSha256)
+    throw Error("corridor baseline manifest mismatch");
+}
 for (const clip of manifest.clips) {
   const info = manifest.files[clip.file],
     wav = join(wavDir, basename(info.wav));
@@ -89,6 +108,9 @@ for (const clip of manifest.clips) {
     const nonTargetPitch = remaining.filter(
       (e) => !clip.notes.some(([n]) => n === e.note),
     );
+    const passageAudit =
+      auditPassage && corridors.clips.find((c) => c.id === clip.id);
+    if (passageAudit && (passageAudit.startMs !== clip.departureMs || passageAudit.endMs !== clip.notes.at(-1)[1] || info.sha256 !== corridors.source.sha256)) throw Error(`corridor metadata mismatch for ${clip.id}`);
     console.log(
       JSON.stringify({
         clip: clip.id,
@@ -101,6 +123,14 @@ for (const clip of manifest.clips) {
         misses,
         unmatchedSamePitch,
         nonTargetPitch,
+        ...(passageAudit
+          ? {
+              passageAudit: classifyPassages(nonTargetPitch, passageAudit, [
+                clip.notes[0][0],
+                clip.notes.at(-1)[0],
+              ]),
+            }
+          : {}),
         events,
         warning:
           "approximate labels; stream times only, no gate or physical device latency; unmatched same pitch can be duplicate or late; non-target pitch may be a physically present partial",
