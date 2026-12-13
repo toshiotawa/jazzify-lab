@@ -77,16 +77,16 @@ def main():
     for name, url, expected in GUITARSET:
         raw = urllib.request.urlopen(url, timeout=90).read()
         if sha(raw) != expected:
-            raise ValueError('GuitarSet source hash mismatch: ' + name)
-        values = decode(raw, 'guitarset-' + name, duration=None)
-        out = OUT / ('guitarset-' + name + '.f32')
+            raise ValueError('Guitar Style Dataset source hash mismatch: ' + name)
+        values = decode(raw, 'guitar-style-' + name, duration=None)
+        out = OUT / ('guitar-style-' + name + '.f32')
         data = values.tobytes()
         out.write_bytes(data)
-        records.append({'id': 'guitarset-' + name, 'instrument': 'electric-guitar',
+        records.append({'id': 'guitar-style-' + name, 'instrument': 'electric-guitar',
                         'license': 'CC BY 4.0, Guitar Style Dataset v1.0.0',
                         'sourceUrl': url, 'sourceSha256': expected, 'pcmFile': out.name,
                         'pcmSha256': sha(data), 'pcmSamples': len(values),
-                        'preparation': 'ffmpeg mono/48k, up to 3s; source SHA verified'})
+                        'preparation': 'ffmpeg mono/48k, full source; source SHA verified'})
         print('prepared GuitarSet ' + name, flush=True)
     (OUT / 'sources.json').write_text(json.dumps({'version':1, 'sources':records}, indent=2) + '\n')
 
