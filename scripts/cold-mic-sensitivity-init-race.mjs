@@ -28,8 +28,8 @@ const shadowOnset = scalePolyOnsetForSensitivity(3);`)
           midi=>window.__shadowEvents.push({kind:'off',midi,hop:window.__shadowHop,timeMs:window.__state.now}),0,frame);`);
 writeFileSync(inlinePath,instrumentedModule);
 const bank=readFileSync(resolve(root,'ios/Jazzify/Resources/FuchsMoehrFeltPianoLite.sf2'));
-const bgmPath=resolve(root,'ios/Jazzify/Resources/DrumLoop.mp3');
-const bgmBytes=execFileSync('ffmpeg',['-v','error','-i',bgmPath,'-f','f32le','-ac','1','-ar',String(SR),'pipe:1']);
+const bgmPath=resolve(root,'public/Dm7-G7 Loop.mp3');
+const bgmBytes=execFileSync('ffmpeg',['-v','error','-i',bgmPath,'-f','f32le','-ac','1','-ar',String(SR),'pipe:1'],{maxBuffer:128*1024*1024});
 const bgmSamples=new Float32Array(bgmBytes.buffer,bgmBytes.byteOffset,bgmBytes.byteLength/4);
 const bgmRms=Math.sqrt(bgmSamples.reduce((s,x)=>s+x*x,0)/bgmSamples.length);
 const SR=48000,BLOCK=480,HALF=240,STEP=4500,ACTIVE=7500,NOTES=[60,62,64,65,67,69,71,72];
@@ -169,11 +169,13 @@ try{
   for(const saved of [4,5])output.push(await executeOne(saved,0,0,targetDb,clip,true,labelNotes,'piano-arpeggio'));
  }
  for(const bgmDb of [-62,-50,-42]){
-  for(const saved of [4,5]){
-   const musicOnly=buildClip(-62,-80,{withNotes:false,bgmDb});
-   output.push(await executeOne(saved,0,0,bgmDb,musicOnly,true,[],'jazzify-drumloop-only-'+bgmDb));
-   {const paired=buildClip(-62,-70,{withNotes:true,bgmDb});
-    output.push(await executeOne(saved,0,0,-62,paired,true,labelNotes,'piano-plus-drumloop-'+bgmDb));}
+  for(const bgmOffset of [0,1.5,3]){
+   for(const saved of [4,5]){
+    const musicOnly=buildClip(-62,-70,{withNotes:false,bgmDb,bgmOffset});
+    output.push(await executeOne(saved,0,0,bgmDb,musicOnly,true,[],'jazzify-dm7-g7-only-'+bgmDb+'-'+bgmOffset));
+    const paired=buildClip(-62,-70,{withNotes:true,bgmDb,bgmOffset});
+    output.push(await executeOne(saved,0,0,-62,paired,true,labelNotes,'piano-plus-dm7-g7-'+bgmDb+'-'+bgmOffset));
+   }
   }
  }
  for(const saved of [4,5])output.push(await executeOne(saved,0,0,-62,noiseClip(-62),true,[],'noise-only'));
@@ -186,7 +188,7 @@ try{
  console.log(JSON.stringify({study:'exact inline pitchplease-voice.html module; repo PitchPlease JS/WASM/piano.bin; Fuchs SF2 16th notes; no production edits',
   shadow:'separate standard-3 onset tracker over the exact same high-sensitivity detector frame.probs; shadow-only, no production behavior change',
   timing:'one immediate-setter path per selected sensitivity to isolate high-sensitivity candidate and same-frame standard-3 shadow behavior',
-  sample:'pinned FuchsMoehrFeltPianoLite.sf2, MIDI 60,62,64,65,67,69,71,72, 93.75ms spacing; actual Jazzify DrumLoop.mp3 decoded mono/48kHz and mixed at -62/-50/-42 dBFS RMS; deterministic no-player noise control',
+  sample:'pinned FuchsMoehrFeltPianoLite.sf2, MIDI 60,62,64,65,67,69,71,72, 93.75ms spacing; actual Jazzify public/Dm7-G7 Loop.mp3 (master blob 80762fbec49109b61af66ec708baab8ca69e30a5) decoded mono/48kHz and mixed at -62/-50/-42 dBFS RMS across 0/1.5/3s excerpts; deterministic no-player noise control',
   gate:'VoiceInputAudioPolicy + VoiceSpeakerInputGate semantics replicated from master; saved sensitivity used for native gate in both arms; no-headphones route; phrase-volume default .7; simulated only',
   rows},null,2));
 }finally{try{unlinkSync(inlinePath);}catch{}}
