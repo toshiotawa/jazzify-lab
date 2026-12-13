@@ -227,15 +227,14 @@ function detect(pcm) {
   let held = -120,
     until = 0;
   for (let i = 0; i < pcm.length; i += 480) {
-    const block = pcm.subarray(i, i + 480),
-      now = (i + block.length) / 48;
-    let p = 0;
-    for (const s of block) p += s * s;
-    let rms = Math.sqrt(p / block.length),
-      db = rms > 1e-12 ? 20 * Math.log10(rms) : -120;
-    if (db > held || now >= until) {
-      held = db;
-      until = now + 180;
+    const block = pcm.subarray(i, i + 480);
+    // iOS collects 240 samples / 5ms per gate meter update, then the
+    // socket batches two updates for one 480-sample / 10ms JS push.
+    for (let off=0; off<block.length; off+=240) {
+      const half=block.subarray(off,off+240), now=(i+off+half.length)/48;
+      let p=0; for(const sample of half) p+=sample*sample;
+      const rms=Math.sqrt(p/half.length), db=rms>1e-12?20*Math.log10(rms):-120;
+      if(db>held || now>=until) {held=db; until=now+180;}
     }
     for (const frame of d.push(block)) {
       api.fillLevelsFromPitchPleaseProbs(lev, frame.probs);
