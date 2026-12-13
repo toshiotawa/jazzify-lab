@@ -32,7 +32,12 @@ async function createPage(primed=false) {
    state.events.push({...p,deliveryMs:state.now,normal});
   }
  }}}}};
- const context=vm.createContext({window,location:{search:"?wsPort=1&token=test"},URLSearchParams,WebSocket:FakeSocket,Float32Array,__bindings:bind,console});
+ const localBind={...bind,createEnhancedPitchPleaseDetector:(...args)=>{
+  const instance=api.createEnhancedPitchPleaseDetector(...args);
+  if(primed)for(let i=0;i<9;i++)instance.push(new Float32Array(480)); // discard frames; no tracker/silence mutation
+  return instance;
+ }};
+ const context=vm.createContext({window,location:{search:"?wsPort=1&token=test"},URLSearchParams,WebSocket:FakeSocket,Float32Array,__bindings:localBind,console});
  await vm.runInContext("(async()=>{const {"+names+"}=__bindings;\n"+stripped+"\n})()",context);
  if(!state.socket?.onmessage)throw Error("real HTML did not open fake socket");
  state.socket.onmessage({data:"ok"});
@@ -41,7 +46,6 @@ async function createPage(primed=false) {
   for(let i=0;i<meter.length;i+=240){const chunk=meter.subarray(i,i+240);if(!chunk.length)continue;let p=0;for(const v of chunk)p+=v*v;const rms=Math.sqrt(p/chunk.length),db=rms>1e-12?20*Math.log10(rms):-120,now=clock-(meter.length-i-chunk.length)/48;if(db>state.held||now>=state.until){state.held=db;state.until=now+180}}
   const exact=Float32Array.from(audio);state.socket.onmessage({data:exact.buffer});
  };
- if(primed){for(let i=0;i<9;i++)state.feed(new Float32Array(480),-90+(i+1)*10);state.events=[];state.held=-120;state.until=0;}
  return state;
 }
 const SAMPLE_DIR=process.env.REPLAY_DIR;
