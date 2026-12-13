@@ -255,9 +255,13 @@ try{
   }
  }
  for(const paired of output.filter(x=>x.caseId.includes('-plus-dm7-g7-'))){
-  const parts=paired.caseId.match(/^(.+)-plus-dm7-g7-(-?\d+)-([0-9.]+)$/);if(!parts)continue;
-  const bgmDb=parts[2],bgmOffset=parts[3];
-  const control=output.find(x=>x.saved===paired.saved&&x.caseId==='jazzify-dm7-g7-only-'+bgmDb+'-'+bgmOffset);
+  let control;
+  if(paired.caseId.includes('40ms-callback'))control=output.find(x=>x.saved===paired.saved&&x.caseId==='dm7-g7-only-40ms-callback');
+  else {
+   const parts=paired.caseId.match(/^(.+)-plus-dm7-g7-(-?\d+)-([0-9.]+)$/);if(!parts)continue;
+   const bgmDb=parts[2],bgmOffset=parts[3];
+   control=output.find(x=>x.saved===paired.saved&&x.caseId==='jazzify-dm7-g7-only-'+bgmDb+'-'+bgmOffset);
+  }
   for(const proof of paired.shadowProofs){
    proof.sameMidiBgmOnlyGateEvent=control?.fullSpeakerGate.extras.some(e=>e.midi===proof.midi&&Math.abs(e.timeMs-proof.deliveryMs)<=93.75)??false;
    proof.incrementalStrictHit=Boolean(proof.strictLabelHit)&&!proof.sameMidiBgmOnlyGateEvent;
