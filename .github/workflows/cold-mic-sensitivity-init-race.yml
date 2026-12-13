@@ -1,8 +1,11 @@
-name: Cold iOS microphone sensitivity initialization replay
+name: Cold sensitivity and shadow replay
 on:
   push:
     branches: ['research/cold-sensitivity-init-20261213']
   workflow_dispatch:
+concurrency:
+  group: cold-sensitivity-shadow-research
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -19,7 +22,7 @@ jobs:
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y ffmpeg
-      - name: Run actual page module against saved-setting timing sweep
+      - name: Run exact page module with cold timing, BGM, and instrument controls
         run: |
           set -euo pipefail
           node scripts/cold-mic-sensitivity-init-race.mjs | tee /tmp/cold-mic-sensitivity-results.json
