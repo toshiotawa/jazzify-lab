@@ -10,7 +10,7 @@ permissions:
 jobs:
   inspect:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Fetch CC BY 4.0 annotations and preselect before audio
@@ -33,3 +33,10 @@ jobs:
           python3 scripts/guitarset-select-recordings.py
       - name: Replay independent natural attacks through master model
         run: node scripts/guitarset-natural-repeat-replay.mjs
+      - name: Fetch pinned current 160 BPM reference
+        run: |
+          curl -fsSL --retry 2 --max-time 90 'https://jazzify-cdn.com/fantasy-bgm/defense-nows-the-time-separate-bgm-v2.wav' -o "$GUITARSET_DIR/v2.wav"
+          echo '53b448685a5864bb9bbe65d0cf62355395208cda6fc66b7ab9ccccfdbdeedeee  '"$GUITARSET_DIR/v2.wav" | sha256sum -c -
+          ffmpeg -nostdin -v error -i "$GUITARSET_DIR/v2.wav" -t 3 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$GUITARSET_DIR/v2-stereo.f32"
+      - name: Compare unchanged precision veto on actual guitar and current backing
+        run: node scripts/guitarset-natural-speaker-veto.mjs

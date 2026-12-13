@@ -13,6 +13,13 @@ for group,players in [("first-per-player",["00","01","02"]),("fast-93ms",["00","
         a=next((x for x in p[key] if x["player"]==player),None)
         if a is not None:selected.append((group,a))
 if len(selected)<4 or len({a["player"] for _,a in selected})<2:raise RuntimeError("too few preselected independent players")
+expected={
+ '00_Funk1-114-Ab_solo':'a3de6523399ff052aa54479b72a5584f757f7efdff53f7993c66cfe679e831a0',
+ '01_Funk2-108-Eb_solo':'fb2b6044f99b615c89b4f6b1093c54ac6c7f5e71a89d49fbf0f7e95d4bde5056',
+ '02_BN2-131-B_solo':'5fbec1a2812360183811773320e7ad05016be2ab5af1dbcab09dd5f540511081',
+ '00_Funk2-108-Eb_solo':'87bf9ef1a8ba9809cd4831c47ddd34bcca180c7c1226d36c0ae42ee871cc5717',
+ '04_SS3-84-Bb_solo':'b561865c4b8d541d80e3183ba43cc0fa096fbbe426cd0e21b4b4c807577d34e9'
+}
 rows=[]
 with zipfile.ZipFile(archive) as z:
   for idx,(group,a) in enumerate(selected):
@@ -20,6 +27,7 @@ with zipfile.ZipFile(archive) as z:
     names=[x for x in z.namelist() if x.endswith(suffix)]
     if len(names)!=1:raise RuntimeError("audio member lookup ambiguous: "+suffix+" "+str(names))
     raw=z.read(names[0]);sha=hashlib.sha256(raw).hexdigest()
+    if expected.get(a["track"])!=sha:raise ValueError("recording SHA mismatch or selected track changed "+a["track"])
     wav=f"{root}/selected-{idx}.wav";open(wav,"wb").write(raw)
     start=max(0,a["first_s"]-.35);dur=a["second_s"]-start+.23
     out=f"{root}/clip-{idx}.f32"
