@@ -309,9 +309,27 @@ function rescueCalibrated(original,shadow,fit,actual){
 }
 
 const dryOracle=new Map();for(const clip of clips)for(const gain of [.02,.01])dryOracle.set(clip.id+':'+gain,score(detect(combine(null,clip.out,gain),null,true),clip.labels,true));
+
+function vetoEcho(events,fit,pcm){
+ if(!fit.ok)return events.map(e=>({...e,vetoed:false,vetoWhy:'no-calibration'}));
+ return events.map(e=>{
+  if(!e.normal||e.deliveryMs<880)return {...e,vetoed:false,vetoWhy:'not-eligible'};
+  const end=Math.floor(e.deliveryMs*48);let okay=true;
+  for(let i=38400;i<Math.min(end,pcm.length);i++)if(!Number.isFinite(pcm[i])||Math.abs(pcm[i])>=.98){okay=false;break}
+  for(const off of [0,480]){
+   const tail=end-off,lo=tail-1920,mic=projection(pcm,tail,e.note),pred=projection(fit.pred,tail,e.note),res=projection(fit.diff,tail,e.note);
+   if(!mic||!pred||!res||lo<0||mic.p< -66||pred.p< -66||mic.c< -14||pred.c< -14){okay=false;break}
+   let mp=0,rp=0;for(let i=lo;i<tail;i++){const w=HANN[i-lo];mp+=w*pcm[i]*pcm[i];rp+=w*fit.diff[i]*fit.diff[i]}
+   const erle=10*Math.log10(mp/Math.max(rp,1e-30)), rms=10*Math.log10(Math.max(1e-30,rp/HSUM));
+   if(erle<18||res.p>Math.min(-78,mic.p-20)||rms> -68){okay=false;break}
+  }
+  return {...e,normal:e.normal&&!okay,vetoed:okay,vetoWhy:okay?'predictable-reference':'insufficient-evidence'}
+ });
+}
+const fitCache=new Map();
 for(const [name,[L,R]] of backs)for(const path of ["nominal","asymmetric","colored"]){
- const leak=trackPath(L,R,path),bg=combine(leak,null,0),fit=fitCalibration(bg,L,R);
- const baseBg=detect(bg,null,true),shadowBg=fit.ok?detect(fit.diff,null,true):[],calBg=rescueCalibrated(baseBg,shadowBg,fit,bg);
+ const leak=trackPath(L,R,path),bg=combine(leak,null,0),fit=fitCalibration(bg,L,R);fitCache.set(name+":"+path,{L,R,leak,bg,fit});
+ const baseBg=detect(bg,null,true),vetoBg=vetoEcho(baseBg,fit,bg),shadowBg=fit.ok?detect(fit.diff,null,true):[],calBg=rescueCalibrated(baseBg,shadowBg,fit,bg);
  const failureModes=[];
  const contaminated=Float32Array.from(bg,(v,i)=>i>=7200&&i<19200?v+(clips[0].out[i+31200]??0)*.02:v);
  const badfit=fitCalibration(contaminated,L,R);
@@ -331,10 +349,10 @@ for(const [name,[L,R]] of backs)for(const path of ["nominal","asymmetric","color
  }
  for(const clip of clips)for(const gain of [.02,.01]){
   const pcm=combine(leak,clip.out,gain),residual=fit.ok?Float32Array.from(pcm,(v,i)=>v-fit.pred[i]):null;
-  const base=detect(pcm,null,true),shadow=fit.ok?detect(residual,null,true):[], trial=rescueCalibrated(base,shadow,{...fit,diff:residual},pcm);
+  const base=detect(pcm,null,true),shadow=fit.ok?detect(residual,null,true):[], trial=rescueCalibrated(base,shadow,{...fit,diff:residual},pcm), veto=vetoEcho(base,{...fit,diff:residual},pcm);
   const bgTrial=score(calBg,[],true).unmatched,bgBase=score(baseBg,[],true).unmatched;
   const coll=score(baseBg,clip.labels,true),rawColl=score(baseBg,clip.labels,false);
-  console.log(JSON.stringify({asset:name,path,clip:clip.id,gain,dryOracle:dryOracle.get(clip.id+':'+gain),fit:{ok:fit.ok,why:fit.why??null,erle:fit.erle??null,taps:fit.taps??null,coeff:fit.coeff??null},baseline:score(base,clip.labels,true),trial:score(trial,clip.labels,true),
+  console.log(JSON.stringify({asset:name,path,clip:clip.id,gain,dryOracle:dryOracle.get(clip.id+':'+gain),fit:{ok:fit.ok,why:fit.why??null,erle:fit.erle??null,taps:fit.taps??null,coeff:fit.coeff??null},baseline:score(base,clip.labels,true),trial:score(trial,clip.labels,true),veto:score(veto,clip.labels,true),vetoed:veto.filter(e=>e.vetoed).map(e=>[e.note,e.deliveryMs]),vetoBg:vetoBg.filter(e=>e.vetoed).map(e=>[e.note,e.deliveryMs]),
     raw:score(base,clip.labels,false),rescued:trial.filter(e=>e.calibrated).map(e=>({note:e.note,deliveryMs:e.deliveryMs,proofMs:e.proofMs,originalOnMs:e.originalOnMs})),
     bgBase:bgBase.map(e=>[e.note,e.deliveryMs]),bgTrial:bgTrial.map(e=>[e.note,e.deliveryMs]),bgRescued:calBg.filter(e=>e.calibrated).map(e=>[e.note,e.deliveryMs]),
     contaminatedResult,bgCollisionIDs:coll.matches.map(m=>m.id),bgRawCollisionIDs:rawColl.matches.map(m=>m.id), stages:trial.reduce((m,e)=>(m[e.calibratedWhy]=(m[e.calibratedWhy]??0)+1,m),{}), failureModes
@@ -349,7 +367,7 @@ console.log(JSON.stringify({control:"non-silent-exact-mono",fit:{ok:monoFit.ok,w
 const sL=Float32Array.from(baseL,(v,i)=>v+(i>=38400?sameClip.out[i]*.02:0)), sR=Float32Array.from(baseR,(v,i)=>v+(i>=38400?sameClip.out[i]*.02:0));
 const sLeak=trackPath(sL,sR,"nominal"),sBg=combine(sLeak,null,0),sMix=combine(sLeak,sameClip.out,.02),sFit=fitCalibration(sBg,sL,sR);
 for(const [mode,pcm] of [["backing-only",sBg],["mixed-identical-player",sMix]]){const orig=detect(pcm,null,true), diff=sFit.ok?Float32Array.from(pcm,(v,i)=>v-sFit.pred[i]):null, sh=sFit.ok?detect(diff,null,true):[];
- const result=rescueCalibrated(orig,sh,{...sFit,diff},pcm);console.log(JSON.stringify({control:"same-recorded-wave-plus-existing-backing",mode,fit:{ok:sFit.ok,why:sFit.why??null,erle:sFit.erle??null},baseline:score(orig,sameClip.labels,true),trial:score(result,sameClip.labels,true),rescued:result.filter(e=>e.calibrated).map(e=>[e.note,e.originalOnMs,e.deliveryMs])}));}
+ const result=rescueCalibrated(orig,sh,{...sFit,diff},pcm);console.log(JSON.stringify({control:"same-recorded-wave-plus-existing-backing",mode,fit:{ok:sFit.ok,why:sFit.why??null,erle:sFit.erle??null},baseline:score(orig,sameClip.labels,true),trial:score(result,sameClip.labels,true),veto:score(vetoEcho(orig,{...sFit,diff},pcm),sameClip.labels,true),rescued:result.filter(e=>e.calibrated).map(e=>[e.note,e.originalOnMs,e.deliveryMs])}));}
 
 
 function rescueSelfTest(){
@@ -363,4 +381,26 @@ function rescueSelfTest(){
  const clipped=Float32Array.from(actual);clipped[40000]=1;
  assert.equal(rescueCalibrated([e],[p],fit,clipped)[0].calibrated,false,"clip");
  assert.equal(rescueCalibrated([{...e,deliveryMs:790}],[{...p,deliveryMs:795}],fit,actual)[0].calibrated,false,"prefix");
+ const pred2=Float32Array.from({length:n},(_,i)=>.01*Math.cos(2*Math.PI*440*i/48000)),diff2=Float32Array.from({length:n},(_,i)=>.000001*Math.cos(2*Math.PI*440*i/48000)), pcm2=Float32Array.from(pred2,(v,i)=>v+diff2[i]), fit2={ok:true,pred:pred2,diff:diff2}, test={note:69,deliveryMs:890,normal:true};
+ assert.equal(vetoEcho([test],fit2,pcm2)[0].vetoed,true,"veto matched");
+ assert.equal(vetoEcho([{...test,deliveryMs:870}],fit2,pcm2)[0].vetoed,false,"veto prefix");
+ const clip2=Float32Array.from(pcm2);clip2[40000]=1;
+ assert.equal(vetoEcho([test],fit2,clip2)[0].vetoed,false,"veto clipped");
+ const active=Float32Array.from(diff2,(v,i)=>v+pred2[i]*.5),mix=Float32Array.from(pred2,(v,i)=>v+active[i]);
+ assert.equal(vetoEcho([test],{...fit2,diff:active},mix)[0].vetoed,false,"veto player energy");
+
+}
+
+const arrivalControls={
+ 500:[["defense-phrase-cue","nominal",62,880],["survival-phrases","nominal",76,1050],["survival-phrases","nominal",59,1430],["survival-phrases","nominal",65,1700],["survival-phrases","asymmetric",76,1040],["survival-phrases","asymmetric",64,1850]],
+ 3500:[["drums","nominal",59,2250],["dm7-g7","asymmetric",59,1480],["dm7-g7","asymmetric",35,1830],["defense-phrase-cue","nominal",74,890],["defense-phrase-cue","nominal",65,1360],["defense-phrase-cue","nominal",62,1890],["defense-phrase-cue","asymmetric",74,880],["defense-phrase-cue","asymmetric",65,1390],["defense-phrase-cue","asymmetric",62,1880],["survival-phrases","nominal",59,1450]]
+};
+for(const [asset,path,note,time] of arrivalControls[Number(process.env.BACKING_OFFSET_MS??500)]??[]){
+ const k=fitCache.get(asset+':'+path),player=new Float32Array(N),rate=2**((note-72)/12),offset=Math.round((time-50)*48);
+ for(let j=0;j<Math.round(.20*SR)&&offset+j<N;j++){const sourcepos=.485*SR+j*rate,lo=Math.floor(sourcepos),f=sourcepos-lo;player[offset+j]=((sources[0][lo]??0)*(1-f)+(sources[0][lo+1]??0)*f)*.02}
+ const label=[{id:asset+":"+path+":"+note+":"+time,note,arrivalMs:time-40,nextMs:null}],pcm=Float32Array.from(k.bg,(v,i)=>v+player[i]);
+ const dry=Float32Array.from(noise,(v,i)=>v+player[i]),base=detect(pcm,null,true),diff=k.fit.ok?Float32Array.from(pcm,(v,i)=>v-k.fit.pred[i]):null;
+ const veto=vetoEcho(base,{...k.fit,diff},pcm), bgEv=detect(k.bg,null,true);
+ console.log(JSON.stringify({control:"independent-guitar-same-note",asset,path,note,time,player:"pitch-shifted original CC-BY 4.0 guitar clip",gain:.02,fit:{ok:k.fit.ok,why:k.fit.why??null},
+  dry:score(detect(dry,null,true),label,true),background:score(bgEv,label,true),baseline:score(base,label,true),veto:score(veto,label,true),vetoed:veto.filter(e=>e.vetoed).map(e=>[e.note,e.deliveryMs])}));
 }
