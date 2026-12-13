@@ -247,7 +247,7 @@ const combine=(leak,player,gain)=>Float32Array.from(noise,(n,i)=>n+(leak?.[i]??0
 function solve(A,b){
  const n=b.length, M=A.map((r,i)=>[...r,b[i]]);
  for(let i=0;i<n;i++){let k=i;for(let j=i+1;j<n;j++)if(Math.abs(M[j][i])>Math.abs(M[k][i]))k=j;
- if(Math.abs(M[k][i])<1e-12)return null;[M[k],M[i]]=[M[i],M[k]];
+ if(!Number.isFinite(M[k][i])||Math.abs(M[k][i])<1e-12)return null;[M[k],M[i]]=[M[i],M[k]];
  const d=M[i][i];for(let c=i;c<=n;c++)M[i][c]/=d;
  for(let j=0;j<n;j++)if(j!==i){let x=M[j][i];for(let c=i;c<=n;c++)M[j][c]-=x*M[i][c];}}
  return M.map(r=>r[n]);
@@ -262,16 +262,16 @@ function fitCalibration(pcm,L,R){
  for(let iteration=0;iteration<6;iteration++){
    let best=null;
    for(let ch=0;ch<2;ch++){const x=ch?R:L;
-    for(let lag=0;lag<=maxlag;lag+=4){
+    for(let lag=0;lag<=maxlag;lag++){
       if(taps.some(t=>t.ch===ch&&t.lag===lag))continue;
       let dot=0,power=0;for(let i=st;i<en;i+=stride){let v=x[i-lag]??0;dot+=residual[i]*v;power+=v*v}
       if(power>1e-15){let v=Math.abs(dot)/Math.sqrt(power);if(!best||v>best.v)best={ch,lag,v}}
    }}
    if(!best)return {ok:false,why:"singular-selection"};
    taps.push({ch:best.ch,lag:best.lag});const n=taps.length,A=Array.from({length:n},()=>Array(n).fill(0)),b=Array(n).fill(0);
-   for(let i=st;i<en;i+=stride){const x=taps.map(t=>(t.ch?R:L)[i-t.lag]??0);
+   for(let i=st;i<en;i++){const x=taps.map(t=>(t.ch?R:L)[i-t.lag]??0);
     for(let j=0;j<n;j++){b[j]+=x[j]*pcm[i];for(let k=0;k<n;k++)A[j][k]+=x[j]*x[k]}}
-   const ridge=1e-6*A.reduce((v,r,i)=>v+r[i],0)/n;for(let i=0;i<n;i++)A[i][i]+=ridge;
+   if(!solve(A,b))return {ok:false,why:'singular-unregularized'}; const ridge=1e-6*A.reduce((v,r,i)=>v+r[i],0)/n;for(let i=0;i<n;i++)A[i][i]+=ridge;
    coeff=solve(A,b);if(!coeff||coeff.some(v=>!Number.isFinite(v)))return {ok:false,why:"singular-gram"};
    for(let i=st;i<en;i+=stride){let p=0;for(let j=0;j<n;j++)p+=coeff[j]*((taps[j].ch?R:L)[i-taps[j].lag]??0);residual[i]=pcm[i]-p}
  }
@@ -283,22 +283,24 @@ function fitCalibration(pcm,L,R){
  if(!Number.isFinite(erle)||erle<12)return {ok:false,why:"heldout-erle",erle,taps,coeff};
  return {ok:true,erle,taps,coeff,pred,diff};
 }
-function rescueCalibrated(original,shadow,fit){
+function rescueCalibrated(original,shadow,fit,actual){
+ const used=new Set();
  if(!fit.ok)return original.map(e=>({...e,calibrated:false}));
  return original.map(e=>{
   let why="originally-accepted",calibrated=false,proofMs=null;
   if(!e.normal){
-   for(let i=38400;i<Math.min(fit.diff.length,Math.floor(e.deliveryMs*48));i++) if(Math.abs(fit.diff[i]+fit.pred[i])>=.98)return {...e,calibrated:false,calibratedWhy:"clipped"};
+   if(e.deliveryMs<800)return {...e,calibrated:false,calibratedWhy:"calibration-prefix"};
    why="no-corresponding-clear-proof";
-   const proof=shadow.find(p=>p.note===e.note&&p.deliveryMs>=e.deliveryMs-20&&p.deliveryMs<=e.deliveryMs+20&&p.deliveryMs<e.offMs&&p.clear&&Number.isFinite(p.detail)&&p.detail>=-62.6&&p.detail<=0&&p.normal);
+   const proof=shadow.find(p=>!used.has(p)&&p.note===e.note&&p.deliveryMs>=800&&p.deliveryMs>=e.deliveryMs-20&&p.deliveryMs<=e.deliveryMs+20&&Math.max(e.deliveryMs,p.deliveryMs)<e.offMs&&Math.max(e.deliveryMs,p.deliveryMs)<p.offMs&&p.clear&&Number.isFinite(p.detail)&&p.detail>=-62.6&&p.detail<=0&&p.normal);
    if(proof){
     const end=Math.floor(Math.max(e.deliveryMs,proof.deliveryMs)*48), mic=projection(fit.diff,end,e.note);
+    for(let i=38400;i<Math.min(actual.length,end);i++)if(!Number.isFinite(actual[i])||Math.abs(actual[i])>=.98)return {...e,calibrated:false,calibratedWhy:'clipped-or-invalid'};
     let maxPred=-Infinity,maxVal=-Infinity,available=!!mic;
     for(let lag=0;lag<=1920;lag+=240){let q=projection(fit.pred,end-lag,e.note);if(!q){available=false;break}maxPred=Math.max(maxPred,q.p)}
-    for(let endv=24000;endv<=38400;endv+=480){let q=projection(fit.diff,endv,e.note);if(q)maxVal=Math.max(maxVal,q.p)}
+    for(let endv=25920;endv<=38400;endv+=480){let q=projection(fit.diff,endv,e.note);if(q)maxVal=Math.max(maxVal,q.p)}
     if(!Number.isFinite(maxVal))available=false;
     if(available&&mic.p>=-66&&mic.p>=maxPred+12&&mic.p>=maxVal+12){
-      calibrated=true;proofMs=proof.deliveryMs;why="rescued";
+      calibrated=true;used.add(proof);proofMs=proof.deliveryMs;why="rescued";
     } else why="residual-evidence";
    }
   }
@@ -308,28 +310,32 @@ function rescueCalibrated(original,shadow,fit){
 
 for(const [name,[L,R]] of backs)for(const path of ["nominal","asymmetric","colored"]){
  const leak=trackPath(L,R,path),bg=combine(leak,null,0),fit=fitCalibration(bg,L,R);
- const baseBg=detect(bg,null,true),shadowBg=fit.ok?detect(fit.diff,null,true):[],calBg=rescueCalibrated(baseBg,shadowBg,fit);
+ const baseBg=detect(bg,null,true),shadowBg=fit.ok?detect(fit.diff,null,true):[],calBg=rescueCalibrated(baseBg,shadowBg,fit,bg);
  const failureModes=[];
  if(fit.ok){
+   const swapped=trackPath(R,L,path);
    const scenarios=[
     ["gain-jump",Float32Array.from(bg,(v,i)=>i>=38400?v+leak[i]*.5:v)],
-    ["channel-swap",Float32Array.from(bg,(v,i)=>i>=38400?noise[i]+trackSwapped(i,L,R):v)],
+    ["channel-swap",Float32Array.from(bg,(v,i)=>i>=38400?noise[i]+swapped[i]:v)],
     ["clipping",Float32Array.from(bg,(v,i)=>i>=38400&&i<40000?1:v)]
    ];
-   for(const [label,y] of scenarios){const later=Float32Array.from(y,(v,i)=>v-fit.pred[i]),events=detect(y,null,true),sh=detect(later,null,true),result=rescueCalibrated(events,sh,fit);
+   for(const [label,y] of scenarios){const later=Float32Array.from(y,(v,i)=>v-fit.pred[i]),events=detect(y,null,true),sh=detect(later,null,true),result=rescueCalibrated(events,sh,{...fit,diff:later},y);
     failureModes.push({label,base:events.filter(e=>e.normal).map(e=>[e.note,e.deliveryMs]),candidate:result.filter(e=>e.calibrated).map(e=>[e.note,e.deliveryMs])});
    }
  }
  for(const clip of clips)for(const gain of [.02,.01]){
   const pcm=combine(leak,clip.out,gain),residual=fit.ok?Float32Array.from(pcm,(v,i)=>v-fit.pred[i]):null;
-  const base=detect(pcm,null,true),shadow=fit.ok?detect(residual,null,true):[], trial=rescueCalibrated(base,shadow,fit);
+  const base=detect(pcm,null,true),shadow=fit.ok?detect(residual,null,true):[], trial=rescueCalibrated(base,shadow,{...fit,diff:residual},pcm);
   const bgTrial=score(calBg,[],true).unmatched,bgBase=score(baseBg,[],true).unmatched;
   const coll=score(baseBg,clip.labels,true),rawColl=score(baseBg,clip.labels,false);
   console.log(JSON.stringify({asset:name,path,clip:clip.id,gain,fit:{ok:fit.ok,why:fit.why??null,erle:fit.erle??null,taps:fit.taps??null,coeff:fit.coeff??null},baseline:score(base,clip.labels,true),trial:score(trial,clip.labels,true),
     raw:score(base,clip.labels,false),rescued:trial.filter(e=>e.calibrated).map(e=>({note:e.note,deliveryMs:e.deliveryMs,proofMs:e.proofMs})),
     bgBase:bgBase.map(e=>[e.note,e.deliveryMs]),bgTrial:bgTrial.map(e=>[e.note,e.deliveryMs]),bgRescued:calBg.filter(e=>e.calibrated).map(e=>[e.note,e.deliveryMs]),
-    bgCollisionIDs:coll.matches.map(m=>m.id),bgRawCollisionIDs:rawColl.matches.map(m=>m.id), failureModes
+    bgCollisionIDs:coll.matches.map(m=>m.id),bgRawCollisionIDs:rawColl.matches.map(m=>m.id), stages:trial.reduce((m,e)=>(m[e.calibratedWhy]=(m[e.calibratedWhy]??0)+1,m),{}), failureModes
   }));
  }
 }
-function trackSwapped(i,L,R){return .4*(R[i-384]??0)+.22*(L[i-576]??0)+.08*(R[i-1200]??0)}
+
+
+const sameClip=clips[0],mono=Float32Array.from(sameClip.out,v=>v*.02),sameFit=fitCalibration(combine(mono,null,0),mono,mono);
+console.log(JSON.stringify({control:"identical-stereo-same-player",fit:{ok:sameFit.ok,why:sameFit.why??null}}));
