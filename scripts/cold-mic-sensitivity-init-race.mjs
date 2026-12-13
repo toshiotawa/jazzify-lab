@@ -232,7 +232,7 @@ try{
   }
  }
  for(const paired of output.filter(x=>x.caseId.startsWith('piano-plus-dm7-g7-'))){
-  const parts=paired.caseId.match(/^piano-plus-dm7-g7-(-?\\d+)-([0-9.]+)$/);if(!parts)continue;
+  const parts=paired.caseId.match(/^piano-plus-dm7-g7-(-?\d+)-([0-9.]+)$/);if(!parts)continue;
   const bgmDb=parts[1],bgmOffset=parts[2];
   const control=output.find(x=>x.saved===paired.saved&&x.caseId==='jazzify-dm7-g7-only-'+bgmDb+'-'+bgmOffset);
   for(const proof of paired.shadowProofs){
