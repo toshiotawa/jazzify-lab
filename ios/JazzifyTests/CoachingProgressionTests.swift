@@ -599,3 +599,29 @@ final class CoachingProgressionTests: XCTestCase {
         XCTAssertTrue(CoachingPlanLayout.canSkipDayTask(regularSlide))
     }
 }
+
+final class CoachingQuizLocalizationTests: XCTestCase {
+    func testBilingualQuizDecodingKeepsOriginalIDsAndOrder() throws {
+        let data = Data(#"""
+        {"locked":false,"quiz_questions":[
+          {"id":"q1","prompt":"ガイドトーンは？","prompt_en":" Which tones? ","options":[
+            {"id":"b","label":"3度と7度","label_en":"3rd and 7th"},
+            {"id":"a","label":"ルート","label_en":" \n "}
+          ]},
+          {"id":"q2","prompt":"旧問題","options":[{"id":"c","label":"旧選択肢"}]},
+          {"id":"q3","prompt":"日本語","prompt_en":"　","options":[
+            {"id":"d","label":"選択肢","label_en":null}
+          ]}
+        ]}
+        """#.utf8)
+        let slide = try JSONDecoder().decode(CoachingSlideDetailDTO.self, from: data)
+        let questions = try XCTUnwrap(slide.quizQuestions)
+        XCTAssertEqual(questions.map(\.id), ["q1", "q2", "q3"])
+        XCTAssertEqual(questions.map { $0.displayPrompt(locale: .en) }, ["Which tones?", "旧問題", "日本語"])
+        XCTAssertEqual(questions.map { $0.displayPrompt(locale: .ja) }, ["ガイドトーンは？", "旧問題", "日本語"])
+        let options = questions.flatMap(\.options)
+        XCTAssertEqual(options.map(\.id), ["b", "a", "c", "d"])
+        XCTAssertEqual(options.map { $0.displayLabel(locale: .en) }, ["3rd and 7th", "ルート", "旧選択肢", "選択肢"])
+        XCTAssertEqual(options.map { $0.displayLabel(locale: .ja) }, ["3度と7度", "ルート", "旧選択肢", "選択肢"])
+    }
+}
