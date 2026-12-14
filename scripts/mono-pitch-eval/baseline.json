@@ -1,0 +1,162 @@
+{
+  "baselineCommit": "d4761375cb7b4fb1703113fc450d11d77e3d04bc",
+  "modelSha256": "c50ca16a07297ddc2b788403268a43736cceb792ec599746da7d5486bca974b8",
+  "poly": {
+    "web": {
+      "summary": {
+        "cases": 8,
+        "total": 29,
+        "correct": 27,
+        "extra": 9,
+        "misses": 2,
+        "pairs": 0,
+        "seconds": 0,
+        "minCorrect": 2
+      },
+      "chordsSha256": "157f7e9daccab70c37ba0fdcceb10a9d06fdad3f07023f2920d4a2b435ec3544",
+      "benchmark": {
+        "normal": {
+          "overall": {
+            "total": 800,
+            "ok": 757,
+            "extra": 0,
+            "withDetail": 715
+          },
+          "gate": {
+            "total": 800,
+            "ok": 556,
+            "extra": 0
+          },
+          "rowsSha256": "b54026b78235fac9217e802c2dce96cc108f0227bcb29431df9b23b266ee27a0"
+        },
+        "stress": {
+          "overall": {
+            "total": 98,
+            "ok": 74,
+            "extra": 2,
+            "withDetail": 63
+          },
+          "gate": {
+            "total": 98,
+            "ok": 20,
+            "extra": 0
+          },
+          "rowsSha256": "1a4caef9abb75600af24df46674841d1820d8a303dee798bd4127bb0799d49e2"
+        },
+        "transfer": {
+          "overall": {
+            "total": 320,
+            "ok": 294,
+            "extra": 1,
+            "withDetail": 270
+          },
+          "gate": {
+            "total": 320,
+            "ok": 217,
+            "extra": 1
+          },
+          "rowsSha256": "383c4b4e21cc6249c2f92ec4fdbaba66ef32bd11d1951b3d1ba457e51ace1fcf"
+        }
+      }
+    },
+    "ios": {
+      "summary": {
+        "cases": 8,
+        "total": 29,
+        "correct": 27,
+        "extra": 9,
+        "misses": 2,
+        "pairs": 0,
+        "seconds": 0,
+        "minCorrect": 2
+      },
+      "chordsSha256": "157f7e9daccab70c37ba0fdcceb10a9d06fdad3f07023f2920d4a2b435ec3544",
+      "benchmark": {
+        "normal": {
+          "overall": {
+            "total": 800,
+            "ok": 757,
+            "extra": 0,
+            "withDetail": 715
+          },
+          "gate": {
+            "total": 800,
+            "ok": 556,
+            "extra": 0
+          },
+          "rowsSha256": "b54026b78235fac9217e802c2dce96cc108f0227bcb29431df9b23b266ee27a0"
+        },
+        "stress": {
+          "overall": {
+            "total": 98,
+            "ok": 74,
+            "extra": 2,
+            "withDetail": 63
+          },
+          "gate": {
+            "total": 98,
+            "ok": 20,
+            "extra": 0
+          },
+          "rowsSha256": "1a4caef9abb75600af24df46674841d1820d8a303dee798bd4127bb0799d49e2"
+        },
+        "transfer": {
+          "overall": {
+            "total": 320,
+            "ok": 294,
+            "extra": 1,
+            "withDetail": 270
+          },
+          "gate": {
+            "total": 320,
+            "ok": 217,
+            "extra": 1
+          },
+          "rowsSha256": "383c4b4e21cc6249c2f92ec4fdbaba66ef32bd11d1951b3d1ba457e51ace1fcf"
+        }
+      }
+    }
+  },
+  "cases": [
+    {"id":"scale-dry","sha256":"e85a1cb84f0c50418f1717675ede410df0e08148b66f820be2cee69a46ea3add","web":{"correct":13,"extra":9,"pairs":0,"seconds":0},"ios":{"correct":14,"extra":9,"pairs":1,"seconds":1}},
+    {"id":"scale-room","sha256":"40a673c140b9291cae97ff7759ae5dec58264793f69466244a8c49e652a0f8ef","web":{"correct":7,"extra":0,"pairs":0,"seconds":0},"ios":{"correct":7,"extra":0,"pairs":0,"seconds":0}},
+    {"id":"scale-quiet","sha256":"8ac386c9682d881292b82b1554555300823a2fe1b7c30cbe5a4e086afd5dbbff","web":{"correct":0,"extra":0,"pairs":0,"seconds":0},"ios":{"correct":0,"extra":0,"pairs":0,"seconds":0}},
+    {"id":"scale-legato","sha256":"6a19ab9748ae48fb39a1b3d9ed3f2e541abc93a3baf4682b01e68cac8c1ed1da","web":{"correct":14,"extra":4,"pairs":0,"seconds":1},"ios":{"correct":14,"extra":4,"pairs":0,"seconds":1}},
+    {"id":"bass-dry","sha256":"19dd8b76c39c906429ed9f9f212c061a99521d641bb831601d51f8831279059f","web":{"correct":15,"extra":8,"pairs":1,"seconds":1},"ios":{"correct":15,"extra":8,"pairs":1,"seconds":1}},
+    {"id":"bass-room","sha256":"1fcb3fe6fa786780d9406d68801578c0e7c8a78fdc7326df78cc82616e270ee6","web":{"correct":6,"extra":2,"pairs":0,"seconds":1},"ios":{"correct":6,"extra":2,"pairs":0,"seconds":1}},
+    {"id":"bass-quiet","sha256":"24b95f6169322379697638e6f6dea0a8b4ce29959b0a8d1ffd584af8dfe6ca41","web":{"correct":0,"extra":0,"pairs":0,"seconds":0},"ios":{"correct":0,"extra":0,"pairs":0,"seconds":0}},
+    {"id":"bass-legato","sha256":"219dd668ab0379fd520199c111d61c50609ae2c7265e9f249becbd5cc8823a6a","web":{"correct":10,"extra":9,"pairs":0,"seconds":1},"ios":{"correct":10,"extra":9,"pairs":0,"seconds":1}},
+    {"id":"chroma-dry","sha256":"35a73cdd2732f3dc3a8cdd1b847c69bdcf19efcab2c541e72cd8ef23fef40510","web":{"correct":12,"extra":8,"pairs":0,"seconds":1},"ios":{"correct":12,"extra":9,"pairs":0,"seconds":1}},
+    {"id":"chroma-room","sha256":"d314ef65ea970f3bffe16f7ad7bb273a1136c094d046ddf31e70fd110a9bc7b7","web":{"correct":11,"extra":0,"pairs":0,"seconds":0},"ios":{"correct":12,"extra":0,"pairs":1,"seconds":1}},
+    {"id":"chroma-quiet","sha256":"cd0b8ddaaee1d6b32c59c8ed40609a88a82b326d6f9def8fddc3a73596a89d1a","web":{"correct":0,"extra":0,"pairs":0,"seconds":0},"ios":{"correct":0,"extra":0,"pairs":0,"seconds":0}},
+    {"id":"chroma-legato","sha256":"2c395c1aa978261ba05412f0d4205062f5464c5d7a0319bae667f880b5ff8847","web":{"correct":11,"extra":1,"pairs":0,"seconds":0},"ios":{"correct":11,"extra":1,"pairs":0,"seconds":0}},
+    {"id":"treble-dry","sha256":"9509f3d7351266d9ba2ca76c504aa750c833033a28afdd97cc7c6fb5c6bb4842","web":{"correct":14,"extra":12,"pairs":0,"seconds":0},"ios":{"correct":15,"extra":14,"pairs":1,"seconds":1}},
+    {"id":"treble-room","sha256":"4084a3a0ee66cca529ea8d863b13660fe433c9989e3251eeb108600a528ac27c","web":{"correct":3,"extra":0,"pairs":0,"seconds":0},"ios":{"correct":3,"extra":0,"pairs":0,"seconds":0}},
+    {"id":"treble-quiet","sha256":"026fae51dd49e2f7fbce2fa6d6a9544f5a39ca203466c66f5b5dda97799dd2bf","web":{"correct":0,"extra":0,"pairs":0,"seconds":0},"ios":{"correct":0,"extra":0,"pairs":0,"seconds":0}},
+    {"id":"treble-legato","sha256":"a795263c1be9d067e59489dcf163c45dcb0b4f3d21a1e6342f98887593292f66","web":{"correct":9,"extra":3,"pairs":0,"seconds":0},"ios":{"correct":9,"extra":3,"pairs":0,"seconds":0}},
+    {"id":"turns-dry","sha256":"4786e6149d8a6d71abf70ea7590c10abc213057a1c752d9bcde4ac42db30cfb0","web":{"correct":13,"extra":5,"pairs":0,"seconds":0},"ios":{"correct":13,"extra":5,"pairs":0,"seconds":0}},
+    {"id":"turns-room","sha256":"a98418b335ac6ec522c3352b8c8d41b9d28ce52c1d7f396665cf9e0dc89e3f02","web":{"correct":5,"extra":1,"pairs":0,"seconds":0},"ios":{"correct":5,"extra":1,"pairs":0,"seconds":0}},
+    {"id":"turns-quiet","sha256":"846eb3ee92eb24d2ba7b5dcef39bd326be6d66eaece6568457aca1881e4d02d3","web":{"correct":0,"extra":0,"pairs":0,"seconds":0},"ios":{"correct":0,"extra":0,"pairs":0,"seconds":0}},
+    {"id":"turns-legato","sha256":"8e778affd7cffb7b5bb28c35ea8a45c4cc897a838ec06fddf5019fc9a2603220","web":{"correct":7,"extra":7,"pairs":0,"seconds":0},"ios":{"correct":7,"extra":7,"pairs":0,"seconds":0}},
+    {"id":"leaps-dry","sha256":"3f7d5af19374e0005aa3a92d889aed264f2e4f868561a1f42cff01ec52664646","web":{"correct":15,"extra":12,"pairs":1,"seconds":1},"ios":{"correct":15,"extra":12,"pairs":1,"seconds":1}},
+    {"id":"leaps-room","sha256":"1ea2d076781b89088a17472a471eb91aeda4735cc99b6a76ef92d8147276af7c","web":{"correct":8,"extra":1,"pairs":0,"seconds":0},"ios":{"correct":8,"extra":1,"pairs":0,"seconds":0}},
+    {"id":"leaps-quiet","sha256":"c9c3d426f5955623c28fb4ae14480b4e87c3980880392187f0889d1dbf9b1ed6","web":{"correct":0,"extra":0,"pairs":0,"seconds":0},"ios":{"correct":0,"extra":0,"pairs":0,"seconds":0}},
+    {"id":"leaps-legato","sha256":"ac399f35f1b32304707f9c6800dfbcfc17e9b1bcaeba876193660635282b92ad","web":{"correct":14,"extra":3,"pairs":1,"seconds":1},"ios":{"correct":14,"extra":3,"pairs":1,"seconds":1}},
+    {"id":"scale-transfer","sha256":"7291f28396cd66c5f93d3b89b9f646b7b63522a298bedffcbe6c714970f79d76","web":{"correct":0,"extra":0,"pairs":0,"seconds":0},"ios":{"correct":0,"extra":0,"pairs":0,"seconds":0}},
+    {"id":"bass-transfer","sha256":"f34abb8a4e625411b51f064e7288eb7950c76d6052425c3d4443ca7f28513fdf","web":{"correct":0,"extra":0,"pairs":0,"seconds":0},"ios":{"correct":0,"extra":0,"pairs":0,"seconds":0}},
+    {"id":"chroma-transfer","sha256":"9d34af7a936b66b2f37fd656150b979d08c03bf588121b509ea693125a9f86ca","web":{"correct":0,"extra":0,"pairs":0,"seconds":0},"ios":{"correct":0,"extra":0,"pairs":0,"seconds":0}},
+    {"id":"treble-transfer","sha256":"6e8349cdc9208b0379537fb877174dc8ea0c06da53d24c68946ef54e404ba070","web":{"correct":0,"extra":0,"pairs":0,"seconds":0},"ios":{"correct":0,"extra":0,"pairs":0,"seconds":0}},
+    {"id":"turns-transfer","sha256":"0d6035b55f1d012bf97f4a5c0ef40e124531407cc270c6aec0c799cc7e92dbc0","web":{"correct":0,"extra":0,"pairs":0,"seconds":0},"ios":{"correct":0,"extra":0,"pairs":0,"seconds":0}},
+    {"id":"leaps-transfer","sha256":"ebb3e24f2ed0160b1a523d64fa5b60a747ea6e08f8a13c77e9ccc6058cfbff40","web":{"correct":0,"extra":0,"pairs":0,"seconds":0},"ios":{"correct":0,"extra":0,"pairs":0,"seconds":0}},
+    {"id":"silence","sha256":"6d221c7a6888602506abb5b3b5cce8dcfddc9b0a4078d61204998e13717ef9cd","web":{"correct":0,"extra":0,"pairs":0,"seconds":0},"ios":{"correct":0,"extra":0,"pairs":0,"seconds":0}},
+    {"id":"white-noise","sha256":"d7c4a6ea5fb2cfb9bad57b0c0b7c4c829227c25d8b42ae3cc1b208f80452d5ab","web":{"correct":0,"extra":0,"pairs":0,"seconds":0},"ios":{"correct":0,"extra":0,"pairs":0,"seconds":0}},
+    {"id":"filtered-noise-clicks","sha256":"65247f48d4eb2c12f817bde8727a73fcc3898f460dfb6b0cf9fae32ba449a507","web":{"correct":0,"extra":0,"pairs":0,"seconds":0},"ios":{"correct":0,"extra":0,"pairs":0,"seconds":0}},
+    {"id":"decay-48","sha256":"d44292c7290e6dabefbee6e0fd5f5376c64c133236dc4c2db5f7033bdf51b788","web":{"correct":1,"extra":3,"pairs":0,"seconds":0},"ios":{"correct":1,"extra":3,"pairs":0,"seconds":0}},
+    {"id":"decay-60","sha256":"2449eb7850e11921c13f16784078eaf8c939bd204207d0736b93bb004b0103d7","web":{"correct":1,"extra":1,"pairs":0,"seconds":0},"ios":{"correct":1,"extra":1,"pairs":0,"seconds":0}},
+    {"id":"decay-72","sha256":"d638d6180e40174ec30be1201423e3bdf8116c9914d07d06c50baf3b0833976f","web":{"correct":1,"extra":1,"pairs":0,"seconds":0},"ios":{"correct":1,"extra":1,"pairs":0,"seconds":0}},
+    {"id":"decay-84","sha256":"840d18c989a805c08df885f1dab24e4f0708830ab438989eb3606e2655330806","web":{"correct":1,"extra":0,"pairs":0,"seconds":0},"ios":{"correct":1,"extra":0,"pairs":0,"seconds":0}},
+    {"id":"harmonics","sha256":"29d5262e836a88c3526831589e4d2ff262f5a5e6dd60fc7d773566ec07664094","web":{"correct":1,"extra":0,"pairs":0,"seconds":0},"ios":{"correct":1,"extra":0,"pairs":0,"seconds":0}},
+    {"id":"pedal-reflections","sha256":"46cb3d10f7de6396afdb7443a66a0d88784f9b6c5a9b6139951e860c0e8a2dcf","web":{"correct":1,"extra":0,"pairs":0,"seconds":0},"ios":{"correct":1,"extra":0,"pairs":0,"seconds":0}},
+    {"id":"sustain-beats","sha256":"53b0a9656c55f68a567f0dc143c862f3d3aa5616e7661c76532f042bd234af93","web":{"correct":1,"extra":0,"pairs":0,"seconds":0},"ios":{"correct":1,"extra":0,"pairs":0,"seconds":0}}
+  ]
+}

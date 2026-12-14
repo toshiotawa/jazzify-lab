@@ -1,0 +1,159 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+// All times, including the match windows, are integer 48 kHz source positions.
+export const rate = 48_000;
+const step = rate * 60 / (160 * 4);
+const lead = rate / 2;
+const bank = readFileSync(new URL('../../ios/Jazzify/Resources/FuchsMoehrFeltPianoLite.sf2', import.meta.url));
+const data = bank.indexOf('smpl') + 8;
+const headers = bank.lastIndexOf('shdr') + 8;
+
+const melodies = {
+  scale:  [60, 62, 64, 64, 65, 67, 69, 71, 72, 71, 69, 69, 67, 65, 64, 62],
+  bass:   [48, 48, 52, 55, 58, 57, 55, 53, 50, 53, 57, 60, 60, 57, 53, 50],
+  chroma: [60, 61, 62, 63, 64, 64, 65, 66, 67, 68, 69, 70, 71, 72, 71, 71],
+  treble: [72, 76, 79, 83, 83, 84, 81, 77, 74, 77, 81, 84, 86, 86, 83, 79],
+  turns:  [64, 65, 64, 62, 62, 60, 62, 60, 59, 59, 60, 62, 60, 64, 67, 64],
+  leaps:  [55, 62, 62, 71, 76, 72, 67, 60, 57, 64, 69, 72, 76, 76, 71, 64],
+};
+// Nominal dBFS per note, one-pole low pass coefficient, key-down and release
+// times in samples, SNR, early reflection gains. No alignment to detector hops.
+const profiles = {
+  dry:    { db: -24, lp: 1,    down: 2880, tail: 600,  snr: Infinity, taps: [] },
+  room:   { db: -34, lp: 0.3,  down: 3500, tail: 850,  snr: 23, taps: [0.19, -0.14, 0.10] },
+  quiet:  { db: -46, lp: 0.08, down: 3200, tail: 850,  snr: 16, taps: [0.13, -0.09, 0.06] },
+  legato: { db: -30, lp: 0.4,  down: 4250, tail: 1050, snr: 25, taps: [0.21, -0.15, 0.11] },
+};
+const transfer = { db: -40, lp: 0.15, down: 3750, tail: 900, snr: 19, taps: [-0.08, 0.16, 0.09] };
+
+function addPiano(pcm, start, midi, { db, lp, down, tail }, velocity = 1) {
+  const key = Math.round(midi / 3) * 3;
+  const header = headers + 46 * ((key - 21) / 3);
+  assert.equal(bank.toString('ascii', header, header + 4), 'f' + key + 'L');
+  assert.equal(bank.readUInt32LE(header + 36), rate);
+  assert.equal(bank[header + 40], key);
+  const offset = bank.readUInt32LE(header + 20);
+  const ratio = 2 ** ((midi - key) / 12);
+  const length = Math.min(pcm.length - start, down + 8 * tail);
+  assert.ok(offset + Math.ceil(length * ratio) < bank.readUInt32LE(header + 24));
+  const sample = new Float32Array(length);
+  let filtered = 0;
+  let energy = 0;
+  for (let i = 0; i < length; i++) {
+    const pos = i * ratio;
+    const j = data + 2 * (offset + Math.floor(pos));
+    const a = bank.readInt16LE(j);
+    const b = bank.readInt16LE(j + 2);
+    filtered += lp * (a + (pos % 1) * (b - a) - filtered);
+    sample[i] = filtered * Math.exp(-Math.max(0, i - down) / tail);
+    if (i < step) energy += sample[i] ** 2;
+  }
+  const gain = velocity * 10 ** (db / 20) / Math.sqrt(energy / step);
+  for (let i = 0; i < length; i++) pcm[start + i] += gain * sample[i];
+}
+
+function addRoom(pcm, taps, delays = [841, 1673, 2134]) {
+  // Walk backwards so each tap uses the dry waveform.
+  for (let i = pcm.length - 1; i >= 0; i--) {
+    for (let j = 0; j < taps.length; j++) {
+      if (i >= delays[j]) pcm[i] += taps[j] * pcm[i - delays[j]];
+    }
+  }
+}
+
+function addNoise(pcm, db, seed, lowPass = 1) {
+  const gain = 10 ** (db / 20) * Math.sqrt(3 * (2 - lowPass) / lowPass);
+  let state = 0;
+  for (let i = 0; i < pcm.length; i++) {
+    seed = (seed * 16807) % 2147483647;
+    state += lowPass * (seed / 1073741823.5 - 1 - state);
+    pcm[i] += gain * state;
+  }
+}
+
+function phrase(id, notes, profile, seed) {
+  assert.equal(notes.length, 16);
+  const repeats = notes.flatMap((midi, i) => midi === notes[i - 1] ? [i] : []);
+  assert.ok(repeats.length === 2 && repeats[1] - repeats[0] > 1, id);
+  const pcm = new Float32Array(2 * lead + 16 * step);
+  const expected = notes.map((midi, i) => {
+    const start = lead + i * step;
+    const velocity = profile === profiles.dry ? 1 : 0.94 + 0.22 * Math.sin(3.45 * i + seed);
+    addPiano(pcm, start, midi, profile, velocity);
+    return { midi, start, end: start + step };
+  });
+  addRoom(pcm, profile.taps);
+  addNoise(pcm, profile.db - profile.snr, seed);
+  return { id, kind: 'phrase', pcm, expected, repeats };
+}
+
+function control(id, midi, render) {
+  const pcm = new Float32Array(rate * 3);
+  render(pcm);
+  const expected = midi === null ? [] : [{ midi, start: lead, end: lead + step }];
+  return { id, kind: 'control', pcm, expected, repeats: [] };
+}
+
+export function* monoFixtures() {
+  let seed = 1747;
+  for (const [name, notes] of Object.entries(melodies)) {
+    for (const [condition, profile] of Object.entries(profiles)) {
+      yield phrase(name + '-' + condition, notes, profile, seed += 137);
+    }
+  }
+  // Different keys, reversed order, new velocity and room profile.
+  for (const [i, [name, notes]] of Object.entries(melodies).entries()) {
+    const shift = [3, 2, -3, -2, 5, -4][i];
+    yield phrase(name + '-transfer', notes.map((midi) => midi + shift).reverse(), transfer, seed += 193);
+  }
+  yield control('silence', null, () => {});
+  yield control('white-noise', null, (pcm) => addNoise(pcm, -38, 103));
+  yield control('filtered-noise-clicks', null, (pcm) => {
+    addNoise(pcm, -44, 731, 0.045);
+    for (let i = lead; i < pcm.length - step; i += step) {
+      for (let j = 0; j < 240; j++) pcm[i + j] += 0.07 * Math.exp(-j / 38) * Math.sin(j * 1.73);
+    }
+  });
+  // Original recordings at their native pitch, without loop points or key repeats.
+  for (const midi of [48, 60, 72, 84]) {
+    yield control('decay-' + midi, midi, (pcm) => {
+      addPiano(pcm, lead, midi, { db: -24, lp: 1, down: 2 * rate, tail: 1700 });
+    });
+  }
+  yield control('harmonics', 57, (pcm) => {
+    for (let i = lead; i < pcm.length; i++) {
+      const t = (i - lead) / rate;
+      const p = 2 * Math.PI * 220 * t;
+      pcm[i] = 0.08 * (1 - Math.exp(-400 * t)) * (Math.sin(p) * Math.exp(-3 * t)
+        + 0.9 * Math.sin(2 * p) * Math.exp(-1.5 * t) + 0.55 * Math.sin(3 * p) * Math.exp(-2 * t));
+    }
+  });
+  yield control('pedal-reflections', 65, (pcm) => {
+    addPiano(pcm, lead, 65, { db: -28, lp: 0.5, down: 36000, tail: 11000 });
+    addRoom(pcm, [0.28, -0.21, 0.17, 0.11, -0.08], [971, 2187, 4207, 6361, 9199]);
+    addNoise(pcm, -63, 9311);
+  });
+  yield control('sustain-beats', 69, (pcm) => {
+    for (let i = lead; i < pcm.length; i++) {
+      const t = (i - lead) / rate;
+      pcm[i] = 0.05 * (Math.sin(2 * Math.PI * 440 * t) + 0.83 * Math.sin(2 * Math.PI * 444 * t));
+    }
+  });
+}
+
+export function* chordFixtures() {
+  // Real simultaneous keys, including octave doublings. Score by exact MIDI.
+  const chords = [[48, 55, 64], [53, 57, 60], [55, 59, 62, 65], [60, 64, 67, 71],
+    [50, 57, 62, 65], [57, 60, 64, 69], [62, 66, 69], [65, 69, 72, 76]];
+  for (const [i, notes] of chords.entries()) {
+    const pcm = new Float32Array(rate * 2);
+    const expected = notes.map((midi) => {
+      addPiano(pcm, lead, midi, { ...profiles.room, down: 26400, tail: 2400 });
+      return { midi, start: lead, end: lead + rate / 4 };
+    });
+    if (i % 2) addRoom(pcm, profiles.room.taps);
+    addNoise(pcm, -64, 5527 + i);
+    yield { id: 'chord-' + notes.join('-'), kind: 'chord', pcm, expected, repeats: [] };
+  }
+}
