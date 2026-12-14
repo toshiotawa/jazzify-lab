@@ -83,6 +83,7 @@
 		1E714EDEA2479FCF52815332 /* BalloonRushGameSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DDAC8FAAC690D0E37B2A14 /* BalloonRushGameSession.swift */; };
 		1ECBA9F013328937B907D2AA /* EarTrainingLoadProgressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD4EC2AC7690D20AA02F1CBC /* EarTrainingLoadProgressTests.swift */; };
 		1ED5EED16ABB47B78521E652 /* PestoDecimatorState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80700AD969E1229570EA6030 /* PestoDecimatorState.swift */; };
+		1ED73DBB403C446F9A0F6E88 /* PestoPeriodicity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80CCB5A281134582BF38978F /* PestoPeriodicity.swift */; };
 		1F02434878CA9F3819451CEB /* TrainingKeyboardRange.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F3FEA4B801BA2C1FA8F69D5 /* TrainingKeyboardRange.swift */; };
 		1F106D65FDE2285C374469D4 /* DefenseTutorialInputViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23FA13BE1F7B64D53182DB58 /* DefenseTutorialInputViews.swift */; };
 		1F1AEFF43D5C156CD7ACD35E /* BalloonRushSpawn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7015BD0D0131C898624259 /* BalloonRushSpawn.swift */; };
@@ -351,6 +352,7 @@
 		AC36839E2864B4BA360B7197 /* SurvivalBossEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B97734F6F02D7D4A8F9DCC03 /* SurvivalBossEngine.swift */; };
 		AC6AE0618B2EE4868993BF83 /* AnalyticsTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9F375E789BA4E965723D645 /* AnalyticsTracker.swift */; };
 		ACF31B675780FD88AB949425 /* PestoNativeModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EEF4D3C839DA31B7C8C3023 /* PestoNativeModelTests.swift */; };
+		ACF5A47AF5824A5E86490BB5 /* PestoPeriodicityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EF4ACBB1690486698AB7168 /* PestoPeriodicityTests.swift */; };
 		AD6F15149CCDCAF9944C414B /* SurvivalDescentTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = D82BC28D5575DEEE8A1AE11E /* SurvivalDescentTheme.swift */; };
 		AD8BD6B86CF29233A4B79D0C /* SurvivalTutorialV3LessonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBAE45F2D02963E349EC267D /* SurvivalTutorialV3LessonView.swift */; };
 		ADC1F582DF917C5A6A7F43F0 /* UserStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8965BF87290861DA4507B67 /* UserStats.swift */; };
@@ -804,6 +806,7 @@
 		7EBB7621CB3C6536A49F3909 /* EarTrainingChordOsmdParrySpan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingChordOsmdParrySpan.swift; sourceTree = "<group>"; };
 		7ED993F78D97573F2ACB0326 /* DefensePhraseJudge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefensePhraseJudge.swift; sourceTree = "<group>"; };
 		7EEF4D3C839DA31B7C8C3023 /* PestoNativeModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PestoNativeModelTests.swift; sourceTree = "<group>"; };
+		7EF4ACBB1690486698AB7168 /* PestoPeriodicityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PestoPeriodicityTests.swift; sourceTree = "<group>"; };
 		7EF02ACFD14CC587854BC574 /* SurvivalJoystickView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalJoystickView.swift; sourceTree = "<group>"; };
 		7F20AB2665F4C32925E41241 /* SurvivalTutorialV4Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalTutorialV4Models.swift; sourceTree = "<group>"; };
 		7F73122EAF6CBA32A19F7807 /* SurvivalPhraseEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalPhraseEngineTests.swift; sourceTree = "<group>"; };
@@ -811,6 +814,7 @@
 		7F76672005EE666A9B39BC95 /* SurvivalModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalModels.swift; sourceTree = "<group>"; };
 		7FF2E15DC17FD747DB1FC9E0 /* SurvivalGameLoop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalGameLoop.swift; sourceTree = "<group>"; };
 		80700AD969E1229570EA6030 /* PestoDecimatorState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PestoDecimatorState.swift; sourceTree = "<group>"; };
+		80CCB5A281134582BF38978F /* PestoPeriodicity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PestoPeriodicity.swift; sourceTree = "<group>"; };
 		8106DE015E72BD51EF5DA841 /* EarTrainingMusicXmlTransposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingMusicXmlTransposer.swift; sourceTree = "<group>"; };
 		81302253FD7261D38D3D7AF1 /* DefenseTrainingGuidance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefenseTrainingGuidance.swift; sourceTree = "<group>"; };
 		81A296FA30F7AD566E5F1C60 /* EarTrainingTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingTypes.swift; sourceTree = "<group>"; };
@@ -1366,6 +1370,7 @@
 				F4155862919DF7AD46583EDF /* PestoModelInputsTests.swift */,
 				892204BECA94E2EC395D9CE3 /* PestoDecimatorTests.swift */,
 				7EEF4D3C839DA31B7C8C3023 /* PestoNativeModelTests.swift */,
+				7EF4ACBB1690486698AB7168 /* PestoPeriodicityTests.swift */,
 			);
 			path = JazzifyPestoTests;
 			sourceTree = "<group>";
@@ -1831,6 +1836,7 @@
 				E9F0A1B2C3D4E5F60718293A /* PitchPleaseAssetServer.swift */,
 				A2B3C4D5E6F708192A3B4C5D /* PitchPleaseSampleSocket.swift */,
 				80700AD969E1229570EA6030 /* PestoDecimatorState.swift */,
+				80CCB5A281134582BF38978F /* PestoPeriodicity.swift */,
 				BE06ED770527F1EB6E7E93D9 /* PestoModelInputs.swift */,
 				4D822861991C2E994A0BE8D3 /* PitchOnsetTracker.swift */,
 				2E4DC894813C1800B8E45772 /* QuestJinglePlayer.swift */,
@@ -2826,6 +2832,7 @@
 				D8E9F0A1B2C3D4E5F6071829 /* PitchPleaseAssetServer.swift in Sources */,
 				F1A2B3C4D5E60718293A4B5C /* PitchPleaseSampleSocket.swift in Sources */,
 				1ED5EED16ABB47B78521E652 /* PestoDecimatorState.swift in Sources */,
+				1ED73DBB403C446F9A0F6E88 /* PestoPeriodicity.swift in Sources */,
 				791019D929DE30727DF4CACB /* PestoModelInputs.swift in Sources */,
 				A1B2C3D4E5F60718293A4B5C /* PitchAttackEnvelope.swift in Sources */,
 				361DB20434662D7CEB99F82B /* PitchOnsetTracker.swift in Sources */,
@@ -3015,6 +3022,7 @@
 				69B05DF90077AEBCD32BB58E /* PestoModelInputsTests.swift in Sources */,
 				0095BD48BE53E3FA30FEBC84 /* PestoDecimatorTests.swift in Sources */,
 				ACF31B675780FD88AB949425 /* PestoNativeModelTests.swift in Sources */,
+				ACF5A47AF5824A5E86490BB5 /* PestoPeriodicityTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
