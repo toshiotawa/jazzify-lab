@@ -66,6 +66,8 @@ export class PitchAttackEnvelope {
   private readonly orderedScratch: Float32Array;
   private writeIndex = 0;
   private filled = 0;
+  private ordered = false;
+  private broadbandDb: number | undefined;
 
   constructor(
     windowSamples = PITCH_ATTACK_ENVELOPE_WINDOW_SAMPLES,
@@ -79,9 +81,13 @@ export class PitchAttackEnvelope {
     this.ring.fill(0);
     this.writeIndex = 0;
     this.filled = 0;
+    this.ordered = false;
+    this.broadbandDb = undefined;
   }
 
   pushSamples(samples: Float32Array): void {
+    this.ordered = false;
+    this.broadbandDb = undefined;
     // 復元履歴が窓より長い場合、最終窓に残らない先頭部分は処理しない。
     const start = Math.max(0, samples.length - this.ring.length);
     for (let index = start; index < samples.length; index += 1) {
@@ -96,8 +102,11 @@ export class PitchAttackEnvelope {
     if (sampleCount <= 0) {
       return -120;
     }
-    const ordered = this.orderedWindow(sampleCount);
-    return energyToDb(computeWindowRmsEnergy(ordered, this.hannWindow, sampleCount));
+    if (this.broadbandDb === undefined) {
+      const ordered = this.orderedWindow(sampleCount);
+      this.broadbandDb = energyToDb(computeWindowRmsEnergy(ordered, this.hannWindow, sampleCount));
+    }
+    return this.broadbandDb;
   }
 
   computeAttackDb(referenceMidi: number): number {
@@ -106,10 +115,10 @@ export class PitchAttackEnvelope {
       return -120;
     }
 
-    const ordered = this.orderedWindow(sampleCount);
     if (referenceMidi < 0 || !Number.isFinite(referenceMidi)) {
       return this.computeBroadbandDb();
     }
+    const ordered = this.orderedWindow(sampleCount);
     const fundamentalHz = midiToHz(Math.round(referenceMidi));
     const energy = goertzelEnergy(ordered, this.hannWindow, sampleCount, fundamentalHz)
       + goertzelEnergy(ordered, this.hannWindow, sampleCount, fundamentalHz * 2) * 0.5;
@@ -117,12 +126,15 @@ export class PitchAttackEnvelope {
   }
 
   private orderedWindow(sampleCount: number): Float32Array {
+    // Goertzel と広帯域 RMS で同じ窓を参照する。
+    if (this.ordered) return this.orderedScratch;
     const start = this.filled < this.ring.length
       ? 0
       : this.writeIndex;
     for (let index = 0; index < sampleCount; index += 1) {
       this.orderedScratch[index] = this.ring[(start + index) % this.ring.length];
     }
+    this.ordered = true;
     return this.orderedScratch;
   }
 

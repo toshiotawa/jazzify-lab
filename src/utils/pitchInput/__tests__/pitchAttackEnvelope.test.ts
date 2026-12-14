@@ -79,6 +79,26 @@ describe('PitchAttackEnvelope', () => {
     expect(envelope.computeBroadbandDb()).toBe(envelope.computeAttackDb(-1));
   });
 
+  it('invalidates the shared broadband and band window on push and reset', () => {
+    const envelope = new PitchAttackEnvelope();
+    const sound = synthesizeBurst(67, 40, 0, 1);
+    envelope.pushSamples(sound);
+    const attack = envelope.computeAttackDb(67);
+    const rms = envelope.computeBroadbandDb();
+    expect(attack).toBeGreaterThan(-90);
+    expect(rms).toBeGreaterThan(-90);
+    expect(envelope.computeAttackDb(-1)).toBe(rms);
+    envelope.pushSamples(new Float32Array(PITCH_ATTACK_ENVELOPE_WINDOW_SAMPLES));
+    expect(envelope.computeBroadbandDb()).toBe(-120);
+    expect(envelope.computeAttackDb(67)).toBe(-120);
+    envelope.pushSamples(sound);
+    expect(envelope.computeBroadbandDb()).toBe(rms);
+    expect(envelope.computeAttackDb(67)).toBe(attack);
+    envelope.reset();
+    expect(envelope.computeBroadbandDb()).toBe(-120);
+    expect(envelope.computeAttackDb(67)).toBe(-120);
+  });
+
   it('広帯域ノイズでは G 帯域エネルギーが立ち上がらない', () => {
     const envelope = new PitchAttackEnvelope();
     const noise = new Float32Array(PITCH_ATTACK_ENVELOPE_WINDOW_SAMPLES);

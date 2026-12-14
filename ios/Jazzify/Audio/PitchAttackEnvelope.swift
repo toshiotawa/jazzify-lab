@@ -15,6 +15,8 @@ final class PitchAttackEnvelope {
     private let hannWindow: [Float]
     private var writeIndex = 0
     private var filled = 0
+    private var ordered = false
+    private var broadbandDb: Double?
     private var mutableRing: [Float]
 
     init(windowSamples: Int = PitchAttackEnvelopeConstants.windowSamples) {
@@ -26,12 +28,16 @@ final class PitchAttackEnvelope {
     func reset() {
         writeIndex = 0
         filled = 0
+        ordered = false
+        broadbandDb = nil
     }
 
     func pushSamples(_ samples: UnsafePointer<Float>, count: Int) {
         let capacity = mutableRing.count
         let copied = min(count, capacity)
         guard copied > 0 else { return }
+        ordered = false
+        broadbandDb = nil
         let source = samples.advanced(by: count - copied)
         let first = min(copied, capacity - writeIndex)
         mutableRing.withUnsafeMutableBufferPointer { ring in
@@ -47,13 +53,16 @@ final class PitchAttackEnvelope {
 
     func computeBroadbandDb() -> Double {
         guard filled > 0 else { return -120 }
+        if let broadbandDb { return broadbandDb }
         let sampleCount = filled
         copyOrderedWindow(sampleCount: sampleCount)
-        return Self.energyToDb(Self.computeWindowRmsEnergy(
+        let db = Self.energyToDb(Self.computeWindowRmsEnergy(
             samples: orderedScratch,
             window: hannWindow,
             sampleCount: sampleCount
         ))
+        broadbandDb = db
+        return db
     }
 
     func computeAttackDb(targets: PitchAttackEnvelopeTargets) -> Double {
@@ -84,10 +93,13 @@ final class PitchAttackEnvelope {
     }
 
     private func copyOrderedWindow(sampleCount: Int) {
+        // Goertzel と広帯域 RMS で同じ窓を参照する。
+        guard !ordered else { return }
         let start = filled < mutableRing.count ? 0 : writeIndex
         for index in 0..<sampleCount {
             orderedScratch[index] = mutableRing[(start + index) % mutableRing.count]
         }
+        ordered = true
     }
 
     private func resolveTargetMidis(targets: PitchAttackEnvelopeTargets) -> [Int] {
