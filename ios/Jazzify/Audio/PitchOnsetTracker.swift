@@ -438,16 +438,22 @@ final class PitchOnsetTracker {
         // Raw Hann RMS and model volume have different reference levels.
         let rawFloorDb = config.onsetLevelDb - 30
         let previous = currentNote >= 0 ? currentNote : suspendedNote
-        let pastGuard = frameIndex - lastNoteOnFrame >= max(7, config.minNoteFrames, config.retriggerGuardFrames)
+        // The 25 ms window needs two new 5 ms hops clear of the last strike.
+        let guardFrames = max(7, config.minNoteFrames, config.retriggerGuardFrames)
+        let pastGuard = frameIndex - lastNoteOnFrame >= guardFrames
 
-        if rawTroughFrame < 0 || rawDb <= rawTroughDb || Double(frameIndex - rawTroughFrame) * hopMs > config.repeatAttackWindowMs {
+        if rawTroughFrame < 0 || rawDb <= rawTroughDb
+            || Double(frameIndex - rawTroughFrame) * hopMs > config.repeatAttackWindowMs {
             rawTroughDb = rawDb
             rawTroughFrame = frameIndex
         }
         // Require both a break in periodicity and recovery near the old peak.
-        if previous >= 0, pastGuard, lastBreakFrame >= 0, Double(frameIndex - lastBreakFrame) * hopMs <= 25,
+        let riseDb = rawDb - rawTroughDb
+        if previous < 0 {
+            if riseDb >= config.attackRiseDb { rawAttackFrame = frameIndex }
+        } else if pastGuard, lastBreakFrame >= 0, Double(frameIndex - lastBreakFrame) * hopMs <= 25,
            noteRawPeakDb - rawTroughDb >= config.repeatDipDb,
-           rawDb - rawTroughDb >= 4, rawDb >= noteRawPeakDb - config.repeatPeakRecoveryMaxDropDb,
+           riseDb >= 4, rawDb >= noteRawPeakDb - config.repeatPeakRecoveryMaxDropDb,
            rawAttackFrame < 0 || Double(frameIndex - rawAttackFrame) * hopMs >= 50 {
             rawAttackFrame = frameIndex
         }
@@ -457,7 +463,10 @@ final class PitchOnsetTracker {
         let modelVoiced = validModel && frame.confidence >= config.minConfidence
         let noRecentPeriod = lastClearFrame < 0 || Double(frameIndex - lastClearFrame) * hopMs >= 35
         let modelOnly = period.clarity < 0.5 && modelVoiced && noRecentPeriod
-        let audible = validModel && rawDb > rawFloorDb && levelDb > config.onsetLevelDb
+        // Require an actual attack before accepting a weak initial pitch (fan hum, late resonances).
+        let attackAgeMs = Double(frameIndex - rawAttackFrame) * hopMs
+        let canStart = previous >= 0 || modelVoiced || (rawAttackFrame >= 0 && attackAgeMs <= 80)
+        let audible = canStart && validModel && rawDb > rawFloorDb && levelDb > config.onsetLevelDb
         let note = audible && (clear || modelOnly)
             ? Self.quantizePrediction(clear ? period.midi : frame.prediction) ?? -1 : -1
         if note != lastStableNote || note <= 0 {
@@ -480,11 +489,11 @@ final class PitchOnsetTracker {
             && Double(frameIndex - modelSupportFrame) * hopMs <= 20 && (immediate || pitchStableCount >= required)
         let same = isSamePitchClass(note, previous)
         // Let a new key displace the old pitch before accepting a repeat.
-        let attackAgeMs = Double(frameIndex - rawAttackFrame) * hopMs
         let fresh = rawAttackFrame >= 0 && attackAgeMs >= 20 && attackAgeMs <= 60
         if confirmed, previous < 0 || pastGuard,
            fresh || (!same && !isRecentlyReleased(quantized: note, frameIndex: frameIndex)) {
-            let onset = same ? rawAttackFrame : pitchStableStartFrame
+            // Never backdate a newly corroborated pitch through a long disagreement.
+            let onset = same ? rawAttackFrame : max(pitchStableStartFrame, frameIndex - required + 1)
             if currentNote >= 0 { emitNoteOff(&events, note: currentNote, frameIndex: frameIndex) }
             emitNoteOn(
                 &events, note: note, frameIndex: frameIndex, onsetFrameIndex: max(onset, lastNoteOnFrame + 1),
@@ -502,8 +511,10 @@ final class PitchOnsetTracker {
             if currentNote >= 0, releaseCount >= config.releaseFrames {
                 scheduleNoteOff(&events, note: currentNote, frameIndex: frameIndex)
             }
-            if currentNote < 0, !clear, rawDb <= rawFloorDb, Double(releaseCount) * hopMs >= 40 {
+            if currentNote < 0, suspendedNote >= 0, !clear,
+               rawDb <= rawFloorDb, Double(releaseCount) * hopMs >= 40 {
                 suspendedNote = -1
+                rawAttackFrame = -1
             }
         } else {
             releaseCount = 0

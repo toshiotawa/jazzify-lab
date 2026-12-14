@@ -91,9 +91,15 @@ final class PestoPeriodicityTests: XCTestCase {
         func frame(_ prediction: Double) -> PitchFrame {
             PitchFrame(prediction: prediction, confidence: 0.08, volume: 0.01, rawLevelDb: -50, periodicity: meter)
         }
+        let rest = PitchFrame(prediction: 0, confidence: 0, volume: 0, rawLevelDb: -120, periodicity: PestoPeriodicity())
         for invalid in [0, 127.5, Double.nan, Double.infinity] {
             tracker.reset()
-            for index in [0, 1, 2, 12, 13, 14] {
+            XCTAssertTrue(tracker.processFrame(rest, frameIndex: 0).isEmpty)
+            for index in [1, 2, 3, 7, 8, 9] {
+                XCTAssertTrue(tracker.processFrame(frame(64), frameIndex: index).isEmpty)
+            }
+            XCTAssertTrue(tracker.processFrame(rest, frameIndex: 11).isEmpty)
+            for index in 12...14 {
                 XCTAssertTrue(tracker.processFrame(frame(64), frameIndex: index).isEmpty)
             }
             XCTAssertTrue(tracker.processFrame(frame(invalid), frameIndex: 15).isEmpty)
@@ -102,5 +108,21 @@ final class PestoPeriodicityTests: XCTestCase {
             }
             XCTAssertEqual(tracker.getCurrentNote(), -1)
         }
+    }
+
+    func testStationaryWeakPeriodRequiresAnAttackWithoutBackdatingIntoTheHum() {
+        let meter = PestoPeriodicity()
+        let audio = tone(64, level: 0.004, count: 4800)
+        meter.push(audio, count: audio.count)
+        let tracker = PitchOnsetTracker()
+        var events: [PitchInputEvent] = []
+        for index in 0...203 {
+            let frame = PitchFrame(
+                prediction: 64.2, confidence: 0.08, volume: 0.01,
+                rawLevelDb: index < 200 ? -50 : -42, periodicity: meter
+            )
+            events += tracker.processFrame(frame, frameIndex: index)
+        }
+        XCTAssertEqual(events, [.noteOn(note: 64, frameIndex: 203, onsetFrameIndex: 200)])
     }
 }

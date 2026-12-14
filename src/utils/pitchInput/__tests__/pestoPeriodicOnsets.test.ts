@@ -7,6 +7,10 @@ const quiet: PitchFrame = {
   prediction: 64.2, confidence: 0.08, volume: 0.01, rawLevelDb: -50,
   periodicity: { midi: 64.1, clarity: 0.97 },
 };
+const rest: PitchFrame = {
+  prediction: 0, confidence: 0, volume: 0, rawLevelDb: -120,
+  periodicity: { midi: 0, clarity: 0 },
+};
 
 describe('unshifted PESTO onsets', () => {
   it('matches Swift timing for quiet 160 BPM sixteenths with a repeated key and octave-biased model', () => {
@@ -54,17 +58,31 @@ describe('unshifted PESTO onsets', () => {
       { confidence: 0 }, { confidence: Number.NaN }, { volume: -1 }, { volume: Infinity },
     ]) {
       const tracker = new PitchOnsetTracker();
-      for (let i = 0; i < 3; i++) expect(tracker.processFrame(quiet, i)).toEqual([]);
-      expect(tracker.processFrame({ ...quiet, ...invalid }, 3)).toEqual([]);
-      for (let i = 4; i < 20; i++) {
+      expect(tracker.processFrame(rest, 0)).toEqual([]);
+      for (let i = 1; i <= 3; i++) expect(tracker.processFrame(quiet, i)).toEqual([]);
+      expect(tracker.processFrame({ ...quiet, ...invalid }, 4)).toEqual([]);
+      for (let i = 5; i <= 20; i++) {
         expect(tracker.processFrame({ ...quiet, prediction: 61, confidence: 0.99 }, i)).toEqual([]);
       }
     }
   });
 
+  it('ignores stationary weak hum until a real attack and never backdates into the hum', () => {
+    const tracker = new PitchOnsetTracker();
+    for (let i = 0; i < 200; i++) expect(tracker.processFrame(quiet, i)).toEqual([]);
+    const louder = { ...quiet, rawLevelDb: -42 };
+    for (let i = 200; i < 203; i++) expect(tracker.processFrame(louder, i)).toEqual([]);
+    expect(tracker.processFrame(louder, 203)).toEqual([
+      { type: 'noteOn', note: 64, frameIndex: 203, onsetFrameIndex: 200 },
+    ]);
+  });
+
   it('requires consecutive observations after gaps and reset', () => {
     const tracker = new PitchOnsetTracker();
-    for (const i of [0, 1, 2, 12, 13, 14]) expect(tracker.processFrame(quiet, i)).toEqual([]);
+    expect(tracker.processFrame(rest, 0)).toEqual([]);
+    for (const i of [1, 2, 3, 7, 8, 9]) expect(tracker.processFrame(quiet, i)).toEqual([]);
+    expect(tracker.processFrame(rest, 11)).toEqual([]);
+    for (const i of [12, 13, 14]) expect(tracker.processFrame(quiet, i)).toEqual([]);
     expect(tracker.processFrame(quiet, 15)).toEqual([
       { type: 'noteOn', note: 64, frameIndex: 15, onsetFrameIndex: 12 },
     ]);
@@ -74,17 +92,17 @@ describe('unshifted PESTO onsets', () => {
 
   it('does not count beating, a decaying harmonic or sub-floor noise as another attack', () => {
     const tracker = new PitchOnsetTracker();
-    const events: PitchInputEvent[] = [];
+    const events = tracker.processFrame(rest, 0);
     for (let i = 0; i < 100; i++) {
       const midi = i >= 30 ? 76 : 64;
       const rawLevelDb = i >= 60 ? -70 : -37 + 6 * Math.cos(i * Math.PI / 5);
       events.push(...tracker.processFrame({
         ...quiet, prediction: midi, periodicity: { midi, clarity: 0.99 }, rawLevelDb,
-      }, i));
+      }, i + 1));
     }
     expect(events).toEqual([
-      { type: 'noteOn', note: 64, frameIndex: 3, onsetFrameIndex: 0 },
-      { type: 'noteOff', note: 64, frameIndex: 63 },
+      { type: 'noteOn', note: 64, frameIndex: 4, onsetFrameIndex: 1 },
+      { type: 'noteOff', note: 64, frameIndex: 64 },
     ]);
   });
 
@@ -92,7 +110,9 @@ describe('unshifted PESTO onsets', () => {
     const guided = new PitchOnsetTracker();
     guided.setExpectedPitchCandidates(1 << 4, [64], 1 << 4);
     const shifted = new PitchOnsetTracker({ frameDurationMs: 10 });
-    for (let i = 0; i < 12; i++) {
+    expect(guided.processFrame(rest, 0)).toEqual([]);
+    expect(shifted.processFrame(rest, 0)).toEqual([]);
+    for (let i = 1; i <= 12; i++) {
       expect(guided.processFrame(quiet, i)).toEqual([]);
       expect(shifted.processFrame(quiet, i)).toEqual([]);
     }

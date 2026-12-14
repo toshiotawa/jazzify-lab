@@ -540,17 +540,23 @@ export class PitchOnsetTracker {
     // Raw Hann RMS and model volume have different reference levels.
     const rawFloorDb = this.config.onsetLevelDb - 30;
     const previous = this.getAttackReferenceNote();
-    const pastGuard = frameIndex - this.lastNoteOnFrame >= Math.max(7, this.config.minNoteFrames, this.config.retriggerGuardFrames);
+    // The 25 ms window needs two new 5 ms hops clear of the last strike.
+    const guardFrames = Math.max(7, this.config.minNoteFrames, this.config.retriggerGuardFrames);
+    const pastGuard = frameIndex - this.lastNoteOnFrame >= guardFrames;
 
-    if (this.rawTroughFrame < 0 || rawDb <= this.rawTroughDb || (frameIndex - this.rawTroughFrame) * hopMs > this.config.repeatAttackWindowMs) {
+    if (this.rawTroughFrame < 0 || rawDb <= this.rawTroughDb
+      || (frameIndex - this.rawTroughFrame) * hopMs > this.config.repeatAttackWindowMs) {
       this.rawTroughDb = rawDb;
       this.rawTroughFrame = frameIndex;
     }
     // A rising envelope alone can be beating between two strings. Also require
     // a break in periodicity within 25 ms, a dip and recovery near the old peak.
-    if (previous >= 0 && pastGuard && this.lastBreakFrame >= 0 && (frameIndex - this.lastBreakFrame) * hopMs <= 25
+    const riseDb = rawDb - this.rawTroughDb;
+    if (previous < 0) {
+      if (riseDb >= this.config.attackRiseDb) this.rawAttackFrame = frameIndex;
+    } else if (pastGuard && this.lastBreakFrame >= 0 && (frameIndex - this.lastBreakFrame) * hopMs <= 25
       && this.noteRawPeakDb - this.rawTroughDb >= this.config.repeatDipDb
-      && rawDb - this.rawTroughDb >= 4 && rawDb >= this.noteRawPeakDb - this.config.repeatPeakRecoveryMaxDropDb
+      && riseDb >= 4 && rawDb >= this.noteRawPeakDb - this.config.repeatPeakRecoveryMaxDropDb
       && (this.rawAttackFrame < 0 || (frameIndex - this.rawAttackFrame) * hopMs >= 50)) {
       this.rawAttackFrame = frameIndex;
     }
@@ -562,7 +568,11 @@ export class PitchOnsetTracker {
     const noRecentPeriod = this.lastClearFrame < 0 || (frameIndex - this.lastClearFrame) * hopMs >= 35;
     // Keep the model path for aperiodic attacks and pitches outside the lag range.
     const modelOnly = period.clarity < 0.5 && modelVoiced && noRecentPeriod;
-    const audible = validModel && rawDb > rawFloorDb && levelDb > this.config.onsetLevelDb;
+    // A quiet initial note needs an actual attack. Steady fan hum and a late
+    // resonance can both have a clear period and a plausible weak prediction.
+    const attackAgeMs = (frameIndex - this.rawAttackFrame) * hopMs;
+    const canStart = previous >= 0 || modelVoiced || (this.rawAttackFrame >= 0 && attackAgeMs <= 80);
+    const audible = canStart && validModel && rawDb > rawFloorDb && levelDb > this.config.onsetLevelDb;
     const note = audible && (clear || modelOnly)
       ? quantizeMidi(clear ? period.midi : frame.prediction) : -1;
     if (note !== this.lastStableNote || note <= 0) {
@@ -587,11 +597,11 @@ export class PitchOnsetTracker {
     const same = this.isSamePitchClass(note, previous);
     // Give the following key 20 ms to displace the previous pitch before
     // deciding that the attack really belongs to the held note.
-    const attackAgeMs = (frameIndex - this.rawAttackFrame) * hopMs;
     const fresh = this.rawAttackFrame >= 0 && attackAgeMs >= 20 && attackAgeMs <= 60;
     if (confirmed && (previous < 0 || pastGuard)
       && (fresh || (!same && !this.isRecentlyReleased(note, frameIndex)))) {
-      const onset = same ? this.rawAttackFrame : this.pitchStableStartFrame;
+      // Never backdate a newly corroborated pitch through a long disagreement.
+      const onset = same ? this.rawAttackFrame : Math.max(this.pitchStableStartFrame, frameIndex - required + 1);
       if (this.currentNote >= 0) this.emitNoteOff(events, this.currentNote, frameIndex);
       this.emitNoteOn(events, note, frameIndex, Math.max(onset, this.lastNoteOnFrame + 1),
         levelDb, frame.attackDb, false, rawDb);
@@ -607,8 +617,10 @@ export class PitchOnsetTracker {
       if (this.currentNote >= 0 && this.releaseCount >= this.config.releaseFrames) {
         this.scheduleNoteOff(events, this.currentNote, frameIndex);
       }
-      if (this.currentNote < 0 && !clear && rawDb <= rawFloorDb && this.releaseCount * hopMs >= 40) {
+      if (this.currentNote < 0 && this.suspendedNote >= 0 && !clear
+        && rawDb <= rawFloorDb && this.releaseCount * hopMs >= 40) {
         this.suspendedNote = -1;
+        this.rawAttackFrame = -1;
       }
     } else {
       this.releaseCount = 0;
