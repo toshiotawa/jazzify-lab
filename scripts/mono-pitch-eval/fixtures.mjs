@@ -157,3 +157,56 @@ export function* chordFixtures() {
     yield { id: 'chord-' + notes.join('-'), kind: 'chord', pcm, expected, repeats: [] };
   }
 }
+
+// Additional stress cases kept separate from the original 40 frozen inputs.
+// In particular, a stationary hum can have excellent periodicity without a strike.
+export function* supplementalFixtures() {
+  for (const gain of [0.002, 0.006, 0.02]) {
+    yield control('fan-' + gain, null, (pcm) => {
+      // Same coloured noise and fan harmonics as enhancedPitchPleaseDetector.test.ts.
+      let b0 = 0;
+      let b1 = 0;
+      let b2 = 0;
+      let seed = 12345;
+      for (let i = 0; i < pcm.length; i++) {
+        seed = seed * 16807 % 2147483647;
+        const w = seed / 1073741823.5 - 1;
+        b0 = 0.99765 * b0 + w * 0.099046;
+        b1 = 0.963 * b1 + w * 0.2965164;
+        b2 = 0.57 * b2 + w * 1.0526913;
+        pcm[i] = gain * ((b0 + b1 + b2 + w * 0.1848) * 0.22
+          + 0.25 * Math.sin(2 * Math.PI * 120 * i / rate) + 0.15 * Math.sin(2 * Math.PI * 240 * i / rate));
+      }
+    });
+  }
+  for (const hz of [50, 60, 100, 120]) {
+    yield control('hum-' + hz, null, (pcm) => {
+      addNoise(pcm, -62, 4400 + hz);
+      for (let i = 0; i < pcm.length; i++) {
+        const phase = 2 * Math.PI * hz * i / rate;
+        pcm[i] += 0.004 * Math.sin(phase) + 0.0016 * Math.sin(2 * phase);
+      }
+    });
+  }
+  for (const midi of [42, 45, 51, 54, 57, 63, 66, 69, 75, 78, 81, 87]) {
+    yield control('tail-' + midi, midi, (pcm) => {
+      addPiano(pcm, lead, midi, { db: -31, lp: 0.6, down: rate * 1.5, tail: 2000 });
+      addRoom(pcm, [0.2, -0.1, 0.1], [315, 1433, 3321]);
+      addNoise(pcm, -63, 5161 + midi);
+    });
+  }
+  const lines = [
+    [50, 52, 52, 54, 55, 57, 59, 61, 62, 61, 57, 57, 54, 55, 54, 52],
+    [57, 66, 64, 64, 61, 59, 57, 60, 61, 63, 66, 68, 68, 66, 62, 59],
+    [67, 66, 67, 71, 71, 70, 72, 70, 72, 74, 76, 74, 74, 77, 74, 72],
+    [76, 76, 73, 72, 69, 66, 65, 66, 69, 70, 74, 72, 69, 69, 70, 67],
+  ];
+  let seed = 65401;
+  for (const [i, notes] of lines.entries()) {
+    for (const db of [-25, -35, -45]) {
+      yield phrase('line-' + i + '-' + -db, notes, {
+        db, lp: 0.3, down: 3600, tail: 900, snr: 20, taps: [0.16, 0.10, -0.17],
+      }, seed += 301);
+    }
+  }
+}

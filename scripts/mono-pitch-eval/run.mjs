@@ -5,16 +5,16 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { monoFixtures, rate } from './fixtures.mjs';
+import { monoFixtures, rate, supplementalFixtures } from './fixtures.mjs';
 import { checkMono, fixtureHash, score, sha, summarize } from './score.mjs';
 import { createReplay } from './worker.mjs';
 
 const { values: options } = parseArgs({ options: {
-  before: { type: 'boolean' }, gate: { type: 'boolean' }, 'web-only': { type: 'boolean' },
+  supplement: { type: 'boolean' }, before: { type: 'boolean' }, gate: { type: 'boolean' }, 'web-only': { type: 'boolean' },
 } });
 const reference = 'd4761375cb7b4fb1703113fc450d11d77e3d04bc';
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const directory = resolve(root, '.build-derived/mono', options.before ? 'before' : 'after');
+const directory = resolve(root, '.build-derived/mono', options.before ? 'before' : 'after', options.supplement ? 'supplement' : '.');
 mkdirSync(directory, { recursive: true });
 const gitFile = (path) => execFileSync('git', ['show', reference + ':' + relative(root, path)], { cwd: root });
 const replay = await createReplay(directory, options.before ? gitFile : null);
@@ -31,7 +31,8 @@ function record(platform, fixture, events) {
   process.stdout.write(`${platform} ${id.padEnd(23)} ${row.correct}/${row.total}  FP=${row.extra}  miss=${row.misses}  pairs=${row.pairs}/${repeats.length}\n`);
 }
 
-for (const fixture of monoFixtures()) {
+const fixtures = options.supplement ? supplementalFixtures() : monoFixtures();
+for (const fixture of fixtures) {
   const { pcm } = fixture;
   assert.ok(pcm.every((x) => Number.isFinite(x) && Math.abs(x) <= 1));
   const { events, modelFrames } = await replay.run(pcm);
@@ -64,7 +65,8 @@ if (!options['web-only']) {
   }).map((row) => row.id);
   if (!options.before && report.parityDifferences.length) report.failures.push('Event mismatch: ' + report.parityDifferences);
 }
-const baseline = options.gate ? JSON.parse(readFileSync(new URL('./baseline.json', import.meta.url))) : null;
+const baselineFile = options.supplement ? './supplement-baseline.json' : './baseline.json';
+const baseline = options.gate ? JSON.parse(readFileSync(new URL(baselineFile, import.meta.url))) : null;
 for (const platform of options['web-only'] ? ['web'] : ['web', 'ios']) {
   const rows = report[platform];
   for (const kind of ['phrase', 'control']) {
@@ -72,6 +74,7 @@ for (const platform of options['web-only'] ? ['web'] : ['web', 'ios']) {
     process.stdout.write(`${platform} ${kind} ${JSON.stringify(summary)}\n`);
   }
   if (baseline) {
+    assert.equal(report.baselineCommit, baseline.baselineCommit);
     assert.equal(report.modelSha256, baseline.modelSha256);
     assert.equal(rows.length, baseline.cases.length);
     const frozen = baseline.cases.map((item, i) => {
