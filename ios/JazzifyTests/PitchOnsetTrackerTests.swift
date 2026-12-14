@@ -253,7 +253,7 @@ final class PitchOnsetTrackerTests: XCTestCase {
         XCTAssertEqual(tracker.getCurrentNote(), -1)
     }
 
-    func testAllowsExpectedOctaveJumpWithLegatoStability() {
+    func testExpectedOctaveJumpRequiresANewAttackEvenWhenStable() {
         var config = PitchOnsetTrackerConfig()
         config.pitchStableFrames = 1
         config.fastResponse = false
@@ -267,9 +267,21 @@ final class PitchOnsetTrackerTests: XCTestCase {
         let startEvents = tracker.processFrame(c4, frameIndex: 0)
         XCTAssertEqual(startEvents.count, 1)
         tracker.setExpectedPitchCandidates(mask: 1 << 0, midis: [72])
-        _ = tracker.processFrame(c5a, frameIndex: 1)
-        let events = tracker.processFrame(c5b, frameIndex: 2)
-        XCTAssertEqual(events.count, 2)
+        // A stable harmonic without a second attack is still the held C4.
+        XCTAssertTrue(tracker.processFrame(c5a, frameIndex: 1).isEmpty)
+        for index in 2..<12 {
+            XCTAssertTrue(tracker.processFrame(c5b, frameIndex: index).isEmpty)
+        }
+        XCTAssertEqual(tracker.getCurrentNote(), 60)
+
+        let dip = PitchFrame(prediction: 60, confidence: 0.9, volume: 0.001)
+        XCTAssertTrue(tracker.processFrame(dip, frameIndex: 12).isEmpty)
+        let events = tracker.processFrame(c5b, frameIndex: 13)
+        XCTAssertEqual(events, [
+            .noteOff(note: 60, frameIndex: 13),
+            .noteOn(note: 72, frameIndex: 13, onsetFrameIndex: 13),
+        ])
+        XCTAssertEqual(tracker.getCurrentNote(), 72)
     }
 
     func testEmitsOneNoteOnDuringMonotonicAttackWithRepeatMask() {
