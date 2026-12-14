@@ -19,6 +19,7 @@ import {
   scaleOnsetConfigForSensitivity,
   type PitchOnsetTrackerConfig,
 } from '@/utils/pitchInput/pitchOnsetTracker';
+import { PestoPeriodicity } from '@/utils/pitchInput/pestoPeriodicity';
 import { PitchAttackEnvelope } from '@/utils/pitchInput/pitchAttackEnvelope';
 import {
   ensurePitchFrameTraceBuffer,
@@ -228,6 +229,7 @@ const observation: PitchObservation = {
   preprocessMs: 0, captureQueueAgeMs: 0, workerQueueAgeMs: 0,
 };
 const attackEnvelope = new PitchAttackEnvelope();
+let periodicity: PestoPeriodicity | undefined;
 let frameTraceEnabled = isPitchDiagnosticsEnabled();
 
 const refreshFrameTraceEnabled = (): void => {
@@ -277,6 +279,8 @@ const restoreCaptureCache = (chunk: CapturedChunk): boolean => {
   diagnostics?.setWarmupFrames(0);
   attackEnvelope.reset();
   attackEnvelope.pushSamples(history);
+  periodicity?.reset();
+  periodicity?.push(history);
   diagnostics?.recordCacheRecovery();
   return true;
 };
@@ -316,6 +320,7 @@ const resetLatencyStats = (): void => {
 
 const applyShiftMode = (shift: PestoShiftSemitones): void => {
   shiftSemitones = shift;
+  periodicity = pitchEngine === 'pesto' && shift === 0 ? new PestoPeriodicity() : undefined;
   const factor = decimationFactorForShift(shift);
   decimationBuffer.reset();
   decimatorState = createPestoDecimatorState(factor);
@@ -360,6 +365,7 @@ const resetInferenceState = (): void => {
   cacheEpoch += 1;
   cacheData?.fill(0);
   pitchy?.reset();
+  periodicity?.reset();
   frameIndex = 0;
   const warmupFrames = pitchEngine === 'pitchy' ? Math.ceil(PITCHY_WINDOW_SIZE / PESTO_CHUNK_SIZE) : PESTO_WARMUP_FRAMES;
   warmupFramesRemaining = warmupFrames;
@@ -507,6 +513,7 @@ const emitTrackerEvents = (
     attackDb,
     attackMidi,
     rawLevelDb: attackEnvelope.computeBroadbandDb(),
+    periodicity,
   };
 
   const events = tracker.processFrame(trackerFrame, frameIndex);
@@ -553,6 +560,7 @@ const runInference = async (chunk: CapturedChunk): Promise<void> => {
     const preprocessStart = performance.now();
     // All captured PCM reaches the attack window, including non-inferred/decimated frames.
     attackEnvelope.pushSamples(chunk.samples);
+    periodicity?.push(chunk.samples);
     const accumulated = decimationBuffer.push(chunk.samples);
     if (!accumulated) {
       return;

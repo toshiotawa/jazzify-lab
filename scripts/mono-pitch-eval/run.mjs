@@ -49,6 +49,7 @@ if (!options['web-only']) {
     writeFileSync(target, gitFile(source));
     return target;
   });
+  if (!options.before) files.push(join(root, 'ios/Jazzify/Audio/PestoPeriodicity.swift'));
   const bin = join(directory, 'swift-replay');
   execFileSync('swiftc', ['-O', '-module-cache-path', join(directory, 'ModuleCache'), ...files, join(root, 'scripts/mono-pitch-eval/main.swift'),
     ...(options.before ? ['-D', 'BASELINE'] : []), '-o', bin], { stdio: 'inherit' });

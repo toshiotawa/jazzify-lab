@@ -38,19 +38,25 @@ struct PitchFrame {
     let volume: Double
     let attackDb: Double?
     let rawLevelDb: Double?
+    let attackMidi: Int?
+    let periodicity: PestoPeriodicity?
 
     init(
         prediction: Double,
         confidence: Double,
         volume: Double,
         attackDb: Double? = nil,
-        rawLevelDb: Double? = nil
+        rawLevelDb: Double? = nil,
+        attackMidi: Int? = nil,
+        periodicity: PestoPeriodicity? = nil
     ) {
         self.prediction = prediction
         self.confidence = confidence
         self.volume = volume
         self.attackDb = attackDb
         self.rawLevelDb = rawLevelDb
+        self.attackMidi = attackMidi
+        self.periodicity = periodicity
     }
 }
 
@@ -65,6 +71,15 @@ final class PitchOnsetTracker {
     private var noteOnFrame = -1
     private var lastNoteOnFrame = -1
     private var pitchStableCount = 0
+    private var pitchStableStartFrame = -1
+    private var attackMidi = -1
+    private var periodFrame = -1
+    private var lastClearFrame = -1
+    private var lastBreakFrame = -1
+    private var modelSupportFrame = -1
+    private var rawTroughDb = 0.0
+    private var rawTroughFrame = -1
+    private var rawAttackFrame = -1
     private var lastStableNote = -1
     private var releaseCount = 0
     private var recentLevels: [(db: Double, frame: Int)] = []
@@ -116,13 +131,13 @@ final class PitchOnsetTracker {
     }
 
     func reset() {
+        resetPeriodEvidence()
+        attackMidi = -1
         currentNote = -1
         noteOnFrame = -1
         lastNoteOnFrame = -1
-        pitchStableCount = 0
-        lastStableNote = -1
         releaseCount = 0
-        recentLevels = []
+        recentLevels.removeAll(keepingCapacity: true)
         pendingOff = false
         pendingOffFrame = -1
         legatoHitNotes = [-1, -1, -1]
@@ -148,7 +163,7 @@ final class PitchOnsetTracker {
         notePeakAttackDb = -.infinity
         noteTroughAttackDb = .infinity
         noteTroughAttackFrame = -1
-        recentAttackDbRing = []
+        recentAttackDbRing.removeAll(keepingCapacity: true)
     }
 
     private func resolveAttackLevelDb(frame: PitchFrame, levelDb: Double) -> Double {
@@ -177,23 +192,49 @@ final class PitchOnsetTracker {
         return Int(prediction.rounded())
     }
 
+    func processPestoFrame(
+        prediction: Double, confidence: Double, volume: Double,
+        envelope: PitchAttackEnvelope, periodicity: PestoPeriodicity?, frameIndex: Int
+    ) -> [PitchInputEvent] {
+        let reference = currentNote >= 0 ? currentNote : suspendedNote
+        let frame = PitchFrame(
+            prediction: prediction, confidence: confidence, volume: volume,
+            attackDb: envelope.computeAttackDb(referenceMidi: reference),
+            rawLevelDb: envelope.computeBroadbandDb(), attackMidi: reference, periodicity: periodicity
+        )
+        return processFrame(frame, frameIndex: frameIndex)
+    }
+
     func processFrame(_ frame: PitchFrame, frameIndex: Int) -> [PitchInputEvent] {
         processingFrameIndex = frameIndex
         var events: [PitchInputEvent] = []
         guard frame.confidence.isFinite,
               frame.volume.isFinite,
               frame.volume >= 0 else {
-            pitchStableCount = 0
-            lastStableNote = -1
+            resetPeriodEvidence()
             flushPendingOff(&events, frameIndex: frameIndex)
             return events
         }
 
         let levelDb = volumeToDb(frame.volume)
-        let attackLevelDb = resolveAttackLevelDb(frame: frame, levelDb: levelDb)
-        let belowRawRelease = isBelowRawRelease(rawLevelDb: frame.rawLevelDb)
         if let rawLevelDb = frame.rawLevelDb, rawLevelDb.isFinite, currentNote >= 0, rawLevelDb > noteRawPeakDb {
             noteRawPeakDb = rawLevelDb
+        }
+        if let period = frame.periodicity, let rawDb = frame.rawLevelDb, rawDb.isFinite,
+           config.frameDurationMs == 5, expectedPitchMask == 0, repeatPitchClassMask == 0 {
+            processPeriodicFrame(&events, frame: frame, frameIndex: frameIndex, period: period, rawDb: rawDb, levelDb: levelDb)
+            flushPendingOff(&events, frameIndex: frameIndex)
+            return events
+        }
+        if periodFrame >= 0 { resetPeriodEvidence() }
+        let attackLevelDb = resolveAttackLevelDb(frame: frame, levelDb: levelDb)
+        let belowRawRelease = isBelowRawRelease(rawLevelDb: frame.rawLevelDb)
+        if let reference = frame.attackMidi, reference != attackMidi {
+            attackMidi = reference
+            resetRepeatPeakState()
+            notePeakAttackDb = attackLevelDb
+            noteTroughAttackDb = attackLevelDb
+            recentLevels.removeAll(keepingCapacity: true)
         }
         if isRepeatPitchClassActive(note: suspendedNote), !notePeakAttackDb.isFinite {
             notePeakAttackDb = attackLevelDb
@@ -221,6 +262,7 @@ final class PitchOnsetTracker {
                 pitchStableCount += 1
             } else {
                 pitchStableCount = 1
+                pitchStableStartFrame = frameIndex
                 lastStableNote = quantized
             }
 
@@ -265,7 +307,7 @@ final class PitchOnsetTracker {
                         &events,
                         note: quantized,
                         frameIndex: frameIndex,
-                        onsetFrameIndex: frameIndex - pitchStableCount + 1,
+                        onsetFrameIndex: pitchStableStartFrame,
                         levelDb: levelDb,
                         attackLevelDb: attackLevelDb,
                         rawLevelDb: frame.rawLevelDb
@@ -324,7 +366,7 @@ final class PitchOnsetTracker {
                             &events,
                             note: quantized,
                             frameIndex: frameIndex,
-                            onsetFrameIndex: frameIndex - pitchStableCount + 1,
+                            onsetFrameIndex: pitchStableStartFrame,
                             levelDb: levelDb,
                             attackLevelDb: attackLevelDb,
                             rawLevelDb: frame.rawLevelDb
@@ -369,6 +411,105 @@ final class PitchOnsetTracker {
     }
 
     func getCurrentNote() -> Int { currentNote }
+
+    private func resetPeriodEvidence() {
+        periodFrame = -1
+        lastClearFrame = -1
+        lastBreakFrame = -1
+        modelSupportFrame = -1
+        rawTroughFrame = -1
+        rawAttackFrame = -1
+        pitchStableCount = 0
+        lastStableNote = -1
+        pitchStableStartFrame = -1
+    }
+
+    /// Free PESTO input at 5 ms. Keep parameter values aligned with pitchOnsetTracker.ts.
+    private func processPeriodicFrame(
+        _ events: inout [PitchInputEvent], frame: PitchFrame, frameIndex: Int,
+        period: PestoPeriodicity, rawDb: Double, levelDb: Double
+    ) {
+        if periodFrame != frameIndex - 1 { resetPeriodEvidence() }
+        periodFrame = frameIndex
+        let hopMs = config.frameDurationMs
+        let clear = period.clarity >= 0.8 && period.midi > 0 && period.midi < 127.5
+        if clear { lastClearFrame = frameIndex }
+        if period.clarity < 0.95 { lastBreakFrame = frameIndex }
+        // Raw Hann RMS and model volume have different reference levels.
+        let rawFloorDb = config.onsetLevelDb - 30
+        let previous = currentNote >= 0 ? currentNote : suspendedNote
+        let pastGuard = frameIndex - lastNoteOnFrame >= max(7, config.minNoteFrames, config.retriggerGuardFrames)
+
+        if rawTroughFrame < 0 || rawDb <= rawTroughDb || Double(frameIndex - rawTroughFrame) * hopMs > config.repeatAttackWindowMs {
+            rawTroughDb = rawDb
+            rawTroughFrame = frameIndex
+        }
+        // Require both a break in periodicity and recovery near the old peak.
+        if previous >= 0, pastGuard, lastBreakFrame >= 0, Double(frameIndex - lastBreakFrame) * hopMs <= 25,
+           noteRawPeakDb - rawTroughDb >= config.repeatDipDb,
+           rawDb - rawTroughDb >= 4, rawDb >= noteRawPeakDb - config.repeatPeakRecoveryMaxDropDb,
+           rawAttackFrame < 0 || Double(frameIndex - rawAttackFrame) * hopMs >= 50 {
+            rawAttackFrame = frameIndex
+        }
+
+        // Require a valid model pitch even when the period confirms a weak key.
+        let validModel = frame.prediction > 0 && frame.prediction < 127.5 && frame.confidence > 0
+        let modelVoiced = validModel && frame.confidence >= config.minConfidence
+        let noRecentPeriod = lastClearFrame < 0 || Double(frameIndex - lastClearFrame) * hopMs >= 35
+        let modelOnly = period.clarity < 0.5 && modelVoiced && noRecentPeriod
+        let audible = validModel && rawDb > rawFloorDb && levelDb > config.onsetLevelDb
+        let note = audible && (clear || modelOnly)
+            ? Self.quantizePrediction(clear ? period.midi : frame.prediction) ?? -1 : -1
+        if note != lastStableNote || note <= 0 {
+            pitchStableCount = 0
+            pitchStableStartFrame = frameIndex
+            lastStableNote = note
+            modelSupportFrame = -1
+        }
+        let distance = abs(Double(note) - frame.prediction)
+        let agrees = distance <= 0.9 || abs(distance - 12) <= 0.9
+        if note > 0, agrees {
+            modelSupportFrame = frameIndex
+        }
+        pitchStableCount += 1
+        let immediate = modelOnly && currentNote < 0 && config.allowImmediateFirstFrame
+            && frame.confidence >= config.onsetImmediateConfidence
+        let strong = agrees && modelVoiced && period.clarity >= 0.9
+        let required = strong ? max(2, config.pitchStableFrames - 1) : max(4, config.pitchStableFrames)
+        let confirmed = note > 0 && note < 128 && modelSupportFrame >= 0
+            && Double(frameIndex - modelSupportFrame) * hopMs <= 20 && (immediate || pitchStableCount >= required)
+        let same = isSamePitchClass(note, previous)
+        // Let a new key displace the old pitch before accepting a repeat.
+        let attackAgeMs = Double(frameIndex - rawAttackFrame) * hopMs
+        let fresh = rawAttackFrame >= 0 && attackAgeMs >= 20 && attackAgeMs <= 60
+        if confirmed, previous < 0 || pastGuard,
+           fresh || (!same && !isRecentlyReleased(quantized: note, frameIndex: frameIndex)) {
+            let onset = same ? rawAttackFrame : pitchStableStartFrame
+            if currentNote >= 0 { emitNoteOff(&events, note: currentNote, frameIndex: frameIndex) }
+            emitNoteOn(
+                &events, note: note, frameIndex: frameIndex, onsetFrameIndex: max(onset, lastNoteOnFrame + 1),
+                levelDb: levelDb, attackLevelDb: frame.attackDb, rawLevelDb: rawDb
+            )
+            rawAttackFrame = -1
+            rawTroughFrame = -1
+            return
+        }
+
+        let fading = rawDb <= rawFloorDb || isBelowRawRelease(rawLevelDb: rawDb) || levelDb < config.releaseLevelDb
+        let lost = !modelVoiced && noRecentPeriod
+        if fading || lost {
+            releaseCount += 1
+            if currentNote >= 0, releaseCount >= config.releaseFrames {
+                scheduleNoteOff(&events, note: currentNote, frameIndex: frameIndex)
+            }
+            if currentNote < 0, !clear, rawDb <= rawFloorDb, Double(releaseCount) * hopMs >= 40 {
+                suspendedNote = -1
+            }
+        } else {
+            releaseCount = 0
+            pendingOff = false
+        }
+    }
 
     private func shouldStartNoteOn(
         expectedAssist: Bool,
@@ -541,7 +682,9 @@ final class PitchOnsetTracker {
         currentNote = note
         noteOnFrame = frameIndex
         lastNoteOnFrame = frameIndex
-        recentLevels = []
+        releaseCount = 0
+        pendingOff = false
+        recentLevels.removeAll(keepingCapacity: true)
         suspendedNote = -1
         suspendedNoteOffFrame = -1
         resetRepeatPeakState()
@@ -721,8 +864,15 @@ final class PitchOnsetTracker {
         ) >= config.repeatRiseDb
     }
 
+    private func recentLookbackStart(_ frames: Int) -> Int {
+        let earliest = processingFrameIndex - frames + 1
+        var start = 0
+        while start < recentLevels.count, recentLevels[start].frame < earliest { start += 1 }
+        return start
+    }
+
     private func recentAttackRiseWithinLookback(attackLevelDb: Double, lookbackFrames: Int) -> Double {
-        let start = max(0, recentAttackDbRing.count - lookbackFrames)
+        let start = recentLookbackStart(lookbackFrames)
         var minRecent = attackLevelDb
         if start < recentAttackDbRing.count {
             for index in start..<recentAttackDbRing.count {
@@ -781,7 +931,7 @@ final class PitchOnsetTracker {
     }
 
     private func recentTrough() -> (db: Double, frame: Int)? {
-        let start = max(0, recentLevels.count - config.retriggerLookbackFrames)
+        let start = recentLookbackStart(config.retriggerLookbackFrames)
         guard start < recentLevels.count else { return nil }
         var trough = recentLevels[start]
         for index in start..<recentLevels.count where recentLevels[index].db <= trough.db {

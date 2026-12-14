@@ -5,11 +5,6 @@ enum PitchAttackEnvelopeConstants {
     static let sampleRate = 48_000
 }
 
-struct PitchAttackEnvelopeTargets {
-    let repeatPitchClassMask: Int
-    let expectedPitchMidis: [Int]
-}
-
 final class PitchAttackEnvelope {
     private var orderedScratch: [Float]
     private let hannWindow: [Float]
@@ -65,31 +60,19 @@ final class PitchAttackEnvelope {
         return db
     }
 
-    func computeAttackDb(targets: PitchAttackEnvelopeTargets) -> Double {
+    /// Measure the held or suspended pitch, independently of changes to the score.
+    func computeAttackDb(referenceMidi: Int) -> Double {
         guard filled > 0 else { return -120 }
-        let sampleCount = filled
-        copyOrderedWindow(sampleCount: sampleCount)
-        let targetMidis = resolveTargetMidis(targets: targets)
-        if targetMidis.isEmpty {
-            return computeBroadbandDb()
-        }
-        var combinedEnergy = 0.0
-        for midi in targetMidis {
-            let fundamentalHz = Self.midiToHz(midi)
-            combinedEnergy += Self.goertzelEnergy(
-                samples: orderedScratch,
-                window: hannWindow,
-                sampleCount: sampleCount,
-                targetHz: fundamentalHz
-            )
-            combinedEnergy += Self.goertzelEnergy(
-                samples: orderedScratch,
-                window: hannWindow,
-                sampleCount: sampleCount,
-                targetHz: fundamentalHz * 2
-            ) * 0.5
-        }
-        return Self.energyToDb(combinedEnergy / Double(targetMidis.count))
+        guard referenceMidi >= 0 else { return computeBroadbandDb() }
+        copyOrderedWindow(sampleCount: filled)
+        let fundamentalHz = Self.midiToHz(referenceMidi)
+        let fundamental = Self.goertzelEnergy(
+            samples: orderedScratch, window: hannWindow, sampleCount: filled, targetHz: fundamentalHz
+        )
+        let octave = Self.goertzelEnergy(
+            samples: orderedScratch, window: hannWindow, sampleCount: filled, targetHz: fundamentalHz * 2
+        )
+        return Self.energyToDb(fundamental + 0.5 * octave)
     }
 
     private func copyOrderedWindow(sampleCount: Int) {
@@ -100,22 +83,6 @@ final class PitchAttackEnvelope {
             orderedScratch[index] = mutableRing[(start + index) % mutableRing.count]
         }
         ordered = true
-    }
-
-    private func resolveTargetMidis(targets: PitchAttackEnvelopeTargets) -> [Int] {
-        if targets.repeatPitchClassMask != 0 {
-            let repeatMidis = targets.expectedPitchMidis.filter { midi in
-                let pitchClass = ((midi % 12) + 12) % 12
-                return (targets.repeatPitchClassMask & (1 << pitchClass)) != 0
-            }
-            if !repeatMidis.isEmpty {
-                return repeatMidis
-            }
-        }
-        if !targets.expectedPitchMidis.isEmpty {
-            return targets.expectedPitchMidis
-        }
-        return []
     }
 
     private static func buildHannWindow(size: Int) -> [Float] {
@@ -146,7 +113,7 @@ final class PitchAttackEnvelope {
         var sPrev = 0.0
         var sPrev2 = 0.0
         for index in 0..<sampleCount {
-            let sample = Double(samples[index] * window[index])
+            let sample = Double(samples[index]) * Double(window[index])
             let s = sample + coeff * sPrev - sPrev2
             sPrev2 = sPrev
             sPrev = s
@@ -163,7 +130,7 @@ final class PitchAttackEnvelope {
     ) -> Double {
         var sumSq = 0.0
         for index in 0..<sampleCount {
-            let sample = Double(samples[index] * window[index])
+            let sample = Double(samples[index]) * Double(window[index])
             sumSq += sample * sample
         }
         return sumSq / Double(max(1, sampleCount))

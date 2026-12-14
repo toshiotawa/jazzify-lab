@@ -24,13 +24,20 @@ func replay(_ path: String) throws -> [Event] {
     config.legatoReturnGuardMs = 100
     let tracker = PitchOnsetTracker(config: config)
     let envelope = PitchAttackEnvelope()
+    #if !BASELINE
+    let periodicity = PestoPeriodicity()
+    #endif
     var events: [Event] = []
     pcm.withUnsafeBufferPointer { samples in
         guard let base = samples.baseAddress else { preconditionFailure("Missing PCM") }
         for index in 0..<(pcm.count / hop) {
             envelope.pushSamples(base.advanced(by: index * hop), count: hop)
+            #if !BASELINE
+            periodicity.push(base.advanced(by: index * hop), count: hop)
+            #endif
             if index < warmup { continue }
             let j = (index - warmup) * 3
+            #if BASELINE
             let frame = PitchFrame(
                 prediction: Double(model[j]), confidence: Double(model[j + 1]), volume: Double(model[j + 2]),
                 attackDb: envelope.computeAttackDb(targets: PitchAttackEnvelopeTargets(
@@ -38,8 +45,15 @@ func replay(_ path: String) throws -> [Event] {
                 )),
                 rawLevelDb: envelope.computeBroadbandDb()
             )
+            let detected = tracker.processFrame(frame, frameIndex: index)
+            #else
+            let detected = tracker.processPestoFrame(
+                prediction: Double(model[j]), confidence: Double(model[j + 1]), volume: Double(model[j + 2]),
+                envelope: envelope, periodicity: periodicity, frameIndex: index
+            )
+            #endif
             let sample = (index + 1) * hop
-            for event in tracker.processFrame(frame, frameIndex: index) {
+            for event in detected {
                 switch event {
                 case let .noteOn(note, at, onset):
                     events.append(Event(type: "noteOn", note: note, sample: sample, onset: sample - (at - onset) * hop))

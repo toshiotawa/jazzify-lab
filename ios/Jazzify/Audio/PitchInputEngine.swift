@@ -83,9 +83,7 @@ final class PitchInputEngine: @unchecked Sendable {
     private let cacheBuffer: UnsafeMutablePointer<Float>
     private let tracker = PitchOnsetTracker()
     private let attackEnvelope = PitchAttackEnvelope()
-    private var expectedPitchMaskForEnvelope = 0
-    private var expectedPitchMidisForEnvelope: [Int] = []
-    private var repeatPitchClassMaskForEnvelope = 0
+    private var periodicity: PestoPeriodicity?
     private var frameIndex = 0
     private var inferenceFrameSec = PitchInputEngine.baseFrameSec
     private var configuredSensitivity = 3
@@ -265,9 +263,6 @@ final class PitchInputEngine: @unchecked Sendable {
         let mask = candidates.pitchClassMask & 0xFFF
         let midis = candidates.midis
         inferenceQueue.async { [self] in
-            self.expectedPitchMaskForEnvelope = mask
-            self.expectedPitchMidisForEnvelope = midis
-            self.repeatPitchClassMaskForEnvelope = candidates.repeatPitchClassMask
             self.tracker.setExpectedPitchCandidates(
                 mask: mask,
                 midis: midis,
@@ -1062,6 +1057,8 @@ final class PitchInputEngine: @unchecked Sendable {
                     )
                     ortEnv = env
                     modelInputs = inputs
+                    // PitchPlease forwarding never loads PESTO or allocates this analysis window.
+                    periodicity = PestoPeriodicity()
                     ortSession = session
                     continuation.resume()
                 } catch {
@@ -1076,6 +1073,8 @@ final class PitchInputEngine: @unchecked Sendable {
             self.configuredSensitivity = NoteInputPreferences.micSensitivity
             self.configuredPitchStableFrames = NoteInputPreferences.pitchStableFrames
             self.tracker.reset()
+            self.attackEnvelope.reset()
+            self.periodicity?.reset()
             self.frameIndex = 0
             self.warmupFramesRemaining = Self.warmupFrameCount
             self.suppressTracker = self.warmupFramesRemaining > 0
@@ -1273,6 +1272,7 @@ final class PitchInputEngine: @unchecked Sendable {
             }
         }
         attackEnvelope.reset()
+        periodicity?.reset()
         cacheBuffer.update(repeating: 0, count: Self.cacheElementCount)
         frameIndex = 0
         warmupFramesRemaining = Self.warmupFrameCount
@@ -1342,6 +1342,8 @@ final class PitchInputEngine: @unchecked Sendable {
         guard let modelBase = Self.prepareModelInput(source: slotBase, count: chunkSize,
                                                      decimator: decimator, envelope: attackEnvelope) else { return }
 
+        let meter = shiftSemitones == 0 ? periodicity : nil
+        meter?.push(slotBase, count: chunkSize)
         do {
             // Stable tensor storage avoids two ORTValue/NSMutableData wrappers per inference.
             // Copy only 240 Float samples (960 bytes); captured raw PCM stays intact for the attack envelope.
@@ -1382,20 +1384,11 @@ final class PitchInputEngine: @unchecked Sendable {
                 return
             }
 
-            let attackDb = attackEnvelope.computeAttackDb(targets: PitchAttackEnvelopeTargets(
-                repeatPitchClassMask: repeatPitchClassMaskForEnvelope,
-                expectedPitchMidis: expectedPitchMidisForEnvelope
-            ))
-
-            let frame = PitchFrame(
+            let events = tracker.processPestoFrame(
                 prediction: Self.trackerPitch(modelMidi: rawPrediction, shift: shiftSemitones),
-                confidence: confidence,
-                volume: volume,
-                attackDb: attackDb,
-                rawLevelDb: attackEnvelope.computeBroadbandDb()
+                confidence: confidence, volume: volume,
+                envelope: attackEnvelope, periodicity: meter, frameIndex: frameIndex
             )
-
-            let events = tracker.processFrame(frame, frameIndex: frameIndex)
             frameIndex += 1
 
             for event in events {

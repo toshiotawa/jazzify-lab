@@ -45,7 +45,6 @@ final class PestoDecimatorTests: XCTestCase {
             let decimator = PestoDecimatorState(q: q)
             let envelope = PitchAttackEnvelope()
             let reference = PitchAttackEnvelope()
-            let targets = PitchAttackEnvelopeTargets(repeatPitchClassMask: 1, expectedPitchMidis: [36])
             for chunk in 0..<24 {
                 // In low mode this burst falls entirely between ONNX calls.
                 var samples = (0..<240).map { i -> Float in
@@ -59,19 +58,19 @@ final class PestoDecimatorTests: XCTestCase {
                         decimator: decimator, envelope: envelope)
                     XCTAssertEqual(model != nil, (chunk + 1) % q == 0)
                     if model != nil {
-                        let expected = reference.computeAttackDb(targets: targets)
+                        let expected = reference.computeAttackDb(referenceMidi: 36)
                         XCTAssertGreaterThan(expected, -110)
-                        XCTAssertEqual(envelope.computeAttackDb(targets: targets), expected, accuracy: 1e-8)
+                        XCTAssertEqual(envelope.computeAttackDb(referenceMidi: 36), expected, accuracy: 1e-8)
                     }
                 }
             }
             envelope.reset()
-            XCTAssertEqual(envelope.computeAttackDb(targets: targets), -120)
+            XCTAssertEqual(envelope.computeAttackDb(referenceMidi: 36), -120)
             let silence = [Float](repeating: 0, count: 240)
             silence.withUnsafeBufferPointer { pcm in
                 if let base = pcm.baseAddress { envelope.pushSamples(base, count: pcm.count) }
             }
-            XCTAssertEqual(envelope.computeAttackDb(targets: targets), -120)
+            XCTAssertEqual(envelope.computeAttackDb(referenceMidi: 36), -120)
         }
     }
 
@@ -80,7 +79,6 @@ final class PestoDecimatorTests: XCTestCase {
             let decimator = PestoDecimatorState(q: q)
             let envelope = PitchAttackEnvelope()
             let previousEnvelope = PitchAttackEnvelope()
-            let targets = PitchAttackEnvelopeTargets(repeatPitchClassMask: 1, expectedPitchMidis: [36])
             var config = PitchOnsetTrackerConfig()
             config.frameDurationMs = Double(q * 5)
             let trackers = [PitchOnsetTracker(config: config), PitchOnsetTracker(config: config)]
@@ -102,7 +100,7 @@ final class PestoDecimatorTests: XCTestCase {
                         previousEnvelope.pushSamples(base, count: buffer.count)
                         for (i, source) in [previousEnvelope, envelope].enumerated() {
                             let frame = PitchFrame(prediction: 36, confidence: 0.99, volume: 0.01,
-                                                   attackDb: source.computeAttackDb(targets: targets))
+                                                   attackDb: source.computeAttackDb(referenceMidi: 36))
                             for event in trackers[i].processFrame(frame, frameIndex: observation) {
                                 if case let .noteOn(_, index, _) = event { onsets[i].append(index) }
                             }

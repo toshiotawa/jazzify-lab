@@ -120,6 +120,8 @@ export interface PitchFrame {
   attackMidi?: number;
   /** Hann 窓の広帯域 RMS (dB)。未指定時は releaseRawDropDb を使わない。 */
   rawLevelDb?: number;
+  /** Unshifted PESTO only. Borrowed until processFrame returns. */
+  periodicity?: { readonly midi: number; readonly clarity: number };
 }
 
 export type PitchInputEvent =
@@ -180,6 +182,13 @@ export class PitchOnsetTracker {
   private recentFrameRing: number[] = [];
   private attackMidi = -1;
   private processingFrameIndex = 0;
+  private periodFrame = -1;
+  private lastClearFrame = -1;
+  private lastBreakFrame = -1;
+  private modelSupportFrame = -1;
+  private rawTroughDb = 0;
+  private rawTroughFrame = -1;
+  private rawAttackFrame = -1;
   /** ノート中の生 RMS ピーク (dB)。 */
   private noteRawPeakDb = -Infinity;
   /** 直近のレガート遷移で離れた音。 */
@@ -216,14 +225,12 @@ export class PitchOnsetTracker {
   }
 
   reset(): void {
+    this.resetPeriodEvidence();
     this.currentNote = -1;
     this.noteOnFrame = -1;
     this.lastNoteOnFrame = -1;
-    this.pitchStableCount = 0;
-    this.pitchStableStartFrame = -1;
-    this.lastStableNote = -1;
     this.releaseCount = 0;
-    this.recentLevelDbRing = [];
+    this.recentLevelDbRing.length = 0;
     this.pendingOff = false;
     this.pendingOffFrame = -1;
     this.legatoHitNotes[0] = -1;
@@ -233,7 +240,7 @@ export class PitchOnsetTracker {
     this.suspendedNote = -1;
     this.suspendedNoteOffFrame = -1;
     this.resetRepeatPeakState();
-    this.recentFrameRing = [];
+    this.recentFrameRing.length = 0;
     this.attackMidi = -1;
     this.noteRawPeakDb = -Infinity;
     this.legatoFromNote = -1;
@@ -259,7 +266,7 @@ export class PitchOnsetTracker {
     this.notePeakAttackDb = -Infinity;
     this.noteTroughAttackDb = Infinity;
     this.noteTroughAttackFrame = -1;
-    this.recentAttackDbRing = [];
+    this.recentAttackDbRing.length = 0;
   }
 
   private resolveAttackLevelDb(frame: PitchFrame, levelDb: number): number {
@@ -286,9 +293,12 @@ export class PitchOnsetTracker {
   processFrame(frame: PitchFrame, frameIndex: number): PitchInputEvent[] {
     this.processingFrameIndex = frameIndex;
     const events: PitchInputEvent[] = [];
+    if (!Number.isFinite(frame.confidence) || !Number.isFinite(frame.volume) || frame.volume < 0) {
+      this.resetPeriodEvidence();
+      this.flushPendingOff(events, frameIndex);
+      return events;
+    }
     const levelDb = volumeToDb(frame.volume);
-    const attackLevelDb = this.resolveAttackLevelDb(frame, levelDb);
-    const belowRawRelease = this.isBelowRawRelease(frame.rawLevelDb);
     if (
       frame.rawLevelDb !== undefined
       && Number.isFinite(frame.rawLevelDb)
@@ -297,6 +307,15 @@ export class PitchOnsetTracker {
     ) {
       this.noteRawPeakDb = frame.rawLevelDb;
     }
+    if (frame.periodicity && frame.rawLevelDb !== undefined && Number.isFinite(frame.rawLevelDb)
+      && this.config.frameDurationMs === 5 && this.expectedPitchMask === 0 && this.repeatPitchClassMask === 0) {
+      this.processPeriodicFrame(events, frame, frameIndex, frame.periodicity, frame.rawLevelDb, levelDb);
+      this.flushPendingOff(events, frameIndex);
+      return events;
+    }
+    if (this.periodFrame >= 0) this.resetPeriodEvidence();
+    const attackLevelDb = this.resolveAttackLevelDb(frame, levelDb);
+    const belowRawRelease = this.isBelowRawRelease(frame.rawLevelDb);
     if (frame.attackMidi !== undefined && frame.attackMidi !== this.attackMidi) {
       // 異なる帯域の dB 差を鍵盤の再アタックとして扱わない。
       this.attackMidi = frame.attackMidi;
@@ -493,6 +512,110 @@ export class PitchOnsetTracker {
     return events;
   }
 
+  private resetPeriodEvidence(): void {
+    this.periodFrame = -1;
+    this.lastClearFrame = -1;
+    this.lastBreakFrame = -1;
+    this.modelSupportFrame = -1;
+    this.rawTroughFrame = -1;
+    this.rawAttackFrame = -1;
+    this.pitchStableCount = 0;
+    this.lastStableNote = -1;
+    this.pitchStableStartFrame = -1;
+  }
+
+  /** Free PESTO input at 5 ms. A stable period and a recent model pitch must agree.
+   * The model's voicing confidence alone misses quiet keys and can follow a fading harmonic.
+   */
+  private processPeriodicFrame(
+    events: PitchInputEvent[], frame: PitchFrame, frameIndex: number,
+    period: NonNullable<PitchFrame['periodicity']>, rawDb: number, levelDb: number,
+  ): void {
+    if (this.periodFrame !== frameIndex - 1) this.resetPeriodEvidence();
+    this.periodFrame = frameIndex;
+    const hopMs = this.config.frameDurationMs;
+    const clear = period.clarity >= 0.8 && period.midi > 0 && period.midi < 127.5;
+    if (clear) this.lastClearFrame = frameIndex;
+    if (period.clarity < 0.95) this.lastBreakFrame = frameIndex;
+    // Raw Hann RMS and model volume have different reference levels.
+    const rawFloorDb = this.config.onsetLevelDb - 30;
+    const previous = this.getAttackReferenceNote();
+    const pastGuard = frameIndex - this.lastNoteOnFrame >= Math.max(7, this.config.minNoteFrames, this.config.retriggerGuardFrames);
+
+    if (this.rawTroughFrame < 0 || rawDb <= this.rawTroughDb || (frameIndex - this.rawTroughFrame) * hopMs > this.config.repeatAttackWindowMs) {
+      this.rawTroughDb = rawDb;
+      this.rawTroughFrame = frameIndex;
+    }
+    // A rising envelope alone can be beating between two strings. Also require
+    // a break in periodicity within 25 ms, a dip and recovery near the old peak.
+    if (previous >= 0 && pastGuard && this.lastBreakFrame >= 0 && (frameIndex - this.lastBreakFrame) * hopMs <= 25
+      && this.noteRawPeakDb - this.rawTroughDb >= this.config.repeatDipDb
+      && rawDb - this.rawTroughDb >= 4 && rawDb >= this.noteRawPeakDb - this.config.repeatPeakRecoveryMaxDropDb
+      && (this.rawAttackFrame < 0 || (frameIndex - this.rawAttackFrame) * hopMs >= 50)) {
+      this.rawAttackFrame = frameIndex;
+    }
+
+    // Weak keys can have a reliable pitch with very low voicing confidence.
+    // Never borrow a previous agreement across an invalid/unpitched model frame.
+    const validModel = frame.prediction > 0 && frame.prediction < 127.5 && frame.confidence > 0;
+    const modelVoiced = validModel && frame.confidence >= this.config.minConfidence;
+    const noRecentPeriod = this.lastClearFrame < 0 || (frameIndex - this.lastClearFrame) * hopMs >= 35;
+    // Keep the model path for aperiodic attacks and pitches outside the lag range.
+    const modelOnly = period.clarity < 0.5 && modelVoiced && noRecentPeriod;
+    const audible = validModel && rawDb > rawFloorDb && levelDb > this.config.onsetLevelDb;
+    const note = audible && (clear || modelOnly)
+      ? quantizeMidi(clear ? period.midi : frame.prediction) : -1;
+    if (note !== this.lastStableNote || note <= 0) {
+      this.pitchStableCount = 0;
+      this.pitchStableStartFrame = frameIndex;
+      this.lastStableNote = note;
+      this.modelSupportFrame = -1;
+    }
+    const distance = Math.abs(note - frame.prediction);
+    const agrees = distance <= 0.9 || Math.abs(distance - 12) <= 0.9;
+    if (note > 0 && agrees) {
+      this.modelSupportFrame = frameIndex;
+    }
+    this.pitchStableCount += 1;
+    const immediate = modelOnly && this.currentNote < 0 && this.config.allowImmediateFirstFrame
+      && frame.confidence >= this.config.onsetImmediateConfidence;
+    const strong = agrees && modelVoiced && period.clarity >= 0.9;
+    const required = strong ? Math.max(2, this.config.pitchStableFrames - 1)
+      : Math.max(4, this.config.pitchStableFrames);
+    const confirmed = note > 0 && note < 128 && this.modelSupportFrame >= 0
+      && (frameIndex - this.modelSupportFrame) * hopMs <= 20 && (immediate || this.pitchStableCount >= required);
+    const same = this.isSamePitchClass(note, previous);
+    // Give the following key 20 ms to displace the previous pitch before
+    // deciding that the attack really belongs to the held note.
+    const attackAgeMs = (frameIndex - this.rawAttackFrame) * hopMs;
+    const fresh = this.rawAttackFrame >= 0 && attackAgeMs >= 20 && attackAgeMs <= 60;
+    if (confirmed && (previous < 0 || pastGuard)
+      && (fresh || (!same && !this.isRecentlyReleased(note, frameIndex)))) {
+      const onset = same ? this.rawAttackFrame : this.pitchStableStartFrame;
+      if (this.currentNote >= 0) this.emitNoteOff(events, this.currentNote, frameIndex);
+      this.emitNoteOn(events, note, frameIndex, Math.max(onset, this.lastNoteOnFrame + 1),
+        levelDb, frame.attackDb, false, rawDb);
+      this.rawAttackFrame = -1;
+      this.rawTroughFrame = -1;
+      return;
+    }
+
+    const fading = rawDb <= rawFloorDb || this.isBelowRawRelease(rawDb) || levelDb < this.config.releaseLevelDb;
+    const lost = !modelVoiced && noRecentPeriod;
+    if (fading || lost) {
+      this.releaseCount += 1;
+      if (this.currentNote >= 0 && this.releaseCount >= this.config.releaseFrames) {
+        this.scheduleNoteOff(events, this.currentNote, frameIndex);
+      }
+      if (this.currentNote < 0 && !clear && rawDb <= rawFloorDb && this.releaseCount * hopMs >= 40) {
+        this.suspendedNote = -1;
+      }
+    } else {
+      this.releaseCount = 0;
+      this.pendingOff = false;
+    }
+  }
+
   private shouldStartNoteOn(
     expectedAssist: boolean,
     confidence: number,
@@ -671,8 +794,10 @@ export class PitchOnsetTracker {
     this.currentNote = note;
     this.noteOnFrame = frameIndex;
     this.lastNoteOnFrame = frameIndex;
-    this.recentLevelDbRing = [];
-    this.recentFrameRing = [];
+    this.releaseCount = 0;
+    this.pendingOff = false;
+    this.recentLevelDbRing.length = 0;
+    this.recentFrameRing.length = 0;
     this.suspendedNote = -1;
     this.suspendedNoteOffFrame = -1;
     this.resetRepeatPeakState();

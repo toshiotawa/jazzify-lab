@@ -40,4 +40,67 @@ final class PestoPeriodicityTests: XCTestCase {
             XCTAssertEqual(meter.clarity, 0)
         }
     }
+
+    // Same signal, model observations and event indices as pestoPeriodicOnsets.test.ts.
+    func testQuietSixteenthsWithRepeatedKeyAndOctaveBiasedModel() {
+        var config = PitchOnsetTrackerConfig()
+        config.legatoReturnGuardMs = 100
+        config.repeatRetriggerGuardMs = 80
+        let tracker = PitchOnsetTracker(config: config)
+        let envelope = PitchAttackEnvelope()
+        let meter = PestoPeriodicity()
+        let notes = [64, 64, 66]
+        var pcm = [Float](repeating: 0, count: 19_200)
+        for (index, midi) in notes.enumerated() {
+            let key = tone(midi, level: 0.004, count: 4500)
+            for i in key.indices {
+                let gain = min(1, Double(i) / 200) * exp(-Double(max(0, i - 3000)) / 550)
+                pcm[2400 + index * 4500 + i] = Float(Double(key[i]) * gain)
+            }
+        }
+
+        var events: [PitchInputEvent] = []
+        pcm.withUnsafeBufferPointer { samples in
+            guard let base = samples.baseAddress else { return XCTFail("Empty PCM") }
+            for t in stride(from: 0, to: samples.count, by: 240) {
+                envelope.pushSamples(base.advanced(by: t), count: 240)
+                meter.push(base.advanced(by: t), count: 240)
+                let index = (t - 2400) / 4500
+                let midi = t >= 2400 && index < notes.count ? notes[index] : 0
+                events += tracker.processPestoFrame(
+                    prediction: midi > 0 ? Double(midi + 12) : 0, confidence: midi > 0 ? 0.08 : 0,
+                    volume: midi > 0 ? 0.01 : 0, envelope: envelope, periodicity: meter, frameIndex: t / 240
+                )
+            }
+        }
+        XCTAssertEqual(events, [
+            .noteOn(note: 64, frameIndex: 14, onsetFrameIndex: 11),
+            .noteOff(note: 64, frameIndex: 35),
+            .noteOn(note: 64, frameIndex: 35, onsetFrameIndex: 31),
+            .noteOff(note: 64, frameIndex: 52),
+            .noteOn(note: 66, frameIndex: 52, onsetFrameIndex: 49),
+            .noteOff(note: 66, frameIndex: 68),
+        ])
+    }
+
+    func testInvalidPitchAndGapsInvalidatePendingPeriodConfirmation() {
+        let meter = PestoPeriodicity()
+        let audio = tone(64, level: 0.004, count: 4800)
+        meter.push(audio, count: audio.count)
+        let tracker = PitchOnsetTracker()
+        func frame(_ prediction: Double) -> PitchFrame {
+            PitchFrame(prediction: prediction, confidence: 0.08, volume: 0.01, rawLevelDb: -50, periodicity: meter)
+        }
+        for invalid in [0, 127.5, Double.nan, Double.infinity] {
+            tracker.reset()
+            for index in [0, 1, 2, 12, 13, 14] {
+                XCTAssertTrue(tracker.processFrame(frame(64), frameIndex: index).isEmpty)
+            }
+            XCTAssertTrue(tracker.processFrame(frame(invalid), frameIndex: 15).isEmpty)
+            for index in 16..<24 {
+                XCTAssertTrue(tracker.processFrame(frame(61), frameIndex: index).isEmpty)
+            }
+            XCTAssertEqual(tracker.getCurrentNote(), -1)
+        }
+    }
 }
