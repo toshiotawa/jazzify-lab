@@ -154,3 +154,13 @@ Supabase Dashboard → **Integrations → Cron**（または Scheduled Functions
 | OAuth redirect mismatch | `DISCORD_REDIRECT_URI` と Developer Portal の Redirects を完全一致 |
 | 参加後に発言できない | Rules Screening のルール同意が必要（pending 状態） |
 | iOS で OAuth 後に WEB ログインへ落ちる | Edge Function を再デプロイ。iOS は `jazzify://discord` に戻す |
+
+## コーチング練習メモの共有
+
+1. 日本語サーバーの `#練習日記` と海外サーバーの `#practice-log` をテキストチャンネルとして用意する。すでにある場合は再利用する。共有先は会員コミュニティ内に限り、外部向けの案内・公開チャンネルは使わない。
+2. 両チャンネルで Jazzify Bot に **View Channel** と **Send Messages** を許可する。Bot に Manage Channels や Administrator を付与する必要はない。
+3. チャンネルごとの ID をコピーし、Supabase の既存 Discord Secrets に `DISCORD_PRACTICE_CHANNEL_ID_JA` と `DISCORD_PRACTICE_CHANNEL_ID_EN` を追加する。既存の `DISCORD_GUILD_ID_JA` / `DISCORD_GUILD_ID_EN` も正しいことを確認する。
+4. マイグレーション `20261215140000_coaching_discord_diary_posts.sql` を適用し、`supabase functions deploy coaching-discord-diary` で Edge Function を配備してから、アプリを更新する。
+5. テスト会員でチェックの初期値がオンであることを確認する。オンで提出すると連携先のサーバーだけに届き、オフならアプリ内保存だけになる。未連携・設定不足・チャンネル ID とサーバーの不一致の場合は共有欄を出さない。本番で実際の利用者のメモを使った試験はしない。
+
+共有するのは、入力した練習メモのみが標準。別のチェック欄をオンにすると、その日の課題名も共有する。課題のチェック欄の初期値はオフで、合否・ランクは含めない。講師向けの他の情報を集めたり、既存メモを遡って自動投稿したりはしない。長すぎるメモや Discord 側の失敗では、アプリ保存を取り消さず、投稿できなかった（または確認できなかった）旨を表示する。通信結果が不明なときは二重投稿を避けるため自動再送しない。

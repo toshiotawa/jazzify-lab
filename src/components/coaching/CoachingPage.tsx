@@ -8,6 +8,9 @@ import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { canAccessCoaching, canShowCoachingMenu } from '@/utils/coachingAccess';
+import {
+  fetchMyPracticeDiaryDestination, shareCoachingPracticeNote, type PracticeDiaryDestination,
+} from '@/platform/supabaseDiscord';
 import { fetchOwnCoachingEntitlementState } from '@/platform/supabaseCoaching';
 import {
   advanceCoachingReviewItem,
@@ -126,6 +129,21 @@ const CoachingPage: React.FC = () => {
   const [reportDrafts, setReportDrafts] = useState<Record<string, string>>({});
   const [reportBusyId, setReportBusyId] = useState<string | null>(null);
   const [reportError, setReportError] = useState<string | null>(null);
+  const [appOnlyReports, setAppOnlyReports] = useState<Readonly<Record<string, boolean>>>({});
+  const [sharePracticeTasks, setSharePracticeTasks] = useState<Readonly<Record<string, boolean>>>({});
+  const [reportDiscordNotice, setReportDiscordNotice] = useState<string | null>(null);
+  const [diaryLink, setDiaryLink] = useState<{ userId: string; destination: PracticeDiaryDestination } | null>(null);
+  const diaryDestination = diaryLink?.userId === profile?.id ? diaryLink?.destination ?? null : null;
+  useEffect(() => {
+    if (!open || allowed !== true || !profile?.id || tab !== 'today') return;
+    const userId = profile.id;
+    let active = true;
+    setDiaryLink(null);
+    void fetchMyPracticeDiaryDestination().then((destination) => {
+      if (active && destination) setDiaryLink({ userId, destination });
+    }).catch(() => { /* The practice note remains available without Discord. */ });
+    return () => { active = false; };
+  }, [open, allowed, profile?.id, tab]);
   const [slideAudience, setSlideAudience] = useState<CoachingSlideCatalogAudience | null>(null);
 
   const [reviewState, setReviewState] = useState<CoachingBlockReviewState | null>(null);
@@ -511,7 +529,7 @@ const CoachingPage: React.FC = () => {
     }
   };
 
-  const handleSubmitTextReport = async (task: CoachingDayTask): Promise<void> => {
+  const handleSubmitTextReport = async (task: CoachingDayTask, shareToDiscord: boolean, includePracticeTasks: boolean): Promise<void> => {
     const note = (reportDrafts[task.id] ?? '').trim();
     const requireNote = task.launch_config.requireNote === true;
     if (requireNote && !note) {
@@ -520,11 +538,23 @@ const CoachingPage: React.FC = () => {
       );
       return;
     }
+    if (reportBusyId) return;
     setReportBusyId(task.id);
     setReportError(null);
+    setReportDiscordNotice(null);
+    let saved = false;
     try {
       const result = await recordCoachingDayTaskClear(task.id, 'done', note ? { note } : {});
+      saved = true;
       setReportDrafts((prev) => ({ ...prev, [task.id]: '' }));
+      if (shareToDiscord && diaryDestination && (note || includePracticeTasks)) {
+        const status = await shareCoachingPracticeNote(task.id, note, diaryDestination, includePracticeTasks);
+        setReportDiscordNotice(status === 'posted'
+          ? (isEnglishCopy ? 'Practice note saved and posted to Discord.' : '練習メモを保存し、Discordにも投稿しました。')
+          : status === 'not_posted'
+            ? (isEnglishCopy ? 'Practice note saved. It was not posted to Discord.' : '練習メモは保存しましたが、Discordには投稿できませんでした。')
+            : (isEnglishCopy ? 'Practice note saved. Discord delivery could not be confirmed.' : '練習メモは保存しました。Discordへの投稿は確認できませんでした。'));
+      }
       const { loadedDays } = await loadTodayStructure();
       if (selectedDayId) {
         const refreshed = await fetchCoachingDayTasks(selectedDayId);
@@ -539,7 +569,9 @@ const CoachingPage: React.FC = () => {
       }
     } catch {
       setReportError(
-        isEnglishCopy ? 'Could not submit your completion report.' : '完了報告の送信に失敗しました。',
+        saved
+          ? (isEnglishCopy ? 'Practice note saved. Could not refresh your plan.' : '練習メモは保存しましたが、練習プランを更新できませんでした。')
+          : (isEnglishCopy ? 'Could not submit your completion report.' : '完了報告の送信に失敗しました。'),
       );
     } finally {
       setReportBusyId(null);
@@ -714,6 +746,12 @@ const CoachingPage: React.FC = () => {
             reportDrafts={reportDrafts}
             reportBusyId={reportBusyId}
             reportError={reportError}
+            reportDiscordNotice={reportDiscordNotice}
+            diaryChannelName={diaryDestination?.channelName}
+            appOnlyReports={appOnlyReports}
+            sharePracticeTasks={sharePracticeTasks}
+            onSharePracticeTasksChange={(taskId, share) => setSharePracticeTasks((prev) => ({ ...prev, [taskId]: share }))}
+            onShareToDiscordChange={(taskId, share) => setAppOnlyReports((prev) => ({ ...prev, [taskId]: !share }))}
             showReviewSection={showReviewSection}
             reviewState={reviewState}
             reviewLoading={reviewLoading}
@@ -728,7 +766,7 @@ const CoachingPage: React.FC = () => {
               setReportError(null);
               setReportDrafts((prev) => ({ ...prev, [taskId]: value }));
             }}
-            onSubmitTextReport={(task) => void handleSubmitTextReport(task)}
+            onSubmitTextReport={(task, share, includeTasks) => void handleSubmitTextReport(task, share, includeTasks)}
             onLaunchReviewItem={handleLaunchReviewItem}
             onSkipReviewItem={(item) => void handleSkipReviewItem(item)}
           />
