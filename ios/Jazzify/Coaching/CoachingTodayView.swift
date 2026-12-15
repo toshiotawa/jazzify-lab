@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct CoachingTodayView: View {
     @EnvironmentObject var appState: AppState
@@ -44,6 +45,7 @@ struct CoachingTodayView: View {
     @State private var scheduleSheetPresented = false
     @State private var expandedCycleIds: Set<UUID> = []
     @State private var nowTick = Date()
+    @State private var tabBarOverlap: CGFloat = 0
 
     @State private var reviewState: CoachingBlockReviewStateRow?
     @State private var reviewLoading = false
@@ -190,6 +192,14 @@ struct CoachingTodayView: View {
                     .padding(.horizontal, 2)
                 }
                 .padding()
+            }
+            // Shorten the viewport rather than adding a spacer inside the scrolling content.
+            .clipped()
+            .padding(.bottom, tabBarOverlap)
+            .background {
+                CoachingTabBarOverlapReader(overlap: $tabBarOverlap)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
             .onChange(of: reviewScrollToken) { _ in
                 if showReviewSection {
@@ -927,16 +937,28 @@ struct CoachingTodayView: View {
                     .foregroundStyle(.secondary)
                 }
                 reportPracticeTaskNames
+                let placeholder = CoachingPlanLayout.practiceNotePlaceholder(locale: locale)
                 TextField(
-                    CoachingPlanLayout.practiceNotePlaceholder(locale: locale),
+                    placeholder,
                     text: Binding(
                         get: { reportDrafts[task.id] ?? "" },
                         set: { reportDrafts[task.id] = $0 }
                     ),
+                    prompt: Text(placeholder).foregroundColor(Color(hex: "cbd5e1")),
                     axis: .vertical
                 )
                 .lineLimit(3...5)
-                .textFieldStyle(.roundedBorder)
+                .textFieldStyle(.plain)
+                .foregroundStyle(Color(hex: "f8fafc"))
+                .tint(Color(hex: "c4b5fd"))
+                .padding(.horizontal, 9)
+                .padding(.vertical, 7)
+                .background(Color(hex: "1e293b"), in: RoundedRectangle(cornerRadius: 8))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(Color(hex: "94a3b8"))
+                        .allowsHitTesting(false)
+                }
                 if let destination = diaryDestination, diaryLinkedUserId == appState.profile?.id {
                     Toggle(isOn: Binding(
                         get: { !appOnlyReports.contains(task.id) },
@@ -949,6 +971,7 @@ struct CoachingTodayView: View {
                             ? "練習メモをDiscordの#\(destination.channelName)にも投稿する（チャンネルのメンバーに公開）"
                             : "Also post this note in Discord #\(destination.channelName) (visible to channel members)")
                             .font(.caption)
+                            .foregroundStyle(Color(hex: "f1f5f9"))
                     }
                     .disabled(reportBusyId != nil || selectedDayLocked)
                     if !appOnlyReports.contains(task.id), !reportPracticeTaskLabels.isEmpty {
@@ -963,6 +986,7 @@ struct CoachingTodayView: View {
                                 ? "今日の練習課題もDiscordに送る（課題名のみ）"
                                 : "Also send today’s practice tasks to Discord (task names only)")
                                 .font(.caption)
+                                .foregroundStyle(Color(hex: "f1f5f9"))
                         }
                         .padding(.leading, 12)
                         .disabled(reportBusyId != nil || selectedDayLocked)
@@ -1265,6 +1289,75 @@ struct CoachingTodayView: View {
         } catch {
             reviewState = nil
             reviewError = locale == .ja ? "復習課題の読み込みに失敗しました。" : "Could not load review challenge."
+        }
+    }
+}
+
+private struct CoachingTabBarOverlapReader: UIViewRepresentable {
+    @Binding var overlap: CGFloat
+
+    func makeUIView(context: Context) -> Probe {
+        Probe(frame: .zero)
+    }
+
+    func updateUIView(_ view: Probe, context: Context) {
+        let binding = $overlap
+        view.onOverlapChange = { value in
+            if binding.wrappedValue != value {
+                binding.wrappedValue = value
+            }
+        }
+        view.scheduleMeasurement()
+    }
+
+    final class Probe: UIView {
+        var onOverlapChange: ((CGFloat) -> Void)?
+        private var measurementScheduled = false
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            if window != nil { scheduleMeasurement() }
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            scheduleMeasurement()
+        }
+
+        override func safeAreaInsetsDidChange() {
+            super.safeAreaInsetsDidChange()
+            scheduleMeasurement()
+        }
+
+        func scheduleMeasurement() {
+            guard !measurementScheduled else { return }
+            measurementScheduled = true
+            // Wait for UIKit layout and avoid mutating SwiftUI state during updateUIView.
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.measurementScheduled = false
+                guard let window = self.window else { return }
+                self.onOverlapChange?(self.bottomTabBarOverlap(in: window))
+            }
+        }
+
+        private func bottomTabBarOverlap(in window: UIWindow) -> CGFloat {
+            var responder: UIResponder? = self
+            while let current = responder {
+                if let controller = current as? UIViewController,
+                   let tabs = (controller as? UITabBarController) ?? controller.tabBarController {
+                    let bar = tabs.tabBar
+                    guard bar.window === window, !bar.isHidden, bar.alpha > 0 else { return 0 }
+                    let viewport = convert(bounds, to: window)
+                    let barFrame = bar.convert(bar.bounds, to: window)
+                    guard barFrame.midY > window.bounds.midY, viewport.intersects(barFrame) else { return 0 }
+                    // The viewport already respects the system safe area (including the
+                    // keyboard). Only subtract the part still covered by the floating bar.
+                    return min(viewport.height, ceil(viewport.maxY - barFrame.minY))
+                }
+                responder = current.next
+            }
+            return 0
         }
     }
 }
