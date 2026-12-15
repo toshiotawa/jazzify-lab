@@ -45,3 +45,20 @@ export function checkMono(rows, baseline) {
   }
   return failures;
 }
+
+// Require the same PCM and labels at both levels. Compare each case so an
+// improvement on one recording cannot hide new false positives on another.
+export function checkSensitivity(rows, sameLevel, recommended) {
+  const failures = checkMono(rows, sameLevel);
+  assert.deepEqual(rows.map(fixtureHash), recommended.map(fixtureHash), 'Mismatched level 5 inputs');
+  for (const [i, row] of rows.entries()) {
+    if (row.extra > recommended[i].extra && row.extra <= sameLevel[i].extra) {
+      failures.push(row.id + ' more false positives than level 5');
+    }
+    if ((row.kind === 'probe' || row.kind === 'spaced') && row.correct < sameLevel[i].correct) {
+      failures.push(row.id + ' lost attack');
+    }
+    if (row.pairs < sameLevel[i].pairs) failures.push(row.id + ' lost repeat pair');
+  }
+  return failures;
+}

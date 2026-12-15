@@ -13,13 +13,29 @@ func readFloats(_ path: String) throws -> [Float] {
     return data.withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }
 }
 
+var paths = Array(CommandLine.arguments.dropFirst())
+let level: Int
+if paths.first == "--level" {
+    paths.removeFirst()
+    guard paths.count >= 2, let value = Int(paths.removeFirst()), (1...10).contains(value) else {
+        preconditionFailure("Invalid sensitivity level")
+    }
+    level = value
+} else {
+    level = 3
+}
+
 func replay(_ path: String) throws -> [Event] {
     let pcm = try readFloats(path + ".pcm")
     let model = try readFloats(path + ".f32")
     let hop = 240
     let warmup = 4
     precondition(pcm.count % hop == 0 && model.count == (pcm.count / hop - warmup) * 3)
-    var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 3)
+    #if MONO10
+    var config = PitchOnsetSensitivity.scaleConfig(sensitivity: level, scale: .mono10)
+    #else
+    var config = PitchOnsetSensitivity.scaleConfig(sensitivity: level)
+    #endif
     config.repeatRetriggerGuardMs = 80
     config.legatoReturnGuardMs = 100
     let tracker = PitchOnsetTracker(config: config)
@@ -66,5 +82,5 @@ func replay(_ path: String) throws -> [Event] {
     return events
 }
 
-let results = try CommandLine.arguments.dropFirst().map(replay)
+let results = try paths.map(replay)
 FileHandle.standardOutput.write(try JSONEncoder().encode(results))

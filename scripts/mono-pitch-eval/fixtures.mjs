@@ -53,7 +53,7 @@ function addPiano(pcm, start, midi, { db, lp, down, tail }, velocity = 1) {
   for (let i = 0; i < length; i++) pcm[start + i] += gain * sample[i];
 }
 
-function addRoom(pcm, taps, delays = [841, 1673, 2134]) {
+export function addRoom(pcm, taps, delays = [841, 1673, 2134]) {
   // Walk backwards so each tap uses the dry waveform.
   for (let i = pcm.length - 1; i >= 0; i--) {
     for (let j = 0; j < taps.length; j++) {
@@ -72,15 +72,15 @@ function addNoise(pcm, db, seed, lowPass = 1) {
   }
 }
 
-function phrase(id, notes, profile, seed) {
+export function phrase(id, notes, profile, seed, render = addPiano, offset = 0) {
   assert.equal(notes.length, 16);
   const repeats = notes.flatMap((midi, i) => midi === notes[i - 1] ? [i] : []);
   assert.ok(repeats.length === 2 && repeats[1] - repeats[0] > 1, id);
   const pcm = new Float32Array(2 * lead + 16 * step);
   const expected = notes.map((midi, i) => {
-    const start = lead + i * step;
+    const start = lead + offset + i * step;
     const velocity = profile === profiles.dry ? 1 : 0.94 + 0.22 * Math.sin(3.45 * i + seed);
-    addPiano(pcm, start, midi, profile, velocity);
+    render(pcm, start, midi, profile, velocity);
     return { midi, start, end: start + step };
   });
   addRoom(pcm, profile.taps);
@@ -207,6 +207,117 @@ export function* supplementalFixtures() {
       yield phrase('line-' + i + '-' + -db, notes, {
         db, lp: 0.3, down: 3600, tail: 900, snr: 20, taps: [0.16, 0.10, -0.17],
       }, seed += 301);
+    }
+  }
+}
+
+// Sensitivity probes. Render them independently of level and use the same
+// per-attack deadline as for a sixteenth, including the tail in FP scoring.
+export function* noiseFixtures() {
+  for (const hz of [50, 60]) {
+    for (const db of [-44, -64]) {
+      yield control('vent-' + hz + '-' + -db, null, (pcm) => {
+        addNoise(pcm, db - 4, 4153 + hz, 0.023);
+        for (let i = 0; i < pcm.length; i++) {
+          const t = i / rate;
+          const p = 2 * Math.PI * hz * t + 0.16 * Math.sin(4 * t);
+          const gain = 10 ** (db / 20) * (1 + 0.24 * Math.sin(7 * t));
+          pcm[i] += gain * (Math.sin(p) + 0.69 * Math.sin(2 * p) + 0.35 * Math.sin(3 * p));
+        }
+      });
+    }
+  }
+  for (const midi of [46, 59, 68, 79]) {
+    // No new key: recording opens in the middle of an already decaying note.
+    yield control('open-tail-' + midi, null, (pcm) => {
+      const wet = new Float32Array(pcm.length + lead);
+      addPiano(wet, 0, midi, { db: -36, lp: 0.42, down: 8500, tail: 17_000 });
+      addRoom(wet, [0.32, -0.28, 0.19, 0.16, -0.11], [1543, 3601, 5581, 8837, 11939]);
+      pcm.set(wet.subarray(lead));
+      addNoise(pcm, -72, 5077 + midi, 0.4);
+    });
+    yield control('hall-' + midi, midi, (pcm) => {
+      addPiano(pcm, lead, midi, { db: -39, lp: 0.55, down: 13500, tail: 10900 });
+      addRoom(pcm, [0.31, -0.21, 0.23, 0.16, -0.14, 0.1], [811, 2635, 5207, 8989, 12449, 19009]);
+      addNoise(pcm, -69, 10111 + midi, 0.21);
+    });
+  }
+  // The original -46 dBFS "quiet" cases are far above even level 5's
+  // raw floor. Use isolated notes around the actual floor to catch a clamp.
+  for (const midi of [51, 60, 67, 76]) {
+    for (const db of [-62, -64, -66, -68]) {
+      const pcm = new Float32Array(rate);
+      const start = rate / 4 + 137;
+      addPiano(pcm, start, midi, { db, lp: 0.23, down: 5600, tail: 1200 });
+      addNoise(pcm, -84, 3277 + midi, 0.37);
+      yield { id: 'faint-' + midi + '-' + -db, kind: 'probe', pcm, repeats: [],
+        expected: [{ midi, start, end: start + step }] };
+    }
+  }
+}
+
+// Vary key release and sub-hop alignment independently of the note grid.
+// Low SNR can lower the periodicity of a genuine second strike.
+export function* stressFixtures() {
+  const lines = [
+    [51, 53, 55, 55, 57, 59, 60, 63, 65, 63, 62, 62, 60, 57, 55, 53],
+    [60, 58, 60, 62, 62, 63, 65, 60, 67, 65, 63, 62, 60, 60, 65, 67],
+    [64, 64, 68, 66, 60, 62, 63, 65, 62, 66, 68, 70, 70, 73, 74, 71],
+    [72, 68, 67, 67, 65, 71, 74, 78, 74, 71, 69, 65, 65, 64, 67, 72],
+    [75, 77, 75, 72, 70, 70, 68, 72, 73, 70, 70, 68, 65, 63, 65, 68],
+    [55, 52, 55, 59, 55, 54, 54, 57, 55, 52, 50, 48, 48, 50, 52, 54],
+  ];
+  for (const [i, notes] of lines.entries()) {
+    for (const snr of [11, 15, 19, 23]) {
+      const profile = {
+        db: -23 - (i * 13 + snr * 7) % 32, snr, lp: 0.05 + ((i * 11 + snr * 13) % 60) / 100,
+        down: 2750 + (i * 17 + snr * 777) % 1087, tail: 850, taps: [0.13, -0.19, 0.15],
+      };
+      yield phrase('vary-' + i + '-' + snr, notes, profile, 11129 + snr * 137 + i * 313,
+        undefined, (i * 17 + snr * 881) % 240);
+    }
+  }
+
+  // A repeat after a rest can be softer than the previous key. Let each
+  // release ring out and keep the same 93.75 ms notification deadline.
+  const spaced = [
+    [60, 67, 69, 57, 57, 64, 64, 68],
+    [50, 50, 54, 56, 60, 61, 65, 65],
+    [74, 72, 70, 70, 75, 72, 72, 67],
+  ];
+  const startsMs = [300, 510, 845, 1100, 1350, 1850, 2520, 3100];
+  const levels = [-25, -32, -28, -35, -29, -32, -35, -26];
+  for (const [i, notes] of spaced.entries()) {
+    for (const floor of [-80, -59, -47]) {
+      const pcm = new Float32Array(4 * rate);
+      const expected = notes.map((midi, j) => {
+        const start = startsMs[j] * rate / 1000 + 37 * i;
+        addPiano(pcm, start, midi, { db: levels[j], lp: 0.34, down: 3900, tail: 660 });
+        return { midi, start, end: start + step };
+      });
+      const repeats = notes.flatMap((midi, j) => midi === notes[j - 1] ? [j] : []);
+      addRoom(pcm, [0.15, -0.12, 0.16]);
+      addNoise(pcm, floor, 5623 + i);
+      yield { id: 'spaced-' + i + '-' + -floor, kind: 'spaced', pcm, expected, repeats };
+    }
+  }
+
+  // One sustained strike. Closely spaced partials can cause a deep dip and
+  // recovery without a new key, especially in the lower register.
+  for (const midi of [48, 52, 59, 66, 74, 81]) {
+    for (const detune of [1.7, 3.4, 5.1, 6.8]) {
+      const pcm = new Float32Array(rate * 2);
+      const start = rate / 4 + 119;
+      const frequency = 440 * 2 ** ((midi - 69) / 12);
+      for (let i = start; i < pcm.length; i++) {
+        const t = (i - start) / rate;
+        const p = 2 * Math.PI * frequency * t;
+        const q = 2 * Math.PI * (frequency + detune) * t;
+        pcm[i] = 0.012 * (Math.sin(p) + 0.85 * Math.sin(q) + 0.2 * Math.sin(2 * p))
+          * Math.exp(-1.9 * t) * Math.min(t * 250, 1);
+      }
+      yield { id: 'beat-' + midi + '-' + detune, kind: 'control', pcm, repeats: [],
+        expected: [{ midi, start, end: start + step }] };
     }
   }
 }
