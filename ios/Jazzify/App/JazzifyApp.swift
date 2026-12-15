@@ -10,7 +10,10 @@ struct JazzifyApp: App {
     var body: some Scene {
         WindowGroup {
             #if DEBUG
-            if let harnessMode = QAHarness.shared.activeMode {
+            if QACoachingAppearance.isActive {
+                QACoachingAppearanceHost()
+                    .environmentObject(appState)
+            } else if let harnessMode = QAHarness.shared.activeMode {
                 QAHarnessRootView(mode: harnessMode)
                     .environmentObject(appState)
             } else {
@@ -104,7 +107,7 @@ struct RootView: View {
     }
 
     /// `App.init` でやると起動時メインスレッド I/O として検出されるため、初回表示時に一度だけ適用する。
-    private static func applyOpaqueTabBarAppearance() {
+    fileprivate static func applyOpaqueTabBarAppearance() {
         enum Cache {
             static var didApply = false
         }
@@ -305,3 +308,83 @@ extension Color {
         )
     }
 }
+
+#if DEBUG
+// CI-only deterministic data, deliberately unavailable on physical devices.
+enum QACoachingAppearance {
+    static var isActive: Bool {
+        #if targetEnvironment(simulator)
+        return ProcessInfo.processInfo.arguments.contains("-UITestCoachingAppearance")
+        #else
+        return false
+        #endif
+    }
+    static let userID = UUID(uuidString: "00000000-0000-4000-8000-000000000001")!
+    static let cycleID = UUID(uuidString: "00000000-0000-4000-8000-000000000002")!
+    static let dayID = UUID(uuidString: "00000000-0000-4000-8000-000000000003")!
+    static let date = "2020-01-01"
+
+    static var cycle: CoachingCycleRow {
+        CoachingCycleRow(id: cycleID, userId: userID, cycleNumber: 1,
+                         title: "テスト用ブロック", titleEn: "QA block",
+                         goalSummary: "毎日の練習を振り返る", goalSummaryEn: "Reflect on your practice",
+                         startDate: date, endDate: "2020-01-14", status: "active")
+    }
+    static var day: CoachingDayRow {
+        CoachingDayRow(id: dayID, cycleId: cycleID, userId: userID, dayNumber: 1,
+                       scheduledDate: date, title: "初回アンケート", titleEn: "Initial questionnaire",
+                       coachMessage: "楽器・目標について教えてください。", coachMessageEn: "Tell us about your instrument and goals.",
+                       isCompleted: false)
+    }
+    static func task(_ idSuffix: String, order: Int, kind: String, title: String) -> CoachingDayTaskRow {
+        CoachingDayTaskRow(id: UUID(uuidString: "00000000-0000-4000-8000-00000000000" + idSuffix)!,
+                           dayId: dayID, userId: userID, orderIndex: order, taskType: kind,
+                           title: title, titleEn: title, description: "", descriptionEn: "", slideId: nil,
+                           targetRefId: nil, launchConfig: [:], clearConditions: [:], isRequired: true,
+                           isCompleted: false, completionNote: "")
+    }
+}
+
+private struct QACoachingAppearanceHost: View {
+    @Environment(\.colorScheme) private var systemAppearance
+    @EnvironmentObject private var appState: AppState
+    @State private var coaching = false
+    @State private var ready = false
+
+    var body: some View {
+        Group {
+            if ready {
+                TabView {
+                    NavigationStack {
+                        VStack(spacing: 20) {
+                            Text(systemAppearance == .dark ? "dark" : "light")
+                                .accessibilityIdentifier("qa.coaching.appearance")
+                            Button("Open coaching") { coaching = true }
+                                .accessibilityIdentifier("qa.coaching.open")
+                        }
+                        .navigationDestination(isPresented: $coaching) {
+                            CoachingRootView()
+                        }
+                    }
+                    .tabItem { Label("トップ", systemImage: "house.fill") }
+                    Text("クエスト").tabItem { Label("クエスト", systemImage: "book.fill") }
+                    Text("フレーズ").tabItem { Label("フレーズ", systemImage: "gamecontroller.fill") }
+                    Text("トレーニング").tabItem { Label("トレーニング", systemImage: "figure.strengthtraining.traditional") }
+                    Text("アカウント").tabItem { Label("アカウント", systemImage: "person.crop.circle.fill") }
+                }
+                .tint(.purple)
+            } else {
+                ProgressView()
+            }
+        }
+        .task {
+            RootView.applyOpaqueTabBarAppearance()
+            appState.locale = .ja
+            appState.profile = Profile(id: QACoachingAppearance.userID,
+                                       email: "qa@example.invalid", nickname: "QA",
+                                       rank: .coaching, xp: 0, level: 1, timezone: "Asia/Tokyo", isAdmin: false)
+            ready = true
+        }
+    }
+}
+#endif

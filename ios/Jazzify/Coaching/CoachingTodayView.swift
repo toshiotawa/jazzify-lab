@@ -210,6 +210,18 @@ struct CoachingTodayView: View {
             }
         }
         .task(id: appState.profile?.id) {
+            #if DEBUG
+            if QACoachingAppearance.isActive {
+                cycles = [QACoachingAppearance.cycle]
+                allDays = [QACoachingAppearance.day]
+                tasks = [QACoachingAppearance.task("4", order: 0, kind: "slide", title: "初回アンケート"),
+                         QACoachingAppearance.task("5", order: 1, kind: "text_report", title: "練習メモ")]
+                diaryLinkedUserId = QACoachingAppearance.userID
+                diaryDestination = CoachingDiaryDestination(server: "jp", channelId: "0", channelName: "練習日記")
+                loading = false
+                return
+            }
+            #endif
             diaryLinkedUserId = nil
             diaryDestination = nil
             reportDiscordNotice = [:]
@@ -1146,6 +1158,9 @@ struct CoachingTodayView: View {
 
     @MainActor
     private func submitTextReport(_ task: CoachingDayTaskRow) async {
+        #if DEBUG
+        if QACoachingAppearance.isActive { return }
+        #endif
         guard reportBusyId == nil else { return }
         let shareDestination = diaryLinkedUserId == appState.profile?.id && !appOnlyReports.contains(task.id)
             ? diaryDestination : nil

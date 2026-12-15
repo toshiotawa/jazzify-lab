@@ -1,0 +1,72 @@
+name: Coaching appearance simulator QA
+on:
+  push:
+    branches: ['verify/ios-coaching-appearance-1166*']
+permissions:
+  contents: read
+jobs:
+  appearance:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure offline app and simulator
+        run: |
+          cat > ios/Secrets.xcconfig <<'CONFIG'
+          SUPABASE_HOST = 127.0.0.1
+          SUPABASE_ANON_KEY = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsInJlZiI6ImNpLXBsYWNlaG9sZGVyIn0.bm90LWEtcmVhbC1zaWduYXR1cmU
+          WEB_APP_HOST = 127.0.0.1
+          CONFIG
+          ios/ensure-package-resolved.sh
+          mkdir -p artifacts
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool NO
+          xcodebuild -version
+          xcrun simctl list devices available -j > "$RUNNER_TEMP/simulators.json"
+          python3 - <<'PY'
+          import json, os
+          entries = json.load(open(os.environ['RUNNER_TEMP'] + '/simulators.json'))['devices']
+          runtimes = sorted((r for r in entries if 'iOS-' in r), key=lambda r: tuple(int(x) for x in r.split('iOS-')[1].split('-')), reverse=True)
+          phones = [d for r in runtimes for d in entries[r] if d['name'].startswith('iPhone')]
+          phone = next((d for d in phones if 'SE' in d['name']), None) or next((d for d in phones if d['name'].endswith('e')), None) or phones[0]
+          print(phone)
+          with open(os.environ['GITHUB_ENV'], 'a') as stream:
+              stream.write('QA_SIM=' + phone['udid'] + '\n')
+          PY
+      - name: Build app and UI test target once
+        run: |
+          set -o pipefail
+          xcrun simctl bootstatus "$QA_SIM" -b
+          xcodebuild -project ios/Jazzify.xcodeproj -scheme JazzifyUITests -configuration Debug \
+            -destination "platform=iOS Simulator,id=$QA_SIM" -derivedDataPath "$RUNNER_TEMP/coaching-build" \
+            CODE_SIGNING_ALLOWED=NO SWIFT_VERSION=5 build-for-testing 2>&1 | tee artifacts/build.log
+      - name: Run Light and Dark with simulator system appearance
+        run: |
+          set -o pipefail
+          result=0
+          for mode in Light Dark; do
+            system_appearance=$(echo "$mode" | tr '[:upper:]' '[:lower:]')
+            xcrun simctl ui "$QA_SIM" appearance "$system_appearance"
+            xcrun simctl ui "$QA_SIM" appearance
+            xcodebuild -project ios/Jazzify.xcodeproj -scheme JazzifyUITests -configuration Debug \
+              -destination "platform=iOS Simulator,id=$QA_SIM" -derivedDataPath "$RUNNER_TEMP/coaching-build" \
+              -resultBundlePath "artifacts/$mode.xcresult" -parallel-testing-enabled NO \
+              -only-testing:JazzifyUITests/CoachingAppearanceUITests/test${mode}Appearance \
+              CODE_SIGNING_ALLOWED=NO SWIFT_VERSION=5 test-without-building 2>&1 | tee "artifacts/$mode.log" || result=1
+            grep -E "Test Case .*test${mode}Appearance.*passed" "artifacts/$mode.log" || result=1
+          done
+          exit "$result"
+      - name: Extract simulator screenshots
+        if: always()
+        run: |
+          for mode in Light Dark; do
+            if [ -d "artifacts/$mode.xcresult" ]; then
+              xcrun xcresulttool export attachments --path "artifacts/$mode.xcresult" --output-path "artifacts/screenshots-$mode" || true
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coaching-appearance-simulator
+          path: artifacts/
+          retention-days: 3
+          if-no-files-found: ignore

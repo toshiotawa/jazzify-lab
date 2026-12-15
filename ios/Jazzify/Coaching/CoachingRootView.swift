@@ -126,6 +126,14 @@ struct CoachingRootView: View {
 
     @MainActor
     private func bootstrapCoachingRoot() async {
+        #if DEBUG
+        if QACoachingAppearance.isActive {
+            selectedDayId = QACoachingAppearance.dayID
+            slideAudience = "subscribers"
+            accessAllowed = true
+            return
+        }
+        #endif
         guard let profile = appState.profile else {
             accessAllowed = false
             return

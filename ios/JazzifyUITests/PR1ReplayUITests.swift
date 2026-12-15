@@ -720,3 +720,105 @@ final class PR1ReplayUITests: XCTestCase {
         XCTAssertTrue(failHome.label.contains("screen=home"))
     }
 }
+
+final class CoachingAppearanceUITests: XCTestCase {
+    override func setUpWithError() throws { continueAfterFailure = false }
+
+    func testLightAppearance() { verify(appearance: "light") }
+    func testDarkAppearance() { verify(appearance: "dark") }
+
+    private func verify(appearance: String) {
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestCoachingAppearance"]
+        app.launch()
+        let systemAppearance = app.staticTexts["qa.coaching.appearance"]
+        XCTAssertTrue(systemAppearance.waitForExistence(timeout: 10))
+        XCTAssertEqual(systemAppearance.label, appearance)
+        app.buttons["qa.coaching.open"].tap()
+        let navigation = app.navigationBars["コーチング"]
+        XCTAssertTrue(navigation.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["閉じる"].exists)
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "練習プラン").firstMatch.exists)
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "スライド").firstMatch.exists)
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "メッセージ").firstMatch.exists)
+        let scroll = app.scrollViews.firstMatch
+        let submit = app.buttons["完了報告する"]
+        let share = app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "練習メモをDiscord")).firstMatch
+        let shareTasks = app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "今日の練習課題もDiscord")).firstMatch
+        XCTAssertTrue(scroll.waitForExistence(timeout: 8))
+        XCTAssertTrue(submit.waitForExistence(timeout: 8))
+        let verticallyGrowing = app.textViews.firstMatch
+        let input = verticallyGrowing.exists ? verticallyGrowing : app.textFields.firstMatch
+        XCTAssertTrue(reveal(input, in: scroll, app: app))
+        XCTAssertTrue(reveal(submit, in: scroll, app: app))
+        XCTAssertTrue(visible(share, in: scroll, app: app))
+        XCTAssertTrue(visible(shareTasks, in: scroll, app: app))
+        XCTAssertEqual(share.value as? String, "1")
+        XCTAssertEqual(shareTasks.value as? String, "0")
+        capture("\(appearance)-practice-note-empty")
+
+        XCTAssertTrue(reveal(input, in: scroll, app: app))
+        input.tap()
+        let keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 8))
+        input.typeText("QA practice note")
+        XCTAssertTrue((input.value as? String)?.contains("QA practice note") == true)
+        capture("\(appearance)-practice-note-typing")
+        XCTAssertTrue(reveal(submit, in: scroll, app: app))
+        XCTAssertTrue(visible(share, in: scroll, app: app))
+        XCTAssertTrue(visible(shareTasks, in: scroll, app: app))
+        XCTAssertTrue(keyboard.exists)
+        XCTAssertTrue(submit.isEnabled)
+        capture("\(appearance)-practice-note-keyboard-and-submit")
+
+        app.buttons["閉じる"].tap()
+        XCTAssertTrue(systemAppearance.waitForExistence(timeout: 8))
+        XCTAssertEqual(systemAppearance.label, appearance)
+    }
+
+    private func capture(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    private func viewport(_ scroll: XCUIElement, _ app: XCUIApplication) -> CGRect {
+        var bounds = scroll.frame.intersection(app.frame)
+        let keyboard = app.keyboards.firstMatch
+        let tabBar = app.tabBars.firstMatch
+        if keyboard.exists && keyboard.frame.minY > bounds.minY {
+            bounds.size.height = min(bounds.height, keyboard.frame.minY - bounds.minY)
+        } else if tabBar.exists && tabBar.frame.minY > bounds.minY {
+            bounds.size.height = min(bounds.height, tabBar.frame.minY - bounds.minY)
+        }
+        return bounds
+    }
+
+    private func visible(_ element: XCUIElement, in scroll: XCUIElement, app: XCUIApplication) -> Bool {
+        guard element.exists, element.isHittable else { return false }
+        let region = viewport(scroll, app)
+        return element.frame.minY >= region.minY - 2 && element.frame.maxY <= region.maxY + 2
+    }
+
+    @discardableResult
+    private func reveal(_ element: XCUIElement, in scroll: XCUIElement, app: XCUIApplication) -> Bool {
+        for _ in 0..<6 {
+            if visible(element, in: scroll, app: app) { return true }
+            let region = viewport(scroll, app)
+            guard !region.isNull, region.height > 65 else { return false }
+            let origin = app.coordinate(withNormalizedOffset: .zero)
+            func location(_ y: CGFloat) -> XCUICoordinate {
+                origin.withOffset(CGVector(dx: region.midX - app.frame.minX, dy: y - app.frame.minY))
+            }
+            let upper = location(region.minY + region.height * 0.24)
+            let lower = location(region.minY + region.height * 0.80)
+            if element.exists && element.frame.minY < region.minY {
+                upper.press(forDuration: 0.05, thenDragTo: lower)
+            } else {
+                lower.press(forDuration: 0.05, thenDragTo: upper)
+            }
+        }
+        return visible(element, in: scroll, app: app)
+    }
+}
