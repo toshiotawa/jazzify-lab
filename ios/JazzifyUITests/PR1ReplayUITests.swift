@@ -741,7 +741,9 @@ final class CoachingAppearanceUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "練習プラン").firstMatch.exists)
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "スライド").firstMatch.exists)
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "メッセージ").firstMatch.exists)
-        let scroll = app.scrollViews.firstMatch
+        let plan = app.scrollViews.matching(identifier: "qa.coaching.plan-scroll").firstMatch
+        XCTAssertTrue(plan.waitForExistence(timeout: 8), "Could not find the coaching plan scroll view")
+        let scroll = plan
         let submit = app.buttons["完了報告する"]
         let share = app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "練習メモをDiscord")).firstMatch
         let shareTasks = app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "今日の練習課題もDiscord")).firstMatch
@@ -786,6 +788,8 @@ final class CoachingAppearanceUITests: XCTestCase {
     }
 
     private func viewport(_ scroll: XCUIElement, _ app: XCUIApplication) -> CGRect {
+        // The keyboard exposes a separate ~44-point prediction-strip scroll view.
+        // All swipes must stay in the specifically identified coaching plan.
         var bounds = scroll.frame
         let keyboard = app.keyboards.firstMatch
         let tabBar = app.tabBars.firstMatch

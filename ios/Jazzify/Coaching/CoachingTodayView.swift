@@ -193,6 +193,7 @@ struct CoachingTodayView: View {
                 }
                 .padding()
             }
+            .accessibilityIdentifier("qa.coaching.plan-scroll")
             // Shorten the viewport rather than adding a spacer inside the scrolling content.
             .clipped()
             .padding(.bottom, tabBarOverlap)
