@@ -764,7 +764,9 @@ final class CoachingAppearanceUITests: XCTestCase {
         input.typeText("QA practice note")
         XCTAssertTrue((input.value as? String)?.contains("QA practice note") == true)
         capture("\(appearance)-practice-note-typing")
-        XCTAssertTrue(reveal(submit, in: scroll, app: app))
+        let submitRevealed = reveal(submit, in: scroll, app: app)
+        capture("\(appearance)-practice-note-after-scroll")
+        XCTAssertTrue(submitRevealed, "Submit must be reachable by scrolling above the keyboard")
         XCTAssertTrue(visible(share, in: scroll, app: app))
         XCTAssertTrue(visible(shareTasks, in: scroll, app: app))
         XCTAssertTrue(keyboard.exists)
@@ -784,7 +786,7 @@ final class CoachingAppearanceUITests: XCTestCase {
     }
 
     private func viewport(_ scroll: XCUIElement, _ app: XCUIApplication) -> CGRect {
-        var bounds = scroll.frame.intersection(app.frame)
+        var bounds = scroll.frame
         let keyboard = app.keyboards.firstMatch
         let tabBar = app.tabBars.firstMatch
         if keyboard.exists && keyboard.frame.minY > bounds.minY {
@@ -806,10 +808,13 @@ final class CoachingAppearanceUITests: XCTestCase {
         for _ in 0..<6 {
             if visible(element, in: scroll, app: app) { return true }
             let region = viewport(scroll, app)
-            guard !region.isNull, region.height > 65 else { return false }
-            let origin = app.coordinate(withNormalizedOffset: .zero)
+            let scrollFrame = scroll.frame
+            let elementFrame = element.frame
+            print("QA scroll viewport: \(region); scrollFrame: \(scrollFrame); target: \(elementFrame)")
+            guard !region.isNull, region.height > 65, scrollFrame.height > 65 else { return false }
+            let origin = scroll.coordinate(withNormalizedOffset: .zero)
             func location(_ y: CGFloat) -> XCUICoordinate {
-                origin.withOffset(CGVector(dx: region.midX - app.frame.minX, dy: y - app.frame.minY))
+                origin.withOffset(CGVector(dx: region.midX - scrollFrame.minX, dy: y - scrollFrame.minY))
             }
             let upper = location(region.minY + region.height * 0.24)
             let lower = location(region.minY + region.height * 0.80)
