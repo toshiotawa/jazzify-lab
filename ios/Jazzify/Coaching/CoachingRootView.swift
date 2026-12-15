@@ -23,6 +23,8 @@ struct CoachingRootView: View {
     @State private var slideDeepLink: CoachingSlideDeepLink?
     @State private var selectedDayId: UUID?
     @State private var reportDrafts: [UUID: String] = [:]
+    @State private var appOnlyReports: Set<UUID> = []
+    @State private var includePracticeTasksReports: Set<UUID> = []
     @State private var slideAudience = "admins_only"
     @State private var accessAllowed: Bool?
     @State private var onboardingReady = false
@@ -66,6 +68,8 @@ struct CoachingRootView: View {
                             onboardingReady: onboardingReady,
                             selectedDayId: $selectedDayId,
                             reportDrafts: $reportDrafts,
+                            appOnlyReports: $appOnlyReports,
+                            includePracticeTasksReports: $includePracticeTasksReports,
                             pendingExternalCelebration: $pendingSlideCelebration,
                             onOpenSlide: { link in
                                 slideDeepLink = link

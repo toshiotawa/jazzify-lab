@@ -667,3 +667,62 @@ extension SupabaseService {
             .execute()
     }
 }
+
+struct CoachingDiaryDestination: Decodable, Sendable {
+    let server: String
+    let channelId: String
+    let channelName: String
+}
+
+enum CoachingDiaryStatus: String, Decodable, Sendable {
+    case posted
+    case notPosted = "not_posted"
+    case unconfirmed
+}
+
+extension SupabaseService {
+    private struct CoachingDiaryRequest: Encodable {
+        let action: String
+        var destination: String? = nil
+        var expected_channel_id: String? = nil
+        var include_practice_tasks: Bool? = nil
+        var task_id: UUID? = nil
+        var note: String? = nil
+    }
+
+    private struct CoachingDiaryResponse: Decodable {
+        let destination: CoachingDiaryDestination?
+        let status: CoachingDiaryStatus?
+    }
+
+    private func coachingDiaryRequest(_ body: CoachingDiaryRequest) async throws -> CoachingDiaryResponse {
+        let token = try await accessToken()
+        let url = Config.supabaseURL
+            .appendingPathComponent("functions")
+            .appendingPathComponent("v1")
+            .appendingPathComponent("coaching-discord-diary")
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 15
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue(Config.supabaseAnonKey, forHTTPHeaderField: "apikey")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(body)
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+            throw SupabaseServiceError.invalidResponse
+        }
+        return try JSONDecoder().decode(CoachingDiaryResponse.self, from: data)
+    }
+
+    func fetchCoachingDiaryDestination() async -> CoachingDiaryDestination? {
+        let response = try? await coachingDiaryRequest(CoachingDiaryRequest(action: "destination"))
+        return response?.destination
+    }
+
+    func shareCoachingPracticeNote(taskId: UUID, note: String, destination: CoachingDiaryDestination, includePracticeTasks: Bool) async -> CoachingDiaryStatus {
+        let request = CoachingDiaryRequest(action: "share", destination: destination.server, expected_channel_id: destination.channelId, include_practice_tasks: includePracticeTasks, task_id: taskId, note: note)
+        let response = try? await coachingDiaryRequest(request)
+        return response?.status ?? .unconfirmed
+    }
+}

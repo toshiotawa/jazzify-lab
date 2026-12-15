@@ -6,6 +6,8 @@ struct CoachingTodayView: View {
     let onboardingReady: Bool
     @Binding var selectedDayId: UUID?
     @Binding var reportDrafts: [UUID: String]
+    @Binding var appOnlyReports: Set<UUID>
+    @Binding var includePracticeTasksReports: Set<UUID>
     @Binding var pendingExternalCelebration: CoachingStepCompletedNotificationPayload?
     let onOpenSlide: (CoachingSlideDeepLink?) -> Void
 
@@ -13,12 +15,16 @@ struct CoachingTodayView: View {
         onboardingReady: Bool = true,
         selectedDayId: Binding<UUID?>,
         reportDrafts: Binding<[UUID: String]>,
+        appOnlyReports: Binding<Set<UUID>> = .constant([]),
+        includePracticeTasksReports: Binding<Set<UUID>> = .constant([]),
         pendingExternalCelebration: Binding<CoachingStepCompletedNotificationPayload?> = .constant(nil),
         onOpenSlide: @escaping (CoachingSlideDeepLink?) -> Void
     ) {
         self.onboardingReady = onboardingReady
         self._selectedDayId = selectedDayId
         self._reportDrafts = reportDrafts
+        self._appOnlyReports = appOnlyReports
+        self._includePracticeTasksReports = includePracticeTasksReports
         self._pendingExternalCelebration = pendingExternalCelebration
         self.onOpenSlide = onOpenSlide
     }
@@ -29,6 +35,9 @@ struct CoachingTodayView: View {
     @State private var loading = true
     @State private var skipBusyTaskId: UUID?
     @State private var reportBusyId: UUID?
+    @State private var diaryLinkedUserId: UUID?
+    @State private var diaryDestination: CoachingDiaryDestination?
+    @State private var reportDiscordNotice: [UUID: String] = [:]
     @State private var alertMessage: String?
     @State private var webGameLaunch: CoachingWebGameLaunch?
     @State private var nativeLaunchTrigger: CoachingNativeLaunchTrigger?
@@ -189,6 +198,16 @@ struct CoachingTodayView: View {
                     }
                 }
             }
+        }
+        .task(id: appState.profile?.id) {
+            diaryLinkedUserId = nil
+            diaryDestination = nil
+            reportDiscordNotice = [:]
+            guard let userId = appState.profile?.id else { return }
+            let destination = await SupabaseService.shared.fetchCoachingDiaryDestination()
+            guard !Task.isCancelled, appState.profile?.id == userId else { return }
+            diaryLinkedUserId = userId
+            diaryDestination = destination
         }
         .task(id: onboardingReady) {
             guard onboardingReady else { return }
@@ -840,6 +859,28 @@ struct CoachingTodayView: View {
         }
     }
 
+    private var reportPracticeTaskLabels: [String] {
+        tasks.sorted { $0.orderIndex < $1.orderIndex }
+            .filter { $0.taskType != "text_report" }
+            .map { CoachingPlanLayout.taskDisplayTitle($0, locale: locale).trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+    }
+
+    @ViewBuilder
+    private var reportPracticeTaskNames: some View {
+        let names = reportPracticeTaskLabels
+        if !names.isEmpty {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(locale == .ja ? "この日の練習課題" : "Practice tasks for this day").bold()
+                ForEach(names.indices, id: \.self) { index in
+                    Text("• " + names[index])
+                }
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+    }
+
     @ViewBuilder
     private func textReportRow(_ task: CoachingDayTaskRow) -> some View {
         let label = locale == .ja ? "練習メモ" : "Practice note"
@@ -858,11 +899,15 @@ struct CoachingTodayView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
+                reportPracticeTaskNames
                 if !task.completionNote.isEmpty {
                     Text(task.completionNote)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .padding(.leading, 22)
+                }
+                if let notice = reportDiscordNotice[task.id] {
+                    Text(notice).font(.caption).foregroundStyle(.secondary)
                 }
             }
             .padding(10)
@@ -881,6 +926,7 @@ struct CoachingTodayView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 }
+                reportPracticeTaskNames
                 TextField(
                     CoachingPlanLayout.practiceNotePlaceholder(locale: locale),
                     text: Binding(
@@ -891,6 +937,37 @@ struct CoachingTodayView: View {
                 )
                 .lineLimit(3...5)
                 .textFieldStyle(.roundedBorder)
+                if let destination = diaryDestination, diaryLinkedUserId == appState.profile?.id {
+                    Toggle(isOn: Binding(
+                        get: { !appOnlyReports.contains(task.id) },
+                        set: {
+                            if $0 { appOnlyReports.remove(task.id) }
+                            else { appOnlyReports.insert(task.id) }
+                        }
+                    )) {
+                        Text(locale == .ja
+                            ? "練習メモをDiscordの#\(destination.channelName)にも投稿する（チャンネルのメンバーに公開）"
+                            : "Also post this note in Discord #\(destination.channelName) (visible to channel members)")
+                            .font(.caption)
+                    }
+                    .disabled(reportBusyId != nil || selectedDayLocked)
+                    if !appOnlyReports.contains(task.id), !reportPracticeTaskLabels.isEmpty {
+                        Toggle(isOn: Binding(
+                            get: { includePracticeTasksReports.contains(task.id) },
+                            set: {
+                                if $0 { includePracticeTasksReports.insert(task.id) }
+                                else { includePracticeTasksReports.remove(task.id) }
+                            }
+                        )) {
+                            Text(locale == .ja
+                                ? "今日の練習課題もDiscordに送る（課題名のみ）"
+                                : "Also send today’s practice tasks to Discord (task names only)")
+                                .font(.caption)
+                        }
+                        .padding(.leading, 12)
+                        .disabled(reportBusyId != nil || selectedDayLocked)
+                    }
+                }
                 Button(
                     reportBusyId == task.id
                         ? (locale == .ja ? "送信中…" : "Submitting…")
@@ -900,7 +977,7 @@ struct CoachingTodayView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(Color(hex: "7c3aed"))
-                .disabled(reportBusyId == task.id || selectedDayLocked)
+                .disabled(reportBusyId != nil || selectedDayLocked)
             }
             .padding(10)
             .background(Color.white.opacity(0.04))
@@ -1045,6 +1122,10 @@ struct CoachingTodayView: View {
 
     @MainActor
     private func submitTextReport(_ task: CoachingDayTaskRow) async {
+        guard reportBusyId == nil else { return }
+        let shareDestination = diaryLinkedUserId == appState.profile?.id && !appOnlyReports.contains(task.id)
+            ? diaryDestination : nil
+        let includePracticeTasks = includePracticeTasksReports.contains(task.id) && !reportPracticeTaskLabels.isEmpty
         let note = (reportDrafts[task.id] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         if task.launchConfig["requireNote"]?.boolValue == true && note.isEmpty {
             alertMessage = locale == .ja ? "完了メモを入力してください。" : "Please enter a note before submitting."
@@ -1059,6 +1140,17 @@ struct CoachingTodayView: View {
                 note: note.isEmpty ? nil : note
             )
             reportDrafts[task.id] = ""
+            if let destination = shareDestination, !note.isEmpty || includePracticeTasks {
+                let status = await SupabaseService.shared.shareCoachingPracticeNote(taskId: task.id, note: note, destination: destination, includePracticeTasks: includePracticeTasks)
+                switch status {
+                case .posted:
+                    reportDiscordNotice[task.id] = locale == .ja ? "練習メモを保存し、Discordにも投稿しました。" : "Practice note saved and posted to Discord."
+                case .notPosted:
+                    reportDiscordNotice[task.id] = locale == .ja ? "練習メモは保存しましたが、Discordには投稿できませんでした。" : "Practice note saved. It was not posted to Discord."
+                case .unconfirmed:
+                    reportDiscordNotice[task.id] = locale == .ja ? "練習メモは保存しました。Discordへの投稿は確認できませんでした。" : "Practice note saved. Discord delivery could not be confirmed."
+                }
+            }
             await reloadStructure()
             if result.dayJustCompleted, let dayId = result.dayId {
                 presentCelebrationIfFound(

@@ -10,6 +10,12 @@ export interface DiscordMembership {
   last_checked_at: string | null;
 }
 
+export async function fetchMyDiscordAccess(): Promise<boolean> {
+  const { data, error } = await getSupabaseClient().rpc('caller_can_access_discord');
+  if (error) throw error;
+  return data === true;
+}
+
 export async function startDiscordLink(
   accessToken: string,
   locale: 'ja' | 'en',
@@ -50,4 +56,32 @@ export async function fetchMyDiscordMembership(
   }
 
   return data;
+}
+
+export interface PracticeDiaryDestination { server: 'ja' | 'en'; channelId: string; channelName: string }
+export type PracticeDiaryStatus = 'posted' | 'not_posted' | 'unconfirmed';
+
+export async function fetchMyPracticeDiaryDestination(): Promise<PracticeDiaryDestination | null> {
+  const { data, error } = await getSupabaseClient().functions.invoke('coaching-discord-diary', {
+    body: { action: 'destination' },
+  });
+  if (error) return null;
+  const destination = data?.destination;
+  return (destination?.server === 'ja' || destination?.server === 'en') &&
+    typeof destination.channelId === 'string' && typeof destination.channelName === 'string'
+    ? destination : null;
+}
+
+export async function shareCoachingPracticeNote(
+  taskId: string, note: string, destination: PracticeDiaryDestination, includePracticeTasks: boolean,
+): Promise<PracticeDiaryStatus> {
+  try {
+    const { data, error } = await getSupabaseClient().functions.invoke('coaching-discord-diary', {
+      body: { action: 'share', task_id: taskId, note, destination: destination.server, expected_channel_id: destination.channelId, include_practice_tasks: includePracticeTasks },
+    });
+    if (!error && (data?.status === 'posted' || data?.status === 'not_posted')) return data.status;
+  } catch {
+    // App submission is already saved. The Discord result is unknown.
+  }
+  return 'unconfirmed';
 }

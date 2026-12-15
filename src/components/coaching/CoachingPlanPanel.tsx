@@ -60,6 +60,12 @@ interface CoachingPlanPanelProps {
   readonly reportDrafts: Readonly<Record<string, string>>;
   readonly reportBusyId: string | null;
   readonly reportError: string | null;
+  readonly reportDiscordNotice?: string | null;
+  readonly diaryChannelName?: string | null;
+  readonly appOnlyReports?: Readonly<Record<string, boolean>>;
+  readonly sharePracticeTasks?: Readonly<Record<string, boolean>>;
+  readonly onSharePracticeTasksChange?: (taskId: string, share: boolean) => void;
+  readonly onShareToDiscordChange?: (taskId: string, share: boolean) => void;
   readonly showReviewSection: boolean;
   readonly reviewState: CoachingBlockReviewState | null;
   readonly reviewLoading: boolean;
@@ -71,7 +77,7 @@ interface CoachingPlanPanelProps {
   readonly onLaunchTask: (task: CoachingDayTask) => void;
   readonly onSkipTask: (task: CoachingDayTask) => void;
   readonly onReportDraftChange: (taskId: string, value: string) => void;
-  readonly onSubmitTextReport: (task: CoachingDayTask) => void;
+  readonly onSubmitTextReport: (task: CoachingDayTask, shareToDiscord: boolean, includePracticeTasks: boolean) => void;
   readonly onLaunchReviewItem: (item: CoachingReviewItem) => void;
   readonly onSkipReviewItem: (item: CoachingReviewItem) => void;
 }
@@ -89,6 +95,12 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
   reportDrafts,
   reportBusyId,
   reportError,
+  reportDiscordNotice,
+  diaryChannelName,
+  appOnlyReports,
+  sharePracticeTasks,
+  onShareToDiscordChange,
+  onSharePracticeTasksChange,
   showReviewSection,
   reviewState,
   reviewLoading,
@@ -383,6 +395,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
         ) : null}
 
         {reportError ? <p className="text-xs text-rose-300">{reportError}</p> : null}
+        {reportDiscordNotice ? <p role="status" className="text-xs text-slate-300">{reportDiscordNotice}</p> : null}
 
         <ul className="space-y-2.5">
           {sortedTasks.map((task) => {
@@ -397,12 +410,21 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
                 <li key={task.id}>
                   <TextReportRow
                     task={task}
+                    practiceTaskNames={sortedTasks
+                      .filter((item) => item.task_type !== 'text_report')
+                      .map((item) => coachingTaskDisplayTitle(item, isEnglishCopy).trim())
+                      .filter(Boolean)}
                     isEnglishCopy={isEnglishCopy}
                     disabled={selectedDayLocked}
                     reportDraft={reportDrafts[task.id] ?? ''}
                     reportBusy={reportBusyId === task.id}
                     onDraftChange={(value) => onReportDraftChange(task.id, value)}
-                    onSubmit={() => onSubmitTextReport(task)}
+                    diaryChannelName={diaryChannelName}
+                    shareToDiscord={appOnlyReports?.[task.id] !== true}
+                    onShareToDiscordChange={(value) => onShareToDiscordChange?.(task.id, value)}
+                    sharePracticeTasks={sharePracticeTasks?.[task.id] === true}
+                    onSharePracticeTasksChange={(value) => onSharePracticeTasksChange?.(task.id, value)}
+                    onSubmit={(share, includeTasks) => onSubmitTextReport(task, share, includeTasks)}
                   />
                 </li>
               );
@@ -723,15 +745,32 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
 
 const TextReportRow: React.FC<{
   readonly task: CoachingDayTask;
+  readonly practiceTaskNames: readonly string[];
   readonly isEnglishCopy: boolean;
   readonly disabled: boolean;
   readonly reportDraft: string;
   readonly reportBusy: boolean;
   readonly onDraftChange: (value: string) => void;
-  readonly onSubmit: () => void;
-}> = ({ task, isEnglishCopy, disabled, reportDraft, reportBusy, onDraftChange, onSubmit }) => {
+  readonly diaryChannelName?: string | null;
+  readonly shareToDiscord: boolean;
+  readonly onShareToDiscordChange: (value: boolean) => void;
+  readonly sharePracticeTasks: boolean;
+  readonly onSharePracticeTasksChange: (value: boolean) => void;
+  readonly onSubmit: (shareToDiscord: boolean, includePracticeTasks: boolean) => void;
+}> = ({ task, practiceTaskNames, isEnglishCopy, disabled, reportDraft, reportBusy, onDraftChange, diaryChannelName,
+  shareToDiscord, onShareToDiscordChange, sharePracticeTasks, onSharePracticeTasksChange, onSubmit }) => {
+  const channel = `#${diaryChannelName ?? ''}`;
   const label = isEnglishCopy ? 'Practice note' : '練習メモ';
   const requireNote = task.launch_config.requireNote === true;
+
+  const practiceTasks = practiceTaskNames.length > 0 ? (
+    <div aria-label={isEnglishCopy ? 'Practice tasks for this day' : 'この日の練習課題'} className="text-xs text-slate-300">
+      <p className="font-medium">{isEnglishCopy ? 'Practice tasks for this day' : 'この日の練習課題'}</p>
+      <ul className="list-disc pl-5">
+        {practiceTaskNames.map((name, index) => <li key={`${index}-${name}`}>{name}</li>)}
+      </ul>
+    </div>
+  ) : null;
 
   if (task.is_completed) {
     return (
@@ -748,6 +787,7 @@ const TextReportRow: React.FC<{
             <span className="text-xs text-gray-500">{isEnglishCopy ? 'Not entered' : '未入力'}</span>
           ) : null}
         </div>
+        {practiceTasks}
         {task.completion_note ? (
           <p className="text-xs text-gray-400 px-3 whitespace-pre-line">{task.completion_note}</p>
         ) : null}
@@ -769,6 +809,7 @@ const TextReportRow: React.FC<{
               : '任意入力'}
         </span>
       </div>
+      {practiceTasks}
       <textarea
         rows={3}
         value={reportDraft}
@@ -777,11 +818,42 @@ const TextReportRow: React.FC<{
         placeholder={coachingPracticeNotePlaceholder(isEnglishCopy)}
         className="textarea textarea-bordered textarea-sm w-full bg-slate-950/70 text-sm placeholder:text-gray-500/80"
       />
+      {diaryChannelName ? (
+        <label className="flex items-start gap-2 text-xs text-slate-300">
+          <input
+            type="checkbox"
+            checked={shareToDiscord}
+            disabled={disabled || reportBusy}
+            onChange={(event) => onShareToDiscordChange(event.target.checked)}
+            className="checkbox checkbox-xs mt-0.5"
+          />
+          <span>{isEnglishCopy
+            ? `Also post this note in Discord ${channel} (visible to channel members)`
+            : `練習メモをDiscordの${channel}にも投稿する（チャンネルのメンバーに公開）`}</span>
+        </label>
+      ) : null}
+      {diaryChannelName && shareToDiscord && practiceTaskNames.length > 0 ? (
+        <label className="flex items-start gap-2 pl-5 text-xs text-slate-300">
+          <input
+            type="checkbox"
+            checked={sharePracticeTasks}
+            disabled={disabled || reportBusy}
+            onChange={(event) => onSharePracticeTasksChange(event.target.checked)}
+            className="checkbox checkbox-xs mt-0.5"
+          />
+          <span>{isEnglishCopy
+            ? 'Also send today’s practice tasks to Discord (task names only)'
+            : '今日の練習課題もDiscordに送る（課題名のみ）'}</span>
+        </label>
+      ) : null}
       <button
         type="button"
         className="btn btn-sm bg-violet-600 hover:bg-violet-500 border-0 text-white"
         disabled={disabled || reportBusy}
-        onClick={onSubmit}
+        onClick={() => {
+          const sharing = Boolean(diaryChannelName && shareToDiscord);
+          onSubmit(sharing, sharing && sharePracticeTasks && practiceTaskNames.length > 0);
+        }}
       >
         {reportBusy
           ? '…'

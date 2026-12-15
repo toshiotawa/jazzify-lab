@@ -4,6 +4,7 @@ import { SiDiscord } from 'react-icons/si';
 import { useLocation } from 'react-router-dom';
 import { useToast } from '@/stores/toastStore';
 import {
+  fetchMyDiscordAccess,
   fetchMyDiscordMembership,
   startDiscordLink,
   type DiscordMembership,
@@ -12,7 +13,6 @@ import { parseDiscordCallbackStatus } from '@/utils/discordCallback';
 
 interface DiscordCommunitySectionProps {
   isEnglishCopy: boolean;
-  isPremiumMember: boolean;
   userId: string;
   accessToken: string | null | undefined;
 }
@@ -26,7 +26,6 @@ function clearDiscordCallbackQuery(): void {
 
 const DiscordCommunitySection: React.FC<DiscordCommunitySectionProps> = ({
   isEnglishCopy,
-  isPremiumMember,
   userId,
   accessToken,
 }) => {
@@ -35,6 +34,21 @@ const DiscordCommunitySection: React.FC<DiscordCommunitySectionProps> = ({
   const [membership, setMembership] = useState<DiscordMembership | null>(null);
   const [loadingMembership, setLoadingMembership] = useState(true);
   const [linking, setLinking] = useState(false);
+  const [allowedUserId, setAllowedUserId] = useState<string | null>(null);
+  const isPremiumMember = !!accessToken && allowedUserId === userId;
+
+  useEffect(() => {
+    let active = true;
+    setAllowedUserId(null);
+    if (accessToken) {
+      fetchMyDiscordAccess().then((allowed) => {
+        if (active && allowed) setAllowedUserId(userId);
+      }).catch(() => {
+        // No verified access: keep the Discord section hidden.
+      });
+    }
+    return () => { active = false; };
+  }, [accessToken, userId]);
 
   const title = isEnglishCopy ? 'Members-only Discord Server' : '有料会員専用Discordサーバー';
   const description = isEnglishCopy
