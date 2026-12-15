@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { discordFetch } from "../_shared/discord.ts";
 import {
-  diaryMessage, resolveDiaryDestination, type DiaryStatus,
+  diaryMessage, diaryRoles, isPrivateDiaryChannel, resolveDiaryDestination, type DiaryStatus,
 } from "../_shared/coachingDiscordDiary.ts";
 
 const cors = {
@@ -41,6 +41,14 @@ export async function handleDiaryRequest(req: Request): Promise<Response> {
     const bot = Deno.env.get("DISCORD_BOT_TOKEN");
     if (!destination || !bot || !membership) return noDestination();
 
+    const roles = diaryRoles(destination.server, (key) => Deno.env.get(key));
+    if (!roles) return noDestination();
+    const entitlement = () => db.rpc("coaching_discord_identity_eligible", {
+      p_guild: destination.guildId, p_discord_user: membership.discord_user_id,
+    });
+    const eligibility = await entitlement();
+    if (eligibility.error || eligibility.data !== true) return noDestination();
+
     let ownedNote: { taskId: string; note: string; dayId: string } | null = null;
     if (body.action === "share") {
       if (body.destination !== destination.server || body.expected_channel_id !== destination.channelId || typeof body.task_id !== "string" ||
@@ -60,7 +68,10 @@ export async function handleDiaryRequest(req: Request): Promise<Response> {
         { method: "GET", signal: AbortSignal.timeout(5000) }, bot),
     ]);
     const channelData = safeObject(channel.body);
-    if (!channel.ok || channelData.guild_id !== destination.guildId || channelData.type !== 0 || !member.ok) return noDestination();
+    const memberDetails = safeObject(member.body);
+    const memberRoles = memberDetails.roles;
+    if (!channel.ok || !isPrivateDiaryChannel(channel.body, destination, roles) || !member.ok ||
+        memberDetails.pending === true || !Array.isArray(memberRoles) || !memberRoles.includes(roles.learner)) return noDestination();
 
     if (body.action === "destination") return response({
       destination: {
@@ -100,6 +111,8 @@ export async function handleDiaryRequest(req: Request): Promise<Response> {
     const payload = diaryMessage(destination.server, name ?? "", note, taskId, practiceTaskNames);
     if (!payload) return noDestination();
 
+    const freshEligibility = await entitlement();
+    if (freshEligibility.error || freshEligibility.data !== true) return noDestination();
     const { data: claim, error: claimError } = await db.from("coaching_discord_diary_posts")
       .upsert({ task_id: taskId }, { onConflict: "task_id", ignoreDuplicates: true }).select("task_id");
     if (claimError) return response({ status: "unconfirmed" });

@@ -5,6 +5,8 @@ const taskId = "bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb";
 const discordId = "111111111111111111";
 const guild = { ja: "222222222222222222", en: "333333333333333333" };
 const channel = { ja: "444444444444444444", en: "555555555555555555" };
+const learner = { ja: "666666666666666666", en: "777777777777777777" };
+const botRole = { ja: "888888888888888888", en: "999999999999999999" };
 const note = "Today I practiced @everyone and <@123456789012345678>.";
 
 function assert(ok: unknown, description = "Assertion failed"): asserts ok {
@@ -20,12 +22,19 @@ Deno.test("coaching diary request: auth, own linked server, note checks, exclusi
     DISCORD_GUILD_ID_EN: guild.en,
     DISCORD_PRACTICE_CHANNEL_ID_JA: channel.ja,
     DISCORD_PRACTICE_CHANNEL_ID_EN: channel.en,
+    DISCORD_COACHING_ROLE_ID_JA: learner.ja,
+    DISCORD_COACHING_ROLE_ID_EN: learner.en,
+    DISCORD_PRACTICE_BOT_ROLE_ID_JA: botRole.ja,
+    DISCORD_PRACTICE_BOT_ROLE_ID_EN: botRole.en,
     DISCORD_BOT_TOKEN: "mock-bot",
   };
   const previous = Object.keys(config).map((key) => [key, Deno.env.get(key)] as const);
   for (const [key, value] of Object.entries(config)) Deno.env.set(key, value);
   const original = globalThis.fetch;
   let linked = true;
+  let eligible = true;
+  let holdsRole = true;
+  let unsafeChannel = false;
   let memberPresent = true;
   let server: "ja" | "en" = "ja";
   let sends = 0;
@@ -43,6 +52,11 @@ Deno.test("coaching diary request: auth, own linked server, note checks, exclusi
       return req.headers.get("Authorization") === "Bearer user-session"
         ? Response.json({ id: uid, app_metadata: {}, user_metadata: {} })
         : Response.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    if (path.endsWith("/rpc/coaching_discord_identity_eligible")) {
+      const params = await req.json();
+      assert(params.p_guild === guild[server] && params.p_discord_user === discordId);
+      return Response.json(eligible);
     }
     if (path.endsWith("/discord_memberships")) {
       assert(url.searchParams.get("user_id") === `eq.${uid}`, "must query only authenticated user's membership");
@@ -95,10 +109,16 @@ Deno.test("coaching diary request: auth, own linked server, note checks, exclusi
       }
       if (path.endsWith(`/members/${discordId}`)) {
         assert(path.endsWith(`/guilds/${guild[server]}/members/${discordId}`));
-        return Response.json({ user: { username: "Learner" } }, { status: memberPresent ? 200 : 404 });
+        return Response.json({ roles: holdsRole ? [learner[server]] : [], user: { username: "Learner" } }, { status: memberPresent ? 200 : 404 });
       }
       assert(path.endsWith(`/channels/${channel[server]}`));
-      return Response.json({ guild_id: mismatchedGuild ? guild.en : guild[server], type: 0, name: server === "ja" ? "練習日記" : "practice-log" });
+      return Response.json({ id: channel[server], guild_id: mismatchedGuild ? guild.en : guild[server], type: 0,
+        name: server === "ja" ? "練習日記" : "practice-log",
+        permission_overwrites: [
+          { id: guild[server], type: 0, allow: unsafeChannel ? "1024" : "0", deny: "1024" },
+          { id: learner[server], type: 0, allow: "1024", deny: "0" },
+          { id: botRole[server], type: 0, allow: "3072", deny: "0" },
+        ] });
     }
     throw new Error("Unexpected test request");
   };
@@ -115,6 +135,14 @@ Deno.test("coaching diary request: auth, own linked server, note checks, exclusi
     assert((await (await request({ action: "destination" })).json()).destination === null);
     assert((await (await submit()).json()).status === "not_posted");
     linked = true;
+    for (const fail of ["eligibility", "missing role", "public overwrite"]) {
+      eligible = fail !== "eligibility";
+      holdsRole = fail !== "missing role";
+      unsafeChannel = fail === "public overwrite";
+      assert((await (await request({ action: "destination" })).json()).destination === null, fail);
+      assert((await (await submit()).json()).status === "not_posted", fail);
+    }
+    eligible = true; holdsRole = true; unsafeChannel = false;
     memberPresent = false;
     assert((await (await request({ action: "destination" })).json()).destination === null);
     assert((await (await submit()).json()).status === "not_posted");

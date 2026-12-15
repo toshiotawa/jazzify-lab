@@ -40,3 +40,33 @@ export function diaryMessage(
     enforce_nonce: true,
   };
 }
+
+export function diaryRoles(server: DiaryServer, env: (key: string) => string | undefined) {
+  const suffix = server.toUpperCase();
+  const learner = env(`DISCORD_COACHING_ROLE_ID_${suffix}`);
+  const bot = env(`DISCORD_PRACTICE_BOT_ROLE_ID_${suffix}`);
+  return isSnowflake(learner) && isSnowflake(bot) && learner !== bot ? { learner, bot } : null;
+}
+
+const viewChannel = (permission: unknown): boolean => typeof permission === "string"
+  && /^\d{1,30}$/.test(permission) && (BigInt(permission) & 1024n) !== 0n;
+
+export function isPrivateDiaryChannel(
+  value: unknown, destination: DiaryDestination, roles: { learner: string; bot: string },
+): boolean {
+  if (!value || typeof value !== "object") return false;
+  const raw = value as Record<string, unknown>;
+  if (raw.id !== destination.channelId || raw.guild_id !== destination.guildId || raw.type !== 0
+    || !Array.isArray(raw.permission_overwrites) || roles.learner === destination.guildId || roles.bot === destination.guildId)
+    return false;
+  const overwrites = raw.permission_overwrites as Array<{ id?: unknown; type?: unknown; allow?: unknown; deny?: unknown }>;
+  if (overwrites.some((r) => !r || typeof r !== "object")) return false;
+  const find = (id: string) => overwrites.find((r) => r.id === id && r.type === 0);
+  const everyone = find(destination.guildId);
+  const learner = find(roles.learner);
+  const bot = find(roles.bot);
+  return !!everyone && viewChannel(everyone.deny) && !viewChannel(everyone.allow)
+    && !!learner && viewChannel(learner.allow) && !viewChannel(learner.deny)
+    && !!bot && viewChannel(bot.allow) && !viewChannel(bot.deny)
+    && overwrites.every((r) => !viewChannel(r.allow) || (r.type === 0 && (r.id === roles.learner || r.id === roles.bot)));
+}

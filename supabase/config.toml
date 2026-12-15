@@ -332,3 +332,6 @@ s3_secret_key = "env(S3_SECRET_KEY)"
 # Verify the requesting user's bearer token directly in the handler.
 [functions.coaching-discord-diary]
 verify_jwt = false
+
+[functions.discord-sync-coaching-access]
+verify_jwt = false
