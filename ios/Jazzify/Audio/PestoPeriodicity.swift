@@ -16,6 +16,7 @@ final class PestoPeriodicity {
     private var cursor = 0
     private var previous = 0.0
     private var energy = 0.0
+    private var periodSamples = 0.0
     private(set) var midi = 0.0
     private(set) var clarity = 0.0
 
@@ -26,6 +27,7 @@ final class PestoPeriodicity {
         cursor = 0
         energy = 0
         previous = 0
+        periodSamples = 0
         midi = 0
         clarity = 0
     }
@@ -55,7 +57,28 @@ final class PestoPeriodicity {
         measure()
     }
 
+    private func correlation(_ lag: Int) -> Double {
+        let denominator = energy + energies[(cursor - 1 - lag) & Self.mask]
+        return 2 * products[lag] / denominator
+    }
+
+    private func interpolatedCorrelation(_ lag: Double) -> Double {
+        let index = Int(lag)
+        let left = correlation(index)
+        return left + (correlation(index + 1) - left) * (lag - Double(index))
+    }
+
+    /// Lazy timbre check for ambiguous attacks. Partials 1–2 and 3–5 contribute
+    /// opposite signs. Skip if the shortest lag is outside the rolling products.
+    var upperHarmonicsDominate: Bool {
+        let eighth = periodSamples / 8
+        guard eighth >= Double(Self.minLag - 1) else { return false }
+        return interpolatedCorrelation(eighth) - interpolatedCorrelation(3 * eighth)
+            < sqrt(2.0) * interpolatedCorrelation(2 * eighth)
+    }
+
     private func measure() {
+        periodSamples = 0
         midi = 0
         clarity = 0
         guard energy > 1e-10 else { return }
@@ -63,8 +86,7 @@ final class PestoPeriodicity {
         var center = 0.0
         var best = 0.0
         for lag in (Self.minLag - 1)...(Self.maxLag + 1) {
-            let denominator = energy + energies[(cursor - 1 - lag) & Self.mask]
-            let right = 2 * products[lag] / denominator
+            let right = correlation(lag)
             if lag > Self.minLag, center > left, center >= right, center > 0 {
                 let offset = (right - left) / (2 * (2 * center - left - right))
                 let peak = center + 0.25 * offset * (right - left)
@@ -79,7 +101,8 @@ final class PestoPeriodicity {
         }
         guard best >= 0.5 else { return }
         for lag in Self.minLag...Self.maxLag where peaks[lag] >= 0.94 * best {
-            midi = 69 + 12 * log2(Self.rate / (Double(lag) + offsets[lag]) / 440)
+            periodSamples = Double(lag) + offsets[lag]
+            midi = 69 + 12 * log2(Self.rate / periodSamples / 440)
             clarity = min(1, peaks[lag])
             return
         }

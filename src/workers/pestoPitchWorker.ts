@@ -16,6 +16,7 @@ import {
 } from '@/utils/pitchInput/pestoDecimator';
 import {
   PitchOnsetTracker,
+  type PitchSensitivityScale,
   scaleOnsetConfigForSensitivity,
   type PitchOnsetTrackerConfig,
 } from '@/utils/pitchInput/pitchOnsetTracker';
@@ -53,6 +54,7 @@ interface WorkerInitMessage {
   type: 'init';
   pitchEngine?: PitchEngine;
   sensitivity: number;
+  sensitivityScale?: PitchSensitivityScale;
   generationId: number;
   shiftSemitones: PestoShiftSemitones;
   config?: Partial<PitchOnsetTrackerConfig>;
@@ -84,6 +86,7 @@ interface WorkerAudioMessage {
 interface WorkerControlMessage {
   type: 'setSensitivity';
   sensitivity: number;
+  sensitivityScale?: PitchSensitivityScale;
 }
 
 interface WorkerSetOnsetConfigMessage {
@@ -204,6 +207,7 @@ let emaCaptureIntervalMs = 0;
 let emaInferenceMs = 0;
 let monitorFrameCounter = 0;
 let sensitivityLevel = 3;
+let sensitivityScale: PitchSensitivityScale = 'ui5';
 let trackerConfig = scaleOnsetConfigForSensitivity(sensitivityLevel);
 let pitchStableFramesOverride = 4;
 let fastResponseEnabled = false;
@@ -330,15 +334,11 @@ const applyShiftMode = (shift: PestoShiftSemitones): void => {
 };
 
 const buildTrackerConfig = (): PitchOnsetTrackerConfig => {
-  const base = scaleOnsetConfigForSensitivity(sensitivityLevel);
+  const scale = pitchEngine === 'pitchy' ? 'pitchy5' : sensitivityScale;
+  const base = scaleOnsetConfigForSensitivity(sensitivityLevel, undefined, scale);
   const factor = decimationFactorForShift(shiftSemitones);
-  const safeLevel = Number.isFinite(sensitivityLevel) ? Math.max(1, Math.min(5, Math.round(sensitivityLevel))) : 3;
-  const legacyLevel = safeLevel <= 3 ? 5 + (safeLevel - 3) * 2 : 5 + (safeLevel - 3) * 1.5;
   return {
     ...base,
-    // MPM clarity and neural confidence have different scales. Reject mixed-note windows.
-    minConfidence: pitchEngine === 'pitchy' ? 0.875 + (5 - legacyLevel) * 0.01 : base.minConfidence,
-    expectedAssistConfidence: pitchEngine === 'pitchy' ? 0.875 + (5 - legacyLevel) * 0.01 : base.expectedAssistConfidence,
     onsetImmediateConfidence: pitchEngine === 'pitchy' ? 0.95 : base.onsetImmediateConfidence,
     fastLegatoConfidence: pitchEngine === 'pitchy' ? 0.95 : base.fastLegatoConfidence,
     retriggerRequiresPitchBandRise: pitchEngine === 'pitchy',
@@ -776,6 +776,7 @@ self.onmessage = async (event: MessageEvent<WorkerInbound>) => {
       }
       generationId = data.generationId;
       sensitivityLevel = data.sensitivity;
+      sensitivityScale = data.sensitivityScale ?? 'ui5';
       pitchStableFramesOverride = data.config?.pitchStableFrames ?? 4;
       fastResponseEnabled = data.config?.fastResponse ?? pitchStableFramesOverride <= 2;
       expectedPitchMask = data.expectedPitchMask ?? 0;
@@ -829,6 +830,7 @@ self.onmessage = async (event: MessageEvent<WorkerInbound>) => {
 
     if (data.type === 'setSensitivity') {
       sensitivityLevel = data.sensitivity;
+      sensitivityScale = data.sensitivityScale ?? 'ui5';
       applyTrackerConfig();
       return;
     }

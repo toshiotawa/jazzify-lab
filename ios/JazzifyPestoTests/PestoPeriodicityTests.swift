@@ -83,6 +83,140 @@ final class PestoPeriodicityTests: XCTestCase {
         ])
     }
 
+    func testShortAttackPeakBeforePitchSettlesInChangingBackground() {
+        for upper in [false, true] {
+            let meter = PestoPeriodicity()
+            let pcm: [Float] = (0..<4800).map { i in
+                let phase = 2 * Double.pi * 220 * Double(i) / 48_000
+                let wave = upper
+                    ? 0.35 * sin(phase) + sin(3 * phase) + 0.8 * sin(4 * phase)
+                    : sin(phase) + 0.5 * sin(2 * phase)
+                return Float(0.004 * wave)
+            }
+            meter.push(pcm, count: pcm.count)
+            XCTAssertEqual(meter.midi, 57, accuracy: 0.05)
+            XCTAssertEqual(meter.upperHarmonicsDominate, upper)
+            let silence = PestoPeriodicity()
+            func rest(_ db: Double) -> PitchFrame {
+                PitchFrame(prediction: 0, confidence: 0, volume: 0, rawLevelDb: db, periodicity: silence)
+            }
+            for peak in [-46.0, -49.0] {
+                let tracker = PitchOnsetTracker(config: PitchOnsetSensitivity.scaleConfig(sensitivity: 9, scale: .mono10))
+                var events: [PitchInputEvent] = []
+                for i in 0..<16 {
+                    events += tracker.processFrame(rest(i % 2 == 1 ? -61 : -59), frameIndex: i)
+                }
+                for (i, db) in [-55, peak, -50].enumerated() {
+                    events += tracker.processFrame(rest(db), frameIndex: 16 + i)
+                }
+                let key = PitchFrame(prediction: 57, confidence: 0.08, volume: 0.01, rawLevelDb: -50, periodicity: meter)
+                for i in 19..<34 { events += tracker.processFrame(key, frameIndex: i) }
+                XCTAssertEqual(events, !upper && peak == -46 ? [.noteOn(note: 57, frameIndex: 23, onsetFrameIndex: 20)] : [])
+            }
+            meter.reset()
+            XCTAssertFalse(meter.upperHarmonicsDominate)
+        }
+    }
+
+    func testTenStepSensitivityDistinguishesQuietKeysAtTheRawFloor() {
+        let meter = PestoPeriodicity()
+        let audio = tone(64, level: 0.004, count: 4800)
+        meter.push(audio, count: audio.count)
+        let rest = PitchFrame(prediction: 0, confidence: 0, volume: 0, rawLevelDb: -120, periodicity: PestoPeriodicity())
+        for level in [5, 7, 8, 9, 10] {
+            for (raw, minimum) in [(-67, 7), (-69, 8), (-71, 9), (-73, 10), (-75, 11)] {
+                let tracker = PitchOnsetTracker(config: PitchOnsetSensitivity.scaleConfig(sensitivity: level, scale: .mono10))
+                let frame = PitchFrame(
+                    prediction: 64.2, confidence: 0.08, volume: 0.01, rawLevelDb: Double(raw), periodicity: meter
+                )
+                var events = tracker.processFrame(rest, frameIndex: 0)
+                for i in 1...4 { events += tracker.processFrame(frame, frameIndex: i) }
+                XCTAssertEqual(events, level >= minimum ? [.noteOn(note: 64, frameIndex: 4, onsetFrameIndex: 1)] : [])
+            }
+        }
+    }
+
+    func testClickDoesNotFireButSustainedModelOnlyPitchStillWorks() {
+        let tracker = PitchOnsetTracker(config: PitchOnsetSensitivity.scaleConfig(sensitivity: 10, scale: .mono10))
+        let meter = PestoPeriodicity()
+        let rest = PitchFrame(prediction: 0, confidence: 0, volume: 0, rawLevelDb: -120, periodicity: meter)
+        let burst = PitchFrame(prediction: 40, confidence: 0.97, volume: 0.02, rawLevelDb: -52, periodicity: meter)
+        XCTAssertTrue(tracker.processFrame(rest, frameIndex: 0).isEmpty)
+        for i in 1...3 { XCTAssertTrue(tracker.processFrame(burst, frameIndex: i).isEmpty) }
+        XCTAssertTrue(tracker.processFrame(rest, frameIndex: 4).isEmpty)
+        for i in 5..<12 { XCTAssertTrue(tracker.processFrame(burst, frameIndex: i).isEmpty) }
+        XCTAssertEqual(tracker.processFrame(burst, frameIndex: 12), [.noteOn(note: 40, frameIndex: 12, onsetFrameIndex: 9)])
+        tracker.reset()
+        let flat = PitchFrame(prediction: 0, confidence: 0, volume: 0, rawLevelDb: -52, periodicity: meter)
+        XCTAssertTrue(tracker.processFrame(rest, frameIndex: 0).isEmpty)
+        for i in 1...20 { XCTAssertTrue(tracker.processFrame(flat, frameIndex: i).isEmpty) }
+        for i in 21..<32 { XCTAssertTrue(tracker.processFrame(burst, frameIndex: i).isEmpty) }
+        XCTAssertEqual(tracker.processFrame(burst, frameIndex: 32), [.noteOn(note: 40, frameIndex: 32, onsetFrameIndex: 29)])
+    }
+
+    func testSlowRecoveryFromADeepBeatIsNotASecondStrike() {
+        let tracker = PitchOnsetTracker(config: PitchOnsetSensitivity.scaleConfig(sensitivity: 10, scale: .mono10))
+        let meter = PestoPeriodicity()
+        let envelope = PitchAttackEnvelope()
+        let frequency = 440 * pow(2.0, Double(48 - 69) / 12)
+        let pcm: [Float] = (0..<48_000).map { i in
+            let t = Double(max(0, i - 12_119)) / 48_000
+            let p = 2 * Double.pi * frequency * t
+            let q = 2 * Double.pi * (frequency + 6.8) * t
+            let wave = sin(p) + 0.85 * sin(q) + 0.2 * sin(2 * p)
+            return Float(0.012 * wave * exp(-1.9 * t) * min(t * 250, 1))
+        }
+        var notes: [Int] = []
+        pcm.withUnsafeBufferPointer { samples in
+            guard let base = samples.baseAddress else { return XCTFail("Empty PCM") }
+            for i in stride(from: 0, to: samples.count, by: 240) {
+                meter.push(base.advanced(by: i), count: 240)
+                envelope.pushSamples(base.advanced(by: i), count: 240)
+                let events = tracker.processPestoFrame(
+                    prediction: 48, confidence: 0.08, volume: 0.01,
+                    envelope: envelope, periodicity: meter, frameIndex: i / 240
+                )
+                for case let .noteOn(note, _, _) in events { notes.append(note) }
+            }
+        }
+        XCTAssertEqual(notes, [48])
+    }
+
+    func testSlowRecoveryOfAWeakTailAndAGapCannotStartANote() {
+        let tracker = PitchOnsetTracker(config: PitchOnsetSensitivity.scaleConfig(sensitivity: 10, scale: .mono10))
+        let meter = PestoPeriodicity()
+        let audio = tone(64, level: 0.004, count: 4800)
+        meter.push(audio, count: audio.count)
+        for i in 0..<24 {
+            let raw = -77 + Double(min(i, 8)) * 1.5
+            let frame = PitchFrame(prediction: 64, confidence: 0.08, volume: 0.01, rawLevelDb: raw, periodicity: meter)
+            XCTAssertTrue(tracker.processFrame(frame, frameIndex: i).isEmpty)
+        }
+        let louder = PitchFrame(prediction: 64, confidence: 0.08, volume: 0.01, rawLevelDb: -50, periodicity: meter)
+        for i in [24, 25, 26] { XCTAssertTrue(tracker.processFrame(louder, frameIndex: i).isEmpty) }
+        for i in 30..<50 { XCTAssertTrue(tracker.processFrame(louder, frameIndex: i).isEmpty) }
+    }
+
+    func testSofterReattackAfterRestIsIndependentOfOldPeak() {
+        let tracker = PitchOnsetTracker(config: PitchOnsetSensitivity.scaleConfig(sensitivity: 8, scale: .mono10))
+        let meter = PestoPeriodicity()
+        let audio = tone(64, level: 0.004, count: 4800)
+        meter.push(audio, count: audio.count)
+        let rest = PitchFrame(prediction: 0, confidence: 0, volume: 0, rawLevelDb: -60, periodicity: PestoPeriodicity())
+        var events = [PitchInputEvent]()
+        for i in 0...90 {
+            let key = PitchFrame(
+                prediction: 64, confidence: 0.08, volume: 0.01, rawLevelDb: i < 80 ? -35 : -49, periodicity: meter
+            )
+            events += tracker.processFrame((1...18).contains(i) || i >= 80 ? key : rest, frameIndex: i)
+        }
+        XCTAssertEqual(events, [
+            .noteOn(note: 64, frameIndex: 4, onsetFrameIndex: 1),
+            .noteOff(note: 64, frameIndex: 22),
+            .noteOn(note: 64, frameIndex: 84, onsetFrameIndex: 80),
+        ])
+    }
+
     func testInvalidPitchAndGapsInvalidatePendingPeriodConfirmation() {
         let meter = PestoPeriodicity()
         let audio = tone(64, level: 0.004, count: 4800)

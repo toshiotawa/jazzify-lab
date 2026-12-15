@@ -3,6 +3,7 @@
  */
 
 import { log } from '@/utils/logger';
+import { normalizeOnsetSensitivity, type PitchSensitivityScale } from '@/utils/pitchInput/pitchOnsetTracker';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { isPitchDiagnosticsEnabled } from '@/utils/pitchInput/pitchInputDevFlags';
 import { pitchDiagnosticRecording } from '@/utils/pitchInput/pitchDiagnosticRecording';
@@ -242,6 +243,7 @@ export class PitchInputController {
   private pitchEngine: PitchEngine = 'pesto';
   private captureChannelCount: number | null = null;
   private sensitivityLevel = 3;
+  private sensitivityScale: PitchSensitivityScale = 'ui5';
   private pitchStableFrames = 4;
   private expectedPitchMask = 0;
   private expectedPitchMidis: number[] = [];
@@ -273,6 +275,7 @@ export class PitchInputController {
       inputChannel: this.inputChannel,
       captureChannelCount: this.captureChannelCount,
       sensitivity: this.sensitivityLevel,
+      sensitivityScale: this.sensitivityScale,
       stableFrames: this.pitchStableFrames,
       shiftSemitones: this.shiftSemitones,
       pitchEngine: this.pitchEngine,
@@ -644,6 +647,7 @@ export class PitchInputController {
         type: 'init',
         pitchEngine: this.pitchEngine,
         sensitivity: this.sensitivityLevel,
+        sensitivityScale: this.sensitivityScale,
         generationId: this.generationId,
         shiftSemitones: this.shiftSemitones,
         config: {
@@ -704,13 +708,14 @@ export class PitchInputController {
     this.workletNode.connect(this.silentGainNode);
   }
 
-  setSensitivity(level: number): void {
-    const safe = Number.isFinite(level) ? level : 3;
-    this.sensitivityLevel = Math.max(1, Math.min(5, Math.round(safe)));
+  setSensitivity(level: number, scale: PitchSensitivityScale = 'ui5'): void {
+    this.sensitivityScale = scale;
+    this.sensitivityLevel = normalizeOnsetSensitivity(level, scale);
     this.recordDiagnostic('sensitivityChanged');
     this.worker?.postMessage({
       type: 'setSensitivity',
       sensitivity: this.sensitivityLevel,
+      sensitivityScale: this.sensitivityScale,
     });
     this.postOnsetConfig();
   }

@@ -2,6 +2,7 @@ import {
   PitchOnsetTracker,
   DEFAULT_ONSET_CONFIG,
   scaleOnsetConfigForSensitivity,
+  monoLevelForUiSensitivity,
   type PitchFrame,
 } from '@/utils/pitchInput/pitchOnsetTracker';
 import g4RepeatAttackTrace from '@/utils/pitchInput/__fixtures__/g4RepeatAttackTrace.json';
@@ -81,16 +82,40 @@ describe('PitchOnsetTracker', () => {
     expect(events).toContainEqual({ type: 'noteOff', note: 60, frameIndex: 3 });
   });
 
-  it('scales sensitivity thresholds', () => {
-    const low = scaleOnsetConfigForSensitivity(1);
-    const mid = scaleOnsetConfigForSensitivity(3);
-    const four = scaleOnsetConfigForSensitivity(4);
-    const high = scaleOnsetConfigForSensitivity(5);
-    expect(low.onsetLevelDb).toBeGreaterThan(high.onsetLevelDb);
-    expect(low.minConfidence).toBeCloseTo(0.65, 5);
-    expect(mid.minConfidence).toBeCloseTo(0.5, 5);
-    expect(four.minConfidence).toBeCloseTo(0.455, 5);
-    expect(high.minConfidence).toBeCloseTo(0.41, 5);
+  it('scales sensitivity thresholds (UI 1..5 = 旧10段階 2/4/6/8/10)', () => {
+    const confidence = [0.6125, 0.5375, 0.47, 0.41, 0.28];
+    for (const [index, value] of confidence.entries()) {
+      expect(scaleOnsetConfigForSensitivity(index + 1).minConfidence).toBeCloseTo(value, 5);
+      expect(monoLevelForUiSensitivity(index + 1)).toBe((index + 1) * 2);
+    }
+    expect(scaleOnsetConfigForSensitivity(1).onsetLevelDb).toBeGreaterThan(scaleOnsetConfigForSensitivity(5).onsetLevelDb);
+    expect(monoLevelForUiSensitivity(0)).toBe(2);
+    expect(monoLevelForUiSensitivity(9)).toBe(10);
+    expect(monoLevelForUiSensitivity(Number.NaN)).toBe(6);
+  });
+
+  it('keeps the five UI steps separate from the ten PESTO levels and Pitchy clarity', () => {
+    const mono = (level: number) => scaleOnsetConfigForSensitivity(level, DEFAULT_ONSET_CONFIG, 'mono10');
+    const confidence = [0.65, 0.6125, 0.575, 0.5375, 0.5, 0.47, 0.44, 0.41, 0.30, 0.28];
+    for (const [index, value] of confidence.entries()) {
+      const config = mono(index + 1);
+      expect(config.minConfidence).toBeCloseTo(value, 5);
+      expect(config.onsetLevelDb).toBeCloseTo(-35 + (4 - index) * 1.7, 5);
+      expect(config.releaseLevelDb).toBeCloseTo(config.onsetLevelDb - 10, 5);
+    }
+    for (const [index, level] of [2, 4, 6, 8, 10].entries()) {
+      const ui = scaleOnsetConfigForSensitivity(index + 1);
+      expect(ui.onsetLevelDb).toBeCloseTo(-35 + (5 - level) * 1.7, 5);
+      expect(ui).toEqual(mono(level));
+    }
+    expect(mono(0)).toEqual(mono(1));
+    expect(mono(11)).toEqual(mono(10));
+    expect(mono(Number.NaN)).toEqual(mono(5));
+    expect(scaleOnsetConfigForSensitivity(Number.NaN)).toEqual(mono(6));
+    const pitchy = scaleOnsetConfigForSensitivity(4, DEFAULT_ONSET_CONFIG, 'pitchy5');
+    expect(pitchy.onsetLevelDb).toBeCloseTo(-37.55, 5);
+    expect(pitchy.minConfidence).toBeCloseTo(0.86, 5);
+    expect(pitchy.expectedAssistConfidence).toEqual(pitchy.minConfidence);
   });
 
   it('reset clears state', () => {

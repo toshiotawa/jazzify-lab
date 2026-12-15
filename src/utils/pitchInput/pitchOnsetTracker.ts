@@ -80,31 +80,57 @@ export const DEFAULT_ONSET_CONFIG: PitchOnsetTrackerConfig = {
   allowImmediateFirstFrame: true,
 };
 
-const toLegacyOnsetSensitivity = (level: number): number => {
-  const safe = Number.isFinite(level) ? level : 3;
-  const clamped = Math.max(1, Math.min(5, Math.round(safe)));
-  return clamped <= 3 ? 5 + (clamped - 3) * 2 : 5 + (clamped - 3) * 1.5;
+// Free 5 ms PESTO input. Keep in sync with PitchOnsetTracker.swift.
+const ATTACK_PEAK_MS = 25;
+const START_WINDOW_MS = 60;
+const BACKGROUND_CONTRAST_DB = 12;
+const REATTACK_RISE_DB = 4;
+
+/** UI の保存値と、単音エンジンの校正値は別のスケール。 */
+export type PitchSensitivityScale = 'ui5' | 'mono10';
+
+export const normalizeOnsetSensitivity = (value: number, scale: PitchSensitivityScale): number => {
+  const safe = Number.isFinite(value) ? Math.round(value) : scale === 'mono10' ? 5 : 3;
+  return Math.max(1, Math.min(scale === 'mono10' ? 10 : 5, safe));
 };
 
-/** 感度 1-5（3=旧5相当, 5=旧8相当）の minConfidence。 */
-const minConfidenceForSensitivity = (legacyLevel: number): number => {
-  if (legacyLevel >= 5) return 0.5 - (legacyLevel - 5) * 0.03;
-  return 0.5 + (5 - legacyLevel) * 0.0375;
+/** UI 1..5 -> 旧10段階レベル 2/4/6/8/10。保存値(1..5)は変えず、ここだけで対応づける。 */
+export const monoLevelForUiSensitivity = (ui: number): number =>
+  normalizeOnsetSensitivity(ui, 'ui5') * 2;
+
+const calibratedOnsetLevel = (
+  sensitivity: number,
+  scale: PitchSensitivityScale | 'pitchy5',
+): number => {
+  if (scale === 'mono10') return normalizeOnsetSensitivity(sensitivity, scale);
+  if (scale === 'ui5') return monoLevelForUiSensitivity(sensitivity);
+  // Pitchy は別エンジンで未再評価のため、従来の校正(UI 1/3/5/6.5/8)を維持する。
+  const ui = normalizeOnsetSensitivity(sensitivity, 'ui5');
+  return ui <= 3 ? 5 + (ui - 3) * 2 : 5 + (ui - 3) * 1.5;
 };
 
-/** 感度 1-5（3=おすすめ, 5=最大/旧8相当）から dB / confidence しきい値をスケール */
+const minConfidenceForSensitivity = (level: number): number => {
+  if (level === 10) return 0.28;
+  if (level === 9) return 0.30;
+  if (level >= 5) return 0.5 - (level - 5) * 0.03;
+  return 0.5 + (5 - level) * 0.0375;
+};
+
 export const scaleOnsetConfigForSensitivity = (
   sensitivity: number,
   base: PitchOnsetTrackerConfig = DEFAULT_ONSET_CONFIG,
+  scale: PitchSensitivityScale | 'pitchy5' = 'ui5',
 ): PitchOnsetTrackerConfig => {
-  const legacyLevel = toLegacyOnsetSensitivity(sensitivity);
-  const scale = Math.pow(10, (5 - legacyLevel) * 0.17);
-  const minConfidence = minConfidenceForSensitivity(legacyLevel);
+  const level = calibratedOnsetLevel(sensitivity, scale);
+  const deltaDb = (5 - level) * 1.7;
+  // Pitchy uses MPM clarity rather than the neural voicing confidence.
+  const clarity = scale === 'pitchy5' ? 0.875 + (5 - level) * 0.01 : undefined;
   return {
     ...base,
-    onsetLevelDb: base.onsetLevelDb + 10 * Math.log10(scale),
-    releaseLevelDb: base.releaseLevelDb + 10 * Math.log10(scale),
-    minConfidence,
+    onsetLevelDb: base.onsetLevelDb + deltaDb,
+    releaseLevelDb: base.releaseLevelDb + deltaDb,
+    minConfidence: clarity ?? minConfidenceForSensitivity(level),
+    expectedAssistConfidence: clarity ?? base.expectedAssistConfidence,
   };
 };
 
@@ -121,7 +147,7 @@ export interface PitchFrame {
   /** Hann 窓の広帯域 RMS (dB)。未指定時は releaseRawDropDb を使わない。 */
   rawLevelDb?: number;
   /** Unshifted PESTO only. Borrowed until processFrame returns. */
-  periodicity?: { readonly midi: number; readonly clarity: number };
+  periodicity?: { readonly midi: number; readonly clarity: number; readonly upperHarmonicsDominate: boolean };
 }
 
 export type PitchInputEvent =
@@ -189,6 +215,21 @@ export class PitchOnsetTracker {
   private rawTroughDb = 0;
   private rawTroughFrame = -1;
   private rawAttackFrame = -1;
+  private lastJumpFrame = -1;
+  private slowRecovery = false;
+  private previousRawDb = 0;
+  private smoothedRawDb = 0;
+  private levelVariationDb = 0;
+  private riseThresholdDb = 0;
+  private riseFrame = -1;
+  private lowestPeriodMidi = 0;
+  private highestPeriodMidi = 0;
+  private clearestPeriodMidi = 0;
+  private peakClarity = 0;
+  private previousPeriodMidi = 0;
+  private steadyPeriodSteps = 0;
+  private risePeakDb = -Infinity;
+  private steadyBackground = true;
   /** ノート中の生 RMS ピーク (dB)。 */
   private noteRawPeakDb = -Infinity;
   /** 直近のレガート遷移で離れた音。 */
@@ -519,9 +560,45 @@ export class PitchOnsetTracker {
     this.modelSupportFrame = -1;
     this.rawTroughFrame = -1;
     this.rawAttackFrame = -1;
+    this.lastJumpFrame = -1;
+    this.slowRecovery = false;
+    this.riseFrame = -1;
     this.pitchStableCount = 0;
     this.lastStableNote = -1;
     this.pitchStableStartFrame = -1;
+  }
+
+  /** Only called on the 5 ms PESTO path. Freeze the pre-attack reference
+   * for a window so later hops of the same attack cannot raise its floor. */
+  private trackPeriodicAttack(rawDb: number, frameIndex: number, first: boolean): void {
+    const hopMs = this.config.frameDurationMs;
+    if (first) {
+      this.smoothedRawDb = rawDb;
+      this.levelVariationDb = 0;
+    } else {
+      const delta = rawDb - this.previousRawDb;
+      if (delta >= REATTACK_RISE_DB) this.lastJumpFrame = frameIndex;
+      const steadyBackground = this.levelVariationDb <= 0.5;
+      const rise = this.config.attackRiseDb;
+      if (delta >= (steadyBackground ? rise / 2 : 5)
+        && (this.riseFrame < 0 || (frameIndex - this.riseFrame) * hopMs > ATTACK_PEAK_MS)) {
+        this.riseFrame = frameIndex;
+        this.steadyBackground = steadyBackground;
+        this.risePeakDb = rawDb;
+        // A stable background permits a soft key. A changing one needs a
+        // stronger contrast against the longer average, even in syllable gaps.
+        // Limit carry-over from a loud preceding note after a rest.
+        const baseline = Math.min(this.smoothedRawDb, this.previousRawDb + rise);
+        this.riseThresholdDb = steadyBackground ? this.previousRawDb + rise : baseline + BACKGROUND_CONTRAST_DB;
+      }
+      this.levelVariationDb += (Math.abs(delta) - this.levelVariationDb) * 0.125;
+      const weight = rawDb > this.smoothedRawDb ? 0.1 : 0.025;
+      this.smoothedRawDb += (rawDb - this.smoothedRawDb) * weight;
+    }
+    if (this.riseFrame >= 0 && (frameIndex - this.riseFrame) * hopMs <= ATTACK_PEAK_MS) {
+      this.risePeakDb = Math.max(this.risePeakDb, rawDb);
+    }
+    this.previousRawDb = rawDb;
   }
 
   /** Free PESTO input at 5 ms. A stable period and a recent model pitch must agree.
@@ -531,12 +608,14 @@ export class PitchOnsetTracker {
     events: PitchInputEvent[], frame: PitchFrame, frameIndex: number,
     period: NonNullable<PitchFrame['periodicity']>, rawDb: number, levelDb: number,
   ): void {
-    if (this.periodFrame !== frameIndex - 1) this.resetPeriodEvidence();
+    const first = this.periodFrame < 0 || this.periodFrame !== frameIndex - 1;
+    if (first) this.resetPeriodEvidence();
     this.periodFrame = frameIndex;
+    this.trackPeriodicAttack(rawDb, frameIndex, first);
     const hopMs = this.config.frameDurationMs;
-    const clear = period.clarity >= 0.8 && period.midi > 0 && period.midi < 127.5;
-    if (clear) this.lastClearFrame = frameIndex;
-    if (period.clarity < 0.95) this.lastBreakFrame = frameIndex;
+    // A deep trough can separate two strikes even when the strings keep ringing.
+    const deepDip = this.noteRawPeakDb - rawDb >= 8;
+    if (period.clarity < (deepDip ? 0.97 : 0.95)) this.lastBreakFrame = frameIndex;
     // Raw Hann RMS and model volume have different reference levels.
     const rawFloorDb = this.config.onsetLevelDb - 30;
     const previous = this.getAttackReferenceNote();
@@ -556,10 +635,22 @@ export class PitchOnsetTracker {
       if (riseDb >= this.config.attackRiseDb) this.rawAttackFrame = frameIndex;
     } else if (pastGuard && this.lastBreakFrame >= 0 && (frameIndex - this.lastBreakFrame) * hopMs <= 25
       && this.noteRawPeakDb - this.rawTroughDb >= this.config.repeatDipDb
-      && riseDb >= 4 && rawDb >= this.noteRawPeakDb - this.config.repeatPeakRecoveryMaxDropDb
+      && riseDb >= REATTACK_RISE_DB
+      // A softer re-attack after release can be well below the old peak.
+      && ((this.currentNote < 0 && this.riseFrame === frameIndex)
+        || rawDb >= this.noteRawPeakDb - this.config.repeatPeakRecoveryMaxDropDb)
       && (this.rawAttackFrame < 0 || (frameIndex - this.rawAttackFrame) * hopMs >= 50)) {
+      this.slowRecovery = this.lastJumpFrame < this.rawTroughFrame && (frameIndex - this.rawTroughFrame) * hopMs > 15;
       this.rawAttackFrame = frameIndex;
     }
+
+    // Allow a noisier period only after a corroborated re-attack. Wait 20 ms
+    // for the new key to displace the old one in the analysis window.
+    const attackAgeMs = (frameIndex - this.rawAttackFrame) * hopMs;
+    const fresh = this.rawAttackFrame >= 0 && attackAgeMs >= 20 && attackAgeMs <= 60;
+    const clarityFloor = previous >= 0 && fresh ? 0.75 : 0.8;
+    const clear = period.clarity >= clarityFloor && period.midi > 0 && period.midi < 127.5;
+    if (clear) this.lastClearFrame = frameIndex;
 
     // Weak keys can have a reliable pitch with very low voicing confidence.
     // Never borrow a previous agreement across an invalid/unpitched model frame.
@@ -570,24 +661,46 @@ export class PitchOnsetTracker {
     const modelOnly = period.clarity < 0.5 && modelVoiced && noRecentPeriod;
     // A quiet initial note needs an actual attack. Steady fan hum and a late
     // resonance can both have a clear period and a plausible weak prediction.
-    const attackAgeMs = (frameIndex - this.rawAttackFrame) * hopMs;
     const canStart = previous >= 0 || modelVoiced || (this.rawAttackFrame >= 0 && attackAgeMs <= 80);
     const audible = canStart && validModel && rawDb > rawFloorDb && levelDb > this.config.onsetLevelDb;
     const note = audible && (clear || modelOnly)
       ? quantizeMidi(clear ? period.midi : frame.prediction) : -1;
-    if (note !== this.lastStableNote || note <= 0) {
+    // A short dropout inside a phrase still uses the legato/repeat path.
+    const starting = previous < 0 || (this.currentNote < 0
+      && (frameIndex - this.suspendedNoteOffFrame) * hopMs >= 80);
+    // A new attack must not inherit a stable candidate from a fading tail.
+    // Limit the observation window so an initially unstable pitch can settle.
+    const restart = starting && (this.riseFrame === frameIndex || this.pitchStableCount * hopMs >= START_WINDOW_MS);
+    if (note !== this.lastStableNote || note <= 0 || restart) {
       this.pitchStableCount = 0;
       this.pitchStableStartFrame = frameIndex;
       this.lastStableNote = note;
       this.modelSupportFrame = -1;
+      this.lowestPeriodMidi = period.midi;
+      this.highestPeriodMidi = period.midi;
+      this.clearestPeriodMidi = period.midi;
+      this.peakClarity = period.clarity;
+      this.steadyPeriodSteps = 0;
+    } else if (starting && clear) {
+      if (period.clarity > this.peakClarity) {
+        this.clearestPeriodMidi = period.midi;
+        this.peakClarity = period.clarity;
+      }
+      this.lowestPeriodMidi = Math.min(this.lowestPeriodMidi, period.midi);
+      this.highestPeriodMidi = Math.max(this.highestPeriodMidi, period.midi);
+      this.steadyPeriodSteps = Math.abs(period.midi - this.previousPeriodMidi) <= 0.05
+        ? this.steadyPeriodSteps + 1 : 0;
     }
+    this.previousPeriodMidi = period.midi;
     const distance = Math.abs(note - frame.prediction);
     const agrees = distance <= 0.9 || Math.abs(distance - 12) <= 0.9;
     if (note > 0 && agrees) {
       this.modelSupportFrame = frameIndex;
     }
     this.pitchStableCount += 1;
-    const immediate = modelOnly && this.currentNote < 0 && this.config.allowImmediateFirstFrame
+    // A click can give one or two confident predictions without a period.
+    // Retain immediate recovery when gaps leave only one observation.
+    const immediate = first && modelOnly && this.currentNote < 0 && this.config.allowImmediateFirstFrame
       && frame.confidence >= this.config.onsetImmediateConfidence;
     const strong = agrees && modelVoiced && period.clarity >= 0.9;
     const required = strong ? Math.max(2, this.config.pitchStableFrames - 1)
@@ -595,10 +708,15 @@ export class PitchOnsetTracker {
     const confirmed = note > 0 && note < 128 && this.modelSupportFrame >= 0
       && (frameIndex - this.modelSupportFrame) * hopMs <= 20 && (immediate || this.pitchStableCount >= required);
     const same = this.isSamePitchClass(note, previous);
-    // Give the following key 20 ms to displace the previous pitch before
-    // deciding that the attack really belongs to the held note.
-    const fresh = this.rawAttackFrame >= 0 && attackAgeMs >= 20 && attackAgeMs <= 60;
+    const riseAgeMs = this.riseFrame < 0 ? Infinity : (frameIndex - this.riseFrame) * hopMs;
+    // A transient can briefly land on the adjacent semitone. Also reject
+    // pitch drift on a fading tail unless the model or a new rise supports it.
     if (confirmed && (previous < 0 || pastGuard)
+      && (previous < 0 || this.rawAttackFrame < 0 || attackAgeMs >= 20 || period.clarity >= 0.9)
+      && (starting || fresh || modelVoiced || rawDb >= this.noteRawPeakDb - 12 || riseAgeMs <= START_WINDOW_MS)
+      && (!starting || immediate || this.canStartPeriodicNote(period, rawDb, riseAgeMs, modelVoiced))
+      // Beating can recover slowly to an almost perfectly periodic waveform.
+      && (!same || !this.slowRecovery || period.clarity < 0.98)
       && (fresh || (!same && !this.isRecentlyReleased(note, frameIndex)))) {
       // Never backdate a newly corroborated pitch through a long disagreement.
       const onset = same ? this.rawAttackFrame : Math.max(this.pitchStableStartFrame, frameIndex - required + 1);
@@ -626,6 +744,37 @@ export class PitchOnsetTracker {
       this.releaseCount = 0;
       this.pendingOff = false;
     }
+  }
+
+  private canStartPeriodicNote(
+    period: NonNullable<PitchFrame['periodicity']>, rawDb: number, riseAgeMs: number, modelVoiced: boolean,
+  ): boolean {
+    const durationMs = this.pitchStableCount * this.config.frameDurationMs;
+    const clarity = period.clarity;
+    // Outside the lag range, accept a sustained voiced prediction after a
+    // full window even if the level was already high when tracking resumed.
+    if (clarity < 0.5) return durationMs >= (riseAgeMs <= 80 ? 40 : START_WINDOW_MS);
+    const spreadCents = (this.highestPeriodMidi - this.lowestPeriodMidi) * 100;
+    const steady = clarity >= 0.95 && spreadCents <= 10;
+    const centered = pitchMatch(this.clearestPeriodMidi, this.lastStableNote, 30);
+    // A key can peak before its pitch settles. Keep that peak for the start
+    // window, but never use it to validate a quiet tail or a later syllable.
+    if (riseAgeMs <= START_WINDOW_MS && this.risePeakDb >= this.riseThresholdDb && rawDb >= this.riseThresholdDb - 4) {
+      if (this.steadyBackground) {
+        if (pitchMatch(period.midi, this.lastStableNote, this.config.centsTolerance)
+          && (steady || this.steadyPeriodSteps >= 2)
+          && (spreadCents <= this.config.centsTolerance || (clarity >= 0.95 && this.steadyPeriodSteps >= 3))) return true;
+      } else {
+        // In changing noise, wait two hops past the peak window and reject
+        // swelling vowels or a glide hidden by rounding to one MIDI note.
+        const strongRise = this.risePeakDb - this.riseThresholdDb >= BACKGROUND_CONTRAST_DB;
+        if (riseAgeMs >= 35 && rawDb <= this.risePeakDb + 1 && this.pitchStableCount >= (strongRise ? 3 : 5)
+          && this.steadyPeriodSteps >= 2 && centered && pitchMatch(period.midi, this.lastStableNote, 30)
+          && pitchMatch(period.midi, this.clearestPeriodMidi, 10) && !period.upperHarmonicsDominate) return true;
+      }
+    }
+    // A slow attack or an already sounding key needs independent voicing.
+    return modelVoiced && steady && centered && durationMs >= START_WINDOW_MS;
   }
 
   private shouldStartNoteOn(

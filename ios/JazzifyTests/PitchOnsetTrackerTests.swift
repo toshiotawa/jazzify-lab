@@ -128,15 +128,35 @@ final class PitchOnsetTrackerTests: XCTestCase {
     }
 
     func testScalesMinConfidenceWithSensitivity() {
-        let low = PitchOnsetSensitivity.scaleConfig(sensitivity: 1)
-        let mid = PitchOnsetSensitivity.scaleConfig(sensitivity: 3)
-        let four = PitchOnsetSensitivity.scaleConfig(sensitivity: 4)
-        let high = PitchOnsetSensitivity.scaleConfig(sensitivity: 5)
-        XCTAssertEqual(low.minConfidence, 0.65, accuracy: 0.0001)
-        XCTAssertEqual(mid.minConfidence, 0.5, accuracy: 0.0001)
-        XCTAssertEqual(four.minConfidence, 0.455, accuracy: 0.0001)
-        XCTAssertEqual(high.minConfidence, 0.41, accuracy: 0.0001)
-        XCTAssertGreaterThan(low.onsetLevelDb, high.onsetLevelDb)
+        // UI 1..5 = 旧10段階レベル 2/4/6/8/10
+        let expected = [0.6125, 0.5375, 0.47, 0.41, 0.28]
+        for (index, value) in expected.enumerated() {
+            let config = PitchOnsetSensitivity.scaleConfig(sensitivity: index + 1)
+            XCTAssertEqual(config.minConfidence, value, accuracy: 0.0001)
+            XCTAssertEqual(PitchOnsetSensitivity.monoLevel(forUI: index + 1), Double((index + 1) * 2))
+        }
+        XCTAssertGreaterThan(
+            PitchOnsetSensitivity.scaleConfig(sensitivity: 1).onsetLevelDb,
+            PitchOnsetSensitivity.scaleConfig(sensitivity: 5).onsetLevelDb)
+        XCTAssertEqual(PitchOnsetSensitivity.monoLevel(forUI: 0), 2)
+        XCTAssertEqual(PitchOnsetSensitivity.monoLevel(forUI: 9), 10)
+    }
+
+    func testMonoSensitivityHasTenDistinctLevelsAndKeepsFiveUIValues() {
+        let confidence = [0.65, 0.6125, 0.575, 0.5375, 0.5, 0.47, 0.44, 0.41, 0.30, 0.28]
+        for (index, value) in confidence.enumerated() {
+            let config = PitchOnsetSensitivity.scaleConfig(sensitivity: index + 1, scale: .mono10)
+            XCTAssertEqual(config.minConfidence, value, accuracy: 0.00001)
+            XCTAssertEqual(config.onsetLevelDb, -35 + Double(4 - index) * 1.7, accuracy: 0.00001)
+            XCTAssertEqual(config.releaseLevelDb, config.onsetLevelDb - 10, accuracy: 0.00001)
+        }
+        for (index, level) in [2, 4, 6, 8, 10].enumerated() {
+            let ui = PitchOnsetSensitivity.scaleConfig(sensitivity: index + 1)
+            XCTAssertEqual(ui.onsetLevelDb, -35 + (5 - Double(level)) * 1.7, accuracy: 0.00001)
+            XCTAssertEqual(ui, PitchOnsetSensitivity.scaleConfig(sensitivity: level, scale: .mono10))
+        }
+        XCTAssertEqual(PitchOnsetSensitivity.scaleConfig(sensitivity: 0, scale: .mono10), PitchOnsetSensitivity.scaleConfig(sensitivity: 1, scale: .mono10))
+        XCTAssertEqual(PitchOnsetSensitivity.scaleConfig(sensitivity: 11, scale: .mono10), PitchOnsetSensitivity.scaleConfig(sensitivity: 10, scale: .mono10))
     }
 
     func testSwitchesLegatoInOneFrameOnlyWhenFastResponseAndConfidenceIsAtLeast08() {

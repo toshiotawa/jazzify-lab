@@ -80,6 +80,26 @@ final class PitchOnsetTracker {
     private var rawTroughDb = 0.0
     private var rawTroughFrame = -1
     private var rawAttackFrame = -1
+    private var lastJumpFrame = -1
+    private var slowRecovery = false
+    private var previousRawDb = 0.0
+    private var smoothedRawDb = 0.0
+    private var levelVariationDb = 0.0
+    private var riseThresholdDb = 0.0
+    private var riseFrame = -1
+    private var lowestPeriodMidi = 0.0
+    private var highestPeriodMidi = 0.0
+    private var clearestPeriodMidi = 0.0
+    private var peakClarity = 0.0
+    private var previousPeriodMidi = 0.0
+    private var steadyPeriodSteps = 0
+    private var risePeakDb = -Double.infinity
+    private var steadyBackground = true
+    // Free 5 ms PESTO input. Keep in sync with pitchOnsetTracker.ts.
+    private static let attackPeakMs = 25.0
+    private static let startWindowMs = 60.0
+    private static let backgroundContrastDb = 12.0
+    private static let reattackRiseDb = 4.0
     private var lastStableNote = -1
     private var releaseCount = 0
     private var recentLevels: [(db: Double, frame: Int)] = []
@@ -419,9 +439,43 @@ final class PitchOnsetTracker {
         modelSupportFrame = -1
         rawTroughFrame = -1
         rawAttackFrame = -1
+        lastJumpFrame = -1
+        slowRecovery = false
+        riseFrame = -1
         pitchStableCount = 0
         lastStableNote = -1
         pitchStableStartFrame = -1
+    }
+
+    /// Freeze the pre-attack reference for one 25 ms window (5 ms hops).
+    private func trackPeriodicAttack(_ rawDb: Double, frameIndex: Int, first: Bool) {
+        let hopMs = config.frameDurationMs
+        if first {
+            smoothedRawDb = rawDb
+            levelVariationDb = 0
+        } else {
+            let delta = rawDb - previousRawDb
+            if delta >= Self.reattackRiseDb { lastJumpFrame = frameIndex }
+            let steadyBackgroundNow = levelVariationDb <= 0.5
+            let rise = config.attackRiseDb
+            if delta >= (steadyBackgroundNow ? rise / 2 : 5),
+               riseFrame < 0 || Double(frameIndex - riseFrame) * hopMs > Self.attackPeakMs {
+                riseFrame = frameIndex
+                steadyBackground = steadyBackgroundNow
+                risePeakDb = rawDb
+                // Require more contrast in a fluctuating background. Limit
+                // carry-over from a loud preceding note after a rest.
+                let baseline = min(smoothedRawDb, previousRawDb + rise)
+                riseThresholdDb = steadyBackgroundNow ? previousRawDb + rise : baseline + Self.backgroundContrastDb
+            }
+            levelVariationDb += (abs(delta) - levelVariationDb) * 0.125
+            let weight = rawDb > smoothedRawDb ? 0.1 : 0.025
+            smoothedRawDb += (rawDb - smoothedRawDb) * weight
+        }
+        if riseFrame >= 0, Double(frameIndex - riseFrame) * hopMs <= Self.attackPeakMs {
+            risePeakDb = max(risePeakDb, rawDb)
+        }
+        previousRawDb = rawDb
     }
 
     /// Free PESTO input at 5 ms. Keep parameter values aligned with pitchOnsetTracker.ts.
@@ -429,12 +483,14 @@ final class PitchOnsetTracker {
         _ events: inout [PitchInputEvent], frame: PitchFrame, frameIndex: Int,
         period: PestoPeriodicity, rawDb: Double, levelDb: Double
     ) {
-        if periodFrame != frameIndex - 1 { resetPeriodEvidence() }
+        let first = periodFrame < 0 || periodFrame != frameIndex - 1
+        if first { resetPeriodEvidence() }
         periodFrame = frameIndex
+        trackPeriodicAttack(rawDb, frameIndex: frameIndex, first: first)
         let hopMs = config.frameDurationMs
-        let clear = period.clarity >= 0.8 && period.midi > 0 && period.midi < 127.5
-        if clear { lastClearFrame = frameIndex }
-        if period.clarity < 0.95 { lastBreakFrame = frameIndex }
+        // A deep trough can separate two strikes even when the strings keep ringing.
+        let deepDip = noteRawPeakDb - rawDb >= 8
+        if period.clarity < (deepDip ? 0.97 : 0.95) { lastBreakFrame = frameIndex }
         // Raw Hann RMS and model volume have different reference levels.
         let rawFloorDb = config.onsetLevelDb - 30
         let previous = currentNote >= 0 ? currentNote : suspendedNote
@@ -453,10 +509,21 @@ final class PitchOnsetTracker {
             if riseDb >= config.attackRiseDb { rawAttackFrame = frameIndex }
         } else if pastGuard, lastBreakFrame >= 0, Double(frameIndex - lastBreakFrame) * hopMs <= 25,
            noteRawPeakDb - rawTroughDb >= config.repeatDipDb,
-           riseDb >= 4, rawDb >= noteRawPeakDb - config.repeatPeakRecoveryMaxDropDb,
+           riseDb >= Self.reattackRiseDb,
+           // A softer re-attack after release can be well below the old peak.
+           (currentNote < 0 && riseFrame == frameIndex) || rawDb >= noteRawPeakDb - config.repeatPeakRecoveryMaxDropDb,
            rawAttackFrame < 0 || Double(frameIndex - rawAttackFrame) * hopMs >= 50 {
+            slowRecovery = lastJumpFrame < rawTroughFrame && Double(frameIndex - rawTroughFrame) * hopMs > 15
             rawAttackFrame = frameIndex
         }
+
+        // Accept a noisier period only after a corroborated re-attack,
+        // allowing 20 ms for the new pitch to displace the previous one.
+        let attackAgeMs = Double(frameIndex - rawAttackFrame) * hopMs
+        let fresh = rawAttackFrame >= 0 && attackAgeMs >= 20 && attackAgeMs <= 60
+        let clarityFloor = previous >= 0 && fresh ? 0.75 : 0.8
+        let clear = period.clarity >= clarityFloor && period.midi > 0 && period.midi < 127.5
+        if clear { lastClearFrame = frameIndex }
 
         // Require a valid model pitch even when the period confirms a weak key.
         let validModel = frame.prediction > 0 && frame.prediction < 127.5 && frame.confidence > 0
@@ -464,33 +531,57 @@ final class PitchOnsetTracker {
         let noRecentPeriod = lastClearFrame < 0 || Double(frameIndex - lastClearFrame) * hopMs >= 35
         let modelOnly = period.clarity < 0.5 && modelVoiced && noRecentPeriod
         // Require an actual attack before accepting a weak initial pitch (fan hum, late resonances).
-        let attackAgeMs = Double(frameIndex - rawAttackFrame) * hopMs
         let canStart = previous >= 0 || modelVoiced || (rawAttackFrame >= 0 && attackAgeMs <= 80)
         let audible = canStart && validModel && rawDb > rawFloorDb && levelDb > config.onsetLevelDb
         let note = audible && (clear || modelOnly)
             ? Self.quantizePrediction(clear ? period.midi : frame.prediction) ?? -1 : -1
-        if note != lastStableNote || note <= 0 {
+        // A new attack must not inherit a stable candidate from a fading tail.
+        // Keep short dropouts on the legato/repeat path.
+        let starting = previous < 0 || (currentNote < 0 && Double(frameIndex - suspendedNoteOffFrame) * hopMs >= 80)
+        let restart = starting && (riseFrame == frameIndex || Double(pitchStableCount) * hopMs >= Self.startWindowMs)
+        if note != lastStableNote || note <= 0 || restart {
             pitchStableCount = 0
             pitchStableStartFrame = frameIndex
             lastStableNote = note
             modelSupportFrame = -1
+            lowestPeriodMidi = period.midi
+            highestPeriodMidi = period.midi
+            clearestPeriodMidi = period.midi
+            peakClarity = period.clarity
+            steadyPeriodSteps = 0
+        } else if starting && clear {
+            if period.clarity > peakClarity {
+                clearestPeriodMidi = period.midi
+                peakClarity = period.clarity
+            }
+            lowestPeriodMidi = min(lowestPeriodMidi, period.midi)
+            highestPeriodMidi = max(highestPeriodMidi, period.midi)
+            steadyPeriodSteps = abs(period.midi - previousPeriodMidi) <= 0.05 ? steadyPeriodSteps + 1 : 0
         }
+        previousPeriodMidi = period.midi
         let distance = abs(Double(note) - frame.prediction)
         let agrees = distance <= 0.9 || abs(distance - 12) <= 0.9
         if note > 0, agrees {
             modelSupportFrame = frameIndex
         }
         pitchStableCount += 1
-        let immediate = modelOnly && currentNote < 0 && config.allowImmediateFirstFrame
+        // A click can give one or two confident predictions without a period.
+        // Retain immediate recovery for isolated observations following gaps.
+        let immediate = first && modelOnly && currentNote < 0 && config.allowImmediateFirstFrame
             && frame.confidence >= config.onsetImmediateConfidence
         let strong = agrees && modelVoiced && period.clarity >= 0.9
         let required = strong ? max(2, config.pitchStableFrames - 1) : max(4, config.pitchStableFrames)
         let confirmed = note > 0 && note < 128 && modelSupportFrame >= 0
             && Double(frameIndex - modelSupportFrame) * hopMs <= 20 && (immediate || pitchStableCount >= required)
         let same = isSamePitchClass(note, previous)
-        // Let a new key displace the old pitch before accepting a repeat.
-        let fresh = rawAttackFrame >= 0 && attackAgeMs >= 20 && attackAgeMs <= 60
+        let riseAgeMs = riseFrame < 0 ? Double.infinity : Double(frameIndex - riseFrame) * hopMs
+        // Reject transient semitones and drift on a fading tail without new evidence.
         if confirmed, previous < 0 || pastGuard,
+           previous < 0 || rawAttackFrame < 0 || attackAgeMs >= 20 || period.clarity >= 0.9,
+           starting || fresh || modelVoiced || rawDb >= noteRawPeakDb - 12 || riseAgeMs <= Self.startWindowMs,
+           !starting || immediate || canStartPeriodicNote(period, rawDb: rawDb, riseAgeMs: riseAgeMs, modelVoiced: modelVoiced),
+           // Beating can recover slowly to an almost perfectly periodic waveform.
+           !same || !slowRecovery || period.clarity < 0.98,
            fresh || (!same && !isRecentlyReleased(quantized: note, frameIndex: frameIndex)) {
             // Never backdate a newly corroborated pitch through a long disagreement.
             let onset = same ? rawAttackFrame : max(pitchStableStartFrame, frameIndex - required + 1)
@@ -520,6 +611,35 @@ final class PitchOnsetTracker {
             releaseCount = 0
             pendingOff = false
         }
+    }
+
+    private func canStartPeriodicNote(
+        _ period: PestoPeriodicity, rawDb: Double, riseAgeMs: Double, modelVoiced: Bool
+    ) -> Bool {
+        let durationMs = Double(pitchStableCount) * config.frameDurationMs
+        let clarity = period.clarity
+        // A sustained model-only pitch can recover without a new rise.
+        if clarity < 0.5 { return durationMs >= (riseAgeMs <= 80 ? 40 : Self.startWindowMs) }
+        let spreadCents = (highestPeriodMidi - lowestPeriodMidi) * 100
+        let steady = clarity >= 0.95 && spreadCents <= 10
+        let centered = pitchMatch(clearestPeriodMidi, Double(lastStableNote), 30)
+        // The initial peak may already have decayed when the pitch settles.
+        if riseAgeMs <= Self.startWindowMs, risePeakDb >= riseThresholdDb, rawDb >= riseThresholdDb - 4 {
+            if steadyBackground {
+                if pitchMatch(period.midi, Double(lastStableNote), config.centsTolerance),
+                   steady || steadyPeriodSteps >= 2,
+                   spreadCents <= config.centsTolerance || (clarity >= 0.95 && steadyPeriodSteps >= 3) { return true }
+            } else {
+                // Wait two hops past the peak window and reject a swelling vowel
+                // or a glide hidden by rounding to the same MIDI note.
+                let strongRise = risePeakDb - riseThresholdDb >= Self.backgroundContrastDb
+                if riseAgeMs >= 35, rawDb <= risePeakDb + 1, pitchStableCount >= (strongRise ? 3 : 5),
+                   steadyPeriodSteps >= 2, centered, pitchMatch(period.midi, Double(lastStableNote), 30),
+                   pitchMatch(period.midi, clearestPeriodMidi, 10), !period.upperHarmonicsDominate { return true }
+            }
+        }
+        // A slow attack or an already sounding key needs independent voicing.
+        return modelVoiced && steady && centered && durationMs >= Self.startWindowMs
     }
 
     private func shouldStartNoteOn(
@@ -1020,26 +1140,38 @@ final class PitchOnsetTracker {
 }
 
 enum PitchOnsetSensitivity {
-    private static func legacyLevel(for sensitivity: Int) -> Double {
-        let level = max(1, min(5, sensitivity))
-        return level <= 3 ? 5.0 + Double(level - 3) * 2.0 : 5.0 + Double(level - 3) * 1.5
+    enum Scale: Sendable {
+        case ui5
+        case mono10
     }
 
-    /// 感度 1-5（3=おすすめ/旧5相当, 5=最大/旧8相当）の minConfidence。
-    static func minConfidence(for level: Int) -> Double {
-        let legacy = legacyLevel(for: level)
-        if legacy >= 5 { return 0.5 - (legacy - 5) * 0.03 }
-        return 0.5 + (5 - legacy) * 0.0375
+    private static func minConfidence(for level: Double) -> Double {
+        if level == 10 { return 0.28 }
+        if level == 9 { return 0.30 }
+        if level >= 5 { return 0.5 - (level - 5) * 0.03 }
+        return 0.5 + (5 - level) * 0.0375
     }
 
-    static func scaleConfig(sensitivity: Int, base: PitchOnsetTrackerConfig = PitchOnsetTrackerConfig()) -> PitchOnsetTrackerConfig {
-        let legacy = legacyLevel(for: sensitivity)
-        let scale = pow(10, (5.0 - legacy) * 0.17)
-        let minConfidence = Self.minConfidence(for: sensitivity)
+    static func monoLevel(forUI ui: Int) -> Double {
+        Double(max(1, min(5, ui)) * 2)
+    }
+
+    static func scaleConfig(
+        sensitivity: Int, scale: Scale = .ui5, base: PitchOnsetTrackerConfig = PitchOnsetTrackerConfig()
+    ) -> PitchOnsetTrackerConfig {
+        let level: Double
+        switch scale {
+        case .ui5:
+            // UI 1..5 -> 旧10段階レベル 2/4/6/8/10（Web の monoLevelForUiSensitivity と同一）。
+            level = monoLevel(forUI: sensitivity)
+        case .mono10:
+            level = Double(max(1, min(10, sensitivity)))
+        }
+        let deltaDb = (5 - level) * 1.7
         var config = base
-        config.onsetLevelDb = base.onsetLevelDb + 10 * log10(scale)
-        config.releaseLevelDb = base.releaseLevelDb + 10 * log10(scale)
-        config.minConfidence = minConfidence
+        config.onsetLevelDb += deltaDb
+        config.releaseLevelDb += deltaDb
+        config.minConfidence = minConfidence(for: level)
         return config
     }
 }

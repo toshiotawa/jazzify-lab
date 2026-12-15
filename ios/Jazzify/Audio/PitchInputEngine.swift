@@ -87,6 +87,7 @@ final class PitchInputEngine: @unchecked Sendable {
     private var frameIndex = 0
     private var inferenceFrameSec = PitchInputEngine.baseFrameSec
     private var configuredSensitivity = 3
+    private var sensitivityScale: PitchOnsetSensitivity.Scale = .ui5
     private var configuredPitchStableFrames = 4
     private var shiftSemitones = 0
     private var generationId = 0
@@ -236,9 +237,10 @@ final class PitchInputEngine: @unchecked Sendable {
 
     // MARK: - 設定
 
-    func setSensitivity(_ level: Int) {
-        configuredSensitivity = max(1, min(5, level))
+    func setSensitivity(_ level: Int, scale: PitchOnsetSensitivity.Scale = .ui5) {
         inferenceQueue.async { [self] in
+            self.configuredSensitivity = level
+            self.sensitivityScale = scale
             self.applyTrackerConfig()
         }
     }
@@ -289,7 +291,7 @@ final class PitchInputEngine: @unchecked Sendable {
     }
 
     private func applyTrackerConfig() {
-        var config = PitchOnsetSensitivity.scaleConfig(sensitivity: configuredSensitivity)
+        var config = PitchOnsetSensitivity.scaleConfig(sensitivity: configuredSensitivity, scale: sensitivityScale)
         config.pitchStableFrames = configuredPitchStableFrames
         config.fastResponse = configuredPitchStableFrames <= 2
         config.frameDurationMs = Self.frameDurationMs(for: shiftSemitones)
@@ -1070,7 +1072,9 @@ final class PitchInputEngine: @unchecked Sendable {
 
     private func resetInferenceState() {
         inferenceQueue.async { [self] in
-            self.configuredSensitivity = NoteInputPreferences.micSensitivity
+            if self.sensitivityScale == .ui5 {
+                self.configuredSensitivity = NoteInputPreferences.micSensitivity
+            }
             self.configuredPitchStableFrames = NoteInputPreferences.pitchStableFrames
             self.tracker.reset()
             self.attackEnvelope.reset()
