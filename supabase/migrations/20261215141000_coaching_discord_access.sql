@@ -1,9 +1,63 @@
+-- Base Discord access is Premium; Coaching changes only diary access.
+-- The Premium subscription mirror takes precedence over cached profile rank.
+create or replace function public.discord_premium_entitled(p_user_id uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $$
+  select exists (
+    select 1 from public.profiles p
+    left join public.subscriptions s on s.user_id = p.id
+    where p.id = p_user_id and (
+      case when s.user_id is not null then
+        s.provider in ('apple', 'lemon', 'stripe', 'gumroad') and (
+          s.entitlement_state in ('active', 'payment_issue_with_access')
+          or (s.entitlement_state = 'cancelled_but_active_until_end'
+            and s.current_period_ends_at > now())
+        )
+      else
+        p.rank::text in ('standard', 'standard_global', 'premium', 'platinum', 'black')
+      end
+    )
+  );
+$$;
+revoke all on function public.discord_premium_entitled(uuid) from public, anon, authenticated;
+grant execute on function public.discord_premium_entitled(uuid) to service_role;
+
+-- Keep the existing staff/admin exception for server administration only.
+create or replace function public.discord_may_join(p_user_id uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $$
+  select public.discord_premium_entitled(p_user_id) or exists (
+    select 1 from public.profiles p where p.id = p_user_id and p.is_admin is true
+  );
+$$;
+revoke all on function public.discord_may_join(uuid) from public, anon, authenticated;
+grant execute on function public.discord_may_join(uuid) to service_role;
+
+-- Authenticated clients can query only their own access flag.
+create or replace function public.caller_can_access_discord()
+returns boolean language sql stable security definer set search_path = ''
+as $$
+  select public.discord_may_join((select auth.uid()));
+$$;
+revoke all on function public.caller_can_access_discord() from public, anon;
+grant execute on function public.caller_can_access_discord() to authenticated, service_role;
+
+-- One batched read for the legacy kick job; an RPC error never removes users.
+create or replace function public.discord_memberships_access(p_user_ids uuid[])
+returns table(user_id uuid, allowed boolean)
+language sql stable security definer set search_path = ''
+as $$
+  select u.id, public.discord_may_join(u.id) from unnest(p_user_ids) as u(id);
+$$;
+revoke all on function public.discord_memberships_access(uuid[]) from public, anon, authenticated;
+grant execute on function public.discord_memberships_access(uuid[]) to service_role;
+
 -- Discord diary access is narrower than the coaching UI: admin preview alone
 -- is not a learner entitlement. Keep these operations off the user-facing API.
 create or replace function public.coaching_discord_learner(p_user_id uuid)
 returns boolean language sql stable security definer set search_path = ''
 as $$
-  select exists (
+  select public.discord_premium_entitled(p_user_id) and exists (
     select 1 from public.profiles p where p.id = p_user_id and (
       p.rank::text = 'coaching' or exists (
         select 1 from public.coaching_subscriptions s

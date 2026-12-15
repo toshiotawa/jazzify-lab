@@ -154,7 +154,6 @@ const Dashboard: React.FC = () => {
           {profile && (
             <DiscordCommunitySection
               isEnglishCopy={isEnglishCopy}
-              isPremiumMember={isPremiumMember}
               userId={profile.id}
               accessToken={session?.access_token}
             />

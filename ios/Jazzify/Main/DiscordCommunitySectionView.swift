@@ -6,6 +6,7 @@ struct DiscordCommunitySectionView: View {
     let locale: AppLocale
     let userId: UUID
 
+    @State private var eligibleUserId: UUID?
     @State private var membership: DiscordMembership?
     @State private var isLoading = true
     @State private var isLinking = false
@@ -15,6 +16,20 @@ struct DiscordCommunitySectionView: View {
     private var isEnglishCopy: Bool { locale == .en }
 
     var body: some View {
+        Group {
+            if eligibleUserId == userId { communityBody }
+        }
+        .task(id: userId) {
+            eligibleUserId = nil
+            membership = nil
+            let eligible = await SupabaseService.shared.fetchMyDiscordAccess()
+            guard !Task.isCancelled, eligible else { return }
+            eligibleUserId = userId
+            await reloadMembership()
+        }
+    }
+
+    private var communityBody: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Image(systemName: "bubble.left.and.bubble.right.fill")
@@ -113,7 +128,6 @@ struct DiscordCommunitySectionView: View {
             }
         }
         .animation(.spring(response: 0.45, dampingFraction: 0.85), value: toast)
-        .task { await reloadMembership() }
         .alert(
             isEnglishCopy ? "Discord error" : "Discord エラー",
             isPresented: Binding(

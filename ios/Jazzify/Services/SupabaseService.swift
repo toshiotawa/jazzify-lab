@@ -2779,6 +2779,14 @@ final class SupabaseService: Sendable {
         return rows.first
     }
 
+    func fetchMyDiscordAccess() async -> Bool {
+        do {
+            return try await client.rpc("caller_can_access_discord").execute().value
+        } catch {
+            return false
+        }
+    }
+
     func startDiscordLink(locale: AppLocale) async throws -> URL {
         let token = try await accessToken()
         let url = Config.supabaseURL

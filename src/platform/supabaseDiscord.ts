@@ -10,6 +10,12 @@ export interface DiscordMembership {
   last_checked_at: string | null;
 }
 
+export async function fetchMyDiscordAccess(): Promise<boolean> {
+  const { data, error } = await getSupabaseClient().rpc('caller_can_access_discord');
+  if (error) throw error;
+  return data === true;
+}
+
 export async function startDiscordLink(
   accessToken: string,
   locale: 'ja' | 'en',

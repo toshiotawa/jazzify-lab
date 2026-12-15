@@ -55,7 +55,7 @@ struct TopView: View {
                         dashboardNoticeCard
                         defenseGuidanceCard
                         profileCard
-                        if appState.isPremium, let userId = profile?.id {
+                        if let userId = profile?.id {
                             DiscordCommunitySectionView(locale: locale, userId: userId)
                         }
                         if !appState.isPremium {

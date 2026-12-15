@@ -24,11 +24,6 @@ export interface DiscordFetchResult {
   body: unknown;
 }
 
-export interface KickEligibilityInput {
-  rank: string | null | undefined;
-  isAdmin: boolean | null | undefined;
-}
-
 export type DiscordLinkClient = 'web' | 'ios';
 
 type DiscordOAuthStatus = 'joined' | 'error';
@@ -63,21 +58,6 @@ export function readDiscordEnv(): DiscordEnvConfig {
 
 export function resolveGuildId(locale: AppLocale, config: Pick<DiscordEnvConfig, 'guildIdJa' | 'guildIdEn'>): string {
   return locale === 'en' ? config.guildIdEn : config.guildIdJa;
-}
-
-export function isPaidRank(rank: string | null | undefined): boolean {
-  return rank !== null && rank !== undefined && rank !== 'free';
-}
-
-export function canStartDiscordLink(rank: string | null | undefined, isAdmin: boolean | null | undefined): boolean {
-  return isPaidRank(rank) || isAdmin === true;
-}
-
-export function shouldKickFromDiscord(input: KickEligibilityInput): boolean {
-  if (input.isAdmin === true) {
-    return false;
-  }
-  return !isPaidRank(input.rank);
 }
 
 export function buildDiscordAuthorizeUrl(
