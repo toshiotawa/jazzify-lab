@@ -31,6 +31,7 @@ struct CoachingRootView: View {
     @State private var pendingSlideCelebration: CoachingStepCompletedNotificationPayload?
 
     private var locale: AppLocale { appState.locale }
+    private let coachingBackground = Color(hex: "0f172a")
     private var slidesVisible: Bool {
         appState.profile?.isAdmin == true || slideAudience == "subscribers"
     }
@@ -98,7 +99,7 @@ struct CoachingRootView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .background(Color(hex: "0f172a").ignoresSafeArea())
+        .background(coachingBackground.ignoresSafeArea())
         .task {
             await bootstrapCoachingRoot()
         }
@@ -109,11 +110,18 @@ struct CoachingRootView: View {
         }
         .navigationTitle(locale == .ja ? "コーチング" : "Coaching")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(coachingBackground, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(locale == .ja ? "閉じる" : "Close") { dismiss() }
+                    .tint(Color(hex: "ddd6fe"))
             }
         }
+        // This hub always uses dark surfaces. Keep semantic colors in sync here
+        // without forcing Dark Mode on the enclosing tab/window.
+        .environment(\.colorScheme, .dark)
     }
 
     @MainActor
@@ -158,7 +166,7 @@ struct CoachingRootView: View {
                     VStack(spacing: 6) {
                         Text(item.label(locale: locale))
                             .font(.subheadline.bold())
-                            .foregroundStyle(tab == item ? Color.white : Color.white.opacity(0.45))
+                            .foregroundStyle(tab == item ? Color.white : Color(hex: "cbd5e1"))
                         Rectangle()
                             .fill(tab == item ? Color(hex: "a78bfa") : Color.clear)
                             .frame(height: 2)

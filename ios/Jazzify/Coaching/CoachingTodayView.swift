@@ -937,16 +937,28 @@ struct CoachingTodayView: View {
                     .foregroundStyle(.secondary)
                 }
                 reportPracticeTaskNames
+                let placeholder = CoachingPlanLayout.practiceNotePlaceholder(locale: locale)
                 TextField(
-                    CoachingPlanLayout.practiceNotePlaceholder(locale: locale),
+                    placeholder,
                     text: Binding(
                         get: { reportDrafts[task.id] ?? "" },
                         set: { reportDrafts[task.id] = $0 }
                     ),
+                    prompt: Text(placeholder).foregroundColor(Color(hex: "cbd5e1")),
                     axis: .vertical
                 )
                 .lineLimit(3...5)
-                .textFieldStyle(.roundedBorder)
+                .textFieldStyle(.plain)
+                .foregroundStyle(Color(hex: "f8fafc"))
+                .tint(Color(hex: "c4b5fd"))
+                .padding(.horizontal, 9)
+                .padding(.vertical, 7)
+                .background(Color(hex: "1e293b"), in: RoundedRectangle(cornerRadius: 8))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(Color(hex: "94a3b8"))
+                        .allowsHitTesting(false)
+                }
                 if let destination = diaryDestination, diaryLinkedUserId == appState.profile?.id {
                     Toggle(isOn: Binding(
                         get: { !appOnlyReports.contains(task.id) },
@@ -959,6 +971,7 @@ struct CoachingTodayView: View {
                             ? "練習メモをDiscordの#\(destination.channelName)にも投稿する（チャンネルのメンバーに公開）"
                             : "Also post this note in Discord #\(destination.channelName) (visible to channel members)")
                             .font(.caption)
+                            .foregroundStyle(Color(hex: "f1f5f9"))
                     }
                     .disabled(reportBusyId != nil || selectedDayLocked)
                     if !appOnlyReports.contains(task.id), !reportPracticeTaskLabels.isEmpty {
@@ -973,6 +986,7 @@ struct CoachingTodayView: View {
                                 ? "今日の練習課題もDiscordに送る（課題名のみ）"
                                 : "Also send today’s practice tasks to Discord (task names only)")
                                 .font(.caption)
+                                .foregroundStyle(Color(hex: "f1f5f9"))
                         }
                         .padding(.leading, 12)
                         .disabled(reportBusyId != nil || selectedDayLocked)
