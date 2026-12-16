@@ -67,7 +67,6 @@
 		19E97A760FD91CB70434417A /* EarTrainingTutorialDialogueBattleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A88FE49722A0680190C68352 /* EarTrainingTutorialDialogueBattleView.swift */; };
 		1A03E53FE0C8C7D722EC2BA5 /* TrainingMusicTheory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 107BBAD0B88E8E84331F0F80 /* TrainingMusicTheory.swift */; };
 		1A30BE7F1CDD445C7A0DCEE6 /* BalloonRushSurvivalBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B60480C0EAD760C5FCA62EE0 /* BalloonRushSurvivalBridge.swift */; };
-		1A3685F8B461FBABFE4C6D1E /* SurvivalDemoStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = C48D6B8D97E8A70D77DF8DDE /* SurvivalDemoStage.swift */; };
 		1B39077A6B069A75EE5BD2CE /* SurvivalStageIntroPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E9D1C946F296BD0EAA5F03D /* SurvivalStageIntroPlayer.swift */; };
 		1BE87BC2302AE2D914BFDDA8 /* SurvivalTutorialV4BridgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 926DBA64B90E47B558C0EE77 /* SurvivalTutorialV4BridgeTests.swift */; };
 		1C321F9EA6AF48722B8F21AC /* EarTrainingPrecisionLoop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78C9D0601CB9DA7604223D2E /* EarTrainingPrecisionLoop.swift */; };
@@ -128,7 +127,6 @@
 		313B3DBAAAABE002683E6475 /* EarTrainingAdlibEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 191FF03B025D871BFAAA0242 /* EarTrainingAdlibEngine.swift */; };
 		31AE3CF33516CCD0DC0DAB77 /* TrainingGoalArtCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96EA6552993117E3A225DD4B /* TrainingGoalArtCardView.swift */; };
 		3262891D3CD89457FD1C34A6 /* CodeRunDescentSidePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A6C1376525FFABA4EB47DC8 /* CodeRunDescentSidePanel.swift */; };
-		33C551905630108F6C25A66B /* OnboardingChordCarouselView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D4E9FF0208BC78CFAD27DE5 /* OnboardingChordCarouselView.swift */; };
 		33D3B72DF9FBB214ED48C2D2 /* BalloonRushStatusOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA0E081EAB3A69E2F8AA3F16 /* BalloonRushStatusOverlay.swift */; };
 		343EF86689A175A8BE3A6B6A /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 5FE9128F8E93AC30291509CF /* Supabase */; };
 		346E3E84E5504E2446B94069 /* TutorialScriptInterpreter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BCF2CFB04DF8268354F4DCB /* TutorialScriptInterpreter.swift */; };
@@ -330,7 +328,6 @@
 		A22058B129D06B2DD878ED33 /* EarTrainingPrecisionLoopTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4802BA74F668C1E8148A329 /* EarTrainingPrecisionLoopTests.swift */; };
 		A24D7BB35EAF4288B8DE4B4A /* SurvivalCompositePhraseDamage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9140CD76A930EFAA3062EE0D /* SurvivalCompositePhraseDamage.swift */; };
 		A2B8F955DBF8C3A314F178BC /* ear-training-osmd-timing-adjustment-v1.script.json in Resources */ = {isa = PBXBuildFile; fileRef = CA4891DB516CEFBCBBDF5389 /* ear-training-osmd-timing-adjustment-v1.script.json */; };
-		A31A680B220A18EF67891B14 /* OnboardingScript.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A3E89ACA87E4B99E62F5687 /* OnboardingScript.swift */; };
 		A325EBB3E3BAE302E32DF580 /* FingerBassYR 20190930.sf2 in Resources */ = {isa = PBXBuildFile; fileRef = AF26C825E4FC0AC4F28E4366 /* FingerBassYR 20190930.sf2 */; };
 		A4310767E5C4471375C5F9C7 /* JazzifyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9FCAFC5B4E5655340C7965F /* JazzifyApp.swift */; };
 		A5A401EFCEE4B5DDC5E818E1 /* BalloonRushTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3D53409FCF89A8E08A4174C /* BalloonRushTypes.swift */; };
@@ -374,7 +371,6 @@
 		B32467ABF115CA695A1275A9 /* EarTrainingPhrasePairAdlibGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E801584AE49548B05A46466 /* EarTrainingPhrasePairAdlibGameView.swift */; };
 		B3B7F00C2BE2665277EE54BC /* SurvivalStageDefinition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9598C9898C52B457C3447906 /* SurvivalStageDefinition.swift */; };
 		B4ACD88DC64452E2F185B60C /* OnboardingBgmController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9485CAD92DBC2153C8F905C /* OnboardingBgmController.swift */; };
-		B4BF64D96D9361CC3886EF05 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26B5269762B1F39DDA15980 /* OnboardingView.swift */; };
 		B60718293A4B5C6D7E8F902 /* VoiceSpeakerBleedControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = B60718293A4B5C6D7E8F901 /* VoiceSpeakerBleedControl.swift */; };
 		B60718293A4B5C6D7E8F904 /* VoiceSpeakerBleedControlTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B60718293A4B5C6D7E8F903 /* VoiceSpeakerBleedControlTests.swift */; };
 		B6183C3E899D26BADB1545AD /* TrainingActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADE8AAFE28EC8A60314619CE /* TrainingActivity.swift */; };
@@ -541,7 +537,6 @@
 		FC63B0AAE8812BA34265A56B /* PianoKeyboardDisplayRangeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1F0878B82656E43D73E126 /* PianoKeyboardDisplayRangeTests.swift */; };
 		FD527CCCF3BCCD9A461529D8 /* EarTrainingTutorialStageBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F39571660006C71FEFC9F21A /* EarTrainingTutorialStageBuilder.swift */; };
 		FDA113D0CB1FB6F0600676CE /* BalloonRushGameLoop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 713874BF16B04572CFB46CC5 /* BalloonRushGameLoop.swift */; };
-		FF2FC6EDE5AE062E3FD6447D /* OnboardingPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FCEE957CC365E4D451A6CF8 /* OnboardingPreferences.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -740,7 +735,6 @@
 		5ECE76FBCD48F4FD05191971 /* EarTrainingChordQuizGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingChordQuizGameView.swift; sourceTree = "<group>"; };
 		5EF6D7AB70876B273E142748 /* SurvivalTutorialV3Scenario.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalTutorialV3Scenario.swift; sourceTree = "<group>"; };
 		5F3FEA4B801BA2C1FA8F69D5 /* TrainingKeyboardRange.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingKeyboardRange.swift; sourceTree = "<group>"; };
-		5FCEE957CC365E4D451A6CF8 /* OnboardingPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingPreferences.swift; sourceTree = "<group>"; };
 		5FD85EA9BD71C12C4E5EE8DD /* TrainingGoalProgressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingGoalProgressTests.swift; sourceTree = "<group>"; };
 		608172A6A4F4ADE6E8FD61C9 /* DefenseDescentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefenseDescentView.swift; sourceTree = "<group>"; };
 		60B770FC716C515437C1D91A /* CodeRunMapTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeRunMapTheme.swift; sourceTree = "<group>"; };
@@ -793,14 +787,12 @@
 		78C9D0601CB9DA7604223D2E /* EarTrainingPrecisionLoop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingPrecisionLoop.swift; sourceTree = "<group>"; };
 		79258F48911DD4B40B70A71A /* BalloonRushPlayLoopFacade.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BalloonRushPlayLoopFacade.swift; sourceTree = "<group>"; };
 		795B57E03FD4DB34A9606AC6 /* AnnouncementRichContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnouncementRichContent.swift; sourceTree = "<group>"; };
-		7A3E89ACA87E4B99E62F5687 /* OnboardingScript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingScript.swift; sourceTree = "<group>"; };
 		7B538D5014906D7BF75F2B41 /* SignupMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignupMetadata.swift; sourceTree = "<group>"; };
 		7BA990ADCDF7446E130A4DF0 /* SurvivalTutorialV3DemoPlayScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalTutorialV3DemoPlayScene.swift; sourceTree = "<group>"; };
 		7CCF670303A7790DA522DD30 /* EarTrainingBattleController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingBattleController.swift; sourceTree = "<group>"; };
 		7CDF1A0204DB78318DE978C0 /* SurvivalGameState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalGameState.swift; sourceTree = "<group>"; };
 		7D24B6DBA0D609ACCAEFB526 /* DefenseDescentLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefenseDescentLayout.swift; sourceTree = "<group>"; };
 		7D29883360738D5591763EF0 /* EarTrainingTutorialScriptService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingTutorialScriptService.swift; sourceTree = "<group>"; };
-		7D4E9FF0208BC78CFAD27DE5 /* OnboardingChordCarouselView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingChordCarouselView.swift; sourceTree = "<group>"; };
 		7E3E6A8480E757AE462E8D01 /* LessonLocalizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonLocalizationTests.swift; sourceTree = "<group>"; };
 		7EACD167A81EDA542E86E8E5 /* SurvivalTutorialV3DrumLoopPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalTutorialV3DrumLoopPlayer.swift; sourceTree = "<group>"; };
 		7EBB7621CB3C6536A49F3909 /* EarTrainingChordOsmdParrySpan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingChordOsmdParrySpan.swift; sourceTree = "<group>"; };
@@ -886,7 +878,6 @@
 		9FCFF1BA9E9B2B7C1843B0C6 /* EarTrainingChordVoicingBattleController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingChordVoicingBattleController.swift; sourceTree = "<group>"; };
 		A02510198ADCA5F301E53346 /* DefensePlayerPose.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefensePlayerPose.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B5D /* DashboardNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardNotice.swift; sourceTree = "<group>"; };
-		A26B5269762B1F39DDA15980 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		A2B3C4D5E6F708192A3B4C5D /* PitchPleaseSampleSocket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PitchPleaseSampleSocket.swift; sourceTree = "<group>"; };
 		A2F6F94B04EBCE40147CE417 /* opensheetmusicdisplay.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = opensheetmusicdisplay.min.js; sourceTree = "<group>"; };
 		A3AA0BE2D14F8D4B204A3F9B /* QAHarnessRootView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QAHarnessRootView.swift; sourceTree = "<group>"; };
@@ -970,7 +961,6 @@
 		C2BF6C494A016B05F05097EC /* NoteInputManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteInputManager.swift; sourceTree = "<group>"; };
 		C2D3E4F5A60718293A4B5C6D /* DefenseVoicingKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefenseVoicingKeys.swift; sourceTree = "<group>"; };
 		C3A91E7B4D2F6801A5E9B4C7 /* ExpectedPitchCandidates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpectedPitchCandidates.swift; sourceTree = "<group>"; };
-		C48D6B8D97E8A70D77DF8DDE /* SurvivalDemoStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalDemoStage.swift; sourceTree = "<group>"; };
 		C4B5A69788695A4B3C2D1E0 /* EarTrainingOsmdCombatStatsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingOsmdCombatStatsTests.swift; sourceTree = "<group>"; };
 		C4E81A6F9B2D5073E8C1A4D5 /* PitchPleaseVoiceEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PitchPleaseVoiceEngine.swift; sourceTree = "<group>"; };
 		C50445B5EB476F1C7271F494 /* EarTrainingChordOsmdTimingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingChordOsmdTimingTests.swift; sourceTree = "<group>"; };
@@ -1152,7 +1142,6 @@
 			children = (
 				0043E2CB3BFFBDF67BBB17F2 /* SurvivalCharacterProfile.swift */,
 				99AEB4E092CE48D654E90DEB /* SurvivalChordResolver.swift */,
-				C48D6B8D97E8A70D77DF8DDE /* SurvivalDemoStage.swift */,
 				7CDF1A0204DB78318DE978C0 /* SurvivalGameState.swift */,
 				22BD2D3BC73DAEB9E0A13AFE /* SurvivalLessonRandomChords.swift */,
 				C2BE427876E501A0BE49FD5D /* SurvivalQuestionTypes.swift */,
@@ -1991,16 +1980,12 @@
 				D9485CAD92DBC2153C8F905C /* OnboardingBgmController.swift */,
 				5765329A2A3A975DF4607783 /* OnboardingBootstrap.swift */,
 				B2C6C40AC8031AE43C504E98 /* OnboardingCharacterDialogView.swift */,
-				7D4E9FF0208BC78CFAD27DE5 /* OnboardingChordCarouselView.swift */,
 				D66399908DD8041414D9EA9C /* OnboardingChords.swift */,
 				E602162EA3A9F9A8E9EDA852 /* OnboardingCtaView.swift */,
 				DF31C081985352B1BF99F1F6 /* OnboardingDeviceConnectedBannerView.swift */,
 				5B1E725373981D74C37B0D30 /* OnboardingNarrationCaptionView.swift */,
 				15C70EB3C9F69AADB16A1693 /* OnboardingPillarCardView.swift */,
-				5FCEE957CC365E4D451A6CF8 /* OnboardingPreferences.swift */,
-				7A3E89ACA87E4B99E62F5687 /* OnboardingScript.swift */,
 				99BF392160E8497C9C1569D4 /* OnboardingSkipButton.swift */,
-				A26B5269762B1F39DDA15980 /* OnboardingView.swift */,
 			);
 			path = Onboarding;
 			sourceTree = "<group>";
@@ -2804,16 +2789,12 @@
 				B4ACD88DC64452E2F185B60C /* OnboardingBgmController.swift in Sources */,
 				2BF822C5DDCE3051A995D6D8 /* OnboardingBootstrap.swift in Sources */,
 				0872C747D454A83D28691FC0 /* OnboardingCharacterDialogView.swift in Sources */,
-				33C551905630108F6C25A66B /* OnboardingChordCarouselView.swift in Sources */,
 				4E1BDB8D3CEE6F9C44F73B95 /* OnboardingChords.swift in Sources */,
 				3048BEDE268B643B0FCED058 /* OnboardingCtaView.swift in Sources */,
 				154DD6D3256FECFF2A860A18 /* OnboardingDeviceConnectedBannerView.swift in Sources */,
 				14241C0D8895B74B08685B49 /* OnboardingNarrationCaptionView.swift in Sources */,
 				975C8D069478203BDAC17C84 /* OnboardingPillarCardView.swift in Sources */,
-				FF2FC6EDE5AE062E3FD6447D /* OnboardingPreferences.swift in Sources */,
-				A31A680B220A18EF67891B14 /* OnboardingScript.swift in Sources */,
 				9409DCDF38D2A6C5BF971636 /* OnboardingSkipButton.swift in Sources */,
-				B4BF64D96D9361CC3886EF05 /* OnboardingView.swift in Sources */,
 				526A15ED93FC35AA024F047E /* OrientationManager.swift in Sources */,
 				E76A67DFF4A3B10B18F76DCB /* OsmdScorePdfExporter.swift in Sources */,
 				03724194B6C8D5BB89CC901D /* PaymentIssueBannerView.swift in Sources */,
@@ -2889,7 +2870,6 @@
 				145A46C86878AA45409463BB /* SurvivalCodeRunNativeEngine.swift in Sources */,
 				A24D7BB35EAF4288B8DE4B4A /* SurvivalCompositePhraseDamage.swift in Sources */,
 				52DA4D9DA839A077E256239C /* SurvivalCompositePhraseEngine.swift in Sources */,
-				1A3685F8B461FBABFE4C6D1E /* SurvivalDemoStage.swift in Sources */,
 				C486A818677755413CF73152 /* SurvivalDescentLayout.swift in Sources */,
 				A5CC91823BDC89DD52B2BB6A /* SurvivalDescentSidePanel.swift in Sources */,
 				AD6F15149CCDCAF9944C414B /* SurvivalDescentTheme.swift in Sources */,

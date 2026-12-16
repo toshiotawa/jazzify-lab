@@ -38,7 +38,6 @@ struct JazzifyApp: App {
 struct RootView: View {
     @EnvironmentObject var appState: AppState
     @Environment(\.scenePhase) private var scenePhase
-    @State private var onboardingLaunch: OnboardingLaunchRequest?
     /// ObservableObject 経由の `$appState.appUpdateNotice` だと、課金更新などの再描画で sheet が落ちることがあるためローカルにミラーする
     @State private var presentedAppUpdateNotice: AppUpdateNotice?
 
@@ -48,9 +47,7 @@ struct RootView: View {
             case .loading:
                 LaunchScreenView()
             case .unauthenticated:
-                LoginView(onOnboardingRequested: {
-                    onboardingLaunch = OnboardingLaunchRequest()
-                })
+                LoginView()
             case .profileSetupRequired(_, let email):
                 ProfileSetupView(email: email)
             case .authenticated:
@@ -74,14 +71,6 @@ struct RootView: View {
                     appState.dismissAppUpdateNotice()
                 }
             )
-            .onAppear {
-                ScreenRotationApplier.shared.applyCurrentPreference()
-            }
-        }
-        .fullScreenCover(item: $onboardingLaunch) { _ in
-            OnboardingView(locale: appState.locale, onClose: {
-                onboardingLaunch = nil
-            })
             .onAppear {
                 ScreenRotationApplier.shared.applyCurrentPreference()
             }
@@ -117,10 +106,6 @@ struct RootView: View {
         UITabBar.appearance().standardAppearance = appearance
         UITabBar.appearance().scrollEdgeAppearance = appearance
     }
-}
-
-private struct OnboardingLaunchRequest: Identifiable {
-    let id = UUID()
 }
 
 struct LaunchScreenView: View {

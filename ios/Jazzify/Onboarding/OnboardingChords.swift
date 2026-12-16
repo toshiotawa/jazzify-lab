@@ -23,38 +23,6 @@ enum OnboardingChords {
         ),
     ]
 
-    static let progressionChords: [SurvivalResolvedChord] = entries.enumerated().map { index, entry in
-        SurvivalResolvedChord.fromProgressionEntry(entry, index: index)
-    }
-
-    static let dm7Voicing = progressionChords[0]
-    static let g7Voicing = progressionChords[1]
-    static let cm7Voicing = progressionChords[2]
-
-    static let sceneThreeDm7Voicing = makeSceneThreeChord(
-        index: 0,
-        name: "Dm7",
-        voicing: [60, 65],
-        voicingNames: ["C4", "F4"]
-    )
-    static let sceneThreeG7Voicing = makeSceneThreeChord(
-        index: 1,
-        name: "G7",
-        voicing: [59, 65],
-        voicingNames: ["B3", "F4"]
-    )
-    static let sceneThreeCm7Voicing = makeSceneThreeChord(
-        index: 2,
-        name: "CM7",
-        voicing: [59, 64],
-        voicingNames: ["B3", "E4"]
-    )
-    static let sceneThreeProgressionChords: [SurvivalResolvedChord] = [
-        sceneThreeDm7Voicing,
-        sceneThreeG7Voicing,
-        sceneThreeCm7Voicing,
-    ]
-
     static let stageDefinition: SurvivalStageDefinition = {
         let base = SurvivalStageCatalog.stage(byNumber: 1) ?? fallbackBase
         return SurvivalStageDefinition(
@@ -119,19 +87,4 @@ enum OnboardingChords {
         compositePhraseKeyFifths: nil,
         compositePhraseBgmUrl: nil
     )
-
-    private static func makeSceneThreeChord(
-        index: Int,
-        name: String,
-        voicing: [Int],
-        voicingNames: [String]
-    ) -> SurvivalResolvedChord {
-        SurvivalResolvedChord.fromExplicitTutorialVoicing(
-            id: "onboarding-scene3:\(index):\(name)",
-            name: name,
-            voicing: voicing,
-            voicingNames: voicingNames,
-            keyFifths: 0
-        )
-    }
 }

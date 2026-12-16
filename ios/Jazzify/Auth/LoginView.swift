@@ -3,7 +3,6 @@ import UIKit
 
 struct LoginView: View {
     @EnvironmentObject var appState: AppState
-    var onOnboardingRequested: () -> Void = {}
 
     @StateObject private var midiManager = MIDIManager.shared
     @State private var email = ""
@@ -13,7 +12,6 @@ struct LoginView: View {
     @State private var errorMessage: String?
     @State private var showOTPVerify = false
     @State private var authMode: AuthMode = .login
-    @State private var didRequestAutomaticOnboarding = false
 
     private var locale: AppLocale { appState.locale }
 
@@ -68,8 +66,6 @@ struct LoginView: View {
 
                         midiKeyboardBuyingGuideLink
 
-                        demoButtons
-
                         Spacer()
                     }
                     .padding(.horizontal, 24)
@@ -77,13 +73,6 @@ struct LoginView: View {
             }
             .navigationDestination(isPresented: $showOTPVerify) {
                 OTPVerifyView(email: normalizedEmail)
-            }
-            .onAppear {
-                guard !didRequestAutomaticOnboarding else { return }
-                didRequestAutomaticOnboarding = true
-                if OnboardingPreferences.shouldShowAutomatically() {
-                    onOnboardingRequested()
-                }
             }
         }
     }
@@ -333,29 +322,6 @@ struct LoginView: View {
         .padding(16)
         .background(Color(hex: "1e293b"))
         .cornerRadius(12)
-    }
-
-    // MARK: - Demo
-
-    private var demoButtons: some View {
-        VStack(spacing: 12) {
-            Text(locale == .ja ? "アカウントなしで体験" : "Try without an account")
-                .font(.subheadline)
-                .foregroundStyle(.gray)
-
-            Button {
-                onOnboardingRequested()
-            } label: {
-                Label(
-                    locale == .ja ? "最初のクエストに進む" : "Go to your first quest",
-                    systemImage: "play.circle.fill"
-                )
-                .frame(maxWidth: .infinity)
-                .frame(height: 44)
-            }
-            .buttonStyle(.bordered)
-            .tint(.purple)
-        }
     }
 
     // MARK: - Logic
