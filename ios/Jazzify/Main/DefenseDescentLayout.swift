@@ -235,10 +235,16 @@ enum DefenseDescentAccess {
         clearedNodeIds: Set<UUID>,
         isPremium: Bool
     ) -> Bool {
-        if clearedNodeIds.contains(nodeId) { return true }
+        // Check block premium gate before allowing cleared-node replay.
         for blockLayout in blockLayouts {
             guard let nodeIndex = blockLayout.nodes.firstIndex(where: { $0.nodeId == nodeId }) else {
                 continue
+            }
+            if !isPremium && blockLayout.blockIndex >= 1 {
+                return false
+            }
+            if clearedNodeIds.contains(nodeId) {
+                return true
             }
             guard isBlockUnlocked(
                 blockIndex: blockLayout.blockIndex,
@@ -283,6 +289,7 @@ enum DefenseDescentAccess {
         clearedNodeIds: Set<UUID>,
         isPremium: Bool
     ) -> UUID? {
+        var lastUnlockedNodeId: UUID?
         for blockLayout in blockLayouts {
             guard isBlockUnlocked(
                 blockIndex: blockLayout.blockIndex,
@@ -290,6 +297,9 @@ enum DefenseDescentAccess {
                 clearedNodeIds: clearedNodeIds,
                 isPremium: isPremium
             ) else { continue }
+            if let tailNodeId = blockLayout.nodes.last?.nodeId {
+                lastUnlockedNodeId = tailNodeId
+            }
             for node in blockLayout.nodes where
                 PlayMapProgression.isProgressionGate(node.node)
                 && !clearedNodeIds.contains(node.nodeId)
@@ -297,7 +307,7 @@ enum DefenseDescentAccess {
                 return node.nodeId
             }
         }
-        return blockLayouts.last?.nodes.last?.nodeId
+        return lastUnlockedNodeId
     }
 
     static func accessibleBlockIndex(
@@ -310,7 +320,7 @@ enum DefenseDescentAccess {
             clearedNodeIds: clearedNodeIds,
             isPremium: isPremium
         ) else {
-            return max(0, blockLayouts.count - 1)
+            return 0
         }
         guard let blockIndex = blockLayouts.firstIndex(where: { block in
             block.nodes.contains(where: { $0.nodeId == frontier })
@@ -319,7 +329,16 @@ enum DefenseDescentAccess {
         let blockCleared = !block.nodes.isEmpty
             && block.nodes.allSatisfy { clearedNodeIds.contains($0.nodeId) }
         if blockCleared {
-            return min(blockIndex + 1, blockLayouts.count - 1)
+            let nextIndex = blockIndex + 1
+            if nextIndex < blockLayouts.count,
+               isBlockUnlocked(
+                   blockIndex: nextIndex,
+                   blockLayouts: blockLayouts,
+                   clearedNodeIds: clearedNodeIds,
+                   isPremium: isPremium
+               ) {
+                return nextIndex
+            }
         }
         return blockIndex
     }

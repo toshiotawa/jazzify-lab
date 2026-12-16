@@ -35,7 +35,7 @@ import { useGeoStore } from '@/stores/geoStore';
 import type { ClearConditions, LessonContext } from '@/types';
 import { getAppRouteSearchParams } from '@/utils/appPaths';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
-import { isPremiumTier } from '@/utils/membership';
+import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 import { getWindow } from '@/platform';
 import { recordAssignmentStartFireAndForget } from '@/utils/analytics/assignmentStarts';
 import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
@@ -69,7 +69,7 @@ const TrainingMain: React.FC = () => {
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
-  const isPremium = isPremiumTier(profile?.rank);
+  const { isPremiumMember: isPremium } = useBillingAwareMembership(isEnglish ? 'en' : 'ja');
   const timezone = resolveUserTimezone(profile);
 
   const params = useMemo(() => getAppRouteSearchParams(getWindow().location), []);
@@ -311,13 +311,17 @@ const TrainingMain: React.FC = () => {
   }, [lessonTraining, lessonContext, profile?.id, isCoachingContext]);
 
   const handleSelectTraining = useCallback((trainingId: string, practiceMode: boolean) => {
+    if (isTrainingLocked(trainingId)) {
+      setShowPaywall(true);
+      return;
+    }
     const training = findTraining(trainingId);
     if (!training) return;
     lessonClearedRef.current = false;
     setResumeTrainingId(trainingId);
     setSession({ training, practiceMode });
     setScreen('game');
-  }, [findTraining]);
+  }, [findTraining, isTrainingLocked]);
 
   const handlePracticeModeRestartFromSettings = useCallback((nextPracticeMode: boolean) => {
     setSession((prev) => {

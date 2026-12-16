@@ -142,6 +142,21 @@ describe('isPlayDescentNodeUnlocked', () => {
     const cleared = new Set<string>(['s1']);
     expect(isPlayDescentNodeUnlocked('s1', layout.blocks, cleared, true)).toBe(true);
   });
+
+  it('locks cleared nodes in block index >= 1 for free users', () => {
+    const nodes = [
+      makeNode('a1', blockA.id, 0, 'stage'),
+      makeNode('b1', blockB.id, 0, 'stage'),
+    ];
+    const layout = buildPlayDescentLayout([blockA, blockB], nodes, 'basic');
+    const cleared = new Set<string>(['a1', 'b1']);
+    expect(isPlayDescentNodeUnlocked('a1', layout.blocks, cleared, false)).toBe(true);
+    expect(isPlayDescentNodeUnlocked('b1', layout.blocks, cleared, false)).toBe(false);
+    expect(isPlayDescentNodeUnlocked('b1', layout.blocks, cleared, true)).toBe(true);
+    const unlockedFree = getUnlockedPlayNodeIds(layout.blocks, cleared, false);
+    expect(unlockedFree.has('a1')).toBe(true);
+    expect(unlockedFree.has('b1')).toBe(false);
+  });
 });
 
 describe('getUnlockedPlayNodeIds', () => {
@@ -169,6 +184,20 @@ describe('frontier helpers', () => {
     const cleared = new Set<string>(['a1']);
     expect(findFrontierNodeId(layout.blocks, cleared, true)).toBe('a2');
     expect(getAccessiblePlayBlockIndex(layout.blocks, cleared, true)).toBe(0);
+  });
+
+  it('keeps frontier and accessible block on floor 1 when free user cleared floor 1', () => {
+    const nodes = [
+      makeNode('a1', blockA.id, 0),
+      makeNode('a2', blockA.id, 1),
+      makeNode('b1', blockB.id, 0),
+    ];
+    const layout = buildPlayDescentLayout([blockA, blockB], nodes, 'basic');
+    const cleared = new Set<string>(['a1', 'a2', 'b1']);
+    expect(findFrontierNodeId(layout.blocks, cleared, false)).toBe('a2');
+    expect(getAccessiblePlayBlockIndex(layout.blocks, cleared, false)).toBe(0);
+    expect(findFrontierNodeId(layout.blocks, cleared, true)).toBe('b1');
+    expect(getAccessiblePlayBlockIndex(layout.blocks, cleared, true)).toBe(1);
   });
 });
 
