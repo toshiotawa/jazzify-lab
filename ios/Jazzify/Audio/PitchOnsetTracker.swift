@@ -1156,8 +1156,11 @@ enum PitchOnsetSensitivity {
 
     static let maxMonoLevel = 12
 
+    /// UI 1..5 -> 旧10段階レベル 2/4/6/8/12（Web の UI5_TO_MONO_LEVEL と同一）。
+    static let ui5ToMonoLevel: [Double] = [2, 4, 6, 8, 12]
+
     static func monoLevel(forUI ui: Int) -> Double {
-        Double(max(1, min(5, ui)) * 2)
+        ui5ToMonoLevel[max(1, min(5, ui)) - 1]
     }
 
     static func scaleConfig(
@@ -1166,7 +1169,7 @@ enum PitchOnsetSensitivity {
         let level: Double
         switch scale {
         case .ui5:
-            // UI 1..5 -> 旧10段階レベル 2/4/6/8/10（Web の monoLevelForUiSensitivity と同一）。
+            // UI 1..5 -> 旧10段階レベル 2/4/6/8/12（Web の monoLevelForUiSensitivity と同一）。
             level = monoLevel(forUI: sensitivity)
         case .mono10:
             // 旧10段階 + 高感度拡張 11/12（Web の MONO_SENSITIVITY_MAX と同一）。

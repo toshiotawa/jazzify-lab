@@ -97,9 +97,11 @@ export const normalizeOnsetSensitivity = (value: number, scale: PitchSensitivity
   return Math.max(1, Math.min(scale === 'mono10' ? MONO_SENSITIVITY_MAX : 5, safe));
 };
 
-/** UI 1..5 -> 旧10段階レベル 2/4/6/8/10。保存値(1..5)は変えず、ここだけで対応づける。 */
+/** UI 1..5 -> 旧10段階レベル 2/4/6/8/12。保存値(1..5)は変えず、ここだけで対応づける。 */
+const UI5_TO_MONO_LEVEL = [2, 4, 6, 8, 12] as const;
+
 export const monoLevelForUiSensitivity = (ui: number): number =>
-  normalizeOnsetSensitivity(ui, 'ui5') * 2;
+  UI5_TO_MONO_LEVEL[normalizeOnsetSensitivity(ui, 'ui5') - 1];
 
 const calibratedOnsetLevel = (
   sensitivity: number,

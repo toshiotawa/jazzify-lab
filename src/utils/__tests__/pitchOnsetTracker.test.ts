@@ -82,15 +82,15 @@ describe('PitchOnsetTracker', () => {
     expect(events).toContainEqual({ type: 'noteOff', note: 60, frameIndex: 3 });
   });
 
-  it('scales sensitivity thresholds (UI 1..5 = 旧10段階 2/4/6/8/10)', () => {
-    const confidence = [0.6125, 0.5375, 0.47, 0.41, 0.28];
+  it('scales sensitivity thresholds (UI 1..5 = 旧10段階 2/4/6/8/12)', () => {
+    const confidence = [0.6125, 0.5375, 0.47, 0.41, 0.24];
     for (const [index, value] of confidence.entries()) {
       expect(scaleOnsetConfigForSensitivity(index + 1).minConfidence).toBeCloseTo(value, 5);
-      expect(monoLevelForUiSensitivity(index + 1)).toBe((index + 1) * 2);
+      expect(monoLevelForUiSensitivity(index + 1)).toBe([2, 4, 6, 8, 12][index]);
     }
     expect(scaleOnsetConfigForSensitivity(1).onsetLevelDb).toBeGreaterThan(scaleOnsetConfigForSensitivity(5).onsetLevelDb);
     expect(monoLevelForUiSensitivity(0)).toBe(2);
-    expect(monoLevelForUiSensitivity(9)).toBe(10);
+    expect(monoLevelForUiSensitivity(9)).toBe(12);
     expect(monoLevelForUiSensitivity(Number.NaN)).toBe(6);
   });
 
@@ -103,7 +103,7 @@ describe('PitchOnsetTracker', () => {
       expect(config.onsetLevelDb).toBeCloseTo(-35 + (4 - index) * 1.7, 5);
       expect(config.releaseLevelDb).toBeCloseTo(config.onsetLevelDb - 10, 5);
     }
-    for (const [index, level] of [2, 4, 6, 8, 10].entries()) {
+    for (const [index, level] of [2, 4, 6, 8, 12].entries()) {
       const ui = scaleOnsetConfigForSensitivity(index + 1);
       expect(ui.onsetLevelDb).toBeCloseTo(-35 + (5 - level) * 1.7, 5);
       expect(ui).toEqual(mono(level));

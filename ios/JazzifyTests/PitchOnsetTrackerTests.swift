@@ -128,18 +128,18 @@ final class PitchOnsetTrackerTests: XCTestCase {
     }
 
     func testScalesMinConfidenceWithSensitivity() {
-        // UI 1..5 = 旧10段階レベル 2/4/6/8/10
-        let expected = [0.6125, 0.5375, 0.47, 0.41, 0.28]
+        // UI 1..5 = 旧10段階レベル 2/4/6/8/12
+        let expected = [0.6125, 0.5375, 0.47, 0.41, 0.24]
         for (index, value) in expected.enumerated() {
             let config = PitchOnsetSensitivity.scaleConfig(sensitivity: index + 1)
             XCTAssertEqual(config.minConfidence, value, accuracy: 0.0001)
-            XCTAssertEqual(PitchOnsetSensitivity.monoLevel(forUI: index + 1), Double((index + 1) * 2))
+            XCTAssertEqual(PitchOnsetSensitivity.monoLevel(forUI: index + 1), [2.0, 4, 6, 8, 12][index])
         }
         XCTAssertGreaterThan(
             PitchOnsetSensitivity.scaleConfig(sensitivity: 1).onsetLevelDb,
             PitchOnsetSensitivity.scaleConfig(sensitivity: 5).onsetLevelDb)
         XCTAssertEqual(PitchOnsetSensitivity.monoLevel(forUI: 0), 2)
-        XCTAssertEqual(PitchOnsetSensitivity.monoLevel(forUI: 9), 10)
+        XCTAssertEqual(PitchOnsetSensitivity.monoLevel(forUI: 9), 12)
     }
 
     func testMonoSensitivityHasTenDistinctLevelsAndKeepsFiveUIValues() {
@@ -150,7 +150,7 @@ final class PitchOnsetTrackerTests: XCTestCase {
             XCTAssertEqual(config.onsetLevelDb, -35 + Double(4 - index) * 1.7, accuracy: 0.00001)
             XCTAssertEqual(config.releaseLevelDb, config.onsetLevelDb - 10, accuracy: 0.00001)
         }
-        for (index, level) in [2, 4, 6, 8, 10].enumerated() {
+        for (index, level) in [2, 4, 6, 8, 12].enumerated() {
             let ui = PitchOnsetSensitivity.scaleConfig(sensitivity: index + 1)
             XCTAssertEqual(ui.onsetLevelDb, -35 + (5 - Double(level)) * 1.7, accuracy: 0.00001)
             XCTAssertEqual(ui, PitchOnsetSensitivity.scaleConfig(sensitivity: level, scale: .mono10))
