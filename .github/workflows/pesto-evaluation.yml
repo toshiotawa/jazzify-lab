@@ -99,6 +99,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: f92333ab3feb120a6c123c8c602b428b36fdd9fb
+          path: .cache/pesto-onset-historical
+          sparse-checkout: src/utils/pitchInput/pitchOnsetTracker.ts
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: bad3bfeecccddc6c6357dea5b8fe341f6ebf67b3
           path: .cache/pesto-onset-reference
           sparse-checkout: src/utils/pitchInput/pitchOnsetTracker.ts
           sparse-checkout-cone-mode: false
@@ -121,6 +127,7 @@ jobs:
       - name: Replay identical raw model outputs through baseline and corrected trackers
         env:
           PESTO_REFERENCE_TRACKER: .cache/pesto-onset-reference/src/utils/pitchInput/pitchOnsetTracker.ts
+          PESTO_HISTORICAL_TRACKER: .cache/pesto-onset-historical/src/utils/pitchInput/pitchOnsetTracker.ts
         run: |
           for shift in 0 12 24; do
             node scripts/pesto/evaluate-onset-drift.mjs "$RUNNER_TEMP/pesto-recordings/manifest.json" "$RUNNER_TEMP/pesto-onset-drift-$shift.json" "$shift"
