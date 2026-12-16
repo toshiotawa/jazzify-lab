@@ -1,14 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { monoFixtures, rate } from './fixtures.mjs';
-import { checkMono, score } from './score.mjs';
+import { monoFixtures, rate, stressFixtures, supplementalFixtures } from './fixtures.mjs';
+import { checkMono, checkSensitivity, score } from './score.mjs';
+import { selectSensitivity } from './sensitivity.mjs';
 
 const input = monoFixtures().next().value;
 const on = (note, sample, onset = sample) => ({ type: 'noteOn', note, sample, onset });
 
 test('each phrase has 16 non-overlapping 160 BPM sixteenths and exactly two separate pairs', () => {
   let count = 0;
-  for (const fixture of monoFixtures()) {
+  function* cases() {
+    yield* monoFixtures();
+    yield* supplementalFixtures();
+    yield* stressFixtures();
+  }
+  for (const fixture of cases()) {
     if (fixture.kind !== 'phrase') continue;
     count++;
     const { expected, repeats } = fixture;
@@ -21,7 +27,7 @@ test('each phrase has 16 non-overlapping 160 BPM sixteenths and exactly two sepa
       assert.equal(note.midi === expected[i - 1]?.midi, repeats.includes(i));
     }
   }
-  assert.equal(count, 30);
+  assert.equal(count, 30 + 12 + 24);
 });
 
 test('one notification per hit, octave equivalence, no credit from backdating or a wrong pitch class', () => {
@@ -54,4 +60,35 @@ test('all silence events are extras and chord scoring is octave-sensitive', () =
   assert.equal(score({ kind: 'control', expected: [], repeats: [] }, [on(64, 0)]).extra, 1);
   const first = input.expected[0];
   assert.equal(score({ ...input, kind: 'chord' }, [on(first.midi + 12, first.start)]).correct, 0);
+});
+
+test('only reconstruct missing ten-step thresholds on the baseline, never clamp them to UI 5', () => {
+  for (const [level, equivalent] of [[5, 3], [7, null], [8, 5], [9, null], [10, null]]) {
+    assert.deepEqual(selectSensitivity({ level: String(level), before: true }), {
+      level, scale: 'mono10', input: equivalent ?? level, inputScale: equivalent ? 'ui5' : 'mono10',
+      reconstructed: equivalent === null,
+    });
+    assert.deepEqual(selectSensitivity({ level: String(level) }), {
+      level, scale: 'mono10', input: level, inputScale: 'mono10', reconstructed: false,
+    });
+  }
+  assert.equal(selectSensitivity({ 'ui-level': '4' }).inputScale, 'ui5');
+  assert.equal(selectSensitivity({ level: '12' }).level, 12);
+  for (const options of [{ level: '0' }, { level: '13' }, { level: '7.5' }, { 'ui-level': '6' },
+    { level: '7', 'ui-level': '4' }]) assert.throws(() => selectSensitivity(options));
+});
+
+test('a sensitivity run must beat both FP ceilings on each recording and preserve quiet keys and pairs', () => {
+  const row = { ...input, pcmSha256: 'same', correct: 16, pairs: 2, extra: 0 };
+  const other = { ...row, id: 'second', extra: 3 };
+  const before = [row, other];
+  const level5 = [{ ...row, extra: 2 }, { ...other, extra: 0 }];
+  assert.equal(checkSensitivity([{ ...row, extra: 1 }, { ...other, extra: 1 }], before, level5).length, 2);
+  assert.deepEqual(checkSensitivity([row, { ...other, extra: 0 }], before, level5), []);
+  assert.throws(() => checkSensitivity([row], [row], [{ ...row, pcmSha256: 'changed' }]));
+  assert.equal(checkSensitivity([{ ...row, correct: 15, pairs: 1 }], [row], [row]).length, 1);
+  for (const kind of ['probe', 'spaced']) {
+    const hit = { ...row, kind, correct: 1, pairs: 0 };
+    assert.equal(checkSensitivity([{ ...hit, correct: 0 }], [hit], [hit]).length, 1);
+  }
 });

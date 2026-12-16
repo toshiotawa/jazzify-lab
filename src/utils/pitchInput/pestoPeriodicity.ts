@@ -18,6 +18,7 @@ export class PestoPeriodicity {
   private cursor = 0;
   private previous = 0;
   private energy = 0;
+  private periodSamples = 0;
   midi = 0;
   clarity = 0;
 
@@ -28,6 +29,7 @@ export class PestoPeriodicity {
     this.previous = 0;
     this.energy = 0;
     this.cursor = 0;
+    this.periodSamples = 0;
     this.midi = 0;
     this.clarity = 0;
   }
@@ -58,7 +60,29 @@ export class PestoPeriodicity {
     this.measure();
   }
 
+  private correlation(lag: number): number {
+    const denominator = this.energy + this.energies[(this.cursor - 1 - lag) & MASK];
+    return 2 * this.products[lag] / denominator;
+  }
+
+  private interpolatedCorrelation(lag: number): number {
+    const index = Math.floor(lag);
+    const left = this.correlation(index);
+    return left + (this.correlation(index + 1) - left) * (lag - index);
+  }
+
+  /** Only queried on ambiguous attacks. The three correlations give opposite
+   * signs for partials 1–2 and 3–5. This is a coarse timbre check, so skip it
+   * when the shortest lag would fall outside the rolling products. */
+  get upperHarmonicsDominate(): boolean {
+    const eighth = this.periodSamples / 8;
+    if (eighth < MIN_LAG - 1) return false;
+    return this.interpolatedCorrelation(eighth) - this.interpolatedCorrelation(3 * eighth)
+      < Math.SQRT2 * this.interpolatedCorrelation(2 * eighth);
+  }
+
   private measure(): void {
+    this.periodSamples = 0;
     this.midi = 0;
     this.clarity = 0;
     if (this.energy <= 1e-10) return;
@@ -66,8 +90,7 @@ export class PestoPeriodicity {
     let center = 0;
     let best = 0;
     for (let lag = MIN_LAG - 1; lag <= MAX_LAG + 1; lag++) {
-      const denominator = this.energy + this.energies[(this.cursor - 1 - lag) & MASK];
-      const right = 2 * this.products[lag] / denominator;
+      const right = this.correlation(lag);
       // Interpolate positive local maxima of the normalized square difference function.
       if (lag > MIN_LAG && center > left && center >= right && center > 0) {
         const offset = (right - left) / (2 * (2 * center - left - right));
@@ -85,7 +108,8 @@ export class PestoPeriodicity {
     // Prefer the shortest comparable period over its integer multiples.
     for (let lag = MIN_LAG; lag <= MAX_LAG; lag++) {
       if (this.peaks[lag] < 0.94 * best) continue;
-      this.midi = 69 + 12 * Math.log2(RATE / (lag + this.offsets[lag]) / 440);
+      this.periodSamples = lag + this.offsets[lag];
+      this.midi = 69 + 12 * Math.log2(RATE / this.periodSamples / 440);
       this.clarity = Math.min(1, this.peaks[lag]);
       return;
     }

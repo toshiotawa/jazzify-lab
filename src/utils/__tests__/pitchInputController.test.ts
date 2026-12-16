@@ -76,6 +76,21 @@ describe('PitchInputController microphone setup', () => {
     vi.restoreAllMocks();
   });
 
+  it('passes the selected sensitivity scale on initialization and on live changes', async () => {
+    controller.setSensitivity(9, 'mono10');
+    expect(await controller.connect('external-mic')).toBe(true);
+    expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({
+      type: 'init', sensitivity: 9, sensitivityScale: 'mono10',
+    }));
+    controller.setSensitivity(12, 'mono10');
+    expect(postMessage).toHaveBeenCalledWith({ type: 'setSensitivity', sensitivity: 12, sensitivityScale: 'mono10' });
+    controller.setSensitivity(15, 'mono10');
+    expect(postMessage).toHaveBeenCalledWith({ type: 'setSensitivity', sensitivity: 12, sensitivityScale: 'mono10' });
+    controller.setSensitivity(4);
+    expect(postMessage).toHaveBeenCalledWith({ type: 'setSensitivity', sensitivity: 4, sensitivityScale: 'ui5' });
+    expect(controller.getSensitivity()).toBe(4);
+  });
+
   it('rejects connect after destroy', async () => {
     controller.destroy();
     expect(await controller.connect('external-mic')).toBe(false);

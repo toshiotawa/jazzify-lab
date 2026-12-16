@@ -26,7 +26,7 @@ export async function createReplay(directory, gitFile) {
     plugins: gitFile ? [{
       name: 'pinned-pesto',
       setup(builder) {
-        builder.onLoad({ filter: /\/(pestoPitchWorker|pitchAttackEnvelope|pitchOnsetTracker)\.ts$/ },
+        builder.onLoad({ filter: /\/(pestoPitchWorker|pitchAttackEnvelope|pitchOnsetTracker|pestoPeriodicity)\.ts$/ },
           ({ path }) => ({ contents: gitFile(path), loader: 'ts' }));
       },
     }] : [],
@@ -58,13 +58,13 @@ export async function createReplay(directory, gitFile) {
   await control({ type: 'connectPort' });
   return {
     modelSha256: sha(bytes), runtime: 'onnxruntime-web ' + ort.env.versions.web + ' WASM',
-    async run(pcm) {
+    async run(pcm, sensitivity = 3, sensitivityScale = 'ui5') {
       generationId++;
       sample = 0;
       events = [];
       diagnostics = undefined;
       await control({
-        type: 'init', generationId, pitchEngine: 'pesto', sensitivity: 3, shiftSemitones: 0,
+        type: 'init', generationId, pitchEngine: 'pesto', sensitivity, sensitivityScale, shiftSemitones: 0,
         config: { pitchStableFrames: 4, fastResponse: false },
         diagnostics: { deviceLabel: 'offline', sampleRate: rate, requestedEchoCancellation: false, actualEchoCancellation: false },
       });
