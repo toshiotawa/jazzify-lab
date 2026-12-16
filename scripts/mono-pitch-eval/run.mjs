@@ -125,7 +125,8 @@ function readBefore(setting) {
   return before;
 }
 const compare = sensitivity && options.gate && !options.before;
-const sameLevel = compare ? readBefore(sensitivity) : null;
+// 11/12 は変更前に存在しないため、変更前の最高段階 10 と比較する。
+const sameLevel = compare ? readBefore(sensitivity.level > 10 ? { scale: 'mono10', level: 10 } : sensitivity) : null;
 const recommended = compare ? readBefore({ scale: 'mono10', level: 5 }) : null;
 for (const platform of options['web-only'] ? ['web'] : ['web', 'ios']) {
   const rows = report[platform];

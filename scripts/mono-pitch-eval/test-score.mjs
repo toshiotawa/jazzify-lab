@@ -73,7 +73,8 @@ test('only reconstruct missing ten-step thresholds on the baseline, never clamp 
     });
   }
   assert.equal(selectSensitivity({ 'ui-level': '4' }).inputScale, 'ui5');
-  for (const options of [{ level: '0' }, { level: '11' }, { level: '7.5' }, { 'ui-level': '6' },
+  assert.equal(selectSensitivity({ level: '12' }).level, 12);
+  for (const options of [{ level: '0' }, { level: '13' }, { level: '7.5' }, { 'ui-level': '6' },
     { level: '7', 'ui-level': '4' }]) assert.throws(() => selectSensitivity(options));
 });
 

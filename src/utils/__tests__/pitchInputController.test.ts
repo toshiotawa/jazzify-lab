@@ -83,7 +83,9 @@ describe('PitchInputController microphone setup', () => {
       type: 'init', sensitivity: 9, sensitivityScale: 'mono10',
     }));
     controller.setSensitivity(12, 'mono10');
-    expect(postMessage).toHaveBeenCalledWith({ type: 'setSensitivity', sensitivity: 10, sensitivityScale: 'mono10' });
+    expect(postMessage).toHaveBeenCalledWith({ type: 'setSensitivity', sensitivity: 12, sensitivityScale: 'mono10' });
+    controller.setSensitivity(15, 'mono10');
+    expect(postMessage).toHaveBeenCalledWith({ type: 'setSensitivity', sensitivity: 12, sensitivityScale: 'mono10' });
     controller.setSensitivity(4);
     expect(postMessage).toHaveBeenCalledWith({ type: 'setSensitivity', sensitivity: 4, sensitivityScale: 'ui5' });
     expect(controller.getSensitivity()).toBe(4);

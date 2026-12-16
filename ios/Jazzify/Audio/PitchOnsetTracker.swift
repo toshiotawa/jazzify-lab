@@ -1146,11 +1146,15 @@ enum PitchOnsetSensitivity {
     }
 
     private static func minConfidence(for level: Double) -> Double {
+        if level >= 12 { return 0.24 }
+        if level == 11 { return 0.26 }
         if level == 10 { return 0.28 }
         if level == 9 { return 0.30 }
         if level >= 5 { return 0.5 - (level - 5) * 0.03 }
         return 0.5 + (5 - level) * 0.0375
     }
+
+    static let maxMonoLevel = 12
 
     static func monoLevel(forUI ui: Int) -> Double {
         Double(max(1, min(5, ui)) * 2)
@@ -1165,7 +1169,8 @@ enum PitchOnsetSensitivity {
             // UI 1..5 -> 旧10段階レベル 2/4/6/8/10（Web の monoLevelForUiSensitivity と同一）。
             level = monoLevel(forUI: sensitivity)
         case .mono10:
-            level = Double(max(1, min(10, sensitivity)))
+            // 旧10段階 + 高感度拡張 11/12（Web の MONO_SENSITIVITY_MAX と同一）。
+            level = Double(max(1, min(maxMonoLevel, sensitivity)))
         }
         let deltaDb = (5 - level) * 1.7
         var config = base

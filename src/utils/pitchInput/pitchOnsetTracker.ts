@@ -89,9 +89,12 @@ const REATTACK_RISE_DB = 4;
 /** UI の保存値と、単音エンジンの校正値は別のスケール。 */
 export type PitchSensitivityScale = 'ui5' | 'mono10';
 
+/** 旧10段階スケールの上限。10 を超える 11/12 は高感度の拡張段階。 */
+export const MONO_SENSITIVITY_MAX = 12;
+
 export const normalizeOnsetSensitivity = (value: number, scale: PitchSensitivityScale): number => {
   const safe = Number.isFinite(value) ? Math.round(value) : scale === 'mono10' ? 5 : 3;
-  return Math.max(1, Math.min(scale === 'mono10' ? 10 : 5, safe));
+  return Math.max(1, Math.min(scale === 'mono10' ? MONO_SENSITIVITY_MAX : 5, safe));
 };
 
 /** UI 1..5 -> 旧10段階レベル 2/4/6/8/10。保存値(1..5)は変えず、ここだけで対応づける。 */
@@ -110,6 +113,8 @@ const calibratedOnsetLevel = (
 };
 
 const minConfidenceForSensitivity = (level: number): number => {
+  if (level >= 12) return 0.24;
+  if (level === 11) return 0.26;
   if (level === 10) return 0.28;
   if (level === 9) return 0.30;
   if (level >= 5) return 0.5 - (level - 5) * 0.03;

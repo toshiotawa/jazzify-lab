@@ -96,7 +96,7 @@ describe('PitchOnsetTracker', () => {
 
   it('keeps the five UI steps separate from the ten PESTO levels and Pitchy clarity', () => {
     const mono = (level: number) => scaleOnsetConfigForSensitivity(level, DEFAULT_ONSET_CONFIG, 'mono10');
-    const confidence = [0.65, 0.6125, 0.575, 0.5375, 0.5, 0.47, 0.44, 0.41, 0.30, 0.28];
+    const confidence = [0.65, 0.6125, 0.575, 0.5375, 0.5, 0.47, 0.44, 0.41, 0.30, 0.28, 0.26, 0.24];
     for (const [index, value] of confidence.entries()) {
       const config = mono(index + 1);
       expect(config.minConfidence).toBeCloseTo(value, 5);
@@ -109,7 +109,8 @@ describe('PitchOnsetTracker', () => {
       expect(ui).toEqual(mono(level));
     }
     expect(mono(0)).toEqual(mono(1));
-    expect(mono(11)).toEqual(mono(10));
+    expect(mono(13)).toEqual(mono(12));
+    expect(mono(12).onsetLevelDb).toBeCloseTo(-46.9, 5);
     expect(mono(Number.NaN)).toEqual(mono(5));
     expect(scaleOnsetConfigForSensitivity(Number.NaN)).toEqual(mono(6));
     const pitchy = scaleOnsetConfigForSensitivity(4, DEFAULT_ONSET_CONFIG, 'pitchy5');

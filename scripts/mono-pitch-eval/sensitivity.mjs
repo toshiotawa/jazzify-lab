@@ -11,7 +11,7 @@ export function selectSensitivity(options) {
   assert.ok(options.level === undefined || options['ui-level'] === undefined, 'Choose one sensitivity scale');
   const ui = options['ui-level'] !== undefined;
   const level = Number(ui ? options['ui-level'] : options.level);
-  assert.ok(Number.isInteger(level) && level >= 1 && level <= (ui ? 5 : 10), 'Invalid sensitivity level');
+  assert.ok(Number.isInteger(level) && level >= 1 && level <= (ui ? 5 : 12), 'Invalid sensitivity level');
   // Prefer an unmodified 70578577 replay wherever the exact thresholds exist.
   const uiEquivalent = [1, 3, 5, 6.5, 8].indexOf(level) + 1;
   const native = ui || (options.before && uiEquivalent > 0);

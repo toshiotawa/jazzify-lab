@@ -143,7 +143,7 @@ final class PitchOnsetTrackerTests: XCTestCase {
     }
 
     func testMonoSensitivityHasTenDistinctLevelsAndKeepsFiveUIValues() {
-        let confidence = [0.65, 0.6125, 0.575, 0.5375, 0.5, 0.47, 0.44, 0.41, 0.30, 0.28]
+        let confidence = [0.65, 0.6125, 0.575, 0.5375, 0.5, 0.47, 0.44, 0.41, 0.30, 0.28, 0.26, 0.24]
         for (index, value) in confidence.enumerated() {
             let config = PitchOnsetSensitivity.scaleConfig(sensitivity: index + 1, scale: .mono10)
             XCTAssertEqual(config.minConfidence, value, accuracy: 0.00001)
@@ -156,7 +156,8 @@ final class PitchOnsetTrackerTests: XCTestCase {
             XCTAssertEqual(ui, PitchOnsetSensitivity.scaleConfig(sensitivity: level, scale: .mono10))
         }
         XCTAssertEqual(PitchOnsetSensitivity.scaleConfig(sensitivity: 0, scale: .mono10), PitchOnsetSensitivity.scaleConfig(sensitivity: 1, scale: .mono10))
-        XCTAssertEqual(PitchOnsetSensitivity.scaleConfig(sensitivity: 11, scale: .mono10), PitchOnsetSensitivity.scaleConfig(sensitivity: 10, scale: .mono10))
+        XCTAssertEqual(PitchOnsetSensitivity.scaleConfig(sensitivity: 13, scale: .mono10), PitchOnsetSensitivity.scaleConfig(sensitivity: 12, scale: .mono10))
+        XCTAssertEqual(PitchOnsetSensitivity.scaleConfig(sensitivity: 12, scale: .mono10).onsetLevelDb, -46.9, accuracy: 0.00001)
     }
 
     func testSwitchesLegatoInOneFrameOnlyWhenFastResponseAndConfidenceIsAtLeast08() {

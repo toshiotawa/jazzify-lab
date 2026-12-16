@@ -17,7 +17,7 @@ var paths = Array(CommandLine.arguments.dropFirst())
 let level: Int
 if paths.first == "--level" {
     paths.removeFirst()
-    guard paths.count >= 2, let value = Int(paths.removeFirst()), (1...10).contains(value) else {
+    guard paths.count >= 2, let value = Int(paths.removeFirst()), (1...12).contains(value) else {
         preconditionFailure("Invalid sensitivity level")
     }
     level = value
