@@ -22,15 +22,24 @@ const loadTs = async (source) => {
   return import('data:text/javascript;base64,' + Buffer.from(result.outputText).toString('base64'));
 };
 const candidateSource = await readFile(new URL('src/utils/pitchInput/pitchOnsetTracker.ts', root), 'utf8');
-// Read the historical tracker independently of future candidate edits.
-const referenceCommit = 'f92333ab3feb120a6c123c8c602b428b36fdd9fb';
+// Historical tracker (PR #1111) used only to reconstruct the cf144d2 baseline below.
+const historicalCommit = 'f92333ab3feb120a6c123c8c602b428b36fdd9fb';
+// Drift reference: the intended tracker on master (PR #1167 merge). Update this pin when an
+// intended detector change lands on master, so later PRs are compared against current master.
+const referenceCommit = 'bad3bfeecccddc6c6357dea5b8fe341f6ebf67b3';
 const trackerPath = 'src/utils/pitchInput/pitchOnsetTracker.ts';
+const showTracker = (commit) => execFileSync('git', ['show', commit + ':' + trackerPath], { cwd: root, encoding: 'utf8' });
+const historicalSource = process.env.PESTO_HISTORICAL_TRACKER
+  ? await readFile(process.env.PESTO_HISTORICAL_TRACKER, 'utf8')
+  : showTracker(historicalCommit);
 const referenceSource = process.env.PESTO_REFERENCE_TRACKER
   ? await readFile(process.env.PESTO_REFERENCE_TRACKER, 'utf8')
-  : execFileSync('git', ['show', referenceCommit + ':' + trackerPath], { cwd: root, encoding: 'utf8' });
+  : showTracker(referenceCommit);
+assert.equal(createHash('sha1').update('blob ' + Buffer.byteLength(referenceSource) + '\0').update(referenceSource).digest('hex'),
+  'e7a763cdb3c22b2fcbe330c9b3447f08f56399c5', 'Reference must match the master tracker at bad3bfee');
 const guard = '        quantized !== this.currentNote\r\n        && !pitchMatch(frame.prediction, this.currentNote, this.config.centsTolerance)';
-assert.equal(referenceSource.split(guard).length, 2, 'Expected the precise same-MIDI guard once');
-const baselineSource = referenceSource.replace(guard, '        !pitchMatch(frame.prediction, this.currentNote, this.config.centsTolerance)');
+assert.equal(historicalSource.split(guard).length, 2, 'Expected the precise same-MIDI guard once');
+const baselineSource = historicalSource.replace(guard, '        !pitchMatch(frame.prediction, this.currentNote, this.config.centsTolerance)');
 const baselineBytes = Buffer.from(baselineSource);
 const baselineBlob = createHash('sha1').update('blob ' + baselineBytes.length + '\0').update(baselineBytes).digest('hex');
 assert.equal(baselineBlob, '0a3b786295c3c8d5709bdf0f59372bd802a8214c', 'Baseline must match cf144d2 exactly');
@@ -190,7 +199,7 @@ for (const dimension of ['family', 'instrument', 'range', 'condition', 'velocity
 }
 const report = {
   version: 3, referenceCommit, retimedOnsets, eventColumns: ['midi', 'notificationMs', 'onsetMs'], modelSha256, shiftSemitones: shift,
-  baselineCommit: shift === 0 ? 'cf144d2dd6534dc86979b44e76de2676a4e20b68' : 'f92333ab3feb120a6c123c8c602b428b36fdd9fb',
+  baselineCommit: shift === 0 ? 'cf144d2dd6534dc86979b44e76de2676a4e20b68' : historicalCommit,
   baselineTrackerSha256: sha(shift === 0 ? baselineSource : referenceSource), candidateSourceSha256: sha(candidateSource), frameCount,
   runtime: 'onnxruntime-web ' + ort.env.versions.web + '; single-thread WASM',
   protocol: 'same raw prediction/confidence/volume; separate actual TS trackers and envelopes; default sensitivity 5; 5ms source chunks; 5/10/20ms observations; four cold-start model frames; no expected/repeat masks',
