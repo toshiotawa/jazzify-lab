@@ -37,6 +37,13 @@ struct DefensePhraseDefinition: Sendable, Equatable, Identifiable {
     let chords: [SurvivalPhraseChord]
 }
 
+struct DefenseVoicingDrill: Decodable, Sendable, Equatable {
+    enum Mode: String, Decodable, Sendable { case chords, keys }
+    let mode: Mode
+    let rounds: Int
+    let keys: [String]?
+}
+
 struct DefenseStageDefinition: Sendable, Equatable, Identifiable {
     let id: String
     let slug: String
@@ -69,6 +76,7 @@ struct DefenseStageDefinition: Sendable, Equatable, Identifiable {
     let voicingStartKey: String?
     let voicingMinLowestNote: String?
     let playRootOnChordChange: Bool
+    let voicingDrill: DefenseVoicingDrill?
     let phrases: [DefensePhraseDefinition]
     let progressionChords: [DefenseStageProgressionChord]
 
@@ -105,7 +113,8 @@ struct DefenseStageDefinition: Sendable, Equatable, Identifiable {
         voicingMinLowestNote: String?,
         playRootOnChordChange: Bool,
         phrases: [DefensePhraseDefinition],
-        progressionChords: [DefenseStageProgressionChord]
+        progressionChords: [DefenseStageProgressionChord],
+        voicingDrill: DefenseVoicingDrill? = nil
     ) {
         self.id = id
         self.slug = slug
@@ -138,6 +147,7 @@ struct DefenseStageDefinition: Sendable, Equatable, Identifiable {
         self.voicingStartKey = voicingStartKey
         self.voicingMinLowestNote = voicingMinLowestNote
         self.playRootOnChordChange = playRootOnChordChange
+        self.voicingDrill = voicingDrill
         self.phrases = phrases
         self.progressionChords = progressionChords
     }
@@ -233,6 +243,7 @@ struct DefenseRuntimeState: Sendable {
     var result: DefenseGameResult = .playing
     var enemiesDefeated: Int = 0
     var targetEnemiesDefeated: Int = 0
+    var coverageClearOnly: Bool = false
     var callResponseActive: Bool = false
     var endlessPromptEnabled: Bool = false
     var awaitingEndlessChoice: Bool = false

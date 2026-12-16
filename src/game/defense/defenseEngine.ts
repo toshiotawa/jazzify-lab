@@ -216,6 +216,7 @@ const applyEnemyDamage = (
     runtime.enemiesDefeated += 1;
     if (
       isEnemyKillClearMode(runtime)
+      && !runtime.coverageClearOnly
       && !runtime.endlessMode
       && runtime.enemiesDefeated >= runtime.targetEnemiesDefeated
     ) {
@@ -578,6 +579,7 @@ export const performDefenseSlash = (
 };
 
 const isTimedClearEnabled = (runtime: DefenseRuntime): boolean => {
+  if (runtime.coverageClearOnly) return false;
   if (isEnemyKillClearMode(runtime)) return false;
   if (runtime.practiceMode || runtime.weakReviewMode) return false;
   if (runtime.tutorial) return runtime.tutorial.timedClearEnabled;

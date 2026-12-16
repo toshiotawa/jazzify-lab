@@ -57,6 +57,7 @@ final class DefenseGameSession: ObservableObject {
     @Published private(set) var effectiveProgressionChords: [DefenseStageProgressionChord] = []
     private var progressionPhraseIndex = 0
     @Published private(set) var voicingKeyState: DefenseVoicingKeyState?
+    @Published private(set) var voicingDrillState: DefenseVoicingDrillState?
     @Published private(set) var activePhrases: [DefensePhraseDefinition]
 
     let stage: DefenseStageDefinition
@@ -184,6 +185,7 @@ final class DefenseGameSession: ObservableObject {
         self.activePhrases = initialActivePhrases
         self.judgeState = DefensePhraseJudge.createInitialState(phrases: initialActivePhrases)
         self.hud = Self.makeInitialHud(runtime: runtime, practiceMode: practiceMode)
+        resetVoicingDrill()
         syncEffectiveProgressionChords(phraseIndex: judgeState.phraseIndex)
     }
 
@@ -193,7 +195,7 @@ final class DefenseGameSession: ObservableObject {
         practiceMode: Bool,
         tutorialOptions: DefenseTutorialOptions?
     ) -> DefenseRuntimeState {
-        DefenseRuntimeState(
+        var state = DefenseRuntimeState(
             playerHp: stage.playerHp,
             surviveSeconds: TimeInterval(stage.surviveSeconds),
             maxEnemies: tutorialOptions?.maxEnemies ?? difficulty.maxEnemies,
@@ -202,6 +204,8 @@ final class DefenseGameSession: ObservableObject {
             attackTrigger: stage.attackTrigger,
             initialSpGauge: tutorialOptions?.initialSpGauge ?? 0
         )
+        state.coverageClearOnly = stage.voicingDrill != nil && !practiceMode && tutorialOptions == nil
+        return state
     }
 
     private static func makeInitialHud(runtime: DefenseRuntimeState, practiceMode: Bool) -> DefenseHudState {
@@ -336,11 +340,12 @@ final class DefenseGameSession: ObservableObject {
         )
         runtime = freshRuntime
         hud = Self.makeInitialHud(runtime: freshRuntime, practiceMode: practiceMode)
+        resetVoicingDrill()
     }
 
     /// 苦手なフレーズだけをインプレースで再プレイする。ロード済み伴奏を再利用し、HP は減らない。
     func startWeakReview(queue: DefenseWeakReviewQueue) {
-        guard tutorialOptions == nil, !queue.items.isEmpty else { return }
+        guard tutorialOptions == nil, stage.voicingDrill == nil, !queue.items.isEmpty else { return }
         startGeneration += 1
         runGeneration += 1
         let generation = startGeneration
@@ -434,7 +439,7 @@ final class DefenseGameSession: ObservableObject {
     // MARK: フレーズ周回数ログ（イベント駆動のみ。毎フレーム計算はしない）
 
     private var shouldTrackPhraseLoops: Bool {
-        !practiceMode && tutorialOptions == nil && !isWeakReview && !mainRunLoopLogsFrozen
+        !practiceMode && tutorialOptions == nil && !isWeakReview && !mainRunLoopLogsFrozen && stage.voicingDrill == nil
     }
 
     private func resetPhraseLoopCounters(startedAt elapsedSec: TimeInterval) {
@@ -541,6 +546,48 @@ final class DefenseGameSession: ObservableObject {
             return (keyState, DefenseVoicingKeys.buildActivePhrases(stage: stage, keyState: keyState))
         }
         return (nil, stage.phrases)
+    }
+
+    /// New drill configuration is opt-in; old stages retain their original behavior.
+    private func resetVoicingDrill() {
+        guard !isWeakReview, tutorialOptions == nil, let drill = stage.voicingDrill,
+              let template = stage.phrases.first else {
+            voicingDrillState = nil
+            return
+        }
+        let count = drill.mode == .keys ? (drill.keys?.count ?? 0) : template.chords.count
+        guard count > 0 else {
+            voicingDrillState = nil
+            return
+        }
+        voicingDrillState = DefenseVoicingDrillState(config: drill, itemCount: count, practiceMode: practiceMode)
+        applyVoicingDrillItem()
+    }
+
+    private func applyVoicingDrillItem() {
+        guard let state = voicingDrillState, let drill = stage.voicingDrill,
+              let template = stage.phrases.first else { return }
+        if drill.mode == .keys, let keys = drill.keys, keys.indices.contains(state.currentItem) {
+            let keyState = DefenseVoicingKeyState(mode: .order, keys: keys, index: state.currentItem)
+            voicingKeyState = keyState
+            activePhrases = DefenseVoicingKeys.buildActivePhrases(stage: stage, keyState: keyState)
+        } else if drill.mode == .chords, template.chords.indices.contains(state.currentItem) {
+            let source = template.chords[state.currentItem]
+            let chord = SurvivalPhraseChord(
+                id: source.id, orderIndex: source.orderIndex, chordName: source.chordName,
+                measureNumber: 1, notes: source.notes
+            )
+            voicingKeyState = nil
+            activePhrases = [DefensePhraseDefinition(
+                id: template.id, orderIndex: template.orderIndex, title: chord.chordName,
+                audioUrl: template.audioUrl, loopStartMeasure: template.loopStartMeasure,
+                loopEndMeasure: template.loopEndMeasure, keyFifths: template.keyFifths,
+                requiredCompletionCount: 1, chords: [chord]
+            )]
+        }
+        pendingSwitchPhraseIndex = nil
+        pendingCallResponseSwitch = nil
+        judgeState = DefensePhraseJudge.createInitialState(phrases: activePhrases)
     }
 
     private func prepareStartAudio(speedRatio: Double) async -> Bool {
@@ -773,6 +820,12 @@ final class DefenseGameSession: ObservableObject {
 
     func stepPhrase(_ delta: Int) {
         guard practiceMode else { return }
+        if var drill = voicingDrillState {
+            drill.stepPractice(delta)
+            voicingDrillState = drill
+            applyVoicingDrillItem()
+            return
+        }
         if isChordVoicingStage, let keyState = voicingKeyState {
             applyVoicingKeyState(DefenseVoicingKeys.stepKeyState(keyState, delta: delta))
             return
@@ -1047,6 +1100,30 @@ final class DefenseGameSession: ObservableObject {
             }
             return
         }
+        if !practiceMode, !isWeakReview, var drill = voicingDrillState {
+            guard runtime.result == .playing, evaluation.phraseCompleted, evaluation.pendingSwitch else { return }
+            let finished = drill.completeCurrent()
+            if finished && !runtime.endlessMode {
+                voicingDrillState = drill
+                freezeMainRunLoopLogs(lastPhraseSwitched: true)
+                if usesCallResponseTierPath {
+                    runtime.awaitingEndlessChoice = true
+                } else {
+                    runtime.result = .clear
+                }
+                return
+            }
+            if finished {
+                drill.completedRounds = 0
+                drill.bag.shuffle()
+                drill.index = 0
+            }
+            voicingDrillState = drill
+            recordCurrentPhraseLoop(switched: true)
+            applyVoicingDrillItem()
+            resetPhraseLoopCounters(startedAt: runtime.elapsedSec)
+            return
+        }
         if !practiceMode, evaluation.pendingSwitch {
             let weakNextIndex: Int?
             if isWeakReview {
@@ -1250,7 +1327,7 @@ final class DefenseGameSession: ObservableObject {
             playerMaxHp: runtime.playerMaxHp,
             remainSec: max(0, Int((runtime.surviveSeconds - runtime.elapsedSec).rounded(.up))),
             enemiesDefeated: runtime.enemiesDefeated,
-            targetEnemiesDefeated: !practiceMode ? runtime.targetEnemiesDefeated : 0,
+            targetEnemiesDefeated: !practiceMode && !runtime.coverageClearOnly ? runtime.targetEnemiesDefeated : 0,
             wave: practiceMode ? 0 : runtime.waveIndex + 1,
             elapsedInt: elapsedInt,
             result: runtime.result,
@@ -1493,6 +1570,10 @@ final class DefenseGameSession: ObservableObject {
             runtime.waveIndex = DefenseCallResponseCombat.endlessWaveIndex
             runtime.waveSpawnCount = 0
             runtime.endlessElapsedSec = 0
+            if stage.voicingDrill != nil {
+                resetVoicingDrill()
+                resetPhraseLoopCounters(startedAt: runtime.elapsedSec)
+            }
             if callResponseConfig != nil, !isSharedProgressionStage, !isSeparateTracksStage {
                 if judgeState.pendingSwitch {
                     let nextIndex = DefensePhraseJudge.nextPhraseIndex(
@@ -1736,14 +1817,16 @@ final class DefenseGameSession: ObservableObject {
     }
 
     func qaForceEndlessPrompt() {
-        guard phase == .playing, runtime.result == .playing, !practiceMode, runtime.endlessPromptEnabled else { return }
+        guard stage.voicingDrill == nil, phase == .playing, runtime.result == .playing,
+              !practiceMode, runtime.endlessPromptEnabled else { return }
         runtime.enemiesDefeated = max(1, runtime.targetEnemiesDefeated)
         runtime.awaitingEndlessChoice = true
         advanceFrame(currentTime: lastFrameTime ?? 0)
     }
 
     func qaForceClear() {
-        guard !isWeakReview, phase == .playing, runtime.result == .playing else { return }
+        guard stage.voicingDrill == nil, !isWeakReview, phase == .playing,
+              runtime.result == .playing else { return }
         if !practiceMode && usesCallResponseTierPath {
             if !runtime.awaitingEndlessChoice {
                 runtime.enemiesDefeated = max(1, runtime.targetEnemiesDefeated)
@@ -1767,7 +1850,7 @@ final class DefenseGameSession: ObservableObject {
 
     /// 決定的な周回ログを注入する（Phrase1:2周, Phrase2:3周, Phrase3:5周, Phrase4:3周未切替）。
     func qaSeedWeakPhraseLoops() {
-        guard !practiceMode, !isWeakReview, tutorialOptions == nil else { return }
+        guard !practiceMode, !isWeakReview, tutorialOptions == nil, stage.voicingDrill == nil else { return }
         let loops = [2, 3, 5, 3]
         var seeded: [DefensePhraseLoopLogEntry] = []
         for (index, loopsTaken) in loops.enumerated() {

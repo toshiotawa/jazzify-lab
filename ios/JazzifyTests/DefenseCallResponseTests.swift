@@ -544,7 +544,10 @@ final class DefenseCallResponseTests: XCTestCase {
         XCTAssertNotNil(target)
     }
 
-    func testEffectiveLapsChordVoicingUsesTwelveKeys() {
+    private func voicingCombatStage(
+        drill: DefenseVoicingDrill? = nil,
+        phraseRepetitions: Int? = 1
+    ) -> DefenseStageDefinition {
         let phrase = DefensePhraseDefinition(
             id: "cv",
             orderIndex: 0,
@@ -553,7 +556,7 @@ final class DefenseCallResponseTests: XCTestCase {
             loopStartMeasure: nil,
             loopEndMeasure: nil,
             keyFifths: nil,
-            requiredCompletionCount: 1,
+            requiredCompletionCount: phraseRepetitions,
             chords: [
                 SurvivalPhraseChord(
                     id: "c",
@@ -574,7 +577,7 @@ final class DefenseCallResponseTests: XCTestCase {
                 )
             ]
         )
-        let stage = DefenseStageDefinition(
+        return DefenseStageDefinition(
             id: "cv-stage",
             slug: "cv",
             stageNumber: 1,
@@ -592,9 +595,9 @@ final class DefenseCallResponseTests: XCTestCase {
             callResponseResponseBars: nil,
             callResponseLaps: 2,
             staffLayout: .treble,
-            attackTrigger: .note,
+            attackTrigger: drill == nil ? .note : .measure,
             keyFifths: 0,
-            requiredCompletionCount: 1,
+            requiredCompletionCount: 5,
             difficultyLevel: 3,
             surviveSeconds: 120,
             playerHp: 16,
@@ -607,11 +610,40 @@ final class DefenseCallResponseTests: XCTestCase {
             voicingMinLowestNote: nil,
             playRootOnChordChange: false,
             phrases: [phrase],
-            progressionChords: []
+            progressionChords: [],
+            voicingDrill: drill
         )
+    }
+
+    func testEffectiveLapsChordVoicingUsesTwelveKeys() {
+        let stage = voicingCombatStage()
         let laps = DefenseCallResponseCombat.effectiveLaps(stage: stage, phrases: stage.phrases)
         XCTAssertEqual(laps?.notesPerLap, 4 * TrainingTwoHandVoicingTables.allMajorKeys.count)
         XCTAssertEqual(laps?.laps, 2)
+    }
+
+    func testEffectiveLapsConfiguredKeyDrillUsesSelectedKeysRoundsAndPhraseRepeats() {
+        let drill = DefenseVoicingDrill(mode: .keys, rounds: 3, keys: ["C", "F", "Bb", "Eb"])
+        let stage = voicingCombatStage(drill: drill, phraseRepetitions: 2)
+        let laps = DefenseCallResponseCombat.effectiveLaps(stage: stage, phrases: stage.phrases)
+        XCTAssertEqual(laps?.notesPerLap, 4 * 4 * 2)
+        XCTAssertEqual(laps?.measuresPerLap, 4 * 2)
+        XCTAssertEqual(laps?.laps, 3)
+
+        let fallback = voicingCombatStage(drill: drill, phraseRepetitions: nil)
+        XCTAssertEqual(
+            DefenseCallResponseCombat.effectiveLaps(stage: fallback, phrases: fallback.phrases)?.measuresPerLap,
+            4 * 5
+        )
+    }
+
+    func testEffectiveLapsConfiguredChordDrillIgnoresPhraseRepeatsAndLegacyLaps() {
+        let drill = DefenseVoicingDrill(mode: .chords, rounds: 3, keys: nil)
+        let stage = voicingCombatStage(drill: drill, phraseRepetitions: 9)
+        let laps = DefenseCallResponseCombat.effectiveLaps(stage: stage, phrases: stage.phrases)
+        XCTAssertEqual(laps?.notesPerLap, 4)
+        XCTAssertEqual(laps?.measuresPerLap, 1)
+        XCTAssertEqual(laps?.laps, 3)
     }
 
     func testResolveEffectiveDifficultyGatedByMarketingVersion() {

@@ -2961,6 +2961,7 @@ final class SupabaseService: Sendable {
             let production_keyboard_hint_mode: String
             let play_style: String?
             let voicing_key_mode: String?
+            let voicing_drill: DefenseVoicingDrill?
             let voicing_lowest_key: String?
             let voicing_start_key: String?
             let voicing_min_lowest_note: String?
@@ -3046,6 +3047,7 @@ final class SupabaseService: Sendable {
             let production_keyboard_hint_mode: String
             let play_style: String?
             let voicing_key_mode: String?
+            let voicing_drill: DefenseVoicingDrill?
             let voicing_lowest_key: String?
             let voicing_start_key: String?
             let voicing_min_lowest_note: String?
@@ -3054,9 +3056,7 @@ final class SupabaseService: Sendable {
             let defense_stage_progression_chords: [ProgressionChordRow]
         }
 
-        let stages: [NestedStageRow] = try await client
-            .from("defense_stages")
-            .select("""
+        let legacyProjection = """
                 id, slug, stage_number, title, title_en, bpm, beats_per_bar, phrase_bars,
                 audio_loop_bars, call_response_bars, call_response_response_bars, call_response_laps,
                 progression_bars, audio_registration_mode, audio_url, melody_audio_url,
@@ -3078,11 +3078,21 @@ final class SupabaseService: Sendable {
                 defense_stage_progression_chords (
                     order_index, chord_name, measure_number, beat_offset, duration_beats
                 )
-            """)
-            .eq("id", value: stageId)
-            .limit(1)
-            .execute()
-            .value
+            """
+        let projection = legacyProjection.replacingOccurrences(
+            of: "play_style, voicing_key_mode,",
+            with: "play_style, voicing_key_mode, voicing_drill,"
+        )
+        let stages: [NestedStageRow]
+        do {
+            stages = try await client.from("defense_stages").select(projection)
+                .eq("id", value: stageId).limit(1).execute().value
+        } catch {
+            let details = String(describing: error)
+            guard details.contains("42703"), details.contains("voicing_drill") else { throw error }
+            stages = try await client.from("defense_stages").select(legacyProjection)
+                .eq("id", value: stageId).limit(1).execute().value
+        }
         guard let nestedStage = stages.first else { return nil }
         let stage = StageRow(
             id: nestedStage.id,
@@ -3112,6 +3122,7 @@ final class SupabaseService: Sendable {
             production_keyboard_hint_mode: nestedStage.production_keyboard_hint_mode,
             play_style: nestedStage.play_style,
             voicing_key_mode: nestedStage.voicing_key_mode,
+            voicing_drill: nestedStage.voicing_drill,
             voicing_lowest_key: nestedStage.voicing_lowest_key,
             voicing_start_key: nestedStage.voicing_start_key,
             voicing_min_lowest_note: nestedStage.voicing_min_lowest_note,
@@ -3248,9 +3259,35 @@ final class SupabaseService: Sendable {
             voicingMinLowestNote: stage.voicing_min_lowest_note,
             playRootOnChordChange: stage.play_root_on_chord_change ?? false,
             phrases: phrases,
-            progressionChords: progressionChords
+            progressionChords: progressionChords,
+            voicingDrill: stage.voicing_drill
         )
 
+        if let drill = mappedStage.voicingDrill {
+            guard mappedStage.playStyle == .chordVoicing,
+                  mappedStage.audioRegistrationMode == .singleSource,
+                  mappedStage.attackTrigger == .measure,
+                  let audioUrl = mappedStage.audioUrl,
+                  !audioUrl.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                  mappedStage.callResponseBars == nil,
+                  mappedStage.callResponseResponseBars == nil,
+                  mappedStage.melodyAudioUrl == nil,
+                  (1...20).contains(drill.rounds),
+                  let phrase = mappedStage.phrases.first,
+                  !phrase.chords.isEmpty,
+                  phrase.chords.allSatisfy({ !$0.notes.isEmpty && SurvivalPhraseChordSteps.getSteps(notes: $0.notes).count == 1 }),
+                  (phrase.requiredCompletionCount ?? mappedStage.requiredCompletionCount) > 0
+            else { return nil }
+            if drill.mode == .chords, drill.keys != nil { return nil }
+            if drill.mode == .keys {
+                guard let keys = drill.keys, !keys.isEmpty,
+                      Set(keys).count == keys.count,
+                      keys.allSatisfy({ TrainingTwoHandVoicingTables.allMajorKeys.contains($0) }),
+                      mappedStage.voicingLowestKey != nil,
+                      mappedStage.voicingMinLowestNote != nil
+                else { return nil }
+            }
+        }
         if DefenseSharedProgressionValidation.validate(stage: mappedStage) != nil {
             return nil
         }

@@ -119,6 +119,7 @@ import {
   type DefenseVoicingKeyState,
 } from '@/game/defense/defenseVoicingKeys';
 import type { MajorKey } from '@/utils/twoHandVoicingIntermediateCourse';
+import { createDefenseVoicingDrillRun, defenseVoicingDrillPhrases, defenseVoicingDrillPracticeItems, type DefenseVoicingDrillRun } from '@/game/defense/defenseVoicingDrill';
 import {
   buildDefenseWeakPhrases,
   buildDefenseWeakReviewQueue,
@@ -395,14 +396,32 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   const voicingKeyStateRef = useRef(voicingKeyState);
   voicingKeyStateRef.current = voicingKeyState;
 
+  const [drillRun, setDrillRun] = useState<DefenseVoicingDrillRun | null>(() => {
+    const run = createDefenseVoicingDrillRun(stage);
+    return run && practiceMode ? { ...run, items: defenseVoicingDrillPracticeItems(stage), cursor: 0 } : run;
+  });
+  const drillRunRef = useRef(drillRun);
+  drillRunRef.current = drillRun;
+
   const activePhrases = useMemo(() => {
+    const item = drillRun?.items[drillRun.cursor];
+    if (item) return defenseVoicingDrillPhrases(stage, item);
     if (!isChordVoicingStage || voicingKeyState == null) {
       return stage.phrases;
     }
     return buildTransposedVoicingPhrases(stage, voicingKeyState);
-  }, [stage, isChordVoicingStage, voicingKeyState]);
+  }, [stage, isChordVoicingStage, voicingKeyState, drillRun]);
   const activePhrasesRef = useRef(activePhrases);
   activePhrasesRef.current = activePhrases;
+  const applyDrillRun = useCallback((next: DefenseVoicingDrillRun): void => {
+    const item = next.items[next.cursor];
+    if (!item) return;
+    drillRunRef.current = next;
+    activePhrasesRef.current = defenseVoicingDrillPhrases(stage, item);
+    judgeRef.current = createInitialPhraseJudgeState(0);
+    setJudgeSnapshot(judgeRef.current);
+    setDrillRun(next);
+  }, [stage]);
   const endlessAccelCap = useMemo((): DefenseEndlessAccelCap | null => {
     if (!useCallResponseTierRecording || isTutorialSession) {
       return null;
@@ -517,6 +536,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
       practiceModeRef.current
       || isTutorialSession
       || isWeakReviewRef.current
+      || drillRunRef.current != null
       || mainRunLoopLogsFrozenRef.current
       || currentPhraseLoggedRef.current
     ) {
@@ -676,6 +696,10 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     const runtime = runtimeRef.current;
     runtime.awaitingEndlessChoice = false;
     runtime.endlessMode = true;
+    if (drillRunRef.current) {
+      const fresh = createDefenseVoicingDrillRun(stage);
+      if (fresh) applyDrillRun(fresh);
+    }
     runtime.waveIndex = DEFENSE_ENDLESS_WAVE_INDEX;
     runtime.waveSpawnCount = 0;
     runtime.endlessElapsedSec = 0;
@@ -744,6 +768,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     isSharedProgressionStage,
     resumeBackingAfterPause,
     stage,
+    applyDrillRun,
   ]);
 
   const settings = useGameStore((state) => state.settings);
@@ -829,9 +854,11 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     currentCallResponseMaxLoopsRef.current = 1;
     currentPhraseLoggedRef.current = false;
 
+    const coverageRun = drillRunRef.current != null && !activePracticeMode && !activeWeakReview && !isTutorialSession;
+    runtimeRef.current.coverageClearOnly = coverageRun;
     const killClearTarget = !activePracticeMode && !activeWeakReview && !isTutorialSession
       && (useCallResponseTierRecording || callResponseConfig != null)
-      ? computeDefenseCallResponseClearTarget(stage, activePhrases, effectiveDifficulty) ?? 0
+      ? computeDefenseCallResponseClearTarget(stage, coverageRun ? stage.phrases.slice(0, 1) : activePhrases, effectiveDifficulty) ?? 0
       : 0;
     runtimeRef.current.targetEnemiesDefeated = killClearTarget;
     runtimeRef.current.enemiesDefeated = 0;
@@ -841,7 +868,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
       && !activePracticeMode
       && !activeWeakReview
       && !isTutorialSession
-      && killClearTarget > 0,
+      && (coverageRun || killClearTarget > 0),
     );
     runtimeRef.current.awaitingEndlessChoice = false;
     runtimeRef.current.endlessMode = false;
@@ -910,7 +937,9 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   );
 
   const currentPhrase = activePhrases[judgeSnapshot.phraseIndex] ?? activePhrases[0] ?? null;
-  const activeVoicingKey = voicingKeyState != null ? currentVoicingKey(voicingKeyState) : null;
+  const drillItem = drillRun?.items[drillRun.cursor];
+  const activeVoicingKey = drillItem ? (drillItem.kind === 'key' ? drillItem.key : (currentPhrase?.chords[0]?.chordName ?? null))
+    : voicingKeyState != null ? currentVoicingKey(voicingKeyState) : null;
   const phraseKeyFifths = currentPhrase?.keyFifths ?? stage.keyFifths;
 
   const backingPhrase = stage.phrases[backingPhraseIndex];
@@ -1168,13 +1197,18 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   }, [stage, callResponseConfig, isSharedProgressionStage, isSeparateTracksStage]);
 
   const applyVoicingKeyStep = useCallback((delta: -1 | 1): void => {
+    const run = drillRunRef.current;
+    if (run) {
+      applyDrillRun({ ...run, cursor: (run.cursor + delta + run.items.length) % run.items.length });
+      return;
+    }
     const keyState = voicingKeyStateRef.current;
     if (!isChordVoicingStage || keyState == null) return;
     const nextKeyState = stepVoicingKey(keyState, delta);
     voicingKeyStateRef.current = nextKeyState;
     setVoicingKeyState(nextKeyState);
     applyImmediatePhraseSwitch(0);
-  }, [isChordVoicingStage, applyImmediatePhraseSwitch]);
+  }, [isChordVoicingStage, applyImmediatePhraseSwitch, applyDrillRun]);
 
   const handlePrevPhrase = useCallback((): void => {
     if (!practiceMode) return;
@@ -1329,7 +1363,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
       && !isTutorialSession;
 
     const evaluation = evaluateDefensePhraseNoteOn(
-      activePhrases,
+      activePhrasesRef.current,
       stage.requiredCompletionCount,
       judgeRef.current,
       pitchClass,
@@ -1414,6 +1448,25 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
       return;
     }
     if (runtime.result !== 'playing') {
+      return;
+    }
+
+    const drill = drillRunRef.current;
+    if (drill && !isWeakReviewRef.current && !isTutorialSession && !practiceMode && evaluation.phraseCompleted && evaluation.pendingSwitch) {
+      const cursor = drill.cursor + 1;
+      if (cursor >= drill.items.length && !runtime.endlessMode) {
+        hudRef.current.coverageCompleted = drill.items.length;
+        if (useCallResponseTierRecording) runtime.awaitingEndlessChoice = true;
+        else runtime.result = 'clear';
+        return;
+      }
+      if (cursor >= drill.items.length) {
+        const fresh = createDefenseVoicingDrillRun(stage);
+        if (fresh) applyDrillRun(fresh);
+      } else {
+        applyDrillRun({ ...drill, cursor });
+      }
+      resetCurrentPhraseLoopCounters();
       return;
     }
 
@@ -1589,6 +1642,8 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     finishWeakReview,
     recordCurrentPhraseLoop,
     resetCurrentPhraseLoopCounters,
+    applyDrillRun,
+    useCallResponseTierRecording,
   ]);
 
   const handlePianoKeyDown = useCallback((midiNote: number) => {
@@ -1848,6 +1903,13 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     hudRef.current = snapshot.hud;
     judgeRef.current = snapshot.judge;
     voicingKeyStateRef.current = snapshot.voicingKeyState;
+    const freshDrill = createDefenseVoicingDrillRun(stage);
+    if (freshDrill) {
+      applyDrillRun(nextMode ? { ...freshDrill, items: defenseVoicingDrillPracticeItems(stage), cursor: 0 } : freshDrill);
+    } else {
+      drillRunRef.current = null;
+      setDrillRun(null);
+    }
     clearCommitStartedRef.current = snapshot.recordFlags.clearCommitStarted;
     clearCommitPromiseRef.current = null;
     finalStatsCommittedRef.current = snapshot.recordFlags.finalStatsCommitted;
@@ -1932,10 +1994,11 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     isSharedProgressionStage,
     isSeparateTracksStage,
     prepareAndStartCountdown,
+    applyDrillRun,
   ]);
 
   const startWeakReview = useCallback((queue: DefenseWeakReviewQueue): void => {
-    if (isTutorialSession) return;
+    if (isTutorialSession || drillRunRef.current) return;
     const firstItem = queue.items[0];
     if (!firstItem) return;
 
@@ -2291,10 +2354,16 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
       hud.playerHp = runtime.playerHp;
       hud.playerMaxHp = runtime.playerMaxHp;
       hud.remainSec = Math.max(0, Math.ceil(runtime.surviveSeconds - runtime.elapsedSec));
-      hud.targetEnemiesDefeated = runtime.targetEnemiesDefeated > 0 && !practiceMode && !isWeakReviewRef.current
+      hud.targetEnemiesDefeated = runtime.targetEnemiesDefeated > 0 && !practiceMode && !isWeakReviewRef.current && !runtime.coverageClearOnly
         ? runtime.targetEnemiesDefeated
         : 0;
       hud.enemiesDefeated = runtime.enemiesDefeated;
+      hud.coverageCompleted = runtime.coverageClearOnly && !runtime.endlessMode
+        ? (runtime.awaitingEndlessChoice || runtime.result === 'clear'
+          ? drillRunRef.current?.items.length ?? 0
+          : drillRunRef.current?.cursor ?? 0)
+        : null;
+      hud.coverageTotal = runtime.coverageClearOnly && !runtime.endlessMode ? (drillRunRef.current?.items.length ?? 0) : null;
       hud.wave = practiceMode || isWeakReviewRef.current ? 0 : runtime.waveIndex + 1;
       hud.endlessMode = runtime.endlessMode;
       const activeWeakQueue = isWeakReviewRef.current ? weakReviewQueueRef.current : null;
@@ -2459,7 +2528,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
       mountId,
       forceClear: () => {
         const runtime = runtimeRef.current;
-        if (phaseRef.current !== 'playing') return;
+        if (phaseRef.current !== 'playing' || runtime.coverageClearOnly) return;
         if (!runtime.practiceMode && runtime.targetEnemiesDefeated === 0) {
           runtime.elapsedSec = Math.max(runtime.elapsedSec, runtime.surviveSeconds);
         } else if (
@@ -2497,7 +2566,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
       forceEndlessPrompt: () => {
         const runtime = runtimeRef.current;
         if (phaseRef.current !== 'playing') return;
-        if (!runtime.endlessPromptEnabled || runtime.practiceMode) return;
+        if (!runtime.endlessPromptEnabled || runtime.practiceMode || runtime.coverageClearOnly) return;
         runtime.enemiesDefeated = Math.max(runtime.enemiesDefeated, runtime.targetEnemiesDefeated);
         runtime.awaitingEndlessChoice = true;
       },
@@ -2740,8 +2809,8 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
           }}
         >
           <DefensePracticeHud
-            phraseIndex={voicingKeyState?.index ?? judgeSnapshot.phraseIndex}
-            phraseCount={isChordVoicingStage ? (voicingKeyState?.keys.length ?? 1) : stage.phrases.length}
+            phraseIndex={drillRun?.cursor ?? voicingKeyState?.index ?? judgeSnapshot.phraseIndex}
+            phraseCount={drillRun?.items.length ?? (isChordVoicingStage ? (voicingKeyState?.keys.length ?? 1) : stage.phrases.length)}
             stepLabel={activeVoicingKey ?? undefined}
             isEnglishCopy={isEnglishCopy}
             onPrevPhrase={handlePrevPhrase}
@@ -2847,7 +2916,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
           isEnglishCopy={isEnglishCopy}
           weakPhrases={practiceMode ? [] : finalStats.weakPhrases}
           onStartWeakReview={
-            !practiceMode && finalStats.weakPhrases.length > 0
+            !practiceMode && !stage.voicingDrill && finalStats.weakPhrases.length > 0
               ? () => {
                 const queue = buildDefenseWeakReviewQueue(stage, finalStats.weakPhrases);
                 if (queue) {

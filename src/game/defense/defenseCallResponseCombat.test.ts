@@ -65,6 +65,18 @@ const crStage = {
 >;
 
 describe('computeDefenseCallResponseClearTarget', () => {
+  it('sizes the approximate KO budget to the drill without applying legacy all-key laps', () => {
+    const base = { ...crStage, playStyle: 'chord_voicing' as const, attackTrigger: 'measure' as const, callResponseLaps: 20 };
+    const phrase = makePhrase(3, 2);
+    const phrases = [{ ...phrase, chords: [...phrase.chords, ...phrase.chords, ...phrase.chords] }, makePhrase(9, 9)];
+    const chords = { ...base, voicingDrill: { mode: 'chords', rounds: 2 } as const };
+    const keys = { ...base, voicingDrill: { mode: 'keys', rounds: 2, keys: ['C', 'F', 'Bb', 'Eb'] } as const };
+    expect(computeDefenseEffectiveLaps(chords, phrases)).toEqual({ notesPerLap: 9, measuresPerLap: 3, laps: 2 });
+    expect(computeDefenseEffectiveLaps(keys, phrases)).toEqual({ notesPerLap: 72, measuresPerLap: 24, laps: 2 });
+    expect(computeDefenseCallResponseClearTarget(keys, phrases, lv5Difficulty))
+      .toBeGreaterThan(computeDefenseCallResponseClearTarget(chords, phrases, lv5Difficulty) ?? 0);
+  });
+
   it('returns positive kill target for stage 1-1 style (4 phrases × 3)', () => {
     const phrases = [
       makePhrase(6),

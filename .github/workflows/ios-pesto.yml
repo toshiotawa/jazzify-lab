@@ -49,7 +49,7 @@ jobs:
             -only-testing:JazzifyPestoTests/PestoModelInputsTests \
             -only-testing:JazzifyPestoTests/PestoDecimatorTests \
             CODE_SIGNING_ALLOWED=NO SWIFT_VERSION=5 test 2>&1 | tee artifacts/xcodebuild.log
-      - name: Run separate-tracks first-render speaker regression
+      - name: Run separate-tracks speaker and chord-voicing regressions
         run: |
           set -o pipefail
           xcodebuild -project ios/Jazzify.xcodeproj -scheme Jazzify -configuration Debug \
@@ -57,8 +57,14 @@ jobs:
             -resultBundlePath artifacts/VoiceSpeakerBleed.xcresult \
             -parallel-testing-enabled NO \
             -only-testing:JazzifyTests/DefenseSeparateTracksTransportTests/testVoiceInputDuckingIsAppliedBeforeFirstRender \
+            -only-testing:JazzifyTests/DefenseVoicingKeysTests \
+            -only-testing:JazzifyTests/DefenseCallResponseTests/testEffectiveLapsConfiguredKeyDrillUsesSelectedKeysRoundsAndPhraseRepeats \
+            -only-testing:JazzifyTests/DefenseCallResponseTests/testEffectiveLapsConfiguredChordDrillIgnoresPhraseRepeatsAndLegacyLaps \
             CODE_SIGNING_ALLOWED=NO SWIFT_VERSION=5 test 2>&1 | tee artifacts/xcodebuild-speaker-bleed.log
           grep -E 'Test Case .*testVoiceInputDuckingIsAppliedBeforeFirstRender.*passed' artifacts/xcodebuild-speaker-bleed.log
+          grep -E 'Test Case .*testConfiguredDrillDisablesKillClearButStillDefeatsEnemies.*passed' artifacts/xcodebuild-speaker-bleed.log
+          grep -E 'Test Case .*testEffectiveLapsConfiguredKeyDrillUsesSelectedKeysRoundsAndPhraseRepeats.*passed' artifacts/xcodebuild-speaker-bleed.log
+          grep -E 'Test Case .*testEffectiveLapsConfiguredChordDrillIgnoresPhraseRepeatsAndLegacyLaps.*passed' artifacts/xcodebuild-speaker-bleed.log
       - name: Restore canonical dependency lock
         if: always()
         run: ios/ensure-package-resolved.sh

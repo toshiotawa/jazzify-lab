@@ -21,6 +21,27 @@ enum DefenseCallResponseCombat {
         stage: DefenseStageDefinition,
         phrases: [DefensePhraseDefinition]
     ) -> EffectiveLaps? {
+        if stage.playStyle == .chordVoicing, let drill = stage.voicingDrill {
+            // Use the full template, not the currently presented chord/key.
+            guard let template = stage.phrases.first, drill.rounds > 0 else { return nil }
+            let notes = countPhraseNotes(template)
+            guard notes > 0, !template.chords.isEmpty else { return nil }
+            let multiplier: Int
+            switch drill.mode {
+            case .chords:
+                // Each stored chord row is presented once per round.
+                multiplier = 1
+            case .keys:
+                guard let keys = drill.keys, !keys.isEmpty else { return nil }
+                let repetitions = max(1, template.requiredCompletionCount ?? stage.requiredCompletionCount)
+                multiplier = keys.count * repetitions
+            }
+            return EffectiveLaps(
+                notesPerLap: notes * multiplier,
+                measuresPerLap: template.chords.count * multiplier,
+                laps: drill.rounds
+            )
+        }
         var notesPerLap = 0
         var measuresPerLap = 0
         for phrase in phrases {

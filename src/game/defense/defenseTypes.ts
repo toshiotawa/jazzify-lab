@@ -24,6 +24,10 @@ export type DefensePlayStyle = 'phrase' | 'chord_voicing';
 
 export type DefenseVoicingKeyMode = 'order' | 'random';
 
+export type DefenseVoicingDrill =
+  | { readonly mode: 'chords'; readonly rounds: number }
+  | { readonly mode: 'keys'; readonly rounds: number; readonly keys: readonly MajorKey[] };
+
 export interface DefensePhraseChordNote {
   readonly orderIndex: number;
   readonly pitchMidi: number;
@@ -95,6 +99,7 @@ export interface DefenseStage {
   readonly productionKeyboardHintMode: ProductionHintMode;
   readonly playStyle: DefensePlayStyle;
   readonly voicingKeyMode: DefenseVoicingKeyMode | null;
+  readonly voicingDrill?: DefenseVoicingDrill;
   readonly voicingLowestKey: MajorKey | null;
   readonly voicingStartKey: MajorKey | null;
   readonly voicingMinLowestNote: string | null;
@@ -189,6 +194,7 @@ export const DEFENSE_TUTORIAL_INPUT_SETUP_V1: DefenseTutorialOptions = {
 };
 
 export interface DefenseRuntime {
+  coverageClearOnly?: boolean;
   elapsedSec: number;
   playerHp: number;
   playerMaxHp: number;
