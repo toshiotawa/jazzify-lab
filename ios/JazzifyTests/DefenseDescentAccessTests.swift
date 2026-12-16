@@ -153,6 +153,79 @@ final class DefenseDescentAccessTests: XCTestCase {
         )
     }
 
+    func testFreeUserCannotUnlockClearedNodeInFloorTwoOrLater() {
+        let layout = buildLayout()
+        let cleared: Set<UUID> = [questId, stage1Id, stage2Id, blockBNodeId]
+        XCTAssertTrue(
+            DefenseDescentAccess.isNodeUnlocked(
+                nodeId: stage1Id,
+                blockLayouts: layout.blocks,
+                clearedNodeIds: cleared,
+                isPremium: false
+            )
+        )
+        XCTAssertFalse(
+            DefenseDescentAccess.isNodeUnlocked(
+                nodeId: blockBNodeId,
+                blockLayouts: layout.blocks,
+                clearedNodeIds: cleared,
+                isPremium: false
+            )
+        )
+        XCTAssertTrue(
+            DefenseDescentAccess.isNodeUnlocked(
+                nodeId: blockBNodeId,
+                blockLayouts: layout.blocks,
+                clearedNodeIds: cleared,
+                isPremium: true
+            )
+        )
+        let unlockedFree = DefenseDescentAccess.unlockedNodeIds(
+            blockLayouts: layout.blocks,
+            clearedNodeIds: cleared,
+            isPremium: false
+        )
+        XCTAssertTrue(unlockedFree.contains(stage1Id))
+        XCTAssertFalse(unlockedFree.contains(blockBNodeId))
+    }
+
+    func testFreeUserFrontierAndAccessibleBlockStayInFloorOneAfterClearingFloorOne() {
+        let layout = buildLayout()
+        let cleared: Set<UUID> = [questId, stage1Id, stage2Id, blockBNodeId]
+        XCTAssertEqual(
+            DefenseDescentAccess.findFrontierNodeId(
+                blockLayouts: layout.blocks,
+                clearedNodeIds: cleared,
+                isPremium: false
+            ),
+            stage2Id
+        )
+        XCTAssertEqual(
+            DefenseDescentAccess.accessibleBlockIndex(
+                blockLayouts: layout.blocks,
+                clearedNodeIds: cleared,
+                isPremium: false
+            ),
+            0
+        )
+        XCTAssertEqual(
+            DefenseDescentAccess.findFrontierNodeId(
+                blockLayouts: layout.blocks,
+                clearedNodeIds: cleared,
+                isPremium: true
+            ),
+            blockBNodeId
+        )
+        XCTAssertEqual(
+            DefenseDescentAccess.accessibleBlockIndex(
+                blockLayouts: layout.blocks,
+                clearedNodeIds: cleared,
+                isPremium: true
+            ),
+            1
+        )
+    }
+
     func testTutorialDoesNotBlockStageUnlock() {
         let tutorialId = UUID()
         let nodes = [

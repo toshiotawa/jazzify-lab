@@ -187,10 +187,14 @@ export const isPlayDescentNodeUnlocked = (
   clearedNodeIds: ReadonlySet<string>,
   isPremium: boolean,
 ): boolean => {
-  if (clearedNodeIds.has(nodeId)) return true;
+  // Check block premium gate before allowing cleared-node replay.
   for (const blockLayout of blockLayouts) {
     const nodeIndex = blockLayout.nodes.findIndex((n) => n.nodeId === nodeId);
     if (nodeIndex < 0) continue;
+    if (!isPremium && blockLayout.blockIndex >= 1) {
+      return false;
+    }
+    if (clearedNodeIds.has(nodeId)) return true;
     if (!isPlayDescentBlockUnlocked(
       blockLayout.blockIndex,
       blockLayouts,
@@ -232,7 +236,7 @@ export const getAccessiblePlayBlockIndex = (
   isPremium: boolean,
 ): number => {
   const frontier = findFrontierNodeId(blockLayouts, clearedNodeIds, isPremium);
-  if (!frontier) return Math.max(0, blockLayouts.length - 1);
+  if (!frontier) return 0;
   const blockIndex = blockLayouts.findIndex((b) => b.nodes.some((n) => n.nodeId === frontier));
   if (blockIndex < 0) return 0;
   const block = blockLayouts[blockIndex];
@@ -241,7 +245,13 @@ export const getAccessiblePlayBlockIndex = (
       .filter((n) => isPlayMapProgressionGate(n.node))
       .every((n) => clearedNodeIds.has(n.nodeId));
   if (blockCleared) {
-    return Math.min(blockIndex + 1, blockLayouts.length - 1);
+    const nextIndex = blockIndex + 1;
+    if (
+      nextIndex < blockLayouts.length
+      && isPlayDescentBlockUnlocked(nextIndex, blockLayouts, clearedNodeIds, isPremium)
+    ) {
+      return nextIndex;
+    }
   }
   return blockIndex;
 };
@@ -251,9 +261,14 @@ export const findFrontierNodeId = (
   clearedNodeIds: ReadonlySet<string>,
   isPremium: boolean,
 ): string | null => {
+  let lastUnlockedNodeId: string | null = null;
   for (const blockLayout of blockLayouts) {
     if (!isPlayDescentBlockUnlocked(blockLayout.blockIndex, blockLayouts, clearedNodeIds, isPremium)) {
       continue;
+    }
+    const tailNode = blockLayout.nodes[blockLayout.nodes.length - 1];
+    if (tailNode) {
+      lastUnlockedNodeId = tailNode.nodeId;
     }
     for (const node of blockLayout.nodes) {
       if (isPlayMapProgressionGate(node.node) && !clearedNodeIds.has(node.nodeId)) {
@@ -261,9 +276,7 @@ export const findFrontierNodeId = (
       }
     }
   }
-  const lastBlock = blockLayouts[blockLayouts.length - 1];
-  const lastNode = lastBlock?.nodes[lastBlock.nodes.length - 1];
-  return lastNode?.nodeId ?? null;
+  return lastUnlockedNodeId;
 };
 
 export const countStageNodes = (layout: PlayDescentLayout): number => {
