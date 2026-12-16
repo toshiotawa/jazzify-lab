@@ -42,9 +42,24 @@ export interface DefenseEffectiveLaps {
 }
 
 export const computeDefenseEffectiveLaps = (
-  stage: Pick<DefenseStage, 'requiredCompletionCount' | 'callResponseLaps' | 'playStyle'>,
+  stage: Pick<DefenseStage, 'requiredCompletionCount' | 'callResponseLaps' | 'playStyle' | 'voicingDrill'>,
   phrases: readonly DefensePhrase[],
 ): DefenseEffectiveLaps | null => {
+  const drill = stage.playStyle === 'chord_voicing' ? stage.voicingDrill : null;
+  if (drill) {
+    const template = phrases[0];
+    if (!template || template.chords.length === 0) return null;
+    const notes = countDefensePhraseNotes(template);
+    if (notes <= 0) return null;
+    const repeats = drill.mode === 'keys'
+      ? drill.keys.length * Math.max(1, template.requiredCompletionCount ?? stage.requiredCompletionCount)
+      : 1;
+    return {
+      notesPerLap: notes * repeats,
+      measuresPerLap: template.chords.length * repeats,
+      laps: drill.rounds,
+    };
+  }
   let notesPerLap = 0;
   let measuresPerLap = 0;
   for (const phrase of phrases) {
@@ -152,6 +167,7 @@ export const computeDefenseCallResponseClearTarget = (
     | 'callResponseLaps'
     | 'attackTrigger'
     | 'playStyle'
+    | 'voicingDrill'
   >,
   phrases: readonly DefensePhrase[],
   difficulty: Pick<DefenseDifficulty, 'enemyHp' | 'maxEnemies' | 'enemySpeedPxPerSec' | 'enemyDamage' | 'attackIntervalSec' | 'attackRangePx' | 'level'>,

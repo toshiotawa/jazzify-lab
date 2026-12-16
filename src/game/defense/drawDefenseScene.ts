@@ -406,6 +406,10 @@ const drawDefenseHud = (
     ctx.fillStyle = '#ffffff';
     ctx.font = `900 30px ${HUD_FONT}`;
     ctx.fillText(`ENDLESS · KO ${hud.enemiesDefeated}`, width / 2, 18);
+  } else if (hud.coverageTotal != null && hud.coverageCompleted != null) {
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 30px ' + HUD_FONT;
+    ctx.fillText(String(hud.coverageCompleted) + '/' + String(hud.coverageTotal), width / 2, 18);
   } else if (hud.targetEnemiesDefeated > 0) {
     ctx.fillStyle = '#ffffff';
     ctx.font = `900 30px ${HUD_FONT}`;

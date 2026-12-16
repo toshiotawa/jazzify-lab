@@ -19,6 +19,7 @@ struct EarTrainingHUDView: View {
     var rightControlsLeading: AnyView? = nil
     /// 固定表示数（nil のときは幅から算出。Defense は 4）
     var chordChipVisibleCount: Int? = nil
+    var timeBadgeSymbol: String = "clock.fill"
 
     private let chordChipWidth: CGFloat = 76
     private let phraseSlotGap: CGFloat = 5
@@ -148,7 +149,7 @@ struct EarTrainingHUDView: View {
             textColor = .white
         }
         return HStack(spacing: 4) {
-            Image(systemName: "clock.fill")
+            Image(systemName: timeBadgeSymbol)
                 .font(.system(size: 9, weight: .bold))
                 .foregroundColor(textColor.opacity(0.85))
             Text(hud.timeLabel)

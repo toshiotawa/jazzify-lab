@@ -458,7 +458,10 @@ struct DefenseGameView: View {
 
     private var defensePracticeHud: some View {
         let stepLabel: String
-        if DefenseVoicingKeys.isChordVoicingStage(session.stage),
+        if session.stage.voicingDrill?.mode == .chords,
+           let chord = session.activePhrases.first?.chords.first {
+            stepLabel = chord.chordName
+        } else if DefenseVoicingKeys.isChordVoicingStage(session.stage),
            let keyState = session.voicingKeyState {
             stepLabel = keyState.currentKey
         } else {
@@ -467,7 +470,8 @@ struct DefenseGameView: View {
                 : "Phrase \(session.judgeState.phraseIndex + 1)"
         }
         let canStepPhrase = session.phase == .playing && (
-            DefenseVoicingKeys.isChordVoicingStage(session.stage) || session.stage.phrases.count > 1
+            session.voicingDrillState.map { $0.bag.count > 1 }
+                ?? (DefenseVoicingKeys.isChordVoicingStage(session.stage) || session.stage.phrases.count > 1)
         )
 
         return defensePracticeStepperRow(
@@ -641,6 +645,9 @@ struct DefenseGameView: View {
             timeLabel = "∞  ·  KO \(session.hud.enemiesDefeated)"
         } else if session.hud.endlessMode {
             timeLabel = "ENDLESS · KO \(session.hud.enemiesDefeated)"
+        } else if let drill = session.voicingDrillState {
+            let label = locale == .ja ? "達成" : "Done"
+            timeLabel = "\(label) \(drill.completedItems)/\(drill.totalItems)  ·  KO \(session.hud.enemiesDefeated)"
         } else if session.hud.targetEnemiesDefeated > 0 {
             let koProgress = "KO \(session.hud.enemiesDefeated)/\(session.hud.targetEnemiesDefeated)"
             if session.hud.wave > 0 {
@@ -661,7 +668,7 @@ struct DefenseGameView: View {
                 enemyHp: 0,
                 enemyMaxHp: 1,
                 practiceMode: session.practiceMode,
-                timeRemaining: session.hud.remainSec,
+                timeRemaining: session.voicingDrillState == nil ? session.hud.remainSec : .max,
                 timeLabel: timeLabel,
                 hideTimeLabel: false,
                 hidePlayerHpBar: false,
@@ -693,7 +700,10 @@ struct DefenseGameView: View {
                     defenseOctaveStepper
                 }
             ),
-            chordChipVisibleCount: DefenseProgressionTimeline.hudSlotCount
+            chordChipVisibleCount: DefenseProgressionTimeline.hudSlotCount,
+            timeBadgeSymbol: session.voicingDrillState == nil || session.practiceMode || session.hud.endlessMode
+                ? "clock.fill"
+                : "checkmark.circle.fill"
         )
     }
 

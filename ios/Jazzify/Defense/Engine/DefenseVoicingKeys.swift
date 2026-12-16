@@ -20,6 +20,44 @@ struct DefenseVoicingKeyState: Equatable, Sendable {
     }
 }
 
+/// A fair shuffled bag: each configured item appears exactly once per round.
+struct DefenseVoicingDrillState: Equatable {
+    let mode: DefenseVoicingDrill.Mode
+    let rounds: Int
+    var bag: [Int]
+    var index = 0
+    var completedRounds = 0
+
+    init(config: DefenseVoicingDrill, itemCount: Int, practiceMode: Bool = false) {
+        mode = config.mode
+        rounds = config.rounds
+        let items = Array(0..<itemCount)
+        bag = practiceMode ? items : items.shuffled()
+    }
+
+    var currentItem: Int { bag[index] }
+    var totalItems: Int { rounds * bag.count }
+    var completedItems: Int { min(totalItems, completedRounds * bag.count + index) }
+
+    /// Returns true only after every item in every configured round was completed.
+    mutating func completeCurrent() -> Bool {
+        if completedRounds >= rounds { return true }
+        if index + 1 < bag.count { index += 1; return false }
+        completedRounds += 1
+        if completedRounds >= rounds { return true }
+        let previous = bag[index]
+        bag.shuffle()
+        if bag.count > 1 && bag[0] == previous { bag.swapAt(0, 1) }
+        index = 0
+        return false
+    }
+
+    mutating func stepPractice(_ delta: Int) {
+        guard !bag.isEmpty else { return }
+        index = (index + delta % bag.count + bag.count) % bag.count
+    }
+}
+
 enum DefenseVoicingKeys {
     static func isChordVoicingStage(_ stage: DefenseStageDefinition) -> Bool {
         stage.playStyle == .chordVoicing
@@ -96,8 +134,12 @@ enum DefenseVoicingKeys {
         else {
             return DefenseKeyboardRange.allPitchMidis(in: stage.phrases)
         }
+        if stage.voicingDrill?.mode == .chords {
+            return DefenseKeyboardRange.allPitchMidis(in: [template])
+        }
+        let keys = stage.voicingDrill?.keys ?? TrainingTwoHandVoicingTables.allMajorKeys
         var midis: [Int] = []
-        for key in TrainingTwoHandVoicingTables.allMajorKeys {
+        for key in keys {
             let phrase = transposePhrase(
                 template,
                 referenceKey: referenceKey,

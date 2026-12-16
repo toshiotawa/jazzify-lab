@@ -244,4 +244,81 @@ final class DefenseVoicingKeysTests: XCTestCase {
         XCTAssertEqual(fRange.minMidi, cRange.minMidi)
         XCTAssertEqual(fRange.maxMidi, cRange.maxMidi)
     }
+
+    func testConfiguredKeyBagCompletesAllItemsEachRound() {
+        let config = DefenseVoicingDrill(mode: .keys, rounds: 3, keys: ["C", "F", "Bb", "Eb"])
+        var state = DefenseVoicingDrillState(config: config, itemCount: 4)
+        for round in 0..<3 {
+            var seen = Set<Int>()
+            for index in 0..<4 {
+                XCTAssertTrue(seen.insert(state.currentItem).inserted)
+                let done = state.completeCurrent()
+                XCTAssertEqual(done, round == 2 && index == 3)
+                XCTAssertEqual(state.completedItems, round * 4 + index + 1)
+            }
+            XCTAssertEqual(seen, Set(0..<4))
+        }
+    }
+
+    func testSingleChordCanCompleteSeveralRoundsAndPracticeDoesNotCount() {
+        let config = DefenseVoicingDrill(mode: .chords, rounds: 2, keys: nil)
+        var state = DefenseVoicingDrillState(config: config, itemCount: 1)
+        state.stepPractice(1)
+        XCTAssertEqual(state.completedRounds, 0)
+        XCTAssertFalse(state.completeCurrent())
+        XCTAssertTrue(state.completeCurrent())
+    }
+
+    func testBagPracticeSteppingNeverCompletesRounds() {
+        let config = DefenseVoicingDrill(mode: .keys, rounds: 2, keys: ["C", "F", "Bb", "Eb"])
+        var state = DefenseVoicingDrillState(config: config, itemCount: 4, practiceMode: true)
+        XCTAssertEqual(state.bag, [0, 1, 2, 3])
+        let original = state.currentItem
+        state.stepPractice(-1)
+        state.stepPractice(1)
+        XCTAssertEqual(state.currentItem, original)
+        XCTAssertEqual(state.completedRounds, 0)
+    }
+
+    private var testDifficulty: DefenseDifficultyDefinition {
+        DefenseDifficultyDefinition(
+            level: 1, enemyHp: 1, spawnIntervalSec: 10, maxEnemies: 1,
+            enemySpeedPxPerSec: 0, enemyDamage: 1, attackIntervalSec: 10, attackRangePx: 10
+        )
+    }
+
+    func testConfiguredDrillDisablesTimerClearEvenWithoutKillTarget() {
+        var runtime = DefenseRuntimeState(playerHp: 20, surviveSeconds: 1, maxEnemies: 1)
+        runtime.elapsedSec = 2
+        runtime.coverageClearOnly = true
+        var legacy = runtime
+        legacy.coverageClearOnly = false
+        DefenseGameLoop.tick(runtime: &runtime, difficulty: testDifficulty, deltaTime: 0)
+        DefenseGameLoop.tick(runtime: &legacy, difficulty: testDifficulty, deltaTime: 0)
+        XCTAssertEqual(runtime.result, .playing)
+        XCTAssertEqual(legacy.result, .clear)
+    }
+
+    func testConfiguredDrillDisablesKillClearButStillDefeatsEnemies() {
+        var runtime = DefenseRuntimeState(playerHp: 20, surviveSeconds: 120, maxEnemies: 1)
+        runtime.coverageClearOnly = true
+        runtime.targetEnemiesDefeated = 1
+        runtime.enemies[0].isActive = true
+        runtime.enemies[0].hp = 1
+        var legacy = runtime
+        legacy.coverageClearOnly = false
+        runtime.endlessPromptEnabled = true
+        XCTAssertTrue(DefenseGameLoop.performSlash(runtime: &runtime, difficulty: testDifficulty))
+        XCTAssertTrue(DefenseGameLoop.performSlash(runtime: &legacy, difficulty: testDifficulty))
+        XCTAssertEqual(runtime.enemiesDefeated, 1)
+        XCTAssertEqual(runtime.result, .playing)
+        XCTAssertEqual(legacy.result, .clear)
+
+        runtime.enemies[0].isActive = true
+        runtime.enemies[0].hp = 1
+        XCTAssertTrue(DefenseGameLoop.performSlash(runtime: &runtime, difficulty: testDifficulty))
+        XCTAssertEqual(runtime.enemiesDefeated, 2)
+        XCTAssertEqual(runtime.result, .playing)
+        XCTAssertFalse(runtime.awaitingEndlessChoice)
+    }
 }

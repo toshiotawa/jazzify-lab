@@ -31,6 +31,8 @@ import type { MajorKey } from '@/utils/twoHandVoicingIntermediateCourse';
 import type { ProductionHintMode } from '@/types';
 import { parseProductionHintMode } from '@/utils/resolveProductionHintModes';
 
+import { defenseVoicingDrillPracticeItems, parseDefenseVoicingDrill } from '@/game/defense/defenseVoicingDrill';
+
 interface StageRow {
   id: string;
   slug: string;
@@ -55,6 +57,7 @@ interface StageRow {
   production_keyboard_hint_mode: string;
   play_style: string;
   voicing_key_mode: string | null;
+  voicing_drill?: unknown;
   voicing_lowest_key: string | null;
   voicing_start_key: string | null;
   voicing_min_lowest_note: string | null;
@@ -176,9 +179,7 @@ const mapProgressionChordRow = (row: ProgressionChordRow): DefenseStageProgressi
 export async function fetchDefenseStageDetail(stageId: string): Promise<DefenseStage | null> {
   const supabase = getSupabaseClient();
 
-  const { data: stageRow, error: stageError } = await supabase
-    .from('defense_stages')
-    .select(`
+  const baseColumns = `
       id, slug, stage_number, title, title_en, bpm, beats_per_bar, phrase_bars,
       progression_bars, audio_registration_mode, audio_url, melody_audio_url,
       staff_layout, attack_trigger, key_fifths, required_completion_count, difficulty_level,
@@ -186,16 +187,24 @@ export async function fetchDefenseStageDetail(stageId: string): Promise<DefenseS
       play_style, voicing_key_mode, voicing_lowest_key, voicing_start_key,
       voicing_min_lowest_note, play_root_on_chord_change,
       audio_loop_bars, call_response_bars, call_response_response_bars, call_response_laps
-    `)
-    .eq('id', stageId)
-    .maybeSingle();
-
-  if (stageError || !stageRow) {
-    return null;
+  `;
+  const fetchStage = (columns: string) => supabase
+    .from('defense_stages').select(columns).eq('id', stageId).maybeSingle();
+  let stageResult = await fetchStage(`${baseColumns}, voicing_drill`);
+  // Staggered deployment: only retry the legacy projection for the missing new column.
+  if (stageResult.error?.code === '42703' && stageResult.error.message.includes('voicing_drill')) {
+    stageResult = await fetchStage(baseColumns);
   }
-
-  const stage = stageRow as StageRow;
-
+  if (stageResult.error || !stageResult.data) return null;
+  const stage = stageResult.data as unknown as StageRow;
+  const drill = parseDefenseVoicingDrill(stage.voicing_drill);
+  if (stage.voicing_drill != null && (
+    drill == null || stage.play_style !== 'chord_voicing' || stage.attack_trigger !== 'measure'
+    || stage.audio_registration_mode !== 'single_source' || !stage.audio_url?.trim()
+    || stage.call_response_bars != null || stage.call_response_response_bars != null
+    || (drill.mode === 'keys' && (!parseMajorKey(stage.voicing_lowest_key) || !stage.voicing_min_lowest_note))
+    || stage.melody_audio_url != null
+  )) return null;
   const { data: phraseRows, error: phraseError } = await supabase
     .from('defense_phrases')
     .select(`
@@ -318,6 +327,7 @@ export async function fetchDefenseStageDetail(stageId: string): Promise<DefenseS
     productionKeyboardHintMode: parseProductionHintMode(stage.production_keyboard_hint_mode),
     playStyle: parsePlayStyle(stage.play_style),
     voicingKeyMode: parseVoicingKeyMode(stage.voicing_key_mode),
+    ...(drill ? { voicingDrill: drill } : {}),
     voicingLowestKey: parseMajorKey(stage.voicing_lowest_key),
     voicingStartKey: parseMajorKey(stage.voicing_start_key),
     voicingMinLowestNote: stage.voicing_min_lowest_note,
@@ -335,6 +345,7 @@ export async function fetchDefenseStageDetail(stageId: string): Promise<DefenseS
     return null;
   }
 
+  if (drill && defenseVoicingDrillPracticeItems(mappedStage).length === 0) return null;
   return mappedStage;
 }
 

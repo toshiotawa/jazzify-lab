@@ -96,6 +96,7 @@ enum DefenseGameLoop {
     }
 
     private static func timedClearEnabled(runtime: DefenseRuntimeState) -> Bool {
+        if runtime.coverageClearOnly { return false }
         if isEnemyKillClearMode(runtime) { return false }
         if runtime.practiceMode || runtime.weakReviewMode { return false }
         if let tutorial = runtime.tutorial {
@@ -374,6 +375,7 @@ enum DefenseGameLoop {
             defeatedNow = true
             runtime.enemiesDefeated += 1
             if isEnemyKillClearMode(runtime),
+               !runtime.coverageClearOnly,
                !runtime.endlessMode,
                runtime.enemiesDefeated >= runtime.targetEnemiesDefeated {
                 if runtime.endlessPromptEnabled {

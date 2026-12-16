@@ -233,8 +233,12 @@ export const collectDefenseVoicingKeyboardMidis = (stage: DefenseStage): number[
   if (!template) return [];
   const referenceKey = stage.voicingLowestKey ?? 'C';
   const minNote = stage.voicingMinLowestNote ?? 'C3';
+  if (stage.voicingDrill?.mode === 'chords') {
+    return template.chords.flatMap((chord) => chord.notes.map((note) => note.pitchMidi));
+  }
   const midis: number[] = [];
-  for (const key of DEFENSE_MAJOR_KEYS) {
+  const keys = stage.voicingDrill?.mode === 'keys' ? stage.voicingDrill.keys : DEFENSE_MAJOR_KEYS;
+  for (const key of keys) {
     const phrase = transposeDefensePhraseToKey(template, referenceKey, key, minNote);
     for (const chord of phrase.chords) {
       for (const note of chord.notes) {
