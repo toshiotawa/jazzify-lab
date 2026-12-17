@@ -402,7 +402,7 @@ extension SupabaseService {
 
         let courses: [CoachingSlideCourseRow] = try await client
             .from("coaching_slide_courses")
-            .select("id, slug, title, title_en, description, description_en, order_index")
+            .select("id, slug, title, title_en, description, description_en, order_index, audience")
             .eq("is_published", value: true)
             .order("order_index", ascending: true)
             .execute()
@@ -454,6 +454,17 @@ extension SupabaseService {
         let directUnlockSet = Set(directUnlockRows.map(\.slideId))
         let slugByCourse = Dictionary(uniqueKeysWithValues: courses.map { ($0.id, $0.slug) })
         let grouped = Dictionary(grouping: slideRows, by: \.courseId)
+        // The onboarding course is visible even when the regular catalog is restricted.
+        let needsInheritedOnboardingAudience = courses.contains { course in
+            course.slug == "onboarding-questionnaire" && course.audience == nil &&
+                (grouped[course.id]?.contains { (2...5).contains($0.orderIndex) } ?? false)
+        }
+        let inheritedOnboardingAudience: String?
+        if needsInheritedOnboardingAudience {
+            inheritedOnboardingAudience = try? await fetchCoachingSlideCatalogAudience()
+        } else {
+            inheritedOnboardingAudience = nil
+        }
 
         return courses.map { course in
             let maxOrder = unlockByCourse[course.id] ?? 0
@@ -476,7 +487,10 @@ extension SupabaseService {
             return CoachingSlideCourseWithSlides(
                 course: course,
                 maxUnlockedOrder: maxOrder,
-                slides: slides
+                slides: slides,
+                allowsDefaultUnlock: isOnboardingCourse
+                    ? (course.audience ?? inheritedOnboardingAudience) == "subscribers"
+                    : course.audience != "admins_only"
             )
         }
     }

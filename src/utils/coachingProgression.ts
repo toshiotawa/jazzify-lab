@@ -245,7 +245,7 @@ export const coachingSlideStatus = (
   slide: CoachingSlideProgressInput,
   slides: readonly CoachingSlideProgressInput[],
   maxUnlockedOrder: number,
-  options?: { readonly isAdmin?: boolean },
+  options?: { readonly isAdmin?: boolean; readonly allowsDefaultUnlock?: boolean },
 ): CoachingSlideStatus => {
   if (slide.isCleared) {
     return slide.completionStatus === 'partial' ? 'partial' : 'cleared';
@@ -253,6 +253,7 @@ export const coachingSlideStatus = (
   if (options?.isAdmin === true || slide.isOnboardingDefault === true) {
     return 'unlocked';
   }
+  if (options?.allowsDefaultUnlock !== false && slide.orderIndex >= 1 && slide.orderIndex <= 5) return 'unlocked';
   const withinOrderLimit = maxUnlockedOrder > 0 && slide.orderIndex <= maxUnlockedOrder;
   if (!withinOrderLimit && slide.isDirectlyUnlocked !== true) {
     return 'locked';

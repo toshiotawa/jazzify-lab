@@ -183,6 +183,7 @@ export interface CoachingSlideCourseWithSlides {
   course: CoachingSlideCourse;
   max_unlocked_order: number;
   slides: CoachingSlideSummary[];
+  allowsDefaultUnlock?: boolean;
 }
 
 export interface CoachingSlideQuizSubmitResult {
@@ -1059,8 +1060,19 @@ export const fetchCoachingSlideCatalog = async (): Promise<CoachingSlideCourseWi
     });
     slidesByCourse.set(slide.course_id, list);
   }
+  // Onboarding is visible to members even when the regular catalog is restricted.
+  const needsInheritedOnboardingAudience = coursesResult.rows.some((course) =>
+    course.slug === 'onboarding-questionnaire' && course.audience === null &&
+    slidesByCourse.get(course.id)?.some((slide) => slide.order_index >= 2 && slide.order_index <= 5),
+  );
+  const inheritedOnboardingAudience = needsInheritedOnboardingAudience
+    ? await fetchCoachingGlobalSlideAudience()
+    : 'admins_only';
   return coursesResult.rows.map((course) => ({
     course,
+    allowsDefaultUnlock: course.slug === 'onboarding-questionnaire'
+      ? (course.audience ?? inheritedOnboardingAudience) === 'subscribers'
+      : course.audience !== 'admins_only',
     max_unlocked_order: unlockMap.get(course.id) ?? 0,
     slides: slidesByCourse.get(course.id) ?? [],
   }));

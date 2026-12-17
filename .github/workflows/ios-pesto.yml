@@ -58,6 +58,8 @@ jobs:
             -parallel-testing-enabled NO \
             -only-testing:JazzifyTests/DefenseSeparateTracksTransportTests/testVoiceInputDuckingIsAppliedBeforeFirstRender \
             -only-testing:JazzifyTests/DefenseVoicingKeysTests \
+            -only-testing:JazzifyTests/CoachingProgressionTests/testFirstFiveLessonsOpenWithoutGrantOrPriorClears \
+            -only-testing:JazzifyTests/CoachingProgressionTests/testLessonSixStillRequiresGrantAndPreviousClears \
             -only-testing:JazzifyTests/DefensePhraseJudgeTests \
             -only-testing:JazzifyTests/DefenseWeakPhrasesTests \
             -only-testing:JazzifyTests/DefenseCallResponseTests/testEffectiveLapsConfiguredKeyDrillUsesSelectedKeysRoundsAndPhraseRepeats \
@@ -72,6 +74,8 @@ jobs:
           grep -E 'Test Case .*testHorizontalModeWaitsForWholeVoicingRow.*passed' artifacts/xcodebuild-speaker-bleed.log
           grep -E 'Test Case .*testHorizontalOrderedCanRepeatTonicInSeparateSteps.*passed' artifacts/xcodebuild-speaker-bleed.log
           grep -E 'Test Case .*testQuestionReviewFiltersRanksAndKeepsOriginalPoolIdentity.*passed' artifacts/xcodebuild-speaker-bleed.log
+          grep -E 'Test Case .*testFirstFiveLessonsOpenWithoutGrantOrPriorClears.*passed' artifacts/xcodebuild-speaker-bleed.log
+          grep -E 'Test Case .*testLessonSixStillRequiresGrantAndPreviousClears.*passed' artifacts/xcodebuild-speaker-bleed.log
       - name: Restore canonical dependency lock
         if: always()
         run: ios/ensure-package-resolved.sh

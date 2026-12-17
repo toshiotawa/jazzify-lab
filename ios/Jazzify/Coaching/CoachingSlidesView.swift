@@ -212,7 +212,7 @@ struct CoachingSlidesView: View {
                     let total = entry.slides.count
                     let cleared = entry.slides.filter(\.isCleared).count
                     let partialCount = entry.slides.filter { $0.isCleared && $0.completionStatus == .partial }.count
-                    let unlockedLimit = isAdmin ? total : min(entry.maxUnlockedOrder, total)
+                    let accessibleCount = entry.slides.filter { statusFor(slide: $0, in: entry) != .locked }.count
                     Button {
                         selectedCourseId = entry.course.id
                         expandedCourseIds.insert(entry.course.id)
@@ -253,8 +253,8 @@ struct CoachingSlidesView: View {
                                         .clipShape(Capsule())
                                 }
                                 Text(
-                                    unlockedLimit > 0
-                                        ? (locale == .ja ? "#\(unlockedLimit)まで解放" : "Up to #\(unlockedLimit)")
+                                    accessibleCount > 0
+                                        ? (locale == .ja ? "閲覧可能 \(accessibleCount) / \(total)" : "Available \(accessibleCount) / \(total)")
                                         : (locale == .ja ? "未解放" : "Locked")
                                 )
                                 .font(.caption2)
@@ -1303,7 +1303,8 @@ struct CoachingSlidesView: View {
                 )
             },
             maxUnlockedOrder: entry.maxUnlockedOrder,
-            isAdmin: isAdmin
+            isAdmin: isAdmin,
+            allowsDefaultUnlock: entry.allowsDefaultUnlock
         )
     }
 

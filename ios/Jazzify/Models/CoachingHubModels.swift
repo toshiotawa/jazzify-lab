@@ -564,9 +564,10 @@ struct CoachingSlideCourseRow: Codable, Identifiable, Sendable {
     let description: String
     let descriptionEn: String
     let orderIndex: Int
+    let audience: String?
 
     enum CodingKeys: String, CodingKey {
-        case id, slug, title, description
+        case id, slug, title, description, audience
         case titleEn = "title_en"
         case descriptionEn = "description_en"
         case orderIndex = "order_index"
@@ -923,6 +924,7 @@ struct CoachingSlideCourseWithSlides: Identifiable, Sendable {
     let course: CoachingSlideCourseRow
     let maxUnlockedOrder: Int
     let slides: [CoachingSlideListRow]
+    let allowsDefaultUnlock: Bool
 }
 
 struct CoachingSlideDeepLink: Equatable, Sendable {

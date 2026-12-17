@@ -127,8 +127,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
   const getSlideStatus = useCallback(
     (
       slide: CoachingSlideSummary,
-      courseSlides: readonly CoachingSlideSummary[],
-      maxUnlockedOrder: number,
+      entry: CoachingSlideCourseWithSlides,
     ): CoachingSlideStatus =>
       coachingSlideStatus(
         {
@@ -139,7 +138,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
           isDirectlyUnlocked: slide.is_directly_unlocked,
           isOnboardingDefault: slide.is_onboarding_default,
         },
-        courseSlides.map((row) => ({
+        entry.slides.map((row) => ({
           slideId: row.id,
           orderIndex: row.order_index,
           isCleared: row.is_cleared,
@@ -147,8 +146,8 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
           isDirectlyUnlocked: row.is_directly_unlocked,
           isOnboardingDefault: row.is_onboarding_default,
         })),
-        maxUnlockedOrder,
-        { isAdmin },
+        entry.max_unlocked_order,
+        { isAdmin, allowsDefaultUnlock: entry.allowsDefaultUnlock },
       ),
     [isAdmin],
   );
@@ -369,10 +368,10 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
     const prev = idx > 0 ? list[idx - 1] : null;
     const next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
     const prevStatus = prev
-      ? getSlideStatus(prev, list, selectedCourseEntry.max_unlocked_order)
+      ? getSlideStatus(prev, selectedCourseEntry)
       : 'locked';
     const nextStatus = next
-      ? getSlideStatus(next, list, selectedCourseEntry.max_unlocked_order)
+      ? getSlideStatus(next, selectedCourseEntry)
       : 'locked';
     return {
       prev,
@@ -868,11 +867,8 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
               (slide) => slide.is_cleared && slide.completion_status === 'partial',
             ).length;
             const clearedCount = fullClearedCount + partialClearedCount;
-            const unlockedLimit = isAdmin
-              ? totalCount
-              : Math.min(entry.max_unlocked_order, totalCount);
             const accessibleCount = entry.slides.filter(
-              (slide) => getSlideStatus(slide, entry.slides, entry.max_unlocked_order) !== 'locked',
+              (slide) => getSlideStatus(slide, entry) !== 'locked',
             ).length;
             return (
               <div
@@ -909,17 +905,9 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                     </span>
                   ) : null}
                   <span className="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-600 text-gray-300">
-                    {unlockedLimit > 0
-                      ? isEnglishCopy
-                        ? `Unlocked up to #${unlockedLimit}`
-                        : `#${unlockedLimit} まで解放`
-                      : accessibleCount > 0
-                        ? isEnglishCopy
-                          ? 'Available'
-                          : '閲覧可能'
-                        : isEnglishCopy
-                          ? 'Locked'
-                          : '未解放'}
+                    {accessibleCount > 0
+                      ? (isEnglishCopy ? `Available ${accessibleCount} / ${totalCount}` : `閲覧可能 ${accessibleCount} / ${totalCount}`)
+                      : (isEnglishCopy ? 'Locked' : '未解放')}
                   </span>
                 </div>
               </button>
@@ -989,11 +977,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
           ) : (
             <ul className="grid gap-2.5 sm:grid-cols-2">
               {selectedCourseEntry.slides.map((slide) => {
-                const status = getSlideStatus(
-                  slide,
-                  selectedCourseEntry.slides,
-                  selectedCourseEntry.max_unlocked_order,
-                );
+                const status = getSlideStatus(slide, selectedCourseEntry);
                 const locked = status === 'locked';
                 return (
                   <li key={slide.id}>
@@ -1934,11 +1918,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                           {isEnglishCopy ? 'View slide list →' : 'このコースの一覧を見る →'}
                         </button>
                         {entry.slides.map((slide) => {
-                          const status = getSlideStatus(
-                            slide,
-                            entry.slides,
-                            entry.max_unlocked_order,
-                          );
+                          const status = getSlideStatus(slide, entry);
                           const locked = status === 'locked';
                           const active = activeSlideId === slide.id && view === 'slide';
                           return (

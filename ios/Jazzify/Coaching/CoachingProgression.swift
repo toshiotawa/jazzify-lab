@@ -179,12 +179,14 @@ enum CoachingProgression {
         slide: CoachingSlideProgressInput,
         slides: [CoachingSlideProgressInput],
         maxUnlockedOrder: Int,
-        isAdmin: Bool = false
+        isAdmin: Bool = false,
+        allowsDefaultUnlock: Bool = true
     ) -> CoachingSlideStatus {
         if slide.isCleared {
             return slide.completionStatus == .partial ? .partial : .cleared
         }
         if isAdmin || slide.isOnboardingDefault { return .unlocked }
+        if allowsDefaultUnlock && (1...5).contains(slide.orderIndex) { return .unlocked }
         let withinOrderLimit = maxUnlockedOrder > 0 && slide.orderIndex <= maxUnlockedOrder
         if !withinOrderLimit && !slide.isDirectlyUnlocked { return .locked }
         if slide.orderIndex > 1 {
