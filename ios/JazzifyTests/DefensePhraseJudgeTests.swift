@@ -34,6 +34,43 @@ final class DefensePhraseJudgeTests: XCTestCase {
         ]
     )
 
+    func testHorizontalModeWaitsForWholeVoicingRow() {
+        let initial = DefensePhraseJudge.createInitialState(phrases: [phrase])
+        let firstNote = DefensePhraseJudge.evaluateNoteOn(
+            state: initial, stageRequiredCompletionCount: 1, pitchClass: 2,
+            sequential: true, attackTrigger: .measure, playStyle: .chordVoicing, attackOnWholeMeasure: true
+        )
+        XCTAssertFalse(firstNote.attack)
+        let secondNote = DefensePhraseJudge.evaluateNoteOn(
+            state: firstNote.nextState, stageRequiredCompletionCount: 1, pitchClass: 4,
+            sequential: true, attackTrigger: .measure, playStyle: .chordVoicing, attackOnWholeMeasure: true
+        )
+        XCTAssertTrue(secondNote.attack)
+        XCTAssertTrue(secondNote.measureCompleted)
+    }
+
+    func testHorizontalOrderedCanRepeatTonicInSeparateSteps() {
+        let notes = [
+            SurvivalPhraseChordNote(orderIndex: 0, pitchMidi: 60, pitchClass: 0, noteName: "C4", staff: 1, stepIndex: 0),
+            SurvivalPhraseChordNote(orderIndex: 1, pitchMidi: 64, pitchClass: 4, noteName: "E4", staff: 1, stepIndex: 1),
+            SurvivalPhraseChordNote(orderIndex: 2, pitchMidi: 72, pitchClass: 0, noteName: "C5", staff: 1, stepIndex: 2),
+        ]
+        let row = SurvivalPhraseChord(id: "1", orderIndex: 0, chordName: "CM", measureNumber: 1, notes: notes)
+        let chord = DefensePhraseDefinition(
+            id: "scale", orderIndex: 0, title: "Scale", audioUrl: "", loopStartMeasure: nil,
+            loopEndMeasure: nil, keyFifths: 0, requiredCompletionCount: 1, chords: [row]
+        )
+        var state = DefensePhraseJudge.createInitialState(phrases: [chord])
+        for (index, pc) in [0, 4, 0].enumerated() {
+            let result = DefensePhraseJudge.evaluateNoteOn(
+                state: state, stageRequiredCompletionCount: 1, pitchClass: pc, sequential: true,
+                attackTrigger: .measure, playStyle: .chordVoicing, attackOnWholeMeasure: true
+            )
+            XCTAssertEqual(result.attack, index == 2)
+            state = result.nextState
+        }
+    }
+
     func testMeasureModeFiresAttackOnlyOnMeasureComplete() {
         var state = DefensePhraseJudge.createInitialState(phrases: [phrase])
         let first = DefensePhraseJudge.evaluateNoteOn(

@@ -25,11 +25,18 @@ struct DefenseWeakPhraseItem: Identifiable, Sendable, Equatable {
     let label: String
     let voicingKey: String?
     let maxLoopsTaken: Int
+    var wrongAttempts: Int? = nil
+    var activeQuestionSeconds: TimeInterval? = nil
 }
 
 struct DefenseWeakReviewQueue: Sendable, Equatable {
     let playStyle: DefensePlayStyle
     let items: [DefenseWeakPhraseItem]
+}
+
+struct DefenseWeakQuestionStats {
+    var misses = 0
+    var longestAttemptSeconds: TimeInterval = 0
 }
 
 enum DefenseWeakPhrases {
@@ -171,15 +178,40 @@ enum DefenseWeakPhrases {
         }
     }
 
+    static func buildWeakQuestions(
+        pool: [DefensePhraseDefinition],
+        stats: [Int: DefenseWeakQuestionStats]
+    ) -> [DefenseWeakPhraseItem] {
+        return stats
+            .filter { pool.indices.contains($0.key) && ($0.value.misses > 0 || $0.value.longestAttemptSeconds >= 10) }
+            .sorted { lhs, rhs in
+                if lhs.value.misses != rhs.value.misses { return lhs.value.misses > rhs.value.misses }
+                if lhs.value.longestAttemptSeconds != rhs.value.longestAttemptSeconds {
+                    return lhs.value.longestAttemptSeconds > rhs.value.longestAttemptSeconds
+                }
+                return lhs.key < rhs.key
+            }
+            .prefix(10)
+            .map { index, stats in
+                let question = pool[index]
+                return DefenseWeakPhraseItem(
+                    id: "question:\(index)", phraseId: question.chords.first?.id ?? question.id,
+                    phraseIndex: index, label: question.title, voicingKey: nil,
+                    maxLoopsTaken: 0, wrongAttempts: stats.misses,
+                    activeQuestionSeconds: stats.longestAttemptSeconds
+                )
+            }
+    }
+
     static func buildReviewQueue(
         stage: DefenseStageDefinition,
         weakPhrases: [DefenseWeakPhraseItem]
     ) -> DefenseWeakReviewQueue? {
-        guard !weakPhrases.isEmpty, !stage.phrases.isEmpty else {
-            return nil
-        }
+        guard !weakPhrases.isEmpty, stage.hasPlayableQuestions else { return nil }
         let items: [DefenseWeakPhraseItem]
-        if stage.playStyle == .chordVoicing {
+        if stage.questionDrill != nil {
+            items = weakPhrases.filter { $0.wrongAttempts != nil }
+        } else if stage.playStyle == .chordVoicing {
             items = weakPhrases.filter { item in
                 let trimmed = item.voicingKey?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
                 return !trimmed.isEmpty

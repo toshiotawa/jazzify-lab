@@ -44,6 +44,43 @@ struct DefenseVoicingDrill: Decodable, Sendable, Equatable {
     let keys: [String]?
 }
 
+enum DefenseAnswerLayout: String, Decodable, Sendable, Equatable {
+    case horizontalOrdered = "horizontal_ordered"
+    case horizontalUnordered = "horizontal_unordered"
+}
+
+struct DefenseQuestionDrill: Decodable, Sendable, Equatable {
+    enum Mode: String, Decodable, Sendable { case tension, authored }
+    enum Degree: String, Decodable, Sendable, Hashable {
+        case flatNine = "b9", nine = "9", sharpNine = "#9", eleven = "11"
+        case sharpEleven = "#11", flatThirteen = "b13", thirteen = "13"
+
+        var semitones: Int {
+            switch self {
+            case .flatNine: 1
+            case .nine: 2
+            case .sharpNine: 3
+            case .eleven: 5
+            case .sharpEleven: 6
+            case .flatThirteen: 8
+            case .thirteen: 9
+            }
+        }
+    }
+
+    let mode: Mode
+    let roots: [String]?
+    let degrees: [Degree]?
+    let targetKOs: Int
+    let sampleSize: Int?
+
+    private enum CodingKeys: String, CodingKey {
+        case mode, roots, degrees
+        case targetKOs = "target_kos"
+        case sampleSize = "sample_size"
+    }
+}
+
 struct DefenseStageDefinition: Sendable, Equatable, Identifiable {
     let id: String
     let slug: String
@@ -77,8 +114,13 @@ struct DefenseStageDefinition: Sendable, Equatable, Identifiable {
     let voicingMinLowestNote: String?
     let playRootOnChordChange: Bool
     let voicingDrill: DefenseVoicingDrill?
+    let questionDrill: DefenseQuestionDrill?
+    let answerLayout: DefenseAnswerLayout?
     let phrases: [DefensePhraseDefinition]
     let progressionChords: [DefenseStageProgressionChord]
+
+    /// Database-loaded generated questions have already passed validation and need no authored rows.
+    var hasPlayableQuestions: Bool { !phrases.isEmpty || questionDrill?.mode == .tension }
 
     init(
         id: String,
@@ -114,7 +156,9 @@ struct DefenseStageDefinition: Sendable, Equatable, Identifiable {
         playRootOnChordChange: Bool,
         phrases: [DefensePhraseDefinition],
         progressionChords: [DefenseStageProgressionChord],
-        voicingDrill: DefenseVoicingDrill? = nil
+        voicingDrill: DefenseVoicingDrill? = nil,
+        questionDrill: DefenseQuestionDrill? = nil,
+        answerLayout: DefenseAnswerLayout? = nil
     ) {
         self.id = id
         self.slug = slug
@@ -148,6 +192,8 @@ struct DefenseStageDefinition: Sendable, Equatable, Identifiable {
         self.voicingMinLowestNote = voicingMinLowestNote
         self.playRootOnChordChange = playRootOnChordChange
         self.voicingDrill = voicingDrill
+        self.questionDrill = questionDrill
+        self.answerLayout = answerLayout
         self.phrases = phrases
         self.progressionChords = progressionChords
     }

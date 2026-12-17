@@ -280,6 +280,50 @@ final class DefenseVoicingKeysTests: XCTestCase {
         XCTAssertEqual(state.completedRounds, 0)
     }
 
+    func testQuestionSubsetReusesOnlyItsSampleWithoutImmediateRepeat() throws {
+        var bag = try XCTUnwrap(DefenseQuestionBag(poolSize: 12, sampleSize: 4, practiceMode: false))
+        let sample = Set(bag.sample)
+        XCTAssertEqual(sample.count, 4)
+        var previous: Int?
+        for _ in 0..<8 {
+            var seen = Set<Int>()
+            for _ in 0..<4 {
+                XCTAssertNotEqual(previous, Optional(bag.currentIndex))
+                XCTAssertTrue(seen.insert(bag.currentIndex).inserted)
+                previous = bag.currentIndex
+                bag.advance()
+            }
+            XCTAssertEqual(seen, sample)
+        }
+        XCTAssertNil(DefenseQuestionBag(poolSize: 2, sampleSize: 3, practiceMode: false))
+        var practice = try XCTUnwrap(DefenseQuestionBag(poolSize: 12, sampleSize: 4, practiceMode: true))
+        XCTAssertEqual(practice.order, Array(0..<12))
+        practice.stepPractice(-1)
+        XCTAssertEqual(practice.currentIndex, 11)
+    }
+
+    func testTensionQuestionsGenerateWithoutAuthoredPhrasesAndUseChromaticKeyboard() throws {
+        let data = Data(#"{"mode":"tension","roots":["C","Bb"],"degrees":["b9","#11"],"target_kos":8}"#.utf8)
+        let config = try JSONDecoder().decode(DefenseQuestionDrill.self, from: data)
+        let stage = DefenseStageDefinition(
+            id: "test", slug: "test", stageNumber: 1, title: "Test", titleEn: "Test",
+            bpm: 100, beatsPerBar: 4, audioRegistrationMode: .singleSource,
+            audioUrl: "https://example.com/backing.wav", melodyAudioUrl: nil, progressionBars: nil, phraseBars: 1,
+            staffLayout: .treble, attackTrigger: .measure, keyFifths: 0, requiredCompletionCount: 1,
+            difficultyLevel: 1, surviveSeconds: 30, playerHp: 20, productionStaffHintMode: "always",
+            productionKeyboardHintMode: "always", playStyle: .chordVoicing, voicingKeyMode: nil,
+            voicingLowestKey: nil, voicingStartKey: nil, voicingMinLowestNote: nil,
+            playRootOnChordChange: false, phrases: [], progressionChords: [], questionDrill: config
+        )
+        XCTAssertTrue(stage.phrases.isEmpty)
+        XCTAssertTrue(stage.hasPlayableQuestions)
+        let questions = try XCTUnwrap(DefenseQuestionPool.candidates(stage: stage))
+        XCTAssertEqual(questions.map(\.title), ["C ♭9", "C ♯11", "B♭ ♭9", "B♭ ♯11"])
+        XCTAssertEqual(questions.compactMap { $0.chords.first?.notes.first?.pitchClass }, [1, 6, 11, 4])
+        XCTAssertEqual(config.targetKOs, 8)
+        XCTAssertEqual(Set(DefenseVoicingKeys.collectKeyboardMidis(stage: stage).map { $0 % 12 }).count, 12)
+    }
+
     private var testDifficulty: DefenseDifficultyDefinition {
         DefenseDifficultyDefinition(
             level: 1, enemyHp: 1, spawnIntervalSec: 10, maxEnemies: 1,

@@ -2962,6 +2962,8 @@ final class SupabaseService: Sendable {
             let play_style: String?
             let voicing_key_mode: String?
             let voicing_drill: DefenseVoicingDrill?
+            let question_drill: DefenseQuestionDrill?
+            let answer_layout: DefenseAnswerLayout?
             let voicing_lowest_key: String?
             let voicing_start_key: String?
             let voicing_min_lowest_note: String?
@@ -3048,6 +3050,8 @@ final class SupabaseService: Sendable {
             let play_style: String?
             let voicing_key_mode: String?
             let voicing_drill: DefenseVoicingDrill?
+            let question_drill: DefenseQuestionDrill?
+            let answer_layout: DefenseAnswerLayout?
             let voicing_lowest_key: String?
             let voicing_start_key: String?
             let voicing_min_lowest_note: String?
@@ -3079,19 +3083,37 @@ final class SupabaseService: Sendable {
                     order_index, chord_name, measure_number, beat_offset, duration_beats
                 )
             """
-        let projection = legacyProjection.replacingOccurrences(
+        let voicingProjection = legacyProjection.replacingOccurrences(
             of: "play_style, voicing_key_mode,",
             with: "play_style, voicing_key_mode, voicing_drill,"
         )
+        let projection = voicingProjection.replacingOccurrences(
+            of: "voicing_drill,",
+            with: "voicing_drill, question_drill, answer_layout,"
+        )
+        func fetchStages(_ columns: String) async throws -> [NestedStageRow] {
+            try await client.from("defense_stages").select(columns)
+                .eq("id", value: stageId).limit(1).execute().value
+        }
         let stages: [NestedStageRow]
         do {
-            stages = try await client.from("defense_stages").select(projection)
-                .eq("id", value: stageId).limit(1).execute().value
+            stages = try await fetchStages(projection)
         } catch {
             let details = String(describing: error)
-            guard details.contains("42703"), details.contains("voicing_drill") else { throw error }
-            stages = try await client.from("defense_stages").select(legacyProjection)
-                .eq("id", value: stageId).limit(1).execute().value
+            guard details.contains("42703") else { throw error }
+            if details.contains("question_drill") || details.contains("answer_layout") {
+                do {
+                    stages = try await fetchStages(voicingProjection)
+                } catch {
+                    let olderDetails = String(describing: error)
+                    guard olderDetails.contains("42703"), olderDetails.contains("voicing_drill") else { throw error }
+                    stages = try await fetchStages(legacyProjection)
+                }
+            } else if details.contains("voicing_drill") {
+                stages = try await fetchStages(legacyProjection)
+            } else {
+                throw error
+            }
         }
         guard let nestedStage = stages.first else { return nil }
         let stage = StageRow(
@@ -3123,6 +3145,8 @@ final class SupabaseService: Sendable {
             play_style: nestedStage.play_style,
             voicing_key_mode: nestedStage.voicing_key_mode,
             voicing_drill: nestedStage.voicing_drill,
+            question_drill: nestedStage.question_drill,
+            answer_layout: nestedStage.answer_layout,
             voicing_lowest_key: nestedStage.voicing_lowest_key,
             voicing_start_key: nestedStage.voicing_start_key,
             voicing_min_lowest_note: nestedStage.voicing_min_lowest_note,
@@ -3142,7 +3166,7 @@ final class SupabaseService: Sendable {
                     required_completion_count: row.required_completion_count
                 )
             }
-        guard !phraseRows.isEmpty else { return nil }
+        guard !phraseRows.isEmpty || stage.question_drill?.mode == .tension else { return nil }
         let chordRows = nestedStage.defense_phrases.flatMap { phrase in
             phrase.defense_phrase_chords
                 .sorted { $0.order_index < $1.order_index }
@@ -3260,8 +3284,41 @@ final class SupabaseService: Sendable {
             playRootOnChordChange: stage.play_root_on_chord_change ?? false,
             phrases: phrases,
             progressionChords: progressionChords,
-            voicingDrill: stage.voicing_drill
+            voicingDrill: stage.voicing_drill,
+            questionDrill: stage.question_drill,
+            answerLayout: stage.answer_layout
         )
+
+        if mappedStage.questionDrill != nil || mappedStage.answerLayout != nil {
+            guard mappedStage.playStyle == .chordVoicing,
+                  mappedStage.audioRegistrationMode == .singleSource,
+                  mappedStage.attackTrigger == .measure,
+                  let audioUrl = mappedStage.audioUrl,
+                  !audioUrl.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                  mappedStage.callResponseBars == nil,
+                  mappedStage.callResponseResponseBars == nil,
+                  mappedStage.melodyAudioUrl == nil
+            else { return nil }
+        }
+        if mappedStage.questionDrill != nil {
+            guard mappedStage.voicingDrill == nil,
+                  DefenseQuestionPool.candidates(stage: mappedStage) != nil
+            else { return nil }
+        }
+
+        if mappedStage.answerLayout != nil {
+            let phrases = mappedStage.questionDrill == nil ? mappedStage.phrases : Array(mappedStage.phrases.prefix(1))
+            guard !phrases.isEmpty, phrases.allSatisfy({ phrase in
+                !phrase.chords.isEmpty && phrase.chords.allSatisfy({ chord in
+                    let steps = SurvivalPhraseChordSteps.getSteps(notes: chord.notes)
+                    return !chord.notes.isEmpty
+                        && (mappedStage.answerLayout != .horizontalUnordered || steps.count == 1)
+                        && steps.allSatisfy { step in
+                            Set(step.noteIndices.map { chord.notes[$0].pitchClass }).count == step.noteIndices.count
+                        }
+                })
+            }) else { return nil }
+        }
 
         if let drill = mappedStage.voicingDrill {
             guard mappedStage.playStyle == .chordVoicing,

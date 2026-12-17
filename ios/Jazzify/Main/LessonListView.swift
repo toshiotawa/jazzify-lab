@@ -4211,7 +4211,7 @@ struct LessonDetailView: View {
             Task {
                 do {
                     guard let stage = try await SupabaseService.shared.fetchDefenseStageDetail(stageId: stageId.uuidString.lowercased()),
-                          !stage.phrases.isEmpty,
+                          stage.hasPlayableQuestions,
                           let difficulty = try await SupabaseService.shared.fetchDefenseDifficultyLevel(
                               level: stage.difficultyLevel,
                               attackTrigger: stage.attackTrigger

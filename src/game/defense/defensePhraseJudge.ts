@@ -225,6 +225,7 @@ export const evaluateDefensePhraseNoteOn = (
   playStyle: DefensePlayStyle = 'phrase',
   playRootOnChordChange = false,
   preserveClearedStateOnPendingSwitch = false,
+  attackOncePerRow = false,
 ): DefensePhraseNoteEvaluation => {
   const phrase = phrases[state.phraseIndex] ?? null;
   const chord = getCurrentChord(phrase, state.chordIndex);
@@ -270,9 +271,11 @@ export const evaluateDefensePhraseNoteOn = (
   const playRootMidi = stepAdvanced
     ? resolvePlayRootMidi(chord, completedStepIndex, playRootOnChordChange)
     : null;
-  const attackOnStep = isVoicingMode
-    ? stepAdvanced
-    : (evaluation.result === 'measure-complete' || attackTrigger === 'note');
+  const attackOnStep = attackOncePerRow
+    ? evaluation.result === 'measure-complete'
+    : isVoicingMode
+      ? stepAdvanced
+      : (evaluation.result === 'measure-complete' || attackTrigger === 'note');
 
   if (evaluation.result === 'measure-complete') {
     const afterChord = advanceChord(progressedState, phrase);

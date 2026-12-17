@@ -6,7 +6,7 @@ import React, { useMemo } from 'react';
 import ChordVoicingStaff from '@/components/earTraining/ChordVoicingStaff';
 import { buildDefenseStaffGroups } from '@/game/defense/defenseStaffGroups';
 import { resolveDefenseDisplayStaves } from '@/game/defense/defenseStaffLayout';
-import type { DefensePhraseChord, DefenseStaffLayout } from '@/game/defense/defenseTypes';
+import type { DefenseAnswerLayout, DefensePhraseChord, DefenseStaffLayout } from '@/game/defense/defenseTypes';
 import { useGameStore } from '@/stores/gameStore';
 import { cn } from '@/utils/cn';
 import { getNotationInstrumentPreset } from '@/utils/notationInstrument';
@@ -15,6 +15,7 @@ interface DefensePhraseStaffProps {
   readonly chord: DefensePhraseChord | null;
   readonly keyFifths: number;
   readonly staffLayout: DefenseStaffLayout;
+  readonly answerLayout?: DefenseAnswerLayout;
   /** When true, chord labels are shown as registered literals (no transposition). */
   readonly literalChordLabels?: boolean;
   readonly correctNoteIndices: ReadonlySet<number>;
@@ -29,6 +30,7 @@ export const DefensePhraseStaff = React.memo<DefensePhraseStaffProps>(({
   chord,
   keyFifths,
   staffLayout,
+  answerLayout,
   literalChordLabels = false,
   correctNoteIndices,
   revealedNoteIndices,
@@ -52,8 +54,9 @@ export const DefensePhraseStaff = React.memo<DefensePhraseStaffProps>(({
       revealedNoteIndices,
       targetStepIndex,
       showTargetHints,
+      answerLayout,
     ),
-    [chord, correctNoteIndices, revealedNoteIndices, targetStepIndex, showTargetHints],
+    [chord, correctNoteIndices, revealedNoteIndices, targetStepIndex, showTargetHints, answerLayout],
   );
 
   if (built.groups.length === 0) {

@@ -8,6 +8,7 @@ struct DefensePhraseStaffView: View {
     let staffLayout: DefenseStaffLayout
     let showTargetHints: Bool
     let unpressedNoteOpacity: Double
+    let answerLayout: DefenseAnswerLayout?
 
     var body: some View {
         Group {
@@ -72,7 +73,7 @@ struct DefensePhraseStaffView: View {
                     allRevealed = false
                 }
             }
-            if showTargetHints, stepPosition == judgeState.targetStepIndex {
+            if answerLayout == nil, showTargetHints, stepPosition == judgeState.targetStepIndex {
                 activeGroupId = groupId
             }
 
@@ -91,6 +92,30 @@ struct DefensePhraseStaffView: View {
                     rawLabel,
                     semitones: writtenOffset
                 )
+
+            if answerLayout != nil {
+                let sorted = step.noteIndices.sorted {
+                    let left = chord.notes[$0].pitchMidi
+                    let right = chord.notes[$1].pitchMidi
+                    return left == right ? $0 < $1 : left < right
+                }
+                for (column, noteIndex) in sorted.enumerated() {
+                    let note = chord.notes[noteIndex]
+                    let columnId = column == 0 ? groupId : UUID()
+                    groups.append(EarTrainingChordVoicingStaffLayout.GroupInput(
+                        id: columnId, chordName: column == 0 ? displayLabel : "",
+                        voicing: [note.noteName], voicingStaves: [note.staff], measureOffset: 0,
+                        isRest: false, exemptFromFade: judgeState.revealedNoteIndices.contains(noteIndex)
+                    ))
+                    if judgeState.correctNoteIndices.contains(noteIndex) {
+                        correctMap[columnId] = [note.pitchClass]
+                    } else if answerLayout == .horizontalOrdered, showTargetHints,
+                              stepPosition == judgeState.targetStepIndex, activeGroupId == nil {
+                        activeGroupId = columnId
+                    }
+                }
+                continue
+            }
 
             groups.append(
                 EarTrainingChordVoicingStaffLayout.GroupInput(

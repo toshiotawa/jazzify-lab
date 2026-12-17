@@ -2,7 +2,7 @@
  * Defense mode staff group builder: current chord only (single measure).
  */
 import type { ChordVoicingStaffGroup } from '@/components/earTraining/ChordVoicingStaff';
-import type { DefensePhraseChord } from '@/game/defense/defenseTypes';
+import type { DefenseAnswerLayout, DefensePhraseChord } from '@/game/defense/defenseTypes';
 import { getPhraseChordSteps } from '@/utils/phraseChordSteps';
 
 export interface DefenseStaffGroupsResult {
@@ -17,6 +17,7 @@ export function buildDefenseStaffGroups(
   revealedNoteIndices: ReadonlySet<number>,
   targetStepIndex: number,
   showTargetHints: boolean,
+  answerLayout?: DefenseAnswerLayout,
 ): DefenseStaffGroupsResult {
   if (!chord || chord.notes.length === 0) {
     return {
@@ -35,6 +36,7 @@ export function buildDefenseStaffGroups(
   );
 
   let previousStaffLabel = '';
+  let activeGroupId: string | null = null;
 
   steps.forEach((step, stepPosition) => {
     const groupId = `m0-s${stepPosition}`;
@@ -69,6 +71,34 @@ export function buildDefenseStaffGroups(
 
     const isTarget = stepPosition === targetStepIndex && showTargetHints;
 
+    if (answerLayout) {
+      const orderedIndices = [...step.noteIndices].sort((a, b) => (
+        (chord.notes[a]?.pitchMidi ?? 0) - (chord.notes[b]?.pitchMidi ?? 0)
+      ));
+      const firstPending = orderedIndices.find((noteIndex) => !correctNoteIndices.has(noteIndex));
+      orderedIndices.forEach((noteIndex, slot) => {
+        const note = chord.notes[noteIndex];
+        if (!note) return;
+        const id = groupId + '-n' + slot;
+        const correct = correctNoteIndices.has(noteIndex);
+        const isActive = isTarget && !correct && answerLayout === 'horizontal_ordered' && noteIndex === firstPending;
+        if (isActive && activeGroupId == null) activeGroupId = id;
+        if (correct) correctPitchClassesByGroupId.set(id, [note.pitchClass]);
+        groups.push({
+          id,
+          chordName: slot === 0 ? chordLabel : '',
+          voicing: [note.noteName],
+          voicingStaves: [note.staff],
+          correctPitchClasses: correct ? [note.pitchClass] : [],
+          measureOffset: 0,
+          isActive,
+          exemptFromFade: revealedNoteIndices.has(noteIndex),
+        });
+      });
+      return;
+    }
+    if (isTarget) activeGroupId = groupId;
+
     groups.push({
       id: groupId,
       chordName: chordLabel,
@@ -84,10 +114,6 @@ export function buildDefenseStaffGroups(
       correctPitchClassesByGroupId.set(groupId, stepCorrectPitchClasses);
     }
   });
-
-  const activeGroupId = showTargetHints && targetStepIndex < steps.length
-    ? `m0-s${targetStepIndex}`
-    : null;
 
   return {
     groups,

@@ -74,6 +74,29 @@ final class DefenseWeakPhrasesTests: XCTestCase {
         )
     }
 
+    func testQuestionReviewFiltersRanksAndKeepsOriginalPoolIdentity() {
+        let pool = [
+            makePhrase(id: "q0", title: "C ♭9", chordCount: 1),
+            makePhrase(id: "q1", title: "F ♯11", chordCount: 1),
+            makePhrase(id: "q2", title: "B♭ 13", chordCount: 1),
+            makePhrase(id: "q3", title: "D 9", chordCount: 1),
+            makePhrase(id: "q4", title: "E ♭13", chordCount: 1),
+        ]
+        let weak = DefenseWeakPhrases.buildWeakQuestions(pool: pool, stats: [
+            0: DefenseWeakQuestionStats(misses: 0, longestAttemptSeconds: 10),
+            1: DefenseWeakQuestionStats(misses: 1, longestAttemptSeconds: 4),
+            2: DefenseWeakQuestionStats(misses: 2, longestAttemptSeconds: 1),
+            3: DefenseWeakQuestionStats(misses: 0, longestAttemptSeconds: 9.9),
+            4: DefenseWeakQuestionStats(misses: 1, longestAttemptSeconds: 6),
+            99: DefenseWeakQuestionStats(misses: 9, longestAttemptSeconds: 80),
+        ])
+        XCTAssertEqual(weak.map(\.phraseIndex), [2, 4, 1, 0])
+        XCTAssertEqual(weak.map(\.phraseId), ["q2-c-0", "q4-c-0", "q1-c-0", "q0-c-0"])
+        XCTAssertEqual(weak.map(\.label), ["B♭ 13", "E ♭13", "F ♯11", "C ♭9"])
+        XCTAssertEqual(weak.compactMap(\.wrongAttempts), [2, 1, 1, 0])
+        XCTAssertEqual(weak.last?.activeQuestionSeconds, 10)
+    }
+
     func testComputeLoopsTakenBoundariesAndInvalidGuards() {
         XCTAssertEqual(DefenseWeakPhrases.computeLoopsTaken(elapsedBars: 0, phraseLoopBars: 2), 1)
         XCTAssertEqual(DefenseWeakPhrases.computeLoopsTaken(elapsedBars: 1.98, phraseLoopBars: 2), 1)

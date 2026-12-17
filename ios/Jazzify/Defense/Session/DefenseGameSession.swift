@@ -58,6 +58,11 @@ final class DefenseGameSession: ObservableObject {
     private var progressionPhraseIndex = 0
     @Published private(set) var voicingKeyState: DefenseVoicingKeyState?
     @Published private(set) var voicingDrillState: DefenseVoicingDrillState?
+    private var questionPool: [DefensePhraseDefinition] = []
+    private var questionBag: DefenseQuestionBag?
+    private var questionStats: [Int: DefenseWeakQuestionStats] = [:]
+    private var questionStartedAt: TimeInterval = 0
+    var questionSampleCount: Int? { questionBag?.order.count }
     @Published private(set) var activePhrases: [DefensePhraseDefinition]
 
     let stage: DefenseStageDefinition
@@ -163,7 +168,7 @@ final class DefenseGameSession: ObservableObject {
         )
         self.effectiveDifficulty = resolved.difficulty
         self.usesCallResponseTierPath = resolved.usesTierPath
-        self.endlessAccelCap = resolved.usesTierPath
+        self.endlessAccelCap = resolved.usesTierPath && stage.questionDrill == nil
             ? DefenseCallResponseClearGuard.resolveEndlessAccelCap(
                 stage: stage,
                 phrases: initialActivePhrases,
@@ -186,6 +191,7 @@ final class DefenseGameSession: ObservableObject {
         self.judgeState = DefensePhraseJudge.createInitialState(phrases: initialActivePhrases)
         self.hud = Self.makeInitialHud(runtime: runtime, practiceMode: practiceMode)
         resetVoicingDrill()
+        resetQuestions()
         syncEffectiveProgressionChords(phraseIndex: judgeState.phraseIndex)
     }
 
@@ -341,11 +347,17 @@ final class DefenseGameSession: ObservableObject {
         runtime = freshRuntime
         hud = Self.makeInitialHud(runtime: freshRuntime, practiceMode: practiceMode)
         resetVoicingDrill()
+        resetQuestions()
     }
 
     /// 苦手なフレーズだけをインプレースで再プレイする。ロード済み伴奏を再利用し、HP は減らない。
     func startWeakReview(queue: DefenseWeakReviewQueue) {
         guard tutorialOptions == nil, stage.voicingDrill == nil, !queue.items.isEmpty else { return }
+        if stage.questionDrill != nil, !queue.items.allSatisfy({ item in
+            questionPool.indices.contains(item.phraseIndex)
+                && (questionPool[item.phraseIndex].chords.first?.id ?? questionPool[item.phraseIndex].id) == item.phraseId
+                && item.wrongAttempts != nil
+        }) { return }
         startGeneration += 1
         runGeneration += 1
         let generation = startGeneration
@@ -370,7 +382,11 @@ final class DefenseGameSession: ObservableObject {
             initialSpGauge: 0,
             weakReviewMode: true
         )
-        if isChordVoicingStage {
+        if stage.questionDrill != nil {
+            if let first = queue.items.first {
+                loadQuestion(at: first.phraseIndex, carryPitchClass: nil)
+            }
+        } else if isChordVoicingStage {
             let keys = queue.items.compactMap { item -> String? in
                 let trimmed = item.voicingKey?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
                 return trimmed.isEmpty ? nil : trimmed
@@ -439,7 +455,7 @@ final class DefenseGameSession: ObservableObject {
     // MARK: フレーズ周回数ログ（イベント駆動のみ。毎フレーム計算はしない）
 
     private var shouldTrackPhraseLoops: Bool {
-        !practiceMode && tutorialOptions == nil && !isWeakReview && !mainRunLoopLogsFrozen && stage.voicingDrill == nil
+        !practiceMode && tutorialOptions == nil && !isWeakReview && !mainRunLoopLogsFrozen && stage.voicingDrill == nil && stage.questionDrill == nil
     }
 
     private func resetPhraseLoopCounters(startedAt elapsedSec: TimeInterval) {
@@ -509,9 +525,14 @@ final class DefenseGameSession: ObservableObject {
     /// 本編終了（クリア・エンドレス突入・ゲームオーバー）で周回ログを凍結し、苦手フレーズを確定する。
     private func freezeMainRunLoopLogs(lastPhraseSwitched: Bool = false) {
         guard !practiceMode, tutorialOptions == nil, !isWeakReview, !mainRunLoopLogsFrozen else { return }
-        recordCurrentPhraseLoop(switched: lastPhraseSwitched)
+        if stage.questionDrill != nil {
+            finalizeQuestionAttempt()
+            weakPhrases = DefenseWeakPhrases.buildWeakQuestions(pool: questionPool, stats: questionStats)
+        } else {
+            recordCurrentPhraseLoop(switched: lastPhraseSwitched)
+            weakPhrases = DefenseWeakPhrases.buildWeakPhrases(logs: phraseLoopLogs, locale: locale)
+        }
         mainRunLoopLogsFrozen = true
-        weakPhrases = DefenseWeakPhrases.buildWeakPhrases(logs: phraseLoopLogs, locale: locale)
     }
 
     /// 周回ログを 1 回だけ fire-and-forget で保存する。失敗しても結果画面・復習をブロックしない。
@@ -539,6 +560,7 @@ final class DefenseGameSession: ObservableObject {
     private static func initialPhraseState(
         stage: DefenseStageDefinition
     ) -> (voicingKeyState: DefenseVoicingKeyState?, activePhrases: [DefensePhraseDefinition]) {
+        if stage.questionDrill != nil { return (nil, []) }
         if DefenseVoicingKeys.isChordVoicingStage(stage),
            let mode = stage.voicingKeyMode,
            let startKey = stage.voicingStartKey {
@@ -588,6 +610,48 @@ final class DefenseGameSession: ObservableObject {
         pendingSwitchPhraseIndex = nil
         pendingCallResponseSwitch = nil
         judgeState = DefensePhraseJudge.createInitialState(phrases: activePhrases)
+    }
+
+    private func resetQuestions() {
+        questionBag = nil
+        // Review uses the exact original full pool indices, even if the live session sampled a subset.
+        guard !isWeakReview else { return }
+        questionPool = []
+        questionStats = [:]
+        guard tutorialOptions == nil, let drill = stage.questionDrill,
+              let pool = DefenseQuestionPool.candidates(stage: stage),
+              let bag = DefenseQuestionBag(poolSize: pool.count, sampleSize: drill.sampleSize, practiceMode: practiceMode)
+        else { return }
+        questionPool = pool
+        questionBag = bag
+        applyQuestion(carryPitchClass: nil)
+    }
+
+    private func applyQuestion(carryPitchClass: Int?) {
+        guard let bag = questionBag else { return }
+        loadQuestion(at: bag.currentIndex, carryPitchClass: carryPitchClass)
+    }
+
+    private func loadQuestion(at index: Int, carryPitchClass: Int?) {
+        guard let question = questionPool[safe: index] else { return }
+        questionStartedAt = runtime.elapsedSec
+        voicingKeyState = nil
+        activePhrases = [question]
+        judgeState = DefensePhraseJudge.resetToPhraseIndex(
+            0, phrases: activePhrases, lastAcceptedPitchClass: carryPitchClass
+        )
+    }
+
+    private var shouldTrackQuestionAttempts: Bool {
+        !practiceMode && !isWeakReview && tutorialOptions == nil && !mainRunLoopLogsFrozen
+    }
+
+    private func finalizeQuestionAttempt() {
+        guard shouldTrackQuestionAttempts, let bag = questionBag else { return }
+        let elapsed = max(0, runtime.elapsedSec - questionStartedAt)
+        var stats = questionStats[bag.currentIndex] ?? DefenseWeakQuestionStats()
+        stats.longestAttemptSeconds = max(stats.longestAttemptSeconds, elapsed)
+        questionStats[bag.currentIndex] = stats
     }
 
     private func prepareStartAudio(speedRatio: Double) async -> Bool {
@@ -716,7 +780,10 @@ final class DefenseGameSession: ObservableObject {
             DefenseSharedProgressionAudio.shared.start(initialPhraseIndex: judgeState.phraseIndex)
         } else {
             let startPhraseIndex = stage.phrases.indices.contains(judgeState.phraseIndex) ? judgeState.phraseIndex : 0
-            if isWeakReview {
+            if stage.questionDrill?.mode == .tension,
+               let urlString = stage.audioUrl, let url = URL(string: urlString) {
+                try? await DefenseBackingAudio.shared.start(firstUrl: url, barCount: stage.audioLoopBars ?? stage.phraseBars)
+            } else if isWeakReview {
                 if !DefenseBackingAudio.shared.restartPhraseFromBeginningIfCached(at: startPhraseIndex) {
                     try? await DefenseBackingAudio.shared.startPhrase(at: startPhraseIndex)
                 }
@@ -733,6 +800,7 @@ final class DefenseGameSession: ObservableObject {
             DefenseBackingAudio.shared.setPlaybackRate(Float(speedRatio))
         }
         runtime.elapsedSec = 0
+        questionStartedAt = 0
         lastFrameTime = nil
         pendingCallResponseSwitch = nil
         lastCallResponsePhase = .call
@@ -741,7 +809,9 @@ final class DefenseGameSession: ObservableObject {
         resetPhraseLoopCounters(startedAt: 0)
 
         let killClearTarget: Int
-        if !practiceMode, !isWeakReview, tutorialOptions == nil, usesCallResponseTierPath {
+        if !practiceMode, !isWeakReview, tutorialOptions == nil, let drill = stage.questionDrill {
+            killClearTarget = drill.targetKOs
+        } else if !practiceMode, !isWeakReview, tutorialOptions == nil, usesCallResponseTierPath {
             killClearTarget = DefenseCallResponseCombat.clearTarget(
                 stage: stage,
                 phrases: activePhrases,
@@ -820,6 +890,12 @@ final class DefenseGameSession: ObservableObject {
 
     func stepPhrase(_ delta: Int) {
         guard practiceMode else { return }
+        if var bag = questionBag {
+            bag.stepPractice(delta)
+            questionBag = bag
+            applyQuestion(carryPitchClass: nil)
+            return
+        }
         if var drill = voicingDrillState {
             drill.stepPractice(delta)
             voicingDrillState = drill
@@ -1041,22 +1117,36 @@ final class DefenseGameSession: ObservableObject {
             qaNoteInputCount += 1
         }
         #endif
+        let ordered = stage.answerLayout.map { $0 == .horizontalOrdered } ?? sequential
         let evaluation = DefensePhraseJudge.evaluateNoteOn(
             state: judgeState,
             stageRequiredCompletionCount: stage.requiredCompletionCount,
             pitchClass: normalizedPc,
-            sequential: sequential,
+            sequential: ordered,
             attackTrigger: stage.attackTrigger,
             autoAdvance: tutorialOptions?.autoAdvancePhrase ?? !practiceMode,
             playStyle: stage.playStyle,
-            playRootOnChordChange: stage.playRootOnChordChange,
-            preserveClearedStateOnPendingSwitch: preserveClearedStateOnPendingSwitch
+            playRootOnChordChange: stage.questionDrill?.mode == .tension ? false : stage.playRootOnChordChange,
+            preserveClearedStateOnPendingSwitch: preserveClearedStateOnPendingSwitch,
+            attackOnWholeMeasure: stage.answerLayout != nil
         )
+        if let bag = questionBag, shouldTrackQuestionAttempts {
+            if evaluation.wasWrongAttempt {
+                questionStats[bag.currentIndex, default: DefenseWeakQuestionStats()].misses += 1
+            }
+            if evaluation.measureCompleted { finalizeQuestionAttempt() }
+        }
         if evaluation.nextState != judgeState {
             judgeState = evaluation.nextState
             if sequential, NoteInputManager.shared.isVoiceInputActive {
                 lastVoiceAcceptedAtMs = inputTimeMs ?? (CACurrentMediaTime() * 1000)
             }
+        }
+        if isWeakReview, stage.questionDrill != nil {
+            if evaluation.measureCompleted, let next = advanceWeakReviewCursor() {
+                loadQuestion(at: next, carryPitchClass: normalizedPc)
+            }
+            return
         }
         if evaluation.attack {
             let speedRatio = DefensePracticeSpeed.ratio(practiceSpeedPercent)
@@ -1076,6 +1166,14 @@ final class DefenseGameSession: ObservableObject {
         }
         if runtime.awaitingEndlessChoice || runtime.result == .clear {
             freezeMainRunLoopLogs(lastPhraseSwitched: evaluation.pendingSwitch)
+        }
+        if var bag = questionBag, !practiceMode {
+            if evaluation.measureCompleted, !runtime.awaitingEndlessChoice, runtime.result == .playing {
+                bag.advance()
+                questionBag = bag
+                applyQuestion(carryPitchClass: normalizedPc)
+            }
+            return
         }
         if runtime.awaitingEndlessChoice {
             if !practiceMode, evaluation.pendingSwitch {
@@ -1570,6 +1668,11 @@ final class DefenseGameSession: ObservableObject {
             runtime.waveIndex = DefenseCallResponseCombat.endlessWaveIndex
             runtime.waveSpawnCount = 0
             runtime.endlessElapsedSec = 0
+            if var bag = questionBag {
+                bag.advance()
+                questionBag = bag
+                applyQuestion(carryPitchClass: judgeState.lastAcceptedPitchClass)
+            }
             if stage.voicingDrill != nil {
                 resetVoicingDrill()
                 resetPhraseLoopCounters(startedAt: runtime.elapsedSec)
@@ -1850,7 +1953,7 @@ final class DefenseGameSession: ObservableObject {
 
     /// 決定的な周回ログを注入する（Phrase1:2周, Phrase2:3周, Phrase3:5周, Phrase4:3周未切替）。
     func qaSeedWeakPhraseLoops() {
-        guard !practiceMode, !isWeakReview, tutorialOptions == nil, stage.voicingDrill == nil else { return }
+        guard !practiceMode, !isWeakReview, tutorialOptions == nil, stage.voicingDrill == nil, stage.questionDrill == nil else { return }
         let loops = [2, 3, 5, 3]
         var seeded: [DefensePhraseLoopLogEntry] = []
         for (index, loopsTaken) in loops.enumerated() {
@@ -1880,6 +1983,10 @@ final class DefenseGameSession: ObservableObject {
     func qaCompleteCurrentPhrase() {
         guard isWeakReview, phase == .playing, runtime.result == .playing else { return }
         guard let nextIndex = advanceWeakReviewCursor() else { return }
+        if stage.questionDrill != nil {
+            loadQuestion(at: nextIndex, carryPitchClass: nil)
+            return
+        }
         if isChordVoicingStage, let keyState = voicingKeyState {
             applyVoicingKeyState(DefenseVoicingKeys.advanceKeyState(keyState))
             return

@@ -58,6 +58,99 @@ struct DefenseVoicingDrillState: Equatable {
     }
 }
 
+struct DefenseQuestionBag {
+    let sample: [Int]
+    private(set) var order: [Int]
+    private(set) var position = 0
+
+    init?(poolSize: Int, sampleSize: Int?, practiceMode: Bool) {
+        let size = sampleSize ?? poolSize
+        guard poolSize > 0, size > 0, size <= poolSize else { return nil }
+        let pool = Array(0..<poolSize)
+        let chosen = practiceMode ? pool : Array(pool.shuffled().prefix(size))
+        sample = chosen
+        order = chosen
+    }
+
+    var currentIndex: Int { order[position] }
+
+    mutating func advance() {
+        if position + 1 < order.count {
+            position += 1
+        } else {
+            let previous = currentIndex
+            order = sample.shuffled()
+            if order.count > 1 && order[0] == previous { order.swapAt(0, 1) }
+            position = 0
+        }
+    }
+
+    mutating func stepPractice(_ delta: Int) {
+        position = (position + delta % order.count + order.count) % order.count
+    }
+}
+
+enum DefenseQuestionPool {
+    private static func rootPC(_ root: String) -> Int? {
+        guard root.utf8.count == 1 || root.utf8.count == 2,
+              let head = root.first,
+              let base = ["C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11][String(head)]
+        else { return nil }
+        if root.count == 1 { return base }
+        if root.last == "#" { return (base + 1) % 12 }
+        if root.last == "b" { return (base + 11) % 12 }
+        return nil
+    }
+
+    static func candidates(stage: DefenseStageDefinition) -> [DefensePhraseDefinition]? {
+        guard let drill = stage.questionDrill, (1...100).contains(drill.targetKOs),
+              let url = stage.audioUrl, !url.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        else { return nil }
+        let template = stage.phrases.first
+        let chords: [SurvivalPhraseChord]
+        switch drill.mode {
+        case .authored:
+            guard drill.roots == nil, drill.degrees == nil, let template, !template.chords.isEmpty,
+                  template.chords.allSatisfy({
+                      !$0.notes.isEmpty && (stage.answerLayout == .horizontalOrdered
+                          || SurvivalPhraseChordSteps.getSteps(notes: $0.notes).count == 1)
+                  })
+            else { return nil }
+            chords = template.chords
+        case .tension:
+            guard stage.answerLayout == nil, let roots = drill.roots, let degrees = drill.degrees,
+                  !roots.isEmpty, !degrees.isEmpty, Set(roots).count == roots.count,
+                  Set(degrees).count == degrees.count, roots.allSatisfy({ rootPC($0) != nil })
+            else { return nil }
+            chords = roots.flatMap { root in
+                degrees.compactMap { degree -> SurvivalPhraseChord? in
+                    guard let pc = rootPC(root) else { return nil }
+                    let midi = 60 + ((pc + degree.semitones) % 12)
+                    let glyph: (String) -> String = {
+                        $0.replacingOccurrences(of: "#", with: "♯").replacingOccurrences(of: "b", with: "♭")
+                    }
+                    let label = "\(glyph(root)) \(glyph(degree.rawValue))"
+                    return SurvivalPhraseChord(
+                        id: "\(stage.id):\(root):\(degree.rawValue)", orderIndex: 0, chordName: label, measureNumber: 1,
+                        notes: [SurvivalPhraseChordNote(
+                            orderIndex: 0, pitchMidi: midi, pitchClass: midi % 12,
+                            noteName: TrainingMusicTheory.flatSpelledName(midi), staff: 1, stepIndex: 0
+                        )]
+                    )
+                }
+            }
+        }
+        if let size = drill.sampleSize, !(1...min(256, chords.count)).contains(size) { return nil }
+        return chords.map { chord in
+            DefensePhraseDefinition(
+                id: template?.id ?? stage.id, orderIndex: 0, title: chord.chordName, audioUrl: url,
+                loopStartMeasure: template?.loopStartMeasure, loopEndMeasure: template?.loopEndMeasure,
+                keyFifths: template?.keyFifths, requiredCompletionCount: 1, chords: [chord]
+            )
+        }
+    }
+}
+
 enum DefenseVoicingKeys {
     static func isChordVoicingStage(_ stage: DefenseStageDefinition) -> Bool {
         stage.playStyle == .chordVoicing
@@ -127,6 +220,10 @@ enum DefenseVoicingKeys {
     }
 
     static func collectKeyboardMidis(stage: DefenseStageDefinition) -> [Int] {
+        if stage.questionDrill?.mode == .tension { return Array(48...71) }
+        if stage.questionDrill?.mode == .authored {
+            return DefenseKeyboardRange.allPitchMidis(in: Array(stage.phrases.prefix(1)))
+        }
         guard isChordVoicingStage(stage),
               let template = stage.phrases.first,
               let referenceKey = stage.voicingLowestKey,

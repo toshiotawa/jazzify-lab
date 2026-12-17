@@ -218,9 +218,9 @@ struct DefenseGameView: View {
             if session.weakReviewCompleted, let queue = session.activeWeakReviewQueue {
                 WeakReviewCompleteOverlayView(
                     subtitle: stageTitle,
-                    summaryText: locale == .ja
-                        ? "\(queue.items.count)件の苦手なフレーズを復習しました"
-                        : "Reviewed \(queue.items.count) weak phrases",
+                    summaryText: session.stage.questionDrill != nil
+                        ? (locale == .ja ? "苦手な問題\(queue.items.count)問を復習しました" : "Reviewed \(queue.items.count) questions")
+                        : (locale == .ja ? "\(queue.items.count)件の苦手なフレーズを復習しました" : "Reviewed \(queue.items.count) weak phrases"),
                     locale: locale,
                     backgroundColors: [Color(hex: "09070f"), Color(hex: "141028")],
                     onRetry: { startWeakReview(queue: queue) },
@@ -306,15 +306,25 @@ struct DefenseGameView: View {
                     staffLayout: session.stage.staffLayout,
                     hasChords: !phrase.chords.isEmpty
                 )
-                DefensePhraseStaffView(
-                    phrase: phrase,
-                    stageKeyFifths: session.stage.keyFifths,
-                    chordIndex: session.judgeState.chordIndex,
-                    judgeState: session.judgeState,
-                    staffLayout: session.stage.staffLayout,
-                    showTargetHints: session.practiceMode || staffOpacity > 0,
-                    unpressedNoteOpacity: session.practiceMode ? 1 : staffOpacity
-                )
+                Group {
+                    if session.stage.questionDrill?.mode == .tension {
+                        Text(phrase.title)
+                            .font(.system(size: 34, weight: .bold))
+                            .foregroundStyle(.white)
+                            .accessibilityIdentifier("defenseTensionPrompt")
+                    } else {
+                        DefensePhraseStaffView(
+                            phrase: phrase,
+                            stageKeyFifths: session.stage.keyFifths,
+                            chordIndex: session.judgeState.chordIndex,
+                            judgeState: session.judgeState,
+                            staffLayout: session.stage.staffLayout,
+                            showTargetHints: session.practiceMode || staffOpacity > 0,
+                            unpressedNoteOpacity: session.practiceMode ? 1 : staffOpacity,
+                            answerLayout: session.stage.answerLayout
+                        )
+                    }
+                }
                 .padding(.horizontal, 12)
                 .frame(
                     width: min(
@@ -458,7 +468,7 @@ struct DefenseGameView: View {
 
     private var defensePracticeHud: some View {
         let stepLabel: String
-        if session.stage.voicingDrill?.mode == .chords,
+        if session.stage.voicingDrill?.mode == .chords || session.stage.questionDrill != nil,
            let chord = session.activePhrases.first?.chords.first {
             stepLabel = chord.chordName
         } else if DefenseVoicingKeys.isChordVoicingStage(session.stage),
@@ -470,7 +480,8 @@ struct DefenseGameView: View {
                 : "Phrase \(session.judgeState.phraseIndex + 1)"
         }
         let canStepPhrase = session.phase == .playing && (
-            session.voicingDrillState.map { $0.bag.count > 1 }
+            session.questionSampleCount.map { $0 > 1 }
+                ?? session.voicingDrillState.map { $0.bag.count > 1 }
                 ?? (DefenseVoicingKeys.isChordVoicingStage(session.stage) || session.stage.phrases.count > 1)
         )
 
@@ -492,6 +503,7 @@ struct DefenseGameView: View {
     }
 
     private var defenseProgressionChips: [EarTrainingChordChip] {
+        guard session.stage.questionDrill?.mode != .tension else { return [] }
         let writtenOffset = NotationInstrumentPreferences.loadWrittenOffset()
         return session.effectiveProgressionChords.enumerated().map { index, chord in
             let name = EarTrainingMusicXmlTransposer.transposeChordLabelPitchClass(
@@ -737,14 +749,17 @@ struct DefenseGameView: View {
     }
 
     private var keyboardHints: DefensePhraseJudge.KeyboardHints {
-        DefensePhraseJudge.keyboardHints(
+        if session.stage.questionDrill?.mode == .tension {
+            return DefensePhraseJudge.KeyboardHints(nextMidis: [], pendingMidis: [], completedMidis: [])
+        }
+        return DefensePhraseJudge.keyboardHints(
             state: session.judgeState,
             sequential: effectiveSequentialInput
         )
     }
 
     private var effectiveSequentialInput: Bool {
-        false
+        session.stage.answerLayout == .horizontalOrdered
     }
 
     private var chordPadSnapshot: SurvivalChordPadSnapshot {

@@ -28,6 +28,20 @@ export type DefenseVoicingDrill =
   | { readonly mode: 'chords'; readonly rounds: number }
   | { readonly mode: 'keys'; readonly rounds: number; readonly keys: readonly MajorKey[] };
 
+export type DefenseAnswerLayout = 'horizontal_ordered' | 'horizontal_unordered';
+
+export type DefenseTensionDegree = 'b9' | '9' | '#9' | '11' | '#11' | 'b13' | '13';
+
+interface DefenseQuestionSettings {
+  readonly targetKos: number;
+  readonly sampleSize?: number;
+}
+
+export type DefenseQuestionDrill = DefenseQuestionSettings & (
+  | { readonly mode: 'authored' }
+  | { readonly mode: 'tension'; readonly roots: readonly string[]; readonly degrees: readonly DefenseTensionDegree[] }
+);
+
 export interface DefensePhraseChordNote {
   readonly orderIndex: number;
   readonly pitchMidi: number;
@@ -100,6 +114,8 @@ export interface DefenseStage {
   readonly playStyle: DefensePlayStyle;
   readonly voicingKeyMode: DefenseVoicingKeyMode | null;
   readonly voicingDrill?: DefenseVoicingDrill;
+  readonly questionDrill?: DefenseQuestionDrill;
+  readonly answerLayout?: DefenseAnswerLayout;
   readonly voicingLowestKey: MajorKey | null;
   readonly voicingStartKey: MajorKey | null;
   readonly voicingMinLowestNote: string | null;
