@@ -1,4 +1,3 @@
-import AVFoundation
 import SwiftUI
 
 struct CoachingSlidesView: View {
@@ -60,15 +59,9 @@ struct CoachingSlidesView: View {
 
     @State private var showCourseMenu = false
     @State private var expandedCourseIds: Set<UUID> = []
-    @State private var zoomItem: ZoomItem?
 
     private var locale: AppLocale { appState.locale }
     private var isAdmin: Bool { appState.profile?.isAdmin == true }
-
-    private struct ZoomItem: Identifiable {
-        let id = UUID()
-        let url: URL
-    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -104,9 +97,6 @@ struct CoachingSlidesView: View {
         }
         .sheet(isPresented: $showCourseMenu) {
             courseAccordionMenuSheet
-        }
-        .sheet(item: $zoomItem) { item in
-            CoachingZoomableImageSheet(url: item.url, locale: locale)
         }
         .alert(
             locale == .ja ? "お知らせ" : "Notice",
@@ -343,7 +333,7 @@ struct CoachingSlidesView: View {
     }
 
     private var slideBodyView: some View {
-        ScrollView {
+        CoachingZoomableScrollView(resetID: selectedSlideId?.uuidString ?? "slide-pending") {
             VStack(alignment: .leading, spacing: 16) {
                 if loadingDetail {
                     ProgressView()
@@ -376,6 +366,7 @@ struct CoachingSlidesView: View {
                 }
             }
             .padding()
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -630,7 +621,6 @@ struct CoachingSlidesView: View {
                                 .resizable()
                                 .scaledToFit()
                                 .clipShape(RoundedRectangle(cornerRadius: 10))
-                                .onTapGesture { zoomItem = ZoomItem(url: url) }
                         } placeholder: {
                             ProgressView()
                                 .frame(maxWidth: .infinity, minHeight: 120)
@@ -1647,103 +1637,6 @@ struct CoachingSlidesView: View {
             }
         } catch {
             quizError = locale == .ja ? "クリア記録に失敗しました。" : "Could not mark cleared."
-        }
-    }
-}
-
-private struct CoachingSlideAudioPlayerBar: View {
-    let url: URL
-    let locale: AppLocale
-    @State private var player: AVPlayer?
-    @State private var isPlaying = false
-    @State private var endObserver: NSObjectProtocol?
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Button {
-                togglePlayback()
-            } label: {
-                Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                    .font(.title2)
-                    .foregroundStyle(.green)
-            }
-            .buttonStyle(.plain)
-
-            Text(locale == .ja ? "音声を再生" : "Play audio")
-                .font(.subheadline)
-            Spacer()
-        }
-        .padding(12)
-        .background(Color.white.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .onDisappear {
-            if let observer = endObserver {
-                NotificationCenter.default.removeObserver(observer)
-                endObserver = nil
-            }
-            player?.pause()
-            player = nil
-            isPlaying = false
-        }
-    }
-
-    private func togglePlayback() {
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
-        try? AVAudioSession.sharedInstance().setActive(true)
-        if player == nil {
-            let item = AVPlayerItem(url: url)
-            let created = AVPlayer(playerItem: item)
-            player = created
-            endObserver = NotificationCenter.default.addObserver(
-                forName: .AVPlayerItemDidPlayToEndTime,
-                object: item,
-                queue: .main
-            ) { _ in
-                isPlaying = false
-            }
-        }
-        if isPlaying {
-            player?.pause()
-            isPlaying = false
-        } else {
-            player?.seek(to: .zero)
-            player?.play()
-            isPlaying = true
-        }
-    }
-}
-
-private struct CoachingZoomableImageSheet: View {
-    let url: URL
-    let locale: AppLocale
-    @Environment(\.dismiss) private var dismiss
-    @State private var scale: CGFloat = 1.0
-
-    var body: some View {
-        NavigationStack {
-            ScrollView([.horizontal, .vertical]) {
-                AsyncImage(url: url) { image in
-                    image
-                        .resizable()
-                        .scaledToFit()
-                        .scaleEffect(scale)
-                        .gesture(
-                            MagnificationGesture()
-                                .onChanged { value in
-                                    scale = min(max(value, 1.0), 4.0)
-                                }
-                        )
-                } placeholder: {
-                    ProgressView()
-                }
-                .padding()
-            }
-            .background(Color.black.ignoresSafeArea())
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(locale == .ja ? "閉じる" : "Close") { dismiss() }
-                }
-            }
         }
     }
 }
