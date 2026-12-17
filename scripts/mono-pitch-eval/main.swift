@@ -36,6 +36,13 @@ func replay(_ path: String) throws -> [Event] {
     #else
     var config = PitchOnsetSensitivity.scaleConfig(sensitivity: level)
     #endif
+    #if ABOVE_UI5
+    // Offline chord regression probe. Two further sensitivity steps beyond UI 5.
+    precondition(level == 5)
+    config.onsetLevelDb -= 3.4
+    config.releaseLevelDb -= 3.4
+    config.minConfidence -= 0.04
+    #endif
     config.repeatRetriggerGuardMs = 80
     config.legatoReturnGuardMs = 100
     let tracker = PitchOnsetTracker(config: config)

@@ -667,3 +667,125 @@ describe('isolated quiet clear repeats', () => {
     expect(off.mock.calls.every((call) => call[0] !== 60)).toBe(true);
   });
 });
+
+describe('Polyphonic chord evidence and harmonic rejection', () => {
+  const bitMask = (midis: readonly number[]): { lo: number; hi: number } => {
+    let lo = 0;
+    let hi = 0;
+    for (const m of midis) {
+      if (m >= 32 && m < 64) lo |= 1 << (m & 31);
+      else if (m >= 64 && m < 96) hi |= 1 << (m & 31);
+    }
+    return { lo, hi };
+  };
+
+  it('assists supported chord voices during a fresh chordAttack and rejects simultaneous subharmonic shadow', () => {
+    const tracker = createPolyOnsetTracker();
+    const on = vi.fn();
+    const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+    const peaks = bitMask([48, 55, 60, 64, 67]);
+    const bright = bitMask([60, 64, 67]);
+    // 60 (C4), 64 (E4), 67 (G4) are real chord voices; 48 (C3) is a weak subharmonic shadow of 60 (0.95 vs 0.65).
+    const levels = stubLevels([[48, 0.65], [60, 0.95], [64, 0.56], [67, 0.92]]);
+    for (let i = 0; i < 3; i += 1) {
+      stepPolyOnsetTracker(tracker, levels, thresholds, config, on, vi.fn(), 0, {
+        dominantMidi: 60,
+        attackMidi: 60,
+        peakDb: -32,
+        riseDb: 14,
+        chordAttack: i === 0,
+        peakMaskLo: peaks.lo,
+        peakMaskHi: peaks.hi,
+        brightMaskLo: bright.lo,
+        brightMaskHi: bright.hi,
+      });
+    }
+    const emittedNotes = on.mock.calls.map((c) => c[0]);
+    expect(emittedNotes).toContain(60);
+    expect(emittedNotes).toContain(67);
+    expect(emittedNotes).toContain(64);
+    expect(emittedNotes).not.toContain(48);
+  });
+
+  it('rejects steady upper twelfth harmonic ghost inside an active chord window', () => {
+    const tracker = createPolyOnsetTracker();
+    const on = vi.fn();
+    const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+    const peaks = bitMask([48, 52, 67]);
+    for (let i = 0; i < 8; i += 1) {
+      stepPolyOnsetTracker(tracker, stubLevels([[48, 0.95], [52, 0.92]]), thresholds, config, on, vi.fn(), 0, {
+        dominantMidi: 48,
+        attackMidi: i === 0 ? 48 : -1,
+        peakDb: -35,
+        riseDb: i === 0 ? 15 : 1,
+        chordAttack: i === 0,
+        peakMaskLo: peaks.lo,
+        peakMaskHi: peaks.hi,
+      });
+    }
+    on.mockClear();
+    // Twelfth above 48 is 67 (G4), without its own octave peak or spectral rise.
+    for (let i = 0; i < 8; i += 1) {
+      stepPolyOnsetTracker(tracker, stubLevels([[48, 0.9], [52, 0.88], [67, 0.72]]), thresholds, config, on, vi.fn(), 0, {
+        dominantMidi: 48,
+        attackMidi: -1,
+        peakDb: -38,
+        riseDb: 1,
+        peakMaskLo: peaks.lo,
+        peakMaskHi: peaks.hi,
+      });
+    }
+    expect(on).not.toHaveBeenCalledWith(67);
+  });
+
+  it('retriggers a shared chord tone after a dip on a new chord attack and resets chord window cleanly', () => {
+    const tracker = createPolyOnsetTracker();
+    const on = vi.fn();
+    const off = vi.fn();
+    const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+    const peaks = bitMask([60, 64, 67]);
+    const bright = bitMask([60, 64, 67]);
+    const chordEv = {
+      dominantMidi: 64,
+      attackMidi: 64,
+      peakDb: -30,
+      riseDb: 12,
+      chordAttack: true,
+      peakMaskLo: peaks.lo,
+      peakMaskHi: peaks.hi,
+      brightMaskLo: bright.lo,
+      brightMaskHi: bright.hi,
+    };
+    stepPolyOnsetTracker(tracker, stubLevels([[60, 0.95], [64, 0.96], [67, 0.94]]), thresholds, config, on, off, 0, chordEv);
+    for (let i = 0; i < 6; i += 1) {
+      stepPolyOnsetTracker(tracker, stubLevels([[60, 0.85], [64, 0.88], [67, 0.82]]), thresholds, config, on, off, 0, {
+        ...chordEv,
+        attackMidi: -1,
+        riseDb: 1,
+        chordAttack: false,
+      });
+    }
+    // Brief dip before next chord strike sharing midi 60
+    stepPolyOnsetTracker(tracker, stubLevels([[60, 0.5], [64, 0.45], [67, 0.45]]), thresholds, config, on, off, 0, {
+      ...chordEv,
+      attackMidi: -1,
+      riseDb: 0,
+      chordAttack: false,
+    });
+    on.mockClear();
+    off.mockClear();
+    stepPolyOnsetTracker(tracker, stubLevels([[60, 0.8], [65, 0.95], [69, 0.95]]), thresholds, config, on, off, 0, {
+      ...chordEv,
+      dominantMidi: 65,
+      attackMidi: 65,
+      riseDb: 11,
+      chordAttack: true,
+    });
+    expect(off).toHaveBeenCalledWith(60);
+    expect(on.mock.calls.some((c) => c[0] === 60)).toBe(true);
+    expect(tracker.chordWindow).toBe(86);
+    resetPolyOnsetTracker(tracker);
+    expect(tracker.chordWindow).toBe(0);
+    expect(tracker.chordFromWide).toBe(false);
+  });
+});

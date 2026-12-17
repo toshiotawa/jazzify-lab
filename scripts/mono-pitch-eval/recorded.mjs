@@ -10,7 +10,7 @@ const sources = new URL('../../.build-derived/mono/sens/sources/', import.meta.u
 const manifest = JSON.parse(readFileSync(new URL('recorded-sources.json', import.meta.url)));
 const digests = Object.assign({}, ...manifest.map((entry) => entry.sha256));
 
-function decode(name, seconds) {
+export function decode(name, seconds) {
   const path = fileURLToPath(new URL(name, sources));
   assert.equal(sha(readFileSync(path)), digests[name], name);
   const raw = name.endsWith('.raw') ? ['-f', 's16le', '-ar', '16000', '-ac', '1'] : [];

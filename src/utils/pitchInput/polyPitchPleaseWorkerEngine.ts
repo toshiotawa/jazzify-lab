@@ -20,6 +20,15 @@ export interface PolyPitchFrame {
   readonly repeatBlocked?: boolean;
   readonly dominantMidi?: number;
   readonly peakDb?: number;
+  readonly riseDb?: number;
+  readonly chordAttack?: boolean;
+  readonly wideChord?: boolean;
+  readonly peakMaskLo?: number;
+  readonly peakMaskHi?: number;
+  readonly brightMaskLo?: number;
+  readonly brightMaskHi?: number;
+  readonly riseMaskLo?: number;
+  readonly riseMaskHi?: number;
 }
 
 export interface PolyPitchDetector {

@@ -40,6 +40,15 @@ interface EnhancedPitchPleaseFrame {
   readonly repeatBlocked?: boolean;
   readonly dominantMidi?: number;
   readonly peakDb?: number;
+  readonly riseDb?: number;
+  readonly chordAttack?: boolean;
+  readonly wideChord?: boolean;
+  readonly peakMaskLo?: number;
+  readonly peakMaskHi?: number;
+  readonly brightMaskLo?: number;
+  readonly brightMaskHi?: number;
+  readonly riseMaskLo?: number;
+  readonly riseMaskHi?: number;
   readonly probs: Float32Array;
 }
 
@@ -349,9 +358,18 @@ export const createEnhancedPitchPleaseDetector = (
   let octaveRise = 0;
   let lowerOctaveRising = false;
   let outputProminence = 0;
+  let outputFrameCount = 0;
+  let prevChordPair1 = false;
+  let prevChordPair2 = false;
+  let prevWideChord = false;
+  const prevProbs = new Float32Array(88);
 
   const bandPeak = (row: Float64Array, bin: number): number => (
     Math.max(row[bin - 1], row[bin], row[bin + 1])
+  );
+
+  const isLocalSpectralPeak = (base: number, bin: number): boolean => (
+    bandPeak(spectra, base + bin) > Math.max(spectra[base + bin - 3], spectra[base + bin + 3])
   );
 
   const trackSpectrum = (f: number, row: Float64Array, maxDb: number): void => {
@@ -848,8 +866,188 @@ export const createEnhancedPitchPleaseDetector = (
           || (attackMidi === octave && lowerOctaveRising))) clearAttackMidi = attackMidi;
         else if (fundamentalRise < 6 && repeatMidi === dominantMidi) clearAttackMidi = repeatMidi;
       }
-      out.push({ t, emit, probs, peakDb, attackMidi, repeatMidi, dominantMidi, clearAttackMidi,
-        repeatBlocked: impulseMask !== 0 });
+
+      // Compute polyphonic CQT evidence from the existing 4-hop spectrum ring buffer
+      // without extra FFTs or heap allocations.
+      let chordAttack = false;
+      let wideChord = false;
+      let wideChordRaw = false;
+      let chordPair = false;
+      let peakMaskLo = 0;
+      let peakMaskHi = 0;
+      let brightMaskLo = 0;
+      let brightMaskHi = 0;
+      let riseMaskLo = 0;
+      let riseMaskHi = 0;
+      if (outputFrameCount >= 3 && outputProminence >= 18 && peakDb >= -72) {
+        const curBase = (frame & 3) * N_BINS;
+        const prevBase = ((frame - 1) & 3) * N_BINS;
+        const oldBase = ((frame - 3) & 3) * N_BINS;
+        const peakLevel = spectra[curBase + peakBin];
+        const probAt = (midi: number): number => (
+          midi >= 21 && midi <= 108 ? probs[midi - 21] : 0
+        );
+        let anchor = -1;
+        let anchorProb = 0;
+        let prevMidi = -1;
+        let prevMidiProb = 0;
+        let stableCount = 0;
+        let confidentCount = 0;
+        let bestPairProb = 0;
+        let rootMidi = -1;
+        let prevRootMidi = -1;
+        let hasIndependentInterval = false;
+        let harmonicStacks = 0;
+        let risingStacks = 0;
+        let independentCount = 0;
+        let hasStrongRise = false;
+        const canMeasureAttack = riseDb >= 6 && outputProminence >= 28 && peakDb >= -60;
+        for (let m = 32; m < 96; m += 1) {
+          const p = probs[m - 21];
+          const p12 = probAt(m - 12);
+          const p19 = probAt(m - 19);
+          if (p < 0.31 && p12 < 0.31 && p19 < 0.31) continue;
+          const k = 3 * (m - 21);
+          const energy = bandPeak(spectra, curBase + k);
+          if (energy < peakLevel - 19 || !isLocalSpectralPeak(curBase, k)) continue;
+          const p24 = probAt(m - 24);
+          const p28 = probAt(m - 28);
+          if (
+            canMeasureAttack
+            && p >= 0.36
+            && prevProbs[m - 21] >= 0.2
+            && m <= 85
+            && !(p12 >= 0.5 || p19 >= 0.5 || p24 >= 0.48 || p28 >= 0.4)
+          ) {
+            independentCount += 1;
+            if (rootMidi < 0) {
+              rootMidi = m;
+            } else {
+              const dRoot = m - rootMidi;
+              const dPrevRoot = prevRootMidi >= 0 ? m - prevRootMidi : -1;
+              if (
+                (dRoot >= 2 && dRoot < 19 && dRoot !== 12)
+                || (dPrevRoot >= 2 && dPrevRoot < 19 && dPrevRoot !== 12)
+              ) {
+                hasIndependentInterval = true;
+              }
+            }
+            prevRootMidi = m;
+            const rise = energy - bandPeak(spectra, oldBase + k);
+            if (rise >= 3 && p >= 0.7) hasStrongRise = true;
+            if (
+              bandPeak(spectra, curBase + k + 36) >= peakLevel - 20
+              && isLocalSpectralPeak(curBase, k + 36)
+              && bandPeak(spectra, curBase + k + 57) >= peakLevel - 22
+              && isLocalSpectralPeak(curBase, k + 57)
+              && (
+                (bandPeak(spectra, curBase + k + 72) >= peakLevel - 22
+                  && isLocalSpectralPeak(curBase, k + 72))
+                || (bandPeak(spectra, curBase + k + 84) >= peakLevel - 24
+                  && isLocalSpectralPeak(curBase, k + 84))
+              )
+            ) {
+              harmonicStacks += 1;
+              if (p >= 0.4 && rise >= 4) risingStacks += 1;
+            }
+          }
+          if (energy < peakLevel - 17) continue;
+          const stable = isLocalSpectralPeak(prevBase, k)
+            && bandPeak(spectra, prevBase + k) >= peakLevel - 21;
+          if (stable && p >= 0.5) stableCount += 1;
+          if (stable && p >= 0.7) confidentCount += 1;
+          const bit = 1 << (m & 31);
+          const spectralRise = energy - bandPeak(spectra, oldBase + k);
+          if (spectralRise >= 5) {
+            if (m < 64) riseMaskLo |= bit;
+            else riseMaskHi |= bit;
+          }
+          if (energy >= peakLevel - 10) {
+            if (m < 64) brightMaskLo |= bit;
+            else brightMaskHi |= bit;
+          }
+          if (m < 64) peakMaskLo |= bit;
+          else peakMaskHi |= bit;
+          if (
+            m > 85
+            || p < 0.49
+            || prevProbs[m - 21] < 0.28
+            || spectralRise < 4
+            || riseDb < 6
+            || outputProminence < 28
+          ) {
+            continue;
+          }
+          if (p12 >= 0.65 || p19 >= 0.6 || p24 >= 0.6 || p28 >= 0.6) continue;
+          if (anchor < 0) {
+            anchor = m;
+            anchorProb = p;
+            prevMidi = m;
+            prevMidiProb = p;
+            continue;
+          }
+          const d1 = m - anchor;
+          const d2 = m - prevMidi;
+          if (d1 >= 2 && d1 < 19 && d1 !== 12 && Math.max(p, anchorProb) >= 0.77) {
+            chordPair = true;
+            bestPairProb = Math.max(bestPairProb, Math.min(p, anchorProb));
+          } else if (d2 >= 2 && d2 < 19 && d2 !== 12 && Math.max(p, prevMidiProb) >= 0.77) {
+            chordPair = true;
+            bestPairProb = Math.max(bestPairProb, Math.min(p, prevMidiProb));
+          }
+          prevMidi = m;
+          prevMidiProb = p;
+        }
+        chordAttack = chordPair
+          && stableCount >= 2
+          && (harmonicStacks >= 1 || outputProminence >= 31)
+          && (peakDb >= -60 || stableCount >= 3)
+          && (
+            prevChordPair1
+            || prevChordPair2
+            || (stableCount >= 3 && attackMidi > 0 && bestPairProb >= 0.6 && riseDb >= 8)
+            || (bestPairProb >= 0.83 && stableCount >= 2 && riseDb >= 10)
+          );
+        wideChordRaw = confidentCount >= 3 && outputProminence >= 28;
+        wideChord = wideChordRaw && prevWideChord;
+        if (
+          canMeasureAttack
+          && hasIndependentInterval
+          && stableCount >= 2
+          && (
+            (independentCount >= 3 && hasStrongRise && harmonicStacks >= 2 && riseDb >= 6)
+            || (riseDb >= 8 && attackMidi > 0 && risingStacks >= 2)
+          )
+        ) {
+          chordAttack = true;
+        }
+      }
+      prevChordPair2 = prevChordPair1;
+      prevChordPair1 = chordPair;
+      prevWideChord = wideChordRaw;
+      prevProbs.set(probs);
+      outputFrameCount += 1;
+
+      out.push({
+        t,
+        emit,
+        probs,
+        peakDb,
+        riseDb,
+        attackMidi,
+        repeatMidi,
+        dominantMidi,
+        clearAttackMidi,
+        repeatBlocked: impulseMask !== 0,
+        chordAttack,
+        wideChord,
+        peakMaskLo,
+        peakMaskHi,
+        brightMaskLo,
+        brightMaskHi,
+        riseMaskLo,
+        riseMaskHi,
+      });
     }
     return out;
   };

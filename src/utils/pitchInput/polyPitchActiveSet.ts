@@ -183,6 +183,8 @@ export interface PolyOnsetTracker {
   readonly recentDip: Uint8Array;
   readonly releaseTail: Uint8Array;
   readonly harmonicCandidate: Uint8Array;
+  chordWindow: number;
+  chordFromWide: boolean;
 }
 
 export const createPolyOnsetTracker = (): PolyOnsetTracker => ({
@@ -194,6 +196,8 @@ export const createPolyOnsetTracker = (): PolyOnsetTracker => ({
   recentDip: createPolyMidiMask(),
   releaseTail: createPolyMidiMask(),
   harmonicCandidate: createPolyMidiMask(),
+  chordWindow: 0,
+  chordFromWide: false,
 });
 
 export const resetPolyOnsetTracker = (tracker: PolyOnsetTracker): void => {
@@ -205,6 +209,8 @@ export const resetPolyOnsetTracker = (tracker: PolyOnsetTracker): void => {
   tracker.recentDip.fill(0);
   tracker.releaseTail.fill(0);
   tracker.harmonicCandidate.fill(0);
+  tracker.chordWindow = 0;
+  tracker.chordFromWide = false;
 };
 
 const neighborSuppressesOnset = (
@@ -256,6 +262,18 @@ const emitOnset = (
   else onNoteOn(midi, verifiedAttackDb);
 };
 
+const hasMidiBit = (lo: number, hi: number, midi: number): boolean => (
+  midi >= 32 && midi < 96 && ((((midi < 64 ? lo : hi) >>> (midi & 31)) & 1) !== 0)
+);
+
+const levelAt = (levels: Float32Array, midi: number): number => (
+  midi >= MIDI_PIANO_MIN && midi <= MIDI_PIANO_MAX ? levels[midi] : 0
+);
+
+const isEmitted = (tracker: PolyOnsetTracker, midi: number): boolean => (
+  midi >= MIDI_PIANO_MIN && midi <= MIDI_PIANO_MAX && tracker.emitted[midi] === 1
+);
+
 /** 鍵ごとの確率レベルを打鍵・離鍵保持で note on/off にする。 */
 export const stepPolyOnsetTracker = (
   tracker: PolyOnsetTracker,
@@ -268,25 +286,62 @@ export const stepPolyOnsetTracker = (
   evidence?: {
     readonly attackMidi?: number;
     readonly peakDb?: number;
+    readonly riseDb?: number;
     readonly dominantMidi?: number;
     readonly repeatMidi?: number;
     readonly clearAttackMidi?: number;
     readonly repeatBlocked?: boolean;
+    readonly chordAttack?: boolean;
+    readonly wideChord?: boolean;
+    readonly peakMaskLo?: number;
+    readonly peakMaskHi?: number;
+    readonly brightMaskLo?: number;
+    readonly brightMaskHi?: number;
+    readonly riseMaskLo?: number;
+    readonly riseMaskHi?: number;
   },
 ): void => {
   const audible = (evidence?.peakDb ?? 0) >= -76;
   const attackMidi = evidence?.attackMidi ?? -1;
   const dominant = evidence?.dominantMidi;
+  const riseDb = evidence?.riseDb;
+  const peakMaskLo = evidence?.peakMaskLo ?? 0;
+  const peakMaskHi = evidence?.peakMaskHi ?? 0;
+  const brightMaskLo = evidence?.brightMaskLo ?? 0;
+  const brightMaskHi = evidence?.brightMaskHi ?? 0;
+  const riseMaskLo = evidence?.riseMaskLo ?? 0;
+  const riseMaskHi = evidence?.riseMaskHi ?? 0;
   let strongKeys = 0;
   let candidateKeys = 0;
+  let held = 0;
   for (let midi = MIDI_PIANO_MIN; midi <= MIDI_PIANO_MAX; midi += 1) {
     if (levels[midi] >= 0.75) strongKeys += 1;
     if (levels[midi] >= thresholds.on) candidateKeys += 1;
     if (tracker.releaseTail[midi] > 0) tracker.releaseTail[midi] -= 1;
     if (tracker.emitted[midi] === 1) {
+      held += 1;
       tracker.framesSinceOn[midi] += 1;
     }
   }
+
+  if (evidence?.chordAttack) {
+    tracker.chordWindow = 86;
+    tracker.chordFromWide = false;
+  } else if (tracker.chordWindow > 0) {
+    tracker.chordWindow -= 1;
+    if (held < 2 && candidateKeys <= 1 && tracker.chordWindow < 80) {
+      tracker.chordWindow = 0;
+    }
+    if (tracker.chordWindow === 0) {
+      tracker.chordFromWide = false;
+    }
+  }
+  if (evidence?.wideChord && held >= 2 && tracker.chordWindow === 0) {
+    tracker.chordWindow = 48;
+    tracker.chordFromWide = true;
+  }
+  const chord = tracker.chordWindow > 0;
+  const fresh = tracker.chordWindow >= 70;
 
   // Several confident keys can coexist in a chord. The global spectral
   // maximum is not reliable evidence against its other voices.
@@ -296,17 +351,62 @@ export const stepPolyOnsetTracker = (
       ? levels[midi] : 0;
     const attacked = Math.abs(attackMidi - midi) <= 0.7;
     const expected = isExpectedPitchClass(midi, expectedPitchClassMask);
+    const up = hasMidiBit(riseMaskLo, riseMaskHi, midi);
+    const supported = hasMidiBit(peakMaskLo, peakMaskHi, midi);
+    const octavePeak = midi >= 32 && midi < 84 && hasMidiBit(peakMaskLo, peakMaskHi, midi + 12);
 
     if (tracker.emitted[midi] !== 1) {
-      const onThreshold = expected ? config.expectedOnLevel : thresholds.on;
+      const lower12 = levelAt(levels, midi - 12);
+      const lower19 = levelAt(levels, midi - 19);
+      const lower24 = levelAt(levels, midi - 24);
+      const upper12 = levelAt(levels, midi + 12);
+      const upper19 = levelAt(levels, midi + 19);
+      const lowRise = riseDb !== undefined && riseDb < 4;
+      const lower = isEmitted(tracker, midi - 12)
+        || isEmitted(tracker, midi - 19)
+        || isEmitted(tracker, midi - 24)
+        || lower12 >= 0.5
+        || lower19 >= 0.55
+        || (!octavePeak && !up && lowRise && (lower12 >= 0.4 || lower19 >= 0.45));
+      const bright = hasMidiBit(brightMaskLo, brightMaskHi, midi);
+      const upper = upper12 >= 0.55 || upper19 >= 0.65;
+      const fifthPeak = midi >= 32 && midi < 77 && hasMidiBit(peakMaskLo, peakMaskHi, midi + 19);
+      const bass = octavePeak && fifthPeak && midi <= 59;
+      const shadow = (
+        (isEmitted(tracker, midi + 12) && upper12 > 0.75)
+        || (upper12 >= 0.9 && upper12 - level >= 0.15)
+      ) && !attacked && level < 0.9;
+      const assist = fresh
+        && (supported || (bass && level >= 0.43))
+        && !lower
+        && !shadow
+        && (!upper || bright || level >= 0.86 || (bass && upper12 < 0.65 && level >= 0.51))
+        && candidateKeys >= 1
+        && !expected;
+      const stack = fresh
+        && supported
+        && octavePeak
+        && isEmitted(tracker, midi - 12)
+        && upper12 >= 0.35
+        && lower12 >= 0.4;
+      const onThreshold = expected
+        ? config.expectedOnLevel
+        : (assist || stack)
+          ? Math.min(Math.max(0.4, thresholds.on - 0.2), thresholds.on)
+          : thresholds.on;
       // A corroborated attack can bridge one marginal frame. Still require
       // a full-threshold observation before starting a new note.
       const marginal = attacked && level >= onThreshold - 0.1 && level >= 0.5;
       // After a drop-out, a fading note can reappear for many frames.
       // Do not turn that quiet tail into another key press.
+      const staleChord = chord
+        && tracker.releaseTail[midi] > 0
+        && lowRise
+        && !attacked
+        && !expected;
       const quietTail = checkDominance && tracker.releaseTail[midi] > 0
         && !attacked && (evidence?.peakDb ?? 0) < -60;
-      if (quietTail || (level < onThreshold && !marginal)) {
+      if (staleChord || quietTail || (level < onThreshold && !marginal)) {
         tracker.confirmFrames[midi] = 0;
         continue;
       }
@@ -336,13 +436,13 @@ export const stepPolyOnsetTracker = (
       // A weaker subharmonic arriving *after* the dominant attack must
       // not disqualify the original note during its second confirmation.
       const leadingAttack = attacked && dominant === midi && tracker.confirmFrames[midi] > 0
-        && level >= 0.75 && level > levels[midi - 12] && level > levels[midi - 19]
-        && level > levels[midi + 12] && level > levels[midi + 19];
+        && level >= 0.75 && level > lower12 && level > lower19
+        && level > upper12 && level > upper19;
       if (!leadingAttack && competingHarmonic(midi, level, levels)) tracker.harmonicCandidate[midi] = 1;
       tracker.confirmFrames[midi] += 1;
       let required = level >= config.strongLevel ? config.fastConfirmFrames : config.slowConfirmFrames;
       const resolvedBass = attacked && dominant === midi + 12 && level >= 0.8
-        && level >= levels[midi + 12] + 0.25;
+        && level >= upper12 + 0.25;
       if (tracker.harmonicCandidate[midi] === 1) required = Math.max(required, resolvedBass ? 2 : 4);
       // In the WASM path give short uncorroborated peaks time to settle.
       // Keep sustained chord voices even when another key is louder.
@@ -360,8 +460,74 @@ export const stepPolyOnsetTracker = (
         }
       }
       if (checkDominance && tracker.harmonicCandidate[midi] === 1
-        && (levels[midi - 12] >= 0.75 || levels[midi - 19] >= 0.75)) required = Math.max(required, 6);
+        && (lower12 >= 0.75 || lower19 >= 0.75)) required = Math.max(required, 6);
       if ((evidence?.peakDb ?? 0) < -60 && attackMidi < 0) required = Math.max(required, 5);
+      if (!expected && dominant !== undefined) {
+        const octave = isEmitted(tracker, midi - 12);
+        if (chord && !(dominant === midi && up && level >= 0.8 && riseDb !== undefined && riseDb >= 8)) {
+          if (
+            isEmitted(tracker, midi - 19)
+            && !attacked
+            && !octavePeak
+            && !up
+            && level < 0.75
+            && lowRise
+          ) {
+            if (tracker.framesSinceOn[midi - 19] >= 6) {
+              tracker.confirmFrames[midi] = 0;
+              continue;
+            }
+            required = Math.max(required, 6);
+          }
+          if (stack && tracker.confirmFrames[midi] >= 3) required = 3;
+          if (
+            (
+              ((isEmitted(tracker, midi - 24) || lower24 > 0.6) && level < 0.88)
+              || (octave && (isEmitted(tracker, midi - 19) || lower19 >= 0.4) && level < 0.9)
+            )
+            && !stack
+          ) {
+            tracker.confirmFrames[midi] = 0;
+            continue;
+          }
+          if (shadow) {
+            required = Math.max(required, 5);
+            if (!bright && level < 0.85) {
+              tracker.confirmFrames[midi] = 0;
+              continue;
+            }
+          }
+          if (octave && !stack && (!attacked || level < 0.8) && (level < 0.85 || !octavePeak)) {
+            required = Math.max(required, octavePeak ? 5 : 8);
+            if (!octavePeak && level < 0.87 && tracker.framesSinceOn[midi - 12] >= 6) {
+              tracker.confirmFrames[midi] = 0;
+              continue;
+            }
+          }
+          if (
+            !fresh
+            && !up
+            && !attacked
+            && riseDb !== undefined && riseDb < 5
+            && held > 0
+            && level < 0.94
+            && (
+              lower
+              || tracker.releaseTail[midi] > 0
+              || (!bass && (!supported || !tracker.chordFromWide || tracker.chordWindow < 35))
+            )
+          ) {
+            tracker.confirmFrames[midi] = 0;
+            continue;
+          }
+          if (!tracker.chordFromWide && octave && octavePeak && supported && level > 0.78) {
+            required = Math.min(required, 4);
+          }
+          if (assist) {
+            required = Math.min(required, level >= 0.87 && strongKeys >= 3 ? 1 : level >= 0.52 ? 2 : 3);
+          }
+        }
+      }
       if (tracker.confirmFrames[midi] < required) continue;
       tracker.emitted[midi] = 1;
       tracker.confirmFrames[midi] = 0;
@@ -400,11 +566,22 @@ export const stepPolyOnsetTracker = (
       && !competingHarmonic(midi, level, levels);
     const expectedRepeat = expected && tracker.dipped[midi] === 1 && level >= config.strongLevel
       && (evidence?.attackMidi === undefined || (attacked && tracker.framesSinceOn[midi] >= 6));
+    const chordRepeat = supported
+      && tracker.recentDip[midi] > 0
+      && tracker.framesSinceOn[midi] >= 6
+      && level >= 0.72
+      && riseDb !== undefined
+      && ((evidence?.chordAttack && riseDb >= 6) || (chord && !tracker.chordFromWide && riseDb >= 9));
     // A new octave or neighbouring note can lift the RMS of a fading key.
     const competingStrike = (repeatAttack || expectedRepeat) && (dominant !== undefined || renewedPartial)
       && (isYoungStrike(midi + 12, levels, tracker, config) || isYoungStrike(midi + 19, levels, tracker, config)
         || isYoungStrike(midi - 1, levels, tracker, config) || isYoungStrike(midi + 1, levels, tracker, config));
-    if ((repeatAttack || expectedRepeat) && !competingStrike && !evidence?.repeatBlocked) {
+    if (
+      (repeatAttack || expectedRepeat || chordRepeat)
+      && !competingStrike
+      && !evidence?.repeatBlocked
+      && (!chord || held < 2 || expected || attacked || chordRepeat || evidence?.chordAttack)
+    ) {
       tracker.recentDip[midi] = 0;
       tracker.emitted[midi] = 0;
       tracker.releaseFrames[midi] = 0;
