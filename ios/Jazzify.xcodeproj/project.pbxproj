@@ -398,7 +398,7 @@
 		C0A1000B000000000000000B /* CoachingRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A1000A000000000000000A /* CoachingRootView.swift */; };
 		C0A1000D000000000000000D /* CoachingTodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A1000C000000000000000C /* CoachingTodayView.swift */; };
 		C0A1000F000000000000000F /* CoachingSlidesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A1000E000000000000000E /* CoachingSlidesView.swift */; };
-		C0A100290000000000000029 /* CoachingZoomableScrollGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A100280000000000000028 /* CoachingZoomableScrollGeometry.swift */; };
+		C0A100330000000000000033 /* CoachingZoomableScrollGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A100320000000000000032 /* CoachingZoomableScrollGeometry.swift */; };
 		C0A1002B000000000000002B /* CoachingZoomableScrollView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A1002A000000000000002A /* CoachingZoomableScrollView.swift */; };
 		C0A1002D000000000000002D /* CoachingSlideAudioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A1002C000000000000002C /* CoachingSlideAudioPlayer.swift */; };
 		C0A1002F000000000000002F /* CoachingSlideAudioPlayerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A1002E000000000000002E /* CoachingSlideAudioPlayerTests.swift */; };
@@ -944,7 +944,7 @@
 		C0A1000A000000000000000A /* CoachingRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingRootView.swift; sourceTree = "<group>"; };
 		C0A1000C000000000000000C /* CoachingTodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingTodayView.swift; sourceTree = "<group>"; };
 		C0A1000E000000000000000E /* CoachingSlidesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingSlidesView.swift; sourceTree = "<group>"; };
-		C0A100280000000000000028 /* CoachingZoomableScrollGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingZoomableScrollGeometry.swift; sourceTree = "<group>"; };
+		C0A100320000000000000032 /* CoachingZoomableScrollGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingZoomableScrollGeometry.swift; sourceTree = "<group>"; };
 		C0A1002A000000000000002A /* CoachingZoomableScrollView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingZoomableScrollView.swift; sourceTree = "<group>"; };
 		C0A1002C000000000000002C /* CoachingSlideAudioPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingSlideAudioPlayer.swift; sourceTree = "<group>"; };
 		C0A1002E000000000000002E /* CoachingSlideAudioPlayerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingSlideAudioPlayerTests.swift; sourceTree = "<group>"; };
@@ -2015,7 +2015,7 @@
 				C0A100220000000000000022 /* CoachingBlockScheduleView.swift */,
 				C0A1000E000000000000000E /* CoachingSlidesView.swift */,
 				C0A1002C000000000000002C /* CoachingSlideAudioPlayer.swift */,
-				C0A100280000000000000028 /* CoachingZoomableScrollGeometry.swift */,
+				C0A100320000000000000032 /* CoachingZoomableScrollGeometry.swift */,
 				C0A1002A000000000000002A /* CoachingZoomableScrollView.swift */,
 				C0A100100000000000000010 /* CoachingMessagesView.swift */,
 			);
@@ -2869,7 +2869,7 @@
 				C0A100230000000000000023 /* CoachingBlockScheduleView.swift in Sources */,
 				C0A1000F000000000000000F /* CoachingSlidesView.swift in Sources */,
 				C0A1002D000000000000002D /* CoachingSlideAudioPlayer.swift in Sources */,
-				C0A100290000000000000029 /* CoachingZoomableScrollGeometry.swift in Sources */,
+				C0A100330000000000000033 /* CoachingZoomableScrollGeometry.swift in Sources */,
 				C0A1002B000000000000002B /* CoachingZoomableScrollView.swift in Sources */,
 				C0A100110000000000000011 /* CoachingMessagesView.swift in Sources */,
 				C0A100130000000000000013 /* CoachingBannerCard.swift in Sources */,
