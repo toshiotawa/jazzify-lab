@@ -186,26 +186,31 @@ describe('review display & automatic next practice selection', () => {
 });
 
 describe('coachingSlideStatus', () => {
-  const slides = [
-    { slideId: 's1', orderIndex: 1, isCleared: false },
-    { slideId: 's2', orderIndex: 2, isCleared: false },
-    { slideId: 's3', orderIndex: 3, isCleared: false },
-  ];
+  const slides = Array.from({ length: 6 }, (_, index) => ({
+    slideId: 's' + (index + 1), orderIndex: index + 1, isCleared: false,
+  }));
 
-  it('locks slide 1 when maxUnlockedOrder is 0', () => {
-    expect(coachingSlideStatus(slides[0], slides, 0)).toBe('locked');
+  it('opens lessons 1–5 with no grant or prior clears but not lesson 6', () => {
+    expect(slides.map((slide) => coachingSlideStatus(slide, slides, 0)))
+      .toEqual(['unlocked', 'unlocked', 'unlocked', 'unlocked', 'unlocked', 'locked']);
   });
 
-  it('unlocks slide 1 when maxUnlockedOrder is at least 1', () => {
-    expect(coachingSlideStatus(slides[0], slides, 1)).toBe('unlocked');
+  it('uses published lesson numbers, not positions, in a sparse course', () => {
+    const sparse = [slides[0], slides[4], slides[5]];
+    expect(sparse.map((slide) => coachingSlideStatus(slide, sparse, 0)))
+      .toEqual(['unlocked', 'unlocked', 'locked']);
   });
 
-  it('unlocks all uncleared slides for admin regardless of maxUnlockedOrder', () => {
-    expect(coachingSlideStatus(slides[2], slides, 0, { isAdmin: true })).toBe('unlocked');
+  it('preserves legacy gating when default unlock is disabled for a restricted course', () => {
+    expect(coachingSlideStatus(slides[1], slides, 0, { allowsDefaultUnlock: false })).toBe('locked');
+    expect(coachingSlideStatus(slides[5], slides, 0, { isAdmin: true })).toBe('unlocked');
   });
 
-  it('keeps slide 2 locked until slide 1 is cleared despite unlock cap', () => {
-    expect(coachingSlideStatus(slides[1], slides, 5)).toBe('locked');
+  it('requires the existing grant and prior clears for lesson 6', () => {
+    expect(coachingSlideStatus(slides[5], slides, 6)).toBe('locked');
+    const priorCleared = slides.map((slide) => ({ ...slide, isCleared: slide.orderIndex < 6 }));
+    expect(coachingSlideStatus(priorCleared[5], priorCleared, 5)).toBe('locked');
+    expect(coachingSlideStatus(priorCleared[5], priorCleared, 6)).toBe('unlocked');
   });
 
   it('returns partial for partially cleared slides and still unlocks the next slide', () => {
@@ -246,7 +251,7 @@ describe('coachingSlideStatus', () => {
     const onboarding = [
       { slideId: 'q1', orderIndex: 1, isCleared: false, isOnboardingDefault: true },
     ];
-    expect(coachingSlideStatus(onboarding[0], onboarding, 0)).toBe('unlocked');
+    expect(coachingSlideStatus(onboarding[0], onboarding, 0, { allowsDefaultUnlock: false })).toBe('unlocked');
   });
 });
 

@@ -70,36 +70,27 @@ final class CoachingProgressionTests: XCTestCase {
         )
     }
 
-    func testSlideStatusLocksFirstWhenMaxUnlockedIsZero() {
-        let slides = [
-            CoachingSlideProgressInput(slideId: UUID(), orderIndex: 1, isCleared: false),
-        ]
-        let status = CoachingProgression.slideStatus(
-            slide: slides[0],
-            slides: slides,
-            maxUnlockedOrder: 0
-        )
-        XCTAssertEqual(status, .locked)
-        let adminStatus = CoachingProgression.slideStatus(
-            slide: slides[0],
-            slides: slides,
-            maxUnlockedOrder: 0,
-            isAdmin: true
-        )
-        XCTAssertEqual(adminStatus, .unlocked)
+    func testFirstFiveLessonsOpenWithoutGrantOrPriorClears() {
+        let slides = (1...6).map { CoachingSlideProgressInput(slideId: UUID(), orderIndex: $0, isCleared: false) }
+        for slide in slides.prefix(5) {
+            XCTAssertEqual(CoachingProgression.slideStatus(slide: slide, slides: slides, maxUnlockedOrder: 0), .unlocked)
+        }
+        XCTAssertEqual(CoachingProgression.slideStatus(slide: slides[5], slides: slides, maxUnlockedOrder: 0), .locked)
+        XCTAssertEqual(CoachingProgression.slideStatus(slide: slides[5], slides: slides, maxUnlockedOrder: 0, isAdmin: true), .unlocked)
+        XCTAssertEqual(CoachingProgression.slideStatus(slide: slides[1], slides: slides, maxUnlockedOrder: 0, allowsDefaultUnlock: false), .locked)
+        let onboarding = CoachingSlideProgressInput(slideId: UUID(), orderIndex: 1, isCleared: false, isOnboardingDefault: true)
+        XCTAssertEqual(CoachingProgression.slideStatus(slide: onboarding, slides: [onboarding], maxUnlockedOrder: 0, allowsDefaultUnlock: false), .unlocked)
     }
 
-    func testSlideStatusRequiresPreviousCleared() {
+    func testLessonSixStillRequiresGrantAndPreviousClears() {
         let slides = [
-            CoachingSlideProgressInput(slideId: UUID(), orderIndex: 1, isCleared: false),
-            CoachingSlideProgressInput(slideId: UUID(), orderIndex: 2, isCleared: false),
+            CoachingSlideProgressInput(slideId: UUID(), orderIndex: 5, isCleared: false),
+            CoachingSlideProgressInput(slideId: UUID(), orderIndex: 6, isCleared: false),
         ]
-        let status = CoachingProgression.slideStatus(
-            slide: slides[1],
-            slides: slides,
-            maxUnlockedOrder: 5
-        )
-        XCTAssertEqual(status, .locked)
+        XCTAssertEqual(CoachingProgression.slideStatus(slide: slides[1], slides: slides, maxUnlockedOrder: 6), .locked)
+        let priorClear = [CoachingSlideProgressInput(slideId: slides[0].slideId, orderIndex: 5, isCleared: true), slides[1]]
+        XCTAssertEqual(CoachingProgression.slideStatus(slide: priorClear[1], slides: priorClear, maxUnlockedOrder: 5), .locked)
+        XCTAssertEqual(CoachingProgression.slideStatus(slide: priorClear[1], slides: priorClear, maxUnlockedOrder: 6), .unlocked)
     }
 
     func testBuildBlockDaySlotsFillsMissingDays() {
@@ -237,20 +228,25 @@ final class CoachingProgressionTests: XCTestCase {
         )
     }
 
-    func testClearingSlide4ViaTaskDoesNotUnlockSlide5WhenPriorSlidesAreUncleared() {
+    func testClearingSlide4ViaTaskDoesNotUnlockSlide6WhenPriorSlidesAreUncleared() {
         let slides = [
             CoachingSlideProgressInput(slideId: UUID(), orderIndex: 1, isCleared: false),
             CoachingSlideProgressInput(slideId: UUID(), orderIndex: 2, isCleared: false),
             CoachingSlideProgressInput(slideId: UUID(), orderIndex: 3, isCleared: false),
             CoachingSlideProgressInput(slideId: UUID(), orderIndex: 4, isCleared: true),
             CoachingSlideProgressInput(slideId: UUID(), orderIndex: 5, isCleared: false),
+            CoachingSlideProgressInput(slideId: UUID(), orderIndex: 6, isCleared: false),
         ]
         XCTAssertEqual(
             CoachingProgression.slideStatus(slide: slides[3], slides: slides, maxUnlockedOrder: 5),
             .cleared
         )
         XCTAssertEqual(
-            CoachingProgression.slideStatus(slide: slides[4], slides: slides, maxUnlockedOrder: 5),
+            CoachingProgression.slideStatus(slide: slides[4], slides: slides, maxUnlockedOrder: 6),
+            .unlocked
+        )
+        XCTAssertEqual(
+            CoachingProgression.slideStatus(slide: slides[5], slides: slides, maxUnlockedOrder: 6),
             .locked
         )
     }
