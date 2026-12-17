@@ -27,7 +27,7 @@ const profiles = {
 };
 const transfer = { db: -40, lp: 0.15, down: 3750, tail: 900, snr: 19, taps: [-0.08, 0.16, 0.09] };
 
-function addPiano(pcm, start, midi, { db, lp, down, tail }, velocity = 1) {
+export function addPiano(pcm, start, midi, { db, lp, down, tail }, velocity = 1) {
   const key = Math.round(midi / 3) * 3;
   const header = headers + 46 * ((key - 21) / 3);
   assert.equal(bank.toString('ascii', header, header + 4), 'f' + key + 'L');
@@ -62,7 +62,7 @@ export function addRoom(pcm, taps, delays = [841, 1673, 2134]) {
   }
 }
 
-function addNoise(pcm, db, seed, lowPass = 1) {
+export function addNoise(pcm, db, seed, lowPass = 1) {
   const gain = 10 ** (db / 20) * Math.sqrt(3 * (2 - lowPass) / lowPass);
   let state = 0;
   for (let i = 0; i < pcm.length; i++) {
