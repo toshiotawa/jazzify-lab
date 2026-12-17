@@ -649,7 +649,9 @@ struct CoachingSlideBlockDTO: Decodable, Sendable {
     let text: String?
     let textEn: String?
     let url: String?
+    let urlEn: String?
     let caption: String?
+    let captionEn: String?
     let taskType: String?
     let title: String?
     let titleEn: String?
@@ -664,6 +666,8 @@ struct CoachingSlideBlockDTO: Decodable, Sendable {
     enum CodingKeys: String, CodingKey {
         case type, id, text, url, caption, title, description
         case textEn = "text_en"
+        case urlEn = "url_en"
+        case captionEn = "caption_en"
         case taskType = "task_type"
         case titleEn = "title_en"
         case descriptionEn = "description_en"
@@ -672,6 +676,31 @@ struct CoachingSlideBlockDTO: Decodable, Sendable {
         case clearConditions = "clear_conditions"
         case earTrainingMode = "ear_training_mode"
         case resolvedTargetRank = "resolved_target_rank"
+    }
+
+    /// Localized image URL for `image` blocks (`url_en` when English and non-empty after trim).
+    func displayImageURL(locale: AppLocale) -> URL? {
+        let preferred: String?
+        if locale == .en,
+           let english = urlEn?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !english.isEmpty {
+            preferred = english
+        } else {
+            preferred = url?.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        guard let raw = preferred, !raw.isEmpty else { return nil }
+        return URL(string: raw)
+    }
+
+    /// Localized caption for `image` blocks (`caption_en` when English and non-empty).
+    func displayImageCaption(locale: AppLocale) -> String? {
+        if locale == .en,
+           let english = captionEn,
+           !english.isEmpty {
+            return english
+        }
+        guard let japanese = caption, !japanese.isEmpty else { return nil }
+        return japanese
     }
 }
 

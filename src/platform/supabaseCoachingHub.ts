@@ -263,6 +263,11 @@ export interface CoachingSlideDetail {
   order_index?: number;
   title?: string;
   title_en?: string;
+  /**
+   * JSONB content blocks.
+   * Image blocks: `{ type: 'image', url, caption?, url_en?, caption_en? }`
+   * (`url_en` / `caption_en` are optional English overrides; resolved by `resolveCoachingSlideImageCopy`).
+   */
   blocks?: unknown[];
   quiz_questions?: Array<{
     id: string;

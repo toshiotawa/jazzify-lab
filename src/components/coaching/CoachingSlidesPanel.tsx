@@ -49,6 +49,7 @@ import {
   resolveCoachingTaskTargetRank,
   type CoachingSlideEmbeddedGameTaskBlock,
 } from '@/utils/coachingTaskLaunch';
+import { resolveCoachingSlideImageCopy } from '@/utils/coachingSlideImage';
 import { LinkedText } from '@/components/ui/LinkedText';
 import { cn } from '@/utils/cn';
 
@@ -122,7 +123,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [expandedCourseIds, setExpandedCourseIds] = useState<Record<string, boolean>>({});
-  const [zoomUrl, setZoomUrl] = useState<string | null>(null);
+  const [zoomImage, setZoomImage] = useState<{ url: string; caption: string } | null>(null);
 
   const getSlideStatus = useCallback(
     (
@@ -335,18 +336,18 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
   }, [activeSlideId, activeTaskId, catalog, location.hash, location.search, openSlideById, view]);
 
   useEffect(() => {
-    if (!menuOpen && !zoomUrl) {
+    if (!menuOpen && !zoomImage) {
       return;
     }
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
         setMenuOpen(false);
-        setZoomUrl(null);
+        setZoomImage(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [menuOpen, zoomUrl]);
+  }, [menuOpen, zoomImage]);
 
   const selectedCourseEntry = useMemo(
     () => catalog.find((entry) => entry.course.id === selectedCourseId) ?? null,
@@ -1362,9 +1363,12 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                   if (type === 'audio' && typeof entry.url === 'string' && isSafeMediaUrl(entry.url)) {
                     return <audio key={index} controls className="w-full" src={entry.url} />;
                   }
-                  if (type === 'image' && typeof entry.url === 'string' && isSafeMediaUrl(entry.url)) {
-                    const imageUrl = entry.url;
-                    const caption = typeof entry.caption === 'string' ? entry.caption : '';
+                  if (type === 'image') {
+                    const resolvedImage = resolveCoachingSlideImageCopy(entry, isEnglishCopy);
+                    if (!resolvedImage || !isSafeMediaUrl(resolvedImage.url)) {
+                      return null;
+                    }
+                    const { url: imageUrl, caption } = resolvedImage;
                     return (
                       <figure key={index} className="space-y-1.5">
                         <button
@@ -1372,7 +1376,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                           aria-label={
                             caption || (isEnglishCopy ? 'Enlarge image' : '画像を拡大表示')
                           }
-                          onClick={() => setZoomUrl(imageUrl)}
+                          onClick={() => setZoomImage({ url: imageUrl, caption })}
                           className="block w-full group"
                         >
                           <img
@@ -1973,7 +1977,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
             document.body,
           )
         : null}
-      {zoomUrl
+      {zoomImage
         ? createPortal(
             <div
               className="fixed inset-0 z-[80] bg-black/85 flex items-center justify-center p-4"
@@ -1985,17 +1989,21 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                 type="button"
                 aria-label={isEnglishCopy ? 'Close image' : '閉じる'}
                 className="absolute inset-0 cursor-default"
-                onClick={() => setZoomUrl(null)}
+                onClick={() => setZoomImage(null)}
               />
               <button
                 type="button"
                 aria-label={isEnglishCopy ? 'Close image' : '閉じる'}
                 className="absolute top-4 right-4 z-10 btn btn-sm btn-circle bg-slate-900/90 border-slate-600 text-white"
-                onClick={() => setZoomUrl(null)}
+                onClick={() => setZoomImage(null)}
               >
                 <FaTimes aria-hidden />
               </button>
-              <img src={zoomUrl} alt="" className="relative z-10 max-w-full max-h-full rounded-lg" />
+              <img
+                src={zoomImage.url}
+                alt={zoomImage.caption}
+                className="relative z-10 max-w-full max-h-full rounded-lg"
+              />
             </div>,
             document.body,
           )
