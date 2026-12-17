@@ -547,7 +547,7 @@ struct DefenseDescentView: View {
         let stage: DefenseStageDefinition
         do {
             guard let fetched = try await SupabaseService.shared.fetchDefenseStageDetail(stageId: stageId),
-                  !fetched.phrases.isEmpty
+                  fetched.hasPlayableQuestions
             else {
                 alertMessage = locale == .ja
                     ? "ステージの譜面データが見つかりません。"

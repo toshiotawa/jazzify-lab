@@ -97,6 +97,7 @@ type GuardStageInput = Pick<
   | 'callResponseLaps'
   | 'audioLoopBars'
   | 'playStyle'
+  | 'questionDrill'
 >;
 
 const runDryRun = (
@@ -283,8 +284,10 @@ export const resolveDefenseCallResponseGuardedDifficulty = (
   phrases: readonly DefensePhrase[],
   buildInput: BuildDefenseCallResponseTierInput,
 ): DefenseDifficulty => {
-  const baseDifficulty = buildDefenseCallResponseBaseDifficulty(buildInput);
-  return applyDefenseCallResponseClearGuard(stage, phrases, baseDifficulty);
+  const baseDifficulty = buildDefenseCallResponseBaseDifficulty(stage.questionDrill ? { ...buildInput, phrases: [] } : buildInput);
+  // Sampled quiz bags are not a 12-key progression. Their explicit KO target and
+  // selected normal tier replace legacy attack-pattern sizing.
+  return stage.questionDrill ? baseDifficulty : applyDefenseCallResponseClearGuard(stage, phrases, baseDifficulty);
 };
 
 const applyEndlessAccel = (runtime: ReturnType<typeof createDefenseRuntime>, cap: DefenseEndlessAccelCap): void => {

@@ -27,6 +27,7 @@ interface DefenseResultProps {
   readonly nextStepLabel?: string;
   readonly onNextStep?: () => void;
   readonly weakPhrases?: readonly DefenseWeakPhraseItem[];
+  readonly weakQuestions?: boolean;
   readonly onStartWeakReview?: () => void;
 }
 
@@ -48,6 +49,7 @@ export const DefenseResult: React.FC<DefenseResultProps> = ({
   nextStepLabel,
   onNextStep,
   weakPhrases,
+  weakQuestions = false,
   onStartWeakReview,
 }) => {
   const userId = useAuthStore((state) => state.user?.id ?? null);
@@ -139,7 +141,9 @@ export const DefenseResult: React.FC<DefenseResultProps> = ({
             className="mt-4 rounded-lg border border-amber-500/30 bg-amber-950/20 p-3 text-left"
           >
             <p className="text-xs font-bold text-amber-300">
-              {isEnglishCopy ? 'Weak phrases (3+ loops)' : '苦手なフレーズ（3周以上）'}
+              {weakQuestions
+                ? (isEnglishCopy ? 'Weak questions' : '苦手な問題')
+                : (isEnglishCopy ? 'Weak phrases (3+ loops)' : '苦手なフレーズ（3周以上）')}
             </p>
             <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto text-sm">
               {visibleWeakPhrases.map((item, idx) => (
@@ -152,7 +156,10 @@ export const DefenseResult: React.FC<DefenseResultProps> = ({
                     {item.label}
                   </span>
                   <span className="shrink-0 font-mono text-xs font-semibold text-amber-300">
-                    {isEnglishCopy ? `${item.maxLoopsTaken} loops` : `${item.maxLoopsTaken}周`}
+                    {weakQuestions
+                      ? (item.missCount ? (isEnglishCopy ? `${item.missCount} misses` : `ミス${item.missCount}回`)
+                        : (isEnglishCopy ? `${Math.floor(item.durationSec ?? 0)} sec` : `${Math.floor(item.durationSec ?? 0)}秒`))
+                      : (isEnglishCopy ? `${item.maxLoopsTaken} loops` : `${item.maxLoopsTaken}周`)}
                   </span>
                 </li>
               ))}
@@ -167,8 +174,8 @@ export const DefenseResult: React.FC<DefenseResultProps> = ({
               onClick={onStartWeakReview}
             >
               {isEnglishCopy
-                ? `Replay weak phrases (${visibleWeakPhrases.length})`
-                : `苦手なフレーズだけ再プレイ（${visibleWeakPhrases.length}件）`}
+                ? `Replay weak ${weakQuestions ? 'questions' : 'phrases'} (${visibleWeakPhrases.length})`
+                : `苦手な${weakQuestions ? '問題' : 'フレーズ'}だけ再プレイ（${visibleWeakPhrases.length}件）`}
             </button>
           ) : null}
           {isStageCleared && nextStepLabel && onNextStep ? (

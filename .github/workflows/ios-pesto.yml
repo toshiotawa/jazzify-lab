@@ -58,6 +58,8 @@ jobs:
             -parallel-testing-enabled NO \
             -only-testing:JazzifyTests/DefenseSeparateTracksTransportTests/testVoiceInputDuckingIsAppliedBeforeFirstRender \
             -only-testing:JazzifyTests/DefenseVoicingKeysTests \
+            -only-testing:JazzifyTests/DefensePhraseJudgeTests \
+            -only-testing:JazzifyTests/DefenseWeakPhrasesTests \
             -only-testing:JazzifyTests/DefenseCallResponseTests/testEffectiveLapsConfiguredKeyDrillUsesSelectedKeysRoundsAndPhraseRepeats \
             -only-testing:JazzifyTests/DefenseCallResponseTests/testEffectiveLapsConfiguredChordDrillIgnoresPhraseRepeatsAndLegacyLaps \
             CODE_SIGNING_ALLOWED=NO SWIFT_VERSION=5 test 2>&1 | tee artifacts/xcodebuild-speaker-bleed.log
@@ -65,6 +67,11 @@ jobs:
           grep -E 'Test Case .*testConfiguredDrillDisablesKillClearButStillDefeatsEnemies.*passed' artifacts/xcodebuild-speaker-bleed.log
           grep -E 'Test Case .*testEffectiveLapsConfiguredKeyDrillUsesSelectedKeysRoundsAndPhraseRepeats.*passed' artifacts/xcodebuild-speaker-bleed.log
           grep -E 'Test Case .*testEffectiveLapsConfiguredChordDrillIgnoresPhraseRepeatsAndLegacyLaps.*passed' artifacts/xcodebuild-speaker-bleed.log
+          grep -E 'Test Case .*testTensionQuestionsGenerateWithoutAuthoredPhrasesAndUseChromaticKeyboard.*passed' artifacts/xcodebuild-speaker-bleed.log
+          grep -E 'Test Case .*testQuestionSubsetReusesOnlyItsSampleWithoutImmediateRepeat.*passed' artifacts/xcodebuild-speaker-bleed.log
+          grep -E 'Test Case .*testHorizontalModeWaitsForWholeVoicingRow.*passed' artifacts/xcodebuild-speaker-bleed.log
+          grep -E 'Test Case .*testHorizontalOrderedCanRepeatTonicInSeparateSteps.*passed' artifacts/xcodebuild-speaker-bleed.log
+          grep -E 'Test Case .*testQuestionReviewFiltersRanksAndKeepsOriginalPoolIdentity.*passed' artifacts/xcodebuild-speaker-bleed.log
       - name: Restore canonical dependency lock
         if: always()
         run: ios/ensure-package-resolved.sh

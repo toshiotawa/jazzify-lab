@@ -9,6 +9,7 @@ enum DefensePhraseJudge {
         let completionCount: Int
         let playRootMidi: Int?
         let nextState: DefensePhraseJudgeState
+        var wasWrongAttempt = false
     }
 
     static func createInitialState(phrases: [DefensePhraseDefinition], phraseIndex: Int = 0) -> DefensePhraseJudgeState {
@@ -52,7 +53,8 @@ enum DefensePhraseJudge {
         autoAdvance: Bool = true,
         playStyle: DefensePlayStyle = .phrase,
         playRootOnChordChange: Bool = false,
-        preserveClearedStateOnPendingSwitch: Bool = false
+        preserveClearedStateOnPendingSwitch: Bool = false,
+        attackOnWholeMeasure: Bool = false
     ) -> Evaluation {
         guard let phrase = state.phrases[safe: state.phraseIndex],
               let chord = phrase.chords[safe: state.chordIndex],
@@ -91,7 +93,8 @@ enum DefensePhraseJudge {
                     pendingSwitch: state.pendingSwitch,
                     completionCount: state.completionCount,
                     playRootMidi: nil,
-                    nextState: state
+                    nextState: state,
+                    wasWrongAttempt: !completed.contains(pc)
                 )
             }
         }
@@ -117,7 +120,8 @@ enum DefensePhraseJudge {
                 pendingSwitch: state.pendingSwitch,
                 completionCount: state.completionCount,
                 playRootMidi: nil,
-                nextState: state
+                nextState: state,
+                wasWrongAttempt: evaluation.result == .miss
             )
         case .progress, .measureComplete:
             break
@@ -142,9 +146,9 @@ enum DefensePhraseJudge {
                 playRootOnChordChange: playRootOnChordChange
             )
             : nil
-        let attackOnStep = isVoicingMode
-            ? stepAdvanced
-            : (evaluation.result == .measureComplete || attackTrigger == .note)
+        let attackOnStep = attackOnWholeMeasure
+            ? evaluation.result == .measureComplete
+            : (isVoicingMode ? stepAdvanced : (evaluation.result == .measureComplete || attackTrigger == .note))
 
         if evaluation.result == .measureComplete {
             let afterChord = advanceChord(next, phrase: phrase)

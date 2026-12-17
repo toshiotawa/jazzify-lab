@@ -25,6 +25,13 @@ export const computeDefenseKeyboardMidis = (
   stage: DefenseStage,
   phrases: readonly DefensePhrase[],
 ): number[] => {
+  if (stage.questionDrill?.mode === 'tension') {
+    // Fixed two-octave chromatic range; neither the candidate subset nor the active answer changes it.
+    return [48, 71];
+  }
+  if (stage.questionDrill?.mode === 'authored') {
+    return computeDefenseStageMidis(stage.phrases.slice(0, 1));
+  }
   if (isDefenseChordVoicingStage(stage)) {
     return collectDefenseVoicingKeyboardMidis(stage);
   }

@@ -219,6 +219,17 @@ enum DefenseCallResponseCombat {
     ) -> (difficulty: DefenseDifficultyDefinition, usesTierPath: Bool) {
         if PlayMapDefenseStageResolve.appSupportsDefenseLessonUnify(marketingVersion: marketingVersion) {
             let tierLevel = DefenseCallResponseTier.clampTierLevel(fetchedDifficulty.level)
+            if stage.questionDrill != nil {
+                // A sampled question pool is not a fixed-duration progression to dry-run.
+                return (DefenseCallResponseTier.buildBaseDifficulty(
+                    tierLevel: tierLevel,
+                    bpm: stage.bpm,
+                    beatsPerBar: stage.beatsPerBar,
+                    phraseBars: stage.phraseBars,
+                    attackTrigger: stage.attackTrigger,
+                    phrases: []
+                ), true)
+            }
             let guarded = DefenseCallResponseClearGuard.resolveGuardedDifficulty(
                 stage: stage,
                 phrases: phrases,

@@ -158,14 +158,30 @@ struct DefenseResultView: View {
     }
 
     private var weakReplayButtonTitle: String {
-        locale == .ja
+        if weakPhrases.first?.wrongAttempts != nil {
+            return locale == .ja
+                ? "苦手な問題を復習（\(weakPhrases.count)問）"
+                : "Review missed or slow questions (\(weakPhrases.count))"
+        }
+        return locale == .ja
             ? "苦手なフレーズだけ再プレイ（\(weakPhrases.count)件）"
             : "Replay weak phrases (\(weakPhrases.count))"
     }
 
+    private func weakItemMetric(_ item: DefenseWeakPhraseItem) -> String {
+        if let count = item.wrongAttempts, let seconds = item.activeQuestionSeconds {
+            let wholeSeconds = Int(seconds.rounded(.down))
+            if count == 0 { return locale == .ja ? "\(wholeSeconds)秒" : "\(wholeSeconds)s" }
+            return locale == .ja ? "ミス\(count)回" : "\(count) missed"
+        }
+        return locale == .ja ? "\(item.maxLoopsTaken)周" : "\(item.maxLoopsTaken) loops"
+    }
+
     private var weakPhrasesSection: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(locale == .ja ? "苦手なフレーズ（3周以上）" : "Weak phrases (3+ loops)")
+            Text(weakPhrases.first?.wrongAttempts != nil
+                 ? (locale == .ja ? "苦手な問題" : "Missed or slow questions")
+                 : (locale == .ja ? "苦手なフレーズ（3周以上）" : "Weak phrases (3+ loops)"))
                 .font(.caption.bold())
                 .foregroundStyle(.orange)
 
@@ -179,7 +195,7 @@ struct DefenseResultView: View {
                         .foregroundStyle(.white)
                         .lineLimit(1)
                     Spacer(minLength: 4)
-                    Text(locale == .ja ? "\(item.maxLoopsTaken)周" : "\(item.maxLoopsTaken) loops")
+                    Text(weakItemMetric(item))
                         .font(.caption.bold().monospacedDigit())
                         .foregroundStyle(.orange)
                 }

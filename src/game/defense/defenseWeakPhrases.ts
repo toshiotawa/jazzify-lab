@@ -32,6 +32,10 @@ export interface DefenseWeakPhraseItem {
   readonly label: string;
   readonly voicingKey: string | null;
   readonly maxLoopsTaken: number;
+  /** Present only on ephemeral question-drill review entries, not persisted loop logs. */
+  readonly questionIndex?: number;
+  readonly missCount?: number;
+  readonly durationSec?: number;
 }
 
 export interface DefenseWeakReviewQueue {
