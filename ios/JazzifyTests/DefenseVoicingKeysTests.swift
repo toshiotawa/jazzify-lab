@@ -303,7 +303,7 @@ final class DefenseVoicingKeysTests: XCTestCase {
     }
 
     func testTensionQuestionsGenerateWithoutAuthoredPhrasesAndUseChromaticKeyboard() throws {
-        let data = Data(#"{"mode":"tension","roots":["C","Bb"],"degrees":["b9","#11"],"target_kos":8}"#.utf8)
+        let data = Data(##"{"mode":"tension","roots":["C","Bb"],"degrees":["b9","#11"],"target_kos":8}"##.utf8)
         let config = try JSONDecoder().decode(DefenseQuestionDrill.self, from: data)
         let stage = DefenseStageDefinition(
             id: "test", slug: "test", stageNumber: 1, title: "Test", titleEn: "Test",
