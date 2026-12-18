@@ -29,8 +29,6 @@ final class DefenseScene: SKScene {
     private var fireballTexture: SKTexture?
     private var lastSpGauge = -1
     private var lastWaveStartedAt: TimeInterval = DefenseEnemyConfig.noWaveStart
-    private var callResponseCueNode: SKSpriteNode?
-    private var lastCallResponseCueKey = ""
     private let levelUpLabel = SKLabelNode(text: "LEVEL UP")
     private let levelUpRing = SKShapeNode(circleOfRadius: 10)
     private var levelUpSparks: [SKShapeNode] = []
@@ -75,7 +73,6 @@ final class DefenseScene: SKScene {
     func resetVisualState() {
         lastWaveStartedAt = DefenseEnemyConfig.noWaveStart
         lastSpGauge = -1
-        lastCallResponseCueKey = ""
         levelUpLabel.removeAllActions()
         levelUpLabel.isHidden = true
         levelUpRing.removeAllActions()
@@ -131,7 +128,6 @@ final class DefenseScene: SKScene {
             isPlayer: true
         )
         setupSpGauge(on: player)
-        setupCallResponseCue(on: player)
         characterLayer.addChild(player)
         playerNode = player
         lastPlayerPoseKey = DefensePlayerPose.idleAssetNames[0]
@@ -174,19 +170,6 @@ final class DefenseScene: SKScene {
         spGaugeHost = host
     }
 
-    private func setupCallResponseCue(on player: SKNode) {
-        callResponseCueNode?.removeFromParent()
-        let node = SKSpriteNode()
-        node.anchorPoint = CGPoint(x: 0.5, y: 0)
-        node.zPosition = 7
-        let avatarSize = EarTrainingBattleStageKit.characterDisplaySize
-        node.position = CGPoint(x: 0, y: avatarSize + 34)
-        node.isHidden = true
-        player.addChild(node)
-        callResponseCueNode = node
-        lastCallResponseCueKey = ""
-    }
-
     private func preloadTextures() {
         guard textures.isEmpty else { return }
         for type in DefenseEnemyType.allCases {
@@ -197,11 +180,6 @@ final class DefenseScene: SKScene {
                 texture.filteringMode = .nearest
                 textures[name] = texture
             }
-        }
-        for asset in ["pixel-cue-listen", "pixel-cue-play"] {
-            let texture = SKTexture(imageNamed: asset)
-            texture.filteringMode = .nearest
-            textures[asset] = texture
         }
         let fbTexture = SKTexture(imageNamed: "ear-training-effect-fireball")
         fbTexture.filteringMode = .linear
@@ -413,10 +391,8 @@ final class DefenseScene: SKScene {
 
         if showPhraseUi {
             renderSpGauge(runtime: runtime)
-            renderCallResponseCue(runtime: runtime)
         } else {
             spGaugeHost?.isHidden = true
-            callResponseCueNode?.isHidden = true
         }
 
         var activeEnemyIds = Set<UUID>()
@@ -538,28 +514,6 @@ final class DefenseScene: SKScene {
         fill.isHidden = false
         let percent = enemy.maxHp > 0 ? CGFloat(enemy.hp) / CGFloat(enemy.maxHp) : 0
         fill.xScale = max(0, min(1, percent))
-    }
-
-    private func renderCallResponseCue(runtime: DefenseRuntimeState) {
-        guard let node = callResponseCueNode else { return }
-        guard let cue = runtime.callResponseCue else {
-            node.isHidden = true
-            lastCallResponseCueKey = ""
-            return
-        }
-        let assetName = cue == .listen ? "pixel-cue-listen" : "pixel-cue-play"
-        if lastCallResponseCueKey != assetName, let texture = textures[assetName] {
-            node.texture = texture
-            let texSize = texture.size()
-            let scale = max(1.0, 1.3 * DefenseEnemyConfig.battleDisplayScale)
-            if texSize.width > 0, texSize.height > 0 {
-                node.size = CGSize(width: texSize.width * scale, height: texSize.height * scale)
-            } else {
-                node.size = CGSize(width: 76 * scale, height: 22 * scale)
-            }
-            lastCallResponseCueKey = assetName
-        }
-        node.isHidden = false
     }
 
     private func renderSpGauge(runtime: DefenseRuntimeState) {

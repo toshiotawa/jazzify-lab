@@ -9,17 +9,18 @@ struct DefensePhraseStaffView: View {
     let showTargetHints: Bool
     let unpressedNoteOpacity: Double
     let answerLayout: DefenseAnswerLayout?
+    var listeningMeasure: Int? = nil
 
     var body: some View {
         Group {
-            if let chord = phrase.chords[safe: chordIndex] {
-                let built = buildGroups(chord: chord)
+            if let built = visibleGroups {
                 ChordVoicingStaffGroupsView(
                     groups: built.groups,
                     denseCurrentMeasureLayout: built.dense,
                     keyFifths: phrase.keyFifths ?? stageKeyFifths,
                     activeGroupId: built.activeGroupId,
                     correctPitchClassesByGroupId: built.correctMap,
+                    showEmptyStaff: listeningMeasure != nil && built.groups.isEmpty,
                     showTargetHints: showTargetHints,
                     singleMeasureLayout: true,
                     hideChordLabels: false,
@@ -36,6 +37,20 @@ struct DefensePhraseStaffView: View {
         }
     }
 
+    private var visibleGroups: BuiltGroups? {
+        if let listeningMeasure {
+            let parts = phrase.chords.filter { $0.measureNumber == listeningMeasure }
+                .map { buildGroups(chord: $0, showsProgress: false) }
+            return BuiltGroups(
+                groups: parts.flatMap(\.groups),
+                correctMap: [:],
+                activeGroupId: nil,
+                dense: parts.contains(where: \.dense)
+            )
+        }
+        return phrase.chords[safe: chordIndex].map { buildGroups(chord: $0) }
+    }
+
     private struct BuiltGroups {
         let groups: [EarTrainingChordVoicingStaffLayout.GroupInput]
         let correctMap: [UUID: Set<Int>]
@@ -43,7 +58,7 @@ struct DefensePhraseStaffView: View {
         let dense: Bool
     }
 
-    private func buildGroups(chord: SurvivalPhraseChord) -> BuiltGroups {
+    private func buildGroups(chord: SurvivalPhraseChord, showsProgress: Bool = true) -> BuiltGroups {
         var groups: [EarTrainingChordVoicingStaffLayout.GroupInput] = []
         var correctMap: [UUID: Set<Int>] = [:]
         var activeGroupId: UUID?
@@ -66,14 +81,14 @@ struct DefensePhraseStaffView: View {
                    !label.isEmpty {
                     stepStaffLabel = label
                 }
-                if judgeState.correctNoteIndices.contains(noteIndex) {
+                if showsProgress, judgeState.correctNoteIndices.contains(noteIndex) {
                     stepCorrect.insert(note.pitchClass)
                 }
-                if !judgeState.revealedNoteIndices.contains(noteIndex) {
+                if !showsProgress || !judgeState.revealedNoteIndices.contains(noteIndex) {
                     allRevealed = false
                 }
             }
-            if answerLayout == nil, showTargetHints, stepPosition == judgeState.targetStepIndex {
+            if showsProgress, answerLayout == nil, showTargetHints, stepPosition == judgeState.targetStepIndex {
                 activeGroupId = groupId
             }
 
@@ -105,11 +120,11 @@ struct DefensePhraseStaffView: View {
                     groups.append(EarTrainingChordVoicingStaffLayout.GroupInput(
                         id: columnId, chordName: column == 0 ? displayLabel : "",
                         voicing: [note.noteName], voicingStaves: [note.staff], measureOffset: 0,
-                        isRest: false, exemptFromFade: judgeState.revealedNoteIndices.contains(noteIndex)
+                        isRest: false, exemptFromFade: showsProgress && judgeState.revealedNoteIndices.contains(noteIndex)
                     ))
-                    if judgeState.correctNoteIndices.contains(noteIndex) {
+                    if showsProgress, judgeState.correctNoteIndices.contains(noteIndex) {
                         correctMap[columnId] = [note.pitchClass]
-                    } else if answerLayout == .horizontalOrdered, showTargetHints,
+                    } else if showsProgress, answerLayout == .horizontalOrdered, showTargetHints,
                               stepPosition == judgeState.targetStepIndex, activeGroupId == nil {
                         activeGroupId = columnId
                     }

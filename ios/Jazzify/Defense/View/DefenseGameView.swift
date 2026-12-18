@@ -256,6 +256,8 @@ struct DefenseGameView: View {
     @ViewBuilder
     private func playfield(size: CGSize) -> some View {
         let blockBackgroundInput = isBlockingPlayfieldOverlay
+        let cueBandHeight = session.showsCallResponseCue ? Self.callResponseCueBandHeight : 0
+        let cue = blockBackgroundInput || session.phase != .playing ? nil : session.callResponsePresentation
         ZStack {
             Color(uiColor: EarTrainingBattleStageKit.jazzBackdropEdgeColor)
                 .ignoresSafeArea()
@@ -281,7 +283,7 @@ struct DefenseGameView: View {
                 )
                 let staffPlacement = EarTrainingBattleStaffBandLayout.staffOverlayPlacement(
                     sceneHeight: size.height,
-                    hudHeight: EarTrainingBattleStaffBandLayout.compactBattleHudHeight,
+                    hudHeight: EarTrainingBattleStaffBandLayout.compactBattleHudHeight + cueBandHeight,
                     hasLabelBand: true,
                     keyboardHeight: Self.pianoHeight
                 )
@@ -300,11 +302,16 @@ struct DefenseGameView: View {
                 )
                 .position(x: size.width / 2, y: staffPlacement.centerY)
                 .allowsHitTesting(false)
+                if let cue {
+                    callResponseCue(cue, above: staffPlacement, width: size.width)
+                }
             } else if let phrase = session.activePhrases[safe: session.judgeState.phraseIndex] {
                 let staffPlacement = Self.phraseStaffOverlayPlacement(
                     sceneHeight: size.height,
                     staffLayout: session.stage.staffLayout,
-                    hasChords: !phrase.chords.isEmpty
+                    hasChords: !phrase.chords.isEmpty,
+                    cueBandHeight: cueBandHeight,
+                    hasHudChordChips: !defenseProgressionChips.isEmpty
                 )
                 Group {
                     if session.stage.questionDrill?.mode == .tension {
@@ -321,7 +328,8 @@ struct DefenseGameView: View {
                             staffLayout: session.stage.staffLayout,
                             showTargetHints: session.practiceMode || staffOpacity > 0,
                             unpressedNoteOpacity: session.practiceMode ? 1 : staffOpacity,
-                            answerLayout: session.stage.answerLayout
+                            answerLayout: session.stage.answerLayout,
+                            listeningMeasure: cue?.listeningMeasure
                         )
                     }
                 }
@@ -335,6 +343,9 @@ struct DefenseGameView: View {
                 )
                 .position(x: size.width / 2, y: staffPlacement.centerY)
                 .allowsHitTesting(false)
+                if let cue {
+                    callResponseCue(cue, above: staffPlacement, width: size.width)
+                }
             }
 
             if session.practiceMode {
@@ -446,16 +457,51 @@ struct DefenseGameView: View {
 
     private static let pianoHeight: CGFloat = EarTrainingBattleStageKit.chordPadKeyboardHeight
     private static let phoneGrandStaffHeightRatio: CGFloat = 0.52
+    private static let callResponseCueBandHeight: CGFloat = 44
+
+    private func callResponseCue(
+        _ cue: DefenseCallResponsePresentation,
+        above staffPlacement: EarTrainingBattleStaffBandLayout.StaffOverlayPlacement,
+        width: CGFloat
+    ) -> some View {
+        let isListen = cue.cue == .listen
+        let staffTop = staffPlacement.centerY - staffPlacement.height / 2
+        return VStack(spacing: 1) {
+            Text(cue.remainingBeats.map { String($0) } ?? " ")
+                .font(.system(size: 19, weight: .heavy, design: .monospaced))
+                .monospacedDigit()
+                .frame(height: 20)
+                .accessibilityHidden(true)
+            Text(isListen ? "Listen!" : "Play!")
+                .font(.system(size: 12, weight: .heavy, design: .rounded))
+                .padding(.horizontal, 10)
+                .frame(height: 17)
+                .background(Color.black.opacity(0.75), in: Capsule())
+        }
+        .foregroundStyle(isListen ? Color.cyan : Color.green)
+        .frame(height: Self.callResponseCueBandHeight)
+        .position(x: width / 2, y: staffTop - Self.callResponseCueBandHeight / 2)
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(isListen ? "Listen!" : "Play!"))
+        .accessibilityValue(Text(cue.remainingBeats.map { String($0) } ?? ""))
+        .accessibilityIdentifier("defenseCallResponseCue")
+    }
 
     private static func phraseStaffOverlayPlacement(
         sceneHeight: CGFloat,
         staffLayout: DefenseStaffLayout,
-        hasChords: Bool
+        hasChords: Bool,
+        cueBandHeight: CGFloat,
+        hasHudChordChips: Bool
     ) -> EarTrainingBattleStaffBandLayout.StaffOverlayPlacement {
         let isPhoneGrand = isPhone && staffLayout == .grand
+        // Grand staff on phones normally omits the chord-label gap. Leave room
+        // for real HUD chord chips before reserving a separate cue band.
+        let chordChipReserve: CGFloat = isPhoneGrand && cueBandHeight > 0 && hasHudChordChips ? 27 : 0
         return EarTrainingBattleStaffBandLayout.staffOverlayPlacement(
             sceneHeight: sceneHeight,
-            hudHeight: EarTrainingBattleStaffBandLayout.compactBattleHudHeight,
+            hudHeight: EarTrainingBattleStaffBandLayout.compactBattleHudHeight + chordChipReserve + cueBandHeight,
             hasLabelBand: isPhoneGrand ? false : hasChords,
             keyboardHeight: pianoHeight,
             heightRatio: isPhoneGrand ? phoneGrandStaffHeightRatio : EarTrainingBattleStaffBandLayout.defaultStaffHeightRatio

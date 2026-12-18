@@ -61,6 +61,9 @@ interface MutableDefenseCallResponseSnapshot {
   judgeActive: boolean;
   enemyBehavior: DefenseEnemyBehavior;
   cue: DefenseCallResponseCue;
+  /** Display only. 1-based within the Listen section, not a judge index. */
+  listenMeasure: number | null;
+  listenCountdown: number | null;
   barIndexInLoop: number;
   loopIndex: number;
   danceBeatPhase: number;
@@ -72,6 +75,8 @@ export const createDefenseCallResponseSnapshot = (): MutableDefenseCallResponseS
   judgeActive: true,
   enemyBehavior: 'approach',
   cue: null,
+  listenMeasure: null,
+  listenCountdown: null,
   barIndexInLoop: 0,
   loopIndex: 0,
   danceBeatPhase: 0,
@@ -135,6 +140,9 @@ export const resolveDefenseCallResponseState = (
     transitionWaitUntilElapsedSec,
     forceTransitionWait = false,
   } = params;
+  // The scratch snapshot is reused for rendering and input. Clear display fields on all early returns.
+  out.listenMeasure = null;
+  out.listenCountdown = null;
   if (config === null) {
     out.enabled = false;
     out.phase = 'response';
@@ -203,6 +211,13 @@ export const resolveDefenseCallResponseState = (
   out.judgeActive = judgeActive;
   out.enemyBehavior = isCall ? 'dance' : 'approach';
   out.cue = isCall ? 'listen' : 'play';
+  if (isCall) {
+    out.listenMeasure = posInCycle + 1;
+    const callEndSec = (barIndex - posInCycle + config.callBars) * safeBarSec;
+    const remainingBeats = (callEndSec - t) / safeBarSec * Math.max(1, beatsPerBar);
+    const remainingBeatCount = Math.max(1, Math.ceil(remainingBeats - 1e-9));
+    out.listenCountdown = remainingBeatCount <= 3 ? remainingBeatCount : null;
+  }
   out.barIndexInLoop = barIndexInLoop;
   out.loopIndex = loopIndex;
   out.danceBeatPhase = (t / safeBarSec) * Math.max(1, beatsPerBar);

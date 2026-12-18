@@ -424,3 +424,50 @@ describe('DefenseCallResponsePendingSwitch', () => {
     expect(shouldCommitDefenseCallResponsePendingSwitch(switchedButNotAudible, 18)).toBe(true);
   });
 });
+
+describe('Listen-only presentation on the existing audio transport', () => {
+  const config = { audioLoopBars: 12, callBars: 3, responseBars: 3, cycleBars: 6 };
+  const scratch = createDefenseCallResponseSnapshot();
+
+  it('shows one Listen measure for each four beats, and counts down only at the end', () => {
+    const samples = [
+      [-0.01, 'listen', null, null],
+      [0, 'listen', 1, null],
+      [1.999, 'listen', 1, null],
+      [2, 'listen', 2, null],
+      [3.999, 'listen', 2, null],
+      [4, 'listen', 3, null],
+      [4.499, 'listen', 3, null],
+      [4.5, 'listen', 3, 3],
+      [5, 'listen', 3, 2],
+      [5.5, 'listen', 3, 1],
+      [5.99, 'listen', 3, 1],
+      [6, 'play', null, null],
+      [8, 'play', null, null],
+      [12, 'listen', 1, null],
+      [24, 'listen', 1, null],
+    ] as const;
+    for (const [t, cue, measure, count] of samples) {
+      const snapshot = resolveDefenseCallResponseState({
+        config, elapsedFromPhraseStartSec: t, barSec: 2, beatsPerBar: 4,
+        transitionWaitUntilElapsedSec: null,
+      }, scratch);
+      expect([snapshot.cue, snapshot.listenMeasure, snapshot.listenCountdown]).toEqual([cue, measure, count]);
+    }
+  });
+
+  it('uses the stage meter and does not leak a countdown across transitions or non-call stages', () => {
+    const params = {
+      config, elapsedFromPhraseStartSec: 3, barSec: 1.5, beatsPerBar: 3,
+      transitionWaitUntilElapsedSec: null,
+    };
+    const listening = resolveDefenseCallResponseState(params, scratch);
+    expect([listening.listenMeasure, listening.listenCountdown, listening.judgeActive]).toEqual([3, 3, false]);
+    const lead = resolveDefenseCallResponseState({ ...params, elapsedFromPhraseStartSec: 4.49 }, scratch);
+    expect([lead.cue, lead.listenCountdown, lead.judgeActive]).toEqual(['listen', 1, true]);
+    const waiting = resolveDefenseCallResponseState({ ...params, forceTransitionWait: true }, scratch);
+    expect([waiting.cue, waiting.listenMeasure, waiting.listenCountdown, waiting.judgeActive]).toEqual([null, null, null, false]);
+    const noCall = resolveDefenseCallResponseState({ ...params, config: null }, scratch);
+    expect([noCall.cue, noCall.listenMeasure, noCall.listenCountdown, noCall.judgeActive]).toEqual([null, null, null, true]);
+  });
+});

@@ -13,6 +13,7 @@ import { getNotationInstrumentPreset } from '@/utils/notationInstrument';
 
 interface DefensePhraseStaffProps {
   readonly chord: DefensePhraseChord | null;
+  readonly showEmptyMeasure?: boolean;
   readonly keyFifths: number;
   readonly staffLayout: DefenseStaffLayout;
   readonly answerLayout?: DefenseAnswerLayout;
@@ -28,6 +29,7 @@ interface DefensePhraseStaffProps {
 
 export const DefensePhraseStaff = React.memo<DefensePhraseStaffProps>(({
   chord,
+  showEmptyMeasure = false,
   keyFifths,
   staffLayout,
   answerLayout,
@@ -59,7 +61,7 @@ export const DefensePhraseStaff = React.memo<DefensePhraseStaffProps>(({
     [chord, correctNoteIndices, revealedNoteIndices, targetStepIndex, showTargetHints, answerLayout],
   );
 
-  if (built.groups.length === 0) {
+  if (built.groups.length === 0 && !showEmptyMeasure) {
     return null;
   }
 
@@ -67,6 +69,7 @@ export const DefensePhraseStaff = React.memo<DefensePhraseStaffProps>(({
     <div className={cn('min-w-0 flex-1 w-full overflow-visible pointer-events-none', className)} aria-hidden>
       <ChordVoicingStaff
         singleMeasureLayout
+        showEmptyStaff={showEmptyMeasure}
         keyFifths={keyFifths}
         literalChordLabels={literalChordLabels}
         voicingGroups={built.groups}
