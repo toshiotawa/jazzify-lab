@@ -12,6 +12,8 @@ import React, {
   useState,
 } from 'react';
 
+import './DefenseCallResponseLayout.css';
+
 import { DefenseCanvas, type DefenseCanvasHandle } from '@/components/defense/DefenseCanvas';
 import { DefenseChordProgressionHud } from '@/components/defense/DefenseChordProgressionHud';
 import {
@@ -21,6 +23,10 @@ import {
   DefenseSpeedStepper,
 } from '@/components/defense/DefensePracticeHud';
 import { DefensePhraseStaff } from '@/components/defense/DefensePhraseStaff';
+import {
+  resolveDefenseListenMeasure,
+  type DefenseListenDisplay,
+} from '@/game/defense/defenseListenDisplay';
 import { DefenseTutorialStaff } from '@/components/defense/tutorial/DefenseTutorialStaff';
 import type { ChordVoicingStaffGroup } from '@/components/earTraining/ChordVoicingStaff';
 import { DefenseResult } from '@/components/defense/DefenseResult';
@@ -271,6 +277,8 @@ interface FinalStats {
   readonly weakPhrases: readonly DefenseWeakPhraseItem[];
 }
 
+const LISTEN_NOTE_INDICES: ReadonlySet<number> = new Set();
+
 /** fade_15s は 15 秒で完了するため、それ以降は秒カウンタの再レンダーを止める */
 const HINT_FADE_TRACK_LIMIT_SEC = 16;
 const DEFAULT_TUTORIAL_CONCERT_MIDIS: readonly [number, number, number] = [60, 62, 64];
@@ -451,6 +459,21 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   const [practiceSpeedPercent, setPracticeSpeedPercent] = useState(100);
   const [elapsedInt, setElapsedInt] = useState(0);
   const [phase, setPhase] = useState<DefenseGamePhase>('loading');
+  const [callResponseDisplay, setCallResponseDisplay] = useState<DefenseListenDisplay | null>(null);
+  const callResponseDisplayRef = useRef<DefenseListenDisplay | null>(null);
+  const updateCallResponseDisplay = useCallback((
+    cue: DefenseListenDisplay['cue'] | null,
+    measure: number | null = null,
+    countdown: number | null = null,
+  ) => {
+    const prev = callResponseDisplayRef.current;
+    if (cue === null ? prev === null : (
+      prev?.cue === cue && prev.measure === measure && prev.countdown === countdown
+    )) return;
+    const next = cue === null ? null : { cue, measure, countdown };
+    callResponseDisplayRef.current = next;
+    setCallResponseDisplay(next);
+  }, []);
   const [countdownSec, setCountdownSec] = useState(
     defenseStartCountdownDisplaySec(DEFENSE_START_COUNTDOWN_SEC),
   );
@@ -775,6 +798,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
       lastCallResponseLoopIndexRef.current = 0;
       runtime.enemyBehavior = 'dance';
       runtime.callResponseCue = 'listen';
+      updateCallResponseDisplay('listen');
       runtime.danceBeatPhase = 0;
 
       const generation = backingRestartGenerationRef.current + 1;
@@ -807,6 +831,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
 
     resumeBackingAfterPause();
   }, [
+    updateCallResponseDisplay,
     callResponseConfig,
     isSeparateTracksStage,
     isSharedProgressionStage,
@@ -930,6 +955,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     confirmedStarRankRef.current = null;
     setShowEndlessModal(false);
 
+    updateCallResponseDisplay(null);
     if (callResponseConfig != null) {
       runtimeRef.current.enemyBehavior = 'dance';
       runtimeRef.current.callResponseCue = 'listen';
@@ -969,6 +995,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
       })();
     }
   }, [
+    updateCallResponseDisplay,
     stage,
     effectiveDifficulty,
     callResponseConfig,
@@ -986,6 +1013,13 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   );
 
   const currentPhrase = activePhrases[judgeSnapshot.phraseIndex] ?? activePhrases[0] ?? null;
+  const usesCallResponseDisplay = callResponseConfig != null && !isSharedProgressionStage && !isSeparateTracksStage;
+  const visibleCallResponse = phase === 'playing' && !showEndlessModal && !finalStats
+    && usesCallResponseDisplay ? callResponseDisplay : null;
+  const listenMeasure = visibleCallResponse?.measure ?? null;
+  const listenChord = useMemo(() => (
+    listenMeasure === null ? null : resolveDefenseListenMeasure(currentPhrase?.chords ?? [], listenMeasure)
+  ), [currentPhrase, listenMeasure]);
   const drillItem = drillRun?.items[drillRun.cursor];
   const activeVoicingKey = drillItem ? (drillItem.kind === 'key' ? drillItem.key : (currentPhrase?.chords[0]?.chordName ?? null))
     : voicingKeyState != null ? currentVoicingKey(voicingKeyState) : null;
@@ -2298,6 +2332,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
             }, callResponseScratchRef.current);
             runtime.enemyBehavior = snapshot.enemyBehavior;
             runtime.callResponseCue = snapshot.cue;
+            updateCallResponseDisplay(snapshot.cue, snapshot.listenMeasure, snapshot.listenCountdown);
             runtime.danceBeatPhase = snapshot.danceBeatPhase;
             const prevLoopIndex = lastCallResponseLoopIndexRef.current;
             if (
@@ -2544,6 +2579,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   }, [
     effectiveDifficulty,
     callResponseConfig,
+    updateCallResponseDisplay,
     applyImmediatePhraseSwitch,
     commitScheduledAudioSwitch,
     practiceMode,
@@ -2840,33 +2876,58 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
         </div>
       )}
 
-      {tutorialStaffDisplay ? (
-        <div className="pointer-events-none absolute left-1/2 top-[44%] z-20 w-[min(720px,82vw)] -translate-x-1/2 -translate-y-1/2">
-          <DefenseTutorialStaff
-            groups={tutorialStaffDisplay.groups}
-            keyFifths={phraseKeyFifths}
-            clef={tutorialClef}
-            activeGroupId={tutorialStaffDisplay.activeGroupId}
-            correctPitchClassesByGroupId={tutorialStaffDisplay.correctPitchClassesByGroupId}
-          />
-        </div>
-      ) : isTensionQuestion ? (
+      {isTensionQuestion && !tutorialStaffDisplay ? (
         <p className="pointer-events-none absolute left-1/2 top-[44%] z-20 -translate-x-1/2 text-4xl font-bold text-white">
           {currentPhrase?.chords[judgeSnapshot.chordIndex]?.chordName}
         </p>
-      ) : currentPhrase && currentPhrase.chords.length > 0 ? (
-        <div className="pointer-events-none absolute left-1/2 top-[44%] z-20 w-[min(720px,82vw)] -translate-x-1/2 -translate-y-1/2">
-          <DefensePhraseStaff
-            chord={currentPhrase.chords[judgeSnapshot.chordIndex] ?? null}
-            keyFifths={phraseKeyFifths}
-            staffLayout={stage.staffLayout}
-            answerLayout={stage.answerLayout}
-            correctNoteIndices={judgeSnapshot.correctNoteIndices}
-            revealedNoteIndices={judgeSnapshot.revealedNoteIndices}
-            targetStepIndex={judgeSnapshot.targetStepIndex}
-            showTargetHints={showTargetHints}
-            unpressedNoteOpacity={staffHintOpacity}
-          />
+      ) : tutorialStaffDisplay || (currentPhrase && currentPhrase.chords.length > 0) ? (
+        <div
+          className={usesCallResponseDisplay
+            ? 'defense-call-response-score pointer-events-none absolute left-1/2 top-[44%] z-20 w-[min(720px,82vw)] -translate-x-1/2 -translate-y-1/2'
+            : 'pointer-events-none absolute left-1/2 top-[44%] z-20 w-[min(720px,82vw)] -translate-x-1/2 -translate-y-1/2'}
+          data-defense-call-response-score
+          data-listen-bar={listenMeasure ?? undefined}
+          data-listen-measure={listenChord?.measureNumber}
+        >
+          {tutorialStaffDisplay ? (
+            <DefenseTutorialStaff
+              groups={tutorialStaffDisplay.groups}
+              keyFifths={phraseKeyFifths}
+              clef={tutorialClef}
+              activeGroupId={tutorialStaffDisplay.activeGroupId}
+              correctPitchClassesByGroupId={tutorialStaffDisplay.correctPitchClassesByGroupId}
+            />
+          ) : (
+            <DefensePhraseStaff
+              chord={listenMeasure === null ? currentPhrase?.chords[judgeSnapshot.chordIndex] ?? null : listenChord}
+              showEmptyMeasure={listenMeasure !== null}
+              keyFifths={phraseKeyFifths}
+              staffLayout={stage.staffLayout}
+              answerLayout={stage.answerLayout}
+              correctNoteIndices={listenMeasure === null ? judgeSnapshot.correctNoteIndices : LISTEN_NOTE_INDICES}
+              revealedNoteIndices={listenMeasure === null ? judgeSnapshot.revealedNoteIndices : LISTEN_NOTE_INDICES}
+              targetStepIndex={listenMeasure === null ? judgeSnapshot.targetStepIndex : -1}
+              showTargetHints={showTargetHints}
+              unpressedNoteOpacity={staffHintOpacity}
+            />
+          )}
+          {visibleCallResponse && (
+            <div
+              className="defense-call-response-cue absolute left-1/2 top-full mt-1 flex -translate-x-1/2 flex-col items-center"
+              data-defense-call-response-cue={visibleCallResponse.cue}
+            >
+              <div className="flex h-6 items-center justify-center text-xl font-black leading-none tabular-nums text-amber-200">
+                {visibleCallResponse.countdown !== null && (
+                  <span data-listen-countdown={visibleCallResponse.countdown} aria-hidden>
+                    {visibleCallResponse.countdown}
+                  </span>
+                )}
+              </div>
+              <span className="rounded border border-white/40 bg-slate-950/90 px-2.5 py-0.5 text-sm font-black leading-none text-white">
+                {visibleCallResponse.cue === 'listen' ? 'Listen!' : 'Play!'}
+              </span>
+            </div>
+          )}
         </div>
       ) : null}
 

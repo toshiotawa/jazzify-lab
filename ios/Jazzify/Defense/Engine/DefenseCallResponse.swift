@@ -41,6 +41,12 @@ struct DefenseCallResponseSnapshot: Equatable, Sendable {
     let danceBeatPhase: Double
 }
 
+struct DefenseCallResponsePresentation: Equatable, Sendable {
+    let cue: DefenseCallResponseCue
+    let listeningMeasure: Int?
+    let remainingBeats: Int?
+}
+
 enum DefenseCallResponse {
     static let leadSec = 0.03
 
@@ -204,6 +210,31 @@ enum DefenseCallResponse {
             loopIndex: loopIndex,
             danceBeatPhase: danceBeatPhase
         )
+    }
+
+    /// Presentation uses transport time only; the judge's early entry window remains unchanged.
+    static func presentation(
+        snapshot: DefenseCallResponseSnapshot,
+        config: DefenseCallResponseConfig,
+        audibleElapsedSec: Double?,
+        barSec: Double,
+        beatsPerBar: Int
+    ) -> DefenseCallResponsePresentation? {
+        guard let cue = snapshot.cue else { return nil }
+        guard snapshot.phase == .call, let elapsed = audibleElapsedSec,
+              elapsed.isFinite, elapsed >= 0, barSec.isFinite, barSec > 0,
+              config.cycleBars > 0 else {
+            return .init(cue: cue, listeningMeasure: nil, remainingBeats: nil)
+        }
+        let measure = snapshot.barIndexInLoop % config.cycleBars + 1
+        let meter = Double(max(1, beatsPerBar))
+        let absoluteBar = floor(elapsed / barSec)
+        let callEndSec = (absoluteBar + Double(config.callBars - measure + 1)) * barSec
+        let listenBeatsLeft = (callEndSec - elapsed) / (barSec / meter)
+        let countdown: Int? = listenBeatsLeft <= 3 + 1e-9
+            ? min(3, max(1, Int(ceil(listenBeatsLeft - 1e-9))))
+            : nil
+        return .init(cue: cue, listeningMeasure: measure, remainingBeats: countdown)
     }
 
     static func transitionEndBarIndex(elapsedFromPhraseStartSec: Double, barSec: Double) -> Int {

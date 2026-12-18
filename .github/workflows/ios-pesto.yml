@@ -62,6 +62,8 @@ jobs:
             -only-testing:JazzifyTests/CoachingProgressionTests/testLessonSixStillRequiresGrantAndPreviousClears \
             -only-testing:JazzifyTests/DefensePhraseJudgeTests \
             -only-testing:JazzifyTests/DefenseWeakPhrasesTests \
+            -only-testing:JazzifyTests/DefenseCallResponseTests/testListeningPresentationFollowsThreeBarsAndShowsOnlyLastThreeBeats \
+            -only-testing:JazzifyTests/DefenseCallResponseTests/testListeningPresentationIsMeterAwareAndDoesNotAlterPlayOrWait \
             -only-testing:JazzifyTests/DefenseCallResponseTests/testEffectiveLapsConfiguredKeyDrillUsesSelectedKeysRoundsAndPhraseRepeats \
             -only-testing:JazzifyTests/DefenseCallResponseTests/testEffectiveLapsConfiguredChordDrillIgnoresPhraseRepeatsAndLegacyLaps \
             CODE_SIGNING_ALLOWED=NO SWIFT_VERSION=5 test 2>&1 | tee artifacts/xcodebuild-speaker-bleed.log
@@ -76,6 +78,8 @@ jobs:
           grep -E 'Test Case .*testQuestionReviewFiltersRanksAndKeepsOriginalPoolIdentity.*passed' artifacts/xcodebuild-speaker-bleed.log
           grep -E 'Test Case .*testFirstFiveLessonsOpenWithoutGrantOrPriorClears.*passed' artifacts/xcodebuild-speaker-bleed.log
           grep -E 'Test Case .*testLessonSixStillRequiresGrantAndPreviousClears.*passed' artifacts/xcodebuild-speaker-bleed.log
+          grep -E 'Test Case .*testListeningPresentationFollowsThreeBarsAndShowsOnlyLastThreeBeats.*passed' artifacts/xcodebuild-speaker-bleed.log
+          grep -E 'Test Case .*testListeningPresentationIsMeterAwareAndDoesNotAlterPlayOrWait.*passed' artifacts/xcodebuild-speaker-bleed.log
       - name: Restore canonical dependency lock
         if: always()
         run: ios/ensure-package-resolved.sh

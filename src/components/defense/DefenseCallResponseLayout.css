@@ -1,0 +1,17 @@
+/* The cue is outside the score box: below it in portrait, beside it when
+   the piano leaves too little vertical room in a short landscape viewport. */
+@media (max-height: 440px) and (orientation: landscape) {
+  .defense-call-response-score[data-defense-call-response-score] {
+    width: min(720px, 82vw, calc(100% - 160px));
+  }
+
+  .defense-call-response-cue[data-defense-call-response-cue] {
+    top: 50%;
+    left: 100%;
+    width: 72px;
+    margin-top: 0;
+    margin-left: 4px;
+    transform: translateY(-50%);
+    translate: none;
+  }
+}

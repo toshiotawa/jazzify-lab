@@ -47,6 +47,7 @@ final class DefenseGameSession: ObservableObject {
     private(set) var runtime: DefenseRuntimeState
     @Published private(set) var judgeState: DefensePhraseJudgeState
     @Published private(set) var hud: DefenseHudState
+    @Published private(set) var callResponsePresentation: DefenseCallResponsePresentation?
     @Published private(set) var phase: DefenseGamePhase = .loading
     @Published private(set) var countdownSec = DefenseStartCountdown.displaySec(
         remaining: DefenseStartCountdown.durationSec
@@ -344,6 +345,7 @@ final class DefenseGameSession: ObservableObject {
             practiceMode: practiceMode,
             tutorialOptions: tutorialOptions
         )
+        callResponsePresentation = nil
         runtime = freshRuntime
         hud = Self.makeInitialHud(runtime: freshRuntime, practiceMode: practiceMode)
         resetVoicingDrill()
@@ -464,6 +466,8 @@ final class DefenseGameSession: ObservableObject {
         phraseStartedAtElapsedSec = elapsedSec
         phraseAccumulatedBars = 0
     }
+
+    var showsCallResponseCue: Bool { isCallResponseBackingStage }
 
     private var isCallResponseBackingStage: Bool {
         callResponseConfig != nil && !isSharedProgressionStage && !isSeparateTracksStage
@@ -1553,7 +1557,8 @@ final class DefenseGameSession: ObservableObject {
 
     private func syncCallResponseRuntime(config: DefenseCallResponseConfig, deltaTime: TimeInterval) {
         let barSec = DefenseBackingAudio.shared.currentBarSec()
-        let elapsed = DefenseBackingAudio.shared.elapsedFromTransportStart() ?? runtime.elapsedSec
+        let audibleElapsed = DefenseBackingAudio.shared.elapsedFromTransportStart()
+        let elapsed = audibleElapsed ?? runtime.elapsedSec
         if let pending = pendingCallResponseSwitch,
            judgeState.pendingSwitch,
            judgeState.phraseIndex != pending.targetPhraseIndex {
@@ -1584,6 +1589,16 @@ final class DefenseGameSession: ObservableObject {
         )
         runtime.enemyBehavior = snapshot.enemyBehavior
         runtime.callResponseCue = snapshot.cue
+        let presentation = DefenseCallResponse.presentation(
+            snapshot: snapshot,
+            config: config,
+            audibleElapsedSec: audibleElapsed,
+            barSec: barSec,
+            beatsPerBar: stage.beatsPerBar
+        )
+        if presentation != callResponsePresentation {
+            callResponsePresentation = presentation
+        }
         runtime.danceBeatPhase = snapshot.danceBeatPhase
 
         if snapshot.loopIndex > lastCallResponseLoopIndex,
