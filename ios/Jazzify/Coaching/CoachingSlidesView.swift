@@ -623,7 +623,8 @@ struct CoachingSlidesView: View {
             case "game_task":
                 embeddedGameTaskCard(block)
             case "image":
-                if let urlString = block.url, let url = URL(string: urlString) {
+                if let url = block.displayImageURL(locale: locale) {
+                    let caption = block.displayImageCaption(locale: locale)
                     VStack(alignment: .leading, spacing: 4) {
                         AsyncImage(url: url) { image in
                             image
@@ -635,7 +636,7 @@ struct CoachingSlidesView: View {
                             ProgressView()
                                 .frame(maxWidth: .infinity, minHeight: 120)
                         }
-                        if let caption = block.caption, !caption.isEmpty {
+                        if let caption, !caption.isEmpty {
                             Text(caption)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
