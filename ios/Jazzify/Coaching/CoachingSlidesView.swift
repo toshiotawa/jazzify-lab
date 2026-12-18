@@ -622,6 +622,7 @@ struct CoachingSlidesView: View {
                                 .resizable()
                                 .scaledToFit()
                                 .clipShape(RoundedRectangle(cornerRadius: 10))
+                                .frame(maxWidth: .infinity)
                         } placeholder: {
                             ProgressView()
                                 .frame(maxWidth: .infinity, minHeight: 120)

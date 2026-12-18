@@ -1,14 +1,50 @@
 import SwiftUI
 import UIKit
 
-private final class CoachingZoomHostScrollView: UIScrollView {
-    var onBoundsChange: (() -> Void)?
+private struct CoachingZoomContentHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
 
-    override var bounds: CGRect {
-        didSet {
-            if bounds.size != oldValue.size {
-                onBoundsChange?()
-            }
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
+}
+
+private struct CoachingZoomHostedRoot<Content: View>: View {
+    let content: Content
+    let onHeightChange: (CGFloat) -> Void
+
+    var body: some View {
+        content
+            .fixedSize(horizontal: false, vertical: true)
+            .background(
+                GeometryReader { proxy in
+                    Color.clear
+                        .preference(
+                            key: CoachingZoomContentHeightKey.self,
+                            value: proxy.size.height
+                        )
+                }
+            )
+            .onPreferenceChange(CoachingZoomContentHeightKey.self, perform: onHeightChange)
+    }
+}
+
+private final class CoachingZoomHeightRelay {
+    var onChange: ((CGFloat) -> Void)?
+}
+
+private final class CoachingZoomHostScrollView: UIScrollView {
+    var onViewportSizeChange: (() -> Void)?
+    private var lastNotifiedViewportSize: CGSize = .zero
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let currentSize = bounds.size
+        guard currentSize.width > 1, currentSize.height > 1 else { return }
+        if abs(currentSize.width - lastNotifiedViewportSize.width) > 0.5
+            || abs(currentSize.height - lastNotifiedViewportSize.height) > 0.5 {
+            lastNotifiedViewportSize = currentSize
+            onViewportSizeChange?()
         }
     }
 }
@@ -25,6 +61,18 @@ struct CoachingZoomableScrollView<Content: View>: UIViewRepresentable {
         Coordinator(content: content())
     }
 
+    func sizeThatFits(
+        _ proposal: ProposedViewSize,
+        uiView: UIScrollView,
+        context: Context
+    ) -> CGSize? {
+        let fallback = uiView.bounds.size
+        let rawWidth = proposal.width ?? (fallback.width > 1 ? fallback.width : 320)
+        let rawHeight = proposal.height ?? (fallback.height > 1 ? fallback.height : 320)
+        guard rawWidth.isFinite, rawHeight.isFinite else { return nil }
+        return CGSize(width: max(rawWidth, 0), height: max(rawHeight, 0))
+    }
+
     func makeUIView(context: Context) -> UIScrollView {
         let scrollView = CoachingZoomHostScrollView()
         scrollView.delegate = context.coordinator
@@ -39,7 +87,7 @@ struct CoachingZoomableScrollView<Content: View>: UIViewRepresentable {
         // Keep buttons / sliders responsive; pan still cancels a press when dragging.
         scrollView.delaysContentTouches = false
         scrollView.canCancelContentTouches = true
-        scrollView.onBoundsChange = { [weak coordinator = context.coordinator] in
+        scrollView.onViewportSizeChange = { [weak coordinator = context.coordinator] in
             coordinator?.relayoutContentIfNeeded(force: false)
         }
 
@@ -68,18 +116,13 @@ struct CoachingZoomableScrollView<Content: View>: UIViewRepresentable {
         let coordinator = context.coordinator
         coordinator.scrollView = scrollView
         if let hostScroll = scrollView as? CoachingZoomHostScrollView {
-            hostScroll.onBoundsChange = { [weak coordinator] in
+            hostScroll.onViewportSizeChange = { [weak coordinator] in
                 coordinator?.relayoutContentIfNeeded(force: false)
             }
         }
 
-        UIView.performWithoutAnimation {
-            coordinator.hostingController.rootView = content()
-            coordinator.hostingController.view.setNeedsLayout()
-            coordinator.hostingController.view.layoutIfNeeded()
-        }
-
-        if coordinator.resetID != resetID {
+        let didReset = coordinator.resetID != resetID
+        if didReset {
             coordinator.resetID = resetID
             if abs(scrollView.zoomScale - 1) > 0.001 {
                 scrollView.setZoomScale(1, animated: false)
@@ -87,22 +130,51 @@ struct CoachingZoomableScrollView<Content: View>: UIViewRepresentable {
             scrollView.contentOffset = .zero
             coordinator.lastLaidOutWidth = 0
             coordinator.lastContentHeight = 0
+            coordinator.pendingMeasuredHeight = nil
         }
 
-        coordinator.relayoutContentIfNeeded(force: false)
+        coordinator.pendingMeasuredHeight = nil
+        let relay = coordinator.heightRelay
+        let wrappedRoot = CoachingZoomHostedRoot(
+            content: content(),
+            onHeightChange: { relay.onChange?($0) }
+        )
+
+        UIView.performWithoutAnimation {
+            coordinator.hostingController.rootView = wrappedRoot
+            coordinator.hostingController.view.setNeedsLayout()
+            if scrollView.bounds.width > 1 {
+                coordinator.hostingController.view.layoutIfNeeded()
+            }
+        }
+
+        coordinator.relayoutContentIfNeeded(force: didReset)
     }
 
     final class Coordinator: NSObject, UIScrollViewDelegate {
-        let hostingController: UIHostingController<Content>
+        fileprivate let heightRelay: CoachingZoomHeightRelay
+        fileprivate let hostingController: UIHostingController<CoachingZoomHostedRoot<Content>>
         weak var scrollView: UIScrollView?
         var resetID: AnyHashable?
         var doubleTapRecognizer: UITapGestureRecognizer?
         var lastLaidOutWidth: CGFloat = 0
         var lastContentHeight: CGFloat = 0
+        var pendingMeasuredHeight: CGFloat?
+        private var relayoutScheduled = false
 
         init(content: Content) {
-            hostingController = UIHostingController(rootView: content)
+            let relay = CoachingZoomHeightRelay()
+            self.heightRelay = relay
+            self.hostingController = UIHostingController(
+                rootView: CoachingZoomHostedRoot(
+                    content: content,
+                    onHeightChange: { relay.onChange?($0) }
+                )
+            )
             super.init()
+            relay.onChange = { [weak self] height in
+                self?.handleMeasuredContentHeight(height)
+            }
             hostingController.view.backgroundColor = .clear
             if #available(iOS 16.4, *) {
                 hostingController.safeAreaRegions = []
@@ -125,18 +197,38 @@ struct CoachingZoomableScrollView<Content: View>: UIViewRepresentable {
             applyCenteredInsets(on: scrollView)
         }
 
+        private func handleMeasuredContentHeight(_ newHeight: CGFloat) {
+            guard newHeight > 1, abs(newHeight - lastContentHeight) > 0.5 else { return }
+            pendingMeasuredHeight = newHeight
+            guard !relayoutScheduled else { return }
+            relayoutScheduled = true
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.relayoutScheduled = false
+                self.relayoutContentIfNeeded(force: false)
+            }
+        }
+
         func relayoutContentIfNeeded(force: Bool) {
             guard let scrollView else { return }
             let width = scrollView.bounds.width
             guard width > 1 else { return }
 
-            let fitting = hostingController.sizeThatFits(
-                in: CGSize(width: width, height: CGFloat.greatestFiniteMagnitude)
-            )
-            let height = max(fitting.height, 1)
-
             let widthChanged = abs(lastLaidOutWidth - width) > 0.5
-            let heightChanged = abs(lastContentHeight - height) > 0.5
+            let measuredHeight: CGFloat? = widthChanged ? nil : pendingMeasuredHeight
+            pendingMeasuredHeight = nil
+
+            let resolvedHeight: CGFloat
+            if let measuredHeight, measuredHeight > 1 {
+                resolvedHeight = measuredHeight
+            } else {
+                let fitting = hostingController.sizeThatFits(
+                    in: CGSize(width: width, height: CGFloat.greatestFiniteMagnitude)
+                )
+                resolvedHeight = max(fitting.height, 1)
+            }
+
+            let heightChanged = abs(lastContentHeight - resolvedHeight) > 0.5
             guard force || widthChanged || heightChanged else {
                 applyCenteredInsets(on: scrollView)
                 return
@@ -154,10 +246,14 @@ struct CoachingZoomableScrollView<Content: View>: UIViewRepresentable {
             if abs(zoomScale - 1) > 0.001 {
                 scrollView.setZoomScale(1, animated: false)
             }
-            hostingController.view.frame = CGRect(x: 0, y: 0, width: width, height: height)
-            scrollView.contentSize = CGSize(width: width, height: height)
+            UIView.performWithoutAnimation {
+                hostingController.view.frame = CGRect(x: 0, y: 0, width: width, height: resolvedHeight)
+                hostingController.view.setNeedsLayout()
+                hostingController.view.layoutIfNeeded()
+            }
+            scrollView.contentSize = CGSize(width: width, height: resolvedHeight)
             lastLaidOutWidth = width
-            lastContentHeight = height
+            lastContentHeight = resolvedHeight
 
             if abs(zoomScale - 1) > 0.001 {
                 scrollView.setZoomScale(zoomScale, animated: false)
