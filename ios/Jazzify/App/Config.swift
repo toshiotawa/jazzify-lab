@@ -52,6 +52,8 @@ enum Config {
     static let passwordLoginEmails: Set<String> = [
         "toshiotawa@me.com",
         "test@jazzify.jp",
+        "kazuya@test.com",
+        "sawachi@test.com",
     ]
 
     static let iapProductID = "jp.jazzify.premium.monthly"

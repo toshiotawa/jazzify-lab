@@ -14,7 +14,12 @@ interface AuthLandingProps {
   mode: 'signup' | 'login';
 }
 
-const PASSWORD_LOGIN_EMAILS = new Set(['toshiotawa@me.com', 'test@jazzify.jp']);
+const PASSWORD_LOGIN_EMAILS = new Set([
+  'toshiotawa@me.com',
+  'test@jazzify.jp',
+  'kazuya@test.com',
+  'sawachi@test.com',
+]);
 
 const AuthLanding: React.FC<AuthLandingProps> = ({ mode }) => {
   const { sendOtp, signInWithPassword, loading, error, user, profile } = useAuthStore();
