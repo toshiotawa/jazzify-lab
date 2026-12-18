@@ -343,7 +343,17 @@ extension SupabaseService {
         }
     }
 
+    func fetchCoachingReadOnly(english: Bool) async throws -> CoachingReadOnly {
+        struct Params: Encodable { let p_english: Bool }
+        return try await client.rpc("fetch_coaching_read_only", params: Params(p_english: english))
+            .execute().value
+    }
+
     func fetchCoachingSlideCatalogAudience() async throws -> String {
+        try await client.rpc("fetch_coaching_slide_effective_audience").execute().value
+    }
+
+    private func fetchGlobalCoachingSlideAudience() async throws -> String {
         struct Row: Decodable {
             let audience: String
         }
@@ -461,7 +471,7 @@ extension SupabaseService {
         }
         let inheritedOnboardingAudience: String?
         if needsInheritedOnboardingAudience {
-            inheritedOnboardingAudience = try? await fetchCoachingSlideCatalogAudience()
+            inheritedOnboardingAudience = try? await fetchGlobalCoachingSlideAudience()
         } else {
             inheritedOnboardingAudience = nil
         }

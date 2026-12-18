@@ -9,9 +9,11 @@ import UniformTypeIdentifiers
 struct CoachingMessagesView: View {
     @EnvironmentObject var appState: AppState
     let onboardingReady: Bool
+    let readOnly: Bool
     @State private var messages: [CoachingMessageRow] = []
 
-    init(onboardingReady: Bool = true) {
+    init(onboardingReady: Bool = true, readOnly: Bool = false) {
+        self.readOnly = readOnly
         self.onboardingReady = onboardingReady
     }
     @State private var attachmentUrls: [UUID: URL] = [:]
@@ -40,25 +42,27 @@ struct CoachingMessagesView: View {
                     scrollToBottom(proxy: proxy)
                 }
             }
-            HStack(spacing: 8) {
-                PhotosPicker(selection: $selectedPhoto, matching: .images) {
-                    Image(systemName: "photo")
+            if !readOnly {
+                HStack(spacing: 8) {
+                    PhotosPicker(selection: $selectedPhoto, matching: .images) {
+                        Image(systemName: "photo")
+                    }
+                    .disabled(sending)
+                    Button {
+                        showAudioImporter = true
+                    } label: {
+                        Image(systemName: "waveform")
+                    }
+                    .disabled(sending)
+                    TextField(locale == .ja ? "メッセージ" : "Message", text: $draft, axis: .vertical)
+                        .textFieldStyle(.roundedBorder)
+                    Button(sending ? "…" : (locale == .ja ? "送信" : "Send")) {
+                        Task { await sendText() }
+                    }
+                    .disabled(sending || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
-                .disabled(sending)
-                Button {
-                    showAudioImporter = true
-                } label: {
-                    Image(systemName: "waveform")
-                }
-                .disabled(sending)
-                TextField(locale == .ja ? "メッセージ" : "Message", text: $draft, axis: .vertical)
-                    .textFieldStyle(.roundedBorder)
-                Button(sending ? "…" : (locale == .ja ? "送信" : "Send")) {
-                    Task { await sendText() }
-                }
-                .disabled(sending || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .padding()
             }
-            .padding()
         }
         .task(id: "\(appState.profile?.id.uuidString ?? "")-\(onboardingReady)") {
             guard onboardingReady else { return }
@@ -145,7 +149,7 @@ struct CoachingMessagesView: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
-            if isMine {
+            if isMine && !readOnly {
                 Button(locale == .ja ? "取り消し" : "Unsend") {
                     Task { await unsend(message.id) }
                 }
@@ -165,7 +169,7 @@ struct CoachingMessagesView: View {
     private func bootstrapMessages() async {
         guard let userId = appState.profile?.id else { return }
         await reloadMessages(userId: userId)
-        await subscribeToRealtime(userId: userId)
+        if !readOnly { await subscribeToRealtime(userId: userId) }
     }
 
     @MainActor

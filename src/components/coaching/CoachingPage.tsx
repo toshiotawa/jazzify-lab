@@ -48,6 +48,8 @@ import CoachingSlidesPanel from '@/components/coaching/CoachingSlidesPanel';
 import CoachingMessagesPanel from '@/components/coaching/CoachingMessagesPanel';
 import CoachingPlanPanel from '@/components/coaching/CoachingPlanPanel';
 import CoachingStepCelebrationModal from '@/components/coaching/CoachingStepCelebrationModal';
+import CoachingReadOnlyPanel from './CoachingReadOnlyPanel';
+import { fetchCoachingReadOnly, type CoachingReadOnly } from '@/platform/coachingReadOnly';
 import { cn } from '@/utils/cn';
 
 type CoachingTab = 'today' | 'slides' | 'messages';
@@ -107,6 +109,11 @@ const dayProgressFromRows = (rows: readonly CoachingDay[]): CoachingDayProgressI
 
 const CoachingPage: React.FC = () => {
   const open = useAppRouteOpen({ hash: '#coaching', path: '/main/coaching' });
+  const userId = useAuthStore().profile?.id;
+  return userId ? <CoachingSession key={userId} open={open} /> : null;
+};
+
+const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { profile } = useAuthStore();
@@ -117,6 +124,7 @@ const CoachingPage: React.FC = () => {
     preferredLocale: profile?.preferred_locale,
   });
   const [allowed, setAllowed] = useState<boolean | null>(null);
+  const [readOnly, setReadOnly] = useState<CoachingReadOnly | null>(null);
   const [entitlementError, setEntitlementError] = useState(false);
   const [accessReloadNonce, setAccessReloadNonce] = useState(0);
   const [tab, setTab] = useState<CoachingTab>(() => readTabFromLocation());
@@ -240,10 +248,15 @@ const CoachingPage: React.FC = () => {
 
   useEffect(() => {
     if (!open || !profile?.id) {
+      setAllowed(null);
+      setReadOnly(null);
       return;
     }
     let cancelled = false;
+    const userId = profile.id;
     setEntitlementError(false);
+    setAllowed(null);
+    setReadOnly(null);
     void (async () => {
       try {
         const [audience, entitlement] = await Promise.all([
@@ -266,6 +279,11 @@ const CoachingPage: React.FC = () => {
             rank: profile.rank,
             coachingEntitlementState: entitlement.entitlementState,
           });
+        if (!canOpen && audience === 'subscribers') {
+          const view = await fetchCoachingReadOnly(userId, isEnglishCopy);
+          if (cancelled) return;
+          setReadOnly(view);
+        }
         setAllowed(canOpen);
       } catch {
         if (!cancelled) {
@@ -276,7 +294,7 @@ const CoachingPage: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [open, profile?.id, profile?.isAdmin, profile?.rank, accessReloadNonce]);
+  }, [open, profile?.id, profile?.isAdmin, profile?.rank, accessReloadNonce, isEnglishCopy]);
 
   const loadTodayStructure = useCallback(async (): Promise<{
     loadedCycles: CoachingCycle[];
@@ -367,7 +385,7 @@ const CoachingPage: React.FC = () => {
   }, [allowed, loadTodayStructure, onboardingReady, open, tab]);
 
   useEffect(() => {
-    if (!selectedDayId || tab !== 'today') {
+    if (!allowed || !selectedDayId || tab !== 'today') {
       setTasks([]);
       return;
     }
@@ -387,7 +405,7 @@ const CoachingPage: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [selectedDayId, tab]);
+  }, [allowed, selectedDayId, tab]);
 
   const loadReviewForCycle = useCallback(async (cycleId: string): Promise<void> => {
     setReviewLoading(true);
@@ -677,8 +695,8 @@ const CoachingPage: React.FC = () => {
         <div className="flex-1 flex flex-col items-center justify-center gap-3 p-6 text-center text-gray-300">
           <p>
             {isEnglishCopy
-              ? 'Could not verify your coaching subscription. Please try again.'
-              : 'コーチング契約状況の確認に失敗しました。再度お試しください。'}
+              ? 'Could not load coaching. Please try again.'
+              : 'コーチングを読み込めませんでした。再度お試しください。'}
           </p>
           <button
             type="button"
@@ -693,10 +711,17 @@ const CoachingPage: React.FC = () => {
   }
 
   if (allowed === null) {
-    return null;
+    return (
+      <div className="w-full h-full flex flex-col bg-gradient-game text-white">
+        <GameHeader />
+        <p role="status" className="m-auto text-slate-300">
+          {isEnglishCopy ? 'Loading coaching…' : 'コーチングを読み込んでいます…'}
+        </p>
+      </div>
+    );
   }
 
-  if (allowed === false) {
+  if (!allowed && !readOnly) {
     return (
       <div className="w-full h-full flex flex-col bg-gradient-game text-white">
         <GameHeader />
@@ -731,61 +756,69 @@ const CoachingPage: React.FC = () => {
           ))}
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6 pb-6">
-        {tab === 'today' ? (
-          <CoachingPlanPanel
-            cycles={cycles}
-            allDays={allDays}
-            selectedDayId={selectedDayId}
-            currentLessonDayId={todayFocusDayId}
-            tasks={tasks}
-            userTodayIso={userToday}
-            isEnglishCopy={isEnglishCopy}
-            loading={loadingToday}
-            skipBusyTaskId={skipBusyTaskId}
-            reportDrafts={reportDrafts}
-            reportBusyId={reportBusyId}
-            reportError={reportError}
-            reportDiscordNotice={reportDiscordNotice}
-            diaryChannelName={diaryDestination?.channelName}
-            appOnlyReports={appOnlyReports}
-            sharePracticeTasks={sharePracticeTasks}
-            onSharePracticeTasksChange={(taskId, share) => setSharePracticeTasks((prev) => ({ ...prev, [taskId]: share }))}
-            onShareToDiscordChange={(taskId, share) => setAppOnlyReports((prev) => ({ ...prev, [taskId]: !share }))}
-            showReviewSection={showReviewSection}
-            reviewState={reviewState}
-            reviewLoading={reviewLoading}
-            reviewBusy={reviewBusy}
-            reviewError={reviewError}
-            reviewFocusNonce={reviewFocusNonce}
-            onSelectDay={(dayId) => selectDay(dayId)}
-            onReturnToCurrentStep={handleReturnToCurrentStep}
-            onLaunchTask={launchTask}
-            onSkipTask={(task) => void handleSkipTask(task)}
-            onReportDraftChange={(taskId, value) => {
-              setReportError(null);
-              setReportDrafts((prev) => ({ ...prev, [taskId]: value }));
-            }}
-            onSubmitTextReport={(task, share, includeTasks) => void handleSubmitTextReport(task, share, includeTasks)}
-            onLaunchReviewItem={handleLaunchReviewItem}
-            onSkipReviewItem={(item) => void handleSkipReviewItem(item)}
-          />
-        ) : null}
-        {tab === 'slides' ? (
-          <CoachingSlidesPanel
-            isEnglishCopy={isEnglishCopy}
-            onboardingReady={onboardingReady}
-            onReturnToPlan={() => setTabAndHash('today')}
-            onStepJustCompleted={(dayId, status) =>
-              void handleSlideStepJustCompleted(dayId, status)
-            }
-          />
-        ) : null}
-        {tab === 'messages' ? (
-          <CoachingMessagesPanel isEnglishCopy={isEnglishCopy} onboardingReady={onboardingReady} />
-        ) : null}
-      </div>
-      {celebration ? (
+      {readOnly ? (
+        <CoachingReadOnlyPanel view={readOnly} english={isEnglishCopy} tab={tab}
+          onInfo={() => {
+            if (isIOSWebView()) window.location.hash = '#coaching-info';
+            else navigate('/main/coaching-info');
+          }} />
+      ) : (
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 pb-6">
+          {tab === 'today' ? (
+            <CoachingPlanPanel
+              cycles={cycles}
+              allDays={allDays}
+              selectedDayId={selectedDayId}
+              currentLessonDayId={todayFocusDayId}
+              tasks={tasks}
+              userTodayIso={userToday}
+              isEnglishCopy={isEnglishCopy}
+              loading={loadingToday}
+              skipBusyTaskId={skipBusyTaskId}
+              reportDrafts={reportDrafts}
+              reportBusyId={reportBusyId}
+              reportError={reportError}
+              reportDiscordNotice={reportDiscordNotice}
+              diaryChannelName={diaryDestination?.channelName}
+              appOnlyReports={appOnlyReports}
+              sharePracticeTasks={sharePracticeTasks}
+              onSharePracticeTasksChange={(taskId, share) => setSharePracticeTasks((prev) => ({ ...prev, [taskId]: share }))}
+              onShareToDiscordChange={(taskId, share) => setAppOnlyReports((prev) => ({ ...prev, [taskId]: !share }))}
+              showReviewSection={showReviewSection}
+              reviewState={reviewState}
+              reviewLoading={reviewLoading}
+              reviewBusy={reviewBusy}
+              reviewError={reviewError}
+              reviewFocusNonce={reviewFocusNonce}
+              onSelectDay={(dayId) => selectDay(dayId)}
+              onReturnToCurrentStep={handleReturnToCurrentStep}
+              onLaunchTask={launchTask}
+              onSkipTask={(task) => void handleSkipTask(task)}
+              onReportDraftChange={(taskId, value) => {
+                setReportError(null);
+                setReportDrafts((prev) => ({ ...prev, [taskId]: value }));
+              }}
+              onSubmitTextReport={(task, share, includeTasks) => void handleSubmitTextReport(task, share, includeTasks)}
+              onLaunchReviewItem={handleLaunchReviewItem}
+              onSkipReviewItem={(item) => void handleSkipReviewItem(item)}
+            />
+          ) : null}
+          {tab === 'slides' ? (
+            <CoachingSlidesPanel
+              isEnglishCopy={isEnglishCopy}
+              onboardingReady={onboardingReady}
+              onReturnToPlan={() => setTabAndHash('today')}
+              onStepJustCompleted={(dayId, status) =>
+                void handleSlideStepJustCompleted(dayId, status)
+              }
+            />
+          ) : null}
+          {tab === 'messages' ? (
+            <CoachingMessagesPanel isEnglishCopy={isEnglishCopy} onboardingReady={onboardingReady} />
+          ) : null}
+        </div>
+      )}
+      {allowed && celebration ? (
         <CoachingStepCelebrationModal
           stepNumber={celebration.stepNumber}
           completionStatus={celebration.completionStatus}

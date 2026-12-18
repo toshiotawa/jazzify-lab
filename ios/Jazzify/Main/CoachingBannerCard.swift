@@ -20,6 +20,10 @@ struct CoachingBannerCard: View {
             Text(banner.body)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
+            if !coachingSubscribed && banner.actionTarget.hasPrefix("http") {
+                Button(locale == .ja ? "コーチングを開く" : "Open coaching", action: onCoaching)
+                    .buttonStyle(.bordered)
+            }
             Button(banner.actionLabel) {
                 handleAction()
             }
@@ -40,7 +44,7 @@ struct CoachingBannerCard: View {
         }
         let target = banner.actionTarget
         if target == "coaching" || target == "coaching-info" {
-            onCoachingInfo()
+            onCoaching()
             return
         }
         if let url = URL(string: target), target.hasPrefix("http") {

@@ -29,8 +29,7 @@ enum CoachingAccess {
         entitlementState: String?
     ) -> Bool {
         if isAdmin { return true }
-        if rank == .coaching { return true }
-        guard let entitlementState else { return false }
+        guard let entitlementState else { return rank == .coaching }
         return activeEntitlementStates.contains(entitlementState)
     }
 

@@ -88,15 +88,7 @@ const CoachingBannerSection: React.FC = () => {
       window.open(target, '_blank', 'noopener,noreferrer');
       return;
     }
-    if (target === 'coaching') {
-      navigate('/main/coaching');
-      return;
-    }
-    if (target === 'coaching-info') {
-      navigate('/main/coaching-info');
-      return;
-    }
-    navigate('/main/coaching-info');
+    navigate('/main/coaching');
   };
 
   return (
@@ -108,12 +100,20 @@ const CoachingBannerSection: React.FC = () => {
       ) : null}
       <h3 className="text-base font-extrabold mb-2">{banner.title}</h3>
       <p className="text-sm text-gray-300 mb-3 whitespace-pre-line">{banner.body}</p>
+      {!coachingSubscribed && /^https?:/.test(banner.action_target) && (
+        <button type="button" className="mr-4 py-2 text-emerald-300 font-bold"
+          onClick={() => navigate('/main/coaching')}>
+          {isEnglishCopy ? 'Open coaching' : 'コーチングを開く'}
+        </button>
+      )}
       <button
         type="button"
         onClick={handleAction}
         className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition-colors"
       >
-        <span>{banner.action_label}</span>
+        <span>{!coachingSubscribed && !/^https?:/.test(banner.action_target)
+          ? (isEnglishCopy ? 'Open coaching' : 'コーチングを開く')
+          : banner.action_label}</span>
         <FaChevronRight className="text-xs" aria-hidden />
       </button>
     </div>
