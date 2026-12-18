@@ -1,0 +1,73 @@
+name: PitchPlease prior-confirm evidence research
+on:
+  push:
+    branches: ['research/pitchplease-prior-confirm-20261213']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        offset_ms: [500, 3500]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare pinned audio (CC BY 4.0)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/replay"
+          BASE=https://raw.githubusercontent.com/magcil/guitar_style_dataset/eb27d7b0bd7172e7ce31b5ec40ebd4700b7651d2/data/wav
+          curl --fail --location --retry 3 --max-time 120 "$BASE/legato/class_1_carvin_dc-modern_1_1.wav" -o "$RUNNER_TEMP/replay/legato.wav"
+          curl --fail --location --retry 3 --max-time 120 "$BASE/slide/class_7_carvin_dc-modern_1_1.wav" -o "$RUNNER_TEMP/replay/slide.wav"
+          curl --fail --location --retry 3 --max-time 120 "$BASE/vibrato/class_4_carvin_dc-modern_1_1.wav" -o "$RUNNER_TEMP/replay/vibrato.wav"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          ffmpeg -version | head -1
+          test "$(git hash-object 'public/Drums160Loop.mp3')" = 09fbff86dc1fcbad157c35221314b2039b7e3246
+          test "$(git hash-object 'public/Dm7-G7 Loop.mp3')" = 80762fbec49109b61af66ec708baab8ca69e30a5
+          test "$(git hash-object 'public/sozai/defense-call-response/defense-stage-1-1-cr-phrase-1-bpm120.mp3')" = a118546e73c56236b03e66289348347f27228ec7
+          test "$(git hash-object 'public/Survival_Phrases/1-5.mp3')" = d957ebd1ff89a18ec0dfb29496bcc0e31129ffa0
+          ffmpeg -nostdin -v error -i 'public/Drums160Loop.mp3' -t 6 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/drums.f32"
+          ffmpeg -nostdin -v error -i 'public/Dm7-G7 Loop.mp3' -t 6 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/dm7g7.f32"
+          ffmpeg -nostdin -v error -i 'public/sozai/defense-call-response/defense-stage-1-1-cr-phrase-1-bpm120.mp3' -t 6 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/defense.f32"
+          ffmpeg -nostdin -v error -i 'public/Survival_Phrases/1-5.mp3' -t 6 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/survival.f32"
+      - name: Fetch pinned NSynth acoustic samples (CC BY 4.0)
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --max-time 120 'https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/guitar_acoustic_002/060-025.mp3' -o "$RUNNER_TEMP/replay/guitar_acoustic_002-060-025.mp3"
+          echo '0471dc71b190f9ec75d3dc397679015bbd863dcb91836757ff0f549a21dc8878  '"$RUNNER_TEMP/replay/guitar_acoustic_002-060-025.mp3" | sha256sum -c -
+          ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/guitar_acoustic_002-060-025.mp3" -t 2 -ar 48000 -ac 1 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/guitar_acoustic_002-060-025.f32"
+          curl --fail --location --retry 3 --max-time 120 'https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/guitar_acoustic_003/072-100.mp3' -o "$RUNNER_TEMP/replay/guitar_acoustic_003-072-100.mp3"
+          echo 'd65f7ec91080f0b3cb54bdecc0f7e2aefbb0f34c2c8cd8b73a4857637e254aa6  '"$RUNNER_TEMP/replay/guitar_acoustic_003-072-100.mp3" | sha256sum -c -
+          ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/guitar_acoustic_003-072-100.mp3" -t 2 -ar 48000 -ac 1 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/guitar_acoustic_003-072-100.f32"
+          curl --fail --location --retry 3 --max-time 120 'https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/flute_acoustic_003/060-025.mp3' -o "$RUNNER_TEMP/replay/flute_acoustic_003-060-025.mp3"
+          echo '4692b10ff1f8c154f5c2de5b1c002d434cb819d59053bb51abb2d9145d44f3cd  '"$RUNNER_TEMP/replay/flute_acoustic_003-060-025.mp3" | sha256sum -c -
+          ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/flute_acoustic_003-060-025.mp3" -t 2 -ar 48000 -ac 1 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/flute_acoustic_003-060-025.f32"
+          curl --fail --location --retry 3 --max-time 120 'https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/flute_acoustic_004/072-025.mp3' -o "$RUNNER_TEMP/replay/flute_acoustic_004-072-025.mp3"
+          echo '2a28fe6c1cf4e1755032671f326247c8218900637a627f56bbf6d56343fb0e1d  '"$RUNNER_TEMP/replay/flute_acoustic_004-072-025.mp3" | sha256sum -c -
+          ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/flute_acoustic_004-072-025.mp3" -t 2 -ar 48000 -ac 1 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/flute_acoustic_004-072-025.f32"
+          curl --fail --location --retry 3 --max-time 120 'https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/brass_acoustic_002/060-025.mp3' -o "$RUNNER_TEMP/replay/brass_acoustic_002-060-025.mp3"
+          echo 'f2c018ab763fc4bef7117ce1bc2db5deaa6d0c4503469c49a68de7e97242848a  '"$RUNNER_TEMP/replay/brass_acoustic_002-060-025.mp3" | sha256sum -c -
+          ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/brass_acoustic_002-060-025.mp3" -t 2 -ar 48000 -ac 1 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/brass_acoustic_002-060-025.f32"
+          curl --fail --location --retry 3 --max-time 120 'https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/brass_acoustic_003/072-025.mp3' -o "$RUNNER_TEMP/replay/brass_acoustic_003-072-025.mp3"
+          echo 'fc4d1da8f31a844a7948ed2b0ca35650c72457bf6e7e9ea687d6f2997c6ca415  '"$RUNNER_TEMP/replay/brass_acoustic_003-072-025.mp3" | sha256sum -c -
+          ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/brass_acoustic_003-072-025.mp3" -t 2 -ar 48000 -ac 1 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/brass_acoustic_003-072-025.f32"
+      - name: Replay real guitar and Jazzify assets
+        env:
+          REPLAY_DIR: ${{ runner.temp }}/replay
+          BACKING_OFFSET_MS: ${{ matrix.offset_ms }}
+        run: |
+          set -o pipefail
+          node scripts/pitchplease-prior-confirm-research.mjs | tee real-speaker-transfer.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pitchplease-prior-confirm-results-${{ matrix.offset_ms }}
+          path: real-speaker-transfer.jsonl
+          if-no-files-found: warn
