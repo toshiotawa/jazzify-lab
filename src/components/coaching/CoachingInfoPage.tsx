@@ -290,6 +290,12 @@ const CoachingInfoPage: React.FC = () => {
                 : '契約したその日が第1ブロックの1日目。初回アンケートで楽器・経験・目標・音を出せる環境を共有するだけで、毎日0:00（あなたのタイムゾーン）に最適なスライド教材・実践ゲーム課題・練習メモが届きます。'}
             </p>
             <p className="text-sm text-gray-400">{priceHint}</p>
+            {menuVisible && (
+              <button type="button" className="text-emerald-300 font-semibold underline underline-offset-4"
+                onClick={() => navigate('/main/coaching')}>
+                {isEnglishCopy ? 'View coaching preview or history' : 'コーチングの見本・受講履歴を見る'}
+              </button>
+            )}
           </header>
 
           <div className="grid gap-3 sm:grid-cols-2">

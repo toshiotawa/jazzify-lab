@@ -20,11 +20,13 @@ const ALLOWED_AUDIO_MIME = new Set(['audio/mpeg', 'audio/mp4', 'audio/wav', 'aud
 interface CoachingMessagesPanelProps {
   readonly isEnglishCopy: boolean;
   readonly onboardingReady?: boolean;
+  readonly readOnly?: boolean;
 }
 
 const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({
   isEnglishCopy,
   onboardingReady = true,
+  readOnly = false,
 }) => {
   const { profile } = useAuthStore();
   const timezone = resolveCoachingUserTimezone(profile ?? undefined);
@@ -102,7 +104,7 @@ const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({
   }, [onboardingReady, reload]);
 
   useEffect(() => {
-    if (!profile?.id) {
+    if (readOnly || !profile?.id) {
       return;
     }
     const supabase = getSupabaseClient();
@@ -134,7 +136,7 @@ const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({
       }
       void supabase.removeChannel(channel);
     };
-  }, [profile?.id, reload]);
+  }, [profile?.id, readOnly, reload]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -269,7 +271,7 @@ const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({
                   {sentAt}
                 </p>
               ) : null}
-              {mine ? (
+              {mine && !readOnly ? (
                 <button
                   type="button"
                   className="text-[11px] text-gray-400 mt-1"
@@ -283,53 +285,57 @@ const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({
         })}
         <div ref={bottomRef} />
       </div>
-      <div className="border-t border-slate-700 p-3 flex flex-col gap-2">
-        {errorMessage ? (
-          <p className="text-xs text-rose-300" role="alert">
-            {errorMessage}
-          </p>
-        ) : null}
-        <div className="flex gap-2">
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif"
-            disabled={uploading}
-            className="text-xs"
-            onChange={(event) => void handleFile(event, 'image')}
-          />
-          <input
-            type="file"
-            accept="audio/mpeg,audio/mp4,audio/wav,audio/x-m4a"
-            disabled={uploading}
-            className="text-xs"
-            onChange={(event) => void handleFile(event, 'audio')}
-          />
+      {readOnly ? (
+        errorMessage && <p role="alert" className="p-3 text-sm text-rose-300">{errorMessage}</p>
+      ) : (
+        <div className="border-t border-slate-700 p-3 flex flex-col gap-2">
+          {errorMessage ? (
+            <p className="text-xs text-rose-300" role="alert">
+              {errorMessage}
+            </p>
+          ) : null}
+          <div className="flex gap-2">
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              disabled={uploading}
+              className="text-xs"
+              onChange={(event) => void handleFile(event, 'image')}
+            />
+            <input
+              type="file"
+              accept="audio/mpeg,audio/mp4,audio/wav,audio/x-m4a"
+              disabled={uploading}
+              className="text-xs"
+              onChange={(event) => void handleFile(event, 'audio')}
+            />
+          </div>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={draft}
+              disabled={sending}
+              onChange={(event) => setDraft(event.target.value)}
+              className="input input-sm input-bordered flex-1 bg-slate-900"
+              placeholder={isEnglishCopy ? 'Type a message…' : 'メッセージを入力…'}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  void handleSend();
+                }
+              }}
+            />
+            <button
+              type="button"
+              disabled={sending || !draft.trim()}
+              className="btn btn-sm btn-primary"
+              onClick={() => void handleSend()}
+            >
+              {isEnglishCopy ? 'Send' : '送信'}
+            </button>
+          </div>
         </div>
-        <div className="flex gap-2">
-          <input
-            type="text"
-            value={draft}
-            disabled={sending}
-            onChange={(event) => setDraft(event.target.value)}
-            className="input input-sm input-bordered flex-1 bg-slate-900"
-            placeholder={isEnglishCopy ? 'Type a message…' : 'メッセージを入力…'}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-                event.preventDefault();
-                void handleSend();
-              }
-            }}
-          />
-          <button
-            type="button"
-            disabled={sending || !draft.trim()}
-            className="btn btn-sm btn-primary"
-            onClick={() => void handleSend()}
-          >
-            {isEnglishCopy ? 'Send' : '送信'}
-          </button>
-        </div>
-      </div>
+      )}
     </div>
   );
 };

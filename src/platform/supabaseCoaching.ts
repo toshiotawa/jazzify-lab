@@ -1,6 +1,4 @@
 import { getSupabaseClient, clearSupabaseCache } from '@/platform/supabaseClient';
-import { requireUserId } from '@/platform/authHelpers';
-import { isActiveCoachingEntitlement } from '@/utils/coachingAccess';
 
 interface CoachingEntitlementLookup {
   failed: boolean;
@@ -8,25 +6,11 @@ interface CoachingEntitlementLookup {
 }
 
 export const fetchOwnCoachingEntitlementState = async (): Promise<CoachingEntitlementLookup> => {
-  const supabase = getSupabaseClient();
-  const userId = await requireUserId();
-  const { data, error } = await supabase
-    .from('coaching_subscriptions')
-    .select('entitlement_state')
-    .eq('user_id', userId)
-    .order('created_at', { ascending: false })
-    .limit(20);
-
-  if (error) {
+  const { data, error } = await getSupabaseClient().rpc('fetch_own_coaching_entitlement');
+  if (error || typeof data !== 'string') {
     return { failed: true, entitlementState: null };
   }
-
-  const rows = data ?? [];
-  const active = rows.find((row) => isActiveCoachingEntitlement(row.entitlement_state));
-  return {
-    failed: false,
-    entitlementState: active?.entitlement_state ?? null,
-  };
+  return { failed: false, entitlementState: data };
 };
 
 const isForceClearResult = (value: unknown): value is { ok: boolean } => {

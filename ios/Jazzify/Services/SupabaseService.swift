@@ -2393,22 +2393,8 @@ final class SupabaseService: Sendable {
 
     func fetchCoachingEntitlement() async -> CoachingEntitlementLookup {
         do {
-            let userId = try await currentUserId()
-            struct Row: Decodable {
-                let entitlementState: String
-                enum CodingKeys: String, CodingKey {
-                    case entitlementState = "entitlement_state"
-                }
-            }
-            let rows: [Row] = try await client
-                .from("coaching_subscriptions")
-                .select("entitlement_state")
-                .eq("user_id", value: userId.uuidString)
-                .limit(5)
-                .execute()
-                .value
-            let active = rows.first { CoachingAccess.activeEntitlementStates.contains($0.entitlementState) }
-            return CoachingEntitlementLookup(failed: false, entitlementState: active?.entitlementState)
+            let state: String = try await client.rpc("fetch_own_coaching_entitlement").execute().value
+            return CoachingEntitlementLookup(failed: false, entitlementState: state)
         } catch {
             return CoachingEntitlementLookup(failed: true, entitlementState: nil)
         }

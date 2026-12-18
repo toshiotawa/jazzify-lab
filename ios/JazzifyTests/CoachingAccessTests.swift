@@ -38,6 +38,17 @@ final class CoachingAccessTests: XCTestCase {
         ))
     }
 
+    func testExpiredBillingRecordOverridesCachedRank() {
+        for state in ["expired", "payment_issue_no_access", "none"] {
+            XCTAssertFalse(CoachingAccess.canAccessCoaching(
+                isAdmin: false, rank: .coaching, entitlementState: state
+            ))
+        }
+        XCTAssertTrue(CoachingAccess.canAccessCoaching(
+            isAdmin: false, rank: .free, entitlementState: "cancelled_but_active_until_end"
+        ))
+    }
+
     func testLaunchModalFollowsDatabaseFlag() {
         XCTAssertTrue(CoachingAccess.shouldShowLaunchModal(enabled: true, canOpenCoaching: true, alreadyShown: false))
         XCTAssertFalse(CoachingAccess.shouldShowLaunchModal(enabled: false, canOpenCoaching: true, alreadyShown: false))

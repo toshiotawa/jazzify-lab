@@ -27,6 +27,9 @@ struct CoachingRootView: View {
     @State private var includePracticeTasksReports: Set<UUID> = []
     @State private var slideAudience = "admins_only"
     @State private var accessAllowed: Bool?
+    @State private var readOnly: CoachingReadOnly?
+    @State private var accessFailed = false
+    @State private var retry = 0
     @State private var onboardingReady = false
     @State private var pendingSlideCelebration: CoachingStepCompletedNotificationPayload?
 
@@ -41,9 +44,19 @@ struct CoachingRootView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if accessAllowed == nil {
+            if accessFailed {
+                VStack(spacing: 12) {
+                    Text(locale == .ja ? "コーチングを読み込めませんでした。" : "Unable to load coaching.")
+                    Button(locale == .ja ? "再試行" : "Retry") { retry += 1 }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if accessAllowed == nil {
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if let readOnly, readOnly.owner == appState.profile?.id {
+                coachingTabBar.padding(.horizontal).padding(.top, 8)
+                CoachingReadOnlyPanel(view: readOnly, tab: tab, locale: locale)
+                    .id(readOnly.owner)
             } else if accessAllowed == false {
                 VStack(spacing: 12) {
                     Text(
@@ -100,7 +113,7 @@ struct CoachingRootView: View {
             }
         }
         .background(coachingBackground.ignoresSafeArea())
-        .task {
+        .task(id: "\(appState.profile?.id.uuidString ?? "")-\(locale)-\(retry)") {
             await bootstrapCoachingRoot()
         }
         .onChange(of: slidesVisible) { visible in
@@ -126,21 +139,38 @@ struct CoachingRootView: View {
 
     @MainActor
     private func bootstrapCoachingRoot() async {
+        accessFailed = false
+        accessAllowed = nil
+        readOnly = nil
+        onboardingReady = false
         guard let profile = appState.profile else {
             accessAllowed = false
             return
         }
-        async let audienceTask = (try? await SupabaseService.shared.fetchCoachingSlideCatalogAudience()) ?? "admins_only"
+        async let audienceTask = try? SupabaseService.shared.fetchCoachingSlideCatalogAudience()
         async let entitlementTask = SupabaseService.shared.fetchCoachingEntitlement()
-        let (audience, entitlement) = await (audienceTask, entitlementTask)
+        let (audienceResult, entitlement) = await (audienceTask, entitlementTask)
+        guard !Task.isCancelled, profile.id == appState.profile?.id else { return }
+        guard let audience = audienceResult, !entitlement.failed else {
+            accessFailed = true
+            return
+        }
         slideAudience = audience
         let allowed = CoachingAccess.canShowCoachingMenu(isAdmin: profile.isAdmin, audience: audience)
-            && !entitlement.failed
             && CoachingAccess.canAccessCoaching(
                 isAdmin: profile.isAdmin,
                 rank: profile.rank,
                 entitlementState: entitlement.entitlementState
             )
+        if !allowed && audience == "subscribers" {
+            let result = try? await SupabaseService.shared.fetchCoachingReadOnly(english: locale != .ja)
+            guard !Task.isCancelled, profile.id == appState.profile?.id else { return }
+            guard let result, result.owner == profile.id else {
+                accessFailed = true
+                return
+            }
+            readOnly = result
+        }
         accessAllowed = allowed
         guard allowed else { return }
 
@@ -153,7 +183,9 @@ struct CoachingRootView: View {
                 }
             }
         }
+        guard !Task.isCancelled, profile.id == appState.profile?.id else { return }
         await SupabaseService.shared.ensureCoachingOnboarding()
+        guard !Task.isCancelled, profile.id == appState.profile?.id else { return }
         onboardingReady = true
     }
 
@@ -214,5 +246,153 @@ struct CoachingLaunchSheet: View {
         .presentationDetents([.medium])
         .jazzifyPresentationBackground(Color(hex: "0f172a"))
         .preferredColorScheme(.dark)
+    }
+}
+
+struct CoachingReadOnly: Decodable {
+    struct Day: Decodable, Identifiable {
+        struct Assignment: Decodable {
+            let title: String
+            let done: Bool
+            let note: String
+        }
+        let id: String
+        let cycle: Int
+        let number: Int
+        let date: String?
+        let goal: String
+        let title: String
+        let comment: String
+        let tasks: [Assignment]
+    }
+    struct Course: Decodable, Identifiable {
+        let id: UUID
+        let title: String
+        let lessons: [String]
+    }
+    let owner: UUID
+    let archive: Bool
+    let days: [Day]
+    let courses: [Course]
+    let examples: [String]
+}
+
+private struct CoachingReadOnlyPanel: View {
+    let view: CoachingReadOnly
+    let tab: CoachingHubTab
+    let locale: AppLocale
+    @State private var selectedID: String?
+
+    private func t(_ ja: String, _ en: String) -> String { locale == .ja ? ja : en }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(view.archive
+                ? t("コーチングはお休み中です。過去の記録を閲覧できます。", "Coaching is paused. Your history is read-only.")
+                : t("コーチング体験版 · 架空の受講者の例です。", "Coaching preview · Example student"))
+                .font(.footnote)
+                .foregroundStyle(Color(hex: "ddd6fe"))
+                .padding(12)
+            if tab == .messages && view.archive {
+                CoachingMessagesView(readOnly: true)
+            } else {
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 14) {
+                        switch tab {
+                        case .today: plan
+                        case .slides: catalog
+                        case .messages: examples
+                        }
+                    }
+                    .padding(.horizontal)
+                    .padding(.bottom)
+                }
+                .id(tab)
+            }
+            Divider()
+            NavigationLink {
+                CoachingInfoView(locale: locale)
+            } label: {
+                Text(t("コーチングの詳細を見る", "Explore coaching"))
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 5)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(Color(hex: "047857"))
+            .padding(12)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    @ViewBuilder private var plan: some View {
+        if let day = view.days.first(where: { $0.id == selectedID }) ?? view.days.first {
+            Picker(t("練習日", "Practice day"), selection: Binding(
+                get: { day.id }, set: { selectedID = $0 }
+            )) {
+                ForEach(view.days) { item in
+                    let date = item.date.map { $0 + " · " } ?? ""
+                    Text(date + t("ブロック", "Block ") + String(item.cycle) + " · Day " + String(item.number))
+                        .tag(item.id)
+                }
+            }
+            .pickerStyle(.menu)
+            .tint(Color(hex: "ddd6fe"))
+            VStack(alignment: .leading, spacing: 12) {
+                if !day.goal.isEmpty { Text(day.goal).font(.subheadline).foregroundStyle(.mint) }
+                Text(day.title.isEmpty ? "Day " + String(day.number) : day.title).font(.headline)
+                if !day.comment.isEmpty { Text(day.comment).font(.subheadline) }
+                ForEach(day.tasks.indices, id: \.self) { index in
+                    let task = day.tasks[index]
+                    Divider()
+                    Label(task.title, systemImage: task.done ? "checkmark.circle.fill" : "lock.fill")
+                        .font(.subheadline.bold())
+                        .foregroundStyle(task.done ? Color.mint : Color.gray)
+                    if !task.note.isEmpty { Text(task.note).font(.subheadline) }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+            .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
+        } else {
+            Text(t("練習記録はまだありません。", "No practice history yet."))
+        }
+    }
+
+    @ViewBuilder private var catalog: some View {
+        if view.courses.isEmpty { Text(t("公開中のコースはありません。", "No courses available.")) }
+        ForEach(view.courses) { course in
+            DisclosureGroup {
+                ForEach(course.lessons.indices, id: \.self) { index in
+                    Divider()
+                    Label(course.lessons[index], systemImage: "lock.fill")
+                        .font(.subheadline)
+                        .foregroundStyle(Color(hex: "cbd5e1"))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 8)
+                }
+            } label: {
+                Text(course.title + " (" + String(course.lessons.count) + ")").font(.headline)
+            }
+            .padding()
+            .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
+            .tint(Color(hex: "ddd6fe"))
+        }
+    }
+
+    private var examples: some View {
+        ForEach(view.examples.indices, id: \.self) { index in
+            let student = index.isMultiple(of: 2)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(student ? t("受講者", "Student") : t("AIコーチ", "AI Coach"))
+                    .font(.caption.bold()).foregroundStyle(Color(hex: "ddd6fe"))
+                Text(view.examples[index])
+                    .padding(12)
+                    .background(student ? Color(hex: "065f46") : Color(hex: "334155"),
+                                in: RoundedRectangle(cornerRadius: 12))
+            }
+            .padding(student ? .leading : .trailing, 32)
+            .frame(maxWidth: .infinity, alignment: student ? .trailing : .leading)
+        }
     }
 }

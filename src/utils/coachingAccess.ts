@@ -23,7 +23,7 @@ export const isJapanCoachingPurchaseEligible = (input: {
   geoCountry?: string | null;
 }): boolean => isJapanResidentCountry(input.country) && isJapanResidentCountry(input.geoCountry);
 
-export const isActiveCoachingEntitlement = (
+const isActiveCoachingEntitlement = (
   entitlementState: string | null | undefined,
 ): entitlementState is CoachingActiveEntitlementState =>
   entitlementState === 'active' ||
@@ -36,7 +36,7 @@ export const canAccessCoaching = (input: {
   coachingEntitlementState?: string | null;
 }): boolean => {
   if (input.isAdmin === true) return true;
-  if (input.rank === 'coaching') return true;
+  if (input.coachingEntitlementState == null) return input.rank === 'coaching';
   return isActiveCoachingEntitlement(input.coachingEntitlementState);
 };
 
