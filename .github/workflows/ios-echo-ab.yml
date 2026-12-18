@@ -1,0 +1,54 @@
+name: iOS debug echo A-B research
+on:
+  pull_request:
+    branches: [master]
+    paths: ['ios/Jazzify/Audio/AppAudioSession.swift', 'ios/JazzifyTests/VoiceSpeakerBleedControlTests.swift', '.github/workflows/ios-echo-ab.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulator-and-device-build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare build settings and simulator
+        run: |
+          cat > ios/Secrets.xcconfig <<'CONFIG'
+          SUPABASE_HOST = 127.0.0.1
+          SUPABASE_ANON_KEY = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsInJlZiI6ImNpLXBsYWNlaG9sZGVyIn0.bm90LWEtcmVhbC1zaWduYXR1cmU
+          WEB_APP_HOST = 127.0.0.1
+          CONFIG
+          ios/ensure-package-resolved.sh
+          mkdir -p artifacts
+          xcrun simctl list devices available -j > "$RUNNER_TEMP/simulators.json"
+          python3 - <<'PY'
+          import json, os
+          with open(os.environ['RUNNER_TEMP'] + '/simulators.json') as stream: devices = json.load(stream)['devices']
+          phone = next(d for runtime, entries in devices.items() if 'iOS' in runtime for d in entries if d['name'].startswith('iPhone'))
+          with open(os.environ['GITHUB_ENV'], 'a') as stream: stream.write('AB_SIMULATOR=' + phone['udid'] + '\n')
+          PY
+      - name: Test debug echo state machine
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/Jazzify.xcodeproj -scheme Jazzify -configuration Debug \
+            -destination "platform=iOS Simulator,id=$AB_SIMULATOR" \
+            -resultBundlePath artifacts/EchoAB.xcresult -parallel-testing-enabled NO \
+            -only-testing:JazzifyTests/DebugEchoABExperimentTests \
+            CODE_SIGNING_ALLOWED=NO SWIFT_VERSION=5 test 2>&1 | tee artifacts/echo-ab.log
+          grep -E 'Test Suite .DebugEchoABExperimentTests. passed' artifacts/echo-ab.log
+      - name: Compile hardware-only Debug code
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/Jazzify.xcodeproj -scheme Jazzify -configuration Debug \
+            -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO SWIFT_VERSION=5 \
+            build 2>&1 | tee artifacts/echo-hardware-build.log
+      - name: Restore canonical dependency lock
+        if: always()
+        run: ios/ensure-package-resolved.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: echo-ab-build
+          path: artifacts/
+          if-no-files-found: ignore
