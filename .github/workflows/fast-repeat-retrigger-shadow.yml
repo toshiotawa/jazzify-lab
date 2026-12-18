@@ -1,0 +1,36 @@
+name: Fast repeated note shadow research
+on:
+  push:
+    branches: ['research/retrigger-shadow-20261213']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-shadow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare exact source samples
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          mkdir -p "$RUNNER_TEMP/retrigger" artifacts
+          python3 scripts/prepare-retrigger-shadow-sources.py "$RUNNER_TEMP/retrigger"
+      - name: Replay master detector with the fixed shadow
+        env:
+          RETRIGGER_SAMPLE_DIR: ${{ runner.temp }}/retrigger
+          RETRIGGER_OUTPUT: artifacts/retrigger-shadow.json
+        run: |
+          set -o pipefail
+          node scripts/fast-repeat-retrigger-shadow.mjs | tee artifacts/retrigger-shadow-summary.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fast-repeat-retrigger-shadow
+          path: artifacts/
+          if-no-files-found: warn
