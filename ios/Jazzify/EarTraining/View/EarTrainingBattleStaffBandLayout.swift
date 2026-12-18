@@ -11,9 +11,33 @@ enum EarTrainingBattleStaffBandLayout {
     static let staffTopGapWithoutLabel: CGFloat = 8
     /// `EarTrainingHUDView` の HP/時間行のみ（Defense 等）の目安高さ。
     static let compactBattleHudHeight: CGFloat = 48
+    /// iPad のバトル画面（`.ignoresSafeArea()` 配下）でステータスバーや
+    /// マルチタスクバー・コントロールセンター引き下げ領域を避けるための最小セーフエリア高さと追加マージン。
+    static let padBattleHudMinimumTopSafeArea: CGFloat = 24
+    static let padBattleHudExtraTopMargin: CGFloat = 8
     static let defaultStaffHeightRatio: CGFloat = 0.5
     static let defaultStaffWidthRatio: CGFloat = 0.82
     static let defaultStaffMaxWidth: CGFloat = 720
+
+    /// iPad のバトル画面で上部 HUD（設定／閉じるボタン等）をシステム上部領域より下へ配置するための余白。
+    /// iPhone では既存のコンパクト配置を維持するため `0` を返す。
+    static func battleHudTopInset(
+        isPad: Bool,
+        windowSafeAreaTop: CGFloat
+    ) -> CGFloat {
+        guard isPad else { return 0 }
+        return max(windowSafeAreaTop, padBattleHudMinimumTopSafeArea) + padBattleHudExtraTopMargin
+    }
+
+    static func currentBattleHudTopInset() -> CGFloat {
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return 0 }
+        let safeTop = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .first(where: \.isKeyWindow)?
+            .safeAreaInsets.top ?? 0
+        return battleHudTopInset(isPad: true, windowSafeAreaTop: safeTop)
+    }
 
     struct StaffOverlayPlacement {
         let centerY: CGFloat

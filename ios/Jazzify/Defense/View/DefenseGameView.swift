@@ -283,7 +283,9 @@ struct DefenseGameView: View {
                 )
                 let staffPlacement = EarTrainingBattleStaffBandLayout.staffOverlayPlacement(
                     sceneHeight: size.height,
-                    hudHeight: EarTrainingBattleStaffBandLayout.compactBattleHudHeight + cueBandHeight,
+                    hudHeight: EarTrainingBattleStaffBandLayout.compactBattleHudHeight
+                        + EarTrainingBattleStaffBandLayout.currentBattleHudTopInset()
+                        + cueBandHeight,
                     hasLabelBand: true,
                     keyboardHeight: Self.pianoHeight
                 )
@@ -501,7 +503,10 @@ struct DefenseGameView: View {
         let chordChipReserve: CGFloat = isPhoneGrand && cueBandHeight > 0 && hasHudChordChips ? 27 : 0
         return EarTrainingBattleStaffBandLayout.staffOverlayPlacement(
             sceneHeight: sceneHeight,
-            hudHeight: EarTrainingBattleStaffBandLayout.compactBattleHudHeight + chordChipReserve + cueBandHeight,
+            hudHeight: EarTrainingBattleStaffBandLayout.compactBattleHudHeight
+                + EarTrainingBattleStaffBandLayout.currentBattleHudTopInset()
+                + chordChipReserve
+                + cueBandHeight,
             hasLabelBand: isPhoneGrand ? false : hasChords,
             keyboardHeight: pianoHeight,
             heightRatio: isPhoneGrand ? phoneGrandStaffHeightRatio : EarTrainingBattleStaffBandLayout.defaultStaffHeightRatio

@@ -217,7 +217,7 @@ struct TrainingGameView<ResultContent: View>: View {
     private func staffOverlay(question: TrainingQuestion, size: CGSize) -> some View {
         let staffPlacement = EarTrainingBattleStaffBandLayout.staffOverlayPlacement(
             sceneHeight: size.height,
-            hudHeight: TrainingConstants.hudHeight,
+            hudHeight: TrainingConstants.hudHeight + EarTrainingBattleStaffBandLayout.currentBattleHudTopInset(),
             hasLabelBand: !question.promptLabel.isEmpty,
             keyboardHeight: Self.pianoHeight
         )
@@ -326,6 +326,7 @@ struct TrainingGameView<ResultContent: View>: View {
         }
         .padding(.horizontal, 18)
         .frame(height: TrainingConstants.hudHeight)
+        .padding(.top, EarTrainingBattleStaffBandLayout.currentBattleHudTopInset())
         .frame(maxWidth: .infinity)
         .background(Color(red: 0.01, green: 0.02, blue: 0.09).opacity(0.66))
     }

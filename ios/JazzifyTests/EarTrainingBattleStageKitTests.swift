@@ -85,4 +85,32 @@ final class EarTrainingBattleStageKitTests: XCTestCase {
         let staffBottom = placement.centerY + placement.height / 2
         XCTAssertLessThanOrEqual(staffBottom, sceneHeight - 88 + 0.5)
     }
+
+    func testBattleHudTopInsetReturnsZeroOnPhoneAndClearsSystemBarOnPad() {
+        XCTAssertEqual(
+            EarTrainingBattleStaffBandLayout.battleHudTopInset(isPad: false, windowSafeAreaTop: 0),
+            0,
+            accuracy: 0.001
+        )
+        XCTAssertEqual(
+            EarTrainingBattleStaffBandLayout.battleHudTopInset(isPad: false, windowSafeAreaTop: 47),
+            0,
+            accuracy: 0.001
+        )
+        XCTAssertEqual(
+            EarTrainingBattleStaffBandLayout.battleHudTopInset(isPad: true, windowSafeAreaTop: 0),
+            32,
+            accuracy: 0.001
+        )
+        XCTAssertEqual(
+            EarTrainingBattleStaffBandLayout.battleHudTopInset(isPad: true, windowSafeAreaTop: 24),
+            32,
+            accuracy: 0.001
+        )
+        XCTAssertEqual(
+            EarTrainingBattleStaffBandLayout.battleHudTopInset(isPad: true, windowSafeAreaTop: 32),
+            40,
+            accuracy: 0.001
+        )
+    }
 }

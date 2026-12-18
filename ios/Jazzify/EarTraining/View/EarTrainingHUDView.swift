@@ -23,6 +23,7 @@ struct EarTrainingHUDView: View {
 
     private let chordChipWidth: CGFloat = 76
     private let phraseSlotGap: CGFloat = 5
+    @State private var topInset: CGFloat = EarTrainingBattleStaffBandLayout.currentBattleHudTopInset()
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -57,6 +58,13 @@ struct EarTrainingHUDView: View {
                 rightControls
                     .padding(.top, 16)
                     .padding(.trailing, 14)
+            }
+        }
+        .padding(.top, topInset)
+        .onAppear {
+            let resolved = EarTrainingBattleStaffBandLayout.currentBattleHudTopInset()
+            if abs(resolved - topInset) > 0.5 {
+                topInset = resolved
             }
         }
         .background(
