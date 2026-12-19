@@ -1,0 +1,72 @@
+name: Calibrated stereo reference research
+on:
+  push:
+    branches: ['research/calibrated-stereo-reference-20261214']
+  workflow_dispatch:
+concurrency:
+  group: calibrated-stereo-research
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  offline-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        offset_ms: [500, 3500]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare pinned audio (CC BY 4.0)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/replay"
+          BASE=https://raw.githubusercontent.com/magcil/guitar_style_dataset/eb27d7b0bd7172e7ce31b5ec40ebd4700b7651d2/data/wav
+          curl --fail --location --retry 3 --max-time 120 "$BASE/legato/class_1_carvin_dc-modern_1_1.wav" -o "$RUNNER_TEMP/replay/legato.wav"
+          curl --fail --location --retry 3 --max-time 120 "$BASE/slide/class_7_carvin_dc-modern_1_1.wav" -o "$RUNNER_TEMP/replay/slide.wav"
+          curl --fail --location --retry 3 --max-time 120 "$BASE/vibrato/class_4_carvin_dc-modern_1_1.wav" -o "$RUNNER_TEMP/replay/vibrato.wav"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          ffmpeg -version | head -1
+          test "$(git hash-object 'public/Drums160Loop.mp3')" = 09fbff86dc1fcbad157c35221314b2039b7e3246
+          test "$(git hash-object 'public/Dm7-G7 Loop.mp3')" = 80762fbec49109b61af66ec708baab8ca69e30a5
+          test "$(git hash-object 'public/sozai/defense-call-response/defense-stage-1-1-cr-phrase-1-bpm120.mp3')" = a118546e73c56236b03e66289348347f27228ec7
+          test "$(git hash-object 'public/Survival_Phrases/1-5.mp3')" = d957ebd1ff89a18ec0dfb29496bcc0e31129ffa0
+          ffmpeg -nostdin -v error -i 'public/Drums160Loop.mp3' -t 6 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/drums.f32"
+          ffmpeg -nostdin -v error -i 'public/Dm7-G7 Loop.mp3' -t 6 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/dm7g7.f32"
+          ffmpeg -nostdin -v error -i 'public/sozai/defense-call-response/defense-stage-1-1-cr-phrase-1-bpm120.mp3' -t 6 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/defense.f32"
+          ffmpeg -nostdin -v error -i 'public/Survival_Phrases/1-5.mp3' -t 6 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/survival.f32"
+          curl -fsSL --retry 2 --max-time 90 'https://jazzify-cdn.com/fantasy-bgm/defense-nows-the-time-separate-bgm-v2.wav' -o "$RUNNER_TEMP/replay/current-defense.wav"
+          echo '53b448685a5864bb9bbe65d0cf62355395208cda6fc66b7ab9ccccfdbdeedeee  '"$RUNNER_TEMP/replay/current-defense.wav" | sha256sum -c -
+          ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/current-defense.wav" -t 6 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/current-defense.f32"
+          curl -fsSL --retry 2 --max-time 90 'https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/guitar_acoustic_002/048-100.mp3' -o "$RUNNER_TEMP/replay/nsynth-guitar.mp3"
+          curl -fsSL --retry 2 --max-time 90 'https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/flute_acoustic_003/048-100.mp3' -o "$RUNNER_TEMP/replay/nsynth-flute.mp3"
+          echo '17e0a8cab206911f4b5f357e46f9f9d4cd3b8c8e18afb8cc4282d15f4b8c0beb  '"$RUNNER_TEMP/replay/nsynth-guitar.mp3" | sha256sum -c -
+          echo 'd35a6642a70f05a1afc0b8ff1f6eb9c720d4aa5706f037b91ed363e53fd14e82  '"$RUNNER_TEMP/replay/nsynth-flute.mp3" | sha256sum -c -
+          ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/nsynth-guitar.mp3" -ar 48000 -ac 1 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/nsynth-guitar48.f32"
+          ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/nsynth-flute.mp3" -ar 48000 -ac 1 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/nsynth-flute48.f32"
+          curl -fsSL --retry 2 --max-time 90 'https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/brass_acoustic_002/048-100.mp3' -o "$RUNNER_TEMP/replay/nsynth-brass002.mp3"
+          curl -fsSL --retry 2 --max-time 90 'https://huggingface.co/datasets/vvolhejn/nsynth/resolve/main/nsynth-train/audio2/brass_acoustic_003/048-100.mp3' -o "$RUNNER_TEMP/replay/nsynth-brass003.mp3"
+          echo '85e960a95043ccf21083a7779eec0fa3bec665fe5239b3313d46d8631951db4f  '"$RUNNER_TEMP/replay/nsynth-brass002.mp3" | sha256sum -c -
+          echo '995c17f23eaa16294eb651d6635ec42870ed1ecfce04bd34fbb0f7a8a21f7746  '"$RUNNER_TEMP/replay/nsynth-brass003.mp3" | sha256sum -c -
+          ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/nsynth-brass002.mp3" -ar 48000 -ac 1 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/nsynth-brass002.f32"
+          ffmpeg -nostdin -v error -i "$RUNNER_TEMP/replay/nsynth-brass003.mp3" -ar 48000 -ac 1 -c:a pcm_f32le -f f32le "$RUNNER_TEMP/replay/nsynth-brass003.f32"
+      - name: Check phase projection controls
+        run: node scripts/calibrated-stereo-replay.mjs --self-test
+      - name: Replay real guitar and Jazzify assets
+        env:
+          REPLAY_DIR: ${{ runner.temp }}/replay
+          BACKING_OFFSET_MS: ${{ matrix.offset_ms }}
+        run: |
+          set -o pipefail
+          node scripts/calibrated-stereo-replay.mjs | tee calibrated-stereo.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calibrated-stereo-results-${{ matrix.offset_ms }}
+          path: calibrated-stereo.jsonl
+          if-no-files-found: warn
