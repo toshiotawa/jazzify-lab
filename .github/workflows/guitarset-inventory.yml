@@ -1,0 +1,42 @@
+name: Natural GuitarSet annotation inventory
+on:
+  push:
+    branches: ['research/guitarset-natural-repeats-20261214']
+concurrency:
+  group: guitarset-natural-repeats
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch CC BY 4.0 annotations and preselect before audio
+        run: |
+          export GUITARSET_DIR="$RUNNER_TEMP/guitarset"
+          export GUITARSET_ANNOTATIONS="$GUITARSET_DIR/annotations.zip"
+          export GUITARSET_PANEL_JSON="$GUITARSET_DIR/panel.json"
+          echo "GUITARSET_DIR=$GUITARSET_DIR" >> "$GITHUB_ENV"
+          echo "GUITARSET_ANNOTATIONS=$GUITARSET_ANNOTATIONS" >> "$GITHUB_ENV"
+          echo "GUITARSET_PANEL_JSON=$GUITARSET_PANEL_JSON" >> "$GITHUB_ENV"
+          mkdir -p "$GUITARSET_DIR"
+          curl -fsSL --retry 2 --max-time 180 'https://zenodo.org/records/3371780/files/annotation.zip?download=1' -o "$GUITARSET_ANNOTATIONS"
+          python3 scripts/guitarset-natural-repeat-inventory.py
+      - name: Fetch original public microphone recordings
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 2 --max-time 450 'https://zenodo.org/records/3371780/files/audio_mono-mic.zip?download=1' -o "$GUITARSET_DIR/audio_mono-mic.zip"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python3 scripts/guitarset-select-recordings.py
+      - name: Replay independent natural attacks through master model
+        run: node scripts/guitarset-natural-repeat-replay.mjs
+      - name: Fetch pinned current 160 BPM reference
+        run: |
+          curl -fsSL --retry 2 --max-time 90 'https://jazzify-cdn.com/fantasy-bgm/defense-nows-the-time-separate-bgm-v2.wav' -o "$GUITARSET_DIR/v2.wav"
+          echo '53b448685a5864bb9bbe65d0cf62355395208cda6fc66b7ab9ccccfdbdeedeee  '"$GUITARSET_DIR/v2.wav" | sha256sum -c -
+          ffmpeg -nostdin -v error -i "$GUITARSET_DIR/v2.wav" -t 3 -ar 48000 -ac 2 -c:a pcm_f32le -f f32le "$GUITARSET_DIR/v2-stereo.f32"
+      - name: Compare unchanged precision veto on actual guitar and current backing
+        run: node scripts/guitarset-natural-speaker-veto.mjs
