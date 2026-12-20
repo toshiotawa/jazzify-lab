@@ -51,7 +51,6 @@ struct SubscriptionView: View {
     @State private var selectedPlanID: String?
     @State private var didTrackPaywallView = false
     @State private var didTrackPaywallDismiss = false
-    @State private var showManageSubscriptions = false
 
     private var locale: AppLocale { appState.locale }
 
@@ -190,14 +189,6 @@ struct SubscriptionView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(locale == .ja ? "閉じる" : "Done") {
                         dismiss()
-                    }
-                }
-            }
-            .manageSubscriptionsSheet(isPresented: $showManageSubscriptions)
-            .onChange(of: showManageSubscriptions) { isPresented in
-                if !isPresented {
-                    Task {
-                        await appState.refreshBillingStatus()
                     }
                 }
             }
@@ -374,32 +365,6 @@ struct SubscriptionView: View {
             .cornerRadius(12)
 
             if isAppleManagedSubscription {
-                Button {
-                    showManageSubscriptions = true
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "arrow.triangle.2.circlepath")
-                        Text(isYearlySubscription
-                             ? (locale == .ja ? "月額プランへの変更・解約手続き" : "Switch to monthly or manage subscription")
-                             : (locale == .ja ? "プラン変更・解約手続き" : "Change plan or cancel"))
-                            .font(.subheadline.weight(.semibold))
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.caption.bold())
-                    }
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .padding(.horizontal, 14)
-                }
-                .buttonStyle(.plain)
-                .background(Color.white.opacity(0.1))
-                .cornerRadius(10)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10)
-                        .stroke(Color.white.opacity(0.24), lineWidth: 1)
-                )
-
                 Button {
                     Task {
                         let restored = await store.restorePurchases()

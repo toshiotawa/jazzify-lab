@@ -1,11 +1,8 @@
-import StoreKit
 import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject var appState: AppState
-    @ObservedObject private var store = StoreManager.shared
     @State private var showSubscription = false
-    @State private var showManageSubscriptions = false
     @State private var subscriptionEntry: SubscriptionEntry = .accountModal
     @State private var showDeleteConfirm = false
     @State private var isDeleting = false
@@ -77,15 +74,6 @@ struct SettingsView: View {
             .onChange(of: showSubscription) { isPresented in
                 if !isPresented {
                     Task {
-                        coachingEntitlement = await SupabaseService.shared.fetchCoachingEntitlement()
-                    }
-                }
-            }
-            .manageSubscriptionsSheet(isPresented: $showManageSubscriptions)
-            .onChange(of: showManageSubscriptions) { isPresented in
-                if !isPresented {
-                    Task {
-                        await appState.refreshBillingStatus()
                         coachingEntitlement = await SupabaseService.shared.fetchCoachingEntitlement()
                     }
                 }
@@ -304,20 +292,6 @@ struct SettingsView: View {
         .listRowBackground(Color(hex: "1e293b"))
     }
 
-    private var isAppleSubscriptionActive: Bool {
-        if let billing = appState.billingStatus,
-           billing.provider == .apple,
-           billing.entitlementState != .expired {
-            return true
-        }
-        return store.currentSubscription != nil
-    }
-
-    private var isYearlySubscription: Bool {
-        appState.billingStatus?.planCode == "core_yearly"
-            || store.currentSubscription?.productID == Config.iapYearlyProductID
-    }
-
     private var subscriptionSection: some View {
         Section {
             Button {
@@ -337,25 +311,6 @@ struct SettingsView: View {
                     }
                     Image(systemName: "chevron.right")
                         .foregroundStyle(.gray)
-                }
-            }
-
-            if isAppleSubscriptionActive {
-                Button {
-                    showManageSubscriptions = true
-                } label: {
-                    HStack {
-                        Label(
-                            isYearlySubscription
-                                ? (locale == .ja ? "月額プランへの変更・解約手続き" : "Switch to monthly or manage subscription")
-                                : (locale == .ja ? "プラン変更・解約手続き" : "Change plan or cancel"),
-                            systemImage: "arrow.triangle.2.circlepath"
-                        )
-                        .foregroundStyle(.white)
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .foregroundStyle(.gray)
-                    }
                 }
             }
         } header: {
