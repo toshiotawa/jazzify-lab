@@ -375,6 +375,12 @@ private struct CoachingReadOnlyPanel: View {
     let tab: CoachingHubTab
     let locale: AppLocale
     let onOpenInfo: () -> Void
+    @EnvironmentObject private var appState: AppState
+
+    /// 講師の記載は日本向けのみ（海外向けは AI 表記に揃える）。
+    private var coachingInJapan: Bool {
+        CoachingAccess.isJapanCoachingCopyRegion(profileCountry: appState.profile?.country)
+    }
     @State private var selectedID: String?
     @State private var previewSlide: CoachingFreePreviewSlideDTO?
     @State private var previewSlideId: UUID?
@@ -976,10 +982,15 @@ private struct CoachingReadOnlyPanel: View {
                 .frame(maxWidth: .infinity, alignment: student ? .trailing : .leading)
             }
             if !view.archive && !view.examples.isEmpty {
-                Text(t(
-                    "※架空の会話例です。実際は1日1回のAIコーチによる返信と、約2週間（ブロック切替）ごとの講師による方針・課題調整で進みます。",
-                    "Note: This is a fictional example. Coaching includes daily AI coach replies and instructor adjustments to your plan and assignments roughly every two weeks at each block transition."
-                ))
+                Text(coachingInJapan
+                    ? t(
+                        "※架空の会話例です。実際は1日1回のAIコーチによる返信と、約2週間（ブロック切替）ごとの講師による方針・課題調整で進みます。",
+                        "Note: This is a fictional example. Coaching includes daily AI coach replies and instructor adjustments to your plan and assignments roughly every two weeks at each block transition."
+                    )
+                    : t(
+                        "※架空の会話例です。実際は1日1回のAIコーチによる返信と、約2週間（ブロック切替）ごとのプラン・課題の自動調整で進みます。",
+                        "Note: This is a fictional example. Coaching includes daily AI coach replies and automated plan updates roughly every two weeks at each block transition."
+                    ))
                 .font(.caption)
                 .foregroundStyle(Color(hex: "cbd5e1"))
                 .padding(12)

@@ -17,6 +17,12 @@ import {
   resolveCoachingTaskTargetRank,
 } from '@/utils/coachingTaskLaunch';
 import CoachingMessagesPanel from './CoachingMessagesPanel';
+import { useAuthStore } from '@/stores/authStore';
+import { useGeoStore } from '@/stores/geoStore';
+import {
+  readCoachingCopyHostname,
+  resolveCoachingCopyInJapan,
+} from '@/utils/coachingRegionCopy';
 
 interface Props {
   view: CoachingReadOnly;
@@ -32,6 +38,15 @@ const formatDayCount = (dayNumber: number, totalDays?: number): string =>
   totalDays && totalDays > 0 ? `Day ${dayNumber} / ${totalDays}` : `Day ${dayNumber}`;
 
 const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) => {
+  // 既存テストのストア mock はセレクタ無し呼び出しのため、セレクタを使わない。
+  const profileCountry = useAuthStore().profile?.country;
+  const geoCountry = useGeoStore().country;
+  // 講師による調整の記載は日本向けのみ。海外向けは LP と同様に AI 表記に揃える。
+  const coachingInJapan = resolveCoachingCopyInJapan(
+    profileCountry,
+    geoCountry,
+    readCoachingCopyHostname(),
+  );
   const [selectedId, setSelectedId] = useState(view.days[0]?.id);
   const [previewActive, setPreviewActive] = useState(false);
   const [previewLoading, setPreviewLoading] = useState(false);
@@ -589,10 +604,15 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                   </div>
                 ))}
                 <div className="mt-4 rounded-xl border border-slate-600/80 bg-slate-800/70 px-4 py-3 text-xs text-slate-300 leading-relaxed">
-                  {t(
-                    '※架空の会話例です。実際は1日1回のAIコーチによる返信と、約2週間（ブロック切替）ごとの講師による方針・課題調整で進みます。',
-                    '* Fictional example conversation. In practice, you receive daily AI coach replies plus instructor plan adjustments roughly every two weeks (at each block transition).',
-                  )}
+                  {coachingInJapan
+                    ? t(
+                        '※架空の会話例です。実際は1日1回のAIコーチによる返信と、約2週間（ブロック切替）ごとの講師による方針・課題調整で進みます。',
+                        '* Fictional example conversation. In practice, you receive daily AI coach replies plus instructor plan adjustments roughly every two weeks (at each block transition).',
+                      )
+                    : t(
+                        '※架空の会話例です。実際は1日1回のAIコーチによる返信と、約2週間（ブロック切替）ごとのプラン・課題の自動調整で進みます。',
+                        '* Fictional example conversation. In practice, you receive daily AI coach replies and automated plan updates roughly every two weeks (at each block transition).',
+                      )}
                 </div>
               </>
             ))}

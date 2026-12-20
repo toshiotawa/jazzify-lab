@@ -11,6 +11,12 @@ final class CoachingAccessTests: XCTestCase {
         XCTAssertFalse(CoachingAccess.isJapanCountry("US"))
     }
 
+    func testJapanCoachingCopyRegionUsesProfileCountry() {
+        XCTAssertTrue(CoachingAccess.isJapanCoachingCopyRegion(profileCountry: "JP"))
+        XCTAssertTrue(CoachingAccess.isJapanCoachingCopyRegion(profileCountry: " jpn "))
+        XCTAssertFalse(CoachingAccess.isJapanCoachingCopyRegion(profileCountry: "US"))
+    }
+
     func testViewingRules() {
         XCTAssertTrue(CoachingAccess.canViewCoachingCourses(
             isAdmin: false, country: "JP", rank: .premium, entitlementState: "active"

@@ -7,6 +7,16 @@ enum CoachingAccess {
         "cancelled_but_active_until_end",
     ]
 
+    /// コーチング文言で「講師 / instructor」を出してよい地域（日本）かどうか。
+    /// Web の resolveCoachingCopyInJapan と同じく、プロフィールの国を優先し、未設定なら端末の地域で判定する。
+    static func isJapanCoachingCopyRegion(profileCountry: String?) -> Bool {
+        let trimmed = profileCountry?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !trimmed.isEmpty {
+            return isJapanCountry(trimmed)
+        }
+        return isJapanCountry(SignupMetadata.resolveSignupCountry())
+    }
+
     static func isJapanCountry(_ country: String?) -> Bool {
         let normalized = country?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() ?? ""
         return normalized == "JP" || normalized == "JPN" || normalized == "JAPAN"

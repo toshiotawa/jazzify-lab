@@ -54,6 +54,11 @@ struct SubscriptionView: View {
 
     private var locale: AppLocale { appState.locale }
 
+    /// 講師の記載は日本向けのみ（海外向けは AI 表記に揃える）。
+    private var coachingInJapan: Bool {
+        CoachingAccess.isJapanCoachingCopyRegion(profileCountry: appState.profile?.country)
+    }
+
     private static let paywallAccent = Color(hex: "2dd4bf")
 
     private var hasAnyActivePlan: Bool {
@@ -297,7 +302,9 @@ struct SubscriptionView: View {
         )
         featureRow(
             icon: "message.fill",
-            text: locale == .ja ? "AI・講師メッセージ相談" : "AI & instructor messaging"
+            text: coachingInJapan
+                ? (locale == .ja ? "AI・講師メッセージ相談" : "AI & instructor messaging")
+                : (locale == .ja ? "AIメッセージ相談" : "AI practice messaging")
         )
         featureRow(
             icon: "book.pages.fill",
@@ -1043,9 +1050,13 @@ struct SubscriptionView: View {
                 }
 
                 Text(isCoaching
-                     ? (locale == .ja
-                        ? "プレミアム全機能 ＋ 個別練習プラン ＋ AI・講師メッセージ相談 ＋ コーチング全スライド教材"
-                        : "All Premium features + personalized practice plan + AI & instructor messaging + all coaching slide lessons")
+                     ? (coachingInJapan
+                        ? (locale == .ja
+                           ? "プレミアム全機能 ＋ 個別練習プラン ＋ AI・講師メッセージ相談 ＋ コーチング全スライド教材"
+                           : "All Premium features + personalized practice plan + AI & instructor messaging + all coaching slide lessons")
+                        : (locale == .ja
+                           ? "プレミアム全機能 ＋ 個別練習プラン ＋ AIメッセージ相談 ＋ コーチング全スライド教材"
+                           : "All Premium features + personalized practice plan + AI practice messaging + all coaching slide lessons"))
                      : (locale == .ja
                         ? "第2ブロック以降・クエスト・トレーニング解放"
                         : "Unlocks Block 2+, Quests, and Training"))

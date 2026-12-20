@@ -9,6 +9,7 @@ const io = vi.hoisted(() => ({
   state: 'none',
   failed: false,
   audience: 'subscribers',
+  country: 'JP' as string | null,
   onboarding: vi.fn(),
   load: vi.fn(),
   loadPreview: vi.fn(),
@@ -17,7 +18,7 @@ const io = vi.hoisted(() => ({
 vi.mock('@/hooks/useAppRouteOpen', () => ({ useAppRouteOpen: () => true }));
 vi.mock('@/stores/authStore', () => ({
   useAuthStore: () => ({
-    profile: { id: 'me', rank: io.rank, country: 'JP', preferred_locale: 'ja', timezone: 'Asia/Tokyo' },
+    profile: { id: 'me', rank: io.rank, country: io.country, preferred_locale: 'ja', timezone: 'Asia/Tokyo' },
   }),
 }));
 vi.mock('@/stores/geoStore', () => ({ useGeoStore: () => 'JP' }));
@@ -123,6 +124,7 @@ beforeEach(() => {
   io.state = 'none';
   io.failed = false;
   io.audience = 'subscribers';
+  io.country = 'JP';
   io.load.mockResolvedValue(view);
   io.loadPreview.mockResolvedValue(previewSlidePayload);
   window.HTMLElement.prototype.scrollIntoView = vi.fn();
@@ -342,4 +344,17 @@ test('archive failure cannot fall back to an example or start onboarding', async
   expect(await screen.findByText('再試行')).toBeVisible();
   expect(screen.queryByText(/コーチング体験版/)).toBeNull();
   expect(io.onboarding).not.toHaveBeenCalled();
+});
+
+test('read-only example note mentions the instructor for Japan but not for overseas users', async () => {
+  openHub();
+  fireEvent.click(await screen.findByText('メッセージ'));
+  expect(await screen.findByText(/約2週間（ブロック切替）ごとの講師による方針・課題調整/)).toBeVisible();
+  cleanup();
+
+  io.country = 'US';
+  openHub();
+  fireEvent.click(await screen.findByText('メッセージ'));
+  expect(await screen.findByText(/約2週間（ブロック切替）ごとのプラン・課題の自動調整/)).toBeVisible();
+  expect(screen.queryByText(/講師/)).toBeNull();
 });

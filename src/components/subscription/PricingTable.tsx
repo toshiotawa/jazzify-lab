@@ -3,6 +3,10 @@ import { FaCheck } from 'react-icons/fa';
 
 import { useAuthStore } from '@/stores/authStore';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import {
+  readCoachingCopyHostname,
+  resolveCoachingCopyInJapan,
+} from '@/utils/coachingRegionCopy';
 import { useGeoStore } from '@/stores/geoStore';
 import { isIOSWebView } from '@/utils/iosbridge';
 import PaymentIssueBanner from '@/components/ui/PaymentIssueBanner';
@@ -132,22 +136,29 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
     [isEnglishCopy],
   );
 
+  // 講師とのメッセージ相談は日本向けのみ。海外向けは LP と同様に AI 表記に揃える。
+  const coachingInJapan = resolveCoachingCopyInJapan(
+    profile?.country,
+    geoCountry,
+    readCoachingCopyHostname(),
+  );
+
   const bundleFeatures = useMemo(
     () =>
       isEnglishCopy
         ? [
             'Everything in Premium',
             'Personalized practice plan',
-            'AI & instructor messaging',
+            coachingInJapan ? 'AI & instructor messaging' : 'AI practice messaging',
             'All coaching slide lessons',
           ]
         : [
             'プレミアムの全機能',
             '自分専用の練習プラン作成',
-            'AI・講師とのメッセージ相談',
+            coachingInJapan ? 'AI・講師とのメッセージ相談' : 'AIとのメッセージ相談',
             'コーチング全スライド教材',
           ],
-    [isEnglishCopy],
+    [isEnglishCopy, coachingInJapan],
   );
 
   if (isIOS) {
