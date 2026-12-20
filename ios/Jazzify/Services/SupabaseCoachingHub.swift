@@ -418,13 +418,29 @@ extension SupabaseService {
             }
         }
 
-        let courses: [CoachingSlideCourseRow] = try await client
-            .from("coaching_slide_courses")
-            .select("id, slug, title, title_en, description, description_en, order_index, audience")
-            .eq("is_published", value: true)
-            .order("order_index", ascending: true)
-            .execute()
-            .value
+        let courses: [CoachingSlideCourseRow]
+        do {
+            courses = try await client
+                .from("coaching_slide_courses")
+                .select("id, slug, title, title_en, description, description_en, category, category_en, order_index, audience")
+                .eq("is_published", value: true)
+                .order("order_index", ascending: true)
+                .execute()
+                .value
+        } catch {
+            let desc = String(describing: error)
+            if desc.contains("category") || desc.contains("42703") {
+                courses = try await client
+                    .from("coaching_slide_courses")
+                    .select("id, slug, title, title_en, description, description_en, order_index, audience")
+                    .eq("is_published", value: true)
+                    .order("order_index", ascending: true)
+                    .execute()
+                    .value
+            } else {
+                throw error
+            }
+        }
 
         let slideRows: [SlideRow] = try await client
             .from("coaching_slides")

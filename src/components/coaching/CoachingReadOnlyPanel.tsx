@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FaCheckCircle, FaGamepad, FaLock, FaTimes } from 'react-icons/fa';
 import {
@@ -8,6 +8,7 @@ import {
   type CoachingReadOnlyLesson,
 } from '@/platform/coachingReadOnly';
 import { LinkedText } from '@/components/ui/LinkedText';
+import { groupCoachingCourses } from '@/utils/coachingCourseGroups';
 import { resolveCoachingSlideImageCopy } from '@/utils/coachingSlideImage';
 import {
   coachingTargetRankBadgeText,
@@ -40,6 +41,14 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
   const previewRequestSeqRef = useRef(0);
 
   const day = view.days.find((item) => item.id === selectedId) ?? view.days[0];
+  const groupedCourses = useMemo(
+    () =>
+      groupCoachingCourses(view.courses, (course) => ({
+        title: course.title,
+        category: course.category ?? '',
+      })),
+    [view.courses],
+  );
   const t = (ja: string, en: string): string => (english ? en : ja);
   const localized = (ja: string, en: string | null | undefined): string =>
     english && en && en.trim().length > 0 ? en : ja;
@@ -450,54 +459,104 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                 {!view.courses.length ? (
                   <p>{t('公開中のコースはありません。', 'No courses available.')}</p>
                 ) : null}
-                {view.courses.map((course) => (
-                  <details key={course.id} className="rounded-xl bg-slate-800 px-4">
-                    <summary className="cursor-pointer py-4 font-bold">
-                      {course.title} ({course.lessons.length})
-                    </summary>
-                    {course.lessons.map((lesson, i) => {
-                      const canOpenFreePreview = lesson.free_preview && lesson.id.length > 0;
-                      if (canOpenFreePreview) {
-                        return (
-                          <button
-                            key={lesson.id || i}
-                            type="button"
-                            onClick={() => void handleOpenFreePreview(lesson)}
-                            className="w-full flex items-center justify-between gap-3 border-t border-slate-700 py-3 text-left text-white hover:text-emerald-200 transition-colors"
-                          >
-                            <span className="flex items-center gap-2.5 min-w-0">
-                              <span className="shrink-0 rounded-full border border-emerald-400/50 bg-emerald-500/20 px-2 py-0.5 text-[11px] font-bold text-emerald-200">
-                                {t('無料公開', 'Free preview')}
-                              </span>
-                              <span className="truncate font-semibold">{lesson.title}</span>
-                            </span>
-                            <span className="shrink-0 text-xs text-emerald-300">→</span>
-                          </button>
-                        );
-                      }
-                      return (
-                        <div
-                          key={lesson.id || i}
-                          className="flex items-center justify-between gap-3 border-t border-slate-700 py-3 text-slate-300"
-                        >
-                          <span className="flex items-center gap-3 min-w-0">
-                            <FaLock
-                              className="shrink-0 text-gray-400"
-                              title={t('ロック中', 'Locked')}
-                            />
-                            <span className="truncate">{lesson.title}</span>
-                          </span>
-                          {view.archive && (lesson.cleared || lesson.unlocked) ? (
-                            <span className="shrink-0 rounded-full border border-violet-400/40 bg-violet-500/15 px-2 py-0.5 text-[11px] font-semibold text-violet-200">
-                              {lesson.cleared
-                                ? t('クリア履歴あり', 'Cleared')
-                                : t('解放履歴あり', 'Unlocked previously')}
-                            </span>
-                          ) : null}
+                {groupedCourses.map((group) => (
+                  <section key={group.key} className="space-y-2.5">
+                    {group.category ? (
+                      <header className="flex items-center justify-between gap-2 px-0.5 pt-1">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span
+                            className="h-4 w-1 rounded-full bg-emerald-400 shrink-0"
+                            aria-hidden
+                          />
+                          <h2 className="text-sm font-bold text-slate-100 truncate">
+                            {group.category}
+                          </h2>
                         </div>
-                      );
-                    })}
-                  </details>
+                        <span className="shrink-0 text-xs font-medium text-slate-400 tabular-nums">
+                          {english
+                            ? `${group.items.length} ${group.items.length === 1 ? 'course' : 'courses'}`
+                            : `${group.items.length}コース`}
+                        </span>
+                      </header>
+                    ) : null}
+
+                    <div className="space-y-2">
+                      {group.items.map(({ item: course, display }) => {
+                        const hasFreePreview = course.lessons.some(
+                          (lesson) => lesson.free_preview && lesson.id.length > 0,
+                        );
+                        return (
+                          <details
+                            key={course.id}
+                            className="rounded-xl border border-slate-700/80 bg-slate-800/90 px-4"
+                          >
+                            <summary className="cursor-pointer py-3.5 font-bold list-none flex items-center justify-between gap-2.5">
+                              <span className="flex items-center gap-2.5 min-w-0">
+                                {display.number ? (
+                                  <span className="inline-flex h-6 min-w-6 px-1.5 items-center justify-center rounded-md border border-slate-600 bg-slate-900/90 text-xs font-extrabold text-slate-200 tabular-nums shrink-0">
+                                    {display.number}
+                                  </span>
+                                ) : null}
+                                <span className="truncate text-white">{display.shortTitle}</span>
+                              </span>
+                              <span className="flex items-center gap-2 shrink-0">
+                                {hasFreePreview ? (
+                                  <span className="rounded-full border border-emerald-400/50 bg-emerald-500/20 px-2 py-0.5 text-[11px] font-bold text-emerald-200">
+                                    {t('無料公開あり', 'Free preview')}
+                                  </span>
+                                ) : null}
+                                <span className="text-xs font-medium text-slate-400 tabular-nums">
+                                  ({course.lessons.length})
+                                </span>
+                              </span>
+                            </summary>
+                            {course.lessons.map((lesson, i) => {
+                              const canOpenFreePreview = lesson.free_preview && lesson.id.length > 0;
+                              if (canOpenFreePreview) {
+                                return (
+                                  <button
+                                    key={lesson.id || i}
+                                    type="button"
+                                    onClick={() => void handleOpenFreePreview(lesson)}
+                                    className="w-full flex items-center justify-between gap-3 border-t border-slate-700 py-3 text-left text-white hover:text-emerald-200 transition-colors"
+                                  >
+                                    <span className="flex items-center gap-2.5 min-w-0">
+                                      <span className="shrink-0 rounded-full border border-emerald-400/50 bg-emerald-500/20 px-2 py-0.5 text-[11px] font-bold text-emerald-200">
+                                        {t('無料公開', 'Free preview')}
+                                      </span>
+                                      <span className="truncate font-semibold">{lesson.title}</span>
+                                    </span>
+                                    <span className="shrink-0 text-xs text-emerald-300">→</span>
+                                  </button>
+                                );
+                              }
+                              return (
+                                <div
+                                  key={lesson.id || i}
+                                  className="flex items-center justify-between gap-3 border-t border-slate-700 py-3 text-slate-300"
+                                >
+                                  <span className="flex items-center gap-3 min-w-0">
+                                    <FaLock
+                                      className="shrink-0 text-gray-400"
+                                      title={t('ロック中', 'Locked')}
+                                    />
+                                    <span className="truncate">{lesson.title}</span>
+                                  </span>
+                                  {view.archive && (lesson.cleared || lesson.unlocked) ? (
+                                    <span className="shrink-0 rounded-full border border-violet-400/40 bg-violet-500/15 px-2 py-0.5 text-[11px] font-semibold text-violet-200">
+                                      {lesson.cleared
+                                        ? t('クリア履歴あり', 'Cleared')
+                                        : t('解放履歴あり', 'Unlocked previously')}
+                                    </span>
+                                  ) : null}
+                                </div>
+                              );
+                            })}
+                          </details>
+                        );
+                      })}
+                    </div>
+                  </section>
                 ))}
               </>
             ))}

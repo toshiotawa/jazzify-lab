@@ -161,6 +161,8 @@ interface CoachingSlideCourse {
   title_en: string;
   description: string;
   description_en: string;
+  category?: string;
+  category_en?: string;
   order_index: number;
   audience: CoachingSlideAudience | null;
   is_published: boolean;
@@ -960,30 +962,63 @@ export const updateCoachingSlideCourseAudience = async (
   }
 };
 
+const isMissingCategoryColumn = (
+  error: { code?: string | null; message?: string | null } | null | undefined,
+): boolean =>
+  !!error &&
+  typeof error.message === 'string' &&
+  error.message.includes('category') &&
+  !error.message.includes('audience');
+
 const fetchCoachingSlideCourseRows = async (): Promise<{
   rows: CoachingSlideCourse[];
   errorMessage: string | null;
 }> => {
   const supabase = getSupabaseClient();
-  const withAudience = await supabase
+  const withCategoryAndAudience = await supabase
     .from('coaching_slide_courses')
     .select(
-      'id, slug, title, title_en, description, description_en, order_index, audience, is_published',
+      'id, slug, title, title_en, description, description_en, category, category_en, order_index, audience, is_published',
     )
     .eq('is_published', true)
     .order('order_index', { ascending: true });
-  if (!withAudience.error) {
+  if (!withCategoryAndAudience.error) {
     return {
-      rows: (withAudience.data ?? []).map((course) => ({
+      rows: (withCategoryAndAudience.data ?? []).map((course) => ({
         ...course,
+        category: typeof course.category === 'string' ? course.category : '',
+        category_en: typeof course.category_en === 'string' ? course.category_en : '',
         audience: isSlideCatalogAudience(course.audience) ? course.audience : null,
         is_published: course.is_published === true,
       })),
       errorMessage: null,
     };
   }
-  if (!isMissingSlideAudienceColumn(withAudience.error)) {
-    return { rows: [], errorMessage: withAudience.error.message };
+  if (isMissingCategoryColumn(withCategoryAndAudience.error)) {
+    const withoutCategory = await supabase
+      .from('coaching_slide_courses')
+      .select(
+        'id, slug, title, title_en, description, description_en, order_index, audience, is_published',
+      )
+      .eq('is_published', true)
+      .order('order_index', { ascending: true });
+    if (!withoutCategory.error) {
+      return {
+        rows: (withoutCategory.data ?? []).map((course) => ({
+          ...course,
+          category: '',
+          category_en: '',
+          audience: isSlideCatalogAudience(course.audience) ? course.audience : null,
+          is_published: course.is_published === true,
+        })),
+        errorMessage: null,
+      };
+    }
+    if (!isMissingSlideAudienceColumn(withoutCategory.error)) {
+      return { rows: [], errorMessage: withoutCategory.error.message };
+    }
+  } else if (!isMissingSlideAudienceColumn(withCategoryAndAudience.error)) {
+    return { rows: [], errorMessage: withCategoryAndAudience.error.message };
   }
   const legacy = await supabase
     .from('coaching_slide_courses')
@@ -994,7 +1029,13 @@ const fetchCoachingSlideCourseRows = async (): Promise<{
     return { rows: [], errorMessage: legacy.error.message };
   }
   return {
-    rows: (legacy.data ?? []).map((course) => ({ ...course, audience: null, is_published: true })),
+    rows: (legacy.data ?? []).map((course) => ({
+      ...course,
+      category: '',
+      category_en: '',
+      audience: null,
+      is_published: true,
+    })),
     errorMessage: null,
   };
 };

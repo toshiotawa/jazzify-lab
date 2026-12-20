@@ -50,6 +50,10 @@ import {
   type CoachingSlideEmbeddedGameTaskBlock,
 } from '@/utils/coachingTaskLaunch';
 import { resolveCoachingSlideImageCopy } from '@/utils/coachingSlideImage';
+import {
+  groupCoachingCourses,
+  resolveCoachingCourseDisplay,
+} from '@/utils/coachingCourseGroups';
 import { LinkedText } from '@/components/ui/LinkedText';
 import { cn } from '@/utils/cn';
 
@@ -353,6 +357,33 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
     () => catalog.find((entry) => entry.course.id === selectedCourseId) ?? null,
     [catalog, selectedCourseId],
   );
+
+  const groupedCatalog = useMemo(
+    () =>
+      groupCoachingCourses(catalog, (entry) => ({
+        title: isEnglishCopy
+          ? entry.course.title_en || entry.course.title
+          : entry.course.title,
+        category: isEnglishCopy
+          ? entry.course.category_en || entry.course.category || ''
+          : entry.course.category || '',
+      })),
+    [catalog, isEnglishCopy],
+  );
+
+  const selectedCourseDisplay = useMemo(() => {
+    if (!selectedCourseEntry) {
+      return null;
+    }
+    return resolveCoachingCourseDisplay({
+      title: isEnglishCopy
+        ? selectedCourseEntry.course.title_en || selectedCourseEntry.course.title
+        : selectedCourseEntry.course.title,
+      category: isEnglishCopy
+        ? selectedCourseEntry.course.category_en || selectedCourseEntry.course.category || ''
+        : selectedCourseEntry.course.category || '',
+    });
+  }, [selectedCourseEntry, isEnglishCopy]);
 
   const activeSlideSummary = useMemo(
     () =>
@@ -790,10 +821,11 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                       : 'text-gray-300 hover:text-white hover:bg-slate-700/70',
                   )}
                 >
-                  {localized(
-                    selectedCourseEntry.course.title,
-                    selectedCourseEntry.course.title_en,
-                  )}
+                  {selectedCourseDisplay?.compactTitle ??
+                    localized(
+                      selectedCourseEntry.course.title,
+                      selectedCourseEntry.course.title_en,
+                    )}
                 </button>
               </li>
             </>
@@ -836,9 +868,9 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
 
       {/* 階層1: コース一覧 */}
       {view === 'courses' && !catalogError ? (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-6">
           {isAdmin ? (
-            <div className="sm:col-span-2 flex flex-wrap items-center gap-2 text-xs text-gray-300">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-gray-300">
               {globalAudience !== null ? (
               <span className="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-600">
                 {resolveCatalogEffectiveAudience({
@@ -859,96 +891,174 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
               {audienceError ? <span className="text-rose-300">{audienceError}</span> : null}
             </div>
           ) : null}
-          {catalog.map((entry) => {
-            const totalCount = entry.slides.length;
-            const fullClearedCount = entry.slides.filter(
-              (slide) => slide.is_cleared && slide.completion_status !== 'partial',
-            ).length;
-            const partialClearedCount = entry.slides.filter(
-              (slide) => slide.is_cleared && slide.completion_status === 'partial',
-            ).length;
-            const clearedCount = fullClearedCount + partialClearedCount;
-            const accessibleCount = entry.slides.filter(
-              (slide) => getSlideStatus(slide, entry) !== 'locked',
-            ).length;
+
+          {groupedCatalog.map((group) => {
+            const groupTotalSlides = group.items.reduce(
+              (sum, { item }) => sum + item.slides.length,
+              0,
+            );
+            const groupClearedSlides = group.items.reduce(
+              (sum, { item }) =>
+                sum + item.slides.filter((slide) => slide.is_cleared).length,
+              0,
+            );
             return (
-              <div
-                key={entry.course.id}
-                className="rounded-xl border border-slate-700 bg-slate-800/80 hover:border-emerald-400/70 hover:bg-slate-800 transition-colors"
-              >
-              <button
-                type="button"
-                onClick={() => openCourse(entry.course.id)}
-                className="w-full text-left p-4 space-y-2"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-base font-bold text-white">
-                    {localized(entry.course.title, entry.course.title_en)}
-                  </h3>
-                  <FaChevronRight className="text-xs text-gray-400 shrink-0 mt-1" aria-hidden />
-                </div>
-                {(entry.course.description || entry.course.description_en) ? (
-                  <p className="text-xs text-gray-300 line-clamp-2 whitespace-pre-line">
-                    {localized(entry.course.description, entry.course.description_en)}
-                  </p>
-                ) : null}
-                <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 font-semibold">
-                    {isEnglishCopy
-                      ? `Cleared ${clearedCount} / ${totalCount}`
-                      : `クリア ${clearedCount} / ${totalCount}`}
-                  </span>
-                  {partialClearedCount > 0 ? (
-                    <span className="px-2 py-0.5 rounded-full bg-amber-950/60 border border-amber-500/40 text-amber-200 font-semibold">
+              <section key={group.key} className="space-y-2.5">
+                {group.category ? (
+                  <header className="flex items-center justify-between gap-3 px-0.5">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className="h-4 w-1 rounded-full bg-emerald-400 shrink-0"
+                        aria-hidden
+                      />
+                      <h2 className="text-sm sm:text-base font-bold text-slate-100 truncate">
+                        {group.category}
+                      </h2>
+                    </div>
+                    <span className="shrink-0 text-xs font-medium text-slate-400 tabular-nums">
                       {isEnglishCopy
-                        ? `△ ${partialClearedCount}`
-                        : `一部クリア △${partialClearedCount}`}
+                        ? `${group.items.length} ${group.items.length === 1 ? 'course' : 'courses'} · ${groupClearedSlides}/${groupTotalSlides}`
+                        : `${group.items.length}コース · ${groupClearedSlides}/${groupTotalSlides}`}
                     </span>
-                  ) : null}
-                  <span className="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-600 text-gray-300">
-                    {accessibleCount > 0
-                      ? (isEnglishCopy ? `Available ${accessibleCount} / ${totalCount}` : `閲覧可能 ${accessibleCount} / ${totalCount}`)
-                      : (isEnglishCopy ? 'Locked' : '未解放')}
-                  </span>
+                  </header>
+                ) : null}
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {group.items.map(({ item: entry, display }) => {
+                    const totalCount = entry.slides.length;
+                    const fullClearedCount = entry.slides.filter(
+                      (slide) => slide.is_cleared && slide.completion_status !== 'partial',
+                    ).length;
+                    const partialClearedCount = entry.slides.filter(
+                      (slide) => slide.is_cleared && slide.completion_status === 'partial',
+                    ).length;
+                    const clearedCount = fullClearedCount + partialClearedCount;
+                    const accessibleCount = entry.slides.filter(
+                      (slide) => getSlideStatus(slide, entry) !== 'locked',
+                    ).length;
+                    const progressPercent =
+                      totalCount > 0 ? Math.round((clearedCount / totalCount) * 100) : 0;
+                    const isCourseCompleted = totalCount > 0 && clearedCount >= totalCount;
+
+                    return (
+                      <div
+                        key={entry.course.id}
+                        className={cn(
+                          'rounded-xl border bg-slate-800/80 transition-colors flex flex-col',
+                          isCourseCompleted
+                            ? 'border-emerald-500/45 hover:border-emerald-400/80'
+                            : 'border-slate-700 hover:border-emerald-400/70 hover:bg-slate-800',
+                        )}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => openCourse(entry.course.id)}
+                          className="w-full flex-1 text-left p-4 flex flex-col justify-between gap-3"
+                        >
+                          <div className="space-y-2">
+                            <div className="flex items-start justify-between gap-2.5">
+                              <div className="flex items-start gap-2.5 min-w-0">
+                                {display.number ? (
+                                  <span
+                                    className={cn(
+                                      'mt-0.5 inline-flex h-6 min-w-6 px-1.5 items-center justify-center rounded-md text-xs font-extrabold tabular-nums shrink-0 border',
+                                      isCourseCompleted
+                                        ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
+                                        : 'bg-slate-900/90 border-slate-600 text-slate-200',
+                                    )}
+                                  >
+                                    {display.number}
+                                  </span>
+                                ) : null}
+                                <h3 className="text-base font-bold text-white leading-snug">
+                                  {display.shortTitle}
+                                </h3>
+                              </div>
+                              <FaChevronRight
+                                className="text-xs text-gray-400 shrink-0 mt-1.5"
+                                aria-hidden
+                              />
+                            </div>
+                            {(entry.course.description || entry.course.description_en) ? (
+                              <p className="text-xs text-gray-300/90 line-clamp-2 whitespace-pre-line leading-relaxed">
+                                {localized(entry.course.description, entry.course.description_en)}
+                              </p>
+                            ) : null}
+                          </div>
+
+                          <div className="space-y-2">
+                            {totalCount > 0 ? (
+                              <div className="h-1.5 w-full rounded-full bg-slate-900/90 overflow-hidden">
+                                <div
+                                  className="h-full rounded-full bg-emerald-400/85 transition-[width]"
+                                  style={{ width: `${progressPercent}%` }}
+                                />
+                              </div>
+                            ) : null}
+                            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 font-semibold tabular-nums">
+                                {isEnglishCopy
+                                  ? `Cleared ${clearedCount} / ${totalCount}`
+                                  : `クリア ${clearedCount} / ${totalCount}`}
+                              </span>
+                              {partialClearedCount > 0 ? (
+                                <span className="px-2 py-0.5 rounded-full bg-amber-950/60 border border-amber-500/40 text-amber-200 font-semibold tabular-nums">
+                                  {isEnglishCopy
+                                    ? `△ ${partialClearedCount}`
+                                    : `一部クリア △${partialClearedCount}`}
+                                </span>
+                              ) : null}
+                              <span className="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-600 text-gray-300 tabular-nums">
+                                {accessibleCount > 0
+                                  ? (isEnglishCopy
+                                      ? `Available ${accessibleCount} / ${totalCount}`
+                                      : `閲覧可能 ${accessibleCount} / ${totalCount}`)
+                                  : (isEnglishCopy ? 'Locked' : '未解放')}
+                              </span>
+                            </div>
+                          </div>
+                        </button>
+                        {isAdmin ? (
+                          <div className="flex flex-wrap items-center gap-2 border-t border-slate-700 px-4 py-2 text-xs text-gray-300">
+                            <select
+                              value={entry.course.audience ?? ''}
+                              disabled={audienceBusyCourseIds.has(entry.course.id)}
+                              onChange={(event) => {
+                                void handleCourseAudienceChange(entry.course.id, event.target.value);
+                              }}
+                              aria-label={isEnglishCopy ? 'Course audience' : 'コース公開範囲'}
+                              className="rounded-md border border-slate-600 bg-slate-900 px-2 py-1 text-gray-100"
+                            >
+                              <option value="">{isEnglishCopy ? 'Inherit' : '継承'}</option>
+                              <option value="admins_only">{isEnglishCopy ? 'Admins only' : '管理者のみ'}</option>
+                              <option value="subscribers">{isEnglishCopy ? 'Members' : '会員に公開'}</option>
+                            </select>
+                            {globalAudience !== null ? (
+                              <span className="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-600">
+                                {resolveCourseEffectiveAudience({
+                                  courseAudience: entry.course.audience,
+                                  globalAudience,
+                                }) === 'subscribers'
+                                  ? isEnglishCopy
+                                    ? 'Effective: members'
+                                    : '実効: 会員に公開'
+                                  : isEnglishCopy
+                                    ? 'Effective: admins only'
+                                    : '実効: 管理者のみ'}
+                              </span>
+                            ) : null}
+                            {entry.course.slug === 'onboarding-questionnaire' ? (
+                              <span className="text-amber-200">
+                                {isEnglishCopy ? 'Onboarding exception' : 'オンボーディング特例'}
+                              </span>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
                 </div>
-              </button>
-              {isAdmin ? (
-                <div className="flex flex-wrap items-center gap-2 border-t border-slate-700 px-4 py-2 text-xs text-gray-300">
-                  <select
-                    value={entry.course.audience ?? ''}
-                    disabled={audienceBusyCourseIds.has(entry.course.id)}
-                    onChange={(event) => {
-                      void handleCourseAudienceChange(entry.course.id, event.target.value);
-                    }}
-                    aria-label={isEnglishCopy ? 'Course audience' : 'コース公開範囲'}
-                    className="rounded-md border border-slate-600 bg-slate-900 px-2 py-1 text-gray-100"
-                  >
-                    <option value="">{isEnglishCopy ? 'Inherit' : '継承'}</option>
-                    <option value="admins_only">{isEnglishCopy ? 'Admins only' : '管理者のみ'}</option>
-                    <option value="subscribers">{isEnglishCopy ? 'Members' : '会員に公開'}</option>
-                  </select>
-                  {globalAudience !== null ? (
-                  <span className="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-600">
-                    {resolveCourseEffectiveAudience({
-                      courseAudience: entry.course.audience,
-                      globalAudience,
-                    }) === 'subscribers'
-                      ? isEnglishCopy
-                        ? 'Effective: members'
-                        : '実効: 会員に公開'
-                      : isEnglishCopy
-                        ? 'Effective: admins only'
-                        : '実効: 管理者のみ'}
-                  </span>
-                  ) : null}
-                  {entry.course.slug === 'onboarding-questionnaire' ? (
-                    <span className="text-amber-200">
-                      {isEnglishCopy ? 'Onboarding exception' : 'オンボーディング特例'}
-                    </span>
-                  ) : null}
-                </div>
-              ) : null}
-              </div>
+              </section>
             );
           })}
         </div>
@@ -957,9 +1067,15 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
       {/* 階層2: コース内スライド番号一覧 */}
       {view === 'course' && selectedCourseEntry ? (
         <div className="rounded-xl border border-slate-700 bg-slate-800/80 p-4 space-y-4">
-          <div>
+          <div className="space-y-1">
+            {selectedCourseDisplay?.category ? (
+              <span className="inline-flex items-center rounded-full border border-emerald-500/35 bg-emerald-950/50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                {selectedCourseDisplay.category}
+              </span>
+            ) : null}
             <h2 className="text-lg font-bold text-white">
-              {localized(selectedCourseEntry.course.title, selectedCourseEntry.course.title_en)}
+              {selectedCourseDisplay?.compactTitle ??
+                localized(selectedCourseEntry.course.title, selectedCourseEntry.course.title_en)}
             </h2>
             {(selectedCourseEntry.course.description || selectedCourseEntry.course.description_en) ? (
               <p className="text-sm text-gray-300 mt-1 whitespace-pre-line">
@@ -1101,7 +1217,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                   {activeSlideSummary ? (
                     <p className="text-xs font-semibold text-emerald-300">
                       {selectedCourseEntry
-                        ? `${localized(selectedCourseEntry.course.title, selectedCourseEntry.course.title_en)} · #${activeSlideSummary.order_index}`
+                        ? `${selectedCourseDisplay?.category ? `${selectedCourseDisplay.category} · ` : ''}${selectedCourseDisplay?.compactTitle ?? localized(selectedCourseEntry.course.title, selectedCourseEntry.course.title_en)} · #${activeSlideSummary.order_index}`
                         : `#${activeSlideSummary.order_index}`}
                     </p>
                   ) : null}
@@ -1885,92 +2001,101 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                 {isEnglishCopy ? 'All courses' : 'コース一覧トップへ'}
               </button>
 
-              {catalog.map((entry) => {
-                const expanded = expandedCourseIds[entry.course.id] === true;
-                const clearedCount = entry.slides.filter((slide) => slide.is_cleared).length;
-                return (
-                  <div
-                    key={entry.course.id}
-                    className="rounded-lg border border-slate-700 bg-slate-800/60 overflow-hidden"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => toggleCourseAccordion(entry.course.id)}
-                      className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-left hover:bg-slate-800 transition-colors"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-sm font-bold text-white truncate">
-                          {localized(entry.course.title, entry.course.title_en)}
-                        </p>
-                        <p className="text-[11px] text-gray-400">
-                          {clearedCount} / {entry.slides.length}
-                        </p>
-                      </div>
-                      {expanded ? (
-                        <FaChevronDown className="text-xs text-gray-400 shrink-0" aria-hidden />
-                      ) : (
-                        <FaChevronRight className="text-xs text-gray-400 shrink-0" aria-hidden />
-                      )}
-                    </button>
-                    {expanded ? (
-                      <div className="border-t border-slate-700/80 p-2 space-y-1 bg-slate-900/40">
+              {groupedCatalog.map((group) => (
+                <div key={group.key} className="space-y-1.5 pt-1">
+                  {group.category ? (
+                    <p className="px-1.5 pt-1.5 text-[11px] font-bold tracking-wide text-emerald-300/90">
+                      {group.category}
+                    </p>
+                  ) : null}
+                  {group.items.map(({ item: entry, display }) => {
+                    const expanded = expandedCourseIds[entry.course.id] === true;
+                    const clearedCount = entry.slides.filter((slide) => slide.is_cleared).length;
+                    return (
+                      <div
+                        key={entry.course.id}
+                        className="rounded-lg border border-slate-700 bg-slate-800/60 overflow-hidden"
+                      >
                         <button
                           type="button"
-                          onClick={() => openCourse(entry.course.id)}
-                          className="w-full text-left px-2.5 py-1.5 rounded-md text-xs text-emerald-300 hover:bg-slate-800"
+                          onClick={() => toggleCourseAccordion(entry.course.id)}
+                          className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-left hover:bg-slate-800 transition-colors"
                         >
-                          {isEnglishCopy ? 'View slide list →' : 'このコースの一覧を見る →'}
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold text-white truncate">
+                              {display.compactTitle}
+                            </p>
+                            <p className="text-[11px] text-gray-400 tabular-nums">
+                              {clearedCount} / {entry.slides.length}
+                            </p>
+                          </div>
+                          {expanded ? (
+                            <FaChevronDown className="text-xs text-gray-400 shrink-0" aria-hidden />
+                          ) : (
+                            <FaChevronRight className="text-xs text-gray-400 shrink-0" aria-hidden />
+                          )}
                         </button>
-                        {entry.slides.map((slide) => {
-                          const status = getSlideStatus(slide, entry);
-                          const locked = status === 'locked';
-                          const active = activeSlideId === slide.id && view === 'slide';
-                          return (
+                        {expanded ? (
+                          <div className="border-t border-slate-700/80 p-2 space-y-1 bg-slate-900/40">
                             <button
-                              key={slide.id}
                               type="button"
-                              disabled={locked}
-                              onClick={() => void openSlideById(entry.course.id, slide.id)}
-                              className={cn(
-                                'w-full flex items-center gap-2 text-left px-2.5 py-2 rounded-md text-xs transition-colors',
-                                active
-                                  ? 'bg-emerald-900/50 text-emerald-200 font-bold border border-emerald-500/50'
-                                  : locked
-                                    ? 'text-gray-500 opacity-50 cursor-not-allowed'
-                                    : 'text-gray-200 hover:bg-slate-800',
-                              )}
+                              onClick={() => openCourse(entry.course.id)}
+                              className="w-full text-left px-2.5 py-1.5 rounded-md text-xs text-emerald-300 hover:bg-slate-800"
                             >
-                              <span className="font-mono text-[11px] text-gray-400 w-6 shrink-0">
-                                #{slide.order_index}
-                              </span>
-                              <span className="flex-1 truncate">
-                                {localized(slide.title, slide.title_en)}
-                              </span>
-                              {status === 'cleared' ? (
-                                <span
-                                  className="text-emerald-400 font-extrabold shrink-0"
-                                  aria-label={isEnglishCopy ? 'Cleared' : '完全クリア'}
-                                >
-                                  ○
-                                </span>
-                              ) : status === 'partial' ? (
-                                <span
-                                  className="text-amber-300 font-extrabold shrink-0"
-                                  aria-label={isEnglishCopy ? 'Partial' : '一部クリア'}
-                                >
-                                  △
-                                </span>
-                              ) : locked ? (
-                                <FaLock className="text-gray-500 shrink-0 text-[10px]" aria-hidden />
-                              ) : null}
+                              {isEnglishCopy ? 'View slide list →' : 'このコースの一覧を見る →'}
                             </button>
-                          );
-                        })}
+                            {entry.slides.map((slide) => {
+                              const status = getSlideStatus(slide, entry);
+                              const locked = status === 'locked';
+                              const active = activeSlideId === slide.id && view === 'slide';
+                              return (
+                                <button
+                                  key={slide.id}
+                                  type="button"
+                                  disabled={locked}
+                                  onClick={() => void openSlideById(entry.course.id, slide.id)}
+                                  className={cn(
+                                    'w-full flex items-center gap-2 text-left px-2.5 py-2 rounded-md text-xs transition-colors',
+                                    active
+                                      ? 'bg-emerald-900/50 text-emerald-200 font-bold border border-emerald-500/50'
+                                      : locked
+                                        ? 'text-gray-500 opacity-50 cursor-not-allowed'
+                                        : 'text-gray-200 hover:bg-slate-800',
+                                  )}
+                                >
+                                  <span className="font-mono text-[11px] text-gray-400 w-6 shrink-0">
+                                    #{slide.order_index}
+                                  </span>
+                                  <span className="flex-1 truncate">
+                                    {localized(slide.title, slide.title_en)}
+                                  </span>
+                                  {status === 'cleared' ? (
+                                    <span
+                                      className="text-emerald-400 font-extrabold shrink-0"
+                                      aria-label={isEnglishCopy ? 'Cleared' : '完全クリア'}
+                                    >
+                                      ○
+                                    </span>
+                                  ) : status === 'partial' ? (
+                                    <span
+                                      className="text-amber-300 font-extrabold shrink-0"
+                                      aria-label={isEnglishCopy ? 'Partial' : '一部クリア'}
+                                    >
+                                      △
+                                    </span>
+                                  ) : locked ? (
+                                    <FaLock className="text-gray-500 shrink-0 text-[10px]" aria-hidden />
+                                  ) : null}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ) : null}
                       </div>
-                    ) : null}
-                  </div>
-                );
-              })}
+                    );
+                  })}
+                </div>
+              ))}
             </div>
           </aside>
             </div>,

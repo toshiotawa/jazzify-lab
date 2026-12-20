@@ -563,13 +563,16 @@ struct CoachingSlideCourseRow: Codable, Identifiable, Sendable {
     let titleEn: String
     let description: String
     let descriptionEn: String
+    let category: String?
+    let categoryEn: String?
     let orderIndex: Int
     let audience: String?
 
     enum CodingKeys: String, CodingKey {
-        case id, slug, title, description, audience
+        case id, slug, title, description, category, audience
         case titleEn = "title_en"
         case descriptionEn = "description_en"
+        case categoryEn = "category_en"
         case orderIndex = "order_index"
     }
 }

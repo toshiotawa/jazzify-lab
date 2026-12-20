@@ -332,16 +332,18 @@ struct CoachingReadOnly: Decodable {
     struct Course: Decodable, Identifiable {
         let id: UUID
         let title: String
+        let category: String?
         let lessons: [Lesson]
 
         enum CodingKeys: String, CodingKey {
-            case id, title, lessons
+            case id, title, category, lessons
         }
 
         init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             id = try container.decode(UUID.self, forKey: .id)
             title = try container.decode(String.self, forKey: .title)
+            category = try container.decodeIfPresent(String.self, forKey: .category)
             if let structured = try? container.decode([Lesson].self, forKey: .lessons) {
                 lessons = structured
             } else {
@@ -560,76 +562,135 @@ private struct CoachingReadOnlyPanel: View {
             if view.courses.isEmpty {
                 Text(t("公開中のコースはありません。", "No courses available."))
             }
-            ForEach(view.courses) { course in
-                DisclosureGroup {
-                    ForEach(course.lessons.indices, id: \.self) { index in
-                        let lesson = course.lessons[index]
-                        Divider()
-                        if lesson.freePreview, let slideId = lesson.id {
-                            Button {
-                                Task { await loadPreviewSlide(id: slideId, fallbackTitle: lesson.title) }
-                            } label: {
-                                HStack(spacing: 8) {
-                                    Image(systemName: "play.circle.fill")
-                                        .foregroundStyle(.mint)
-                                    Text(lesson.title)
-                                        .font(.subheadline.bold())
+            let groups = CoachingCourseGrouping.group(view.courses) { course in
+                (title: course.title, category: course.category)
+            }
+            ForEach(groups) { group in
+                VStack(alignment: .leading, spacing: 10) {
+                    if !group.category.isEmpty {
+                        HStack(spacing: 8) {
+                            RoundedRectangle(cornerRadius: 2)
+                                .fill(Color(hex: "34d399"))
+                                .frame(width: 4, height: 16)
+                            Text(group.category)
+                                .font(.subheadline.bold())
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+                            Spacer()
+                            Text(
+                                locale == .ja
+                                    ? "\(group.items.count)コース"
+                                    : "\(group.items.count) \(group.items.count == 1 ? "course" : "courses")"
+                            )
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(Color(hex: "94a3b8"))
+                        }
+                        .padding(.horizontal, 2)
+                        .padding(.top, 4)
+                    }
+
+                    ForEach(group.items) { groupedItem in
+                        let course = groupedItem.item
+                        let display = groupedItem.display
+                        let hasFreePreview = course.lessons.contains { $0.freePreview && $0.id != nil }
+                        DisclosureGroup {
+                            ForEach(course.lessons.indices, id: \.self) { index in
+                                let lesson = course.lessons[index]
+                                Divider()
+                                if lesson.freePreview, let slideId = lesson.id {
+                                    Button {
+                                        Task { await loadPreviewSlide(id: slideId, fallbackTitle: lesson.title) }
+                                    } label: {
+                                        HStack(spacing: 8) {
+                                            Image(systemName: "play.circle.fill")
+                                                .foregroundStyle(.mint)
+                                            Text(lesson.title)
+                                                .font(.subheadline.bold())
+                                                .foregroundStyle(.white)
+                                                .multilineTextAlignment(.leading)
+                                            Spacer()
+                                            Text(t("無料公開", "Free preview"))
+                                                .font(.caption2.bold())
+                                                .padding(.horizontal, 6)
+                                                .padding(.vertical, 3)
+                                                .background(Color.mint.opacity(0.2))
+                                                .foregroundStyle(.mint)
+                                                .cornerRadius(4)
+                                            Image(systemName: "chevron.right")
+                                                .font(.caption)
+                                                .foregroundStyle(Color(hex: "cbd5e1"))
+                                        }
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .padding(.vertical, 8)
+                                    }
+                                    .buttonStyle(.plain)
+                                } else {
+                                    HStack(spacing: 8) {
+                                        Image(systemName: "lock.fill")
+                                            .font(.caption)
+                                            .foregroundStyle(Color(hex: "94a3b8"))
+                                        Text(lesson.title)
+                                            .font(.subheadline)
+                                            .foregroundStyle(Color(hex: "cbd5e1"))
+                                            .multilineTextAlignment(.leading)
+                                        Spacer()
+                                        if view.archive && lesson.cleared {
+                                            Text(t("クリア履歴あり", "Cleared before"))
+                                                .font(.caption2.bold())
+                                                .padding(.horizontal, 6)
+                                                .padding(.vertical, 3)
+                                                .background(Color.green.opacity(0.2))
+                                                .foregroundStyle(.green)
+                                                .cornerRadius(4)
+                                        } else if view.archive && lesson.unlocked {
+                                            Text(t("解放履歴あり", "Unlocked before"))
+                                                .font(.caption2.bold())
+                                                .padding(.horizontal, 6)
+                                                .padding(.vertical, 3)
+                                                .background(Color(hex: "a78bfa").opacity(0.2))
+                                                .foregroundStyle(Color(hex: "ddd6fe"))
+                                                .cornerRadius(4)
+                                        }
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.vertical, 8)
+                                }
+                            }
+                        } label: {
+                            HStack(spacing: 8) {
+                                if let number = display.number {
+                                    Text(number)
+                                        .font(.caption.bold().monospacedDigit())
                                         .foregroundStyle(.white)
-                                        .multilineTextAlignment(.leading)
-                                    Spacer()
-                                    Text(t("無料公開", "Free preview"))
+                                        .frame(minWidth: 22, minHeight: 22)
+                                        .padding(.horizontal, 4)
+                                        .background(Color.white.opacity(0.10))
+                                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                                }
+                                Text(display.shortTitle)
+                                    .font(.headline)
+                                    .foregroundStyle(.white)
+                                    .multilineTextAlignment(.leading)
+                                Spacer(minLength: 4)
+                                if hasFreePreview {
+                                    Text(t("無料公開あり", "Free preview"))
                                         .font(.caption2.bold())
                                         .padding(.horizontal, 6)
                                         .padding(.vertical, 3)
                                         .background(Color.mint.opacity(0.2))
                                         .foregroundStyle(.mint)
                                         .cornerRadius(4)
-                                    Image(systemName: "chevron.right")
-                                        .font(.caption)
-                                        .foregroundStyle(Color(hex: "cbd5e1"))
                                 }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.vertical, 8)
-                            }
-                            .buttonStyle(.plain)
-                        } else {
-                            HStack(spacing: 8) {
-                                Image(systemName: "lock.fill")
-                                    .font(.caption)
+                                Text("(\(course.lessons.count))")
+                                    .font(.caption.monospacedDigit())
                                     .foregroundStyle(Color(hex: "94a3b8"))
-                                Text(lesson.title)
-                                    .font(.subheadline)
-                                    .foregroundStyle(Color(hex: "cbd5e1"))
-                                    .multilineTextAlignment(.leading)
-                                Spacer()
-                                if view.archive && lesson.cleared {
-                                    Text(t("クリア履歴あり", "Cleared before"))
-                                        .font(.caption2.bold())
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 3)
-                                        .background(Color.green.opacity(0.2))
-                                        .foregroundStyle(.green)
-                                        .cornerRadius(4)
-                                } else if view.archive && lesson.unlocked {
-                                    Text(t("解放履歴あり", "Unlocked before"))
-                                        .font(.caption2.bold())
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 3)
-                                        .background(Color(hex: "a78bfa").opacity(0.2))
-                                        .foregroundStyle(Color(hex: "ddd6fe"))
-                                        .cornerRadius(4)
-                                }
                             }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.vertical, 8)
                         }
+                        .padding()
+                        .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
+                        .tint(Color(hex: "ddd6fe"))
                     }
-                } label: {
-                    Text(course.title + " (" + String(course.lessons.count) + ")").font(.headline)
                 }
-                .padding()
-                .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
-                .tint(Color(hex: "ddd6fe"))
             }
         }
     }

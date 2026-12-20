@@ -156,6 +156,22 @@ describe('fetchCoachingSlideCatalog audience column fallback', () => {
     expect(catalog[0]?.course.is_published).toBe(true);
   });
 
+  it('retries without category while preserving audience when category column is missing', async () => {
+    state.coursesResults = [
+      {
+        data: null,
+        error: { code: '42703', message: 'column coaching_slide_courses.category does not exist' },
+      },
+      { data: [{ ...courseRow, audience: 'subscribers', is_published: true }], error: null },
+    ];
+    const catalog = await fetchCoachingSlideCatalog();
+    expect(state.coursesSelects).toHaveLength(2);
+    expect(state.coursesSelects[1]).not.toContain('category');
+    expect(state.coursesSelects[1]).toContain('audience');
+    expect(catalog[0]?.course.audience).toBe('subscribers');
+    expect(catalog[0]?.course.category).toBe('');
+  });
+
   it('does not retry for unrelated errors', async () => {
     state.coursesResults = [{ data: null, error: { code: '42501', message: 'permission denied' } }];
     await expect(fetchCoachingSlideCatalog()).rejects.toThrow('permission denied');

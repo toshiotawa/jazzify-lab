@@ -130,6 +130,22 @@ struct CoachingSlidesView: View {
         return catalog.first(where: { $0.course.id == selectedCourseId })
     }
 
+    private var groupedCatalog: [CoachingCourseGroup<CoachingSlideCourseWithSlides>] {
+        CoachingCourseGrouping.group(catalog) { entry in
+            (
+                title: localized(entry.course.title, entry.course.titleEn),
+                category: localized(entry.course.category ?? "", entry.course.categoryEn ?? "")
+            )
+        }
+    }
+
+    private func displayFor(_ course: CoachingSlideCourseRow) -> CoachingCourseDisplay {
+        CoachingCourseGrouping.resolveDisplay(
+            title: localized(course.title, course.titleEn),
+            category: localized(course.category ?? "", course.categoryEn ?? "")
+        )
+    }
+
     private var activeSlide: CoachingSlideListRow? {
         guard let selectedSlideId else { return nil }
         return selectedCourse?.slides.first(where: { $0.id == selectedSlideId })
@@ -158,7 +174,7 @@ struct CoachingSlidesView: View {
                             selectedSlideId = nil
                             detail = nil
                         } label: {
-                            Text(localized(course.course.title, course.course.titleEn))
+                            Text(displayFor(course.course).compactTitle)
                                 .font(.caption.weight(viewMode == .course ? .bold : .medium))
                                 .foregroundStyle(viewMode == .course ? .green : .secondary)
                                 .lineLimit(1)
@@ -196,71 +212,148 @@ struct CoachingSlidesView: View {
     }
 
     private var coursesListView: some View {
-        ScrollView {
-            LazyVStack(spacing: 12) {
-                ForEach(catalog) { entry in
-                    let total = entry.slides.count
-                    let cleared = entry.slides.filter(\.isCleared).count
-                    let partialCount = entry.slides.filter { $0.isCleared && $0.completionStatus == .partial }.count
-                    let accessibleCount = entry.slides.filter { statusFor(slide: $0, in: entry) != .locked }.count
-                    Button {
-                        selectedCourseId = entry.course.id
-                        expandedCourseIds.insert(entry.course.id)
-                        viewMode = .course
-                    } label: {
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack {
-                                Text(localized(entry.course.title, entry.course.titleEn))
-                                    .font(.headline)
-                                    .foregroundStyle(.primary)
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                            let desc = localized(entry.course.description, entry.course.descriptionEn)
-                            if !desc.isEmpty {
-                                Text(desc)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(2)
-                            }
+        let groups = groupedCatalog
+        return ScrollView {
+            LazyVStack(alignment: .leading, spacing: 20) {
+                ForEach(groups) { group in
+                    let groupTotal = group.items.reduce(0) { $0 + $1.item.slides.count }
+                    let groupCleared = group.items.reduce(0) { $0 + $1.item.slides.filter(\.isCleared).count }
+                    VStack(alignment: .leading, spacing: 10) {
+                        if !group.category.isEmpty {
                             HStack(spacing: 8) {
-                                Text(locale == .ja ? "クリア \(cleared)/\(total)" : "Cleared \(cleared)/\(total)")
-                                    .font(.caption2.bold())
-                                    .foregroundStyle(.green)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 3)
-                                    .background(Color.green.opacity(0.15))
-                                    .clipShape(Capsule())
-                                if partialCount > 0 {
-                                    Text(locale == .ja ? "一部クリア △\(partialCount)" : "△ \(partialCount)")
-                                        .font(.caption2.bold())
-                                        .foregroundStyle(Color(hex: "fde68a"))
+                                RoundedRectangle(cornerRadius: 2)
+                                    .fill(Color(hex: "34d399"))
+                                    .frame(width: 4, height: 16)
+                                Text(group.category)
+                                    .font(.subheadline.bold())
+                                    .foregroundStyle(.primary)
+                                    .lineLimit(1)
+                                Spacer()
+                                Text(
+                                    locale == .ja
+                                        ? "\(group.items.count)コース · \(groupCleared)/\(groupTotal)"
+                                        : "\(group.items.count) \(group.items.count == 1 ? "course" : "courses") · \(groupCleared)/\(groupTotal)"
+                                )
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                            }
+                            .padding(.horizontal, 2)
+                        }
+
+                        ForEach(group.items) { groupedItem in
+                            let entry = groupedItem.item
+                            let display = groupedItem.display
+                            let total = entry.slides.count
+                            let cleared = entry.slides.filter(\.isCleared).count
+                            let partialCount = entry.slides.filter { $0.isCleared && $0.completionStatus == .partial }.count
+                            let accessibleCount = entry.slides.filter { statusFor(slide: $0, in: entry) != .locked }.count
+                            let progressRatio = total > 0 ? min(max(Double(cleared) / Double(total), 0), 1) : 0
+                            let isCompleted = total > 0 && cleared >= total
+
+                            Button {
+                                selectedCourseId = entry.course.id
+                                expandedCourseIds.insert(entry.course.id)
+                                viewMode = .course
+                            } label: {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    HStack(alignment: .top, spacing: 10) {
+                                        if let number = display.number {
+                                            Text(number)
+                                                .font(.caption.bold().monospacedDigit())
+                                                .foregroundStyle(isCompleted ? Color(hex: "34d399") : .primary)
+                                                .frame(minWidth: 24, minHeight: 24)
+                                                .padding(.horizontal, 4)
+                                                .background(
+                                                    isCompleted
+                                                        ? Color.green.opacity(0.18)
+                                                        : Color.white.opacity(0.10)
+                                                )
+                                                .overlay(
+                                                    RoundedRectangle(cornerRadius: 6)
+                                                        .stroke(
+                                                            isCompleted
+                                                                ? Color.green.opacity(0.45)
+                                                                : Color.white.opacity(0.16),
+                                                            lineWidth: 1
+                                                        )
+                                                )
+                                                .clipShape(RoundedRectangle(cornerRadius: 6))
+                                        }
+                                        Text(display.shortTitle)
+                                            .font(.headline)
+                                            .foregroundStyle(.primary)
+                                            .multilineTextAlignment(.leading)
+                                        Spacer()
+                                        Image(systemName: "chevron.right")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                            .padding(.top, 4)
+                                    }
+                                    let desc = localized(entry.course.description, entry.course.descriptionEn)
+                                    if !desc.isEmpty {
+                                        Text(desc)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(2)
+                                            .multilineTextAlignment(.leading)
+                                    }
+                                    if total > 0 {
+                                        GeometryReader { geo in
+                                            ZStack(alignment: .leading) {
+                                                Capsule()
+                                                    .fill(Color.white.opacity(0.10))
+                                                Capsule()
+                                                    .fill(Color(hex: "34d399").opacity(0.85))
+                                                    .frame(width: geo.size.width * progressRatio)
+                                            }
+                                        }
+                                        .frame(height: 5)
+                                    }
+                                    HStack(spacing: 8) {
+                                        Text(locale == .ja ? "クリア \(cleared)/\(total)" : "Cleared \(cleared)/\(total)")
+                                            .font(.caption2.bold().monospacedDigit())
+                                            .foregroundStyle(.green)
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 3)
+                                            .background(Color.green.opacity(0.15))
+                                            .clipShape(Capsule())
+                                        if partialCount > 0 {
+                                            Text(locale == .ja ? "一部クリア △\(partialCount)" : "△ \(partialCount)")
+                                                .font(.caption2.bold().monospacedDigit())
+                                                .foregroundStyle(Color(hex: "fde68a"))
+                                                .padding(.horizontal, 8)
+                                                .padding(.vertical, 3)
+                                                .background(Color.orange.opacity(0.18))
+                                                .clipShape(Capsule())
+                                        }
+                                        Text(
+                                            accessibleCount > 0
+                                                ? (locale == .ja ? "閲覧可能 \(accessibleCount) / \(total)" : "Available \(accessibleCount) / \(total)")
+                                                : (locale == .ja ? "未解放" : "Locked")
+                                        )
+                                        .font(.caption2.monospacedDigit())
+                                        .foregroundStyle(.secondary)
                                         .padding(.horizontal, 8)
                                         .padding(.vertical, 3)
-                                        .background(Color.orange.opacity(0.18))
+                                        .background(Color.white.opacity(0.08))
                                         .clipShape(Capsule())
+                                    }
                                 }
-                                Text(
-                                    accessibleCount > 0
-                                        ? (locale == .ja ? "閲覧可能 \(accessibleCount) / \(total)" : "Available \(accessibleCount) / \(total)")
-                                        : (locale == .ja ? "未解放" : "Locked")
+                                .padding()
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(Color.white.opacity(0.06))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(
+                                            isCompleted ? Color.green.opacity(0.35) : Color.white.opacity(0.08),
+                                            lineWidth: 1
+                                        )
                                 )
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3)
-                                .background(Color.white.opacity(0.08))
-                                .clipShape(Capsule())
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
                             }
+                            .buttonStyle(.plain)
                         }
-                        .padding()
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.white.opacity(0.06))
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
                     }
-                    .buttonStyle(.plain)
                 }
             }
             .padding()
@@ -270,10 +363,22 @@ struct CoachingSlidesView: View {
     @ViewBuilder
     private var courseSlidesListView: some View {
         if let entry = selectedCourse {
+            let display = displayFor(entry.course)
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(localized(entry.course.title, entry.course.titleEn))
-                        .font(.title3.bold())
+                    VStack(alignment: .leading, spacing: 4) {
+                        if !display.category.isEmpty {
+                            Text(display.category)
+                                .font(.caption2.bold())
+                                .foregroundStyle(Color(hex: "6ee7b7"))
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .background(Color.green.opacity(0.15))
+                                .clipShape(Capsule())
+                        }
+                        Text(display.compactTitle)
+                            .font(.title3.bold())
+                    }
                     let desc = localized(entry.course.description, entry.course.descriptionEn)
                     if !desc.isEmpty {
                         Text(desc)
@@ -578,7 +683,11 @@ struct CoachingSlidesView: View {
         let status = currentCompletionStatus
         VStack(alignment: .leading, spacing: 4) {
             if let course = selectedCourse, let slide = activeSlide {
-                Text("\(localized(course.course.title, course.course.titleEn)) · #\(slide.orderIndex)")
+                let display = displayFor(course.course)
+                let courseLabel = display.category.isEmpty
+                    ? display.compactTitle
+                    : "\(display.category) · \(display.compactTitle)"
+                Text("\(courseLabel) · #\(slide.orderIndex)")
                     .font(.caption.bold())
                     .foregroundStyle(.green)
             }
@@ -1180,7 +1289,8 @@ struct CoachingSlidesView: View {
     }
 
     private var courseAccordionMenuSheet: some View {
-        NavigationStack {
+        let groups = groupedCatalog
+        return NavigationStack {
             List {
                 Button(locale == .ja ? "コース一覧トップへ" : "All courses") {
                     viewMode = .courses
@@ -1190,69 +1300,81 @@ struct CoachingSlidesView: View {
                 }
                 .foregroundStyle(.green)
 
-                ForEach(catalog) { entry in
-                    DisclosureGroup(
-                        isExpanded: Binding(
-                            get: { expandedCourseIds.contains(entry.course.id) },
-                            set: { isOpen in
-                                if isOpen {
-                                    expandedCourseIds.insert(entry.course.id)
-                                } else {
-                                    expandedCourseIds.remove(entry.course.id)
-                                }
-                            }
-                        )
-                    ) {
-                        Button(locale == .ja ? "このコースの一覧を見る →" : "View slide list →") {
-                            selectedCourseId = entry.course.id
-                            selectedSlideId = nil
-                            detail = nil
-                            viewMode = .course
-                            showCourseMenu = false
-                        }
-                        .font(.caption.bold())
-                        .foregroundStyle(.green)
-
-                        ForEach(entry.slides) { slide in
-                            let status = statusFor(slide: slide, in: entry)
-                            let locked = status == .locked
-                            Button {
-                                showCourseMenu = false
-                                Task { await openSlide(courseId: entry.course.id, slideId: slide.id, taskId: nil) }
-                            } label: {
-                                HStack {
-                                    Text("#\(slide.orderIndex)")
-                                        .font(.caption.monospaced())
-                                        .foregroundStyle(.secondary)
-                                    Text(localized(slide.title, slide.titleEn))
-                                        .font(.subheadline)
-                                        .foregroundStyle(selectedSlideId == slide.id ? .green : .primary)
-                                    Spacer()
-                                    if status == .cleared {
-                                        Text("○")
-                                            .font(.subheadline.bold())
-                                            .foregroundStyle(Color(hex: "34d399"))
-                                    } else if status == .partial {
-                                        Text("△")
-                                            .font(.subheadline.bold())
-                                            .foregroundStyle(Color(hex: "fcd34d"))
-                                    } else if locked {
-                                        Image(systemName: "lock.fill")
-                                            .foregroundStyle(.secondary)
+                ForEach(groups) { group in
+                    Section {
+                        ForEach(group.items) { groupedItem in
+                            let entry = groupedItem.item
+                            let display = groupedItem.display
+                            DisclosureGroup(
+                                isExpanded: Binding(
+                                    get: { expandedCourseIds.contains(entry.course.id) },
+                                    set: { isOpen in
+                                        if isOpen {
+                                            expandedCourseIds.insert(entry.course.id)
+                                        } else {
+                                            expandedCourseIds.remove(entry.course.id)
+                                        }
                                     }
+                                )
+                            ) {
+                                Button(locale == .ja ? "このコースの一覧を見る →" : "View slide list →") {
+                                    selectedCourseId = entry.course.id
+                                    selectedSlideId = nil
+                                    detail = nil
+                                    viewMode = .course
+                                    showCourseMenu = false
+                                }
+                                .font(.caption.bold())
+                                .foregroundStyle(.green)
+
+                                ForEach(entry.slides) { slide in
+                                    let status = statusFor(slide: slide, in: entry)
+                                    let locked = status == .locked
+                                    Button {
+                                        showCourseMenu = false
+                                        Task { await openSlide(courseId: entry.course.id, slideId: slide.id, taskId: nil) }
+                                    } label: {
+                                        HStack {
+                                            Text("#\(slide.orderIndex)")
+                                                .font(.caption.monospaced())
+                                                .foregroundStyle(.secondary)
+                                            Text(localized(slide.title, slide.titleEn))
+                                                .font(.subheadline)
+                                                .foregroundStyle(selectedSlideId == slide.id ? .green : .primary)
+                                            Spacer()
+                                            if status == .cleared {
+                                                Text("○")
+                                                    .font(.subheadline.bold())
+                                                    .foregroundStyle(Color(hex: "34d399"))
+                                            } else if status == .partial {
+                                                Text("△")
+                                                    .font(.subheadline.bold())
+                                                    .foregroundStyle(Color(hex: "fcd34d"))
+                                            } else if locked {
+                                                Image(systemName: "lock.fill")
+                                                    .foregroundStyle(.secondary)
+                                            }
+                                        }
+                                    }
+                                    .disabled(locked)
+                                }
+                            } label: {
+                                let cleared = entry.slides.filter(\.isCleared).count
+                                HStack {
+                                    Text(display.compactTitle)
+                                        .font(.subheadline.bold())
+                                    Spacer()
+                                    Text("\(cleared)/\(entry.slides.count)")
+                                        .font(.caption.monospacedDigit())
+                                        .foregroundStyle(.secondary)
                                 }
                             }
-                            .disabled(locked)
                         }
-                    } label: {
-                        let cleared = entry.slides.filter(\.isCleared).count
-                        HStack {
-                            Text(localized(entry.course.title, entry.course.titleEn))
-                                .font(.subheadline.bold())
-                            Spacer()
-                            Text("\(cleared)/\(entry.slides.count)")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                    } header: {
+                        if !group.category.isEmpty {
+                            Text(group.category)
+                                .font(.caption.bold())
+                                .foregroundStyle(Color(hex: "6ee7b7"))
                         }
                     }
                 }
