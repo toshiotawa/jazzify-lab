@@ -22,24 +22,45 @@ struct CoachingMessagesView: View {
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var showAudioImporter = false
     @State private var alertMessage: String?
+    @State private var isLoading = false
+    @State private var loadError: String?
 
     private var locale: AppLocale { appState.locale }
 
     var body: some View {
         VStack(spacing: 0) {
-            ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 10) {
-                        ForEach(messages) { message in
-                            messageRow(message)
-                                .id(message.id)
-                        }
+            if readOnly && isLoading && messages.isEmpty {
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if readOnly, let loadError {
+                VStack(spacing: 12) {
+                    Text(loadError)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                    Button(locale == .ja ? "再試行" : "Retry") {
+                        Task { await bootstrapMessages() }
                     }
-                    .padding()
+                    .buttonStyle(.borderedProminent)
+                    .tint(Color(hex: "047857"))
                 }
-                .scrollDismissesKeyboard(.interactively)
-                .onChange(of: messages.count) { _ in
-                    scrollToBottom(proxy: proxy)
+                .padding(24)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 10) {
+                            ForEach(messages) { message in
+                                messageRow(message)
+                                    .id(message.id)
+                            }
+                        }
+                        .padding()
+                    }
+                    .scrollDismissesKeyboard(.interactively)
+                    .onChange(of: messages.count) { _ in
+                        scrollToBottom(proxy: proxy)
+                    }
                 }
             }
             if !readOnly {
@@ -174,9 +195,20 @@ struct CoachingMessagesView: View {
 
     @MainActor
     private func reloadMessages(userId: UUID) async {
-        let rows = (try? await SupabaseService.shared.fetchCoachingMessages(userId: userId)) ?? []
-        messages = rows
-        await refreshAttachmentUrls(for: rows)
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            let rows = try await SupabaseService.shared.fetchCoachingMessages(userId: userId)
+            loadError = nil
+            messages = rows
+            await refreshAttachmentUrls(for: rows)
+        } catch {
+            if readOnly {
+                loadError = locale == .ja
+                    ? "メッセージ履歴を読み込めませんでした。"
+                    : "Could not load message history."
+            }
+        }
     }
 
     @MainActor

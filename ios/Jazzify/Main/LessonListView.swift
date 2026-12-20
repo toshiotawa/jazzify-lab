@@ -4473,12 +4473,12 @@ struct LessonDetailView: View {
         switch courseKind {
         case .mainQuest:
             return locale == .ja
-                ? "クエストの続きはプレミアムが必要です。7日間無料トライアルで続きをプレイできます。"
-                : "Quests beyond the free tier require Premium. Continue with a 7-day free trial."
+                ? "クエストの続きはプレミアムが必要です。プレミアムプランで続きをプレイできます。"
+                : "Quests beyond the free tier require Premium. Continue with a Premium plan."
         case .softLanding:
             return locale == .ja
-                ? "第2ブロック以降はプレミアムが必要です。7日間無料トライアルで続きをプレイできます。"
-                : "Blocks after Block 1 require Premium. Continue with a 7-day free trial."
+                ? "第2ブロック以降はプレミアムが必要です。プレミアムプランで続きをプレイできます。"
+                : "Blocks after Block 1 require Premium. Continue with a Premium plan."
         case .normal:
             return locale == .ja
                 ? "この先はプレミアムが必要です。"

@@ -65,15 +65,12 @@ const createCheckout = async (params: {
   const apiKey = ensureEnv('LEMONSQUEEZY_API_KEY');
   const storeId = readLemonStoreIdFromProcessEnv(params.billingCurrency);
   const siteUrl = ensureEnv('SITE_URL');
-  const { monthlyVariantId, yearlyVariantId } = resolveCheckoutVariants(
-    params.trial,
+  const { monthlyVariantId } = resolveCheckoutVariants(
+    false,
     params.billingCurrency,
   );
 
-  const enabledVariants = [
-    Number(monthlyVariantId),
-    Number(yearlyVariantId),
-  ].filter((id) => Number.isFinite(id));
+  const enabledVariants = [Number(monthlyVariantId)].filter((id) => Number.isFinite(id));
 
   const payload = {
     data: {
@@ -90,7 +87,7 @@ const createCheckout = async (params: {
         },
         checkout_options: {
           embed: false,
-          skip_trial: !params.trial,
+          skip_trial: true,
           locale: params.locale,
         },
         product_options: {
@@ -108,7 +105,7 @@ const createCheckout = async (params: {
         variant: {
           data: {
             type: 'variants',
-            id: yearlyVariantId,
+            id: monthlyVariantId,
           },
         },
       },
@@ -135,7 +132,7 @@ const createCheckout = async (params: {
       errDetail = errBody || res.statusText;
     }
     throw new Error(
-      `LemonSqueezy checkout failed (${res.status}): ${errDetail} [store=${storeId}, monthly=${monthlyVariantId}, yearly=${yearlyVariantId}, trial=${params.trial}]`,
+      `LemonSqueezy checkout failed (${res.status}): ${errDetail} [store=${storeId}, monthly=${monthlyVariantId}, trial=${params.trial}]`,
     );
   }
 
@@ -145,40 +142,6 @@ const createCheckout = async (params: {
     throw new Error('Checkout URL not found in response');
   }
   return url;
-};
-
-interface LemonCustomersListResponse {
-  data: Array<{
-    id: string;
-    type: 'customers';
-    attributes: {
-      email: string;
-      name: string | null;
-      urls?: Record<string, string | undefined>;
-    };
-  }>;
-}
-
-const resolveCustomerIdByEmail = async (
-  email: string,
-  billingCurrency: BillingCurrency,
-): Promise<string | null> => {
-  const apiKey = ensureEnv('LEMONSQUEEZY_API_KEY');
-  const storeId = readLemonStoreIdFromProcessEnv(billingCurrency);
-  const url = new URL('https://api.lemonsqueezy.com/v1/customers');
-  url.searchParams.set('filter[store_id]', storeId);
-  url.searchParams.set('filter[email]', email);
-
-  const res = await fetch(url.toString(), {
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      Accept: 'application/vnd.api+json',
-    },
-  });
-  if (!res.ok) return null;
-  const json = (await res.json()) as LemonCustomersListResponse;
-  const first = json.data?.[0];
-  return first?.id ?? null;
 };
 
 export const handler = async (event: NetlifyEvent, _context: NetlifyContext) => {
@@ -205,7 +168,7 @@ export const handler = async (event: NetlifyEvent, _context: NetlifyContext) => 
     const userEmail = auth.data.user.email ?? auth.data.user.user_metadata?.email ?? '';
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
-      .select('email, rank, lemon_customer_id, lemon_trial_used, stripe_trial_start, country, preferred_locale, billing_currency')
+      .select('email, rank, country, preferred_locale, billing_currency')
       .eq('id', userId)
       .single();
 
@@ -237,30 +200,8 @@ export const handler = async (event: NetlifyEvent, _context: NetlifyContext) => 
       await supabase.from('profiles').update({ billing_currency: billingCurrency }).eq('id', userId);
     }
 
-    const { data: existingSubscription } = await supabase
-      .from('subscriptions')
-      .select('trial_used')
-      .eq('user_id', userId)
-      .maybeSingle();
-
-    let trial = true;
-    if (
-      profile.lemon_trial_used === true ||
-      profile.stripe_trial_start != null ||
-      existingSubscription?.trial_used === true
-    ) {
-      trial = false;
-    } else {
-      const existingCustomerId = profile.lemon_customer_id
-        || (await resolveCustomerIdByEmail(email, billingCurrency));
-      if (existingCustomerId) {
-        trial = false;
-        await supabase.from('profiles').update({
-          lemon_trial_used: true,
-          lemon_customer_id: existingCustomerId,
-        }).eq('id', userId);
-      }
-    }
+    // 7日間無料トライアルはコーチングのみ対象のため、プレミアム単体の新規Checkoutでは常に無効にする。
+    const trial = false;
     const checkoutDefaults = resolveCheckoutDefaults({
       profileCountry: profile.country,
       geoCountry: readGeoCountryFromHeaders(event.headers),

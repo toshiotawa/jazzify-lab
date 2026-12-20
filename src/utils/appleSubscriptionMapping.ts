@@ -15,6 +15,119 @@ export interface AppleTransactionInfo {
   offerDiscountType?: string;
 }
 
+/** App Store の月額サブスク Product ID（iOS Config.iapMonthlyProductID と一致させる） */
+export const APPLE_MONTHLY_PRODUCT_ID = 'jp.jazzify.premium.monthly';
+
+/** App Store の年額サブスク Product ID（iOS Config.iapYearlyProductID と一致させる） */
+export const APPLE_YEARLY_PRODUCT_ID = 'jp.jazzify.premium.yearly';
+
+/** App Store のプレミアム＋コーチング上位プラン Product ID */
+export const APPLE_COACHING_PRODUCT_ID = 'jp.jazzify.coaching.monthly';
+
+const ACTIVE_ENTITLEMENT_STATES = new Set<string>([
+  'active',
+  'payment_issue_with_access',
+  'cancelled_but_active_until_end',
+]);
+
+const COACHING_EXPIRE_ON_NON_COACHING_NOTIFICATION_TYPES = new Set<string>([
+  'SUBSCRIBED',
+  'DID_RENEW',
+  'EXPIRED',
+  'REFUND',
+  'REVOKE',
+]);
+
+export function isAppleCoachingProduct(productId: string | undefined): boolean {
+  return productId === APPLE_COACHING_PRODUCT_ID;
+}
+
+export function planCodeForAppleProduct(productId: string | undefined): string | null {
+  if (!productId) return null;
+  if (productId === APPLE_YEARLY_PRODUCT_ID) return 'core_yearly';
+  if (productId === APPLE_MONTHLY_PRODUCT_ID || productId === APPLE_COACHING_PRODUCT_ID) {
+    return 'core_monthly';
+  }
+  return 'core_monthly';
+}
+
+export function isAppleActiveEntitlementState(
+  entitlementState: string | null | undefined,
+): boolean {
+  return entitlementState != null && ACTIVE_ENTITLEMENT_STATES.has(entitlementState);
+}
+
+export interface ExistingAppleSubscriptionSnapshot {
+  provider?: string | null;
+  entitlement_state?: string | null;
+  provider_product_id?: string | null;
+}
+
+export function shouldSkipAppleMirrorForExistingProvider(
+  existing: Pick<ExistingAppleSubscriptionSnapshot, 'provider' | 'entitlement_state'> | null | undefined,
+): boolean {
+  if (!existing?.provider || existing.provider === 'apple' || existing.provider === 'none') {
+    return false;
+  }
+  return isAppleActiveEntitlementState(existing.entitlement_state);
+}
+
+export type AppleClientSyncDecision =
+  | { action: 'skip'; reason: 'active_other_provider' | 'subscription_row_exists' }
+  | { action: 'upsert'; planCode: string; syncCoaching: boolean };
+
+export function decideAppleClientSync(
+  existing: ExistingAppleSubscriptionSnapshot | null | undefined,
+  incomingProductId: string | undefined,
+): AppleClientSyncDecision {
+  if (shouldSkipAppleMirrorForExistingProvider(existing)) {
+    return { action: 'skip', reason: 'active_other_provider' };
+  }
+
+  const incomingIsCoaching = isAppleCoachingProduct(incomingProductId);
+  const planCode = planCodeForAppleProduct(incomingProductId) ?? 'core_monthly';
+
+  if (
+    existing &&
+    existing.provider === 'apple' &&
+    isAppleActiveEntitlementState(existing.entitlement_state)
+  ) {
+    const existingIsCoaching = isAppleCoachingProduct(existing.provider_product_id ?? undefined);
+    if (existingIsCoaching && !incomingIsCoaching) {
+      return { action: 'skip', reason: 'subscription_row_exists' };
+    }
+    if (!incomingProductId) {
+      return { action: 'skip', reason: 'subscription_row_exists' };
+    }
+    if (existing.provider_product_id === incomingProductId) {
+      return { action: 'skip', reason: 'subscription_row_exists' };
+    }
+  }
+
+  return { action: 'upsert', planCode, syncCoaching: incomingIsCoaching };
+}
+
+export function shouldExpireAppleCoachingOnNotification(
+  notificationType: string,
+  productId: string | undefined,
+  mappedEntitlementState: AppleEntitlementState,
+): boolean {
+  if (isAppleCoachingProduct(productId)) {
+    return false;
+  }
+  if (notificationType === 'DID_CHANGE_RENEWAL_PREF') {
+    return false;
+  }
+  if (mappedEntitlementState === 'expired') {
+    return true;
+  }
+  return (
+    typeof productId === 'string' &&
+    productId.length > 0 &&
+    COACHING_EXPIRE_ON_NON_COACHING_NOTIFICATION_TYPES.has(notificationType)
+  );
+}
+
 export function isAppleFreeTrialOffer(transactionInfo: AppleTransactionInfo | undefined): boolean {
   return transactionInfo?.offerDiscountType === 'FREE_TRIAL';
 }
@@ -62,6 +175,11 @@ export function mapAppleNotification(
       return { status: 'expired', entitlementState: 'expired' };
     case 'OFFER_REDEEMED':
       return { status: 'trial', entitlementState: 'active', trialUsed: true };
+    case 'DID_CHANGE_RENEWAL_PREF':
+      if (subtype === 'UPGRADE' && isFreeTrial) {
+        return { status: 'trial', entitlementState: 'active', trialUsed: true };
+      }
+      return { status: 'active', entitlementState: 'active' };
     default:
       return { status: 'active', entitlementState: 'active' };
   }

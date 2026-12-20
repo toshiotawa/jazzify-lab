@@ -311,6 +311,39 @@ describe('stripe billing helpers', () => {
         lemonSubscriptionStatus: null,
       }),
     ).toBe(true);
+    expect(
+      hasPaidPremiumForCoaching({
+        subscription: {
+          provider: 'stripe',
+          status: 'active',
+          entitlement_state: 'active',
+          pending_cancel_status: null,
+        },
+        lemonSubscriptionStatus: null,
+      }),
+    ).toBe(true);
+    expect(
+      hasPaidPremiumForCoaching({
+        subscription: {
+          provider: 'lemon',
+          status: 'active',
+          entitlement_state: 'active',
+          pending_cancel_status: null,
+        },
+        lemonSubscriptionStatus: null,
+      }),
+    ).toBe(true);
+    expect(
+      hasPaidPremiumForCoaching({
+        subscription: {
+          provider: 'apple',
+          status: 'active',
+          entitlement_state: 'active',
+          pending_cancel_status: null,
+        },
+        lemonSubscriptionStatus: null,
+      }),
+    ).toBe(false);
   });
 
   it('reads the Lemon profile fallback from the same sources as billing-status', async () => {
@@ -329,6 +362,17 @@ describe('stripe billing helpers', () => {
       'active',
     );
     await expect(userHasPaidPremiumForCoaching(expiredRow, 'user-1')).resolves.toBe(false);
+
+    const appleActiveRow = supabaseWithRows(
+      {
+        provider: 'apple',
+        status: 'active',
+        entitlement_state: 'active',
+        pending_cancel_status: null,
+      },
+      null,
+    );
+    await expect(userHasPaidPremiumForCoaching(appleActiveRow, 'user-1')).resolves.toBe(false);
   });
 
   it('claims JP only for a blank country when geo is Japan, and never overwrites a country', async () => {
@@ -1958,6 +2002,7 @@ describe('stripe billing helpers', () => {
 
 const supabaseWithRows = (
   subscription: {
+    provider?: string | null;
     status: string;
     entitlement_state: string;
     pending_cancel_status: string | null;

@@ -349,6 +349,14 @@ extension SupabaseService {
             .execute().value
     }
 
+    func fetchCoachingFreePreviewSlide(slideId: UUID) async throws -> CoachingFreePreviewSlideDTO {
+        struct Params: Encodable { let p_slide_id: UUID }
+        return try await client
+            .rpc("fetch_coaching_free_preview_slide", params: Params(p_slide_id: slideId))
+            .execute()
+            .value
+    }
+
     func fetchCoachingSlideCatalogAudience() async throws -> String {
         try await client.rpc("fetch_coaching_slide_effective_audience").execute().value
     }

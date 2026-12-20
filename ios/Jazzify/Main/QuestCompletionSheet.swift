@@ -66,7 +66,7 @@ private enum ChapterPremiumUpsellCopy {
     }
 
     static func trialLabel(locale: AppLocale) -> String {
-        locale == .ja ? "7日間無料で始める" : "Start 7-day free trial"
+        locale == .ja ? "プレミアムを始める" : "Start Premium"
     }
 
     static func stayLabel(locale: AppLocale) -> String {

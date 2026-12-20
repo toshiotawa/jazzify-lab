@@ -122,10 +122,12 @@ function nextBillingAmountUsd(planCode: string, pendingPlanCode: string | null):
 }
 
 function isPaidPremiumForCoaching(
+  provider: string,
   status: string,
   entitlementState: string,
   pendingCancelScheduled: boolean,
 ): boolean {
+  if (provider !== 'stripe' && provider !== 'lemon') return false;
   return status === 'active' && entitlementState === 'active' && !pendingCancelScheduled;
 }
 
@@ -346,7 +348,7 @@ function buildBillingResponse(
 
     can_start_coaching:
       coachingSubscription === null &&
-      isPaidPremiumForCoaching(status, entitlementState, pendingCancelScheduled),
+      isPaidPremiumForCoaching(provider, status, entitlementState, pendingCancelScheduled),
   };
 }
 
@@ -433,7 +435,7 @@ Deno.serve(async (req: Request) => {
 
       .maybeSingle();
 
-    const isBundledWithPremium =
+    const isStripeBundledWithPremium =
       subscription != null &&
       subscription.provider === 'stripe' &&
       coachingRow != null &&
@@ -441,6 +443,14 @@ Deno.serve(async (req: Request) => {
       typeof subscription.provider_subscription_id === 'string' &&
       subscription.provider_subscription_id.length > 0 &&
       subscription.provider_subscription_id === coachingRow.provider_subscription_id;
+
+    const isAppleBundledWithPremium =
+      subscription != null &&
+      subscription.provider === 'apple' &&
+      coachingRow != null &&
+      coachingRow.provider === 'apple';
+
+    const isBundledWithPremium = isStripeBundledWithPremium || isAppleBundledWithPremium;
 
     const premiumPendingCancelForCoaching =
       subscription != null && isPendingCancelScheduled(subscription.pending_cancel_status ?? null);

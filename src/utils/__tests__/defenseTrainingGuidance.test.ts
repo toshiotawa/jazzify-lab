@@ -215,8 +215,9 @@ describe('defenseResultNextStepLabel', () => {
 });
 
 describe('block complete copy', () => {
-  it('offers the 7-day trial, training, and map return in that order', () => {
-    expect(defenseBlockCompleteTrialLabel(false)).toBe('7日無料で続きを試す');
+  it('offers Premium unlock, training, and map return in that order', () => {
+    expect(defenseBlockCompleteTrialLabel(false)).toBe('プレミアムで続きをプレイ');
+    expect(defenseBlockCompleteTrialLabel(true)).toBe('Unlock the next tier with Premium');
     expect(defenseBlockCompleteTrainingLabel(false)).toBe('トレーニングを試す');
     expect(defenseBlockCompleteTrainingLabel(true)).toBe('Try Training');
   });

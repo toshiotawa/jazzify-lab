@@ -39,7 +39,7 @@ const paywallMessage = (input: MarketingEmailInput): { subject: string; body: st
       return {
         subject: 'プランを確認する',
         body: input.includeTrialCta
-          ? '7日間の無料トライアルは、Jazzifyアプリの「設定 → サブスクリプション」から始められます。'
+          ? 'プレミアムや上位プラン（初回7日間無料トライアル付き）は、Jazzifyアプリの「設定 → サブスクリプション」から確認できます。'
           : '続きを利用するには、Jazzifyアプリの「設定 → サブスクリプション」からプレミアムに加入できます。',
         path: '/main',
         label: 'アプリを開く',
@@ -48,7 +48,7 @@ const paywallMessage = (input: MarketingEmailInput): { subject: string; body: st
     return {
       subject: 'Review your plan options',
       body: input.includeTrialCta
-        ? 'You can start a 7-day free trial in the Jazzify app under Settings → Subscriptions.'
+        ? 'You can review Premium and higher plans (with a 7-day free trial where eligible) in the Jazzify app under Settings → Subscriptions.'
         : 'To continue, you can subscribe to Premium in the Jazzify app under Settings → Subscriptions.',
       path: '/main',
       label: 'Open the app',
@@ -58,7 +58,7 @@ const paywallMessage = (input: MarketingEmailInput): { subject: string; body: st
     return {
       subject: 'プランを確認する',
       body: input.includeTrialCta
-        ? '7日間の無料トライアルとプランの詳細は、アカウント画面で確認できます。ご自身の練習に合うか、内容を見てからご検討ください。'
+        ? 'プレミアムやコーチング（初回7日間無料トライアル付き）の詳細は、アカウント画面で確認できます。ご自身の練習に合うか、内容を見てからご検討ください。'
         : '利用できる内容やプランの詳細はアカウント画面で確認できます。ご自身の練習に合うか、内容を見てからご検討ください。',
       path: '/main/account',
       label: 'Jazzifyで確認する',
@@ -67,7 +67,7 @@ const paywallMessage = (input: MarketingEmailInput): { subject: string; body: st
   return {
     subject: 'Review your plan options',
     body: input.includeTrialCta
-      ? 'You can review the 7-day free trial and plan details from your account, then decide whether they fit your practice.'
+      ? 'You can review Premium and Personal Coaching (with a 7-day free trial for first-time subscribers) from your account, then decide whether they fit your practice.'
       : 'You can review plan details from your account. Take a look and decide whether they fit your practice.',
     path: '/main/account',
     label: 'Open in Jazzify',

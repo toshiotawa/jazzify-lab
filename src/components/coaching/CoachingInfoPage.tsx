@@ -45,6 +45,7 @@ import {
   type StripeCheckoutRegionBlockCode,
 } from '@/utils/stripeBillingClient';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
+import { hasNonExpiredBillingProvider } from '@/utils/membershipDisplay';
 
 const coachingCheckoutFlagEnabled =
   import.meta.env.VITE_ENABLE_STRIPE_COACHING_CHECKOUT === 'true';
@@ -93,6 +94,7 @@ const CoachingInfoPage: React.FC = () => {
       }));
 
   const inAppBrowserOnly = isIOSWebView();
+  const showAppleBillingNotice = hasNonExpiredBillingProvider(billingPayload, 'apple');
   const useStripeCheckout = shouldUseStripePremiumWebCheckout({
     country: profile?.country ?? null,
     geoCountry: geoCountry ?? null,
@@ -112,7 +114,10 @@ const CoachingInfoPage: React.FC = () => {
     billingPayload?.coaching_subscription?.entitlement_state === 'payment_issue_no_access';
   const canStartCoaching = billingPayload?.can_start_coaching === true;
   const canStartCoachingCheckout =
-    (coachingCheckoutFlagEnabled || profile?.isAdmin === true) && menuVisible && !inAppBrowserOnly;
+    (coachingCheckoutFlagEnabled || profile?.isAdmin === true) &&
+    menuVisible &&
+    !inAppBrowserOnly &&
+    !showAppleBillingNotice;
   const showWebCoachingAddonCheckout = canStartCoachingCheckout && canStartCoaching;
   const showWebBundleCheckout =
     canStartCoachingCheckout &&
@@ -252,7 +257,7 @@ const CoachingInfoPage: React.FC = () => {
     }
   };
 
-  const addonPriceLabel =
+  const addonAmountLabel =
     billingCurrency === 'USD'
       ? `${formatUsdAmount(COACHING_PRICING_USD.monthly)}/month`
       : `月額${formatJpyAmount(COACHING_PRICING_JPY.monthly)}（税込）`;
@@ -264,11 +269,11 @@ const CoachingInfoPage: React.FC = () => {
 
   const priceHint = isEnglishCopy
     ? billingCurrency === 'USD'
-      ? `Personal coaching is ${addonPriceLabel} via Stripe. Free members can bundle it with monthly Premium for ${bundlePriceLabel}.`
-      : `Personal coaching is ¥${COACHING_PRICING_JPY.monthly.toLocaleString('en-US')}/month (tax incl.) via Stripe. Free members can bundle it with monthly Premium for ¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('en-US')}/month.`
+      ? `The Premium + Coaching tier is ${bundlePriceLabel} via Stripe (7-day free trial for first-time subscribers). Existing Premium members can keep their current plan and upgrade for +${addonAmountLabel}.`
+      : `The Premium + Coaching tier is ¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('en-US')}/month (tax incl.) via Stripe (7-day free trial for first-time subscribers). Existing Premium members can keep their current plan and upgrade for +¥${COACHING_PRICING_JPY.monthly.toLocaleString('en-US')}/month.`
     : billingCurrency === 'USD'
-      ? `コーチングは月額${formatUsdAmount(COACHING_PRICING_USD.monthly)}（Stripe 決済）。Free 会員の方は Premium 月額とまとめて ${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}/月 でお申し込みいただけます。`
-      : `コーチングは${addonPriceLabel}（Stripe 決済）。Free 会員の方は Premium 月額とまとめて ${bundlePriceLabel} でお申し込みいただけます。`;
+      ? `上位プラン「プレミアム＋コーチング」は月額${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}（Stripe 決済・初回7日間無料トライアル）。現在のプレミアム契約を維持したまま、+${addonAmountLabel}の追加でアップグレードできます。`
+      : `上位プラン「プレミアム＋コーチング」は${bundlePriceLabel}（Stripe 決済・初回7日間無料トライアル）。現在のプレミアム契約を活かしたまま、${addonAmountLabel}の追加でアップグレードできます。`;
 
   return (
     <div className="w-full h-full flex flex-col bg-gradient-game text-white">
@@ -277,7 +282,7 @@ const CoachingInfoPage: React.FC = () => {
         <div className="max-w-3xl mx-auto space-y-6 pb-8">
           <header className="space-y-3">
             <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">
-              {isEnglishCopy ? 'Jazzify Personal Coaching' : 'Jazzify 個別コーチング'}
+              {isEnglishCopy ? 'Top Plan · Premium + Coaching' : '上位プラン · プレミアム＋コーチング'}
             </p>
             <h1 className="text-2xl sm:text-3xl font-bold leading-snug">
               {isEnglishCopy
@@ -347,6 +352,22 @@ const CoachingInfoPage: React.FC = () => {
             ))}
           </div>
 
+          {showAppleBillingNotice ? (
+            <div
+              role="alert"
+              className="rounded-xl border border-orange-500/45 bg-orange-950/35 p-4 space-y-2"
+            >
+              <p className="text-sm font-bold text-orange-200">
+                {isEnglishCopy ? 'Subscribed via iOS app' : 'iOS版アプリでサブスクリプション契約中'}
+              </p>
+              <p className="text-xs sm:text-sm text-orange-100/90 leading-relaxed">
+                {isEnglishCopy
+                  ? 'Your subscription is active through the iOS app. Please manage or upgrade to Premium + Coaching inside the iOS app, or via Settings → Apple ID → Subscriptions.'
+                  : 'iOS版アプリでサブスクリプション契約中のため、上位プラン（プレミアム＋コーチング）への変更や管理は iOS アプリ内、または端末の 設定 → Apple ID → サブスクリプション から行ってください。'}
+              </p>
+            </div>
+          ) : null}
+
           {!menuVisible ? (
             <p className="text-sm text-gray-400">
               {isEnglishCopy
@@ -355,7 +376,7 @@ const CoachingInfoPage: React.FC = () => {
             </p>
           ) : null}
 
-          {hasCoachingPaymentIssue ? (
+          {hasCoachingPaymentIssue && !showAppleBillingNotice ? (
             <div className="rounded-lg border border-rose-500/40 bg-rose-950/30 p-4 space-y-3">
               <p className="text-sm text-rose-100">
                 {isEnglishCopy
@@ -374,7 +395,7 @@ const CoachingInfoPage: React.FC = () => {
             </div>
           ) : null}
 
-          {!hasCoachingPaymentIssue && !isPremiumMember ? (
+          {!showAppleBillingNotice && !hasCoachingPaymentIssue && !isPremiumMember ? (
             showWebBundleCheckout ? (
               <div className="rounded-xl border border-emerald-500/45 bg-emerald-950/30 p-5 space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
@@ -506,16 +527,31 @@ const CoachingInfoPage: React.FC = () => {
             )
           ) : null}
 
-          {menuVisible && !hasCoachingPaymentIssue && isPremiumMember && billingPayload !== null && !canStartCoaching ? (
+          {!showAppleBillingNotice &&
+          menuVisible &&
+          !hasCoachingPaymentIssue &&
+          isPremiumMember &&
+          billingPayload !== null &&
+          !canStartCoaching ? (
             <p className="text-sm text-amber-200">
               {isEnglishCopy
-                ? 'Coaching is available after your paid Premium subscription starts, subject to eligibility.'
-                : 'お申し込みには有料 Premium への移行と対象条件の確認が必要です。'}
+                ? 'Premium + Coaching is available after your paid Premium subscription starts, subject to eligibility.'
+                : '上位プランへのお申し込みには有料 Premium への移行と対象条件の確認が必要です。'}
             </p>
           ) : null}
 
-          {inAppBrowserOnly ? null : showWebCoachingAddonCheckout ? (
-            <div className="space-y-3">
+          {inAppBrowserOnly || showAppleBillingNotice ? null : showWebCoachingAddonCheckout ? (
+            <div className="rounded-xl border border-emerald-500/45 bg-emerald-950/30 p-5 space-y-3">
+              <h2 className="text-base font-bold text-emerald-100">
+                {isEnglishCopy
+                  ? 'Upgrade to Premium + Coaching'
+                  : '上位プラン（プレミアム＋コーチング）へアップグレード'}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                {isEnglishCopy
+                  ? `Keep your current Premium subscription and upgrade to Premium + Coaching for +${addonAmountLabel}.`
+                  : `現在のプレミアム契約を活かしたまま、${addonAmountLabel}の追加で上位プラン（プレミアム＋コーチング）へアップグレードできます。`}
+              </p>
               {addonCampaignTexts ? (
                 <div className="rounded-lg border border-emerald-500/45 bg-emerald-950/30 px-3.5 py-2.5 space-y-1">
                   <div className="flex items-center gap-2 text-xs font-bold text-emerald-200">
@@ -550,8 +586,8 @@ const CoachingInfoPage: React.FC = () => {
                 {checkoutBusy
                   ? '…'
                   : isEnglishCopy
-                    ? 'Apply for coaching'
-                    : 'コーチングを申し込む'}
+                    ? 'Upgrade to Premium + Coaching'
+                    : '上位プラン（プレミアム＋コーチング）へアップグレード'}
               </button>
               {isTaxUnsupportedRegion ? (
                 <p role="alert" className="text-xs text-amber-200 mt-2">

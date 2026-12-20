@@ -925,6 +925,7 @@ export const jpyCheckoutAutomaticTaxEnabled = (
 ): boolean => env.STRIPE_JPY_AUTOMATIC_TAX === 'true';
 
 export interface CoachingPremiumSubscriptionRow {
+  provider?: string | null;
   status: string | null;
   entitlement_state: string | null;
   pending_cancel_status: string | null;
@@ -934,12 +935,16 @@ export interface CoachingPremiumSubscriptionRow {
  * Same paid-Premium rule as billing-status can_start_coaching.
  * A subscriptions row wins. With no row, only lemon_subscription_status
  * 'active' counts. 'on_trial' does not.
+ * Apple IAP premium subscribers cannot add a separate Web Stripe coaching plan.
  */
 export const hasPaidPremiumForCoaching = (input: {
   subscription: CoachingPremiumSubscriptionRow | null;
   lemonSubscriptionStatus?: string | null;
 }): boolean => {
   if (input.subscription) {
+    if (input.subscription.provider === 'apple') {
+      return false;
+    }
     return (
       input.subscription.status === 'active' &&
       input.subscription.entitlement_state === 'active' &&
@@ -2298,7 +2303,7 @@ export const userHasPaidPremiumForCoaching = async (
 ): Promise<boolean> => {
   const { data, error } = await supabase
     .from('subscriptions')
-    .select('status, entitlement_state, pending_cancel_status')
+    .select('provider, status, entitlement_state, pending_cancel_status')
     .eq('user_id', userId)
     .maybeSingle();
   if (error) return false;

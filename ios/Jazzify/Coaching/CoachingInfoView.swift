@@ -3,69 +3,145 @@ import SwiftUI
 /// App Store–compliant coaching overview (no external purchase links or checkout CTAs).
 struct CoachingInfoView: View {
     let locale: AppLocale
+    var isArchive: Bool = false
+    var onCoachingPurchased: (() -> Void)? = nil
+
+    @EnvironmentObject private var appState: AppState
     @Environment(\.dismiss) private var dismiss
+    @State private var showSubscription = false
+
+    private var t: (_ ja: String, _ en: String) -> String {
+        { ja, en in locale == .ja ? ja : en }
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(locale == .ja ? "個別コーチング" : "Personal Coaching")
+                    Text(t("プレミアム＋コーチング", "Premium + Coaching"))
                         .font(.title2.bold())
                     Text(
-                        locale == .ja
-                            ? "契約当日の初回アンケートから始まる、あなた専用の14日間ジャズ練習プラン。毎日の課題・スライド実践・練習メモで、迷わず上達できます。"
-                            : "Start from your Day 1 questionnaire with a personalized 14-day jazz practice plan—combining daily tasks, interactive slides, playing drills, and practice notes."
+                        t(
+                            "プレミアムの全機能（フレーズディフェンス第2ブロック以降・クエスト・トレーニング）に、あなた専用の14日間ジャズ練習プラン・AI／講師メッセージ相談・コーチング全スライド教材がセットになった上位プランです。",
+                            "Our full tier combining every Premium feature (Phrase Defense Block 2+, Quests, Training) with a personalized 14-day jazz practice plan, AI & instructor messaging, and all coaching slide lessons."
+                        )
                     )
                     .font(.body)
                     .foregroundStyle(.secondary)
                 }
 
                 infoCard(
-                    title: locale == .ja ? "1日目の初回アンケートから設計" : "Starts with your Day 1 questionnaire",
-                    body: locale == .ja
-                        ? "契約したその日が第1ブロックの初日。楽器・経験・1日の練習時間・音を出せる環境・目標に合わせて、14日間プランと中長期の目標を組み立てます。"
-                        : "Your first 14-day block begins on day one. Share your instrument, level, schedule, and goals to shape your 14-day focus and longer-term roadmap."
+                    title: t("1日目の初回アンケートから設計", "Starts with your Day 1 questionnaire"),
+                    body: t(
+                        "契約したその日が第1ブロックの初日。楽器・経験・1日の練習時間・音を出せる環境・目標に合わせて、14日間プランと中長期の目標を組み立てます。",
+                        "Your first 14-day block begins on day one. Share your instrument, level, schedule, and goals to shape your 14-day focus and longer-term roadmap."
+                    )
                 )
 
                 infoCard(
-                    title: locale == .ja ? "お使いのタイムゾーンの0:00に毎日開放" : "Unlocks at 0:00 in your timezone",
-                    body: locale == .ja
-                        ? "順番にクリアして次へ進み、未来の日付は当日までロック。練習できない日があっても後からまとめてプレイして追いつけます。"
-                        : "Days open sequentially at local midnight (future dates stay locked). Missed a day? You can catch up on past unlocked days together later."
+                    title: t("お使いのタイムゾーンの0:00に毎日開放", "Unlocks at 0:00 in your timezone"),
+                    body: t(
+                        "順番にクリアして次へ進み、未来の日付は当日までロック。練習できない日があっても後からまとめてプレイして追いつけます。",
+                        "Days open sequentially at local midnight (future dates stay locked). Missed a day? You can catch up on past unlocked days together later."
+                    )
                 )
 
                 infoCard(
-                    title: locale == .ja ? "スライド教材＋ゲーム実践課題＋練習メモ" : "Slides, embedded game drills & daily notes",
-                    body: locale == .ja
-                        ? "スライド内に譜面バトル・フレーズディフェンス・精密トレーニング等の実践課題を収録。「簡単すぎる／難しすぎる」を毎日の練習メモで伝えられます。"
-                        : "Slides include embedded Staff Battle, Phrase Defense, and Precision Training drills. Share how today's difficulty felt in your daily practice note."
+                    title: t("スライド教材＋ゲーム実践課題＋練習メモ", "Slides, embedded game drills & daily notes"),
+                    body: t(
+                        "スライド内に譜面バトル・フレーズディフェンス・精密トレーニング等の実践課題を収録。「簡単すぎる／難しすぎる」を毎日の練習メモで伝えられます。",
+                        "Slides include embedded Staff Battle, Phrase Defense, and Precision Training drills. Share how today's difficulty felt in your daily practice note."
+                    )
                 )
 
                 infoCard(
-                    title: locale == .ja ? "AI毎日返信＋ブロック切替時の手動調整" : "Daily AI replies & adaptive adjustments",
-                    body: locale == .ja
-                        ? "メッセージの返信は基本的にAIが1日1回行い、2週間に1度ほどブロックが変わるタイミングで永吉俊雄がカリキュラム調整・必要な手動返信を行います。音を出せる曜日のリクエストも可能です。"
-                        : "AI replies once a day and refines your curriculum from your messages and progress. You can also request playing assignments only on specific days you can play out loud."
+                    title: t("AI毎日返信＋ブロック切替時の手動調整", "Daily AI replies & adaptive adjustments"),
+                    body: t(
+                        "メッセージの返信は基本的にAIが1日1回行い、2週間に1度ほどブロックが変わるタイミングで永吉俊雄がカリキュラム調整・必要な手動返信を行います。音を出せる曜日のリクエストも可能です。",
+                        "AI replies once a day and refines your curriculum from your messages and progress. You can also request playing assignments only on specific days you can play out loud."
+                    )
                 )
 
-                Text(
-                    locale == .ja
-                        ? "プレミアム会員向けのオプションサービスです。"
-                        : "This is an optional add-on for Premium members."
-                )
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+                if appState.isCoachingSubscribed {
+                    HStack(spacing: 8) {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(.green)
+                        Text(t("プレミアム＋コーチングをご利用中です。", "You're subscribed to Premium + Coaching."))
+                            .font(.subheadline.bold())
+                            .foregroundStyle(.white)
+                    }
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.green.opacity(0.14))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                } else if appState.canShowIAP {
+                    Button {
+                        showSubscription = true
+                    } label: {
+                        HStack(spacing: 8) {
+                            Text(
+                                isArchive
+                                    ? t("コーチングを再開する", "Resume coaching")
+                                    : t("プレミアム＋コーチングを始める", "Start Premium + Coaching")
+                            )
+                            .font(.headline)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.subheadline.bold())
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Color(hex: "047857"))
+                } else {
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: "info.circle.fill")
+                            .foregroundStyle(.orange)
+                        Text(
+                            t(
+                                "Web版で契約手続き済みです。プランの変更・解約はWeb版から行ってください。",
+                                "Your subscription was purchased on the web. Please manage your plan from the web version."
+                            )
+                        )
+                        .font(.footnote)
+                        .foregroundStyle(.white.opacity(0.88))
+                    }
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.orange.opacity(0.12))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(Color.orange.opacity(0.3), lineWidth: 1)
+                    )
+                }
             }
             .padding()
         }
         .background(Color(hex: "0f172a").ignoresSafeArea())
-        .navigationTitle(locale == .ja ? "コーチング" : "Coaching")
+        .navigationTitle(t("コーチング", "Coaching"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(locale == .ja ? "閉じる" : "Close") {
+                Button(t("閉じる", "Close")) {
                     dismiss()
                 }
+            }
+        }
+        .sheet(isPresented: $showSubscription) {
+            SubscriptionView(
+                entry: .coaching,
+                onCoachingPurchased: {
+                    showSubscription = false
+                    onCoachingPurchased?()
+                }
+            )
+            .environmentObject(appState)
+        }
+        .onChange(of: showSubscription) { isPresented in
+            if !isPresented && appState.isCoachingSubscribed {
+                onCoachingPurchased?()
             }
         }
         .preferredColorScheme(.dark)

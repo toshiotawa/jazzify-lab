@@ -32,6 +32,7 @@ struct CoachingRootView: View {
     @State private var retry = 0
     @State private var onboardingReady = false
     @State private var pendingSlideCelebration: CoachingStepCompletedNotificationPayload?
+    @State private var showCoachingInfo = false
 
     private var locale: AppLocale { appState.locale }
     private let coachingBackground = Color(hex: "0f172a")
@@ -55,8 +56,13 @@ struct CoachingRootView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let readOnly, readOnly.owner == appState.profile?.id {
                 coachingTabBar.padding(.horizontal).padding(.top, 8)
-                CoachingReadOnlyPanel(view: readOnly, tab: tab, locale: locale)
-                    .id(readOnly.owner)
+                CoachingReadOnlyPanel(
+                    view: readOnly,
+                    tab: tab,
+                    locale: locale,
+                    onOpenInfo: { showCoachingInfo = true }
+                )
+                .id(readOnly.owner)
             } else if accessAllowed == false {
                 VStack(spacing: 12) {
                     Text(
@@ -120,6 +126,17 @@ struct CoachingRootView: View {
             if !visible && tab == .slides && slideDeepLink == nil {
                 tab = .today
             }
+        }
+        .navigationDestination(isPresented: $showCoachingInfo) {
+            CoachingInfoView(
+                locale: locale,
+                isArchive: readOnly?.archive ?? false,
+                onCoachingPurchased: {
+                    showCoachingInfo = false
+                    retry += 1
+                }
+            )
+            .environmentObject(appState)
         }
         .navigationTitle(locale == .ja ? "コーチング" : "Coaching")
         .navigationBarTitleDisplayMode(.inline)
@@ -249,6 +266,33 @@ struct CoachingLaunchSheet: View {
     }
 }
 
+struct CoachingFreePreviewSlideDTO: Decodable, Sendable {
+    let id: UUID
+    let courseId: UUID
+    let orderIndex: Int
+    let title: String
+    let titleEn: String?
+    let blocks: [CoachingSlideBlockDTO]
+    let quizQuestions: [CoachingQuizQuestionDTO]
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, blocks
+        case courseId = "course_id"
+        case orderIndex = "order_index"
+        case titleEn = "title_en"
+        case quizQuestions = "quiz_questions"
+    }
+
+    func displayTitle(locale: AppLocale) -> String {
+        if locale == .en,
+           let en = titleEn?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !en.isEmpty {
+            return en
+        }
+        return title
+    }
+}
+
 struct CoachingReadOnly: Decodable {
     struct Day: Decodable, Identifiable {
         struct Assignment: Decodable {
@@ -259,16 +303,61 @@ struct CoachingReadOnly: Decodable {
         let id: String
         let cycle: Int
         let number: Int
+        let totalDays: Int?
         let date: String?
         let goal: String
         let title: String
         let comment: String
         let tasks: [Assignment]
+
+        enum CodingKeys: String, CodingKey {
+            case id, cycle, number, date, goal, title, comment, tasks
+            case totalDays = "total_days"
+        }
+    }
+    struct Lesson: Decodable {
+        let id: UUID?
+        let orderIndex: Int
+        let title: String
+        let freePreview: Bool
+        let unlocked: Bool
+        let cleared: Bool
+
+        enum CodingKeys: String, CodingKey {
+            case id, title, unlocked, cleared
+            case orderIndex = "order_index"
+            case freePreview = "free_preview"
+        }
     }
     struct Course: Decodable, Identifiable {
         let id: UUID
         let title: String
-        let lessons: [String]
+        let lessons: [Lesson]
+
+        enum CodingKeys: String, CodingKey {
+            case id, title, lessons
+        }
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            id = try container.decode(UUID.self, forKey: .id)
+            title = try container.decode(String.self, forKey: .title)
+            if let structured = try? container.decode([Lesson].self, forKey: .lessons) {
+                lessons = structured
+            } else {
+                let titles = try container.decode([String].self, forKey: .lessons)
+                lessons = titles.enumerated().map { index, title in
+                    Lesson(
+                        id: nil,
+                        orderIndex: index + 1,
+                        title: title,
+                        freePreview: false,
+                        unlocked: false,
+                        cleared: false
+                    )
+                }
+            }
+        }
     }
     let owner: UUID
     let archive: Bool
@@ -281,18 +370,27 @@ private struct CoachingReadOnlyPanel: View {
     let view: CoachingReadOnly
     let tab: CoachingHubTab
     let locale: AppLocale
+    let onOpenInfo: () -> Void
     @State private var selectedID: String?
+    @State private var previewSlide: CoachingFreePreviewSlideDTO?
+    @State private var previewSlideId: UUID?
+    @State private var previewFallbackTitle: String?
+    @State private var isLoadingPreview = false
+    @State private var previewError: String?
+    @State private var zoomedImageURL: URL?
 
     private func t(_ ja: String, _ en: String) -> String { locale == .ja ? ja : en }
 
+    private func dayProgressLabel(_ day: CoachingReadOnly.Day) -> String {
+        if let total = day.totalDays, total > 0 {
+            return "Day \(day.number) / \(total)"
+        }
+        return "Day \(day.number)"
+    }
+
     var body: some View {
         VStack(spacing: 0) {
-            Text(view.archive
-                ? t("コーチングはお休み中です。過去の記録を閲覧できます。", "Coaching is paused. Your history is read-only.")
-                : t("コーチング体験版 · 架空の受講者の例です。", "Coaching preview · Example student"))
-                .font(.footnote)
-                .foregroundStyle(Color(hex: "ddd6fe"))
-                .padding(12)
+            topBanner
             if tab == .messages && view.archive {
                 CoachingMessagesView(readOnly: true)
             } else {
@@ -310,10 +408,10 @@ private struct CoachingReadOnlyPanel: View {
                 .id(tab)
             }
             Divider()
-            NavigationLink {
-                CoachingInfoView(locale: locale)
-            } label: {
-                Text(t("コーチングの詳細を見る", "Explore coaching"))
+            Button(action: onOpenInfo) {
+                Text(view.archive
+                    ? t("コーチングを再開する", "Resume coaching")
+                    : t("コーチングの詳細を見る", "Explore coaching"))
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 5)
@@ -323,6 +421,73 @@ private struct CoachingReadOnlyPanel: View {
             .padding(12)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .sheet(isPresented: Binding(
+            get: { zoomedImageURL != nil },
+            set: { if !$0 { zoomedImageURL = nil } }
+        )) {
+            if let url = zoomedImageURL {
+                NavigationStack {
+                    ZStack {
+                        Color.black.ignoresSafeArea()
+                        AsyncImage(url: url) { image in
+                            image
+                                .resizable()
+                                .scaledToFit()
+                        } placeholder: {
+                            ProgressView()
+                                .tint(.white)
+                        }
+                        .padding()
+                    }
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button(t("閉じる", "Close")) { zoomedImageURL = nil }
+                                .tint(.white)
+                        }
+                    }
+                }
+                .preferredColorScheme(.dark)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var topBanner: some View {
+        if view.archive {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(t("コーチングは現在お休み中です", "Coaching is currently paused"))
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.white)
+                Text(t(
+                    "これまでの練習記録は保存されています。再開すると、これまでの進捗を引き継いで練習できます。",
+                    "Your practice history is saved. Resume anytime to continue right where you left off."
+                ))
+                .font(.caption)
+                .foregroundStyle(Color(hex: "cbd5e1"))
+                Button(action: onOpenInfo) {
+                    Text(t("コーチングを再開する", "Resume coaching"))
+                        .font(.caption.bold())
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Color(hex: "047857"))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(12)
+            .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color(hex: "a78bfa").opacity(0.35), lineWidth: 1)
+            )
+            .padding(.horizontal)
+            .padding(.vertical, 10)
+        } else {
+            Text(t("コーチング体験版 · 架空の受講者の例です。", "Coaching preview · Example student"))
+                .font(.footnote)
+                .foregroundStyle(Color(hex: "ddd6fe"))
+                .padding(12)
+        }
     }
 
     @ViewBuilder private var plan: some View {
@@ -332,15 +497,33 @@ private struct CoachingReadOnlyPanel: View {
             )) {
                 ForEach(view.days) { item in
                     let date = item.date.map { $0 + " · " } ?? ""
-                    Text(date + t("ブロック", "Block ") + String(item.cycle) + " · Day " + String(item.number))
+                    Text(date + t("ブロック", "Block ") + String(item.cycle) + " · " + dayProgressLabel(item))
                         .tag(item.id)
                 }
             }
             .pickerStyle(.menu)
             .tint(Color(hex: "ddd6fe"))
             VStack(alignment: .leading, spacing: 12) {
-                if !day.goal.isEmpty { Text(day.goal).font(.subheadline).foregroundStyle(.mint) }
-                Text(day.title.isEmpty ? "Day " + String(day.number) : day.title).font(.headline)
+                HStack {
+                    Text(t("ブロック", "Block ") + String(day.cycle) + " · " + dayProgressLabel(day))
+                        .font(.caption.bold())
+                        .foregroundStyle(Color(hex: "ddd6fe"))
+                    Spacer()
+                }
+                if !day.goal.isEmpty {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(t("🎯 今回の目標", "🎯 Current Goal"))
+                            .font(.caption.bold())
+                            .foregroundStyle(.mint)
+                        Text(day.goal)
+                            .font(.subheadline)
+                            .foregroundStyle(.mint.opacity(0.95))
+                    }
+                    .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.mint.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
+                }
+                Text(day.title.isEmpty ? dayProgressLabel(day) : day.title).font(.headline)
                 if !day.comment.isEmpty { Text(day.comment).font(.subheadline) }
                 ForEach(day.tasks.indices, id: \.self) { index in
                     let task = day.tasks[index]
@@ -354,45 +537,385 @@ private struct CoachingReadOnlyPanel: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
             .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
+
+            if !view.archive {
+                Button(action: onOpenInfo) {
+                    Text(t("自分専用の練習プランを作ってもらう", "Get your personalized practice plan"))
+                        .font(.subheadline.bold())
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Color(hex: "7c3aed"))
+            }
         } else {
             Text(t("練習記録はまだありません。", "No practice history yet."))
         }
     }
 
     @ViewBuilder private var catalog: some View {
-        if view.courses.isEmpty { Text(t("公開中のコースはありません。", "No courses available.")) }
-        ForEach(view.courses) { course in
-            DisclosureGroup {
-                ForEach(course.lessons.indices, id: \.self) { index in
-                    Divider()
-                    Label(course.lessons[index], systemImage: "lock.fill")
-                        .font(.subheadline)
-                        .foregroundStyle(Color(hex: "cbd5e1"))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, 8)
-                }
-            } label: {
-                Text(course.title + " (" + String(course.lessons.count) + ")").font(.headline)
+        if isLoadingPreview || previewSlide != nil || previewError != nil {
+            previewSlideContent
+        } else {
+            if view.courses.isEmpty {
+                Text(t("公開中のコースはありません。", "No courses available."))
             }
+            ForEach(view.courses) { course in
+                DisclosureGroup {
+                    ForEach(course.lessons.indices, id: \.self) { index in
+                        let lesson = course.lessons[index]
+                        Divider()
+                        if lesson.freePreview, let slideId = lesson.id {
+                            Button {
+                                Task { await loadPreviewSlide(id: slideId, fallbackTitle: lesson.title) }
+                            } label: {
+                                HStack(spacing: 8) {
+                                    Image(systemName: "play.circle.fill")
+                                        .foregroundStyle(.mint)
+                                    Text(lesson.title)
+                                        .font(.subheadline.bold())
+                                        .foregroundStyle(.white)
+                                        .multilineTextAlignment(.leading)
+                                    Spacer()
+                                    Text(t("無料公開", "Free preview"))
+                                        .font(.caption2.bold())
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 3)
+                                        .background(Color.mint.opacity(0.2))
+                                        .foregroundStyle(.mint)
+                                        .cornerRadius(4)
+                                    Image(systemName: "chevron.right")
+                                        .font(.caption)
+                                        .foregroundStyle(Color(hex: "cbd5e1"))
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.vertical, 8)
+                            }
+                            .buttonStyle(.plain)
+                        } else {
+                            HStack(spacing: 8) {
+                                Image(systemName: "lock.fill")
+                                    .font(.caption)
+                                    .foregroundStyle(Color(hex: "94a3b8"))
+                                Text(lesson.title)
+                                    .font(.subheadline)
+                                    .foregroundStyle(Color(hex: "cbd5e1"))
+                                    .multilineTextAlignment(.leading)
+                                Spacer()
+                                if view.archive && lesson.cleared {
+                                    Text(t("クリア履歴あり", "Cleared before"))
+                                        .font(.caption2.bold())
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 3)
+                                        .background(Color.green.opacity(0.2))
+                                        .foregroundStyle(.green)
+                                        .cornerRadius(4)
+                                } else if view.archive && lesson.unlocked {
+                                    Text(t("解放履歴あり", "Unlocked before"))
+                                        .font(.caption2.bold())
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 3)
+                                        .background(Color(hex: "a78bfa").opacity(0.2))
+                                        .foregroundStyle(Color(hex: "ddd6fe"))
+                                        .cornerRadius(4)
+                                }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.vertical, 8)
+                        }
+                    }
+                } label: {
+                    Text(course.title + " (" + String(course.lessons.count) + ")").font(.headline)
+                }
+                .padding()
+                .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
+                .tint(Color(hex: "ddd6fe"))
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var previewSlideContent: some View {
+        Button {
+            clearPreviewSlide()
+        } label: {
+            Label(t("コース一覧に戻る", "Back to courses"), systemImage: "chevron.left")
+                .font(.subheadline.bold())
+                .foregroundStyle(Color(hex: "ddd6fe"))
+        }
+        .buttonStyle(.plain)
+
+        if isLoadingPreview {
+            HStack {
+                Spacer()
+                ProgressView()
+                    .tint(Color(hex: "a78bfa"))
+                Spacer()
+            }
+            .padding(.vertical, 32)
+        } else if let previewError {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(previewError)
+                    .font(.subheadline)
+                    .foregroundStyle(.orange)
+                if let slideId = previewSlideId {
+                    Button(t("再試行", "Retry")) {
+                        Task { await loadPreviewSlide(id: slideId, fallbackTitle: previewFallbackTitle) }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Color(hex: "047857"))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
             .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
-            .tint(Color(hex: "ddd6fe"))
+        } else if let slide = previewSlide {
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(t("無料公開", "Free preview"))
+                        .font(.caption2.bold())
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Color.mint.opacity(0.2))
+                        .foregroundStyle(.mint)
+                        .cornerRadius(4)
+                    Text(slide.displayTitle(locale: locale))
+                        .font(.title3.bold())
+                        .foregroundStyle(.white)
+                }
+
+                ForEach(Array(slide.blocks.enumerated()), id: \.offset) { _, block in
+                    previewSlideBlock(block)
+                }
+
+                if !slide.quizQuestions.isEmpty {
+                    previewQuizSection(slide.quizQuestions)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+            .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
+        }
+    }
+
+    @ViewBuilder
+    private func previewSlideBlock(_ block: CoachingSlideBlockDTO) -> some View {
+        switch block.type {
+        case "text":
+            let bodyText = (locale == .en && block.textEn?.isEmpty == false)
+                ? (block.textEn ?? "")
+                : (block.text ?? "")
+            ExternalHttpsText(text: bodyText)
+                .font(.body)
+        case "image":
+            if let url = block.displayImageURL(locale: locale) {
+                let caption = block.displayImageCaption(locale: locale)
+                VStack(alignment: .leading, spacing: 4) {
+                    Button {
+                        zoomedImageURL = url
+                    } label: {
+                        AsyncImage(url: url) { image in
+                            image
+                                .resizable()
+                                .scaledToFit()
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                                .frame(maxWidth: .infinity)
+                        } placeholder: {
+                            ProgressView()
+                                .frame(maxWidth: .infinity, minHeight: 120)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    if let caption, !caption.isEmpty {
+                        Text(caption)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+        case "audio":
+            if let urlString = block.url, let url = URL(string: urlString) {
+                CoachingSlideAudioPlayerBar(url: url, locale: locale)
+            }
+        case "game_task":
+            previewGameTaskCard(block)
+        default:
+            if let urlString = block.url, let url = URL(string: urlString) {
+                Link(destination: url) {
+                    HStack {
+                        Image(systemName: block.type == "youtube" || block.type == "video" ? "play.rectangle.fill" : "link")
+                        Text(block.caption?.isEmpty == false ? (block.caption ?? urlString) : urlString)
+                            .lineLimit(1)
+                        Spacer()
+                        Image(systemName: "arrow.up.right.square")
+                    }
+                    .padding(12)
+                    .background(Color.white.opacity(0.08))
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                }
+            }
+        }
+    }
+
+    private func previewGameTaskCard(_ block: CoachingSlideBlockDTO) -> some View {
+        let title = (locale == .en && block.titleEn?.isEmpty == false)
+            ? (block.titleEn ?? "")
+            : (block.title ?? "")
+        let desc = (locale == .en && block.descriptionEn?.isEmpty == false)
+            ? (block.descriptionEn ?? "")
+            : (block.description ?? "")
+        let typeLabel = previewTaskTypeLabel(block.taskType ?? "")
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "lock.fill")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                Text(typeLabel)
+                    .font(.caption.bold())
+                    .foregroundStyle(Color(hex: "ddd6fe"))
+                Spacer()
+                Text(t("体験見本", "Preview"))
+                    .font(.caption2.bold())
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Color.orange.opacity(0.2))
+                    .foregroundStyle(.orange)
+                    .cornerRadius(4)
+            }
+            if !title.isEmpty {
+                Text(title)
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.white)
+            }
+            if !desc.isEmpty {
+                ExternalHttpsText(text: desc)
+                    .font(.caption)
+                    .foregroundStyle(Color(hex: "cbd5e1"))
+            }
+            Text(t("プレミアム＋コーチングでプレイできます。", "Available to play with Premium + Coaching."))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .stroke(Color.white.opacity(0.14), lineWidth: 1)
+        )
+    }
+
+    private func previewTaskTypeLabel(_ type: String) -> String {
+        switch type {
+        case "defense": return t("フレーズディフェンス", "Phrase Defense")
+        case "ear_training": return t("譜面バトル", "Staff battle")
+        case "survival": return t("サバイバル", "Survival")
+        case "training": return t("トレーニング", "Training")
+        case "training_goal_set": return t("トレーニング目標", "Training goals")
+        case "balloon_rush": return t("バルーンラッシュ", "Balloon Rush")
+        case "video_lesson": return t("動画", "Video")
+        case "fantasy": return t("ファンタジー", "Fantasy")
+        case "input_tutorial": return t("入力チュートリアル", "Input tutorial")
+        default: return type.isEmpty ? t("ゲーム課題", "Practice task") : type
+        }
+    }
+
+    private func previewQuizSection(_ questions: [CoachingQuizQuestionDTO]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Divider()
+            HStack(spacing: 6) {
+                Image(systemName: "lock.fill")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                Text(t("確認クイズ（閲覧のみ）", "Quiz (preview only)"))
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.white)
+            }
+            ForEach(questions) { question in
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(question.displayPrompt(locale: locale))
+                        .font(.subheadline)
+                        .foregroundStyle(.white)
+                    ForEach(question.options) { option in
+                        HStack(spacing: 8) {
+                            Image(systemName: "circle")
+                                .font(.caption2)
+                                .foregroundStyle(.gray)
+                            Text(option.displayLabel(locale: locale))
+                                .font(.caption)
+                                .foregroundStyle(Color(hex: "cbd5e1"))
+                        }
+                    }
+                }
+                .padding(10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 8))
+            }
+            Text(t(
+                "確認クイズの回答・採点はプレミアム＋コーチングで利用できます。",
+                "Quiz submission and grading are available with Premium + Coaching."
+            ))
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+        }
+    }
+
+    private func clearPreviewSlide() {
+        previewSlide = nil
+        previewSlideId = nil
+        previewFallbackTitle = nil
+        previewError = nil
+        isLoadingPreview = false
+    }
+
+    @MainActor
+    private func loadPreviewSlide(id: UUID, fallbackTitle: String?) async {
+        previewSlideId = id
+        previewFallbackTitle = fallbackTitle
+        previewSlide = nil
+        previewError = nil
+        isLoadingPreview = true
+        defer { isLoadingPreview = false }
+        do {
+            previewSlide = try await SupabaseService.shared.fetchCoachingFreePreviewSlide(slideId: id)
+        } catch {
+            previewError = t(
+                "無料公開スライドを読み込めませんでした。",
+                "Could not load the free preview slide."
+            )
         }
     }
 
     private var examples: some View {
-        ForEach(view.examples.indices, id: \.self) { index in
-            let student = index.isMultiple(of: 2)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(student ? t("受講者", "Student") : t("AIコーチ", "AI Coach"))
-                    .font(.caption.bold()).foregroundStyle(Color(hex: "ddd6fe"))
-                Text(view.examples[index])
-                    .padding(12)
-                    .background(student ? Color(hex: "065f46") : Color(hex: "334155"),
-                                in: RoundedRectangle(cornerRadius: 12))
+        VStack(alignment: .leading, spacing: 14) {
+            ForEach(view.examples.indices, id: \.self) { index in
+                let student = index.isMultiple(of: 2)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(student ? t("受講者", "Student") : t("AIコーチ", "AI Coach"))
+                        .font(.caption.bold()).foregroundStyle(Color(hex: "ddd6fe"))
+                    Text(view.examples[index])
+                        .padding(12)
+                        .background(student ? Color(hex: "065f46") : Color(hex: "334155"),
+                                    in: RoundedRectangle(cornerRadius: 12))
+                }
+                .padding(student ? .leading : .trailing, 32)
+                .frame(maxWidth: .infinity, alignment: student ? .trailing : .leading)
             }
-            .padding(student ? .leading : .trailing, 32)
-            .frame(maxWidth: .infinity, alignment: student ? .trailing : .leading)
+            if !view.archive && !view.examples.isEmpty {
+                Text(t(
+                    "※架空の会話例です。実際は1日1回のAIコーチによる返信と、約2週間（ブロック切替）ごとの講師による方針・課題調整で進みます。",
+                    "Note: This is a fictional example. Coaching includes daily AI coach replies and instructor adjustments to your plan and assignments roughly every two weeks at each block transition."
+                ))
+                .font(.caption)
+                .foregroundStyle(Color(hex: "cbd5e1"))
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10)
+                        .stroke(Color.white.opacity(0.12), lineWidth: 1)
+                )
+            }
         }
     }
 }

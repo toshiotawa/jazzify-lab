@@ -130,7 +130,7 @@ enum SoftLandingFreeTier {
         switch entry {
         case .chapterComplete, .mainQuest, .softLanding, .phraseDefense:
             return true
-        case .default, .lessonList, .dashboard, .resumeModal, .accountModal:
+        case .default, .lessonList, .dashboard, .resumeModal, .accountModal, .coaching:
             return false
         }
     }

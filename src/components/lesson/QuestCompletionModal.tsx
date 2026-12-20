@@ -24,7 +24,7 @@ const CHAPTER_PREMIUM_UPSELL_COPY = {
     nextChapterTitle: 'Cブルースのコードをつかむ',
     nextChapterBody: 'コードの響きと進行をつかむ。使える要素を増やしながら、自分のフレーズへ進みます。',
     softLandingLabel: 'コードランを無料で始める',
-    trialLabel: '第2章を7日無料で試す',
+    trialLabel: 'プレミアムで第2章へ進む',
     stayLabel: 'ホームに戻る',
   },
   en: {
@@ -35,7 +35,7 @@ const CHAPTER_PREMIUM_UPSELL_COPY = {
     nextChapterTitle: 'Get a Grip on C Blues Chords',
     nextChapterBody: 'Learn chord colors and the blues progression. Add more tools and build your own phrases.',
     softLandingLabel: 'Start Chord Run free',
-    trialLabel: 'Try Chapter 2 free for 7 days',
+    trialLabel: 'Continue to Chapter 2 with Premium',
     stayLabel: 'Return home',
   },
 } as const;

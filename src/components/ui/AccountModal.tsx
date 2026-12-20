@@ -644,7 +644,10 @@ const AccountPage: React.FC = () => {
   const showCoachingSection = Boolean(
     billingPayload &&
       (billingPayload.coaching_subscription ||
-        (coachingCheckoutEnabled && !isIOSWebView() && isPremiumMember)),
+        (coachingCheckoutEnabled &&
+          !isIOSWebView() &&
+          !showAppleBillingNotice &&
+          isPremiumMember)),
   );
 
   /** フリー・期限切れでは次回更新日・請求額を出さない（DBに period 残存していても） */
@@ -1437,13 +1440,13 @@ const AccountPage: React.FC = () => {
                   {showAppleBillingNotice && (
                     <div className="bg-orange-900/20 rounded-lg p-3 border border-orange-700/30 mt-2">
                       <p className="text-sm text-orange-200 font-semibold mb-1">
-                        {isEnglishCopy ? 'Subscribed via iOS app' : 'iOS版で手続き済み'}
+                        {isEnglishCopy ? 'Subscribed via iOS app' : 'iOS版アプリでサブスクリプション契約中'}
                       </p>
 
-                      <p className="text-xs text-gray-400">
+                      <p className="text-xs text-gray-300 leading-relaxed">
                         {isEnglishCopy
-                          ? 'To view or cancel your subscription, go to Settings → Apple ID → Subscriptions.'
-                          : 'サブスクリプションの確認・解約は、設定 → Apple ID → サブスクリプションから行えます。'}
+                          ? 'Your subscription is active through the iOS app. Please manage or upgrade to Premium + Coaching inside the iOS app, or via Settings → Apple ID → Subscriptions.'
+                          : 'iOS版アプリでサブスクリプション契約中のため、上位プラン（プレミアム＋コーチング）への変更や管理は iOS アプリ内、または端末の 設定 → Apple ID → サブスクリプション から行ってください。'}
                       </p>
                     </div>
                   )}
@@ -1596,7 +1599,7 @@ const AccountPage: React.FC = () => {
                   {showCoachingSection && billingPayload && (
                       <div className="bg-emerald-900/20 rounded-lg p-3 border border-emerald-700/30 mt-2 space-y-2">
                         <p className="text-sm text-emerald-200 font-semibold mb-1">
-                          {isEnglishCopy ? 'Personal coaching' : '個別コーチング'}
+                          {isEnglishCopy ? 'Premium + Coaching' : '上位プラン（プレミアム＋コーチング）'}
                         </p>
 
                         {billingPayload.coaching_subscription ? (
@@ -1637,17 +1640,21 @@ const AccountPage: React.FC = () => {
                                 );
                               }
 
-                              return (
-                                <p className="text-xs text-gray-400">
-                                  {coachingSub.is_bundled_with_premium
-                                    ? isEnglishCopy
-                                      ? 'Coaching is bundled with your monthly Premium subscription.'
-                                      : '個別コーチングはPremiumとまとめて月額請求中です。'
-                                    : isEnglishCopy
-                                      ? 'Coaching add-on is active as a separate subscription.'
-                                      : '個別コーチングはPremiumとは別契約として有効です。'}
-                                </p>
-                              );
+                                return (
+                                  <p className="text-xs text-gray-400">
+                                    {coachingSub.provider === 'apple'
+                                      ? isEnglishCopy
+                                        ? 'Managed via the iOS app / Apple ID Subscriptions.'
+                                        : 'iOS アプリ内（Apple ID サブスクリプション）で管理中です。'
+                                      : coachingSub.is_bundled_with_premium
+                                        ? isEnglishCopy
+                                          ? 'Premium + Coaching is billed monthly as one subscription.'
+                                          : 'プレミアム＋コーチングをまとめて月額請求中です。'
+                                        : isEnglishCopy
+                                          ? 'Coaching upgrade is active alongside your Premium subscription.'
+                                          : 'プレミアム契約にコーチングを追加して利用中です。'}
+                                  </p>
+                                );
                             })()}
 
                             {(() => {
@@ -1679,7 +1686,8 @@ const AccountPage: React.FC = () => {
                               );
                             })()}
 
-                            {billingPayload.coaching_subscription.can_resume && (
+                            {billingPayload.coaching_subscription.can_resume &&
+                              billingPayload.coaching_subscription.provider === 'stripe' && (
                               <button
                                 type="button"
                                 className="btn btn-sm btn-primary w-full"
@@ -1696,7 +1704,8 @@ const AccountPage: React.FC = () => {
                               </button>
                             )}
 
-                            {billingPayload.coaching_subscription.can_cancel && (
+                            {billingPayload.coaching_subscription.can_cancel &&
+                              billingPayload.coaching_subscription.provider === 'stripe' && (
                               <button
                                 type="button"
                                 className="btn btn-sm btn-outline w-full text-red-300 border-red-700/50"
@@ -1735,14 +1744,14 @@ const AccountPage: React.FC = () => {
                           </>
                         ) : (
                           <>
-                            <p className="text-xs text-gray-400">
+                            <p className="text-xs text-gray-300 leading-relaxed">
                               {isEnglishCopy
                                 ? billingCurrency === 'USD'
-                                  ? 'Monthly $39 via Stripe. Billed separately from Premium.'
-                                  : 'Monthly ¥5,980 via Stripe. Premium and coaching are billed separately.'
+                                  ? 'Keep your current Premium plan and upgrade to Premium + Coaching for +$39/month via Stripe.'
+                                  : 'Keep your current Premium plan and upgrade to Premium + Coaching for +¥5,980/month via Stripe.'
                                 : billingCurrency === 'USD'
-                                  ? 'コーチングは月額$39（USD）・Stripe 決済。Premium とは別契約です。'
-                                  : '月額5,980円（税込）。Premiumとは別契約・別請求です。'}
+                                  ? '現在のプレミアム契約を活かしたまま、月額$39の追加で上位プラン（プレミアム＋コーチング）へアップグレードできます。'
+                                  : '現在のプレミアム契約を活かしたまま、月額5,980円（税込）の追加で上位プラン（プレミアム＋コーチング）へアップグレードできます。'}
                             </p>
 
                             {!isIOSWebView() ? (
@@ -1754,14 +1763,14 @@ const AccountPage: React.FC = () => {
                                 }}
                               >
                                 {isEnglishCopy
-                                  ? 'View coaching plans →'
-                                  : '個別コーチングの詳細を見る →'}
+                                  ? 'Upgrade to Premium + Coaching →'
+                                  : '上位プランの詳細・アップグレード →'}
                               </button>
                             ) : (
                               <p className="text-xs text-amber-300">
                                 {isEnglishCopy
-                                  ? 'Manage coaching from the Jazzify website in your browser.'
-                                  : 'コーチングの詳細・申込はブラウザ版 Jazzify からご確認ください。'}
+                                  ? 'Manage your plan inside the iOS app or via Settings → Apple ID → Subscriptions.'
+                                  : '上位プランへの変更・管理は iOS アプリ内、または設定 → Apple ID → サブスクリプションから行ってください。'}
                               </p>
                             )}
                           </>

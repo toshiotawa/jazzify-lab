@@ -6,6 +6,7 @@ final class StoreManager: ObservableObject {
     static let shared = StoreManager()
 
     @Published var monthlyProduct: Product?
+    @Published var coachingProduct: Product?
     @Published var yearlyProduct: Product?
     /// 商品カタログ取得中（初回オープン前の分岐用に、未取得かつ失敗なしのときも true 扱いで UI 側がスピナーにできるよう loadProducts 先頭で立てる）
     @Published private(set) var isLoadingProduct = false
@@ -13,6 +14,7 @@ final class StoreManager: ObservableObject {
     @Published private(set) var productFetchFailure: ProductFetchFailure?
     @Published var purchaseState: PurchaseState = .idle
     @Published var isSubscribed = false
+    @Published var hasActiveCoachingIAP = false
     @Published var currentSubscription: Transaction?
     /// Apple ID には有効な購読があるが、`appAccountToken` がログイン中の会員と一致しない
     @Published var subscriptionBelongsToOtherAccount = false
@@ -28,6 +30,7 @@ final class StoreManager: ObservableObject {
         if id == nil {
             subscriptionBelongsToOtherAccount = false
             isSubscribed = false
+            hasActiveCoachingIAP = false
             currentSubscription = nil
         }
     }
@@ -42,7 +45,11 @@ final class StoreManager: ObservableObject {
         let raceResult: ProductFetchRaceResult = await withTaskGroup(of: ProductFetchRaceResult.self) { group in
             group.addTask { @MainActor in
                 do {
-                    let products = try await Product.products(for: [Config.iapProductID, Config.iapYearlyProductID])
+                    let products = try await Product.products(for: [
+                        Config.iapProductID,
+                        Config.iapCoachingProductID,
+                        Config.iapYearlyProductID,
+                    ])
                     return .fetched(.success(products))
                 } catch {
                     return .fetched(.failure(error))
@@ -63,20 +70,23 @@ final class StoreManager: ObservableObject {
         switch raceResult {
         case .timedOut:
             monthlyProduct = nil
+            coachingProduct = nil
             yearlyProduct = nil
             productFetchFailure = .timedOut
         case .fetched(let result):
             switch result {
             case .success(let products):
                 monthlyProduct = products.first { $0.id == Config.iapProductID }
+                coachingProduct = products.first { $0.id == Config.iapCoachingProductID }
                 yearlyProduct = products.first { $0.id == Config.iapYearlyProductID }
-                if monthlyProduct == nil && yearlyProduct == nil {
+                if monthlyProduct == nil && coachingProduct == nil {
                     productFetchFailure = .noProducts
                 } else {
                     productFetchFailure = nil
                 }
             case .failure(let error):
                 monthlyProduct = nil
+                coachingProduct = nil
                 yearlyProduct = nil
                 productFetchFailure = .storeError(error.localizedDescription)
             }
@@ -144,21 +154,51 @@ final class StoreManager: ObservableObject {
     }
 
     private func isJazzifyProductID(_ id: String) -> Bool {
-        id == Config.iapProductID || id == Config.iapYearlyProductID
+        id == Config.iapProductID
+            || id == Config.iapCoachingProductID
+            || id == Config.iapYearlyProductID
+    }
+
+    private func productPriority(_ productID: String) -> Int {
+        switch productID {
+        case Config.iapCoachingProductID: return 3
+        case Config.iapProductID: return 2
+        case Config.iapYearlyProductID: return 1
+        default: return 0
+        }
+    }
+
+    private func isHigherPriorityTransaction(_ candidate: Transaction, than current: Transaction?) -> Bool {
+        guard let current else { return true }
+        let candidatePriority = productPriority(candidate.productID)
+        let currentPriority = productPriority(current.productID)
+        if candidatePriority != currentPriority {
+            return candidatePriority > currentPriority
+        }
+        let candidateExpiry = candidate.expirationDate ?? .distantPast
+        let currentExpiry = current.expirationDate ?? .distantPast
+        return candidateExpiry > currentExpiry
     }
 
     private func checkCurrentEntitlements() async {
         var foundActive = false
+        var foundCoaching = false
         var mismatch = false
         var matchedTransaction: Transaction?
 
         for await result in Transaction.currentEntitlements {
             if let transaction = try? checkVerified(result) {
-                guard isJazzifyProductID(transaction.productID) else { continue }
+                guard isJazzifyProductID(transaction.productID),
+                      transaction.revocationDate == nil else { continue }
                 switch entitlementAlignment(for: transaction) {
                 case .matches:
                     foundActive = true
-                    matchedTransaction = transaction
+                    if transaction.productID == Config.iapCoachingProductID {
+                        foundCoaching = true
+                    }
+                    if isHigherPriorityTransaction(transaction, than: matchedTransaction) {
+                        matchedTransaction = transaction
+                    }
                 case .wrongAccount:
                     mismatch = true
                 case .notForThisProduct:
@@ -167,8 +207,9 @@ final class StoreManager: ObservableObject {
             }
         }
 
-        subscriptionBelongsToOtherAccount = mismatch
+        subscriptionBelongsToOtherAccount = mismatch && !foundActive
         isSubscribed = foundActive
+        hasActiveCoachingIAP = foundCoaching
         currentSubscription = matchedTransaction
     }
 
@@ -200,24 +241,7 @@ final class StoreManager: ObservableObject {
         await transaction.finish()
 
         if isJazzifyProductID(transaction.productID) {
-            if transaction.revocationDate != nil {
-                isSubscribed = false
-                currentSubscription = nil
-                subscriptionBelongsToOtherAccount = false
-            } else {
-                switch entitlementAlignment(for: transaction) {
-                case .matches:
-                    isSubscribed = true
-                    currentSubscription = transaction
-                    subscriptionBelongsToOtherAccount = false
-                case .wrongAccount:
-                    isSubscribed = false
-                    currentSubscription = nil
-                    subscriptionBelongsToOtherAccount = true
-                case .notForThisProduct:
-                    break
-                }
-            }
+            await checkCurrentEntitlements()
         }
 
         if transaction.revocationDate == nil,
@@ -228,17 +252,29 @@ final class StoreManager: ObservableObject {
 
     private func handleSuccessfulPurchase(_ transaction: Transaction, product: Product? = nil) async {
         isSubscribed = true
-        currentSubscription = transaction
+        if transaction.productID == Config.iapCoachingProductID {
+            hasActiveCoachingIAP = true
+        }
+        if isHigherPriorityTransaction(transaction, than: currentSubscription) {
+            currentSubscription = transaction
+        }
         subscriptionBelongsToOtherAccount = false
         if let userId = currentUserId {
-            let resolvedProduct = product
-                ?? (transaction.productID == Config.iapYearlyProductID ? yearlyProduct : monthlyProduct)
+            let resolvedProduct: Product? = product ?? {
+                switch transaction.productID {
+                case Config.iapCoachingProductID: return coachingProduct
+                case Config.iapYearlyProductID: return yearlyProduct
+                case Config.iapProductID: return monthlyProduct
+                default: return nil
+                }
+            }()
             let price = resolvedProduct.map { NSDecimalNumber(decimal: $0.price).doubleValue } ?? 0
+            let currency = resolvedProduct?.priceFormatStyle.currencyCode ?? "JPY"
             AnalyticsTracker.trackPurchase(
                 userId: userId,
                 transactionId: String(transaction.id),
                 value: price,
-                currency: "JPY"
+                currency: currency
             )
         }
         await syncWithServer(transaction)
@@ -258,14 +294,17 @@ final class StoreManager: ObservableObject {
                 let productId: String
                 let originalTransactionId: String
                 let appAccountToken: String
+                let expiresDate: Int?
                 let action: String
             }
 
+            let expiresDateMs = transaction.expirationDate.map { Int($0.timeIntervalSince1970 * 1000) }
             let payload = SyncPayload(
                 transactionId: String(transaction.id),
                 productId: transaction.productID,
                 originalTransactionId: String(transaction.originalID),
                 appAccountToken: userId.uuidString.lowercased(),
+                expiresDate: expiresDateMs,
                 action: "client_sync"
             )
 

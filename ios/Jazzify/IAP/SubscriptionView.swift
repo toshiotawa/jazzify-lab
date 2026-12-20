@@ -11,6 +11,7 @@ enum SubscriptionEntry {
     case accountModal
     case softLanding
     case phraseDefense
+    case coaching
 
     var analyticsSource: String {
         switch self {
@@ -32,6 +33,8 @@ enum SubscriptionEntry {
             return "soft_landing"
         case .phraseDefense:
             return "phrase_defense"
+        case .coaching:
+            return "coaching"
         }
     }
 }
@@ -39,6 +42,7 @@ enum SubscriptionEntry {
 struct SubscriptionView: View {
     var entry: SubscriptionEntry = .default
     var onContinueFree: (() -> Void)? = nil
+    var onCoachingPurchased: (() -> Void)? = nil
     @EnvironmentObject var appState: AppState
     @StateObject private var store = StoreManager.shared
     @Environment(\.dismiss) private var dismiss
@@ -47,31 +51,44 @@ struct SubscriptionView: View {
     @State private var selectedPlanID: String?
     @State private var didTrackPaywallView = false
     @State private var didTrackPaywallDismiss = false
+    @State private var showManageSubscriptions = false
 
     private var locale: AppLocale { appState.locale }
 
     private static let paywallAccent = Color(hex: "2dd4bf")
 
+    private var hasAnyActivePlan: Bool {
+        appState.isPremium || appState.isCoachingSubscribed
+    }
+
+    private var hasCoaching: Bool {
+        appState.isCoachingSubscribed || store.hasActiveCoachingIAP
+    }
+
     private var selectedProduct: Product? {
         if let id = selectedPlanID {
-            if id == Config.iapYearlyProductID { return store.yearlyProduct }
+            if id == Config.iapCoachingProductID { return store.coachingProduct }
             if id == Config.iapProductID { return store.monthlyProduct }
         }
-        return store.yearlyProduct ?? store.monthlyProduct
+        if entry == .coaching {
+            return store.coachingProduct ?? store.monthlyProduct
+        }
+        return store.monthlyProduct ?? store.coachingProduct
     }
 
     private var hasAnyProduct: Bool {
-        store.monthlyProduct != nil || store.yearlyProduct != nil
+        store.monthlyProduct != nil || store.coachingProduct != nil
     }
 
     private var loadedProducts: [Product] {
-        [store.monthlyProduct, store.yearlyProduct].compactMap { $0 }
+        [store.monthlyProduct, store.coachingProduct].compactMap { $0 }
     }
 
-    /// 選択プラン向けにトライアルUIを出すか（当該プランの intro offer × 当該プランの StoreKit 資格）
+    /// 選択プラン向けにトライアルUIを出すか（コーチング上位プラン限定 × intro offer × StoreKit 資格）
     private func showsIntroPaywallDetails(for product: Product) -> Bool {
         guard appState.canShowIAP,
-              !appState.isPremium,
+              !hasAnyActivePlan,
+              product.id == Config.iapCoachingProductID,
               product.subscription?.introductoryOffer != nil,
               introEligibleProductIDs.contains(product.id)
         else { return false }
@@ -85,7 +102,7 @@ struct SubscriptionView: View {
     }
 
     private var introEligibilityTaskID: String {
-        "\(store.monthlyProduct?.id ?? "")|\(store.yearlyProduct?.id ?? "")"
+        "\(store.monthlyProduct?.id ?? "")|\(store.coachingProduct?.id ?? "")"
     }
 
     private var isCheckingIntroEligibility: Bool {
@@ -94,7 +111,7 @@ struct SubscriptionView: View {
 
     private var showsStickyPurchaseBar: Bool {
         appState.canShowIAP
-            && !appState.isPremium
+            && !hasAnyActivePlan
             && hasAnyProduct
             && selectedProduct != nil
     }
@@ -120,7 +137,7 @@ struct SubscriptionView: View {
         guard didTrackPaywallView,
               !didTrackPaywallDismiss,
               appState.canShowIAP,
-              !appState.isPremium,
+              !hasAnyActivePlan,
               appState.profile != nil
         else { return }
         didTrackPaywallDismiss = true
@@ -146,7 +163,7 @@ struct SubscriptionView: View {
                         if !appState.canShowIAP {
                             webSubscribedHeaderSection
                             webSubscribedSection
-                        } else if appState.isPremium {
+                        } else if hasAnyActivePlan {
                             activeSubscriptionSection
                         } else {
                             purchaseSection
@@ -171,13 +188,21 @@ struct SubscriptionView: View {
                     }
                 }
             }
+            .manageSubscriptionsSheet(isPresented: $showManageSubscriptions)
+            .onChange(of: showManageSubscriptions) { isPresented in
+                if !isPresented {
+                    Task {
+                        await appState.refreshBillingStatus()
+                    }
+                }
+            }
             .task {
                 await store.loadProducts()
                 await appState.refreshBillingIfNeeded()
             }
             .onAppear {
                 if appState.canShowIAP,
-                   !appState.isPremium,
+                   !hasAnyActivePlan,
                    let userId = appState.profile?.id {
                     didTrackPaywallView = true
                     AnalyticsTracker.trackPaywallView(userId: userId, source: entry.analyticsSource)
@@ -198,7 +223,8 @@ struct SubscriptionView: View {
                 var groupHistoryCache: [String: Bool] = [:]
                 var eligibleIDs: Set<String> = []
                 for product in loadedProducts {
-                    guard let sub = product.subscription,
+                    guard product.id == Config.iapCoachingProductID,
+                          let sub = product.subscription,
                           sub.introductoryOffer != nil
                     else { continue }
                     var eligible = await sub.isEligibleForIntroOffer
@@ -263,19 +289,50 @@ struct SubscriptionView: View {
         featureRow(icon: "dumbbell.fill", text: locale == .ja ? "トレーニング" : "Training")
     }
 
+    @ViewBuilder
+    private var coachingBenefitRows: some View {
+        featureRow(
+            icon: "calendar.badge.clock",
+            text: locale == .ja ? "あなた専用の個別練習プラン" : "Personalized practice plan"
+        )
+        featureRow(
+            icon: "message.fill",
+            text: locale == .ja ? "AI・講師メッセージ相談" : "AI & instructor messaging"
+        )
+        featureRow(
+            icon: "book.pages.fill",
+            text: locale == .ja ? "コーチング全スライド教材" : "All coaching slide lessons"
+        )
+    }
+
     // MARK: - Already Active
+
+    private var isYearlySubscription: Bool {
+        store.currentSubscription?.productID == Config.iapYearlyProductID
+            || appState.billingStatus?.planCode == "core_yearly"
+    }
+
+    private var isAppleManagedSubscription: Bool {
+        appState.billingStatus?.provider == .apple || store.currentSubscription != nil
+    }
 
     private var activeSubscriptionSection: some View {
         VStack(spacing: 20) {
             VStack(spacing: 8) {
-                Text(locale == .ja ? "Jazzify Premiumをご利用中です" : "You're on Jazzify Premium")
+                Text(hasCoaching
+                     ? (locale == .ja ? "プレミアム＋コーチングをご利用中です" : "You're on Premium + Coaching")
+                     : (locale == .ja ? "Jazzify Premiumをご利用中です" : "You're on Jazzify Premium"))
                     .font(.title2.bold())
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
 
-                Text(locale == .ja
-                     ? "フレーズディフェンス第2ブロック以降・クエスト・トレーニングが利用できます"
-                     : "Phrase Defense from Block 2, Quests, and Training are available")
+                Text(hasCoaching
+                     ? (locale == .ja
+                        ? "プレミアムの全機能と個別コーチング機能がすべて利用できます"
+                        : "All Premium features and personal coaching are available")
+                     : (locale == .ja
+                        ? "フレーズディフェンス第2ブロック以降・クエスト・トレーニングが利用できます"
+                        : "Phrase Defense from Block 2, Quests, and Training are available"))
                     .font(.subheadline)
                     .foregroundStyle(.gray)
                     .multilineTextAlignment(.center)
@@ -284,17 +341,56 @@ struct SubscriptionView: View {
 
             activePlanCard
 
+            if !hasCoaching {
+                if let coachingProduct = store.coachingProduct {
+                    coachingUpgradeCard(product: coachingProduct)
+                } else if entry == .coaching && !store.isLoadingProduct {
+                    coachingPreparingNotice
+                }
+            }
+
             VStack(alignment: .leading, spacing: 10) {
-                Text(locale == .ja ? "ご利用中の特典" : "Your Premium benefits")
+                Text(locale == .ja ? "ご利用中の特典" : "Your active benefits")
                     .font(.subheadline.bold())
                     .foregroundStyle(.white)
 
                 premiumBenefitRows
+                if hasCoaching {
+                    coachingBenefitRows
+                }
             }
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.white.opacity(0.06))
             .cornerRadius(12)
+
+            if isAppleManagedSubscription {
+                Button {
+                    showManageSubscriptions = true
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                        Text(isYearlySubscription
+                             ? (locale == .ja ? "月額プランへの変更・解約手続き" : "Switch to monthly or manage subscription")
+                             : (locale == .ja ? "プラン変更・解約手続き" : "Change plan or cancel"))
+                            .font(.subheadline.weight(.semibold))
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.caption.bold())
+                    }
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .padding(.horizontal, 14)
+                }
+                .buttonStyle(.plain)
+                .background(Color.white.opacity(0.1))
+                .cornerRadius(10)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10)
+                        .stroke(Color.white.opacity(0.24), lineWidth: 1)
+                )
+            }
 
             Button {
                 dismiss()
@@ -315,16 +411,6 @@ struct SubscriptionView: View {
             .buttonStyle(.borderedProminent)
             .tint(Self.paywallAccent)
 
-            if let billing = appState.billingStatus, billing.provider == .apple {
-                Text(locale == .ja
-                     ? "解約・プラン変更は、設定 → Apple ID → サブスクリプションから行えます。"
-                     : "To cancel or change your plan, go to Settings → Apple ID → Subscriptions.")
-                    .font(.caption)
-                    .foregroundStyle(.gray)
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-
             if activeSubscriptionProduct != nil {
                 Text(locale == .ja
                      ? "表示価格は国・地域により異なる場合があります。最新はApp Storeの表示に従います。"
@@ -337,12 +423,127 @@ struct SubscriptionView: View {
         }
     }
 
+    private func coachingUpgradeCard(product: Product) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(locale == .ja ? "上位プラン" : "Upgrade")
+                .font(.caption2.bold())
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Color(hex: "a78bfa").opacity(0.25))
+                .foregroundStyle(Color(hex: "ddd6fe"))
+                .cornerRadius(4)
+
+            Text(locale == .ja
+                 ? "上位プラン（プレミアム＋コーチング）にアップグレード"
+                 : "Upgrade to Premium + Coaching")
+                .font(.headline)
+                .foregroundStyle(.white)
+
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(product.displayPrice)
+                    .font(.system(size: 22, weight: .bold))
+                    .foregroundStyle(.white)
+                Text(pricePeriodSuffix(for: product))
+                    .font(.subheadline)
+                    .foregroundStyle(.gray)
+            }
+
+            VStack(alignment: .leading, spacing: 6) {
+                coachingBenefitRows
+            }
+
+            Button {
+                if let userId = appState.profile?.id {
+                    AnalyticsTracker.trackBeginCheckout(userId: userId, source: SubscriptionEntry.coaching.analyticsSource)
+                }
+                Task {
+                    try? await store.purchase(product)
+                    await appState.refreshBillingStatus()
+                    if store.hasActiveCoachingIAP || appState.isCoachingSubscribed {
+                        onCoachingPurchased?()
+                    }
+                }
+            } label: {
+                Group {
+                    switch store.purchaseState {
+                    case .purchasing:
+                        ProgressView()
+                            .tint(.white)
+                    default:
+                        HStack(spacing: 8) {
+                            Text(locale == .ja ? "アップグレードする" : "Upgrade Now")
+                                .font(.headline)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.subheadline.bold())
+                        }
+                        .padding(.horizontal, 12)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: 48)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(Color(hex: "059669"))
+            .disabled(store.purchaseState == .purchasing)
+
+            if case .failed(let message) = store.purchaseState {
+                Text(message)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+            }
+
+            if store.purchaseState == .pending {
+                Text(locale == .ja
+                     ? "購入の承認待ちです。承認後に有効になります。"
+                     : "Your purchase is pending approval. It will activate once approved.")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+            }
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(hex: "064e3b").opacity(0.28))
+        .cornerRadius(12)
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(Color(hex: "34d399").opacity(0.45), lineWidth: 1.5)
+        )
+    }
+
+    private var coachingPreparingNotice: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: "clock.fill")
+                .foregroundStyle(.orange)
+            Text(locale == .ja
+                 ? "プレミアム＋コーチングプランは現在準備中です。しばらくお待ちください。"
+                 : "The Premium + Coaching plan is currently being prepared. Please check back soon.")
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.9))
+            Spacer()
+        }
+        .padding(12)
+        .background(Color.orange.opacity(0.12))
+        .cornerRadius(10)
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .stroke(Color.orange.opacity(0.3), lineWidth: 1)
+        )
+    }
+
     private var activeSubscriptionProduct: Product? {
         if let productID = store.currentSubscription?.productID {
+            if productID == Config.iapCoachingProductID { return store.coachingProduct }
             if productID == Config.iapYearlyProductID { return store.yearlyProduct }
             if productID == Config.iapProductID { return store.monthlyProduct }
         }
-        return store.yearlyProduct ?? store.monthlyProduct
+        if hasCoaching {
+            return store.coachingProduct ?? store.monthlyProduct
+        }
+        if isYearlySubscription {
+            return store.yearlyProduct ?? store.monthlyProduct
+        }
+        return store.monthlyProduct ?? store.yearlyProduct
     }
 
     private var activePlanCard: some View {
@@ -507,6 +708,9 @@ struct SubscriptionView: View {
                     Task {
                         await store.restorePurchases()
                         await appState.refreshBillingStatus()
+                        if store.hasActiveCoachingIAP || appState.isCoachingSubscribed {
+                            onCoachingPurchased?()
+                        }
                     }
                 } label: {
                     Text(locale == .ja ? "購入を復元" : "Restore Purchases")
@@ -603,6 +807,10 @@ struct SubscriptionView: View {
                 Task {
                     try? await store.purchase(product)
                     await appState.refreshBillingStatus()
+                    if product.id == Config.iapCoachingProductID,
+                       store.hasActiveCoachingIAP || appState.isCoachingSubscribed {
+                        onCoachingPurchased?()
+                    }
                 }
             } label: {
                 Group {
@@ -682,107 +890,88 @@ struct SubscriptionView: View {
     }
 
     private var planSelectionSection: some View {
-        HStack(alignment: .top, spacing: 12) {
-            if let monthly = store.monthlyProduct {
-                planCard(product: monthly, isYearly: false, isSelected: selectedPlanID == monthly.id)
+        VStack(spacing: 12) {
+            if entry == .coaching && store.coachingProduct == nil {
+                coachingPreparingNotice
             }
-            if let yearly = store.yearlyProduct {
-                planCard(
-                    product: yearly,
-                    isYearly: true,
-                    isSelected: selectedPlanID == yearly.id,
-                    monthlyProduct: store.monthlyProduct
-                )
+            if let monthly = store.monthlyProduct {
+                planCard(product: monthly, isSelected: selectedPlanID == monthly.id)
+            }
+            if let coaching = store.coachingProduct {
+                planCard(product: coaching, isSelected: selectedPlanID == coaching.id)
             }
         }
     }
 
     private func planCard(
         product: Product,
-        isYearly: Bool,
-        isSelected: Bool,
-        monthlyProduct: Product? = nil
+        isSelected: Bool
     ) -> some View {
-        Button {
+        let isCoaching = product.id == Config.iapCoachingProductID
+        return Button {
             selectedPlanID = product.id
         } label: {
             VStack(alignment: .leading, spacing: 8) {
-                if isYearly {
-                    Text(locale == .ja ? "おすすめ" : "Best Value")
-                        .font(.caption2.bold())
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Color.yellow)
-                        .foregroundStyle(.black)
-                        .cornerRadius(4)
-                } else {
-                    Spacer()
-                        .frame(height: 22)
-                }
-
-                Text(planName(for: product))
-                    .font(.subheadline.bold())
-                    .foregroundStyle(.white)
-
-                HStack(alignment: .firstTextBaseline, spacing: 2) {
-                    Text(product.displayPrice)
-                        .font(.system(size: 20, weight: .bold))
-                        .foregroundStyle(.white)
-                    Text(pricePeriodSuffix(for: product))
-                        .font(.caption)
-                        .foregroundStyle(.gray)
-                }
-
-                if isYearly {
-                    Text(monthlyEquivalentText(yearly: product))
-                        .font(.caption)
-                        .foregroundStyle(Self.paywallAccent)
-
-                    Text(locale == .ja ? "約3ヶ月分お得" : "Save ~3 months")
-                        .font(.caption2.bold())
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Self.paywallAccent.opacity(0.2))
-                        .foregroundStyle(Self.paywallAccent)
-                        .cornerRadius(4)
-
-                    if let monthly = monthlyProduct, let savings = yearlySavingsText(monthly: monthly, yearly: product) {
-                        Text(savings)
+                HStack(spacing: 8) {
+                    if isCoaching {
+                        Text(locale == .ja ? "上位プラン" : "Full Plan")
                             .font(.caption2.bold())
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
-                            .background(Self.paywallAccent.opacity(0.2))
-                            .foregroundStyle(Self.paywallAccent)
+                            .background(Color(hex: "a78bfa").opacity(0.25))
+                            .foregroundStyle(Color(hex: "ddd6fe"))
                             .cornerRadius(4)
                     }
-                }
-
-                if showsIntroPaywallDetails(for: product),
-                   let offer = product.subscription?.introductoryOffer {
-                    Text(introTrialBadge(offer))
-                        .font(.caption2.bold())
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Color.green.opacity(0.2))
-                        .foregroundStyle(.green)
-                        .cornerRadius(4)
-                } else if !isYearly {
-                    Text(locale == .ja ? "いつでも解約できます" : "Cancel anytime")
-                        .font(.caption)
-                        .foregroundStyle(.gray)
-                }
-
-                Spacer(minLength: 0)
-
-                HStack {
+                    if showsIntroPaywallDetails(for: product),
+                       let offer = product.subscription?.introductoryOffer {
+                        Text(introTrialBadge(offer))
+                            .font(.caption2.bold())
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Color.green.opacity(0.2))
+                            .foregroundStyle(.green)
+                            .cornerRadius(4)
+                    }
                     Spacer()
                     Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                         .font(.title3)
                         .foregroundStyle(isSelected ? Self.paywallAccent : .gray)
                 }
+
+                HStack(alignment: .firstTextBaseline) {
+                    Text(planName(for: product))
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                    Spacer()
+                    HStack(alignment: .firstTextBaseline, spacing: 2) {
+                        Text(product.displayPrice)
+                            .font(.system(size: 20, weight: .bold))
+                            .foregroundStyle(.white)
+                        Text(pricePeriodSuffix(for: product))
+                            .font(.caption)
+                            .foregroundStyle(.gray)
+                    }
+                }
+
+                Text(isCoaching
+                     ? (locale == .ja
+                        ? "プレミアム全機能 ＋ 個別練習プラン ＋ AI・講師メッセージ相談 ＋ コーチング全スライド教材"
+                        : "All Premium features + personalized practice plan + AI & instructor messaging + all coaching slide lessons")
+                     : (locale == .ja
+                        ? "第2ブロック以降・クエスト・トレーニング解放"
+                        : "Unlocks Block 2+, Quests, and Training"))
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.8))
+                    .multilineTextAlignment(.leading)
+
+                if !showsIntroPaywallDetails(for: product) {
+                    Text(locale == .ja ? "いつでも解約できます" : "Cancel anytime")
+                        .font(.caption2)
+                        .foregroundStyle(.gray)
+                }
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 160, alignment: .topLeading)
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
             .background(Color.white.opacity(isSelected ? 0.1 : 0.06))
             .cornerRadius(12)
             .overlay(
@@ -798,21 +987,24 @@ struct SubscriptionView: View {
 
     private func ensureDefaultPlanSelection() {
         if let id = selectedPlanID {
-            if id == Config.iapYearlyProductID, store.yearlyProduct != nil { return }
+            if id == Config.iapCoachingProductID, store.coachingProduct != nil { return }
             if id == Config.iapProductID, store.monthlyProduct != nil { return }
         }
-        selectedPlanID = store.yearlyProduct?.id ?? store.monthlyProduct?.id
+        if entry == .coaching, let coaching = store.coachingProduct {
+            selectedPlanID = coaching.id
+            return
+        }
+        selectedPlanID = store.monthlyProduct?.id ?? store.coachingProduct?.id
     }
 
     private func planName(for product: Product) -> String {
-        guard let period = product.subscription?.subscriptionPeriod else {
-            return product.displayName
-        }
-        switch period.unit {
-        case .month:
-            return locale == .ja ? "月額プラン" : "Monthly Plan"
-        case .year:
-            return locale == .ja ? "年額プラン" : "Yearly Plan"
+        switch product.id {
+        case Config.iapCoachingProductID:
+            return locale == .ja ? "プレミアム＋コーチング" : "Premium + Coaching"
+        case Config.iapYearlyProductID:
+            return locale == .ja ? "プレミアム（年額）" : "Premium (Yearly)"
+        case Config.iapProductID:
+            return locale == .ja ? "プレミアム（月額）" : "Premium (Monthly)"
         default:
             return product.displayName
         }
@@ -830,19 +1022,6 @@ struct SubscriptionView: View {
         default:
             return ""
         }
-    }
-
-    private func monthlyEquivalentText(yearly: Product) -> String {
-        let monthly = yearly.price / 12
-        let formatted = monthly.formatted(yearly.priceFormatStyle)
-        return locale == .ja ? "月あたり \(formatted)" : "\(formatted)/month"
-    }
-
-    private func yearlySavingsText(monthly: Product, yearly: Product) -> String? {
-        let savings = monthly.price * 12 - yearly.price
-        guard savings > 0 else { return nil }
-        let formatted = savings.formatted(yearly.priceFormatStyle)
-        return locale == .ja ? "年間\(formatted)お得" : "Save \(formatted)/year"
     }
 
     private func productFetchFailureMessage(_ failure: ProductFetchFailure) -> String {
@@ -966,7 +1145,7 @@ struct SubscriptionView: View {
                 : "Pricing and free trial availability will be shown on the App Store confirmation screen."
         }
 
-        if entry == .chapterComplete && !showIntroPaywallDetails {
+        if entry == .chapterComplete && !showIntroPaywallDetails && product.id == Config.iapCoachingProductID {
             return SubscriptionCopy.chapterCompleteTrialUsedSubtitle(
                 locale: locale,
                 isYearly: periodUnit == .year,

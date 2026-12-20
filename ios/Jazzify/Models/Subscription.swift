@@ -155,13 +155,23 @@ struct BillingStatusResponse: Codable, Equatable, Sendable {
     }
 
     var canShowIAP: Bool {
-        guard provider.isWebProvider else { return true }
-        switch entitlementState {
-        case .expired, .paymentIssueNoAccess:
-            return true
-        case .active, .paymentIssueWithAccess, .cancelledButActiveUntilEnd:
-            return false
+        if provider.isWebProvider {
+            switch entitlementState {
+            case .active, .paymentIssueWithAccess, .cancelledButActiveUntilEnd:
+                return false
+            case .expired, .paymentIssueNoAccess:
+                break
+            }
         }
+        if let coaching = coachingSubscription, coaching.provider.isWebProvider {
+            switch coaching.entitlementState {
+            case .active, .paymentIssueWithAccess, .cancelledButActiveUntilEnd:
+                return false
+            case .expired, .paymentIssueNoAccess:
+                break
+            }
+        }
+        return true
     }
 
     var canDeleteAccount: Bool {

@@ -262,7 +262,7 @@ enum DefenseTrainingGuidanceResolver {
     }
 
     static func blockCompleteTrialLabel(locale: AppLocale) -> String {
-        locale == .ja ? "7日無料で続きを試す" : "Try the next tier free for 7 days"
+        locale == .ja ? "プレミアムで続きをプレイ" : "Unlock the next tier with Premium"
     }
 
     static func blockCompleteTrainingLabel(locale: AppLocale) -> String {

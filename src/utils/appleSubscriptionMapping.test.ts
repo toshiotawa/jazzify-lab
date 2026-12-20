@@ -1,9 +1,18 @@
 import {
+  APPLE_COACHING_PRODUCT_ID,
+  APPLE_MONTHLY_PRODUCT_ID,
+  APPLE_YEARLY_PRODUCT_ID,
   appleTrialBecameUsed,
+  decideAppleClientSync,
+  isAppleActiveEntitlementState,
+  isAppleCoachingProduct,
   isAppleFreeTrialOffer,
   mapAppleNotification,
   nextAppleTrialUsed,
+  planCodeForAppleProduct,
   rankForAppleSubscription,
+  shouldExpireAppleCoachingOnNotification,
+  shouldSkipAppleMirrorForExistingProvider,
 } from './appleSubscriptionMapping';
 
 describe('isAppleFreeTrialOffer', () => {
@@ -105,5 +114,166 @@ describe('rankForAppleSubscription', () => {
   it('downgrades to free when expired or no access', () => {
     expect(rankForAppleSubscription('expired')).toBe('free');
     expect(rankForAppleSubscription('payment_issue_no_access')).toBe('free');
+  });
+});
+
+describe('apple product helpers', () => {
+  it('maps product IDs to plan codes and detects coaching product', () => {
+    expect(planCodeForAppleProduct(APPLE_MONTHLY_PRODUCT_ID)).toBe('core_monthly');
+    expect(planCodeForAppleProduct(APPLE_YEARLY_PRODUCT_ID)).toBe('core_yearly');
+    expect(planCodeForAppleProduct(APPLE_COACHING_PRODUCT_ID)).toBe('core_monthly');
+    expect(planCodeForAppleProduct(undefined)).toBeNull();
+
+    expect(isAppleCoachingProduct(APPLE_COACHING_PRODUCT_ID)).toBe(true);
+    expect(isAppleCoachingProduct(APPLE_MONTHLY_PRODUCT_ID)).toBe(false);
+    expect(isAppleCoachingProduct(APPLE_YEARLY_PRODUCT_ID)).toBe(false);
+    expect(isAppleCoachingProduct(undefined)).toBe(false);
+  });
+
+  it('recognizes active entitlement states matching cross-provider guards', () => {
+    expect(isAppleActiveEntitlementState('active')).toBe(true);
+    expect(isAppleActiveEntitlementState('payment_issue_with_access')).toBe(true);
+    expect(isAppleActiveEntitlementState('cancelled_but_active_until_end')).toBe(true);
+    expect(isAppleActiveEntitlementState('payment_issue_no_access')).toBe(false);
+    expect(isAppleActiveEntitlementState('expired')).toBe(false);
+    expect(isAppleActiveEntitlementState(null)).toBe(false);
+  });
+});
+
+describe('shouldSkipAppleMirrorForExistingProvider', () => {
+  it('skips when another provider holds an active-like subscription', () => {
+    expect(
+      shouldSkipAppleMirrorForExistingProvider({ provider: 'stripe', entitlement_state: 'active' }),
+    ).toBe(true);
+    expect(
+      shouldSkipAppleMirrorForExistingProvider({
+        provider: 'lemon',
+        entitlement_state: 'payment_issue_with_access',
+      }),
+    ).toBe(true);
+    expect(
+      shouldSkipAppleMirrorForExistingProvider({
+        provider: 'stripe',
+        entitlement_state: 'cancelled_but_active_until_end',
+      }),
+    ).toBe(true);
+  });
+
+  it('allows mirroring for expired non-apple, apple, none, or missing rows', () => {
+    expect(
+      shouldSkipAppleMirrorForExistingProvider({ provider: 'stripe', entitlement_state: 'expired' }),
+    ).toBe(false);
+    expect(
+      shouldSkipAppleMirrorForExistingProvider({ provider: 'apple', entitlement_state: 'active' }),
+    ).toBe(false);
+    expect(
+      shouldSkipAppleMirrorForExistingProvider({ provider: 'none', entitlement_state: 'active' }),
+    ).toBe(false);
+    expect(shouldSkipAppleMirrorForExistingProvider(null)).toBe(false);
+  });
+});
+
+describe('decideAppleClientSync', () => {
+  it('skips active other-provider subscriptions', () => {
+    expect(
+      decideAppleClientSync(
+        { provider: 'stripe', entitlement_state: 'active', provider_product_id: null },
+        APPLE_COACHING_PRODUCT_ID,
+      ),
+    ).toEqual({ action: 'skip', reason: 'active_other_provider' });
+  });
+
+  it('prevents downgrading active apple coaching to premium or re-syncing identical active product', () => {
+    expect(
+      decideAppleClientSync(
+        {
+          provider: 'apple',
+          entitlement_state: 'active',
+          provider_product_id: APPLE_COACHING_PRODUCT_ID,
+        },
+        APPLE_MONTHLY_PRODUCT_ID,
+      ),
+    ).toEqual({ action: 'skip', reason: 'subscription_row_exists' });
+
+    expect(
+      decideAppleClientSync(
+        {
+          provider: 'apple',
+          entitlement_state: 'active',
+          provider_product_id: APPLE_MONTHLY_PRODUCT_ID,
+        },
+        APPLE_MONTHLY_PRODUCT_ID,
+      ),
+    ).toEqual({ action: 'skip', reason: 'subscription_row_exists' });
+  });
+
+  it('allows new purchase, re-subscribe from expired, and upgrade from premium to coaching', () => {
+    expect(decideAppleClientSync(null, APPLE_MONTHLY_PRODUCT_ID)).toEqual({
+      action: 'upsert',
+      planCode: 'core_monthly',
+      syncCoaching: false,
+    });
+
+    expect(
+      decideAppleClientSync(
+        {
+          provider: 'stripe',
+          entitlement_state: 'expired',
+          provider_product_id: null,
+        },
+        APPLE_YEARLY_PRODUCT_ID,
+      ),
+    ).toEqual({
+      action: 'upsert',
+      planCode: 'core_yearly',
+      syncCoaching: false,
+    });
+
+    expect(
+      decideAppleClientSync(
+        {
+          provider: 'apple',
+          entitlement_state: 'active',
+          provider_product_id: APPLE_MONTHLY_PRODUCT_ID,
+        },
+        APPLE_COACHING_PRODUCT_ID,
+      ),
+    ).toEqual({
+      action: 'upsert',
+      planCode: 'core_monthly',
+      syncCoaching: true,
+    });
+  });
+});
+
+describe('shouldExpireAppleCoachingOnNotification', () => {
+  it('expires coaching on non-coaching renewal/subscription/termination notifications', () => {
+    expect(
+      shouldExpireAppleCoachingOnNotification('DID_RENEW', APPLE_MONTHLY_PRODUCT_ID, 'active'),
+    ).toBe(true);
+    expect(
+      shouldExpireAppleCoachingOnNotification('SUBSCRIBED', APPLE_YEARLY_PRODUCT_ID, 'active'),
+    ).toBe(true);
+    expect(shouldExpireAppleCoachingOnNotification('EXPIRED', undefined, 'expired')).toBe(true);
+    expect(
+      shouldExpireAppleCoachingOnNotification('REFUND', APPLE_MONTHLY_PRODUCT_ID, 'expired'),
+    ).toBe(true);
+    expect(
+      shouldExpireAppleCoachingOnNotification('REVOKE', APPLE_MONTHLY_PRODUCT_ID, 'expired'),
+    ).toBe(true);
+  });
+
+  it('does not expire coaching for coaching product, renewal pref changes, or missing product active renewal', () => {
+    expect(
+      shouldExpireAppleCoachingOnNotification('DID_RENEW', APPLE_COACHING_PRODUCT_ID, 'active'),
+    ).toBe(false);
+    expect(
+      shouldExpireAppleCoachingOnNotification(
+        'DID_CHANGE_RENEWAL_PREF',
+        APPLE_MONTHLY_PRODUCT_ID,
+        'active',
+      ),
+    ).toBe(false);
+    expect(shouldExpireAppleCoachingOnNotification('DID_RENEW', undefined, 'active')).toBe(false);
   });
 });

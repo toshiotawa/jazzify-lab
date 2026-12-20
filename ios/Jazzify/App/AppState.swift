@@ -499,6 +499,26 @@ final class AppState: ObservableObject {
         return profile?.rank.isPremium ?? false
     }
 
+    var isCoachingSubscribed: Bool {
+        if store.hasActiveCoachingIAP {
+            return true
+        }
+        if let coaching = billingStatus?.coachingSubscription {
+            if let endsAt = coaching.currentPeriodEndsAt,
+               endsAt <= Date(),
+               coaching.entitlementState == .cancelledButActiveUntilEnd {
+                return false
+            }
+            switch coaching.entitlementState {
+            case .active, .paymentIssueWithAccess, .cancelledButActiveUntilEnd:
+                return true
+            case .paymentIssueNoAccess, .expired:
+                return false
+            }
+        }
+        return profile?.rank == .coaching
+    }
+
     var canShowIAP: Bool {
         billingStatus?.canShowIAP ?? true
     }
@@ -511,14 +531,21 @@ final class AppState: ObservableObject {
 
     /// トップのプロフィールカード・設定の「プラン」用。`isPremium` と矛盾しないよう、`profiles.rank` だけではプレミアム表示しない。
     var displayPlanLabel: String {
+        if isCoachingSubscribed {
+            return locale == .ja ? "プレミアム＋コーチング" : "Premium + Coaching"
+        }
         if isPremium {
+            if billingStatus?.planCode == "core_yearly"
+                || store.currentSubscription?.productID == Config.iapYearlyProductID {
+                return locale == .ja ? "プレミアム（年額）" : "Premium (Yearly)"
+            }
             return locale == .ja ? "プレミアム" : "Premium"
         }
         return locale == .ja ? "フリー" : "Free"
     }
 
     var displayPlanUsesPremiumAccent: Bool {
-        isPremium
+        isPremium || isCoachingSubscribed
     }
 
     /// 支払い問題バナー（Web決済: 利用可 / Apple: 停止）

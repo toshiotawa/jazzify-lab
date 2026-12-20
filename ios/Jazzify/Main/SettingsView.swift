@@ -1,8 +1,10 @@
+import StoreKit
 import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject var appState: AppState
     @State private var showSubscription = false
+    @State private var showManageSubscriptions = false
     @State private var subscriptionEntry: SubscriptionEntry = .accountModal
     @State private var showDeleteConfirm = false
     @State private var isDeleting = false
@@ -70,6 +72,22 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showSubscription) {
                 SubscriptionView(entry: subscriptionEntry)
+            }
+            .onChange(of: showSubscription) { isPresented in
+                if !isPresented {
+                    Task {
+                        coachingEntitlement = await SupabaseService.shared.fetchCoachingEntitlement()
+                    }
+                }
+            }
+            .manageSubscriptionsSheet(isPresented: $showManageSubscriptions)
+            .onChange(of: showManageSubscriptions) { isPresented in
+                if !isPresented {
+                    Task {
+                        await appState.refreshBillingStatus()
+                        coachingEntitlement = await SupabaseService.shared.fetchCoachingEntitlement()
+                    }
+                }
             }
             .sheet(isPresented: $showMIDISettings) {
                 MIDISettingsView()
@@ -285,6 +303,18 @@ struct SettingsView: View {
         .listRowBackground(Color(hex: "1e293b"))
     }
 
+    private var isAppleSubscriptionActive: Bool {
+        if appState.billingStatus?.provider == .apple && (appState.isPremium || appState.isCoachingSubscribed) {
+            return true
+        }
+        return StoreManager.shared.currentSubscription != nil
+    }
+
+    private var isYearlySubscription: Bool {
+        appState.billingStatus?.planCode == "core_yearly"
+            || StoreManager.shared.currentSubscription?.productID == Config.iapYearlyProductID
+    }
+
     private var subscriptionSection: some View {
         Section {
             Button {
@@ -297,7 +327,7 @@ struct SettingsView: View {
                     )
                     .foregroundStyle(.white)
                     Spacer()
-                    if appState.isPremium {
+                    if appState.isPremium || appState.isCoachingSubscribed {
                         Text(locale == .ja ? "有効" : "Active")
                             .font(.caption)
                             .foregroundStyle(.green)
@@ -307,15 +337,23 @@ struct SettingsView: View {
                 }
             }
 
-            if let billing = appState.billingStatus,
-               billing.provider == .apple,
-               billing.status == .active || billing.status == .trial {
-                Text(locale == .ja
-                     ? "サブスクリプションの確認・解約は、設定 → Apple ID → サブスクリプションから行えます。"
-                     : "To view or cancel your subscription, go to Settings → Apple ID → Subscriptions.")
-                    .font(.caption)
-                    .foregroundStyle(.gray)
-                    .multilineTextAlignment(.leading)
+            if isAppleSubscriptionActive {
+                Button {
+                    showManageSubscriptions = true
+                } label: {
+                    HStack {
+                        Label(
+                            isYearlySubscription
+                                ? (locale == .ja ? "月額プランへの変更・解約手続き" : "Switch to monthly or manage subscription")
+                                : (locale == .ja ? "プラン変更・解約手続き" : "Change plan or cancel"),
+                            systemImage: "arrow.triangle.2.circlepath"
+                        )
+                        .foregroundStyle(.white)
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .foregroundStyle(.gray)
+                    }
+                }
             }
         } header: {
             Text(locale == .ja ? "課金" : "Billing")

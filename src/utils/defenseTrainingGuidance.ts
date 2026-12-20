@@ -235,7 +235,7 @@ export function buildDefenseNodeHash(nodeId: string): string {
 export const TRAINING_ROUTE_HASH = '#training';
 
 export function defenseBlockCompleteTrialLabel(isEnglishCopy: boolean): string {
-  return isEnglishCopy ? 'Try the next tier free for 7 days' : '7日無料で続きを試す';
+  return isEnglishCopy ? 'Unlock the next tier with Premium' : 'プレミアムで続きをプレイ';
 }
 
 export function defenseBlockCompleteTrainingLabel(isEnglishCopy: boolean): string {
