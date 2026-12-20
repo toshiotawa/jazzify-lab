@@ -59,6 +59,7 @@ struct CoachingSlidesView: View {
 
     @State private var showCourseMenu = false
     @State private var expandedCourseIds: Set<UUID> = []
+    @State private var expandedListCourseIds: Set<UUID> = []
 
     private var locale: AppLocale { appState.locale }
     private var isAdmin: Bool { appState.profile?.isAdmin == true }
@@ -214,7 +215,7 @@ struct CoachingSlidesView: View {
     private var coursesListView: some View {
         let groups = groupedCatalog
         return ScrollView {
-            LazyVStack(alignment: .leading, spacing: 20) {
+            LazyVStack(alignment: .leading, spacing: 14) {
                 ForEach(groups) { group in
                     let groupTotal = group.items.reduce(0) { $0 + $1.item.slides.count }
                     let groupCleared = group.items.reduce(0) { $0 + $1.item.slides.filter(\.isCleared).count }
@@ -226,7 +227,7 @@ struct CoachingSlidesView: View {
                                     .frame(width: 4, height: 16)
                                 Text(group.category)
                                     .font(.subheadline.bold())
-                                    .foregroundStyle(.primary)
+                                    .foregroundStyle(.white)
                                     .lineLimit(1)
                                 Spacer()
                                 Text(
@@ -235,135 +236,218 @@ struct CoachingSlidesView: View {
                                         : "\(group.items.count) \(group.items.count == 1 ? "course" : "courses") · \(groupCleared)/\(groupTotal)"
                                 )
                                 .font(.caption.monospacedDigit())
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color(hex: "94a3b8"))
                             }
                             .padding(.horizontal, 2)
+                            .padding(.top, 4)
                         }
 
                         ForEach(group.items) { groupedItem in
-                            let entry = groupedItem.item
-                            let display = groupedItem.display
-                            let total = entry.slides.count
-                            let cleared = entry.slides.filter(\.isCleared).count
-                            let partialCount = entry.slides.filter { $0.isCleared && $0.completionStatus == .partial }.count
-                            let accessibleCount = entry.slides.filter { statusFor(slide: $0, in: entry) != .locked }.count
-                            let progressRatio = total > 0 ? min(max(Double(cleared) / Double(total), 0), 1) : 0
-                            let isCompleted = total > 0 && cleared >= total
+                            courseAccordionCard(entry: groupedItem.item, display: groupedItem.display)
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 12)
+        }
+    }
 
+    @ViewBuilder
+    private func courseAccordionCard(
+        entry: CoachingSlideCourseWithSlides,
+        display: CoachingCourseDisplay
+    ) -> some View {
+        let statuses = slideStatuses(in: entry)
+        let total = entry.slides.count
+        let cleared = entry.slides.filter(\.isCleared).count
+        let partialCount = entry.slides.filter { $0.isCleared && $0.completionStatus == .partial }.count
+        let accessibleCount = entry.slides.filter { (statuses[$0.id] ?? .locked) != .locked }.count
+        let progressRatio = total > 0 ? min(max(Double(cleared) / Double(total), 0), 1) : 0
+        let isCompleted = total > 0 && cleared >= total
+        let isExpanded = expandedListCourseIds.contains(entry.course.id)
+        let desc = localized(entry.course.description, entry.course.descriptionEn)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+
+        DisclosureGroup(
+            isExpanded: Binding(
+                get: { expandedListCourseIds.contains(entry.course.id) },
+                set: { isOpen in
+                    if isOpen {
+                        expandedListCourseIds.insert(entry.course.id)
+                    } else {
+                        expandedListCourseIds.remove(entry.course.id)
+                    }
+                }
+            )
+        ) {
+            if isExpanded {
+                if !desc.isEmpty {
+                    Text(desc)
+                        .font(.caption)
+                        .foregroundStyle(Color(hex: "cbd5e1"))
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, 8)
+                        .padding(.bottom, 4)
+                }
+
+                if entry.slides.isEmpty {
+                    Divider()
+                    Text(locale == .ja ? "このコースにスライドはまだありません。" : "No slides in this course yet.")
+                        .font(.caption)
+                        .foregroundStyle(Color(hex: "94a3b8"))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 8)
+                } else {
+                    ForEach(entry.slides) { slide in
+                        let status = statuses[slide.id] ?? .locked
+                        let locked = status == .locked
+                        Divider()
+                        if locked {
+                            HStack(spacing: 8) {
+                                Image(systemName: "lock.fill")
+                                    .font(.caption)
+                                    .foregroundStyle(Color(hex: "94a3b8"))
+                                Text("#\(slide.orderIndex)")
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(Color(hex: "94a3b8"))
+                                Text(localized(slide.title, slide.titleEn))
+                                    .font(.subheadline)
+                                    .foregroundStyle(Color(hex: "cbd5e1"))
+                                    .multilineTextAlignment(.leading)
+                                Spacer()
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.vertical, 8)
+                            .opacity(0.65)
+                        } else {
                             Button {
-                                selectedCourseId = entry.course.id
-                                expandedCourseIds.insert(entry.course.id)
-                                viewMode = .course
+                                Task { await openSlide(courseId: entry.course.id, slideId: slide.id, taskId: nil) }
                             } label: {
-                                VStack(alignment: .leading, spacing: 8) {
-                                    HStack(alignment: .top, spacing: 10) {
-                                        if let number = display.number {
-                                            Text(number)
-                                                .font(.caption.bold().monospacedDigit())
-                                                .foregroundStyle(isCompleted ? Color(hex: "34d399") : .primary)
-                                                .frame(minWidth: 24, minHeight: 24)
-                                                .padding(.horizontal, 4)
-                                                .background(
-                                                    isCompleted
-                                                        ? Color.green.opacity(0.18)
-                                                        : Color.white.opacity(0.10)
-                                                )
-                                                .overlay(
-                                                    RoundedRectangle(cornerRadius: 6)
-                                                        .stroke(
-                                                            isCompleted
-                                                                ? Color.green.opacity(0.45)
-                                                                : Color.white.opacity(0.16),
-                                                            lineWidth: 1
-                                                        )
-                                                )
-                                                .clipShape(RoundedRectangle(cornerRadius: 6))
-                                        }
-                                        Text(display.shortTitle)
-                                            .font(.headline)
-                                            .foregroundStyle(.primary)
-                                            .multilineTextAlignment(.leading)
-                                        Spacer()
-                                        Image(systemName: "chevron.right")
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                            .padding(.top, 4)
-                                    }
-                                    let desc = localized(entry.course.description, entry.course.descriptionEn)
-                                    if !desc.isEmpty {
-                                        Text(desc)
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                            .lineLimit(2)
-                                            .multilineTextAlignment(.leading)
-                                    }
-                                    if total > 0 {
-                                        GeometryReader { geo in
-                                            ZStack(alignment: .leading) {
-                                                Capsule()
-                                                    .fill(Color.white.opacity(0.10))
-                                                Capsule()
-                                                    .fill(Color(hex: "34d399").opacity(0.85))
-                                                    .frame(width: geo.size.width * progressRatio)
-                                            }
-                                        }
-                                        .frame(height: 5)
-                                    }
-                                    HStack(spacing: 8) {
-                                        Text(locale == .ja ? "クリア \(cleared)/\(total)" : "Cleared \(cleared)/\(total)")
-                                            .font(.caption2.bold().monospacedDigit())
-                                            .foregroundStyle(.green)
-                                            .padding(.horizontal, 8)
+                                HStack(spacing: 8) {
+                                    Text("#\(slide.orderIndex)")
+                                        .font(.caption.bold().monospacedDigit())
+                                        .foregroundStyle(
+                                            status == .cleared
+                                                ? Color(hex: "34d399")
+                                                : (status == .partial ? Color(hex: "fcd34d") : .mint)
+                                        )
+                                        .frame(minWidth: 28, alignment: .leading)
+                                    Text(localized(slide.title, slide.titleEn))
+                                        .font(.subheadline.bold())
+                                        .foregroundStyle(.white)
+                                        .multilineTextAlignment(.leading)
+                                    Spacer()
+                                    if status == .cleared {
+                                        Text("○")
+                                            .font(.subheadline.bold())
+                                            .foregroundStyle(Color(hex: "34d399"))
+                                    } else if status == .partial {
+                                        Text("△")
+                                            .font(.subheadline.bold())
+                                            .foregroundStyle(Color(hex: "fcd34d"))
+                                    } else {
+                                        Text(locale == .ja ? "閲覧可能" : "Available")
+                                            .font(.caption2.bold())
+                                            .padding(.horizontal, 6)
                                             .padding(.vertical, 3)
-                                            .background(Color.green.opacity(0.15))
-                                            .clipShape(Capsule())
-                                        if partialCount > 0 {
-                                            Text(locale == .ja ? "一部クリア △\(partialCount)" : "△ \(partialCount)")
-                                                .font(.caption2.bold().monospacedDigit())
-                                                .foregroundStyle(Color(hex: "fde68a"))
-                                                .padding(.horizontal, 8)
-                                                .padding(.vertical, 3)
-                                                .background(Color.orange.opacity(0.18))
-                                                .clipShape(Capsule())
-                                        }
-                                        Text(
-                                            accessibleCount > 0
-                                                ? (locale == .ja ? "閲覧可能 \(accessibleCount) / \(total)" : "Available \(accessibleCount) / \(total)")
-                                                : (locale == .ja ? "未解放" : "Locked")
-                                        )
-                                        .font(.caption2.monospacedDigit())
-                                        .foregroundStyle(.secondary)
-                                        .padding(.horizontal, 8)
-                                        .padding(.vertical, 3)
-                                        .background(Color.white.opacity(0.08))
-                                        .clipShape(Capsule())
+                                            .background(Color.mint.opacity(0.18))
+                                            .foregroundStyle(.mint)
+                                            .cornerRadius(4)
                                     }
+                                    Image(systemName: "chevron.right")
+                                        .font(.caption)
+                                        .foregroundStyle(Color(hex: "cbd5e1"))
                                 }
-                                .padding()
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(Color.white.opacity(0.06))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .stroke(
-                                            isCompleted ? Color.green.opacity(0.35) : Color.white.opacity(0.08),
-                                            lineWidth: 1
-                                        )
-                                )
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                                .padding(.vertical, 8)
                             }
                             .buttonStyle(.plain)
                         }
                     }
                 }
             }
-            .padding()
+        } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    if let number = display.number {
+                        Text(number)
+                            .font(.caption.bold().monospacedDigit())
+                            .foregroundStyle(isCompleted ? Color(hex: "34d399") : .white)
+                            .frame(minWidth: 22, minHeight: 22)
+                            .padding(.horizontal, 4)
+                            .background(
+                                isCompleted
+                                    ? Color.green.opacity(0.20)
+                                    : Color.white.opacity(0.10)
+                            )
+                            .clipShape(RoundedRectangle(cornerRadius: 6))
+                    }
+                    Text(display.shortTitle)
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.leading)
+                    Spacer(minLength: 4)
+                    Text("(\(total))")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(Color(hex: "94a3b8"))
+                }
+
+                HStack(spacing: 6) {
+                    Text(locale == .ja ? "クリア \(cleared)/\(total)" : "Cleared \(cleared)/\(total)")
+                        .font(.caption2.bold().monospacedDigit())
+                        .foregroundStyle(Color(hex: "34d399"))
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2.5)
+                        .background(Color.green.opacity(0.16))
+                        .clipShape(Capsule())
+                    if partialCount > 0 {
+                        Text(locale == .ja ? "一部クリア △\(partialCount)" : "△ \(partialCount)")
+                            .font(.caption2.bold().monospacedDigit())
+                            .foregroundStyle(Color(hex: "fde68a"))
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 2.5)
+                            .background(Color.orange.opacity(0.18))
+                            .clipShape(Capsule())
+                    }
+                    Text(
+                        accessibleCount > 0
+                            ? (locale == .ja ? "閲覧可能 \(accessibleCount)/\(total)" : "Available \(accessibleCount)/\(total)")
+                            : (locale == .ja ? "未解放" : "Locked")
+                    )
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(Color(hex: "cbd5e1"))
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2.5)
+                    .background(Color.white.opacity(0.08))
+                    .clipShape(Capsule())
+                }
+
+                if total > 0 {
+                    Capsule()
+                        .fill(Color.white.opacity(0.10))
+                        .frame(height: 3.5)
+                        .overlay(alignment: .leading) {
+                            Capsule()
+                                .fill(Color(hex: "34d399").opacity(0.85))
+                                .scaleEffect(x: progressRatio, y: 1, anchor: .leading)
+                        }
+                        .clipShape(Capsule())
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .padding()
+        .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
+        .tint(Color(hex: "ddd6fe"))
     }
 
     @ViewBuilder
     private var courseSlidesListView: some View {
         if let entry = selectedCourse {
             let display = displayFor(entry.course)
+            let statuses = slideStatuses(in: entry)
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -386,7 +470,7 @@ struct CoachingSlidesView: View {
                             .foregroundStyle(.secondary)
                     }
                     ForEach(entry.slides) { slide in
-                        let status = statusFor(slide: slide, in: entry)
+                        let status = statuses[slide.id] ?? .locked
                         let locked = status == .locked
                         Button {
                             Task { await openSlide(courseId: entry.course.id, slideId: slide.id, taskId: nil) }
@@ -1393,6 +1477,33 @@ struct CoachingSlidesView: View {
         locale == .en && !en.isEmpty ? en : ja
     }
 
+    private func slideStatuses(
+        in entry: CoachingSlideCourseWithSlides
+    ) -> [UUID: CoachingSlideStatus] {
+        let inputs = entry.slides.map {
+            CoachingSlideProgressInput(
+                slideId: $0.id,
+                orderIndex: $0.orderIndex,
+                isCleared: $0.isCleared,
+                completionStatus: $0.completionStatus,
+                isDirectlyUnlocked: $0.isDirectlyUnlocked,
+                isOnboardingDefault: $0.isOnboardingDefault
+            )
+        }
+        var result: [UUID: CoachingSlideStatus] = [:]
+        result.reserveCapacity(inputs.count)
+        for input in inputs {
+            result[input.slideId] = CoachingProgression.slideStatus(
+                slide: input,
+                slides: inputs,
+                maxUnlockedOrder: entry.maxUnlockedOrder,
+                isAdmin: isAdmin,
+                allowsDefaultUnlock: entry.allowsDefaultUnlock
+            )
+        }
+        return result
+    }
+
     private func statusFor(
         slide: CoachingSlideListRow,
         in entry: CoachingSlideCourseWithSlides
@@ -1470,6 +1581,7 @@ struct CoachingSlidesView: View {
         activeTaskId = taskId
         if let courseId {
             expandedCourseIds.insert(courseId)
+            expandedListCourseIds.insert(courseId)
         }
         viewMode = .slide
         answers = [:]

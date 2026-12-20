@@ -25,6 +25,7 @@ interface CoachingReadOnlyCourse {
   id: string;
   title: string;
   category?: string;
+  description?: string;
   lessons: CoachingReadOnlyLesson[];
 }
 
@@ -145,6 +146,7 @@ const parseCourse = (item: unknown): CoachingReadOnlyCourse | null => {
     id: item.id,
     title: item.title,
     category: readString(item.category),
+    description: readString(item.description),
     lessons,
   };
 };

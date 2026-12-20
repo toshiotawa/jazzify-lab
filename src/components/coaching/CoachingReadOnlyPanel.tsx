@@ -510,6 +510,11 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                                 </span>
                               </span>
                             </summary>
+                            {course.description && course.description.trim().length > 0 ? (
+                              <p className="border-t border-slate-700/80 py-2.5 text-xs text-slate-300 whitespace-pre-line leading-relaxed">
+                                {course.description}
+                              </p>
+                            ) : null}
                             {course.lessons.map((lesson, i) => {
                               const canOpenFreePreview = lesson.free_preview && lesson.id.length > 0;
                               if (canOpenFreePreview) {

@@ -61,6 +61,7 @@ const view = {
     {
       id: 'one',
       title: 'ブルース',
+      description: 'アドリブの基礎を学ぶコース説明です。',
       lessons: [
         {
           id: 'slide-free-1',
@@ -146,6 +147,7 @@ test.each(['free', 'premium'])(
 
     fireEvent.click(screen.getByText('スライド'));
     fireEvent.click(screen.getByText(/ブルース/));
+    expect(screen.getByText('アドリブの基礎を学ぶコース説明です。')).toBeVisible();
     expect(screen.getByText('ガイドトーン')).toBeVisible();
     expect(screen.queryByRole('button', { name: /ガイドトーン/ })).toBeNull();
 

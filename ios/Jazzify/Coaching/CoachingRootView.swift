@@ -333,10 +333,11 @@ struct CoachingReadOnly: Decodable {
         let id: UUID
         let title: String
         let category: String?
+        let description: String?
         let lessons: [Lesson]
 
         enum CodingKeys: String, CodingKey {
-            case id, title, category, lessons
+            case id, title, category, description, lessons
         }
 
         init(from decoder: Decoder) throws {
@@ -344,6 +345,7 @@ struct CoachingReadOnly: Decodable {
             id = try container.decode(UUID.self, forKey: .id)
             title = try container.decode(String.self, forKey: .title)
             category = try container.decodeIfPresent(String.self, forKey: .category)
+            description = try container.decodeIfPresent(String.self, forKey: .description)
             if let structured = try? container.decode([Lesson].self, forKey: .lessons) {
                 lessons = structured
             } else {
@@ -594,6 +596,17 @@ private struct CoachingReadOnlyPanel: View {
                         let display = groupedItem.display
                         let hasFreePreview = course.lessons.contains { $0.freePreview && $0.id != nil }
                         DisclosureGroup {
+                            let courseDescription = (course.description ?? "")
+                                .trimmingCharacters(in: .whitespacesAndNewlines)
+                            if !courseDescription.isEmpty {
+                                Text(courseDescription)
+                                    .font(.caption)
+                                    .foregroundStyle(Color(hex: "cbd5e1"))
+                                    .multilineTextAlignment(.leading)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.top, 8)
+                                    .padding(.bottom, 4)
+                            }
                             ForEach(course.lessons.indices, id: \.self) { index in
                                 let lesson = course.lessons[index]
                                 Divider()

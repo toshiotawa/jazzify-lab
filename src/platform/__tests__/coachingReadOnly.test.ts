@@ -31,13 +31,23 @@ describe('coachingReadOnly', () => {
             tasks: [{ title: 't1', done: true, note: '' }],
           },
         ],
-        courses: [{ id: 'c1', title: 'Course 1', lessons: ['Legacy lesson'] }],
+        courses: [
+          {
+            id: 'c1',
+            title: 'Course 1',
+            category: 'Ad-lib Intro',
+            description: 'Course overview text',
+            lessons: ['Legacy lesson'],
+          },
+        ],
         examples: ['q', 'a'],
       },
     });
 
     const result = await fetchCoachingReadOnly('u1', false);
     expect(result.days[0]?.total_days).toBe(14);
+    expect(result.courses[0]?.category).toBe('Ad-lib Intro');
+    expect(result.courses[0]?.description).toBe('Course overview text');
     expect(result.courses[0]?.lessons).toEqual([
       {
         id: '',
