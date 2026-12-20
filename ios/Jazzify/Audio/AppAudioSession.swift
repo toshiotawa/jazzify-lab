@@ -198,7 +198,7 @@ final class AppAudioSession {
         suppressAutomaticReconfigure(for: Self.automaticReconfigureSuppression)
 
         try? session.setCategory(targetCategory, mode: .default, options: targetOptions)
-        if recordingEnabled {
+        if recordingEnabled || NoteInputPreferences.inputMethod == .voice {
             // PESTO の 48 kHz と揃え、カテゴリ切替後のレート変動による BGM 再構築を抑える。
             try? session.setPreferredSampleRate(Self.recordingPreferredSampleRate)
         } else {

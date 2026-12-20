@@ -27,6 +27,7 @@ struct TopView: View {
     @State private var softLandingOfferEntry: SoftLandingOfferEntry = .dashboard
     @State private var paywallEntryAtOpen: SubscriptionEntry = .default
     @State private var presentationQueue = SerialPresentationQueue<TopPendingPresentationStep>()
+    @State private var didScheduleGlobalGamePrewarm = false
 
     private enum TopPendingPresentationStep {
         case openLesson(Lesson, autoStart: Bool)
@@ -80,6 +81,7 @@ struct TopView: View {
             .toolbarBackground(Color(hex: "0f172a"), for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .task { await loadData() }
+            .onAppear { scheduleGlobalGamePrewarmIfNeeded() }
             .refreshable { await loadData() }
             .navigationDestination(isPresented: $showCoachingHub) {
                 CoachingRootView()
@@ -592,6 +594,19 @@ struct TopView: View {
             .cornerRadius(12)
         }
         .buttonStyle(.plain)
+    }
+
+    // MARK: - Prewarm
+
+    private func scheduleGlobalGamePrewarmIfNeeded() {
+        guard !didScheduleGlobalGamePrewarm else { return }
+        didScheduleGlobalGamePrewarm = true
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 200_000_000)
+            SurvivalGameAudio.shared.prewarmIfNeeded()
+            NoteInputManager.shared.prewarmVoiceKernelIfNeeded()
+            EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: .battleDefault)
+        }
     }
 
     // MARK: - Data Loading

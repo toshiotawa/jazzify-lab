@@ -29,6 +29,7 @@ struct TrainingListView: View {
     @State private var resumeTrainingId: UUID?
     @State private var didLaunchForcedTraining = false
     @State private var isLaunchingGame = false
+    @State private var audioPrewarmTask: Task<Void, Never>?
 
     init(
         forcedTrainingId: UUID? = nil,
@@ -233,6 +234,9 @@ struct TrainingListView: View {
             }
         }
         .task { await reload() }
+        .onAppear {
+            prewarmAudioAndVoiceInputIfNeeded()
+        }
         .onChange(of: playSession?.id) { sessionId in
             if sessionId == nil {
                 isLaunchingGame = false
@@ -559,6 +563,16 @@ struct TrainingListView: View {
 
         didLaunchForcedTraining = true
         presentGame(training: training, practice: forcedPracticeMode)
+    }
+
+    private func prewarmAudioAndVoiceInputIfNeeded() {
+        guard audioPrewarmTask == nil else { return }
+        audioPrewarmTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            guard !Task.isCancelled else { return }
+            SurvivalGameAudio.shared.prewarmIfNeeded()
+            NoteInputManager.shared.prewarmVoiceKernelIfNeeded()
+        }
     }
 }
 

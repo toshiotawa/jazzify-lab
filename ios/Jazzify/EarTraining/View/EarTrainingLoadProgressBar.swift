@@ -7,11 +7,11 @@ enum EarTrainingLoadProgress {
     static let audioReady = 0.74
     static let controllerReady = 0.9
 
-    static let stepAnimationDuration: Double = 0.18
-    static let fillAnimationDuration: Double = 0.22
+    static let stepAnimationDuration: Double = 0.10
+    static let fillAnimationDuration: Double = 0.10
     /// 実処理完了後に 100% を見せる時間（塗り + ごく短い停留）。
-    static let completionHoldNanoseconds: UInt64 = 200_000_000
-    static let scoreCompleteHoldNanoseconds: UInt64 = 180_000_000
+    static let completionHoldNanoseconds: UInt64 = 40_000_000
+    static let scoreCompleteHoldNanoseconds: UInt64 = 40_000_000
 
     static func clamped(_ value: Double) -> Double {
         min(1, max(0, value))

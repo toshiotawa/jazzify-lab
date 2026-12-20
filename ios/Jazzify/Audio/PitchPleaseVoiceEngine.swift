@@ -1,4 +1,5 @@
 import AVFoundation
+import UIKit
 import WebKit
 
 /// ネイティブ録音 (PitchInputEngine) + 隠し WKWebView 上の PitchPlease カーネルで鍵盤検出する。
@@ -32,6 +33,30 @@ final class PitchPleaseVoiceEngine: NSObject {
     private var webDelegate: VoiceWebDelegate?
     private var keepKernelWarm = false
     private var configuredMicSensitivity = NoteInputPreferences.micSensitivity
+    private var readyWaiters: [UUID: CheckedContinuation<Bool, Never>] = [:]
+    private var readyTimeoutTasks: [UUID: Task<Void, Never>] = [:]
+    private var memoryWarningObserver: NSObjectProtocol?
+
+    private override init() {
+        super.init()
+        memoryWarningObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                guard !self.isActive, !self.isNativeCaptureReady, self.keepKernelWarm else { return }
+                self.stop(immediateSessionRelease: false)
+            }
+        }
+    }
+
+    deinit {
+        if let memoryWarningObserver {
+            NotificationCenter.default.removeObserver(memoryWarningObserver)
+        }
+    }
 
     func setMicSensitivity(_ level: Int) {
         configuredMicSensitivity = max(1, min(PolyPitchPleaseSensitivity.maxLevel, level))
@@ -69,11 +94,13 @@ final class PitchPleaseVoiceEngine: NSObject {
 
         if PitchInputEngine.microphonePermission == .denied {
             lastError = "マイクが許可されていません。設定アプリの Jazzify から許可してください。"
+            resumeAllReadyWaiters(result: false)
             return
         }
 
         guard PitchPleaseAssetServer.bundlePitchPleaseDirectory() != nil else {
             lastError = "PitchPlease のページがアプリに含まれていません"
+            resumeAllReadyWaiters(result: false)
             return
         }
 
@@ -83,6 +110,37 @@ final class PitchPleaseVoiceEngine: NSObject {
             _ = await previous?.value
             guard let self, !Task.isCancelled else { return }
             await self.beginStartSession(channel: channel)
+        }
+    }
+
+    /// マイク録音を開始せずにローカルサーバと PitchPlease WebView カーネルだけを事前起動する。
+    func prewarmKernelIfNeeded(inputChannel: Int) {
+        let channel = max(1, min(32, inputChannel))
+        if isVoicePipelineReady || isActive {
+            return
+        }
+        if Self.shouldReuseWarmKernel(
+            keepKernelWarm: keepKernelWarm,
+            hasWebView: webView != nil,
+            isKernelReady: isKernelReady,
+            hasAssetServerPort: assetServer.currentPort() != nil,
+            isSampleSocketConnected: sampleSocket.isClientConnected,
+            mountedSessionGeneration: mountedSessionGeneration,
+            currentSessionGeneration: sessionGeneration
+        ) {
+            return
+        }
+        if webView != nil && keepKernelWarm && lastError == nil {
+            return
+        }
+        guard PitchInputEngine.microphonePermission != .denied else { return }
+        guard PitchPleaseAssetServer.bundlePitchPleaseDirectory() != nil else { return }
+
+        let previous = sessionOperation
+        sessionOperation = Task { [weak self] in
+            _ = await previous?.value
+            guard let self, !Task.isCancelled else { return }
+            await self.beginPrewarmKernel(channel: channel)
         }
     }
 
@@ -107,19 +165,57 @@ final class PitchPleaseVoiceEngine: NSObject {
             self.keepKernelWarm = true
             self.isActive = false
             self.detectedNoteName = nil
+            self.resumeAllReadyWaiters(result: false)
         }
     }
 
     /// ネイティブ録音セッションとカーネルの準備完了を待つ。タイムアウト時は false。
     func waitUntilReady(timeout: TimeInterval = 8) async -> Bool {
         if isVoicePipelineReady { return true }
-        let deadline = Date().addingTimeInterval(timeout)
-        while Date() < deadline {
-            if Task.isCancelled { return false }
-            if isVoicePipelineReady { return true }
-            try? await Task.sleep(nanoseconds: 40_000_000)
+        if Task.isCancelled { return false }
+
+        let waiterId = UUID()
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
+                if isVoicePipelineReady {
+                    continuation.resume(returning: true)
+                    return
+                }
+                if Task.isCancelled {
+                    continuation.resume(returning: false)
+                    return
+                }
+                readyWaiters[waiterId] = continuation
+                let timeoutNs = UInt64(max(0, timeout) * 1_000_000_000)
+                readyTimeoutTasks[waiterId] = Task { @MainActor [weak self] in
+                    try? await Task.sleep(nanoseconds: timeoutNs)
+                    guard let self else { return }
+                    self.resumeReadyWaiter(id: waiterId, result: self.isVoicePipelineReady)
+                }
+            }
+        } onCancel: {
+            Task { @MainActor [weak self] in
+                self?.resumeReadyWaiter(id: waiterId, result: false)
+            }
         }
-        return isVoicePipelineReady
+    }
+
+    private func resumeReadyWaiter(id: UUID, result: Bool) {
+        readyTimeoutTasks.removeValue(forKey: id)?.cancel()
+        guard let continuation = readyWaiters.removeValue(forKey: id) else { return }
+        continuation.resume(returning: result)
+    }
+
+    private func resumeAllReadyWaiters(result: Bool) {
+        let ids = Array(readyWaiters.keys)
+        for id in ids {
+            resumeReadyWaiter(id: id, result: result)
+        }
+    }
+
+    private func notifyReadyWaitersIfPipelineReady() {
+        guard isVoicePipelineReady else { return }
+        resumeAllReadyWaiters(result: true)
     }
 
     nonisolated static func shouldReuseWarmKernel(
@@ -150,6 +246,77 @@ final class PitchPleaseVoiceEngine: NSObject {
             && messageGeneration == mountedSessionGeneration
     }
 
+    private func beginPrewarmKernel(channel: Int) async {
+        if isVoicePipelineReady || isActive {
+            return
+        }
+        if Self.shouldReuseWarmKernel(
+            keepKernelWarm: keepKernelWarm,
+            hasWebView: webView != nil,
+            isKernelReady: isKernelReady,
+            hasAssetServerPort: assetServer.currentPort() != nil,
+            isSampleSocketConnected: sampleSocket.isClientConnected,
+            mountedSessionGeneration: mountedSessionGeneration,
+            currentSessionGeneration: sessionGeneration
+        ) {
+            return
+        }
+        if webView != nil && keepKernelWarm && lastError == nil && mountedSessionGeneration == sessionGeneration && assetServer.currentPort() != nil {
+            return
+        }
+        guard PitchInputEngine.microphonePermission != .denied else { return }
+        guard let documentRoot = PitchPleaseAssetServer.bundlePitchPleaseDirectory() else { return }
+
+        await tearDownWebSession(stopCapture: false)
+        let stopGeneration = sessionGeneration &+ 1
+        sessionGeneration = stopGeneration
+        await stopServersIfGenerationStill(stopGeneration)
+
+        guard !Task.isCancelled else { return }
+
+        sessionGeneration &+= 1
+        let generation = sessionGeneration
+        configuredInputChannel = channel
+        isKernelReady = false
+        lastError = nil
+        keepKernelWarm = true
+
+        do {
+            async let httpPortTask = assetServer.start(documentRoot: documentRoot)
+            async let socketTask = sampleSocket.start()
+            let httpPort = try await httpPortTask
+            guard !Task.isCancelled, generation == sessionGeneration else {
+                if generation == sessionGeneration {
+                    keepKernelWarm = false
+                    await stopServersIfGenerationStill(generation)
+                } else {
+                    await sampleSocket.stop()
+                }
+                return
+            }
+            let socketInfo = try await socketTask
+            guard !Task.isCancelled, generation == sessionGeneration else {
+                if generation == sessionGeneration {
+                    keepKernelWarm = false
+                    await stopServersIfGenerationStill(generation)
+                }
+                return
+            }
+            mountWebView(
+                channel: channel,
+                httpPort: httpPort,
+                wsPort: socketInfo.port,
+                token: socketInfo.token,
+                generation: generation
+            )
+        } catch {
+            guard generation == sessionGeneration else { return }
+            keepKernelWarm = false
+            await tearDownWebSession(stopCapture: false)
+            await stopServersIfGenerationStill(generation)
+        }
+    }
+
     private func beginStartSession(channel: Int) async {
         let canReuseKernel = Self.shouldReuseWarmKernel(
             keepKernelWarm: keepKernelWarm,
@@ -160,8 +327,14 @@ final class PitchPleaseVoiceEngine: NSObject {
             mountedSessionGeneration: mountedSessionGeneration,
             currentSessionGeneration: sessionGeneration
         )
+        let canAttachToLoadingWarmKernel = keepKernelWarm
+            && webView != nil
+            && lastError == nil
+            && assetServer.currentPort() != nil
+            && mountedSessionGeneration != 0
+            && mountedSessionGeneration == sessionGeneration
 
-        if canReuseKernel {
+        if canReuseKernel || canAttachToLoadingWarmKernel {
             let channelChanged = configuredInputChannel != channel
             configuredInputChannel = channel
             captureGeneration &+= 1
@@ -181,10 +354,22 @@ final class PitchPleaseVoiceEngine: NSObject {
                 if isKernelReady, isNativeCaptureReady {
                     pushPitchThresholdsToWebView()
                     isActive = true
+                    notifyReadyWaitersIfPipelineReady()
+                    return
+                }
+                if isNativeCaptureReady,
+                   keepKernelWarm,
+                   lastError == nil,
+                   webView != nil,
+                   mountedSessionGeneration == sessionGen {
                     return
                 }
             } catch {
                 lastError = error.localizedDescription
+                if error is PitchCaptureExternalChannelError {
+                    resumeAllReadyWaiters(result: false)
+                    return
+                }
             }
         }
 
@@ -212,6 +397,7 @@ final class PitchPleaseVoiceEngine: NSObject {
         configuredInputChannel = nil
         await tearDownWebSession(stopCapture: true, immediateSessionRelease: immediateSessionRelease)
         await stopServersIfGenerationStill(stopGeneration)
+        resumeAllReadyWaiters(result: false)
     }
 
     private func stopNativeCaptureOnly(immediateSessionRelease: Bool = false) {
@@ -289,6 +475,7 @@ final class PitchPleaseVoiceEngine: NSObject {
             }
             await tearDownWebSession(stopCapture: true)
             await stopServersIfGenerationStill(generation)
+            resumeAllReadyWaiters(result: false)
         }
     }
 
@@ -317,6 +504,7 @@ final class PitchPleaseVoiceEngine: NSObject {
                 isActive = true
                 lastError = nil
             }
+            notifyReadyWaitersIfPipelineReady()
         } catch {
             isNativeCaptureReady = false
             if let channelError = error as? PitchCaptureExternalChannelError {
@@ -392,6 +580,7 @@ final class PitchPleaseVoiceEngine: NSObject {
         case "error":
             isActive = false
             lastError = body["message"] as? String
+            resumeAllReadyWaiters(result: false)
         case "on":
             guard let midi = (body["midi"] as? NSNumber)?.intValue, midi >= 0, midi <= 127 else { return }
             let attackDb = (body["verifiedAttackDb"] as? NSNumber)?.doubleValue
@@ -417,6 +606,7 @@ final class PitchPleaseVoiceEngine: NSObject {
             isActive = true
             lastError = nil
         }
+        notifyReadyWaitersIfPipelineReady()
     }
 
     private func pushPitchThresholdsToWebView() {
@@ -433,6 +623,7 @@ final class PitchPleaseVoiceEngine: NSObject {
         isKernelReady = false
         lastError = message
         stopNativeCaptureOnly()
+        resumeAllReadyWaiters(result: false)
     }
 
     fileprivate func handleWebContentProcessTerminated(sessionGeneration generation: UInt64) {
@@ -442,7 +633,10 @@ final class PitchPleaseVoiceEngine: NSObject {
         isActive = false
         isKernelReady = false
         keepKernelWarm = false
-        guard shouldAutoRestart else { return }
+        guard shouldAutoRestart else {
+            resumeAllReadyWaiters(result: false)
+            return
+        }
         start(inputChannel: channel)
     }
 

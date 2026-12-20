@@ -30,6 +30,8 @@ struct DefenseDescentView: View {
     @State private var mapRunToken = 0
     @State private var todayStreakUpdated = false
     @State private var endlessRankingLaunch: EndlessRankingLaunch?
+    @State private var stagePrefetchTask: Task<Void, Never>?
+    @State private var audioPrewarmTask: Task<Void, Never>?
 
     private struct EndlessRankingLaunch: Identifiable {
         let id: UUID
@@ -481,13 +483,18 @@ struct DefenseDescentView: View {
             tutorialLaunch = TutorialLaunchContext(id: node.id)
         case .stage:
             pendingSelectNodeId = node.id
+            if let stageId = node.defenseStageId {
+                stagePrefetchTask?.cancel()
+                stagePrefetchTask = Task {
+                    await AssignmentStageLoader.preloadDefenseStageAndAudio(stageId: stageId)
+                }
+            }
         case .quest:
             await startQuestNode(node)
         }
     }
 
     private func reloadMap() async {
-        SupabaseService.shared.invalidateDefenseStageCache()
         let showLoading = blocks.isEmpty
         if showLoading {
             isLoading = true
@@ -507,22 +514,43 @@ struct DefenseDescentView: View {
         }
         isLoading = false
         preloadFrontierStage()
+        scheduleAudioPrewarmIfNeeded()
+    }
+
+    private func scheduleAudioPrewarmIfNeeded() {
+        guard audioPrewarmTask == nil else { return }
+        audioPrewarmTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            guard !Task.isCancelled else { return }
+            SurvivalGameAudio.shared.prewarmIfNeeded()
+            NoteInputManager.shared.prewarmVoiceKernelIfNeeded()
+        }
     }
 
     private func preloadFrontierStage() {
-        Task {
-            await SupabaseService.shared.preloadDefenseDifficultyTable()
-            let layout = DefenseDescentLayoutBuilder.build(blocks: blocks, nodes: nodes, tier: .advanced)
-            let cleared = Set(clears.map(\.nodeId))
-            guard let frontierId = DefenseDescentAccess.findFrontierNodeId(
+        stagePrefetchTask?.cancel()
+        let blocksSnapshot = blocks
+        let nodesSnapshot = nodes
+        let clearsSnapshot = clears
+        let isPremiumSnapshot = appState.isPremium
+        stagePrefetchTask = Task {
+            async let difficultyPreload: Void = SupabaseService.shared.preloadDefenseDifficultyTable()
+            let layout = DefenseDescentLayoutBuilder.build(
+                blocks: blocksSnapshot,
+                nodes: nodesSnapshot,
+                tier: .advanced
+            )
+            let cleared = Set(clearsSnapshot.map(\.nodeId))
+            if let frontierId = DefenseDescentAccess.findFrontierNodeId(
                 blockLayouts: layout.blocks,
                 clearedNodeIds: cleared,
-                isPremium: appState.isPremium
+                isPremium: isPremiumSnapshot
             ),
-            let node = nodes.first(where: { $0.id == frontierId }),
-            let stageId = node.defenseStageId
-            else { return }
-            await SupabaseService.shared.preloadDefenseStage(stageId: stageId)
+            let node = nodesSnapshot.first(where: { $0.id == frontierId }),
+            let stageId = node.defenseStageId {
+                await AssignmentStageLoader.preloadDefenseStageAndAudio(stageId: stageId)
+            }
+            _ = await difficultyPreload
         }
     }
 
@@ -546,7 +574,11 @@ struct DefenseDescentView: View {
         }
         let stage: DefenseStageDefinition
         do {
-            guard let fetched = try await SupabaseService.shared.fetchDefenseStageDetail(stageId: stageId),
+            async let difficultyPreload: Void = SupabaseService.shared.preloadDefenseDifficultyTable()
+            async let fetchedStage = SupabaseService.shared.fetchDefenseStageDetail(stageId: stageId)
+            let loadedStage = try await fetchedStage
+            _ = await difficultyPreload
+            guard let fetched = loadedStage,
                   fetched.hasPlayableQuestions
             else {
                 alertMessage = locale == .ja

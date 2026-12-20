@@ -9,7 +9,7 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
     private static let seekSliderUiUpdateIntervalSec: Double = 0.2
 
     @Published private(set) var gameState: EarTrainingGameState = .idle
-    @Published private(set) var phraseRunId: Int = 0
+    @Published private(set) var phraseRunId: Int = 1
     @Published private(set) var musicXMLText: String?
     @Published private(set) var scoreErrorText: String?
     @Published private(set) var osmdPlaybackPreparing = false
@@ -105,6 +105,22 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
     private var midiCache: [String: Data] = [:]
     private var lobbyPreloadTask: Task<Void, Never>?
     private var phrasePrepareTask: Task<Void, Never>?
+    private var deferredLoopXmlTask: Task<Void, Never>?
+    private var hasStartedAnyRunInCurrentPhrase = false
+    private var lobbyRenderedDisplayXml: String?
+    private var loopCacheSignature: LoopPracticeCacheSignature?
+    private var loopCacheTaskRunId: Int?
+
+    private struct LoopPracticeCacheSignature: Equatable {
+        let baseXml: String
+        let direction: EarTrainingLoopTransposeDirection
+        let baseSemitone: Int
+        let stripLyrics: Bool
+        let notationPresetRaw: String
+        let notationOctaveShift: Int
+        let practiceSpeedPercent: Int
+        let hasMidiData: Bool
+    }
     private weak var osmdCoordinator: EarTrainingOSMDScoreWebView.Coordinator?
     private var maxOsmdMeasure: Int = 1
     private let autoPlayScheduler = EarTrainingPrecisionAutoPlayScheduler()
@@ -151,7 +167,16 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor in
-                self?.applyDisplayMusicXml()
+                guard let self else { return }
+                self.deferredLoopXmlTask?.cancel()
+                self.deferredLoopXmlTask = nil
+                self.loopCacheSignature = nil
+                self.loopCacheTaskRunId = nil
+                self.loopScoreXmlBySemitone = [:]
+                self.applyDisplayMusicXml()
+                if self.gameState == .idle, !self.hasStartedAnyRunInCurrentPhrase {
+                    self.lobbyRenderedDisplayXml = self.musicXMLText
+                }
             }
         }
     }
@@ -229,6 +254,10 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
         lobbyPreloadTask = nil
         phrasePrepareTask?.cancel()
         phrasePrepareTask = nil
+        deferredLoopXmlTask?.cancel()
+        deferredLoopXmlTask = nil
+        loopCacheSignature = nil
+        loopCacheTaskRunId = nil
         audio.stopPhrase()
         audio.onTimeUpdate = nil
         audio.onEnded = nil
@@ -247,13 +276,44 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
     }
 
     private func loadLobbyPhraseAssets(phrase: EarTrainingPhraseDetail) async {
-        await loadMusicXml(for: phrase, runId: nil)
-        await loadMidi(for: phrase, runId: nil)
-        applyDisplayMusicXml()
-        rebuildPrecisionNotes()
+        async let xmlTask: Void = { @MainActor in
+            await self.loadMusicXml(for: phrase, runId: nil)
+            guard !Task.isCancelled, self.gameState == .idle else { return }
+            self.applyDisplayMusicXml()
+            if !self.hasStartedAnyRunInCurrentPhrase {
+                self.lobbyRenderedDisplayXml = self.musicXMLText
+            }
+        }()
+        async let midiTask: Void = loadMidi(for: phrase, runId: nil)
+        async let audioTask: Bool = {
+            guard let audioUrl = URL(string: phrase.audioUrl) else { return false }
+            return await self.audio.preparePhraseForImmediatePlayback(url: audioUrl)
+        }()
+        _ = await (xmlTask, midiTask, audioTask)
+        guard !Task.isCancelled, self.gameState == .idle else { return }
+        if self.musicXMLText == nil {
+            self.applyDisplayMusicXml()
+            if !self.hasStartedAnyRunInCurrentPhrase {
+                self.lobbyRenderedDisplayXml = self.musicXMLText
+            }
+        }
+        if self.practiceMode,
+           let baseXml = self.baseMusicXmlText,
+           !self.hasValidPriorityLoopCaches(for: baseXml, runId: self.phraseRunId) {
+            self.buildLoopPracticeCaches(baseXml: baseXml, runId: self.phraseRunId)
+            if !self.hasStartedAnyRunInCurrentPhrase {
+                self.lobbyRenderedDisplayXml = self.musicXMLText
+            }
+        }
+        self.rebuildPrecisionNotes()
     }
 
     func startBattle() {
+        let isFirstUntouchedStart = !hasStartedAnyRunInCurrentPhrase && gameState == .idle
+        hasStartedAnyRunInCurrentPhrase = true
+
+        lobbyPreloadTask?.cancel()
+        lobbyPreloadTask = nil
         phrasePrepareTask?.cancel()
         audio.ensureBattlePianoReady()
         audio.stopPhrase()
@@ -272,6 +332,10 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
         activeMeasureNumber = 1
         seekSliderSec = 0
         if !practiceMode {
+            deferredLoopXmlTask?.cancel()
+            deferredLoopXmlTask = nil
+            loopCacheSignature = nil
+            loopCacheTaskRunId = nil
             notesBySemitone = [:]
             loopScoreXmlBySemitone = [:]
             loopCycleIndex = 0
@@ -279,9 +343,21 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
             seekInteractionActive = false
             wasPlayingBeforeSeekInteraction = false
         }
-        phraseRunId += 1
+        let canReuseLobbyScore = isFirstUntouchedStart
+            && (lobbyRenderedDisplayXml == nil || musicXMLText == lobbyRenderedDisplayXml)
+        if !canReuseLobbyScore {
+            phraseRunId += 1
+            osmdCoordinator?.invalidateForNewRenderRun(renderKey: phraseRunId)
+        }
         let runId = phraseRunId
-        osmdCoordinator?.invalidateForNewRenderRun(renderKey: runId)
+        if practiceMode,
+           let baseXml = baseMusicXmlText,
+           !hasValidPriorityLoopCaches(for: baseXml, runId: runId) {
+            deferredLoopXmlTask?.cancel()
+            deferredLoopXmlTask = nil
+            loopCacheSignature = nil
+            loopCacheTaskRunId = nil
+        }
 
         guard let phrase = currentPhrase else {
             scoreErrorText = isEnglishCopy ? "No phrase registered." : "フレーズが登録されていません"
@@ -290,14 +366,23 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
 
         phrasePrepareTask = Task { @MainActor [weak self] in
             guard let self, self.phraseRunId == runId else { return }
+            let audioUrl = URL(string: phrase.audioUrl)
+            self.preparedPhraseURL = audioUrl
+            async let audioReady: Bool = {
+                guard let audioUrl else { return false }
+                return await self.audio.preparePhraseForImmediatePlayback(url: audioUrl)
+            }()
             await self.preparePhraseAssets(phrase: phrase, runId: runId)
             guard !Task.isCancelled, self.phraseRunId == runId else { return }
             if self.practiceMode, let baseXml = self.baseMusicXmlText {
-                self.buildLoopPracticeCaches(baseXml: baseXml)
+                if !self.hasValidPriorityLoopCaches(for: baseXml, runId: runId) {
+                    self.buildLoopPracticeCaches(baseXml: baseXml, runId: runId)
+                }
                 self.refreshLoopWindow()
             }
             self.rebuildPrecisionNotes()
-            await self.awaitOsmdReadyForPlayback(runId: runId)
+            async let osmdReady: Void = self.awaitOsmdReadyForPlayback(runId: runId)
+            _ = await (osmdReady, audioReady)
             guard !Task.isCancelled, self.phraseRunId == runId else { return }
             if self.practiceMode {
                 self.beginLoopPlaybackFromPrepared()
@@ -317,26 +402,30 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
         activeMeasureNumber = 1
         scoreErrorText = nil
 
-        await loadMusicXml(for: phrase, runId: runId)
-        guard phraseRunId == runId, !Task.isCancelled else { return }
-        applyDisplayMusicXml()
-        await loadMidi(for: phrase, runId: runId)
-        guard phraseRunId == runId, !Task.isCancelled else { return }
+        async let xmlTask: Void = { @MainActor in
+            await self.loadMusicXml(for: phrase, runId: runId)
+            guard self.phraseRunId == runId, !Task.isCancelled else { return }
+            let willBuildMultiSlotPracticeCaches = self.practiceMode
+                && self.loopTransposeDirection != .none
+                && self.loopScoreXmlBySemitone.isEmpty
+            if willBuildMultiSlotPracticeCaches {
+                self.refreshPracticeOriginalKeyFromBaseXml()
+            } else {
+                self.applyDisplayMusicXml()
+            }
+            self.phraseScoreLyricEvents = self.baseMusicXmlText.map {
+                EarTrainingChordOsmdMusicXmlNormalizer.collectChordOsmdScoreLyricEvents(
+                    $0,
+                    bpm: Double(self.stage.bpm),
+                    beatsPerMeasure: self.stage.beatsPerMeasure
+                )
+            } ?? []
+            self.nextLyricIndex = 0
+            self.activeLyricText = ""
+        }()
+        async let midiTask: Void = loadMidi(for: phrase, runId: runId)
 
-        phraseScoreLyricEvents = baseMusicXmlText.map {
-            EarTrainingChordOsmdMusicXmlNormalizer.collectChordOsmdScoreLyricEvents(
-                $0,
-                bpm: Double(stage.bpm),
-                beatsPerMeasure: stage.beatsPerMeasure
-            )
-        } ?? []
-        nextLyricIndex = 0
-        activeLyricText = ""
-
-        if let audioUrl = URL(string: phrase.audioUrl) {
-            preparedPhraseURL = audioUrl
-            _ = await audio.preparePhraseForImmediatePlayback(url: audioUrl)
-        }
+        _ = await (xmlTask, midiTask)
     }
 
     private func loadMusicXml(for phrase: EarTrainingPhraseDetail, runId: Int?) async {
@@ -349,12 +438,15 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
             baseMusicXmlText = cached
             return
         }
-        guard let url = URL(string: xmlUrl) else { return }
-        do {
-            let (data, _) = try await URLSession.shared.data(from: url)
-            guard musicXmlLoadGeneration == generation else { return }
+        if let sharedText = EarTrainingMusicXmlTextCache.text(for: xmlUrl) {
+            let normalized = EarTrainingChordOsmdMusicXmlNormalizer.normalizeChordOsmdMusicXml(sharedText)
+            musicXmlCache[xmlUrl] = normalized
+            baseMusicXmlText = normalized
+            return
+        }
+        if let text = await EarTrainingMusicXmlTextCache.fetchOrLoad(url: xmlUrl) {
+            guard !Task.isCancelled, musicXmlLoadGeneration == generation else { return }
             if let runId, phraseRunId != runId { return }
-            let text = String(data: data, encoding: .utf8) ?? ""
             let normalized = EarTrainingChordOsmdMusicXmlNormalizer.normalizeChordOsmdMusicXml(text)
             musicXmlCache[xmlUrl] = normalized
             if musicXmlLoadGeneration == generation, runId == nil || phraseRunId == runId {
@@ -362,7 +454,7 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
             } else if baseMusicXmlText == nil {
                 baseMusicXmlText = normalized
             }
-        } catch {
+        } else {
             guard musicXmlLoadGeneration == generation else { return }
             if let runId, phraseRunId != runId { return }
             if let cached = musicXmlCache[xmlUrl] {
@@ -385,16 +477,18 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
             baseMidiData = cached
             return
         }
-        guard let url = URL(string: midiUrl) else {
-            baseMidiData = nil
+        if let shared = EarTrainingMidiDataCache.data(for: midiUrl) {
+            midiCache[midiUrl] = shared
+            baseMidiData = shared
             return
         }
-        do {
-            let (data, _) = try await URLSession.shared.data(from: url)
+        if let data = await EarTrainingMidiDataCache.fetchOrLoad(url: midiUrl) {
+            guard !Task.isCancelled else { return }
             if let runId, phraseRunId != runId { return }
             midiCache[midiUrl] = data
             baseMidiData = data
-        } catch {
+        } else {
+            if let runId, phraseRunId != runId { return }
             baseMidiData = nil
         }
     }
@@ -487,7 +581,75 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
         return keyboardRange
     }
 
-    private func buildLoopPracticeCaches(baseXml: String) {
+    private func makeLoopCacheSignature(baseXml: String) -> LoopPracticeCacheSignature {
+        LoopPracticeCacheSignature(
+            baseXml: baseXml,
+            direction: loopTransposeDirection,
+            baseSemitone: loopBaseSemitone,
+            stripLyrics: !stage.resolvedShowScoreLyricsInBattle,
+            notationPresetRaw: NotationInstrumentPreferences.loadPreset().id,
+            notationOctaveShift: NotationInstrumentPreferences.loadOctaveShift(),
+            practiceSpeedPercent: practiceSpeedPercent,
+            hasMidiData: baseMidiData != nil
+        )
+    }
+
+    private func priorityLoopSemitones(
+        direction: EarTrainingLoopTransposeDirection,
+        baseSemitone: Int,
+        activeSemitone: Int
+    ) -> [Int] {
+        let unique = EarTrainingPrecisionLoop.loopPracticeUniqueSemitones(
+            direction: direction,
+            baseSemitone: baseSemitone
+        )
+        guard unique.count > 1 else { return unique }
+        var seen = Set<Int>()
+        var result: [Int] = []
+        if unique.contains(activeSemitone), seen.insert(activeSemitone).inserted {
+            result.append(activeSemitone)
+        }
+        for offset in 0...2 {
+            let semitone = EarTrainingPrecisionLoop.loopSemitoneForCycle(
+                offset,
+                direction: direction,
+                baseSemitone: baseSemitone
+            )
+            if seen.insert(semitone).inserted {
+                result.append(semitone)
+            }
+            if result.count >= 3 {
+                break
+            }
+        }
+        return result
+    }
+
+    private func hasValidPriorityLoopCaches(for baseXml: String, runId: Int) -> Bool {
+        guard let loopCacheSignature,
+              loopCacheSignature == makeLoopCacheSignature(baseXml: baseXml) else {
+            return false
+        }
+        if deferredLoopXmlTask != nil, loopCacheTaskRunId != runId {
+            return false
+        }
+        let priority = priorityLoopSemitones(
+            direction: loopTransposeDirection,
+            baseSemitone: loopBaseSemitone,
+            activeSemitone: loopActiveSemitone
+        )
+        return priority.allSatisfy { semitone in
+            notesBySemitone[semitone] != nil && loopScoreXmlBySemitone[semitone] != nil
+        }
+    }
+
+    private func buildLoopPracticeCaches(baseXml: String, runId: Int? = nil) {
+        let targetRunId = runId ?? phraseRunId
+        let signature = makeLoopCacheSignature(baseXml: baseXml)
+        deferredLoopXmlTask?.cancel()
+        deferredLoopXmlTask = nil
+        loopCacheTaskRunId = nil
+
         let isSwing = stage.resolvedIsSwing
         let classificationBpm = resolveEffectivePracticeBpm()
         notesBySemitone = EarTrainingPrecisionLoop.buildPrecisionNotesBySemitone(
@@ -504,21 +666,88 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
             classificationBpm: classificationBpm
         )
 
-        var xmlBySemitone: [Int: String] = [:]
-        let stripLyrics = !stage.resolvedShowScoreLyricsInBattle
-        for semitone in EarTrainingPrecisionLoop.loopPracticeUniqueSemitones(
+        let allSemitones = EarTrainingPrecisionLoop.loopPracticeUniqueSemitones(
             direction: loopTransposeDirection,
             baseSemitone: loopBaseSemitone
-        ) {
+        )
+        let prioritySemitones = priorityLoopSemitones(
+            direction: loopTransposeDirection,
+            baseSemitone: loopBaseSemitone,
+            activeSemitone: loopActiveSemitone
+        )
+        let prioritySet = Set(prioritySemitones)
+        let remainingSemitones = allSemitones.filter { !prioritySet.contains($0) }
+
+        let stripLyrics = !stage.resolvedShowScoreLyricsInBattle
+        let preset = NotationInstrumentPreferences.loadPreset()
+        let userOctaveShift = NotationInstrumentPreferences.loadOctaveShift()
+
+        var xmlBySemitone: [Int: String] = [:]
+        xmlBySemitone.reserveCapacity(prioritySemitones.count)
+        for semitone in prioritySemitones {
             let transposed = EarTrainingMusicXmlTransposer.applyPracticeTransposeToMusicXml(baseXml, offset: semitone)
-            let withNotation = EarTrainingMusicXmlTransposer.applyNotationInstrumentToDisplayMusicXml(transposed)
+            let withNotation = EarTrainingMusicXmlTransposer.applyNotationInstrumentToMusicXml(
+                transposed,
+                preset: preset,
+                userOctaveShift: userOctaveShift
+            )
             xmlBySemitone[semitone] = stripLyrics
                 ? EarTrainingChordOsmdMusicXmlNormalizer.stripLyricsFromMusicXml(withNotation)
                 : withNotation
         }
         loopScoreXmlBySemitone = xmlBySemitone
-        if let activeXml = xmlBySemitone[loopBaseSemitone] ?? xmlBySemitone.values.first {
+        loopCacheSignature = signature
+        if let activeXml = xmlBySemitone[loopBaseSemitone] ?? xmlBySemitone.values.first,
+           musicXMLText != activeXml {
             musicXMLText = activeXml
+        }
+
+        guard !remainingSemitones.isEmpty else { return }
+        loopCacheTaskRunId = targetRunId
+        deferredLoopXmlTask = Task.detached(priority: .utility) { [weak self] in
+            var deferredXml: [Int: String] = [:]
+            deferredXml.reserveCapacity(remainingSemitones.count)
+            for semitone in remainingSemitones {
+                if Task.isCancelled { return }
+                let transposed = EarTrainingMusicXmlTransposer.applyPracticeTransposeToMusicXml(
+                    baseXml,
+                    offset: semitone
+                )
+                let withNotation = EarTrainingMusicXmlTransposer.applyNotationInstrumentToMusicXml(
+                    transposed,
+                    preset: preset,
+                    userOctaveShift: userOctaveShift
+                )
+                deferredXml[semitone] = stripLyrics
+                    ? EarTrainingChordOsmdMusicXmlNormalizer.stripLyricsFromMusicXml(withNotation)
+                    : withNotation
+            }
+            if Task.isCancelled { return }
+            let completedDeferredXml = deferredXml
+            await MainActor.run { [weak self] in
+                guard let self,
+                      !Task.isCancelled,
+                      self.practiceMode,
+                      self.phraseRunId == targetRunId,
+                      self.loopCacheSignature == signature else {
+                    return
+                }
+                var merged = self.loopScoreXmlBySemitone
+                for (semitone, xml) in completedDeferredXml where merged[semitone] == nil {
+                    merged[semitone] = xml
+                }
+                self.loopScoreXmlBySemitone = merged
+                self.osmdCoordinator?.prepareScoreSlots(
+                    xmlBySemitone: merged,
+                    activeSemitone: self.loopActiveSemitone,
+                    renderKey: self.phraseRunId,
+                    transposeDirection: self.loopTransposeDirection,
+                    baseSemitone: self.loopBaseSemitone,
+                    cycleIndex: self.loopCycleIndex
+                )
+                self.deferredLoopXmlTask = nil
+                self.loopCacheTaskRunId = nil
+            }
         }
     }
 
@@ -581,26 +810,37 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
         }
     }
 
+    private func refreshPracticeOriginalKeyFromBaseXml() {
+        guard let base = baseMusicXmlText else { return }
+        practiceOriginalKeyFifths = EarTrainingMusicXmlTransposer.readKeyFifths(fromMusicXml: base)
+        practiceOriginalKeyName = EarTrainingMusicXmlTransposer.preferredKeyName(fifths: practiceOriginalKeyFifths)
+    }
+
     private func applyDisplayMusicXml() {
         guard let base = baseMusicXmlText else {
             musicXMLText = nil
             loopScoreXmlBySemitone = [:]
             return
         }
-        practiceOriginalKeyFifths = EarTrainingMusicXmlTransposer.readKeyFifths(fromMusicXml: base)
-        practiceOriginalKeyName = EarTrainingMusicXmlTransposer.preferredKeyName(fifths: practiceOriginalKeyFifths)
+        refreshPracticeOriginalKeyFromBaseXml()
 
         if practiceMode, !loopScoreXmlBySemitone.isEmpty {
-            musicXMLText = loopScoreXmlBySemitone[loopBaseSemitone] ?? loopScoreXmlBySemitone.values.first
+            let nextXml = loopScoreXmlBySemitone[loopBaseSemitone] ?? loopScoreXmlBySemitone.values.first
+            if musicXMLText != nextXml {
+                musicXMLText = nextXml
+            }
             return
         }
 
         let offset = practiceMode ? loopBaseSemitone : 0
         let transposed = EarTrainingMusicXmlTransposer.applyPracticeTransposeToMusicXml(base, offset: offset)
         let withNotation = EarTrainingMusicXmlTransposer.applyNotationInstrumentToDisplayMusicXml(transposed)
-        musicXMLText = stage.resolvedShowScoreLyricsInBattle
+        let nextXml = stage.resolvedShowScoreLyricsInBattle
             ? withNotation
             : EarTrainingChordOsmdMusicXmlNormalizer.stripLyricsFromMusicXml(withNotation)
+        if musicXMLText != nextXml {
+            musicXMLText = nextXml
+        }
     }
 
     private func rebuildPrecisionNotes() {
@@ -1290,6 +1530,10 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
 
     func applyPracticeModeAndRestart(_ value: Bool) {
         phrasePrepareTask?.cancel()
+        deferredLoopXmlTask?.cancel()
+        deferredLoopXmlTask = nil
+        loopCacheSignature = nil
+        loopCacheTaskRunId = nil
         audio.stopPhrase()
         practiceMode = value
         if !value {
@@ -1309,11 +1553,15 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
     func applyPracticePlaybackAndRestart(speedPercent: Int) {
         guard practiceMode else { return }
         phrasePrepareTask?.cancel()
+        deferredLoopXmlTask?.cancel()
+        deferredLoopXmlTask = nil
+        loopCacheSignature = nil
+        loopCacheTaskRunId = nil
         audio.stopPhrase()
         practiceSpeedPercent = EarTrainingPracticeSpeed.clampPracticeSpeedPercent(speedPercent)
         audio.phrasePlaybackSpeedPercent = Float(practiceSpeedPercent)
         if let baseXml = baseMusicXmlText {
-            buildLoopPracticeCaches(baseXml: baseXml)
+            buildLoopPracticeCaches(baseXml: baseXml, runId: phraseRunId + (hasStartedAnyRunInCurrentPhrase ? 1 : 0))
         }
         isSettingsOpen = false
         startBattle()
@@ -1338,6 +1586,10 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
         lobbyPreloadTask = nil
         phrasePrepareTask?.cancel()
         phrasePrepareTask = nil
+        deferredLoopXmlTask?.cancel()
+        deferredLoopXmlTask = nil
+        loopCacheSignature = nil
+        loopCacheTaskRunId = nil
         audio.stopPhrase()
         phraseEnding = false
     }
@@ -1470,6 +1722,10 @@ extension EarTrainingPrecisionBattleController: EarTrainingLobbyPresentable {
     }
 
     func setPracticeModeFromLobby(_ value: Bool) {
+        deferredLoopXmlTask?.cancel()
+        deferredLoopXmlTask = nil
+        loopCacheSignature = nil
+        loopCacheTaskRunId = nil
         practiceMode = value
         if !value {
             loopBaseSemitone = 0
@@ -1481,6 +1737,12 @@ extension EarTrainingPrecisionBattleController: EarTrainingLobbyPresentable {
             audio.phrasePlaybackSpeedPercent = 100
         }
         applyDisplayMusicXml()
+        if value, gameState == .idle, let baseXml = baseMusicXmlText {
+            buildLoopPracticeCaches(baseXml: baseXml, runId: phraseRunId)
+        }
+        if gameState == .idle, !hasStartedAnyRunInCurrentPhrase {
+            lobbyRenderedDisplayXml = musicXMLText
+        }
         rebuildPrecisionNotes()
     }
 

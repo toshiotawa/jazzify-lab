@@ -59,12 +59,21 @@ final class DefenseScene: SKScene {
         setupDamagePopups()
         setupFireballs()
         setupLevelUpEffect()
-        rebuildStage()
+        if view.bounds.width > 1, view.bounds.height > 1, size != view.bounds.size {
+            size = view.bounds.size
+        }
+        if hasSizeChangedSinceLastBuild {
+            rebuildStage()
+        }
+    }
+
+    private var hasSizeChangedSinceLastBuild: Bool {
+        abs(size.width - lastBuiltSize.width) >= 1 || abs(size.height - lastBuiltSize.height) >= 1
     }
 
     override func didChangeSize(_ oldSize: CGSize) {
         super.didChangeSize(oldSize)
-        if size != lastBuiltSize {
+        if hasSizeChangedSinceLastBuild {
             rebuildStage()
         }
     }

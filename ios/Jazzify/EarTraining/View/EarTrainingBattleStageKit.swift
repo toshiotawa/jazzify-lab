@@ -153,6 +153,7 @@ enum EarTrainingBattleStageKit {
 
     private static let generatedTextureCacheLimit = 16
     private static var generatedTextureCache: [String: SKTexture] = [:]
+    private static var didInstallMemoryWarningObserver = false
     private static var spotlightFloorPoolRadiusX: CGFloat { battleLayoutPt(84) }
     private static var spotlightFloorPoolRadiusY: CGFloat { battleLayoutPt(14) }
 
@@ -168,7 +169,20 @@ enum EarTrainingBattleStageKit {
         String(format: "%.3f", Double(value))
     }
 
+    private static func installMemoryWarningObserverIfNeeded() {
+        guard !didInstallMemoryWarningObserver else { return }
+        didInstallMemoryWarningObserver = true
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            generatedTextureCache.removeAll()
+        }
+    }
+
     private static func cachedGeneratedTexture(key: String, makeTexture: () -> SKTexture) -> SKTexture {
+        installMemoryWarningObserverIfNeeded()
         if let texture = generatedTextureCache[key] {
             return texture
         }
@@ -187,7 +201,10 @@ enum EarTrainingBattleStageKit {
     ) -> SKTexture {
         cachedGeneratedTexture(key: key) {
             let textureSize = CGSize(width: max(1, size.width), height: max(1, size.height))
-            let renderer = UIGraphicsImageRenderer(size: textureSize)
+            let maxDimension = max(textureSize.width, textureSize.height)
+            let format = UIGraphicsImageRendererFormat.default()
+            format.scale = min(1.0, max(0.5, 960.0 / maxDimension))
+            let renderer = UIGraphicsImageRenderer(size: textureSize, format: format)
             let image = renderer.image { ctx in
                 paint(ctx.cgContext, textureSize)
             }

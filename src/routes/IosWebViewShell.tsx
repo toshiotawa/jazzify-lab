@@ -3,25 +3,100 @@ import LoadingScreen from '@/components/ui/LoadingScreen';
 import ErrorBoundary from '@/components/ui/ErrorBoundary';
 import { getIOSMode, getIOSParam, isIOSWebView } from '@/utils/iosbridge';
 
-const LazyFantasyMain = React.lazy(() => import('@/components/fantasy/FantasyMain'));
-const LazySurvivalMain = React.lazy(() => import('@/components/survival/SurvivalMain'));
-const LazySurvivalTutorialMain = React.lazy(
-  () => import('@/components/survival/tutorial/SurvivalTutorialMain'),
-);
-const LazyEarTrainingMain = React.lazy(() => import('@/components/earTraining/EarTrainingMain'));
-const LazyEarTrainingTutorialMain = React.lazy(
-  () => import('@/components/earTraining/tutorial/EarTrainingTutorialMain'),
-);
-const LazyEarTrainingTimingAdjustmentMain = React.lazy(
-  () => import('@/components/earTraining/tutorial/EarTrainingTimingAdjustmentMain'),
-);
-const LazyBalloonRushMain = React.lazy(() => import('@/components/balloonRush/BalloonRushMain'));
-const LazyDefenseMain = React.lazy(() => import('@/components/defense/DefenseMain'));
-const LazyDefenseTutorialMain = React.lazy(
-  () => import('@/components/defense/tutorial/DefenseTutorialMain'),
-);
-const LazyVideoLessonMain = React.lazy(() => import('@/components/videoLesson/VideoLessonMain'));
-const LazyLessonDetailPage = React.lazy(() => import('@/components/lesson/LessonDetailPage'));
+const loadFantasyMain = () => import('@/components/fantasy/FantasyMain');
+const loadFantasyGameScreen = () => import('@/components/fantasy/FantasyGameScreen');
+const loadSurvivalMain = () => import('@/components/survival/SurvivalMain');
+const loadSurvivalTutorialMain = () =>
+  import('@/components/survival/tutorial/SurvivalTutorialMain');
+const loadEarTrainingMain = () => import('@/components/earTraining/EarTrainingMain');
+const loadEarTrainingTutorialMain = () =>
+  import('@/components/earTraining/tutorial/EarTrainingTutorialMain');
+const loadEarTrainingTimingAdjustmentMain = () =>
+  import('@/components/earTraining/tutorial/EarTrainingTimingAdjustmentMain');
+const loadBalloonRushMain = () => import('@/components/balloonRush/BalloonRushMain');
+const loadDefenseMain = () => import('@/components/defense/DefenseMain');
+const loadDefenseTutorialMain = () =>
+  import('@/components/defense/tutorial/DefenseTutorialMain');
+const loadVideoLessonMain = () => import('@/components/videoLesson/VideoLessonMain');
+const loadLessonDetailPage = () => import('@/components/lesson/LessonDetailPage');
+
+type ModuleLoader = () => Promise<unknown>;
+
+const resolveHashBase = (hash: string): string => hash.split('?')[0].replace('#', '');
+
+const resolveHashModuleLoaders = (hashBase: string): readonly ModuleLoader[] => {
+  switch (hashBase) {
+    case 'survival-lesson':
+    case 'survival':
+      return [loadSurvivalMain];
+    case 'survival-tutorial-lesson':
+      return [loadSurvivalTutorialMain];
+    case 'balloon-rush-lesson':
+      return [loadBalloonRushMain];
+    case 'video-lesson':
+      return [loadVideoLessonMain];
+    case 'ear-training-lesson':
+      return [loadEarTrainingMain];
+    case 'ear-training-tutorial-lesson':
+      return [loadEarTrainingTutorialMain];
+    case 'ear-training-timing-adjustment':
+      return [loadEarTrainingTimingAdjustmentMain];
+    case 'fantasy':
+      return [loadFantasyMain, loadFantasyGameScreen];
+    case 'defense-tutorial-lesson':
+      return [loadDefenseTutorialMain];
+    case 'defense-lesson':
+      return [loadDefenseMain];
+    default:
+      return [];
+  }
+};
+
+const resolveIosTargetModuleLoaders = (
+  iosMode: string | null,
+  hash: string,
+): readonly ModuleLoader[] => {
+  const effectiveMode = iosMode ?? 'web-page';
+  switch (effectiveMode) {
+    case 'demo-lp':
+    case 'survival':
+      return [loadSurvivalMain];
+    case 'fantasy':
+      return [loadFantasyMain, loadFantasyGameScreen];
+    case 'ear-training-lesson':
+      return [loadEarTrainingMain];
+    case 'lesson-detail':
+      return [loadLessonDetailPage];
+    case 'web-page':
+      return resolveHashModuleLoaders(resolveHashBase(hash));
+    default:
+      return [];
+  }
+};
+
+/** iOS WebView 起動時に現在のモード/ハッシュに対応する遅延チャンクを先行プリフェッチする */
+export const prefetchIosWebViewTargetModules = (): void => {
+  if (!isIOSWebView()) {
+    return;
+  }
+  const hash = typeof window !== 'undefined' ? window.location.hash : '';
+  const loaders = resolveIosTargetModuleLoaders(getIOSMode(), hash);
+  for (const loadModule of loaders) {
+    void loadModule().catch(() => {});
+  }
+};
+
+const LazyFantasyMain = React.lazy(loadFantasyMain);
+const LazySurvivalMain = React.lazy(loadSurvivalMain);
+const LazySurvivalTutorialMain = React.lazy(loadSurvivalTutorialMain);
+const LazyEarTrainingMain = React.lazy(loadEarTrainingMain);
+const LazyEarTrainingTutorialMain = React.lazy(loadEarTrainingTutorialMain);
+const LazyEarTrainingTimingAdjustmentMain = React.lazy(loadEarTrainingTimingAdjustmentMain);
+const LazyBalloonRushMain = React.lazy(loadBalloonRushMain);
+const LazyDefenseMain = React.lazy(loadDefenseMain);
+const LazyDefenseTutorialMain = React.lazy(loadDefenseTutorialMain);
+const LazyVideoLessonMain = React.lazy(loadVideoLessonMain);
+const LazyLessonDetailPage = React.lazy(loadLessonDetailPage);
 
 const IosWebViewShell: React.FC = () => {
   if (!isIOSWebView()) {
@@ -29,7 +104,7 @@ const IosWebViewShell: React.FC = () => {
   }
 
   const resolveHashRoute = (): React.ReactNode => {
-    const hashBase = window.location.hash.split('?')[0].replace('#', '');
+    const hashBase = resolveHashBase(window.location.hash);
     switch (hashBase) {
       case 'survival-lesson':
         return <LazySurvivalMain lessonMode />;

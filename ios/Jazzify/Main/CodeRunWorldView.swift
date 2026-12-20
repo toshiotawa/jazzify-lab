@@ -17,6 +17,7 @@ struct CodeRunWorldView: View {
     @State private var lessonToOpen: LessonPlayMapLaunch?
     @State private var alertMessage: String?
     @State private var isStarting = false
+    @State private var prewarmTask: Task<Void, Never>?
 
     private var locale: AppLocale { appState.locale }
 
@@ -73,6 +74,13 @@ struct CodeRunWorldView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .task { await reloadMap() }
+        .onAppear {
+            schedulePrewarmIfNeeded()
+        }
+        .onDisappear {
+            prewarmTask?.cancel()
+            prewarmTask = nil
+        }
         .onChange(of: stageLaunchSession?.id) { sessionId in
             if sessionId != nil {
                 isStarting = false
@@ -135,6 +143,17 @@ struct CodeRunWorldView: View {
             Button(locale == .ja ? "OK" : "OK", role: .cancel) {}
         } message: {
             Text(alertMessage ?? "")
+        }
+    }
+
+    private func schedulePrewarmIfNeeded() {
+        guard prewarmTask == nil else { return }
+        prewarmTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 150_000_000)
+            guard !Task.isCancelled else { return }
+            SurvivalGameAudio.shared.prewarmIfNeeded()
+            NoteInputManager.shared.prewarmVoiceKernelIfNeeded()
+            SurvivalAssetPreloader.preloadIfNeeded()
         }
     }
 

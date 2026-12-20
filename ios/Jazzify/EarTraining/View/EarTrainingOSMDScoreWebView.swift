@@ -40,34 +40,96 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
         Coordinator(scrollLayout: scrollLayout)
     }
 
-    static func prewarmScoreWebView() {
-        if warmedWebView != nil { return }
+    static func prewarmScoreWebView(scrollLayout: EarTrainingOsmdScrollLayout = .battleDefault) {
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async {
+                prewarmScoreWebView(scrollLayout: scrollLayout)
+            }
+            return
+        }
+        let key = PrewarmLayoutKey(scrollLayout)
+        if let existing = warmedWebViews[key] {
+            if existing.observer.state != .failed {
+                return
+            }
+            existing.webView.stopLoading()
+            existing.webView.navigationDelegate = nil
+            existing.observer.onFinish = nil
+            existing.webView.removeFromSuperview()
+            existing.hostView?.removeFromSuperview()
+            warmedWebViews.removeValue(forKey: key)
+        }
         let configuration = WKWebViewConfiguration()
         let preferences = WKWebpagePreferences()
         preferences.allowsContentJavaScript = true
         configuration.defaultWebpagePreferences = preferences
-        let webView = WKWebView(frame: .zero, configuration: configuration)
+        let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 960, height: 320), configuration: configuration)
         applyScoreWebViewAppearance(webView)
+        let hostView: UIView?
+        if let window = activePrewarmWindow() {
+            let host = UIView(frame: CGRect(x: -2000, y: -2000, width: 960, height: 320))
+            host.isUserInteractionEnabled = false
+            host.backgroundColor = .clear
+            host.alpha = 0.01
+            host.isHidden = false
+            host.clipsToBounds = true
+            host.accessibilityElementsHidden = true
+            host.addSubview(webView)
+            window.addSubview(host)
+            hostView = host
+        } else {
+            hostView = nil
+        }
         let observer = PrewarmNavigationObserver()
         webView.navigationDelegate = observer
-        webView.loadHTMLString(html(for: .battleDefault), baseURL: Bundle.main.bundleURL)
-        warmedWebView = webView
-        warmedLayout = .battleDefault
-        warmedLoadObserver = observer
+        webView.loadHTMLString(html(for: scrollLayout), baseURL: Bundle.main.bundleURL)
+        warmedWebViews[key] = PrewarmedScoreWebView(webView: webView, observer: observer, hostView: hostView)
         installMemoryWarningObserverIfNeeded()
     }
 
     static func releasePrewarmedScoreWebView() {
-        warmedWebView?.stopLoading()
-        warmedWebView?.navigationDelegate = nil
-        warmedWebView = nil
-        warmedLayout = nil
-        warmedLoadObserver = nil
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async {
+                releasePrewarmedScoreWebView()
+            }
+            return
+        }
+        for entry in warmedWebViews.values {
+            entry.webView.stopLoading()
+            entry.webView.navigationDelegate = nil
+            entry.observer.onFinish = nil
+            entry.webView.removeFromSuperview()
+            entry.hostView?.removeFromSuperview()
+        }
+        warmedWebViews.removeAll()
     }
 
-    private static var warmedWebView: WKWebView?
-    private static var warmedLayout: EarTrainingOsmdScrollLayout?
-    private static var warmedLoadObserver: PrewarmNavigationObserver?
+    private static func activePrewarmWindow() -> UIWindow? {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let activeWindows = scenes
+            .filter { $0.activationState == .foregroundActive }
+            .flatMap(\.windows)
+        let candidateWindows = activeWindows.isEmpty ? scenes.flatMap(\.windows) : activeWindows
+        return candidateWindows.first(where: \.isKeyWindow)
+            ?? candidateWindows.first(where: { $0.windowLevel == .normal && !$0.isHidden })
+            ?? candidateWindows.first
+    }
+
+    private struct PrewarmLayoutKey: Hashable {
+        let playheadPx: Double
+        let anchorToMeasureLeft: Bool
+        let minVisibleMeasures: Int?
+        let stepMeasures: Int?
+
+        init(_ layout: EarTrainingOsmdScrollLayout) {
+            self.playheadPx = Double(layout.playheadPx)
+            self.anchorToMeasureLeft = layout.anchorToMeasureLeft
+            self.minVisibleMeasures = layout.fitWindow?.minVisibleMeasures
+            self.stepMeasures = layout.fitWindow?.stepMeasures
+        }
+    }
+
+    private static var warmedWebViews: [PrewarmLayoutKey: PrewarmedScoreWebView] = [:]
     private static var didInstallMemoryWarningObserver = false
 
     /// 事前起動中の HTML 読み込み結果。Coordinator 接続前に `didFinish` が済んでも取りこぼさない。
@@ -107,6 +169,7 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
     private struct PrewarmedScoreWebView {
         let webView: WKWebView
         let observer: PrewarmNavigationObserver
+        let hostView: UIView?
     }
 
     private static func applyScoreWebViewAppearance(_ webView: WKWebView) {
@@ -131,13 +194,12 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
     }
 
     private static func takePrewarmedWebView(scrollLayout: EarTrainingOsmdScrollLayout) -> PrewarmedScoreWebView? {
-        guard warmedLayout == scrollLayout, let webView = warmedWebView, let observer = warmedLoadObserver else {
+        guard let entry = warmedWebViews.removeValue(forKey: PrewarmLayoutKey(scrollLayout)) else {
             return nil
         }
-        warmedWebView = nil
-        warmedLayout = nil
-        warmedLoadObserver = nil
-        return PrewarmedScoreWebView(webView: webView, observer: observer)
+        entry.webView.removeFromSuperview()
+        entry.hostView?.removeFromSuperview()
+        return entry
     }
 
     func makeUIView(context: Context) -> WKWebView {
@@ -167,6 +229,7 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
         observer: PrewarmNavigationObserver?
     ) -> WKWebView {
         Self.applyScoreWebViewAppearance(webView)
+        webView.isUserInteractionEnabled = true
         webView.configuration.userContentController.add(
             context.coordinator,
             name: Self.osmdRenderScriptMessageName
@@ -311,11 +374,18 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
             let slotXmlBySemitone: [Int: String]
         }
 
+        private struct ReadyWaiter {
+            let continuation: CheckedContinuation<Void, Never>
+            let timeoutTask: Task<Void, Never>
+        }
+
+        private static let readyWaitTimeoutNanoseconds: UInt64 = 2_500_000_000
+
         private var lastScoreIdentitySignature: ScoreIdentitySignature?
         private var lastPreparedGuideXmlBySemitone: [Int: String] = [:]
         private var lastPreparedZoom: Double?
         private var activeScoreRenderComplete = false
-        private var readyWaitContinuations: [CheckedContinuation<Void, Never>] = []
+        private var readyWaitContinuations: [UUID: ReadyWaiter] = [:]
         private var guideColorPrimaryInput: String?
         private var guideColorPrimaryOutput: String?
         private var guideColorInputBySemitone: [Int: String] = [:]
@@ -437,14 +507,41 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
             pendingTransposeBaseSemitone = baseSemitone
             pendingLoopCycleIndex = cycleIndex
             expectedReadyRenderKey = renderKey
-            activeReadyRenderKey = nil
+
             let xmlChanged = guideColored != lastPreparedGuideXmlBySemitone
             let zoomChanged = lastPreparedZoom.map { abs($0 - pendingZoomForSlots) > 0.000_1 } ?? true
             let renderKeyChanged = lastSlotRenderKey.map { $0 != renderKey } ?? true
-            if xmlChanged || zoomChanged || renderKeyChanged {
+            let onlyAddedExtraSlots = !zoomChanged
+                && !renderKeyChanged
+                && !lastPreparedGuideXmlBySemitone.isEmpty
+                && lastPreparedGuideXmlBySemitone.allSatisfy { key, value in
+                    guideColored[key] == value
+                }
+            let canReuseRenderedSingleSlotZero = renderKeyChanged
+                && !lastUsedScoreSlots
+                && activeScoreRenderComplete
+                && lastRenderedKey == renderKey
+                && (lastRenderedZoom.map { abs($0 - pendingZoomForSlots) <= 0.000_1 } ?? false)
+                && activeSemitone == 0
+                && guideColored[0] == lastRenderedMusicXMLText
+
+            if canReuseRenderedSingleSlotZero {
+                lastPreparedGuideXmlBySemitone = guideColored
+                lastPreparedZoom = pendingZoomForSlots
+                readyScoreSlots = [0]
+                slotRenderQueue.removeAll()
+                slotRenderInFlight = false
+                slotRenderInFlightSemitone = nil
+                lastActivatedSemitone = 0
+                activeScoreRenderComplete = true
+                activeReadyRenderKey = renderKey
+            } else if onlyAddedExtraSlots {
+                lastPreparedGuideXmlBySemitone = guideColored
+            } else if xmlChanged || zoomChanged || renderKeyChanged {
                 lastPreparedGuideXmlBySemitone = guideColored
                 lastPreparedZoom = pendingZoomForSlots
                 activeScoreRenderComplete = false
+                activeReadyRenderKey = nil
                 readyScoreSlots.removeAll()
                 slotRenderQueue.removeAll()
                 slotRenderInFlight = false
@@ -464,15 +561,54 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
                 )
             )
             sendActiveScoreSlotIfNeeded()
+            notifyReadyWaitersIfNeeded()
         }
 
+        @MainActor
         func waitForActiveScoreReady() async {
             guard !isTornDown else { return }
             if isActiveScoreReady() {
                 return
             }
-            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-                readyWaitContinuations.append(continuation)
+            let waiterId = UUID()
+            await withTaskCancellationHandler {
+                await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                    guard !isTornDown, !isActiveScoreReady(), !Task.isCancelled else {
+                        continuation.resume()
+                        return
+                    }
+                    let timeoutTask = Task { @MainActor [weak self] in
+                        try? await Task.sleep(nanoseconds: Self.readyWaitTimeoutNanoseconds)
+                        guard !Task.isCancelled else { return }
+                        self?.resumeReadyWaiter(id: waiterId, timedOut: true)
+                    }
+                    readyWaitContinuations[waiterId] = ReadyWaiter(
+                        continuation: continuation,
+                        timeoutTask: timeoutTask
+                    )
+                }
+            } onCancel: {
+                Task { @MainActor [weak self] in
+                    self?.resumeReadyWaiter(id: waiterId, timedOut: false)
+                }
+            }
+        }
+
+        private func resumeReadyWaiter(id: UUID, timedOut: Bool) {
+            guard let waiter = readyWaitContinuations.removeValue(forKey: id) else { return }
+            waiter.timeoutTask.cancel()
+            if timedOut {
+                Log.osmd.warning("waitForActiveScoreReady timed out after 2.5s; resuming playback.")
+            }
+            waiter.continuation.resume()
+        }
+
+        private func resumeAllReadyWaiters() {
+            let waiters = readyWaitContinuations
+            readyWaitContinuations.removeAll()
+            for waiter in waiters.values {
+                waiter.timeoutTask.cancel()
+                waiter.continuation.resume()
             }
         }
 
@@ -499,11 +635,7 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
 
         private func notifyReadyWaitersIfNeeded() {
             guard isActiveScoreReady() else { return }
-            let waiters = readyWaitContinuations
-            readyWaitContinuations.removeAll()
-            for waiter in waiters {
-                waiter.resume()
-            }
+            resumeAllReadyWaiters()
         }
 
         func setActiveScoreSlot(semitone: Int) {
@@ -680,14 +812,18 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
             activeReadyRenderKey = nil
             expectedReadyRenderKey = nil
             lastUsedScoreSlots = false
-            let waiters = readyWaitContinuations
-            readyWaitContinuations.removeAll()
-            for waiter in waiters {
-                waiter.resume()
-            }
+            resumeAllReadyWaiters()
             clearGuideColorCache()
             webView?.stopLoading()
             webView = nil
+        }
+
+        deinit {
+            for waiter in readyWaitContinuations.values {
+                waiter.timeoutTask.cancel()
+                waiter.continuation.resume()
+            }
+            readyWaitContinuations.removeAll()
         }
 
         func configurePlayhead(show: Bool) {
@@ -991,10 +1127,16 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
             )
             let identityChanged = identity != lastScoreIdentitySignature
             if identityChanged {
+                let onlyAddedExtraSlots = Self.isAdditiveSlotSignatureUpdate(
+                    previous: lastScoreIdentitySignature,
+                    next: identity
+                )
                 lastScoreIdentitySignature = identity
                 expectedReadyRenderKey = renderKey
-                activeReadyRenderKey = nil
-                activeScoreRenderComplete = false
+                if !onlyAddedExtraSlots {
+                    activeReadyRenderKey = nil
+                    activeScoreRenderComplete = false
+                }
             }
 
             guard htmlReady else { return }
@@ -1156,6 +1298,24 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
                 generation: generation,
                 coordinator: self
             )
+        }
+
+        private static func isAdditiveSlotSignatureUpdate(
+            previous: ScoreIdentitySignature?,
+            next: ScoreIdentitySignature
+        ) -> Bool {
+            guard let previous else { return false }
+            guard previous.renderKey == next.renderKey,
+                  previous.activeSemitone == next.activeSemitone,
+                  abs(previous.zoom - next.zoom) <= 0.000_1,
+                  previous.loopCycleIndex == next.loopCycleIndex,
+                  previous.primaryXml == next.primaryXml,
+                  !previous.slotXmlBySemitone.isEmpty else {
+                return false
+            }
+            return previous.slotXmlBySemitone.allSatisfy { key, value in
+                next.slotXmlBySemitone[key] == value
+            }
         }
 
         /// WKWebView は Promise 等を Swift に返せず Code=5 になるため、式の評価結果を void に潰す。

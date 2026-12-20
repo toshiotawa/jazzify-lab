@@ -137,6 +137,27 @@ final class EarTrainingAudio: NSObject {
 
     /// リモート先読み重複排除用（ロビー `preloadPhrase`）。
     private var preloadDedupeURL: URL?
+    private var activePrepareURL: URL?
+    private var activePrepareToken: Int = 0
+    private var activePrepareTask: Task<Bool, Never>?
+
+    private struct CachedDecodedPhrase: @unchecked Sendable {
+        let localFileURL: URL
+        let pcm: AVAudioPCMBuffer
+    }
+
+    private struct PreparedPhraseAsset: @unchecked Sendable {
+        let localFileURL: URL
+        let pcm: AVAudioPCMBuffer?
+        let processingFormat: AVAudioFormat
+    }
+
+    private static let pcmCacheLock = NSLock()
+    private static let maxDecodedPhraseCacheCount = 6
+    private static var decodedPhraseCache: [URL: CachedDecodedPhrase] = [:]
+    private static var decodedPhraseCacheOrder: [URL] = []
+    private static var inFlightPhraseAssetLoads: [URL: (token: UUID, task: Task<PreparedPhraseAsset?, Never>)] = [:]
+    private static var didInstallPcmCacheMemoryWarningObserver = false
 
     /// 論理キー（API に渡る `URL`）。リモートまたは file URL。
     private var loadedPhraseURL: URL?
@@ -351,44 +372,218 @@ final class EarTrainingAudio: NSObject {
         }
     }
 
+    private enum PreparePhraseInitialAction: Sendable {
+        case alreadyReady
+        case failed
+        case coalesce(Task<Bool, Never>)
+        case started(token: Int, task: Task<Bool, Never>)
+    }
+
     /// カウントイン前に呼ぶ。リモートならダウンロード・キャッシュし、`playPreparedPhrase` で即スケジュール再生可能にする。
     func preparePhraseForImmediatePlayback(url: URL) async -> Bool {
-        if preparedForImmediatePlaybackURL == url, preparedLocalFileURL != nil {
-            return true
-        }
-        playbackToken += 1
-        let token = playbackToken
-        preparedForImmediatePlaybackURL = nil
-        preparedLocalFileURL = nil
-        preparedPhrasePCM = nil
-        activePhraseLocalFileURL = nil
-        activePhraseSourcePCM = nil
-
-        do {
-            let local = try await cache.localFileURL(for: url)
-            guard playbackToken == token else { return false }
-
-            let file = try AVAudioFile(forReading: local)
-            guard file.length > 0 else { return false }
-            guard playbackToken == token else { return false }
-
-            // 短いループ前提で PCM へ全デコードし、再生直前のディスク読込を排除する（await 区間に重い処理を寄せる）。
-            // 長尺・デコード失敗時は nil のままで、再生時に scheduleFile へフォールバックする。
-            let pcm = Self.decodePhraseFileIfReasonable(file: file)
-            guard playbackToken == token else { return false }
-
-            loadedPhraseURL = url
-            preparedLocalFileURL = local
-            preparedForImmediatePlaybackURL = url
-            preparedPhrasePCM = pcm
-
-            await MainActor.run {
-                self.ensureGraph(for: file.processingFormat)
+        let initialAction: PreparePhraseInitialAction = await MainActor.run {
+            if preparedForImmediatePlaybackURL == url,
+               loadedPhraseURL == url,
+               preparedLocalFileURL != nil,
+               preparedPhrasePCM != nil {
+                return .alreadyReady
             }
-            return true
-        } catch {
-            return false
+            if let cached = Self.decodedPhraseCacheLookup(for: url) {
+                playbackToken += 1
+                let token = playbackToken
+                activePrepareURL = nil
+                activePrepareTask = nil
+                loadedPhraseURL = url
+                preparedLocalFileURL = cached.localFileURL
+                preparedForImmediatePlaybackURL = url
+                preparedPhrasePCM = cached.pcm
+                activePhraseLocalFileURL = nil
+                activePhraseSourcePCM = nil
+                ensureGraph(for: cached.pcm.format)
+                return playbackToken == token ? .alreadyReady : .failed
+            }
+            if activePrepareURL == url, let existingTask = activePrepareTask {
+                return .coalesce(existingTask)
+            }
+
+            playbackToken += 1
+            let token = playbackToken
+            preparedForImmediatePlaybackURL = nil
+            preparedLocalFileURL = nil
+            preparedPhrasePCM = nil
+            activePhraseLocalFileURL = nil
+            activePhraseSourcePCM = nil
+
+            let audioCache = cache
+            let task = Task.detached(priority: .userInitiated) { [weak self] () -> Bool in
+                guard let asset = await Self.loadOrCoalescePreparedPhraseAsset(url: url, cache: audioCache) else {
+                    await MainActor.run { [weak self] in
+                        guard let self else { return }
+                        if self.activePrepareURL == url, self.activePrepareToken == token {
+                            self.activePrepareURL = nil
+                            self.activePrepareTask = nil
+                        }
+                    }
+                    return false
+                }
+                return await MainActor.run { [weak self] in
+                    guard let self else { return false }
+                    if self.activePrepareURL == url, self.activePrepareToken == token {
+                        self.activePrepareURL = nil
+                        self.activePrepareTask = nil
+                    }
+                    guard self.playbackToken == token else { return false }
+                    self.loadedPhraseURL = url
+                    self.preparedLocalFileURL = asset.localFileURL
+                    self.preparedForImmediatePlaybackURL = url
+                    self.preparedPhrasePCM = asset.pcm
+                    self.ensureGraph(for: asset.processingFormat)
+                    return self.playbackToken == token
+                }
+            }
+            activePrepareURL = url
+            activePrepareToken = token
+            activePrepareTask = task
+            return .started(token: token, task: task)
         }
+
+        switch initialAction {
+        case .alreadyReady:
+            return true
+        case .failed:
+            return false
+        case .coalesce(let existingTask):
+            return await existingTask.value
+        case .started(let token, let task):
+            let result = await task.value
+            await MainActor.run {
+                if activePrepareURL == url, activePrepareToken == token {
+                    activePrepareURL = nil
+                    activePrepareTask = nil
+                }
+            }
+            return result
+        }
+    }
+
+    private static func decodedPhraseCacheLookup(for url: URL) -> CachedDecodedPhrase? {
+        pcmCacheLock.lock()
+        guard let cached = decodedPhraseCache[url] else {
+            pcmCacheLock.unlock()
+            return nil
+        }
+        guard FileManager.default.fileExists(atPath: cached.localFileURL.path) else {
+            decodedPhraseCache.removeValue(forKey: url)
+            if let index = decodedPhraseCacheOrder.firstIndex(of: url) {
+                decodedPhraseCacheOrder.remove(at: index)
+            }
+            pcmCacheLock.unlock()
+            return nil
+        }
+        if let index = decodedPhraseCacheOrder.firstIndex(of: url) {
+            decodedPhraseCacheOrder.remove(at: index)
+        }
+        decodedPhraseCacheOrder.append(url)
+        pcmCacheLock.unlock()
+        return cached
+    }
+
+    private static func decodedPhraseCacheStore(_ entry: CachedDecodedPhrase, for url: URL) {
+        pcmCacheLock.lock()
+        installPcmCacheMemoryWarningObserverLocked()
+        if decodedPhraseCache[url] != nil {
+            decodedPhraseCache[url] = entry
+            if let index = decodedPhraseCacheOrder.firstIndex(of: url) {
+                decodedPhraseCacheOrder.remove(at: index)
+            }
+            decodedPhraseCacheOrder.append(url)
+            pcmCacheLock.unlock()
+            return
+        }
+        while decodedPhraseCache.count >= maxDecodedPhraseCacheCount {
+            if let oldest = decodedPhraseCacheOrder.first {
+                decodedPhraseCacheOrder.removeFirst()
+                decodedPhraseCache.removeValue(forKey: oldest)
+            } else {
+                decodedPhraseCache.removeAll()
+                break
+            }
+        }
+        decodedPhraseCache[url] = entry
+        decodedPhraseCacheOrder.append(url)
+        pcmCacheLock.unlock()
+    }
+
+    private static func installPcmCacheMemoryWarningObserverLocked() {
+        guard !didInstallPcmCacheMemoryWarningObserver else { return }
+        didInstallPcmCacheMemoryWarningObserver = true
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification,
+            object: nil,
+            queue: nil
+        ) { _ in
+            clearDecodedPhraseCache()
+        }
+    }
+
+    private static func clearDecodedPhraseCache() {
+        pcmCacheLock.lock()
+        decodedPhraseCache.removeAll()
+        decodedPhraseCacheOrder.removeAll()
+        pcmCacheLock.unlock()
+    }
+
+    private static func loadOrCoalescePreparedPhraseAsset(
+        url: URL,
+        cache: RemoteAudioFileCache
+    ) async -> PreparedPhraseAsset? {
+        if let cached = decodedPhraseCacheLookup(for: url) {
+            return PreparedPhraseAsset(
+                localFileURL: cached.localFileURL,
+                pcm: cached.pcm,
+                processingFormat: cached.pcm.format
+            )
+        }
+        let task: Task<PreparedPhraseAsset?, Never> = pcmCacheLock.withLock {
+            installPcmCacheMemoryWarningObserverLocked()
+            if let existing = inFlightPhraseAssetLoads[url] {
+                return existing.task
+            }
+            let token = UUID()
+            let createdTask = Task.detached(priority: .userInitiated) { () -> PreparedPhraseAsset? in
+                defer {
+                    pcmCacheLock.withLock {
+                        if inFlightPhraseAssetLoads[url]?.token == token {
+                            inFlightPhraseAssetLoads[url] = nil
+                        }
+                    }
+                }
+                do {
+                    let local = try await cache.localFileURL(for: url)
+                    let file = try AVAudioFile(forReading: local)
+                    guard file.length > 0 else { return nil }
+                    // 短いループ前提で PCM へ全デコードし、再生直前のディスク読込を排除する（await 区間に重い処理を寄せる）。
+                    // 長尺・デコード失敗時は nil のままで、再生時に scheduleFile へフォールバックする。
+                    let pcm = Self.decodePhraseFileIfReasonable(file: file)
+                    if let pcm {
+                        Self.decodedPhraseCacheStore(
+                            CachedDecodedPhrase(localFileURL: local, pcm: pcm),
+                            for: url
+                        )
+                    }
+                    return PreparedPhraseAsset(
+                        localFileURL: local,
+                        pcm: pcm,
+                        processingFormat: file.processingFormat
+                    )
+                } catch {
+                    return nil
+                }
+            }
+            inFlightPhraseAssetLoads[url] = (token, createdTask)
+            return createdTask
+        }
+        return await task.value
     }
 
     /// フレーズを PCM へ全デコードする。長すぎる（メモリ過大）場合は nil を返し、呼び出し側は `scheduleFile` にフォールバックする。
@@ -574,6 +769,8 @@ final class EarTrainingAudio: NSObject {
 
     /// フレーズ MP3 を頭から再生する（準備に失敗した場合のフォールバック）。
     func playPhrase(url: URL, onStarted: (() -> Void)? = nil) {
+        activePrepareURL = nil
+        activePrepareTask = nil
         preparedForImmediatePlaybackURL = nil
         preparedLocalFileURL = nil
         preparedPhrasePCM = nil
@@ -607,6 +804,8 @@ final class EarTrainingAudio: NSObject {
     /// フレーズ MP3 を停止し、再生時刻を 0 に戻す。
     func stopPhrase() {
         resetLoopSessionState()
+        activePrepareURL = nil
+        activePrepareTask = nil
         preparedForImmediatePlaybackURL = nil
         preparedLocalFileURL = nil
         preparedPhrasePCM = nil
@@ -1870,6 +2069,8 @@ final class EarTrainingAudio: NSObject {
 
     /// 一時停止（呼び出し側がタイムライン秒を保存すること）。
     func pausePhrasePlayback() {
+        activePrepareURL = nil
+        activePrepareTask = nil
         playbackToken += 1
         loopScheduleGen += 1
         scheduledLoopCycles.removeAll()

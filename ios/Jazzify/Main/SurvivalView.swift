@@ -49,6 +49,7 @@ struct SurvivalView: View {
     @State private var progressCacheByCategory: [SurvivalMapCategory: SurvivalProgressSnapshot] = [:]
     /// Phrases 試聴のフォールバック用（`survival_bgm_settings.stage_type = phrases`）。
     @State private var phrasesBgmSettingUrl: String = SurvivalBgmDefaults.phrasesURL.absoluteString
+    @State private var audioPrewarmTask: Task<Void, Never>?
 
     /// ステージ定義は Supabase からのロード後に再構築されるため、computed property で常に最新を参照する。
     private var blocks: [SurvivalBlockMeta] { SurvivalStageCatalog.blocks(in: mapCategory) }
@@ -143,6 +144,7 @@ struct SurvivalView: View {
         .onAppear {
             SupabaseService.shared.invalidateSurvivalLaunchCache()
             SurvivalAssetPreloader.preloadIfNeeded()
+            prewarmAudioAndVoiceInputIfNeeded()
             if !SurvivalMapAudio.shared.isMuted {
                 SurvivalMapAudio.shared.play()
             }
@@ -174,6 +176,16 @@ struct SurvivalView: View {
             if newStage == nil {
                 phrasePreviewModel.stopPlayback()
             }
+        }
+    }
+
+    private func prewarmAudioAndVoiceInputIfNeeded() {
+        guard audioPrewarmTask == nil else { return }
+        audioPrewarmTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            guard !Task.isCancelled else { return }
+            SurvivalGameAudio.shared.prewarmIfNeeded()
+            NoteInputManager.shared.prewarmVoiceKernelIfNeeded()
         }
     }
 

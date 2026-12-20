@@ -472,6 +472,11 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
         }
         let clearConditions = clearConditionsWithoutRank
 
+        if task.taskType != "video_lesson" {
+            SurvivalGameAudio.shared.prewarmIfNeeded()
+            NoteInputManager.shared.prewarmVoiceKernelIfNeeded()
+        }
+
         switch task.taskType {
         case "defense":
             guard let stageId = CoachingTaskLaunch.stageUUID(task: task) else {
@@ -490,12 +495,41 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
                 clearConditions: clearConditions,
                 target: target
             )
+            let stageIdString = stageId.uuidString.lowercased()
+            Task {
+                await AssignmentStageLoader.preloadDefenseStageAndAudio(stageId: stageIdString)
+            }
         case "ear_training":
             guard let stageId = CoachingTaskLaunch.stageUUID(task: task) else {
                 fail(locale == .ja ? "バトルモードステージが設定されていません。" : "Battle stage is not configured.")
                 return
             }
+            let rawMode = (task.earTrainingMode
+                ?? config["earTrainingMode"]?.stringValue
+                ?? config["mode"]?.stringValue
+                ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            if rawMode == EarTrainingMode.chordOSMD.rawValue {
+                EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: .battleDefault)
+            } else if rawMode == EarTrainingMode.chordPrecision.rawValue {
+                EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: .precision)
+            }
             let loadedStage = try? await EarTrainingStageDetailCache.shared.stageDetail(for: stageId)
+            if let loadedStage,
+               loadedStage.resolvedMode == .chordOSMD || loadedStage.resolvedMode == .chordPrecision {
+                let scrollLayout: EarTrainingOsmdScrollLayout = loadedStage.resolvedMode == .chordPrecision
+                    ? .precision
+                    : .battleDefault
+                EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: scrollLayout)
+                let musicXmlUrls = loadedStage.phrases?.compactMap(\.musicXmlUrl) ?? []
+                let midiUrls = loadedStage.phrases?.compactMap(\.midiUrl) ?? []
+                if !musicXmlUrls.isEmpty || !midiUrls.isEmpty {
+                    Task {
+                        async let xmlPrefetch: Void = EarTrainingMusicXmlTextCache.prefetch(urls: musicXmlUrls)
+                        async let midiPrefetch: Void = EarTrainingMidiDataCache.prefetch(urls: midiUrls)
+                        _ = await (xmlPrefetch, midiPrefetch)
+                    }
+                }
+            }
             let loadedStageMode = loadedStage?.mode?.rawValue ?? task.earTrainingMode
             let earTargetRank = CoachingTargetRank.resolve(
                 taskType: "ear_training",

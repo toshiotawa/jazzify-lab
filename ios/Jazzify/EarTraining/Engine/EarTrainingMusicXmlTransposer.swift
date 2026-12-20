@@ -42,6 +42,19 @@ enum EarTrainingMusicXmlTransposer {
         "Cb": ["Cb", "Db", "Eb", "Fb", "Gb", "Ab", "Bb"],
     ]
 
+    private static let keyFifthsRegex: NSRegularExpression? = try? NSRegularExpression(
+        pattern: #"<key[^>]*>[\s\S]*?<fifths>(-?\d+)</fifths>"#
+    )
+    private static let fifthsTagRegex: NSRegularExpression? = try? NSRegularExpression(
+        pattern: #"<fifths>(-?\d+)</fifths>"#
+    )
+    private static let chordLabelRegex: NSRegularExpression? = try? NSRegularExpression(
+        pattern: #"^([A-Ga-g](?:#{1,2}|b{1,2}|x)?)(.*)$"#
+    )
+    private static let noteOnlyLabelRegex: NSRegularExpression? = try? NSRegularExpression(
+        pattern: #"^[A-Ga-g](?:#{1,2}|b{1,2}|x)?$"#
+    )
+
     /// 練習移調オフセットを ±6 の符号付き最短経路へ揃える（例: +10 → -2）。
     static func normalizeSignedSemitoneOffset(_ semitones: Int) -> Int {
         if semitones >= practiceTransposeMin && semitones <= practiceTransposeMax {
@@ -65,22 +78,20 @@ enum EarTrainingMusicXmlTransposer {
     }
 
     static func readKeyFifths(fromMusicXml xml: String) -> Int {
-        if let match = xml.range(of: #"<key[^>]*>[\s\S]*?<fifths>(-?\d+)</fifths>"#, options: .regularExpression) {
-            let snippet = String(xml[match])
-            if let fifthsMatch = snippet.range(of: #"<fifths>(-?\d+)</fifths>"#, options: .regularExpression) {
-                let inner = String(snippet[fifthsMatch])
-                if let digits = inner.range(of: #"-?\d+"#, options: .regularExpression),
-                   let value = Int(inner[digits]) {
-                    return max(-7, min(7, value))
-                }
-            }
+        let fullRange = NSRange(xml.startIndex..., in: xml)
+        if let regex = keyFifthsRegex,
+           let match = regex.firstMatch(in: xml, range: fullRange),
+           match.numberOfRanges >= 2,
+           let valueRange = Range(match.range(at: 1), in: xml),
+           let value = Int(xml[valueRange]) {
+            return max(-7, min(7, value))
         }
-        if let fallback = xml.range(of: #"<fifths>(-?\d+)</fifths>"#, options: .regularExpression) {
-            let inner = String(xml[fallback])
-            if let digits = inner.range(of: #"-?\d+"#, options: .regularExpression),
-               let value = Int(inner[digits]) {
-                return max(-7, min(7, value))
-            }
+        if let regex = fifthsTagRegex,
+           let match = regex.firstMatch(in: xml, range: fullRange),
+           match.numberOfRanges >= 2,
+           let valueRange = Range(match.range(at: 1), in: xml),
+           let value = Int(xml[valueRange]) {
+            return max(-7, min(7, value))
         }
         return 0
     }
@@ -426,7 +437,7 @@ enum EarTrainingMusicXmlTransposer {
             }
         }
 
-        guard let re = try? NSRegularExpression(pattern: #"^([A-Ga-g](?:#{1,2}|b{1,2}|x)?)(.*)$"#),
+        guard let re = chordLabelRegex,
               let match = re.firstMatch(in: trimmed, range: NSRange(trimmed.startIndex..., in: trimmed)),
               match.numberOfRanges >= 3,
               let rootRange = Range(match.range(at: 1), in: trimmed),
@@ -439,7 +450,8 @@ enum EarTrainingMusicXmlTransposer {
     }
 
     private static func isNoteOnlyLabel(_ text: String) -> Bool {
-        text.range(of: #"^[A-Ga-g](?:#{1,2}|b{1,2}|x)?$"#, options: .regularExpression) != nil
+        guard let re = noteOnlyLabelRegex else { return false }
+        return re.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
     }
 
     private static func transposeRootNoteName(_ root: String, semitones: Int) -> String {
@@ -697,9 +709,13 @@ private enum EarTrainingMusicXmlPitchMath {
         semitoneToIntervalName[offset]
     }
 
+    private static let parseNoteRegex: NSRegularExpression? = try? NSRegularExpression(
+        pattern: #"^([A-Ga-g])(#{1,}|b{1,}|x{1,}|)(-?\d*)$"#
+    )
+
     static func parseNote(_ raw: String, requireOctave: Bool) -> ParsedPitch? {
         let t = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let re = try? NSRegularExpression(pattern: #"^([A-Ga-g])(#{1,}|b{1,}|x{1,}|)(-?\d*)$"#),
+        guard let re = parseNoteRegex,
               let m = re.firstMatch(in: t, range: NSRange(t.startIndex..., in: t)),
               m.numberOfRanges >= 4,
               let r0 = Range(m.range(at: 1), in: t),

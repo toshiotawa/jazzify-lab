@@ -15,10 +15,12 @@ final class DefenseBackingAudio: @unchecked Sendable {
     private let playerB = AVAudioPlayerNode()
     private let cache = RemoteAudioFileCache(subdirectory: "defense-backing")
     private var pcmCache: [URL: AVAudioPCMBuffer] = [:]
+    private var pcmCacheOrder: [URL] = []
     private var pcmDecodeTasks: [URL: Task<AVAudioPCMBuffer, Error>] = [:]
     private var pcmDecodeGeneration: UInt64 = 0
     private var phraseBuffersByIndex: [Int: AVAudioPCMBuffer] = [:]
     private var preparedStage: DefenseStageDefinition?
+    private static let maxPcmCacheEntries = 24
 
     private var activeIsA = true
     private var sourceBufferA: AVAudioPCMBuffer?
@@ -76,10 +78,27 @@ final class DefenseBackingAudio: @unchecked Sendable {
     private var engineConfigObserver: NSObjectProtocol?
     private var voicePolicyObserver: NSObjectProtocol?
     private var didBecomeActiveObserver: NSObjectProtocol?
+    private var memoryWarningObserver: NSObjectProtocol?
     private var playbackIntended = false
     private var needsEngineResumeOnActive = false
 
     private init() {}
+
+    deinit {
+        let center = NotificationCenter.default
+        let observers: [NSObjectProtocol?] = [
+            appAudioSessionObserver,
+            engineConfigObserver,
+            voicePolicyObserver,
+            didBecomeActiveObserver,
+            memoryWarningObserver,
+        ]
+        for observer in observers {
+            if let observer {
+                center.removeObserver(observer)
+            }
+        }
+    }
 
     func setTransportConfig(bpm: Double, beatsPerBar: Int) {
         let newBpm = max(1, bpm)
@@ -168,39 +187,79 @@ final class DefenseBackingAudio: @unchecked Sendable {
     }
 
     func preload(urls: [URL]) async throws {
-        for url in urls {
-            _ = try await ensureNativePCMInCache(url: url)
+        try await runBoundedConcurrent(items: urls, maxConcurrent: 4) { [weak self] url in
+            guard let self else { return }
+            _ = try await self.ensureNativePCMInCache(url: url)
         }
     }
 
-    func preparePhraseBuffers(stage: DefenseStageDefinition, phraseIndices: [Int]? = nil) async throws {
+    private func withStateLock<T>(_ body: () -> T) -> T {
         os_unfair_lock_lock(&lock)
-        let sameStage = preparedStage?.id == stage.id
-        preparedStage = stage
-        if !sameStage {
-            phraseBuffersByIndex.removeAll(keepingCapacity: true)
+        defer { os_unfair_lock_unlock(&lock) }
+        return body()
+    }
+
+    func preparePhraseBuffers(stage: DefenseStageDefinition, phraseIndices: [Int]? = nil) async throws {
+        let indices = (phraseIndices ?? Array(stage.phrases.indices)).filter {
+            stage.phrases.indices.contains($0)
         }
-        os_unfair_lock_unlock(&lock)
-        let indices = phraseIndices ?? Array(stage.phrases.indices)
+        let missingIndices: [Int] = withStateLock {
+            let sameStage = preparedStage == stage
+            preparedStage = stage
+            if !sameStage {
+                phraseBuffersByIndex.removeAll(keepingCapacity: true)
+            }
+            return indices.filter { phraseBuffersByIndex[$0] == nil }
+        }
+
+        guard !missingIndices.isEmpty else { return }
+
         if stage.audioRegistrationMode == .singleSource {
             guard let urlString = stage.audioUrl, let url = URL(string: urlString) else {
                 throw URLError(.badURL)
             }
             let decoded = try await ensureNativePCMInCache(url: url)
-            os_unfair_lock_lock(&lock)
-            for index in indices where stage.phrases.indices.contains(index) {
-                phraseBuffersByIndex[index] = DefensePhraseBacking.preparePhraseBuffer(
-                    decoded: decoded,
-                    stage: stage,
-                    phrase: stage.phrases[index]
-                )
+            withStateLock {
+                for index in missingIndices where stage.phrases.indices.contains(index) {
+                    phraseBuffersByIndex[index] = DefensePhraseBacking.preparePhraseBuffer(
+                        decoded: decoded,
+                        stage: stage,
+                        phrase: stage.phrases[index]
+                    )
+                }
             }
-            os_unfair_lock_unlock(&lock)
             return
         }
 
-        for index in indices where stage.phrases.indices.contains(index) {
-            _ = try await bufferForPhrase(at: index)
+        try await runBoundedConcurrent(items: missingIndices, maxConcurrent: 4) { [weak self] index in
+            guard let self else { return }
+            _ = try await self.bufferForPhrase(at: index)
+        }
+    }
+
+    private func runBoundedConcurrent<Element: Sendable>(
+        items: [Element],
+        maxConcurrent: Int,
+        operation: @escaping @Sendable (Element) async throws -> Void
+    ) async throws {
+        guard !items.isEmpty else { return }
+        let limit = max(1, maxConcurrent)
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            var iterator = items.makeIterator()
+            for _ in 0..<min(limit, items.count) {
+                if let item = iterator.next() {
+                    group.addTask {
+                        try await operation(item)
+                    }
+                }
+            }
+            while try await group.next() != nil {
+                if let item = iterator.next() {
+                    group.addTask {
+                        try await operation(item)
+                    }
+                }
+            }
         }
     }
 
@@ -486,10 +545,8 @@ final class DefenseBackingAudio: @unchecked Sendable {
             self.lastSwitchAtHostSec = nil
             os_unfair_lock_lock(&self.lock)
             self.pcmDecodeGeneration &+= 1
+            let pendingTasks = Array(self.pcmDecodeTasks.values)
             self.pcmDecodeTasks.removeAll()
-            self.pcmCache.removeAll(keepingCapacity: false)
-            self.phraseBuffersByIndex.removeAll(keepingCapacity: false)
-            self.preparedStage = nil
             self.synthesizedTutorialConcertMidis = nil
             self.needsRescheduleOnResume = false
             self.transportStartHostSec = 0
@@ -502,6 +559,9 @@ final class DefenseBackingAudio: @unchecked Sendable {
             self.playbackIntended = false
             self.needsEngineResumeOnActive = false
             os_unfair_lock_unlock(&self.lock)
+            for task in pendingTasks {
+                task.cancel()
+            }
         }
         if Thread.isMainThread {
             apply()
@@ -641,36 +701,71 @@ final class DefenseBackingAudio: @unchecked Sendable {
     }
 
     private func ensureNativePCMInCache(url: URL) async throws -> AVAudioPCMBuffer {
-        os_unfair_lock_lock(&lock)
-        if let cached = pcmCache[url] {
-            os_unfair_lock_unlock(&lock)
-            return cached
+        enum CacheLookup {
+            case hit(AVAudioPCMBuffer)
+            case inFlight(Task<AVAudioPCMBuffer, Error>)
+            case started(Task<AVAudioPCMBuffer, Error>)
         }
-        if let inFlight = pcmDecodeTasks[url] {
-            os_unfair_lock_unlock(&lock)
-            return try await inFlight.value
-        }
-        let generation = pcmDecodeGeneration
-        let task = Task<AVAudioPCMBuffer, Error> { [weak self] in
-            guard let self else { throw CancellationError() }
-            let local = try await self.cache.localFileURL(for: url)
-            let resolved = try await Task.detached(priority: .userInitiated) {
-                try Self.readNativePCM(localURL: local)
-            }.value
-            os_unfair_lock_lock(&self.lock)
-            if self.pcmDecodeGeneration == generation {
-                if self.pcmCache[url] == nil {
-                    self.pcmCache[url] = resolved
-                }
-                self.pcmDecodeTasks[url] = nil
+
+        let resolution: CacheLookup = withStateLock {
+            if let cached = pcmCache[url] {
+                touchPcmCacheOrderLocked(url: url)
+                return .hit(cached)
             }
-            let native = self.pcmCache[url] ?? resolved
-            os_unfair_lock_unlock(&self.lock)
-            return native
+            if let inFlight = pcmDecodeTasks[url] {
+                return .inFlight(inFlight)
+            }
+            let generation = pcmDecodeGeneration
+            let task = Task<AVAudioPCMBuffer, Error> { [weak self] in
+                guard let self else { throw CancellationError() }
+                do {
+                    let local = try await self.cache.localFileURL(for: url)
+                    let resolved = try await Task.detached(priority: .userInitiated) {
+                        try Self.readNativePCM(localURL: local)
+                    }.value
+                    return self.withStateLock {
+                        if self.pcmDecodeGeneration == generation {
+                            self.storeNativePCMLocked(resolved, for: url)
+                            self.pcmDecodeTasks[url] = nil
+                        }
+                        return self.pcmCache[url] ?? resolved
+                    }
+                } catch {
+                    self.withStateLock {
+                        if self.pcmDecodeGeneration == generation {
+                            self.pcmDecodeTasks[url] = nil
+                        }
+                    }
+                    throw error
+                }
+            }
+            pcmDecodeTasks[url] = task
+            return .started(task)
         }
-        pcmDecodeTasks[url] = task
-        os_unfair_lock_unlock(&lock)
-        return try await task.value
+        switch resolution {
+        case .hit(let cached):
+            return cached
+        case .inFlight(let task), .started(let task):
+            return try await task.value
+        }
+    }
+
+    /// Call only while `lock` is held.
+    private func touchPcmCacheOrderLocked(url: URL) {
+        pcmCacheOrder.removeAll { $0 == url }
+        pcmCacheOrder.append(url)
+    }
+
+    /// Call only while `lock` is held.
+    private func storeNativePCMLocked(_ buffer: AVAudioPCMBuffer, for url: URL) {
+        if pcmCache[url] == nil {
+            pcmCache[url] = buffer
+        }
+        touchPcmCacheOrderLocked(url: url)
+        while pcmCacheOrder.count > Self.maxPcmCacheEntries {
+            let evicted = pcmCacheOrder.removeFirst()
+            pcmCache.removeValue(forKey: evicted)
+        }
     }
 
     private static func readNativePCM(localURL: URL) throws -> AVAudioPCMBuffer {
@@ -1365,6 +1460,24 @@ final class DefenseBackingAudio: @unchecked Sendable {
             guard self.needsEngineResumeOnActive || (self.playbackIntended && !self.engine.isRunning) else { return }
             self.restartEngineIfNeeded()
         }
+        memoryWarningObserver = center.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.handleMemoryWarning()
+        }
+    }
+
+    private func handleMemoryWarning() {
+        os_unfair_lock_lock(&lock)
+        if !playbackIntended {
+            pcmCache.removeAll(keepingCapacity: false)
+            pcmCacheOrder.removeAll(keepingCapacity: false)
+            phraseBuffersByIndex.removeAll(keepingCapacity: false)
+            preparedStage = nil
+        }
+        os_unfair_lock_unlock(&lock)
     }
 
     private func handleEngineConfigurationChange() {

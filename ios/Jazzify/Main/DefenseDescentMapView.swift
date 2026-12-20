@@ -21,6 +21,7 @@ struct DefenseDescentMapView: View {
     @State private var showMobileSheet = false
     @State private var pendingStageLaunch: (node: PlayMapNode, practiceMode: Bool)?
     @State private var pendingEndlessRankingNodeId: UUID?
+    @State private var selectedNodePrefetchTask: Task<Void, Never>?
 
     private var isEnglishCopy: Bool { locale == .en }
 
@@ -273,8 +274,13 @@ struct DefenseDescentMapView: View {
             return
         }
         selectedNodeId = nodeId
+        selectedNodePrefetchTask?.cancel()
         if let stageId = nodes.first(where: { $0.id == nodeId })?.defenseStageId {
-            Task { await SupabaseService.shared.preloadDefenseStage(stageId: stageId) }
+            selectedNodePrefetchTask = Task {
+                await AssignmentStageLoader.preloadDefenseStageAndAudio(stageId: stageId)
+            }
+        } else {
+            selectedNodePrefetchTask = nil
         }
         if !showSidePanelInline {
             showMobileSheet = true

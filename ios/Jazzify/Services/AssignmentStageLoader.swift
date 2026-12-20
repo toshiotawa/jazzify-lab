@@ -32,17 +32,49 @@ enum AssignmentStageLoader {
     }
 
     static func loadDefenseLaunch(stageId: UUID) async throws -> DefenseLaunchPayload? {
-        guard let stage = try await SupabaseService.shared.fetchDefenseStageDetail(
+        async let preloadDiff: Void = SupabaseService.shared.preloadDefenseDifficultyTable()
+        async let fetchedStage = SupabaseService.shared.fetchDefenseStageDetail(
             stageId: stageId.uuidString.lowercased()
-        ),
-        stage.hasPlayableQuestions,
-        let difficulty = try await SupabaseService.shared.fetchDefenseDifficultyLevel(
-            level: stage.difficultyLevel,
-            attackTrigger: stage.attackTrigger
-        ) else {
+        )
+        let loadedStage = try await fetchedStage
+        _ = await preloadDiff
+        guard let stage = loadedStage,
+              stage.hasPlayableQuestions,
+              let difficulty = try await SupabaseService.shared.fetchDefenseDifficultyLevel(
+                  level: stage.difficultyLevel,
+                  attackTrigger: stage.attackTrigger
+              ) else {
             return nil
         }
         return DefenseLaunchPayload(stage: stage, difficulty: difficulty)
+    }
+
+    static func preloadDefenseStageAndAudio(stageId: String) async {
+        guard !Task.isCancelled else { return }
+        guard let stage = try? await SupabaseService.shared.fetchDefenseStageDetail(stageId: stageId),
+              !Task.isCancelled
+        else {
+            return
+        }
+        let initialIndices = [0, 1].filter { stage.phrases.indices.contains($0) }
+        switch stage.audioRegistrationMode {
+        case .sharedProgressionSeparateTracks:
+            guard !Task.isCancelled else { return }
+            await DefenseSeparateTracksBuffers.prewarm(stage: stage)
+        case .sharedProgression:
+            guard !Task.isCancelled else { return }
+            await DefenseSharedProgressionAudio.shared.prewarmCache(stage: stage)
+        case .singleSource, .perPhrase:
+            let urls = DefensePhraseBacking.preloadUrls(for: stage, phraseIndices: initialIndices)
+            if !urls.isEmpty {
+                try? await DefenseBackingAudio.shared.preload(urls: urls)
+            }
+            guard !Task.isCancelled, !initialIndices.isEmpty else { return }
+            try? await DefenseBackingAudio.shared.preparePhraseBuffers(
+                stage: stage,
+                phraseIndices: initialIndices
+            )
+        }
     }
 
     struct SurvivalLaunchPayload: Sendable {

@@ -33,7 +33,10 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
 
     @Published private(set) var gameState: EarTrainingGameState = .idle
     @Published private(set) var phraseIndex: Int = 0
-    @Published private(set) var phraseRunId: Int = 0
+    @Published private(set) var phraseRunId: Int = 1
+    private var hasConsumedInitialLobbyScoreRun: Bool = false
+    private var lobbyRenderedDisplayXml: String?
+    private var lobbyRenderedTransposeOffset: Int?
     private var phraseIntroSeq: Int = 0
     @Published private(set) var enemyHp: Int
     @Published private(set) var playerHp: Int
@@ -152,6 +155,8 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
 
     private var countdownTask: Task<Void, Never>?
     private var feedbackTask: Task<Void, Never>?
+    private var lobbyPreloadTask: Task<Void, Never>?
+    private var autoCombatPreloadTask: Task<Int, Never>?
     private var phrasePrepareTask: Task<Void, Never>?
     private var capturePhraseSuspendedObserver: NSObjectProtocol?
     private var notationInstrumentObserver: NSObjectProtocol?
@@ -411,30 +416,53 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         }
     }
 
-    /// ロビー（`gameState == .idle`）でも OSMD にフレーズ1の譜面を出す。`startBattle` 前は `loadMusicXML` が走らないため、未設定だと楽譜枠に説明テキストのみ表示されていた。
+    /// ロビー（`gameState == .idle`）でも OSMD にフレーズ1の譜面を出し、MIDI とデコード済み音声も事前準備する。
     private func scheduleLobbyMusicXMLPreload() {
-        guard gameState == .idle, let first = phrases.first, first.musicXmlUrl != nil else { return }
-        Task { @MainActor [weak self] in
+        guard gameState == .idle, let first = phrases.first else { return }
+        lobbyPreloadTask?.cancel()
+        lobbyPreloadTask = Task { @MainActor [weak self] in
             guard let self else { return }
-            await self.loadMusicXML(for: first)
+            async let xmlTask: Void = {
+                if first.musicXmlUrl != nil {
+                    await self.loadMusicXML(for: first)
+                }
+            }()
+            async let midiTask: Void = self.loadMidi(for: first, runId: nil)
+            async let audioTask: Bool = {
+                guard let audioURL = URL(string: first.audioUrl) else { return false }
+                return await self.audio.preparePhraseForImmediatePlayback(url: audioURL)
+            }()
+            _ = await (xmlTask, midiTask, audioTask)
         }
     }
 
     private func scheduleOsmdAutoCombatPreload() {
+        autoCombatPreloadTask?.cancel()
+        autoCombatPreloadTask = nil
         guard usesOsmdAutoCombat else {
             osmdAutoEnemyMaxHp = nil
             return
         }
-        Task { @MainActor [weak self] in
-            guard let self else { return }
+        let stageSnapshot = stage
+        let phrasesSnapshot = phrases
+        let task = Task.detached(priority: .utility) { () -> Int in
             let count = await EarTrainingOsmdStageTargetCounter.countTargetsPerLoop(
-                stage: self.stage,
-                phrases: self.phrases
+                stage: stageSnapshot,
+                phrases: phrasesSnapshot
             )
-            self.osmdAutoEnemyMaxHp = EarTrainingOsmdCombatStats.enemyMaxHp(
+            return EarTrainingOsmdCombatStats.enemyMaxHp(
                 targetCountPerLoop: count,
-                hpPasses: self.stage.resolvedOsmdHpPasses
+                hpPasses: stageSnapshot.resolvedOsmdHpPasses
             )
+        }
+        autoCombatPreloadTask = task
+        Task { @MainActor [weak self] in
+            let maxHp = await task.value
+            guard let self, !task.isCancelled else { return }
+            self.osmdAutoEnemyMaxHp = maxHp
+            if self.gameState == .idle {
+                self.enemyHp = maxHp
+            }
         }
     }
 
@@ -490,7 +518,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             finishGameOver(message: copy.noPhrases)
             return
         }
-        cancelAllTasks()
+        cancelAllTasks(cancelAutoCombatPreload: false)
         audio.stopDrumLoop()
         audio.stopPhrase()
         progressSaveStarted = false
@@ -500,6 +528,48 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         // EarTrainingBattleScene は phraseRunId の変化で clearTransientEffects()（osu! 円含む）を呼ぶため、
         // 巻き戻すと 1 ループ目のやり直しで runId が 1→1 のままになり円が残る。
         lastEmittedEffectId = -1
+        if usesOsmdAutoCombat && osmdAutoEnemyMaxHp == nil {
+            if autoCombatPreloadTask == nil {
+                scheduleOsmdAutoCombatPreload()
+            }
+            let pendingPreloadTask = autoCombatPreloadTask
+            enemyHp = 0
+            playerHp = stage.playerHp
+            phraseIndex = 0
+            totalCompletedTargets = 0
+            totalJudgedTargets = 0
+            lastRankStorage = nil
+            if tutorialHooks != nil {
+                tutorialOsmdLoopCount = 0
+            }
+            targets = []
+            resetPhraseRuntimeState()
+            scoreTimelineArmed = false
+            countInValue = 0
+            gameState = .countIn
+            statusText = copy.countIn
+            publishSnapshot()
+
+            phrasePrepareTask = Task { @MainActor [weak self] in
+                guard let self else { return }
+                if let pendingPreloadTask {
+                    let maxHp = await pendingPreloadTask.value
+                    guard !Task.isCancelled else { return }
+                    self.osmdAutoEnemyMaxHp = maxHp
+                }
+                let resolvedEnemyStartHp = self.osmdAutoEnemyMaxHp ?? 0
+                guard resolvedEnemyStartHp > 0 else {
+                    self.finishGameOver(message: self.isEnglishCopy
+                        ? "Could not determine battle targets."
+                        : "判定ターゲットを算出できませんでした")
+                    return
+                }
+                self.enemyHp = resolvedEnemyStartHp
+                await self.prepareAndSchedulePhrase(at: 0)
+            }
+            return
+        }
+
         let enemyStartHp = usesOsmdAutoCombat ? (osmdAutoEnemyMaxHp ?? 0) : stage.enemyHp
         if usesOsmdAutoCombat && enemyStartHp <= 0 {
             finishGameOver(message: isEnglishCopy
@@ -834,7 +904,14 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         audio.stopPhrase()
 
         phraseIndex = index
-        phraseRunId += 1
+        let canReuseInitialLobbyRun = index == 0
+            && !hasConsumedInitialLobbyScoreRun
+            && (lobbyRenderedDisplayXml == nil || musicXMLText == lobbyRenderedDisplayXml)
+            && effectivePracticeTransposeOffset() == (lobbyRenderedTransposeOffset ?? 0)
+        hasConsumedInitialLobbyScoreRun = true
+        if !canReuseInitialLobbyRun {
+            phraseRunId += 1
+        }
         phraseIntroSeq += 1
         hasSyncedPhraseStartPlayhead = false
         let runId = phraseRunId
@@ -846,10 +923,12 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         statusText = copy.countIn
         publishSnapshot()
 
-        await loadMusicXML(for: phrase)
-        if Task.isCancelled { return }
-        await loadMidi(for: phrase, runId: runId)
-        if Task.isCancelled { return }
+        async let xmlTask: Void = loadMusicXML(for: phrase)
+        async let midiTask: Void = loadMidi(for: phrase, runId: runId)
+        async let audioPreparedTask: Bool = audio.preparePhraseForImmediatePlayback(url: audioURL)
+
+        _ = await (xmlTask, midiTask)
+        if Task.isCancelled || phraseRunId != runId { return }
 
         let xmlAttacks = rhythmAttacks
 
@@ -867,6 +946,8 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             timingSource: &timingSource
         )
         guard !preparedTargets.isEmpty else {
+            _ = await audioPreparedTask
+            audio.emitNegativePhraseTimelineBeforeAnchor = false
             finishGameOver(message: isEnglishCopy ? "No chord timings are registered." : "判定用コードタイミングが登録されていません")
             return
         }
@@ -879,8 +960,8 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         resetPhraseRuntimeState()
         let initialMeasureNumber = max(1, targets.first?.measureNumber ?? 1)
 
-        let prepared = await audio.preparePhraseForImmediatePlayback(url: audioURL)
-        if Task.isCancelled { return }
+        let prepared = await audioPreparedTask
+        if Task.isCancelled || phraseRunId != runId { return }
         guard prepared else {
             audio.emitNegativePhraseTimelineBeforeAnchor = false
             finishGameOver(message: copy.audioFailed)
@@ -974,69 +1055,49 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         let generation = musicXmlLoadGeneration
         let cacheKey = Self.musicXmlCacheKey(phraseId: phrase.id)
         if let cached = musicXMLCache[cacheKey] {
-            applyMusicXmlPrepared(cached)
+            applyMusicXmlPrepared(cached, recordAsLobbyRender: gameState == .idle && !hasConsumedInitialLobbyScoreRun)
             return
         }
         guard let rawURL = phrase.musicXmlUrl?.trimmingCharacters(in: .whitespacesAndNewlines),
               !rawURL.isEmpty,
-              let url = URL(string: rawURL) else {
+              URL(string: rawURL) != nil else {
             guard musicXmlLoadGeneration == generation else { return }
             clearMusicXmlDisplay(
                 scoreErrorText: isEnglishCopy ? "MusicXML is not registered." : "MusicXMLが登録されていません"
             )
             return
         }
-        do {
-            let text: String
-            if let cached = EarTrainingMusicXmlTextCache.text(for: rawURL) {
-                text = cached
-            } else {
-                var request = URLRequest(url: url)
-                request.cachePolicy = .reloadIgnoringLocalCacheData
-                let (data, response) = try await URLSession.shared.data(for: request)
-                if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
-                    finishMusicXmlLoadFailure(
-                        generation: generation,
-                        cacheKey: cacheKey,
-                        scoreErrorText: isEnglishCopy ? "Could not load MusicXML." : "MusicXMLを読み込めませんでした"
-                    )
-                    return
-                }
-                guard let downloaded = String(data: data, encoding: .utf8),
-                      downloaded.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false else {
-                    finishMusicXmlLoadFailure(
-                        generation: generation,
-                        cacheKey: cacheKey,
-                        scoreErrorText: isEnglishCopy ? "MusicXML is empty." : "MusicXMLが空です"
-                    )
-                    return
-                }
-                text = downloaded
-            }
-            let prepared = EarTrainingChordOsmdMusicXmlNormalizer.normalizeChordOsmdMusicXmlWithMeta(text)
-            let baseDisplayXml = EarTrainingChordOsmdMusicXmlNormalizer.stripLyricsFromMusicXml(prepared.xml)
-            let lyricEvents = EarTrainingChordOsmdMusicXmlNormalizer.collectChordOsmdMusicXmlLyrics(
-                prepared.xml,
-                bpm: Double(stage.bpm),
-                beatsPerMeasure: stage.beatsPerMeasure,
-                isSwing: stage.resolvedIsSwing
-            )
-            let boxed = MusicXmlPrepared(
-                baseRhythmXml: prepared.xml,
-                baseDisplayXml: baseDisplayXml,
-                maxStaffLayers: prepared.maxStaffLayers,
-                lyricEvents: lyricEvents
-            )
-            musicXMLCache[cacheKey] = boxed
-            if musicXmlLoadGeneration == generation || musicXMLText == nil {
-                applyMusicXmlPrepared(boxed)
-            }
-        } catch {
+        let text: String
+        if let cached = EarTrainingMusicXmlTextCache.text(for: rawURL) {
+            text = cached
+        } else if let downloaded = await EarTrainingMusicXmlTextCache.fetchOrLoad(url: rawURL) {
+            text = downloaded
+        } else {
             finishMusicXmlLoadFailure(
                 generation: generation,
                 cacheKey: cacheKey,
                 scoreErrorText: isEnglishCopy ? "Could not load MusicXML." : "MusicXMLを読み込めませんでした"
             )
+            return
+        }
+        guard !Task.isCancelled else { return }
+        let prepared = EarTrainingChordOsmdMusicXmlNormalizer.normalizeChordOsmdMusicXmlWithMeta(text)
+        let baseDisplayXml = EarTrainingChordOsmdMusicXmlNormalizer.stripLyricsFromMusicXml(prepared.xml)
+        let lyricEvents = EarTrainingChordOsmdMusicXmlNormalizer.collectChordOsmdMusicXmlLyrics(
+            prepared.xml,
+            bpm: Double(stage.bpm),
+            beatsPerMeasure: stage.beatsPerMeasure,
+            isSwing: stage.resolvedIsSwing
+        )
+        let boxed = MusicXmlPrepared(
+            baseRhythmXml: prepared.xml,
+            baseDisplayXml: baseDisplayXml,
+            maxStaffLayers: prepared.maxStaffLayers,
+            lyricEvents: lyricEvents
+        )
+        musicXMLCache[cacheKey] = boxed
+        if musicXmlLoadGeneration == generation || musicXMLText == nil {
+            applyMusicXmlPrepared(boxed, recordAsLobbyRender: gameState == .idle && !hasConsumedInitialLobbyScoreRun)
         }
     }
 
@@ -1071,21 +1132,23 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             baseMidiData = cached
             return
         }
-        guard let url = URL(string: midiUrl) else {
-            baseMidiData = nil
+        if let shared = EarTrainingMidiDataCache.data(for: midiUrl) {
+            midiCache[midiUrl] = shared
+            baseMidiData = shared
             return
         }
-        do {
-            let (data, _) = try await URLSession.shared.data(from: url)
+        if let data = await EarTrainingMidiDataCache.fetchOrLoad(url: midiUrl) {
+            guard !Task.isCancelled else { return }
             if let runId, phraseRunId != runId { return }
             midiCache[midiUrl] = data
             baseMidiData = data
-        } catch {
+        } else {
+            if let runId, phraseRunId != runId { return }
             baseMidiData = nil
         }
     }
 
-    private func applyMusicXmlPrepared(_ cached: MusicXmlPrepared) {
+    private func applyMusicXmlPrepared(_ cached: MusicXmlPrepared, recordAsLobbyRender: Bool = false) {
         let offset = effectivePracticeTransposeOffset()
         let rhythmXml = EarTrainingMusicXmlTransposer.applyPracticeTransposeToMusicXml(cached.baseRhythmXml, offset: offset)
         let displaySource = EarTrainingChordOsmdMusicXmlNormalizer.resolveChordOsmdBattleDisplaySourceXml(
@@ -1109,7 +1172,13 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         let originalFifths = EarTrainingMusicXmlTransposer.readKeyFifths(fromMusicXml: cached.baseRhythmXml)
         practiceOriginalKeyFifths = originalFifths
         practiceOriginalKeyName = EarTrainingMusicXmlTransposer.preferredKeyName(fifths: originalFifths)
-        musicXMLText = displayXml
+        if musicXMLText != displayXml {
+            musicXMLText = displayXml
+        }
+        if recordAsLobbyRender {
+            lobbyRenderedDisplayXml = displayXml
+            lobbyRenderedTransposeOffset = offset
+        }
         musicXMLMaxStaffLayers = cached.maxStaffLayers
         rhythmMusicXmlForAttacks = rhythmXml
         rhythmAttacks = attacks
@@ -1966,8 +2035,12 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         scene?.applySnapshot(snapshot)
     }
 
-    private func cancelAllTasks(keepsAudio: Bool = false) {
+    private func cancelAllTasks(keepsAudio: Bool = false, cancelAutoCombatPreload: Bool = true) {
         cancelTutorialOsmdTimedLineWorks()
+        lobbyPreloadTask?.cancel(); lobbyPreloadTask = nil
+        if cancelAutoCombatPreload {
+            autoCombatPreloadTask?.cancel(); autoCombatPreloadTask = nil
+        }
         countdownTask?.cancel(); countdownTask = nil
         feedbackTask?.cancel(); feedbackTask = nil
         phrasePrepareTask?.cancel(); phrasePrepareTask = nil
@@ -2057,7 +2130,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
     }
 
     /// 段ごとの Swing 判定に使うため、アタック自身の part/staff をスコープとして渡す。
-    private static func chordOsmdAttackTargetTimeSec(
+    nonisolated private static func chordOsmdAttackTargetTimeSec(
         _ attack: ChordOsmdMusicXmlAttack,
         bpm: Int,
         beatsPerMeasure: Int,
@@ -2077,7 +2150,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
     }
 
     /// Web `buildChordOsmdRhythmTargetsFromScore` と同等。
-    static func buildRhythmTargetsFromScore(
+    nonisolated static func buildRhythmTargetsFromScore(
         chords: [EarTrainingPhraseChordDetail],
         bpm: Int,
         beatsPerMeasure: Int,
@@ -2172,7 +2245,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         }
     }
 
-    private static func makeRhythmTargets(
+    nonisolated private static func makeRhythmTargets(
         phrase: EarTrainingPhraseDetail,
         bpm: Int,
         beatsPerMeasure: Int,
@@ -2314,7 +2387,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         return result
     }
 
-    static func rhythmTargetCountForCombat(
+    nonisolated static func rhythmTargetCountForCombat(
         phrase: EarTrainingPhraseDetail,
         stage: EarTrainingStageDetail,
         attacks: [ChordOsmdMusicXmlAttack],
@@ -2338,7 +2411,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         return targets.count
     }
 
-    private static func mergeSpellingsFromXmlAttacks(
+    nonisolated private static func mergeSpellingsFromXmlAttacks(
         _ attacks: [ChordOsmdMusicXmlAttack],
         measureNumber: Int,
         beatOffset: Double
@@ -2360,7 +2433,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         return byMidi.keys.sorted().compactMap { byMidi[$0] }
     }
 
-    private static func chordStartTime(
+    nonisolated private static func chordStartTime(
         _ chord: EarTrainingPhraseChordDetail,
         beatDuration: Double,
         beatsPerMeasure: Int

@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 /// 耳コピバトルのステージ詳細データ。Web 版 `EarTrainingStage` ([src/types/index.ts L726-755]) を移植。
 /// `Lesson.swift` の軽量 `EarTrainingStage` (レッスン一覧表示用) と区別するため、`Detail` 接尾辞を付ける。
@@ -542,40 +543,228 @@ actor EarTrainingStageDetailCache {
     }
 }
 
-enum EarTrainingMusicXmlTextCache {
-    private static let lock = NSLock()
-    private static var texts: [String: String] = [:]
+private final class EarTrainingBoundedUrlCache<Value: Sendable>: @unchecked Sendable {
+    private let lock = NSLock()
+    private let maxEntries: Int
+    private let decode: @Sendable (Data) -> Value?
+    private let isValidValue: @Sendable (Value) -> Bool
+    private var entries: [String: Value] = [:]
+    private var accessOrder: [String] = []
+    private var inFlight: [String: (token: UUID, task: Task<Value?, Never>)] = [:]
+    private var memoryWarningObserver: NSObjectProtocol?
 
-    static func text(for url: String) -> String? {
+    init(
+        maxEntries: Int = 64,
+        decode: @escaping @Sendable (Data) -> Value?,
+        isValidValue: @escaping @Sendable (Value) -> Bool
+    ) {
+        self.maxEntries = maxEntries
+        self.decode = decode
+        self.isValidValue = isValidValue
+    }
+
+    deinit {
+        if let memoryWarningObserver {
+            NotificationCenter.default.removeObserver(memoryWarningObserver)
+        }
+    }
+
+    func value(for url: String) -> Value? {
+        let trimmed = url.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
         lock.lock()
-        let cached = texts.removeValue(forKey: url)
+        let cached = entries[trimmed]
+        if cached != nil {
+            touchLocked(trimmed)
+        }
         lock.unlock()
         return cached
     }
 
-    private static func contains(_ url: String) -> Bool {
+    func store(_ value: Value, for url: String) {
+        let trimmed = url.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, isValidValue(value) else { return }
         lock.lock()
-        let cached = texts[url] != nil
+        installMemoryWarningObserverLocked()
+        storeLocked(value, for: trimmed)
+        lock.unlock()
+    }
+
+    func fetchOrLoad(url: String) async -> Value? {
+        let trimmed = url.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let parsed = URL(string: trimmed) else { return nil }
+
+        let resolution: (cached: Value?, task: Task<Value?, Never>?) = lock.withLock {
+            installMemoryWarningObserverLocked()
+            if let cached = entries[trimmed] {
+                touchLocked(trimmed)
+                return (cached, nil)
+            }
+            if let existing = inFlight[trimmed] {
+                return (nil, existing.task)
+            }
+            let token = UUID()
+            let task = Task<Value?, Never> {
+                defer {
+                    self.lock.withLock {
+                        if self.inFlight[trimmed]?.token == token {
+                            self.inFlight[trimmed] = nil
+                        }
+                    }
+                }
+                var request = URLRequest(url: parsed)
+                request.cachePolicy = .useProtocolCachePolicy
+                guard let (data, response) = try? await URLSession.shared.data(for: request),
+                      let http = response as? HTTPURLResponse,
+                      (200...299).contains(http.statusCode),
+                      let value = self.decode(data),
+                      self.isValidValue(value)
+                else {
+                    return nil
+                }
+                self.store(value, for: trimmed)
+                return value
+            }
+            inFlight[trimmed] = (token, task)
+            return (nil, task)
+        }
+
+        if let cached = resolution.cached {
+            return cached
+        }
+        if let task = resolution.task {
+            return await task.value
+        }
+        return nil
+    }
+
+    func prefetch(urls: [String]) async {
+        var seen = Set<String>()
+        var pending: [String] = []
+        for url in urls {
+            let trimmed = url.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty,
+                  seen.insert(trimmed).inserted,
+                  !contains(trimmed),
+                  URL(string: trimmed) != nil else { continue }
+            pending.append(trimmed)
+        }
+        guard !pending.isEmpty else { return }
+
+        var iterator = pending.makeIterator()
+        await withTaskGroup(of: Void.self) { group in
+            for _ in 0..<min(4, pending.count) {
+                if let urlString = iterator.next() {
+                    group.addTask {
+                        _ = await self.fetchOrLoad(url: urlString)
+                    }
+                }
+            }
+            while await group.next() != nil {
+                if let urlString = iterator.next() {
+                    group.addTask {
+                        _ = await self.fetchOrLoad(url: urlString)
+                    }
+                }
+            }
+        }
+    }
+
+    func clear() {
+        lock.lock()
+        entries.removeAll()
+        accessOrder.removeAll()
+        lock.unlock()
+    }
+
+    private func contains(_ trimmedUrl: String) -> Bool {
+        lock.lock()
+        let cached = entries[trimmedUrl] != nil
         lock.unlock()
         return cached
+    }
+
+    private func touchLocked(_ key: String) {
+        if let index = accessOrder.firstIndex(of: key) {
+            accessOrder.remove(at: index)
+        }
+        accessOrder.append(key)
+    }
+
+    private func storeLocked(_ value: Value, for key: String) {
+        if entries[key] != nil {
+            entries[key] = value
+            touchLocked(key)
+            return
+        }
+        while entries.count >= maxEntries {
+            if let oldest = accessOrder.first {
+                accessOrder.removeFirst()
+                entries.removeValue(forKey: oldest)
+            } else {
+                entries.removeAll()
+                break
+            }
+        }
+        entries[key] = value
+        accessOrder.append(key)
+    }
+
+    private func installMemoryWarningObserverLocked() {
+        guard memoryWarningObserver == nil else { return }
+        memoryWarningObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification,
+            object: nil,
+            queue: nil
+        ) { [weak self] _ in
+            self?.clear()
+        }
+    }
+}
+
+enum EarTrainingMusicXmlTextCache {
+    private static let cache = EarTrainingBoundedUrlCache<String>(
+        decode: { String(data: $0, encoding: .utf8) },
+        isValidValue: { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false }
+    )
+
+    static func text(for url: String) -> String? {
+        cache.value(for: url)
+    }
+
+    static func store(_ text: String, for url: String) {
+        cache.store(text, for: url)
+    }
+
+    static func fetchOrLoad(url: String) async -> String? {
+        await cache.fetchOrLoad(url: url)
     }
 
     static func prefetch(urls: [String]) async {
-        for url in Set(urls) {
-            let trimmed = url.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty, !contains(trimmed), let parsed = URL(string: trimmed) else { continue }
-            var request = URLRequest(url: parsed)
-            request.cachePolicy = .reloadIgnoringLocalCacheData
-            guard let (data, response) = try? await URLSession.shared.data(for: request),
-                  let http = response as? HTTPURLResponse,
-                  (200...299).contains(http.statusCode),
-                  let text = String(data: data, encoding: .utf8),
-                  text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
-            else { continue }
-            lock.lock()
-            texts[trimmed] = text
-            lock.unlock()
-        }
+        await cache.prefetch(urls: urls)
+    }
+}
+
+enum EarTrainingMidiDataCache {
+    private static let cache = EarTrainingBoundedUrlCache<Data>(
+        decode: { $0 },
+        isValidValue: { !$0.isEmpty }
+    )
+
+    static func data(for url: String) -> Data? {
+        cache.value(for: url)
+    }
+
+    static func store(_ data: Data, for url: String) {
+        cache.store(data, for: url)
+    }
+
+    static func fetchOrLoad(url: String) async -> Data? {
+        await cache.fetchOrLoad(url: url)
+    }
+
+    static func prefetch(urls: [String]) async {
+        await cache.prefetch(urls: urls)
     }
 }
 

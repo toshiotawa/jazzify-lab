@@ -845,7 +845,8 @@ private struct DefenseSceneContainer: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> SKView {
-        let initialFrame = CGRect(origin: .zero, size: normalizedSceneSize(sceneSize))
+        let initialSize = normalizedSceneSize(sceneSize)
+        let initialFrame = CGRect(origin: .zero, size: initialSize)
         let view = SKView(frame: initialFrame)
         view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.ignoresSiblingOrder = true
@@ -855,6 +856,9 @@ private struct DefenseSceneContainer: UIViewRepresentable {
         view.allowsTransparency = true
 
         scene.scaleMode = .resizeFill
+        if initialSize.width > 1, initialSize.height > 1, scene.size != initialSize {
+            scene.size = initialSize
+        }
         scene.isPaused = false
         if view.scene !== scene {
             view.presentScene(scene)

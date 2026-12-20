@@ -97,6 +97,7 @@ final class SurvivalGameAudio {
     /// 遅延 `stopNote` の世代。`stop()` や新規ワンショットで進め、古いタイマーを無効化する。
     private var rootBassOneShotGeneration: UInt = 0
     private var isEngineStarted = false
+    private var needsSoundBankReload = false
     private var lastAppliedSampleRate: Double?
     private var isReconfiguringGraph = false
     /// `stop()` 中 / 停止後のフラグ。MIDI コールバック (背景スレッド) から
@@ -125,6 +126,8 @@ final class SurvivalGameAudio {
     private var interruptionObserver: NSObjectProtocol?
     private var engineConfigObserver: NSObjectProtocol?
     private var foregroundObserver: NSObjectProtocol?
+    private var backgroundObserver: NSObjectProtocol?
+    private var memoryWarningObserver: NSObjectProtocol?
     private var appAudioSessionObserver: NSObjectProtocol?
     private var routeChangeObserver: NSObjectProtocol?
     private var voicePolicyObserver: NSObjectProtocol?
@@ -137,6 +140,25 @@ final class SurvivalGameAudio {
         connectGraphNodes()
         bgmPlayer.actionAtItemEnd = .advance
         registerLifecycleObservers()
+    }
+
+    deinit {
+        let center = NotificationCenter.default
+        let observers: [NSObjectProtocol?] = [
+            interruptionObserver,
+            engineConfigObserver,
+            foregroundObserver,
+            backgroundObserver,
+            memoryWarningObserver,
+            appAudioSessionObserver,
+            routeChangeObserver,
+            voicePolicyObserver,
+        ]
+        for observer in observers {
+            if let observer {
+                center.removeObserver(observer)
+            }
+        }
     }
 
     private func connectGraphNodes() {
@@ -174,16 +196,40 @@ final class SurvivalGameAudio {
 
     // MARK: - Public API
 
+    /// BGM を鳴らさずにオーディオエンジンと SF2 サンプラーを事前準備する（すでに準備済みなら即時 return）。
+    func prewarmIfNeeded() {
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { [weak self] in
+                self?.prewarmIfNeeded()
+            }
+            return
+        }
+        if isPianoPrepared && rootBassGMLoadAttempted && isEngineStarted && engine.isRunning && !needsSoundBankReload {
+            return
+        }
+        guard AppAudioSession.shared.canStartAudioEngine else { return }
+        AppAudioSession.shared.configure()
+        refreshAudioOutputRoute()
+        isStopping = false
+        preparePianoIfNeeded()
+        prepareRootBassGMBankIfNeeded()
+        startEngineIfNeeded()
+        stopBgm()
+        isStopping = true
+    }
+
     /// ゲーム画面の onAppear で呼ぶ。オーディオセッション + (任意で) BGM 起動。
     /// - Parameter playBackgroundMusic: false にすると BGM 起動をスキップする。耳コピバトルなど
     ///   フレーズ MP3 を主役に流すモードで使用する。
     func start(playBackgroundMusic: Bool = true) {
+        isStopping = false
         AppAudioSession.shared.configure()
         refreshAudioOutputRoute()
         // `preparePianoIfNeeded()` 内でも engine を起動する。下の呼び出しは冪等ガードのため二重でも安全。
         preparePianoIfNeeded()
         prepareRootBassGMBankIfNeeded()
         startEngineIfNeeded()
+        applyVolumesToNodes()
         subscribeSustainPedalIfNeeded()
         if playBackgroundMusic {
             playBgm()
@@ -192,23 +238,30 @@ final class SurvivalGameAudio {
         }
     }
 
-    /// ゲーム画面の onDisappear で呼ぶ。BGM / エンジンを停止
+    /// ゲーム画面の onDisappear で呼ぶ。BGM と発音中のノートを停止し、フォアグラウンド待機中はエンジンと SF2 を温存する。
     func stop() {
         // 最初に isStopping を立てて以降の新規 noteOn を遮断する。
         // MIDI コールバック (背景スレッド) がこの直後に `pianoNoteOnRealtime` を呼んでも
-        // `isStopping` / `isEngineStarted` で早期 return する。
+        // `isStopping` で早期 return する。
         isStopping = true
         unsubscribeSustainPedal()
         stopBgm()
         stopAllKeyboardNotes()
         stopAllRootBassNotes()
         rootBassOneShotGeneration &+= 1
-        // 遅延コールバック (arpeggio / stopNote) がまだキューに残っていても、
-        // `isEngineStarted == false` により `sampler` 操作をスキップさせる。
-        isEngineStarted = false
+        // フォアグラウンド待機中は engine.stop() を呼ばず、37MB SF2 の同期再ロードを防ぐ。
+        // バックグラウンド移行時や待機中のメモリ警告時はライフサイクル通知側で停止する。
+        if UIApplication.shared.applicationState == .background {
+            stopEngineAndMarkReloadNeeded()
+        }
+    }
+
+    private func stopEngineAndMarkReloadNeeded() {
         if engine.isRunning {
             engine.stop()
         }
+        isEngineStarted = false
+        needsSoundBankReload = true
     }
 
     /// 鍵盤用 SF2 の準備 + エンジン起動。初回のみ `isPianoPrepared` を立てる。
@@ -683,6 +736,8 @@ final class SurvivalGameAudio {
 
     /// `engine.stop()` 後の再起動で SF2 サンプラー状態を復元する。
     private func reloadSoundBanksAfterEngineStartIfNeeded() {
+        guard needsSoundBankReload else { return }
+        needsSoundBankReload = false
         if keyboardGMLoadAttempted, let bankURL = resolvePianoSoundBankURL() {
             keyboardGMReady = loadSamplerInstrument(
                 keyboardGrandSampler,
@@ -723,6 +778,20 @@ final class SurvivalGameAudio {
         ) { [weak self] _ in
             self?.reactivateAudioAfterForeground()
         }
+        backgroundObserver = center.addObserver(
+            forName: UIApplication.didEnterBackgroundNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.handleDidEnterBackground()
+        }
+        memoryWarningObserver = center.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.handleMemoryWarning()
+        }
         appAudioSessionObserver = center.addObserver(
             forName: AppAudioSession.didReconfigureNotification,
             object: nil,
@@ -746,13 +815,20 @@ final class SurvivalGameAudio {
         }
     }
 
-    /// AppAudioSession 再構成後: エンジン stop/start → BGM 復帰 → 完了通知。
+    private func handleDidEnterBackground() {
+        stopEngineAndMarkReloadNeeded()
+    }
+
+    private func handleMemoryWarning() {
+        balloonPopPlayers.removeAll { !$0.isPlaying }
+        guard isStopping else { return }
+        stopEngineAndMarkReloadNeeded()
+    }
+
+    /// AppAudioSession 再構成後: サンプルレート不変なら軽量復帰し、レート変動時のみエンジン再構成する。
     private func reconfigureAfterAudioSessionTransition() {
         guard AppAudioSession.shared.canStartAudioEngine else {
-            if engine.isRunning {
-                engine.stop()
-            }
-            isEngineStarted = false
+            stopEngineAndMarkReloadNeeded()
             return
         }
 
@@ -760,24 +836,47 @@ final class SurvivalGameAudio {
             NotificationCenter.default.post(name: Self.didReconfigureAudioGraphNotification, object: self)
         }
 
-        guard !isStopping else { return }
+        guard !isStopping else {
+            if !engine.isRunning {
+                isEngineStarted = false
+                needsSoundBankReload = true
+            }
+            return
+        }
         guard isEngineStarted || currentBgmUrl != nil || isPianoPrepared else { return }
 
+        refreshAudioOutputRoute()
         let wasBgmPlaying = currentBgmUrl != nil && bgmPlayer.timeControlStatus == .playing
+        let currentRate = AudioOutputFormatResolver.resolveSampleRate(engine: engine)
+        let rateChanged = lastAppliedSampleRate.map { !AudioOutputFormatResolver.sampleRatesMatch(currentRate, $0) } ?? true
+
+        if !rateChanged && engine.isRunning && !needsSoundBankReload {
+            applyVolumesToNodes()
+            if (wasBgmPlaying || currentBgmUrl != nil), bgmPlayer.timeControlStatus != .playing {
+                playBgm()
+            }
+            return
+        }
 
         stopAllKeyboardNotes()
         stopAllRootBassNotes()
 
-        if engine.isRunning {
-            engine.stop()
+        if !rateChanged {
+            isEngineStarted = false
+            needsSoundBankReload = true
+            startEngineIfNeeded()
+        } else {
+            stopEngineAndMarkReloadNeeded()
+            reconfigureGraphForSampleRateChangeIfNeeded(forceReconnect: true)
+            startEngineIfNeeded()
         }
-        isEngineStarted = false
-
-        reconfigureGraphForSampleRateChangeIfNeeded(forceReconnect: true)
-        startEngineIfNeeded()
 
         if wasBgmPlaying || currentBgmUrl != nil {
-            playBgm(forceRestart: true)
+            if rateChanged {
+                playBgm(forceRestart: true)
+            } else if bgmPlayer.timeControlStatus != .playing {
+                playBgm()
+            }
         }
     }
 
@@ -792,6 +891,7 @@ final class SurvivalGameAudio {
         isReconfiguringGraph = true
         defer { isReconfiguringGraph = false }
         engine.reset()
+        needsSoundBankReload = true
         connectGraphNodes()
     }
 
@@ -834,18 +934,22 @@ final class SurvivalGameAudio {
     }
 
     private func handleEngineConfigurationChange() {
-        guard !isStopping else { return }
+        guard !isStopping else {
+            if !engine.isRunning {
+                isEngineStarted = false
+                needsSoundBankReload = true
+            }
+            return
+        }
         guard isEngineStarted || isPianoPrepared else { return }
         guard AppAudioSession.shared.canStartAudioEngine else {
             isEngineStarted = false
+            needsSoundBankReload = true
             return
         }
         DispatchQueue.main.async { [weak self] in
             guard let self, !self.isStopping, !self.isReconfiguringGraph else { return }
-            if self.engine.isRunning {
-                self.engine.stop()
-            }
-            self.isEngineStarted = false
+            self.stopEngineAndMarkReloadNeeded()
             self.reconfigureGraphForSampleRateChangeIfNeeded(forceReconnect: true)
             self.startEngineIfNeeded()
             if self.currentBgmUrl != nil, self.bgmPlayer.timeControlStatus != .playing {
@@ -860,7 +964,25 @@ final class SurvivalGameAudio {
             isEngineStarted = false
             return
         }
-        if isEngineStarted && engine.isRunning { return }
+        if isEngineStarted && engine.isRunning {
+            if let lastAppliedSampleRate {
+                let currentRate = AudioOutputFormatResolver.resolveSampleRate(engine: engine)
+                if !AudioOutputFormatResolver.sampleRatesMatch(currentRate, lastAppliedSampleRate) {
+                    stopEngineAndMarkReloadNeeded()
+                    reconfigureGraphForSampleRateChangeIfNeeded(forceReconnect: true)
+                } else {
+                    reloadSoundBanksAfterEngineStartIfNeeded()
+                    applyVolumesToNodes()
+                    return
+                }
+            } else {
+                reloadSoundBanksAfterEngineStartIfNeeded()
+                applyVolumesToNodes()
+                return
+            }
+        } else if lastAppliedSampleRate != nil {
+            reconfigureGraphForSampleRateChangeIfNeeded()
+        }
         do {
             // レンダーリソースを事前確保し、コールドスタート初回の取りこぼし（グリッチ）を抑える。
             engine.prepare()
@@ -876,6 +998,7 @@ final class SurvivalGameAudio {
                 return
             }
             engine.reset()
+            needsSoundBankReload = true
             connectGraphNodes()
             engine.prepare()
             try? engine.start()

@@ -29,6 +29,9 @@ struct LessonJourneyView: View {
     @State private var scrollAnimated: Bool = false
     @State private var didInitialScroll: Bool = false
     @State private var layoutSignature: String = ""
+    @State private var audioPrewarmTask: Task<Void, Never>?
+    @State private var lessonPrefetchTask: Task<Void, Never>?
+    @State private var prefetchedLessonIds: Set<UUID> = []
 
     private var locale: AppLocale { appState.locale }
 
@@ -276,8 +279,15 @@ struct LessonJourneyView: View {
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbarBackground(Color(hex: "0b0624"), for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
+        .onAppear {
+            schedulePrewarmIfNeeded()
+        }
         .onDisappear {
             onCompletedIdsChanged?(completedLessonIds)
+            audioPrewarmTask?.cancel()
+            audioPrewarmTask = nil
+            lessonPrefetchTask?.cancel()
+            lessonPrefetchTask = nil
         }
         .task {
             let hadLessons = !lessons.isEmpty
@@ -286,6 +296,10 @@ struct LessonJourneyView: View {
             if !hadLessons || locale == .en || needsFreeTierRecompute {
                 recomputeJourney()
             }
+            scheduleFrontierPrefetchIfNeeded()
+        }
+        .onChange(of: frontierLessonId) { _ in
+            scheduleFrontierPrefetchIfNeeded()
         }
         .onChange(of: appState.locale) { _ in
             recomputeJourney()
@@ -389,8 +403,185 @@ struct LessonJourneyView: View {
     private func handleSelect(_ lesson: Lesson) {
         selectedLesson = lesson
         scrollTargetLessonId = lesson.id
-        if useSplitLayout { return }
+        if useSplitLayout {
+            scheduleLessonPrefetch(for: lesson)
+            return
+        }
         launchLesson = lesson
+    }
+
+    // MARK: - Prewarm / Prefetch
+
+    private func schedulePrewarmIfNeeded() {
+        guard audioPrewarmTask == nil else { return }
+        audioPrewarmTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 150_000_000)
+            guard !Task.isCancelled else { return }
+            SurvivalGameAudio.shared.prewarmIfNeeded()
+            NoteInputManager.shared.prewarmVoiceKernelIfNeeded()
+            EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: .battleDefault)
+        }
+    }
+
+    private func scheduleFrontierPrefetchIfNeeded() {
+        guard selectedLesson == nil,
+              let frontierId = frontierLessonId,
+              let frontierLesson = lessons.first(where: { $0.id == frontierId })
+        else { return }
+        scheduleLessonPrefetch(for: frontierLesson)
+    }
+
+    private func scheduleLessonPrefetch(for lesson: Lesson) {
+        guard !prefetchedLessonIds.contains(lesson.id) else { return }
+        let lessonId = lesson.id
+        lessonPrefetchTask?.cancel()
+        lessonPrefetchTask = Task(priority: .utility) {
+            await Self.prefetchLessonRequirements(lessonId: lessonId)
+            guard !Task.isCancelled else { return }
+            await MainActor.run {
+                _ = prefetchedLessonIds.insert(lessonId)
+            }
+        }
+    }
+
+    private static func prefetchLessonRequirements(lessonId: UUID) async {
+        guard !Task.isCancelled else { return }
+        guard let detail = try? await SupabaseService.shared.fetchLessonDetail(lessonId: lessonId),
+              !Task.isCancelled
+        else {
+            return
+        }
+        async let earPrefetch: Void = prefetchEarTrainingRequirements(from: detail)
+        async let defensePrefetch: Void = prefetchDefenseRequirements(from: detail)
+        async let survivalPrefetch: Void = prefetchSurvivalRequirements(from: detail)
+        _ = await (earPrefetch, defensePrefetch, survivalPrefetch)
+    }
+
+    private static func prefetchEarTrainingRequirements(from detail: LessonDetail) async {
+        let stageIds = Array(Set(detail.lessonSongs.compactMap { requirement -> UUID? in
+            guard requirement.isEarTraining == true else { return nil }
+            return requirement.earTrainingStage?.id ?? requirement.earTrainingStageId
+        }))
+        guard !stageIds.isEmpty, !Task.isCancelled else { return }
+
+        var prewarmedBattleDefault = detail.lessonSongs.contains { requirement in
+            requirement.isEarTraining == true && requirement.earTrainingStage?.mode == .chordOSMD
+        }
+        var prewarmedPrecision = detail.lessonSongs.contains { requirement in
+            requirement.isEarTraining == true && requirement.earTrainingStage?.mode == .chordPrecision
+        }
+        if prewarmedBattleDefault || prewarmedPrecision {
+            await MainActor.run {
+                if prewarmedBattleDefault {
+                    EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: .battleDefault)
+                }
+                if prewarmedPrecision {
+                    EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: .precision)
+                }
+            }
+        }
+
+        await EarTrainingStageDetailCache.shared.preload(stageIds: stageIds)
+        var musicXmlUrls: [String] = []
+        var midiUrls: [String] = []
+        for stageId in stageIds {
+            guard !Task.isCancelled else { return }
+            guard let stageDetail = try? await EarTrainingStageDetailCache.shared.stageDetail(for: stageId) else {
+                continue
+            }
+            switch stageDetail.resolvedMode {
+            case .chordOSMD:
+                if !prewarmedBattleDefault {
+                    prewarmedBattleDefault = true
+                    await MainActor.run {
+                        EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: .battleDefault)
+                    }
+                }
+                musicXmlUrls.append(contentsOf: stageDetail.phrases?.compactMap(\.musicXmlUrl) ?? [])
+                midiUrls.append(contentsOf: stageDetail.phrases?.compactMap(\.midiUrl) ?? [])
+            case .chordPrecision:
+                if !prewarmedPrecision {
+                    prewarmedPrecision = true
+                    await MainActor.run {
+                        EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: .precision)
+                    }
+                }
+                musicXmlUrls.append(contentsOf: stageDetail.phrases?.compactMap(\.musicXmlUrl) ?? [])
+                midiUrls.append(contentsOf: stageDetail.phrases?.compactMap(\.midiUrl) ?? [])
+            default:
+                break
+            }
+        }
+        guard !Task.isCancelled, (!musicXmlUrls.isEmpty || !midiUrls.isEmpty) else { return }
+        let xmlUrlsToPrefetch = musicXmlUrls
+        let midiUrlsToPrefetch = midiUrls
+        async let xmlPrefetch: Void = EarTrainingMusicXmlTextCache.prefetch(urls: xmlUrlsToPrefetch)
+        async let midiPrefetch: Void = EarTrainingMidiDataCache.prefetch(urls: midiUrlsToPrefetch)
+        _ = await (xmlPrefetch, midiPrefetch)
+    }
+
+    private static func prefetchDefenseRequirements(from detail: LessonDetail) async {
+        let stageIds = Array(Set(detail.lessonSongs.compactMap { requirement -> UUID? in
+            guard requirement.isDefense == true
+                || requirement.defenseStage != nil
+                || requirement.defenseStageId != nil
+            else {
+                return nil
+            }
+            return requirement.defenseStage?.id ?? requirement.defenseStageId
+        }))
+        guard !stageIds.isEmpty, !Task.isCancelled else { return }
+
+        async let difficultyPreload: Void = SupabaseService.shared.preloadDefenseDifficultyTable()
+        let maxConcurrency = 3
+        await withTaskGroup(of: Void.self) { group in
+            var iterator = stageIds.makeIterator()
+            for _ in 0..<min(maxConcurrency, stageIds.count) {
+                if let stageId = iterator.next() {
+                    group.addTask {
+                        guard !Task.isCancelled else { return }
+                        await AssignmentStageLoader.preloadDefenseStageAndAudio(
+                            stageId: stageId.uuidString.lowercased()
+                        )
+                    }
+                }
+            }
+            while await group.next() != nil {
+                if Task.isCancelled { break }
+                if let stageId = iterator.next() {
+                    group.addTask {
+                        guard !Task.isCancelled else { return }
+                        await AssignmentStageLoader.preloadDefenseStageAndAudio(
+                            stageId: stageId.uuidString.lowercased()
+                        )
+                    }
+                }
+            }
+        }
+        _ = await difficultyPreload
+    }
+
+    private static func prefetchSurvivalRequirements(from detail: LessonDetail) async {
+        let survivalRequirements = detail.lessonSongs.filter { song in
+            song.isSurvival == true && song.isSurvivalTutorial != true
+        }
+        guard !survivalRequirements.isEmpty, !Task.isCancelled else { return }
+
+        await MainActor.run {
+            SurvivalAssetPreloader.preloadIfNeeded()
+        }
+        for requirement in survivalRequirements {
+            guard !Task.isCancelled else { return }
+            if SurvivalLessonConfig.lessonSongHasInlineComposite(requirement.survivalCompositeConfig) {
+                continue
+            }
+            guard let stageNumber = requirement.survivalStageNumber else { continue }
+            let mapCategory = SurvivalMapCategory.resolveLessonMapCategory(requirement.survivalMapCategory)
+            await AssignmentStageLoader.ensureSurvivalCatalogLoadedIfNeeded(
+                category: mapCategory,
+                stageNumber: stageNumber
+            )
+        }
     }
 
     /// フロンティア (今取り組むべきレッスン) を画面中央に合わせるスクロールを要求する。
@@ -435,6 +626,7 @@ struct LessonJourneyView: View {
             completedLessonIds = done
             recomputeJourney()
             onCompletedIdsChanged?(done)
+            scheduleFrontierPrefetchIfNeeded()
         } catch {
             // keep existing
         }

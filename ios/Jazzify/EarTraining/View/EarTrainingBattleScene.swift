@@ -266,7 +266,12 @@ final class EarTrainingBattleScene: SKScene, EarTrainingBattleSceneHandle {
         for node in [backgroundLayer, characterLayer, finalVignetteLayer, phraseLayer, effectLayer] where node.parent == nil {
             addChild(node)
         }
-        rebuildScene()
+        if view.bounds.width > 1, view.bounds.height > 1, size != view.bounds.size {
+            size = view.bounds.size
+        }
+        if hasSizeChangedSinceLastBuild {
+            rebuildScene()
+        }
         ensureParrySparkPool()
     }
 
@@ -314,9 +319,13 @@ final class EarTrainingBattleScene: SKScene, EarTrainingBattleSceneHandle {
         }
     }
 
+    private var hasSizeChangedSinceLastBuild: Bool {
+        abs(size.width - lastBuildSize.width) >= 1 || abs(size.height - lastBuildSize.height) >= 1
+    }
+
     override func didChangeSize(_ oldSize: CGSize) {
         super.didChangeSize(oldSize)
-        if size != lastBuildSize {
+        if hasSizeChangedSinceLastBuild {
             rebuildScene()
         }
     }
@@ -335,7 +344,7 @@ final class EarTrainingBattleScene: SKScene, EarTrainingBattleSceneHandle {
         }
         let avatarSignature = "\(snapshot.playerAvatarName)|\(snapshot.enemyAvatarName)|\(snapshot.enemyAvatarFlipX ? 1 : 0)"
         let needsRebuild = prevSnapshot == nil
-            || size != lastBuildSize
+            || hasSizeChangedSinceLastBuild
             || avatarSignature != lastBuiltAvatarSignature
         if needsRebuild {
             lastBuiltAvatarSignature = avatarSignature
@@ -672,6 +681,27 @@ final class EarTrainingBattleScene: SKScene, EarTrainingBattleSceneHandle {
         return texture
     }
 
+    private static func makePaintedStageTexture(
+        key: String,
+        width: CGFloat,
+        height: CGFloat,
+        paint: (CGContext, CGSize) -> Void
+    ) -> SKTexture {
+        cachedGeneratedTexture(key: key) {
+            let textureSize = CGSize(width: max(1, width), height: max(1, height))
+            let maxDimension = max(textureSize.width, textureSize.height)
+            let format = UIGraphicsImageRendererFormat.default()
+            format.scale = min(1.0, max(0.5, 960.0 / maxDimension))
+            let renderer = UIGraphicsImageRenderer(size: textureSize, format: format)
+            let image = renderer.image { ctx in
+                paint(ctx.cgContext, textureSize)
+            }
+            let texture = SKTexture(image: image)
+            texture.filteringMode = .linear
+            return texture
+        }
+    }
+
     private func makeLocalSpotlightVignetteTexture(width: CGFloat, height: CGFloat, floorY: CGFloat) -> SKTexture {
         let key = Self.generatedTextureCacheKey(
             "localSpotlight",
@@ -679,19 +709,12 @@ final class EarTrainingBattleScene: SKScene, EarTrainingBattleSceneHandle {
             Self.textureCacheComponent(height),
             Self.textureCacheComponent(floorY)
         )
-        return Self.cachedGeneratedTexture(key: key) {
-            let textureSize = CGSize(width: max(1, width), height: max(1, height))
-            let renderer = UIGraphicsImageRenderer(size: textureSize)
-            let image = renderer.image { ctx in
-                Self.paintLocalSpotlightVignette(
-                    cgContext: ctx.cgContext,
-                    size: textureSize,
-                    floorY: floorY
-                )
-            }
-            let texture = SKTexture(image: image)
-            texture.filteringMode = .linear
-            return texture
+        return Self.makePaintedStageTexture(key: key, width: width, height: height) { cgContext, textureSize in
+            Self.paintLocalSpotlightVignette(
+                cgContext: cgContext,
+                size: textureSize,
+                floorY: floorY
+            )
         }
     }
 
@@ -713,23 +736,16 @@ final class EarTrainingBattleScene: SKScene, EarTrainingBattleSceneHandle {
             Self.textureCacheComponent(apexTowardCenterShift),
             Self.textureCachePreciseComponent(peakAlpha)
         )
-        return Self.cachedGeneratedTexture(key: key) {
-            let textureSize = CGSize(width: max(1, width), height: max(1, height))
-            let renderer = UIGraphicsImageRenderer(size: textureSize)
-            let image = renderer.image { ctx in
-                Self.paintSpotlightCone(
-                    cgContext: ctx.cgContext,
-                    size: textureSize,
-                    floorY: floorY,
-                    centerX: centerX,
-                    apexTowardCenterShift: apexTowardCenterShift,
-                    warmTint: warmTint,
-                    peakAlpha: peakAlpha
-                )
-            }
-            let texture = SKTexture(image: image)
-            texture.filteringMode = .linear
-            return texture
+        return Self.makePaintedStageTexture(key: key, width: width, height: height) { cgContext, textureSize in
+            Self.paintSpotlightCone(
+                cgContext: cgContext,
+                size: textureSize,
+                floorY: floorY,
+                centerX: centerX,
+                apexTowardCenterShift: apexTowardCenterShift,
+                warmTint: warmTint,
+                peakAlpha: peakAlpha
+            )
         }
     }
 
@@ -749,22 +765,15 @@ final class EarTrainingBattleScene: SKScene, EarTrainingBattleSceneHandle {
             Self.textureCacheComponent(centerX),
             Self.textureCachePreciseComponent(peakAlpha)
         )
-        return Self.cachedGeneratedTexture(key: key) {
-            let textureSize = CGSize(width: max(1, width), height: max(1, height))
-            let renderer = UIGraphicsImageRenderer(size: textureSize)
-            let image = renderer.image { ctx in
-                Self.paintFloorLightPool(
-                    cgContext: ctx.cgContext,
-                    size: textureSize,
-                    floorY: floorY,
-                    centerX: centerX,
-                    warmTint: warmTint,
-                    peakAlpha: peakAlpha
-                )
-            }
-            let texture = SKTexture(image: image)
-            texture.filteringMode = .linear
-            return texture
+        return Self.makePaintedStageTexture(key: key, width: width, height: height) { cgContext, textureSize in
+            Self.paintFloorLightPool(
+                cgContext: cgContext,
+                size: textureSize,
+                floorY: floorY,
+                centerX: centerX,
+                warmTint: warmTint,
+                peakAlpha: peakAlpha
+            )
         }
     }
 
@@ -774,15 +783,8 @@ final class EarTrainingBattleScene: SKScene, EarTrainingBattleSceneHandle {
             Self.textureCacheComponent(width),
             Self.textureCacheComponent(height)
         )
-        return Self.cachedGeneratedTexture(key: key) {
-            let textureSize = CGSize(width: max(1, width), height: max(1, height))
-            let renderer = UIGraphicsImageRenderer(size: textureSize)
-            let image = renderer.image { ctx in
-                Self.paintFinalStageVignette(cgContext: ctx.cgContext, size: textureSize)
-            }
-            let texture = SKTexture(image: image)
-            texture.filteringMode = .linear
-            return texture
+        return Self.makePaintedStageTexture(key: key, width: width, height: height) { cgContext, textureSize in
+            Self.paintFinalStageVignette(cgContext: cgContext, size: textureSize)
         }
     }
 
@@ -1093,15 +1095,8 @@ final class EarTrainingBattleScene: SKScene, EarTrainingBattleSceneHandle {
             Self.textureCacheComponent(height),
             Self.textureCacheComponent(floorY)
         )
-        return Self.cachedGeneratedTexture(key: key) {
-            let textureSize = CGSize(width: max(1, width), height: max(1, height))
-            let renderer = UIGraphicsImageRenderer(size: textureSize)
-            let image = renderer.image { ctx in
-                Self.paintJazzBarBackdrop(cgContext: ctx.cgContext, size: textureSize, floorY: floorY)
-            }
-            let texture = SKTexture(image: image)
-            texture.filteringMode = .linear
-            return texture
+        return Self.makePaintedStageTexture(key: key, width: width, height: height) { cgContext, textureSize in
+            Self.paintJazzBarBackdrop(cgContext: cgContext, size: textureSize, floorY: floorY)
         }
     }
 

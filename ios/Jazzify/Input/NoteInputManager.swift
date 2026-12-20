@@ -106,6 +106,12 @@ final class NoteInputManager: ObservableObject {
         }
     }
 
+    /// 音声入力が有効なとき、マイク録音は起動せず PitchPlease カーネルのみを事前ウォームアップする。
+    func prewarmVoiceKernelIfNeeded() {
+        guard NoteInputPreferences.inputMethod == .voice else { return }
+        pitchEngine.prewarmKernelIfNeeded(inputChannel: NoteInputPreferences.voiceInputChannel)
+    }
+
     /// 音声入力が有効なとき、再生開始前にネイティブ録音セッションとカーネル準備を待つ。
     func waitUntilVoiceInputReady(timeoutSec: TimeInterval = 8) async -> Bool {
         guard activeMethod == .voice, hasSubscribers else { return true }

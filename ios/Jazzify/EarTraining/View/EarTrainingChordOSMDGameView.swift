@@ -58,6 +58,7 @@ struct EarTrainingChordOSMDGameView: View {
             // タイミング調整は親バトル共有の SurvivalGameAudio を止めない（復帰後ピアノ無音の原因）。
             let keepSharedAudio = tutorialHooks?.timingCalibrationMode == true
             controller?.tearDown(stopSharedAudio: !keepSharedAudio)
+            EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: .battleDefault)
         }
         .preferredColorScheme(.dark)
     }
@@ -86,6 +87,7 @@ struct EarTrainingChordOSMDGameView: View {
     @MainActor
     private func bootstrap() async {
         guard controller == nil else { return }
+        EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: .battleDefault)
         if let pack = prewarmOsmdPack {
             loadError = nil
             isBootstrapComplete = false

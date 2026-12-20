@@ -125,6 +125,7 @@ final class DefenseGameSession: ObservableObject {
     private var preparedAudioPracticeMode: Bool?
     private var pauseWaiters: [CheckedContinuation<Void, Never>] = []
     private var countdownTask: Task<Void, Never>?
+    private var backgroundPreloadTask: Task<Void, Never>?
     private var lastVoiceAcceptedAtMs: Double?
     private let midiSubscriptionHolder = MIDISubscriptionHolder()
     private let locale: AppLocale
@@ -256,6 +257,8 @@ final class DefenseGameSession: ObservableObject {
         let generation = startGeneration
         countdownTask?.cancel()
         countdownTask = nil
+        backgroundPreloadTask?.cancel()
+        backgroundPreloadTask = nil
         phase = .loading
         progressionActiveIndex = -1
         countdownSec = DefenseStartCountdown.displaySec(remaining: DefenseStartCountdown.durationSec)
@@ -697,21 +700,39 @@ final class DefenseGameSession: ObservableObject {
             )
             DefenseBackingAudio.shared.setPlaybackRate(Float(speedRatio))
             if tutorialOptions == nil {
-                let preloadIndices: [Int]
-                if practiceMode {
-                    preloadIndices = Array(stage.phrases.indices)
-                } else {
-                    preloadIndices = [0, 1].filter { stage.phrases.indices.contains($0) }
-                }
-                let preloadUrls = DefensePhraseBacking.preloadUrls(for: stage, phraseIndices: preloadIndices)
+                let generation = startGeneration
+                let initialIndices = Set([progressionPhraseIndex, 0, 1])
+                    .filter { stage.phrases.indices.contains($0) }
+                    .sorted()
+                let preloadUrls = DefensePhraseBacking.preloadUrls(for: stage, phraseIndices: initialIndices)
                 let stageSnapshot = stage
                 try? await Task.detached(priority: .userInitiated) {
                     try await DefenseBackingAudio.shared.preload(urls: preloadUrls)
                     try await DefenseBackingAudio.shared.preparePhraseBuffers(
                         stage: stageSnapshot,
-                        phraseIndices: preloadIndices
+                        phraseIndices: initialIndices
                     )
                 }.value
+
+                guard generation == startGeneration, !Task.isCancelled else { return false }
+
+                let remainingIndices = stage.phrases.indices.filter { !initialIndices.contains($0) }
+                if practiceMode, !remainingIndices.isEmpty {
+                    let remainingUrls = DefensePhraseBacking.preloadUrls(
+                        for: stageSnapshot,
+                        phraseIndices: remainingIndices
+                    )
+                    backgroundPreloadTask?.cancel()
+                    backgroundPreloadTask = Task.detached(priority: .utility) {
+                        guard !Task.isCancelled else { return }
+                        try? await DefenseBackingAudio.shared.preload(urls: remainingUrls)
+                        guard !Task.isCancelled else { return }
+                        try? await DefenseBackingAudio.shared.preparePhraseBuffers(
+                            stage: stageSnapshot,
+                            phraseIndices: remainingIndices
+                        )
+                    }
+                }
             }
         }
         return true
@@ -878,7 +899,7 @@ final class DefenseGameSession: ObservableObject {
         }
         #endif
 
-        if tutorialOptions == nil, !isSharedProgressionStage, !isSeparateTracksStage {
+        if tutorialOptions == nil, !isSharedProgressionStage, !isSeparateTracksStage, backgroundPreloadTask == nil {
             let stageSnapshot = stage
             Task.detached(priority: .utility) {
                 let indices = Array(stageSnapshot.phrases.indices)
@@ -1011,6 +1032,8 @@ final class DefenseGameSession: ObservableObject {
         preparedAudioPracticeMode = nil
         countdownTask?.cancel()
         countdownTask = nil
+        backgroundPreloadTask?.cancel()
+        backgroundPreloadTask = nil
         resumePauseWaiters()
         midiSubscriptionHolder.cancel()
         midiHeldKeys.removeAll()

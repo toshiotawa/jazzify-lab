@@ -37,6 +37,16 @@ final class DefenseSharedProgressionAudio: @unchecked Sendable {
     private var barFramesByPhraseIndex: [Int: [Int]] = [:]
     private var deckFormat: AVAudioFormat?
     private var buffersFormat: AVAudioFormat?
+    private struct CachedPreparedStage {
+        let stage: DefenseStageDefinition
+        let outputFormat: AVAudioFormat
+        let nativeBuffers: [Int: AVAudioPCMBuffer]
+        let buffers: [Int: AVAudioPCMBuffer]
+        let barFrames: [Int: [Int]]
+    }
+
+    private static let maxCachedStages = 2
+    private var cachedPreparedStages: [CachedPreparedStage] = []
     private var desiredPlaybackRate: Float = 1
     private var paused = false
     private var pausedOffsetSec: Double = 0
@@ -47,9 +57,26 @@ final class DefenseSharedProgressionAudio: @unchecked Sendable {
     private var engineConfigObserver: NSObjectProtocol?
     private var voicePolicyObserver: NSObjectProtocol?
     private var didBecomeActiveObserver: NSObjectProtocol?
+    private var memoryWarningObserver: NSObjectProtocol?
     private var needsEngineResumeOnActive = false
 
     private init() {}
+
+    deinit {
+        let center = NotificationCenter.default
+        let observers: [NSObjectProtocol?] = [
+            appAudioSessionObserver,
+            engineConfigObserver,
+            voicePolicyObserver,
+            didBecomeActiveObserver,
+            memoryWarningObserver,
+        ]
+        for observer in observers {
+            if let observer {
+                center.removeObserver(observer)
+            }
+        }
+    }
 
     func setUserVolume(_ volume: Float) {
         runOnMain { [weak self] in
@@ -90,13 +117,55 @@ final class DefenseSharedProgressionAudio: @unchecked Sendable {
         masterMixer.outputVolume = output
     }
 
+    /// 再生状態やプレイヤーを変更せず、バックグラウンドでデコード＆変換してキャッシュを温める。
+    func prewarmCache(stage: DefenseStageDefinition) async {
+        guard let progressionBars = validatedProgressionBars(for: stage) else {
+            return
+        }
+        let outputFormat = AudioOutputFormatResolver.stereoFormat(
+            sampleRate: AudioOutputFormatResolver.resolveSampleRate(
+                outputNodeSampleRate: 0,
+                sessionSampleRate: AVAudioSession.sharedInstance().sampleRate
+            )
+        )
+        let alreadyCached = await MainActor.run { () -> Bool in
+            self.registerLifecycleObserversIfNeeded()
+            return self.findCachedPreparedStage(matching: stage, outputFormat: outputFormat) != nil
+        }
+        if alreadyCached {
+            return
+        }
+
+        let task = Task.detached(priority: .utility) {
+            try await self.decodePreparedPhrases(
+                stage: stage,
+                progressionBars: progressionBars,
+                outputFormat: outputFormat
+            )
+        }
+        guard let prepared = try? await withTaskCancellationHandler(
+            operation: { try await task.value },
+            onCancel: { task.cancel() }
+        ) else {
+            return
+        }
+        guard !Task.isCancelled else { return }
+
+        await MainActor.run {
+            self.storeCachedPreparedStage(
+                CachedPreparedStage(
+                    stage: stage,
+                    outputFormat: outputFormat,
+                    nativeBuffers: prepared.nativeBuffers,
+                    buffers: prepared.buffers,
+                    barFrames: prepared.barFrames
+                )
+            )
+        }
+    }
+
     func prepare(stage: DefenseStageDefinition, speedRatio: Double) async throws {
-        guard stage.audioRegistrationMode == .sharedProgression,
-              let progressionBars = stage.progressionBars,
-              progressionBars > 0,
-              [1, 2, 4].contains(stage.phraseBars),
-              progressionBars % stage.phraseBars == 0
-        else {
+        guard let progressionBars = validatedProgressionBars(for: stage) else {
             throw URLError(.badURL)
         }
 
@@ -106,6 +175,31 @@ final class DefenseSharedProgressionAudio: @unchecked Sendable {
                 sessionSampleRate: AVAudioSession.sharedInstance().sampleRate
             )
         )
+
+        let cacheHit = await MainActor.run { () -> Bool in
+            self.registerLifecycleObserversIfNeeded()
+            guard let cached = self.findCachedPreparedStage(matching: stage, outputFormat: outputFormat) else {
+                return false
+            }
+            self.buffersFormat = outputFormat
+            self.stage = stage
+            self.playbackRatio = max(0.1, speedRatio)
+            self.progressionBars = progressionBars
+            self.switchEveryBars = stage.phraseBars
+            self.barSec = DefenseSharedProgressionTransport.barSeconds(
+                bpm: stage.bpm,
+                beatsPerBar: stage.beatsPerBar,
+                playbackRatio: self.playbackRatio
+            )
+            self.nativeBuffersByPhraseIndex = cached.nativeBuffers
+            self.buffersByPhraseIndex = cached.buffers
+            self.barFramesByPhraseIndex = cached.barFrames
+            return true
+        }
+        if cacheHit {
+            return
+        }
+
         let prepared = try await decodePreparedPhrases(
             stage: stage,
             progressionBars: progressionBars,
@@ -126,6 +220,52 @@ final class DefenseSharedProgressionAudio: @unchecked Sendable {
             self.nativeBuffersByPhraseIndex = prepared.nativeBuffers
             self.buffersByPhraseIndex = prepared.buffers
             self.barFramesByPhraseIndex = prepared.barFrames
+            self.storeCachedPreparedStage(
+                CachedPreparedStage(
+                    stage: stage,
+                    outputFormat: outputFormat,
+                    nativeBuffers: prepared.nativeBuffers,
+                    buffers: prepared.buffers,
+                    barFrames: prepared.barFrames
+                )
+            )
+        }
+    }
+
+    private func validatedProgressionBars(for stage: DefenseStageDefinition) -> Int? {
+        guard stage.audioRegistrationMode == .sharedProgression,
+              let progressionBars = stage.progressionBars,
+              progressionBars > 0,
+              [1, 2, 4].contains(stage.phraseBars),
+              progressionBars % stage.phraseBars == 0
+        else {
+            return nil
+        }
+        return progressionBars
+    }
+
+    private func findCachedPreparedStage(
+        matching stage: DefenseStageDefinition,
+        outputFormat: AVAudioFormat
+    ) -> CachedPreparedStage? {
+        guard let index = cachedPreparedStages.firstIndex(where: { cached in
+            cached.stage.id == stage.id
+                && cached.stage == stage
+                && cached.outputFormat.channelCount == outputFormat.channelCount
+                && AudioOutputFormatResolver.sampleRatesMatch(cached.outputFormat.sampleRate, outputFormat.sampleRate)
+        }) else {
+            return nil
+        }
+        let hit = cachedPreparedStages.remove(at: index)
+        cachedPreparedStages.append(hit)
+        return hit
+    }
+
+    private func storeCachedPreparedStage(_ entry: CachedPreparedStage) {
+        cachedPreparedStages.removeAll { $0.stage.id == entry.stage.id }
+        cachedPreparedStages.append(entry)
+        while cachedPreparedStages.count > Self.maxCachedStages {
+            cachedPreparedStages.removeFirst()
         }
     }
 
@@ -142,44 +282,82 @@ final class DefenseSharedProgressionAudio: @unchecked Sendable {
         var barFrames: [Int: [Int]] = [:]
         var nativeBuffers: [Int: AVAudioPCMBuffer] = [:]
 
-        for index in stage.phrases.indices {
-            let phrase = stage.phrases[index]
-            guard let url = URL(string: phrase.audioUrl) else {
-                throw URLError(.badURL)
+        let indices = Array(stage.phrases.indices)
+        let maxConcurrent = 4
+
+        try await withThrowingTaskGroup(of: (Int, AVAudioPCMBuffer, [Int], AVAudioPCMBuffer).self) { group in
+            var iterator = indices.makeIterator()
+            for _ in 0..<min(maxConcurrent, indices.count) {
+                if let index = iterator.next() {
+                    group.addTask {
+                        try await self.decodePreparedPhrase(
+                            at: index,
+                            stage: stage,
+                            progressionBars: progressionBars,
+                            outputFormat: outputFormat
+                        )
+                    }
+                }
             }
-            let decodedNative = try await decodeNativePCM(url: url)
-            nativeBuffers[index] = decodedNative
-            guard let decoded = EarTrainingAudio.convertBuffer(decodedNative, to: outputFormat) else {
-                throw URLError(.cannotDecodeContentData)
+            while let (index, fitted, frameTable, decodedNative) = try await group.next() {
+                buffers[index] = fitted
+                barFrames[index] = frameTable
+                nativeBuffers[index] = decodedNative
+                if let nextIndex = iterator.next() {
+                    group.addTask {
+                        try await self.decodePreparedPhrase(
+                            at: nextIndex,
+                            stage: stage,
+                            progressionBars: progressionBars,
+                            outputFormat: outputFormat
+                        )
+                    }
+                }
             }
-            let sampleRate = decoded.format.sampleRate
-            let expectedFrames = DefenseSharedProgressionTransport.expectedFrameCount(
-                progressionBars: progressionBars,
-                bpm: stage.bpm,
-                beatsPerBar: stage.beatsPerBar,
-                sampleRate: sampleRate
-            )
-            guard DefenseSharedProgressionTransport.isFrameCountValid(
-                actualFrames: Int(decoded.frameLength),
-                expectedFrames: expectedFrames,
-                sampleRate: sampleRate
-            ) else {
-                throw URLError(.cannotDecodeContentData)
-            }
-            guard let fitted = DefensePhraseBacking.fitPCMBuffer(
-                decoded,
-                frameCount: AVAudioFrameCount(max(1, expectedFrames))
-            ) else {
-                throw URLError(.cannotDecodeContentData)
-            }
-            buffers[index] = fitted
-            barFrames[index] = DefenseSharedProgressionTransport.buildBarFrameTable(
-                progressionBars: progressionBars,
-                barFrameCount: Int(fitted.frameLength)
-            )
         }
 
         return (buffers, barFrames, nativeBuffers)
+    }
+
+    private func decodePreparedPhrase(
+        at index: Int,
+        stage: DefenseStageDefinition,
+        progressionBars: Int,
+        outputFormat: AVAudioFormat
+    ) async throws -> (Int, AVAudioPCMBuffer, [Int], AVAudioPCMBuffer) {
+        let phrase = stage.phrases[index]
+        guard let url = URL(string: phrase.audioUrl) else {
+            throw URLError(.badURL)
+        }
+        let decodedNative = try await decodeNativePCM(url: url)
+        guard let decoded = EarTrainingAudio.convertBuffer(decodedNative, to: outputFormat) else {
+            throw URLError(.cannotDecodeContentData)
+        }
+        let sampleRate = decoded.format.sampleRate
+        let expectedFrames = DefenseSharedProgressionTransport.expectedFrameCount(
+            progressionBars: progressionBars,
+            bpm: stage.bpm,
+            beatsPerBar: stage.beatsPerBar,
+            sampleRate: sampleRate
+        )
+        guard DefenseSharedProgressionTransport.isFrameCountValid(
+            actualFrames: Int(decoded.frameLength),
+            expectedFrames: expectedFrames,
+            sampleRate: sampleRate
+        ) else {
+            throw URLError(.cannotDecodeContentData)
+        }
+        guard let fitted = DefensePhraseBacking.fitPCMBuffer(
+            decoded,
+            frameCount: AVAudioFrameCount(max(1, expectedFrames))
+        ) else {
+            throw URLError(.cannotDecodeContentData)
+        }
+        let frameTable = DefenseSharedProgressionTransport.buildBarFrameTable(
+            progressionBars: progressionBars,
+            barFrameCount: Int(fitted.frameLength)
+        )
+        return (index, fitted, frameTable, decodedNative)
     }
 
     func start(initialPhraseIndex: Int) {
@@ -682,6 +860,20 @@ final class DefenseSharedProgressionAudio: @unchecked Sendable {
             guard let self, self.stage != nil, !self.paused else { return }
             guard self.needsEngineResumeOnActive || !self.engine.isRunning else { return }
             self.restartEngineIfNeeded()
+        }
+        memoryWarningObserver = center.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            guard let self else { return }
+            self.cachedPreparedStages.removeAll(keepingCapacity: false)
+            if self.stage == nil {
+                self.nativeBuffersByPhraseIndex.removeAll(keepingCapacity: false)
+                self.buffersByPhraseIndex.removeAll(keepingCapacity: false)
+                self.barFramesByPhraseIndex.removeAll(keepingCapacity: false)
+                self.buffersFormat = nil
+            }
         }
     }
 

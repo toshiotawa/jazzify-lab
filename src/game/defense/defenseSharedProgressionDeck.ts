@@ -23,6 +23,7 @@ const FADE_OUT_LEAD_SEC = 0.006;
 const FADE_IN_SEC = 0.003;
 const STOP_AFTER_FADE_SEC = 0.05;
 const SPEED_RATIO_EPSILON = 0.0001;
+const PREPARE_CONCURRENCY_LIMIT = 4;
 
 let sharedAudioContext: AudioContext | null = null;
 
@@ -83,6 +84,7 @@ class DefenseSharedProgressionDeck {
   private barSec = 2;
   private transportStart = 0;
   private generation = 0;
+  private prepareGeneration = 0;
   private requestRevision = 0;
   private desiredPhraseIndex = 0;
   private audiblePhraseIndex = 0;
@@ -182,6 +184,7 @@ class DefenseSharedProgressionDeck {
       safeRatio,
     );
 
+    const prepareGeneration = ++this.prepareGeneration;
     this.playbackByPhraseIndex.clear();
     this.stage = stage;
     this.playbackRatio = safeRatio;
@@ -189,35 +192,70 @@ class DefenseSharedProgressionDeck {
     this.switchEveryBars = this.switchEveryFromStage(stage);
     this.barSec = sharedProgressionBarSeconds(stage.bpm, stage.beatsPerBar, safeRatio);
 
-    for (let index = 0; index < stage.phrases.length; index += 1) {
-      const phrase = stage.phrases[index];
+    const phrases = stage.phrases;
+    if (phrases.length === 0) {
+      return;
+    }
+
+    const urls = phrases.map((phrase, index) => {
       const url = phrase?.audioUrl ?? '';
       if (url.length === 0) {
         throw new Error(`Missing audio URL for phrase ${index}`);
       }
-      const decoded = await this.decodeRawUrl(ctx, url);
-      const expectedSourceFrames = computeSharedProgressionExpectedFrameCount(
-        progressionBars,
-        stage.bpm,
-        stage.beatsPerBar,
-        decoded.sampleRate,
-      );
-      if (!isSharedProgressionFrameCountValid(
-        decoded.length,
-        expectedSourceFrames,
-        decoded.sampleRate,
-      )) {
-        throw new Error(`Invalid shared progression audio length for phrase ${index}`);
+      return url;
+    });
+
+    const preparedEntries = new Array<PhrasePlayback>(phrases.length);
+    const workerCount = Math.min(PREPARE_CONCURRENCY_LIMIT, phrases.length);
+    let nextIndex = 0;
+
+    const runWorker = async (): Promise<void> => {
+      while (nextIndex < phrases.length) {
+        if (this.prepareGeneration !== prepareGeneration) {
+          return;
+        }
+        const index = nextIndex;
+        nextIndex += 1;
+        const decoded = await this.decodeRawUrl(ctx, urls[index]);
+        if (this.prepareGeneration !== prepareGeneration) {
+          return;
+        }
+        const expectedSourceFrames = computeSharedProgressionExpectedFrameCount(
+          progressionBars,
+          stage.bpm,
+          stage.beatsPerBar,
+          decoded.sampleRate,
+        );
+        if (!isSharedProgressionFrameCountValid(
+          decoded.length,
+          expectedSourceFrames,
+          decoded.sampleRate,
+        )) {
+          throw new Error(`Invalid shared progression audio length for phrase ${index}`);
+        }
+        const processed = Math.abs(safeRatio - 1) >= SPEED_RATIO_EPSILON
+          ? await this.applyPlaybackRate(decoded, safeRatio)
+          : decoded;
+        if (this.prepareGeneration !== prepareGeneration) {
+          return;
+        }
+        const fitted = this.fitBufferDuration(ctx, processed, expectedDurationSec);
+        preparedEntries[index] = {
+          buffer: fitted,
+          loopStart: 0,
+          loopEnd: fitted.duration,
+        };
       }
-      const processed = Math.abs(safeRatio - 1) >= SPEED_RATIO_EPSILON
-        ? await this.applyPlaybackRate(decoded, safeRatio)
-        : decoded;
-      const fitted = this.fitBufferDuration(ctx, processed, expectedDurationSec);
-      this.playbackByPhraseIndex.set(index, {
-        buffer: fitted,
-        loopStart: 0,
-        loopEnd: fitted.duration,
-      });
+    };
+
+    await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
+
+    if (this.prepareGeneration !== prepareGeneration) {
+      return;
+    }
+
+    for (let index = 0; index < preparedEntries.length; index += 1) {
+      this.playbackByPhraseIndex.set(index, preparedEntries[index]);
     }
   }
 
@@ -333,6 +371,7 @@ class DefenseSharedProgressionDeck {
     this.paused = false;
     this.pausedOffsetSec = 0;
     if (clearPrepared) {
+      this.prepareGeneration += 1;
       this.playbackByPhraseIndex.clear();
       this.rawBufferByUrl.clear();
       this.stage = null;

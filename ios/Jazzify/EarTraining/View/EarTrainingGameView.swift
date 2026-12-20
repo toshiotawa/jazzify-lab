@@ -22,14 +22,22 @@ struct EarTrainingGameView: View {
     @State private var isBootstrapComplete = false
     @State private var showPreparingOverlay = true
     @State private var resolvedMode: EarTrainingMode?
+    @State private var resolvedStageDetail: EarTrainingStageDetail?
     @State private var midiSubscriptionHolder = MIDISubscriptionHolder()
     @State private var assignmentStartRecorded = false
+
+    private var resolvedStageSource: EarTrainingStageSource {
+        if let resolvedStageDetail {
+            return .embedded(resolvedStageDetail)
+        }
+        return .id(stageId)
+    }
 
     var body: some View {
         ZStack {
             if resolvedMode == .chordVoicing {
                 EarTrainingChordVoicingGameView(
-                    source: .id(stageId),
+                    source: resolvedStageSource,
                     lessonContext: lessonContext,
                     locale: locale,
                     initialPracticeMode: initialPracticeMode,
@@ -37,7 +45,7 @@ struct EarTrainingGameView: View {
                 )
             } else if resolvedMode == .chordQuiz {
                 EarTrainingChordQuizGameView(
-                    source: .id(stageId),
+                    source: resolvedStageSource,
                     lessonContext: lessonContext,
                     locale: locale,
                     initialPracticeMode: initialPracticeMode,
@@ -45,7 +53,7 @@ struct EarTrainingGameView: View {
                 )
             } else if resolvedMode == .chordOSMD {
                 EarTrainingChordOSMDGameView(
-                    source: .id(stageId),
+                    source: resolvedStageSource,
                     lessonContext: lessonContext,
                     locale: locale,
                     initialPracticeMode: initialPracticeMode,
@@ -53,7 +61,7 @@ struct EarTrainingGameView: View {
                 )
             } else if resolvedMode == .chordPrecision {
                 EarTrainingPrecisionGameView(
-                    source: .id(stageId),
+                    source: resolvedStageSource,
                     lessonContext: lessonContext,
                     locale: locale,
                     initialPracticeMode: initialPracticeMode,
@@ -62,7 +70,7 @@ struct EarTrainingGameView: View {
                 )
             } else if resolvedMode == .adlib {
                 EarTrainingAdlibGameView(
-                    source: .id(stageId),
+                    source: resolvedStageSource,
                     lessonContext: lessonContext,
                     locale: locale,
                     initialPracticeMode: initialPracticeMode,
@@ -70,7 +78,7 @@ struct EarTrainingGameView: View {
                 )
             } else if resolvedMode == .phrasePairAdlib {
                 EarTrainingPhrasePairAdlibGameView(
-                    source: .id(stageId),
+                    source: resolvedStageSource,
                     lessonContext: lessonContext,
                     locale: locale,
                     initialPracticeMode: initialPracticeMode,
@@ -78,7 +86,7 @@ struct EarTrainingGameView: View {
                 )
             } else if resolvedMode == .adlibCallResponse {
                 EarTrainingAdlibCallResponseGameView(
-                    source: .id(stageId),
+                    source: resolvedStageSource,
                     lessonContext: lessonContext,
                     locale: locale,
                     initialPracticeMode: initialPracticeMode,
@@ -150,7 +158,7 @@ struct EarTrainingGameView: View {
 
         do {
             let stageDetail = try await EarTrainingStageDetailCache.shared.stageDetail(for: stageId)
-            bootstrapProgress = EarTrainingLoadProgress.stageLoaded
+            self.resolvedStageDetail = stageDetail
             if stageDetail.resolvedMode == .chordVoicing {
                 showPreparingOverlay = false
                 self.resolvedMode = .chordVoicing
@@ -164,12 +172,14 @@ struct EarTrainingGameView: View {
                 return
             }
             if stageDetail.resolvedMode == .chordOSMD {
+                EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: .battleDefault)
                 showPreparingOverlay = false
                 self.resolvedMode = .chordOSMD
                 recordAssignmentStartIfNeeded()
                 return
             }
             if stageDetail.resolvedMode == .chordPrecision {
+                EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: .precision)
                 showPreparingOverlay = false
                 self.resolvedMode = .chordPrecision
                 return
@@ -192,6 +202,7 @@ struct EarTrainingGameView: View {
                 recordAssignmentStartIfNeeded()
                 return
             }
+            bootstrapProgress = EarTrainingLoadProgress.stageLoaded
             self.resolvedMode = .phrase
             let phrases = stageDetail.phrases ?? []
             guard !phrases.isEmpty else {

@@ -11,6 +11,7 @@ struct CourseListView: View {
     @State private var subscriptionEntry: SubscriptionEntry = .default
     @State private var journeyCourse: JourneyCourseLaunch?
     @State private var lastJourneyCourseId: UUID?
+    @State private var audioPrewarmTask: Task<Void, Never>?
     private var locale: AppLocale { appState.locale }
 
     private struct JourneyCourseLaunch: Identifiable {
@@ -68,6 +69,11 @@ struct CourseListView: View {
             .task { await loadCourses() }
             .onAppear {
                 Task { await appState.ensureFreshBilling() }
+                scheduleAudioPrewarmIfNeeded()
+            }
+            .onDisappear {
+                audioPrewarmTask?.cancel()
+                audioPrewarmTask = nil
             }
             .navigationDestination(
                 isPresented: Binding(
@@ -285,6 +291,16 @@ struct CourseListView: View {
         if percent >= 100 { return .green }
         if percent > 0 { return .purple }
         return .gray
+    }
+
+    private func scheduleAudioPrewarmIfNeeded() {
+        guard audioPrewarmTask == nil else { return }
+        audioPrewarmTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 150_000_000)
+            guard !Task.isCancelled else { return }
+            SurvivalGameAudio.shared.prewarmIfNeeded()
+            NoteInputManager.shared.prewarmVoiceKernelIfNeeded()
+        }
     }
 
     private func reloadProgressForCourse(courseId: UUID) async {

@@ -105,8 +105,8 @@ const App: React.FC = () => {
     const initializeAuth = async () => {
       try {
         const { bootstrapAppAuth, prefetchProtectedAppRoute } = await import('@/routes/appAuthBootstrap');
-        await bootstrapAppAuth();
         prefetchProtectedAppRoute();
+        await bootstrapAppAuth();
       } catch (e) {
         console.warn('⚠️ App: 認証初期化タイムアウトまたはエラー、続行します', e);
       }

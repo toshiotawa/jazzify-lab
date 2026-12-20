@@ -50,6 +50,7 @@ struct EarTrainingPrecisionGameView: View {
             OrientationManager.shared.lock(.portrait)
             midiSubscriptionHolder.cancel()
             controller?.tearDown()
+            EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: .precision)
         }
         .preferredColorScheme(.dark)
     }
@@ -67,6 +68,7 @@ struct EarTrainingPrecisionGameView: View {
     @MainActor
     private func bootstrap() async {
         guard controller == nil else { return }
+        EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: .precision)
         loadError = nil
         isBootstrapComplete = false
         showPreparingOverlay = true

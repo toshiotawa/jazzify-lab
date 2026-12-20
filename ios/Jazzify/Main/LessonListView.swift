@@ -1384,6 +1384,8 @@ struct LessonDetailView: View {
     /// 「無料で続ける」でペイウォールを閉じたときは、重ねてオファーシートを出さない
     @State private var skipSoftLandingOfferOnPaywallDismiss = false
     @State private var survivalCatalogPrefetchTick = 0
+    @State private var defensePrefetchTask: Task<Void, Never>?
+    @State private var audioPrewarmTask: Task<Void, Never>?
     @State private var questCompletionSheet: QuestCompletionSheetModel?
     @State private var showReadyToCompletePrompt = false
     @State private var pendingClearCheck: PendingRequirementClearCheck?
@@ -3059,6 +3061,8 @@ struct LessonDetailView: View {
             }
             prefetchEarTrainingStageDetails(from: fetchedDetail)
             prefetchSurvivalCatalogIfNeeded(from: fetchedDetail)
+            prefetchDefenseStagesIfNeeded(from: fetchedDetail)
+            prewarmAudioAndVoiceInputIfNeeded()
             videos = rawVideos.filter { $0.isVisible(for: appState.locale) }
             attachments = rawAttachments.filter { $0.isVisible(for: appState.locale) }
 
@@ -3159,33 +3163,65 @@ struct LessonDetailView: View {
     }
 
     private func prefetchEarTrainingStageDetails(from lessonDetail: LessonDetail) {
-        let stageIds = lessonDetail.lessonSongs.compactMap { requirement -> UUID? in
+        let stageIds = Array(Set(lessonDetail.lessonSongs.compactMap { requirement -> UUID? in
             guard requirement.isEarTraining == true else { return nil }
             return requirement.earTrainingStage?.id ?? requirement.earTrainingStageId
-        }
+        }))
         guard !stageIds.isEmpty else { return }
 
-        let osmdStageIds = lessonDetail.lessonSongs.compactMap { requirement -> UUID? in
-            guard requirement.isEarTraining == true, requirement.earTrainingStage?.mode == .chordOSMD else {
-                return nil
-            }
-            return requirement.earTrainingStage?.id ?? requirement.earTrainingStageId
+        var prewarmedBattleDefault = lessonDetail.lessonSongs.contains { requirement in
+            requirement.isEarTraining == true && requirement.earTrainingStage?.mode == .chordOSMD
+        }
+        var prewarmedPrecision = lessonDetail.lessonSongs.contains { requirement in
+            requirement.isEarTraining == true && requirement.earTrainingStage?.mode == .chordPrecision
         }
 
         Task {
-            await EarTrainingStageDetailCache.shared.preload(stageIds: stageIds)
-            guard !osmdStageIds.isEmpty else { return }
-            await MainActor.run {
-                EarTrainingOSMDScoreWebView.prewarmScoreWebView()
+            if prewarmedBattleDefault || prewarmedPrecision {
+                await MainActor.run {
+                    if prewarmedBattleDefault {
+                        EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: .battleDefault)
+                    }
+                    if prewarmedPrecision {
+                        EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: .precision)
+                    }
+                }
             }
+            await EarTrainingStageDetailCache.shared.preload(stageIds: stageIds)
             var musicXmlUrls: [String] = []
-            for stageId in osmdStageIds {
+            var midiUrls: [String] = []
+            for stageId in stageIds {
                 guard let detail = try? await EarTrainingStageDetailCache.shared.stageDetail(for: stageId) else {
                     continue
                 }
-                musicXmlUrls.append(contentsOf: detail.phrases?.compactMap(\.musicXmlUrl) ?? [])
+                switch detail.resolvedMode {
+                case .chordOSMD:
+                    if !prewarmedBattleDefault {
+                        prewarmedBattleDefault = true
+                        await MainActor.run {
+                            EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: .battleDefault)
+                        }
+                    }
+                    musicXmlUrls.append(contentsOf: detail.phrases?.compactMap(\.musicXmlUrl) ?? [])
+                    midiUrls.append(contentsOf: detail.phrases?.compactMap(\.midiUrl) ?? [])
+                case .chordPrecision:
+                    if !prewarmedPrecision {
+                        prewarmedPrecision = true
+                        await MainActor.run {
+                            EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: .precision)
+                        }
+                    }
+                    musicXmlUrls.append(contentsOf: detail.phrases?.compactMap(\.musicXmlUrl) ?? [])
+                    midiUrls.append(contentsOf: detail.phrases?.compactMap(\.midiUrl) ?? [])
+                default:
+                    break
+                }
             }
-            await EarTrainingMusicXmlTextCache.prefetch(urls: musicXmlUrls)
+            let xmlUrlsToPrefetch = musicXmlUrls
+            let midiUrlsToPrefetch = midiUrls
+            async let xmlPrefetch: Void = EarTrainingMusicXmlTextCache.prefetch(urls: xmlUrlsToPrefetch)
+            async let midiPrefetch: Void = EarTrainingMidiDataCache.prefetch(urls: midiUrlsToPrefetch)
+            _ = await (xmlPrefetch, midiPrefetch)
         }
     }
 
@@ -3197,6 +3233,9 @@ struct LessonDetailView: View {
         guard !survivalRequirements.isEmpty else { return }
 
         Task {
+            await MainActor.run {
+                SurvivalAssetPreloader.preloadIfNeeded()
+            }
             for requirement in survivalRequirements {
                 if SurvivalLessonConfig.lessonSongHasInlineComposite(requirement.survivalCompositeConfig) {
                     continue
@@ -3208,6 +3247,61 @@ struct LessonDetailView: View {
             await MainActor.run {
                 survivalCatalogPrefetchTick &+= 1
             }
+        }
+    }
+
+    private func prewarmAudioAndVoiceInputIfNeeded() {
+        guard audioPrewarmTask == nil else { return }
+        audioPrewarmTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            guard !Task.isCancelled else { return }
+            SurvivalGameAudio.shared.prewarmIfNeeded()
+            NoteInputManager.shared.prewarmVoiceKernelIfNeeded()
+        }
+    }
+
+    /// ディフェンス課題の難易度テーブル・ステージ詳細・先頭フレーズ音声を詳細表示前に読み込む。
+    private func prefetchDefenseStagesIfNeeded(from lessonDetail: LessonDetail) {
+        let stageIds = Array(Set(lessonDetail.lessonSongs.compactMap { requirement -> UUID? in
+            guard requirement.isDefense == true
+                || requirement.defenseStage != nil
+                || requirement.defenseStageId != nil
+            else {
+                return nil
+            }
+            return requirement.defenseStage?.id ?? requirement.defenseStageId
+        }))
+        guard !stageIds.isEmpty else { return }
+
+        defensePrefetchTask?.cancel()
+        defensePrefetchTask = Task {
+            async let difficultyPreload: Void = SupabaseService.shared.preloadDefenseDifficultyTable()
+            let maxConcurrency = 3
+            await withTaskGroup(of: Void.self) { group in
+                var iterator = stageIds.makeIterator()
+                for _ in 0..<min(maxConcurrency, stageIds.count) {
+                    if let stageId = iterator.next() {
+                        group.addTask {
+                            guard !Task.isCancelled else { return }
+                            await AssignmentStageLoader.preloadDefenseStageAndAudio(
+                                stageId: stageId.uuidString.lowercased()
+                            )
+                        }
+                    }
+                }
+                while await group.next() != nil {
+                    if Task.isCancelled { break }
+                    if let stageId = iterator.next() {
+                        group.addTask {
+                            guard !Task.isCancelled else { return }
+                            await AssignmentStageLoader.preloadDefenseStageAndAudio(
+                                stageId: stageId.uuidString.lowercased()
+                            )
+                        }
+                    }
+                }
+            }
+            _ = await difficultyPreload
         }
     }
 
@@ -4208,9 +4302,14 @@ struct LessonDetailView: View {
                     : "Defense stage is not configured."
                 return
             }
+            let stageIdString = stageId.uuidString.lowercased()
             Task {
                 do {
-                    guard let stage = try await SupabaseService.shared.fetchDefenseStageDetail(stageId: stageId.uuidString.lowercased()),
+                    async let difficultyPreload: Void = SupabaseService.shared.preloadDefenseDifficultyTable()
+                    async let fetchedStage = SupabaseService.shared.fetchDefenseStageDetail(stageId: stageIdString)
+                    let loadedStage = try await fetchedStage
+                    _ = await difficultyPreload
+                    guard let stage = loadedStage,
                           stage.hasPlayableQuestions,
                           let difficulty = try await SupabaseService.shared.fetchDefenseDifficultyLevel(
                               level: stage.difficultyLevel,
@@ -4235,6 +4334,7 @@ struct LessonDetailView: View {
                         )
                         isLaunchingGame = false
                     }
+                    await AssignmentStageLoader.preloadDefenseStageAndAudio(stageId: stageIdString)
                 } catch {
                     await MainActor.run {
                         isLaunchingGame = false

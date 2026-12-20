@@ -31,57 +31,94 @@ enum EarTrainingOsmdCombatStats {
 }
 
 enum EarTrainingOsmdStageTargetCounter {
-    @MainActor
+    private struct TargetCountInput: Sendable {
+        let phrase: EarTrainingPhraseDetail
+        let preparedXml: String
+        let attacks: [ChordOsmdMusicXmlAttack]
+        let midiData: Data?
+    }
+
     static func countTargetsPerLoop(
         stage: EarTrainingStageDetail,
         phrases: [EarTrainingPhraseDetail]
     ) async -> Int {
         let sorted = phrases.sorted { $0.orderIndex < $1.orderIndex }
+        let validPhrases = sorted.filter { phrase in
+            guard let raw = phrase.musicXmlUrl?.trimmingCharacters(in: .whitespacesAndNewlines) else {
+                return false
+            }
+            return !raw.isEmpty
+        }
+        guard !validPhrases.isEmpty else { return 0 }
+
+        var iterator = validPhrases.makeIterator()
         var total = 0
-        for phrase in sorted {
-            guard let raw = phrase.musicXmlUrl?.trimmingCharacters(in: .whitespacesAndNewlines),
-                  !raw.isEmpty else {
-                continue
-            }
-            let baseText: String?
-            if let cached = EarTrainingMusicXmlTextCache.text(for: raw) {
-                baseText = cached
-            } else if let url = URL(string: raw) {
-                do {
-                    let (data, response) = try await URLSession.shared.data(from: url)
-                    if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
-                        continue
+
+        await withTaskGroup(of: Int.self) { group in
+            for _ in 0..<min(4, validPhrases.count) {
+                if let phrase = iterator.next() {
+                    group.addTask {
+                        guard let input = await prepareTargetCountInput(for: phrase) else {
+                            return 0
+                        }
+                        return EarTrainingChordOSMDBattleController.rhythmTargetCountForCombat(
+                            phrase: input.phrase,
+                            stage: stage,
+                            attacks: input.attacks,
+                            musicXmlText: input.preparedXml,
+                            midiData: input.midiData
+                        )
                     }
-                    guard let downloaded = String(data: data, encoding: .utf8),
-                          !downloaded.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                        continue
-                    }
-                    baseText = downloaded
-                } catch {
-                    continue
                 }
-            } else {
-                continue
             }
-            guard let baseText else { continue }
-            let prepared = EarTrainingChordOsmdMusicXmlNormalizer.normalizeChordOsmdMusicXmlWithMeta(baseText).xml
-            let attacks = EarTrainingChordOsmdMusicXmlNormalizer.collectChordOsmdMusicXmlAttacks(prepared)
-
-            var midiData: Data?
-            if let midiRaw = phrase.midiUrl?.trimmingCharacters(in: .whitespacesAndNewlines),
-               !midiRaw.isEmpty,
-               let midiURL = URL(string: midiRaw) {
-                midiData = try? await URLSession.shared.data(from: midiURL).0
+            while let count = await group.next() {
+                total += count
+                if let nextPhrase = iterator.next() {
+                    group.addTask {
+                        guard let input = await prepareTargetCountInput(for: nextPhrase) else {
+                            return 0
+                        }
+                        return EarTrainingChordOSMDBattleController.rhythmTargetCountForCombat(
+                            phrase: input.phrase,
+                            stage: stage,
+                            attacks: input.attacks,
+                            musicXmlText: input.preparedXml,
+                            midiData: input.midiData
+                        )
+                    }
+                }
             }
-
-            total += EarTrainingChordOSMDBattleController.rhythmTargetCountForCombat(
-                phrase: phrase,
-                stage: stage,
-                attacks: attacks,
-                musicXmlText: prepared,
-                midiData: midiData
-            )
         }
         return total
+    }
+
+    private static func prepareTargetCountInput(for phrase: EarTrainingPhraseDetail) async -> TargetCountInput? {
+        guard let raw = phrase.musicXmlUrl?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !raw.isEmpty else {
+            return nil
+        }
+
+        async let xmlTask: String? = EarTrainingMusicXmlTextCache.fetchOrLoad(url: raw)
+        async let midiTask: Data? = {
+            guard let midiRaw = phrase.midiUrl?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !midiRaw.isEmpty else {
+                return nil
+            }
+            return await EarTrainingMidiDataCache.fetchOrLoad(url: midiRaw)
+        }()
+
+        guard let baseText = await xmlTask else {
+            _ = await midiTask
+            return nil
+        }
+        let prepared = EarTrainingChordOsmdMusicXmlNormalizer.normalizeChordOsmdMusicXmlWithMeta(baseText).xml
+        let attacks = EarTrainingChordOsmdMusicXmlNormalizer.collectChordOsmdMusicXmlAttacks(prepared)
+        let midiData = await midiTask
+        return TargetCountInput(
+            phrase: phrase,
+            preparedXml: prepared,
+            attacks: attacks,
+            midiData: midiData
+        )
     }
 }

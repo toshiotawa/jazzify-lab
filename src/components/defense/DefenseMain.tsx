@@ -100,7 +100,10 @@ const DefenseMain: React.FC = () => {
         return;
       }
       try {
-        const detail = await fetchDefenseStageDetail(stageId);
+        const [detail, clearSummary] = await Promise.all([
+          fetchDefenseStageDetail(stageId),
+          fetchDefenseStageClearSummary(stageId),
+        ]);
         if (cancelled) return;
         if (!detail || detail.phrases.length === 0) {
           setError(isEnglishCopy ? 'Defense stage could not be loaded.' : 'ディフェンスステージを読み込めませんでした。');
@@ -115,8 +118,6 @@ const DefenseMain: React.FC = () => {
           attackTrigger: detail.attackTrigger,
           phrases: detail.phrases,
         });
-        const clearSummary = await fetchDefenseStageClearSummary(stageId);
-        if (cancelled) return;
         setLoaded({ stage: detail, difficulty, clearSummary });
       } catch {
         if (!cancelled) {

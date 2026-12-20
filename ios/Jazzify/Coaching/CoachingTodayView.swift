@@ -55,6 +55,9 @@ struct CoachingTodayView: View {
 
     @State private var celebrationItem: CoachingStepCelebrationItem?
     @State private var pendingGameCelebration: CoachingStepCompletedNotificationPayload?
+    @State private var prefetchTask: Task<Void, Never>?
+    @State private var reviewPrefetchTask: Task<Void, Never>?
+    @State private var audioPrewarmTask: Task<Void, Never>?
 
     private let reviewAnchorId = "coaching_review_section_anchor"
 
@@ -1277,6 +1280,7 @@ struct CoachingTodayView: View {
             return
         }
         tasks = (try? await SupabaseService.shared.fetchCoachingDayTasks(dayId: dayId, userId: userId)) ?? []
+        prefetchTodayTasksResources(tasks)
     }
 
     @MainActor
@@ -1286,10 +1290,184 @@ struct CoachingTodayView: View {
         defer { reviewLoading = false }
         do {
             reviewState = try await SupabaseService.shared.getOrInitCoachingReviewState(cycleId: cycleId)
+            if let item = reviewState?.currentItem,
+               let userId = appState.profile?.id {
+                let virtualTask = CoachingTaskLaunch.virtualTaskRow(from: item, cycleId: cycleId, userId: userId)
+                reviewPrefetchTask?.cancel()
+                reviewPrefetchTask = Task {
+                    await prefetchCoachingTasks([virtualTask])
+                }
+            }
         } catch {
             reviewState = nil
             reviewError = locale == .ja ? "復習課題の読み込みに失敗しました。" : "Could not load review challenge."
         }
+    }
+
+    private func prefetchTodayTasksResources(_ loadedTasks: [CoachingDayTaskRow]) {
+        if audioPrewarmTask == nil {
+            audioPrewarmTask = Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                guard !Task.isCancelled else { return }
+                SurvivalGameAudio.shared.prewarmIfNeeded()
+                NoteInputManager.shared.prewarmVoiceKernelIfNeeded()
+            }
+        }
+        prefetchTask?.cancel()
+        prefetchTask = Task {
+            await prefetchCoachingTasks(loadedTasks)
+        }
+    }
+
+    private func prefetchCoachingTasks(_ taskRows: [CoachingDayTaskRow]) async {
+        guard !taskRows.isEmpty, !Task.isCancelled else { return }
+
+        let earStageIds = Array(Set(taskRows.compactMap { task -> UUID? in
+            guard task.taskType == "ear_training" else { return nil }
+            return CoachingTaskLaunch.stageUUID(task: task)
+        }))
+        var hasKnownBattleOsmd = false
+        var hasKnownPrecision = false
+        for task in taskRows where task.taskType == "ear_training" {
+            let mode = (task.earTrainingMode
+                ?? task.launchConfig["earTrainingMode"]?.stringValue
+                ?? task.launchConfig["mode"]?.stringValue
+                ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            if mode == EarTrainingMode.chordOSMD.rawValue {
+                hasKnownBattleOsmd = true
+            } else if mode == EarTrainingMode.chordPrecision.rawValue {
+                hasKnownPrecision = true
+            }
+        }
+        let defenseStageIds = Array(Set(taskRows.compactMap { task -> UUID? in
+            guard task.taskType == "defense" else { return nil }
+            return CoachingTaskLaunch.stageUUID(task: task)
+        }))
+        let hasSurvivalTask = taskRows.contains { $0.taskType == "survival" }
+        let survivalStageTargets: [(category: SurvivalMapCategory, stageNumber: Int)] = taskRows.compactMap { task in
+            guard task.taskType == "survival",
+                  !CoachingTaskLaunch.isSurvivalTutorial(task),
+                  let stageNumber = task.launchConfig["stageNumber"]?.intValue
+            else {
+                return nil
+            }
+            let category = SurvivalMapCategory.resolveLessonMapCategory(task.launchConfig["mapCategory"]?.stringValue)
+            return (category: category, stageNumber: stageNumber)
+        }
+
+        let prewarmBattleOsmd = hasKnownBattleOsmd
+        let prewarmPrecision = hasKnownPrecision
+        if prewarmBattleOsmd || prewarmPrecision || hasSurvivalTask {
+            await MainActor.run {
+                if prewarmBattleOsmd {
+                    EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: .battleDefault)
+                }
+                if prewarmPrecision {
+                    EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: .precision)
+                }
+                if hasSurvivalTask {
+                    SurvivalAssetPreloader.preloadIfNeeded()
+                }
+            }
+        }
+
+        async let earPrefetch: Void = prefetchCoachingEarTrainingStages(
+            stageIds: earStageIds,
+            knownBattleOsmdAlreadyPrewarmed: prewarmBattleOsmd,
+            knownPrecisionAlreadyPrewarmed: prewarmPrecision
+        )
+        async let defensePrefetch: Void = prefetchCoachingDefenseStages(stageIds: defenseStageIds)
+        async let survivalPrefetch: Void = prefetchCoachingSurvivalCatalogs(targets: survivalStageTargets)
+        _ = await (earPrefetch, defensePrefetch, survivalPrefetch)
+    }
+
+    private func prefetchCoachingSurvivalCatalogs(targets: [(category: SurvivalMapCategory, stageNumber: Int)]) async {
+        guard !targets.isEmpty, !Task.isCancelled else { return }
+        for target in targets {
+            guard !Task.isCancelled else { return }
+            await AssignmentStageLoader.ensureSurvivalCatalogLoadedIfNeeded(
+                category: target.category,
+                stageNumber: target.stageNumber
+            )
+        }
+    }
+
+    private func prefetchCoachingEarTrainingStages(
+        stageIds: [UUID],
+        knownBattleOsmdAlreadyPrewarmed: Bool,
+        knownPrecisionAlreadyPrewarmed: Bool
+    ) async {
+        guard !stageIds.isEmpty, !Task.isCancelled else { return }
+        await EarTrainingStageDetailCache.shared.preload(stageIds: stageIds)
+        var musicXmlUrls: [String] = []
+        var midiUrls: [String] = []
+        var foundBattleOsmd = knownBattleOsmdAlreadyPrewarmed
+        var foundPrecision = knownPrecisionAlreadyPrewarmed
+        for stageId in stageIds {
+            guard !Task.isCancelled else { return }
+            guard let detail = try? await EarTrainingStageDetailCache.shared.stageDetail(for: stageId) else {
+                continue
+            }
+            switch detail.resolvedMode {
+            case .chordOSMD:
+                if !foundBattleOsmd {
+                    foundBattleOsmd = true
+                    await MainActor.run {
+                        EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: .battleDefault)
+                    }
+                }
+                musicXmlUrls.append(contentsOf: detail.phrases?.compactMap(\.musicXmlUrl) ?? [])
+                midiUrls.append(contentsOf: detail.phrases?.compactMap(\.midiUrl) ?? [])
+            case .chordPrecision:
+                if !foundPrecision {
+                    foundPrecision = true
+                    await MainActor.run {
+                        EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: .precision)
+                    }
+                }
+                musicXmlUrls.append(contentsOf: detail.phrases?.compactMap(\.musicXmlUrl) ?? [])
+                midiUrls.append(contentsOf: detail.phrases?.compactMap(\.midiUrl) ?? [])
+            default:
+                break
+            }
+        }
+        guard !Task.isCancelled, (!musicXmlUrls.isEmpty || !midiUrls.isEmpty) else { return }
+        let xmlUrlsToPrefetch = musicXmlUrls
+        let midiUrlsToPrefetch = midiUrls
+        async let xmlPrefetch: Void = EarTrainingMusicXmlTextCache.prefetch(urls: xmlUrlsToPrefetch)
+        async let midiPrefetch: Void = EarTrainingMidiDataCache.prefetch(urls: midiUrlsToPrefetch)
+        _ = await (xmlPrefetch, midiPrefetch)
+    }
+
+    private func prefetchCoachingDefenseStages(stageIds: [UUID]) async {
+        guard !stageIds.isEmpty, !Task.isCancelled else { return }
+        async let difficultyPreload: Void = SupabaseService.shared.preloadDefenseDifficultyTable()
+        let maxConcurrency = 3
+        await withTaskGroup(of: Void.self) { group in
+            var iterator = stageIds.makeIterator()
+            for _ in 0..<min(maxConcurrency, stageIds.count) {
+                if let stageId = iterator.next() {
+                    group.addTask {
+                        guard !Task.isCancelled else { return }
+                        await AssignmentStageLoader.preloadDefenseStageAndAudio(
+                            stageId: stageId.uuidString.lowercased()
+                        )
+                    }
+                }
+            }
+            while await group.next() != nil {
+                if Task.isCancelled { break }
+                if let stageId = iterator.next() {
+                    group.addTask {
+                        guard !Task.isCancelled else { return }
+                        await AssignmentStageLoader.preloadDefenseStageAndAudio(
+                            stageId: stageId.uuidString.lowercased()
+                        )
+                    }
+                }
+            }
+        }
+        _ = await difficultyPreload
     }
 }
 
