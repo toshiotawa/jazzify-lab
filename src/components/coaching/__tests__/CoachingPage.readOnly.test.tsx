@@ -228,11 +228,88 @@ test('expired with stale rank sees paused banner, resume CTA, history badges, wi
   expect(io.onboarding).not.toHaveBeenCalled();
 });
 
-test('admin-only catalog stays closed', async () => {
-  io.audience = 'admins_only';
+test('expired subscriber can open a free preview lesson and read its content', async () => {
+  io.rank = 'free';
+  io.state = 'expired';
+  io.load.mockResolvedValue({
+    ...view,
+    archive: true,
+    examples: [],
+    courses: [
+      {
+        id: 'one',
+        title: 'ブルース',
+        lessons: [
+          {
+            id: 'slide-free-1',
+            order_index: 1,
+            title: '代表無料サンプル',
+            free_preview: true,
+            unlocked: false,
+            cleared: false,
+          },
+        ],
+      },
+    ],
+  });
+  io.messages.mockResolvedValue([]);
   openHub();
-  await screen.findByText(/契約中の会員向け/);
+
+  expect(await screen.findByText('コーチングは現在お休み中です')).toBeVisible();
+  fireEvent.click(screen.getByText('スライド'));
+  fireEvent.click(screen.getByText(/ブルース/));
+  const freePreviewBtn = screen.getByRole('button', { name: /代表無料サンプル/ });
+  expect(freePreviewBtn).toHaveTextContent('無料公開');
+  fireEvent.click(freePreviewBtn);
+
+  expect(await screen.findByText('ガイドトーンは3度と7度です。')).toBeVisible();
+  expect(io.loadPreview).toHaveBeenCalledWith('slide-free-1');
+  expect(screen.getByText('コーチング契約で課題に挑戦できます')).toBeVisible();
+  expect(
+    screen.getAllByRole('button', { name: 'コーチングを再開する' }).length,
+  ).toBeGreaterThanOrEqual(2);
+});
+
+test('admins_only catalog still allows subscriber entry, preview entry, and expired empty archive', async () => {
+  io.audience = 'admins_only';
+  io.state = 'active';
+  const subscriberRender = openHub();
+  expect(await screen.findByText('契約中のプラン')).toBeVisible();
+  expect(io.onboarding).toHaveBeenCalledOnce();
   expect(io.load).not.toHaveBeenCalled();
+  expect(screen.queryByRole('button', { name: 'スライド' })).toBeNull();
+  subscriberRender.unmount();
+
+  vi.clearAllMocks();
+  io.rank = 'free';
+  io.state = 'none';
+  io.audience = 'admins_only';
+  io.load.mockResolvedValue({ ...view, courses: [] });
+  const previewRender = openHub();
+  expect(await screen.findByText(/コーチング体験版/)).toBeVisible();
+  expect(io.load).toHaveBeenCalledOnce();
+  expect(screen.queryByRole('button', { name: 'スライド' })).toBeNull();
+  previewRender.unmount();
+
+  vi.clearAllMocks();
+  io.rank = 'free';
+  io.state = 'expired';
+  io.audience = 'admins_only';
+  io.load.mockResolvedValue({ ...view, archive: true, courses: [], examples: [] });
+  const expiredRender = openHub();
+  expect(await screen.findByText('コーチングは現在お休み中です')).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'スライド' })).toBeNull();
+  expiredRender.unmount();
+
+  vi.clearAllMocks();
+  io.rank = 'free';
+  io.state = 'expired';
+  io.audience = 'subscribers';
+  io.load.mockResolvedValue({ ...view, archive: true, courses: [], examples: [] });
+  openHub();
+  expect(await screen.findByText('コーチングは現在お休み中です')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'スライド' }));
+  expect(await screen.findByText('公開中のコースはありません。')).toBeVisible();
 });
 
 test('failed lookup never substitutes a sample', async () => {

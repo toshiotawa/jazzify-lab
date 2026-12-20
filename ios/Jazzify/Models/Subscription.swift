@@ -157,17 +157,17 @@ struct BillingStatusResponse: Codable, Equatable, Sendable {
     var canShowIAP: Bool {
         if provider.isWebProvider {
             switch entitlementState {
-            case .active, .paymentIssueWithAccess, .cancelledButActiveUntilEnd:
+            case .active, .paymentIssueWithAccess, .paymentIssueNoAccess, .cancelledButActiveUntilEnd:
                 return false
-            case .expired, .paymentIssueNoAccess:
+            case .expired:
                 break
             }
         }
         if let coaching = coachingSubscription, coaching.provider.isWebProvider {
             switch coaching.entitlementState {
-            case .active, .paymentIssueWithAccess, .cancelledButActiveUntilEnd:
+            case .active, .paymentIssueWithAccess, .paymentIssueNoAccess, .cancelledButActiveUntilEnd:
                 return false
-            case .expired, .paymentIssueNoAccess:
+            case .expired:
                 break
             }
         }
@@ -186,13 +186,22 @@ struct BillingStatusResponse: Codable, Equatable, Sendable {
         if provider.isWebProvider && entitlementState == .paymentIssueWithAccess {
             return .webWithAccess
         }
+        if provider == .apple && entitlementState == .paymentIssueWithAccess {
+            return .appleWithAccess
+        }
         if provider == .apple && entitlementState == .paymentIssueNoAccess {
             return .appleNoAccess
         }
-        if let coaching = coachingSubscription,
-           coaching.provider.isWebProvider,
-           coaching.entitlementState == .paymentIssueWithAccess {
-            return .webWithAccess
+        if let coaching = coachingSubscription {
+            if coaching.provider.isWebProvider && coaching.entitlementState == .paymentIssueWithAccess {
+                return .webWithAccess
+            }
+            if coaching.provider == .apple && coaching.entitlementState == .paymentIssueWithAccess {
+                return .appleWithAccess
+            }
+            if coaching.provider == .apple && coaching.entitlementState == .paymentIssueNoAccess {
+                return .appleNoAccess
+            }
         }
         return nil
     }

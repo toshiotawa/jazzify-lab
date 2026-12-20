@@ -181,9 +181,54 @@ export const handler = async (event: NetlifyEvent, _context: NetlifyContext) => 
       return { statusCode: 400, headers: responseHeaders, body: JSON.stringify({ error: 'Email is required for checkout. Please set your email in account settings.' }) };
     }
 
-    // 加入済みユーザーには新規チェックアウトを作らせない（二重課金防止）。
+    // 加入済み・再請求中のユーザーには新規チェックアウトを作らせない（二重課金防止）。
     // 課金管理はアカウント画面の自前導線（プラン変更・解約・請求履歴）で行う。
-    const hasSubscription = profile.rank && profile.rank !== 'free';
+    const [
+      { data: subscriptionRow, error: subscriptionError },
+      { data: coachingRow, error: coachingError },
+    ] = await Promise.all([
+      supabase
+        .from('subscriptions')
+        .select('provider, entitlement_state, status')
+        .eq('user_id', userId)
+        .maybeSingle(),
+      supabase
+        .from('coaching_subscriptions')
+        .select('provider, entitlement_state, status')
+        .eq('user_id', userId)
+        .in('entitlement_state', [
+          'active',
+          'payment_issue_with_access',
+          'payment_issue_no_access',
+          'cancelled_but_active_until_end',
+        ])
+        .limit(1)
+        .maybeSingle(),
+    ]);
+
+    if (subscriptionError || coachingError) {
+      return {
+        statusCode: 500,
+        headers: responseHeaders,
+        body: JSON.stringify({ error: 'Failed to verify existing subscription' }),
+      };
+    }
+
+    const blockingEntitlementStates = new Set([
+      'active',
+      'payment_issue_with_access',
+      'payment_issue_no_access',
+      'cancelled_but_active_until_end',
+    ]);
+    const blockingStatuses = new Set(['trial', 'active', 'grace', 'billing_retry', 'past_due']);
+    const hasBlockingSubscription =
+      subscriptionRow != null &&
+      subscriptionRow.entitlement_state !== 'expired' &&
+      (blockingEntitlementStates.has(String(subscriptionRow.entitlement_state ?? '')) ||
+        blockingStatuses.has(String(subscriptionRow.status ?? '')));
+
+    const hasSubscription =
+      (profile.rank && profile.rank !== 'free') || hasBlockingSubscription || coachingRow != null;
     if (hasSubscription) {
       return {
         statusCode: 409,

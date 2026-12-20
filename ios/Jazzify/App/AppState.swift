@@ -19,6 +19,8 @@ final class AppState: ObservableObject {
     /// アップデート案内の取得が終わるまで Top の再開シートなどを抑止する
     @Published private(set) var isAppUpdateCheckComplete = false
     @Published private(set) var lastBillingCheckedAt: Date?
+    @Published private(set) var isRefreshingBillingStatus = false
+    @Published private(set) var billingStatusLoadFailed = false
 
     private var periodEndTimer: Task<Void, Never>?
 
@@ -57,6 +59,7 @@ final class AppState: ObservableObject {
                 self.profile = nil
                 self.billingStatus = nil
                 self.lastBillingCheckedAt = nil
+                self.billingStatusLoadFailed = false
                 self.profileSetupError = nil
                 self.authState = .profileSetupRequired(userId, email)
             }
@@ -65,6 +68,7 @@ final class AppState: ObservableObject {
             self.profile = nil
             self.billingStatus = nil
             self.lastBillingCheckedAt = nil
+            self.billingStatusLoadFailed = false
             self.profileSetupError = nil
             UserDefaults.standard.removeObject(forKey: "preferred_locale")
             self.locale = Config.appLocale
@@ -214,14 +218,17 @@ final class AppState: ObservableObject {
     }
 
     func refreshBillingStatus() async {
+        isRefreshingBillingStatus = true
+        defer { isRefreshingBillingStatus = false }
         do {
             let response = try await billing.fetchBillingStatus()
             self.billingStatus = response
+            self.billingStatusLoadFailed = false
             self.lastBillingCheckedAt = Date()
             schedulePeriodEndRefresh(response)
             await refreshProfileIfBillingShowsPaidButRankStillFree(response)
         } catch {
-            self.lastBillingCheckedAt = Date()
+            self.billingStatusLoadFailed = true
         }
     }
 
@@ -293,6 +300,7 @@ final class AppState: ObservableObject {
         self.profile = nil
         self.billingStatus = nil
         self.lastBillingCheckedAt = nil
+        self.billingStatusLoadFailed = false
         self.profileSetupError = nil
         UserDefaults.standard.removeObject(forKey: "preferred_locale")
         self.locale = Config.appLocale
@@ -500,31 +508,41 @@ final class AppState: ObservableObject {
     }
 
     var isCoachingSubscribed: Bool {
-        if store.hasActiveCoachingIAP {
-            return true
-        }
-        if let coaching = billingStatus?.coachingSubscription {
-            if let endsAt = coaching.currentPeriodEndsAt,
-               endsAt <= Date(),
-               coaching.entitlementState == .cancelledButActiveUntilEnd {
-                return false
+        let now = Date()
+        if let billing = billingStatus {
+            if let coaching = billing.coachingSubscription {
+                if let cancelAt = coaching.pendingCancelEffectiveAt, cancelAt <= now {
+                    return false
+                }
+                if let endsAt = coaching.currentPeriodEndsAt,
+                   endsAt <= now,
+                   coaching.entitlementState == .cancelledButActiveUntilEnd {
+                    return false
+                }
+                switch coaching.entitlementState {
+                case .active, .paymentIssueWithAccess, .cancelledButActiveUntilEnd:
+                    return true
+                case .paymentIssueNoAccess, .expired:
+                    return false
+                }
             }
-            switch coaching.entitlementState {
-            case .active, .paymentIssueWithAccess, .cancelledButActiveUntilEnd:
+            if store.hasActiveCoachingIAP, store.lastServerSyncedCoachingTransactionID != nil {
                 return true
-            case .paymentIssueNoAccess, .expired:
-                return false
             }
+            return profile?.rank == .coaching
+        }
+        if store.hasActiveCoachingIAP, store.lastServerSyncedCoachingTransactionID != nil {
+            return true
         }
         return profile?.rank == .coaching
     }
 
     var canShowIAP: Bool {
-        billingStatus?.canShowIAP ?? true
+        billingStatus?.canShowIAP ?? false
     }
 
     var canDeleteAccount: Bool {
-        billingStatus?.canDeleteAccount ?? true
+        billingStatus?.canDeleteAccount ?? false
     }
 
     // MARK: - Plan display（機能ゲートは `isPremium` のみのため、ラベルも同一ソースに揃える）

@@ -112,6 +112,21 @@ const ACTIVE_ENTITLEMENT_STATES = new Set([
   'cancelled_but_active_until_end',
 ]);
 
+const BLOCKING_ENTITLEMENT_STATES = new Set([
+  'active',
+  'payment_issue_with_access',
+  'payment_issue_no_access',
+  'cancelled_but_active_until_end',
+]);
+
+const BLOCKING_SUBSCRIPTION_STATUSES = new Set([
+  'trial',
+  'active',
+  'grace',
+  'billing_retry',
+  'past_due',
+]);
+
 export interface StripeSubscriptionRow {
   provider: string;
   provider_subscription_id: string | null;
@@ -565,6 +580,17 @@ const normalizeInterval = (interval: string | null | undefined): 'month' | 'year
 
 export const isActiveEntitlementState = (entitlementState: string | null | undefined): boolean =>
   entitlementState != null && ACTIVE_ENTITLEMENT_STATES.has(entitlementState);
+
+export const isBlockingEntitlementState = (
+  entitlementState: string | null | undefined,
+  status?: string | null | undefined,
+): boolean => {
+  if (entitlementState === 'expired') return false;
+  if (entitlementState != null && BLOCKING_ENTITLEMENT_STATES.has(entitlementState)) {
+    return true;
+  }
+  return status != null && BLOCKING_SUBSCRIPTION_STATUSES.has(status);
+};
 
 const JAPAN_COUNTRY_CODES = new Set(['JP', 'JPN', 'JAPAN']);
 
@@ -1061,7 +1087,7 @@ export const syncUserBillingRegion = async (
     .eq('user_id', userId)
     .maybeSingle();
 
-  if (subscriptionRow && isActiveEntitlementState(subscriptionRow.entitlement_state)) {
+  if (subscriptionRow && isBlockingEntitlementState(subscriptionRow.entitlement_state)) {
     return {
       ok: false,
       statusCode: 409,
@@ -1367,10 +1393,10 @@ const shouldSkipPremiumMirrorForExistingProvider = (
     return (
       existing.provider_subscription_id !== null &&
       existing.provider_subscription_id !== subscriptionId &&
-      isActiveEntitlementState(existing.entitlement_state)
+      isBlockingEntitlementState(existing.entitlement_state)
     );
   }
-  return existing.provider !== 'none' && isActiveEntitlementState(existing.entitlement_state);
+  return existing.provider !== 'none' && isBlockingEntitlementState(existing.entitlement_state);
 };
 
 export type PendingPlanResolution = {
@@ -2327,7 +2353,7 @@ export const userHasCurrentCoaching = async (
   supabase: SupabaseClient,
   userId: string,
 ): Promise<boolean> => {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('coaching_subscriptions')
     .select('id')
     .eq('user_id', userId)
@@ -2339,5 +2365,8 @@ export const userHasCurrentCoaching = async (
     ])
     .limit(1)
     .maybeSingle();
+  if (error) {
+    throw new Error(`Failed to verify existing coaching subscription: ${error.message}`);
+  }
   return data != null;
 };

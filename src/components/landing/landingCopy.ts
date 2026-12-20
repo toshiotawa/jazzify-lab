@@ -608,7 +608,7 @@ const COPY_JA: LandingCopy = {
     trial: {
       heading: '7日間無料トライアル',
       body: [
-        'Web版では「プレミアム＋コーチング（月額¥9,960）」を初めてお申し込みいただいた際に、7日間の無料トライアルが始まります。プレミアム単体プランにはトライアルは付きません。',
+        'Web版では、Free会員の方が「プレミアム＋コーチング（月額¥9,960）」を初めて同時にお申し込みいただいた際に限り、7日間の無料トライアルが始まります。プレミアム単体プラン、既存プレミアム会員からの追加申込、過去に無料体験を利用済みの場合は対象外です。',
         '無料登録だけではトライアルは開始されません。トライアル開始時には支払い方法の登録が必要で、期間中に解約すれば料金は発生しません。',
       ],
     },
@@ -637,9 +637,9 @@ const COPY_JA: LandingCopy = {
       price: '¥9,960',
       jpyAmount: 9960,
       priceSuffix: '/月（税込）',
-      badge: '初回7日間無料',
+      badge: 'Free初回同時申込・7日間無料',
       highlights: [
-        { text: '初回7日間無料トライアル付き', jpyAmount: null },
+        { text: 'Free会員からの初回同時申込限定で7日間無料トライアル付き', jpyAmount: null },
         { text: '内訳：Premium ¥3,980 + コーチング ¥5,980', jpyAmount: null },
       ],
       features: [
@@ -648,10 +648,10 @@ const COPY_JA: LandingCopy = {
         '専用スライド教材',
         'コーチとの進捗共有・メッセージ',
       ],
-      cta: '7日間無料で始める',
+      cta: '初回7日間無料で始める',
     },
     notes: [
-      '既存Premium会員の方は、個別コーチング（月額5,980円・税込）を別契約として追加できます。',
+      '既存Premium会員の方は、個別コーチング（月額5,980円・税込）を別契約として追加できます（7日間無料の対象外）。',
       'いつでも解約できます（コーチングのみの解約も可能）。解約後も、支払済み期間の終了までは利用できます。',
       'WebとiOSで同じアカウントを使えますが、課金はどちらか一方のみです（Webで購読中はiOSの課金画面は表示されず、その逆も同様）。',
     ],
@@ -1023,7 +1023,7 @@ const COPY_EN: LandingCopy = {
     trial: {
       heading: '7-day free trial',
       body: [
-        'On the Web, the 7-day free trial starts when you subscribe to Premium + Coaching ($63.99/month) for the first time. Standalone Premium plans on Web do not include a free trial.',
+        'On the Web, the 7-day free trial applies only when a Free member subscribes to Premium + Coaching ($63.99/month) for the first time as a bundle. Standalone Premium plans, add-on upgrades from existing Premium memberships, and accounts that have already used a trial are excluded.',
         'It does not start at free signup. A payment method is required when the trial begins, and you will not be charged if you cancel during the trial.',
       ],
     },
@@ -1052,9 +1052,9 @@ const COPY_EN: LandingCopy = {
       price: '$63.99',
       jpyAmount: null,
       priceSuffix: '/month',
-      badge: '7-day free trial',
+      badge: '7-day trial · New from Free',
       highlights: [
-        { text: 'Includes a 7-day free trial', jpyAmount: null },
+        { text: '7-day free trial for first-time bundle signups from Free', jpyAmount: null },
         { text: 'Premium $24.99 + Coaching $39', jpyAmount: null },
       ],
       features: [
@@ -1066,7 +1066,7 @@ const COPY_EN: LandingCopy = {
       cta: 'Start 7-day free trial',
     },
     notes: [
-      'Existing paid Premium members can also add Personal Coaching ($39/month) as a separate monthly subscription.',
+      'Existing paid Premium members can also add Personal Coaching ($39/month) as a separate monthly subscription (no 7-day free trial).',
       'Cancel anytime (you can cancel coaching alone or both). After cancellation, you keep access until the end of the period you have paid for.',
       'You can use the same account on Web and iOS, but billing is exclusive to one platform (if you subscribe on Web, iOS billing is unavailable, and vice versa).',
       'Prices are charged in US dollars (USD).',

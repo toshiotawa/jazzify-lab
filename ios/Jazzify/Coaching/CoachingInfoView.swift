@@ -74,26 +74,83 @@ struct CoachingInfoView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color.green.opacity(0.14))
                     .clipShape(RoundedRectangle(cornerRadius: 12))
-                } else if appState.canShowIAP {
-                    Button {
-                        showSubscription = true
-                    } label: {
-                        HStack(spacing: 8) {
-                            Text(
-                                isArchive
-                                    ? t("コーチングを再開する", "Resume coaching")
-                                    : t("プレミアム＋コーチングを始める", "Start Premium + Coaching")
-                            )
-                            .font(.headline)
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.subheadline.bold())
+                } else if appState.billingStatus == nil {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(alignment: .top, spacing: 8) {
+                            if appState.billingStatusLoadFailed {
+                                Image(systemName: "exclamationmark.triangle.fill")
+                                    .foregroundStyle(.orange)
+                                Text(
+                                    t(
+                                        "契約状態を確認できませんでした。二重課金を防ぐため購入手続きを一時停止しています。",
+                                        "Could not verify your subscription status. Purchases are paused to prevent duplicate billing."
+                                    )
+                                )
+                                .font(.footnote)
+                                .foregroundStyle(.white.opacity(0.88))
+                            } else {
+                                ProgressView()
+                                    .tint(.white)
+                                Text(t("契約状態を確認中…", "Checking subscription status…"))
+                                    .font(.footnote)
+                                    .foregroundStyle(.white.opacity(0.88))
+                            }
                         }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
+                        if appState.billingStatusLoadFailed {
+                            Button {
+                                Task { await appState.refreshBillingStatus() }
+                            } label: {
+                                Text(t("契約状態を再読み込み", "Retry Status Check"))
+                                    .font(.footnote.bold())
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 6)
+                            }
+                            .buttonStyle(.bordered)
+                            .tint(.orange)
+                        }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(Color(hex: "047857"))
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.white.opacity(0.06))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                } else if appState.canShowIAP {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Button {
+                            showSubscription = true
+                        } label: {
+                            HStack(spacing: 8) {
+                                Text(
+                                    isArchive
+                                        ? t("コーチングを再開する", "Resume coaching")
+                                        : appState.isPremium
+                                            ? t("プレミアム＋コーチングへ変更する", "Upgrade to Premium + Coaching")
+                                            : t("プレミアム＋コーチングを始める", "Start Premium + Coaching")
+                                )
+                                .font(.headline)
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.subheadline.bold())
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 6)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(Color(hex: "047857"))
+
+                        Text(
+                            appState.isPremium
+                                ? t(
+                                    "※7日間無料トライアルは初回お申し込み限定のため、既存プレミアムからの変更時は対象外です。",
+                                    "Note: The 7-day free trial is for first-time subscribers only and does not apply when upgrading from Premium."
+                                )
+                                : t(
+                                    "※7日間無料トライアルは「プレミアム＋コーチング」初回お申し込み限定です（同一サブスクリプショングループで過去にご利用済みの場合は対象外）。",
+                                    "Note: The 7-day free trial is for first-time Premium + Coaching subscribers only (not eligible if previously used in the same subscription group)."
+                                )
+                        )
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    }
                 } else {
                     HStack(alignment: .top, spacing: 8) {
                         Image(systemName: "info.circle.fill")
@@ -142,6 +199,11 @@ struct CoachingInfoView: View {
         .onChange(of: showSubscription) { isPresented in
             if !isPresented && appState.isCoachingSubscribed {
                 onCoachingPurchased?()
+            }
+        }
+        .task {
+            if appState.billingStatus == nil || appState.billingStatusLoadFailed {
+                await appState.refreshBillingStatus()
             }
         }
         .preferredColorScheme(.dark)

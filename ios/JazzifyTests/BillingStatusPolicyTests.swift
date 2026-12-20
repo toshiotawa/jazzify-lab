@@ -70,7 +70,7 @@ final class BillingStatusPolicyTests: XCTestCase {
         XCTAssertFalse(graceStripe.canShowIAP)
         XCTAssertFalse(cancelledUntilEndStripe.canShowIAP)
         XCTAssertTrue(expiredStripe.canShowIAP)
-        XCTAssertTrue(stoppedStripe.canShowIAP)
+        XCTAssertFalse(stoppedStripe.canShowIAP)
         XCTAssertFalse(activeLemon.canShowIAP)
         XCTAssertTrue(activeApple.canShowIAP)
         XCTAssertTrue(freeNone.canShowIAP)
@@ -123,6 +123,7 @@ final class BillingStatusPolicyTests: XCTestCase {
     func testPaymentIssueBannerKindCoversStripeLemonCoachingAndApple() {
         let stripeIssue = makeBillingStatus(provider: .stripe, entitlementState: .paymentIssueWithAccess)
         let lemonIssue = makeBillingStatus(provider: .lemon, entitlementState: .paymentIssueWithAccess)
+        let appleGraceIssue = makeBillingStatus(provider: .apple, entitlementState: .paymentIssueWithAccess)
         let appleIssue = makeBillingStatus(provider: .apple, entitlementState: .paymentIssueNoAccess)
         let coachingIssue = makeBillingStatus(
             provider: .stripe,
@@ -139,6 +140,7 @@ final class BillingStatusPolicyTests: XCTestCase {
 
         XCTAssertEqual(stripeIssue.paymentIssueBannerKind, .webWithAccess)
         XCTAssertEqual(lemonIssue.paymentIssueBannerKind, .webWithAccess)
+        XCTAssertEqual(appleGraceIssue.paymentIssueBannerKind, .appleWithAccess)
         XCTAssertEqual(appleIssue.paymentIssueBannerKind, .appleNoAccess)
         XCTAssertEqual(coachingIssue.paymentIssueBannerKind, .webWithAccess)
         XCTAssertNil(healthy.paymentIssueBannerKind)

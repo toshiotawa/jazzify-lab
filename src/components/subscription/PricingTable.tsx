@@ -88,7 +88,9 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
     isEnglishCopy,
   });
 
-  const showAppleBillingNotice = hasNonExpiredBillingProvider(billingPayload, 'apple');
+  const isAppleManagedBilling = hasNonExpiredBillingProvider(billingPayload, 'apple');
+  const isApplePaymentRetry =
+    isAppleManagedBilling && billingPayload?.entitlement_state === 'payment_issue_no_access';
   const isIOS = isIOSWebView();
   const isTaxUnsupportedRegion = isWebCheckoutBlockedByTaxRegion(geoCountry, profile?.country);
   const effectiveBillingCountry = resolveEffectiveBillingCountry(geoCountry, profile?.country);
@@ -162,17 +164,27 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
     );
   }
 
-  if (showAppleBillingNotice) {
+  if (isAppleManagedBilling) {
     return (
       <div className="w-full h-full flex items-center justify-center p-8">
         <div className="text-center max-w-md space-y-3">
           <div className="text-orange-400 text-lg font-bold">
-            {isEnglishCopy ? 'Subscribed via iOS app' : 'iOS版アプリでサブスクリプション契約中'}
+            {isApplePaymentRetry
+              ? isEnglishCopy
+                ? 'App Store payment retry in progress'
+                : 'App Store でお支払い再試行中'
+              : isEnglishCopy
+                ? 'Subscribed via iOS app'
+                : 'iOS版アプリでサブスクリプション契約中'}
           </div>
           <p className="text-gray-300 text-sm leading-relaxed">
-            {isEnglishCopy
-              ? 'Your subscription is active through the iOS app. Please manage or upgrade to Premium + Coaching inside the iOS app, or via Settings → Apple ID → Subscriptions.'
-              : 'iOS版アプリでサブスクリプション契約中のため、上位プラン（プレミアム＋コーチング）への変更や管理は iOS アプリ内、または端末の 設定 → Apple ID → サブスクリプション から行ってください。'}
+            {isApplePaymentRetry
+              ? isEnglishCopy
+                ? 'Your App Store subscription is currently retrying payment, so Web checkout is unavailable. Please review or update your payment method in Settings → Apple ID → Subscriptions.'
+                : 'iOS版アプリ（App Store）でのお支払い再試行中のため、Web からは新規契約できません。端末の 設定 → Apple ID → サブスクリプション からお支払い方法を確認・更新してください。'
+              : isEnglishCopy
+                ? 'Your subscription is active through the iOS app. Please manage or upgrade to Premium + Coaching inside the iOS app, or via Settings → Apple ID → Subscriptions.'
+                : 'iOS版アプリでサブスクリプション契約中のため、上位プラン（プレミアム＋コーチング）への変更や管理は iOS アプリ内、または端末の 設定 → Apple ID → サブスクリプション から行ってください。'}
           </p>
         </div>
       </div>
@@ -214,14 +226,14 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
     billingCurrency === 'USD'
       ? isEnglishCopy
         ? useStripeCheckout
-          ? `Premium is ${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}/month and Premium + Coaching is ${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}/month via Stripe (USD). First-time Premium + Coaching signups include a 7-day free trial.`
+          ? `Premium is ${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}/month and Premium + Coaching is ${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}/month via Stripe (USD). The 7-day free trial is only for first-time Premium + Coaching bundle signups from a Free account (existing Premium members adding coaching and accounts that have used a trial are excluded).`
           : `Premium is ${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}/month via Lemon Squeezy (USD).`
         : useStripeCheckout
-          ? `プレミアムは月額${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}、プレミアム＋コーチングは月額${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}（Stripe・USD）。初回プレミアム＋コーチング申込時は7日間無料トライアル付きです。`
+          ? `プレミアムは月額${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}、プレミアム＋コーチングは月額${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}（Stripe・USD）。7日間無料トライアルは、Free会員からの「プレミアム＋コーチング」初回同時申込限定です（既存プレミアム会員の追加申込・過去に無料体験を利用済みの場合は対象外）。`
           : `プレミアムは月額${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}が Lemon Squeezy 経由で課金されます。`
       : isEnglishCopy
-        ? `Premium is ¥3,980/month (tax incl.) and Premium + Coaching is ¥9,960/month (tax incl.) via ${jpyProviderLabel}. First-time Premium + Coaching signups include a 7-day free trial.`
-        : `プレミアムは月額3,980円（税込）、プレミアム＋コーチングは月額9,960円（税込）が ${jpyProviderLabel} 経由で課金されます。初回プレミアム＋コーチング申込時は7日間無料トライアル付きです。`;
+        ? `Premium is ¥3,980/month (tax incl.) and Premium + Coaching is ¥9,960/month (tax incl.) via ${jpyProviderLabel}. The 7-day free trial is only for first-time Premium + Coaching bundle signups from a Free account (existing Premium members adding coaching and accounts that have used a trial are excluded).`
+        : `プレミアムは月額3,980円（税込）、プレミアム＋コーチングは月額9,960円（税込）が ${jpyProviderLabel} 経由で課金されます。7日間無料トライアルは、Free会員からの「プレミアム＋コーチング」初回同時申込限定です（既存プレミアム会員の追加申込・過去に無料体験を利用済みの場合は対象外）。`;
 
   const openPaywall = (selection: WebPaywallSelectedPlan): void => {
     if (!profile) {

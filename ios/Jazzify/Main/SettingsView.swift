@@ -3,6 +3,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject var appState: AppState
+    @ObservedObject private var store = StoreManager.shared
     @State private var showSubscription = false
     @State private var showManageSubscriptions = false
     @State private var subscriptionEntry: SubscriptionEntry = .accountModal
@@ -304,15 +305,17 @@ struct SettingsView: View {
     }
 
     private var isAppleSubscriptionActive: Bool {
-        if appState.billingStatus?.provider == .apple && (appState.isPremium || appState.isCoachingSubscribed) {
+        if let billing = appState.billingStatus,
+           billing.provider == .apple,
+           billing.entitlementState != .expired {
             return true
         }
-        return StoreManager.shared.currentSubscription != nil
+        return store.currentSubscription != nil
     }
 
     private var isYearlySubscription: Bool {
         appState.billingStatus?.planCode == "core_yearly"
-            || StoreManager.shared.currentSubscription?.productID == Config.iapYearlyProductID
+            || store.currentSubscription?.productID == Config.iapYearlyProductID
     }
 
     private var subscriptionSection: some View {

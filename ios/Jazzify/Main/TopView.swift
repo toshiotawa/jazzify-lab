@@ -634,11 +634,6 @@ struct TopView: View {
             coachingBanner = nil
             return
         }
-        let audience = (try? await SupabaseService.shared.fetchCoachingSlideCatalogAudience()) ?? "admins_only"
-        guard CoachingAccess.canShowCoachingMenu(isAdmin: profile.isAdmin, audience: audience) else {
-            coachingBanner = nil
-            return
-        }
         let currentLocale = locale
         let entitlement = await SupabaseService.shared.fetchCoachingEntitlement()
         let subscribed = !entitlement.failed && CoachingAccess.canAccessCoaching(
@@ -700,20 +695,16 @@ struct TopView: View {
         }()
 
         async let launchModalEnabledTask = SupabaseService.shared.fetchCoachingLaunchModalEnabled()
-        async let launchAudienceTask: String = {
-            (try? await SupabaseService.shared.fetchCoachingSlideCatalogAudience()) ?? "admins_only"
-        }()
 
         async let streakUpdatedTask = DefenseTrainingGuidanceResolver.loadTodayStreakUpdated(
             profile: appState.profile
         )
 
-        let (loadedStats, loadedBadges, loadedDefenseData, launchModalEnabled, launchAudience, loadedStreakUpdated) = await (
+        let (loadedStats, loadedBadges, loadedDefenseData, launchModalEnabled, loadedStreakUpdated) = await (
             statsTask,
             badgeTask,
             defenseDataTask,
             launchModalEnabledTask,
-            launchAudienceTask,
             streakUpdatedTask
         )
         userStats = loadedStats
@@ -748,10 +739,7 @@ struct TopView: View {
             }
         } else if CoachingAccess.shouldShowLaunchModal(
             enabled: launchModalEnabled,
-            canOpenCoaching: coachingBannerSubscribed && CoachingAccess.canShowCoachingMenu(
-                isAdmin: profile?.isAdmin == true,
-                audience: launchAudience
-            ),
+            canOpenCoaching: coachingBannerSubscribed,
             alreadyShown: CoachingLaunchModalPreferences.alreadyShown()
         ) {
             await MainActor.run {

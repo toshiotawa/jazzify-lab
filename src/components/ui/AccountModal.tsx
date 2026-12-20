@@ -59,7 +59,7 @@ import CancelSubscriptionConfirmModal from '@/components/ui/CancelSubscriptionCo
 
 import { getPlanIntervalLabel } from '@/utils/membershipDisplay';
 
-import { formatBillingAmountLabel } from '@/utils/premiumPricing';
+import { formatBillingAmountValue } from '@/utils/premiumPricing';
 
 import {
   applyOptimisticBillingAfterResume,
@@ -603,17 +603,30 @@ const AccountPage: React.FC = () => {
 
   const nextBillingLabel =
     nextBillingAmount != null
-      ? formatBillingAmountLabel(
+      ? formatBillingAmountValue(
+          nextBillingAmount,
           pendingPlanCode ?? billingPayload?.plan_code ?? 'unknown',
-
           localeCode,
-
           billingCurrency,
         )
       : null;
 
   const hasBundledCoaching =
     billingPayload?.coaching_subscription?.is_bundled_with_premium === true;
+
+  const coachingEntitlementState = billingPayload?.coaching_subscription?.entitlement_state;
+
+  const isCoachingEntitlementActive =
+    coachingEntitlementState === 'active' ||
+    coachingEntitlementState === 'payment_issue_with_access' ||
+    coachingEntitlementState === 'cancelled_but_active_until_end';
+
+  const displayPlanLabel =
+    hasBundledCoaching && isCoachingEntitlementActive && billingPayload?.plan_code !== 'core_yearly'
+      ? isEnglishCopy
+        ? 'Premium + Coaching (Monthly)'
+        : 'プレミアム＋コーチング（月額）'
+      : planLabel;
 
   const showChangeToMonthly = canChangePlan && billingPayload?.plan_code === 'core_yearly';
 
@@ -1325,7 +1338,7 @@ const AccountPage: React.FC = () => {
                   <div className="flex justify-between items-center">
                     <span>{isEnglishCopy ? 'Current Plan' : 'ご利用中のプラン'}</span>
 
-                    <span className="font-semibold text-primary-400">{planLabel}</span>
+                    <span className="font-semibold text-primary-400">{displayPlanLabel}</span>
                   </div>
 
                   {periodEndLabel && showBillingSchedule && !isCancelledGrace && (
@@ -1648,8 +1661,8 @@ const AccountPage: React.FC = () => {
                                         : 'iOS アプリ内（Apple ID サブスクリプション）で管理中です。'
                                       : coachingSub.is_bundled_with_premium
                                         ? isEnglishCopy
-                                          ? 'Premium + Coaching is billed monthly as one subscription.'
-                                          : 'プレミアム＋コーチングをまとめて月額請求中です。'
+                                          ? `Premium + Coaching is billed monthly as one subscription${nextBillingLabel ? ` (${nextBillingLabel})` : ''}.`
+                                          : `プレミアム＋コーチングを月額合計でまとめて請求中です${nextBillingLabel ? `（${nextBillingLabel}）` : ''}。`
                                         : isEnglishCopy
                                           ? 'Coaching upgrade is active alongside your Premium subscription.'
                                           : 'プレミアム契約にコーチングを追加して利用中です。'}
@@ -1671,18 +1684,40 @@ const AccountPage: React.FC = () => {
                                   coachingSub.current_period_ends_at)
                                 : coachingSub.current_period_ends_at;
                               const periodEndLabel = formatPeriodEnd(periodEnd);
-                              if (!periodEndLabel) return null;
+                              const coachingCurrency = coachingSub.billing_currency;
+                              const coachingNextAmount =
+                                coachingCurrency === 'USD'
+                                  ? coachingSub.next_billing_amount_usd
+                                  : coachingSub.next_billing_amount_jpy;
+                              const showCoachingNextAmount =
+                                !coachingSub.is_bundled_with_premium &&
+                                !coachingPendingCancel &&
+                                coachingSub.provider !== 'apple' &&
+                                coachingNextAmount != null;
+
+                              if (!periodEndLabel && !showCoachingNextAmount) return null;
 
                               return (
-                                <p className="text-xs text-gray-400">
-                                  {coachingPendingCancel
-                                    ? isEnglishCopy
-                                      ? `Coaching ends: ${periodEndLabel}`
-                                      : `コーチング終了日: ${periodEndLabel}`
-                                    : isEnglishCopy
-                                      ? `Next renewal: ${periodEndLabel}`
-                                      : `次回更新日: ${periodEndLabel}`}
-                                </p>
+                                <>
+                                  {periodEndLabel && (
+                                    <p className="text-xs text-gray-400">
+                                      {coachingPendingCancel
+                                        ? isEnglishCopy
+                                          ? `Coaching ends: ${periodEndLabel}`
+                                          : `コーチング終了日: ${periodEndLabel}`
+                                        : isEnglishCopy
+                                          ? `Next renewal: ${periodEndLabel}`
+                                          : `次回更新日: ${periodEndLabel}`}
+                                    </p>
+                                  )}
+                                  {showCoachingNextAmount && coachingNextAmount != null && (
+                                    <p className="text-xs text-gray-400">
+                                      {isEnglishCopy
+                                        ? `Next charge: ${formatBillingAmountValue(coachingNextAmount, 'core_monthly', localeCode, coachingCurrency)}`
+                                        : `次回請求額: ${formatBillingAmountValue(coachingNextAmount, 'core_monthly', localeCode, coachingCurrency)}`}
+                                    </p>
+                                  )}
+                                </>
                               );
                             })()}
 

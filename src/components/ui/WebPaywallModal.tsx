@@ -48,9 +48,14 @@ import {
   syncBillingRegion,
   type StripeCheckoutRegionBlockCode,
 } from '@/utils/stripeBillingClient';
+import {
+  fetchBillingStatusPayload,
+  getBillingFetchGeneration,
+  refreshBillingStatusPayload,
+  type BillingStatusPayload,
+} from '@/utils/billingStatusClient';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
-import { fetchCoachingSlideCatalogAudience } from '@/platform/supabaseCoachingHub';
-import { canShowCoachingMenu } from '@/utils/coachingAccess';
+import { hasNonExpiredBillingProvider } from '@/utils/membershipDisplay';
 import { fetchActiveBillingCampaigns } from '@/platform/supabaseBillingCampaigns';
 import {
   campaignDisplayTexts,
@@ -77,7 +82,7 @@ const PRICE_COPY = {
     priceBundleBreakdown: `プレミアム ${formatJpyAmount(PREMIUM_PRICING_JPY.monthly)} + コーチング ${formatJpyAmount(COACHING_PRICING_JPY.monthly)} / 月`,
     priceMonthly: `月額 ${formatJpyAmount(PREMIUM_PRICING_JPY.monthly)}（税込）`,
     footnote: '次の画面でプランを確認できます。いつでも解約できます。',
-    trialBadge: '同時申込で7日間無料',
+    trialBadge: 'Free会員からの初回同時申込限定・7日間無料',
     promoHint: 'クーポンコードをお持ちの方は次の決済画面で入力できます。',
     campaignAppliedHint: 'キャンペーン割引は決済画面で自動適用されます。',
     dismiss: 'あとで',
@@ -94,7 +99,7 @@ const PRICE_COPY = {
     priceBundleBreakdown: `Premium ${formatJpyAmount(PREMIUM_PRICING_JPY.monthly)} + Coaching ${formatJpyAmount(COACHING_PRICING_JPY.monthly)} / month`,
     priceMonthly: `Monthly ${formatJpyAmount(PREMIUM_PRICING_JPY.monthly)}`,
     footnote: 'Review your plan on the next screen. Cancel anytime.',
-    trialBadge: '7-day free trial with bundle',
+    trialBadge: '7-day free trial · First-time bundle signup from Free only',
     promoHint: 'Have a promo code? You can enter it on the next checkout screen.',
     campaignAppliedHint: 'Campaign discount is applied automatically at checkout.',
     dismiss: 'Later',
@@ -111,7 +116,7 @@ const PRICE_COPY = {
     priceBundleBreakdown: `Premium ${formatUsdAmount(PREMIUM_PRICING_USD.monthly)} + Coaching ${formatUsdAmount(COACHING_PRICING_USD.monthly)} / month`,
     priceMonthly: `Monthly ${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}`,
     footnote: 'Review your plan on the next screen. Cancel anytime.',
-    trialBadge: '7-day free trial with bundle',
+    trialBadge: '7-day free trial · First-time bundle signup from Free only',
     promoHint: 'Have a promo code? You can enter it on the next checkout screen.',
     campaignAppliedHint: 'Campaign discount is applied automatically at checkout.',
     dismiss: 'Later',
@@ -160,19 +165,35 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
   const [syncingRegion, setSyncingRegion] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<StripeCheckoutRegionBlockCode | undefined>(undefined);
-  const [coachingMenuVisible, setCoachingMenuVisible] = useState<boolean>(
-    () => profile?.isAdmin === true,
-  );
   const [campaigns, setCampaigns] = useState<ActiveBillingCampaign[]>([]);
+  const [localBillingPayload, setLocalBillingPayload] = useState<BillingStatusPayload | null>(null);
+  const [billingLoading, setBillingLoading] = useState(false);
+  const [billingError, setBillingError] = useState(false);
+  const [billingReloadNonce, setBillingReloadNonce] = useState(0);
+
+  const initialSelection: WebPaywallSelectedPlan =
+    defaultSelection === 'bundle_monthly' ? 'bundle_monthly' : 'monthly';
+  const [selectedStripePlan, setSelectedStripePlan] =
+    useState<WebPaywallSelectedPlan>(initialSelection);
 
   const billingCurrency = resolveDisplayBillingCurrency({
     profileBillingCurrency: profile?.billing_currency ?? null,
     isEnglishCopy,
   });
 
-  const { billingPayload, refetchBilling } = useBillingAwareMembership(
-    isEnglishCopy ? 'en' : 'ja',
-  );
+  const {
+    billingPayload: hookBillingPayload,
+    isPremiumMember,
+    refetchBilling,
+  } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
+
+  const billingPayload = billingError ? null : (localBillingPayload ?? hookBillingPayload);
+  const billingPending = Boolean(profile) && (billingLoading || (billingPayload == null && !billingError));
+  const billingUnavailable = Boolean(profile) && !billingLoading && (billingError || billingPayload == null);
+
+  const isAppleManagedBilling = hasNonExpiredBillingProvider(billingPayload, 'apple');
+  const isApplePaymentRetry =
+    isAppleManagedBilling && billingPayload?.entitlement_state === 'payment_issue_no_access';
 
   const normalizedGeoCountry = normalizeIsoCountryCode(geoCountry);
   const effectiveBillingCountry = resolveEffectiveBillingCountry(geoCountry, profile?.country);
@@ -187,6 +208,7 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
   const expectedSyncCurrency = normalizedGeoCountry === 'JP' ? 'JPY' : 'USD';
   const showRegionSyncButton =
     !isTaxUnsupportedRegion &&
+    !isAppleManagedBilling &&
     normalizedGeoCountry !== null &&
     (regionMismatchDetected || isRegionMismatchBlockCode(errorCode));
 
@@ -194,6 +216,12 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
     profile?.lemon_trial_used === true ||
     profile?.stripe_trial_start != null ||
     billingPayload?.trial_used === true;
+
+  const isAlreadyPaidMember =
+    isPremiumMember ||
+    (billingPayload != null &&
+      billingPayload.provider !== 'none' &&
+      billingPayload.entitlement_state !== 'expired');
 
   const useStripeCheckout = shouldUseStripePremiumWebCheckout({
     country: profile?.country ?? null,
@@ -209,13 +237,7 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
     useStripeCheckout &&
     !isIOSWebView() &&
     billingPayload?.coaching_subscription == null &&
-    (profile?.isAdmin === true || (coachingCheckoutFlagEnabled && coachingMenuVisible));
-
-  const resolvedDefaultSelection: WebPaywallSelectedPlan =
-    defaultSelection === 'bundle_monthly' && canOfferBundle ? 'bundle_monthly' : 'monthly';
-
-  const [selectedStripePlan, setSelectedStripePlan] =
-    useState<WebPaywallSelectedPlan>(resolvedDefaultSelection);
+    (profile?.isAdmin === true || coachingCheckoutFlagEnabled);
 
   useEffect(() => {
     if (!open) {
@@ -224,11 +246,67 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
       setSyncingRegion(false);
       setError(null);
       setErrorCode(undefined);
+      setLocalBillingPayload(null);
+      setBillingLoading(false);
+      setBillingError(false);
+      setBillingReloadNonce(0);
       return;
     }
 
-    setSelectedStripePlan(resolvedDefaultSelection);
-  }, [open, resolvedDefaultSelection]);
+    setSelectedStripePlan(initialSelection);
+  }, [open, initialSelection]);
+
+  useEffect(() => {
+    if (!open || !profile) {
+      setBillingLoading(false);
+      setBillingError(false);
+      return;
+    }
+
+    const token = useAuthStore.getState().session?.access_token ?? null;
+    if (!token) {
+      setLocalBillingPayload(null);
+      setBillingLoading(false);
+      setBillingError(true);
+      return;
+    }
+
+    let cancelled = false;
+    setBillingLoading(true);
+    setBillingError(false);
+
+    void (async () => {
+      try {
+        const result =
+          billingReloadNonce > 0
+            ? await refreshBillingStatusPayload(token)
+            : await fetchBillingStatusPayload(token, {
+                force: false,
+                generation: getBillingFetchGeneration(),
+              });
+        if (cancelled) return;
+        if (!result) {
+          setLocalBillingPayload(null);
+          setBillingError(true);
+        } else {
+          setLocalBillingPayload(result);
+          setBillingError(false);
+        }
+      } catch {
+        if (cancelled) return;
+        setLocalBillingPayload(null);
+        setBillingError(true);
+      } finally {
+        if (!cancelled) {
+          setBillingLoading(false);
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, profile, billingReloadNonce]);
 
   useEffect(() => {
     if (!open || !profile) {
@@ -240,14 +318,16 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
 
     let cancelled = false;
     void (async () => {
-      const [audience, activeCampaigns] = await Promise.all([
-        fetchCoachingSlideCatalogAudience(),
-        fetchActiveBillingCampaigns(),
-      ]);
-      if (cancelled) return;
-      const visible = canShowCoachingMenu({ isAdmin: profile.isAdmin, audience });
-      setCoachingMenuVisible(visible);
-      setCampaigns(activeCampaigns);
+      try {
+        const activeCampaigns = await fetchActiveBillingCampaigns();
+        if (!cancelled) {
+          setCampaigns(activeCampaigns);
+        }
+      } catch {
+        if (!cancelled) {
+          setCampaigns([]);
+        }
+      }
     })();
 
     return () => {
@@ -255,19 +335,39 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
     };
   }, [open, profile, source]);
 
-  const effectiveSelection: WebPaywallSelectedPlan =
-    selectedStripePlan === 'bundle_monthly' && !canOfferBundle ? 'monthly' : selectedStripePlan;
+  // Never auto-fallback bundle_monthly to monthly.
+  const effectiveSelection: WebPaywallSelectedPlan = selectedStripePlan;
+  const isBundleUnavailableSelection =
+    selectedStripePlan === 'bundle_monthly' &&
+    !billingPending &&
+    !billingUnavailable &&
+    !isAppleManagedBilling &&
+    !canOfferBundle;
+  const canShowTrial =
+    !trialUsed &&
+    !isAlreadyPaidMember &&
+    !isBundleUnavailableSelection &&
+    !isAppleManagedBilling &&
+    !billingPending &&
+    !billingUnavailable;
 
   const activeCampaign = useMemo(() => {
-    if (!useStripeCheckout) return null;
-    const willApplyTrial = effectiveSelection === 'bundle_monthly' && !trialUsed;
+    if (!useStripeCheckout || isBundleUnavailableSelection) return null;
+    const willApplyTrial = effectiveSelection === 'bundle_monthly' && canShowTrial;
     return selectMatchingBillingCampaign(
       campaigns,
       targetPlanForSelection(effectiveSelection),
       billingCurrency,
       willApplyTrial,
     );
-  }, [billingCurrency, campaigns, effectiveSelection, trialUsed, useStripeCheckout]);
+  }, [
+    billingCurrency,
+    campaigns,
+    canShowTrial,
+    effectiveSelection,
+    isBundleUnavailableSelection,
+    useStripeCheckout,
+  ]);
 
   const activeCampaignTexts = useMemo(
     () => (activeCampaign ? campaignDisplayTexts(activeCampaign, isEnglishCopy) : null),
@@ -277,10 +377,21 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
   const copy = resolveWebPaywallCopy(
     source,
     isEnglishCopy,
-    trialUsed,
+    trialUsed || isAlreadyPaidMember,
     billingCurrency,
-    useStripeCheckout ? effectiveSelection : 'monthly',
+    effectiveSelection,
   );
+
+  const trialNotice =
+    !isBundleUnavailableSelection && !isAppleManagedBilling && !billingPending && !billingUnavailable
+      ? effectiveSelection === 'bundle_monthly' && trialUsed
+        ? copy.trialUsedNotice
+        : effectiveSelection === 'bundle_monthly' && isAlreadyPaidMember
+          ? isEnglishCopy
+            ? 'The 7-day free trial is only for first-time Premium + Coaching bundle signups from a Free account. Existing Premium members are not eligible.'
+            : '7日間無料は、Free会員からの「プレミアム＋コーチング」初回同時申込限定です。既存プレミアム会員の方は対象外です。'
+          : undefined
+      : undefined;
 
   const priceCopy = !isEnglishCopy
     ? PRICE_COPY.ja
@@ -289,6 +400,13 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
       : PRICE_COPY.enJpy;
 
   const checkoutBusy = loading || redirecting || syncingRegion;
+  const checkoutBlocked =
+    checkoutBusy ||
+    isTaxUnsupportedRegion ||
+    billingPending ||
+    billingUnavailable ||
+    isAppleManagedBilling ||
+    isBundleUnavailableSelection;
 
   const handleSyncRegion = useCallback(async () => {
     if (syncingRegion || redirecting) return;
@@ -330,6 +448,15 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
       if (!profile) {
         setError(priceCopy.loginRequired);
       }
+      return;
+    }
+
+    if (
+      billingPending ||
+      billingUnavailable ||
+      isAppleManagedBilling ||
+      isBundleUnavailableSelection
+    ) {
       return;
     }
 
@@ -439,6 +566,10 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
     source,
     isEnglishCopy,
     isTaxUnsupportedRegion,
+    billingPending,
+    billingUnavailable,
+    isAppleManagedBilling,
+    isBundleUnavailableSelection,
   ]);
 
   if (!open) return null;
@@ -516,7 +647,7 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
             label={priceCopy.priceMonthly}
           />
 
-          {canOfferBundle && !trialUsed && (
+          {canOfferBundle && canShowTrial && (
             <div className="flex flex-wrap gap-2 pl-7">
               <span className="inline-flex rounded-full border border-emerald-500/45 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-200">
                 {priceCopy.trialBadge}
@@ -524,29 +655,42 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
             </div>
           )}
 
-          {canOfferBundle && (
+          {isBundleUnavailableSelection && (
+            <div
+              role="alert"
+              className="rounded-xl border border-amber-500/45 bg-amber-950/40 px-3.5 py-2.5 text-xs text-amber-100 leading-relaxed"
+            >
+              {isEnglishCopy
+                ? 'Premium + Coaching is currently unavailable. If you would like the standalone Premium plan (monthly, no 7-day free trial), please select the Premium plan below.'
+                : 'プレミアム＋コーチングは現在選択できません。通常プレミアムプラン（月額・7日間無料対象外）をご希望の場合は、下のプレミアムプランを選択してください。'}
+            </div>
+          )}
+
+          {(canOfferBundle || isBundleUnavailableSelection) && (
             <div className="space-y-2 pt-2">
-              <button
-                type="button"
-                className={`w-full rounded-lg border px-3 py-2.5 text-left text-xs font-semibold transition-colors flex items-center justify-between gap-2 ${
-                  effectiveSelection === 'bundle_monthly'
-                    ? 'border-emerald-400 bg-emerald-500/15 text-emerald-100'
-                    : 'border-slate-600 bg-slate-900/40 text-gray-300 hover:border-slate-500'
-                }`}
-                onClick={() => setSelectedStripePlan('bundle_monthly')}
-                disabled={checkoutBusy}
-              >
-                <span>
-                  {isEnglishCopy
-                    ? 'Premium + Coaching (Monthly)'
-                    : 'プレミアム＋個別コーチング（月額）'}
-                </span>
-                {!trialUsed && (
-                  <span className="shrink-0 rounded-full bg-emerald-500/25 border border-emerald-400/50 px-2 py-0.5 text-[10px] text-emerald-200">
-                    {isEnglishCopy ? '7-day free trial' : '7日間無料'}
+              {canOfferBundle && (
+                <button
+                  type="button"
+                  className={`w-full rounded-lg border px-3 py-2.5 text-left text-xs font-semibold transition-colors flex items-center justify-between gap-2 ${
+                    effectiveSelection === 'bundle_monthly'
+                      ? 'border-emerald-400 bg-emerald-500/15 text-emerald-100'
+                      : 'border-slate-600 bg-slate-900/40 text-gray-300 hover:border-slate-500'
+                  }`}
+                  onClick={() => setSelectedStripePlan('bundle_monthly')}
+                  disabled={checkoutBusy || billingPending || billingUnavailable || isAppleManagedBilling}
+                >
+                  <span>
+                    {isEnglishCopy
+                      ? 'Premium + Coaching (Monthly)'
+                      : 'プレミアム＋個別コーチング（月額）'}
                   </span>
-                )}
-              </button>
+                  {canShowTrial && (
+                    <span className="shrink-0 rounded-full bg-emerald-500/25 border border-emerald-400/50 px-2 py-0.5 text-[10px] text-emerald-200">
+                      {isEnglishCopy ? '7-day free trial' : '7日間無料'}
+                    </span>
+                  )}
+                </button>
+              )}
 
               <button
                 type="button"
@@ -556,13 +700,66 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
                     : 'border-slate-600 bg-slate-900/40 text-gray-300 hover:border-slate-500'
                 }`}
                 onClick={() => setSelectedStripePlan('monthly')}
-                disabled={checkoutBusy}
+                disabled={checkoutBusy || billingPending || billingUnavailable || isAppleManagedBilling}
               >
                 {isEnglishCopy ? 'Premium Monthly' : 'プレミアム月額'}
               </button>
             </div>
           )}
         </div>
+
+        {billingPending && (
+          <p role="status" className="mb-3 text-center text-xs text-slate-300">
+            {isEnglishCopy ? 'Checking your subscription status...' : '契約状態を確認しています...'}
+          </p>
+        )}
+
+        {billingUnavailable && (
+          <div
+            role="alert"
+            className="mb-3 rounded-xl border border-rose-500/45 bg-rose-950/40 px-3.5 py-2.5 text-xs text-rose-100 leading-relaxed space-y-2"
+          >
+            <p>
+              {isEnglishCopy
+                ? 'Could not verify your subscription status. Please reload and try again.'
+                : '契約状態を確認できませんでした。再読み込みしてお試しください。'}
+            </p>
+            <button
+              type="button"
+              className="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-100 transition-colors"
+              onClick={() => setBillingReloadNonce((n) => n + 1)}
+              disabled={checkoutBusy}
+            >
+              {isEnglishCopy ? 'Retry' : '再試行'}
+            </button>
+          </div>
+        )}
+
+        {isAppleManagedBilling && (
+          <div
+            role="alert"
+            className="mb-3 rounded-xl border border-orange-500/45 bg-orange-950/40 px-3.5 py-2.5 text-xs text-orange-100 leading-relaxed space-y-1"
+          >
+            <p className="font-semibold text-orange-200">
+              {isApplePaymentRetry
+                ? isEnglishCopy
+                  ? 'App Store payment retry in progress'
+                  : 'App Store でお支払い再試行中'
+                : isEnglishCopy
+                  ? 'Subscribed via iOS app'
+                  : 'iOS版アプリでサブスクリプション契約中'}
+            </p>
+            <p>
+              {isApplePaymentRetry
+                ? isEnglishCopy
+                  ? 'Your App Store subscription is currently retrying payment, so Web checkout is unavailable. Please manage your payment method in Settings → Apple ID → Subscriptions.'
+                  : 'App Store でのお支払い再試行中のため、Web からは決済できません。端末の 設定 → Apple ID → サブスクリプション から管理してください。'
+                : isEnglishCopy
+                  ? 'Your subscription is managed through the App Store. Please manage or upgrade in the iOS app or via Settings → Apple ID → Subscriptions.'
+                  : 'ご契約は App Store で管理されています。プラン変更や管理は iOS アプリ内、または端末の 設定 → Apple ID → サブスクリプション から行ってください。'}
+            </p>
+          </div>
+        )}
 
         {activeCampaignTexts && (
           <div className="mb-4 rounded-xl border border-emerald-500/45 bg-emerald-950/40 px-3.5 py-2.5 space-y-1">
@@ -635,9 +832,9 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
           </div>
         )}
 
-        {copy.trialUsedNotice ? (
+        {trialNotice ? (
           <p className="text-xs text-amber-200/90 text-center mb-3 leading-relaxed">
-            {copy.trialUsedNotice}
+            {trialNotice}
           </p>
         ) : null}
 
@@ -645,18 +842,32 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
           type="button"
           className="w-full py-3.5 rounded-xl font-bold text-base bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black transition-all duration-200 shadow-lg shadow-amber-900/30 hover:shadow-amber-500/25 disabled:opacity-60 flex items-center justify-center gap-2"
           onClick={() => void handleCheckout()}
-          disabled={checkoutBusy || isTaxUnsupportedRegion}
+          disabled={checkoutBlocked}
         >
           <FaMusic className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span className="flex-1 text-center">
-            {redirecting ? priceCopy.redirecting : loading ? priceCopy.processing : copy.ctaLabel}
+            {redirecting
+              ? priceCopy.redirecting
+              : loading
+                ? priceCopy.processing
+                : isAppleManagedBilling
+                  ? isEnglishCopy
+                    ? 'Managed via App Store'
+                    : 'App Store で管理中'
+                  : isBundleUnavailableSelection
+                    ? isEnglishCopy
+                      ? 'Currently unavailable'
+                      : '現在選択できません'
+                    : copy.ctaLabel}
           </span>
-          {!checkoutBusy && <FaArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />}
+          {!checkoutBlocked && <FaArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />}
         </button>
 
-        <p className="text-[11px] text-gray-500 text-center mt-3 leading-relaxed">
-          {copy.ctaFootnote ?? priceCopy.footnote}
-        </p>
+        {!isBundleUnavailableSelection && !isAppleManagedBilling && (
+          <p className="text-[11px] text-gray-500 text-center mt-3 leading-relaxed">
+            {copy.ctaFootnote ?? priceCopy.footnote}
+          </p>
+        )}
 
         {useStripeCheckout && billingCurrency === 'JPY' && !activeCampaignTexts && (
           <p className="text-[11px] text-slate-400 text-center mt-1">{priceCopy.promoHint}</p>

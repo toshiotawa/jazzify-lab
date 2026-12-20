@@ -13,7 +13,7 @@ import {
   createStripeCheckoutSessionOnStripe,
   findActiveBillingCampaign,
   getStripeClient,
-  isActiveEntitlementState,
+  isBlockingEntitlementState,
   resolveCampaignTargetPlan,
   resolveCheckoutRegionDecision,
   resolveStripePriceByLookupKey,
@@ -213,7 +213,7 @@ export const handler: Handler = async (event, _context) => {
       };
     }
 
-    const { data: subscriptionRow } = await supabase
+    const { data: subscriptionRow, error: subscriptionError } = await supabase
 
       .from('subscriptions')
 
@@ -223,17 +223,33 @@ export const handler: Handler = async (event, _context) => {
 
       .maybeSingle();
 
+    if (subscriptionError) {
+      return {
+        statusCode: 500,
+
+        headers: billingCorsHeaders,
+
+        body: JSON.stringify({ error: 'Failed to verify existing subscription' }),
+      };
+    }
+
     if (
       (productKind === 'premium' || productKind === 'bundle') &&
       subscriptionRow &&
-      isActiveEntitlementState(subscriptionRow.entitlement_state)
+      isBlockingEntitlementState(subscriptionRow.entitlement_state, subscriptionRow.status)
     ) {
+      const errorMessage =
+        subscriptionRow.provider === 'apple' &&
+        (subscriptionRow.entitlement_state === 'payment_issue_no_access' ||
+          subscriptionRow.status === 'billing_retry')
+          ? 'An Apple subscription is currently in payment recovery or billing retry. Please resolve payment in App Store settings.'
+          : 'Premium subscription is already active';
       return {
         statusCode: 409,
 
         headers: billingCorsHeaders,
 
-        body: JSON.stringify({ error: 'Premium subscription is already active' }),
+        body: JSON.stringify({ error: errorMessage }),
       };
     }
 

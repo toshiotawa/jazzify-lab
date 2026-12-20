@@ -168,18 +168,18 @@ struct CoachingRootView: View {
         async let entitlementTask = SupabaseService.shared.fetchCoachingEntitlement()
         let (audienceResult, entitlement) = await (audienceTask, entitlementTask)
         guard !Task.isCancelled, profile.id == appState.profile?.id else { return }
-        guard let audience = audienceResult, !entitlement.failed else {
+        guard !entitlement.failed else {
             accessFailed = true
             return
         }
+        let audience = audienceResult ?? "admins_only"
         slideAudience = audience
-        let allowed = CoachingAccess.canShowCoachingMenu(isAdmin: profile.isAdmin, audience: audience)
-            && CoachingAccess.canAccessCoaching(
-                isAdmin: profile.isAdmin,
-                rank: profile.rank,
-                entitlementState: entitlement.entitlementState
-            )
-        if !allowed && audience == "subscribers" {
+        let allowed = CoachingAccess.canAccessCoaching(
+            isAdmin: profile.isAdmin,
+            rank: profile.rank,
+            entitlementState: entitlement.entitlementState
+        )
+        if !allowed {
             let result = try? await SupabaseService.shared.fetchCoachingReadOnly(english: locale != .ja)
             guard !Task.isCancelled, profile.id == appState.profile?.id else { return }
             guard let result, result.owner == profile.id else {

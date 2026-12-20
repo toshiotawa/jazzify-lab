@@ -4,7 +4,6 @@ import { FaTag } from 'react-icons/fa';
 import GameHeader from '@/components/ui/GameHeader';
 import { useAppRouteOpen } from '@/hooks/useAppRouteOpen';
 import { fetchOwnCoachingEntitlementState } from '@/platform/supabaseCoaching';
-import { fetchCoachingSlideCatalogAudience } from '@/platform/supabaseCoachingHub';
 import { fetchActiveBillingCampaigns } from '@/platform/supabaseBillingCampaigns';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
@@ -24,7 +23,7 @@ import {
   normalizeIsoCountryCode,
   UNSUPPORTED_WEB_CHECKOUT_REGION_COPY,
 } from '@/utils/managedPaymentsCountries';
-import { canAccessCoaching, canShowCoachingMenu } from '@/utils/coachingAccess';
+import { canAccessCoaching } from '@/utils/coachingAccess';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { isIOSWebView } from '@/utils/iosbridge';
 import {
@@ -55,7 +54,6 @@ const CoachingInfoPage: React.FC = () => {
   const navigate = useNavigate();
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore((s) => s.country);
-  const [menuVisible, setMenuVisible] = useState(false);
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [syncingRegion, setSyncingRegion] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
@@ -95,6 +93,8 @@ const CoachingInfoPage: React.FC = () => {
 
   const inAppBrowserOnly = isIOSWebView();
   const showAppleBillingNotice = hasNonExpiredBillingProvider(billingPayload, 'apple');
+  const isApplePaymentRetry =
+    showAppleBillingNotice && billingPayload?.entitlement_state === 'payment_issue_no_access';
   const useStripeCheckout = shouldUseStripePremiumWebCheckout({
     country: profile?.country ?? null,
     geoCountry: geoCountry ?? null,
@@ -115,7 +115,6 @@ const CoachingInfoPage: React.FC = () => {
   const canStartCoaching = billingPayload?.can_start_coaching === true;
   const canStartCoachingCheckout =
     (coachingCheckoutFlagEnabled || profile?.isAdmin === true) &&
-    menuVisible &&
     !inAppBrowserOnly &&
     !showAppleBillingNotice;
   const showWebCoachingAddonCheckout = canStartCoachingCheckout && canStartCoaching;
@@ -127,21 +126,18 @@ const CoachingInfoPage: React.FC = () => {
 
   useEffect(() => {
     if (!open || !profile?.id) {
-      setMenuVisible(false);
       return;
     }
     let cancelled = false;
     void (async () => {
       try {
-        const [audience, entitlement, activeCampaigns] = await Promise.all([
-          fetchCoachingSlideCatalogAudience(),
+        const [entitlement, activeCampaigns] = await Promise.all([
           fetchOwnCoachingEntitlementState(),
-          fetchActiveBillingCampaigns(),
+          fetchActiveBillingCampaigns().catch((): ActiveBillingCampaign[] => []),
         ]);
         if (cancelled) {
           return;
         }
-        setMenuVisible(canShowCoachingMenu({ isAdmin: profile.isAdmin, audience }));
         setCampaigns(activeCampaigns);
         const hasCoaching =
           !profile.isAdmin &&
@@ -155,9 +151,7 @@ const CoachingInfoPage: React.FC = () => {
           navigate('/main/coaching', { replace: true });
         }
       } catch {
-        if (!cancelled) {
-          setMenuVisible(profile.isAdmin === true);
-        }
+        // Keep page available with empty campaigns if entitlement check fails.
       } finally {
         if (!cancelled) {
           setRedirectChecked(true);
@@ -269,11 +263,11 @@ const CoachingInfoPage: React.FC = () => {
 
   const priceHint = isEnglishCopy
     ? billingCurrency === 'USD'
-      ? `The Premium + Coaching tier is ${bundlePriceLabel} via Stripe (7-day free trial for first-time subscribers). Existing Premium members can keep their current plan and upgrade for +${addonAmountLabel}.`
-      : `The Premium + Coaching tier is ¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('en-US')}/month (tax incl.) via Stripe (7-day free trial for first-time subscribers). Existing Premium members can keep their current plan and upgrade for +¥${COACHING_PRICING_JPY.monthly.toLocaleString('en-US')}/month.`
+      ? `The Premium + Coaching tier is ${bundlePriceLabel} via Stripe. The 7-day free trial applies only to first-time bundle signups from a Free account (not available if you used a trial before or are adding coaching to an existing Premium plan). Existing Premium members can keep their current plan and upgrade for +${addonAmountLabel} (no free trial).`
+      : `The Premium + Coaching tier is ¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('en-US')}/month (tax incl.) via Stripe. The 7-day free trial applies only to first-time bundle signups from a Free account (not available if you used a trial before or are adding coaching to an existing Premium plan). Existing Premium members can keep their current plan and upgrade for +¥${COACHING_PRICING_JPY.monthly.toLocaleString('en-US')}/month (no free trial).`
     : billingCurrency === 'USD'
-      ? `上位プラン「プレミアム＋コーチング」は月額${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}（Stripe 決済・初回7日間無料トライアル）。現在のプレミアム契約を維持したまま、+${addonAmountLabel}の追加でアップグレードできます。`
-      : `上位プラン「プレミアム＋コーチング」は${bundlePriceLabel}（Stripe 決済・初回7日間無料トライアル）。現在のプレミアム契約を活かしたまま、${addonAmountLabel}の追加でアップグレードできます。`;
+      ? `上位プラン「プレミアム＋コーチング」は月額${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}（Stripe 決済）。7日間無料はFree会員からの初回同時申込限定です（過去に無料体験を利用済みの場合・既存プレミアム会員からの追加申込は対象外）。現在のプレミアム契約を維持したまま、+${addonAmountLabel}の追加でアップグレードできます（追加申込に無料期間はありません）。`
+      : `上位プラン「プレミアム＋コーチング」は${bundlePriceLabel}（Stripe 決済）。7日間無料はFree会員からの初回同時申込限定です（過去に無料体験を利用済みの場合・既存プレミアム会員からの追加申込は対象外）。現在のプレミアム契約を活かしたまま、${addonAmountLabel}の追加でアップグレードできます（追加申込に無料期間はありません）。`;
 
   return (
     <div className="w-full h-full flex flex-col bg-gradient-game text-white">
@@ -295,12 +289,10 @@ const CoachingInfoPage: React.FC = () => {
                 : '契約したその日が第1ブロックの1日目。初回アンケートで楽器・経験・目標・音を出せる環境を共有するだけで、毎日0:00（あなたのタイムゾーン）に最適なスライド教材・実践ゲーム課題・練習メモが届きます。'}
             </p>
             <p className="text-sm text-gray-400">{priceHint}</p>
-            {menuVisible && (
-              <button type="button" className="text-emerald-300 font-semibold underline underline-offset-4"
-                onClick={() => navigate('/main/coaching')}>
-                {isEnglishCopy ? 'View coaching preview or history' : 'コーチングの見本・受講履歴を見る'}
-              </button>
-            )}
+            <button type="button" className="text-emerald-300 font-semibold underline underline-offset-4"
+              onClick={() => navigate('/main/coaching')}>
+              {isEnglishCopy ? 'View coaching preview or history' : 'コーチングの見本・受講履歴を見る'}
+            </button>
           </header>
 
           <div className="grid gap-3 sm:grid-cols-2">
@@ -358,17 +350,27 @@ const CoachingInfoPage: React.FC = () => {
               className="rounded-xl border border-orange-500/45 bg-orange-950/35 p-4 space-y-2"
             >
               <p className="text-sm font-bold text-orange-200">
-                {isEnglishCopy ? 'Subscribed via iOS app' : 'iOS版アプリでサブスクリプション契約中'}
+                {isApplePaymentRetry
+                  ? isEnglishCopy
+                    ? 'App Store payment retry in progress'
+                    : 'App Store でお支払い再試行中'
+                  : isEnglishCopy
+                    ? 'Subscribed via iOS app'
+                    : 'iOS版アプリでサブスクリプション契約中'}
               </p>
               <p className="text-xs sm:text-sm text-orange-100/90 leading-relaxed">
-                {isEnglishCopy
-                  ? 'Your subscription is active through the iOS app. Please manage or upgrade to Premium + Coaching inside the iOS app, or via Settings → Apple ID → Subscriptions.'
-                  : 'iOS版アプリでサブスクリプション契約中のため、上位プラン（プレミアム＋コーチング）への変更や管理は iOS アプリ内、または端末の 設定 → Apple ID → サブスクリプション から行ってください。'}
+                {isApplePaymentRetry
+                  ? isEnglishCopy
+                    ? 'Your App Store subscription is currently retrying payment, so Web checkout is unavailable. Please review or update your payment method in Settings → Apple ID → Subscriptions.'
+                    : 'iOS版アプリ（App Store）でのお支払い再試行中のため、Web からは新規契約できません。端末の 設定 → Apple ID → サブスクリプション からお支払い方法を確認・更新してください。'
+                  : isEnglishCopy
+                    ? 'Your subscription is active through the iOS app. Please manage or upgrade to Premium + Coaching inside the iOS app, or via Settings → Apple ID → Subscriptions.'
+                    : 'iOS版アプリでサブスクリプション契約中のため、上位プラン（プレミアム＋コーチング）への変更や管理は iOS アプリ内、または端末の 設定 → Apple ID → サブスクリプション から行ってください。'}
               </p>
             </div>
           ) : null}
 
-          {!menuVisible ? (
+          {!coachingCheckoutFlagEnabled && !profile?.isAdmin ? (
             <p className="text-sm text-gray-400">
               {isEnglishCopy
                 ? 'Coaching applications are not open yet.'
@@ -406,7 +408,7 @@ const CoachingInfoPage: React.FC = () => {
                   </h2>
                   {!trialUsed ? (
                     <span className="rounded-full border border-emerald-400/50 bg-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-200">
-                      {isEnglishCopy ? '7-day free trial' : '初回7日間無料'}
+                      {isEnglishCopy ? '7-day free trial · First-time from Free' : 'Free初回同時申込・7日間無料'}
                     </span>
                   ) : null}
                 </div>
@@ -528,7 +530,6 @@ const CoachingInfoPage: React.FC = () => {
           ) : null}
 
           {!showAppleBillingNotice &&
-          menuVisible &&
           !hasCoachingPaymentIssue &&
           isPremiumMember &&
           billingPayload !== null &&
@@ -549,8 +550,8 @@ const CoachingInfoPage: React.FC = () => {
               </h2>
               <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
                 {isEnglishCopy
-                  ? `Keep your current Premium subscription and upgrade to Premium + Coaching for +${addonAmountLabel}.`
-                  : `現在のプレミアム契約を活かしたまま、${addonAmountLabel}の追加で上位プラン（プレミアム＋コーチング）へアップグレードできます。`}
+                  ? `Keep your current Premium subscription and upgrade to Premium + Coaching for +${addonAmountLabel} (the 7-day free trial does not apply to add-on upgrades from Premium).`
+                  : `現在のプレミアム契約を活かしたまま、${addonAmountLabel}の追加で上位プラン（プレミアム＋コーチング）へアップグレードできます（既存プレミアム会員の追加申込は7日間無料の対象外です）。`}
               </p>
               {addonCampaignTexts ? (
                 <div className="rounded-lg border border-emerald-500/45 bg-emerald-950/30 px-3.5 py-2.5 space-y-1">
@@ -600,7 +601,7 @@ const CoachingInfoPage: React.FC = () => {
                 <p className="text-sm text-rose-300 mt-2">{checkoutError}</p>
               ) : null}
             </div>
-          ) : menuVisible && isPremiumMember && !coachingCheckoutFlagEnabled && !profile?.isAdmin ? (
+          ) : isPremiumMember && !coachingCheckoutFlagEnabled && !profile?.isAdmin ? (
             <p className="text-sm text-gray-400">
               {isEnglishCopy
                 ? 'Coaching applications are not open yet. Please check back soon.'

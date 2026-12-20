@@ -73,7 +73,7 @@ const webTermsJa: TermsArticle[] = [
     title: '第6条（利用料金）',
     paragraphs: [
       '本サービスの新規受付対象の有料プランは「プレミアムプラン」および上位プランの「プレミアム＋コーチングプラン」とします。利用料金は、プレミアムプランが月額3,980円（税込）または$24.99/月、プレミアム＋コーチングプランが月額9,960円（税込）または$63.99/月（既存プレミアムプラン会員がコーチングを追加アップグレードする場合は月額5,980円（税込）または$39/月）とします。なお、年額プラン（34,800円（税込）または$199/年）は新規受付を終了しており、既存契約者のみ解約または月額プランへ変更するまで現行条件で継続されます。',
-      '当社所定の条件に該当する初回利用者には、プレミアム＋コーチングプランの初回申込時に限り、7日間の無料トライアル期間（以下「トライアル」といいます。）を付与することがあります。プレミアムプラン単体への新規申込にはトライアルは付帯せず、また所定の条件によりトライアルの対象外となる場合があります。',
+      '当社所定の条件に該当する利用者には、無料プラン（Free会員）からのプレミアム＋コーチングプラン初回同時申込時に限り、7日間の無料トライアル期間（以下「トライアル」といいます。）を付与することがあります。プレミアムプラン単体への新規申込、既存プレミアムプラン会員によるコーチング機能の追加申込、又は過去に無料トライアルを利用済みの場合はトライアルの対象外となり、その他所定の条件により対象外となる場合があります。',
       '利用料金は、申込画面、決済画面又は当社が別途表示する方法により明示します。',
       '当社は、必要に応じて利用料金を変更することがあります。この場合、変更後の料金の適用時期及び内容を事前に合理的な方法で周知します。',
     ],
@@ -82,11 +82,11 @@ const webTermsJa: TermsArticle[] = [
     id: 'payment',
     title: '第7条（支払方法、更新、解約）',
     paragraphs: [
-      'プレミアムプランの支払は、Stripe、Lemon Squeezyその他当社指定の決済事業者を通じて行うものとします。',
+      '有料プラン（プレミアムプランおよびプレミアム＋コーチングプラン。以下同じ。）の支払は、Stripe、Lemon Squeezyその他当社指定の決済事業者を通じて行うものとします。',
       'トライアルが付与された場合、トライアル終了日の翌日に初回の利用料金が課金され、その後は申込み時に選択したプラン（月額プランは1か月単位、年額プランは1年単位）で自動更新されます。トライアル期間中に当社所定の方法で解約手続を完了した場合、料金は発生しません。',
       'トライアルが付与されない場合、利用者が申込みを完了した日を起算日として、申込み時に選択したプラン（月額プランは1か月単位、年額プランは1年単位）で自動更新され、初回の利用料金が課金されます。',
       '利用者が次回更新日前までに当社所定の方法で解約手続を完了しない限り、同一条件で自動更新されます。',
-      '解約後も、既に支払済みの利用期間の満了まではプレミアムプランを利用できます。',
+      '解約後も、既に支払済みの利用期間の満了までは契約中の有料プランを利用できます。',
       '法令上必要な場合を除き、支払済みの利用料金は返金しません。',
       '決済、請求、返金、解約その他販売条件の詳細は、当社の特定商取引法に基づく表記及び決済画面の表示によるものとします。',
     ],
@@ -150,7 +150,7 @@ const webTermsJa: TermsArticle[] = [
     title: '第13条（退会）',
     paragraphs: [
       '会員は、当社所定の方法により退会することができます。',
-      'なお、プレミアムプランの解約とアカウント退会は別途手続が必要となる場合があります。',
+      'なお、有料プラン（プレミアムプランおよびプレミアム＋コーチングプラン）の解約とアカウント退会は別途手続が必要となる場合があります。',
     ],
   },
   {
@@ -234,7 +234,7 @@ const webTermsEn: TermsArticle[] = [
     title: 'Article 6 (Fees)',
     paragraphs: [
       'Paid plans open for new signups are the Premium Plan (¥3,980/month tax included or $24.99/month) and the higher-tier Premium + Coaching Plan (¥9,960/month tax included or $63.99/month; existing Premium members can upgrade for +¥5,980/month tax included or +$39/month), depending on your account billing currency. Annual plans (¥34,800/year tax included or $199/year) are closed to new signups; existing annual subscribers continue under their current terms until cancelled or switched to monthly.',
-      'Eligible first-time subscribers may be granted a seven-day free trial period (the “Trial”) upon initial signup for the Premium + Coaching Plan. Standalone Premium signups do not include a Trial, and some users may not be eligible.',
+      'Eligible users may be granted a seven-day free trial period (the “Trial”) only upon initial combined signup for the Premium + Coaching Plan from a Free account. Standalone Premium signups, coaching add-on upgrades from an existing Premium Plan, users who have previously used a free trial, and other ineligible users do not qualify for the Trial.',
       'Fees are displayed on the application screen, checkout screen, or by other means specified by the Company.',
       'The Company may change fees when necessary. In such cases, the Company shall notify users in advance by reasonable means of the effective date and content of the change.',
     ],
@@ -243,11 +243,11 @@ const webTermsEn: TermsArticle[] = [
     id: 'payment',
     title: 'Article 7 (Payment, Renewal, and Cancellation)',
     paragraphs: [
-      'Payment for the Premium Plan shall be made through Stripe, Lemon Squeezy, or other payment processors designated by the Company.',
+      'Payment for paid plans (the Premium Plan and the Premium + Coaching Plan; hereinafter the same) shall be made through Stripe, Lemon Squeezy, or other payment processors designated by the Company.',
       'If a Trial is granted, the first fee is charged on the day after the Trial ends, and the plan renews automatically according to the plan selected at signup (monthly plans renew every month; annual plans renew every year). If the user completes cancellation in the manner prescribed by the Company during the Trial, no fees will be charged.',
-      'If no Trial is granted, the Premium Plan renews automatically from the day the user completes subscription according to the plan selected at signup (monthly plans renew every month; annual plans renew every year), and the first fee is charged accordingly.',
+      'If no Trial is granted, the paid plan renews automatically from the day the user completes subscription according to the plan selected at signup (monthly plans renew every month; annual plans renew every year), and the first fee is charged accordingly.',
       'Unless the user completes cancellation in the manner prescribed by the Company before the next renewal date, the plan renews under the same conditions.',
-      'After cancellation, the user may continue to use the Premium Plan until the end of the period already paid for.',
+      'After cancellation, the user may continue to use the subscribed paid plan until the end of the period already paid for.',
       'Except where required by law, paid fees are non-refundable.',
       'Details of payment, billing, refunds, cancellation, and other sales conditions are as stated in the Company’s Specified Commercial Transactions Act disclosure and on the checkout screen.',
     ],
@@ -271,7 +271,7 @@ const webTermsEn: TermsArticle[] = [
     id: 'streaming',
     title: 'Article 9 (Streaming and Recording)',
     paragraphs: [
-      'The Company generally permits users to use the Service through live streaming, video uploads, recorded broadcasts, and similar methods (collectively, “Streaming”). Streaming that includes Premium Plan content is also permitted within the scope of this Article.',
+      'The Company generally permits users to use the Service through live streaming, video uploads, recorded broadcasts, and similar methods (collectively, “Streaming”). Streaming that includes paid plan content is also permitted within the scope of this Article.',
       'When engaging in Streaming, users shall comply with each of the following.',
       'If necessary for operation of the Service, the Company may restrict or prohibit specific Streaming due to changes to these Terms, changes to Content, or other reasons. In such cases, the Company will notify users by reasonable means.',
       'For inquiries regarding Streaming, contact the address in Article 16.',
@@ -311,7 +311,7 @@ const webTermsEn: TermsArticle[] = [
     title: 'Article 13 (Withdrawal)',
     paragraphs: [
       'Members may withdraw membership in the manner prescribed by the Company.',
-      'Cancellation of the Premium Plan and account withdrawal may require separate procedures.',
+      'Cancellation of a paid plan (the Premium Plan or the Premium + Coaching Plan) and account withdrawal may require separate procedures.',
     ],
   },
   {
@@ -356,7 +356,7 @@ const iosTermsJa: TermsArticle[] = [
     points: [
       '「利用者」とは、本アプリをダウンロード、閲覧又は利用するすべての者をいいます。',
       '「会員」とは、当社所定の方法により利用登録を完了した者をいいます。',
-      '「プレミアムプラン」とは、本アプリ内で提供される有料の自動更新サブスクリプションをいいます。',
+      '「プレミアムプラン」とは、本アプリ内で提供される基本の有料自動更新サブスクリプションをいい、「プレミアム＋コーチングプラン」とは、プレミアムプランの機能に加え個別コーチング機能を提供する上位の有料自動更新サブスクリプションをいいます。',
       '「コンテンツ」とは、本アプリ上で提供されるテキスト、音声、画像、動画、譜面、データ、教材、判定結果その他一切の情報をいいます。',
     ],
   },
@@ -395,21 +395,21 @@ const iosTermsJa: TermsArticle[] = [
     id: 'fees',
     title: '第6条（利用料金）',
     paragraphs: [
-      '本アプリの有料プランはプレミアムプランのみです。',
-      'プレミアムプランの利用料金は、App Store上で利用者に表示される金額とします。',
+      '本アプリで新規受付対象の有料プランは、「プレミアムプラン（月額）」および上位プランである「プレミアム＋コーチングプラン（月額）」の2種類です（いずれもApp Storeの自動更新サブスクリプション）。なお、年額プレミアムプランは新規受付を終了しており、既存の年額契約者のみ解約または月額プランへの変更まで継続できます。',
+      '各有料プランの利用料金は、App Store上で利用者に表示される金額とします。',
       '日本のApp Storeを含め、実際に適用される金額は、利用時点のApp Store上の表示に従います（税込表示がある場合はその表示）。',
       '国又は地域、通貨、税制、Appleによる価格設定上の処理その他の事情により、利用者に表示される価格が異なる場合があります。',
-      '当社所定の条件に該当する場合、Appleの定める方法により7日間の無料トライアル（又はこれに相当する無料お試し期間）が付与されることがあります。内容はApp Store上の表示に従います。',
+      '7日間の無料トライアル（又はこれに相当する無料お試し期間）は、「プレミアム＋コーチングプラン」を初回お申し込みの場合に限り対象となります。同一サブスクリプショングループで過去に有料プラン又は無料体験を利用済みの場合は対象外となり、実際の資格判定および内容はAppleの判定ならびに利用時点のApp Store上の表示に従います。',
     ],
   },
   {
     id: 'iap',
     title: '第7条（課金、更新、解約、返金）',
     paragraphs: [
-      'プレミアムプランの購入、請求及び決済は、AppleのIn-App Purchase（アプリ内課金）を通じて行われます。',
+      '有料プラン（プレミアムプランおよびプレミアム＋コーチングプラン。以下同じ。）の購入、請求及び決済は、AppleのIn-App Purchase（アプリ内課金）を通じて行われます。',
       '無料トライアルが付与された場合、トライアル終了後の取扱い（初回課金のタイミング、解約方法等）は、App Storeの表示及びAppleの定める条件に従います。トライアル期間中の解約により料金が発生しない場合があります。',
-      'プレミアムプランは、利用者が解約しない限り、App Store上で選択したプラン（月額プランは1か月ごと、年額プランは1年ごと）に従い自動更新されます。',
-      'プレミアムプランの管理、解約及び請求方法は、利用者のApple Account又はApp Storeのサブスクリプション管理画面に従うものとします。',
+      '有料プランは、利用者が解約しない限り、App Store上で選択したプラン（月額プランは1か月ごと、既存の年額プランは1年ごと）に従い自動更新されます。',
+      '有料プランの管理、解約及び請求方法は、利用者のApple Account又はApp Storeのサブスクリプション管理画面に従うものとします。',
       '本アプリを削除しただけでは、サブスクリプションは解約されません。',
       '返金の可否及び手続はAppleの定める条件及び運用に従うものとし、当社が独自に返金を行えない場合があります。',
       '当社は、Appleから提供される購入確認情報その他必要な情報に基づき、利用権限の付与、継続、停止その他必要な処理を行います。',
@@ -520,7 +520,7 @@ const iosTermsEn: TermsArticle[] = [
     points: [
       '“User” means any person who downloads, views, or uses the App.',
       '“Member” means a person who has completed account registration in the manner prescribed by the Company.',
-      '“Premium Plan” means the paid auto-renewing subscription offered within the App.',
+      '“Premium Plan” means the base paid auto-renewing subscription offered within the App, and “Premium + Coaching Plan” means the higher-tier paid auto-renewing subscription combining Premium features with personal coaching.',
       '“Content” means all information provided in the App, including text, audio, images, video, scores, data, teaching materials, and evaluation results.',
     ],
   },
@@ -559,21 +559,21 @@ const iosTermsEn: TermsArticle[] = [
     id: 'fees',
     title: 'Article 6 (Fees)',
     paragraphs: [
-      'The only paid plan in the App is the Premium Plan.',
-      'The fee for the Premium Plan is the amount displayed to the user on the App Store.',
+      'Paid plans open for new signups in the App are the Premium Plan (monthly) and the higher-tier Premium + Coaching Plan (monthly), both offered as auto-renewing App Store subscriptions. The annual Premium Plan is closed to new signups; only existing annual subscribers may continue it or switch to a monthly plan.',
+      'The fee for each paid plan is the amount displayed to the user on the App Store.',
       'The amount charged follows the App Store display at the time of purchase (including tax where shown).',
       'The price displayed may differ depending on country or region, currency, tax rules, Apple’s pricing, or other factors.',
-      'Where eligible under the Company’s conditions, a seven-day free trial (or equivalent introductory offer) may be offered through Apple as shown on the App Store.',
+      'A seven-day free trial (or equivalent introductory offer) is available only for eligible first-time signups to the Premium + Coaching Plan. Users who have previously used a paid plan or free trial in the same subscription group are not eligible. Eligibility and offer terms follow Apple’s determination and the App Store display at the time of purchase.',
     ],
   },
   {
     id: 'iap',
     title: 'Article 7 (Billing, Renewal, Cancellation, and Refunds)',
     paragraphs: [
-      'Purchase, billing, and payment for the Premium Plan are made through Apple In-App Purchase.',
+      'Purchase, billing, and payment for paid plans (the Premium Plan and the Premium + Coaching Plan; hereinafter the same) are made through Apple In-App Purchase.',
       'If a free trial is offered, timing of the first charge, cancellation, and other conditions follow the App Store display and Apple’s terms. Cancelling during the trial may result in no charge, as described by Apple.',
-      'The Premium Plan automatically renews according to the plan selected on the App Store (monthly plans renew every month; annual plans renew every year) unless the user cancels.',
-      'Management, cancellation, and billing methods for the Premium Plan follow the user’s Apple Account or App Store subscription settings.',
+      'Paid plans automatically renew according to the plan selected on the App Store (monthly plans renew every month; existing annual plans renew every year) unless the user cancels.',
+      'Management, cancellation, and billing methods for paid plans follow the user’s Apple Account or App Store subscription settings.',
       'Deleting the App alone does not cancel the subscription.',
       'Whether a refund is available and the procedure follow Apple’s terms and operations; the Company may be unable to issue refunds on its own.',
       'The Company grants, continues, suspends, or otherwise processes entitlements based on purchase confirmation and other information provided by Apple.',
@@ -598,7 +598,7 @@ const iosTermsEn: TermsArticle[] = [
     id: 'streaming',
     title: 'Article 9 (Streaming and Recording)',
     paragraphs: [
-      'The Company generally permits users to use the App through live streaming, video uploads, recorded broadcasts, and similar methods (collectively, “Streaming”). Streaming that includes Premium Plan content is also permitted within the scope of this Article.',
+      'The Company generally permits users to use the App through live streaming, video uploads, recorded broadcasts, and similar methods (collectively, “Streaming”). Streaming that includes paid plan content is also permitted within the scope of this Article.',
       'When engaging in Streaming, users shall comply with each of the following.',
       'If necessary for operation of the App, the Company may restrict or prohibit specific Streaming due to changes to these Terms, changes to Content, or other reasons. In such cases, the Company will notify users by reasonable means.',
       'For inquiries regarding Streaming, contact the address in Article 16.',
@@ -669,7 +669,7 @@ const iosTermsEn: TermsArticle[] = [
 
 const webHighlightsJa: string[] = [
   '本サービスはジャズ学習支援を目的としたウェブサービスです。',
-  '有料プランはプレミアム（月額3,980円（税込））と上位プランのプレミアム＋コーチング（月額9,960円（税込）、既存プレミアム会員の追加アップグレード時は月額5,980円（税込））です。7日間無料トライアルはプレミアム＋コーチングの初回申込時のみ対象となります（年額プランは新規受付終了、既存契約者のみ継続・月額変更可）。',
+  '有料プランはプレミアム（月額3,980円（税込））と上位プランのプレミアム＋コーチング（月額9,960円（税込）、既存プレミアム会員の追加アップグレード時は月額5,980円（税込））です。7日間無料トライアルはFree会員からのプレミアム＋コーチング初回同時申込時のみ対象となります（既存プレミアム会員の追加申込・過去の無料体験利用済みは対象外。年額プランは新規受付終了、既存契約者のみ継続・月額変更可）。',
   'お支払いはStripeまたはLemon Squeezy等を通じて行い、トライアル終了後は月額プランは1か月単位、年額プランは1年単位で自動更新されます。解約は次回更新前までに所定の手続きが必要です。',
   '実況配信・動画投稿は原則として許可されています（第9条）。有料コンテンツを含む配信も可能です。',
   '禁止事項、免責、個人情報の取扱いは本規約およびプライバシーポリシーに従います。',
@@ -677,15 +677,15 @@ const webHighlightsJa: string[] = [
 
 const webHighlightsEn: string[] = [
   'The Service is a web-based platform for jazz learning support.',
-  'Paid plans are Premium (¥3,980/month tax incl. or $24.99/month) and Premium + Coaching (¥9,960/month tax incl. or $63.99/month; +¥5,980/month or +$39/month when upgrading from Premium). The 7-day free trial applies only to eligible first-time Premium + Coaching signups. Annual plans are closed to new signups; existing annual subscribers remain active until cancelled or switched to monthly.',
+  'Paid plans are Premium (¥3,980/month tax incl. or $24.99/month) and Premium + Coaching (¥9,960/month tax incl. or $63.99/month; +¥5,980/month or +$39/month when upgrading from Premium). The 7-day free trial applies only to eligible first-time combined Premium + Coaching signups from a Free account (not available for upgrades from Premium or if previously used). Annual plans are closed to new signups; existing annual subscribers remain active until cancelled or switched to monthly.',
   'Payment is processed through Stripe, Lemon Squeezy, or other designated processors; after any trial, monthly plans renew every month and annual plans renew every year. Cancel before the next renewal as instructed.',
-  'Live streaming and video uploads are generally permitted (Article 9), including Premium content.',
+  'Live streaming and video uploads are generally permitted (Article 9), including paid plan content.',
   'Prohibited conduct, disclaimers, and personal data handling are governed by these Terms and the Privacy Policy.',
 ];
 
 const iosHighlightsJa: string[] = [
   '本アプリはジャズ学習支援を目的としたiOSアプリです。',
-  '有料プランはプレミアムのみで、価格は利用時点のApp Storeの表示に従います。所定の条件で7日間の無料トライアルが付与される場合があります。',
+  '有料プランはプレミアム（月額）と上位プランのプレミアム＋コーチング（月額）の2種類で、価格は利用時点のApp Storeの表示に従います（年額プレミアムは新規受付終了、既存契約者のみ継続・月額変更可）。7日間無料トライアルはプレミアム＋コーチングの初回申込時のみ対象となります（同一サブスクリプショングループでの利用履歴等により対象外となる場合あり）。',
   '課金・解約・返金はAppleのIn-App PurchaseおよびApp Storeの設定に従います。アプリを削除しただけではサブスクリプションは解約されません。',
   '実況配信・動画投稿は原則として許可されています（第9条）。有料コンテンツを含む配信も可能です。',
   '個人情報はiOS版プライバシーポリシーに従います。',
@@ -693,9 +693,9 @@ const iosHighlightsJa: string[] = [
 
 const iosHighlightsEn: string[] = [
   'The App is an iOS application for jazz learning support.',
-  'The only paid plan is Premium; pricing follows the App Store display at the time of purchase. A seven-day free trial may be offered when eligible.',
+  'Paid plans are Premium (monthly) and the higher-tier Premium + Coaching (monthly); pricing follows the App Store display at the time of purchase (the annual Premium plan is closed to new signups; existing annual subscribers may continue or switch to monthly). A seven-day free trial applies only to eligible first-time Premium + Coaching signups (subject to Apple’s eligibility rules for the subscription group).',
   'Billing, cancellation, and refunds follow Apple In-App Purchase and App Store settings. Deleting the App does not cancel the subscription.',
-  'Live streaming and video uploads are generally permitted (Article 9), including Premium content.',
+  'Live streaming and video uploads are generally permitted (Article 9), including paid plan content.',
   'Personal information is handled under the iOS Privacy Policy.',
 ];
 

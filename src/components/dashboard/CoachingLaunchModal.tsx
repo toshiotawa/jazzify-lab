@@ -5,12 +5,10 @@ import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 import {
   fetchCoachingLaunchModalEnabled,
-  fetchCoachingSlideCatalogAudience,
 } from '@/platform/supabaseCoachingHub';
 import { fetchOwnCoachingEntitlementState } from '@/platform/supabaseCoaching';
 import {
   canAccessCoaching,
-  canShowCoachingMenu,
   shouldShowCoachingLaunchModal,
 } from '@/utils/coachingAccess';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
@@ -50,13 +48,11 @@ const CoachingLaunchModal: React.FC = () => {
         return;
       }
       try {
-        const [enabled, audience, entitlement] = await Promise.all([
+        const [enabled, entitlement] = await Promise.all([
           fetchCoachingLaunchModalEnabled(),
-          fetchCoachingSlideCatalogAudience(),
           fetchOwnCoachingEntitlementState(),
         ]);
         const canOpenCoaching =
-          canShowCoachingMenu({ isAdmin: profile.isAdmin, audience }) &&
           !entitlement.failed &&
           canAccessCoaching({
             isAdmin: profile.isAdmin,

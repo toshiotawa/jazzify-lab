@@ -2,6 +2,7 @@ import SwiftUI
 
 enum PaymentIssueBannerKind: Equatable, Sendable {
     case webWithAccess
+    case appleWithAccess
     case appleNoAccess
 }
 
@@ -15,6 +16,10 @@ struct PaymentIssueBannerView: View {
             return "お支払いに問題があります。現在は利用できます。支払い情報を更新してください。"
         case (.webWithAccess, .en):
             return "There is an issue with your payment. You still have access. Please update your payment information."
+        case (.appleWithAccess, .ja):
+            return "お支払いに問題がありますが、猶予期間中のため現在もご利用いただけます。App Store で支払い情報を更新してください。"
+        case (.appleWithAccess, .en):
+            return "There is an issue with your payment. You still have access during the grace period. Please update your payment method in the App Store."
         case (.appleNoAccess, .ja):
             return "お支払いに問題があります。現在ご利用を停止しています。支払い情報を更新してください。"
         case (.appleNoAccess, .en):
@@ -24,7 +29,7 @@ struct PaymentIssueBannerView: View {
 
     private var style: (border: Color, bg: Color, icon: Color) {
         switch kind {
-        case .webWithAccess:
+        case .webWithAccess, .appleWithAccess:
             return (.orange.opacity(0.55), .orange.opacity(0.12), .orange)
         case .appleNoAccess:
             return (.red.opacity(0.55), .red.opacity(0.12), .red)

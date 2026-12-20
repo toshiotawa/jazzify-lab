@@ -16,6 +16,8 @@ final class StoreManager: ObservableObject {
     @Published var isSubscribed = false
     @Published var hasActiveCoachingIAP = false
     @Published var currentSubscription: Transaction?
+    /// サーバー側 (`apple-webhook` `client_sync`) で署名検証・同期が完了した最新のコーチング取引ID
+    @Published private(set) var lastServerSyncedCoachingTransactionID: UInt64?
     /// Apple ID には有効な購読があるが、`appAccountToken` がログイン中の会員と一致しない
     @Published var subscriptionBelongsToOtherAccount = false
 
@@ -32,6 +34,7 @@ final class StoreManager: ObservableObject {
             isSubscribed = false
             hasActiveCoachingIAP = false
             currentSubscription = nil
+            lastServerSyncedCoachingTransactionID = nil
         }
     }
 
@@ -107,7 +110,7 @@ final class StoreManager: ObservableObject {
             }
         }
 
-        await checkCurrentEntitlements()
+        _ = await checkCurrentEntitlements()
     }
 
     func purchase(_ product: Product) async throws {
@@ -123,8 +126,12 @@ final class StoreManager: ObservableObject {
             switch result {
             case .success(let verification):
                 let transaction = try checkVerified(verification)
+                try await syncWithServer(
+                    jwsRepresentation: verification.jwsRepresentation,
+                    transaction: transaction
+                )
                 await transaction.finish()
-                await handleSuccessfulPurchase(transaction, product: product)
+                handleSuccessfulPurchase(transaction, product: product)
                 purchaseState = .purchased
 
             case .userCancelled:
@@ -142,14 +149,29 @@ final class StoreManager: ObservableObject {
         }
     }
 
-    func restorePurchases() async {
+    /// App Store とローカル購入履歴を同期し、有効な Apple 購読があれば必ずサーバーへ JWS を再送信して権限を復旧する。
+    @discardableResult
+    func restorePurchases() async -> Bool {
         purchaseState = .restoring
         do {
             try await AppStore.sync()
-            await checkCurrentEntitlements()
-            purchaseState = isSubscribed ? .purchased : .idle
+            let matched = await checkCurrentEntitlements()
+            if let matched {
+                try await syncWithServer(
+                    jwsRepresentation: matched.jwsRepresentation,
+                    transaction: matched.transaction
+                )
+                if matched.transaction.productID == Config.iapCoachingProductID {
+                    lastServerSyncedCoachingTransactionID = matched.transaction.id
+                }
+                purchaseState = .purchased
+                return true
+            }
+            purchaseState = .idle
+            return false
         } catch {
             purchaseState = .failed(error.localizedDescription)
+            return false
         }
     }
 
@@ -180,37 +202,53 @@ final class StoreManager: ObservableObject {
         return candidateExpiry > currentExpiry
     }
 
-    private func checkCurrentEntitlements() async {
+    private struct VerifiedEntitlement {
+        let transaction: Transaction
+        let jwsRepresentation: String
+    }
+
+    @discardableResult
+    private func checkCurrentEntitlements() async -> VerifiedEntitlement? {
         var foundActive = false
         var foundCoaching = false
         var mismatch = false
-        var matchedTransaction: Transaction?
+        var matchedEntitlement: VerifiedEntitlement?
+        let now = Date()
 
         for await result in Transaction.currentEntitlements {
-            if let transaction = try? checkVerified(result) {
-                guard isJazzifyProductID(transaction.productID),
-                      transaction.revocationDate == nil else { continue }
-                switch entitlementAlignment(for: transaction) {
-                case .matches:
-                    foundActive = true
-                    if transaction.productID == Config.iapCoachingProductID {
-                        foundCoaching = true
-                    }
-                    if isHigherPriorityTransaction(transaction, than: matchedTransaction) {
-                        matchedTransaction = transaction
-                    }
-                case .wrongAccount:
-                    mismatch = true
-                case .notForThisProduct:
-                    break
+            guard let transaction = try? checkVerified(result) else { continue }
+            guard isJazzifyProductID(transaction.productID),
+                  transaction.revocationDate == nil else { continue }
+            if let expiration = transaction.expirationDate, expiration <= now {
+                continue
+            }
+            switch entitlementAlignment(for: transaction) {
+            case .matches:
+                foundActive = true
+                if transaction.productID == Config.iapCoachingProductID {
+                    foundCoaching = true
                 }
+                if isHigherPriorityTransaction(transaction, than: matchedEntitlement?.transaction) {
+                    matchedEntitlement = VerifiedEntitlement(
+                        transaction: transaction,
+                        jwsRepresentation: result.jwsRepresentation
+                    )
+                }
+            case .wrongAccount:
+                mismatch = true
+            case .notForThisProduct:
+                break
             }
         }
 
         subscriptionBelongsToOtherAccount = mismatch && !foundActive
         isSubscribed = foundActive
         hasActiveCoachingIAP = foundCoaching
-        currentSubscription = matchedTransaction
+        currentSubscription = matchedEntitlement?.transaction
+        if !foundCoaching {
+            lastServerSyncedCoachingTransactionID = nil
+        }
+        return matchedEntitlement
     }
 
     private enum EntitlementAlignment {
@@ -232,28 +270,47 @@ final class StoreManager: ObservableObject {
             }
             return .matches
         }
-        // トークンなし（移行前の取引など）はエンタイトルメントは信頼し、サーバー同期で整合を取る
+        // トークンなし（移行前の取引など）はサーバー側の所有権照合で検証する
         return .matches
     }
 
     private func handleTransactionResult(_ result: VerificationResult<Transaction>) async {
         guard let transaction = try? checkVerified(result) else { return }
-        await transaction.finish()
 
-        if isJazzifyProductID(transaction.productID) {
-            await checkCurrentEntitlements()
+        let now = Date()
+        let isActiveForThisUser =
+            isJazzifyProductID(transaction.productID)
+            && transaction.revocationDate == nil
+            && (transaction.expirationDate.map { $0 > now } ?? true)
+            && entitlementAlignment(for: transaction) == .matches
+
+        if isActiveForThisUser {
+            do {
+                try await syncWithServer(
+                    jwsRepresentation: result.jwsRepresentation,
+                    transaction: transaction
+                )
+                if transaction.productID == Config.iapCoachingProductID {
+                    lastServerSyncedCoachingTransactionID = transaction.id
+                }
+                await transaction.finish()
+            } catch {
+                // サーバー同期失敗時は finish せず StoreKit の未完了取引として保持し、次回再送・復元で救済する
+            }
+        } else {
+            await transaction.finish()
         }
 
-        if transaction.revocationDate == nil,
-           entitlementAlignment(for: transaction) == .matches {
-            await syncWithServer(transaction)
+        if isJazzifyProductID(transaction.productID) {
+            _ = await checkCurrentEntitlements()
         }
     }
 
-    private func handleSuccessfulPurchase(_ transaction: Transaction, product: Product? = nil) async {
+    private func handleSuccessfulPurchase(_ transaction: Transaction, product: Product? = nil) {
         isSubscribed = true
         if transaction.productID == Config.iapCoachingProductID {
             hasActiveCoachingIAP = true
+            lastServerSyncedCoachingTransactionID = transaction.id
         }
         if isHigherPriorityTransaction(transaction, than: currentSubscription) {
             currentSubscription = transaction
@@ -277,46 +334,70 @@ final class StoreManager: ObservableObject {
                 currency: currency
             )
         }
-        await syncWithServer(transaction)
     }
 
-    private func syncWithServer(_ transaction: Transaction) async {
-        do {
-            let token = try await SupabaseService.shared.accessToken()
-            guard let userId = currentUserId else { return }
-            let url = Config.supabaseURL
-                .appendingPathComponent("functions")
-                .appendingPathComponent("v1")
-                .appendingPathComponent("apple-webhook")
+    private func syncWithServer(
+        jwsRepresentation: String,
+        transaction: Transaction
+    ) async throws {
+        guard currentUserId != nil else {
+            throw StoreError.notSignedIn
+        }
+        let token = try await SupabaseService.shared.accessToken()
+        let url = Config.supabaseURL
+            .appendingPathComponent("functions")
+            .appendingPathComponent("v1")
+            .appendingPathComponent("apple-webhook")
 
-            struct SyncPayload: Encodable {
-                let transactionId: String
-                let productId: String
-                let originalTransactionId: String
-                let appAccountToken: String
-                let expiresDate: Int?
-                let action: String
+        struct SyncPayload: Encodable {
+            let action: String
+            let signedTransactionInfo: String
+        }
+
+        struct SyncResponse: Decodable {
+            let success: Bool?
+            let error: String?
+            let skipped: String?
+        }
+
+        let payload = SyncPayload(
+            action: "client_sync",
+            signedTransactionInfo: jwsRepresentation
+        )
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue(Config.supabaseAnonKey, forHTTPHeaderField: "apikey")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(payload)
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let http = response as? HTTPURLResponse else {
+            throw StoreError.serverSyncFailed("Invalid server response")
+        }
+
+        let decoded = try? JSONDecoder().decode(SyncResponse.self, from: data)
+
+        if http.statusCode == 409 {
+            let reason = decoded?.error ?? ""
+            if reason == "active_other_provider" || reason == "active_other_provider_coaching" {
+                throw StoreError.syncBlockedByOtherProvider
             }
+            throw StoreError.serverSyncFailed(reason.isEmpty ? "Conflict (\(http.statusCode))" : reason)
+        }
 
-            let expiresDateMs = transaction.expirationDate.map { Int($0.timeIntervalSince1970 * 1000) }
-            let payload = SyncPayload(
-                transactionId: String(transaction.id),
-                productId: transaction.productID,
-                originalTransactionId: String(transaction.originalID),
-                appAccountToken: userId.uuidString.lowercased(),
-                expiresDate: expiresDateMs,
-                action: "client_sync"
-            )
+        guard (200..<300).contains(http.statusCode) else {
+            let detail = decoded?.error ?? "HTTP \(http.statusCode)"
+            throw StoreError.serverSyncFailed(detail)
+        }
 
-            var request = URLRequest(url: url)
-            request.httpMethod = "POST"
-            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            request.httpBody = try JSONEncoder().encode(payload)
+        if let errorMessage = decoded?.error, !errorMessage.isEmpty {
+            throw StoreError.serverSyncFailed(errorMessage)
+        }
 
-            _ = try await URLSession.shared.data(for: request)
-        } catch {
-            // server sync failure is non-fatal
+        if transaction.productID == Config.iapCoachingProductID {
+            lastServerSyncedCoachingTransactionID = transaction.id
         }
     }
 
@@ -356,13 +437,19 @@ enum PurchaseState: Equatable {
 enum StoreError: LocalizedError {
     case verificationFailed
     case notSignedIn
+    case serverSyncFailed(String)
+    case syncBlockedByOtherProvider
 
     var errorDescription: String? {
         switch self {
         case .verificationFailed:
-            return "Transaction verification failed"
+            return "購入情報の検証に失敗しました。しばらくしてから「購入を復元」をお試しください。"
         case .notSignedIn:
-            return "Not signed in"
+            return "ログイン状態を確認できませんでした。再度ログインしてお試しください。"
+        case .serverSyncFailed(let detail):
+            return "購入内容のサーバー反映に失敗しました（\(detail)）。通信状況を確認のうえ「購入を復元」をお試しください。"
+        case .syncBlockedByOtherProvider:
+            return "Web版で有効なご契約があるため、アプリ内購入を反映できませんでした。二重課金防止のため、Web版またはApp Storeの契約状況をご確認ください。"
         }
     }
 }

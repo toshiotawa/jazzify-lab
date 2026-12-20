@@ -1,5 +1,33 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  APPLE_DEFAULT_BUNDLE_ID,
+  ACTIVE_APPLE_ENTITLEMENT_LIST,
+  BLOCKING_ENTITLEMENT_LIST,
+  decideAppleClientSync,
+  effectiveApplePeriodEndMs,
+  isAppleCoachingProduct,
+  isAppleFreeTrialOffer,
+  mapAppleNotification,
+  nextAppleTrialUsed,
+  normalizeUuidString,
+  planCodeForAppleProduct,
+  rankForAppleSubscription,
+  resolveAllowedAppleEnvironments,
+  shouldExpireAppleCoachingOnNotification,
+  shouldSkipAppleMirrorForExistingProvider,
+  validateVerifiedAppleTransaction,
+  type AppleEntitlementState,
+  type AppleNotificationPayload,
+  type AppleRenewalInfo,
+  type AppleTransactionInfo,
+  type ExistingAppleCoachingSnapshot,
+  type ExistingAppleSubscriptionSnapshot,
+} from "../_shared/appleBilling.ts";
+import {
+  AppleJwsVerificationError,
+  verifyAppleJws,
+} from "../_shared/appleJwsVerifier.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -7,203 +35,20 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-type EntitlementState =
-  | "active"
-  | "payment_issue_with_access"
-  | "payment_issue_no_access"
-  | "cancelled_but_active_until_end"
-  | "expired";
-
-interface AppleNotification {
-  notificationType: string;
-  subtype?: string;
-  data?: {
-    signedTransactionInfo?: string;
-    signedRenewalInfo?: string;
-  };
+function jsonResponse(body: Record<string, unknown>, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
 }
 
-interface AppleTransactionInfo {
-  appAccountToken?: string;
-  originalTransactionId?: string;
-  expiresDate?: number;
-  productId?: string;
-  offerDiscountType?: string;
+function getExpectedBundleId(): string {
+  const configured = Deno.env.get("APPLE_BUNDLE_ID")?.trim();
+  return configured && configured.length > 0 ? configured : APPLE_DEFAULT_BUNDLE_ID;
 }
 
-interface AppleRenewalInfo {
-  autoRenewProductId?: string;
-}
-
-interface ExistingSubscriptionRow {
-  provider?: string | null;
-  entitlement_state?: string | null;
-  plan_code?: string | null;
-  provider_product_id?: string | null;
-  trial_used?: boolean | null;
-  trial_used_at?: string | null;
-}
-
-function decodeJWSPayload(jws: string): Record<string, unknown> {
-  const parts = jws.split(".");
-  if (parts.length !== 3) throw new Error("Invalid JWS");
-  const payload = atob(parts[1].replace(/-/g, "+").replace(/_/g, "/"));
-  return JSON.parse(payload);
-}
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/** App Store の月額サブスク Product ID（iOS Config.iapMonthlyProductID と一致させる） */
-const APPLE_MONTHLY_PRODUCT_ID = "jp.jazzify.premium.monthly";
-
-/** App Store の年額サブスク Product ID（iOS Config.iapYearlyProductID と一致させる） */
-const APPLE_YEARLY_PRODUCT_ID = "jp.jazzify.premium.yearly";
-
-/** App Store のプレミアム＋コーチング上位プラン Product ID */
-const APPLE_COACHING_PRODUCT_ID = "jp.jazzify.coaching.monthly";
-
-const ACTIVE_ENTITLEMENT_LIST: EntitlementState[] = [
-  "active",
-  "payment_issue_with_access",
-  "cancelled_but_active_until_end",
-];
-
-const ACTIVE_ENTITLEMENT_STATES = new Set<string>(ACTIVE_ENTITLEMENT_LIST);
-
-const COACHING_EXPIRE_ON_NON_COACHING_NOTIFICATION_TYPES = new Set<string>([
-  "SUBSCRIBED",
-  "DID_RENEW",
-  "EXPIRED",
-  "REFUND",
-  "REVOKE",
-]);
-
-function isAppleCoachingProduct(productId: string | undefined): boolean {
-  return productId === APPLE_COACHING_PRODUCT_ID;
-}
-
-function planCodeForAppleProduct(productId: string | undefined): string | null {
-  if (!productId) return null;
-  if (productId === APPLE_YEARLY_PRODUCT_ID) return "core_yearly";
-  if (productId === APPLE_MONTHLY_PRODUCT_ID || productId === APPLE_COACHING_PRODUCT_ID) {
-    return "core_monthly";
-  }
-  return "core_monthly";
-}
-
-function isActiveEntitlementState(entitlementState: string | null | undefined): boolean {
-  return entitlementState != null && ACTIVE_ENTITLEMENT_STATES.has(entitlementState);
-}
-
-function shouldSkipAppleMirrorForExistingProvider(
-  existing: Pick<ExistingSubscriptionRow, "provider" | "entitlement_state"> | null | undefined,
-): boolean {
-  if (!existing?.provider || existing.provider === "apple" || existing.provider === "none") {
-    return false;
-  }
-  return isActiveEntitlementState(existing.entitlement_state);
-}
-
-function shouldExpireAppleCoachingOnNotification(
-  notificationType: string,
-  productId: string | undefined,
-  mappedEntitlementState: EntitlementState,
-): boolean {
-  if (isAppleCoachingProduct(productId)) {
-    return false;
-  }
-  if (notificationType === "DID_CHANGE_RENEWAL_PREF") {
-    return false;
-  }
-  if (mappedEntitlementState === "expired") {
-    return true;
-  }
-  return (
-    typeof productId === "string" &&
-    productId.length > 0 &&
-    COACHING_EXPIRE_ON_NON_COACHING_NOTIFICATION_TYPES.has(notificationType)
-  );
-}
-
-function normalizeUuidString(value: string): string | null {
-  const lower = value.trim().toLowerCase();
-  return UUID_RE.test(lower) ? lower : null;
-}
-
-function isAppleFreeTrialOffer(transactionInfo: AppleTransactionInfo | undefined): boolean {
-  return transactionInfo?.offerDiscountType === "FREE_TRIAL";
-}
-
-function mapAppleNotification(
-  notificationType: string,
-  subtype: string | undefined,
-  expiresDateMs: number | undefined,
-  isFreeTrial: boolean,
-  nowMs: number = Date.now(),
-): { status: string; entitlementState: EntitlementState; trialUsed?: boolean } {
-  const periodEndMs = expiresDateMs ?? 0;
-  const periodStillActive = expiresDateMs !== undefined && periodEndMs > nowMs;
-
-  switch (notificationType) {
-    case "SUBSCRIBED":
-      if (subtype === "INITIAL_BUY" && isFreeTrial) {
-        return { status: "trial", entitlementState: "active", trialUsed: true };
-      }
-      return { status: "active", entitlementState: "active" };
-    case "DID_RENEW":
-      return { status: "active", entitlementState: "active" };
-    case "DID_FAIL_TO_RENEW":
-      return { status: "billing_retry", entitlementState: "payment_issue_no_access" };
-    case "GRACE_PERIOD_STARTED":
-      return { status: "grace", entitlementState: "active" };
-    case "EXPIRED":
-      return { status: "expired", entitlementState: "expired" };
-    case "DID_CHANGE_RENEWAL_STATUS":
-      if (subtype === "AUTO_RENEW_DISABLED") {
-        if (expiresDateMs === undefined || periodStillActive) {
-          return { status: "canceled", entitlementState: "cancelled_but_active_until_end" };
-        }
-        return { status: "canceled", entitlementState: "expired" };
-      }
-      if (subtype === "AUTO_RENEW_ENABLED") {
-        return { status: "active", entitlementState: "active" };
-      }
-      return { status: "active", entitlementState: "active" };
-    case "REVOKE":
-    case "REFUND":
-      return { status: "expired", entitlementState: "expired" };
-    case "OFFER_REDEEMED":
-      return { status: "trial", entitlementState: "active", trialUsed: true };
-    case "DID_CHANGE_RENEWAL_PREF":
-      if (subtype === "UPGRADE" && isFreeTrial) {
-        return { status: "trial", entitlementState: "active", trialUsed: true };
-      }
-      return { status: "active", entitlementState: "active" };
-    default:
-      return { status: "active", entitlementState: "active" };
-  }
-}
-
-function nextAppleTrialUsed(
-  existingTrialUsed: boolean,
-  mappedTrialUsed: boolean | undefined,
-): boolean {
-  if (existingTrialUsed) {
-    return true;
-  }
-  return mappedTrialUsed === true;
-}
-
-function rankForSubscription(provider: string, entitlementState: EntitlementState): string {
-  if (
-    entitlementState === "active" ||
-    entitlementState === "payment_issue_with_access" ||
-    entitlementState === "cancelled_but_active_until_end"
-  ) {
-    return provider === "lemon" ? "standard_global" : "standard";
-  }
-  return "free";
+function getAllowedEnvironments(): Set<string> {
+  return resolveAllowedAppleEnvironments(Deno.env.get("APPLE_ALLOWED_ENVIRONMENTS"));
 }
 
 async function recordUserMilestoneSafe(
@@ -225,6 +70,69 @@ async function recordUserMilestoneSafe(
   }
 }
 
+async function isOriginalTransactionOwnedByOtherUser(
+  supabase: ReturnType<typeof createClient>,
+  originalTransactionId: string,
+  userId: string,
+): Promise<boolean> {
+  const [{ data: otherSub, error: subErr }, { data: otherCoaching, error: coachingErr }] =
+    await Promise.all([
+      supabase
+        .from("subscriptions")
+        .select("user_id")
+        .eq("provider", "apple")
+        .eq("provider_subscription_id", originalTransactionId)
+        .neq("user_id", userId)
+        .limit(1)
+        .maybeSingle(),
+      supabase
+        .from("coaching_subscriptions")
+        .select("user_id")
+        .eq("provider", "apple")
+        .eq("provider_subscription_id", originalTransactionId)
+        .neq("user_id", userId)
+        .limit(1)
+        .maybeSingle(),
+    ]);
+
+  if (subErr || coachingErr) {
+    throw new Error(
+      `Ownership lookup failed: ${subErr?.message ?? coachingErr?.message ?? "unknown"}`,
+    );
+  }
+  return otherSub != null || otherCoaching != null;
+}
+
+async function resolveUserIdFromOriginalTransactionId(
+  supabase: ReturnType<typeof createClient>,
+  originalTransactionId: string,
+): Promise<string | null> {
+  const { data: subRow } = await supabase
+    .from("subscriptions")
+    .select("user_id")
+    .eq("provider", "apple")
+    .eq("provider_subscription_id", originalTransactionId)
+    .limit(1)
+    .maybeSingle();
+  if (typeof subRow?.user_id === "string") {
+    return normalizeUuidString(subRow.user_id);
+  }
+
+  const { data: coachingRow } = await supabase
+    .from("coaching_subscriptions")
+    .select("user_id")
+    .eq("provider", "apple")
+    .eq("provider_subscription_id", originalTransactionId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (typeof coachingRow?.user_id === "string") {
+    return normalizeUuidString(coachingRow.user_id);
+  }
+
+  return null;
+}
+
 async function syncAppleCoachingSubscription(
   supabase: ReturnType<typeof createClient>,
   input: {
@@ -232,20 +140,26 @@ async function syncAppleCoachingSubscription(
     originalTransactionId: string;
     productId: string;
     status: string;
-    entitlementState: EntitlementState;
+    entitlementState: AppleEntitlementState;
     expiresDateMs?: number;
     nowIso: string;
     clearPendingCancel?: boolean;
+    pendingCancelEffectiveAt?: string | null;
+    pendingCancelStatus?: "scheduled" | null;
   },
 ): Promise<{ synced: boolean; skipped?: "active_other_provider_coaching" }> {
-  const { data: activeOtherCoaching } = await supabase
+  const { data: activeOtherCoaching, error: otherErr } = await supabase
     .from("coaching_subscriptions")
     .select("id")
     .eq("user_id", input.userId)
     .neq("provider", "apple")
-    .in("entitlement_state", ACTIVE_ENTITLEMENT_LIST)
+    .in("entitlement_state", [...BLOCKING_ENTITLEMENT_LIST])
     .limit(1)
     .maybeSingle();
+
+  if (otherErr) {
+    throw new Error(`coaching_subscriptions lookup failed: ${otherErr.message}`);
+  }
 
   if (activeOtherCoaching) {
     return { synced: false, skipped: "active_other_provider_coaching" };
@@ -260,6 +174,8 @@ async function syncAppleCoachingSubscription(
     entitlement_state: input.entitlementState,
     billing_currency: "JPY",
     billing_interval: "month",
+    last_verified_at: input.nowIso,
+    provider_updated_at: input.nowIso,
     updated_at: input.nowIso,
   };
 
@@ -269,27 +185,39 @@ async function syncAppleCoachingSubscription(
 
   if (input.clearPendingCancel) {
     payload.pending_cancel_effective_at = null;
+    payload.pending_cancel_status = null;
+  } else if (input.pendingCancelEffectiveAt !== undefined) {
+    payload.pending_cancel_effective_at = input.pendingCancelEffectiveAt;
+    payload.pending_cancel_status = input.pendingCancelStatus ?? null;
   }
 
-  const { data: existingByTx } = await supabase
+  const { data: existingByTx, error: txLookupErr } = await supabase
     .from("coaching_subscriptions")
     .select("id")
     .eq("provider", "apple")
     .eq("provider_subscription_id", input.originalTransactionId)
+    .eq("user_id", input.userId)
     .maybeSingle();
 
-  const existingRow =
-    existingByTx ??
-    (
-      await supabase
-        .from("coaching_subscriptions")
-        .select("id")
-        .eq("user_id", input.userId)
-        .eq("provider", "apple")
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle()
-    ).data;
+  if (txLookupErr) {
+    throw new Error(`coaching_subscriptions lookup by tx failed: ${txLookupErr.message}`);
+  }
+
+  let existingRow = existingByTx;
+  if (!existingRow) {
+    const { data: latestAppleCoaching, error: latestErr } = await supabase
+      .from("coaching_subscriptions")
+      .select("id")
+      .eq("user_id", input.userId)
+      .eq("provider", "apple")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (latestErr) {
+      throw new Error(`coaching_subscriptions latest lookup failed: ${latestErr.message}`);
+    }
+    existingRow = latestAppleCoaching;
+  }
 
   if (existingRow?.id !== undefined) {
     const { error } = await supabase
@@ -320,6 +248,9 @@ async function expireAppleCoachingSubscriptionIfActive(
       status: "expired",
       entitlement_state: "expired",
       pending_cancel_effective_at: null,
+      pending_cancel_status: null,
+      last_verified_at: nowIso,
+      provider_updated_at: nowIso,
       updated_at: nowIso,
     })
     .eq("user_id", userId)
@@ -335,21 +266,196 @@ async function updateAppleCoachingPendingCancel(
   supabase: ReturnType<typeof createClient>,
   userId: string,
   pendingCancelEffectiveAt: string | null,
+  pendingCancelStatus: "scheduled" | null,
   nowIso: string,
 ): Promise<void> {
   const { error } = await supabase
     .from("coaching_subscriptions")
     .update({
       pending_cancel_effective_at: pendingCancelEffectiveAt,
+      pending_cancel_status: pendingCancelStatus,
+      last_verified_at: nowIso,
+      provider_updated_at: nowIso,
       updated_at: nowIso,
     })
     .eq("user_id", userId)
     .eq("provider", "apple")
-    .in("entitlement_state", ACTIVE_ENTITLEMENT_LIST);
+    .in("entitlement_state", [...ACTIVE_APPLE_ENTITLEMENT_LIST]);
 
   if (error) {
     throw new Error(`coaching_subscriptions pending cancel update failed: ${error.message}`);
   }
+}
+
+async function handleClientSync(
+  req: Request,
+  supabase: ReturnType<typeof createClient>,
+  body: Record<string, unknown>,
+): Promise<Response> {
+  const authHeader = req.headers.get("Authorization");
+  if (!authHeader) {
+    return jsonResponse({ error: "Unauthorized" }, 401);
+  }
+  const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+  if (!token) {
+    return jsonResponse({ error: "Unauthorized" }, 401);
+  }
+  const { data: { user }, error: authErr } = await supabase.auth.getUser(token);
+  if (authErr || !user) {
+    return jsonResponse({ error: "Invalid token" }, 401);
+  }
+  const authUserId = normalizeUuidString(user.id);
+  if (!authUserId) {
+    return jsonResponse({ error: "Invalid user id" }, 401);
+  }
+
+  const signedTransactionInfo =
+    typeof body.signedTransactionInfo === "string" ? body.signedTransactionInfo.trim() : "";
+  if (!signedTransactionInfo) {
+    return jsonResponse({ error: "Missing signedTransactionInfo" }, 400);
+  }
+
+  const nowMs = Date.now();
+  let verifiedTx: AppleTransactionInfo;
+  try {
+    const verified = await verifyAppleJws<AppleTransactionInfo>(signedTransactionInfo, { nowMs });
+    verifiedTx = verified.payload;
+  } catch (err) {
+    const code = err instanceof AppleJwsVerificationError ? err.code : "jws_verification_failed";
+    return jsonResponse({ error: "Invalid Apple transaction signature", code }, 401);
+  }
+
+  const validation = validateVerifiedAppleTransaction(verifiedTx, {
+    expectedBundleId: getExpectedBundleId(),
+    allowedEnvironments: getAllowedEnvironments(),
+    forClientSync: true,
+    authUserId,
+    nowMs,
+  });
+
+  if (!validation.ok) {
+    return jsonResponse({ error: validation.error }, validation.statusCode);
+  }
+
+  if (
+    await isOriginalTransactionOwnedByOtherUser(
+      supabase,
+      validation.originalTransactionId,
+      user.id,
+    )
+  ) {
+    return jsonResponse({ error: "transaction_belongs_to_another_account" }, 403);
+  }
+
+  const [{ data: existing, error: existingErr }, { data: otherCoaching, error: otherCoachingErr }] =
+    await Promise.all([
+      supabase
+        .from("subscriptions")
+        .select(
+          "provider, provider_subscription_id, entitlement_state, status, provider_product_id, plan_code, current_period_ends_at, trial_used, trial_used_at",
+        )
+        .eq("user_id", user.id)
+        .maybeSingle(),
+      supabase
+        .from("coaching_subscriptions")
+        .select("provider, provider_subscription_id, entitlement_state, status, current_period_ends_at")
+        .eq("user_id", user.id)
+        .neq("provider", "apple")
+        .in("entitlement_state", [...BLOCKING_ENTITLEMENT_LIST])
+        .limit(1)
+        .maybeSingle(),
+    ]);
+
+  if (existingErr || otherCoachingErr) {
+    return jsonResponse({ error: "subscription_lookup_failed" }, 500);
+  }
+
+  const expiresDateMs = validation.expiresDateMs as number;
+  const decision = decideAppleClientSync(
+    (existing as ExistingAppleSubscriptionSnapshot | null) ?? null,
+    (otherCoaching as ExistingAppleCoachingSnapshot | null) ?? null,
+    {
+      originalTransactionId: validation.originalTransactionId,
+      productId: validation.productId,
+      expiresDateMs,
+      isFreeTrial: validation.isFreeTrial,
+    },
+  );
+
+  if (decision.action === "conflict") {
+    return jsonResponse({ error: decision.reason }, 409);
+  }
+
+  if (decision.action === "skip") {
+    return jsonResponse({ success: true, skipped: decision.reason }, 200);
+  }
+
+  const nowIso = new Date(nowMs).toISOString();
+  const upsertData: Record<string, unknown> = {
+    user_id: user.id,
+    provider: "apple",
+    provider_subscription_id: validation.originalTransactionId,
+    provider_product_id: validation.productId,
+    plan_code: decision.planCode,
+    status: decision.status,
+    entitlement_state: decision.entitlementState,
+    current_period_ends_at: new Date(expiresDateMs).toISOString(),
+    trial_used: decision.trialUsed,
+    updated_at: nowIso,
+  };
+  if (decision.trialBecameUsed) {
+    upsertData.trial_used_at = nowIso;
+  }
+
+  const { error: upsertErr } = await supabase
+    .from("subscriptions")
+    .upsert(upsertData, { onConflict: "user_id" });
+
+  if (upsertErr) {
+    return jsonResponse({ error: "upsert_failed", details: upsertErr.message }, 500);
+  }
+
+  const nextRank = rankForAppleSubscription(decision.entitlementState);
+  const { error: profileErr } = await supabase
+    .from("profiles")
+    .update({ rank: nextRank })
+    .eq("id", user.id);
+
+  if (profileErr) {
+    return jsonResponse({ error: "profile_update_failed", details: profileErr.message }, 500);
+  }
+
+  if (decision.syncCoaching) {
+    const coachingResult = await syncAppleCoachingSubscription(supabase, {
+      userId: user.id,
+      originalTransactionId: validation.originalTransactionId,
+      productId: validation.productId,
+      status: decision.status,
+      entitlementState: decision.entitlementState,
+      expiresDateMs,
+      nowIso,
+      clearPendingCancel: decision.clearCoachingPendingCancel,
+    });
+    if (!coachingResult.synced) {
+      return jsonResponse(
+        { error: coachingResult.skipped ?? "coaching_sync_blocked" },
+        409,
+      );
+    }
+  } else if (decision.expireAppleCoaching) {
+    await expireAppleCoachingSubscriptionIfActive(supabase, user.id, nowIso);
+  }
+
+  if (decision.trialBecameUsed) {
+    await recordUserMilestoneSafe(supabase, user.id, "trial_start");
+  }
+
+  return jsonResponse({
+    success: true,
+    productId: validation.productId,
+    entitlementState: decision.entitlementState,
+    coachingSynced: decision.syncCoaching,
+  });
 }
 
 Deno.serve(async (req: Request) => {
@@ -367,218 +473,188 @@ Deno.serve(async (req: Request) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
-    const body = await req.json();
+    const rawBody: unknown = await req.json();
+    if (typeof rawBody !== "object" || rawBody === null || Array.isArray(rawBody)) {
+      return jsonResponse({ error: "Invalid JSON body" }, 400);
+    }
+    const body = rawBody as Record<string, unknown>;
 
     if (body.action === "client_sync") {
-      const authHeader = req.headers.get("Authorization");
-      if (!authHeader) {
-        return new Response(JSON.stringify({ error: "Unauthorized" }), {
-          status: 401,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      const token = authHeader.replace("Bearer ", "");
-      const { data: { user } } = await supabase.auth.getUser(token);
-      if (!user) {
-        return new Response(JSON.stringify({ error: "Invalid token" }), {
-          status: 401,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-
-      const tokenFromBody =
-        typeof body.appAccountToken === "string"
-          ? normalizeUuidString(body.appAccountToken)
-          : null;
-      const authUserId = normalizeUuidString(user.id);
-      if (!tokenFromBody || !authUserId || tokenFromBody !== authUserId) {
-        return new Response(JSON.stringify({ error: "appAccountToken mismatch" }), {
-          status: 403,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-
-      const { data: existing } = await supabase
-        .from("subscriptions")
-        .select("user_id, provider, entitlement_state, provider_product_id, plan_code, trial_used")
-        .eq("user_id", user.id)
-        .maybeSingle();
-
-      if (shouldSkipAppleMirrorForExistingProvider(existing)) {
-        return new Response(JSON.stringify({ received: true, skipped: "active_other_provider" }), {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-
-      const incomingProductId =
-        typeof body.productId === "string" && body.productId.trim().length > 0
-          ? body.productId.trim()
-          : undefined;
-      const incomingIsCoaching = isAppleCoachingProduct(incomingProductId);
-
-      if (
-        existing &&
-        existing.provider === "apple" &&
-        isActiveEntitlementState(existing.entitlement_state)
-      ) {
-        const existingIsCoaching = isAppleCoachingProduct(
-          existing.provider_product_id ?? undefined,
-        );
-        if (existingIsCoaching && !incomingIsCoaching) {
-          return new Response(JSON.stringify({ received: true, skipped: "subscription_row_exists" }), {
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          });
-        }
-        if (!incomingProductId || existing.provider_product_id === incomingProductId) {
-          return new Response(JSON.stringify({ received: true, skipped: "subscription_row_exists" }), {
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          });
-        }
-      }
-
-      const clientPlanCode = planCodeForAppleProduct(incomingProductId) ?? "core_monthly";
-      const nowIso = new Date().toISOString();
-
-      const upsertData: Record<string, unknown> = {
-        user_id: user.id,
-        provider: "apple",
-        provider_subscription_id: body.originalTransactionId,
-        provider_product_id: incomingProductId ?? null,
-        plan_code: clientPlanCode,
-        status: "active",
-        entitlement_state: "active",
-        trial_used: existing?.trial_used === true,
-        updated_at: nowIso,
-      };
-
-      const { error: upsertErr } = await supabase
-        .from("subscriptions")
-        .upsert(upsertData, { onConflict: "user_id" });
-
-      if (upsertErr) {
-        return new Response(JSON.stringify({ error: "upsert_failed", details: upsertErr.message }), {
-          status: 500,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-
-      await supabase.from("profiles").update({ rank: "standard" }).eq("id", user.id);
-
-      if (
-        incomingIsCoaching &&
-        incomingProductId &&
-        typeof body.originalTransactionId === "string" &&
-        body.originalTransactionId.length > 0
-      ) {
-        await syncAppleCoachingSubscription(supabase, {
-          userId: user.id,
-          originalTransactionId: body.originalTransactionId,
-          productId: incomingProductId,
-          status: "active",
-          entitlementState: "active",
-          expiresDateMs: typeof body.expiresDate === "number" ? body.expiresDate : undefined,
-          nowIso,
-          clearPendingCancel: true,
-        });
-      }
-
-      return new Response(JSON.stringify({ success: true }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return await handleClientSync(req, supabase, body);
     }
 
-    const signedPayload = body.signedPayload;
+    const signedPayload = typeof body.signedPayload === "string" ? body.signedPayload.trim() : "";
     if (!signedPayload) {
-      return new Response(JSON.stringify({ error: "Missing signedPayload" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ error: "Missing signedPayload" }, 400);
     }
 
-    const notification = decodeJWSPayload(signedPayload) as unknown as AppleNotification;
-    const { notificationType, subtype, data } = notification;
+    const nowMs = Date.now();
+    const expectedBundleId = getExpectedBundleId();
+    const allowedEnvironments = getAllowedEnvironments();
+
+    let notification: AppleNotificationPayload;
+    try {
+      const verifiedNotification = await verifyAppleJws<AppleNotificationPayload>(signedPayload, {
+        nowMs,
+      });
+      notification = verifiedNotification.payload;
+    } catch (err) {
+      const code = err instanceof AppleJwsVerificationError ? err.code : "jws_verification_failed";
+      return jsonResponse({ error: "Invalid Apple notification signature", code }, 401);
+    }
+
+    const { notificationType, subtype, data, notificationUUID } = notification;
+    if (typeof notificationType !== "string" || notificationType.length === 0) {
+      return jsonResponse({ error: "Missing notificationType" }, 400);
+    }
+
+    if (data?.bundleId && data.bundleId !== expectedBundleId) {
+      return jsonResponse({ error: "bundle_id_mismatch" }, 403);
+    }
+    if (data?.environment && (data.environment === "Xcode" || !allowedEnvironments.has(data.environment))) {
+      return jsonResponse({ error: "disallowed_apple_environment" }, 403);
+    }
 
     let transactionInfo: AppleTransactionInfo = {};
-    if (data?.signedTransactionInfo) {
-      transactionInfo = decodeJWSPayload(data.signedTransactionInfo) as AppleTransactionInfo;
+    if (typeof data?.signedTransactionInfo === "string" && data.signedTransactionInfo.trim().length > 0) {
+      try {
+        const verifiedTx = await verifyAppleJws<AppleTransactionInfo>(
+          data.signedTransactionInfo.trim(),
+          { nowMs },
+        );
+        transactionInfo = verifiedTx.payload;
+      } catch (err) {
+        const code = err instanceof AppleJwsVerificationError ? err.code : "jws_verification_failed";
+        return jsonResponse({ error: "Invalid signedTransactionInfo signature", code }, 401);
+      }
+
+      const txValidation = validateVerifiedAppleTransaction(transactionInfo, {
+        expectedBundleId,
+        allowedEnvironments,
+        forClientSync: false,
+        nowMs,
+      });
+      if (!txValidation.ok) {
+        return jsonResponse({ error: txValidation.error }, txValidation.statusCode);
+      }
     }
 
     let renewalInfo: AppleRenewalInfo = {};
-    if (data?.signedRenewalInfo) {
+    if (typeof data?.signedRenewalInfo === "string" && data.signedRenewalInfo.trim().length > 0) {
       try {
-        renewalInfo = decodeJWSPayload(data.signedRenewalInfo) as AppleRenewalInfo;
-      } catch {
-        renewalInfo = {};
+        const verifiedRenewal = await verifyAppleJws<AppleRenewalInfo>(
+          data.signedRenewalInfo.trim(),
+          { nowMs },
+        );
+        renewalInfo = verifiedRenewal.payload;
+      } catch (err) {
+        const code = err instanceof AppleJwsVerificationError ? err.code : "jws_verification_failed";
+        return jsonResponse({ error: "Invalid signedRenewalInfo signature", code }, 401);
       }
     }
 
-    const appAccountTokenRaw = transactionInfo.appAccountToken;
-    const appAccountToken = appAccountTokenRaw
-      ? normalizeUuidString(appAccountTokenRaw)
-      : null;
-    const originalTransactionId = transactionInfo.originalTransactionId;
-    const expiresDate = transactionInfo.expiresDate;
-    const productId = transactionInfo.productId;
+    const originalTransactionId =
+      typeof transactionInfo.originalTransactionId === "string"
+        ? transactionInfo.originalTransactionId.trim()
+        : undefined;
+    const rawAppAccountToken =
+      typeof transactionInfo.appAccountToken === "string"
+        ? normalizeUuidString(transactionInfo.appAccountToken)
+        : null;
+    const resolvedUserId =
+      rawAppAccountToken ??
+      (originalTransactionId
+        ? await resolveUserIdFromOriginalTransactionId(supabase, originalTransactionId)
+        : null);
+
+    const productId =
+      typeof transactionInfo.productId === "string" ? transactionInfo.productId.trim() : undefined;
+    const rawExpiresDate =
+      typeof transactionInfo.expiresDate === "number" && Number.isFinite(transactionInfo.expiresDate)
+        ? transactionInfo.expiresDate
+        : undefined;
     const isFreeTrial = isAppleFreeTrialOffer(transactionInfo);
 
     await supabase.from("subscription_events").insert({
-      user_id: appAccountToken,
+      user_id: resolvedUserId,
       provider: "apple",
       event_type: notificationType + (subtype ? `:${subtype}` : ""),
-      provider_event_id: originalTransactionId ?? null,
-      payload: { notification: notificationType, subtype, transactionInfo },
+      provider_event_id:
+        typeof notificationUUID === "string" && notificationUUID.length > 0
+          ? notificationUUID
+          : (originalTransactionId ?? null),
+      payload: {
+        notification: notificationType,
+        subtype: subtype ?? null,
+        environment: data?.environment ?? transactionInfo.environment ?? null,
+        transactionInfo,
+        renewalInfo,
+      },
     });
 
-    if (!appAccountToken || !originalTransactionId) {
-      return new Response(JSON.stringify({ received: true, skipped: "no_user_mapping" }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    if (notificationType === "TEST") {
+      return jsonResponse({ received: true, skipped: "test_notification" });
     }
 
-    const { data: existingSub } = await supabase
+    if (!resolvedUserId || !originalTransactionId) {
+      return jsonResponse({ received: true, skipped: "no_user_mapping" });
+    }
+
+    const { data: existingSub, error: existingSubErr } = await supabase
       .from("subscriptions")
-      .select("provider, entitlement_state, plan_code, provider_product_id, trial_used, trial_used_at")
-      .eq("user_id", appAccountToken)
+      .select(
+        "provider, provider_subscription_id, entitlement_state, status, plan_code, provider_product_id, current_period_ends_at, trial_used, trial_used_at",
+      )
+      .eq("user_id", resolvedUserId)
       .maybeSingle();
 
-    if (shouldSkipAppleMirrorForExistingProvider(existingSub)) {
-      return new Response(JSON.stringify({ received: true, skipped: "active_other_provider" }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    if (existingSubErr) {
+      throw new Error(`subscriptions lookup failed: ${existingSubErr.message}`);
     }
 
-    const nowIso = new Date().toISOString();
+    if (shouldSkipAppleMirrorForExistingProvider(existingSub as ExistingAppleSubscriptionSnapshot | null)) {
+      return jsonResponse({ received: true, skipped: "active_other_provider" });
+    }
+
+    const nowIso = new Date(nowMs).toISOString();
 
     if (notificationType === "DID_CHANGE_RENEWAL_PREF" && subtype !== "UPGRADE") {
-      const nextProductId = renewalInfo.autoRenewProductId;
-      if (subtype === "DOWNGRADE" && !isAppleCoachingProduct(nextProductId) && expiresDate !== undefined) {
+      const nextProductId =
+        typeof renewalInfo.autoRenewProductId === "string"
+          ? renewalInfo.autoRenewProductId.trim()
+          : undefined;
+      if (subtype === "DOWNGRADE" && !isAppleCoachingProduct(nextProductId) && rawExpiresDate !== undefined) {
         await updateAppleCoachingPendingCancel(
           supabase,
-          appAccountToken,
-          new Date(expiresDate).toISOString(),
+          resolvedUserId,
+          new Date(rawExpiresDate).toISOString(),
+          "scheduled",
           nowIso,
         );
       } else if (isAppleCoachingProduct(nextProductId)) {
-        await updateAppleCoachingPendingCancel(supabase, appAccountToken, null, nowIso);
+        await updateAppleCoachingPendingCancel(supabase, resolvedUserId, null, null, nowIso);
       }
-      return new Response(JSON.stringify({ received: true, skipped: "renewal_pref_change" }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ received: true, skipped: "renewal_pref_change" });
     }
 
-    const mapped = mapAppleNotification(notificationType, subtype, expiresDate, isFreeTrial);
-
-    let planCode = planCodeForAppleProduct(productId);
-    if (!planCode) {
-      planCode = existingSub?.plan_code ?? "core_monthly";
+    const mapped = mapAppleNotification(notificationType, subtype, rawExpiresDate, isFreeTrial, nowMs);
+    if (!mapped) {
+      return jsonResponse({ received: true, skipped: "non_entitlement_notification" });
     }
+
+    const effectiveExpiresDateMs = effectiveApplePeriodEndMs(mapped, transactionInfo, renewalInfo);
+
+    const planCode =
+      planCodeForAppleProduct(productId) ??
+      (existingSub as ExistingAppleSubscriptionSnapshot | null)?.plan_code ??
+      "core_monthly";
 
     const existingTrialUsed = existingSub?.trial_used === true;
     const nextTrialUsed = nextAppleTrialUsed(existingTrialUsed, mapped.trialUsed);
     const trialBecameUsed = nextTrialUsed && !existingTrialUsed;
 
     const upsertData: Record<string, unknown> = {
-      user_id: appAccountToken,
+      user_id: resolvedUserId,
       provider: "apple",
       provider_subscription_id: originalTransactionId,
       plan_code: planCode,
@@ -592,29 +668,58 @@ Deno.serve(async (req: Request) => {
       upsertData.provider_product_id = productId;
     }
 
-    if (expiresDate) {
-      upsertData.current_period_ends_at = new Date(expiresDate).toISOString();
+    if (effectiveExpiresDateMs !== undefined) {
+      upsertData.current_period_ends_at = new Date(effectiveExpiresDateMs).toISOString();
+    }
+
+    if (mapped.entitlementState === "cancelled_but_active_until_end" && effectiveExpiresDateMs !== undefined) {
+      upsertData.pending_cancel_effective_at = new Date(effectiveExpiresDateMs).toISOString();
+      upsertData.pending_cancel_status = "scheduled";
+    } else if (mapped.entitlementState === "active" || mapped.entitlementState === "expired") {
+      upsertData.pending_cancel_effective_at = null;
+      upsertData.pending_cancel_status = null;
     }
 
     if (trialBecameUsed) {
       upsertData.trial_used_at = nowIso;
     }
 
-    await supabase.from("subscriptions").upsert(upsertData, { onConflict: "user_id" });
+    const { error: upsertErr } = await supabase
+      .from("subscriptions")
+      .upsert(upsertData, { onConflict: "user_id" });
 
-    const rank = rankForSubscription("apple", mapped.entitlementState);
-    await supabase.from("profiles").update({ rank }).eq("id", appAccountToken);
+    if (upsertErr) {
+      throw new Error(`subscriptions upsert failed: ${upsertErr.message}`);
+    }
+
+    const rank = rankForAppleSubscription(mapped.entitlementState);
+    const { error: profileErr } = await supabase
+      .from("profiles")
+      .update({ rank })
+      .eq("id", resolvedUserId);
+
+    if (profileErr) {
+      throw new Error(`profiles rank update failed: ${profileErr.message}`);
+    }
 
     if (isAppleCoachingProduct(productId) && productId) {
+      const shouldSetCancelSchedule =
+        mapped.entitlementState === "cancelled_but_active_until_end" &&
+        effectiveExpiresDateMs !== undefined;
       await syncAppleCoachingSubscription(supabase, {
-        userId: appAccountToken,
+        userId: resolvedUserId,
         originalTransactionId,
         productId,
         status: mapped.status,
         entitlementState: mapped.entitlementState,
-        expiresDateMs: expiresDate,
+        expiresDateMs: effectiveExpiresDateMs,
         nowIso,
-        clearPendingCancel: mapped.status === "active" && mapped.entitlementState === "active",
+        clearPendingCancel:
+          mapped.entitlementState === "active" || mapped.entitlementState === "expired",
+        pendingCancelEffectiveAt: shouldSetCancelSchedule
+          ? new Date(effectiveExpiresDateMs).toISOString()
+          : undefined,
+        pendingCancelStatus: shouldSetCancelSchedule ? "scheduled" : undefined,
       });
     } else if (
       shouldExpireAppleCoachingOnNotification(
@@ -623,20 +728,15 @@ Deno.serve(async (req: Request) => {
         mapped.entitlementState,
       )
     ) {
-      await expireAppleCoachingSubscriptionIfActive(supabase, appAccountToken, nowIso);
+      await expireAppleCoachingSubscriptionIfActive(supabase, resolvedUserId, nowIso);
     }
 
     if (trialBecameUsed) {
-      await recordUserMilestoneSafe(supabase, appAccountToken, "trial_start");
+      await recordUserMilestoneSafe(supabase, resolvedUserId, "trial_start");
     }
 
-    return new Response(JSON.stringify({ received: true, status: mapped.status }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse({ received: true, status: mapped.status, entitlementState: mapped.entitlementState });
   } catch (_err) {
-    return new Response(JSON.stringify({ error: "Internal server error" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse({ error: "Internal server error" }, 500);
   }
 });

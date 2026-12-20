@@ -88,6 +88,22 @@ export function formatBillingAmountLabel(
   return null;
 }
 
+export function formatBillingAmountValue(
+  amount: number,
+  planCode: string,
+  locale: 'ja' | 'en',
+  currency: BillingCurrency = 'JPY',
+): string {
+  const formatted = formatAmountForCurrency(amount, currency);
+  if (planCode === 'core_monthly') {
+    return locale === 'en' ? `${formatted}/month` : `${formatted}/月`;
+  }
+  if (planCode === 'core_yearly') {
+    return locale === 'en' ? `${formatted}/year` : `${formatted}/年`;
+  }
+  return formatted;
+}
+
 export function planIntervalLabel(
   planCode: string,
   locale: 'ja' | 'en',

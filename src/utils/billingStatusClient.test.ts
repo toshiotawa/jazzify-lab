@@ -1,7 +1,9 @@
 import {
   applyOptimisticBillingAfterResume,
+  nextBillingAmountFromPayload,
   normalizeBillingStatusPayload,
 } from '@/utils/billingStatusClient';
+import { formatBillingAmountValue } from '@/utils/premiumPricing';
 
 describe('normalizeBillingStatusPayload', () => {
   it('derives can_* flags when API omits them (pre-deploy billing-status)', () => {
@@ -359,5 +361,63 @@ describe('normalizeBillingStatusPayload', () => {
 
     expect(optimistic?.status).toBe('trial');
     expect(optimistic?.entitlement_state).toBe('active');
+  });
+});
+
+describe('nextBillingAmountFromPayload', () => {
+  it('returns bundled JPY and USD next billing amounts for formatting', () => {
+    const jpyBundled = normalizeBillingStatusPayload({
+      provider: 'stripe',
+      status: 'active',
+      entitlement_state: 'active',
+      plan_code: 'core_monthly',
+      billing_currency: 'JPY',
+      next_billing_amount_jpy: 9960,
+      coaching_subscription: {
+        provider: 'stripe',
+        status: 'active',
+        entitlement_state: 'active',
+        current_period_ends_at: '2027-01-12T00:00:00.000Z',
+        pending_cancel_effective_at: null,
+        next_billing_amount_jpy: null,
+        billing_currency: 'JPY',
+        is_bundled_with_premium: true,
+      },
+    });
+    const jpyAmount = nextBillingAmountFromPayload(jpyBundled);
+    expect(jpyAmount).toBe(9960);
+    expect(
+      jpyAmount !== null ? formatBillingAmountValue(jpyAmount, jpyBundled.plan_code, 'ja', 'JPY') : null,
+    ).toBe('¥9,960/月');
+    expect(jpyBundled.coaching_subscription?.is_bundled_with_premium).toBe(true);
+
+    const usdBundled = normalizeBillingStatusPayload({
+      provider: 'stripe',
+      status: 'active',
+      entitlement_state: 'active',
+      plan_code: 'core_monthly',
+      billing_currency: 'USD',
+      next_billing_amount_usd: 63.99,
+      coaching_subscription: {
+        provider: 'stripe',
+        status: 'active',
+        entitlement_state: 'active',
+        current_period_ends_at: '2027-01-12T00:00:00.000Z',
+        pending_cancel_effective_at: null,
+        next_billing_amount_jpy: null,
+        next_billing_amount_usd: 39,
+        billing_currency: 'USD',
+        is_bundled_with_premium: true,
+      },
+    });
+    const usdAmount = nextBillingAmountFromPayload(usdBundled);
+    expect(usdAmount).toBe(63.99);
+    expect(
+      usdAmount !== null ? formatBillingAmountValue(usdAmount, usdBundled.plan_code, 'en', 'USD') : null,
+    ).toBe('$63.99/month');
+  });
+
+  it('returns null when payload is null', () => {
+    expect(nextBillingAmountFromPayload(null)).toBeNull();
   });
 });

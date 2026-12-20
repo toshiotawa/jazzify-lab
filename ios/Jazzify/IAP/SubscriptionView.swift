@@ -62,7 +62,7 @@ struct SubscriptionView: View {
     }
 
     private var hasCoaching: Bool {
-        appState.isCoachingSubscribed || store.hasActiveCoachingIAP
+        appState.isCoachingSubscribed
     }
 
     private var selectedProduct: Product? {
@@ -71,7 +71,7 @@ struct SubscriptionView: View {
             if id == Config.iapProductID { return store.monthlyProduct }
         }
         if entry == .coaching {
-            return store.coachingProduct ?? store.monthlyProduct
+            return store.coachingProduct
         }
         return store.monthlyProduct ?? store.coachingProduct
     }
@@ -84,9 +84,11 @@ struct SubscriptionView: View {
         [store.monthlyProduct, store.coachingProduct].compactMap { $0 }
     }
 
-    /// 選択プラン向けにトライアルUIを出すか（コーチング上位プラン限定 × intro offer × StoreKit 資格）
+    /// 選択プラン向けにトライアルUIを出すか（コーチング上位プラン限定 × intro offer × StoreKit 資格 × 初回未利用）
     private func showsIntroPaywallDetails(for product: Product) -> Bool {
-        guard appState.canShowIAP,
+        guard appState.billingStatus != nil,
+              appState.canShowIAP,
+              appState.billingStatus?.trialUsed != true,
               !hasAnyActivePlan,
               product.id == Config.iapCoachingProductID,
               product.subscription?.introductoryOffer != nil,
@@ -110,7 +112,8 @@ struct SubscriptionView: View {
     }
 
     private var showsStickyPurchaseBar: Bool {
-        appState.canShowIAP
+        appState.billingStatus != nil
+            && appState.canShowIAP
             && !hasAnyActivePlan
             && hasAnyProduct
             && selectedProduct != nil
@@ -160,7 +163,9 @@ struct SubscriptionView: View {
                             PaymentIssueBannerView(kind: bannerKind, locale: locale)
                                 .padding(.horizontal, 4)
                         }
-                        if !appState.canShowIAP {
+                        if appState.billingStatus == nil {
+                            billingStatusUnavailableSection
+                        } else if !appState.canShowIAP {
                             webSubscribedHeaderSection
                             webSubscribedSection
                         } else if hasAnyActivePlan {
@@ -198,7 +203,11 @@ struct SubscriptionView: View {
             }
             .task {
                 await store.loadProducts()
-                await appState.refreshBillingIfNeeded()
+                if appState.billingStatus == nil || appState.billingStatusLoadFailed {
+                    await appState.refreshBillingStatus()
+                } else {
+                    await appState.refreshBillingIfNeeded()
+                }
             }
             .onAppear {
                 if appState.canShowIAP,
@@ -228,8 +237,8 @@ struct SubscriptionView: View {
                           sub.introductoryOffer != nil
                     else { continue }
                     var eligible = await sub.isEligibleForIntroOffer
-                    if !eligible {
-                        // isEligibleForIntroOffer の偽陰性対策: グループ履歴ゼロなら eligible
+                    if !eligible, appState.billingStatus?.trialUsed != true {
+                        // isEligibleForIntroOffer の偽陰性対策: グループ履歴ゼロかつサーバー未利用なら eligible
                         eligible = !(await hasTransactionHistory(
                             inGroup: sub.subscriptionGroupID,
                             cache: &groupHistoryCache
@@ -390,6 +399,46 @@ struct SubscriptionView: View {
                     RoundedRectangle(cornerRadius: 10)
                         .stroke(Color.white.opacity(0.24), lineWidth: 1)
                 )
+
+                Button {
+                    Task {
+                        let restored = await store.restorePurchases()
+                        await appState.refreshBillingStatus()
+                        if restored && appState.isCoachingSubscribed {
+                            onCoachingPurchased?()
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "arrow.clockwise")
+                        Text(locale == .ja ? "購入情報を再同期・復元" : "Restore & Sync Purchases")
+                            .font(.subheadline.weight(.semibold))
+                        Spacer()
+                        if store.purchaseState == .restoring {
+                            ProgressView()
+                                .tint(.white)
+                        }
+                    }
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .padding(.horizontal, 14)
+                }
+                .buttonStyle(.plain)
+                .background(Color.white.opacity(0.08))
+                .cornerRadius(10)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10)
+                        .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                )
+                .disabled(store.purchaseState == .restoring)
+
+                if case .failed(let message) = store.purchaseState {
+                    Text(message)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
 
             Button {
@@ -452,15 +501,26 @@ struct SubscriptionView: View {
                 coachingBenefitRows
             }
 
+            Text(locale == .ja
+                 ? "※7日間無料トライアルは初回お申し込み限定のため、既存プレミアムからの変更時は対象外です。"
+                 : "Note: The 7-day free trial is for first-time subscribers only and does not apply when upgrading from Premium.")
+                .font(.caption2)
+                .foregroundStyle(.white.opacity(0.75))
+
             Button {
+                guard appState.billingStatus != nil && appState.canShowIAP else { return }
                 if let userId = appState.profile?.id {
                     AnalyticsTracker.trackBeginCheckout(userId: userId, source: SubscriptionEntry.coaching.analyticsSource)
                 }
                 Task {
-                    try? await store.purchase(product)
-                    await appState.refreshBillingStatus()
-                    if store.hasActiveCoachingIAP || appState.isCoachingSubscribed {
-                        onCoachingPurchased?()
+                    do {
+                        try await store.purchase(product)
+                        await appState.refreshBillingStatus()
+                        if appState.isCoachingSubscribed {
+                            onCoachingPurchased?()
+                        }
+                    } catch {
+                        // Error state is published on store.purchaseState
                     }
                 }
             } label: {
@@ -512,15 +572,30 @@ struct SubscriptionView: View {
     }
 
     private var coachingPreparingNotice: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "clock.fill")
-                .foregroundStyle(.orange)
-            Text(locale == .ja
-                 ? "プレミアム＋コーチングプランは現在準備中です。しばらくお待ちください。"
-                 : "The Premium + Coaching plan is currently being prepared. Please check back soon.")
-                .font(.caption)
-                .foregroundStyle(.white.opacity(0.9))
-            Spacer()
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 8) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.orange)
+                Text(locale == .ja
+                     ? "プレミアム＋コーチングプランの情報を取得できませんでした（または現在準備中です）。再読み込みをお試しいただくか、通常プレミアムプラン（月額・7日間無料対象外）をご希望の場合は下のプランを選択してください。"
+                     : "Unable to load the Premium + Coaching plan (or it is currently being prepared). Please reload, or explicitly select the regular Premium plan below (no 7-day free trial).")
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.92))
+                Spacer()
+            }
+            Button {
+                Task {
+                    await store.loadProducts()
+                    ensureDefaultPlanSelection()
+                }
+            } label: {
+                Text(locale == .ja ? "プラン情報を再読み込み" : "Reload Plans")
+                    .font(.caption.bold())
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+            }
+            .buttonStyle(.bordered)
+            .tint(.orange)
         }
         .padding(12)
         .background(Color.orange.opacity(0.12))
@@ -531,6 +606,50 @@ struct SubscriptionView: View {
         )
     }
 
+    private var billingStatusUnavailableSection: some View {
+        VStack(spacing: 16) {
+            if appState.billingStatusLoadFailed {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.largeTitle)
+                    .foregroundStyle(.orange)
+                Text(locale == .ja ? "契約状態を確認できませんでした" : "Could Not Verify Subscription Status")
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                Text(locale == .ja
+                     ? "二重課金を防ぐため、現在の契約状態を確認できるまで購入手続きを一時停止しています。通信環境をご確認のうえ再読み込みしてください。"
+                     : "To prevent duplicate billing, purchases are paused until we can confirm your current subscription status. Please check your connection and try again.")
+                    .font(.subheadline)
+                    .foregroundStyle(.gray)
+                    .multilineTextAlignment(.center)
+                Button {
+                    Task {
+                        await appState.refreshBillingStatus()
+                    }
+                } label: {
+                    Text(locale == .ja ? "契約状態を再読み込み" : "Retry Status Check")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 48)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Self.paywallAccent)
+                .disabled(appState.isRefreshingBillingStatus)
+            } else {
+                ProgressView()
+                    .tint(Self.paywallAccent)
+                Text(locale == .ja ? "契約状態を確認中…" : "Checking subscription status…")
+                    .font(.subheadline)
+                    .foregroundStyle(.gray)
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity)
+        .background(Color.white.opacity(0.06))
+        .cornerRadius(12)
+        .padding(.top, 24)
+    }
+
     private var activeSubscriptionProduct: Product? {
         if let productID = store.currentSubscription?.productID {
             if productID == Config.iapCoachingProductID { return store.coachingProduct }
@@ -538,12 +657,12 @@ struct SubscriptionView: View {
             if productID == Config.iapProductID { return store.monthlyProduct }
         }
         if hasCoaching {
-            return store.coachingProduct ?? store.monthlyProduct
+            return store.coachingProduct
         }
         if isYearlySubscription {
-            return store.yearlyProduct ?? store.monthlyProduct
+            return store.yearlyProduct
         }
-        return store.monthlyProduct ?? store.yearlyProduct
+        return store.monthlyProduct
     }
 
     private var activePlanCard: some View {
@@ -701,14 +820,14 @@ struct SubscriptionView: View {
                 appleLinkedToOtherAccountSection
             }
 
-            if hasAnyProduct, selectedProduct != nil {
+            if hasAnyProduct {
                 planSelectionSection
 
                 Button {
                     Task {
-                        await store.restorePurchases()
+                        let restored = await store.restorePurchases()
                         await appState.refreshBillingStatus()
-                        if store.hasActiveCoachingIAP || appState.isCoachingSubscribed {
+                        if restored && appState.isCoachingSubscribed {
                             onCoachingPurchased?()
                         }
                     }
@@ -801,15 +920,20 @@ struct SubscriptionView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             Button {
+                guard appState.billingStatus != nil && appState.canShowIAP else { return }
                 if let userId = appState.profile?.id {
                     AnalyticsTracker.trackBeginCheckout(userId: userId, source: entry.analyticsSource)
                 }
                 Task {
-                    try? await store.purchase(product)
-                    await appState.refreshBillingStatus()
-                    if product.id == Config.iapCoachingProductID,
-                       store.hasActiveCoachingIAP || appState.isCoachingSubscribed {
-                        onCoachingPurchased?()
+                    do {
+                        try await store.purchase(product)
+                        await appState.refreshBillingStatus()
+                        if product.id == Config.iapCoachingProductID,
+                           appState.isCoachingSubscribed {
+                            onCoachingPurchased?()
+                        }
+                    } catch {
+                        // Error state is published on store.purchaseState
                     }
                 }
             } label: {
@@ -989,9 +1113,10 @@ struct SubscriptionView: View {
         if let id = selectedPlanID {
             if id == Config.iapCoachingProductID, store.coachingProduct != nil { return }
             if id == Config.iapProductID, store.monthlyProduct != nil { return }
+            selectedPlanID = nil
         }
-        if entry == .coaching, let coaching = store.coachingProduct {
-            selectedPlanID = coaching.id
+        if entry == .coaching {
+            selectedPlanID = store.coachingProduct?.id
             return
         }
         selectedPlanID = store.monthlyProduct?.id ?? store.coachingProduct?.id
@@ -1063,12 +1188,12 @@ struct SubscriptionView: View {
         .padding(.top, 8)
     }
 
-    /// 下部は1行のみ（トライアル時は無料終了前のキャンセル、それ以外は更新前のキャンセル）
+    /// 下部は1行のみ（トライアル時は初回限定・無料終了前のキャンセル、それ以外は更新前のキャンセル）
     private var legalFooterNote: String {
         if showIntroPaywallDetails {
             return locale == .ja
-                ? "無料期間終了の24時間前までにキャンセルすると、次回の請求は発生しません。"
-                : "Cancel at least 24 hours before the trial ends to avoid the next charge."
+                ? "無料トライアルは初回お申し込み限定（同一サブスクリプショングループで過去にご利用済みの場合は対象外）です。無料期間終了の24時間前までにキャンセルすると、次回の請求は発生しません。"
+                : "Free trial is for first-time subscribers only (not available if previously used in the same subscription group). Cancel at least 24 hours before the trial ends to avoid the next charge."
         }
         return locale == .ja
             ? "更新日の24時間前までにキャンセルしない限り、自動更新されます。"
@@ -1112,6 +1237,9 @@ struct SubscriptionView: View {
             if showIntroPaywallDetails, let offer = product.subscription?.introductoryOffer {
                 return introTrialCTA(offer)
             }
+            if product.id == Config.iapCoachingProductID {
+                return locale == .ja ? "プレミアム＋コーチングを始める" : "Start Premium + Coaching"
+            }
             return locale == .ja ? "プレミアムを始める" : "Start Premium"
         }
 
@@ -1154,36 +1282,40 @@ struct SubscriptionView: View {
         }
 
         if entry == .chapterComplete && showIntroPaywallDetails {
+            let periodLabel = product.subscription?.introductoryOffer.map { introTrialDurationText($0) }
+                ?? (locale == .ja ? "7日間" : "7 days")
             if locale == .ja {
                 switch periodUnit {
                 case .year:
-                    return "本日のお支払いはありません。7日後から年額\(displayPrice)。いつでもApp Storeで解約できます。"
+                    return "初回お申し込み限定・本日のお支払いはありません。\(periodLabel)の無料期間後は年額\(displayPrice)。いつでもApp Storeで解約できます。"
                 default:
-                    return "本日のお支払いはありません。7日後から月額\(displayPrice)。いつでもApp Storeで解約できます。"
+                    return "初回お申し込み限定・本日のお支払いはありません。\(periodLabel)の無料期間後は月額\(displayPrice)。いつでもApp Storeで解約できます。"
                 }
             }
             switch periodUnit {
             case .year:
-                return "No charge today. \(displayPrice)/year after 7 days. Cancel anytime in the App Store."
+                return "First-time subscribers only · No charge today. \(displayPrice)/year after \(periodLabel). Cancel anytime in the App Store."
             default:
-                return "No charge today. \(displayPrice)/month after 7 days. Cancel anytime in the App Store."
+                return "First-time subscribers only · No charge today. \(displayPrice)/month after \(periodLabel). Cancel anytime in the App Store."
             }
         }
 
         if showIntroPaywallDetails {
+            let periodLabel = product.subscription?.introductoryOffer.map { introTrialDurationText($0) }
+                ?? (locale == .ja ? "7日間" : "7 days")
             if locale == .ja {
                 switch periodUnit {
                 case .year:
-                    return "無料期間後は年額\(displayPrice)。いつでもApp Storeで解約できます。"
+                    return "初回お申し込み限定（\(periodLabel)無料）。無料期間後は年額\(displayPrice)。いつでもApp Storeで解約できます。"
                 default:
-                    return "無料期間後は月額\(displayPrice)。いつでもApp Storeで解約できます。"
+                    return "初回お申し込み限定（\(periodLabel)無料）。無料期間後は月額\(displayPrice)。いつでもApp Storeで解約できます。"
                 }
             }
             switch periodUnit {
             case .year:
-                return "After the free period, \(displayPrice)/year. Cancel anytime in the App Store."
+                return "First-time subscribers only (\(periodLabel) free). After the free period, \(displayPrice)/year. Cancel anytime in the App Store."
             default:
-                return "After the free period, \(displayPrice)/month. Cancel anytime in the App Store."
+                return "First-time subscribers only (\(periodLabel) free). After the free period, \(displayPrice)/month. Cancel anytime in the App Store."
             }
         }
 
@@ -1200,6 +1332,38 @@ struct SubscriptionView: View {
             return "\(displayPrice)/year. Cancel anytime in the App Store."
         default:
             return "\(displayPrice)/month. Cancel anytime in the App Store."
+        }
+    }
+
+    /// トライアル期間の表記（例: 7日間 / 7 days）
+    private func introTrialDurationText(_ offer: Product.SubscriptionOffer) -> String {
+        let unit = offer.period.unit
+        let value = offer.period.value
+        if locale == .ja {
+            switch unit {
+            case .day:
+                return "\(value)日間"
+            case .week:
+                return value == 1 ? "1週間" : "\(value)週間"
+            case .month:
+                return value == 1 ? "1か月" : "\(value)か月"
+            case .year:
+                return value == 1 ? "1年" : "\(value)年"
+            @unknown default:
+                return "無料期間"
+            }
+        }
+        switch unit {
+        case .day:
+            return value == 1 ? "1 day" : "\(value) days"
+        case .week:
+            return value == 1 ? "1 week" : "\(value) weeks"
+        case .month:
+            return value == 1 ? "1 month" : "\(value) months"
+        case .year:
+            return value == 1 ? "1 year" : "\(value) years"
+        @unknown default:
+            return "the trial period"
         }
     }
 

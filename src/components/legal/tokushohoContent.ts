@@ -59,7 +59,7 @@ const WEB_TOKUSHOHO_JA: TokushohoPageCopy = {
     {
       label: '支払時期',
       value:
-        'プレミアム単体は申込完了日に初回料金が課金され、以降は1か月ごとに自動更新されます。プレミアム＋コーチングの初回申込時は、当社所定の条件に該当する場合に7日間の無料トライアル期間が付与され、トライアル終了日の翌日に初回料金が課金されます（期間中の解約で料金は発生しません）。',
+        'プレミアム単体および既存プレミアム会員によるコーチング追加申込は申込完了日に初回料金が課金され、以降は1か月ごとに自動更新されます。無料プラン（Free会員）からのプレミアム＋コーチング初回同時申込時は、当社所定の条件に該当する場合（過去の無料トライアル未利用等）に7日間の無料トライアル期間が付与され、トライアル終了日の翌日に初回料金が課金されます（期間中の解約で料金は発生しません）。',
     },
     {
       label: '引渡し時期',
@@ -133,7 +133,7 @@ const WEB_TOKUSHOHO_EN: TokushohoPageCopy = {
     {
       label: 'Payment timing',
       value:
-        'Standalone Premium is billed on the date of signup and renews monthly. Eligible first-time Premium + Coaching subscribers may receive a 7-day free trial; if you cancel before the trial ends, no charge applies. After the trial, billing starts on the next day and renews monthly.',
+        'Standalone Premium and coaching add-on upgrades from an existing Premium plan are billed on the date of signup and renew monthly. Eligible first-time combined Premium + Coaching signups from a Free account (who have not previously used a free trial) may receive a 7-day free trial; if you cancel before the trial ends, no charge applies. After the trial, billing starts on the next day and renews monthly.',
     },
     {
       label: 'Service delivery',
@@ -192,12 +192,12 @@ const IOS_TOKUSHOHO_JA: TokushohoPageCopy = {
     {
       label: '販売方法',
       value:
-        '本アプリの有料プラン（プレミアムプラン）は、Apple Inc.が運営するApp Storeを通じたアプリ内課金（In-App Purchase）により提供されます。',
+        '本アプリの有料プランは、プレミアムプラン（月額）および上位プランであるプレミアム＋コーチングプラン（月額）の2種類で、いずれもApple Inc.が運営するApp Storeを通じたアプリ内課金（In-App Purchase）の自動更新サブスクリプションにより提供されます。なお、年額プレミアムプランは新規受付を終了しており、既存の年額契約者のみ継続および月額プランへの変更が可能です。価格は利用時点のApp Store上の表示に従います。',
     },
     {
       label: '無料トライアル',
       value:
-        '当社所定の条件に該当する場合、App Storeの表示およびAppleの定める方法により、7日間の無料トライアルが付与されることがあります。',
+        '7日間の無料トライアルは、プレミアム＋コーチングプランを初回お申し込みの場合に限り対象となります。同一サブスクリプショングループで過去に有料プラン・無料体験を利用済みの場合は対象外となり、実際の資格判定および内容はAppleの判定ならびに利用時点のApp Store上の表示に従います。',
     },
     {
       label: '支払方法',
@@ -256,12 +256,12 @@ const IOS_TOKUSHOHO_EN: TokushohoPageCopy = {
     {
       label: 'Sales method',
       value:
-        'Premium plans are sold through In-App Purchase on the App Store operated by Apple Inc. Displayed prices and billing currency follow your App Store region.',
+        'Paid plans in the App are the Premium Plan (monthly) and the higher-tier Premium + Coaching Plan (monthly), both sold as auto-renewing subscriptions through In-App Purchase on the App Store operated by Apple Inc. The annual Premium Plan is closed to new signups; only existing annual subscribers may continue it or switch to a monthly plan. Displayed prices and billing currency follow the App Store display at the time of purchase.',
     },
     {
       label: 'Free trial',
       value:
-        'Eligible users may receive a 7-day free trial (or equivalent) as shown in the App Store and per Apple’s terms.',
+        'A 7-day free trial is available only for eligible first-time signups to the Premium + Coaching Plan. Users who have previously used a paid plan or free trial in the same subscription group are not eligible. Eligibility and terms follow Apple’s determination and the App Store display at the time of purchase.',
     },
     {
       label: 'Payment method',

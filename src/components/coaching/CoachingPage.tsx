@@ -7,7 +7,7 @@ import { isIOSWebView } from '@/utils/iosbridge';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
-import { canAccessCoaching, canShowCoachingMenu } from '@/utils/coachingAccess';
+import { canAccessCoaching } from '@/utils/coachingAccess';
 import {
   fetchMyPracticeDiaryDestination, shareCoachingPracticeNote, type PracticeDiaryDestination,
 } from '@/platform/supabaseDiscord';
@@ -260,7 +260,9 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
     void (async () => {
       try {
         const [audience, entitlement] = await Promise.all([
-          fetchCoachingSlideCatalogAudience(),
+          fetchCoachingSlideCatalogAudience().catch(
+            (): CoachingSlideCatalogAudience => 'admins_only',
+          ),
           fetchOwnCoachingEntitlementState(),
         ]);
         if (cancelled) {
@@ -272,14 +274,12 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
           setAllowed(null);
           return;
         }
-        const canOpen =
-          canShowCoachingMenu({ isAdmin: profile.isAdmin, audience }) &&
-          canAccessCoaching({
-            isAdmin: profile.isAdmin,
-            rank: profile.rank,
-            coachingEntitlementState: entitlement.entitlementState,
-          });
-        if (!canOpen && audience === 'subscribers') {
+        const canOpen = canAccessCoaching({
+          isAdmin: profile.isAdmin,
+          rank: profile.rank,
+          coachingEntitlementState: entitlement.entitlementState,
+        });
+        if (!canOpen) {
           const view = await fetchCoachingReadOnly(userId, isEnglishCopy);
           if (cancelled) return;
           setReadOnly(view);
