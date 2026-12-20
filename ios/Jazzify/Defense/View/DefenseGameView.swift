@@ -459,7 +459,7 @@ struct DefenseGameView: View {
 
     private static let pianoHeight: CGFloat = EarTrainingBattleStageKit.chordPadKeyboardHeight
     private static let phoneGrandStaffHeightRatio: CGFloat = 0.52
-    private static let callResponseCueBandHeight: CGFloat = 44
+    private static let callResponseCueBandHeight: CGFloat = 46
 
     private func callResponseCue(
         _ cue: DefenseCallResponsePresentation,
@@ -468,25 +468,64 @@ struct DefenseGameView: View {
     ) -> some View {
         let isListen = cue.cue == .listen
         let staffTop = staffPlacement.centerY - staffPlacement.height / 2
-        return VStack(spacing: 1) {
-            Text(cue.remainingBeats.map { String($0) } ?? " ")
-                .font(.system(size: 19, weight: .heavy, design: .monospaced))
-                .monospacedDigit()
-                .frame(height: 20)
+        let isCompact = Self.isPhone
+        let badgeSize: CGFloat = isCompact ? 38 : 42
+        let pillHeight: CGFloat = isCompact ? 36 : 40
+        let pillFill = isListen
+            ? Color(red: 0.04, green: 0.24, blue: 0.34).opacity(0.96)
+            : Color(red: 0.05, green: 0.62, blue: 0.38).opacity(0.97)
+        let pillStroke = isListen
+            ? Color(red: 0.40, green: 0.92, blue: 1.0)
+            : Color(red: 0.62, green: 0.99, blue: 0.80)
+        let pillTextColor = isListen
+            ? Color(red: 0.85, green: 0.99, blue: 1.0)
+            : Color.white
+        let pillShadow = isListen
+            ? Color.cyan.opacity(0.45)
+            : Color.green.opacity(0.55)
+        let countStroke = Color(red: 1.0, green: 0.84, blue: 0.35)
+        let countText = Color(red: 1.0, green: 0.92, blue: 0.62)
+
+        return HStack(spacing: 10) {
+            Color.clear
+                .frame(width: badgeSize, height: badgeSize)
                 .accessibilityHidden(true)
-            Text(isListen ? "Listen!" : "Play!")
-                .font(.system(size: 12, weight: .heavy, design: .rounded))
-                .padding(.horizontal, 10)
-                .frame(height: 17)
-                .background(Color.black.opacity(0.75), in: Capsule())
+
+            HStack(spacing: 6) {
+                Image(systemName: isListen ? "headphones" : "play.fill")
+                    .font(.system(size: isCompact ? 15 : 17, weight: .black))
+                Text(isListen ? "Listen!" : "Play!")
+                    .font(.system(size: isCompact ? 18 : 20, weight: .black, design: .rounded))
+                    .tracking(0.4)
+            }
+            .foregroundStyle(pillTextColor)
+            .padding(.horizontal, isCompact ? 16 : 20)
+            .frame(height: pillHeight)
+            .background(pillFill, in: Capsule())
+            .overlay(Capsule().stroke(pillStroke, lineWidth: 2))
+            .shadow(color: pillShadow, radius: 9, x: 0, y: 0)
+
+            ZStack {
+                if let beat = cue.listenBeat {
+                    Text(String(beat))
+                        .font(.system(size: isCompact ? 24 : 27, weight: .black, design: .monospaced))
+                        .monospacedDigit()
+                        .foregroundStyle(countText)
+                        .frame(width: badgeSize, height: badgeSize)
+                        .background(Color.black.opacity(0.92), in: Circle())
+                        .overlay(Circle().stroke(countStroke, lineWidth: 2))
+                        .shadow(color: Color.yellow.opacity(0.5), radius: 7, x: 0, y: 0)
+                }
+            }
+            .frame(width: badgeSize, height: badgeSize)
+            .accessibilityHidden(true)
         }
-        .foregroundStyle(isListen ? Color.cyan : Color.green)
         .frame(height: Self.callResponseCueBandHeight)
         .position(x: width / 2, y: staffTop - Self.callResponseCueBandHeight / 2)
         .allowsHitTesting(false)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(isListen ? "Listen!" : "Play!"))
-        .accessibilityValue(Text(cue.remainingBeats.map { String($0) } ?? ""))
+        .accessibilityValue(Text(cue.listenBeat.map { String($0) } ?? ""))
         .accessibilityIdentifier("defenseCallResponseCue")
     }
 

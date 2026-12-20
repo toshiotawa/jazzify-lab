@@ -44,7 +44,8 @@ struct DefenseCallResponseSnapshot: Equatable, Sendable {
 struct DefenseCallResponsePresentation: Equatable, Sendable {
     let cue: DefenseCallResponseCue
     let listeningMeasure: Int?
-    let remainingBeats: Int?
+    /// 1-based count-up beat (`1...beatsPerBar`) during the final Listen bar.
+    let listenBeat: Int?
 }
 
 enum DefenseCallResponse {
@@ -224,17 +225,20 @@ enum DefenseCallResponse {
         guard snapshot.phase == .call, let elapsed = audibleElapsedSec,
               elapsed.isFinite, elapsed >= 0, barSec.isFinite, barSec > 0,
               config.cycleBars > 0 else {
-            return .init(cue: cue, listeningMeasure: nil, remainingBeats: nil)
+            return .init(cue: cue, listeningMeasure: nil, listenBeat: nil)
         }
         let measure = snapshot.barIndexInLoop % config.cycleBars + 1
-        let meter = Double(max(1, beatsPerBar))
-        let absoluteBar = floor(elapsed / barSec)
-        let callEndSec = (absoluteBar + Double(config.callBars - measure + 1)) * barSec
-        let listenBeatsLeft = (callEndSec - elapsed) / (barSec / meter)
-        let countdown: Int? = listenBeatsLeft <= 3 + 1e-9
-            ? min(3, max(1, Int(ceil(listenBeatsLeft - 1e-9))))
-            : nil
-        return .init(cue: cue, listeningMeasure: measure, remainingBeats: countdown)
+        let listenBeat: Int?
+        if measure == config.callBars {
+            let meter = max(1, beatsPerBar)
+            let absoluteBar = floor(elapsed / barSec)
+            let barElapsedSec = max(0, elapsed - absoluteBar * barSec)
+            let beatIndex = Int(floor((barElapsedSec / barSec) * Double(meter) + 1e-9))
+            listenBeat = min(meter, max(1, beatIndex + 1))
+        } else {
+            listenBeat = nil
+        }
+        return .init(cue: cue, listeningMeasure: measure, listenBeat: listenBeat)
     }
 
     static func transitionEndBarIndex(elapsedFromPhraseStartSec: Double, barSec: Double) -> Int {

@@ -4,7 +4,7 @@ import { getPhraseChordSteps } from '@/utils/phraseChordSteps';
 export interface DefenseListenDisplay {
   readonly cue: 'listen' | 'play';
   readonly measure: number | null;
-  readonly countdown: number | null;
+  readonly beat: number | null;
 }
 
 /**

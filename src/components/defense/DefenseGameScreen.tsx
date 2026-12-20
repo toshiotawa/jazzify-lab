@@ -464,13 +464,13 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   const updateCallResponseDisplay = useCallback((
     cue: DefenseListenDisplay['cue'] | null,
     measure: number | null = null,
-    countdown: number | null = null,
+    beat: number | null = null,
   ) => {
     const prev = callResponseDisplayRef.current;
     if (cue === null ? prev === null : (
-      prev?.cue === cue && prev.measure === measure && prev.countdown === countdown
+      prev?.cue === cue && prev.measure === measure && prev.beat === beat
     )) return;
-    const next = cue === null ? null : { cue, measure, countdown };
+    const next = cue === null ? null : { cue, measure, beat };
     callResponseDisplayRef.current = next;
     setCallResponseDisplay(next);
   }, []);
@@ -2332,7 +2332,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
             }, callResponseScratchRef.current);
             runtime.enemyBehavior = snapshot.enemyBehavior;
             runtime.callResponseCue = snapshot.cue;
-            updateCallResponseDisplay(snapshot.cue, snapshot.listenMeasure, snapshot.listenCountdown);
+            updateCallResponseDisplay(snapshot.cue, snapshot.listenMeasure, snapshot.listenBeat);
             runtime.danceBeatPhase = snapshot.danceBeatPhase;
             const prevLoopIndex = lastCallResponseLoopIndexRef.current;
             if (
@@ -2913,18 +2913,53 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
           )}
           {visibleCallResponse && (
             <div
-              className="defense-call-response-cue absolute left-1/2 top-full mt-1 flex -translate-x-1/2 flex-col items-center"
+              className="defense-call-response-cue absolute left-1/2 top-full mt-2 flex -translate-x-1/2 items-center gap-2.5"
               data-defense-call-response-cue={visibleCallResponse.cue}
             >
-              <div className="flex h-6 items-center justify-center text-xl font-black leading-none tabular-nums text-amber-200">
-                {visibleCallResponse.countdown !== null && (
-                  <span data-listen-countdown={visibleCallResponse.countdown} aria-hidden>
-                    {visibleCallResponse.countdown}
+              <span className="defense-call-response-spacer h-11 w-11 shrink-0" aria-hidden />
+              <span
+                className={
+                  visibleCallResponse.cue === 'listen'
+                    ? 'defense-call-response-pill inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-cyan-300 bg-cyan-950/95 px-5 py-1.5 text-lg font-black leading-none tracking-wide text-cyan-100 shadow-[0_0_20px_rgba(34,211,238,0.45)] sm:text-xl'
+                    : 'defense-call-response-pill inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-emerald-200 bg-emerald-600/95 px-5 py-1.5 text-lg font-black leading-none tracking-wide text-white shadow-[0_0_22px_rgba(52,211,153,0.65)] sm:text-xl'
+                }
+              >
+                {visibleCallResponse.cue === 'listen' ? (
+                  <svg
+                    className="h-4 w-4 shrink-0 sm:h-5 sm:w-5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden
+                  >
+                    <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+                    <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+                  </svg>
+                ) : (
+                  <svg
+                    className="h-4 w-4 shrink-0 sm:h-5 sm:w-5"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden
+                  >
+                    <path d="M8 5.14v14l11-7-11-7z" />
+                  </svg>
+                )}
+                <span>{visibleCallResponse.cue === 'listen' ? 'Listen!' : 'Play!'}</span>
+              </span>
+              <span className="defense-call-response-count flex h-11 w-11 shrink-0 items-center justify-center">
+                {visibleCallResponse.beat !== null && (
+                  <span
+                    className="defense-call-response-count-badge flex h-full w-full items-center justify-center rounded-full border-2 border-amber-300 bg-slate-950/95 text-2xl font-black leading-none tabular-nums text-amber-200 shadow-[0_0_16px_rgba(251,191,36,0.55)] sm:text-3xl"
+                    data-listen-beat={visibleCallResponse.beat}
+                    aria-hidden
+                  >
+                    {visibleCallResponse.beat}
                   </span>
                 )}
-              </div>
-              <span className="rounded border border-white/40 bg-slate-950/90 px-2.5 py-0.5 text-sm font-black leading-none text-white">
-                {visibleCallResponse.cue === 'listen' ? 'Listen!' : 'Play!'}
               </span>
             </div>
           )}

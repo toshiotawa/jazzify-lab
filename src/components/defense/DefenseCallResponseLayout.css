@@ -2,16 +2,36 @@
    the piano leaves too little vertical room in a short landscape viewport. */
 @media (max-height: 440px) and (orientation: landscape) {
   .defense-call-response-score[data-defense-call-response-score] {
-    width: min(720px, 82vw, calc(100% - 160px));
+    width: min(720px, 82vw, calc(100% - 196px));
   }
 
   .defense-call-response-cue[data-defense-call-response-cue] {
     top: 50%;
     left: 100%;
-    width: 72px;
+    width: 92px;
     margin-top: 0;
-    margin-left: 4px;
+    margin-left: 6px;
+    flex-direction: column-reverse;
+    gap: 6px;
     transform: translateY(-50%);
     translate: none;
+  }
+
+  .defense-call-response-spacer {
+    display: none;
+  }
+
+  .defense-call-response-pill {
+    padding: 5px 10px;
+    font-size: 0.9rem;
+  }
+
+  .defense-call-response-count {
+    width: 36px;
+    height: 36px;
+  }
+
+  .defense-call-response-count-badge {
+    font-size: 1.35rem;
   }
 }

@@ -44,16 +44,16 @@ final class DefenseCallResponseTests: XCTestCase {
         )
     }
 
-    func testListeningPresentationFollowsThreeBarsAndShowsOnlyLastThreeBeats() {
+    func testListeningPresentationFollowsThreeBarsAndCountsUpFinalBar() {
         let samples: [(Double, Int, Int?)] = [
             (0, 1, nil), (1.999, 1, nil), (2, 2, nil), (3.999, 2, nil),
-            (4, 3, nil), (4.499, 3, nil), (4.5, 3, 3), (5, 3, 2),
-            (5.5, 3, 1), (5.99, 3, 1), (12, 1, nil), (16.5, 3, 3), (24, 1, nil),
+            (4, 3, 1), (4.499, 3, 1), (4.5, 3, 2), (5, 3, 3),
+            (5.5, 3, 4), (5.99, 3, 4), (12, 1, nil), (16.5, 3, 2), (24, 1, nil),
         ]
-        for (elapsed, measure, remaining) in samples {
+        for (elapsed, measure, beat) in samples {
             XCTAssertEqual(
                 listeningPresentation(elapsed: elapsed, audibleElapsed: elapsed),
-                .init(cue: .listen, listeningMeasure: measure, remainingBeats: remaining),
+                .init(cue: .listen, listeningMeasure: measure, listenBeat: beat),
                 "elapsed: \(elapsed)"
             )
         }
@@ -63,28 +63,39 @@ final class DefenseCallResponseTests: XCTestCase {
         XCTAssertEqual(listeningPresentation(elapsed: 1.5, audibleElapsed: 1.5, meter: 3)?.listeningMeasure, 2)
         XCTAssertEqual(
             listeningPresentation(elapsed: 3, audibleElapsed: 3, meter: 3),
-            .init(cue: .listen, listeningMeasure: 3, remainingBeats: 3)
+            .init(cue: .listen, listeningMeasure: 3, listenBeat: 1)
+        )
+        XCTAssertEqual(
+            listeningPresentation(elapsed: 3.5, audibleElapsed: 3.5, meter: 3),
+            .init(cue: .listen, listeningMeasure: 3, listenBeat: 2)
+        )
+        XCTAssertEqual(
+            listeningPresentation(elapsed: 4.49, audibleElapsed: 4.49, meter: 3),
+            .init(cue: .listen, listeningMeasure: 3, listenBeat: 3)
         )
         XCTAssertEqual(
             listeningPresentation(elapsed: 4.5, audibleElapsed: 4.5, meter: 3),
-            .init(cue: .play, listeningMeasure: nil, remainingBeats: nil)
+            .init(cue: .play, listeningMeasure: nil, listenBeat: nil)
         )
         XCTAssertEqual(
             listeningPresentation(elapsed: -0.1, audibleElapsed: -0.1),
-            .init(cue: .listen, listeningMeasure: nil, remainingBeats: nil)
+            .init(cue: .listen, listeningMeasure: nil, listenBeat: nil)
         )
         XCTAssertEqual(
             listeningPresentation(elapsed: 4.5, audibleElapsed: nil),
-            .init(cue: .listen, listeningMeasure: nil, remainingBeats: nil)
+            .init(cue: .listen, listeningMeasure: nil, listenBeat: nil)
         )
         XCTAssertNil(listeningPresentation(elapsed: 5.5, audibleElapsed: 5.5, forceWait: true))
         let fastBarSec = 240.0 / 137
         let lastBarStart = 2 * fastBarSec
-        let firstCountdown = lastBarStart + 0.25 * fastBarSec
+        let secondBeat = lastBarStart + 0.25 * fastBarSec
+        let fourthBeat = lastBarStart + 0.75 * fastBarSec
         XCTAssertEqual(listeningPresentation(elapsed: lastBarStart, audibleElapsed: lastBarStart, barSec: fastBarSec),
-                       .init(cue: .listen, listeningMeasure: 3, remainingBeats: nil))
-        XCTAssertEqual(listeningPresentation(elapsed: firstCountdown, audibleElapsed: firstCountdown, barSec: fastBarSec),
-                       .init(cue: .listen, listeningMeasure: 3, remainingBeats: 3))
+                       .init(cue: .listen, listeningMeasure: 3, listenBeat: 1))
+        XCTAssertEqual(listeningPresentation(elapsed: secondBeat, audibleElapsed: secondBeat, barSec: fastBarSec),
+                       .init(cue: .listen, listeningMeasure: 3, listenBeat: 2))
+        XCTAssertEqual(listeningPresentation(elapsed: fourthBeat, audibleElapsed: fourthBeat, barSec: fastBarSec),
+                       .init(cue: .listen, listeningMeasure: 3, listenBeat: 4))
     }
 
     private func crStage() -> DefenseStageDefinition {

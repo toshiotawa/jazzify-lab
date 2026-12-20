@@ -429,45 +429,69 @@ describe('Listen-only presentation on the existing audio transport', () => {
   const config = { audioLoopBars: 12, callBars: 3, responseBars: 3, cycleBars: 6 };
   const scratch = createDefenseCallResponseSnapshot();
 
-  it('shows one Listen measure for each four beats, and counts down only at the end', () => {
+  it('shows one Listen measure for each bar, and counts up 1..beatsPerBar on the final Listen bar', () => {
     const samples = [
       [-0.01, 'listen', null, null],
       [0, 'listen', 1, null],
       [1.999, 'listen', 1, null],
       [2, 'listen', 2, null],
       [3.999, 'listen', 2, null],
-      [4, 'listen', 3, null],
-      [4.499, 'listen', 3, null],
-      [4.5, 'listen', 3, 3],
-      [5, 'listen', 3, 2],
-      [5.5, 'listen', 3, 1],
-      [5.99, 'listen', 3, 1],
+      [4, 'listen', 3, 1],
+      [4.499, 'listen', 3, 1],
+      [4.5, 'listen', 3, 2],
+      [5, 'listen', 3, 3],
+      [5.5, 'listen', 3, 4],
+      [5.99, 'listen', 3, 4],
       [6, 'play', null, null],
       [8, 'play', null, null],
       [12, 'listen', 1, null],
+      [16.5, 'listen', 3, 2],
       [24, 'listen', 1, null],
     ] as const;
-    for (const [t, cue, measure, count] of samples) {
+    for (const [t, cue, measure, beat] of samples) {
       const snapshot = resolveDefenseCallResponseState({
         config, elapsedFromPhraseStartSec: t, barSec: 2, beatsPerBar: 4,
         transitionWaitUntilElapsedSec: null,
       }, scratch);
-      expect([snapshot.cue, snapshot.listenMeasure, snapshot.listenCountdown]).toEqual([cue, measure, count]);
+      expect([snapshot.cue, snapshot.listenMeasure, snapshot.listenBeat]).toEqual([cue, measure, beat]);
     }
   });
 
-  it('uses the stage meter and does not leak a countdown across transitions or non-call stages', () => {
+  it('uses the stage meter and does not leak a count across transitions or non-call stages', () => {
     const params = {
       config, elapsedFromPhraseStartSec: 3, barSec: 1.5, beatsPerBar: 3,
       transitionWaitUntilElapsedSec: null,
     };
-    const listening = resolveDefenseCallResponseState(params, scratch);
-    expect([listening.listenMeasure, listening.listenCountdown, listening.judgeActive]).toEqual([3, 3, false]);
+    const beat1 = resolveDefenseCallResponseState(params, scratch);
+    expect([beat1.listenMeasure, beat1.listenBeat, beat1.judgeActive]).toEqual([3, 1, false]);
+    const beat2 = resolveDefenseCallResponseState({ ...params, elapsedFromPhraseStartSec: 3.5 }, scratch);
+    expect([beat2.listenMeasure, beat2.listenBeat, beat2.judgeActive]).toEqual([3, 2, false]);
     const lead = resolveDefenseCallResponseState({ ...params, elapsedFromPhraseStartSec: 4.49 }, scratch);
-    expect([lead.cue, lead.listenCountdown, lead.judgeActive]).toEqual(['listen', 1, true]);
+    expect([lead.cue, lead.listenBeat, lead.judgeActive]).toEqual(['listen', 3, true]);
     const waiting = resolveDefenseCallResponseState({ ...params, forceTransitionWait: true }, scratch);
-    expect([waiting.cue, waiting.listenMeasure, waiting.listenCountdown, waiting.judgeActive]).toEqual([null, null, null, false]);
+    expect([waiting.cue, waiting.listenMeasure, waiting.listenBeat, waiting.judgeActive]).toEqual([null, null, null, false]);
     const noCall = resolveDefenseCallResponseState({ ...params, config: null }, scratch);
-    expect([noCall.cue, noCall.listenMeasure, noCall.listenCountdown, noCall.judgeActive]).toEqual([null, null, null, true]);
+    expect([noCall.cue, noCall.listenMeasure, noCall.listenBeat, noCall.judgeActive]).toEqual([null, null, null, true]);
+  });
+
+  it('counts up 1..beatsPerBar on single-bar call stages and handles non-integer bar durations', () => {
+    const singleBarConfig = { audioLoopBars: 8, callBars: 1, responseBars: 1, cycleBars: 2 };
+    const fastBarSec = 240 / 137;
+    const samples = [
+      [0, 1],
+      [0.25 * fastBarSec, 2],
+      [0.5 * fastBarSec, 3],
+      [0.75 * fastBarSec, 4],
+    ] as const;
+    for (const [t, beat] of samples) {
+      const snapshot = resolveDefenseCallResponseState({
+        config: singleBarConfig,
+        elapsedFromPhraseStartSec: t,
+        barSec: fastBarSec,
+        beatsPerBar: 4,
+        transitionWaitUntilElapsedSec: null,
+      }, scratch);
+      expect([snapshot.cue, snapshot.listenMeasure, snapshot.listenBeat]).toEqual(['listen', 1, beat]);
+    }
   });
 });
