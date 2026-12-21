@@ -36,6 +36,7 @@ import {
   enableEarTrainingOsmdWordsLayoutRules,
   installEarTrainingOsmdWordsLayout,
 } from '@/utils/earTrainingOsmdWordsLayout';
+import { installEarTrainingOsmdChordSymbolLabels } from '@/utils/earTrainingOsmdChordSymbols';
 import { detectMaxStaffLayersFromMusicXml } from '@/utils/earTrainingOsmdMusicXmlStaff';
 import {
   applyChordOsmdGuideNoteColors,
@@ -734,6 +735,7 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
         maxStaff >= 2 && (mobileLandscapeOsmdShrink || shortScoreViewport) ? 2 / 3 : 1;
       relaxOsmdCompactTightSpacingForBattle(osmd, musicXmlText);
       (osmd as OpenSheetMusicDisplayZoomable).zoom = osmdZoom;
+      installEarTrainingOsmdChordSymbolLabels(osmd, osmdDisplayMusicXml);
       installEarTrainingOsmdWordsLayout(osmd);
       scoreContent.style.transform = 'translate3d(0, 0, 0) scale(1)';
       osmd.render();

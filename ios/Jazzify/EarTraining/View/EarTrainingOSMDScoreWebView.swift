@@ -1458,6 +1458,322 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
             )
     }
 
+    static let chordSymbolLabelsScript = #"""
+    const CHORD_SYMBOL_TICK_EPSILON = 1e-6;
+    const chordSymbolOverrideMap = new WeakMap();
+    let originalCalculateChordText = null;
+
+    function chordSymbolDirectChild(parent, localName) {
+      for (let i = 0; i < parent.children.length; i += 1) {
+        const child = parent.children[i];
+        if (child && child.localName === localName) {
+          return child;
+        }
+      }
+      return null;
+    }
+
+    function chordSymbolDirectChildren(parent, localName) {
+      const result = [];
+      for (let i = 0; i < parent.children.length; i += 1) {
+        const child = parent.children[i];
+        if (child && child.localName === localName) {
+          result.push(child);
+        }
+      }
+      return result;
+    }
+
+    function chordSymbolDirectChildText(parent, localName) {
+      const child = chordSymbolDirectChild(parent, localName);
+      return child && child.textContent ? child.textContent.trim() : null;
+    }
+
+    function chordSymbolParsePositiveInt(raw, fallback) {
+      if (!raw) return fallback;
+      const parsed = parseInt(raw, 10);
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+    }
+
+    function chordSymbolParseFiniteNumber(raw, fallback) {
+      if (!raw) return fallback;
+      const parsed = parseFloat(raw);
+      return Number.isFinite(parsed) ? parsed : fallback;
+    }
+
+    function chordSymbolDegreeAlterToAscii(alter) {
+      if (alter === -2) return 'bb';
+      if (alter === -1) return 'b';
+      if (alter === 1) return '#';
+      if (alter === 2) return 'x';
+      if (alter < -2) return 'b'.repeat(Math.abs(alter));
+      if (alter > 2) return '#'.repeat(alter);
+      return '';
+    }
+
+    function chordSymbolNormalizeAccidentalText(text) {
+      return text
+        .replace(/♭/g, 'b')
+        .replace(/♯/g, '#')
+        .replace(/𝄫/g, 'bb')
+        .replace(/𝄪/g, 'x')
+        .replace(/\s+/g, '')
+        .toLowerCase();
+    }
+
+    function chordSymbolIsDegreeInKindText(normalizedKindText, degreeType, alterText, valueText) {
+      if (!normalizedKindText) return false;
+      if (degreeType === 'subtract') {
+        return normalizedKindText.includes('omit' + valueText)
+          || normalizedKindText.includes('no' + valueText);
+      }
+      const token = (alterText + valueText).toLowerCase();
+      if (!token) return false;
+      let searchFrom = 0;
+      while (searchFrom < normalizedKindText.length) {
+        const idx = normalizedKindText.indexOf(token, searchFrom);
+        if (idx < 0) return false;
+        const prev = idx > 0 ? normalizedKindText[idx - 1] : '';
+        const next = idx + token.length < normalizedKindText.length
+          ? normalizedKindText[idx + token.length]
+          : '';
+        const prevCollision = alterText === '' && (prev === 'b' || prev === '#');
+        const nextIsDigit = next >= '0' && next <= '9';
+        if (!prevCollision && !nextIsDigit) return true;
+        searchFrom = idx + 1;
+      }
+      return false;
+    }
+
+    function buildHarmonyOverrideFromElement(harmonyEl) {
+      const kindEl = chordSymbolDirectChild(harmonyEl, 'kind');
+      if (!kindEl) return null;
+      const kindValue = (kindEl.textContent || '').trim().toLowerCase();
+      const isNoneKind = kindValue === 'none';
+      if (!kindEl.hasAttribute('text')) return null;
+      const kindText = (kindEl.getAttribute('text') || '').trim();
+      if (isNoneKind) {
+        return { kindText: kindText, suffix: kindText, isNoneKind: true };
+      }
+
+      const normalizedKindText = chordSymbolNormalizeAccidentalText(kindText);
+      const degreeElements = chordSymbolDirectChildren(harmonyEl, 'degree');
+      const missingParts = [];
+      for (let i = 0; i < degreeElements.length; i += 1) {
+        const degreeEl = degreeElements[i];
+        const valueText = chordSymbolDirectChildText(degreeEl, 'degree-value');
+        if (!valueText) continue;
+        const alter = Math.round(chordSymbolParseFiniteNumber(
+          chordSymbolDirectChildText(degreeEl, 'degree-alter'),
+          0
+        ));
+        const degreeTypeEl = chordSymbolDirectChild(degreeEl, 'degree-type');
+        const degreeType = (degreeTypeEl && degreeTypeEl.textContent ? degreeTypeEl.textContent : '')
+          .trim()
+          .toLowerCase();
+        const degreeTypeTextAttr = degreeTypeEl && degreeTypeEl.hasAttribute('text')
+          ? (degreeTypeEl.getAttribute('text') || '').trim()
+          : null;
+        const alterText = chordSymbolDegreeAlterToAscii(alter);
+        if (chordSymbolIsDegreeInKindText(normalizedKindText, degreeType, alterText, valueText)) {
+          continue;
+        }
+        if (degreeTypeTextAttr !== null && degreeTypeTextAttr.length > 0) {
+          missingParts.push(degreeTypeTextAttr + alterText + valueText);
+        } else if (degreeType === 'subtract') {
+          missingParts.push('omit ' + alterText + valueText);
+        } else {
+          missingParts.push(alterText + valueText);
+        }
+      }
+      const suffix = missingParts.length > 0
+        ? kindText + '(' + missingParts.join(',') + ')'
+        : kindText;
+      return { kindText: kindText, suffix: suffix, isNoneKind: false };
+    }
+
+    function extractHarmonyXmlTextOverrides(xmlText) {
+      const result = new Map();
+      if (typeof DOMParser === 'undefined' || !xmlText || !xmlText.trim()) {
+        return result;
+      }
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(xmlText, 'application/xml');
+      if (doc.querySelector('parsererror')) {
+        return result;
+      }
+      const parts = chordSymbolDirectChildren(doc.documentElement, 'part');
+      let partStaffOffset = 0;
+
+      for (let pi = 0; pi < parts.length; pi += 1) {
+        const measures = chordSymbolDirectChildren(parts[pi], 'measure');
+        let divisions = 1;
+        let partStaves = 1;
+        for (let measureIndex = 0; measureIndex < measures.length; measureIndex += 1) {
+          const measure = measures[measureIndex];
+          let cursorBeat = 0;
+          let order = 0;
+          const entriesByStaff = new Map();
+
+          for (let ci = 0; ci < measure.children.length; ci += 1) {
+            const child = measure.children[ci];
+            const tag = child.localName;
+            if (tag === 'attributes') {
+              const divisionsRaw = chordSymbolDirectChildText(child, 'divisions');
+              if (divisionsRaw) {
+                divisions = chordSymbolParsePositiveInt(divisionsRaw, divisions);
+              }
+              const stavesRaw = chordSymbolDirectChildText(child, 'staves');
+              if (stavesRaw) {
+                partStaves = chordSymbolParsePositiveInt(stavesRaw, partStaves);
+              }
+            } else if (tag === 'note') {
+              const isGrace = chordSymbolDirectChild(child, 'grace') !== null;
+              const isChord = chordSymbolDirectChild(child, 'chord') !== null;
+              if (!isGrace && !isChord) {
+                const dur = chordSymbolParseFiniteNumber(chordSymbolDirectChildText(child, 'duration'), 0);
+                cursorBeat += dur / Math.max(1, divisions);
+              }
+            } else if (tag === 'forward') {
+              const dur = chordSymbolParseFiniteNumber(chordSymbolDirectChildText(child, 'duration'), 0);
+              cursorBeat += dur / Math.max(1, divisions);
+            } else if (tag === 'backup') {
+              const dur = chordSymbolParseFiniteNumber(chordSymbolDirectChildText(child, 'duration'), 0);
+              cursorBeat = Math.max(0, cursorBeat - dur / Math.max(1, divisions));
+            } else if (tag === 'harmony') {
+              const staff = chordSymbolParsePositiveInt(chordSymbolDirectChildText(child, 'staff'), 1);
+              const globalStaffIndex = partStaffOffset + (staff - 1);
+              const list = entriesByStaff.get(globalStaffIndex) || [];
+              list.push({
+                beat: cursorBeat,
+                order: order,
+                override: buildHarmonyOverrideFromElement(child)
+              });
+              order += 1;
+              entriesByStaff.set(globalStaffIndex, list);
+            }
+          }
+
+          if (entriesByStaff.size > 0) {
+            const measureMap = result.get(measureIndex) || new Map();
+            entriesByStaff.forEach(function (list, globalStaffIndex) {
+              list.sort(function (left, right) {
+                const diff = left.beat - right.beat;
+                if (Math.abs(diff) > CHORD_SYMBOL_TICK_EPSILON) return diff;
+                return left.order - right.order;
+              });
+              measureMap.set(globalStaffIndex, list.map(function (item) { return item.override; }));
+            });
+            result.set(measureIndex, measureMap);
+          }
+        }
+        partStaffOffset += partStaves;
+      }
+      return result;
+    }
+
+    function formatOverriddenChordSymbolText(osmdLib, chordSymbolContainer, override, transposeHalftones, keyInstruction) {
+      const ChordSymbolEnum = osmdLib.ChordSymbolEnum;
+      const AccidentalEnum = osmdLib.AccidentalEnum;
+      const Pitch = osmdLib.Pitch;
+      const MusicSheetCalculator = osmdLib.MusicSheetCalculator;
+      if (override.isNoneKind || (ChordSymbolEnum && chordSymbolContainer.ChordKind === ChordSymbolEnum.none)) {
+        return typeof override.kindText === 'string' ? override.kindText : null;
+      }
+      if (typeof override.kindText !== 'string' || typeof override.suffix !== 'string') {
+        return null;
+      }
+      const transposeCalc = MusicSheetCalculator && MusicSheetCalculator.transposeCalculator;
+      function formatPitch(pitch) {
+        const resolved = transposeCalc
+          ? transposeCalc.transposePitch(pitch, keyInstruction, transposeHalftones)
+          : pitch;
+        let label = Pitch.getNoteEnumString(resolved.FundamentalNote);
+        if (resolved.Accidental !== AccidentalEnum.NONE) {
+          label += chordSymbolContainer.getTextForAccidental(resolved.Accidental);
+        }
+        return label;
+      }
+      let text = formatPitch(chordSymbolContainer.RootPitch) + override.suffix;
+      if (chordSymbolContainer.BassPitch) {
+        text += '/' + formatPitch(chordSymbolContainer.BassPitch);
+      }
+      return text;
+    }
+
+    function ensureCalculateChordTextPatched(osmdLib) {
+      const ChordSymbolContainer = osmdLib && osmdLib.ChordSymbolContainer;
+      if (!ChordSymbolContainer || originalCalculateChordText !== null) {
+        return;
+      }
+      const orig = ChordSymbolContainer.calculateChordText;
+      if (typeof orig !== 'function') {
+        return;
+      }
+      originalCalculateChordText = orig;
+      ChordSymbolContainer.calculateChordText = function (
+        chordSymbolContainer,
+        transposeHalftones,
+        keyInstruction
+      ) {
+        const override = chordSymbolOverrideMap.get(chordSymbolContainer);
+        if (override) {
+          const formatted = formatOverriddenChordSymbolText(
+            osmdLib,
+            chordSymbolContainer,
+            override,
+            transposeHalftones,
+            keyInstruction
+          );
+          if (formatted !== null) {
+            return formatted;
+          }
+        }
+        return orig(chordSymbolContainer, transposeHalftones, keyInstruction);
+      };
+    }
+
+    function installEarTrainingOsmdChordSymbolLabels(osmdInst, xmlText) {
+      const osmdLib = window.opensheetmusicdisplay;
+      const sheet = osmdInst && osmdInst.Sheet;
+      const sourceMeasures = sheet && sheet.SourceMeasures;
+      if (!osmdLib || !sourceMeasures || !sourceMeasures.length) {
+        return;
+      }
+      const overridesByMeasure = extractHarmonyXmlTextOverrides(xmlText);
+      if (overridesByMeasure.size === 0) {
+        return;
+      }
+      ensureCalculateChordTextPatched(osmdLib);
+      overridesByMeasure.forEach(function (measureOverrides, measureIndex) {
+        const sourceMeasure = sourceMeasures[measureIndex];
+        const containers = sourceMeasure && sourceMeasure.VerticalSourceStaffEntryContainers;
+        if (!containers || !containers.length) {
+          return;
+        }
+        measureOverrides.forEach(function (overrideList, globalStaffIndex) {
+          if (!overrideList.length) return;
+          let overrideIndex = 0;
+          for (let ci = 0; ci < containers.length; ci += 1) {
+            const staffEntries = containers[ci] && containers[ci].StaffEntries;
+            const staffEntry = staffEntries && staffEntries[globalStaffIndex];
+            const chordContainers = staffEntry && staffEntry.ChordContainers;
+            if (!chordContainers || !chordContainers.length) continue;
+            for (let ki = 0; ki < chordContainers.length; ki += 1) {
+              if (overrideIndex >= overrideList.length) break;
+              const override = overrideList[overrideIndex];
+              overrideIndex += 1;
+              const chordContainer = chordContainers[ki];
+              if (chordContainer && override) {
+                chordSymbolOverrideMap.set(chordContainer, override);
+              }
+            }
+          }
+        });
+      });
+    }
+    """#
+
     private static let htmlTemplate = """
     <!doctype html>
     <html>
@@ -1726,6 +2042,8 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
             }
             return graphicalLabel;
           }
+
+          \(chordSymbolLabelsScript)
 
           function installEarTrainingOsmdWordsLayout(osmdInst) {
             const osmdLib = window.opensheetmusicdisplay;
@@ -2670,6 +2988,7 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
                 postOsmdMessage('xmlLoaded', '0.7');
               }
               relaxOsmdCompactTightSpacingForBattle(slot.osmd, displayXml);
+              installEarTrainingOsmdChordSymbolLabels(slot.osmd, displayXml);
               installEarTrainingOsmdWordsLayout(slot.osmd);
               slot.osmd.render();
               await new Promise(function (resolve) {

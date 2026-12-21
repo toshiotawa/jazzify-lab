@@ -11,6 +11,7 @@ import {
 } from '@/utils/osmdScorePdfExport';
 import { ensureMusicXmlDeclaration, stripLyricsFromMusicXml } from '@/utils/musicXmlMapper';
 import { simplifyMusicXmlEnharmonics } from '@/utils/enharmonicSimplify';
+import { installEarTrainingOsmdChordSymbolLabels } from '@/utils/earTrainingOsmdChordSymbols';
 import { useGameStore } from '@/stores/gameStore';
 
 const A4_WIDTH_MM = 210;
@@ -97,6 +98,7 @@ const renderSectionSvgs = async (
     applyOsmdPrintEngravingRules(osmd);
     const displayXml = preparePrintMusicXml(musicXmlText, showScoreLyrics);
     await osmd.load(displayXml);
+    installEarTrainingOsmdChordSymbolLabels(osmd, displayXml);
     osmd.render();
     await waitNextPaint();
     const svgs = collectRenderedSvgs(container);

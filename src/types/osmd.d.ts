@@ -87,8 +87,66 @@ declare module 'opensheetmusicdisplay' {
     };
   }
 
+  export interface SourceStaffEntry {
+    ChordContainers?: Array<ChordSymbolContainer | undefined>;
+  }
+
+  export interface VerticalSourceStaffEntryContainer {
+    Timestamp?: {
+      RealValue?: number;
+    };
+    StaffEntries?: Array<SourceStaffEntry | undefined>;
+  }
+
+  export interface SourceMeasure {
+    VerticalSourceStaffEntryContainers?: VerticalSourceStaffEntryContainer[];
+  }
+
   export interface MusicSheet {
     Transpose: number;
+    SourceMeasures?: SourceMeasure[];
+  }
+
+  export enum AccidentalEnum {
+    SHARP = 0,
+    FLAT = 1,
+    NONE = 2,
+    NATURAL = 3,
+    DOUBLESHARP = 4,
+    DOUBLEFLAT = 5,
+  }
+
+  export enum ChordSymbolEnum {
+    major = 0,
+    none = 31,
+  }
+
+  export class Pitch {
+    FundamentalNote: number;
+    Accidental: AccidentalEnum;
+    static getNoteEnumString(note: number): string;
+  }
+
+  export class MusicSheetCalculator {
+    static transposeCalculator?: {
+      transposePitch: (
+        pitch: Pitch,
+        keyInstruction: unknown,
+        transposeHalftones: number,
+      ) => Pitch;
+    };
+  }
+
+  export class ChordSymbolContainer {
+    RootPitch: Pitch;
+    ChordKind: ChordSymbolEnum;
+    BassPitch?: Pitch;
+    getTextForAccidental(accidental: AccidentalEnum): string;
+    static calculateChordText(
+      chordSymbolContainer: ChordSymbolContainer,
+      transposeHalftones: number,
+      keyInstruction: unknown,
+    ): string;
   }
 
   export class TransposeCalculator {

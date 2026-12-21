@@ -339,11 +339,14 @@ final class OsmdScorePdfExporter: NSObject {
               return osmdInst;
             }
 
+            \(EarTrainingOSMDScoreWebView.chordSymbolLabelsScript)
+
             async function renderSectionSvgs(musicXmlText) {
               const container = document.getElementById('printRoot');
               container.replaceChildren();
               const osmd = buildOsmd(container);
               await osmd.load(musicXmlText);
+              installEarTrainingOsmdChordSymbolLabels(osmd, musicXmlText);
               osmd.render();
               await waitNextPaint();
               const svgs = Array.from(container.querySelectorAll('svg'));
