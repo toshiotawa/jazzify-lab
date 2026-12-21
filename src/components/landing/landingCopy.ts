@@ -345,7 +345,7 @@ const NAV_EN: LandingNavLink[] = [
 const COPY_JA: LandingCopy = {
   seo: {
     title: 'Jazzify | 毎日、ジャズがうまくなる道筋を。',
-    description: '初回アンケートをもとに14日間の練習プランを作成。AIの支援と講師のフィードバックで、ジャズの練習を続けられます。',
+    description: '初回アンケートをもとに14日間の練習プランを作成。毎日の練習プランとメッセージサポート、講師のフィードバックで、ジャズの練習を続けられます。',
   },
   header: { nav: NAV_JA, login: 'ログイン', signup: '会員登録', logoAlt: 'Jazzify ロゴ' },
   hero: {
@@ -813,7 +813,7 @@ const COPY_JA: LandingCopy = {
 const COPY_EN: LandingCopy = {
   seo: {
     title: 'Jazzify | A daily path to better jazz.',
-    description: 'Get a 14-day jazz practice plan and daily tasks based on your questionnaire, with AI support along the way.',
+    description: 'Get a 14-day jazz practice plan and daily tasks based on your questionnaire, with daily message replies along the way.',
   },
   header: { nav: NAV_EN, login: 'Log in', signup: 'Sign up', logoAlt: 'Jazzify logo' },
   hero: {
@@ -1263,23 +1263,23 @@ interface CoachingRegionLines {
 }
 
 const JA_JAPAN_COACHING: CoachingRegionLines = {
-  seo: '初回アンケートをもとに14日間の練習プランを作成。AIの支援と講師のフィードバックで、ジャズの練習を続けられます。',
-  solution: 'AIが日々の練習を支援。講師が14日ごとにフィードバックし、次の目標を設定します。',
+  seo: '初回アンケートをもとに14日間の練習プランを作成。毎日の練習プランとメッセージサポート、講師のフィードバックで、ジャズの練習を続けられます。',
+  solution: 'メッセージの返信は1日1回をめどに行い、講師が14日ごとにフィードバックして次の目標を設定します。',
 };
 
 const JA_OVERSEAS_COACHING: CoachingRegionLines = {
-  seo: '初回アンケートをもとに14日間の練習プランを作成。AIの支援で、ジャズの練習を続けられます。',
-  solution: 'AIが日々の練習を支援し、プランを導きます。',
+  seo: '初回アンケートをもとに14日間の練習プランを作成。毎日の練習プランとメッセージサポートで、ジャズの練習を続けられます。',
+  solution: 'メッセージの返信は1日1回をめどに行い、練習プランを導きます。',
 };
 
 const EN_JAPAN_COACHING: CoachingRegionLines = {
-  seo: 'Get a 14-day jazz practice plan and daily tasks based on your questionnaire, with AI support and instructor feedback every 14 days.',
-  solution: 'AI supports your daily practice. An instructor gives feedback and sets the next goal every 14 days.',
+  seo: 'Get a 14-day jazz practice plan and daily tasks based on your questionnaire, with daily message replies and instructor feedback every 14 days.',
+  solution: 'Messages are answered roughly once a day. An instructor gives feedback and sets the next goal every 14 days.',
 };
 
 const EN_OVERSEAS_COACHING: CoachingRegionLines = {
-  seo: 'Get a 14-day jazz practice plan and daily tasks based on your questionnaire, with AI support along the way.',
-  solution: 'AI supports your practice as you work through each block.',
+  seo: 'Get a 14-day jazz practice plan and daily tasks based on your questionnaire, with daily message replies along the way.',
+  solution: 'Daily message replies support your practice as you work through each block.',
 };
 
 export interface LandingCopyOptions {

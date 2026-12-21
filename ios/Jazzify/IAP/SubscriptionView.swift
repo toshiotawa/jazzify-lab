@@ -54,7 +54,7 @@ struct SubscriptionView: View {
 
     private var locale: AppLocale { appState.locale }
 
-    /// 講師の記載は日本向けのみ（海外向けは AI 表記に揃える）。
+    /// 講師の記載は日本向けのみ（海外向けは講師を明記しない中立表現に揃える）。
     private var coachingInJapan: Bool {
         CoachingAccess.isJapanCoachingCopyRegion(profileCountry: appState.profile?.country)
     }
@@ -303,8 +303,8 @@ struct SubscriptionView: View {
         featureRow(
             icon: "message.fill",
             text: coachingInJapan
-                ? (locale == .ja ? "AI・講師メッセージ相談" : "AI & instructor messaging")
-                : (locale == .ja ? "AIメッセージ相談" : "AI practice messaging")
+                ? (locale == .ja ? "講師メッセージ相談" : "Instructor messaging")
+                : (locale == .ja ? "メッセージ相談" : "Practice messaging")
         )
         featureRow(
             icon: "book.pages.fill",
@@ -1052,11 +1052,11 @@ struct SubscriptionView: View {
                 Text(isCoaching
                      ? (coachingInJapan
                         ? (locale == .ja
-                           ? "プレミアム全機能 ＋ 個別練習プラン ＋ AI・講師メッセージ相談 ＋ コーチング全スライド教材"
-                           : "All Premium features + personalized practice plan + AI & instructor messaging + all coaching slide lessons")
+                           ? "プレミアム全機能 ＋ 個別練習プラン ＋ 講師メッセージ相談 ＋ コーチング全スライド教材"
+                           : "All Premium features + personalized practice plan + instructor messaging + all coaching slide lessons")
                         : (locale == .ja
-                           ? "プレミアム全機能 ＋ 個別練習プラン ＋ AIメッセージ相談 ＋ コーチング全スライド教材"
-                           : "All Premium features + personalized practice plan + AI practice messaging + all coaching slide lessons"))
+                           ? "プレミアム全機能 ＋ 個別練習プラン ＋ メッセージ相談 ＋ コーチング全スライド教材"
+                           : "All Premium features + personalized practice plan + practice messaging + all coaching slide lessons"))
                      : (locale == .ja
                         ? "第2ブロック以降・クエスト・トレーニング解放"
                         : "Unlocks Block 2+, Quests, and Training"))

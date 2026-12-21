@@ -59,25 +59,25 @@ describe('PricingTable coaching bundle copy by region', () => {
     mockState.country = 'JP';
     mockState.english = true;
     render(<PricingTable />);
-    expect(screen.getByText('AI & instructor messaging')).toBeDefined();
+    expect(screen.getByText('Instructor messaging')).toBeDefined();
     cleanup();
 
     mockState.english = false;
     render(<PricingTable />);
-    expect(screen.getByText('AI・講師とのメッセージ相談')).toBeDefined();
+    expect(screen.getByText('講師とのメッセージ相談')).toBeDefined();
   });
 
   it('drops instructor / 講師 wording for overseas users in both languages', () => {
     mockState.country = 'US';
     mockState.english = true;
     render(<PricingTable />);
-    expect(screen.getByText('AI practice messaging')).toBeDefined();
+    expect(screen.getByText('Practice messaging')).toBeDefined();
     expect(screen.queryByText(/instructor/i)).toBeNull();
     cleanup();
 
     mockState.english = false;
     render(<PricingTable />);
-    expect(screen.getByText('AIとのメッセージ相談')).toBeDefined();
+    expect(screen.getByText('メッセージ相談')).toBeDefined();
     expect(screen.queryByText(/講師/)).toBeNull();
   });
 });

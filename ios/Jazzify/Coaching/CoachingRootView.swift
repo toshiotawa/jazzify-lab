@@ -377,7 +377,7 @@ private struct CoachingReadOnlyPanel: View {
     let onOpenInfo: () -> Void
     @EnvironmentObject private var appState: AppState
 
-    /// 講師の記載は日本向けのみ（海外向けは AI 表記に揃える）。
+    /// 講師の記載は日本向けのみ（海外向けは講師を明記しない中立表現に揃える）。
     private var coachingInJapan: Bool {
         CoachingAccess.isJapanCoachingCopyRegion(profileCountry: appState.profile?.country)
     }

@@ -134,7 +134,7 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
     [isEnglishCopy],
   );
 
-  // 講師とのメッセージ相談は日本向けのみ。海外向けは LP と同様に AI 表記に揃える。
+  // 講師とのメッセージ相談は日本向けのみ。海外向けは講師を明記しない中立表現に揃える。
   const coachingInJapan = resolveCoachingCopyInJapan(
     profile?.country,
     geoCountry,
@@ -147,13 +147,13 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
         ? [
             'Everything in Premium',
             'Personalized practice plan',
-            coachingInJapan ? 'AI & instructor messaging' : 'AI practice messaging',
+            coachingInJapan ? 'Instructor messaging' : 'Practice messaging',
             'All coaching slide lessons',
           ]
         : [
             'プレミアムの全機能',
             '自分専用の練習プラン作成',
-            coachingInJapan ? 'AI・講師とのメッセージ相談' : 'AIとのメッセージ相談',
+            coachingInJapan ? '講師とのメッセージ相談' : 'メッセージ相談',
             'コーチング全スライド教材',
           ],
     [isEnglishCopy, coachingInJapan],

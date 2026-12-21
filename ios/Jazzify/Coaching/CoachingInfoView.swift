@@ -10,7 +10,7 @@ struct CoachingInfoView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showSubscription = false
 
-    /// 講師の記載は日本向けのみ（海外向けは AI 表記に揃える）。
+    /// 講師の記載は日本向けのみ（海外向けは講師を明記しない中立表現に揃える）。
     private var coachingInJapan: Bool {
         CoachingAccess.isJapanCoachingCopyRegion(profileCountry: appState.profile?.country)
     }
@@ -28,12 +28,12 @@ struct CoachingInfoView: View {
                     Text(
                         coachingInJapan
                             ? t(
-                                "プレミアムの全機能（フレーズディフェンス第2ブロック以降・クエスト・トレーニング）に、あなた専用の14日間ジャズ練習プラン・AI／講師メッセージ相談・コーチング全スライド教材がセットになった上位プランです。",
-                                "Our full tier combining every Premium feature (Phrase Defense Block 2+, Quests, Training) with a personalized 14-day jazz practice plan, AI & instructor messaging, and all coaching slide lessons."
+                                "プレミアムの全機能（フレーズディフェンス第2ブロック以降・クエスト・トレーニング）に、あなた専用の14日間ジャズ練習プラン・講師メッセージ相談・コーチング全スライド教材がセットになった上位プランです。",
+                                "Our full tier combining every Premium feature (Phrase Defense Block 2+, Quests, Training) with a personalized 14-day jazz practice plan, instructor messaging, and all coaching slide lessons."
                             )
                             : t(
-                                "プレミアムの全機能（フレーズディフェンス第2ブロック以降・クエスト・トレーニング）に、あなた専用の14日間ジャズ練習プラン・AIメッセージ相談・コーチング全スライド教材がセットになった上位プランです。",
-                                "Our full tier combining every Premium feature (Phrase Defense Block 2+, Quests, Training) with a personalized 14-day jazz practice plan, AI practice messaging, and all coaching slide lessons."
+                                "プレミアムの全機能（フレーズディフェンス第2ブロック以降・クエスト・トレーニング）に、あなた専用の14日間ジャズ練習プラン・メッセージ相談・コーチング全スライド教材がセットになった上位プランです。",
+                                "Our full tier combining every Premium feature (Phrase Defense Block 2+, Quests, Training) with a personalized 14-day jazz practice plan, practice messaging, and all coaching slide lessons."
                             )
                     )
                     .font(.body)

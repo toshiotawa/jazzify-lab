@@ -18,12 +18,12 @@ const CoachingPublicPage: React.FC = () => {
     ? [
         ['plan', 'Your 14-day practice plan', 'Clear daily tasks, practice notes, and day-by-day unlocks.'],
         ['slides', 'Slides & embedded drills', 'Theory slides paired with quizzes and interactive playing challenges.'],
-        ['messages', 'Daily feedback & requests', 'Daily AI replies, audio/image sharing, and schedule adjustments.'],
+        ['messages', 'Daily feedback & requests', 'Daily replies, audio/image sharing, and schedule adjustments.'],
       ]
     : [
         ['plan', '14日間の練習プラン', 'その日やること・練習メモ・進捗がひと目でわかる設計。'],
         ['slides', 'スライド教材＆実践課題', '解説スライドと確認クイズ、ゲーム実践課題が一体に。'],
-        ['messages', 'メッセージ＆軌道修正', '1日1回のAI返信に加え、ブロック切替時に永吉俊雄が調整。'],
+        ['messages', 'メッセージ＆軌道修正', '1日1回をめどに返信し、ブロック切替時に永吉俊雄が調整。'],
       ];
 
   const pillars = en
@@ -45,8 +45,8 @@ const CoachingPublicPage: React.FC = () => {
         },
         {
           tag: 'Adaptive support',
-          title: 'Daily AI replies & schedule requests',
-          body: 'AI replies to your messages once a day and adapts your curriculum from your notes and progress. Need playing tasks only on days you can play out loud? Just ask.',
+          title: 'Daily replies & schedule requests',
+          body: 'Messages are answered once a day, and your curriculum is adapted based on your notes and progress. Need playing tasks only on days you can play out loud? Just ask.',
         },
       ]
     : [
@@ -66,9 +66,9 @@ const CoachingPublicPage: React.FC = () => {
           body: '解説スライドの中に譜面バトルやフレーズディフェンス、精密トレーニングなどの実践課題を組み込み。「簡単すぎた／難しすぎた」を毎日のメモで伝えられます。',
         },
         {
-          tag: 'AI × 永吉俊雄の伴走',
-          title: '1日1回のAI返信＋2週間に1度の手動調整',
-          body: '日々のメッセージ返信は基本的にAIが1日1回対応。さらにブロックが切り替わる約2週間に1度は永吉俊雄がカリキュラム調整・必要な手動返信を行います。',
+          tag: '毎日の返信 × 永吉俊雄の伴走',
+          title: '1日1回の返信＋2週間に1度の永吉俊雄による調整',
+          body: 'メッセージの返信は1日1回をめどに行います。さらに約2週間に1度、ブロックが変わるタイミングで永吉俊雄がカリキュラムの調整や個別の返信も行います。',
         },
       ];
 
@@ -76,13 +76,13 @@ const CoachingPublicPage: React.FC = () => {
     ? [
         ['01', 'Day 1: Initial Questionnaire', 'Start immediately on the day you subscribe by sharing your instrument, current level, practice schedule, and goals.'],
         ['02', 'Follow your 14-day block', 'New daily tasks unlock at 0:00 in your local timezone. Complete slides, embedded playing drills, and your daily practice note.'],
-        ['03', 'Daily AI feedback & adjustments', 'Send questions, audio clips, or schedule requests (like which days you can play out loud). AI replies once a day and refines your tasks.'],
+        ['03', 'Daily replies & adjustments', 'Send questions, audio clips, or schedule requests (like which days you can play out loud). Messages are answered once a day, and your tasks are refined.'],
         ['04', 'Move to the next 14-day block', 'Every 14 days, we review what clicked and set your next clear goal so you keep advancing steadily.'],
       ]
     : [
         ['01', '1日目：初回アンケートに回答', '契約当日からスタート。楽器・経験・1日の練習時間・音を出せる環境・できるようになりたい曲を教えてください。'],
         ['02', '毎日0:00に届く課題に取り組む', '現地タイムゾーンの0:00に次の日が開放。スライド・実践ゲーム課題・「今日の練習メモ」を自分のペースでクリアします。'],
-        ['03', 'メッセージとメモで日々の軌道修正', '質問や演奏音声の共有、「この曜日だけ音を出せる」といった要望もOK。AIが1日1回返信し、難易度や課題を最適化します。'],
+        ['03', 'メッセージとメモで日々の軌道修正', '質問や演奏音声の共有、「この曜日だけ音を出せる」といった要望もOK。メッセージには1日1回をめどに返信し、難易度や課題を調整します。'],
         ['04', '14日ごとに次のブロックへ進化', '2週間ごとに永吉俊雄が全体の進捗を確認し、次の14日間の目標とカリキュラムを調整してステップアップします。'],
       ];
 
@@ -98,7 +98,7 @@ const CoachingPublicPage: React.FC = () => {
         },
         {
           q: 'How do message replies and curriculum adjustments work?',
-          a: 'AI replies to your messages once a day and uses your messages, daily practice notes, and lesson progress to adjust your curriculum and assignments.',
+          a: 'Messages are answered once a day. Based on your messages, daily practice notes, and lesson progress, your curriculum and assignments are adjusted.',
         },
         {
           q: 'How do pricing, trial, and cancellation work?',
@@ -116,7 +116,7 @@ const CoachingPublicPage: React.FC = () => {
         },
         {
           q: 'メッセージの返信やカリキュラム調整は誰が行いますか？',
-          a: '日々のメッセージ返信は基本的にAIが1日1回行います。カリキュラムの調整や手動での返信が必要な場合は永吉俊雄が行い、手動対応は2週間に1度ほど、ブロックが切り替わるたびに行われます。',
+          a: 'メッセージの返信は1日1回をめどに行います。約2週間に1度、ブロックが変わるタイミングで永吉俊雄がカリキュラムの調整や個別の返信も行います。',
         },
         {
           q: '料金・申し込み条件・解約方法を教えてください。',
@@ -130,8 +130,8 @@ const CoachingPublicPage: React.FC = () => {
         title={en ? 'Personal Coaching | Jazzify' : '個別コーチング | Jazzify'}
         description={
           en
-            ? 'A personalized 14-day jazz practice plan starting from Day 1, with daily tasks, interactive slides, practice notes, and daily AI feedback.'
-            : '契約当日の初回アンケートから始まる、あなた専用の14日間ジャズ練習プラン。毎日の課題・スライド実践・AI毎日返信＋2週間に1度の永吉俊雄による調整で迷わず上達。'
+            ? 'A personalized 14-day jazz practice plan starting from Day 1, with daily tasks, interactive slides, practice notes, and daily message replies.'
+            : '契約当日の初回アンケートから始まる、あなた専用の14日間ジャズ練習プラン。毎日の課題・スライド実践・1日1回をめどにしたメッセージ返信＋2週間に1度の永吉俊雄による調整で迷わず上達。'
         }
         htmlLang={en ? 'en' : 'ja'}
       />

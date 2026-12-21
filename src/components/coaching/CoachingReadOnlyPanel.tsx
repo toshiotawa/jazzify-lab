@@ -41,7 +41,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
   // 既存テストのストア mock はセレクタ無し呼び出しのため、セレクタを使わない。
   const profileCountry = useAuthStore().profile?.country;
   const geoCountry = useGeoStore().country;
-  // 講師による調整の記載は日本向けのみ。海外向けは LP と同様に AI 表記に揃える。
+  // 講師による調整の記載は日本向けのみ。海外向けは講師を明記しない中立表現に揃える。
   const coachingInJapan = resolveCoachingCopyInJapan(
     profileCountry,
     geoCountry,
