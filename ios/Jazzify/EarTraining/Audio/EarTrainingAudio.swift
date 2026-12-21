@@ -195,6 +195,10 @@ final class EarTrainingAudio: NSObject {
     /// （`phrasePlayer.play()` 直後〜フレーズ実再生まで、`sampleTime` にカウントイン分が混ざるのを避けるため）
     private var phrasePlaybackAnchorHostTime: UInt64 = 0
 
+    /// テンポ連結：セッション先頭フレーズの可聴開始ホスト時刻。
+    private var sessionMusicalAnchorHostTime: UInt64 = 0
+    private var pendingChainActivationWork: DispatchWorkItem?
+
     /// OSMD はフレーズのサンプル 0 を予約し、既存の時刻通知で最初のレンダーを確認する。
     private var pendingOutputStart: ((Bool) -> Void)?
     /// 初回出力確認後はタイムアウトを短くする（cold start のみ猶予を長くする）。
@@ -848,6 +852,76 @@ final class EarTrainingAudio: NSObject {
         )
     }
 
+    func setSessionMusicalAnchor(hostTime: UInt64) {
+        sessionMusicalAnchorHostTime = hostTime
+    }
+
+    func sessionMusicalAnchorHost() -> UInt64 {
+        sessionMusicalAnchorHostTime
+    }
+
+    func phrasePlaybackAnchorHost() -> UInt64 {
+        phrasePlaybackAnchorHostTime
+    }
+
+    func currentPlaybackToken() -> Int {
+        playbackToken
+    }
+
+    /// 再生中のフレーズを止めず、指定ホスト時刻にデコード済み PCM を予約する（テンポ連結用）。
+    @discardableResult
+    func scheduleDecodedPhraseChainAt(
+        url: URL,
+        audibleHostTime: UInt64,
+        scheduleToken: Int,
+        onOutputStart: ((Bool) -> Void)? = nil,
+        onPhraseStarted: (() -> Void)? = nil
+    ) -> Bool {
+        guard let cached = Self.decodedPhraseCacheLookup(for: url) else {
+            return false
+        }
+        let pcm = cached.pcm
+        installGraphIfNeeded()
+        startPhraseEngineIfNeeded()
+        guard engine.isRunning else { return false }
+
+        let outputPCM = pcmBufferForOutput(pcm)
+        ensurePhraseGraphConnected(phraseInputFormat: outputPCM.format)
+        activePhraseLocalFileURL = cached.localFileURL
+        activePhraseSourcePCM = pcm
+        loadedPhraseURL = url
+
+        let onPhraseCompleted: AVAudioPlayerNodeCompletionHandler = { [weak self] _ in
+            self?.notifyScheduledPhraseBufferPlaybackEnded(
+                scheduleToken: scheduleToken,
+                restorePhraseMixerVolume: false
+            )
+        }
+        phrasePlayer.scheduleBuffer(
+            outputPCM,
+            at: AVAudioTime(hostTime: audibleHostTime),
+            options: [],
+            completionCallbackType: .dataPlayedBack,
+            completionHandler: onPhraseCompleted
+        )
+        if !phrasePlayer.isPlaying {
+            phrasePlayer.play()
+        }
+        pendingOutputStart = onOutputStart
+        pendingChainActivationWork?.cancel()
+        let nowHost = mach_absolute_time()
+        let delaySec = max(0, AVAudioTime.seconds(forHostTime: audibleHostTime) - AVAudioTime.seconds(forHostTime: nowHost))
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.playbackToken == scheduleToken else { return }
+            self.phrasePlaybackAnchorHostTime = audibleHostTime
+            onPhraseStarted?()
+        }
+        pendingChainActivationWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + delaySec, execute: work)
+        startTimeTickerIfNeeded()
+        return true
+    }
+
     /// フレーズ MP3 を頭から再生する（準備に失敗した場合のフォールバック）。
     func playPhrase(url: URL, onStarted: (() -> Void)? = nil) {
         activePrepareURL = nil
@@ -885,6 +959,9 @@ final class EarTrainingAudio: NSObject {
     /// フレーズ MP3 を停止し、再生時刻を 0 に戻す。
     func stopPhrase() {
         pendingOutputStart = nil
+        pendingChainActivationWork?.cancel()
+        pendingChainActivationWork = nil
+        sessionMusicalAnchorHostTime = 0
         resetLoopSessionState()
         activePrepareURL = nil
         activePrepareTask = nil

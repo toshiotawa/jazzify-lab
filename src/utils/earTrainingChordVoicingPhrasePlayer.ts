@@ -71,6 +71,18 @@ interface PlayPreparedChordVoicingPhraseParams {
   onPlaybackError?: () => void;
 }
 
+interface SchedulePreparedPhraseChainAtParams {
+  whenCtxTime: number;
+  prepared: PreparedChordVoicingPhrase;
+  phraseGain?: number;
+  onPhraseStarted?: () => void;
+  onEnded?: () => void;
+  onPlaybackError?: () => void;
+}
+
+/** テンポ連結時の最小予約リード（フル count-in 時の lead-in より短い） */
+export const CHORD_VOICING_PHRASE_SEAMLESS_SCHEDULE_LEAD_SEC = 0.04;
+
 export interface PrepareAllSemitonesProgress {
   completed: number;
   total: number;
@@ -151,6 +163,8 @@ export class EarTrainingChordVoicingPhrasePlayer {
   private countInClickBuffer: AudioBuffer | null = null;
   private generation = 0;
   private phraseStartCtxTime: number | null = null;
+  private sessionMusicalAnchorCtxTime: number | null = null;
+  private pendingChainActivations: Array<{ timer: number; gen: number }> = [];
   private phraseBufferDurationSec = 0;
   private phraseEnded = false;
   private activePhraseSource: AudioBufferSourceNode | null = null;
@@ -284,6 +298,22 @@ export class EarTrainingChordVoicingPhrasePlayer {
       window.clearTimeout(id);
     }
     this.pendingTimeouts.length = 0;
+    for (const pending of this.pendingChainActivations) {
+      window.clearTimeout(pending.timer);
+    }
+    this.pendingChainActivations.length = 0;
+  }
+
+  setSessionMusicalAnchor(ctxTime: number): void {
+    this.sessionMusicalAnchorCtxTime = ctxTime;
+  }
+
+  getSessionMusicalAnchor(): number | null {
+    return this.sessionMusicalAnchorCtxTime;
+  }
+
+  getPhraseStartCtxTime(): number | null {
+    return this.phraseStartCtxTime;
   }
 
   private stopPhraseSourceOnly(): void {
@@ -332,6 +362,7 @@ export class EarTrainingChordVoicingPhrasePlayer {
     this.stopPhraseSourceOnly();
     this.resetLoopSessionState();
     this.phraseStartCtxTime = null;
+    this.sessionMusicalAnchorCtxTime = null;
     this.phraseBufferDurationSec = 0;
     this.phraseEnded = false;
     this.isPaused = false;
@@ -678,6 +709,72 @@ export class EarTrainingChordVoicingPhrasePlayer {
       );
     }).catch(() => {
       if (gen === this.generation) params.onPlaybackError?.();
+    });
+  }
+
+  /**
+   * 既存のフレーズ再生を止めず、指定 AudioContext 時刻に次フレーズを予約する（テンポ連結用）。
+   * `phraseStartCtxTime` は可聴開始時刻まで遅延して更新する。
+   */
+  schedulePreparedPhraseChainAt(params: SchedulePreparedPhraseChainAtParams): void {
+    const ctx = this.createCtx();
+    const phraseOut = this.phraseGain;
+    if (!phraseOut) {
+      params.onPlaybackError?.();
+      return;
+    }
+    const gen = this.generation;
+    const phraseGainLinear = Math.max(0, Math.min(1, params.phraseGain ?? 1));
+    void ctx.resume().then(() => {
+      if (gen !== this.generation) {
+        return;
+      }
+      phraseOut.gain.value = phraseGainLinear;
+      const when = Math.max(ctx.currentTime + CHORD_VOICING_PHRASE_SEAMLESS_SCHEDULE_LEAD_SEC, params.whenCtxTime);
+      const { buffer } = params.prepared;
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(phraseOut);
+
+      const activate = (): void => {
+        if (gen !== this.generation) {
+          return;
+        }
+        this.stopPhraseSourceOnly();
+        this.phraseStartCtxTime = when;
+        this.phraseBufferDurationSec = buffer.duration;
+        this.phraseEnded = false;
+        this.isPaused = false;
+        this.pausedTimelineSec = 0;
+        this.activePhraseSource = source;
+        params.onPhraseStarted?.();
+      };
+
+      source.onended = () => {
+        if (gen !== this.generation || this.activePhraseSource !== source) {
+          return;
+        }
+        this.phraseEnded = true;
+        this.activePhraseSource = null;
+        params.onEnded?.();
+      };
+
+      const delayMs = Math.max(0, Math.ceil((when - ctx.currentTime) * 1000));
+      const timer = window.setTimeout(activate, delayMs);
+      this.pendingChainActivations.push({ timer, gen });
+
+      try {
+        source.start(when, 0);
+      } catch {
+        window.clearTimeout(timer);
+        if (gen === this.generation) {
+          params.onPlaybackError?.();
+        }
+      }
+    }).catch(() => {
+      if (gen === this.generation) {
+        params.onPlaybackError?.();
+      }
     });
   }
 

@@ -84,10 +84,18 @@ import {
 } from '@/utils/earTrainingChordVoicingDrumLoop';
 import {
   computeChordOsmdActiveMeasureNumber,
-  computeChordOsmdCalibratedPhraseLoopEndSec,
   shouldFinishOsmdPhraseOnAudioEnded,
   shouldStartTutorialOsmdDrumLoop,
 } from '@/utils/earTrainingChordOsmdTimeline';
+import {
+  computeOsmdPhraseJudgmentEndSec,
+  computeOsmdPhraseMusicalDurationSec,
+  computeOsmdSeamlessPhraseStartCtxTime,
+  osmdSeamlessCountInBeatsForPhrase,
+  resolveOsmdPhraseSafeLoopDurationSec,
+  shouldBeginOsmdSeamlessPreSchedule,
+  shouldUseOsmdMultiPhraseSeamlessPlayback,
+} from '@/utils/earTrainingOsmdSeamlessPhrase';
 import {
   CHORD_OSMD_HAMMER_LEAD_MEASURES_DEFAULT,
   resolveChordOsmdParrySpanState,
@@ -213,6 +221,24 @@ interface RuntimeTargetState {
 
 type PendingImpactHandler = () => void;
 
+interface SeamlessPhraseGradeSnapshot {
+  targets: ChordOsmdRhythmTarget[];
+  runtime: Map<string, RuntimeTargetState>;
+}
+
+const cloneOsmdRuntimeByTargetId = (
+  source: Map<string, RuntimeTargetState>,
+): Map<string, RuntimeTargetState> => {
+  const next = new Map<string, RuntimeTargetState>();
+  source.forEach((state, id) => {
+    next.set(id, {
+      ...state,
+      remainingCounts: new Map(state.remainingCounts),
+    });
+  });
+  return next;
+};
+
 const INPUT_COOLDOWN_MS = 20;
 /** 正解連打時の statusText 更新間隔（React 再レンダリング抑制） */
 const STATUS_TEXT_THROTTLE_MS = 400;
@@ -288,6 +314,19 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     () => (stage.phrases ?? []).slice().sort((a, b) => a.order_index - b.order_index),
     [stage.phrases],
   );
+  const osmdSeamlessPlayback = useMemo(
+    () => shouldUseOsmdMultiPhraseSeamlessPlayback({
+      phraseCount: phrases.length,
+      selfPaced: osmdSelfPaced,
+      tutorial: Boolean(tutorial),
+      timingCalibrationMode,
+    }),
+    [phrases.length, osmdSelfPaced, tutorial, timingCalibrationMode],
+  );
+
+  useEffect(() => {
+    osmdSeamlessPlaybackRef.current = osmdSeamlessPlayback;
+  }, [osmdSeamlessPlayback]);
   const [practiceMode, setPracticeMode] = useState(initialPracticeMode);
   const practiceModeRef = useRef(initialPracticeMode);
   const showKeyboardHintsInBattle = stage.show_keyboard_hints_in_battle === true;
@@ -456,6 +495,12 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   const phraseLyricsRef = useRef<readonly ChordOsmdLyricEvent[]>([]);
   const phraseLoopDurationSecRef = useRef(0);
   const phraseLoopEndSecRef = useRef(0);
+  const phraseMusicalEndSecRef = useRef(0);
+  const osmdSeamlessPlaybackRef = useRef(false);
+  const seamlessMusicalDurationsRef = useRef<number[]>([]);
+  const seamlessPreScheduleKeyRef = useRef<string | null>(null);
+  const seamlessChainHandoffRef = useRef(false);
+  const seamlessPendingGradeRef = useRef<SeamlessPhraseGradeSnapshot | null>(null);
   const nextHammerTargetIndexRef = useRef(0);
   const nextApproachTargetIndexRef = useRef(0);
   const nextMissTargetIndexRef = useRef(0);
@@ -1100,11 +1145,24 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       return;
     }
     phraseEndingRef.current = true;
-    stopPhraseAudio();
+    if (seamlessChainHandoffRef.current) {
+      seamlessChainHandoffRef.current = false;
+    } else {
+      stopPhraseAudio();
+    }
     clearParryVisualSlow();
 
+    const pendingGrade = seamlessPendingGradeRef.current;
+    const phraseTargets = pendingGrade?.targets ?? targetsRef.current;
+    const gradeRuntime = pendingGrade?.runtime ?? runtimeByTargetIdRef.current;
+  seamlessPendingGradeRef.current = null;
+
     let completed = 0;
-    runtimeByTargetIdRef.current.forEach(state => {
+    phraseTargets.forEach((target) => {
+      const state = gradeRuntime.get(target.id);
+      if (!state) {
+        return;
+      }
       if (state.completed) {
         completed += 1;
       } else {
@@ -1116,8 +1174,6 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     });
     pianoOverlayRef.current?.clearVoicingHints();
     publishTargetStates();
-
-    const phraseTargets = targetsRef.current;
     const phraseTotal = Math.max(1, phraseTargets.length);
     const accuracy = completed / phraseTotal;
     totalCompletedTargetsRef.current += completed;
@@ -1155,6 +1211,11 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
           return;
         }
         const nextIndex = getNextPhraseIndex(phraseIndexRef.current, phrases.length);
+        if (osmdSeamlessPlaybackRef.current && phraseIndexRef.current === nextIndex) {
+          phraseEndingRef.current = false;
+          seamlessPreScheduleKeyRef.current = null;
+          return;
+        }
         startPhraseRef.current(nextIndex);
         return;
       }
@@ -1165,6 +1226,11 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
         return;
       }
       const nextIndex = getNextPhraseIndex(phraseIndexRef.current, phrases.length);
+      if (osmdSeamlessPlaybackRef.current && phraseIndexRef.current === nextIndex) {
+        phraseEndingRef.current = false;
+        seamlessPreScheduleKeyRef.current = null;
+        return;
+      }
       startPhraseRef.current(nextIndex);
     };
 
@@ -1351,6 +1417,183 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     });
   }, [updateActiveMeasureForPhraseTime]);
 
+  const applySeamlessPhraseMetrics = useCallback((
+    phrase: EarTrainingPhrase,
+    phraseTargets: ChordOsmdRhythmTarget[],
+    xmlText: string | null,
+    attacks: ReturnType<typeof collectChordOsmdMusicXmlAttacks>,
+  ): void => {
+    const safeLoopDurationSec = resolveOsmdPhraseSafeLoopDurationSec(
+      Number(phrase.loop_duration_sec),
+      stage.bpm,
+      stage.beats_per_measure,
+      stage.loop_measures,
+    );
+    const speed = practiceModeRef.current ? practiceSpeedPercentRef.current : 100;
+    phraseLoopDurationSecRef.current = practiceModeRef.current
+      ? scalePracticePhraseLoopEndSec(safeLoopDurationSec, speed)
+      : safeLoopDurationSec;
+    phraseMusicalEndSecRef.current = computeOsmdPhraseMusicalDurationSec(safeLoopDurationSec, speed);
+    phraseLoopEndSecRef.current = computeOsmdPhraseJudgmentEndSec(
+      safeLoopDurationSec,
+      phraseTargets,
+      timingAdjustmentMsRef.current,
+      speed,
+    );
+    phraseLyricsRef.current = xmlText
+      ? collectChordOsmdMusicXmlLyrics(xmlText, stage.bpm, stage.beats_per_measure, stage.is_swing === true)
+      : [];
+    audioAnchorSecRef.current = earTrainingOsmdUsesScoreTargets(stage) && attacks.length > 0
+      ? resolveEffectiveTargetTimeSec((phrase.audio_anchor_ms ?? 0) / 1000) : 0;
+  }, [
+    resolveEffectiveTargetTimeSec,
+    stage.beats_per_measure,
+    stage.bpm,
+    stage.is_swing,
+    stage.loop_measures,
+  ]);
+
+  const maybePreScheduleSeamlessNext = useCallback((phraseTimeSec: number, runId: number): void => {
+    if (!osmdSeamlessPlaybackRef.current || osmdSelfPacedRef.current) {
+      return;
+    }
+    if (gameStateRef.current !== 'playingPhrase' || phraseEndingRef.current) {
+      return;
+    }
+  const musicalEnd = phraseMusicalEndSecRef.current;
+    if (!shouldBeginOsmdSeamlessPreSchedule(phraseTimeSec, musicalEnd)) {
+      return;
+    }
+    const currentIndex = phraseIndexRef.current;
+    const nextIndex = getNextPhraseIndex(currentIndex, phrases.length);
+    const preKey = `${runId}:${currentIndex}->${nextIndex}`;
+    if (seamlessPreScheduleKeyRef.current === preKey) {
+      return;
+    }
+    seamlessPreScheduleKeyRef.current = preKey;
+    const player = phrasePlayerRef.current;
+    if (!player) {
+      seamlessPreScheduleKeyRef.current = null;
+      return;
+    }
+    const anchor = player.getSessionMusicalAnchor() ?? player.getPhraseStartCtxTime();
+    if (anchor == null) {
+      seamlessPreScheduleKeyRef.current = null;
+      return;
+    }
+    void (async () => {
+      const nextPhrase = phrases[nextIndex];
+      if (!nextPhrase || phraseRunIdRef.current !== runId) {
+        return;
+      }
+      const [xmlText] = await Promise.all([
+        loadMusicXml(nextPhrase, runId),
+        loadMidiData(nextPhrase, runId),
+      ]);
+      if (phraseRunIdRef.current !== runId) {
+        return;
+      }
+      if (!xmlText || !await waitForScore(nextIndex, xmlText)) {
+        seamlessPreScheduleKeyRef.current = null;
+        return;
+      }
+      const attacks = collectChordOsmdMusicXmlAttacks(xmlText);
+      const transposeOffset = practiceTransposeEnabled && practiceModeRef.current
+        ? practiceTransposeOffsetRef.current
+        : 0;
+      const built = buildChordOsmdRhythmTargetsWithMeta(
+        nextPhrase,
+        stage.bpm,
+        stage.beats_per_measure,
+        attacks,
+        earTrainingOsmdUsesScoreTargets(stage),
+        transposeOffset,
+        null,
+        stage.is_swing === true,
+        xmlText,
+        baseMidiDataRef.current,
+        nextPhrase.audio_anchor_ms,
+      );
+      if (phraseRunIdRef.current !== runId || built.targets.length === 0) {
+        seamlessPreScheduleKeyRef.current = null;
+        return;
+      }
+      let prepared;
+      try {
+        prepared = await player.prepare(toCdnProxyUrl(nextPhrase.audio_url.trim()));
+      } catch {
+        seamlessPreScheduleKeyRef.current = null;
+        return;
+      }
+      if (phraseRunIdRef.current !== runId) {
+        return;
+      }
+      const beatDurationSec = 60 / Math.max(1, resolveEffectivePracticeBpm());
+      const priorMusical = [
+        ...seamlessMusicalDurationsRef.current,
+        phraseMusicalEndSecRef.current,
+      ];
+      const whenCtxTime = computeOsmdSeamlessPhraseStartCtxTime(
+        anchor,
+        priorMusical,
+        beatDurationSec,
+      );
+      player.schedulePreparedPhraseChainAt({
+        whenCtxTime,
+        prepared,
+        onPhraseStarted: () => {
+          if (phraseRunIdRef.current !== runId) {
+            return;
+          }
+          seamlessPendingGradeRef.current = {
+            targets: targetsRef.current,
+            runtime: cloneOsmdRuntimeByTargetId(runtimeByTargetIdRef.current),
+          };
+          seamlessMusicalDurationsRef.current.push(phraseMusicalEndSecRef.current);
+          seamlessChainHandoffRef.current = true;
+          setPhraseIndex(nextIndex);
+          phraseIndexRef.current = nextIndex;
+          timingSourceRef.current = built.timingSource;
+          resetPhraseRuntime(built.targets);
+          applySeamlessPhraseMetrics(nextPhrase, built.targets, xmlText, attacks);
+          const initialMeasure = Math.max(1, built.targets[0]?.measureNumber ?? 1);
+          activeMeasureNumberRef.current = initialMeasure;
+          setActiveMeasureNumber(initialMeasure);
+          nextHammerTargetIndexRef.current = 0;
+          nextApproachTargetIndexRef.current = 0;
+          nextMissTargetIndexRef.current = 0;
+          nextAutoCompleteTargetIndexRef.current = 0;
+          nextLyricQuoteIndexRef.current = 0;
+          setStatusText(copy.phraseLabel(nextIndex + 1));
+          seamlessPreScheduleKeyRef.current = null;
+        },
+        onEnded: () => {
+          const phraseTime = phrasePlayerRef.current?.getPhraseTimelineSec() ?? null;
+          if (shouldFinishOsmdPhraseOnAudioEnded(phraseTime, phraseLoopEndSecRef.current)) {
+            finishCurrentPhraseRef.current(phraseRunIdRef.current);
+          }
+        },
+        onPlaybackError: () => {
+          seamlessPreScheduleKeyRef.current = null;
+          if (phraseRunIdRef.current === runId) {
+            startPhraseRef.current(nextIndex);
+          }
+        },
+      });
+    })();
+  }, [
+    applySeamlessPhraseMetrics,
+    copy,
+    loadMidiData,
+    loadMusicXml,
+    phrases,
+    practiceTransposeEnabled,
+    resetPhraseRuntime,
+    resolveEffectivePracticeBpm,
+    stage,
+    waitForScore,
+  ]);
+
   const handlePhraseTimelineTick = useCallback(() => {
     if (phraseEndingRef.current) {
       return;
@@ -1375,6 +1618,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       return;
     }
 
+    maybePreScheduleSeamlessNext(phraseTimeSec, phraseRunIdRef.current);
     syncOsmdPlayhead(phraseTimeSec, true);
     throwDueHammers(phraseTimeSec);
     spawnDueApproachCircles(phraseTimeSec);
@@ -1433,6 +1677,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     syncSelfPacedMeasureAndHints,
     spawnDueApproachCircles,
     throwDueHammers,
+    maybePreScheduleSeamlessNext,
     syncOsmdPlayhead,
   ]);
 
@@ -1499,7 +1744,16 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
 
     clearScheduledTimers();
     phraseEndingRef.current = false;
-    stopPhraseAudio();
+    if (osmdSeamlessPlaybackRef.current && nextPhraseIndex === 0) {
+      seamlessMusicalDurationsRef.current = [];
+      seamlessPreScheduleKeyRef.current = null;
+      seamlessPendingGradeRef.current = null;
+      seamlessChainHandoffRef.current = false;
+    }
+    if (!seamlessChainHandoffRef.current) {
+      stopPhraseAudio();
+    }
+    seamlessChainHandoffRef.current = false;
 
     phraseRunIdRef.current += 1;
     const runId = phraseRunIdRef.current;
@@ -1508,16 +1762,25 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     setPhraseRunId(runId);
     setPhraseIntroSeq(current => current + 1);
     setLastRank(null);
-    setStatusText(osmdSelfPaced ? copy.phraseLabel(nextPhraseIndex + 1) : copy.countIn);
-    gameStateRef.current = 'countIn';
-    setGameState('countIn');
+    const seamlessResume = osmdSeamlessPlaybackRef.current && nextPhraseIndex > 0;
+    setStatusText(
+      osmdSelfPaced || seamlessResume
+        ? copy.phraseLabel(nextPhraseIndex + 1)
+        : copy.countIn,
+    );
+    gameStateRef.current = seamlessResume ? 'playingPhrase' : 'countIn';
+    setGameState(seamlessResume ? 'playingPhrase' : 'countIn');
     activeMeasureNumberRef.current = 1;
     setActiveMeasureNumber(1);
 
     resetPhraseRuntime([]);
     setScoreTimelineArmed(false);
 
-    const beats = Math.max(0, Math.min(32, stage.count_in_beats));
+    const beats = osmdSeamlessCountInBeatsForPhrase(
+      osmdSeamlessPlaybackRef.current,
+      nextPhraseIndex,
+      Math.max(0, Math.min(32, stage.count_in_beats)),
+    );
     const player = ensurePhrasePlayer();
     player.setVolume(settings.musicVolume * settings.masterVolume);
     player.setPitchShiftSemitones(
@@ -1637,31 +1900,10 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       }
 
       setScoreTimelineArmed(true);
-      audioAnchorSecRef.current = earTrainingOsmdUsesScoreTargets(stage) && attacks.length > 0
-        ? resolveEffectiveTargetTimeSec((phrase.audio_anchor_ms ?? 0) / 1000) : 0;
       activeMeasureNumberRef.current = initialMeasureNumber;
       setActiveMeasureNumber(initialMeasureNumber);
 
-      const loopDurationSec = Number(phrase.loop_duration_sec);
-      const measureDurationSec = (60 / Math.max(1, stage.bpm)) * Math.max(1, stage.beats_per_measure);
-      const safeLoopDurationSec = Number.isFinite(loopDurationSec) && loopDurationSec > 0
-        ? loopDurationSec
-        : measureDurationSec * Math.max(1, stage.loop_measures);
-      phraseLoopDurationSecRef.current = practiceModeRef.current
-        ? scalePracticePhraseLoopEndSec(safeLoopDurationSec, practiceSpeedPercentRef.current)
-        : safeLoopDurationSec;
-      phraseLoopEndSecRef.current = scalePracticePhraseLoopEndSec(
-        computeChordOsmdCalibratedPhraseLoopEndSec(
-          safeLoopDurationSec,
-          phraseTargets,
-          timingAdjustmentMsRef.current,
-        ),
-        practiceModeRef.current ? practiceSpeedPercentRef.current : 100,
-      );
-      const phraseLyrics = xmlText
-        ? collectChordOsmdMusicXmlLyrics(xmlText, stage.bpm, stage.beats_per_measure, stage.is_swing === true)
-        : [];
-      phraseLyricsRef.current = phraseLyrics;
+      applySeamlessPhraseMetrics(phrase, phraseTargets, xmlText, attacks);
       if (tutorial) {
         tutorialDialogueHandleRef.current?.cancel();
         tutorialDialogueHandleRef.current = scheduleOsmdTimedLinesForLoop({
@@ -1669,7 +1911,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
           beatsPerMeasure: stage.beats_per_measure,
           countInBeats: stage.count_in_beats,
           loopMeasures: stage.loop_measures,
-          phraseLoopDurationSec: safeLoopDurationSec,
+          phraseLoopDurationSec: phraseLoopDurationSecRef.current,
           timedLines: tutorial.scene.timedLines ?? [],
           isEnglishCopy,
           onLine: (text) => {
@@ -1686,6 +1928,12 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
         gameStateRef.current = 'playingPhrase';
         setGameState('playingPhrase');
         setStatusText(copy.phraseLabel(nextPhraseIndex + 1));
+        if (osmdSeamlessPlaybackRef.current && nextPhraseIndex === 0) {
+          const anchor = player.getPhraseStartCtxTime();
+          if (anchor != null) {
+            player.setSessionMusicalAnchor(anchor);
+          }
+        }
         const drumUrl = tutorialOsmdDrumLoopPrepareUrl;
         if (drumUrl && shouldStartTutorialOsmdDrumLoop(phrase.audio_url, drumUrl)) {
           void (async () => {
@@ -1736,6 +1984,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       });
     })();
   }, [
+    applySeamlessPhraseMetrics,
     clearScheduledTimers,
     copy,
     ensurePhrasePlayer,
