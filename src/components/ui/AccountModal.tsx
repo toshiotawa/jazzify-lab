@@ -170,7 +170,13 @@ const AccountPage: React.FC = () => {
 
   const showAppleBillingNotice = hasNonExpiredBillingProvider(billingPayload, 'apple');
 
-  const showLemonBillingPortal = hasNonExpiredBillingProvider(billingPayload, 'lemon');
+  const isLegacyLemonMapped =
+    billingPayload?.provider === 'lemon' && billingPayload?.migration_state?.is_mapped === true;
+
+  const hasDoubleRenewalRisk = billingPayload?.migration_state?.double_renewal_risk === true;
+
+  const showLemonBillingPortal =
+    hasNonExpiredBillingProvider(billingPayload, 'lemon') && !isLegacyLemonMapped;
 
   const showStripeBillingPortal = hasNonExpiredBillingProvider(billingPayload, 'stripe');
 
@@ -1464,8 +1470,18 @@ const AccountPage: React.FC = () => {
                     </div>
                   )}
 
-                  {(showLemonBillingPortal || showStripeBillingPortal) && (
+                  {(showLemonBillingPortal || showStripeBillingPortal || hasDoubleRenewalRisk) && (
                     <div className="bg-blue-900/20 rounded-lg p-3 border border-blue-700/30 mt-2 space-y-2">
+                      {hasDoubleRenewalRisk && (
+                        <div
+                          role="alert"
+                          className="rounded border border-amber-500/50 bg-amber-950/40 px-2.5 py-2 text-xs text-amber-100"
+                        >
+                          {isEnglishCopy
+                            ? 'Both legacy and new renewal schedules are active. Cancellation is not yet complete until both are confirmed stopped. Please contact support.'
+                            : '旧契約と新契約の両方で更新が有効です。双方の停止確認が完了するまで解約完了ではありません。サポートまでご連絡ください。'}
+                        </div>
+                      )}
                       <p className="text-sm text-blue-200 font-semibold mb-1">
                         {billingPayload?.provider === 'stripe'
                           ? isEnglishCopy

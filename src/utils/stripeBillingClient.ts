@@ -29,15 +29,69 @@ export async function fetchStripeBillingLink(
   return typeof data.url === 'string' ? data.url : null;
 }
 
-export async function changeStripePlan(
-  target: 'monthly' | 'yearly' | 'coaching_monthly',
-): Promise<{ ok: boolean; error?: string; errorCode?: string }> {
+export interface StripeUpgradePreview {
+  currency: 'JPY' | 'USD';
+  amountDueMinor: number | null;
+  prorationDate: number;
+  expiresAt: string;
+  nextBillingDate: string | null;
+  nextBillingAmountMinor: number | null;
+}
+
+export async function previewStripeCoachingUpgrade(): Promise<{
+  ok: boolean;
+  preview?: StripeUpgradePreview;
+  error?: string;
+}> {
   const response = await fetch('/.netlify/functions/stripeChangePlan', {
     method: 'POST',
     headers: await authHeaders(),
-    body: JSON.stringify({ target }),
+    body: JSON.stringify({ action: 'preview', target: 'coaching_monthly' }),
   });
-  if (response.ok) return { ok: true };
+  const data = (await response.json().catch(() => null)) as {
+    ok?: unknown;
+    currency?: unknown;
+    amount_due_minor?: unknown;
+    proration_date?: unknown;
+    expires_at?: unknown;
+    next_billing_date?: unknown;
+    next_billing_amount_minor?: unknown;
+    error?: string;
+  } | null;
+  if (!response.ok || data?.ok !== true || typeof data.proration_date !== 'number') {
+    return { ok: false, error: data?.error ?? 'Failed to estimate upgrade cost' };
+  }
+  return {
+    ok: true,
+    preview: {
+      currency: data.currency === 'USD' ? 'USD' : 'JPY',
+      amountDueMinor: typeof data.amount_due_minor === 'number' ? data.amount_due_minor : null,
+      prorationDate: data.proration_date,
+      expiresAt: typeof data.expires_at === 'string' ? data.expires_at : '',
+      nextBillingDate: typeof data.next_billing_date === 'string' ? data.next_billing_date : null,
+      nextBillingAmountMinor:
+        typeof data.next_billing_amount_minor === 'number' ? data.next_billing_amount_minor : null,
+    },
+  };
+}
+
+export async function changeStripePlan(
+  target: 'monthly' | 'yearly' | 'coaching_monthly',
+  options?: { prorationDate?: number; idempotencyKey?: string },
+): Promise<{ ok: boolean; pendingSync?: boolean; error?: string; errorCode?: string }> {
+  const response = await fetch('/.netlify/functions/stripeChangePlan', {
+    method: 'POST',
+    headers: await authHeaders(),
+    body: JSON.stringify({
+      target,
+      ...(options?.prorationDate !== undefined ? { proration_date: options.prorationDate } : {}),
+      ...(options?.idempotencyKey ? { idempotency_key: options.idempotencyKey } : {}),
+    }),
+  });
+  if (response.ok) {
+    const data = (await response.json().catch(() => null)) as { pending_sync?: unknown } | null;
+    return { ok: true, pendingSync: data?.pending_sync === true || response.status === 202 };
+  }
   const err = (await response.json().catch(() => null)) as {
     error?: string;
     error_code?: string;

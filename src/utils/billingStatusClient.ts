@@ -47,7 +47,17 @@ export interface BillingStatusPayload {
 
   coaching_subscription: CoachingBillingStatus | null;
 
+  migration_state?: BillingMigrationState | null;
+
   can_start_coaching: boolean;
+}
+
+export interface BillingMigrationState {
+  is_mapped: boolean;
+  verification_status: string;
+  legacy_renewal_status: 'unknown' | 'active' | 'stopped';
+  stripe_renewal_status: 'unknown' | 'active' | 'stopped';
+  double_renewal_risk: boolean;
 }
 
 export interface CoachingBillingStatus {
@@ -154,18 +164,6 @@ export function normalizeBillingStatusPayload(
 
   const pendingCancelScheduled = raw.pending_cancel_effective_at != null;
 
-  const derived = deriveBillingCapabilities(
-    raw.provider,
-
-    raw.entitlement_state,
-
-    raw.status,
-
-    pendingPlanCode,
-
-    pendingCancelScheduled,
-  );
-
   const planCode = raw.plan_code ?? 'unknown';
 
   const billingCurrency = resolveBillingCurrency(raw);
@@ -181,6 +179,41 @@ export function normalizeBillingStatusPayload(
 
   const normalizedCoaching = normalizeCoachingBillingStatus(raw.coaching_subscription);
   const hasBundledCoaching = normalizedCoaching?.is_bundled_with_premium === true;
+  const migrationState = raw.migration_state ?? null;
+  const isMappedForMigration = migrationState?.is_mapped === true;
+
+  const derived = deriveBillingCapabilities(
+    raw.provider,
+
+    raw.entitlement_state,
+
+    raw.status,
+
+    pendingPlanCode,
+
+    pendingCancelScheduled,
+
+    isMappedForMigration,
+  );
+
+  // Distinguish explicit null (unknown server preview -> stay null) from undefined (older backend).
+  const resolvedNextJpy =
+    billingCurrency === 'USD'
+      ? null
+      : raw.next_billing_amount_jpy === null
+        ? null
+        : typeof raw.next_billing_amount_jpy === 'number'
+          ? raw.next_billing_amount_jpy
+          : nextAmount;
+
+  const resolvedNextUsd =
+    billingCurrency === 'JPY'
+      ? null
+      : raw.next_billing_amount_usd === null
+        ? null
+        : typeof raw.next_billing_amount_usd === 'number'
+          ? raw.next_billing_amount_usd
+          : nextAmount;
 
   return {
     provider: raw.provider,
@@ -203,11 +236,9 @@ export function normalizeBillingStatusPayload(
 
     pending_cancel_effective_at: raw.pending_cancel_effective_at ?? null,
 
-    next_billing_amount_jpy:
-      billingCurrency === 'USD' ? null : (raw.next_billing_amount_jpy ?? nextAmount),
+    next_billing_amount_jpy: resolvedNextJpy,
 
-    next_billing_amount_usd:
-      billingCurrency === 'JPY' ? null : (raw.next_billing_amount_usd ?? nextAmount),
+    next_billing_amount_usd: resolvedNextUsd,
 
     billing_currency: billingCurrency,
 
@@ -226,6 +257,8 @@ export function normalizeBillingStatusPayload(
     has_lemon_billing_history: raw.has_lemon_billing_history ?? false,
 
     coaching_subscription: normalizedCoaching,
+
+    migration_state: migrationState,
 
     can_start_coaching: raw.can_start_coaching === true,
   };
@@ -393,7 +426,17 @@ export function applyOptimisticBillingAfterResume(
 
     billing_currency: current.billing_currency,
 
+    // Keep Stripe amounts untouched (never invent list price); allow optimistic Lemon resume recalculation.
+    ...(current.provider === 'stripe'
+      ? {
+          next_billing_amount_jpy: current.next_billing_amount_jpy,
+          next_billing_amount_usd: current.next_billing_amount_usd,
+        }
+      : {}),
+
     coaching_subscription: current.coaching_subscription,
+
+    migration_state: current.migration_state ?? null,
 
     can_start_coaching: current.can_start_coaching,
   };
@@ -504,6 +547,8 @@ export async function fetchBillingStatusPayload(
     has_lemon_billing_history: raw.has_lemon_billing_history,
 
     coaching_subscription: raw.coaching_subscription,
+
+    migration_state: raw.migration_state ?? null,
 
     can_start_coaching: raw.can_start_coaching,
   });

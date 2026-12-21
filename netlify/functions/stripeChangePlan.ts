@@ -20,26 +20,50 @@ import {
   userHasCurrentCoaching,
 } from './lib/stripeBilling';
 
-type ChangePlanBody = { target?: unknown };
+type ChangePlanBody = {
+  action?: unknown;
+  target?: unknown;
+  proration_date?: unknown;
+  idempotency_key?: unknown;
+};
 
 export type StripeChangePlanTarget = 'monthly' | 'yearly' | 'coaching_monthly';
 
-const parseTarget = (body: string | null): StripeChangePlanTarget | null => {
-  if (!body) return null;
+const parseRequestBody = (
+  body: string | null,
+): {
+  action: 'preview' | 'confirm';
+  target: StripeChangePlanTarget | null;
+  prorationDate: number | null;
+  idempotencyKey: string | null;
+} => {
+  if (!body) {
+    return { action: 'confirm', target: null, prorationDate: null, idempotencyKey: null };
+  }
   try {
     const parsed = JSON.parse(body) as ChangePlanBody;
-    if (
+    const action: 'preview' | 'confirm' = parsed.action === 'preview' ? 'preview' : 'confirm';
+    const target: StripeChangePlanTarget | null =
       parsed.target === 'monthly' ||
       parsed.target === 'yearly' ||
       parsed.target === 'coaching_monthly'
-    ) {
-      return parsed.target;
-    }
-    return null;
+        ? parsed.target
+        : null;
+    const prorationDate =
+      typeof parsed.proration_date === 'number' && Number.isInteger(parsed.proration_date) && parsed.proration_date > 0
+        ? parsed.proration_date
+        : null;
+    const idempotencyKey =
+      typeof parsed.idempotency_key === 'string' && parsed.idempotency_key.trim().length > 0
+        ? parsed.idempotency_key.trim().slice(0, 128)
+        : null;
+    return { action, target, prorationDate, idempotencyKey };
   } catch {
-    return null;
+    return { action: 'confirm', target: null, prorationDate: null, idempotencyKey: null };
   }
 };
+
+const PREVIEW_TTL_SECONDS = 600;
 
 const isStripePaymentFailureError = (error: unknown): boolean => {
   if (typeof error !== 'object' || error === null) return false;
@@ -129,7 +153,7 @@ export const handler: Handler = async (event) => {
   }
 
   try {
-    const target = parseTarget(event.body);
+    const { action, target, prorationDate, idempotencyKey } = parseRequestBody(event.body);
     if (!target) {
       return {
         statusCode: 400,
@@ -257,14 +281,76 @@ export const handler: Handler = async (event) => {
         assertUsdPriceEligibleForManagedPayments(coachingPrice);
       }
 
+      if (action === 'preview') {
+        const previewProrationDate = Math.floor(Date.now() / 1000);
+        const customerId =
+          typeof current.customer === 'string' ? current.customer : (current.customer?.id ?? null);
+        if (!customerId) {
+          return {
+            statusCode: 500,
+            headers: billingCorsHeaders,
+            body: JSON.stringify({ error: 'Stripe customer not found' }),
+          };
+        }
+        const preview = await stripe.invoices.createPreview({
+          customer: customerId,
+          subscription: current.id,
+          subscription_details: {
+            items: [{ id: premiumItem.itemId, price: coachingPrice.id }],
+            proration_behavior: 'always_invoice',
+            proration_date: previewProrationDate,
+          },
+        });
+        const nextRecurringMinor =
+          typeof coachingPrice.unit_amount === 'number' ? coachingPrice.unit_amount : null;
+        return {
+          statusCode: 200,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({
+            ok: true,
+            preview: true,
+            currency: billingCurrency,
+            amount_due_minor: typeof preview.amount_due === 'number' ? preview.amount_due : null,
+            proration_date: previewProrationDate,
+            expires_at: new Date((previewProrationDate + PREVIEW_TTL_SECONDS) * 1000).toISOString(),
+            next_billing_date: new Date(current.current_period_end * 1000).toISOString(),
+            next_billing_amount_minor: nextRecurringMinor,
+          }),
+        };
+      }
+
+      const nowSec = Math.floor(Date.now() / 1000);
+      if (prorationDate !== null && nowSec - prorationDate > PREVIEW_TTL_SECONDS) {
+        return {
+          statusCode: 409,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({
+            error: 'Upgrade preview has expired. Please review the updated estimate and confirm again.',
+            error_code: 'preview_expired',
+          }),
+        };
+      }
+
+      const updateParams: Stripe.SubscriptionUpdateParams = {
+        items: [{ id: premiumItem.itemId, price: coachingPrice.id }],
+        proration_behavior: 'always_invoice',
+        payment_behavior: 'error_if_incomplete',
+        ...(prorationDate !== null ? { proration_date: prorationDate } : {}),
+        expand: [...STRIPE_SUBSCRIPTION_EXPAND],
+      };
+      const effectiveIdempotencyKey =
+        idempotencyKey ??
+        (prorationDate !== null
+          ? `upgrade_coaching:${userId}:${current.id}:${prorationDate}`
+          : undefined);
+
       let updated: Stripe.Subscription;
       try {
-        updated = await stripe.subscriptions.update(current.id, {
-          items: [{ id: premiumItem.itemId, price: coachingPrice.id }],
-          proration_behavior: 'always_invoice',
-          payment_behavior: 'error_if_incomplete',
-          expand: [...STRIPE_SUBSCRIPTION_EXPAND],
-        });
+        updated = effectiveIdempotencyKey
+          ? await stripe.subscriptions.update(current.id, updateParams, {
+              idempotencyKey: effectiveIdempotencyKey,
+            })
+          : await stripe.subscriptions.update(current.id, updateParams);
       } catch (upgradeError) {
         if (isStripePaymentFailureError(upgradeError)) {
           return {
@@ -280,30 +366,48 @@ export const handler: Handler = async (event) => {
         throw upgradeError;
       }
 
-      await mirrorStripeSubscription(supabase, updated, { stripe });
-      await supabase.from('subscription_events').insert({
-        user_id: userId,
-        provider: 'stripe',
-        event_type: 'plan_upgraded_to_coaching',
-        provider_event_id: null,
-        payload: {
-          provider_subscription_id: updated.id,
-          from_plan_code: row.plan_code,
-          to_plan_code: stripePlanCodeForLookupKey(coachingPrice.lookup_key ?? null),
-          to_price_lookup_key: coachingPrice.lookup_key,
-          proration_behavior: 'always_invoice',
-        },
-        processing_status: 'processed',
-        processed_at: new Date().toISOString(),
-        livemode: updated.livemode,
-      });
+      // Stripe mutation succeeded: treat DB mirror errors or ignored results as pending_sync
+      // so the client never prompts the user to pay again.
+      let syncPending = false;
+      try {
+        const mirrorResult = await mirrorStripeSubscription(supabase, updated, {
+          stripe,
+          source: 'stripe_change_plan',
+        });
+        if (mirrorResult.kind === 'ignored') {
+          syncPending = true;
+        }
+      } catch {
+        syncPending = true;
+      }
+
+      if (!syncPending) {
+        await supabase.from('subscription_events').insert({
+          user_id: userId,
+          provider: 'stripe',
+          event_type: 'plan_upgraded_to_coaching',
+          provider_event_id: null,
+          payload: {
+            provider_subscription_id: updated.id,
+            from_plan_code: row.plan_code,
+            to_plan_code: stripePlanCodeForLookupKey(coachingPrice.lookup_key ?? null),
+            to_price_lookup_key: coachingPrice.lookup_key,
+            proration_behavior: 'always_invoice',
+            proration_date: prorationDate,
+          },
+          processing_status: 'processed',
+          processed_at: new Date().toISOString(),
+          livemode: updated.livemode,
+        });
+      }
 
       return {
-        statusCode: 200,
+        statusCode: syncPending ? 202 : 200,
         headers: billingCorsHeaders,
         body: JSON.stringify({
           ok: true,
           upgraded: true,
+          pending_sync: syncPending,
           plan_code: stripePlanCodeForLookupKey(coachingPrice.lookup_key ?? null),
         }),
       };

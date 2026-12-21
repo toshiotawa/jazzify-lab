@@ -36,9 +36,11 @@ import {
   changeStripePlan,
   createStripeCheckoutSession,
   isRegionMismatchBlockCode,
+  previewStripeCoachingUpgrade,
   stripeCheckoutUserMessage,
   syncBillingRegion,
   type StripeCheckoutRegionBlockCode,
+  type StripeUpgradePreview,
 } from '@/utils/stripeBillingClient';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 import { hasNonExpiredBillingProvider } from '@/utils/membershipDisplay';
@@ -59,6 +61,9 @@ const CoachingInfoPage: React.FC = () => {
   >(undefined);
   const [redirectChecked, setRedirectChecked] = useState(false);
   const [campaigns, setCampaigns] = useState<ActiveBillingCampaign[]>([]);
+  const [upgradePreview, setUpgradePreview] = useState<StripeUpgradePreview | null>(null);
+  const [upgradeIdempotencyKey, setUpgradeIdempotencyKey] = useState<string | null>(null);
+  const [upgradeSyncPending, setUpgradeSyncPending] = useState(false);
 
   const isEnglishCopy = shouldUseEnglishCopy({
     rank: profile?.rank,
@@ -178,21 +183,10 @@ const CoachingInfoPage: React.FC = () => {
     );
   }, [billingCurrency, campaigns, showWebBundleCheckout, trialUsed]);
 
-  const matchedAddonCampaign = useMemo(() => {
-    if (!showWebCoachingAddonCheckout) return null;
-    return selectMatchingBillingCampaign(campaigns, 'coaching_monthly', billingCurrency, false);
-  }, [billingCurrency, campaigns, showWebCoachingAddonCheckout]);
-
   const bundleCampaignTexts = useMemo(
     () =>
       matchedBundleCampaign ? campaignDisplayTexts(matchedBundleCampaign, isEnglishCopy) : null,
     [isEnglishCopy, matchedBundleCampaign],
-  );
-
-  const addonCampaignTexts = useMemo(
-    () =>
-      matchedAddonCampaign ? campaignDisplayTexts(matchedAddonCampaign, isEnglishCopy) : null,
-    [isEnglishCopy, matchedAddonCampaign],
   );
 
   if (!open || !redirectChecked) {
@@ -248,7 +242,13 @@ const CoachingInfoPage: React.FC = () => {
     }
   };
 
-  const handleUpgradeFromPremium = async (): Promise<void> => {
+  const formatPreviewMinor = (amountMinor: number | null, currency: 'JPY' | 'USD'): string => {
+    if (amountMinor === null) return isEnglishCopy ? 'Unavailable' : '確認中';
+    if (currency === 'USD') return formatUsdAmount(Number((amountMinor / 100).toFixed(2)));
+    return formatJpyAmount(amountMinor);
+  };
+
+  const handleLoadUpgradePreview = async (): Promise<void> => {
     if (isTaxUnsupportedRegion) {
       setCheckoutErrorCode('unsupported_region_tax');
       setCheckoutError(
@@ -261,19 +261,63 @@ const CoachingInfoPage: React.FC = () => {
     setCheckoutBusy(true);
     setCheckoutError(null);
     setCheckoutErrorCode(undefined);
+    setUpgradeSyncPending(false);
     try {
-      const result = await changeStripePlan('coaching_monthly');
+      const result = await previewStripeCoachingUpgrade();
+      if (!result.ok || !result.preview) {
+        setCheckoutError(
+          result.error ??
+            (isEnglishCopy
+              ? 'Failed to calculate the prorated upgrade amount.'
+              : '日割り差額の見積もりに失敗しました。'),
+        );
+        return;
+      }
+      setUpgradePreview(result.preview);
+      setUpgradeIdempotencyKey(`upgrade_coaching_${result.preview.prorationDate}`);
+    } finally {
+      setCheckoutBusy(false);
+    }
+  };
+
+  const handleUpgradeFromPremium = async (): Promise<void> => {
+    if (!upgradePreview) {
+      await handleLoadUpgradePreview();
+      return;
+    }
+    setCheckoutBusy(true);
+    setCheckoutError(null);
+    setCheckoutErrorCode(undefined);
+    try {
+      const result = await changeStripePlan('coaching_monthly', {
+        prorationDate: upgradePreview.prorationDate,
+        idempotencyKey: upgradeIdempotencyKey ?? undefined,
+      });
       if (!result.ok) {
+        if (result.errorCode === 'preview_expired') {
+          setUpgradePreview(null);
+          setUpgradeIdempotencyKey(null);
+        }
         setCheckoutError(
           result.errorCode === 'payment_failed'
             ? isEnglishCopy
               ? 'Immediate payment for the prorated upgrade failed. Please update your payment method in Account settings and try again.'
               : '日割り差額のお支払いに失敗しました。アカウント設定から支払い方法を更新のうえ再度お試しください。'
-            : (result.error ??
-                (isEnglishCopy
-                  ? 'Failed to upgrade to Premium + Coaching.'
-                  : '上位プランへのアップグレードに失敗しました。')),
+            : result.errorCode === 'preview_expired'
+              ? isEnglishCopy
+                ? 'The estimate expired. Please review the updated estimate before confirming.'
+                : '見積もりの有効期限が切れました。最新金額を再確認してから確定してください。'
+              : (result.error ??
+                  (isEnglishCopy
+                    ? 'Failed to upgrade to Premium + Coaching.'
+                    : '上位プランへのアップグレードに失敗しました。')),
         );
+        return;
+      }
+      if (result.pendingSync) {
+        setUpgradeSyncPending(true);
+        setUpgradePreview(null);
+        await refetchBilling();
         return;
       }
       await Promise.all([
@@ -583,43 +627,67 @@ const CoachingInfoPage: React.FC = () => {
                   ? `Switch immediately from your monthly Premium plan to Premium + Coaching (${bundlePriceLabel}). The prorated difference for the remaining billing period is charged now (the 7-day free trial does not apply to upgrades from Premium).`
                   : `現在の月額プレミアムから上位プラン（プレミアム＋コーチング：${bundlePriceLabel}）へ即時アップグレードします。初回は残期間分の差額のみ日割り請求されます（既存プレミアム会員からのアップグレードは7日間無料の対象外です）。`}
               </p>
-              {addonCampaignTexts ? (
-                <div className="rounded-lg border border-emerald-500/45 bg-emerald-950/30 px-3.5 py-2.5 space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-bold text-emerald-200">
-                    <FaTag className="w-3 h-3 shrink-0 text-emerald-400" aria-hidden />
-                    <span>
-                      {addonCampaignTexts.badge ||
-                        (isEnglishCopy ? 'Campaign active' : 'キャンペーン適用中')}
-                    </span>
-                    {addonCampaignTexts.discountedPriceLabel ? (
-                      <span className="ml-auto text-emerald-100">
-                        {addonCampaignTexts.discountedPriceLabel}
-                      </span>
-                    ) : null}
-                  </div>
-                  {addonCampaignTexts.copy ? (
-                    <p className="text-xs text-emerald-100/90">{addonCampaignTexts.copy}</p>
-                  ) : null}
-                </div>
-              ) : (
-                <p className="text-xs text-slate-400">
+              {upgradeSyncPending ? (
+                <div
+                  role="status"
+                  className="rounded-lg border border-sky-500/45 bg-sky-950/40 px-3.5 py-2.5 text-xs text-sky-100"
+                >
                   {isEnglishCopy
-                    ? 'Have a promo code? You can enter it on the Stripe checkout screen.'
-                    : 'クーポンコードをお持ちの方は次の決済画面で入力できます。'}
-                </p>
-              )}
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={checkoutBusy || isTaxUnsupportedRegion}
-                onClick={() => void handleUpgradeFromPremium()}
-              >
-                {checkoutBusy
-                  ? '…'
-                  : isEnglishCopy
-                    ? 'Upgrade to Premium + Coaching'
-                    : '上位プラン（プレミアム＋コーチング）へアップグレード'}
-              </button>
+                    ? 'Your upgrade payment succeeded and is now syncing. Please do not submit payment again—refresh in a moment.'
+                    : 'アップグレード決済は完了し、契約状態を同期中です。再度のお支払いは不要ですので、少し待ってから画面を更新してください。'}
+                </div>
+              ) : null}
+              {upgradePreview ? (
+                <div className="rounded-lg border border-emerald-500/45 bg-slate-900/60 px-3.5 py-3 text-xs space-y-1.5">
+                  <div className="flex items-center justify-between text-slate-200">
+                    <span>{isEnglishCopy ? 'Due today (prorated)' : '本日のご請求予定額（日割り）'}</span>
+                    <span className="font-bold text-emerald-200">
+                      {formatPreviewMinor(upgradePreview.amountDueMinor, upgradePreview.currency)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-slate-300">
+                    <span>
+                      {isEnglishCopy ? 'Next billing' : '次回更新'}
+                      {upgradePreview.nextBillingDate
+                        ? ` (${new Date(upgradePreview.nextBillingDate).toLocaleDateString(isEnglishCopy ? 'en-US' : 'ja-JP')})`
+                        : ''}
+                    </span>
+                    <span>
+                      {formatPreviewMinor(upgradePreview.nextBillingAmountMinor, upgradePreview.currency)}
+                    </span>
+                  </div>
+                </div>
+              ) : null}
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={checkoutBusy || upgradeSyncPending || isTaxUnsupportedRegion}
+                  onClick={() => void handleUpgradeFromPremium()}
+                >
+                  {checkoutBusy
+                    ? '…'
+                    : upgradePreview
+                      ? isEnglishCopy
+                        ? 'Confirm upgrade'
+                        : 'この内容でアップグレードを確定'
+                      : isEnglishCopy
+                        ? 'Review upgrade cost'
+                        : '日割り金額を確認して進む'}
+                </button>
+                {upgradePreview && !checkoutBusy ? (
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => {
+                      setUpgradePreview(null);
+                      setUpgradeIdempotencyKey(null);
+                    }}
+                  >
+                    {isEnglishCopy ? 'Cancel' : 'キャンセル'}
+                  </button>
+                ) : null}
+              </div>
               {isTaxUnsupportedRegion ? (
                 <p role="alert" className="text-xs text-amber-200 mt-2">
                   {isEnglishCopy

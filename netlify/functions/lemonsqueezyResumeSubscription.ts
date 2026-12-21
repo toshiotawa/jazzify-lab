@@ -17,6 +17,11 @@ import {
   getUserLemonSubscription,
   type LemonSubscriptionRetrieveResponse,
 } from './lib/lemonNetlifyCommon';
+import {
+  applySubscriptionMirrorAtomic,
+  claimLegacyLemonOperation,
+  releaseLegacyLemonOperation,
+} from './lib/billingMigration';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 interface NetlifyEvent {
@@ -65,24 +70,27 @@ const mirrorResumedSubscription = async (
     return;
   }
 
-  await supabase
-    .from('subscriptions')
-    .update({
-      ...mirror.columns,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('user_id', userId);
-
   const lemonStatus = String(attrs.status ?? '').toLowerCase();
-  await supabase
-    .from('profiles')
-    .update({
+  await applySubscriptionMirrorAtomic(supabase, {
+    user_id: userId,
+    provider: 'lemon',
+    provider_subscription_id: subscriptionId,
+    source: 'lemon_op',
+    expected_provider: 'lemon',
+    expected_provider_subscription_id: subscriptionId,
+    incoming_provider_updated_at: attrs.updated_at ?? null,
+    subscription_upsert: {
+      provider: 'lemon',
+      provider_subscription_id: subscriptionId,
+      ...mirror.columns,
+    },
+    profile_update: {
       rank: rankForSubscription('lemon', mirror.columns.entitlement_state),
       lemon_subscription_id: subscriptionId,
       lemon_subscription_status:
         mirror.columns.entitlement_state === 'expired' ? 'expired' : (lemonStatus || null),
-    })
-    .eq('id', userId);
+    },
+  });
 };
 
 export const handler = async (event: NetlifyEvent) => {
@@ -118,106 +126,130 @@ export const handler = async (event: NetlifyEvent) => {
       };
     }
 
-    const pendingCancelScheduled = isPendingCancelScheduled(subscriptionRow.pending_cancel_status);
+    const subscriptionId = subscriptionRow.provider_subscription_id;
+    const opClaim = await claimLegacyLemonOperation(supabase, userId, subscriptionId, 'resume');
+    if (!opClaim.allowed) {
+      return {
+        statusCode: 409,
+        headers: billingCorsHeaders,
+        body: JSON.stringify({ error: opClaim.reason ?? 'Resume is blocked for this subscription' }),
+      };
+    }
 
-    if (pendingCancelScheduled) {
-      const { error: updateError } = await supabase
-        .from('subscriptions')
-        .update({
-          ...CLEAR_PENDING_CANCEL_FIELDS,
-          last_pending_cancel_cleared_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        })
-        .eq('user_id', userId);
+    try {
+      const pendingCancelScheduled = isPendingCancelScheduled(subscriptionRow.pending_cancel_status);
 
-      if (updateError) {
+      if (pendingCancelScheduled) {
+        const { data: updatedRows, error: updateError } = await supabase
+          .from('subscriptions')
+          .update({
+            ...CLEAR_PENDING_CANCEL_FIELDS,
+            last_pending_cancel_cleared_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          })
+          .eq('user_id', userId)
+          .eq('provider', 'lemon')
+          .eq('provider_subscription_id', subscriptionId)
+          .eq('pending_cancel_status', subscriptionRow.pending_cancel_status ?? '')
+          .select('user_id');
+
+        if (updateError) {
+          return {
+            statusCode: 500,
+            headers: billingCorsHeaders,
+            body: JSON.stringify({ error: 'Failed to clear scheduled cancellation' }),
+          };
+        }
+        if (!Array.isArray(updatedRows) || updatedRows.length === 0) {
+          return {
+            statusCode: 409,
+            headers: billingCorsHeaders,
+            body: JSON.stringify({ error: 'Subscription state changed; please refresh and retry' }),
+          };
+        }
+
+        await supabase.from('subscription_events').insert({
+          user_id: userId,
+          provider: 'lemon',
+          event_type: 'pending_cancel_cleared',
+          provider_event_id: subscriptionId,
+          payload: { reason: 'user_resume_before_apply' },
+        });
+
         return {
-          statusCode: 500,
+          statusCode: 200,
           headers: billingCorsHeaders,
-          body: JSON.stringify({ error: 'Failed to clear scheduled cancellation' }),
+          body: JSON.stringify({ ok: true, cleared_scheduled_cancel: true }),
         };
       }
 
-      await supabase.from('subscription_events').insert({
-        user_id: userId,
-        provider: 'lemon',
-        event_type: 'pending_cancel_cleared',
-        provider_event_id: subscriptionRow.provider_subscription_id,
-        payload: { reason: 'user_resume_before_apply' },
+      const lemonSub = await fetchLemonSubscription(subscriptionId);
+      if (!lemonSub) {
+        return {
+          statusCode: 502,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({ error: 'Failed to fetch subscription from Lemon Squeezy' }),
+        };
+      }
+
+      const attrs = lemonSub.data.attributes;
+      const guard = assertSubscriptionActionAllowed(
+        {
+          status: String(attrs.status ?? ''),
+          cancelled: attrs.cancelled === true,
+          ends_at: attrs.ends_at ?? null,
+        },
+        subscriptionRow.entitlement_state,
+        'resume',
+      );
+      if (!guard.allowed) {
+        return {
+          statusCode: 403,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({ error: guard.reason ?? 'Resume not allowed' }),
+        };
+      }
+
+      const apiKey = ensureEnv('LEMONSQUEEZY_API_KEY');
+
+      const res = await fetch(`https://api.lemonsqueezy.com/v1/subscriptions/${subscriptionId}`, {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/vnd.api+json',
+          Accept: 'application/vnd.api+json',
+        },
+        body: JSON.stringify({
+          data: {
+            type: 'subscriptions',
+            id: subscriptionId,
+            attributes: {
+              cancelled: false,
+            },
+          },
+        }),
       });
+
+      if (!res.ok) {
+        const errBody = await res.text();
+        return {
+          statusCode: 502,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({ error: 'Failed to resume subscription on Lemon Squeezy', details: errBody }),
+        };
+      }
+
+      const patched = (await res.json()) as LemonSubscriptionRetrieveResponse;
+      await mirrorResumedSubscription(supabase, userId, subscriptionId, patched);
 
       return {
         statusCode: 200,
         headers: billingCorsHeaders,
-        body: JSON.stringify({ ok: true, cleared_scheduled_cancel: true }),
+        body: JSON.stringify({ ok: true }),
       };
+    } finally {
+      await releaseLegacyLemonOperation(supabase, userId, subscriptionId, 'resume');
     }
-
-    const lemonSub = await fetchLemonSubscription(subscriptionRow.provider_subscription_id);
-    if (!lemonSub) {
-      return {
-        statusCode: 502,
-        headers: billingCorsHeaders,
-        body: JSON.stringify({ error: 'Failed to fetch subscription from Lemon Squeezy' }),
-      };
-    }
-
-    const attrs = lemonSub.data.attributes;
-    const guard = assertSubscriptionActionAllowed(
-      {
-        status: String(attrs.status ?? ''),
-        cancelled: attrs.cancelled === true,
-        ends_at: attrs.ends_at ?? null,
-      },
-      subscriptionRow.entitlement_state,
-      'resume',
-    );
-    if (!guard.allowed) {
-      return {
-        statusCode: 403,
-        headers: billingCorsHeaders,
-        body: JSON.stringify({ error: guard.reason ?? 'Resume not allowed' }),
-      };
-    }
-
-    const apiKey = ensureEnv('LEMONSQUEEZY_API_KEY');
-    const subscriptionId = subscriptionRow.provider_subscription_id;
-
-    const res = await fetch(`https://api.lemonsqueezy.com/v1/subscriptions/${subscriptionId}`, {
-      method: 'PATCH',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/vnd.api+json',
-        Accept: 'application/vnd.api+json',
-      },
-      body: JSON.stringify({
-        data: {
-          type: 'subscriptions',
-          id: subscriptionId,
-          attributes: {
-            cancelled: false,
-          },
-        },
-      }),
-    });
-
-    if (!res.ok) {
-      const errBody = await res.text();
-      return {
-        statusCode: 502,
-        headers: billingCorsHeaders,
-        body: JSON.stringify({ error: 'Failed to resume subscription on Lemon Squeezy', details: errBody }),
-      };
-    }
-
-    const patched = (await res.json()) as LemonSubscriptionRetrieveResponse;
-    await mirrorResumedSubscription(supabase, userId, subscriptionId, patched);
-
-    return {
-      statusCode: 200,
-      headers: billingCorsHeaders,
-      body: JSON.stringify({ ok: true }),
-    };
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unknown error';
     return {

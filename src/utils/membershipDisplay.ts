@@ -101,7 +101,7 @@ export function getMembershipDisplayLabel(
 }
 
 export function getPlanIntervalLabel(planCode: string, locale: 'ja' | 'en'): string | null {
-  if (planCode === 'core_monthly') {
+  if (planCode === 'core_monthly' || planCode === 'coaching_plan_monthly') {
     return locale === 'en' ? 'Monthly plan' : '月額プラン';
   }
 

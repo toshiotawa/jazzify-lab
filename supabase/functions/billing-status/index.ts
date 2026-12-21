@@ -5,6 +5,8 @@ import {
   buildBillingResponse,
   buildCoachingBillingStatus,
   isPendingCancelScheduled,
+  type BillingInvoicePreview,
+  type BillingMigrationState,
 } from '../_shared/billingStatusLogic.ts';
 
 const corsHeaders = {
@@ -282,6 +284,75 @@ Deno.serve(async (req: Request) => {
           ? 'JPY'
           : billingCurrency;
 
+    let migrationState: BillingMigrationState = null;
+    try {
+      const { data: mappingRow } = await supabase
+        .from('billing_migration_mappings')
+        .select('verification_status, legacy_renewal_status, stripe_renewal_status')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (mappingRow) {
+        const legacyRenewal =
+          mappingRow.legacy_renewal_status === 'active' ||
+          mappingRow.legacy_renewal_status === 'stopped'
+            ? mappingRow.legacy_renewal_status
+            : 'unknown';
+        const stripeRenewal =
+          mappingRow.stripe_renewal_status === 'active' ||
+          mappingRow.stripe_renewal_status === 'stopped'
+            ? mappingRow.stripe_renewal_status
+            : 'unknown';
+        migrationState = {
+          is_mapped: true,
+          verification_status:
+            typeof mappingRow.verification_status === 'string'
+              ? mappingRow.verification_status
+              : 'pending',
+          legacy_renewal_status: legacyRenewal,
+          stripe_renewal_status: stripeRenewal,
+          double_renewal_risk: legacyRenewal === 'active' && stripeRenewal === 'active',
+        };
+      }
+    } catch {
+      // Keep working when migration table is not yet deployed.
+      migrationState = null;
+    }
+
+    let invoicePreviewOption: { invoicePreview?: BillingInvoicePreview | null } = {};
+    if (subscription.provider === 'stripe') {
+      const previewCurrency =
+        subscription.next_invoice_currency === 'USD' ||
+        subscription.next_invoice_currency === 'JPY'
+          ? subscription.next_invoice_currency
+          : null;
+      if (
+        previewCurrency &&
+        typeof subscription.next_invoice_amount_minor === 'number' &&
+        typeof subscription.next_invoice_fetched_at === 'string'
+      ) {
+        invoicePreviewOption = {
+          invoicePreview: {
+            currency: previewCurrency,
+            amountMinor: subscription.next_invoice_amount_minor,
+            periodStart:
+              typeof subscription.next_invoice_period_start === 'string'
+                ? subscription.next_invoice_period_start
+                : null,
+            periodEnd:
+              typeof subscription.next_invoice_period_end === 'string'
+                ? subscription.next_invoice_period_end
+                : null,
+            fetchedAt: subscription.next_invoice_fetched_at,
+          },
+        };
+      } else {
+        // Explicit null hides amount rather than guessing list price for Stripe rows.
+        invoicePreviewOption = { invoicePreview: null };
+      }
+    }
+
     return new Response(
       JSON.stringify(
         buildBillingResponse(
@@ -312,6 +383,14 @@ Deno.serve(async (req: Request) => {
           subscriptionBillingCurrency,
 
           coachingSubscription,
+
+          false,
+
+          {
+            isMappedForMigration: migrationState?.is_mapped === true,
+            migrationState,
+            ...invoicePreviewOption,
+          },
         ),
       ),
       {

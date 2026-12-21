@@ -3,6 +3,10 @@ import {
   billingCorsHeaders,
   getUserLemonSubscription,
 } from './lib/lemonNetlifyCommon';
+import {
+  fetchMigrationMappingByLegacySubId,
+  shouldBlockLegacyLemonAction,
+} from './lib/billingMigration';
 
 interface NetlifyEvent {
   httpMethod: string;
@@ -58,8 +62,17 @@ export const handler = async (event: NetlifyEvent) => {
     }
 
     const cancelledPendingPlanCode = subscriptionRow.pending_plan_code;
+    const subscriptionId = subscriptionRow.provider_subscription_id;
+    const migrationMapping = await fetchMigrationMappingByLegacySubId(supabase, subscriptionId);
+    if (shouldBlockLegacyLemonAction(migrationMapping)) {
+      return {
+        statusCode: 409,
+        headers: billingCorsHeaders,
+        body: JSON.stringify({ error: 'legacy_contract_mapped_for_migration' }),
+      };
+    }
 
-    const { error: updateError } = await supabase
+    const { data: updatedRows, error: updateError } = await supabase
       .from('subscriptions')
       .update({
         pending_plan_code: null,
@@ -73,13 +86,24 @@ export const handler = async (event: NetlifyEvent) => {
         pending_attempts: 0,
         last_pending_plan_cancelled_at: new Date().toISOString(),
       })
-      .eq('user_id', userId);
+      .eq('user_id', userId)
+      .eq('provider', 'lemon')
+      .eq('provider_subscription_id', subscriptionId)
+      .eq('pending_status', subscriptionRow.pending_status)
+      .select('user_id');
 
     if (updateError) {
       return {
         statusCode: 500,
         headers: billingCorsHeaders,
         body: JSON.stringify({ error: 'Failed to clear pending plan change' }),
+      };
+    }
+    if (!Array.isArray(updatedRows) || updatedRows.length === 0) {
+      return {
+        statusCode: 409,
+        headers: billingCorsHeaders,
+        body: JSON.stringify({ error: 'Subscription state changed; please refresh and retry' }),
       };
     }
 

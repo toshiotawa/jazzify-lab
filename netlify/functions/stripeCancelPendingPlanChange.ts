@@ -46,6 +46,17 @@ export const handler: Handler = async (event) => {
         body: JSON.stringify({ error: 'No scheduled plan change' }),
       };
     }
+    // Single coaching_plan_monthly -> core_monthly downgrade is managed solely via coaching resume.
+    if (row.plan_code === 'coaching_plan_monthly' && row.pending_plan_code === 'core_monthly') {
+      return {
+        statusCode: 409,
+        headers: billingCorsHeaders,
+        body: JSON.stringify({
+          error: 'Cancel the scheduled downgrade from the Coaching section.',
+          error_code: 'use_coaching_resume',
+        }),
+      };
+    }
 
     const stripe = getStripeClient();
     const current = await retrieveExpandedStripeSubscription(stripe, row.provider_subscription_id);

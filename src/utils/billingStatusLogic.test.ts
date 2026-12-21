@@ -258,6 +258,99 @@ describe('billing-status production Edge Function logic', () => {
     );
     expect(usdRes.next_billing_amount_usd).toBe(59.99);
     expect(usdRes.next_billing_amount_jpy).toBeNull();
+
+    // Explicit invoicePreview: null must remain null (never fall back to list price).
+    const unknownPreview = buildBillingResponse(
+      'stripe',
+      'active',
+      'active',
+      'coaching_plan_monthly',
+      true,
+      null,
+      '2027-01-20T00:00:00Z',
+      null,
+      null,
+      null,
+      false,
+      false,
+      'USD',
+      usdCoaching,
+      false,
+      { invoicePreview: null },
+    );
+    expect(unknownPreview.next_billing_amount_usd).toBeNull();
+    expect(unknownPreview.next_billing_amount_jpy).toBeNull();
+
+    // Explicit invoicePreview with amountMinor: 0 preserves 0.
+    const zeroPreview = buildBillingResponse(
+      'stripe',
+      'active',
+      'active',
+      'core_monthly',
+      true,
+      null,
+      '2027-01-20T00:00:00Z',
+      null,
+      null,
+      null,
+      false,
+      false,
+      'USD',
+      null,
+      false,
+      {
+        invoicePreview: {
+          currency: 'USD',
+          amountMinor: 0,
+          periodStart: null,
+          periodEnd: null,
+          fetchedAt: '2026-12-21T00:00:00Z',
+        },
+      },
+    );
+    expect(zeroPreview.next_billing_amount_usd).toBe(0);
+
+    // Single coaching_plan_monthly -> core_monthly pending downgrade disables generic cancel button.
+    const downgradeRes = buildBillingResponse(
+      'stripe',
+      'active',
+      'active',
+      'coaching_plan_monthly',
+      true,
+      null,
+      '2027-01-20T00:00:00Z',
+      'core_monthly',
+      '2027-01-20T00:00:00Z',
+      null,
+      false,
+      false,
+      'USD',
+      usdCoaching,
+    );
+    expect(downgradeRes.can_cancel_pending_plan_change).toBe(false);
+
+    // Mapped legacy Lemon contracts disable resume / plan change / payment portal.
+    const mappedLemon = buildBillingResponse(
+      'lemon',
+      'canceled',
+      'cancelled_but_active_until_end',
+      'core_monthly',
+      true,
+      null,
+      '2027-01-20T00:00:00Z',
+      null,
+      null,
+      null,
+      false,
+      true,
+      'JPY',
+      null,
+      false,
+      { isMappedForMigration: true },
+    );
+    expect(mappedLemon.can_resume).toBe(false);
+    expect(mappedLemon.can_manage_payment).toBe(false);
+    expect(mappedLemon.can_change_plan).toBe(false);
     expect(usdRes.coaching_subscription?.next_billing_amount_usd).toBe(59.99);
   });
 

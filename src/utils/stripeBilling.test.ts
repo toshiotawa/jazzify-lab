@@ -178,7 +178,7 @@ describe('stripe billing helpers', () => {
         provider: 'stripe',
         entitlement_state: 'expired',
       }),
-    ).toBe(false);
+    ).toBe(true);
     expect(
       shouldSkipLemonMirrorForExistingProvider({
         provider: 'lemon',
@@ -621,6 +621,19 @@ describe('stripe billing helpers', () => {
   it('mirrors USD premium subscriptions into rank premium', async () => {
     const writes: Array<{ table: string; payload: Record<string, unknown> }> = [];
     const supabase = {
+      rpc: async (fn: string, args: { p_payload: Record<string, unknown> }) => {
+        if (fn === 'apply_billing_subscription_mirror') {
+          const p = args.p_payload;
+          if (p.subscription_upsert) {
+            writes.push({ table: 'subscriptions', payload: p.subscription_upsert as Record<string, unknown> });
+          }
+          if (p.profile_update) {
+            writes.push({ table: 'profiles', payload: p.profile_update as Record<string, unknown> });
+          }
+          return { data: { kind: 'applied', mapping_id: null, before_provider: 'stripe' }, error: null };
+        }
+        return { data: null, error: { message: 'Unexpected rpc' } };
+      },
       from: (table: string) => {
         const chain = {
           select: () => chain,
@@ -852,6 +865,29 @@ describe('stripe billing helpers', () => {
     let staleCoachingRow: { id: number; entitlement_state: string } | null = null;
 
     const supabase = {
+      rpc: async (fn: string, args: { p_payload: Record<string, unknown> }) => {
+        if (fn === 'apply_billing_subscription_mirror') {
+          const p = args.p_payload;
+          if (p.subscription_upsert) {
+            writes.push({ table: 'subscriptions', op: 'upsert', payload: p.subscription_upsert as Record<string, unknown> });
+          }
+          if (p.profile_update) {
+            writes.push({ table: 'profiles', op: 'update', payload: p.profile_update as Record<string, unknown> });
+          }
+          if (p.coaching_upsert) {
+            writes.push({ table: 'coaching_subscriptions', op: 'upsert', payload: p.coaching_upsert as Record<string, unknown> });
+          }
+          if (p.expire_bundled_coaching_sub_id && staleCoachingRow) {
+            writes.push({
+              table: 'coaching_subscriptions',
+              op: 'update',
+              payload: { status: 'expired', entitlement_state: 'expired' },
+            });
+          }
+          return { data: { kind: 'applied', mapping_id: null, before_provider: null }, error: null };
+        }
+        return { data: null, error: { message: 'Unexpected rpc' } };
+      },
       from: (table: string) => {
         const chain = {
           select: () => chain,
@@ -2103,8 +2139,8 @@ describe('single coaching plan and Lemon Squeezy migration fallback', () => {
     });
   });
 
-  it('falls back to Premium for Lemon Squeezy Migration Hub prices with lookup_key: null', () => {
-    // Case 1: metadata.source === 'lemonsqueezy_migration' with USD monthly (e.g. sub_1UnvMJA1...)
+  it('restricts lookup_key: null fallback strictly to mapping-verified product IDs', () => {
+    // Case 1: metadata.source === 'lemonsqueezy_migration' WITHOUT verifiedProductIds is ignored
     const lsUsdMonthly = {
       metadata: { source: 'lemonsqueezy_migration' },
       items: {
@@ -2124,7 +2160,11 @@ describe('single coaching plan and Lemon Squeezy migration fallback', () => {
       },
     } as unknown as Stripe.Subscription;
 
-    expect(extractSubscriptionItemsByKind(lsUsdMonthly).premium).toMatchObject({
+    expect(extractSubscriptionItemsByKind(lsUsdMonthly).premium).toBeNull();
+    expect(
+      extractSubscriptionItemsByKind(lsUsdMonthly, { verifiedProductIds: ['prod_VkKc3ReZerlUmj'] })
+        .premium,
+    ).toMatchObject({
       priceId: 'price_1UnvMJA1EYnM1hyV8SDWM8jg',
       lookupKey: null,
       productKind: 'premium',
@@ -2133,7 +2173,7 @@ describe('single coaching plan and Lemon Squeezy migration fallback', () => {
       interval: 'month',
     });
 
-    // Case 2: metadata.source === 'lemonsqueezy_migration' with JPY yearly
+    // Case 2: JPY yearly with verifiedProductIds
     const lsJpyYearly = {
       metadata: { source: 'lemonsqueezy_migration' },
       items: {
@@ -2153,13 +2193,16 @@ describe('single coaching plan and Lemon Squeezy migration fallback', () => {
       },
     } as unknown as Stripe.Subscription;
 
-    expect(extractSubscriptionItemsByKind(lsJpyYearly).premium).toMatchObject({
+    expect(
+      extractSubscriptionItemsByKind(lsJpyYearly, { verifiedProductIds: ['prod_VhlBKbjwdnMRfB'] })
+        .premium,
+    ).toMatchObject({
       planCode: 'core_yearly',
       currency: 'JPY',
       interval: 'year',
     });
 
-    // Case 3: expanded product with metadata.product_kind === 'premium' even without sub metadata.source
+    // Case 3: expanded product metadata alone WITHOUT verifiedProductIds is ignored
     const expandedProdSub = {
       metadata: {},
       items: {
@@ -2182,13 +2225,18 @@ describe('single coaching plan and Lemon Squeezy migration fallback', () => {
       },
     } as unknown as Stripe.Subscription;
 
-    expect(extractSubscriptionItemsByKind(expandedProdSub).premium).toMatchObject({
+    expect(extractSubscriptionItemsByKind(expandedProdSub).premium).toBeNull();
+    expect(
+      extractSubscriptionItemsByKind(expandedProdSub, {
+        verifiedProductIds: ['prod_VkKc3ReZerlUmj'],
+      }).premium,
+    ).toMatchObject({
       planCode: 'core_monthly',
       currency: 'USD',
       interval: 'month',
     });
 
-    // Case 4: unrelated price with lookup_key: null and no migration source or premium product metadata is ignored
+    // Case 4: unrelated price with lookup_key: null is ignored even when another product is verified
     const unrelatedSub = {
       metadata: {},
       items: {
@@ -2208,7 +2256,9 @@ describe('single coaching plan and Lemon Squeezy migration fallback', () => {
       },
     } as unknown as Stripe.Subscription;
 
-    const unrelatedExtracted = extractSubscriptionItemsByKind(unrelatedSub);
+    const unrelatedExtracted = extractSubscriptionItemsByKind(unrelatedSub, {
+      verifiedProductIds: ['prod_VkKc3ReZerlUmj'],
+    });
     expect(unrelatedExtracted.premium).toBeNull();
     expect(unrelatedExtracted.coaching).toBeNull();
     expect(unrelatedExtracted.coachingPlan).toBeNull();
@@ -2217,9 +2267,42 @@ describe('single coaching plan and Lemon Squeezy migration fallback', () => {
   it('mirrors single coaching plan to both subscriptions and coaching_subscriptions, and handles scheduled downgrade + expiry', async () => {
     const writes: Array<{ table: string; op: string; payload: Record<string, unknown> }> = [];
     let staleCoachingRow: { id: number; entitlement_state: string } | null = null;
+    let mappingRow: Record<string, unknown> | null = null;
 
     const supabase = {
+      rpc: async (fn: string, args: { p_payload: Record<string, unknown> }) => {
+        if (fn === 'apply_billing_subscription_mirror') {
+          const p = args.p_payload;
+          if (p.subscription_upsert) {
+            writes.push({ table: 'subscriptions', op: 'upsert', payload: p.subscription_upsert as Record<string, unknown> });
+          }
+          if (p.profile_update) {
+            writes.push({ table: 'profiles', op: 'update', payload: p.profile_update as Record<string, unknown> });
+          }
+          if (p.coaching_upsert) {
+            writes.push({ table: 'coaching_subscriptions', op: 'upsert', payload: p.coaching_upsert as Record<string, unknown> });
+          }
+          if (p.expire_bundled_coaching_sub_id && staleCoachingRow) {
+            writes.push({
+              table: 'coaching_subscriptions',
+              op: 'update',
+              payload: { status: 'expired', entitlement_state: 'expired' },
+            });
+          }
+          return { data: { kind: 'applied', mapping_id: null, before_provider: null }, error: null };
+        }
+        return { data: null, error: { message: 'Unexpected rpc' } };
+      },
       from: (table: string) => {
+        if (table === 'billing_migration_mappings') {
+          return {
+            select: () => ({
+              eq: () => ({
+                maybeSingle: async () => ({ data: mappingRow, error: null }),
+              }),
+            }),
+          };
+        }
         if (table === 'subscriptions') {
           return {
             select: () => ({
@@ -2384,8 +2467,8 @@ describe('single coaching plan and Lemon Squeezy migration fallback', () => {
     writes.length = 0;
     staleCoachingRow = null;
     const lsMigratedSub = {
-      id: 'sub_1UnvMJA1EYnM1hyVSo3uV4mO',
-      customer: 'cus_VZbBKv',
+      id: 'sub_ls_migrated_usd_1',
+      customer: 'cus_ls_migrated_usd_1',
       status: 'active',
       livemode: true,
       cancel_at_period_end: false,
@@ -2412,6 +2495,30 @@ describe('single coaching plan and Lemon Squeezy migration fallback', () => {
       },
     } as unknown as Stripe.Subscription;
 
+    process.env.STRIPE_EXPECTED_LIVEMODE = 'true';
+    mappingRow = {
+      id: 'map-ls-1',
+      user_id: 'user-ls-global-1',
+      legacy_store: 'lemon',
+      legacy_subscription_id: 'ls-sub-1',
+      legacy_customer_id: null,
+      stripe_account_id: null,
+      stripe_customer_id: 'cus_ls_migrated_usd_1',
+      stripe_subscription_id: 'sub_ls_migrated_usd_1',
+      livemode: true,
+      migration_method: 'lemon_migration_hub',
+      legacy_paid_through_at: null,
+      legacy_renewal_stopped_at: null,
+      legacy_renewal_status: 'stopped',
+      stripe_renewal_status: 'active',
+      verification_status: 'verified',
+      verified_at: '2026-12-21T00:00:00.000Z',
+      cutover_at: null,
+      verified_product_ids: ['prod_VkKc3ReZerlUmj'],
+      active_op_provider: null,
+      active_op_name: null,
+      active_op_locked_at: null,
+    };
     const lsResult = await mirrorStripeSubscription(supabase, lsMigratedSub);
     expect(lsResult).toEqual({ kind: 'premium', userId: 'user-ls-global-1' });
     const lsSubUpsert = writes.find((w) => w.table === 'subscriptions' && w.op === 'upsert');

@@ -41,6 +41,11 @@ import {
   recordUserMilestoneForUserSafe,
   sendPurchaseGa4EventForUser,
 } from './lib/analyticsMilestones';
+import {
+  applySubscriptionMirrorAtomic,
+  fetchMigrationMappingByLegacySubId,
+  insertMigrationAuditLog,
+} from './lib/billingMigration';
 
 interface NetlifyEvent {
   httpMethod: string;
@@ -75,6 +80,12 @@ interface LemonWebhookPayload {
     test_mode?: boolean;
     custom_data?: {
       user_id?: string;
+    };
+    migration?: {
+      stripe_subscription_id?: string;
+      stripe_customer_id?: string;
+      stripe_account_id?: string;
+      [key: string]: unknown;
     };
   };
   data: {
@@ -277,6 +288,62 @@ const mirrorSubscriptionEntitlement = async (
     existing?.last_pending_cancel_applied_at ?? null,
   );
 
+  const mirrorMapping = source.subscriptionId
+    ? await fetchMigrationMappingByLegacySubId(supabase, source.subscriptionId)
+    : null;
+  const legacyResumedOnPortal =
+    mirrorMapping !== null &&
+    source.attrs.cancelled === false &&
+    (String(source.attrs.status ?? '').toLowerCase() === 'active' ||
+      String(source.attrs.status ?? '').toLowerCase() === 'on_trial');
+
+  if (mirrorMapping && legacyResumedOnPortal) {
+    await insertMigrationAuditLog(supabase, {
+      mappingId: mirrorMapping.id,
+      userId,
+      action: 'legacy_subscription_resumed_externally',
+      source: 'lemon_webhook',
+      providerEventId,
+      reason: 'DOUBLE_RENEWAL_RISK',
+      afterState: {
+        lemon_status: source.attrs.status ?? null,
+        lemon_cancelled: source.attrs.cancelled ?? null,
+        renews_at: source.attrs.renews_at ?? null,
+      },
+      result: 'alert',
+    });
+  }
+
+  // Handed-over legacy contracts only record billing history; never mutate entitlement.
+  if (
+    mirrorMapping &&
+    (mirrorMapping.verification_status === 'cutover_completed' ||
+      (existing?.provider === 'stripe'))
+  ) {
+    await handleSubscriptionBillingHistoryFromWebhook(supabase, userId, source.subscriptionId, {
+      status: source.attrs.status ?? null,
+      cancelled: source.attrs.cancelled ?? null,
+      variant_id: source.attrs.variant_id ?? null,
+      customer_id: source.attrs.customer_id ?? null,
+      product_id: null,
+      renews_at: source.attrs.renews_at ?? null,
+      ends_at: source.attrs.ends_at ?? null,
+      created_at: null,
+      updated_at: source.attrs.updated_at ?? null,
+      user_email: null,
+    });
+    await insertMigrationAuditLog(supabase, {
+      mappingId: mirrorMapping.id,
+      userId,
+      action: 'legacy_lemon_event_history_only',
+      source: 'lemon_webhook',
+      providerEventId,
+      reason: eventName,
+      result: 'ignored',
+    });
+    return { received: true, skipped: 'legacy_contract_already_handed_over' };
+  }
+
   const upsertData: Record<string, unknown> = {
     user_id: userId,
     provider: 'lemon',
@@ -290,8 +357,6 @@ const mirrorSubscriptionEntitlement = async (
   if (mirror.trialBecameUsed) {
     upsertData.trial_used_at = new Date().toISOString();
   }
-
-  await supabase.from('subscriptions').upsert(upsertData, { onConflict: 'user_id' });
 
   const rank = rankForSubscription('lemon', mirrorColumns.entitlement_state);
   const lemonStatus = String(source.attrs.status ?? '').toLowerCase();
@@ -311,7 +376,34 @@ const mirrorSubscriptionEntitlement = async (
     }
   }
 
-  await supabase.from('profiles').update(profileUpdates).eq('id', userId);
+  const atomicResult = await applySubscriptionMirrorAtomic(supabase, {
+    user_id: userId,
+    provider: 'lemon',
+    provider_subscription_id: source.subscriptionId || null,
+    source: 'lemon_webhook',
+    provider_event_id: providerEventId,
+    incoming_provider_updated_at: source.attrs.updated_at ?? null,
+    subscription_upsert: upsertData,
+    profile_update: profileUpdates,
+    mapping_patch:
+      mirrorMapping && !legacyResumedOnPortal && source.attrs.cancelled === true
+        ? {
+            legacy_renewal_status: 'stopped',
+            legacy_renewal_stopped_at:
+              mirrorMapping.legacy_renewal_stopped_at ?? new Date().toISOString(),
+          }
+        : mirrorMapping && legacyResumedOnPortal
+          ? { legacy_renewal_status: 'active' }
+          : null,
+  });
+
+  if (atomicResult.kind !== 'applied') {
+    await insertAuditEvent(supabase, userId, atomicResult.reason, providerEventId, {
+      original_event: eventName,
+      atomic_kind: atomicResult.kind,
+    });
+    return { received: true, skipped: atomicResult.reason };
+  }
 
   await handleSubscriptionBillingHistoryFromWebhook(supabase, userId, source.subscriptionId, {
     status: source.attrs.status ?? null,
@@ -361,6 +453,50 @@ export const handler = async (event: NetlifyEvent, _context: NetlifyContext) => 
     const userId = await resolveUserId(supabase, customData?.user_id, customerId, email);
 
     await insertAuditEvent(supabase, userId, eventName, providerEventId, payload);
+
+    // Reject test-mode notifications before any state mutation.
+    if (payload.meta?.test_mode === true) {
+      return ok({ received: true, skipped: 'test_mode' });
+    }
+
+    if (eventName === 'subscription_migrated') {
+      const legacySubId = String(payload.data?.id ?? '');
+      const migrationMeta = payload.meta?.migration;
+      const stripeSubId =
+        typeof migrationMeta?.stripe_subscription_id === 'string'
+          ? migrationMeta.stripe_subscription_id
+          : null;
+      const stripeCustomerId =
+        typeof migrationMeta?.stripe_customer_id === 'string'
+          ? migrationMeta.stripe_customer_id
+          : null;
+      if (!legacySubId || !stripeSubId || !stripeCustomerId) {
+        await insertMigrationAuditLog(supabase, {
+          userId,
+          action: 'subscription_migrated_ignored_incomplete',
+          source: 'lemon_webhook',
+          providerEventId,
+          reason: 'missing_migration_identifiers',
+          afterState: { legacySubId, stripeSubId, stripeCustomerId },
+          result: 'ignored',
+        });
+        return ok({ received: true, skipped: 'missing_migration_identifiers' });
+      }
+      await insertMigrationAuditLog(supabase, {
+        userId,
+        action: 'subscription_migrated_recorded',
+        source: 'lemon_webhook',
+        providerEventId,
+        reason: 'awaiting_operator_verification',
+        afterState: {
+          legacy_subscription_id: legacySubId,
+          stripe_subscription_id: stripeSubId,
+          stripe_customer_id: stripeCustomerId,
+        },
+        result: 'alert',
+      });
+      return ok({ received: true, migration_recorded: true });
+    }
 
     if (INVOICE_EVENT_NAMES.has(eventName)) {
       const invoiceResult = await handleInvoiceWebhookEvent(
@@ -433,6 +569,26 @@ export const handler = async (event: NetlifyEvent, _context: NetlifyContext) => 
             : null;
       await handleOrderRefundedBillingInvoice(supabase, providerEventId, refundedAmount);
 
+      const refundSubId =
+        attrs.subscription_id !== null && attrs.subscription_id !== undefined
+          ? String(attrs.subscription_id)
+          : '';
+      const refundMapping = refundSubId
+        ? await fetchMigrationMappingByLegacySubId(supabase, refundSubId)
+        : null;
+      if (refundMapping && refundMapping.verification_status === 'cutover_completed') {
+        await insertMigrationAuditLog(supabase, {
+          mappingId: refundMapping.id,
+          userId,
+          action: 'legacy_refund_history_only',
+          source: 'lemon_webhook',
+          providerEventId,
+          reason: 'order_refunded_after_cutover',
+          result: 'ignored',
+        });
+        return ok({ received: true, skipped: 'legacy_contract_already_handed_over' });
+      }
+
       const existing = await fetchExistingSnapshot(supabase, userId);
       if (shouldSkipLemonMirrorForExistingProvider(existing)) {
         await insertAuditEvent(supabase, userId, 'active_different_provider_exists', providerEventId, {
@@ -443,16 +599,37 @@ export const handler = async (event: NetlifyEvent, _context: NetlifyContext) => 
         return ok({ received: true, skipped: 'active_different_provider_exists' });
       }
 
-      await supabase
-        .from('subscriptions')
-        .update({
+      const atomicResult = await applySubscriptionMirrorAtomic(supabase, {
+        user_id: userId,
+        provider: 'lemon',
+        provider_subscription_id: refundSubId || null,
+        source: 'lemon_webhook',
+        provider_event_id: providerEventId,
+        expected_provider: 'lemon',
+        ...(refundSubId ? { expected_provider_subscription_id: refundSubId } : {}),
+        subscription_upsert: {
+          provider: 'lemon',
+          provider_subscription_id: refundSubId || null,
+          plan_code: existing?.plan_code ?? 'core_monthly',
           status: 'expired',
           entitlement_state: 'expired',
-          updated_at: new Date().toISOString(),
-        })
-        .eq('user_id', userId)
-        .eq('provider', 'lemon');
-      await supabase.from('profiles').update({ rank: 'free' }).eq('id', userId);
+          current_period_ends_at: null,
+          trial_used: existing?.trial_used ?? false,
+          provider_updated_at: new Date().toISOString(),
+        },
+        profile_update: {
+          rank: 'free',
+        },
+        audit: {
+          action: 'order_refunded_expired',
+          reason: 'order_refunded',
+          result: 'applied',
+        },
+      });
+
+      if (atomicResult.kind !== 'applied') {
+        return ok({ received: true, skipped: atomicResult.reason });
+      }
 
       return ok({ received: true, status: 'expired' });
     }

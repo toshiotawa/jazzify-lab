@@ -6,6 +6,7 @@ import { readGeoCountryFromHeaders } from './lib/lemonCheckoutDefaults';
 
 import {
   STRIPE_MANAGED_PAYMENTS_API_VERSION,
+  StripeDiscountUnavailableError,
   authenticateRequest,
   assertUsdPriceEligibleForManagedPayments,
   billingCorsHeaders,
@@ -25,6 +26,7 @@ import {
   type StripePlanTarget,
   type StripeProductKind,
 } from './lib/stripeBilling';
+import { fetchMigrationMappingForUser } from './lib/billingMigration';
 
 type CheckoutRequestBody = {
   product?: unknown;
@@ -288,6 +290,22 @@ export const handler: Handler = async (event, _context) => {
       };
     }
 
+    // Block duplicate Stripe Checkout creation for users with an active migration mapping.
+    const migrationMapping = await fetchMigrationMappingForUser(supabase, userId);
+    if (
+      migrationMapping &&
+      migrationMapping.verification_status !== 'cutover_completed'
+    ) {
+      return {
+        statusCode: 409,
+        headers: billingCorsHeaders,
+        body: JSON.stringify({
+          error: 'Subscription migration is in progress. Please contact support before starting a new plan.',
+          error_code: 'migration_in_progress',
+        }),
+      };
+    }
+
     const stripe = getStripeClient();
 
     let customerId = profile.stripe_customer_id;
@@ -368,6 +386,16 @@ export const handler: Handler = async (event, _context) => {
         appliedCampaignId = activeCampaign.id;
       } else {
         couponFallbackReason = validation.reason;
+        // Never silently proceed to full-price checkout when a displayed campaign discount fails validation.
+        return {
+          statusCode: 409,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({
+            error: 'The displayed campaign discount is currently unavailable. Please refresh and try again.',
+            error_code: 'campaign_discount_unavailable',
+            reason: validation.reason,
+          }),
+        };
       }
     }
 
@@ -519,6 +547,16 @@ export const handler: Handler = async (event, _context) => {
           },
         })
         .eq('id', checkoutIntent.id);
+      if (createError instanceof StripeDiscountUnavailableError) {
+        return {
+          statusCode: 409,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({
+            error: 'The displayed campaign discount is currently unavailable for this checkout. Please refresh and try again.',
+            error_code: 'campaign_discount_unavailable',
+          }),
+        };
+      }
       throw createError;
     }
 

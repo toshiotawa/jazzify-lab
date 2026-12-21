@@ -103,6 +103,22 @@ describe('membershipDisplay', () => {
         'Premium (Monthly plan)',
       );
 
+      expect(
+        getMembershipDisplayLabel(
+          'free',
+          { ...payload('active'), plan_code: 'coaching_plan_monthly' },
+          'ja',
+        ),
+      ).toBe('プレミアム（月額プラン）');
+
+      expect(
+        getMembershipDisplayLabel(
+          'free',
+          { ...payload('active'), plan_code: 'coaching_plan_monthly' },
+          'en',
+        ),
+      ).toBe('Premium (Monthly plan)');
+
       expect(getMembershipDisplayLabel('free', null, 'ja')).toBe('フリー');
     });
   });

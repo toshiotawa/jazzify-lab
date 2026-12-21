@@ -13,6 +13,10 @@ import {
   fetchLemonSubscription,
   getUserLemonSubscription,
 } from './lib/lemonNetlifyCommon';
+import {
+  claimLegacyLemonOperation,
+  releaseLegacyLemonOperation,
+} from './lib/billingMigration';
 
 interface NetlifyEvent {
   httpMethod: string;
@@ -111,93 +115,118 @@ export const handler = async (event: NetlifyEvent) => {
       };
     }
 
-    const lemonSub = await fetchLemonSubscription(subscriptionRow.provider_subscription_id);
-    if (!lemonSub) {
-      return {
-        statusCode: 502,
-        headers: billingCorsHeaders,
-        body: JSON.stringify({ error: 'Failed to fetch subscription from Lemon Squeezy' }),
-      };
-    }
-
-    const attrs = lemonSub.data.attributes;
-    const guard = assertSubscriptionActionAllowed(
-      {
-        status: String(attrs.status ?? ''),
-        cancelled: attrs.cancelled === true,
-        ends_at: attrs.ends_at ?? null,
-      },
-      subscriptionRow.entitlement_state,
-      'change_plan',
-      Date.now(),
-      { pendingCancelScheduled: false },
-    );
-    if (!guard.allowed) {
-      return {
-        statusCode: 403,
-        headers: billingCorsHeaders,
-        body: JSON.stringify({ error: guard.reason ?? 'Plan change not allowed' }),
-      };
-    }
-
-    const effectiveAt = resolveEffectiveAt(
-      attrs.renews_at ?? null,
-      attrs.ends_at ?? null,
-      subscriptionRow.current_period_ends_at,
-    );
-    if (!effectiveAt) {
+    const subscriptionId = subscriptionRow.provider_subscription_id;
+    const opClaim = await claimLegacyLemonOperation(supabase, userId, subscriptionId, 'change_plan');
+    if (!opClaim.allowed) {
       return {
         statusCode: 409,
         headers: billingCorsHeaders,
-        body: JSON.stringify({ error: 'Cannot determine next renewal date' }),
+        body: JSON.stringify({ error: opClaim.reason ?? 'Plan change is blocked for this subscription' }),
       };
     }
 
-    const fromVariantId = attrs.variant_id != null ? String(attrs.variant_id) : null;
-    const billingCurrency = currencyForVariantId(fromVariantId) ?? 'JPY';
-    const pendingProviderVariantId = noTrialVariantForPlanCode(nextPlanCode, billingCurrency);
+    try {
+      const lemonSub = await fetchLemonSubscription(subscriptionId);
+      if (!lemonSub) {
+        return {
+          statusCode: 502,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({ error: 'Failed to fetch subscription from Lemon Squeezy' }),
+        };
+      }
 
-    const { error: updateError } = await supabase
-      .from('subscriptions')
-      .update({
-        pending_plan_code: nextPlanCode,
-        pending_provider_variant_id: pendingProviderVariantId,
-        pending_from_provider_variant_id: fromVariantId,
-        pending_plan_effective_at: effectiveAt,
-        pending_effective_at_snapshot: effectiveAt,
-        pending_status: 'scheduled',
-        pending_locked_at: null,
-        pending_failed_reason: null,
-        pending_attempts: 0,
-      })
-      .eq('user_id', userId);
+      const attrs = lemonSub.data.attributes;
+      const guard = assertSubscriptionActionAllowed(
+        {
+          status: String(attrs.status ?? ''),
+          cancelled: attrs.cancelled === true,
+          ends_at: attrs.ends_at ?? null,
+        },
+        subscriptionRow.entitlement_state,
+        'change_plan',
+        Date.now(),
+        { pendingCancelScheduled: false },
+      );
+      if (!guard.allowed) {
+        return {
+          statusCode: 403,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({ error: guard.reason ?? 'Plan change not allowed' }),
+        };
+      }
 
-    if (updateError) {
+      const effectiveAt = resolveEffectiveAt(
+        attrs.renews_at ?? null,
+        attrs.ends_at ?? null,
+        subscriptionRow.current_period_ends_at,
+      );
+      if (!effectiveAt) {
+        return {
+          statusCode: 409,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({ error: 'Cannot determine next renewal date' }),
+        };
+      }
+
+      const fromVariantId = attrs.variant_id != null ? String(attrs.variant_id) : null;
+      const billingCurrency = currencyForVariantId(fromVariantId) ?? 'JPY';
+      const pendingProviderVariantId = noTrialVariantForPlanCode(nextPlanCode, billingCurrency);
+
+      const { data: updatedRows, error: updateError } = await supabase
+        .from('subscriptions')
+        .update({
+          pending_plan_code: nextPlanCode,
+          pending_provider_variant_id: pendingProviderVariantId,
+          pending_from_provider_variant_id: fromVariantId,
+          pending_plan_effective_at: effectiveAt,
+          pending_effective_at_snapshot: effectiveAt,
+          pending_status: 'scheduled',
+          pending_locked_at: null,
+          pending_failed_reason: null,
+          pending_attempts: 0,
+        })
+        .eq('user_id', userId)
+        .eq('provider', 'lemon')
+        .eq('provider_subscription_id', subscriptionId)
+        .is('pending_status', null)
+        .select('user_id');
+
+      if (updateError) {
+        return {
+          statusCode: 500,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({ error: 'Failed to record scheduled plan change' }),
+        };
+      }
+      if (!Array.isArray(updatedRows) || updatedRows.length === 0) {
+        return {
+          statusCode: 409,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({ error: 'Subscription state changed; please refresh and retry' }),
+        };
+      }
+
+      await supabase.from('subscription_events').insert({
+        user_id: userId,
+        provider: 'lemon',
+        event_type: 'pending_plan_scheduled',
+        provider_event_id: subscriptionId,
+        payload: {
+          pending_plan_code: nextPlanCode,
+          pending_provider_variant_id: pendingProviderVariantId,
+          pending_from_provider_variant_id: fromVariantId,
+          pending_plan_effective_at: effectiveAt,
+        },
+      });
+
       return {
-        statusCode: 500,
+        statusCode: 200,
         headers: billingCorsHeaders,
-        body: JSON.stringify({ error: 'Failed to record scheduled plan change' }),
+        body: JSON.stringify({ ok: true, scheduled: true, effective_at: effectiveAt }),
       };
+    } finally {
+      await releaseLegacyLemonOperation(supabase, userId, subscriptionId, 'change_plan');
     }
-
-    await supabase.from('subscription_events').insert({
-      user_id: userId,
-      provider: 'lemon',
-      event_type: 'pending_plan_scheduled',
-      provider_event_id: subscriptionRow.provider_subscription_id,
-      payload: {
-        pending_plan_code: nextPlanCode,
-        pending_provider_variant_id: pendingProviderVariantId,
-        pending_from_provider_variant_id: fromVariantId,
-        pending_plan_effective_at: effectiveAt,
-      },
-    });
-
-    return {
-      statusCode: 200,
-      headers: billingCorsHeaders,
-      body: JSON.stringify({ ok: true, scheduled: true, effective_at: effectiveAt }),
-    };
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unknown error';
     return {

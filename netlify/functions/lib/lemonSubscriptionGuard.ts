@@ -38,8 +38,24 @@ export function deriveBillingCapabilities(
   pendingPlanCode: string | null = null,
 
   pendingCancelScheduled: boolean = false,
+
+  isMappedForMigration: boolean = false,
 ): BillingCapabilities {
   if (provider !== 'lemon' && provider !== 'stripe') {
+    return {
+      can_change_plan: false,
+
+      can_resume: false,
+
+      can_manage_payment: false,
+
+      can_cancel_pending_plan_change: false,
+    };
+  }
+
+  // Legacy Lemon contracts registered for migration must not allow resume,
+  // plan changes, or legacy portal payment actions.
+  if (provider === 'lemon' && isMappedForMigration) {
     return {
       can_change_plan: false,
 

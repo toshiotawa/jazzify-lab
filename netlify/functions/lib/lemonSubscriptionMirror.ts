@@ -35,22 +35,15 @@ export interface ExistingSubscriptionSnapshot {
   last_pending_cancel_applied_at?: string | null;
 }
 
-const ACTIVE_CROSS_PROVIDER_ENTITLEMENT_STATES = new Set([
-  'active',
-  'payment_issue_with_access',
-  'cancelled_but_active_until_end',
-]);
-
 export function shouldSkipLemonMirrorForExistingProvider(
   existing: Pick<ExistingSubscriptionSnapshot, 'provider' | 'entitlement_state'> | null,
 ): boolean {
   if (!existing?.provider || existing.provider === 'lemon' || existing.provider === 'none') {
     return false;
   }
-  return (
-    existing.entitlement_state != null &&
-    ACTIVE_CROSS_PROVIDER_ENTITLEMENT_STATES.has(existing.entitlement_state)
-  );
+  // Never allow Lemon events to reclaim or overwrite a row owned by another provider
+  // (Apple, Stripe, etc.), even if that newer provider's contract has expired.
+  return true;
 }
 
 export interface SubscriptionMirrorContext {

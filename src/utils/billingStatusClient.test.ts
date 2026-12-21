@@ -420,4 +420,45 @@ describe('nextBillingAmountFromPayload', () => {
   it('returns null when payload is null', () => {
     expect(nextBillingAmountFromPayload(null)).toBeNull();
   });
+
+  it('preserves explicit null (unknown) and 0 amounts without falling back to list price', () => {
+    const unknownJpy = normalizeBillingStatusPayload({
+      provider: 'stripe',
+      status: 'active',
+      entitlement_state: 'active',
+      plan_code: 'core_monthly',
+      billing_currency: 'JPY',
+      next_billing_amount_jpy: null,
+    });
+    expect(unknownJpy.next_billing_amount_jpy).toBeNull();
+
+    const zeroUsd = normalizeBillingStatusPayload({
+      provider: 'stripe',
+      status: 'active',
+      entitlement_state: 'active',
+      plan_code: 'core_monthly',
+      billing_currency: 'USD',
+      next_billing_amount_usd: 0,
+    });
+    expect(zeroUsd.next_billing_amount_usd).toBe(0);
+    expect(nextBillingAmountFromPayload(zeroUsd)).toBe(0);
+
+    const mappedLemon = normalizeBillingStatusPayload({
+      provider: 'lemon',
+      status: 'cancelled',
+      entitlement_state: 'cancelled_but_active_until_end',
+      plan_code: 'core_monthly',
+      billing_currency: 'JPY',
+      migration_state: {
+        is_mapped: true,
+        verification_status: 'verified',
+        legacy_renewal_status: 'stopped',
+        stripe_renewal_status: 'active',
+        double_renewal_risk: false,
+      },
+    });
+    expect(mappedLemon.can_resume).toBe(false);
+    expect(mappedLemon.can_change_plan).toBe(false);
+    expect(mappedLemon.can_manage_payment).toBe(false);
+  });
 });

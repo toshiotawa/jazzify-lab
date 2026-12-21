@@ -5,6 +5,10 @@ import {
   fetchLemonSubscription,
   getUserLemonSubscription,
 } from './lib/lemonNetlifyCommon';
+import {
+  fetchMigrationMappingByLegacySubId,
+  shouldBlockLegacyLemonAction,
+} from './lib/billingMigration';
 
 interface NetlifyEvent {
   httpMethod: string;
@@ -60,6 +64,18 @@ export const handler = async (event: NetlifyEvent) => {
         statusCode: 404,
         headers: billingCorsHeaders,
         body: JSON.stringify({ error: 'Lemon subscription not found' }),
+      };
+    }
+
+    const migrationMapping = await fetchMigrationMappingByLegacySubId(
+      supabase,
+      subscriptionRow.provider_subscription_id,
+    );
+    if (shouldBlockLegacyLemonAction(migrationMapping)) {
+      return {
+        statusCode: 409,
+        headers: billingCorsHeaders,
+        body: JSON.stringify({ error: 'legacy_contract_mapped_for_migration' }),
       };
     }
 

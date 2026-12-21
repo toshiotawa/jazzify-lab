@@ -13,6 +13,22 @@ export type BillingCapabilities = {
   can_cancel_pending_plan_change: boolean;
 };
 
+export type BillingInvoicePreview = {
+  currency: 'JPY' | 'USD';
+  amountMinor: number;
+  periodStart: string | null;
+  periodEnd: string | null;
+  fetchedAt: string;
+};
+
+export type BillingMigrationState = {
+  is_mapped: boolean;
+  verification_status: string;
+  legacy_renewal_status: 'unknown' | 'active' | 'stopped';
+  stripe_renewal_status: 'unknown' | 'active' | 'stopped';
+  double_renewal_risk: boolean;
+} | null;
+
 export type CoachingBillingStatus = {
   provider: string;
   status: string;
@@ -38,8 +54,18 @@ export function deriveBillingCapabilities(
   status: string,
   pendingPlanCode: string | null = null,
   pendingCancelScheduled: boolean = false,
+  isMappedForMigration: boolean = false,
 ): BillingCapabilities {
   if (provider !== 'lemon' && provider !== 'stripe') {
+    return {
+      can_change_plan: false,
+      can_resume: false,
+      can_manage_payment: false,
+      can_cancel_pending_plan_change: false,
+    };
+  }
+
+  if (provider === 'lemon' && isMappedForMigration) {
     return {
       can_change_plan: false,
       can_resume: false,
@@ -238,13 +264,21 @@ export function buildBillingResponse(
   billingCurrency: 'JPY' | 'USD' = 'JPY',
   coachingSubscription: CoachingBillingStatus = null,
   _coachingCountryEligibleDeprecated: boolean = false,
+  options?: {
+    isMappedForMigration?: boolean;
+    migrationState?: BillingMigrationState;
+    /** Explicit null means unknown (never fill list price); undefined keeps legacy list-price derivation. */
+    invoicePreview?: BillingInvoicePreview | null;
+  },
 ) {
+  const isMappedForMigration = options?.isMappedForMigration === true;
   const caps = deriveBillingCapabilities(
     provider,
     entitlementState,
     status,
     pendingPlanCode,
     pendingCancelScheduled,
+    isMappedForMigration,
   );
 
   const hideNextBilling =
@@ -255,38 +289,60 @@ export function buildBillingResponse(
   const hasBundledCoaching = coachingSubscription?.is_bundled_with_premium === true;
   const isSingleCoachingPlan = planCode === 'coaching_plan_monthly';
 
-  const baseNextBillingJpy =
-    hideNextBilling || billingCurrency === 'USD'
-      ? null
-      : nextBillingAmountJpy(planCode, pendingPlanCode);
-  const baseNextBillingUsd =
-    hideNextBilling || billingCurrency === 'JPY'
-      ? null
-      : nextBillingAmountUsd(planCode, pendingPlanCode);
+  let combinedNextBillingJpy: number | null;
+  let combinedNextBillingUsd: number | null;
+  let resolvedCurrency: 'JPY' | 'USD' = billingCurrency;
 
-  // For single-item coaching_plan_monthly, baseNextBilling already represents the full plan
-  // (or core_monthly when downgraded). Only add coaching amount for legacy 2-item bundles.
-  const bundledCoachingJpy =
-    !isSingleCoachingPlan &&
-    hasBundledCoaching &&
-    coachingSubscription?.provider === 'stripe' &&
-    coachingSubscription.next_billing_amount_jpy != null
-      ? coachingSubscription.next_billing_amount_jpy
-      : 0;
-  const bundledCoachingUsd =
-    !isSingleCoachingPlan &&
-    hasBundledCoaching &&
-    coachingSubscription?.provider === 'stripe' &&
-    coachingSubscription.next_billing_amount_usd != null
-      ? coachingSubscription.next_billing_amount_usd
-      : 0;
+  if (options && 'invoicePreview' in options) {
+    // Explicit invoice preview contract: preserve 0, keep null when unknown (never fall back to list price).
+    const preview = hideNextBilling ? null : (options.invoicePreview ?? null);
+    if (preview) {
+      resolvedCurrency = preview.currency;
+      combinedNextBillingJpy = preview.currency === 'JPY' ? preview.amountMinor : null;
+      combinedNextBillingUsd =
+        preview.currency === 'USD' ? Number((preview.amountMinor / 100).toFixed(2)) : null;
+    } else {
+      combinedNextBillingJpy = null;
+      combinedNextBillingUsd = null;
+    }
+  } else {
+    const baseNextBillingJpy =
+      hideNextBilling || billingCurrency === 'USD'
+        ? null
+        : nextBillingAmountJpy(planCode, pendingPlanCode);
+    const baseNextBillingUsd =
+      hideNextBilling || billingCurrency === 'JPY'
+        ? null
+        : nextBillingAmountUsd(planCode, pendingPlanCode);
 
-  const combinedNextBillingJpy =
-    baseNextBillingJpy != null ? baseNextBillingJpy + bundledCoachingJpy : null;
-  const combinedNextBillingUsd =
-    baseNextBillingUsd != null
-      ? Number((baseNextBillingUsd + bundledCoachingUsd).toFixed(2))
-      : null;
+    // For single-item coaching_plan_monthly, baseNextBilling already represents the full plan
+    // (or core_monthly when downgraded). Only add coaching amount for legacy 2-item bundles.
+    const bundledCoachingJpy =
+      !isSingleCoachingPlan &&
+      hasBundledCoaching &&
+      coachingSubscription?.provider === 'stripe' &&
+      coachingSubscription.next_billing_amount_jpy != null
+        ? coachingSubscription.next_billing_amount_jpy
+        : 0;
+    const bundledCoachingUsd =
+      !isSingleCoachingPlan &&
+      hasBundledCoaching &&
+      coachingSubscription?.provider === 'stripe' &&
+      coachingSubscription.next_billing_amount_usd != null
+        ? coachingSubscription.next_billing_amount_usd
+        : 0;
+
+    combinedNextBillingJpy =
+      baseNextBillingJpy != null ? baseNextBillingJpy + bundledCoachingJpy : null;
+    combinedNextBillingUsd =
+      baseNextBillingUsd != null
+        ? Number((baseNextBillingUsd + bundledCoachingUsd).toFixed(2))
+        : null;
+  }
+
+  // Unify single coaching_plan_monthly -> core_monthly cancellation into the Coaching section.
+  const isSingleCoachingDowngradePending =
+    isSingleCoachingPlan && pendingPlanCode === 'core_monthly';
 
   return {
     provider,
@@ -301,13 +357,15 @@ export function buildBillingResponse(
     pending_cancel_effective_at: pendingCancelEffectiveAt,
     next_billing_amount_jpy: combinedNextBillingJpy,
     next_billing_amount_usd: combinedNextBillingUsd,
-    billing_currency: billingCurrency,
+    billing_currency: resolvedCurrency,
     can_change_plan: caps.can_change_plan && planCode === 'core_yearly' && !hasBundledCoaching,
     can_resume: caps.can_resume,
     can_manage_payment: caps.can_manage_payment,
-    can_cancel_pending_plan_change: caps.can_cancel_pending_plan_change,
+    can_cancel_pending_plan_change:
+      caps.can_cancel_pending_plan_change && !isSingleCoachingDowngradePending,
     has_lemon_billing_history: hasLemonBillingHistoryFlag,
     coaching_subscription: coachingSubscription,
+    migration_state: options?.migrationState ?? null,
     can_start_coaching:
       coachingSubscription === null &&
       provider === 'stripe' &&

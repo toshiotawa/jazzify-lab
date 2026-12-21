@@ -13,6 +13,15 @@ import {
   ensureEnv,
   getSupabaseServiceClient,
 } from './lemonNetlifyCommon';
+import {
+  applySubscriptionMirrorAtomic,
+  deriveStripeRenewalStatus,
+  fetchMigrationMappingByStripeSubId,
+  isLegacyPaidThroughStillActive,
+  isMigrationBridgeTrialing,
+  verifyStripeSubscriptionAgainstMapping,
+  type NextInvoicePreviewSnapshot,
+} from './billingMigration';
 
 export { authenticateRequest, billingCorsHeaders, ensureEnv, getSupabaseServiceClient };
 
@@ -543,6 +552,13 @@ const isManagedPaymentsDiscountUnsupportedError = (error: unknown): boolean => {
   );
 };
 
+export class StripeDiscountUnavailableError extends Error {
+  constructor(message = 'Displayed campaign discount could not be applied to checkout.') {
+    super(message);
+    this.name = 'StripeDiscountUnavailableError';
+  }
+}
+
 export const createStripeCheckoutSessionOnStripe = async (
   stripe: Stripe,
   sessionConfig: ManagedPaymentsCheckoutSessionCreateParams,
@@ -555,19 +571,21 @@ export const createStripeCheckoutSessionOnStripe = async (
         apiVersion: STRIPE_MANAGED_PAYMENTS_API_VERSION,
       });
     } catch (error) {
-      if (
-        (sessionConfig.discounts != null || sessionConfig.allow_promotion_codes === true) &&
-        isManagedPaymentsDiscountUnsupportedError(error)
-      ) {
-        const fallbackConfig: ManagedPaymentsCheckoutSessionCreateParams = {
-          ...sessionConfig,
-        };
-        delete fallbackConfig.discounts;
-        delete fallbackConfig.allow_promotion_codes;
-        options?.onDiscountFallback?.();
-        return stripe.checkout.sessions.create(fallbackConfig, {
-          apiVersion: STRIPE_MANAGED_PAYMENTS_API_VERSION,
-        });
+      if (isManagedPaymentsDiscountUnsupportedError(error)) {
+        // Never silently proceed to full-price checkout when a displayed campaign discount fails.
+        if (sessionConfig.discounts != null && sessionConfig.discounts.length > 0) {
+          throw new StripeDiscountUnavailableError();
+        }
+        if (sessionConfig.allow_promotion_codes === true) {
+          const fallbackConfig: ManagedPaymentsCheckoutSessionCreateParams = {
+            ...sessionConfig,
+          };
+          delete fallbackConfig.allow_promotion_codes;
+          options?.onDiscountFallback?.();
+          return stripe.checkout.sessions.create(fallbackConfig, {
+            apiVersion: STRIPE_MANAGED_PAYMENTS_API_VERSION,
+          });
+        }
       }
       throw error;
     }
@@ -1261,21 +1279,14 @@ const getStringId = (value: string | { id: string } | null | undefined): string 
   return value?.id ?? null;
 };
 
-const isExpandedPremiumProduct = (
-  product: Stripe.Price['product'],
-): boolean =>
-  typeof product === 'object' &&
-  product !== null &&
-  !('deleted' in product && product.deleted) &&
-  product.metadata?.product_kind === 'premium';
-
 export const extractSubscriptionItemsByKind = (
   subscription: Pick<Stripe.Subscription, 'items'> & { metadata?: Stripe.Metadata | null },
+  options?: { verifiedProductIds?: readonly string[] },
 ): ExtractedSubscriptionItems => {
   let premium: StripeSubscriptionItemInfo | null = null;
   let coaching: StripeSubscriptionItemInfo | null = null;
   let coachingPlan: StripeSubscriptionItemInfo | null = null;
-  const isLemonMigrationSub = subscription.metadata?.source === 'lemonsqueezy_migration';
+  const verifiedSet = new Set(options?.verifiedProductIds ?? []);
 
   for (const item of subscription.items.data) {
     const price = item.price;
@@ -1283,18 +1294,19 @@ export const extractSubscriptionItemsByKind = (
     const lookupKey = price.lookup_key ?? null;
     const currency = normalizeCurrency(price.currency);
     const interval = normalizeInterval(price.recurring?.interval);
+    const productId = getStringId(price.product);
     let productKind = stripeProductKindForLookupKey(lookupKey);
     let planCode = stripePlanCodeForLookupKey(lookupKey);
 
-    // Fallback for Lemon Squeezy Migration Hub auto-generated prices where lookup_key is null:
-    // require either metadata.source === 'lemonsqueezy_migration' or an expanded Premium product,
-    // plus a valid JPY/USD currency and month/year recurring interval.
+    // Fallback when lookup_key is null is strictly restricted to products explicitly
+    // verified in billing_migration_mappings (never metadata.source or product metadata alone).
     if (
       !productKind &&
       !lookupKey &&
       currency &&
       interval &&
-      (isLemonMigrationSub || isExpandedPremiumProduct(price.product))
+      productId !== null &&
+      verifiedSet.has(productId)
     ) {
       productKind = 'premium';
       planCode = interval === 'year' ? 'core_yearly' : 'core_monthly';
@@ -1304,7 +1316,7 @@ export const extractSubscriptionItemsByKind = (
     const info: StripeSubscriptionItemInfo = {
       itemId: item.id,
       priceId: price.id,
-      productId: getStringId(price.product),
+      productId,
       lookupKey,
       productKind,
       planCode,
@@ -2231,12 +2243,55 @@ const expireRemovedBundledCoachingIfPresent = async (
   }
 };
 
+const fetchNextInvoicePreviewSnapshot = async (
+  stripe: Stripe | undefined,
+  subscription: Stripe.Subscription,
+): Promise<NextInvoicePreviewSnapshot | null> => {
+  if (
+    !stripe ||
+    typeof stripe.invoices?.createPreview !== 'function' ||
+    (subscription.status !== 'active' && subscription.status !== 'trialing') ||
+    subscription.cancel_at_period_end
+  ) {
+    return null;
+  }
+  const customerId = getStringId(subscription.customer);
+  if (!customerId) return null;
+  try {
+    const preview = await stripe.invoices.createPreview({
+      customer: customerId,
+      subscription: subscription.id,
+    });
+    const currency = normalizeCurrency(preview.currency);
+    if (!currency || typeof preview.amount_due !== 'number') {
+      return null;
+    }
+    return {
+      currency,
+      amountMinor: preview.amount_due,
+      periodStart: toIsoStringOrNull(preview.period_start),
+      periodEnd: toIsoStringOrNull(preview.period_end),
+      fetchedAt: new Date().toISOString(),
+    };
+  } catch {
+    return null;
+  }
+};
+
 export const mirrorStripeSubscription = async (
   supabase: SupabaseClient,
   subscription: Stripe.Subscription,
-  options?: { stripe?: Stripe },
+  options?: {
+    stripe?: Stripe;
+    allowCutoverFromLemon?: boolean;
+    source?: string;
+    providerEventId?: string | null;
+  },
 ): Promise<StripeMirrorResult> => {
-  const { premium, coaching, coachingPlan } = extractSubscriptionItemsByKind(subscription);
+  const migrationMapping = await fetchMigrationMappingByStripeSubId(supabase, subscription.id);
+  const { premium, coaching, coachingPlan } = extractSubscriptionItemsByKind(subscription, {
+    verifiedProductIds: migrationMapping?.verified_product_ids,
+  });
   if (!premium && !coaching && !coachingPlan) {
     return { kind: 'ignored', userId: null, reason: 'unknown_price_lookup_key' };
   }
@@ -2244,14 +2299,60 @@ export const mirrorStripeSubscription = async (
   const userId = await findUserIdForStripeSubscription(supabase, subscription);
   if (!userId) return { kind: 'ignored', userId: null, reason: 'user_not_found' };
 
+  if (migrationMapping) {
+    const verify = verifyStripeSubscriptionAgainstMapping(
+      subscription,
+      migrationMapping,
+      resolveExpectedStripeLivemode(),
+    );
+    if (!verify.ok && options?.allowCutoverFromLemon) {
+      return { kind: 'ignored', userId, reason: `migration_mismatch:${verify.reasons.join(',')}` };
+    }
+  }
+
   const customerId = getStringId(subscription.customer);
-  const mapped = mapStripeSubscriptionStatus(subscription);
+  const mappedBase = mapStripeSubscriptionStatus(subscription);
+  // Protect legitimate legacy paid-through term if migration-bridge Stripe sub ends prematurely.
+  const bridgePaidThroughProtected =
+    migrationMapping !== null &&
+    (mappedBase.entitlementState === 'expired' || mappedBase.entitlementState === 'payment_issue_no_access') &&
+    subscription.status !== 'past_due' &&
+    subscription.status !== 'unpaid' &&
+    isLegacyPaidThroughStillActive(migrationMapping);
+  const mapped = bridgePaidThroughProtected
+    ? { status: 'canceled' as const, entitlementState: 'cancelled_but_active_until_end' as const }
+    : mappedBase;
+  const effectivePeriodEndsAt = bridgePaidThroughProtected
+    ? (migrationMapping?.legacy_paid_through_at ?? toIsoStringOrNull(subscription.current_period_end))
+    : toIsoStringOrNull(subscription.current_period_end);
+
+  const isBridgeTrial = isMigrationBridgeTrialing(subscription, migrationMapping);
   const nowIso = new Date().toISOString();
   const pendingCancelEffectiveAt =
     subscription.cancel_at_period_end &&
     (subscription.status === 'active' || subscription.status === 'trialing')
       ? toIsoStringOrNull(subscription.current_period_end)
       : null;
+  const invoicePreview = await fetchNextInvoicePreviewSnapshot(options?.stripe, subscription);
+  const invoicePreviewColumns = {
+    next_invoice_currency: invoicePreview?.currency ?? null,
+    next_invoice_amount_minor: invoicePreview?.amountMinor ?? null,
+    next_invoice_period_start: invoicePreview?.periodStart ?? null,
+    next_invoice_period_end: invoicePreview?.periodEnd ?? null,
+    next_invoice_fetched_at: invoicePreview?.fetchedAt ?? null,
+  };
+  const mappingPatch = migrationMapping
+    ? {
+        stripe_renewal_status: deriveStripeRenewalStatus(subscription),
+        last_reconciled_at: nowIso,
+        ...(options?.allowCutoverFromLemon &&
+        migrationMapping.verification_status === 'verified'
+          ? { verification_status: 'cutover_completed', cutover_at: nowIso }
+          : {}),
+      }
+    : null;
+  const mirrorSource = options?.source ?? 'stripe_webhook';
+  const mirrorEventId = options?.providerEventId ?? null;
 
   if (coachingPlan) {
     const existing = await fetchExistingSubscriptionForMirror(supabase, userId);
@@ -2264,13 +2365,46 @@ export const mirrorStripeSubscription = async (
       subscription,
       coachingPlan.planCode,
     );
-    const stripeTrialUsed = subscription.status === 'trialing' || subscription.trial_start != null;
+    const stripeTrialUsed =
+      !isBridgeTrial && (subscription.status === 'trialing' || subscription.trial_start != null);
     const trialUsed = existing?.trial_used === true || stripeTrialUsed;
-    const trialUsedAt = existing?.trial_used_at ?? toIsoStringOrNull(subscription.trial_start);
+    const trialUsedAt =
+      existing?.trial_used_at ?? (isBridgeTrial ? null : toIsoStringOrNull(subscription.trial_start));
 
-    const { error } = await supabase.from('subscriptions').upsert(
-      {
-        user_id: userId,
+    const profileUpdates: Record<string, string | null> = {
+      rank: isActiveEntitlementState(mapped.entitlementState) ? 'premium' : 'free',
+    };
+    if (customerId) profileUpdates.stripe_customer_id = customerId;
+    if (!isBridgeTrial) {
+      const trialStart = toIsoStringOrNull(subscription.trial_start);
+      const trialEnd = toIsoStringOrNull(subscription.trial_end);
+      if (trialStart) profileUpdates.stripe_trial_start = trialStart;
+      if (trialEnd) profileUpdates.stripe_trial_end = trialEnd;
+    }
+
+    let coachingStatus = mapped.status;
+    let coachingEntitlementState = mapped.entitlementState;
+    let coachingPendingCancelEffectiveAt = pendingCancelEffectiveAt;
+
+    if (
+      !subscription.cancel_at_period_end &&
+      (subscription.status === 'active' || subscription.status === 'trialing') &&
+      pendingPlan.pendingPlanCode === 'core_monthly' &&
+      pendingPlan.effectiveAt
+    ) {
+      coachingStatus = subscription.status === 'trialing' ? 'trial' : 'canceled';
+      coachingEntitlementState = 'cancelled_but_active_until_end';
+      coachingPendingCancelEffectiveAt = pendingPlan.effectiveAt;
+    }
+
+    const atomicResult = await applySubscriptionMirrorAtomic(supabase, {
+      user_id: userId,
+      provider: 'stripe',
+      provider_subscription_id: subscription.id,
+      source: mirrorSource,
+      provider_event_id: mirrorEventId,
+      allow_cutover_from_lemon: options?.allowCutoverFromLemon === true,
+      subscription_upsert: {
         provider: 'stripe',
         provider_customer_id: customerId,
         provider_subscription_id: subscription.id,
@@ -2283,7 +2417,7 @@ export const mirrorStripeSubscription = async (
         trial_used: trialUsed,
         trial_used_at: trialUsedAt,
         current_period_starts_at: toIsoStringOrNull(subscription.current_period_start),
-        current_period_ends_at: toIsoStringOrNull(subscription.current_period_end),
+        current_period_ends_at: effectivePeriodEndsAt,
         pending_plan_code: pendingPlan.pendingPlanCode,
         pending_plan_effective_at: pendingPlan.effectiveAt,
         pending_provider_variant_id: pendingPlan.pendingPriceId,
@@ -2303,48 +2437,10 @@ export const mirrorStripeSubscription = async (
         billing_interval: coachingPlan.interval,
         provider_status: subscription.status,
         provider_updated_at: nowIso,
+        ...invoicePreviewColumns,
       },
-      { onConflict: 'user_id' },
-    );
-    if (error) {
-      throw new Error('Failed to mirror Stripe coaching plan subscription: ' + error.message);
-    }
-
-    const profileUpdates: Record<string, string | null> = {
-      rank: isActiveEntitlementState(mapped.entitlementState) ? 'premium' : 'free',
-    };
-    if (customerId) profileUpdates.stripe_customer_id = customerId;
-    const trialStart = toIsoStringOrNull(subscription.trial_start);
-    const trialEnd = toIsoStringOrNull(subscription.trial_end);
-    if (trialStart) profileUpdates.stripe_trial_start = trialStart;
-    if (trialEnd) profileUpdates.stripe_trial_end = trialEnd;
-
-    const { error: profileError } = await supabase
-      .from('profiles')
-      .update(profileUpdates)
-      .eq('id', userId);
-    if (profileError) {
-      throw new Error('Failed to update profile membership: ' + profileError.message);
-    }
-
-    let coachingStatus = mapped.status;
-    let coachingEntitlementState = mapped.entitlementState;
-    let coachingPendingCancelEffectiveAt = pendingCancelEffectiveAt;
-
-    if (
-      !subscription.cancel_at_period_end &&
-      (subscription.status === 'active' || subscription.status === 'trialing') &&
-      pendingPlan.pendingPlanCode === 'core_monthly' &&
-      pendingPlan.effectiveAt
-    ) {
-      coachingStatus = subscription.status === 'trialing' ? 'trial' : 'canceled';
-      coachingEntitlementState = 'cancelled_but_active_until_end';
-      coachingPendingCancelEffectiveAt = pendingPlan.effectiveAt;
-    }
-
-    const { error: coachingError } = await supabase.from('coaching_subscriptions').upsert(
-      {
-        user_id: userId,
+      profile_update: profileUpdates,
+      coaching_upsert: {
         provider: 'stripe',
         provider_customer_id: customerId,
         provider_subscription_id: subscription.id,
@@ -2356,17 +2452,18 @@ export const mirrorStripeSubscription = async (
         billing_currency: coachingPlan.currency,
         billing_interval: coachingPlan.interval,
         current_period_starts_at: toIsoStringOrNull(subscription.current_period_start),
-        current_period_ends_at: toIsoStringOrNull(subscription.current_period_end),
+        current_period_ends_at: effectivePeriodEndsAt,
         pending_cancel_effective_at: coachingPendingCancelEffectiveAt,
         pending_cancel_status: coachingPendingCancelEffectiveAt ? 'scheduled' : null,
         livemode: subscription.livemode,
         last_verified_at: nowIso,
         provider_updated_at: nowIso,
       },
-      { onConflict: 'provider,provider_subscription_id' },
-    );
-    if (coachingError) {
-      throw new Error('Failed to mirror coaching subscription: ' + coachingError.message);
+      mapping_patch: mappingPatch,
+    });
+
+    if (atomicResult.kind !== 'applied') {
+      return { kind: 'ignored', userId, reason: atomicResult.reason };
     }
 
     return { kind: 'coaching_plan', userId };
@@ -2374,75 +2471,80 @@ export const mirrorStripeSubscription = async (
 
   const isBundled = premium !== null && coaching !== null;
 
+  let premiumSubUpsert: Record<string, unknown> | null = null;
+  let premiumProfileUpdate: Record<string, string | null> | null = null;
   if (premium) {
     const existing = await fetchExistingSubscriptionForMirror(supabase, userId);
-    if (shouldSkipPremiumMirrorForExistingProvider(existing, subscription.id)) {
+    const canCutoverFromLemon =
+      options?.allowCutoverFromLemon === true &&
+      migrationMapping !== null &&
+      existing?.provider === 'lemon' &&
+      existing.provider_subscription_id === migrationMapping.legacy_subscription_id &&
+      (migrationMapping.verification_status === 'verified' ||
+        migrationMapping.verification_status === 'cutover_completed');
+
+    if (!canCutoverFromLemon && shouldSkipPremiumMirrorForExistingProvider(existing, subscription.id)) {
       return { kind: 'ignored', userId, reason: 'active_different_provider_exists' };
     }
 
     const pendingPlan = isBundled
       ? NULL_PENDING_PLAN
       : await resolvePendingPlanForSubscription(options?.stripe, subscription, premium.planCode);
-    const stripeTrialUsed = subscription.status === 'trialing' || subscription.trial_start != null;
+    const stripeTrialUsed =
+      !isBridgeTrial && (subscription.status === 'trialing' || subscription.trial_start != null);
     const trialUsed = existing?.trial_used === true || stripeTrialUsed;
-    const trialUsedAt = existing?.trial_used_at ?? toIsoStringOrNull(subscription.trial_start);
+    const trialUsedAt =
+      existing?.trial_used_at ?? (isBridgeTrial ? null : toIsoStringOrNull(subscription.trial_start));
 
-    const { error } = await supabase.from('subscriptions').upsert(
-      {
-        user_id: userId,
-        provider: 'stripe',
-        provider_customer_id: customerId,
-        provider_subscription_id: subscription.id,
-        provider_product_id: premium.productId,
-        provider_price_id: premium.priceId,
-        provider_price_lookup_key: premium.lookupKey,
-        plan_code: premium.planCode,
-        status: mapped.status,
-        entitlement_state: mapped.entitlementState,
-        trial_used: trialUsed,
-        trial_used_at: trialUsedAt,
-        current_period_starts_at: toIsoStringOrNull(subscription.current_period_start),
-        current_period_ends_at: toIsoStringOrNull(subscription.current_period_end),
-        pending_plan_code: pendingPlan.pendingPlanCode,
-        pending_plan_effective_at: pendingPlan.effectiveAt,
-        pending_provider_variant_id: pendingPlan.pendingPriceId,
-        pending_from_provider_variant_id: pendingPlan.pendingPlanCode ? premium.priceId : null,
-        pending_effective_at_snapshot: pendingPlan.effectiveAt,
-        pending_status: pendingPlan.pendingPlanCode ? 'scheduled' : null,
-        pending_locked_at: null,
-        pending_failed_reason: null,
-        pending_attempts: 0,
-        pending_cancel_effective_at: pendingCancelEffectiveAt,
-        pending_cancel_effective_at_snapshot: pendingCancelEffectiveAt,
-        pending_cancel_status: pendingCancelEffectiveAt ? 'scheduled' : null,
-        pending_cancel_locked_at: null,
-        pending_cancel_failed_reason: null,
-        pending_cancel_attempts: 0,
-        billing_currency: premium.currency,
-        billing_interval: premium.interval,
-        provider_status: subscription.status,
-        provider_updated_at: nowIso,
-      },
-      { onConflict: 'user_id' },
-    );
-    if (error) throw new Error(`Failed to mirror Stripe subscription: ${error.message}`);
+    premiumSubUpsert = {
+      provider: 'stripe',
+      provider_customer_id: customerId,
+      provider_subscription_id: subscription.id,
+      provider_product_id: premium.productId,
+      provider_price_id: premium.priceId,
+      provider_price_lookup_key: premium.lookupKey,
+      plan_code: premium.planCode,
+      status: mapped.status,
+      entitlement_state: mapped.entitlementState,
+      trial_used: trialUsed,
+      trial_used_at: trialUsedAt,
+      current_period_starts_at: toIsoStringOrNull(subscription.current_period_start),
+      current_period_ends_at: effectivePeriodEndsAt,
+      pending_plan_code: pendingPlan.pendingPlanCode,
+      pending_plan_effective_at: pendingPlan.effectiveAt,
+      pending_provider_variant_id: pendingPlan.pendingPriceId,
+      pending_from_provider_variant_id: pendingPlan.pendingPlanCode ? premium.priceId : null,
+      pending_effective_at_snapshot: pendingPlan.effectiveAt,
+      pending_status: pendingPlan.pendingPlanCode ? 'scheduled' : null,
+      pending_locked_at: null,
+      pending_failed_reason: null,
+      pending_attempts: 0,
+      pending_cancel_effective_at: pendingCancelEffectiveAt,
+      pending_cancel_effective_at_snapshot: pendingCancelEffectiveAt,
+      pending_cancel_status: pendingCancelEffectiveAt ? 'scheduled' : null,
+      pending_cancel_locked_at: null,
+      pending_cancel_failed_reason: null,
+      pending_cancel_attempts: 0,
+      billing_currency: premium.currency,
+      billing_interval: premium.interval,
+      provider_status: subscription.status,
+      provider_updated_at: nowIso,
+      ...invoicePreviewColumns,
+    };
 
-    const profileUpdates: Record<string, string | null> = {
+    premiumProfileUpdate = {
       rank: isActiveEntitlementState(mapped.entitlementState) ? 'premium' : 'free',
     };
-    if (customerId) profileUpdates.stripe_customer_id = customerId;
-    const trialStart = toIsoStringOrNull(subscription.trial_start);
-    const trialEnd = toIsoStringOrNull(subscription.trial_end);
-    if (trialStart) profileUpdates.stripe_trial_start = trialStart;
-    if (trialEnd) profileUpdates.stripe_trial_end = trialEnd;
-
-    const { error: profileError } = await supabase
-      .from('profiles')
-      .update(profileUpdates)
-      .eq('id', userId);
-    if (profileError) throw new Error(`Failed to update profile membership: ${profileError.message}`);
+    if (customerId) premiumProfileUpdate.stripe_customer_id = customerId;
+    if (!isBridgeTrial) {
+      const trialStart = toIsoStringOrNull(subscription.trial_start);
+      const trialEnd = toIsoStringOrNull(subscription.trial_end);
+      if (trialStart) premiumProfileUpdate.stripe_trial_start = trialStart;
+      if (trialEnd) premiumProfileUpdate.stripe_trial_end = trialEnd;
+    }
   }
 
+  let coachingUpsert: Record<string, unknown> | null = null;
   if (coaching) {
     let coachingStatus = mapped.status;
     let coachingEntitlementState = mapped.entitlementState;
@@ -2464,32 +2566,43 @@ export const mirrorStripeSubscription = async (
       }
     }
 
-    const { error } = await supabase.from('coaching_subscriptions').upsert(
-      {
-        user_id: userId,
-        provider: 'stripe',
-        provider_customer_id: customerId,
-        provider_subscription_id: subscription.id,
-        provider_product_id: coaching.productId,
-        provider_price_id: coaching.priceId,
-        provider_price_lookup_key: coaching.lookupKey,
-        status: coachingStatus,
-        entitlement_state: coachingEntitlementState,
-        billing_currency: coaching.currency,
-        billing_interval: coaching.interval,
-        current_period_starts_at: toIsoStringOrNull(subscription.current_period_start),
-        current_period_ends_at: toIsoStringOrNull(subscription.current_period_end),
-        pending_cancel_effective_at: coachingPendingCancelEffectiveAt,
-        pending_cancel_status: coachingPendingCancelEffectiveAt ? 'scheduled' : null,
-        livemode: subscription.livemode,
-        last_verified_at: nowIso,
-        provider_updated_at: nowIso,
-      },
-      { onConflict: 'provider,provider_subscription_id' },
-    );
-    if (error) throw new Error(`Failed to mirror coaching subscription: ${error.message}`);
-  } else if (premium) {
-    await expireRemovedBundledCoachingIfPresent(supabase, subscription.id, nowIso);
+    coachingUpsert = {
+      provider: 'stripe',
+      provider_customer_id: customerId,
+      provider_subscription_id: subscription.id,
+      provider_product_id: coaching.productId,
+      provider_price_id: coaching.priceId,
+      provider_price_lookup_key: coaching.lookupKey,
+      status: coachingStatus,
+      entitlement_state: coachingEntitlementState,
+      billing_currency: coaching.currency,
+      billing_interval: coaching.interval,
+      current_period_starts_at: toIsoStringOrNull(subscription.current_period_start),
+      current_period_ends_at: effectivePeriodEndsAt,
+      pending_cancel_effective_at: coachingPendingCancelEffectiveAt,
+      pending_cancel_status: coachingPendingCancelEffectiveAt ? 'scheduled' : null,
+      livemode: subscription.livemode,
+      last_verified_at: nowIso,
+      provider_updated_at: nowIso,
+    };
+  }
+
+  const atomicResult = await applySubscriptionMirrorAtomic(supabase, {
+    user_id: userId,
+    provider: 'stripe',
+    provider_subscription_id: subscription.id,
+    source: mirrorSource,
+    provider_event_id: mirrorEventId,
+    allow_cutover_from_lemon: options?.allowCutoverFromLemon === true,
+    subscription_upsert: premiumSubUpsert,
+    profile_update: premiumProfileUpdate,
+    coaching_upsert: coachingUpsert,
+    expire_bundled_coaching_sub_id: !coaching && premium ? subscription.id : null,
+    mapping_patch: mappingPatch,
+  });
+
+  if (atomicResult.kind !== 'applied') {
+    return { kind: 'ignored', userId, reason: atomicResult.reason };
   }
 
   if (isBundled) return { kind: 'bundle', userId };

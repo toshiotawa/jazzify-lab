@@ -111,7 +111,8 @@ export const handler: Handler = async (event) => {
         payload: {
           provider_subscription_id: refreshed.id,
           product: 'coaching',
-          bundled: true,
+          bundled: isBundledCoaching,
+          single_coaching_plan: isSingleCoachingPlan,
           reason: 'user_resume_before_period_end',
         },
         processing_status: 'processed',
