@@ -343,10 +343,8 @@ export const handler: Handler = async (event, _context) => {
     const lookupKey = isCoachingPlanCheckout
       ? stripeCoachingPlanLookupKeyForCurrency(checkoutBillingCurrency)
       : stripeLookupKeyForPlan(productKind, planTarget, checkoutBillingCurrency);
-    const secondaryLookupKey: string | null = null;
 
     const price = await resolveStripePriceByLookupKey(stripe, lookupKey);
-    const secondaryPrice = null;
 
     if (checkoutKind === 'global_usd_managed_payments') {
       assertUsdPriceEligibleForManagedPayments(price);
@@ -371,10 +369,7 @@ export const handler: Handler = async (event, _context) => {
     let appliedCampaignId: string | null = null;
     let couponFallbackReason: string | null = null;
     if (activeCampaign) {
-      const targetProductIds = [
-        productIdFromPrice(price),
-        secondaryPrice ? productIdFromPrice(secondaryPrice) : null,
-      ];
+      const targetProductIds = [productIdFromPrice(price)];
       const validation = await validateStripeCouponForCheckout(
         stripe,
         activeCampaign.stripe_coupon_id,
@@ -431,7 +426,7 @@ export const handler: Handler = async (event, _context) => {
     if (
       openIntent?.provider_checkout_session_id &&
       openIntent.price_lookup_key === lookupKey &&
-      openIntentSecondaryKey === secondaryLookupKey &&
+      openIntentSecondaryKey === null &&
       openIntentCouponId === appliedCouponId &&
       openIntentTrialApplied === willApplyTrial
     ) {
@@ -460,9 +455,6 @@ export const handler: Handler = async (event, _context) => {
     const intentMetadata: Record<string, unknown> = {
       trial_applied: willApplyTrial,
     };
-    if (secondaryLookupKey) {
-      intentMetadata.coaching_price_lookup_key = secondaryLookupKey;
-    }
     if (appliedCampaignId) {
       intentMetadata.campaign_id = appliedCampaignId;
     }
@@ -516,8 +508,8 @@ export const handler: Handler = async (event, _context) => {
       productKind,
       lookupKey,
       priceId: price.id,
-      secondaryPriceId: secondaryPrice?.id ?? null,
-      secondaryLookupKey,
+      secondaryPriceId: null,
+      secondaryLookupKey: null,
       appliedCouponId,
       campaignId: appliedCampaignId,
       siteUrl,

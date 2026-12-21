@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "tsBuildInfoFile": "./node_modules/.cache/tsbuildinfo.functions.json"
+  },
+  "include": ["netlify/functions/**/*.ts"]
+}

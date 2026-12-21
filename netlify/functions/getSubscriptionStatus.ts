@@ -53,7 +53,7 @@ const stripeSecretKey = process.env.STRIPE_SECRET_KEY ?? null;
 const stripe =
   stripeSecretKey !== null
     ? new Stripe(stripeSecretKey, {
-        apiVersion: '2025-09-30.clover',
+        apiVersion: '2023-10-16',
       })
     : null;
 
@@ -126,12 +126,12 @@ export const handler: Handler = async event => {
     }
 
     const { data: profile, error: profileError } = await supabase
-      .from<SubscriptionProfileRow>('profiles')
+      .from('profiles')
       .select(
         'stripe_customer_id, stripe_trial_end, lemon_subscription_id, lemon_subscription_status'
       )
       .eq('id', user.id)
-      .maybeSingle();
+      .maybeSingle<SubscriptionProfileRow>();
 
     if (profileError || !profile) {
       return {

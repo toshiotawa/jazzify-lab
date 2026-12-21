@@ -11,6 +11,7 @@
  */
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { fetchLemonSubscription } from './lib/lemonNetlifyCommon';
 import { createHmac } from 'node:crypto';
 import {
   buildLemonVariantIdLists,
@@ -42,6 +43,7 @@ import {
   sendPurchaseGa4EventForUser,
 } from './lib/analyticsMilestones';
 import {
+  type BillingMigrationMappingRow,
   applySubscriptionMirrorAtomic,
   fetchMigrationMappingByLegacySubId,
   insertMigrationAuditLog,
@@ -199,13 +201,14 @@ const fetchExistingSnapshot = async (
   supabase: SupabaseClient,
   userId: string,
 ): Promise<ExistingSubscriptionSnapshot | null> => {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('subscriptions')
     .select(
       'provider, entitlement_state, plan_code, trial_used, provider_updated_at, pending_cancel_status, last_pending_cancel_applied_at',
     )
     .eq('user_id', userId)
     .maybeSingle();
+  if (error) throw error;
   if (!data) return null;
   return {
     provider: typeof data.provider === 'string' ? data.provider : null,
@@ -242,6 +245,96 @@ const mirrorSubscriptionEntitlement = async (
   const { yearlyVariantIds, monthlyVariantIds } = getVariantIdLists();
   const variantPlanCode = planCodeForLemonVariant(source.attrs.variant_id, yearlyVariantIds, monthlyVariantIds);
   const existing = await fetchExistingSnapshot(supabase, userId);
+
+  // Fail closed on a lookup error. A missing mapping and a failed query are distinct.
+  const { data: mirrorMapping, error: mappingError } = await supabase
+    .from('billing_migration_mappings')
+    .select('id,user_id,verification_status,cutover_at,legacy_renewal_status,legacy_renewal_stopped_at')
+    .eq('legacy_store', 'lemon')
+    .eq('legacy_subscription_id', source.subscriptionId)
+    .maybeSingle<Pick<BillingMigrationMappingRow,
+      'id' | 'user_id' | 'verification_status' | 'cutover_at' |
+      'legacy_renewal_status' | 'legacy_renewal_stopped_at'
+    >>();
+  if (mappingError) throw mappingError;
+  if (mirrorMapping && mirrorMapping.user_id !== userId) {
+    throw new Error('Legacy subscription owner mismatch');
+  }
+
+  const handedOver = mirrorMapping && (
+    mirrorMapping.verification_status === 'cutover_completed' || existing?.provider === 'stripe'
+  );
+  if (mirrorMapping && handedOver) {
+    // Stripe's provider_updated_at cannot order Lemon events. Confirm the Lemon
+    // version before writing history or flagging a renewed legacy contract.
+    const incoming = Date.parse(source.attrs.updated_at ?? '');
+    const boundary = Math.max(
+      Date.parse(mirrorMapping.cutover_at ?? '') || 0,
+      Date.parse(mirrorMapping.legacy_renewal_stopped_at ?? '') || 0,
+    );
+    if (!Number.isFinite(incoming) || incoming <= boundary) {
+      return { received: true, skipped: 'stale_provider_update' };
+    }
+    const current = await fetchLemonSubscription(source.subscriptionId);
+    const latest = Date.parse(current?.data.attributes.updated_at ?? '');
+    if (!current || String(current.data.id) !== source.subscriptionId || !Number.isFinite(latest) || latest < incoming) {
+      throw new Error('Unable to confirm legacy Lemon subscription version');
+    }
+    if (latest > incoming) return { received: true, skipped: 'stale_provider_update' };
+    source = { ...source, attrs: current.data.attributes };
+  }
+  const legacyResumedOnPortal = Boolean(mirrorMapping) &&
+    source.attrs.cancelled === false &&
+    ['active', 'on_trial'].includes(String(source.attrs.status).toLowerCase());
+
+  const auditResumption = async () => {
+    if (mirrorMapping && legacyResumedOnPortal && mirrorMapping.legacy_renewal_status !== 'active') {
+      await insertMigrationAuditLog(supabase, {
+        mappingId: mirrorMapping.id,
+        userId,
+        action: 'legacy_subscription_resumed_externally',
+        source: 'lemon_webhook',
+        providerEventId,
+        reason: 'DOUBLE_RENEWAL_RISK',
+        afterState: {
+          lemon_status: source.attrs.status ?? null,
+          lemon_cancelled: source.attrs.cancelled ?? null,
+          renews_at: source.attrs.renews_at ?? null,
+        },
+        result: 'alert',
+      });
+    }
+  };
+
+  if (mirrorMapping && handedOver) {
+    await handleSubscriptionBillingHistoryFromWebhook(supabase, userId, source.subscriptionId, source.attrs);
+    // Persist both audit records before advancing the renewal state used by retries.
+    await insertMigrationAuditLog(supabase, {
+      mappingId: mirrorMapping.id,
+      userId,
+      action: 'legacy_lemon_event_history_only',
+      source: 'lemon_webhook',
+      providerEventId,
+      reason: eventName,
+      result: 'ignored',
+    });
+    await auditResumption();
+    const stopped = source.attrs.cancelled === true || source.attrs.status === 'expired';
+    const renewal = stopped ? 'stopped' : legacyResumedOnPortal ? 'active' : null;
+    if (renewal && renewal !== mirrorMapping.legacy_renewal_status) {
+      const { error } = await supabase.from('billing_migration_mappings')
+        .update({
+          legacy_renewal_status: renewal,
+          ...(stopped ? { legacy_renewal_stopped_at: source.attrs.updated_at } : {}),
+        })
+        .eq('id', mirrorMapping.id)
+        .eq('legacy_renewal_status', mirrorMapping.legacy_renewal_status)
+        .select('id')
+        .single();
+      if (error) throw error;
+    }
+    return { received: true, skipped: 'legacy_contract_already_handed_over' };
+  }
 
   if (shouldSkipLemonMirrorForExistingProvider(existing)) {
     await insertAuditEvent(supabase, userId, 'active_different_provider_exists', providerEventId, {
@@ -288,61 +381,7 @@ const mirrorSubscriptionEntitlement = async (
     existing?.last_pending_cancel_applied_at ?? null,
   );
 
-  const mirrorMapping = source.subscriptionId
-    ? await fetchMigrationMappingByLegacySubId(supabase, source.subscriptionId)
-    : null;
-  const legacyResumedOnPortal =
-    mirrorMapping !== null &&
-    source.attrs.cancelled === false &&
-    (String(source.attrs.status ?? '').toLowerCase() === 'active' ||
-      String(source.attrs.status ?? '').toLowerCase() === 'on_trial');
-
-  if (mirrorMapping && legacyResumedOnPortal) {
-    await insertMigrationAuditLog(supabase, {
-      mappingId: mirrorMapping.id,
-      userId,
-      action: 'legacy_subscription_resumed_externally',
-      source: 'lemon_webhook',
-      providerEventId,
-      reason: 'DOUBLE_RENEWAL_RISK',
-      afterState: {
-        lemon_status: source.attrs.status ?? null,
-        lemon_cancelled: source.attrs.cancelled ?? null,
-        renews_at: source.attrs.renews_at ?? null,
-      },
-      result: 'alert',
-    });
-  }
-
-  // Handed-over legacy contracts only record billing history; never mutate entitlement.
-  if (
-    mirrorMapping &&
-    (mirrorMapping.verification_status === 'cutover_completed' ||
-      (existing?.provider === 'stripe'))
-  ) {
-    await handleSubscriptionBillingHistoryFromWebhook(supabase, userId, source.subscriptionId, {
-      status: source.attrs.status ?? null,
-      cancelled: source.attrs.cancelled ?? null,
-      variant_id: source.attrs.variant_id ?? null,
-      customer_id: source.attrs.customer_id ?? null,
-      product_id: null,
-      renews_at: source.attrs.renews_at ?? null,
-      ends_at: source.attrs.ends_at ?? null,
-      created_at: null,
-      updated_at: source.attrs.updated_at ?? null,
-      user_email: null,
-    });
-    await insertMigrationAuditLog(supabase, {
-      mappingId: mirrorMapping.id,
-      userId,
-      action: 'legacy_lemon_event_history_only',
-      source: 'lemon_webhook',
-      providerEventId,
-      reason: eventName,
-      result: 'ignored',
-    });
-    return { received: true, skipped: 'legacy_contract_already_handed_over' };
-  }
+  await auditResumption();
 
   const upsertData: Record<string, unknown> = {
     user_id: userId,

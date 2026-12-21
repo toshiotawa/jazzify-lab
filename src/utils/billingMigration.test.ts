@@ -3,7 +3,7 @@ import type Stripe from 'stripe';
 import {
   deriveStripeRenewalStatus,
   isLegacyPaidThroughStillActive,
-  isMigrationBridgeTrialing,
+  isMigrationBridgeTrial,
   shouldBlockLegacyLemonAction,
   verifyStripeSubscriptionAgainstMapping,
   type BillingMigrationMappingRow,
@@ -40,7 +40,7 @@ const makeSub = (
   overrides: Partial<Stripe.Subscription> = {},
 ): Pick<
   Stripe.Subscription,
-  'id' | 'livemode' | 'customer' | 'metadata' | 'items' | 'trial_end' | 'cancel_at_period_end' | 'status'
+  'id' | 'livemode' | 'customer' | 'metadata' | 'items' | 'trial_start' | 'trial_end' | 'cancel_at_period_end' | 'status'
 > => ({
   id: 'sub_123',
   livemode: true,
@@ -48,6 +48,7 @@ const makeSub = (
   metadata: { user_id: 'user-1' },
   status: 'trialing',
   cancel_at_period_end: false,
+  trial_start: null,
   trial_end: Math.floor(Date.parse('2026-12-26T00:00:00.000Z') / 1000),
   items: {
     data: [
@@ -67,13 +68,20 @@ describe('billingMigration helpers', () => {
     expect(shouldBlockLegacyLemonAction(makeMapping({ verification_status: 'cutover_completed' }))).toBe(true);
   });
 
-  it('detects migration-bridge trialing only when id and livemode match mapping', () => {
+  it('restricts bridge history to matching subscription, mode and paid term', () => {
     const mapping = makeMapping();
-    expect(isMigrationBridgeTrialing({ id: 'sub_123', status: 'trialing', livemode: true }, mapping)).toBe(true);
-    expect(isMigrationBridgeTrialing({ id: 'sub_123', status: 'active', livemode: true }, mapping)).toBe(false);
-    expect(isMigrationBridgeTrialing({ id: 'sub_other', status: 'trialing', livemode: true }, mapping)).toBe(false);
-    expect(isMigrationBridgeTrialing({ id: 'sub_123', status: 'trialing', livemode: false }, mapping)).toBe(false);
-    expect(isMigrationBridgeTrialing({ id: 'sub_123', status: 'trialing', livemode: true }, null)).toBe(false);
+    const sub = makeSub();
+    const boundary = Date.parse('2026-12-26T00:00:00Z') / 1000;
+    expect(isMigrationBridgeTrial(sub, mapping)).toBe(true);
+    expect(isMigrationBridgeTrial({ ...sub, id: 'sub_other' }, mapping)).toBe(false);
+    expect(isMigrationBridgeTrial({ ...sub, livemode: false }, mapping)).toBe(false);
+    expect(isMigrationBridgeTrial(sub, null)).toBe(false);
+    expect(isMigrationBridgeTrial(makeSub({ status: 'active', trial_end: null }), mapping)).toBe(false);
+    const later = makeSub({ trial_start: boundary, trial_end: boundary + 86400 });
+    expect(isMigrationBridgeTrial(later, mapping)).toBe(false);
+    const older = makeMapping({ legacy_paid_through_at: null, cutover_at: mapping.verified_at });
+    expect(isMigrationBridgeTrial(later, older)).toBe(false);
+    expect(isMigrationBridgeTrial(makeSub({ status: 'active', trial_start: boundary - 604800 }), older)).toBe(true);
   });
 
   it('verifies Stripe subscription strictly against mapping', () => {

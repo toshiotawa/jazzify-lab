@@ -18,7 +18,7 @@ import {
   deriveStripeRenewalStatus,
   fetchMigrationMappingByStripeSubId,
   isLegacyPaidThroughStillActive,
-  isMigrationBridgeTrialing,
+  isMigrationBridgeTrial,
   verifyStripeSubscriptionAgainstMapping,
   type NextInvoicePreviewSnapshot,
 } from './billingMigration';
@@ -192,6 +192,7 @@ interface StripeMirrorResult {
 }
 
 interface ExistingSubscriptionForMirror {
+  provider_updated_at: string | null;
   provider: string;
   provider_subscription_id: string | null;
   entitlement_state: string;
@@ -1436,14 +1437,16 @@ const fetchExistingSubscriptionForMirror = async (
   supabase: SupabaseClient,
   userId: string,
 ): Promise<ExistingSubscriptionForMirror | null> => {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('subscriptions')
-    .select('provider, provider_subscription_id, entitlement_state, trial_used, trial_used_at')
+    .select('provider, provider_subscription_id, provider_updated_at, entitlement_state, trial_used, trial_used_at')
     .eq('user_id', userId)
     .maybeSingle();
+  if (error) throw new Error(`Failed to read subscription snapshot: ${error.message}`);
   if (!data) return null;
   return {
     provider: data.provider,
+    provider_updated_at: data.provider_updated_at ?? null,
     provider_subscription_id: data.provider_subscription_id ?? null,
     entitlement_state: data.entitlement_state,
     trial_used: data.trial_used === true,
@@ -2249,7 +2252,7 @@ const fetchNextInvoicePreviewSnapshot = async (
 ): Promise<NextInvoicePreviewSnapshot | null> => {
   if (
     !stripe ||
-    typeof stripe.invoices?.createPreview !== 'function' ||
+    typeof stripe.invoices?.retrieveUpcoming !== 'function' ||
     (subscription.status !== 'active' && subscription.status !== 'trialing') ||
     subscription.cancel_at_period_end
   ) {
@@ -2258,12 +2261,12 @@ const fetchNextInvoicePreviewSnapshot = async (
   const customerId = getStringId(subscription.customer);
   if (!customerId) return null;
   try {
-    const preview = await stripe.invoices.createPreview({
+    const preview = await stripe.invoices.retrieveUpcoming({
       customer: customerId,
       subscription: subscription.id,
     });
     const currency = normalizeCurrency(preview.currency);
-    if (!currency || typeof preview.amount_due !== 'number') {
+    if (!currency || !Number.isSafeInteger(preview.amount_due)) {
       return null;
     }
     return {
@@ -2280,7 +2283,7 @@ const fetchNextInvoicePreviewSnapshot = async (
 
 export const mirrorStripeSubscription = async (
   supabase: SupabaseClient,
-  subscription: Stripe.Subscription,
+  input: Stripe.Subscription | string,
   options?: {
     stripe?: Stripe;
     allowCutoverFromLemon?: boolean;
@@ -2288,6 +2291,23 @@ export const mirrorStripeSubscription = async (
     providerEventId?: string | null;
   },
 ): Promise<StripeMirrorResult> => {
+  const subscriptionId = typeof input === 'string' ? input : input.id;
+  // Capture the version before contacting Stripe. A later read alone could pair
+  // a stale Stripe response with a newer DB version and defeat the RPC guard.
+  const snapshot = options?.stripe
+    ? await supabase
+        .from('subscriptions')
+        .select('user_id, provider_updated_at')
+        .eq('provider', 'stripe')
+        .eq('provider_subscription_id', subscriptionId)
+        .maybeSingle()
+    : null;
+  if (snapshot?.error) throw new Error(`Failed to read Stripe mirror version: ${snapshot.error.message}`);
+  const subscription = options?.stripe && (typeof input === 'string' || snapshot?.data)
+    ? await retrieveExpandedStripeSubscription(options.stripe, subscriptionId)
+    : input;
+  if (typeof subscription === 'string') throw new Error('Stripe client required for subscription lookup');
+
   const migrationMapping = await fetchMigrationMappingByStripeSubId(supabase, subscription.id);
   const { premium, coaching, coachingPlan } = extractSubscriptionItemsByKind(subscription, {
     verifiedProductIds: migrationMapping?.verified_product_ids,
@@ -2326,8 +2346,29 @@ export const mirrorStripeSubscription = async (
     ? (migrationMapping?.legacy_paid_through_at ?? toIsoStringOrNull(subscription.current_period_end))
     : toIsoStringOrNull(subscription.current_period_end);
 
-  const isBridgeTrial = isMigrationBridgeTrialing(subscription, migrationMapping);
-  const nowIso = new Date().toISOString();
+  const isBridgeTrial = isMigrationBridgeTrial(subscription, migrationMapping);
+  const existing = premium || coachingPlan
+    ? await fetchExistingSubscriptionForMirror(supabase, userId)
+    : null;
+  const sameSubscription = existing?.provider === 'stripe' && existing.provider_subscription_id === subscriptionId;
+  if (snapshot && (premium || coachingPlan) && (
+    snapshot.data
+      ? !sameSubscription || snapshot.data.user_id !== userId ||
+        snapshot.data.provider_updated_at !== existing?.provider_updated_at
+      : sameSubscription
+  )) {
+    throw new Error('Stripe subscription changed during retrieval');
+  }
+  const expected = existing ? {
+    expected_provider: existing.provider,
+    expected_provider_subscription_id: existing.provider_subscription_id,
+    expected_provider_updated_at: existing.provider_updated_at,
+  } : {};
+  // Advance the version even for sequential writes in the same millisecond.
+  const previousMs = sameSubscription && existing.provider_updated_at
+    ? Date.parse(existing.provider_updated_at)
+    : 0;
+  const nowIso = new Date(Math.max(Date.now(), previousMs + 1)).toISOString();
   const pendingCancelEffectiveAt =
     subscription.cancel_at_period_end &&
     (subscription.status === 'active' || subscription.status === 'trialing')
@@ -2355,7 +2396,6 @@ export const mirrorStripeSubscription = async (
   const mirrorEventId = options?.providerEventId ?? null;
 
   if (coachingPlan) {
-    const existing = await fetchExistingSubscriptionForMirror(supabase, userId);
     if (shouldSkipPremiumMirrorForExistingProvider(existing, subscription.id)) {
       return { kind: 'ignored', userId, reason: 'active_different_provider_exists' };
     }
@@ -2403,6 +2443,7 @@ export const mirrorStripeSubscription = async (
       provider_subscription_id: subscription.id,
       source: mirrorSource,
       provider_event_id: mirrorEventId,
+      ...expected,
       allow_cutover_from_lemon: options?.allowCutoverFromLemon === true,
       subscription_upsert: {
         provider: 'stripe',
@@ -2462,7 +2503,10 @@ export const mirrorStripeSubscription = async (
       mapping_patch: mappingPatch,
     });
 
-    if (atomicResult.kind !== 'applied') {
+    if (atomicResult.kind === 'conflict') {
+      throw new Error(`Stripe mirror conflict: ${atomicResult.reason}`);
+    }
+    if (atomicResult.kind === 'ignored') {
       return { kind: 'ignored', userId, reason: atomicResult.reason };
     }
 
@@ -2474,7 +2518,6 @@ export const mirrorStripeSubscription = async (
   let premiumSubUpsert: Record<string, unknown> | null = null;
   let premiumProfileUpdate: Record<string, string | null> | null = null;
   if (premium) {
-    const existing = await fetchExistingSubscriptionForMirror(supabase, userId);
     const canCutoverFromLemon =
       options?.allowCutoverFromLemon === true &&
       migrationMapping !== null &&
@@ -2593,6 +2636,7 @@ export const mirrorStripeSubscription = async (
     provider_subscription_id: subscription.id,
     source: mirrorSource,
     provider_event_id: mirrorEventId,
+    ...expected,
     allow_cutover_from_lemon: options?.allowCutoverFromLemon === true,
     subscription_upsert: premiumSubUpsert,
     profile_update: premiumProfileUpdate,
@@ -2601,7 +2645,10 @@ export const mirrorStripeSubscription = async (
     mapping_patch: mappingPatch,
   });
 
-  if (atomicResult.kind !== 'applied') {
+  if (atomicResult.kind === 'conflict') {
+    throw new Error(`Stripe mirror conflict: ${atomicResult.reason}`);
+  }
+  if (atomicResult.kind === 'ignored') {
     return { kind: 'ignored', userId, reason: atomicResult.reason };
   }
 

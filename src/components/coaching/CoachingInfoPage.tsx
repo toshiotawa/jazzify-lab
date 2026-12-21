@@ -62,7 +62,6 @@ const CoachingInfoPage: React.FC = () => {
   const [redirectChecked, setRedirectChecked] = useState(false);
   const [campaigns, setCampaigns] = useState<ActiveBillingCampaign[]>([]);
   const [upgradePreview, setUpgradePreview] = useState<StripeUpgradePreview | null>(null);
-  const [upgradeIdempotencyKey, setUpgradeIdempotencyKey] = useState<string | null>(null);
   const [upgradeSyncPending, setUpgradeSyncPending] = useState(false);
 
   const isEnglishCopy = shouldUseEnglishCopy({
@@ -274,7 +273,6 @@ const CoachingInfoPage: React.FC = () => {
         return;
       }
       setUpgradePreview(result.preview);
-      setUpgradeIdempotencyKey(`upgrade_coaching_${result.preview.prorationDate}`);
     } finally {
       setCheckoutBusy(false);
     }
@@ -291,12 +289,10 @@ const CoachingInfoPage: React.FC = () => {
     try {
       const result = await changeStripePlan('coaching_monthly', {
         prorationDate: upgradePreview.prorationDate,
-        idempotencyKey: upgradeIdempotencyKey ?? undefined,
       });
       if (!result.ok) {
         if (result.errorCode === 'preview_expired') {
           setUpgradePreview(null);
-          setUpgradeIdempotencyKey(null);
         }
         setCheckoutError(
           result.errorCode === 'payment_failed'
@@ -679,10 +675,7 @@ const CoachingInfoPage: React.FC = () => {
                   <button
                     type="button"
                     className="btn btn-outline"
-                    onClick={() => {
-                      setUpgradePreview(null);
-                      setUpgradeIdempotencyKey(null);
-                    }}
+                    onClick={() => setUpgradePreview(null)}
                   >
                     {isEnglishCopy ? 'Cancel' : 'キャンセル'}
                   </button>

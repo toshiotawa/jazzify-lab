@@ -8,7 +8,6 @@ import {
   mirrorStripeSubscription,
   premiumCheckoutKindFromLookupKey,
   resolveExpectedStripeLivemode,
-  retrieveExpandedStripeSubscription,
   rollbackStripeCheckoutRegionMismatch,
   subscriptionIdFromCheckoutSession,
   type CheckoutRegionBlockCode,
@@ -165,8 +164,13 @@ export const updateRecordedStripeEvent = async (
   if (error) throw new Error(`Failed to update Stripe event: ${error.message}`);
 };
 
-const subscriptionIdFromInvoice = (invoice: Stripe.Invoice): string | null => {
-  const subscription = invoice.subscription;
+type InvoiceSubscription = string | { id: string } | null;
+
+export const subscriptionIdFromInvoice = (invoice: {
+  subscription?: InvoiceSubscription;
+  parent?: { subscription_details?: { subscription?: InvoiceSubscription } | null } | null;
+}): string | null => {
+  const subscription = invoice.parent?.subscription_details?.subscription ?? invoice.subscription;
   if (typeof subscription === 'string') return subscription;
   return subscription?.id ?? null;
 };
@@ -343,11 +347,11 @@ const checkUnmirroredSubscriptionRegionReject = async (
 
 const mirrorSubscriptionById = async (
   stripe: Stripe,
+  providerEventId: string,
   subscriptionId: string | null,
 ): Promise<Awaited<ReturnType<typeof mirrorStripeSubscription>> | null> => {
   if (!subscriptionId) return null;
-  const subscription = await retrieveExpandedStripeSubscription(stripe, subscriptionId);
-  return mirrorStripeSubscription(getSupabaseServiceClient(), subscription, { stripe });
+  return mirrorStripeSubscription(getSupabaseServiceClient(), subscriptionId, { stripe, providerEventId });
 };
 
 export const handler = async (event: NetlifyEvent) => {
@@ -420,7 +424,7 @@ export const handler = async (event: NetlifyEvent) => {
           const regionCheck = await shouldMirrorCompletedCheckoutSession(stripe, session);
           if (regionCheck.allowed) {
             await markCheckoutIntent(session, 'completed');
-            result = await mirrorSubscriptionById(stripe, subscriptionIdFromCheckoutSession(session));
+            result = await mirrorSubscriptionById(stripe, stripeEvent.id, subscriptionIdFromCheckoutSession(session));
           } else {
             extraEventPayload = {
               reason: 'region_rejected_and_rolled_back',
@@ -450,12 +454,12 @@ export const handler = async (event: NetlifyEvent) => {
             return { statusCode: 200, headers, body: JSON.stringify({ received: true, ignored: true }) };
           }
         }
-        result = await mirrorSubscriptionById(stripe, subscription.id);
+        result = await mirrorSubscriptionById(stripe, stripeEvent.id, subscription.id);
         break;
       }
       case 'customer.subscription.deleted': {
         const subscription = stripeEvent.data.object as Stripe.Subscription;
-        result = await mirrorSubscriptionById(stripe, subscription.id);
+        result = await mirrorSubscriptionById(stripe, stripeEvent.id, subscription.id);
         break;
       }
       case 'invoice.paid':
@@ -477,7 +481,7 @@ export const handler = async (event: NetlifyEvent) => {
             return { statusCode: 200, headers, body: JSON.stringify({ received: true, ignored: true }) };
           }
         }
-        result = await mirrorSubscriptionById(stripe, invoiceSubId);
+        result = await mirrorSubscriptionById(stripe, stripeEvent.id, invoiceSubId);
         break;
       }
       case 'subscription_schedule.updated':
@@ -485,7 +489,7 @@ export const handler = async (event: NetlifyEvent) => {
       case 'subscription_schedule.canceled':
       case 'subscription_schedule.completed': {
         const schedule = stripeEvent.data.object as Stripe.SubscriptionSchedule;
-        result = await mirrorSubscriptionById(stripe, subscriptionIdFromSchedule(schedule));
+        result = await mirrorSubscriptionById(stripe, stripeEvent.id, subscriptionIdFromSchedule(schedule));
         break;
       }
       default:

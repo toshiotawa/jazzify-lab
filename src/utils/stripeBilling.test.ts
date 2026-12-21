@@ -2267,7 +2267,9 @@ describe('single coaching plan and Lemon Squeezy migration fallback', () => {
   it('mirrors single coaching plan to both subscriptions and coaching_subscriptions, and handles scheduled downgrade + expiry', async () => {
     const writes: Array<{ table: string; op: string; payload: Record<string, unknown> }> = [];
     let staleCoachingRow: { id: number; entitlement_state: string } | null = null;
+    let existingSubscription: Record<string, unknown> | null = null;
     let mappingRow: Record<string, unknown> | null = null;
+    let mappingError: { message: string } | null = { message: 'database timeout' };
 
     const supabase = {
       rpc: async (fn: string, args: { p_payload: Record<string, unknown> }) => {
@@ -2298,7 +2300,7 @@ describe('single coaching plan and Lemon Squeezy migration fallback', () => {
           return {
             select: () => ({
               eq: () => ({
-                maybeSingle: async () => ({ data: mappingRow, error: null }),
+                maybeSingle: async () => ({ data: mappingRow, error: mappingError }),
               }),
             }),
           };
@@ -2307,7 +2309,7 @@ describe('single coaching plan and Lemon Squeezy migration fallback', () => {
           return {
             select: () => ({
               eq: () => ({
-                maybeSingle: async () => ({ data: null, error: null }),
+                maybeSingle: async () => ({ data: existingSubscription, error: null }),
               }),
             }),
             upsert: async (payload: Record<string, unknown>) => {
@@ -2416,6 +2418,11 @@ describe('single coaching plan and Lemon Squeezy migration fallback', () => {
       },
     } as unknown as Stripe.Subscription;
 
+    await expect(mirrorStripeSubscription(supabase, { ...sub, trial_start: 900, trial_end: 1000 }))
+      .rejects.toThrow('Stripe migration mapping lookup failed: database timeout');
+    expect(writes).toHaveLength(0);
+
+    mappingError = null;
     const result = await mirrorStripeSubscription(supabase, sub);
     expect(result).toEqual({ kind: 'coaching_plan', userId: 'user-cp-1' });
 
@@ -2527,6 +2534,40 @@ describe('single coaching plan and Lemon Squeezy migration fallback', () => {
     expect(lsSubUpsert?.payload.billing_currency).toBe('USD');
     expect(lsSubUpsert?.payload.provider_price_lookup_key).toBeNull();
     expect(lsProfUpdate?.payload.rank).toBe('premium');
+
+    const paidThrough = '2026-12-26T00:00:00Z';
+    const end = Date.parse(paidThrough) / 1000;
+    mappingRow.legacy_paid_through_at = paidThrough;
+    const bridge = { ...lsMigratedSub, trial_start: end - 604800, trial_end: end };
+    const statuses: Stripe.Subscription.Status[] = ['trialing', 'active', 'past_due', 'canceled'];
+    for (const status of statuses) {
+      writes.length = 0;
+      await mirrorStripeSubscription(supabase, { ...bridge, status });
+      expect(writes.find(w => w.table === 'subscriptions')?.payload).toMatchObject({
+        trial_used: false, trial_used_at: null,
+      });
+      const profile = writes.find(w => w.table === 'profiles')?.payload;
+      expect(profile).toBeDefined();
+      expect(profile).not.toHaveProperty('stripe_trial_start');
+      expect(profile).not.toHaveProperty('stripe_trial_end');
+    }
+
+    const history = { trial_used: true, trial_used_at: '2025-01-01T00:00:00.000Z' };
+    existingSubscription = { ...history, provider: 'stripe', provider_subscription_id: bridge.id };
+    writes.length = 0;
+    await mirrorStripeSubscription(supabase, bridge);
+    expect(writes.find(w => w.table === 'subscriptions')?.payload).toMatchObject(history);
+
+    existingSubscription = null;
+    writes.length = 0;
+    await mirrorStripeSubscription(supabase, { ...bridge, trial_start: end, trial_end: end + 86400 });
+    expect(writes.find(w => w.table === 'subscriptions')?.payload).toMatchObject({
+      trial_used: true, trial_used_at: '2026-12-26T00:00:00.000Z',
+    });
+    expect(writes.find(w => w.table === 'profiles')?.payload).toMatchObject({
+      stripe_trial_start: '2026-12-26T00:00:00.000Z',
+      stripe_trial_end: '2026-12-27T00:00:00.000Z',
+    });
   });
 });
 

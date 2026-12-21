@@ -1,5 +1,10 @@
+import { createHash } from 'node:crypto';
 import type { Handler } from '@netlify/functions';
 import Stripe from 'stripe';
+import {
+  fetchMigrationMappingByStripeSubId,
+  verifyStripeSubscriptionAgainstMapping,
+} from './lib/billingMigration';
 import {
   STRIPE_SUBSCRIPTION_EXPAND,
   assertUsdPriceEligibleForManagedPayments,
@@ -11,6 +16,7 @@ import {
   getStripeClient,
   getUserStripeSubscription,
   mirrorStripeSubscription,
+  resolveExpectedStripeLivemode,
   resolvePreservedScheduleDiscounts,
   resolveStripePriceByLookupKey,
   retrieveExpandedStripeSubscription,
@@ -24,7 +30,6 @@ type ChangePlanBody = {
   action?: unknown;
   target?: unknown;
   proration_date?: unknown;
-  idempotency_key?: unknown;
 };
 
 export type StripeChangePlanTarget = 'monthly' | 'yearly' | 'coaching_monthly';
@@ -35,10 +40,9 @@ const parseRequestBody = (
   action: 'preview' | 'confirm';
   target: StripeChangePlanTarget | null;
   prorationDate: number | null;
-  idempotencyKey: string | null;
 } => {
   if (!body) {
-    return { action: 'confirm', target: null, prorationDate: null, idempotencyKey: null };
+    return { action: 'confirm', target: null, prorationDate: null };
   }
   try {
     const parsed = JSON.parse(body) as ChangePlanBody;
@@ -53,13 +57,9 @@ const parseRequestBody = (
       typeof parsed.proration_date === 'number' && Number.isInteger(parsed.proration_date) && parsed.proration_date > 0
         ? parsed.proration_date
         : null;
-    const idempotencyKey =
-      typeof parsed.idempotency_key === 'string' && parsed.idempotency_key.trim().length > 0
-        ? parsed.idempotency_key.trim().slice(0, 128)
-        : null;
-    return { action, target, prorationDate, idempotencyKey };
+    return { action, target, prorationDate };
   } catch {
-    return { action: 'confirm', target: null, prorationDate: null, idempotencyKey: null };
+    return { action: 'confirm', target: null, prorationDate: null };
   }
 };
 
@@ -153,7 +153,7 @@ export const handler: Handler = async (event) => {
   }
 
   try {
-    const { action, target, prorationDate, idempotencyKey } = parseRequestBody(event.body);
+    const { action, target, prorationDate } = parseRequestBody(event.body);
     if (!target) {
       return {
         statusCode: 400,
@@ -213,11 +213,38 @@ export const handler: Handler = async (event) => {
         }),
       };
     }
+    let verifiedProductIds: readonly string[] | undefined;
+    if (current.items.data.some(item => !item.price.lookup_key)) {
+      const mapping = await fetchMigrationMappingByStripeSubId(supabase, row.provider_subscription_id);
+      if (
+        mapping?.verification_status !== 'cutover_completed' ||
+        mapping.user_id !== userId ||
+        mapping.verified_product_ids.length === 0 ||
+        current.items.data.length !== 1 ||
+        !verifyStripeSubscriptionAgainstMapping(current, mapping, resolveExpectedStripeLivemode()).ok
+      ) {
+        return {
+          statusCode: 409,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({ error: 'Unable to verify the migrated Stripe subscription' }),
+        };
+      }
+      verifiedProductIds = mapping.verified_product_ids;
+    }
     const {
       premium: premiumItem,
       coaching: bundledCoachingItem,
       coachingPlan: coachingPlanItem,
-    } = extractSubscriptionItemsByKind(current);
+    } = extractSubscriptionItemsByKind(current, { verifiedProductIds });
+    if (verifiedProductIds && (
+      !premiumItem || premiumItem.planCode !== row.plan_code || premiumItem.currency !== row.billing_currency
+    )) {
+      return {
+        statusCode: 409,
+        headers: billingCorsHeaders,
+        body: JSON.stringify({ error: 'Migrated Stripe plan or currency mismatch' }),
+      };
+    }
     if (bundledCoachingItem) {
       return {
         statusCode: 409,
@@ -292,15 +319,20 @@ export const handler: Handler = async (event) => {
             body: JSON.stringify({ error: 'Stripe customer not found' }),
           };
         }
-        const preview = await stripe.invoices.createPreview({
+        const preview = await stripe.invoices.retrieveUpcoming({
           customer: customerId,
           subscription: current.id,
-          subscription_details: {
-            items: [{ id: premiumItem.itemId, price: coachingPrice.id }],
-            proration_behavior: 'always_invoice',
-            proration_date: previewProrationDate,
-          },
+          subscription_items: [{ id: premiumItem.itemId, price: coachingPrice.id }],
+          subscription_proration_behavior: 'always_invoice',
+          subscription_proration_date: previewProrationDate,
         });
+        if (!Number.isSafeInteger(preview.amount_due)) {
+          return {
+            statusCode: 502,
+            headers: billingCorsHeaders,
+            body: JSON.stringify({ error: 'Upgrade preview amount unavailable' }),
+          };
+        }
         const nextRecurringMinor =
           typeof coachingPrice.unit_amount === 'number' ? coachingPrice.unit_amount : null;
         return {
@@ -310,7 +342,7 @@ export const handler: Handler = async (event) => {
             ok: true,
             preview: true,
             currency: billingCurrency,
-            amount_due_minor: typeof preview.amount_due === 'number' ? preview.amount_due : null,
+            amount_due_minor: preview.amount_due,
             proration_date: previewProrationDate,
             expires_at: new Date((previewProrationDate + PREVIEW_TTL_SECONDS) * 1000).toISOString(),
             next_billing_date: new Date(current.current_period_end * 1000).toISOString(),
@@ -320,7 +352,11 @@ export const handler: Handler = async (event) => {
       }
 
       const nowSec = Math.floor(Date.now() / 1000);
-      if (prorationDate !== null && nowSec - prorationDate > PREVIEW_TTL_SECONDS) {
+      if (
+        prorationDate === null ||
+        prorationDate > nowSec ||
+        nowSec - prorationDate >= PREVIEW_TTL_SECONDS
+      ) {
         return {
           statusCode: 409,
           headers: billingCorsHeaders,
@@ -335,22 +371,18 @@ export const handler: Handler = async (event) => {
         items: [{ id: premiumItem.itemId, price: coachingPrice.id }],
         proration_behavior: 'always_invoice',
         payment_behavior: 'error_if_incomplete',
-        ...(prorationDate !== null ? { proration_date: prorationDate } : {}),
+        proration_date: prorationDate,
         expand: [...STRIPE_SUBSCRIPTION_EXPAND],
       };
-      const effectiveIdempotencyKey =
-        idempotencyKey ??
-        (prorationDate !== null
-          ? `upgrade_coaching:${userId}:${current.id}:${prorationDate}`
-          : undefined);
+      const scope = createHash('sha256')
+        .update(JSON.stringify([userId, current.id, prorationDate]))
+        .digest('hex');
 
       let updated: Stripe.Subscription;
       try {
-        updated = effectiveIdempotencyKey
-          ? await stripe.subscriptions.update(current.id, updateParams, {
-              idempotencyKey: effectiveIdempotencyKey,
-            })
-          : await stripe.subscriptions.update(current.id, updateParams);
+        updated = await stripe.subscriptions.update(current.id, updateParams, {
+          idempotencyKey: `upgrade_coaching:${scope}`,
+        });
       } catch (upgradeError) {
         if (isStripePaymentFailureError(upgradeError)) {
           return {

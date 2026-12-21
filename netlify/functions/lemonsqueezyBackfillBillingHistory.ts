@@ -16,6 +16,11 @@ import {
   upsertBillingHistorySubscription,
   upsertBillingInvoice,
 } from './lib/lemonBillingPersistence';
+import {
+  buildBillingInvoiceRow,
+  mergeInvoiceAttrs,
+  resolveInvoiceUserId,
+} from './lib/lemonInvoiceMirror';
 import { buildCombinedLemonVariantIdLists } from './lib/lemonPlanCatalog';
 import {
   planCodeForLemonVariant,

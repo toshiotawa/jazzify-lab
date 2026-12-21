@@ -1,3 +1,4 @@
+import type { Handler } from '@netlify/functions';
 import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 
@@ -58,12 +59,11 @@ async function patchLemonCustomerEmail(customerId: string, newEmail: string): Pr
   });
 
   if (!res.ok) {
-    const body = await res.text();
-    throw new Error(`Lemon Squeezy PATCH customer failed (${res.status}): ${body}`);
+    throw new Error(`Lemon Squeezy PATCH customer failed (${res.status})`);
   }
 }
 
-export const handler = async (event, _context) => {
+export const handler: Handler = async event => {
   const headers = {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
@@ -107,10 +107,10 @@ export const handler = async (event, _context) => {
     }
 
     // リクエストボディから新しいメールアドレスを取得
-    let body;
+    let body: unknown;
     try {
-      body = JSON.parse(event.body);
-    } catch (parseError) {
+      body = JSON.parse(event.body ?? '');
+    } catch {
       return {
         statusCode: 400,
         headers,
@@ -118,7 +118,7 @@ export const handler = async (event, _context) => {
       };
     }
 
-    const { email: newEmail } = body;
+    const newEmail = body && typeof body === 'object' && 'email' in body ? body.email : null;
 
     if (!newEmail || typeof newEmail !== 'string') {
       return {
@@ -173,16 +173,12 @@ export const handler = async (event, _context) => {
         await stripe.customers.update(profile.stripe_customer_id, {
           email: newEmail
         });
-        
-        console.log(`Updated Stripe customer ${profile.stripe_customer_id} email to ${newEmail}`);
-      } catch (stripeError) {
-        console.error('Error updating Stripe customer email:', stripeError);
+      } catch {
         return {
           statusCode: 500,
           headers,
           body: JSON.stringify({ 
             error: 'Failed to update customer email in billing system',
-            details: stripeError.message 
           }),
         };
       }
@@ -208,15 +204,12 @@ export const handler = async (event, _context) => {
         try {
           await patchLemonCustomerEmail(lemonCustomerId, newEmail);
           updatedLemon = true;
-          console.log(`Updated Lemon Squeezy customer ${lemonCustomerId} email to ${newEmail}`);
-        } catch (lemonError) {
-          console.error('Error updating Lemon Squeezy customer email:', lemonError);
+        } catch {
           return {
             statusCode: 500,
             headers,
             body: JSON.stringify({
               error: 'Failed to update customer email in Lemon Squeezy',
-              details: lemonError instanceof Error ? lemonError.message : String(lemonError),
             }),
           };
         }
@@ -235,13 +228,11 @@ export const handler = async (event, _context) => {
       .eq('id', user.id);
 
     if (updateError) {
-      console.error('Error updating profile email:', updateError);
       return {
         statusCode: 500,
         headers,
         body: JSON.stringify({ 
           error: 'Failed to update profile email',
-          details: updateError.message 
         }),
       };
     }
@@ -257,14 +248,12 @@ export const handler = async (event, _context) => {
       }),
     };
 
-  } catch (error) {
-    console.error('Error in updateCustomerEmail:', error);
+  } catch {
     return {
       statusCode: 500,
       headers,
       body: JSON.stringify({ 
         error: 'Internal server error',
-        details: error.message 
       }),
     };
   }

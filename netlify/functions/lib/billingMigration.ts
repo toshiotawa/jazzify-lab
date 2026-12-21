@@ -109,7 +109,8 @@ export async function fetchMigrationMappingByStripeSubId(
     .select(MAPPING_COLUMNS)
     .eq('stripe_subscription_id', stripeSubscriptionId)
     .maybeSingle();
-  if (error || !data) return null;
+  if (error) throw new Error(`Stripe migration mapping lookup failed: ${error.message}`);
+  if (!data) return null;
   return toMappingRow(data as Record<string, unknown>);
 }
 
@@ -152,22 +153,27 @@ export function shouldBlockLegacyLemonAction(
   return mapping !== null;
 }
 
-/**
- * True when a Stripe subscription is in its migration-bridge trialing period
- * (covering an already-paid Lemon term). We MUST NOT mark trial_used or
- * overwrite profiles.stripe_trial_start for these subscriptions.
- */
-export function isMigrationBridgeTrialing(
-  subscription: Pick<Stripe.Subscription, 'id' | 'status' | 'livemode'>,
+/** Stripe retains trial timestamps after a paid Lemon bridge ends. */
+export function isMigrationBridgeTrial(
+  subscription: Pick<Stripe.Subscription, 'id' | 'status' | 'livemode' | 'trial_start' | 'trial_end'>,
   mapping: Pick<
     BillingMigrationMappingRow,
-    'stripe_subscription_id' | 'livemode' | 'verification_status'
+    'stripe_subscription_id' | 'livemode' | 'legacy_paid_through_at' | 'cutover_at'
   > | null,
 ): boolean {
-  if (!mapping) return false;
-  if (mapping.stripe_subscription_id !== subscription.id) return false;
-  if (mapping.livemode !== subscription.livemode) return false;
-  return subscription.status === 'trialing';
+  if (!mapping || mapping.stripe_subscription_id !== subscription.id ||
+      mapping.livemode !== subscription.livemode) return false;
+  const { trial_start: start, trial_end: end } = subscription;
+  if (start == null && end == null) return subscription.status === 'trialing';
+
+  // A subsequent trial on this same subscription can be a real free trial.
+  const paidThrough = Math.floor(Date.parse(mapping.legacy_paid_through_at ?? '') / 1000);
+  if (Number.isFinite(paidThrough)) {
+    return start != null ? start < paidThrough : end != null && end <= paidThrough;
+  }
+  // Older mappings may lack a paid-through date. Exclude clearly later starts.
+  const cutover = Math.floor(Date.parse(mapping.cutover_at ?? '') / 1000);
+  return start == null || !Number.isFinite(cutover) || start <= cutover;
 }
 
 export interface MigrationStripeVerificationResult {
@@ -316,7 +322,7 @@ export async function insertMigrationAuditLog(
     result: 'applied' | 'ignored' | 'conflict' | 'failed' | 'alert';
   },
 ): Promise<void> {
-  await supabase.from('billing_migration_audit_logs').insert({
+  const { error } = await supabase.from('billing_migration_audit_logs').insert({
     mapping_id: entry.mappingId ?? null,
     user_id: entry.userId ?? null,
     action: entry.action,
@@ -327,6 +333,7 @@ export async function insertMigrationAuditLog(
     after_state: entry.afterState ?? null,
     result: entry.result,
   });
+  if (error) throw new Error('Failed to persist migration audit log');
 }
 
 export async function applySubscriptionMirrorAtomic(

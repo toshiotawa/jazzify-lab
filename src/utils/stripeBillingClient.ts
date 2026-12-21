@@ -31,7 +31,7 @@ export async function fetchStripeBillingLink(
 
 export interface StripeUpgradePreview {
   currency: 'JPY' | 'USD';
-  amountDueMinor: number | null;
+  amountDueMinor: number;
   prorationDate: number;
   expiresAt: string;
   nextBillingDate: string | null;
@@ -58,14 +58,20 @@ export async function previewStripeCoachingUpgrade(): Promise<{
     next_billing_amount_minor?: unknown;
     error?: string;
   } | null;
-  if (!response.ok || data?.ok !== true || typeof data.proration_date !== 'number') {
+  if (
+    !response.ok ||
+    data?.ok !== true ||
+    typeof data.proration_date !== 'number' ||
+    typeof data.amount_due_minor !== 'number' ||
+    !Number.isSafeInteger(data.amount_due_minor)
+  ) {
     return { ok: false, error: data?.error ?? 'Failed to estimate upgrade cost' };
   }
   return {
     ok: true,
     preview: {
       currency: data.currency === 'USD' ? 'USD' : 'JPY',
-      amountDueMinor: typeof data.amount_due_minor === 'number' ? data.amount_due_minor : null,
+      amountDueMinor: data.amount_due_minor,
       prorationDate: data.proration_date,
       expiresAt: typeof data.expires_at === 'string' ? data.expires_at : '',
       nextBillingDate: typeof data.next_billing_date === 'string' ? data.next_billing_date : null,
@@ -77,7 +83,7 @@ export async function previewStripeCoachingUpgrade(): Promise<{
 
 export async function changeStripePlan(
   target: 'monthly' | 'yearly' | 'coaching_monthly',
-  options?: { prorationDate?: number; idempotencyKey?: string },
+  options?: { prorationDate?: number },
 ): Promise<{ ok: boolean; pendingSync?: boolean; error?: string; errorCode?: string }> {
   const response = await fetch('/.netlify/functions/stripeChangePlan', {
     method: 'POST',
@@ -85,7 +91,6 @@ export async function changeStripePlan(
     body: JSON.stringify({
       target,
       ...(options?.prorationDate !== undefined ? { proration_date: options.prorationDate } : {}),
-      ...(options?.idempotencyKey ? { idempotency_key: options.idempotencyKey } : {}),
     }),
   });
   if (response.ok) {
