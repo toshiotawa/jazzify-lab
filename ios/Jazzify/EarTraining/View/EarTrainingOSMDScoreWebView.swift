@@ -87,7 +87,7 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
         }
         let observer = PrewarmNavigationObserver()
         webView.navigationDelegate = observer
-        webView.loadHTMLString(html(for: scrollLayout), baseURL: Bundle.main.bundleURL)
+        webView.loadHTMLString(embeddedScorePageHTML(for: scrollLayout), baseURL: Bundle.main.bundleURL)
         warmedWebViews[key] = PrewarmedScoreWebView(webView: webView, observer: observer, hostView: hostView)
         installMemoryWarningObserverIfNeeded()
     }
@@ -271,7 +271,7 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
         Self.applyScoreWebViewAppearance(webView)
         webView.navigationDelegate = context.coordinator
         context.coordinator.attach(webView: webView)
-        webView.loadHTMLString(Self.html(for: scrollLayout), baseURL: Bundle.main.bundleURL)
+        webView.loadHTMLString(Self.embeddedScorePageHTML(for: scrollLayout), baseURL: Bundle.main.bundleURL)
         return webView
     }
 
@@ -1081,6 +1081,10 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
                 notifyReadyWaitersIfNeeded()
             case "playheadState":
                 Log.osmd.debug("OSMD playheadState: \(detail, privacy: .public)")
+            case "layoutDiagnostics":
+#if DEBUG
+                Log.osmd.debug("OSMD layoutDiagnostics: \(detail, privacy: .public)")
+#endif
             case "error":
                 Log.osmd.error("OSMD score render error: \(detail, privacy: .public)")
                 slotRenderInFlight = false
@@ -1432,7 +1436,7 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
         }
     }
 
-    private static func html(for layout: EarTrainingOsmdScrollLayout) -> String {
+    internal static func embeddedScorePageHTML(for layout: EarTrainingOsmdScrollLayout) -> String {
         let fitWindowEnabled = layout.fitWindow != nil
         let fitWindowMinVisible = layout.fitWindow?.minVisibleMeasures
             ?? EarTrainingOsmdScoreScroll.windowMinVisibleMeasuresIOS
@@ -2501,6 +2505,167 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
             return scale;
           }
 
+          function invalidateFitScaleCache() {
+            fitScaleCache.bounds = null;
+            fitScaleCache.cssScale = 0;
+            fitScaleCache.viewportWidth = 0;
+            fitScaleCache.maxMeasureNumber = 0;
+            fitScaleCache.scale = 1;
+          }
+
+          function readViewportDimensions() {
+            return {
+              width: viewport.clientWidth || 0,
+              height: viewport.clientHeight || 0,
+            };
+          }
+
+          function computeCssScaleForMeasuredHeight(measuredHeight, zoomValue, viewportHeight) {
+            const safeHeight =
+              typeof measuredHeight === 'number' && Number.isFinite(measuredHeight)
+                ? measuredHeight
+                : 0;
+            const vh =
+              typeof viewportHeight === 'number' && Number.isFinite(viewportHeight)
+                ? viewportHeight
+                : 0;
+            if (safeHeight <= 0 || vh <= 0) {
+              return 1;
+            }
+            const aggressiveShrink =
+              typeof zoomValue === 'number' && Number.isFinite(zoomValue) && zoomValue <= 0.5;
+            const targetHeight = Math.max(48, vh * (aggressiveShrink ? 0.92 : 0.98));
+            if (safeHeight <= targetHeight) {
+              return 1;
+            }
+            return Math.max(0.28, targetHeight / safeHeight);
+          }
+
+          function postLayoutDiagnostics(reason, slot) {
+            if (!slot) {
+              return;
+            }
+            const dims = readViewportDimensions();
+            postOsmdMessage(
+              'layoutDiagnostics',
+              JSON.stringify({
+                reason: String(reason || ''),
+                semitone: slot.semitone,
+                viewportWidth: dims.width,
+                viewportHeight: dims.height,
+                layoutViewportWidth: slot.layoutViewportWidth,
+                layoutViewportHeight: slot.layoutViewportHeight,
+                measuredContentHeight: slot.measuredContentHeight,
+                zoom: slot.zoom,
+                cssScale: slot.cssScale,
+                effectiveScale:
+                  slot.semitone === resolveVisibleSemitone(activeSemitone)
+                    ? effectiveScale
+                    : slot.effectiveScale,
+                boundsCount: Object.keys(slot.measureBoundsByNumber || {}).length,
+              })
+            );
+          }
+
+          function slotLayoutMatchesViewport(slot) {
+            if (!slot) {
+              return false;
+            }
+            const dims = readViewportDimensions();
+            if (dims.width <= 0 || dims.height <= 0) {
+              return false;
+            }
+            if (!(slot.measuredContentHeight > 0)) {
+              return false;
+            }
+            return (
+              slot.layoutViewportWidth === dims.width && slot.layoutViewportHeight === dims.height
+            );
+          }
+
+          function refitSlotLayout(slot, reason) {
+            if (!slot || !slot.osmd) {
+              return false;
+            }
+            const dims = readViewportDimensions();
+            if (dims.width <= 0 || dims.height <= 0) {
+              return false;
+            }
+            const isBackground = slot.semitone !== activeSemitone;
+            if (!(slot.measuredContentHeight > 0)) {
+              if (!isBackground && scoreContent) {
+                scoreContent.style.transform = 'translate3d(0, 0, 0) scale(1)';
+              }
+              slot.measuredContentHeight = measureContentHeightForRoot(slot.root, isBackground);
+            }
+            const nextCssScale = computeCssScaleForMeasuredHeight(
+              slot.measuredContentHeight,
+              slot.zoom,
+              dims.height
+            );
+            const viewportChanged =
+              slot.layoutViewportWidth !== dims.width || slot.layoutViewportHeight !== dims.height;
+            const cssChanged = Math.abs(slot.cssScale - nextCssScale) > 0.0001;
+            if (!viewportChanged && !cssChanged && slot.measureBoundsByNumber[1]) {
+              return true;
+            }
+            slot.cssScale = nextCssScale;
+            slot.layoutViewportWidth = dims.width;
+            slot.layoutViewportHeight = dims.height;
+            measureLayoutFromOsmdForSlot(slot);
+            slot.root.style.width = slot.scoreWidth + 'px';
+            const visibleSemitone = resolveVisibleSemitone(activeSemitone);
+            if (slot.semitone === visibleSemitone) {
+              bindSlot(slot);
+              invalidateFitScaleCache();
+              refreshEffectiveScale();
+              slot.effectiveScale = effectiveScale;
+              persistGlobalsToActiveSlot();
+              applyIdleScoreLayout();
+              updateMeasureHighlight(false);
+            }
+            postLayoutDiagnostics(reason, slot);
+            return true;
+          }
+
+          let layoutResizePending = false;
+          let lastObservedViewportWidth = 0;
+          let lastObservedViewportHeight = 0;
+
+          function scheduleViewportLayoutReflow() {
+            if (layoutResizePending) {
+              return;
+            }
+            layoutResizePending = true;
+            requestAnimationFrame(function () {
+              layoutResizePending = false;
+              const dims = readViewportDimensions();
+              if (dims.width <= 0 || dims.height <= 0) {
+                return;
+              }
+              if (
+                dims.width === lastObservedViewportWidth
+                && dims.height === lastObservedViewportHeight
+              ) {
+                return;
+              }
+              lastObservedViewportWidth = dims.width;
+              lastObservedViewportHeight = dims.height;
+              const visibleSemitone = resolveVisibleSemitone(activeSemitone);
+              const slot = slotsBySemitone[visibleSemitone];
+              if (slot && slot.ready) {
+                refitSlotLayout(slot, 'resize');
+              }
+            });
+          }
+
+          if (typeof ResizeObserver !== 'undefined' && viewport) {
+            const viewportLayoutObserver = new ResizeObserver(function () {
+              scheduleViewportLayoutReflow();
+            });
+            viewportLayoutObserver.observe(viewport);
+          }
+
           function computeEffectiveScale() {
             if (FIT_WINDOW_ENABLED) {
               return computeWindowFitScale();
@@ -2686,6 +2851,10 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
               scoreWidth: 0,
               cssScale: 1,
               effectiveScale: 1,
+              measuredContentHeight: 0,
+              layoutViewportWidth: 0,
+              layoutViewportHeight: 0,
+              zoom: 1,
               currentScrollOffset: 0,
               manualScrollOffsetPx: 0,
               ready: false,
@@ -2759,6 +2928,8 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
             currentScrollOffset = 0;
             manualScrollOffsetPx = 0;
             activeSemitone = 0;
+            lastObservedViewportWidth = 0;
+            lastObservedViewportHeight = 0;
           }
 
           function setDrawMeasureNumbers(enabled) {
@@ -2791,7 +2962,9 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
               maxMeasureNumber = Math.max(1, Object.keys(measureBoundsByNumber).length);
             }
             applySlotVisibility();
-            applyIdleScoreLayout();
+            if (!refitSlotLayout(slot, 'activate')) {
+              applyIdleScoreLayout();
+            }
             updateMeasureHighlight(true);
             if (!battleGeneration) {
               if (visibleSemitone === semitone) pruneScoreSlotsExcept([visibleSemitone]);
@@ -2928,7 +3101,7 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
             return rect.height || surface.height || 0;
           }
 
-          function measureContentHeightForRoot(root) {
+          function measureContentHeightForRoot(root, preferUnscaledOnly) {
             const surface = root.querySelector('canvas, svg');
             if (!surface) return 0;
             if (surface.tagName && surface.tagName.toLowerCase() === 'svg') {
@@ -2940,6 +3113,9 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
               } catch (_e) {
                 /* fall through */
               }
+            }
+            if (preferUnscaledOnly) {
+              return 0;
             }
             return measureSurfaceHeightForRoot(root);
           }
@@ -2997,21 +3173,26 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
                 });
               });
 
-              const aggressiveShrink =
-                typeof zoomValue === 'number' && Number.isFinite(zoomValue) && zoomValue <= 0.5;
-              const targetHeight = Math.max(48, viewport.clientHeight * (aggressiveShrink ? 0.92 : 0.98));
-              const measured = measureContentHeightForRoot(slot.root);
-              if (measured > targetHeight && measured > 0) {
-                slot.cssScale = Math.max(0.28, targetHeight / measured);
-              } else {
-                slot.cssScale = 1;
-              }
               if (!isBackgroundSlot && scoreContent) {
                 scoreContent.style.transform = 'translate3d(0, 0, 0) scale(1)';
               }
               await new Promise(function (resolve) {
                 requestAnimationFrame(resolve);
               });
+
+              const measured = measureContentHeightForRoot(slot.root, isBackgroundSlot);
+              slot.measuredContentHeight = measured;
+              slot.zoom = z;
+              const dims = readViewportDimensions();
+              if (measured > 0 && dims.height > 0) {
+                slot.cssScale = computeCssScaleForMeasuredHeight(measured, z, dims.height);
+                slot.layoutViewportWidth = dims.width;
+                slot.layoutViewportHeight = dims.height;
+              } else {
+                slot.cssScale = 1;
+                slot.layoutViewportWidth = 0;
+                slot.layoutViewportHeight = 0;
+              }
 
               measureLayoutFromOsmdForSlot(slot);
               slot.root.style.width = slot.scoreWidth + 'px';
@@ -3020,7 +3201,20 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
                 || Object.keys(slotsBySemitone).length === 1;
               if (completedAsActive) {
                 bindSlot(slot);
-                applyIdleScoreLayout();
+                if (slotLayoutMatchesViewport(slot)) {
+                  invalidateFitScaleCache();
+                  refreshEffectiveScale();
+                  slot.effectiveScale = effectiveScale;
+                  applyIdleScoreLayout();
+                  postLayoutDiagnostics(
+                    isBackgroundSlot ? 'render-background' : 'render-active',
+                    slot
+                  );
+                } else {
+                  refitSlotLayout(slot, isBackgroundSlot ? 'render-background' : 'render-active');
+                }
+              } else {
+                postLayoutDiagnostics('render-background', slot);
               }
               renderSucceeded = true;
             } catch (err) {
@@ -3405,7 +3599,36 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
             setScrollLayout,
             setCountInDurationSec,
             setMaxMeasureNumber,
-            setManualScrollEnabled
+            setManualScrollEnabled,
+            debugReadLayout: function () {
+              const visibleSemitone = resolveVisibleSemitone(activeSemitone);
+              const slot = slotsBySemitone[visibleSemitone];
+              return JSON.stringify({
+                visibleSemitone: visibleSemitone,
+                cssScale: cssScale,
+                effectiveScale: effectiveScale,
+                viewportWidth: viewport.clientWidth || 0,
+                viewportHeight: viewport.clientHeight || 0,
+                slot: slot
+                  ? {
+                      semitone: slot.semitone,
+                      measuredContentHeight: slot.measuredContentHeight,
+                      layoutViewportWidth: slot.layoutViewportWidth,
+                      layoutViewportHeight: slot.layoutViewportHeight,
+                      cssScale: slot.cssScale,
+                      ready: slot.ready,
+                    }
+                  : null,
+              });
+            },
+            refitVisibleSlotLayout: function (reason) {
+              const visibleSemitone = resolveVisibleSemitone(activeSemitone);
+              const slot = slotsBySemitone[visibleSemitone];
+              if (!slot || !slot.ready) {
+                return false;
+              }
+              return refitSlotLayout(slot, reason || 'manual');
+            },
           };
         })();
       </script>

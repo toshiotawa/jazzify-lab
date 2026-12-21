@@ -421,6 +421,48 @@ final class EarTrainingOsmdScoreScrollTests: XCTestCase {
         XCTAssertFalse(EarTrainingOsmdScoreScroll.shouldRenderSingleScore(input))
     }
 
+    func testVerticalCssScaleForMeasuredContent_matchesWebViewFormula() {
+        let aggressive = EarTrainingOsmdScoreScroll.verticalCssScaleForMeasuredContent(
+            measuredHeight: 200,
+            viewportHeight: 96,
+            aggressiveShrink: false
+        )
+        XCTAssertLessThan(aggressive, 1)
+        XCTAssertGreaterThanOrEqual(aggressive, 0.28)
+
+        let roomy = EarTrainingOsmdScoreScroll.verticalCssScaleForMeasuredContent(
+            measuredHeight: 200,
+            viewportHeight: 220,
+            aggressiveShrink: false
+        )
+        XCTAssertGreaterThan(roomy, aggressive)
+    }
+
+    func testShouldRefitSlotLayout_whenViewportChanges() {
+        XCTAssertTrue(
+            EarTrainingOsmdScoreScroll.shouldRefitSlotLayout(
+                measuredContentHeight: 180,
+                layoutViewportWidth: 360,
+                layoutViewportHeight: 96,
+                currentViewportWidth: 360,
+                currentViewportHeight: 220,
+                currentCssScale: 0.45,
+                nextCssScale: 0.45
+            )
+        )
+        XCTAssertFalse(
+            EarTrainingOsmdScoreScroll.shouldRefitSlotLayout(
+                measuredContentHeight: 180,
+                layoutViewportWidth: 360,
+                layoutViewportHeight: 220,
+                currentViewportWidth: 360,
+                currentViewportHeight: 220,
+                currentCssScale: 0.82,
+                nextCssScale: 0.82
+            )
+        )
+    }
+
     func testShouldResetPlayheadCacheForRenderRun() {
         XCTAssertTrue(
             EarTrainingOsmdScoreScroll.shouldResetPlayheadCacheForRenderRun(

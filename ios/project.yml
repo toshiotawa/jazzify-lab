@@ -18,8 +18,7 @@ packages:
     url: https://github.com/supabase/supabase-swift
     from: "2.0.0"
   onnxruntime:
-    url: https://github.com/microsoft/onnxruntime-swift-package-manager
-    from: "1.20.0"
+    path: Vendor/onnxruntime-swift-package-manager
 
 targets:
   Jazzify:

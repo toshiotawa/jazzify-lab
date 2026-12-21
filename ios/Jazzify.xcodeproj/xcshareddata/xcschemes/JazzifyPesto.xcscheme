@@ -29,7 +29,7 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "575475F1315A7BA8FA9C0253"
+               BlueprintIdentifier = "4AFD147BEA913B240011CEF8"
                BuildableName = "JazzifyPestoTests.xctest"
                BlueprintName = "JazzifyPestoTests"
                ReferencedContainer = "container:Jazzify.xcodeproj">
@@ -58,7 +58,7 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "575475F1315A7BA8FA9C0253"
+               BlueprintIdentifier = "4AFD147BEA913B240011CEF8"
                BuildableName = "JazzifyPestoTests.xctest"
                BlueprintName = "JazzifyPestoTests"
                ReferencedContainer = "container:Jazzify.xcodeproj">
@@ -107,8 +107,6 @@
             ReferencedContainer = "container:Jazzify.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
-      <CommandLineArguments>
-      </CommandLineArguments>
    </ProfileAction>
    <AnalyzeAction
       buildConfiguration = "Debug">

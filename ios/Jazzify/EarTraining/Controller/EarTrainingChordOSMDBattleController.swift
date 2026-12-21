@@ -575,7 +575,9 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             for key in self.windowIndices(at: index).dropFirst() {
                 let ready = await self.preloadAssets(at: key)
                 guard !Task.isCancelled, runId == self.phraseRunId else { return }
-                if ready, self.battleScores[key] == nil {
+                if ready,
+                   self.battleScores[key] == nil,
+                   self.phraseIndex == index {
                     self.publishScoreWindow(at: index)
                 }
             }
@@ -1566,6 +1568,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
                     self.resetPhraseRuntimeState()
                     self.updatePhraseMusicalEndSec(for: nextPhrase)
                     self.applyMusicXmlPrepared(cached, phrase: nextPhrase)
+                    self.publishScoreWindow(at: nextIndex)
                     self.targetMaxMeasure = preparedTargets.lazy.map(\.measureNumber).max() ?? 1
                     self.nextHammerTargetIndex = 0
                     self.nextApproachTargetIndex = 0

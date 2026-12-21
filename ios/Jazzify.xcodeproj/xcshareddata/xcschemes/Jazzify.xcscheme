@@ -43,7 +43,7 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "4CB6655AC0D5F3F354F2EC4A"
+               BlueprintIdentifier = "38F88AA10F64FC70799BC2CB"
                BuildableName = "JazzifyUITests.xctest"
                BlueprintName = "JazzifyUITests"
                ReferencedContainer = "container:Jazzify.xcodeproj">
@@ -79,10 +79,11 @@
             </BuildableReference>
          </TestableReference>
          <TestableReference
-            skipped = "NO">
+            skipped = "NO"
+            parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "4CB6655AC0D5F3F354F2EC4A"
+               BlueprintIdentifier = "38F88AA10F64FC70799BC2CB"
                BuildableName = "JazzifyUITests.xctest"
                BlueprintName = "JazzifyUITests"
                ReferencedContainer = "container:Jazzify.xcodeproj">

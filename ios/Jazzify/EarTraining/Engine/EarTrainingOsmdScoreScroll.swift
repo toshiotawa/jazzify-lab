@@ -51,6 +51,37 @@ enum EarTrainingOsmdScoreScroll {
     static let windowDenseFallbackScale: CGFloat = 0.5
     static let windowDenseFallbackMeasures = 2
 
+    /// iOS WebView 埋め込み JS の `computeCssScaleForMeasuredHeight` と同じ縦フィット。
+    static func verticalCssScaleForMeasuredContent(
+        measuredHeight: CGFloat,
+        viewportHeight: CGFloat,
+        aggressiveShrink: Bool
+    ) -> CGFloat {
+        guard measuredHeight > 0, viewportHeight > 0 else { return 1 }
+        let targetHeight = max(48, viewportHeight * (aggressiveShrink ? 0.92 : 0.98))
+        guard measuredHeight > targetHeight else { return 1 }
+        return max(0.28, targetHeight / measuredHeight)
+    }
+
+    /// 保存済み layout viewport と現在 viewport、または cssScale 差から再調整要否を判定。
+    static func shouldRefitSlotLayout(
+        measuredContentHeight: CGFloat,
+        layoutViewportWidth: CGFloat,
+        layoutViewportHeight: CGFloat,
+        currentViewportWidth: CGFloat,
+        currentViewportHeight: CGFloat,
+        currentCssScale: CGFloat,
+        nextCssScale: CGFloat
+    ) -> Bool {
+        guard measuredContentHeight > 0, currentViewportWidth > 0, currentViewportHeight > 0 else {
+            return false
+        }
+        if layoutViewportWidth != currentViewportWidth || layoutViewportHeight != currentViewportHeight {
+            return true
+        }
+        return abs(currentCssScale - nextCssScale) > 0.000_1
+    }
+
     struct MeasureBounds: Equatable {
         let left: CGFloat
         let right: CGFloat
