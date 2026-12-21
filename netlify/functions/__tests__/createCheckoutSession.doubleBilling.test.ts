@@ -186,7 +186,7 @@ describe('createCheckoutSession double-billing guards', () => {
     expect(mockState.sessionsCreate).not.toHaveBeenCalled();
   });
 
-  it('rejects coaching add-on checkout with 403 for active Apple premium subscribers', async () => {
+  it('rejects legacy separate coaching add-on checkout with 400', async () => {
     mockState.profileResult = {
       data: {
         stripe_customer_id: 'cus_test_1',
@@ -213,9 +213,27 @@ describe('createCheckoutSession double-billing guards', () => {
     };
 
     const res = await handler(makeEvent({ product: 'coaching', plan: 'monthly' }), emptyContext);
-    expect(res?.statusCode).toBe(403);
+    expect(res?.statusCode).toBe(400);
     const parsed = JSON.parse(res?.body ?? '{}') as { error?: string };
-    expect(parsed.error).toBe('Coaching requires an active paid Premium subscription');
+    expect(parsed.error).toContain('Separate coaching add-on checkout is no longer available');
+    expect(mockState.customersCreate).not.toHaveBeenCalled();
+    expect(mockState.sessionsCreate).not.toHaveBeenCalled();
+  });
+
+  it("blocks 'coaching_plan' checkout with 409 when Apple subscription is in billing_retry / payment_issue_no_access", async () => {
+    mockState.subscriptionResult = {
+      data: {
+        provider: 'apple',
+        entitlement_state: 'payment_issue_no_access',
+        status: 'billing_retry',
+        trial_used: true,
+        pending_cancel_status: null,
+      },
+      error: null,
+    };
+
+    const res = await handler(makeEvent({ product: 'coaching_plan', plan: 'monthly' }), emptyContext);
+    expect(res?.statusCode).toBe(409);
     expect(mockState.customersCreate).not.toHaveBeenCalled();
     expect(mockState.sessionsCreate).not.toHaveBeenCalled();
   });

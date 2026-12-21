@@ -18,7 +18,7 @@ export { authenticateRequest, billingCorsHeaders, ensureEnv, getSupabaseServiceC
 
 export type StripeBillingProduct = 'premium' | 'coaching';
 
-export type StripeProductKind = StripeBillingProduct | 'bundle';
+export type StripeProductKind = StripeBillingProduct | 'bundle' | 'coaching_plan';
 
 export type StripeBillingProductParam = StripeBillingProduct | 'invalid';
 
@@ -78,7 +78,15 @@ export const STRIPE_PRICE_LOOKUP_KEYS = {
   premiumYearlyUsd: 'jazzify_premium_yearly_usd',
   coachingMonthlyJpy: 'jazzify_coaching_monthly_jpy',
   coachingMonthlyUsd: 'jazzify_coaching_monthly_usd',
+  coachingPlanMonthlyJpy: 'jazzify_coaching_plan_monthly_jpy',
+  coachingPlanMonthlyUsd: 'jazzify_coaching_plan_monthly_usd',
 } as const;
+
+export const isSingleCoachingPlanLookupKey = (
+  lookupKey: string | null | undefined,
+): boolean =>
+  lookupKey === STRIPE_PRICE_LOOKUP_KEYS.coachingPlanMonthlyJpy ||
+  lookupKey === STRIPE_PRICE_LOOKUP_KEYS.coachingPlanMonthlyUsd;
 
 const LOOKUP_KEY_TO_PRODUCT_KIND: Record<string, StripeBillingProduct> = {
   [STRIPE_PRICE_LOOKUP_KEYS.premiumMonthly]: 'premium',
@@ -87,6 +95,8 @@ const LOOKUP_KEY_TO_PRODUCT_KIND: Record<string, StripeBillingProduct> = {
   [STRIPE_PRICE_LOOKUP_KEYS.premiumYearlyUsd]: 'premium',
   [STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyJpy]: 'coaching',
   [STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyUsd]: 'coaching',
+  [STRIPE_PRICE_LOOKUP_KEYS.coachingPlanMonthlyJpy]: 'coaching',
+  [STRIPE_PRICE_LOOKUP_KEYS.coachingPlanMonthlyUsd]: 'coaching',
 };
 
 const LOOKUP_KEY_TO_PLAN_CODE: Record<string, string> = {
@@ -96,6 +106,8 @@ const LOOKUP_KEY_TO_PLAN_CODE: Record<string, string> = {
   [STRIPE_PRICE_LOOKUP_KEYS.premiumYearlyUsd]: 'core_yearly',
   [STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyJpy]: 'coaching_monthly',
   [STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyUsd]: 'coaching_monthly',
+  [STRIPE_PRICE_LOOKUP_KEYS.coachingPlanMonthlyJpy]: 'coaching_plan_monthly',
+  [STRIPE_PRICE_LOOKUP_KEYS.coachingPlanMonthlyUsd]: 'coaching_plan_monthly',
 };
 
 export type StripePremiumCheckoutKind = 'japan_jpy' | 'global_usd_managed_payments';
@@ -156,6 +168,7 @@ export interface StripeSubscriptionItemInfo {
 export interface ExtractedSubscriptionItems {
   premium: StripeSubscriptionItemInfo | null;
   coaching: StripeSubscriptionItemInfo | null;
+  coachingPlan: StripeSubscriptionItemInfo | null;
 }
 
 export interface MappedSubscriptionStatus {
@@ -164,7 +177,7 @@ export interface MappedSubscriptionStatus {
 }
 
 interface StripeMirrorResult {
-  kind: 'premium' | 'coaching' | 'bundle' | 'ignored';
+  kind: 'premium' | 'coaching' | 'bundle' | 'coaching_plan' | 'ignored';
   userId: string | null;
   reason?: string;
 }
@@ -227,6 +240,11 @@ export const stripeCoachingLookupKeyForCurrency = (currency: 'JPY' | 'USD'): str
     ? STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyUsd
     : STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyJpy;
 
+export const stripeCoachingPlanLookupKeyForCurrency = (currency: 'JPY' | 'USD'): string =>
+  currency === 'USD'
+    ? STRIPE_PRICE_LOOKUP_KEYS.coachingPlanMonthlyUsd
+    : STRIPE_PRICE_LOOKUP_KEYS.coachingPlanMonthlyJpy;
+
 export const stripePremiumLookupKeyForCurrency = (
   target: StripePlanTarget,
   currency: 'JPY' | 'USD',
@@ -246,6 +264,9 @@ export const stripeLookupKeyForPlan = (
   target: StripePlanTarget = 'monthly',
   billingCurrency: 'JPY' | 'USD' = 'JPY',
 ): string => {
+  if (productKind === 'coaching_plan' || productKind === 'bundle') {
+    return stripeCoachingPlanLookupKeyForCurrency(billingCurrency);
+  }
   if (productKind === 'coaching') {
     return stripeCoachingLookupKeyForCurrency(billingCurrency);
   }
@@ -281,7 +302,7 @@ export const resolveCampaignTargetPlan = (
   productKind: StripeProductKind,
   planTarget: StripePlanTarget = 'monthly',
 ): CampaignTargetPlan => {
-  if (productKind === 'bundle') return 'bundle_monthly';
+  if (productKind === 'bundle' || productKind === 'coaching_plan') return 'bundle_monthly';
   if (productKind === 'coaching') return 'coaching_monthly';
   return planTarget === 'yearly' ? 'premium_yearly' : 'premium_monthly';
 };
@@ -429,12 +450,16 @@ export interface BuildCheckoutSessionInput {
 export const buildStripeCheckoutSessionCreateParams = (
   input: BuildCheckoutSessionInput,
 ): ManagedPaymentsCheckoutSessionCreateParams => {
-  const subscriptionDescription =
-    input.productKind === 'bundle'
+  const isCoachingPlanCheckout =
+    input.productKind === 'bundle' || input.productKind === 'coaching_plan';
+
+  const subscriptionDescription = isCoachingPlanCheckout
+    ? input.secondaryPriceId
       ? 'Jazzify Premium + coaching bundle subscription'
-      : input.productKind === 'coaching'
-        ? 'Jazzify coaching add-on subscription'
-        : 'Jazzify Premium subscription';
+      : 'Jazzify Premium + Coaching subscription'
+    : input.productKind === 'coaching'
+      ? 'Jazzify coaching add-on subscription'
+      : 'Jazzify Premium subscription';
 
   const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = input.secondaryPriceId
     ? [
@@ -459,8 +484,8 @@ export const buildStripeCheckoutSessionCreateParams = (
     sharedMetadata.applied_coupon_id = input.appliedCouponId;
   }
 
-  // Only the first-time Premium + Coaching bundle receives the 7-day free trial.
-  const applyTrial = input.productKind === 'bundle' && !input.trialAlreadyUsed;
+  // Only the first-time Premium + Coaching signup from Free receives the 7-day free trial.
+  const applyTrial = isCoachingPlanCheckout && !input.trialAlreadyUsed;
 
   const sessionConfig: ManagedPaymentsCheckoutSessionCreateParams = {
     customer: input.customerId,
@@ -1236,17 +1261,45 @@ const getStringId = (value: string | { id: string } | null | undefined): string 
   return value?.id ?? null;
 };
 
+const isExpandedPremiumProduct = (
+  product: Stripe.Price['product'],
+): boolean =>
+  typeof product === 'object' &&
+  product !== null &&
+  !('deleted' in product && product.deleted) &&
+  product.metadata?.product_kind === 'premium';
+
 export const extractSubscriptionItemsByKind = (
-  subscription: Pick<Stripe.Subscription, 'items'>,
+  subscription: Pick<Stripe.Subscription, 'items'> & { metadata?: Stripe.Metadata | null },
 ): ExtractedSubscriptionItems => {
   let premium: StripeSubscriptionItemInfo | null = null;
   let coaching: StripeSubscriptionItemInfo | null = null;
+  let coachingPlan: StripeSubscriptionItemInfo | null = null;
+  const isLemonMigrationSub = subscription.metadata?.source === 'lemonsqueezy_migration';
 
   for (const item of subscription.items.data) {
     const price = item.price;
     if (!price) continue;
     const lookupKey = price.lookup_key ?? null;
-    const productKind = stripeProductKindForLookupKey(lookupKey);
+    const currency = normalizeCurrency(price.currency);
+    const interval = normalizeInterval(price.recurring?.interval);
+    let productKind = stripeProductKindForLookupKey(lookupKey);
+    let planCode = stripePlanCodeForLookupKey(lookupKey);
+
+    // Fallback for Lemon Squeezy Migration Hub auto-generated prices where lookup_key is null:
+    // require either metadata.source === 'lemonsqueezy_migration' or an expanded Premium product,
+    // plus a valid JPY/USD currency and month/year recurring interval.
+    if (
+      !productKind &&
+      !lookupKey &&
+      currency &&
+      interval &&
+      (isLemonMigrationSub || isExpandedPremiumProduct(price.product))
+    ) {
+      productKind = 'premium';
+      planCode = interval === 'year' ? 'core_yearly' : 'core_monthly';
+    }
+
     if (!productKind) continue;
     const info: StripeSubscriptionItemInfo = {
       itemId: item.id,
@@ -1254,19 +1307,21 @@ export const extractSubscriptionItemsByKind = (
       productId: getStringId(price.product),
       lookupKey,
       productKind,
-      planCode: stripePlanCodeForLookupKey(lookupKey),
-      currency: normalizeCurrency(price.currency),
-      interval: normalizeInterval(price.recurring?.interval),
+      planCode,
+      currency,
+      interval,
       quantity: item.quantity ?? 1,
     };
-    if (productKind === 'premium' && !premium) {
+    if (isSingleCoachingPlanLookupKey(lookupKey) && !coachingPlan) {
+      coachingPlan = info;
+    } else if (productKind === 'premium' && !premium) {
       premium = info;
     } else if (productKind === 'coaching' && !coaching) {
       coaching = info;
     }
   }
 
-  return { premium, coaching };
+  return { premium, coaching, coachingPlan };
 };
 
 export const resolveStripePriceByLookupKey = async (
@@ -2181,8 +2236,8 @@ export const mirrorStripeSubscription = async (
   subscription: Stripe.Subscription,
   options?: { stripe?: Stripe },
 ): Promise<StripeMirrorResult> => {
-  const { premium, coaching } = extractSubscriptionItemsByKind(subscription);
-  if (!premium && !coaching) {
+  const { premium, coaching, coachingPlan } = extractSubscriptionItemsByKind(subscription);
+  if (!premium && !coaching && !coachingPlan) {
     return { kind: 'ignored', userId: null, reason: 'unknown_price_lookup_key' };
   }
 
@@ -2197,6 +2252,125 @@ export const mirrorStripeSubscription = async (
     (subscription.status === 'active' || subscription.status === 'trialing')
       ? toIsoStringOrNull(subscription.current_period_end)
       : null;
+
+  if (coachingPlan) {
+    const existing = await fetchExistingSubscriptionForMirror(supabase, userId);
+    if (shouldSkipPremiumMirrorForExistingProvider(existing, subscription.id)) {
+      return { kind: 'ignored', userId, reason: 'active_different_provider_exists' };
+    }
+
+    const pendingPlan = await resolvePendingPlanForSubscription(
+      options?.stripe,
+      subscription,
+      coachingPlan.planCode,
+    );
+    const stripeTrialUsed = subscription.status === 'trialing' || subscription.trial_start != null;
+    const trialUsed = existing?.trial_used === true || stripeTrialUsed;
+    const trialUsedAt = existing?.trial_used_at ?? toIsoStringOrNull(subscription.trial_start);
+
+    const { error } = await supabase.from('subscriptions').upsert(
+      {
+        user_id: userId,
+        provider: 'stripe',
+        provider_customer_id: customerId,
+        provider_subscription_id: subscription.id,
+        provider_product_id: coachingPlan.productId,
+        provider_price_id: coachingPlan.priceId,
+        provider_price_lookup_key: coachingPlan.lookupKey,
+        plan_code: coachingPlan.planCode,
+        status: mapped.status,
+        entitlement_state: mapped.entitlementState,
+        trial_used: trialUsed,
+        trial_used_at: trialUsedAt,
+        current_period_starts_at: toIsoStringOrNull(subscription.current_period_start),
+        current_period_ends_at: toIsoStringOrNull(subscription.current_period_end),
+        pending_plan_code: pendingPlan.pendingPlanCode,
+        pending_plan_effective_at: pendingPlan.effectiveAt,
+        pending_provider_variant_id: pendingPlan.pendingPriceId,
+        pending_from_provider_variant_id: pendingPlan.pendingPlanCode ? coachingPlan.priceId : null,
+        pending_effective_at_snapshot: pendingPlan.effectiveAt,
+        pending_status: pendingPlan.pendingPlanCode ? 'scheduled' : null,
+        pending_locked_at: null,
+        pending_failed_reason: null,
+        pending_attempts: 0,
+        pending_cancel_effective_at: pendingCancelEffectiveAt,
+        pending_cancel_effective_at_snapshot: pendingCancelEffectiveAt,
+        pending_cancel_status: pendingCancelEffectiveAt ? 'scheduled' : null,
+        pending_cancel_locked_at: null,
+        pending_cancel_failed_reason: null,
+        pending_cancel_attempts: 0,
+        billing_currency: coachingPlan.currency,
+        billing_interval: coachingPlan.interval,
+        provider_status: subscription.status,
+        provider_updated_at: nowIso,
+      },
+      { onConflict: 'user_id' },
+    );
+    if (error) {
+      throw new Error('Failed to mirror Stripe coaching plan subscription: ' + error.message);
+    }
+
+    const profileUpdates: Record<string, string | null> = {
+      rank: isActiveEntitlementState(mapped.entitlementState) ? 'premium' : 'free',
+    };
+    if (customerId) profileUpdates.stripe_customer_id = customerId;
+    const trialStart = toIsoStringOrNull(subscription.trial_start);
+    const trialEnd = toIsoStringOrNull(subscription.trial_end);
+    if (trialStart) profileUpdates.stripe_trial_start = trialStart;
+    if (trialEnd) profileUpdates.stripe_trial_end = trialEnd;
+
+    const { error: profileError } = await supabase
+      .from('profiles')
+      .update(profileUpdates)
+      .eq('id', userId);
+    if (profileError) {
+      throw new Error('Failed to update profile membership: ' + profileError.message);
+    }
+
+    let coachingStatus = mapped.status;
+    let coachingEntitlementState = mapped.entitlementState;
+    let coachingPendingCancelEffectiveAt = pendingCancelEffectiveAt;
+
+    if (
+      !subscription.cancel_at_period_end &&
+      (subscription.status === 'active' || subscription.status === 'trialing') &&
+      pendingPlan.pendingPlanCode === 'core_monthly' &&
+      pendingPlan.effectiveAt
+    ) {
+      coachingStatus = subscription.status === 'trialing' ? 'trial' : 'canceled';
+      coachingEntitlementState = 'cancelled_but_active_until_end';
+      coachingPendingCancelEffectiveAt = pendingPlan.effectiveAt;
+    }
+
+    const { error: coachingError } = await supabase.from('coaching_subscriptions').upsert(
+      {
+        user_id: userId,
+        provider: 'stripe',
+        provider_customer_id: customerId,
+        provider_subscription_id: subscription.id,
+        provider_product_id: coachingPlan.productId,
+        provider_price_id: coachingPlan.priceId,
+        provider_price_lookup_key: coachingPlan.lookupKey,
+        status: coachingStatus,
+        entitlement_state: coachingEntitlementState,
+        billing_currency: coachingPlan.currency,
+        billing_interval: coachingPlan.interval,
+        current_period_starts_at: toIsoStringOrNull(subscription.current_period_start),
+        current_period_ends_at: toIsoStringOrNull(subscription.current_period_end),
+        pending_cancel_effective_at: coachingPendingCancelEffectiveAt,
+        pending_cancel_status: coachingPendingCancelEffectiveAt ? 'scheduled' : null,
+        livemode: subscription.livemode,
+        last_verified_at: nowIso,
+        provider_updated_at: nowIso,
+      },
+      { onConflict: 'provider,provider_subscription_id' },
+    );
+    if (coachingError) {
+      throw new Error('Failed to mirror coaching subscription: ' + coachingError.message);
+    }
+
+    return { kind: 'coaching_plan', userId };
+  }
 
   const isBundled = premium !== null && coaching !== null;
 

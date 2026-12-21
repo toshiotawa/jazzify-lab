@@ -65,13 +65,22 @@ export function deriveBillingCapabilities(
 function billingAmountUsdForPlanCode(planCode: string): number | null {
   if (planCode === 'core_monthly') return 24.99;
   if (planCode === 'core_yearly') return 199;
+  if (planCode === 'coaching_plan_monthly') return 59.99;
   return null;
 }
 
 function billingAmountJpyForPlanCode(planCode: string): number | null {
   if (planCode === 'core_monthly') return 3980;
   if (planCode === 'core_yearly') return 34800;
+  if (planCode === 'coaching_plan_monthly') return 9960;
   return null;
+}
+
+function isSingleCoachingPlanLookupKey(lookupKey: unknown): boolean {
+  return (
+    lookupKey === 'jazzify_coaching_plan_monthly_jpy' ||
+    lookupKey === 'jazzify_coaching_plan_monthly_usd'
+  );
 }
 
 function nextBillingAmountJpy(planCode: string, pendingPlanCode: string | null): number | null {
@@ -193,8 +202,18 @@ export function buildCoachingBillingStatus(
           : null,
     pending_cancel_effective_at:
       typeof row.pending_cancel_effective_at === 'string' ? row.pending_cancel_effective_at : null,
-    next_billing_amount_jpy: hideNextBilling || currency !== 'JPY' ? null : 5980,
-    next_billing_amount_usd: hideNextBilling || currency !== 'USD' ? null : 39,
+    next_billing_amount_jpy:
+      hideNextBilling || currency !== 'JPY'
+        ? null
+        : isSingleCoachingPlanLookupKey(row.provider_price_lookup_key)
+          ? 9960
+          : 5980,
+    next_billing_amount_usd:
+      hideNextBilling || currency !== 'USD'
+        ? null
+        : isSingleCoachingPlanLookupKey(row.provider_price_lookup_key)
+          ? 59.99
+          : 39,
     billing_currency: currency,
     is_bundled_with_premium: isBundledWithPremium,
     can_cancel: canCancel,
@@ -234,6 +253,7 @@ export function buildBillingResponse(
     entitlementState === 'cancelled_but_active_until_end';
 
   const hasBundledCoaching = coachingSubscription?.is_bundled_with_premium === true;
+  const isSingleCoachingPlan = planCode === 'coaching_plan_monthly';
 
   const baseNextBillingJpy =
     hideNextBilling || billingCurrency === 'USD'
@@ -244,13 +264,17 @@ export function buildBillingResponse(
       ? null
       : nextBillingAmountUsd(planCode, pendingPlanCode);
 
+  // For single-item coaching_plan_monthly, baseNextBilling already represents the full plan
+  // (or core_monthly when downgraded). Only add coaching amount for legacy 2-item bundles.
   const bundledCoachingJpy =
+    !isSingleCoachingPlan &&
     hasBundledCoaching &&
     coachingSubscription?.provider === 'stripe' &&
     coachingSubscription.next_billing_amount_jpy != null
       ? coachingSubscription.next_billing_amount_jpy
       : 0;
   const bundledCoachingUsd =
+    !isSingleCoachingPlan &&
     hasBundledCoaching &&
     coachingSubscription?.provider === 'stripe' &&
     coachingSubscription.next_billing_amount_usd != null
@@ -286,6 +310,9 @@ export function buildBillingResponse(
     coaching_subscription: coachingSubscription,
     can_start_coaching:
       coachingSubscription === null &&
+      provider === 'stripe' &&
+      planCode === 'core_monthly' &&
+      pendingPlanCode === null &&
       isPaidPremiumForCoaching(provider, status, entitlementState, pendingCancelScheduled),
   };
 }

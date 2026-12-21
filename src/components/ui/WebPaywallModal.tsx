@@ -13,8 +13,6 @@ import { useAuthStore } from '@/stores/authStore';
 import {
   BUNDLE_PRICING_JPY,
   BUNDLE_PRICING_USD,
-  COACHING_PRICING_JPY,
-  COACHING_PRICING_USD,
   PREMIUM_PRICING_JPY,
   PREMIUM_PRICING_USD,
   formatJpyAmount,
@@ -78,11 +76,11 @@ interface WebPaywallModalProps {
 
 const PRICE_COPY = {
   ja: {
-    priceBundle: `プレミアム＋コーチング 月額 ${formatJpyAmount(BUNDLE_PRICING_JPY.monthly)}`,
-    priceBundleBreakdown: `プレミアム ${formatJpyAmount(PREMIUM_PRICING_JPY.monthly)} + コーチング ${formatJpyAmount(COACHING_PRICING_JPY.monthly)} / 月`,
+    priceBundle: `プレミアム＋コーチング 月額 ${formatJpyAmount(BUNDLE_PRICING_JPY.monthly)}（税込）`,
+    priceBundleBreakdown: 'Premium全機能＋14日間個別練習プラン・専用スライド・コーチ連携',
     priceMonthly: `月額 ${formatJpyAmount(PREMIUM_PRICING_JPY.monthly)}（税込）`,
     footnote: '次の画面でプランを確認できます。いつでも解約できます。',
-    trialBadge: 'Free会員からの初回同時申込限定・7日間無料',
+    trialBadge: 'Free初回限定・7日間無料',
     promoHint: 'クーポンコードをお持ちの方は次の決済画面で入力できます。',
     campaignAppliedHint: 'キャンペーン割引は決済画面で自動適用されます。',
     dismiss: 'あとで',
@@ -96,10 +94,10 @@ const PRICE_COPY = {
   },
   enJpy: {
     priceBundle: `Premium + Coaching ${formatJpyAmount(BUNDLE_PRICING_JPY.monthly)} / mo`,
-    priceBundleBreakdown: `Premium ${formatJpyAmount(PREMIUM_PRICING_JPY.monthly)} + Coaching ${formatJpyAmount(COACHING_PRICING_JPY.monthly)} / month`,
+    priceBundleBreakdown: 'All Premium features + 14-day personal plan & dedicated slides',
     priceMonthly: `Monthly ${formatJpyAmount(PREMIUM_PRICING_JPY.monthly)}`,
     footnote: 'Review your plan on the next screen. Cancel anytime.',
-    trialBadge: '7-day free trial · First-time bundle signup from Free only',
+    trialBadge: '7-day free trial · First-time signup from Free',
     promoHint: 'Have a promo code? You can enter it on the next checkout screen.',
     campaignAppliedHint: 'Campaign discount is applied automatically at checkout.',
     dismiss: 'Later',
@@ -113,10 +111,10 @@ const PRICE_COPY = {
   },
   enUsd: {
     priceBundle: `Premium + Coaching ${formatUsdAmount(BUNDLE_PRICING_USD.monthly)} / mo`,
-    priceBundleBreakdown: `Premium ${formatUsdAmount(PREMIUM_PRICING_USD.monthly)} + Coaching ${formatUsdAmount(COACHING_PRICING_USD.monthly)} / month`,
+    priceBundleBreakdown: 'All Premium features + 14-day personal plan & dedicated slides',
     priceMonthly: `Monthly ${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}`,
     footnote: 'Review your plan on the next screen. Cancel anytime.',
-    trialBadge: '7-day free trial · First-time bundle signup from Free only',
+    trialBadge: '7-day free trial · First-time signup from Free',
     promoHint: 'Have a promo code? You can enter it on the next checkout screen.',
     campaignAppliedHint: 'Campaign discount is applied automatically at checkout.',
     dismiss: 'Later',
@@ -511,7 +509,7 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
     try {
       if (useStripeCheckout) {
         const checkoutResult = isBundle
-          ? await createStripeCheckoutSession('bundle', 'monthly')
+          ? await createStripeCheckoutSession('coaching_plan', 'monthly')
           : await createStripeCheckoutSession('premium', 'monthly');
 
         if (!checkoutResult.url) {

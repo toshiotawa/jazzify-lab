@@ -102,7 +102,7 @@ const CoachingPublicPage: React.FC = () => {
         },
         {
           q: 'How do pricing, trial, and cancellation work?',
-          a: 'Free members can bundle monthly Premium and Personal Coaching for $63.99/month (with a 7-day free trial on Web). Existing paid Premium members can add Coaching for $39/month. You can cancel Coaching alone or both anytime.',
+          a: 'Premium + Coaching is $59.99/month on Web (with a 7-day free trial for first-time signups from Free). Existing monthly Stripe Premium members can upgrade immediately with prorated billing. You can downgrade to Premium or cancel anytime.',
         },
       ]
     : [
@@ -120,7 +120,7 @@ const CoachingPublicPage: React.FC = () => {
         },
         {
           q: '料金・申し込み条件・解約方法を教えてください。',
-          a: 'Free会員の方はPremium月額との同時申込（月額¥9,960・税込、初回7日間無料）、既存Premium会員の方は追加契約（月額¥5,980・税込）としてWebからお申し込みいただけます。コーチング単体の解約・全体の解約どちらもいつでも可能です。',
+          a: 'Web版の「プレミアム＋コーチング」は月額¥9,960（税込）の単一上位プランです。Free会員からの初回申込は7日間無料トライアル付き、既存のStripe月額Premium会員の方は残期間分の差額のみ日割り請求で即時アップグレードできます。プレミアム月額へのダウングレードや解約もいつでも可能です。',
         },
       ];
 

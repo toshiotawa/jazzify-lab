@@ -113,7 +113,7 @@ Deno.serve(async (req: Request) => {
       .from('coaching_subscriptions')
 
       .select(
-        'provider, provider_subscription_id, status, entitlement_state, current_period_ends_at, pending_cancel_effective_at, pending_cancel_status, billing_currency',
+        'provider, provider_subscription_id, provider_price_lookup_key, status, entitlement_state, current_period_ends_at, pending_cancel_effective_at, pending_cancel_status, billing_currency',
       )
 
       .eq('user_id', user.id)

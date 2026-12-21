@@ -40,26 +40,26 @@ const CancelSubscriptionConfirmModal: React.FC<CancelSubscriptionConfirmModalPro
   const bodyLines = isCoaching
     ? isEnglishCopy
       ? [
-          'Your coaching cancellation will be scheduled. You can keep coaching until the end of the current billing period. Your Premium subscription stays active.',
+          'Your downgrade to the monthly Premium plan will be scheduled for the end of the current billing period. You can keep using coaching until then.',
           periodEndLabel ? `Coaching access until: ${periodEndLabel}` : null,
         ]
       : [
-          '解約を予約しても、現在の請求期間の終了日までは個別コーチングを利用できます。Premium契約はそのまま継続されます。',
+          '現在の請求期間の終了時にプレミアム月額プランへ切り替える予約を行います。期間終了までは個別コーチングを利用でき、Premium契約はそのまま継続されます。',
           periodEndLabel ? `コーチングの利用期限: ${periodEndLabel}` : null,
         ]
     : isEnglishCopy
       ? [
-          'Your cancellation will be scheduled. You can keep using premium features until the end of the current billing period.',
+          'Your cancellation will be scheduled. You can keep using your current plan until the end of the current billing period.',
           hasBundledCoaching
-            ? 'Your bundled personal coaching add-on will also be cancelled at the end of the current period.'
+            ? 'Coaching access included in your plan will also end at the end of the current period.'
             : null,
           periodEndLabel ? `Access until: ${periodEndLabel}` : null,
           pendingPlanCode ? 'Your scheduled plan change will also be cancelled.' : null,
         ]
       : [
-          '解約を予約しても、現在の請求期間の終了日まではプレミアム機能を利用できます。期間終了後は自動更新されません。',
+          '解約を予約しても、現在の請求期間の終了日までは現在のプランを利用できます。期間終了後は自動更新されません。',
           hasBundledCoaching
-            ? 'セット契約中の個別コーチングも同時に期間終了時に解約されます。'
+            ? '上位プランに含まれる個別コーチングも同時に期間終了時に解約されます。'
             : null,
           periodEndLabel ? `利用期限: ${periodEndLabel}` : null,
           pendingPlanCode ? '予約中のプラン変更も取り消されます。' : null,

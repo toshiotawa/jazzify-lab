@@ -11,10 +11,13 @@ import {
   mirrorStripeSubscription,
   parseStripeBillingProduct,
   resolveBundleCoachingRemovalForSubscription,
+  resolveStripePriceByLookupKey,
   retrieveExpandedStripeSubscription,
+  stripeLookupKeyForPlan,
   STRIPE_SUBSCRIPTION_EXPAND,
 } from './lib/stripeBilling';
 import { scheduleBundleCoachingRemoval } from './stripeCancelSubscription';
+import { scheduleStripePlanChange } from './stripeChangePlan';
 
 export const handler: Handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 200, headers: billingCorsHeaders };
@@ -68,12 +71,16 @@ export const handler: Handler = async (event) => {
         body: JSON.stringify({ error: 'Resume is not available for this Stripe subscription' }),
       };
     }
-    const { premium: premiumItem, coaching: coachingItem } =
-      extractSubscriptionItemsByKind(current);
+    const {
+      premium: premiumItem,
+      coaching: coachingItem,
+      coachingPlan: coachingPlanItem,
+    } = extractSubscriptionItemsByKind(current);
+    const isSingleCoachingPlan = product === 'coaching' && coachingPlanItem !== null;
     const isBundledCoaching =
       product === 'coaching' && premiumItem !== null && coachingItem !== null;
 
-    if (isBundledCoaching) {
+    if (isSingleCoachingPlan || isBundledCoaching) {
       if (current.cancel_at_period_end) {
         return {
           statusCode: 409,
@@ -132,10 +139,14 @@ export const handler: Handler = async (event) => {
       premiumItem !== null &&
       coachingItem !== null &&
       current.metadata?.bundle_coaching_cancelled === 'true';
+    const shouldRestoreSingleCoachingDowngrade =
+      product === 'premium' &&
+      coachingPlanItem !== null &&
+      current.metadata?.bundle_coaching_cancelled === 'true';
 
     let updated: Stripe.Subscription = await stripe.subscriptions.update(current.id, {
       cancel_at_period_end: false,
-      ...(shouldRestoreBundleCoachingRemoval
+      ...(shouldRestoreBundleCoachingRemoval || shouldRestoreSingleCoachingDowngrade
         ? { metadata: { ...(current.metadata ?? {}), bundle_coaching_cancelled: '' } }
         : {}),
       expand: [...STRIPE_SUBSCRIPTION_EXPAND],
@@ -143,6 +154,18 @@ export const handler: Handler = async (event) => {
 
     if (shouldRestoreBundleCoachingRemoval && premiumItem && coachingItem) {
       await scheduleBundleCoachingRemoval(stripe, updated, premiumItem, coachingItem);
+      updated = await retrieveExpandedStripeSubscription(stripe, current.id);
+    } else if (shouldRestoreSingleCoachingDowngrade && coachingPlanItem) {
+      const billingCurrency = coachingPlanItem.currency === 'USD' ? 'USD' : 'JPY';
+      const premiumPrice = await resolveStripePriceByLookupKey(
+        stripe,
+        stripeLookupKeyForPlan('premium', 'monthly', billingCurrency),
+      );
+      const targetProductId =
+        typeof premiumPrice.product === 'string'
+          ? premiumPrice.product
+          : (premiumPrice.product?.id ?? null);
+      await scheduleStripePlanChange(stripe, updated, premiumPrice.id, targetProductId);
       updated = await retrieveExpandedStripeSubscription(stripe, current.id);
     }
 

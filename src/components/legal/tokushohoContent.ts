@@ -46,7 +46,7 @@ const WEB_TOKUSHOHO_JA: TokushohoPageCopy = {
     {
       label: '販売価格',
       value:
-        'プレミアム：月額3,980円（税込） / プレミアム＋コーチング：月額9,960円（税込）（既存プレミアム会員の追加アップグレード時は月額5,980円（税込））※年額プラン（34,800円（税込））は新規受付を終了しており、既存契約者のみ継続・月額プランへの変更が可能です。',
+        'プレミアム：月額3,980円（税込） / プレミアム＋コーチング：月額9,960円（税込）（既存のStripe月額プレミアム会員からの即時アップグレード時は残期間分の差額を日割り請求）※年額プラン（34,800円（税込））は新規受付を終了しており、既存契約者のみ継続・月額プランへの変更が可能です。',
     },
     {
       label: '商品代金以外の必要料金',
@@ -120,7 +120,7 @@ const WEB_TOKUSHOHO_EN: TokushohoPageCopy = {
     {
       label: 'Price',
       value:
-        'Premium: ¥3,980/month (tax included) or $24.99/month. Premium + Coaching: ¥9,960/month (tax included) or $63.99/month (+¥5,980/month tax included or +$39/month when upgrading from an active Premium plan). Billing currency depends on your account region. Annual plans (¥34,800/year or $199/year) are closed to new signups; existing annual subscribers continue until cancelled or switched to monthly.',
+        'Premium: ¥3,980/month (tax included) or $24.99/month. Premium + Coaching: ¥9,960/month (tax included) or $59.99/month (existing monthly Stripe Premium members can upgrade immediately with the prorated difference billed at the time of upgrade). Billing currency depends on your account region. Annual plans (¥34,800/year or $199/year) are closed to new signups; existing annual subscribers continue until cancelled or switched to monthly.',
     },
     {
       label: 'Fees other than product price',
@@ -133,7 +133,7 @@ const WEB_TOKUSHOHO_EN: TokushohoPageCopy = {
     {
       label: 'Payment timing',
       value:
-        'Standalone Premium and coaching add-on upgrades from an existing Premium plan are billed on the date of signup and renew monthly. Eligible first-time combined Premium + Coaching signups from a Free account (who have not previously used a free trial) may receive a 7-day free trial; if you cancel before the trial ends, no charge applies. After the trial, billing starts on the next day and renews monthly.',
+        'Standalone Premium signups are billed on the date of signup and renew monthly. Upgrades from an existing monthly Stripe Premium plan to Premium + Coaching are billed immediately for the prorated difference and renew monthly. Eligible first-time Premium + Coaching signups from a Free account (who have not previously used a free trial) may receive a 7-day free trial; if you cancel before the trial ends, no charge applies. After the trial, billing starts on the next day and renews monthly.',
     },
     {
       label: 'Service delivery',

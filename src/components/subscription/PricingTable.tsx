@@ -28,8 +28,6 @@ import { UNSUPPORTED_WEB_CHECKOUT_REGION_COPY } from '@/utils/managedPaymentsCou
 import {
   BUNDLE_PRICING_JPY,
   BUNDLE_PRICING_USD,
-  COACHING_PRICING_JPY,
-  COACHING_PRICING_USD,
   PREMIUM_PRICING_JPY,
   PREMIUM_PRICING_USD,
   formatAmountForCurrency,
@@ -331,20 +329,12 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
   );
 
   const bundlePriceDetail = canStartCoachingAddon
-    ? billingCurrency === 'USD'
-      ? isEnglishCopy
-        ? `Keep your Premium plan & upgrade for +${formatUsdAmount(COACHING_PRICING_USD.monthly)}/month`
-        : `現在のプレミアムを維持して +${formatUsdAmount(COACHING_PRICING_USD.monthly)}/月 でアップグレード可能`
-      : isEnglishCopy
-        ? `Keep your Premium plan & upgrade for +${formatAmountForCurrency(COACHING_PRICING_JPY.monthly, 'JPY')}/month`
-        : `現在のプレミアムを維持して +${formatAmountForCurrency(COACHING_PRICING_JPY.monthly, 'JPY')}/月 でアップグレード可能`
-    : billingCurrency === 'USD'
-      ? isEnglishCopy
-        ? `Premium ${formatUsdAmount(PREMIUM_PRICING_USD.monthly)} + Coaching ${formatUsdAmount(COACHING_PRICING_USD.monthly)}`
-        : `プレミアム ${formatUsdAmount(PREMIUM_PRICING_USD.monthly)} ＋ コーチング ${formatUsdAmount(COACHING_PRICING_USD.monthly)}`
-      : isEnglishCopy
-        ? `Premium ${formatAmountForCurrency(PREMIUM_PRICING_JPY.monthly, 'JPY')} + Coaching ${formatAmountForCurrency(COACHING_PRICING_JPY.monthly, 'JPY')}`
-        : `プレミアム ${formatAmountForCurrency(PREMIUM_PRICING_JPY.monthly, 'JPY')} ＋ コーチング ${formatAmountForCurrency(COACHING_PRICING_JPY.monthly, 'JPY')}`;
+    ? isEnglishCopy
+      ? 'Upgrade immediately from monthly Premium (prorated difference billed now)'
+      : '月額プレミアムから即時アップグレード可（差額のみ日割り請求）'
+    : isEnglishCopy
+      ? 'All Premium features + Personal Coaching in one monthly plan'
+      : 'Premium全機能＋個別コーチングを1つの上位プランで提供';
 
   return (
     <div className="w-full h-full flex flex-col overflow-hidden bg-gradient-game text-white">

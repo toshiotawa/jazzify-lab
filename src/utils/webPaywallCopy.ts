@@ -118,9 +118,9 @@ const COPY = {
       'プレミアムで、フレーズディフェンス第2ブロック以降・クエスト・トレーニングを開放。',
     bundleHeadline: 'プレミアム＋個別コーチングで最短上達',
     bundleSubheadlineTrial:
-      '同時申込なら初回7日間無料。Premium全機能と個別コーチングをまとめて始められます。',
+      'Free会員からの初回申込限定で7日間無料。Premium全機能と個別コーチングを1つの上位プランで始められます。',
     bundleSubheadlinePaid:
-      'Premium全機能と個別コーチングをまとめて月額契約できます。',
+      'Premium全機能と個別コーチングを含む上位プランを月額でご利用いただけます。',
     unlockHeadline: 'プレミアムで続きをプレイ',
     unlockSubheadline:
       'フレーズディフェンス第2ブロック以降・クエスト・トレーニングが遊べます。',
@@ -142,9 +142,9 @@ const COPY = {
       'Unlock Phrase Defense from Block 2, Quests, and Training with Premium.',
     bundleHeadline: 'Premium + Personal Coaching',
     bundleSubheadlineTrial:
-      'Start both Premium and Personal Coaching with a 7-day free trial.',
+      'Start the Premium + Coaching plan with a 7-day free trial (first-time signup from Free).',
     bundleSubheadlinePaid:
-      'Bundle Premium and Personal Coaching into one monthly subscription.',
+      'All Premium features plus Personal Coaching in one monthly plan.',
     unlockHeadline: 'Continue with Premium',
     unlockSubheadline:
       'Play Phrase Defense from Block 2, Quests, and Training.',

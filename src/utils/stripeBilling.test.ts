@@ -11,7 +11,10 @@ import {
   createStripeCheckoutSessionOnStripe,
   extractActiveScheduleId,
   extractPreservedPhaseItemDiscounts,
+  extractSubscriptionItemsByKind,
   getStripeClient,
+  isSingleCoachingPlanLookupKey,
+  stripeCoachingPlanLookupKeyForCurrency,
   hasPaidPremiumForCoaching,
   isJapanStripeEligible,
   jpyCheckoutAutomaticTaxEnabled,
@@ -2023,6 +2026,402 @@ const supabaseWithRows = (
   };
   return { from: (table: string) => chainFor(table) } as unknown as SupabaseClient;
 };
+
+describe('single coaching plan and Lemon Squeezy migration fallback', () => {
+  it('resolves single coaching plan lookup keys and 1-item checkout params with first-time trial', () => {
+    expect(stripeCoachingPlanLookupKeyForCurrency('JPY')).toBe('jazzify_coaching_plan_monthly_jpy');
+    expect(stripeCoachingPlanLookupKeyForCurrency('USD')).toBe('jazzify_coaching_plan_monthly_usd');
+    expect(stripeLookupKeyForPlan('coaching_plan', 'monthly', 'JPY')).toBe(
+      'jazzify_coaching_plan_monthly_jpy',
+    );
+    expect(stripeLookupKeyForPlan('coaching_plan', 'monthly', 'USD')).toBe(
+      'jazzify_coaching_plan_monthly_usd',
+    );
+    expect(isSingleCoachingPlanLookupKey('jazzify_coaching_plan_monthly_jpy')).toBe(true);
+    expect(isSingleCoachingPlanLookupKey('jazzify_coaching_plan_monthly_usd')).toBe(true);
+    expect(isSingleCoachingPlanLookupKey('jazzify_coaching_monthly_jpy')).toBe(false);
+
+    const firstTime = buildStripeCheckoutSessionCreateParams({
+      userId: 'user-1',
+      customerId: 'cus_1',
+      checkoutIntentId: 'intent-1',
+      productKind: 'coaching_plan',
+      lookupKey: 'jazzify_coaching_plan_monthly_usd',
+      priceId: 'price_coach_usd',
+      siteUrl: 'https://en.jazzify.jp',
+      trialAlreadyUsed: false,
+      sessionKind: 'global_usd_managed_payments',
+    });
+    expect(firstTime.line_items).toEqual([{ price: 'price_coach_usd', quantity: 1 }]);
+    expect(firstTime.subscription_data?.trial_period_days).toBe(7);
+    expect(firstTime.managed_payments).toEqual({ enabled: true });
+
+    const repeat = buildStripeCheckoutSessionCreateParams({
+      userId: 'user-1',
+      customerId: 'cus_1',
+      checkoutIntentId: 'intent-2',
+      productKind: 'coaching_plan',
+      lookupKey: 'jazzify_coaching_plan_monthly_jpy',
+      priceId: 'price_coach_jpy',
+      siteUrl: 'https://jazzify.jp',
+      trialAlreadyUsed: true,
+      sessionKind: 'japan_jpy',
+    });
+    expect(repeat.line_items).toEqual([{ price: 'price_coach_jpy', quantity: 1 }]);
+    expect(repeat.subscription_data?.trial_period_days).toBeUndefined();
+  });
+
+  it('extracts single coaching plan item separately from legacy premium/coaching items', () => {
+    const sub = {
+      items: {
+        data: [
+          {
+            id: 'si_cp',
+            quantity: 1,
+            price: {
+              id: 'price_cp_usd',
+              lookup_key: 'jazzify_coaching_plan_monthly_usd',
+              currency: 'usd',
+              recurring: { interval: 'month' },
+              product: 'prod_VkJAJV4vXMBOzj',
+            },
+          },
+        ],
+      },
+    } as unknown as Stripe.Subscription;
+
+    const extracted = extractSubscriptionItemsByKind(sub);
+    expect(extracted.premium).toBeNull();
+    expect(extracted.coaching).toBeNull();
+    expect(extracted.coachingPlan).toMatchObject({
+      itemId: 'si_cp',
+      priceId: 'price_cp_usd',
+      lookupKey: 'jazzify_coaching_plan_monthly_usd',
+      planCode: 'coaching_plan_monthly',
+      currency: 'USD',
+      interval: 'month',
+    });
+  });
+
+  it('falls back to Premium for Lemon Squeezy Migration Hub prices with lookup_key: null', () => {
+    // Case 1: metadata.source === 'lemonsqueezy_migration' with USD monthly (e.g. sub_1UnvMJA1...)
+    const lsUsdMonthly = {
+      metadata: { source: 'lemonsqueezy_migration' },
+      items: {
+        data: [
+          {
+            id: 'si_ls_usd',
+            quantity: 1,
+            price: {
+              id: 'price_1UnvMJA1EYnM1hyV8SDWM8jg',
+              lookup_key: null,
+              currency: 'usd',
+              recurring: { interval: 'month' },
+              product: 'prod_VkKc3ReZerlUmj',
+            },
+          },
+        ],
+      },
+    } as unknown as Stripe.Subscription;
+
+    expect(extractSubscriptionItemsByKind(lsUsdMonthly).premium).toMatchObject({
+      priceId: 'price_1UnvMJA1EYnM1hyV8SDWM8jg',
+      lookupKey: null,
+      productKind: 'premium',
+      planCode: 'core_monthly',
+      currency: 'USD',
+      interval: 'month',
+    });
+
+    // Case 2: metadata.source === 'lemonsqueezy_migration' with JPY yearly
+    const lsJpyYearly = {
+      metadata: { source: 'lemonsqueezy_migration' },
+      items: {
+        data: [
+          {
+            id: 'si_ls_jpy_y',
+            quantity: 1,
+            price: {
+              id: 'price_ls_yearly',
+              lookup_key: null,
+              currency: 'jpy',
+              recurring: { interval: 'year' },
+              product: 'prod_VhlBKbjwdnMRfB',
+            },
+          },
+        ],
+      },
+    } as unknown as Stripe.Subscription;
+
+    expect(extractSubscriptionItemsByKind(lsJpyYearly).premium).toMatchObject({
+      planCode: 'core_yearly',
+      currency: 'JPY',
+      interval: 'year',
+    });
+
+    // Case 3: expanded product with metadata.product_kind === 'premium' even without sub metadata.source
+    const expandedProdSub = {
+      metadata: {},
+      items: {
+        data: [
+          {
+            id: 'si_exp_usd',
+            quantity: 1,
+            price: {
+              id: 'price_1UnvMJA1EYnM1hyV8SDWM8jg',
+              lookup_key: null,
+              currency: 'usd',
+              recurring: { interval: 'month' },
+              product: {
+                id: 'prod_VkKc3ReZerlUmj',
+                metadata: { product_kind: 'premium', region: 'global' },
+              },
+            },
+          },
+        ],
+      },
+    } as unknown as Stripe.Subscription;
+
+    expect(extractSubscriptionItemsByKind(expandedProdSub).premium).toMatchObject({
+      planCode: 'core_monthly',
+      currency: 'USD',
+      interval: 'month',
+    });
+
+    // Case 4: unrelated price with lookup_key: null and no migration source or premium product metadata is ignored
+    const unrelatedSub = {
+      metadata: {},
+      items: {
+        data: [
+          {
+            id: 'si_other',
+            quantity: 1,
+            price: {
+              id: 'price_unknown',
+              lookup_key: null,
+              currency: 'usd',
+              recurring: { interval: 'month' },
+              product: 'prod_unrelated',
+            },
+          },
+        ],
+      },
+    } as unknown as Stripe.Subscription;
+
+    const unrelatedExtracted = extractSubscriptionItemsByKind(unrelatedSub);
+    expect(unrelatedExtracted.premium).toBeNull();
+    expect(unrelatedExtracted.coaching).toBeNull();
+    expect(unrelatedExtracted.coachingPlan).toBeNull();
+  });
+
+  it('mirrors single coaching plan to both subscriptions and coaching_subscriptions, and handles scheduled downgrade + expiry', async () => {
+    const writes: Array<{ table: string; op: string; payload: Record<string, unknown> }> = [];
+    let staleCoachingRow: { id: number; entitlement_state: string } | null = null;
+
+    const supabase = {
+      from: (table: string) => {
+        if (table === 'subscriptions') {
+          return {
+            select: () => ({
+              eq: () => ({
+                maybeSingle: async () => ({ data: null, error: null }),
+              }),
+            }),
+            upsert: async (payload: Record<string, unknown>) => {
+              writes.push({ table, op: 'upsert', payload });
+              return { error: null };
+            },
+          };
+        }
+        if (table === 'coaching_subscriptions') {
+          return {
+            select: () => ({
+              eq: () => ({
+                eq: () => ({
+                  maybeSingle: async () => ({ data: staleCoachingRow, error: null }),
+                }),
+              }),
+            }),
+            upsert: async (payload: Record<string, unknown>) => {
+              writes.push({ table, op: 'upsert', payload });
+              return { error: null };
+            },
+            update: (payload: Record<string, unknown>) => ({
+              eq: async () => {
+                writes.push({ table, op: 'update', payload });
+                return { error: null };
+              },
+            }),
+          };
+        }
+        if (table === 'profiles') {
+          return {
+            select: () => ({
+              eq: (_col: string, val: string) => ({
+                maybeSingle: async () => ({ data: { id: val }, error: null }),
+              }),
+            }),
+            update: (payload: Record<string, unknown>) => ({
+              eq: async () => {
+                writes.push({ table, op: 'update', payload });
+                return { error: null };
+              },
+            }),
+          };
+        }
+        throw new Error('Unexpected table: ' + table);
+      },
+    } as unknown as SupabaseClient;
+
+    // 1) Active single coaching plan with scheduled downgrade to Premium monthly
+    const sub = {
+      id: 'sub_single_cp_1',
+      customer: 'cus_cp_1',
+      status: 'active',
+      livemode: true,
+      cancel_at_period_end: false,
+      current_period_start: 1000,
+      current_period_end: 2000,
+      trial_start: null,
+      trial_end: null,
+      metadata: { user_id: 'user-cp-1' },
+      schedule: {
+        id: 'sub_sched_down_1',
+        status: 'active',
+        current_phase: { start_date: 1000, end_date: 2000 },
+        phases: [
+          {
+            start_date: 1000,
+            end_date: 2000,
+            items: [
+              {
+                price: {
+                  id: 'price_cp_usd',
+                  lookup_key: 'jazzify_coaching_plan_monthly_usd',
+                },
+              },
+            ],
+          },
+          {
+            start_date: 2000,
+            end_date: 3000,
+            items: [
+              {
+                price: {
+                  id: 'price_prem_usd',
+                  lookup_key: 'jazzify_premium_monthly_usd',
+                },
+              },
+            ],
+          },
+        ],
+      },
+      items: {
+        data: [
+          {
+            id: 'si_cp_1',
+            quantity: 1,
+            price: {
+              id: 'price_cp_usd',
+              lookup_key: 'jazzify_coaching_plan_monthly_usd',
+              currency: 'usd',
+              recurring: { interval: 'month' },
+              product: 'prod_VkJAJV4vXMBOzj',
+            },
+          },
+        ],
+      },
+    } as unknown as Stripe.Subscription;
+
+    const result = await mirrorStripeSubscription(supabase, sub);
+    expect(result).toEqual({ kind: 'coaching_plan', userId: 'user-cp-1' });
+
+    const subUpsert = writes.find((w) => w.table === 'subscriptions' && w.op === 'upsert');
+    const profUpdate = writes.find((w) => w.table === 'profiles' && w.op === 'update');
+    const coachUpsert = writes.find(
+      (w) => w.table === 'coaching_subscriptions' && w.op === 'upsert',
+    );
+    expect(subUpsert?.payload.plan_code).toBe('coaching_plan_monthly');
+    expect(subUpsert?.payload.pending_plan_code).toBe('core_monthly');
+    expect(subUpsert?.payload.pending_status).toBe('scheduled');
+    expect(subUpsert?.payload.billing_currency).toBe('USD');
+    expect(profUpdate?.payload.rank).toBe('premium');
+    expect(coachUpsert?.payload.entitlement_state).toBe('cancelled_but_active_until_end');
+    expect(coachUpsert?.payload.pending_cancel_status).toBe('scheduled');
+
+    // 2) After downgrade takes effect, only Premium monthly remains -> coaching row expires
+    writes.length = 0;
+    staleCoachingRow = { id: 88, entitlement_state: 'cancelled_but_active_until_end' };
+    const afterDowngrade = {
+      ...sub,
+      schedule: null,
+      items: {
+        data: [
+          {
+            id: 'si_cp_1',
+            quantity: 1,
+            price: {
+              id: 'price_prem_usd',
+              lookup_key: 'jazzify_premium_monthly_usd',
+              currency: 'usd',
+              recurring: { interval: 'month' },
+              product: 'prod_VkKc3ReZerlUmj',
+            },
+          },
+        ],
+      },
+    } as unknown as Stripe.Subscription;
+
+    const afterResult = await mirrorStripeSubscription(supabase, afterDowngrade);
+    expect(afterResult).toEqual({ kind: 'premium', userId: 'user-cp-1' });
+    const expiredUpdate = writes.find(
+      (w) => w.table === 'coaching_subscriptions' && w.op === 'update',
+    );
+    expect(expiredUpdate?.payload.entitlement_state).toBe('expired');
+    expect(expiredUpdate?.payload.status).toBe('expired');
+
+    // 3) Lemon Squeezy Migration Hub USD monthly subscription with lookup_key: null mirrors as core_monthly / USD / rank = premium
+    writes.length = 0;
+    staleCoachingRow = null;
+    const lsMigratedSub = {
+      id: 'sub_1UnvMJA1EYnM1hyVSo3uV4mO',
+      customer: 'cus_VZbBKv',
+      status: 'active',
+      livemode: true,
+      cancel_at_period_end: false,
+      current_period_start: 1000,
+      current_period_end: 2000,
+      trial_start: null,
+      trial_end: null,
+      metadata: { source: 'lemonsqueezy_migration', user_id: 'user-ls-global-1' },
+      schedule: null,
+      items: {
+        data: [
+          {
+            id: 'si_ls_1',
+            quantity: 1,
+            price: {
+              id: 'price_1UnvMJA1EYnM1hyV8SDWM8jg',
+              lookup_key: null,
+              currency: 'usd',
+              recurring: { interval: 'month' },
+              product: 'prod_VkKc3ReZerlUmj',
+            },
+          },
+        ],
+      },
+    } as unknown as Stripe.Subscription;
+
+    const lsResult = await mirrorStripeSubscription(supabase, lsMigratedSub);
+    expect(lsResult).toEqual({ kind: 'premium', userId: 'user-ls-global-1' });
+    const lsSubUpsert = writes.find((w) => w.table === 'subscriptions' && w.op === 'upsert');
+    const lsProfUpdate = writes.find((w) => w.table === 'profiles' && w.op === 'update');
+    expect(lsSubUpsert?.payload.plan_code).toBe('core_monthly');
+    expect(lsSubUpsert?.payload.billing_currency).toBe('USD');
+    expect(lsSubUpsert?.payload.provider_price_lookup_key).toBeNull();
+    expect(lsProfUpdate?.payload.rank).toBe('premium');
+  });
+});
 
 const supabaseCountryWriter = (
   current: string | null,

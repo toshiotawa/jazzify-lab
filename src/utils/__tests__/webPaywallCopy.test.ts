@@ -34,7 +34,7 @@ describe('resolveWebPaywallCopy', () => {
     const usdTrial = resolveWebPaywallCopy('account_modal', true, false, 'USD', 'bundle_monthly');
     expect(usdTrial.ctaLabel).toBe('Start 7-day free trial');
     expect(usdTrial.ctaFootnote).toBe(
-      'No charge today. $63.99/month after 7 days. Cancel anytime.',
+      'No charge today. $59.99/month after 7 days. Cancel anytime.',
     );
     expect(usdTrial.trialUsedNotice).toBeUndefined();
   });
@@ -50,7 +50,7 @@ describe('resolveWebPaywallCopy', () => {
     const usdUsed = resolveWebPaywallCopy('account_modal', true, true, 'USD', 'bundle_monthly');
     expect(usdUsed.ctaLabel).toBe('Start Premium + Coaching');
     expect(usdUsed.trialUsedNotice).toBe(
-      'Your free trial has already been used. You will be charged $63.99/month at purchase.',
+      'Your free trial has already been used. You will be charged $59.99/month at purchase.',
     );
   });
 });

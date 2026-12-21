@@ -29,14 +29,11 @@ import { isIOSWebView } from '@/utils/iosbridge';
 import {
   BUNDLE_PRICING_JPY,
   BUNDLE_PRICING_USD,
-  COACHING_PRICING_JPY,
-  COACHING_PRICING_USD,
-  PREMIUM_PRICING_JPY,
-  PREMIUM_PRICING_USD,
   formatJpyAmount,
   formatUsdAmount,
 } from '@/utils/premiumPricing';
 import {
+  changeStripePlan,
   createStripeCheckoutSession,
   isRegionMismatchBlockCode,
   stripeCheckoutUserMessage,
@@ -225,7 +222,7 @@ const CoachingInfoPage: React.FC = () => {
     }
   };
 
-  const handleApply = async (product: 'coaching' | 'bundle'): Promise<void> => {
+  const handleApply = async (product: 'coaching_plan' | 'bundle'): Promise<void> => {
     if (isTaxUnsupportedRegion) {
       setCheckoutErrorCode('unsupported_region_tax');
       setCheckoutError(
@@ -251,23 +248,56 @@ const CoachingInfoPage: React.FC = () => {
     }
   };
 
-  const addonAmountLabel =
-    billingCurrency === 'USD'
-      ? `${formatUsdAmount(COACHING_PRICING_USD.monthly)}/month`
-      : `月額${formatJpyAmount(COACHING_PRICING_JPY.monthly)}（税込）`;
+  const handleUpgradeFromPremium = async (): Promise<void> => {
+    if (isTaxUnsupportedRegion) {
+      setCheckoutErrorCode('unsupported_region_tax');
+      setCheckoutError(
+        isEnglishCopy
+          ? UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageEn
+          : UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageJa,
+      );
+      return;
+    }
+    setCheckoutBusy(true);
+    setCheckoutError(null);
+    setCheckoutErrorCode(undefined);
+    try {
+      const result = await changeStripePlan('coaching_monthly');
+      if (!result.ok) {
+        setCheckoutError(
+          result.errorCode === 'payment_failed'
+            ? isEnglishCopy
+              ? 'Immediate payment for the prorated upgrade failed. Please update your payment method in Account settings and try again.'
+              : '日割り差額のお支払いに失敗しました。アカウント設定から支払い方法を更新のうえ再度お試しください。'
+            : (result.error ??
+                (isEnglishCopy
+                  ? 'Failed to upgrade to Premium + Coaching.'
+                  : '上位プランへのアップグレードに失敗しました。')),
+        );
+        return;
+      }
+      await Promise.all([
+        useAuthStore.getState().fetchProfile({ forceRefresh: true }),
+        refetchBilling(),
+      ]);
+      navigate('/main/coaching', { replace: true });
+    } finally {
+      setCheckoutBusy(false);
+    }
+  };
 
   const bundlePriceLabel =
     billingCurrency === 'USD'
-      ? `${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}/month (${formatUsdAmount(PREMIUM_PRICING_USD.monthly)} + ${formatUsdAmount(COACHING_PRICING_USD.monthly)})`
-      : `月額${formatJpyAmount(BUNDLE_PRICING_JPY.monthly)}（税込・Premium ${formatJpyAmount(PREMIUM_PRICING_JPY.monthly)} + コーチング ${formatJpyAmount(COACHING_PRICING_JPY.monthly)}）`;
+      ? `${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}/month`
+      : `月額${formatJpyAmount(BUNDLE_PRICING_JPY.monthly)}（税込）`;
 
   const priceHint = isEnglishCopy
     ? billingCurrency === 'USD'
-      ? `The Premium + Coaching tier is ${bundlePriceLabel} via Stripe. The 7-day free trial applies only to first-time bundle signups from a Free account (not available if you used a trial before or are adding coaching to an existing Premium plan). Existing Premium members can keep their current plan and upgrade for +${addonAmountLabel} (no free trial).`
-      : `The Premium + Coaching tier is ¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('en-US')}/month (tax incl.) via Stripe. The 7-day free trial applies only to first-time bundle signups from a Free account (not available if you used a trial before or are adding coaching to an existing Premium plan). Existing Premium members can keep their current plan and upgrade for +¥${COACHING_PRICING_JPY.monthly.toLocaleString('en-US')}/month (no free trial).`
+      ? `The Premium + Coaching plan is ${bundlePriceLabel} via Stripe. The 7-day free trial applies only to first-time signups from a Free account. Existing monthly Stripe Premium members can upgrade immediately (the prorated difference for the remaining period is billed now; no free trial).`
+      : `The Premium + Coaching plan is ¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('en-US')}/month (tax incl.) via Stripe. The 7-day free trial applies only to first-time signups from a Free account. Existing monthly Stripe Premium members can upgrade immediately (the prorated difference for the remaining period is billed now; no free trial).`
     : billingCurrency === 'USD'
-      ? `上位プラン「プレミアム＋コーチング」は月額${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}（Stripe 決済）。7日間無料はFree会員からの初回同時申込限定です（過去に無料体験を利用済みの場合・既存プレミアム会員からの追加申込は対象外）。現在のプレミアム契約を維持したまま、+${addonAmountLabel}の追加でアップグレードできます（追加申込に無料期間はありません）。`
-      : `上位プラン「プレミアム＋コーチング」は${bundlePriceLabel}（Stripe 決済）。7日間無料はFree会員からの初回同時申込限定です（過去に無料体験を利用済みの場合・既存プレミアム会員からの追加申込は対象外）。現在のプレミアム契約を活かしたまま、${addonAmountLabel}の追加でアップグレードできます（追加申込に無料期間はありません）。`;
+      ? `上位プラン「プレミアム＋コーチング」は月額${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}（Stripe 決済）。7日間無料はFree会員からの初回申込限定です。既存のStripe月額プレミアム会員の方は即時アップグレードでき、初回は残期間分の差額のみ日割り請求されます（無料期間はありません）。`
+      : `上位プラン「プレミアム＋コーチング」は${bundlePriceLabel}（Stripe 決済）。7日間無料はFree会員からの初回申込限定です。既存のStripe月額プレミアム会員の方は即時アップグレードでき、初回は残期間分の差額のみ日割り請求されます（無料期間はありません）。`;
 
   return (
     <div className="w-full h-full flex flex-col bg-gradient-game text-white">
@@ -459,7 +489,7 @@ const CoachingInfoPage: React.FC = () => {
                     type="button"
                     className="btn btn-primary"
                     disabled={checkoutBusy || syncingRegion || isTaxUnsupportedRegion}
-                    onClick={() => void handleApply('bundle')}
+                    onClick={() => void handleApply('coaching_plan')}
                   >
                     {checkoutBusy
                       ? '…'
@@ -550,8 +580,8 @@ const CoachingInfoPage: React.FC = () => {
               </h2>
               <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
                 {isEnglishCopy
-                  ? `Keep your current Premium subscription and upgrade to Premium + Coaching for +${addonAmountLabel} (the 7-day free trial does not apply to add-on upgrades from Premium).`
-                  : `現在のプレミアム契約を活かしたまま、${addonAmountLabel}の追加で上位プラン（プレミアム＋コーチング）へアップグレードできます（既存プレミアム会員の追加申込は7日間無料の対象外です）。`}
+                  ? `Switch immediately from your monthly Premium plan to Premium + Coaching (${bundlePriceLabel}). The prorated difference for the remaining billing period is charged now (the 7-day free trial does not apply to upgrades from Premium).`
+                  : `現在の月額プレミアムから上位プラン（プレミアム＋コーチング：${bundlePriceLabel}）へ即時アップグレードします。初回は残期間分の差額のみ日割り請求されます（既存プレミアム会員からのアップグレードは7日間無料の対象外です）。`}
               </p>
               {addonCampaignTexts ? (
                 <div className="rounded-lg border border-emerald-500/45 bg-emerald-950/30 px-3.5 py-2.5 space-y-1">
@@ -582,7 +612,7 @@ const CoachingInfoPage: React.FC = () => {
                 type="button"
                 className="btn btn-primary"
                 disabled={checkoutBusy || isTaxUnsupportedRegion}
-                onClick={() => void handleApply('coaching')}
+                onClick={() => void handleUpgradeFromPremium()}
               >
                 {checkoutBusy
                   ? '…'

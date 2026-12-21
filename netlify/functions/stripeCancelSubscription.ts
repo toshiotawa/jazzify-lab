@@ -16,10 +16,13 @@ import {
   parseStripeBillingProduct,
   resolveBundleCoachingRemovalForSubscription,
   resolvePreservedScheduleDiscounts,
+  resolveStripePriceByLookupKey,
   retrieveExpandedStripeSubscription,
+  stripeLookupKeyForPlan,
   type StripeBillingProductParam,
   type StripeSubscriptionItemInfo,
 } from './lib/stripeBilling';
+import { scheduleStripePlanChange } from './stripeChangePlan';
 
 interface StripeCancelContext {
   supabase: SupabaseClient;
@@ -241,10 +244,64 @@ export const handler: Handler = async (event) => {
       };
     }
 
-    const { premium: premiumItem, coaching: coachingItem } =
-      extractSubscriptionItemsByKind(current);
+    const {
+      premium: premiumItem,
+      coaching: coachingItem,
+      coachingPlan: coachingPlanItem,
+    } = extractSubscriptionItemsByKind(current);
+    const isSingleCoachingPlanDowngrade = product === 'coaching' && coachingPlanItem !== null;
     const isBundledCoachingCancel =
       product === 'coaching' && premiumItem !== null && coachingItem !== null;
+
+    if (isSingleCoachingPlanDowngrade) {
+      if (extractActiveScheduleId(current)) {
+        return {
+          statusCode: 409,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({ error: 'Cancellation already scheduled', scheduled: true }),
+        };
+      }
+      const billingCurrency = coachingPlanItem.currency === 'USD' ? 'USD' : 'JPY';
+      const premiumPrice = await resolveStripePriceByLookupKey(
+        stripe,
+        stripeLookupKeyForPlan('premium', 'monthly', billingCurrency),
+      );
+      const targetProductId =
+        typeof premiumPrice.product === 'string'
+          ? premiumPrice.product
+          : (premiumPrice.product?.id ?? null);
+      await scheduleStripePlanChange(stripe, current, premiumPrice.id, targetProductId);
+      const effectiveAt = new Date(current.current_period_end * 1000).toISOString();
+      const refreshed = await retrieveExpandedStripeSubscription(stripe, current.id);
+      await mirrorStripeSubscription(supabase, refreshed, { stripe });
+      await supabase.from('subscription_events').insert({
+        user_id: userId,
+        provider: 'stripe',
+        event_type: 'coaching_pending_cancel_scheduled',
+        provider_event_id: null,
+        payload: {
+          provider_subscription_id: refreshed.id,
+          product: 'coaching',
+          bundled: false,
+          single_coaching_plan: true,
+          downgrade_to: 'core_monthly',
+          pending_cancel_effective_at: effectiveAt,
+        },
+        processing_status: 'processed',
+        processed_at: new Date().toISOString(),
+        livemode: refreshed.livemode,
+      });
+
+      return {
+        statusCode: 200,
+        headers: billingCorsHeaders,
+        body: JSON.stringify({
+          ok: true,
+          scheduled: true,
+          effective_at: effectiveAt,
+        }),
+      };
+    }
 
     if (isBundledCoachingCancel) {
       if (extractActiveScheduleId(current)) {

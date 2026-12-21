@@ -16,9 +16,9 @@ describe('landing coaching copy', () => {
     expect(ja.modes.chordRunVideo?.heading).toContain('コードラン');
     expect(ja.courses.sixNoteScaleVideo?.heading).toContain('6音');
     expect(ja.pricing.coachingBundle.price).toBe('¥9,960');
-    expect(en.pricing.coachingBundle.price).toBe('$63.99');
-    expect(ja.pricing.notes.join(' ')).toContain('別契約');
-    expect(en.pricing.notes.join(' ')).toContain('separate');
+    expect(en.pricing.coachingBundle.price).toBe('$59.99');
+    expect(ja.pricing.notes.join(' ')).toContain('即時アップグレード');
+    expect(en.pricing.notes.join(' ')).toContain('prorated');
     expect(ja.solution.highlights[2]?.paragraphs.join(' ')).toContain('サックス');
     expect(en.solution.highlights[2]?.paragraphs.join(' ')).toContain('saxophone');
     expect(ja.faq.items[0]?.answer.join(' ')).toContain('誤認識');

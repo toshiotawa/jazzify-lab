@@ -284,7 +284,7 @@ describe('PricingTable + WebPaywallModal integration', () => {
 
     fireEvent.click(cta);
     await waitFor(() => {
-      expect(mockState.createStripeCheckoutSession).toHaveBeenCalledWith('bundle', 'monthly');
+      expect(mockState.createStripeCheckoutSession).toHaveBeenCalledWith('coaching_plan', 'monthly');
     });
     expect(assignedHref).toBe('https://checkout.stripe.com/c/pay/cs_test_1');
   });

@@ -17,11 +17,10 @@ import {
   resolveCampaignTargetPlan,
   resolveCheckoutRegionDecision,
   resolveStripePriceByLookupKey,
-  stripeCoachingLookupKeyForCurrency,
+  stripeCoachingPlanLookupKeyForCurrency,
   stripeLookupKeyForPlan,
   stripePlanCodeForLookupKey,
   userHasCurrentCoaching,
-  userHasPaidPremiumForCoaching,
   validateStripeCouponForCheckout,
   type StripePlanTarget,
   type StripeProductKind,
@@ -43,7 +42,10 @@ const parseCheckoutBody = (rawBody: string | null): CheckoutRequestBody | null =
 };
 
 const isStripeProductKind = (value: unknown): value is StripeProductKind =>
-  value === 'premium' || value === 'coaching' || value === 'bundle';
+  value === 'premium' ||
+  value === 'coaching' ||
+  value === 'bundle' ||
+  value === 'coaching_plan';
 
 const isStripePlanTarget = (value: unknown): value is StripePlanTarget =>
   value === 'monthly' || value === 'yearly';
@@ -199,9 +201,22 @@ export const handler: Handler = async (event, _context) => {
       };
     }
 
+    const isCoachingPlanCheckout = productKind === 'bundle' || productKind === 'coaching_plan';
+
+    if (productKind === 'coaching') {
+      return {
+        statusCode: 400,
+        headers: billingCorsHeaders,
+        body: JSON.stringify({
+          error:
+            'Separate coaching add-on checkout is no longer available. Please upgrade your Premium plan to Coaching.',
+        }),
+      };
+    }
+
     if (
       checkoutKind === 'japan_jpy' &&
-      (productKind === 'premium' || productKind === 'bundle') &&
+      (productKind === 'premium' || isCoachingPlanCheckout) &&
       process.env.STRIPE_ENABLE_PREMIUM_CHECKOUT === 'false'
     ) {
       return {
@@ -234,7 +249,7 @@ export const handler: Handler = async (event, _context) => {
     }
 
     if (
-      (productKind === 'premium' || productKind === 'bundle') &&
+      (productKind === 'premium' || isCoachingPlanCheckout) &&
       subscriptionRow &&
       isBlockingEntitlementState(subscriptionRow.entitlement_state, subscriptionRow.status)
     ) {
@@ -254,7 +269,7 @@ export const handler: Handler = async (event, _context) => {
     }
 
     if (
-      (productKind === 'premium' || productKind === 'bundle') &&
+      (productKind === 'premium' || isCoachingPlanCheckout) &&
       profile.rank &&
       profile.rank !== 'free'
     ) {
@@ -265,36 +280,12 @@ export const handler: Handler = async (event, _context) => {
       };
     }
 
-    if (productKind === 'bundle' && (await userHasCurrentCoaching(supabase, userId))) {
+    if (isCoachingPlanCheckout && (await userHasCurrentCoaching(supabase, userId))) {
       return {
         statusCode: 409,
         headers: billingCorsHeaders,
         body: JSON.stringify({ error: 'Coaching subscription is already active' }),
       };
-    }
-
-    if (productKind === 'coaching') {
-      const eligible = await userHasPaidPremiumForCoaching(supabase, userId);
-
-      if (!eligible) {
-        return {
-          statusCode: 403,
-
-          headers: billingCorsHeaders,
-
-          body: JSON.stringify({ error: 'Coaching requires an active paid Premium subscription' }),
-        };
-      }
-
-      if (await userHasCurrentCoaching(supabase, userId)) {
-        return {
-          statusCode: 409,
-
-          headers: billingCorsHeaders,
-
-          body: JSON.stringify({ error: 'Coaching subscription is already active' }),
-        };
-      }
     }
 
     const stripe = getStripeClient();
@@ -331,35 +322,25 @@ export const handler: Handler = async (event, _context) => {
 
     const checkoutBillingCurrency: 'JPY' | 'USD' =
       checkoutKind === 'global_usd_managed_payments' ? 'USD' : 'JPY';
-    const lookupKey =
-      productKind === 'bundle'
-        ? stripeLookupKeyForPlan('premium', 'monthly', checkoutBillingCurrency)
-        : stripeLookupKeyForPlan(productKind, planTarget, checkoutBillingCurrency);
-    const secondaryLookupKey =
-      productKind === 'bundle'
-        ? stripeCoachingLookupKeyForCurrency(checkoutBillingCurrency)
-        : null;
+    const lookupKey = isCoachingPlanCheckout
+      ? stripeCoachingPlanLookupKeyForCurrency(checkoutBillingCurrency)
+      : stripeLookupKeyForPlan(productKind, planTarget, checkoutBillingCurrency);
+    const secondaryLookupKey: string | null = null;
 
     const price = await resolveStripePriceByLookupKey(stripe, lookupKey);
-    const secondaryPrice = secondaryLookupKey
-      ? await resolveStripePriceByLookupKey(stripe, secondaryLookupKey)
-      : null;
+    const secondaryPrice = null;
 
     if (checkoutKind === 'global_usd_managed_payments') {
       assertUsdPriceEligibleForManagedPayments(price);
-      if (secondaryPrice) {
-        assertUsdPriceEligibleForManagedPayments(secondaryPrice);
-      }
     }
 
-    const planCode =
-      productKind === 'bundle' ? 'bundle_monthly' : stripePlanCodeForLookupKey(lookupKey);
+    const planCode = stripePlanCodeForLookupKey(lookupKey);
 
     const trialAlreadyUsed =
       subscriptionRow?.trial_used === true ||
       profile.lemon_trial_used === true ||
       profile.stripe_trial_start != null;
-    const willApplyTrial = productKind === 'bundle' && !trialAlreadyUsed;
+    const willApplyTrial = isCoachingPlanCheckout && !trialAlreadyUsed;
 
     const campaignTargetPlan = resolveCampaignTargetPlan(productKind, planTarget);
     const activeCampaign = await findActiveBillingCampaign(supabase, {

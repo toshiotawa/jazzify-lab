@@ -30,15 +30,23 @@ export async function fetchStripeBillingLink(
 }
 
 export async function changeStripePlan(
-  target: 'monthly' | 'yearly',
-): Promise<{ ok: boolean; error?: string }> {
+  target: 'monthly' | 'yearly' | 'coaching_monthly',
+): Promise<{ ok: boolean; error?: string; errorCode?: string }> {
   const response = await fetch('/.netlify/functions/stripeChangePlan', {
     method: 'POST',
     headers: await authHeaders(),
     body: JSON.stringify({ target }),
   });
   if (response.ok) return { ok: true };
-  return { ok: false, error: await readError(response, 'Failed to change plan') };
+  const err = (await response.json().catch(() => null)) as {
+    error?: string;
+    error_code?: string;
+  } | null;
+  return {
+    ok: false,
+    error: err?.error ?? 'Failed to change plan',
+    errorCode: typeof err?.error_code === 'string' ? err.error_code : undefined,
+  };
 }
 
 export async function cancelPendingStripePlanChange(): Promise<{ ok: boolean; error?: string }> {
@@ -205,7 +213,7 @@ export function stripeCheckoutUserMessage(
 }
 
 export async function createStripeCheckoutSession(
-  product: 'premium' | 'coaching' | 'bundle',
+  product: 'premium' | 'coaching' | 'bundle' | 'coaching_plan',
   plan: 'monthly' | 'yearly' = 'monthly',
 ): Promise<StripeCheckoutSessionResult> {
   const response = await fetch('/.netlify/functions/createCheckoutSession', {

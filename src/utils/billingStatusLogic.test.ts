@@ -190,4 +190,127 @@ describe('billing-status production Edge Function logic', () => {
 
     expect(response.can_start_coaching).toBe(false);
   });
+
+  it('returns 9,960 JPY and 59.99 USD without double-adding for single coaching_plan_monthly subscriptions', () => {
+    const jpyCoaching = buildCoachingBillingStatus(
+      {
+        provider: 'stripe',
+        provider_price_lookup_key: 'jazzify_coaching_plan_monthly_jpy',
+        status: 'active',
+        entitlement_state: 'active',
+        current_period_ends_at: '2027-01-20T00:00:00Z',
+        pending_cancel_effective_at: null,
+        pending_cancel_status: null,
+        billing_currency: 'JPY',
+      },
+      { isBundledWithPremium: true, nowMs },
+    );
+
+    const jpyRes = buildBillingResponse(
+      'stripe',
+      'active',
+      'active',
+      'coaching_plan_monthly',
+      true,
+      null,
+      '2027-01-20T00:00:00Z',
+      null,
+      null,
+      null,
+      false,
+      false,
+      'JPY',
+      jpyCoaching,
+    );
+    expect(jpyRes.next_billing_amount_jpy).toBe(9960);
+    expect(jpyRes.next_billing_amount_usd).toBeNull();
+    expect(jpyRes.coaching_subscription?.next_billing_amount_jpy).toBe(9960);
+
+    const usdCoaching = buildCoachingBillingStatus(
+      {
+        provider: 'stripe',
+        provider_price_lookup_key: 'jazzify_coaching_plan_monthly_usd',
+        status: 'active',
+        entitlement_state: 'active',
+        current_period_ends_at: '2027-01-20T00:00:00Z',
+        pending_cancel_effective_at: null,
+        pending_cancel_status: null,
+        billing_currency: 'USD',
+      },
+      { isBundledWithPremium: true, nowMs },
+    );
+
+    const usdRes = buildBillingResponse(
+      'stripe',
+      'active',
+      'active',
+      'coaching_plan_monthly',
+      true,
+      null,
+      '2027-01-20T00:00:00Z',
+      null,
+      null,
+      null,
+      false,
+      false,
+      'USD',
+      usdCoaching,
+    );
+    expect(usdRes.next_billing_amount_usd).toBe(59.99);
+    expect(usdRes.next_billing_amount_jpy).toBeNull();
+    expect(usdRes.coaching_subscription?.next_billing_amount_usd).toBe(59.99);
+  });
+
+  it('reverts next billing amount to 24.99 USD when single coaching_plan_monthly has scheduled downgrade to core_monthly', () => {
+    const usdCoaching = buildCoachingBillingStatus(
+      {
+        provider: 'stripe',
+        provider_price_lookup_key: 'jazzify_coaching_plan_monthly_usd',
+        status: 'canceled',
+        entitlement_state: 'cancelled_but_active_until_end',
+        current_period_ends_at: '2027-01-20T00:00:00Z',
+        pending_cancel_effective_at: '2027-01-20T00:00:00Z',
+        pending_cancel_status: 'scheduled',
+        billing_currency: 'USD',
+      },
+      { isBundledWithPremium: true, nowMs },
+    );
+
+    const res = buildBillingResponse(
+      'stripe',
+      'active',
+      'active',
+      'coaching_plan_monthly',
+      true,
+      null,
+      '2027-01-20T00:00:00Z',
+      'core_monthly',
+      '2027-01-20T00:00:00Z',
+      null,
+      false,
+      false,
+      'USD',
+      usdCoaching,
+    );
+    expect(res.next_billing_amount_usd).toBe(24.99);
+    expect(res.coaching_subscription?.next_billing_amount_usd).toBeNull();
+  });
+
+  it('allows can_start_coaching only for active Stripe core_monthly and blocks Lemon/yearly', () => {
+    const stripeMonthly = buildBillingResponse(
+      'stripe', 'active', 'active', 'core_monthly', true, null, '2027-01-20T00:00:00Z',
+      null, null, null, false, false, 'JPY', null,
+    );
+    const stripeYearly = buildBillingResponse(
+      'stripe', 'active', 'active', 'core_yearly', true, null, '2027-07-11T00:00:00Z',
+      null, null, null, false, false, 'JPY', null,
+    );
+    const lemonMonthly = buildBillingResponse(
+      'lemon', 'active', 'active', 'core_monthly', true, null, '2027-01-12T00:00:00Z',
+      null, null, null, false, true, 'USD', null,
+    );
+    expect(stripeMonthly.can_start_coaching).toBe(true);
+    expect(stripeYearly.can_start_coaching).toBe(false);
+    expect(lemonMonthly.can_start_coaching).toBe(false);
+  });
 });

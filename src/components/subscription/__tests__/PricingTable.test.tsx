@@ -113,7 +113,7 @@ describe('PricingTable', () => {
     };
 
     render(<PricingTable />);
-    expect(screen.getByText(/\+¥5,980\/月/)).toBeDefined();
+    expect(screen.getByText(/月額プレミアムから即時アップグレード可/)).toBeDefined();
     expect(screen.getByRole('button', { name: '現在のプラン' })).toBeDefined();
   });
 

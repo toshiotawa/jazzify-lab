@@ -26,23 +26,33 @@ export const COACHING_PRICING_USD = {
   monthly: 39,
 } as const;
 
+export const COACHING_PLAN_PRICING_JPY = {
+  monthly: 9960,
+} as const;
+
+export const COACHING_PLAN_PRICING_USD = {
+  monthly: 59.99,
+} as const;
+
 export const BUNDLE_PRICING_JPY = {
-  monthly: PREMIUM_PRICING_JPY.monthly + COACHING_PRICING_JPY.monthly,
+  monthly: COACHING_PLAN_PRICING_JPY.monthly,
 } as const;
 
 export const BUNDLE_PRICING_USD = {
-  monthly: Number((PREMIUM_PRICING_USD.monthly + COACHING_PRICING_USD.monthly).toFixed(2)),
+  monthly: COACHING_PLAN_PRICING_USD.monthly,
 } as const;
 
 export function billingAmountJpyForPlanCode(planCode: string): number | null {
   if (planCode === 'core_monthly') return PREMIUM_PRICING_JPY.monthly;
   if (planCode === 'core_yearly') return PREMIUM_PRICING_JPY.yearly;
+  if (planCode === 'coaching_plan_monthly') return COACHING_PLAN_PRICING_JPY.monthly;
   return null;
 }
 
 export function billingAmountUsdForPlanCode(planCode: string): number | null {
   if (planCode === 'core_monthly') return PREMIUM_PRICING_USD.monthly;
   if (planCode === 'core_yearly') return PREMIUM_PRICING_USD.yearly;
+  if (planCode === 'coaching_plan_monthly') return COACHING_PLAN_PRICING_USD.monthly;
   return null;
 }
 
@@ -79,7 +89,7 @@ export function formatBillingAmountLabel(
   const amount = billingAmountForPlanCode(planCode, currency);
   if (amount === null) return null;
   const formatted = formatAmountForCurrency(amount, currency);
-  if (planCode === 'core_monthly') {
+  if (planCode === 'core_monthly' || planCode === 'coaching_plan_monthly') {
     return locale === 'en' ? `${formatted} / month` : `${formatted} / 月`;
   }
   if (planCode === 'core_yearly') {
@@ -95,7 +105,7 @@ export function formatBillingAmountValue(
   currency: BillingCurrency = 'JPY',
 ): string {
   const formatted = formatAmountForCurrency(amount, currency);
-  if (planCode === 'core_monthly') {
+  if (planCode === 'core_monthly' || planCode === 'coaching_plan_monthly') {
     return locale === 'en' ? `${formatted}/month` : `${formatted}/月`;
   }
   if (planCode === 'core_yearly') {

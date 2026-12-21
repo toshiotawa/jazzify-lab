@@ -72,8 +72,8 @@ const webTermsJa: TermsArticle[] = [
     id: 'fees',
     title: '第6条（利用料金）',
     paragraphs: [
-      '本サービスの新規受付対象の有料プランは「プレミアムプラン」および上位プランの「プレミアム＋コーチングプラン」とします。利用料金は、プレミアムプランが月額3,980円（税込）または$24.99/月、プレミアム＋コーチングプランが月額9,960円（税込）または$63.99/月（既存プレミアムプラン会員がコーチングを追加アップグレードする場合は月額5,980円（税込）または$39/月）とします。なお、年額プラン（34,800円（税込）または$199/年）は新規受付を終了しており、既存契約者のみ解約または月額プランへ変更するまで現行条件で継続されます。',
-      '当社所定の条件に該当する利用者には、無料プラン（Free会員）からのプレミアム＋コーチングプラン初回同時申込時に限り、7日間の無料トライアル期間（以下「トライアル」といいます。）を付与することがあります。プレミアムプラン単体への新規申込、既存プレミアムプラン会員によるコーチング機能の追加申込、又は過去に無料トライアルを利用済みの場合はトライアルの対象外となり、その他所定の条件により対象外となる場合があります。',
+      '本サービスの新規受付対象の有料プランは「プレミアムプラン」および上位プランの「プレミアム＋コーチングプラン」とします。利用料金は、プレミアムプランが月額3,980円（税込）または$24.99/月、プレミアム＋コーチングプランが月額9,960円（税込）または$59.99/月とします（既存のStripe月額プレミアム会員から上位プランへ即時アップグレードする場合は残期間分の差額を日割り請求します）。なお、年額プラン（34,800円（税込）または$199/年）は新規受付を終了しており、既存契約者のみ解約または月額プランへ変更するまで現行条件で継続されます。',
+      '当社所定の条件に該当する利用者には、無料プラン（Free会員）からのプレミアム＋コーチングプラン初回申込時に限り、7日間の無料トライアル期間（以下「トライアル」といいます。）を付与することがあります。プレミアムプラン単体への新規申込、既存プレミアムプラン会員からのアップグレード、又は過去に無料トライアルを利用済みの場合はトライアルの対象外となり、その他所定の条件により対象外となる場合があります。',
       '利用料金は、申込画面、決済画面又は当社が別途表示する方法により明示します。',
       '当社は、必要に応じて利用料金を変更することがあります。この場合、変更後の料金の適用時期及び内容を事前に合理的な方法で周知します。',
     ],
@@ -233,8 +233,8 @@ const webTermsEn: TermsArticle[] = [
     id: 'fees',
     title: 'Article 6 (Fees)',
     paragraphs: [
-      'Paid plans open for new signups are the Premium Plan (¥3,980/month tax included or $24.99/month) and the higher-tier Premium + Coaching Plan (¥9,960/month tax included or $63.99/month; existing Premium members can upgrade for +¥5,980/month tax included or +$39/month), depending on your account billing currency. Annual plans (¥34,800/year tax included or $199/year) are closed to new signups; existing annual subscribers continue under their current terms until cancelled or switched to monthly.',
-      'Eligible users may be granted a seven-day free trial period (the “Trial”) only upon initial combined signup for the Premium + Coaching Plan from a Free account. Standalone Premium signups, coaching add-on upgrades from an existing Premium Plan, users who have previously used a free trial, and other ineligible users do not qualify for the Trial.',
+      'Paid plans open for new signups are the Premium Plan (¥3,980/month tax included or $24.99/month) and the higher-tier Premium + Coaching Plan (¥9,960/month tax included or $59.99/month), depending on your account billing currency (existing monthly Stripe Premium members can upgrade immediately with the prorated difference billed at the time of upgrade). Annual plans (¥34,800/year tax included or $199/year) are closed to new signups; existing annual subscribers continue under their current terms until cancelled or switched to monthly.',
+      'Eligible users may be granted a seven-day free trial period (the “Trial”) only upon initial signup for the Premium + Coaching Plan from a Free account. Standalone Premium signups, upgrades from an existing Premium Plan, users who have previously used a free trial, and other ineligible users do not qualify for the Trial.',
       'Fees are displayed on the application screen, checkout screen, or by other means specified by the Company.',
       'The Company may change fees when necessary. In such cases, the Company shall notify users in advance by reasonable means of the effective date and content of the change.',
     ],
@@ -669,7 +669,7 @@ const iosTermsEn: TermsArticle[] = [
 
 const webHighlightsJa: string[] = [
   '本サービスはジャズ学習支援を目的としたウェブサービスです。',
-  '有料プランはプレミアム（月額3,980円（税込））と上位プランのプレミアム＋コーチング（月額9,960円（税込）、既存プレミアム会員の追加アップグレード時は月額5,980円（税込））です。7日間無料トライアルはFree会員からのプレミアム＋コーチング初回同時申込時のみ対象となります（既存プレミアム会員の追加申込・過去の無料体験利用済みは対象外。年額プランは新規受付終了、既存契約者のみ継続・月額変更可）。',
+  '有料プランはプレミアム（月額3,980円（税込））と上位プランのプレミアム＋コーチング（月額9,960円（税込））です。7日間無料トライアルはFree会員からのプレミアム＋コーチング初回申込時のみ対象となります（既存プレミアム会員からのアップグレード・過去の無料体験利用済みは対象外。年額プランは新規受付終了、既存契約者のみ継続・月額変更可）。',
   'お支払いはStripeまたはLemon Squeezy等を通じて行い、トライアル終了後は月額プランは1か月単位、年額プランは1年単位で自動更新されます。解約は次回更新前までに所定の手続きが必要です。',
   '実況配信・動画投稿は原則として許可されています（第9条）。有料コンテンツを含む配信も可能です。',
   '禁止事項、免責、個人情報の取扱いは本規約およびプライバシーポリシーに従います。',
@@ -677,7 +677,7 @@ const webHighlightsJa: string[] = [
 
 const webHighlightsEn: string[] = [
   'The Service is a web-based platform for jazz learning support.',
-  'Paid plans are Premium (¥3,980/month tax incl. or $24.99/month) and Premium + Coaching (¥9,960/month tax incl. or $63.99/month; +¥5,980/month or +$39/month when upgrading from Premium). The 7-day free trial applies only to eligible first-time combined Premium + Coaching signups from a Free account (not available for upgrades from Premium or if previously used). Annual plans are closed to new signups; existing annual subscribers remain active until cancelled or switched to monthly.',
+  'Paid plans are Premium (¥3,980/month tax incl. or $24.99/month) and Premium + Coaching (¥9,960/month tax incl. or $59.99/month). The 7-day free trial applies only to eligible first-time Premium + Coaching signups from a Free account (not available for upgrades from Premium or if previously used). Annual plans are closed to new signups; existing annual subscribers remain active until cancelled or switched to monthly.',
   'Payment is processed through Stripe, Lemon Squeezy, or other designated processors; after any trial, monthly plans renew every month and annual plans renew every year. Cancel before the next renewal as instructed.',
   'Live streaming and video uploads are generally permitted (Article 9), including paid plan content.',
   'Prohibited conduct, disclaimers, and personal data handling are governed by these Terms and the Privacy Policy.',

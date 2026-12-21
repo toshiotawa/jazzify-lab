@@ -1,6 +1,8 @@
 import type { Handler } from '@netlify/functions';
 import Stripe from 'stripe';
 import {
+  STRIPE_SUBSCRIPTION_EXPAND,
+  assertUsdPriceEligibleForManagedPayments,
   authenticateRequest,
   billingCorsHeaders,
   extractActiveScheduleId,
@@ -12,22 +14,43 @@ import {
   resolvePreservedScheduleDiscounts,
   resolveStripePriceByLookupKey,
   retrieveExpandedStripeSubscription,
+  stripeCoachingPlanLookupKeyForCurrency,
   stripeLookupKeyForPlan,
   stripePlanCodeForLookupKey,
-  stripePlanTargetForPlanCode,
-  type StripePlanTarget,
+  userHasCurrentCoaching,
 } from './lib/stripeBilling';
 
 type ChangePlanBody = { target?: unknown };
 
-const parseTarget = (body: string | null): StripePlanTarget | null => {
+export type StripeChangePlanTarget = 'monthly' | 'yearly' | 'coaching_monthly';
+
+const parseTarget = (body: string | null): StripeChangePlanTarget | null => {
   if (!body) return null;
   try {
     const parsed = JSON.parse(body) as ChangePlanBody;
-    return parsed.target === 'monthly' || parsed.target === 'yearly' ? parsed.target : null;
+    if (
+      parsed.target === 'monthly' ||
+      parsed.target === 'yearly' ||
+      parsed.target === 'coaching_monthly'
+    ) {
+      return parsed.target;
+    }
+    return null;
   } catch {
     return null;
   }
+};
+
+const isStripePaymentFailureError = (error: unknown): boolean => {
+  if (typeof error !== 'object' || error === null) return false;
+  const record = error as { type?: unknown; statusCode?: unknown; code?: unknown };
+  if (record.type === 'StripeCardError' || record.type === 'card_error') return true;
+  if (record.statusCode === 402) return true;
+  return (
+    record.code === 'card_declined' ||
+    record.code === 'payment_intent_authentication_failure' ||
+    record.code === 'insufficient_funds'
+  );
 };
 
 export const scheduleStripePlanChange = async (
@@ -111,7 +134,7 @@ export const handler: Handler = async (event) => {
       return {
         statusCode: 400,
         headers: billingCorsHeaders,
-        body: JSON.stringify({ error: 'Invalid target. Use monthly.' }),
+        body: JSON.stringify({ error: 'Invalid target. Use monthly or coaching_monthly.' }),
       };
     }
     if (target === 'yearly') {
@@ -152,14 +175,6 @@ export const handler: Handler = async (event) => {
         body: JSON.stringify({ error: 'Plan change is not available in the current state' }),
       };
     }
-    if (stripePlanTargetForPlanCode(row.plan_code) === target) {
-      return {
-        statusCode: 409,
-        headers: billingCorsHeaders,
-        body: JSON.stringify({ error: 'Already on the requested plan' }),
-      };
-    }
-
     const stripe = getStripeClient();
     const current = await retrieveExpandedStripeSubscription(stripe, row.provider_subscription_id);
     if (
@@ -174,7 +189,11 @@ export const handler: Handler = async (event) => {
         }),
       };
     }
-    const { coaching: bundledCoachingItem } = extractSubscriptionItemsByKind(current);
+    const {
+      premium: premiumItem,
+      coaching: bundledCoachingItem,
+      coachingPlan: coachingPlanItem,
+    } = extractSubscriptionItemsByKind(current);
     if (bundledCoachingItem) {
       return {
         statusCode: 409,
@@ -193,6 +212,111 @@ export const handler: Handler = async (event) => {
     }
 
     const billingCurrency = row.billing_currency === 'USD' ? 'USD' : 'JPY';
+
+    if (target === 'coaching_monthly') {
+      if (row.plan_code !== 'core_monthly' || !premiumItem || coachingPlanItem) {
+        return {
+          statusCode: 409,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({
+            error: 'Immediate coaching upgrade is only available for active monthly Premium plans',
+          }),
+        };
+      }
+      if (current.status !== 'active') {
+        return {
+          statusCode: 409,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({
+            error: 'Immediate coaching upgrade requires an active paid Premium subscription',
+          }),
+        };
+      }
+      if (current.items.data.length !== 1) {
+        return {
+          statusCode: 409,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({
+            error: 'Plan change is not available for multi-item subscriptions',
+          }),
+        };
+      }
+      if (await userHasCurrentCoaching(supabase, userId)) {
+        return {
+          statusCode: 409,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({ error: 'Coaching subscription is already active' }),
+        };
+      }
+
+      const coachingPrice = await resolveStripePriceByLookupKey(
+        stripe,
+        stripeCoachingPlanLookupKeyForCurrency(billingCurrency),
+      );
+      if (billingCurrency === 'USD') {
+        assertUsdPriceEligibleForManagedPayments(coachingPrice);
+      }
+
+      let updated: Stripe.Subscription;
+      try {
+        updated = await stripe.subscriptions.update(current.id, {
+          items: [{ id: premiumItem.itemId, price: coachingPrice.id }],
+          proration_behavior: 'always_invoice',
+          payment_behavior: 'error_if_incomplete',
+          expand: [...STRIPE_SUBSCRIPTION_EXPAND],
+        });
+      } catch (upgradeError) {
+        if (isStripePaymentFailureError(upgradeError)) {
+          return {
+            statusCode: 402,
+            headers: billingCorsHeaders,
+            body: JSON.stringify({
+              error:
+                'Immediate payment for the prorated upgrade failed. Please update your payment method and try again.',
+              error_code: 'payment_failed',
+            }),
+          };
+        }
+        throw upgradeError;
+      }
+
+      await mirrorStripeSubscription(supabase, updated, { stripe });
+      await supabase.from('subscription_events').insert({
+        user_id: userId,
+        provider: 'stripe',
+        event_type: 'plan_upgraded_to_coaching',
+        provider_event_id: null,
+        payload: {
+          provider_subscription_id: updated.id,
+          from_plan_code: row.plan_code,
+          to_plan_code: stripePlanCodeForLookupKey(coachingPrice.lookup_key ?? null),
+          to_price_lookup_key: coachingPrice.lookup_key,
+          proration_behavior: 'always_invoice',
+        },
+        processing_status: 'processed',
+        processed_at: new Date().toISOString(),
+        livemode: updated.livemode,
+      });
+
+      return {
+        statusCode: 200,
+        headers: billingCorsHeaders,
+        body: JSON.stringify({
+          ok: true,
+          upgraded: true,
+          plan_code: stripePlanCodeForLookupKey(coachingPrice.lookup_key ?? null),
+        }),
+      };
+    }
+
+    if (row.plan_code === 'core_monthly') {
+      return {
+        statusCode: 409,
+        headers: billingCorsHeaders,
+        body: JSON.stringify({ error: 'Already on the requested plan' }),
+      };
+    }
+
     const price = await resolveStripePriceByLookupKey(
       stripe,
       stripeLookupKeyForPlan('premium', target, billingCurrency),

@@ -1782,11 +1782,11 @@ const AccountPage: React.FC = () => {
                             <p className="text-xs text-gray-300 leading-relaxed">
                               {isEnglishCopy
                                 ? billingCurrency === 'USD'
-                                  ? 'Keep your current Premium plan and upgrade to Premium + Coaching for +$39/month via Stripe.'
-                                  : 'Keep your current Premium plan and upgrade to Premium + Coaching for +¥5,980/month via Stripe.'
+                                  ? 'Upgrade your monthly Premium plan to Premium + Coaching ($59.99/month). The prorated difference for the remaining period is billed immediately.'
+                                  : 'Upgrade your monthly Premium plan to Premium + Coaching (¥9,960/month, tax incl.). The prorated difference for the remaining period is billed immediately.'
                                 : billingCurrency === 'USD'
-                                  ? '現在のプレミアム契約を活かしたまま、月額$39の追加で上位プラン（プレミアム＋コーチング）へアップグレードできます。'
-                                  : '現在のプレミアム契約を活かしたまま、月額5,980円（税込）の追加で上位プラン（プレミアム＋コーチング）へアップグレードできます。'}
+                                  ? '上位プラン（プレミアム＋コーチング：月額$59.99）へ即時アップグレードできます。初回は残期間分の差額のみ日割り請求されます。'
+                                  : '上位プラン（プレミアム＋コーチング：月額9,960円・税込）へ即時アップグレードできます。初回は残期間分の差額のみ日割り請求されます。'}
                             </p>
 
                             {!isIOSWebView() ? (

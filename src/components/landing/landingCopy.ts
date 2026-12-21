@@ -652,7 +652,7 @@ const COPY_JA: LandingCopy = {
     trial: {
       heading: '7日間無料トライアル',
       body: [
-        'Web版では、Free会員の方が「プレミアム＋コーチング（月額¥9,960）」を初めて同時にお申し込みいただいた際に限り、7日間の無料トライアルが始まります。プレミアム単体プラン、既存プレミアム会員からの追加申込、過去に無料体験を利用済みの場合は対象外です。',
+        'Web版では、Free会員の方が「プレミアム＋コーチング（月額¥9,960）」を初めてお申し込みいただいた際に限り、7日間の無料トライアルが始まります。プレミアム単体プラン、既存プレミアム会員からのアップグレード、過去に無料体験を利用済みの場合は対象外です。',
         '無料登録だけではトライアルは開始されません。トライアル開始時には支払い方法の登録が必要で、期間中に解約すれば料金は発生しません。',
       ],
     },
@@ -681,9 +681,9 @@ const COPY_JA: LandingCopy = {
       price: '¥9,960',
       jpyAmount: 9960,
       priceSuffix: '/月（税込）',
-      badge: 'Free初回同時申込・7日間無料',
+      badge: 'Free初回限定・7日間無料',
       highlights: [
-        { text: 'Free会員からの初回同時申込限定で7日間無料トライアル付き', jpyAmount: null },
+        { text: 'Free会員からの初回申込限定で7日間無料トライアル付き', jpyAmount: null },
       ],
       features: [
         'Premiumの全機能（全コース・全モード）',
@@ -694,8 +694,8 @@ const COPY_JA: LandingCopy = {
       cta: '初回7日間無料で始める',
     },
     notes: [
-      '既存Premium会員の方は、個別コーチング（月額5,980円・税込）を別契約として追加できます（7日間無料の対象外）。',
-      'いつでも解約できます（コーチングのみの解約も可能）。解約後も、支払済み期間の終了までは利用できます。',
+      '既存のStripe月額Premium会員の方は、残期間分の差額のみ日割り請求で即時アップグレードできます（7日間無料の対象外）。',
+      'いつでもプレミアム月額へのダウングレードや解約ができます。手続き後も、支払済み期間の終了までは利用できます。',
       'WebとiOSで同じアカウントを使えますが、課金はどちらか一方のみです（Webで購読中はiOSの課金画面は表示されず、その逆も同様）。',
     ],
   },
@@ -787,7 +787,7 @@ const COPY_JA: LandingCopy = {
     heading: '今日の練習から、始めよう。',
     body: ['あなたの目標に合わせた14日間のプランで、一歩ずつ。'],
     cta: 'コーチングを見る',
-    note: '有料Premium会員向けの別契約です。',
+    note: 'Premiumの全機能を含む上位プランです（Free初回は7日間無料）。',
   },
   footer: {
     blurb: 'あなたに合った練習プランで、ジャズを学ぶサービス。',
@@ -1098,7 +1098,7 @@ const COPY_EN: LandingCopy = {
     trial: {
       heading: '7-day free trial',
       body: [
-        'On the Web, the 7-day free trial applies only when a Free member subscribes to Premium + Coaching ($63.99/month) for the first time as a bundle. Standalone Premium plans, add-on upgrades from existing Premium memberships, and accounts that have already used a trial are excluded.',
+        'On the Web, the 7-day free trial applies only when a Free member subscribes to Premium + Coaching ($59.99/month) for the first time. Standalone Premium plans, upgrades from existing Premium memberships, and accounts that have already used a trial are excluded.',
         'It does not start at free signup. A payment method is required when the trial begins, and you will not be charged if you cancel during the trial.',
       ],
     },
@@ -1124,12 +1124,12 @@ const COPY_EN: LandingCopy = {
     },
     coachingBundle: {
       name: 'Premium + Coaching',
-      price: '$63.99',
+      price: '$59.99',
       jpyAmount: null,
       priceSuffix: '/month',
       badge: '7-day trial · New from Free',
       highlights: [
-        { text: '7-day free trial for first-time bundle signups from Free', jpyAmount: null },
+        { text: '7-day free trial for first-time signups from Free', jpyAmount: null },
       ],
       features: [
         'All Premium features',
@@ -1140,8 +1140,8 @@ const COPY_EN: LandingCopy = {
       cta: 'Start 7-day free trial',
     },
     notes: [
-      'Existing paid Premium members can also add Personal Coaching ($39/month) as a separate monthly subscription (no 7-day free trial).',
-      'Cancel anytime (you can cancel coaching alone or both). After cancellation, you keep access until the end of the period you have paid for.',
+      'Existing monthly Stripe Premium members can upgrade immediately to Premium + Coaching with the prorated difference billed now (no 7-day free trial).',
+      'Downgrade to Premium or cancel anytime. After scheduling a change or cancellation, you keep access until the end of the period you have paid for.',
       'You can use the same account on Web and iOS, but billing is exclusive to one platform (if you subscribe on Web, iOS billing is unavailable, and vice versa).',
       'Prices are charged in US dollars (USD).',
     ],
