@@ -286,6 +286,19 @@ struct SettingsView: View {
                     Spacer()
                 }
             }
+
+            NavigationLink {
+                AudioInputGuideView(locale: locale)
+            } label: {
+                HStack {
+                    Label(
+                        locale == .ja ? "音声入力ガイド" : "Audio Input Guide",
+                        systemImage: "mic.fill"
+                    )
+                    .foregroundStyle(.white)
+                    Spacer()
+                }
+            }
         } header: {
             Text("MIDI")
         }

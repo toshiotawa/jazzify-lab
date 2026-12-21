@@ -8,9 +8,10 @@ import {
 
 interface LpChordRunVideoProps {
   copy: LandingChordRunVideoCopy;
+  hideHeading?: boolean;
 }
 
-export const LpChordRunVideo: React.FC<LpChordRunVideoProps> = ({ copy }) => (
+export const LpChordRunVideo: React.FC<LpChordRunVideoProps> = ({ copy, hideHeading = false }) => (
   <div className="lp-chord-run-video">
     <LpYouTubeVideo
       copy={copy}
@@ -18,6 +19,7 @@ export const LpChordRunVideo: React.FC<LpChordRunVideoProps> = ({ copy }) => (
       startSeconds={CHORD_RUN_VIDEO_START_SECONDS}
       gaEventName="lp_chord_run_video_play"
       className=""
+      hideHeading={hideHeading}
     />
   </div>
 );

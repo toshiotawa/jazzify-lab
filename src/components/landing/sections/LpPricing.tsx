@@ -29,16 +29,19 @@ interface PricingCardProps {
 }
 
 const PricingCard: React.FC<PricingCardProps> = ({ plan, emphasized }) => (
-  <div
-    className="lp-card p-8 flex flex-col relative"
-    style={emphasized ? { border: '2px solid var(--lp-gold)' } : undefined}
-  >
-    {plan.badge !== null && (
-      <span className="lp-pill-gold lp-pill absolute -top-3 left-1/2 -translate-x-1/2">
-        {plan.badge}
-      </span>
-    )}
-
+  <div className="flex flex-col">
+    {/* バッジはカードの外（上）に置き、プラン名と重ならないようにする */}
+    <div className="flex min-h-8 items-end justify-center pb-2">
+      {plan.badge !== null && (
+        <span className="lp-pill-gold lp-pill max-w-full text-center leading-snug">
+          {plan.badge}
+        </span>
+      )}
+    </div>
+    <div
+      className="lp-card p-8 flex flex-col flex-1 relative"
+      style={emphasized ? { border: '2px solid var(--lp-gold)' } : undefined}
+    >
     <p className="font-bold text-sm tracking-wide" style={{ color: 'var(--lp-ink-muted)' }}>
       {plan.name}
     </p>
@@ -81,6 +84,7 @@ const PricingCard: React.FC<PricingCardProps> = ({ plan, emphasized }) => (
     >
       {plan.cta}
     </Link>
+    </div>
   </div>
 );
 

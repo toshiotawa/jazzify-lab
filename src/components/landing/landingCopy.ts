@@ -69,6 +69,26 @@ interface LandingSolutionCopy {
   highlights: LandingHighlight[];
 }
 
+export interface LandingInstrumentMethodCopy {
+  /** 「MIDI接続」「マイク音声入力」などの方式ラベル */
+  label: string;
+  title: string;
+  instruments: string[];
+  description: string;
+  imageAlt: string;
+}
+
+/** 「あなたの楽器で」セクションの強調表示用コピー */
+export interface LandingInstrumentInputCopy {
+  eyebrow: string;
+  /** 改行位置を制御するため行単位で持つ */
+  headingLines: string[];
+  lead: string;
+  midi: LandingInstrumentMethodCopy;
+  audio: LandingInstrumentMethodCopy;
+  note: string;
+}
+
 interface LandingMainQuestCopy {
   heading: string;
   body: string[];
@@ -296,6 +316,7 @@ interface LandingCopy {
   demo: LandingDemoCopy;
   pain: LandingPainCopy;
   solution: LandingSolutionCopy;
+  instrumentInput: LandingInstrumentInputCopy;
   mainQuest: LandingMainQuestCopy;
   roadmap: LandingRoadmapCopy;
   beforeAfter: LandingBeforeAfterCopy;
@@ -385,6 +406,29 @@ const COPY_JA: LandingCopy = {
         imageAlt: '聴いたフレーズを弾き返すプレイ画面',
       },
     ],
+  },
+  instrumentInput: {
+    eyebrow: 'YOUR INSTRUMENT',
+    headingLines: ['あなたの楽器で、', 'そのまま練習できる。'],
+    lead:
+      'ピアノ・キーボードはMIDI接続で、ギター・ベース・サックス・管楽器・声などはマイクの音声入力で。弾いた音・出した音をリアルタイムに判定します。',
+    midi: {
+      label: 'MIDI接続',
+      title: 'ピアノ・キーボード',
+      instruments: ['ピアノ', '電子ピアノ', 'MIDIキーボード'],
+      description:
+        'MIDIキーボードや電子ピアノをつなぐと、弾いた鍵盤をそのまま正確に判定します。',
+      imageAlt: 'iPhoneとMIDIキーボードをUSB-Cケーブルで接続した図',
+    },
+    audio: {
+      label: 'マイク音声入力',
+      title: 'ギター・管楽器・声など',
+      instruments: ['ギター', 'ベース', 'サックス', 'トランペットなどの管楽器', '声'],
+      description:
+        'マイクで楽器の音を拾い、出した音程をリアルタイムに判定します。MIDIキーボードがなくても始められます。',
+      imageAlt: 'アコースティックギターの近くに置いたiPhoneと、ギターに付けたワイヤレスピンマイクの図',
+    },
+    note: 'どちらの入力でも、同じコース・同じゲームで練習できます。',
   },
   mainQuest: {
     heading: '最初の到達点：Cブルースを通して演奏する。',
@@ -640,7 +684,6 @@ const COPY_JA: LandingCopy = {
       badge: 'Free初回同時申込・7日間無料',
       highlights: [
         { text: 'Free会員からの初回同時申込限定で7日間無料トライアル付き', jpyAmount: null },
-        { text: '内訳：Premium ¥3,980 + コーチング ¥5,980', jpyAmount: null },
       ],
       features: [
         'Premiumの全機能（全コース・全モード）',
@@ -687,6 +730,15 @@ const COPY_JA: LandingCopy = {
         answer: [
           '不要です。PCやスマホのマイクで使えます。',
           'ギターやベースなどは、オーディオインターフェース経由で音を入れることもできます。大きい音を出せないときは、その方法も向いています。',
+          '本体のマイクで音がうまく拾えないときは、USB-C接続のワイヤレス（Bluetooth）ピンマイクがおすすめです。例：BILIWAL【360°集音ピンマイク】type-C ピンマイク ワイヤレス iPhone/Android対応 瞬時接続 ノイズ軽減 7時間連続使用',
+        ],
+      },
+      {
+        question: '音がうまく認識されません。',
+        answer: [
+          '楽器の音が出るところと、端末のマイクを近づけてください。人間には聞こえていても、マイクにはうまく集音できないことがあります。',
+          '特にギターやベースの生音などは、iPhoneやPCの本体のマイクだけでは拾いきれないことがあります。',
+          '難しい場合は、上記のようなBluetooth / USB-C ワイヤレスピンマイク（例：BILIWAL【360°集音ピンマイク】type-C ピンマイク ワイヤレス iPhone/Android対応 瞬時接続 ノイズ軽減 7時間連続使用）をご使用ください。',
         ],
       },
       {
@@ -822,6 +874,29 @@ const COPY_EN: LandingCopy = {
         imageAlt: 'Gameplay where you play back a phrase you heard',
       },
     ],
+  },
+  instrumentInput: {
+    eyebrow: 'YOUR INSTRUMENT',
+    headingLines: ['Practice on your own instrument,', 'just as it is.'],
+    lead:
+      'Piano and keyboards connect over MIDI. Guitar, bass, saxophone, wind instruments, voice, and more use microphone input. Every note you play or sing is judged in real time.',
+    midi: {
+      label: 'MIDI connection',
+      title: 'Piano & keyboards',
+      instruments: ['Piano', 'Digital piano', 'MIDI keyboard'],
+      description:
+        'Connect a MIDI keyboard or digital piano, and the keys you play are detected accurately.',
+      imageAlt: 'An iPhone connected to a MIDI keyboard with a USB-C cable',
+    },
+    audio: {
+      label: 'Microphone input',
+      title: 'Guitar, winds, voice & more',
+      instruments: ['Guitar', 'Bass', 'Saxophone', 'Trumpet and other winds', 'Voice'],
+      description:
+        'The microphone picks up your instrument, and each pitch is judged in real time. You can start without a MIDI keyboard.',
+      imageAlt: 'An iPhone placed near an acoustic guitar, with a wireless lavalier microphone clipped to the guitar',
+    },
+    note: 'Whichever input you use, you practice with the same courses and the same games.',
   },
   mainQuest: {
     heading: 'Your first goal: play a complete C blues.',
@@ -1055,7 +1130,6 @@ const COPY_EN: LandingCopy = {
       badge: '7-day trial · New from Free',
       highlights: [
         { text: '7-day free trial for first-time bundle signups from Free', jpyAmount: null },
-        { text: 'Premium $24.99 + Coaching $39', jpyAmount: null },
       ],
       features: [
         'All Premium features',
@@ -1103,6 +1177,15 @@ const COPY_EN: LandingCopy = {
         answer: [
           'No. The microphone on your computer or phone is enough.',
           'Guitar, bass, and similar instruments can also go through an audio interface. That option helps when you cannot play loudly.',
+          'If the built-in microphone does not pick up your instrument well, we recommend a USB-C wireless (Bluetooth) lavalier microphone, such as: BILIWAL【360°集音ピンマイク】type-C ピンマイク ワイヤレス iPhone/Android対応 瞬時接続 ノイズ軽減 7時間連続使用',
+        ],
+      },
+      {
+        question: "My sound isn't recognized well.",
+        answer: [
+          "Move your device's microphone close to where your instrument produces sound. Even if you can hear it clearly, the microphone may not pick it up well.",
+          'In particular, the acoustic sound of guitar or bass may be too quiet for the built-in microphone of an iPhone or computer.',
+          "If that's difficult, use a Bluetooth / USB-C wireless lavalier microphone like the one mentioned above (e.g. BILIWAL【360°集音ピンマイク】type-C ピンマイク ワイヤレス iPhone/Android対応 瞬時接続 ノイズ軽減 7時間連続使用).",
         ],
       },
       {

@@ -8,6 +8,8 @@ interface LpYouTubeVideoProps {
   startSeconds?: number;
   gaEventName: string;
   className?: string;
+  /** セクション見出しとして同じ文言を出している場合に、動画側の h3 を省く */
+  hideHeading?: boolean;
 }
 
 /**
@@ -20,6 +22,7 @@ export const LpYouTubeVideo: React.FC<LpYouTubeVideoProps> = ({
   startSeconds = 0,
   gaEventName,
   className = 'lp-youtube-video',
+  hideHeading = false,
 }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const thumbnailBase = `https://i.ytimg.com/vi/${videoId}`;
@@ -39,7 +42,9 @@ export const LpYouTubeVideo: React.FC<LpYouTubeVideoProps> = ({
 
   return (
     <div className={className}>
-      <h3 className="lp-subtitle text-xl text-center mb-2">{copy.heading}</h3>
+      {hideHeading ? null : (
+        <h3 className="lp-subtitle text-xl text-center mb-2">{copy.heading}</h3>
+      )}
       <p
         className="lp-card-body text-center mb-6"
         style={{ color: 'var(--lp-ink-muted)' }}

@@ -66,6 +66,8 @@ struct LoginView: View {
 
                         midiKeyboardBuyingGuideLink
 
+                        audioInputGuideLink
+
                         Spacer()
                     }
                     .padding(.horizontal, 24)
@@ -262,6 +264,52 @@ struct LoginView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(locale == .ja ? "MIDIキーボードの選び方を開く" : "Open MIDI keyboard buying guide")
+    }
+
+    private var audioInputGuideLink: some View {
+        NavigationLink {
+            AudioInputGuideView(locale: locale)
+        } label: {
+            HStack(spacing: 12) {
+                ZStack {
+                    Circle()
+                        .fill(Color.purple.opacity(0.18))
+                        .frame(width: 38, height: 38)
+                    Image(systemName: "mic.fill")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(.purple)
+                }
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(locale == .ja ? "音声入力ガイド" : "Audio Input Guide")
+                        .font(.subheadline.bold())
+                        .foregroundStyle(.white)
+                    Text(locale == .ja
+                         ? "MIDIキーボードがなくても、楽器の音をマイクで入力できます"
+                         : "No MIDI keyboard? Play your instrument into the microphone.")
+                        .font(.caption)
+                        .foregroundStyle(.gray)
+                        .multilineTextAlignment(.leading)
+                }
+
+                Spacer(minLength: 8)
+
+                Image(systemName: "chevron.right")
+                    .font(.caption.bold())
+                    .foregroundStyle(.gray)
+            }
+            .padding(16)
+            .background(
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(Color(hex: "111827"))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(Color.purple.opacity(0.28), lineWidth: 1)
+                    )
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(locale == .ja ? "音声入力ガイドを開く" : "Open audio input guide")
     }
 
     // MARK: - MIDI

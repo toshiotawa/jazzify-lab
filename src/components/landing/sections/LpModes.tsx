@@ -82,37 +82,41 @@ export const LpModes: React.FC = () => {
           className="lp-display text-3xl sm:text-4xl md:text-5xl text-center mb-16"
           data-animate="from-behind"
         >
-          {copy.modes.heading}
+          {isEnglishCopy ? copy.modes.heading : (chordRunVideo?.heading ?? copy.modes.heading)}
         </h2>
 
-        <div
-          className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto"
-          data-animate="alt-cards"
-        >
-          {modes.map(({ mode, imageSrc, imageWidth, imageHeight }) => (
-            <ModeCard
-              key={mode.title}
-              mode={mode}
-              imageSrc={imageSrc}
-              imageWidth={imageWidth}
-              imageHeight={imageHeight}
-            />
-          ))}
-        </div>
+        {isEnglishCopy ? (
+          <>
+            <div
+              className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto"
+              data-animate="alt-cards"
+            >
+              {modes.map(({ mode, imageSrc, imageWidth, imageHeight }) => (
+                <ModeCard
+                  key={mode.title}
+                  mode={mode}
+                  imageSrc={imageSrc}
+                  imageWidth={imageWidth}
+                  imageHeight={imageHeight}
+                />
+              ))}
+            </div>
 
-        <div className="max-w-3xl mx-auto mt-14" data-animate="from-behind">
-          <LpChordRunDemo
-            copy={copy.modes.chordRunDemo}
-            demoId={isEnglishCopy ? 'demo_2' : 'demo_1'}
-            embedFrom={isEnglishCopy ? 'lp_en' : 'lp_ja'}
-            appStoreLabel={copy.platforms.appStoreCta}
-            appStoreAriaLabel={copy.footer.appStoreAria}
-          />
-        </div>
+            <div className="max-w-3xl mx-auto mt-14" data-animate="from-behind">
+              <LpChordRunDemo
+                copy={copy.modes.chordRunDemo}
+                demoId="demo_2"
+                embedFrom="lp_en"
+                appStoreLabel={copy.platforms.appStoreCta}
+                appStoreAriaLabel={copy.footer.appStoreAria}
+              />
+            </div>
+          </>
+        ) : null}
 
         {chordRunVideo ? (
-          <div className="max-w-3xl mx-auto mt-14" data-animate="from-behind">
-            <LpChordRunVideo copy={chordRunVideo} />
+          <div className="max-w-3xl mx-auto" data-animate="from-behind">
+            <LpChordRunVideo copy={chordRunVideo} hideHeading />
             <div className="lp-chord-run-comments">
               <h4 className="lp-eyebrow text-center mb-4">{chordRunVideo.commentsHeading}</h4>
               <figure className="lp-chord-run-comment">

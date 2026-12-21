@@ -60,6 +60,7 @@ struct InputMethodSection: View {
                 midiDeviceList
                 midiVolumeControl
             } else {
+                AudioInputGuideSummary(isEnglishCopy: isEnglishCopy)
                 voiceSettings
                 let maxSelectableChannels = max(2, availableInputChannels, voiceInputChannel)
                 Picker(isEnglishCopy ? "Input channel" : "入力チャンネル", selection: $voiceInputChannel) {
@@ -337,5 +338,37 @@ struct InputMethodSection: View {
     private func formattedLatencyMs(_ value: Double?) -> String {
         guard let value else { return "—" }
         return String(format: "%.0fms", value)
+    }
+}
+
+/// マイク入力を選んだときに表示する、音声入力の簡単な説明（画像つき）。
+/// NavigationStack の外（ゲーム中の設定シート等）でも使えるよう、リンクは置かず説明を直接表示する。
+private struct AudioInputGuideSummary: View {
+    let isEnglishCopy: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Image("audio_input_guide")
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: .infinity, maxHeight: 200)
+                .padding(8)
+                .background(
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(Color.white.opacity(0.04))
+                )
+                .accessibilityLabel(isEnglishCopy
+                     ? "An iPhone placed near an acoustic guitar, with a wireless lavalier microphone clipped to the guitar"
+                     : "アコースティックギターの近くに置いたiPhoneと、ギターに付けたワイヤレスピンマイクの図")
+
+            Text(isEnglishCopy
+                 ? "Move your device's microphone close to where your instrument produces sound. Acoustic guitar, bass, and similar instruments can be hard to capture with the built-in microphone; in that case, a USB-C wireless (Bluetooth) lavalier microphone is recommended."
+                 : "楽器の音が出るところに、端末のマイクを近づけてください。ギターやベースの生音などは本体のマイクだけでは拾いきれないことがあります。その場合は、USB-C接続のワイヤレス（Bluetooth）ピンマイクがおすすめです。")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+        }
+        .padding(.vertical, 4)
     }
 }
