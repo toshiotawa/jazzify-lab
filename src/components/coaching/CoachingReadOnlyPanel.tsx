@@ -592,7 +592,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                     className={i % 2 === 0 ? 'ml-auto w-fit max-w-[85%]' : 'w-fit max-w-[85%]'}
                   >
                     <p className="mb-1 text-xs text-violet-200">
-                      {i % 2 === 0 ? t('受講者', 'Student') : t('AIコーチ', 'AI Coach')}
+                      {i % 2 === 0 ? t('受講者', 'Student') : t('コーチ', 'Coach')}
                     </p>
                     <p
                       className={
@@ -606,12 +606,12 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                 <div className="mt-4 rounded-xl border border-slate-600/80 bg-slate-800/70 px-4 py-3 text-xs text-slate-300 leading-relaxed">
                   {coachingInJapan
                     ? t(
-                        '※架空の会話例です。実際は1日1回のAIコーチによる返信と、約2週間（ブロック切替）ごとの講師による方針・課題調整で進みます。',
-                        '* Fictional example conversation. In practice, you receive daily AI coach replies plus instructor plan adjustments roughly every two weeks (at each block transition).',
+                        '※架空の会話例です。メッセージの返信は1日1回をめどに行い、約2週間に1度、ブロックが変わるタイミングで永吉俊雄がカリキュラムの調整や個別の返信も行います。',
+                        '* Fictional example conversation. Messages are answered once a day, and your plan and assignments are updated roughly every two weeks (at each block transition).',
                       )
                     : t(
-                        '※架空の会話例です。実際は1日1回のAIコーチによる返信と、約2週間（ブロック切替）ごとのプラン・課題の自動調整で進みます。',
-                        '* Fictional example conversation. In practice, you receive daily AI coach replies and automated plan updates roughly every two weeks (at each block transition).',
+                        '※架空の会話例です。メッセージの返信は1日1回をめどに行い、約2週間（ブロック切替）ごとにプラン・課題が調整されます。',
+                        '* Fictional example conversation. Messages are answered once a day, and your plan and assignments are updated roughly every two weeks (at each block transition).',
                       )}
                 </div>
               </>

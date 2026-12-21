@@ -234,8 +234,8 @@ const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({
           const senderLabel =
             message.sender_role === 'ai'
               ? isEnglishCopy
-                ? 'AI Coach'
-                : 'AIコーチ'
+                ? 'Coach'
+                : 'コーチ'
               : isEnglishCopy
                 ? 'Coach'
                 : 'コーチ';

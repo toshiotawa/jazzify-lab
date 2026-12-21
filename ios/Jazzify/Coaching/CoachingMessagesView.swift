@@ -136,7 +136,7 @@ struct CoachingMessagesView: View {
     private func messageBubble(_ message: CoachingMessageRow) -> some View {
         let isMine = message.senderRole == "student"
         let senderLabel = message.senderRole == "ai"
-            ? (locale == .ja ? "AIコーチ" : "AI Coach")
+            ? (locale == .ja ? "コーチ" : "Coach")
             : (locale == .ja ? "コーチ" : "Coach")
         VStack(alignment: isMine ? .trailing : .leading, spacing: 4) {
             if !isMine {

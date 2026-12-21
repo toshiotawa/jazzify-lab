@@ -65,10 +65,10 @@ struct CoachingInfoView: View {
                 )
 
                 infoCard(
-                    title: t("AI毎日返信＋ブロック切替時の手動調整", "Daily AI replies & adaptive adjustments"),
+                    title: t("1日1回の返信＋ブロック切替時の調整", "Daily replies & adaptive adjustments"),
                     body: t(
-                        "メッセージの返信は基本的にAIが1日1回行い、2週間に1度ほどブロックが変わるタイミングで永吉俊雄がカリキュラム調整・必要な手動返信を行います。音を出せる曜日のリクエストも可能です。",
-                        "AI replies once a day and refines your curriculum from your messages and progress. You can also request playing assignments only on specific days you can play out loud."
+                        "メッセージの返信は1日1回をめどに行います。約2週間に1度、ブロックが変わるタイミングで永吉俊雄がカリキュラムの調整や個別の返信も行います。音を出せる曜日のリクエストも可能です。",
+                        "Messages are answered once a day, and your curriculum is refined based on your messages and progress. You can also request playing assignments only on specific days you can play out loud."
                     )
                 )
 

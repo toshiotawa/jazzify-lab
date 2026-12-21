@@ -171,7 +171,7 @@ test.each(['free', 'premium'])(
 
     fireEvent.click(screen.getByText('メッセージ'));
     expect(screen.getByText('回答例')).toBeVisible();
-    expect(screen.getByText(/架空の会話例です。実際は1日1回のAIコーチによる返信/)).toBeVisible();
+    expect(screen.getByText(/架空の会話例です。メッセージの返信は1日1回をめどに行い/)).toBeVisible();
     expect(io.messages).not.toHaveBeenCalled();
     expect(io.onboarding).not.toHaveBeenCalled();
   },
@@ -349,12 +349,12 @@ test('archive failure cannot fall back to an example or start onboarding', async
 test('read-only example note mentions the instructor for Japan but not for overseas users', async () => {
   openHub();
   fireEvent.click(await screen.findByText('メッセージ'));
-  expect(await screen.findByText(/約2週間（ブロック切替）ごとの講師による方針・課題調整/)).toBeVisible();
+  expect(await screen.findByText(/約2週間に1度、ブロックが変わるタイミングで永吉俊雄がカリキュラムの調整や個別の返信も行います/)).toBeVisible();
   cleanup();
 
   io.country = 'US';
   openHub();
   fireEvent.click(await screen.findByText('メッセージ'));
-  expect(await screen.findByText(/約2週間（ブロック切替）ごとのプラン・課題の自動調整/)).toBeVisible();
+  expect(await screen.findByText(/約2週間（ブロック切替）ごとにプラン・課題が調整されます/)).toBeVisible();
   expect(screen.queryByText(/講師/)).toBeNull();
 });

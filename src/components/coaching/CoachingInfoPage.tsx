@@ -381,8 +381,8 @@ const CoachingInfoPage: React.FC = () => {
                     body: 'Learn concepts in slides, practice them directly in embedded challenges (Staff Battle, Phrase Defense, Precision Training), and report difficulty in your daily note.',
                   },
                   {
-                    title: 'Daily AI replies & schedule flexibility',
-                    body: 'AI replies once a day and refines your curriculum from your messages and progress. You can also request playing tasks only on days you can play out loud.',
+                    title: 'Daily replies & schedule flexibility',
+                    body: 'Messages are answered once a day, and your curriculum is refined based on your messages and progress. You can also request playing tasks only on days you can play out loud.',
                   },
                 ]
               : [
@@ -399,8 +399,8 @@ const CoachingInfoPage: React.FC = () => {
                     body: 'スライド内に譜面バトルやフレーズディフェンス、精密トレーニング等の実践課題を収録。「簡単／難しい」を毎日のメモで伝えられます。',
                   },
                   {
-                    title: '1日1回のAI返信＋2週間に1度の永吉俊雄による調整',
-                    body: '日々の返信は基本的にAIが1日1回対応。ブロック切替ごと（約2週間に1度）に永吉俊雄がカリキュラム調整・必要な手動返信を行います。音を出せる曜日のリクエストも可能です。',
+                    title: '1日1回の返信＋2週間に1度の永吉俊雄による調整',
+                    body: 'メッセージの返信は1日1回をめどに行います。約2週間に1度、ブロックが変わるタイミングで永吉俊雄がカリキュラムの調整や個別の返信も行います。音を出せる曜日のリクエストも可能です。',
                   },
                 ]
             ).map((card) => (

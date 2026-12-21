@@ -971,7 +971,7 @@ private struct CoachingReadOnlyPanel: View {
             ForEach(view.examples.indices, id: \.self) { index in
                 let student = index.isMultiple(of: 2)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(student ? t("受講者", "Student") : t("AIコーチ", "AI Coach"))
+                    Text(student ? t("受講者", "Student") : t("コーチ", "Coach"))
                         .font(.caption.bold()).foregroundStyle(Color(hex: "ddd6fe"))
                     Text(view.examples[index])
                         .padding(12)
@@ -984,12 +984,12 @@ private struct CoachingReadOnlyPanel: View {
             if !view.archive && !view.examples.isEmpty {
                 Text(coachingInJapan
                     ? t(
-                        "※架空の会話例です。実際は1日1回のAIコーチによる返信と、約2週間（ブロック切替）ごとの講師による方針・課題調整で進みます。",
-                        "Note: This is a fictional example. Coaching includes daily AI coach replies and instructor adjustments to your plan and assignments roughly every two weeks at each block transition."
+                        "※架空の会話例です。メッセージの返信は1日1回をめどに行い、約2週間に1度、ブロックが変わるタイミングで永吉俊雄がカリキュラムの調整や個別の返信も行います。",
+                        "Note: This is a fictional example. Messages are answered once a day, and your plan and assignments are updated roughly every two weeks at each block transition."
                     )
                     : t(
-                        "※架空の会話例です。実際は1日1回のAIコーチによる返信と、約2週間（ブロック切替）ごとのプラン・課題の自動調整で進みます。",
-                        "Note: This is a fictional example. Coaching includes daily AI coach replies and automated plan updates roughly every two weeks at each block transition."
+                        "※架空の会話例です。メッセージの返信は1日1回をめどに行い、約2週間（ブロック切替）ごとにプラン・課題が調整されます。",
+                        "Note: This is a fictional example. Messages are answered once a day, and your plan and assignments are updated roughly every two weeks at each block transition."
                     ))
                 .font(.caption)
                 .foregroundStyle(Color(hex: "cbd5e1"))
