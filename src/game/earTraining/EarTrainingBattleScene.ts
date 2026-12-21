@@ -83,6 +83,7 @@ const computeStructuralSnapshotKey = (snapshot: EarTrainingBattleSnapshot): stri
   snapshot.attackGaugeHidden ? 1 : 0,
   snapshot.timeLabelHidden ? 1 : 0,
   snapshot.startButtonLabel,
+  snapshot.startButtonDisabled ? 1 : 0,
   snapshot.quizRulesLine ?? '',
   snapshot.lessonProgressText ?? '',
   snapshot.demoLoopActive ? 1 : 0,
@@ -2011,7 +2012,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
 
     this.drawModeButton(width / 2 - 82, height * 0.46, snapshot.hudLabels.battleMode, !snapshot.practiceMode, () => this.callbacks.onPracticeModeChange(false));
     this.drawModeButton(width / 2 + 12, height * 0.46, snapshot.hudLabels.practiceMode, snapshot.practiceMode, () => this.callbacks.onPracticeModeChange(true));
-    this.drawStartButton(width / 2, height * 0.56, snapshot.startButtonLabel);
+    this.drawStartButton(width / 2, height * 0.56, snapshot.startButtonLabel, snapshot.startButtonDisabled);
     this.drawLobbyBackButton(width / 2, height * 0.66);
 
     if (snapshot.lessonProgressText) {
@@ -2072,21 +2073,23 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
     this.hudLayer.add([button, text]);
   }
 
-  private drawStartButton(x: number, y: number, label: string): void {
+  private drawStartButton(x: number, y: number, label: string, disabled = false): void {
     if (!this.hudLayer) {
       return;
     }
-    const button = this.add.rectangle(x, y, 190, 66, 0xf59e0b, 1);
+    const button = this.add.rectangle(x, y, 190, 66, disabled ? 0x94a3b8 : 0xf59e0b, 1);
     button.setStrokeStyle(3, 0xfef3c7, 0.9);
-    button.setInteractive({ useHandCursor: true });
-    button.on('pointerdown', () => this.callbacks.onStart());
+    if (!disabled) {
+      button.setInteractive({ useHandCursor: true });
+      button.on('pointerdown', () => this.callbacks.onStart());
+    }
     const text = this.add.text(x, y, label, {
       color: '#020617',
       fontFamily: 'Arial, sans-serif',
       fontSize: '28px',
       fontStyle: '900',
     }).setOrigin(0.5, 0.5);
-    this.tweens.add({ targets: button, scale: 1.04, yoyo: true, repeat: -1, duration: 620 });
+    if (!disabled) this.tweens.add({ targets: button, scale: 1.04, yoyo: true, repeat: -1, duration: 620 });
     this.hudLayer.add([button, text]);
   }
 

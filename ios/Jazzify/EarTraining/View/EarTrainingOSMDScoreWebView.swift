@@ -15,6 +15,11 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
     /// 半音別譜面（練習ループ）。空のときは `musicXMLText` をスロット0として扱う。
     var scoreXmlBySemitone: [Int: String] = [:]
     var activeSemitone: Int = 0
+    /// バトルではスロットキーがフレーズ番号。先頭が表示対象。
+    var battleSlotOrder: [Int] = []
+    var multiStaffScoreSlots: Set<Int> = []
+    var onBattleScoreState: ((Int, BattleScoreState) -> Void)?
+    enum BattleScoreState { case active, windowReady, failed }
     var loopTransposeDirection: EarTrainingLoopTransposeDirection = .none
     var loopBaseSemitone: Int = 0
     var loopCycleIndex: Int = 0
@@ -281,6 +286,9 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
         context.coordinator.updateManualScroll(enabled: manualScrollEnabled)
         context.coordinator.updateDrawMeasureNumbers(drawMeasureNumbers)
         context.coordinator.onRenderProgress = onRenderProgress
+        context.coordinator.battleSlotOrder = battleSlotOrder
+        context.coordinator.multiStaffScoreSlots = multiStaffScoreSlots
+        context.coordinator.onBattleScoreState = onBattleScoreState
         context.coordinator.update(
             webView: webView,
             musicXMLText: musicXMLText,
@@ -363,6 +371,39 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
         private var pendingTransposeBaseSemitone: Int = 0
         private var pendingLoopCycleIndex: Int = 0
         var onRenderProgress: ((Double) -> Void)?
+
+        var battleSlotOrder: [Int] = []
+        var multiStaffScoreSlots: Set<Int> = []
+        var onBattleScoreState: ((Int, BattleScoreState) -> Void)?
+
+        /// 未変更の XML は JS に再転送しない。先読み追加では再生位置をリセットしない。
+        private func updateBattleSlots() {
+            guard let webView, htmlReady, let key = pendingRenderKey, !battleSlotOrder.isEmpty else { return }
+            let order = battleSlotOrder.map(String.init).joined(separator: ",")
+            let zooms = battleSlotOrder.map { index in
+                let zoom = EarTrainingOsmdScoreScroll.battleZoom(
+                    isPhone: UIDevice.current.userInterfaceIdiom == .phone,
+                    multiStaff: multiStaffScoreSlots.contains(index)
+                )
+                return "\(index):\(Self.javascriptNumber(zoom))"
+            }.joined(separator: ",")
+            let updates = battleSlotOrder.compactMap { index -> String? in
+                guard let xml = pendingScoreXmlBySemitone[index],
+                      lastPreparedGuideXmlBySemitone[index] != xml else { return nil }
+                return "\(index):\(Self.javaScriptStringLiteral(xml))"
+            }.joined(separator: ",")
+            lastPreparedGuideXmlBySemitone = pendingScoreXmlBySemitone
+            renderGeneration += 1
+            let generation = renderGeneration
+            let script = """
+            void window.JazzifyOSMD.syncBattleSlots([\(order)], {\(updates)}, {\(zooms)}, \(key), \(generation));
+            """
+            webView.evaluateJavaScript(script) { [weak self] _, error in
+                guard let self, error != nil, self.renderGeneration == generation, !self.isTornDown else { return }
+                self.lastPreparedGuideXmlBySemitone.removeAll()
+                self.onBattleScoreState?(key, .failed)
+            }
+        }
 
         private struct ScoreIdentitySignature: Equatable {
             let renderKey: Int
@@ -903,11 +944,9 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
             guard !isTornDown else { return }
             pendingMeasureNumber = activeMeasureNumber
             pendingMeasureDurationSec = measureDurationSec
-            guard let webView, htmlReady else {
-                pendingPhraseTimelineSec = phraseTimelineSec
-                pendingPlayheadAnimating = animating
-                return
-            }
+            pendingPhraseTimelineSec = phraseTimelineSec
+            pendingPlayheadAnimating = animating
+            guard let webView, htmlReady else { return }
             var scripts: [String] = []
             if lastMeasureDurationSec.map({ abs($0 - measureDurationSec) > 0.000_1 }) ?? true {
                 lastMeasureDurationSec = measureDurationSec
@@ -988,6 +1027,15 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
             let type = body?["type"] as? String ?? "unknown"
             let detail = body?["detail"] as? String ?? ""
             switch type {
+            case "battleActive", "battleWindowReady", "battleFailed":
+                guard Int(detail) == renderGeneration, let key = pendingRenderKey else { return }
+                if type == "battleActive" {
+                    resyncOverlayAfterRender()
+                    flushPendingMeasureUpdatesIfReady()
+                    onBattleScoreState?(key, .active)
+                } else {
+                    onBattleScoreState?(key, type == "battleWindowReady" ? .windowReady : .failed)
+                }
             case "loadStart", "xmlLoaded", "renderProgress":
                 if let value = Double(detail) {
                     DispatchQueue.main.async { [weak self] in
@@ -1058,7 +1106,9 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
             lastSentManualScrollEnabled = nil
             sendManualScrollEnabledIfNeeded()
             sendDrawMeasureNumbersIfNeeded()
-            if pendingScoreXmlBySemitone.count > 1 {
+            if !battleSlotOrder.isEmpty {
+                updateBattleSlots()
+            } else if pendingScoreXmlBySemitone.count > 1 {
                 prepareScoreSlots(
                     xmlBySemitone: pendingScoreXmlBySemitone,
                     activeSemitone: pendingActiveSemitone,
@@ -1108,11 +1158,14 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
             pendingTransposeDirection = loopTransposeDirection
             pendingTransposeBaseSemitone = loopBaseSemitone
             pendingLoopCycleIndex = loopCycleIndex
+            let runChanged = pendingRenderKey != renderKey
             pendingRenderKey = renderKey
             pendingMeasureNumber = activeMeasureNumber
             pendingMeasureDurationSec = measureDurationSec
-            pendingPhraseTimelineSec = phraseTimelineSec
-            pendingPlayheadAnimating = playheadAnimating
+            if runChanged || phraseTimelineSec != nil {
+                pendingPhraseTimelineSec = phraseTimelineSec
+                pendingPlayheadAnimating = playheadAnimating
+            }
             pendingZoom = zoom
             pendingZoomForSlots = zoom
 
@@ -1141,6 +1194,14 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
 
             guard htmlReady else { return }
 
+            if !battleSlotOrder.isEmpty {
+                if identityChanged {
+                    updateBattleSlots()
+                } else {
+                    flushPendingMeasureUpdatesIfReady()
+                }
+                return
+            }
             if identityChanged {
                 if pendingScoreXmlBySemitone.count > 1 || !scoreXmlBySemitone.isEmpty {
                     prepareScoreSlots(
@@ -1248,7 +1309,6 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
                     return;
                   }
                   window.JazzifyOSMD.setMeasureDurationSec(\(durationLiteral));
-                  window.JazzifyOSMD.setActiveMeasure(\(measure));
                   try {
                     var handler =
                       window.webkit &&
@@ -1451,6 +1511,7 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
           overflow: hidden;
         }
         #measure-playhead {
+          display: none;
           position: absolute;
           top: 0;
           bottom: 0;
@@ -1508,6 +1569,7 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
         (function() {
           const viewport = document.getElementById('viewport');
           const scoreContent = document.getElementById('score-content');
+          const playheadElement = document.getElementById('measure-playhead');
           const status = document.getElementById('status');
           const statusLabel = document.getElementById('status-label');
           const statusBar = document.getElementById('status-bar');
@@ -1821,9 +1883,14 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
             }
           }
 
+          function measureSurfaceUnscaledWidth(surface) {
+            if (!surface) return 0;
+            return surface.clientWidth || (surface.width && surface.width.baseVal && surface.width.baseVal.value)
+              || Number(surface.getAttribute('width')) || surface.getBoundingClientRect().width || 0;
+          }
+
           function collectMeasureCentersFromMeasureList(gs, surface, viewportWidth, scaleFactor) {
-            const renderedWidth =
-              surface && surface.getBoundingClientRect ? surface.getBoundingClientRect().width || 0 : 0;
+            const renderedWidth = measureSurfaceUnscaledWidth(surface);
             const layoutScale = typeof scaleFactor === 'number' && Number.isFinite(scaleFactor) && scaleFactor > 0
               ? scaleFactor
               : resolveOsmdLayoutScaleFactor();
@@ -1839,7 +1906,8 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
               if (measures.length === 0) continue;
 
               measureOrdinal += 1;
-              const measureNumber = resolveGraphicMeasureNumber(measures[0], measureOrdinal);
+              const measureNumber = battleGeneration > 0
+                ? measureOrdinal : resolveGraphicMeasureNumber(measures[0], measureOrdinal);
 
               let noteMinX = Number.POSITIVE_INFINITY;
               let noteMaxX = Number.NEGATIVE_INFINITY;
@@ -1855,6 +1923,7 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
                   const scaledMeasureX = measureX * layoutScale;
                   measureMinX = Math.min(measureMinX, scaledMeasureX);
                   measureMaxX = Math.max(measureMaxX, scaledMeasureX + measureWidth * layoutScale);
+                  maxX = Math.max(maxX, measureMaxX);
                 }
                 const staffEntries = measure.staffEntries || [];
                 for (let si = 0; si < staffEntries.length; si += 1) {
@@ -1908,8 +1977,7 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
           }
 
           function collectMeasureCentersFromStaffLines(gs, surface, viewportWidth, scaleFactor) {
-            const renderedWidth =
-              surface && surface.getBoundingClientRect ? surface.getBoundingClientRect().width || 0 : 0;
+            const renderedWidth = measureSurfaceUnscaledWidth(surface);
             const layoutScale = typeof scaleFactor === 'number' && Number.isFinite(scaleFactor) && scaleFactor > 0
               ? scaleFactor
               : resolveOsmdLayoutScaleFactor();
@@ -2261,11 +2329,11 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
             return requested;
           }
 
-          function pruneInactiveScoreSlots(keepSemitone) {
+          function pruneScoreSlotsExcept(keepKeys) {
             const keys = Object.keys(slotsBySemitone);
             for (let i = 0; i < keys.length; i += 1) {
               const semitone = Number(keys[i]);
-              if (semitone === keepSemitone) {
+              if (keepKeys.includes(semitone)) {
                 continue;
               }
               const slot = slotsBySemitone[semitone];
@@ -2379,7 +2447,7 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
             drawMeasureNumbersEnabled = !!enabled;
           }
 
-          function setActiveScoreSlot(semitone) {
+          function setActiveScoreSlot(semitone, initialMeasureNumber) {
             if (slotsBySemitone[activeSemitone]) {
               persistGlobalsToActiveSlot();
             }
@@ -2391,14 +2459,79 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
               return false;
             }
             bindSlot(slot);
+            if (initialMeasureNumber !== undefined) {
+              activeMeasureNumber = initialMeasureNumber;
+              manualScrollOffsetPx = 0;
+              cancelPlayheadTransitionRaf();
+              playheadRunningMeasure = null;
+              playheadTimelineConfigured = true;
+              playheadAnimating = false;
+              playheadAnchorSec = 0;
+              phraseTimelineSec = 0;
+            }
+            if (battleGeneration > 0) {
+              maxMeasureNumber = Math.max(1, Object.keys(measureBoundsByNumber).length);
+            }
             applySlotVisibility();
             applyIdleScoreLayout();
             updateMeasureHighlight(true);
-            if (visibleSemitone === semitone) {
-              pruneInactiveScoreSlots(visibleSemitone);
+            if (!battleGeneration) {
+              if (visibleSemitone === semitone) pruneScoreSlotsExcept([visibleSemitone]);
+              postOsmdMessage('slotActivated', String(visibleSemitone));
             }
-            postOsmdMessage('slotActivated', String(visibleSemitone));
             return true;
+          }
+
+          let battleGeneration = 0;
+          let activeBattleRun = null;
+
+          function syncBattleSlots(order, changes, zooms, run, generation) {
+            battleGeneration = generation;
+            const current = order[0];
+            const isCurrent = () => generation === battleGeneration;
+            const fail = () => {
+              if (isCurrent()) postOsmdMessage('battleFailed', String(generation));
+            };
+            for (const key of order) {
+              const slot = ensureSlot(key);
+              const zoom = zooms[key];
+              if (changes[key] !== undefined || slot.zoom !== zoom) {
+                slot.xml = changes[key] ?? slot.xml;
+                slot.zoom = zoom;
+                slot.ready = false;
+              }
+            }
+            const activate = () => {
+              if (activeBattleRun !== run || activeSemitone !== current || score !== slotsBySemitone[current].root) {
+                setActiveScoreSlot(current, 1);
+              } else {
+                applySlotVisibility();
+              }
+              activeBattleRun = run;
+              pruneScoreSlotsExcept(order);
+              postOsmdMessage('battleActive', String(generation));
+            };
+            // キャッシュヒットならバックグラウンド描画の完了も待たずここで切り替える。
+            const activated = slotsBySemitone[current].ready;
+            if (activated) activate();
+            void queueScoreRender(async function () {
+              for (const key of order) {
+                if (!isCurrent()) return;
+                const slot = slotsBySemitone[key];
+                if (!slot.ready) {
+                  const xml = slot.xml;
+                  const ok = await renderMusicXMLInternal(xml, slot.zoom, slot);
+                  if (!isCurrent()) return;
+                  if (!ok || !slot.measureBoundsByNumber[1]) {
+                    fail();
+                    return;
+                  }
+                  slot.ready = true;
+                }
+                if (key === current && !activated) activate();
+              }
+              if (isCurrent()) postOsmdMessage('battleWindowReady', String(generation));
+            }).catch(fail);
           }
 
           let scoreRenderToken = 0;
@@ -2702,6 +2835,7 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
             if (!overlayVisible) {
               postPlayheadStateIfNeeded(activeMeasureNumber, null, forcePlayheadRestart, false);
               highlight.style.display = 'none';
+              playheadElement.style.display = 'none';
               cancelPlayheadTransitionRaf();
               playheadRunningMeasure = null;
               return;
@@ -2717,11 +2851,13 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
             postPlayheadStateIfNeeded(activeMeasureNumber, geometry, forcePlayheadRestart, selfHealed);
             if (!geometry) {
               highlight.style.display = 'none';
+              playheadElement.style.display = 'none';
               return;
             }
             highlight.style.left = geometry.leftPx + 'px';
             highlight.style.width = geometry.widthPx + 'px';
             highlight.style.display = 'block';
+            playheadElement.style.display = 'block';
             updatePlayheadPosition(geometry, !!forcePlayheadRestart);
           }
 
@@ -2748,7 +2884,7 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
           }
 
           function setPlayheadTransform(xPx) {
-            const playhead = document.getElementById('measure-playhead');
+            const playhead = playheadElement;
             if (!playhead) {
               return;
             }
@@ -2767,7 +2903,7 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
           }
 
           function updatePlayheadPosition(geometry, forceRestart) {
-            const playhead = document.getElementById('measure-playhead');
+            const playhead = playheadElement;
             if (!playhead || !overlayVisible) {
               return;
             }
@@ -2809,7 +2945,7 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
           }
 
           function restartPlayheadAnimationLegacy(highlightLeftPx, highlightWidthPx) {
-            const playhead = document.getElementById('measure-playhead');
+            const playhead = playheadElement;
             if (!playhead || !overlayVisible) {
               return;
             }
@@ -2860,7 +2996,8 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
 
           function setMaxMeasureNumber(value) {
             const parsed = Math.floor(Number(value || 1));
-            maxMeasureNumber = Math.max(1, parsed);
+            maxMeasureNumber = battleGeneration > 0 && Object.keys(measureBoundsByNumber).length
+              ? Object.keys(measureBoundsByNumber).length : Math.max(1, parsed);
           }
 
           function setScrollLayout(playheadPxValue, anchorToMeasureLeft) {
@@ -2938,6 +3075,7 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
           window.JazzifyOSMD = {
             renderMusicXML,
             prepareScoreSlot,
+            syncBattleSlots,
             setActiveScoreSlot,
             disposeScoreSlots,
             setDrawMeasureNumbers,

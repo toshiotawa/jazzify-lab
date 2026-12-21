@@ -151,6 +151,8 @@ struct EarTrainingResultView<Host: EarTrainingLobbyPresentable>: View {
                 .background(Color(hex: "facc15"))
                 .clipShape(Capsule())
         }
+        .disabled(host.startButtonDisabled)
+        .opacity(host.startButtonDisabled ? 0.55 : 1)
     }
 
     private var backButton: some View {

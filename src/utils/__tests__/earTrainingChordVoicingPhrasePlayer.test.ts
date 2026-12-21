@@ -1,3 +1,4 @@
+import { fetchCachedFullAudioBuffer } from '@/utils/audioFetchCache';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CHORD_VOICING_PHRASE_PLAYER_LEAD_IN_SEC,
@@ -124,6 +125,24 @@ describe('EarTrainingChordVoicingPhrasePlayer', () => {
     });
     return { player, mockCtx };
   };
+
+  it('音源取得失敗をキャッシュせず同じURLを再準備できる', async () => {
+    const { player } = makePlayer();
+    const url = 'https://example.com/retry-phrase.mp3';
+    vi.mocked(fetchCachedFullAudioBuffer).mockRejectedValueOnce(new Error('offline'));
+    await expect(player.prepare(url)).rejects.toThrow();
+    await expect(player.prepare(url)).resolves.toMatchObject({ url });
+  });
+
+  it('再生開始の失敗を通知し、フレーズを開始しない', async () => {
+    const { player, mockCtx } = makePlayer();
+    const onPlaybackError = vi.fn();
+    vi.spyOn(mockCtx, 'resume').mockRejectedValueOnce(new Error('blocked'));
+    player.playPrepared({ prepared: { url: 'test', buffer: fakePhraseBuffer }, onPlaybackError });
+    await flushPromises();
+    expect(onPlaybackError).toHaveBeenCalledOnce();
+    expect(phraseStarts).toEqual([]);
+  });
 
   it('schedulePreparedPhraseWithCountIn: フレーズは firstClick + beats * spb で start される', async () => {
     vi.useFakeTimers();

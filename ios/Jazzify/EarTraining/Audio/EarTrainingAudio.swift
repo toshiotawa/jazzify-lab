@@ -3,9 +3,11 @@ import AVFoundation
 import AudioToolbox
 import Darwin
 import UIKit
+import os.log
 
 /// コードヴォイシング同期用。`schedulePreparedPhraseWithCountIn` が採用したリードインと BPM を UI 側に渡す。
 struct EarTrainingScheduledCountInPhrase: Sendable {
+    let scheduledAtSec: TimeInterval
     let leadInSec: Double
     let beatDurationSec: Double
     let countInBeats: Int
@@ -193,6 +195,14 @@ final class EarTrainingAudio: NSObject {
     /// （`phrasePlayer.play()` 直後〜フレーズ実再生まで、`sampleTime` にカウントイン分が混ざるのを避けるため）
     private var phrasePlaybackAnchorHostTime: UInt64 = 0
 
+    /// OSMD はフレーズのサンプル 0 を予約し、既存の時刻通知で最初のレンダーを確認する。
+    private var pendingOutputStart: ((Bool) -> Void)?
+    /// 初回出力確認後はタイムアウトを短くする（cold start のみ猶予を長くする）。
+    private var hasConfirmedOsmdOutputOnce = false
+    #if DEBUG
+    private static let outputLog = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Jazzify", category: "OSMDAudio")
+    #endif
+
     /// 精密モード練習ループセッション状態。
     private var loopSessionActive = false
     private var loopDurationSec: Double = 0
@@ -255,6 +265,46 @@ final class EarTrainingAudio: NSObject {
     func stop() {
         stopPhraseEngine()
         SurvivalGameAudio.shared.stop()
+    }
+
+    /// OSMD の count-in 予約前に、出力ノードのサンプル時計が進むまで短時間だけ待つ（既存の 33ms 間隔）。
+    @MainActor
+    func ensureOsmdOutputPipelineReady(
+        maxWaitSec: Double = EarTrainingOsmdOutputStartDiagnostics.pipelineReadyMaxWaitSec
+    ) async -> Bool {
+        installGraphIfNeeded()
+        startPhraseEngineIfNeeded()
+        guard engine.isRunning, clickPCM != nil, AppAudioSession.shared.canStartAudioEngine else {
+            #if DEBUG
+            Self.outputLog.error(
+                "OSMD pipeline ready failed: running=\(self.engine.isRunning) click=\(self.clickPCM != nil)"
+            )
+            #endif
+            return false
+        }
+        engine.prepare()
+        let deadline = CACurrentMediaTime() + max(0.05, maxWaitSec)
+        var previousSample: Int64?
+        while CACurrentMediaTime() < deadline {
+            if Task.isCancelled {
+                return false
+            }
+            if let nodeTime = engine.outputNode.lastRenderTime, nodeTime.isSampleTimeValid {
+                let sample = nodeTime.sampleTime
+                if let previousSample, sample > previousSample {
+                    #if DEBUG
+                    Self.outputLog.debug("OSMD pipeline ready sample advanced")
+                    #endif
+                    return true
+                }
+                previousSample = sample
+            }
+            try? await Task.sleep(nanoseconds: 33_000_000)
+        }
+        #if DEBUG
+        Self.outputLog.debug("OSMD pipeline ready timed out; engine still running=\(self.engine.isRunning)")
+        #endif
+        return engine.isRunning
     }
 
     /// フレーズ／ドラム／SFX エンジンのみ停止。共有ピアノ（`SurvivalGameAudio`）は維持する。
@@ -372,6 +422,11 @@ final class EarTrainingAudio: NSObject {
         }
     }
 
+    /// 先読みは再生中のバッファ・グラフ・playbackToken を変更しない。
+    func prefetchDecodedPhrase(url: URL) async -> Bool {
+        await Self.loadOrCoalescePreparedPhraseAsset(url: url, cache: cache) != nil
+    }
+
     private enum PreparePhraseInitialAction: Sendable {
         case alreadyReady
         case failed
@@ -399,7 +454,8 @@ final class EarTrainingAudio: NSObject {
                 preparedPhrasePCM = cached.pcm
                 activePhraseLocalFileURL = nil
                 activePhraseSourcePCM = nil
-                ensureGraph(for: cached.pcm.format)
+                // PCM は再生時に出力形式へ変換する。原音との往復でエンジンを再起動しない。
+                ensurePhraseGraphConnected()
                 return playbackToken == token ? .alreadyReady : .failed
             }
             if activePrepareURL == url, let existingTask = activePrepareTask {
@@ -437,7 +493,7 @@ final class EarTrainingAudio: NSObject {
                     self.preparedLocalFileURL = asset.localFileURL
                     self.preparedForImmediatePlaybackURL = url
                     self.preparedPhrasePCM = asset.pcm
-                    self.ensureGraph(for: asset.processingFormat)
+                    self.ensurePhraseGraphConnected(phraseInputFormat: asset.pcm == nil ? asset.processingFormat : nil)
                     return self.playbackToken == token
                 }
             }
@@ -637,12 +693,14 @@ final class EarTrainingAudio: NSObject {
         }
     }
 
-    /// カウントイン全拍とフレーズ頭を同一ホスト時間軸で予約する（コードヴォイシング用）。
+    /// カウントイン全拍とフレーズ頭を同一ホスト時間軸で予約する。
+    /// OSMD は onOutputStart で出力確認の成否を受け取る。他モードは従来どおり onPhraseStarted を使う。
     /// - Note: `preparePhraseForImmediatePlayback` 済みの `url` のみ受け付け。成功後は準備フラグを消費する。
     func schedulePreparedPhraseWithCountIn(
         url: URL,
         countInBeats: Int,
         bpm: Int,
+        onOutputStart: ((Bool) -> Void)? = nil,
         onInputWindowStarted: (() -> Void)? = nil,
         onPhraseStarted: (() -> Void)? = nil
     ) -> EarTrainingScheduledCountInPhrase? {
@@ -654,14 +712,22 @@ final class EarTrainingAudio: NSObject {
         }
 
         let scheduleToken = playbackToken
-        let leadInSec = 0.28
+        let syncToOutput = onOutputStart != nil
+        if syncToOutput {
+            installGraphIfNeeded()
+            startPhraseEngineIfNeeded()
+            guard engine.isRunning, clickPCM != nil else {
+                #if DEBUG
+                Self.outputLog.error(
+                    "OSMD schedule aborted: engineRunning=\(self.engine.isRunning) clickReady=\(self.clickPCM != nil)"
+                )
+                #endif
+                return nil
+            }
+        }
         let safeBpm = max(1, bpm)
         let beatDurationSec = max(0.1, 60.0 / Double(safeBpm))
         let safeBeats = max(0, countInBeats)
-        let phraseStartDelaySec = leadInSec + beatDurationSec * Double(safeBeats)
-        let halfBeatSec = 30.0 / Double(safeBpm)
-        let inputWindowStartDelaySec = max(0, phraseStartDelaySec - halfBeatSec)
-
         // フレーズは事前デコード済み PCM を優先。無い場合のみファイルから（フォールバック）。
         let preparedPCM = preparedPhrasePCM
         let preparedOutputPCM = preparedPCM.map { pcmBufferForOutput($0) }
@@ -685,7 +751,14 @@ final class EarTrainingAudio: NSObject {
         }
         startPhraseEngineIfNeeded()
 
-        guard let pcm = clickPCM else { return nil }
+        guard engine.isRunning, let pcm = clickPCM else {
+            #if DEBUG
+            Self.outputLog.error(
+                "OSMD schedule aborted post-graph: engineRunning=\(self.engine.isRunning) clickReady=\(self.clickPCM != nil)"
+            )
+            #endif
+            return nil
+        }
 
         preparedForImmediatePlaybackURL = nil
         preparedLocalFileURL = nil
@@ -695,14 +768,36 @@ final class EarTrainingAudio: NSObject {
         clickPlayer.stop()
         phrasePlayer.stop()
 
-        // 予約ホスト時刻の取りこぼし（フレーズ遅延スタート＝判定ずれ）を防ぐためプリロールを促す。
         engine.prepare()
+        let onPhraseCompleted: AVAudioPlayerNodeCompletionHandler = { [weak self] _ in
+            self?.notifyScheduledPhraseBufferPlaybackEnded(
+                scheduleToken: scheduleToken,
+                restorePhraseMixerVolume: false
+            )
+        }
+        func enqueuePhrase(at time: AVAudioTime?) {
+            if let outputPCM = preparedOutputPCM {
+                phrasePlayer.scheduleBuffer(outputPCM, at: time, options: [], completionCallbackType: .dataPlayedBack, completionHandler: onPhraseCompleted)
+            } else if let fallbackFile {
+                phrasePlayer.scheduleFile(fallbackFile, at: time, completionCallbackType: .dataPlayedBack, completionHandler: onPhraseCompleted)
+            }
+        }
 
+        if syncToOutput {
+            // play(at:) までプレーヤーの時計を止め、カウントインを sampleTime に含めない。
+            enqueuePhrase(at: nil)
+            phrasePlayer.prepare(withFrameCount: 4096)
+        } else {
+            phrasePlayer.play()
+        }
         clickPlayer.play()
-        phrasePlayer.play()
-
+        let phraseLatency = syncToOutput ? max(0, phrasePlayer.outputPresentationLatency) : 0
+        let clickLatency = syncToOutput ? max(0, clickPlayer.outputPresentationLatency) : 0
+        let leadInSec = max(0.28, max(phraseLatency, clickLatency) + 0.05)
+        let phraseStartDelaySec = leadInSec + beatDurationSec * Double(safeBeats)
+        let inputWindowStartDelaySec = max(0, phraseStartDelaySec - 30.0 / Double(safeBpm))
         let nowHost = mach_absolute_time()
-        let leadHost = AVAudioTime.hostTime(forSeconds: leadInSec)
+        let leadHost = AVAudioTime.hostTime(forSeconds: leadInSec - clickLatency)
         let beatHost = AVAudioTime.hostTime(forSeconds: beatDurationSec)
 
         var clickIndex: UInt64 = 0
@@ -717,48 +812,34 @@ final class EarTrainingAudio: NSObject {
             clickIndex &+= 1
         }
 
-        let phraseHost = nowHost &+ leadHost &+ beatHost &* UInt64(safeBeats)
-        let phraseWhen = AVAudioTime(hostTime: phraseHost)
-        phrasePlaybackAnchorHostTime = phraseHost
-
-        let onPhraseCompleted: AVAudioPlayerNodeCompletionHandler = { [weak self] _ in
-            self?.notifyScheduledPhraseBufferPlaybackEnded(
-                scheduleToken: scheduleToken,
-                restorePhraseMixerVolume: false
-            )
-        }
-
-        if let outputPCM = preparedOutputPCM {
-            phrasePlayer.scheduleBuffer(
-                outputPCM,
-                at: phraseWhen,
-                options: [],
-                completionCallbackType: .dataPlayedBack,
-                completionHandler: onPhraseCompleted
-            )
-        } else if let fallbackFile {
-            phrasePlayer.scheduleFile(fallbackFile, at: phraseWhen, completionCallbackType: .dataPlayedBack, completionHandler: onPhraseCompleted)
+        let audibleHost = nowHost &+ AVAudioTime.hostTime(forSeconds: phraseStartDelaySec)
+        phrasePlaybackAnchorHostTime = audibleHost
+        if syncToOutput {
+            pendingOutputStart = onOutputStart
+            phrasePlayer.play(at: AVAudioTime(hostTime: audibleHost - AVAudioTime.hostTime(forSeconds: phraseLatency)))
+            #if DEBUG
+            Self.outputLog.debug("OSMD start latencyMs=\(phraseLatency * 1000) clickMs=\(clickLatency * 1000) rate=\(self.phrasePlaybackSpeedRatio)")
+            #endif
         } else {
-            return nil
+            enqueuePhrase(at: AVAudioTime(hostTime: audibleHost))
         }
-
         startTimeTickerIfNeeded()
 
-        let inputWindowToken = scheduleToken
-        DispatchQueue.main.asyncAfter(deadline: .now() + inputWindowStartDelaySec) { [weak self] in
-            guard let self else { return }
-            guard self.playbackToken == inputWindowToken else { return }
-            onInputWindowStarted?()
+        if let onInputWindowStarted {
+            DispatchQueue.main.asyncAfter(deadline: .now() + inputWindowStartDelaySec) { [weak self] in
+                guard self?.playbackToken == scheduleToken else { return }
+                onInputWindowStarted()
+            }
         }
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + phraseStartDelaySec) { [weak self] in
-            guard let self else { return }
-            guard self.playbackToken == scheduleToken else { return }
-            let cb = onPhraseStarted
-            cb?()
+        if let onPhraseStarted {
+            DispatchQueue.main.asyncAfter(deadline: .now() + phraseStartDelaySec) { [weak self] in
+                guard self?.playbackToken == scheduleToken else { return }
+                onPhraseStarted()
+            }
         }
 
         return EarTrainingScheduledCountInPhrase(
+            scheduledAtSec: AVAudioTime.seconds(forHostTime: nowHost),
             leadInSec: leadInSec,
             beatDurationSec: beatDurationSec,
             countInBeats: safeBeats,
@@ -803,6 +884,7 @@ final class EarTrainingAudio: NSObject {
 
     /// フレーズ MP3 を停止し、再生時刻を 0 に戻す。
     func stopPhrase() {
+        pendingOutputStart = nil
         resetLoopSessionState()
         activePrepareURL = nil
         activePrepareTask = nil
@@ -1462,6 +1544,16 @@ final class EarTrainingAudio: NSObject {
             return
         }
 
+        let restartingCountIn = pendingOutputStart != nil
+        if restartingCountIn {
+            // 同じセッション変更の重複通知では、正常な予約に触れない。
+            if engine.isRunning, lastPhraseFormat?.isEqual(currentOutputFormat()) == true { return }
+            #if DEBUG
+            Self.outputLog.debug("OSMD audio reconfigured before start")
+            #endif
+            stopPhrase()
+        }
+
         let resumeDrum = isDrumLoopActive
         let resumeTimelineSec = wasPhraseActive
             ? (phraseWallClockTimelineSecNowOrNil() ?? max(0, phraseJudgmentTimelineSecNow()))
@@ -1485,7 +1577,9 @@ final class EarTrainingAudio: NSObject {
             startDrumLoop()
         }
 
-        if resumeLoop, let loopSec = loopResumeTimelineSec {
+        if restartingCountIn {
+            NotificationCenter.default.post(name: Self.phrasePlaybackSuspendedAfterCaptureNotification, object: self)
+        } else if resumeLoop, let loopSec = loopResumeTimelineSec {
             resumeLoopSessionFromTimelineSec(loopSec)
         } else if wasPhraseActive,
                   let url = resumePhraseURL,
@@ -1641,6 +1735,7 @@ final class EarTrainingAudio: NSObject {
     }
 
     private func stopPhrasePlaybackOnly() {
+        pendingOutputStart = nil
         phraseMixer.outputVolume = phraseVolume
         phrasePlayer.stop()
         clickPlayer.stop()
@@ -1764,7 +1859,64 @@ final class EarTrainingAudio: NSObject {
         }
     }
 
+    /// 最初のレンダー時刻から音源の先頭が出力される時刻を逆算する。
+    static func audibleStartSec(
+        renderHostSec: Double, sampleTime: Int64, sampleRate: Double,
+        playbackRate: Double, latency: Double
+    ) -> Double? {
+        guard sampleTime > 0, sampleRate.isFinite, sampleRate > 0, playbackRate.isFinite,
+              playbackRate > 0, latency.isFinite else { return nil }
+        let start = renderHostSec - Double(sampleTime) / (sampleRate * playbackRate) + max(0, latency)
+        return start.isFinite && start > 0 ? start : nil
+    }
+
+    private func confirmOutputStart(_ completion: (Bool) -> Void) {
+        let now = mach_absolute_time()
+        guard now >= phrasePlaybackAnchorHostTime else { return }
+        let scheduledSec = AVAudioTime.seconds(forHostTime: phrasePlaybackAnchorHostTime)
+        let nowSec = AVAudioTime.seconds(forHostTime: now)
+        if engine.isRunning, let node = phrasePlayer.lastRenderTime,
+           let player = phrasePlayer.playerTime(forNodeTime: node), player.isSampleTimeValid,
+           let start = Self.audibleStartSec(
+               renderHostSec: node.isHostTimeValid ? AVAudioTime.seconds(forHostTime: node.hostTime) : nowSec,
+               sampleTime: player.sampleTime, sampleRate: player.sampleRate,
+               playbackRate: Double(phrasePlaybackSpeedRatio), latency: phrasePlayer.outputPresentationLatency
+           ), start <= nowSec {
+            // バッファ先読み等による早すぎる推定で、予約より譜面を先行させない。
+            phrasePlaybackAnchorHostTime = AVAudioTime.hostTime(forSeconds: max(scheduledSec, start))
+            pendingOutputStart = nil
+            hasConfirmedOsmdOutputOnce = true
+            #if DEBUG
+            Self.outputLog.debug("OSMD rendered deltaMs=\((start - scheduledSec) * 1000) callbackMs=\((nowSec - scheduledSec) * 1000)")
+            #endif
+            completion(true)
+        } else {
+            let timeoutSec = EarTrainingOsmdOutputStartDiagnostics.outputConfirmationTimeoutSec(
+                hasConfirmedOsmdOutputOnce: hasConfirmedOsmdOutputOnce
+            )
+            let shouldFail = EarTrainingOsmdOutputStartDiagnostics.shouldFailOutputConfirmation(
+                engineIsRunning: engine.isRunning,
+                nowSec: nowSec,
+                scheduledSec: scheduledSec,
+                timeoutSec: timeoutSec,
+                hasAudibleStart: false
+            )
+            guard shouldFail else { return }
+            pendingOutputStart = nil
+            #if DEBUG
+            Self.outputLog.error(
+                "OSMD start failed running=\(self.engine.isRunning) elapsedMs=\((nowSec - scheduledSec) * 1000) timeoutMs=\(timeoutSec * 1000)"
+            )
+            #endif
+            completion(false)
+        }
+    }
+
     private func emitPhraseTimeIfPlaying() {
+        if let pendingOutputStart {
+            confirmOutputStart(pendingOutputStart)
+            if self.pendingOutputStart == nil { return } // 開始・失敗時はコントローラが即時更新する。
+        }
         if loopSessionActive, let loopSec = loopTimelineSecNowOrNil() {
             currentTimeSec = loopSec
             onTimeUpdate?(loopSec)
@@ -1890,6 +2042,12 @@ final class EarTrainingAudio: NSObject {
 
     /// OSMD バトル用。WEB `getPhraseTimelineSec()` と同じ wall-clock 秒（スケール済みターゲット時刻と整合）。
     func phraseWallClockTimelineSecNowOrNil() -> Double? {
+        if pendingOutputStart != nil, let elapsed = Self.loopTimelineSec(
+            fromAnchor: phrasePlaybackAnchorHostTime, nowHostTime: mach_absolute_time()
+        ) {
+            // 出力確認までゼロを跨がせない。WebView は符号反転でアニメーションを開始する。
+            return min(-0.000001, elapsed)
+        }
         if loopSessionActive, let loopSec = loopTimelineSecNowOrNil() {
             return loopSec + phraseTimelinePlaybackOffsetSec
         }
@@ -2069,6 +2227,7 @@ final class EarTrainingAudio: NSObject {
 
     /// 一時停止（呼び出し側がタイムライン秒を保存すること）。
     func pausePhrasePlayback() {
+        pendingOutputStart = nil
         activePrepareURL = nil
         activePrepareTask = nil
         playbackToken += 1

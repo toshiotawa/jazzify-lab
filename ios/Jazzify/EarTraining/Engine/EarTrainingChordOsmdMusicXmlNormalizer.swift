@@ -262,13 +262,20 @@ enum EarTrainingChordOsmdMusicXmlNormalizer {
     }
 
     /// 正規化後の XML と、段落譜数の検出結果（読み込み 1 回で両方算出）。
-    static func normalizeChordOsmdMusicXmlWithMeta(_ xmlText: String) -> (xml: String, maxStaffLayers: Int) {
+    static func normalizeChordOsmdMusicXmlWithMeta(_ xmlText: String, phraseRelativeMeasures: Bool = false) -> (xml: String, maxStaffLayers: Int) {
         guard let root = ChordOsmdXmlParser.parse(xmlText) else {
             return (ensureMusicXmlDeclaration(xmlText), 1)
         }
         let maxStaffLayers = Self.maxDetectedStaffLayerCount(from: root)
 
         var changed = false
+        if phraseRelativeMeasures {
+            for group in attackMeasureGroups(from: root) {
+                for (index, measure) in group.measures.enumerated() {
+                    if setAttribute(measure, name: "number", value: String(index + 1)) { changed = true }
+                }
+            }
+        }
         var timing = Timing(divisions: 1, beats: 4, beatType: 4)
 
         for measure in allElements(named: "measure", in: root) {

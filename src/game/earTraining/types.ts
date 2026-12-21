@@ -141,6 +141,7 @@ export interface EarTrainingBattleSnapshot {
   showLobbyControls: boolean;
   canChangePracticeMode: boolean;
   startButtonLabel: string;
+  startButtonDisabled?: boolean;
   lessonProgressText: string | null;
   /** コードクイズ: ロビーモーダルに常時表示するルール文 */
   quizRulesLine?: string;

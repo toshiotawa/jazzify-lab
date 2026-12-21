@@ -3,6 +3,8 @@ import { useQuestCompleteJingleOnStageClear, useGameOverJingleOnGameOver } from 
 import EarTrainingSettingsModal from './EarTrainingSettingsModal';
 import EarTrainingBattleRenderer from './EarTrainingBattleRenderer';
 import DeferredEarTrainingPianoOverlay, { type EarTrainingPianoOverlayHandle } from './DeferredEarTrainingPianoOverlay';
+import { useOsmdPhraseWindow } from './useOsmdPhraseWindow';
+import { loadEarTrainingOsmdUserZoom } from '@/utils/earTrainingOsmdScorePreferences';
 import EarTrainingChordOSMDScore, { type EarTrainingChordOSMDScoreHandle } from './EarTrainingChordOSMDScore';
 import type {
   ClearConditions,
@@ -40,7 +42,6 @@ import {
   getCachedEarTrainingMidi,
   getCachedEarTrainingMusicXml,
   prefetchEarTrainingLobbyAssetsFromStage,
-  prefetchEarTrainingMusicXml,
   storeEarTrainingMidi,
 } from '@/utils/prefetchEarTrainingLobbyAssets';
 import { resolveEarTrainingMusicXmlLoad } from '@/utils/resolveEarTrainingMusicXmlLoad';
@@ -128,7 +129,6 @@ import {
   fifthsToPreferredKeyName,
   readKeyFifthsFromMusicXml,
 } from '@/utils/earTrainingPracticeTranspose';
-import { ensureMusicXmlDeclaration } from '@/utils/musicXmlMapper';
 import {
   clampPracticeSpeedPercent,
   effectivePracticeBpm,
@@ -377,7 +377,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   const [activeMeasureNumber, setActiveMeasureNumber] = useState(1);
   const [scoreTimelineArmed, setScoreTimelineArmed] = useState(false);
   const osmdScoreRef = useRef<EarTrainingChordOSMDScoreHandle | null>(null);
-  const hasSyncedPhraseStartPlayheadRef = useRef(false);
+  const audioAnchorSecRef = useRef(0);
   const activeMeasureNumberRef = useRef(1);
   const [musicXmlText, setMusicXmlText] = useState<string | null>(null);
   const ignoreOctaveRef = useRef(false);
@@ -415,7 +415,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   const [isMidiConnected, setIsMidiConnected] = useState(false);
   const [feedback, setFeedback] = useState<'correct' | 'miss' | 'clear' | null>(null);
   const [progressSaved, setProgressSaved] = useState(false);
-  const [lobbyAudioPrepared, setLobbyAudioPrepared] = useState(false);
+  const [scoreZoom, setScoreZoom] = useState(loadEarTrainingOsmdUserZoom);
 
   const phrasePlayerRef = useRef<EarTrainingChordVoicingPhrasePlayer | null>(null);
   const phaserGameRef = useRef<EarTrainingBattleSceneHandle | null>(null);
@@ -565,44 +565,19 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     phrasePlayerRef.current?.setVolume(settings.musicVolume * settings.masterVolume);
   }, [settings.masterVolume, settings.musicVolume]);
 
-  useEffect(() => {
-    if (gameState !== 'idle') {
-      return undefined;
-    }
-    const audioUrl = phrases[0]?.audio_url?.trim();
-    if (!audioUrl) {
-      setLobbyAudioPrepared(true);
-      return undefined;
-    }
-    setLobbyAudioPrepared(false);
-    const proxyUrl = toCdnProxyUrl(audioUrl);
-    const player = ensurePhrasePlayer();
-    let cancelled = false;
-    void player.prepare(proxyUrl).then(() => {
-      if (!cancelled) {
-        setLobbyAudioPrepared(true);
-      }
-    }).catch(() => {
-      if (!cancelled) {
-        setLobbyAudioPrepared(false);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [ensurePhrasePlayer, gameState, phrases]);
-
-  useEffect(() => {
-    if (gameState !== 'idle') {
-      return undefined;
-    }
-    const musicXmlUrl = phrases[0]?.music_xml_url?.trim();
-    if (!musicXmlUrl) {
-      return undefined;
-    }
-    prefetchEarTrainingMusicXml(musicXmlUrl);
-    return undefined;
-  }, [gameState, phrases]);
+  const showLobbyControls = gameState === 'idle' || gameState === 'stageClear' || gameState === 'gameOver';
+  const activeScoreIndex = showLobbyControls ? 0 : phraseIndex;
+  const { indices: scoreIndices, scores, ready: windowReady, failed: windowFailed,
+    retry: retryWindow, waitForScore, onRenderState, prepareScore } = useOsmdPhraseWindow({
+    phrases,
+    activeIndex: activeScoreIndex,
+    transpose: practiceMode && practiceTransposeEnabled ? practiceTransposeOffset : 0,
+    speed: practiceMode ? practiceSpeedPercent : 100,
+    selfPaced: osmdSelfPaced,
+    countIn: stage.count_in_beats > 0,
+    getPlayer: ensurePhrasePlayer,
+  });
+  const lobbyReady = windowReady && (!usesOsmdAutoCombat || osmdAutoEnemyMaxHp !== null);
 
   const clearScheduledTimers = useCallback(() => {
     timersRef.current.forEach(timer => clearTimeout(timer));
@@ -947,12 +922,6 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       setScoreErrorText(isEnglishCopy ? 'MusicXML is not registered.' : 'MusicXMLが登録されていません');
       return null;
     }
-    const resolveDisplayXml = (normalizedBase: string): string => {
-      const offset = practiceTransposeEnabled && practiceModeRef.current
-        ? practiceTransposeOffsetRef.current
-        : 0;
-      return applyPracticeTransposeToMusicXml(normalizedBase, offset);
-    };
     const fetched = await fetchEarTrainingMusicXml(rawUrl);
     if (phraseRunIdRef.current !== runId) {
       return null;
@@ -977,14 +946,14 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     if (!resolved.normalizedBase) {
       return null;
     }
-    const normalizedText = ensureMusicXmlDeclaration(resolved.normalizedBase);
-    setBaseMusicXmlText(normalizedText);
-    const displayXml = resolveDisplayXml(normalizedText);
-    setMusicXmlText(displayXml);
+    const offset = practiceTransposeEnabled && practiceModeRef.current ? practiceTransposeOffsetRef.current : 0;
+    const { base, xml } = prepareScore(rawUrl, resolved.normalizedBase, offset);
+    setBaseMusicXmlText(base);
+    setMusicXmlText(xml);
     setScoreErrorText(null);
     loadedMusicXmlUrlRef.current = rawUrl;
-    return displayXml;
-  }, [isEnglishCopy, practiceTransposeEnabled]);
+    return xml;
+  }, [isEnglishCopy, practiceTransposeEnabled, prepareScore]);
 
   const loadMidiData = useCallback(async (
     phrase: EarTrainingPhrase,
@@ -1029,10 +998,11 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       return undefined;
     }
     const runId = phraseRunIdRef.current;
+    if (windowFailed) return undefined;
     void loadMusicXml(phrases[0], runId);
     void loadMidiData(phrases[0], runId);
     return undefined;
-  }, [gameState, loadMidiData, loadMusicXml, phrases]);
+  }, [gameState, loadMidiData, loadMusicXml, phrases, windowFailed]);
 
   useEffect(() => {
     const firstPhrase = phrases[0];
@@ -1368,7 +1338,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
 
   const syncOsmdPlayhead = useCallback((phraseTimeSec: number, animating: boolean): void => {
     const playheadTimeSec = resolveOsmdPlayheadTimelineSec(
-      phraseTimeSec,
+      phraseTimeSec - audioAnchorSecRef.current,
       timingAdjustmentMsRef.current,
     );
     const measureNumber = playheadTimeSec < 0
@@ -1405,13 +1375,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       return;
     }
 
-    if (phraseTimeSec < 0) {
-      hasSyncedPhraseStartPlayheadRef.current = false;
-      syncOsmdPlayhead(phraseTimeSec, true);
-    } else {
-      hasSyncedPhraseStartPlayheadRef.current = true;
-      syncOsmdPlayhead(phraseTimeSec, true);
-    }
+    syncOsmdPlayhead(phraseTimeSec, true);
     throwDueHammers(phraseTimeSec);
     spawnDueApproachCircles(phraseTimeSec);
     autoCompleteDueTargetsInTimingCalibrationRef.current(phraseTimeSec);
@@ -1544,15 +1508,11 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     setPhraseRunId(runId);
     setPhraseIntroSeq(current => current + 1);
     setLastRank(null);
-    if (osmdSelfPaced) {
-      setStatusText(copy.phraseLabel(nextPhraseIndex + 1));
-      gameStateRef.current = 'idle';
-      setGameState('idle');
-    } else {
-      setStatusText(copy.countIn);
-      gameStateRef.current = 'countIn';
-      setGameState('countIn');
-    }
+    setStatusText(osmdSelfPaced ? copy.phraseLabel(nextPhraseIndex + 1) : copy.countIn);
+    gameStateRef.current = 'countIn';
+    setGameState('countIn');
+    activeMeasureNumberRef.current = 1;
+    setActiveMeasureNumber(1);
 
     resetPhraseRuntime([]);
     setScoreTimelineArmed(false);
@@ -1578,7 +1538,14 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
         return;
       }
 
-      const attacks = xmlText ? collectChordOsmdMusicXmlAttacks(xmlText) : null;
+      if (!xmlText || !await waitForScore(nextPhraseIndex, xmlText)) {
+        if (phraseRunIdRef.current === runId) {
+          finishGameOver(isEnglishCopy ? 'Could not prepare score.' : '譜面を準備できませんでした');
+        }
+        return;
+      }
+      if (phraseRunIdRef.current !== runId) return;
+      const attacks = collectChordOsmdMusicXmlAttacks(xmlText);
       const transposeOffset = practiceTransposeEnabled && practiceModeRef.current
         ? practiceTransposeOffsetRef.current
         : 0;
@@ -1603,7 +1570,10 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       }
 
       resetPhraseRuntime(phraseTargets);
-      const initialMeasureNumber = Math.max(1, phraseTargets[0]?.measureNumber ?? 1);
+      const initialMeasureNumber = osmdSelfPaced ? Math.max(1, phraseTargets[0]?.measureNumber ?? 1) : 1;
+      const onPlaybackError = (): void => {
+        if (phraseRunIdRef.current === runId) finishGameOver(copy.audioFailed);
+      };
 
       if (osmdSelfPacedRef.current) {
         const phraseClockUrl = resolveChordVoicingSelfPacedPhraseClockUrl(phrase.audio_url);
@@ -1612,7 +1582,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
           preparedSelfPaced = await player.prepare(toCdnProxyUrl(phraseClockUrl));
         } catch {
           if (phraseRunIdRef.current === runId) {
-            setStatusText(copy.audioFailed);
+            finishGameOver(copy.audioFailed);
           }
           return;
         }
@@ -1629,12 +1599,13 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
             // ドラム取得失敗時はフレーズ時計のみ
           }
         }
+        if (phraseRunIdRef.current !== runId) return;
         setScoreTimelineArmed(true);
-        hasSyncedPhraseStartPlayheadRef.current = false;
         activeMeasureNumberRef.current = initialMeasureNumber;
         setActiveMeasureNumber(initialMeasureNumber);
         player.playPrepared({
           prepared: preparedSelfPaced,
+          onPlaybackError,
           phraseGain: 0,
           onPhraseStarted: () => {
             if (phraseRunIdRef.current !== runId) {
@@ -1654,10 +1625,10 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
 
       let prepared;
       try {
-        prepared = await player.prepare(toCdnProxyUrl(phrase.audio_url));
+        prepared = await player.prepare(toCdnProxyUrl(phrase.audio_url.trim()));
       } catch {
         if (phraseRunIdRef.current === runId) {
-          setStatusText(copy.audioFailed);
+          finishGameOver(copy.audioFailed);
         }
         return;
       }
@@ -1666,7 +1637,8 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       }
 
       setScoreTimelineArmed(true);
-      hasSyncedPhraseStartPlayheadRef.current = false;
+      audioAnchorSecRef.current = earTrainingOsmdUsesScoreTargets(stage) && attacks.length > 0
+        ? resolveEffectiveTargetTimeSec((phrase.audio_anchor_ms ?? 0) / 1000) : 0;
       activeMeasureNumberRef.current = initialMeasureNumber;
       setActiveMeasureNumber(initialMeasureNumber);
 
@@ -1746,6 +1718,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       if (beats <= 0) {
         player.playPrepared({
           prepared,
+          onPlaybackError,
           onPhraseStarted,
           onEnded,
         });
@@ -1753,6 +1726,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       }
       player.schedulePreparedPhraseWithCountIn({
         prepared,
+        onPlaybackError,
         countInBeats: beats,
         bpm: resolveEffectivePracticeBpm(),
         beatGain: settings.masterVolume * settings.musicVolume,
@@ -1771,6 +1745,8 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     isEnglishCopy,
     loadMidiData,
     loadMusicXml,
+    waitForScore,
+    resolveEffectiveTargetTimeSec,
     osmdSelfPaced,
     phrases,
     practiceTransposeEnabled,
@@ -1831,6 +1807,10 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   }, [ensureBattlePianoAudioLazy]);
 
   const startBattle = useCallback(() => {
+    if (showLobbyControls && !lobbyReady) {
+      if (windowFailed) retryWindow();
+      return;
+    }
     if (phrases.length === 0) {
       finishGameOver(copy.noPhrases);
       return;
@@ -1869,6 +1849,10 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     startPhrase(0);
   }, [
     copy.noPhrases,
+    showLobbyControls,
+    lobbyReady,
+    windowFailed,
+    retryWindow,
     ensureBattleAudioReady,
     ensureBattlePianoAudioLazy,
     finishGameOver,
@@ -2385,6 +2369,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
 
   useEffect(() => {
     return () => {
+      phraseRunIdRef.current += 1;
       tutorialDrumLoopRef.current?.stop();
       selfPacedDrumLoopRef.current?.dispose();
       selfPacedDrumLoopRef.current = null;
@@ -2401,10 +2386,14 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   const enemyBattleKey = buildEarTrainingEnemyBattleSourceKey(stage.id, enemy ?? { id: 'enemy', name: null });
   const { url: enemyAvatar, flipX: enemyAvatarFlipX } =
     resolveEarTrainingEnemyAvatarFromBattleSourceKey(enemyBattleKey);
-  const canChangePracticeMode = gameState === 'idle' || gameState === 'stageClear' || gameState === 'gameOver';
-  const showLobbyControls = canChangePracticeMode;
-  const startButtonLabel = gameState === 'idle' ? 'START' : 'RETRY';
-  const stageStatusText = statusText;
+  const canChangePracticeMode = showLobbyControls;
+  const startButtonDisabled = showLobbyControls && !lobbyReady && !windowFailed;
+  const startButtonLabel = startButtonDisabled ? (isEnglishCopy ? 'LOADING' : '準備中…')
+    : windowFailed ? (isEnglishCopy ? 'RELOAD' : '再読込')
+    : gameState === 'idle' ? 'START' : 'RETRY';
+  const stageStatusText = windowFailed && showLobbyControls
+    ? (isEnglishCopy ? 'Could not load score or audio.' : '譜面または音源を読み込めませんでした')
+    : statusText;
   const resultState = gameState === 'stageClear'
     ? 'win'
     : gameState === 'gameOver'
@@ -2432,7 +2421,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       gameState,
       hasMusicXml: Boolean(musicXmlText),
       scoreErrorText,
-      audioPrepared: lobbyAudioPrepared,
+      audioPrepared: lobbyReady,
       targetCount: targets.length,
     })) {
       return undefined;
@@ -2444,7 +2433,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   }, [
     autoStartBattle,
     gameState,
-    lobbyAudioPrepared,
+    lobbyReady,
     musicXmlText,
     scoreErrorText,
     targets.length,
@@ -2494,9 +2483,10 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     showLobbyControls,
     canChangePracticeMode,
     startButtonLabel,
+    startButtonDisabled,
     lessonProgressText,
     fixedCharacterPositions: true,
-    quizRulesLine: tutorial ? undefined : clearConditionLine,
+    quizRulesLine: windowFailed ? stageStatusText : tutorial ? undefined : clearConditionLine,
     ...(timingCalibrationMode ? {
       timingCalibrationLayout: true,
     } : {
@@ -2543,6 +2533,8 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     stage.title,
     stageStatusText,
     startButtonLabel,
+    startButtonDisabled,
+    windowFailed,
     targets.length,
     timeLabel,
     timingCalibrationMode,
@@ -2608,26 +2600,36 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
         />
       </div>
 
-      {musicXmlText ? (
-        <EarTrainingChordOSMDScore
-          ref={osmdScoreRef}
-          musicXmlText={musicXmlText}
-          activeMeasureNumber={activeMeasureNumber}
-          measureDurationSec={measureDurationSec}
-          countInDurationSec={countInDurationSec}
-          scrollActive={scoreScrollActive}
-          renderKeyValue={phraseRunId}
-          isEnglishCopy={isEnglishCopy}
-          hidden={showLobbyControls || timingCalibrationMode}
-          scoreZClassName={showLobbyControls ? 'z-0' : 'z-10'}
-          useImperativePlayhead
-          showScoreLyrics={stage.show_score_lyrics_in_battle === true}
-        />
-      ) : scoreErrorText && !showLobbyControls && !timingCalibrationMode ? (
-        <div className="pointer-events-none absolute left-1/2 top-[36%] z-10 w-[min(360px,90vw)] -translate-x-1/2 -translate-y-1/2 px-4 text-center text-xs font-semibold text-white/75">
-          {scoreErrorText}
-        </div>
-      ) : null}
+      {scoreIndices.map(index => {
+        const xml = scores.get(index);
+        if (!xml) return null;
+        const active = index === activeScoreIndex;
+        return (
+          <EarTrainingChordOSMDScore
+            key={index}
+            ref={active ? osmdScoreRef : null}
+            musicXmlText={xml}
+            activeMeasureNumber={active ? activeMeasureNumber : 1}
+            measureDurationSec={measureDurationSec}
+            countInDurationSec={countInDurationSec}
+            scrollActive={active && scoreScrollActive}
+            renderKeyValue={index}
+            isEnglishCopy={isEnglishCopy}
+            hidden={!active || showLobbyControls || timingCalibrationMode}
+            scoreZClassName={showLobbyControls ? 'z-0' : 'z-10'}
+            sharedZoom={scoreZoom}
+            onZoomChange={setScoreZoom}
+            onRenderState={onRenderState}
+            useImperativePlayhead
+            showScoreLyrics={stage.show_score_lyrics_in_battle === true}
+          />
+        );
+      })}
+      {windowFailed && showLobbyControls && tutorial?.bindings.ui.hideLobby && (
+        <button type="button" onClick={retryWindow} className="absolute inset-0 z-40 bg-slate-950/90">
+          {stageStatusText} · {startButtonLabel}
+        </button>
+      )}
 
       {!timingCalibrationMode ? (
         <DeferredEarTrainingPianoOverlay

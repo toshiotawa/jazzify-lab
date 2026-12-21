@@ -57,6 +57,7 @@ interface ScheduleChordVoicingCountInParams {
   onInputWindowStart?: () => void;
   onPhraseStarted?: () => void;
   onEnded?: () => void;
+  onPlaybackError?: () => void;
 }
 
 interface PlayPreparedChordVoicingPhraseParams {
@@ -67,6 +68,7 @@ interface PlayPreparedChordVoicingPhraseParams {
   startOffsetSec?: number;
   onPhraseStarted?: () => void;
   onEnded?: () => void;
+  onPlaybackError?: () => void;
 }
 
 export interface PrepareAllSemitonesProgress {
@@ -235,6 +237,9 @@ export class EarTrainingChordVoicingPhrasePlayer {
         return await ctx.decodeAudioData(arrayBuffer.slice(0));
       })();
       this.rawBufferByUrl.set(url, promise);
+      void promise.catch(() => {
+        if (this.rawBufferByUrl.get(url) === promise) this.rawBufferByUrl.delete(url);
+      });
     }
     return promise;
   }
@@ -246,6 +251,10 @@ export class EarTrainingChordVoicingPhrasePlayer {
     const buffer = await this.decodeRawBuffer(ctx, COUNT_IN_CLICK_URL);
     this.countInClickBuffer = buffer;
     return buffer;
+  }
+
+  async prepareCountIn(): Promise<void> {
+    await this.ensureCountInClickBuffer(this.createCtx());
   }
 
   async prepare(url: string): Promise<PreparedChordVoicingPhrase> {
@@ -261,6 +270,9 @@ export class EarTrainingChordVoicingPhrasePlayer {
         return processOfflinePhraseBuffer(raw, { semitones, speedPercent });
       })();
       this.preparedByCacheKey.set(cacheKey, promise);
+      void promise.catch(() => {
+        if (this.preparedByCacheKey.get(cacheKey) === promise) this.preparedByCacheKey.delete(cacheKey);
+      });
     }
 
     const buffer = await promise;
@@ -642,6 +654,7 @@ export class EarTrainingChordVoicingPhrasePlayer {
     const ctx = this.createCtx();
     const phraseOut = this.phraseGain;
     if (!phraseOut) {
+      params.onPlaybackError?.();
       return;
     }
     this.stop();
@@ -663,13 +676,16 @@ export class EarTrainingChordVoicingPhrasePlayer {
         params.onEnded,
         Math.max(0, params.startOffsetSec ?? 0),
       );
-    }).catch(() => undefined);
+    }).catch(() => {
+      if (gen === this.generation) params.onPlaybackError?.();
+    });
   }
 
   schedulePreparedPhraseWithCountIn(params: ScheduleChordVoicingCountInParams): void {
     const ctx = this.createCtx();
     const master = this.masterGain;
     if (!master) {
+      params.onPlaybackError?.();
       return;
     }
 
@@ -680,6 +696,7 @@ export class EarTrainingChordVoicingPhrasePlayer {
         phraseGain: params.phraseGain,
         onPhraseStarted: params.onPhraseStarted,
         onEnded: params.onEnded,
+        onPlaybackError: params.onPlaybackError,
       });
       return;
     }
@@ -689,6 +706,7 @@ export class EarTrainingChordVoicingPhrasePlayer {
     const phraseGainLinear = Math.max(0, Math.min(1, params.phraseGain ?? 1));
     const phraseOut = this.phraseGain;
     if (!phraseOut) {
+      params.onPlaybackError?.();
       return;
     }
 
@@ -698,12 +716,7 @@ export class EarTrainingChordVoicingPhrasePlayer {
       }
       phraseOut.gain.value = phraseGainLinear;
 
-      let clickBuffer: AudioBuffer;
-      try {
-        clickBuffer = await this.ensureCountInClickBuffer(ctx);
-      } catch {
-        return;
-      }
+      const clickBuffer = await this.ensureCountInClickBuffer(ctx);
       if (gen !== this.generation) {
         return;
       }
@@ -768,7 +781,9 @@ export class EarTrainingChordVoicingPhrasePlayer {
         params.onEnded,
         0,
       );
-    }).catch(() => undefined);
+    }).catch(() => {
+      if (gen === this.generation) params.onPlaybackError?.();
+    });
   }
 
   private startPhraseBufferAt(

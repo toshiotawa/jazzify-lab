@@ -31,6 +31,16 @@ struct EarTrainingOsmdScrollLayout: Equatable {
 
 /// OSMD 譜面の小節ジャンプスクロールと現在小節ハイライト位置（WebView JS / TS ユーティリティと同等）。
 enum EarTrainingOsmdScoreScroll {
+    static func battleZoom(isPhone: Bool, multiStaff: Bool) -> Double {
+        isPhone ? (multiStaff ? 0.48 : 0.72) : 0.85
+    }
+
+    static func phrasePreloadWindowIndices(activeIndex: Int, phraseCount: Int) -> [Int] {
+        guard (0..<max(0, phraseCount)).contains(activeIndex) else { return [] }
+        let count = phraseCount <= 4 ? phraseCount : 3
+        return (0..<count).map { (activeIndex + $0) % phraseCount }
+    }
+
     static let battlePlayheadPx: CGFloat = 120
     static let precisionMinFitScale: CGFloat = 0.35
     static let windowMinVisibleMeasuresWeb = 4

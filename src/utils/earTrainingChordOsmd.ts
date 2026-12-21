@@ -944,6 +944,23 @@ export const normalizeChordOsmdMusicXml = (xmlText: string): string => {
   return ensureMusicXmlDeclaration(new XMLSerializer().serializeToString(doc));
 };
 
+/** 抜粋譜の通し番号をフレーズ内の連番に直し、表示と判定の基準を揃える。 */
+export const osmdBattlePhraseXml = (text: string): string => {
+  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  const parts = Array.from(doc.getElementsByTagName('part'));
+  let changed = false;
+  for (const part of parts.length ? parts : [doc]) {
+    const measures = Array.from(part.getElementsByTagName('measure'));
+    measures.forEach((measure, index) => {
+      const number = String(index + 1);
+      if (measure.getAttribute('number') === number) return;
+      measure.setAttribute('number', number);
+      changed = true;
+    });
+  }
+  return ensureMusicXmlDeclaration(changed ? new XMLSerializer().serializeToString(doc) : text);
+};
+
 const parseMusicXmlMeasureNumber = (measure: Element, ordinalOneBased: number): number => {
   const raw = measure.getAttribute('number')?.trim();
   if (raw) {

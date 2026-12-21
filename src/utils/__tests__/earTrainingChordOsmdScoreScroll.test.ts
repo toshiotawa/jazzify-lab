@@ -11,6 +11,7 @@ import {
   computeOsmdMeasurePlayheadProgress,
   computeOsmdPlayheadAnchorOffsetsPx,
   computeOsmdPlayheadOffsetPx,
+  computeOsmdPhrasePreloadWindowIndices,
   computeOsmdWindowFitScale,
   computeOsmdWindowJumpScrollOffset,
   computeOsmdWindowStartMeasureNumber,
@@ -580,5 +581,15 @@ describe('OSMD_SCROLL_LAYOUT_PRECISION', () => {
       minVisibleMeasures: 2,
       stepMeasures: 1,
     });
+  });
+});
+
+describe('computeOsmdPhrasePreloadWindowIndices', () => {
+  it('先頭へ折り返し、現在譜面を重複させない', () => {
+    expect(computeOsmdPhrasePreloadWindowIndices(0, 0)).toEqual([]);
+    expect(computeOsmdPhrasePreloadWindowIndices(0, 1)).toEqual([0]);
+    expect(computeOsmdPhrasePreloadWindowIndices(1, 2)).toEqual([1, 0]);
+    expect(computeOsmdPhrasePreloadWindowIndices(2, 4)).toEqual([2, 3, 0, 1]);
+    expect(computeOsmdPhrasePreloadWindowIndices(4, 5)).toEqual([4, 0, 1]);
   });
 });

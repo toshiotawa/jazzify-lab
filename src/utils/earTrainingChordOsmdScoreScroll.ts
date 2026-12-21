@@ -427,3 +427,8 @@ export const computeOsmdActiveMeasureHighlight = (
     visible: true,
   };
 };
+/** 短い課題は全譜面、長い課題は現在＋次の2譜面だけを描画保持する。 */
+export const computeOsmdPhrasePreloadWindowIndices = (activeIndex: number, count: number): number[] => {
+  if (count <= 0 || activeIndex < 0 || activeIndex >= count) return [];
+  return Array.from({ length: count <= 4 ? count : 3 }, (_, offset) => (activeIndex + offset) % count);
+};

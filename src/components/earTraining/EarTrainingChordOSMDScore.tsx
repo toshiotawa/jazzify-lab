@@ -4,6 +4,7 @@ import React, {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -68,6 +69,9 @@ interface EarTrainingChordOSMDScoreProps {
   playheadAnimating?: boolean;
   scrollActive: boolean;
   renderKeyValue: number;
+  sharedZoom?: number;
+  onZoomChange?: (zoom: number) => void;
+  onRenderState?: (index: number, xml: string, status: 'loading' | 'ready' | 'error') => void;
   isEnglishCopy: boolean;
   /** ロビーやリザルト表示中など、譜面を裏に隠したい場合に true。マウントは維持する。 */
   hidden?: boolean;
@@ -263,6 +267,9 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
   playheadAnimating,
   scrollActive,
   renderKeyValue,
+  sharedZoom,
+  onZoomChange,
+  onRenderState,
   isEnglishCopy,
   hidden = false,
   scoreZClassName = 'z-10',
@@ -290,7 +297,13 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
   const [isRendering, setIsRendering] = useState(false);
   const [renderProgress, setRenderProgress] = useState<number | undefined>(undefined);
   const [cssScale, setCssScale] = useState(1);
-  const [userZoom, setUserZoom] = useState(loadEarTrainingOsmdUserZoom);
+  const [localZoom, setLocalZoom] = useState(loadEarTrainingOsmdUserZoom);
+  const userZoom = sharedZoom ?? localZoom;
+  const changeZoom = (delta: number): void => {
+    const next = clampEarTrainingOsmdUserZoom(userZoom + delta);
+    saveEarTrainingOsmdUserZoom(next);
+    (onZoomChange ?? setLocalZoom)(next);
+  };
   const [scrollOffsetPx, setScrollOffsetPx] = useState(0);
   const scrollOffsetPxRef = useRef(0);
   const manualScrollOffsetPxRef = useRef(0);
@@ -690,6 +703,7 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
     };
 
     let scorePainted = false;
+    let hasGeometry = false;
 
     try {
       const osmd = new OpenSheetMusicDisplay(score, options);
@@ -754,6 +768,7 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
         };
         const nextLayout = measureLayoutFromOsmd(osmd, surfaceEl, viewportWidth);
         if (isCurrent()) {
+          hasGeometry = Boolean(nextLayout.measureBoundsByNumber[1]);
           setLayout(nextLayout);
         }
         const fitCallback = onContentHeightFitRef.current;
@@ -778,12 +793,15 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
       }
     } finally {
       if (isCurrent()) {
+        onRenderState?.(renderKeyValue, musicXmlText, scorePainted && hasGeometry ? 'ready' : 'error');
         setIsRendering(false);
         setRenderProgress(undefined);
       }
     }
   }, [
     drawMeasureNumbers,
+    onRenderState,
+    renderKeyValue,
     isEnglishCopy,
     musicXmlText,
     mobileLandscapeOsmdShrink,
@@ -850,15 +868,24 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
   useEffect(() => {
     renderGenerationRef.current += 1;
     const generation = renderGenerationRef.current;
+    if (musicXmlText) onRenderState?.(renderKeyValue, musicXmlText, 'loading');
+    setLayout(EMPTY_LAYOUT);
     void renderScore(generation);
     return () => {
       renderGenerationRef.current += 1;
+      if (musicXmlText) onRenderState?.(renderKeyValue, musicXmlText, 'loading');
       osmdRef.current?.clear();
       osmdRef.current = null;
     };
-  }, [renderKeyValue, renderScore]);
+  }, [musicXmlText, onRenderState, renderKeyValue, renderScore]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    lastHighlightLeftPxRef.current = null;
+    lastHighlightWidthPxRef.current = null;
+    if (!scrollActive || hidden) pendingPlayheadSyncRef.current = null;
+  }, [scrollActive, hidden, musicXmlText, renderKeyValue]);
+
+  useLayoutEffect(() => {
     const viewport = viewportRef.current;
     const score = scoreRef.current;
     if (!viewport || !score) {
@@ -993,15 +1020,7 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
           'disabled:cursor-not-allowed disabled:opacity-40',
           'hover:bg-white/20 active:bg-white/25',
         )}
-        onClick={() => {
-          setUserZoom((previous) => {
-            const next = clampEarTrainingOsmdUserZoom(
-              previous + EAR_TRAINING_OSMD_USER_ZOOM_STEP,
-            );
-            saveEarTrainingOsmdUserZoom(next);
-            return next;
-          });
-        }}
+        onClick={() => changeZoom(EAR_TRAINING_OSMD_USER_ZOOM_STEP)}
       >
         +
       </button>
@@ -1018,15 +1037,7 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
           'disabled:cursor-not-allowed disabled:opacity-40',
           'hover:bg-white/20 active:bg-white/25',
         )}
-        onClick={() => {
-          setUserZoom((previous) => {
-            const next = clampEarTrainingOsmdUserZoom(
-              previous - EAR_TRAINING_OSMD_USER_ZOOM_STEP,
-            );
-            saveEarTrainingOsmdUserZoom(next);
-            return next;
-          });
-        }}
+        onClick={() => changeZoom(-EAR_TRAINING_OSMD_USER_ZOOM_STEP)}
       >
         −
       </button>

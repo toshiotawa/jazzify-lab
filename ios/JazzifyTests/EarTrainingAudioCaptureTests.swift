@@ -4,6 +4,101 @@ import XCTest
 @testable import Jazzify
 
 final class EarTrainingAudioCaptureTests: XCTestCase {
+    func testAudibleStartUsesRenderedFramesAndOutputLatency() throws {
+        // 予約 10.000 秒、実際のレンダー開始 10.080 秒、出力遅延 40 ms。
+        let start = try XCTUnwrap(EarTrainingAudio.audibleStartSec(
+            renderHostSec: 10.100, sampleTime: 960, sampleRate: 48_000, playbackRate: 1, latency: 0.040
+        ))
+        XCTAssertEqual(start, 10.120, accuracy: 0.000001)
+    }
+
+    func testAudibleStartIsIndependentOfCallbackDelayAndPracticeSpeed() throws {
+        for rate in [0.5, 1.0, 1.5] {
+            for elapsed in [0.02, 0.8] {
+                let start = try XCTUnwrap(EarTrainingAudio.audibleStartSec(
+                    renderHostSec: 30 + elapsed, sampleTime: Int64((44_100 * elapsed * rate).rounded()),
+                    sampleRate: 44_100, playbackRate: rate, latency: 0.015
+                ))
+                XCTAssertEqual(start, 30.015, accuracy: 0.000001)
+            }
+        }
+    }
+
+    func testAudibleStartWaitsForValidSamples() {
+        for sample in [-480, 0, 480] {
+            XCTAssertNil(EarTrainingAudio.audibleStartSec(
+                renderHostSec: 10, sampleTime: Int64(sample), sampleRate: sample > 0 ? 0 : 48_000,
+                playbackRate: 1, latency: 0.02
+            ))
+        }
+        XCTAssertNil(EarTrainingAudio.audibleStartSec(
+            renderHostSec: .nan, sampleTime: 480, sampleRate: 48_000, playbackRate: 1, latency: 0.02
+        ))
+    }
+
+    func testOutputConfirmationTimeoutSecColdStartIsLonger() {
+        XCTAssertEqual(
+            EarTrainingOsmdOutputStartDiagnostics.outputConfirmationTimeoutSec(hasConfirmedOsmdOutputOnce: false),
+            2.0,
+            accuracy: 0.000_001
+        )
+        XCTAssertEqual(
+            EarTrainingOsmdOutputStartDiagnostics.outputConfirmationTimeoutSec(hasConfirmedOsmdOutputOnce: true),
+            1.0,
+            accuracy: 0.000_001
+        )
+    }
+
+    func testShouldFailOutputConfirmationRespectsTimeoutAndEngine() {
+        XCTAssertTrue(
+            EarTrainingOsmdOutputStartDiagnostics.shouldFailOutputConfirmation(
+                engineIsRunning: false,
+                nowSec: 10.2,
+                scheduledSec: 10.0,
+                timeoutSec: 1.0,
+                hasAudibleStart: false
+            )
+        )
+        XCTAssertFalse(
+            EarTrainingOsmdOutputStartDiagnostics.shouldFailOutputConfirmation(
+                engineIsRunning: true,
+                nowSec: 10.5,
+                scheduledSec: 10.0,
+                timeoutSec: 1.0,
+                hasAudibleStart: false
+            )
+        )
+        XCTAssertTrue(
+            EarTrainingOsmdOutputStartDiagnostics.shouldFailOutputConfirmation(
+                engineIsRunning: true,
+                nowSec: 11.01,
+                scheduledSec: 10.0,
+                timeoutSec: 1.0,
+                hasAudibleStart: false
+            )
+        )
+        XCTAssertFalse(
+            EarTrainingOsmdOutputStartDiagnostics.shouldFailOutputConfirmation(
+                engineIsRunning: true,
+                nowSec: 12.0,
+                scheduledSec: 10.0,
+                timeoutSec: 1.0,
+                hasAudibleStart: true
+            )
+        )
+    }
+
+    func testOsmdAudioStartRecoveryPrePlaybackOnly() {
+        XCTAssertTrue(
+            EarTrainingOsmdAudioStartRecovery.shouldTreatAsPrePlaybackFailure(gameState: .countIn)
+        )
+        XCTAssertFalse(
+            EarTrainingOsmdAudioStartRecovery.shouldTreatAsPrePlaybackFailure(gameState: .playingPhrase)
+        )
+        XCTAssertTrue(EarTrainingOsmdAudioStartRecovery.canAutoRetry(autoRetryCount: 0))
+        XCTAssertFalse(EarTrainingOsmdAudioStartRecovery.canAutoRetry(autoRetryCount: 1))
+    }
+
     func testCanActivateAudioBlocksBackgroundState() {
         XCTAssertFalse(AppAudioSession.canActivateAudio(applicationState: .background, isBackgrounded: false))
         XCTAssertFalse(AppAudioSession.canActivateAudio(applicationState: .active, isBackgrounded: true))

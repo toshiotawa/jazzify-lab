@@ -36,6 +36,7 @@ import {
   isChordOsmdNonTargetVoice,
   joinScoreLyricVerseTexts,
   normalizeChordOsmdMusicXml,
+  osmdBattlePhraseXml,
   readBetweenStaffDistanceStaffHeightsFromMusicXml,
   resolveActiveScoreLyricTextAtTime,
   resolveEarTrainingOsmdTargetsFromScore,
@@ -1812,5 +1813,15 @@ describe('CHORD_OSMD judgment window constants', () => {
     expect(isPhraseTimeInChordOsmdJudgmentWindow(0.26, 0)).toBe(false);
     expect(isPhraseTimeInChordOsmdJudgmentWindow(-0.24, 0)).toBe(true);
     expect(isPhraseTimeInChordOsmdJudgmentWindow(-0.26, 0)).toBe(false);
+  });
+});
+
+describe('osmdBattlePhraseXml', () => {
+  it('第2フレーズの原譜9〜10小節目をパートごとに1〜2として扱う', () => {
+    const measures = '<measure number="9"/><measure number="10"/>';
+    const xml = '<score-partwise><part id="P1">' + measures + '</part><part id="P2">' + measures + '</part></score-partwise>';
+    const parsed = new DOMParser().parseFromString(osmdBattlePhraseXml(xml), 'application/xml');
+    expect(Array.from(parsed.querySelectorAll('measure'), node => node.getAttribute('number')))
+      .toEqual(['1', '2', '1', '2']);
   });
 });

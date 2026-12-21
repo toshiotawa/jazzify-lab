@@ -611,12 +611,12 @@ const drawLobbyOverlay = (
 
   const startW = 190;
   const startH = 66;
-  const pulse = 1 + Math.sin(now / 310) * 0.04;
+  const pulse = snapshot.startButtonDisabled ? 1 : 1 + Math.sin(now / 310) * 0.04;
   const scaledW = startW * pulse;
   const scaledH = startH * pulse;
   const scaledX = width / 2 - scaledW / 2;
   const scaledY = height * 0.56 - scaledH / 2;
-  ctx.fillStyle = '#f59e0b';
+  ctx.fillStyle = snapshot.startButtonDisabled ? '#94a3b8' : '#f59e0b';
   ctx.strokeStyle = 'rgba(254, 243, 199, 0.9)';
   ctx.lineWidth = 3;
   ctx.fillRect(scaledX, scaledY, scaledW, scaledH);
@@ -626,7 +626,7 @@ const drawLobbyOverlay = (
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(snapshot.startButtonLabel, width / 2, height * 0.56);
-  runtime.hudHitRegions.push({
+  if (!snapshot.startButtonDisabled) runtime.hudHitRegions.push({
     id: 'start',
     rect: { x: scaledX, y: scaledY, width: scaledW, height: scaledH },
     onClick: () => undefined,
@@ -894,6 +894,7 @@ export const computeStructuralSnapshotKey = (snapshot: EarTrainingBattleSnapshot
   snapshot.attackGaugeHidden ? 1 : 0,
   snapshot.timeLabelHidden ? 1 : 0,
   snapshot.startButtonLabel,
+  snapshot.startButtonDisabled ? 1 : 0,
   snapshot.quizRulesLine ?? '',
   snapshot.lessonProgressText ?? '',
   snapshot.demoLoopActive ? 1 : 0,

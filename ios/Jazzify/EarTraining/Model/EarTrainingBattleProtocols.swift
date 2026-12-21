@@ -46,6 +46,7 @@ protocol EarTrainingLobbyPresentable: ObservableObject {
     var resultRankLine: String? { get }
     var statusText: String { get }
     var startButtonLabel: String { get }
+    var startButtonDisabled: Bool { get }
     var practiceMode: Bool { get }
     var canChangePracticeMode: Bool { get }
     var lessonProgressText: String? { get }
@@ -64,6 +65,8 @@ protocol EarTrainingLobbyPresentable: ObservableObject {
 }
 
 extension EarTrainingLobbyPresentable {
+    var startButtonDisabled: Bool { false }
+
     /// ロビーのモード切替（左）。バトル系は `battleMode`、精密モードは `本番` / Performance。
     var lobbyNonPracticeModeLabel: String { hudLabels.battleMode }
 

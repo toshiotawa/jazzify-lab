@@ -488,7 +488,7 @@ private struct EarTrainingChordOSMDContent: View {
         // OSMD コンテナ高さに収めるためのベースズーム。WebView 側でレンダー後に高さを測り、
         // 必要なら縮小再描画して五線・音符が完全に収まるようにする。
         // 2段譜以上では iPhone のみ明示的に小さく開始（iPad は変更なし）。
-        let osmdZoom: Double = isPhone ? (multiStaff ? 0.48 : 0.72) : 0.85
+        let osmdZoom = EarTrainingOsmdScoreScroll.battleZoom(isPhone: isPhone, multiStaff: multiStaff)
 
         ZStack {
             ZStack {
@@ -498,11 +498,19 @@ private struct EarTrainingChordOSMDContent: View {
                         activeMeasureNumber: controller.activeMeasureNumber,
                         measureDurationSec: controller.effectiveMeasureDurationSec,
                         musicXMLText: musicXMLText,
-                        renderKey: controller.phraseRunId,
+                        scoreXmlBySemitone: controller.battleScores,
+                        activeSemitone: controller.battleSlotOrder.first ?? 0,
+                        battleSlotOrder: controller.battleSlotOrder,
+                        multiStaffScoreSlots: controller.multiStaffScoreSlots,
+                        onBattleScoreState: { [weak controller] runId, state in
+                            controller?.receiveBattleScoreState(runId: runId, state: state)
+                        },
+                        renderKey: controller.scoreRunId,
                         playheadController: controller,
                         zoom: osmdZoom,
                         scrollLayout: .battleDefault,
                         countInDurationSec: controller.countInDurationSec,
+                        maxOsmdMeasure: controller.stage.loopMeasures,
                         onRenderProgress: { progress in
                             let clamped = EarTrainingLoadProgress.clamped(progress)
                             osmdRenderProgress = clamped
@@ -519,14 +527,6 @@ private struct EarTrainingChordOSMDContent: View {
                     VStack(spacing: 10) {
                         if controller.gameState == .idle {
                             Text(controller.quizRulesLine ?? "")
-                                .font(.caption)
-                                .foregroundStyle(.white.opacity(0.72))
-                                .multilineTextAlignment(.center)
-                        } else if let scoreError = controller.scoreErrorText {
-                            Image(systemName: "music.note.list")
-                                .font(.title2)
-                                .foregroundStyle(.white.opacity(0.68))
-                            Text(scoreError)
                                 .font(.caption)
                                 .foregroundStyle(.white.opacity(0.72))
                                 .multilineTextAlignment(.center)
