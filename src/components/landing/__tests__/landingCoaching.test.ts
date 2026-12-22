@@ -27,6 +27,17 @@ describe('landing coaching copy', () => {
     expect(en.faq.items[1]?.answer.join(' ').toLowerCase()).toContain('audio interface');
   });
 
+  it('explains when headphones are needed and links to wired EarPods in each language', () => {
+    const ja = getLandingCopy(false).instrumentInput.audio;
+    const en = getLandingCopy(true).instrumentInput.audio;
+    expect(ja.accessory?.note).toContain('イヤホンが必要');
+    expect(en.accessory?.note).toContain('require headphones');
+    expect(ja.accessory?.url).toMatch(/^https:\/\/www\.apple\.com\/jp\/shop\/product\/.+earpods/);
+    expect(en.accessory?.url).toMatch(/^https:\/\/www\.apple\.com\/shop\/product\/.+earpods/);
+    expect(ja.imageAlt).toContain('有線イヤホン');
+    expect(en.imageAlt).toContain('wired');
+  });
+
   it('promises an instructor only for Japan, in both languages', () => {
     const jaJapan = getLandingCopy(false, { inJapan: true });
     const jaOverseas = getLandingCopy(false, { inJapan: false });

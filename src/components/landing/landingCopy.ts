@@ -734,6 +734,7 @@ const COPY_JA: LandingCopy = {
         question: '音声入力に、特別なマイクは必要ですか？',
         answer: [
           'スマホやPCの内蔵マイクで始められます。',
+          '楽器に出力端子があれば、オーディオインターフェース経由で直接入力する方法もあります。',
           '一部の課題では、スピーカーから流れる伴奏やお手本を演奏と誤認識しないよう、イヤホンが必要です。',
           'USB-C端子のあるiPhoneなら、マイク付きの有線イヤホン「Apple EarPods（USB-C）」が一例です。',
         ],
@@ -743,7 +744,6 @@ const COPY_JA: LandingCopy = {
         answer: [
           '演奏していないのに音が検出される場合は、イヤホンで伴奏を聴いてください。',
           'ギターやベースの音を拾いにくい場合は、使用中のマイクを楽器に近づけてください。EarPodsのマイクはケーブルのリモコン部分にあります。',
-          '楽器に出力端子があれば、オーディオインターフェース経由で直接入力する方法もあります。',
         ],
       },
       {
@@ -1183,6 +1183,7 @@ const COPY_EN: LandingCopy = {
         question: 'Do I need a special microphone for voice input?',
         answer: [
           'You can start with the built-in mic on your phone or computer.',
+          'If your instrument has an output jack, you can also connect it through an audio interface.',
           'Some exercises require headphones so Jazzify won’t mistake the backing track or demo for your playing.',
           'For an iPhone with USB-C, one option is Apple EarPods (USB-C) with an inline mic.',
         ],
@@ -1192,7 +1193,6 @@ const COPY_EN: LandingCopy = {
         answer: [
           'If Jazzify detects notes when you aren’t playing, listen to the backing track through headphones.',
           'If your guitar or bass is hard to hear, move the active mic closer to the instrument. On EarPods, the mic is in the remote on the cable.',
-          'If your instrument has an output jack, you can also connect it through an audio interface.',
         ],
       },
       {
