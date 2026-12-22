@@ -1,4 +1,6 @@
 import AVFoundation
+import AVKit
+import Combine
 import SwiftUI
 import UIKit
 
@@ -61,6 +63,7 @@ struct InputMethodSection: View {
                 midiVolumeControl
             } else {
                 AudioInputGuideSummary(isEnglishCopy: isEnglishCopy)
+                MicrophoneRouteControl(isEnglishCopy: isEnglishCopy)
                 voiceSettings
                 let maxSelectableChannels = max(2, availableInputChannels, voiceInputChannel)
                 Picker(isEnglishCopy ? "Input channel" : "入力チャンネル", selection: $voiceInputChannel) {
@@ -113,6 +116,7 @@ struct InputMethodSection: View {
         }
         .onReceive(
             NotificationCenter.default.publisher(for: AVAudioSession.routeChangeNotification)
+                .receive(on: DispatchQueue.main)
         ) { _ in
             refreshHeadphoneState()
         }
@@ -341,6 +345,130 @@ struct InputMethodSection: View {
     }
 }
 
+/// 選択要求や保存値ではなく、iOS が実際にルーティングした入力を表示する。
+private struct MicrophoneRouteControl: View {
+    let isEnglishCopy: Bool
+
+    @State private var activeName: String?
+    @State private var outputName: String?
+    @State private var canSelect = false
+    @State private var legacyInputs: [AVAudioSessionPortDescription] = []
+    @State private var selectionFailed = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            LabeledContent(isEnglishCopy ? "Current input" : "現在の入力") {
+                Text(activeName ?? (isEnglishCopy ? "Unavailable" : "入力なし"))
+                    .multilineTextAlignment(.trailing)
+            }
+            .font(.subheadline)
+
+            if let outputName {
+                LabeledContent(isEnglishCopy ? "Current output" : "現在の出力", value: outputName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            if canSelect {
+                let title = isEnglishCopy ? "Select microphone" : "マイクを選択"
+                if #available(iOS 26.0, *) {
+                    #if compiler(>=6.2)
+                    SystemMicrophoneButton(title: title)
+                        .frame(height: 44)
+                    #else
+                    Text(isEnglishCopy
+                         ? "Select the microphone in Control Center → Jazzify → Audio Input."
+                         : "コントロールセンター → Jazzify → オーディオ入力でマイクを選択できます。")
+                        .font(.caption)
+                    #endif
+                } else {
+                    Menu(title) {
+                        Button(isEnglishCopy ? "Automatic" : "自動") {
+                            selectLegacyInput(uid: nil)
+                        }
+                        ForEach(legacyInputs, id: \.uid) { input in
+                            Button(input.portName) {
+                                selectLegacyInput(uid: input.uid)
+                            }
+                        }
+                    }
+                    if selectionFailed {
+                        Text(isEnglishCopy
+                             ? "Could not change the microphone. Check the connection."
+                             : "マイクを変更できませんでした。接続を確認してください。")
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                    }
+                }
+            }
+        }
+        .onAppear(perform: refresh)
+        .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.routeChangeNotification)
+            .receive(on: DispatchQueue.main)) { _ in refresh() }
+        .onReceive(NotificationCenter.default.publisher(for: AppAudioSession.didReconfigureNotification)) { _ in
+            refresh()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            refresh()
+        }
+    }
+
+    private func refresh() {
+        let session = AVAudioSession.sharedInstance()
+        canSelect = session.category == .playAndRecord && PitchInputEngine.microphonePermission == .granted
+        let route = session.currentRoute
+        activeName = canSelect ? route.inputs.first?.portName : nil
+        outputName = route.outputs.first?.portName
+        if #unavailable(iOS 26.0) {
+            legacyInputs = canSelect ? (session.availableInputs ?? []) : []
+        }
+    }
+
+    // 旧 OS でも明示操作時だけ要求する。再接続・画面復帰時に以前の選択を再適用しない。
+    private func selectLegacyInput(uid: String?) {
+        guard #unavailable(iOS 26.0) else { return }
+        let session = AVAudioSession.sharedInstance()
+        defer { refresh() }
+        guard session.category == .playAndRecord else { return }
+        var port: AVAudioSessionPortDescription?
+        if let uid {
+            guard let connected = session.availableInputs?.first(where: { $0.uid == uid }) else {
+                selectionFailed = true
+                return
+            }
+            port = connected
+        }
+        do {
+            try session.setPreferredInput(port)
+            selectionFailed = false
+        } catch {
+            selectionFailed = true
+        }
+    }
+}
+
+#if compiler(>=6.2)
+/// コントロールセンターと同じ入力選択 UI。選択の保持は iOS に任せる。
+@available(iOS 26.0, *)
+private struct SystemMicrophoneButton: UIViewRepresentable {
+    let title: String
+
+    func makeUIView(context: Context) -> UIButton {
+        let button = UIButton(type: .system)
+        let picker = AVInputPickerInteraction()
+        button.addInteraction(picker)
+        button.addAction(UIAction { [weak picker] _ in
+            picker?.present()
+        }, for: .primaryActionTriggered)
+        return button
+    }
+
+    func updateUIView(_ button: UIButton, context: Context) {
+        button.setTitle(title, for: .normal)
+    }
+}
+#endif
+
 /// マイク入力を選んだときに表示する、音声入力の簡単な説明（画像つき）。
 /// NavigationStack の外（ゲーム中の設定シート等）でも使えるよう、リンクは置かず説明を直接表示する。
 private struct AudioInputGuideSummary: View {
@@ -362,8 +490,8 @@ private struct AudioInputGuideSummary: View {
                      : "アコースティックギターの近くに置いたiPhoneと、ギターに付けたワイヤレスピンマイクの図")
 
             Text(isEnglishCopy
-                 ? "Move your device's microphone close to where your instrument produces sound. Acoustic guitar, bass, and similar instruments can be hard to capture with the built-in microphone; in that case, a USB-C wireless (Bluetooth) lavalier microphone is recommended."
-                 : "楽器の音が出るところに、端末のマイクを近づけてください。ギターやベースの生音などは本体のマイクだけでは拾いきれないことがあります。その場合は、USB-C接続のワイヤレス（Bluetooth）ピンマイクがおすすめです。")
+                 ? "Move your device's microphone close to where your instrument produces sound. For quiet instruments like acoustic guitar or bass, place an external microphone near the instrument and check the current input and level below."
+                 : "楽器の音が出るところに、端末のマイクを近づけてください。ギターやベースの生音が小さいときは、外部マイクを楽器に近づけ、下の「現在の入力」と入力レベルを確認してください。")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
