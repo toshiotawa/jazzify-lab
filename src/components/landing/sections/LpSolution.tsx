@@ -1,4 +1,5 @@
 import React from 'react';
+import { AudioInterfaceGuide } from '@/components/ui/AudioInterfaceGuide';
 import { useLandingCopy } from '@/components/landing/useLandingCopy';
 import type { LandingInstrumentMethodCopy } from '@/components/landing/landingCopy';
 
@@ -114,6 +115,7 @@ const InstrumentMethodCard: React.FC<InstrumentMethodCardProps> = ({
           >
             {method.accessory.label}
           </a>
+          {method.audioInterface && <AudioInterfaceGuide guide={method.audioInterface} />}
         </div>
       )}
     </div>

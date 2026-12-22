@@ -120,7 +120,7 @@ struct AudioInputGuideView: View {
 
     private var microphoneRecommendationCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(isEnglish ? "Wired earbuds with a microphone" : "マイク付きの有線イヤホン")
+            Text(isEnglish ? "Getting started with wired earbuds" : "手軽に始めるなら、マイク付きの有線イヤホン")
                 .font(.subheadline.bold())
                 .foregroundStyle(.white)
 
@@ -132,6 +132,11 @@ struct AudioInputGuideView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             EarPodsProductLink(isEnglish: isEnglish)
+
+            Divider().overlay(Color.white.opacity(0.18))
+
+            AudioInterfaceGuide(isEnglish: isEnglish)
+                .foregroundStyle(.white)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -143,6 +148,37 @@ struct AudioInputGuideView: View {
                         .stroke(Color.white.opacity(0.08), lineWidth: 1)
                 )
         )
+    }
+}
+
+struct AudioInterfaceGuide: View {
+    let isEnglish: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(isEnglish ? "Connecting a guitar, bass or external mic" : "ギター・ベースを直接つなぐ／外部マイクを使う")
+                .font(.subheadline.bold())
+            Text(isEnglish
+                 ? "An audio interface lets you plug in a guitar or bass with an output jack or place an external mic close to your instrument."
+                 : "オーディオインターフェースを使うと、出力端子のあるギターやベースを直接つないだり、外部マイクを楽器の近くに置いたりできます。")
+            Text(isEnglish
+                 ? "For example, power the ZOOM AMS-24 with two AA batteries or an external supply before connecting it to an iPhone or iPad. Select MUSIC, switch LOOPBACK off and plug 3.5 mm headphones into headphone jack A. If you use INPUT 1, select Input 1 in Jazzify."
+                 : "ZOOM AMS-24の場合、iPhoneやiPadに接続する前に単3電池2本または外部電源で起動します。MUSICモードでLOOPBACKをOFFにし、3.5 mmのイヤホンをヘッドホン端子Aに接続します。楽器をINPUT 1につないだら、Jazzifyでも「入力1」を選びます。")
+            if let url = URL(string: isEnglish
+                ? "https://zoomcorp.com/en/us/audio-interface/audio-interfaces/ams-series/"
+                : "https://zoomcorp.com/ja/jp/audio-interface/audio-interfaces/ams-series/") {
+                Link(destination: url) {
+                    Label(isEnglish ? "View the AMS-24 at ZOOM" : "ZOOM AMS-24を公式サイトで見る",
+                          systemImage: "arrow.up.right.square")
+                        .font(.subheadline)
+                        .multilineTextAlignment(.leading)
+                        .frame(minHeight: 44)
+                }
+                .foregroundStyle(Color.accentColor)
+            }
+        }
+        .font(.caption)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 

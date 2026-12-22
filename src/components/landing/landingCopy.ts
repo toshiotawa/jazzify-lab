@@ -1,4 +1,7 @@
 import {
+  type AudioInterfaceCopy,
+  AMS_24_EN,
+  AMS_24_JA,
   EARPODS_EN,
   EARPODS_JA,
   HELP_IOS_MIDI_PATH,
@@ -77,6 +80,7 @@ export interface LandingInstrumentMethodCopy {
   title: string;
   instruments: string[];
   accessory?: { note: string; url: string; label: string };
+  audioInterface?: AudioInterfaceCopy;
   description: string;
   imageAlt: string;
 }
@@ -430,6 +434,7 @@ const COPY_JA: LandingCopy = {
       description:
         'スマホやPCのマイクで演奏した音をリアルタイムに判定します。',
       accessory: EARPODS_JA,
+      audioInterface: AMS_24_JA,
       imageAlt: 'アコースティックギターと、マイク付きの有線イヤホンをUSB-CでつないだiPhone',
     },
     note: 'どちらの入力でも、同じコース・同じゲームで練習できます。',
@@ -734,9 +739,9 @@ const COPY_JA: LandingCopy = {
         question: '音声入力に、特別なマイクは必要ですか？',
         answer: [
           'スマホやPCの内蔵マイクで始められます。',
-          '楽器に出力端子があれば、オーディオインターフェース経由で直接入力する方法もあります。',
           '一部の課題では、スピーカーから流れる伴奏やお手本を演奏と誤認識しないよう、イヤホンが必要です。',
-          'USB-C端子のあるiPhoneなら、マイク付きの有線イヤホン「Apple EarPods（USB-C）」が一例です。',
+          'USB-C端子のあるiPhoneでは、マイク付きの有線イヤホン「Apple EarPods（USB-C）」が使えます。',
+          '出力端子のあるギターやベースを直接つないだり、外部マイクを使ったりする場合は、ZOOM AMS-24などのオーディオインターフェースが便利です。',
         ],
       },
       {
@@ -900,6 +905,7 @@ const COPY_EN: LandingCopy = {
       description:
         'Jazzify uses the microphone on your phone or computer to check your pitch in real time.',
       accessory: EARPODS_EN,
+      audioInterface: AMS_24_EN,
       imageAlt: 'An acoustic guitar next to an iPhone connected to wired USB-C earbuds with an inline microphone',
     },
     note: 'Whichever input you use, you practice with the same courses and the same games.',
@@ -1183,9 +1189,9 @@ const COPY_EN: LandingCopy = {
         question: 'Do I need a special microphone for voice input?',
         answer: [
           'You can start with the built-in mic on your phone or computer.',
-          'If your instrument has an output jack, you can also connect it through an audio interface.',
           'Some exercises require headphones so Jazzify won’t mistake the backing track or demo for your playing.',
           'For an iPhone with USB-C, one option is Apple EarPods (USB-C) with an inline mic.',
+          'An audio interface such as the ZOOM AMS-24 lets you connect a guitar or bass with an output jack or use an external microphone.',
         ],
       },
       {

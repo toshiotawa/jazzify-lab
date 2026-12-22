@@ -3,7 +3,8 @@ import { VoiceRecognitionSensitivityControl } from '@/components/ui/VoiceRecogni
 import { VoiceInputChannelControl } from '@/components/ui/VoiceInputChannelControl';
 import { PitchDiagnosticControls } from '@/components/ui/PitchDiagnosticControls';
 import React from 'react';
-import { EARPODS_EN, EARPODS_JA } from '@/components/landing/landingLinks';
+import { AudioInterfaceGuide } from '@/components/ui/AudioInterfaceGuide';
+import { AMS_24_EN, AMS_24_JA, EARPODS_EN, EARPODS_JA } from '@/components/landing/landingLinks';
 import { MidiDeviceSelector, AudioDeviceSelector } from '@/components/ui/MidiDeviceManager';
 import { useGameStore } from '@/stores/gameStore';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
@@ -97,6 +98,9 @@ export const InputMethodSelector: React.FC<InputMethodSelectorProps> = ({
                 {earPods.label}
               </a>
             </p>
+          </div>
+          <div className="text-xs leading-relaxed text-gray-200">
+            <AudioInterfaceGuide guide={en ? AMS_24_EN : AMS_24_JA} />
           </div>
           {!isVoiceMicrophoneSupported() && (
             <p className="text-xs text-red-300">

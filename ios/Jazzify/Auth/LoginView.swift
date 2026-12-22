@@ -285,8 +285,8 @@ struct LoginView: View {
                         .font(.subheadline.bold())
                         .foregroundStyle(.white)
                     Text(locale == .ja
-                         ? "MIDIキーボードがなくても、楽器の音をマイクで入力できます"
-                         : "No MIDI keyboard? Play your instrument into the microphone.")
+                         ? "内蔵マイクでの始め方と、イヤホン・外部機材の選び方"
+                         : "Get started with the built-in mic and explore earbuds and audio interfaces.")
                         .font(.caption)
                         .foregroundStyle(.gray)
                         .multilineTextAlignment(.leading)

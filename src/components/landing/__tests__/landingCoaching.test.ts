@@ -38,6 +38,19 @@ describe('landing coaching copy', () => {
     expect(en.imageAlt).toContain('wired');
   });
 
+  it('shows the optional direct input setup in both languages', () => {
+    for (const english of [false, true]) {
+      const copy = getLandingCopy(english);
+      const guide = copy.instrumentInput.audio.audioInterface;
+      expect(guide?.url).toContain(english ? 'zoomcorp.com/en/us/' : 'zoomcorp.com/ja/jp/');
+      expect(guide?.setup).toContain('AMS-24');
+      expect(guide?.setup).toMatch(/MUSIC.*LOOPBACK.*off/i);
+      expect(guide?.setup).toContain('3.5 mm');
+      expect(copy.faq.items[1]?.answer.join(' ')).toContain('ZOOM AMS-24');
+      expect(copy.instrumentInput.midi.audioInterface).toBeUndefined();
+    }
+  });
+
   it('promises an instructor only for Japan, in both languages', () => {
     const jaJapan = getLandingCopy(false, { inJapan: true });
     const jaOverseas = getLandingCopy(false, { inJapan: false });

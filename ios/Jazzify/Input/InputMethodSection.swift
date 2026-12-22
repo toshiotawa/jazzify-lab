@@ -497,6 +497,12 @@ private struct AudioInputGuideSummary: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             EarPodsProductLink(isEnglish: isEnglishCopy)
+
+            DisclosureGroup(isEnglishCopy ? "Audio interface example" : "オーディオインターフェースの接続例") {
+                AudioInterfaceGuide(isEnglish: isEnglishCopy)
+                    .padding(.top, 6)
+            }
+            .font(.subheadline)
         }
         .padding(.vertical, 4)
     }
