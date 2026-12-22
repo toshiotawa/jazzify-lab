@@ -35,18 +35,18 @@ export interface AudioInterfaceCopy {
   url: string;
 }
 
-export const AMS_24_JA: AudioInterfaceCopy = {
+export const AMS_22_JA: AudioInterfaceCopy = {
   title: 'ギター・ベースを直接つなぐ／外部マイクを使う',
   intro: 'オーディオインターフェースを使うと、出力端子のあるギターやベースを直接つないだり、外部マイクを楽器の近くに置いたりできます。',
-  setup: 'ZOOM AMS-24の場合、iPhoneやiPadに接続する前に単3電池2本または外部電源で起動します。MUSICモードでLOOPBACKをOFFにし、3.5 mmのイヤホンをヘッドホン端子Aに接続します。楽器をINPUT 1につないだら、Jazzifyでも「入力1」を選びます。',
-  label: 'ZOOM AMS-24を公式サイトで見る',
+  setup: 'ZOOM AMS-22は、USB-C搭載のiPhoneに直結して外部電源なしで使えた例があります。端末や接続環境によっては、DC 5V端子への給電が必要です。楽器やマイクはMIC/GUITAR端子に、3.5 mmのイヤホンはヘッドホン端子に接続し、LOOPBACKをOFFにします。',
+  label: 'ZOOM AMS-22を公式サイトで見る',
   url: 'https://zoomcorp.com/ja/jp/audio-interface/audio-interfaces/ams-series/',
 };
 
-export const AMS_24_EN: AudioInterfaceCopy = {
+export const AMS_22_EN: AudioInterfaceCopy = {
   title: 'Connecting a guitar, bass or external mic',
   intro: 'An audio interface lets you plug in a guitar or bass with an output jack or place an external mic close to your instrument.',
-  setup: 'For example, power the ZOOM AMS-24 with two AA batteries or an external supply before connecting it to an iPhone or iPad. Select MUSIC, switch LOOPBACK off and plug 3.5 mm headphones into headphone jack A. If you use INPUT 1, select Input 1 in Jazzify.',
-  label: 'View the AMS-24 at ZOOM',
+  setup: 'The ZOOM AMS-22 worked without external power in a test with a USB-C iPhone. Depending on your device and setup, you may need to supply power through the DC 5V port. Plug your instrument or mic into MIC/GUITAR, connect 3.5 mm headphones to the headphone jack and turn LOOPBACK off.',
+  label: 'View the AMS-22 at ZOOM',
   url: 'https://zoomcorp.com/en/us/audio-interface/audio-interfaces/ams-series/',
 };

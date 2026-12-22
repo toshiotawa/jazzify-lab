@@ -43,10 +43,14 @@ describe('landing coaching copy', () => {
       const copy = getLandingCopy(english);
       const guide = copy.instrumentInput.audio.audioInterface;
       expect(guide?.url).toContain(english ? 'zoomcorp.com/en/us/' : 'zoomcorp.com/ja/jp/');
-      expect(guide?.setup).toContain('AMS-24');
-      expect(guide?.setup).toMatch(/MUSIC.*LOOPBACK.*off/i);
+      expect(guide?.setup).toContain('AMS-22');
+      expect(guide?.setup).toContain(english ? 'without external power' : '外部電源なし');
+      expect(guide?.setup).toContain(english ? 'may need' : '給電が必要');
+      expect(guide?.setup).toContain('DC 5V');
+      expect(guide?.setup).toContain('MIC/GUITAR');
+      expect(guide?.setup).toMatch(/LOOPBACK.*off/i);
       expect(guide?.setup).toContain('3.5 mm');
-      expect(copy.faq.items[1]?.answer.join(' ')).toContain('ZOOM AMS-24');
+      expect(copy.faq.items[1]?.answer.join(' ')).toContain('ZOOM AMS-22');
       expect(copy.instrumentInput.midi.audioInterface).toBeUndefined();
     }
   });
