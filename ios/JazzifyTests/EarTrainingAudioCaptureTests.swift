@@ -99,6 +99,19 @@ final class EarTrainingAudioCaptureTests: XCTestCase {
         XCTAssertFalse(EarTrainingOsmdAudioStartRecovery.canAutoRetry(autoRetryCount: 1))
     }
 
+    func testSpeakerDefaultOnlyForBuiltInRoutes() {
+        XCTAssertTrue(AppAudioSession.shouldDefaultToSpeaker(inputs: [], outputs: [.builtInSpeaker]))
+        XCTAssertTrue(AppAudioSession.shouldDefaultToSpeaker(inputs: [.builtInMic], outputs: [.builtInReceiver]))
+        XCTAssertFalse(AppAudioSession.shouldDefaultToSpeaker(inputs: [.builtInMic], outputs: [.headphones]))
+        XCTAssertFalse(AppAudioSession.shouldDefaultToSpeaker(inputs: [.builtInMic], outputs: [.bluetoothA2DP]))
+        // ヘッドセット接続直後、実際の経路がまだ本体のままでも上書きしない。
+        XCTAssertFalse(AppAudioSession.shouldDefaultToSpeaker(
+            inputs: [.builtInMic, .headsetMic], outputs: [.builtInSpeaker]
+        ))
+        XCTAssertFalse(AppAudioSession.shouldDefaultToSpeaker(inputs: [.usbAudio], outputs: [.builtInSpeaker]))
+        XCTAssertFalse(AppAudioSession.shouldDefaultToSpeaker(inputs: [.builtInMic], outputs: [.usbAudio]))
+    }
+
     func testCanActivateAudioBlocksBackgroundState() {
         XCTAssertFalse(AppAudioSession.canActivateAudio(applicationState: .background, isBackgrounded: false))
         XCTAssertFalse(AppAudioSession.canActivateAudio(applicationState: .active, isBackgrounded: true))
