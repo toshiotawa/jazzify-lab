@@ -1,7 +1,7 @@
 import {
   type AudioInterfaceCopy,
-  AMS_24_EN,
-  AMS_24_JA,
+  AMS_22_EN,
+  AMS_22_JA,
   EARPODS_EN,
   EARPODS_JA,
   HELP_IOS_MIDI_PATH,
@@ -434,7 +434,7 @@ const COPY_JA: LandingCopy = {
       description:
         'スマホやPCのマイクで演奏した音をリアルタイムに判定します。',
       accessory: EARPODS_JA,
-      audioInterface: AMS_24_JA,
+      audioInterface: AMS_22_JA,
       imageAlt: 'アコースティックギターと、マイク付きの有線イヤホンをUSB-CでつないだiPhone',
     },
     note: 'どちらの入力でも、同じコース・同じゲームで練習できます。',
@@ -741,7 +741,7 @@ const COPY_JA: LandingCopy = {
           'スマホやPCの内蔵マイクで始められます。',
           '一部の課題では、スピーカーから流れる伴奏やお手本を演奏と誤認識しないよう、イヤホンが必要です。',
           'USB-C端子のあるiPhoneでは、マイク付きの有線イヤホン「Apple EarPods（USB-C）」が使えます。',
-          '出力端子のあるギターやベースを直接つないだり、外部マイクを使ったりする場合は、ZOOM AMS-24などのオーディオインターフェースが便利です。',
+          '出力端子のあるギターやベースを直接つないだり、外部マイクを使ったりする場合は、ZOOM AMS-22などのオーディオインターフェースが便利です。',
         ],
       },
       {
@@ -905,7 +905,7 @@ const COPY_EN: LandingCopy = {
       description:
         'Jazzify uses the microphone on your phone or computer to check your pitch in real time.',
       accessory: EARPODS_EN,
-      audioInterface: AMS_24_EN,
+      audioInterface: AMS_22_EN,
       imageAlt: 'An acoustic guitar next to an iPhone connected to wired USB-C earbuds with an inline microphone',
     },
     note: 'Whichever input you use, you practice with the same courses and the same games.',
@@ -1191,7 +1191,7 @@ const COPY_EN: LandingCopy = {
           'You can start with the built-in mic on your phone or computer.',
           'Some exercises require headphones so Jazzify won’t mistake the backing track or demo for your playing.',
           'For an iPhone with USB-C, one option is Apple EarPods (USB-C) with an inline mic.',
-          'An audio interface such as the ZOOM AMS-24 lets you connect a guitar or bass with an output jack or use an external microphone.',
+          'An audio interface such as the ZOOM AMS-22 lets you connect a guitar or bass with an output jack or use an external microphone.',
         ],
       },
       {
