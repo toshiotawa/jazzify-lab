@@ -3,6 +3,7 @@ import { VoiceRecognitionSensitivityControl } from '@/components/ui/VoiceRecogni
 import { VoiceInputChannelControl } from '@/components/ui/VoiceInputChannelControl';
 import { PitchDiagnosticControls } from '@/components/ui/PitchDiagnosticControls';
 import React from 'react';
+import { EARPODS_EN, EARPODS_JA } from '@/components/landing/landingLinks';
 import { MidiDeviceSelector, AudioDeviceSelector } from '@/components/ui/MidiDeviceManager';
 import { useGameStore } from '@/stores/gameStore';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
@@ -24,6 +25,7 @@ export const InputMethodSelector: React.FC<InputMethodSelectorProps> = ({
 }) => {
   const { settings, updateSettings } = useGameStore();
   const en = shouldUseEnglishCopy();
+  const earPods = en ? EARPODS_EN : EARPODS_JA;
 
   return (
     <div className={`space-y-3 ${className}`}>
@@ -88,8 +90,12 @@ export const InputMethodSelector: React.FC<InputMethodSelectorProps> = ({
           <div className="bg-yellow-900 bg-opacity-20 border border-yellow-700 border-opacity-30 rounded p-2">
             <p className="text-xs text-yellow-200">
               {en
-                ? '🎧 Headphones recommended to avoid speaker feedback.'
-                : '🎧 スピーカー音の回り込みを防ぐため、ヘッドホンの使用を推奨します。'}
+                ? 'For some exercises, use headphones so the mic won’t pick up the backing track or demo.'
+                : '一部の課題では、マイクが伴奏やお手本を拾わないよう、イヤホンを使ってください。'}
+              {' '}
+              <a href={earPods.url} target="_blank" rel="noopener noreferrer" className="underline">
+                {earPods.label}
+              </a>
             </p>
           </div>
           {!isVoiceMicrophoneSupported() && (

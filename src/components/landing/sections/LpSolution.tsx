@@ -103,6 +103,19 @@ const InstrumentMethodCard: React.FC<InstrumentMethodCardProps> = ({
       <p className="lp-card-body" style={{ color: 'var(--lp-ink-muted)' }}>
         {method.description}
       </p>
+      {method.accessory && (
+        <div className="mt-4 space-y-2 text-sm leading-relaxed" style={{ color: 'var(--lp-ink-muted)' }}>
+          <p>{method.accessory.note}</p>
+          <a
+            className="inline-block underline underline-offset-4 hover:text-[var(--lp-gold-deep)]"
+            href={method.accessory.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {method.accessory.label}
+          </a>
+        </div>
+      )}
     </div>
   </div>
 );

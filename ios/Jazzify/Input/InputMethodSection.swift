@@ -186,8 +186,8 @@ struct InputMethodSection: View {
         if !hasHeadphones {
             Label(
                 isEnglishCopy
-                    ? "On the built-in speaker, guide melody is muted and backing is lowered. Use headphones if notes are mis-detected."
-                    : "スピーカー時はガイドメロディを抑え、伴奏を下げます。誤反応する場合はヘッドホンかフレーズ音量を下げてください。",
+                    ? "On the built-in speaker, guide melody is muted and backing is lowered."
+                    : "スピーカー使用時はガイドメロディを抑え、伴奏の音量を下げます。",
                 systemImage: "headphones"
             )
             .font(.caption)
@@ -470,7 +470,7 @@ private struct SystemMicrophoneButton: UIViewRepresentable {
 #endif
 
 /// マイク入力を選んだときに表示する、音声入力の簡単な説明（画像つき）。
-/// NavigationStack の外（ゲーム中の設定シート等）でも使えるよう、リンクは置かず説明を直接表示する。
+/// ゲーム中の設定シートでも使えるよう、外部リンクには SwiftUI の Link を使う。
 private struct AudioInputGuideSummary: View {
     let isEnglishCopy: Bool
 
@@ -486,16 +486,17 @@ private struct AudioInputGuideSummary: View {
                         .fill(Color.white.opacity(0.04))
                 )
                 .accessibilityLabel(isEnglishCopy
-                     ? "An iPhone placed near an acoustic guitar, with a wireless lavalier microphone clipped to the guitar"
-                     : "アコースティックギターの近くに置いたiPhoneと、ギターに付けたワイヤレスピンマイクの図")
+                     ? "An acoustic guitar next to an iPhone connected to wired USB-C earbuds with an inline microphone"
+                     : "アコースティックギターと、マイク付きの有線イヤホンをUSB-CでつないだiPhone")
 
             Text(isEnglishCopy
-                 ? "Move your device's microphone close to where your instrument produces sound. For quiet instruments like acoustic guitar or bass, place an external microphone near the instrument and check the current input and level below."
-                 : "楽器の音が出るところに、端末のマイクを近づけてください。ギターやベースの生音が小さいときは、外部マイクを楽器に近づけ、下の「現在の入力」と入力レベルを確認してください。")
+                 ? "For some exercises, use headphones so the mic won’t pick up the backing track or demo. If your guitar sounds too quiet, move the active mic closer to the strings and check the input level."
+                 : "一部の課題では、マイクが伴奏やお手本を拾わないよう、イヤホンを使ってください。ギターの音を拾いにくいときは、使用中のマイクを弦に近づけ、入力レベルを確認してください。")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
+            EarPodsProductLink(isEnglish: isEnglishCopy)
         }
         .padding(.vertical, 4)
     }

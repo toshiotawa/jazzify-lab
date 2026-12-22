@@ -14,3 +14,15 @@ export const CHORD_RUN_VIDEO_START_SECONDS = 8;
 /** ジャズ沼ラジオの6音スケール紹介回（日本語LPのみ） */
 export const SIX_NOTE_SCALE_VIDEO_ID = 'ybl4HUBqEVQ';
 export const SIX_NOTE_SCALE_VIDEO_START_SECONDS = 0;
+
+export const EARPODS_JA = {
+  note: '一部の課題では、スピーカーから流れる伴奏やお手本を演奏と誤認識しないよう、イヤホンが必要です。USB-C端子のあるiPhoneには、マイク付きの有線イヤホンがおすすめです。',
+  label: 'Apple EarPods（USB-C）を見る',
+  url: 'https://www.apple.com/jp/shop/product/myqy3fe/a/earpodsusb-c',
+};
+
+export const EARPODS_EN = {
+  note: 'Some exercises require headphones so Jazzify won’t mistake the backing track or demo for your playing. For an iPhone with USB-C, we recommend wired earbuds with a built-in mic.',
+  label: 'View EarPods (USB-C) at Apple',
+  url: 'https://www.apple.com/shop/product/myqy3am/a/earpods-usb-c',
+};
