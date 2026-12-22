@@ -130,6 +130,24 @@ final class AppAudioSession {
 
     var isRecordingEnabled: Bool { recordingEnabled }
 
+    // defaultToSpeaker はヘッドセット接続時も内蔵マイクとスピーカーを維持し得る。
+    // 外部機器が選択可能なら、内蔵マイクを選んでいる間も経路は iOS に任せる。
+    static func shouldDefaultToSpeaker(
+        inputs: [AVAudioSession.Port],
+        outputs: [AVAudioSession.Port]
+    ) -> Bool {
+        inputs.allSatisfy { $0 == .builtInMic }
+            && outputs.allSatisfy { $0 == .builtInSpeaker || $0 == .builtInReceiver }
+    }
+
+    private func shouldDefaultToSpeaker(_ session: AVAudioSession) -> Bool {
+        let route = session.currentRoute
+        return Self.shouldDefaultToSpeaker(
+            inputs: (session.availableInputs ?? []).map(\.portType) + route.inputs.map(\.portType),
+            outputs: route.outputs.map(\.portType)
+        )
+    }
+
     /// 現在接続されている入力ルートが提供するチャンネル数（最低 1）。
     var availableInputChannelCount: Int {
         let session = AVAudioSession.sharedInstance()
@@ -173,7 +191,9 @@ final class AppAudioSession {
         let targetCategory: AVAudioSession.Category = recordingEnabled ? .playAndRecord : .playback
         var targetOptions: AVAudioSession.CategoryOptions = [.mixWithOthers]
         if recordingEnabled {
-            targetOptions.insert(.defaultToSpeaker)
+            if shouldDefaultToSpeaker(session) {
+                targetOptions.insert(.defaultToSpeaker)
+            }
             // .allowBluetooth は HFP を有効にして出力まで 16kHz モノラルに落ちるため使わない。
             // A2DP のみ許可して再生音質を維持する。
             targetOptions.insert(.allowBluetoothA2DP)
@@ -197,7 +217,10 @@ final class AppAudioSession {
 
         suppressAutomaticReconfigure(for: Self.automaticReconfigureSuppression)
 
-        try? session.setCategory(targetCategory, mode: .default, options: targetOptions)
+        // 入力変更の通知だけで同じ録音カテゴリを再設定しない。
+        if !recordingEnabled || !categoryMatches || !optionsMatch || !modeMatches {
+            try? session.setCategory(targetCategory, mode: .default, options: targetOptions)
+        }
         if recordingEnabled || NoteInputPreferences.inputMethod == .voice {
             // PESTO の 48 kHz と揃え、カテゴリ切替後のレート変動による BGM 再構築を抑える。
             try? session.setPreferredSampleRate(Self.recordingPreferredSampleRate)
@@ -213,6 +236,11 @@ final class AppAudioSession {
         try? session.setActive(true, options: [])
 
         if recordingEnabled {
+            // .playback 中は availableInputs が空。録音開始後に初めて見えた外部入力も尊重する。
+            if targetOptions.contains(.defaultToSpeaker), !shouldDefaultToSpeaker(session) {
+                targetOptions.remove(.defaultToSpeaker)
+                try? session.setCategory(targetCategory, mode: .default, options: targetOptions)
+            }
             let maxChannels = session.maximumInputNumberOfChannels
             if maxChannels > 1 {
                 try? session.setPreferredInputNumberOfChannels(min(maxChannels, 32))
