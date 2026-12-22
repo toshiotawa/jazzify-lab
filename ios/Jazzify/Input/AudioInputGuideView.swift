@@ -3,7 +3,7 @@ import UIKit
 
 /// 音声入力（マイク）の使い方ガイド。
 /// MIDIキーボード接続ガイドと同じダークトーン・カード構成で、
-/// 楽器へのマイクの近づけ方とワイヤレスピンマイクの利用を説明する。
+/// 伴奏の回り込みを防ぐ方法とマイクの位置を説明する。
 struct AudioInputGuideView: View {
     let locale: AppLocale
 
@@ -12,17 +12,15 @@ struct AudioInputGuideView: View {
     private var tips: [String] {
         if isEnglish {
             return [
-                "Move your iPhone / iPad microphone close to where your instrument produces sound.",
-                "Even if you can hear it clearly, the microphone may not pick it up well.",
-                "Acoustic guitar, bass, and similar instruments can be hard to capture with the built-in microphone of an iPhone.",
-                "If that's difficult, use a USB-C wireless (Bluetooth) lavalier microphone.",
+                "For some exercises, use headphones so the mic won’t pick up the backing track or demo.",
+                "If your guitar sounds too quiet, move the active mic closer to the strings and check the input level.",
+                "On EarPods, the microphone is in the remote on the cable.",
             ]
         }
         return [
-            "楽器の音が出るところに、iPhone / iPad のマイクを近づけてください。",
-            "人間には聞こえていても、マイクにはうまく集音できないことがあります。",
-            "特にギターやベースの生音などは、iPhone本体のマイクだけでは拾いきれないことがあります。",
-            "難しい場合は、USB-C接続のワイヤレス（Bluetooth）ピンマイクをご使用ください。",
+            "一部の課題では、マイクが伴奏やお手本を拾わないよう、イヤホンを使ってください。",
+            "ギターの音を拾いにくいときは、使用中のマイクを弦に近づけ、入力レベルを確認してください。",
+            "EarPodsのマイクは、ケーブルのリモコン部分にあります。",
         ]
     }
 
@@ -66,8 +64,8 @@ struct AudioInputGuideView: View {
                 }
 
                 Text(isEnglish
-                     ? "Bring the microphone close to your instrument"
-                     : "楽器の音が出るところにマイクを近づける")
+                     ? "Setting up your microphone"
+                     : "マイクで演奏を判定するには")
                     .font(.title3.bold())
                     .foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true)
@@ -83,8 +81,8 @@ struct AudioInputGuideView: View {
                         .fill(Color.white.opacity(0.04))
                 )
                 .accessibilityLabel(isEnglish
-                     ? "An iPhone placed near an acoustic guitar, with a wireless lavalier microphone clipped to the guitar and a USB-C receiver plugged into the iPhone"
-                     : "アコースティックギターの近くに置いたiPhoneと、ギターに付けたワイヤレスピンマイク、iPhoneに挿したUSB-Cレシーバーの図")
+                     ? "An acoustic guitar next to an iPhone connected to wired USB-C earbuds with an inline microphone"
+                     : "アコースティックギターと、マイク付きの有線イヤホンをUSB-CでつないだiPhone")
 
             Text(isEnglish
                  ? "With audio input, Jazzify listens to your instrument through the microphone. You can use pitched instruments such as saxophone and guitar without a MIDI keyboard."
@@ -122,26 +120,23 @@ struct AudioInputGuideView: View {
 
     private var microphoneRecommendationCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(isEnglish ? "Recommended microphone" : "おすすめのマイク")
+            Text(isEnglish ? "Getting started with wired earbuds" : "手軽に始めるなら、マイク付きの有線イヤホン")
                 .font(.subheadline.bold())
                 .foregroundStyle(.white)
 
             Text(isEnglish
-                 ? "No special microphone is required: the microphone on your device works. If it doesn't pick up your instrument well, a USB-C wireless (Bluetooth) lavalier microphone is recommended."
-                 : "特別なマイクは必要なく、端末のマイクで使えます。本体のマイクで音がうまく拾えないときは、USB-C接続のワイヤレス（Bluetooth）ピンマイクがおすすめです。")
+                 ? "You can start with the built-in microphone. If your iPhone or iPad has a USB-C port, you can also plug in EarPods to hear the backing track and use the inline mic."
+                 : "内蔵マイクでも始められます。USB-C端子のあるiPhoneやiPadなら、EarPodsで伴奏を聴きながら、ケーブルのマイクで演奏を拾えます。")
                 .font(.caption)
                 .foregroundStyle(.gray)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text(isEnglish ? "Example (search by name):" : "商品例（名前で検索できます）：")
-                .font(.caption2)
-                .foregroundStyle(.gray)
+            EarPodsProductLink(isEnglish: isEnglish)
 
-            Text("BILIWAL【360°集音ピンマイク】type-C ピンマイク ワイヤレス iPhone/Android対応 瞬時接続 ノイズ軽減 7時間連続使用")
-                .font(.caption)
-                .foregroundStyle(.white.opacity(0.86))
-                .fixedSize(horizontal: false, vertical: true)
-                .textSelection(.enabled)
+            Divider().overlay(Color.white.opacity(0.18))
+
+            AudioInterfaceGuide(isEnglish: isEnglish)
+                .foregroundStyle(.white)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -153,6 +148,55 @@ struct AudioInputGuideView: View {
                         .stroke(Color.white.opacity(0.08), lineWidth: 1)
                 )
         )
+    }
+}
+
+struct AudioInterfaceGuide: View {
+    let isEnglish: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(isEnglish ? "Connecting a guitar, bass or external mic" : "ギター・ベースを直接つなぐ／外部マイクを使う")
+                .font(.subheadline.bold())
+            Text(isEnglish
+                 ? "An audio interface lets you plug in a guitar or bass with an output jack or place an external mic close to your instrument."
+                 : "オーディオインターフェースを使うと、出力端子のあるギターやベースを直接つないだり、外部マイクを楽器の近くに置いたりできます。")
+            Text(isEnglish
+                 ? "For example, power the ZOOM AMS-24 with two AA batteries or an external supply before connecting it to an iPhone or iPad. Select MUSIC, switch LOOPBACK off and plug 3.5 mm headphones into headphone jack A. If you use INPUT 1, select Input 1 in Jazzify."
+                 : "ZOOM AMS-24の場合、iPhoneやiPadに接続する前に単3電池2本または外部電源で起動します。MUSICモードでLOOPBACKをOFFにし、3.5 mmのイヤホンをヘッドホン端子Aに接続します。楽器をINPUT 1につないだら、Jazzifyでも「入力1」を選びます。")
+            if let url = URL(string: isEnglish
+                ? "https://zoomcorp.com/en/us/audio-interface/audio-interfaces/ams-series/"
+                : "https://zoomcorp.com/ja/jp/audio-interface/audio-interfaces/ams-series/") {
+                Link(destination: url) {
+                    Label(isEnglish ? "View the AMS-24 at ZOOM" : "ZOOM AMS-24を公式サイトで見る",
+                          systemImage: "arrow.up.right.square")
+                        .font(.subheadline)
+                        .multilineTextAlignment(.leading)
+                        .frame(minHeight: 44)
+                }
+                .foregroundStyle(Color.accentColor)
+            }
+        }
+        .font(.caption)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+struct EarPodsProductLink: View {
+    let isEnglish: Bool
+
+    var body: some View {
+        if let url = URL(string: isEnglish
+            ? "https://www.apple.com/shop/product/myqy3am/a/earpods-usb-c"
+            : "https://www.apple.com/jp/shop/product/myqy3fe/a/earpodsusb-c") {
+            Link(destination: url) {
+                Label(isEnglish ? "View EarPods (USB-C) at Apple" : "Apple EarPods（USB-C）を見る",
+                      systemImage: "arrow.up.right.square")
+                    .font(.subheadline)
+                    .multilineTextAlignment(.leading)
+                    .frame(minHeight: 44)
+            }
+        }
     }
 }
 

@@ -27,6 +27,30 @@ describe('landing coaching copy', () => {
     expect(en.faq.items[1]?.answer.join(' ').toLowerCase()).toContain('audio interface');
   });
 
+  it('explains when headphones are needed and links to wired EarPods in each language', () => {
+    const ja = getLandingCopy(false).instrumentInput.audio;
+    const en = getLandingCopy(true).instrumentInput.audio;
+    expect(ja.accessory?.note).toContain('イヤホンが必要');
+    expect(en.accessory?.note).toContain('require headphones');
+    expect(ja.accessory?.url).toMatch(/^https:\/\/www\.apple\.com\/jp\/shop\/product\/.+earpods/);
+    expect(en.accessory?.url).toMatch(/^https:\/\/www\.apple\.com\/shop\/product\/.+earpods/);
+    expect(ja.imageAlt).toContain('有線イヤホン');
+    expect(en.imageAlt).toContain('wired');
+  });
+
+  it('shows the optional direct input setup in both languages', () => {
+    for (const english of [false, true]) {
+      const copy = getLandingCopy(english);
+      const guide = copy.instrumentInput.audio.audioInterface;
+      expect(guide?.url).toContain(english ? 'zoomcorp.com/en/us/' : 'zoomcorp.com/ja/jp/');
+      expect(guide?.setup).toContain('AMS-24');
+      expect(guide?.setup).toMatch(/MUSIC.*LOOPBACK.*off/i);
+      expect(guide?.setup).toContain('3.5 mm');
+      expect(copy.faq.items[1]?.answer.join(' ')).toContain('ZOOM AMS-24');
+      expect(copy.instrumentInput.midi.audioInterface).toBeUndefined();
+    }
+  });
+
   it('promises an instructor only for Japan, in both languages', () => {
     const jaJapan = getLandingCopy(false, { inJapan: true });
     const jaOverseas = getLandingCopy(false, { inJapan: false });

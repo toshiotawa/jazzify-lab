@@ -1,4 +1,9 @@
 import {
+  type AudioInterfaceCopy,
+  AMS_24_EN,
+  AMS_24_JA,
+  EARPODS_EN,
+  EARPODS_JA,
   HELP_IOS_MIDI_PATH,
   HELP_MIDI_KEYBOARD_CHOICE_PATH,
 } from '@/components/landing/landingLinks';
@@ -74,6 +79,8 @@ export interface LandingInstrumentMethodCopy {
   label: string;
   title: string;
   instruments: string[];
+  accessory?: { note: string; url: string; label: string };
+  audioInterface?: AudioInterfaceCopy;
   description: string;
   imageAlt: string;
 }
@@ -425,8 +432,10 @@ const COPY_JA: LandingCopy = {
       title: 'ギター・管楽器・声など',
       instruments: ['ギター', 'ベース', 'サックス', 'トランペットなどの管楽器', '声'],
       description:
-        'マイクで楽器の音を拾い、出した音程をリアルタイムに判定します。MIDIキーボードがなくても始められます。',
-      imageAlt: 'アコースティックギターの近くに置いたiPhoneと、ギターに付けたワイヤレスピンマイクの図',
+        'スマホやPCのマイクで演奏した音をリアルタイムに判定します。',
+      accessory: EARPODS_JA,
+      audioInterface: AMS_24_JA,
+      imageAlt: 'アコースティックギターと、マイク付きの有線イヤホンをUSB-CでつないだiPhone',
     },
     note: 'どちらの入力でも、同じコース・同じゲームで練習できます。',
   },
@@ -602,12 +611,12 @@ const COPY_JA: LandingCopy = {
       {
         title: 'Webで使う',
         description:
-          'PC / Mac のブラウザで利用できます。MIDIキーボードを接続して練習できます。',
+          'PC / Mac のブラウザで、マイクやMIDIキーボードを使って練習できます。',
       },
       {
         title: 'iPhone / iPadで使う',
         description:
-          'App Storeからダウンロード。対応MIDIキーボードを接続して練習できます。同じアカウントで、コースや進行状況を続けられます。',
+          'App Storeからダウンロード。マイクやMIDIキーボードで練習できます。同じアカウントで、コースや進行状況を続けられます。',
         linkTo: HELP_IOS_MIDI_PATH,
         linkLabel: '接続方法を見る →',
       },
@@ -621,10 +630,11 @@ const COPY_JA: LandingCopy = {
     webCta: '無料で始める',
   },
   requirements: {
-    heading: 'MIDIキーボードをつなげば、すぐに始められます。',
+    heading: '練習に使う機材',
     choiceLinkLabel: 'MIDIキーボードの選び方を見る →',
     body: [
-      'Jazzifyは、MIDI対応の電子ピアノやMIDIキーボードと接続して使用します。49鍵以上を推奨しています。61鍵や88鍵の電子ピアノでも利用できます。',
+      'マイク入力では、伴奏やお手本の誤認識を防ぐため、一部の課題でイヤホンが必要です。',
+      'MIDI入力では、49鍵以上のMIDIキーボードや電子ピアノを推奨しています。',
       'まず試してみたい場合は、画面上の鍵盤でも一部の課題を体験できます。',
     ],
     badges: ['推奨：49鍵以上', '対応：MIDIキーボード / 電子ピアノ', '画面鍵盤で一部体験OK'],
@@ -728,17 +738,17 @@ const COPY_JA: LandingCopy = {
       {
         question: '音声入力に、特別なマイクは必要ですか？',
         answer: [
-          '不要です。PCやスマホのマイクで使えます。',
-          'ギターやベースなどは、オーディオインターフェース経由で音を入れることもできます。大きい音を出せないときは、その方法も向いています。',
-          '本体のマイクで音がうまく拾えないときは、USB-C接続のワイヤレス（Bluetooth）ピンマイクがおすすめです。例：BILIWAL【360°集音ピンマイク】type-C ピンマイク ワイヤレス iPhone/Android対応 瞬時接続 ノイズ軽減 7時間連続使用',
+          'スマホやPCの内蔵マイクで始められます。',
+          '一部の課題では、スピーカーから流れる伴奏やお手本を演奏と誤認識しないよう、イヤホンが必要です。',
+          'USB-C端子のあるiPhoneでは、マイク付きの有線イヤホン「Apple EarPods（USB-C）」が使えます。',
+          '出力端子のあるギターやベースを直接つないだり、外部マイクを使ったりする場合は、ZOOM AMS-24などのオーディオインターフェースが便利です。',
         ],
       },
       {
         question: '音がうまく認識されません。',
         answer: [
-          '楽器の音が出るところと、端末のマイクを近づけてください。人間には聞こえていても、マイクにはうまく集音できないことがあります。',
-          '特にギターやベースの生音などは、iPhoneやPCの本体のマイクだけでは拾いきれないことがあります。',
-          '難しい場合は、上記のようなBluetooth / USB-C ワイヤレスピンマイク（例：BILIWAL【360°集音ピンマイク】type-C ピンマイク ワイヤレス iPhone/Android対応 瞬時接続 ノイズ軽減 7時間連続使用）をご使用ください。',
+          '演奏していないのに音が検出される場合は、イヤホンで伴奏を聴いてください。',
+          'ギターやベースの音を拾いにくい場合は、使用中のマイクを楽器に近づけてください。EarPodsのマイクはケーブルのリモコン部分にあります。',
         ],
       },
       {
@@ -893,8 +903,10 @@ const COPY_EN: LandingCopy = {
       title: 'Guitar, winds, voice & more',
       instruments: ['Guitar', 'Bass', 'Saxophone', 'Trumpet and other winds', 'Voice'],
       description:
-        'The microphone picks up your instrument, and each pitch is judged in real time. You can start without a MIDI keyboard.',
-      imageAlt: 'An iPhone placed near an acoustic guitar, with a wireless lavalier microphone clipped to the guitar',
+        'Jazzify uses the microphone on your phone or computer to check your pitch in real time.',
+      accessory: EARPODS_EN,
+      audioInterface: AMS_24_EN,
+      imageAlt: 'An acoustic guitar next to an iPhone connected to wired USB-C earbuds with an inline microphone',
     },
     note: 'Whichever input you use, you practice with the same courses and the same games.',
   },
@@ -1048,12 +1060,12 @@ const COPY_EN: LandingCopy = {
       {
         title: 'Use on the Web',
         description:
-          'Play in a PC or Mac browser. Connect a MIDI keyboard to practice.',
+          'Practice in a PC or Mac browser with a microphone or MIDI keyboard.',
       },
       {
         title: 'Use on iPhone / iPad',
         description:
-          'Download from the App Store. Connect a compatible MIDI keyboard to practice. Pick up your courses and progress with the same account.',
+          'Download from the App Store. Practice with a microphone or MIDI keyboard. Pick up your courses and progress with the same account.',
         linkTo: HELP_IOS_MIDI_PATH,
         linkLabel: 'See connection guide →',
       },
@@ -1067,10 +1079,11 @@ const COPY_EN: LandingCopy = {
     webCta: 'Start for free',
   },
   requirements: {
-    heading: 'Connect a MIDI keyboard and start right away.',
+    heading: 'Equipment for practice',
     choiceLinkLabel: 'Choosing a MIDI keyboard →',
     body: [
-      'Jazzify works with MIDI-compatible digital pianos and MIDI keyboards. We recommend 49 keys or more — 61-key and 88-key digital pianos work too.',
+      'With microphone input, some exercises require headphones to keep the mic from picking up the backing track or demo.',
+      'For MIDI input, we recommend a MIDI keyboard or digital piano with at least 49 keys.',
       'Want to try it first? You can experience some exercises with the on-screen keyboard.',
     ],
     badges: ['Recommended: 49+ keys', 'Works with: MIDI keyboards / digital pianos', 'Partial play with on-screen keys'],
@@ -1175,17 +1188,17 @@ const COPY_EN: LandingCopy = {
       {
         question: 'Do I need a special microphone for voice input?',
         answer: [
-          'No. The microphone on your computer or phone is enough.',
-          'Guitar, bass, and similar instruments can also go through an audio interface. That option helps when you cannot play loudly.',
-          'If the built-in microphone does not pick up your instrument well, we recommend a USB-C wireless (Bluetooth) lavalier microphone, such as: BILIWAL【360°集音ピンマイク】type-C ピンマイク ワイヤレス iPhone/Android対応 瞬時接続 ノイズ軽減 7時間連続使用',
+          'You can start with the built-in mic on your phone or computer.',
+          'Some exercises require headphones so Jazzify won’t mistake the backing track or demo for your playing.',
+          'For an iPhone with USB-C, one option is Apple EarPods (USB-C) with an inline mic.',
+          'An audio interface such as the ZOOM AMS-24 lets you connect a guitar or bass with an output jack or use an external microphone.',
         ],
       },
       {
         question: "My sound isn't recognized well.",
         answer: [
-          "Move your device's microphone close to where your instrument produces sound. Even if you can hear it clearly, the microphone may not pick it up well.",
-          'In particular, the acoustic sound of guitar or bass may be too quiet for the built-in microphone of an iPhone or computer.',
-          "If that's difficult, use a Bluetooth / USB-C wireless lavalier microphone like the one mentioned above (e.g. BILIWAL【360°集音ピンマイク】type-C ピンマイク ワイヤレス iPhone/Android対応 瞬時接続 ノイズ軽減 7時間連続使用).",
+          'If Jazzify detects notes when you aren’t playing, listen to the backing track through headphones.',
+          'If your guitar or bass is hard to hear, move the active mic closer to the instrument. On EarPods, the mic is in the remote on the cable.',
         ],
       },
       {
