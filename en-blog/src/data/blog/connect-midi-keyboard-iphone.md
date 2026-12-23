@@ -19,7 +19,7 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>This guide covers every current iPhone port type, wired and Bluetooth options, Safari MIDI permissions, and troubleshooting steps specific to small-screen practice sessions.</p>
 
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=connect-midi-keyboard-iphone_top" aria-label="Try Jazzify free — practice what you learned" data-blog-cta="top" data-article-slug="connect-midi-keyboard-iphone" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Practice the jazz theory you just learned with Jazzify" width="1847" height="851" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=connect-midi-keyboard-iphone_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="connect-midi-keyboard-iphone" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1847" height="851" loading="lazy" decoding="async"></a></p>
 <nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#iphone-ports-and-adapters-at-a-glance">iPhone Ports and Adapters at a Glance</a></li><li><a href="#what-you-need-in-the-bag">What You Need in the Bag</a></li><li><a href="#step-by-step-lightning-iphone">Step-by-Step: Lightning iPhone</a></li><li><a href="#step-by-step-usb-c-iphone-15-and-later">Step-by-Step: USB-C iPhone (15 and Later)</a></li><li><a href="#when-to-use-the-powered-lightning-adapter">When to Use the Powered Lightning Adapter</a></li><li><a href="#bluetooth-midi-on-iphone">Bluetooth MIDI on iPhone</a></li><li><a href="#safari-vs-chrome-on-iphone">Safari vs. Chrome on iPhone</a></li><li><a href="#small-screen-practice-tips">Small-Screen Practice Tips</a></li><li><a href="#five-minute-jazz-connection-test">Five-Minute Jazz Connection Test</a></li><li><a href="#troubleshooting-checklist">Troubleshooting Checklist</a></li><li><a href="#choosing-a-keyboard-for-iphone-travel">Choosing a Keyboard for iPhone Travel</a></li><li><a href="#faq-iphone-midi-for-jazz-students">FAQ: iPhone MIDI for Jazz Students</a></li><li><a href="#accessories-worth-packing">Accessories Worth Packing</a></li><li><a href="#summary">Summary</a></li></ol></nav>
 
 <h2 id="iphone-ports-and-adapters-at-a-glance">iPhone Ports and Adapters at a Glance</h2>
@@ -186,21 +186,4 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
   <li>Run a short shell-voicing and Charleston test before each practice session.</li>
 </ul>
 
-<section class="code-run-demo-section" aria-labelledby="code-run-demo-heading">
-  <h2 id="code-run-demo-heading" class="code-run-demo-section__title"><span>Play the Jazzify demo right now</span></h2>
-  <p class="code-run-demo-section__lead">Connect a MIDI keyboard and play this interactive demo in your browser.</p>
-  <p class="code-run-demo-section__note">On iPhone and iPad, browsers cannot use a MIDI keyboard. Please use the <a href="https://apps.apple.com/app/apple-store/id6761457001?pt=128644431&ct=en_blog_code_run_demo&mt=8" rel="noopener noreferrer" target="_blank">Jazzify app</a> instead.</p>
-  <figure class="code-run-demo-embed">
-    <iframe
-      src="https://en.jazzify.jp/embed/code-run?id=demo_2&from=en_blog"
-      title="Jazzify Chord Run demo — single notes C through G"
-      allow="midi; autoplay; fullscreen"
-      allowfullscreen
-      loading="lazy"
-      style="width:100%;height:min(78vh,760px);min-height:520px;border:0;border-radius:12px;background:#000"
-    ></iframe>
-    <figcaption>Play C–G notes to jump. MIDI keyboard or on-screen piano both work.</figcaption>
-  </figure>
-</section>
-
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=connect-midi-keyboard-iphone_bottom" aria-label="Try Jazzify free — continue learning by playing" data-blog-cta="bottom" data-article-slug="connect-midi-keyboard-iphone" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Learn jazz by playing chords, improvisation, and rhythm with Jazzify" width="1672" height="941" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=connect-midi-keyboard-iphone_bottom" aria-label="Try Jazzify free — continue with a clear practice path" data-blog-cta="bottom" data-article-slug="connect-midi-keyboard-iphone" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Practice with a clear next step on Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1672" height="941" loading="lazy" decoding="async"></a></p>

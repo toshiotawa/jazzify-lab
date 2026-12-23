@@ -59,6 +59,15 @@ export const getLpCoursesShot = (english: boolean): LandingResponsiveImage => (
   english ? LP_COURSES_SHOT_EN : LP_COURSES_SHOT_JA
 );
 
+const LP_DISCORD_COMMUNITY_SHOT: LandingResponsiveImage = {
+  src: '/newLP/discord-community.webp',
+  mobileSrc: '/newLP/discord-community-640.webp',
+  width: 1280,
+  height: 720,
+};
+
+export const getLpDiscordCommunityShot = (): LandingResponsiveImage => LP_DISCORD_COMMUNITY_SHOT;
+
 const PROMO_CDN_BASE = 'https://jazzify-cdn.com/promo';
 
 export interface LandingPromoVideoAssets {

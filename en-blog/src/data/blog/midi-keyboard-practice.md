@@ -19,7 +19,7 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>This routine assumes a 61-key controller connected via USB to a browser or app with Web MIDI support. Adjust keys and tempos to your level, but keep the segment order: warm-up before harmony, harmony before rhythm, rhythm before creative application.</p>
 
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=midi-keyboard-practice_top" aria-label="Try Jazzify free — practice what you learned" data-blog-cta="top" data-article-slug="midi-keyboard-practice" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Practice the jazz theory you just learned with Jazzify" width="1847" height="851" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=midi-keyboard-practice_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="midi-keyboard-practice" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1847" height="851" loading="lazy" decoding="async"></a></p>
 <nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#why-20-minutes-works-for-jazz-midi-practice">Why 20 Minutes Works for Jazz MIDI Practice</a></li><li><a href="#before-you-start-one-minute-setup">Before You Start: One-Minute Setup</a></li><li><a href="#segment-1-3-minutes-finger-and-velocity-warm-up">Segment 1 (3 Minutes): Finger and Velocity Warm-Up</a></li><li><a href="#segment-2-5-minutes-shell-voicing-cycle">Segment 2 (5 Minutes): Shell Voicing Cycle</a></li><li><a href="#segment-3-4-minutes-guide-tone-line">Segment 3 (4 Minutes): Guide-Tone Line</a></li><li><a href="#segment-4-5-minutes-comping-on-a-blues">Segment 4 (5 Minutes): Comping on a Blues</a></li><li><a href="#segment-5-3-minutes-app-or-repertoire-slice">Segment 5 (3 Minutes): App or Repertoire Slice</a></li><li><a href="#weekly-rotation-change-one-variable">Weekly Rotation: Change One Variable</a></li><li><a href="#tracking-progress-with-midi-data">Tracking Progress With MIDI Data</a></li><li><a href="#scaling-up-when-20-minutes-feels-easy">Scaling Up When 20 Minutes Feels Easy</a></li><li><a href="#alternate-20-minute-block-rootless-focus-day">Alternate 20-Minute Block: Rootless Focus Day</a></li><li><a href="#faq-midi-practice-without-a-teacher">FAQ: MIDI Practice Without a Teacher</a></li><li><a href="#month-long-tempo-ladder-example">Month-Long Tempo Ladder Example</a></li><li><a href="#common-routine-breakdowns">Common Routine Breakdowns</a></li><li><a href="#summary">Summary</a></li></ol></nav>
 
 <h2 id="why-20-minutes-works-for-jazz-midi-practice">Why 20 Minutes Works for Jazz MIDI Practice</h2>
@@ -209,21 +209,4 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
   <li>Fix MIDI connection issues before adjusting musical goals.</li>
 </ul>
 
-<section class="code-run-demo-section" aria-labelledby="code-run-demo-heading">
-  <h2 id="code-run-demo-heading" class="code-run-demo-section__title"><span>Play the Jazzify demo right now</span></h2>
-  <p class="code-run-demo-section__lead">Connect a MIDI keyboard and play this interactive demo in your browser.</p>
-  <p class="code-run-demo-section__note">On iPhone and iPad, browsers cannot use a MIDI keyboard. Please use the <a href="https://apps.apple.com/app/apple-store/id6761457001?pt=128644431&ct=en_blog_code_run_demo&mt=8" rel="noopener noreferrer" target="_blank">Jazzify app</a> instead.</p>
-  <figure class="code-run-demo-embed">
-    <iframe
-      src="https://en.jazzify.jp/embed/code-run?id=demo_2&from=en_blog"
-      title="Jazzify Chord Run demo — single notes C through G"
-      allow="midi; autoplay; fullscreen"
-      allowfullscreen
-      loading="lazy"
-      style="width:100%;height:min(78vh,760px);min-height:520px;border:0;border-radius:12px;background:#000"
-    ></iframe>
-    <figcaption>Play C–G notes to jump. MIDI keyboard or on-screen piano both work.</figcaption>
-  </figure>
-</section>
-
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=midi-keyboard-practice_bottom" aria-label="Try Jazzify free — continue learning by playing" data-blog-cta="bottom" data-article-slug="midi-keyboard-practice" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Learn jazz by playing chords, improvisation, and rhythm with Jazzify" width="1672" height="941" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=midi-keyboard-practice_bottom" aria-label="Try Jazzify free — continue with a clear practice path" data-blog-cta="bottom" data-article-slug="midi-keyboard-practice" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Practice with a clear next step on Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1672" height="941" loading="lazy" decoding="async"></a></p>

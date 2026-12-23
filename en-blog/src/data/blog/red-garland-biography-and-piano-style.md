@@ -19,7 +19,7 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>Garland came to piano relatively late after studying clarinet and alto saxophone. Within little more than a decade, he had become the rhythmic and harmonic center of one of the defining hard-bop groups. His biography is a useful study in listening, accompaniment, and the difference between an artist’s leader recordings and celebrated sideman appearances.</p>
 
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=red-garland-biography-and-piano-style_top" aria-label="Try Jazzify free — practice what you learned" data-blog-cta="top" data-article-slug="red-garland-biography-and-piano-style" data-article-category="artists-listening" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Practice the jazz theory you just learned with Jazzify" width="1847" height="851" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=red-garland-biography-and-piano-style_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="red-garland-biography-and-piano-style" data-article-category="artists-listening" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1847" height="851" loading="lazy" decoding="async"></a></p>
 <nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#red-garland-biography-at-a-glance">Red Garland Biography at a Glance</a></li><li><a href="#from-clarinet-and-alto-saxophone-to-piano">From Clarinet and Alto Saxophone to Piano</a></li><li><a href="#the-miles-davis-years-1955-1958">The Miles Davis Years: 1955–1958</a></li><li><a href="#red-garland-as-leader">Red Garland as Leader</a></li><li><a href="#dallas-return-and-final-years">Dallas, Return, and Final Years</a></li><li><a href="#what-about-the-boxing-story">What About the Boxing Story?</a></li><li><a href="#how-red-garland-block-chords-work">How Red Garland Block Chords Work</a></li><li><a href="#other-hallmarks-of-red-garland-s-piano-style">Other Hallmarks of Red Garland’s Piano Style</a></li><li><a href="#practice-red-garland-s-style-with-jazzify">Practice Red Garland’s Style with Jazzify</a></li><li><a href="#essential-listening">Essential Listening</a></li></ol></nav>
 
 <h2 id="red-garland-biography-at-a-glance">Red Garland Biography at a Glance</h2>
@@ -125,21 +125,4 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>For Garland as sideman, choose <cite>’Round About Midnight</cite>, one of the four Prestige quintet albums, <cite>Milestones</cite>, and <cite>Art Pepper Meets the Rhythm Section</cite>. Listening to both categories reveals the complete musician: a leader with an unmistakable trio language and an accompanist who could shape another artist’s band from inside the rhythm section.</p>
 
-<section class="code-run-demo-section" aria-labelledby="code-run-demo-heading">
-  <h2 id="code-run-demo-heading" class="code-run-demo-section__title"><span>Play the Jazzify demo right now</span></h2>
-  <p class="code-run-demo-section__lead">Connect a MIDI keyboard and play this interactive demo in your browser.</p>
-  <p class="code-run-demo-section__note">On iPhone and iPad, browsers cannot use a MIDI keyboard. Please use the <a href="https://apps.apple.com/app/apple-store/id6761457001?pt=128644431&ct=en_blog_code_run_demo&mt=8" rel="noopener noreferrer" target="_blank">Jazzify app</a> instead.</p>
-  <figure class="code-run-demo-embed">
-    <iframe
-      src="https://en.jazzify.jp/embed/code-run?id=demo_2&from=en_blog"
-      title="Jazzify Chord Run demo — single notes C through G"
-      allow="midi; autoplay; fullscreen"
-      allowfullscreen
-      loading="lazy"
-      style="width:100%;height:min(78vh,760px);min-height:520px;border:0;border-radius:12px;background:#000"
-    ></iframe>
-    <figcaption>Play C–G notes to jump. MIDI keyboard or on-screen piano both work.</figcaption>
-  </figure>
-</section>
-
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=red-garland-biography-and-piano-style_bottom" aria-label="Try Jazzify free — continue learning by playing" data-blog-cta="bottom" data-article-slug="red-garland-biography-and-piano-style" data-article-category="artists-listening" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Learn jazz by playing chords, improvisation, and rhythm with Jazzify" width="1672" height="941" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=red-garland-biography-and-piano-style_bottom" aria-label="Try Jazzify free — continue with a clear practice path" data-blog-cta="bottom" data-article-slug="red-garland-biography-and-piano-style" data-article-category="artists-listening" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Practice with a clear next step on Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1672" height="941" loading="lazy" decoding="async"></a></p>

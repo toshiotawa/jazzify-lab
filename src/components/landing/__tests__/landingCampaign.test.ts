@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest';
+import { getLandingCopy } from '@/components/landing/landingCopy';
+
+describe('landing marketing campaign copy', () => {
+  it('shows Coaching plan campaign near the top and in pricing while active', () => {
+    const during = Date.parse('2027-01-10T12:00:00+09:00');
+    const ja = getLandingCopy(false, { nowMs: during, campaignAudience: 'domestic' });
+    const en = getLandingCopy(true, { nowMs: during, campaignAudience: 'overseas' });
+
+    expect(ja.campaign).not.toBeNull();
+    expect(ja.campaign?.title).toContain('コーチングプラン');
+    expect(ja.campaign?.title).toContain('¥2,027');
+    expect(ja.pricing.coachingBundle.price).toBe('¥2,027');
+    expect(ja.pricing.coachingBundle.badge).toContain('キャンペーン');
+    expect(ja.pricing.monthly.price).toBe('¥3,980');
+    expect(ja.community.communities.join(' ')).toContain('Jazzify Japan');
+
+    expect(en.campaign).not.toBeNull();
+    expect(en.campaign?.title).toContain('Coaching plan');
+    expect(en.campaign?.title).toContain('$13');
+    expect(en.pricing.coachingBundle.price).toBe('$13');
+    expect(en.pricing.monthly.price).toBe('$24.99');
+    expect(en.pricing.lead).toContain('Jan 15');
+    expect(en.community.heading.toLowerCase()).toContain('practice');
+  });
+
+  it('hides campaign copy after the regional deadline', () => {
+    const afterDomestic = Date.parse('2027-01-16T00:00:00+09:00');
+    const afterOverseas = Date.parse('2027-01-16T00:00:00-08:00');
+    const ja = getLandingCopy(false, { nowMs: afterDomestic, campaignAudience: 'domestic' });
+    const en = getLandingCopy(true, { nowMs: afterOverseas, campaignAudience: 'overseas' });
+    expect(ja.campaign).toBeNull();
+    expect(en.campaign).toBeNull();
+    expect(ja.pricing.coachingBundle.price).toBe('¥9,960');
+    expect(en.pricing.coachingBundle.price).toBe('$59.99');
+  });
+});

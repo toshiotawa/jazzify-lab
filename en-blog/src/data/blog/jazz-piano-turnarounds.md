@@ -19,7 +19,7 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>This guide builds turnarounds in C major, transposes the concept through all keys, and provides comping drills you can apply tonight on any standard.</p>
 
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-turnarounds_top" aria-label="Try Jazzify free — practice what you learned" data-blog-cta="top" data-article-slug="jazz-piano-turnarounds" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Practice the jazz theory you just learned with Jazzify" width="1847" height="851" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-turnarounds_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="jazz-piano-turnarounds" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1847" height="851" loading="lazy" decoding="async"></a></p>
 <nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#what-is-a-turnaround">What Is a Turnaround?</a></li><li><a href="#harmonic-function-of-each-chord">Harmonic Function of Each Chord</a></li><li><a href="#shell-voicings-for-the-basic-turnaround">Shell Voicings for the Basic Turnaround</a></li><li><a href="#tritone-substitution-on-v">Tritone Substitution on V</a></li><li><a href="#diminished-passing-chords">Diminished Passing Chords</a></li><li><a href="#chromatic-ii-v-chains">Chromatic ii–V Chains</a></li><li><a href="#rootless-comping-shapes">Rootless Comping Shapes</a></li><li><a href="#turnarounds-in-other-keys">Turnarounds in Other Keys</a></li><li><a href="#rhythm-and-comping-patterns">Rhythm and Comping Patterns</a></li><li><a href="#applying-turnarounds-to-standards">Applying Turnarounds to Standards</a></li><li><a href="#practice-routine">Practice Routine</a></li><li><a href="#turnaround-in-minor-keys">Turnaround in Minor Keys</a></li><li><a href="#turnaround-drills-with-metronome-grid">Turnaround Drills With Metronome Grid</a></li><li><a href="#applying-turnarounds-to-12-bar-blues">Applying Turnarounds to 12-Bar Blues</a></li><li><a href="#play-along-integration">Play-Along Integration</a></li><li><a href="#summary">Summary</a></li></ol></nav>
 
 <h2 id="what-is-a-turnaround">What Is a Turnaround?</h2>
@@ -173,21 +173,4 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
   <li>Match turnaround choice with bassist and tune style.</li>
 </ul>
 
-<section class="code-run-demo-section" aria-labelledby="code-run-demo-heading">
-  <h2 id="code-run-demo-heading" class="code-run-demo-section__title"><span>Play the Jazzify demo right now</span></h2>
-  <p class="code-run-demo-section__lead">Connect a MIDI keyboard and play this interactive demo in your browser.</p>
-  <p class="code-run-demo-section__note">On iPhone and iPad, browsers cannot use a MIDI keyboard. Please use the <a href="https://apps.apple.com/app/apple-store/id6761457001?pt=128644431&ct=en_blog_code_run_demo&mt=8" rel="noopener noreferrer" target="_blank">Jazzify app</a> instead.</p>
-  <figure class="code-run-demo-embed">
-    <iframe
-      src="https://en.jazzify.jp/embed/code-run?id=demo_4&from=en_blog"
-      title="Jazzify Chord Run demo — ii–V–I voicings"
-      allow="midi; autoplay; fullscreen"
-      allowfullscreen
-      loading="lazy"
-      style="width:100%;height:min(78vh,760px);min-height:520px;border:0;border-radius:12px;background:#000"
-    ></iframe>
-    <figcaption>Play Dm7(9)–G7(9.13)–CM7(9) to jump. MIDI keyboard or on-screen piano both work.</figcaption>
-  </figure>
-</section>
-
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-turnarounds_bottom" aria-label="Try Jazzify free — continue learning by playing" data-blog-cta="bottom" data-article-slug="jazz-piano-turnarounds" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Learn jazz by playing chords, improvisation, and rhythm with Jazzify" width="1672" height="941" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-turnarounds_bottom" aria-label="Try Jazzify free — continue with a clear practice path" data-blog-cta="bottom" data-article-slug="jazz-piano-turnarounds" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Practice with a clear next step on Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1672" height="941" loading="lazy" decoding="async"></a></p>

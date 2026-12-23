@@ -317,6 +317,27 @@ export const resolveCampaignTargetPlan = (
   return planTarget === 'yearly' ? 'premium_yearly' : 'premium_monthly';
 };
 
+/** Coaching plan monthly lookup keys eligible for the Jan 2027 campaign coupon. */
+export const COACHING_PLAN_CAMPAIGN_LOOKUP_KEYS = [
+  'jazzify_coaching_plan_monthly_jpy',
+  'jazzify_coaching_plan_monthly_usd',
+] as const;
+
+/**
+ * Campaign coupon lookup is only for Coaching plan monthly prices.
+ * The Stripe coupon is product-level; applying it to retired coaching add-on
+ * prices on the same product would incorrectly zero those add-ons.
+ */
+export const shouldApplyCoachingPlanCampaignCoupon = (input: {
+  productKind: StripeProductKind;
+  lookupKey: string;
+}): boolean => {
+  if (input.productKind !== 'coaching_plan' && input.productKind !== 'bundle') {
+    return false;
+  }
+  return (COACHING_PLAN_CAMPAIGN_LOOKUP_KEYS as readonly string[]).includes(input.lookupKey);
+};
+
 export const selectBestBillingCampaignRow = (
   rows: readonly ActiveBillingCampaignForCheckout[],
   targetPlan: CampaignTargetPlan,
@@ -454,6 +475,12 @@ export interface BuildCheckoutSessionInput {
   allowPromotionCodes?: boolean;
   siteUrl: string;
   trialAlreadyUsed: boolean;
+  /**
+   * When set, controls whether `trial_period_days: 7` is applied.
+   * Defaults to first-time Coaching plan (`coaching_plan` / `bundle`) only.
+   * Standalone Premium never receives a trial from this path.
+   */
+  applyTrial?: boolean;
   sessionKind: StripeCheckoutSessionKind;
 }
 
@@ -494,8 +521,11 @@ export const buildStripeCheckoutSessionCreateParams = (
     sharedMetadata.applied_coupon_id = input.appliedCouponId;
   }
 
-  // Only the first-time Premium + Coaching signup from Free receives the 7-day free trial.
-  const applyTrial = isCoachingPlanCheckout && !input.trialAlreadyUsed;
+  // Default: first-time Premium + Coaching (Coaching plan) only.
+  const applyTrial =
+    input.applyTrial !== undefined
+      ? input.applyTrial
+      : isCoachingPlanCheckout && !input.trialAlreadyUsed;
 
   const sessionConfig: ManagedPaymentsCheckoutSessionCreateParams = {
     customer: input.customerId,

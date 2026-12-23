@@ -8,6 +8,13 @@ import {
   HELP_MIDI_KEYBOARD_CHOICE_PATH,
 } from '@/components/landing/landingLinks';
 import { isJapanResidentCountry } from '@/utils/coachingAccess';
+import {
+  MARKETING_CAMPAIGN,
+  formatMarketingCampaignPriceLabel,
+  getMarketingCampaignDisplayCopy,
+  isMarketingCampaignActive,
+  type MarketingCampaignAudience,
+} from '@/utils/marketingCampaign';
 
 /**
  * 新LP（2026年版）の日英コピーを一元管理するモジュール。
@@ -167,9 +174,6 @@ export interface LandingChordRunVideoCopy {
   thumbnailAlt: string;
   playLabel: string;
   iframeTitle: string;
-  commentsHeading: string;
-  comment1Alt: string;
-  comment2Alt: string;
 }
 
 export interface LandingChordRunDemoCopy {
@@ -258,6 +262,24 @@ interface LandingPricingCopy {
   notes: string[];
 }
 
+export interface LandingCampaignCopy {
+  eyebrow: string;
+  title: string;
+  body: string;
+  cta: string;
+}
+
+export interface LandingCommunityCopy {
+  eyebrow: string;
+  heading: string;
+  lead: string;
+  body: string[];
+  communities: string[];
+  imageAlt: string;
+  cta: string;
+  note: string;
+}
+
 interface LandingFitCopy {
   heading: string;
   forYouHeading: string;
@@ -319,6 +341,8 @@ interface LandingCopy {
   seo: LandingSeoCopy;
   header: LandingHeaderCopy;
   hero: LandingHeroCopy;
+  /** Present only while the limited-time marketing campaign is active for this audience. */
+  campaign: LandingCampaignCopy | null;
   promoVideo: LandingPromoVideoCopy;
   demo: LandingDemoCopy;
   pain: LandingPainCopy;
@@ -329,6 +353,7 @@ interface LandingCopy {
   beforeAfter: LandingBeforeAfterCopy;
   courses: LandingCoursesCopy;
   modes: LandingModesCopy;
+  community: LandingCommunityCopy;
   platforms: LandingPlatformsCopy;
   requirements: LandingRequirementsCopy;
   developer: LandingDeveloperCopy;
@@ -340,14 +365,44 @@ interface LandingCopy {
 }
 
 const NAV_JA: LandingNavLink[] = [
+  { id: 'community', label: 'コミュニティ' },
   { id: 'pricing', label: '料金' },
   { id: 'faq', label: 'FAQ' },
 ];
 
 const NAV_EN: LandingNavLink[] = [
+  { id: 'community', label: 'Community' },
   { id: 'pricing', label: 'Pricing' },
   { id: 'faq', label: 'FAQ' },
 ];
+
+const COMMUNITY_JA: LandingCommunityCopy = {
+  eyebrow: 'COMMUNITY',
+  heading: '仲間と練習を共有して、続けやすく。',
+  lead: 'Discordで練習報告や練習日記をシェアできます。',
+  body: [
+    '一人で続けるのが難しいときも、仲間の練習や日記が見えると続きやすくなります。',
+    'Jazzifyには日本語コミュニティ「Jazzify Japan」と、英語コミュニティ「Jazzify Global」があります。',
+  ],
+  communities: ['Jazzify Japan（日本語）', 'Jazzify Global（English）'],
+  imageAlt: 'Discordで練習日記や練習報告を共有するイメージ',
+  cta: '無料で始めてコミュニティへ',
+  note: 'Discordへの参加は有料会員向けの連携から行えます。公開の招待URLは掲載していません。',
+};
+
+const COMMUNITY_EN: LandingCommunityCopy = {
+  eyebrow: 'COMMUNITY',
+  heading: 'Share practice with friends and keep going.',
+  lead: 'On Discord, members share practice reports and practice diaries.',
+  body: [
+    'Seeing how others practice makes it easier to stay consistent.',
+    'Jazzify has two communities: Jazzify Japan and Jazzify Global.',
+  ],
+  communities: ['Jazzify Japan (Japanese)', 'Jazzify Global (English)'],
+  imageAlt: 'Illustration of sharing practice diaries and reports on Discord',
+  cta: 'Start free, then join the community',
+  note: 'Discord access is available through the members-only link flow. Public invite URLs are not listed here.',
+};
 
 const COPY_JA: LandingCopy = {
   seo: {
@@ -362,6 +417,8 @@ const COPY_JA: LandingCopy = {
     note: '無料登録はクレジットカード不要 / 画面鍵盤またはMIDIキーボードで体験',
     videoAlt: 'Jazzify サバイバルモードのプレイ映像', videoBadge: '演奏をリアルタイムで判定',
   },
+  campaign: null,
+  community: COMMUNITY_JA,
   promoVideo: {
     eyebrow: 'PROMO VIDEO',
     heading: 'Jazzifyの世界を、90秒で。',
@@ -595,11 +652,6 @@ const COPY_JA: LandingCopy = {
       thumbnailAlt: 'コードランのプレイ動画サムネイル',
       playLabel: '動画を再生する',
       iframeTitle: '苦行のコード練習が遊びに変わる？新感覚のジャズ習得法を試してみた',
-      commentsHeading: 'いただいたコメント',
-      comment1Alt:
-        '「最高すぎる……まさにこれを求めてました！即登録してiPhoneで遊び倒してます！」というユーザーコメント',
-      comment2Alt:
-        '「251すら弾けなくてワロタ。とりあえず1年間プラン申し込んだから1から勉強しなおしですわ」というユーザーコメント',
     },
   },
   platforms: {
@@ -833,6 +885,8 @@ const COPY_EN: LandingCopy = {
     note: 'No credit card required for free signup / Use on-screen keys or connect a MIDI keyboard',
     videoAlt: 'Jazzify Survival mode gameplay video', videoBadge: 'Your playing judged in real time',
   },
+  campaign: null,
+  community: COMMUNITY_EN,
   promoVideo: {
     eyebrow: 'PROMO VIDEO',
     heading: 'See Jazzify in 90 seconds.',
@@ -1297,6 +1351,10 @@ const EN_OVERSEAS_COACHING: CoachingRegionLines = {
 
 export interface LandingCopyOptions {
   inJapan?: boolean;
+  /** Override "now" for campaign auto-hide tests. */
+  nowMs?: number;
+  /** Override campaign audience; defaults from language (EN → overseas, JA → domestic). */
+  campaignAudience?: MarketingCampaignAudience;
 }
 
 /** 国が分かるときは居住地、未取得のときは公開ホストで日本向け文面を決める。言語では決めない。 */
@@ -1323,10 +1381,66 @@ const applyCoachingRegion = (copy: LandingCopy, lines: CoachingRegionLines): Lan
   },
 });
 
+const applyMarketingCampaign = (
+  copy: LandingCopy,
+  english: boolean,
+  audience: MarketingCampaignAudience,
+  nowMs: number,
+): LandingCopy => {
+  if (!isMarketingCampaignActive(audience, nowMs)) {
+    return { ...copy, campaign: null };
+  }
+
+  const campaignTexts = getMarketingCampaignDisplayCopy(audience, english);
+  const priceLabel = formatMarketingCampaignPriceLabel(audience, english);
+
+  return {
+    ...copy,
+    campaign: {
+      eyebrow: campaignTexts.bannerEyebrow,
+      title: campaignTexts.bannerTitle,
+      body: campaignTexts.bannerBody,
+      cta: english ? 'See campaign pricing' : 'キャンペーン料金を見る',
+    },
+    pricing: {
+      ...copy.pricing,
+      lead: `${copy.pricing.lead} ${campaignTexts.pricingLeadAddon}`,
+      coachingBundle: {
+        ...copy.pricing.coachingBundle,
+        price: priceLabel,
+        jpyAmount: audience === 'domestic' ? MARKETING_CAMPAIGN.priceJpy : null,
+        priceSuffix: english
+          ? '/mo for first 2 months'
+          : '/月（最初の2ヶ月・税込）',
+        badge: campaignTexts.pricingBadge,
+        highlights: [
+          {
+            text: campaignTexts.pricingHighlight,
+            jpyAmount: audience === 'domestic' ? MARKETING_CAMPAIGN.priceJpy : null,
+          },
+          {
+            text: english
+              ? `Then regular Coaching plan (${copy.pricing.coachingBundle.price}${copy.pricing.coachingBundle.priceSuffix})`
+              : `その後は通常のコーチングプラン（${copy.pricing.coachingBundle.price}${copy.pricing.coachingBundle.priceSuffix}）`,
+            jpyAmount: copy.pricing.coachingBundle.jpyAmount,
+          },
+        ],
+        cta: english ? 'Start campaign offer' : 'キャンペーンで始める',
+      },
+      trial: {
+        heading: campaignTexts.pricingBadge,
+        body: [campaignTexts.trialNote, ...copy.pricing.trial.body],
+      },
+    },
+  };
+};
+
 export const getLandingCopy = (english: boolean, options?: LandingCopyOptions): LandingCopy => {
   const base = english ? COPY_EN : COPY_JA;
   const lines = english
     ? (options?.inJapan === true ? EN_JAPAN_COACHING : EN_OVERSEAS_COACHING)
     : (options?.inJapan === true ? JA_JAPAN_COACHING : JA_OVERSEAS_COACHING);
-  return applyCoachingRegion(base, lines);
+  const withCoaching = applyCoachingRegion(base, lines);
+  const audience = options?.campaignAudience ?? (english ? 'overseas' : 'domestic');
+  return applyMarketingCampaign(withCoaching, english, audience, options?.nowMs ?? Date.now());
 };

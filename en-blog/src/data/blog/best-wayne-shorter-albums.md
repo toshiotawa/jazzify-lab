@@ -19,7 +19,7 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>These three selections from the Japanese source are all original Shorter-led albums. They are not a ranking of his entire career; they form a deliberately wide listening path from a 1964 acoustic session released in 1966, through a 1974 Brazilian-American collaboration released in 1975, to a layered 1985 studio return. That range makes the set especially useful for studying Wayne Shorter compositions rather than searching for one fixed “Shorter style.”</p>
 
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=best-wayne-shorter-albums_top" aria-label="Try Jazzify free — practice what you learned" data-blog-cta="top" data-article-slug="best-wayne-shorter-albums" data-article-category="artists-listening" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Practice the jazz theory you just learned with Jazzify" width="1847" height="851" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=best-wayne-shorter-albums_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="best-wayne-shorter-albums" data-article-category="artists-listening" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1847" height="851" loading="lazy" decoding="async"></a></p>
 <nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#three-essential-wayne-shorter-albums-at-a-glance">Three Essential Wayne Shorter Albums at a Glance</a></li><li><a href="#1-speak-no-evil-melody-that-opens-the-harmony">1. Speak No Evil: Melody That Opens the Harmony</a></li><li><a href="#2-native-dancer-song-voice-and-brazilian-rhythmic-color">2. Native Dancer: Song, Voice, and Brazilian Rhythmic Color</a></li><li><a href="#3-atlantis-composition-as-ensemble-architecture">3. Atlantis: Composition as Ensemble Architecture</a></li><li><a href="#how-wayne-shorter-s-compositional-language-changes-across-the-three-albums">How Wayne Shorter’s Compositional Language Changes Across the Three Albums</a></li><li><a href="#where-to-start-with-wayne-shorter">Where to Start with Wayne Shorter</a></li></ol></nav>
 
 <h2 id="three-essential-wayne-shorter-albums-at-a-glance">Three Essential Wayne Shorter Albums at a Glance</h2>
@@ -92,21 +92,4 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>These are three essential Wayne Shorter albums, not a complete discography. Their value is the distance between them. Jazzify can turn that distance into a structured sequence: melodic voice leading, rhythmic dialogue, and keyboard orchestration. The goal is not to copy Shorter’s surfaces, but to practice his deeper habit of making every musical choice suggest another possibility.</p>
 
-<section class="code-run-demo-section" aria-labelledby="code-run-demo-heading">
-  <h2 id="code-run-demo-heading" class="code-run-demo-section__title"><span>Play the Jazzify demo right now</span></h2>
-  <p class="code-run-demo-section__lead">Connect a MIDI keyboard and play this interactive demo in your browser.</p>
-  <p class="code-run-demo-section__note">On iPhone and iPad, browsers cannot use a MIDI keyboard. Please use the <a href="https://apps.apple.com/app/apple-store/id6761457001?pt=128644431&ct=en_blog_code_run_demo&mt=8" rel="noopener noreferrer" target="_blank">Jazzify app</a> instead.</p>
-  <figure class="code-run-demo-embed">
-    <iframe
-      src="https://en.jazzify.jp/embed/code-run?id=demo_2&from=en_blog"
-      title="Jazzify Chord Run demo — single notes C through G"
-      allow="midi; autoplay; fullscreen"
-      allowfullscreen
-      loading="lazy"
-      style="width:100%;height:min(78vh,760px);min-height:520px;border:0;border-radius:12px;background:#000"
-    ></iframe>
-    <figcaption>Play C–G notes to jump. MIDI keyboard or on-screen piano both work.</figcaption>
-  </figure>
-</section>
-
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=best-wayne-shorter-albums_bottom" aria-label="Try Jazzify free — continue learning by playing" data-blog-cta="bottom" data-article-slug="best-wayne-shorter-albums" data-article-category="artists-listening" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Learn jazz by playing chords, improvisation, and rhythm with Jazzify" width="1672" height="941" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=best-wayne-shorter-albums_bottom" aria-label="Try Jazzify free — continue with a clear practice path" data-blog-cta="bottom" data-article-slug="best-wayne-shorter-albums" data-article-category="artists-listening" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Practice with a clear next step on Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1672" height="941" loading="lazy" decoding="async"></a></p>

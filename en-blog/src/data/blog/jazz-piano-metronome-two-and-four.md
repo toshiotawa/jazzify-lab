@@ -19,7 +19,7 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>This guide shows how to set the click, clap and comp through progressive drills, integrate with ii-V-I and blues, and avoid metronome habits that fight swing.</p>
 
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-metronome-two-and-four_top" aria-label="Try Jazzify free — practice what you learned" data-blog-cta="top" data-article-slug="jazz-piano-metronome-two-and-four" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Practice the jazz theory you just learned with Jazzify" width="1847" height="851" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-metronome-two-and-four_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="jazz-piano-metronome-two-and-four" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1847" height="851" loading="lazy" decoding="async"></a></p>
 <nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#why-beats-2-and-4">Why Beats 2 and 4?</a></li><li><a href="#setting-tempo-correctly">Setting Tempo Correctly</a></li><li><a href="#drill-1-clap-on-2-and-4">Drill 1: Clap on 2 and 4</a></li><li><a href="#drill-2-left-hand-roots-against-2-and-4">Drill 2: Left-Hand Roots Against 2 and 4</a></li><li><a href="#drill-3-charleston-comping">Drill 3: Charleston Comping</a></li><li><a href="#drill-4-swing-eighths-with-half-time-click">Drill 4: Swing Eighths With Half-Time Click</a></li><li><a href="#drill-5-solo-phrases-ending-on-2-or-4">Drill 5: Solo Phrases Ending on 2 or 4</a></li><li><a href="#switching-between-all-four-and-2-4">Switching Between All Four and 2–4</a></li><li><a href="#common-mistakes">Common Mistakes</a></li><li><a href="#integrating-with-ii-v-i-and-standards">Integrating With ii-V-I and Standards</a></li><li><a href="#apps-and-hardware-tips">Apps and Hardware Tips</a></li><li><a href="#practicing-ballads-with-2-and-4">Practicing Ballads With 2 and 4</a></li><li><a href="#from-practice-room-to-jam-session">From Practice Room to Jam Session</a></li><li><a href="#graduated-tempo-ladder">Graduated Tempo Ladder</a></li><li><a href="#silent-practice-clap-and-count">Silent Practice: Clap and Count</a></li><li><a href="#troubleshooting-click-confusion">Troubleshooting Click Confusion</a></li><li><a href="#recording-metronome-sessions">Recording Metronome Sessions</a></li><li><a href="#summary">Summary</a></li></ol></nav>
 
 <h2 id="why-beats-2-and-4">Why Beats 2 and 4?</h2>
@@ -134,21 +134,4 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
   <li>Apply to ii-V-I, blues, and repertoire—not only scales.</li>
 </ul>
 
-<section class="code-run-demo-section" aria-labelledby="code-run-demo-heading">
-  <h2 id="code-run-demo-heading" class="code-run-demo-section__title"><span>Play the Jazzify demo right now</span></h2>
-  <p class="code-run-demo-section__lead">Connect a MIDI keyboard and play this interactive demo in your browser.</p>
-  <p class="code-run-demo-section__note">On iPhone and iPad, browsers cannot use a MIDI keyboard. Please use the <a href="https://apps.apple.com/app/apple-store/id6761457001?pt=128644431&ct=en_blog_code_run_demo&mt=8" rel="noopener noreferrer" target="_blank">Jazzify app</a> instead.</p>
-  <figure class="code-run-demo-embed">
-    <iframe
-      src="https://en.jazzify.jp/embed/code-run?id=demo_2&from=en_blog"
-      title="Jazzify Chord Run demo — single notes C through G"
-      allow="midi; autoplay; fullscreen"
-      allowfullscreen
-      loading="lazy"
-      style="width:100%;height:min(78vh,760px);min-height:520px;border:0;border-radius:12px;background:#000"
-    ></iframe>
-    <figcaption>Play C–G notes to jump. MIDI keyboard or on-screen piano both work.</figcaption>
-  </figure>
-</section>
-
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-metronome-two-and-four_bottom" aria-label="Try Jazzify free — continue learning by playing" data-blog-cta="bottom" data-article-slug="jazz-piano-metronome-two-and-four" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Learn jazz by playing chords, improvisation, and rhythm with Jazzify" width="1672" height="941" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-metronome-two-and-four_bottom" aria-label="Try Jazzify free — continue with a clear practice path" data-blog-cta="bottom" data-article-slug="jazz-piano-metronome-two-and-four" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Practice with a clear next step on Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1672" height="941" loading="lazy" decoding="async"></a></p>

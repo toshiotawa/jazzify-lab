@@ -3,12 +3,14 @@ import { useLandingCopy } from '@/components/landing/useLandingCopy';
 import PublicPageHelmet from '@/components/seo/PublicPageHelmet';
 import { LpHeader } from '@/components/landing/sections/LpHeader';
 import { LpHero } from '@/components/landing/sections/LpHero';
+import { LpCampaignBanner } from '@/components/landing/sections/LpCampaignBanner';
 import { LpPromoVideo } from '@/components/landing/sections/LpPromoVideo';
 import { LpPain } from '@/components/landing/sections/LpPain';
 import { LpSolution } from '@/components/landing/sections/LpSolution';
 import { LpDeveloper } from '@/components/landing/sections/LpDeveloper';
 import { LpLearnContent } from '@/components/landing/sections/LpLearnContent';
 import { LpModes } from '@/components/landing/sections/LpModes';
+import { LpCommunity } from '@/components/landing/sections/LpCommunity';
 import { LpPricing } from '@/components/landing/sections/LpPricing';
 import { LpFaq } from '@/components/landing/sections/LpFaq';
 import { LpFinalCta } from '@/components/landing/sections/LpFinalCta';
@@ -71,12 +73,14 @@ const LandingPage: React.FC = () => {
       <div className="relative flex-1 overflow-y-auto overflow-x-hidden" ref={scrollRef} style={{ background: 'var(--lp-bg)' }}>
         <LpHeader />
         <LpHero />
+        <LpCampaignBanner />
         <LpPromoVideo />
         <LpPain />
         <LpSolution />
         <LpDeveloper />
         <LpLearnContent />
         <LpModes />
+        <LpCommunity />
         <LpPricing />
         <LpFaq />
         <LpFinalCta />

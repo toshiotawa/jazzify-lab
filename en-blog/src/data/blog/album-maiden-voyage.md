@@ -19,7 +19,7 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>The released album was recorded on March 17, 1965, at Van Gelder Studio in Englewood Cliffs, New Jersey. Blue Note released it on May 17, 1965. Hancock wrote all five compositions and led Freddie Hubbard, George Coleman, Ron Carter, and Tony Williams through music that balances clear forms with harmonic suspension.</p>
 
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=album_guides&amp;utm_content=album-maiden-voyage_top" aria-label="Try Jazzify free — practice what you learned" data-blog-cta="top" data-article-slug="album-maiden-voyage" data-article-category="album-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Practice the jazz theory you just learned with Jazzify" width="1847" height="851" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=album_guides&amp;utm_content=album-maiden-voyage_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="album-maiden-voyage" data-article-category="album-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1847" height="851" loading="lazy" decoding="async"></a></p>
 <nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#maiden-voyage-album-facts">Maiden Voyage Album Facts</a></li><li><a href="#maiden-voyage-personnel">Maiden Voyage Personnel</a></li><li><a href="#original-maiden-voyage-track-list">Original Maiden Voyage Track List</a></li><li><a href="#the-march-11-session-is-not-the-released-album">The March 11 Session Is Not the Released Album</a></li><li><a href="#maiden-voyage-suspended-harmony-as-a-complete-sound">“Maiden Voyage”: Suspended Harmony as a Complete Sound</a></li><li><a href="#the-eye-of-the-hurricane-controlled-turbulence">“The Eye of the Hurricane”: Controlled Turbulence</a></li><li><a href="#little-one-a-composition-in-two-contexts">“Little One”: A Composition in Two Contexts</a></li><li><a href="#survival-of-the-fittest-texture-and-fragment">“Survival of the Fittest”: Texture and Fragment</a></li><li><a href="#dolphin-dance-voice-leading-under-a-lyrical-melody">“Dolphin Dance”: Voice Leading Under a Lyrical Melody</a></li><li><a href="#what-jazz-piano-students-can-practice">What Jazz Piano Students Can Practice</a></li><li><a href="#why-maiden-voyage-rewards-album-length-listening">Why Maiden Voyage Rewards Album-Length Listening</a></li></ol></nav>
 
 <h2 id="maiden-voyage-album-facts">Maiden Voyage Album Facts</h2>
@@ -132,21 +132,4 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>Across all five tracks, Hancock balances a composer’s control with room for individual response. For pianists, the album is a guide to making harmony feel spacious without making the rhythm static—and to making modal comping active without making it crowded.</p>
 
-<section class="code-run-demo-section" aria-labelledby="code-run-demo-heading">
-  <h2 id="code-run-demo-heading" class="code-run-demo-section__title"><span>Play the Jazzify demo right now</span></h2>
-  <p class="code-run-demo-section__lead">Connect a MIDI keyboard and play this interactive demo in your browser.</p>
-  <p class="code-run-demo-section__note">On iPhone and iPad, browsers cannot use a MIDI keyboard. Please use the <a href="https://apps.apple.com/app/apple-store/id6761457001?pt=128644431&ct=en_blog_code_run_demo&mt=8" rel="noopener noreferrer" target="_blank">Jazzify app</a> instead.</p>
-  <figure class="code-run-demo-embed">
-    <iframe
-      src="https://en.jazzify.jp/embed/code-run?id=demo_2&from=en_blog"
-      title="Jazzify Chord Run demo — single notes C through G"
-      allow="midi; autoplay; fullscreen"
-      allowfullscreen
-      loading="lazy"
-      style="width:100%;height:min(78vh,760px);min-height:520px;border:0;border-radius:12px;background:#000"
-    ></iframe>
-    <figcaption>Play C–G notes to jump. MIDI keyboard or on-screen piano both work.</figcaption>
-  </figure>
-</section>
-
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=album_guides&amp;utm_content=album-maiden-voyage_bottom" aria-label="Try Jazzify free — continue learning by playing" data-blog-cta="bottom" data-article-slug="album-maiden-voyage" data-article-category="album-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Learn jazz by playing chords, improvisation, and rhythm with Jazzify" width="1672" height="941" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=album_guides&amp;utm_content=album-maiden-voyage_bottom" aria-label="Try Jazzify free — continue with a clear practice path" data-blog-cta="bottom" data-article-slug="album-maiden-voyage" data-article-category="album-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Practice with a clear next step on Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1672" height="941" loading="lazy" decoding="async"></a></p>

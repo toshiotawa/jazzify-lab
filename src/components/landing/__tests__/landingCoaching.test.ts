@@ -3,8 +3,10 @@ import { getLandingCopy, resolveLandingInJapan } from '@/components/landing/land
 
 describe('landing coaching copy', () => {
   it('explains the fourteen-day plan and the separate Premium subscription in both languages', () => {
-    const ja = getLandingCopy(false, { inJapan: true });
-    const en = getLandingCopy(true, { inJapan: false });
+    const afterDomestic = Date.parse('2027-01-16T00:00:00+09:00');
+    const afterOverseas = Date.parse('2027-01-16T00:00:00-08:00');
+    const ja = getLandingCopy(false, { inJapan: true, nowMs: afterDomestic });
+    const en = getLandingCopy(true, { inJapan: false, nowMs: afterOverseas });
     expect(ja.hero.titleLines.join('')).toBe('毎日、ジャズがうまくなる道筋を。');
     expect(ja.hero.subtitle).toEqual(['何を練習するかはJazzifyに。あなたの楽器で、ゲームを楽しむだけ。']);
     expect(ja.solution.highlights[1]?.paragraphs.join(' ')).toContain('実際のゲーム');
