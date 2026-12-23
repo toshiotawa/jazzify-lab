@@ -126,7 +126,7 @@ describe('PricingTable', () => {
     renderPricing();
 
     expect(screen.getByRole('heading', { name: '2027年ジャズ始めようキャンペーン' })).toBeDefined();
-    expect(screen.getByText('2027/01/15 23:59までのお申し込み')).toBeDefined();
+    expect(screen.getByText('2027/01/31(日) 23:59までのお申し込み')).toBeDefined();
     expect(screen.getByRole('heading', { name: 'プランを選択' })).toBeDefined();
     expect(screen.getByRole('heading', { name: 'プレミアム' })).toBeDefined();
     expect(screen.getByRole('heading', { name: 'プレミアム＋コーチング' })).toBeDefined();

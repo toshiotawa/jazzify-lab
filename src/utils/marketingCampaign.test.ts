@@ -36,24 +36,24 @@ describe('marketingCampaign', () => {
     );
     expect(MARKETING_CAMPAIGN.plannedBillingRows[0]?.target_plans).toEqual(['bundle_monthly']);
     expect(MARKETING_CAMPAIGN.plannedBillingRows[0]?.allow_with_trial).toBe(true);
-    expect(MARKETING_CAMPAIGN.plannedBillingRows[0]?.ends_at).toBe('2027-01-15T23:59:59+09:00');
+    expect(MARKETING_CAMPAIGN.plannedBillingRows[0]?.ends_at).toBe('2027-01-31T23:59:59+09:00');
     expect(MARKETING_CAMPAIGN.plannedBillingRows[1]?.stripe_coupon_id).toBe(
       'jazzify_2027_coaching_first2_usd',
     );
-    expect(MARKETING_CAMPAIGN.plannedBillingRows[1]?.ends_at).toBe('2027-01-15T23:59:59-08:00');
+    expect(MARKETING_CAMPAIGN.plannedBillingRows[1]?.ends_at).toBe('2027-01-31T23:59:59-08:00');
   });
 
   it('hides campaign automatically after each regional deadline (23:59:59)', () => {
-    expect(isMarketingCampaignActive('domestic', Date.parse('2027-01-15T23:59:59+09:00'))).toBe(
+    expect(isMarketingCampaignActive('domestic', Date.parse('2027-01-31T23:59:59+09:00'))).toBe(
       true,
     );
-    expect(isMarketingCampaignActive('domestic', Date.parse('2027-01-15T24:00:00+09:00'))).toBe(
+    expect(isMarketingCampaignActive('domestic', Date.parse('2027-01-31T24:00:00+09:00'))).toBe(
       false,
     );
-    expect(isMarketingCampaignActive('overseas', Date.parse('2027-01-15T23:59:59-08:00'))).toBe(
+    expect(isMarketingCampaignActive('overseas', Date.parse('2027-01-31T23:59:59-08:00'))).toBe(
       true,
     );
-    expect(isMarketingCampaignActive('overseas', Date.parse('2027-01-16T00:00:00-08:00'))).toBe(
+    expect(isMarketingCampaignActive('overseas', Date.parse('2027-02-01T00:00:00-08:00'))).toBe(
       false,
     );
   });
@@ -69,8 +69,8 @@ describe('marketingCampaign', () => {
     expect(ja.bannerTitle).toContain('¥2,027');
     expect(ja.pricingBadge).toBe('期間限定キャンペーン');
     expect(ja.heroTitle).toBe('2027年ジャズ始めようキャンペーン');
-    expect(ja.signupDeadlineLabel).toBe('2027/01/15 23:59までのお申し込み');
-    expect(ja.pricingDeadlineHighlight).toBe('期限：2027年1月15日（金）23:59 JST');
+    expect(ja.signupDeadlineLabel).toBe('2027/01/31(日) 23:59までのお申し込み');
+    expect(ja.pricingDeadlineHighlight).toBe('期限：2027年1月31日（日）23:59 JST');
     expect(ja.pricingLeadAddon).toContain('期間限定');
     expect(ja.trialHeading).toBe('期間限定キャンペーン（コーチングプラン）');
     expect(ja.trialNote).toContain('トライアルを利用済み');
@@ -81,8 +81,8 @@ describe('marketingCampaign', () => {
     expect(en.bannerTitle).toContain('$13');
     expect(en.pricingBadge).toBe('Limited-time campaign');
     expect(en.heroTitle).toBe('2027 Start Jazz Campaign');
-    expect(en.signupDeadlineLabel).toBe('Sign up by Jan 15, 2027, 11:59 PM PT');
-    expect(en.pricingDeadlineHighlight).toBe('Ends Jan 15, 2027 23:59 US Pacific');
+    expect(en.signupDeadlineLabel).toBe('Sign up by Jan 31, 2027, 11:59 PM PT');
+    expect(en.pricingDeadlineHighlight).toBe('Ends Jan 31, 2027 23:59 US Pacific');
     expect(en.pricingLeadAddon).toContain('Limited-time');
     expect(en.trialHeading).toBe('Limited-time campaign (Coaching plan)');
     expect(en.trialNote.toLowerCase()).toContain('already used a free trial');

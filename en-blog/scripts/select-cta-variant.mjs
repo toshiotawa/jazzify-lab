@@ -2,7 +2,7 @@
 /**
  * Point English blog CTA <img> tags at campaign or evergreen CDN assets.
  *
- * Campaign assets bake in the Jan 2027 Coaching plan offer ($13 / ends Jan 15).
+ * Campaign assets bake in the Jan 2027 Coaching plan offer ($13 / ends Jan 31).
  * After the overseas deadline, rewrite markdown to the evergreen filenames so a
  * rebuild serves non-campaign art (CDN must host both object keys).
  *
@@ -16,7 +16,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const blogDir = path.join(__dirname, '../src/data/blog');
 
 /** Keep in sync with src/utils/marketingCampaign.ts endsAtOverseasIso */
-const OVERSEAS_CAMPAIGN_ENDS_AT_MS = Date.parse('2027-01-15T23:59:59-08:00');
+const OVERSEAS_CAMPAIGN_ENDS_AT_MS = Date.parse('2027-01-31T23:59:59-08:00');
 
 const CDN_BASE = 'https://jazzify-cdn.com/blog/_shared/cta';
 
