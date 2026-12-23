@@ -4,8 +4,8 @@ import { useLandingCopy } from '@/components/landing/useLandingCopy';
 import { getLpDiscordCommunityShot } from '@/components/landing/landingAssets';
 
 export const LpCommunity: React.FC = () => {
-  const { copy } = useLandingCopy();
-  const shot = getLpDiscordCommunityShot();
+  const { copy, isEnglish } = useLandingCopy();
+  const shot = getLpDiscordCommunityShot(isEnglish);
   const community = copy.community;
 
   return (

@@ -52,6 +52,12 @@ export const MARKETING_CAMPAIGN = {
    * - Users who already used a trial: willApplyTrial=false, so the campaign still matches
    *   (!willApplyTrial || allow_with_trial). They get the first-2-months discount without a
    *   second trial.
+   * - Stripe Checkout for Coaching plan trial collects a payment method (do not claim
+   *   “no credit card required” on paid-trial CTAs).
+   *
+   * EN blog CTA assets: campaign PNGs bake in $13; evergreen PNGs live beside them in
+   * `en-blog/cta-assets/`. After `endsAtOverseasIso`, run
+   * `node en-blog/scripts/select-cta-variant.mjs --evergreen` and upload evergreen CDN keys.
    */
   plannedBillingRows: [
     {
