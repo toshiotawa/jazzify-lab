@@ -104,7 +104,7 @@ const webPrivacyJa: PrivacyPageCopy = {
       paragraphs: [
         '当社は、本サービスの提供、ログイン状態の維持、セキュリティ確保その他サービス運営に必要な範囲で、Cookieその他これに類する技術を利用することがあります。',
         '当社は、Web版の利用状況把握およびマーケティング効果の測定のため、Google LLCが提供するGoogle Analytics 4（GA4）を利用しています。GA4は、Cookieまたはこれに類する識別子を用いて、ページ閲覧数、登録導線の利用状況等の統計情報を収集します。収集された情報はGoogleのプライバシーポリシーに従って管理されます。Googleのプライバシーポリシーは https://policies.google.com/privacy をご参照ください。',
-        '広告配信目的のタグ・SDKは導入していません。今後これらを導入する場合は、本ポリシーの改定または別途の通知により公表します。',
+        '当社は、広告配信および広告効果測定のため、Meta Platforms, Inc.が提供するMeta PixelおよびConversions APIを利用する場合があります。これらは、Cookieまたはこれに類する識別子、ならびにハッシュ化したメールアドレス等を用いて、登録完了、無料トライアル開始、有料購読開始等のコンバージョンを測定し、広告配信の最適化に利用することがあります。収集された情報はMetaのプライバシーポリシーに従って管理されます。Metaのプライバシーポリシーは https://www.facebook.com/privacy/policy/ をご参照ください。Meta Pixel / Conversions API は設定が有効な場合にのみ動作します。',
       ],
     },
     {
@@ -224,8 +224,8 @@ const webPrivacyEn: PrivacyPageCopy = {
       title: '8. Cookies and similar technologies',
       paragraphs: [
         'We may use cookies and similar technologies to the extent necessary to provide the Service, maintain login sessions, ensure security, and operate the Service.',
-        'We do not currently deploy tags or SDKs for advertising or third-party analytics.',
-        'If we introduce such technologies in the future, we will publish notice through an update to this Policy or by other means.',
+        'We use Google Analytics 4 (GA4) provided by Google LLC to understand Web usage and measure marketing performance. GA4 may use cookies or similar identifiers to collect statistical information such as page views and signup funnel activity. Information collected is handled under Google’s privacy policy: https://policies.google.com/privacy',
+        'We may use Meta Pixel and the Meta Conversions API provided by Meta Platforms, Inc. for advertising delivery and conversion measurement. These technologies may use cookies or similar identifiers, and hashed email addresses, to measure events such as signup completion, free-trial starts, and paid subscriptions, and to optimize ad delivery. Information collected is handled under Meta’s privacy policy: https://www.facebook.com/privacy/policy/ Meta Pixel / Conversions API run only when configured.',
       ],
     },
     {

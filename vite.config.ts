@@ -17,6 +17,7 @@ export default defineConfig(({ mode }) => {
       'VITE_API_',
       'VITE_ENABLE_',
       'VITE_GA_',
+      'VITE_META_',
       'VITE_INCLUDE_',
     ],
     plugins: [react(), defenseSeparateTracksWorkletPlugin(), pestoModelAssetPlugin()],

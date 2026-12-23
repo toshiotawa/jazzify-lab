@@ -38,9 +38,8 @@ import {
   handleSubscriptionBillingHistoryFromWebhook,
 } from './lib/lemonBillingWebhookHandlers';
 import {
-  isInitialPaidInvoice,
-  recordUserMilestoneForUserSafe,
-  sendPurchaseGa4EventForUser,
+  emitPaidSubscribeConversions,
+  emitTrialStartConversions,
 } from './lib/analyticsMilestones';
 import {
   type BillingMigrationMappingRow,
@@ -570,15 +569,15 @@ export const handler = async (event: NetlifyEvent, _context: NetlifyContext) => 
         && eventName === 'subscription_payment_success'
         && invoiceResult.kind === 'saved'
       ) {
-        await recordUserMilestoneForUserSafe(supabase, userId, 'paid');
-        if (isInitialPaidInvoice(attrs.billing_reason ?? null)) {
-          const totalCents = typeof attrs.total === 'number' ? attrs.total : null;
+        const totalCents = typeof attrs.total === 'number' ? attrs.total : null;
+        if (totalCents === null || totalCents > 0) {
           const currency = typeof attrs.currency === 'string' ? attrs.currency.toUpperCase() : 'JPY';
           const value = totalCents !== null ? totalCents / 100 : 3980;
-          await sendPurchaseGa4EventForUser(supabase, userId, {
+          await emitPaidSubscribeConversions(supabase, userId, {
             currency,
             value,
             transactionId: providerEventId,
+            eventSourceUrl: process.env.SITE_URL?.trim() || 'https://jazzify.jp',
           });
         }
       }
@@ -700,7 +699,9 @@ export const handler = async (event: NetlifyEvent, _context: NetlifyContext) => 
     );
 
     if (result.trialBecameUsed === true) {
-      await recordUserMilestoneForUserSafe(supabase, userId, 'trial_start');
+      await emitTrialStartConversions(supabase, userId, {
+        eventSourceUrl: process.env.SITE_URL?.trim() || 'https://jazzify.jp',
+      });
     }
 
     return ok(result);

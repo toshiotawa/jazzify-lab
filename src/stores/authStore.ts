@@ -10,7 +10,9 @@ import { useGeoStore } from './geoStore';
 import { resolveWebSignupCountry, resolveWebSignupPlatform } from '@/utils/signupMetadata';
 import { resolveFirstTouchForSignup, hasAttributionSignal } from '@/utils/analytics/attribution';
 import { resolveCurrentSignupDeviceContext } from '@/utils/analytics/deviceContext';
-import { getGaClientId, trackEvent } from '@/utils/analytics/ga';
+import { getGaClientId, getGaSessionId, trackEvent } from '@/utils/analytics/ga';
+import { getMetaClickIds } from '@/utils/analytics/metaCookies';
+import { trackMetaCompleteRegistration } from '@/utils/analytics/metaPixel';
 import { MARKETING_EMAIL_OPT_IN_SOURCE } from '@/utils/marketingEmailOptIn';
 import { useGameStore } from '@/stores/gameStore';
 import {
@@ -768,7 +770,8 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         const attributionCapturedAt = firstTouch && hasAttributionSignal(firstTouch)
           ? (firstTouch.captured_at ?? new Date().toISOString())
           : null;
-        const gaClientId = await getGaClientId();
+        const [gaClientId, gaSessionId] = await Promise.all([getGaClientId(), getGaSessionId()]);
+        const metaIds = getMetaClickIds();
         const signupDevice = resolveCurrentSignupDeviceContext();
         const marketingEmailOptIn = options?.marketingEmailOptIn === true;
         const instrumentId = normalizeNotationInstrumentId(options?.instrumentId);
@@ -795,6 +798,9 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           first_touch_landing_path: firstTouch?.landing_path ?? null,
           first_touch_captured_at: attributionCapturedAt,
           ga_client_id: gaClientId,
+          ga_session_id: gaSessionId,
+          meta_fbp: metaIds.fbp,
+          meta_fbc: metaIds.fbc,
           marketing_email_opt_in: marketingEmailOptIn,
           marketing_email_opt_in_at: marketingEmailOptIn ? new Date().toISOString() : null,
           marketing_email_opt_in_source: marketingEmailOptIn ? MARKETING_EMAIL_OPT_IN_SOURCE : null,
@@ -815,6 +821,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         });
 
         trackEvent('sign_up', { method: 'email_otp' });
+        trackMetaCompleteRegistration(user.id);
 
         // オプトイン時は登録直後メール（PDF配布）をfire-and-forgetで依頼
         // 失敗してもcron（marketingDripCron）が1時間以内にリカバリする

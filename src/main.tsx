@@ -20,12 +20,14 @@ const showDebugInfo = (message: string, _isError = false) => {
 import { isLandingPath } from '@/utils/appPaths';
 import { captureFirstTouch } from '@/utils/analytics/attribution';
 import { initGa } from '@/utils/analytics/ga';
+import { initMetaPixel } from '@/utils/analytics/metaPixel';
 import { initWebVitalsRum } from '@/utils/analytics/webVitals';
 import { syncPreferredLocaleFromUrl, detectPreferredLocale } from '@/utils/globalAudience';
 
 const scheduleDeferredGaInit = (): void => {
   const run = (): void => {
     initGa();
+    initMetaPixel();
   };
   if (document.readyState === 'complete') {
     if (typeof window.requestIdleCallback === 'function') {

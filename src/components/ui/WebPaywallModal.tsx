@@ -33,6 +33,8 @@ import { isIOSWebView } from '@/utils/iosbridge';
 import { useGeoStore } from '@/stores/geoStore';
 import { trackEvent } from '@/utils/analytics/ga';
 import { recordUserMilestoneFireAndForget } from '@/utils/analytics/milestones';
+import { refreshAdAttributionIdsFireAndForget } from '@/utils/analytics/refreshAdAttribution';
+import { trackMetaEvent } from '@/utils/analytics/metaPixel';
 import { buildPaywallEventParams, type PaywallSource } from '@/utils/analytics/paywallSource';
 import {
   resolveWebPaywallCopy,
@@ -489,6 +491,12 @@ const WebPaywallModal: React.FC<WebPaywallModalProps> = ({
         interval: eventInterval,
       }),
     );
+    trackMetaEvent('InitiateCheckout', {
+      currency: billingCurrency,
+      value: checkoutValue,
+      content_name: eventPlan,
+    });
+    refreshAdAttributionIdsFireAndForget(profile.id);
 
     recordUserMilestoneFireAndForget(profile.id, 'checkout_click', source);
 

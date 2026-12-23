@@ -13,6 +13,10 @@ import {
   type CheckoutRegionBlockCode,
   type StripeRollbackResult,
 } from './lib/stripeBilling';
+import {
+  emitPaidSubscribeConversions,
+  emitTrialStartConversions,
+} from './lib/analyticsMilestones';
 
 interface NetlifyEvent {
   httpMethod: string;
@@ -354,6 +358,71 @@ const mirrorSubscriptionById = async (
   return mirrorStripeSubscription(getSupabaseServiceClient(), subscriptionId, { stripe, providerEventId });
 };
 
+const SITE_URL_FALLBACK = 'https://jazzify.jp';
+
+const resolveSiteUrl = (): string => {
+  const configured = process.env.SITE_URL?.trim() || process.env.URL?.trim();
+  return configured && configured.length > 0 ? configured : SITE_URL_FALLBACK;
+};
+
+const subscriptionLooksTrialing = (subscription: Stripe.Subscription): boolean =>
+  subscription.status === 'trialing' ||
+  (typeof subscription.trial_start === 'number' &&
+    typeof subscription.trial_end === 'number' &&
+    subscription.trial_end * 1000 > Date.now());
+
+/**
+ * Stripe → GA4 / Meta / milestones for trial start and first paid purchase.
+ * Idempotent via once-per-user milestone claim + stable Meta event_id / GA4 transaction_id.
+ */
+const emitStripeConversionEvents = async (
+  supabase: ReturnType<typeof getSupabaseServiceClient>,
+  stripeEvent: Stripe.Event,
+  userId: string,
+): Promise<void> => {
+  const eventSourceUrl = resolveSiteUrl();
+
+  if (
+    stripeEvent.type === 'customer.subscription.created' ||
+    stripeEvent.type === 'customer.subscription.updated'
+  ) {
+    const subscription = stripeEvent.data.object as Stripe.Subscription;
+    if (subscriptionLooksTrialing(subscription)) {
+      await emitTrialStartConversions(supabase, userId, { eventSourceUrl });
+    }
+    return;
+  }
+
+  if (stripeEvent.type === 'checkout.session.completed' || stripeEvent.type === 'checkout.session.async_payment_succeeded') {
+    const session = stripeEvent.data.object as Stripe.Checkout.Session;
+    const subscription =
+      typeof session.subscription === 'object' && session.subscription !== null
+        ? session.subscription
+        : null;
+    if (subscription && subscriptionLooksTrialing(subscription)) {
+      await emitTrialStartConversions(supabase, userId, { eventSourceUrl });
+    }
+    return;
+  }
+
+  if (stripeEvent.type === 'invoice.paid' || stripeEvent.type === 'invoice.payment_succeeded') {
+    const invoice = stripeEvent.data.object as Stripe.Invoice;
+    const amountPaid = typeof invoice.amount_paid === 'number' ? invoice.amount_paid : 0;
+    if (amountPaid <= 0) {
+      return;
+    }
+    const currency = typeof invoice.currency === 'string' ? invoice.currency.toUpperCase() : 'JPY';
+    const value = amountPaid / 100;
+    const transactionId = invoice.id || stripeEvent.id;
+    await emitPaidSubscribeConversions(supabase, userId, {
+      currency,
+      value,
+      transactionId,
+      eventSourceUrl,
+    });
+  }
+};
+
 export const handler = async (event: NetlifyEvent) => {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 200, headers };
   if (event.httpMethod !== 'POST') {
@@ -494,6 +563,10 @@ export const handler = async (event: NetlifyEvent) => {
       }
       default:
         break;
+    }
+
+    if (result?.userId && result.kind !== 'ignored') {
+      await emitStripeConversionEvents(supabase, stripeEvent, result.userId);
     }
 
     await updateRecordedStripeEvent(
