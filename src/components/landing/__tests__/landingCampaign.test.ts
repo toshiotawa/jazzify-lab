@@ -13,7 +13,8 @@ describe('landing marketing campaign copy', () => {
     expect(ja.pricing.coachingBundle.price).toBe('¥2,027');
     expect(ja.pricing.coachingBundle.badge).toContain('キャンペーン');
     expect(ja.pricing.monthly.price).toBe('¥3,980');
-    expect(ja.community.communities.join(' ')).toContain('Jazzify Japan');
+    expect(ja.community.communities).toEqual([]);
+    expect(ja.community.body.join(' ')).not.toContain('Jazzify Global');
     expect(ja.community.cta).toContain('有料プラン');
     expect(ja.community.note).toContain('有料プラン');
     expect(ja.community.lead).toContain('有料プラン限定');
@@ -28,6 +29,8 @@ describe('landing marketing campaign copy', () => {
     expect(en.pricing.monthly.price).toBe('$24.99');
     expect(en.pricing.lead).toContain('Jan 15');
     expect(en.community.heading.toLowerCase()).toContain('practice');
+    expect(en.community.communities).toEqual([]);
+    expect(en.community.body.join(' ')).not.toContain('Jazzify Japan');
     expect(en.community.cta.toLowerCase()).toContain('paid plan');
     expect(en.community.note.toLowerCase()).toContain('premium');
     expect(en.community.lead.toLowerCase()).toContain('paid-plan');

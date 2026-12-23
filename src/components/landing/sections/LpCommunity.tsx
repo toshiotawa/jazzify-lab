@@ -60,16 +60,18 @@ export const LpCommunity: React.FC = () => {
                 </p>
               ))}
             </div>
-            <ul className="space-y-2 mb-6">
-              {community.communities.map((name) => (
-                <li key={name} className="flex items-center gap-2 font-semibold">
-                  <span aria-hidden="true" style={{ color: 'var(--lp-gold-deep)' }}>
-                    ●
-                  </span>
-                  <span>{name}</span>
-                </li>
-              ))}
-            </ul>
+            {community.communities.length > 0 ? (
+              <ul className="space-y-2 mb-6">
+                {community.communities.map((name) => (
+                  <li key={name} className="flex items-center gap-2 font-semibold">
+                    <span aria-hidden="true" style={{ color: 'var(--lp-gold-deep)' }}>
+                      ●
+                    </span>
+                    <span>{name}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             <a href="#pricing" className="lp-btn-gold px-8 py-3 text-sm inline-block">
               {community.cta}
             </a>

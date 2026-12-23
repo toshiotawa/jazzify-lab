@@ -382,9 +382,8 @@ const COMMUNITY_JA: LandingCommunityCopy = {
   lead: 'Discordコミュニティは有料プラン限定です。練習報告や練習日記を、同じ目標の仲間とシェアできます。',
   body: [
     '一人で続けるのが難しいときも、仲間の練習や日記が見えると続きやすくなります。',
-    'Jazzifyには日本語コミュニティ「Jazzify Japan」と、英語コミュニティ「Jazzify Global」があります。どちらも有料プランの会員だけが参加できます。',
   ],
-  communities: ['Jazzify Japan（日本語）', 'Jazzify Global（English）'],
+  communities: [],
   imageAlt: '有料プラン限定のDiscordコミュニティで練習日記や練習報告を共有するイメージ',
   cta: '有料プランでコミュニティに参加する',
   note: 'Discordコミュニティはプレミアム以上の有料プラン会員限定です。無料プランでは参加できません。',
@@ -396,9 +395,8 @@ const COMMUNITY_EN: LandingCommunityCopy = {
   lead: 'The Discord community is for paid-plan members only. Share practice reports and diaries with people working toward the same goals.',
   body: [
     'Seeing how others practice makes it easier to stay consistent.',
-    'Jazzify has two communities: Jazzify Japan and Jazzify Global. Both are limited to paid-plan members.',
   ],
-  communities: ['Jazzify Japan (Japanese)', 'Jazzify Global (English)'],
+  communities: [],
   imageAlt: 'Illustration of the paid-plan Discord community for sharing practice diaries and reports',
   cta: 'Join the community with a paid plan',
   note: 'The Discord community is limited to Premium and Coaching plan members. It is not included in Free.',
