@@ -47,7 +47,11 @@ import {
 } from '@/utils/inAppPricingPath';
 import type { PaywallSource } from '@/utils/analytics/paywallSource';
 import { useInAppCheckout } from '@/hooks/useInAppCheckout';
-import { buildBundleCampaignCardDisplay } from '@/utils/inAppPricingCampaign';
+import {
+  buildBundleCampaignCardDisplay,
+  buildInAppPricingCampaignHero,
+  resolveInAppPricingCampaignAudience,
+} from '@/utils/inAppPricingCampaign';
 import '@/components/subscription/inAppPricing.css';
 import '@/zenKakuFontFaces.css';
 
@@ -370,14 +374,23 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
         ? `¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('en-US')}/month`
         : `月額¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('ja-JP')}`;
 
+  const campaignAudience = resolveInAppPricingCampaignAudience(billingCurrency);
+  const campaignHero = buildInAppPricingCampaignHero(
+    campaignAudience,
+    isEnglishCopy,
+  );
+
   const bundleCampaignCard =
     checkout.bundleCampaign != null
       ? buildBundleCampaignCardDisplay(
           checkout.bundleCampaign,
           isEnglishCopy,
           regularBundlePricePhrase,
+          campaignHero?.signupDeadlineLabel ?? null,
         )
       : null;
+
+  const showCampaignHero = campaignHero != null;
 
   const renderFeatures = (items: string[]) => (
     <ul className="space-y-3 mt-6 mb-6 flex-1">
@@ -475,10 +488,40 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
           </div>
 
           <div className="text-center mb-8 sm:mb-12">
-            <span className="iap-eyebrow mb-3 inline-block">
-              {isEnglishCopy ? 'Plans' : 'プラン'}
-            </span>
-            <h1 className="iap-display text-3xl sm:text-4xl mb-3">{pageTitle}</h1>
+            {showCampaignHero && campaignHero != null ? (
+              <div className="iap-hero-campaign mb-8 sm:mb-10 text-left sm:text-center">
+                <span className="iap-eyebrow mb-3 inline-block">{campaignHero.eyebrow}</span>
+                <h1 className="iap-hero-title">
+                  {isEnglishCopy ? (
+                    campaignHero.title
+                  ) : (
+                    <>
+                      2027年ジャズ始めよう
+                      <wbr />
+                      キャンペーン
+                    </>
+                  )}
+                </h1>
+                <p className="iap-hero-deadline iap-keep mt-4">
+                  {campaignHero.signupDeadlineLabel}
+                </p>
+                <p
+                  className="mt-3 text-sm sm:text-base leading-relaxed iap-keep max-w-2xl mx-auto"
+                  style={{ color: 'var(--lp-ink-muted)' }}
+                >
+                  {campaignHero.highlight}
+                </p>
+              </div>
+            ) : (
+              <span className="iap-eyebrow mb-3 inline-block">
+                {isEnglishCopy ? 'Plans' : 'プラン'}
+              </span>
+            )}
+            {showCampaignHero ? (
+              <h2 className="iap-display text-xl sm:text-2xl mb-3">{pageTitle}</h2>
+            ) : (
+              <h1 className="iap-display text-3xl sm:text-4xl mb-3">{pageTitle}</h1>
+            )}
             <p
               className="text-sm sm:text-base max-w-2xl mx-auto leading-relaxed"
               style={{ color: 'var(--lp-ink-muted)' }}
@@ -566,10 +609,12 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
                   </p>
                   <p className="iap-price-campaign-meta">
                     {bundleCampaignCard.afterPromoNote}
-                    {bundleCampaignCard.deadlineNote
-                      ? ` · ${bundleCampaignCard.deadlineNote}`
-                      : ''}
                   </p>
+                  {bundleCampaignCard.deadlineNote ? (
+                    <p className="iap-card-deadline iap-keep mt-2">
+                      {bundleCampaignCard.deadlineNote}
+                    </p>
+                  ) : null}
                 </div>
               ) : (
                 <p className="mt-3 iap-price text-4xl" style={{ color: 'var(--lp-ink)' }}>

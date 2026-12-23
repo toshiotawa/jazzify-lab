@@ -47,6 +47,64 @@
   color: var(--lp-gold-deep);
 }
 
+.iap-hero-campaign {
+  border: 1px solid rgba(220, 156, 47, 0.4);
+  background:
+    radial-gradient(ellipse 70% 80% at 50% 0%, rgba(220, 156, 47, 0.18), transparent 65%),
+    rgba(21, 35, 60, 0.85);
+  border-radius: 1.5rem;
+  padding: 1.35rem 1.25rem 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .iap-hero-campaign {
+    padding: 1.75rem 2rem 1.85rem;
+  }
+}
+
+.iap-hero-title {
+  font-family: var(--lp-font-body);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  font-size: clamp(1.35rem, 5vw, 2.6rem);
+  color: var(--lp-gold-deep);
+  /* keep-all + <wbr> after 始めよう so mobile wraps on a natural phrase boundary. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.iap-hero-deadline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  font-family: var(--lp-font-accent);
+  font-size: clamp(0.85rem, 2.4vw, 1.05rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #1a1408;
+  background: linear-gradient(90deg, #e8b44a, var(--lp-gold));
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.iap-card-deadline {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--lp-gold-deep);
+  background: rgba(220, 156, 47, 0.14);
+  border: 1px solid rgba(220, 156, 47, 0.35);
+}
+
 .iap-display {
   font-family: var(--lp-font-body);
   font-weight: 800;

@@ -292,6 +292,8 @@ describe('PricingTable inline checkout integration', () => {
     await waitFor(() => {
       expect(screen.getAllByText(/¥2,027\/月 \(最初の2ヶ月\)/).length).toBeGreaterThan(0);
     });
+    expect(screen.getByRole('heading', { name: '2027年ジャズ始めようキャンペーン' })).toBeDefined();
+    expect(screen.getAllByText('2027/01/15 23:59までのお申し込み').length).toBeGreaterThan(0);
     expect(screen.getByText('期間限定')).toBeDefined();
     expect(document.querySelector('.iap-price-regular-struck')).not.toBeNull();
     expect(document.querySelector('.iap-price-campaign')?.textContent).toContain(

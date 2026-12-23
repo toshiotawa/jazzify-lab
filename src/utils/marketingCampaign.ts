@@ -147,6 +147,10 @@ interface MarketingCampaignDisplayCopy {
   bannerEyebrow: string;
   bannerTitle: string;
   bannerBody: string;
+  /** Short hero-level campaign name for in-app pricing / LP emphasis. */
+  heroTitle: string;
+  /** Explicit signup cutoff including time-of-day (for banners + plan cards). */
+  signupDeadlineLabel: string;
   pricingBadge: string;
   pricingDeadlineHighlight: string;
   pricingHighlight: string;
@@ -163,10 +167,16 @@ export const getMarketingCampaignDisplayCopy = (
   const deadline = formatMarketingCampaignDeadlineLabel(audience, english);
 
   if (english) {
+    const signupDeadlineLabel =
+      audience === 'domestic'
+        ? 'Sign up by Jan 15, 2027, 11:59 PM JST'
+        : 'Sign up by Jan 15, 2027, 11:59 PM PT';
     return {
       bannerEyebrow: 'Limited-time campaign',
       bannerTitle: `Coaching plan: 7-day free trial, then ${price}/mo for your first 2 months`,
       bannerBody: `For new Coaching plan (Premium + Coaching) monthly signups only. Limited-time offer ends ${deadline}.`,
+      heroTitle: '2027 Start Jazz Campaign',
+      signupDeadlineLabel,
       pricingBadge: 'Limited-time campaign',
       pricingDeadlineHighlight: `Ends ${deadline}`,
       pricingHighlight: `7-day free trial → first 2 months at ${price}/mo`,
@@ -177,10 +187,17 @@ export const getMarketingCampaignDisplayCopy = (
     };
   }
 
+  const signupDeadlineLabel =
+    audience === 'domestic'
+      ? '2027/01/15 23:59までのお申し込み'
+      : '2027/01/15 23:59（米国太平洋時間）までのお申し込み';
+
   return {
     bannerEyebrow: '期間限定キャンペーン',
     bannerTitle: `コーチングプラン：7日間無料のあと、最初の2ヶ月は月額${price}`,
     bannerBody: `対象はコーチングプラン（プレミアム＋コーチング）月額の新規申し込みのみ。期間限定・期限は${deadline}まで。`,
+    heroTitle: '2027年ジャズ始めようキャンペーン',
+    signupDeadlineLabel,
     pricingBadge: '期間限定キャンペーン',
     pricingDeadlineHighlight: `期限：${deadline}`,
     pricingHighlight: `7日間無料 → 最初の2ヶ月は月額${price}`,

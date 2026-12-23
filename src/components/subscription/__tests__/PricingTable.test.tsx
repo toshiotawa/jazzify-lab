@@ -125,6 +125,8 @@ describe('PricingTable', () => {
   it('renders two paid plan cards with accurate free, premium, and bundle copy', () => {
     renderPricing();
 
+    expect(screen.getByRole('heading', { name: '2027年ジャズ始めようキャンペーン' })).toBeDefined();
+    expect(screen.getByText('2027/01/15 23:59までのお申し込み')).toBeDefined();
     expect(screen.getByRole('heading', { name: 'プランを選択' })).toBeDefined();
     expect(screen.getByRole('heading', { name: 'プレミアム' })).toBeDefined();
     expect(screen.getByRole('heading', { name: 'プレミアム＋コーチング' })).toBeDefined();
