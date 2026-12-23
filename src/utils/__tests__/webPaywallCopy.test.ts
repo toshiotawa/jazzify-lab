@@ -53,4 +53,52 @@ describe('resolveWebPaywallCopy', () => {
       'Your free trial has already been used. You will be charged $59.99/month at purchase.',
     );
   });
+
+  it('reflects campaign promo price when trial is used and a campaign applies', () => {
+    const campaign = { discountedPriceLabel: '¥2,027/月 (最初の2ヶ月)' };
+    const jpy = resolveWebPaywallCopy(
+      'account_modal',
+      false,
+      true,
+      'JPY',
+      'bundle_monthly',
+      campaign,
+    );
+    expect(jpy.trialUsedNotice).toContain('¥2,027/月 (最初の2ヶ月)');
+    expect(jpy.trialUsedNotice).toContain('月額¥9,960');
+    expect(jpy.trialUsedNotice).not.toMatch(/購入時に月額¥9,960が請求されます/);
+    expect(jpy.ctaFootnote).toContain('¥2,027/月 (最初の2ヶ月)');
+    expect(jpy.campaignBodyOverride).toContain('トライアル利用済み');
+    expect(jpy.campaignBodyOverride).toContain('¥2,027/月 (最初の2ヶ月)');
+
+    const usdCampaign = { discountedPriceLabel: '$13/mo (first 2 months)' };
+    const usd = resolveWebPaywallCopy(
+      'account_modal',
+      true,
+      true,
+      'USD',
+      'bundle_monthly',
+      usdCampaign,
+    );
+    expect(usd.trialUsedNotice).toContain('$13/mo (first 2 months)');
+    expect(usd.trialUsedNotice).toContain('$59.99/month');
+    expect(usd.ctaFootnote).toContain('$13/mo (first 2 months)');
+    expect(usd.campaignBodyOverride).toContain('Trial already used');
+  });
+
+  it('mentions campaign after the free trial when trial is still available', () => {
+    const campaign = { discountedPriceLabel: '¥2,027/月 (最初の2ヶ月)' };
+    const jpy = resolveWebPaywallCopy(
+      'account_modal',
+      false,
+      false,
+      'JPY',
+      'bundle_monthly',
+      campaign,
+    );
+    expect(jpy.ctaLabel).toBe('7日間無料で始める');
+    expect(jpy.ctaFootnote).toContain('7日後から¥2,027/月 (最初の2ヶ月)');
+    expect(jpy.ctaFootnote).toContain('月額¥9,960');
+    expect(jpy.campaignBodyOverride).toBeUndefined();
+  });
 });

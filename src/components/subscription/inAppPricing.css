@@ -1,0 +1,267 @@
+/* In-app pricing page — LP night palette scoped under .iap-root */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/lp/space-grotesk-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/lp/space-grotesk-latin-700-normal.woff2') format('woff2');
+}
+
+.iap-root {
+  --lp-font-body: "Zen Kaku Gothic New", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --lp-font-accent: "Space Grotesk", "Zen Kaku Gothic New", sans-serif;
+  --lp-night: #0b1424;
+  --lp-night-2: #101c31;
+  --lp-bg: var(--lp-night);
+  --lp-surface: #15233c;
+  --lp-ink: #f4efe4;
+  --lp-ink-muted: #a9b3c6;
+  --lp-blue: #9db1e8;
+  --lp-blue-dark: #c2cff0;
+  --lp-blue-tint: rgba(139, 127, 232, 0.18);
+  --lp-gold: #dc9c2f;
+  --lp-gold-deep: #ecc06a;
+  --lp-gold-tint: rgba(220, 156, 47, 0.16);
+  --lp-line: rgba(255, 255, 255, 0.14);
+  font-family: var(--lp-font-body);
+  color: var(--lp-ink);
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(220, 156, 47, 0.12), transparent 55%),
+    linear-gradient(180deg, var(--lp-night) 0%, var(--lp-night-2) 55%, var(--lp-night) 100%);
+}
+
+.iap-eyebrow {
+  font-family: var(--lp-font-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lp-gold-deep);
+}
+
+.iap-hero-campaign {
+  border: 1px solid rgba(220, 156, 47, 0.4);
+  background:
+    radial-gradient(ellipse 70% 80% at 50% 0%, rgba(220, 156, 47, 0.18), transparent 65%),
+    rgba(21, 35, 60, 0.85);
+  border-radius: 1.5rem;
+  padding: 1.35rem 1.25rem 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .iap-hero-campaign {
+    padding: 1.75rem 2rem 1.85rem;
+  }
+}
+
+.iap-hero-title {
+  font-family: var(--lp-font-body);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  font-size: clamp(1.35rem, 5vw, 2.6rem);
+  color: var(--lp-gold-deep);
+  /* keep-all + <wbr> after 始めよう so mobile wraps on a natural phrase boundary. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.iap-hero-deadline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  font-family: var(--lp-font-accent);
+  font-size: clamp(0.85rem, 2.4vw, 1.05rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #1a1408;
+  background: linear-gradient(90deg, #e8b44a, var(--lp-gold));
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.iap-card-deadline {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--lp-gold-deep);
+  background: rgba(220, 156, 47, 0.14);
+  border: 1px solid rgba(220, 156, 47, 0.35);
+}
+
+.iap-display {
+  font-family: var(--lp-font-body);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  color: var(--lp-ink);
+}
+
+.iap-card {
+  background: var(--lp-surface);
+  border: 1px solid var(--lp-line);
+  border-radius: 1.25rem;
+}
+
+.iap-card-recommended {
+  border: 2px solid var(--lp-gold);
+  box-shadow: 0 0 0 1px rgba(220, 156, 47, 0.15), 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.iap-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  background: var(--lp-gold-tint);
+  color: var(--lp-gold-deep);
+}
+
+.iap-pill-muted {
+  background: var(--lp-blue-tint);
+  color: var(--lp-blue-dark);
+}
+
+.iap-pill-limited {
+  background: rgba(220, 156, 47, 0.22);
+  color: var(--lp-gold-deep);
+  border: 1px solid rgba(220, 156, 47, 0.45);
+}
+
+.iap-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  padding-bottom: 0.75rem;
+}
+
+.iap-price-regular-struck {
+  font-family: var(--lp-font-accent);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: line-through;
+  color: var(--lp-ink-muted);
+  opacity: 0.85;
+}
+
+.iap-price-campaign {
+  font-family: var(--lp-font-accent);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-size: 2.25rem;
+  line-height: 1.15;
+  color: var(--lp-gold-deep);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.iap-price-campaign-meta {
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+  line-height: 1.55;
+  color: var(--lp-ink-muted);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.iap-btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.9rem 1.25rem;
+  border-radius: 999px;
+  font-family: var(--lp-font-accent);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #1a1408;
+  background: linear-gradient(90deg, #e8b44a, var(--lp-gold));
+  border: none;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.iap-btn-gold:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.iap-btn-gold:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.iap-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.9rem 1.25rem;
+  border-radius: 999px;
+  font-family: var(--lp-font-accent);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--lp-ink);
+  background: transparent;
+  border: 1px solid var(--lp-line);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.iap-btn-outline:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.iap-btn-outline:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.iap-campaign {
+  border: 1px solid rgba(220, 156, 47, 0.45);
+  background: rgba(220, 156, 47, 0.1);
+  border-radius: 1rem;
+}
+
+.iap-keep {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.iap-price {
+  font-family: var(--lp-font-accent);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.iap-check {
+  color: var(--lp-gold-deep);
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}

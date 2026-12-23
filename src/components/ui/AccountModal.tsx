@@ -28,7 +28,7 @@ import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 
 import { hasLemonBillingHistory, hasNonExpiredBillingProvider } from '@/utils/membershipDisplay';
 
-import WebPaywallModal from '@/components/ui/WebPaywallModal';
+import { navigateToInAppPricing } from '@/utils/inAppPricingPath';
 
 import {
   changeLemonPlan,
@@ -184,8 +184,6 @@ const AccountPage: React.FC = () => {
   const showStripeBillingPortal = hasNonExpiredBillingProvider(billingPayload, 'stripe');
 
   const showLemonBillingHistory = hasLemonBillingHistory(billingPayload);
-
-  const [showPaywall, setShowPaywall] = useState(false);
 
   const [billingActionLoading, setBillingActionLoading] = useState<string | null>(null);
 
@@ -1466,7 +1464,13 @@ const AccountPage: React.FC = () => {
 
                       disabled={isTaxUnsupportedRegion}
 
-                      onClick={() => setShowPaywall(true)}
+                      onClick={() =>
+                        navigateToInAppPricing({
+                          plan: 'bundle_monthly',
+                          source: 'account_modal',
+                          returnTo: '/main/account',
+                        })
+                      }
                     >
                       {isEnglishCopy ? 'Subscribe to Premium' : 'プレミアムに登録する'}
                     </button>
@@ -2129,14 +2133,6 @@ const AccountPage: React.FC = () => {
           </button>
         </div>
       </div>
-
-      <WebPaywallModal
-        open={showPaywall}
-        onClose={() => setShowPaywall(false)}
-        isEnglishCopy={isEnglishCopy}
-        source="account_modal"
-        defaultSelection="bundle_monthly"
-      />
 
       <PlanChangeConfirmModal
         open={planChangeTarget !== null}

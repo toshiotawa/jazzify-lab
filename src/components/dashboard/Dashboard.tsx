@@ -26,7 +26,7 @@ import DashboardNoticeSection from '@/components/dashboard/DashboardNoticeSectio
 import DefenseGuidanceSection from '@/components/dashboard/DefenseGuidanceSection';
 import CoachingLaunchModal from '@/components/dashboard/CoachingLaunchModal';
 import PlayerLevelSection from '@/components/dashboard/PlayerLevelSection';
-import WebPaywallModal from '@/components/ui/WebPaywallModal';
+import { navigateToInAppPricing } from '@/utils/inAppPricingPath';
 import AchievementSummarySection from '@/components/achievements/AchievementSummarySection';
 import DiscordCommunitySection from '@/components/dashboard/DiscordCommunitySection';
 import { useAppRouteOpen } from '@/hooks/useAppRouteOpen';
@@ -111,8 +111,6 @@ const Dashboard: React.FC = () => {
     }
   };
 
-  const [showPaywall, setShowPaywall] = useState(false);
-
   if (!open) return null;
 
   return (
@@ -128,7 +126,13 @@ const Dashboard: React.FC = () => {
             <button
               type="button"
               className="w-full text-left rounded-xl border border-amber-500/30 bg-gradient-to-r from-amber-900/30 to-orange-900/20 p-5 transition-all hover:border-amber-500/50 hover:from-amber-900/40 hover:to-orange-900/30"
-              onClick={() => setShowPaywall(true)}
+              onClick={() =>
+                navigateToInAppPricing({
+                  plan: 'bundle_monthly',
+                  source: 'dashboard',
+                  returnTo: '/main/dashboard',
+                })
+              }
             >
               <div className="flex items-center gap-4">
                 <div className="flex items-center justify-center w-12 h-12 rounded-full bg-amber-500/20 border border-amber-500/30 shrink-0">
@@ -150,7 +154,6 @@ const Dashboard: React.FC = () => {
               </div>
             </button>
           )}
-          <WebPaywallModal open={showPaywall} onClose={() => setShowPaywall(false)} isEnglishCopy={isEnglishCopy} source="dashboard" />
           {profile && (
             <DiscordCommunitySection
               isEnglishCopy={isEnglishCopy}

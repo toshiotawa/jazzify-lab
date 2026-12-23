@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 
 import PricingTable from '@/components/subscription/PricingTable';
-import WebPaywallModal from '@/components/ui/WebPaywallModal';
 import type { BillingStatusPayload } from '@/utils/billingStatusClient';
 
 interface MockProfile {
@@ -23,7 +23,7 @@ const mockState = vi.hoisted(() => ({
     country: 'JP',
     preferred_locale: 'ja',
     billing_currency: 'JPY' as 'JPY' | 'USD',
-    isAdmin: false,
+    isAdmin: true,
     lemon_trial_used: false,
     stripe_trial_start: null as string | null,
   } as MockProfile,
@@ -137,14 +137,21 @@ const appleRetryBillingPayload: BillingStatusPayload = {
   trial_used: true,
 };
 
-describe('PricingTable + WebPaywallModal integration', () => {
+const renderPricing = () =>
+  render(
+    <MemoryRouter>
+      <PricingTable />
+    </MemoryRouter>,
+  );
+
+describe('PricingTable inline checkout integration', () => {
   const originalLocation = window.location;
   let assignedHref = '';
 
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubEnv('VITE_ENABLE_STRIPE_PREMIUM_CHECKOUT', 'true');
-    vi.stubEnv('VITE_ENABLE_STRIPE_COACHING_CHECKOUT', 'false');
+    vi.stubEnv('VITE_ENABLE_STRIPE_COACHING_CHECKOUT', 'true');
     mockState.fetchBillingStatusPayload.mockReset();
     mockState.refreshBillingStatusPayload.mockReset();
     assignedHref = '';
@@ -171,6 +178,8 @@ describe('PricingTable + WebPaywallModal integration', () => {
       configurable: true,
       value: {
         ...originalLocation,
+        pathname: '/main/pricing',
+        search: '',
         get href() {
           return assignedHref;
         },
@@ -192,15 +201,10 @@ describe('PricingTable + WebPaywallModal integration', () => {
 
   it('keeps checkout CTA disabled while billing status is pending and never calls premium checkout', async () => {
     mockState.fetchBillingStatusPayload.mockReturnValue(new Promise(() => {}));
-    render(<PricingTable />);
+    renderPricing();
 
-    fireEvent.click(screen.getByRole('button', { name: '7日間無料で始める' }));
-    const dialog = await screen.findByRole('dialog');
-    expect(dialog).toBeVisible();
-    expect(screen.getByRole('status')).toHaveTextContent('契約状態を確認しています...');
-
-    const cta = dialog.querySelector('button.bg-gradient-to-r');
-    if (!cta) throw new Error('Checkout CTA not found');
+    expect(await screen.findByRole('status')).toHaveTextContent('契約状態を確認しています...');
+    const cta = screen.getByRole('button', { name: '7日間無料で始める' });
     expect(cta).toBeDisabled();
     fireEvent.click(cta);
     expect(mockState.createStripeCheckoutSession).not.toHaveBeenCalled();
@@ -209,21 +213,16 @@ describe('PricingTable + WebPaywallModal integration', () => {
   it('shows retry button and keeps checkout CTA disabled when billing status lookup fails', async () => {
     mockState.fetchBillingStatusPayload.mockResolvedValueOnce(null);
     mockState.refreshBillingStatusPayload.mockResolvedValueOnce(freeBillingPayload);
-    render(<PricingTable />);
-
-    fireEvent.click(screen.getByRole('button', { name: '7日間無料で始める' }));
-    const dialog = await screen.findByRole('dialog');
+    renderPricing();
 
     const retryBtn = await screen.findByRole('button', { name: '再試行' });
     expect(retryBtn).toBeVisible();
 
-    const cta = dialog.querySelector('button.bg-gradient-to-r');
-    if (!cta) throw new Error('Checkout CTA not found');
+    const cta = screen.getByRole('button', { name: '7日間無料で始める' });
     expect(cta).toBeDisabled();
     fireEvent.click(cta);
     expect(mockState.createStripeCheckoutSession).not.toHaveBeenCalled();
 
-    // Retry recovers billing status
     fireEvent.click(retryBtn);
     await waitFor(() => {
       expect(mockState.refreshBillingStatusPayload).toHaveBeenCalledWith('test-token');
@@ -231,56 +230,14 @@ describe('PricingTable + WebPaywallModal integration', () => {
     });
   });
 
-  it('does not auto-fallback bundle_monthly to premium when coaching checkout flag is disabled', async () => {
-    mockState.profile.isAdmin = false;
-    mockState.fetchBillingStatusPayload.mockResolvedValueOnce(freeBillingPayload);
-    render(
-      <WebPaywallModal
-        open={true}
-        onClose={vi.fn()}
-        isEnglishCopy={false}
-        source="pricing_table"
-        defaultSelection="bundle_monthly"
-      />,
-    );
-
-    const dialog = await screen.findByRole('dialog');
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'プレミアム＋コーチングは現在選択できません',
-    );
-
-    const cta = dialog.querySelector('button.bg-gradient-to-r');
-    if (!cta) throw new Error('Checkout CTA not found');
-    expect(cta).toBeDisabled();
-    expect(cta).toHaveTextContent('現在選択できません');
-    fireEvent.click(cta);
-    expect(mockState.createStripeCheckoutSession).not.toHaveBeenCalled();
-
-    // Only explicit selection of Premium enables standalone premium checkout
-    fireEvent.click(screen.getByRole('button', { name: 'プレミアム月額' }));
-    expect(cta).toBeEnabled();
-    expect(cta).toHaveTextContent('プレミアムを始める');
-    fireEvent.click(cta);
-
-    await waitFor(() => {
-      expect(mockState.createStripeCheckoutSession).toHaveBeenCalledWith('premium', 'monthly');
-    });
-    expect(assignedHref).toBe('https://checkout.stripe.com/c/pay/cs_test_1');
-  });
-
   it('starts bundle checkout when Free user with unused trial clicks the CTA after billing status resolves', async () => {
     mockState.fetchBillingStatusPayload.mockResolvedValueOnce(freeBillingPayload);
-    render(<PricingTable />);
+    renderPricing();
 
-    fireEvent.click(screen.getByRole('button', { name: '7日間無料で始める' }));
-    const dialog = await screen.findByRole('dialog');
-    const cta = dialog.querySelector('button.bg-gradient-to-r');
-    if (!cta) throw new Error('Checkout CTA not found');
-
+    const cta = await screen.findByRole('button', { name: '7日間無料で始める' });
     await waitFor(() => {
       expect(cta).toBeEnabled();
     });
-    expect(cta).toHaveTextContent('7日間無料で始める');
 
     fireEvent.click(cta);
     await waitFor(() => {
@@ -289,26 +246,68 @@ describe('PricingTable + WebPaywallModal integration', () => {
     expect(assignedHref).toBe('https://checkout.stripe.com/c/pay/cs_test_1');
   });
 
-  it('blocks web checkout and displays App Store retry notice for Apple payment_issue_no_access in both modal and pricing table', async () => {
-    // Modal layer (when PricingTable hook payload is not yet populated)
-    mockState.fetchBillingStatusPayload.mockResolvedValueOnce(appleRetryBillingPayload);
-    const first = render(<PricingTable />);
+  it('starts premium checkout when Premium CTA is clicked', async () => {
+    mockState.fetchBillingStatusPayload.mockResolvedValueOnce(freeBillingPayload);
+    renderPricing();
 
-    fireEvent.click(screen.getByRole('button', { name: '7日間無料で始める' }));
-    const dialog = await screen.findByRole('dialog');
-    expect(await screen.findByText('App Store でお支払い再試行中')).toBeVisible();
+    const cta = await screen.findByRole('button', { name: 'プレミアムを始める' });
+    await waitFor(() => {
+      expect(cta).toBeEnabled();
+    });
 
-    const cta = dialog.querySelector('button.bg-gradient-to-r');
-    if (!cta) throw new Error('Checkout CTA not found');
-    expect(cta).toBeDisabled();
-    expect(cta).toHaveTextContent('App Store で管理中');
     fireEvent.click(cta);
-    expect(mockState.createStripeCheckoutSession).not.toHaveBeenCalled();
-    first.unmount();
+    await waitFor(() => {
+      expect(mockState.createStripeCheckoutSession).toHaveBeenCalledWith('premium', 'monthly');
+    });
+    expect(assignedHref).toBe('https://checkout.stripe.com/c/pay/cs_test_1');
+  });
 
-    // PricingTable layer (when hook already has Apple payment_issue_no_access)
+  it('shows campaign promo notice instead of full list price when trial is used', async () => {
+    mockState.profile.lemon_trial_used = true;
+    mockState.fetchBillingStatusPayload.mockResolvedValueOnce({
+      ...freeBillingPayload,
+      trial_used: true,
+    });
+    mockState.fetchActiveBillingCampaigns.mockResolvedValueOnce([
+      {
+        id: 'camp-1',
+        name: 'promo',
+        billing_currency: 'JPY',
+        target_plans: ['bundle_monthly'],
+        starts_at: '2020-01-01T00:00:00Z',
+        ends_at: '2099-01-01T00:00:00Z',
+        priority: 1,
+        allow_with_trial: true,
+        badge_text_ja: 'キャンペーン・コーチングプラン',
+        badge_text_en: 'Campaign',
+        copy_ja: '7日間無料のあと、最初の2ヶ月は月額¥2,027。',
+        copy_en: 'After 7 days free, first 2 months are $13.',
+        discounted_price_label_ja: '¥2,027/月 (最初の2ヶ月)',
+        discounted_price_label_en: '$13/mo (first 2 months)',
+      },
+    ]);
+
+    renderPricing();
+
+    await waitFor(() => {
+      expect(screen.getAllByText(/¥2,027\/月 \(最初の2ヶ月\)/).length).toBeGreaterThan(0);
+    });
+    expect(screen.getByRole('heading', { name: '2027年ジャズ始めようキャンペーン' })).toBeDefined();
+    expect(screen.getAllByText('2027/01/15 23:59までのお申し込み').length).toBeGreaterThan(0);
+    expect(screen.getByText('期間限定')).toBeDefined();
+    expect(document.querySelector('.iap-price-regular-struck')).not.toBeNull();
+    expect(document.querySelector('.iap-price-campaign')?.textContent).toContain(
+      '¥2,027/月 (最初の2ヶ月)',
+    );
+    expect(screen.getAllByText(/その後は月額¥9,960/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/無料トライアルは利用済みです/)).toBeDefined();
+    expect(screen.queryByText(/購入時に月額¥9,960が請求されます/)).toBeNull();
+    expect(screen.getByText(/トライアル利用済み/)).toBeDefined();
+  });
+
+  it('blocks web checkout and displays App Store retry notice for Apple payment_issue_no_access', async () => {
     mockState.hookBillingPayload = appleRetryBillingPayload;
-    render(<PricingTable />);
+    renderPricing();
     expect(screen.getByText('App Store でお支払い再試行中')).toBeVisible();
     expect(screen.queryByRole('button', { name: '7日間無料で始める' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'プレミアムを始める' })).toBeNull();

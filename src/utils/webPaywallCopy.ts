@@ -15,9 +15,16 @@ interface WebPaywallResolvedCopy {
   ctaLabel: string;
   trialUsedNotice?: string;
   ctaFootnote?: string;
+  /** Campaign body shown when trial is already used (avoids "7-day free then…" DB copy). */
+  campaignBodyOverride?: string;
 }
 
 export type WebPaywallSelectedPlan = 'bundle_monthly' | 'monthly';
+
+interface WebPaywallCampaignCopyContext {
+  /** e.g. "¥2,027/月 (最初の2ヶ月)" or "$13/mo (first 2 months)" */
+  discountedPriceLabel: string;
+}
 
 export const PREMIUM_BENEFIT_FEATURES = {
   ja: [
@@ -79,36 +86,82 @@ const trialUsedNoticeFor = (
   currency: BillingCurrency,
   isEnglishCopy: boolean,
   selectedPlan: WebPaywallSelectedPlan,
+  campaign: WebPaywallCampaignCopyContext | null,
 ): string => {
-  const price = planPricePhrase(currency, isEnglishCopy, selectedPlan);
-  if (isEnglishCopy) {
-    return `Your free trial has already been used. You will be charged ${price} at purchase.`;
+  const regular = planPricePhrase(currency, isEnglishCopy, selectedPlan);
+  const campaignLabel = campaign?.discountedPriceLabel.trim() ?? '';
+
+  if (campaignLabel.length > 0 && selectedPlan === 'bundle_monthly') {
+    if (isEnglishCopy) {
+      return `Your free trial has already been used. The campaign rate (${campaignLabel}) applies for the promotional period starting today, then ${regular}.`;
+    }
+    return `無料トライアルは利用済みです。キャンペーン価格（${campaignLabel}）がプロモ期間中適用され、その後は${regular}です。`;
   }
-  return `無料トライアルは利用済みです。購入時に${price}が請求されます。`;
+
+  if (isEnglishCopy) {
+    return `Your free trial has already been used. You will be charged ${regular} at purchase.`;
+  }
+  return `無料トライアルは利用済みです。購入時に${regular}が請求されます。`;
 };
 
 const trialCtaFootnoteFor = (
   currency: BillingCurrency,
   isEnglishCopy: boolean,
   selectedPlan: WebPaywallSelectedPlan,
+  campaign: WebPaywallCampaignCopyContext | null,
 ): string => {
-  const price = planPricePhrase(currency, isEnglishCopy, selectedPlan);
-  if (isEnglishCopy) {
-    return `No charge today. ${price} after 7 days. Cancel anytime.`;
+  const regular = planPricePhrase(currency, isEnglishCopy, selectedPlan);
+  const campaignLabel = campaign?.discountedPriceLabel.trim() ?? '';
+
+  if (campaignLabel.length > 0 && selectedPlan === 'bundle_monthly') {
+    if (isEnglishCopy) {
+      return `No charge today. After 7 days, ${campaignLabel}, then ${regular}. Cancel anytime.`;
+    }
+    return `本日のお支払いはありません。7日後から${campaignLabel}、その後は${regular}。いつでもキャンセルできます。`;
   }
-  return `本日のお支払いはありません。7日後から${price}。いつでもキャンセルできます。`;
+
+  if (isEnglishCopy) {
+    return `No charge today. ${regular} after 7 days. Cancel anytime.`;
+  }
+  return `本日のお支払いはありません。7日後から${regular}。いつでもキャンセルできます。`;
 };
 
 const paidCtaFootnoteFor = (
   currency: BillingCurrency,
   isEnglishCopy: boolean,
   selectedPlan: WebPaywallSelectedPlan,
+  campaign: WebPaywallCampaignCopyContext | null,
 ): string => {
-  const price = planPricePhrase(currency, isEnglishCopy, selectedPlan);
-  if (isEnglishCopy) {
-    return `Billed at ${price}. Cancel anytime.`;
+  const regular = planPricePhrase(currency, isEnglishCopy, selectedPlan);
+  const campaignLabel = campaign?.discountedPriceLabel.trim() ?? '';
+
+  if (campaignLabel.length > 0 && selectedPlan === 'bundle_monthly') {
+    if (isEnglishCopy) {
+      return `${campaignLabel} for the promo period, then ${regular}. Cancel anytime.`;
+    }
+    return `プロモ期間は${campaignLabel}、その後は${regular}（税込）。いつでも解約できます。`;
   }
-  return `${price}（税込）。いつでも解約できます。`;
+
+  if (isEnglishCopy) {
+    return `Billed at ${regular}. Cancel anytime.`;
+  }
+  return `${regular}（税込）。いつでも解約できます。`;
+};
+
+const campaignBodyOverrideFor = (
+  isEnglishCopy: boolean,
+  trialUsed: boolean,
+  campaign: WebPaywallCampaignCopyContext | null,
+  regularPrice: string,
+): string | undefined => {
+  const campaignLabel = campaign?.discountedPriceLabel.trim() ?? '';
+  if (campaignLabel.length === 0) return undefined;
+  if (!trialUsed) return undefined;
+
+  if (isEnglishCopy) {
+    return `Trial already used — ${campaignLabel} starts today for the promo period, then ${regularPrice}. For new Premium + Coaching (Monthly) sign-ups.`;
+  }
+  return `トライアル利用済みのため、本日からのお申し込みで${campaignLabel}がプロモ期間中適用され、その後は${regularPrice}です。プレミアム＋コーチング（月額）の新規申し込み向け。`;
 };
 
 const COPY = {
@@ -174,27 +227,42 @@ export function resolveWebPaywallCopy(
   trialUsed: boolean,
   billingCurrency: BillingCurrency = 'JPY',
   selectedPlan: WebPaywallSelectedPlan = 'monthly',
+  campaign: WebPaywallCampaignCopyContext | null = null,
 ): WebPaywallResolvedCopy {
   const base = isEnglishCopy ? COPY.en : COPY.ja;
+  const campaignCtx =
+    campaign != null && campaign.discountedPriceLabel.trim().length > 0 ? campaign : null;
 
   if (selectedPlan === 'bundle_monthly') {
+    const regular = planPricePhrase(billingCurrency, isEnglishCopy, 'bundle_monthly');
     return {
       headline: base.bundleHeadline,
       subheadline: trialUsed ? base.bundleSubheadlinePaid : base.bundleSubheadlineTrial,
       features: bundleFeatures(isEnglishCopy),
       ctaLabel: trialUsed ? base.ctaBundleSubscribe : base.ctaTrialGeneric,
       trialUsedNotice: trialUsed
-        ? trialUsedNoticeFor(billingCurrency, isEnglishCopy, 'bundle_monthly')
+        ? trialUsedNoticeFor(billingCurrency, isEnglishCopy, 'bundle_monthly', campaignCtx)
         : undefined,
       ctaFootnote: trialUsed
-        ? paidCtaFootnoteFor(billingCurrency, isEnglishCopy, 'bundle_monthly')
-        : trialCtaFootnoteFor(billingCurrency, isEnglishCopy, 'bundle_monthly'),
+        ? paidCtaFootnoteFor(billingCurrency, isEnglishCopy, 'bundle_monthly', campaignCtx)
+        : trialCtaFootnoteFor(billingCurrency, isEnglishCopy, 'bundle_monthly', campaignCtx),
+      campaignBodyOverride: campaignBodyOverrideFor(
+        isEnglishCopy,
+        trialUsed,
+        campaignCtx,
+        regular,
+      ),
     };
   }
 
   // Premium standalone plans (monthly / yearly) do not include a free trial on Web Stripe.
   const features = premiumFeatures(isEnglishCopy);
-  const ctaFootnote = paidCtaFootnoteFor(billingCurrency, isEnglishCopy, selectedPlan);
+  const ctaFootnote = paidCtaFootnoteFor(
+    billingCurrency,
+    isEnglishCopy,
+    selectedPlan,
+    null,
+  );
 
   if (source === 'soft_landing') {
     return {
