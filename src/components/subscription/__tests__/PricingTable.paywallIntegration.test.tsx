@@ -292,6 +292,12 @@ describe('PricingTable inline checkout integration', () => {
     await waitFor(() => {
       expect(screen.getAllByText(/¥2,027\/月 \(最初の2ヶ月\)/).length).toBeGreaterThan(0);
     });
+    expect(screen.getByText('期間限定')).toBeDefined();
+    expect(document.querySelector('.iap-price-regular-struck')).not.toBeNull();
+    expect(document.querySelector('.iap-price-campaign')?.textContent).toContain(
+      '¥2,027/月 (最初の2ヶ月)',
+    );
+    expect(screen.getAllByText(/その後は月額¥9,960/).length).toBeGreaterThan(0);
     expect(screen.getByText(/無料トライアルは利用済みです/)).toBeDefined();
     expect(screen.queryByText(/購入時に月額¥9,960が請求されます/)).toBeNull();
     expect(screen.getByText(/トライアル利用済み/)).toBeDefined();

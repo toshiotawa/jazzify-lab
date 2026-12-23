@@ -86,6 +86,9 @@ interface UseInAppCheckoutResult {
   canShowTrial: boolean;
   activeCampaign: ActiveBillingCampaign | null;
   activeCampaignTexts: { badge: string; copy: string; discountedPriceLabel: string } | null;
+  /** Campaign matched for Premium + Coaching card display (independent of current selection). */
+  bundleCampaign: ActiveBillingCampaign | null;
+  bundleCampaignTexts: { badge: string; copy: string; discountedPriceLabel: string } | null;
   copy: ReturnType<typeof resolveWebPaywallCopy>;
   trialNotice: string | undefined;
   loading: boolean;
@@ -276,6 +279,13 @@ export function useInAppCheckout({
     !billingPending &&
     !billingUnavailable;
 
+  const canMatchBundleCampaign =
+    useStripeCheckout &&
+    !isAppleManagedBilling &&
+    !billingPending &&
+    !billingUnavailable &&
+    canOfferBundle;
+
   const activeCampaign = useMemo(() => {
     if (!useStripeCheckout || isBundleUnavailableSelection) return null;
     const willApplyTrial = selectedPlan === 'bundle_monthly' && canShowTrial;
@@ -297,6 +307,21 @@ export function useInAppCheckout({
   const activeCampaignTexts = useMemo(
     () => (activeCampaign ? campaignDisplayTexts(activeCampaign, isEnglishCopy) : null),
     [activeCampaign, isEnglishCopy],
+  );
+
+  const bundleCampaign = useMemo(() => {
+    if (!canMatchBundleCampaign) return null;
+    return selectMatchingBillingCampaign(
+      campaigns,
+      'bundle_monthly',
+      billingCurrency,
+      canShowTrial,
+    );
+  }, [billingCurrency, campaigns, canMatchBundleCampaign, canShowTrial]);
+
+  const bundleCampaignTexts = useMemo(
+    () => (bundleCampaign ? campaignDisplayTexts(bundleCampaign, isEnglishCopy) : null),
+    [bundleCampaign, isEnglishCopy],
   );
 
   const campaignCopyContext = useMemo(() => {
@@ -540,6 +565,8 @@ export function useInAppCheckout({
     canShowTrial,
     activeCampaign,
     activeCampaignTexts,
+    bundleCampaign,
+    bundleCampaignTexts,
     copy,
     trialNotice,
     loading,

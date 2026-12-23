@@ -86,6 +86,51 @@
   color: var(--lp-blue-dark);
 }
 
+.iap-pill-limited {
+  background: rgba(220, 156, 47, 0.22);
+  color: var(--lp-gold-deep);
+  border: 1px solid rgba(220, 156, 47, 0.45);
+}
+
+.iap-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  padding-bottom: 0.75rem;
+}
+
+.iap-price-regular-struck {
+  font-family: var(--lp-font-accent);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: line-through;
+  color: var(--lp-ink-muted);
+  opacity: 0.85;
+}
+
+.iap-price-campaign {
+  font-family: var(--lp-font-accent);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-size: 2.25rem;
+  line-height: 1.15;
+  color: var(--lp-gold-deep);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.iap-price-campaign-meta {
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+  line-height: 1.55;
+  color: var(--lp-ink-muted);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
 .iap-btn-gold {
   display: inline-flex;
   align-items: center;

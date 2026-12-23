@@ -47,6 +47,7 @@ import {
 } from '@/utils/inAppPricingPath';
 import type { PaywallSource } from '@/utils/analytics/paywallSource';
 import { useInAppCheckout } from '@/hooks/useInAppCheckout';
+import { buildBundleCampaignCardDisplay } from '@/utils/inAppPricingCampaign';
 import '@/components/subscription/inAppPricing.css';
 import '@/zenKakuFontFaces.css';
 
@@ -360,6 +361,24 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
   const campaignBody =
     checkout.copy.campaignBodyOverride ?? campaignTexts?.copy ?? null;
 
+  const regularBundlePricePhrase =
+    billingCurrency === 'USD'
+      ? isEnglishCopy
+        ? `${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}/month`
+        : `${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}/月`
+      : isEnglishCopy
+        ? `¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('en-US')}/month`
+        : `月額¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('ja-JP')}`;
+
+  const bundleCampaignCard =
+    checkout.bundleCampaign != null
+      ? buildBundleCampaignCardDisplay(
+          checkout.bundleCampaign,
+          isEnglishCopy,
+          regularBundlePricePhrase,
+        )
+      : null;
+
   const renderFeatures = (items: string[]) => (
     <ul className="space-y-3 mt-6 mb-6 flex-1">
       {items.map((item) => (
@@ -514,14 +533,8 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
             </article>
 
             {/* Coaching bundle — recommended */}
-            <article
-              className={`iap-card iap-card-recommended p-6 sm:p-8 flex flex-col relative ${
-                selectedPlan === 'bundle_monthly' && mode === 'checkout'
-                  ? ''
-                  : ''
-              }`}
-            >
-              <div className="flex min-h-8 items-end justify-center pb-3">
+            <article className="iap-card iap-card-recommended p-6 sm:p-8 flex flex-col relative">
+              <div className="iap-pill-row">
                 <span className="iap-pill">
                   {!hasActiveCoachingSub && !isPaidPremiumOnly && !trialUsedPreview
                     ? isEnglishCopy
@@ -531,19 +544,44 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
                       ? 'Recommended'
                       : 'おすすめ'}
                 </span>
+                {bundleCampaignCard != null ? (
+                  <span className="iap-pill iap-pill-limited">
+                    {bundleCampaignCard.limitedBadge}
+                  </span>
+                ) : null}
               </div>
               <h2 className="text-lg font-bold" style={{ color: 'var(--lp-gold-deep)' }}>
                 {isEnglishCopy ? 'Premium + Coaching' : 'プレミアム＋コーチング'}
               </h2>
-              <p className="mt-3 iap-price text-4xl" style={{ color: 'var(--lp-ink)' }}>
-                {bundlePrices.monthly}
-                <span
-                  className="text-sm font-normal ml-1"
-                  style={{ color: 'var(--lp-ink-muted)' }}
-                >
-                  {bundlePrices.monthlySuffix}
-                </span>
-              </p>
+              {bundleCampaignCard != null ? (
+                <div className="mt-3">
+                  <p className="iap-price-regular-struck">
+                    {bundlePrices.monthly}
+                    <span className="text-sm font-normal ml-1">
+                      {bundlePrices.monthlySuffix}
+                    </span>
+                  </p>
+                  <p className="iap-price-campaign mt-1">
+                    {bundleCampaignCard.discountedPriceLabel}
+                  </p>
+                  <p className="iap-price-campaign-meta">
+                    {bundleCampaignCard.afterPromoNote}
+                    {bundleCampaignCard.deadlineNote
+                      ? ` · ${bundleCampaignCard.deadlineNote}`
+                      : ''}
+                  </p>
+                </div>
+              ) : (
+                <p className="mt-3 iap-price text-4xl" style={{ color: 'var(--lp-ink)' }}>
+                  {bundlePrices.monthly}
+                  <span
+                    className="text-sm font-normal ml-1"
+                    style={{ color: 'var(--lp-ink-muted)' }}
+                  >
+                    {bundlePrices.monthlySuffix}
+                  </span>
+                </p>
+              )}
               <p
                 className="mt-2 text-xs leading-relaxed iap-keep"
                 style={{ color: 'var(--lp-ink-muted)' }}
@@ -567,37 +605,24 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
           {mode === 'checkout' && checkoutEnabled && (
             <div className="mt-8 max-w-2xl mx-auto space-y-4">
               {campaignTexts && selectedPlan === 'bundle_monthly' && canCheckoutBundle && (
-                <div className="iap-campaign px-5 py-4 space-y-2">
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <span className="inline-flex items-center gap-2 text-sm font-bold iap-keep"
-                      style={{ color: 'var(--lp-gold-deep)' }}
-                    >
-                      <FaTag className="w-3.5 h-3.5 shrink-0" aria-hidden />
-                      {campaignTexts.badge ||
-                        (isEnglishCopy ? 'Limited-time campaign' : '期間限定キャンペーン')}
-                    </span>
-                    {campaignTexts.discountedPriceLabel ? (
-                      <span
-                        className="text-base font-bold whitespace-nowrap"
-                        style={{ color: 'var(--lp-ink)' }}
-                      >
-                        {campaignTexts.discountedPriceLabel}
-                      </span>
-                    ) : null}
-                  </div>
+                <div className="iap-campaign px-5 py-3 space-y-1.5">
+                  <p
+                    className="inline-flex items-center gap-2 text-xs font-semibold iap-keep"
+                    style={{ color: 'var(--lp-gold-deep)' }}
+                  >
+                    <FaTag className="w-3 h-3 shrink-0" aria-hidden />
+                    {isEnglishCopy
+                      ? 'Discount applied automatically at checkout'
+                      : '割引は決済画面で自動適用されます'}
+                  </p>
                   {campaignBody ? (
                     <p
-                      className="text-sm leading-relaxed iap-keep"
+                      className="text-xs leading-relaxed iap-keep"
                       style={{ color: 'var(--lp-ink-muted)' }}
                     >
                       {campaignBody}
                     </p>
                   ) : null}
-                  <p className="text-xs" style={{ color: 'var(--lp-ink-muted)' }}>
-                    {isEnglishCopy
-                      ? 'Campaign discount is applied automatically at checkout.'
-                      : 'キャンペーン割引は決済画面で自動適用されます。'}
-                  </p>
                 </div>
               )}
 

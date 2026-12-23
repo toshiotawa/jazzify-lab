@@ -69,6 +69,8 @@ vi.mock('@/hooks/useInAppCheckout', () => ({
     canShowTrial: false,
     activeCampaign: null,
     activeCampaignTexts: null,
+    bundleCampaign: null,
+    bundleCampaignTexts: null,
     copy: {
       headline: '',
       subheadline: '',
