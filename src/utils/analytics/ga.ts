@@ -120,14 +120,40 @@ export const trackPageView = (path: string): void => {
   });
 };
 
-export const getGaClientId = (): Promise<string | null> => {
+const GA_FIELD_TIMEOUT_MS = 1500;
+
+const getGaField = (fieldName: 'client_id' | 'session_id'): Promise<string | null> => {
   if (!initialized || !window.gtag || !GA_MEASUREMENT_ID) {
     return Promise.resolve(null);
   }
 
   return new Promise((resolve) => {
-    window.gtag?.('get', GA_MEASUREMENT_ID, 'client_id', (clientId: unknown) => {
-      resolve(typeof clientId === 'string' && clientId.length > 0 ? clientId : null);
+    let settled = false;
+    const finish = (value: string | null) => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      resolve(value);
+    };
+
+    const timer = window.setTimeout(() => finish(null), GA_FIELD_TIMEOUT_MS);
+    window.gtag?.('get', GA_MEASUREMENT_ID, fieldName, (fieldValue: unknown) => {
+      window.clearTimeout(timer);
+      if (typeof fieldValue === 'string' && fieldValue.length > 0) {
+        finish(fieldValue);
+        return;
+      }
+      if (typeof fieldValue === 'number' && Number.isFinite(fieldValue)) {
+        finish(String(fieldValue));
+        return;
+      }
+      finish(null);
     });
   });
 };
+
+export const getGaClientId = (): Promise<string | null> => getGaField('client_id');
+
+/** GA4 session_id for Measurement Protocol session stitching on server-side purchases. */
+export const getGaSessionId = (): Promise<string | null> => getGaField('session_id');

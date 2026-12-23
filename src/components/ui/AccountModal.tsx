@@ -79,6 +79,9 @@ import {
 
 import { useAppRouteOpen } from '@/hooks/useAppRouteOpen';
 
+import { trackMetaStartTrial, trackMetaSubscribe } from '@/utils/analytics/metaPixel';
+import { refreshBillingStatusPayload } from '@/utils/billingStatusClient';
+
 import { isIOSWebView } from '@/utils/iosbridge';
 
 /**
@@ -709,6 +712,9 @@ const AccountPage: React.FC = () => {
 
     const refreshWithPolling = async () => {
       const maxTries = 7; // 約10秒（1.5s * 6回 + 初回）
+      let browserConversionFired = false;
+      const userId = profile.id;
+      const accessToken = useAuthStore.getState().session?.access_token ?? null;
 
       for (let i = 0; i < maxTries && !cancelled; i++) {
         const [, , rejection] = await Promise.all([
@@ -730,6 +736,16 @@ const AccountPage: React.FC = () => {
 
         if (currentRank && currentRank !== initialRank) {
           setCheckoutRejection(null);
+          if (!browserConversionFired) {
+            browserConversionFired = true;
+            // Deduped with server CAPI via start_trial_${userId} / subscribe_${userId}.
+            const billingSnapshot = await refreshBillingStatusPayload(accessToken);
+            if (billingSnapshot?.status === 'trial') {
+              trackMetaStartTrial(userId);
+            } else {
+              trackMetaSubscribe(userId);
+            }
+          }
           break;
         }
 

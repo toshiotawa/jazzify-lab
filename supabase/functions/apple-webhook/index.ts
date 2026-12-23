@@ -28,6 +28,10 @@ import {
   AppleJwsVerificationError,
   verifyAppleJws,
 } from "../_shared/appleJwsVerifier.ts";
+import {
+  emitApplePaidSubscribeMeta,
+  emitAppleTrialStartMeta,
+} from "../_shared/metaConversionsApi.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -49,25 +53,6 @@ function getExpectedBundleId(): string {
 
 function getAllowedEnvironments(): Set<string> {
   return resolveAllowedAppleEnvironments(Deno.env.get("APPLE_ALLOWED_ENVIRONMENTS"));
-}
-
-async function recordUserMilestoneSafe(
-  supabase: ReturnType<typeof createClient>,
-  userId: string,
-  milestone: "trial_start",
-): Promise<void> {
-  try {
-    const { error } = await supabase.rpc("record_user_milestone", {
-      p_user_id: userId,
-      p_milestone: milestone,
-      p_source: null,
-    });
-    if (error) {
-      /* analytics must not block webhook processing */
-    }
-  } catch {
-    /* analytics must not block webhook processing */
-  }
 }
 
 async function isOriginalTransactionOwnedByOtherUser(
@@ -447,7 +432,13 @@ async function handleClientSync(
   }
 
   if (decision.trialBecameUsed) {
-    await recordUserMilestoneSafe(supabase, user.id, "trial_start");
+    await emitAppleTrialStartMeta(supabase, user.id);
+  } else if (
+    decision.entitlementState === "active" &&
+    decision.status === "active" &&
+    !validation.isFreeTrial
+  ) {
+    await emitApplePaidSubscribeMeta(supabase, user.id);
   }
 
   return jsonResponse({
@@ -732,7 +723,13 @@ Deno.serve(async (req: Request) => {
     }
 
     if (trialBecameUsed) {
-      await recordUserMilestoneSafe(supabase, resolvedUserId, "trial_start");
+      await emitAppleTrialStartMeta(supabase, resolvedUserId);
+    } else if (
+      mapped.entitlementState === "active" &&
+      mapped.status === "active" &&
+      !isFreeTrial
+    ) {
+      await emitApplePaidSubscribeMeta(supabase, resolvedUserId);
     }
 
     return jsonResponse({ received: true, status: mapped.status, entitlementState: mapped.entitlementState });

@@ -48,8 +48,23 @@ npm run ga:week
 
 - フロント: `VITE_GA_MEASUREMENT_ID`（Netlify / `.env`）
 - Functions: `GA4_MEASUREMENT_ID`, `GA4_MP_API_SECRET`（購入イベントのサーバー送信・iOSプロキシ用）
+- Meta Pixel（任意・未設定時は完全に無効）:
+  - フロント: `VITE_META_PIXEL_ID`
+  - Functions / Supabase Edge Secrets: `META_PIXEL_ID`, `META_CAPI_ACCESS_TOKEN`
 - ローカル CLI: `jazzify-ga-report/.env` の `GA_PROPERTY_ID`（Jazzify・数字のプロパティ ID）
 - 任意: 同 `.env` の `GA_PROPERTY_ID_JAZZPIANODAYS`（jazzpianodays.com 本体。英語サブドメインではない）
+
+### Meta 標準イベント（広告最適化）
+
+| Meta イベント | 発火タイミング | ブラウザ | サーバー (CAPI) |
+|---|---|---|---|
+| `CompleteRegistration` | プロフィール作成成功（GA4 `sign_up` と同タイミング） | Pixel | — |
+| `StartTrial` | 無料トライアル開始 | Pixel（Checkout 戻り） | Stripe / Lemon / Apple webhook |
+| `Subscribe` | 初回の有料課金確定 | Pixel（Checkout 戻り） | Stripe / Lemon / Apple webhook |
+
+ブラウザとサーバーは同じ `event_id`（`complete_registration_${userId}` / `start_trial_${userId}` / `subscribe_${userId}`）で重複排除する。
+
+DB: `profiles.ga_session_id` / `meta_fbp` / `meta_fbc`（マイグレーション `20261223010000_ad_measurement_identifiers.sql`）。本番適用は別作業。
 
 ### 週次で見る場所
 
@@ -215,11 +230,13 @@ LP の App Store ボタンは、着地時の UTM（`first_touch`）から **App 
 
 ## 4. 広告（Google / X / Meta）を始めるとき
 
-今回の最小構成には含めない。着手時に追加するもの:
+コード側の Meta Pixel / CAPI は実装済み（環境変数未設定時は無効）。運用着手時:
 
-- GA4 の key event 化（`sign_up`, `tutorial_complete`, `begin_checkout`）
-- Google Ads / Meta / X のコンバージョンタグ連携
-- iOS: `Info.plist` の SKAdNetwork（Firebase 不要）
+1. Meta Events Manager で Pixel を作成し、`VITE_META_PIXEL_ID` / `META_PIXEL_ID` / `META_CAPI_ACCESS_TOKEN` を Netlify（および Apple webhook 用に Supabase Edge Secrets）へ設定
+2. マイグレーション `20261223010000_ad_measurement_identifiers.sql` を本番 DB に適用
+3. GA4 の key event 化（`sign_up`, `start_trial`, `purchase`, `begin_checkout`）
+4. Google Ads / X のコンバージョンタグ連携（必要な場合）
+5. iOS: `Info.plist` の SKAdNetwork（Firebase 不要）
 
 詳細は `docs/marketing-growth-review.md` 7章・9章・P2タスクを参照。
 

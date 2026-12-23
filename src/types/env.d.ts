@@ -13,6 +13,8 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_REDIRECT_URL?: string
   readonly VITE_API_URL?: string
   readonly VITE_GA_MEASUREMENT_ID?: string
+  /** Meta Pixel ID. Unset = Pixel stays completely inactive. */
+  readonly VITE_META_PIXEL_ID?: string
   /** App Store Connect のキャンペーン用プロバイダトークン（pt）。未設定でも ct+mt は付与される。 */
   readonly VITE_APP_STORE_PROVIDER_TOKEN?: string
 }
