@@ -13,7 +13,7 @@ describe('landing marketing campaign copy', () => {
     expect(ja.pricing.coachingBundle.price).toBe('¥2,027');
     expect(ja.pricing.coachingBundle.badge).toBe('期間限定キャンペーン');
     expect(ja.pricing.coachingBundle.highlights[0]?.text).toBe(
-      '期限：2027年1月15日（金）23:59 JST',
+      '期限：2027年1月31日（日）23:59 JST',
     );
     expect(ja.pricing.trial.heading).toBe('期間限定キャンペーン（コーチングプラン）');
     expect(ja.pricing.lead).toContain('期間限定');
@@ -33,12 +33,12 @@ describe('landing marketing campaign copy', () => {
     expect(en.pricing.coachingBundle.price).toBe('$13');
     expect(en.pricing.coachingBundle.badge).toBe('Limited-time campaign');
     expect(en.pricing.coachingBundle.highlights[0]?.text).toBe(
-      'Ends Jan 15, 2027 23:59 US Pacific',
+      'Ends Jan 31, 2027 23:59 US Pacific',
     );
     expect(en.pricing.trial.heading).toBe('Limited-time campaign (Coaching plan)');
     expect(en.pricing.monthly.price).toBe('$24.99');
     expect(en.pricing.lead).toContain('Limited-time');
-    expect(en.pricing.lead).toContain('Jan 15, 2027 23:59 US Pacific');
+    expect(en.pricing.lead).toContain('Jan 31, 2027 23:59 US Pacific');
     expect(en.community.heading.toLowerCase()).toContain('practice');
     expect(en.community.communities).toEqual([]);
     expect(en.community.body.join(' ')).not.toContain('Jazzify Japan');
@@ -51,8 +51,8 @@ describe('landing marketing campaign copy', () => {
   });
 
   it('hides campaign copy after the regional deadline', () => {
-    const afterDomestic = Date.parse('2027-01-16T00:00:00+09:00');
-    const afterOverseas = Date.parse('2027-01-16T00:00:00-08:00');
+    const afterDomestic = Date.parse('2027-02-01T00:00:00+09:00');
+    const afterOverseas = Date.parse('2027-02-01T00:00:00-08:00');
     const ja = getLandingCopy(false, { nowMs: afterDomestic, campaignAudience: 'domestic' });
     const en = getLandingCopy(true, { nowMs: afterOverseas, campaignAudience: 'overseas' });
     expect(ja.campaign).toBeNull();

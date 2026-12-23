@@ -25,14 +25,15 @@ export const MARKETING_CAMPAIGN = {
   /** amount_off on Stripe coupons: 9960-2027=7933 JPY; 5999-1300=4699 USD cents */
   stripeAmountOffJpy: 7933,
   stripeAmountOffUsdCents: 4699,
-  stripeCouponIdJpy: 'jazzify_2027_coaching_first2_jpy',
-  stripeCouponIdUsd: 'jazzify_2027_coaching_first2_usd',
+  /** Live Stripe coupons with redeem_by = regional 2027-01-31 23:59:59. */
+  stripeCouponIdJpy: 'jazzify_2027_coaching_first2_jpy_20270131',
+  stripeCouponIdUsd: 'jazzify_2027_coaching_first2_usd_20270131',
   promotionCodeJpy: 'COACHING2027JP',
   promotionCodeUsd: 'COACHING2027US',
-  /** Domestic: 2027-01-15 23:59:59 JST */
-  endsAtDomesticIso: '2027-01-15T23:59:59+09:00',
-  /** Overseas: 2027-01-15 23:59:59 America/Los_Angeles (PST in January) */
-  endsAtOverseasIso: '2027-01-15T23:59:59-08:00',
+  /** Domestic: 2027-01-31 23:59:59 JST */
+  endsAtDomesticIso: '2027-01-31T23:59:59+09:00',
+  /** Overseas: 2027-01-31 23:59:59 America/Los_Angeles (PST in January) */
+  endsAtOverseasIso: '2027-01-31T23:59:59-08:00',
   targetPlan: 'bundle_monthly' as const,
   allowWithTrial: true,
   checkoutProductKinds: ['coaching_plan', 'bundle'] as const,
@@ -62,14 +63,14 @@ export const MARKETING_CAMPAIGN = {
   plannedBillingRows: [
     {
       name: 'Coaching plan first-2-months JPY Jan 2027',
-      stripe_coupon_id: 'jazzify_2027_coaching_first2_jpy',
+      stripe_coupon_id: 'jazzify_2027_coaching_first2_jpy_20270131',
       billing_currency: 'JPY',
       target_plans: ['bundle_monthly'],
       allow_with_trial: true,
       is_active: true,
       priority: 10,
       starts_at: '2026-12-23T00:00:00+09:00',
-      ends_at: '2027-01-15T23:59:59+09:00',
+      ends_at: '2027-01-31T23:59:59+09:00',
       badge_text_ja: '期間限定キャンペーン',
       badge_text_en: 'Limited-time campaign',
       copy_ja:
@@ -82,14 +83,14 @@ export const MARKETING_CAMPAIGN = {
     },
     {
       name: 'Coaching plan first-2-months USD Jan 2027',
-      stripe_coupon_id: 'jazzify_2027_coaching_first2_usd',
+      stripe_coupon_id: 'jazzify_2027_coaching_first2_usd_20270131',
       billing_currency: 'USD',
       target_plans: ['bundle_monthly'],
       allow_with_trial: true,
       is_active: true,
       priority: 10,
       starts_at: '2026-12-23T00:00:00-08:00',
-      ends_at: '2027-01-15T23:59:59-08:00',
+      ends_at: '2027-01-31T23:59:59-08:00',
       badge_text_ja: '期間限定キャンペーン',
       badge_text_en: 'Limited-time campaign',
       copy_ja:
@@ -124,11 +125,11 @@ const formatMarketingCampaignDeadlineLabel = (
   english: boolean,
 ): string => {
   if (audience === 'domestic') {
-    return english ? 'Jan 15, 2027 (Fri) 23:59 JST' : '2027年1月15日（金）23:59 JST';
+    return english ? 'Jan 31, 2027 (Sun) 23:59 JST' : '2027年1月31日（日）23:59 JST';
   }
   return english
-    ? 'Jan 15, 2027 23:59 US Pacific'
-    : '2027年1月15日（金）23:59（米国太平洋時間）';
+    ? 'Jan 31, 2027 23:59 US Pacific'
+    : '2027年1月31日（日）23:59（米国太平洋時間）';
 };
 
 export const formatMarketingCampaignPriceLabel = (
@@ -169,8 +170,8 @@ export const getMarketingCampaignDisplayCopy = (
   if (english) {
     const signupDeadlineLabel =
       audience === 'domestic'
-        ? 'Sign up by Jan 15, 2027, 11:59 PM JST'
-        : 'Sign up by Jan 15, 2027, 11:59 PM PT';
+        ? 'Sign up by Jan 31, 2027, 11:59 PM JST'
+        : 'Sign up by Jan 31, 2027, 11:59 PM PT';
     return {
       bannerEyebrow: 'Limited-time campaign',
       bannerTitle: `Coaching plan: 7-day free trial, then ${price}/mo for your first 2 months`,
@@ -189,8 +190,8 @@ export const getMarketingCampaignDisplayCopy = (
 
   const signupDeadlineLabel =
     audience === 'domestic'
-      ? '2027/01/15 23:59までのお申し込み'
-      : '2027/01/15 23:59（米国太平洋時間）までのお申し込み';
+      ? '2027/01/31(日) 23:59までのお申し込み'
+      : '2027/01/31(日) 23:59（米国太平洋時間）までのお申し込み';
 
   return {
     bannerEyebrow: '期間限定キャンペーン',

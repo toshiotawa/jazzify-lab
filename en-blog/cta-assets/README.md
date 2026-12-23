@@ -19,9 +19,9 @@ Copy notes baked into these files:
 - `jazzify-cta-top-en-evergreen.png`
 - `jazzify-cta-bottom-en-evergreen.png`
 
-Same value prop and Coaching plan trial CTA, without the $13 / Jan 15 campaign offer.
+Same value prop and Coaching plan trial CTA, without the $13 / Jan 31 campaign offer.
 
-Overseas campaign end (SSOT): `2027-01-15T23:59:59-08:00`  
+Overseas campaign end (SSOT): `2027-01-31T23:59:59-08:00`  
 (`MARKETING_CAMPAIGN.endsAtOverseasIso` in `src/utils/marketingCampaign.ts`)
 
 ### Switch markdown after the deadline
