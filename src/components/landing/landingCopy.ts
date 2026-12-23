@@ -1441,6 +1441,10 @@ const applyMarketingCampaign = (
         badge: campaignTexts.pricingBadge,
         highlights: [
           {
+            text: campaignTexts.pricingDeadlineHighlight,
+            jpyAmount: null,
+          },
+          {
             text: campaignTexts.pricingHighlight,
             jpyAmount: audience === 'domestic' ? MARKETING_CAMPAIGN.priceJpy : null,
           },
@@ -1454,7 +1458,7 @@ const applyMarketingCampaign = (
         cta: english ? 'Start campaign offer' : 'キャンペーンで始める',
       },
       trial: {
-        heading: campaignTexts.pricingBadge,
+        heading: campaignTexts.trialHeading,
         body: [campaignTexts.trialNote, ...copy.pricing.trial.body],
       },
     },

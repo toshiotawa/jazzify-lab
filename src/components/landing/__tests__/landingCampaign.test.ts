@@ -11,7 +11,12 @@ describe('landing marketing campaign copy', () => {
     expect(ja.campaign?.title).toContain('コーチングプラン');
     expect(ja.campaign?.title).toContain('¥2,027');
     expect(ja.pricing.coachingBundle.price).toBe('¥2,027');
-    expect(ja.pricing.coachingBundle.badge).toContain('キャンペーン');
+    expect(ja.pricing.coachingBundle.badge).toBe('期間限定キャンペーン');
+    expect(ja.pricing.coachingBundle.highlights[0]?.text).toBe(
+      '期限：2027年1月15日（金）23:59 JST',
+    );
+    expect(ja.pricing.trial.heading).toBe('期間限定キャンペーン（コーチングプラン）');
+    expect(ja.pricing.lead).toContain('期間限定');
     expect(ja.pricing.monthly.price).toBe('¥3,980');
     expect(ja.community.communities).toEqual([]);
     expect(ja.community.body.join(' ')).not.toContain('Jazzify Global');
@@ -26,8 +31,14 @@ describe('landing marketing campaign copy', () => {
     expect(en.campaign?.title).toContain('Coaching plan');
     expect(en.campaign?.title).toContain('$13');
     expect(en.pricing.coachingBundle.price).toBe('$13');
+    expect(en.pricing.coachingBundle.badge).toBe('Limited-time campaign');
+    expect(en.pricing.coachingBundle.highlights[0]?.text).toBe(
+      'Ends Jan 15, 2027 23:59 US Pacific',
+    );
+    expect(en.pricing.trial.heading).toBe('Limited-time campaign (Coaching plan)');
     expect(en.pricing.monthly.price).toBe('$24.99');
-    expect(en.pricing.lead).toContain('Jan 15');
+    expect(en.pricing.lead).toContain('Limited-time');
+    expect(en.pricing.lead).toContain('Jan 15, 2027 23:59 US Pacific');
     expect(en.community.heading.toLowerCase()).toContain('practice');
     expect(en.community.communities).toEqual([]);
     expect(en.community.body.join(' ')).not.toContain('Jazzify Japan');

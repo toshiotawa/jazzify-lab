@@ -67,12 +67,22 @@ describe('marketingCampaign', () => {
     const ja = getMarketingCampaignDisplayCopy('domestic', false);
     expect(ja.bannerTitle).toContain('コーチングプラン');
     expect(ja.bannerTitle).toContain('¥2,027');
+    expect(ja.pricingBadge).toBe('期間限定キャンペーン');
+    expect(ja.pricingDeadlineHighlight).toBe('期限：2027年1月15日（金）23:59 JST');
+    expect(ja.pricingLeadAddon).toContain('期間限定');
+    expect(ja.trialHeading).toBe('期間限定キャンペーン（コーチングプラン）');
     expect(ja.trialNote).toContain('トライアルを利用済み');
+    expect(ja.trialNote).toContain('プレミアム単体は対象外');
 
     const en = getMarketingCampaignDisplayCopy('overseas', true);
     expect(en.bannerTitle).toContain('Coaching plan');
     expect(en.bannerTitle).toContain('$13');
+    expect(en.pricingBadge).toBe('Limited-time campaign');
+    expect(en.pricingDeadlineHighlight).toBe('Ends Jan 15, 2027 23:59 US Pacific');
+    expect(en.pricingLeadAddon).toContain('Limited-time');
+    expect(en.trialHeading).toBe('Limited-time campaign (Coaching plan)');
     expect(en.trialNote.toLowerCase()).toContain('already used a free trial');
+    expect(en.trialNote).toContain('Standalone Premium is not eligible');
   });
 
   it('only allows Coaching plan monthly lookup keys for campaign coupons', () => {

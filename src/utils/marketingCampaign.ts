@@ -70,12 +70,12 @@ export const MARKETING_CAMPAIGN = {
       priority: 10,
       starts_at: '2026-12-23T00:00:00+09:00',
       ends_at: '2027-01-15T23:59:59+09:00',
-      badge_text_ja: 'キャンペーン・コーチングプラン',
-      badge_text_en: 'Campaign · Coaching plan',
+      badge_text_ja: '期間限定キャンペーン',
+      badge_text_en: 'Limited-time campaign',
       copy_ja:
-        '7日間無料のあと、最初の2ヶ月は月額¥2,027。プレミアム＋コーチング（月額）の新規申し込み向け。',
+        '期間限定。7日間無料のあと、最初の2ヶ月は月額¥2,027。コーチングプラン（月額）の新規申し込み向け。プレミアム単体は対象外。',
       copy_en:
-        '7-day free trial, then ¥2,027/mo for your first 2 months. For new Premium + Coaching monthly signups.',
+        'Limited-time. 7-day free trial, then ¥2,027/mo for your first 2 months. For new Coaching plan monthly signups. Standalone Premium is not eligible.',
       discounted_price_label_ja: '¥2,027/月（最初の2ヶ月）',
       discounted_price_label_en: '¥2,027/mo for first 2 months',
       promotion_code_note: 'COACHING2027JP',
@@ -90,12 +90,12 @@ export const MARKETING_CAMPAIGN = {
       priority: 10,
       starts_at: '2026-12-23T00:00:00-08:00',
       ends_at: '2027-01-15T23:59:59-08:00',
-      badge_text_ja: 'キャンペーン・コーチングプラン',
-      badge_text_en: 'Campaign · Coaching plan',
+      badge_text_ja: '期間限定キャンペーン',
+      badge_text_en: 'Limited-time campaign',
       copy_ja:
-        '7日間無料のあと、最初の2ヶ月は月額$13。プレミアム＋コーチング（月額）の新規申し込み向け。',
+        '期間限定。7日間無料のあと、最初の2ヶ月は月額$13。コーチングプラン（月額）の新規申し込み向け。プレミアム単体は対象外。',
       copy_en:
-        '7-day free trial, then $13/mo for your first 2 months. For new Premium + Coaching monthly signups.',
+        'Limited-time. 7-day free trial, then $13/mo for your first 2 months. For new Coaching plan monthly signups. Standalone Premium is not eligible.',
       discounted_price_label_ja: '$13/月（最初の2ヶ月）',
       discounted_price_label_en: '$13/mo for first 2 months',
       promotion_code_note: 'COACHING2027US',
@@ -124,11 +124,11 @@ const formatMarketingCampaignDeadlineLabel = (
   english: boolean,
 ): string => {
   if (audience === 'domestic') {
-    return english ? 'Jan 15, 2027 23:59 JST' : '2027年1月15日 23:59（日本時間）';
+    return english ? 'Jan 15, 2027 (Fri) 23:59 JST' : '2027年1月15日（金）23:59 JST';
   }
   return english
-    ? 'Jan 15, 2027 23:59 (US Pacific Time)'
-    : '2027年1月15日 23:59（米国太平洋時間）';
+    ? 'Jan 15, 2027 23:59 US Pacific'
+    : '2027年1月15日（金）23:59（米国太平洋時間）';
 };
 
 export const formatMarketingCampaignPriceLabel = (
@@ -148,8 +148,10 @@ interface MarketingCampaignDisplayCopy {
   bannerTitle: string;
   bannerBody: string;
   pricingBadge: string;
+  pricingDeadlineHighlight: string;
   pricingHighlight: string;
   pricingLeadAddon: string;
+  trialHeading: string;
   trialNote: string;
 }
 
@@ -162,25 +164,29 @@ export const getMarketingCampaignDisplayCopy = (
 
   if (english) {
     return {
-      bannerEyebrow: 'Limited-time offer',
+      bannerEyebrow: 'Limited-time campaign',
       bannerTitle: `Coaching plan: 7-day free trial, then ${price}/mo for your first 2 months`,
-      bannerBody: `For new Premium + Coaching monthly signups only. Offer ends ${deadline}.`,
-      pricingBadge: 'Campaign · Coaching plan',
+      bannerBody: `For new Coaching plan (Premium + Coaching) monthly signups only. Limited-time offer ends ${deadline}.`,
+      pricingBadge: 'Limited-time campaign',
+      pricingDeadlineHighlight: `Ends ${deadline}`,
       pricingHighlight: `7-day free trial → first 2 months at ${price}/mo`,
-      pricingLeadAddon: `Coaching plan campaign price available through ${deadline}.`,
+      pricingLeadAddon: `Limited-time Coaching plan campaign pricing available through ${deadline}.`,
+      trialHeading: 'Limited-time campaign (Coaching plan)',
       trialNote:
-        `During this campaign, first-time Premium + Coaching (Coaching plan) signups from Free get a ${MARKETING_CAMPAIGN.trialDays}-day free trial, then ${price}/mo for the first ${MARKETING_CAMPAIGN.discountedMonths} months. If you already used a free trial, you can still get the first-${MARKETING_CAMPAIGN.discountedMonths}-month campaign price without a second trial. Standalone Premium is not eligible.`,
+        `During this limited-time campaign, first-time Coaching plan (Premium + Coaching) signups from Free get a ${MARKETING_CAMPAIGN.trialDays}-day free trial, then ${price}/mo for the first ${MARKETING_CAMPAIGN.discountedMonths} months. If you already used a free trial, you can still get the first-${MARKETING_CAMPAIGN.discountedMonths}-month campaign price without a second trial. Standalone Premium is not eligible.`,
     };
   }
 
   return {
     bannerEyebrow: '期間限定キャンペーン',
     bannerTitle: `コーチングプラン：7日間無料のあと、最初の2ヶ月は月額${price}`,
-    bannerBody: `対象はプレミアム＋コーチング（コーチングプラン）月額の新規申し込みのみ。期限は${deadline}まで。`,
-    pricingBadge: 'キャンペーン・コーチングプラン',
+    bannerBody: `対象はコーチングプラン（プレミアム＋コーチング）月額の新規申し込みのみ。期間限定・期限は${deadline}まで。`,
+    pricingBadge: '期間限定キャンペーン',
+    pricingDeadlineHighlight: `期限：${deadline}`,
     pricingHighlight: `7日間無料 → 最初の2ヶ月は月額${price}`,
-    pricingLeadAddon: `コーチングプランのキャンペーン価格は${deadline}まで。`,
+    pricingLeadAddon: `期間限定：コーチングプランのキャンペーン価格は${deadline}まで。`,
+    trialHeading: '期間限定キャンペーン（コーチングプラン）',
     trialNote:
-      `キャンペーン期間中は、Freeからの初回プレミアム＋コーチング（コーチングプラン）申し込みに${MARKETING_CAMPAIGN.trialDays}日間の無料トライアルが付き、その後最初の${MARKETING_CAMPAIGN.discountedMonths}ヶ月は月額${price}です。過去に無料トライアルを利用済みの場合も、2回目のトライアルなしで最初の${MARKETING_CAMPAIGN.discountedMonths}ヶ月のキャンペーン価格は適用されます。プレミアム単体は対象外です。`,
+      `期間限定キャンペーン中は、Freeからの初回コーチングプラン（プレミアム＋コーチング）申し込みに${MARKETING_CAMPAIGN.trialDays}日間の無料トライアルが付き、その後最初の${MARKETING_CAMPAIGN.discountedMonths}ヶ月は月額${price}です。過去に無料トライアルを利用済みの場合も、2回目のトライアルなしで最初の${MARKETING_CAMPAIGN.discountedMonths}ヶ月のキャンペーン価格は適用されます。プレミアム単体は対象外です。`,
   };
 };
