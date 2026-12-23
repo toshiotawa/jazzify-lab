@@ -117,29 +117,6 @@ export const LpModes: React.FC = () => {
         {chordRunVideo ? (
           <div className="max-w-3xl mx-auto" data-animate="from-behind">
             <LpChordRunVideo copy={chordRunVideo} hideHeading />
-            <div className="lp-chord-run-comments">
-              <h4 className="lp-eyebrow text-center mb-4">{chordRunVideo.commentsHeading}</h4>
-              <figure className="lp-chord-run-comment">
-                <img
-                  src="/newLP/chord-run-comment-1.webp"
-                  alt={chordRunVideo.comment1Alt}
-                  width={1024}
-                  height={83}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </figure>
-              <figure className="lp-chord-run-comment">
-                <img
-                  src="/newLP/chord-run-comment-2.webp"
-                  alt={chordRunVideo.comment2Alt}
-                  width={1024}
-                  height={247}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </figure>
-            </div>
           </div>
         ) : null}
 

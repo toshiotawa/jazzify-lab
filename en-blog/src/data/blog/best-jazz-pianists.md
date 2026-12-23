@@ -19,7 +19,7 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>This is a listening path, not a ranking. The original article’s 20 selections are preserved, while dates, backgrounds, and descriptions have been corrected and clarified. Each entry gives you a gateway recording, one feature to listen for, and one idea that can become a practical Jazzify session.</p>
 
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=best-jazz-pianists_top" aria-label="Try Jazzify free — practice what you learned" data-blog-cta="top" data-article-slug="best-jazz-pianists" data-article-category="artists-listening" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Practice the jazz theory you just learned with Jazzify" width="1847" height="851" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=best-jazz-pianists_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="best-jazz-pianists" data-article-category="artists-listening" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1280" height="720" loading="lazy" decoding="async"></a></p>
 <nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#20-essential-jazz-pianists-at-a-glance">20 Essential Jazz Pianists at a Glance</a></li><li><a href="#virtuosity-bebop-and-a-new-piano-language">Virtuosity, Bebop, and a New Piano Language</a></li><li><a href="#postwar-swing-space-and-trio-conversation">Postwar Swing, Space, and Trio Conversation</a></li><li><a href="#orchestral-thinking-swing-economy-and-rhythmic-design">Orchestral Thinking, Swing Economy, and Rhythmic Design</a></li><li><a href="#how-to-choose-which-jazz-pianist-to-study">How to Choose Which Jazz Pianist to Study</a></li><li><a href="#turn-listening-into-a-jazzify-practice-session">Turn Listening into a Jazzify Practice Session</a></li></ol></nav>
 
 <h2 id="20-essential-jazz-pianists-at-a-glance">20 Essential Jazz Pianists at a Glance</h2>
@@ -155,21 +155,4 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>Jazzify can turn these listening observations into focused work on chords, improvisation, and rhythm. Study one pianist closely for several sessions, then compare a contrasting player. That cycle builds a personal vocabulary while keeping the connection between jazz history and actual playing clear.</p>
 
-<section class="code-run-demo-section" aria-labelledby="code-run-demo-heading">
-  <h2 id="code-run-demo-heading" class="code-run-demo-section__title"><span>Play the Jazzify demo right now</span></h2>
-  <p class="code-run-demo-section__lead">Connect a MIDI keyboard and play this interactive demo in your browser.</p>
-  <p class="code-run-demo-section__note">On iPhone and iPad, browsers cannot use a MIDI keyboard. Please use the <a href="https://apps.apple.com/app/apple-store/id6761457001?pt=128644431&ct=en_blog_code_run_demo&mt=8" rel="noopener noreferrer" target="_blank">Jazzify app</a> instead.</p>
-  <figure class="code-run-demo-embed">
-    <iframe
-      src="https://en.jazzify.jp/embed/code-run?id=demo_2&from=en_blog"
-      title="Jazzify Chord Run demo — single notes C through G"
-      allow="midi; autoplay; fullscreen"
-      allowfullscreen
-      loading="lazy"
-      style="width:100%;height:min(78vh,760px);min-height:520px;border:0;border-radius:12px;background:#000"
-    ></iframe>
-    <figcaption>Play C–G notes to jump. MIDI keyboard or on-screen piano both work.</figcaption>
-  </figure>
-</section>
-
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=best-jazz-pianists_bottom" aria-label="Try Jazzify free — continue learning by playing" data-blog-cta="bottom" data-article-slug="best-jazz-pianists" data-article-category="artists-listening" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Learn jazz by playing chords, improvisation, and rhythm with Jazzify" width="1672" height="941" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=best-jazz-pianists_bottom" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="bottom" data-article-slug="best-jazz-pianists" data-article-category="artists-listening" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1280" height="720" loading="lazy" decoding="async"></a></p>

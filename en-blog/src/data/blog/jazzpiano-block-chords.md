@@ -17,7 +17,7 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>Block chords turn a single-note melody into a full, rhythmic piano texture. In the classic locked-hands approach, the melody stays on top, the inner voices move with it, and the melody is often doubled an octave below. This lesson develops that sound with chord inversions, passing diminished chords, bebop scales, and Drop 2 voicings.</p>
 
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazzpiano-block-chords_top" aria-label="Try Jazzify free — practice what you learned" data-blog-cta="top" data-article-slug="jazzpiano-block-chords" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Practice the jazz theory you just learned with Jazzify" width="1847" height="851" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazzpiano-block-chords_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="jazzpiano-block-chords" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1280" height="720" loading="lazy" decoding="async"></a></p>
 <nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#what-are-jazz-piano-block-chords">What Are Jazz Piano Block Chords?</a></li><li><a href="#how-to-harmonize-a-melody">How to Harmonize a Melody</a></li><li><a href="#a-common-melody-pattern">A Common Melody Pattern</a></li><li><a href="#applying-block-chords-to-there-will-never-be-another-you">Applying Block Chords to “There Will Never Be Another You”</a></li><li><a href="#minor-seventh-block-chords">Minor Seventh Block Chords</a></li><li><a href="#refining-the-voicing-with-drop-2">Refining the Voicing with Drop 2</a></li><li><a href="#song-examples">Song Examples</a></li><li><a href="#minor-6-and-passing-diminished-chords">Minor 6 and Passing Diminished Chords</a></li><li><a href="#minor-7-flat-5-from-minor-6">Minor 7 Flat 5 from Minor 6</a></li><li><a href="#melodic-minor-modes-and-altered-dominants">Melodic Minor Modes and Altered Dominants</a></li><li><a href="#practice-checklist">Practice Checklist</a></li></ol></nav>
 
 <h2 id="what-are-jazz-piano-block-chords">What Are Jazz Piano Block Chords?</h2>
@@ -179,21 +179,4 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <blockquote><strong>Practice tip:</strong> Play the melody alone, then the inner voices alone, and finally the complete block-chord texture. This makes balance and voice-leading problems much easier to hear.</blockquote>
 
-<section class="code-run-demo-section" aria-labelledby="code-run-demo-heading">
-  <h2 id="code-run-demo-heading" class="code-run-demo-section__title"><span>Play the Jazzify demo right now</span></h2>
-  <p class="code-run-demo-section__lead">Connect a MIDI keyboard and play this interactive demo in your browser.</p>
-  <p class="code-run-demo-section__note">On iPhone and iPad, browsers cannot use a MIDI keyboard. Please use the <a href="https://apps.apple.com/app/apple-store/id6761457001?pt=128644431&ct=en_blog_code_run_demo&mt=8" rel="noopener noreferrer" target="_blank">Jazzify app</a> instead.</p>
-  <figure class="code-run-demo-embed">
-    <iframe
-      src="https://en.jazzify.jp/embed/code-run?id=demo_4&from=en_blog"
-      title="Jazzify Chord Run demo — ii–V–I voicings"
-      allow="midi; autoplay; fullscreen"
-      allowfullscreen
-      loading="lazy"
-      style="width:100%;height:min(78vh,760px);min-height:520px;border:0;border-radius:12px;background:#000"
-    ></iframe>
-    <figcaption>Play Dm7(9)–G7(9.13)–CM7(9) to jump. MIDI keyboard or on-screen piano both work.</figcaption>
-  </figure>
-</section>
-
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazzpiano-block-chords_bottom" aria-label="Try Jazzify free — continue learning by playing" data-blog-cta="bottom" data-article-slug="jazzpiano-block-chords" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Learn jazz by playing chords, improvisation, and rhythm with Jazzify" width="1672" height="941" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazzpiano-block-chords_bottom" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="bottom" data-article-slug="jazzpiano-block-chords" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1280" height="720" loading="lazy" decoding="async"></a></p>

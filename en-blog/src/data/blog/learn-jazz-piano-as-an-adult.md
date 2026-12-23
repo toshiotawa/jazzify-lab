@@ -19,7 +19,7 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>This guide offers a realistic starting path: one clear goal, a small harmonic vocabulary, a daily routine you can sustain, and a way to measure progress without comparing yourself to conservatory students.</p>
 
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=learn-jazz-piano-as-an-adult_top" aria-label="Try Jazzify free — practice what you learned" data-blog-cta="top" data-article-slug="learn-jazz-piano-as-an-adult" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Practice the jazz theory you just learned with Jazzify" width="1847" height="851" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=learn-jazz-piano-as-an-adult_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="learn-jazz-piano-as-an-adult" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1280" height="720" loading="lazy" decoding="async"></a></p>
 <nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#why-adults-have-real-advantages">Why Adults Have Real Advantages</a></li><li><a href="#define-a-first-goal-that-fits-your-life">Define a First Goal That Fits Your Life</a></li><li><a href="#what-to-learn-first-chords-before-flash">What to Learn First: Chords Before Flash</a></li><li><a href="#ear-training-is-not-optional-for-adults">Ear Training Is Not Optional for Adults</a></li><li><a href="#build-a-sustainable-daily-routine">Build a Sustainable Daily Routine</a></li><li><a href="#choose-tools-that-match-how-you-learn">Choose Tools That Match How You Learn</a></li><li><a href="#manage-expectations-and-avoid-common-traps">Manage Expectations and Avoid Common Traps</a></li><li><a href="#accountability-and-community">Accountability and Community</a></li><li><a href="#when-to-add-improvisation-and-repertoire">When to Add Improvisation and Repertoire</a></li><li><a href="#physical-setup-and-injury-prevention">Physical Setup and Injury Prevention</a></li><li><a href="#how-long-until-it-sounds-like-jazz">How Long Until It “Sounds Like Jazz”?</a></li><li><a href="#summary">Summary</a></li></ol></nav>
 
 <h2 id="why-adults-have-real-advantages">Why Adults Have Real Advantages</h2>
@@ -118,21 +118,4 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
   <li>Add improvisation on chord tones once basic comping is stable.</li>
 </ul>
 
-<section class="code-run-demo-section" aria-labelledby="code-run-demo-heading">
-  <h2 id="code-run-demo-heading" class="code-run-demo-section__title"><span>Play the Jazzify demo right now</span></h2>
-  <p class="code-run-demo-section__lead">Connect a MIDI keyboard and play this interactive demo in your browser.</p>
-  <p class="code-run-demo-section__note">On iPhone and iPad, browsers cannot use a MIDI keyboard. Please use the <a href="https://apps.apple.com/app/apple-store/id6761457001?pt=128644431&ct=en_blog_code_run_demo&mt=8" rel="noopener noreferrer" target="_blank">Jazzify app</a> instead.</p>
-  <figure class="code-run-demo-embed">
-    <iframe
-      src="https://en.jazzify.jp/embed/code-run?id=demo_2&from=en_blog"
-      title="Jazzify Chord Run demo — single notes C through G"
-      allow="midi; autoplay; fullscreen"
-      allowfullscreen
-      loading="lazy"
-      style="width:100%;height:min(78vh,760px);min-height:520px;border:0;border-radius:12px;background:#000"
-    ></iframe>
-    <figcaption>Play C–G notes to jump. MIDI keyboard or on-screen piano both work.</figcaption>
-  </figure>
-</section>
-
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=learn-jazz-piano-as-an-adult_bottom" aria-label="Try Jazzify free — continue learning by playing" data-blog-cta="bottom" data-article-slug="learn-jazz-piano-as-an-adult" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Learn jazz by playing chords, improvisation, and rhythm with Jazzify" width="1672" height="941" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=learn-jazz-piano-as-an-adult_bottom" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="bottom" data-article-slug="learn-jazz-piano-as-an-adult" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1280" height="720" loading="lazy" decoding="async"></a></p>

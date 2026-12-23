@@ -18,6 +18,7 @@ import {
   resolveCampaignTargetPlan,
   resolveCheckoutRegionDecision,
   resolveStripePriceByLookupKey,
+  shouldApplyCoachingPlanCampaignCoupon,
   stripeCoachingPlanLookupKeyForCurrency,
   stripeLookupKeyForPlan,
   stripePlanCodeForLookupKey,
@@ -27,6 +28,7 @@ import {
   type StripeProductKind,
 } from './lib/stripeBilling';
 import { fetchMigrationMappingForUser } from './lib/billingMigration';
+import { isMarketingCampaignActive } from '../../src/utils/marketingCampaign';
 
 type CheckoutRequestBody = {
   product?: unknown;
@@ -356,14 +358,23 @@ export const handler: Handler = async (event, _context) => {
       subscriptionRow?.trial_used === true ||
       profile.lemon_trial_used === true ||
       profile.stripe_trial_start != null;
+    // 7-day trial: Coaching plan only (not standalone Premium). Campaign discount for
+    // first 2 months comes from billing_campaigns (target_plans: bundle_monthly).
     const willApplyTrial = isCoachingPlanCheckout && !trialAlreadyUsed;
 
     const campaignTargetPlan = resolveCampaignTargetPlan(productKind, planTarget);
-    const activeCampaign = await findActiveBillingCampaign(supabase, {
-      targetPlan: campaignTargetPlan,
-      currency: checkoutBillingCurrency,
-      willApplyTrial,
-    });
+    // Only Coaching plan monthly lookup keys may receive the Jan 2027 campaign coupon.
+    // The Stripe coupon is product-level; applying it to retired add-on prices would zero them.
+    const activeCampaign = shouldApplyCoachingPlanCampaignCoupon({
+      productKind,
+      lookupKey,
+    })
+      ? await findActiveBillingCampaign(supabase, {
+          targetPlan: campaignTargetPlan,
+          currency: checkoutBillingCurrency,
+          willApplyTrial,
+        })
+      : null;
 
     let appliedCouponId: string | null = null;
     let appliedCampaignId: string | null = null;
@@ -454,6 +465,12 @@ export const handler: Handler = async (event, _context) => {
 
     const intentMetadata: Record<string, unknown> = {
       trial_applied: willApplyTrial,
+      // LP/marketing window for Coaching plan only (bundle_monthly). Coupon IDs live in billing_campaigns.
+      coaching_plan_marketing_window:
+        isCoachingPlanCheckout &&
+        isMarketingCampaignActive(
+          checkoutBillingCurrency === 'JPY' ? 'domestic' : 'overseas',
+        ),
     };
     if (appliedCampaignId) {
       intentMetadata.campaign_id = appliedCampaignId;
@@ -514,6 +531,7 @@ export const handler: Handler = async (event, _context) => {
       campaignId: appliedCampaignId,
       siteUrl,
       trialAlreadyUsed,
+      applyTrial: willApplyTrial,
       sessionKind: checkoutKind,
     });
 

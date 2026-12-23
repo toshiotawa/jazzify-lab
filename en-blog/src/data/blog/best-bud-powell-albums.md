@@ -19,7 +19,7 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>This guide preserves the original article’s five choices while correcting their recording and release history. It also focuses on practical elements of Bud Powell’s piano style: fast but shaped right-hand lines, economical left-hand shells, clear bebop phrasing, and the ability to make a horn-derived language pianistic.</p>
 
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=best-bud-powell-albums_top" aria-label="Try Jazzify free — practice what you learned" data-blog-cta="top" data-article-slug="best-bud-powell-albums" data-article-category="artists-listening" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Practice the jazz theory you just learned with Jazzify" width="1847" height="851" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=best-bud-powell-albums_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="best-bud-powell-albums" data-article-category="artists-listening" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1280" height="720" loading="lazy" decoding="async"></a></p>
 <nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#five-essential-bud-powell-albums-at-a-glance">Five Essential Bud Powell Albums at a Glance</a></li><li><a href="#1-the-amazing-bud-powell">1. The Amazing Bud Powell</a></li><li><a href="#2-jazz-giant">2. Jazz Giant</a></li><li><a href="#3-the-genius-of-bud-powell">3. The Genius of Bud Powell</a></li><li><a href="#4-the-scene-changes">4. The Scene Changes</a></li><li><a href="#5-bud-plays-bird">5. Bud Plays Bird</a></li><li><a href="#four-foundations-of-bud-powell-s-piano-style">Four Foundations of Bud Powell’s Piano Style</a></li><li><a href="#where-to-start">Where to Start</a></li></ol></nav>
 
 <h2 id="five-essential-bud-powell-albums-at-a-glance">Five Essential Bud Powell Albums at a Glance</h2>
@@ -123,21 +123,4 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>These five essential Bud Powell albums also teach a discographical lesson. In the 78 era, the music came before the album sequence. Knowing which sessions, formats, and later compilations created each title makes the listening clearer rather than less enjoyable.</p>
 
-<section class="code-run-demo-section" aria-labelledby="code-run-demo-heading">
-  <h2 id="code-run-demo-heading" class="code-run-demo-section__title"><span>Play the Jazzify demo right now</span></h2>
-  <p class="code-run-demo-section__lead">Connect a MIDI keyboard and play this interactive demo in your browser.</p>
-  <p class="code-run-demo-section__note">On iPhone and iPad, browsers cannot use a MIDI keyboard. Please use the <a href="https://apps.apple.com/app/apple-store/id6761457001?pt=128644431&ct=en_blog_code_run_demo&mt=8" rel="noopener noreferrer" target="_blank">Jazzify app</a> instead.</p>
-  <figure class="code-run-demo-embed">
-    <iframe
-      src="https://en.jazzify.jp/embed/code-run?id=demo_2&from=en_blog"
-      title="Jazzify Chord Run demo — single notes C through G"
-      allow="midi; autoplay; fullscreen"
-      allowfullscreen
-      loading="lazy"
-      style="width:100%;height:min(78vh,760px);min-height:520px;border:0;border-radius:12px;background:#000"
-    ></iframe>
-    <figcaption>Play C–G notes to jump. MIDI keyboard or on-screen piano both work.</figcaption>
-  </figure>
-</section>
-
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=best-bud-powell-albums_bottom" aria-label="Try Jazzify free — continue learning by playing" data-blog-cta="bottom" data-article-slug="best-bud-powell-albums" data-article-category="artists-listening" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Learn jazz by playing chords, improvisation, and rhythm with Jazzify" width="1672" height="941" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=best-bud-powell-albums_bottom" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="bottom" data-article-slug="best-bud-powell-albums" data-article-category="artists-listening" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1280" height="720" loading="lazy" decoding="async"></a></p>

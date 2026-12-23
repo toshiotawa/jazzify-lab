@@ -19,7 +19,7 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>This guide builds quartal voicings from the ground up, applies them on Dm7 and dominant chords, and connects to repertoire like So What.</p>
 
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-quartal-voicings_top" aria-label="Try Jazzify free — practice what you learned" data-blog-cta="top" data-article-slug="jazz-piano-quartal-voicings" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Practice the jazz theory you just learned with Jazzify" width="1847" height="851" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-quartal-voicings_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="jazz-piano-quartal-voicings" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1280" height="720" loading="lazy" decoding="async"></a></p>
 <nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#thirds-vs-fourths-why-quartal-harmony">Thirds vs. Fourths: Why Quartal Harmony?</a></li><li><a href="#building-a-basic-quartal-stack">Building a Basic Quartal Stack</a></li><li><a href="#quartal-voicings-on-dm7-d-dorian">Quartal Voicings on Dm7 / D Dorian</a></li><li><a href="#quartal-voicings-on-dominant-chords">Quartal Voicings on Dominant Chords</a></li><li><a href="#mccoy-tyner-style-parallel-quartal-motion">McCoy Tyner Style: Parallel Quartal Motion</a></li><li><a href="#bill-evans-style-quartal-upper-structures">Bill Evans Style: Quartal Upper Structures</a></li><li><a href="#combining-with-tensions">Combining with Tensions</a></li><li><a href="#voice-leading-between-quartal-voicings">Voice Leading Between Quartal Voicings</a></li><li><a href="#quartal-vs-rootless-tertian-voicings">Quartal vs. Rootless Tertian Voicings</a></li><li><a href="#left-hand-considerations">Left-Hand Considerations</a></li><li><a href="#practice-exercises">Practice Exercises</a></li><li><a href="#voicing-density-and-register-on-solo-piano">Voicing Density and Register on Solo Piano</a></li><li><a href="#quartal-inversions-on-the-cycle">Quartal Inversions on the Cycle</a></li><li><a href="#hand-stretch-and-voicing-range">Hand Stretch and Voicing Range</a></li><li><a href="#summary">Summary</a></li></ol></nav>
 
 <h2 id="thirds-vs-fourths-why-quartal-harmony">Thirds vs. Fourths: Why Quartal Harmony?</h2>
@@ -158,21 +158,4 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
   <li>Keep low register sparse; comp above C4 when a bassist plays roots.</li>
 </ul>
 
-<section class="code-run-demo-section" aria-labelledby="code-run-demo-heading">
-  <h2 id="code-run-demo-heading" class="code-run-demo-section__title"><span>Play the Jazzify demo right now</span></h2>
-  <p class="code-run-demo-section__lead">Connect a MIDI keyboard and play this interactive demo in your browser.</p>
-  <p class="code-run-demo-section__note">On iPhone and iPad, browsers cannot use a MIDI keyboard. Please use the <a href="https://apps.apple.com/app/apple-store/id6761457001?pt=128644431&ct=en_blog_code_run_demo&mt=8" rel="noopener noreferrer" target="_blank">Jazzify app</a> instead.</p>
-  <figure class="code-run-demo-embed">
-    <iframe
-      src="https://en.jazzify.jp/embed/code-run?id=demo_4&from=en_blog"
-      title="Jazzify Chord Run demo — ii–V–I voicings"
-      allow="midi; autoplay; fullscreen"
-      allowfullscreen
-      loading="lazy"
-      style="width:100%;height:min(78vh,760px);min-height:520px;border:0;border-radius:12px;background:#000"
-    ></iframe>
-    <figcaption>Play Dm7(9)–G7(9.13)–CM7(9) to jump. MIDI keyboard or on-screen piano both work.</figcaption>
-  </figure>
-</section>
-
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-quartal-voicings_bottom" aria-label="Try Jazzify free — continue learning by playing" data-blog-cta="bottom" data-article-slug="jazz-piano-quartal-voicings" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Learn jazz by playing chords, improvisation, and rhythm with Jazzify" width="1672" height="941" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-quartal-voicings_bottom" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-quartal-voicings" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1280" height="720" loading="lazy" decoding="async"></a></p>

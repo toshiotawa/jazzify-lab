@@ -19,7 +19,7 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>This guide covers major, dominant, and minor bebop scales, piano fingering, and line-building on ii–V–I progressions.</p>
 
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-bebop-scales_top" aria-label="Try Jazzify free — practice what you learned" data-blog-cta="top" data-article-slug="jazz-piano-bebop-scales" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Practice the jazz theory you just learned with Jazzify" width="1847" height="851" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-bebop-scales_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="jazz-piano-bebop-scales" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1280" height="720" loading="lazy" decoding="async"></a></p>
 <nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#the-core-idea-chord-tones-on-downbeats">The Core Idea: Chord Tones on Downbeats</a></li><li><a href="#dominant-bebop-scale-mixolydian-natural-7">Dominant Bebop Scale (Mixolydian + natural 7)</a></li><li><a href="#major-bebop-scale-ionian-b6">Major Bebop Scale (Ionian + b6)</a></li><li><a href="#minor-bebop-scale-dorian-major-7">Minor Bebop Scale (Dorian + major 7)</a></li><li><a href="#applying-scales-on-ii-v-i-in-c">Applying Scales on ii–V–I in C</a></li><li><a href="#enclosure-and-approach-notes">Enclosure and Approach Notes</a></li><li><a href="#right-hand-line-construction">Right-Hand Line Construction</a></li><li><a href="#left-hand-comping-while-soloing">Left Hand Comping While Soloing</a></li><li><a href="#bebop-vs-pentatonic">Bebop vs. Pentatonic</a></li><li><a href="#common-errors">Common Errors</a></li><li><a href="#transposition-drill">Transposition Drill</a></li><li><a href="#connecting-to-diminished-and-altered-sounds">Connecting to Diminished and Altered Sounds</a></li><li><a href="#practice-routine">Practice Routine</a></li><li><a href="#hearing-bebop-scale-in-transcription">Hearing Bebop Scale in Transcription</a></li><li><a href="#descending-bebop-lines">Descending Bebop Lines</a></li><li><a href="#metronome-placement-for-scale-practice">Metronome Placement for Scale Practice</a></li><li><a href="#summary">Summary</a></li></ol></nav>
 
 <h2 id="the-core-idea-chord-tones-on-downbeats">The Core Idea: Chord Tones on Downbeats</h2>
@@ -154,21 +154,4 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
   <li>Transpose through all keys on a metronome.</li>
 </ul>
 
-<section class="code-run-demo-section" aria-labelledby="code-run-demo-heading">
-  <h2 id="code-run-demo-heading" class="code-run-demo-section__title"><span>Play the Jazzify demo right now</span></h2>
-  <p class="code-run-demo-section__lead">Connect a MIDI keyboard and play this interactive demo in your browser.</p>
-  <p class="code-run-demo-section__note">On iPhone and iPad, browsers cannot use a MIDI keyboard. Please use the <a href="https://apps.apple.com/app/apple-store/id6761457001?pt=128644431&ct=en_blog_code_run_demo&mt=8" rel="noopener noreferrer" target="_blank">Jazzify app</a> instead.</p>
-  <figure class="code-run-demo-embed">
-    <iframe
-      src="https://en.jazzify.jp/embed/code-run?id=demo_4&from=en_blog"
-      title="Jazzify Chord Run demo — ii–V–I voicings"
-      allow="midi; autoplay; fullscreen"
-      allowfullscreen
-      loading="lazy"
-      style="width:100%;height:min(78vh,760px);min-height:520px;border:0;border-radius:12px;background:#000"
-    ></iframe>
-    <figcaption>Play Dm7(9)–G7(9.13)–CM7(9) to jump. MIDI keyboard or on-screen piano both work.</figcaption>
-  </figure>
-</section>
-
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-bebop-scales_bottom" aria-label="Try Jazzify free — continue learning by playing" data-blog-cta="bottom" data-article-slug="jazz-piano-bebop-scales" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Learn jazz by playing chords, improvisation, and rhythm with Jazzify" width="1672" height="941" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-bebop-scales_bottom" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-bebop-scales" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1280" height="720" loading="lazy" decoding="async"></a></p>

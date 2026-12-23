@@ -19,7 +19,7 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>Its range is remarkable: a calypso-based opener, a ballad, two Rollins originals, and a song from the theater. Yet the album sounds unified because Rollins approaches every piece as rhythmic material. Short motifs, displaced accents, rests, and variations turn familiar forms into unfolding conversations.</p>
 
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=album_guides&amp;utm_content=album-saxophone-colossus_top" aria-label="Try Jazzify free — practice what you learned" data-blog-cta="top" data-article-slug="album-saxophone-colossus" data-article-category="album-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Practice the jazz theory you just learned with Jazzify" width="1847" height="851" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=album_guides&amp;utm_content=album-saxophone-colossus_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="album-saxophone-colossus" data-article-category="album-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1280" height="720" loading="lazy" decoding="async"></a></p>
 <nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#saxophone-colossus-album-facts">Saxophone Colossus Album Facts</a></li><li><a href="#saxophone-colossus-personnel">Saxophone Colossus Personnel</a></li><li><a href="#original-saxophone-colossus-track-list">Original Saxophone Colossus Track List</a></li><li><a href="#st-thomas-credit-traditional-origin-and-calypso-feel">“St. Thomas”: Credit, Traditional Origin, and Calypso Feel</a></li><li><a href="#you-don-t-know-what-love-is-ballad-control">“You Don’t Know What Love Is”: Ballad Control</a></li><li><a href="#strode-rode-momentum-through-placement">“Strode Rode”: Momentum Through Placement</a></li><li><a href="#moritat-making-a-familiar-song-personal">“Moritat”: Making a Familiar Song Personal</a></li><li><a href="#blue-7-motif-development-over-the-blues">“Blue 7”: Motif Development Over the Blues</a></li><li><a href="#four-ideas-jazz-students-can-practice">Four Ideas Jazz Students Can Practice</a></li><li><a href="#why-saxophone-colossus-still-works-as-a-study-album">Why Saxophone Colossus Still Works as a Study Album</a></li></ol></nav>
 
 <h2 id="saxophone-colossus-album-facts">Saxophone Colossus Album Facts</h2>
@@ -128,21 +128,4 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>The rhythm section turns those lessons into ensemble music. Flanagan leaves harmonic space, Watkins clarifies direction, and Roach responds without overexplaining. Rollins can therefore use repetition, displacement, and silence as structural tools. That is why the album remains useful not only as a classic tenor recording, but also as a practical guide to building an improvisation.</p>
 
-<section class="code-run-demo-section" aria-labelledby="code-run-demo-heading">
-  <h2 id="code-run-demo-heading" class="code-run-demo-section__title"><span>Play the Jazzify demo right now</span></h2>
-  <p class="code-run-demo-section__lead">Connect a MIDI keyboard and play this interactive demo in your browser.</p>
-  <p class="code-run-demo-section__note">On iPhone and iPad, browsers cannot use a MIDI keyboard. Please use the <a href="https://apps.apple.com/app/apple-store/id6761457001?pt=128644431&ct=en_blog_code_run_demo&mt=8" rel="noopener noreferrer" target="_blank">Jazzify app</a> instead.</p>
-  <figure class="code-run-demo-embed">
-    <iframe
-      src="https://en.jazzify.jp/embed/code-run?id=demo_2&from=en_blog"
-      title="Jazzify Chord Run demo — single notes C through G"
-      allow="midi; autoplay; fullscreen"
-      allowfullscreen
-      loading="lazy"
-      style="width:100%;height:min(78vh,760px);min-height:520px;border:0;border-radius:12px;background:#000"
-    ></iframe>
-    <figcaption>Play C–G notes to jump. MIDI keyboard or on-screen piano both work.</figcaption>
-  </figure>
-</section>
-
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=album_guides&amp;utm_content=album-saxophone-colossus_bottom" aria-label="Try Jazzify free — continue learning by playing" data-blog-cta="bottom" data-article-slug="album-saxophone-colossus" data-article-category="album-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Learn jazz by playing chords, improvisation, and rhythm with Jazzify" width="1672" height="941" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=album_guides&amp;utm_content=album-saxophone-colossus_bottom" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="bottom" data-article-slug="album-saxophone-colossus" data-article-category="album-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1280" height="720" loading="lazy" decoding="async"></a></p>

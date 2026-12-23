@@ -19,7 +19,7 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>For each tune you will find the usual key, form type, a chord outline without melody notation, and what skill it trains. Learn three deeply before collecting ten superficially.</p>
 
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-standards-for-beginners_top" aria-label="Try Jazzify free — practice what you learned" data-blog-cta="top" data-article-slug="jazz-piano-standards-for-beginners" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Practice the jazz theory you just learned with Jazzify" width="1847" height="851" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-standards-for-beginners_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="jazz-piano-standards-for-beginners" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1280" height="720" loading="lazy" decoding="async"></a></p>
 <nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#how-to-use-this-list">How to Use This List</a></li><li><a href="#1-autumn-leaves">1. Autumn Leaves</a></li><li><a href="#2-blue-bossa">2. Blue Bossa</a></li><li><a href="#3-song-for-my-father">3. Song for My Father</a></li><li><a href="#4-watermelon-man">4. Watermelon Man</a></li><li><a href="#5-cantaloupe-island">5. Cantaloupe Island</a></li><li><a href="#6-fly-me-to-the-moon">6. Fly Me to the Moon</a></li><li><a href="#7-all-of-me">7. All of Me</a></li><li><a href="#8-tenor-madness">8. Tenor Madness</a></li><li><a href="#9-so-what">9. So What</a></li><li><a href="#10-take-the-a-train">10. Take the A Train</a></li><li><a href="#suggested-learning-order">Suggested Learning Order</a></li><li><a href="#practice-each-tune-in-four-layers">Practice Each Tune in Four Layers</a></li><li><a href="#tempo-and-key-choices-on-the-bandstand">Tempo and Key Choices on the Bandstand</a></li><li><a href="#building-a-personal-repertoire-book">Building a Personal Repertoire Book</a></li><li><a href="#standards-that-teach-secondary-dominants-early">Standards That Teach Secondary Dominants Early</a></li><li><a href="#modal-versus-functional-tunes-in-one-set">Modal Versus Functional Tunes in One Set</a></li><li><a href="#lead-sheet-sources-and-legal-copies">Lead Sheet Sources and Legal Copies</a></li><li><a href="#when-to-retire-a-tune-from-active-practice">When to Retire a Tune From Active Practice</a></li><li><a href="#summary">Summary</a></li></ol></nav>
 
 <h2 id="how-to-use-this-list">How to Use This List</h2>
@@ -147,21 +147,4 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
   <li>Listen to multiple recordings per tune before fixing your interpretation.</li>
 </ul>
 
-<section class="code-run-demo-section" aria-labelledby="code-run-demo-heading">
-  <h2 id="code-run-demo-heading" class="code-run-demo-section__title"><span>Play the Jazzify demo right now</span></h2>
-  <p class="code-run-demo-section__lead">Connect a MIDI keyboard and play this interactive demo in your browser.</p>
-  <p class="code-run-demo-section__note">On iPhone and iPad, browsers cannot use a MIDI keyboard. Please use the <a href="https://apps.apple.com/app/apple-store/id6761457001?pt=128644431&ct=en_blog_code_run_demo&mt=8" rel="noopener noreferrer" target="_blank">Jazzify app</a> instead.</p>
-  <figure class="code-run-demo-embed">
-    <iframe
-      src="https://en.jazzify.jp/embed/code-run?id=demo_2&from=en_blog"
-      title="Jazzify Chord Run demo — single notes C through G"
-      allow="midi; autoplay; fullscreen"
-      allowfullscreen
-      loading="lazy"
-      style="width:100%;height:min(78vh,760px);min-height:520px;border:0;border-radius:12px;background:#000"
-    ></iframe>
-    <figcaption>Play C–G notes to jump. MIDI keyboard or on-screen piano both work.</figcaption>
-  </figure>
-</section>
-
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-standards-for-beginners_bottom" aria-label="Try Jazzify free — continue learning by playing" data-blog-cta="bottom" data-article-slug="jazz-piano-standards-for-beginners" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Learn jazz by playing chords, improvisation, and rhythm with Jazzify" width="1672" height="941" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-standards-for-beginners_bottom" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-standards-for-beginners" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1280" height="720" loading="lazy" decoding="async"></a></p>

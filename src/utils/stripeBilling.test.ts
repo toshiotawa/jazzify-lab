@@ -27,6 +27,7 @@ import {
   resolvePendingPlanFromScheduleObject,
   resolvePreservedScheduleDiscounts,
   selectBestBillingCampaignRow,
+  shouldApplyCoachingPlanCampaignCoupon,
   evaluateCompletedCheckoutRegion,
   premiumCheckoutKindFromLookupKey,
   profileIndicatesGlobalCheckout,
@@ -708,6 +709,33 @@ describe('stripe billing helpers', () => {
     ).toBeDefined();
   });
 
+  it('only applies Coaching plan campaign coupons to coaching_plan monthly lookup keys', () => {
+    expect(
+      shouldApplyCoachingPlanCampaignCoupon({
+        productKind: 'coaching_plan',
+        lookupKey: 'jazzify_coaching_plan_monthly_jpy',
+      }),
+    ).toBe(true);
+    expect(
+      shouldApplyCoachingPlanCampaignCoupon({
+        productKind: 'bundle',
+        lookupKey: 'jazzify_coaching_plan_monthly_usd',
+      }),
+    ).toBe(true);
+    expect(
+      shouldApplyCoachingPlanCampaignCoupon({
+        productKind: 'premium',
+        lookupKey: 'jazzify_premium_monthly_jpy',
+      }),
+    ).toBe(false);
+    expect(
+      shouldApplyCoachingPlanCampaignCoupon({
+        productKind: 'coaching',
+        lookupKey: 'jazzify_coaching_monthly_jpy',
+      }),
+    ).toBe(false);
+  });
+
   it('applies 7-day trial only to first-time bundles and switches discounts vs allow_promotion_codes exclusively', () => {
     const standalonePremium = buildStripeCheckoutSessionCreateParams({
       customerId: 'cus_1',
@@ -723,6 +751,23 @@ describe('stripe billing helpers', () => {
     expect(standalonePremium.subscription_data?.trial_period_days).toBeUndefined();
     expect(standalonePremium.allow_promotion_codes).toBe(true);
     expect(standalonePremium.discounts).toBeUndefined();
+
+    const coachingPlanCampaign = buildStripeCheckoutSessionCreateParams({
+      customerId: 'cus_1',
+      userId: 'user-1',
+      checkoutIntentId: 'intent-1b',
+      productKind: 'coaching_plan',
+      lookupKey: 'jazzify_coaching_plan_monthly_jpy',
+      priceId: 'price_coach_plan_jpy',
+      appliedCouponId: 'JAN2027COACH',
+      campaignId: 'camp-jan2027',
+      siteUrl: 'https://example.com',
+      trialAlreadyUsed: false,
+      sessionKind: 'japan_jpy',
+    });
+    expect(coachingPlanCampaign.subscription_data?.trial_period_days).toBe(7);
+    expect(coachingPlanCampaign.discounts).toEqual([{ coupon: 'JAN2027COACH' }]);
+    expect(coachingPlanCampaign.allow_promotion_codes).toBeUndefined();
 
     const firstBundleWithCampaign = buildStripeCheckoutSessionCreateParams({
       customerId: 'cus_1',

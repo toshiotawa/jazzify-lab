@@ -19,7 +19,7 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>This guide breaks swing into workable parts: eighth-note placement, accent on beats 2 and 4, anticipation across bar lines, and deliberate use of space in comping and soloing.</p>
 
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-rhythm-practice_top" aria-label="Try Jazzify free — practice what you learned" data-blog-cta="top" data-article-slug="jazz-piano-rhythm-practice" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Practice the jazz theory you just learned with Jazzify" width="1847" height="851" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-rhythm-practice_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="jazz-piano-rhythm-practice" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1280" height="720" loading="lazy" decoding="async"></a></p>
 <nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#swing-is-not-a-notation-marking">Swing Is Not a Notation Marking</a></li><li><a href="#exercise-1-metronome-on-2-and-4-only">Exercise 1: Metronome on 2 and 4 Only</a></li><li><a href="#exercise-2-swing-eighths-on-a-single-note">Exercise 2: Swing Eighths on a Single Note</a></li><li><a href="#exercise-3-charleston-and-offbeat-placement">Exercise 3: Charleston and Offbeat Placement</a></li><li><a href="#exercise-4-anticipation-into-the-next-chord">Exercise 4: Anticipation Into the Next Chord</a></li><li><a href="#exercise-5-space-in-comping">Exercise 5: Space in Comping</a></li><li><a href="#exercise-6-rhythmic-displacement-of-a-motif">Exercise 6: Rhythmic Displacement of a Motif</a></li><li><a href="#connecting-rhythm-to-harmony">Connecting Rhythm to Harmony</a></li><li><a href="#common-rhythm-problems-and-fixes">Common Rhythm Problems and Fixes</a></li><li><a href="#articulation-short-versus-legato-comp-hits">Articulation: Short Versus Legato Comp Hits</a></li><li><a href="#polyrhythm-preview-three-against-four">Polyrhythm Preview: Three Against Four</a></li><li><a href="#playing-with-recordings">Playing With Recordings</a></li><li><a href="#latin-and-bossa-versus-swing">Latin and Bossa Versus Swing</a></li><li><a href="#long-form-time-stability">Long-Form Time Stability</a></li><li><a href="#summary">Summary</a></li></ol></nav>
 
 <h2 id="swing-is-not-a-notation-marking">Swing Is Not a Notation Marking</h2>
@@ -115,21 +115,4 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
   <li>Connect every rhythm drill eventually to guide-tone lines and comping.</li>
 </ul>
 
-<section class="code-run-demo-section" aria-labelledby="code-run-demo-heading">
-  <h2 id="code-run-demo-heading" class="code-run-demo-section__title"><span>Play the Jazzify demo right now</span></h2>
-  <p class="code-run-demo-section__lead">Connect a MIDI keyboard and play this interactive demo in your browser.</p>
-  <p class="code-run-demo-section__note">On iPhone and iPad, browsers cannot use a MIDI keyboard. Please use the <a href="https://apps.apple.com/app/apple-store/id6761457001?pt=128644431&ct=en_blog_code_run_demo&mt=8" rel="noopener noreferrer" target="_blank">Jazzify app</a> instead.</p>
-  <figure class="code-run-demo-embed">
-    <iframe
-      src="https://en.jazzify.jp/embed/code-run?id=demo_2&from=en_blog"
-      title="Jazzify Chord Run demo — single notes C through G"
-      allow="midi; autoplay; fullscreen"
-      allowfullscreen
-      loading="lazy"
-      style="width:100%;height:min(78vh,760px);min-height:520px;border:0;border-radius:12px;background:#000"
-    ></iframe>
-    <figcaption>Play C–G notes to jump. MIDI keyboard or on-screen piano both work.</figcaption>
-  </figure>
-</section>
-
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-rhythm-practice_bottom" aria-label="Try Jazzify free — continue learning by playing" data-blog-cta="bottom" data-article-slug="jazz-piano-rhythm-practice" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Learn jazz by playing chords, improvisation, and rhythm with Jazzify" width="1672" height="941" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-rhythm-practice_bottom" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-rhythm-practice" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1280" height="720" loading="lazy" decoding="async"></a></p>

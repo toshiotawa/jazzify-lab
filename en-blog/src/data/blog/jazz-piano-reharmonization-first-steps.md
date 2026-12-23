@@ -19,7 +19,7 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>This guide explains when each substitution works, shows examples on ii-V-I and a turnaround, and warns where “creative” chords break the melody.</p>
 
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-reharmonization-first-steps_top" aria-label="Try Jazzify free — practice what you learned" data-blog-cta="top" data-article-slug="jazz-piano-reharmonization-first-steps" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Practice the jazz theory you just learned with Jazzify" width="1847" height="851" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-reharmonization-first-steps_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="jazz-piano-reharmonization-first-steps" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1280" height="720" loading="lazy" decoding="async"></a></p>
 <nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#reharmonize-only-when-harmony-is-solid">Reharmonize Only When Harmony Is Solid</a></li><li><a href="#substitution-1-tritone-sub-on-v7">Substitution 1: Tritone Sub on V7</a></li><li><a href="#substitution-2-secondary-dominants">Substitution 2: Secondary Dominants</a></li><li><a href="#substitution-3-diminished-passing-chords">Substitution 3: Diminished Passing Chords</a></li><li><a href="#substitution-4-backdoor-ii-v">Substitution 4: Backdoor ii-V</a></li><li><a href="#turnaround-reharmonization-example">Turnaround Reharmonization Example</a></li><li><a href="#when-substitutions-fail">When Substitutions Fail</a></li><li><a href="#practice-method">Practice Method</a></li><li><a href="#reharmonization-and-tensions">Reharmonization and Tensions</a></li><li><a href="#coltrane-changes-preview-not-yet">Coltrane Changes Preview (Not Yet)</a></li><li><a href="#communicating-changes-to-bandmates">Communicating Changes to Bandmates</a></li><li><a href="#reharmonizing-blues-turnarounds-only">Reharmonizing Blues Turnarounds Only</a></li><li><a href="#tritone-sub-voice-leading-checklist">Tritone Sub Voice-Leading Checklist</a></li><li><a href="#writing-substitutions-on-the-lead-sheet">Writing Substitutions on the Lead Sheet</a></li><li><a href="#reharmonizing-when-the-melody-is-static">Reharmonizing When the Melody Is Static</a></li><li><a href="#ballad-endings-with-backdoor-ii-v">Ballad Endings With Backdoor ii-V</a></li><li><a href="#when-not-to-reharmonize">When Not to Reharmonize</a></li><li><a href="#practice-log-for-substitutions">Practice Log for Substitutions</a></li><li><a href="#summary">Summary</a></li></ol></nav>
 
 <h2 id="reharmonize-only-when-harmony-is-solid">Reharmonize Only When Harmony Is Solid</h2>
@@ -138,21 +138,4 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
   <li>Check melody and bass motion—one substitution at a time.</li>
 </ul>
 
-<section class="code-run-demo-section" aria-labelledby="code-run-demo-heading">
-  <h2 id="code-run-demo-heading" class="code-run-demo-section__title"><span>Play the Jazzify demo right now</span></h2>
-  <p class="code-run-demo-section__lead">Connect a MIDI keyboard and play this interactive demo in your browser.</p>
-  <p class="code-run-demo-section__note">On iPhone and iPad, browsers cannot use a MIDI keyboard. Please use the <a href="https://apps.apple.com/app/apple-store/id6761457001?pt=128644431&ct=en_blog_code_run_demo&mt=8" rel="noopener noreferrer" target="_blank">Jazzify app</a> instead.</p>
-  <figure class="code-run-demo-embed">
-    <iframe
-      src="https://en.jazzify.jp/embed/code-run?id=demo_4&from=en_blog"
-      title="Jazzify Chord Run demo — ii–V–I voicings"
-      allow="midi; autoplay; fullscreen"
-      allowfullscreen
-      loading="lazy"
-      style="width:100%;height:min(78vh,760px);min-height:520px;border:0;border-radius:12px;background:#000"
-    ></iframe>
-    <figcaption>Play Dm7(9)–G7(9.13)–CM7(9) to jump. MIDI keyboard or on-screen piano both work.</figcaption>
-  </figure>
-</section>
-
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-reharmonization-first-steps_bottom" aria-label="Try Jazzify free — continue learning by playing" data-blog-cta="bottom" data-article-slug="jazz-piano-reharmonization-first-steps" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Learn jazz by playing chords, improvisation, and rhythm with Jazzify" width="1672" height="941" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-reharmonization-first-steps_bottom" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-reharmonization-first-steps" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1280" height="720" loading="lazy" decoding="async"></a></p>

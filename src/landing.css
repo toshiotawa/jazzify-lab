@@ -647,29 +647,6 @@
   outline-offset: -3px;
 }
 
-.lp-chord-run-comments {
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.lp-chord-run-comment {
-  margin: 0 0 0.75rem;
-  overflow: hidden;
-  border-radius: 8px;
-  background: #000;
-}
-
-.lp-chord-run-comment:last-child {
-  margin-bottom: 0;
-}
-
-.lp-chord-run-comment img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
 /* =====================
    LP Chord Run playable demo
    ===================== */

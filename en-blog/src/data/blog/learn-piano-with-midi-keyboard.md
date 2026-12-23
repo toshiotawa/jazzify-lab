@@ -19,7 +19,7 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>This roadmap assumes you are starting from zero or returning after years away from the keys. It prioritizes skills jazz pianists actually use—shell voicings, rootless shapes, swing feel, and ear training—rather than classical études that do not transfer directly to standards.</p>
 
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=learn-piano-with-midi-keyboard_top" aria-label="Try Jazzify free — practice what you learned" data-blog-cta="top" data-article-slug="learn-piano-with-midi-keyboard" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Practice the jazz theory you just learned with Jazzify" width="1847" height="851" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=learn-piano-with-midi-keyboard_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="learn-piano-with-midi-keyboard" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1280" height="720" loading="lazy" decoding="async"></a></p>
 <nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#what-a-midi-keyboard-does-and-does-not-do">What a MIDI Keyboard Does (and Does Not Do)</a></li><li><a href="#minimum-gear-for-a-reliable-setup">Minimum Gear for a Reliable Setup</a></li><li><a href="#week-1-2-physical-setup-and-note-geography">Week 1–2: Physical Setup and Note Geography</a></li><li><a href="#week-3-4-intervals-and-basic-seventh-chords">Week 3–4: Intervals and Basic Seventh Chords</a></li><li><a href="#month-2-shell-voicings-and-the-ii-v-i-in-c">Month 2: Shell Voicings and the ii–V–I in C</a></li><li><a href="#month-3-swing-feel-and-comping-rhythm">Month 3: Swing Feel and Comping Rhythm</a></li><li><a href="#choosing-practice-software">Choosing Practice Software</a></li><li><a href="#common-mistakes-when-learning-on-midi">Common Mistakes When Learning on MIDI</a></li><li><a href="#sample-12-week-progress-checklist">Sample 12-Week Progress Checklist</a></li><li><a href="#month-4-ear-training-on-the-controller">Month 4: Ear Training on the Controller</a></li><li><a href="#building-a-practice-space-at-home">Building a Practice Space at Home</a></li><li><a href="#when-to-upgrade-your-keyboard">When to Upgrade Your Keyboard</a></li><li><a href="#summary">Summary</a></li></ol></nav>
 
 <h2 id="what-a-midi-keyboard-does-and-does-not-do">What a MIDI Keyboard Does (and Does Not Do)</h2>
@@ -182,21 +182,4 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
   <li>Fix latency and connection issues early—see dedicated guides for iPad, iPhone, and browser troubleshooting.</li>
 </ul>
 
-<section class="code-run-demo-section" aria-labelledby="code-run-demo-heading">
-  <h2 id="code-run-demo-heading" class="code-run-demo-section__title"><span>Play the Jazzify demo right now</span></h2>
-  <p class="code-run-demo-section__lead">Connect a MIDI keyboard and play this interactive demo in your browser.</p>
-  <p class="code-run-demo-section__note">On iPhone and iPad, browsers cannot use a MIDI keyboard. Please use the <a href="https://apps.apple.com/app/apple-store/id6761457001?pt=128644431&ct=en_blog_code_run_demo&mt=8" rel="noopener noreferrer" target="_blank">Jazzify app</a> instead.</p>
-  <figure class="code-run-demo-embed">
-    <iframe
-      src="https://en.jazzify.jp/embed/code-run?id=demo_2&from=en_blog"
-      title="Jazzify Chord Run demo — single notes C through G"
-      allow="midi; autoplay; fullscreen"
-      allowfullscreen
-      loading="lazy"
-      style="width:100%;height:min(78vh,760px);min-height:520px;border:0;border-radius:12px;background:#000"
-    ></iframe>
-    <figcaption>Play C–G notes to jump. MIDI keyboard or on-screen piano both work.</figcaption>
-  </figure>
-</section>
-
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=learn-piano-with-midi-keyboard_bottom" aria-label="Try Jazzify free — continue learning by playing" data-blog-cta="bottom" data-article-slug="learn-piano-with-midi-keyboard" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Learn jazz by playing chords, improvisation, and rhythm with Jazzify" width="1672" height="941" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=learn-piano-with-midi-keyboard_bottom" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="bottom" data-article-slug="learn-piano-with-midi-keyboard" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1280" height="720" loading="lazy" decoding="async"></a></p>

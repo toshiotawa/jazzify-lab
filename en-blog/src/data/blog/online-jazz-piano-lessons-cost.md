@@ -19,7 +19,7 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>This 2026 price guide compares every major online format, shows what you get at each price tier, and helps you allocate a realistic monthly budget based on your level and goals.</p>
 
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=online-jazz-piano-lessons-cost_top" aria-label="Try Jazzify free — practice what you learned" data-blog-cta="top" data-article-slug="online-jazz-piano-lessons-cost" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Practice the jazz theory you just learned with Jazzify" width="1847" height="851" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=online-jazz-piano-lessons-cost_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="online-jazz-piano-lessons-cost" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1280" height="720" loading="lazy" decoding="async"></a></p>
 <nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#price-overview-by-format">Price Overview by Format</a></li><li><a href="#live-private-online-lessons">Live Private Online Lessons</a></li><li><a href="#group-classes-and-cohort-programs">Group Classes and Cohort Programs</a></li><li><a href="#pre-recorded-video-courses">Pre-Recorded Video Courses</a></li><li><a href="#interactive-practice-apps">Interactive Practice Apps</a></li><li><a href="#free-content-youtube-and-blogs">Free Content: YouTube and Blogs</a></li><li><a href="#budget-templates-by-goal">Budget Templates by Goal</a></li><li><a href="#hidden-costs-to-budget-for">Hidden Costs to Budget For</a></li><li><a href="#teacher-vs-app-where-to-spend-first">Teacher vs. App: Where to Spend First</a></li><li><a href="#regional-price-differences">Regional Price Differences</a></li><li><a href="#getting-the-most-value-from-any-price-tier">Getting the Most Value From Any Price Tier</a></li><li><a href="#when-to-invest-more-after-starting-cheap">When to Invest More After Starting Cheap</a></li><li><a href="#summary">Summary</a></li></ol></nav>
 
 <h2 id="price-overview-by-format">Price Overview by Format</h2>
@@ -167,21 +167,4 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
   <li>Spend on the format that addresses your current bottleneck — structure, feedback, or musical coaching.</li>
 </ul>
 
-<section class="code-run-demo-section" aria-labelledby="code-run-demo-heading">
-  <h2 id="code-run-demo-heading" class="code-run-demo-section__title"><span>Play the Jazzify demo right now</span></h2>
-  <p class="code-run-demo-section__lead">Connect a MIDI keyboard and play this interactive demo in your browser.</p>
-  <p class="code-run-demo-section__note">On iPhone and iPad, browsers cannot use a MIDI keyboard. Please use the <a href="https://apps.apple.com/app/apple-store/id6761457001?pt=128644431&ct=en_blog_code_run_demo&mt=8" rel="noopener noreferrer" target="_blank">Jazzify app</a> instead.</p>
-  <figure class="code-run-demo-embed">
-    <iframe
-      src="https://en.jazzify.jp/embed/code-run?id=demo_2&from=en_blog"
-      title="Jazzify Chord Run demo — single notes C through G"
-      allow="midi; autoplay; fullscreen"
-      allowfullscreen
-      loading="lazy"
-      style="width:100%;height:min(78vh,760px);min-height:520px;border:0;border-radius:12px;background:#000"
-    ></iframe>
-    <figcaption>Play C–G notes to jump. MIDI keyboard or on-screen piano both work.</figcaption>
-  </figure>
-</section>
-
-<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=online-jazz-piano-lessons-cost_bottom" aria-label="Try Jazzify free — continue learning by playing" data-blog-cta="bottom" data-article-slug="online-jazz-piano-lessons-cost" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Learn jazz by playing chords, improvisation, and rhythm with Jazzify" width="1672" height="941" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://en.jazzify.jp/?utm_source=en_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=online-jazz-piano-lessons-cost_bottom" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="bottom" data-article-slug="online-jazz-piano-lessons-cost" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1280" height="720" loading="lazy" decoding="async"></a></p>
