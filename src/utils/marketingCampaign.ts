@@ -25,8 +25,9 @@ export const MARKETING_CAMPAIGN = {
   /** amount_off on Stripe coupons: 9960-2027=7933 JPY; 5999-1300=4699 USD cents */
   stripeAmountOffJpy: 7933,
   stripeAmountOffUsdCents: 4699,
-  stripeCouponIdJpy: 'jazzify_2027_coaching_first2_jpy',
-  stripeCouponIdUsd: 'jazzify_2027_coaching_first2_usd',
+  /** Live Stripe coupons with redeem_by = regional 2027-01-31 23:59:59. */
+  stripeCouponIdJpy: 'jazzify_2027_coaching_first2_jpy_20270131',
+  stripeCouponIdUsd: 'jazzify_2027_coaching_first2_usd_20270131',
   promotionCodeJpy: 'COACHING2027JP',
   promotionCodeUsd: 'COACHING2027US',
   /** Domestic: 2027-01-31 23:59:59 JST */
@@ -62,7 +63,7 @@ export const MARKETING_CAMPAIGN = {
   plannedBillingRows: [
     {
       name: 'Coaching plan first-2-months JPY Jan 2027',
-      stripe_coupon_id: 'jazzify_2027_coaching_first2_jpy',
+      stripe_coupon_id: 'jazzify_2027_coaching_first2_jpy_20270131',
       billing_currency: 'JPY',
       target_plans: ['bundle_monthly'],
       allow_with_trial: true,
@@ -82,7 +83,7 @@ export const MARKETING_CAMPAIGN = {
     },
     {
       name: 'Coaching plan first-2-months USD Jan 2027',
-      stripe_coupon_id: 'jazzify_2027_coaching_first2_usd',
+      stripe_coupon_id: 'jazzify_2027_coaching_first2_usd_20270131',
       billing_currency: 'USD',
       target_plans: ['bundle_monthly'],
       allow_with_trial: true,
