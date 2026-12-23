@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 
 import PricingTable from '@/components/subscription/PricingTable';
 
@@ -15,6 +16,9 @@ vi.mock('@/stores/authStore', () => ({
       country: mockState.country,
       preferred_locale: mockState.english ? 'en' : 'ja',
       billing_currency: mockState.country === 'JP' ? 'JPY' : 'USD',
+      isAdmin: false,
+      lemon_trial_used: false,
+      stripe_trial_start: null,
     },
   }),
 }));
@@ -44,9 +48,54 @@ vi.mock('@/components/ui/PaymentIssueBanner', () => ({
   default: () => null,
 }));
 
-vi.mock('@/components/ui/WebPaywallModal', () => ({
-  default: () => null,
+vi.mock('@/hooks/useInAppCheckout', () => ({
+  useInAppCheckout: () => ({
+    billingCurrency: mockState.country === 'JP' ? 'JPY' : 'USD',
+    billingPayload: null,
+    billingPending: false,
+    billingUnavailable: false,
+    isAppleManagedBilling: false,
+    isApplePaymentRetry: false,
+    isTaxUnsupportedRegion: false,
+    effectiveBillingCountry: mockState.country,
+    normalizedGeoCountry: mockState.country,
+    expectedSyncCurrency: mockState.country === 'JP' ? 'JPY' : 'USD',
+    showRegionSyncButton: false,
+    trialUsed: false,
+    isAlreadyPaidMember: false,
+    useStripeCheckout: true,
+    canOfferBundle: false,
+    isBundleUnavailableSelection: false,
+    canShowTrial: false,
+    activeCampaign: null,
+    activeCampaignTexts: null,
+    copy: {
+      headline: '',
+      subheadline: '',
+      features: [],
+      ctaLabel: '',
+      ctaFootnote: undefined,
+    },
+    trialNotice: undefined,
+    loading: false,
+    redirecting: false,
+    syncingRegion: false,
+    error: null,
+    checkoutBusy: false,
+    checkoutBlocked: false,
+    handleSyncRegion: vi.fn(),
+    handleCheckout: vi.fn(),
+    retryBilling: vi.fn(),
+    trackPaywallView: vi.fn(),
+  }),
 }));
+
+const renderPricing = () =>
+  render(
+    <MemoryRouter>
+      <PricingTable />
+    </MemoryRouter>,
+  );
 
 describe('PricingTable coaching bundle copy by region', () => {
   afterEach(() => {
@@ -58,25 +107,25 @@ describe('PricingTable coaching bundle copy by region', () => {
   it('keeps instructor messaging for Japan in English and Japanese', () => {
     mockState.country = 'JP';
     mockState.english = true;
-    render(<PricingTable />);
+    renderPricing();
     expect(screen.getByText('Instructor messaging')).toBeDefined();
     cleanup();
 
     mockState.english = false;
-    render(<PricingTable />);
+    renderPricing();
     expect(screen.getByText('講師とのメッセージ相談')).toBeDefined();
   });
 
   it('drops instructor / 講師 wording for overseas users in both languages', () => {
     mockState.country = 'US';
     mockState.english = true;
-    render(<PricingTable />);
+    renderPricing();
     expect(screen.getByText('Practice messaging')).toBeDefined();
     expect(screen.queryByText(/instructor/i)).toBeNull();
     cleanup();
 
     mockState.english = false;
-    render(<PricingTable />);
+    renderPricing();
     expect(screen.getByText('メッセージ相談')).toBeDefined();
     expect(screen.queryByText(/講師/)).toBeNull();
   });

@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 
 import PricingTable from '@/components/subscription/PricingTable';
 
@@ -9,13 +10,13 @@ const mockState = vi.hoisted(() => ({
     country: 'JP',
     preferred_locale: 'ja',
     billing_currency: 'JPY' as 'JPY' | 'USD',
-    isAdmin: false,
+    isAdmin: true,
     lemon_trial_used: false,
     stripe_trial_start: null as string | null,
   },
   geoCountry: 'JP' as string | null,
   billingPayload: null as Record<string, unknown> | null,
-  lastDefaultSelection: undefined as string | undefined,
+  handleCheckout: vi.fn(),
 }));
 
 vi.mock('@/stores/authStore', () => ({
@@ -47,59 +48,114 @@ vi.mock('@/components/ui/PaymentIssueBanner', () => ({
   default: () => null,
 }));
 
-vi.mock('@/components/ui/WebPaywallModal', () => ({
-  default: ({ open, defaultSelection }: { open: boolean; defaultSelection?: string }) => {
-    mockState.lastDefaultSelection = defaultSelection;
-    return open ? (
-      <div data-testid="web-paywall-modal" data-selection={defaultSelection ?? ''}>
-        paywall
-      </div>
-    ) : null;
+vi.mock('@/hooks/useInAppCheckout', () => ({
+  useInAppCheckout: () => {
+    const billingCurrency = mockState.profile.billing_currency;
+    return {
+      billingCurrency,
+      billingPayload: mockState.billingPayload,
+      billingPending: false,
+      billingUnavailable: false,
+      isAppleManagedBilling: false,
+      isApplePaymentRetry: false,
+      isTaxUnsupportedRegion: false,
+      effectiveBillingCountry: mockState.geoCountry,
+      normalizedGeoCountry: mockState.geoCountry,
+      expectedSyncCurrency: billingCurrency,
+      showRegionSyncButton: false,
+      trialUsed: false,
+      isAlreadyPaidMember: false,
+      useStripeCheckout: true,
+      canOfferBundle: true,
+      isBundleUnavailableSelection: false,
+      canShowTrial: true,
+      activeCampaign: null,
+      activeCampaignTexts: null,
+      copy: {
+        headline: '',
+        subheadline: '',
+        features: [],
+        ctaLabel: '7日間無料で始める',
+        ctaFootnote:
+          billingCurrency === 'USD'
+            ? 'No charge today. $59.99/month after 7 days. Cancel anytime.'
+            : '本日のお支払いはありません。7日後から月額¥9,960。いつでもキャンセルできます。',
+      },
+      trialNotice: undefined,
+      loading: false,
+      redirecting: false,
+      syncingRegion: false,
+      error: null,
+      checkoutBusy: false,
+      checkoutBlocked: false,
+      handleSyncRegion: vi.fn(),
+      handleCheckout: mockState.handleCheckout,
+      retryBilling: vi.fn(),
+      trackPaywallView: vi.fn(),
+    };
   },
 }));
+
+const renderPricing = () =>
+  render(
+    <MemoryRouter>
+      <PricingTable />
+    </MemoryRouter>,
+  );
 
 describe('PricingTable', () => {
   afterEach(() => {
     cleanup();
+    vi.clearAllMocks();
     mockState.profile = {
       rank: 'free',
       country: 'JP',
       preferred_locale: 'ja',
       billing_currency: 'JPY',
-      isAdmin: false,
+      isAdmin: true,
       lemon_trial_used: false,
       stripe_trial_start: null,
     };
     mockState.geoCountry = 'JP';
     mockState.billingPayload = null;
-    mockState.lastDefaultSelection = undefined;
   });
 
-  it('renders three plan cards with accurate free, premium, and bundle copy', () => {
-    render(<PricingTable />);
+  it('renders two paid plan cards with accurate free, premium, and bundle copy', () => {
+    renderPricing();
 
     expect(screen.getByRole('heading', { name: 'プランを選択' })).toBeDefined();
-    expect(screen.getByRole('heading', { name: 'フリー' })).toBeDefined();
     expect(screen.getByRole('heading', { name: 'プレミアム' })).toBeDefined();
     expect(screen.getByRole('heading', { name: 'プレミアム＋コーチング' })).toBeDefined();
-    expect(screen.getByText('フレーズディフェンスの第1ブロック')).toBeDefined();
-    expect(screen.getByText('コーチング体験版・サンプル教材')).toBeDefined();
+    expect(screen.getByText(/フレーズディフェンスの第1ブロック/)).toBeDefined();
     expect(screen.getByText('フレーズディフェンスの第2ブロック以降')).toBeDefined();
     expect(screen.getByText('クエスト')).toBeDefined();
     expect(screen.getByText('トレーニング')).toBeDefined();
     expect(screen.getByText('プレミアムの全機能')).toBeDefined();
-    expect(screen.getByText('7日間無料トライアル')).toBeDefined();
-    expect(screen.getByText(/¥9,960/)).toBeDefined();
+    expect(screen.getByText(/おすすめ/)).toBeDefined();
+    expect(screen.getAllByText(/¥9,960/).length).toBeGreaterThan(0);
     expect(screen.queryByText(/メインクエスト/)).toBeNull();
     expect(screen.queryByText(/年額/)).toBeNull();
     expect(screen.queryByText(/34,800/)).toBeNull();
   });
 
-  it('opens paywall modal with monthly selection when premium CTA is clicked', () => {
-    render(<PricingTable />);
+  it('starts premium checkout inline when premium CTA is clicked', () => {
+    vi.stubEnv('VITE_ENABLE_STRIPE_PREMIUM_CHECKOUT', 'true');
+    vi.stubEnv('VITE_ENABLE_STRIPE_COACHING_CHECKOUT', 'true');
+    renderPricing();
 
     fireEvent.click(screen.getByRole('button', { name: 'プレミアムを始める' }));
-    expect(screen.getByTestId('web-paywall-modal').getAttribute('data-selection')).toBe('monthly');
+    expect(mockState.handleCheckout).toHaveBeenCalledWith('monthly');
+    vi.unstubAllEnvs();
+  });
+
+  it('starts bundle checkout inline when coaching CTA is clicked', () => {
+    vi.stubEnv('VITE_ENABLE_STRIPE_PREMIUM_CHECKOUT', 'true');
+    vi.stubEnv('VITE_ENABLE_STRIPE_COACHING_CHECKOUT', 'true');
+    renderPricing();
+
+    fireEvent.click(screen.getByRole('button', { name: '7日間無料で始める' }));
+    expect(mockState.handleCheckout).toHaveBeenCalledWith('bundle_monthly');
+    vi.unstubAllEnvs();
   });
 
   it('shows upgrade copy for existing paid premium users', () => {
@@ -112,7 +168,7 @@ describe('PricingTable', () => {
       coaching_subscription: null,
     };
 
-    render(<PricingTable />);
+    renderPricing();
     expect(screen.getByText(/月額プレミアムから即時アップグレード可/)).toBeDefined();
     expect(screen.getByRole('button', { name: '現在のプラン' })).toBeDefined();
   });
@@ -126,7 +182,7 @@ describe('PricingTable', () => {
       coaching_subscription: null,
     };
 
-    render(<PricingTable />);
+    renderPricing();
     expect(
       screen.getByText(/iOS版アプリでサブスクリプション契約中のため、上位プラン（プレミアム＋コーチング）への変更や管理は iOS アプリ内/),
     ).toBeDefined();
@@ -135,10 +191,22 @@ describe('PricingTable', () => {
 
   it('disables web checkout CTA and shows regional alert in tax-unsupported countries such as Brazil', () => {
     mockState.geoCountry = 'BR';
-    render(<PricingTable />);
+    renderPricing();
 
     const cta = screen.getByRole('button', { name: 'お住まいの地域では Web 決済非対応' });
     expect((cta as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByRole('alert').textContent).toContain('BR');
+  });
+
+  it('keeps USD prices consistent when billing currency is USD', () => {
+    mockState.profile.billing_currency = 'USD';
+    mockState.profile.country = 'US';
+    mockState.geoCountry = 'US';
+    renderPricing();
+
+    expect(screen.getAllByText(/\$59\.99/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/\$24\.99/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/¥9,960/)).toBeNull();
+    expect(screen.queryByText(/¥3,980/)).toBeNull();
   });
 });

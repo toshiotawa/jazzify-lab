@@ -1,5 +1,6 @@
-import React, { useState, useMemo } from 'react';
-import { FaCheck } from 'react-icons/fa';
+import React, { useEffect, useMemo, useState } from 'react';
+import { FaArrowLeft, FaCheck, FaTag } from 'react-icons/fa';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuthStore } from '@/stores/authStore';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
@@ -11,7 +12,6 @@ import { useGeoStore } from '@/stores/geoStore';
 import { isIOSWebView } from '@/utils/iosbridge';
 import PaymentIssueBanner from '@/components/ui/PaymentIssueBanner';
 import GameHeader from '@/components/ui/GameHeader';
-import WebPaywallModal from '@/components/ui/WebPaywallModal';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 import {
   hasNonExpiredBillingProvider,
@@ -38,6 +38,17 @@ import {
   PREMIUM_BENEFIT_FEATURES,
   type WebPaywallSelectedPlan,
 } from '@/utils/webPaywallCopy';
+import {
+  getAppRouteSearchParams,
+} from '@/utils/appPaths';
+import {
+  parseInAppPricingPlan,
+  parseInAppPricingReturnTo,
+} from '@/utils/inAppPricingPath';
+import type { PaywallSource } from '@/utils/analytics/paywallSource';
+import { useInAppCheckout } from '@/hooks/useInAppCheckout';
+import '@/components/subscription/inAppPricing.css';
+import '@/zenKakuFontFaces.css';
 
 const coachingCheckoutFlagEnabled =
   import.meta.env.VITE_ENABLE_STRIPE_COACHING_CHECKOUT === 'true';
@@ -69,12 +80,43 @@ const buildPriceDisplay = (
   };
 };
 
+const isPaywallSource = (value: string | null): value is PaywallSource =>
+  value === 'account_modal' ||
+  value === 'pricing_table' ||
+  value === 'dashboard' ||
+  value === 'lesson_list' ||
+  value === 'main_quest' ||
+  value === 'soft_landing' ||
+  value === 'chapter_complete' ||
+  value === 'resume_modal' ||
+  value === 'training' ||
+  value === 'survival' ||
+  value === 'code_run' ||
+  value === 'phrase_defense';
+
 const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore((state) => state.country);
-  const [showPaywall, setShowPaywall] = useState(false);
-  const [paywallDefaultSelection, setPaywallDefaultSelection] =
-    useState<WebPaywallSelectedPlan>('monthly');
+
+  const query = useMemo(() => getAppRouteSearchParams(location), [location]);
+  const queryPlan = parseInAppPricingPlan(query.get('plan'));
+  const queryReturn = parseInAppPricingReturnTo(query.get('return'));
+  const querySourceRaw = query.get('source');
+  const paywallSource: PaywallSource = isPaywallSource(querySourceRaw)
+    ? querySourceRaw
+    : 'pricing_table';
+
+  const [selectedPlan, setSelectedPlan] = useState<WebPaywallSelectedPlan>(
+    queryPlan ?? 'bundle_monthly',
+  );
+
+  useEffect(() => {
+    if (queryPlan != null) {
+      setSelectedPlan(queryPlan);
+    }
+  }, [queryPlan]);
 
   const isEnglishCopy = shouldUseEnglishCopy({
     rank: profile?.rank,
@@ -83,19 +125,63 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
   });
 
   const localeCode = isEnglishCopy ? 'en' : 'ja';
-  const { billingPayload } = useBillingAwareMembership(localeCode);
+  const { billingPayload: membershipPayload } = useBillingAwareMembership(localeCode);
 
-  const billingCurrency = resolveDisplayBillingCurrency({
-    profileBillingCurrency: profile?.billing_currency ?? billingPayload?.billing_currency ?? null,
+  const billingCurrencyPreview = resolveDisplayBillingCurrency({
+    profileBillingCurrency:
+      profile?.billing_currency ?? membershipPayload?.billing_currency ?? null,
     isEnglishCopy,
   });
 
-  const isAppleManagedBilling = hasNonExpiredBillingProvider(billingPayload, 'apple');
+  const isAppleManagedBilling = hasNonExpiredBillingProvider(membershipPayload, 'apple');
   const isApplePaymentRetry =
-    isAppleManagedBilling && billingPayload?.entitlement_state === 'payment_issue_no_access';
+    isAppleManagedBilling && membershipPayload?.entitlement_state === 'payment_issue_no_access';
   const isIOS = isIOSWebView();
   const isTaxUnsupportedRegion = isWebCheckoutBlockedByTaxRegion(geoCountry, profile?.country);
   const effectiveBillingCountry = resolveEffectiveBillingCountry(geoCountry, profile?.country);
+
+  const useStripeCheckoutPreview = shouldUseStripePremiumWebCheckout({
+    country: profile?.country ?? null,
+    geoCountry: geoCountry ?? null,
+    billing_currency: profile?.billing_currency ?? null,
+    preferred_locale: profile?.preferred_locale ?? null,
+    isEnglishCopy,
+    billingCurrency: billingCurrencyPreview,
+    isIOSWebView: isIOS,
+  });
+
+  const hasActiveCoachingSub =
+    (membershipPayload?.coaching_subscription != null &&
+      membershipPayload.coaching_subscription.entitlement_state !== 'expired') ||
+    profile?.rank === 'coaching';
+  const isPaidPremiumOnly =
+    !hasActiveCoachingSub && isPremiumForDisplay(profile?.rank, membershipPayload);
+  const canStartCoachingAddon = membershipPayload?.can_start_coaching === true;
+  const trialUsedPreview =
+    profile?.lemon_trial_used === true ||
+    profile?.stripe_trial_start != null ||
+    membershipPayload?.trial_used === true;
+  const canCheckoutCoaching = coachingCheckoutFlagEnabled || profile?.isAdmin === true;
+  const canCheckoutBundle =
+    useStripeCheckoutPreview &&
+    !isIOS &&
+    membershipPayload?.coaching_subscription == null &&
+    canCheckoutCoaching;
+
+  const checkoutEnabled =
+    mode === 'checkout' &&
+    !isIOS &&
+    !isAppleManagedBilling &&
+    Boolean(profile);
+
+  const checkout = useInAppCheckout({
+    isEnglishCopy,
+    source: paywallSource,
+    selectedPlan,
+    enabled: checkoutEnabled,
+  });
+
+  const billingCurrency = checkoutEnabled ? checkout.billingCurrency : billingCurrencyPreview;
 
   const premiumPrices = useMemo(
     () =>
@@ -134,7 +220,6 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
     [isEnglishCopy],
   );
 
-  // 講師とのメッセージ相談は日本向けのみ。海外向けは講師を明記しない中立表現に揃える。
   const coachingInJapan = resolveCoachingCopyInJapan(
     profile?.country,
     geoCountry,
@@ -158,6 +243,56 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
           ],
     [isEnglishCopy, coachingInJapan],
   );
+
+  const handleBack = (): void => {
+    if (queryReturn != null) {
+      navigate(queryReturn);
+      return;
+    }
+    if (window.history.length > 1) {
+      navigate(-1);
+      return;
+    }
+    navigate('/main/account');
+  };
+
+  const startPremiumFlow = (): void => {
+    if (!profile) {
+      alert(isEnglishCopy ? 'You need to log in first.' : 'ログインが必要です');
+      return;
+    }
+    if (profile.rank === 'free' && !isPaidPremiumOnly && !hasActiveCoachingSub) {
+      setSelectedPlan('monthly');
+      void checkout.handleCheckout('monthly');
+      return;
+    }
+    navigate('/main/account');
+  };
+
+  const startBundleFlow = (): void => {
+    if (!profile) {
+      alert(isEnglishCopy ? 'You need to log in first.' : 'ログインが必要です');
+      return;
+    }
+    if (hasActiveCoachingSub) {
+      navigate('/main/account');
+      return;
+    }
+    if (isPaidPremiumOnly) {
+      if (canStartCoachingAddon && canCheckoutCoaching) {
+        navigate('/main/coaching-info');
+      } else {
+        navigate('/main/coaching');
+      }
+      return;
+    }
+    if (canCheckoutBundle) {
+      setSelectedPlan('bundle_monthly');
+      void checkout.handleCheckout('bundle_monthly');
+      return;
+    }
+    navigate('/main/coaching');
+  };
 
   if (isIOS) {
     return (
@@ -200,95 +335,6 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
     );
   }
 
-  const useStripeCheckout = shouldUseStripePremiumWebCheckout({
-    country: profile?.country ?? null,
-    geoCountry: geoCountry ?? null,
-    billing_currency: profile?.billing_currency ?? null,
-    preferred_locale: profile?.preferred_locale ?? null,
-    isEnglishCopy,
-    billingCurrency,
-    isIOSWebView: isIOS,
-  });
-
-  const hasActiveCoachingSub =
-    (billingPayload?.coaching_subscription != null &&
-      billingPayload.coaching_subscription.entitlement_state !== 'expired') ||
-    profile?.rank === 'coaching';
-  const isPaidPremiumOnly =
-    !hasActiveCoachingSub && isPremiumForDisplay(profile?.rank, billingPayload);
-  const canStartCoachingAddon = billingPayload?.can_start_coaching === true;
-  const trialUsed =
-    profile?.lemon_trial_used === true ||
-    profile?.stripe_trial_start != null ||
-    billingPayload?.trial_used === true;
-  const canCheckoutCoaching = coachingCheckoutFlagEnabled || profile?.isAdmin === true;
-  const canCheckoutBundle =
-    useStripeCheckout &&
-    !isIOS &&
-    billingPayload?.coaching_subscription == null &&
-    canCheckoutCoaching;
-
-  const jpyProviderLabel =
-    billingCurrency === 'JPY' && useStripeCheckout ? 'Stripe' : 'Lemon Squeezy';
-
-  const billingDescription =
-    billingCurrency === 'USD'
-      ? isEnglishCopy
-        ? useStripeCheckout
-          ? `Premium is ${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}/month and Premium + Coaching is ${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}/month via Stripe (USD). The 7-day free trial is only for first-time Premium + Coaching bundle signups from a Free account (existing Premium members adding coaching and accounts that have used a trial are excluded).`
-          : `Premium is ${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}/month via Lemon Squeezy (USD).`
-        : useStripeCheckout
-          ? `プレミアムは月額${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}、プレミアム＋コーチングは月額${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}（Stripe・USD）。7日間無料トライアルは、Free会員からの「プレミアム＋コーチング」初回同時申込限定です（既存プレミアム会員の追加申込・過去に無料体験を利用済みの場合は対象外）。`
-          : `プレミアムは月額${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}が Lemon Squeezy 経由で課金されます。`
-      : isEnglishCopy
-        ? `Premium is ¥3,980/month (tax incl.) and Premium + Coaching is ¥9,960/month (tax incl.) via ${jpyProviderLabel}. The 7-day free trial is only for first-time Premium + Coaching bundle signups from a Free account (existing Premium members adding coaching and accounts that have used a trial are excluded).`
-        : `プレミアムは月額3,980円（税込）、プレミアム＋コーチングは月額9,960円（税込）が ${jpyProviderLabel} 経由で課金されます。7日間無料トライアルは、Free会員からの「プレミアム＋コーチング」初回同時申込限定です（既存プレミアム会員の追加申込・過去に無料体験を利用済みの場合は対象外）。`;
-
-  const openPaywall = (selection: WebPaywallSelectedPlan): void => {
-    if (!profile) {
-      alert(isEnglishCopy ? 'You need to log in first.' : 'ログインが必要です');
-      return;
-    }
-    setPaywallDefaultSelection(selection);
-    setShowPaywall(true);
-  };
-
-  const handlePremiumSelect = (): void => {
-    if (!profile) {
-      alert(isEnglishCopy ? 'You need to log in first.' : 'ログインが必要です');
-      return;
-    }
-    if (profile.rank === 'free' && !isPaidPremiumOnly && !hasActiveCoachingSub) {
-      openPaywall('monthly');
-      return;
-    }
-    window.location.href = '/main#account';
-  };
-
-  const handleBundleSelect = (): void => {
-    if (!profile) {
-      alert(isEnglishCopy ? 'You need to log in first.' : 'ログインが必要です');
-      return;
-    }
-    if (hasActiveCoachingSub) {
-      window.location.href = '/main#account';
-      return;
-    }
-    if (isPaidPremiumOnly) {
-      if (canStartCoachingAddon && canCheckoutCoaching) {
-        window.location.href = '/main/coaching-info';
-      } else {
-        window.location.href = '/main/coaching';
-      }
-      return;
-    }
-    if (canCheckoutBundle) {
-      openPaywall('bundle_monthly');
-      return;
-    }
-    window.location.href = '/main/coaching';
-  };
-
   const pageTitle =
     mode === 'checkout'
       ? isEnglishCopy
@@ -299,34 +345,8 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
         : 'プラン比較';
 
   const leadCopy = isEnglishCopy
-    ? 'Start free, unlock every game with Premium, or add personalized coaching with Premium + Coaching.'
-    : 'フリーはフレーズディフェンスの第1ブロックまで。プレミアムで全ゲーム解放、プレミアム＋コーチングで専属の練習プランと教材が使えます。';
-
-  const renderFeatureList = (items: string[], accent: 'muted' | 'premium' | 'bundle') => (
-    <ul className="space-y-3 mt-6 mb-6">
-      {items.map((item) => (
-        <li key={item} className="flex items-start gap-3 text-sm">
-          <FaCheck
-            className={`mt-0.5 shrink-0 ${
-              accent === 'bundle'
-                ? 'text-emerald-400'
-                : accent === 'premium'
-                  ? 'text-amber-400'
-                  : 'text-slate-500'
-            }`}
-            aria-hidden
-          />
-          <span
-            className={
-              accent === 'muted' ? 'text-slate-400' : 'text-slate-100'
-            }
-          >
-            {item}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
+    ? 'Unlock every game with Premium, or go further with Premium + Personal Coaching.'
+    : 'プレミアムで全ゲームを開放。プレミアム＋個別コーチングなら、専属の練習プランと教材まで。';
 
   const bundlePriceDetail = canStartCoachingAddon
     ? isEnglishCopy
@@ -336,163 +356,329 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
       ? 'All Premium features + Personal Coaching in one monthly plan'
       : 'Premium全機能＋個別コーチングを1つの上位プランで提供';
 
+  const campaignTexts = checkout.activeCampaignTexts;
+  const campaignBody =
+    checkout.copy.campaignBodyOverride ?? campaignTexts?.copy ?? null;
+
+  const renderFeatures = (items: string[]) => (
+    <ul className="space-y-3 mt-6 mb-6 flex-1">
+      {items.map((item) => (
+        <li key={item} className="flex items-start gap-3 text-sm">
+          <FaCheck className="iap-check w-3.5 h-3.5" aria-hidden />
+          <span className="iap-keep" style={{ color: 'var(--lp-ink)' }}>
+            {item}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+
+  const premiumCtaDisabled =
+    isPaidPremiumOnly ||
+    hasActiveCoachingSub ||
+    isTaxUnsupportedRegion ||
+    checkout.checkoutBusy ||
+    (checkoutEnabled && (checkout.billingPending || checkout.billingUnavailable));
+  const bundleCtaDisabled =
+    hasActiveCoachingSub ||
+    checkout.checkoutBusy ||
+    (checkoutEnabled && (checkout.billingPending || checkout.billingUnavailable)) ||
+    (!isPaidPremiumOnly && canCheckoutBundle && isTaxUnsupportedRegion);
+
+  const premiumCtaLabel = isPaidPremiumOnly
+    ? isEnglishCopy
+      ? 'Current plan'
+      : '現在のプラン'
+    : hasActiveCoachingSub
+      ? isEnglishCopy
+        ? 'Included in your plan'
+        : '上位プランに含まれます'
+      : isTaxUnsupportedRegion
+        ? isEnglishCopy
+          ? 'Unavailable on Web in your region'
+          : 'お住まいの地域では Web 決済非対応'
+        : isEnglishCopy
+          ? 'Start Premium'
+          : 'プレミアムを始める';
+
+  const bundleCtaLabel = hasActiveCoachingSub
+    ? isEnglishCopy
+      ? 'Current plan'
+      : '現在のプラン'
+    : isPaidPremiumOnly
+      ? canStartCoachingAddon && canCheckoutCoaching
+        ? isEnglishCopy
+          ? 'Upgrade to Premium + Coaching'
+          : '上位プランへアップグレード'
+        : isEnglishCopy
+          ? 'View coaching'
+          : 'コーチングを見る'
+      : canCheckoutBundle
+        ? isTaxUnsupportedRegion
+          ? isEnglishCopy
+            ? 'Unavailable on Web in your region'
+            : 'お住まいの地域では Web 決済非対応'
+          : checkout.redirecting
+            ? isEnglishCopy
+              ? 'Redirecting to checkout...'
+              : 'チェックアウトへ移動中...'
+            : checkout.loading
+              ? isEnglishCopy
+                ? 'Processing...'
+                : '処理中...'
+              : !trialUsedPreview
+                ? isEnglishCopy
+                  ? 'Start 7-day free trial'
+                  : '7日間無料で始める'
+                : isEnglishCopy
+                  ? 'Start Premium + Coaching'
+                  : 'プレミアム＋コーチングを始める'
+        : isEnglishCopy
+          ? 'View coaching'
+          : 'コーチングを見る';
+
   return (
-    <div className="w-full h-full flex flex-col overflow-hidden bg-gradient-game text-white">
+    <div className="w-full h-full flex flex-col overflow-hidden text-white">
       <GameHeader />
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto iap-root">
         <PaymentIssueBanner />
-        <div className="w-full max-w-6xl mx-auto p-4 sm:p-8 pb-12">
-          <div className="text-center mb-8 sm:mb-10">
-            <span
-              className="inline-block px-4 py-1 rounded-full text-xs font-medium mb-4 border border-amber-400/40 text-amber-100/95 tracking-wide"
-              style={{ background: 'rgba(200,162,77,0.12)' }}
+        <div className="w-full max-w-5xl mx-auto px-4 sm:px-8 py-6 sm:py-10 pb-16">
+          <div className="mb-6">
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 text-sm transition-colors"
+              style={{ color: 'var(--lp-ink-muted)' }}
+              onClick={handleBack}
             >
-              {isEnglishCopy ? 'Plans' : 'プラン'}
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold mb-3 text-slate-50">{pageTitle}</h2>
-            <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto">{leadCopy}</p>
+              <FaArrowLeft className="w-3 h-3" aria-hidden />
+              {isEnglishCopy ? 'Back' : '戻る'}
+            </button>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
-            <article className="rounded-2xl border border-slate-700/80 bg-slate-900/40 p-6 sm:p-7 flex flex-col">
-              <h3 className="text-lg font-semibold text-slate-200">
-                {isEnglishCopy ? 'Free' : 'フリー'}
-              </h3>
-              <p className="mt-3 text-3xl font-bold text-white">
-                {billingCurrency === 'USD' ? '$0' : '¥0'}
-              </p>
-              {renderFeatureList(freeFeatures, 'muted')}
-              {mode === 'checkout' && (
-                <button
-                  type="button"
-                  className="btn btn-outline btn-sm w-full mt-auto opacity-60 rounded-full"
-                  disabled
-                >
-                  {!hasActiveCoachingSub && !isPaidPremiumOnly
-                    ? isEnglishCopy
-                      ? 'Current plan'
-                      : '現在のプラン'
-                    : isEnglishCopy
-                      ? 'Included'
-                      : '利用可能'}
-                </button>
-              )}
-            </article>
-
-            <article
-              className="rounded-2xl border border-amber-500/45 p-6 sm:p-7 flex flex-col shadow-lg shadow-amber-900/20 relative"
-              style={{ background: 'rgba(13,19,33,0.85)' }}
+          <div className="text-center mb-8 sm:mb-12">
+            <span className="iap-eyebrow mb-3 inline-block">
+              {isEnglishCopy ? 'Plans' : 'プラン'}
+            </span>
+            <h1 className="iap-display text-3xl sm:text-4xl mb-3">{pageTitle}</h1>
+            <p
+              className="text-sm sm:text-base max-w-2xl mx-auto leading-relaxed"
+              style={{ color: 'var(--lp-ink-muted)' }}
             >
-              <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-xs font-semibold bg-primary-500 text-white whitespace-nowrap">
-                {isEnglishCopy ? 'Standard' : 'スタンダード'}
-              </span>
-              <h3 className="text-lg font-semibold text-white">
+              {leadCopy}
+            </p>
+            <p
+              className="mt-3 text-xs max-w-xl mx-auto"
+              style={{ color: 'var(--lp-ink-muted)' }}
+            >
+              {isEnglishCopy
+                ? `Free includes ${freeFeatures.join(' · ')}.`
+                : `フリーには ${freeFeatures.join('・')} が含まれます。`}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-stretch">
+            {/* Premium */}
+            <article
+              className={`iap-card p-6 sm:p-8 flex flex-col relative ${
+                selectedPlan === 'monthly' && mode === 'checkout' ? 'ring-1 ring-white/20' : ''
+              }`}
+            >
+              <div className="flex min-h-8 items-end justify-center pb-3">
+                <span className="iap-pill iap-pill-muted">
+                  {isEnglishCopy ? 'Standard' : 'スタンダード'}
+                </span>
+              </div>
+              <h2 className="text-lg font-bold" style={{ color: 'var(--lp-ink)' }}>
                 {isEnglishCopy ? 'Premium' : 'プレミアム'}
-              </h3>
-              <p className="mt-3 text-3xl font-bold text-white">
+              </h2>
+              <p className="mt-3 iap-price text-4xl" style={{ color: 'var(--lp-ink)' }}>
                 {premiumPrices.monthly}
-                <span className="text-sm font-normal text-slate-400 ml-1">
+                <span
+                  className="text-sm font-normal ml-1"
+                  style={{ color: 'var(--lp-ink-muted)' }}
+                >
                   {premiumPrices.monthlySuffix}
                 </span>
               </p>
-              {renderFeatureList(premiumFeatures, 'premium')}
+              {renderFeatures(premiumFeatures)}
               {mode === 'checkout' && (
                 <button
                   type="button"
-                  className="btn btn-primary w-full mt-auto rounded-full font-semibold disabled:opacity-50"
-                  disabled={
-                    isPaidPremiumOnly ||
-                    hasActiveCoachingSub ||
-                    isTaxUnsupportedRegion
-                  }
-                  onClick={handlePremiumSelect}
+                  className="iap-btn-outline mt-auto"
+                  disabled={premiumCtaDisabled}
+                  onClick={startPremiumFlow}
                 >
-                  {isPaidPremiumOnly
-                    ? isEnglishCopy
-                      ? 'Current plan'
-                      : '現在のプラン'
-                    : hasActiveCoachingSub
-                      ? isEnglishCopy
-                        ? 'Included in your plan'
-                        : '上位プランに含まれます'
-                      : isTaxUnsupportedRegion
-                        ? isEnglishCopy
-                          ? 'Unavailable on Web in your region'
-                          : 'お住まいの地域では Web 決済非対応'
-                        : isEnglishCopy
-                          ? 'Start Premium'
-                          : 'プレミアムを始める'}
+                  {premiumCtaLabel}
                 </button>
               )}
             </article>
 
+            {/* Coaching bundle — recommended */}
             <article
-              className="rounded-2xl border border-emerald-500/55 p-6 sm:p-7 flex flex-col shadow-lg shadow-emerald-950/30 relative"
-              style={{ background: 'rgba(9,25,28,0.88)' }}
+              className={`iap-card iap-card-recommended p-6 sm:p-8 flex flex-col relative ${
+                selectedPlan === 'bundle_monthly' && mode === 'checkout'
+                  ? ''
+                  : ''
+              }`}
             >
-              <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-xs font-semibold bg-emerald-600 text-white whitespace-nowrap">
-                {!hasActiveCoachingSub && !isPaidPremiumOnly && !trialUsed
-                  ? isEnglishCopy
-                    ? '7-day free trial'
-                    : '7日間無料トライアル'
-                  : isEnglishCopy
-                    ? 'Top plan'
-                    : '上位プラン'}
-              </span>
-              <h3 className="text-lg font-semibold text-emerald-100">
+              <div className="flex min-h-8 items-end justify-center pb-3">
+                <span className="iap-pill">
+                  {!hasActiveCoachingSub && !isPaidPremiumOnly && !trialUsedPreview
+                    ? isEnglishCopy
+                      ? 'Recommended · 7-day free trial'
+                      : 'おすすめ · 7日間無料'
+                    : isEnglishCopy
+                      ? 'Recommended'
+                      : 'おすすめ'}
+                </span>
+              </div>
+              <h2 className="text-lg font-bold" style={{ color: 'var(--lp-gold-deep)' }}>
                 {isEnglishCopy ? 'Premium + Coaching' : 'プレミアム＋コーチング'}
-              </h3>
-              <p className="mt-3 text-3xl font-bold text-white">
+              </h2>
+              <p className="mt-3 iap-price text-4xl" style={{ color: 'var(--lp-ink)' }}>
                 {bundlePrices.monthly}
-                <span className="text-sm font-normal text-slate-300 ml-1">
+                <span
+                  className="text-sm font-normal ml-1"
+                  style={{ color: 'var(--lp-ink-muted)' }}
+                >
                   {bundlePrices.monthlySuffix}
                 </span>
               </p>
-              <p className="mt-2 text-xs text-emerald-200/90 leading-relaxed">
+              <p
+                className="mt-2 text-xs leading-relaxed iap-keep"
+                style={{ color: 'var(--lp-ink-muted)' }}
+              >
                 {bundlePriceDetail}
               </p>
-              {renderFeatureList(bundleFeatures, 'bundle')}
+              {renderFeatures(bundleFeatures)}
               {mode === 'checkout' && (
                 <button
                   type="button"
-                  className="btn w-full mt-auto rounded-full font-semibold bg-emerald-600 hover:bg-emerald-500 border-0 text-white disabled:opacity-50"
-                  disabled={
-                    hasActiveCoachingSub ||
-                    (!isPaidPremiumOnly && canCheckoutBundle && isTaxUnsupportedRegion)
-                  }
-                  onClick={handleBundleSelect}
+                  className="iap-btn-gold mt-auto"
+                  disabled={bundleCtaDisabled}
+                  onClick={startBundleFlow}
                 >
-                  {hasActiveCoachingSub
-                    ? isEnglishCopy
-                      ? 'Current plan'
-                      : '現在のプラン'
-                    : isPaidPremiumOnly
-                      ? canStartCoachingAddon && canCheckoutCoaching
-                        ? isEnglishCopy
-                          ? 'Upgrade to Premium + Coaching'
-                          : '上位プランへアップグレード'
-                        : isEnglishCopy
-                          ? 'View coaching'
-                          : 'コーチングを見る'
-                      : canCheckoutBundle
-                        ? isTaxUnsupportedRegion
-                          ? isEnglishCopy
-                            ? 'Unavailable on Web in your region'
-                            : 'お住まいの地域では Web 決済非対応'
-                          : !trialUsed
-                            ? isEnglishCopy
-                              ? 'Start 7-day free trial'
-                              : '7日間無料で始める'
-                            : isEnglishCopy
-                              ? 'Start Premium + Coaching'
-                              : 'プレミアム＋コーチングを始める'
-                        : isEnglishCopy
-                          ? 'View coaching'
-                          : 'コーチングを見る'}
+                  {bundleCtaLabel}
                 </button>
               )}
             </article>
           </div>
+
+          {mode === 'checkout' && checkoutEnabled && (
+            <div className="mt-8 max-w-2xl mx-auto space-y-4">
+              {campaignTexts && selectedPlan === 'bundle_monthly' && canCheckoutBundle && (
+                <div className="iap-campaign px-5 py-4 space-y-2">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <span className="inline-flex items-center gap-2 text-sm font-bold iap-keep"
+                      style={{ color: 'var(--lp-gold-deep)' }}
+                    >
+                      <FaTag className="w-3.5 h-3.5 shrink-0" aria-hidden />
+                      {campaignTexts.badge ||
+                        (isEnglishCopy ? 'Limited-time campaign' : '期間限定キャンペーン')}
+                    </span>
+                    {campaignTexts.discountedPriceLabel ? (
+                      <span
+                        className="text-base font-bold whitespace-nowrap"
+                        style={{ color: 'var(--lp-ink)' }}
+                      >
+                        {campaignTexts.discountedPriceLabel}
+                      </span>
+                    ) : null}
+                  </div>
+                  {campaignBody ? (
+                    <p
+                      className="text-sm leading-relaxed iap-keep"
+                      style={{ color: 'var(--lp-ink-muted)' }}
+                    >
+                      {campaignBody}
+                    </p>
+                  ) : null}
+                  <p className="text-xs" style={{ color: 'var(--lp-ink-muted)' }}>
+                    {isEnglishCopy
+                      ? 'Campaign discount is applied automatically at checkout.'
+                      : 'キャンペーン割引は決済画面で自動適用されます。'}
+                  </p>
+                </div>
+              )}
+
+              {checkout.billingPending && (
+                <p role="status" className="text-center text-xs" style={{ color: 'var(--lp-ink-muted)' }}>
+                  {isEnglishCopy
+                    ? 'Checking your subscription status...'
+                    : '契約状態を確認しています...'}
+                </p>
+              )}
+
+              {checkout.billingUnavailable && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-rose-500/45 bg-rose-950/40 px-4 py-3 text-xs text-rose-100 space-y-2"
+                >
+                  <p>
+                    {isEnglishCopy
+                      ? 'Could not verify your subscription status. Please reload and try again.'
+                      : '契約状態を確認できませんでした。再読み込みしてお試しください。'}
+                  </p>
+                  <button
+                    type="button"
+                    className="iap-btn-outline text-xs py-2"
+                    onClick={checkout.retryBilling}
+                    disabled={checkout.checkoutBusy}
+                  >
+                    {isEnglishCopy ? 'Retry' : '再試行'}
+                  </button>
+                </div>
+              )}
+
+              {checkout.showRegionSyncButton && (
+                <div className="rounded-xl border border-sky-500/40 bg-sky-950/35 px-4 py-3 space-y-2">
+                  <p className="text-xs text-sky-100 leading-relaxed iap-keep">
+                    {isEnglishCopy
+                      ? `Your account region/currency does not match your current location (${checkout.normalizedGeoCountry} / ${checkout.expectedSyncCurrency}).`
+                      : `アカウントの居住国・課金通貨が現在の接続地域（${checkout.normalizedGeoCountry} / ${checkout.expectedSyncCurrency}）と一致していません。`}
+                  </p>
+                  <button
+                    type="button"
+                    className="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-100 transition-colors disabled:opacity-50"
+                    disabled={checkout.checkoutBusy}
+                    onClick={() => void checkout.handleSyncRegion()}
+                  >
+                    {checkout.syncingRegion
+                      ? isEnglishCopy
+                        ? 'Syncing region...'
+                        : '地域設定を更新中...'
+                      : isEnglishCopy
+                        ? `Sync account to ${checkout.normalizedGeoCountry} (${checkout.expectedSyncCurrency})`
+                        : `現在の地域（${checkout.normalizedGeoCountry} / ${checkout.expectedSyncCurrency}）に合わせる`}
+                  </button>
+                </div>
+              )}
+
+              {checkout.trialNotice ? (
+                <p
+                  className="text-sm text-center leading-relaxed iap-keep"
+                  style={{ color: 'var(--lp-gold-deep)' }}
+                >
+                  {checkout.trialNotice}
+                </p>
+              ) : null}
+
+              {checkout.error && !isTaxUnsupportedRegion ? (
+                <p role="alert" className="text-rose-300 text-xs text-center">
+                  {checkout.error}
+                </p>
+              ) : null}
+
+              {checkout.copy.ctaFootnote && canCheckoutBundle && selectedPlan === 'bundle_monthly' ? (
+                <p
+                  className="text-xs text-center leading-relaxed iap-keep"
+                  style={{ color: 'var(--lp-ink-muted)' }}
+                >
+                  {checkout.copy.ctaFootnote}
+                </p>
+              ) : null}
+            </div>
+          )}
 
           {isTaxUnsupportedRegion && (
             <div
@@ -512,33 +698,28 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
             </div>
           )}
 
-          <p className="text-xs text-slate-500 text-center mt-8 max-w-3xl mx-auto">
-            {billingDescription}
+          <p
+            className="text-xs text-center mt-10 max-w-3xl mx-auto leading-relaxed iap-keep"
+            style={{ color: 'var(--lp-ink-muted)' }}
+          >
+            {billingCurrency === 'USD'
+              ? isEnglishCopy
+                ? `Prices shown in USD. Premium ${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}/mo · Premium + Coaching ${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}/mo.`
+                : `表示価格は USD です。プレミアム ${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}/月 · プレミアム＋コーチング ${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}/月。`
+              : isEnglishCopy
+                ? `Prices shown in JPY (tax incl.). Premium ¥${PREMIUM_PRICING_JPY.monthly.toLocaleString('en-US')}/mo · Premium + Coaching ¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('en-US')}/mo.`
+                : `表示価格は円（税込）です。プレミアム 月額¥${PREMIUM_PRICING_JPY.monthly.toLocaleString('ja-JP')} · プレミアム＋コーチング 月額¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('ja-JP')}。`}
           </p>
 
           {mode === 'view' && (
             <div className="text-center mt-8">
-              <button
-                type="button"
-                className="btn btn-outline border-slate-500"
-                onClick={() => {
-                  window.history.back();
-                }}
-              >
+              <button type="button" className="iap-btn-outline max-w-xs mx-auto" onClick={handleBack}>
                 {isEnglishCopy ? 'Back' : '戻る'}
               </button>
             </div>
           )}
         </div>
       </div>
-
-      <WebPaywallModal
-        open={showPaywall}
-        onClose={() => setShowPaywall(false)}
-        isEnglishCopy={isEnglishCopy}
-        source="pricing_table"
-        defaultSelection={paywallDefaultSelection}
-      />
     </div>
   );
 };
