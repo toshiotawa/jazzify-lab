@@ -1,5 +1,4 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { useLandingCopy } from '@/components/landing/useLandingCopy';
 import { getLpDiscordCommunityShot } from '@/components/landing/landingAssets';
 
@@ -71,10 +70,13 @@ export const LpCommunity: React.FC = () => {
                 </li>
               ))}
             </ul>
-            <Link to="/signup" className="lp-btn-gold px-8 py-3 text-sm inline-block">
+            <a href="#pricing" className="lp-btn-gold px-8 py-3 text-sm inline-block">
               {community.cta}
-            </Link>
-            <p className="lp-note mt-4" style={{ color: 'var(--lp-ink-muted)' }}>
+            </a>
+            <p
+              className="mt-4 text-sm font-semibold"
+              style={{ color: 'var(--lp-ink)' }}
+            >
               {community.note}
             </p>
           </div>

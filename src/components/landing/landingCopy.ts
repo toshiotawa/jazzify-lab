@@ -379,29 +379,29 @@ const NAV_EN: LandingNavLink[] = [
 const COMMUNITY_JA: LandingCommunityCopy = {
   eyebrow: 'COMMUNITY',
   heading: '仲間と練習を共有して、続けやすく。',
-  lead: 'Discordで練習報告や練習日記をシェアできます。',
+  lead: 'Discordコミュニティは有料プラン限定です。練習報告や練習日記を、同じ目標の仲間とシェアできます。',
   body: [
     '一人で続けるのが難しいときも、仲間の練習や日記が見えると続きやすくなります。',
-    'Jazzifyには日本語コミュニティ「Jazzify Japan」と、英語コミュニティ「Jazzify Global」があります。',
+    'Jazzifyには日本語コミュニティ「Jazzify Japan」と、英語コミュニティ「Jazzify Global」があります。どちらも有料プランの会員だけが参加できます。',
   ],
   communities: ['Jazzify Japan（日本語）', 'Jazzify Global（English）'],
-  imageAlt: 'Discordで練習日記や練習報告を共有するイメージ',
-  cta: '無料で始めてコミュニティへ',
-  note: 'Discordへの参加は有料会員向けの連携から行えます。公開の招待URLは掲載していません。',
+  imageAlt: '有料プラン限定のDiscordコミュニティで練習日記や練習報告を共有するイメージ',
+  cta: '有料プランでコミュニティに参加する',
+  note: 'Discordコミュニティはプレミアム以上の有料プラン会員限定です。無料プランでは参加できません。',
 };
 
 const COMMUNITY_EN: LandingCommunityCopy = {
   eyebrow: 'COMMUNITY',
   heading: 'Share practice with friends and keep going.',
-  lead: 'On Discord, members share practice reports and practice diaries.',
+  lead: 'The Discord community is for paid-plan members only. Share practice reports and diaries with people working toward the same goals.',
   body: [
     'Seeing how others practice makes it easier to stay consistent.',
-    'Jazzify has two communities: Jazzify Japan and Jazzify Global.',
+    'Jazzify has two communities: Jazzify Japan and Jazzify Global. Both are limited to paid-plan members.',
   ],
   communities: ['Jazzify Japan (Japanese)', 'Jazzify Global (English)'],
-  imageAlt: 'Illustration of sharing practice diaries and reports on Discord',
-  cta: 'Start free, then join the community',
-  note: 'Discord access is available through the members-only link flow. Public invite URLs are not listed here.',
+  imageAlt: 'Illustration of the paid-plan Discord community for sharing practice diaries and reports',
+  cta: 'Join the community with a paid plan',
+  note: 'The Discord community is limited to Premium and Coaching plan members. It is not included in Free.',
 };
 
 const COPY_JA: LandingCopy = {
@@ -735,7 +735,13 @@ const COPY_JA: LandingCopy = {
       priceSuffix: '/月（税込）',
       badge: null,
       highlights: [],
-      features: ['すべてのコース', 'すべてのモード', '目的別コース', '学習記録・称号'],
+      features: [
+        'すべてのコース',
+        'すべてのモード',
+        '目的別コース',
+        '学習記録・称号',
+        'Discordコミュニティ（有料プラン限定）',
+      ],
       cta: '月額プランを始める',
     },
     coachingBundle: {
@@ -749,6 +755,7 @@ const COPY_JA: LandingCopy = {
       ],
       features: [
         'Premiumの全機能（全コース・全モード）',
+        'Discordコミュニティ（有料プラン限定）',
         '14日間の個別練習プラン',
         '専用スライド教材',
         'コーチとの進捗共有・メッセージ',
@@ -827,6 +834,13 @@ const COPY_JA: LandingCopy = {
         answer: [
           '無料範囲の利用に、クレジットカード登録は必要ありません。',
           '有料プランを自分で申し込まない限り、料金は発生しません。',
+        ],
+      },
+      {
+        question: 'Discordコミュニティには誰が参加できますか？',
+        answer: [
+          'Discordコミュニティは有料プラン（プレミアム、またはプレミアム＋コーチング）の会員限定です。',
+          '無料プランでは参加できません。参加はアプリ内の有料会員向け連携から行います。',
         ],
       },
       {
@@ -1186,7 +1200,13 @@ const COPY_EN: LandingCopy = {
       priceSuffix: '/month',
       badge: null,
       highlights: [],
-      features: ['All courses', 'All game modes', 'Focused courses', 'Progress tracking & titles'],
+      features: [
+        'All courses',
+        'All game modes',
+        'Focused courses',
+        'Progress tracking & titles',
+        'Discord community (paid plans only)',
+      ],
       cta: 'Start monthly plan',
     },
     coachingBundle: {
@@ -1200,6 +1220,7 @@ const COPY_EN: LandingCopy = {
       ],
       features: [
         'All Premium features',
+        'Discord community (paid plans only)',
         '14-day personal practice plan',
         'Dedicated slide lessons',
         'Progress review & coach messaging',
@@ -1279,6 +1300,13 @@ const COPY_EN: LandingCopy = {
         answer: [
           'No credit card is required for the free tier.',
           'You will never be charged unless you sign up for a paid plan yourself.',
+        ],
+      },
+      {
+        question: 'Who can join the Discord community?',
+        answer: [
+          'The Discord community is limited to paid-plan members (Premium, or Premium + Coaching).',
+          'It is not included in Free. Members join through the in-app paid-member link flow.',
         ],
       },
       {

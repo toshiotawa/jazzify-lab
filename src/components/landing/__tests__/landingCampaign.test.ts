@@ -14,6 +14,12 @@ describe('landing marketing campaign copy', () => {
     expect(ja.pricing.coachingBundle.badge).toContain('キャンペーン');
     expect(ja.pricing.monthly.price).toBe('¥3,980');
     expect(ja.community.communities.join(' ')).toContain('Jazzify Japan');
+    expect(ja.community.cta).toContain('有料プラン');
+    expect(ja.community.note).toContain('有料プラン');
+    expect(ja.community.lead).toContain('有料プラン限定');
+    expect(ja.pricing.monthly.features.join(' ')).toContain('Discord');
+    expect(ja.pricing.coachingBundle.features.join(' ')).toContain('Discord');
+    expect(ja.pricing.free.features.join(' ')).not.toContain('Discord');
 
     expect(en.campaign).not.toBeNull();
     expect(en.campaign?.title).toContain('Coaching plan');
@@ -22,6 +28,12 @@ describe('landing marketing campaign copy', () => {
     expect(en.pricing.monthly.price).toBe('$24.99');
     expect(en.pricing.lead).toContain('Jan 15');
     expect(en.community.heading.toLowerCase()).toContain('practice');
+    expect(en.community.cta.toLowerCase()).toContain('paid plan');
+    expect(en.community.note.toLowerCase()).toContain('premium');
+    expect(en.community.lead.toLowerCase()).toContain('paid-plan');
+    expect(en.pricing.monthly.features.join(' ')).toContain('Discord');
+    expect(en.pricing.coachingBundle.features.join(' ')).toContain('Discord');
+    expect(en.pricing.free.features.join(' ')).not.toContain('Discord');
   });
 
   it('hides campaign copy after the regional deadline', () => {
