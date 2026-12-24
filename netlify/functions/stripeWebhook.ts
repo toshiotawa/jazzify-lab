@@ -17,6 +17,7 @@ import {
   emitPaidSubscribeConversions,
   emitTrialStartConversions,
 } from './lib/analyticsMilestones';
+import { fetchMigrationMappingByStripeSubId } from './lib/billingMigration';
 
 interface NetlifyEvent {
   httpMethod: string;
@@ -375,51 +376,80 @@ const subscriptionLooksTrialing = (subscription: Stripe.Subscription): boolean =
  * Stripe → GA4 / Meta / milestones for trial start and first paid purchase.
  * Idempotent via once-per-user milestone claim + stable Meta event_id / GA4 transaction_id.
  */
-const emitStripeConversionEvents = async (
+// Marketing only: never let an unavailable analytics dependency change billing results.
+export const emitStripeConversionEvents = async (
   supabase: ReturnType<typeof getSupabaseServiceClient>,
+  stripe: Stripe,
   stripeEvent: Stripe.Event,
   userId: string,
 ): Promise<void> => {
   const eventSourceUrl = resolveSiteUrl();
-
-  if (
-    stripeEvent.type === 'customer.subscription.created' ||
-    stripeEvent.type === 'customer.subscription.updated'
-  ) {
-    const subscription = stripeEvent.data.object as Stripe.Subscription;
-    if (subscriptionLooksTrialing(subscription)) {
-      await emitTrialStartConversions(supabase, userId, { eventSourceUrl });
-    }
-    return;
-  }
-
-  if (stripeEvent.type === 'checkout.session.completed' || stripeEvent.type === 'checkout.session.async_payment_succeeded') {
-    const session = stripeEvent.data.object as Stripe.Checkout.Session;
-    const subscription =
-      typeof session.subscription === 'object' && session.subscription !== null
-        ? session.subscription
-        : null;
-    if (subscription && subscriptionLooksTrialing(subscription)) {
-      await emitTrialStartConversions(supabase, userId, { eventSourceUrl });
-    }
-    return;
-  }
-
-  if (stripeEvent.type === 'invoice.paid' || stripeEvent.type === 'invoice.payment_succeeded') {
-    const invoice = stripeEvent.data.object as Stripe.Invoice;
-    const amountPaid = typeof invoice.amount_paid === 'number' ? invoice.amount_paid : 0;
-    if (amountPaid <= 0) {
+  try {
+    if (
+      stripeEvent.type === 'customer.subscription.created' ||
+      stripeEvent.type === 'customer.subscription.updated'
+    ) {
+      const subscription = stripeEvent.data.object as Stripe.Subscription;
+      if (subscriptionLooksTrialing(subscription) &&
+          !await fetchMigrationMappingByStripeSubId(supabase, subscription.id)) {
+        await emitTrialStartConversions(supabase, userId, { eventSourceUrl });
+      }
       return;
     }
-    const currency = typeof invoice.currency === 'string' ? invoice.currency.toUpperCase() : 'JPY';
-    const value = amountPaid / 100;
-    const transactionId = invoice.id || stripeEvent.id;
+
+    if (stripeEvent.type === 'checkout.session.completed' || stripeEvent.type === 'checkout.session.async_payment_succeeded') {
+      const session = stripeEvent.data.object as Stripe.Checkout.Session;
+      const subscription = typeof session.subscription === 'object' && session.subscription !== null
+        ? session.subscription
+        : null;
+      if (subscription && session.payment_status !== 'unpaid' &&
+          subscriptionLooksTrialing(subscription) &&
+          !await fetchMigrationMappingByStripeSubId(supabase, subscription.id)) {
+        await emitTrialStartConversions(supabase, userId, { eventSourceUrl });
+      }
+      return;
+    }
+
+    if (stripeEvent.type !== 'invoice.paid' && stripeEvent.type !== 'invoice.payment_succeeded') return;
+
+    const invoice = stripeEvent.data.object as Stripe.Invoice;
+    const amountPaid = invoice.amount_paid;
+    const currency = invoice.currency?.toUpperCase();
+    const subscriptionId = subscriptionIdFromInvoice(invoice);
+    if (!invoice.id || !subscriptionId || !Number.isSafeInteger(amountPaid) || amountPaid <= 0 ||
+        (currency !== 'JPY' && currency !== 'USD')) return;
+
+    // Manual invoices aren't subscription acquisitions. Trial conversion
+    // usually arrives as subscription_cycle, but can also be an early update.
+    if (invoice.billing_reason !== 'subscription_create' &&
+        invoice.billing_reason !== 'subscription_cycle' &&
+        invoice.billing_reason !== 'subscription_update') return;
+
+    // A migration bridge is an existing paid customer, not a trial or acquisition.
+    if (await fetchMigrationMappingByStripeSubId(supabase, subscriptionId)) return;
+
+    // Prevent an ordinary renewal from being counted even when an older member
+    // has no paid milestone. Only earlier positive invoices matter (trial zeros don't).
+    if (invoice.billing_reason !== 'subscription_create') {
+      const previous = stripe.invoices.list({
+        subscription: subscriptionId,
+        status: 'paid',
+        created: { lt: invoice.created },
+        limit: 100,
+      });
+      for await (const earlier of previous) {
+        if (earlier.amount_paid > 0) return;
+      }
+    }
+
     await emitPaidSubscribeConversions(supabase, userId, {
       currency,
-      value,
-      transactionId,
+      value: currency === 'JPY' ? amountPaid : amountPaid / 100,
+      transactionId: invoice.id,
       eventSourceUrl,
     });
+  } catch {
+    // Analytics are best effort. Do not fail or retry a billing webhook for attribution.
   }
 };
 
@@ -566,7 +596,7 @@ export const handler = async (event: NetlifyEvent) => {
     }
 
     if (result?.userId && result.kind !== 'ignored') {
-      await emitStripeConversionEvents(supabase, stripeEvent, result.userId);
+      await emitStripeConversionEvents(supabase, stripe, stripeEvent, result.userId);
     }
 
     await updateRecordedStripeEvent(
