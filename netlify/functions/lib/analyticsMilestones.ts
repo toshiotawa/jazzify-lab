@@ -52,7 +52,7 @@ const MILESTONE_COLUMN: Record<'trial_start' | 'paid', 'trial_start_at' | 'paid_
 
 /**
  * Returns true when the milestone was not yet recorded (first conversion for this user).
- * Still records the milestone when first; safe under concurrent webhooks via COALESCE in RPC.
+ * Atomic conditional update: only the webhook that sets the empty timestamp may emit.
  */
 export const claimFirstMilestoneConversion = async (
   supabase: SupabaseClient,
@@ -61,21 +61,22 @@ export const claimFirstMilestoneConversion = async (
 ): Promise<boolean> => {
   const column = MILESTONE_COLUMN[milestone];
   try {
-    const { data } = await supabase
+    // Insert only the identity, preserving other milestone columns on existing rows.
+    const { error: ensureError } = await supabase
       .from('user_milestones')
-      .select(column)
+      .upsert({ user_id: userId }, { onConflict: 'user_id', ignoreDuplicates: true });
+    if (ensureError) return false;
+
+    const now = new Date().toISOString();
+    const { data, error } = await supabase
+      .from('user_milestones')
+      .update({ [column]: now, updated_at: now })
       .eq('user_id', userId)
+      .is(column, null)
+      .select('user_id')
       .maybeSingle();
 
-    const existing = data && typeof data === 'object'
-      ? (data as Record<string, unknown>)[column]
-      : null;
-    if (typeof existing === 'string' && existing.length > 0) {
-      return false;
-    }
-
-    await recordUserMilestoneForUserSafe(supabase, userId, milestone);
-    return true;
+    return !error && data?.user_id === userId;
   } catch {
     return false;
   }

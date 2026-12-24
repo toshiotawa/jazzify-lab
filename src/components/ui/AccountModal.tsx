@@ -79,7 +79,7 @@ import {
 
 import { useAppRouteOpen } from '@/hooks/useAppRouteOpen';
 
-import { trackMetaStartTrial, trackMetaSubscribe } from '@/utils/analytics/metaPixel';
+import { trackMetaStartTrial } from '@/utils/analytics/metaPixel';
 import { refreshBillingStatusPayload } from '@/utils/billingStatusClient';
 
 import { isIOSWebView } from '@/utils/iosbridge';
@@ -736,12 +736,11 @@ const AccountPage: React.FC = () => {
           setCheckoutRejection(null);
           if (!browserConversionFired) {
             browserConversionFired = true;
-            // Deduped with server CAPI via start_trial_${userId} / subscribe_${userId}.
+            // Browser can confirm trial status; the paid conversion must come
+            // from the invoice webhook with the actual amount/currency.
             const billingSnapshot = await refreshBillingStatusPayload(accessToken);
-            if (billingSnapshot?.status === 'trial') {
+            if (!cancelled && billingSnapshot?.status === 'trial') {
               trackMetaStartTrial(userId);
-            } else {
-              trackMetaSubscribe(userId);
             }
           }
           break;
