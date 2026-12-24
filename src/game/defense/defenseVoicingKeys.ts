@@ -3,7 +3,12 @@
  */
 import { distance, transpose } from 'tonal';
 
-import type { DefensePhrase, DefensePhraseChord, DefenseStage } from '@/game/defense/defenseTypes';
+import type {
+  DefensePhrase,
+  DefensePhraseChord,
+  DefenseStaffLayout,
+  DefenseStage,
+} from '@/game/defense/defenseTypes';
 import {
   ALL_MAJOR_KEYS,
   KEY_FIFTHS_BY_MAJOR,
@@ -160,7 +165,9 @@ const transposeChordSymbol = (chordName: string, interval: string): string => {
   return transposeSingleChordSymbol(chordName, interval);
 };
 
-const staffForMidi = (midi: number): 1 | 2 => (midi < 60 ? 2 : 1);
+const staffForMidi = (midi: number, staffLayout: DefenseStaffLayout = 'grand'): 1 | 2 => (
+  staffLayout === 'grand' && midi < 60 ? 2 : 1
+);
 
 const transposeChordNoteNames = (
   chord: DefensePhraseChord,
@@ -175,6 +182,7 @@ const applyNoteNamesToChord = (
   chord: DefensePhraseChord,
   names: readonly string[],
   interval: string,
+  staffLayout: DefenseStaffLayout = 'grand',
 ): DefensePhraseChord => {
   const notes = chord.notes.map((note, noteIndex) => {
     const noteName = names[noteIndex] ?? note.noteName;
@@ -184,7 +192,7 @@ const applyNoteNamesToChord = (
       noteName,
       pitchMidi: midi,
       pitchClass: ((midi % 12) + 12) % 12,
-      staff: staffForMidi(midi),
+      staff: staffForMidi(midi, staffLayout),
       staffChordName: note.staffChordName
         ? transposeChordSymbol(note.staffChordName, interval)
         : undefined,
@@ -202,6 +210,7 @@ export const transposeDefensePhraseToKey = (
   referenceKey: MajorKey,
   targetKey: MajorKey,
   minLowestNote: string,
+  staffLayout: DefenseStaffLayout = 'grand',
 ): DefensePhrase => {
   const interval = distance(referenceKey, targetKey);
   if (!interval) {
@@ -215,7 +224,7 @@ export const transposeDefensePhraseToKey = (
     const count = nameGroups[chordIndex]?.length ?? 0;
     const slice = repositioned.slice(offset, offset + count);
     offset += count;
-    return applyNoteNamesToChord(chord, slice, interval);
+    return applyNoteNamesToChord(chord, slice, interval, staffLayout);
   });
   return {
     ...template,
@@ -239,7 +248,7 @@ export const collectDefenseVoicingKeyboardMidis = (stage: DefenseStage): number[
   const midis: number[] = [];
   const keys = stage.voicingDrill?.mode === 'keys' ? stage.voicingDrill.keys : DEFENSE_MAJOR_KEYS;
   for (const key of keys) {
-    const phrase = transposeDefensePhraseToKey(template, referenceKey, key, minNote);
+    const phrase = transposeDefensePhraseToKey(template, referenceKey, key, minNote, stage.staffLayout);
     for (const chord of phrase.chords) {
       for (const note of chord.notes) {
         midis.push(note.pitchMidi);
@@ -262,6 +271,6 @@ export const buildTransposedVoicingPhrases = (
   const referenceKey = stage.voicingLowestKey ?? 'C';
   const minNote = stage.voicingMinLowestNote ?? 'C3';
   return [
-    transposeDefensePhraseToKey(template, referenceKey, targetKey, minNote),
+    transposeDefensePhraseToKey(template, referenceKey, targetKey, minNote, stage.staffLayout),
   ];
 };

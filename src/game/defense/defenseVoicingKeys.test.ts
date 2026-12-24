@@ -286,4 +286,73 @@ describe('defenseVoicingKeys', () => {
       computeDefenseStageMidis(fPhrases).length,
     );
   });
+
+  it('keeps staff=1 on treble-only stages even when notes shift below C4', () => {
+    const templatePhrase: DefensePhrase = {
+      id: 'p-treble',
+      orderIndex: 0,
+      title: 'Chord Tones',
+      audioUrl: 'https://example.com/a.mp3',
+      loopStartMeasure: null,
+      loopEndMeasure: null,
+      keyFifths: 0,
+      requiredCompletionCount: 1,
+      chords: [
+        {
+          id: 'c-cm7',
+          orderIndex: 0,
+          chordName: 'CM7',
+          measureNumber: 1,
+          notes: [
+            { orderIndex: 0, pitchMidi: 60, pitchClass: 0, noteName: 'C4', staff: 1, stepIndex: 0 },
+            { orderIndex: 1, pitchMidi: 64, pitchClass: 4, noteName: 'E4', staff: 1, stepIndex: 0 },
+            { orderIndex: 2, pitchMidi: 67, pitchClass: 7, noteName: 'G4', staff: 1, stepIndex: 0 },
+            { orderIndex: 3, pitchMidi: 71, pitchClass: 11, noteName: 'B4', staff: 1, stepIndex: 0 },
+          ],
+        },
+      ],
+    };
+    const stage: DefenseStage = {
+      id: 's-treble',
+      slug: 's-treble',
+      stageNumber: 1,
+      title: 't',
+      titleEn: 't',
+      bpm: 120,
+      beatsPerBar: 4,
+      audioRegistrationMode: 'single_source',
+      audioUrl: 'https://example.com/a.mp3',
+      melodyAudioUrl: null,
+      progressionBars: null,
+      phraseBars: 4,
+      staffLayout: 'treble',
+      attackTrigger: 'measure',
+      keyFifths: 0,
+      requiredCompletionCount: 1,
+      difficultyLevel: 3,
+      surviveSeconds: 120,
+      playerHp: 20,
+      productionStaffHintMode: 'hidden_until_pressed',
+      productionKeyboardHintMode: 'hidden_until_pressed',
+      playStyle: 'chord_voicing',
+      voicingKeyMode: 'order',
+      voicingLowestKey: 'C',
+      voicingStartKey: 'C',
+      voicingMinLowestNote: 'C3',
+      playRootOnChordChange: false,
+      phrases: [templatePhrase],
+      progressionChords: [],
+    };
+    const treblePhrases = buildTransposedVoicingPhrases(stage, createInitialVoicingKeyState('order', 'C'));
+    const trebleNotes = treblePhrases[0]?.chords[0]?.notes ?? [];
+    expect(trebleNotes.every((note) => note.pitchMidi < 60)).toBe(true);
+    expect(trebleNotes.every((note) => note.staff === 1)).toBe(true);
+
+    const grandPhrases = buildTransposedVoicingPhrases(
+      { ...stage, staffLayout: 'grand' },
+      createInitialVoicingKeyState('order', 'C'),
+    );
+    const grandNotes = grandPhrases[0]?.chords[0]?.notes ?? [];
+    expect(grandNotes.every((note) => note.staff === 2)).toBe(true);
+  });
 });

@@ -97,6 +97,7 @@ type GuardStageInput = Pick<
   | 'callResponseLaps'
   | 'audioLoopBars'
   | 'playStyle'
+  | 'voicingDrill'
   | 'questionDrill'
 >;
 
@@ -144,6 +145,7 @@ const runDryRun = (
 
   let totalResponseSec = 0;
   let phraseIdx = 0;
+  let hpAtSteadyStart: number | null = null;
 
   while (runtime.result === 'playing' && totalResponseSec < MAX_RESPONSE_SIM_SEC) {
     const templateIndex = stage.playStyle === 'chord_voicing'
@@ -187,10 +189,13 @@ const runDryRun = (
       runtime.enemyBehavior = 'approach';
       let eventIndex = 0;
       let localT = 0;
-      while (localT < windowDur && runtime.result === 'playing') {
+      while (localT < windowDur && runtime.result === 'playing' && totalResponseSec < MAX_RESPONSE_SIM_SEC) {
         const step = Math.min(DRY_RUN_DT_SEC, windowDur - localT);
         localT += step;
         totalResponseSec += step;
+        if (totalResponseSec >= MAX_RESPONSE_SIM_SEC - ENDLESS_SURVIVAL_STEADY_SEC && hpAtSteadyStart === null) {
+          hpAtSteadyStart = runtime.playerHp;
+        }
 
         while (eventIndex < events.length && (events[eventIndex]?.timeSec ?? Infinity) <= localT + 1e-9) {
           performDefenseSlash(runtime, 0, difficulty);
@@ -222,8 +227,12 @@ const runDryRun = (
     }
   }
 
+  const steadySurvived = runtime.result === 'playing'
+    && totalResponseSec >= MAX_RESPONSE_SIM_SEC
+    && hpAtSteadyStart !== null
+    && runtime.playerHp >= hpAtSteadyStart;
   return {
-    cleared: runtime.result === 'clear',
+    cleared: runtime.result === 'clear' || steadySurvived,
     playerHp: runtime.playerHp,
   };
 };

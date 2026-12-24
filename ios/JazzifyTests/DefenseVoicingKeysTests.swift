@@ -365,4 +365,78 @@ final class DefenseVoicingKeysTests: XCTestCase {
         XCTAssertEqual(runtime.result, .playing)
         XCTAssertFalse(runtime.awaitingEndlessChoice)
     }
+
+    func testTrebleLayoutKeepsStaffOneEvenBelowMiddleC() {
+        let template = DefensePhraseDefinition(
+            id: "p-treble",
+            orderIndex: 0,
+            title: "Chord Tones",
+            audioUrl: "https://example.com/a.mp3",
+            loopStartMeasure: nil,
+            loopEndMeasure: nil,
+            keyFifths: 0,
+            requiredCompletionCount: 1,
+            chords: [
+                SurvivalPhraseChord(
+                    id: "c-cm7",
+                    orderIndex: 0,
+                    chordName: "CM7",
+                    measureNumber: 1,
+                    notes: [
+                        SurvivalPhraseChordNote(orderIndex: 0, pitchMidi: 60, pitchClass: 0, noteName: "C4", staff: 1, stepIndex: 0),
+                        SurvivalPhraseChordNote(orderIndex: 1, pitchMidi: 64, pitchClass: 4, noteName: "E4", staff: 1, stepIndex: 0),
+                        SurvivalPhraseChordNote(orderIndex: 2, pitchMidi: 67, pitchClass: 7, noteName: "G4", staff: 1, stepIndex: 0),
+                        SurvivalPhraseChordNote(orderIndex: 3, pitchMidi: 71, pitchClass: 11, noteName: "B4", staff: 1, stepIndex: 0),
+                    ]
+                ),
+            ]
+        )
+        func makeStage(staffLayout: DefenseStaffLayout) -> DefenseStageDefinition {
+            DefenseStageDefinition(
+                id: "s-treble",
+                slug: "s-treble",
+                stageNumber: 1,
+                title: "Test",
+                titleEn: "Test",
+                bpm: 120,
+                beatsPerBar: 4,
+                audioRegistrationMode: .singleSource,
+                audioUrl: "https://example.com/a.mp3",
+                melodyAudioUrl: nil,
+                progressionBars: nil,
+                phraseBars: 4,
+                staffLayout: staffLayout,
+                attackTrigger: .measure,
+                keyFifths: 0,
+                requiredCompletionCount: 1,
+                difficultyLevel: 3,
+                surviveSeconds: 120,
+                playerHp: 20,
+                productionStaffHintMode: "hidden_until_pressed",
+                productionKeyboardHintMode: "hidden_until_pressed",
+                playStyle: .chordVoicing,
+                voicingKeyMode: .order,
+                voicingLowestKey: "C",
+                voicingStartKey: "C",
+                voicingMinLowestNote: "C3",
+                playRootOnChordChange: false,
+                phrases: [template],
+                progressionChords: []
+            )
+        }
+        let keyState = DefenseVoicingKeys.createInitialKeyState(mode: .order, startKey: "C")
+        let trebleNotes = DefenseVoicingKeys.buildActivePhrases(
+            stage: makeStage(staffLayout: .treble),
+            keyState: keyState
+        ).first?.chords.first?.notes ?? []
+        XCTAssertEqual(trebleNotes.count, 4)
+        XCTAssertTrue(trebleNotes.allSatisfy { $0.pitchMidi < 60 })
+        XCTAssertTrue(trebleNotes.allSatisfy { $0.staff == 1 })
+
+        let grandNotes = DefenseVoicingKeys.buildActivePhrases(
+            stage: makeStage(staffLayout: .grand),
+            keyState: keyState
+        ).first?.chords.first?.notes ?? []
+        XCTAssertTrue(grandNotes.allSatisfy { $0.staff == 2 })
+    }
 }

@@ -1138,6 +1138,76 @@ final class DefenseCallResponseTests: XCTestCase {
         )
         XCTAssertEqual(switchAt, 7.15, accuracy: 1e-9)
     }
+
+    func testClearGuardKeepsNormalSpeedForLongRequiredCompletionCountStage() {
+        let chords = (0..<4).map { idx in
+            SurvivalPhraseChord(
+                id: "c-\(idx)",
+                orderIndex: idx,
+                chordName: "CM7",
+                measureNumber: idx + 1,
+                notes: [
+                    SurvivalPhraseChordNote(orderIndex: 0, pitchMidi: 60, pitchClass: 0, noteName: "C4", staff: 1, stepIndex: 0),
+                    SurvivalPhraseChordNote(orderIndex: 1, pitchMidi: 64, pitchClass: 4, noteName: "E4", staff: 1, stepIndex: 0),
+                    SurvivalPhraseChordNote(orderIndex: 2, pitchMidi: 67, pitchClass: 7, noteName: "G4", staff: 1, stepIndex: 0),
+                    SurvivalPhraseChordNote(orderIndex: 3, pitchMidi: 71, pitchClass: 11, noteName: "B4", staff: 1, stepIndex: 0),
+                ]
+            )
+        }
+        let phrase = DefensePhraseDefinition(
+            id: "p-long",
+            orderIndex: 0,
+            title: "Chord Tones",
+            audioUrl: "https://example.com/a.mp3",
+            loopStartMeasure: nil,
+            loopEndMeasure: nil,
+            keyFifths: 0,
+            requiredCompletionCount: 999,
+            chords: chords
+        )
+        let stage = DefenseStageDefinition(
+            id: "s-long",
+            slug: "s-long",
+            stageNumber: 1319,
+            title: "1625 L1",
+            titleEn: "1625 L1",
+            bpm: 120,
+            beatsPerBar: 4,
+            audioRegistrationMode: .singleSource,
+            audioUrl: "https://example.com/a.mp3",
+            melodyAudioUrl: nil,
+            progressionBars: nil,
+            phraseBars: 4,
+            audioLoopBars: 32,
+            callResponseBars: nil,
+            callResponseResponseBars: nil,
+            callResponseLaps: nil,
+            staffLayout: .treble,
+            attackTrigger: .measure,
+            keyFifths: 0,
+            requiredCompletionCount: 999,
+            difficultyLevel: 3,
+            surviveSeconds: 120,
+            playerHp: 20,
+            productionStaffHintMode: "hidden_until_pressed",
+            productionKeyboardHintMode: "hidden_until_pressed",
+            playStyle: .chordVoicing,
+            voicingKeyMode: .order,
+            voicingLowestKey: "C",
+            voicingStartKey: "C",
+            voicingMinLowestNote: "C3",
+            playRootOnChordChange: false,
+            phrases: [phrase],
+            progressionChords: [],
+            answerLayout: .horizontalUnordered
+        )
+        let guarded = DefenseCallResponseClearGuard.resolveGuardedDifficulty(
+            stage: stage,
+            phrases: [phrase],
+            tierLevel: 3
+        )
+        XCTAssertGreaterThan(guarded.enemySpeedPxPerSec, 20)
+    }
 }
 
 private extension DefenseStageDefinition {

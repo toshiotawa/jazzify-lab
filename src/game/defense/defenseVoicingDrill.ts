@@ -99,7 +99,13 @@ export const defenseVoicingDrillPhrases = (stage: DefenseStage, item: DrillItem)
   const template = stage.phrases[0];
   if (!template) return [];
   if (item.kind === 'key') {
-    return [transposeDefensePhraseToKey(template, stage.voicingLowestKey ?? 'C', item.key, stage.voicingMinLowestNote ?? 'C3')];
+    return [transposeDefensePhraseToKey(
+      template,
+      stage.voicingLowestKey ?? 'C',
+      item.key,
+      stage.voicingMinLowestNote ?? 'C3',
+      stage.staffLayout,
+    )];
   }
   const chord = template.chords[item.index];
   if (!chord) return [];

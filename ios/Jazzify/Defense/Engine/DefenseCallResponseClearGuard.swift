@@ -169,6 +169,8 @@ enum DefenseCallResponseClearGuard {
                         if let steadyHp = hpAtSteadyStart, runtime.playerHp < steadyHp {
                             return DryRunResult(cleared: false, playerHp: runtime.playerHp)
                         }
+                    } else if totalSimSec >= simLimit - endlessSurvivalSteadySec, hpAtSteadyStart == nil {
+                        hpAtSteadyStart = runtime.playerHp
                     }
 
                     while eventIndex < events.count, events[eventIndex].timeSec <= localT + 1e-9 {
@@ -194,7 +196,10 @@ enum DefenseCallResponseClearGuard {
             }
             return DryRunResult(cleared: runtime.playerHp >= steadyHp, playerHp: runtime.playerHp)
         }
-        return DryRunResult(cleared: runtime.result == .clear, playerHp: runtime.playerHp)
+        let steadySurvived = runtime.result == .playing
+            && totalSimSec >= simLimit
+            && hpAtSteadyStart.map { runtime.playerHp >= $0 } ?? false
+        return DryRunResult(cleared: runtime.result == .clear || steadySurvived, playerHp: runtime.playerHp)
     }
 
     private static func runDryRun(
@@ -246,6 +251,7 @@ enum DefenseCallResponseClearGuard {
 
         var totalResponseSec = 0.0
         var phraseIdx = 0
+        var hpAtSteadyStart: Int?
 
         while runtime.result == .playing, totalResponseSec < maxResponseSimSec {
             let phrase = phrases[phraseIdx % phrases.count]
@@ -284,10 +290,13 @@ enum DefenseCallResponseClearGuard {
                 runtime.enemyBehavior = .approach
                 var eventIndex = 0
                 var localT = 0.0
-                while localT < windowDur, runtime.result == .playing {
+                while localT < windowDur, runtime.result == .playing, totalResponseSec < maxResponseSimSec {
                     let step = min(dryRunDtSec, windowDur - localT)
                     localT += step
                     totalResponseSec += step
+                    if totalResponseSec >= maxResponseSimSec - endlessSurvivalSteadySec, hpAtSteadyStart == nil {
+                        hpAtSteadyStart = runtime.playerHp
+                    }
 
                     while eventIndex < events.count, events[eventIndex].timeSec <= localT + 1e-9 {
                         _ = DefenseGameLoop.performSlash(runtime: &runtime, difficulty: difficulty)
@@ -314,7 +323,10 @@ enum DefenseCallResponseClearGuard {
             }
         }
 
-        return DryRunResult(cleared: runtime.result == .clear, playerHp: runtime.playerHp)
+        let steadySurvived = runtime.result == .playing
+            && totalResponseSec >= maxResponseSimSec
+            && hpAtSteadyStart.map { runtime.playerHp >= $0 } ?? false
+        return DryRunResult(cleared: runtime.result == .clear || steadySurvived, playerHp: runtime.playerHp)
     }
 
     private static func applyEndlessAccel(runtime: inout DefenseRuntimeState, cap: DefenseCallResponseTier.EndlessAccelCap) {

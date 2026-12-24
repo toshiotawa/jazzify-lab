@@ -237,6 +237,33 @@ describe('resolveDefenseCallResponseGuardedDifficulty', () => {
     });
     expect(dMeasure.enemySpeedPxPerSec).toBeGreaterThanOrEqual(2);
   });
+
+  it('does not collapse enemy speed to 2 px/sec when requiredCompletionCount exceeds 600s dry-run cap', () => {
+    const fourBarChords = makePhrase(4, 4, 999);
+    const longVoicingStage = {
+      ...stageBase,
+      bpm: 120,
+      beatsPerBar: 4,
+      phraseBars: 4,
+      playerHp: 20,
+      attackTrigger: 'measure' as const,
+      playStyle: 'chord_voicing' as const,
+      requiredCompletionCount: 999,
+      callResponseBars: null,
+      callResponseResponseBars: null,
+      callResponseLaps: null,
+      audioLoopBars: 32,
+    };
+    const guarded = resolveDefenseCallResponseGuardedDifficulty(longVoicingStage, [fourBarChords], {
+      tierLevel: 3,
+      bpm: 120,
+      beatsPerBar: 4,
+      phraseBars: 4,
+      attackTrigger: 'measure',
+      phrases: [fourBarChords],
+    });
+    expect(guarded.enemySpeedPxPerSec).toBeGreaterThan(20);
+  });
 });
 
 describe('computeDefenseStarRank & endless accel', () => {

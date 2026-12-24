@@ -214,7 +214,8 @@ enum DefenseVoicingKeys {
                 template,
                 referenceKey: referenceKey,
                 targetKey: keyState.currentKey,
-                minLowestNote: minNote
+                minLowestNote: minNote,
+                staffLayout: stage.staffLayout
             ),
         ]
     }
@@ -241,7 +242,8 @@ enum DefenseVoicingKeys {
                 template,
                 referenceKey: referenceKey,
                 targetKey: key,
-                minLowestNote: minNote
+                minLowestNote: minNote,
+                staffLayout: stage.staffLayout
             )
             for chord in phrase.chords {
                 for note in chord.notes {
@@ -256,7 +258,8 @@ enum DefenseVoicingKeys {
         _ template: DefensePhraseDefinition,
         referenceKey: String,
         targetKey: String,
-        minLowestNote: String
+        minLowestNote: String,
+        staffLayout: DefenseStaffLayout = .grand
     ) -> DefensePhraseDefinition {
         let keyFifths = TrainingTwoHandVoicingTables.abaSet(key: targetKey)?.keyFifths ?? template.keyFifths
         let interval = transposeIntervalSpec(referenceKey: referenceKey, targetKey: targetKey)
@@ -276,7 +279,8 @@ enum DefenseVoicingKeys {
                 chord,
                 names: slice,
                 referenceKey: referenceKey,
-                targetKey: targetKey
+                targetKey: targetKey,
+                staffLayout: staffLayout
             )
         }
         return DefensePhraseDefinition(
@@ -304,7 +308,8 @@ enum DefenseVoicingKeys {
         _ chord: SurvivalPhraseChord,
         names: [String],
         referenceKey: String,
-        targetKey: String
+        targetKey: String,
+        staffLayout: DefenseStaffLayout
     ) -> SurvivalPhraseChord {
         let interval = transposeIntervalSpec(referenceKey: referenceKey, targetKey: targetKey)
         let notes = zip(chord.notes.indices, chord.notes).map { index, note in
@@ -319,7 +324,7 @@ enum DefenseVoicingKeys {
                 pitchMidi: midi,
                 pitchClass: ((midi % 12) + 12) % 12,
                 noteName: name,
-                staff: midi < 60 ? 2 : 1,
+                staff: staffLayout == .grand && midi < 60 ? 2 : 1,
                 stepIndex: note.stepIndex,
                 staffChordName: staffLabel
             )
