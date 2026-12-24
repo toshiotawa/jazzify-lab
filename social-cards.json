@@ -1,0 +1,14 @@
+{
+  "ja": {
+    "title": "Jazzify｜弾いて、吹いて、ジャズを学ぶゲーム",
+    "description": "あなたの演奏をリアルタイムで判定。今日、何を練習すればいいかがわかる、ジャズ学習ゲーム。",
+    "image": "https://jazzify.jp/og/jazzify-controller-ja.jpg",
+    "alt": "Jazzify｜あなたの楽器が、コントローラー。"
+  },
+  "en": {
+    "title": "Jazzify | Learn Jazz by Playing Your Instrument",
+    "description": "Play guitar, saxophone, or piano and get instant feedback through your mic or MIDI. Jazzify helps you decide what to practice today.",
+    "image": "https://en.jazzify.jp/og/jazzify-controller-en.jpg",
+    "alt": "Jazzify | Your instrument is the controller."
+  }
+}

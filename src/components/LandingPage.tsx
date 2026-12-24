@@ -67,7 +67,6 @@ const LandingPage: React.FC = () => {
         title={copy.seo.title}
         description={copy.seo.description}
         htmlLang={isEnglishLanding ? 'en' : 'ja'}
-        ogImage={isEnglishLanding ? 'https://en.jazzify.jp/coaching-examples/plan-en.webp' : 'https://jazzify.jp/coaching-examples/plan-ja.webp'}
       />
 
       <div className="relative flex-1 overflow-y-auto overflow-x-hidden" ref={scrollRef} style={{ background: 'var(--lp-bg)' }}>
