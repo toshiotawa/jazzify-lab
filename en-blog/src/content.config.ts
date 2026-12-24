@@ -1,6 +1,10 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { BLOG_ORIGIN, DEFAULT_OG_IMAGE } from './lib/blog';
+
+// Previously imported articles store the old default explicitly. Keep custom artwork intact.
+const legacyImage = `${BLOG_ORIGIN}/newLP/hero-poster.webp`;
 
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/data/blog' }),
@@ -25,7 +29,7 @@ const blog = defineCollection({
     categoryLabel: z.string(),
     tags: z.array(z.string()),
     relatedSlugs: z.array(z.string()).length(3),
-    ogImage: z.url(),
+    ogImage: z.url().transform((url) => url === legacyImage ? DEFAULT_OG_IMAGE : url),
   }),
 });
 

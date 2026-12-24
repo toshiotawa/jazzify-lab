@@ -1,6 +1,7 @@
+import cards from '../../social-cards.json';
+
 export const JA_SITE_ORIGIN = 'https://jazzify.jp';
 export const EN_SITE_ORIGIN = 'https://en.jazzify.jp';
-export const DEFAULT_OG_IMAGE_PATH = '/newLP/hero-poster.webp';
 
 export interface PublicPageSeoMeta {
   title: string;
@@ -14,6 +15,8 @@ export interface PublicPageSeoUrls {
   ogLocale: 'ja_JP' | 'en_US';
   ogLocaleAlternate: 'ja_JP' | 'en_US';
   ogImage: string;
+  ogImageAlt: string;
+  landingCard?: PublicPageSeoMeta;
 }
 
 const normalizePathname = (pathname: string): string => {
@@ -32,12 +35,15 @@ export const buildPublicPageSeoUrls = (
   const isEnglishHost = siteOrigin === EN_SITE_ORIGIN;
   const canonicalOrigin = isEnglishHost ? EN_SITE_ORIGIN : JA_SITE_ORIGIN;
 
+  const card = isEnglishHost ? cards.en : cards.ja;
   return {
     canonical: `${canonicalOrigin}${normalizedPath}`,
     jaUrl: `${JA_SITE_ORIGIN}${normalizedPath}`,
     enUrl: `${EN_SITE_ORIGIN}${normalizedPath}`,
     ogLocale: isEnglishHost ? 'en_US' : 'ja_JP',
     ogLocaleAlternate: isEnglishHost ? 'ja_JP' : 'en_US',
-    ogImage: `${canonicalOrigin}${DEFAULT_OG_IMAGE_PATH}`,
+    ogImage: card.image,
+    ogImageAlt: card.alt,
+    landingCard: normalizedPath === '/' ? card : undefined,
   };
 };

@@ -6,14 +6,12 @@ import { buildPublicPageSeoUrls, type PublicPageSeoMeta } from '@/utils/publicPa
 
 interface PublicPageHelmetProps extends PublicPageSeoMeta {
   htmlLang?: 'ja' | 'en';
-  ogImage?: string;
 }
 
 const PublicPageHelmet: React.FC<PublicPageHelmetProps> = ({
   title,
   description,
   htmlLang,
-  ogImage,
 }) => {
   const { pathname } = useLocation();
   const seoUrls = useMemo(() => {
@@ -25,6 +23,7 @@ const PublicPageHelmet: React.FC<PublicPageHelmetProps> = ({
     }
     return buildPublicPageSeoUrls(pathname, siteOrigin);
   }, [pathname]);
+  const share = seoUrls.landingCard ?? { title, description };
 
   return (
     <Helmet htmlAttributes={htmlLang ? { lang: htmlLang } : undefined}>
@@ -36,16 +35,21 @@ const PublicPageHelmet: React.FC<PublicPageHelmetProps> = ({
       <link rel="alternate" hrefLang="x-default" href={seoUrls.jaUrl} />
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content="Jazzify" />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={description} />
+      <meta property="og:title" content={share.title} />
+      <meta property="og:description" content={share.description} />
       <meta property="og:url" content={seoUrls.canonical} />
       <meta property="og:locale" content={seoUrls.ogLocale} />
       <meta property="og:locale:alternate" content={seoUrls.ogLocaleAlternate} />
-      <meta property="og:image" content={ogImage ?? seoUrls.ogImage} />
+      <meta property="og:image" content={seoUrls.ogImage} />
+      <meta property="og:image:type" content="image/jpeg" />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content={seoUrls.ogImageAlt} />
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content={title} />
-      <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={ogImage ?? seoUrls.ogImage} />
+      <meta name="twitter:title" content={share.title} />
+      <meta name="twitter:description" content={share.description} />
+      <meta name="twitter:image" content={seoUrls.ogImage} />
+      <meta name="twitter:image:alt" content={seoUrls.ogImageAlt} />
     </Helmet>
   );
 };

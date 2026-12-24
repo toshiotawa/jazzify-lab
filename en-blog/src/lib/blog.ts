@@ -1,3 +1,5 @@
+import cards from '../../../social-cards.json';
+
 export const CATEGORY_LABELS = {
   'album-guides': 'Album Guides',
   'artists-listening': 'Artists & Listening',
@@ -18,7 +20,8 @@ export const CATEGORIES = [
 
 export const BLOG_PATH = '/blog/';
 export const BLOG_ORIGIN = 'https://en.jazzify.jp';
-export const DEFAULT_OG_IMAGE = `${BLOG_ORIGIN}/newLP/hero-poster.webp`;
+export const DEFAULT_OG_IMAGE = cards.en.image;
+export const DEFAULT_OG_ALT = cards.en.alt;
 
 export const articlePath = (slug: string): string => `${BLOG_PATH}${slug}/`;
 export const categoryPath = (category: BlogCategory): string =>

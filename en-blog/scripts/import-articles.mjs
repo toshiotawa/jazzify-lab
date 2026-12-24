@@ -1,11 +1,11 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import cards from '../../social-cards.json' with { type: 'json' };
 
 const EXPECTED_ARTICLE_COUNT = 102;
 const PUBLISHED_AT = process.env.BLOG_PUBLISHED_AT || '2026-07-15';
 const AUTHOR = 'Toshio Nagayoshi';
 const CDN_BASE = 'https://jazzify-cdn.com/blog';
-const DEFAULT_OG_IMAGE = 'https://en.jazzify.jp/newLP/hero-poster.webp';
 
 const CATEGORY_GROUPS = [
   {
@@ -321,7 +321,7 @@ const buildMarkdown = (metadata, body, category) => {
     yamlLine('categoryLabel', category.label),
     yamlLine('tags', [primaryKeyword, ...secondaryKeywords]),
     yamlLine('relatedSlugs', relatedSlugs(category, slug)),
-    yamlLine('ogImage', DEFAULT_OG_IMAGE),
+    yamlLine('ogImage', cards.en.image),
   ].join('\n');
   return `---\n${frontmatter}\n---\n\n${normalizeBody(body, slug, category.slug)}\n`;
 };
