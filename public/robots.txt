@@ -4,8 +4,17 @@ Disallow: /main/
 
 Sitemap: https://jazzify.jp/sitemap.xml
 Sitemap: https://en.jazzify.jp/sitemap.xml
+Sitemap: https://en.jazzify.jp/seo-locales-sitemap.xml
 Sitemap: https://en.jazzify.jp/blog/sitemap-index.xml
 Sitemap: https://de.jazzify.jp/sitemap.xml
 Sitemap: https://de.jazzify.jp/blog/sitemap-index.xml
 Sitemap: https://fr.jazzify.jp/sitemap.xml
 Sitemap: https://fr.jazzify.jp/blog/sitemap-index.xml
+Sitemap: https://ko.jazzify.jp/sitemap.xml
+Sitemap: https://ko.jazzify.jp/blog/sitemap-index.xml
+Sitemap: https://zh-hant.jazzify.jp/sitemap.xml
+Sitemap: https://zh-hant.jazzify.jp/blog/sitemap-index.xml
+Sitemap: https://it.jazzify.jp/sitemap.xml
+Sitemap: https://it.jazzify.jp/blog/sitemap-index.xml
+Sitemap: https://es.jazzify.jp/sitemap.xml
+Sitemap: https://es.jazzify.jp/blog/sitemap-index.xml
