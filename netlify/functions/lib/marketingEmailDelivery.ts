@@ -8,6 +8,7 @@
 import { createHmac, timingSafeEqual } from 'crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Resend } from 'resend';
+import { normalizeAppLocale } from '../../../src/i18n/locales';
 import {
   buildMarketingEmail,
   MARKETING_EMAIL_FROM,
@@ -54,8 +55,8 @@ export const resolveMarketingLocale = (
   preferredLocale: string | null,
   country: string | null,
 ): MarketingEmailLocale => {
-  if (preferredLocale === 'en') return 'en';
-  if (preferredLocale === 'ja') return 'ja';
+  const normalized = normalizeAppLocale(preferredLocale);
+  if (normalized) return normalized;
   if (country && country.toUpperCase() !== 'JP') return 'en';
   return 'ja';
 };

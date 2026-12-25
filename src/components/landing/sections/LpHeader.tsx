@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { getLandingCopy } from '@/components/landing/landingCopy';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { LpLanguageSwitcher } from '@/components/landing/LpLanguageSwitcher';
+import { useLandingCopy } from '@/components/landing/useLandingCopy';
 
 const scrollToSection = (event: React.MouseEvent<HTMLAnchorElement>, id: string): void => {
   event.preventDefault();
@@ -9,7 +9,7 @@ const scrollToSection = (event: React.MouseEvent<HTMLAnchorElement>, id: string)
 };
 
 export const LpHeader: React.FC = () => {
-  const copy = getLandingCopy(shouldUseEnglishCopy());
+  const { copy, locale } = useLandingCopy();
 
   return (
     <header
@@ -49,7 +49,8 @@ export const LpHeader: React.FC = () => {
           ))}
         </nav>
 
-        <div className="flex items-center gap-3 sm:gap-4">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <LpLanguageSwitcher currentLocale={locale} variant="header" className="hidden sm:inline-flex" />
           <Link
             to="/login"
             className="hidden sm:inline-flex text-sm font-semibold transition-colors text-[var(--lp-ink-muted)] hover:text-[var(--lp-gold-deep)]"

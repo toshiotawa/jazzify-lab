@@ -64,6 +64,11 @@
     Cache-Control = "public, max-age=0, must-revalidate"
 
 [[headers]]
+  for = "/index-de.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
   for = "/assets/*"
   [headers.values]
     Cross-Origin-Embedder-Policy = "credentialless"
@@ -233,6 +238,23 @@
 [[redirects]]
   from = "https://en.jazzify.jp/*"
   to = "/index-en.html"
+  status = 200
+
+# de.jazzify.jp: ドイツ語ブログ・LP・SPAフォールバック
+[[redirects]]
+  from = "https://de.jazzify.jp/blog/*"
+  to = "/blog/de/:splat"
+  status = 200
+
+[[redirects]]
+  from = "https://de.jazzify.jp/"
+  to = "/index-de.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://de.jazzify.jp/*"
+  to = "/index-de.html"
   status = 200
 
 # SPAのキャッチオールリダイレクト（assetsを除くすべてのパス）

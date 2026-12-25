@@ -160,7 +160,7 @@ struct SettingsView: View {
                     Task { await appState.updateLocale(newLocale) }
                 }
             )) {
-                ForEach(AppLocale.allCases, id: \.self) { loc in
+                ForEach(AppLocale.publishedCases, id: \.self) { loc in
                     Text(loc.displayName).tag(loc)
                 }
             }

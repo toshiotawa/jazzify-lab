@@ -1,3 +1,4 @@
+import { isNonJapaneseLocale } from '@/i18n/locales';
 import {
   isWebCheckoutSupportedCountry,
   normalizeIsoCountryCode,
@@ -91,7 +92,7 @@ export function isJapanStripeEligible(profile: JapanStripeEligibilityInput): boo
   }
 
   if (profile.isEnglishCopy === true) return false;
-  if (profile.preferred_locale === 'en') return false;
+  if (isNonJapaneseLocale(profile.preferred_locale)) return false;
 
   return (
     profileCountryIsJapan === true ||

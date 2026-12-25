@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getLandingCopy } from '@/components/landing/landingCopy';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useLandingCopy } from '@/components/landing/useLandingCopy';
 
 const faqLinkClass =
   'underline transition-colors hover:text-[var(--lp-gold-deep)]';
 
 export const LpFaq: React.FC = () => {
-  const copy = getLandingCopy(shouldUseEnglishCopy());
+  const { copy } = useLandingCopy();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   const toggleItem = (index: number): void => {

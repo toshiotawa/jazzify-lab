@@ -1,4 +1,6 @@
-export type HelpLocale = 'ja' | 'en';
+import type { AppLocale } from '@/i18n/locales';
+
+export type HelpLocale = AppLocale;
 
 export interface HelpAmazonSearchLink {
   keyword: string;
@@ -68,14 +70,16 @@ export interface HelpMidiKeyboardChoiceCopy {
   iosMidiCrossLinkSuffix: string;
 }
 
-const AMAZON_SEARCH_BASE: Record<HelpLocale, string> = {
+const AMAZON_SEARCH_BASE: Partial<Record<HelpLocale, string>> & { ja: string; en: string } = {
   ja: 'https://www.amazon.co.jp/s',
   en: 'https://www.amazon.com/s',
+  de: 'https://www.amazon.de/s',
 };
 
 export const buildAmazonSearchUrl = (locale: HelpLocale, keyword: string): string => {
   const params = new URLSearchParams({ k: keyword });
-  return `${AMAZON_SEARCH_BASE[locale]}?${params.toString()}`;
+  const base = AMAZON_SEARCH_BASE[locale] ?? AMAZON_SEARCH_BASE.en;
+  return `${base}?${params.toString()}`;
 };
 
 const HELP_IOS_MIDI_JA: HelpIosMidiCopy = {
@@ -365,17 +369,164 @@ const HELP_MIDI_KEYBOARD_CHOICE_EN: HelpMidiKeyboardChoiceCopy = {
   iosMidiCrossLinkSuffix: '.',
 };
 
-const HELP_IOS_MIDI_COPY: Record<HelpLocale, HelpIosMidiCopy> = {
+const HELP_IOS_MIDI_DE: HelpIosMidiCopy = {
+  pageTitle: 'MIDI-Geräte mit iPhone / iPad verwenden',
+  helmetTitle: 'MIDI auf iPhone / iPad — Jazzify',
+  seoDescription:
+    'So verbindest du ein MIDI-Keyboard auf iPhone oder iPad mit Jazzify. Schritt-für-Schritt-Anleitung für USB Type-C und Lightning.',
+  backButtonLabel: '← Zurück',
+  backButtonAria: 'Zur vorherigen Seite zurückkehren',
+  intro:
+    'Wenn du ein MIDI-Keyboard (Digitalpiano) an dein iPhone oder iPad anschließt, übst du wie an einem echten Instrument. Hier zeigen wir dir, wie die Verbindung funktioniert.',
+  usbcHeading: 'iPhone / iPad mit USB-C-Anschluss',
+  usbcBody:
+    'Bei iPhone/iPad-Modellen mit USB-C kannst du dein Keyboard oft direkt ohne Kamera-Adapter anschließen. Beim iPhone gibt es USB-C ab dem iPhone 15.',
+  usbcExamples: [
+    {
+      heading: 'iPhone — Variante 1 (Type-C → Type-B-Kabel)',
+      imageAlt: 'Beispiel für die direkte Verbindung zwischen USB-C-iPhone und MIDI-Keyboard',
+      diagram: 'iPhone — Kabel (Type-C ↔ Type-B) — MIDI-Keyboard',
+      amazonLinks: [
+        { keyword: 'USB-C auf USB-B Kabel', linkLabel: 'Auf Amazon suchen' },
+      ],
+    },
+    {
+      heading: 'iPhone — Variante 2 (Type-A → Type-B-Kabel + Hub)',
+      imageAlt: 'Beispiel für die Verbindung über einen USB-C-Hub am iPhone',
+      diagram: 'iPhone — Type-C-Hub — Kabel (Type-A ↔ Type-B) — MIDI-Keyboard',
+      amazonLinks: [
+        { keyword: 'USB-C Hub', linkLabel: 'USB-C-Hubs auf Amazon suchen' },
+        { keyword: 'USB-A auf USB-B Kabel', linkLabel: 'USB-A-zu-USB-B-Kabel auf Amazon suchen' },
+      ],
+    },
+    {
+      heading: 'iPad — Variante 1 (Type-C → Type-B-Kabel)',
+      imageAlt: 'Beispiel für die direkte Verbindung zwischen USB-C-iPad und MIDI-Keyboard',
+      diagram: 'iPad — Kabel (Type-C ↔ Type-B) — MIDI-Keyboard',
+      amazonLinks: [
+        { keyword: 'USB-C auf USB-B Kabel', linkLabel: 'Auf Amazon suchen' },
+      ],
+    },
+    {
+      heading: 'iPad — Variante 2 (Type-A → Type-B-Kabel + Hub)',
+      imageAlt: 'Beispiel für die Verbindung über einen USB-C-Hub am iPad',
+      diagram: 'iPad — Type-C-Hub — Kabel (Type-A ↔ Type-B) — MIDI-Keyboard',
+      amazonLinks: [
+        { keyword: 'USB-C Hub', linkLabel: 'USB-C-Hubs auf Amazon suchen' },
+        { keyword: 'USB-A auf USB-B Kabel', linkLabel: 'USB-A-zu-USB-B-Kabel auf Amazon suchen' },
+      ],
+    },
+  ],
+  usbcClosing: 'Wähle das Kabel passend zum Anschluss deines MIDI-Keyboards.',
+  lightningHeading: 'iPhone / iPad mit Lightning-Anschluss',
+  lightningBody:
+    'Für iPhone/iPad-Modelle mit Lightning-Anschluss benötigst du den offiziellen „Lightning auf USB Kamera-Adapter“ von Apple. Beim iPhone betrifft das iPhone 14 und älter. Verbinde alles in dieser Reihenfolge:',
+  lightningExamples: [
+    {
+      heading: 'iPhone (Lightning-Anschluss)',
+      imageAlt: 'Beispiel für die Verbindung zwischen Lightning-iPhone und MIDI-Keyboard',
+      diagram: 'iPhone — Kamera-Adapter — Kabel (Type-A ↔ Type-B) — MIDI-Keyboard',
+      amazonLinks: [
+        { keyword: 'Lightning auf USB Kamera Adapter', linkLabel: 'Kamera-Adapter auf Amazon suchen' },
+        { keyword: 'USB-A auf USB-B Kabel', linkLabel: 'USB-A-zu-USB-B-Kabel auf Amazon suchen' },
+      ],
+    },
+    {
+      heading: 'iPad (Lightning-Anschluss)',
+      imageAlt: 'Beispiel für die Verbindung zwischen Lightning-iPad und MIDI-Keyboard',
+      diagram: 'iPad — Kamera-Adapter — Kabel (Type-A ↔ Type-B) — MIDI-Keyboard',
+      amazonLinks: [
+        { keyword: 'Lightning auf USB Kamera Adapter', linkLabel: 'Kamera-Adapter auf Amazon suchen' },
+        { keyword: 'USB-A auf USB-B Kabel', linkLabel: 'USB-A-zu-USB-B-Kabel auf Amazon suchen' },
+      ],
+    },
+  ],
+  tipsHeading: 'Tipps zur Verbindung',
+  tips: [
+    'Prüfe, ob dein MIDI-Keyboard eingeschaltet ist.',
+    'Sobald es verbunden ist, erkennt die App dein MIDI-Gerät automatisch.',
+    'Falls die Verbindung nicht klappt, stecke das Kabel kurz aus und wieder ein oder starte die App neu.',
+  ],
+  midiChoiceLinkPrefix: 'Empfehlungen für dein Setup findest du unter ',
+  midiChoiceLinkLabel: 'MIDI-Keyboard auswählen',
+  midiChoiceLinkSuffix: '.',
+  contactLinkLabel: 'Kontaktformular',
+};
+
+const HELP_MIDI_KEYBOARD_CHOICE_DE: HelpMidiKeyboardChoiceCopy = {
+  pageTitle: 'MIDI-Keyboard auswählen',
+  helmetTitle: 'MIDI-Keyboard auswählen — Jazzify',
+  seoDescription:
+    'So wählst du das passende MIDI-Keyboard für Jazzify. Kompakte vs. große Tastaturen, Beispielmodelle und Tipps.',
+  backButtonLabel: '← Zurück',
+  backButtonAria: 'Zur vorherigen Seite zurückkehren',
+  conclusionHeading: 'Kurz gesagt',
+  conclusionLead:
+    'Für ein gutes Jazzify-Erlebnis empfehlen wir mindestens 49 Tasten. Wenn du unsicher bist, wähle 61 Tasten – die ideale Balance für Akkorde, beidhändiges Spiel und Jazz-Voicings.',
+  conclusionSmallKeyboard:
+    'Kompakte Keyboards mit 25–37 Tasten funktionieren zwar, wirken bei beidhändigen Voicings aber schnell eng.',
+  conclusionFullSize:
+    '88 Tasten lohnen sich vor allem, wenn du zusätzlich klassisch Klavier übst oder Musik produzierst.',
+  conclusionSummaryLabel: 'Auf einen Blick:',
+  conclusionSummary: 'Unsicher? Nimm 61 Tasten. Günstiger Einstieg? Mindestens 49 Tasten. 88 Tasten für volle Klavierbreite.',
+  sizeHeading: 'Tastenanzahl im Überblick',
+  sizeTable: `Tasten     Eignung                        In Jazzify
+25–37      Testen / unterwegs             Geht, aber eng für Jazzpiano
+49         Empfohlenes Minimum            Guter Einstieg in die App
+61         Bester Allrounder              Erste Wahl bei Unsicherheit
+88         Voller Umfang / Allzweck       Stark bei vollem Klavierbedarf`,
+  sizeNote:
+    'Beim Jazzpiano greift die linke Hand oft Grundtöne und Shell-Voicings, während die rechte Akkorde oder Melodien spielt – zu wenig Tasten werden schnell eng.',
+  modelsHeading: 'Beispielmodelle (zur Orientierung)',
+  modelsIntro:
+    'Die M-Audio Keystation-Serie ist eine verbreitete, unkomplizierte USB-MIDI-Wahl. Da Preise je nach Shop und Verfügbarkeit schwanken, findest du hier direkte Amazon-Suchlinks.',
+  models: [
+    {
+      badge: 'Einstieg / platzsparend',
+      title: 'Keystation Mini 32',
+      imageAlt: 'Abbildung Keystation Mini 32',
+      body: 'Praktisch zum Ausprobieren oder für unterwegs. Eher zum ersten Setup als für intensives beidhändiges Jazzpiano-Üben.',
+      amazonSearch: { keyword: 'Keystation Mini 32', linkLabel: 'Auf Amazon ansehen' },
+    },
+    {
+      badge: 'Beste Standardwahl',
+      title: 'Keystation 61 MK3',
+      imageAlt: 'Abbildung Keystation 61 MK3',
+      body: 'Die ausgewogenste Größe für Akkordtraining und beidhändige Übungen in Jazzify. Eine solide Standardempfehlung.',
+      amazonSearch: { keyword: 'Keystation 61 MK3', linkLabel: 'Auf Amazon ansehen' },
+    },
+    {
+      badge: 'Voller Umfang / vielseitig',
+      title: 'Keystation 88 MK3',
+      imageAlt: 'Abbildung Keystation 88 MK3',
+      body: 'Alle 88 Tasten für weite beidhändige Voicings und das gewohnte Klaviergefühl – auch stark in Kombination mit einer DAW.',
+      amazonSearch: { keyword: 'Keystation 88 MK3', linkLabel: 'Auf Amazon ansehen' },
+    },
+  ],
+  disclaimerHeading: 'Ein MIDI-Keyboard erzeugt allein keinen Ton',
+  disclaimerBody:
+    'Ein MIDI-Keyboard ist nicht unbedingt ein Digitalpiano mit eingebauten Lautsprechern. Du verbindest es mit iPhone, iPad, PC oder Mac und hörst den Klang über eine App oder Software-Instrumente.',
+  disclaimerNote:
+    'Viele Hersteller beschreiben sie als „USB-MIDI-Controller für virtuelle Instrumente“. Sie senden Spieldaten an einen Klangerzeuger – sie sind nicht selbst der Klangerzeuger.',
+  iosMidiCrossLinkPrefix: 'Kabel und Anschlussschritte findest du unter ',
+  iosMidiCrossLinkLabel: 'MIDI auf iPhone / iPad',
+  iosMidiCrossLinkSuffix: '.',
+};
+
+const HELP_IOS_MIDI_COPY: Partial<Record<HelpLocale, HelpIosMidiCopy>> & { ja: HelpIosMidiCopy; en: HelpIosMidiCopy } = {
   ja: HELP_IOS_MIDI_JA,
   en: HELP_IOS_MIDI_EN,
+  de: HELP_IOS_MIDI_DE,
 };
 
-const HELP_MIDI_KEYBOARD_CHOICE_COPY: Record<HelpLocale, HelpMidiKeyboardChoiceCopy> = {
+const HELP_MIDI_KEYBOARD_CHOICE_COPY: Partial<Record<HelpLocale, HelpMidiKeyboardChoiceCopy>> & { ja: HelpMidiKeyboardChoiceCopy; en: HelpMidiKeyboardChoiceCopy } = {
   ja: HELP_MIDI_KEYBOARD_CHOICE_JA,
   en: HELP_MIDI_KEYBOARD_CHOICE_EN,
+  de: HELP_MIDI_KEYBOARD_CHOICE_DE,
 };
 
-export const getHelpIosMidiCopy = (locale: HelpLocale): HelpIosMidiCopy => HELP_IOS_MIDI_COPY[locale];
+export const getHelpIosMidiCopy = (locale: HelpLocale): HelpIosMidiCopy =>
+  HELP_IOS_MIDI_COPY[locale] ?? HELP_IOS_MIDI_COPY.en;
 
 export const getHelpMidiKeyboardChoiceCopy = (locale: HelpLocale): HelpMidiKeyboardChoiceCopy =>
-  HELP_MIDI_KEYBOARD_CHOICE_COPY[locale];
+  HELP_MIDI_KEYBOARD_CHOICE_COPY[locale] ?? HELP_MIDI_KEYBOARD_CHOICE_COPY.en;

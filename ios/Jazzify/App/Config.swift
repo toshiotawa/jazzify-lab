@@ -47,6 +47,12 @@ enum Config {
         URL(string: webAppBaseURL.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/")) + "/privacy/ios")!
     }
 
+    static func localizedIosLegalURL(path: String, locale: AppLocale) -> URL {
+        let origin = locale.webOrigin
+        let normalizedPath = path.hasPrefix("/") ? path : "/\(path)"
+        return URL(string: origin + normalizedPath)!
+    }
+
     static let cdnBaseURL = URL(string: "https://jazzify-cdn.com")!
 
     static let passwordLoginEmails: Set<String> = [
@@ -60,9 +66,9 @@ enum Config {
     static let iapYearlyProductID = "jp.jazzify.premium.yearly"
     static let iapCoachingProductID = "jp.jazzify.coaching.monthly"
 
-    /// App Store 公開ページ（任意アップデート案内など）。Web LP と同じ US 一覧 URL を使用。
+    /// App Store 公開ページ（任意アップデート案内など）。国コードなしのユニバーサル URL。
     static let iosAppStoreListingURL =
-        URL(string: "https://apps.apple.com/us/app/jazzify/id6761457001")!
+        URL(string: "https://apps.apple.com/app/id6761457001")!
 
     static var iosAnalyticsEventURL: URL {
         URL(string: webAppBaseURL.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
@@ -100,28 +106,92 @@ enum Config {
     }
 
     static var appLocale: AppLocale {
-        let preferred = Locale.preferredLanguages.first ?? "ja"
-        if preferred.hasPrefix("ja") {
-            if #available(iOS 16, *) {
-                let currentLang = Locale.current.language.languageCode?.identifier ?? "ja"
-                if !currentLang.hasPrefix("ja") {
-                    return .en
+        for rawLanguage in Locale.preferredLanguages {
+            guard let normalized = AppLocale.normalize(rawLanguage),
+                  AppLocale.publishedCases.contains(normalized) else {
+                continue
+            }
+            if normalized == .ja {
+                if #available(iOS 16, *) {
+                    let currentLang = Locale.current.language.languageCode?.identifier ?? "ja"
+                    if !currentLang.hasPrefix("ja") {
+                        return .en
+                    }
                 }
             }
-            return .ja
+            return normalized
         }
         return .en
     }
 }
 
-enum AppLocale: String, Codable, CaseIterable {
+enum AppLocale: String, Codable, CaseIterable, Sendable {
     case ja
     case en
+    case de
+    case fr
+    case ko
+    case zhHant = "zh-Hant"
+    case it
+    case es
+
+    /// ローンチ済みの言語（言語 Picker と OS 言語自動検出で選択対象にする）。
+    static let publishedCases: [AppLocale] = [.ja, .en, .de]
 
     var displayName: String {
         switch self {
         case .ja: return "日本語"
         case .en: return "English"
+        case .de: return "Deutsch"
+        case .fr: return "Français"
+        case .ko: return "한국어"
+        case .zhHant: return "繁體中文"
+        case .it: return "Italiano"
+        case .es: return "Español"
         }
+    }
+
+    var fallbackChain: [AppLocale] {
+        switch self {
+        case .ja: return [.ja]
+        case .en: return [.en, .ja]
+        default: return [self, .en, .ja]
+        }
+    }
+
+    var webOrigin: String {
+        switch self {
+        case .ja: return "https://jazzify.jp"
+        case .en: return "https://en.jazzify.jp"
+        case .de: return "https://de.jazzify.jp"
+        case .fr: return "https://fr.jazzify.jp"
+        case .ko: return "https://ko.jazzify.jp"
+        case .zhHant: return "https://zh-hant.jazzify.jp"
+        case .it: return "https://it.jazzify.jp"
+        case .es: return "https://es.jazzify.jp"
+        }
+    }
+
+    static func normalize(_ raw: String?) -> AppLocale? {
+        guard let raw else { return nil }
+        let normalized = raw
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased()
+            .replacingOccurrences(of: "_", with: "-")
+        guard !normalized.isEmpty else { return nil }
+
+        let zhHantTags = ["zh-hant", "zh-tw", "zh-hk", "zh-mo"]
+        if zhHantTags.contains(where: { normalized == $0 || normalized.hasPrefix("\($0)-") }) {
+            return .zhHant
+        }
+
+        let simpleLocales: [AppLocale] = [.ja, .en, .de, .fr, .ko, .it, .es]
+        for locale in simpleLocales {
+            let code = locale.rawValue.lowercased()
+            if normalized == code || normalized.hasPrefix("\(code)-") {
+                return locale
+            }
+        }
+        return nil
     }
 }

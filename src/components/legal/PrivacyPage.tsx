@@ -6,7 +6,7 @@ import { getPrivacyPageSeo } from '@/components/legal/privacySeo';
 import type { PrivacyVariant } from '@/components/legal/privacyContent';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import type { TermsLocale } from '@/components/legal/termsContent';
 import PublicPageHelmet from '@/components/seo/PublicPageHelmet';
 
@@ -33,18 +33,23 @@ const PrivacyPage: React.FC<PrivacyPageProps> = ({ variant = 'web' }) => {
   const navigate = useNavigate();
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore(state => state.country);
-  const isEnglishCopy = shouldUseEnglishCopy({
+  const locale: TermsLocale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
-  const locale: TermsLocale = isEnglishCopy ? 'en' : 'ja';
+  const isEnglishCopy = locale !== 'ja';
+  const isGerman = locale === 'de';
   const copy = getPrivacyPageCopy({ variant, locale });
   const seo = getPrivacyPageSeo(variant, locale);
 
-  const backButtonLabel = isEnglishCopy ? '← Back' : '← 戻る';
-  const backButtonAria = isEnglishCopy ? 'Go back to the previous page' : '前のページに戻る';
-  const lastUpdatedLabel = isEnglishCopy ? 'Last updated:' : '最終更新日:';
+  const backButtonLabel = isGerman ? '← Zurück' : isEnglishCopy ? '← Back' : '← 戻る';
+  const backButtonAria = isGerman
+    ? 'Zur vorherigen Seite zurückkehren'
+    : isEnglishCopy
+      ? 'Go back to the previous page'
+      : '前のページに戻る';
+  const lastUpdatedLabel = isGerman ? 'Zuletzt aktualisiert:' : isEnglishCopy ? 'Last updated:' : '最終更新日:';
 
   const helmetTitle = seo.title;
 

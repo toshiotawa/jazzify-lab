@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { LpAppStoreButton } from '@/components/landing/LpAppStoreButton';
-import { getLandingCopy } from '@/components/landing/landingCopy';
+import { LpLanguageSwitcher } from '@/components/landing/LpLanguageSwitcher';
+import { useLandingCopy } from '@/components/landing/useLandingCopy';
 import {
   HELP_IOS_MIDI_PATH,
   HELP_MIDI_KEYBOARD_CHOICE_PATH,
@@ -9,7 +10,6 @@ import {
   JAZZIFY_X_URL,
   JAZZIFY_YOUTUBE_CHANNEL_URL,
 } from '@/components/landing/landingLinks';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 
 const scrollToSection = (event: React.MouseEvent<HTMLAnchorElement>, id: string): void => {
   event.preventDefault();
@@ -17,8 +17,7 @@ const scrollToSection = (event: React.MouseEvent<HTMLAnchorElement>, id: string)
 };
 
 export const LpFooter: React.FC = () => {
-  const isEnglishCopy = shouldUseEnglishCopy();
-  const copy = getLandingCopy(isEnglishCopy);
+  const { copy, locale, isEnglish: isEnglishCopy } = useLandingCopy();
 
   return (
     <footer
@@ -171,15 +170,16 @@ export const LpFooter: React.FC = () => {
           </div>
         </div>
 
-        <p
-          className="mt-12 pt-6 text-center text-xs"
+        <div
+          className="mt-12 pt-6 space-y-4 text-center text-xs"
           style={{
             color: 'var(--lp-ink-muted)',
             borderTop: '1px solid var(--lp-line)',
           }}
         >
-          © {new Date().getFullYear()} Jazzify. All rights reserved.
-        </p>
+          <LpLanguageSwitcher currentLocale={locale} variant="footer" />
+          <p>© {new Date().getFullYear()} Jazzify. All rights reserved.</p>
+        </div>
       </div>
     </footer>
   );

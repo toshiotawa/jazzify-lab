@@ -2,6 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   buildDiscordAuthorizeUrl,
   createDiscordOAuthState,
+  isAppLocale,
   readDiscordEnv,
   resolveGuildId,
   type AppLocale,
@@ -17,10 +18,7 @@ const corsHeaders = {
 const STATE_TTL_MS = 10 * 60 * 1000;
 
 function parseLocale(value: unknown): AppLocale | null {
-  if (value === "ja" || value === "en") {
-    return value;
-  }
-  return null;
+  return isAppLocale(value) ? value : null;
 }
 
 function parseClient(value: unknown): DiscordLinkClient {

@@ -13,6 +13,13 @@ import { getSupabaseClient } from '@/platform/supabaseClient';
 import GameHeader from '@/components/ui/GameHeader';
 
 import {
+  LOCALE_CONFIGS,
+  PUBLISHED_LOCALES,
+  normalizeAppLocale,
+  type AppLocale,
+} from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
+import {
   persistPreferredLocale,
   resolveAudienceLocale,
   shouldUseEnglishCopy,
@@ -123,7 +130,7 @@ const AccountPage: React.FC = () => {
 
   const [emailMessage, setEmailMessage] = useState('');
 
-  const [preferredLocale, setPreferredLocale] = useState<'ja' | 'en'>(
+  const [preferredLocale, setPreferredLocale] = useState<AppLocale>(
     () => profile?.preferred_locale ?? resolveAudienceLocale(),
   );
 
@@ -155,6 +162,18 @@ const AccountPage: React.FC = () => {
 
   const geoCountry = useGeoStore((s) => s.country);
   const geoStatus = useGeoStore((s) => s.status);
+
+  const activeAudienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+
+    country: profile?.country,
+
+    preferredLocale: profile?.preferred_locale ?? preferredLocale,
+
+    geoCountryHint: geoCountry,
+  });
+
+  const { t: tCommon } = useTranslation(activeAudienceLocale, 'common');
 
   const isEnglishCopy = shouldUseEnglishCopy({
     rank: profile?.rank,
@@ -883,7 +902,7 @@ const AccountPage: React.FC = () => {
               <div className="bg-slate-800/80 rounded-xl p-4 border border-slate-700/50 space-y-3">
                 <div className="space-y-2">
                   <label htmlFor="preferredLocale" className="text-xs text-gray-400">
-                    {isEnglishCopy ? 'Language' : '表示言語'}
+                    {tCommon('account.languageLabel')}
                   </label>
 
                   <div className="flex gap-2">
@@ -894,13 +913,18 @@ const AccountPage: React.FC = () => {
 
                       value={preferredLocale}
 
-                      onChange={(e) => setPreferredLocale(e.target.value === 'en' ? 'en' : 'ja')}
+                      onChange={(e) => {
+                        const next = normalizeAppLocale(e.target.value);
+                        if (next) setPreferredLocale(next);
+                      }}
 
                       disabled={localeSaving}
                     >
-                      <option value="ja">Japanese</option>
-
-                      <option value="en">English</option>
+                      {PUBLISHED_LOCALES.map((loc) => (
+                        <option key={loc} value={loc}>
+                          {LOCALE_CONFIGS[loc].nativeName}
+                        </option>
+                      ))}
                     </select>
 
                     <button
@@ -939,16 +963,12 @@ const AccountPage: React.FC = () => {
                             refetchBilling(),
                           ]);
 
-                          pushToast(
-                            isEnglishCopy ? 'Language updated' : '表示言語を更新しました',
-                            'success',
-                          );
+                          pushToast(tCommon('account.languageUpdated'), 'success');
                         } catch (err) {
                           pushToast(
-                            (isEnglishCopy
-                              ? 'Failed to update language: '
-                              : '表示言語の更新に失敗しました: ') +
-                              (err instanceof Error ? err.message : String(err)),
+                            tCommon('account.languageUpdateFailed', {
+                              message: err instanceof Error ? err.message : String(err),
+                            }),
 
                             'error',
                           );
@@ -957,7 +977,7 @@ const AccountPage: React.FC = () => {
                         }
                       }}
                     >
-                      {localeSaving ? '...' : isEnglishCopy ? 'Save' : '保存'}
+                      {localeSaving ? '...' : tCommon('account.languageSave')}
                     </button>
                   </div>
                 </div>
@@ -2125,7 +2145,7 @@ const AccountPage: React.FC = () => {
             onClick={async () => {
               await logout();
 
-              window.location.href = 'https://jazzify.jp/';
+              window.location.href = '/';
             }}
           >
             {isEnglishCopy ? 'Log Out' : 'ログアウト'}

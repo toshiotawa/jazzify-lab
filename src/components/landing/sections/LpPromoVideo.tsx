@@ -1,18 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { getPromoVideo } from '@/components/landing/landingAssets';
-import { getLandingCopy } from '@/components/landing/landingCopy';
+import { useLandingCopy } from '@/components/landing/useLandingCopy';
 import { trackEvent } from '@/utils/analytics/ga';
 import {
   createPromoVideoSession,
   watchProgressPercent,
   watchSeconds,
 } from '@/utils/analytics/promoVideoEvents';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 
 export const LpPromoVideo: React.FC = () => {
-  const isEnglish = shouldUseEnglishCopy();
-  const locale = isEnglish ? 'en' : 'ja';
-  const copy = getLandingCopy(isEnglish);
+  const { copy, locale, isEnglish } = useLandingCopy();
   const promo = getPromoVideo(isEnglish);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const sessionRef = useRef(createPromoVideoSession());

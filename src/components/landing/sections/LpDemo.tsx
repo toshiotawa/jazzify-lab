@@ -1,9 +1,8 @@
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { LpMidiDeviceSelector } from '@/components/landing/LpMidiDeviceSelector';
 import { useGameStore } from '@/stores/gameStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { getLpDemoShot } from '@/components/landing/landingAssets';
-import { getLandingCopy } from '@/components/landing/landingCopy';
+import { useLandingCopy } from '@/components/landing/useLandingCopy';
 import { trackEvent } from '@/utils/analytics/ga';
 
 const OnboardingExperience = React.lazy(
@@ -26,8 +25,7 @@ interface LpDemoProps {
 }
 
 export const LpDemo: React.FC<LpDemoProps> = ({ autoOpenOnMount = false }) => {
-  const isEnglish = shouldUseEnglishCopy();
-  const copy = getLandingCopy(isEnglish);
+  const { copy, isEnglish } = useLandingCopy();
   const demoShot = getLpDemoShot(isEnglish);
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<FullscreenCapableElement | null>(null);

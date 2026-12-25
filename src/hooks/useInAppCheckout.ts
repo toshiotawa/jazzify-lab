@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { translate } from '@/i18n';
 import { useAuthStore } from '@/stores/authStore';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { useGeoStore } from '@/stores/geoStore';
 import {
   hasBillingRegionMismatch,
@@ -9,10 +11,7 @@ import {
   shouldUseStripePremiumWebCheckout,
   type BillingCurrency,
 } from '@/utils/billingCurrency';
-import {
-  normalizeIsoCountryCode,
-  UNSUPPORTED_WEB_CHECKOUT_REGION_COPY,
-} from '@/utils/managedPaymentsCountries';
+import { normalizeIsoCountryCode } from '@/utils/managedPaymentsCountries';
 import { isIOSWebView } from '@/utils/iosbridge';
 import { trackEvent } from '@/utils/analytics/ga';
 import { recordUserMilestoneFireAndForget } from '@/utils/analytics/milestones';
@@ -329,6 +328,12 @@ export function useInAppCheckout({
     return label.length > 0 ? { discountedPriceLabel: label } : null;
   }, [activeCampaignTexts]);
 
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale ?? null,
+  });
+
   const copy = resolveWebPaywallCopy(
     source,
     isEnglishCopy,
@@ -336,6 +341,7 @@ export function useInAppCheckout({
     billingCurrency,
     selectedPlan,
     selectedPlan === 'bundle_monthly' ? campaignCopyContext : null,
+    audienceLocale,
   );
 
   const trialNotice =
@@ -456,11 +462,7 @@ export function useInAppCheckout({
 
     if (isTaxUnsupportedRegion) {
       setErrorCode('unsupported_region_tax');
-      setError(
-        isEnglishCopy
-          ? UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageEn
-          : UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageJa,
-      );
+      setError(translate(audienceLocale, 'billing', 'regionBlock.unsupported_region_tax'));
       return;
     }
 

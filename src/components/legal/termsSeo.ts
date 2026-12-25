@@ -5,7 +5,7 @@ export interface TermsPageSeoMeta {
   description: string;
 }
 
-const TERMS_SEO: Record<TermsVariant, Record<TermsLocale, TermsPageSeoMeta>> = {
+const TERMS_SEO: Record<TermsVariant, Partial<Record<TermsLocale, TermsPageSeoMeta>> & { ja: TermsPageSeoMeta; en: TermsPageSeoMeta }> = {
   web: {
     ja: {
       title: '利用規約 — Jazzify',
@@ -16,6 +16,11 @@ const TERMS_SEO: Record<TermsVariant, Record<TermsLocale, TermsPageSeoMeta>> = {
       title: 'Terms of Service — Jazzify',
       description:
         'Terms of Service for Jazzify, the jazz piano learning game. Membership, Premium plans, acceptable use, and other conditions.',
+    },
+    de: {
+      title: 'Nutzungsbedingungen — Jazzify',
+      description:
+        'Nutzungsbedingungen für Jazzify, das interaktive Jazz-Lernspiel. Mitgliedschaft, kostenpflichtige Pläne, zulässige Nutzung und weitere Bedingungen.',
     },
   },
   ios: {
@@ -29,8 +34,13 @@ const TERMS_SEO: Record<TermsVariant, Record<TermsLocale, TermsPageSeoMeta>> = {
       description:
         'Terms of Service for the Jazzify iOS app. App Store billing, membership, acceptable use, and related conditions.',
     },
+    de: {
+      title: 'Nutzungsbedingungen (iOS-App) — Jazzify',
+      description:
+        'Nutzungsbedingungen für die Jazzify iOS-App. App Store-Abrechnung, Mitgliedschaft, zulässige Nutzung und weitere Bedingungen.',
+    },
   },
 };
 
 export const getTermsPageSeo = (variant: TermsVariant, locale: TermsLocale): TermsPageSeoMeta =>
-  TERMS_SEO[variant][locale];
+  TERMS_SEO[variant][locale] ?? TERMS_SEO[variant].en;

@@ -503,9 +503,227 @@ const iosPrivacyEn: PrivacyPageCopy = {
   ],
 };
 
-const PRIVACY_COPY: Record<PrivacyVariant, Record<TermsLocale, PrivacyPageCopy>> = {
-  web: { ja: webPrivacyJa, en: webPrivacyEn },
-  ios: { ja: iosPrivacyJa, en: iosPrivacyEn },
+const LAST_UPDATED_DE = '3. April 2026';
+
+const webPrivacyDe: PrivacyPageCopy = {
+  pageTitle: 'Datenschutzerklärung',
+  lastUpdated: LAST_UPDATED_DE,
+  companyFooter: 'KindWords LLC (Godo Kaisha KindWords)',
+  dataProtectionLine: 'Verantwortlicher für Datenschutz: Toshio Nagayoshi',
+  sections: [
+    {
+      title: 'Hinweis zur maßgeblichen Fassung',
+      paragraphs: [
+        'Hinweis: Diese deutsche Fassung dient der besseren Verständlichkeit. Im Zweifel oder bei Abweichungen sind die japanische bzw. englische Originalfassung rechtlich maßgeblich.',
+      ],
+    },
+    {
+      title: '1. Anbieterinformationen',
+      paragraphs: [
+        'Name: KindWords LLC (Godo Kaisha KindWords)',
+        'Anschrift: 1-11-6 Minami-Tokiwadai, Itabashi-ku, Tokyo 174-0072, Japan (Lehua Minami-Tokiwadai 101)',
+        'Vertretungsberechtigter: Toshio Nagayoshi',
+        'Kontakt: toshiotawa@me.com',
+      ],
+    },
+    {
+      title: '2. Erhobene Informationen',
+      paragraphs: ['Im Rahmen der Bereitstellung des Dienstes können wir folgende Daten erheben:'],
+      bullets: [
+        'Angaben in Registrierungs-, Profil- und sonstigen Formularen (z. B. Spitzname, E-Mail-Adresse, Wohnsitzland)',
+        'Bei der Nutzung erzeugte oder gespeicherte Daten (z. B. Nutzungszeiten, Lernfortschritt, Spielprotokolle, Zugriffsverlauf, Gerätedaten, IP-Adresse, Fehlerberichte)',
+        'Freiwillig über Anfragen, Umfragen oder Support bereitgestellte Angaben',
+        'Von externen Zahlungsdienstleistern übermittelte Zahlungsdaten (z. B. Kaufstatus, Bestelldaten, tokenisierte Zahlungs-IDs, Abostatus)',
+        'Vollständige Kreditkartennummern werden von uns weder erhoben noch gespeichert.',
+      ],
+    },
+    {
+      title: '3. Art der Datenerhebung',
+      paragraphs: ['Wir erheben Daten durch:'],
+      bullets: [
+        'Ihre direkten Eingaben',
+        'Automatische Erfassung bei Nutzung des Dienstes',
+        'Ihre Anfragen und Kommunikation',
+        'Anbindungen externer Dienstleister',
+      ],
+    },
+    {
+      title: '4. Zwecke der Verarbeitung',
+      paragraphs: ['Wir nutzen die erhobenen Daten für folgende Zwecke:'],
+      bullets: [
+        'Bereitstellung, Wartung und Betrieb des Dienstes',
+        'Identitätsprüfung, Kontoverwaltung und Authentifizierung',
+        'Abrechnung, Rechnungsstellung, Erstattungen und Kaufprüfung',
+        'Support und Beantwortung von Anfragen',
+        'Betrugsprävention, Durchsetzung der Nutzungsbedingungen und Sicherheit',
+        'Verbesserung des Dienstes, Entwicklung neuer Funktionen und Qualitätssicherung',
+        'Wichtige Hinweise, Wartungsankündigungen sowie Änderungen von Bedingungen und Richtlinien',
+        'Erstellung und Nutzung anonymisierter Statistiken',
+      ],
+    },
+    {
+      title: '5. Externe Dienstleister',
+      paragraphs: ['Für den Betrieb des Dienstes nutzen wir ggf. folgende externe Anbieter:'],
+      bullets: [
+        'Stripe / Lemon Squeezy: Zahlungen, Kauf- und Aboverwaltung',
+        'Supabase: Datenbank, Authentifizierung und Backend',
+        'Netlify: Hosting und Auslieferungsinfrastruktur',
+      ],
+      trailingParagraphs: [
+        'Soweit erforderlich, beauftragen wir diese Dienstleister unter Abschluss geeigneter Vereinbarungen und üben angemessene Kontrolle aus.',
+      ],
+    },
+    {
+      title: '6. Weitergabe an Dritte',
+      paragraphs: [
+        'Sofern nicht gesetzlich vorgeschrieben, geben wir personenbezogene Daten ohne vorherige Einwilligung nicht an Dritte weiter.',
+        'Ausgenommen ist die Auftragsverarbeitung durch externe Dienstleister im Rahmen der genannten Zwecke.',
+      ],
+    },
+    {
+      title: '7. Anbieter außerhalb Japans',
+      paragraphs: [
+        'Im Zusammenhang mit Cloud-, Zahlungs- und anderen Diensten können Ihre Daten durch Anbieter außerhalb Japans verarbeitet werden. Wir ergreifen die nach geltendem Recht erforderlichen Maßnahmen.',
+      ],
+    },
+    {
+      title: '8. Cookies und ähnliche Technologien',
+      paragraphs: [
+        'Wir verwenden Cookies und ähnliche Technologien für Sitzungsverwaltung, Sicherheit und Betrieb des Dienstes.',
+        'Zur Analyse der Web-Nutzung und Messung von Marketingmaßnahmen nutzen wir Google Analytics 4 (GA4) der Google LLC. Informationen dazu finden Sie in der Datenschutzerklärung von Google: https://policies.google.com/privacy',
+        'Für Anzeigenauslieferung und Conversion-Messung können wir Meta Pixel und die Meta Conversions API (Meta Platforms, Inc.) einsetzen. Diese sind nur aktiv, wenn sie entsprechend konfiguriert sind. Details: https://www.facebook.com/privacy/policy/',
+      ],
+    },
+    {
+      title: '9. Sicherheitsmaßnahmen',
+      paragraphs: [
+        'Wir treffen notwendige und angemessene Maßnahmen, um Verlust, unbefugte Weitergabe oder Beschädigung personenbezogener Daten zu verhindern.',
+      ],
+    },
+    {
+      title: '10. Auskunft, Berichtigung, Löschung und Einschränkung',
+      paragraphs: [
+        'Sie können im Rahmen der gesetzlichen Bestimmungen Auskunft, Berichtigung, Ergänzung, Löschung oder Einschränkung der Verarbeitung Ihrer Daten verlangen. Bitte wenden Sie sich an die unten genannte Kontaktadresse.',
+      ],
+    },
+    {
+      title: '11. Minderjährige',
+      paragraphs: [
+        'Minderjährige nutzen den Dienst bitte gegebenenfalls nur mit Einwilligung der Erziehungsberechtigten.',
+      ],
+    },
+    {
+      title: '12. Änderungen dieser Richtlinie',
+      paragraphs: [
+        'Wir können diese Datenschutzerklärung bei Bedarf aktualisieren. Über wesentliche Änderungen informieren wir im Dienst oder auf andere geeignete Weise.',
+      ],
+    },
+    {
+      title: '13. Kontakt',
+      paragraphs: [
+        'KindWords LLC (Godo Kaisha KindWords)',
+        'Datenschutzanfragen: toshiotawa@me.com',
+      ],
+    },
+  ],
+};
+
+const iosPrivacyDe: PrivacyPageCopy = {
+  pageTitle: 'Datenschutzerklärung (iOS-App)',
+  lastUpdated: LAST_UPDATED_DE,
+  companyFooter: 'KindWords LLC (Godo Kaisha KindWords)',
+  dataProtectionLine: 'Verantwortlicher für Datenschutz: Toshio Nagayoshi',
+  sections: [
+    {
+      title: 'Hinweis zur maßgeblichen Fassung',
+      paragraphs: [
+        'Hinweis: Diese deutsche Fassung dient der besseren Verständlichkeit. Im Zweifel oder bei Abweichungen sind die japanische bzw. englische Originalfassung rechtlich maßgeblich.',
+      ],
+    },
+    {
+      title: '1. Anbieterinformationen',
+      paragraphs: [
+        'Name: KindWords LLC (Godo Kaisha KindWords)',
+        'Anschrift: 1-11-6 Minami-Tokiwadai, Itabashi-ku, Tokyo 174-0072, Japan (Lehua Minami-Tokiwadai 101)',
+        'Vertretungsberechtigter: Toshio Nagayoshi',
+        'Kontakt: toshiotawa@me.com',
+      ],
+    },
+    {
+      title: '2. Erhobene Informationen',
+      paragraphs: ['Im Rahmen der Bereitstellung der App können wir folgende Daten erheben:'],
+      bullets: [
+        'Angaben in Registrierungs- und Profilformularen (z. B. Spitzname, E-Mail-Adresse, Wohnsitzland)',
+        'Bei Nutzung der App erzeugte Daten (z. B. Nutzungszeiten, Lernfortschritt, Spielprotokolle, Gerätedaten, IP-Adresse, Fehlerberichte)',
+        'Freiwillige Angaben im Rahmen von Anfragen',
+        'Über Apple bestätigte Kaufdaten für In-App-Käufe (z. B. Kaufstatus, Produkt-IDs, Transaktionsbestätigung, Abostatus)',
+        'Vollständige Kreditkartennummern werden von uns weder erhoben noch gespeichert.',
+      ],
+    },
+    {
+      title: '3. Art der Datenerhebung',
+      paragraphs: ['Daten werden über direkte Eingaben, automatische Erfassung, Anfragen sowie die Anbindung an Apple In-App Purchase erhoben.'],
+    },
+    {
+      title: '4. Zwecke der Verarbeitung',
+      paragraphs: ['Wir nutzen die Daten für Betrieb, Authentifizierung, Kaufprüfung, Support, Sicherheit, Produktverbesserung, wichtige Mitteilungen sowie anonymisierte Statistiken.'],
+    },
+    {
+      title: '5. Externe Dienstleister',
+      paragraphs: ['Für den Betrieb der App nutzen wir ggf. folgende Anbieter:'],
+      bullets: [
+        'Apple: App-Auslieferung und In-App-Käufe',
+        'Supabase: Datenbank, Authentifizierung und Backend',
+        'Netlify und weitere Infrastruktur: zugehörige Web- und Supportseiten',
+      ],
+    },
+    {
+      title: '6. Weitergabe an Dritte',
+      paragraphs: [
+        'Sofern nicht gesetzlich vorgeschrieben, geben wir personenbezogene Daten ohne vorherige Einwilligung nicht an Dritte weiter (ausgenommen Auftragsverarbeitung).',
+      ],
+    },
+    {
+      title: '7. Anbieter außerhalb Japans',
+      paragraphs: [
+        'Daten können durch Cloud- oder andere externe Anbieter außerhalb Japans verarbeitet werden; wir ergreifen die gesetzlich erforderlichen Maßnahmen.',
+      ],
+    },
+    {
+      title: '8. Analyse- und Werbe-SDKs',
+      paragraphs: [
+        'Derzeit binden wir keine Werbe-SDKs oder Analyse-SDKs von Drittanbietern mit Weitergabe an Dritte ein. Bei künftiger Einführung aktualisieren wir diese Richtlinie und die App Store Connect-Angaben.',
+      ],
+    },
+    {
+      title: '9. Sicherheitsmaßnahmen',
+      paragraphs: ['Wir ergreifen notwendige und angemessene technische sowie organisatorische Sicherheitsmaßnahmen.'],
+    },
+    {
+      title: '10. Auskunft, Berichtigung, Löschung und Einschränkung',
+      paragraphs: ['Bitte kontaktieren Sie uns per E-Mail an toshiotawa@me.com, um Ihre gesetzlichen Rechte geltend zu machen.'],
+    },
+    {
+      title: '11. Minderjährige',
+      paragraphs: ['Minderjährige nutzen die App bitte gegebenenfalls nur mit Einwilligung der Erziehungsberechtigten.'],
+    },
+    {
+      title: '12. Änderungen dieser Richtlinie',
+      paragraphs: ['Wesentliche Änderungen geben wir in der App, auf der Website oder auf andere geeignete Weise bekannt.'],
+    },
+    {
+      title: '13. Kontakt',
+      paragraphs: [
+        'KindWords LLC (Godo Kaisha KindWords)',
+        'Datenschutzanfragen: toshiotawa@me.com',
+      ],
+    },
+  ],
+};
+
+const PRIVACY_COPY: Record<PrivacyVariant, Partial<Record<TermsLocale, PrivacyPageCopy>> & { ja: PrivacyPageCopy; en: PrivacyPageCopy }> = {
+  web: { ja: webPrivacyJa, en: webPrivacyEn, de: webPrivacyDe },
+  ios: { ja: iosPrivacyJa, en: iosPrivacyEn, de: iosPrivacyDe },
 };
 
 export interface GetPrivacyContentOptions {
@@ -514,4 +732,4 @@ export interface GetPrivacyContentOptions {
 }
 
 export const getPrivacyPageCopy = ({ variant, locale }: GetPrivacyContentOptions): PrivacyPageCopy =>
-  PRIVACY_COPY[variant][locale];
+  PRIVACY_COPY[variant][locale] ?? PRIVACY_COPY[variant].en;

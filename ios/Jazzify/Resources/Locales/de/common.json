@@ -1,0 +1,12 @@
+{
+  "account.languageLabel": "Sprache",
+  "account.languageSave": "Speichern",
+  "account.languageUpdated": "Sprache aktualisiert",
+  "account.languageUpdateFailed": "Sprache konnte nicht aktualisiert werden: {{message}}",
+  "common.save": "Speichern",
+  "common.cancel": "Abbrechen",
+  "common.close": "Schließen",
+  "common.loading": "Wird geladen...",
+  "common.retry": "Erneut versuchen",
+  "common.update": "Aktualisieren"
+}

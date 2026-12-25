@@ -1,8 +1,7 @@
 import React from 'react';
 import { getLpMainQuestShot } from '@/components/landing/landingAssets';
-import { getLandingCopy } from '@/components/landing/landingCopy';
+import { useLandingCopy } from '@/components/landing/useLandingCopy';
 import { isMainQuestBlockPlayable } from '@/utils/mainQuestFreeTier';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 
 const isFreeRoadmapStep = (blockNumber: number | null): boolean => {
   if (blockNumber === null) {
@@ -12,8 +11,7 @@ const isFreeRoadmapStep = (blockNumber: number | null): boolean => {
 };
 
 export const LpFirstGoal: React.FC = () => {
-  const isEnglish = shouldUseEnglishCopy();
-  const copy = getLandingCopy(isEnglish);
+  const { copy, isEnglish } = useLandingCopy();
   const mainQuestShot = getLpMainQuestShot(isEnglish);
 
   return (

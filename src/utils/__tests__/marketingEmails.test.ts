@@ -43,4 +43,29 @@ describe('marketing emails', () => {
     expect(withoutTrial.html).toContain('/main/account');
     expect(withoutTrial.html).not.toContain('free trial');
   });
+
+  it('sends German copy with de.jazzify.jp links for de locale', () => {
+    const { subject, html } = buildMarketingEmail('day0', {
+      locale: 'de',
+      unsubscribeUrl: 'https://jazzify.jp/unsubscribe?uid=1&token=2',
+      includeTrialCta: false,
+      platform: 'web',
+    });
+    expect(subject).toBe('Erste Schritte mit Jazzify');
+    expect(html).toContain('<html lang="de">');
+    expect(html).toContain('https://de.jazzify.jp/main/courses');
+    expect(html).toContain('In Jazzify öffnen');
+  });
+
+  it('falls back to English copy while keeping target locale origin for untranslated locales', () => {
+    const { subject, html } = buildMarketingEmail('day0', {
+      locale: 'fr',
+      unsubscribeUrl: 'https://jazzify.jp/unsubscribe?uid=1&token=2',
+      includeTrialCta: false,
+      platform: 'web',
+    });
+    expect(subject).toBe('Getting started with Jazzify');
+    expect(html).toContain('<html lang="fr">');
+    expect(html).toContain('https://fr.jazzify.jp/main/courses');
+  });
 });

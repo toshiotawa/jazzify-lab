@@ -6,7 +6,7 @@ export interface PrivacyPageSeoMeta {
   description: string;
 }
 
-const PRIVACY_SEO: Record<PrivacyVariant, Record<TermsLocale, PrivacyPageSeoMeta>> = {
+const PRIVACY_SEO: Record<PrivacyVariant, Partial<Record<TermsLocale, PrivacyPageSeoMeta>> & { ja: PrivacyPageSeoMeta; en: PrivacyPageSeoMeta }> = {
   web: {
     ja: {
       title: 'プライバシーポリシー — Jazzify',
@@ -17,6 +17,11 @@ const PRIVACY_SEO: Record<PrivacyVariant, Record<TermsLocale, PrivacyPageSeoMeta
       title: 'Privacy Policy — Jazzify',
       description:
         'Jazzify Privacy Policy. What data we collect, how we use it, third-party services, cookies, and contact information.',
+    },
+    de: {
+      title: 'Datenschutzerklärung — Jazzify',
+      description:
+        'Datenschutzerklärung von Jazzify. Welche Daten wir erheben, wie wir sie nutzen, Drittanbieter, Cookies und Kontaktinformationen.',
     },
   },
   ios: {
@@ -30,8 +35,13 @@ const PRIVACY_SEO: Record<PrivacyVariant, Record<TermsLocale, PrivacyPageSeoMeta
       description:
         'Privacy Policy for the Jazzify iOS app. Data collection, usage, App Store billing-related handling, and contact.',
     },
+    de: {
+      title: 'Datenschutzerklärung (iOS-App) — Jazzify',
+      description:
+        'Datenschutzerklärung für die Jazzify iOS-App. Datenerhebung, Nutzung, App Store-Abrechnung und Kontakt.',
+    },
   },
 };
 
 export const getPrivacyPageSeo = (variant: PrivacyVariant, locale: TermsLocale): PrivacyPageSeoMeta =>
-  PRIVACY_SEO[variant][locale];
+  PRIVACY_SEO[variant][locale] ?? PRIVACY_SEO[variant].en;

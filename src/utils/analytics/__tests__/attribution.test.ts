@@ -73,6 +73,17 @@ describe('attribution', () => {
         utm_medium: 'social',
       });
     });
+
+    it('maps new locale blog subdomains', () => {
+      expect(inferUtmFromReferrer('https://de.jazzify.jp/blog/altered-scale/')).toEqual({
+        utm_source: 'de_blog',
+        utm_medium: 'organic',
+      });
+      expect(inferUtmFromReferrer('https://zh-hant.jazzify.jp/blog/')).toEqual({
+        utm_source: 'zh_hant_blog',
+        utm_medium: 'organic',
+      });
+    });
   });
 
   describe('enrichFirstTouch', () => {

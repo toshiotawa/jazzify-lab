@@ -1,9 +1,8 @@
 import React from 'react';
-import { getLandingCopy } from '@/components/landing/landingCopy';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useLandingCopy } from '@/components/landing/useLandingCopy';
 
 export const LpBeforeAfter: React.FC = () => {
-  const copy = getLandingCopy(shouldUseEnglishCopy());
+  const { copy } = useLandingCopy();
 
   return (
     <section className="py-12 sm:py-20 scroll-mt-20">

@@ -1,11 +1,12 @@
 import React, { useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
+import type { AppLocale } from '@/i18n/locales';
 import { getWindow } from '@/platform';
 import { buildPublicPageSeoUrls, type PublicPageSeoMeta } from '@/utils/publicPageSeo';
 
 interface PublicPageHelmetProps extends PublicPageSeoMeta {
-  htmlLang?: 'ja' | 'en';
+  htmlLang?: AppLocale;
 }
 
 const PublicPageHelmet: React.FC<PublicPageHelmetProps> = ({
@@ -30,16 +31,23 @@ const PublicPageHelmet: React.FC<PublicPageHelmetProps> = ({
       <title>{title}</title>
       <meta name="description" content={description} />
       <link rel="canonical" href={seoUrls.canonical} />
-      <link rel="alternate" hrefLang="ja" href={seoUrls.jaUrl} />
-      <link rel="alternate" hrefLang="en" href={seoUrls.enUrl} />
-      <link rel="alternate" hrefLang="x-default" href={seoUrls.jaUrl} />
+      {seoUrls.alternates.map((alt) => (
+        <link
+          key={alt.hrefLang}
+          rel="alternate"
+          hrefLang={alt.hrefLang}
+          href={alt.href}
+        />
+      ))}
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content="Jazzify" />
       <meta property="og:title" content={share.title} />
       <meta property="og:description" content={share.description} />
       <meta property="og:url" content={seoUrls.canonical} />
       <meta property="og:locale" content={seoUrls.ogLocale} />
-      <meta property="og:locale:alternate" content={seoUrls.ogLocaleAlternate} />
+      {seoUrls.ogLocaleAlternates.map((ogAlt) => (
+        <meta key={ogAlt} property="og:locale:alternate" content={ogAlt} />
+      ))}
       <meta property="og:image" content={seoUrls.ogImage} />
       <meta property="og:image:type" content="image/jpeg" />
       <meta property="og:image:width" content="1200" />

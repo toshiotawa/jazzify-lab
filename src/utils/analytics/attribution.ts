@@ -1,3 +1,5 @@
+import { LOCALE_CONFIGS, SUPPORTED_LOCALES } from '@/i18n/locales';
+
 const FIRST_TOUCH_STORAGE_KEY = 'jazzify_first_touch';
 
 export interface FirstTouchData {
@@ -16,13 +18,24 @@ const readSearchParam = (params: URLSearchParams, key: string): string | null =>
   return value && value.length > 0 ? value : null;
 };
 
+const LOCALE_BLOG_REFERRER_ENTRIES = SUPPORTED_LOCALES
+  .filter((locale) => LOCALE_CONFIGS[locale].subdomain !== null)
+  .map((locale) => {
+    const config = LOCALE_CONFIGS[locale];
+    return {
+      hosts: [`${config.subdomain}.jazzify.jp`],
+      source: config.blogUtmSource,
+      medium: 'organic',
+    };
+  });
+
 const REFERRER_UTM_MAP: ReadonlyArray<{ hosts: readonly string[]; source: string; medium: string }> = [
   { hosts: ['t.co'], source: 'x', medium: 'social' },
   { hosts: ['twitter.com', 'x.com'], source: 'x', medium: 'social' },
   { hosts: ['instagram.com', 'l.instagram.com'], source: 'instagram', medium: 'social' },
   { hosts: ['google.com', 'google.co.jp'], source: 'google', medium: 'organic' },
   { hosts: ['jazzpianodays.com', 'www.jazzpianodays.com'], source: 'jazzpianodays', medium: 'referral' },
-  { hosts: ['en.jazzify.jp'], source: 'en_blog', medium: 'organic' },
+  ...LOCALE_BLOG_REFERRER_ENTRIES,
   { hosts: ['jazzify.jp', 'www.jazzify.jp'], source: 'jazzify', medium: 'referral' },
 ];
 

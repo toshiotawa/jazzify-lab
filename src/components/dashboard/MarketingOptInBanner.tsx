@@ -2,14 +2,9 @@ import React, { useState } from 'react';
 import { FaEnvelope, FaTimes } from 'react-icons/fa';
 import { useAuthStore } from '@/stores/authStore';
 import { getSupabaseClient } from '@/platform/supabaseClient';
-import {
-  MARKETING_EMAIL_OPT_IN_BANNER_TEXT_EN,
-  MARKETING_EMAIL_OPT_IN_BANNER_TEXT_JA,
-  MARKETING_EMAIL_OPT_IN_DESCRIPTION_EN,
-  MARKETING_EMAIL_OPT_IN_DESCRIPTION_JA,
-  MARKETING_EMAIL_OPT_IN_LABEL_EN,
-  MARKETING_EMAIL_OPT_IN_LABEL_JA,
-} from '@/utils/marketingEmailOptIn';
+import { getMarketingEmailOptInCopy } from '@/utils/marketingEmailOptIn';
+import { useGeoStore } from '@/stores/geoStore';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 
 const OPT_IN_BANNER_SOURCE = 'dashboard_banner';
 const DISMISS_KEY = 'jazzify_marketing_opt_in_banner_dismissed';
@@ -21,6 +16,7 @@ interface MarketingOptInBannerProps {
 const MarketingOptInBanner: React.FC<MarketingOptInBannerProps> = ({ isEnglishCopy }) => {
   const profile = useAuthStore((state) => state.profile);
   const fetchProfile = useAuthStore((state) => state.fetchProfile);
+  const geoCountry = useGeoStore((state) => state.country);
   const [loading, setLoading] = useState(false);
   const [dismissed, setDismissed] = useState(() => {
     if (typeof localStorage === 'undefined') return false;
@@ -31,13 +27,15 @@ const MarketingOptInBanner: React.FC<MarketingOptInBannerProps> = ({ isEnglishCo
     return null;
   }
 
-  const label = isEnglishCopy ? MARKETING_EMAIL_OPT_IN_LABEL_EN : MARKETING_EMAIL_OPT_IN_LABEL_JA;
-  const description = isEnglishCopy
-    ? MARKETING_EMAIL_OPT_IN_DESCRIPTION_EN
-    : MARKETING_EMAIL_OPT_IN_DESCRIPTION_JA;
-  const consentText = isEnglishCopy
-    ? MARKETING_EMAIL_OPT_IN_BANNER_TEXT_EN
-    : MARKETING_EMAIL_OPT_IN_BANNER_TEXT_JA;
+  const locale = resolveAudienceLocale({
+    rank: profile.rank,
+    country: profile.country ?? geoCountry,
+    preferredLocale: profile.preferred_locale,
+  });
+  const optInCopy = getMarketingEmailOptInCopy(isEnglishCopy && locale === 'ja' ? 'en' : locale);
+  const label = optInCopy.label;
+  const description = optInCopy.description;
+  const consentText = optInCopy.bannerConsentText;
 
   const handleDismiss = () => {
     localStorage.setItem(DISMISS_KEY, '1');

@@ -1,6 +1,7 @@
 import type { Handler } from '@netlify/functions';
 
 import { resolveSiteUrl } from './utils/resolveSiteUrl';
+import { normalizeAppLocale } from '../../src/i18n/locales';
 
 import { readGeoCountryFromHeaders } from './lib/lemonCheckoutDefaults';
 
@@ -533,6 +534,9 @@ export const handler: Handler = async (event, _context) => {
       trialAlreadyUsed,
       applyTrial: willApplyTrial,
       sessionKind: checkoutKind,
+      checkoutLocale: normalizeAppLocale(
+        typeof profile.preferred_locale === 'string' ? profile.preferred_locale : null,
+      ),
     });
 
     let discountStrippedForManagedPayments = false;

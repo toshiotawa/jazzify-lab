@@ -1,25 +1,16 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { getLandingCopy } from '@/components/landing/landingCopy';
+import { useLandingCopy } from '@/components/landing/useLandingCopy';
 import {
   HELP_IOS_MIDI_PATH,
   HELP_MIDI_KEYBOARD_CHOICE_PATH,
   JAZZIFY_INSTAGRAM_URL,
   JAZZIFY_X_URL,
 } from '@/components/landing/landingLinks';
-import { useAuthStore } from '@/stores/authStore';
-import { useGeoStore } from '@/stores/geoStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 
 const SiteFooter: React.FC = () => {
-  const { profile } = useAuthStore();
-  const geoCountry = useGeoStore(state => state.country);
-  const isEnglishCopy = shouldUseEnglishCopy({
-    rank: profile?.rank,
-    country: profile?.country ?? geoCountry,
-    preferredLocale: profile?.preferred_locale,
-  });
-  const copy = getLandingCopy(isEnglishCopy).footer;
+  const { copy: landingCopy } = useLandingCopy();
+  const copy = landingCopy.footer;
 
   return (
     <footer className="py-16 bg-slate-900 border-t border-purple-500 border-opacity-30 mt-16">

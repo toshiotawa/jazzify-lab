@@ -183,14 +183,14 @@ private enum AppUpdateModalCopy {
     static func updateButton(_ locale: AppLocale) -> String {
         switch locale {
         case .ja: return "アップデート"
-        case .en: return "Update"
+        default: return "Update"
         }
     }
 
     static func close(_ locale: AppLocale) -> String {
         switch locale {
         case .ja: return "閉じる"
-        case .en: return "Close"
+        default: return "Close"
         }
     }
 
@@ -198,7 +198,7 @@ private enum AppUpdateModalCopy {
         switch locale {
         case .ja:
             return "使用中のバージョン: \(current) · App Store 最新: \(latest)"
-        case .en:
+        default:
             return "Installed \(current) · App Store \(latest)"
         }
     }

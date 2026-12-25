@@ -1,8 +1,24 @@
 import { pestoModelAssetPlugin } from './vite.pesto-model-plugin'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { existsSync } from 'fs'
 import { resolve } from 'path'
 import { defenseSeparateTracksWorkletPlugin } from './vite.defense-worklet-plugin'
+import { SUPPORTED_LOCALES } from './src/i18n/locales'
+
+const buildHtmlInputs = (): Record<string, string> => {
+  const inputs: Record<string, string> = {
+    main: resolve(__dirname, 'index.html'),
+  };
+  for (const locale of SUPPORTED_LOCALES) {
+    if (locale === 'ja') continue;
+    const htmlFile = resolve(__dirname, `index-${locale.toLowerCase()}.html`);
+    if (existsSync(htmlFile)) {
+      inputs[locale.toLowerCase()] = htmlFile;
+    }
+  }
+  return inputs;
+};
 
 export default defineConfig(({ mode }) => {
   const isProduction = mode === 'production';
@@ -66,10 +82,7 @@ export default defineConfig(({ mode }) => {
       assetsDir: 'assets',
       // 並列処理の最適化
       rollupOptions: {
-        input: {
-          main: resolve(__dirname, 'index.html'),
-          en: resolve(__dirname, 'index-en.html'),
-        },
+        input: buildHtmlInputs(),
         onwarn(warning, warn) {
           if (typeof warning.message === 'string' && warning.message.includes('sourcemap')) return;
           warn(warning);

@@ -1,3 +1,5 @@
+import type { AppLocale } from '@/i18n/locales';
+
 export interface TermsArticle {
   id: string;
   title: string;
@@ -5,7 +7,7 @@ export interface TermsArticle {
   points?: string[];
 }
 
-export type TermsLocale = 'ja' | 'en';
+export type TermsLocale = AppLocale;
 
 export type TermsVariant = 'web' | 'ios';
 
@@ -702,7 +704,328 @@ const iosHighlightsEn: string[] = [
 const LAST_UPDATED = '2026年7月5日';
 const LAST_UPDATED_EN = 'July 5, 2026';
 
-const TERMS_COPY: Record<TermsVariant, Record<TermsLocale, TermsCopy>> = {
+const LAST_UPDATED_DE = '5. Juli 2026';
+
+const webTermsDe: TermsArticle[] = [
+  {
+    id: 'notice',
+    title: 'Hinweis zur maßgeblichen Fassung',
+    paragraphs: [
+      'Hinweis: Diese deutsche Fassung dient der besseren Verständlichkeit. Im Zweifel oder bei Abweichungen sind die japanische bzw. englische Originalfassung rechtlich maßgeblich.',
+    ],
+  },
+  {
+    id: 'application',
+    title: 'Artikel 1 (Geltungsbereich)',
+    paragraphs: [
+      'Diese Nutzungsbedingungen gelten für alle Rechtsbeziehungen zwischen dem Unternehmen und den Nutzern im Zusammenhang mit der Nutzung des Dienstes.',
+      'Regeln, Richtlinien, Hinweise und vergleichbare Dokumente, die das Unternehmen im Dienst veröffentlicht, sind Bestandteil dieser Nutzungsbedingungen.',
+      'Die Verarbeitung personenbezogener Daten richtet sich nach der gesondert bereitgestellten Datenschutzerklärung.',
+    ],
+  },
+  {
+    id: 'definitions',
+    title: 'Artikel 2 (Begriffsbestimmungen)',
+    paragraphs: ['Die in diesen Nutzungsbedingungen verwendeten Begriffe haben folgende Bedeutung:'],
+    points: [
+      '„Nutzer“ bezeichnet jede Person, die den Dienst aufruft, sich registriert oder ihn nutzt.',
+      '„Mitglied“ bezeichnet eine Person, die die Registrierung in der vom Unternehmen vorgesehenen Weise abgeschlossen hat und bestätigt wurde.',
+      '„Premium-Plan“ bezeichnet den kostenpflichtigen Basisplan des Unternehmens; „Premium + Coaching-Plan“ bezeichnet den höherwertigen Plan, der Premium-Funktionen mit persönlichem Coaching kombiniert.',
+      '„Inhalte“ bezeichnet sämtliche im Dienst bereitgestellten Informationen, einschließlich Text, Audio, Bildern, Videos, Noten, Daten, Lehrmaterialien und Auswertungsergebnissen.',
+    ],
+  },
+  {
+    id: 'registration',
+    title: 'Artikel 3 (Registrierung)',
+    paragraphs: [
+      'Personen, die sich registrieren möchten, stellen den Antrag auf die vom Unternehmen vorgesehene Weise.',
+      'Das Unternehmen kann eine Registrierung ablehnen oder nachträglich widerrufen, wenn einer der folgenden Gründe vorliegt:',
+    ],
+    points: [
+      'Es wurden unrichtige Angaben gemacht.',
+      'Die Person wurde bereits früher wegen eines Verstoßes gegen diese Bedingungen gesperrt oder sanktioniert.',
+      'Die Person ist minderjährig und verfügt nicht über die Einwilligung eines gesetzlichen Vertreters.',
+      'Das Unternehmen hält die Registrierung aus sonstigen Gründen für unangemessen.',
+    ],
+  },
+  {
+    id: 'account',
+    title: 'Artikel 4 (Kontoverwaltung)',
+    paragraphs: [
+      'Mitglieder verwalten ihre Kontodaten eigenverantwortlich und dürfen Dritten die Nutzung nicht gestatten sowie ihr Konto nicht verleihen, übertragen oder umschreiben lassen.',
+      'Für Schäden durch unzureichende Kontoverwaltung, Bedienungsfehler oder Nutzung durch Dritte haftet das Unternehmen nicht, außer bei Vorsatz oder grober Fahrlässigkeit.',
+    ],
+  },
+  {
+    id: 'service',
+    title: 'Artikel 5 (Leistungsinhalt)',
+    paragraphs: [
+      'Das Unternehmen bietet Dienste zum Jazz-Lernen an, darunter Lehrmaterialien, Audiodateien, Spielhilfen, Bewertungsfunktionen, Fortschrittsverwaltung und zugehörige Funktionen.',
+      'Das Unternehmen kann den Dienst ganz oder teilweise ändern, erweitern, aussetzen oder einstellen, soweit dies für Verbesserungen, Wartung, gesetzliche Vorgaben oder aus anderen Gründen erforderlich ist.',
+    ],
+  },
+  {
+    id: 'fees',
+    title: 'Artikel 6 (Entgelte)',
+    paragraphs: [
+      'Für Neuanmeldungen stehen der Premium-Plan (¥3,980/Monat inkl. Steuer oder $24.99/Monat) und der höherwertige Premium + Coaching-Plan (¥9,960/Monat inkl. Steuer oder $59.99/Monat) je nach Kontowährung zur Verfügung (bestehende monatliche Stripe Premium-Mitglieder können sofort gegen anteilige Berechnung upgraden). Jahrespläne (¥34,800/Jahr oder $199/Jahr) sind für Neuanmeldungen geschlossen; bestehende Jahresabonnenten laufen zu ihren aktuellen Bedingungen weiter.',
+      'Berechtigte Nutzer können ausschließlich bei der erstmaligen Anmeldung für den Premium + Coaching-Plan von einem Free-Konto eine 7-tägige kostenlose Testphase („Testphase“) erhalten. Einzelne Premium-Anmeldungen, Upgrades von einem bestehenden Premium-Plan sowie Nutzer mit bereits genutzter Testphase sind nicht berechtigt.',
+      'Die Preise werden auf dem Antrags-, Bestell- oder Checkout-Bildschirm angegeben.',
+      'Das Unternehmen kann Preise bei Bedarf anpassen und informiert Nutzer vorab in angemessener Weise über Zeitpunkt und Inhalt der Änderung.',
+    ],
+  },
+  {
+    id: 'payment',
+    title: 'Artikel 7 (Zahlung, Verlängerung und Kündigung)',
+    paragraphs: [
+      'Zahlungen für kostenpflichtige Pläne erfolgen über Stripe, Lemon Squeezy oder andere vom Unternehmen benannte Zahlungsdienstleister.',
+      'Wird eine Testphase gewährt, wird der erste Betrag am Tag nach Ende der Testphase abgebucht; anschließend verlängert sich der Plan automatisch im gewählten Intervall (monatlich bzw. jährlich). Bei Kündigung während der Testphase fallen keine Kosten an.',
+      'Ohne Testphase startet die automatische Verlängerung am Tag des Vertragsabschlusses und das erste Entgelt wird sofort fällig.',
+      'Ohne fristgerechte Kündigung vor dem nächsten Verlängerungsdatum verlängert sich der Plan zu denselben Bedingungen.',
+      'Nach einer Kündigung können Sie den gebuchten Plan bis zum Ende des bereits bezahlten Zeitraums weiter nutzen.',
+      'Sofern nicht gesetzlich vorgeschrieben, werden bereits gezahlte Entgelte nicht erstattet.',
+      'Einzelheiten zu Zahlung, Abrechnung, Erstattung und Kündigung ergeben sich aus unseren rechtlichen Hinweisen (Specified Commercial Transactions Act) sowie dem Checkout-Bildschirm.',
+    ],
+  },
+  {
+    id: 'prohibited',
+    title: 'Artikel 8 (Verbotene Handlungen)',
+    paragraphs: ['Bei der Nutzung des Dienstes sind folgende Handlungen untersagt:'],
+    points: [
+      'Verstöße gegen Gesetze oder die guten Sitten.',
+      'Verletzungen von Urheber-, Marken-, Persönlichkeits-, Datenschutz- oder sonstigen Rechten des Unternehmens oder Dritter.',
+      'Handlungen, die den Betrieb des Dienstes stören oder stören können.',
+      'Unbefugter Zugriff, Reverse Engineering, Quellcodeanalyse, Schwachstellensuche oder übermäßige Last.',
+      'Übertragung, Verleih, Weitergabe oder Vortäuschung fremder Konten.',
+      'Unbefugtes Kopieren, Vervielfältigen, Weiterverbreiten oder Verkaufen des Dienstes oder der Inhalte.',
+      'Nutzung des Dienstes zu rechtswidrigen Zwecken.',
+      'Sonstige Handlungen, die das Unternehmen für unangemessen hält.',
+    ],
+  },
+  {
+    id: 'streaming',
+    title: 'Artikel 9 (Streaming und Aufzeichnung)',
+    paragraphs: [
+      'Das Unternehmen gestattet Nutzern grundsätzlich die Nutzung des Dienstes für Livestreams, Video-Uploads, Aufzeichnungen und ähnliche Formate („Streaming“), einschließlich kostenpflichtiger Inhalte im Rahmen dieses Artikels.',
+      'Beim Streaming müssen Nutzer die folgenden Bedingungen einhalten:',
+      'Soweit für den Betrieb des Dienstes erforderlich, kann das Unternehmen bestimmtes Streaming einschränken oder untersagen und informiert Nutzer darüber in angemessener Weise.',
+      'Bei Fragen zum Streaming wenden Sie sich bitte an den Kontakt in Artikel 16.',
+    ],
+    points: [
+      'Verwendung des eigenen Kontos (Teilen, Verleihen oder Identitätsmissbrauch sind untersagt).',
+      'Keine Nutzung zum unbefugten Kopieren, Weiterverbreiten oder Verkaufen des Dienstes oder der Inhalte.',
+      'Keine Verletzung von Rechten des Unternehmens oder Dritter.',
+      'Keine Handlungen, die nach diesen Bedingungen verboten sind.',
+    ],
+  },
+  {
+    id: 'intellectual',
+    title: 'Artikel 10 (Geistiges Eigentum)',
+    paragraphs: [
+      'Urheberrechte, Markenrechte und sonstige Rechte des geistigen Eigentums am Dienst und an den Inhalten verbleiben beim Unternehmen oder den berechtigten Rechteinhabern.',
+    ],
+  },
+  {
+    id: 'suspension',
+    title: 'Artikel 11 (Nutzungseinschränkung und Sperrung)',
+    paragraphs: [
+      'Bei Verstößen gegen diese Bedingungen oder betrieblicher Notwendigkeit kann das Unternehmen ohne vorherige Ankündigung den Zugang einschränken sowie das Konto sperren oder löschen.',
+    ],
+  },
+  {
+    id: 'disclaimer',
+    title: 'Artikel 12 (Haftungsausschluss)',
+    paragraphs: [
+      'Das Unternehmen garantiert nicht, dass der Dienst für einen bestimmten Zweck geeignet ist oder jederzeit fehlerfrei und unterbrechungsfrei zur Verfügung steht.',
+      'Das Unternehmen haftet nicht für Schäden aus der Nutzung oder Nichtverfügbarkeit des Dienstes, außer bei Vorsatz oder grober Fahrlässigkeit.',
+      'Soweit eine Haftung für leichte Fahrlässigkeit besteht, ist sie auf die Summe der vom Nutzer im Vormonat gezahlten Entgelte beschränkt, sofern zwingendes Recht nichts anderes bestimmt.',
+    ],
+  },
+  {
+    id: 'withdrawal',
+    title: 'Artikel 13 (Kündigung der Mitgliedschaft)',
+    paragraphs: [
+      'Mitglieder können ihre Mitgliedschaft in der vom Unternehmen vorgesehenen Weise beenden.',
+      'Die Kündigung eines kostenpflichtigen Plans und die Löschung des Kontos erfordern unter Umständen getrennte Schritte.',
+    ],
+  },
+  {
+    id: 'changes',
+    title: 'Artikel 14 (Änderungen dieser Bedingungen)',
+    paragraphs: [
+      'Das Unternehmen kann diese Bedingungen bei Bedarf ändern. Über wesentliche Änderungen informieren wir innerhalb des Dienstes oder auf andere geeignete Weise.',
+    ],
+  },
+  {
+    id: 'jurisdiction',
+    title: 'Artikel 15 (Anwendbares Recht und Gerichtsstand)',
+    paragraphs: [
+      'Diese Bedingungen unterliegen japanischem Recht. Ausschließlicher Gerichtsstand in erster Instanz ist je nach Streitwert das Bezirksgericht Tokio (Tokyo District Court) oder das Amtsgericht Tokio (Tokyo Summary Court).',
+    ],
+  },
+  {
+    id: 'contact',
+    title: 'Artikel 16 (Kontakt)',
+    paragraphs: [
+      'Bei Fragen zu diesen Nutzungsbedingungen wenden Sie sich bitte an:',
+      'KindWords LLC (Godo Kaisha KindWords)',
+      'E-Mail: toshiotawa@me.com',
+    ],
+  },
+];
+
+const iosTermsDe: TermsArticle[] = [
+  {
+    id: 'notice',
+    title: 'Hinweis zur maßgeblichen Fassung',
+    paragraphs: [
+      'Hinweis: Diese deutsche Fassung dient der besseren Verständlichkeit. Im Zweifel oder bei Abweichungen sind die japanische bzw. englische Originalfassung rechtlich maßgeblich.',
+    ],
+  },
+  {
+    id: 'application',
+    title: 'Artikel 1 (Geltungsbereich)',
+    paragraphs: [
+      'Diese Nutzungsbedingungen gelten für alle Beziehungen zwischen dem Unternehmen und den Nutzern bezüglich der Nutzung der iOS-App.',
+      'Die Verarbeitung personenbezogener Daten richtet sich nach der gesondert bereitgestellten iOS-Datenschutzerklärung.',
+      'Für Käufe über die App gelten ergänzend die Nutzungsbedingungen von Apple, die App Store-Regeln und weitere Bestimmungen von Apple.',
+    ],
+  },
+  {
+    id: 'definitions',
+    title: 'Artikel 2 (Begriffsbestimmungen)',
+    paragraphs: ['Die verwendeten Begriffe haben folgende Bedeutung:'],
+    points: [
+      '„Nutzer“ bezeichnet jede Person, die die App herunterlädt, aufruft oder nutzt.',
+      '„Mitglied“ bezeichnet eine Person mit abgeschlossener Kontoregistrierung.',
+      '„Premium-Plan“ bezeichnet das kostenpflichtige Basis-Abo in der App; „Premium + Coaching-Plan“ bezeichnet das höherwertige Abo mit persönlichem Coaching.',
+      '„Inhalte“ bezeichnet sämtliche in der App bereitgestellten Texte, Audiodaten, Bilder, Videos, Noten, Daten, Lehrmaterialien und Auswertungen.',
+    ],
+  },
+  {
+    id: 'registration',
+    title: 'Artikel 3 (Registrierung)',
+    paragraphs: [
+      'Nutzer können ein Konto in der vom Unternehmen vorgesehenen Weise erstellen.',
+      'Das Unternehmen kann die Registrierung ablehnen oder widerrufen, wenn unrichtige Angaben gemacht wurden, frühere Sperren vorliegen, Minderjährige ohne Einwilligung handeln oder sonstige triftige Gründe bestehen.',
+    ],
+  },
+  {
+    id: 'account',
+    title: 'Artikel 4 (Kontoverwaltung)',
+    paragraphs: [
+      'Nutzer verwalten ihre Kontodaten eigenverantwortlich und dürfen sie nicht an Dritte weitergeben, verleihen oder übertragen.',
+      'Das Unternehmen haftet nicht für Schäden aus unzureichender Kontoverwaltung, außer bei Vorsatz oder grober Fahrlässigkeit.',
+    ],
+  },
+  {
+    id: 'service',
+    title: 'Artikel 5 (Inhalt der App)',
+    paragraphs: [
+      'Das Unternehmen bietet Jazz-Lernfunktionen, darunter Lehrmaterialien, Audiodateien, Spielhilfen, Bewertungen und Fortschrittsverwaltung.',
+      'Das Unternehmen kann die App ganz oder teilweise ändern, erweitern, aussetzen oder einstellen, soweit dies für Wartung, Verbesserung oder rechtliche Vorgaben nötig ist.',
+    ],
+  },
+  {
+    id: 'fees',
+    title: 'Artikel 6 (Entgelte)',
+    paragraphs: [
+      'Für Neuanmeldungen in der App stehen der Premium-Plan (monatlich) und der höherwertige Premium + Coaching-Plan (monatlich) als automatisch verlängernde App Store-Abos zur Verfügung. Der jährliche Premium-Plan ist für Neuanmeldungen geschlossen.',
+      'Der jeweils gültige Preis richtet sich nach der Anzeige im App Store zum Kaufzeitpunkt (ggf. inkl. Steuer) und kann je nach Land, Währung und Apple-Preisgestaltung variieren.',
+      'Eine 7-tägige kostenlose Testphase gilt ausschließlich für berechtigte Erst-Anmeldungen für Premium + Coaching. Die Berechtigung richtet sich nach den Regeln von Apple für die Abo-Gruppe.',
+    ],
+  },
+  {
+    id: 'iap',
+    title: 'Artikel 7 (Abrechnung, Verlängerung, Kündigung und Erstattung)',
+    paragraphs: [
+      'Kauf, Abrechnung und Zahlung erfolgen über Apple In-App Purchase.',
+      'Abos verlängern sich automatisch gemäß dem gewählten Intervall, sofern sie nicht gekündigt werden. Die Verwaltung und Kündigung erfolgen in den Apple Account- oder App Store-Einstellungen.',
+      'Das Löschen der App allein kündigt das Abonnement nicht.',
+      'Erstattungen richten sich ausschließlich nach den Richtlinien von Apple.',
+    ],
+  },
+  {
+    id: 'prohibited',
+    title: 'Artikel 8 (Verbotene Handlungen)',
+    paragraphs: ['Untersagt sind insbesondere Gesetzesverstöße, Rechtsverletzungen, Störungen des Betriebs, Reverse Engineering, Kontoweiter­gabe sowie unbefugtes Kopieren oder Verkaufen von Inhalten.'],
+  },
+  {
+    id: 'streaming',
+    title: 'Artikel 9 (Streaming und Aufzeichnung)',
+    paragraphs: [
+      'Livestreams, Video-Uploads und Aufzeichnungen der App sind grundsätzlich erlaubt (einschließlich kostenpflichtiger Inhalte), sofern das eigene Konto genutzt wird und keine Rechte Dritter oder Bestimmungen dieser Bedingungen verletzt werden.',
+    ],
+  },
+  {
+    id: 'intellectual',
+    title: 'Artikel 10 (Geistiges Eigentum)',
+    paragraphs: [
+      'Alle Urheber-, Marken- und sonstigen Schutzrechte an App und Inhalten verbleiben beim Unternehmen oder den jeweiligen Rechteinhabern.',
+    ],
+  },
+  {
+    id: 'suspension',
+    title: 'Artikel 11 (Sperrung)',
+    paragraphs: [
+      'Bei Verstößen gegen diese Bedingungen kann das Unternehmen den Zugang einschränken sowie das Konto ohne Vorankündigung sperren oder löschen.',
+    ],
+  },
+  {
+    id: 'disclaimer',
+    title: 'Artikel 12 (Haftungsausschluss)',
+    paragraphs: [
+      'Das Unternehmen haftet nicht für Schäden aus der Nutzung oder Nichtverfügbarkeit der App, außer bei Vorsatz oder grober Fahrlässigkeit. Bei leichter Fahrlässigkeit ist die Haftung auf die Entgelte des Vormonats beschränkt, sofern zwingendes Recht nichts anderes vorsieht.',
+    ],
+  },
+  {
+    id: 'withdrawal',
+    title: 'Artikel 13 (Kontolöschung)',
+    paragraphs: [
+      'Die Kontolöschung und die Kündigung eines App Store-Abonnements sind getrennte Vorgänge. Bitte kündigen Sie ein aktives Abo zuerst unter Einstellungen → Apple-ID → Abonnements.',
+    ],
+  },
+  {
+    id: 'changes',
+    title: 'Artikel 14 (Änderungen)',
+    paragraphs: [
+      'Das Unternehmen kann diese Bedingungen bei Bedarf anpassen und informiert Nutzer bei wesentlichen Änderungen in der App oder auf der Website.',
+    ],
+  },
+  {
+    id: 'jurisdiction',
+    title: 'Artikel 15 (Anwendbares Recht und Gerichtsstand)',
+    paragraphs: [
+      'Es gilt japanisches Recht. Ausschließlicher Gerichtsstand in erster Instanz ist je nach Streitwert das Bezirksgericht Tokio oder das Amtsgericht Tokio.',
+    ],
+  },
+  {
+    id: 'contact',
+    title: 'Artikel 16 (Kontakt)',
+    paragraphs: [
+      'KindWords LLC (Godo Kaisha KindWords)',
+      'E-Mail: toshiotawa@me.com',
+    ],
+  },
+];
+
+const webHighlightsDe: string[] = [
+  'Hinweis: Im Zweifel sind die japanische bzw. englische Originalfassung rechtlich maßgeblich.',
+  'Der Dienst ist eine webbasierte Plattform zum Jazz-Lernen.',
+  'Kostenpflichtige Pläne sind Premium (¥3,980/Monat oder $24.99/Monat) und Premium + Coaching (¥9,960/Monat oder $59.99/Monat). Die 7-tägige Testphase gilt nur für berechtigte Erst-Anmeldungen für Premium + Coaching von einem Free-Konto.',
+  'Die Abrechnung erfolgt über Stripe oder Lemon Squeezy mit automatischer Verlängerung. Kündigung ist jederzeit vor dem nächsten Verlängerungsdatum möglich.',
+  'Streaming und Video-Uploads sind grundsätzlich erlaubt (Artikel 9).',
+];
+
+const iosHighlightsDe: string[] = [
+  'Hinweis: Im Zweifel sind die japanische bzw. englische Originalfassung rechtlich maßgeblich.',
+  'Die App ist eine iOS-Anwendung zum Jazz-Lernen.',
+  'Kostenpflichtige Pläne sind Premium (monatlich) und Premium + Coaching (monatlich) gemäß der Anzeige im App Store.',
+  'Abrechnung, Kündigung und Erstattungen erfolgen über Apple In-App Purchase. Das Löschen der App kündigt das Abo nicht.',
+  'Streaming und Video-Uploads sind grundsätzlich erlaubt (Artikel 9).',
+];
+
+const TERMS_COPY: Record<TermsVariant, Partial<Record<TermsLocale, TermsCopy>> & { ja: TermsCopy; en: TermsCopy }> = {
   web: {
     ja: {
       articles: webTermsJa,
@@ -717,6 +1040,13 @@ const TERMS_COPY: Record<TermsVariant, Record<TermsLocale, TermsCopy>> = {
       lastUpdated: LAST_UPDATED_EN,
       summaryHeading: 'Terms of Service (Summary)',
       detailLinkLabel: 'Read the full Terms of Service',
+    },
+    de: {
+      articles: webTermsDe,
+      highlights: webHighlightsDe,
+      lastUpdated: LAST_UPDATED_DE,
+      summaryHeading: 'Nutzungsbedingungen (Kurzfassung)',
+      detailLinkLabel: 'Vollständige Nutzungsbedingungen lesen',
     },
   },
   ios: {
@@ -734,6 +1064,13 @@ const TERMS_COPY: Record<TermsVariant, Record<TermsLocale, TermsCopy>> = {
       summaryHeading: 'Terms of Service (Summary)',
       detailLinkLabel: 'Read the full Terms of Service',
     },
+    de: {
+      articles: iosTermsDe,
+      highlights: iosHighlightsDe,
+      lastUpdated: LAST_UPDATED_DE,
+      summaryHeading: 'Nutzungsbedingungen (Kurzfassung)',
+      detailLinkLabel: 'Vollständige Nutzungsbedingungen lesen',
+    },
   },
 };
 
@@ -743,4 +1080,4 @@ export interface GetTermsContentOptions {
 }
 
 export const getTermsContent = ({ variant, locale }: GetTermsContentOptions): TermsCopy =>
-  TERMS_COPY[variant][locale];
+  TERMS_COPY[variant][locale] ?? TERMS_COPY[variant].en;

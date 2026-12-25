@@ -1,16 +1,14 @@
 import React from 'react';
 import { getLpCoursesShot } from '@/components/landing/landingAssets';
-import { getLandingCopy } from '@/components/landing/landingCopy';
+import { useLandingCopy } from '@/components/landing/useLandingCopy';
 import { LpYouTubeVideo } from '@/components/landing/sections/LpYouTubeVideo';
 import {
   SIX_NOTE_SCALE_VIDEO_ID,
   SIX_NOTE_SCALE_VIDEO_START_SECONDS,
 } from '@/components/landing/landingLinks';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 
 export const LpLearnContent: React.FC = () => {
-  const isEnglish = shouldUseEnglishCopy();
-  const copy = getLandingCopy(isEnglish);
+  const { copy, isEnglish } = useLandingCopy();
   const coursesShot = getLpCoursesShot(isEnglish);
   const sixNoteScaleVideo = copy.courses.sixNoteScaleVideo;
 

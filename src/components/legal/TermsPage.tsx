@@ -5,7 +5,7 @@ import { getTermsContent, type TermsVariant } from '@/components/legal/termsCont
 import { getTermsPageSeo } from '@/components/legal/termsSeo';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import PublicPageHelmet from '@/components/seo/PublicPageHelmet';
 
 export interface TermsPageProps {
@@ -16,37 +16,49 @@ const TermsPage: React.FC<TermsPageProps> = ({ variant = 'web' }) => {
   const navigate = useNavigate();
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore(state => state.country);
-  const isEnglishCopy = shouldUseEnglishCopy({
+  const locale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
-  const locale = isEnglishCopy ? 'en' : 'ja';
+  const isEnglishCopy = locale !== 'ja';
+  const isGerman = locale === 'de';
   const termsContent = getTermsContent({
     variant,
     locale,
   });
   const seo = getTermsPageSeo(variant, locale);
-  const backButtonLabel = isEnglishCopy ? '← Back' : '← 戻る';
-  const backButtonAria = isEnglishCopy ? 'Go back to the previous page' : '前のページに戻る';
+  const backButtonLabel = isGerman ? '← Zurück' : isEnglishCopy ? '← Back' : '← 戻る';
+  const backButtonAria = isGerman
+    ? 'Zur vorherigen Seite zurückkehren'
+    : isEnglishCopy
+      ? 'Go back to the previous page'
+      : '前のページに戻る';
   const pageTitle =
     variant === 'ios'
-      ? (isEnglishCopy ? 'Terms of Service (iOS App)' : '利用規約（iOSアプリ版）')
-      : (isEnglishCopy ? 'Terms of Service' : '利用規約');
-  const lastUpdatedLabel = isEnglishCopy ? 'Last updated:' : '最終更新日:';
+      ? (isGerman ? 'Nutzungsbedingungen (iOS-App)' : isEnglishCopy ? 'Terms of Service (iOS App)' : '利用規約（iOSアプリ版）')
+      : (isGerman ? 'Nutzungsbedingungen' : isEnglishCopy ? 'Terms of Service' : '利用規約');
+  const lastUpdatedLabel = isGerman ? 'Zuletzt aktualisiert:' : isEnglishCopy ? 'Last updated:' : '最終更新日:';
   const companyFooter = isEnglishCopy ? 'KindWords LLC (Godo Kaisha KindWords)' : '合同会社KindWords';
-  const contactFooter = isEnglishCopy
+  const contactFooter = isGerman
     ? (
         <p>
-          For questions about these Terms, email{' '}
+          Bei Fragen zu diesen Nutzungsbedingungen wenden Sie sich bitte per E-Mail an{' '}
           <a href="mailto:toshiotawa@me.com" className="underline text-blue-300">toshiotawa@me.com</a>.
         </p>
       )
-    : (
-        <p>
-          本規約に関するお問い合わせは <a href="mailto:toshiotawa@me.com" className="underline text-blue-300">toshiotawa@me.com</a> までお願いいたします。
-        </p>
-      );
+    : isEnglishCopy
+      ? (
+          <p>
+            For questions about these Terms, email{' '}
+            <a href="mailto:toshiotawa@me.com" className="underline text-blue-300">toshiotawa@me.com</a>.
+          </p>
+        )
+      : (
+          <p>
+            本規約に関するお問い合わせは <a href="mailto:toshiotawa@me.com" className="underline text-blue-300">toshiotawa@me.com</a> までお願いいたします。
+          </p>
+        );
 
   const helmetTitle = seo.title;
 

@@ -10,4 +10,13 @@ describe('marketing links', () => {
     expect(url.searchParams.get('utm_campaign')).toBe('day0');
     expect(url.searchParams.get('utm_content')).toBe('cta_open');
   });
+
+  it('uses locale-specific origins for new locales', () => {
+    expect(new URL(buildMarketingTrackedUrl('de', 'day0', 'cta_open', '/main/courses')).origin).toBe(
+      'https://de.jazzify.jp',
+    );
+    expect(new URL(buildMarketingTrackedUrl('zh-Hant', 'day0', 'cta_open', '/main/courses')).origin).toBe(
+      'https://zh-hant.jazzify.jp',
+    );
+  });
 });

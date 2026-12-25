@@ -239,6 +239,7 @@
 		67487F8C540FBDDEF829E620 /* QuestJinglePlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E4DC894813C1800B8E45772 /* QuestJinglePlayer.swift */; };
 		691267A6D039775FE12AEC8D /* SurvivalScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66CAD3695FC2030F5AC34539 /* SurvivalScene.swift */; };
 		693725428D70F37F7F1BBD48 /* EarTrainingPrecisionAutoPlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44DEF600A486B942E974D7E6 /* EarTrainingPrecisionAutoPlay.swift */; };
+		6A7EB15A152719C4CE4A7C3E /* LocalizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B63DBF45C06E47DCA66E2AEF /* LocalizationTests.swift */; };
 		6AA60AB4C32EE78BAA6DBF39 /* FuchsMoehrFeltPianoLite.sf2 in Resources */ = {isa = PBXBuildFile; fileRef = 157A6D23FCBB6ECF770E3372 /* FuchsMoehrFeltPianoLite.sf2 */; };
 		6ABFFD52C6530172AF706CAF /* SurvivalGameResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF8ECC214ED50933CFC7AC74 /* SurvivalGameResultView.swift */; };
 		6AC8156247F011FCB8FD1ED8 /* EarTrainingMusicXmlTransposerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD358E0E638C38C13FE62E68 /* EarTrainingMusicXmlTransposerTests.swift */; };
@@ -491,6 +492,7 @@
 		DE6F66AA8A3B68BA29259765 /* LessonProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67B7FB73F72A914199E51C1D /* LessonProgress.swift */; };
 		DF65E83A886D3CD633A8E46C /* DefenseCallResponseCombat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C64026DBBF15323135AA04D /* DefenseCallResponseCombat.swift */; };
 		DF8EC2226F1EFC994818491C /* TrainingRankingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220F331FD520F3D4BF9BC5AB /* TrainingRankingView.swift */; };
+		DFDC1F7FB9AFAE089BB99330 /* Locales in Resources */ = {isa = PBXBuildFile; fileRef = C0B55844D4657EEF81C27755 /* Locales */; };
 		DFFC37195233604B643C205E /* DefenseCallResponseClearGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3413EB86730E00C9D958151 /* DefenseCallResponseClearGuard.swift */; };
 		E09259FB92854762EA40D533 /* StoreManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 546BECBA781840253623CBDC /* StoreManager.swift */; };
 		E0976ED957C6CBAC1B5156E3 /* DiscordOAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCDA84E85D21D8CB2E172F0C /* DiscordOAuth.swift */; };
@@ -528,6 +530,7 @@
 		F37CC0E92DB50C43CD5F4A1B /* SurvivalItemEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 588D18E5F6FAC4B051836B8E /* SurvivalItemEngine.swift */; };
 		F3BFCE052B0204D9645EB3E1 /* fire_magic_1.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = B3CF3FB27C5189D6A521AE12 /* fire_magic_1.mp3 */; };
 		F5FB0205E3ACA5A858BAB4F6 /* CodeRunWorldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEFC4CDDAA0EF0D3D72964E9 /* CodeRunWorldView.swift */; };
+		F61B5186F2A6736170EE8D06 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37E585F6B94A75EA2D9B70FE /* L10n.swift */; };
 		F6343BD5063EFD41DECBADD9 /* DefenseKeyboardRange.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0A3E14C8C3628C7552ECD84 /* DefenseKeyboardRange.swift */; };
 		F6C846CDCB5B49491273FA00 /* EarTrainingPrecisionMidi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22BBE5A49757C0B62C14A75D /* EarTrainingPrecisionMidi.swift */; };
 		F71AC29E751ABE8FB059401B /* DefensePracticeSpeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A3E86AC77D2782A8AD02358 /* DefensePracticeSpeed.swift */; };
@@ -672,9 +675,11 @@
 		32EFA0F38311644C6872A4F8 /* CoachingZoomableScrollView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingZoomableScrollView.swift; sourceTree = "<group>"; };
 		33637BEFA02B00DD9B0A7D40 /* CoachingMessageAttachmentHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingMessageAttachmentHelper.swift; sourceTree = "<group>"; };
 		342682E586DCCE6032CF9125 /* GameWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameWebView.swift; sourceTree = "<group>"; };
+		3445DA17227ADDBD3417A086 /* onnxruntime-swift-package-manager */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "onnxruntime-swift-package-manager"; path = "Vendor/onnxruntime-swift-package-manager"; sourceTree = SOURCE_ROOT; };
 		35D738F3150F1C41C905B501 /* SurvivalFrameEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalFrameEvent.swift; sourceTree = "<group>"; };
 		360D198BE9A0BD17E0F535A3 /* SurvivalMapAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalMapAudio.swift; sourceTree = "<group>"; };
 		375FF04837E4DF071B89247A /* FreeTierBlockLocks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FreeTierBlockLocks.swift; sourceTree = "<group>"; };
+		37E585F6B94A75EA2D9B70FE /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
 		381E12BED6CB73533234D66B /* クエスト完了.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "クエスト完了.mp3"; sourceTree = "<group>"; };
 		38AF9321EE48DB6D19734AB9 /* EarTrainingPrecisionJudge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingPrecisionJudge.swift; sourceTree = "<group>"; };
 		3946DF058D6803AD918E306B /* DefenseBlockCompleteSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefenseBlockCompleteSheet.swift; sourceTree = "<group>"; };
@@ -889,6 +894,7 @@
 		91BCBFE071DC0D119CEC1818 /* SurvivalGameSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalGameSession.swift; sourceTree = "<group>"; };
 		926DBA64B90E47B558C0EE77 /* SurvivalTutorialV4BridgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalTutorialV4BridgeTests.swift; sourceTree = "<group>"; };
 		9287B850DB97CA095340096F /* SubscriptionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionView.swift; sourceTree = "<group>"; };
+		930A1A7AFD3AFD750293834F /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		93536B485955BA0380712008 /* PianoKeyboardTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PianoKeyboardTheme.swift; sourceTree = "<group>"; };
 		9490E1A44444F779DD34ACA5 /* SurvivalMagicEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalMagicEngine.swift; sourceTree = "<group>"; };
 		9538D5B391FEAE6AA13A3C05 /* PolyPitchPleaseSensitivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PolyPitchPleaseSensitivityTests.swift; sourceTree = "<group>"; };
@@ -967,6 +973,7 @@
 		B4B32E381A4EBA54C3DA3624 /* EarTrainingCanonicalPhraseNotesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingCanonicalPhraseNotesTests.swift; sourceTree = "<group>"; };
 		B5B53E48FACB78F1D88D25E7 /* SurvivalJajiiEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalJajiiEngine.swift; sourceTree = "<group>"; };
 		B60480C0EAD760C5FCA62EE0 /* BalloonRushSurvivalBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BalloonRushSurvivalBridge.swift; sourceTree = "<group>"; };
+		B63DBF45C06E47DCA66E2AEF /* LocalizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationTests.swift; sourceTree = "<group>"; };
 		B6CCD38073B2B9760A2A6495 /* AssignmentStageLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssignmentStageLoader.swift; sourceTree = "<group>"; };
 		B7A293F2AD46CD4551F59826 /* DefenseCallResponseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefenseCallResponseTests.swift; sourceTree = "<group>"; };
 		B88A1574E91DF667FEAFE18F /* SurvivalTutorialV3DemoPlayDecodeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalTutorialV3DemoPlayDecodeTests.swift; sourceTree = "<group>"; };
@@ -975,6 +982,7 @@
 		BBCAD762AE038B6F96BF7865 /* WeakReviewCompleteOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeakReviewCompleteOverlayView.swift; sourceTree = "<group>"; };
 		BF8ECC214ED50933CFC7AC74 /* SurvivalGameResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalGameResultView.swift; sourceTree = "<group>"; };
 		C06A8D0D96EFDA6B9DBC93B6 /* EarTrainingBattleVolumePreferencesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingBattleVolumePreferencesTests.swift; sourceTree = "<group>"; };
+		C0B55844D4657EEF81C27755 /* Locales */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Locales; path = Jazzify/Resources/Locales; sourceTree = SOURCE_ROOT; };
 		C19CE4C88C2E79AE483C7398 /* EarTrainingAdlibCallResponseTargetsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingAdlibCallResponseTargetsTests.swift; sourceTree = "<group>"; };
 		C1E478DD1771E668946C75BA /* SurvivalLessonRandomChordsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalLessonRandomChordsTests.swift; sourceTree = "<group>"; };
 		C2BD5B09655436BEAEDEFBA4 /* EarTrainingCompositePhraseAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingCompositePhraseAdapter.swift; sourceTree = "<group>"; };
@@ -1208,6 +1216,7 @@
 				FBA62A509B0AC904D26688AB /* IAP */,
 				38BCDCE6710BA5E08D77BA6C /* InfoPlist.strings */,
 				44D47D46C140BFCFDA2364E5 /* Input */,
+				E6D10C980DE8DC758C82CBFC /* Localization */,
 				EB97940E4507B8A74845B41F /* Main */,
 				7C5DADE9937DCB1DFC4A96C3 /* MIDI */,
 				16963DFD05E194E9B5451257 /* Models */,
@@ -1243,6 +1252,8 @@
 				0815121F697EB6024171B820 /* JazzifyPestoTests */,
 				742893695586A7C964B3CC22 /* JazzifyTests */,
 				D308F555973072247150C2AC /* JazzifyUITests */,
+				C4597BA44DE6EE983E1A592B /* Packages */,
+				C0B55844D4657EEF81C27755 /* Locales */,
 				E7F9FA11F886BA2DABBCF0E5 /* pitchplease */,
 				3E9AD285E094C9BFC9BB6FAD /* stage_cards_collection */,
 				D3C90A55DC4CE468656D6ABD /* Products */,
@@ -1605,6 +1616,7 @@
 				252E0E8CDEE44B64E68651A0 /* HttpsLinkifyTests.swift */,
 				7E3E6A8480E757AE462E8D01 /* LessonLocalizationTests.swift */,
 				E758BD476D51D3A10AD7B7A2 /* LessonNavigationHelpersTests.swift */,
+				B63DBF45C06E47DCA66E2AEF /* LocalizationTests.swift */,
 				CE26F8B55B5CAE2C0F475CD9 /* NotationInstrumentCatalogTests.swift */,
 				DA1F0878B82656E43D73E126 /* PianoKeyboardDisplayRangeTests.swift */,
 				3E55DE62A334F6CFC0698D44 /* PianoKeyboardScrollGeometryTests.swift */,
@@ -2002,6 +2014,14 @@
 			path = Model;
 			sourceTree = "<group>";
 		};
+		C4597BA44DE6EE983E1A592B /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				3445DA17227ADDBD3417A086 /* onnxruntime-swift-package-manager */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
 		C5E2C6C7C1C475F5411AD908 /* Auth */ = {
 			isa = PBXGroup;
 			children = (
@@ -2071,6 +2091,14 @@
 				E0C4F522FB4CBFB6FF54B423 /* DefenseGameSession.swift */,
 			);
 			path = Session;
+			sourceTree = "<group>";
+		};
+		E6D10C980DE8DC758C82CBFC /* Localization */ = {
+			isa = PBXGroup;
+			children = (
+				37E585F6B94A75EA2D9B70FE /* L10n.swift */,
+			);
+			path = Localization;
 			sourceTree = "<group>";
 		};
 		E7E70599A1C98B14D58656BC /* Training */ = {
@@ -2337,6 +2365,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
+				de,
 				en,
 				ja,
 			);
@@ -2344,7 +2373,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				AC8D3B5FD3E0A27E3E07081E /* XCRemoteSwiftPackageReference "supabase-swift" */,
-				5608AC06FE0A19E52F645823 /* XCLocalSwiftPackageReference "onnxruntime-swift-package-manager" */,
+				F160002CB626199D29812991 /* XCLocalSwiftPackageReference "Vendor/onnxruntime-swift-package-manager" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = D3C90A55DC4CE468656D6ABD /* Products */;
@@ -2372,6 +2401,7 @@
 				6AA60AB4C32EE78BAA6DBF39 /* FuchsMoehrFeltPianoLite.sf2 in Resources */,
 				B2C17E9EB2C7B760FD0C92D2 /* Gameover.mp3 in Resources */,
 				B16A3D819A3A7CB6CAD4DA87 /* InfoPlist.strings in Resources */,
+				DFDC1F7FB9AFAE089BB99330 /* Locales in Resources */,
 				607C8E3175A80231A75C7E4D /* Localizable.xcstrings in Resources */,
 				9D7EEBB749CB223A1C5D31AC /* OSMD_PERFORMANCE.md in Resources */,
 				B1A9FF6D5ACC76A8E734D13A /* PrivacyInfo.xcprivacy in Resources */,
@@ -2532,6 +2562,7 @@
 				270DC2ABB5C28CDC5987C0C8 /* HttpsLinkifyTests.swift in Sources */,
 				C7E18C0EC1875405DC0A69AD /* LessonLocalizationTests.swift in Sources */,
 				EC8D245E66D2CA889D49A103 /* LessonNavigationHelpersTests.swift in Sources */,
+				6A7EB15A152719C4CE4A7C3E /* LocalizationTests.swift in Sources */,
 				1E5323AD0C0AB8AD0235720D /* NotationInstrumentCatalogTests.swift in Sources */,
 				FC63B0AAE8812BA34265A56B /* PianoKeyboardDisplayRangeTests.swift in Sources */,
 				F0AE21C35900B961AE2BCF6B /* PianoKeyboardScrollGeometryTests.swift in Sources */,
@@ -2783,6 +2814,7 @@
 				A64614E702969E3F5B8C03AF /* HttpsLinkify.swift in Sources */,
 				91ED841A9AA5FAB62FBBE994 /* InputMethodSection.swift in Sources */,
 				A4310767E5C4471375C5F9C7 /* JazzifyApp.swift in Sources */,
+				F61B5186F2A6736170EE8D06 /* L10n.swift in Sources */,
 				503403BE5DE2BF26F4357330 /* Lesson.swift in Sources */,
 				38C8D1B2BFA5447F96D51D06 /* LessonAttachmentPreview.swift in Sources */,
 				284CFF5C6B5540D6CFF63CA3 /* LessonJourneyLayout.swift in Sources */,
@@ -3035,6 +3067,7 @@
 		38BCDCE6710BA5E08D77BA6C /* InfoPlist.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				930A1A7AFD3AFD750293834F /* de */,
 				E6C1425BEA0C8052E33037DF /* en */,
 				4DEC6DAE57E109225B5AAE3A /* ja */,
 			);
@@ -3364,7 +3397,7 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		5608AC06FE0A19E52F645823 /* XCLocalSwiftPackageReference "onnxruntime-swift-package-manager" */ = {
+		F160002CB626199D29812991 /* XCLocalSwiftPackageReference "Vendor/onnxruntime-swift-package-manager" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = "Vendor/onnxruntime-swift-package-manager";
 		};
@@ -3384,7 +3417,6 @@
 /* Begin XCSwiftPackageProductDependency section */
 		2B181587246E5C03EE97C0F9 /* onnxruntime */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 5608AC06FE0A19E52F645823 /* XCLocalSwiftPackageReference "onnxruntime-swift-package-manager" */;
 			productName = onnxruntime;
 		};
 		5FE9128F8E93AC30291509CF /* Supabase */ = {

@@ -38,6 +38,7 @@ vi.mock('@/utils/iosbridge', () => ({
 
 vi.mock('@/utils/globalAudience', () => ({
   shouldUseEnglishCopy: () => mockState.english,
+  resolveAudienceLocale: () => (mockState.english ? 'en' : 'ja'),
 }));
 
 vi.mock('@/components/ui/GameHeader', () => ({

@@ -1,12 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { LpAppStoreButton } from '@/components/landing/LpAppStoreButton';
-import { getLandingCopy } from '@/components/landing/landingCopy';
+import { useLandingCopy } from '@/components/landing/useLandingCopy';
 import { HELP_MIDI_KEYBOARD_CHOICE_PATH } from '@/components/landing/landingLinks';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 
 export const LpGettingStarted: React.FC = () => {
-  const copy = getLandingCopy(shouldUseEnglishCopy());
+  const { copy } = useLandingCopy();
 
   return (
     <section className="py-12 sm:py-20 scroll-mt-20">

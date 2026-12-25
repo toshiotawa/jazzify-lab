@@ -1,2 +1,3 @@
-# Blog static files are served by shadowing; unmatched English blog paths use the Astro 404 page.
+# Blog static files are served by shadowing; unmatched blog paths use the locale Astro 404 page.
 https://en.jazzify.jp/blog/*  /blog/404.html  404
+https://de.jazzify.jp/blog/*  /blog/de/404.html  404

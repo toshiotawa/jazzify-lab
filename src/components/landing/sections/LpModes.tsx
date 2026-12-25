@@ -1,9 +1,9 @@
 import React from 'react';
-import { getLandingCopy, type LandingModeItem } from '@/components/landing/landingCopy';
+import { type LandingModeItem } from '@/components/landing/landingCopy';
+import { useLandingCopy } from '@/components/landing/useLandingCopy';
 import { LpChordRunDemo } from '@/components/landing/sections/LpChordRunDemo';
 import { LpChordRunVideo } from '@/components/landing/sections/LpChordRunVideo';
 import { LpViralTweetEmbed } from '@/components/landing/sections/LpViralTweetEmbed';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 
 interface ModeCardProps {
   mode: LandingModeItem;
@@ -40,8 +40,7 @@ const ModeCard: React.FC<ModeCardProps> = ({ mode, imageSrc, imageWidth, imageHe
 );
 
 export const LpModes: React.FC = () => {
-  const isEnglishCopy = shouldUseEnglishCopy();
-  const copy = getLandingCopy(isEnglishCopy);
+  const { copy, isEnglish: isEnglishCopy } = useLandingCopy();
   const chordRunVideo = copy.modes.chordRunVideo;
 
   const modes: Array<{

@@ -1,4 +1,6 @@
 ---
+import { ACTIVE_BLOG_CONFIG } from '../lib/blog';
+
 interface Props {
   slug: string;
   category: string;
@@ -14,8 +16,8 @@ const posterMobile = '/newLP/promo-poster-en-960.webp';
 ---
 
 <section class="promo-video" aria-labelledby="promo-video-heading">
-  <h2 id="promo-video-heading">See Jazzify in action</h2>
-  <p class="promo-video__lead">Watch how jazz piano practice feels like a game — with sound.</p>
+  <h2 id="promo-video-heading">{ACTIVE_BLOG_CONFIG.promoHeading}</h2>
+  <p class="promo-video__lead">{ACTIVE_BLOG_CONFIG.promoLead}</p>
   <div
     class="promo-video__stage"
     data-promo-video
@@ -46,7 +48,7 @@ const posterMobile = '/newLP/promo-poster-en-960.webp';
           <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
             <path d="M8 5v14l11-7z"></path>
           </svg>
-          Play video
+          {ACTIVE_BLOG_CONFIG.promoPlayLabel}
         </span>
       </span>
     </button>

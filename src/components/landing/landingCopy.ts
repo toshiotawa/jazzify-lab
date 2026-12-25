@@ -1,3 +1,9 @@
+import type { AppLocale } from '@/i18n/locales';
+import {
+  COPY_DE,
+  DE_JAPAN_COACHING,
+  DE_OVERSEAS_COACHING,
+} from '@/components/landing/copy/de';
 import {
   type AudioInterfaceCopy,
   AMS_22_EN,
@@ -337,7 +343,7 @@ interface LandingSeoCopy {
   description: string;
 }
 
-interface LandingCopy {
+export interface LandingCopy {
   seo: LandingSeoCopy;
   header: LandingHeaderCopy;
   hero: LandingHeroCopy;
@@ -1377,6 +1383,8 @@ const EN_OVERSEAS_COACHING: CoachingRegionLines = {
 
 export interface LandingCopyOptions {
   inJapan?: boolean;
+  /** Target UI locale (falls back to `en` for unlocalized locales). */
+  locale?: AppLocale;
   /** Override "now" for campaign auto-hide tests. */
   nowMs?: number;
   /** Override campaign audience; defaults from language (EN → overseas, JA → domestic). */
@@ -1466,11 +1474,15 @@ const applyMarketingCampaign = (
 };
 
 export const getLandingCopy = (english: boolean, options?: LandingCopyOptions): LandingCopy => {
-  const base = english ? COPY_EN : COPY_JA;
-  const lines = english
-    ? (options?.inJapan === true ? EN_JAPAN_COACHING : EN_OVERSEAS_COACHING)
-    : (options?.inJapan === true ? JA_JAPAN_COACHING : JA_OVERSEAS_COACHING);
+  const effectiveLocale: AppLocale = options?.locale ?? (english ? 'en' : 'ja');
+  const isNonJa = effectiveLocale !== 'ja';
+  const base = effectiveLocale === 'de' ? COPY_DE : (isNonJa ? COPY_EN : COPY_JA);
+  const lines = effectiveLocale === 'de'
+    ? (options?.inJapan === true ? DE_JAPAN_COACHING : DE_OVERSEAS_COACHING)
+    : isNonJa
+      ? (options?.inJapan === true ? EN_JAPAN_COACHING : EN_OVERSEAS_COACHING)
+      : (options?.inJapan === true ? JA_JAPAN_COACHING : JA_OVERSEAS_COACHING);
   const withCoaching = applyCoachingRegion(base, lines);
-  const audience = options?.campaignAudience ?? (english ? 'overseas' : 'domestic');
-  return applyMarketingCampaign(withCoaching, english, audience, options?.nowMs ?? Date.now());
+  const audience = options?.campaignAudience ?? (isNonJa ? 'overseas' : 'domestic');
+  return applyMarketingCampaign(withCoaching, isNonJa, audience, options?.nowMs ?? Date.now());
 };

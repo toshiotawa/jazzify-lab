@@ -20,7 +20,7 @@ import '@/landing.css';
 
 const LandingPage: React.FC = () => {
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const { copy, isEnglish: isEnglishLanding } = useLandingCopy();
+  const { copy, locale } = useLandingCopy();
 
   useEffect(() => {
     const scrollRoot = scrollRef.current;
@@ -66,7 +66,7 @@ const LandingPage: React.FC = () => {
       <PublicPageHelmet
         title={copy.seo.title}
         description={copy.seo.description}
-        htmlLang={isEnglishLanding ? 'en' : 'ja'}
+        htmlLang={locale}
       />
 
       <div className="relative flex-1 overflow-y-auto overflow-x-hidden" ref={scrollRef} style={{ background: 'var(--lp-bg)' }}>

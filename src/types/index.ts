@@ -11,6 +11,7 @@ import type { EarTrainingPhrasePairAdlibStep } from '@/utils/earTrainingPhrasePa
 export type GameMode = 'practice' | 'performance';
 export type InstrumentMode = 'piano' | 'guitar';
 export type InputMethod = 'midi' | 'voice' | 'touch';
+import type { AppLocale } from '@/i18n/locales';
 import type { NotationInstrumentClef, NotationInstrumentId } from '@/utils/notationInstrument';
 
 // ===== コードネーム表示システム =====
@@ -1183,7 +1184,7 @@ export interface Profile {
   email?: string; // text
   twitter_handle?: string;
   next_season_xp_multiplier?: number;
-  preferred_locale?: 'ja' | 'en' | null;
+  preferred_locale?: AppLocale | null;
   /** IANA timezone (e.g. Asia/Tokyo). NULL = derive from country/browser. */
   timezone?: string | null;
   billing_currency?: 'JPY' | 'USD' | null;

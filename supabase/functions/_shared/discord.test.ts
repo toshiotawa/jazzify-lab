@@ -1,14 +1,28 @@
 import {
   buildAppRedirectUrl,
   createDiscordOAuthState,
+  isAppLocale,
   resolveDiscordLinkClientFromState,
   resolveGuildId,
 } from './discord.ts';
 
-Deno.test('resolveGuildId returns EN guild for en locale', () => {
-  const guildId = resolveGuildId('en', { guildIdJa: '111', guildIdEn: '222' });
-  if (guildId !== '222') {
-    throw new Error(`expected 222, got ${guildId}`);
+Deno.test('resolveGuildId returns EN guild for all non-Japanese locales', () => {
+  for (const locale of ['en', 'de', 'fr', 'ko', 'zh-Hant', 'it', 'es'] as const) {
+    const guildId = resolveGuildId(locale, { guildIdJa: '111', guildIdEn: '222' });
+    if (guildId !== '222') {
+      throw new Error(`expected 222 for ${locale}, got ${guildId}`);
+    }
+  }
+});
+
+Deno.test('isAppLocale accepts supported 8 locales only', () => {
+  for (const locale of ['ja', 'en', 'de', 'fr', 'ko', 'zh-Hant', 'it', 'es']) {
+    if (!isAppLocale(locale)) {
+      throw new Error(`expected ${locale} to be valid`);
+    }
+  }
+  if (isAppLocale('nl') || isAppLocale('zh-CN')) {
+    throw new Error('expected unsupported locale to be rejected');
   }
 });
 

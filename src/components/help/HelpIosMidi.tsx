@@ -10,7 +10,7 @@ import {
 import { HELP_MIDI_KEYBOARD_CHOICE_PATH } from '@/components/landing/landingLinks';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import PublicPageHelmet from '@/components/seo/PublicPageHelmet';
 
 const diagramBoxClass =
@@ -111,12 +111,11 @@ const HelpIosMidi: React.FC = () => {
   const navigate = useNavigate();
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore(state => state.country);
-  const isEnglishCopy = shouldUseEnglishCopy({
+  const locale: HelpLocale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
-  const locale: HelpLocale = isEnglishCopy ? 'en' : 'ja';
   const copy = getHelpIosMidiCopy(locale);
 
   useEffect(() => {
@@ -131,7 +130,7 @@ const HelpIosMidi: React.FC = () => {
       <PublicPageHelmet
         title={copy.helmetTitle}
         description={copy.seoDescription}
-        htmlLang={isEnglishCopy ? 'en' : 'ja'}
+        htmlLang={locale}
       />
       <header className="border-b border-white/10 bg-slate-900/80 backdrop-blur">
         <div className="container mx-auto px-6 py-3">

@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content';
 import ArticleCard from '../../components/ArticleCard.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
+  ACTIVE_BLOG_CONFIG,
   BLOG_ORIGIN,
   CATEGORIES,
   DEFAULT_OG_IMAGE,
@@ -26,20 +27,20 @@ export const getStaticPaths = async () => {
       label: category.label,
       posts: allPosts
         .filter((post) => post.data.category === category.slug)
-        .sort((left, right) => left.data.title.localeCompare(right.data.title)),
+        .sort((left, right) => left.data.title.localeCompare(right.data.title, ACTIVE_BLOG_CONFIG.intlDate)),
     },
   }));
 };
 
 const { category, label, posts } = Astro.props;
-const title = `${label} | Jazzify Blog`;
-const description = `Explore Jazzify's ${label.toLowerCase()} for practical jazz learning and listening.`;
+const title = `${label} | ${ACTIVE_BLOG_CONFIG.blogTitle}`;
+const description = `${label} — ${ACTIVE_BLOG_CONFIG.homeDescription}`;
 const canonical = `${BLOG_ORIGIN}${categoryPath(category)}`;
 ---
 
 <BaseLayout {title} {description} {canonical} ogImage={DEFAULT_OG_IMAGE}>
   <h1 class="page-heading">{label}</h1>
-  <p class="page-intro">{posts.length} articles</p>
+  <p class="page-intro">{posts.length} {ACTIVE_BLOG_CONFIG.articlesCountSuffix}</p>
   <ul class="article-list">
     {posts.map((post) => <li><ArticleCard {post} /></li>)}
   </ul>

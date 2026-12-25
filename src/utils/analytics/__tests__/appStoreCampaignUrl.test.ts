@@ -166,5 +166,10 @@ describe('appStoreCampaignUrl', () => {
       const url = new URL(buildAppStoreCampaignUrlFromFirstTouch());
       expect(url.searchParams.get('ct')).toBe('lp_ios');
     });
+
+    it('uses locale-specific fallback ct when locale is provided', () => {
+      expect(new URL(buildAppStoreCampaignUrlFromFirstTouch(null, 'de')).searchParams.get('ct')).toBe('lp_de_ios');
+      expect(new URL(buildAppStoreCampaignUrlFromFirstTouch(null, 'zh-Hant')).searchParams.get('ct')).toBe('lp_zh_hant_ios');
+    });
   });
 });

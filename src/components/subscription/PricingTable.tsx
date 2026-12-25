@@ -3,7 +3,8 @@ import { FaArrowLeft, FaCheck, FaTag } from 'react-icons/fa';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuthStore } from '@/stores/authStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { translate } from '@/i18n';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import {
   readCoachingCopyHostname,
   resolveCoachingCopyInJapan,
@@ -24,7 +25,6 @@ import {
   shouldUseStripePremiumWebCheckout,
   type BillingCurrency,
 } from '@/utils/billingCurrency';
-import { UNSUPPORTED_WEB_CHECKOUT_REGION_COPY } from '@/utils/managedPaymentsCountries';
 import {
   BUNDLE_PRICING_JPY,
   BUNDLE_PRICING_USD,
@@ -123,6 +123,11 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
     }
   }, [queryPlan]);
 
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale ?? null,
+  });
   const isEnglishCopy = shouldUseEnglishCopy({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
@@ -212,17 +217,29 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
 
   const freeFeatures = useMemo(
     () => [
-      isEnglishCopy ? FREE_TIER_PHRASE_DEFENSE_LABEL.en : FREE_TIER_PHRASE_DEFENSE_LABEL.ja,
-      isEnglishCopy
-        ? 'Coaching preview & sample lessons'
-        : 'コーチング体験版・サンプル教材',
+      audienceLocale === 'de'
+        ? FREE_TIER_PHRASE_DEFENSE_LABEL.de
+        : isEnglishCopy
+          ? FREE_TIER_PHRASE_DEFENSE_LABEL.en
+          : FREE_TIER_PHRASE_DEFENSE_LABEL.ja,
+      audienceLocale === 'de'
+        ? 'Coaching-Vorschau & Probelektionen'
+        : isEnglishCopy
+          ? 'Coaching preview & sample lessons'
+          : 'コーチング体験版・サンプル教材',
     ],
-    [isEnglishCopy],
+    [audienceLocale, isEnglishCopy],
   );
 
   const premiumFeatures = useMemo(
-    () => (isEnglishCopy ? [...PREMIUM_BENEFIT_FEATURES.en] : [...PREMIUM_BENEFIT_FEATURES.ja]),
-    [isEnglishCopy],
+    () => (
+      audienceLocale === 'de'
+        ? [...PREMIUM_BENEFIT_FEATURES.de]
+        : isEnglishCopy
+          ? [...PREMIUM_BENEFIT_FEATURES.en]
+          : [...PREMIUM_BENEFIT_FEATURES.ja]
+    ),
+    [audienceLocale, isEnglishCopy],
   );
 
   const coachingInJapan = resolveCoachingCopyInJapan(
@@ -233,20 +250,27 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
 
   const bundleFeatures = useMemo(
     () =>
-      isEnglishCopy
+      audienceLocale === 'de'
         ? [
-            'Everything in Premium',
-            'Personalized practice plan',
-            coachingInJapan ? 'Instructor messaging' : 'Practice messaging',
-            'All coaching slide lessons',
+            'Alles aus Premium',
+            'Persönlicher Übungsplan',
+            coachingInJapan ? 'Nachrichten an den Lehrer' : 'Übungs-Nachrichten',
+            'Alle Coaching-Folienlektionen',
           ]
-        : [
-            'プレミアムの全機能',
-            '自分専用の練習プラン作成',
-            coachingInJapan ? '講師とのメッセージ相談' : 'メッセージ相談',
-            'コーチング全スライド教材',
-          ],
-    [isEnglishCopy, coachingInJapan],
+        : isEnglishCopy
+          ? [
+              'Everything in Premium',
+              'Personalized practice plan',
+              coachingInJapan ? 'Instructor messaging' : 'Practice messaging',
+              'All coaching slide lessons',
+            ]
+          : [
+              'プレミアムの全機能',
+              '自分専用の練習プラン作成',
+              coachingInJapan ? '講師とのメッセージ相談' : 'メッセージ相談',
+              'コーチング全スライド教材',
+            ],
+    [audienceLocale, isEnglishCopy, coachingInJapan],
   );
 
   const handleBack = (): void => {
@@ -761,9 +785,7 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
                   : `Web 決済対象外地域（${effectiveBillingCountry ?? '非対応地域'}）`}
               </p>
               <p>
-                {isEnglishCopy
-                  ? UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageEn
-                  : UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageJa}
+                {translate(audienceLocale, 'billing', 'regionBlock.unsupported_region_tax')}
               </p>
             </div>
           )}

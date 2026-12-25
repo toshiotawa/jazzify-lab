@@ -3,17 +3,10 @@ import { useAuthStore } from '@/stores/authStore';
 import { cn } from '@/utils/cn';
 import { Navigate, useLocation } from 'react-router-dom';
 import { getTermsContent, type TermsCopy, type TermsLocale } from '@/components/legal/termsContent';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { useGeoStore } from '@/stores/geoStore';
 import { isIOSWebView } from '@/utils/iosbridge';
-import {
-  MARKETING_EMAIL_OPT_IN_DESCRIPTION_SIGNUP_EN,
-  MARKETING_EMAIL_OPT_IN_DESCRIPTION_SIGNUP_JA,
-  MARKETING_EMAIL_OPT_IN_LABEL_EN,
-  MARKETING_EMAIL_OPT_IN_LABEL_JA,
-  MARKETING_EMAIL_OPT_IN_TEXT_EN,
-  MARKETING_EMAIL_OPT_IN_TEXT_JA,
-} from '@/utils/marketingEmailOptIn';
+import { getMarketingEmailOptInCopy } from '@/utils/marketingEmailOptIn';
 import { NotationInstrumentSelect } from '@/components/settings/NotationInstrumentSelect';
 import { DEFAULT_NOTATION_INSTRUMENT_ID, type NotationInstrumentId } from '@/utils/notationInstrument';
 
@@ -34,12 +27,12 @@ export const AuthGate: React.FC<AuthGateProps> = ({ children }) => {
     location.pathname === '/login' ||
     location.pathname === '/signup' ||
     location.pathname === '/login/verify-otp';
-  const isEnglishCopy = shouldUseEnglishCopy({
+  const locale: TermsLocale = resolveAudienceLocale({
     rank: authProfile?.rank,
     country: authProfile?.country ?? geoCountry,
     preferredLocale: authProfile?.preferred_locale ?? null,
   });
-  const locale: TermsLocale = isEnglishCopy ? 'en' : 'ja';
+  const isEnglishCopy = locale !== 'ja';
   const termsContent = getTermsContent({ variant: 'web', locale });
   const loadingText = isEnglishCopy ? 'Loading...' : '読み込み中...';
   const errorTitle = isEnglishCopy ? 'Authentication Error' : '認証エラー';
@@ -105,6 +98,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ children }) => {
           error={error}
           onRetry={fetchProfile}
           isEnglishCopy={isEnglishCopy}
+          locale={locale}
           termsContent={termsContent}
         />
       );
@@ -135,10 +129,11 @@ interface AccountModalProps {
   error: string | null;
   onRetry: () => Promise<void>;
   isEnglishCopy: boolean;
+  locale: TermsLocale;
   termsContent: TermsCopy;
 }
 
-const AccountRegistrationModal: React.FC<AccountModalProps> = ({ onSubmit, error, onRetry, isEnglishCopy, termsContent }) => {
+const AccountRegistrationModal: React.FC<AccountModalProps> = ({ onSubmit, error, onRetry, isEnglishCopy, locale, termsContent }) => {
   const [nickname, setNickname] = useState('');
   const [instrumentId, setInstrumentId] = useState<NotationInstrumentId>(DEFAULT_NOTATION_INSTRUMENT_ID);
   const [agreed, setAgreed] = useState(false);
@@ -153,16 +148,11 @@ const AccountRegistrationModal: React.FC<AccountModalProps> = ({ onSubmit, error
   const registeringLabel = isEnglishCopy ? 'Creating…' : '登録中...';
   const termsLinkLabel = termsContent.detailLinkLabel;
   const termsSummaryHeading = termsContent.summaryHeading;
-  const marketingOptInLabel = isEnglishCopy
-    ? MARKETING_EMAIL_OPT_IN_LABEL_EN
-    : MARKETING_EMAIL_OPT_IN_LABEL_JA;
-  const marketingOptInDescription = isEnglishCopy
-    ? MARKETING_EMAIL_OPT_IN_DESCRIPTION_SIGNUP_EN
-    : MARKETING_EMAIL_OPT_IN_DESCRIPTION_SIGNUP_JA;
+  const marketingOptInCopy = getMarketingEmailOptInCopy(locale);
+  const marketingOptInLabel = marketingOptInCopy.label;
+  const marketingOptInDescription = marketingOptInCopy.signupDescription;
   const instrumentLabel = isEnglishCopy ? 'Primary instrument' : '楽器';
-  const marketingOptInText = isEnglishCopy
-    ? MARKETING_EMAIL_OPT_IN_TEXT_EN
-    : MARKETING_EMAIL_OPT_IN_TEXT_JA;
+  const marketingOptInText = marketingOptInCopy.signupConsentText;
 
   const handleSubmit = async () => {
     if (!nickname.trim()) {

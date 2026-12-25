@@ -1,7 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { getLandingCopy, type LandingPricingPlan } from '@/components/landing/landingCopy';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { LpAppStoreButton } from '@/components/landing/LpAppStoreButton';
+import { type LandingPricingPlan } from '@/components/landing/landingCopy';
+import { useLandingCopy } from '@/components/landing/useLandingCopy';
+import { useTranslation } from '@/i18n/useTranslation';
 
 const CheckIcon: React.FC = () => (
   <svg
@@ -89,8 +91,8 @@ const PricingCard: React.FC<PricingCardProps> = ({ plan, emphasized }) => (
 );
 
 export const LpPricing: React.FC = () => {
-  const isEnglish = shouldUseEnglishCopy();
-  const copy = getLandingCopy(isEnglish);
+  const { copy, locale, isTaxUnsupportedRegion } = useLandingCopy();
+  const { t: tBilling } = useTranslation(locale, 'billing');
 
   return (
     <section
@@ -154,6 +156,23 @@ export const LpPricing: React.FC = () => {
             ))}
           </div>
         </div>
+
+        {isTaxUnsupportedRegion && (
+          <div
+            role="alert"
+            className="lp-card p-6 max-w-2xl mx-auto mb-10 text-center space-y-4 border border-amber-500/40"
+          >
+            <p className="text-sm leading-relaxed" style={{ color: 'var(--lp-ink)' }}>
+              {tBilling('regionBlock.unsupported_region_tax')}
+            </p>
+            <LpAppStoreButton
+              label={copy.platforms.appStoreCta}
+              ariaLabel={copy.footer.appStoreAria}
+              size="md"
+              emphasis="primary"
+            />
+          </div>
+        )}
 
         <div
           className="lp-note text-center space-y-1"

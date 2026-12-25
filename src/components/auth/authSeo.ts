@@ -1,3 +1,5 @@
+import type { AppLocale } from '@/i18n/locales';
+
 export type AuthLandingMode = 'signup' | 'login';
 
 export interface AuthLandingSeoMeta {
@@ -5,7 +7,7 @@ export interface AuthLandingSeoMeta {
   description: string;
 }
 
-const AUTH_SEO: Record<AuthLandingMode, { ja: AuthLandingSeoMeta; en: AuthLandingSeoMeta }> = {
+const AUTH_SEO: Record<AuthLandingMode, { ja: AuthLandingSeoMeta; en: AuthLandingSeoMeta } & Partial<Record<AppLocale, AuthLandingSeoMeta>>> = {
   signup: {
     ja: {
       title: '会員登録 — Jazzify',
@@ -17,6 +19,11 @@ const AUTH_SEO: Record<AuthLandingMode, { ja: AuthLandingSeoMeta; en: AuthLandin
       description:
         'Create a free Jazzify account. Learn jazz piano like a game with your MIDI keyboard.',
     },
+    de: {
+      title: 'Registrieren — Jazzify',
+      description:
+        'Erstelle ein kostenloses Jazzify-Konto und lerne Jazz spielerisch mit MIDI-Keyboard oder Mikrofon.',
+    },
   },
   login: {
     ja: {
@@ -27,8 +34,18 @@ const AUTH_SEO: Record<AuthLandingMode, { ja: AuthLandingSeoMeta; en: AuthLandin
       title: 'Log In — Jazzify',
       description: 'Log in to Jazzify with your email and a verification code to continue learning.',
     },
+    de: {
+      title: 'Anmelden — Jazzify',
+      description: 'Melde dich mit deiner E-Mail-Adresse und einem Bestätigungscode bei Jazzify an.',
+    },
   },
 };
 
-export const getAuthLandingSeo = (mode: AuthLandingMode, isEnglish: boolean): AuthLandingSeoMeta =>
-  AUTH_SEO[mode][isEnglish ? 'en' : 'ja'];
+export const getAuthLandingSeo = (
+  mode: AuthLandingMode,
+  isEnglish: boolean,
+  locale?: AppLocale,
+): AuthLandingSeoMeta => {
+  const effective: AppLocale = locale ?? (isEnglish ? 'en' : 'ja');
+  return AUTH_SEO[mode][effective] ?? AUTH_SEO[mode][isEnglish ? 'en' : 'ja'];
+};

@@ -109,4 +109,16 @@ describe('globalAudience locale detection', () => {
     const { resolveUrlLocaleOverride } = await import('@/utils/globalAudience');
     expect(resolveUrlLocaleOverride()).toBe('en');
   });
+
+  it('supports new locale subdomains and ?lang overrides while keeping English fallback for UI', async () => {
+    mockLocation({ hostname: 'de.jazzify.jp', origin: 'https://de.jazzify.jp' });
+
+    const { detectPreferredLocale, resolveAudienceLocale, shouldUseEnglishCopy } = await import('@/utils/globalAudience');
+    expect(detectPreferredLocale()).toBe('de');
+    expect(resolveAudienceLocale()).toBe('de');
+    expect(shouldUseEnglishCopy()).toBe(true);
+
+    mockLocation({ search: '?lang=zh-TW' });
+    expect(detectPreferredLocale()).toBe('zh-Hant');
+  });
 });

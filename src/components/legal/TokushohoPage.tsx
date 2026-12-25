@@ -3,7 +3,7 @@ import SiteFooter from '@/components/common/SiteFooter';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import PublicPageHelmet from '@/components/seo/PublicPageHelmet';
 import { getTokushohoPageCopy } from '@/components/legal/tokushohoContent';
 
@@ -11,14 +11,14 @@ const TokushohoPage: React.FC = () => {
   const navigate = useNavigate();
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore(state => state.country);
-  const isEnglishCopy = shouldUseEnglishCopy({
+  const locale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
   const copy = getTokushohoPageCopy({
     variant: 'web',
-    locale: isEnglishCopy ? 'en' : 'ja',
+    locale,
   });
 
   const renderEntry = (entry: { label: string; value: string; href?: string }) => (
@@ -32,7 +32,7 @@ const TokushohoPage: React.FC = () => {
                 {entry.href.startsWith('mailto:') ? entry.href.replace('mailto:', '') : entry.href}
               </a>
             </p>
-            {entry.label === '連絡先' || entry.label === 'Contact' ? <p>{entry.value}</p> : null}
+            {entry.label === '連絡先' || entry.label === 'Contact' || entry.label === 'Kontakt' ? <p>{entry.value}</p> : null}
           </div>
         ) : (
           entry.value
@@ -46,7 +46,7 @@ const TokushohoPage: React.FC = () => {
       <PublicPageHelmet
         title={copy.seo.title}
         description={copy.seo.description}
-        htmlLang={isEnglishCopy ? 'en' : 'ja'}
+        htmlLang={locale}
       />
       <header className="border-b border-white/10 bg-slate-900/80 backdrop-blur">
         <div className="container mx-auto px-6 py-3">

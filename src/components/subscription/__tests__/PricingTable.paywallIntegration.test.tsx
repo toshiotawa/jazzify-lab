@@ -88,6 +88,7 @@ vi.mock('@/utils/iosbridge', () => ({
 
 vi.mock('@/utils/globalAudience', () => ({
   shouldUseEnglishCopy: () => false,
+  resolveAudienceLocale: () => 'ja',
 }));
 
 vi.mock('@/utils/analytics/ga', () => ({

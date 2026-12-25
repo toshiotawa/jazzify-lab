@@ -1,10 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { getLandingCopy } from '@/components/landing/landingCopy';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { LpAppStoreButton } from '@/components/landing/LpAppStoreButton';
+import { useLandingCopy } from '@/components/landing/useLandingCopy';
 
 export const LpFinalCta: React.FC = () => {
-  const copy = getLandingCopy(shouldUseEnglishCopy());
+  const { copy, isTaxUnsupportedRegion } = useLandingCopy();
 
   return (
     <section className="lp-dark lp-cta-night py-24 sm:py-32">
@@ -28,9 +28,18 @@ export const LpFinalCta: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap justify-center gap-4 mt-10">
-          <Link to="/coaching" className="lp-btn-gold px-10 py-5 text-lg">
-            {copy.finalCta.cta}
-          </Link>
+          {isTaxUnsupportedRegion ? (
+            <LpAppStoreButton
+              label={copy.platforms.appStoreCta}
+              ariaLabel={copy.footer.appStoreAria}
+              size="md"
+              emphasis="primary"
+            />
+          ) : (
+            <Link to="/coaching" className="lp-btn-gold px-10 py-5 text-lg">
+              {copy.finalCta.cta}
+            </Link>
+          )}
         </div>
 
         <p

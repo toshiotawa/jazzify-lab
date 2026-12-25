@@ -1,6 +1,21 @@
 const DISCORD_API_BASE = 'https://discord.com/api/v10';
 
-export type AppLocale = 'ja' | 'en';
+export const SUPPORTED_LOCALES = [
+  'ja',
+  'en',
+  'de',
+  'fr',
+  'ko',
+  'zh-Hant',
+  'it',
+  'es',
+] as const;
+
+export type AppLocale = (typeof SUPPORTED_LOCALES)[number];
+
+export function isAppLocale(value: unknown): value is AppLocale {
+  return typeof value === 'string' && (SUPPORTED_LOCALES as readonly string[]).includes(value);
+}
 
 export interface DiscordEnvConfig {
   clientId: string;
@@ -57,7 +72,7 @@ export function readDiscordEnv(): DiscordEnvConfig {
 }
 
 export function resolveGuildId(locale: AppLocale, config: Pick<DiscordEnvConfig, 'guildIdJa' | 'guildIdEn'>): string {
-  return locale === 'en' ? config.guildIdEn : config.guildIdJa;
+  return locale === 'ja' ? config.guildIdJa : config.guildIdEn;
 }
 
 export function buildDiscordAuthorizeUrl(

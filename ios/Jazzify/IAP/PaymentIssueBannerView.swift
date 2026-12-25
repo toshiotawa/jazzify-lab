@@ -14,15 +14,15 @@ struct PaymentIssueBannerView: View {
         switch (kind, locale) {
         case (.webWithAccess, .ja):
             return "お支払いに問題があります。現在は利用できます。支払い情報を更新してください。"
-        case (.webWithAccess, .en):
+        case (.webWithAccess, _):
             return "There is an issue with your payment. You still have access. Please update your payment information."
         case (.appleWithAccess, .ja):
             return "お支払いに問題がありますが、猶予期間中のため現在もご利用いただけます。App Store で支払い情報を更新してください。"
-        case (.appleWithAccess, .en):
+        case (.appleWithAccess, _):
             return "There is an issue with your payment. You still have access during the grace period. Please update your payment method in the App Store."
         case (.appleNoAccess, .ja):
             return "お支払いに問題があります。現在ご利用を停止しています。支払い情報を更新してください。"
-        case (.appleNoAccess, .en):
+        case (.appleNoAccess, _):
             return "There is an issue with your payment. Your access is currently paused. Please update your payment information."
         }
     }

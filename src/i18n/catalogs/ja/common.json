@@ -1,0 +1,12 @@
+{
+  "account.languageLabel": "表示言語",
+  "account.languageSave": "保存",
+  "account.languageUpdated": "表示言語を更新しました",
+  "account.languageUpdateFailed": "表示言語の更新に失敗しました: {{message}}",
+  "common.save": "保存",
+  "common.cancel": "キャンセル",
+  "common.close": "閉じる",
+  "common.loading": "読み込み中...",
+  "common.retry": "再試行",
+  "common.update": "アップデート"
+}

@@ -1,3 +1,5 @@
+import { LOCALE_CONFIGS, type AppLocale } from '../../../src/i18n/locales';
+
 export type MarketingEmailKey =
   | 'day0'
   | 'day1'
@@ -12,10 +14,10 @@ export type MarketingEmailKey =
   | 'paywall_nudge'
   | 'dormant_14d'
   | 'never_played_5d';
-export type MarketingEmailLocale = 'ja' | 'en';
+export type MarketingEmailLocale = AppLocale;
 
 export const getMarketingSiteOrigin = (locale: MarketingEmailLocale): string =>
-  locale === 'en' ? 'https://en.jazzify.jp' : 'https://jazzify.jp';
+  LOCALE_CONFIGS[locale].origin;
 
 /**
  * メルマガ内リンク用の UTM 付き URL。

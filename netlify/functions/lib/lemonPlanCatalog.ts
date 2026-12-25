@@ -1,3 +1,5 @@
+import { isNonJapaneseLocale } from '../../../src/i18n/locales';
+
 /**
  * Lemon Squeezy variant カタログ。JPY / USD ストアの variant を env から解決する。
  */
@@ -60,7 +62,7 @@ export function readLemonStoreIdFromProcessEnv(currency: BillingCurrency = 'JPY'
 export function deriveBillingCurrencyFromLocale(
   preferredLocale: string | null | undefined,
 ): BillingCurrency {
-  return preferredLocale === 'en' ? 'USD' : 'JPY';
+  return isNonJapaneseLocale(preferredLocale) ? 'USD' : 'JPY';
 }
 
 export function resolveProfileBillingCurrency(profile: {

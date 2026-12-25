@@ -4,14 +4,20 @@ import {
   STORAGE_KEY_PREFERRED_LOCALE,
   STORAGE_KEY_SIGNUP_COUNTRY,
 } from '@/constants/storageKeys';
+import {
+  isPublishedLocale,
+  normalizeAppLocale,
+  resolveLocalizedRecordField,
+  resolveSubdomainAppLocale,
+  type AppLocale,
+  type LocalizedI18nMap,
+} from '@/i18n/locales';
 
 type MembershipRank = 'free' | 'standard' | 'standard_global' | 'premium' | 'platinum' | 'black' | 'coaching';
 
-const GLOBAL_SUBDOMAIN_HINTS = new Set(['en', 'global', 'intl', 'world']);
 const GLOBAL_LANG_PARAM = 'lang';
-const LOCALE_EN = 'en';
-const LOCALE_JA = 'ja';
-type AppLocale = 'en' | 'ja';
+const LOCALE_EN: AppLocale = 'en';
+const LOCALE_JA: AppLocale = 'ja';
 
 const isBrowserEnvironment = (): boolean => typeof window !== 'undefined' && typeof document !== 'undefined';
 
@@ -20,14 +26,8 @@ const normalizeHostname = (hostname: string | null | undefined): string => {
   return hostname.trim().toLowerCase();
 };
 
-const normalizeLocale = (value: string | null | undefined): AppLocale | null => {
-  if (!value) return null;
-  const normalized = value.trim().toLowerCase();
-  if (!normalized) return null;
-  if (normalized === LOCALE_EN || normalized.startsWith(`${LOCALE_EN}-`)) return LOCALE_EN;
-  if (normalized === LOCALE_JA || normalized.startsWith(`${LOCALE_JA}-`)) return LOCALE_JA;
-  return null;
-};
+const normalizeLocale = (value: string | null | undefined): AppLocale | null =>
+  normalizeAppLocale(value);
 
 const resolveQueryLocale = (search: string): AppLocale | null => {
   if (!search) return null;
@@ -47,15 +47,8 @@ const resolveHashLocale = (hash: string): AppLocale | null => {
   return resolveQueryLocale(queryString);
 };
 
-const resolveSubdomainLocale = (hostname: string): AppLocale | null => {
-  const segments = hostname.split('.');
-  if (segments.length === 0) return null;
-  const [firstSegment] = segments;
-  if (GLOBAL_SUBDOMAIN_HINTS.has(firstSegment)) {
-    return LOCALE_EN;
-  }
-  return null;
-};
+const resolveSubdomainLocale = (hostname: string): AppLocale | null =>
+  resolveSubdomainAppLocale(hostname);
 
 const resolveTopLevelLocale = (hostname: string): AppLocale | null => {
   if (!hostname) return null;
@@ -198,7 +191,8 @@ const readNavigatorLanguages = (): string[] => {
 };
 
 /**
- * ブラウザ言語: ja のみ日本語、それ以外（en/fr/de/ko/zh 等）は英語。
+ * ブラウザ言語: 公開済みロケール（PUBLISHED_LOCALES）に一致する最初の言語を返し、
+ * 未対応・未公開の言語は英語にフォールバックする。
  */
 export const detectBrowserLocale = (): AppLocale => {
   if (!isBrowserEnvironment()) {
@@ -207,11 +201,8 @@ export const detectBrowserLocale = (): AppLocale => {
 
   for (const locale of readNavigatorLanguages()) {
     const normalized = normalizeLocale(locale);
-    if (normalized === LOCALE_JA) {
-      return LOCALE_JA;
-    }
-    if (normalized === LOCALE_EN) {
-      return LOCALE_EN;
+    if (normalized && isPublishedLocale(normalized)) {
+      return normalized;
     }
   }
 
@@ -261,35 +252,25 @@ const normalizeInputToContext = (input?: ShouldUseEnglishCopyInput): AudienceCon
   return input;
 };
 
-export const shouldUseEnglishCopy = (input?: ShouldUseEnglishCopyInput): boolean => {
+export const resolveAudienceLocale = (input?: ShouldUseEnglishCopyInput): AppLocale => {
   const context = normalizeInputToContext(input) ?? {};
   const { localeOverride, preferredLocale } = context;
 
-  // Debug log in development
-  if (process.env.NODE_ENV === 'development' && typeof window !== 'undefined') {
-    // Only log once per session or use a distinct marker to avoid spam
-    // console.debug('shouldUseEnglishCopy check:', { context, storedGeo: getStoredGeoCountry(), storedSignup: getStoredSignupCountry() });
+  const normalizedOverride = normalizeLocale(localeOverride);
+  if (normalizedOverride) {
+    return normalizedOverride;
   }
 
-  if (localeOverride === LOCALE_EN) {
-    return true;
-  }
-  if (localeOverride === LOCALE_JA) {
-    return false;
+  const normalizedPreferred = normalizeLocale(preferredLocale);
+  if (normalizedPreferred) {
+    return normalizedPreferred;
   }
 
-  if (preferredLocale === LOCALE_EN) {
-    return true;
-  }
-  if (preferredLocale === LOCALE_JA) {
-    return false;
-  }
-
-  return detectPreferredLocale() === LOCALE_EN;
+  return detectPreferredLocale();
 };
 
-export const resolveAudienceLocale = (input?: ShouldUseEnglishCopyInput): AppLocale => (
-  shouldUseEnglishCopy(input) ? LOCALE_EN : LOCALE_JA
+export const shouldUseEnglishCopy = (input?: ShouldUseEnglishCopyInput): boolean => (
+  resolveAudienceLocale(input) !== LOCALE_JA
 );
 
 export const resolveAudienceCountryHint = (): {
@@ -308,25 +289,17 @@ export const getLocalizedFantasyStageName = (
   stage: {
     name: string;
     name_en?: string | null;
+    i18n?: LocalizedI18nMap | null;
   },
   rankOrContext: MembershipRank | null | undefined | AudienceContext
-): string => {
-  if (shouldUseEnglishCopy(rankOrContext) && stage.name_en) {
-    return stage.name_en;
-  }
-  return stage.name;
-};
+): string => resolveLocalizedRecordField(stage, 'name', resolveAudienceLocale(rankOrContext));
 
 export const getLocalizedFantasyStageDescription = (
   stage: {
     description: string;
     description_en?: string | null;
+    i18n?: LocalizedI18nMap | null;
   },
   rankOrContext: MembershipRank | null | undefined | AudienceContext
-): string => {
-  if (shouldUseEnglishCopy(rankOrContext) && stage.description_en) {
-    return stage.description_en;
-  }
-  return stage.description;
-};
+): string => resolveLocalizedRecordField(stage, 'description', resolveAudienceLocale(rankOrContext));
 

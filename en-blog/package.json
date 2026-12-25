@@ -8,7 +8,10 @@
     "check": "ASTRO_TELEMETRY_DISABLED=1 astro check",
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
     "import": "node ./scripts/import-articles.mjs",
-    "verify": "node ./scripts/verify-blog.mjs"
+    "verify": "node ./scripts/verify-blog.mjs",
+    "prepare:i18n": "node ./scripts/prepare-locale-blog.mjs",
+    "build:i18n": "node ./scripts/build-locale-blog.mjs",
+    "verify:i18n": "node ./scripts/verify-blog-i18n.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.3",

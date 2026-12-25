@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { getLandingCopy } from '@/components/landing/landingCopy';
+import { useLandingCopy } from '@/components/landing/useLandingCopy';
 import { JAZZIFY_VIRAL_TWEET_URL } from '@/components/landing/landingLinks';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
 
 const TWITTER_WIDGETS_SCRIPT_URL = 'https://platform.twitter.com/widgets.js';
 
@@ -54,7 +53,7 @@ const ensureTwitterWidgetsScript = (): void => {
 };
 
 export const LpViralTweetEmbed: React.FC = () => {
-  const copy = getLandingCopy(shouldUseEnglishCopy());
+  const { copy } = useLandingCopy();
   const { translationText } = copy.modes.viralTweet;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [shouldLoadWidget, setShouldLoadWidget] = useState(false);

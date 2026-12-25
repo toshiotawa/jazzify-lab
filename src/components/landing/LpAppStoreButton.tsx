@@ -1,5 +1,6 @@
 import React from 'react';
 import { buildAppStoreCampaignUrlFromFirstTouch } from '@/utils/analytics/appStoreCampaignUrl';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 
 const AppleLogoIcon: React.FC = () => (
   <svg
@@ -40,7 +41,7 @@ export const LpAppStoreButton: React.FC<LpAppStoreButtonProps> = ({
   size = 'sm',
   emphasis = 'secondary',
 }) => {
-  const href = buildAppStoreCampaignUrlFromFirstTouch();
+  const href = buildAppStoreCampaignUrlFromFirstTouch(undefined, resolveAudienceLocale());
 
   return (
     <a

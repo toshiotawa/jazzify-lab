@@ -3,6 +3,7 @@ import { immer } from 'zustand/middleware/immer';
 import { Session, User } from '@supabase/supabase-js';
 import { getSupabaseClient, fetchWithCache, clearCacheByKey } from '@/platform/supabaseClient';
 import { useUserStatsStore } from './userStatsStore';
+import { normalizeAppLocale, type AppLocale } from '@/i18n/locales';
 import { persistPreferredLocale, resolveAudienceLocale, detectPreferredLocale } from '@/utils/globalAudience';
 import { normalizeMembershipTier } from '@/utils/membership';
 import { isIOSWebView, getNativeAuthToken, getNativeRefreshToken } from '@/utils/iosbridge';
@@ -51,7 +52,7 @@ interface AuthState {
     next_season_xp_multiplier?: number;
     country?: string | null;
     signup_platform?: 'web' | 'ios' | null;
-    preferred_locale?: 'ja' | 'en' | null;
+    preferred_locale?: AppLocale | null;
     timezone?: string | null;
     billing_currency?: 'JPY' | 'USD' | null;
     // Stripe subscription fields
@@ -638,7 +639,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
               email: data.email || user.email,
               country: data.country || null,
               signup_platform: data.signup_platform === 'ios' ? 'ios' : data.signup_platform === 'web' ? 'web' : null,
-              preferred_locale: data.preferred_locale === 'en' ? 'en' : data.preferred_locale === 'ja' ? 'ja' : null,
+              preferred_locale: normalizeAppLocale(data.preferred_locale),
               timezone: typeof data.timezone === 'string' ? data.timezone : null,
               billing_currency: data.billing_currency === 'USD'
                 ? 'USD'
@@ -666,7 +667,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
               notation_instrument: data.notation_instrument ?? null,
               simple_enharmonic_display: data.simple_enharmonic_display ?? null,
             };
-            persistPreferredLocale(data.preferred_locale === 'en' ? 'en' : data.preferred_locale === 'ja' ? 'ja' : null);
+            persistPreferredLocale(normalizeAppLocale(data.preferred_locale));
           } else {
             state.profile = null;
           }

@@ -4,7 +4,7 @@ import { getCollection, render } from 'astro:content';
 import ArticleCard from '../components/ArticleCard.astro';
 import PromoVideo from '../components/PromoVideo.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { BLOG_ORIGIN, articlePath, categoryPath } from '../lib/blog';
+import { ACTIVE_BLOG_CONFIG, BLOG_ORIGIN, articlePath, categoryPath } from '../lib/blog';
 
 interface Props {
   post: CollectionEntry<'blog'>;
@@ -47,7 +47,7 @@ const jsonLd = [
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Blog', item: `${BLOG_ORIGIN}/blog/` },
+      { '@type': 'ListItem', position: 1, name: ACTIVE_BLOG_CONFIG.blogTitle, item: `${BLOG_ORIGIN}/blog/` },
       { '@type': 'ListItem', position: 2, name: post.data.categoryLabel, item: categoryUrl },
       { '@type': 'ListItem', position: 3, name: post.data.title, item: canonical },
     ],
@@ -69,14 +69,14 @@ const jsonLd = [
     <a href={categoryPath(post.data.category)}>{post.data.categoryLabel}</a>
     <h1>{post.data.title}</h1>
     <p class="article-meta">
-      By {post.data.author} · Published <time datetime={post.data.publishedAt.toISOString()}>{post.data.publishedAt.toLocaleDateString('en-US')}</time>
+      {ACTIVE_BLOG_CONFIG.byPrefix} {post.data.author} · {ACTIVE_BLOG_CONFIG.publishedPrefix} <time datetime={post.data.publishedAt.toISOString()}>{post.data.publishedAt.toLocaleDateString(ACTIVE_BLOG_CONFIG.intlDate)}</time>
     </p>
     <div class="article-content"><Content /></div>
 
     <PromoVideo slug={post.data.slug} category={post.data.category} />
 
     <section class="related-articles" aria-labelledby="related-heading">
-      <h2 id="related-heading">Related articles</h2>
+      <h2 id="related-heading">{ACTIVE_BLOG_CONFIG.relatedHeading}</h2>
       <ul class="article-list">
         {relatedPosts.map((relatedPost) => (
           <li><ArticleCard post={relatedPost} headingLevel="h3" /></li>

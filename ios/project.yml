@@ -35,6 +35,10 @@ targets:
           # Build compact-v2 once; original models belong only in the test bundle.
           - Resources/*.onnx
           - Resources/pitchplease/**
+          - Resources/Locales/**
+      - path: Jazzify/Resources/Locales
+        type: folder
+        buildPhase: resources
       - path: Jazzify/Resources/pitchplease
         type: folder
         buildPhase: resources

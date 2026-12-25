@@ -1,3 +1,4 @@
+import { LOCALE_CONFIGS, type AppLocale } from '@/i18n/locales';
 import { getStoredFirstTouch, type FirstTouchData } from '@/utils/analytics/attribution';
 
 const APP_STORE_LISTING_BASE =
@@ -96,15 +97,26 @@ export const buildAppStoreCampaignUrl = (
   return url.toString();
 };
 
+const resolveFallbackParams = (locale?: AppLocale): AppStoreCampaignParams => {
+  if (!locale) {
+    return LP_IOS_FALLBACK_PARAMS;
+  }
+  return {
+    utm_source: 'lp',
+    utm_campaign: `${LOCALE_CONFIGS[locale].campaignSlug}_ios`,
+  };
+};
+
 /**
  * LP 着地時の first_touch UTM から App Store Campaign Link を作る。
- * UTM が無い場合は ct=lp_ios（従来の固定リンクと同等のラベル）。
+ * UTM が無い場合: locale 未指定なら ct=lp_ios（互換）、locale 指定時は ct=lp_<locale>_ios。
  */
 export const buildAppStoreCampaignUrlFromFirstTouch = (
   firstTouch: FirstTouchData | null = getStoredFirstTouch(),
+  locale?: AppLocale,
 ): string => {
   if (!firstTouch) {
-    return buildAppStoreCampaignUrl(LP_IOS_FALLBACK_PARAMS);
+    return buildAppStoreCampaignUrl(resolveFallbackParams(locale));
   }
 
   const campaignToken = buildAppStoreCampaignToken({
@@ -114,7 +126,7 @@ export const buildAppStoreCampaignUrlFromFirstTouch = (
   });
 
   if (!campaignToken) {
-    return buildAppStoreCampaignUrl(LP_IOS_FALLBACK_PARAMS);
+    return buildAppStoreCampaignUrl(resolveFallbackParams(locale));
   }
 
   return buildAppStoreCampaignUrl({

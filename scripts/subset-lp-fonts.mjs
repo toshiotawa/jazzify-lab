@@ -41,8 +41,10 @@ const collectLpGlyphs = () => {
     }
   }
 
-  for (const fileName of ['index.html', 'index-en.html']) {
-    const html = readFileSync(join(root, fileName), 'utf8')
+  for (const fileName of ['index.html', 'index-en.html', 'index-de.html', 'index-fr.html', 'index-ko.html', 'index-zh-hant.html', 'index-it.html', 'index-es.html']) {
+    const htmlPath = join(root, fileName);
+    if (!existsSync(htmlPath)) continue;
+    const html = readFileSync(htmlPath, 'utf8')
       .replace(/<script[\s\S]*?<\/script>/gi, '')
       .replace(/<style[\s\S]*?<\/style>/gi, '');
     for (const char of html) {
@@ -60,6 +62,8 @@ const fontSources = [
     files: [
       'space-grotesk-latin-600-normal.woff2',
       'space-grotesk-latin-700-normal.woff2',
+      'space-grotesk-latin-ext-600-normal.woff2',
+      'space-grotesk-latin-ext-700-normal.woff2',
     ],
     subset: false,
   },
@@ -69,6 +73,8 @@ const fontSources = [
     files: [
       'zen-kaku-gothic-new-latin-400-normal.woff2',
       'zen-kaku-gothic-new-latin-700-normal.woff2',
+      'zen-kaku-gothic-new-latin-ext-400-normal.woff2',
+      'zen-kaku-gothic-new-latin-ext-700-normal.woff2',
       'zen-kaku-gothic-new-japanese-400-normal.woff2',
       'zen-kaku-gothic-new-japanese-700-normal.woff2',
     ],

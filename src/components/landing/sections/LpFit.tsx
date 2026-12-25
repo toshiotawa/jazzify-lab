@@ -1,6 +1,5 @@
 import React from 'react';
-import { getLandingCopy } from '@/components/landing/landingCopy';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useLandingCopy } from '@/components/landing/useLandingCopy';
 
 const CheckIcon: React.FC = () => (
   <svg
@@ -42,7 +41,7 @@ const CrossIcon: React.FC = () => (
 );
 
 export const LpFit: React.FC = () => {
-  const copy = getLandingCopy(shouldUseEnglishCopy());
+  const { copy } = useLandingCopy();
 
   return (
     <section className="py-12 sm:py-20 scroll-mt-20" style={{ background: 'var(--lp-surface)' }}>

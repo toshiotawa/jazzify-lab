@@ -2,17 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { useAuthStore } from '@/stores/authStore';
 import { useToast } from '@/stores/toastStore';
 import { getTermsContent, type TermsLocale } from '@/components/legal/termsContent';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { useGeoStore } from '@/stores/geoStore';
 import { trackEvent } from '@/utils/analytics/ga';
-import {
-  MARKETING_EMAIL_OPT_IN_DESCRIPTION_SIGNUP_EN,
-  MARKETING_EMAIL_OPT_IN_DESCRIPTION_SIGNUP_JA,
-  MARKETING_EMAIL_OPT_IN_LABEL_EN,
-  MARKETING_EMAIL_OPT_IN_LABEL_JA,
-  MARKETING_EMAIL_OPT_IN_TEXT_EN,
-  MARKETING_EMAIL_OPT_IN_TEXT_JA,
-} from '@/utils/marketingEmailOptIn';
+import { getMarketingEmailOptInCopy } from '@/utils/marketingEmailOptIn';
 import { NotationInstrumentSelect } from '@/components/settings/NotationInstrumentSelect';
 import { DEFAULT_NOTATION_INSTRUMENT_ID, type NotationInstrumentId } from '@/utils/notationInstrument';
 
@@ -24,12 +17,12 @@ const ProfileWizard: React.FC = () => {
   const [marketingEmailOptIn, setMarketingEmailOptIn] = useState(false);
   const toast = useToast();
   const geoCountry = useGeoStore(state => state.country);
-  const isEnglishCopy = shouldUseEnglishCopy({
+  const locale: TermsLocale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale ?? null,
   });
-  const locale: TermsLocale = isEnglishCopy ? 'en' : 'ja';
+  const isEnglishCopy = locale !== 'ja';
   const termsContent = getTermsContent({ variant: 'web', locale });
   const modalTitle = isEnglishCopy ? 'Complete Your Profile' : 'プロフィール登録';
   const nicknamePlaceholder = isEnglishCopy ? 'Nickname' : 'ニックネーム';
@@ -44,15 +37,10 @@ const ProfileWizard: React.FC = () => {
   const termsLinkLabel = isEnglishCopy ? 'Terms of Service' : '利用規約';
   const privacyLinkLabel = isEnglishCopy ? 'Privacy Policy' : 'プライバシーポリシー';
   const summaryUpdatedLabel = isEnglishCopy ? 'Last updated:' : '最終更新日:';
-  const marketingOptInLabel = isEnglishCopy
-    ? MARKETING_EMAIL_OPT_IN_LABEL_EN
-    : MARKETING_EMAIL_OPT_IN_LABEL_JA;
-  const marketingOptInDescription = isEnglishCopy
-    ? MARKETING_EMAIL_OPT_IN_DESCRIPTION_SIGNUP_EN
-    : MARKETING_EMAIL_OPT_IN_DESCRIPTION_SIGNUP_JA;
-  const marketingOptInText = isEnglishCopy
-    ? MARKETING_EMAIL_OPT_IN_TEXT_EN
-    : MARKETING_EMAIL_OPT_IN_TEXT_JA;
+  const marketingOptInCopy = getMarketingEmailOptInCopy(locale);
+  const marketingOptInLabel = marketingOptInCopy.label;
+  const marketingOptInDescription = marketingOptInCopy.signupDescription;
+  const marketingOptInText = marketingOptInCopy.signupConsentText;
 
   useEffect(() => {
     if (!hasProfile) {

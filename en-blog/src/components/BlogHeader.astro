@@ -1,15 +1,15 @@
 ---
-import { BLOG_PATH, CATEGORIES, categoryPath } from '../lib/blog';
+import { ACTIVE_BLOG_CONFIG, BLOG_PATH, CATEGORIES, categoryPath } from '../lib/blog';
 ---
 
 <header class="site-header">
   <div class="site-shell site-header__inner">
-    <a class="brand" href={BLOG_PATH}>Jazzify Blog</a>
+    <a class="brand" href={BLOG_PATH}>{ACTIVE_BLOG_CONFIG.blogTitle}</a>
     <nav class="site-nav" aria-label="Blog navigation">
       {CATEGORIES.map((category) => (
         <a href={categoryPath(category.slug)}>{category.label}</a>
       ))}
-      <a href="https://en.jazzify.jp/?utm_source=en_blog&utm_medium=header&utm_campaign=blog_nav">Try Jazzify</a>
+      <a href={`${ACTIVE_BLOG_CONFIG.origin}/?utm_source=${ACTIVE_BLOG_CONFIG.utmSource}&utm_medium=header&utm_campaign=blog_nav`}>{ACTIVE_BLOG_CONFIG.tryCta}</a>
     </nav>
   </div>
 </header>

@@ -292,9 +292,151 @@ const IOS_TOKUSHOHO_EN: TokushohoPageCopy = {
   supplementalEntries: [],
 };
 
-const TOKUSHOHO_COPY: Record<TokushohoVariant, Record<TermsLocale, TokushohoPageCopy>> = {
-  web: { ja: WEB_TOKUSHOHO_JA, en: WEB_TOKUSHOHO_EN },
-  ios: { ja: IOS_TOKUSHOHO_JA, en: IOS_TOKUSHOHO_EN },
+const IOS_TOKUSHOHO_DE: TokushohoPageCopy = {
+  pageTitle: 'Rechtliche Hinweise (Specified Commercial Transactions Act) — iOS-App',
+  subtitle:
+    'Hinweis: Im Zweifel sind die japanische bzw. englische Originalfassung rechtlich maßgeblich. Informationen für Abonnements über den App Store (In-App-Kauf). Für Web-Abonnements über Stripe oder Lemon Squeezy siehe die rechtlichen Hinweise für das Web.',
+  supplementalHeading: 'Weitere Informationen',
+  backButtonLabel: '← Zurück',
+  backButtonAria: 'Zur vorherigen Seite zurückkehren',
+  seo: {
+    title: 'Rechtliche Hinweise (iOS-App) — Jazzify',
+    description:
+      'Rechtliche Hinweise für Jazzify iOS-App-Abonnements über den App Store. Vertrieb, Zahlung, Kündigung und Erstattungen.',
+  },
+  entries: [
+    { label: 'Anbieter', value: 'KindWords LLC (Godo Kaisha KindWords)' },
+    { label: 'Verantwortliche Person', value: 'Toshio Tawa' },
+    {
+      label: 'Anschrift',
+      value: 'Reffa Minami-Tokiwadai 101, 1-11-6 Minami-Tokiwadai, Itabashi-ku, Tokyo 174-0072, Japan',
+    },
+    {
+      label: 'Kontakt',
+      value: 'Bitte kontaktieren Sie uns per E-Mail.',
+      href: 'mailto:toshiotawa@me.com',
+    },
+    { label: 'URL', value: 'https://de.jazzify.jp/', href: 'https://de.jazzify.jp/' },
+    {
+      label: 'Vertriebsweg',
+      value:
+        'Kostenpflichtige Pläne in der App sind Premium (monatlich) und Premium + Coaching (monatlich), jeweils als automatisch verlängerndes Abo über Apple In-App Purchase im App Store. Der jährliche Premium-Plan ist für Neuanmeldungen geschlossen; bestehende Jahresabonnenten können ihn fortführen oder auf monatlich wechseln. Preise und Währung richten sich nach der Anzeige im App Store zum Kaufzeitpunkt.',
+    },
+    {
+      label: 'Kostenlose Testphase',
+      value:
+        'Eine 7-tägige kostenlose Testphase gilt nur für berechtigte Erst-Anmeldungen für Premium + Coaching. Wer bereits ein kostenpflichtiges Abo oder eine Testphase in derselben Abo-Gruppe genutzt hat, ist nicht berechtigt. Berechtigung und Bedingungen richten sich nach der Entscheidung von Apple und der Anzeige im App Store.',
+    },
+    {
+      label: 'Zahlungsmethode',
+      value: 'Abrechnung über die in Ihrer Apple-ID hinterlegte Zahlungsmethode gemäß den Bedingungen von Apple.',
+    },
+    {
+      label: 'Kündigung und Verwaltung',
+      value:
+        'Sie verwalten oder kündigen Ihr Abo in den Apple Account- oder App Store-Abonnementeinstellungen. Das Löschen der App kündigt das Abo nicht.',
+    },
+    {
+      label: 'Erstattungen',
+      value:
+        'Erstattungsberechtigung und Verfahren richten sich nach den Richtlinien von Apple. Wir können Erstattungen nicht direkt vornehmen.',
+    },
+    {
+      label: 'Bereitstellung',
+      value: 'Der Zugang wird in der App unmittelbar nach Aktivierung des Kaufs freigeschaltet (auch während einer Testphase).',
+    },
+    {
+      label: 'Systemvoraussetzungen',
+      value: 'Kompatibles Apple-OS und -Gerät mit installierter App sowie stabile Internetverbindung.',
+    },
+    {
+      label: 'Besondere Bedingungen',
+      value:
+        'Minderjährige dürfen den Dienst nur mit Einwilligung der Erziehungsberechtigten nutzen. Nutzer außerhalb Japans müssen geltendes lokales Recht beachten.',
+    },
+  ],
+  supplementalEntries: [],
+};
+
+const WEB_TOKUSHOHO_DE: TokushohoPageCopy = {
+  pageTitle: 'Rechtliche Hinweise (Specified Commercial Transactions Act) — Web',
+  subtitle:
+    'Hinweis: Im Zweifel sind die japanische bzw. englische Originalfassung rechtlich maßgeblich. Gilt für Abonnements über die Jazzify-Website per Stripe oder Lemon Squeezy.',
+  supplementalHeading: 'Weitere Informationen',
+  backButtonLabel: '← Zurück',
+  backButtonAria: 'Zur vorherigen Seite zurückkehren',
+  seo: {
+    title: 'Rechtliche Hinweise (Web) — Jazzify',
+    description:
+      'Rechtliche Hinweise für Jazzify Web-Abonnements (Stripe / Lemon Squeezy). Anbieterangaben, Preise, Zahlung, Kündigung und Bereitstellung.',
+  },
+  entries: [
+    { label: 'Anbieter', value: 'KindWords LLC (Godo Kaisha KindWords)' },
+    { label: 'Verantwortliche Person', value: 'Toshio Tawa' },
+    {
+      label: 'Anschrift',
+      value: 'Reffa Minami-Tokiwadai 101, 1-11-6 Minami-Tokiwadai, Itabashi-ku, Tokyo 174-0072, Japan',
+    },
+    {
+      label: 'Kontakt',
+      value: 'Bitte kontaktieren Sie uns per E-Mail.',
+      href: 'mailto:toshiotawa@me.com',
+    },
+    { label: 'URL', value: 'https://de.jazzify.jp/', href: 'https://de.jazzify.jp/' },
+    {
+      label: 'Preis',
+      value:
+        'Premium: ¥3,980/Monat (inkl. Steuer) oder $24.99/Monat. Premium + Coaching: ¥9,960/Monat (inkl. Steuer) oder $59.99/Monat (bestehende monatliche Stripe Premium-Mitglieder können sofort gegen anteilige Berechnung upgraden). Die Abrechnungswährung richtet sich nach Ihrer Kontoregion. Jahrespläne (¥34,800/Jahr oder $199/Jahr) sind für Neuanmeldungen geschlossen.',
+    },
+    {
+      label: 'Zusätzliche Kosten',
+      value: 'Internetverbindungskosten und eventuelle Zahlungsgebühren trägt der Kunde.',
+    },
+    {
+      label: 'Zahlungsmethode',
+      value: 'Kreditkarte und weitere Zahlungsmethoden über wiederkehrende Abrechnung bei Stripe oder Lemon Squeezy.',
+    },
+    {
+      label: 'Zahlungszeitpunkt',
+      value:
+        'Einzelne Premium-Abos werden am Anmeldetag berechnet und monatlich verlängert. Upgrades von Stripe Premium auf Premium + Coaching werden sofort anteilig berechnet. Berechtigte Erst-Anmeldungen für Premium + Coaching über ein Free-Konto erhalten eine 7-tägige kostenlose Testphase; bei Kündigung vor Ablauf fällt keine Gebühr an.',
+    },
+    {
+      label: 'Bereitstellung',
+      value: 'Der Zugang wird Ihrem Konto unmittelbar nach der Anmeldung bereitgestellt (auch während einer Testphase).',
+    },
+    {
+      label: 'Rückgabe und Erstattung',
+      value:
+        'Aufgrund der Natur digitaler Inhalte sind bereits gezahlte Beträge grundsätzlich nicht erstattungsfähig, soweit nicht gesetzlich vorgeschrieben.',
+    },
+    {
+      label: 'Kündigung',
+      value:
+        'Bitte kündigen Sie vor dem nächsten Verlängerungsdatum über die in Ihrem Konto beschriebenen Schritte. Bis zum Ende des bezahlten Zeitraums bleibt der Zugang erhalten.',
+    },
+    {
+      label: 'Systemvoraussetzungen',
+      value:
+        'Aktuelle Version von Google Chrome, Microsoft Edge oder Safari auf PC/Tablet sowie eine stabile Internetverbindung.',
+    },
+    {
+      label: 'Besondere Bedingungen',
+      value:
+        'Minderjährige dürfen den Dienst nur mit Einwilligung der Erziehungsberechtigten nutzen. Nutzer außerhalb Japans müssen geltendes lokales Recht beachten.',
+    },
+  ],
+  supplementalEntries: [
+    {
+      label: 'Support',
+      value: 'Support leisten wir in der Regel per E-Mail. Die Antwortzeit kann je nach Anfrage variieren.',
+    },
+  ],
+};
+
+const TOKUSHOHO_COPY: Record<TokushohoVariant, Partial<Record<TermsLocale, TokushohoPageCopy>> & { ja: TokushohoPageCopy; en: TokushohoPageCopy }> = {
+  web: { ja: WEB_TOKUSHOHO_JA, en: WEB_TOKUSHOHO_EN, de: WEB_TOKUSHOHO_DE },
+  ios: { ja: IOS_TOKUSHOHO_JA, en: IOS_TOKUSHOHO_EN, de: IOS_TOKUSHOHO_DE },
 };
 
 export const getTokushohoPageCopy = ({
@@ -303,4 +445,4 @@ export const getTokushohoPageCopy = ({
 }: {
   variant: TokushohoVariant;
   locale: TermsLocale;
-}): TokushohoPageCopy => TOKUSHOHO_COPY[variant][locale];
+}): TokushohoPageCopy => TOKUSHOHO_COPY[variant][locale] ?? TOKUSHOHO_COPY[variant].en;

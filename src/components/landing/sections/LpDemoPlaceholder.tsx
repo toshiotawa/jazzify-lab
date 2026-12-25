@@ -1,15 +1,13 @@
 import React from 'react';
 import { getLpDemoShot } from '@/components/landing/landingAssets';
-import { getLandingCopy } from '@/components/landing/landingCopy';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useLandingCopy } from '@/components/landing/useLandingCopy';
 
 interface LpDemoPlaceholderProps {
   onActivate: () => void;
 }
 
 export const LpDemoPlaceholder: React.FC<LpDemoPlaceholderProps> = ({ onActivate }) => {
-  const isEnglish = shouldUseEnglishCopy();
-  const copy = getLandingCopy(isEnglish);
+  const { copy, isEnglish } = useLandingCopy();
   const demoShot = getLpDemoShot(isEnglish);
 
   return (

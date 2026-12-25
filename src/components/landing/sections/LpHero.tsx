@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { LpAppStoreButton } from '@/components/landing/LpAppStoreButton';
 import { useLandingCopy } from '@/components/landing/useLandingCopy';
+import { useTranslation } from '@/i18n/useTranslation';
 
 const HERO_POSTER_SRC = '/newLP/hero-poster.webp';
 const HERO_POSTER_MOBILE_SRC = '/newLP/hero-poster-640.webp';
@@ -55,7 +57,8 @@ const shouldDeferHeroVideo = (): boolean => {
 };
 
 export const LpHero: React.FC = () => {
-  const { copy } = useLandingCopy();
+  const { copy, locale, isTaxUnsupportedRegion } = useLandingCopy();
+  const { t: tBilling } = useTranslation(locale, 'billing');
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [videoActive, setVideoActive] = useState(false);
 
@@ -133,7 +136,28 @@ export const LpHero: React.FC = () => {
           <div className="lp-hero-description mt-6 space-y-2" style={{ color: 'var(--lp-ink-muted)' }}>
             {copy.hero.subtitle.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </div>
-          <div className="mt-8"><Link to="/signup" className="lp-btn-gold px-8 py-4 text-lg">{copy.hero.signupCta}</Link></div>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            {isTaxUnsupportedRegion ? (
+              <>
+                <LpAppStoreButton
+                  label={copy.platforms.appStoreCta}
+                  ariaLabel={copy.footer.appStoreAria}
+                  size="md"
+                  emphasis="primary"
+                />
+                <Link to="/signup" className="lp-btn-outline px-6 py-3.5 text-base">
+                  {copy.hero.signupCta}
+                </Link>
+              </>
+            ) : (
+              <Link to="/signup" className="lp-btn-gold px-8 py-4 text-lg">{copy.hero.signupCta}</Link>
+            )}
+          </div>
+          {isTaxUnsupportedRegion && (
+            <p className="mt-3 text-xs leading-relaxed text-amber-200">
+              {tBilling('regionBlock.unsupported_region_tax')}
+            </p>
+          )}
           <p className="lp-note mt-4" style={{ color: 'var(--lp-ink-muted)' }}>{copy.hero.note}</p>
         </div>
         <div className="md:col-span-6 lg:col-span-7">

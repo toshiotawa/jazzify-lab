@@ -1,0 +1,12 @@
+{
+  "account.languageLabel": "Language",
+  "account.languageSave": "Save",
+  "account.languageUpdated": "Language updated",
+  "account.languageUpdateFailed": "Failed to update language: {{message}}",
+  "common.save": "Save",
+  "common.cancel": "Cancel",
+  "common.close": "Close",
+  "common.loading": "Loading...",
+  "common.retry": "Retry",
+  "common.update": "Update"
+}

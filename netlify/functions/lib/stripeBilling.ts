@@ -1,6 +1,11 @@
 import Stripe from 'stripe';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
+  LOCALE_CONFIGS,
+  isNonJapaneseLocale,
+  type AppLocale,
+} from '../../../src/i18n/locales';
+import {
   isManagedPaymentsTaxSupportedCountry,
   isWebCheckoutSupportedCountry,
   normalizeIsoCountryCode,
@@ -242,7 +247,7 @@ export const resolveCoachingBillingCurrency = (input: {
 }): 'JPY' | 'USD' => {
   if (input.billing_currency === 'USD') return 'USD';
   if (input.billing_currency === 'JPY') return 'JPY';
-  return input.preferred_locale === 'en' ? 'USD' : 'JPY';
+  return isNonJapaneseLocale(input.preferred_locale) ? 'USD' : 'JPY';
 };
 
 export const stripeCoachingLookupKeyForCurrency = (currency: 'JPY' | 'USD'): string =>
@@ -482,6 +487,7 @@ export interface BuildCheckoutSessionInput {
    */
   applyTrial?: boolean;
   sessionKind: StripeCheckoutSessionKind;
+  checkoutLocale?: AppLocale | null;
 }
 
 export const buildStripeCheckoutSessionCreateParams = (
@@ -535,6 +541,7 @@ export const buildStripeCheckoutSessionCreateParams = (
     cancel_url: `${input.siteUrl}/main#account`,
     client_reference_id: input.userId,
     metadata: sharedMetadata,
+    ...(input.checkoutLocale ? { locale: LOCALE_CONFIGS[input.checkoutLocale].stripeLocale } : {}),
     subscription_data: {
       metadata: sharedMetadata,
       description: subscriptionDescription,
@@ -696,7 +703,7 @@ export const isJapanStripeEligible = (profile: JapanStripeEligibilityInput): boo
     return true;
   }
 
-  if (profile.preferred_locale === 'en') return false;
+  if (isNonJapaneseLocale(profile.preferred_locale)) return false;
 
   return (
     profileCountryIsJapan === true ||
@@ -751,7 +758,7 @@ export const profileIndicatesGlobalCheckout = (profile: JapanStripeEligibilityIn
   if (hasExplicitProfileRegionOrCurrency(profile)) {
     return false;
   }
-  return profile.preferred_locale === 'en';
+  return isNonJapaneseLocale(profile.preferred_locale);
 };
 
 export type CheckoutRegionDecision =

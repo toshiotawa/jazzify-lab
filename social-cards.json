@@ -10,5 +10,11 @@
     "description": "Play guitar, saxophone, or piano and get instant feedback through your mic or MIDI. Jazzify helps you decide what to practice today.",
     "image": "https://en.jazzify.jp/og/jazzify-controller-en.jpg",
     "alt": "Jazzify | Your instrument is the controller."
+  },
+  "de": {
+    "title": "Jazzify | Jazz lernen, indem du dein Instrument spielst",
+    "description": "Spiele Gitarre, Saxophon oder Klavier und erhalte sofortiges Feedback über Mikrofon oder MIDI. Jazzify zeigt dir, was du heute üben solltest.",
+    "image": "https://de.jazzify.jp/og/jazzify-controller-de.jpg",
+    "alt": "Jazzify | Dein Instrument ist der Controller."
   }
 }

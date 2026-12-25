@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
 import { getLandingCopy, resolveLandingInJapan, type LandingCopyOptions } from '@/components/landing/landingCopy';
+import type { AppLocale } from '@/i18n/locales';
 import { getWindow } from '@/platform';
 import { useGeoStore } from '@/stores/geoStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { isWebCheckoutBlockedByTaxRegion } from '@/utils/billingCurrency';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 
 type LandingCopy = ReturnType<typeof getLandingCopy>;
 
@@ -14,15 +16,29 @@ const readHostname = (): string => {
   }
 };
 
-export const useLandingCopy = (): { copy: LandingCopy; isEnglish: boolean; inJapan: boolean } => {
+export const useLandingCopy = (): {
+  copy: LandingCopy;
+  locale: AppLocale;
+  isEnglish: boolean;
+  inJapan: boolean;
+  isTaxUnsupportedRegion: boolean;
+} => {
   const geoCountry = useGeoStore((state) => state.country);
   const ensureCountry = useGeoStore((state) => state.ensureCountry);
   useEffect(() => {
     void ensureCountry();
   }, [ensureCountry]);
 
+  const locale = resolveAudienceLocale();
   const isEnglish = shouldUseEnglishCopy();
   const inJapan = resolveLandingInJapan(geoCountry, readHostname());
-  const options: LandingCopyOptions = { inJapan };
-  return { copy: getLandingCopy(isEnglish, options), isEnglish, inJapan };
+  const isTaxUnsupportedRegion = isWebCheckoutBlockedByTaxRegion(geoCountry, null);
+  const options: LandingCopyOptions = { inJapan, locale };
+  return {
+    copy: getLandingCopy(isEnglish, options),
+    locale,
+    isEnglish,
+    inJapan,
+    isTaxUnsupportedRegion,
+  };
 };
