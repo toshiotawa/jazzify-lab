@@ -50,6 +50,17 @@ const resolveHashLocale = (hash: string): AppLocale | null => {
 const resolveSubdomainLocale = (hostname: string): AppLocale | null =>
   resolveSubdomainAppLocale(hostname);
 
+/**
+ * 1サブドメイン=1言語に揃えるため、言語サブドメインのない本番apex(jazzify.jp / www.jazzify.jp)は
+ * ブラウザ言語やlocalStorageに左右されず日本語('ja')を既定とする。
+ */
+const resolveApexJaLocale = (hostname: string): AppLocale | null => {
+  if (hostname === 'jazzify.jp' || hostname === 'www.jazzify.jp') {
+    return LOCALE_JA;
+  }
+  return null;
+};
+
 const resolveTopLevelLocale = (hostname: string): AppLocale | null => {
   if (!hostname) return null;
   if (hostname === 'localhost' || hostname === '127.0.0.1') {
@@ -147,8 +158,8 @@ const readBrowserLocation = (): { hostname: string; search: string; hash: string
 };
 
 /**
- * URL 由来のロケール（?lang= / ハッシュ / en.jazzify.jp 等）。
- * localStorage より優先する判定に使う。
+ * URL 由来のロケール（?lang= / ハッシュ / en.jazzify.jp 等 / 本番apex jazzify.jp → ja）。
+ * localStorage やブラウザ言語より優先する判定に使う。
  */
 export const resolveUrlLocaleOverride = (): AppLocale | null => {
   const { hostname, search, hash } = readBrowserLocation();
@@ -159,7 +170,7 @@ export const resolveUrlLocaleOverride = (): AppLocale | null => {
   const hashLocale = resolveHashLocale(hash);
   if (hashLocale) return hashLocale;
 
-  return resolveSubdomainLocale(hostname);
+  return resolveSubdomainLocale(hostname) ?? resolveApexJaLocale(hostname);
 };
 
 export const syncPreferredLocaleFromUrl = (): void => {

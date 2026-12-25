@@ -18,7 +18,7 @@ export function renderHreflangTags(alternates) {
     .join('\n');
 }
 
-export function renderLandingHtml({ localeMeta, data, alternates, blogPosts, cssHref }) {
+export function renderLandingHtml({ localeMeta, data, alternates, blogPosts, cssHref, bannerScriptHref }) {
   const isIap = localeMeta.billingMode === 'iap';
   const canonical = `${SITE_ORIGIN}/${localeMeta.pathSlug}/`;
   const webSignupUrl = `${SITE_ORIGIN}/?utm_source=seo_${localeMeta.pathSlug}&utm_medium=organic&utm_campaign=localized_lp`;
@@ -116,6 +116,7 @@ ${renderHreflangTags(alternates)}
   <meta name="twitter:description" content="${escapeHtml(data.seo.description)}" />
   <meta name="twitter:image" content="${DEFAULT_OG_IMAGE}" />
   <link rel="stylesheet" href="${escapeHtml(cssHref)}" />
+  ${bannerScriptHref ? `<script src="${escapeHtml(bannerScriptHref)}" data-current-locale="${escapeHtml(localeMeta.code)}" defer></script>` : ''}
   <script type="application/ld+json">${serializedJsonLd}</script>
 </head>
 <body>

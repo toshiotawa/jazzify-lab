@@ -1,0 +1,353 @@
+{
+  "ja": {
+    "url": "https://jazzify.jp/",
+    "label": "jazzify.jp",
+    "message": "日本語ページへ移動する",
+    "dismissLabel": "閉じる",
+    "lang": "ja",
+    "dir": "ltr",
+    "kind": "subdomain"
+  },
+  "en": {
+    "url": "https://en.jazzify.jp/",
+    "label": "en.jazzify.jp",
+    "message": "Switch to English",
+    "dismissLabel": "Dismiss",
+    "lang": "en",
+    "dir": "ltr",
+    "kind": "subdomain"
+  },
+  "de": {
+    "url": "https://de.jazzify.jp/",
+    "label": "de.jazzify.jp",
+    "message": "Zur deutschen Seite wechseln",
+    "dismissLabel": "Schließen",
+    "lang": "de",
+    "dir": "ltr",
+    "kind": "subdomain"
+  },
+  "fr": {
+    "url": "https://fr.jazzify.jp/",
+    "label": "fr.jazzify.jp",
+    "message": "Aller sur la page en français",
+    "dismissLabel": "Fermer",
+    "lang": "fr",
+    "dir": "ltr",
+    "kind": "subdomain"
+  },
+  "ko": {
+    "url": "https://ko.jazzify.jp/",
+    "label": "ko.jazzify.jp",
+    "message": "한국어 페이지로 이동하기",
+    "dismissLabel": "닫기",
+    "lang": "ko",
+    "dir": "ltr",
+    "kind": "subdomain"
+  },
+  "zh-Hant": {
+    "url": "https://zh-hant.jazzify.jp/",
+    "label": "zh-hant.jazzify.jp",
+    "message": "前往繁體中文頁面",
+    "dismissLabel": "關閉",
+    "lang": "zh-Hant",
+    "dir": "ltr",
+    "kind": "subdomain"
+  },
+  "it": {
+    "url": "https://it.jazzify.jp/",
+    "label": "it.jazzify.jp",
+    "message": "Vai alla pagina in italiano",
+    "dismissLabel": "Chiudi",
+    "lang": "it",
+    "dir": "ltr",
+    "kind": "subdomain"
+  },
+  "es": {
+    "url": "https://es.jazzify.jp/",
+    "label": "es.jazzify.jp",
+    "message": "Ir a la página en español",
+    "dismissLabel": "Cerrar",
+    "lang": "es",
+    "dir": "ltr",
+    "kind": "subdomain"
+  },
+  "nl": {
+    "url": "https://en.jazzify.jp/nl/",
+    "label": "en.jazzify.jp/nl/",
+    "message": "Ga naar de Nederlandse pagina",
+    "dismissLabel": "Sluiten",
+    "lang": "nl",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "sv": {
+    "url": "https://en.jazzify.jp/sv/",
+    "label": "en.jazzify.jp/sv/",
+    "message": "Gå till den svenska sidan",
+    "dismissLabel": "Stäng",
+    "lang": "sv",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "pl": {
+    "url": "https://en.jazzify.jp/pl/",
+    "label": "en.jazzify.jp/pl/",
+    "message": "Przejdź do polskiej strony",
+    "dismissLabel": "Zamknij",
+    "lang": "pl",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "da": {
+    "url": "https://en.jazzify.jp/da/",
+    "label": "en.jazzify.jp/da/",
+    "message": "Gå til den danske side",
+    "dismissLabel": "Luk",
+    "lang": "da",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "nb": {
+    "url": "https://en.jazzify.jp/nb/",
+    "label": "en.jazzify.jp/nb/",
+    "message": "Gå til den norske siden",
+    "dismissLabel": "Lukk",
+    "lang": "nb",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "fi": {
+    "url": "https://en.jazzify.jp/fi/",
+    "label": "en.jazzify.jp/fi/",
+    "message": "Siirry suomenkieliselle sivulle",
+    "dismissLabel": "Sulje",
+    "lang": "fi",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "pt-PT": {
+    "url": "https://en.jazzify.jp/pt-pt/",
+    "label": "en.jazzify.jp/pt-pt/",
+    "message": "Ir para a página em português (Portugal)",
+    "dismissLabel": "Fechar",
+    "lang": "pt-PT",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "pt-BR": {
+    "url": "https://en.jazzify.jp/pt-br/",
+    "label": "en.jazzify.jp/pt-br/",
+    "message": "Ir para a página em português (Brasil)",
+    "dismissLabel": "Fechar",
+    "lang": "pt-BR",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "cs": {
+    "url": "https://en.jazzify.jp/cs/",
+    "label": "en.jazzify.jp/cs/",
+    "message": "Přejít na českou stránku",
+    "dismissLabel": "Zavřít",
+    "lang": "cs",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "hu": {
+    "url": "https://en.jazzify.jp/hu/",
+    "label": "en.jazzify.jp/hu/",
+    "message": "Ugrás a magyar oldalra",
+    "dismissLabel": "Bezárás",
+    "lang": "hu",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "ro": {
+    "url": "https://en.jazzify.jp/ro/",
+    "label": "en.jazzify.jp/ro/",
+    "message": "Mergi la pagina în română",
+    "dismissLabel": "Închide",
+    "lang": "ro",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "el": {
+    "url": "https://en.jazzify.jp/el/",
+    "label": "en.jazzify.jp/el/",
+    "message": "Μετάβαση στην ελληνική σελίδα",
+    "dismissLabel": "Κλείσιμο",
+    "lang": "el",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "tr": {
+    "url": "https://en.jazzify.jp/tr/",
+    "label": "en.jazzify.jp/tr/",
+    "message": "Türkçe sayfaya git",
+    "dismissLabel": "Kapat",
+    "lang": "tr",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "uk": {
+    "url": "https://en.jazzify.jp/uk/",
+    "label": "en.jazzify.jp/uk/",
+    "message": "Перейти на українську сторінку",
+    "dismissLabel": "Закрити",
+    "lang": "uk",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "id": {
+    "url": "https://en.jazzify.jp/id/",
+    "label": "en.jazzify.jp/id/",
+    "message": "Buka halaman Bahasa Indonesia",
+    "dismissLabel": "Tutup",
+    "lang": "id",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "th": {
+    "url": "https://en.jazzify.jp/th/",
+    "label": "en.jazzify.jp/th/",
+    "message": "ไปยังหน้าภาษาไทย",
+    "dismissLabel": "ปิด",
+    "lang": "th",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "vi": {
+    "url": "https://en.jazzify.jp/vi/",
+    "label": "en.jazzify.jp/vi/",
+    "message": "Chuyển sang trang tiếng Việt",
+    "dismissLabel": "Đóng",
+    "lang": "vi",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "ms": {
+    "url": "https://en.jazzify.jp/ms/",
+    "label": "en.jazzify.jp/ms/",
+    "message": "Pergi ke halaman Bahasa Melayu",
+    "dismissLabel": "Tutup",
+    "lang": "ms",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "zh-CN": {
+    "url": "https://en.jazzify.jp/zh-cn/",
+    "label": "en.jazzify.jp/zh-cn/",
+    "message": "前往简体中文页面",
+    "dismissLabel": "关闭",
+    "lang": "zh-CN",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "sk": {
+    "url": "https://en.jazzify.jp/sk/",
+    "label": "en.jazzify.jp/sk/",
+    "message": "Prejsť na slovenskú stránku",
+    "dismissLabel": "Zavrieť",
+    "lang": "sk",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "hr": {
+    "url": "https://en.jazzify.jp/hr/",
+    "label": "en.jazzify.jp/hr/",
+    "message": "Idite na hrvatsku stranicu",
+    "dismissLabel": "Zatvori",
+    "lang": "hr",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "bg": {
+    "url": "https://en.jazzify.jp/bg/",
+    "label": "en.jazzify.jp/bg/",
+    "message": "Към страницата на български",
+    "dismissLabel": "Затвори",
+    "lang": "bg",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "sr": {
+    "url": "https://en.jazzify.jp/sr/",
+    "label": "en.jazzify.jp/sr/",
+    "message": "Pređite na srpsku stranicu",
+    "dismissLabel": "Zatvori",
+    "lang": "sr",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "sl": {
+    "url": "https://en.jazzify.jp/sl/",
+    "label": "en.jazzify.jp/sl/",
+    "message": "Pojdi na slovensko stran",
+    "dismissLabel": "Zapri",
+    "lang": "sl",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "lt": {
+    "url": "https://en.jazzify.jp/lt/",
+    "label": "en.jazzify.jp/lt/",
+    "message": "Eiti į puslapį lietuvių kalba",
+    "dismissLabel": "Uždaryti",
+    "lang": "lt",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "lv": {
+    "url": "https://en.jazzify.jp/lv/",
+    "label": "en.jazzify.jp/lv/",
+    "message": "Doties uz lapu latviešu valodā",
+    "dismissLabel": "Aizvērt",
+    "lang": "lv",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "et": {
+    "url": "https://en.jazzify.jp/et/",
+    "label": "en.jazzify.jp/et/",
+    "message": "Mine eestikeelsele lehele",
+    "dismissLabel": "Sulge",
+    "lang": "et",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "hi": {
+    "url": "https://en.jazzify.jp/hi/",
+    "label": "en.jazzify.jp/hi/",
+    "message": "हिन्दी पृष्ठ पर जाएं",
+    "dismissLabel": "बंद करें",
+    "lang": "hi",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "tl": {
+    "url": "https://en.jazzify.jp/tl/",
+    "label": "en.jazzify.jp/tl/",
+    "message": "Pumunta sa pahinang Filipino",
+    "dismissLabel": "Isara",
+    "lang": "tl",
+    "dir": "ltr",
+    "kind": "path"
+  },
+  "ar": {
+    "url": "https://en.jazzify.jp/ar/",
+    "label": "en.jazzify.jp/ar/",
+    "message": "الانتقال إلى الصفحة العربية",
+    "dismissLabel": "إغلاق",
+    "lang": "ar",
+    "dir": "rtl",
+    "kind": "path"
+  },
+  "he": {
+    "url": "https://en.jazzify.jp/he/",
+    "label": "en.jazzify.jp/he/",
+    "message": "עבור לעמוד בעברית",
+    "dismissLabel": "סגור",
+    "lang": "he",
+    "dir": "rtl",
+    "kind": "path"
+  }
+}

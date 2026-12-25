@@ -29,6 +29,125 @@ const DATA_DIR = resolve(SEO_ROOT, 'data');
 const DIST_DIR = resolve(REPO_ROOT, 'dist');
 const CSS_SRC = resolve(SEO_ROOT, 'templates/styles.css');
 const CSS_HREF = '/seo-locales/styles.css';
+const BANNER_COPY_SRC = resolve(REPO_ROOT, 'src/i18n/lpLocaleSuggestionCopy.json');
+const BANNER_SCRIPT_HREF = '/seo-locales/locale-banner.js';
+
+function buildLocaleBannerScript(suggestionCopy) {
+  const serialized = JSON.stringify(suggestionCopy).replaceAll('<', '\\u003c');
+  return `(function () {
+  var script = document.currentScript;
+  if (!script) return;
+  var current = script.getAttribute('data-current-locale') || '';
+  if (!current) return;
+  var ua = (navigator.userAgent || '').toLowerCase();
+  if (/googlebot|bingbot|slurp|duckduckbot|baiduspider|yandexbot|applebot|facebookexternalhit|twitterbot|linkedinbot|embedly|outbrain|pinterest|slackbot|whatsapp|telegrambot|ia_archiver|semrushbot|ahrefsbot|mj12bot|dotbot|petalbot|bytespider/.test(ua)) return;
+  try {
+    if (window.localStorage && window.localStorage.getItem('lp_locale_banner_dismissed') === '1') return;
+  } catch (_) {}
+  if (document.cookie && document.cookie.split(';').some(function (part) {
+    var trimmed = part.trim();
+    if (trimmed.indexOf('jazzify_lp_locale_manual=') !== 0) return false;
+    var val = trimmed.slice('jazzify_lp_locale_manual='.length);
+    return val.length > 0 && val !== '0';
+  })) return;
+  var params = new URLSearchParams(window.location.search || '');
+  if (params.has('lang')) return;
+
+  var COPY = ${serialized};
+  var CORE_PREFIXES = ['ja', 'en', 'de', 'fr', 'ko', 'it', 'es'];
+  var PATH_PREFIXES = ['nl', 'sv', 'pl', 'da', 'nb', 'fi', 'cs', 'hu', 'ro', 'el', 'tr', 'uk', 'id', 'th', 'vi', 'ms', 'sk', 'hr', 'bg', 'sr', 'sl', 'lt', 'lv', 'et', 'hi', 'tl', 'ar', 'he'];
+  var ZH_HANT = { 'zh-hant': 1, 'zh-tw': 1, 'zh-hk': 1, 'zh-mo': 1 };
+  var ZH_HANS = { 'zh': 1, 'zh-cn': 1, 'zh-sg': 1, 'zh-hans': 1 };
+
+  function matchPrefix(tag, prefix) {
+    return tag === prefix || tag.indexOf(prefix + '-') === 0;
+  }
+
+  function resolveTarget(langs) {
+    for (var i = 0; i < langs.length; i++) {
+      var raw = langs[i];
+      if (!raw) continue;
+      var tag = String(raw).trim().toLowerCase().replace(/_/g, '-');
+      if (!tag) continue;
+      if (ZH_HANT[tag] || tag.indexOf('zh-hant-') === 0 || tag.indexOf('zh-tw-') === 0 || tag.indexOf('zh-hk-') === 0 || tag.indexOf('zh-mo-') === 0) return 'zh-Hant';
+      for (var c = 0; c < CORE_PREFIXES.length; c++) {
+        if (matchPrefix(tag, CORE_PREFIXES[c])) return CORE_PREFIXES[c];
+      }
+      if (ZH_HANS[tag] || tag.indexOf('zh-cn-') === 0 || tag.indexOf('zh-sg-') === 0 || tag.indexOf('zh-hans-') === 0) return 'zh-CN';
+      if (matchPrefix(tag, 'pt-br')) return 'pt-BR';
+      if (matchPrefix(tag, 'pt-pt') || matchPrefix(tag, 'pt')) return 'pt-PT';
+      if (matchPrefix(tag, 'no') || matchPrefix(tag, 'nb') || matchPrefix(tag, 'nn')) return 'nb';
+      if (matchPrefix(tag, 'fil') || matchPrefix(tag, 'tl')) return 'tl';
+      if (matchPrefix(tag, 'iw')) return 'he';
+      for (var p = 0; p < PATH_PREFIXES.length; p++) {
+        if (matchPrefix(tag, PATH_PREFIXES[p])) return PATH_PREFIXES[p];
+      }
+    }
+    return 'en';
+  }
+
+  var langs = Array.isArray(navigator.languages) && navigator.languages.length > 0
+    ? navigator.languages
+    : (navigator.language ? [navigator.language] : []);
+  var targetKey = resolveTarget(langs);
+  if (targetKey === current) return;
+  var entry = Object.prototype.hasOwnProperty.call(COPY, targetKey) ? COPY[targetKey] : null;
+  if (!entry) return;
+
+  var header = document.querySelector('.site-header');
+  if (!header) return;
+
+  var bar = document.createElement('div');
+  bar.className = 'locale-banner';
+  bar.setAttribute('role', 'region');
+  bar.setAttribute('aria-label', entry.message);
+
+  var inner = document.createElement('div');
+  inner.className = 'shell locale-banner__inner';
+
+  var link = document.createElement('a');
+  link.className = 'locale-banner__link';
+  link.href = entry.url;
+  link.setAttribute('hreflang', entry.lang);
+  link.setAttribute('lang', entry.lang);
+  link.setAttribute('dir', entry.dir === 'rtl' ? 'rtl' : 'ltr');
+  link.addEventListener('click', function () {
+    var host = (window.location.hostname || '').trim().toLowerCase();
+    var domainAttr = host.endsWith('.jazzify.jp') || host === 'jazzify.jp' ? '; Domain=.jazzify.jp' : '';
+    document.cookie = 'jazzify_lp_locale_manual=1; Max-Age=31536000; Path=/' + domainAttr + '; SameSite=Lax';
+  });
+
+  var msg = document.createElement('span');
+  msg.className = 'locale-banner__message';
+  msg.textContent = entry.message;
+
+  var hostLabel = document.createElement('span');
+  hostLabel.className = 'locale-banner__host';
+  hostLabel.setAttribute('dir', 'ltr');
+  hostLabel.textContent = '(' + entry.label + ')';
+
+  link.appendChild(msg);
+  link.appendChild(hostLabel);
+
+  var closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'locale-banner__close';
+  closeBtn.setAttribute('aria-label', entry.dismissLabel);
+  closeBtn.innerHTML = '<span aria-hidden="true">×</span>';
+  closeBtn.addEventListener('click', function () {
+    try {
+      if (window.localStorage) window.localStorage.setItem('lp_locale_banner_dismissed', '1');
+    } catch (_) {}
+    bar.remove();
+  });
+
+  inner.appendChild(link);
+  inner.appendChild(closeBtn);
+  bar.appendChild(inner);
+  header.insertBefore(bar, header.firstChild);
+})();
+`;
+}
 
 function parseArgs(argv) {
   const opts = { tier: null, locale: null };
@@ -116,6 +235,12 @@ function main() {
 
   ensureDir(resolve(DIST_DIR, 'seo-locales'));
   copyFileSync(CSS_SRC, resolve(DIST_DIR, 'seo-locales/styles.css'));
+  const suggestionCopy = readJson(BANNER_COPY_SRC);
+  writeFileSync(
+    resolve(DIST_DIR, 'seo-locales/locale-banner.js'),
+    buildLocaleBannerScript(suggestionCopy),
+    'utf8',
+  );
 
   const landingAlternates = buildLandingAlternates(availableLocales);
   const blogIndexAlternates = buildBlogAlternates(availableLocales, '/');
@@ -143,6 +268,7 @@ function main() {
       alternates: landingAlternates,
       blogPosts: posts,
       cssHref: CSS_HREF,
+      bannerScriptHref: BANNER_SCRIPT_HREF,
     });
     writeFileSync(resolve(lpOutDir, 'index.html'), lpHtml, 'utf8');
     sitemapUrls.push(`${SITE_ORIGIN}/${localeMeta.pathSlug}/`);

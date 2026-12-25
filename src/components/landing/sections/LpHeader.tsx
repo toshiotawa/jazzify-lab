@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { LpLanguageSwitcher } from '@/components/landing/LpLanguageSwitcher';
+import { LpLocaleSuggestionBanner } from '@/components/landing/LpLocaleSuggestionBanner';
 import { useLandingCopy } from '@/components/landing/useLandingCopy';
 
 const scrollToSection = (event: React.MouseEvent<HTMLAnchorElement>, id: string): void => {
@@ -21,6 +22,7 @@ export const LpHeader: React.FC = () => {
         borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
       }}
     >
+      <LpLocaleSuggestionBanner currentLocale={locale} />
       <div className="lp-container py-3 flex items-center justify-between relative">
         <div className="flex items-center gap-2">
           <img

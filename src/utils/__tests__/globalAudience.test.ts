@@ -78,21 +78,37 @@ describe('globalAudience locale detection', () => {
     expect(detectPreferredLocale()).toBe('ja');
   });
 
-  it('French browser on jazzify.jp resolves to published fr locale', async () => {
+  it('jazzify.jp stays Japanese regardless of browser language or stored locale', async () => {
+    window.localStorage.setItem(STORAGE_KEY_PREFERRED_LOCALE, 'en');
     mockNavigatorLanguages(['fr-FR']);
     mockLocation({ hostname: 'jazzify.jp' });
 
-    const { detectPreferredLocale, detectBrowserLocale } = await import('@/utils/globalAudience');
+    const { detectPreferredLocale, detectBrowserLocale, shouldUseEnglishCopy } = await import('@/utils/globalAudience');
     expect(detectBrowserLocale()).toBe('fr');
-    expect(detectPreferredLocale()).toBe('fr');
+    expect(detectPreferredLocale()).toBe('ja');
+    expect(shouldUseEnglishCopy()).toBe(false);
+
+    mockLocation({ hostname: 'www.jazzify.jp' });
+    expect(detectPreferredLocale()).toBe('ja');
   });
 
-  it('Unpublished browser locale on jazzify.jp defaults to English', async () => {
+  it('unpublished browser locale on jazzify.jp stays Japanese while browser detection falls back to English', async () => {
     mockNavigatorLanguages(['pl-PL']);
     mockLocation({ hostname: 'jazzify.jp' });
 
     const { detectPreferredLocale, detectBrowserLocale } = await import('@/utils/globalAudience');
     expect(detectBrowserLocale()).toBe('en');
+    expect(detectPreferredLocale()).toBe('ja');
+  });
+
+  it('localhost still follows browser language when no URL override or stored locale exists', async () => {
+    mockNavigatorLanguages(['fr-FR']);
+    mockLocation({ hostname: 'localhost', origin: 'http://localhost:5173' });
+
+    const { detectPreferredLocale } = await import('@/utils/globalAudience');
+    expect(detectPreferredLocale()).toBe('fr');
+
+    mockNavigatorLanguages(['pl-PL']);
     expect(detectPreferredLocale()).toBe('en');
   });
 
