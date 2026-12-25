@@ -1,5 +1,9 @@
 import React from 'react';
 import { LOCALE_CONFIGS, PUBLISHED_LOCALES, type AppLocale } from '@/i18n/locales';
+import {
+  buildLocaleSwitcherHref,
+  persistLpLocaleManualSelection,
+} from '@/utils/lpLocaleRedirect';
 
 interface LpLanguageSwitcherProps {
   currentLocale: AppLocale;
@@ -20,8 +24,15 @@ export const LpLanguageSwitcher: React.FC<LpLanguageSwitcherProps> = ({
     return null;
   }
 
-  const currentPath =
-    typeof window !== 'undefined' ? `${window.location.pathname}${window.location.search}` : '/';
+  const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
+  const search = typeof window !== 'undefined' ? window.location.search : '';
+  const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
+
+  const navigateToLocale = (target: AppLocale): void => {
+    if (target === currentLocale) return;
+    persistLpLocaleManualSelection(hostname);
+    window.location.href = buildLocaleSwitcherHref(target, pathname, search);
+  };
 
   if (variant === 'header') {
     return (
@@ -32,8 +43,8 @@ export const LpLanguageSwitcher: React.FC<LpLanguageSwitcherProps> = ({
           value={currentLocale}
           onChange={(event) => {
             const target = PUBLISHED_LOCALES.find((loc) => loc === event.target.value);
-            if (!target || target === currentLocale) return;
-            window.location.href = `${LOCALE_CONFIGS[target].origin}${currentPath}`;
+            if (!target) return;
+            navigateToLocale(target);
           }}
           className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-medium text-[var(--lp-ink-muted)] focus:outline-none focus:ring-1 focus:ring-[var(--lp-gold)]"
         >
@@ -55,9 +66,14 @@ export const LpLanguageSwitcher: React.FC<LpLanguageSwitcherProps> = ({
         return (
           <a
             key={loc}
-            href={`${config.origin}${currentPath}`}
+            href={buildLocaleSwitcherHref(loc, pathname, search)}
             hrefLang={config.bcp47}
             aria-current={isCurrent ? 'page' : undefined}
+            onClick={(event) => {
+              if (isCurrent) return;
+              event.preventDefault();
+              navigateToLocale(loc);
+            }}
             className={
               isCurrent
                 ? 'font-bold text-[var(--lp-gold-deep)] underline underline-offset-4'

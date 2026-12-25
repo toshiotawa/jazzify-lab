@@ -23,6 +23,7 @@ import { initGa } from '@/utils/analytics/ga';
 import { initMetaPixel } from '@/utils/analytics/metaPixel';
 import { initWebVitalsRum } from '@/utils/analytics/webVitals';
 import { syncPreferredLocaleFromUrl, detectPreferredLocale } from '@/utils/globalAudience';
+import { tryEnLpLocaleRedirect } from '@/utils/lpLocaleRedirect';
 
 const scheduleDeferredGaInit = (): void => {
   const run = (): void => {
@@ -120,6 +121,9 @@ window.addEventListener('unhandledrejection', (event) => {
 // 簡素化されたアプリケーション初期化
 const initializeApp = async () => {
   try {
+    if (tryEnLpLocaleRedirect()) {
+      return;
+    }
     syncPreferredLocaleFromUrl();
     captureFirstTouch();
     scheduleDeferredGaInit();
