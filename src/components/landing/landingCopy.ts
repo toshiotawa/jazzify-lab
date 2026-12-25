@@ -1418,12 +1418,14 @@ const applyMarketingCampaign = (
   english: boolean,
   audience: MarketingCampaignAudience,
   nowMs: number,
+  locale?: AppLocale,
 ): LandingCopy => {
   if (!isMarketingCampaignActive(audience, nowMs)) {
     return { ...copy, campaign: null };
   }
 
-  const campaignTexts = getMarketingCampaignDisplayCopy(audience, english);
+  // Locale-aware: de/fr/ko/zh-Hant/it/es get their own campaign copy; ja/en unchanged.
+  const campaignTexts = getMarketingCampaignDisplayCopy(audience, english, locale);
   const priceLabel = formatMarketingCampaignPriceLabel(audience, english);
 
   return {
@@ -1432,7 +1434,7 @@ const applyMarketingCampaign = (
       eyebrow: campaignTexts.bannerEyebrow,
       title: campaignTexts.bannerTitle,
       body: campaignTexts.bannerBody,
-      cta: english ? 'See campaign pricing' : 'キャンペーン料金を見る',
+      cta: campaignTexts.bannerCta,
     },
     pricing: {
       ...copy.pricing,
@@ -1441,9 +1443,7 @@ const applyMarketingCampaign = (
         ...copy.pricing.coachingBundle,
         price: priceLabel,
         jpyAmount: audience === 'domestic' ? MARKETING_CAMPAIGN.priceJpy : null,
-        priceSuffix: english
-          ? '/mo for first 2 months'
-          : '/月（最初の2ヶ月・税込）',
+        priceSuffix: campaignTexts.campaignPriceSuffix,
         badge: campaignTexts.pricingBadge,
         highlights: [
           {
@@ -1455,13 +1455,14 @@ const applyMarketingCampaign = (
             jpyAmount: audience === 'domestic' ? MARKETING_CAMPAIGN.priceJpy : null,
           },
           {
-            text: english
-              ? `Then regular Coaching plan (${copy.pricing.coachingBundle.price}${copy.pricing.coachingBundle.priceSuffix})`
-              : `その後は通常のコーチングプラン（${copy.pricing.coachingBundle.price}${copy.pricing.coachingBundle.priceSuffix}）`,
+            text: campaignTexts.thenRegular.replace(
+              '{regular}',
+              `${copy.pricing.coachingBundle.price}${copy.pricing.coachingBundle.priceSuffix}`,
+            ),
             jpyAmount: copy.pricing.coachingBundle.jpyAmount,
           },
         ],
-        cta: english ? 'Start campaign offer' : 'キャンペーンで始める',
+        cta: campaignTexts.startCta,
       },
       trial: {
         heading: campaignTexts.trialHeading,
@@ -1483,5 +1484,11 @@ export const getLandingCopy = (english: boolean, options?: LandingCopyOptions): 
       : (options?.inJapan === true ? JA_JAPAN_COACHING : JA_OVERSEAS_COACHING);
   const withCoaching = applyCoachingRegion(base, lines);
   const audience = options?.campaignAudience ?? (isNonJa ? 'overseas' : 'domestic');
-  return applyMarketingCampaign(withCoaching, isNonJa, audience, options?.nowMs ?? Date.now());
+  return applyMarketingCampaign(
+    withCoaching,
+    isNonJa,
+    audience,
+    options?.nowMs ?? Date.now(),
+    effectiveLocale,
+  );
 };

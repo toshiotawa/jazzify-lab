@@ -341,7 +341,7 @@ export const COPY_KO: LandingCopy = {
       name: '월간 프리미엄',
       price: '$24.99',
       jpyAmount: null,
-      priceSuffix: '/mois',
+      priceSuffix: '/월',
       badge: null,
       highlights: [],
       features: [
@@ -357,7 +357,7 @@ export const COPY_KO: LandingCopy = {
       name: '프리미엄 + 코칭',
       price: '$59.99',
       jpyAmount: null,
-      priceSuffix: '/mois',
+      priceSuffix: '/월',
       badge: '7일 무료 · Free 신규 기능',
       highlights: [{ text: 'Free 플랜에서 첫 구독 시 7일 무료 체험', jpyAmount: null }],
       features: [
