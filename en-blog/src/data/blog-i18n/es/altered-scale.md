@@ -1,118 +1,118 @@
 ---
-title: "La gamme altérée au piano jazz : notes, accords et utilisations pratiques"
+title: "La escala alterada en el piano jazz: notas, acordes y usos prácticos"
 slug: "altered-scale"
 translationKey: "altered-scale"
-description: "Apprenez la gamme altérée au piano jazz : ses notes, ses liens avec le mineur mélodique et le mode Super Locrien, ses usages sur le V7 altéré et la substitution tritonique."
-primaryKeyword: "gamme altérée piano jazz"
-secondaryKeywords: ["gamme dominante altérée","gamme super locrienne","gamme altérée sur V7"]
+description: "Aprende la escala alterada en el piano jazz: sus notas, su relación con la menor melódica y el modo superlocrio, y cómo usarla sobre V7 alterado y la sustitución tritonal."
+primaryKeyword: "escala alterada piano jazz"
+secondaryKeywords: ["escala dominante alterada","escala superlocria","escala alterada sobre V7"]
 originalUrl: "https://es.jazzify.jp/blog/altered-scale/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "theory-voicings"
-categoryLabel: "Théorie & voicings"
-tags: ["gamme altérée piano jazz","gamme dominante altérée","gamme super locrienne","gamme altérée sur V7"]
+categoryLabel: "Teoría y voicings"
+tags: ["escala alterada piano jazz","escala dominante alterada","escala superlocria","escala alterada sobre V7"]
 relatedSlugs: ["how-to-build-jazz-piano-voicings","jazz-chord-tensions","jazz-ii-v-i-progression"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>La gamme altérée est l’une des sonorités les plus efficaces pour créer de la tension sur un accord de septième de dominante. Ce guide vous explique comment la construire, comment la notation de ses intervalles évolue dans un contexte de dominante et comment la relier au mineur mélodique, au Mixolydien b6 et à la substitution tritonique.</p>
+<p>La escala alterada es una de las sonoridades más eficaces para crear tensión sobre un acorde de séptima de dominante. Esta guía te explica cómo construirla, cómo cambia la notación de sus intervalos en un contexto de dominante y cómo conectarla con la menor melódica, el modo Mixolidio b6 y la sustitución tritonal.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=altered-scale_top" aria-label="Essayez Jazzify gratuitement — sachez exactement quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="altered-scale" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#what-is-the-altered-scale">Qu’est-ce que la gamme altérée ?</a></li><li><a href="#which-chord-uses-the-altered-scale">Sur quel accord utilise-t-on la gamme altérée ?</a></li><li><a href="#altered-scale-tension-notation">Notation des tensions de la gamme altérée</a></li><li><a href="#the-seventh-mode-of-melodic-minor">Le septième mode du mineur mélodique</a></li><li><a href="#using-the-altered-scale-over-v7">Utiliser la gamme altérée sur V7</a></li><li><a href="#g-altered-and-e-flat-mixolydian-b6">G altérée et Eb Mixolydien b6</a></li><li><a href="#from-the-altered-scale-to-the-tritone-substitute">De la gamme altérée à la substitution tritonique</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=altered-scale_top" aria-label="Essayez Jazzify gratuitement — sachez exactement quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="altered-scale" data-article-category="theory_voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#what-is-the-altered-scale">¿Qué es la escala alterada?</a></li><li><a href="#which-chord-uses-the-altered-scale">¿Sobre qué acorde se usa la escala alterada?</a></li><li><a href="#altered-scale-tension-notation">Notación de tensiones de la escala alterada</a></li><li><a href="#the-seventh-mode-of-melodic-minor">El séptimo modo de la menor melódica</a></li><li><a href="#using-the-altered-scale-over-v7">Usar la escala alterada sobre V7</a></li><li><a href="#g-altered-and-e-flat-mixolydian-b6">G alterada y Eb Mixolidio b6</a></li><li><a href="#from-the-altered-scale-to-the-tritone-substitute">De la escala alterada a la sustitución tritonal</a></li><li><a href="#summary">En resumen</a></li></ol></nav>
 
-<h2 id="what-is-the-altered-scale">Qu’est-ce que la gamme altérée ?</h2>
+<h2 id="what-is-the-altered-scale">¿Qué es la escala alterada?</h2>
 
-<p>Partez d’une gamme majeure et abaissez d’un demi-ton chaque note à l’exception de la tonique. La formule obtenue est <strong>1, b2, b3, b4, b5, b6, b7</strong>. Cette orthographe porte souvent le nom de <strong>gamme Super Locrienne</strong> (ou mode Super Locrien).</p>
-
-<figure>
-  <img src="https://jazzify-cdn.com/blog/altered-scale/images/43a77c3707c109dbd951c1629fb44e69.png" alt="Gamme C altérée écrite 1 b2 b3 b4 b5 b6 b7" width="806" height="197" loading="lazy" decoding="async">
-  <figcaption>C altérée : C, Db, Eb, Fb, Gb, Ab, Bb.</figcaption>
-</figure>
-
-<aside><strong>À noter :</strong> sur le papier, la formule de la gamme altérée paraît simple, mais sa vraie richesse vient de la capacité à entendre chaque note comme une couleur face à un accord de septième de dominante.</aside>
-
-<h2 id="which-chord-uses-the-altered-scale">Sur quel accord utilise-t-on la gamme altérée ?</h2>
-
-<p>En empilant les notes de la gamme en tierces, on obtient Cm7b5, mais la gamme altérée se joue normalement sur un <strong>accord de septième de dominante avec tensions altérées</strong>. Sur C7, la gamme contient les notes de l’accord C, E et Bb, accompagnées de Db, Eb, Gb et Ab.</p>
+<p>Parte de una escala mayor y baja un semitono cada nota excepto la tónica. La fórmula resultante es <strong>1, b2, b3, b4, b5, b6, b7</strong>. Esta escritura suele recibir el nombre de <strong>escala superlocria</strong> (o modo superlocrio).</p>
 
 <figure>
-  <img src="https://jazzify-cdn.com/blog/altered-scale/images/85a8cfa42282fe044db65b0dd1ae7ed3.png" alt="Gamme C altérée comparée à Cm7b5 et C7" width="796" height="302" loading="lazy" decoding="async">
-  <figcaption>Cette collection de notes peut former Cm7b5 en tierces, mais son usage fonctionnel standard se situe sur C7.</figcaption>
+  <img src="https://jazzify-cdn.com/blog/altered-scale/images/43a77c3707c109dbd951c1629fb44e69.png" alt="Escala C alterada escrita 1 b2 b3 b4 b5 b6 b7" width="806" height="197" loading="lazy" decoding="async">
+  <figcaption>C alterada: C, Db, Eb, Fb, Gb, Ab, Bb.</figcaption>
 </figure>
 
-<p>L’équivalence enharmonique déterminante est <strong>Fb = E</strong>. Dans un contexte de C7, cette note joue le rôle de tierce majeure. C’est pourquoi cette gamme peut soutenir un accord de dominante alors même que l’orthographe Super Locrienne affiche une b4.</p>
+<aside><strong>Ten en cuenta:</strong> sobre el papel la fórmula de la escala alterada parece sencilla, pero su verdadera riqueza nace de la capacidad de escuchar cada nota como un color frente a un acorde de séptima de dominante.</aside>
 
-<h2 id="altered-scale-tension-notation">Notation des tensions de la gamme altérée</h2>
+<h2 id="which-chord-uses-the-altered-scale">¿Sobre qué acorde se usa la escala alterada?</h2>
 
-<p>Les musiciens de jazz réécrivent généralement la gamme altérée pour faire apparaître son lien avec l’accord de dominante :</p>
-
-<p><strong>1, b9, #9, 3, b5 (ou #11), b13, b7</strong></p>
+<p>Al apilar las notas de la escala por terceras se obtiene Cm7b5, pero la escala alterada se toca normalmente sobre un <strong>acorde de séptima de dominante con tensiones alteradas</strong>. Sobre C7, la escala contiene las notas del acorde C, E y Bb, acompañadas de Db, Eb, Gb y Ab.</p>
 
 <figure>
-  <img src="https://jazzify-cdn.com/blog/altered-scale/images/010e590ef421efef0b58c1fc36c92eca.png" alt="Gamme C altérée réécrite avec les tensions de l’accord de dominante" width="920" height="279" loading="lazy" decoding="async">
-  <figcaption>Les mêmes notes sont réécrites sous forme de notes de l’accord et de tensions altérées sur C7.</figcaption>
+  <img src="https://jazzify-cdn.com/blog/altered-scale/images/85a8cfa42282fe044db65b0dd1ae7ed3.png" alt="Escala C alterada comparada con Cm7b5 y C7" width="796" height="302" loading="lazy" decoding="async">
+  <figcaption>Esta colección de notas puede formar Cm7b5 por terceras, pero su uso funcional estándar se da sobre C7.</figcaption>
 </figure>
 
-<p>Cette écriture en tensions réunit à la fois la b9 et la #9 tout en omettant la quinte juste. Cette asymétrie fait partie intégrante de la sonorité : la gamme concentre des couleurs instables autour de la tierce et de la septième, ce qui rend la résolution vers la tonique particulièrement forte.</p>
+<p>La equivalencia enarmónica clave es <strong>Fb = E</strong>. En un contexto de C7, esa nota cumple la función de tercera mayor. Por eso esta escala puede sostener un acorde de dominante aunque la escritura superlocria muestre una b4.</p>
 
-<h2 id="the-seventh-mode-of-melodic-minor">Le septième mode du mineur mélodique</h2>
+<h2 id="altered-scale-tension-notation">Notación de tensiones de la escala alterada</h2>
 
-<p>La gamme altérée est le septième mode du mineur mélodique. Pour trouver la gamme mineure mélodique parente, montez d’un demi-ton à partir de la fondamentale de la gamme altérée. Par exemple :</p>
+<p>Los músicos de jazz suelen reescribir la escala alterada para reflejar su relación con el acorde de dominante:</p>
+
+<p><strong>1, b9, #9, 3, b5 (o #11), b13, b7</strong></p>
+
+<figure>
+  <img src="https://jazzify-cdn.com/blog/altered-scale/images/010e590ef421efef0b58c1fc36c92eca.png" alt="Escala C alterada reescrita con las tensiones del acorde de dominante" width="920" height="279" loading="lazy" decoding="async">
+  <figcaption>Las mismas notas reescritas como notas del acorde y tensiones alteradas sobre C7.</figcaption>
+</figure>
+
+<p>Esta escritura en tensiones reúne tanto la b9 como la #9 mientras omite la quinta justa. Esa asimetría forma parte esencial del sonido: la escala concentra colores inestables alrededor de la tercera y la séptima, lo que hace que la resolución hacia la tónica resulte especialmente fuerte.</p>
+
+<h2 id="the-seventh-mode-of-melodic-minor">El séptimo modo de la menor melódica</h2>
+
+<p>La escala alterada es el séptimo modo de la menor melódica. Para encontrar la escala menor melódica madre, sube un semitono desde la fundamental de la escala alterada. Por ejemplo:</p>
 
 <ul>
-  <li>G altérée utilise les notes de Ab mineur mélodique.</li>
-  <li>B altérée utilise les notes de C mineur mélodique.</li>
-  <li>D altérée utilise les notes de Eb mineur mélodique.</li>
-  <li>G# altérée utilise les notes de A mineur mélodique.</li>
+  <li>G alterada usa las notas de Ab menor melódica.</li>
+  <li>B alterada usa las notas de C menor melódica.</li>
+  <li>D alterada usa las notas de Eb menor melódica.</li>
+  <li>G# alterada usa las notas de A menor melódica.</li>
 </ul>
 
-<blockquote><strong>Conseil de pratique :</strong> choisissez un accord de dominante, montez sa fondamentale d’un demi-ton et jouez la gamme mineure mélodique depuis cette nouvelle note. Revenez ensuite à la fondamentale de dominante et écoutez la même collection de notes comme une gamme altérée.</blockquote>
+<blockquote><strong>Consejo de práctica:</strong> elige un acorde de dominante, sube su fundamental un semitono y toca la escala menor melódica desde esa nueva nota. Después vuelve a la fundamental del dominante y escucha la misma colección de notas como una escala alterada.</blockquote>
 
-<h2 id="using-the-altered-scale-over-v7">Utiliser la gamme altérée sur V7</h2>
+<h2 id="using-the-altered-scale-over-v7">Usar la escala alterada sobre V7</h2>
 
-<p>Dans une progression Dm7-G7-Cmaj7, jouez G altérée sur G7. La gamme parente est Ab mineur mélodique, mais vous n’avez pas besoin d’entendre l’accord comme un VII7 emprunté en Ab. Fonctionnellement, il reste le V7 de C ; la gamme parente est simplement un raccourci pratique pour organiser les tensions disponibles.</p>
+<p>En una progresión Dm7-G7-Cmaj7, toca G alterada sobre G7. La escala madre es Ab menor melódica, pero no necesitas escuchar el acorde como un VII7 prestado de Ab. Funcionalmente sigue siendo el V7 de C; la escala madre es simplemente un atajo práctico para organizar las tensiones disponibles.</p>
 
-<h3>Pourquoi l’emprunt modal en C n’explique pas G altérée</h3>
+<h3>Por qué el intercambio modal en C no explica G alterada</h3>
 
-<p>G altérée ne contient pas la note C, elle ne peut donc pas être décrite comme un mode ayant C pour tonique. Une comparaison plus utile consiste à réordonner les mêmes notes à partir de Eb, ou à les relier directement à la fonction de dominante.</p>
+<p>G alterada no contiene la nota C, así que no puede describirse como un modo con C como tónica. Una comparación más útil consiste en reordenar las mismas notas a partir de Eb, o vincularlas directamente a la función de dominante.</p>
 
 <figure>
-  <img src="https://jazzify-cdn.com/blog/altered-scale/images/bdf78dec364900614e325a3a1a7aa761.png" alt="D Dorien, G altérée et C Ionien dans une progression II-V-I" width="872" height="417" loading="lazy" decoding="async">
-  <figcaption>Dm7-G7-Cmaj7 avec D Dorien, G altérée et C Ionien. La collection altérée ne contient pas la tonique C.</figcaption>
+  <img src="https://jazzify-cdn.com/blog/altered-scale/images/bdf78dec364900614e325a3a1a7aa761.png" alt="D Dórico, G alterada y C Jónico en una progresión II-V-I" width="872" height="417" loading="lazy" decoding="async">
+  <figcaption>Dm7-G7-Cmaj7 con D Dórico, G alterada y C Jónico. La colección alterada no contiene la tónica C.</figcaption>
 </figure>
 
 <figure class="audio-example">
-  <audio controls preload="none"><source src="https://jazzify-cdn.com/blog/altered-scale/audio/01-g-altered-over-v7.wav" type="audio/wav">Votre navigateur ne prend pas en charge l’élément audio.</audio>
-  <figcaption>Écoutez comment G altérée crée de la tension sur G7 avant la résolution vers Cmaj7.</figcaption>
+  <audio controls preload="none"><source src="https://jazzify-cdn.com/blog/altered-scale/audio/01-g-altered-over-v7.wav" type="audio/wav">Tu navegador no admite el elemento de audio.</audio>
+  <figcaption>Escucha cómo G alterada crea tensión sobre G7 antes de resolver hacia Cmaj7.</figcaption>
 </figure>
 
-<h2 id="g-altered-and-e-flat-mixolydian-b6">G altérée et Eb Mixolydien b6</h2>
+<h2 id="g-altered-and-e-flat-mixolydian-b6">G alterada y Eb Mixolidio b6</h2>
 
-<p>Réordonnez les notes de G altérée à partir de Eb et vous obtenez <strong>Eb Mixolydien b6</strong>. G étant la tierce de ce mode, G7 peut être entendu comme un III7 au sein de la même collection de notes.</p>
+<p>Reordena las notas de G alterada a partir de Eb y obtendrás <strong>Eb Mixolidio b6</strong>. Como G es la tercera de ese modo, G7 puede escucharse como un III7 dentro de la misma colección de notas.</p>
 
 <figure>
-  <img src="https://jazzify-cdn.com/blog/altered-scale/images/8e6d458ede9d106474dd65f2ce9f034f.png" alt="G altérée et Eb Mixolydien b6 partagent les mêmes notes" width="1007" height="402" loading="lazy" decoding="async">
-  <figcaption>G altérée et Eb Mixolydien b6 sont des rotations des mêmes sept notes.</figcaption>
+  <img src="https://jazzify-cdn.com/blog/altered-scale/images/8e6d458ede9d106474dd65f2ce9f034f.png" alt="G alterada y Eb Mixolidio b6 comparten las mismas notas" width="1007" height="402" loading="lazy" decoding="async">
+  <figcaption>G alterada y Eb Mixolidio b6 son rotaciones de las mismas siete notas.</figcaption>
 </figure>
 
-<h2 id="from-the-altered-scale-to-the-tritone-substitute">De la gamme altérée à la substitution tritonique</h2>
+<h2 id="from-the-altered-scale-to-the-tritone-substitute">De la escala alterada a la sustitución tritonal</h2>
 
-<p>G7 et Db7 forment une substitution tritonique. Les notes de G altérée correspondent exactement à la collection de notes de Db Lydien dominant. Ainsi, une phrase apprise sur G7 altéré fonctionne également sur Db7 lorsque l’harmonie fait appel à la substitution tritonique.</p>
+<p>G7 y Db7 forman una sustitución tritonal. Las notas de G alterada coinciden exactamente con la colección de notas de Db Lidio dominante. Así, una frase aprendida sobre G7 alterado también funciona sobre Db7 cuando la armonía recurre a la sustitución tritonal.</p>
 
 <figure>
-  <img src="https://jazzify-cdn.com/blog/altered-scale/images/cae0e079bf8b10a8448914dc944db026.png" alt="G altérée comparée à Db Lydien dominant sur des accords de substitution tritonique" width="1076" height="636" loading="lazy" decoding="async">
-  <figcaption>Eb Mixolydien b6, G altérée et Db Lydien dominant organisent la même collection de notes depuis différentes fondamentales.</figcaption>
+  <img src="https://jazzify-cdn.com/blog/altered-scale/images/cae0e079bf8b10a8448914dc944db026.png" alt="G alterada comparada con Db Lidio dominante sobre acordes de sustitución tritonal" width="1076" height="636" loading="lazy" decoding="async">
+  <figcaption>Eb Mixolidio b6, G alterada y Db Lidio dominante organizan la misma colección de notas desde distintas fundamentales.</figcaption>
 </figure>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="summary">En resumen</h2>
 
 <ul>
-  <li>La formule Super Locrienne est 1, b2, b3, b4, b5, b6, b7.</li>
-  <li>Sur V7, réécrivez-la sous la forme 1, b9, #9, 3, b5/#11, b13, b7.</li>
-  <li>La gamme altérée est le septième mode du mineur mélodique.</li>
-  <li>G altérée utilise les notes de Ab mineur mélodique.</li>
-  <li>G altérée et Db Lydien dominant partagent les mêmes notes, ce qui relie directement la gamme à la substitution tritonique.</li>
+  <li>La fórmula superlocria es 1, b2, b3, b4, b5, b6, b7.</li>
+  <li>Sobre V7, reescríbela como 1, b9, #9, 3, b5/#11, b13, b7.</li>
+  <li>La escala alterada es el séptimo modo de la menor melódica.</li>
+  <li>G alterada utiliza las notas de Ab menor melódica.</li>
+  <li>G alterada y Db Lidio dominante comparten las mismas notas, conectando directamente la escala con la sustitución tritonal.</li>
 </ul>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=altered-scale_bottom" aria-label="Essayez Jazzify gratuitement — sachez exactement quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="altered-scale" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — offre Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=altered-scale_bottom" aria-label="Essayez Jazzify gratuitement — sachez exactement quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="altered-scale" data-article-category="theory_voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — offre Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

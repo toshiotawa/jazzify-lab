@@ -1,138 +1,138 @@
 ---
-title: "Comment construire des voicings de piano jazz avec les tensions d’accords"
+title: "Cómo construir voicings de piano jazz con tensiones de acordes"
 slug: "how-to-build-jazz-piano-voicings"
 translationKey: "how-to-build-jazz-piano-voicings"
-description: "Apprenez à construire des voicings de piano jazz en identifiant les notes de l’accord, en choisissant les tensions disponibles, en évitant les frottements et avec une formule diatonique."
-primaryKeyword: "comment construire voicings piano jazz"
-secondaryKeywords: ["voicings avec tensions", "extensions accords jazz piano", "formule voicing piano jazz"]
+description: "Aprende a construir voicings de piano jazz identificando las notas del acorde, eligiendo tensiones disponibles, evitando choques y usando una fórmula diatónica."
+primaryKeyword: "cómo construir voicings de piano jazz"
+secondaryKeywords: ["voicings con tensiones", "extensiones acordes jazz piano", "fórmula voicing piano jazz"]
 originalUrl: "https://es.jazzify.jp/blog/how-to-build-jazz-piano-voicings/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "theory-voicings"
-categoryLabel: "Théorie & voicings"
-tags: ["comment construire voicings piano jazz", "voicings avec tensions", "extensions accords jazz piano", "formule voicing piano jazz"]
+categoryLabel: "Teoría y voicings"
+tags: ["cómo construir voicings de piano jazz", "voicings con tensiones", "extensiones acordes jazz piano", "fórmula voicing piano jazz"]
 relatedSlugs: ["jazz-chord-tensions","jazz-ii-v-i-progression","jazz-modes-for-piano"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Si vous voulez savoir <strong>comment construire des voicings de piano jazz</strong>, partez de la fonction de l’accord plutôt que d’ajouter des notes au hasard. Une démarche claire vous permet de sélectionner les notes essentielles, de choisir les tensions utiles, d’éviter les frottements indésirables et de répartir le tout dans un registre confortable.</p>
+<p>Si quieres saber <strong>cómo construir voicings de piano jazz</strong>, parte de la función del acorde en lugar de añadir notas al azar. Un método claro te permite seleccionar las notas esenciales, elegir tensiones útiles, evitar choques indeseados y repartir el conjunto en un registro cómodo.</p>
 
-<p>Ce guide présente une formule pratique pour débutants destinée aux accords de septième diatoniques d’une tonalité majeure. C’est un vocabulaire de départ, et non une règle qui limitera les voicings que vous utiliserez plus tard.</p>
+<p>Esta guía presenta una fórmula práctica para principiantes pensada para los acordes de séptima diatónicos de una tonalidad mayor. Es un vocabulario inicial, no una regla rígida que limite los voicings que usarás más adelante.</p>
 
 <p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=how-to-build-jazz-piano-voicings_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="how-to-build-jazz-piano-voicings" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#what-is-a-jazz-piano-voicing">Qu’est-ce qu’un voicing au piano jazz ?</a></li><li><a href="#start-with-the-essential-chord-tones">Commencer par les notes essentielles de l’accord</a></li><li><a href="#choose-an-available-tension">Choisir une tension disponible</a></li><li><a href="#a-beginner-formula-for-diatonic-chords">Une formule de départ pour les accords diatoniques</a></li><li><a href="#why-iii-and-vii-omit-the-natural-9th-here">Pourquoi iii et vii omettent ici la 9e naturelle</a></li><li><a href="#why-add-the-13th-to-v7">Pourquoi ajouter la 13e à V7 ?</a></li><li><a href="#turn-the-formula-into-playable-voicings">Transformer la formule en voicings jouables</a></li><li><a href="#practice-method">Méthode de travail</a></li><li><a href="#summary">Résumé</a></li></ol></nav>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#what-is-a-jazz-piano-voicing">¿Qué es un voicing en el piano jazz?</a></li><li><a href="#start-with-the-essential-chord-tones">Empieza por las notas esenciales del acorde</a></li><li><a href="#choose-an-available-tension">Elige una tensión disponible</a></li><li><a href="#a-beginner-formula-for-diatonic-chords">Una fórmula inicial para acordes diatónicos</a></li><li><a href="#why-iii-and-vii-omit-the-natural-9th-here">Por qué iii y vii omiten aquí la 9.ª natural</a></li><li><a href="#why-add-the-13th-to-v7">¿Por qué añadir la 13.ª a V7?</a></li><li><a href="#turn-the-formula-into-playable-voicings">Convierte la fórmula en voicings tocables</a></li><li><a href="#practice-method">Método de práctica</a></li><li><a href="#summary">En resumen</a></li></ol></nav>
 
-<h2 id="what-is-a-jazz-piano-voicing">Qu’est-ce qu’un voicing au piano jazz ?</h2>
+<h2 id="what-is-a-jazz-piano-voicing">¿Qué es un voicing en el piano jazz?</h2>
 
-<p>Un <strong>voicing</strong> désigne la manière dont les notes d’un accord sont choisies, ordonnées, espacées et réparties entre les mains. Cmaj7 ne doit pas forcément se jouer C-E-G-B. Vous pouvez omettre la fondamentale ou la quinte, ajouter D comme 9e, renverser l’accord ou étaler ses notes sur plusieurs octaves.</p>
+<p>Un <strong>voicing</strong> es la forma en que se seleccionan, ordenan, espacian y reparten entre las manos las notas de un acorde. Cmaj7 no tiene por qué tocarse C-E-G-B. Puedes omitir la fundamental o la quinta, añadir D como 9.ª, invertir el acorde o extender sus notas a lo largo de varias octavas.</p>
 
-<p>Les lead sheets indiquent généralement un symbole d’accord plutôt qu’un arrangement complet. Un chiffrage tel que Cmaj7 définit l’harmonie de base, tout en laissant souvent au musicien le choix exact des extensions. Cette liberté fait partie intégrante de la créativité du piano jazz.</p>
+<p>Las lead sheets suelen indicar un símbolo de acorde en lugar de un arreglo completo. Un cifrado como Cmaj7 define la armonía básica, pero deja a menudo en manos del músico la elección exacta de las extensiones. Esa libertad forma parte esencial de la creatividad del piano jazz.</p>
 
-<aside><strong>À noter :</strong> le chiffrage indique quelle harmonie doit être représentée. Le voicing décide de la façon dont cette harmonie va sonner sur l’instrument.</aside>
+<aside><strong>Nota:</strong> el cifrado indica qué armonía debe representarse. El voicing decide cómo va a sonar esa armonía en el instrumento.</aside>
 
-<h2 id="start-with-the-essential-chord-tones">Commencer par les notes essentielles de l’accord</h2>
+<h2 id="start-with-the-essential-chord-tones">Empieza por las notas esenciales del acorde</h2>
 
-<p>Avant d’ajouter des tensions, repérez les notes qui déterminent la qualité de l’accord :</p>
+<p>Antes de añadir tensiones, identifica las notas que definen la calidad del acorde:</p>
 
 <ul>
-  <li>La <strong>tierce</strong> distingue le majeur du mineur.</li>
-  <li>La <strong>septième</strong> distingue les fonctions de septième majeure, dominante et mineure.</li>
-  <li>La <strong>fondamentale</strong> identifie l’accord, mais un contrebassiste la fournit peut-être déjà.</li>
-  <li>La <strong>quinte</strong> soutient l’accord, mais c’est souvent la première note de base omise quand on manque de place, sauf si elle est altérée.</li>
+  <li>La <strong>tercera</strong> distingue lo mayor de lo menor.</li>
+  <li>La <strong>séptima</strong> distingue las funciones de séptima mayor, dominante y menor.</li>
+  <li>La <strong>fundamental</strong> identifica el acorde, aunque un contrabajista quizá ya la esté tocando.</li>
+  <li>La <strong>quinta</strong> sostiene el acorde, pero suele ser la primera nota básica que se omite por falta de espacio, salvo si está alterada.</li>
 </ul>
 
-<p>La tierce et la septième sont appelées notes guides, car elles transmettent un maximum d’information harmonique avec seulement deux sons. Construisez une base solide avec elles avant d’enrichir l’accord.</p>
+<p>La tercera y la séptima se llaman notas guía porque transmiten la máxima información armónica con solo dos sonidos. Construye una base sólida con ellas antes de enriquecer el acorde.</p>
 
-<h2 id="choose-an-available-tension">Choisir une tension disponible</h2>
+<h2 id="choose-an-available-tension">Elige una tensión disponible</h2>
 
-<p>Une tension doit servir la qualité, la gamme et la fonction de l’accord. Suivez cet ordre :</p>
+<p>Una tensión debe servir a la calidad, la escala y la función del acorde. Sigue este orden:</p>
 
 <ol>
-  <li>Identifiez l’accord et sa fonction en chiffres romains dans la tonalité.</li>
-  <li>Écrivez les notes de l’accord : 1, 3, 5 et 7.</li>
-  <li>Repérez les 9es, 11es et 13es possibles issues de la gamme concernée.</li>
-  <li>Vérifiez si une candidate crée un frottement indésirable de neuvième mineure avec une note essentielle de l’accord.</li>
-  <li>Sélectionnez une ou deux tensions qui produisent la couleur recherchée.</li>
-  <li>Retirez une note moins essentielle si le voicing devient trop dense.</li>
+  <li>Identifica el acorde y su función en números romanos dentro de la tonalidad.</li>
+  <li>Escribe las notas del acorde: 1, 3, 5 y 7.</li>
+  <li>Localiza las posibles 9.ªs, 11.ªs y 13.ªs procedentes de la escala correspondiente.</li>
+  <li>Comprueba si alguna candidata genera un choque indeseado de novena menor con una nota esencial del acorde.</li>
+  <li>Selecciona una o dos tensiones que aporten el color buscado.</li>
+  <li>Retira una nota menos esencial si el voicing queda demasiado denso.</li>
 </ol>
 
-<p>Par exemple, Dm7 en C majeur contient D-F-A-C. La note diatonique E est sa 9e naturelle : Dm9 est donc une première extension évidente. G est la 11e et peut également fonctionner, tandis que B est la 13e naturelle associée à la couleur dorienne.</p>
+<p>Por ejemplo, Dm7 en C mayor contiene D-F-A-C. La nota diatónica E es su 9.ª natural, por lo que Dm9 es una primera extensión evidente. G es la 11.ª y también puede funcionar, mientras que B es la 13.ª natural asociada al color dórico.</p>
 
-<p>Sur G7 en C majeur, A est la 9e et E est la 13e. Ces deux notes apportent de la couleur tout en préservant la fonction de dominante qui se résout vers C.</p>
+<p>En G7 dentro de C mayor, A es la 9.ª y E es la 13.ª. Ambas aportan color sin perder la función de dominante que resuelve hacia C.</p>
 
-<h2 id="a-beginner-formula-for-diatonic-chords">Une formule de départ pour les accords diatoniques</h2>
+<h2 id="a-beginner-formula-for-diatonic-chords">Una fórmula inicial para acordes diatónicos</h2>
 
-<p>Utilisez le modèle suivant comme premier jeu de tensions pour les accords de septième diatoniques d’une tonalité majeure :</p>
+<p>Usa el siguiente modelo como primer conjunto de tensiones para los acordes de séptima diatónicos de una tonalidad mayor:</p>
 
 <p><strong>Imaj7(9) - iim7(9) - iiim7 - IVmaj7(9) - V7(9,13) - vim7(9) - viim7b5</strong></p>
 
-<p>En C majeur, cela donne :</p>
+<p>En C mayor queda así:</p>
 
 <p><strong>Cmaj7(9) - Dm7(9) - Em7 - Fmaj7(9) - G7(9,13) - Am7(9) - Bm7b5</strong></p>
 
-<p>Voici un moyen simple de mémoriser ce schéma :</p>
+<p>Una forma sencilla de recordar este esquema:</p>
 
 <ul>
-  <li>N’ajoutez pas de 9e naturelle sur iii ni sur vii dans cet exercice strictement diatonique.</li>
-  <li>Ajoutez une 9e naturelle sur les cinq autres degrés de la gamme.</li>
-  <li>Ajoutez une 13e naturelle sur V7 comme couleur de dominante supplémentaire.</li>
+  <li>No añadas 9.ª natural en iii ni en vii en este ejercicio estrictamente diatónico.</li>
+  <li>Añade 9.ª natural en los otros cinco grados de la escala.</li>
+  <li>Añade 13.ª natural en V7 como color extra de dominante.</li>
 </ul>
 
-<aside><strong>Important :</strong> cette formule décrit un système de travail très utile en tonalité majeure. Les arrangements réels emploient bien d’autres extensions, tensions altérées, couleurs modales et suspensions.</aside>
+<aside><strong>Importante:</strong> esta fórmula describe un sistema de práctica muy útil en tonalidad mayor. Los arreglos reales emplean muchas otras extensiones, tensiones alteradas, colores modales y suspensiones.</aside>
 
-<h2 id="why-iii-and-vii-omit-the-natural-9th-here">Pourquoi iii et vii omettent ici la 9e naturelle</h2>
+<h2 id="why-iii-and-vii-omit-the-natural-9th-here">Por qué iii y vii omiten aquí la 9.ª natural</h2>
 
-<p>En C majeur, l’accord iii est Em7. Sa 9e naturelle est F#, qui n’appartient pas à la gamme de C majeur. La note diatonique juste au-dessus de E est F bécarre, une b9 qui crée un frottement serré avec la fondamentale.</p>
+<p>En C mayor, el acorde iii es Em7. Su 9.ª natural es F#, que no pertenece a la escala de C mayor. La nota diatónica justo encima de E es F natural, una b9 que crea un choque tenso con la fundamental.</p>
 
-<p>L’accord vii est Bm7b5. Sa 9e naturelle est C#, également extérieure à C majeur. La note diatonique C forme une b9 au-dessus de B.</p>
+<p>El acorde vii es Bm7b5. Su 9.ª natural es C#, también ajena a C mayor. La nota diatónica C forma una b9 sobre B.</p>
 
 <figure>
-  <img src="https://jazzify-cdn.com/blog/how-to-build-jazz-piano-voicings/images/1d9246f3bd95dff7cba36f4b1aac2b01-3.png" alt="Portée montrant les 9es naturelles au-dessus des sept accords de septième diatoniques en C majeur, avec F# sur Em7 et C# sur Bm7b5 hors tonalité" width="603" height="222" loading="lazy" decoding="async">
-  <figcaption>Les 9es naturelles F# au-dessus de Em7 et C# au-dessus de Bm7b5 se situent hors de la gamme de C majeur.</figcaption>
+  <img src="https://jazzify-cdn.com/blog/how-to-build-jazz-piano-voicings/images/1d9246f3bd95dff7cba36f4b1aac2b01-3.png" alt="Pentagrama que muestra las 9.ªs naturales sobre los siete acordes de séptima diatónicos en C mayor, con F# sobre Em7 y C# sobre Bm7b5 fuera de la tonalidad" width="603" height="222" loading="lazy" decoding="async">
+  <figcaption>Las 9.ªs naturales F# sobre Em7 y C# sobre Bm7b5 quedan fuera de la escala de C mayor.</figcaption>
 </figure>
 
-<p>Cela ne veut pas dire que F# ne peut jamais apparaître sur Em7 ni C# sur Bm7b5. Cela signifie simplement que ces notes ne font pas partie de ce premier modèle strictement diatonique en C majeur. C’est le contexte qui détermine si une note étrangère est une couleur modale expressive ou un frottement involontaire.</p>
+<p>Esto no significa que F# nunca pueda aparecer sobre Em7 ni C# sobre Bm7b5. Simplemente indica que esas notas no forman parte de este primer modelo estrictamente diatónico en C mayor. El contexto decide si una nota ajena es un color modal expresivo o un choque involuntario.</p>
 
-<h2 id="why-add-the-13th-to-v7">Pourquoi ajouter la 13e à V7 ?</h2>
+<h2 id="why-add-the-13th-to-v7">¿Por qué añadir la 13.ª a V7?</h2>
 
-<p>L’accord de dominante se prête particulièrement bien à des tensions limpides. Sur G7, E est la 13e naturelle. Elle apporte chaleur et couleur sans effacer le triton essentiel entre B et F.</p>
+<p>El acorde de dominante se presta especialmente bien a tensiones claras. En G7, E es la 13.ª natural: aporta calidez y color sin borrar el tritono esencial entre B y F.</p>
 
-<p>Un voicing de dominante à quatre notes très pratique conserve la tierce et la septième, ajoute la 9e et la 13e, et omet la fondamentale ainsi que la quinte :</p>
+<p>Un voicing de dominante de cuatro notas muy práctico conserva la tercera y la séptima, añade la 9.ª y la 13.ª, y omite la fundamental y la quinta:</p>
 
-<p><strong>G7(9,13) : B-F-A-E</strong></p>
+<p><strong>G7(9,13): B-F-A-E</strong></p>
 
-<p>Si vous jouez sans contrebassiste, vous devrez peut-être apporter la fondamentale ailleurs. L’arrangement exact dépend du registre, de l’ensemble et de la texture musicale.</p>
+<p>Si tocas sin contrabajista, quizá debas aportar la fundamental en otro registro. El arreglo exacto depende del registro, del formato del grupo y de la textura musical.</p>
 
-<h2 id="turn-the-formula-into-playable-voicings">Transformer la formule en voicings jouables</h2>
+<h2 id="turn-the-formula-into-playable-voicings">Convierte la fórmula en voicings tocables</h2>
 
-<p>Une fois les notes choisies, placez-les de façon confortable et bien liée aux accords voisins :</p>
+<p>Una vez elegidas las notas, colócalas de forma cómoda y bien conectada con los acordes vecinos:</p>
 
 <ol>
-  <li>Gardez les notes dans un registre médium clair ; les accords serrés trop graves sonnent vite brouillons.</li>
-  <li>Conservez la tierce et la septième chaque fois qu’elles définissent la fonction de l’accord.</li>
-  <li>Déplacez autant que possible chaque voix vers une note voisine de l’accord suivant.</li>
-  <li>Évitez de doubler les notes déjà très présentes à la basse ou à la mélodie, sauf intention précise.</li>
-  <li>Vérifiez que la tension ajoutée n’entre pas en conflit avec la mélodie.</li>
+  <li>Mantén las notas en un registro medio claro; los acordes cerrados demasiado graves suenan embarrados enseguida.</li>
+  <li>Conserva la tercera y la séptima siempre que definan la función del acorde.</li>
+  <li>Mueve en lo posible cada voz hacia una nota cercana del acorde siguiente.</li>
+  <li>Evita duplicar notas que ya estén muy presentes en el bajo o la melodía, salvo intención expresa.</li>
+  <li>Comprueba que la tensión añadida no choque con la melodía.</li>
 </ol>
 
-<p>Pour un ii-V-I en C majeur, choisissez d’abord Dm7(9), G7(9,13) et Cmaj7(9). Puis organisez ces notes de sorte que chaque voix parcoure la plus petite distance pratique. Un mouvement fluide compte davantage que de répéter la même position fermée sur chaque fondamentale.</p>
+<p>Para un ii-V-I en C mayor, elige primero Dm7(9), G7(9,13) y Cmaj7(9). Luego organiza esas notas para que cada voz recorra la menor distancia práctica. Un movimiento fluido importa más que repetir la misma posición cerrada sobre cada fundamental.</p>
 
-<h2 id="practice-method">Méthode de travail</h2>
+<h2 id="practice-method">Método de práctica</h2>
 
-<p>Jouez les sept accords diatoniques dans une tonalité majeure avec la formule de tensions pour débutants. Nommez chaque degré et chaque extension à voix haute. Transposez ensuite l’exercice dans une autre tonalité.</p>
+<p>Toca los siete acordes diatónicos de una tonalidad mayor con la fórmula inicial de tensiones. Di en voz alta cada grado y cada extensión. Después transpone el ejercicio a otra tonalidad.</p>
 
-<p>Lorsque le choix des notes devient sûr, entraînez-vous dans des progressions ii-V-I. Jazzify peut vous aider à répéter les enchaînements d’accords, comparer vos voicings et relier ces formules d’extensions au son et au geste d’un vrai mouvement harmonique.</p>
+<p>Cuando la selección de notas salga con seguridad, practícalo dentro de progresiones ii-V-I. Jazzify puede ayudarte a repetir encadenamientos de acordes, comparar voicings y conectar estas fórmulas de extensiones con el sonido y la sensación de un movimiento armónico real.</p>
 
-<h2 id="summary">Résumé</h2>
+<h2 id="summary">En resumen</h2>
 
 <ul>
-  <li>Un voicing est la sélection, l’ordre, l’espacement et la répartition des notes d’un accord.</li>
-  <li>Commencez par la tierce et la septième, puis ajoutez des tensions qui soutiennent la fonction de l’accord.</li>
-  <li>Un modèle de départ efficace est : Imaj7(9), iim7(9), iiim7, IVmaj7(9), V7(9,13), vim7(9) et viim7b5.</li>
-  <li>Dans un exercice majeur strictement diatonique, iii et vii omettent la 9e naturelle car elle sort de la gamme mère.</li>
-  <li>V7 accueille très couramment la 9e et la 13e ensemble.</li>
-  <li>Après avoir sélectionné les notes, soignez le registre et minimisez le déplacement des voix pour rendre la progression d’accords fluide.</li>
+  <li>Un voicing es la selección, el orden, el espaciado y la distribución de las notas de un acorde.</li>
+  <li>Empieza por la tercera y la séptima, y añade después tensiones que apoyen la función del acorde.</li>
+  <li>Un buen modelo inicial es: Imaj7(9), iim7(9), iiim7, IVmaj7(9), V7(9,13), vim7(9) y viim7b5.</li>
+  <li>En un ejercicio mayor estrictamente diatónico, iii y vii omiten la 9.ª natural porque queda fuera de la escala principal.</li>
+  <li>V7 admite con mucha frecuencia la 9.ª y la 13.ª juntas.</li>
+  <li>Tras elegir las notas, cuida el registro y minimiza el movimiento de voces para que la progresión de acordes fluya.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=how-to-build-jazz-piano-voicings_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="how-to-build-jazz-piano-voicings" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

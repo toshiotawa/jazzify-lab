@@ -1,124 +1,124 @@
 ---
-title: "Les intervalles musicaux au piano pour débutants : guide pratique"
+title: "Intervalos musicales en el piano para principiantes: guía práctica"
 slug: "music-intervals-for-piano"
 translationKey: "music-intervals-for-piano"
-description: "Apprenez les intervalles musicaux au piano grâce à des exercices simples. Comptez correctement les degrés, gérez les dièses et les bémols, et travaillez en montant et en descendant."
-primaryKeyword: "intervalles musicaux au piano"
-secondaryKeywords: ["comment compter les intervalles au piano","intervalles piano débutant","intervalles en théorie musicale"]
+description: "Aprende los intervalos musicales en el piano con ejercicios sencillos en el teclado. Cuenta bien los nombres de las notas, maneja sostenidos y bemoles y practica intervalos ascendentes y descendentes."
+primaryKeyword: "intervalos musicales en el piano"
+secondaryKeywords: ["cómo contar intervalos en el piano","intervalos de piano para principiantes","intervalos en teoría musical"]
 originalUrl: "https://es.jazzify.jp/blog/music-intervals-for-piano/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "theory-voicings"
-categoryLabel: "Théorie & voicings"
-tags: ["intervalles musicaux au piano","comment compter les intervalles au piano","intervalles piano débutant","intervalles en théorie musicale"]
+categoryLabel: "Teoría y voicings"
+tags: ["intervalos musicales en el piano","cómo contar intervalos en el piano","intervalos de piano para principiantes","intervalos en teoría musical"]
 relatedSlugs: ["secondary-dominant-chords","two-handed-voicings-tension-resolution","type-a-type-b-rootless-voicings"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Maîtriser les <strong>intervalles musicaux au piano</strong> vous donne un langage concret pour décrire la distance entre deux notes. Ce langage rend les accords, les gammes et les lignes improvisées plus faciles à comprendre, car vous analysez leur structure au lieu de mémoriser chaque position isolément.</p>
+<p>Aprender los <strong>intervalos musicales en el piano</strong> te da un lenguaje práctico para describir la distancia entre dos notas. Ese lenguaje hace que los acordes, las escalas y las líneas improvisadas sean mucho más fáciles de entender, porque puedes analizar su estructura en lugar de memorizar cada posición por separado.</p>
 
-<p>Ce guide pour débutants se concentre sur une compétence fondamentale : compter la taille numérique d’un intervalle. Les qualifications telles que majeur, mineur, juste, augmenté et diminué viendront ensuite.</p>
+<p>Esta guía para principiantes se centra en una habilidad esencial: contar el tamaño numérico de un intervalo. Las cualidades de los intervalos —como mayor, menor, justo, aumentado y disminuido— vendrán después.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=music-intervals-for-piano_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="music-intervals-for-piano" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#what-is-an-interval-in-music">Qu’est-ce qu’un intervalle en musique ?</a></li><li><a href="#the-first-rule-count-the-starting-note-as-one">Première règle : comptez la note de départ comme 1</a></li><li><a href="#how-to-count-intervals-with-sharps-and-flats">Comment compter les intervalles avec des dièses et des bémols</a></li><li><a href="#finding-an-interval-above-a-note">Trouver un intervalle au-dessus d’une note</a></li><li><a href="#finding-an-interval-below-a-note">Trouver un intervalle en dessous d’une note</a></li><li><a href="#a-five-minute-piano-interval-practice-routine">Routine de 5 minutes pour travailler les intervalles au piano</a></li><li><a href="#how-intervals-lead-to-jazz-piano">Comment les intervalles ouvrent la porte au piano jazz</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=music-intervals-for-piano_top" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="top" data-article-slug="music-intervals-for-piano" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Plan Coaching: prueba gratuita de 7 días, luego 13 $/mes durante 2 meses" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#what-is-an-interval-in-music">¿Qué es un intervalo en música?</a></li><li><a href="#the-first-rule-count-the-starting-note-as-one">La primera regla: cuenta la nota inicial como uno</a></li><li><a href="#how-to-count-intervals-with-sharps-and-flats">Cómo contar intervalos con sostenidos y bemoles</a></li><li><a href="#finding-an-interval-above-a-note">Encontrar un intervalo por encima de una nota</a></li><li><a href="#finding-an-interval-below-a-note">Encontrar un intervalo por debajo de una nota</a></li><li><a href="#a-five-minute-piano-interval-practice-routine">Una rutina de cinco minutos para practicar intervalos en el piano</a></li><li><a href="#how-intervals-lead-to-jazz-piano">Cómo los intervalos te llevan al piano de jazz</a></li><li><a href="#summary">Resumen</a></li></ol></nav>
 
-<h2 id="what-is-an-interval-in-music">Qu’est-ce qu’un intervalle en musique ?</h2>
+<h2 id="what-is-an-interval-in-music">¿Qué es un intervalo en música?</h2>
 
-<p>Un intervalle est la distance entre deux notes. Les musiciens le décrivent à l’aide d’un nombre et, lorsqu’une plus grande précision est nécessaire, d’une qualification. Par exemple, une tierce majeure, une tierce mineure et une quinte diminuée désignent chacune une distance précise.</p>
+<p>Un intervalo es la distancia entre dos notas. Los músicos describen los intervalos con un número y, cuando hace falta mayor precisión, con una cualidad. Por ejemplo, una tercera mayor, una tercera menor y una quinta disminuida nombran distancias concretas.</p>
 
-<p>Pourquoi est-ce si utile au piano ? En reconnaissant l’écart entre deux notes, vous comprenez la construction d’un accord, repérez la structure d’une gamme, transposez une phrase et comparez des voicings dans différentes tonalités. Apprendre la théorie musicale sans les intervalles revient un peu à voyager sans carte.</p>
+<p>¿Por qué es útil esto en el piano? Si reconoces la distancia entre dos notas, puedes ver cómo se construye un acorde, entender el patrón de una escala, transportar una frase y comparar voicings en distintas tonalidades. Aprender teoría musical sin intervalos es un poco como viajar sin mapa.</p>
 
-<h2 id="the-first-rule-count-the-starting-note-as-one">Première règle : comptez la note de départ comme 1</h2>
+<h2 id="the-first-rule-count-the-starting-note-as-one">La primera regla: cuenta la nota inicial como uno</h2>
 
-<p>L’erreur la plus courante chez les débutants consiste à compter la note suivante comme 1. Pour calculer un intervalle, la note de départ compte déjà pour <strong>un</strong> : c’est le comptage inclusif.</p>
+<p>El error más común entre principiantes es contar la nota siguiente como uno. Sin embargo, al contar intervalos, la nota inicial ya es <strong>uno</strong>. Esto se llama conteo inclusivo.</p>
 
-<p>Par exemple, de C à D, on obtient une seconde :</p>
+<p>Por ejemplo, de C a D hay una segunda:</p>
 
 <p><strong>C (1), D (2)</strong></p>
 
-<p>Une note comparée à elle-même forme un unisson (ou prime). De C à C, c’est un unisson. De D à D également.</p>
+<p>La misma nota consigo misma es un unísono, o primera. De C a C hay un unísono. De D a D también hay un unísono.</p>
 
-<aside><strong>À noter :</strong> comptez les noms des notes (lettres), pas le nombre de touches du piano ni de demi-tons. Cette distinction deviendra essentielle lorsque vous ajouterez la qualification des intervalles.</aside>
+<aside><strong>Nota rápida:</strong> Cuenta los nombres de las notas (letras), no el número de teclas del piano ni los semitonos. Esa distinción se vuelve fundamental cuando añades las cualidades de los intervalos más adelante.</aside>
 
-<h3>Essayez ces premiers exercices</h3>
+<h3>Prueba estas preguntas básicas sobre intervalos</h3>
 
-<p>Quel est l’intervalle entre D et F ?</p>
+<p>¿Qué intervalo hay de D a F?</p>
 <details>
-  <summary>Voir la réponse</summary>
-  <p>D (1), E (2), F (3) : une tierce.</p>
+  <summary>Ver la respuesta</summary>
+  <p>D (1), E (2), F (3): una tercera.</p>
 </details>
 
-<p>Quel est l’intervalle en montant de B à G ?</p>
+<p>¿Qué intervalo hay de B hacia arriba hasta G?</p>
 <details>
-  <summary>Voir la réponse</summary>
-  <p>B (1), C (2), D (3), E (4), F (5), G (6) : une sixte.</p>
+  <summary>Ver la respuesta</summary>
+  <p>B (1), C (2), D (3), E (4), F (5), G (6): una sexta.</p>
 </details>
 
-<p>Quel est l’intervalle en montant de A à G ?</p>
+<p>¿Qué intervalo hay de A hacia arriba hasta G?</p>
 <details>
-  <summary>Voir la réponse</summary>
-  <p>A (1), B (2), C (3), D (4), E (5), F (6), G (7) : une septième.</p>
+  <summary>Ver la respuesta</summary>
+  <p>A (1), B (2), C (3), D (4), E (5), F (6), G (7): una séptima.</p>
 </details>
 
-<h2 id="how-to-count-intervals-with-sharps-and-flats">Comment compter les intervalles avec des dièses et des bémols</h2>
+<h2 id="how-to-count-intervals-with-sharps-and-flats">Cómo contar intervalos con sostenidos y bemoles</h2>
 
-<p>Lorsque vous cherchez uniquement le chiffre de l’intervalle, mettez temporairement de côté les dièses et les bémols pour compter seulement les lettres. De C à F, c’est une quarte, et de C à F♯, c’est aussi une quarte. L’altération modifie la qualification de l’intervalle, mais jamais son chiffre.</p>
+<p>Cuando solo buscas el número del intervalo, ignora momentáneamente los sostenidos y bemoles y cuenta los nombres de las letras. De C a F hay una cuarta, y de C a F# también hay algún tipo de cuarta. La alteración cambia la cualidad del intervalo, pero no cambia el número.</p>
 
-<p>Cette méthode sépare clairement les deux composantes d’un intervalle :</p>
+<p>Este método mantiene separadas las dos partes del nombre de un intervalo:</p>
 
 <ul>
-  <li>Les noms de notes (lettres) déterminent le <strong>chiffre</strong>.</li>
-  <li>Le nombre exact de demi-tons détermine la <strong>qualification</strong>.</li>
+  <li>Los nombres de las letras determinan el <strong>número</strong>.</li>
+  <li>El número exacto de semitonos determina la <strong>cualidad</strong>.</li>
 </ul>
 
-<p>Les qualifications (juste, majeur, mineur, augmenté, diminué) expliqueront ensuite pourquoi C–F et C–F♯ sonnent différemment. Pour l’instant, tous deux couvrent les lettres C, D, E et F : ce sont donc deux quartes.</p>
+<p>Cualidades como justo, mayor, menor, aumentado y disminuido nos dirán por qué C–F y C–F# suenan diferente. Por ahora, ambos abarcan las letras C, D, E y F, así que ambos son cuartas.</p>
 
-<h3>Exercices avec altérations</h3>
+<h3>Práctica con alteraciones</h3>
 
-<p>Quel est l’intervalle numérique entre F♯ et C♭ ?</p>
+<p>¿Cuál es el intervalo numérico de F# a Cb?</p>
 <details>
-  <summary>Voir la réponse</summary>
-  <p>Ignorez provisoirement les altérations et comptez F, G, A, B, C : une quinte.</p>
+  <summary>Ver la respuesta</summary>
+  <p>Ignora temporalmente las alteraciones y cuenta F, G, A, B, C: una quinta.</p>
 </details>
 
-<p>Quel est l’intervalle numérique entre E et B♭ ?</p>
+<p>¿Cuál es el intervalo numérico de E a Bb?</p>
 <details>
-  <summary>Voir la réponse</summary>
-  <p>Comptez E, F, G, A, B : une quinte.</p>
+  <summary>Ver la respuesta</summary>
+  <p>Cuenta E, F, G, A, B: una quinta.</p>
 </details>
 
-<h2 id="finding-an-interval-above-a-note">Trouver un intervalle au-dessus d’une note</h2>
+<h2 id="finding-an-interval-above-a-note">Encontrar un intervalo por encima de una nota</h2>
 
-<p>L’étape suivante consiste à nommer la note située à un intervalle donné au-dessus d’une note de départ. Comptez la note initiale comme 1 et avancez en montant dans l’alphabet musical.</p>
+<p>La siguiente habilidad es nombrar la nota que está a un intervalo determinado por encima de una nota inicial. Cuenta la nota inicial como uno y avanza hacia arriba por el alfabeto musical.</p>
 
-<p>Quelle note se trouve une quinte au-dessus de C ?</p>
+<p>¿Qué nota está una quinta por encima de C?</p>
 <details>
-  <summary>Voir la réponse</summary>
-  <p>C (1), D (2), E (3), F (4), G (5) : G.</p>
+  <summary>Ver la respuesta</summary>
+  <p>C (1), D (2), E (3), F (4), G (5): G.</p>
 </details>
 
-<p>Quelle note se trouve à l’unisson au-dessus de E ?</p>
+<p>¿Qué nota está un unísono por encima de E?</p>
 <details>
-  <summary>Voir la réponse</summary>
-  <p>E. Un unisson commence et se termine sur la même lettre.</p>
+  <summary>Ver la respuesta</summary>
+  <p>E. Un unísono empieza y termina en la misma letra.</p>
 </details>
 
-<p>Quelle note se trouve une sixte au-dessus de F ?</p>
+<p>¿Qué nota está una sexta por encima de F?</p>
 <details>
-  <summary>Voir la réponse</summary>
-  <p>F (1), G (2), A (3), B (4), C (5), D (6) : D.</p>
+  <summary>Ver la respuesta</summary>
+  <p>F (1), G (2), A (3), B (4), C (5), D (6): D.</p>
 </details>
 
-<p>Savoir répondre rapidement à ces questions est la base de la construction des accords et des gammes. Si une formule d’accord réclame une tierce, une quinte ou une septième au-dessus d’une fondamentale, vous devez d’abord trouver la bonne lettre avant de choisir un dièse ou un bémol.</p>
+<p>Poder responder esto con rapidez es una base para construir acordes y escalas. Si la fórmula de un acorde pide una tercera, una quinta o una séptima sobre la fundamental, primero necesitas conocer la letra correcta antes de elegir un sostenido o un bemol.</p>
 
-<h2 id="finding-an-interval-below-a-note">Trouver un intervalle en dessous d’une note</h2>
+<h2 id="finding-an-interval-below-a-note">Encontrar un intervalo por debajo de una nota</h2>
 
-<p>Les intervalles descendants suivent exactement la même règle de comptage inclusif, mais en récitant l’alphabet musical à l’envers. Par exemple, une quinte en dessous de C est F :</p>
+<p>Los intervalos descendentes siguen la misma regla de conteo inclusivo, pero dices el alfabeto musical hacia atrás. Por ejemplo, una quinta por debajo de C es F:</p>
 
 <p><strong>C (1), B (2), A (3), G (4), F (5)</strong></p>
 
-<p>Si l’ordre descendant des lettres vous paraît encore hésitant, entraînez-vous à réciter une octave vers le bas depuis chaque note :</p>
+<p>Si decir los nombres de las letras hacia atrás te resulta incómodo, practica recitando una octava descendente desde cada nota inicial:</p>
 
 <ul>
   <li>D-C-B-A-G-F-E-D</li>
@@ -129,55 +129,55 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
   <li>B-A-G-F-E-D-C-B</li>
 </ul>
 
-<p>Faites-le aussi bien loin du clavier que devant votre piano. L’objectif est de rendre automatiques les séquences de lettres ascendantes et descendantes.</p>
+<p>Hazlo tanto lejos del piano como en el teclado. El objetivo es automatizar tanto las secuencias ascendentes como las descendentes.</p>
 
-<h3>Exercices d’intervalles descendants</h3>
+<h3>Práctica de intervalos descendentes</h3>
 
-<p>Quelle note se trouve une sixte en dessous de D ?</p>
+<p>¿Qué nota está una sexta por debajo de D?</p>
 <details>
-  <summary>Voir la réponse</summary>
-  <p>D (1), C (2), B (3), A (4), G (5), F (6) : F.</p>
+  <summary>Ver la respuesta</summary>
+  <p>D (1), C (2), B (3), A (4), G (5), F (6): F.</p>
 </details>
 
-<p>Quelle note se trouve une septième en dessous de E ?</p>
+<p>¿Qué nota está una séptima por debajo de E?</p>
 <details>
-  <summary>Voir la réponse</summary>
-  <p>E (1), D (2), C (3), B (4), A (5), G (6), F (7) : F.</p>
+  <summary>Ver la respuesta</summary>
+  <p>E (1), D (2), C (3), B (4), A (5), G (6), F (7): F.</p>
 </details>
 
-<p>Quelle note se trouve une seconde en dessous de F ?</p>
+<p>¿Qué nota está una segunda por debajo de F?</p>
 <details>
-  <summary>Voir la réponse</summary>
-  <p>F (1), E (2) : E.</p>
+  <summary>Ver la respuesta</summary>
+  <p>F (1), E (2): E.</p>
 </details>
 
-<h2 id="a-five-minute-piano-interval-practice-routine">Routine de 5 minutes pour travailler les intervalles au piano</h2>
+<h2 id="a-five-minute-piano-interval-practice-routine">Una rutina de cinco minutos para practicar intervalos en el piano</h2>
 
 <ol>
-  <li>Choisissez une note de départ au hasard.</li>
-  <li>Nommez les notes situées d’une seconde jusqu’à une septième au-dessus.</li>
-  <li>Jouez les deux notes sur le clavier en annonçant le chiffre de l’intervalle à voix haute.</li>
-  <li>Répétez l’exercice en dessous de la note de départ.</li>
-  <li>Ajoutez des dièses ou des bémols, tout en continuant à compter les lettres pour trouver le chiffre.</li>
+  <li>Elige una nota inicial al azar.</li>
+  <li>Nombra de la segunda a la séptima por encima de ella.</li>
+  <li>Toca ambas notas en el teclado y di el número del intervalo en voz alta.</li>
+  <li>Repite el ejercicio por debajo de la nota inicial.</li>
+  <li>Añade sostenidos o bemoles, pero sigue usando los nombres de las letras para encontrar el intervalo numérico.</li>
 </ol>
 
-<p>Restez assez lent pour être précis : la vitesse vient avec la répétition. Une fois le chiffre acquis, ajoutez la qualification des intervalles et appliquez le même réflexe aux notes d’accords, aux extensions et aux formules de gammes.</p>
+<p>Mantén el ejercicio lo bastante lento como para ser preciso. La velocidad llega con la repetición. Una vez que domines el número, podrás añadir la cualidad del intervalo y conectar esa misma forma de pensar con las notas del acorde, las extensiones y las fórmulas de las escalas.</p>
 
-<h2 id="how-intervals-lead-to-jazz-piano">Comment les intervalles ouvrent la porte au piano jazz</h2>
+<h2 id="how-intervals-lead-to-jazz-piano">Cómo los intervalos te llevan al piano de jazz</h2>
 
-<p>Les musiciens de jazz raisonnent constamment en relations : une tierce et une septième définissent un accord, une neuvième l’enrichit et une progression ii–V–I déplace les fondamentales selon des intervalles caractéristiques. Connaître les intervalles vous permet de transposer une même idée musicale dans les douze tonalités au lieu de traiter chaque tonalité comme une information isolée.</p>
+<p>Los músicos de jazz piensan constantemente en relaciones: una tercera y una séptima definen un acorde, una novena lo extiende y una progresión ii-V-I mueve las fundamentales mediante intervalos característicos. Conocer los intervalos te permite trasladar una misma idea musical a las doce tonalidades en vez de tratar cada tonalidad como información aislada.</p>
 
-<p>Dès que vous comptez avec aisance sur le clavier, entraînez-vous à entendre et jouer ces rapports en contexte musical. Jazzify transforme la théorie en répétition pratique en vous faisant jouer accords, gammes et progressions d’accords directement sur votre instrument.</p>
+<p>Cuando ya puedas contar con seguridad en el teclado, practica esas mismas relaciones en contexto musical. Jazzify puede ayudarte a convertir la teoría en repetición práctica dejándote trabajar acordes, escalas y progresiones como material tocable.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="summary">Resumen</h2>
 
 <ul>
-  <li>Un intervalle décrit la distance entre deux notes.</li>
-  <li>Comptez toujours la note de départ comme 1.</li>
-  <li>Utilisez les noms des notes (lettres) pour trouver le chiffre de l’intervalle.</li>
-  <li>Les dièses et les bémols modifient la qualification, pas le nombre de lettres parcourues.</li>
-  <li>Travaillez les intervalles aussi bien au-dessus qu’en dessous de chaque note.</li>
-  <li>La maîtrise des intervalles simplifie les accords, les gammes, la transposition et l’improvisation jazz.</li>
+  <li>Un intervalo describe la distancia entre dos notas.</li>
+  <li>Cuenta la nota inicial como uno.</li>
+  <li>Usa los nombres de las letras para determinar el intervalo numérico.</li>
+  <li>Los sostenidos y bemoles afectan la cualidad del intervalo, no la cantidad de letras que abarca.</li>
+  <li>Practica encontrando intervalos tanto por encima como por debajo de cada nota.</li>
+  <li>La fluidez con los intervalos hace más fáciles los acordes, las escalas, la transposición y la improvisación en jazz.</li>
 </ul>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=music-intervals-for-piano_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="music-intervals-for-piano" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=music-intervals-for-piano_bottom" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="bottom" data-article-slug="music-intervals-for-piano" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Campaña del plan Coaching: prueba gratuita + primeros 2 meses por 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

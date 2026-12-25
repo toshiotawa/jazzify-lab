@@ -1,123 +1,123 @@
 ---
-title: "5 albums essentiels de Thelonious Monk : guide d’écoute"
+title: "5 álbumes esenciales de Thelonious Monk: guía de escucha"
 slug: "best-thelonious-monk-albums"
 translationKey: "best-thelonious-monk-albums"
-description: "Découvrez cinq albums essentiels de Thelonious Monk avec dates vérifiées, formats, musiciens et leçons d’espace, de dissonance, de motif et de placement rythmique."
-primaryKeyword: "meilleurs albums de Thelonious Monk"
-secondaryKeywords: ["albums essentiels de Thelonious Monk","discographie de Thelonious Monk","style de piano de Thelonious Monk","compositions de Thelonious Monk"]
+description: "Descubre cinco álbumes esenciales de Thelonious Monk con fechas verificadas, formatos, músicos y lecciones de espacio, disonancia, motivo y colocación rítmica."
+primaryKeyword: "mejores álbumes de Thelonious Monk"
+secondaryKeywords: ["álbumes esenciales de Thelonious Monk","discografía de Thelonious Monk","estilo de piano de Thelonious Monk","composiciones de Thelonious Monk"]
 originalUrl: "https://es.jazzify.jp/blog/best-thelonious-monk-albums/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "artists-listening"
-categoryLabel: "Artistes & écoute"
-tags: ["meilleurs albums de Thelonious Monk","albums essentiels de Thelonious Monk","discographie de Thelonious Monk","style de piano de Thelonious Monk","compositions de Thelonious Monk"]
+categoryLabel: "Artistas y escucha"
+tags: ["mejores álbumes de Thelonious Monk","álbumes esenciales de Thelonious Monk","discografía de Thelonious Monk","estilo de piano de Thelonious Monk","composiciones de Thelonious Monk"]
 relatedSlugs: ["best-wayne-shorter-albums","best-wes-montgomery-albums","best-wynton-kelly-albums"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Les <strong>meilleurs albums de Thelonious Monk</strong> révèlent bien plus que des accords inhabituels. Les compositions, le toucher, les silences, les accents et le placement rythmique des phrases de Monk forment un seul langage intégré. Une dissonance y est rarement un effet isolé : elle survient à un instant rythmique précis et revient souvent comme élément d’un motif.</p>
+<p>Los <strong>mejores álbumes de Thelonious Monk</strong> revelan mucho más que acordes inusuales. Las composiciones, el toque, los silencios, los acentos y la colocación rítmica de las frases de Monk forman un único lenguaje integrado. Una disonancia rara vez es un efecto aislado: llega en un instante rítmico preciso y suele regresar como parte de un motivo.</p>
 
-<p>Ce guide conserve les cinq choix de l’article original tout en corrigeant plusieurs ambiguïtés de dates et de formats. Un titre est une compilation de premières séances conçues à l’origine pour le 78 tours, trois sont des albums studio en ensemble et un est un album studio en piano solo. Aucun de ces cinq disques n’est un album en concert.</p>
+<p>Esta guía conserva las cinco elecciones del artículo original corrigiendo varias ambigüedades de fechas y formatos. Un título es una compilación de primeras sesiones pensadas originalmente para discos de 78 rpm, tres son álbumes de estudio en grupo y uno es un álbum de estudio a piano solo. Ninguno de estos cinco discos es en directo.</p>
 
 <p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=best-thelonious-monk-albums_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="best-thelonious-monk-albums" data-article-category="artists-listening" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Table des matières"><strong>Table des matières</strong><ol><li><a href="#five-essential-thelonious-monk-albums-at-a-glance">Cinq albums essentiels de Thelonious Monk en un coup d’œil</a></li><li><a href="#1-genius-of-modern-music-volume-one">1. Genius of Modern Music, Volume One</a></li><li><a href="#2-brilliant-corners">2. Brilliant Corners</a></li><li><a href="#3-monk-s-dream">3. Monk’s Dream</a></li><li><a href="#4-monk-s-music">4. Monk’s Music</a></li><li><a href="#5-solo-monk">5. Solo Monk</a></li><li><a href="#four-elements-of-thelonious-monk-s-piano-style">Quatre éléments du style de piano de Thelonious Monk</a></li><li><a href="#where-to-start">Par où commencer</a></li></ol></nav>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#five-essential-thelonious-monk-albums-at-a-glance">Cinco álbumes esenciales de Thelonious Monk de un vistazo</a></li><li><a href="#1-genius-of-modern-music-volume-one">1. Genius of Modern Music, Volume One</a></li><li><a href="#2-brilliant-corners">2. Brilliant Corners</a></li><li><a href="#3-monk-s-dream">3. Monk’s Dream</a></li><li><a href="#4-monk-s-music">4. Monk’s Music</a></li><li><a href="#5-solo-monk">5. Solo Monk</a></li><li><a href="#four-elements-of-thelonious-monk-s-piano-style">Cuatro elementos del estilo de piano de Thelonious Monk</a></li><li><a href="#where-to-start">¿Por dónde empezar?</a></li></ol></nav>
 
-<h2 id="five-essential-thelonious-monk-albums-at-a-glance">Cinq albums essentiels de Thelonious Monk en un coup d’œil</h2>
+<h2 id="five-essential-thelonious-monk-albums-at-a-glance">Cinco álbumes esenciales de Thelonious Monk de un vistazo</h2>
 
 <table>
   <tbody>
-    <tr><th>Album</th><th>Dates des sources</th><th>Première parution en LP 30 cm</th><th>Format</th></tr>
-    <tr><td><cite>Genius of Modern Music, Volume One</cite></td><td>1947–1948</td><td>1956, Blue Note</td><td>Compilation de bandes studio</td></tr>
-    <tr><td><cite>Brilliant Corners</cite></td><td>Octobre–décembre 1956</td><td>1957, Riverside</td><td>Album studio en ensemble</td></tr>
-    <tr><td><cite>Monk’s Dream</cite></td><td>Octobre–novembre 1962</td><td>1963, Columbia</td><td>Album studio en quartet</td></tr>
-    <tr><td><cite>Monk’s Music</cite></td><td>25–26 juin 1957</td><td>1957, Riverside</td><td>Album studio en septette</td></tr>
-    <tr><td><cite>Solo Monk</cite></td><td>1964–1965</td><td>1965, Columbia</td><td>Album studio en piano solo</td></tr>
+    <tr><th>Álbum</th><th>Fechas de las fuentes</th><th>Primer lanzamiento en LP de 12 pulgadas</th><th>Formato</th></tr>
+    <tr><td><cite>Genius of Modern Music, Volume One</cite></td><td>1947–1948</td><td>1956, Blue Note</td><td>Compilación de cintas de estudio</td></tr>
+    <tr><td><cite>Brilliant Corners</cite></td><td>Octubre–diciembre de 1956</td><td>1957, Riverside</td><td>Álbum de estudio en ensamble</td></tr>
+    <tr><td><cite>Monk’s Dream</cite></td><td>Octubre–noviembre de 1962</td><td>1963, Columbia</td><td>Álbum de estudio en cuarteto</td></tr>
+    <tr><td><cite>Monk’s Music</cite></td><td>25–26 de junio de 1957</td><td>1957, Riverside</td><td>Álbum de estudio en septeto</td></tr>
+    <tr><td><cite>Solo Monk</cite></td><td>1964–1965</td><td>1965, Columbia</td><td>Álbum de estudio a piano solo</td></tr>
   </tbody>
 </table>
 
-<p>Les dates imprimées à côté des albums de Monk renvoient souvent à l’enregistrement, à la sortie ou à une réédition, des notions qui ne sont pas interchangeables. <cite>Brilliant Corners</cite> a été enregistré en 1956 mais publié en 1957. <cite>Monk’s Dream</cite> a été enregistré en 1962 mais publié en 1963. <cite>Solo Monk</cite> réunit des séances étalées sur deux années civiles.</p>
+<p>Las fechas impresas junto a los discos de Monk suelen referirse a la grabación, al lanzamiento o a una reedición, conceptos que no son intercambiables. <cite>Brilliant Corners</cite> se grabó en 1956 pero se publicó en 1957. <cite>Monk’s Dream</cite> se grabó en 1962 pero salió en 1963. <cite>Solo Monk</cite> reúne sesiones repartidas entre dos años naturales.</p>
 
 <h2 id="1-genius-of-modern-music-volume-one">1. Genius of Modern Music, Volume One</h2>
 
-<p>Le célèbre LP 30 cm de Blue Note <cite>Genius of Modern Music, Volume One</cite>, référence BLP 1510, parut en 1956. Il rassemble des bandes enregistrées en 1947 et 1948 dans plusieurs configurations — trio, quartet, quintette et sextette. Ces plages n’avaient pas été conçues comme une séance d’album continue : Blue Note les publia d’abord à l’ère du 78 tours avant de les réorganiser pour le microsillon longue durée.</p>
+<p>El célebre LP de 12 pulgadas de Blue Note <cite>Genius of Modern Music, Volume One</cite>, referencia BLP 1510, salió en 1956. Reúne cintas grabadas en 1947 y 1948 en varias formaciones: trío, cuarteto, quinteto y sexteto. Aquellos cortes no nacieron como una sesión continua de álbum: Blue Note los editó primero en la era de los 78 rpm antes de reorganizarlos para el formato larga duración.</p>
 
-<p>Le recueil comprend « ’Round Midnight », « Ruby, My Dear », « Thelonious », « Epistrophy », « Well, You Needn’t » et « Misterioso ». Art Blakey figure sur les séances de 1947 ; Milt Jackson et Shadow Wilson font partie des musiciens entendus sur le matériel de 1948. Ces changements d’effectif font de l’album un panorama des débuts de Monk plutôt que le document d’un groupe stable.</p>
+<p>El volumen incluye «’Round Midnight», «Ruby, My Dear», «Thelonious», «Epistrophy», «Well, You Needn’t» y «Misterioso». Art Blakey toca en las sesiones de 1947; Milt Jackson y Shadow Wilson figuran entre los músicos de 1948. Esos cambios de plantilla convierten el disco en una panorámica de los inicios de Monk más que en el retrato de un grupo estable.</p>
 
-<h3>Ce qu’il faut écouter</h3>
+<h3>Qué escuchar</h3>
 
-<p>Sur « Thelonious », remarquez comment une note répétée devient à la fois mélodie et signal rythmique. Dans « Misterioso », les sixtes ascendantes dessinent une silhouette reconnaissable avant même le début de l’improvisation. Les motifs de Monk sont marquants parce que le rythme, l’intervalle et l’articulation les identifient immédiatement.</p>
+<p>En «Thelonious», observa cómo una nota repetida se convierte a la vez en melodía y señal rítmica. En «Misterioso», las sextas ascendentes trazan una silueta reconocible incluso antes de que empiece la improvisación. Los motivos de Monk permanecen en la memoria porque el ritmo, el intervalo y la articulación los identifican al instante.</p>
 
-<h3>Idée de travail</h3>
+<h3>Idea de práctica</h3>
 
-<p>Écrivez un motif de deux notes bâti autour d’un intervalle marquant. Répétez-le quatre fois en ne changeant que le temps de départ. Ensuite, gardez le rythme mais renversez l’intervalle. L’objectif est de rendre la variation audible sans perdre l’identité du motif.</p>
+<p>Escribe un motivo de dos notas en torno a un intervalo llamativo. Repítelo cuatro veces cambiando solo el tiempo de inicio. Luego conserva el ritmo pero invierte el intervalo. El objetivo es que la variación se escuche sin perder la identidad del motivo.</p>
 
 <h2 id="2-brilliant-corners">2. Brilliant Corners</h2>
 
-<p><cite>Brilliant Corners</cite> a été enregistré aux Reeves Sound Studios en trois séances d’octobre et décembre 1956, puis publié par Riverside en avril 1957. Les musiciens varient selon les titres. Sonny Rollins, Ernie Henry, Oscar Pettiford et Max Roach forment le quintette principal ; Clark Terry et Paul Chambers interviennent sur la dernière séance, et Monk joue du célesta en plus du piano sur « Pannonica ».</p>
+<p><cite>Brilliant Corners</cite> se grabó en los Reeves Sound Studios en tres sesiones de octubre y diciembre de 1956, y Riverside lo editó en abril de 1957. Los músicos varían según los cortes. Sonny Rollins, Ernie Henry, Oscar Pettiford y Max Roach forman el quinteto principal; Clark Terry y Paul Chambers participan en la última sesión, y Monk toca celesta además de piano en «Pannonica».</p>
 
-<p>La composition-titre est célèbre pour sa structure exigeante, mais la complexité seule n’est pas la leçon. Son thème emploie des intervalles anguleux et des accents brusques qui restent présents dans le phrasé de l’ensemble. « Pannonica » crée un autre type de tension grâce au timbre et aux cellules mélodiques répétées, tandis que « I Surrender, Dear » en solo expose le sens du temps de Monk sans accompagnement.</p>
+<p>La composición titular es famosa por su estructura exigente, pero la complejidad por sí sola no es la lección. Su tema emplea intervalos angulosos y acentos bruscos que permanecen vivos en el fraseo del grupo. «Pannonica» crea otro tipo de tensión gracias al timbre y a células melódicas repetidas, mientras que «I Surrender, Dear» a solo expone el sentido del tiempo de Monk sin acompañamiento.</p>
 
-<h3>Ce qu’il faut écouter</h3>
+<h3>Qué escuchar</h3>
 
-<p>Comptez la longueur des phrases de « Brilliant Corners » au lieu d’attendre une forme standard de 32 mesures. Repérez chaque schéma d’accents récurrent. La forme devient plus facile à suivre lorsqu’on traite le rythme du thème comme un repère structurel plutôt que comme une décoration posée sur des accords.</p>
+<p>Cuenta la longitud de las frases de «Brilliant Corners» en lugar de esperar una forma estándar de 32 compases. Localiza cada patrón recurrente de acentos. La forma resulta más fácil de seguir cuando tratas el ritmo del tema como referencia estructural y no como un adorno sobre los acordes.</p>
 
 <h2 id="3-monk-s-dream">3. Monk’s Dream</h2>
 
-<p>Le Thelonious Monk Quartet a enregistré <cite>Monk’s Dream</cite> à New York entre le 31 octobre et le 6 novembre 1962. Columbia le publia en 1963. Le quartet réunit Monk au piano, Charlie Rouse au saxophone ténor, John Ore à la contrebasse et Frankie Dunlop à la batterie.</p>
+<p>El Thelonious Monk Quartet grabó <cite>Monk’s Dream</cite> en Nueva York entre el 31 de octubre y el 6 de noviembre de 1962. Columbia lo publicó en 1963. El cuarteto reúne a Monk al piano, Charlie Rouse al saxofón tenor, John Ore al contrabajo y Frankie Dunlop a la batería.</p>
 
-<p>Ce fut le premier album Columbia de Monk, sans qu’il abandonne pour autant son répertoire antérieur. « Monk’s Dream », « Bye-Ya » et « Bolivar Blues » revisitent des compositions de Monk ; des standards comme « Body and Soul », « Just a Gigolo » et « Sweet and Lovely » montrent à quel point il pouvait remodeler un matériau familier.</p>
+<p>Fue el primer álbum de Monk en Columbia, sin que por ello abandonara su repertorio anterior. «Monk’s Dream», «Bye-Ya» y «Bolivar Blues» revisitan composiciones propias; estándares como «Body and Soul», «Just a Gigolo» y «Sweet and Lovely» muestran hasta qué punto sabía remodelar un material familiar.</p>
 
-<p>Le long compagnonnage de Rouse avec Monk est central. Il ne gomme pas les angles singuliers des thèmes : il articule leurs intervalles et laisse de l’espace aux accords incisifs de Monk, tandis que Dunlop maintient un swing assez souple pour que les accents décentrés ressortent clairement.</p>
+<p>La larga sociedad de Rouse con Monk es decisiva. No lima los ángulos singulares de los temas: articula sus intervalos y deja espacio a los acordes incisivos de Monk, mientras Dunlop sostiene un swing lo bastante elástico como para que los acentos descentrados resalten con nitidez.</p>
 
-<h3>Idée de travail</h3>
+<h3>Idea de práctica</h3>
 
-<p>Jouez la mélodie d’un standard avec son rythme d’origine. Au deuxième chorus, retardez deux attaques mélodiques d’une croche tout en gardant un accompagnement stable. Au troisième, conservez ces retards et ajoutez une dissonance volontairement accentuée. Le placement doit donner à la note un caractère délibéré.</p>
+<p>Toca la melodía de un estándar con su ritmo original. En el segundo chorus, retrasa dos ataques melódicos una corchea manteniendo estable el acompañamiento. En el tercero, conserva esos retrasos y añade una disonancia acentuada adrede. La colocación debe hacer que la nota suene completamente deliberada.</p>
 
 <h2 id="4-monk-s-music">4. Monk’s Music</h2>
 
-<p>Riverside a enregistré <cite>Monk’s Music</cite> aux Reeves Sound Studios les 25 et 26 juin 1957 et l’a publié la même année. Le grand ensemble réunit Ray Copeland, Gigi Gryce, Coleman Hawkins, John Coltrane, Monk, Wilbur Ware et Art Blakey. Le choral de cuivres sans accompagnement « Abide with Me » adopte une instrumentation différente des autres titres.</p>
+<p>Riverside grabó <cite>Monk’s Music</cite> en los Reeves Sound Studios el 25 y 26 de junio de 1957 y lo publicó ese mismo año. El ensamble reúne a Ray Copeland, Gigi Gryce, Coleman Hawkins, John Coltrane, Monk, Wilbur Ware y Art Blakey. El coral de metales sin acompañamiento «Abide with Me» utiliza una instrumentación distinta del resto de los cortes.</p>
 
-<p>La présence de Hawkins et de Coltrane confère à l’album une ampleur historique, mais ce sont les compositions de Monk qui dictent le son. « Well, You Needn’t », « Ruby, My Dear », « Off Minor », « Epistrophy » et « Crepuscule with Nellie » obligent les soufflants à traiter les intervalles inhabituels et les silences comme partie intégrante de l’identité du morceau.</p>
+<p>La presencia de Hawkins y Coltrane da al disco una dimensión histórica, pero son las composiciones de Monk las que dictan el sonido. «Well, You Needn’t», «Ruby, My Dear», «Off Minor», «Epistrophy» y «Crepuscule with Nellie» exigen que los vientos traten los intervalos inusuales y los silencios como parte esencial de la identidad de cada pieza.</p>
 
-<h3>Ce qu’il faut écouter</h3>
+<h3>Qué escuchar</h3>
 
-<p>Écoutez « Well, You Needn’t » une première fois pour les voicings des cuivres et une seconde pour l’accompagnement de Monk derrière les solistes. Il peut laisser une large ouverture, poser un cluster compact ou rappeler un fragment du thème. Le comping devient un commentaire de la composition plutôt qu’un flux continu de symboles d’accords.</p>
+<p>Escucha «Well, You Needn’t» una primera vez atendiendo a los voicings de los vientos y una segunda centrándote en el acompañamiento de Monk detrás de los solistas. Puede dejar un gran hueco, soltar un clúster compacto o recordar un fragmento del tema. El comping se convierte en un comentario sobre la composición más que en un flujo constante de cifrados.</p>
 
 <h2 id="5-solo-monk">5. Solo Monk</h2>
 
-<p><cite>Solo Monk</cite> est un album studio Columbia publié en 1965. Monk enregistra ses pièces solo à Los Angeles les 31 octobre et 2 novembre 1964, puis à New York les 23 février et 2 mars 1965. Il ne s’agit ni d’un récital en concert ni d’une séance réalisée en une seule journée.</p>
+<p><cite>Solo Monk</cite> es un álbum de estudio de Columbia publicado en 1965. Monk grabó sus piezas a solo en Los Ángeles el 31 de octubre y el 2 de noviembre de 1964, y en Nueva York el 23 de febrero y el 2 de marzo de 1965. No es un recital en directo ni una sesión hecha en una sola jornada.</p>
 
-<p>Le programme mêle des originaux de Monk tels que « North of the Sunset », « Monk’s Point », « Ask Me Now » et « Ruby, My Dear » à des standards dont « Dinah », « I Surrender, Dear » et « Everything Happens to Me ». Sans basse ni batterie, ses références au stride, la séparation marquée des registres et son usage du silence deviennent particulièrement lisibles.</p>
+<p>El programa combina originales de Monk como «North of the Sunset», «Monk’s Point», «Ask Me Now» y «Ruby, My Dear» con estándares como «Dinah», «I Surrender, Dear» y «Everything Happens to Me». Sin bajo ni batería, sus referencias al stride, la marcada separación de registros y su uso del silencio resultan especialmente claros.</p>
 
-<h3>Ce qu’il faut écouter</h3>
+<h3>Qué escuchar</h3>
 
-<p>Suivez l’écart entre les notes de basse et les accords de la main droite. Monk peut suggérer une ancienne texture stride, puis l’interrompre par un silence ou un accent asymétrique. Le temps continue de vivre pendant le silence parce que l’attaque précédente a posé une pulsation solide.</p>
+<p>Sigue la distancia entre las notas graves y los acordes de la mano derecha. Monk puede sugerir una textura stride clásica y luego interrumpirla con un silencio o un acento asimétrico. El tiempo sigue vivo durante el silencio porque el ataque anterior fijó un pulso sólido.</p>
 
-<h2 id="four-elements-of-thelonious-monk-s-piano-style">Quatre éléments du style de piano de Thelonious Monk</h2>
+<h2 id="four-elements-of-thelonious-monk-s-piano-style">Cuatro elementos del estilo de piano de Thelonious Monk</h2>
 
-<h3>1. L’espace porté par une pulsation interne</h3>
+<h3>1. Espacio sostenido por un pulso interno</h3>
 
-<p>Réglez un métronome sur les temps 2 et 4, improvisez pendant quatre mesures, puis taisez-vous pendant deux temps. Reprenez sans anacrouse. Un silence convaincant suppose d’entendre la pulsation alors même qu’aucune note ne résonne.</p>
+<p>Pon el metrónomo en los tiempos 2 y 4, improvisa durante cuatro compases y guarda silencio durante dos tiempos. Retoma sin anacrusa. Un silencio convincente exige escuchar el pulso incluso cuando no suena ninguna nota.</p>
 
-<h3>2. La dissonance maîtrisée</h3>
+<h3>2. Disonancia controlada</h3>
 
-<p>Ajoutez une note située à un demi-ton d’une note de l’accord, mais placez-la dans une position rythmique claire et résolvez-la ou répétez-la de manière cohérente. Des clusters aléatoires semblent accidentels ; un intervalle répété avec un placement volontaire devient partie intégrante de la composition.</p>
+<p>Añade una nota a un semitono de una nota del acorde, pero colócala en una posición rítmica clara y resuélvela o repítela con coherencia. Los clústeres al azar suenan accidentales; un intervalo repetido con colocación intencionada pasa a formar parte de la composición.</p>
 
-<h3>3. Le motif avant le vocabulaire</h3>
+<h3>3. Motivo antes que vocabulario</h3>
 
-<p>Limitez un chorus à une cellule rythmique et à deux contours d’intervalle. Faites-les évoluer tout au long de la forme avant d’introduire une nouvelle idée. Les compositions de Monk montrent combien la lisibilité peut soutenir des variations surprenantes.</p>
+<p>Limita un chorus a una célula rítmica y dos contornos interválicos. Hazlos evolucionar a lo largo de la forma antes de introducir una idea nueva. Las composiciones de Monk demuestran cuánta variación sorprendente puede sostener la claridad.</p>
 
-<h3>4. Le placement qui remodèle un standard</h3>
+<h3>4. Colocación que transforma un estándar</h3>
 
-<p>Jouez sobrement une mélodie bien connue, puis avancez ou retardez certaines attaques par rapport à l’accompagnement tout en préservant son contour. Enregistrez les deux versions. Le rythme modifié doit révéler le morceau sous un angle neuf sans le rendre méconnaissable.</p>
+<p>Toca con sobriedad una melodía conocida y después adelanta o retrasa ciertos ataques respecto al acompañamiento conservando su contorno. Graba ambas versiones. El ritmo modificado debe revelar la canción desde un ángulo nuevo sin volverla irreconocible.</p>
 
-<p>Jazzify peut transformer ces principes en courts exercices d’accords, d’improvisation et de rythme. Travaillez l’espace, une dissonance choisie et un motif séparément avant de les combiner. Le langage de Monk devient bien plus utile lorsqu’on comprend les décisions qui le fondent plutôt qu’en imitant ses tics de surface.</p>
+<p>Jazzify puede convertir estos principios en ejercicios breves de acordes, improvisación y ritmo. Practica por separado el espacio, una disonancia elegida y un motivo antes de combinarlos. El lenguaje de Monk resulta mucho más útil cuando comprendes las decisiones que lo sustentan en lugar de imitar sus gestos superficiales.</p>
 
-<h2 id="where-to-start">Par où commencer</h2>
+<h2 id="where-to-start">¿Por dónde empezar?</h2>
 
-<p>Commencez par <cite>Monk’s Dream</cite> pour le son le plus accessible d’un quartet rôdé. Choisissez <cite>Brilliant Corners</cite> pour le défi compositionnel, <cite>Monk’s Music</cite> pour la couleur d’ensemble arrangée ou <cite>Solo Monk</cite> pour le détail du piano sans accompagnement. <cite>Genius of Modern Music, Volume One</cite> reste le document fondateur indispensable, à condition de le considérer comme une compilation ultérieure en LP de bandes de l’ère du 78 tours.</p>
+<p>Empieza por <cite>Monk’s Dream</cite> para el sonido más accesible de un cuarteto rodado. Elige <cite>Brilliant Corners</cite> por el desafío compositivo, <cite>Monk’s Music</cite> por el color de ensamble arreglado o <cite>Solo Monk</cite> por el detalle del piano sin acompañamiento. <cite>Genius of Modern Music, Volume One</cite> sigue siendo el documento fundacional imprescindible, siempre que lo entiendas como una compilación posterior en LP de cintas de la era de los 78 rpm.</p>
 
-<p>Ces cinq albums essentiels de Thelonious Monk couvrent les premières compositions chez Blue Note, les séances ambitieuses chez Riverside, la maturité du quartet Columbia et le piano solo. Un guide distinct consacré aux concerts de Monk apporterait un autre éclairage ; ce parcours en cinq albums est entièrement enregistré en studio.</p>
+<p>Estos cinco álbumes esenciales de Thelonious Monk abarcan las primeras composiciones en Blue Note, las ambiciosas sesiones de Riverside, la madurez del cuarteto en Columbia y el piano solo. Una guía aparte dedicada a los conciertos de Monk ofrecería otra perspectiva; este recorrido de cinco discos está grabado íntegramente en estudio.</p>
 
 <p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=best-thelonious-monk-albums_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="best-thelonious-monk-albums" data-article-category="artists-listening" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

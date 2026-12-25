@@ -1,96 +1,96 @@
 ---
-title: "S’entraîner sur un clavier MIDI : une routine jazz de 20 minutes"
+title: "Práctica con teclado MIDI: una rutina de 20 minutos para piano de jazz"
 slug: "midi-keyboard-practice"
 translationKey: "midi-keyboard-practice"
-description: "Une routine de 20 minutes sur clavier MIDI pour le piano jazz : échauffement, shell voicings, cycles ii–V–I, comping et exercices sur application à répéter chaque jour."
-primaryKeyword: "s’entraîner sur clavier MIDI"
-secondaryKeywords: ["routine quotidienne piano jazz","programme d’entraînement MIDI","20 minutes de piano par jour","exercices comping jazz"]
+description: "Una rutina diaria de 20 minutos con teclado MIDI para piano de jazz: calentamiento, shell voicings, ciclos ii–V–I, comping y ejercicios en app fáciles de repetir."
+primaryKeyword: "práctica con teclado MIDI"
+secondaryKeywords: ["rutina diaria piano jazz","plan de práctica MIDI","práctica de piano 20 minutos","ejercicios de comping jazz"]
 originalUrl: "https://es.jazzify.jp/blog/midi-keyboard-practice/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "gear-setup"
-categoryLabel: "Matériel & config"
-tags: ["s’entraîner sur clavier MIDI","routine quotidienne piano jazz","programme d’entraînement MIDI","20 minutes de piano par jour","exercices comping jazz"]
+categoryLabel: "Equipo y configuración"
+tags: ["práctica con teclado MIDI","rutina diaria piano jazz","plan de práctica MIDI","práctica de piano 20 minutos","ejercicios de comping jazz"]
 relatedSlugs: ["connect-midi-keyboard-ipad","connect-midi-keyboard-iphone","connect-midi-keyboard-mac"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p><strong>S’entraîner régulièrement sur un clavier MIDI</strong> porte bien plus ses fruits que de rares sessions marathons. Les compétences jazz — mémoire musculaire des voicings, subdivision swing, lecture fluide des symboles d’accords — se cumulent dans de courts blocs quotidiens. Vingt minutes suffisent pour travailler la technique, l’harmonie, le rythme et le répertoire, à condition que chaque segment ait un objectif précis et un tempo mesurable.</p>
+<p>La <strong>práctica con teclado MIDI</strong> constante supera con creces a las sesiones maratonianas esporádicas. Las habilidades del jazz —memoria muscular de voicings, subdivisión del swing y fluidez con el cifrado de acordes— se acumulan en bloques diarios breves. Veinte minutos bastan para trabajar técnica, armonía, ritmo y repertorio si cada segmento tiene un objetivo definido y un tempo medible.</p>
 
-<p>Cette routine suppose un contrôleur 61 touches connecté en USB à un navigateur ou une application compatible Web MIDI. Adaptez les tonalités et les tempos à votre niveau, mais conservez l’ordre des segments : échauffement avant l’harmonie, harmonie avant le rythme, rythme avant l’application créative.</p>
+<p>Esta rutina parte de un controlador de 61 teclas conectado por USB a un navegador o app compatible con Web MIDI. Ajusta las tonalidades y los tempos a tu nivel, pero respeta el orden de los segmentos: calentamiento antes que armonía, armonía antes que ritmo y ritmo antes que aplicación creativa.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=midi-keyboard-practice_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="midi-keyboard-practice" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#why-20-minutes-works-for-jazz-midi-practice">Pourquoi 20 minutes suffisent pour travailler le jazz en MIDI</a></li><li><a href="#before-you-start-one-minute-setup">Avant de commencer : mise en place en une minute</a></li><li><a href="#segment-1-3-minutes-finger-and-velocity-warm-up">Segment 1 (3 minutes) : échauffement des doigts et de la vélocité</a></li><li><a href="#segment-2-5-minutes-shell-voicing-cycle">Segment 2 (5 minutes) : cycle de shell voicings</a></li><li><a href="#segment-3-4-minutes-guide-tone-line">Segment 3 (4 minutes) : ligne de notes guides</a></li><li><a href="#segment-4-5-minutes-comping-on-a-blues">Segment 4 (5 minutes) : comping sur un blues</a></li><li><a href="#segment-5-3-minutes-app-or-repertoire-slice">Segment 5 (3 minutes) : application ou extrait de répertoire</a></li><li><a href="#weekly-rotation-change-one-variable">Rotation hebdomadaire : changer une seule variable</a></li><li><a href="#tracking-progress-with-midi-data">Suivre vos progrès avec les données MIDI</a></li><li><a href="#scaling-up-when-20-minutes-feels-easy">Passer au niveau supérieur quand 20 minutes deviennent faciles</a></li><li><a href="#alternate-20-minute-block-rootless-focus-day">Variante de 20 minutes : journée dédiée aux voicings rootless</a></li><li><a href="#faq-midi-practice-without-a-teacher">FAQ : travailler en MIDI sans professeur</a></li><li><a href="#month-long-tempo-ladder-example">Exemple de progression de tempo sur un mois</a></li><li><a href="#common-routine-breakdowns">Erreurs fréquentes qui font dérailler la routine</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=midi-keyboard-practice_top" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="top" data-article-slug="midi-keyboard-practice" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Plan Coaching: prueba gratuita de 7 días, luego 13 $/mes durante 2 meses" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#why-20-minutes-works-for-jazz-midi-practice">Por qué funcionan 20 minutos en la práctica MIDI de jazz</a></li><li><a href="#before-you-start-one-minute-setup">Antes de empezar: configuración de un minuto</a></li><li><a href="#segment-1-3-minutes-finger-and-velocity-warm-up">Segmento 1 (3 minutos): calentamiento de dedos y velocidad</a></li><li><a href="#segment-2-5-minutes-shell-voicing-cycle">Segmento 2 (5 minutos): ciclo de shell voicings</a></li><li><a href="#segment-3-4-minutes-guide-tone-line">Segmento 3 (4 minutos): línea de notas guía</a></li><li><a href="#segment-4-5-minutes-comping-on-a-blues">Segmento 4 (5 minutos): comping sobre un blues</a></li><li><a href="#segment-5-3-minutes-app-or-repertoire-slice">Segmento 5 (3 minutos): bloque de app o repertorio</a></li><li><a href="#weekly-rotation-change-one-variable">Rotación semanal: cambia una sola variable</a></li><li><a href="#tracking-progress-with-midi-data">Cómo seguir tu progreso con datos MIDI</a></li><li><a href="#scaling-up-when-20-minutes-feels-easy">Cómo ampliar la rutina cuando 20 minutos te resulten fáciles</a></li><li><a href="#alternate-20-minute-block-rootless-focus-day">Bloque alternativo de 20 minutos: día enfocado en rootless</a></li><li><a href="#faq-midi-practice-without-a-teacher">Preguntas frecuentes: práctica MIDI sin profesor</a></li><li><a href="#month-long-tempo-ladder-example">Ejemplo de escalera de tempos durante un mes</a></li><li><a href="#common-routine-breakdowns">Fallos habituales en la rutina</a></li><li><a href="#summary">Resumen</a></li></ol></nav>
 
-<h2 id="why-20-minutes-works-for-jazz-midi-practice">Pourquoi 20 minutes suffisent pour travailler le jazz en MIDI</h2>
+<h2 id="why-20-minutes-works-for-jazz-midi-practice">Por qué funcionan 20 minutos en la práctica MIDI de jazz</h2>
 
-<p>Les recherches sur l’apprentissage moteur privilégient systématiquement la pratique espacée plutôt que le bourrage intensif. Avec le MIDI en particulier, des séances courtes réduisent aussi la friction de mise en place : câble branché, navigateur ouvert, métronome lancé — tout est prêt en moins d’une minute une fois l’habitude prise.</p>
+<p>La investigación sobre adquisición de habilidades favorece de manera constante la práctica distribuida frente al estudio intensivo de última hora. En el caso concreto del MIDI, las sesiones cortas también reducen la fricción al empezar: cable conectado, navegador abierto y metrónomo en marcha en menos de un minuto una vez creado el hábito.</p>
 
-<p>Vingt minutes évitent aussi la fatigue qui dégrade la conduite des voix. Dès que votre main gauche commence à plaquer des shell voicings de G7 avec une quinte brouillonne, vous avez dépassé la fenêtre productive. Arrêtez-vous, notez le tempo et reprenez demain.</p>
+<p>Veinte minutos evitan la fatiga que provoca una conducción de voces descuidada. Cuando tu mano izquierda empieza a tocar shells de G7 con una quinta emborronada, ya has pasado la ventana productiva. Para, anota el tempo y vuelve mañana.</p>
 
-<h2 id="before-you-start-one-minute-setup">Avant de commencer : mise en place en une minute</h2>
-
-<ul>
-  <li>Câble USB branché ; Bluetooth désactivé, sauf si vous acceptez une latence supplémentaire.</li>
-  <li>Casque sur les oreilles ; métronome réglé sur les temps 2 et 4.</li>
-  <li>Onglet du navigateur ouvert ; autorisation MIDI accordée.</li>
-  <li>Pédale de sustain testée (le CC 64 bascule de 0 → 127).</li>
-  <li>Tonalité du jour notée sur un post-it : par exemple « ii–V–I en B♭ majeur ».</li>
-</ul>
-
-<p>Si les notes ne sont pas détectées, consultez notre guide <a href="https://es.jazzify.jp/blog/midi-keyboard-not-detected-browser/">clavier MIDI non détecté dans le navigateur</a> avant de remettre votre jeu en question.</p>
-
-<h2 id="segment-1-3-minutes-finger-and-velocity-warm-up">Segment 1 (3 minutes) : échauffement des doigts et de la vélocité</h2>
-
-<p>Jouez la gamme de C majeur en montant et en descendant, mains séparées, à la noire = 72 BPM. Recherchez une vélocité régulière entre les doigts 2, 3 et 4 — surveillez l’indicateur de vélocité MIDI si votre application en affiche un. Visez une vélocité de 70 sur chaque note, sans pic au-dessus de 85.</p>
-
-<p>Enchaînez ensuite des paires chromatiques : C–C♯, D–D♯, E–F, avec les doigts 1–2 puis 2–3. Les voicings jazz se déplacent constamment par demi-tons ; cet exercice réveille la mobilité latérale.</p>
-
-<p>Terminez par une octave en noires staccato en G majeur (G–A–B–C–D–E–F♯–G). Relevez vite les doigts, sans pédale.</p>
-
-<h2 id="segment-2-5-minutes-shell-voicing-cycle">Segment 2 (5 minutes) : cycle de shell voicings</h2>
-
-<p>Tonalité du jour : B♭ majeur. Jouez une mesure par accord :</p>
+<h2 id="before-you-start-one-minute-setup">Antes de empezar: configuración de un minuto</h2>
 
 <ul>
-  <li><strong>Shell voicing de Cm7 :</strong> C–E♭–B♭</li>
-  <li><strong>Shell voicing de F7 :</strong> F–A–E♭</li>
-  <li><strong>Shell voicing de B♭maj7 :</strong> B♭–D–A</li>
-  <li><strong>Shell voicing de B♭maj7 :</strong> tenez l’accord ou faites descendre la voix intérieure D → C</li>
+  <li>Cable USB conectado; Bluetooth desactivado salvo que aceptes la latencia extra.</li>
+  <li>Auriculares puestos; metrónomo marcando los tiempos 2 y 4.</li>
+  <li>Pestaña del navegador abierta y permiso MIDI concedido.</li>
+  <li>Pedal de sustain probado (CC 64 alterna entre 0 → 127).</li>
+  <li>Tonalidad del día anotada en un papel: por ejemplo, «ii–V–I en B♭ mayor».</li>
 </ul>
 
-<p>Commencez à ♩=80. Enchaînez quatre cycles complets sans vous arrêter. Si c’est propre, passez à ♩=88 lors de la séance suivante — pas aujourd’hui.</p>
+<p>Si las notas no se registran, revisa <a href="https://es.jazzify.jp/blog/midi-keyboard-not-detected-browser/">teclado MIDI no detectado en el navegador</a> antes de culpar a tu ejecución.</p>
 
-<p>Vérification de la conduite des voix : E♭ (la tierce de Cm7) devrait descendre vers D (la septième de F7) lorsque c’est possible. A (tierce de F7) se résout sur A (septième de B♭maj7) ou sur G pour une couleur plus libre. Relisez notre article sur les <a href="https://es.jazzify.jp/blog/jazz-piano-shell-voicings/">shell voicings au piano jazz</a> si les enchaînements vous semblent aléatoires.</p>
+<h2 id="segment-1-3-minutes-finger-and-velocity-warm-up">Segmento 1 (3 minutos): calentamiento de dedos y velocidad</h2>
 
-<h2 id="segment-3-4-minutes-guide-tone-line">Segment 3 (4 minutes) : ligne de notes guides</h2>
+<p>Toca la escala de C mayor subiendo y bajando con manos separadas, negra = 72 bpm. Céntrate en igualar la velocidad entre los dedos 2, 3 y 4 y observa el medidor de velocidad MIDI si tu app lo muestra. Busca una velocidad cercana a 70 en cada nota, sin picos por encima de 85.</p>
 
-<p>Sur la même progression en B♭, jouez uniquement la tierce et la septième de chaque accord à la main droite pendant que la main gauche se repose :</p>
+<p>Después toca pares cromáticos: C–C♯, D–D♯, E–F con los dedos 1–2 y 2–3. Los voicings de jazz se desplazan constantemente por semitonos, y este ejercicio despierta el movimiento lateral.</p>
+
+<p>Termina con una octava de negras en staccato en G mayor (G–A–B–C–D–E–F♯–G). Levanta rápido los dedos y no uses pedal.</p>
+
+<h2 id="segment-2-5-minutes-shell-voicing-cycle">Segmento 2 (5 minutos): ciclo de shell voicings</h2>
+
+<p>Tonalidad de hoy: B♭ mayor. Toca un compás por acorde:</p>
 
 <ul>
-  <li>Cm7 : E♭ et B♭</li>
-  <li>F7 : A et E♭</li>
-  <li>B♭maj7 : D et A</li>
+  <li><strong>Shell de Cm7:</strong> C–E♭–B♭</li>
+  <li><strong>Shell de F7:</strong> F–A–E♭</li>
+  <li><strong>Shell de B♭maj7:</strong> B♭–D–A</li>
+  <li><strong>Shell de B♭maj7:</strong> mantén el acorde o camina la voz interior D → C</li>
 </ul>
 
-<p>Jouez en noires, un accord par temps, en liant les voix le plus naturellement possible. Cela isole les notes visées par les improvisateurs. Notre article sur les <a href="https://es.jazzify.jp/blog/jazz-piano-guide-tones/">notes guides au piano jazz</a> explique pourquoi soufflants et pianistes convergent vers ces degrés.</p>
+<p>Empieza a q=80. Completa cuatro ciclos enteros sin detenerte. Si salen limpios, sube a q=88 en la próxima sesión, no hoy.</p>
 
-<h2 id="segment-4-5-minutes-comping-on-a-blues">Segment 4 (5 minutes) : comping sur un blues</h2>
+<p>Control de conducción de voces: E♭ (la 3.ª de Cm7) debe bajar a D (la 7.ª de F7) cuando sea posible. A (3.ª de F7) resuelve en A (7.ª de B♭maj7) o en G si buscas otra disposición. Repasa <a href="https://es.jazzify.jp/blog/jazz-piano-shell-voicings/">shell voicings en el piano de jazz</a> si los movimientos te parecen aleatorios.</p>
 
-<p>Passez à un blues en F pour varier. Main gauche uniquement, en shell voicings :</p>
+<h2 id="segment-3-4-minutes-guide-tone-line">Segmento 3 (4 minutos): línea de notas guía</h2>
+
+<p>En la misma progresión en B♭, toca solo la 3.ª y la 7.ª de cada acorde con la mano derecha mientras descansa la izquierda:</p>
+
+<ul>
+  <li>Cm7: E♭ y B♭</li>
+  <li>F7: A y E♭</li>
+  <li>B♭maj7: D y A</li>
+</ul>
+
+<p>Toca negras, un acorde por pulso, enlazándolos con suavidad. Así aíslas las notas hacia las que apuntan los improvisadores. Nuestro artículo sobre <a href="https://es.jazzify.jp/blog/jazz-piano-guide-tones/">notas guía en el piano de jazz</a> explica por qué los vientos y los pianistas convergen en estas alturas.</p>
+
+<h2 id="segment-4-5-minutes-comping-on-a-blues">Segmento 4 (5 minutos): comping sobre un blues</h2>
+
+<p>Cambia a un blues en F para variar. Solo mano izquierda, con shell voicings:</p>
 
 <table>
   <thead>
-    <tr><th>Mesure</th><th>Accord</th><th>Notes du shell voicing</th></tr>
+    <tr><th>Compás</th><th>Acorde</th><th>Notas del shell</th></tr>
   </thead>
   <tbody>
     <tr><td>1</td><td>F7</td><td>F–A–E♭</td></tr>
     <tr><td>2</td><td>B♭7</td><td>B♭–D–A♭</td></tr>
     <tr><td>3</td><td>F7</td><td>F–A–E♭</td></tr>
-    <tr><td>4</td><td>F7</td><td>idem</td></tr>
+    <tr><td>4</td><td>F7</td><td>igual</td></tr>
     <tr><td>5</td><td>B♭7</td><td>B♭–D–A♭</td></tr>
-    <tr><td>6</td><td>B♭7</td><td>idem</td></tr>
+    <tr><td>6</td><td>B♭7</td><td>igual</td></tr>
     <tr><td>7</td><td>F7</td><td>F–A–E♭</td></tr>
     <tr><td>8</td><td>D7</td><td>D–F♯–C</td></tr>
     <tr><td>9</td><td>G7</td><td>G–B–F</td></tr>
@@ -100,114 +100,114 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
   </tbody>
 </table>
 
-<p>Rythme : motif Charleston — noire sur le temps 1, noire pointée sur le « et » du 2, noire sur le temps 3, soupir sur le 4. Métronome à ♩=96. Bouclez deux fois (24 mesures au total).</p>
+<p>Ritmo: patrón Charleston —negra en el tiempo 1, negra con puntillo en el contratiempo del 2, negra en el 3 y silencio en el 4—. Metrónomo a q=96. Repítelo dos veces en bucle (24 compases en total).</p>
 
-<h2 id="segment-5-3-minutes-app-or-repertoire-slice">Segment 5 (3 minutes) : application ou extrait de répertoire</h2>
+<h2 id="segment-5-3-minutes-app-or-repertoire-slice">Segmento 5 (3 minutos): bloque de app o repertorio</h2>
 
-<p>Option A — Ouvrez un module guidé dans votre application d’entraînement et réussissez un exercice sans erreur. Option B — Jouez les huit premières mesures d’un thème de standard que vous mémorisez, mains ensemble et sans pédale.</p>
+<p>Opción A — Abre un módulo guiado en tu app de práctica y completa un ejercicio con precisión total. Opción B — Toca los primeros ocho compases de la melodía de un standard que estés memorizando, con ambas manos y sin pedal.</p>
 
-<p>Ne commencez pas un nouveau morceau ici. Appliquez l’harmonie de la routine à un répertoire déjà en cours.</p>
+<p>No empieces un tema nuevo aquí. Aplica la armonía de la rutina al material que ya tienes en marcha.</p>
 
-<h2 id="weekly-rotation-change-one-variable">Rotation hebdomadaire : changer une seule variable</h2>
+<h2 id="weekly-rotation-change-one-variable">Rotación semanal: cambia una sola variable</h2>
 
-<p>Répétez le même bloc de 20 minutes chaque jour, mais faites tourner l’objectif pour éviter les plateaux :</p>
+<p>Repite el mismo bloque de 20 minutos a diario, pero rota el enfoque para evitar estancamientos:</p>
 
 <table>
   <thead>
-    <tr><th>Jour</th><th>Tonalité des shells</th><th>Tempo blues</th><th>Objectif du segment 5</th></tr>
+    <tr><th>Día</th><th>Tonalidad de shells</th><th>Tempo del blues</th><th>Enfoque del segmento 5</th></tr>
   </thead>
   <tbody>
-    <tr><td>Lun</td><td>B♭</td><td>♩=96</td><td>Exercice de voicings sur appli</td></tr>
-    <tr><td>Mar</td><td>C</td><td>♩=96</td><td>Mélodie d’un standard</td></tr>
-    <tr><td>Mer</td><td>E♭</td><td>♩=104</td><td>Module rythme sur appli</td></tr>
-    <tr><td>Jeu</td><td>F</td><td>♩=96</td><td>Mélodie d’un standard</td></tr>
-    <tr><td>Ven</td><td>G</td><td>♩=104</td><td>Impro libre sur les notes guides</td></tr>
-    <tr><td>Sam</td><td>Version 30 min : ajouter les voicings rootless</td><td>—</td><td>—</td></tr>
-    <tr><td>Dim</td><td>Repos ou écoute passive uniquement</td><td>—</td><td>—</td></tr>
+    <tr><td>Lun</td><td>B♭</td><td>q=96</td><td>Ejercicio de voicings en app</td></tr>
+    <tr><td>Mar</td><td>C</td><td>q=96</td><td>Melodía de standard</td></tr>
+    <tr><td>Mié</td><td>E♭</td><td>q=104</td><td>Módulo rítmico en app</td></tr>
+    <tr><td>Jue</td><td>F</td><td>q=96</td><td>Melodía de standard</td></tr>
+    <tr><td>Vie</td><td>G</td><td>q=104</td><td>Improvisación libre sobre notas guía</td></tr>
+    <tr><td>Sáb</td><td>Sesión ampliada de 30 min: añadir rootless voicings</td><td>—</td><td>—</td></tr>
+    <tr><td>Dom</td><td>Descanso o solo escucha pasiva</td><td>—</td><td>—</td></tr>
   </tbody>
 </table>
 
-<h2 id="tracking-progress-with-midi-data">Suivre vos progrès avec les données MIDI</h2>
+<h2 id="tracking-progress-with-midi-data">Cómo seguir tu progreso con datos MIDI</h2>
 
-<p>Notez trois chiffres après chaque séance dans un tableur ou une application de notes :</p>
+<p>Registra tres cifras al final de cada sesión en una hoja de cálculo o app de notas:</p>
 
 <ol>
-  <li>Le tempo du cycle de shell voicings (BPM) auquel les erreurs apparaissent.</li>
-  <li>Le tempo de comping blues tenu proprement.</li>
-  <li>Le score ou pourcentage de réussite dans le module de l’application.</li>
+  <li>Tempo (bpm) del ciclo de shells donde aparecieron errores.</li>
+  <li>Tempo del comping de blues completado con limpieza.</li>
+  <li>Puntuación o porcentaje de aciertos del módulo en la app.</li>
 </ol>
 
-<p>Quand les cycles de shell voicings restent propres à ♩=104 pendant trois jours consécutifs dans une tonalité, passez cette tonalité en « entretien » une fois par semaine et faites entrer une tonalité plus faible dans la rotation quotidienne.</p>
+<p>Cuando un ciclo de shells salga limpio a q=104 durante tres días seguidos en una tonalidad, pásala a «mantenimiento» una vez por semana y sube una tonalidad más débil a la rotación diaria.</p>
 
-<h2 id="scaling-up-when-20-minutes-feels-easy">Passer au niveau supérieur quand 20 minutes deviennent faciles</h2>
+<h2 id="scaling-up-when-20-minutes-feels-easy">Cómo ampliar la rutina cuando 20 minutos te resulten fáciles</h2>
 
-<p>Ajoutez du temps uniquement lorsque tous les segments restent propres :</p>
-
-<ul>
-  <li><strong>+5 min :</strong> voicings rootless de type A sur le même ii–V–I (Dm7(9) → G7(13) → Cmaj7(9)).</li>
-  <li><strong>+5 min :</strong> transposez le blues en B♭ ou en C avec les mêmes formes de shell voicings.</li>
-  <li><strong>+10 min :</strong> forme complète d’un standard avec piste d’accompagnement iReal Pro, shell voicings à la main gauche.</li>
-</ul>
-
-<p>Ne dépassez pas 45 minutes sur un clavier MIDI sans pause ; les tensions musculaires s’accumulent silencieusement.</p>
-
-<h2 id="alternate-20-minute-block-rootless-focus-day">Variante de 20 minutes : journée dédiée aux voicings rootless</h2>
-
-<p>Une fois les shell voicings maîtrisés à ♩=104 dans trois tonalités, remplacez le segment 2 par des voicings rootless de type A un jour par semaine :</p>
+<p>Añade tiempo únicamente cuando todos los segmentos salgan limpios:</p>
 
 <ul>
-  <li><strong>Dm7(9) :</strong> F–C–E–A (de bas en haut)</li>
-  <li><strong>G7(13) :</strong> B–F–E–A</li>
-  <li><strong>Cmaj7(9) :</strong> E–B–D–G</li>
+  <li><strong>+5 min:</strong> rootless voicings tipo A sobre el mismo ii–V–I (Dm7(9) → G7(13) → Cmaj7(9)).</li>
+  <li><strong>+5 min:</strong> transponer el blues a B♭ o C con las mismas formas de shell.</li>
+  <li><strong>+10 min:</strong> forma completa de un standard con pista de iReal Pro y shells en la mano izquierda.</li>
 </ul>
 
-<p>Gardez le même cycle de 4 mesures et le même placement de métronome. Les formes rootless exigent des écarts plus larges — si les doigts 4 et 5 fatiguent, descendez le tempo à ♩=76 et revenez aux shell voicings le lendemain. L’objectif est la clarté de la conduite des voix : la septième de Dm7 (C) descend vers B (tierce de G7), puis B se résout sur A ou G selon votre voicing maj7.</p>
+<p>No superes los 45 minutos seguidos en MIDI sin descansar; la tensión acumulada pasa factura en silencio.</p>
 
-<h2 id="faq-midi-practice-without-a-teacher">FAQ : travailler en MIDI sans professeur</h2>
+<h2 id="alternate-20-minute-block-rootless-focus-day">Bloque alternativo de 20 minutos: día enfocado en rootless</h2>
 
-<p><strong>Puis-je diviser les 20 minutes en deux séances de 10 minutes ?</strong> Oui, mais effectuez le segment 1 (échauffement) avant chaque bloc. Ne faites jamais de comping à froid — le premier motif Charleston fixe votre assise rythmique pour toute la session.</p>
+<p>Cuando tus shells salgan limpios a q=104 en tres tonalidades, sustituye el segmento 2 por rootless voicings tipo A un día por semana:</p>
 
-<p><strong>Dois-je utiliser une pédale de sustain pendant les shell voicings ?</strong> Pas pendant le segment 2. La pédale masque un relâchement incomplet des doigts. Utilisez-la seulement pendant le segment 5 sur une mélodie de ballade.</p>
+<ul>
+  <li><strong>Dm7(9):</strong> F–C–E–A (de abajo arriba)</li>
+  <li><strong>G7(13):</strong> B–F–E–A</li>
+  <li><strong>Cmaj7(9):</strong> E–B–D–G</li>
+</ul>
 
-<p><strong>Que faire si mon clavier 49 touches manque d’étendue ?</strong> Transposez l’exercice un ton plus bas pour la séance, ou décalez l’octave sur le contrôleur. À long terme, un clavier 61 touches réduit les contraintes — consultez nos articles comparatifs sur la taille des claviers.</p>
+<p>Mantén el mismo ciclo de 4 compases y la misma colocación del metrónomo. Las formas rootless exigen aperturas más amplias: si los dedos 4 y 5 se cansan, baja el tempo a q=76 y vuelve a los shells al día siguiente. El objetivo es la claridad en la conducción de voces: la 7.ª de Dm7 (C) baja a B (3.ª de G7), y después B resuelve en A o G según tu voicing de maj7.</p>
 
-<h2 id="month-long-tempo-ladder-example">Exemple de progression de tempo sur un mois</h2>
+<h2 id="faq-midi-practice-without-a-teacher">Preguntas frecuentes: práctica MIDI sin profesor</h2>
 
-<p>Suivez un seul indicateur — le ii–V–I en shell voicings en F (Gm7–C7–Fmaj7) — sur quatre semaines :</p>
+<p><strong>¿Puedo dividir los 20 minutos en dos sesiones de 10 minutos?</strong> Sí, pero realiza el segmento 1 (calentamiento) antes de cada bloque. Nunca hagas comping en frío: el primer patrón Charleston fija la precisión de toda la sesión.</p>
+
+<p><strong>¿Debo usar pedal de sustain durante los shells?</strong> No en el segmento 2. El pedal disimula cuando no sueltas bien los dedos. Añade pedal solo al trabajar melodías de balada en el segmento 5.</p>
+
+<p><strong>¿Qué pasa si mi teclado de 49 teclas se queda corto de registro?</strong> Transpón el ejercicio un tono hacia abajo durante esa sesión o desplaza la octava en el controlador. A largo plazo, un teclado de 61 teclas reduce la fricción; consulta nuestros artículos comparativos de tamaños de teclado.</p>
+
+<h2 id="month-long-tempo-ladder-example">Ejemplo de escalera de tempos durante un mes</h2>
+
+<p>Sigue una sola métrica —shell ii–V–I en F (Gm7–C7–Fmaj7)— durante cuatro semanas:</p>
 
 <table>
   <thead>
-    <tr><th>Semaine</th><th>Tempo cible</th><th>Critère de réussite</th></tr>
+    <tr><th>Semana</th><th>Tempo objetivo</th><th>Criterio de éxito</th></tr>
   </thead>
   <tbody>
-    <tr><td>1</td><td>♩=76</td><td>8 cycles, aucune erreur de qualité d’accord</td></tr>
-    <tr><td>2</td><td>♩=84</td><td>8 cycles, enchaînement fluide des notes guides</td></tr>
-    <tr><td>3</td><td>♩=92</td><td>8 cycles, comping Charleston ajouté au segment 4 le même jour</td></tr>
-    <tr><td>4</td><td>♩=100</td><td>8 cycles, score rythmique supérieur à 85 % sur l’appli</td></tr>
+    <tr><td>1</td><td>q=76</td><td>8 ciclos, cero cualidades de acorde erróneas</td></tr>
+    <tr><td>2</td><td>q=84</td><td>8 ciclos, notas guía enlazadas con fluidez</td></tr>
+    <tr><td>3</td><td>q=92</td><td>8 ciclos, comping Charleston añadido en el segmento 4 el mismo día</td></tr>
+    <tr><td>4</td><td>q=100</td><td>8 ciclos, puntuación rítmica en app por encima del 85 %</td></tr>
   </tbody>
 </table>
 
-<p>N’augmentez le tempo que lorsque le critère de la semaine précédente tient pendant trois jours d’entraînement consécutifs. Cette progression évite le piège classique qui consiste à jouer vite avec des septièmes fausses.</p>
+<p>Sube el tempo solo cuando el criterio de la semana anterior se mantenga durante tres días seguidos de práctica. Esta escalera evita la trampa habitual de tocar rápido con las séptimas equivocadas.</p>
 
-<p>Les jours de repos (le dimanche dans notre exemple), écoutez activement un enregistrement — le comping de Wynton Kelly sur « So What », par exemple — en tapant les temps 2 et 4 sur votre genou. L’écoute active fait partie intégrante de l’apprentissage jazz même lorsque le clavier reste fermé.</p>
+<p>Los días de descanso (el domingo en la rotación de ejemplo), escucha con atención una grabación —por ejemplo, Wynton Kelly haciendo comping en «So What»— y marca los tiempos 2 y 4 sobre la rodilla. La escucha también cuenta como entrenamiento de jazz aunque el teclado permanezca cerrado.</p>
 
-<h2 id="common-routine-breakdowns">Erreurs fréquentes qui font dérailler la routine</h2>
-
-<ul>
-  <li><strong>Sauter l’échauffement :</strong> entraîne une vélocité irrégulière et un comping précipité.</li>
-  <li><strong>Augmenter le tempo en cours de séance :</strong> notez plutôt l’objectif pour le lendemain.</li>
-  <li><strong>Travailler uniquement en C et en F :</strong> changez de tonalités chaque semaine.</li>
-  <li><strong>Ignorer la latence :</strong> si le swing paraît mou, passez en USB et lisez <a href="https://es.jazzify.jp/blog/reduce-midi-latency-piano/">réduire la latence MIDI pour le piano</a>.</li>
-</ul>
-
-<h2 id="summary">En résumé</h2>
+<h2 id="common-routine-breakdowns">Fallos habituales en la rutina</h2>
 
 <ul>
-  <li>Vingt minutes par jour surpassent les longues séances irrégulières pour les voicings et le rythme jazz.</li>
-  <li>Ordre conseillé : échauffement → ii–V–I en shell voicings → notes guides → comping blues → appli ou extrait de mélodie.</li>
-  <li>Faites tourner tonalités et tempos chaque semaine ; notez les BPM et votre précision.</li>
-  <li>Allongez la durée seulement quand chaque segment reste propre au tempo cible.</li>
-  <li>Réglez les problèmes de connexion MIDI avant d’ajuster vos objectifs musicaux.</li>
+  <li><strong>Saltarse el calentamiento:</strong> provoca una velocidad desigual y un comping precipitado.</li>
+  <li><strong>Subir el tempo a mitad de sesión:</strong> anota el objetivo de mañana en su lugar.</li>
+  <li><strong>Practicar solo en C y F:</strong> rota las tonalidades cada semana.</li>
+  <li><strong>Ignorar la latencia:</strong> si el swing se siente blando, cambia a USB y lee <a href="https://es.jazzify.jp/blog/reduce-midi-latency-piano/">cómo reducir la latencia MIDI en el piano</a>.</li>
 </ul>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=midi-keyboard-practice_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="midi-keyboard-practice" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<h2 id="summary">Resumen</h2>
+
+<ul>
+  <li>Veinte minutos diarios superan a sesiones largas irregulares para consolidar voicings y ritmo en jazz.</li>
+  <li>Orden: calentamiento → ii–V–I con shells → notas guía → comping de blues → bloque de app o melodía.</li>
+  <li>Rota tonalidades y tempos cada semana; anota bpm y precisión.</li>
+  <li>Amplía la duración solo cuando todos los segmentos salgan limpios al tempo objetivo.</li>
+  <li>Resuelve los problemas de conexión MIDI antes de cambiar tus objetivos musicales.</li>
+</ul>
+
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=midi-keyboard-practice_bottom" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="bottom" data-article-slug="midi-keyboard-practice" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Campaña del plan Coaching: prueba gratuita + primeros 2 meses por 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

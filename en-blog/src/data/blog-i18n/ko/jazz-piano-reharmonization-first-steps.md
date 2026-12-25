@@ -1,142 +1,142 @@
 ---
-title: "Réharmonisation au piano jazz : les premières substitutions sûres"
+title: "재즈 피아노 리하모니제이션 입문: 안전하게 시작하는 첫 대리 코드"
 slug: "jazz-piano-reharmonization-first-steps"
 translationKey: "jazz-piano-reharmonization-first-steps"
-description: "Réharmonisation au piano jazz pour débutants : substitution tritonique, dominantes secondaires, accords diminués de passage et ii-V backdoor sur les standards et ii-V-I."
-primaryKeyword: "réharmonisation piano jazz"
-secondaryKeywords: ["substitution accords piano jazz","réharmoniser standards jazz","substitution tritonique piano","réharmonisation débutant"]
+description: "초보자를 위한 재즈 피아노 리하모니제이션: 트라이톤 대리, 세컨더리 도미넌트, 경과 디미니쉬, 백도어 ii-V를 스탠다드와 ii-V-I에 안전하게 적용하는 법."
+primaryKeyword: "재즈 피아노 리하모니제이션"
+secondaryKeywords: ["재즈 피아노 대리 코드","재즈 스탠다드 리하모니제이션","피아노 트라이톤 대리","초보 리하모니제이션"]
 originalUrl: "https://ko.jazzify.jp/blog/jazz-piano-reharmonization-first-steps/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "theory-voicings"
-categoryLabel: "Théorie & voicings"
-tags: ["réharmonisation piano jazz","substitution accords piano jazz","réharmoniser standards jazz","substitution tritonique piano","réharmonisation débutant"]
+categoryLabel: "이론 & 보이싱"
+tags: ["재즈 피아노 리하모니제이션","재즈 피아노 대리 코드","재즈 스탠다드 리하모니제이션","피아노 트라이톤 대리","초보 리하모니제이션"]
 relatedSlugs: ["jazz-piano-scales-for-beginners","jazz-piano-turnarounds","jazz-piano-tritone-substitution"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>La <strong>réharmonisation au piano jazz</strong> remplace ou enrichit les accords d’un lead sheet tout en conservant la mélodie et la forme intactes. Les débutants qui entendent une ballade réharmonisée imaginent souvent une complexité arbitraire. En pratique, un petit ensemble de substitutions fiables — substitution tritonique, dominantes secondaires, accords diminués de passage et ii-V backdoor — couvre la majorité des situations d’initiation.</p>
+<p><strong>재즈 피아노 리하모니제이션(reharmonization)</strong>은 멜로디와 곡 형식을 그대로 유지하면서 리드 시트의 코드를 바꾸거나 풍성하게 만드는 기법입니다. 입문자들은 리하모니제이션된 발라드를 들으며 복잡한 임의의 코드라고 생각하기 쉽지만, 실제로는 트라이톤 대리, 세컨더리 도미넌트, 경과 디미니쉬, 백도어 ii-V라는 네 가지 믿음직한 도구만으로도 대부분의 초급·중급 상황을 커버할 수 있습니다.</p>
 
-<p>Ce guide explique quand chaque substitution fonctionne, illustre des exemples sur le ii-V-I et sur un turnaround, et signale les cas où des accords trop « créatifs » heurtent la mélodie.</p>
+<p>이 가이드에서는 각 대리 코드가 언제 잘 통하는지 ii-V-I과 턴어라운드 예제로 살펴보고, 과한 코드 변경이 멜로디와 충돌하는 경우도 함께 짚어 봅니다.</p>
 
 <p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-reharmonization-first-steps_top" aria-label="Essayez Jazzify gratuitement — sachez exactement quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-piano-reharmonization-first-steps" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#reharmonize-only-when-harmony-is-solid">Réharmoniser uniquement quand l’harmonie est solide</a></li><li><a href="#substitution-1-tritone-sub-on-v7">Substitution 1 : substitution tritonique sur V7</a></li><li><a href="#substitution-2-secondary-dominants">Substitution 2 : dominantes secondaires</a></li><li><a href="#substitution-3-diminished-passing-chords">Substitution 3 : accords diminués de passage</a></li><li><a href="#substitution-4-backdoor-ii-v">Substitution 4 : ii-V backdoor</a></li><li><a href="#turnaround-reharmonization-example">Exemple de réharmonisation de turnaround</a></li><li><a href="#when-substitutions-fail">Quand les substitutions échouent</a></li><li><a href="#practice-method">Méthode de travail</a></li><li><a href="#reharmonization-and-tensions">Réharmonisation et tensions</a></li><li><a href="#coltrane-changes-preview-not-yet">Aperçu des Coltrane Changes (pas encore)</a></li><li><a href="#communicating-changes-to-bandmates">Communiquer les changements au groupe</a></li><li><a href="#reharmonizing-blues-turnarounds-only">Réharmoniser uniquement les turnarounds de blues</a></li><li><a href="#tritone-sub-voice-leading-checklist">Liste de contrôle pour la substitution tritonique</a></li><li><a href="#writing-substitutions-on-the-lead-sheet">Noter les substitutions sur le lead sheet</a></li><li><a href="#reharmonizing-when-the-melody-is-static">Réharmoniser quand la mélodie est statique</a></li><li><a href="#ballad-endings-with-backdoor-ii-v">Fins de ballades avec ii-V backdoor</a></li><li><a href="#when-not-to-reharmonize">Quand ne pas réharmoniser</a></li><li><a href="#practice-log-for-substitutions">Journal de travail des substitutions</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<nav class="article-toc" aria-label="목차"><strong>목차</strong><ol><li><a href="#reharmonize-only-when-harmony-is-solid">원곡 화성이 탄탄할 때만 리하모니제이션하기</a></li><li><a href="#substitution-1-tritone-sub-on-v7">대리 1: V7의 트라이톤 대리</a></li><li><a href="#substitution-2-secondary-dominants">대리 2: 세컨더리 도미넌트</a></li><li><a href="#substitution-3-diminished-passing-chords">대리 3: 경과 디미니쉬 코드</a></li><li><a href="#substitution-4-backdoor-ii-v">대리 4: 백도어(Backdoor) ii-V</a></li><li><a href="#turnaround-reharmonization-example">턴어라운드 리하모니제이션 예시</a></li><li><a href="#when-substitutions-fail">대리 코드가 실패하는 경우</a></li><li><a href="#practice-method">단계별 연습법</a></li><li><a href="#reharmonization-and-tensions">리하모니제이션과 텐션</a></li><li><a href="#coltrane-changes-preview-not-yet">콜트레인 체인지 미리보기 (아직은 보류)</a></li><li><a href="#communicating-changes-to-bandmates">밴드 멤버와 코드 변경 공유하기</a></li><li><a href="#reharmonizing-blues-turnarounds-only">블루스 턴어라운드만 리하모니제이션하기</a></li><li><a href="#tritone-sub-voice-leading-checklist">트라이톤 대리 보이스 리딩 체크리스트</a></li><li><a href="#writing-substitutions-on-the-lead-sheet">리드 시트에 대리 코드 표시하는 법</a></li><li><a href="#reharmonizing-when-the-melody-is-static">멜로디가 정적일 때의 리하모니제이션</a></li><li><a href="#ballad-endings-with-backdoor-ii-v">백도어 ii-V로 만드는 발라드 엔딩</a></li><li><a href="#when-not-to-reharmonize">리하모니제이션을 하지 말아야 할 때</a></li><li><a href="#practice-log-for-substitutions">대리 코드 연습 일지</a></li><li><a href="#summary">요약</a></li></ol></nav>
 
-<h2 id="reharmonize-only-when-harmony-is-solid">Réharmoniser uniquement quand l’harmonie est solide</h2>
+<h2 id="reharmonize-only-when-harmony-is-solid">원곡 화성이 탄탄할 때만 리하모니제이션하기</h2>
 
-<p>Jouez d’abord les accords d’origine sans erreur. Si Dm7-G7-Cmaj7 n’est pas encore automatique, remplacer G7 par Db7 apportera de la confusion plutôt que de la couleur. Maîtrisez les shell voicings et les notes guides dans <a href="https://ko.jazzify.jp/blog/jazz-piano-shell-voicings/">shell voicings</a> et <a href="https://ko.jazzify.jp/blog/how-to-build-jazz-piano-voicings/">construire des voicings au piano jazz</a> avant de substituer.</p>
+<p>먼저 원래 코드를 실수 없이 연주할 수 있어야 합니다. Dm7-G7-Cmaj7이 아직 자동화되지 않았다면 G7을 Db7으로 바꿔도 색채감 대신 혼란만 커집니다. 대리 코드에 들어가기 전에 <a href="https://ko.jazzify.jp/blog/jazz-piano-shell-voicings/">셸 보이싱</a>과 <a href="https://ko.jazzify.jp/blog/how-to-build-jazz-piano-voicings/">재즈 피아노 보이싱 구성법</a>부터 단단히 익히세요.</p>
 
-<h2 id="substitution-1-tritone-sub-on-v7">Substitution 1 : substitution tritonique sur V7</h2>
+<h2 id="substitution-1-tritone-sub-on-v7">대리 1: V7의 트라이톤 대리</h2>
 
-<p>G7 résout vers Cmaj7. Un triton au-dessus de G se trouve Db : Db7 partage exactement les mêmes tierce et septième que G7 (B et F), inversées par enharmonie (F et Cb sur Db7). Remplacez G7 par Db7 :</p>
+<p>G7은 Cmaj7으로 해결됩니다. G에서 트라이톤(증4도/감5도) 떨어진 음은 Db이며, Db7은 G7과 정확히 같은 3음·7음(B와 F, 이명동음으로 Cb와 F)을 역할만 뒤바꿔 공유합니다. G7 대신 Db7을 넣어 봅시다.</p>
 
 <p>Dm7 | Db7 | Cmaj7</p>
 
-<p>Conduite des voix : F et C sur Dm7 → F et Cb (B) sur Db7 → E et B sur Cmaj7. La basse descend D → Db → C : un mouvement chromatique souvent très élégant.</p>
+<p>보이스 리딩: Dm7의 F·C → Db7의 F·Cb(B) → Cmaj7의 E·B. 베이스가 D → Db → C로 반음 하행하며 매우 세련된 흐름을 만듭니다.</p>
 
-<p>Employez-la sur un turnaround : Dm7-Db7-Cmaj7 au lieu de Dm7-G7-Cmaj7. Évitez-la en revanche si la mélodie sur le premier temps de G7 impose fortement G à la basse sans préparation.</p>
+<p>Dm7-G7-Cmaj7 대신 Dm7-Db7-Cmaj7 턴어라운드로 활용해 보세요. 단, G7 첫 박의 멜로디가 준비 없이 G 베이스를 강하게 요구할 때는 피하는 편이 좋습니다.</p>
 
-<h2 id="substitution-2-secondary-dominants">Substitution 2 : dominantes secondaires</h2>
+<h2 id="substitution-2-secondary-dominants">대리 2: 세컨더리 도미넌트</h2>
 
-<p>Avant n’importe quel accord diatonique, vous pouvez insérer son propre V7. Avant Dm7 en C majeur, jouez A7 (V7 de ii) : A7-Dm7-G7-Cmaj7.</p>
+<p>모든 다이어토닉 코드 앞에 그 코드의 고유한 V7을 넣을 수 있습니다. C 메이저의 Dm7 앞에 ii의 V7인 A7을 넣으면 A7-Dm7-G7-Cmaj7이 됩니다.</p>
 
-<p>Avant Em7, jouez B7. Les dominantes secondaires renforcent le mouvement vers l’avant. La théorie complète se trouve dans <a href="https://ko.jazzify.jp/blog/secondary-dominant-chords/">les accords de dominante secondaire</a>. Au piano, gardez des voicings compacts : A7 avec C# et G (tierce et septième) qui résolvent vers le shell voicing de Dm7.</p>
+<p>Em7 앞에는 B7을 넣습니다. 세컨더리 도미넌트는 앞으로 나아가는 추진력을 키워 줍니다. 전체 이론은 <a href="https://ko.jazzify.jp/blog/secondary-dominant-chords/">세컨더리 도미넌트 코드 가이드</a>를 참고하세요. 피아노에서는 A7의 3음·7음인 C#과 G를 컴팩트하게 잡아 Dm7 셸 보이싱으로 부드럽게 해결합니다.</p>
 
-<h2 id="substitution-3-diminished-passing-chords">Substitution 3 : accords diminués de passage</h2>
+<h2 id="substitution-3-diminished-passing-chords">대리 3: 경과 디미니쉬 코드</h2>
 
-<p>Entre I et ii, insérez #Idim7 (C#dim7 entre Cmaj7 et Dm7), ou placez un accord diminué sur le 4e temps en approche de la fondamentale suivante : Cmaj7 | C#dim7 | Dm7 | G7 |</p>
+<p>I과 ii 사이에 #Idim7(Cmaj7과 Dm7 사이에 C#dim7)을 넣거나, 4박에 다음 루트로 향하는 경과 디미니쉬를 배치합니다: Cmaj7 | C#dim7 | Dm7 | G7 |</p>
 
-<p>C#dim7 partage des notes avec A7b9 et se rattache donc au langage des dominantes secondaires. La mélodie doit toutefois le tolérer : si elle tient un C au moment où C#dim7 arrive, un frottement surgit. Vérifiez toujours les notes mélodiques avant d’insérer un diminué.</p>
+<p>C#dim7은 A7b9와 구성음을 공유하므로 세컨더리 도미넌트 어법과 맞닿아 있습니다. 단, 멜로디가 C#dim7이 들어오는 순간 C 음을 길게 끌고 있다면 충돌이 생기므로 항상 멜로디 음을 먼저 확인하세요.</p>
 
-<h2 id="substitution-4-backdoor-ii-v">Substitution 4 : ii-V backdoor</h2>
+<h2 id="substitution-4-backdoor-ii-v">대리 4: 백도어(Backdoor) ii-V</h2>
 
-<p>Au lieu de G7-Cmaj7, utilisez Fm7-Bb7-Cmaj7 (« backdoor » vers C). Fm7-Bb7 correspond à iv-bVII en C, très courant dans les ballades jazz et les fins de morceau.</p>
+<p>G7-Cmaj7 대신 Fm7-Bb7-Cmaj7(‘백도어’ 진행)을 쓰는 방식입니다. C 키에서 iv-bVII에 해당하며 재즈 발라드와 엔딩에서 매우 자주 쓰입니다.</p>
 
-<p>Notes guides : Ab et Eb sur Fm7 → Ab et D sur Bb7 → E et B sur Cmaj7. Plus doux que la substitution tritonique, cet enchaînement convient très bien sur les temps 3 et 4 d’un turnaround.</p>
+<p>가이드 톤: Fm7의 Ab·Eb → Bb7의 Ab·D → Cmaj7의 E·B. 트라이톤 대리보다 한결 부드러우며 턴어라운드의 3·4박에 잘 어울립니다.</p>
 
-<h2 id="turnaround-reharmonization-example">Exemple de réharmonisation de turnaround</h2>
+<h2 id="turnaround-reharmonization-example">턴어라운드 리하모니제이션 예시</h2>
 
-<p>Version classique : Dm7 | G7 | Cmaj7 | Cmaj7 |</p>
+<p>기본 진행: Dm7 | G7 | Cmaj7 | Cmaj7 |</p>
 
-<p>Version réharmonisée :</p>
+<p>리하모니제이션 예시:</p>
 
 <ul>
   <li>Dm7 | Db7 | Cmaj7 | Fm7 Bb7 |</li>
 </ul>
 
-<p>Ou encore : A7 | Dm7 | Db7 | Cmaj7 | en combinant dominante secondaire et substitution tritonique. N’introduisez qu’une variante par chorus lors du comping : la cohérence aide les solistes.</p>
+<p>또는 세컨더리 도미넌트와 트라이톤 대리를 결합한 A7 | Dm7 | Db7 | Cmaj7 |도 효과적입니다. 컴핑할 때는 코러스당 변형을 하나만 써야 솔리스트가 흐름을 예측하기 쉽습니다.</p>
 
-<h2 id="when-substitutions-fail">Quand les substitutions échouent</h2>
+<h2 id="when-substitutions-fail">대리 코드가 실패하는 경우</h2>
 
 <ul>
-  <li>La note mélodique tombe sur la quarte juste du nouvel accord et frotte (évitez maj7 #11 sur un 4 tenu) ;</li>
-  <li>La ligne de basse saute brutalement alors que la mélodie évolue lentement ;</li>
-  <li>Trop de substitutions dans la même mesure — choisissez un seul procédé ;</li>
-  <li>Confusion sur la forme en jam session — prévenez toujours les autres musiciens.</li>
+  <li>멜로디 음이 바뀐 코드의 완전4도(어보이드)에 걸려 부딪힐 때</li>
+  <li>멜로디는 차분히 흐르는데 베이스 라인이 거칠게 도약할 때</li>
+  <li>한 마디에 대리 코드를 너무 많이 우겨 넣을 때 — 한 가지 기법만 선택하세요</li>
+  <li>잼 세션에서 곡 형식이 꼬일 때 — 다른 연주자에게 미리 알리는 것이 기본입니다</li>
 </ul>
 
-<h2 id="practice-method">Méthode de travail</h2>
+<h2 id="practice-method">단계별 연습법</h2>
 
 <ol>
-  <li>Jouez le ii-V-I d’origine en C, F et Bb pendant une semaine.</li>
-  <li>Ajoutez la substitution tritonique sur V7 uniquement la semaine suivante.</li>
-  <li>Insérez une seule dominante secondaire par standard (la section A de <em>Fly Me to the Moon</em> s’y prête bien).</li>
-  <li>Combinez un ii-V backdoor sur les deux dernières mesures d’une forme de 32 mesures.</li>
+  <li>첫 주에는 C, F, Bb 키에서 원래 ii-V-I만 완벽히 연주합니다.</li>
+  <li>둘째 주에는 V7에만 트라이톤 대리를 적용합니다.</li>
+  <li>스탠다드 한 곡에 세컨더리 도미넌트를 딱 한 군데만 넣습니다(<em>Fly Me to the Moon</em> A 섹션이 적합).</li>
+  <li>32마디 형식의 마지막 두 마디에 백도어 ii-V를 결합합니다.</li>
 </ol>
 
-<p>N’appliquez cela au pont de <a href="https://ko.jazzify.jp/blog/jazz-piano-autumn-leaves-practice/">Autumn Leaves</a> qu’une fois les accords d’origine de la section A parfaitement acquis.</p>
+<p><a href="https://ko.jazzify.jp/blog/jazz-piano-autumn-leaves-practice/">Autumn Leaves</a> 브리지에 적용하는 것은 A 섹션 원래 코드가 완전히 자동화된 뒤에 시도하세요.</p>
 
-<h2 id="reharmonization-and-tensions">Réharmonisation et tensions</h2>
+<h2 id="reharmonization-and-tensions">리하모니제이션과 텐션</h2>
 
-<p>Les dominantes substituées appellent naturellement des tensions altérées : Db7 avec Cb (7e), F (3ce) et Ab (5te) auxquelles s’ajoutent les options altérées — reliez ce travail à l’étude de la <a href="https://ko.jazzify.jp/blog/altered-scale/">gamme altérée</a> dès que les substitutions de base tombent solidement sur les temps forts.</p>
+<p>대리 도미넌트 코드는 자연스럽게 알터드 텐션을 불러옵니다. 기본 대리 코드가 강박에 안정적으로 떨어지게 되면 <a href="https://ko.jazzify.jp/blog/altered-scale/">알터드 스케일 가이드</a>와 연결해 Db7 위 색채 확장을 연습해 보세요.</p>
 
-<h2 id="coltrane-changes-preview-not-yet">Aperçu des Coltrane Changes (pas encore)</h2>
+<h2 id="coltrane-changes-preview-not-yet">콜트레인 체인지 미리보기 (아직은 보류)</h2>
 
-<p>Vous entendrez peut-être des modulations dans le style de <em>Giant Steps</em> lors de concerts avancés. Ce n’est plus de la réharmonisation pour débutants, mais une tout autre structure harmonique plutôt qu’un simple remplacement de mesure. Si quelqu’un vous propose de réharmoniser chaque mesure d’une ballade à coups de substitutions tritoniques, refusez poliment tant que la grille d’origine n’est pas automatique pour tout le groupe.</p>
+<p>고급 공연에서는 <em>Giant Steps</em> 스타일의 전조를 듣게 되기도 합니다. 이는 초급 리하모니제이션이 아니라 단순 마디 교체를 넘어선 완전히 다른 화성 구조입니다. 밴드 전체가 원곡 코드에 익숙해지기 전에 발라드 매 마디를 트라이톤 대리로 바꾸자는 제안이 나와도 정중히 미루는 편이 낫습니다.</p>
 
-<h2 id="communicating-changes-to-bandmates">Communiquer les changements au groupe</h2>
+<h2 id="communicating-changes-to-bandmates">밴드 멤버와 코드 변경 공유하기</h2>
 
-<p>Sur scène, annoncez « backdoor sur les quatre dernières » ou « substitution tritonique sur le deuxième cinq » avant le décompte. Des gestes clairs valent mieux que des chiffres romains criés au milieu d’un solo. Au piano, vous guidez l’harmonie : la clarté évite les collisions dans les turnarounds.</p>
+<p>무대에서는 카운트 전에 “마지막 네 마디 백도어”나 “두 번째 V는 트라이톤 대리”처럼 짧게 합의하세요. 솔로 도중 로마 숫자를 외치는 것보다 사전 소통이 훨씬 깔끔합니다. 피아니스트는 화성의 길잡이이므로 명확한 약속이 턴어라운드 충돌을 막아 줍니다.</p>
 
-<h2 id="reharmonizing-blues-turnarounds-only">Réharmoniser uniquement les turnarounds de blues</h2>
+<h2 id="reharmonizing-blues-turnarounds-only">블루스 턴어라운드만 리하모니제이션하기</h2>
 
-<p>Point d’entrée le plus sûr : gardez les mesures 1 à 8 d’origine sur un blues en F et n’expérimentez que sur les mesures 9 à 12. Essayez Gm7-C7 | Gm7-C7 | F7 | C7 | puis F7 | D7 | Gm7 C7 | F7 D7 Gm7 C7 |. Les solistes apprécient des mesures 1 à 8 stables pendant que vous coloriez le turnaround.</p>
+<p>가장 안전한 입문법은 F 블루스 1~8마디는 원곡 그대로 두고 9~12마디만 실험하는 것입니다. Gm7-C7 | Gm7-C7 | F7 | C7 |에서 F7 | D7 | Gm7 C7 | F7 D7 Gm7 C7 | 같은 변형을 시도해 보세요. 솔리스트들은 1~8마디가 안정적으로 버텨 줄 때 턴어라운드 색채 변화를 가장 반깁니다.</p>
 
-<h2 id="tritone-sub-voice-leading-checklist">Liste de contrôle pour la substitution tritonique</h2>
+<h2 id="tritone-sub-voice-leading-checklist">트라이톤 대리 보이스 리딩 체크리스트</h2>
 
-<p>Avant de remplacer G7 par Db7, vérifiez : la voix supérieure reste conjointe (Cb/B tenue vers B de Cmaj7 ou mouvement chromatique descendant vers la tierce/septième cible) ; la basse suit D-Db-C ou un tracé chromatique ; la note mélodique sur la mesure substituée ne crée pas de frottement involontaire contre Db7. Appliquez cette liste sur un seul standard pendant un mois avant d’y ajouter des dominantes secondaires.</p>
+<p>G7을 Db7으로 바꾸기 전에 세 가지를 확인하세요: 상성 성부가 순차적으로 연결되는지(Cb/B가 Cmaj7의 B로 이어지거나 반음 하행), 베이스가 D-Db-C처럼 반음계로 흐르는지, 멜로디 음이 Db7과 원치 않는 불협을 만들지 않는지 점검합니다. 세컨더리 도미넌트를 추가하기 전에 한 달 동안 스탠다드 한 곡에만 이 체크리스트를 적용해 보세요.</p>
 
-<h2 id="writing-substitutions-on-the-lead-sheet">Noter les substitutions sur le lead sheet</h2>
+<h2 id="writing-substitutions-on-the-lead-sheet">리드 시트에 대리 코드 표시하는 법</h2>
 
-<p>Notez les accords d’origine en noir, les substitutions validées en rouge et les essais au crayon à papier. En répétition, jouez la grille d’origine au premier chorus et les substitutions au second : le groupe décide ensemble de la version à garder. Cette trace écrite évite d’oublier quelle substitution n’avait pas fonctionné.</p>
+<p>원곡 코드는 검정, 검증된 대리 코드는 빨강, 실험 중인 아이디어는 연필로 적어 두세요. 합주에서는 첫 코러스에 원곡, 두 번째 코러스에 대리 코드를 쳐 보고 밴드가 함께 채택할 버전을 결정합니다. 기록해 두면 어떤 대리 코드가 잘 안 맞았는지 잊지 않게 됩니다.</p>
 
-<h2 id="reharmonizing-when-the-melody-is-static">Réharmoniser quand la mélodie est statique</h2>
+<h2 id="reharmonizing-when-the-melody-is-static">멜로디가 정적일 때의 리하모니제이션</h2>
 
-<p>Les notes longues sur la tonique d’un accord maj7 tolèrent très bien une substitution tritonique sur la dominante précédente : la mélodie reste immobile pendant que l’harmonie glisse dessous. Les mesures à mélodie rapide demandent les accords d’origine ou tout au plus un diminué de passage. Adaptez la densité de substitution au rythme mélodique.</p>
+<p>maj7의 토닉 음이 길게 이어질 때는 앞선 도미넌트에 트라이톤 대리를 넣기가 아주 좋습니다. 멜로디가 가만히 떠 있는 동안 아래 화성이 매끄럽게 미끄러지기 때문이죠. 반면 멜로디가 빠르게 움직이는 마디는 원래 코드나 경과 디미니쉬 정도만 유지하는 편이 안전합니다. 멜로디의 리듬 밀도에 맞춰 대리 빈도를 조절하세요.</p>
 
-<h2 id="ballad-endings-with-backdoor-ii-v">Fins de ballades avec ii-V backdoor</h2>
+<h2 id="ballad-endings-with-backdoor-ii-v">백도어 ii-V로 만드는 발라드 엔딩</h2>
 
-<p>Sur les quatre dernières mesures d’une ballade en C, essayez Fm7-Bb7-Cmaj7-Cmaj7 au lieu de répéter deux fois G7-Cmaj7. Le Ab de Fm7 et le Eb de Bb7 apportent de la chaleur. Tenez le shell voicing C-B sur Cmaj7 tandis que la mélodie s’apaise : une conclusion très cinématographique sur des standards comme <em>Fly Me to the Moon</em>.</p>
+<p>C 키 발라드의 마지막 네 마디에서 G7-Cmaj7을 두 번 반복하는 대신 Fm7-Bb7-Cmaj7-Cmaj7을 쳐 보세요. Fm7의 Ab과 Bb7의 Eb이 따뜻한 여운을 남깁니다. 멜로디가 잦아드는 동안 Cmaj7의 C-B 셸 보이싱을 길게 잡으면 <em>Fly Me to the Moon</em> 같은 스탠다드에서 영화 같은 마무리가 됩니다.</p>
 
-<h2 id="when-not-to-reharmonize">Quand ne pas réharmoniser</h2>
+<h2 id="when-not-to-reharmonize">리하모니제이션을 하지 말아야 할 때</h2>
 
-<p>Au premier chorus d’un standard en jam session, jouez la grille d’origine afin que les solistes puissent anticiper l’harmonie. Gardez vos substitutions pour votre chorus de solo ou le dernier exposé du thème. Les musiciens expérimentés réharmonisent en dialogue ; les débutants gagnent d’abord la confiance du groupe avec un accompagnement lisible.</p>
+<p>잼 세션의 첫 코러스에서는 솔리스트가 화성을 예측할 수 있도록 원곡 코드를 그대로 치세요. 대리 코드는 자신의 솔로 코러스나 마지막 테마에 아껴 두는 것이 좋습니다. 베테랑은 대화하듯 리하모니제이션하고, 입문자는 먼저 명확한 반주로 밴드의 신뢰를 얻는 것이 우선입니다.</p>
 
-<h2 id="practice-log-for-substitutions">Journal de travail des substitutions</h2>
+<h2 id="practice-log-for-substitutions">대리 코드 연습 일지</h2>
 
-<p>Consignez quelle substitution vous avez testée, sur quel morceau, et si la mélodie l’a bien supportée. « Db7 à la place de G7 sur <em>Fly Me to the Moon</em> mesure 28 — OK » vaut beaucoup mieux qu’un souvenir flou. Après dix essais notés, vous connaîtrez votre répertoire personnel de substitutions fiables.</p>
+<p>어떤 곡의 몇 마디에서 어떤 대리 코드를 써 보았고 멜로디와 잘 어울렸는지 기록하세요. “<em>Fly Me to the Moon</em> 28마디 G7 대신 Db7 — 좋음” 같은 구체적 메모 열 개가 쌓이면 나만의 안전한 대리 코드 사전이 완성됩니다.</p>
 
-<p>Relisez ce journal avant chaque concert où vous risquez de jouer un standard travaillé : la cohérence compte plus que l’effet de surprise pour la section rythmique.</p>
+<p>공연 전에 해당 스탠다드 메모를 한 번 훑어보세요. 리듬 섹션에게는 깜짝 놀라움보다 일관된 신뢰가 훨씬 중요합니다.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="summary">요약</h2>
 
 <ul>
-  <li>Apprenez d’abord les accords d’origine avant de substituer.</li>
-  <li>Substitution tritonique : remplacez V7 par la dominante située à un triton.</li>
-  <li>Dominantes secondaires : le V7 de l’accord vers lequel vous allez.</li>
-  <li>Les diminués de passage et le ii-V backdoor enrichissent les turnarounds.</li>
-  <li>Vérifiez la mélodie et la ligne de basse — une seule substitution à la fois.</li>
+  <li>대리 코드를 쓰기 전에 먼저 원곡 코드를 완벽히 익히세요.</li>
+  <li>트라이톤 대리: V7을 트라이톤 거리의 도미넌트 코드로 교체합니다.</li>
+  <li>세컨더리 도미넌트: 다음 목표 코드의 V7을 앞에 삽입합니다.</li>
+  <li>경과 디미니쉬와 백도어 ii-V는 턴어라운드를 풍성하게 만듭니다.</li>
+  <li>항상 멜로디와 베이스 라인을 확인하며 한 번에 하나의 대리만 적용하세요.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-reharmonization-first-steps_bottom" aria-label="Essayez Jazzify gratuitement — sachez exactement quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-reharmonization-first-steps" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — offre Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

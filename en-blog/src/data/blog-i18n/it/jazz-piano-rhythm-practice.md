@@ -1,119 +1,119 @@
 ---
-title: "Travail du rythme au piano jazz : swing, anticipation et espace"
+title: "Esercizi di ritmo al pianoforte jazz: swing, anticipazione e spazio"
 slug: "jazz-piano-rhythm-practice"
 translationKey: "jazz-piano-rhythm-practice"
-description: "Travaillez le rythme au piano jazz : croches swing, placement sur 2 et 4, anticipations, jeu en arrière et exercices reliant sens du temps, comping et solo."
-primaryKeyword: "rythme piano jazz"
-secondaryKeywords: ["swing piano jazz","sens du temps jazz","exercices rythme piano","croches swing jazz"]
+description: "Allena il ritmo al pianoforte jazz: crome swing, appoggio su 2 e 4, anticipazioni, suonare laid back ed esercizi che collegano senso del tempo, comping e solo."
+primaryKeyword: "ritmo pianoforte jazz"
+secondaryKeywords: ["swing pianoforte jazz","senso del tempo jazz","esercizi ritmo pianoforte","crome swing jazz"]
 originalUrl: "https://it.jazzify.jp/blog/jazz-piano-rhythm-practice/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "practice-guides"
-categoryLabel: "Guides de pratique"
-tags: ["rythme piano jazz","swing piano jazz","sens du temps jazz","exercices rythme piano","croches swing jazz"]
+categoryLabel: "Guide di pratica"
+tags: ["ritmo pianoforte jazz","swing pianoforte jazz","senso del tempo jazz","esercizi ritmo pianoforte","crome swing jazz"]
 relatedSlugs: ["jazz-piano-comping-patterns","jazz-piano-practice-schedule-busy-adults","jazz-piano-plateau"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Le <strong>travail du rythme au piano jazz</strong> est souvent négligé parce que l’harmonie est plus facile à mesurer. On voit immédiatement si vous avez joué un Bb sur un C7. Le swing, lui, est plus difficile à évaluer : il vit dans le placement, l’articulation et le silence. Pourtant, un sens du temps fragile trahit un débutant bien plus vite qu’une erreur d’extension.</p>
+<p>Il <strong>lavoro sul ritmo al pianoforte jazz</strong> viene spesso trascurato perché l’armonia è più facile da misurare. Si vede subito se hai suonato un Bb su un C7. Lo swing, invece, è più difficile da valutare: vive nel placement, nell’articolazione e nel silenzio. Eppure un senso del tempo fragile tradisce un principiante molto più velocemente di un errore di estensione.</p>
 
-<p>Ce guide décompose le swing en éléments concrets : placement des croches, accentuation des temps 2 et 4, anticipation d’une mesure à l’autre et usage réfléchi de l’espace en comping comme en solo.</p>
+<p>Questa guida scompone lo swing in elementi concreti: collocazione delle crome, accentazione dei battiti 2 e 4, anticipazione da una misura all’altra e uso consapevole dello spazio tanto nel comping quanto nei soli.</p>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-rhythm-practice_top" aria-label="Essayez Jazzify gratuitement — sachez exactement quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-piano-rhythm-practice" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#swing-is-not-a-notation-marking">Le swing n’est pas une simple indication sur la partition</a></li><li><a href="#exercise-1-metronome-on-2-and-4-only">Exercice 1 : métronome sur 2 et 4 uniquement</a></li><li><a href="#exercise-2-swing-eighths-on-a-single-note">Exercice 2 : croches swing sur une seule note</a></li><li><a href="#exercise-3-charleston-and-offbeat-placement">Exercice 3 : Charleston et placement sur le contretemps</a></li><li><a href="#exercise-4-anticipation-into-the-next-chord">Exercice 4 : anticipation vers l’accord suivant</a></li><li><a href="#exercise-5-space-in-comping">Exercice 5 : l’espace dans le comping</a></li><li><a href="#exercise-6-rhythmic-displacement-of-a-motif">Exercice 6 : déplacement rythmique d’un motif</a></li><li><a href="#connecting-rhythm-to-harmony">Relier le rythme à l’harmonie</a></li><li><a href="#common-rhythm-problems-and-fixes">Problèmes rythmiques fréquents et solutions</a></li><li><a href="#articulation-short-versus-legato-comp-hits">Articulation : comping sec ou legato</a></li><li><a href="#polyrhythm-preview-three-against-four">Aperçu polyrythmique : trois contre quatre</a></li><li><a href="#playing-with-recordings">Jouer avec des enregistrements</a></li><li><a href="#latin-and-bossa-versus-swing">Latin et bossa face au swing</a></li><li><a href="#long-form-time-stability">Stabilité rythmique sur la durée</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<nav class="article-toc" aria-label="Indice"><strong>Indice</strong><ol><li><a href="#swing-is-not-a-notation-marking">Lo swing non è una semplice indicazione sullo spartito</a></li><li><a href="#exercise-1-metronome-on-2-and-4-only">Esercizio 1: metronomo solo su 2 e 4</a></li><li><a href="#exercise-2-swing-eighths-on-a-single-note">Esercizio 2: crome swing su una sola nota</a></li><li><a href="#exercise-3-charleston-and-offbeat-placement">Esercizio 3: Charleston e placement in levare</a></li><li><a href="#exercise-4-anticipation-into-the-next-chord">Esercizio 4: anticipazione verso l’accordo successivo</a></li><li><a href="#exercise-5-space-in-comping">Esercizio 5: lo spazio nel comping</a></li><li><a href="#exercise-6-rhythmic-displacement-of-a-motif">Esercizio 6: spostamento ritmico di un motivo</a></li><li><a href="#connecting-rhythm-to-harmony">Collegare il ritmo all’armonia</a></li><li><a href="#common-rhythm-problems-and-fixes">Problemi ritmici frequenti e soluzioni</a></li><li><a href="#articulation-short-versus-legato-comp-hits">Articolazione: comping staccato o legato</a></li><li><a href="#polyrhythm-preview-three-against-four">Anteprima poliritmica: tre contro quattro</a></li><li><a href="#playing-with-recordings">Suonare con le registrazioni</a></li><li><a href="#latin-and-bossa-versus-swing">Latin e bossa a confronto con lo swing</a></li><li><a href="#long-form-time-stability">Stabilità ritmica sulla lunga durata</a></li><li><a href="#summary">In sintesi</a></li></ol></nav>
 
-<h2 id="swing-is-not-a-notation-marking">Le swing n’est pas une simple indication sur la partition</h2>
+<h2 id="swing-is-not-a-notation-marking">Lo swing non è una semplice indicazione sullo spartito</h2>
 
-<p>Écrire « croches swing » en haut d’une partition ne produit pas de swing. Le swing repose sur un rapport de durée entre la première partie (longue) et la deuxième partie (courte) de chaque temps — souvent décrit comme un ressenti ternaire en triolet, mais interprété avec une nuance personnelle. Écoutez Wynton Kelly accompagner Miles Davis : le rythme respire naturellement.</p>
+<p>Scrivere «crome swing» in cima a uno spartito non produce swing. Lo swing si basa su un rapporto di durata tra la prima parte (lunga) e la seconda parte (breve) di ogni movimento — spesso descritto come un feel ternario a terzina, ma interpretato con una sfumatura personale. Ascolta Wynton Kelly mentre accompagna Miles Davis: il ritmo respira in modo naturale.</p>
 
-<p>Votre première mission consiste à vous aligner sur les temps 2 et 4. En jazz, le charleston et la cymbale ride soulignent ces appuis. Lorsque votre pulsation interne coïncide avec le charleston, même une petite erreur harmonique paraît beaucoup moins grave.</p>
+<p>La tua prima missione è allinearti sui battiti 2 e 4. Nel jazz, l’hi-hat e il piatto ride sottolineano questi appoggi. Quando la tua pulsazione interna coincide con l’hi-hat, persino una piccola imprecisione armonica passa molto più inosservata.</p>
 
-<h2 id="exercise-1-metronome-on-2-and-4-only">Exercice 1 : métronome sur 2 et 4 uniquement</h2>
+<h2 id="exercise-1-metronome-on-2-and-4-only">Esercizio 1: metronomo solo su 2 e 4</h2>
 
-<p>Réglez le métronome à la moitié du tempo visé : si le morceau est à la noire = 120, réglez 60 et considérez chaque clic comme le temps 2 ou le temps 4. Frappez dans vos mains sur 2 et 4. Jouez ensuite des shell voicings à la main gauche sur chaque temps pendant que le métronome marque 2 et 4.</p>
+<p>Imposta il metronomo a metà del tempo desiderato: se il brano è a semiminima = 120, imposta 60 e considera ogni clic come il battito 2 o il battito 4. Batti le mani su 2 e 4. Poi suona degli shell voicing alla mano sinistra su ogni movimento mentre il metronomo segna 2 e 4.</p>
 
-<p>Sur Fmaj7, jouez F-A-C-E en noires à la main gauche en gardant la main droite silencieuse. Si vous dérivez, le métronome vous le signale aussitôt. C’est la base du <a href="https://it.jazzify.jp/blog/jazz-piano-metronome-two-and-four/">travail au métronome sur les temps 2 et 4</a>.</p>
+<p>Su Fmaj7, suona F-A-C-E in semiminime alla mano sinistra tenendo ferma la destra. Se perdi l’allineamento, il metronomo te lo segnala subito. È la base del <a href="https://it.jazzify.jp/blog/jazz-piano-metronome-two-and-four/">lavoro con il metronomo sui battiti 2 e 4</a>.</p>
 
-<h2 id="exercise-2-swing-eighths-on-a-single-note">Exercice 2 : croches swing sur une seule note</h2>
+<h2 id="exercise-2-swing-eighths-on-a-single-note">Esercizio 2: crome swing su una sola nota</h2>
 
-<p>Jouez des croches swing répétées sur le C central avec un seul doigt. Enregistrez-vous à 80 BPM et écoutez :</p>
+<p>Suona crome swing ripetute sul C centrale con un solo dito. Registrati a 80 BPM e ascolta:</p>
 
 <ul>
-  <li>La régularité — sans presser les contretemps ;</li>
-  <li>Le relâchement bref sur la croche courte ;</li>
-  <li>Une dynamique homogène sans accentuer toutes les notes à l’identique.</li>
+  <li>La regolarità — senza affrettare i levare;</li>
+  <li>Il rilascio breve sulla croma corta;</li>
+  <li>Una dinamica omogenea, senza accentare tutte le note allo stesso modo.</li>
 </ul>
 
-<p>Passez ensuite à un fragment de gamme : C-D-E-G sur Cmaj7, exactement avec le même rythme. L’harmonie reste triviale : c’est le rythme qui porte l’exercice.</p>
+<p>Passa poi a un frammento di scala: C-D-E-G su Cmaj7, esattamente con lo stesso ritmo. L’armonia resta elementare: è il ritmo a guidare l’esercizio.</p>
 
-<h2 id="exercise-3-charleston-and-offbeat-placement">Exercice 3 : Charleston et placement sur le contretemps</h2>
+<h2 id="exercise-3-charleston-and-offbeat-placement">Esercizio 3: Charleston e placement in levare</h2>
 
-<p>Jouez la figure Charleston sur un seul accord : F7 sur le temps 1, F7 staccato sur le « et » du 2, puis silence sur 3 et 4. Répétez pendant deux minutes sans accélérer.</p>
+<p>Suona la figura Charleston su un solo accordo: F7 sul battito 1, F7 staccato sul «e» del 2, poi silenzio su 3 e 4. Ripeti per due minuti senza accelerare.</p>
 
-<p>Ensuite, décalez légèrement la seconde attaque sur le « et » du 2 vers l’arrière (« laid back »). Comparez un placement légèrement en avance et un placement en arrière en enregistrant les deux : solistes et accompagnateurs ajustent ce micro-placement en permanence.</p>
+<p>Poi sposta leggermente indietro («laid back») il secondo attacco sul «e» del 2. Confronta un placement leggermente in avanti e uno leggermente indietro registrando entrambi: solisti e accompagnatori regolano continuamente questo micro-placement.</p>
 
-<h2 id="exercise-4-anticipation-into-the-next-chord">Exercice 4 : anticipation vers l’accord suivant</h2>
+<h2 id="exercise-4-anticipation-into-the-next-chord">Esercizio 4: anticipazione verso l’accordo successivo</h2>
 
-<p>Anticiper consiste à jouer un accord ou une note juste avant le premier temps où il devrait théoriquement apparaître. Sur un ii-V-I en C, jouez G7 sur le « et » du 4 de la mesure de Dm7, en entrant sur la dominante une croche avant le premier temps de la mesure de G7.</p>
+<p>Anticipare significa suonare un accordo o una nota appena prima del primo movimento in cui dovrebbe teoricamente comparire. Su un ii-V-I in C, suona G7 sul «e» del 4 della misura di Dm7, entrando sulla dominante una croma prima del battito 1 della misura di G7.</p>
 
-<p>Les notes guides facilitent ce geste : faites glisser F et C de Dm7 vers F et B de G7 une croche plus tôt. L’oreille accepte parfaitement cette dominante anticipée tant que la basse résout bien sur le temps 1. Les pianistes anticipent beaucoup plus souvent que les débutants ne le pensent.</p>
+<p>Le note guida facilitano questo gesto: fai scivolare F e C di Dm7 verso F e B di G7 una croma prima. L’orecchio accetta perfettamente questa dominante anticipata purché il basso risolva bene sul battito 1. I pianisti anticipano molto più spesso di quanto i principianti immaginino.</p>
 
-<h2 id="exercise-5-space-in-comping">Exercice 5 : l’espace dans le comping</h2>
+<h2 id="exercise-5-space-in-comping">Esercizio 5: lo spazio nel comping</h2>
 
-<p>Jouez quatre mesures de Dm7-G7-Cmaj7 avec une règle stricte : maximum trois attaques d’accords par mesure. Obligez-vous à laisser au moins un temps vide dans chaque mesure. Le silence dessine le groove tout autant que les attaques.</p>
+<p>Suona quattro misure di Dm7-G7-Cmaj7 con una regola rigorosa: al massimo tre attacchi di accordo per misura. Obbligati a lasciare almeno un movimento vuoto in ogni battuta. Il silenzio disegna il groove tanto quanto gli attacchi.</p>
 
-<p>Improvisez ensuite avec la même contrainte : trois notes par mesure seulement sur un blues en F. Vous choisirez des notes plus fortes et percevrez beaucoup mieux le rôle de la section rythmique. Les motifs présentés dans notre guide sur les <a href="https://it.jazzify.jp/blog/jazz-piano-comping-patterns/">patterns de comping au piano jazz</a> se combinent idéalement avec cette règle.</p>
+<p>Poi improvvisa con lo stesso vincolo: solo tre note per misura su un blues in F. Sceglierai note più incisive e percepirai molto meglio il ruolo della sezione ritmica. I motivi presentati nella nostra guida ai <a href="https://it.jazzify.jp/blog/jazz-piano-comping-patterns/">pattern di comping al pianoforte jazz</a> si combinano alla perfezione con questa regola.</p>
 
-<h2 id="exercise-6-rhythmic-displacement-of-a-motif">Exercice 6 : déplacement rythmique d’un motif</h2>
+<h2 id="exercise-6-rhythmic-displacement-of-a-motif">Esercizio 6: spostamento ritmico di un motivo</h2>
 
-<p>Prenez un motif de quatre notes — G, B, D, F sur G7. Jouez-le en démarrant sur le temps 1. Répétez-le en partant du « et » du 1, puis du temps 2, puis du « et » du 2. Conservez exactement le même rapport de swing : seul le point de départ change.</p>
+<p>Prendi un motivo di quattro note — G, B, D, F su G7. Suonalo partendo dal battito 1. Ripetilo partendo dal «e» dell’1, poi dal battito 2, poi dal «e» del 2. Mantieni esattamente lo stesso rapporto di swing: cambia solo il punto di partenza.</p>
 
-<p>Cet exercice développe votre souplesse en solo et votre écoute face à un batteur qui déplace ses accents. L’harmonie reste figée ; le rythme porte toute l’étude.</p>
+<p>Questo esercizio sviluppa la flessibilità nei soli e l’ascolto rispetto a un batterista che sposta gli accenti. L’armonia resta fissa; il ritmo regge l’intero studio.</p>
 
-<h2 id="connecting-rhythm-to-harmony">Relier le rythme à l’harmonie</h2>
+<h2 id="connecting-rhythm-to-harmony">Collegare il ritmo all’armonia</h2>
 
-<p>Le travail rythmique ne doit pas rester isolé. Après les exercices sur une seule note, appliquez les croches swing à des lignes de notes d’accord sur ii-V-I :</p>
+<p>Il lavoro ritmico non deve rimanere isolato. Dopo gli esercizi su una sola nota, applica le crome swing a linee di note dell’accordo sul ii-V-I:</p>
 
-<p>Dm7 : F-A-C-A (en croches) ; G7 : B-D-F-E ; Cmaj7 : E-G-B-G. Résolvez sur le E de Cmaj7 sur le premier temps de la nouvelle mesure. Reliez directement votre rythme aux <a href="https://it.jazzify.jp/blog/jazz-piano-guide-tones/">notes guides</a> que vous connaissez déjà.</p>
+<p>Dm7: F-A-C-A (in crome); G7: B-D-F-E; Cmaj7: E-G-B-G. Risolvi sul E di Cmaj7 sul primo movimento della nuova misura. Collega direttamente il tuo ritmo alle <a href="https://it.jazzify.jp/blog/jazz-piano-guide-tones/">note guida</a> che già conosci.</p>
 
-<h2 id="common-rhythm-problems-and-fixes">Problèmes rythmiques fréquents et solutions</h2>
+<h2 id="common-rhythm-problems-and-fixes">Problemi ritmici frequenti e soluzioni</h2>
 
 <ul>
-  <li><strong>Accélérer lors des changements d’accords :</strong> baissez le métronome de cinq crans ; gardez les changements de voicings sur le temps 1 jusqu’à ce que le tempo soit stable.</li>
-  <li><strong>Croches égales (binaires) :</strong> chantez « dou-da » en allongeant la première syllabe, puis reproduisez exactement ce ressenti au clavier.</li>
-  <li><strong>Remplir chaque temps en solo :</strong> imposez-vous la limite de trois notes par mesure pendant un chorus par jour.</li>
-  <li><strong>Ignorer 2 et 4 :</strong> chaque semaine, toute séance au métronome devrait comporter un passage cliqué uniquement sur 2 et 4.</li>
+  <li><strong>Accelerare nei cambi di accordo:</strong> abbassa il metronomo di cinque tacche; tieni i cambi di voicing sul battito 1 finché il tempo non è stabile.</li>
+  <li><strong>Crome uguali (binarie):</strong> canta «du-da» allungando la prima sillaba, poi riproduci esattamente quella sensazione sulla tastiera.</li>
+  <li><strong>Riempire ogni movimento nel solo:</strong> imponiti il limite di tre note per misura per un chorus al giorno.</li>
+  <li><strong>Ignorare 2 e 4:</strong> ogni settimana, qualsiasi sessione con il metronomo dovrebbe includere un passaggio con il clic solo su 2 e 4.</li>
 </ul>
 
-<h2 id="articulation-short-versus-legato-comp-hits">Articulation : comping sec ou legato</h2>
+<h2 id="articulation-short-versus-legato-comp-hits">Articolazione: comping staccato o legato</h2>
 
-<p>Le Charleston et le comping sur les contretemps demandent une articulation courte et détachée : relâchez vite l’accord afin que la résonance ne brouille pas l’attaque suivante. À l’inverse, des shell voicings de ballade peuvent être joués legato pour plus de chaleur. Enregistrez le même Dm7-G7-Cmaj7 deux fois : staccato à 90 BPM, puis legato à 70 BPM. Le rapport swing reste proche, mais le caractère du groove change radicalement.</p>
+<p>Il Charleston e il comping in levare richiedono un’articolazione corta e staccata: rilascia rapidamente l’accordo affinché la risonanza non sporchi l’attacco successivo. Al contrario, gli shell voicing di una ballad possono essere suonati legato per ottenere maggiore calore. Registra lo stesso Dm7-G7-Cmaj7 due volte: staccato a 90 BPM, poi legato a 70 BPM. Il rapporto di swing resta simile, ma il carattere del groove cambia radicalmente.</p>
 
-<h2 id="polyrhythm-preview-three-against-four">Aperçu polyrythmique : trois contre quatre</h2>
+<h2 id="polyrhythm-preview-three-against-four">Anteprima poliritmica: tre contro quattro</h2>
 
-<p>Plus avancé, mais très utile par la suite : jouez le Charleston à la main droite pendant que la main gauche pose les fondamentales uniquement sur les temps 1 et 3. Les deux mains racontent deux rythmes différents tout en partageant la même harmonie — un grand classique d’indépendance. Commencez à 60 BPM une minute par jour sans laisser la main droite presser dès que la main gauche s’allège.</p>
+<p>Più avanzato, ma utilissimo in seguito: suona il Charleston alla mano destra mentre la mano sinistra posa le fondamentali solo sui battiti 1 e 3. Le due mani raccontano due ritmi diversi condividendo la stessa armonia — un grande classico per l’indipendenza. Inizia a 60 BPM per un minuto al giorno senza lasciare che la mano destra corra appena la sinistra si alleggerisce.</p>
 
-<h2 id="playing-with-recordings">Jouer avec des enregistrements</h2>
+<h2 id="playing-with-recordings">Suonare con le registrazioni</h2>
 
-<p>Après le métronome, accompagnez un enregistrement swing medium-up. Alignez-vous sur le charleston du batteur sur 2 et 4 plutôt que sur les subtiles variations de la cymbale ride. Si vous passez systématiquement devant la ride, revenez trois jours au métronome à mi-temps avant de vous réenregistrer.</p>
+<p>Dopo il metronomo, accompagna una registrazione swing medium-up. Allineati sull’hi-hat del batterista su 2 e 4 piuttosto che sulle sottili variazioni del piatto ride. Se tendi sistematicamente ad andare avanti rispetto al ride, torna per tre giorni al metronomo a metà tempo prima di registrarti di nuovo.</p>
 
-<h2 id="latin-and-bossa-versus-swing">Latin et bossa face au swing</h2>
+<h2 id="latin-and-bossa-versus-swing">Latin e bossa a confronto con lo swing</h2>
 
-<p>La bossa nova et la samba reposent sur des subdivisions différentes : des croches droites (binaires), et non un swing ternaire. Quand vous travaillez <em>Blue Bossa</em> ou <em>Song for My Father</em>, quittez le réflexe swing et callez-vous sur la basse (temps 1 et « et » du 2). Mélanger du comping swing dans une bossa est une erreur de style qui s’entend instantanément, même lorsque tous les accords sont justes.</p>
+<p>La bossa nova e la samba si basano su suddivisioni diverse: crome dritte (binarie), non swing ternario. Quando studi <em>Blue Bossa</em> o <em>Song for My Father</em>, abbandona il riflesso swing e agganciati al basso (battito 1 e «e» del 2). Mescolare comping swing in una bossa è un errore di stile che si sente subito, anche quando tutti gli accordi sono giusti.</p>
 
-<h2 id="long-form-time-stability">Stabilité rythmique sur la durée</h2>
+<h2 id="long-form-time-stability">Stabilità ritmica sulla lunga durata</h2>
 
-<p>Jouez douze chorus de comping blues avec le métronome sur 2 et 4 sans vous arrêter. La fatigue apparaît souvent à la mesure 9 des derniers chorus, où le tempo grimpe subrepticement. Notez le chorus où la dérive commence : c’est votre limite d’endurance actuelle. Allongez d’un chorus par semaine plutôt que de monter le BPM trop tôt.</p>
+<p>Suona dodici chorus di comping blues con il metronomo su 2 e 4 senza fermarti. La fatica spesso emerge alla misura 9 degli ultimi chorus, dove il tempo sale impercettibilmente. Annota il chorus in cui inizia la deriva: è il tuo limite di resistenza attuale. Aggiungi un chorus a settimana invece di alzare i BPM troppo presto.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="summary">In sintesi</h2>
 
 <ul>
-  <li>Le swing vit dans le placement et l’articulation, pas seulement dans la notation.</li>
-  <li>Travaillez avec le métronome sur 2 et 4 ; frappez dans vos mains avant d’accompagner.</li>
-  <li>Utilisez le Charleston, l’anticipation et le silence sur les ii-V-I et le blues.</li>
-  <li>Déplacez un motif rythmiquement pour gagner en souplesse sans changer d’harmonie.</li>
-  <li>Reliez progressivement chaque exercice rythmique aux lignes de notes guides et au comping.</li>
+  <li>Lo swing vive nel placement e nell’articolazione, non solo nella notazione.</li>
+  <li>Studia con il metronomo su 2 e 4; batti le mani prima di accompagnare.</li>
+  <li>Usa il Charleston, l’anticipazione e il silenzio sui ii-V-I e sul blues.</li>
+  <li>Sposta ritmicamente un motivo per guadagnare scioltezza senza cambiare armonia.</li>
+  <li>Collega progressivamente ogni esercizio ritmico alle linee di note guida e al comping.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-rhythm-practice_bottom" aria-label="Essayez Jazzify gratuitement — sachez exactement quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-rhythm-practice" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — offre Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

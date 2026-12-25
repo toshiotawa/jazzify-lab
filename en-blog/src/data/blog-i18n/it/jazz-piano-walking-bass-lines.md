@@ -1,170 +1,170 @@
 ---
-title: "Lignes de walking bass au piano jazz : technique main gauche"
+title: "Linee di walking bass al pianoforte jazz: tecnica della mano sinistra"
 slug: "jazz-piano-walking-bass-lines"
 translationKey: "jazz-piano-walking-bass-lines"
-description: "Lignes de walking bass au piano jazz : motifs en noires, mouvement des fondamentales, lignes de basse sur ii-V-I et indépendance main gauche en solo et en trio."
-primaryKeyword: "walking bass piano jazz"
-secondaryKeywords: ["basse walking piano jazz","ligne de basse main gauche piano","basse en noires jazz"]
+description: "Linee di walking bass al pianoforte jazz: motivi in semiminime, movimento delle fondamentali, linee di basso su ii-V-I e indipendenza della mano sinistra in solo e in trio."
+primaryKeyword: "walking bass pianoforte jazz"
+secondaryKeywords: ["basso walking pianoforte jazz","linea di basso mano sinistra pianoforte","basso in semiminime jazz"]
 originalUrl: "https://it.jazzify.jp/blog/jazz-piano-walking-bass-lines/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "theory-voicings"
-categoryLabel: "Théorie & voicings"
-tags: ["walking bass piano jazz","basse walking piano jazz","ligne de basse main gauche piano","basse en noires jazz"]
+categoryLabel: "Teoria & voicing"
+tags: ["walking bass pianoforte jazz","basso walking pianoforte jazz","linea di basso mano sinistra pianoforte","basso in semiminime jazz"]
 relatedSlugs: ["altered-scale","how-to-build-jazz-piano-voicings","jazz-chord-tensions"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Les <strong>lignes de walking bass</strong> au piano jazz assurent l’assise harmonique et rythmique lorsqu’il n’y a pas de bassiste — ou lorsque vous recherchez plus d’indépendance à la main gauche en comping de trio. Des noires sur les temps 1 à 4 dessinent les changements d’accords, relient les fondamentales par degré conjoint ou par quinte, et portent le swing sur les tempos médiums et rapides.</p>
+<p>Le <strong>linee di walking bass</strong> al pianoforte jazz garantiscono le fondamenta armoniche e ritmiche quando manca un bassista — oppure quando cerchi maggiore indipendenza alla mano sinistra nel comping in trio. Semiminime sui battiti da 1 a 4 delineano i cambi di accordo, collegano le fondamentali per grado congiunto o per quinta e sostengono lo swing sui tempi medi e veloci.</p>
 
-<p>Ce guide présente les principes de base du walking bass, le choix des notes sur les progressions d’accords ii–V–I, les lignes de basse blues et la coordination avec les voicings de main droite.</p>
+<p>Questa guida presenta i principi di base del walking bass, la scelta delle note sulle progressioni di accordi ii–V–I, le linee di basso blues e la coordinazione con i voicing della mano destra.</p>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-walking-bass-lines_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-piano-walking-bass-lines" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#what-makes-a-bass-line-walk">Ce qui fait qu’une ligne de basse « marche »</a></li><li><a href="#chord-tone-priority">Priorité des notes d’accord</a></li><li><a href="#walking-through-ii-v-i-in-c">Walking bass sur ii–V–I en C</a></li><li><a href="#approach-tones-and-chromaticism">Notes d’approche et chromatisme</a></li><li><a href="#12-bar-blues-in-f-sample-bass-line">Blues de 12 mesures en F : exemple de ligne de basse</a></li><li><a href="#left-hand-alone-vs-stride">Main gauche seule ou stride</a></li><li><a href="#coordinating-with-right-hand-voicings">Coordonner avec les voicings main droite</a></li><li><a href="#triton-substitution-in-the-bass">Substitution tritonique à la basse</a></li><li><a href="#tempo-and-feel">Tempo et ressenti</a></li><li><a href="#common-mistakes">Erreurs courantes</a></li><li><a href="#practice-routine">Routine de travail</a></li><li><a href="#two-feel-and-latin-bass-alternatives">Alternatives two-feel et basses latines</a></li><li><a href="#practice-with-backing-tracks-minus-bass">Travailler avec des pistes d’accompagnement sans basse</a></li><li><a href="#physical-endurance">Endurance physique</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<nav class="article-toc" aria-label="Indice"><strong>Indice</strong><ol><li><a href="#what-makes-a-bass-line-walk">Cosa fa «camminare» una linea di basso</a></li><li><a href="#chord-tone-priority">Priorità delle note dell’accordo</a></li><li><a href="#walking-through-ii-v-i-in-c">Walking bass su ii–V–I in C</a></li><li><a href="#approach-tones-and-chromaticism">Note di approccio e cromatismo</a></li><li><a href="#12-bar-blues-in-f-sample-bass-line">Blues di 12 misure in F: esempio di linea di basso</a></li><li><a href="#left-hand-alone-vs-stride">Mano sinistra sola o stride</a></li><li><a href="#coordinating-with-right-hand-voicings">Coordinare con i voicing della mano destra</a></li><li><a href="#triton-substitution-in-the-bass">Sostituzione di tritono al basso</a></li><li><a href="#tempo-and-feel">Tempo e feel</a></li><li><a href="#common-mistakes">Errori comuni</a></li><li><a href="#practice-routine">Routine di studio</a></li><li><a href="#two-feel-and-latin-bass-alternatives">Alternative two-feel e bassi latini</a></li><li><a href="#practice-with-backing-tracks-minus-bass">Studiare con tracce di accompagnamento senza basso</a></li><li><a href="#physical-endurance">Resistenza fisica</a></li><li><a href="#summary">In sintesi</a></li></ol></nav>
 
-<h2 id="what-makes-a-bass-line-walk">Ce qui fait qu’une ligne de basse « marche »</h2>
+<h2 id="what-makes-a-bass-line-walk">Cosa fa «camminare» una linea di basso</h2>
 
-<p>Le walking bass consiste en des noires continues — quatre par mesure en 4/4 — choisies pour définir l’harmonie et créer un élan vers l’avant. Contrairement à un jeu limité aux fondamentales (blanches sur le temps 1), le walking remplit la mesure et annonce les changements d’accords avant même qu’ils n’arrivent.</p>
+<p>Il walking bass consiste in semiminime continue — quattro per misura in 4/4 — scelte per definire l’armonia e generare spinta in avanti. A differenza di un approccio limitato alle sole fondamentali (minime sul battito 1), il walking riempie la battuta e annuncia i cambi di accordo prima ancora che arrivino.</p>
 
-<p>Registre : généralement C2–C3 pour évoquer la contrebasse acoustique au piano. Gardez la main droite au-dessus de C4 pour éviter un son brouillon.</p>
+<p>Registro: di solito C2–C3 per evocare il contrabbasso acustico al pianoforte. Mantieni la mano destra sopra C4 per evitare un impasto fangoso.</p>
 
-<h2 id="chord-tone-priority">Priorité des notes d’accord</h2>
+<h2 id="chord-tone-priority">Priorità delle note dell’accordo</h2>
 
-<p>Sur chaque temps, privilégiez dans cet ordre :</p>
-
-<ol>
-  <li>La fondamentale de l’accord en cours</li>
-  <li>La quinte ou la tierce de l’accord en cours</li>
-  <li>La fondamentale de l’accord suivant (anticipation sur le temps 4)</li>
-  <li>Une note de passage chromatique entre deux notes d’accord</li>
-</ol>
-
-<p>Sur une mesure de Cmaj7, un walking simple donne : C2 (fondamentale) – E2 (tierce) – G2 (quinte) – A2 (sixte ou étape vers l’accord suivant).</p>
-
-<h2 id="walking-through-ii-v-i-in-c">Walking bass sur ii–V–I en C</h2>
-
-<p>Progression d’accords : Dm7 | G7 | Cmaj7 | Cmaj7 (une mesure chacun)</p>
-
-<p>Exemple de ligne de basse (noms des notes, en noires) :</p>
-
-<ul>
-  <li><strong>Mesure 1 (Dm7) :</strong> D – F – A – C</li>
-  <li><strong>Mesure 2 (G7) :</strong> B – D – F – E (E prépare D ou conduit vers Cmaj7)</li>
-  <li><strong>Mesure 3 (Cmaj7) :</strong> C – E – G – B</li>
-  <li><strong>Mesure 4 (Cmaj7) :</strong> A – D – G – C (préparation de turnaround)</li>
-</ul>
-
-<p>À la mesure 2, le B sur le temps 1 met en valeur la tierce de G7 — une définition harmonique très forte. Le E chromatique sur le temps 4 prépare D ou C selon l’écriture de la mesure suivante.</p>
-
-<p>Rappel d’harmonie fonctionnelle : <a href="https://it.jazzify.jp/blog/jazz-ii-v-i-progression/">la progression d’accords ii–V–I</a>.</p>
-
-<h2 id="approach-tones-and-chromaticism">Notes d’approche et chromatisme</h2>
-
-<p>Approchez la fondamentale de l’accord suivant d’un demi-ton au-dessus ou en dessous :</p>
-
-<ul>
-  <li>Pour approcher la fondamentale C de Cmaj7 : jouez B sur le temps 4 de la mesure précédente (par le dessous) ou Db (par le dessus, moins courant en majeur)</li>
-  <li>Pour approcher la fondamentale G de G7 : jouez Ab ou F# sur le temps 4</li>
-</ul>
-
-<p>Les notes de passage chromatiques comblent l’espace entre les notes d’accord : sur une mesure de Dm7, le trajet de D à F peut se jouer D – Eb – E – F si le rythme demande du mouvement — placez de préférence les notes de passage sur les temps faibles (2 et 4).</p>
-
-<h2 id="12-bar-blues-in-f-sample-bass-line">Blues de 12 mesures en F : exemple de ligne de basse</h2>
-
-<p>Grille de blues standard : F7 | Bb7 | F7 | F7 | Bb7 | Bb7 | F7 | D7 | Gm7 | C7 | F7 | C7 (le turnaround final varie)</p>
-
-<p>Quatre premières mesures simplifiées (noires) :</p>
-
-<ul>
-  <li><strong>F7 :</strong> F – A – C – Eb</li>
-  <li><strong>Bb7 :</strong> Bb – D – F – Ab</li>
-  <li><strong>F7 :</strong> F – Eb – D – C (approche descendante)</li>
-  <li><strong>F7 :</strong> F – A – Ab – G (chromatisme vers Gm7)</li>
-</ul>
-
-<p>Travaillez ce walking blues main gauche seule à la noire = 100 avant d’ajouter le comping à droite.</p>
-
-<h2 id="left-hand-alone-vs-stride">Main gauche seule ou stride</h2>
-
-<p><strong>Walking seul :</strong> la main gauche joue les noires ; la main droite reste muette (ou s’ajoute plus tard). Cela bâtit l’indépendance de la basse.</p>
-
-<p><strong>Hybride stride :</strong> note de basse sur 1 et 3, accord sur 2 et 4 — style jazz plus ancien, différent du walking continu mais compétence connexe.</p>
-
-<p><strong>Walking + comping :</strong> la main gauche marche sur toute la mesure ; la main droite place des voicings brefs sur 2 et 4 ou sur le « et » du 2. C’est la coordination la plus difficile — maîtrisez d’abord le walking seul.</p>
-
-<h2 id="coordinating-with-right-hand-voicings">Coordonner avec les voicings main droite</h2>
-
-<p>Règles pour associer walking et comping :</p>
-
-<ul>
-  <li>La main droite évite de doubler la note de basse dans la même octave</li>
-  <li>Accompagnez bref — ne tenez pas l’accord sur chaque note de basse, sinon l’harmonie devient boueuse</li>
-  <li>Commencez par un rythme simple à deux mains : noires main gauche, un seul voicing main droite sur le temps 2 uniquement</li>
-  <li>Ajoutez une attaque main droite sur le temps 4 lorsque le walking main gauche devient automatique</li>
-</ul>
-
-<p>Des voicings rootless à la main droite pendant que la gauche marche sur les fondamentales : la simulation classique du trio. Guide des voicings : <a href="https://it.jazzify.jp/blog/jazz-piano-left-hand-voicings/">voicings main gauche au piano jazz</a>.</p>
-
-<h2 id="triton-substitution-in-the-bass">Substitution tritonique à la basse</h2>
-
-<p>Sur la mesure de G7 menant vers Cmaj7, substituez le mouvement de basse de Db7 :</p>
-
-<p>Db – F – Cb – B (Cb/B se résout vers C)</p>
-
-<p>La descente chromatique de basse D – Db – C apparaît sur Dm7–G7–Cmaj7 lorsque vous substituez. Voir <a href="https://it.jazzify.jp/blog/jazz-piano-tritone-substitution/">la substitution tritonique</a>.</p>
-
-<h2 id="tempo-and-feel">Tempo et ressenti</h2>
-
-<ul>
-  <li><strong>60–90 BPM :</strong> zone d’apprentissage — dites le nom des notes à voix haute en jouant</li>
-  <li><strong>100–130 BPM :</strong> plage de jeu des standards swing médium</li>
-  <li><strong>130+ BPM :</strong> simplifiez les lignes — fondamentales et quintes dominent, moins de chromatismes de remplissage</li>
-</ul>
-
-<p>Croches swing à la main droite pendant que la gauche marche en noires : main gauche en noires droites, main droite en ressenti ternaire. N’accentuez pas trop le swing dans la ligne de basse sauf choix stylistique assumé (hors quelques basses de latin-jazz).</p>
-
-<h2 id="common-mistakes">Erreurs courantes</h2>
-
-<ul>
-  <li>Fondamentales uniquement sur le temps 1 suivies de trois temps de silence — ce n’est pas du walking</li>
-  <li>Sauts d’octave aléatoires — privilégiez un mouvement conjoint fluide autant que possible</li>
-  <li>Mauvais registre — trop aigu (au-dessus de C3), la basse perd son caractère</li>
-  <li>Ajouter la mélodie main droite avant que la basse ne soit solide — la coordination s’effondre</li>
-</ul>
-
-<h2 id="practice-routine">Routine de travail</h2>
+<p>Su ogni movimento, dai priorità in quest’ordine:</p>
 
 <ol>
-  <li>Faites un walking bass sur ii–V–I en C, F et Bb — 5 min par tonalité, main gauche seule, 80 BPM.</li>
-  <li>Blues de 12 mesures en F — main gauche seule, 100 BPM, 10 min.</li>
-  <li>Ajoutez un shell voicing main droite sur le temps 2 — même blues, 10 min.</li>
-  <li>Enchaînez walking et comping rootless sur un chorus complet d’un standard travaillé.</li>
-  <li>Transposez le walking blues en Bb et en Eb.</li>
+  <li>La fondamentale dell’accordo corrente</li>
+  <li>La quinta o la terza dell’accordo corrente</li>
+  <li>La fondamentale dell’accordo successivo (anticipazione sul battito 4)</li>
+  <li>Una nota di passaggio cromatica tra due note dell’accordo</li>
 </ol>
 
-<h2 id="two-feel-and-latin-bass-alternatives">Alternatives two-feel et basses latines</h2>
+<p>Su una misura di Cmaj7, un walking semplice è: C2 (fondamentale) – E2 (terza) – G2 (quinta) – A2 (sesta o ponte verso l’accordo successivo).</p>
 
-<p>Tous les morceaux de jazz n’utilisent pas des noires en continu. La bossa nova place souvent les fondamentales sur 1 et 3 et des notes d’accord sur 2 et 4. Les motifs de samba répètent des cellules syncopées. Apprenez d’abord le walking, puis adaptez : la logique du choix de notes (fondamentales, notes d’accord, notes d’approche) reste identique, seule la grille rythmique change.</p>
+<h2 id="walking-through-ii-v-i-in-c">Walking bass su ii–V–I in C</h2>
 
-<p>Sur un swing médium à 140+ BPM, associer walking main gauche et phrases mélodiques main droite reste rare en piano solo — envisagez plutôt le stride ou une fondamentale sur le temps 1 pour garder une texture lisible.</p>
+<p>Progressione di accordi: Dm7 | G7 | Cmaj7 | Cmaj7 (una misura ciascuno)</p>
 
-<h2 id="practice-with-backing-tracks-minus-bass">Travailler avec des pistes d’accompagnement sans basse</h2>
-
-<p>Certaines pistes d’accompagnement proposent des versions sans basse. Jouer votre walking par-dessus permet de vérifier si votre ligne définit clairement la grille sans vous cacher derrière un bassiste enregistré. Si vous n’en avez pas, faites mentalement abstraction des graves et demandez-vous si un autre musicien pourrait deviner la progression d’accords en écoutant votre ligne seule — c’est le test ultime d’un bon walking bass.</p>
-
-<h2 id="physical-endurance">Endurance physique</h2>
-
-<p>Tenir un walking bass à la noire = 120 pendant des chorus entiers fatigue la main gauche avant la droite. Développez votre endurance progressivement : deux chorus par jour la première semaine, puis trois, puis quatre. Étirez les avant-bras entre les séries. La tension dans le poignet produit des noires irrégulières, immédiatement repérées par les bassistes et les batteurs.</p>
-
-<h2 id="summary">En résumé</h2>
+<p>Esempio di linea di basso (nomi delle note, in semiminime):</p>
 
 <ul>
-  <li>Le walking bass repose sur des noires continues dans le registre C2–C3.</li>
-  <li>Privilégiez fondamentales, notes d’accord, notes d’approche et passages chromatiques.</li>
-  <li>Maîtrisez les lignes de basse sur ii–V–I et blues avant d’ajouter le comping main droite.</li>
-  <li>Les substitutions tritoniques créent une descente chromatique à la basse — D–Db–C.</li>
-  <li>Montez le tempo progressivement ; simplifiez vos lignes au-delà de 130 BPM.</li>
+  <li><strong>Misura 1 (Dm7):</strong> D – F – A – C</li>
+  <li><strong>Misura 2 (G7):</strong> B – D – F – E (E prepara D oppure conduce verso Cmaj7)</li>
+  <li><strong>Misura 3 (Cmaj7):</strong> C – E – G – B</li>
+  <li><strong>Misura 4 (Cmaj7):</strong> A – D – G – C (preparazione del turnaround)</li>
+</ul>
+
+<p>Alla misura 2, il B sul battito 1 mette in risalto la terza di G7 — una definizione armonica molto forte. Il E cromatico sul battito 4 prepara D o C a seconda della scrittura della misura seguente.</p>
+
+<p>Ripasso di armonia funzionale: <a href="https://it.jazzify.jp/blog/jazz-ii-v-i-progression/">la progressione di accordi ii–V–I</a>.</p>
+
+<h2 id="approach-tones-and-chromaticism">Note di approccio e cromatismo</h2>
+
+<p>Avvicina la fondamentale dell’accordo successivo da un semitono sopra o sotto:</p>
+
+<ul>
+  <li>Per avvicinare la fondamentale C di Cmaj7: suona B sul battito 4 della misura precedente (da sotto) oppure Db (da sopra, meno comune in maggiore)</li>
+  <li>Per avvicinare la fondamentale G di G7: suona Ab o F# sul battito 4</li>
+</ul>
+
+<p>Le note di passaggio cromatiche colmano lo spazio tra le note dell’accordo: su una misura di Dm7, il percorso da D a F può diventare D – Eb – E – F se il ritmo richiede movimento — colloca preferibilmente le note di passaggio sui battiti deboli (2 e 4).</p>
+
+<h2 id="12-bar-blues-in-f-sample-bass-line">Blues di 12 misure in F: esempio di linea di basso</h2>
+
+<p>Griglia blues standard: F7 | Bb7 | F7 | F7 | Bb7 | Bb7 | F7 | D7 | Gm7 | C7 | F7 | C7 (il turnaround finale varia)</p>
+
+<p>Prime quattro misure semplificate (semiminime):</p>
+
+<ul>
+  <li><strong>F7:</strong> F – A – C – Eb</li>
+  <li><strong>Bb7:</strong> Bb – D – F – Ab</li>
+  <li><strong>F7:</strong> F – Eb – D – C (approccio discendente)</li>
+  <li><strong>F7:</strong> F – A – Ab – G (cromatismo verso Gm7)</li>
+</ul>
+
+<p>Studia questo walking blues con la sola mano sinistra a semiminima = 100 prima di aggiungere il comping a destra.</p>
+
+<h2 id="left-hand-alone-vs-stride">Mano sinistra sola o stride</h2>
+
+<p><strong>Solo walking:</strong> la mano sinistra suona le semiminime; la destra resta ferma (o si aggiunge in seguito). Costruisce l’indipendenza del basso.</p>
+
+<p><strong>Ibrido stride:</strong> nota di basso su 1 e 3, accordo su 2 e 4 — stile jazz più antico, diverso dal walking continuo ma abilità affine.</p>
+
+<p><strong>Walking + comping:</strong> la mano sinistra cammina per tutta la misura; la destra colloca brevi voicing su 2 e 4 o sul «e» del 2. È la coordinazione più impegnativa — padroneggia prima il walking da solo.</p>
+
+<h2 id="coordinating-with-right-hand-voicings">Coordinare con i voicing della mano destra</h2>
+
+<p>Regole per combinare walking e comping:</p>
+
+<ul>
+  <li>La mano destra evita di raddoppiare la nota di basso nella stessa ottava</li>
+  <li>Accompagna in modo asciutto — non tenere l’accordo sopra ogni nota di basso, altrimenti l’armonia si impasta</li>
+  <li>Inizia con un ritmo semplice a due mani: semiminime alla sinistra, un solo voicing alla destra esclusivamente sul battito 2</li>
+  <li>Aggiungi un attacco alla destra sul battito 4 quando il walking della sinistra diventa automatico</li>
+</ul>
+
+<p>Voicing rootless alla mano destra mentre la sinistra cammina sulle fondamentali: la simulazione classica del trio. Guida ai voicing: <a href="https://it.jazzify.jp/blog/jazz-piano-left-hand-voicings/">voicing della mano sinistra al pianoforte jazz</a>.</p>
+
+<h2 id="triton-substitution-in-the-bass">Sostituzione di tritono al basso</h2>
+
+<p>Sulla misura di G7 che conduce a Cmaj7, sostituisci il movimento di basso di Db7:</p>
+
+<p>Db – F – Cb – B (Cb/B risolve su C)</p>
+
+<p>La discesa cromatica al basso D – Db – C compare su Dm7–G7–Cmaj7 quando applichi la sostituzione. Vedi la <a href="https://it.jazzify.jp/blog/jazz-piano-tritone-substitution/">sostituzione di tritono</a>.</p>
+
+<h2 id="tempo-and-feel">Tempo e feel</h2>
+
+<ul>
+  <li><strong>60–90 BPM:</strong> fascia di apprendimento — pronuncia ad alta voce il nome delle note mentre suoni</li>
+  <li><strong>100–130 BPM:</strong> gamma tipica degli standard swing medium</li>
+  <li><strong>130+ BPM:</strong> semplifica le linee — dominano fondamentali e quinte, meno cromatismi di riempimento</li>
+</ul>
+
+<p>Crome swing alla mano destra mentre la sinistra cammina in semiminime: mano sinistra in semiminime dritte, mano destra con feel ternario. Non accentuare troppo lo swing nella linea di basso salvo una precisa scelta stilistica (a parte alcune linee latin-jazz).</p>
+
+<h2 id="common-mistakes">Errori comuni</h2>
+
+<ul>
+  <li>Fondamentali solo sul battito 1 seguite da tre battiti di silenzio — questo non è walking</li>
+  <li>Salti di ottava casuali — privilegia il movimento per grado congiunto il più possibile</li>
+  <li>Registro sbagliato — troppo acuto (sopra C3), il basso perde carattere</li>
+  <li>Aggiungere la melodia alla mano destra prima che il basso sia solido — la coordinazione crolla</li>
+</ul>
+
+<h2 id="practice-routine">Routine di studio</h2>
+
+<ol>
+  <li>Suona un walking bass su ii–V–I in C, F e Bb — 5 min per tonalità, solo mano sinistra, 80 BPM.</li>
+  <li>Blues di 12 misure in F — solo mano sinistra, 100 BPM, 10 min.</li>
+  <li>Aggiungi uno shell voicing alla mano destra sul battito 2 — stesso blues, 10 min.</li>
+  <li>Unisci walking e comping rootless su un intero chorus di uno standard già studiato.</li>
+  <li>Trasponi il walking blues in Bb ed Eb.</li>
+</ol>
+
+<h2 id="two-feel-and-latin-bass-alternatives">Alternative two-feel e bassi latini</h2>
+
+<p>Non tutti i brani jazz usano semiminime continue. La bossa nova colloca spesso le fondamentali su 1 e 3 e note dell’accordo su 2 e 4. I pattern di samba ripetono cellule sincopate. Impara prima il walking, poi adatta: la logica di scelta delle note (fondamentali, note dell’accordo, note di approccio) resta identica, cambia solo la griglia ritmica.</p>
+
+<p>Su uno swing medium a 140+ BPM, unire walking alla mano sinistra e frasi melodiche alla destra è raro nel piano solo — valuta invece lo stride o una fondamentale sul battito 1 per mantenere una texture leggibile.</p>
+
+<h2 id="practice-with-backing-tracks-minus-bass">Studiare con tracce di accompagnamento senza basso</h2>
+
+<p>Alcune tracce di accompagnamento offrono versioni senza basso. Suonare il tuo walking sopra queste tracce permette di verificare se la tua linea definisce con chiarezza la griglia senza nasconderti dietro un bassista registrato. Se non ne hai a disposizione, escludi mentalmente le basse frequenze e chiediti se un altro musicista riconoscerebbe la progressione di accordi ascoltando solo la tua linea — è la prova decisiva di un buon walking bass.</p>
+
+<h2 id="physical-endurance">Resistenza fisica</h2>
+
+<p>Sostenere un walking bass a semiminima = 120 per chorus interi affatica la mano sinistra prima della destra. Costruisci la resistenza gradualmente: due chorus al giorno la prima settimana, poi tre, poi quattro. Allunga gli avambracci tra una serie e l’altra. La tensione nel polso produce semiminime irregolari, subito notate da bassisti e batteristi.</p>
+
+<h2 id="summary">In sintesi</h2>
+
+<ul>
+  <li>Il walking bass si fonda su semiminime continue nel registro C2–C3.</li>
+  <li>Privilegia fondamentali, note dell’accordo, note di approccio e passaggi cromatici.</li>
+  <li>Padroneggia le linee di basso su ii–V–I e blues prima di aggiungere il comping alla mano destra.</li>
+  <li>Le sostituzioni di tritono creano una discesa cromatica al basso — D–Db–C.</li>
+  <li>Aumenta il tempo gradualmente; semplifica le linee oltre i 130 BPM.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-walking-bass-lines_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-walking-bass-lines" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

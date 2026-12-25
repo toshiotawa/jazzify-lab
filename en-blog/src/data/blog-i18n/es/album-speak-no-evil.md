@@ -1,149 +1,149 @@
 ---
-title: "Speak No Evil de Wayne Shorter : guide d’album et notes d’écoute"
+title: "Speak No Evil de Wayne Shorter: guía del álbum y notas de escucha"
 slug: "album-speak-no-evil"
 translationKey: "album-speak-no-evil"
-description: "Découvrez l’album Speak No Evil de Wayne Shorter : dates d’enregistrement et de sortie vérifiées, personnel, liste originale des titres et notes pour le piano."
-primaryKeyword: "album Speak No Evil"
-secondaryKeywords: ["Wayne Shorter Speak No Evil","personnel Speak No Evil","tracklist Speak No Evil","analyse Speak No Evil"]
+description: "Explora el álbum Speak No Evil de Wayne Shorter: fechas de grabación y publicación verificadas, personal, lista original de temas y notas para el piano."
+primaryKeyword: "álbum Speak No Evil"
+secondaryKeywords: ["Wayne Shorter Speak No Evil","personal Speak No Evil","tracklist Speak No Evil","análisis Speak No Evil"]
 originalUrl: "https://es.jazzify.jp/blog/album-speak-no-evil/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "album-guides"
-categoryLabel: "Guides d’albums"
-tags: ["album Speak No Evil","Wayne Shorter Speak No Evil","personnel Speak No Evil","tracklist Speak No Evil","analyse Speak No Evil"]
+categoryLabel: "Guías de álbumes"
+tags: ["álbum Speak No Evil","Wayne Shorter Speak No Evil","personal Speak No Evil","tracklist Speak No Evil","análisis Speak No Evil"]
 relatedSlugs: ["album-waltz-for-debby","album-blue-train","album-kind-of-blue"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>L’<strong>album <cite>Speak No Evil</cite></strong> a été enregistré en 1964, mais publié plus tard. Wayne Shorter réunit Freddie Hubbard, Herbie Hancock, Ron Carter et Elvin Jones au Van Gelder Studio le 24 décembre 1964. Blue Note fait paraître le vinyle de six titres en 1966.</p>
+<p>El <strong>álbum <cite>Speak No Evil</cite></strong> se grabó en 1964, pero se publicó más adelante. Wayne Shorter reunió a Freddie Hubbard, Herbie Hancock, Ron Carter y Elvin Jones en el Van Gelder Studio el 24 de diciembre de 1964, y Blue Note lanzó el vinilo de seis temas en 1966.</p>
 
-<p>Toutes les compositions sont signées Shorter. Ses thèmes restent immédiatement mémorables, mais l’harmonie évite souvent la résolution évidente. Notes communes, figures de basse en pédale, voix intérieures resserrées et ambiguïté modale permettent au quintet de sonner à la fois ancré et instable.</p>
+<p>Todas las composiciones son de Shorter. Sus temas quedan grabados de inmediato en la memoria, pero la armonía esquiva con frecuencia la resolución obvia. Notas comunes, figuras de bajo en pedal, voces internas ceñidas y ambigüedad modal permiten que el quinteto suene a la vez firme e inestable.</p>
 
 <p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=album_guides&amp;utm_content=album-speak-no-evil_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="album-speak-no-evil" data-article-category="album-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#speak-no-evil-album-facts">Fiche de l’album Speak No Evil</a></li><li><a href="#speak-no-evil-personnel">Personnel de Speak No Evil</a></li><li><a href="#original-speak-no-evil-track-list">Liste originale des titres de Speak No Evil</a></li><li><a href="#what-modal-ambiguity-means-here">Ce que signifie « ambiguïté modale » ici</a></li><li><a href="#witch-hunt-repetition-as-tension">« Witch Hunt » : la répétition comme tension</a></li><li><a href="#fee-fi-fo-fum-a-form-that-keeps-circling">« Fee-Fi-Fo-Fum » : une forme qui tourne sur elle-même</a></li><li><a href="#dance-cadaverous-a-distorted-waltz">« Dance Cadaverous » : une valse distordue</a></li><li><a href="#speak-no-evil-delayed-resolution">« Speak No Evil » : la résolution différée</a></li><li><a href="#infant-eyes-quartet-texture-inside-a-quintet-album">« Infant Eyes » : une texture quartet dans un album en quintet</a></li><li><a href="#wild-flower-closing-without-simplifying">« Wild Flower » : conclure sans simplifier</a></li><li><a href="#what-jazz-piano-students-can-practice">Ce que les pianistes jazz peuvent travailler</a></li><li><a href="#why-speak-no-evil-rewards-close-listening">Pourquoi Speak No Evil récompense l’écoute attentive</a></li></ol></nav>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#speak-no-evil-album-facts">Ficha del álbum Speak No Evil</a></li><li><a href="#speak-no-evil-personnel">Personal de Speak No Evil</a></li><li><a href="#original-speak-no-evil-track-list">Lista original de temas de Speak No Evil</a></li><li><a href="#what-modal-ambiguity-means-here">Qué significa «ambigüedad modal» aquí</a></li><li><a href="#witch-hunt-repetition-as-tension">«Witch Hunt»: la repetición como tensión</a></li><li><a href="#fee-fi-fo-fum-a-form-that-keeps-circling">«Fee-Fi-Fo-Fum»: una forma que gira sobre sí misma</a></li><li><a href="#dance-cadaverous-a-distorted-waltz">«Dance Cadaverous»: un vals distorsionado</a></li><li><a href="#speak-no-evil-delayed-resolution">«Speak No Evil»: la resolución diferida</a></li><li><a href="#infant-eyes-quartet-texture-inside-a-quintet-album">«Infant Eyes»: textura de cuarteto dentro de un álbum de quinteto</a></li><li><a href="#wild-flower-closing-without-simplifying">«Wild Flower»: cerrar sin simplificar</a></li><li><a href="#what-jazz-piano-students-can-practice">Qué pueden practicar los estudiantes de piano jazz</a></li><li><a href="#why-speak-no-evil-rewards-close-listening">Por qué Speak No Evil recompensa la escucha atenta</a></li></ol></nav>
 
-<h2 id="speak-no-evil-album-facts">Fiche de l’album Speak No Evil</h2>
+<h2 id="speak-no-evil-album-facts">Ficha del álbum Speak No Evil</h2>
 
 <table>
   <tbody>
-    <tr><th scope="row">Leader</th><td>Wayne Shorter</td></tr>
-    <tr><th scope="row">Label et référence originale</th><td>Blue Note, BLP 4194 / BST 84194</td></tr>
-    <tr><th scope="row">Enregistrement</th><td>24 décembre 1964</td></tr>
-    <tr><th scope="row">Première sortie</th><td>1966</td></tr>
-    <tr><th scope="row">Studio</th><td>Van Gelder Studio, Englewood Cliffs, New Jersey</td></tr>
-    <tr><th scope="row">Producteur</th><td>Alfred Lion</td></tr>
-    <tr><th scope="row">Ingénieur du son</th><td>Rudy Van Gelder</td></tr>
+    <tr><th scope="row">Líder</th><td>Wayne Shorter</td></tr>
+    <tr><th scope="row">Sello y catálogo original</th><td>Blue Note, BLP 4194 / BST 84194</td></tr>
+    <tr><th scope="row">Grabación</th><td>24 de diciembre de 1964</td></tr>
+    <tr><th scope="row">Primera publicación</th><td>1966</td></tr>
+    <tr><th scope="row">Estudio</th><td>Van Gelder Studio, Englewood Cliffs, Nueva Jersey</td></tr>
+    <tr><th scope="row">Productor</th><td>Alfred Lion</td></tr>
+    <tr><th scope="row">Ingeniero de sonido</th><td>Rudy Van Gelder</td></tr>
   </tbody>
 </table>
 
-<aside><strong>Distinction de date :</strong> <cite>Speak No Evil</cite> appartient à la période intense de composition et d’enregistrement de Shorter en 1964, mais il s’agit d’une parution Blue Note de 1966. L’appeler simplement « un album de 1964 » confond la date de séance et la date de sortie officielle.</aside>
+<aside><strong>Distinción de fecha:</strong> <cite>Speak No Evil</cite> pertenece al intenso periodo de composición y grabación de Shorter en 1964, pero es un lanzamiento de Blue Note de 1966. Llamarlo sin más «un álbum de 1964» confunde la fecha de sesión con la fecha oficial de publicación.</aside>
 
-<h2 id="speak-no-evil-personnel">Personnel de Speak No Evil</h2>
+<h2 id="speak-no-evil-personnel">Personal de Speak No Evil</h2>
 
 <ul>
-  <li><strong>Wayne Shorter</strong> — saxophone ténor, leader et compositeur</li>
-  <li><strong>Freddie Hubbard</strong> — trompette, sauf sur « Infant Eyes »</li>
+  <li><strong>Wayne Shorter</strong> — saxofón tenor, líder y compositor</li>
+  <li><strong>Freddie Hubbard</strong> — trompeta, excepto en «Infant Eyes»</li>
   <li><strong>Herbie Hancock</strong> — piano</li>
-  <li><strong>Ron Carter</strong> — contrebasse</li>
-  <li><strong>Elvin Jones</strong> — batterie</li>
+  <li><strong>Ron Carter</strong> — contrabajo</li>
+  <li><strong>Elvin Jones</strong> — batería</li>
 </ul>
 
-<p>Shorter, Hancock et Carter étaient déjà liés par le quintet de Miles Davis, tandis que Hubbard et Jones apportent leurs propres histoires et timbres. Cette formation n’est ni le quintet de Davis sous un autre nom, ni la rythmique de Coltrane entourée d’invités : ce sont les compositions de Shorter qui forgent l’identité unique du groupe.</p>
+<p>Shorter, Hancock y Carter ya compartían el quinteto de Miles Davis, mientras Hubbard y Jones aportan sus propias historias y timbres. Esta formación no es ni el quinteto de Davis con otro nombre ni la sección rítmica de Coltrane con invitados: son las composiciones de Shorter las que forjan la identidad única del grupo.</p>
 
-<h2 id="original-speak-no-evil-track-list">Liste originale des titres de Speak No Evil</h2>
+<h2 id="original-speak-no-evil-track-list">Lista original de temas de Speak No Evil</h2>
 
-<p>Le vinyle original réunit six compositions de Wayne Shorter dans cet ordre :</p>
+<p>El vinilo original reúne seis composiciones de Wayne Shorter en este orden:</p>
 
 <ol>
-  <li><strong>« Witch Hunt »</strong> — Wayne Shorter</li>
-  <li><strong>« Fee-Fi-Fo-Fum »</strong> — Wayne Shorter</li>
-  <li><strong>« Dance Cadaverous »</strong> — Wayne Shorter</li>
-  <li><strong>« Speak No Evil »</strong> — Wayne Shorter</li>
-  <li><strong>« Infant Eyes »</strong> — Wayne Shorter</li>
-  <li><strong>« Wild Flower »</strong> — Wayne Shorter</li>
+  <li><strong>«Witch Hunt»</strong> — Wayne Shorter</li>
+  <li><strong>«Fee-Fi-Fo-Fum»</strong> — Wayne Shorter</li>
+  <li><strong>«Dance Cadaverous»</strong> — Wayne Shorter</li>
+  <li><strong>«Speak No Evil»</strong> — Wayne Shorter</li>
+  <li><strong>«Infant Eyes»</strong> — Wayne Shorter</li>
+  <li><strong>«Wild Flower»</strong> — Wayne Shorter</li>
 </ol>
 
-<p>L’ordre du registre de séance de Blue Note diffère de l’ordre du vinyle parce que les morceaux n’ont pas été enregistrés dans l’ordre de publication. La liste ci-dessus respecte la sortie originale.</p>
+<p>El orden del registro de sesión de Blue Note difiere del orden del vinilo porque las piezas no se grabaron en el orden de publicación. La lista anterior respeta la edición original.</p>
 
-<aside><strong>Album original et bonus CD :</strong> le CD Blue Note de 1999 ajoute une prise alternative de « Dance Cadaverous ». Elle date de la même séance, mais ne constitue ni une septième composition ni une partie du vinyle original de six titres. Les rééditions ultérieures doivent être lues de la même façon : le cœur de l’album demeure ces six plages.</aside>
+<aside><strong>Álbum original y bonus en CD:</strong> el CD de Blue Note de 1999 añade una toma alternativa de «Dance Cadaverous». Pertenece a la misma sesión, pero no es una séptima composición ni forma parte del LP original de seis temas. Las reediciones posteriores deben leerse igual: el núcleo del disco sigue siendo esas seis pistas.</aside>
 
-<h2 id="what-modal-ambiguity-means-here">Ce que signifie « ambiguïté modale » ici</h2>
+<h2 id="what-modal-ambiguity-means-here">Qué significa «ambigüedad modal» aquí</h2>
 
-<p>Qualifier l’album de modal ne veut pas dire que chaque morceau repose sur une seule gamme. Shorter écrit souvent des accords et des mélodies qui retiennent la confirmation majeur/mineur habituelle, enchaînent des intervalles inattendus ou frôlent une résolution pour aussitôt dévier. L’auditeur reconnaît des zones sonores récurrentes sans toujours entendre une cadence conventionnelle.</p>
+<p>Llamar modal al álbum no significa que cada pieza use una sola escala. Shorter escribe a menudo acordes y melodías que retienen la confirmación mayor/menor habitual, encadenan intervalos inesperados o rozan una resolución para desviarse enseguida. El oyente reconoce áreas sonoras recurrentes sin escuchar siempre una cadencia convencional.</p>
 
-<p>Le comping de Hancock est décisif. Au lieu de transformer chaque symbole en gros accord à l’état fondamental, il conserve une ou deux notes communes pendant qu’une voix intérieure évolue. Carter pose alors une note de basse qui réinterprète la même structure supérieure : l’harmonie bouge, mais une part du son reste suspendue à travers le changement.</p>
+<p>El comping de Hancock es decisivo. En vez de convertir cada cifrado en un gran acorde en estado fundamental, conserva una o dos notas comunes mientras se mueve una voz interna. Carter coloca entonces una nota de bajo que reinterpreta la misma estructura superior: la armonía cambia, pero una parte del sonido queda suspendida a través del cambio.</p>
 
-<h2 id="witch-hunt-repetition-as-tension">« Witch Hunt » : la répétition comme tension</h2>
+<h2 id="witch-hunt-repetition-as-tension">«Witch Hunt»: la repetición como tensión</h2>
 
-<p>« Witch Hunt » s’ouvre sur une figure de basse concise et une couleur sombre au piano. Les cuivres énoncent un thème étroit et mémorable au-dessus de ce socle répété. La répétition ne fige jamais le morceau parce que Jones varie sans cesse le poids des cymbales, le placement de la caisse claire et l’intensité des phrases.</p>
+<p>«Witch Hunt» abre con una figura concisa de bajo y un color oscuro en el piano. Los vientos enuncian un tema estrecho y memorable sobre esa base repetida. La repetición nunca congela la pieza porque Jones varía sin cesar el peso de los platos, la colocación de la caja y la intensidad de las frases.</p>
 
-<p>Écoutez d’abord la contrebasse de Carter, puis la note la plus grave des voicings de Hancock. Tantôt le piano renforce la zone de la basse, tantôt il apporte une couleur au-dessus d’elle. Quand les cuivres passent de notes séparées à l’unisson ou à un intervalle plus serré, la tension change même si le rythme reste identique.</p>
+<p>Escucha primero el contrabajo de Carter y luego la nota más grave de los voicings de Hancock. Unas veces el piano refuerza la zona del bajo y otras aporta un color por encima. Cuando los vientos pasan de notas separadas al unísono o a un intervalo más cerrado, la tensión cambia aunque el ritmo siga igual.</p>
 
-<h3>Conséquence pour la pratique</h3>
+<h3>Aplicación a la práctica</h3>
 
-<p>Un ostinato n’oblige pas le pianiste à répéter exactement le même accord à chaque cycle. Maintenez la basse stable, puis changez une note supérieure, la durée de l’accord ou le moment de l’attaque. De petits écarts suffisent à rendre vivante une structure répétée.</p>
+<p>Un ostinato no obliga al pianista a repetir exactamente el mismo acorde en cada ciclo. Mantén estable el bajo y cambia una nota superior, la duración del acorde o el punto de ataque. Pequeñas variaciones bastan para mantener viva una estructura repetitiva.</p>
 
-<h2 id="fee-fi-fo-fum-a-form-that-keeps-circling">« Fee-Fi-Fo-Fum » : une forme qui tourne sur elle-même</h2>
+<h2 id="fee-fi-fo-fum-a-form-that-keeps-circling">«Fee-Fi-Fo-Fum»: una forma que gira sobre sí misma</h2>
 
-<p>L’allure enfantine du titre contraste avec une composition dont les sections et les retours harmoniques surprennent à la première écoute. Shorter emploie une cellule mélodique marquante pour donner un repère à l’auditeur pendant que la forme traverse des destinations harmoniques inattendues.</p>
+<p>El aire de cuento infantil del título contrasta con una composición cuyas secciones y regresos armónicos sorprenden en una primera escucha. Shorter utiliza una célula melódica muy reconocible para dar una referencia al oyente mientras la forma recorre destinos armónicos inesperados.</p>
 
-<p>Ne commencez pas par étiqueter chaque accord : chantez le thème, repérez chaque retour et suivez la basse de Carter aux grandes frontières de sections. Écoutez ensuite comment Hancock relie ces repères. La forme s’éclaire dès que mélodie, direction de basse et longueur de phrase sont perçues ensemble.</p>
+<p>No empieces etiquetando cada acorde: canta el tema, localiza cada regreso y sigue el bajo de Carter en las grandes fronteras de sección. Escucha después cómo enlaza Hancock esos puntos. La forma se aclara en cuanto percibes juntas melodía, dirección del bajo y longitud de frase.</p>
 
-<h2 id="dance-cadaverous-a-distorted-waltz">« Dance Cadaverous » : une valse distordue</h2>
+<h2 id="dance-cadaverous-a-distorted-waltz">«Dance Cadaverous»: un vals distorsionado</h2>
 
-<p>« Dance Cadaverous » est en 3/4, mais ne glisse pas comme une valse jazz classique. Glissements chromatiques, silences et couleurs non résolues confèrent à la mesure un équilibre troublant. Jones suggère la pulsation à trois temps sans appuyer chaque 1er temps, tandis que Carter ancre tantôt la mesure et joue tantôt à contre-courant.</p>
+<p>«Dance Cadaverous» está en 3/4, pero no fluye como un vals jazzístico convencional. Deslizamientos cromáticos, silencios y colores sin resolver dan al compás un equilibrio inquietante. Jones sugiere el pulso ternario sin machacar cada tiempo 1, mientras Carter unas veces ancla el compás y otras juega a contracorriente.</p>
 
-<p>Suivez la note supérieure des accords de Hancock tout au long du thème, puis guettez une voix intérieure glissant d’un demi-ton sous une note mélodique tenue. L’atmosphère étrange vient en partie de cette conduite des voix rigoureuse : les parties restent étroitement liées même quand les chiffrages paraissent éloignés.</p>
+<p>Sigue la nota superior de los acordes de Hancock durante el tema y luego busca una voz interna que baje un semitono bajo una nota melódica sostenida. La atmósfera extraña nace en parte de esa conducción de voces rigurosa: las partes permanecen estrechamente enlazadas aunque los cifrados parezcan lejanos.</p>
 
-<h3>Pourquoi la prise alternative reste hors du programme original</h3>
+<h3>Por qué la toma alternativa queda fuera del programa original</h3>
 
-<p>La prise bonus de 1999 est précieuse pour observer comment le groupe résout autrement la même composition : comparez le rythme, les nuances et les transitions. Gardez-la toutefois étiquetée comme prise alternative afin de préserver la séquence originale du LP et son arc final.</p>
+<p>La toma extra de 1999 resulta muy útil para ver cómo resuelve el grupo de otro modo la misma composición: compara el ritmo, los matices y las transiciones. Aun así, mantenla identificada como toma alternativa para conservar la secuencia original del LP y su arco final.</p>
 
-<h2 id="speak-no-evil-delayed-resolution">« Speak No Evil » : la résolution différée</h2>
+<h2 id="speak-no-evil-delayed-resolution">«Speak No Evil»: la resolución diferida</h2>
 
-<p>Le morceau-titre swingue, mais son harmonie offre rarement la détente directe d’un ii-V-I classique. Le thème de Shorter se pose sur des notes capables de changer de fonction selon la basse, et les voicings de Hancock préservent les notes communes d’un accord à l’autre.</p>
+<p>El tema titular tiene swing, pero su armonía rara vez concede el descanso directo de un ii-V-I clásico. La melodía de Shorter se apoya en notas capaces de cambiar de función según el bajo, y los voicings de Hancock preservan notas comunes de un acorde a otro.</p>
 
-<p>Écoutez une note tenue par les cuivres et observez ce qui bouge en dessous : Carter peut changer la fondamentale pendant que Hancock ne déplace qu’une voix intérieure. La même hauteur prend un sens neuf sans être rejouée. C’est une voie concrète vers l’harmonie jazz moderne : entendre les relations entre voix avant d’assigner une gamme différente à chaque accord.</p>
+<p>Escucha una nota sostenida por los vientos y observa qué se mueve debajo: Carter puede cambiar la fundamental mientras Hancock desplaza solo una voz interna. La misma altura cobra un sentido nuevo sin volver a tocarse. Es un acceso práctico a la armonía del jazz moderno: escuchar relaciones entre voces antes de asignar una escala distinta a cada acorde.</p>
 
-<h2 id="infant-eyes-quartet-texture-inside-a-quintet-album">« Infant Eyes » : une texture quartet dans un album en quintet</h2>
+<h2 id="infant-eyes-quartet-texture-inside-a-quintet-album">«Infant Eyes»: textura de cuarteto dentro de un álbum de quinteto</h2>
 
-<p>Freddie Hubbard ne joue pas sur « Infant Eyes ». L’interprétation devient un quartet réunissant Shorter, Hancock, Carter et Jones. L’absence de trompette donne plus d’air à la longue mélodie du ténor et rend particulièrement audibles les mouvements intérieurs du piano.</p>
+<p>Freddie Hubbard no toca en «Infant Eyes». La interpretación se convierte en un cuarteto con Shorter, Hancock, Carter y Jones. La ausencia de trompeta da más aire a la larga melodía del tenor y vuelve especialmente audibles los movimientos internos del piano.</p>
 
-<p>Hancock ne donne pas la même épaisseur à chaque accord. Sous une note tenue de la mélodie, une voix supérieure ou médiane glisse parfois d’un demi-ton tandis qu’une autre reste commune. La basse de Carter trace la direction sans obliger Hancock à doubler chaque fondamentale.</p>
+<p>Hancock no da el mismo grosor a todos los acordes. Bajo una nota sostenida de la melodía, una voz superior o intermedia se desliza a veces un semitono mientras otra se mantiene común. El bajo de Carter marca la dirección sin obligar a Hancock a duplicar cada fundamental.</p>
 
-<p>Pour travailler cette ballade, chantez d’abord la mélodie. Jouez ensuite uniquement les notes de basse et la note la plus aiguë de chaque voicing de piano, puis ajoutez une voix intérieure en dernier : vous ferez ressortir les lignes qui bâtissent l’harmonie plutôt que de mémoriser des blocs isolés.</p>
+<p>Para estudiar esta balada, canta primero la melodía. Toca después solo las notas de bajo y la nota más aguda de cada voicing de piano, y añade por último una voz interna: así verás las líneas que construyen la armonía en lugar de memorizar bloques sueltos.</p>
 
-<h2 id="wild-flower-closing-without-simplifying">« Wild Flower » : conclure sans simplifier</h2>
+<h2 id="wild-flower-closing-without-simplifying">«Wild Flower»: cerrar sin simplificar</h2>
 
-<p>« Wild Flower » ramène le quintet complet pour refermer le vinyle original. Sa clarté mélodique n’efface pas pour autant les questions harmoniques du disque : l’écriture de Shorter fait coexister des tournures familières avec des accords qui détournent l’oreille.</p>
+<p>«Wild Flower» reúne de nuevo al quinteto completo para cerrar el vinilo original. Su claridad melódica no borra las preguntas armónicas del disco: la escritura de Shorter hace convivir giros familiares con acordes que desvían al oído.</p>
 
-<p>Observez comment Hubbard et Shorter partagent ou séparent le registre des cuivres. Derrière eux, Hancock suggère l’harmonie par des voicings compacts, laissant à Carter et Jones l’espace nécessaire pour modeler l’arrivée de chaque section.</p>
+<p>Observa cómo Hubbard y Shorter comparten o separan el registro de los vientos. Detrás de ellos, Hancock sugiere la armonía con voicings compactos, dejando espacio a Carter y Jones para moldear la llegada de cada sección.</p>
 
-<h2 id="what-jazz-piano-students-can-practice">Ce que les pianistes jazz peuvent travailler</h2>
+<h2 id="what-jazz-piano-students-can-practice">Qué pueden practicar los estudiantes de piano jazz</h2>
 
-<h3>1. Tenir des notes communes sur des basses changeantes</h3>
+<h3>1. Mantener notas comunes sobre bajos cambiantes</h3>
 
-<p>Choisissez un voicing de trois notes à la main droite et déplacez la basse de la main gauche sur trois notes différentes en gardant au moins une note supérieure inchangée. Écoutez comment sa fonction se transforme face à chaque basse.</p>
+<p>Elige un voicing de tres notas en la mano derecha y mueve el bajo de la mano izquierda por tres notas diferentes conservando sin cambios al menos una nota superior. Escucha cómo se transforma su función frente a cada bajo.</p>
 
-<h3>2. Déplacer une voix intérieure</h3>
+<h3>2. Mover una voz interna</h3>
 
-<p>Maintenez les notes extrêmes d’un voicing tout en déplaçant la note médiane d’un demi-ton, puis inversez le sens. Insérez ce geste dans une phrase de deux mesures plutôt que comme un exercice isolé.</p>
+<p>Sostén las notas extremas de un voicing mientras desplazas la nota central un semitono, y luego invierte el sentido. Integra ese gesto dentro de una frase de dos compases en vez de tratarlo como un ejercicio aislado.</p>
 
-<h3>3. Différer la cadence attendue</h3>
+<h3>3. Diferir la cadencia esperada</h3>
 
-<p>Écrivez une progression de quatre mesures semblant se diriger vers une tonique. Remplacez la basse finale de tonique par une autre note qui conserve une note commune avec l’accord précédent. Enregistrez-vous pour entendre si l’enchaînement reste cohérent sans résolution évidente.</p>
+<p>Escribe una progresión de cuatro compases que parezca dirigirse a una tónica. Sustituye la nota final del bajo de tónica por otra que mantenga una nota común con el acorde anterior. Grábate para comprobar si el enlace sigue sonando coherente sin resolución obvia.</p>
 
-<h3>4. Rendre une valse moins prévisible</h3>
+<h3>4. Hacer menos previsible un vals</h3>
 
-<p>Accompagnez en 3/4 sans jouer sur le 1er temps de chaque mesure. Laissez certains accords franchir la barre de mesure et placez un mouvement intérieur d’un demi-ton sous une note mélodique longue. Gardez la pulsation ferme même quand les accents se déplacent.</p>
+<p>Acompaña en 3/4 sin tocar en el tiempo 1 de cada compás. Deja que algunos acordes crucen la barra de compás e introduce un movimiento interno de semitono bajo una nota melódica larga. Mantén firme el pulso aunque se desplacen los acentos.</p>
 
-<p>Jazzify peut vous aider à répéter ces exercices d’accords, d’improvisation et de rythme en comparant notes communes, voix intérieures et couleurs modales. Le but n’est pas d’obscurcir chaque progression, mais de doser exactement quelles informations harmoniques vous révélez et à quel moment.</p>
+<p>Jazzify puede ayudarte a repetir estos ejercicios de acordes, improvisación y ritmo comparando notas comunes, voces internas y colores modales. La meta no es oscurecer cada progresión, sino dosificar con precisión qué información armónica revelas y en qué momento.</p>
 
-<h2 id="why-speak-no-evil-rewards-close-listening">Pourquoi Speak No Evil récompense l’écoute attentive</h2>
+<h2 id="why-speak-no-evil-rewards-close-listening">Por qué Speak No Evil recompensa la escucha atenta</h2>
 
-<p><cite>Speak No Evil</cite> marque durablement les esprits sans jamais être harmoniquement prévisible. Les thèmes de Shorter donnent une forte identité à chaque titre, tandis que Hancock, Carter et Jones empêchent le matériau écrit de se figer. Hubbard apporte éclat et contraste sur cinq morceaux ; son absence sur « Infant Eyes » crée l’un des changements de texture les plus saisissants du disque.</p>
+<p><cite>Speak No Evil</cite> deja huella sin resultar nunca armónicamente previsible. Los temas de Shorter dotan a cada pista de una fuerte personalidad, mientras Hancock, Carter y Jones impiden que el material escrito se quede rígido. Hubbard aporta brillo y contraste en cinco temas; su ausencia en «Infant Eyes» crea uno de los cambios de textura más memorables del álbum.</p>
 
-<p>Pour les pianistes, la leçon majeure est de penser en voix. Une note commune retient l’oreille pendant que la basse bouge ; une ligne intérieure chromatique relie deux accords inattendus ; une cadence différée crée une direction sans détente conventionnelle. Ce sont ces procédés qui rendent l’ambiguïté de l’album précise et jamais floue.</p>
+<p>Para los pianistas, la lección principal es pensar en voces. Una nota común sostiene el oído mientras cambia el bajo; una línea interna cromática conecta dos acordes inesperados; una cadencia diferida genera dirección sin un reposo convencional. Son esos recursos los que hacen que la ambigüedad del disco sea precisa y nunca borrosa.</p>
 
 <p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=album_guides&amp;utm_content=album-speak-no-evil_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="album-speak-no-evil" data-article-category="album-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

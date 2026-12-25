@@ -1,120 +1,120 @@
 ---
-title: "Motifs de comping au piano jazz : guide pratique pour débutants"
+title: "Patrones de comping en piano de jazz: guía de práctica para principiantes"
 slug: "jazz-piano-comping-patterns"
 translationKey: "jazz-piano-comping-patterns"
-description: "Apprenez les motifs de comping au piano jazz pour débutants : noires façon Freddie Green, rythme Charleston, accents syncopés et conduite des voix sur ii-V-I et blues."
-primaryKeyword: "motifs de comping piano jazz"
-secondaryKeywords: ["comping piano jazz","accompagnement jazz piano","exercices comping piano","comping jazz débutant"]
+description: "Aprende patrones de comping en piano de jazz para principiantes: negras al estilo Freddie Green, ritmo Charleston, golpes sincopados y ejercicios de conducción de voces sobre ii-V-I y blues."
+primaryKeyword: "patrones de comping piano jazz"
+secondaryKeywords: ["comping de jazz para piano","patrones de acompañamiento de jazz","ejercicios de comping piano","comping de jazz principiantes"]
 originalUrl: "https://es.jazzify.jp/blog/jazz-piano-comping-patterns/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "practice-guides"
-categoryLabel: "Guides de pratique"
-tags: ["motifs de comping piano jazz","comping piano jazz","accompagnement jazz piano","exercices comping piano","comping jazz débutant"]
+categoryLabel: "Guías de práctica"
+tags: ["patrones de comping piano jazz","comping de jazz para piano","patrones de acompañamiento de jazz","ejercicios de comping piano","comping de jazz principiantes"]
 relatedSlugs: ["jazz-piano-practice-schedule-busy-adults","jazz-piano-plateau","jazz-piano-backing-tracks"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Les <strong>motifs de comping au piano jazz</strong> sont des schémas rythmiques répétables qui vous permettent d’accompagner un soliste ou un enregistrement sans réinventer la place de vos mains à chaque mesure. Faire du comping ne consiste pas à remplir tous les temps : c’est choisir quand intervenir et quand laisser de l’espace.</p>
+<p>Los <strong>patrones de comping en piano de jazz</strong> son marcos rítmicos repetibles que te permiten acompañar a un solista o tocar sobre una grabación sin reinventar tus manos en cada compás. Hacer comping no consiste en rellenar todos los tiempos, sino en elegir cuándo hablar y cuándo dejar espacio.</p>
 
-<p>Ce guide présente quatre motifs accessibles aux débutants, montre comment les appliquer sur un ii-V-I et un blues, et explique comment relier le rythme du comping à une conduite des voix limpide.</p>
+<p>Esta guía presenta cuatro patrones ideales para principiantes, muestra cómo aplicarlos sobre un ii-V-I y un blues, y explica cómo conectar el ritmo del comping con una conducción de voces clara en tus voicings.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-comping-patterns_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-piano-comping-patterns" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#what-comping-means-on-piano">Ce que signifie le comping au piano</a></li><li><a href="#pattern-1-freddie-green-style-quarter-notes">Motif 1 : Les noires façon Freddie Green</a></li><li><a href="#pattern-2-the-charleston-rhythm">Motif 2 : Le rythme Charleston</a></li><li><a href="#pattern-3-syncopated-offbeat-hits">Motif 3 : Accents syncopés à contretemps</a></li><li><a href="#pattern-4-call-and-response-with-space">Motif 4 : Appel-réponse avec espace</a></li><li><a href="#voice-leading-while-you-comp">Conduite des voix pendant le comping</a></li><li><a href="#applying-patterns-to-a-blues-form">Appliquer les motifs sur une grille de blues</a></li><li><a href="#practice-method-one-pattern-one-form-one-key">Méthode : un motif, une forme, une tonalité</a></li><li><a href="#comping-with-a-backing-track-or-app">Comping avec une piste d’accompagnement ou une application</a></li><li><a href="#mixing-patterns-within-a-form">Combiner plusieurs motifs sur une même forme</a></li><li><a href="#ballad-comping-even-simpler-patterns">Comping en ballade : des motifs encore plus sobres</a></li><li><a href="#summary">Résumé</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-comping-patterns_top" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="top" data-article-slug="jazz-piano-comping-patterns" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Plan Coaching: prueba gratuita de 7 días, luego 13 $/mes durante 2 meses" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#what-comping-means-on-piano">Qué significa hacer comping en el piano</a></li><li><a href="#pattern-1-freddie-green-style-quarter-notes">Patrón 1: Negras al estilo Freddie Green</a></li><li><a href="#pattern-2-the-charleston-rhythm">Patrón 2: El ritmo Charleston</a></li><li><a href="#pattern-3-syncopated-offbeat-hits">Patrón 3: Golpes sincopados a contratiempo</a></li><li><a href="#pattern-4-call-and-response-with-space">Patrón 4: Llamada y respuesta con espacio</a></li><li><a href="#voice-leading-while-you-comp">Conducción de voces mientras haces comping</a></li><li><a href="#applying-patterns-to-a-blues-form">Cómo aplicar los patrones a una forma de blues</a></li><li><a href="#practice-method-one-pattern-one-form-one-key">Método de práctica: un patrón, una forma, una tonalidad</a></li><li><a href="#comping-with-a-backing-track-or-app">Comping con una pista de acompañamiento o aplicación</a></li><li><a href="#mixing-patterns-within-a-form">Mezclar patrones dentro de una forma</a></li><li><a href="#ballad-comping-even-simpler-patterns">Comping de baladas: patrones aún más simples</a></li><li><a href="#summary">Resumen</a></li></ol></nav>
 
-<h2 id="what-comping-means-on-piano">Ce que signifie le comping au piano</h2>
+<h2 id="what-comping-means-on-piano">Qué significa hacer comping en el piano</h2>
 
-<p>Le terme « comping » vient de <em>accompanying</em> (accompagner). Au piano, vous placez généralement vos voicings dans le registre médium pendant qu’un contrebassiste assure les fondamentales — ou que votre main gauche s’en charge séparément. Votre rôle consiste à dessiner l’harmonie, marquer la forme et dialoguer avec le phrasé du soliste.</p>
+<p>«Comping» es la abreviatura de «accompanying» (acompañar). En el piano sueles tocar voicings de acordes en el registro medio mientras un contrabajista cubre las fundamentales o mientras tu mano izquierda se encarga de ellas por separado. Tu tarea es delinear la armonía, reforzar la forma y responder al fraseo del solista.</p>
 
-<p>Les débutants accompagnent souvent de façon trop dense, tandis que les professionnels jouent avec retenue. Commencez toujours par jouer moins que vous n’en ressentez l’envie.</p>
+<p>Los principiantes suelen hacer un comping demasiado denso. Los profesionales acompañan con contención. Empieza tocando menos de lo que crees necesitar.</p>
 
-<h2 id="pattern-1-freddie-green-style-quarter-notes">Motif 1 : Les noires façon Freddie Green</h2>
+<h2 id="pattern-1-freddie-green-style-quarter-notes">Patrón 1: Negras al estilo Freddie Green</h2>
 
-<p>Baptisé d’après le célèbre guitariste de Count Basie, ce motif pose des accords réguliers à la noire — souvent des shell voicings ou des notes guides — sur chaque temps (ou un temps sur deux) en swing médium.</p>
+<p>Bautizado por el guitarrista de Count Basie, este patrón emplea acordes constantes en negras —a menudo shells o voicings de notas guía— en cada tiempo o cada dos tiempos dentro de un swing medio.</p>
 
-<p>Sur Dm7-G7-Cmaj7 en C majeur, jouez :</p>
+<p>Sobre Dm7-G7-Cmaj7 en C mayor, toca:</p>
 
 <ul>
-  <li>Temps 1 de la mesure 1 : shell voicing de Dm7 (D et C, fondamentale et 7e, à gauche ; F et C, 3e et 7e, à droite) ;</li>
-  <li>Temps 2 : répétez l’accord ou passez à un renversement voisin ;</li>
-  <li>Poursuivez sur G7 (G-F à gauche, B-F à droite) puis vers Cmaj7 (C-B à gauche, E-B à droite).</li>
+  <li>Tiempo 1 del compás 1: shell de Dm7 (D y C, la 7.ª, en la mano izquierda; F y C, la 3.ª y la 7.ª, en la derecha);</li>
+  <li>Tiempo 2: repite o muévete a una inversión cercana;</li>
+  <li>Continúa por G7 (G-F en la izquierda, B-F en la derecha) hasta Cmaj7 (C-B en la izquierda, E-B en la derecha).</li>
 </ul>
 
-<p>Gardez une dynamique régulière et une articulation courte. Ce motif développe la stabilité rythmique et vous oblige à connaître vos voicings dans plusieurs positions.</p>
+<p>Mantén una dinámica pareja y una articulación corta. Este patrón construye el sentido del tiempo y te obliga a conocer los voicings en todas sus inversiones.</p>
 
-<h2 id="pattern-2-the-charleston-rhythm">Motif 2 : Le rythme Charleston</h2>
+<h2 id="pattern-2-the-charleston-rhythm">Patrón 2: El ritmo Charleston</h2>
 
-<p>Le Charleston place un accord sur le temps 1 et une attaque plus courte sur le « et » du 2, en laissant souvent les temps 3 et 4 respirer :</p>
+<p>El Charleston coloca un acorde en el tiempo 1 y un golpe más corto en la «y» del tiempo 2, dejando los tiempos 3 y 4 abiertos en muchos contextos:</p>
 
-<p><strong>1 — (silence) — « et » du 2 — (silence) —</strong></p>
+<p><strong>1 — (silencio) — y-del-2 — (silencio) —</strong></p>
 
-<p>Sur un blues en F, jouez F7 sur le temps 1 et un F7 staccato sur le « et » du 2, puis traitez Bb7 de la même manière à la mesure 2. Les silences font partie intégrante du groove. Travaillez avec un métronome sur les temps 2 et 4 pour intérioriser le swing.</p>
+<p>En un blues en F, prueba F7 en el tiempo 1 y un F7 staccato en la y-del-2, y luego Bb7 igual en el compás 2. Los silencios forman parte del groove. Practica con un metrónomo marcando el 2 y el 4 para interiorizar el swing.</p>
 
-<p>On retrouve ce motif sur d’innombrables enregistrements en petit groupe. Il paraît simple, mais sonne très raffiné dès que la conduite des voix est fluide.</p>
+<p>Este patrón aparece en innumerables grabaciones de pequeños combos. Suena sencillo y se siente sofisticado cuando tus voicings se mueven con fluidez.</p>
 
-<h2 id="pattern-3-syncopated-offbeat-hits">Motif 3 : Accents syncopés à contretemps</h2>
+<h2 id="pattern-3-syncopated-offbeat-hits">Patrón 3: Golpes sincopados a contratiempo</h2>
 
-<p>Le comping à contretemps met en relief les temps 2 et 4 — ou le « et » du 1 et le « et » du 3 — créant un bel élan vers l’avant sans aligner des noires en continu.</p>
+<p>El comping a contratiempo enfatiza los tiempos 2 y 4 —o la «y» del 1 y la «y» del 3—, creando impulso hacia delante sin negras constantes.</p>
 
-<p>Sur Gm7-C7-Fmaj7 (ii-V-I en F), attaquez Gm7 sur le « et » du 1, C7 sur le temps 4 et Fmaj7 sur le « et » du 2 de la mesure suivante. Testez ces notes guides à deux voix : Bb et F sur Gm7, E et Bb sur C7, A et E sur Fmaj7.</p>
+<p>En Gm7-C7-Fmaj7 (ii-V-I en F), golpea Gm7 en la y-del-1, C7 en el tiempo 4 y Fmaj7 en la y-del-2 del compás siguiente. Experimenta con voicings de notas guía de dos notas: Bb y F en Gm7, E y Bb en C7, A y E en Fmaj7.</p>
 
-<p>Les motifs syncopés apprennent l’anticipation : vous placez souvent l’accord suivant juste avant la barre de mesure où un débutant s’attend à l’entendre.</p>
+<p>Los patrones a contratiempo enseñan anticipación. Muchas veces colocas el siguiente acorde justo antes de la barra de compás donde un principiante lo esperaría.</p>
 
-<h2 id="pattern-4-call-and-response-with-space">Motif 4 : Appel-réponse avec espace</h2>
+<h2 id="pattern-4-call-and-response-with-space">Patrón 4: Llamada y respuesta con espacio</h2>
 
-<p>Jouez une courte figure sur deux temps, laissez deux temps de silence, puis répondez avec un voicing voisin ou une couleur supérieure. Sur C7, posez un shell voicing sur les temps 1–2, faites silence sur 3–4, puis rejouez C7 enrichi d’un D (la 9e) sur les temps 1–2 de la mesure suivante.</p>
+<p>Toca una figura corta de dos tiempos, descansa dos tiempos y responde con un voicing relacionado o un color de estructura superior. En C7, toca un shell en los tiempos 1–2, descansa en 3–4 y después toca C7 con un D añadido (la 9.ª) en los tiempos 1–2 del compás siguiente.</p>
 
-<p>Ce motif imite un accompagnement conversationnel derrière un soufflant. Le silence y compte tout autant que l’accord.</p>
+<p>Esto imita un comping conversacional detrás de un viento. El silencio es tan importante como el acorde.</p>
 
-<h2 id="voice-leading-while-you-comp">Conduite des voix pendant le comping</h2>
+<h2 id="voice-leading-while-you-comp">Conducción de voces mientras haces comping</h2>
 
-<p>Le rythme sans conduite des voix paraît vite massif et découpé. En passant de Dm7 à G7, conservez les notes communes et déplacez les autres par degré conjoint : si Dm7 joue F-C à la main droite, G7 devient F-B (7e et 3e de G7) — le F reste en place pendant que le C descend vers B.</p>
+<p>El ritmo sin conducción de voces suena rígido y entrecortado. Al pasar de Dm7 a G7, mantén las notas comunes y mueve las voces internas por grados conjuntos. Dm7 puede ser F-C en la mano derecha; G7 pasa a F-B (la 7.ª y la 3.ª de G7): F se queda y C baja a B.</p>
 
-<p>Relisez notre article sur les <a href="https://es.jazzify.jp/blog/jazz-piano-guide-tones/">notes guides au piano jazz</a> pour maîtriser cette charpente tierce-septième. Un bon comping relie les accords comme des phrases, jamais comme une suite de positions sans lien.</p>
+<p>Repasa las <a href="https://es.jazzify.jp/blog/jazz-piano-guide-tones/">notas guía en piano de jazz</a> para el marco de 3.ª y 7.ª que hace audibles estos movimientos. Un buen comping conecta los acordes como frases, no como una presentación de diapositivas de posiciones sin relación.</p>
 
-<h2 id="applying-patterns-to-a-blues-form">Appliquer les motifs sur une grille de blues</h2>
+<h2 id="applying-patterns-to-a-blues-form">Cómo aplicar los patrones a una forma de blues</h2>
 
-<p>Un blues simple en F s’enchaîne ainsi : F7-Bb7-F7-F7, Bb7-Bb7-F7-F7, C7-Bb7-F7-C7 (avec de nombreuses variantes sur les quatre dernières mesures). Choisissez un seul motif de comping et maintenez-le sur tout le chorus avant d’en changer.</p>
+<p>Un blues básico en F usa F7-Bb7-F7-F7, Bb7-Bb7-F7-F7, C7-Bb7-F7-C7 (con muchas variaciones en los últimos cuatro compases). Elige un patrón de comping y mantenlo durante todo el chorus antes de cambiar.</p>
 
-<p>Exemple : Charleston sur F7 (temps 1 et « et » du 2), même chose sur Bb7, puis passez à des blanches plus sobres à la mesure 11 lorsque le turnaround se resserre. Pour les options de fondamentales à la main gauche, consultez notre guide des <a href="https://es.jazzify.jp/blog/jazz-piano-left-hand-voicings/">voicings main gauche au piano jazz</a>.</p>
+<p>Ejemplo: Charleston en F7 (tiempo 1 y y-del-2), lo mismo en Bb7, y luego acorta los golpes a blancas en el compás 11 cuando el turnaround se intensifica. Para opciones de fundamentales en la mano izquierda mientras acompañas con la derecha, consulta los <a href="https://es.jazzify.jp/blog/jazz-piano-left-hand-voicings/">voicings de mano izquierda en piano de jazz</a>.</p>
 
-<h2 id="practice-method-one-pattern-one-form-one-key">Méthode : un motif, une forme, une tonalité</h2>
+<h2 id="practice-method-one-pattern-one-form-one-key">Método de práctica: un patrón, una forma, una tonalidad</h2>
 
 <ol>
-  <li>Sélectionnez un seul motif de cet article.</li>
-  <li>Appliquez-le sur un ii-V-I en C, F et Bb à la noire = 80.</li>
-  <li>Appliquez ce même motif sur un blues en F au même tempo.</li>
-  <li>Enregistrez-vous : écoutez la régularité du temps, la clarté harmonique et les silences involontaires qui trahissent une perte de forme.</li>
-  <li>N’ajoutez un second motif qu’à la reprise de la grille, pour créer du contraste.</li>
+  <li>Elige un patrón de este artículo.</li>
+  <li>Aplícalo a un ii-V-I en C, F y Bb a negra = 80.</li>
+  <li>Aplica el mismo patrón a un blues en F al mismo tempo.</li>
+  <li>Grábate. Escucha la regularidad del tiempo, la claridad armónica y los huecos no deseados donde perdiste la forma.</li>
+  <li>Solo entonces añade un segundo patrón para contrastar en la repetición de la forma.</li>
 </ol>
 
-<p>La vitesse n’a aucun intérêt tant que le motif n’est pas automatique. La plupart des débutants gagnent à rester sous les 100 BPM pendant plusieurs semaines.</p>
+<p>La velocidad es irrelevante hasta que el patrón se sienta automático. La mayoría de los principiantes deberían quedarse por debajo de 100 BPM durante varias semanas.</p>
 
-<h2 id="comping-with-a-backing-track-or-app">Comping avec une piste d’accompagnement ou une application</h2>
+<h2 id="comping-with-a-backing-track-or-app">Comping con una pista de acompañamiento o aplicación</h2>
 
-<p>Travaillez votre comping face à une ligne de basse ou une batterie régulière pour apprendre à rester bien assis dans le groove. Si vous jouez seul, réglez le métronome sur les temps 2 et 4 plutôt que sur les quatre temps : c’est bien plus proche de la sensation de scène.</p>
+<p>Practica comping contra una línea de bajo constante o un groove de batería para aprender a mantenerte en el pocket. Si tocas solo, usa un metrónomo en los tiempos 2 y 4 en lugar de los cuatro tiempos: se acerca más a cómo se siente el swing en el escenario.</p>
 
-<p>Les outils interactifs qui évaluent le timing de vos accords vous aident à repérer si vous pressez le « et » du 2 ou si vous écourtez trop le Charleston. L’objectif est un groove fiable, pas des voicings démonstratifs.</p>
+<p>Las herramientas interactivas que evalúan el tiempo de tus acordes te ayudan a notar cuándo adelantas la y-del-2 o cortas demasiado pronto el Charleston. El objetivo es un groove repetible, no voicings llamativos.</p>
 
-<h2 id="mixing-patterns-within-a-form">Combiner plusieurs motifs sur une même forme</h2>
+<h2 id="mixing-patterns-within-a-form">Mezclar patrones dentro de una forma</h2>
 
-<p>Une fois chaque motif solide séparément, attribuez-leur un rôle par section : noires façon Freddie Green sur le thème, Charleston derrière le premier chorus de solo, accents syncopés épars quand le batteur passe aux balais. Sur un standard AABA de 32 mesures, beaucoup de pianistes densifient légèrement le pont et allègent le dernier A pour laisser respirer le retour de la mélodie.</p>
+<p>Una vez que cada patrón sea estable por separado, asigna roles por sección: negras Freddie Green en el tema, Charleston detrás del primer chorus de solo, golpes esporádicos a contratiempo cuando la batería pase a escobillas. En un tema AABA de 32 compases, muchos pianistas acompañan más denso en el puente y más ligero en la última A para no tapar la exposición final de la melodía.</p>
 
-<p>Sur Dm7-G7-Cmaj7, essayez des noires sur Dm7 et G7, puis un shell voicing en blanche sur Cmaj7 pour marquer l’arrivée. Ce contraste rythmique souligne la résolution harmonique sans avoir besoin de jouer plus fort.</p>
+<p>En Dm7-G7-Cmaj7, prueba negras durante Dm7 y G7, y luego shells en blancas sobre Cmaj7 para marcar la llegada. El contraste rítmico refuerza la resolución armónica sin subir el volumen.</p>
 
-<h2 id="ballad-comping-even-simpler-patterns">Comping en ballade : des motifs encore plus sobres</h2>
+<h2 id="ballad-comping-even-simpler-patterns">Comping de baladas: patrones aún más simples</h2>
 
-<p>À tempo lent (noire = 60–72), des notes guides en rondes ou des shell voicings en blanches suffisent très souvent. Sur Cmaj7-Fmaj7-Dm7-G7, tenez E et B sur Cmaj7 pendant deux temps, passez à A et E sur Fmaj7, F et C sur Dm7, puis B et F sur G7 — un changement tous les deux temps. Évitez le Charleston en ballade tant que la mélodie n’est pas solidement installée : l’espace est la texture par défaut.</p>
+<p>A tempos lentos (negra = 60–72), suelen bastar voicings de notas guía en redondas o shells en blancas. En Cmaj7-Fmaj7-Dm7-G7, sostén E y B en Cmaj7 durante dos tiempos, pasa a A y E en Fmaj7, F y C en Dm7, y B y F en G7: un cambio cada dos tiempos. Evita el Charleston en baladas hasta que la melodía esté firme; el espacio es la textura por defecto.</p>
 
-<h2 id="summary">Résumé</h2>
+<h2 id="summary">Resumen</h2>
 
 <ul>
-  <li>Le comping est un accompagnement rythmique clair, harmonieux et aéré.</li>
-  <li>Commencez par les noires façon Freddie Green, le Charleston, les accents à contretemps ou l’appel-réponse.</li>
-  <li>Reliez vos voicings par les notes guides sur le ii-V-I et le blues.</li>
-  <li>Maîtrisez un motif sur toute une forme avant de mélanger plusieurs schémas.</li>
-  <li>Appuyez-vous sur l’enregistrement ou un retour interactif pour stabiliser le temps avant d’accélérer.</li>
+  <li>El comping es acompañamiento rítmico con claridad armónica y espacio.</li>
+  <li>Empieza con negras Freddie Green, Charleston, golpes a contratiempo o llamada y respuesta.</li>
+  <li>Conecta los voicings mediante conducción de voces por notas guía en ii-V-I y blues.</li>
+  <li>Practica un patrón a lo largo de toda la forma antes de mezclar patrones.</li>
+  <li>Usa grabaciones o feedback para afinar el feel rítmico antes de subir el tempo.</li>
 </ul>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-comping-patterns_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-comping-patterns" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre Formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-comping-patterns_bottom" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="bottom" data-article-slug="jazz-piano-comping-patterns" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Campaña del plan Coaching: prueba gratuita + primeros 2 meses por 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

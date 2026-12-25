@@ -1,129 +1,129 @@
 ---
-title: "5 albums essentiels de Wynton Kelly : guide d’écoute"
+title: "5 álbumes esenciales de Wynton Kelly: guía de escucha"
 slug: "best-wynton-kelly-albums"
 translationKey: "best-wynton-kelly-albums"
-description: "Découvrez cinq albums essentiels de Wynton Kelly avec dates vérifiées, crédits de leader, musiciens et leçons de swing, de blues et de comping au piano."
-primaryKeyword: "meilleurs albums de Wynton Kelly"
-secondaryKeywords: ["albums essentiels de Wynton Kelly","discographie de Wynton Kelly","style de piano de Wynton Kelly","albums du Wynton Kelly Trio"]
+description: "Descubre cinco álbumes esenciales de Wynton Kelly con fechas verificadas, créditos como líder, músicos y lecciones de swing, blues y comping al piano."
+primaryKeyword: "mejores álbumes de Wynton Kelly"
+secondaryKeywords: ["álbumes esenciales de Wynton Kelly","discografía de Wynton Kelly","estilo de piano de Wynton Kelly","álbumes del Wynton Kelly Trio"]
 originalUrl: "https://es.jazzify.jp/blog/best-wynton-kelly-albums/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "artists-listening"
-categoryLabel: "Artistes & écoute"
-tags: ["meilleurs albums de Wynton Kelly","albums essentiels de Wynton Kelly","discographie de Wynton Kelly","style de piano de Wynton Kelly","albums du Wynton Kelly Trio"]
+categoryLabel: "Artistas y escucha"
+tags: ["mejores álbumes de Wynton Kelly","álbumes esenciales de Wynton Kelly","discografía de Wynton Kelly","estilo de piano de Wynton Kelly","álbumes del Wynton Kelly Trio"]
 relatedSlugs: ["red-garland-biography-and-piano-style","best-bill-evans-albums","best-bud-powell-albums"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Les <strong>meilleurs albums de Wynton Kelly</strong> montrent pourquoi les musiciens le tiennent en aussi haute estime comme soliste que comme accompagnateur. Son toucher est alerte, son temps paraît détendu sans jamais devenir flou et ses lignes puisent naturellement dans le blues et le bebop. Plus important encore pour les pianistes, il démontre comment le comping peut dynamiser un groupe sans étouffer le soliste.</p>
+<p>Los <strong>mejores álbumes de Wynton Kelly</strong> muestran por qué los músicos lo valoran tanto como solista y como acompañante. Su toque es vivo, su tiempo suena relajado sin volverse nunca impreciso y sus líneas beben con naturalidad del blues y el bebop. Aún más importante para los pianistas: demuestra cómo el comping puede impulsar a una banda sin ahogar al solista.</p>
 
-<p>Ce guide ne retient que des albums parus sous le nom de Kelly. Cette règle exclut l’album de Miles Davis <cite>Someday My Prince Will Come</cite>, où Kelly intervient comme sideman, ainsi que la collaboration co-créditée avec Wes Montgomery <cite>Smokin’ at the Half Note</cite>. Tous deux sont incontournables, mais les disques dirigés par Kelly offrent une vision plus nette de ses choix en tant qu’artiste central.</p>
+<p>Esta guía selecciona únicamente álbumes publicados bajo el nombre de Kelly. Esa regla deja fuera el disco de Miles Davis <cite>Someday My Prince Will Come</cite>, donde Kelly participa como sideman, así como la colaboración coacreditada con Wes Montgomery <cite>Smokin’ at the Half Note</cite>. Ambos son imprescindibles, pero los álbumes liderados por Kelly ofrecen una visión más clara de sus decisiones como artista central.</p>
 
 <p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=best-wynton-kelly-albums_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="best-wynton-kelly-albums" data-article-category="artists-listening" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Table des matières"><strong>Table des matières</strong><ol><li><a href="#five-essential-wynton-kelly-albums-at-a-glance">Cinq albums essentiels de Wynton Kelly en un coup d’œil</a></li><li><a href="#1-kelly-blue">1. Kelly Blue</a></li><li><a href="#2-kelly-great">2. Kelly Great</a></li><li><a href="#3-kelly-at-midnight">3. Kelly at Midnight</a></li><li><a href="#4-wynton-kelly">4. Wynton Kelly!</a></li><li><a href="#5-last-trio-session">5. Last Trio Session</a></li><li><a href="#four-wynton-kelly-concepts-to-practice">Quatre concepts de Wynton Kelly à travailler</a></li><li><a href="#where-to-start">Par où commencer</a></li></ol></nav>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#five-essential-wynton-kelly-albums-at-a-glance">Cinco álbumes esenciales de Wynton Kelly de un vistazo</a></li><li><a href="#1-kelly-blue">1. Kelly Blue</a></li><li><a href="#2-kelly-great">2. Kelly Great</a></li><li><a href="#3-kelly-at-midnight">3. Kelly at Midnight</a></li><li><a href="#4-wynton-kelly">4. Wynton Kelly!</a></li><li><a href="#5-last-trio-session">5. Last Trio Session</a></li><li><a href="#four-wynton-kelly-concepts-to-practice">Cuatro conceptos de Wynton Kelly para practicar</a></li><li><a href="#where-to-start">¿Por dónde empezar?</a></li></ol></nav>
 
-<h2 id="five-essential-wynton-kelly-albums-at-a-glance">Cinq albums essentiels de Wynton Kelly en un coup d’œil</h2>
+<h2 id="five-essential-wynton-kelly-albums-at-a-glance">Cinco álbumes esenciales de Wynton Kelly de un vistazo</h2>
 
 <table>
   <tbody>
-    <tr><th>Album</th><th>Enregistrement</th><th>Première parution</th><th>Format</th></tr>
-    <tr><td><cite>Kelly Blue</cite></td><td>19 février et 10 mars 1959</td><td>1959, Riverside</td><td>Trio et sextette</td></tr>
-    <tr><td><cite>Kelly Great</cite></td><td>12 août 1959</td><td>1960, Vee-Jay</td><td>Quintette hard bop</td></tr>
-    <tr><td><cite>Kelly at Midnight</cite></td><td>27 avril 1960</td><td>1960, Vee-Jay</td><td>Trio de piano</td></tr>
-    <tr><td><cite>Wynton Kelly!</cite></td><td>20–21 juillet 1961</td><td>1961, Vee-Jay</td><td>Trio de piano</td></tr>
-    <tr><td><cite>Last Trio Session</cite></td><td>4 août 1968</td><td>1990 sous ce titre</td><td>Trio studio d’archive</td></tr>
+    <tr><th>Álbum</th><th>Grabación</th><th>Primer lanzamiento</th><th>Formato</th></tr>
+    <tr><td><cite>Kelly Blue</cite></td><td>19 de febrero y 10 de marzo de 1959</td><td>1959, Riverside</td><td>Trío y sexteto</td></tr>
+    <tr><td><cite>Kelly Great</cite></td><td>12 de agosto de 1959</td><td>1960, Vee-Jay</td><td>Quinteto hard bop</td></tr>
+    <tr><td><cite>Kelly at Midnight</cite></td><td>27 de abril de 1960</td><td>1960, Vee-Jay</td><td>Trío de piano</td></tr>
+    <tr><td><cite>Wynton Kelly!</cite></td><td>20–21 de julio de 1961</td><td>1961, Vee-Jay</td><td>Trío de piano</td></tr>
+    <tr><td><cite>Last Trio Session</cite></td><td>4 de agosto de 1968</td><td>1990 bajo este título</td><td>Trío de estudio de archivo</td></tr>
   </tbody>
 </table>
 
-<p>Ces informations appellent deux corrections par rapport à l’article source. <cite>Kelly at Midnight</cite> fait entendre Paul Chambers, et non Sam Jones. <cite>Last Trio Session</cite> a été enregistré en 1968 avec Chambers et Jimmy Cobb, mais l’édition Century/Delmark portant ce titre parut en 1990 ; la musique avait déjà circulé sur le LP japonais <cite>On Powertree</cite> dans les années 1970.</p>
+<p>Estos datos corrigen dos puntos del artículo fuente. En <cite>Kelly at Midnight</cite> toca Paul Chambers, no Sam Jones. <cite>Last Trio Session</cite> se grabó en 1968 con Chambers y Jimmy Cobb, pero la edición de Century/Delmark con ese título salió en 1990; la música ya había circulado en el LP japonés <cite>On Powertree</cite> en los años setenta.</p>
 
 <h2 id="1-kelly-blue">1. Kelly Blue</h2>
 
-<p>Riverside publia <cite>Kelly Blue</cite> en 1959 à partir de deux séances new-yorkaises. Le morceau-titre et « Keep It Moving » emploient un sextette : Nat Adderley au cornet, Bobby Jaspar à la flûte, Benny Golson au saxophone ténor, Kelly au piano, Paul Chambers à la contrebasse et Jimmy Cobb à la batterie. Les prises de mars réduisent la formation au trio Kelly-Chambers-Cobb.</p>
+<p>Riverside publicó <cite>Kelly Blue</cite> en 1959 a partir de dos sesiones neoyorquinas. El tema titular y «Keep It Moving» emplean un sexteto: Nat Adderley a la corneta, Bobby Jaspar a la flauta, Benny Golson al saxofón tenor, Kelly al piano, Paul Chambers al contrabajo y Jimmy Cobb a la batería. Las tomas de marzo reducen el grupo al trío Kelly-Chambers-Cobb.</p>
 
-<p>Ce contraste fait de l’album une introduction idéale au style de piano de Wynton Kelly. En sextette, il place des réponses compactes autour des lignes arrangées des soufflants. En trio, sa personnalité rythmique passe au premier plan. Il expose une mélodie sans détour, y glisse une tournure blues, puis laisse une courte phrase retomber juste derrière ou devant l’accent attendu.</p>
+<p>Ese contraste hace del disco una introducción ideal al estilo de piano de Wynton Kelly. En sexteto coloca respuestas compactas alrededor de las líneas arregladas de los vientos. En trío su personalidad rítmica pasa al primer plano: expone una melodía con franqueza, desliza un giro de blues y deja caer una frase corta justo detrás o delante del acento esperado.</p>
 
-<h3>Ce qu’il faut écouter</h3>
+<h3>Qué escuchar</h3>
 
-<p>Écoutez la distance entre les accords de Kelly. Son comping est actif, mais jamais continu. Un accord répond à une phrase de cuivre, renforce un accent rythmique ou laisse le temps suivant ouvert. Les silences font partie intégrante du groove.</p>
+<p>Escucha la distancia entre los acordes de Kelly. Su comping es activo, pero nunca continuo. Un acorde responde a una frase de viento, refuerza un acento rítmico o deja abierto el tiempo siguiente. Los silencios forman parte esencial del groove.</p>
 
-<h3>Idée de travail</h3>
+<h3>Idea de práctica</h3>
 
-<p>Jouez un blues en 12 mesures avec seulement deux attaques de comping par mesure. Au chorus suivant, déplacez une attaque sur un contretemps. Employez les notes guides et une note de couleur plutôt qu’un accord complet à cinq sons. Enregistrez l’exercice et vérifiez si la pulsation reste convaincante pendant les silences.</p>
+<p>Toca un blues de 12 compases con solo dos ataques de comping por compás. En el siguiente chorus desplaza un ataque a un contratiempo. Emplea las notas guía y una nota de color en lugar de un acorde completo de cinco notas. Graba el ejercicio y comprueba si el pulso sigue resultando convincente durante los silencios.</p>
 
 <h2 id="2-kelly-great">2. Kelly Great</h2>
 
-<p><cite>Kelly Great</cite> a été enregistré le 12 août 1959 et publié par Vee-Jay en 1960. Le quintette associe Kelly, Chambers et Philly Joe Jones au trompettiste Lee Morgan et au saxophoniste ténor Wayne Shorter. Les cinq morceaux proviennent de la séance, notamment « Wrinkles », « June Night », « Mama ‘G’ », « What Know » et « Sydney ».</p>
+<p><cite>Kelly Great</cite> se grabó el 12 de agosto de 1959 y salió en Vee-Jay en 1960. El quinteto reúne a Kelly, Chambers y Philly Joe Jones con el trompetista Lee Morgan y el saxofonista tenor Wayne Shorter. Los cinco temas proceden de la sesión: «Wrinkles», «June Night», «Mama ‘G’», «What Know» y «Sydney».</p>
 
-<p>L’album place Kelly derrière une ligne de soufflants hard bop classique. L’attaque brillante de Morgan, le timbre plus sombre du ténor de Shorter et la batterie très articulée de Jones créent une pression différente des textures plus légères de <cite>Kelly Blue</cite>. Kelly y répond par un temps solide, des inflexions blues et un soutien harmonique concis.</p>
+<p>El álbum sitúa a Kelly detrás de una primera línea clásica de hard bop. El ataque brillante de Morgan, el timbre más oscuro del tenor de Shorter y la batería muy articulada de Jones generan una presión distinta a las texturas más ligeras de <cite>Kelly Blue</cite>. Kelly responde con tiempo sólido, inflexiones de blues y un apoyo armónico conciso.</p>
 
-<p>Pour un pianiste, la leçon centrale est le changement de rôle. Kelly n’accompagne pas chaque phrase dans le même registre : il soutient un soufflant par des syncopes dans le médium, dégage de l’espace quand la basse s’active et affermit une transition grâce à un accord plus présent dans le grave-médium.</p>
+<p>Para un pianista, la lección principal es el cambio de papel. Kelly no acompaña cada frase en el mismo registro: apoya a un viento con síncopas en el registro medio, despeja espacio cuando el bajo se vuelve activo y afianza una transición con un acorde más presente en el registro medio-grave.</p>
 
-<h3>Idée de travail</h3>
+<h3>Idea de práctica</h3>
 
-<p>Choisissez huit mesures d’un solo de blues et chantez la ligne du soufflant tout en faisant du comping dessous. Placez d’abord un accord après chaque phrase chantée, puis placez-en un avant la fin de la phrase. La seconde version doit créer de l’élan sans interrompre le soliste imaginé.</p>
+<p>Elige ocho compases de un solo de blues y canta la línea del viento mientras haces comping debajo. Coloca primero un acorde después de cada frase cantada y luego coloca uno antes de que termine la frase. La segunda versión debe generar impulso sin interrumpir al solista imaginario.</p>
 
 <h2 id="3-kelly-at-midnight">3. Kelly at Midnight</h2>
 
-<p>Enregistré aux Bell Sound Studios le 27 avril 1960, <cite>Kelly at Midnight</cite> réunit Kelly, Paul Chambers et Philly Joe Jones. Vee-Jay le publia en 1960. Le programme compact s’articule autour d’originaux de Kelly tels que « Pot Luck », « Skatin’ », « On Stage », « Weird Lullaby » et « Temperance ».</p>
+<p>Grabado en los Bell Sound Studios el 27 de abril de 1960, <cite>Kelly at Midnight</cite> reúne a Kelly, Paul Chambers y Philly Joe Jones. Vee-Jay lo publicó en 1960. El programa compacto gira en torno a originales de Kelly como «Pot Luck», «Skatin’», «On Stage», «Weird Lullaby» y «Temperance».</p>
 
-<p>Sans soufflants, l’interaction devient plus facile à observer. Chambers assure à la fois la fondation et la contre-ligne, tandis que Jones insuffle une impulsion franche vers l’avant. Le toucher de Kelly peut sembler léger alors même que le placement rythmique est tranchant. Ses idées de main droite naissent souvent de courts motifs plutôt que de longues guirlandes ininterrompues.</p>
+<p>Sin vientos, la interacción se observa con mayor claridad. Chambers ofrece a la vez base y contramelodía, mientras Jones imprime un empuje decidido hacia adelante. El toque de Kelly puede parecer ligero incluso cuando su colocación rítmica es afilada. Sus ideas de mano derecha suelen nacer de motivos breves más que de largas cadenas ininterrumpidas.</p>
 
-<p>Le langage blues y est également structurel, pas décoratif. Notes répétées, appoggiatures écrasées, triolets et phrasés en appel-réponse aident à organiser un solo sur l’ensemble de la forme. Kelly donne à une cellule simple une allure conversationnelle en modifiant son placement d’une énonciation à l’autre.</p>
+<p>El lenguaje de blues también es estructural, no decorativo. Notas repetidas, apoyaturas rápidas, tresillos y fraseo de llamada y respuesta organizan un solo a lo largo de toda la forma. Kelly da a una célula sencilla un tono conversacional cambiando su ubicación de una repetición a la siguiente.</p>
 
-<h3>Idée de travail</h3>
+<h3>Idea de práctica</h3>
 
-<p>Créez un motif blues de deux temps. Jouez-le quatre fois : une fois sur le temps, une fois en partant sur un contretemps, une fois avec une levée en triolet et une fois en omettant la dernière note. Limitez la main gauche aux tierces et aux septièmes. La variation de placement doit travailler davantage que l’ajout de notes.</p>
+<p>Crea un motivo de blues de dos tiempos. Tócalo cuatro veces: una a tiempo, una empezando en contratiempo, una con una anacrusa en tresillo y una omitiendo la última nota. Limita la mano izquierda a terceras y séptimas. La variación de colocación debe hacer más trabajo que añadir notas.</p>
 
 <h2 id="4-wynton-kelly">4. Wynton Kelly!</h2>
 
-<p><cite>Wynton Kelly!</cite> a été enregistré à Bell Sound les 20 et 21 juillet 1961 et publié par Vee-Jay la même année. Paul Chambers tient la contrebasse sur la majorité du programme, Sam Jones intervient sur trois plages et Jimmy Cobb assure la batterie tout du long. Le répertoire inclut « Autumn Leaves », « Surrey with the Fringe on Top », « Gone with the Wind » et « Come Rain or Come Shine ».</p>
+<p><cite>Wynton Kelly!</cite> se grabó en Bell Sound el 20 y 21 de julio de 1961 y salió en Vee-Jay ese mismo año. Paul Chambers toca el contrabajo en la mayor parte del programa, Sam Jones interviene en tres temas y Jimmy Cobb lleva la batería de principio a fin. El repertorio incluye «Autumn Leaves», «Surrey with the Fringe on Top», «Gone with the Wind» y «Come Rain or Come Shine».</p>
 
-<p>Les standards font de ce disque l’un des albums du Wynton Kelly Trio les plus utiles pour les élèves. Des formes connues permettent de concentrer l’écoute sur le toucher, la longueur des phrases, l’accompagnement et le swing. Kelly expose souvent assez de mélodie pour garder le thème reconnaissable, puis le remodèle par des accents blues et des déplacements rythmiques.</p>
+<p>Los estándares convierten este disco en uno de los álbumes del Wynton Kelly Trio más útiles para estudiantes. Las formas conocidas permiten centrar el oído en el toque, la longitud de las frases, el acompañamiento y el swing. Kelly suele exponer suficiente melodía para mantener reconocible el tema y luego lo moldea con acentos de blues y desplazamientos rítmicos.</p>
 
-<p>Comparez son traitement de la mélodie à ses lignes de solo. L’exposé mélodique adopte souvent un espacement plus large et des cadences affirmées. Pendant l’improvisation, une phrase compacte de main droite peut se répéter à cheval sur la barre de mesure tandis que la main gauche ne souligne que quelques jalons harmoniques.</p>
+<p>Compara su tratamiento de la melodía con sus líneas de solo. La exposición melódica suele adoptar un espaciado más amplio y cadencias claras. Durante la improvisación, una frase compacta de mano derecha puede repetirse cruzando la barra de compás mientras la mano izquierda subraya solo unos pocos hitos armónicos.</p>
 
-<h3>Idée de travail</h3>
+<h3>Idea de práctica</h3>
 
-<p>Prenez un standard et jouez sa mélodie de trois manières : sobrement, avec une inflexion blues par phrase, et en décalant les entrées de phrase d’une croche. Ne modifiez pas chaque note. La franchise du jeu de Kelly suppose que l’identité mélodique reste audible.</p>
+<p>Toma un estándar y toca su melodía de tres maneras: sobria, con una inflexión de blues por frase y desplazando las entradas de frase una corchea. No cambies todas las notas. La franqueza del toque de Kelly exige que la identidad melódica siga siendo audible.</p>
 
 <h2 id="5-last-trio-session">5. Last Trio Session</h2>
 
-<p>La musique de <cite>Last Trio Session</cite> a été enregistrée aux P.S. Recording Studios de Chicago le 4 août 1968. Kelly y joue avec Paul Chambers et Jimmy Cobb, et non Ron McClure. L’édition japonaise Century/Delmark parut en 1990, alors qu’un disque japonais antérieur intitulé <cite>On Powertree</cite> avait déjà diffusé la séance dans les années 1970.</p>
+<p>La música de <cite>Last Trio Session</cite> se grabó en los P.S. Recording Studios de Chicago el 4 de agosto de 1968. Kelly toca con Paul Chambers y Jimmy Cobb, no con Ron McClure. La edición japonesa Century/Delmark apareció en 1990, aunque un disco japonés anterior titulado <cite>On Powertree</cite> ya había difundido la sesión en los años setenta.</p>
 
-<p>Le programme associe chansons contemporaines, standards et matériel de Kelly, dont « Kelly’s Blues ». Des titres comme « Watch What Happens », « Light My Fire » et « Yesterday » montrent un trio rôdé appliquant son identité rythmique éprouvée au répertoire de son époque. Les arrangements restent économes : un groove net, une mélodie lisible et de l’espace pour des improvisations concises.</p>
+<p>El programa combina canciones contemporáneas, estándares y material de Kelly, incluido «Kelly’s Blues». Temas como «Watch What Happens», «Light My Fire» y «Yesterday» muestran a un trío rodado aplicando su identidad rítmica probada al repertorio de su época. Los arreglos son sobrios: un groove claro, melodía legible y espacio para improvisaciones concisas.</p>
 
-<p>Comme il s’agit d’une parution d’archive, la date de 1990 ne doit pas être confondue avec l’année d’enregistrement. C’est une séance de Kelly de la fin des années 1960 à laquelle une édition tardive donne une portée rétrospective.</p>
+<p>Al ser una edición de archivo, la fecha de 1990 no debe confundirse con el año de grabación. Se trata de una sesión de Kelly de finales de los años sesenta a la que un lanzamiento tardío confiere un valor retrospectivo.</p>
 
-<h3>Idée de travail</h3>
+<h3>Idea de práctica</h3>
 
-<p>Choisissez une mélodie pop et réduisez-la à quatre notes structurelles. Ajoutez un enregistrement de walking bass ou un métronome, puis faites du comping avec des voicings à trois notes entre les phrases mélodiques. Préservez l’identité du morceau tout en transformant son langage rythmique.</p>
+<p>Elige una melodía pop y redúcela a cuatro notas estructurales. Añade una grabación de walking bass o un metrónomo y haz comping con voicings de tres notas entre las frases melódicas. Conserva la identidad de la canción mientras transformas su lenguaje rítmico.</p>
 
-<h2 id="four-wynton-kelly-concepts-to-practice">Quatre concepts de Wynton Kelly à travailler</h2>
+<h2 id="four-wynton-kelly-concepts-to-practice">Cuatro conceptos de Wynton Kelly para practicar</h2>
 
-<h3>1. Le vocabulaire blues avec retenue</h3>
+<h3>1. Vocabulario de blues con mesura</h3>
 
-<p>Placez une appoggiature, une figure de notes répétées et une cellule en triolet dans un même chorus. Résistez à l’envie de réunir les trois dans chaque phrase. Le caractère blues ressort davantage lorsque chaque geste dispose d’espace autour de lui.</p>
+<p>Coloca una apoyatura, una figura de notas repetidas y una célula en tresillo dentro de un mismo chorus. Resiste la tentación de juntar las tres en cada frase. El carácter blues destaca más cuando cada gesto tiene espacio a su alrededor.</p>
 
-<h3>2. Le comping comme conversation</h3>
+<h3>2. El comping como conversación</h3>
 
-<p>Alternez une mesure de mélodie et une mesure de réponse en accords. Puis raccourcissez la réponse à deux temps. L’objectif est de réagir au dessin de la phrase, et non de remplir chaque symbole harmonique.</p>
+<p>Alterna un compás de melodía y un compás de respuesta en acordes. Después acorta la respuesta a dos tiempos. El objetivo es reaccionar al dibujo de la frase, no rellenar cada símbolo armónico.</p>
 
-<h3>3. Le swing par le placement</h3>
+<h3>3. Swing a través de la colocación</h3>
 
-<p>Répétez la même ligne de quatre notes avec trois accentuations différentes. Gardez un tempo fixe et évitez d’exagérer le rapport long–court des croches. Le swing dépend autant de l’articulation et du placement que de la durée des notes.</p>
+<p>Repite la misma línea de cuatro notas con tres acentuaciones distintas. Mantén un tempo fijo y evita exagerar la relación largo-corto de las corcheas. El swing depende tanto de la articulación y la colocación como de la duración de las notas.</p>
 
-<h3>4. Des voicings clairs et économes</h3>
+<h3>4. Voicings claros y sobrios</h3>
 
-<p>Travaillez d’abord les tierces et septièmes, puis ajoutez une sixte, une neuvième ou une treizième. Déplacez chaque voix de la plus courte distance possible. Un voicing transparent laisse de l’air à la basse, à la batterie et au soliste.</p>
+<p>Practica primero terceras y séptimas, y añade después una sexta, una novena o una trecena. Mueve cada voz la distancia más corta posible. Un voicing transparente deja aire al bajo, a la batería y al solista.</p>
 
-<p>Jazzify peut organiser ces principes en routine ciblée : un standard, un motif blues, un rythme de comping et un chorus enregistré pour réécoute. Travaillez le même matériau à plusieurs tempos avant d’accroître la complexité harmonique. L’exemple de Kelly prouve que la clarté et l’assurance rythmique comptent davantage que la quantité d’accords.</p>
+<p>Jazzify puede organizar estos principios en una rutina enfocada: un estándar, un motivo de blues, un ritmo de comping y un chorus grabado para volver a escucharlo. Trabaja el mismo material a distintos tempos antes de aumentar la complejidad armónica. El ejemplo de Kelly demuestra que la claridad y la seguridad rítmica importan más que la cantidad de acordes.</p>
 
-<h2 id="where-to-start">Par où commencer</h2>
+<h2 id="where-to-start">¿Por dónde empezar?</h2>
 
-<p>Commencez par <cite>Kelly Blue</cite> pour la présentation la plus complète de Kelly en pianiste de trio et leader de petite formation. Choisissez <cite>Kelly at Midnight</cite> pour le blues concentré et l’interaction en trio, <cite>Kelly Great</cite> pour les soufflants hard bop, <cite>Wynton Kelly!</cite> pour les standards, ou <cite>Last Trio Session</cite> pour un témoignage studio tardif.</p>
+<p>Empieza por <cite>Kelly Blue</cite> para la presentación más completa de Kelly como pianista de trío y líder de pequeña formación. Elige <cite>Kelly at Midnight</cite> para el blues concentrado y la interacción en trío, <cite>Kelly Great</cite> para los vientos de hard bop, <cite>Wynton Kelly!</cite> para los estándares o <cite>Last Trio Session</cite> para un testimonio de estudio tardío.</p>
 
-<p>Après ces cinq disques en leader, écoutez <cite>Someday My Prince Will Come</cite> et <cite>Smokin’ at the Half Note</cite> comme études complémentaires d’accompagnement. La comparaison éclaire particulièrement la réussite de Kelly : sa personnalité reste identifiable qu’il dirige un trio ou soutienne un autre grand improvisateur.</p>
+<p>Después de estos cinco discos como líder, escucha <cite>Someday My Prince Will Come</cite> y <cite>Smokin’ at the Half Note</cite> como estudios complementarios de acompañamiento. La comparación aclara el logro de Kelly: su personalidad sigue siendo inconfundible tanto cuando lidera un trío como cuando respalda a otro gran improvisador.</p>
 
 <p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=best-wynton-kelly-albums_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="best-wynton-kelly-albums" data-article-category="artists-listening" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

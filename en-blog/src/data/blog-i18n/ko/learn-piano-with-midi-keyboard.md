@@ -1,186 +1,186 @@
 ---
-title: "Apprendre le piano avec un clavier MIDI : la feuille de route jazz"
+title: "MIDI 키보드로 피아노 배우기: 재즈 입문 로드맵"
 slug: "learn-piano-with-midi-keyboard"
 translationKey: "learn-piano-with-midi-keyboard"
-description: "Apprenez le piano avec un clavier MIDI grâce à une feuille de route jazz : matériel, posture, shell voicings, travail des ii–V–I et outils navigateur réagissant en temps réel."
-primaryKeyword: "apprendre le piano avec clavier MIDI"
-secondaryKeywords: ["clavier MIDI débutant","config MIDI piano jazz","pratique piano Web MIDI","apprendre piano jazz maison"]
+description: "MIDI 키보드로 재즈 피아노를 배우는 단계별 로드맵: 최소 장비, 자세, 셸 보이싱, ii–V–I 연습, 실시간 반응하는 브라우저 도구 활용법."
+primaryKeyword: "MIDI 키보드 피아노 배우기"
+secondaryKeywords: ["초보자 MIDI 키보드","재즈 피아노 MIDI 세팅","Web MIDI 피아노 연습","집에서 재즈 피아노 배우기"]
 originalUrl: "https://ko.jazzify.jp/blog/learn-piano-with-midi-keyboard/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "gear-setup"
-categoryLabel: "Matériel & config"
-tags: ["apprendre le piano avec clavier MIDI","clavier MIDI débutant","config MIDI piano jazz","pratique piano Web MIDI","apprendre piano jazz maison"]
+categoryLabel: "장비 & 세팅"
+tags: ["MIDI 키보드 피아노 배우기","초보자 MIDI 키보드","재즈 피아노 MIDI 세팅","Web MIDI 피아노 연습","집에서 재즈 피아노 배우기"]
 relatedSlugs: ["midi-keyboard-piano-lessons","midi-keyboard-practice","connect-midi-keyboard-ipad"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Vous pouvez <strong>apprendre le piano avec un clavier MIDI</strong> sans acheter d’instrument acoustique ni de piano numérique encombrant. Un contrôleur compact envoie des messages de note enfoncée et relâchée à votre ordinateur, tablette ou téléphone, où un logiciel les transforme en son et en retours immédiats. Pour le jazz, cette configuration est particulièrement pratique : elle vous permet de travailler les voicings, les lignes de notes guides et l’improvisation sur des pistes d’accompagnement ou des exercices guidés à toute heure.</p>
+<p>어쿠스틱 피아노나 거대한 디지털 피아노를 사지 않고도 <strong>MIDI 키보드로 피아노를 배울 수</strong> 있습니다. 컴팩트한 컨트롤러가 건반을 누르고 떼는 신호를 컴퓨터·태블릿·스마트폰으로 보내면 소프트웨어가 이를 소리와 즉각적인 피드백으로 바꿔 줍니다. 특히 재즈에서는 백킹 트랙이나 가이드 연습에 맞춰 언제든 보이싱, 가이드 톤, 즉흥 연주를 연습할 수 있어 매우 실용적입니다.</p>
 
-<p>Cette feuille de route suppose que vous partez de zéro ou que vous reprenez après des années d’arrêt. Elle privilégie les compétences réellement utilisées par les pianistes de jazz — shell voicings, positions rootless, ressenti swing et formation auditive — plutôt que des études classiques qui ne se transposent pas directement aux standards.</p>
+<p>이 로드맵은 완전 입문자나 오랜만에 다시 시작하는 분을 기준으로 작성했습니다. 스탠다드로 바로 이어지지 않는 클래식 에튀드 대신 재즈 피아니스트가 실제로 쓰는 기술—셸 보이싱, 루트리스 포지션, 스윙 감각, 청음 훈련—에 집중합니다.</p>
 
 <p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=learn-piano-with-midi-keyboard_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="learn-piano-with-midi-keyboard" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#what-a-midi-keyboard-does-and-does-not-do">Ce qu’un clavier MIDI fait (et ne fait pas)</a></li><li><a href="#minimum-gear-for-a-reliable-setup">Le matériel minimum pour une config fiable</a></li><li><a href="#week-1-2-physical-setup-and-note-geography">Semaines 1–2 : posture et repères sur le clavier</a></li><li><a href="#week-3-4-intervals-and-basic-seventh-chords">Semaines 3–4 : intervalles et accords de septième de base</a></li><li><a href="#month-2-shell-voicings-and-the-ii-v-i-in-c">Mois 2 : shell voicings et ii–V–I en C</a></li><li><a href="#month-3-swing-feel-and-comping-rhythm">Mois 3 : ressenti swing et rythme de comping</a></li><li><a href="#choosing-practice-software">Choisir un logiciel d’entraînement</a></li><li><a href="#common-mistakes-when-learning-on-midi">Erreurs courantes en apprenant sur MIDI</a></li><li><a href="#sample-12-week-progress-checklist">Exemple de feuille de route sur 12 semaines</a></li><li><a href="#month-4-ear-training-on-the-controller">Mois 4 : formation auditive sur le contrôleur</a></li><li><a href="#building-a-practice-space-at-home">Aménager son espace de travail à la maison</a></li><li><a href="#when-to-upgrade-your-keyboard">Quand passer à un clavier supérieur</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<nav class="article-toc" aria-label="목차"><strong>목차</strong><ol><li><a href="#what-a-midi-keyboard-does-and-does-not-do">MIDI 키보드가 하는 일과 하지 않는 일</a></li><li><a href="#minimum-gear-for-a-reliable-setup">안정적인 세팅을 위한 최소 장비</a></li><li><a href="#week-1-2-physical-setup-and-note-geography">1~2주차: 자세와 건반 지형 익히기</a></li><li><a href="#week-3-4-intervals-and-basic-seventh-chords">3~4주차: 음정과 기본 세븐스 코드</a></li><li><a href="#month-2-shell-voicings-and-the-ii-v-i-in-c">2개월차: 셸 보이싱과 C 키 ii–V–I</a></li><li><a href="#month-3-swing-feel-and-comping-rhythm">3개월차: 스윙 감각과 컴핑 리듬</a></li><li><a href="#choosing-practice-software">연습 소프트웨어 고르기</a></li><li><a href="#common-mistakes-when-learning-on-midi">MIDI로 배울 때 자주 하는 실수</a></li><li><a href="#sample-12-week-progress-checklist">12주 성장 체크리스트 예시</a></li><li><a href="#month-4-ear-training-on-the-controller">4개월차: 컨트롤러로 하는 청음 훈련</a></li><li><a href="#building-a-practice-space-at-home">집에 연습 공간 꾸미기</a></li><li><a href="#when-to-upgrade-your-keyboard">키보드를 업그레이드할 시점</a></li><li><a href="#summary">요약</a></li></ol></nav>
 
-<h2 id="what-a-midi-keyboard-does-and-does-not-do">Ce qu’un clavier MIDI fait (et ne fait pas)</h2>
+<h2 id="what-a-midi-keyboard-does-and-does-not-do">MIDI 키보드가 하는 일과 하지 않는 일</h2>
 
-<p>Un clavier MIDI est un contrôleur. Il ne contient pas de sons de piano intégrés, sauf s’il s’agit d’un modèle hybride explicitement muni d’un générateur sonore. Quand vous appuyez sur le C central, le clavier envoie le numéro de note MIDI 60 accompagné d’une valeur de vélocité (0–127). Votre appli ou navigateur interprète ce message et produit le son via vos enceintes ou votre casque.</p>
+<p>MIDI 키보드는 컨트롤러입니다. 음원이 내장된 하이브리드 모델이 아니라면 자체 피아노 소리가 나지 않습니다. 가온 C를 누르면 키보드가 MIDI 노트 번호 60과 벨로시티 값(0–127)을 전송하고, 앱이나 브라우저가 이를 해석해 스피커나 헤드폰으로 소리를 냅니다.</p>
 
-<p>Cette séparation est un avantage pour apprendre :</p>
+<p>이렇게 역할이 분리되어 있으면 학습에 유리한 점이 많습니다.</p>
 
 <ul>
-  <li>Vous pouvez changer de son — piano acoustique, Rhodes, nappes — sans acheter de matériel supplémentaire.</li>
-  <li>Les applis peuvent surligner les bonnes notes, évaluer le timing ou couper votre main gauche pendant que vous improvisez.</li>
-  <li>Un contrôleur 61 touches pèse quelques kilos et se glisse facilement sous un bureau.</li>
+  <li>추가 장비 없이 어쿠스틱 피아노, 로즈(Rhodes), 패드 등 다양한 음색으로 바꿀 수 있습니다.</li>
+  <li>앱이 맞는 음을 강조 표시하거나, 타이밍을 채점하거나, 즉흥 연주 중 왼손 파트를 뮤트해 줄 수 있습니다.</li>
+  <li>61건반 컨트롤러는 몇 kg밖에 안 되어 책상 아래에 쉽게 수납됩니다.</li>
 </ul>
 
-<p>Ce que vous perdez par rapport à un piano acoustique : le toucher lourd à marteaux sur les modèles d’entrée de gamme, l’étendue complète de 88 touches sur les petits claviers et la résonance sympathique des cordes. Pour débuter le jazz, ces compromis sont parfaitement acceptables si vous travaillez avec méthode.</p>
+<p>어쿠스틱 피아노에 비해 포기해야 하는 부분은 입문 모델의 해머 액션 타건감, 소형 건반의 88건반 풀 음역, 그리고 현의 공명감입니다. 하지만 재즈를 시작하는 단계에서는 체계적으로 연습한다면 충분히 감수할 만한 타협입니다.</p>
 
-<h2 id="minimum-gear-for-a-reliable-setup">Le matériel minimum pour une config fiable</h2>
+<h2 id="minimum-gear-for-a-reliable-setup">안정적인 세팅을 위한 최소 장비</h2>
 
 <table>
   <thead>
-    <tr><th>Élément</th><th>Pourquoi c’est important pour le jazz</th></tr>
+    <tr><th>장비</th><th>재즈 연습에서 중요한 이유</th></tr>
   </thead>
   <tbody>
-    <tr><td>Clavier MIDI 61 touches (semi-lesté ou mieux)</td><td>Couvre confortablement le comping en F–G et offre assez d’étendue pour les voicings à deux mains dans la plupart des standards</td></tr>
-    <tr><td>Câble USB (compatible données)</td><td>Les câbles de charge seule échouent silencieusement ; utilisez celui fourni avec le clavier</td></tr>
-    <tr><td>Ordinateur, iPad ou iPhone</td><td>Fait tourner les applis navigateur en Web MIDI ou les logiciels natifs</td></tr>
-    <tr><td>Casque fermé</td><td>Permet d’entendre le mouvement de basse des voicings main gauche sans déranger les voisins</td></tr>
-    <tr><td>Pédale de sustain (CC 64)</td><td>Essentielle pour le comping en ballade et lier les notes d’accord d’une mesure à l’autre</td></tr>
+    <tr><td>61건반 MIDI 키보드 (세미 웨이티드 이상)</td><td>F–G 컴핑 영역을 여유롭게 덮고 대부분 스탠다드의 양손 보이싱을 소화</td></tr>
+    <tr><td>USB 케이블 (데이터 전송 지원)</td><td>충전 전용 케이블은 조용히 실패함. 키보드 동봉 케이블 사용 권장</td></tr>
+    <tr><td>컴퓨터, iPad 또는 iPhone</td><td>Web MIDI 브라우저 앱이나 네이티브 소프트웨어 실행</td></tr>
+    <tr><td>밀폐형 헤드폰</td><td>이웃 방해 없이 왼손 보이싱의 베이스 움직임까지 또렷이 청취</td></tr>
+    <tr><td>서스테인 페달 (CC 64)</td><td>발라드 컴핑과 마디 간 코드 음 연결에 필수</td></tr>
   </tbody>
 </table>
 
-<p>Si vous voyagez souvent, lisez notre comparatif <a href="https://ko.jazzify.jp/blog/49-vs-61-key-midi-keyboard-jazz/">49 ou 61 touches pour apprendre le piano jazz</a> avant de choisir un format plus petit.</p>
+<p>이동이 잦다면 더 작은 건반을 사기 전에 <a href="https://ko.jazzify.jp/blog/49-vs-61-key-midi-keyboard-jazz/">재즈 피아노 49건반 vs 61건반 비교</a>를 먼저 확인해 보세요.</p>
 
-<h2 id="week-1-2-physical-setup-and-note-geography">Semaines 1–2 : posture et repères sur le clavier</h2>
+<h2 id="week-1-2-physical-setup-and-note-geography">1~2주차: 자세와 건반 지형 익히기</h2>
 
-<p>Avant l’harmonie, installez la posture et la géographie du clavier. Asseyez-vous de manière à avoir les avant-bras à peu près parallèles au sol. Placez le clavier pour que le C central (MIDI 60) soit légèrement à gauche du centre — vous passerez plus de temps entre le F sous le C central et le C deux octaves au-dessus.</p>
+<p>화성에 들어가기 전에 자세와 건반 위치 감각부터 잡습니다. 팔뚝이 바닥과 거의 평행하도록 의자 높이를 맞추고, 가온 C(MIDI 60)가 몸 정중앙보다 살짝 왼쪽에 오도록 키보드를 배치하세요. 가온 C 아래 F부터 두 옥타브 위 C 사이에서 대부분의 시간을 보내게 됩니다.</p>
 
-<h3>Exercice quotidien de 10 minutes</h3>
+<h3>매일 10분 기초 드릴</h3>
 
 <ol>
-  <li>Jouez la gamme de C majeur en montant et en descendant : C–D–E–F–G–A–B–C, mains séparées, à la noire = 60 BPM.</li>
-  <li>Nommez les touches blanches à voix haute en jouant : « C, D, E… » jusqu’à ne plus hésiter.</li>
-  <li>Repérez tous les C du clavier grâce aux groupes de deux touches noires.</li>
-  <li>Jouez C–E–G (triade de C majeur) à l’état fondamental, puis E–G–C (1er renversement), puis G–C–E (2e renversement).</li>
+  <li>양손 따로 4분음표 = 60 BPM에서 C 메이저 스케일(C–D–E–F–G–A–B–C)을 상행·하행합니다.</li>
+  <li>망설임이 없어질 때까지 흰건반을 치며 “C, D, E…” 하고 음이름을 소리 내어 읽습니다.</li>
+  <li>검은건반 두 개 묶음을 기준으로 키보드 위의 모든 C를 찾아냅니다.</li>
+  <li>C 메이저 트라이어드를 기본 위치(C–E–G), 1전위(E–G–C), 2전위(G–C–E)로 연주합니다.</li>
 </ol>
 
-<p>Surveillez la vélocité si votre appli l’affiche. Visez un son homogène entre les doigts 2, 3 et 4 — ceux que les voicings jazz sollicitent le plus.</p>
+<p>앱에 벨로시티가 표시된다면 재즈 보이싱에서 가장 많이 쓰는 2·3·4번 손가락의 소리가 고르게 나오는지 확인해 보세요.</p>
 
-<h2 id="week-3-4-intervals-and-basic-seventh-chords">Semaines 3–4 : intervalles et accords de septième de base</h2>
+<h2 id="week-3-4-intervals-and-basic-seventh-chords">3~4주차: 음정과 기본 세븐스 코드</h2>
 
-<p>L’harmonie jazz vit à travers les tierces et les septièmes. Apprenez à repérer visuellement une tierce mineure (C à E♭), une tierce majeure (C à E) et un triton (C à F♯) sur le clavier avant de mémoriser des tableaux d’accords.</p>
+<p>재즈 화성은 3도와 7도 위에 세워집니다. 코드표를 외우기 전에 건반에서 단3도(C–E♭), 장3도(C–E), 트라이톤(C–F♯)을 눈으로 즉시 구분할 수 있어야 합니다.</p>
 
-<p>Construisez ces accords de septième depuis la fondamentale vers le haut :</p>
-
-<ul>
-  <li><strong>Cmaj7 :</strong> C–E–G–B</li>
-  <li><strong>Dm7 :</strong> D–F–A–C</li>
-  <li><strong>G7 :</strong> G–B–D–F</li>
-  <li><strong>Am7 :</strong> A–C–E–G</li>
-</ul>
-
-<p>Ces quatre accords reviennent dans d’innombrables standards. Jouez-les en accords plaqués à la main gauche tout en tapant des noires sur votre genou avec la main droite pour intérioriser la pulsation. Si la construction des accords est nouvelle pour vous, démarrez avec <a href="https://ko.jazzify.jp/blog/jazz-piano-chords-for-beginners/">les accords de piano jazz pour débutants</a>.</p>
-
-<h2 id="month-2-shell-voicings-and-the-ii-v-i-in-c">Mois 2 : shell voicings et ii–V–I en C</h2>
-
-<p>Les shell voicings utilisent trois notes : fondamentale (optionnelle plus tard à la main gauche), tierce et septième. En C majeur :</p>
+<p>근음에서 위로 쌓아 올리며 네 가지 세븐스 코드를 익히세요.</p>
 
 <ul>
-  <li><strong>Shell voicing de Dm7 :</strong> D–F–C (fondamentale, tierce mineure, septième mineure)</li>
-  <li><strong>Shell voicing de G7 :</strong> G–B–F (fondamentale, tierce majeure, septième mineure)</li>
-  <li><strong>Shell voicing de Cmaj7 :</strong> C–E–B (fondamentale, tierce majeure, septième majeure)</li>
+  <li><strong>Cmaj7:</strong> C–E–G–B</li>
+  <li><strong>Dm7:</strong> D–F–A–C</li>
+  <li><strong>G7:</strong> G–B–D–F</li>
+  <li><strong>Am7:</strong> A–C–E–G</li>
 </ul>
 
-<p>Travaillez la boucle Dm7 → G7 → Cmaj7 → Cmaj7 (une mesure par accord) à 80 BPM avec le métronome sur les temps 2 et 4. Descendez ensuite toute la forme vers Cm7–F7–B♭maj7 une fois la version en C majeur devenue automatique.</p>
+<p>이 네 코드는 수많은 스탠다드에 등장합니다. 왼손으로 코드를 짚으면서 오른손으로 무릎에 4분음표를 두드려 펄스를 몸에 익히세요. 코드 구성이 처음이라면 <a href="https://ko.jazzify.jp/blog/jazz-piano-chords-for-beginners/">초보자를 위한 재즈 피아노 코드</a>부터 시작하는 것이 좋습니다.</p>
 
-<p>Les shell voicings apprennent à votre main où vivent les notes guides — la tierce et la septième qui définissent la qualité de l’accord. Notre <a href="https://ko.jazzify.jp/blog/jazz-piano-shell-voicings/">guide des shell voicings</a> détaille la conduite des voix pour relier en douceur la tierce d’un accord à la septième du suivant.</p>
+<h2 id="month-2-shell-voicings-and-the-ii-v-i-in-c">2개월차: 셸 보이싱과 C 키 ii–V–I</h2>
 
-<h2 id="month-3-swing-feel-and-comping-rhythm">Mois 3 : ressenti swing et rythme de comping</h2>
-
-<p>Le MIDI permet trop facilement de jouer les bonnes notes avec un rythme rigide. Le jazz demande des croches inégales : long-court, long-court. Réglez un métronome à 60 BPM et frappez dans vos mains sur les temps 2 et 4. Accompagnez ensuite vos shell voicings avec le rythme Charleston : court sur le temps 1, long sur le « et » du 2, court sur le 3, silence sur le 4.</p>
-
-<p>Sur un blues en F, jouez F7–B♭7–F7–F7 | B♭7–B♭7–F7–F7 | C7–B♭7–F7–C7 uniquement en shell voicings. Enregistrez-vous et écoutez si le temps 2 arrive trop tôt ou trop tard. Les applis navigateur qui évaluent le rythme sont très utiles ici car elles comparent l’horodatage de vos notes à la grille.</p>
-
-<h2 id="choosing-practice-software">Choisir un logiciel d’entraînement</h2>
-
-<p>Toutes les applis de piano n’enseignent pas la conduite des voix jazz. Recherchez des outils qui :</p>
+<p>셸 보이싱은 근음(나중에 왼손에서 생략 가능), 3도, 7도의 세 음으로 이루어집니다. C 메이저 예시:</p>
 
 <ul>
-  <li>Acceptent le Web MIDI dans votre navigateur sans plugin natif.</li>
-  <li>Affichent les chiffrages d’accords (Dm7, G7alt, Cmaj9) plutôt que la seule notation classique.</li>
-  <li>Proposent des pistes d’accompagnement ou des sections rythmiques simulées en swing et en bossa.</li>
-  <li>Offrent un retour visuel immédiat sur les fausses notes sans interrompre la lecture.</li>
+  <li><strong>Dm7 셸 보이싱:</strong> D–F–C (근음, 단3도, 단7도)</li>
+  <li><strong>G7 셸 보이싱:</strong> G–B–F (근음, 장3도, 단7도)</li>
+  <li><strong>Cmaj7 셸 보이싱:</strong> C–E–B (근음, 장3도, 장7도)</li>
 </ul>
 
-<p>Des applis comme iReal Pro excellent pour jouer des grilles ; des plateformes guidées comme Jazzify ajoutent des exercices progressifs sur les voicings. Une semaine équilibrée associe lecture de grilles et leçons structurées — consultez <a href="https://ko.jazzify.jp/blog/best-apps-for-jazz-practice/">les meilleures applis pour travailler le jazz</a> pour un comparatif complet.</p>
+<p>메트로놈을 2·4박 80 BPM에 맞추고 Dm7 → G7 → Cmaj7 → Cmaj7(각 1마디)을 반복합니다. C 메이저가 자동화되면 전체를 한 음 내려 Cm7–F7–B♭maj7로 옮기세요.</p>
 
-<h2 id="common-mistakes-when-learning-on-midi">Erreurs courantes en apprenant sur MIDI</h2>
+<p>셸 보이싱은 코드의 성격을 결정하는 가이드 톤(3도와 7도)의 위치를 손에 각인시켜 줍니다. 앞 코드의 3도를 다음 코드의 7도로 부드럽게 잇는 보이스 리딩은 <a href="https://ko.jazzify.jp/blog/jazz-piano-shell-voicings/">셸 보이싱 가이드</a>에서 자세히 다룹니다.</p>
+
+<h2 id="month-3-swing-feel-and-comping-rhythm">3개월차: 스윙 감각과 컴핑 리듬</h2>
+
+<p>MIDI 연습에서는 음은 맞는데 리듬이 경직되기 쉽습니다. 재즈는 길고 짧은 불균등한 8분음표(스윙)가 생명입니다. 메트로놈을 60 BPM에 맞추고 2박과 4박에 손뼉을 쳐 본 뒤, 셸 보이싱에 찰스턴 리듬(1박 짧게, 2박 뒤 ‘앤’ 길게, 3박 짧게, 4박 쉼표)을 입혀 보세요.</p>
+
+<p>F 블루스(F7–B♭7–F7–F7 | B♭7–B♭7–F7–F7 | C7–B♭7–F7–C7)를 셸 보이싱만으로 연주하고 녹음해 2박이 빨라지거나 늦어지지 않는지 들어 보세요. 음 입력 시각을 그리드와 대조해 주는 브라우저 앱이 이때 큰 도움이 됩니다.</p>
+
+<h2 id="choosing-practice-software">연습 소프트웨어 고르기</h2>
+
+<p>모든 피아노 앱이 재즈 보이스 리딩을 가르치지는 않습니다. 다음 조건을 갖춘 도구를 고르세요.</p>
 
 <ul>
-  <li><strong>Ignorer la latence :</strong> le Bluetooth introduit un décalage qui ruine le swing. Utilisez l’USB pour travailler le temps.</li>
-  <li><strong>Jouer tout le temps avec la pédale enfoncée :</strong> la pédale masque les doigtés imprécis. Travaillez d’abord vos shell voicings à sec.</li>
-  <li><strong>Sauter la transposition :</strong> jouez les ii–V–I dans toutes les tonalités, pas seulement C et F. Déplacez les positions par demi-ton chaque jour.</li>
-  <li><strong>Regarder ses mains plutôt que la grille :</strong> en jazz, il faut lire les chiffrages d’accords. Cachez le clavier virtuel ou détournez le regard après le premier mois.</li>
-  <li><strong>Rester à une seule nuance de vélocité :</strong> travaillez la dynamique — ghost notes à vélocité 30, accents à 90.</li>
+  <li>별도 플러그인 없이 브라우저에서 Web MIDI를 지원할 것.</li>
+  <li>클래식 오선보만이 아니라 Dm7, G7alt, Cmaj9 같은 코드 기호를 표시할 것.</li>
+  <li>스윙과 보사노바 백킹 트랙 또는 리듬 섹션을 제공할 것.</li>
+  <li>연주를 끊지 않고 틀린 음에 즉각적인 시각 피드백을 줄 것.</li>
 </ul>
 
-<h2 id="sample-12-week-progress-checklist">Exemple de feuille de route sur 12 semaines</h2>
+<p>iReal Pro는 코드 진행 반주에 뛰어나고, Jazzify 같은 가이드 플랫폼은 단계별 보이싱 드릴을 더해 줍니다. 균형 잡힌 주간 루틴을 위해 <a href="https://ko.jazzify.jp/blog/best-apps-for-jazz-practice/">재즈 연습 추천 앱 비교</a>도 함께 살펴보세요.</p>
+
+<h2 id="common-mistakes-when-learning-on-midi">MIDI로 배울 때 자주 하는 실수</h2>
+
+<ul>
+  <li><strong>레이턴시 방치:</strong> 블루투스 지연은 스윙을 망칩니다. 타임 연습에는 반드시 USB를 쓰세요.</li>
+  <li><strong>페달을 계속 밟고 치기:</strong> 페달은 부정확한 운지를 가립니다. 셸 보이싱은 먼저 페달 없이 연습하세요.</li>
+  <li><strong>전조 건너뛰기:</strong> C와 F에만 머물지 말고 매일 반음씩 옮겨 전 키에서 ii–V–I을 치세요.</li>
+  <li><strong>코드표 대신 손만 쳐다보기:</strong> 재즈는 코드 기호를 읽어야 합니다. 첫 달이 지나면 가상 건반을 숨기거나 시선을 떼세요.</li>
+  <li><strong>단조로운 벨로시티:</strong> 고스트 노트는 벨로시티 30, 악센트는 90처럼 다이내믹 폭을 연습하세요.</li>
+</ul>
+
+<h2 id="sample-12-week-progress-checklist">12주 성장 체크리스트 예시</h2>
 
 <table>
   <thead>
-    <tr><th>Semaines</th><th>Objectif</th><th>Test</th></tr>
+    <tr><th>주차</th><th>목표</th><th>확인 테스트</th></tr>
   </thead>
   <tbody>
-    <tr><td>1–2</td><td>Gamme majeure, renversements de triades</td><td>Jouer C majeur à la noire = 80 sans fausse note</td></tr>
-    <tr><td>3–4</td><td>Quatre accords de septième de base</td><td>Épeler Dm7 et G7 de mémoire</td></tr>
-    <tr><td>5–6</td><td>Shell voicings sur ii–V–I en C, F, B♭</td><td>Enchaîner à la noire = 100 au métronome</td></tr>
-    <tr><td>7–8</td><td>Blues en F en shell voicings</td><td>Accompagner 12 mesures sans s’arrêter</td></tr>
-    <tr><td>9–10</td><td>Voicings rootless Type A sur ii–V–I</td><td>Jouer Dm7(9)–G7(13)–Cmaj7(9)</td></tr>
-    <tr><td>11–12</td><td>Mélodie + comping sur un standard</td><td>Jouer la section A d’« Autumn Leaves »</td></tr>
+    <tr><td>1~2</td><td>메이저 스케일, 트라이어드 자리바꿈</td><td>4분음표 = 80에서 C 메이저 무실수 연주</td></tr>
+    <tr><td>3~4</td><td>기본 세븐스 코드 4종</td><td>Dm7과 G7 구성음을 암기로 말하기</td></tr>
+    <tr><td>5~6</td><td>C, F, B♭ 키 ii–V–I 셸 보이싱</td><td>메트로놈 4분음표 = 100에서 매끄럽게 연결</td></tr>
+    <tr><td>7~8</td><td>셸 보이싱으로 F 블루스</td><td>12마디 멈추지 않고 컴핑</td></tr>
+    <tr><td>9~10</td><td>ii–V–I Type A 루트리스 보이싱</td><td>Dm7(9)–G7(13)–Cmaj7(9) 연주</td></tr>
+    <tr><td>11~12</td><td>스탠다드 멜로디 + 컴핑</td><td>‘Autumn Leaves’ A 섹션 연주</td></tr>
   </tbody>
 </table>
 
-<h2 id="month-4-ear-training-on-the-controller">Mois 4 : formation auditive sur le contrôleur</h2>
+<h2 id="month-4-ear-training-on-the-controller">4개월차: 컨트롤러로 하는 청음 훈련</h2>
 
-<p>Utilisez des applis MIDI qui jouent un accord et vous demandent de le rejouer. Commencez par des exercices centrés sur la qualité :</p>
+<p>코드를 들려주고 건반으로 따라 치게 하는 MIDI 앱을 활용해 코드 성격 구분부터 시작하세요.</p>
 
 <ul>
-  <li>Entendre Cmaj7 (C–E–G–B) → le rejouer en moins de trois secondes.</li>
-  <li>Comparer Dm7 et D7 côte à côte — la septième mineure (C) face à la septième majeure (C♯) change immédiatement la couleur.</li>
-  <li>Entendre un ii–V–I en F (Gm7–C7–Fmaj7) → dessiner les shell voicings avant les accords complets.</li>
+  <li>Cmaj7(C–E–G–B)을 듣고 3초 안에 그대로 치기.</li>
+  <li>Dm7과 D7을 나란히 비교하기 — 단7도(C)와 장3도/장7도 변화가 색채를 즉시 바꿉니다.</li>
+  <li>F 키 ii–V–I(Gm7–C7–Fmaj7)을 듣고 풀 코드 전에 먼저 셸 보이싱으로 잡아 보기.</li>
 </ul>
 
-<p>Puisque le MIDI transmet les hauteurs exactes, les applis séparent les erreurs de notes des erreurs de rythme — un G7(♭9) joué G–B–D–F–A♮ sera signalé faux même si votre placement est impeccable.</p>
+<p>MIDI는 정확한 음높이를 기록하므로 앱이 리듬 실수와 음정 실수를 분리해 알려 줍니다. G7(♭9)을 G–B–D–F–A♮로 치면 타이밍이 완벽해도 바로 지적해 줍니다.</p>
 
-<h2 id="building-a-practice-space-at-home">Aménager son espace de travail à la maison</h2>
+<h2 id="building-a-practice-space-at-home">집에 연습 공간 꾸미기</h2>
 
-<p>Une config MIDI prend bien moins de place qu’un piano droit. Encombrement minimum : 100 cm de largeur de bureau pour un 61 touches, une chaise réglable en hauteur et un support pour téléphone ou tablette à hauteur des yeux. Faites passer les câbles derrière le bureau afin que la tension sur le fil USB n’abîme pas le port à force de brancher/débrancher chaque jour.</p>
+<p>MIDI 세팅은 업라이트 피아노보다 훨씬 적은 공간만 있으면 됩니다. 61건반 기준 폭 100cm 책상, 높이 조절 의자, 눈높이에 맞춘 스마트폰·태블릿 거치대가 기본입니다. 매일 꽂고 빼며 USB 포트가 손상되지 않도록 케이블은 책상 뒤로 깔끔하게 정리해 두세요.</p>
 
-<p>Un casque fermé vous aide à entendre si la tierce de Dm7 (F) frotte avec la neuvième ajoutée à la main droite. Gardez un aide-mémoire des chiffrages imprimé le premier mois, puis rangez-le dès que vous savez épeler Dm7, G7 et Cmaj7 de mémoire en moins de cinq secondes chacun.</p>
+<p>밀폐형 헤드폰을 쓰면 Dm7의 3도(F)가 오른손에 얹은 9도와 부딪히는지 바로 들립니다. 첫 달에는 코드 기호 요약표를 인쇄해 두고, Dm7·G7·Cmaj7 구성음을 5초 안에 암기로 떠올릴 수 있게 되면 치우세요.</p>
 
-<h2 id="when-to-upgrade-your-keyboard">Quand passer à un clavier supérieur</h2>
+<h2 id="when-to-upgrade-your-keyboard">키보드를 업그레이드할 시점</h2>
 
-<p>Restez sur un contrôleur 61 touches jusqu’à ce que les shell voicings et un standard complet soient fluides. Les signes qu’il est temps d’évoluer :</p>
+<p>셸 보이싱과 스탠다드 한 곡이 자연스러워질 때까지는 61건반 컨트롤러로 충분합니다. 업그레이드를 고민할 신호는 다음과 같습니다.</p>
 
 <ul>
-  <li>Vous avez besoin de fondamentales main gauche sous C2 pour des lignes de basse authentiques.</li>
-  <li>Les touches semi-lestées vous paraissent trop souples pour nuancer les ballades.</li>
-  <li>Vous voulez des haut-parleurs intégrés pour jouer rapidement sans ordinateur.</li>
+  <li>본격적인 베이스 라인을 위해 C2 아래 왼손 근음이 필요할 때.</li>
+  <li>발라드 강약 표현에 세미 웨이티드 건반이 너무 가볍게 느껴질 때.</li>
+  <li>컴퓨터 없이 바로 켜서 치고 싶어 내장 스피커가 필요할 때.</li>
 </ul>
 
-<p>À ce moment-là, comparez <a href="https://ko.jazzify.jp/blog/61-vs-88-key-midi-keyboard-jazz/">61 ou 88 touches pour le piano jazz</a> pour vérifier si l’étendue complète justifie le budget et la place sur le bureau.</p>
+<p>그 시점이 오면 <a href="https://ko.jazzify.jp/blog/61-vs-88-key-midi-keyboard-jazz/">재즈 피아노 61건반 vs 88건반 비교</a>를 보고 풀 음역이 예산과 책상 공간을 들일 가치가 있는지 따져 보세요.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="summary">요약</h2>
 
 <ul>
-  <li>Un clavier MIDI envoie des données de notes à un logiciel ; choisissez un câble USB compatible données et un 61 touches pour la plupart des apprentissages jazz.</li>
-  <li>Installez d’abord les repères au clavier, puis les accords de septième, puis les shell voicings sur les progressions d’accords ii–V–I.</li>
-  <li>Travaillez le comping swing avec le métronome sur 2 et 4 ; ne comptez pas sur la pédale de sustain pour masquer des enchaînements imprécis.</li>
-  <li>Associez des applis de grilles à des leçons jazz guidées pour obtenir des retours sur vos voicings.</li>
-  <li>Réglez tôt les soucis de latence et de connexion grâce aux guides dédiés iPad, iPhone et navigateur.</li>
+  <li>MIDI 키보드는 노트 데이터를 소프트웨어로 보내는 컨트롤러이며, 재즈 입문에는 데이터 USB 케이블과 61건반이 가장 균형 잡혀 있습니다.</li>
+  <li>건반 지형 → 세븐스 코드 → ii–V–I 셸 보이싱 순서로 차근차근 쌓아 올리세요.</li>
+  <li>메트로놈 2·4박에 맞춰 스윙 컴핑을 연습하고, 서스테인 페달로 부정확한 연결을 가리지 마세요.</li>
+  <li>코드 진행 반주 앱과 가이드 재즈 레슨을 병행해 보이싱 피드백을 받으세요.</li>
+  <li>iPad·iPhone·브라우저 연결 가이드를 활용해 초반에 레이턴시와 인식 문제를 해결해 두세요.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=learn-piano-with-midi-keyboard_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="learn-piano-with-midi-keyboard" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

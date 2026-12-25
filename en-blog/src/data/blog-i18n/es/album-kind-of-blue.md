@@ -1,136 +1,136 @@
 ---
-title: "Kind of Blue : guide d’album, personnel et notes d’écoute"
+title: "Kind of Blue: guía del álbum, personal y notas de escucha"
 slug: "album-kind-of-blue"
 translationKey: "album-kind-of-blue"
-description: "Explorez l’album Kind of Blue : dates d’enregistrement vérifiées, personnel titre par titre, liste originale des morceaux et notes d’écoute ciblées."
-primaryKeyword: "album Kind of Blue"
-secondaryKeywords: ["personnel Kind of Blue","tracklist Kind of Blue","analyse Kind of Blue Miles Davis","So What jazz modal"]
+description: "Explora el álbum Kind of Blue: fechas de grabación verificadas, personal tema por tema, lista original de pistas y notas de escucha enfocadas."
+primaryKeyword: "álbum Kind of Blue"
+secondaryKeywords: ["personal Kind of Blue","tracklist Kind of Blue","análisis Kind of Blue Miles Davis","So What jazz modal"]
 originalUrl: "https://es.jazzify.jp/blog/album-kind-of-blue/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "album-guides"
-categoryLabel: "Guides d’albums"
-tags: ["album Kind of Blue","personnel Kind of Blue","tracklist Kind of Blue","analyse Kind of Blue Miles Davis","So What jazz modal"]
+categoryLabel: "Guías de álbumes"
+tags: ["álbum Kind of Blue","personal Kind of Blue","tracklist Kind of Blue","análisis Kind of Blue Miles Davis","So What jazz modal"]
 relatedSlugs: ["album-maiden-voyage","album-moanin-art-blakey","album-portrait-in-jazz"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>L’<strong>album <cite>Kind of Blue</cite></strong> est souvent présenté comme le disque incontournable du jazz modal. La formule est utile, mais incomplète. Ses cinq interprétations donnent aussi des leçons de retenue, d’équilibre d’ensemble, de langage blues, de placement rythmique et d’art de définir l’harmonie au piano sans remplir chaque temps.</p>
+<p>El <strong>álbum <cite>Kind of Blue</cite></strong> suele presentarse como el disco esencial del jazz modal. La etiqueta ayuda, pero se queda corta. Sus cinco interpretaciones ofrecen también lecciones de contención, equilibrio de grupo, lenguaje blues, sentido del tiempo y el arte de definir la armonía al piano sin llenar cada pulso.</p>
 
-<p>Miles Davis enregistre l’album au Columbia 30th Street Studio à New York les 2 mars et 22 avril 1959. Columbia le publie le 17 août 1959. La formation réunit Miles Davis, Julian « Cannonball » Adderley, John Coltrane, Bill Evans, Wynton Kelly, Paul Chambers et Jimmy Cobb — mais les deux pianistes ne se partagent pas le programme de façon égale.</p>
+<p>Miles Davis grabó el álbum en el Columbia 30th Street Studio de Nueva York el 2 de marzo y el 22 de abril de 1959, y Columbia lo publicó el 17 de agosto de 1959. La formación reúne a Miles Davis, Julian «Cannonball» Adderley, John Coltrane, Bill Evans, Wynton Kelly, Paul Chambers y Jimmy Cobb, aunque los dos pianistas no se reparten el repertorio por igual.</p>
 
 <p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=album_guides&amp;utm_content=album-kind-of-blue_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="album-kind-of-blue" data-article-category="album-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#kind-of-blue-album-facts">Fiche de l’album Kind of Blue</a></li><li><a href="#kind-of-blue-personnel-track-by-track">Personnel de Kind of Blue, titre par titre</a></li><li><a href="#original-kind-of-blue-track-list">Liste originale des titres de Kind of Blue</a></li><li><a href="#how-the-two-recording-dates-divide-the-album">Comment les deux séances divisent l’album</a></li><li><a href="#listening-notes-for-so-what">Notes d’écoute pour « So What »</a></li><li><a href="#listening-notes-for-freddie-freeloader">Notes d’écoute pour « Freddie Freeloader »</a></li><li><a href="#listening-notes-for-blue-in-green">Notes d’écoute pour « Blue in Green »</a></li><li><a href="#listening-notes-for-all-blues-and-flamenco-sketches">Notes d’écoute pour « All Blues » et « Flamenco Sketches »</a></li><li><a href="#what-jazz-piano-students-can-practice">Ce que les pianistes jazz peuvent travailler</a></li><li><a href="#why-kind-of-blue-still-works-as-a-study-album">Pourquoi Kind of Blue reste un album d’étude modèle</a></li></ol></nav>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#kind-of-blue-album-facts">Ficha del álbum Kind of Blue</a></li><li><a href="#kind-of-blue-personnel-track-by-track">Personal de Kind of Blue, tema por tema</a></li><li><a href="#original-kind-of-blue-track-list">Lista original de temas de Kind of Blue</a></li><li><a href="#how-the-two-recording-dates-divide-the-album">Cómo dividen el álbum las dos sesiones</a></li><li><a href="#listening-notes-for-so-what">Notas de escucha para «So What»</a></li><li><a href="#listening-notes-for-freddie-freeloader">Notas de escucha para «Freddie Freeloader»</a></li><li><a href="#listening-notes-for-blue-in-green">Notas de escucha para «Blue in Green»</a></li><li><a href="#listening-notes-for-all-blues-and-flamenco-sketches">Notas de escucha para «All Blues» y «Flamenco Sketches»</a></li><li><a href="#what-jazz-piano-students-can-practice">Qué pueden practicar los estudiantes de piano jazz</a></li><li><a href="#why-kind-of-blue-still-works-as-a-study-album">Por qué Kind of Blue sigue siendo un disco de estudio modelo</a></li></ol></nav>
 
-<h2 id="kind-of-blue-album-facts">Fiche de l’album Kind of Blue</h2>
+<h2 id="kind-of-blue-album-facts">Ficha del álbum Kind of Blue</h2>
 
 <table>
   <tbody>
-    <tr><th scope="row">Leader</th><td>Miles Davis</td></tr>
-    <tr><th scope="row">Label et référence originale</th><td>Columbia, CL 1355</td></tr>
-    <tr><th scope="row">Enregistrement</th><td>2 mars et 22 avril 1959</td></tr>
-    <tr><th scope="row">Sortie</th><td>17 août 1959</td></tr>
-    <tr><th scope="row">Studio</th><td>Columbia 30th Street Studio, New York</td></tr>
-    <tr><th scope="row">Producteur</th><td>Irving Townsend</td></tr>
-    <tr><th scope="row">Ingénieur du son</th><td>Fred Plaut</td></tr>
+    <tr><th scope="row">Líder</th><td>Miles Davis</td></tr>
+    <tr><th scope="row">Sello y catálogo original</th><td>Columbia, CL 1355</td></tr>
+    <tr><th scope="row">Grabación</th><td>2 de marzo y 22 de abril de 1959</td></tr>
+    <tr><th scope="row">Publicación</th><td>17 de agosto de 1959</td></tr>
+    <tr><th scope="row">Estudio</th><td>Columbia 30th Street Studio, Nueva York</td></tr>
+    <tr><th scope="row">Productor</th><td>Irving Townsend</td></tr>
+    <tr><th scope="row">Ingeniero de sonido</th><td>Fred Plaut</td></tr>
   </tbody>
 </table>
 
-<h2 id="kind-of-blue-personnel-track-by-track">Personnel de Kind of Blue, titre par titre</h2>
+<h2 id="kind-of-blue-personnel-track-by-track">Personal de Kind of Blue, tema por tema</h2>
 
 <ul>
-  <li><strong>Miles Davis</strong> — trompette</li>
-  <li><strong>Julian « Cannonball » Adderley</strong> — saxophone alto, sauf sur « Blue in Green »</li>
-  <li><strong>John Coltrane</strong> — saxophone ténor</li>
-  <li><strong>Bill Evans</strong> — piano sur « So What », « Blue in Green », « All Blues » et « Flamenco Sketches »</li>
-  <li><strong>Wynton Kelly</strong> — piano sur « Freddie Freeloader » uniquement</li>
-  <li><strong>Paul Chambers</strong> — contrebasse</li>
-  <li><strong>Jimmy Cobb</strong> — batterie</li>
+  <li><strong>Miles Davis</strong> — trompeta</li>
+  <li><strong>Julian «Cannonball» Adderley</strong> — saxofón alto, excepto en «Blue in Green»</li>
+  <li><strong>John Coltrane</strong> — saxofón tenor</li>
+  <li><strong>Bill Evans</strong> — piano en «So What», «Blue in Green», «All Blues» y «Flamenco Sketches»</li>
+  <li><strong>Wynton Kelly</strong> — piano únicamente en «Freddie Freeloader»</li>
+  <li><strong>Paul Chambers</strong> — contrabajo</li>
+  <li><strong>Jimmy Cobb</strong> — batería</li>
 </ul>
 
-<aside><strong>La distinction au piano est essentielle :</strong> Wynton Kelly joue uniquement sur « Freddie Freeloader ». Bill Evans tient le piano sur les quatre autres titres originaux. Les présenter tous deux simplement comme « les pianistes de l’album » masque l’un de ses changements les plus nets en matière de toucher, de sensation rythmique et de couleur harmonique.</aside>
+<aside><strong>La distinción al piano es fundamental:</strong> Wynton Kelly toca solo en «Freddie Freeloader». Bill Evans toca el piano en los otros cuatro temas originales. Presentarlos a ambos simplemente como «los pianistas del álbum» oculta uno de los contrastes más claros del disco en toque, sensación rítmica y color armónico.</aside>
 
-<h2 id="original-kind-of-blue-track-list">Liste originale des titres de Kind of Blue</h2>
+<h2 id="original-kind-of-blue-track-list">Lista original de temas de Kind of Blue</h2>
 
-<p>Le vinyle Columbia d’origine compte cinq plages. L’ordre ci-dessous respecte le programme de l’album et non celui d’une réédition augmentée ultérieure.</p>
+<p>El vinilo original de Columbia contiene cinco pistas. El orden siguiente refleja el programa original del álbum y no el de una reedición ampliada posterior.</p>
 
 <ol>
-  <li><strong>« So What »</strong> — crédité à Miles Davis sur le LP original ; enregistré le 2 mars 1959</li>
-  <li><strong>« Freddie Freeloader »</strong> — crédité à Miles Davis ; enregistré le 2 mars 1959</li>
-  <li><strong>« Blue in Green »</strong> — crédité à Miles Davis sur le LP original ; enregistré le 2 mars 1959</li>
-  <li><strong>« All Blues »</strong> — crédité à Miles Davis ; enregistré le 22 avril 1959</li>
-  <li><strong>« Flamenco Sketches »</strong> — crédité à Miles Davis ; enregistré le 22 avril 1959</li>
+  <li><strong>«So What»</strong> — acreditado a Miles Davis en el LP original; grabado el 2 de marzo de 1959</li>
+  <li><strong>«Freddie Freeloader»</strong> — acreditado a Miles Davis; grabado el 2 de marzo de 1959</li>
+  <li><strong>«Blue in Green»</strong> — acreditado a Miles Davis en el LP original; grabado el 2 de marzo de 1959</li>
+  <li><strong>«All Blues»</strong> — acreditado a Miles Davis; grabado el 22 de abril de 1959</li>
+  <li><strong>«Flamenco Sketches»</strong> — acreditado a Miles Davis; grabado el 22 de abril de 1959</li>
 </ol>
 
-<p>La paternité de « Blue in Green » fait longtemps débat en raison de la contribution musicale documentée de Bill Evans. Mieux vaut présenter séparément le crédit officiel du vinyle d’origine et cette discussion historique plutôt que de les fusionner implicitement.</p>
+<p>La autoría de «Blue in Green» ha sido debatida durante décadas debido a la contribución musical documentada de Bill Evans. Conviene presentar por separado el crédito oficial del LP original y esa discusión histórica en lugar de mezclarlos sin aclaración.</p>
 
-<aside><strong>Album original et bonus :</strong> la prise alternative complète de « Flamenco Sketches », les séquences de studio et les faux départs figurent sur les éditions ultérieures. Ce sont des documents précieux, mais ils ne font pas partie des cinq plages du vinyle original.</aside>
+<aside><strong>Álbum original y material extra:</strong> la toma alternativa completa de «Flamenco Sketches», los fragmentos de estudio y los falsos inicios aparecen en ediciones posteriores. Son documentos valiosos, pero no forman parte de las cinco pistas del vinilo original.</aside>
 
-<h2 id="how-the-two-recording-dates-divide-the-album">Comment les deux séances divisent l’album</h2>
+<h2 id="how-the-two-recording-dates-divide-the-album">Cómo dividen el álbum las dos sesiones</h2>
 
-<p>La séance du 2 mars livre toute la première face : « So What », « Freddie Freeloader » et « Blue in Green ». Celle du 22 avril produit « All Blues » et « Flamenco Sketches ». Ce découpage s’entend nettement : la première date va de l’espace modal ouvert à un blues de 12 mesures, puis à une ballade compacte et flottante. La seconde explore un blues ternaire en 6/8 et une suite de zones modales ou scalaires.</p>
+<p>La sesión del 2 de marzo produjo toda la cara A: «So What», «Freddie Freeloader» y «Blue in Green». La del 22 de abril dio lugar a «All Blues» y «Flamenco Sketches». Esa división se percibe con claridad: la primera fecha pasa del espacio modal abierto a un blues de 12 compases y luego a una balada compacta y flotante. La segunda explora un blues ternario en 6/8 y una sucesión de áreas modales o escalares.</p>
 
-<p>Les notes officielles de la Legacy Edition désignent la prise alternative de « Flamenco Sketches » comme la seule autre prise complète issue des séances originales. L’album achevé donne ainsi moins l’impression d’un montage entre versions concurrentes que celle d’un instantané soigneusement cadré de premières décisions.</p>
+<p>Las notas oficiales de la Legacy Edition señalan la toma alternativa de «Flamenco Sketches» como la única otra toma completa de las sesiones originales. Así, el disco terminado se siente menos como un montaje de versiones enfrentadas y más como una instantánea cuidadosamente encuadrada de primeras decisiones.</p>
 
-<h2 id="listening-notes-for-so-what">Notes d’écoute pour « So What »</h2>
+<h2 id="listening-notes-for-so-what">Notas de escucha para «So What»</h2>
 
-<p>« So What » commence avant son célèbre thème de basse. Bill Evans et Paul Chambers créent une introduction spacieuse dont les voicings et le registre installent un univers suspendu. À l’entrée du thème, Chambers pose la question et les cuivres répondent par un motif compact de deux accords.</p>
+<p>«So What» empieza antes de su famoso motivo de bajo. Bill Evans y Paul Chambers construyen una introducción espaciosa cuyos voicings y registro instauran un ambiente suspendido. Al entrar el tema, Chambers lanza la pregunta y los vientos responden con un motivo compacto de dos acordes.</p>
 
-<p>La grille d’improvisation s’entend couramment comme une forme AABA de 32 mesures : 16 mesures centrées sur D dorien, huit mesures un demi-ton plus haut en Eb dorien, puis huit mesures de retour en D dorien. Le plan se mémorise en un instant, mais l’interprétation ne paraît jamais vide parce que les musiciens varient rythme, registre, densité, articulation et silence.</p>
+<p>La forma de improvisación suele escucharse como un AABA de 32 compases: 16 compases centrados en D dórico, ocho compases un semitono más arriba en Eb dórico y ocho compases de vuelta a D dórico. El esquema se memoriza al instante, pero la música nunca suena vacía porque los intérpretes varían ritmo, registro, densidad, articulación y silencio.</p>
 
-<h3>Écouter l’espace</h3>
+<h3>Escuchar el espacio</h3>
 
-<p>Miles ne cherche pas à prouver la forme en jouant sans arrêt. Ses silences rendent l’entrée de chaque nouvelle phrase inévitable. Coltrane augmente souvent la densité et la tension directionnelle, tandis qu’Adderley apporte un vocabulaire plus ouvertement teinté de blues. Le terrain modal partagé rend ces écarts particulièrement lisibles.</p>
+<p>Miles no intenta demostrar la forma tocando sin parar. Sus silencios hacen que la entrada de cada nueva frase parezca inevitable. Coltrane suele aumentar la densidad y la tensión direccional, mientras Adderley aporta un vocabulario más abiertamente enraizado en el blues. Compartir el mismo terreno modal hace muy claras esas diferencias.</p>
 
-<h3>Écouter la réponse en quartes</h3>
+<h3>Escuchar la respuesta por cuartas</h3>
 
-<p>La réponse du piano et des cuivres associée au morceau porte souvent le nom de « voicing So What ». Sa sonorité ouverte provient de quartes empilées surmontées d’un intervalle différent au sommet. Pour les pianistes, la leçon ne tient pas seulement à la position des doigts, mais à la manière de placer le voicing après la phrase de basse, de le laisser résonner puis de le déplacer comme une couleur unique.</p>
+<p>La respuesta del piano y los vientos asociada al tema se conoce a menudo como el «voicing So What». Su sonoridad abierta nace de cuartas apiladas rematadas por un intervalo distinto en la parte superior. Para los pianistas, la lección no está solo en la posición de los dedos, sino en cómo colocar el voicing tras la frase del bajo, dejarlo resonar y desplazarlo como un solo color.</p>
 
-<h2 id="listening-notes-for-freddie-freeloader">Notes d’écoute pour « Freddie Freeloader »</h2>
+<h2 id="listening-notes-for-freddie-freeloader">Notas de escucha para «Freddie Freeloader»</h2>
 
-<p>« Freddie Freeloader » est le meilleur terrain pour comparer Wynton Kelly à Bill Evans, car la forme familière du blues en 12 mesures lève toute incertitude harmonique. L’attaque de Kelly, son rebond rythmique, son vocabulaire blues et ses réponses concises donnent au morceau un caractère à part.</p>
+<p>«Freddie Freeloader» es el mejor terreno para comparar a Wynton Kelly con Bill Evans, porque la forma familiar del blues de 12 compases despeja cualquier duda armónica. El ataque de Kelly, su rebote rítmico, su lenguaje blues y sus respuestas concisas dan al tema un carácter único.</p>
 
-<p>Écoutez comment Kelly adapte son comping à chaque soliste. L’accompagnement n’est jamais un motif figé en arrière-plan : de courtes répliques d’accords, des changements de registre et des silences minutés répondent différemment à Miles, Coltrane et Adderley. Le titre montre qu’un comping blues réactif peut être économe sans devenir passif.</p>
+<p>Escucha cómo Kelly adapta su comping a cada solista. El acompañamiento nunca es un patrón rígido de fondo: breves réplicas de acordes, cambios de registro y silencios medidos responden de manera distinta a Miles, Coltrane y Adderley. El tema demuestra que un comping de blues reactivo puede ser económico sin volverse pasivo.</p>
 
-<h2 id="listening-notes-for-blue-in-green">Notes d’écoute pour « Blue in Green »</h2>
+<h2 id="listening-notes-for-blue-in-green">Notas de escucha para «Blue in Green»</h2>
 
-<p>On entend ici la plus petite formation de l’album : Cannonball Adderley se tait, laissant trompette, saxophone ténor, piano, contrebasse et batterie. La forme circulaire et le rythme harmonique lent estompent les barres de mesure par rapport aux titres blues.</p>
+<p>Aquí suena la formación más reducida del disco: Cannonball Adderley no toca, dejando trompeta, saxo tenor, piano, contrabajo y batería. La forma circular y el ritmo armónico pausado difuminan las barras de compás frente a los temas de blues.</p>
 
-<p>Suivez les notes supérieures de Bill Evans avant d’essayer d’étiqueter chaque accord. Les voicings s’enchaînent par des liens intérieurs étroits et le silence entre eux appartient à la phrase. La contrebasse de Chambers clarifie les assises sans transformer le morceau en succession de fondamentales lourdes.</p>
+<p>Sigue las notas superiores de Bill Evans antes de intentar etiquetar cada acorde. Los voicings se enlazan mediante movimientos internos muy cercanos y el silencio entre ellos forma parte de la frase. El contrabajo de Chambers aclara los apoyos sin convertir la pieza en una cadena pesada de fundamentales.</p>
 
-<h2 id="listening-notes-for-all-blues-and-flamenco-sketches">Notes d’écoute pour « All Blues » et « Flamenco Sketches »</h2>
+<h2 id="listening-notes-for-all-blues-and-flamenco-sketches">Notas de escucha para «All Blues» y «Flamenco Sketches»</h2>
 
-<h3>« All Blues » : un blues en 6/8</h3>
+<h3>«All Blues»: un blues en 6/8</h3>
 
-<p>« All Blues » conserve la structure immédiatement reconnaissable du blues tout en renouvelant sa surface. L’ostinato de Chambers, le motif de cymbale de Cobb, le trémolo du piano et le riff des cuivres s’emboîtent par strates. Comptez la grande pulsation à la noire pointée, puis observez comment les phrases s’appuient dessus sans perdre le fil de la forme.</p>
+<p>«All Blues» conserva la estructura reconocible del blues pero renueva por completo su superficie. El ostinato de Chambers, el patrón de plato de Cobb, el trémolo del piano y el riff de los vientos encajan por capas. Siente el pulso grande en negras con puntillo y observa cómo las frases se apoyan en él sin perder el hilo de la forma.</p>
 
-<h3>« Flamenco Sketches » : circuler entre des zones sonores</h3>
+<h3>«Flamenco Sketches»: moverse entre áreas sonoras</h3>
 
-<p>« Flamenco Sketches » traverse cinq zones scalaires ordonnées. Les solistes ne courent pas après des changements d’accords rapides et fixes. Guettez le signe de la rythmique annonçant une nouvelle zone, puis comparez la façon dont chaque musicien investit la même séquence : Miles privilégie le souffle et l’espace ; Coltrane tisse des lignes plus longues et plus denses ; Adderley propose un phrasé vocal ancré dans le blues.</p>
+<p>«Flamenco Sketches» recorre cinco zonas escalares en orden. Los solistas no persiguen cambios rápidos y fijos de acordes. Percibe la señal de la sección rítmica cuando se abre una nueva área y compara cómo aborda cada músico la misma secuencia: Miles privilegia el aliento y el espacio; Coltrane teje líneas más largas y densas; Adderley ofrece un fraseo vocal muy ligado al blues.</p>
 
-<h2 id="what-jazz-piano-students-can-practice">Ce que les pianistes jazz peuvent travailler</h2>
+<h2 id="what-jazz-piano-students-can-practice">Qué pueden practicar los estudiantes de piano jazz</h2>
 
-<h3>1. Contraste dorien sans notes superflues</h3>
+<h3>1. Contraste dórico sin notas de sobra</h3>
 
-<p>Alternez huit mesures de D dorien et huit mesures d’Eb dorien. Limitez-vous à un motif de trois notes. Ne changez que son temps de départ, son octave ou sa note finale. Enregistrez-vous pour vérifier si le glissement d’un demi-ton ressort sans avoir besoin d’une gamme rapide.</p>
+<p>Alterna ocho compases de D dórico y ocho de Eb dórico. Limítate a un motivo de tres notas y cambia únicamente su tiempo de entrada, su octava o su nota final. Grábate para comprobar si el desplazamiento de un semitono se escucha sin necesidad de correr escalas.</p>
 
-<h3>2. Voicings en quartes avec résonance maîtrisée</h3>
+<h3>2. Voicings por cuartas con resonancia controlada</h3>
 
-<p>Construisez un voicing de trois ou quatre notes en quartes, puis ajoutez une note supérieure qui lui confère sa couleur. Jouez-le en réponse à une note de basse. Attendez suffisamment pour entendre le son s’éteindre avant de le répéter ou de le déplacer : le voicing devient ainsi un événement rythmique et non une simple empreinte digitale.</p>
+<p>Construye un voicing de tres o cuatro notas por cuartas y añade una nota superior que defina su color. Tócalo en respuesta a una nota de bajo. Espera lo suficiente para oír cómo se apaga antes de repetirlo o moverlo: así el voicing se convierte en un evento rítmico y no en una simple postura de mano.</p>
 
-<h3>3. Deux styles de comping blues opposés</h3>
+<h3>3. Dos estilos opuestos de comping de blues</h3>
 
-<p>Jouez un chorus de blues avec des voicings fins et tenus, puis un autre avec de courtes répliques bluesy, en gardant la même ligne mélodique. Cet exercice montre comment l’attaque, la durée et le placement transforment la sensation même quand l’harmonie ne bouge pas.</p>
+<p>Toca un chorus de blues con voicings suaves y sostenidos y otro con réplicas breves y bluesy, manteniendo la misma línea melódica. Este ejercicio muestra cómo el ataque, la duración y la colocación transforman la sensación aunque la armonía no cambie.</p>
 
-<h3>4. Rendre le silence mesurable</h3>
+<h3>4. Hacer medible el silencio</h3>
 
-<p>Improvisez sur un vamp modal en vous imposant au moins deux temps de silence dans chaque phrase de deux mesures. Jazzify peut vous aider à répéter les exercices doriens, les voicings en quartes et les contraintes rythmiques de manière structurée. L’objectif est que peu de matière sonne comme un choix pleinement assumé.</p>
+<p>Improvisa sobre un vamp modal imponiéndote al menos dos tiempos de silencio en cada frase de dos compases. Jazzify puede ayudarte a repetir ejercicios dóricos, voicings por cuartas y retos rítmicos de manera estructurada. La meta es que tocar poco suene como una elección deliberada.</p>
 
-<h2 id="why-kind-of-blue-still-works-as-a-study-album">Pourquoi Kind of Blue reste un album d’étude modèle</h2>
+<h2 id="why-kind-of-blue-still-works-as-a-study-album">Por qué Kind of Blue sigue siendo un disco de estudio modelo</h2>
 
-<p><cite>Kind of Blue</cite> rend des décisions d’ensemble sophistiquées exceptionnellement audibles. Son matériau harmonique épuré met à nu le toucher, le temps, la conduite des voix, le registre et l’interaction. Il réunit aussi sur un même disque deux approches pianistiques opposées : la couleur harmonique spacieuse de Bill Evans et le langage blues rebondissant de Wynton Kelly.</p>
+<p><cite>Kind of Blue</cite> hace extraordinariamente audibles decisiones de conjunto muy sofisticadas. Su material armónico depurado deja al descubierto el toque, el tiempo, la conducción de voces, el registro y la interacción. Además, reúne en un mismo álbum dos enfoques pianísticos opuestos: el color armónico espacioso de Bill Evans y el lenguaje blues lleno de empuje de Wynton Kelly.</p>
 
-<p>Ne vous arrêtez pas à l’identification des modes. Chantez les thèmes, comptez les formes, comparez les pianistes et écoutez ce qui se passe après la fin d’une phrase. La grande leçon de l’album est que moins de consignes harmoniques exigent encore plus d’attention portée à chaque choix musical.</p>
+<p>No te quedes solo en identificar los modos. Canta los temas, cuenta las formas, compara a los pianistas y escucha lo que ocurre después de que termina una frase. La gran enseñanza del álbum es que menos instrucciones armónicas exigen todavía más atención en cada decisión musical.</p>
 
 <p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=album_guides&amp;utm_content=album-kind-of-blue_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="album-kind-of-blue" data-article-category="album-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

@@ -1,178 +1,178 @@
 ---
-title: "Cours de piano jazz pour pianistes classiques : ce qui change"
+title: "Lezioni di pianoforte jazz per pianisti classici: cosa cambia"
 slug: "jazz-piano-lessons-for-classical-pianists"
 translationKey: "jazz-piano-lessons-for-classical-pianists"
-description: "Cours de piano jazz pour pianistes classiques : ce qui se transfère, ce qui change, et comment rebâtir votre rythme, votre formation auditive et vos voicings pour l’harmonie jazz."
-primaryKeyword: "cours de piano jazz pour pianistes classiques"
-secondaryKeywords: ["pianiste classique apprendre le jazz","piano jazz musiciens classiques","transition classique vers piano jazz","du classique au piano jazz"]
+description: "Lezioni di pianoforte jazz per pianisti classici: cosa si trasferisce, cosa cambia e come ricostruire ritmo, ear training e voicing per l’armonia jazz."
+primaryKeyword: "lezioni pianoforte jazz per pianisti classici"
+secondaryKeywords: ["pianista classico imparare il jazz","pianoforte jazz musicisti classici","passaggio classico a pianoforte jazz","dal classico al pianoforte jazz"]
 originalUrl: "https://it.jazzify.jp/blog/jazz-piano-lessons-for-classical-pianists/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "practice-guides"
-categoryLabel: "Guides de pratique"
-tags: ["cours de piano jazz pour pianistes classiques","pianiste classique apprendre le jazz","piano jazz musiciens classiques","transition classique vers piano jazz","du classique au piano jazz"]
+categoryLabel: "Guide di pratica"
+tags: ["lezioni pianoforte jazz per pianisti classici","pianista classico imparare il jazz","pianoforte jazz musicisti classici","passaggio classico a pianoforte jazz","dal classico al pianoforte jazz"]
 relatedSlugs: ["how-long-to-learn-jazz-piano","jazz-piano-books-vs-apps","learn-jazz-piano-as-an-adult"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Suivre des <strong>cours de piano jazz pour pianistes classiques</strong> ne signifie pas « repartir de zéro » — mais vous devrez désapprendre certains réflexes ancrés par la formation classique et développer des compétences que le cursus traditionnel laisse souvent de côté. Votre lecture, votre technique et votre indépendance des mains vous donnent une belle longueur d’avance. En revanche, votre rapport au rythme, au chiffrage d’accords et à l’improvisation demande sans doute une remise à zéro.</p>
+<p>Seguire <strong>lezioni di pianoforte jazz per pianisti classici</strong> non significa «ripartire da zero» — ma dovrai disimparare alcuni riflessi radicati dalla formazione classica e sviluppare abilità che il percorso tradizionale lascia spesso da parte. Lettura, tecnica e indipendenza delle mani ti danno un ottimo vantaggio. In compenso, il tuo rapporto con ritmo, sigle degli accordi e improvvisazione richiede probabilmente un reset.</p>
 
-<p>Ce guide fait le tri entre ce qui se transfère directement, ce qui entre en conflit et comment organiser vos trois premiers mois de jazz si vous jouez déjà du piano classique.</p>
+<p>Questa guida distingue ciò che si trasferisce subito da ciò che entra in conflitto, e mostra come organizzare i tuoi primi tre mesi di jazz se suoni già il pianoforte classico.</p>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-lessons-for-classical-pianists_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-piano-lessons-for-classical-pianists" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Table des matières"><strong>Table des matières</strong><ol><li><a href="#what-classical-training-gives-you">Ce que la formation classique vous apporte</a></li><li><a href="#what-classical-training-did-not-prepare-you-for">Ce à quoi la formation classique ne vous a pas préparé</a></li><li><a href="#the-first-three-months-a-transition-plan">Les trois premiers mois : un plan de transition</a></li><li><a href="#teacher-vs-self-study-for-classical-crossovers">Professeur ou autonomie pour passer du classique au jazz</a></li><li><a href="#habits-to-unlearn">Les habitudes à désapprendre</a></li><li><a href="#habits-to-keep">Les habitudes à conserver</a></li><li><a href="#recommended-first-repertoire-for-classical-crossovers">Premier répertoire recommandé pour les pianistes classiques</a></li><li><a href="#repertoire-that-rewards-classical-technique">Le répertoire qui valorise la technique classique</a></li><li><a href="#common-frustrations-and-realistic-timelines">Frustrations fréquentes et délais réalistes</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<nav class="article-toc" aria-label="Indice"><strong>Indice</strong><ol><li><a href="#what-classical-training-gives-you">Cosa ti dà la formazione classica</a></li><li><a href="#what-classical-training-did-not-prepare-you-for">A cosa non ti ha preparato la formazione classica</a></li><li><a href="#the-first-three-months-a-transition-plan">I primi tre mesi: un piano di transizione</a></li><li><a href="#teacher-vs-self-study-for-classical-crossovers">Insegnante o autodidatta nel passaggio dal classico al jazz</a></li><li><a href="#habits-to-unlearn">Le abitudini da disimparare</a></li><li><a href="#habits-to-keep">Le abitudini da conservare</a></li><li><a href="#recommended-first-repertoire-for-classical-crossovers">Primo repertorio consigliato per pianisti classici</a></li><li><a href="#repertoire-that-rewards-classical-technique">Il repertorio che valorizza la tecnica classica</a></li><li><a href="#common-frustrations-and-realistic-timelines">Frustrazioni frequenti e tempi realistici</a></li><li><a href="#summary">Riepilogo</a></li></ol></nav>
 
-<h2 id="what-classical-training-gives-you">Ce que la formation classique vous apporte</h2>
+<h2 id="what-classical-training-gives-you">Cosa ti dà la formazione classica</h2>
 
 <ul>
-  <li><strong>La lecture musicale</strong> — votre aisance en clé de sol et en clé de fa accélère la lecture des grilles.</li>
-  <li><strong>L’indépendance des mains</strong> — jouer des rythmes différents dans chaque main est au cœur du comping jazz.</li>
-  <li><strong>La solidité et la régularité digitale</strong> — gammes et arpèges se transfèrent directement.</li>
-  <li><strong>Le contrôle dynamique</strong> — la sensibilité du toucher facilite l’équilibre des voicings entre les mains.</li>
-  <li><strong>La discipline de travail</strong> — vous savez déjà apprendre une pièce en profondeur.</li>
+  <li><strong>Lettura musicale</strong> — la scioltezza in chiave di violino e di basso accelera la lettura dei lead sheet.</li>
+  <li><strong>Indipendenza delle mani</strong> — suonare ritmi diversi con ciascuna mano è al centro del comping jazz.</li>
+  <li><strong>Solidità e regolarità delle dita</strong> — scale e arpeggi si trasferiscono direttamente.</li>
+  <li><strong>Controllo dinamico</strong> — la sensibilità del tocco facilita l’equilibrio dei voicing tra le mani.</li>
+  <li><strong>Disciplina di studio</strong> — sai già approfondire un brano con metodo.</li>
 </ul>
 
-<p>Grâce à ces atouts, un pianiste classique comptant cinq ans de pratique peut atteindre un comping jazz fonctionnel bien plus vite qu’un grand débutant — à condition de travailler délibérément les lacunes spécifiques au jazz.</p>
+<p>Grazie a questi punti di forza, un pianista classico con cinque anni di esperienza può raggiungere un comping jazz funzionale molto più in fretta di un principiante assoluto — a patto di lavorare deliberatamente sulle lacune specifiche del jazz.</p>
 
-<h2 id="what-classical-training-did-not-prepare-you-for">Ce à quoi la formation classique ne vous a pas préparé</h2>
+<h2 id="what-classical-training-did-not-prepare-you-for">A cosa non ti ha preparato la formazione classica</h2>
 
-<h3>Le rythme swing et le placement</h3>
+<h3>Ritmo swing e timing</h3>
 
-<p>Le rythme classique repose majoritairement sur des croches égales aux articulations écrites. Le swing jazz est une sensation — des paires de croches inégales (longue–brève) qui varient selon le tempo et le contexte. Au début, les pianistes classiques jouent souvent les croches jazz de façon trop droite, produisant un son raide, « classique ».</p>
+<p>Il ritmo classico poggia soprattutto su crome uguali con articolazioni scritte. Lo swing jazz è una sensazione — coppie di crome disuguali (lunga–breve) che variano con il tempo e il contesto. All’inizio i pianisti classici suonano spesso le crome jazz troppo dritte, producendo un risultato rigido e «classicheggiante».</p>
 
-<p>Solution : travaillez au métronome sur les temps 2 et 4. Accompagnez en noires sur un blues. Écoutez le comping de Red Garland, Wynton Kelly et Tommy Flanagan et imitez le placement rythmique, pas seulement les notes.</p>
+<p>Soluzione: studia con il metronomo sui tempi 2 e 4. Accompagna a semiminime su un blues. Ascolta il comping di Red Garland, Wynton Kelly e Tommy Flanagan e imita il posizionamento ritmico, non solo le note.</p>
 
-<h3>Penser les accords par symbole plutôt que par armure</h3>
+<h3>Pensare gli accordi per sigla anziché per armatura di chiave</h3>
 
-<p>L’harmonie classique s’organise autour de l’armure et de la tonalité. L’harmonie jazz s’organise par chiffrage : Dm7 reste Dm7, qu’il y ait deux bémols ou cinq dièses à la clé. Les pianistes classiques hésitent souvent devant une grille parce qu’ils tentent de relier Dm7 à l’armure au lieu de le voir comme une entité autonome.</p>
+<p>L’armonia classica si organizza attorno all’armatura di chiave e alla tonalità. L’armonia jazz si organizza per sigle: Dm7 resta Dm7 che ci siano due bemolli o cinque diesis in chiave. I pianisti classici esitano spesso davanti a una griglia perché provano a ricondurre Dm7 all’armatura invece di vederlo come un’entità autonoma.</p>
 
-<p>Solution : travaillez les accords de septième dans les douze tonalités à partir de leur symbole, et non du centre tonal. Commencez par les <a href="https://it.jazzify.jp/blog/jazz-piano-chords-for-beginners/">accords de piano jazz pour débutants</a>.</p>
+<p>Soluzione: studia gli accordi di settima nelle dodici tonalità partendo dalla sigla, non dal centro tonale. Inizia dagli <a href="https://it.jazzify.jp/blog/jazz-piano-chords-for-beginners/">accordi di pianoforte jazz per principianti</a>.</p>
 
-<h3>L’improvisation</h3>
+<h3>L’improvvisazione</h3>
 
-<p>La plupart des cursus classiques traitent l’improvisation comme une option, voire l’ignorent. Le jazz demande de créer des lignes mélodiques en temps réel sur une harmonie mouvante. Les pianistes classiques se figent souvent lorsqu’on leur demande un solo, faute d’avoir jamais pris de décisions mélodiques spontanées.</p>
+<p>La maggior parte dei percorsi classici tratta l’improvvisazione come opzionale o la ignora del tutto. Il jazz richiede di creare linee melodiche in tempo reale su un’armonia in movimento. I pianisti classici si bloccano spesso quando viene chiesto un assolo, semplicemente perché non hanno mai preso decisioni melodiche spontanee.</p>
 
-<p>Solution : démarrez par l’improvisation sur les notes d’accord (visez tierces et septièmes sur les temps forts), pas par des courses de gammes. Appuyez-vous sur des exercices en question-réponse dans une application interactive pour bâtir vos réflexes.</p>
+<p>Soluzione: parti dall’improvvisazione sulle note dell’accordo (mirando a terze e settime sui tempi forti), non da corse di scale. Affidati a esercizi domanda-risposta in un’app interattiva per costruire i riflessi.</p>
 
-<h3>La formation auditive appliquée à l’harmonie</h3>
+<h3>Ear training applicato all’armonia</h3>
 
-<p>L’oreille classique met l’accent sur la dictée d’intervalles et la dictée harmonique tonale. La formation auditive jazz exige de reconnaître les qualités d’accords (maj7 vs m7 vs dom7), d’entendre les progressions ii-V-I et de reproduire de courtes phrases à l’oreille.</p>
+<p>L’orecchio classico punta sul dettato di intervalli e sull’armonia tonale scritta. L’ear training jazz richiede di riconoscere le qualità degli accordi (maj7 vs m7 vs dom7), sentire le progressioni ii-V-I e riprodurre brevi frasi a orecchio.</p>
 
-<p>Solution : ajoutez un travail quotidien sur la qualité des accords et les progressions. Consultez <a href="https://it.jazzify.jp/blog/jazz-piano-ear-training-app/">comment choisir une application de formation auditive jazz</a> pour bien sélectionner votre outil.</p>
+<p>Soluzione: aggiungi un lavoro quotidiano su qualità degli accordi e progressioni. Leggi <a href="https://it.jazzify.jp/blog/jazz-piano-ear-training-app/">come scegliere un’app di ear training jazz</a> per orientarti sullo strumento giusto.</p>
 
-<h3>Penser en voicings</h3>
+<h3>Pensare per voicing</h3>
 
-<p>Un pianiste classique lit des notes sur une portée et les exécute. Un pianiste de jazz lit des chiffrages d’accords et choisit des voicings. Passer de « joue ces notes » à « joue cette harmonie » constitue le plus grand bouleversement conceptuel.</p>
+<p>Un pianista classico legge note su un pentagramma e le esegue. Un pianista jazz legge sigle d’accordo e sceglie voicing. Passare da «suona queste note» a «suona questa armonia» è il più grande cambiamento concettuale.</p>
 
-<p>Solution : assimilez les shell voicings (3–7, 7–3) et les voicings rootless (Type A, Type B) avant d’aborder un arrangement jazz entièrement écrit.</p>
+<p>Soluzione: assimila shell voicing (3–7, 7–3) e voicing rootless (Tipo A, Tipo B) prima di affrontare un arrangiamento jazz interamente scritto.</p>
 
-<h2 id="the-first-three-months-a-transition-plan">Les trois premiers mois : un plan de transition</h2>
+<h2 id="the-first-three-months-a-transition-plan">I primi tre mesi: un piano di transizione</h2>
 
-<h3>Mois 1 : rythme et accords de septième</h3>
+<h3>Mese 1: ritmo e accordi di settima</h3>
 
 <table>
   <thead>
-    <tr><th>Semaine</th><th>Objectif</th><th>Durée quotidienne</th></tr>
+    <tr><th>Settimana</th><th>Obiettivo</th><th>Durata quotidiana</th></tr>
   </thead>
   <tbody>
-    <tr><td>1</td><td>Épeler les accords de septième en C, F, G et Bb</td><td>30 min</td></tr>
-    <tr><td>2</td><td>Shell voicings + métronome sur 2 et 4</td><td>30 min</td></tr>
-    <tr><td>3</td><td>Comping en noires sur un blues en F</td><td>30 min</td></tr>
-    <tr><td>4</td><td>Shell voicings sur ii-V-I en C et F</td><td>30 min</td></tr>
+    <tr><td>1</td><td>Costruire gli accordi di settima in C, F, G e Bb</td><td>30 min</td></tr>
+    <tr><td>2</td><td>Shell voicing + metronomo su 2 e 4</td><td>30 min</td></tr>
+    <tr><td>3</td><td>Comping a semiminime su un blues in F</td><td>30 min</td></tr>
+    <tr><td>4</td><td>Shell voicing su ii-V-I in C e F</td><td>30 min</td></tr>
   </tbody>
 </table>
 
-<h3>Mois 2 : voicings et premier standard</h3>
+<h3>Mese 2: voicing e primo standard</h3>
 
 <ul>
-  <li>Voicings rootless (Type A et Type B) en C, F et Bb.</li>
-  <li>Apprendre <em>Blue Bossa</em> ou <em>Autumn Leaves</em> — comping en shell voicings, mélodie à la main droite.</li>
-  <li>Débuter l’improvisation par notes d’accord : viser tierces et septièmes sur un accord m7 statique.</li>
-  <li>Formation auditive quotidienne : identification de la qualité des accords (10 min).</li>
+  <li>Voicing rootless (Tipo A e Tipo B) in C, F e Bb.</li>
+  <li>Imparare <em>Blue Bossa</em> o <em>Autumn Leaves</em> — comping con shell voicing, melodia alla mano destra.</li>
+  <li>Iniziare l’improvvisazione sulle note dell’accordo: mirare a terze e settime su un accordo m7 statico.</li>
+  <li>Ear training quotidiano: identificazione della qualità degli accordi (10 min).</li>
 </ul>
 
-<h3>Mois 3 : improvisation et répertoire</h3>
+<h3>Mese 3: improvvisazione e repertorio</h3>
 
 <ul>
-  <li>Improvisation sur ii-V-I avec notes d’accord dans deux tonalités.</li>
-  <li>Deuxième standard dans une nouvelle tonalité.</li>
-  <li>Transcrire une phrase de comping de quatre mesures à partir d’un enregistrement.</li>
-  <li>Commencer à utiliser les gammes dorienne et mixolydienne (voir les <a href="https://it.jazzify.jp/blog/jazz-piano-scales-for-beginners/">gammes de piano jazz pour débutants</a>).</li>
+  <li>Improvvisazione su ii-V-I con note dell’accordo in due tonalità.</li>
+  <li>Secondo standard in una nuova tonalità.</li>
+  <li>Trascrivere una frase di comping di quattro battute da una registrazione.</li>
+  <li>Iniziare a usare le scale dorica e misolidia (vedi le <a href="https://it.jazzify.jp/blog/jazz-piano-scales-for-beginners/">scale di pianoforte jazz per principianti</a>).</li>
 </ul>
 
-<h2 id="teacher-vs-self-study-for-classical-crossovers">Professeur ou autonomie pour passer du classique au jazz</h2>
+<h2 id="teacher-vs-self-study-for-classical-crossovers">Insegnante o autodidatta nel passaggio dal classico al jazz</h2>
 
-<p>Les pianistes classiques gagnent beaucoup à prendre au moins quelques cours en direct au début de la transition — non pas pour la technique pure, mais pour obtenir un retour sur le placement rythmique. Un professeur entend en une séance ce que l’on met des mois à diagnostiquer seul : presser le temps 2, jouer des voicings trop lourds, improviser avec un legato classique sans articulation jazz.</p>
+<p>I pianisti classici traggono enorme vantaggio dal fare almeno qualche lezione dal vivo all’inizio della transizione — non per la tecnica pura, ma per ricevere feedback sul timing. Un insegnante coglie in una sola seduta ciò che da soli richiede mesi per diagnosticare: accelerare sul tempo 2, suonare voicing troppo pesanti, improvvisare con un legato classico privo di articolazione jazz.</p>
 
-<p>Entre les cours, une application interactive fournit des exercices quotidiens de voicings et de formation auditive avec retour immédiat. Le modèle hybride décrit dans <a href="https://it.jazzify.jp/blog/jazz-piano-teacher-vs-app/">professeur de piano jazz vs application</a> convient parfaitement à cette transition : un bilan mensuel avec un professeur, complété par une pratique quotidienne sur application.</p>
+<p>Tra una lezione e l’altra, un’app interattiva fornisce esercizi quotidiani di voicing ed ear training con riscontro immediato. Il modello ibrido descritto in <a href="https://it.jazzify.jp/blog/jazz-piano-teacher-vs-app/">insegnante di pianoforte jazz vs app</a> si adatta perfettamente a questo percorso: un incontro mensile con un insegnante affiancato da pratica quotidiana in app.</p>
 
-<h2 id="habits-to-unlearn">Les habitudes à désapprendre</h2>
+<h2 id="habits-to-unlearn">Le abitudini da disimparare</h2>
 
 <ul>
-  <li><strong>Jouer toutes les notes écrites</strong> — les voicings jazz omettent volontairement des notes. Un G7 rootless n’a pas de fondamentale.</li>
-  <li><strong>Tout jouer legato</strong> — le comping jazz privilégie des attaques détachées et rythmiques. La pédale s’utilise avec parcimonie.</li>
-  <li><strong>Reprendre le morceau depuis le début</strong> — le travail jazz boucle des sections de quatre ou huit mesures.</li>
-  <li><strong>Éviter les « fausses » notes</strong> — improviser exige d’accepter de jouer une note inattendue et de la rattraper musicalement.</li>
-  <li><strong>Dépendre de la partition</strong> — une grille fournit la mélodie et les chiffrages ; à vous de créer les voicings et les réponses.</li>
+  <li><strong>Suonare tutte le note scritte</strong> — i voicing jazz omettono volontariamente delle note. Un G7 rootless non ha la fondamentale.</li>
+  <li><strong>Suonare tutto legato</strong> — il comping jazz predilige attacchi staccati e ritmici. Il pedale va usato con parsimonia.</li>
+  <li><strong>Ricominciare il brano sempre dall’inizio</strong> — lo studio jazz mette in loop sezioni di quattro o otto battute.</li>
+  <li><strong>Evitare le note «sbagliate»</strong> — improvvisare richiede di accettare una nota imprevista e risolverla musicalmente.</li>
+  <li><strong>Dipendere dallo spartito</strong> — un lead sheet offre melodia e sigle; sta a te creare voicing e risposte.</li>
 </ul>
 
-<h2 id="habits-to-keep">Les habitudes à conserver</h2>
+<h2 id="habits-to-keep">Le abitudini da conservare</h2>
 
 <ul>
-  <li><strong>La discipline quotidienne</strong> — votre régularité issue du classique est un atout majeur.</li>
-  <li><strong>Le travail lent au métronome</strong> — indispensable pour enchaîner proprement vos voicings à tempo modéré.</li>
-  <li><strong>Le soin des nuances</strong> — le comping jazz réclame le même équilibre sonore que le répertoire classique.</li>
-  <li><strong>L’enregistrement et la réécoute</strong> — si vous vous enregistriez pour vos examens classiques, continuez.</li>
+  <li><strong>La disciplina quotidiana</strong> — la costanza ereditata dal classico è una risorsa enorme.</li>
+  <li><strong>Lo studio lento a metronomo</strong> — indispensabile per collegare in modo pulito i voicing a tempo moderato.</li>
+  <li><strong>La cura delle dinamiche</strong> — il comping jazz richiede lo stesso equilibrio sonoro del repertorio classico.</li>
+  <li><strong>Registrarsi e riascoltarsi</strong> — se ti registravi per gli esami classici, continua a farlo.</li>
 </ul>
 
-<h2 id="recommended-first-repertoire-for-classical-crossovers">Premier répertoire recommandé pour les pianistes classiques</h2>
+<h2 id="recommended-first-repertoire-for-classical-crossovers">Primo repertorio consigliato per pianisti classici</h2>
 
-<p>Choisissez des morceaux au tempo modéré, au rythme harmonique clair et peu altérés :</p>
+<p>Scegli brani a tempo moderato, ritmo armonico chiaro e poche alterazioni:</p>
 
 <ol>
-  <li><em>Blue Bossa</em> — tonalité mineure, rythme bossa, grille accessible.</li>
-  <li><em>Autumn Leaves</em> — ii-V-I majeur et mineur, forme classique.</li>
-  <li><em>Fly Me to the Moon</em> — enchaînements diatoniques et mélodie familière.</li>
-  <li><em>Satin Doll</em> — chaînes de ii-V-I, tempo modéré.</li>
-  <li><em>So What</em> — modal, idéal pour découvrir le mode dorien sur un accord m7.</li>
+  <li><em>Blue Bossa</em> — tonalità minore, ritmo bossa, griglia accessibile.</li>
+  <li><em>Autumn Leaves</em> — ii-V-I maggiore e minore, forma classica.</li>
+  <li><em>Fly Me to the Moon</em> — concatenazioni diatoniche e melodia familiare.</li>
+  <li><em>Satin Doll</em> — catene di ii-V-I, tempo moderato.</li>
+  <li><em>So What</em> — modale, ideale per scoprire il modo dorico su un accordo m7.</li>
 </ol>
 
-<p>Évitez de débuter par des thèmes bebop (<em>Confirmation</em>, <em>Donna Lee</em>) ou des grilles aux modulations rapides (<em>Giant Steps</em>) tant que vos voicings et votre placement ne sont pas solides.</p>
+<p>Evita di iniziare con temi bebop (<em>Confirmation</em>, <em>Donna Lee</em>) o griglie dalle modulazioni rapidissime (<em>Giant Steps</em>) finché voicing e timing non sono solidi.</p>
 
-<h2 id="repertoire-that-rewards-classical-technique">Le répertoire qui valorise la technique classique</h2>
+<h2 id="repertoire-that-rewards-classical-technique">Il repertorio che valorizza la tecnica classica</h2>
 
-<p>Certains standards vous permettent d’exploiter immédiatement votre bagage classique tout en découvrant l’harmonie jazz :</p>
+<p>Alcuni standard ti permettono di mettere subito a frutto il bagaglio classico mentre scopri l’armonia jazz:</p>
 
 <ul>
-  <li><em>In a Sentimental Mood</em> — tempo ballade, harmonies riches, phrasé expressif.</li>
-  <li><em>Prelude to a Kiss</em> — adapté au rubato, langage harmonique de Duke Ellington.</li>
-  <li><em>Body and Soul</em> — tempo lent, voix intérieures chromatiques qui récompensent une conduite des voix soignée.</li>
+  <li><em>In a Sentimental Mood</em> — tempo ballad, armonie ricche, fraseggio espressivo.</li>
+  <li><em>Prelude to a Kiss</em> — adatto al rubato, linguaggio armonico di Duke Ellington.</li>
+  <li><em>Body and Soul</em> — tempo lento, voci interne cromatiche che premiano una condotta delle voci curata.</li>
 </ul>
 
-<p>Ces morceaux relient votre sensibilité expressive existante aux chiffrages et voicings du jazz. Accompagnez en shell voicings à la main gauche et traitez la mélodie avec autant de soin qu’un nocturne de Chopin.</p>
+<p>Questi brani collegano la tua sensibilità espressiva esistente alle sigle e ai voicing del jazz. Accompagna con shell voicing alla mano sinistra e tratta la melodia con la stessa cura di un notturno di Chopin.</p>
 
-<h2 id="common-frustrations-and-realistic-timelines">Frustrations fréquentes et délais réalistes</h2>
+<h2 id="common-frustrations-and-realistic-timelines">Frustrazioni frequenti e tempi realistici</h2>
 
-<p>Les pianistes classiques s’attendent souvent à maîtriser le jazz en quelques semaines grâce à leur niveau technique. Voici des repères réalistes :</p>
+<p>I pianisti classici si aspettano spesso di padroneggiare il jazz in poche settimane grazie al loro livello tecnico. Ecco riferimenti realistici:</p>
 
 <ul>
-  <li><strong>Comping fonctionnel sur un blues</strong> — 4 à 6 semaines de travail ciblé sur les voicings et le rythme.</li>
-  <li><strong>Accompagner un standard simple</strong> — 2 à 3 mois.</li>
-  <li><strong>Improvisation simple sonnant réellement jazz</strong> — 4 à 6 mois.</li>
-  <li><strong>Participer à une jam session avec aisance</strong> — 9 à 18 mois selon la régularité de votre pratique.</li>
+  <li><strong>Comping funzionale su un blues</strong> — 4–6 settimane di lavoro mirato su voicing e ritmo.</li>
+  <li><strong>Accompagnare uno standard semplice</strong> — 2–3 mesi.</li>
+  <li><strong>Improvvisazione semplice che suoni davvero jazz</strong> — 4–6 mesi.</li>
+  <li><strong>Partecipare a una jam session con disinvoltura</strong> — 9–18 mesi in base alla costanza di studio.</li>
 </ul>
 
-<p>Pour une vue d’ensemble des délais, lisez <a href="https://it.jazzify.jp/blog/how-long-to-learn-jazz-piano/">combien de temps faut-il pour apprendre le piano jazz ?</a>.</p>
+<p>Per una panoramica completa sulle tempistiche, leggi <a href="https://it.jazzify.jp/blog/how-long-to-learn-jazz-piano/">quanto tempo ci vuole per imparare il pianoforte jazz?</a>.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="summary">Riepilogo</h2>
 
 <ul>
-  <li>Les pianistes classiques apportent lecture, technique et discipline — des atouts considérables pour le jazz.</li>
-  <li>Les axes à construire sont le swing, la lecture par chiffrage d’accords, l’improvisation, la formation auditive jazz et la pensée en voicings.</li>
-  <li>Mois 1 : accords de septième et rythme. Mois 2 : voicings et premier standard. Mois 3 : improvisation et transcription.</li>
-  <li>Désapprenez le tout-legato et la dépendance à la partition ; gardez la pratique quotidienne et le métronome.</li>
-  <li>Associez un suivi mensuel avec un professeur à une pratique quotidienne sur application interactive pour progresser plus vite.</li>
+  <li>I pianisti classici portano lettura, tecnica e disciplina — risorse preziose per il jazz.</li>
+  <li>Gli aspetti da costruire sono swing, lettura per sigle, improvvisazione, ear training jazz e pensiero per voicing.</li>
+  <li>Mese 1: accordi di settima e ritmo. Mese 2: voicing e primo standard. Mese 3: improvvisazione e trascrizione.</li>
+  <li>Disimpara il tutto-legato e la dipendenza dallo spartito; conserva pratica quotidiana e metronomo.</li>
+  <li>Abbina un controllo mensile con un insegnante alla pratica quotidiana su un’app interattiva per progredire più in fretta.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-lessons-for-classical-pianists_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-lessons-for-classical-pianists" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

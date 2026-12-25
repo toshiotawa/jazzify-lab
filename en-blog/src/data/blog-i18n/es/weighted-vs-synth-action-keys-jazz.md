@@ -1,133 +1,133 @@
 ---
-title: "Toucher lourd ou toucher synthé pour le piano jazz"
+title: "Teclas contrapesadas vs. de sintetizador para piano jazz"
 slug: "weighted-vs-synth-action-keys-jazz"
 translationKey: "weighted-vs-synth-action-keys-jazz"
-description: "Toucher lourd ou toucher synthé au piano jazz : mécanique à marteaux, semi-lesté, dynamique, voicings et conseils pour choisir votre clavier."
-primaryKeyword: "toucher lourd ou toucher synthé jazz"
-secondaryKeywords: ["mécanique à marteaux piano jazz","touches semi-lestées","clavier MIDI toucher synthé","toucher piano jazz"]
+description: "Teclas contrapesadas vs. de sintetizador para piano jazz: acción de martillo, semipesadas, dinámica de toque, voicings y cómo elegir para practicar y tocar en vivo."
+primaryKeyword: "teclas contrapesadas vs sintetizador jazz"
+secondaryKeywords: ["acción de martillo piano jazz","teclas semipesadas","teclado MIDI acción sintetizador","tacto piano jazz"]
 originalUrl: "https://es.jazzify.jp/blog/weighted-vs-synth-action-keys-jazz/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "gear-setup"
-categoryLabel: "Matériel & config"
-tags: ["toucher lourd ou toucher synthé jazz","mécanique à marteaux piano jazz","touches semi-lestées","clavier MIDI toucher synthé","toucher piano jazz"]
+categoryLabel: "Equipo y configuración"
+tags: ["teclas contrapesadas vs sintetizador jazz","acción de martillo piano jazz","teclas semipesadas","teclado MIDI acción sintetizador","tacto piano jazz"]
 relatedSlugs: ["midi-sustain-pedal-setup","learn-piano-with-midi-keyboard","midi-keyboard-piano-lessons"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Le débat entre <strong>toucher lourd et toucher synthé</strong> revient sur tous les forums de piano jazz — généralement résumé à un duel entre réalisme acoustique et rapidité. La vraie question est plus précise : quelle mécanique vous aide à développer le toucher nécessaire pour vos voicings, votre comping, vos lignes mélodiques et la plage dynamique exigée par votre répertoire ?</p>
+<p>El debate entre <strong>teclas contrapesadas y teclas de sintetizador</strong> aparece en todos los foros de piano jazz, casi siempre planteado como realismo acústico frente a velocidad. La pregunta útil es más concreta: ¿qué acción de teclado favorece el tacto que necesitas para los voicings, el comping, las líneas de una sola nota y el rango dinámico que exige tu repertorio?</p>
 
-<p>Ce guide explique le fonctionnement des mécaniques à marteaux, semi-lestées et synthé, leur impact concret sur la technique jazz, et vous donne des conseils d’achat pratiques pour travailler chez vous comme pour jouer sur scène.</p>
+<p>Esta guía explica los mecanismos de acción de martillo, semipesados y de sintetizador, cómo afecta cada uno a la técnica del jazz y ofrece consejos prácticos de compra para practicar en casa y tocar en conciertos.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=weighted-vs-synth-action-keys-jazz_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="weighted-vs-synth-action-keys-jazz" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#three-common-key-action-types">Les trois principaux types de mécaniques de clavier</a></li><li><a href="#how-action-affects-jazz-dynamics">Comment le toucher influence la dynamique jazz</a></li><li><a href="#voicings-and-hand-span">Voicings et ouverture de main</a></li><li><a href="#comparison-table-for-jazz-students">Tableau comparatif pour les élèves de jazz</a></li><li><a href="#graded-vs-uniform-weighting">Lestage progressif ou uniforme</a></li><li><a href="#key-count-and-action-combinations">Nombre de touches et combinaisons de mécaniques</a></li><li><a href="#switching-between-actions">Passer d’un toucher à l’autre</a></li><li><a href="#midi-velocity-and-action">Vélocité MIDI et type de toucher</a></li><li><a href="#buying-recommendations-by-student-profile">Recommandations d’achat selon votre profil</a></li><li><a href="#maintenance-and-feel-over-time">Entretien et évolution du toucher dans le temps</a></li><li><a href="#key-width-and-non-standard-controllers">Largeur des touches et contrôleurs non standard</a></li><li><a href="#rentals-showrooms-and-short-term-trials">Location, magasins et essais de courte durée</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=weighted-vs-synth-action-keys-jazz_top" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="top" data-article-slug="weighted-vs-synth-action-keys-jazz" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Plan Coaching: prueba gratuita de 7 días, luego 13 $/mes durante 2 meses" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#three-common-key-action-types">Tres tipos habituales de acción de teclado</a></li><li><a href="#how-action-affects-jazz-dynamics">Cómo afecta la acción a la dinámica en el jazz</a></li><li><a href="#voicings-and-hand-span">Voicings y apertura de mano</a></li><li><a href="#comparison-table-for-jazz-students">Tabla comparativa para estudiantes de jazz</a></li><li><a href="#graded-vs-uniform-weighting">Contrapeso graduado vs. uniforme</a></li><li><a href="#key-count-and-action-combinations">Combinaciones de número de teclas y acción</a></li><li><a href="#switching-between-actions">Cambiar entre distintas acciones</a></li><li><a href="#midi-velocity-and-action">Velocidad MIDI y acción de teclado</a></li><li><a href="#buying-recommendations-by-student-profile">Recomendaciones de compra según el perfil de estudiante</a></li><li><a href="#maintenance-and-feel-over-time">Mantenimiento y sensaciones con el paso del tiempo</a></li><li><a href="#key-width-and-non-standard-controllers">Anchura de tecla y controladores no estándar</a></li><li><a href="#rentals-showrooms-and-short-term-trials">Alquiler, salas de exposición y pruebas breves</a></li><li><a href="#summary">Resumen</a></li></ol></nav>
 
-<h2 id="three-common-key-action-types">Les trois principaux types de mécaniques de clavier</h2>
+<h2 id="three-common-key-action-types">Tres tipos habituales de acción de teclado</h2>
 
-<h3>Mécanique à marteaux (toucher lourd intégral)</h3>
+<h3>Acción de martillo (totalmente contrapesada)</h3>
 
-<p>Chaque touche est reliée à un mécanisme à marteaux au lestage progressif — plus lourd dans les graves, plus léger dans les aigus, comme sur un piano acoustique. On retrouve cette mécanique sur les séries Yamaha CLP/CP, Roland FP et LX, Kawai ES et CN, ainsi que sur de nombreux contrôleurs MIDI 88 touches portant la mention « hammer action ».</p>
+<p>Cada tecla está conectada a un mecanismo de martillo con peso graduado: más pesado en los graves y más ligero en los agudos, similar a un piano acústico. Se encuentra en las series Yamaha CLP/CP, las líneas Roland FP y LX, los modelos Kawai ES y CN, y muchos controladores MIDI de 88 teclas etiquetados como «hammer action».</p>
 
-<h3>Toucher semi-lesté</h3>
+<h3>Semipesada</h3>
 
-<p>Les touches combinent un ressort avec un léger lest ou une bande de friction. L’enfoncement paraît plus profond qu’un toucher synthé, mais plus léger qu’une mécanique à marteaux. Ce type est courant sur les stations de travail 61 touches et les claviers 88 touches d’entrée de gamme.</p>
+<p>Las teclas utilizan un muelle junto con un peso ligero o una banda de fricción. El recorrido se siente más profundo que en la acción de sintetizador, pero más ligero que en la de martillo. Es habitual en workstations de 61 teclas y teclados básicos de 88 teclas.</p>
 
-<h3>Toucher synthé (non lesté)</h3>
+<h3>Acción de sintetizador (sin contrapeso)</h3>
 
-<p>Des ressorts légers font remonter rapidement les touches avec très peu de résistance. On le trouve sur les contrôleurs portables de 25 à 49 touches et les claviers de type orgue. La répétition est très rapide, mais la sensation s’éloigne nettement d’un piano acoustique.</p>
+<p>Muelles ligeros devuelven las teclas rápidamente con mínima resistencia. Se encuentra en controladores portátiles de 25 a 49 teclas y teclados de estilo órgano. Permite una repetición rápida, pero se parece muy poco a un piano acústico.</p>
 
-<h2 id="how-action-affects-jazz-dynamics">Comment le toucher influence la dynamique jazz</h2>
+<h2 id="how-action-affects-jazz-dynamics">Cómo afecta la acción a la dinámica en el jazz</h2>
 
-<p>Les ballades jazz demandent des voicings de Dm9 (D–F–A–C–E) murmurés qui s’épanouissent sous la mélodie. Une mécanique à marteaux développe l’indépendance des doigts et le transfert du poids du bras qui rendent ces nuances possibles. Sur un toucher synthé, le même voicing peut passer brutalement de pp à mf au moindre écart de pression, ce qui rend les introductions dans le style d’Evans plus difficiles à doser.</p>
+<p>Las baladas de jazz requieren voicings de Dm9 (D–F–A–C–E) suaves como un susurro que crecen bajo la melodía. La acción de martillo entrena la independencia de los dedos y la transferencia del peso del brazo que hacen posibles esas gradaciones. En la acción de sintetizador, el mismo voicing puede saltar de pp a mf con pequeños cambios de presión, algo más difícil de controlar en intros al estilo de Bill Evans.</p>
 
-<p>Les lignes bebop rapides sur « Confirmation » ou « Oleo » tirent parti d’un retour de touche rapide. Certains pianistes préfèrent un clavier plus léger pour enchaîner les croches au-delà de 200 BPM, même si de nombreux maîtres du bebop se sont formés exclusivement sur des pianos acoustiques au clavier lourd.</p>
+<p>Las líneas de bebop a tempo rápido en «Confirmation» u «Oleo» se benefician de un retorno ágil de la tecla. Algunos músicos prefieren una acción más ligera para pasajes rápidos de corcheas a más de 200 BPM, aunque muchos pianistas de bebop se formaron por completo en pianos acústicos pesados.</p>
 
-<p>Le comping sur un blues medium swing en F — en alternant les positions de F13 et Bb13 — exige une vélocité régulière dans les deux mains. Un clavier semi-lesté suffit souvent à cet exercice à tempo modéré.</p>
+<p>Hacer comping en un blues con swing medio en F —alternando posiciones de F13 y Bb13— exige una velocidad constante en ambas manos. Los teclados semipesados suelen bastar para esto a tempos moderados.</p>
 
-<h2 id="voicings-and-hand-span">Voicings et ouverture de main</h2>
+<h2 id="voicings-and-hand-span">Voicings y apertura de mano</h2>
 
-<p>Le poids du toucher ne modifie pas la largeur des touches (l’espacement standard est d’environ 16 mm à l’avant d’une touche blanche). En revanche, une mécanique plus lourde peut fatiguer les mains pendant de longues séances de voicings si votre technique repose sur la pression des doigts plutôt que sur le poids du bras.</p>
+<p>El peso de la acción no cambia la anchura de la tecla (el espaciado estándar de piano es de ~16 mm en el frente de la tecla blanca). Sin embargo, una acción más pesada puede fatigar las manos durante ejercicios largos de voicings si tu técnica depende de la presión de los dedos en lugar del peso del brazo.</p>
 
-<p>Les voicings rootless à la main gauche (par exemple C7 en type A : E–G–Bb–D) accompagnés d’une mélodie à la main droite bénéficient d’un toucher homogène sur toute l’étendue. Si votre clavier lourd 88 touches provoque des tensions au bout de 30 minutes, vérifiez d’abord la hauteur du tabouret et l’alignement des poignets avant d’incriminer la mécanique.</p>
+<p>Los rootless voicings en la mano izquierda (por ejemplo, C7 Tipo A: E–G–Bb–D) combinados con la melodía en la mano derecha se benefician de un toque uniforme en todo el registro. Si tu teclado contrapesado de 88 teclas te genera tensión después de 30 minutos, revisa la altura de la banqueta y la alineación de la muñeca antes de culpar a las teclas.</p>
 
-<h2 id="comparison-table-for-jazz-students">Tableau comparatif pour les élèves de jazz</h2>
+<h2 id="comparison-table-for-jazz-students">Tabla comparativa para estudiantes de jazz</h2>
 
 <table>
   <thead>
-    <tr><th>Toucher</th><th>Idéal pour</th><th>Compromis</th></tr>
+    <tr><th>Acción</th><th>Ideal para</th><th>Desventaja</th></tr>
   </thead>
   <tbody>
-    <tr><td>Marteaux / lourd</td><td>Ballades, piano solo, transfert vers l’acoustique</td><td>Plus lourd, plus cher, répétition un peu plus lente</td></tr>
-    <tr><td>Semi-lesté</td><td>Comping en combo, travail sur bureau, 61 touches nomade</td><td>Pas totalement acoustique ; plus nuancé que le synthé</td></tr>
-    <tr><td>Synthé</td><td>Orgue, basse synthé, maquettes en déplacement</td><td>Faible nuance dynamique pour le jazz acoustique</td></tr>
+    <tr><td>Martillo / contrapesada</td><td>Baladas, piano solo, transferencia al acústico</td><td>Más pesada, más cara, repetición de tecla más lenta</td></tr>
+    <tr><td>Semipesada</td><td>Comping en combo, práctica en escritorio, 61 teclas de viaje</td><td>No es totalmente acústica; mejor que sintetizador en dinámica</td></tr>
+    <tr><td>Sintetizador</td><td>Órgano, bajo de sinte, bocetos portátiles</td><td>Escaso matiz dinámico para jazz acústico</td></tr>
   </tbody>
 </table>
 
-<p>Pour comparer les grandes catégories de matériel, consultez notre article <a href="https://es.jazzify.jp/blog/midi-keyboard-vs-digital-piano-jazz/">clavier MIDI ou piano numérique pour le jazz</a>.</p>
+<p>Para poner en contexto cada categoría de hardware, consulta <a href="https://es.jazzify.jp/blog/midi-keyboard-vs-digital-piano-jazz/">teclado MIDI vs. piano digital para jazz</a>.</p>
 
-<h2 id="graded-vs-uniform-weighting">Lestage progressif ou uniforme</h2>
+<h2 id="graded-vs-uniform-weighting">Contrapeso graduado vs. uniforme</h2>
 
-<p>Une mécanique à marteaux de qualité répartit progressivement le poids des graves vers les aigus. Les claviers d’entrée de gamme annoncés comme « toucher lesté » utilisent parfois des ressorts uniformes : suffisants pour des devoirs d’harmonie, mais moins adaptés au travail de la sonorité.</p>
+<p>Las buenas acciones de martillo gradúan el peso desde los graves hasta los agudos. Los teclados económicos con «sensación contrapesada» usan a veces muelles de tensión uniforme: aceptables para tareas de armonía, menos ideales para practicar la producción del sonido.</p>
 
-<p>Lorsque vous essayez un instrument en magasin, jouez la même progression d’accords Am7–D7–Gmaj7 en position fondamentale tout en bas puis tout en haut du clavier. Un lestage progressif doit sembler naturellement plus lourd sur A1 que sur A5.</p>
+<p>Cuando pruebes instrumentos en una tienda, toca la misma progresión Am7–D7–Gmaj7 en posición fundamental en la parte grave y en la parte aguda del teclado. Una acción graduada debería sentirse naturalmente más pesada en A1 que en A5.</p>
 
-<h2 id="key-count-and-action-combinations">Nombre de touches et combinaisons de mécaniques</h2>
-
-<ul>
-  <li><strong>88 touches à marteaux :</strong> l’expérience la plus proche d’un cours sur piano acoustique.</li>
-  <li><strong>73 touches semi-lestées :</strong> plus rare, mais un compromis d’étendue très utile pour le jazz.</li>
-  <li><strong>61 touches semi-lestées :</strong> configuration de voyage populaire ; manque de graves pour certaines fondamentales à la main gauche.</li>
-  <li><strong>49 touches synthé :</strong> pratique pour les applications de théorie ; limité pour jouer des standards à deux mains.</li>
-</ul>
-
-<p>Comparez les deux formats dans notre guide <a href="https://es.jazzify.jp/blog/61-vs-88-key-midi-keyboard-jazz/">61 ou 88 touches pour un clavier MIDI jazz</a>.</p>
-
-<h2 id="switching-between-actions">Passer d’un toucher à l’autre</h2>
-
-<p>Les élèves qui travaillent sur un toucher synthé en semaine et jouent sur piano acoustique le week-end décrivent souvent une sensation de « mains lourdes » ou quelques notes ratées le temps de se réadapter. Si vous visez des concerts en club ou à l’église sur de vrais pianos, privilégiez une mécanique à marteaux au moins une partie de la semaine.</p>
-
-<p>À l’inverse, les claviéristes en tournée qui transportent un clavier lourd 88 touches acceptent volontiers son poids afin de conserver des sensations constantes d’une salle à l’autre, face à des pianos sur place imprévisibles.</p>
-
-<h2 id="midi-velocity-and-action">Vélocité MIDI et type de toucher</h2>
-
-<p>La mécanique influence la répartition des valeurs de vélocité MIDI. Un toucher synthé léger atteint facilement la vélocité maximale (127) avec une force modérée, ce qui comprime la dynamique des pianos logiciels. Une mécanique à marteaux produit généralement un éventail plus large, précieux lorsque les banques d’échantillons répondent aux attaques douces par un timbre feutré.</p>
-
-<p>De nombreux contrôleurs permettent d’ajuster la courbe de vélocité. Si vos voicings joués doucement sonnent toujours trop fort, aplatissez la courbe ou réduisez la vélocité maximale dans les réglages de votre application.</p>
-
-<h2 id="buying-recommendations-by-student-profile">Recommandations d’achat selon votre profil</h2>
-
-<p><strong>Débutant axé sur les standards et les ii–V–I :</strong> clavier semi-lesté 61 touches ou piano numérique 88 touches d’entrée de gamme.</p>
-
-<p><strong>Travail sérieux en vue du piano acoustique :</strong> piano numérique ou contrôleur 88 touches à mécanique à marteaux.</p>
-
-<p><strong>Producteur / fusion avec parties d’orgue :</strong> clavier synthé 49–61 touches en second clavier ; clavier lourd en instrument principal.</p>
-
-<p><strong>Pratique exclusivement en ligne dans le navigateur :</strong> tout toucher fonctionne si la réactivité MIDI est fiable ; un toucher lourd soutient mieux la technique sur le long terme. Connectez votre clavier sous <a href="https://es.jazzify.jp/blog/connect-midi-keyboard-windows/">Windows</a> ou via un des <a href="https://es.jazzify.jp/blog/web-midi-browser-support-piano/">navigateurs compatibles</a>.</p>
-
-<h2 id="maintenance-and-feel-over-time">Entretien et évolution du toucher dans le temps</h2>
-
-<p>Les claviers à mécanique à marteaux ne s’usent pas de la même façon que les claviers synthé. Les feutres et la simulation d’échappement peuvent légèrement évoluer après des années d’usage intensif ; les ressorts synthé restent plus stables, mais peuvent paraître « mous » si de la poussière s’accumule sous les touches. Essuyez la surface des touches chaque semaine et éloignez tout liquide du clavier pendant vos pauses.</p>
-
-<p>Si vous utilisez une installation hybride — piano lourd à la maison et contrôleur synthé nomade — planifiez au moins trois séances par semaine sur l’instrument lourd afin que les pianos acoustiques de concert ne prennent pas vos mains par surprise. De nombreux adultes font l’inverse par habitude en voyageant chaque jour avec le clavier léger pour ne retrouver le toucher lourd que le week-end.</p>
-
-<h2 id="key-width-and-non-standard-controllers">Largeur des touches et contrôleurs non standard</h2>
-
-<p>La majorité des claviers à toucher piano adoptent une largeur de touche standard. Certains contrôleurs synthé compacts utilisent en revanche des touches réduites qui ne se transposent pas au piano acoustique. Si vous préparez des concerts acoustiques en conservatoire ou à l’église, choisissez des touches de taille normale même sur un contrôleur 61 touches. Les claviers de voyage à touches fines conviennent à la production et aux esquisses, pas au développement durable de la technique jazz.</p>
-
-<h2 id="rentals-showrooms-and-short-term-trials">Location, magasins et essais de courte durée</h2>
-
-<p>Avant d’investir dans un instrument coûteux à mécanique à marteaux, louez-le pour un week-end ou utilisez la salle d’essai d’un magasin lors de trois séances distinctes de 30 minutes. Testez à chaque visite la même progression d’accords Am7–D7–Gmaj7 ainsi qu’un voicing de ballade lente. La sensation du clavier varie selon l’humidité et l’ancienneté : un modèle d’exposition unique ne reflète pas toujours exactement l’instrument livré chez vous.</p>
-
-<h2 id="summary">En résumé</h2>
+<h2 id="key-count-and-action-combinations">Combinaciones de número de teclas y acción</h2>
 
 <ul>
-  <li>La mécanique à marteaux est celle qui reproduit le mieux le toucher d’un piano acoustique pour la dynamique jazz et les ballades.</li>
-  <li>Le toucher semi-lesté convient au comping, aux déplacements et à un travail modéré des nuances.</li>
-  <li>Le toucher synthé excelle par sa rapidité et sa portabilité, mais pas pour le jazz acoustique nuancé.</li>
-  <li>Un lestage progressif des graves aux aigus est essentiel pour un entraînement réaliste.</li>
-  <li>Adaptez la mécanique à vos objectifs de scène et de travail plutôt qu’aux débats en ligne.</li>
-  <li>Ajustez la courbe de vélocité MIDI si votre jeu léger déclenche un piano logiciel trop fort.</li>
+  <li><strong>88 teclas con martillo:</strong> Lo más cercano a la experiencia de una clase en piano acústico.</li>
+  <li><strong>73 teclas semipesadas:</strong> Poco común, pero un compromiso útil de rango para jazz.</li>
+  <li><strong>61 teclas semipesadas:</strong> Configuración de viaje popular; le faltan notas graves para algunas fundamentales de la mano izquierda.</li>
+  <li><strong>49 teclas de sintetizador:</strong> Bien para aplicaciones de teoría; limitada para standards a dos manos.</li>
 </ul>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=weighted-vs-synth-action-keys-jazz_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="weighted-vs-synth-action-keys-jazz" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p>Compara 61 frente a 88 en <a href="https://es.jazzify.jp/blog/61-vs-88-key-midi-keyboard-jazz/">teclados MIDI de 61 vs. 88 teclas para jazz</a>.</p>
+
+<h2 id="switching-between-actions">Cambiar entre distintas acciones</h2>
+
+<p>Los estudiantes que practican con acción de sintetizador entre semana y tocan conciertos en pianos acústicos los fines de semana suelen sentir las «manos pesadas» o fallar notas hasta que se readaptan. Si tu objetivo es tocar en clubes o iglesias con pianos reales, prioriza la acción de martillo al menos parte de la semana.</p>
+
+<p>Por el contrario, los teclistas de gira que transportan teclados contrapesados de 88 teclas aceptan el peso extra para tener una sensación consistente en salas con pianos impredecibles.</p>
+
+<h2 id="midi-velocity-and-action">Velocidad MIDI y acción de teclado</h2>
+
+<p>El tipo de acción influye en cómo se distribuyen los valores de velocidad MIDI. Las teclas ligeras de sintetizador pueden llegar al máximo de velocidad (127) con una fuerza moderada, comprimiendo el rango dinámico en los pianos virtuales. La acción de martillo suele producir un abanico de velocidades más amplio, muy útil cuando las librerías de muestras responden a los ataques suaves con un timbre más velado.</p>
+
+<p>Muchos controladores permiten ajustar las curvas de velocidad. Si los voicings suaves siempre suenan fuertes, aplana la curva o reduce la velocidad máxima en los ajustes de tu aplicación.</p>
+
+<h2 id="buying-recommendations-by-student-profile">Recomendaciones de compra según el perfil de estudiante</h2>
+
+<p><strong>Principiante centrado en standards y ii–V–I:</strong> Teclado semipesado de 61 teclas o piano digital de iniciación de 88 teclas.</p>
+
+<p><strong>Transferencia seria al piano acústico:</strong> Piano digital o controlador de 88 teclas con acción de martillo.</p>
+
+<p><strong>Productor / fusión con líneas de órgano:</strong> Sintetizador de 49–61 teclas como secundario y teclado contrapesado como principal.</p>
+
+<p><strong>Práctica en línea exclusivamente en el navegador:</strong> Cualquier acción funciona si la respuesta MIDI es sólida; un teclado contrapesado ayuda a la técnica a largo plazo. Conéctalo mediante <a href="https://es.jazzify.jp/blog/connect-midi-keyboard-windows/">Windows</a> o <a href="https://es.jazzify.jp/blog/web-midi-browser-support-piano/">navegadores compatibles</a>.</p>
+
+<h2 id="maintenance-and-feel-over-time">Mantenimiento y sensaciones con el paso del tiempo</h2>
+
+<p>Los teclados con acción de martillo presentan patrones de desgaste distintos a los de acción de sintetizador. El fieltro y la simulación de escape pueden variar ligeramente tras años de uso intensivo; los muelles de sintetizador se mantienen más uniformes, pero pueden sentirse «blandos» si se acumula suciedad bajo las teclas. Limpia la superficie de las teclas cada semana y evita líquidos cerca del teclado durante los descansos.</p>
+
+<p>Si usas una configuración híbrida —piano contrapesado en casa y controlador de sintetizador para viajar—, programa al menos tres sesiones semanales en el instrumento contrapesado para que los pianos acústicos de los conciertos no sorprendan a tus manos. Muchos estudiantes adultos invierten esto sin darse cuenta al viajar cada día con el teclado ligero y tocar el piano contrapesado solo los fines de semana.</p>
+
+<h2 id="key-width-and-non-standard-controllers">Anchura de tecla y controladores no estándar</h2>
+
+<p>La mayoría de los teclados con acción de piano utilizan una anchura de tecla estándar. Algunos controladores compactos de acción de sintetizador usan teclas estrechas que no se transfieren bien al piano acústico. Si entre tus objetivos están los conciertos acústicos en conservatorios o iglesias, elige teclas de anchura normal incluso en un controlador de 61 teclas. Los teclados de viaje con teclas delgadas sirven para producir y esbozar ideas, no para desarrollar técnica de jazz a largo plazo.</p>
+
+<h2 id="rentals-showrooms-and-short-term-trials">Alquiler, salas de exposición y pruebas breves</h2>
+
+<p>Antes de comprar un instrumento caro con acción de martillo, alquílalo un fin de semana o usa la sala de pruebas de una tienda en tres sesiones separadas de 30 minutos. Toca la misma progresión Am7–D7–Gmaj7 y un voicing lento de balada en cada visita. El tacto de la acción varía según la humedad y la antigüedad; una demostración en exposición puede no representar la unidad que recibirás en casa.</p>
+
+<h2 id="summary">Resumen</h2>
+
+<ul>
+  <li>La acción de martillo es la que mejor reproduce el tacto de un piano acústico para la dinámica del jazz y las baladas.</li>
+  <li>La acción semipesada resulta adecuada para comping, viajes y un trabajo dinámico moderado.</li>
+  <li>La acción de sintetizador destaca en velocidad y portabilidad, no en los matices del jazz acústico.</li>
+  <li>El contrapeso graduado de graves a agudos es importante para una práctica realista.</li>
+  <li>Adapta la acción a tus conciertos y objetivos de práctica, no al consenso de los foros.</li>
+  <li>Ajusta las curvas de velocidad MIDI si tu toque ligero hace que el piano virtual suene demasiado fuerte.</li>
+</ul>
+
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=weighted-vs-synth-action-keys-jazz_bottom" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="bottom" data-article-slug="weighted-vs-synth-action-keys-jazz" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Campaña del plan Coaching: prueba gratuita + primeros 2 meses por 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

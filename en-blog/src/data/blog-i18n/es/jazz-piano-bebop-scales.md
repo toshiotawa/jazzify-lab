@@ -1,158 +1,158 @@
 ---
-title: "Les gammes bebop au piano jazz : ajouter des notes de passage chromatiques"
+title: "Escalas bebop en piano jazz: cómo añadir notas de paso cromáticas"
 slug: "jazz-piano-bebop-scales"
 translationKey: "jazz-piano-bebop-scales"
-description: "Gammes bebop au piano jazz : gammes bebop majeure, dominante et mineure, notes de passage chromatiques et construction de phrases sur les progressions ii-V-I."
-primaryKeyword: "gammes bebop piano jazz"
-secondaryKeywords: ["gamme bebop piano jazz","gamme bebop dominante","notes de passage chromatiques jazz"]
+description: "Escalas bebop para piano jazz: escalas bebop mayor, dominante y menor, notas de paso cromáticas y construcción de líneas sobre progresiones ii-V-I."
+primaryKeyword: "escalas bebop piano jazz"
+secondaryKeywords: ["escala bebop jazz piano","escala bebop dominante","notas de paso cromáticas jazz"]
 originalUrl: "https://es.jazzify.jp/blog/jazz-piano-bebop-scales/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "theory-voicings"
-categoryLabel: "Théorie & voicings"
-tags: ["gammes bebop piano jazz","gamme bebop piano jazz","gamme bebop dominante","notes de passage chromatiques jazz"]
+categoryLabel: "Teoría y voicings"
+tags: ["escalas bebop piano jazz","escala bebop jazz piano","escala bebop dominante","notas de paso cromáticas jazz"]
 relatedSlugs: ["jazz-piano-chord-melody","jazz-piano-walking-bass-lines","altered-scale"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Les <strong>gammes bebop</strong> ajoutent une note de passage chromatique aux modes à sept notes afin que les notes de l’accord tombent exactement sur les temps forts lorsque vous jouez des lignes de croches. Charlie Parker et Bud Powell ne les appelaient pas « gammes bebop », mais ce principe explique pourquoi leurs traits scalaires s’alignent si naturellement avec l’harmonie à tempo rapide.</p>
+<p>Las <strong>escalas bebop</strong> añaden una nota de paso cromática a los modos de siete notas para que las notas del acorde caigan en los tiempos fuertes al tocar líneas de corcheas. Charlie Parker y Bud Powell no las llamaban «escalas bebop», pero el concepto explica por qué sus líneas escalares se alinean con tanta claridad sobre la armonía a tempos rápidos.</p>
 
-<p>Ce guide couvre les gammes bebop majeure, dominante et mineure, leur placement au piano et la construction de phrases sur les progressions d’accords ii–V–I.</p>
+<p>Esta guía cubre las escalas bebop mayor, dominante y menor, su digitación en el piano y la construcción de líneas sobre progresiones ii–V–I.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-bebop-scales_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-piano-bebop-scales" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#the-core-idea-chord-tones-on-downbeats">L’idée clé : les notes de l’accord sur les temps forts</a></li><li><a href="#dominant-bebop-scale-mixolydian-natural-7">Gamme bebop dominante (mixolydien + 7e majeure)</a></li><li><a href="#major-bebop-scale-ionian-b6">Gamme bebop majeure (ionien + b6)</a></li><li><a href="#minor-bebop-scale-dorian-major-7">Gamme bebop mineure (dorien + 7e majeure)</a></li><li><a href="#applying-scales-on-ii-v-i-in-c">Appliquer les gammes sur un ii–V–I en C</a></li><li><a href="#enclosure-and-approach-notes">Enclosures et notes d’approche</a></li><li><a href="#right-hand-line-construction">Construire des lignes à la main droite</a></li><li><a href="#left-hand-comping-while-soloing">Comping à la main gauche pendant un solo</a></li><li><a href="#bebop-vs-pentatonic">Bebop vs pentatonique</a></li><li><a href="#common-errors">Erreurs courantes</a></li><li><a href="#transposition-drill">Exercice de transposition</a></li><li><a href="#connecting-to-diminished-and-altered-sounds">Relier aux sonorités diminuées et altérées</a></li><li><a href="#practice-routine">Routine d’entraînement</a></li><li><a href="#hearing-bebop-scale-in-transcription">Repérer la gamme bebop en transcription</a></li><li><a href="#descending-bebop-lines">Lignes bebop descendantes</a></li><li><a href="#metronome-placement-for-scale-practice">Placement du métronome pour travailler les gammes</a></li><li><a href="#summary">Résumé</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-bebop-scales_top" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="top" data-article-slug="jazz-piano-bebop-scales" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Plan Coaching: prueba gratuita de 7 días, luego 13 $/mes durante 2 meses" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#the-core-idea-chord-tones-on-downbeats">La idea central: notas del acorde en los tiempos fuertes</a></li><li><a href="#dominant-bebop-scale-mixolydian-natural-7">Escala bebop dominante (mixolidia + 7 natural)</a></li><li><a href="#major-bebop-scale-ionian-b6">Escala bebop mayor (jónica + b6)</a></li><li><a href="#minor-bebop-scale-dorian-major-7">Escala bebop menor (dórica + 7 mayor)</a></li><li><a href="#applying-scales-on-ii-v-i-in-c">Aplicar las escalas sobre ii–V–I en C</a></li><li><a href="#enclosure-and-approach-notes">Enclosures y notas de aproximación</a></li><li><a href="#right-hand-line-construction">Construcción de líneas en la mano derecha</a></li><li><a href="#left-hand-comping-while-soloing">Comping con la mano izquierda mientras improvisas</a></li><li><a href="#bebop-vs-pentatonic">Bebop frente a pentatónica</a></li><li><a href="#common-errors">Errores comunes</a></li><li><a href="#transposition-drill">Ejercicio de transposición</a></li><li><a href="#connecting-to-diminished-and-altered-sounds">Conexión con sonoridades disminuidas y alteradas</a></li><li><a href="#practice-routine">Rutina de práctica</a></li><li><a href="#hearing-bebop-scale-in-transcription">Reconocer la escala bebop al transcribir</a></li><li><a href="#descending-bebop-lines">Líneas bebop descendentes</a></li><li><a href="#metronome-placement-for-scale-practice">Colocación del metrónomo al practicar escalas</a></li><li><a href="#summary">Resumen</a></li></ol></nav>
 
-<h2 id="the-core-idea-chord-tones-on-downbeats">L’idée clé : les notes de l’accord sur les temps forts</h2>
+<h2 id="the-core-idea-chord-tones-on-downbeats">La idea central: notas del acorde en los tiempos fuertes</h2>
 
-<p>En swing à 4/4, une ligne de croches comporte deux notes par temps. Jouer une gamme diatonique de sept notes de façon continue finit par décaler les notes de l’accord sur les contretemps. L’ajout d’une note de passage chromatique porte la gamme à huit notes : les notes de l’accord retombent alors systématiquement sur les temps 1, 2, 3 et 4 lorsque vous démarrez sur une note de l’accord.</p>
+<p>En swing de 4/4, las líneas de corcheas tienen dos notas por pulso. Las escalas diatónicas de siete notas desplazan las notas del acorde hacia los contratiempos cuando se tocan seguidas hacia arriba o hacia abajo. Al añadir una nota de paso cromática se crea una escala de ocho notas: las notas del acorde se sincronizan con los tiempos 1, 2, 3 y 4 cuando empiezas en la fundamental de forma ascendente.</p>
 
-<p>Exemple : G mixolydien enrichi de la septième majeure (F#) comme note de passage entre F et G — G, A, B, C, D, E, F, F# — de sorte que les notes de l’accord G, B, D et F coïncident avec les temps forts.</p>
+<p>Ejemplo: G mixolidio ascendente con la 7.ª mayor (F#) añadida como nota de paso cromática —G, A, B, C, D, E, F, F#—, ajustado para que las notas del acorde G, B, D y F caigan en los tiempos fuertes.</p>
 
-<h2 id="dominant-bebop-scale-mixolydian-natural-7">Gamme bebop dominante (mixolydien + 7e majeure)</h2>
+<h2 id="dominant-bebop-scale-mixolydian-natural-7">Escala bebop dominante (mixolidia + 7 natural)</h2>
 
-<p>Sur G7, la gamme bebop dominante est :</p>
+<p>Sobre G7, la escala bebop dominante es:</p>
 
-<p><strong>G – A – B – C – D – E – F – F#</strong> (G mixolydien plus la 7e majeure F# comme note de passage chromatique entre F et G en descendant, ou alignée pour tomber entre les temps en montant)</p>
+<p><strong>G – A – B – C – D – E – F – F#</strong> (G mixolidio más la 7.ª mayor F# como nota de paso cromática entre F y G en sentido descendente, o colocada para alinear los tiempos fuertes en sentido ascendente)</p>
 
-<p>Forme ascendante standard depuis G pour placer les notes de l’accord sur les temps forts :</p>
+<p>Forma ascendente estándar desde G para alinear las notas del acorde con los tiempos fuertes:</p>
 
 <p><strong>G – A – B – C – D – E – F – F# – G</strong></p>
 
-<p>Les notes de l’accord G, B, D et F (fondamentale, 3, 5, b7) frappent les temps lorsque la gamme part de G sur le temps 1.</p>
+<p>Las notas del acorde G, B, D y F (fundamental, 3, 5, b7) caen en los tiempos fuertes cuando la escala comienza en G en el tiempo 1.</p>
 
-<p>Travaillez-la en montant et en descendant à la main droite, noire = 100, en croches swing.</p>
+<p>Practícala ascendente y descendente con la mano derecha a negra = 100, con corcheas de swing.</p>
 
-<h2 id="major-bebop-scale-ionian-b6">Gamme bebop majeure (ionien + b6)</h2>
+<h2 id="major-bebop-scale-ionian-b6">Escala bebop mayor (jónica + b6)</h2>
 
-<p>Sur Cmaj7, la gamme bebop majeure ajoute Ab (la b6) comme note de passage entre G et A :</p>
+<p>Sobre Cmaj7, la escala bebop mayor añade Ab (b6) como nota de paso:</p>
 
-<p><strong>C – D – E – F – G – Ab – A – B – C</strong></p>
+<p><strong>C – D – E – F – G – A – Bb – B – C</strong></p>
 
-<p>Les notes de l’accord C, E, G et B tombent sur les temps forts en partant de C sur le temps 1. La note de passage Ab apporte une brève couleur chromatique sans quitter la stabilité du majeur.</p>
+<p>Las notas del acorde C, E, G y B caen en los tiempos fuertes ascendiendo desde C en el tiempo 1. La nota de paso cromática aporta un breve color sin abandonar la sonoridad mayor.</p>
 
-<h2 id="minor-bebop-scale-dorian-major-7">Gamme bebop mineure (dorien + 7e majeure)</h2>
+<h2 id="minor-bebop-scale-dorian-major-7">Escala bebop menor (dórica + 7 mayor)</h2>
 
-<p>Sur Dm7, on ajoute C# (la 7e majeure) en note de passage à D dorien :</p>
+<p>Sobre Dm7, D dórico más C# (7.ª mayor) como nota de paso:</p>
 
 <p><strong>D – E – F – G – A – B – C – C# – D</strong></p>
 
-<p>Elle garantit l’alignement bebop sur les accords mineurs d’un ii–V–I. Le C# se résout vers D ou joue brièvement le rôle de sensible, comme en D mineur harmonique.</p>
+<p>Genera la alineación bebop sobre acordes menores dentro de contextos ii–V–I. El C# resuelve hacia D o funciona como sensible hacia D si piensas momentáneamente en D menor armónica.</p>
 
-<h2 id="applying-scales-on-ii-v-i-in-c">Appliquer les gammes sur un ii–V–I en C</h2>
+<h2 id="applying-scales-on-ii-v-i-in-c">Aplicar las escalas sobre ii–V–I en C</h2>
 
-<p>Progression : Dm7–G7–Cmaj7</p>
+<p>Progresión: Dm7–G7–Cmaj7</p>
 
 <ul>
-  <li><strong>Dm7 :</strong> D bebop mineure (D–E–F–G–A–B–C–C#–D)</li>
-  <li><strong>G7 :</strong> G bebop dominante (G–A–B–C–D–E–F–F#–G)</li>
-  <li><strong>Cmaj7 :</strong> C bebop majeure (C–D–E–F–G–Ab–A–B–C)</li>
+  <li><strong>Dm7:</strong> D bebop menor (D–E–F–G–A–B–C–C#–D)</li>
+  <li><strong>G7:</strong> G bebop dominante (G–A–B–C–D–E–F–F#–G)</li>
+  <li><strong>Cmaj7:</strong> C bebop mayor (C–D–E–F–G–A–Bb–B–C)</li>
 </ul>
 
-<p>Enchaînez les gammes sans marquer d’arrêt aux barres de mesure — c’est la signature de la fluidité bebop. Terminez la mesure de G7 sur un F ou un B qui se résout sur C ou E sur le temps 1 de Cmaj7.</p>
+<p>Conecta las escalas sin detenerte en las barras de compás: ese es el sello de la fluidez bebop. Termina el compás de G7 en F o B para resolver hacia C o E en el tiempo 1 de Cmaj7.</p>
 
-<p>Base harmonique : <a href="https://es.jazzify.jp/blog/jazz-ii-v-i-progression/">progression ii–V–I</a>.</p>
+<p>Base armónica: <a href="https://es.jazzify.jp/blog/jazz-ii-v-i-progression/">progresión ii–V–I</a>.</p>
 
-<h2 id="enclosure-and-approach-notes">Enclosures et notes d’approche</h2>
+<h2 id="enclosure-and-approach-notes">Enclosures y notas de aproximación</h2>
 
-<p>La gamme bebop n’est qu’un outil parmi d’autres ; l’enclosure encadre une note cible avec des notes voisines chromatiques ou diatoniques. Pour viser E sur Cmaj7, jouez F–Eb–E ou D#–F–E avant de vous poser.</p>
+<p>Las escalas bebop son solo una herramienta; el enclosure rodea las notas objetivo con notas vecinas cromáticas. Para apuntar a E en Cmaj7: toca F–Eb–E o D#–F–E antes de aterrizar.</p>
 
-<p>Combinez des fragments de gammes avec des enclosures sur le temps 4 de chaque mesure pour retrouver le langage authentique de l’ère Parker.</p>
+<p>Combina segmentos de escala con enclosures en el tiempo 4 de cada compás para lograr un lenguaje auténtico de la era Parker.</p>
 
-<h2 id="right-hand-line-construction">Construire des lignes à la main droite</h2>
+<h2 id="right-hand-line-construction">Construcción de líneas en la mano derecha</h2>
 
-<p>Modèle sur quatre mesures autour d’un ii–V–I :</p>
+<p>Modelo de cuatro compases sobre ii–V–I:</p>
 
 <ol>
-  <li>Mesure 1 (Dm7) : montez D bebop mineure de D3 à D4</li>
-  <li>Mesure 2 (G7) : descendez G bebop dominante de D4 à G3</li>
-  <li>Mesure 3 (Cmaj7) : montez C bebop majeure de E4 à B4</li>
-  <li>Mesure 4 : silence ou levée rythmique vers le chorus suivant</li>
+  <li>Compás 1 (Dm7): asciende por D bebop menor de D3 a D4</li>
+  <li>Compás 2 (G7): desciende por G bebop dominante de D4 a G3</li>
+  <li>Compás 3 (Cmaj7): asciende por C bebop mayor de E4 a B4</li>
+  <li>Compás 4: silencio o anacrusa rítmica hacia el siguiente chorus</li>
 </ol>
 
-<p>Variez vos notes de départ — commencez par exemple la mesure 2 sur B (la 3e de G7) plutôt que sur G.</p>
+<p>Varía las notas de inicio: empieza el compás 2 en B (la 3.ª de G7) en vez de en G.</p>
 
-<h2 id="left-hand-comping-while-soloing">Comping à la main gauche pendant un solo</h2>
+<h2 id="left-hand-comping-while-soloing">Comping con la mano izquierda mientras improvisas</h2>
 
-<p>Gardez une main gauche épurée : shell voicings ou voicings rootless posés sur les temps 1 et 3. Travaillez d’abord la gamme bebop à la main droite seule, puis ajoutez la main gauche une fois la phrase automatisée.</p>
+<p>Mantén la mano izquierda al mínimo: shell voicings o golpes rootless en los tiempos 1 y 3. Practica primero las escalas bebop solo con la mano derecha; añade la izquierda cuando la línea salga automática.</p>
 
-<p>Référence main gauche : <a href="https://es.jazzify.jp/blog/jazz-piano-left-hand-voicings/">voicings main gauche au piano jazz</a>.</p>
+<p>Referencia de voicings: <a href="https://es.jazzify.jp/blog/jazz-piano-left-hand-voicings/">voicings de mano izquierda para piano jazz</a>.</p>
 
-<h2 id="bebop-vs-pentatonic">Bebop vs pentatonique</h2>
+<h2 id="bebop-vs-pentatonic">Bebop frente a pentatónica</h2>
 
-<p>Les pentatoniques simplifient l’improvisation ; les gammes bebop épousent l’harmonie fonctionnelle à tempo vif. Privilégiez les pentatoniques sur les vamps modaux et les gammes bebop sur les standards riches en changements d’accords.</p>
+<p>Las pentatónicas simplifican la improvisación; las escalas bebop se alinean con la armonía funcional a tempos rápidos. Usa pentatónicas en vamps modales y escalas bebop en standards con muchos cambios.</p>
 
-<p>Comparer : <a href="https://es.jazzify.jp/blog/jazz-piano-pentatonic-scales/">les gammes pentatoniques au piano jazz</a>.</p>
+<p>Compara con: <a href="https://es.jazzify.jp/blog/jazz-piano-pentatonic-scales/">escalas pentatónicas para piano jazz</a>.</p>
 
-<h2 id="common-errors">Erreurs courantes</h2>
+<h2 id="common-errors">Errores comunes</h2>
 
 <ul>
-  <li>Enchaîner les gammes sans articulation swing — accentuez subtilement les temps 2 et 4 (et les contretemps) ;</li>
-  <li>Démarrer la gamme bebop sur le mauvais temps — les notes de l’accord manquent alors les temps forts ;</li>
-  <li>Jouer la bebop dominante sur un accord mineur sans adaptation — restez sur la bebop mineure sur le ii ;</li>
-  <li>Ne travailler qu’en montant — les lignes descendantes sont tout aussi indispensables.</li>
+  <li>Tocar las escalas sin articulación de swing: acentúa sutilmente los tiempos 2 y 4</li>
+  <li>Empezar la escala bebop en un tiempo incorrecto y sacar las notas del acorde de los tiempos fuertes</li>
+  <li>Usar la bebop dominante sobre acordes menores sin ajustar: mantente en bebop menor para el ii</li>
+  <li>Subir siempre: las líneas descendentes son igual de esenciales</li>
 </ul>
 
-<h2 id="transposition-drill">Exercice de transposition</h2>
+<h2 id="transposition-drill">Ejercicio de transposición</h2>
 
-<p>Jouez un ii–V–I en F (Gm7–C7–Fmaj7) avec les gammes G bebop mineure, C bebop dominante et F bebop majeure. Poursuivez le long du cycle des quartes à raison d’une tonalité toutes les deux minutes à 120 BPM.</p>
+<p>Toca ii–V–I en F: Gm7–C7–Fmaj7 con las escalas G bebop menor, C bebop dominante y F bebop mayor. Continúa por el círculo de cuartas dedicando dos minutos por tonalidad a 120 BPM.</p>
 
-<h2 id="connecting-to-diminished-and-altered-sounds">Relier aux sonorités diminuées et altérées</h2>
+<h2 id="connecting-to-diminished-and-altered-sounds">Conexión con sonoridades disminuidas y alteradas</h2>
 
-<p>La gamme bebop dominante contient la 7e majeure (F# sur G7), à un demi-ton de la fondamentale. Pour intensifier la tension, associez-la à des fragments d’arpèges diminués sur les temps 3 et 4 des mesures de G7.</p>
+<p>La escala bebop dominante incluye la 7 natural (F# en G7), a un paso cromático de la fundamental. Para generar más tensión, combínala con fragmentos de arpegios disminuidos en los tiempos 3 y 4 de los compases de G7.</p>
 
-<p>Voir aussi : <a href="https://es.jazzify.jp/blog/jazz-piano-diminished-chords/">les accords diminués au piano jazz</a>.</p>
+<p>Consulta <a href="https://es.jazzify.jp/blog/jazz-piano-diminished-chords/">acordes disminuidos para piano jazz</a>.</p>
 
-<h2 id="practice-routine">Routine d’entraînement</h2>
+<h2 id="practice-routine">Rutina de práctica</h2>
 
 <ol>
-  <li>Mémorisez G bebop dominante sur deux octaves, mains séparées.</li>
-  <li>Montez et descendez avec le métronome sur les temps 2 et 4, noire = 80.</li>
-  <li>Écrivez une phrase de quatre mesures sur le ii–V–I en C, puis trois variantes.</li>
-  <li>Transposez en Bb et en G à la noire = 100.</li>
-  <li>Improvisez un chorus sur la grille de « Take the A Train » en vous appuyant principalement sur les gammes bebop.</li>
+  <li>Memoriza G bebop dominante en dos octavas, manos separadas.</li>
+  <li>Asciende y desciende con el metrónomo en 2 y 4 a negra = 80.</li>
+  <li>Crea una línea ii–V–I de cuatro compases en C y escribe tres variaciones.</li>
+  <li>Transporta a Bb y G a negra = 100.</li>
+  <li>Improvisa un chorus sobre los cambios de «Take the A Train» usando principalmente escalas bebop.</li>
 </ol>
 
-<h2 id="hearing-bebop-scale-in-transcription">Repérer la gamme bebop en transcription</h2>
+<h2 id="hearing-bebop-scale-in-transcription">Reconocer la escala bebop al transcribir</h2>
 
-<p>Lorsque vous transcrivez des solos de Charlie Parker ou de Bud Powell, repérez où se placent les notes de passage chromatiques par rapport aux barres de mesure. Vous verrez que de nombreux segments épousent une gamme bebop dominante ou majeure pendant deux temps, puis s’interrompent par une enclosure ou un arpège. Servez-vous des gammes comme d’un échafaudage, non comme de l’intégralité du langage : la transcription révèle le rythme et les accents que la gamme seule ne transmet pas.</p>
+<p>Cuando transcribas líneas de Parker o Powell, marca dónde aparecen las notas de paso cromáticas respecto a las barras de compás. Notarás que muchos segmentos coinciden con la escala bebop dominante o mayor durante dos tiempos seguidos, y luego rompen el patrón con un enclosure o un arpegio. Usa las escalas como andamiaje, no como el lenguaje completo de un solo. La transcripción revela el ritmo y la colocación de acentos que las escalas por sí solas no pueden enseñar.</p>
 
-<h2 id="descending-bebop-lines">Lignes bebop descendantes</h2>
+<h2 id="descending-bebop-lines">Líneas bebop descendentes</h2>
 
-<p>Les gammes bebop ascendantes alignent naturellement les notes de l’accord sur les temps forts ; en descente, il faut y prêter la même rigueur. Sur G7, descendez G bebop dominante à partir du temps 1 sur G en veillant à ce que G, F, D et B tombent nettement sur les temps. Notez une ligne descendante de quatre mesures par semaine dans un cahier : l’écriture du rythme compte autant que le choix des hauteurs.</p>
+<p>Las escalas bebop ascendentes alinean las notas del acorde en los tiempos fuertes; descender requiere la misma atención. En G7, desciende por G bebop dominante empezando en el tiempo 1 con G en el tiempo fuerte, asegurándote de que B, D, F y G sigan cayendo con firmeza en los pulsos al atravesar la escala. Escribe una línea descendente de cuatro compases por semana en un cuaderno: la notación rítmica importa tanto como la elección de notas.</p>
 
-<h2 id="metronome-placement-for-scale-practice">Placement du métronome pour travailler les gammes</h2>
+<h2 id="metronome-placement-for-scale-practice">Colocación del metrónomo al practicar escalas</h2>
 
-<p>Placez le clic sur les temps 2 et 4 pendant vos gammes bebop en croches swing afin d’intérioriser la pulsation jazz. Si le débit s’emballe, repassez temporairement le clic sur les quatre temps, puis revenez au 2 et 4 seulement après trois passages impeccables au tempo cible.</p>
+<p>Coloca el clic en los tiempos 2 y 4 mientras tocas escalas bebop con corcheas de swing para interiorizar el pulso jazzístico. Si las escalas se aceleran, pasa el clic temporalmente a los cuatro tiempos y vuelve a 2 y 4 solo después de tres pasadas limpias al tempo objetivo.</p>
 
-<h2 id="summary">Résumé</h2>
+<h2 id="summary">Resumen</h2>
 
 <ul>
-  <li>Les gammes bebop ajoutent une note de passage chromatique pour aligner les notes de l’accord sur les temps forts en croches.</li>
-  <li>Bebop dominante = mixolydien + 7e majeure ; bebop majeure = ionien + b6 ; bebop mineure = dorien + 7e majeure.</li>
-  <li>Appliquez D bebop mineure, G bebop dominante et C bebop majeure sur le ii–V–I en C.</li>
-  <li>Associez-les à des enclosures et à une articulation swing plutôt qu’à des gammes mécaniques.</li>
-  <li>Transposez dans toutes les tonalités au métronome.</li>
+  <li>Las escalas bebop añaden una nota de paso cromática para que las notas del acorde caigan en los tiempos fuertes al tocar corcheas.</li>
+  <li>Bebop dominante = mixolidia + 7 natural; bebop mayor = jónica + b6; bebop menor = dórica + 7 mayor.</li>
+  <li>Aplica D bebop menor, G bebop dominante y C bebop mayor sobre ii–V–I en C.</li>
+  <li>Combínalas con enclosures y articulación de swing, no con simples corridas escalares rectas.</li>
+  <li>Transpórtalas por todas las tonalidades con metrónomo.</li>
 </ul>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-bebop-scales_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-bebop-scales" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre Formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-bebop-scales_bottom" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="bottom" data-article-slug="jazz-piano-bebop-scales" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Campaña del plan Coaching: prueba gratuita + primeros 2 meses por 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

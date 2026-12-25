@@ -1,119 +1,119 @@
 ---
-title: "Travail du rythme au piano jazz : swing, anticipation et espace"
+title: "재즈 피아노 리듬 연습: 스윙, 앤티시페이션, 그리고 여백"
 slug: "jazz-piano-rhythm-practice"
 translationKey: "jazz-piano-rhythm-practice"
-description: "Travaillez le rythme au piano jazz : croches swing, placement sur 2 et 4, anticipations, jeu en arrière et exercices reliant sens du temps, comping et solo."
-primaryKeyword: "rythme piano jazz"
-secondaryKeywords: ["swing piano jazz","sens du temps jazz","exercices rythme piano","croches swing jazz"]
+description: "재즈 피아노 리듬 연습 가이드: 스윙 8분음표, 2박·4박 배치, 앤티시페이션, 레이드백 타임 필을 컴핑과 솔로에 연결하는 실전 드릴을 다룹니다."
+primaryKeyword: "재즈 피아노 리듬"
+secondaryKeywords: ["재즈 피아노 스윙","재즈 박자감","피아노 리듬 연습","재즈 스윙 8분음표"]
 originalUrl: "https://ko.jazzify.jp/blog/jazz-piano-rhythm-practice/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "practice-guides"
-categoryLabel: "Guides de pratique"
-tags: ["rythme piano jazz","swing piano jazz","sens du temps jazz","exercices rythme piano","croches swing jazz"]
+categoryLabel: "연습 가이드"
+tags: ["재즈 피아노 리듬","재즈 피아노 스윙","재즈 박자감","피아노 리듬 연습","재즈 스윙 8분음표"]
 relatedSlugs: ["jazz-piano-comping-patterns","jazz-piano-practice-schedule-busy-adults","jazz-piano-plateau"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Le <strong>travail du rythme au piano jazz</strong> est souvent négligé parce que l’harmonie est plus facile à mesurer. On voit immédiatement si vous avez joué un Bb sur un C7. Le swing, lui, est plus difficile à évaluer : il vit dans le placement, l’articulation et le silence. Pourtant, un sens du temps fragile trahit un débutant bien plus vite qu’une erreur d’extension.</p>
+<p><strong>재즈 피아노 리듬 연습</strong>은 화성보다 측정하기 어렵다는 이유로 자주 뒷전으로 밀립니다. C7에서 Bb을 쳤는지는 바로 눈에 보이지만, 스윙은 박자 배치와 아티큘레이션, 그리고 쉼표 속에 살아 있기 때문이죠. 하지만 실제로는 텐션 하나를 틀리는 것보다 흔들리는 박자감이 초보자를 훨씬 빨리 드러냅니다.</p>
 
-<p>Ce guide décompose le swing en éléments concrets : placement des croches, accentuation des temps 2 et 4, anticipation d’une mesure à l’autre et usage réfléchi de l’espace en comping comme en solo.</p>
+<p>이 가이드에서는 스윙을 구체적인 연습 요소로 분해해 8분음표 배치, 2박·4박 악센트, 마디를 넘는 앤티시페이션, 그리고 컴핑과 솔로에서의 의도적인 여백 활용법을 다룹니다.</p>
 
 <p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-rhythm-practice_top" aria-label="Essayez Jazzify gratuitement — sachez exactement quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-piano-rhythm-practice" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#swing-is-not-a-notation-marking">Le swing n’est pas une simple indication sur la partition</a></li><li><a href="#exercise-1-metronome-on-2-and-4-only">Exercice 1 : métronome sur 2 et 4 uniquement</a></li><li><a href="#exercise-2-swing-eighths-on-a-single-note">Exercice 2 : croches swing sur une seule note</a></li><li><a href="#exercise-3-charleston-and-offbeat-placement">Exercice 3 : Charleston et placement sur le contretemps</a></li><li><a href="#exercise-4-anticipation-into-the-next-chord">Exercice 4 : anticipation vers l’accord suivant</a></li><li><a href="#exercise-5-space-in-comping">Exercice 5 : l’espace dans le comping</a></li><li><a href="#exercise-6-rhythmic-displacement-of-a-motif">Exercice 6 : déplacement rythmique d’un motif</a></li><li><a href="#connecting-rhythm-to-harmony">Relier le rythme à l’harmonie</a></li><li><a href="#common-rhythm-problems-and-fixes">Problèmes rythmiques fréquents et solutions</a></li><li><a href="#articulation-short-versus-legato-comp-hits">Articulation : comping sec ou legato</a></li><li><a href="#polyrhythm-preview-three-against-four">Aperçu polyrythmique : trois contre quatre</a></li><li><a href="#playing-with-recordings">Jouer avec des enregistrements</a></li><li><a href="#latin-and-bossa-versus-swing">Latin et bossa face au swing</a></li><li><a href="#long-form-time-stability">Stabilité rythmique sur la durée</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<nav class="article-toc" aria-label="목차"><strong>목차</strong><ol><li><a href="#swing-is-not-a-notation-marking">스윙은 악보 기호가 아니라 감각입니다</a></li><li><a href="#exercise-1-metronome-on-2-and-4-only">연습 1: 2박과 4박에만 메트로놈 맞추기</a></li><li><a href="#exercise-2-swing-eighths-on-a-single-note">연습 2: 한 음으로 스윙 8분음표 치기</a></li><li><a href="#exercise-3-charleston-and-offbeat-placement">연습 3: 찰스턴과 엇박 배치</a></li><li><a href="#exercise-4-anticipation-into-the-next-chord">연습 4: 다음 코드로 미리 당겨 치기 (앤티시페이션)</a></li><li><a href="#exercise-5-space-in-comping">연습 5: 컴핑 속 여백 만들기</a></li><li><a href="#exercise-6-rhythmic-displacement-of-a-motif">연습 6: 모티브의 리듬 이동</a></li><li><a href="#connecting-rhythm-to-harmony">리듬을 화성에 연결하기</a></li><li><a href="#common-rhythm-problems-and-fixes">자주 겪는 리듬 문제와 해결법</a></li><li><a href="#articulation-short-versus-legato-comp-hits">아티큘레이션: 짧은 컴핑 vs 레가토 컴핑</a></li><li><a href="#polyrhythm-preview-three-against-four">폴리리듬 미리보기: 양손 리듬 독립</a></li><li><a href="#playing-with-recordings">음반과 함께 연주하기</a></li><li><a href="#latin-and-bossa-versus-swing">라틴·보사노바 vs 스윙</a></li><li><a href="#long-form-time-stability">장시간 연주에서의 타임 안정성</a></li><li><a href="#summary">요약</a></li></ol></nav>
 
-<h2 id="swing-is-not-a-notation-marking">Le swing n’est pas une simple indication sur la partition</h2>
+<h2 id="swing-is-not-a-notation-marking">스윙은 악보 기호가 아니라 감각입니다</h2>
 
-<p>Écrire « croches swing » en haut d’une partition ne produit pas de swing. Le swing repose sur un rapport de durée entre la première partie (longue) et la deuxième partie (courte) de chaque temps — souvent décrit comme un ressenti ternaire en triolet, mais interprété avec une nuance personnelle. Écoutez Wynton Kelly accompagner Miles Davis : le rythme respire naturellement.</p>
+<p>악보 맨 위에 ‘스윙 8분음표’라고 적혀 있다고 저절로 스윙이 생기지는 않습니다. 스윙은 한 박자 안의 첫 부분(길게)과 뒷부분(짧게) 사이의 미세한 비율에서 나오며, 흔히 셋잇단음표 느낌으로 설명하지만 연주자마다 고유한 뉘앙스가 있습니다. Miles Davis 뒤에서 반주하는 Wynton Kelly를 들어 보면 리듬이 살아 숨 쉬듯 자연스럽게 흐릅니다.</p>
 
-<p>Votre première mission consiste à vous aligner sur les temps 2 et 4. En jazz, le charleston et la cymbale ride soulignent ces appuis. Lorsque votre pulsation interne coïncide avec le charleston, même une petite erreur harmonique paraît beaucoup moins grave.</p>
+<p>첫 번째 과제는 2박과 4박에 몸을 맞추는 것입니다. 재즈에서 하이햇과 라이드 심벌이 바로 이 박자를 강조합니다. 내적 박자감이 하이햇과 딱 맞아떨어지면 작은 화성 실수도 훨씬 자연스럽게 넘어갑니다.</p>
 
-<h2 id="exercise-1-metronome-on-2-and-4-only">Exercice 1 : métronome sur 2 et 4 uniquement</h2>
+<h2 id="exercise-1-metronome-on-2-and-4-only">연습 1: 2박과 4박에만 메트로놈 맞추기</h2>
 
-<p>Réglez le métronome à la moitié du tempo visé : si le morceau est à la noire = 120, réglez 60 et considérez chaque clic comme le temps 2 ou le temps 4. Frappez dans vos mains sur 2 et 4. Jouez ensuite des shell voicings à la main gauche sur chaque temps pendant que le métronome marque 2 et 4.</p>
+<p>목표 템포의 절반으로 메트로놈을 설정하세요(4분음표 = 120이라면 60으로 두고 각 클릭을 2박과 4박으로 듣기). 먼저 2박과 4박에 박수를 친 뒤, 클릭이 2박과 4박을 찍는 동안 왼손으로 매 박자 셸 보이싱을 짚어 봅니다.</p>
 
-<p>Sur Fmaj7, jouez F-A-C-E en noires à la main gauche en gardant la main droite silencieuse. Si vous dérivez, le métronome vous le signale aussitôt. C’est la base du <a href="https://ko.jazzify.jp/blog/jazz-piano-metronome-two-and-four/">travail au métronome sur les temps 2 et 4</a>.</p>
+<p>Fmaj7 위에서 오른손은 쉬고 왼손으로 F-A-C-E를 4분음표로 쳐 보세요. 박자가 조금이라도 흔들리면 메트로놈이 즉시 알려 줍니다. 자세한 드릴은 <a href="https://ko.jazzify.jp/blog/jazz-piano-metronome-two-and-four/">2박과 4박 메트로놈 연습 가이드</a>에서 이어서 볼 수 있습니다.</p>
 
-<h2 id="exercise-2-swing-eighths-on-a-single-note">Exercice 2 : croches swing sur une seule note</h2>
+<h2 id="exercise-2-swing-eighths-on-a-single-note">연습 2: 한 음으로 스윙 8분음표 치기</h2>
 
-<p>Jouez des croches swing répétées sur le C central avec un seul doigt. Enregistrez-vous à 80 BPM et écoutez :</p>
+<p>손가락 하나로 가온 C 음만 반복해 스윙 8분음표를 쳐 보세요. 80 BPM에서 녹음해 다음 세 가지를 확인합니다.</p>
 
 <ul>
-  <li>La régularité — sans presser les contretemps ;</li>
-  <li>Le relâchement bref sur la croche courte ;</li>
-  <li>Une dynamique homogène sans accentuer toutes les notes à l’identique.</li>
+  <li>일정한 비율 유지 — 엇박이 빨라지지 않는지 확인</li>
+  <li>짧은 8분음표의 경쾌한 떼어냄</li>
+  <li>모든 음을 똑같이 세게 치지 않는 자연스러운 다이내믹</li>
 </ul>
 
-<p>Passez ensuite à un fragment de gamme : C-D-E-G sur Cmaj7, exactement avec le même rythme. L’harmonie reste triviale : c’est le rythme qui porte l’exercice.</p>
+<p>그다음 같은 리듬으로 Cmaj7 위 C-D-E-G 같은 짧은 스케일 조각에 적용합니다. 화성은 아주 단순하게 두고 오직 리듬에만 집중하세요.</p>
 
-<h2 id="exercise-3-charleston-and-offbeat-placement">Exercice 3 : Charleston et placement sur le contretemps</h2>
+<h2 id="exercise-3-charleston-and-offbeat-placement">연습 3: 찰스턴과 엇박 배치</h2>
 
-<p>Jouez la figure Charleston sur un seul accord : F7 sur le temps 1, F7 staccato sur le « et » du 2, puis silence sur 3 et 4. Répétez pendant deux minutes sans accélérer.</p>
+<p>한 코드 위에서 찰스턴 패턴을 칩니다: 1박에 F7, 2박 ‘앤(&amp;)’에 스타카토 F7, 3·4박은 쉼표. 템포가 빨라지지 않게 2분 동안 반복하세요.</p>
 
-<p>Ensuite, décalez légèrement la seconde attaque sur le « et » du 2 vers l’arrière (« laid back »). Comparez un placement légèrement en avance et un placement en arrière en enregistrant les deux : solistes et accompagnateurs ajustent ce micro-placement en permanence.</p>
+<p>그다음 2박 ‘앤’의 두 번째 타건을 아주 미세하게 뒤로 미뤄(‘레이드 백’) 쳐 보고, 살짝 앞서 치는 버전과 녹음해 비교해 보세요. 솔리스트와 반주자는 무대에서 이 미세 배치를 끊임없이 조율합니다.</p>
 
-<h2 id="exercise-4-anticipation-into-the-next-chord">Exercice 4 : anticipation vers l’accord suivant</h2>
+<h2 id="exercise-4-anticipation-into-the-next-chord">연습 4: 다음 코드로 미리 당겨 치기 (앤티시페이션)</h2>
 
-<p>Anticiper consiste à jouer un accord ou une note juste avant le premier temps où il devrait théoriquement apparaître. Sur un ii-V-I en C, jouez G7 sur le « et » du 4 de la mesure de Dm7, en entrant sur la dominante une croche avant le premier temps de la mesure de G7.</p>
+<p>앤티시페이션(anticipation)은 다음 코드가 이론상 나와야 할 1박보다 8분음표 반 박자 먼저 코드를 진입시키는 기법입니다. C 키 ii-V-I에서 Dm7 마디의 4박 ‘앤’에 G7을 미리 쳐 보세요.</p>
 
-<p>Les notes guides facilitent ce geste : faites glisser F et C de Dm7 vers F et B de G7 une croche plus tôt. L’oreille accepte parfaitement cette dominante anticipée tant que la basse résout bien sur le temps 1. Les pianistes anticipent beaucoup plus souvent que les débutants ne le pensent.</p>
+<p>가이드 톤을 쓰면 훨씬 수월합니다. Dm7의 F·C를 8분음표 일찍 G7의 F·B로 옮기면, 베이스가 다음 마디 1박에 G로 착지하는 동안 귀가 그 추진력을 아주 자연스럽게 받아들입니다. 실제 재즈 피아니스트들은 초보자가 생각하는 것보다 훨씬 자주 코드를 당겨 칩니다.</p>
 
-<h2 id="exercise-5-space-in-comping">Exercice 5 : l’espace dans le comping</h2>
+<h2 id="exercise-5-space-in-comping">연습 5: 컴핑 속 여백 만들기</h2>
 
-<p>Jouez quatre mesures de Dm7-G7-Cmaj7 avec une règle stricte : maximum trois attaques d’accords par mesure. Obligez-vous à laisser au moins un temps vide dans chaque mesure. Le silence dessine le groove tout autant que les attaques.</p>
+<p>Dm7-G7-Cmaj7 4마디를 치면서 ‘마디당 코드 타건 최대 3회’라는 엄격한 규칙을 걸어 보세요. 매 마디 최소 한 박자는 반드시 비워야 합니다. 쉼표가 타건만큼이나 강하게 그루브를 조각합니다.</p>
 
-<p>Improvisez ensuite avec la même contrainte : trois notes par mesure seulement sur un blues en F. Vous choisirez des notes plus fortes et percevrez beaucoup mieux le rôle de la section rythmique. Les motifs présentés dans notre guide sur les <a href="https://ko.jazzify.jp/blog/jazz-piano-comping-patterns/">patterns de comping au piano jazz</a> se combinent idéalement avec cette règle.</p>
+<p>이어서 F 블루스 즉흥연주에도 ‘마디당 3음 제한’을 걸어 보세요. 훨씬 의미 있는 음을 고르게 되고 리듬 섹션의 소리도 더 잘 들립니다. <a href="https://ko.jazzify.jp/blog/jazz-piano-comping-patterns/">재즈 피아노 컴핑 패턴 가이드</a>의 패턴들과 함께 연습하면 좋습니다.</p>
 
-<h2 id="exercise-6-rhythmic-displacement-of-a-motif">Exercice 6 : déplacement rythmique d’un motif</h2>
+<h2 id="exercise-6-rhythmic-displacement-of-a-motif">연습 6: 모티브의 리듬 이동</h2>
 
-<p>Prenez un motif de quatre notes — G, B, D, F sur G7. Jouez-le en démarrant sur le temps 1. Répétez-le en partant du « et » du 1, puis du temps 2, puis du « et » du 2. Conservez exactement le même rapport de swing : seul le point de départ change.</p>
+<p>G7 위의 4음 모티브(G, B, D, F)를 1박에서 시작해 친 뒤, 1박 ‘앤’, 2박, 2박 ‘앤’에서 시작하도록 한 박자·반 박자씩 밀어 보세요. 스윙 비율은 그대로 유지하고 오직 시작 지점만 바꿉니다.</p>
 
-<p>Cet exercice développe votre souplesse en solo et votre écoute face à un batteur qui déplace ses accents. L’harmonie reste figée ; le rythme porte toute l’étude.</p>
+<p>이 훈련은 솔로의 리듬 유연성과 악센트를 변주하는 드러머에 반응하는 귀를 동시에 길러 줍니다.</p>
 
-<h2 id="connecting-rhythm-to-harmony">Relier le rythme à l’harmonie</h2>
+<h2 id="connecting-rhythm-to-harmony">리듬을 화성에 연결하기</h2>
 
-<p>Le travail rythmique ne doit pas rester isolé. Après les exercices sur une seule note, appliquez les croches swing à des lignes de notes d’accord sur ii-V-I :</p>
+<p>리듬 연습이 화성과 동떨어지지 않게 바로 ii-V-I 코드 톤 라인에 스윙 8분음표를 적용하세요.</p>
 
-<p>Dm7 : F-A-C-A (en croches) ; G7 : B-D-F-E ; Cmaj7 : E-G-B-G. Résolvez sur le E de Cmaj7 sur le premier temps de la nouvelle mesure. Reliez directement votre rythme aux <a href="https://ko.jazzify.jp/blog/jazz-piano-guide-tones/">notes guides</a> que vous connaissez déjà.</p>
+<p>Dm7: F-A-C-A (8분음표) / G7: B-D-F-E / Cmaj7: E-G-B-G. 다음 마디 1박에 Cmaj7의 E로 해결하며, 이미 익힌 <a href="https://ko.jazzify.jp/blog/jazz-piano-guide-tones/">가이드 톤</a>과 리듬을 직접 연결합니다.</p>
 
-<h2 id="common-rhythm-problems-and-fixes">Problèmes rythmiques fréquents et solutions</h2>
+<h2 id="common-rhythm-problems-and-fixes">자주 겪는 리듬 문제와 해결법</h2>
 
 <ul>
-  <li><strong>Accélérer lors des changements d’accords :</strong> baissez le métronome de cinq crans ; gardez les changements de voicings sur le temps 1 jusqu’à ce que le tempo soit stable.</li>
-  <li><strong>Croches égales (binaires) :</strong> chantez « dou-da » en allongeant la première syllabe, puis reproduisez exactement ce ressenti au clavier.</li>
-  <li><strong>Remplir chaque temps en solo :</strong> imposez-vous la limite de trois notes par mesure pendant un chorus par jour.</li>
-  <li><strong>Ignorer 2 et 4 :</strong> chaque semaine, toute séance au métronome devrait comporter un passage cliqué uniquement sur 2 et 4.</li>
+  <li><strong>코드가 바뀔 때 빨라짐:</strong> 메트로놈을 5 BPM 낮추고 템포가 안정될 때까지 1박에만 보이싱을 전환하세요.</li>
+  <li><strong>8분음표가 뻣뻣하게 균등함:</strong> 첫 음절을 길게 두고 “두-다”라고 노래한 뒤 그 느낌을 그대로 건반으로 옮기세요.</li>
+  <li><strong>솔로에서 모든 박자를 채움:</strong> 하루 한 코러스씩 ‘마디당 3음 제한’ 규칙을 적용하세요.</li>
+  <li><strong>2박·4박 무시:</strong> 매주 메트로놈 연습에는 반드시 2박·4박 단독 클릭 구간을 포함하세요.</li>
 </ul>
 
-<h2 id="articulation-short-versus-legato-comp-hits">Articulation : comping sec ou legato</h2>
+<h2 id="articulation-short-versus-legato-comp-hits">아티큘레이션: 짧은 컴핑 vs 레가토 컴핑</h2>
 
-<p>Le Charleston et le comping sur les contretemps demandent une articulation courte et détachée : relâchez vite l’accord afin que la résonance ne brouille pas l’attaque suivante. À l’inverse, des shell voicings de ballade peuvent être joués legato pour plus de chaleur. Enregistrez le même Dm7-G7-Cmaj7 deux fois : staccato à 90 BPM, puis legato à 70 BPM. Le rapport swing reste proche, mais le caractère du groove change radicalement.</p>
+<p>찰스턴과 엇박 컴핑은 잔향이 다음 타건을 가리지 않도록 짧고 단정하게 끊어 쳐야 합니다. 반면 발라드 셸 보이싱은 따뜻한 레가토가 잘 어울립니다. 같은 Dm7-G7-Cmaj7을 90 BPM 스타카토와 70 BPM 레가토 두 버전으로 녹음해 비교해 보세요. 스윙 비율이 비슷해도 그루브의 성격이 완전히 달라집니다.</p>
 
-<h2 id="polyrhythm-preview-three-against-four">Aperçu polyrythmique : trois contre quatre</h2>
+<h2 id="polyrhythm-preview-three-against-four">폴리리듬 미리보기: 양손 리듬 독립</h2>
 
-<p>Plus avancé, mais très utile par la suite : jouez le Charleston à la main droite pendant que la main gauche pose les fondamentales uniquement sur les temps 1 et 3. Les deux mains racontent deux rythmes différents tout en partageant la même harmonie — un grand classique d’indépendance. Commencez à 60 BPM une minute par jour sans laisser la main droite presser dès que la main gauche s’allège.</p>
+<p>조금 더 나아간 훈련으로, 왼손은 1박과 3박에만 루트를 짚고 오른손은 찰스턴 리듬을 쳐 보세요. 두 손이 같은 화성을 공유하면서 서로 다른 리듬을 이야기하는 클래식한 독립성 연습입니다. 60 BPM에서 하루 1분씩, 왼손이 가벼워져도 오른손이 빨라지지 않게 유지하는 데 집중하세요.</p>
 
-<h2 id="playing-with-recordings">Jouer avec des enregistrements</h2>
+<h2 id="playing-with-recordings">음반과 함께 연주하기</h2>
 
-<p>Après le métronome, accompagnez un enregistrement swing medium-up. Alignez-vous sur le charleston du batteur sur 2 et 4 plutôt que sur les subtiles variations de la cymbale ride. Si vous passez systématiquement devant la ride, revenez trois jours au métronome à mi-temps avant de vous réenregistrer.</p>
+<p>메트로놈 다음 단계는 미디엄-업 스윙 음반과 함께 컴핑하는 것입니다. 라이드 심벌의 미세한 변주보다 드러머의 2·4박 하이햇에 귀를 고정하세요. 라이드보다 계속 앞서 나간다면 3일간 절반 템포 메트로놈으로 돌아가 교정한 뒤 다시 녹음해 보세요.</p>
 
-<h2 id="latin-and-bossa-versus-swing">Latin et bossa face au swing</h2>
+<h2 id="latin-and-bossa-versus-swing">라틴·보사노바 vs 스윙</h2>
 
-<p>La bossa nova et la samba reposent sur des subdivisions différentes : des croches droites (binaires), et non un swing ternaire. Quand vous travaillez <em>Blue Bossa</em> ou <em>Song for My Father</em>, quittez le réflexe swing et callez-vous sur la basse (temps 1 et « et » du 2). Mélanger du comping swing dans une bossa est une erreur de style qui s’entend instantanément, même lorsque tous les accords sont justes.</p>
+<p>보사노바와 삼바는 셋잇단음표 스윙이 아니라 곧은 스트레이트 8분음표 분할을 씁니다. <em>Blue Bossa</em>나 <em>Song for My Father</em>를 칠 때는 스윙 반사를 끄고 베이스의 1박과 2박 ‘앤’에 맞추세요. 코드가 다 맞아도 보사노바에 스윙 컴핑이 섞이면 스타일 오류가 즉시 드러납니다.</p>
 
-<h2 id="long-form-time-stability">Stabilité rythmique sur la durée</h2>
+<h2 id="long-form-time-stability">장시간 연주에서의 타임 안정성</h2>
 
-<p>Jouez douze chorus de comping blues avec le métronome sur 2 et 4 sans vous arrêter. La fatigue apparaît souvent à la mesure 9 des derniers chorus, où le tempo grimpe subrepticement. Notez le chorus où la dérive commence : c’est votre limite d’endurance actuelle. Allongez d’un chorus par semaine plutôt que de monter le BPM trop tôt.</p>
+<p>2·4박 메트로놈에 맞춰 멈추지 않고 블루스 컴핑 12코러스를 연주해 보세요. 피로가 쌓이는 후반 코러스의 9마디 부근에서 템포가 슬그머니 빨라지는 경우가 많습니다. 박자가 흔들리기 시작하는 코러스가 현재의 지구력 한계입니다. BPM을 성급히 올리기보다 매주 안정적으로 버티는 코러스 수를 하나씩 늘려 가세요.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="summary">요약</h2>
 
 <ul>
-  <li>Le swing vit dans le placement et l’articulation, pas seulement dans la notation.</li>
-  <li>Travaillez avec le métronome sur 2 et 4 ; frappez dans vos mains avant d’accompagner.</li>
-  <li>Utilisez le Charleston, l’anticipation et le silence sur les ii-V-I et le blues.</li>
-  <li>Déplacez un motif rythmiquement pour gagner en souplesse sans changer d’harmonie.</li>
-  <li>Reliez progressivement chaque exercice rythmique aux lignes de notes guides et au comping.</li>
+  <li>스윙은 기보가 아니라 박자 배치와 아티큘레이션 속에 존재합니다.</li>
+  <li>2박과 4박 메트로놈으로 연습하고, 건반을 치기 전에 박수로 먼저 익히세요.</li>
+  <li>ii-V-I과 블루스에서 찰스턴, 앤티시페이션, 여백을 적극 활용하세요.</li>
+  <li>화성을 바꾸지 않고 모티브의 리듬 위치만 이동해 유연성을 기르세요.</li>
+  <li>모든 리듬 드릴을 가이드 톤 라인과 실전 컴핑으로 점차 연결하세요.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-rhythm-practice_bottom" aria-label="Essayez Jazzify gratuitement — sachez exactement quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-rhythm-practice" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — offre Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

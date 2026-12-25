@@ -1,140 +1,140 @@
 ---
-title: "Les shell voicings au piano jazz : la base pratique à deux notes"
+title: "재즈 피아노 셸 보이싱: 실전에서 쓰는 두 음의 기본기"
 slug: "jazz-piano-shell-voicings"
 translationKey: "jazz-piano-shell-voicings"
-description: "Les shell voicings au piano jazz expliqués : positions fondamentale-tierce et fondamentale-septième pour maj7, 7, m7 et m7b5, renversements, conduite des voix sur ii-V-I et exercices."
-primaryKeyword: "shell voicings piano jazz"
-secondaryKeywords: ["shell voicings piano","voicings deux notes jazz","fondamentale tierce septième piano","voicings jazz débutant"]
+description: "재즈 피아노 셸 보이싱 완벽 해설: maj7, 7, m7, m7b5의 근음+3도 및 근음+7도 포지션, 자리바꿈, ii-V-I 보이스 리딩, 실전 연습법을 정리합니다."
+primaryKeyword: "재즈 피아노 셸 보이싱"
+secondaryKeywords: ["피아노 셸 보이싱","재즈 두 음 보이싱","근음 3도 7도 피아노","초보자 재즈 보이싱"]
 originalUrl: "https://ko.jazzify.jp/blog/jazz-piano-shell-voicings/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "theory-voicings"
-categoryLabel: "Théorie & voicings"
-tags: ["shell voicings piano jazz","shell voicings piano","voicings deux notes jazz","fondamentale tierce septième piano","voicings jazz débutant"]
+categoryLabel: "이론 & 보이싱"
+tags: ["재즈 피아노 셸 보이싱","피아노 셸 보이싱","재즈 두 음 보이싱","근음 3도 7도 피아노","초보자 재즈 보이싱"]
 relatedSlugs: ["jazz-piano-left-hand-bass","jazz-piano-blues-progression","jazz-piano-improvisation-chord-tones"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Les <strong>shell voicings au piano jazz</strong> sont des accords à deux notes — le plus souvent fondamentale plus tierce, ou fondamentale plus septième — qui définissent la qualité d’un accord sans encombrer le clavier. Ils représentent le chemin le plus court entre « je connais la formule des accords de septième » et « je peux accompagner un standard entier ». Tout voicing avancé conserve la mission du shell voicing : poser la fondamentale et clarifier immédiatement la fonction maj7, dominante, mineure ou demi-diminuée.</p>
+<p><strong>재즈 피아노 셸 보이싱</strong>은 건반을 복잡하게 채우지 않고도 코드의 성격을 분명하게 드러내는 두 음 보이싱으로, 보통 근음과 3도, 또는 근음과 7도로 구성됩니다. “세븐스 코드 공식은 아는데 곡 반주는 못 하겠다”는 단계에서 “스탠다드 한 곡을 끝까지 반주할 수 있다”는 단계로 넘어가는 가장 빠른 지름길이기도 합니다. 아무리 고급 보이싱을 쓰더라도 결국 셸 보이싱의 역할—근음을 잡아 주고 maj7, 도미넌트, 마이너, 하프 디미니시드 기능을 즉시 드러내는 일—은 그대로 유지됩니다.</p>
 
-<p>Ce guide détaille les positions de shell voicing pour chaque type d’accord, les règles de renversement pour une conduite des voix fluide, ainsi que des exercices sur le ii-V-I et le blues.</p>
+<p>이 가이드에서는 코드 종류별 셸 보이싱 포지션, 부드러운 보이스 리딩을 위한 자리바꿈 규칙, 그리고 ii-V-I과 블루스 연습법을 차근차근 정리합니다.</p>
 
 <p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-shell-voicings_top" aria-label="Essayez Jazzify gratuitement — sachez exactement quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-piano-shell-voicings" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#why-two-notes-are-enough">Pourquoi deux notes suffisent</a></li><li><a href="#shell-types-for-each-quality">Types de shell voicing pour chaque qualité d’accord</a></li><li><a href="#inversion-rule-keep-the-7th-stable">Règle de renversement : garder la septième stable</a></li><li><a href="#ii-v-i-shell-drill">Exercice shell voicing sur ii-V-I</a></li><li><a href="#shells-on-the-blues">Shell voicings sur le blues</a></li><li><a href="#left-hand-versus-right-hand-placement">Placement main gauche vs main droite</a></li><li><a href="#from-shells-to-rootless-voicings">Des shell voicings aux voicings rootless</a></li><li><a href="#common-errors">Erreurs fréquentes</a></li><li><a href="#weekly-practice-plan">Plan de travail hebdomadaire</a></li><li><a href="#shells-in-minor-keys">Shell voicings en tonalité mineure</a></li><li><a href="#doubling-shells-in-both-hands">Doubler les shell voicings aux deux mains</a></li><li><a href="#reading-lead-sheets-with-shells-first">Lire un lead sheet d’abord en shell voicings</a></li><li><a href="#shell-drills-in-all-twelve-keys">Exercices dans les douze tonalités</a></li><li><a href="#when-shells-are-not-enough">Quand les shell voicings ne suffisent plus</a></li><li><a href="#shell-comping-behind-a-soloist">Comping en shell voicings derrière un soliste</a></li><li><a href="#memorization-without-paper">Mémoriser sans partition</a></li><li><a href="#shells-at-the-jam-session">Les shell voicings en jam session</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<nav class="article-toc" aria-label="목차"><strong>목차</strong><ol><li><a href="#why-two-notes-are-enough">왜 두 음만으로 충분할까</a></li><li><a href="#shell-types-for-each-quality">코드 성격별 셸 보이싱 유형</a></li><li><a href="#inversion-rule-keep-the-7th-stable">자리바꿈 규칙: 7도를 안정적으로 유지하기</a></li><li><a href="#ii-v-i-shell-drill">ii-V-I 셸 보이싱 연습</a></li><li><a href="#shells-on-the-blues">블루스에서 셸 보이싱 적용하기</a></li><li><a href="#left-hand-versus-right-hand-placement">왼손 vs 오른손 배치</a></li><li><a href="#from-shells-to-rootless-voicings">셸 보이싱에서 루트리스 보이싱으로</a></li><li><a href="#common-errors">자주 하는 실수</a></li><li><a href="#weekly-practice-plan">주간 연습 플랜</a></li><li><a href="#shells-in-minor-keys">마이너 키에서의 셸 보이싱</a></li><li><a href="#doubling-shells-in-both-hands">양손으로 셸 보이싱 나누어 치기</a></li><li><a href="#reading-lead-sheets-with-shells-first">리드 시트를 셸 보이싱으로 먼저 읽기</a></li><li><a href="#shell-drills-in-all-twelve-keys">12키 전조 연습</a></li><li><a href="#when-shells-are-not-enough">셸 보이싱만으로 부족할 때</a></li><li><a href="#shell-comping-behind-a-soloist">솔리스트 뒤에서 셸 보이싱으로 컴핑하기</a></li><li><a href="#memorization-without-paper">악보 없이 암보하기</a></li><li><a href="#shells-at-the-jam-session">잼 세션에서의 셸 보이싱</a></li><li><a href="#summary">요약</a></li></ol></nav>
 
-<h2 id="why-two-notes-are-enough">Pourquoi deux notes suffisent</h2>
+<h2 id="why-two-notes-are-enough">왜 두 음만으로 충분할까</h2>
 
-<p>Un shell voicing indique au groupe la fondamentale et la note déterminante de l’accord : la tierce distingue majeur et mineur, la septième distingue maj7 et dominante 7. La quinte est souvent omise en jazz parce qu’elle apporte peu d’information fonctionnelle et occupe une place précieuse pour les futures extensions.</p>
+<p>셸 보이싱은 밴드 전체에 코드의 근음과 결정적인 성격음을 전달합니다. 3도는 메이저와 마이너를 가르고, 7도는 maj7과 도미넌트 7을 구분합니다. 재즈에서 5도를 자주 생략하는 이유는 기능적 정보가 적을 뿐 아니라 나중에 텐션을 얹을 귀중한 자리를 차지하기 때문입니다.</p>
 
-<p>En concert, le contrebassiste joue souvent la fondamentale. Votre shell voicing se réduit alors à la tierce et la septième à la main gauche ou droite — le « guide-tone shell » détaillé dans l’article sur les <a href="https://ko.jazzify.jp/blog/jazz-piano-guide-tones/">notes guides au piano jazz</a>. Apprenez d’abord les shell voicings avec fondamentale pour être autonome en solo.</p>
+<p>합주에서는 베이시스트가 근음을 맡아 주는 경우가 많습니다. 이때 피아노의 셸 보이싱은 왼손이나 오른손의 3도와 7도만으로 압축되는데, 이것이 바로 <a href="https://ko.jazzify.jp/blog/jazz-piano-guide-tones/">재즈 피아노 가이드 톤</a> 글에서 다루는 ‘가이드 톤 셸’입니다. 솔로 연주에서도 혼자 화성을 세울 수 있도록 먼저 근음이 포함된 셸 보이싱부터 익혀 두세요.</p>
 
-<h2 id="shell-types-for-each-quality">Types de shell voicing pour chaque qualité d’accord</h2>
+<h2 id="shell-types-for-each-quality">코드 성격별 셸 보이싱 유형</h2>
 
-<p>Avec C comme fondamentale d’exemple :</p>
+<p>근음을 C로 잡았을 때의 예시입니다.</p>
 
 <table>
   <thead>
-    <tr><th>Qualité</th><th>Fondamentale + tierce</th><th>Fondamentale + septième</th><th>Notes</th></tr>
+    <tr><th>코드 성격</th><th>근음 + 3도</th><th>근음 + 7도</th><th>설명</th></tr>
   </thead>
   <tbody>
-    <tr><td>maj7</td><td>C-E</td><td>C-B</td><td>Tierce majeure, septième majeure</td></tr>
-    <tr><td>7</td><td>C-E</td><td>C-Bb</td><td>Tierce majeure, septième mineure</td></tr>
-    <tr><td>m7</td><td>C-Eb</td><td>C-Bb</td><td>Tierce mineure, septième mineure</td></tr>
-    <tr><td>m7b5</td><td>C-Eb</td><td>C-Bb</td><td>Tierce mineure, septième mineure ; b5 dans l’accord complet</td></tr>
+    <tr><td>maj7</td><td>C-E</td><td>C-B</td><td>장3도, 장7도</td></tr>
+    <tr><td>7</td><td>C-E</td><td>C-Bb</td><td>장3도, 단7도</td></tr>
+    <tr><td>m7</td><td>C-Eb</td><td>C-Bb</td><td>단3도, 단7도</td></tr>
+    <tr><td>m7b5</td><td>C-Eb</td><td>C-Bb</td><td>단3도, 단7도 (풀 코드에서는 b5 포함)</td></tr>
   </tbody>
 </table>
 
-<p>Pour m7b5, ajoutez la b5 (Gb) lorsque vous passerez à trois notes ; dans le comping débutant, le shell voicing à deux notes fondamentale-Eb ou fondamentale-Bb porte déjà la fonction essentielle.</p>
+<p>m7b5는 세 음으로 확장할 때 b5(Gb)를 더해 주면 됩니다. 입문 컴핑 단계에서는 근음-Eb 또는 근음-Bb의 두 음 셸 보이싱만으로도 핵심 기능은 충분히 전달됩니다.</p>
 
-<h2 id="inversion-rule-keep-the-7th-stable">Règle de renversement : garder la septième stable</h2>
+<h2 id="inversion-rule-keep-the-7th-stable">자리바꿈 규칙: 7도를 안정적으로 유지하기</h2>
 
-<p>Dans un ii-V-I, maintenez de préférence la septième dans le même registre tout en changeant la fondamentale :</p>
+<p>ii-V-I 진행에서는 근음이 바뀌더라도 7도를 비슷한 음역대에 머물게 하는 것이 좋습니다.</p>
 
-<p>Dm7 : D-C (fondamentale-7) → G7 : G-F (fondamentale-7) → Cmaj7 : C-B (fondamentale-7). La voix supérieure se déplace de façon claire (C→F→B) pour une conduite des voix très lisible.</p>
+<p>Dm7: D-C(근음-7도) → G7: G-F(근음-7도) → Cmaj7: C-B(근음-7도). 위 성부가 C→F→B로 깔끔하게 이동하면서 보이스 리딩이 매우 명료해집니다.</p>
 
-<p>L’autre chaîne utilise fondamentale-tierce : D-F → G-B → C-E, avec la voix supérieure F→B→E. Travaillez ces deux enchaînements en C, F et Bb.</p>
+<p>또 다른 연결은 근음-3도 체인입니다. D-F → G-B → C-E로 이어지며 위 성부는 F→B→E로 움직입니다. 두 가지 연결을 C, F, Bb 키에서 모두 연습해 보세요.</p>
 
-<h2 id="ii-v-i-shell-drill">Exercice shell voicing sur ii-V-I</h2>
+<h2 id="ii-v-i-shell-drill">ii-V-I 셸 보이싱 연습</h2>
 
-<p>En C : shell voicing de Dm7 pendant deux temps, G7 pendant deux temps, Cmaj7 pendant quatre temps. Tournez en boucle avec le métronome sur 2 et 4. Passez ensuite à F (Gm7-C7-Fmaj7), puis à Bb (Cm7-F7-Bbmaj7).</p>
+<p>C 키에서 Dm7 셸 보이싱 2박, G7 2박, Cmaj7 4박으로 연주합니다. 메트로놈을 2박과 4박에 맞춰 놓고 반복 루프로 돌리세요. 익숙해지면 F 키(Gm7-C7-Fmaj7), Bb 키(Cm7-F7-Bbmaj7)로 옮깁니다.</p>
 
-<p>Ajoutez plus tard la main droite avec ces mêmes tierce et septième une octave plus haut : vous construisez déjà des <a href="https://ko.jazzify.jp/blog/how-to-build-jazz-piano-voicings/">voicings complets à partir des shell voicings</a>.</p>
+<p>나중에 오른손으로 같은 3도와 7도를 한 옥타브 위에 더해 주면 이미 <a href="https://ko.jazzify.jp/blog/how-to-build-jazz-piano-voicings/">셸 보이싱에서 출발하는 풀 보이싱</a>의 뼈대가 완성됩니다.</p>
 
-<h2 id="shells-on-the-blues">Shell voicings sur le blues</h2>
+<h2 id="shells-on-the-blues">블루스에서 셸 보이싱 적용하기</h2>
 
-<p>Blues en F : shell voicing de F7 (F-Eb), de Bb7 (Bb-Ab), de C7 (C-Bb). Jouez chacun sur les temps 1 et 3 à la main gauche tandis que la main droite se repose. Ajoutez ensuite le rythme Charleston à la main droite avec les mêmes positions une octave au-dessus.</p>
+<p>F 블루스라면 F7(F-Eb), Bb7(Bb-Ab), C7(C-Bb) 셸 보이싱을 사용합니다. 오른손은 쉬게 두고 왼손만으로 각 마디의 1박과 3박에 쳐 보세요. 그다음 오른손에 한 옥타브 높은 같은 포지션으로 찰스턴 리듬을 얹어 봅니다.</p>
 
-<p>Les shell voicings vous obligent à connaître exactement la septième de chaque accord de dominante — un prérequis indispensable avant <a href="https://ko.jazzify.jp/blog/jazz-chord-tensions/">d’ajouter des neuvièmes et des treizièmes</a>.</p>
+<p>셸 보이싱을 연습하면 모든 도미넌트 코드의 정확한 7도를 반사적으로 떠올리게 되는데, 이는 <a href="https://ko.jazzify.jp/blog/jazz-chord-tensions/">9도와 13도 텐션을 추가하기 전</a> 반드시 거쳐야 하는 단계입니다.</p>
 
-<h2 id="left-hand-versus-right-hand-placement">Placement main gauche vs main droite</h2>
+<h2 id="left-hand-versus-right-hand-placement">왼손 vs 오른손 배치</h2>
 
-<p>Piano solo : shell voicings à la main gauche sous le C central, mélodie ou comping au-dessus. Formule trio sans contrebassiste : fondamentale main gauche sur le 1, shell voicing main droite sur le 2. Avec contrebassiste : retirez la fondamentale et jouez uniquement tierce et septième — voir <a href="https://ko.jazzify.jp/blog/jazz-piano-left-hand-voicings/">les voicings main gauche au piano jazz</a>.</p>
+<p>솔로 피아노에서는 가온 C 아래 왼손에 셸 보이싱을 두고, 위쪽 오른손으로 멜로디나 컴핑을 연주합니다. 베이스 없는 트리오라면 1박에 왼손 근음, 2박에 오른손 셸 보이싱을 배치할 수 있습니다. 베이시스트가 함께할 때는 근음을 빼고 3도와 7도만 연주하세요. 자세한 내용은 <a href="https://ko.jazzify.jp/blog/jazz-piano-left-hand-voicings/">재즈 피아노 왼손 보이싱</a>을 참고하면 됩니다.</p>
 
-<h2 id="from-shells-to-rootless-voicings">Des shell voicings aux voicings rootless</h2>
+<h2 id="from-shells-to-rootless-voicings">셸 보이싱에서 루트리스 보이싱으로</h2>
 
-<p>Dès que fondamentale-7 et fondamentale-3 deviennent automatiques, complétez avec la note guide manquante à la main droite. Sur Dm7 : D-C à gauche, F-A à droite (tierce et quinte) — seulement quatre notes au total. Une fois cet équilibre assimilé, retirez la fondamentale pour passer naturellement aux voicings rootless de Type A et de Type B.</p>
+<p>근음-7도와 근음-3도가 자동화되면 오른손에 빠진 가이드 톤을 채워 넣습니다. 예를 들어 Dm7에서 왼손에 D-C, 오른손에 F-A(3도와 5도)를 잡으면 전체 네 음으로 균형 잡힌 사운드가 됩니다. 이 감각이 손에 익으면 근음을 덜어 내 자연스럽게 Type A와 Type B 루트리스 보이싱으로 넘어갈 수 있습니다.</p>
 
-<h2 id="common-errors">Erreurs fréquentes</h2>
+<h2 id="common-errors">자주 하는 실수</h2>
 
 <ul>
-  <li>Utiliser fondamentale-quinte au lieu de fondamentale-septième — cela efface la couleur dominante sur G7 ;</li>
-  <li>Sauter d’une octave à l’autre entre deux accords au lieu de privilégier une voix supérieure conjointe ;</li>
-  <li>Ajouter des 9es avant de maîtriser les 7es — vérifiez bien le Bb sur C7, jamais B ;</li>
-  <li>Rester uniquement en C — les shell voicings doivent passer dans toutes les tonalités pour être jouables en groupe.</li>
+  <li>근음-7도 대신 근음-5도를 치는 경우 — G7에서 도미넌트 특유의 긴장감이 사라집니다.</li>
+  <li>위 성부를 가깝게 연결하지 않고 코드마다 옥타브를 크게 점프하는 경우.</li>
+  <li>7도도 확실하지 않은 상태에서 9도를 먼저 얹는 경우 — C7에서는 B가 아니라 반드시 Bb인지 확인하세요.</li>
+  <li>C 키에만 머무르는 경우 — 합주에서 쓰려면 셸 보이싱이 모든 키에서 막힘없이 나와야 합니다.</li>
 </ul>
 
-<h2 id="weekly-practice-plan">Plan de travail hebdomadaire</h2>
+<h2 id="weekly-practice-plan">주간 연습 플랜</h2>
 
 <ul>
-  <li><strong>Jours 1–2 :</strong> quiz de qualités — jouez une fondamentale au hasard et distinguez maj7, 7 et m7 ;</li>
-  <li><strong>Jours 3–4 :</strong> chaîne ii-V-I fondamentale-7 dans six tonalités ;</li>
-  <li><strong>Jour 5 :</strong> blues en F avec shell voicings à la main gauche ;</li>
-  <li><strong>Jours 6–7 :</strong> une section A de standard, uniquement en shell voicings, au métronome.</li>
+  <li><strong>1~2일차:</strong> 코드 성격 퀴즈 — 아무 근음이나 짚고 maj7, 7, m7을 즉시 구분해 연주하기</li>
+  <li><strong>3~4일차:</strong> 6개 키에서 근음-7도 ii-V-I 체인 연습</li>
+  <li><strong>5일차:</strong> 왼손 셸 보이싱만으로 F 블루스 반주하기</li>
+  <li><strong>6~7일차:</strong> 스탠다드 곡의 A 섹션 하나를 메트로놈에 맞춰 셸 보이싱만으로 연주하기</li>
 </ul>
 
-<h2 id="shells-in-minor-keys">Shell voicings en tonalité mineure</h2>
+<h2 id="shells-in-minor-keys">마이너 키에서의 셸 보이싱</h2>
 
-<p>Sur Cm7, le shell voicing fondamentale-7 est C-Bb et fondamentale-3 est C-Eb. Sur Cm7b5, fondamentale-7 reste C-Bb avec Gb sous-entendu dans l’accord complet — glissez Gb occasionnellement pour affirmer la couleur demi-diminuée. Sur la dominante G7 en mineur, le shell voicing G-F résout vers C-Eb sur Cm7 (fondamentale et tierce mineure de la tonique mineure).</p>
+<p>Cm7의 근음-7도 셸 보이싱은 C-Bb, 근음-3도는 C-Eb입니다. Cm7b5에서도 근음-7도는 C-Bb로 같으며 풀 코드에서는 Gb가 함축됩니다. 하프 디미니시드 색채를 분명히 내고 싶을 때 가끔 Gb를 살짝 넣어 주세요. 마이너 키의 도미넌트 G7에서는 G-F 셸 보이싱이 토닉 마이너 Cm7의 C-Eb(근음과 단3도)로 자연스럽게 해결됩니다.</p>
 
-<h2 id="doubling-shells-in-both-hands">Doubler les shell voicings aux deux mains</h2>
+<h2 id="doubling-shells-in-both-hands">양손으로 셸 보이싱 나누어 치기</h2>
 
-<p>Pour les ballades en piano solo, répartissez les notes sur deux registres : C-B à la main gauche (fondamentale-7 de Cmaj7), puis E-G (tierce et quinte) ou E-B (tierce et septième à l’octave supérieure) à la main droite. Évitez de doubler la septième deux fois dans le même registre : un voicing espacé garde toujours plus de clarté.</p>
+<p>솔로 피아노 발라드에서는 두 음역대로 소리를 펼쳐 보세요. Cmaj7이라면 왼손에 C-B(근음-7도), 오른손에 E-G(3도와 5도) 또는 한 옥타브 위의 E-B(3도와 7도)를 잡습니다. 같은 음역대에 7도를 중복하지 않는 것이 좋으며, 간격이 열려 있을수록 보이싱은 더 맑게 들립니다.</p>
 
-<h2 id="reading-lead-sheets-with-shells-first">Lire un lead sheet d’abord en shell voicings</h2>
+<h2 id="reading-lead-sheets-with-shells-first">리드 시트를 셸 보이싱으로 먼저 읽기</h2>
 
-<p>Lors du déchiffrage d’une nouvelle grille, ignorez les extensions entre parenthèses tant que vos shell voicings ne suivent pas la forme avec fluidité. Un CM7(9,#11) s’accompagne très bien en C-E ou C-B à tempo medium. Ajoutez les 9es à partir du deuxième passage.</p>
+<p>새로운 코드 진행을 초견으로 읽을 때는 셸 보이싱으로 곡의 형식(폼)을 매끄럽게 따라갈 수 있을 때까지 괄호 안의 텐션을 무시하세요. CM7(9,#11)도 미디엄 템포에서는 C-E나 C-B만으로 충분히 잘 어울립니다. 9도 같은 텐션은 두 번째 코러스부터 천천히 더해도 늦지 않습니다.</p>
 
-<h2 id="shell-drills-in-all-twelve-keys">Exercices dans les douze tonalités</h2>
+<h2 id="shell-drills-in-all-twelve-keys">12키 전조 연습</h2>
 
-<p>Cycle des quintes : Cmaj7-Fmaj7-Bbmaj7-Ebmaj7-Abmaj7-Dbmaj7-Gbmaj7-Bmaj7-Emaj7-Amaj7-Dmaj7-Gmaj7, une mesure chacun, shell voicings fondamentale-7 uniquement, métronome sur 2 et 4 à 60 BPM. Cet exercice prend moins de trois minutes par jour et révèle instantanément vos tonalités faibles.</p>
+<p>5도권 순환으로 Cmaj7-Fmaj7-Bbmaj7-Ebmaj7-Abmaj7-Dbmaj7-Gbmaj7-Bmaj7-Emaj7-Amaj7-Dmaj7-Gmaj7을 한 마디씩, 근음-7도 셸 보이싱만으로 메트로놈 2·4박 60 BPM에 맞춰 쳐 보세요. 하루 3분도 걸리지 않지만 자신이 약한 키가 어디인지 바로 드러납니다.</p>
 
-<p>Enchaînez ensuite les ii-V-I majeurs autour du cycle : Dm7-G7-Cmaj7, Gm7-C7-Fmaj7, Cm7-F7-Bbmaj7, et ainsi de suite. Les shell voicings constituent le moyen le plus rapide de rendre toutes les tonalités équivalentes, au lieu de transposer une seule empreinte apprise en C.</p>
+<p>이어서 메이저 ii-V-I을 5도권으로 돌립니다. Dm7-G7-Cmaj7, Gm7-C7-Fmaj7, Cm7-F7-Bbmaj7 순으로 이어 가세요. C 키에서 외운 손 모양을 억지로 옮기는 대신 모든 키를 동등하게 익히는 가장 빠른 방법이 바로 셸 보이싱입니다.</p>
 
-<h2 id="when-shells-are-not-enough">Quand les shell voicings ne suffisent plus</h2>
+<h2 id="when-shells-are-not-enough">셸 보이싱만으로 부족할 때</h2>
 
-<p>Sur des accords maj7 tenus à tempo lent, ajoutez la 9e à la main droite (D sur Cmaj7) pendant que la main gauche maintient C-B. Sur une dominante résolvant vers un accord mineur, ajoutez la b9 (Ab sur G7 résolvant vers Cm7) uniquement lorsque les shell voicings fondamentale-7 tombent parfaitement sur le temps 1 de chaque mesure.</p>
+<p>느린 템포에서 길게 끄는 maj7 코드 위에서는 왼손이 C-B를 유지하는 동안 오른손에 9도(Cmaj7에서는 D)를 살짝 더해 보세요. 마이너 코드로 해결되는 도미넌트에서는 각 마디 1박에 근음-7도 셸 보이싱이 흔들림 없이 떨어질 때 비로소 b9(Cm7으로 가는 G7에서 Ab)을 추가하면 좋습니다.</p>
 
-<h2 id="shell-comping-behind-a-soloist">Comping en shell voicings derrière un soliste</h2>
+<h2 id="shell-comping-behind-a-soloist">솔리스트 뒤에서 셸 보이싱으로 컴핑하기</h2>
 
-<p>Lorsqu’un soufflant improvise, réduisez la densité : shell voicings sur les temps 1 et 3 seulement, sans Charleston tant que le chorus ne monte pas en énergie. Observez le langage corporel du soliste : il vous fera signe s’il souhaite davantage d’intensité. Les shell voicings forment la texture par défaut car ils laissent respirer le registre médium où vivent les solos.</p>
+<p>관악기 솔리스트가 즉흥 연주를 할 때는 밀도를 낮추세요. 코러스 에너지가 올라오기 전까지는 찰스턴 리듬 없이 1박과 3박에만 셸 보이싱을 놓는 것이 안전합니다. 솔리스트의 몸짓과 호흡을 살피다 더 강한 추진력을 원할 때 밀도를 올리세요. 셸 보이싱은 솔로가 살아 숨 쉬는 중음역대를 비워 주기 때문에 기본 텍스처로 가장 이상적입니다.</p>
 
-<h2 id="memorization-without-paper">Mémoriser sans partition</h2>
+<h2 id="memorization-without-paper">악보 없이 암보하기</h2>
 
-<p>Fermez le lead sheet et accompagnez une section A uniquement en shell voicings. Une hésitation trahit une forme encore mal mémorisée : comprendre l’harmonie ne remplace pas la mémoire de structure. <em>Autumn Leaves</em> et <em>Blue Bossa</em> constituent d’excellents tests, car les modulations du pont piègent immédiatement le pilote automatique.</p>
+<p>리드 시트를 덮고 A 섹션 하나를 셸 보이싱만으로 반주해 보세요. 잠깐이라도 멈칫하는 구간은 화성 이해와 별개로 곡의 폼이 아직 완전히 외워지지 않았다는 신호입니다. <em>Autumn Leaves</em>나 <em>Blue Bossa</em>는 브리지의 전조 구간에서 자동 조종 습관을 바로 잡아내기 때문에 좋은 테스트 곡이 됩니다.</p>
 
-<h2 id="shells-at-the-jam-session">Les shell voicings en jam session</h2>
+<h2 id="shells-at-the-jam-session">잼 세션에서의 셸 보이싱</h2>
 
-<p>Si vous doutez d’une grille, les shell voicings sur les temps 1 et 3 tiennent mieux à tempo rapide que des voicings rootless chargés. Si vous perdez la forme, maintenez le rythme sur le dernier accord dont vous êtes sûr jusqu’à ce que le contrebassiste ou le thème vous redonne la mesure 1 : la continuité temporelle prime toujours sur les couleurs exotiques.</p>
+<p>코드 진행이 순간 헷갈릴 때 빠른 템포에서는 무거운 루트리스 보이싱보다 1박과 3박에 찍는 셸 보이싱이 훨씬 버티기 좋습니다. 만약 폼을 놓쳤다면 베이시스트나 테마가 1마디를 다시 알려 줄 때까지 확실한 마지막 코드 위에서 리듬만 유지하세요. 화려한 텐션보다 끊기지 않는 타임이 언제나 우선입니다.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="summary">요약</h2>
 
 <ul>
-  <li>Les shell voicings associent fondamentale+tierce ou fondamentale+septième pour définir la qualité d’un accord.</li>
-  <li>Maintenez la septième stable sur les ii-V-I pour une conduite des voix fluide.</li>
-  <li>Travaillez en C, F, Bb, puis dans toutes les tonalités.</li>
-  <li>Appliquez-les sur le blues avant d’ajouter des extensions.</li>
-  <li>Ils précèdent les voicings rootless et éclatés : ne sautez jamais cette étape.</li>
+  <li>셸 보이싱은 근음+3도 또는 근음+7도로 코드의 성격을 가장 명료하게 드러냅니다.</li>
+  <li>ii-V-I에서는 7도를 안정된 음역대에 두어 부드러운 보이스 리딩을 만듭니다.</li>
+  <li>C, F, Bb 키부터 시작해 점차 12키 전체로 확장하세요.</li>
+  <li>텐션을 얹기 전에 블루스 진행에 셸 보이싱을 먼저 적용해 보세요.</li>
+  <li>루트리스와 스프레드 보이싱의 토대가 되므로 이 단계를 건너뛰지 마세요.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-shell-voicings_bottom" aria-label="Essayez Jazzify gratuitement — sachez exactement quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-shell-voicings" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — offre Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

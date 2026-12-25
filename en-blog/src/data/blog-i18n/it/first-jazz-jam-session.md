@@ -1,189 +1,189 @@
 ---
-title: "Votre première jam session jazz : guide de préparation pour débutants"
+title: "La tua prima jam session jazz: guida di preparazione per principianti"
 slug: "first-jazz-jam-session"
 translationKey: "first-jazz-jam-session"
-description: "Préparez votre première jam session jazz avec une checklist pratique : morceaux, forme, comping, solo, communication sur scène, étiquette et gestion des erreurs."
-primaryKeyword: "première jam session jazz"
-secondaryKeywords: ["jam session jazz débutants", "préparer une jam jazz", "étiquette jam session jazz", "morceaux jam jazz"]
+description: "Prepara la tua prima jam session jazz con una checklist pratica: brani, forma, comping, solo, comunicazione sul palco, etichetta e gestione degli errori."
+primaryKeyword: "prima jam session jazz"
+secondaryKeywords: ["jam session jazz principianti", "preparare una jam jazz", "etichetta jam session jazz", "brani jam jazz"]
 originalUrl: "https://it.jazzify.jp/blog/first-jazz-jam-session/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "practice-guides"
-categoryLabel: "Guides de pratique"
-tags: ["première jam session jazz", "jam session jazz débutants", "préparer une jam jazz", "étiquette jam session jazz", "morceaux jam jazz"]
+categoryLabel: "Guide di pratica"
+tags: ["prima jam session jazz", "jam session jazz principianti", "preparare una jam jazz", "etichetta jam session jazz", "brani jam jazz"]
 relatedSlugs: ["how-to-learn-jazz-piano-by-yourself","how-to-transcribe-jazz-piano","jazz-piano-technique-for-beginners"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Votre <strong>première jam session jazz</strong> n’exige ni une technique parfaite ni un répertoire immense. Elle demande quelques morceaux bien préparés, une bonne compréhension de la forme, une communication sincère et suffisamment d’écoute pour rester connecté aux autres musiciens.</p>
+<p>La tua <strong>prima jam session jazz</strong> non richiede una tecnica perfetta né un repertorio sterminato. Richiede pochi brani ben preparati, una solida comprensione della forma, comunicazione sincera e abbastanza ascolto per restare connesso agli altri musicisti.</p>
 
-<p>Ce guide explique comment choisir la bonne jam, quoi travailler, quels détails confirmer sur scène, comment accompagner de façon utile au piano et comment réagir en cas de pépin.</p>
+<p>Questa guida spiega come scegliere la jam giusta, cosa studiare, quali dettagli confermare sul palco, come accompagnare in modo utile al pianoforte e come reagire in caso di imprevisti.</p>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=first-jazz-jam-session_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="first-jazz-jam-session" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#choose-a-beginner-friendly-jazz-jam">Choisir une jam session accueillante pour les débutants</a></li><li><a href="#prepare-two-or-three-tunes-not-twenty">Préparer deux ou trois morceaux, pas vingt</a></li><li><a href="#what-you-should-know-for-each-tune">Ce que vous devez savoir pour chaque morceau</a></li><li><a href="#a-minimal-piano-preparation-plan">Plan de préparation minimal au piano</a></li><li><a href="#what-to-bring">Quoi apporter</a></li><li><a href="#what-happens-when-you-arrive">Que se passe-t-il à votre arrivée ?</a></li><li><a href="#communication-before-the-tune-starts">Communication avant de lancer le morceau</a></li><li><a href="#jazz-jam-session-etiquette-for-pianists">Étiquette de la jam session pour les pianistes</a></li><li><a href="#how-to-recover-from-common-mistakes">Comment se rattraper après les erreurs courantes</a></li><li><a href="#use-the-session-as-a-feedback-loop">Utiliser la séance comme boucle de progression</a></li><li><a href="#first-jam-checklist">Checklist pour la première jam</a></li></ol></nav>
+<nav class="article-toc" aria-label="Indice"><strong>Indice</strong><ol><li><a href="#choose-a-beginner-friendly-jazz-jam">Scegliere una jam session accogliente per i principianti</a></li><li><a href="#prepare-two-or-three-tunes-not-twenty">Preparare due o tre brani, non venti</a></li><li><a href="#what-you-should-know-for-each-tune">Cosa devi sapere per ogni brano</a></li><li><a href="#a-minimal-piano-preparation-plan">Piano di preparazione minimo al pianoforte</a></li><li><a href="#what-to-bring">Cosa portare</a></li><li><a href="#what-happens-when-you-arrive">Cosa succede quando arrivi</a></li><li><a href="#communication-before-the-tune-starts">Comunicazione prima di iniziare il brano</a></li><li><a href="#jazz-jam-session-etiquette-for-pianists">Etichetta della jam session per i pianisti</a></li><li><a href="#how-to-recover-from-common-mistakes">Come riprendersi dagli errori più comuni</a></li><li><a href="#use-the-session-as-a-feedback-loop">Usare la sessione come ciclo di miglioramento</a></li><li><a href="#first-jam-checklist">Checklist per la prima jam</a></li></ol></nav>
 
-<h2 id="choose-a-beginner-friendly-jazz-jam">Choisir une jam session accueillante pour les débutants</h2>
+<h2 id="choose-a-beginner-friendly-jazz-jam">Scegliere una jam session accogliente per i principianti</h2>
 
-<p>Cherchez un événement présenté comme une jam débutants, un atelier, une session lente ou une jam étudiante. Contactez l’organisateur avant de venir et demandez :</p>
-
-<ul>
-  <li>Les personnes qui viennent pour la première fois sont-elles bienvenues ?</li>
-  <li>Existe-t-il une liste de morceaux maison ou un recueil de lead sheets privilégié ?</li>
-  <li>S’inscrit-on à l’avance ou une fois sur place ?</li>
-  <li>Un piano ou un clavier est-il fourni ?</li>
-  <li>Y a-t-il une consommation obligatoire, une entrée payante ou des règles particulières ?</li>
-  <li>Est-il possible de venir une première fois simplement pour écouter ?</li>
-</ul>
-
-<p>Chaque lieu a son propre fonctionnement. Poser ces questions élimine le stress et montre du respect pour l’hôte. Si possible, observez la session avant de monter jouer. Repérez comment les morceaux sont annoncés, la durée des solos et la manière dont les fins sont signalées.</p>
-
-<aside><strong>À noter :</strong> « Allez en jam avant de vous sentir prêt » peut être un bon conseil, à condition de choisir un cadre pensé pour l’apprentissage des débutants. Une scène hostile ou ultra-compétitive n’est pas le seul chemin pour acquérir de l’expérience.</aside>
-
-<h2 id="prepare-two-or-three-tunes-not-twenty">Préparer deux ou trois morceaux, pas vingt</h2>
-
-<p>Demandez à l’hôte quels titres reviennent régulièrement. Parmi les points de départ courants pour débutants :</p>
+<p>Cerca un evento presentato come jam per principianti, laboratorio, sessione lenta o jam studentesca. Contatta l’organizzatore prima di andare e chiedi:</p>
 
 <ul>
-  <li>un blues en 12 mesures comme <cite>Now’s the Time</cite> ou <cite>Blue Monk</cite> ;</li>
-  <li><cite>Autumn Leaves</cite> pour les ii-V-I majeurs et mineurs ;</li>
-  <li><cite>Blue Bossa</cite> pour sa forme limpide et son groove latin contrasté ;</li>
-  <li><cite>Satin Doll</cite> pour ses enchaînements répétés de ii-V ;</li>
-  <li><cite>There Will Never Be Another You</cite> si le groupe attend un standard de 32 mesures.</li>
+  <li>Chi partecipa per la prima volta è il benvenuto?</li>
+  <li>Esiste una lista di brani della casa o una raccolta di lead sheet preferita?</li>
+  <li>Ci si iscrive in anticipo o direttamente sul posto?</li>
+  <li>C’è un pianoforte o una tastiera a disposizione?</li>
+  <li>C’è una consumazione obbligatoria, un biglietto d’ingresso o regole particolari?</li>
+  <li>È possibile venire la prima volta semplicemente per ascoltare?</li>
 </ul>
 
-<p>Les répertoires varient selon le pays, la salle et le niveau : les informations locales comptent bien plus que n’importe quelle liste universelle de « morceaux indispensables ».</p>
+<p>Ogni locale ha le proprie abitudini. Fare queste domande riduce lo stress e dimostra rispetto per chi organizza. Se puoi, osserva la sessione prima di salire a suonare. Nota come vengono annunciati i brani, quanto durano i soli e come vengono segnalati i finali.</p>
 
-<h2 id="what-you-should-know-for-each-tune">Ce que vous devez savoir pour chaque morceau</h2>
+<aside><strong>Nota:</strong> «Vai a una jam prima di sentirti pronto» può essere un ottimo consiglio, purché tu scelga un contesto pensato per l’apprendimento dei principianti. Un palco ostile o iper-competitivo non è l’unico modo per fare esperienza.</aside>
 
-<p>Ne vous limitez pas aux chiffrages d’accords. Pour chaque titre, maîtrisez :</p>
+<h2 id="prepare-two-or-three-tunes-not-twenty">Preparare due o tre brani, non venti</h2>
+
+<p>Chiedi all’organizzatore quali titoli tornano più spesso. Tra i punti di partenza più comuni per i principianti ci sono:</p>
+
+<ul>
+  <li>un blues in 12 battute come <cite>Now’s the Time</cite> o <cite>Blue Monk</cite>;</li>
+  <li><cite>Autumn Leaves</cite> per i ii-V-I maggiori e minori;</li>
+  <li><cite>Blue Bossa</cite> per la sua forma lineare e il groove latino a contrasto;</li>
+  <li><cite>Satin Doll</cite> per le sue sequenze ripetute di ii-V;</li>
+  <li><cite>There Will Never Be Another You</cite> se il gruppo si aspetta uno standard di 32 battute.</li>
+</ul>
+
+<p>I repertori cambiano in base al paese, al locale e al livello: le informazioni locali contano molto di più di qualsiasi lista universale di «brani indispensabili».</p>
+
+<h2 id="what-you-should-know-for-each-tune">Cosa devi sapere per ogni brano</h2>
+
+<p>Non limitarti alle sigle degli accordi. Per ogni titolo, padroneggia:</p>
 
 <ol>
-  <li><strong>Titre et tonalité :</strong> sachez annoncer les deux clairement.</li>
-  <li><strong>Mélodie :</strong> jouez-la ou chantez-la suffisamment bien pour vous repérer dans la grille.</li>
-  <li><strong>Forme :</strong> sachez s’il s’agit d’un blues en 12 mesures, d’une structure AABA, ABAC ou autre.</li>
-  <li><strong>Harmonie :</strong> enchaînez les accords sur toute la forme sans vous arrêter.</li>
-  <li><strong>Style et tempo :</strong> choisissez un swing, une ballade, une bossa ou un autre feel confortable.</li>
-  <li><strong>Comping :</strong> soutenez le thème et les solos avec des voicings simples et bien placés rythmiquement.</li>
-  <li><strong>Plan de solo :</strong> improvisez un chorus avec les notes des accords et des rythmes simples.</li>
-  <li><strong>Fin :</strong> sachez si vous souhaitez reprendre la dernière phrase, faire un tag ou suivre un signe classique.</li>
+  <li><strong>Titolo e tonalità:</strong> sappi annunciare entrambi con chiarezza.</li>
+  <li><strong>Melodia:</strong> suonala o cantala abbastanza bene da orientarti nella struttura.</li>
+  <li><strong>Forma:</strong> sappi se è un blues di 12 battute, una struttura AABA, ABAC o altro.</li>
+  <li><strong>Armonia:</strong> collega gli accordi lungo tutta la forma senza fermarti.</li>
+  <li><strong>Stile e tempo:</strong> scegli uno swing, una ballata, una bossa o un altro feel in cui ti senti a tuo agio.</li>
+  <li><strong>Comping:</strong> sostieni il tema e i soli con voicing semplici e ben collocati ritmicamente.</li>
+  <li><strong>Piano per il solo:</strong> improvvisa un chorus usando le note degli accordi e ritmi semplici.</li>
+  <li><strong>Finale:</strong> sappi se vuoi ripetere l’ultima frase, fare un tag o seguire un segnale classico.</li>
 </ol>
 
-<p>Si vous ne savez pas faire d’introduction, dites-le franchement. Demandez un décompte ou proposez à un autre musicien de lancer le morceau. Une communication claire vaut toujours mieux que de faire semblant.</p>
+<p>Se non sai fare un’introduzione, dillo apertamente. Chiedi un conteggio iniziale o proponi a un altro musicista di lanciare il brano. Una comunicazione chiara vale sempre più che improvvisare alla cieca.</p>
 
-<h2 id="a-minimal-piano-preparation-plan">Plan de préparation minimal au piano</h2>
+<h2 id="a-minimal-piano-preparation-plan">Piano di preparazione minimo al pianoforte</h2>
 
-<h3>Travailler la forme sans s’arrêter</h3>
+<h3>Lavorare la forma senza fermarsi</h3>
 
-<p>Choisissez un tempo lent et parcourez l’intégralité du morceau. Si un accord difficile surgit, simplifiez-le en fondamentale, tierce et septième plutôt que de casser la pulsation.</p>
+<p>Scegli un tempo lento e percorri l’intero brano. Se arriva un accordo difficile, semplificalo in fondamentale, terza e settima invece di spezzare la pulsazione.</p>
 
-<h3>Pratiquer un comping aéré</h3>
+<h3>Praticare un comping arioso</h3>
 
-<p>Utilisez de courtes figures rythmiques et laissez de la place au thème ou au soliste. Le piano n’a pas besoin de remplir chaque temps. Entraînez-vous à écouter l’enregistrement en ne jouant qu’une ou deux attaques d’accord par mesure.</p>
+<p>Usa brevi figure ritmiche e lascia spazio al tema o al solista. Il pianoforte non deve riempire ogni battito. Esercitati ascoltando la registrazione e suonando solo uno o due attacchi d’accordo per battuta.</p>
 
-<h3>Improviser avec les notes des accords</h3>
+<h3>Improvvisare con le note degli accordi</h3>
 
-<p>Commencez par les fondamentales, tierces et septièmes. Construisez des phrases de deux mesures suivies de silences. Une idée rythmique claire qui suit la forme est bien plus convaincante qu’une gamme jouée en continu.</p>
+<p>Parti da fondamentali, terze e settime. Costruisci frasi di due battute seguite da pause. Un’idea ritmica chiara che segue la forma convince molto più di una scala suonata senza sosta.</p>
 
-<h3>Simuler toute la performance</h3>
+<h3>Simulare l’intera esecuzione</h3>
 
-<p>Enchaînez l’ordre complet : décompte, thème, chorus de solo, accompagnement, retour au thème et fin. Ne recommencez pas après une erreur. Cela vous prépare à vous rattraper en temps réel.</p>
+<p>Metti in fila tutto l’ordine: conteggio, tema, chorus di solo, accompagnamento, ritorno al tema e finale. Non ricominciare dopo un errore. Così ti alleni a riprenderti in tempo reale.</p>
 
-<h2 id="what-to-bring">Quoi apporter</h2>
+<h2 id="what-to-bring">Cosa portare</h2>
 
 <ul>
-  <li>la source de lead sheets recommandée par l’hôte ;</li>
-  <li>une courte liste écrite de vos morceaux préparés et de leurs tonalités ;</li>
-  <li>un crayon et un petit carnet ;</li>
-  <li>les câbles ou adaptateurs nécessaires si aucun clavier n’est fourni ;</li>
-  <li>un moyen de paiement pour l’entrée, les boissons ou la restauration ;</li>
-  <li>des bouchons d’oreille si la salle risque d’être bruyante.</li>
+  <li>la raccolta di lead sheet consigliata dall’organizzatore;</li>
+  <li>una breve lista scritta dei brani che hai preparato con le relative tonalità;</li>
+  <li>una matita e un piccolo taccuino;</li>
+  <li>i cavi o gli adattatori necessari se non viene fornita una tastiera;</li>
+  <li>un metodo di pagamento per ingresso, bevande o cibo;</li>
+  <li>tappi per le orecchie se il locale rischia di essere rumoroso.</li>
 </ul>
 
-<p>Le pianiste joue généralement sur l’instrument du lieu : arrivez assez tôt pour vérifier le tabouret, le volume, la pédale et le son choisi sans retarder le déroulement de la soirée.</p>
+<p>Di solito il pianista suona sullo strumento del locale: arriva abbastanza presto per controllare sgabello, volume, pedale e suono selezionato senza rallentare la serata.</p>
 
-<h2 id="what-happens-when-you-arrive">Que se passe-t-il à votre arrivée ?</h2>
+<h2 id="what-happens-when-you-arrive">Cosa succede quando arrivi</h2>
 
 <ol>
-  <li>Indiquez à l’équipe ou à l’hôte que vous venez participer à la jam.</li>
-  <li>Inscrivez votre nom et votre instrument s’il y a une liste.</li>
-  <li>Précisez à l’organisateur que c’est votre première session.</li>
-  <li>Demandez comment les musiciens sont appelés et si les demandes de morceaux se font par écrit.</li>
-  <li>Écoutez attentivement en attendant que votre nom soit appelé.</li>
+  <li>Fai sapere allo staff o all’organizzatore che sei lì per partecipare alla jam.</li>
+  <li>Scrivi il tuo nome e il tuo strumento se c’è una lista.</li>
+  <li>Dì all’organizzatore che è la tua prima sessione.</li>
+  <li>Chiedi come vengono chiamati i musicisti e se le richieste dei brani vanno scritte.</li>
+  <li>Ascolta con attenzione mentre aspetti che venga chiamato il tuo nome.</li>
 </ol>
 
-<p>Ne supposez pas que toutes les sessions fonctionnent de la même façon : certains animateurs forment les groupes, d’autres invitent directement les musiciens à monter sur scène.</p>
+<p>Non dare per scontato che tutte le sessioni funzionino allo stesso modo: alcuni conduttori formano i gruppi, altri invitano direttamente i musicisti a salire sul palco.</p>
 
-<h2 id="communication-before-the-tune-starts">Communication avant de lancer le morceau</h2>
+<h2 id="communication-before-the-tune-starts">Comunicazione prima di iniziare il brano</h2>
 
-<p>Confirmez ces éléments avec le groupe :</p>
-
-<ul>
-  <li>titre et tonalité du morceau ;</li>
-  <li>style (feel) et tempo approximatif ;</li>
-  <li>qui expose le thème ;</li>
-  <li>ordre des solos et éventuels échanges de quatre mesures (« trading fours ») ;</li>
-  <li>comment démarre le morceau ;</li>
-  <li>comment seront annoncés le dernier thème et la fin.</li>
-</ul>
-
-<p>Donnez un décompte à un tempo que vous savez réellement tenir. Entendez mentalement deux mesures avant de compter. Si un autre musicien lance le titre, regardez-le et écoutez bien la pulsation.</p>
-
-<h2 id="jazz-jam-session-etiquette-for-pianists">Étiquette de la jam session pour les pianistes</h2>
+<p>Conferma questi punti con il gruppo:</p>
 
 <ul>
-  <li>Présentez-vous et saluez les autres musiciens.</li>
-  <li>Gardez un volume suffisamment modéré pour entendre la contrebasse et la batterie.</li>
-  <li>Ne doublez pas la mélodie du soliste et ne comblez pas chaque silence.</li>
-  <li>Restez attentif aux signaux visuels de l’hôte et du groupe.</li>
-  <li>Respectez la durée attendue des solos : un chorus clair suffit amplement.</li>
-  <li>Ne modifiez pas radicalement les réglages du clavier sans demander la permission.</li>
-  <li>Demandez l’accord des musiciens avant de filmer, d’enregistrer ou de publier leur jeu.</li>
-  <li>Remerciez le groupe et l’organisateur à la fin du morceau.</li>
+  <li>titolo e tonalità del brano;</li>
+  <li>stile (feel) e tempo indicativo;</li>
+  <li>chi espone il tema;</li>
+  <li>ordine dei soli ed eventuali scambi di quattro battute («trading fours»);</li>
+  <li>come parte il brano;</li>
+  <li>come verranno annunciati l’ultimo tema e il finale.</li>
 </ul>
 
-<h2 id="how-to-recover-from-common-mistakes">Comment se rattraper après les erreurs courantes</h2>
+<p>Dai un conteggio a un tempo che riesci davvero a sostenere. Immagina mentalmente due battute prima di contare. Se è un altro musicista a lanciare il brano, guardalo e ascolta bene la pulsazione.</p>
 
-<h3>Vous perdez la forme</h3>
+<h2 id="jazz-jam-session-etiquette-for-pianists">Etichetta della jam session per i pianisti</h2>
 
-<p>Cessez de jouer des accords denses. Écoutez la ligne de basse, la mélodie et le phrasé du batteur. Repérez la prochaine section reconnaissable et rentrez en douceur avec des notes guides simples.</p>
+<ul>
+  <li>Presentati e saluta gli altri musicisti.</li>
+  <li>Tieni un volume abbastanza moderato da sentire il contrabbasso e la batteria.</li>
+  <li>Non raddoppiare la melodia del solista e non riempire ogni pausa.</li>
+  <li>Resta attento ai segnali visivi dell’organizzatore e del gruppo.</li>
+  <li>Rispetta la durata attesa dei soli: un chorus chiaro basta e avanza.</li>
+  <li>Non stravolgere le impostazioni della tastiera senza chiedere il permesso.</li>
+  <li>Chiedi il consenso dei musicisti prima di filmare, registrare o pubblicare la loro esibizione.</li>
+  <li>Ringrazia il gruppo e l’organizzatore alla fine del brano.</li>
+</ul>
 
-<h3>Vous jouez un mauvais accord</h3>
+<h2 id="how-to-recover-from-common-mistakes">Come riprendersi dagli errori più comuni</h2>
 
-<p>Tenez la pulsation. Passez à l’accord suivant au lieu d’essayer de corriger le temps précédent. Un voicing raté dérange beaucoup moins que d’interrompre la grille.</p>
+<h3>Perdi la forma</h3>
 
-<h3>Vous ne savez pas comment improviser</h3>
+<p>Smetti di suonare accordi densi. Ascolta la linea di basso, la melodia e il fraseggio del batterista. Individua la prossima sezione riconoscibile e rientra con discrezione usando note guida semplici.</p>
 
-<p>Déclinez le solo ou jouez un court chorus en utilisant les notes des accords et de l’espace. Personne ne vous oblige à prendre tous les solos lors d’une session débutants.</p>
+<h3>Suoni un accordo sbagliato</h3>
 
-<h3>Le tempo vous semble trop rapide</h3>
+<p>Mantieni la pulsazione. Passa all’accordo successivo invece di provare a correggere il battito precedente. Un voicing sbagliato disturba molto meno che interrompere la struttura.</p>
 
-<p>Simplifiez. Utilisez des shell voicings, espacez vos attaques et raccourcissez vos phrases mélodiques. Après le morceau, notez ce tempo comme objectif précis de travail.</p>
+<h3>Non sai come improvvisare</h3>
 
-<aside><strong>Gardez à l’esprit :</strong> les autres musiciens cherchent avant tout à faire tenir le morceau ensemble, pas à lister vos erreurs. Savoir se rattraper, écouter et rester courtois compte bien plus qu’une première prestation sans faute.</aside>
+<p>Salta il solo oppure suona un chorus breve usando le note degli accordi e gli spazi. Nessuno ti obbliga a prendere ogni solo durante una sessione per principianti.</p>
 
-<h2 id="use-the-session-as-a-feedback-loop">Utiliser la séance comme boucle de progression</h2>
+<h3>Il tempo ti sembra troppo veloce</h3>
 
-<p>Après la jam, notez trois observations :</p>
+<p>Semplifica. Usa shell voicing, dirada gli attacchi e accorcia le frasi melodiche. Dopo il brano, annota quel tempo come obiettivo concreto di studio.</p>
+
+<aside><strong>Ricorda:</strong> gli altri musicisti pensano soprattutto a tenere insieme il brano, non a contare i tuoi errori. Saper recuperare, ascoltare ed essere rispettosi conta molto più di una prima esibizione impeccabile.</aside>
+
+<h2 id="use-the-session-as-a-feedback-loop">Usare la sessione come ciclo di miglioramento</h2>
+
+<p>Dopo la jam, annota tre osservazioni:</p>
 
 <ol>
-  <li>Qu’est-ce qui a bien fonctionné sous la pression réelle de la scène ?</li>
-  <li>Où le temps, la forme, l’harmonie ou la communication sont-ils devenus flous ?</li>
-  <li>Quel est le plus petit exercice qui cible le problème principal ?</li>
+  <li>Cosa ha funzionato bene sotto la pressione reale del palco?</li>
+  <li>Dove tempo, forma, armonia o comunicazione sono diventati incerti?</li>
+  <li>Qual è l’esercizio più piccolo possibile che affronta il problema principale?</li>
 </ol>
 
-<p>Préparez-vous ensuite, revenez et mesurez vos progrès. Jazzify peut accompagner la phase de travail en vous aidant à répéter les accords, l’improvisation et le rythme avant votre prochaine sortie. La jam, elle, vous apporte un retour de terrain qu’aucun exercice isolé ne peut remplacer.</p>
+<p>Poi preparati, torna e misura i tuoi progressi. Jazzify può accompagnare la fase di studio aiutandoti a ripetere accordi, improvvisazione e ritmo prima della prossima uscita. La jam, invece, ti offre un feedback sul campo che nessun esercizio isolato può sostituire.</p>
 
-<h2 id="first-jam-checklist">Checklist pour la première jam</h2>
+<h2 id="first-jam-checklist">Checklist per la prima jam</h2>
 
 <ul>
-  <li>J’ai choisi une session adaptée aux débutants et vérifié les règles du lieu.</li>
-  <li>Je peux citer deux ou trois morceaux avec leurs tonalités.</li>
-  <li>Je connais le thème, la forme, les accords, le feel et la fin prévue.</li>
-  <li>Je sais pratiquer un comping simple sans m’arrêter.</li>
-  <li>Je peux prendre un chorus de solo ou décliner poliment.</li>
-  <li>Je sais demander un décompte au lieu d’une introduction.</li>
-  <li>J’écouterai, je communiquerai et je continuerai de jouer après les erreurs.</li>
+  <li>Ho scelto una sessione adatta ai principianti e verificato le regole del locale.</li>
+  <li>So nominare due o tre brani con le rispettive tonalità.</li>
+  <li>Conosco tema, forma, accordi, feel e finale previsto.</li>
+  <li>So fare un comping semplice senza fermarmi.</li>
+  <li>Posso fare un chorus di solo o rifiutare con cortesia.</li>
+  <li>So chiedere un conteggio invece di un’introduzione.</li>
+  <li>Ascolterò, comunicherò e continuerò a suonare anche dopo gli errori.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=first-jazz-jam-session_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="first-jazz-jam-session" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

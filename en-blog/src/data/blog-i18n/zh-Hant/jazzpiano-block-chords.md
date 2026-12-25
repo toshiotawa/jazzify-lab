@@ -1,183 +1,183 @@
 ---
-title: "Jazz Piano Block Chords: Passing Diminished Chords and Drop 2 Voicings"
+title: "爵士鋼琴柱式和弦（Block Chords）：經過減七和弦與 Drop 2 和弦配置"
 slug: "jazzpiano-block-chords"
 translationKey: "jazzpiano-block-chords"
-description: "Learn jazz piano block chords with locked hands, passing diminished chords, bebop scale harmonization, Drop 2 voicings, and practical song examples."
-primaryKeyword: "jazz piano block chords"
-secondaryKeywords: ["locked hands technique","passing diminished chords","bebop scale harmonization","drop 2 voicings"]
+description: "學習爵士鋼琴柱式和弦：鎖手奏法（locked hands）、經過減七和弦、咆勃音階和聲化、Drop 2 和弦配置與實用曲目範例。"
+primaryKeyword: "爵士鋼琴柱式和弦"
+secondaryKeywords: ["鎖手奏法","經過減七和弦","咆勃音階和聲化","Drop 2 和弦配置"]
 originalUrl: "https://zh-hant.jazzify.jp/blog/jazzpiano-block-chords/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "theory-voicings"
 categoryLabel: "樂理與 Voicing"
-tags: ["jazz piano block chords","locked hands technique","passing diminished chords","bebop scale harmonization","drop 2 voicings"]
+tags: ["爵士鋼琴柱式和弦","鎖手奏法","經過減七和弦","咆勃音階和聲化","Drop 2 和弦配置"]
 relatedSlugs: ["music-intervals-for-piano","secondary-dominant-chords","two-handed-voicings-tension-resolution"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Block chords turn a single-note melody into a full, rhythmic piano texture. In the classic locked-hands approach, the melody stays on top, the inner voices move with it, and the melody is often doubled an octave below. This lesson develops that sound with chord inversions, passing diminished chords, bebop scales, and Drop 2 voicings.</p>
+<p>柱式和弦（block chords）能將單音旋律轉化為飽滿、富有節奏感的鋼琴織體。在經典的鎖手奏法（locked hands）中，旋律保持在最高聲部，內聲部與之同步移動，且左手常會將旋律在低八度處疊加一次。本課將透過和弦轉位、經過減七和弦、咆勃音階與 Drop 2 和弦配置來發展這種聲響。</p>
 
-<p><a class="blog-cta" href="https://zh-hant.jazzify.jp/?utm_source=zh_hant_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazzpiano-block-chords_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="jazzpiano-block-chords" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#what-are-jazz-piano-block-chords">What Are Jazz Piano Block Chords?</a></li><li><a href="#how-to-harmonize-a-melody">How to Harmonize a Melody</a></li><li><a href="#a-common-melody-pattern">A Common Melody Pattern</a></li><li><a href="#applying-block-chords-to-there-will-never-be-another-you">Applying Block Chords to “There Will Never Be Another You”</a></li><li><a href="#minor-seventh-block-chords">Minor Seventh Block Chords</a></li><li><a href="#refining-the-voicing-with-drop-2">Refining the Voicing with Drop 2</a></li><li><a href="#song-examples">Song Examples</a></li><li><a href="#minor-6-and-passing-diminished-chords">Minor 6 and Passing Diminished Chords</a></li><li><a href="#minor-7-flat-5-from-minor-6">Minor 7 Flat 5 from Minor 6</a></li><li><a href="#melodic-minor-modes-and-altered-dominants">Melodic Minor Modes and Altered Dominants</a></li><li><a href="#practice-checklist">Practice Checklist</a></li></ol></nav>
+<p><a class="blog-cta" href="https://zh-hant.jazzify.jp/?utm_source=zh_hant_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazzpiano-block-chords_top" aria-label="免費試用 Jazzify — 清楚知道該在樂器上練習什麼" data-blog-cta="top" data-article-slug="jazzpiano-block-chords" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="用 Jazzify 清楚知道該在樂器上練習什麼 — 教練方案：7 天免費試用，之後 2 個月每月 13 美元" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="目錄"><strong>目錄</strong><ol><li><a href="#what-are-jazz-piano-block-chords">什麼是爵士鋼琴柱式和弦？</a></li><li><a href="#how-to-harmonize-a-melody">如何為旋律配和聲</a></li><li><a href="#a-common-melody-pattern">常見的旋律進行形態</a></li><li><a href="#applying-block-chords-to-there-will-never-be-another-you">將柱式和弦套用到《There Will Never Be Another You》</a></li><li><a href="#minor-seventh-block-chords">小七和弦的柱式和弦</a></li><li><a href="#refining-the-voicing-with-drop-2">用 Drop 2 精進和弦配置</a></li><li><a href="#song-examples">曲目範例</a></li><li><a href="#minor-6-and-passing-diminished-chords">小六和弦與經過減七和弦</a></li><li><a href="#minor-7-flat-5-from-minor-6">從小六和弦推導小七降五和弦</a></li><li><a href="#melodic-minor-modes-and-altered-dominants">旋律小調調式與變化屬和弦</a></li><li><a href="#practice-checklist">練習檢查清單</a></li></ol></nav>
 
-<h2 id="what-are-jazz-piano-block-chords">What Are Jazz Piano Block Chords?</h2>
+<h2 id="what-are-jazz-piano-block-chords">什麼是爵士鋼琴柱式和弦？</h2>
 
-<p>A block-chord line harmonizes each melody note with a chord underneath it. The notes move in the same rhythm, creating the sound of a compact horn section at the piano. A practical starting point is a four-note close-position chord in the right hand with the melody doubled by the left hand.</p>
+<p>柱式和弦線條會在每個旋律音下方疊加一個和弦。所有聲部以相同的節奏同步移動，在鋼琴上創造出宛如小型管樂聲部的聲響。實用的起點是在右手彈奏密集排列的四音和弦，並以左手在低八度處重複旋律音。</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/blockchord-2.jpg" alt="Basic jazz piano block chord texture" width="605" height="116" loading="lazy" decoding="async"><figcaption>A melody note supported by a compact chord voicing.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/blockchord-2.jpg" alt="基礎爵士鋼琴柱式和弦織體" width="605" height="116" loading="lazy" decoding="async"><figcaption>由緊密和弦配置支撐的旋律音。</figcaption></figure>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/25-3.jpg" alt="Locked hands block chord voicing" width="614" height="228" loading="lazy" decoding="async"><figcaption>The melody remains the top voice while the harmony moves in the same rhythm.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/25-3.jpg" alt="鎖手奏法柱式和弦配置" width="614" height="228" loading="lazy" decoding="async"><figcaption>旋律保持在最高聲部，和聲以相同的節奏同步移動。</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/01-block-chords.mp3" type="audio/mpeg">Your browser does not support the audio element.</audio><figcaption>Basic block-chord sound with the melody harmonized in parallel rhythm.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/01-block-chords.mp3" type="audio/mpeg">您的瀏覽器不支援音訊播放元素。</audio><figcaption>基礎柱式和弦聲響：旋律以平行節奏配和聲。</figcaption></figure>
 
-<h2 id="how-to-harmonize-a-melody">How to Harmonize a Melody</h2>
+<h2 id="how-to-harmonize-a-melody">如何為旋律配和聲</h2>
 
-<p>Begin by identifying the chord under each melody note. If the melody is a chord tone, place an inversion of the current chord beneath it. Keep the melody on top and choose the inversion that gives smooth inner-voice motion.</p>
+<p>首先確認每個旋律音下方的和弦。如果旋律音本身是和弦音，就在它下方放上當前和弦的轉位。讓旋律維持在最高音，並選擇能帶來平順內聲部移動的轉位。</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/26-3.jpg" alt="Steps for harmonizing a jazz melody with block chords" width="295" height="389" loading="lazy" decoding="async"><figcaption>Match each melody note to a chord tone or a controlled passing harmony.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/26-3.jpg" alt="以柱式和弦為爵士旋律配和聲的步驟" width="295" height="389" loading="lazy" decoding="async"><figcaption>將每個旋律音對應到和弦音或受控的經過和聲。</figcaption></figure>
 
-<h3>When the third is on top</h3>
+<h3>當三音在最高聲部時</h3>
 
-<p>If the melody is the third of the chord, invert the voicing so the third is the highest note. Avoid unnecessary leaps in the inner parts; the line should feel like one connected gesture rather than a sequence of unrelated grips.</p>
+<p>如果旋律音是和弦的三音，就轉位和弦配置，使三音成為最高音。內聲部應避免不必要的跳進，整條樂句應該聽起來像一個連貫的整體，而不是一連串毫無關聯的手型。</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/27-3.jpg" alt="Block chord voicing with the third on top" width="576" height="210" loading="lazy" decoding="async"><figcaption>A chord inversion selected to place the third in the melody.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/27-3.jpg" alt="三音在最高聲部的柱式和弦配置" width="576" height="210" loading="lazy" decoding="async"><figcaption>為了讓三音落在旋律聲部而選用的和弦轉位。</figcaption></figure>
 
-<h3>When the fifth is on top</h3>
+<h3>當五音在最高聲部時</h3>
 
-<p>The same process works when the fifth is the melody note. Move the chord tones below it into the nearest available inversion, then check that each voice travels by step or a small interval whenever possible.</p>
+<p>當五音成為旋律音時，處理方式完全相同。將下方的和弦音排成最接近的可用轉位，並確認每個聲部盡可能以級進或小音程移動。</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/28-2.jpg" alt="Block chord voicing with the fifth on top" width="596" height="207" loading="lazy" decoding="async"><figcaption>A close-position voicing with the fifth as the lead note.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/28-2.jpg" alt="五音在最高聲部的柱式和弦配置" width="596" height="207" loading="lazy" decoding="async"><figcaption>以五音為主旋律音的密集排列和弦配置。</figcaption></figure>
 
-<h2 id="a-common-melody-pattern">A Common Melody Pattern</h2>
+<h2 id="a-common-melody-pattern">常見的旋律進行形態</h2>
 
-<p>Jazz melodies frequently move between chord tones and scale tones. Harmonizing every note with the same chord quality can sound stiff. A more idiomatic solution alternates the main chord with a passing diminished chord, especially when the melody moves through a bebop scale.</p>
+<p>爵士旋律經常在和弦音與音階音之間穿梭。如果把每個音都配成同一種和弦性質，聽起來可能會顯得生硬。更道地的做法是讓主要和弦與經過減七和弦交替出現，特別是在旋律通過咆勃音階（bebop scale）時。</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/blockchord.jpg" alt="Common block chord melody pattern" width="299" height="805" loading="lazy" decoding="async"><figcaption>A longer example showing how a moving melody can be harmonized continuously.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/blockchord.jpg" alt="常見的柱式和弦旋律形態" width="299" height="805" loading="lazy" decoding="async"><figcaption>較長的範例，展示如何為流動的旋律連續配和聲。</figcaption></figure>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/30-1.jpg" alt="Passing diminished block chord pattern" width="301" height="234" loading="lazy" decoding="async"><figcaption>Chord tones alternate with a diminished passing structure.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/30-1.jpg" alt="經過減七和弦柱式和弦形態" width="301" height="234" loading="lazy" decoding="async"><figcaption>和弦音與減七經過結構交替出現。</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/02-block-chords-example.mp3" type="audio/mpeg">Your browser does not support the audio element.</audio><figcaption>A practical melody pattern harmonized with alternating block chords.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/02-block-chords-example.mp3" type="audio/mpeg">您的瀏覽器不支援音訊播放元素。</audio><figcaption>以交替柱式和弦和聲化的實用旋律形態。</figcaption></figure>
 
-<h2 id="applying-block-chords-to-there-will-never-be-another-you">Applying Block Chords to “There Will Never Be Another You”</h2>
+<h2 id="applying-block-chords-to-there-will-never-be-another-you">將柱式和弦套用到《There Will Never Be Another You》</h2>
 
-<p>Standards are the best place to test the method. First play the melody alone, then identify chord tones, tensions, and chromatic passing notes. Add harmony only after the melodic shape and phrasing feel secure.</p>
+<p>爵士標準曲是檢驗這套方法的最佳舞台。先單獨彈奏旋律，再辨識出和弦音、延伸音（tension）與半音經過音。等旋律線條與樂句感覺穩固之後，再加入和聲。</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/31-1.jpg" alt="Block chord excerpt from There Will Never Be Another You" width="732" height="204" loading="lazy" decoding="async"><figcaption>Opening block-chord application on a standard progression.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/31-1.jpg" alt="There Will Never Be Another You 的柱式和弦節錄" width="732" height="204" loading="lazy" decoding="async"><figcaption>柱式和弦在標準曲和弦進行上的開頭應用。</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/03-there-will-never-be-another-you.mp3" type="audio/mpeg">Your browser does not support the audio element.</audio><figcaption>Block-chord treatment of “There Will Never Be Another You.”</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/03-there-will-never-be-another-you.mp3" type="audio/mpeg">您的瀏覽器不支援音訊播放元素。</audio><figcaption>《There Will Never Be Another You》的柱式和弦詮釋。</figcaption></figure>
 
-<h3>Measure 9</h3>
+<h3>第 9 小節</h3>
 
-<p>At a new phrase, reset the voicing around the current melody note instead of forcing the previous hand shape to continue. The harmonic rhythm and voice leading should support the phrase boundary.</p>
+<p>進入新樂句時，應以當下的旋律音為中心重新設定和弦配置，而不是硬把前面的手型延續下去。和聲節奏與聲部進行都應該襯托樂句的起承轉合。</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/32-1.jpg" alt="Measure 9 block chord voicing" width="612" height="237" loading="lazy" decoding="async"><figcaption>A fresh inversion keeps the next phrase connected and playable.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/32-1.jpg" alt="第 9 小節柱式和弦配置" width="612" height="237" loading="lazy" decoding="async"><figcaption>重新選擇轉位，讓下一段樂句既連貫又順手。</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/04-there-will-never-be-another-you-variation.mp3" type="audio/mpeg">Your browser does not support the audio element.</audio><figcaption>The measure-9 variation in context.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/04-there-will-never-be-another-you-variation.mp3" type="audio/mpeg">您的瀏覽器不支援音訊播放元素。</audio><figcaption>第 9 小節變化放在音樂情境中的聽感。</figcaption></figure>
 
-<h3>When #4 is the melody</h3>
+<h3>當 #4 成為旋律音時</h3>
 
-<p>A #4 melody note often works as a tension or chromatic connection. Do not automatically force it into the basic seventh chord. Test a diminished passing chord or another scale-derived voicing that keeps the melody intact.</p>
+<p>#4 旋律音常作為延伸音或半音連接音使用，切勿自動硬把它塞進基礎七和弦裡。可以嘗試經過減七和弦或其他源自音階的和弦配置，在保留原旋律完整性的前提下提供支撐。</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/33-1.jpg" alt="Block chord harmonization with sharp four in the melody" width="355" height="381" loading="lazy" decoding="async"><figcaption>A passing voicing supports #4 without changing the written melody.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/33-1.jpg" alt="旋律音為升四度的柱式和弦和聲化" width="355" height="381" loading="lazy" decoding="async"><figcaption>以經過和弦配置支撐 #4，不改變譜面原有旋律。</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/05-sharp-four-melody.mp3" type="audio/mpeg">Your browser does not support the audio element.</audio><figcaption>Hear how the #4 moves through the harmonized line.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/05-sharp-four-melody.mp3" type="audio/mpeg">您的瀏覽器不支援音訊播放元素。</audio><figcaption>聆聽 #4 如何流暢通過和聲化後的樂句。</figcaption></figure>
 
-<h3>The seventh and ninth can be lead notes</h3>
+<h3>七音與九音都能當主旋律音</h3>
 
-<p>The seventh and ninth are stable enough to use as the top note of a block voicing. The two notated solutions below are both valid; choose the one that gives the smoothest line and best register.</p>
+<p>七音與九音足夠穩定，完全可以作為柱式和弦配置的最高音。以下兩種記譜方式皆為有效解法；請選擇聲部進行最平順、音域聽感最好的那一種。</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/34-3.png" alt="Two valid block chord choices for seventh and ninth melody notes" width="430" height="431" loading="lazy" decoding="async"><figcaption>Either voicing can work; judge it by voice leading and sound.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/34-3.png" alt="七音與九音旋律音的兩種有效柱式和弦配置" width="430" height="431" loading="lazy" decoding="async"><figcaption>兩種配置都可行；請依聲部進行與實際音色判斷。</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/06-diminished-passing-chord.mp3" type="audio/mpeg">Your browser does not support the audio element.</audio><figcaption>A passing diminished solution connecting the lead notes.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/06-diminished-passing-chord.mp3" type="audio/mpeg">您的瀏覽器不支援音訊播放元素。</audio><figcaption>以經過減七和弦連接主旋律音的解法。</figcaption></figure>
 
-<h2 id="minor-seventh-block-chords">Minor Seventh Block Chords</h2>
+<h2 id="minor-seventh-block-chords">小七和弦的柱式和弦</h2>
 
-<p>For a minor seventh chord, start with inversions of m7 and related color tones. Keep the characteristic minor third and seventh clear, then use nearby scale notes to connect melody tones.</p>
+<p>處理小七和弦時，先從 m7 的轉位與相關色彩音開始。讓具代表性的小三度與小七度保持清晰，再利用鄰近的音階音來銜接旋律音。</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/35-2.jpg" alt="Minor seventh jazz piano block chord voicings" width="651" height="399" loading="lazy" decoding="async"><figcaption>Minor-seventh inversions organized under the melody.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/35-2.jpg" alt="小七和弦爵士鋼琴柱式和弦配置" width="651" height="399" loading="lazy" decoding="async"><figcaption>安排在旋律下方的小七和弦轉位。</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/07-minor-seventh-block-chords.mp3" type="audio/mpeg">Your browser does not support the audio element.</audio><figcaption>Minor-seventh block chords moving beneath a melodic line.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/07-minor-seventh-block-chords.mp3" type="audio/mpeg">您的瀏覽器不支援音訊播放元素。</audio><figcaption>在旋律線條下方移動的小七柱式和弦。</figcaption></figure>
 
-<h2 id="refining-the-voicing-with-drop-2">Refining the Voicing with Drop 2</h2>
+<h2 id="refining-the-voicing-with-drop-2">用 Drop 2 精進和弦配置</h2>
 
-<p>Four-way close voicings can become dense in the middle register. To create a Drop 2 voicing, take the second note from the top and move it down one octave. The melody and chord identity stay the same, but the voicing becomes more open and often easier to balance.</p>
+<p>四聲部密集排列在中音域容易顯得擁擠。要建立 Drop 2 和弦配置，只需將由上數來第二個音移低一個八度。旋律與和弦本質保持不變，但配置會變得更開放，通常也更容易取得音量平衡。</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/36-2.jpg" alt="Close-position block chord before Drop 2" width="584" height="374" loading="lazy" decoding="async"><figcaption>Begin with a complete close-position harmonization.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/36-2.jpg" alt="轉換 Drop 2 前的密集排列柱式和弦" width="584" height="374" loading="lazy" decoding="async"><figcaption>先從完整的密集排列和聲化開始。</figcaption></figure>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/37-1.jpg" alt="Drop 2 transformation of a block chord" width="631" height="221" loading="lazy" decoding="async"><figcaption>Move the second voice from the top down an octave.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/37-1.jpg" alt="柱式和弦的 Drop 2 轉換" width="631" height="221" loading="lazy" decoding="async"><figcaption>將由上數來第二個聲部向下移一個八度。</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/08-scale-harmonization.mp3" type="audio/mpeg">Your browser does not support the audio element.</audio><figcaption>A scale harmonized with the refined voicing approach.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/08-scale-harmonization.mp3" type="audio/mpeg">您的瀏覽器不支援音訊播放元素。</audio><figcaption>以精進後的配置方式將音階和聲化。</figcaption></figure>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/38-1.jpg" alt="Extended Drop 2 block chord exercise" width="322" height="799" loading="lazy" decoding="async"><figcaption>Practice the transformation through a longer melodic exercise.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/38-1.jpg" alt="延伸的 Drop 2 柱式和弦練習" width="322" height="799" loading="lazy" decoding="async"><figcaption>在較長的旋律練習中反覆操練這種轉換。</figcaption></figure>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/39-1.jpg" alt="Common Drop 2 voicing movement" width="301" height="217" loading="lazy" decoding="async"><figcaption>A compact voicing pattern worth learning in several keys.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/39-1.jpg" alt="常見的 Drop 2 和弦配置移動" width="301" height="217" loading="lazy" decoding="async"><figcaption>值得在多個調性中熟練的小型配置形態。</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/09-common-voicing-pattern.mp3" type="audio/mpeg">Your browser does not support the audio element.</audio><figcaption>A common Drop 2 movement played as a connected phrase.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/09-common-voicing-pattern.mp3" type="audio/mpeg">您的瀏覽器不支援音訊播放元素。</audio><figcaption>以連貫樂句彈奏常見的 Drop 2 移動。</figcaption></figure>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/40-1.jpg" alt="Block chord voicing with added tension" width="434" height="218" loading="lazy" decoding="async"><figcaption>Add tensions only when the melody and inner voices remain clear.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/40-1.jpg" alt="加入延伸音的柱式和弦配置" width="434" height="218" loading="lazy" decoding="async"><figcaption>只有在旋律與內聲部都依然清晰時，才加入延伸音。</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/10-tension-voicing.mp3" type="audio/mpeg">Your browser does not support the audio element.</audio><figcaption>A tension voicing integrated into the block-chord line.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/10-tension-voicing.mp3" type="audio/mpeg">您的瀏覽器不支援音訊播放元素。</audio><figcaption>融入柱式和弦線條的延伸音配置。</figcaption></figure>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/41-1.jpg" alt="Jazz piano block chord comping example" width="723" height="409" loading="lazy" decoding="async"><figcaption>The voicings can also be adapted into rhythmic comping figures.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/41-1.jpg" alt="爵士鋼琴柱式和弦伴奏範例" width="723" height="409" loading="lazy" decoding="async"><figcaption>這些和弦配置也能改編為具有節奏感的伴奏樂句。</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/11-block-chord-comping.mp3" type="audio/mpeg">Your browser does not support the audio element.</audio><figcaption>A comping example using the same voicing vocabulary.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/11-block-chord-comping.mp3" type="audio/mpeg">您的瀏覽器不支援音訊播放元素。</audio><figcaption>運用相同和弦配置語彙的伴奏（comping）範例。</figcaption></figure>
 
-<h2 id="song-examples">Song Examples</h2>
+<h2 id="song-examples">曲目範例</h2>
 
-<p>Listen for melody balance, smooth inner voices, and a steady rhythmic attack. These examples show how the technique changes with tempo, register, and harmonic rhythm.</p>
+<p>請仔細聆聽旋律的平衡、內聲部的平順度，以及穩定的節奏下鍵。以下範例展現了這項技巧如何隨著速度、音域與和聲節奏而調整。</p>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/12-my-one-and-only-love.mp3" type="audio/mpeg">Your browser does not support the audio element.</audio><figcaption>“My One and Only Love” block-chord example.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/12-my-one-and-only-love.mp3" type="audio/mpeg">您的瀏覽器不支援音訊播放元素。</audio><figcaption>《My One and Only Love》柱式和弦範例。</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/13-in-a-sentimental-mood.mp3" type="audio/mpeg">Your browser does not support the audio element.</audio><figcaption>“In a Sentimental Mood” block-chord example.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/13-in-a-sentimental-mood.mp3" type="audio/mpeg">您的瀏覽器不支援音訊播放元素。</audio><figcaption>《In a Sentimental Mood》柱式和弦範例。</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/14-there-will-never-be-another-you-drop-two.mp3" type="audio/mpeg">Your browser does not support the audio element.</audio><figcaption>“There Will Never Be Another You” with a more open Drop 2 texture.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/14-there-will-never-be-another-you-drop-two.mp3" type="audio/mpeg">您的瀏覽器不支援音訊播放元素。</audio><figcaption>採用較開放 Drop 2 織體的《There Will Never Be Another You》。</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/15-on-the-sunny-side-of-the-street.mp3" type="audio/mpeg">Your browser does not support the audio element.</audio><figcaption>“On the Sunny Side of the Street” block-chord example.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/15-on-the-sunny-side-of-the-street.mp3" type="audio/mpeg">您的瀏覽器不支援音訊播放元素。</audio><figcaption>《On the Sunny Side of the Street》柱式和弦範例。</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/16-on-green-dolphin-street.mp3" type="audio/mpeg">Your browser does not support the audio element.</audio><figcaption>“On Green Dolphin Street” block-chord example.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/16-on-green-dolphin-street.mp3" type="audio/mpeg">您的瀏覽器不支援音訊播放元素。</audio><figcaption>《On Green Dolphin Street》柱式和弦範例。</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/17-polkadots-and-moonbeams.mp3" type="audio/mpeg">Your browser does not support the audio element.</audio><figcaption>“Polka Dots and Moonbeams” block-chord example.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/17-polkadots-and-moonbeams.mp3" type="audio/mpeg">您的瀏覽器不支援音訊播放元素。</audio><figcaption>《Polka Dots and Moonbeams》柱式和弦範例。</figcaption></figure>
 
-<h2 id="minor-6-and-passing-diminished-chords">Minor 6 and Passing Diminished Chords</h2>
+<h2 id="minor-6-and-passing-diminished-chords">小六和弦與經過減七和弦</h2>
 
-<p>For a C minor sound, alternate <strong>Cm6</strong> and <strong>Bdim7</strong>. Their notes interlock naturally, producing a smooth eight-note harmonized line when applied to the C melodic minor bebop scale. The added chromatic note lies between scale degrees 5 and 6.</p>
+<p>要塑造 C 小調聲響，可以交替使用 <strong>Cm6</strong> 與 <strong>Bdim7</strong>。兩者的組成音自然互鎖，套用在 C 旋律小調咆勃音階上時，能產生流暢的八音和聲化線條。新增的半音位於音階的第 5 級與第 6 級之間。</p>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/18-cm6-bdim7.wav" type="audio/wav">Your browser does not support the audio element.</audio><figcaption>Cm6 and Bdim7 alternate beneath the C melodic minor bebop scale.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/18-cm6-bdim7.wav" type="audio/wav">您的瀏覽器不支援音訊播放元素。</audio><figcaption>在 C 旋律小調咆勃音階下方交替的 Cm6 與 Bdim7。</figcaption></figure>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/576050a33ae5dcdd83294feff899cbdf.png" alt="Cm6 and Bdim7 harmonization of C melodic minor bebop scale" width="648" height="330" loading="lazy" decoding="async"><figcaption>Cm6 and Bdim7 alternate to keep chord tones aligned with the beat.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/576050a33ae5dcdd83294feff899cbdf.png" alt="Cm6 與 Bdim7 對 C 旋律小調咆勃音階的和聲化" width="648" height="330" loading="lazy" decoding="async"><figcaption>Cm6 與 Bdim7 交替出現，讓和弦音對齊拍點。</figcaption></figure>
 
-<h2 id="minor-7-flat-5-from-minor-6">Minor 7 Flat 5 from Minor 6</h2>
+<h2 id="minor-7-flat-5-from-minor-6">從小六和弦推導小七降五和弦</h2>
 
-<p>Am7b5 and Cm6 contain the same four notes: A, C, E-flat, and G. This lets the same voicing system harmonize an A Locrian natural 2 bebop scale. Add the chromatic passing note between the root and the seventh to create the eight-note line.</p>
+<p>Am7b5 與 Cm6 包含完全相同的四個音：A、C、E-flat 與 G。這讓我們能用同一套和弦配置系統來和聲化 A 洛克里安自然 2 咆勃音階（A Locrian natural 2 bebop scale）。只需在根音與七音之間加入半音經過音，即可構成八音線條。</p>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/19-am7b5-cm6.wav" type="audio/wav">Your browser does not support the audio element.</audio><figcaption>Am7b5 heard through the equivalent Cm6 voicing structure.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/19-am7b5-cm6.wav" type="audio/wav">您的瀏覽器不支援音訊播放元素。</audio><figcaption>透過等效的 Cm6 配置結構聽見的 Am7b5 聲響。</figcaption></figure>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/4532a2c4c358c30b762b7de586d50160.png" alt="Am7b5 and Cm6 harmonization with Locrian natural 2 bebop scale" width="656" height="317" loading="lazy" decoding="async"><figcaption>Am7b5 and Cm6 share the same pitch content.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/4532a2c4c358c30b762b7de586d50160.png" alt="Am7b5 與 Cm6 搭配洛克里安自然 2 咆勃音階的和聲化" width="656" height="317" loading="lazy" decoding="async"><figcaption>Am7b5 與 Cm6 共用完全相同的音高內容。</figcaption></figure>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/323df87b81a721b170d9f4bafc0bbf25.png" alt="Cm6 equals Am7b5 and Bdim7 equals G-sharp diminished seven" width="884" height="482" loading="lazy" decoding="async"><figcaption>The chord equivalences explain why the two bebop-scale harmonizations are identical.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/323df87b81a721b170d9f4bafc0bbf25.png" alt="Cm6 等於 Am7b5 且 Bdim7 等於 G#dim7" width="884" height="482" loading="lazy" decoding="async"><figcaption>這些和弦等價關係解釋了為什麼兩種咆勃音階和聲化完全相同。</figcaption></figure>
 
-<h2 id="melodic-minor-modes-and-altered-dominants">Melodic Minor Modes and Altered Dominants</h2>
+<h2 id="melodic-minor-modes-and-altered-dominants">旋律小調調式與變化屬和弦</h2>
 
-<p>C melodic minor, A Locrian natural 2, B altered, and F Lydian dominant are modes of the same parent scale. That connection lets Cm6 and Bdim7 voicings supply harmonies for a B altered line.</p>
+<p>C 旋律小調、A 洛克里安自然 2、B 變化音階（B altered）與 F 利底亞屬音階（F Lydian dominant）都是同一個母音階的調式。這個連結讓 Cm6 與 Bdim7 的和弦配置能直接為 B 變化屬和弦線條提供和聲。</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/4d1c31f8b0807b3976260f4947d028d1-1.png" alt="Modes of C melodic minor with compact English labels" width="513" height="216" loading="lazy" decoding="async"><figcaption>C melodic minor and its seven modes; the compact labels identify each modal position.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/4d1c31f8b0807b3976260f4947d028d1-1.png" alt="C 旋律小調的七個調式與英文簡稱標籤" width="513" height="216" loading="lazy" decoding="async"><figcaption>C 旋律小調與其七個調式；簡稱標籤標示出每個調式位置。</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/20-b-altered-harmonization.wav" type="audio/wav">Your browser does not support the audio element.</audio><figcaption>B altered harmonized with Cm6 and Bdim7 structures from C melodic minor.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/20-b-altered-harmonization.wav" type="audio/wav">您的瀏覽器不支援音訊播放元素。</audio><figcaption>以源自 C 旋律小調的 Cm6 與 Bdim7 結構和聲化 B 變化屬和弦。</figcaption></figure>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/93989ce6cac70b34db58b53346deaf99.png" alt="B7 altered harmonized with Cm6 and Bdim7" width="613" height="333" loading="lazy" decoding="async"><figcaption>B7 altered draws from C melodic minor, so Cm6 and Bdim7 provide the block-chord material.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/93989ce6cac70b34db58b53346deaf99.png" alt="以 Cm6 與 Bdim7 和聲化的 B7 altered" width="613" height="333" loading="lazy" decoding="async"><figcaption>B7 altered 取材自 C 旋律小調，因此 Cm6 與 Bdim7 正是現成的柱式和弦素材。</figcaption></figure>
 
-<h2 id="practice-checklist">Practice Checklist</h2>
+<h2 id="practice-checklist">練習檢查清單</h2>
 
 <ul>
-  <li>Keep the melody clearly above the inner voices.</li>
-  <li>Use chord inversions when the melody is a chord tone.</li>
-  <li>Use passing diminished chords for connecting scale and chromatic notes.</li>
-  <li>Practice bebop-scale harmonization slowly in all keys.</li>
-  <li>Convert close voicings to Drop 2 when the middle register sounds crowded.</li>
-  <li>Apply the technique to two or four measures of a standard before attempting a full chorus.</li>
+  <li>讓旋律明確突出於內聲部之上。</li>
+  <li>當旋律音是和弦音時，使用該和弦的轉位。</li>
+  <li>用經過減七和弦來銜接音階音與半音經過音。</li>
+  <li>在所有調性中慢慢練習咆勃音階和聲化。</li>
+  <li>當中音域聽起來過於擁擠時，將密集排列轉成 Drop 2 配置。</li>
+  <li>先在爵士標準曲的兩到四小節上應用這項技巧，再挑戰整段反覆。</li>
 </ul>
 
-<blockquote><strong>Practice tip:</strong> Play the melody alone, then the inner voices alone, and finally the complete block-chord texture. This makes balance and voice-leading problems much easier to hear.</blockquote>
+<blockquote><strong>練習小技巧：</strong>先單獨彈旋律，再單獨彈內聲部，最後合起來彈完整的柱式和弦織體。這樣更容易聽出音量平衡與聲部進行上的問題。</blockquote>
 
-<p><a class="blog-cta" href="https://zh-hant.jazzify.jp/?utm_source=zh_hant_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazzpiano-block-chords_bottom" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="bottom" data-article-slug="jazzpiano-block-chords" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://zh-hant.jazzify.jp/?utm_source=zh_hant_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazzpiano-block-chords_bottom" aria-label="免費試用 Jazzify — 清楚知道該在樂器上練習什麼" data-blog-cta="bottom" data-article-slug="jazzpiano-block-chords" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="用 Jazzify 清楚知道該在樂器上練習什麼 — 教練方案活動：免費試用＋前 2 個月每月 13 美元" width="1280" height="720" loading="lazy" decoding="async"></a></p>

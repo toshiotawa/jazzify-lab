@@ -1,102 +1,102 @@
 ---
-title: "Voicings rootless de type A et de type B au piano jazz"
+title: "Rootless voicings Tipo A y Tipo B para piano jazz"
 slug: "type-a-type-b-rootless-voicings"
 translationKey: "type-a-type-b-rootless-voicings"
-description: "Apprenez les voicings rootless de type A et de type B au piano jazz, choisissez entre 3-5-7-9 et 7-9-3-5 et enchaînez vos ii-V-I avec fluidité."
-primaryKeyword: "voicings rootless type A et type B"
-secondaryKeywords: ["voicings forme A forme B","voicings rootless piano jazz","voicing 3-7-9-5","voicing 7-3-5-9"]
+description: "Aprende los rootless voicings Tipo A y Tipo B para piano jazz, elige entre formas 3-5-7-9 y 7-9-3-5 y conecta acordes ii-V-I con fluidez."
+primaryKeyword: "rootless voicings tipo A y tipo B"
+secondaryKeywords: ["voicings forma A forma B","rootless voicings piano jazz","voicing 3-7-9-5","voicing 7-3-5-9"]
 originalUrl: "https://es.jazzify.jp/blog/type-a-type-b-rootless-voicings/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "theory-voicings"
-categoryLabel: "Théorie & voicings"
-tags: ["voicings rootless type A et type B","voicings forme A forme B","voicings rootless piano jazz","voicing 3-7-9-5","voicing 7-3-5-9"]
+categoryLabel: "Teoría y voicings"
+tags: ["rootless voicings tipo A y tipo B","voicings forma A forma B","rootless voicings piano jazz","voicing 3-7-9-5","voicing 7-3-5-9"]
 relatedSlugs: ["jazz-piano-guide-tones","jazz-piano-shell-voicings","jazz-piano-left-hand-bass"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Les <strong>voicings rootless de type A et de type B</strong> offrent aux pianistes de jazz deux façons compactes d’organiser un même accord. Le meilleur choix est généralement la position qui reste dans un registre clair et parcourt la plus courte distance depuis l’accord précédent.</p>
+<p>Los <strong>rootless voicings Tipo A y Tipo B</strong> ofrecen a los pianistas de jazz dos maneras compactas de distribuir el mismo acorde. La mejor opción suele ser la forma que se mantiene en un registro claro y recorre la distancia más corta desde el acorde anterior.</p>
 
-<p>Ce guide passe en revue les deux formules d’intervalles, présente une astuce mnémotechnique pratique fondée sur le nom de la fondamentale issue de la leçon d’origine, et applique ces positions aux progressions d’accords ii-V-I majeures dans les douze tonalités.</p>
+<p>Esta guía repasa las dos fórmulas de intervalos, presenta un atajo práctico basado en el nombre de la fundamental tomado de la lección original y aplica las formas a progresiones ii-V-I mayores en las doce tonalidades.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=type-a-type-b-rootless-voicings_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="type-a-type-b-rootless-voicings" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#what-are-type-a-and-type-b-rootless-voicings">Que sont les voicings rootless de type A et de type B ?</a></li><li><a href="#choose-the-shape-by-register-and-voice-leading">Choisir la position selon le registre et la conduite de voix</a></li><li><a href="#a-practical-root-name-shortcut">Une astuce pratique selon le nom de la fondamentale</a></li><li><a href="#alternate-a-and-b-through-a-ii-v-i">Alterner A et B sur un ii-V-I</a></li><li><a href="#type-patterns-for-major-ii-v-i-in-all-twelve-keys">Schémas de types pour les ii-V-I majeurs dans les douze tonalités</a></li><li><a href="#applying-the-system-to-diatonic-chords">Appliquer le système aux accords diatoniques</a></li><li><a href="#use-the-shapes-in-a-jazz-standard">Utiliser ces positions dans un standard de jazz</a></li><li><a href="#a-minimal-movement-practice-routine">Une routine d’entraînement pour un déplacement minimal</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=type-a-type-b-rootless-voicings_top" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="top" data-article-slug="type-a-type-b-rootless-voicings" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Plan Coaching: prueba gratuita de 7 días, luego 13 $/mes durante 2 meses" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#what-are-type-a-and-type-b-rootless-voicings">¿Qué son los rootless voicings Tipo A y Tipo B?</a></li><li><a href="#choose-the-shape-by-register-and-voice-leading">Elige la forma según el registro y la conducción de voces</a></li><li><a href="#a-practical-root-name-shortcut">Un atajo práctico por el nombre de la fundamental</a></li><li><a href="#alternate-a-and-b-through-a-ii-v-i">Alterna A y B a lo largo de un ii-V-I</a></li><li><a href="#type-patterns-for-major-ii-v-i-in-all-twelve-keys">Patrones de tipo para ii-V-I mayor en las doce tonalidades</a></li><li><a href="#applying-the-system-to-diatonic-chords">Aplicación del sistema a los acordes diatónicos</a></li><li><a href="#use-the-shapes-in-a-jazz-standard">Usa las formas en un standard de jazz</a></li><li><a href="#a-minimal-movement-practice-routine">Una rutina de práctica de mínimo movimiento</a></li><li><a href="#summary">Resumen</a></li></ol></nav>
 
-<h2 id="what-are-type-a-and-type-b-rootless-voicings">Que sont les voicings rootless de type A et de type B ?</h2>
+<h2 id="what-are-type-a-and-type-b-rootless-voicings">¿Qué son los rootless voicings Tipo A y Tipo B?</h2>
 
-<p>Dans ce système, un voicing de type A commence par la tierce de l’accord et un voicing de type B commence par sa septième. Pour un accord de septième avec une neuvième naturelle :</p>
-
-<ul>
-  <li><strong>Type A :</strong> 3-5-7-9</li>
-  <li><strong>Type B :</strong> 7-9-3-5</li>
-</ul>
-
-<p>Pour un accord de septième de dominante avec neuvième et treizième :</p>
+<p>En este sistema, un voicing Tipo A empieza por la 3.ª del acorde y un voicing Tipo B empieza por su 7.ª. Para un acorde de séptima con novena natural:</p>
 
 <ul>
-  <li><strong>Type A :</strong> 3-13-b7-9</li>
-  <li><strong>Type B :</strong> b7-9-3-13</li>
+  <li><strong>Tipo A:</strong> 3-5-7-9</li>
+  <li><strong>Tipo B:</strong> 7-9-3-5</li>
 </ul>
 
-<p>La fondamentale est omise parce que le contrebassiste ou le contexte harmonique peut la fournir. La tierce et la septième définissent la qualité et la fonction de l’accord, tandis que la neuvième et la treizième apportent la couleur.</p>
+<p>Para un acorde de séptima de dominante con 9.ª y 13.ª:</p>
 
-<p>Vous rencontrerez peut-être aussi des voicings rootless plus espacés notés <strong>3-7-9-5</strong> ou <strong>7-3-5-9</strong>. Ils puisent dans le même ensemble de notes essentielles, mais les répartissent différemment. Comparez toujours l’ordre exact des intervalles plutôt que de supposer que chaque étiquette « Type A » ou « Type B » désigne exactement la même position.</p>
+<ul>
+  <li><strong>Tipo A:</strong> 3-13-b7-9</li>
+  <li><strong>Tipo B:</strong> b7-9-3-13</li>
+</ul>
 
-<aside><strong>Note de terminologie :</strong> les appellations A/B ne sont pas totalement standardisées. Certains ouvrages inversent les noms ou décrivent les positions par leur ordre d’intervalles exact. Apprenez les formules en même temps que les étiquettes.</aside>
+<p>La fundamental se omite porque un bajista o el contexto armónico pueden aportarla. La 3.ª y la 7.ª definen la cualidad y la función del acorde, mientras que la 9.ª y la 13.ª añaden color.</p>
 
-<h2 id="choose-the-shape-by-register-and-voice-leading">Choisir la position selon le registre et la conduite de voix</h2>
+<p>También puedes encontrar disposiciones rootless abiertas escritas como <strong>3-7-9-5</strong> o <strong>7-3-5-9</strong>. Usan el mismo conjunto esencial de notas, pero las distribuyen de otra manera. Compara el orden exacto de los intervalos en lugar de dar por hecho que toda etiqueta «Tipo A» o «Tipo B» significa la misma forma.</p>
 
-<p>Les deux renversements décrivent le même accord, mais ils ne sonnent pas aussi bien dans tous les registres. Si une position de type A descend trop bas, ses intervalles serrés peuvent devenir confus. Si une position de type B monte trop haut, elle risque d’entrer en collision avec la mélodie ou la main droite.</p>
+<aside><strong>Nota terminológica:</strong> Las etiquetas A/B no están completamente estandarizadas. Algunos libros invierten los nombres o describen las formas por su orden exacto de intervalos. Aprende las fórmulas además de las etiquetas.</aside>
 
-<p>Posez-vous trois questions :</p>
+<h2 id="choose-the-shape-by-register-and-voice-leading">Elige la forma según el registro y la conducción de voces</h2>
+
+<p>Ambas inversiones pueden describir el mismo acorde, pero no suenan igual de bien en todos los registros. Si una forma Tipo A queda demasiado grave, sus intervalos cerrados pueden sonar turbio. Si una forma Tipo B queda demasiado aguda, puede chocar con la melodía o con la mano derecha.</p>
+
+<p>Hazte tres preguntas:</p>
 
 <ol>
-  <li>La position reste-t-elle dans un registre médium clair ?</li>
-  <li>Conserve-t-elle des notes communes avec l’accord précédent ?</li>
-  <li>Les autres voix se déplacent-elles par degré conjoint ou par petit intervalle ?</li>
+  <li>¿La forma se mantiene en un registro medio claro?</li>
+  <li>¿Conserva notas comunes del acorde anterior?</li>
+  <li>¿Las demás voces se mueven por grado conjunto o por un intervalo pequeño?</li>
 </ol>
 
-<p>C’est la raison musicale pour laquelle on alterne les positions au fil d’une progression d’accords. Une nouvelle fondamentale n’oblige pas chaque note à sauter vers une toute nouvelle zone du clavier.</p>
+<p>Esta es la razón musical para alternar formas a lo largo de una progresión. Una nueva fundamental no exige que todas las notas salten a una nueva posición.</p>
 
-<h2 id="a-practical-root-name-shortcut">Une astuce pratique selon le nom de la fondamentale</h2>
+<h2 id="a-practical-root-name-shortcut">Un atajo práctico por el nombre de la fundamental</h2>
 
-<p>La leçon d’origine propose un repère mnémotechnique pour garder ces voicings main gauche dans une tessiture agréable :</p>
+<p>La lección original ofrece una regla mnemotécnica para mantener estos voicings de la mano izquierda en un rango útil:</p>
 
 <ul>
-  <li>Les fondamentales nommées <strong>C ou D</strong>, y compris avec dièse ou bémol, utilisent généralement le type A.</li>
-  <li>Les fondamentales nommées <strong>F, G ou A</strong>, y compris avec dièse ou bémol, utilisent généralement le type B.</li>
-  <li>Les fondamentales nommées <strong>B ou E</strong> peuvent utiliser l’un ou l’autre type ; choisissez celui qui produit la progression d’accords la plus fluide.</li>
+  <li>Las fundamentales <strong>C o D</strong>, incluidos sus sostenidos y bemoles, suelen usar Tipo A.</li>
+  <li>Las fundamentales <strong>F, G o A</strong>, incluidos sus sostenidos y bemoles, suelen usar Tipo B.</li>
+  <li>Las fundamentales <strong>B o E</strong> pueden usar cualquiera de los dos tipos; elige el que complete la progresión con mayor fluidez.</li>
 </ul>
 
-<p>Par exemple, Cmaj7(9), C7(9,13), Dm7(9) et Db7(9,13) utilisent le type A dans ce système fondé sur le registre. Fm7(9), F#7(9,13), G7(9,13) et Abmaj7(9) utilisent le type B.</p>
+<p>Por ejemplo, Cmaj7(9), C7(9,13), Dm7(9) y Db7(9,13) usan Tipo A en este sistema basado en el registro. Fm7(9), F#7(9,13), G7(9,13) y Abmaj7(9) usan Tipo B.</p>
 
-<aside><strong>Important :</strong> ce tableau par nom de fondamentale est une astuce pratique de doigté pour un registre donné, et non une loi universelle de l’harmonie. Si l’arrangement, la mélodie ou l’ensemble exige un autre renversement, adoptez la position qui sonne et s’enchaîne le mieux.</aside>
+<aside><strong>Importante:</strong> Esta tabla por nombre de fundamental es un atajo práctico de digitación para un registro elegido en el teclado, no una ley universal de la armonía. Si el arreglo, la melodía o el conjunto requieren otra inversión, usa la forma que suene y conecte mejor.</aside>
 
-<h2 id="alternate-a-and-b-through-a-ii-v-i">Alterner A et B sur un ii-V-I</h2>
+<h2 id="alternate-a-and-b-through-a-ii-v-i">Alterna A y B a lo largo de un ii-V-I</h2>
 
-<p>Un ii-V-I majeur alterne souvent les deux positions :</p>
+<p>Un ii-V-I mayor suele alternar las dos formas:</p>
 
-<p><strong>Type A - Type B - Type A</strong></p>
+<p><strong>Tipo A - Tipo B - Tipo A</strong></p>
 
-<p>ou</p>
+<p>o</p>
 
-<p><strong>Type B - Type A - Type B</strong></p>
+<p><strong>Tipo B - Tipo A - Tipo B</strong></p>
 
-<p>En C majeur, Dm7-G7-Cmaj7 suit le schéma A-B-A dans ce système. En Eb majeur, Fm7-Bb7-Ebmaj7 suit le schéma B-A-B.</p>
+<p>En C mayor, Dm7-G7-Cmaj7 usa A-B-A en este sistema. En Eb mayor, Fm7-Bb7-Ebmaj7 usa B-A-B.</p>
 
-<p>Une fois le premier accord placé dans un registre confortable, l’alternance vous donne un point de départ fiable pour les deux accords suivants. Écoutez toutefois toujours attentivement et vérifiez les notes réelles plutôt que de vous fier uniquement aux lettres.</p>
+<p>Una vez colocado el primer acorde en un registro cómodo, el patrón alternado te da un punto de partida fiable para los dos acordes siguientes. Escucha siempre y comprueba las notas reales en lugar de fiarte únicamente de las letras.</p>
 
 <figure>
-  <img src="https://jazzify-cdn.com/blog/type-a-type-b-rootless-voicings/images/f9054fd5e3e5c6df821059a7f95d959e.jpg" alt="Partition en clé de fa montrant Dm7-G7-Cmaj7 en voicings rootless de type A-B-A et Fm7-Bb7-Ebmaj7 en voicings rootless de type B-A-B" width="860" height="181" loading="lazy" decoding="async">
-  <figcaption>Le ii-V-I en C majeur utilise A-B-A, tandis que le ii-V-I en Eb majeur utilise B-A-B.</figcaption>
+  <img src="https://jazzify-cdn.com/blog/type-a-type-b-rootless-voicings/images/f9054fd5e3e5c6df821059a7f95d959e.jpg" alt="Notación en clave de fa que muestra Dm7-G7-Cmaj7 como rootless voicings Tipo A-B-A y Fm7-Bb7-Ebmaj7 como Tipo B-A-B" width="860" height="181" loading="lazy" decoding="async">
+  <figcaption>El ii-V-I en C mayor usa A-B-A, mientras que el ii-V-I en Eb mayor usa B-A-B.</figcaption>
 </figure>
 
-<h2 id="type-patterns-for-major-ii-v-i-in-all-twelve-keys">Schémas de types pour les ii-V-I majeurs dans les douze tonalités</h2>
+<h2 id="type-patterns-for-major-ii-v-i-in-all-twelve-keys">Patrones de tipo para ii-V-I mayor en las doce tonalidades</h2>
 
 <table>
   <thead>
-    <tr><th>Tonalité</th><th>Progression</th><th>Schéma de types</th></tr>
+    <tr><th>Tonalidad</th><th>Progresión</th><th>Patrón de tipo</th></tr>
   </thead>
   <tbody>
     <tr><td>C</td><td>Dm7-G7-Cmaj7</td><td>A-B-A</td></tr>
@@ -114,59 +114,59 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
   </tbody>
 </table>
 
-<p>Certaines tonalités enharmoniques donnent la même progression sonore avec une écriture différente. Travaillez la notation la plus fréquente dans votre répertoire, tout en comprenant comment les positions se transposent par intervalles.</p>
+<p>Algunas tonalidades enarmónicas producen la misma progresión sonora con distinta escritura. Practica la notación que aparece con más frecuencia en tu repertorio, pero entiende cómo se transponen las formas por intervalo.</p>
 
-<h2 id="applying-the-system-to-diatonic-chords">Appliquer le système aux accords diatoniques</h2>
+<h2 id="applying-the-system-to-diatonic-chords">Aplicación del sistema a los acordes diatónicos</h2>
 
-<p>En C majeur, commencez par les choix les plus évidents d’après le nom de la fondamentale :</p>
+<p>En C mayor, empieza con las opciones evidentes según el nombre de la fundamental:</p>
 
 <ul>
-  <li>Cmaj7 : A</li>
-  <li>Dm7 : A</li>
-  <li>Fmaj7 : B</li>
-  <li>G7 : B</li>
-  <li>Am7 : B</li>
+  <li>Cmaj7: A</li>
+  <li>Dm7: A</li>
+  <li>Fmaj7: B</li>
+  <li>G7: B</li>
+  <li>Am7: B</li>
 </ul>
 
-<p>Les deux accords restants, Em7 et Bm7b5, dépendent de la progression et du registre. L’exercice d’origine attribue le type A à Em7 et le type B à Bm7b5.</p>
+<p>Los restantes, Em7 y Bm7b5, dependen de la progresión y del registro. El ejercicio original asigna Em7 a A y Bm7b5 a B.</p>
 
-<p>En F majeur, l’astuce par nom de fondamentale attribue immédiatement le type B à Fmaj7, Gm7 et Am7, et le type A à C7 et Dm7. Bbmaj7 et Em7b5 sont ensuite choisis selon le contexte ; l’exercice d’origine utilise le type A pour les deux.</p>
+<p>En F mayor, el atajo por el nombre de la fundamental asigna de inmediato el Tipo B a Fmaj7, Gm7 y Am7, y el Tipo A a C7 y Dm7. Bbmaj7 y Em7b5 se seleccionan entonces por contexto; el ejercicio original usa A para ambos.</p>
 
-<p>Ces attributions sont utiles pour automatiser une grille d’enchaînements cohérente, mais en comping réel, vous pouvez changer de renversement pour suivre la mélodie, éviter un autre instrument ou créer une autre ligne de voix.</p>
+<p>Estas asignaciones son útiles para entrenar una disposición conectada, pero el comping real puede cambiar de inversión para seguir la melodía, evitar otro instrumento o crear una línea diferente.</p>
 
-<h2 id="use-the-shapes-in-a-jazz-standard">Utiliser ces positions dans un standard de jazz</h2>
+<h2 id="use-the-shapes-in-a-jazz-standard">Usa las formas en un standard de jazz</h2>
 
-<p>Après avoir repéré les accords diatoniques d’un morceau, annotez chacun avec A ou B et jouez uniquement le voicing à la main gauche. Ajoutez ensuite la mélodie ou improvisez avec la main droite.</p>
+<p>Después de marcar los acordes diatónicos de un tema, etiqueta cada uno como A o B y toca solo el voicing de la mano izquierda. Después añade la melodía o improvisa con la mano derecha.</p>
 
 <figure>
-  <img src="https://jazzify-cdn.com/blog/type-a-type-b-rootless-voicings/images/3e71ad784fcdcbf741e05c19b96c5113.jpg" alt="Extrait de grille sur quatre portées en clé de fa avec les annotations de voicings rootless de type A et B au-dessus des accords Am7, Dm7, G7, Cmaj7, Fmaj7 et Bm7b5" width="883" height="612" loading="lazy" decoding="async">
-  <figcaption>Les lettres A et B indiquent les positions diatoniques de la main gauche, tandis que les dominantes comme C7, E7 et A7 demandent une analyse fonctionnelle séparée.</figcaption>
+  <img src="https://jazzify-cdn.com/blog/type-a-type-b-rootless-voicings/images/3e71ad784fcdcbf741e05c19b96c5113.jpg" alt="Fragmento de lead sheet en cuatro sistemas en clave de fa con etiquetas de rootless voicings Tipo A y B sobre los acordes Am7, Dm7, G7, Cmaj7, Fmaj7 y Bm7b5" width="883" height="612" loading="lazy" decoding="async">
+  <figcaption>Las etiquetas A/B marcan las formas diatónicas de la mano izquierda, mientras que dominantes como C7, E7 y A7 requieren un análisis funcional aparte.</figcaption>
 </figure>
 
-<p>Si un accord est une dominante secondaire ou appartient à une tonalité passagère, identifiez d’abord sa fonction avant de choisir ses tensions. Les mêmes structures d’intervalles A/B fonctionnent toujours, mais les notes disponibles peuvent changer.</p>
+<p>Si un acorde es una dominante secundaria o pertenece a una tonalidad temporal, identifica su función antes de elegir tensiones. Las mismas disposiciones de intervalos A/B siguen sirviendo, pero las notas disponibles pueden variar.</p>
 
-<h2 id="a-minimal-movement-practice-routine">Une routine d’entraînement pour un déplacement minimal</h2>
+<h2 id="a-minimal-movement-practice-routine">Una rutina de práctica de mínimo movimiento</h2>
 
 <ol>
-  <li>Jouez l’accord de ii dans le registre recommandé.</li>
-  <li>Maintenez toutes les notes communes avec V7.</li>
-  <li>Déplacez les voix restantes vers les notes de l’accord ou les tensions les plus proches.</li>
-  <li>Répétez l’opération de V7 vers Imaj7.</li>
-  <li>Transposez la progression autour du cycle des quartes.</li>
-  <li>Enregistrez-vous et repérez les sauts, les clusters graves confus ou les collisions avec la mélodie.</li>
+  <li>Toca el acorde ii en el registro recomendado.</li>
+  <li>Mantén las notas compartidas con el V7.</li>
+  <li>Mueve las voces restantes hacia las notas del acorde o tensiones más cercanas.</li>
+  <li>Repite el proceso del V7 al Imaj7.</li>
+  <li>Transpón la progresión por el círculo de cuartas.</li>
+  <li>Grábate y escucha si hay saltos, clústeres graves turbios o choques con la melodía.</li>
 </ol>
 
-<p>Jazzify peut vous aider à répéter les enchaînements ii-V-I avec rythme et improvisation, afin de transformer les formules A/B en un véritable automatisme à la main gauche.</p>
+<p>Jazzify puede ayudarte a repetir movimientos ii-V-I con ritmo e improvisación, convirtiendo las fórmulas A/B en un vocabulario automático para la mano izquierda.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="summary">Resumen</h2>
 
 <ul>
-  <li>Le type A commence par la tierce ; le type B commence par la septième.</li>
-  <li>Choisissez le renversement qui reste dans un registre clair et réduit au minimum le déplacement des voix.</li>
-  <li>Une astuce pratique attribue le type A aux fondamentales C/D et le type B aux fondamentales F/G/A.</li>
-  <li>Les fondamentales B/E se choisissent selon le contexte dans ce système fondé sur le registre.</li>
-  <li>Les progressions d’accords ii-V-I majeures alternent souvent A-B-A ou B-A-B.</li>
-  <li>Les formules d’intervalles comptent davantage que les étiquettes A/B non standardisées.</li>
+  <li>El Tipo A empieza por la 3.ª; el Tipo B empieza por la 7.ª.</li>
+  <li>Elige la inversión que permanezca en un registro claro y minimice el movimiento de voces.</li>
+  <li>Un atajo práctico usa Tipo A para las fundamentales C/D y Tipo B para las fundamentales F/G/A.</li>
+  <li>Las fundamentales B/E se eligen por contexto en este sistema basado en el registro.</li>
+  <li>Las progresiones ii-V-I mayores suelen alternar A-B-A o B-A-B.</li>
+  <li>Las fórmulas de intervalos importan más que las etiquetas A/B no estandarizadas.</li>
 </ul>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=type-a-type-b-rootless-voicings_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="type-a-type-b-rootless-voicings" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=type-a-type-b-rootless-voicings_bottom" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="bottom" data-article-slug="type-a-type-b-rootless-voicings" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Campaña del plan Coaching: prueba gratuita + primeros 2 meses por 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

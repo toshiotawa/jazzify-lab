@@ -1,152 +1,152 @@
 ---
-title: "So What au piano jazz : comping modal en D Dorien"
+title: "So What al pianoforte jazz: comping modale in D Dorico"
 slug: "jazz-piano-so-what-modal"
 translationKey: "jazz-piano-so-what-modal"
-description: "So What au piano jazz : comping modal en D Dorien et Eb Dorien, voicings quartaux, harmonie de Kind of Blue de Miles Davis et plan de travail sans notation mélodique."
-primaryKeyword: "accords so what piano jazz"
-secondaryKeywords: ["So What jazz modal piano","comping D Dorien","harmonie piano Kind of Blue"]
+description: "So What al pianoforte jazz: comping modale in D Dorico ed Eb Dorico, voicing quartali, armonia di Kind of Blue di Miles Davis e piano di studio senza notazione melodica."
+primaryKeyword: "accordi so what pianoforte jazz"
+secondaryKeywords: ["So What jazz modale pianoforte","comping D Dorico","armonia pianoforte Kind of Blue"]
 originalUrl: "https://it.jazzify.jp/blog/jazz-piano-so-what-modal/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "practice-guides"
-categoryLabel: "Guides de pratique"
-tags: ["accords so what piano jazz","So What jazz modal piano","comping D Dorien","harmonie piano Kind of Blue"]
+categoryLabel: "Guide di pratica"
+tags: ["accordi so what pianoforte jazz","So What jazz modale pianoforte","comping D Dorico","armonia pianoforte Kind of Blue"]
 relatedSlugs: ["best-apps-for-jazz-practice","first-jazz-jam-session","how-to-learn-jazz-piano-by-yourself"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p><strong>So What</strong>, tiré de l’album <em>Kind of Blue</em> de Miles Davis, a fait découvrir le jazz modal à des générations de musiciens. Au piano, le morceau se résume à deux modes — <strong>D Dorien</strong> et <strong>Eb Dorien</strong> — posés sur une ligne de basse qui dessine toute la forme. Le comping y privilégie la couleur et le groove plutôt que les enchaînements fonctionnels ii–V–I.</p>
+<p><strong>So What</strong>, tratto dall’album <em>Kind of Blue</em> di Miles Davis, ha fatto scoprire il jazz modale a generazioni di musicisti. Al pianoforte, il brano si riduce a due modi — <strong>D Dorico</strong> ed <strong>Eb Dorico</strong> — appoggiati su una linea di basso che disegna l’intera forma. Il comping privilegia il colore e il groove rispetto alle concatenazioni funzionali ii–V–I.</p>
 
-<p>Ce guide explique la structure harmonique, les voicings quartaux et modaux, les textures de comping et les gammes d’improvisation. La notation mélodique est volontairement omise : écoutez l’enregistrement pour mémoriser le célèbre motif de basse et le thème.</p>
+<p>Questa guida spiega la struttura armonica, i voicing quartali e modali, le texture di comping e le scale di improvvisazione. La notazione melodica è volutamente omessa: ascolta la registrazione per memorizzare il celebre motivo di basso e il tema.</p>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-so-what-modal_top" aria-label="Essayez Jazzify gratuitement — sachez exactement quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-piano-so-what-modal" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#modal-vs-functional-harmony">Harmonie modale vs harmonie fonctionnelle</a></li><li><a href="#32-bar-form-overview">Vue d’ensemble de la forme en 32 mesures</a></li><li><a href="#the-bass-line-context">Le contexte de la ligne de basse</a></li><li><a href="#quartal-voicings-on-dm7">Voicings quartaux sur Dm7</a></li><li><a href="#quartal-voicings-on-ebm7">Voicings quartaux sur Ebm7</a></li><li><a href="#so-what-chord-pedal-and-color">Accord « So What » : pédale et couleur</a></li><li><a href="#comping-rhythms-for-modal-jazz">Rythmes de comping pour le jazz modal</a></li><li><a href="#modal-solo-vocabulary">Vocabulaire de solo modal</a></li><li><a href="#relationship-to-other-modes">Liens avec les autres modes</a></li><li><a href="#ensemble-role">Rôle au sein du groupe</a></li><li><a href="#practice-routine">Routine de travail</a></li><li><a href="#from-so-what-to-other-modal-tunes">De So What aux autres morceaux modaux</a></li><li><a href="#time-feel-without-functional-cadences">Le sens du temps sans cadences fonctionnelles</a></li><li><a href="#recording-yourself-against-reference-tracks">S’enregistrer face aux pistes de référence</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<nav class="article-toc" aria-label="Indice"><strong>Indice</strong><ol><li><a href="#modal-vs-functional-harmony">Armonia modale vs armonia funzionale</a></li><li><a href="#32-bar-form-overview">Panoramica della forma in 32 misure</a></li><li><a href="#the-bass-line-context">Il contesto della linea di basso</a></li><li><a href="#quartal-voicings-on-dm7">Voicing quartali su Dm7</a></li><li><a href="#quartal-voicings-on-ebm7">Voicing quartali su Ebm7</a></li><li><a href="#so-what-chord-pedal-and-color">Accordo «So What»: pedale e colore</a></li><li><a href="#comping-rhythms-for-modal-jazz">Ritmi di comping per il jazz modale</a></li><li><a href="#modal-solo-vocabulary">Vocabolario di solo modale</a></li><li><a href="#relationship-to-other-modes">Legami con gli altri modi</a></li><li><a href="#ensemble-role">Ruolo all’interno del gruppo</a></li><li><a href="#practice-routine">Routine di studio</a></li><li><a href="#from-so-what-to-other-modal-tunes">Da So What agli altri brani modali</a></li><li><a href="#time-feel-without-functional-cadences">Il senso del tempo senza cadenze funzionali</a></li><li><a href="#recording-yourself-against-reference-tracks">Registrarsi sulle tracce di riferimento</a></li><li><a href="#summary">In sintesi</a></li></ol></nav>
 
-<h2 id="modal-vs-functional-harmony">Harmonie modale vs harmonie fonctionnelle</h2>
+<h2 id="modal-vs-functional-harmony">Armonia modale vs armonia funzionale</h2>
 
-<p>Dans le jazz fonctionnel, les accords attirent vers la tonique par l’intermédiaire des dominantes. Dans <em>So What</em>, chaque section reste suspendue sur une seule sonorité — généralement <strong>Dm7</strong> ou <strong>Ebm7</strong> — et les improvisateurs puisent dans un mode au lieu de résoudre des progressions d’accords.</p>
+<p>Nel jazz funzionale, gli accordi spingono verso la tonica attraverso le dominanti. In <em>So What</em>, ogni sezione resta sospesa su una sola sonorità — in genere <strong>Dm7</strong> o <strong>Ebm7</strong> — e gli improvvisatori attingono a un modo invece di risolvere progressioni di accordi.</p>
 
-<p>D Dorien correspond à D mineur naturel avec une sixte haussée : <strong>D–E–F–G–A–B–C</strong>. Eb Dorien : <strong>Eb–F–Gb–Ab–Bb–C–Db</strong>.</p>
+<p>D Dorico corrisponde a D minore naturale con la sesta alzata: <strong>D–E–F–G–A–B–C</strong>. Eb Dorico: <strong>Eb–F–Gb–Ab–Bb–C–Db</strong>.</p>
 
-<h2 id="32-bar-form-overview">Vue d’ensemble de la forme en 32 mesures</h2>
+<h2 id="32-bar-form-overview">Panoramica della forma in 32 misure</h2>
 
-<p>Structure standard de l’arrangement :</p>
-
-<ul>
-  <li><strong>Mesures 1–8 :</strong> Dm7 (D Dorien)</li>
-  <li><strong>Mesures 9–16 :</strong> Ebm7 (Eb Dorien) — un demi-ton au-dessus</li>
-  <li><strong>Mesures 17–24 :</strong> Dm7</li>
-  <li><strong>Mesures 25–32 :</strong> Dm7 avec figures de turnaround selon certaines grilles</li>
-</ul>
-
-<p>Certains lead sheets notent les sections Dm9 et Ebm9. Sur le plan fonctionnel, considérez chacune comme un centre modal : la contrebasse souligne D et Eb tandis que l’harmonie reste statique.</p>
-
-<h2 id="the-bass-line-context">Le contexte de la ligne de basse</h2>
-
-<p>Le motif de contrebasse de Paul Chambers alterne fondamentales et quintes dans une cellule rythmique répétée (nous ne reproduisons pas ici la mélodie protégée). Au piano, vous n’avez pas à doubler la basse, mais vous devez éviter de la heurter.</p>
-
-<p>Faites votre comping dans le registre médium et aigu (à partir de C4) pendant que la contrebasse occupe la zone D2–A2. Évitez les fondamentales lourdes à la main gauche lorsqu’un contrebassiste est présent.</p>
-
-<h2 id="quartal-voicings-on-dm7">Voicings quartaux sur Dm7</h2>
-
-<p>Les quartes empilées définissent le son de <em>Kind of Blue</em>. Exemples sur D :</p>
+<p>Struttura standard dell’arrangiamento:</p>
 
 <ul>
-  <li><strong>Voicing 1 :</strong> D3, G3, C4, F4, Bb4 (empilement de quartes justes depuis D — le Bb apporte une couleur passagère hors D Dorien)</li>
-  <li><strong>Voicing 2 :</strong> E3, A3, D4, G4, C5</li>
-  <li><strong>Voicing 3 :</strong> F3, Bb3, Eb4, Ab4, Db5 — employez Ab (b5) et Db (7M) avec parcimonie : ce sont des notes de couleur extérieures à D Dorien</li>
+  <li><strong>Misure 1–8:</strong> Dm7 (D Dorico)</li>
+  <li><strong>Misure 9–16:</strong> Ebm7 (Eb Dorico) — un semitono sopra</li>
+  <li><strong>Misure 17–24:</strong> Dm7</li>
+  <li><strong>Misure 25–32:</strong> Dm7 con figure di turnaround secondo alcune griglie</li>
 </ul>
 
-<p>Déplacez les voicings horizontalement plutôt que de résoudre verticalement : le comping modal glisse d’une position à l’autre au sein du même mode. Approfondissez dans <a href="https://it.jazzify.jp/blog/jazz-piano-quartal-voicings/">les voicings quartaux au piano jazz</a>.</p>
+<p>Alcuni lead sheet scrivono le sezioni come Dm9 ed Ebm9. Sul piano funzionale, considera ciascuna come un centro modale: il contrabbasso sottolinea D ed Eb mentre l’armonia resta statica.</p>
 
-<h2 id="quartal-voicings-on-ebm7">Voicings quartaux sur Ebm7</h2>
+<h2 id="the-bass-line-context">Il contesto della linea di basso</h2>
 
-<p>Transposez vos empilements quartaux un demi-ton plus haut :</p>
+<p>Il motivo di contrabbasso di Paul Chambers alterna fondamentali e quinte in una cellula ritmica ripetuta (qui non riproduciamo la melodia protetta da copyright). Al pianoforte non devi raddoppiare il basso, ma devi evitare di scontrarti con esso.</p>
+
+<p>Esegui il comping nel registro medio e acuto (da C4 in su) mentre il contrabbasso occupa la zona D2–A2. Evita fondamentali pesanti alla mano sinistra quando c’è un contrabbassista.</p>
+
+<h2 id="quartal-voicings-on-dm7">Voicing quartali su Dm7</h2>
+
+<p>Le quarte sovrapposte definiscono il suono di <em>Kind of Blue</em>. Esempi su D:</p>
+
+<ul>
+  <li><strong>Voicing 1:</strong> D3, G3, C4, F4, Bb4 (sovrapposizione di quarte giuste da D — il Bb porta un colore di passaggio fuori da D Dorico)</li>
+  <li><strong>Voicing 2:</strong> E3, A3, D4, G4, C5</li>
+  <li><strong>Voicing 3:</strong> F3, Bb3, Eb4, Ab4, Db5 — usa Ab (b5) e Db (7M) con parsimonia: sono note di colore esterne a D Dorico</li>
+</ul>
+
+<p>Sposta i voicing in orizzontale anziché risolvere in verticale: il comping modale scivola da una posizione all’altra all’interno dello stesso modo. Approfondisci nei <a href="https://it.jazzify.jp/blog/jazz-piano-quartal-voicings/">voicing quartali al pianoforte jazz</a>.</p>
+
+<h2 id="quartal-voicings-on-ebm7">Voicing quartali su Ebm7</h2>
+
+<p>Trasponi le tue sovrapposizioni quartali un semitono più in alto:</p>
 
 <ul>
   <li><strong>Eb3, Ab3, Db4, Gb4, Bb4</strong></li>
   <li><strong>F3, Bb3, Eb4, Ab4, Db5</strong></li>
 </ul>
 
-<p>Exercez-vous à basculer entre les sections en D et en Eb sans interruption : il suffit de monter chaque voicing d’un demi-ton à la mesure 9.</p>
+<p>Esercitati a passare tra le sezioni in D e in Eb senza interruzioni: basta alzare ogni voicing di un semitono alla misura 9.</p>
 
-<h2 id="so-what-chord-pedal-and-color">Accord « So What » : pédale et couleur</h2>
+<h2 id="so-what-chord-pedal-and-color">Accordo «So What»: pedale e colore</h2>
 
-<p>Les pianistes emploient souvent le voicing « So What » — un accord mineur 11 largement espacé :</p>
+<p>I pianisti usano spesso il voicing «So What» — un accordo minore 11 ampiamente distanziato:</p>
 
-<p><strong>Dm11 :</strong> D2 (optionnel), F3, C4, E4, G4 (11e), A4 (5te)</p>
+<p><strong>Dm11:</strong> D2 (opzionale), F3, C4, E4, G4 (11ª), A4 (5ª)</p>
 
-<p>Maintenez cette empreinte et variez le rythme de la note supérieure au lieu de changer d’harmonie à chaque mesure. Sur l’enregistrement, Bill Evans privilégie des mouvements rares pour laisser respirer le mode.</p>
+<p>Mantieni questa forma e varia il ritmo della nota superiore invece di cambiare armonia a ogni misura. Nella registrazione, Bill Evans sceglie movimenti rari per lasciare respirare il modo.</p>
 
-<h2 id="comping-rhythms-for-modal-jazz">Rythmes de comping pour le jazz modal</h2>
-
-<ul>
-  <li><strong>Notes longues :</strong> accords tenus sur une ou deux mesures — une sobriété inspirée de Bill Evans idéale pour <em>So What</em> (McCoy Tyner intensifiera ce procédé plus tard).</li>
-  <li><strong>Attaques sur les contretemps :</strong> frappes courtes sur les temps 2 et 4 en swing 4/4.</li>
-  <li><strong>Cellule modale répétée :</strong> déplacez la même forme quartale par degrés conjoints dans le mode toutes les deux mesures.</li>
-</ul>
-
-<p>Évitez les cadences fonctionnelles : glisser A7 ou G7 dans les sections en D Dorien contredit la logique du morceau, sauf réharmonisation moderne délibérée.</p>
-
-<h2 id="modal-solo-vocabulary">Vocabulaire de solo modal</h2>
-
-<p>Sur D Dorien, privilégiez :</p>
+<h2 id="comping-rhythms-for-modal-jazz">Ritmi di comping per il jazz modale</h2>
 
 <ul>
-  <li>Notes de l’accord : D, F, A, C (1, b3, 5, b7)</li>
-  <li>Notes de couleur : E (9), G (11), B (6 — la note caractéristique du Dorien)</li>
-  <li>Évitez la sensible C# : elle évoquerait une cadence fonctionnelle V–i vers D mineur</li>
+  <li><strong>Note lunghe:</strong> accordi tenuti per una o due misure — una sobrietà ispirata a Bill Evans ideale per <em>So What</em> (McCoy Tyner intensificherà poi questo procedimento).</li>
+  <li><strong>Attacchi in levare:</strong> colpi brevi sui battiti 2 e 4 in swing 4/4.</li>
+  <li><strong>Cellula modale ripetuta:</strong> sposta la stessa forma quartale per gradi congiunti nel modo ogni due misure.</li>
 </ul>
 
-<p>Sur Eb Dorien, même logique : Eb, Gb, Bb, Db avec F (9), Ab (11) et C (6).</p>
+<p>Evita le cadenze funzionali: inserire A7 o G7 nelle sezioni in D Dorico contraddice la logica del brano, salvo una riarmonizzazione moderna intenzionale.</p>
 
-<p>Raccourci pentatonique : la pentatonique de D mineur (D–F–G–A–C) fonctionne sur les sections en D ; celle d’Eb mineur sur les sections en Eb. Voir <a href="https://it.jazzify.jp/blog/jazz-piano-pentatonic-scales/">les gammes pentatoniques pour l’improvisation jazz</a>.</p>
+<h2 id="modal-solo-vocabulary">Vocabolario di solo modale</h2>
 
-<h2 id="relationship-to-other-modes">Liens avec les autres modes</h2>
+<p>Su D Dorico, privilegia:</p>
 
-<p>D Dorien partage les mêmes notes que C majeur et F majeur, mais penser « C majeur » en improvisant affaiblit le centre modal de D. Orientez toujours vos phrases vers D.</p>
+<ul>
+  <li>Note dell’accordo: D, F, A, C (1, b3, 5, b7)</li>
+  <li>Note di colore: E (9), G (11), B (6 — la nota caratteristica del Dorico)</li>
+  <li>Evita la sensibile C#: evocherebbe una cadenza funzionale V–i verso D minore</li>
+</ul>
 
-<p>Pour élargir l’étude des modes, consultez <a href="https://it.jazzify.jp/blog/jazz-modes-for-piano/">les modes jazz au piano</a>.</p>
+<p>Su Eb Dorico, stessa logica: Eb, Gb, Bb, Db con F (9), Ab (11) e C (6).</p>
 
-<h2 id="ensemble-role">Rôle au sein du groupe</h2>
+<p>Scorciatoia pentatonica: la pentatonica di D minore (D–F–G–A–C) funziona sulle sezioni in D; quella di Eb minore sulle sezioni in Eb. Vedi le <a href="https://it.jazzify.jp/blog/jazz-piano-pentatonic-scales/">scale pentatoniche per l’improvvisazione jazz</a>.</p>
 
-<p>Quand les soufflants exposent le thème, le piano se fait discret : accords tenus et quelques commentaires rythmiques. En trio sans soufflants, vous pouvez rappeler la forme par de légères fondamentales D et Eb à la main gauche dans le grave, tout en gardant une texture aérée.</p>
+<h2 id="relationship-to-other-modes">Legami con gli altri modi</h2>
 
-<p>Le batteur joue un swing classique ou des croches légèrement plus droites selon l’arrangement : calez-vous sur le charleston avant d’ajouter des voicings complexes.</p>
+<p>D Dorico condivide le stesse note di C maggiore e F maggiore, ma pensare «C maggiore» mentre improvvisi indebolisce il centro modale di D. Orienta sempre le tue frasi verso D.</p>
 
-<h2 id="practice-routine">Routine de travail</h2>
+<p>Per ampliare lo studio dei modi, consulta i <a href="https://it.jazzify.jp/blog/jazz-modes-for-piano/">modi jazz al pianoforte</a>.</p>
+
+<h2 id="ensemble-role">Ruolo all’interno del gruppo</h2>
+
+<p>Quando i fiati espongono il tema, il pianoforte resta discreto: accordi tenuti e qualche commento ritmico. In trio senza fiati puoi richiamare la forma con leggere fondamentali D ed Eb alla mano sinistra nel registro grave, mantenendo però una texture ariosa.</p>
+
+<p>Il batterista suona uno swing classico o crome leggermente più dritte a seconda dell’arrangiamento: agganciati all’hi-hat prima di aggiungere voicing complessi.</p>
+
+<h2 id="practice-routine">Routine di studio</h2>
 
 <ol>
-  <li>Jouez la gamme de D Dorien sur deux octaves mains ensemble, puis Eb Dorien.</li>
-  <li>Faites du comping en voicings quartaux sur Dm7 pendant huit mesures à 120 BPM — un voicing toutes les deux mesures.</li>
-  <li>Passez à Ebm7 à la mesure 9 sans vous arrêter.</li>
-  <li>Improvisez un chorus en utilisant uniquement les notes d’accord et la sixte (B en D, C en Eb).</li>
-  <li>Lancez l’enregistrement de Bill Evans : accompagnez à volume modéré en imitant sa retenue.</li>
+  <li>Suona la scala di D Dorico su due ottave a mani unite, poi Eb Dorico.</li>
+  <li>Fai comping con voicing quartali su Dm7 per otto misure a 120 BPM — un voicing ogni due misure.</li>
+  <li>Passa a Ebm7 alla misura 9 senza fermarti.</li>
+  <li>Improvvisa un chorus usando solo le note dell’accordo e la sesta (B in D, C in Eb).</li>
+  <li>Avvia la registrazione di Bill Evans: accompagna a volume moderato imitando la sua misura.</li>
 </ol>
 
-<h2 id="from-so-what-to-other-modal-tunes">De So What aux autres morceaux modaux</h2>
+<h2 id="from-so-what-to-other-modal-tunes">Da So What agli altri brani modali</h2>
 
-<p>Les réflexes acquis sur <em>So What</em> se transfèrent directement à <em>Impressions</em> (structure D Dorien / Eb Dorien / D Dorien) et aux voicings sus de style <em>Maiden Voyage</em>. L’habitude de glisser des empilements quartaux horizontalement compte bien plus que la mémorisation des symboles d’accords propres à un morceau. Une fois vos positions en D et Eb Dorien automatiques, abordez un nouveau standard modal par mois selon le même modèle : huit mesures par mode avant la transition.</p>
+<p>I riflessi acquisiti su <em>So What</em> si trasferiscono direttamente su <em>Impressions</em> (struttura D Dorico / Eb Dorico / D Dorico) e sui voicing sus in stile <em>Maiden Voyage</em>. L’abitudine di far scorrere sovrapposizioni quartali in orizzontale conta molto più che memorizzare le sigle di un singolo brano. Una volta che le posizioni in D ed Eb Dorico sono automatiche, affronta un nuovo standard modale al mese con lo stesso schema: otto misure per modo prima della transizione.</p>
 
-<p>Évitez d’importer des phrases de ii–V–I dans des sections modales statiques : les dominantes fonctionnelles contredisent la stabilité harmonique qui définit ce répertoire.</p>
+<p>Evita di importare frasi di ii–V–I dentro sezioni modali statiche: le dominanti funzionali contraddicono la stabilità armonica che definisce questo repertorio.</p>
 
-<h2 id="time-feel-without-functional-cadences">Le sens du temps sans cadences fonctionnelles</h2>
+<h2 id="time-feel-without-functional-cadences">Il senso del tempo senza cadenze funzionali</h2>
 
-<p>Le comping modal exige tout autant de clarté rythmique. Travaillez d’abord avec le métronome sur les quatre temps, puis retirez les clics sur 1 et 3 tout en maintenant une pulsation interne régulière à la noire. Sur <em>Kind of Blue</em>, le swing reste subtil mais bien présent à la cymbale ride malgré l’harmonie fixe : reflétez-le par des ponctuations légères plutôt que par de longs accords sans direction.</p>
+<p>Il comping modale richiede altrettanta chiarezza ritmica. Studia prima con il metronomo su tutti e quattro i battiti, poi togli i clic su 1 e 3 mantenendo una pulsazione interna regolare a semiminime. In <em>Kind of Blue</em> lo swing resta sottile ma ben presente sul piatto ride nonostante l’armonia fissa: riflettilo con punteggiature leggere invece che con lunghi accordi privi di direzione.</p>
 
-<h2 id="recording-yourself-against-reference-tracks">S’enregistrer face aux pistes de référence</h2>
+<h2 id="recording-yourself-against-reference-tracks">Registrarsi sulle tracce di riferimento</h2>
 
-<p>Enregistrez un chorus de comping sur <em>Kind of Blue</em>, puis réécoutez à faible volume en comparant votre densité à celle de Bill Evans. La plupart des élèves accompagnent trop. Visez moins de huit changements de voicing par section de huit mesures au début pour apprivoiser le silence avant d’augmenter progressivement l’activité.</p>
+<p>Registra un chorus di comping su <em>Kind of Blue</em>, poi riascolta a basso volume confrontando la tua densità con quella di Bill Evans. La maggior parte degli studenti accompagna troppo. All’inizio punta a meno di otto cambi di voicing per ogni sezione di otto misure per prendere confidenza con il silenzio prima di aumentare gradualmente l’attività.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="summary">In sintesi</h2>
 
 <ul>
-  <li><em>So What</em> repose sur 32 mesures alternant les centres modaux D Dorien et Eb Dorien.</li>
-  <li>L’harmonie reste sur Dm7 et Ebm7, sans chaînes denses de ii–V dans la forme classique.</li>
-  <li>Les voicings quartaux et l’accord mineur 11 « So What » façonnent la couleur pianistique.</li>
-  <li>Accompagnez par glissements horizontaux et notes tenues plutôt que par cadences fonctionnelles.</li>
-  <li>Improvisez en Dorien en mettant en valeur la sixte haussée comme note caractéristique.</li>
+  <li><em>So What</em> si basa su 32 misure che alternano i centri modali D Dorico ed Eb Dorico.</li>
+  <li>L’armonia resta su Dm7 ed Ebm7, senza fitte catene di ii–V nella forma classica.</li>
+  <li>I voicing quartali e l’accordo minore 11 «So What» modellano il colore pianistico.</li>
+  <li>Accompagna con scorrimenti orizzontali e note tenute piuttosto che con cadenze funzionali.</li>
+  <li>Improvvisa in Dorico valorizzando la sesta alzata come nota caratteristica.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-so-what-modal_bottom" aria-label="Essayez Jazzify gratuitement — sachez exactement quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-so-what-modal" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — offre Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

@@ -1,184 +1,184 @@
 ---
-title: "Chord melody au piano jazz : réunir harmonie et mélodie"
+title: "Chord melody en piano de jazz: combina armonía y melodía"
 slug: "jazz-piano-chord-melody"
 translationKey: "jazz-piano-chord-melody"
-description: "Chord melody au piano jazz : harmoniser des lignes mélodiques, voicings ouverts, intégration basse-mélodie et étapes d’arrangement pour le piano solo."
+description: "Chord melody en piano de jazz: armoniza líneas de una sola nota, spread voicings, integración de bajo y melodía, y pasos de arreglo para piano de jazz solo."
 primaryKeyword: "chord melody piano jazz"
-secondaryKeywords: ["arrangement piano jazz solo","harmoniser une mélodie piano","voicings chord melody jazz"]
+secondaryKeywords: ["chord melody en piano de jazz","arreglo de piano de jazz solo","armonizar melodía en piano"]
 originalUrl: "https://es.jazzify.jp/blog/jazz-piano-chord-melody/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "theory-voicings"
-categoryLabel: "Théorie & voicings"
-tags: ["chord melody piano jazz","arrangement piano jazz solo","harmoniser une mélodie piano","voicings chord melody jazz"]
+categoryLabel: "Teoría y voicings"
+tags: ["chord melody piano jazz","chord melody en piano de jazz","arreglo de piano de jazz solo","armonizar melodía en piano"]
 relatedSlugs: ["jazz-piano-walking-bass-lines","altered-scale","how-to-build-jazz-piano-voicings"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Le <strong>chord melody</strong> au piano jazz consiste à faire entendre à la fois le thème et son harmonie en un seul jeu — l’idéal du piano solo, avec des voicings ouverts, une basse indépendante et des choix de réharmonisation. Bien exécuté, il évoque un trio complet ; mal dosé, il noie la mélodie sous des accords trop denses.</p>
+<p>El <strong>chord melody</strong> en el piano de jazz significa que un solo intérprete presenta tanto el tema como su armonía: el objetivo de la guitarra de jazz solo adaptado a ochenta y ocho teclas con spread voicings, bajo independiente y decisiones de rearmonización. Bien hecho, suena como un trío completo; mal hecho, enturbia la melodía bajo disposiciones demasiado densas.</p>
 
-<p>Ce guide explique les principes du chord melody, les stratégies de voicing et un processus d’arrangement étape par étape, sans reproduire de mélodie protégée.</p>
+<p>Esta guía explica los principios del chord melody, las estrategias de voicing y un proceso de arreglo paso a paso sin reproducir notación de melodías con derechos de autor.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-chord-melody_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-piano-chord-melody" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#what-chord-melody-requires">Ce qu’exige le chord melody</a></li><li><a href="#start-with-the-melody-alone">Commencer par la mélodie seule</a></li><li><a href="#basic-harmonization-rule">Règle de base de l’harmonisation</a></li><li><a href="#spread-voicings-for-solo-piano">Voicings ouverts (spread) pour piano solo</a></li><li><a href="#block-chord-style-four-way-close">Style block chords (four-way close)</a></li><li><a href="#shell-melody-approach-for-beginners">Approche shell voicing + mélodie pour débutants</a></li><li><a href="#reharmonization-in-chord-melody">Réharmonisation en chord melody</a></li><li><a href="#bass-line-integration">Intégration de la ligne de basse</a></li><li><a href="#rhythm-and-space">Rythme et espace</a></li><li><a href="#step-by-step-arrangement-workflow">Méthode d’arrangement étape par étape</a></li><li><a href="#voicing-types-to-combine">Types de voicings à combiner</a></li><li><a href="#practice-without-a-full-arrangement">S’entraîner sans arrangement complet</a></li><li><a href="#performance-preparation-checklist">Check-list avant de jouer en public</a></li><li><a href="#drop-2-and-drop-3-voicing-concepts">Les concepts de voicings drop-2 et drop-3</a></li><li><a href="#copyright-and-lead-sheet-sources">Droits d’auteur et sources de lead sheets</a></li><li><a href="#summary">Résumé</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-chord-melody_top" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="top" data-article-slug="jazz-piano-chord-melody" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Plan Coaching: prueba gratuita de 7 días, luego 13 $/mes durante 2 meses" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#what-chord-melody-requires">Qué requiere el chord melody</a></li><li><a href="#start-with-the-melody-alone">Empieza solo con la melodía</a></li><li><a href="#basic-harmonization-rule">Regla básica de armonización</a></li><li><a href="#spread-voicings-for-solo-piano">Spread voicings para piano solo</a></li><li><a href="#block-chord-style-four-way-close">Estilo de block chords (cuatro voces cerradas)</a></li><li><a href="#shell-melody-approach-for-beginners">Enfoque shell + melodía para principiantes</a></li><li><a href="#reharmonization-in-chord-melody">Rearmonización en el chord melody</a></li><li><a href="#bass-line-integration">Integración de la línea de bajo</a></li><li><a href="#rhythm-and-space">Ritmo y espacio</a></li><li><a href="#step-by-step-arrangement-workflow">Flujo de trabajo de arreglo paso a paso</a></li><li><a href="#voicing-types-to-combine">Tipos de voicings para combinar</a></li><li><a href="#practice-without-a-full-arrangement">Práctica sin un arreglo completo</a></li><li><a href="#performance-preparation-checklist">Lista de verificación para la presentación</a></li><li><a href="#drop-2-and-drop-3-voicing-concepts">Conceptos de voicings Drop-2 y Drop-3</a></li><li><a href="#copyright-and-lead-sheet-sources">Derechos de autor y fuentes de lead sheets</a></li><li><a href="#summary">Resumen</a></li></ol></nav>
 
-<h2 id="what-chord-melody-requires">Ce qu’exige le chord melody</h2>
+<h2 id="what-chord-melody-requires">Qué requiere el chord melody</h2>
 
-<p>Il vous faut maîtriser simultanément quatre plans :</p>
-
-<ul>
-  <li><strong>La mélodie</strong> — généralement à la voix supérieure, chantante et rythmiquement claire ;</li>
-  <li><strong>L’harmonie</strong> — notes de l’accord et extensions soutenant chaque note mélodique ;</li>
-  <li><strong>La basse</strong> — fondamentale ou ligne de basse logique en l’absence de contrebassiste ;</li>
-  <li><strong>Le rythme</strong> — swing, respiration et conscience permanente de la forme.</li>
-</ul>
-
-<p>D’Art Tatum à Bill Evans jusqu’aux pianistes contemporains, chacun équilibre ces quatre ingrédients à sa manière : la densité est un choix stylistique, jamais une obligation.</p>
-
-<h2 id="start-with-the-melody-alone">Commencer par la mélodie seule</h2>
-
-<p>Avant toute harmonisation, jouez la mélodie depuis une lead sheet ou à l’oreille avec le bon rythme et la bonne articulation. Distinguez les notes de l’accord des notes de passage sur les temps faibles : seules les notes mélodiques posées sur les temps forts réclament d’emblée un accord complet.</p>
-
-<p>Sur n’importe quel standard en C, chantez la mélodie, repérez les notes tombant sur les temps 1 et 3 de chaque mesure et identifiez les valeurs longues : ce sont elles qui méritent les voicings les plus riches.</p>
-
-<h2 id="basic-harmonization-rule">Règle de base de l’harmonisation</h2>
-
-<p>Placez la note mélodique au sommet d’un voicing qui la contient comme note de l’accord ou extension acceptable :</p>
+<p>Necesitas control simultáneo de:</p>
 
 <ul>
-  <li>Mélodie E sur Cmaj7 → voicing avec E en haut : G3, C4, B4, E5 (serré) ou ouvert : C3, G3, B3, E5 ;</li>
-  <li>Mélodie F sur Dm7 → F est la 3e : D3, C4, A4, F5 ;</li>
-  <li>Mélodie B sur G7 → B est la 3e : G3, F4, A4, B5.</li>
+  <li><strong>Melodía</strong> — normalmente en la voz superior, cantable y rítmicamente clara</li>
+  <li><strong>Armonía</strong> — notas del acorde y extensiones que sostienen cada nota melódica</li>
+  <li><strong>Bajo</strong> — fundamental o línea de bajo lógica cuando no hay contrabajista</li>
+  <li><strong>Ritmo</strong> — feel de swing, espacio y conciencia de la forma</li>
 </ul>
 
-<p>Si la mélodie tombe sur une note à éviter sur un temps fort (par exemple F sur Cmaj7 sans résolution), réharmonisez brièvement ou différez l’accord jusqu’à ce que la mélodie bouge.</p>
+<p>Los pianistas de jazz solo, desde Art Tatum hasta Bill Evans y los intérpretes modernos, equilibran estos cuatro elementos de forma diferente: la densidad es una elección estilística, no una regla.</p>
 
-<h2 id="spread-voicings-for-solo-piano">Voicings ouverts (spread) pour piano solo</h2>
+<h2 id="start-with-the-melody-alone">Empieza solo con la melodía</h2>
 
-<p>Les voicings ouverts séparent nettement la basse, les voix internes et la mélodie :</p>
+<p>Antes de armonizar, toca la melodía desde un lead sheet o de oído con el ritmo y la articulación correctos. Identifica qué notas son notas del acorde y cuáles son notas de paso en tiempos débiles: solo las notas melódicas en tiempos fuertes necesitan soporte acórdico completo de inmediato.</p>
 
-<p><strong>Structure :</strong> fondamentale (ou shell voicing) dans le grave à la main gauche → voix internes (3e, 7e, extensions) au médium → mélodie au sommet sous l’auriculaire droit (souvent entre C5 et A5).</p>
+<p>Proceso de ejemplo en cualquier standard en C: canta la melodía, marca las notas de los tiempos 1 y 3 en cada compás y localiza las alturas más largas, pues esas merecen voicings más ricos.</p>
 
-<p>Sur Am7 avec la mélodie C5 : A2, G3, E4, C5 — fondamentale, b7, b3, mélodie au sommet.</p>
+<h2 id="basic-harmonization-rule">Regla básica de armonización</h2>
 
-<p>Évitez de doubler la note mélodique dans les voix internes, sauf effet d’unisson délibéré.</p>
-
-<h2 id="block-chord-style-four-way-close">Style block chords (four-way close)</h2>
-
-<p>George Shearing et l’âge d’or du piano jazz ont popularisé le four-way close : mélodie en haut, et trois notes d’accord empilées juste en dessous dans l’étendue d’une octave. Les lignes rapides deviennent ainsi des blocs de quatre notes (ou cinq) qui se déplacent en parallèle.</p>
-
-<p>Sur C6 avec mélodie G : E4, G4, A4, C5 ou G4, A4, C5, E5, G5 — le style Shearing double souvent la mélodie une octave plus bas à la main gauche.</p>
-
-<p>Les block chords brillent sur les thèmes enlevés ; les voicings ouverts subliment les ballades.</p>
-
-<h2 id="shell-melody-approach-for-beginners">Approche shell voicing + mélodie pour débutants</h2>
-
-<p>Entrée en matière la plus simple : un shell voicing à la main gauche (fondamentale, 3e ou 7e) accompagné de la mélodie nue à la main droite. La texture paraît légère, mais elle ancre parfaitement le rythme harmonique.</p>
-
-<p>Travaillez une progression Dm7–G7–Cmaj7 en plaçant la note mélodique sur le temps fort de chaque mesure, shell voicings à gauche et mélodie à droite. Ajoutez une voix interne à droite dès que l’indépendance est acquise.</p>
-
-<p>Référence : <a href="https://es.jazzify.jp/blog/jazz-piano-left-hand-voicings/">voicings main gauche au piano jazz</a>.</p>
-
-<h2 id="reharmonization-in-chord-melody">Réharmonisation en chord melody</h2>
-
-<p>Les arrangeurs solo remplacent certains accords pour enrichir la couleur :</p>
+<p>Coloca la nota de la melodía en la parte superior de un voicing que la contenga como nota del acorde o extensión aceptable:</p>
 
 <ul>
-  <li>Substitution tritonique sur le V : G7 → Db7 lorsque la mélodie s’y prête (B ou F en haut) ;</li>
-  <li>Dominantes secondaires : A7 avant Dm7 ;</li>
-  <li>Accords diminués de passage : C#dim7 entre Cmaj7 et Dm7.</li>
+  <li>Nota melódica E sobre Cmaj7 → voicing con E arriba: G3, C4, B4, E5 (cerrado) o abierto (spread): C3, G3, B3, E5</li>
+  <li>Nota melódica F sobre Dm7 → F es la 3.ª: D3, C4, A4, F5</li>
+  <li>Nota melódica B sobre G7 → B es la 3.ª: G3, F4, A4, B5</li>
 </ul>
 
-<p>Chaque substitution doit respecter la mélodie au sommet : si une substitution tritonique frotte, conservez l’harmonie originale sur cette mesure.</p>
+<p>Si la nota melódica es una nota a evitar en un tiempo fuerte (p. ej., F# sobre Cmaj7), rearmoniza brevemente o retrasa la armonización hasta que la melodía se mueva.</p>
 
-<p>Guide dédié : <a href="https://es.jazzify.jp/blog/jazz-piano-tritone-substitution/">la substitution tritonique au piano jazz</a>.</p>
+<h2 id="spread-voicings-for-solo-piano">Spread voicings para piano solo</h2>
 
-<h2 id="bass-line-integration">Intégration de la ligne de basse</h2>
+<p>Los spread voicings separan el bajo, las notas internas del acorde y la melodía:</p>
 
-<p>Sans contrebassiste, le mouvement des fondamentales structure toute la forme. Trois options :</p>
+<p><strong>Estructura:</strong> fundamental (o shell) en el registro grave de la mano izquierda → voces internas (3.ª, 7.ª, extensiones) en el medio → melodía arriba en el rango del meñique de la mano derecha (C5–A5 habitualmente).</p>
+
+<p>En Am7 con melodía C5: A2, G3, E4, C5 — fundamental, b7, b3 y melodía arriba.</p>
+
+<p>Evita duplicar la altura de la melodía en las voces internas salvo que busques un énfasis intencionado al unísono.</p>
+
+<h2 id="block-chord-style-four-way-close">Estilo de block chords (cuatro voces cerradas)</h2>
+
+<p>George Shearing y el piano de jazz temprano utilizaban la disposición cerrada a cuatro voces (four-way close): la melodía arriba y tres notas del acorde apiladas justo debajo dentro de una octava. Las líneas melódicas rápidas reciben bloques de cuatro notas que se desplazan en paralelo.</p>
+
+<p>En C6 con melodía G: E4, G4, A4, G5 — melodía duplicada una octava abajo en una voz interna (Shearing suele duplicar la melodía a la octava).</p>
+
+<p>Los block chords encajan bien en temas rápidos (uptempo); los spread voicings van mejor en baladas.</p>
+
+<h2 id="shell-melody-approach-for-beginners">Enfoque shell + melodía para principiantes</h2>
+
+<p>Una entrada más sencilla: shell voicing en la mano izquierda (fundamental, 3.ª, 7.ª) más la melodía sola en la mano derecha — armonía de tres notas más una línea superior de una sola nota. Suena delgado, pero enseña el ritmo armónico.</p>
+
+<p>Progresión Dm7–G7–Cmaj7 en C con una nota melódica en el tiempo principal de cada compás: shells en la izquierda y melodía en la derecha. Añade una nota interna en la mano derecha cuando te sientas cómodo.</p>
+
+<p>Referencia de shells: <a href="https://es.jazzify.jp/blog/jazz-piano-left-hand-voicings/">voicings de mano izquierda en piano de jazz</a>.</p>
+
+<h2 id="reharmonization-in-chord-melody">Rearmonización en el chord melody</h2>
+
+<p>Los arreglistas solistas sustituyen acordes para añadir color:</p>
 
 <ul>
-  <li><strong>Fondamentales sur le temps 1</strong> de chaque mesure — la plus simple ;</li>
-  <li><strong>Walking bass</strong> entre les accords — voir notre article dédié à la walking bass ;</li>
-  <li><strong>Basse en shell voicings</strong> — fondamentale et septième uniquement, mélodie indépendante.</li>
+  <li>Sustitución de tritono en V: G7 → Db7 bajo una nota melódica compatible (B o F arriba)</li>
+  <li>Dominantes secundarios: A7 antes de Dm7</li>
+  <li>Disminuido de paso: C#dim7 entre Cmaj7 y Dm7</li>
 </ul>
 
-<p>Ne laissez jamais le walking bass brouiller le rythme du thème : la séparation des registres est essentielle (basse sous C3, mélodie au-dessus de C5).</p>
+<p>Cada sustitución debe acomodar la melodía en la voz superior; si la sustitución de tritono choca, mantén la armonía original para ese compás.</p>
 
-<h2 id="rhythm-and-space">Rythme et espace</h2>
+<p>Guía de tritono: <a href="https://es.jazzify.jp/blog/jazz-piano-tritone-substitution/">sustitución de tritono para piano de jazz</a>.</p>
 
-<p>Un chord melody échoue dès que chaque temps est rempli d’accords. Respirez parfois sur les temps 2 et 4, ou laissez la mélodie chanter seule a cappella un court instant avant le retour de l’harmonie.</p>
+<h2 id="bass-line-integration">Integración de la línea de bajo</h2>
 
-<p>En ballade (noire = 60–80) : harmonisations en rondes et en blanches. En swing médium : alternez mélodie à la noire et ponctuations syncopées en dessous.</p>
+<p>Sin contrabajista, el movimiento de fundamentales define la forma. Opciones:</p>
 
-<h2 id="step-by-step-arrangement-workflow">Méthode d’arrangement étape par étape</h2>
+<ul>
+  <li><strong>Fundamentales en el tiempo 1</strong> de cada compás — la más simple</li>
+  <li><strong>Walking bass</strong> entre golpes de acorde — consulta el artículo sobre walking bass</li>
+  <li><strong>Bajo en shell</strong> — solo fundamental y 7.ª, melodía independiente</li>
+</ul>
+
+<p>No dejes que el walking bass opaque el ritmo de la melodía: la separación de registros es fundamental (bajo por debajo de C3, melodía por encima de C5).</p>
+
+<h2 id="rhythm-and-space">Ritmo y espacio</h2>
+
+<p>El chord melody falla cuando se rellena cada tiempo. Descansa ocasionalmente en los tiempos 2 y 4; deja que la melodía respire a capella durante un tiempo antes de reintroducir la armonía.</p>
+
+<p>Tempo de balada (negra = 60–80): armonizaciones de redondas y blancas. Swing medio: combina melodía en negras con acentos sincopados de acorde debajo.</p>
+
+<h2 id="step-by-step-arrangement-workflow">Flujo de trabajo de arreglo paso a paso</h2>
 
 <ol>
-  <li>Apprenez la mélodie et la forme (32 mesures, AABA, etc.) à partir de la lead sheet.</li>
-  <li>Notez les symboles d’accords au-dessus de chaque mesure et entourez les segments ii–V–I.</li>
-  <li>Harmonisez d’abord uniquement les notes mélodiques des temps forts avec des voicings ouverts.</li>
-  <li>Ajoutez quelques accords de passage sur les temps faibles là où les doigts suivent aisément.</li>
-  <li>Insérez les fondamentales ou une ligne de basse marchée à la main gauche.</li>
-  <li>Glissez une réharmonisation par chorus (substitution tritonique ou diminué de passage).</li>
-  <li>Enregistrez-vous, vérifiez la lisibilité de la mélodie et allégez les mesures surchargées.</li>
+  <li>Aprende la melodía y la forma (32 compases, AABA, etc.) desde el lead sheet.</li>
+  <li>Escribe los cifrados sobre cada compás; rodea los segmentos ii–V–I.</li>
+  <li>Armoniza solo las notas melódicas en tiempos fuertes con spread voicings.</li>
+  <li>Añade armonizaciones de paso en tiempos débiles donde los dedos lo permitan.</li>
+  <li>Inserta fundamentales de bajo o línea walking en la mano izquierda.</li>
+  <li>Añade una rearmonización por chorus (sustitución de tritono o disminuido de paso).</li>
+  <li>Grábate, escucha la claridad melódica y aligera los compases sobrecargados.</li>
 </ol>
 
-<h2 id="voicing-types-to-combine">Types de voicings à combiner</h2>
+<h2 id="voicing-types-to-combine">Tipos de voicings para combinar</h2>
 
 <table>
   <thead>
-    <tr><th>Style</th><th>Tempo idéal</th><th>Charge technique</th></tr>
+    <tr><th>Estilo</th><th>Mejor tempo</th><th>Carga para las manos</th></tr>
   </thead>
   <tbody>
-    <tr><td>Shell voicing + mélodie</td><td>Tout tempo</td><td>Légère — commencez ici</td></tr>
-    <tr><td>Voicing ouvert (spread)</td><td>Ballade à médium</td><td>Modérée</td></tr>
-    <tr><td>Block chords</td><td>Médium à rapide</td><td>Élevée</td></tr>
-    <tr><td>Rootless + basse fondamentale</td><td>Médium</td><td>Modérée — effet trio moderne en solo</td></tr>
+    <tr><td>Shell + melodía</td><td>Cualquiera</td><td>Ligera — empieza aquí</td></tr>
+    <tr><td>Spread voicing</td><td>Balada–medio</td><td>Moderada</td></tr>
+    <tr><td>Block chords</td><td>Medio–rápido</td><td>Alta</td></tr>
+    <tr><td>Rootless + fundamental en bajo</td><td>Medio</td><td>Moderada — feel de combo moderno en solo</td></tr>
   </tbody>
 </table>
 
-<p>Positions rootless : <a href="https://es.jazzify.jp/blog/type-a-type-b-rootless-voicings/">voicings rootless de Type A et Type B</a>.</p>
+<p>Formas rootless: <a href="https://es.jazzify.jp/blog/type-a-type-b-rootless-voicings/">rootless voicings Tipo A y Tipo B</a>.</p>
 
-<h2 id="practice-without-a-full-arrangement">S’entraîner sans arrangement complet</h2>
+<h2 id="practice-without-a-full-arrangement">Práctica sin un arreglo completo</h2>
 
-<p>Micro-exercices quotidiens :</p>
+<p>Microejercicios diarios:</p>
 
 <ul>
-  <li>Harmonisez les degrés 1 à 7 de la gamme majeure comme mélodie sur Cmaj7 — un voicing par note ;</li>
-  <li>Prenez quatre mesures de ii–V–I et placez une note mélodique donnée au sommet de chaque accord ;</li>
-  <li>Jouez la mélodie d’un standard à la main droite seule, puis ajoutez un shell voicing par mesure à la main gauche.</li>
+  <li>Armoniza los grados 1–7 de la escala mayor como melodía sobre Cmaj7 — un voicing por nota</li>
+  <li>Toma cuatro compases de ii–V–I; coloca una nota melódica dada arriba en cada cambio de acorde</li>
+  <li>Toca la melodía de cualquier standard solo con la mano derecha; añade un acorde por compás con shells en la izquierda</li>
 </ul>
 
-<h2 id="performance-preparation-checklist">Check-list avant de jouer en public</h2>
+<h2 id="performance-preparation-checklist">Lista de verificación para la presentación</h2>
 
-<p>Avant de présenter un arrangement chord melody sur scène :</p>
+<p>Antes de interpretar en público un arreglo de chord melody:</p>
 
 <ol>
-  <li>Jouez la mélodie seule de mémoire — l’harmonie ne sauve jamais une ligne incertaine ;</li>
-  <li>Ajoutez uniquement les fondamentales à la main gauche sur un chorus pour valider les repères de forme ;</li>
-  <li>Exécutez l’arrangement complet à 75 % du tempo avec le métronome sur 2 et 4 ;</li>
-  <li>Tentez un passage intégral au tempo de concert sans vous arrêter.</li>
+  <li>Toca solo la melodía de memoria: la armonía no puede rescatar una línea insegura.</li>
+  <li>Añade solo las fundamentales en la mano izquierda durante un chorus para confirmar los puntos de referencia de la forma.</li>
+  <li>Arreglo completo al 75 % del tempo con metrónomo en 2 y 4.</li>
+  <li>Una pasada al tempo de presentación sin detenciones.</li>
 </ol>
 
-<p>En piano solo, le public pardonne volontiers une voix interne manquée, mais repère immédiatement un rythme mélodique hésitant.</p>
+<p>El público de piano de jazz solo perdona una voz interna fallida; en cambio, nota al instante cuando se pierde el ritmo de la melodía.</p>
 
-<h2 id="drop-2-and-drop-3-voicing-concepts">Les concepts de voicings drop-2 et drop-3</h2>
+<h2 id="drop-2-and-drop-3-voicing-concepts">Conceptos de voicings Drop-2 y Drop-3</h2>
 
-<p>Les arrangeurs abaissent la deuxième ou la troisième voix d’une position serrée d’une octave pour obtenir des voicings aérés, très courants à la guitare mais précieux au piano. Depuis un C6 serré (C–E–G–A), un drop-2 descend le G d’une octave tout en conservant C–E–A dans l’aigu. Testez d’abord ce principe sur des accords maj7 statiques avant de l’appliquer aux standards : les voicings drop dégagent la mélodie avec moins de tension manuelle à tempo rapide.</p>
+<p>Los arreglistas bajan una octava la segunda o la tercera voz desde la posición cerrada para lograr aperturas cómodas de guitarra que los pianistas toman prestadas. A partir de C6 cerrado (C–E–G–A), un drop-2 puede colocar el G una octava más abajo manteniendo C–E–A en la estructura superior. Experimenta sobre acordes maj7 estáticos antes de aplicarlo a standards en movimiento: los drop voicings aclaran la melodía superior con menos tensión manual que la posición cerrada densa a tempos rápidos.</p>
 
-<h2 id="copyright-and-lead-sheet-sources">Droits d’auteur et sources de lead sheets</h2>
+<h2 id="copyright-and-lead-sheet-sources">Derechos de autor y fuentes de lead sheets</h2>
 
-<p>L’étude du chord melody suppose de disposer de lead sheets légales ou de partitions numériques sous licence. Cet article traite exclusivement de la technique harmonique ; procurez-vous les mélodies auprès d’éditions officielles du Real Book ou d’éditeurs autorisés. Soutenir les compositeurs garantit l’accès au répertoire pour les générations futures.</p>
+<p>El estudio del chord melody requiere lead sheets legales o partituras digitales con licencia. Este artículo aborda únicamente la técnica armónica; obtén la melodía a través de ediciones autorizadas del Real Book o materiales de editoriales. Apoyar a los compositores mediante compras con licencia mantiene el repertorio disponible para futuros estudiantes.</p>
 
-<h2 id="summary">Résumé</h2>
+<h2 id="summary">Resumen</h2>
 
 <ul>
-  <li>Le chord melody réunit mélodie, harmonie et basse dans une performance solo.</li>
-  <li>La mélodie reste au sommet ; chaque voicing doit l’intégrer comme note de l’accord ou extension.</li>
-  <li>Commencez par shell voicing + mélodie avant de passer aux voicings ouverts et aux block chords.</li>
-  <li>Réharmonisez uniquement lorsque la mélodie l’autorise, avec parcimonie.</li>
-  <li>Ménagez de l’espace rythmique : tous les temps n’ont pas besoin d’un accord complet.</li>
+  <li>El chord melody combina melodía, armonía y bajo en interpretación solista.</li>
+  <li>La melodía permanece arriba; los voicings deben contenerla como nota del acorde o extensión.</li>
+  <li>Empieza con shells + melodía; avanza hacia spread voicings y block chords.</li>
+  <li>Rearmoniza cuando la melodía lo permita; usa sustituciones de tritono y disminuidos de paso con moderación.</li>
+  <li>Deja espacio rítmico: no cada tiempo necesita armonía completa.</li>
 </ul>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-chord-melody_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-chord-melody" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre Formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-chord-melody_bottom" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="bottom" data-article-slug="jazz-piano-chord-melody" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Campaña del plan Coaching: prueba gratuita + primeros 2 meses por 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

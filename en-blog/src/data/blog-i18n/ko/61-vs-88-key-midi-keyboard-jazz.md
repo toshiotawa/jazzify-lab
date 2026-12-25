@@ -17,15 +17,15 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 <p><strong>재즈용 61 키 대 88 키 MIDI 키보드</strong> 결정은 튜닝 비용 없이 어쿠스틱 피아노 인체공학을 원하는 학생과 주방 테이블에서 표준을 연주하는 학생을 구분합니다. 61개 건반은 실제 건반의 대부분의 보이싱과 멜로디에 충분한 5옥타브를 제공합니다. 88개의 건반은 특정 베이스 라인, 낮은 루트 보이싱 및 클래식 기법에 필수적인 A0부터 C8까지의 콘서트 피아노 범위를 재현합니다.전송합니다.</p>
 
-<p>재즈 피아니스트가 야간 공연 차트의 모든 낮은 음표를 필요로 하는 경우는 거의 없지만, 짧은 키보드로 형성된 연습 습관으로 인해 클럽 피아노 앞에 앉아 있을 때 공백이 생길 수 있습니다. 이 가이드는 음악 작업을 건반 수에 맞춰 매핑하므로 한 번만 돈을 쓸 수 있습니다.</p><p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&utm_medium=organic&utm_campaign=gear_setup&utm_content=61-vs-88-key-midi-keyboard-jazz_top" aria-label="Jazzify를 무료로 사용해 보세요. 악기에서 무엇을 연습해야 하는지 알아보세요." data-blog-cta="top" data-article-slug="61-vs-88-key-midi-keyboard-jazz" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Jazzify로 악기 연습 방법 알아보기 — 코칭 계획: 7일 무료 체험 후 2개월 동안 $13/월" width="1280" height="720" loading="lazy"decoding="async"></a></p><nav class="article-toc" aria-label="목차"><strong>목차</strong><ol><li><a href="#range-comparison">범위 비교</a></li><li><a href="#jazz-tasks-that-fit-61-keys">61키에 맞는 재즈 작업</a></li><li><a href="#when-88-keys-matter-for-jazz">재즈에 88개의 키가 중요한 경우</a></li><li><a href="#musical-examples-by-key-count">키 개수별 음악 예</a></li><li><a href="#action-types-and-jazz-touch">액션 유형 및 재즈 터치</a></li><li><a href="#space-weight-and-setup">공간, 무게 및 설정</a></li><li><a href="#hybrid-strategy-61-now-88-later">하이브리드 전략: 현재의 61, 미래의 88</a></li><li><a href="#who-should-choose-61-keys">61개 키를 선택해야 하는 사람</a></li><li><a href="#who-should-choose-88-keys">88개 키를 선택해야 하는 사람</a></li><li><a href="#price-bands-general-2026-market">가격 금지ds(2026년 일반 시장)</a></li><li><a href="#repertoire-register-map">레퍼토리 등록 지도</a></li><li><a href="#digital-piano-vs-controller-at-88-keys">88건의 디지털 피아노 대 컨트롤러</a></li><li><a href="#maintenance-and-longevity">유지 관리 및 수명</a></li><li><a href="#jam-session-reality-check">Jam 세션 현실 점검</a></li><li><a href="#pre-purchase-play-test">구매 전 플레이 테스트</a></li><li><a href="#summary">요약</a></li></ol></nav>
+<p>재즈 피아니스트가 야간 공연 차트의 모든 낮은 음표를 필요로 하는 경우는 거의 없지만, 짧은 키보드로 형성된 연습 습관으로 인해 클럽 피아노 앞에 앉아 있을 때 공백이 생길 수 있습니다. 이 가이드는 음악 작업을 건반 수에 맞춰 매핑하므로 한 번만 돈을 쓸 수 있습니다.</p><p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=61-vs-88-key-midi-keyboard-jazz_top" aria-label="Jazzify를 무료로 사용해 보세요. 악기에서 무엇을 연습해야 하는지 알아보세요." data-blog-cta="top" data-article-slug="61-vs-88-key-midi-keyboard-jazz" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Jazzify로 악기 연습 방법 알아보기 — 코칭 계획: 7일 무료 체험 후 2개월 동안 $13/월" width="1280" height="720" loading="lazy" decoding="async"></a></p><nav class="article-toc" aria-label="목차"><strong>목차</strong><ol><li><a href="#range-comparison">범위 비교</a></li><li><a href="#jazz-tasks-that-fit-61-keys">61키에 맞는 재즈 작업</a></li><li><a href="#when-88-keys-matter-for-jazz">재즈에 88개의 키가 중요한 경우</a></li><li><a href="#musical-examples-by-key-count">키 개수별 음악 예</a></li><li><a href="#action-types-and-jazz-touch">액션 유형 및 재즈 터치</a></li><li><a href="#space-weight-and-setup">공간, 무게 및 설정</a></li><li><a href="#hybrid-strategy-61-now-88-later">하이브리드 전략: 현재의 61, 미래의 88</a></li><li><a href="#who-should-choose-61-keys">61개 키를 선택해야 하는 사람</a></li><li><a href="#who-should-choose-88-keys">88개 키를 선택해야 하는 사람</a></li><li><a href="#price-bands-general-2026-market">가격 금지ds(2026년 일반 시장)</a></li><li><a href="#repertoire-register-map">레퍼토리 등록 지도</a></li><li><a href="#digital-piano-vs-controller-at-88-keys">88건의 디지털 피아노 대 컨트롤러</a></li><li><a href="#maintenance-and-longevity">유지 관리 및 수명</a></li><li><a href="#jam-session-reality-check">Jam 세션 현실 점검</a></li><li><a href="#pre-purchase-play-test">구매 전 플레이 테스트</a></li><li><a href="#summary">요약</a></li></ol></nav>
 
 <h2 id="range-comparison">범위 비교</h2>
 
-<테이블>
-  <머리>
+<table>
+  <thead>
     <tr><th>크기</th><th>범위</th><th>MIDI 음표(일반)</th><th>폭(대략)</th></tr>
   </thead>
-  <몸>
+  <tbody>
     <tr><td>키 61개</td><td>C2 – C7</td><td>36 – 96</td><td>~100cm</td></tr>
     <tr><td>88개 키</td><td>A0 – C8</td><td>21 – 108</td><td>~145cm</td></tr>
   </tbody></table>
@@ -54,11 +54,11 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <h2 id="musical-examples-by-key-count">건반 수별 음악 예시</h2>
 
-<테이블>
-  <머리>
+<table>
+  <thead>
     <tr><th>운동</th><th>61키</th><th>88키</th></tr>
   </thead>
-  <몸>
+  <tbody>
     <tr><td>B♭의 ii–V–I 포탄</td><td>편안함</td><td>편안함</td></tr><tr><td>'모든 것'은 함께 손을 잡고</td><td>가끔 교대로 관리할 수 있음</td><td>편안함</td></tr>
     <tr><td>위에서 컴파일하는 동안 F1의 왼쪽 루트</td><td>전치 없이는 불가능</td><td>가능</td></tr>
     <tr><td>블루스의 워킹 베이스 C2–F2–B♭2</td><td>하한에서 시작</td><td>자연 범위</td></tr><tr><td>G6까지의 하이 트럼펫 스타일 라인</td><td>61에 적합</td><td>공간에 적합</td></tr>
@@ -68,10 +68,10 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <h2 id="action-types-and-jazz-touch">액션 유형 및 재즈 터치</h2>
 
-<테이블>
-  <머리>
+<table>
+  <thead>
     <tr><th>액션</th><th>공통</th><th>재즈 적합성</th></tr></thead>
-  <몸>
+  <tbody>
     <tr><td>신스(라이트 스프링)</td><td>49-61 건반 컨트롤러</td><td>빠른 보이싱 드릴; 다이나믹한 발라드에 약함</td></tr>
     <tr><td>세미 웨이트</td><td>61키 미드레인지</td><td>허용되는 구성; 휴대성을 위한 타협</td></tr>
     <tr><td>해머(등급)</td><td>88건반 디지털 피아노</td><td>터치, 솔로 피아노, 다이나믹 반주에 가장 적합</td></tr>
@@ -88,7 +88,7 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <h2 id="hybrid-strategy-61-now-88-later">하이브리드 전략: 현재의 61, 미래의 88</h2><p>많은 직장인 성인이 다음 두 가지를 모두 소유하고 있습니다.</p>
 
-<올>
+<ol>
   <li><strong>61개 키 컨트롤러</strong>는 호텔 객실, 점심 시간 앱 훈련 및 하모니 모듈을 위한 것입니다.</li>
   <li>집에서 레퍼토리, 터치 및 저급 작업을 위한 <strong>88건반 디지털 피아노</strong></li>
 </ol>
@@ -130,10 +130,10 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <h2 id="digital-piano-vs-controller-at-88-keys">88건반의 디지털 피아노와 컨트롤러</h2>
 
-<테이블>
-  <머리><tr><th>유형</th><th>재즈의 장점</th><th>단점</th></tr>
+<table>
+  <thead><tr><th>유형</th><th>재즈의 장점</th><th>단점</th></tr>
   </thead>
-  <몸>
+  <tbody>
     <tr><td>88키 컨트롤러(스피커 없음)</td><td>해머 액션, 무대용 조명, 브라우저 전용 MIDI</td><td>컴퓨터/태블릿이 항상 연결되어 있어야 함</td></tr>
     <tr><td>88건반 디지털 피아노</td><td>내장 스피커, 독립형 연습, 종종 Bluetooth 오디오</td><td>무거움; MIDI 라우팅은 모델에 따라 다릅니다.</td></tr><tr><td>61키 컨트롤러</td><td>휴대용, 앱 드릴에 적합</td><td>낮은 A0–B1 없음; 가벼운 액션이 일반적이다</td></tr>
   </tbody>
@@ -149,7 +149,7 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>구매하기 전에 다음 모델을 바닥에서 플레이해 보세요.</p>
 
-<올>
+<ol>
   <li>q=80의 Dm7–G7–Cmaj7 쉘, 2와 4의 메트로놈.</li>
   <li>Cmaj7(9) 뿌리 없는 왼손 + 오른손의 단순 멜로디 D–E–G.</li>
   <li>88개 건반을 고려하면 스트라이드 스타일 베이스 4마디: C2–E2–G2–B2 패턴.</li><li>벨로시티 30의 소프트 코드, 100의 강세 - 건반이 반응합니까?</li>
@@ -162,4 +162,4 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
   <li>88개의 건반은 낮은 베이스 루트, 실감나는 범위, 역동적인 터치를 위한 해머 액션을 추가합니다.</li><li>휴대성과 집중된 조화 작업을 위해 61을 선택합니다. 기본 악기 및 피아노 독주 목표로 88을 선택하세요.</li>
   <li>이중 설정(61개는 여행용, 88개는 집에 있음)이 실용적인 장기 경로입니다.</li>
   <li>키 개수만 테스트하는 것이 아니라 특정 모델에서 쉘 보이싱과 다이내믹 레인지를 테스트해 보세요.</li>
-</ul><p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&utm_medium=organic&utm_campaign=gear_setup&utm_content=61-vs-88-key-midi-keyboard-jazz_bottom" aria-label="Jazzify를 무료로 사용해 보세요. 악기로 무엇을 연습해야 하는지 알아보세요." data-blog-cta="bottom" data-article-slug="61-vs-88-key-midi-keyboard-jazz" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Jazzify로 악기 연습 방법 알아보기 — 코칭 계획 캠페인: 무료 평가판 + 첫 2개월 $13" width="1280" height="720" loading="lazy"decoding="async"></a></p>
+</ul><p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=61-vs-88-key-midi-keyboard-jazz_bottom" aria-label="Jazzify를 무료로 사용해 보세요. 악기로 무엇을 연습해야 하는지 알아보세요." data-blog-cta="bottom" data-article-slug="61-vs-88-key-midi-keyboard-jazz" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Jazzify로 악기 연습 방법 알아보기 — 코칭 계획 캠페인: 무료 평가판 + 첫 2개월 $13" width="1280" height="720" loading="lazy" decoding="async"></a></p>

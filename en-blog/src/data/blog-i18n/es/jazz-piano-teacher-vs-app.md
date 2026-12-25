@@ -1,201 +1,201 @@
 ---
-title: "Professeur de piano jazz ou appli : que choisir et quand ?"
+title: "Profesor de piano de jazz o app: cuándo conviene cada opción"
 slug: "jazz-piano-teacher-vs-app"
 translationKey: "jazz-piano-teacher-vs-app"
-description: "Professeur de piano jazz ou appli interactive : comparez les retours, le coût, la flexibilité et les résultats pour savoir quand choisir un cours, une appli ou les deux."
-primaryKeyword: "professeur piano jazz ou appli"
-secondaryKeywords: ["professeur ou appli piano jazz","apprendre le piano jazz appli ou prof","professeur piano jazz en ligne","appli entraînement piano jazz"]
+description: "Profesor de piano de jazz frente a app: compara el feedback, el coste, la flexibilidad y los resultados para decidir cuándo necesitas clases en vivo, una app interactiva o ambas."
+primaryKeyword: "profesor piano jazz o app"
+secondaryKeywords: ["profesor o app piano jazz","aprender piano jazz app vs profesor","profesor piano jazz online","app para practicar piano jazz"]
 originalUrl: "https://es.jazzify.jp/blog/jazz-piano-teacher-vs-app/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "practice-guides"
-categoryLabel: "Guides de pratique"
-tags: ["professeur piano jazz ou appli","professeur ou appli piano jazz","apprendre le piano jazz appli ou prof","professeur piano jazz en ligne","appli entraînement piano jazz"]
+categoryLabel: "Guías de práctica"
+tags: ["profesor piano jazz o app","profesor o app piano jazz","aprender piano jazz app vs profesor","profesor piano jazz online","app para practicar piano jazz"]
 relatedSlugs: ["free-jazz-piano-lessons-online","learn-jazz-piano-in-your-browser","jazz-piano-ear-training-app"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Le débat <strong>professeur de piano jazz ou appli</strong> n’oppose pas vraiment deux outils équivalents. Un professeur en direct et une appli interactive répondent à des besoins différents, à des tarifs très différents. Les élèves qui progressent le plus vite combinent généralement les deux : un professeur pour le cap et le coaching musical, et une appli pour la répétition quotidienne et le retour technique immédiat.</p>
+<p>El debate entre <strong>profesor de piano de jazz o app</strong> no enfrenta realmente a dos opciones equivalentes. Un profesor en vivo y una app interactiva resuelven problemas distintos a precios distintos. Los estudiantes que avanzan más rápido suelen combinar ambos: un profesor para la dirección y la guía musical, y una app para la repetición diaria y la corrección técnica instantánea.</p>
 
-<p>Ce guide compare les points forts et les limites de chaque format, puis vous aide à décider où investir votre temps et votre budget selon votre niveau actuel.</p>
+<p>Esta guía compara en qué destaca cada formato, dónde se queda corto y cómo decidir dónde invertir tu tiempo y dinero en tu etapa actual.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-teacher-vs-app_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-piano-teacher-vs-app" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#side-by-side-comparison">Comparatif direct</a></li><li><a href="#what-a-live-jazz-piano-teacher-does-better">Ce qu’un professeur de piano jazz fait mieux</a></li><li><a href="#what-an-interactive-app-does-better">Ce qu’une appli interactive fait mieux</a></li><li><a href="#when-to-choose-a-teacher-first">Quand choisir d’abord un professeur</a></li><li><a href="#when-to-choose-an-app-first">Quand choisir d’abord une appli</a></li><li><a href="#the-hybrid-model-most-students-should-use">Le modèle hybride idéal pour la plupart des élèves</a></li><li><a href="#what-neither-a-teacher-nor-an-app-replaces">Ce que ni un professeur ni une appli ne remplacent</a></li><li><a href="#sample-weekly-schedule-hybrid-model">Exemple de planning hebdomadaire : modèle hybride</a></li><li><a href="#red-flags-when-your-current-setup-is-not-working">Signaux d’alerte : quand votre méthode ne fonctionne pas</a></li><li><a href="#making-the-decision-three-questions">Prendre votre décision : trois questions</a></li><li><a href="#how-to-evaluate-whether-your-hybrid-setup-is-working">Comment évaluer l’efficacité de votre formule hybride</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-teacher-vs-app_top" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="top" data-article-slug="jazz-piano-teacher-vs-app" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Plan Coaching: prueba gratuita de 7 días, luego 13 $/mes durante 2 meses" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#side-by-side-comparison">Comparativa lado a lado</a></li><li><a href="#what-a-live-jazz-piano-teacher-does-better">Qué hace mejor un profesor de piano de jazz en vivo</a></li><li><a href="#what-an-interactive-app-does-better">Qué hace mejor una app interactiva</a></li><li><a href="#when-to-choose-a-teacher-first">Cuándo elegir primero un profesor</a></li><li><a href="#when-to-choose-an-app-first">Cuándo elegir primero una app</a></li><li><a href="#the-hybrid-model-most-students-should-use">El modelo híbrido que la mayoría debería usar</a></li><li><a href="#what-neither-a-teacher-nor-an-app-replaces">Qué no sustituye ni un profesor ni una app</a></li><li><a href="#sample-weekly-schedule-hybrid-model">Ejemplo de horario semanal: modelo híbrido</a></li><li><a href="#red-flags-when-your-current-setup-is-not-working">Señales de alerta: cuando tu método actual no funciona</a></li><li><a href="#making-the-decision-three-questions">Cómo tomar la decisión: tres preguntas</a></li><li><a href="#how-to-evaluate-whether-your-hybrid-setup-is-working">Cómo evaluar si tu modelo híbrido está funcionando</a></li><li><a href="#summary">Resumen</a></li></ol></nav>
 
-<h2 id="side-by-side-comparison">Comparatif direct</h2>
-
-<table>
-  <thead>
-    <tr><th>Critère</th><th>Professeur en direct</th><th>Appli interactive</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>Coût</td><td>40–120 $/heure</td><td>0–30 $/mois</td></tr>
-    <tr><td>Rapidité du retour</td><td>Une fois par semaine (ou moins)</td><td>Instantané, à chaque tentative</td></tr>
-    <tr><td>Sens du temps et phrasé</td><td>Fort</td><td>Faible</td></tr>
-    <tr><td>Construction d’accords et voicings</td><td>Fort</td><td>Fort (automatisé)</td></tr>
-    <tr><td>Formation auditive</td><td>Dépend du professeur</td><td>Modules structurés</td></tr>
-    <tr><td>Structure du programme</td><td>Sur mesure</td><td>Parcours de quêtes fixe</td></tr>
-    <tr><td>Flexibilité horaire</td><td>Réservation nécessaire</td><td>À tout moment</td></tr>
-    <tr><td>Assiduité et suivi</td><td>Élevée (on attend des progrès)</td><td>En autonomie</td></tr>
-  </tbody>
-</table>
-
-<h2 id="what-a-live-jazz-piano-teacher-does-better">Ce qu’un professeur de piano jazz fait mieux</h2>
-
-<h3>Entendre votre sens du temps</h3>
-
-<p>Une appli peut vérifier si vous avez joué les bonnes notes au bon moment par rapport au clic. Elle ne peut pas vous dire que votre comping presse le temps 2, que vos croches swing sont trop égales au lieu d’être ternaires/pointées, ou que votre main gauche est trop lourde. Un professeur écoute le ressenti musical — l’élément qui distingue une exécution correcte d’un vrai jeu jazz.</p>
-
-<h3>Identifier les causes profondes</h3>
-
-<p>Si vos lignes sur ii-V-I manquent de liant, un professeur peut déceler que le problème ne vient pas de votre choix de gammes, mais du fait que vous n’entendez pas encore la conduite des voix par les notes guides. Ce type de diagnostic demande un jugement humain et des questions ciblées.</p>
-
-<h3>Choisir un répertoire adapté à votre niveau</h3>
-
-<p>Un bon professeur sélectionne des morceaux qui vous font progresser sans vous submerger — peut-être <em>Blue Bossa</em> ce mois-ci et <em>Autumn Leaves</em> le mois prochain, selon la façon dont vous avez assimilé le travail précédent. Une appli suit un programme fixe qui ne s’ajuste pas toujours à votre rythme, dans un sens comme dans l’autre.</p>
-
-<h3>Montrer le phrasé et l’articulation</h3>
-
-<p>Observer et écouter un professeur jouer une phrase bebop — avec ses accents, ses ghost notes et sa courbe dynamique — transmet quelque chose qu’aucune validation automatique ne peut reproduire.</p>
-
-<h2 id="what-an-interactive-app-does-better">Ce qu’une appli interactive fait mieux</h2>
-
-<h3>Répétition quotidienne avec retour immédiat</h3>
-
-<p>En jazz, la progression repose sur le volume de pratique ciblée. Une appli vous permet de répéter les shell voicings dans toutes les tonalités, de faire des exercices de formation auditive et de retenter des quêtes d’improvisation dix fois de suite, avec une correction immédiate à chaque essai. Un cours hebdomadaire n’offre qu’un seul moment de retour tous les sept jours.</p>
-
-<h3>Formation auditive structurée</h3>
-
-<p>Des applis comme Jazzify intègrent des modules de formation auditive — reconnaissance d’intervalles, qualité des accords, phrases en questions-réponses — dans la même session que les exercices au clavier. Vous entendez un accord, vous l’identifiez, puis vous le rejouez. Cette régularité fait progresser plus vite que des tests auditifs ponctuels en cours.</p>
-
-<h3>Coût par heure de pratique plus bas</h3>
-
-<p>Un abonnement d’appli à 20 $/mois donne accès à des sessions quotidiennes illimitées. Un cours particulier à 60 $ dure une heure. Si vous travaillez 30 minutes par jour, l’appli revient à environ 1,30 $ par heure de pratique ; le professeur revient à 60 $ par heure (une séance par semaine).</p>
-
-<h3>Aucune contrainte d’emploi du temps</h3>
-
-<p>Ouvrez votre navigateur, branchez votre clavier MIDI, lancez une quête. Mardi à 23 h, sans rien réserver. Pour les élèves aux horaires irréguliers, cette accessibilité change tout.</p>
-
-<h2 id="when-to-choose-a-teacher-first">Quand choisir d’abord un professeur</h2>
-
-<ul>
-  <li>Vous êtes <strong>grand débutant</strong> et vous ne savez pas par où commencer.</li>
-  <li>Vous venez du <strong>classique</strong> et vous avez besoin d’aide pour assouplir des habitudes rythmiques rigides.</li>
-  <li>Vous travaillez en autodidacte depuis des mois et <strong>vous stagnez</strong> malgré une pratique quotidienne.</li>
-  <li>Vous visez la <strong>scène ou un niveau professionnel</strong> et vous avez besoin d’un coaching sur le répertoire.</li>
-  <li>Vous manquez de <strong>motivation en autonomie</strong> et vous avez besoin d’un cadre extérieur.</li>
-</ul>
-
-<p>Les pianistes classiques qui passent au jazz rencontrent des défis précis, détaillés dans notre guide <a href="https://es.jazzify.jp/blog/jazz-piano-lessons-for-classical-pianists/">cours de piano jazz pour pianistes classiques</a>.</p>
-
-<h2 id="when-to-choose-an-app-first">Quand choisir d’abord une appli</h2>
-
-<ul>
-  <li>Vous savez déjà <strong>quoi travailler</strong>, mais vous avez besoin d’exercices quotidiens structurés.</li>
-  <li>Votre budget est <strong>inférieur à 30 $/mois</strong> et des cours hebdomadaires ne sont pas encore envisageables.</li>
-  <li>Vous voulez <strong>construire votre vocabulaire d’accords et votre formation auditive</strong> avant d’investir dans un professeur.</li>
-  <li>Votre emploi du temps est <strong>irrégulier</strong> et vous ne pouvez pas tenir un créneau hebdomadaire fixe.</li>
-  <li>Vous avez déjà un professeur et vous cherchez des <strong>retours entre deux cours</strong>.</li>
-</ul>
-
-<p>Pour découvrir des options d’applications, consultez <a href="https://es.jazzify.jp/blog/best-apps-for-jazz-practice/">les meilleures applis pour travailler le jazz</a> et <a href="https://es.jazzify.jp/blog/midi-piano-learning-software/">les logiciels d’apprentissage du piano MIDI</a>.</p>
-
-<h2 id="the-hybrid-model-most-students-should-use">Le modèle hybride idéal pour la plupart des élèves</h2>
-
-<p>Combinez les deux formats en attribuant à chacun un rôle clair :</p>
+<h2 id="side-by-side-comparison">Comparativa lado a lado</h2>
 
 <table>
   <thead>
-    <tr><th>Rôle</th><th>Outil</th><th>Fréquence</th></tr>
+    <tr><th>Factor</th><th>Profesor en vivo</th><th>App interactiva</th></tr>
   </thead>
   <tbody>
-    <tr><td>Travail technique quotidien</td><td>Appli interactive (Jazzify)</td><td>5–6 jours/semaine, 20–30 min</td></tr>
-    <tr><td>Coaching musical et répertoire</td><td>Professeur en direct</td><td>Toutes les 2 semaines ou tous les mois, 45–60 min</td></tr>
-    <tr><td>Écoute et relevé</td><td>Enregistrements + travail autonome</td><td>Tous les jours, 10–15 min</td></tr>
-    <tr><td>Application sur le répertoire</td><td>Les deux (appli pour les gammes/voicings, prof pour le choix des morceaux)</td><td>En continu</td></tr>
+    <tr><td>Coste</td><td>40–120 $/hora</td><td>0–30 $/mes</td></tr>
+    <tr><td>Velocidad del feedback</td><td>Una vez por semana (o menos)</td><td>Instantáneo, en cada intento</td></tr>
+    <tr><td>Feel rítmico y fraseo</td><td>Fuerte</td><td>Débil</td></tr>
+    <tr><td>Formación de acordes y voicings</td><td>Fuerte</td><td>Fuerte (automatizado)</td></tr>
+    <tr><td>Entrenamiento auditivo</td><td>Depende del profesor</td><td>Módulos estructurados</td></tr>
+    <tr><td>Estructura del currículo</td><td>Personalizado para ti</td><td>Ruta fija de misiones</td></tr>
+    <tr><td>Flexibilidad horaria</td><td>Requiere reserva</td><td>A cualquier hora</td></tr>
+    <tr><td>Compromiso y seguimiento</td><td>Alto (alguien espera progresos)</td><td>Autodirigido</td></tr>
   </tbody>
 </table>
 
-<p>Ce modèle coûte 20–30 $/mois pour l’appli, plus 60–120 $ toutes les deux à quatre semaines pour le professeur — soit généralement 50–80 $/mois au total, moins cher que des cours hebdomadaires seuls.</p>
+<h2 id="what-a-live-jazz-piano-teacher-does-better">Qué hace mejor un profesor de piano de jazz en vivo</h2>
 
-<h2 id="what-neither-a-teacher-nor-an-app-replaces">Ce que ni un professeur ni une appli ne remplacent</h2>
+<h3>Escuchar tu feel rítmico</h3>
+
+<p>Las apps pueden comprobar si tocaste las notas correctas en el momento exacto respecto a una claqueta. No pueden decirte que tu comping se adelanta en el tiempo 2, que tus corcheas swing suenan planas en vez de atresilladas o que tu mano izquierda pesa demasiado. Un profesor escucha el feel musical, el elemento que separa tocar correctamente de tocar jazz.</p>
+
+<h3>Diagnosticar causas raíz</h3>
+
+<p>Si tus líneas de ii-V-I suenan inconexas, un profesor puede descubrir que el problema no es tu elección de escalas, sino que todavía no oyes la conducción de las notas guía. Ese tipo de diagnóstico requiere criterio humano y preguntas de seguimiento.</p>
+
+<h3>Asignar repertorio acorde a tu nivel</h3>
+
+<p>Un buen profesor elige temas que te desafíen sin abrumarte — quizá <em>Blue Bossa</em> este mes y <em>Autumn Leaves</em> el próximo, según cómo resolviste la tarea actual. Las apps siguen un currículo fijo que puede no coincidir con tu ritmo ni por exceso ni por defecto.</p>
+
+<h3>Modelar fraseo y articulación</h3>
+
+<p>Ver y escuchar a un profesor tocar una frase de bebop — con sus acentos, ghost notes y forma dinámica — enseña algo que ninguna comprobación automática puede replicar.</p>
+
+<h2 id="what-an-interactive-app-does-better">Qué hace mejor una app interactiva</h2>
+
+<h3>Repetición diaria con feedback instantáneo</h3>
+
+<p>El progreso en el jazz depende del volumen de práctica enfocada. Una app te permite entrenar shell voicings en todas las tonalidades, hacer ejercicios de oído e intentar misiones de improvisación diez veces seguidas, con corrección inmediata en cada intento. Una clase semanal ofrece un solo momento de feedback cada siete días.</p>
+
+<h3>Entrenamiento auditivo estructurado</h3>
+
+<p>Apps como Jazzify integran módulos de oído — reconocimiento de intervalos, calidad de acordes y frases de llamada y respuesta — dentro de la misma sesión que los ejercicios al teclado. Escuchas un acorde, lo identificas y lo reproduces. La constancia genera avances más rápidos que las pruebas de oído esporádicas en clase.</p>
+
+<h3>Menor coste por hora de práctica</h3>
+
+<p>Una suscripción de 20 $/mes ofrece sesiones diarias ilimitadas. Una sola clase de 60 $ ofrece una hora. Si practicas 30 minutos diarios, la app cuesta aproximadamente 1,30 $ por hora de práctica; el profesor cuesta 60 $ por hora de clase (una sesión por semana).</p>
+
+<h3>Sin fricción de agenda</h3>
+
+<p>Abre el navegador, conecta tu teclado MIDI y empieza una misión. A las 11 de la noche de un martes, sin reservar nada. Para quienes tienen horarios irregulares, esa accesibilidad marca la diferencia.</p>
+
+<h2 id="when-to-choose-a-teacher-first">Cuándo elegir primero un profesor</h2>
 
 <ul>
-  <li><strong>Écouter des enregistrements</strong> — la source première du langage jazz.</li>
-  <li><strong>Faire des relevés</strong> — copier le phrasé d’un maître à l’oreille.</li>
-  <li><strong>Jouer avec d’autres musiciens</strong> — jam sessions, duo, travail en groupe.</li>
-  <li><strong>S’enregistrer et se réécouter</strong> — vous entendre tel que les autres vous entendent.</li>
+  <li>Eres <strong>principiante absoluto</strong> y no sabes por dónde empezar.</li>
+  <li>Vienes del <strong>piano clásico</strong> y necesitas ayuda para desaprender hábitos rítmicos rígidos.</li>
+  <li>Llevas meses estudiando por tu cuenta y <strong>te sientes estancado</strong> pese a practicar a diario.</li>
+  <li>Tu objetivo es <strong>tocar en directo o de forma profesional</strong> y necesitas orientación de repertorio.</li>
+  <li>Te falta <strong>automotivación</strong> y necesitas compromiso externo.</li>
 </ul>
 
-<p>Notre feuille de route en autodidacte dans <a href="https://es.jazzify.jp/blog/how-to-learn-jazz-piano-by-yourself/">comment apprendre le piano jazz seul</a> intègre tous ces piliers.</p>
+<p>Los pianistas clásicos que dan el salto al jazz afrontan retos específicos que abordamos en <a href="https://es.jazzify.jp/blog/jazz-piano-lessons-for-classical-pianists/">clases de piano de jazz para pianistas clásicos</a>.</p>
 
-<h2 id="sample-weekly-schedule-hybrid-model">Exemple de planning hebdomadaire : modèle hybride</h2>
+<h2 id="when-to-choose-an-app-first">Cuándo elegir primero una app</h2>
 
-<p>Voici une semaine concrète associant Jazzify et un professeur toutes les deux semaines :</p>
+<ul>
+  <li>Sabes <strong>qué practicar</strong>, pero necesitas ejercicios diarios estructurados.</li>
+  <li>Tu presupuesto es <strong>inferior a 30 $/mes</strong> y las clases semanales aún no son viables.</li>
+  <li>Quieres <strong>construir vocabulario de acordes y oído</strong> antes de invertir en un profesor.</li>
+  <li>Tu horario es <strong>irregular</strong> y no puedes comprometerte con un horario semanal fijo.</li>
+  <li>Ya tienes profesor y necesitas <strong>feedback entre clases</strong>.</li>
+</ul>
+
+<p>Para ver opciones de aplicaciones, consulta <a href="https://es.jazzify.jp/blog/best-apps-for-jazz-practice/">las mejores apps para practicar jazz</a> y <a href="https://es.jazzify.jp/blog/midi-piano-learning-software/">software MIDI para aprender piano</a>.</p>
+
+<h2 id="the-hybrid-model-most-students-should-use">El modelo híbrido que la mayoría debería usar</h2>
+
+<p>Combina ambos formatos con funciones claras:</p>
 
 <table>
   <thead>
-    <tr><th>Jour</th><th>Activité</th><th>Durée</th></tr>
+    <tr><th>Función</th><th>Herramienta</th><th>Frecuencia</th></tr>
   </thead>
   <tbody>
-    <tr><td>Lun</td><td>Appli : quête de voicings + formation auditive</td><td>25 min</td></tr>
-    <tr><td>Mar</td><td>Répertoire : comping sur un standard complet</td><td>25 min</td></tr>
-    <tr><td>Mer</td><td>Appli : exercices de conduite des voix sur ii-V-I</td><td>25 min</td></tr>
-    <tr><td>Jeu</td><td>Écoute + relevé de 4 mesures</td><td>25 min</td></tr>
-    <tr><td>Ven</td><td>Appli : quête d’improvisation</td><td>25 min</td></tr>
-    <tr><td>Sam</td><td>Séance avec le professeur (1 semaine sur 2)</td><td>45 min</td></tr>
-    <tr><td>Dim</td><td>Jeu libre : révision des notes du professeur</td><td>25 min</td></tr>
+    <tr><td>Práctica técnica diaria</td><td>App interactiva (Jazzify)</td><td>5–6 días/semana, 20–30 min</td></tr>
+    <tr><td>Guía musical y repertorio</td><td>Profesor en vivo</td><td>Quincenal o mensual, 45–60 min</td></tr>
+    <tr><td>Escucha y transcripción</td><td>Grabaciones + estudio propio</td><td>Diario, 10–15 min</td></tr>
+    <tr><td>Aplicación al repertorio</td><td>Ambos (app para drills, profesor para elegir temas)</td><td>Continuo</td></tr>
   </tbody>
 </table>
 
-<p>Ajustez les durées selon votre agenda. Ce rythme — appli en semaine, répertoire et écoute intégrés, professeur toutes les deux semaines — maîtrise le budget tout en gardant un élan quotidien.</p>
+<p>Este modelo cuesta entre 20 y 30 $/mes de app más 60–120 $ cada dos o cuatro semanas de profesor — normalmente 50–80 $/mes en total, menos que solo clases semanales.</p>
 
-<h2 id="red-flags-when-your-current-setup-is-not-working">Signaux d’alerte : quand votre méthode ne fonctionne pas</h2>
+<h2 id="what-neither-a-teacher-nor-an-app-replaces">Qué no sustituye ni un profesor ni una app</h2>
 
-<h3>Professeur seul, sans pratique quotidienne</h3>
+<ul>
+  <li><strong>Escuchar grabaciones</strong> — la fuente principal del lenguaje del jazz.</li>
+  <li><strong>Transcripción</strong> — copiar de oído el fraseo de un maestro.</li>
+  <li><strong>Tocar con otros músicos</strong> — jam sessions, dúos y práctica en grupo.</li>
+  <li><strong>Grabarte y escucharte</strong> — oírte como te escuchan los demás.</li>
+</ul>
 
-<p>Un cours par semaine sans travail structuré entre les séances produit des progrès lents, quel que soit le talent du professeur. Ajoutez une appli ou une fiche d’exercices écrite.</p>
+<p>Nuestra hoja de ruta autodidacta en <a href="https://es.jazzify.jp/blog/how-to-learn-jazz-piano-by-yourself/">cómo aprender piano de jazz por tu cuenta</a> integra todos estos elementos.</p>
 
-<h3>Appli seule, palier depuis des mois</h3>
+<h2 id="sample-weekly-schedule-hybrid-model">Ejemplo de horario semanal: modelo híbrido</h2>
 
-<p>Vous connaissez tous vos voicings, mais votre jeu reste mécanique. Vous avez besoin d’un professeur (ou de jam sessions) pour développer votre phrasé et votre sens du temps.</p>
+<p>Aquí tienes una semana concreta combinando Jazzify y un profesor quincenal:</p>
 
-<h3>Les deux, mais sans écoute ni répertoire</h3>
+<table>
+  <thead>
+    <tr><th>Día</th><th>Actividad</th><th>Duración</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Lun</td><td>App: misión de voicings + entrenamiento auditivo</td><td>25 min</td></tr>
+    <tr><td>Mar</td><td>Repertorio: comping sobre un standard</td><td>25 min</td></tr>
+    <tr><td>Mié</td><td>App: ejercicios de conducción de voces en ii-V-I</td><td>25 min</td></tr>
+    <tr><td>Jue</td><td>Escuchar + transcribir 4 compases</td><td>25 min</td></tr>
+    <tr><td>Vie</td><td>App: misión de improvisación</td><td>25 min</td></tr>
+    <tr><td>Sáb</td><td>Clase con profesor en vivo (cada 2 semanas)</td><td>45 min</td></tr>
+    <tr><td>Dom</td><td>Práctica libre: repasar notas del profesor</td><td>25 min</td></tr>
+  </tbody>
+</table>
 
-<p>Des exercices sans morceaux forment des techniciens, pas des musiciens. Consacrez au moins 20 minutes par jour à un vrai standard.</p>
+<p>Ajusta la duración a tu agenda. El esquema — app entre semana, repertorio y escucha combinados, y profesor cada dos semanas — mantiene el coste controlado sin perder el impulso diario.</p>
 
-<h2 id="making-the-decision-three-questions">Prendre votre décision : trois questions</h2>
+<h2 id="red-flags-when-your-current-setup-is-not-working">Señales de alerta: cuando tu método actual no funciona</h2>
+
+<h3>Solo profesor, sin práctica diaria</h3>
+
+<p>Una clase por semana sin práctica estructurada entre sesiones produce avances lentos, por muy bueno que sea el profesor. Añade una app o una lista escrita de tareas.</p>
+
+<h3>Solo app, estancado durante meses</h3>
+
+<p>Sabes formar todos los voicings, pero tu toque sigue sonando mecánico. Necesitas un profesor (o una jam session) para desarrollar fraseo y feel rítmico.</p>
+
+<h3>Ambos, pero sin escucha ni repertorio</h3>
+
+<p>Los ejercicios sin temas forman ejecutores de ejercicios, no músicos. Dedica al menos 20 minutos diarios a un standard real.</p>
+
+<h2 id="making-the-decision-three-questions">Cómo tomar la decisión: tres preguntas</h2>
 
 <ol>
-  <li><strong>Suis-je capable de travailler sans qu’on me dise quoi faire aujourd’hui ?</strong> Non → commencez avec un professeur ou une appli structurée. Oui → une appli peut suffire au départ.</li>
-  <li><strong>Est-ce que je fais des erreurs techniques que je n’entends pas seul ?</strong> Oui → une appli pour la correction immédiate. Non → un professeur pour affiner la musicalité.</li>
-  <li><strong>Quel est mon budget mensuel ?</strong> Moins de 30 $ → appli. 30–100 $ → appli + professeur toutes les deux semaines. Plus de 100 $ → professeur chaque semaine + appli.</li>
+  <li><strong>¿Puedo practicar sin que nadie me diga qué hacer hoy?</strong> No → empieza con un profesor o una app estructurada. Sí → al principio puede bastarte una app.</li>
+  <li><strong>¿Cometo errores técnicos que no logro oír por mí mismo?</strong> Sí → usa una app para corrección inmediata. No → busca un profesor para pulir la musicalidad.</li>
+  <li><strong>¿Cuál es mi presupuesto mensual?</strong> Menos de 30 $ → app. 30–100 $ → app + profesor quincenal. Más de 100 $ → profesor semanal + app.</li>
 </ol>
 
-<p>Pour un détail complet des tarifs, consultez <a href="https://es.jazzify.jp/blog/online-jazz-piano-lessons-cost/">le prix des cours de piano jazz en ligne</a>.</p>
+<p>Para ver cifras detalladas, consulta <a href="https://es.jazzify.jp/blog/online-jazz-piano-lessons-cost/">cuánto cuestan las clases de piano de jazz online</a>.</p>
 
-<h2 id="how-to-evaluate-whether-your-hybrid-setup-is-working">Comment évaluer l’efficacité de votre formule hybride</h2>
+<h2 id="how-to-evaluate-whether-your-hybrid-setup-is-working">Cómo evaluar si tu modelo híbrido está funcionando</h2>
 
-<p>Après six semaines en combinant appli et professeur, vérifiez ces indicateurs :</p>
-
-<ul>
-  <li>Vous pratiquez au moins cinq jours par semaine sans forcer votre motivation.</li>
-  <li>Les corrections de votre professeur diminuent — moins d’erreurs de voicings, meilleur placement rythmique.</li>
-  <li>Les quêtes de l’appli qui vous bloquaient passent désormais au premier ou deuxième essai.</li>
-  <li>Vous pouvez assurer le comping d’au moins un standard du début à la fin sans vous arrêter.</li>
-</ul>
-
-<p>Si aucun de ces points n’est vrai, ajustez l’équilibre : plus de temps sur l’appli si l’exécution pèche, plus de temps avec le professeur si la théorie est acquise mais que le jeu sonne rigide.</p>
-
-<h2 id="summary">En résumé</h2>
+<p>Tras seis semanas combinando app y profesor, revisa estos indicadores:</p>
 
 <ul>
-  <li>Le professeur excelle pour le sens du temps, le phrasé, le diagnostic et le coaching sur le répertoire ; l’appli excelle pour la répétition quotidienne, les retours instantanés et la formation auditive.</li>
-  <li>Aucun des deux ne remplace l’écoute, le relevé ou le jeu collectif.</li>
-  <li>Le modèle hybride — appli en semaine, professeur pour un coaching mensuel ou bimensuel — offre le meilleur rapport qualité-prix pour la majorité des amateurs.</li>
-  <li>Choisissez selon votre frein principal : la structure, les retours techniques ou le coaching musical.</li>
-  <li>Réévaluez votre formule tous les trois mois à mesure que vos points faibles évoluent.</li>
+  <li>Practicas al menos cinco días por semana sin tener que forzarte.</li>
+  <li>Las correcciones de tu profesor disminuyen: menos errores de voicing y mejor feel rítmico.</li>
+  <li>Las misiones de la app que antes fallabas ahora las superas al primer o segundo intento.</li>
+  <li>Puedes acompañar al menos un standard entero sin detenerte.</li>
 </ul>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-teacher-vs-app_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-teacher-vs-app" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p>Si ninguno de estos puntos se cumple, ajusta la proporción: más tiempo de app si falla la ejecución, más tiempo de profesor si entiendes la teoría pero tu interpretación suena rígida.</p>
+
+<h2 id="summary">Resumen</h2>
+
+<ul>
+  <li>Los profesores destacan en feel rítmico, fraseo, diagnóstico y guía de repertorio; las apps destacan en repetición diaria, feedback instantáneo y entrenamiento auditivo.</li>
+  <li>Ninguno sustituye escuchar discos, transcribir ni tocar con otros músicos.</li>
+  <li>El modelo híbrido — app entre semana, profesor para seguimiento mensual — ofrece el mejor equilibrio para la mayoría de aficionados.</li>
+  <li>Elige según tu cuello de botella actual: estructura, feedback técnico o guía musical.</li>
+  <li>Reevalúa tu enfoque cada tres meses a medida que cambian tus puntos débiles.</li>
+</ul>
+
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-teacher-vs-app_bottom" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="bottom" data-article-slug="jazz-piano-teacher-vs-app" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Campaña del plan Coaching: prueba gratuita + primeros 2 meses por 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

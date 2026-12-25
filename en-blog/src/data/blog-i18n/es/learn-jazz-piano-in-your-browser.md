@@ -1,203 +1,203 @@
 ---
-title: "Apprendre le piano jazz dans son navigateur : Web MIDI et pratique interactive"
+title: "Aprende piano de jazz en tu navegador: Web MIDI y práctica interactiva"
 slug: "learn-jazz-piano-in-your-browser"
 translationKey: "learn-jazz-piano-in-your-browser"
-description: "Apprenez le piano jazz dans votre navigateur grâce au Web MIDI : connectez un clavier à Chrome ou Safari, travaillez voicings et formation auditive avec un retour immédiat sans installer d’appli."
-primaryKeyword: "apprendre piano jazz navigateur"
-secondaryKeywords: ["Web MIDI piano jazz","pratique piano navigateur","piano jazz en ligne interactif","appli web piano jazz"]
+description: "Aprende piano de jazz en tu navegador con Web MIDI: conecta un teclado a Chrome o Safari, practica voicings y entrenamiento auditivo y recibe feedback al instante sin instalar ninguna app."
+primaryKeyword: "aprender piano de jazz en el navegador"
+secondaryKeywords: ["piano de jazz Web MIDI","práctica de piano en el navegador","práctica de piano de jazz online","app web piano de jazz"]
 originalUrl: "https://es.jazzify.jp/blog/learn-jazz-piano-in-your-browser/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "practice-guides"
-categoryLabel: "Guides de pratique"
-tags: ["apprendre piano jazz navigateur","Web MIDI piano jazz","pratique piano navigateur","piano jazz en ligne interactif","appli web piano jazz"]
+categoryLabel: "Guías de práctica"
+tags: ["aprender piano de jazz en el navegador","piano de jazz Web MIDI","práctica de piano en el navegador","práctica de piano de jazz online","app web piano de jazz"]
 relatedSlugs: ["jazz-piano-ear-training-app","jazz-piano-lessons-for-classical-pianists","how-long-to-learn-jazz-piano"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Vous pouvez <strong>apprendre le piano jazz dans votre navigateur</strong> — sans téléchargement sur un store, sans assistant d’installation ni mise à jour à attendre. Les navigateurs modernes gèrent le Web MIDI, qui permet à un site web de lire votre clavier en temps réel. Branchez un clavier MIDI USB, ouvrez un site d’entraînement et lancez vos quêtes de voicings, de formation auditive et d’improvisation en quelques secondes.</p>
+<p>Puedes <strong>aprender piano de jazz en tu navegador</strong>: sin descargas de la tienda de apps, sin asistentes de instalación y sin esperar actualizaciones. Los navegadores modernos admiten Web MIDI, lo que permite que una página web lea la señal de tu teclado en tiempo real. Conecta un controlador MIDI por USB, abre una plataforma de práctica y empieza a trabajar voicings, entrenamiento auditivo y misiones de improvisación en cuestión de segundos.</p>
 
-<p>Ce guide explique comment fonctionne la pratique jazz sur navigateur, quels navigateurs et appareils la prennent en charge, et à quoi vous attendre par rapport aux applis natives et aux cours classiques.</p>
+<p>Esta guía explica cómo funciona la práctica de jazz desde el navegador, qué navegadores y dispositivos la admiten y qué puedes esperar en comparación con las apps nativas y las clases tradicionales.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=learn-jazz-piano-in-your-browser_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="learn-jazz-piano-in-your-browser" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#how-web-midi-makes-browser-practice-possible">Comment le Web MIDI rend la pratique sur navigateur possible</a></li><li><a href="#browser-compatibility-in-2026">Compatibilité des navigateurs en 2026</a></li><li><a href="#what-browser-based-jazz-practice-looks-like">À quoi ressemble une séance jazz dans le navigateur</a></li><li><a href="#advantages-of-browser-based-learning">Les avantages de l’apprentissage sur navigateur</a></li><li><a href="#limitations-to-know">Les limites à connaître</a></li><li><a href="#browser-vs-native-app-when-each-wins">Navigateur ou appli native : quand chacun l’emporte</a></li><li><a href="#what-to-practice-in-the-browser">Que travailler dans le navigateur</a></li><li><a href="#setting-up-your-first-browser-session">Configurer votre première séance sur navigateur</a></li><li><a href="#jazzify-as-a-browser-based-practice-platform">Jazzify comme plateforme de pratique sur navigateur</a></li><li><a href="#tips-for-productive-browser-practice">Conseils pour des séances efficaces sur navigateur</a></li><li><a href="#mobile-browser-practice-on-iphone-and-android">Pratique sur navigateur mobile (iPhone et Android)</a></li><li><a href="#security-and-privacy">Sécurité et confidentialité</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=learn-jazz-piano-in-your-browser_top" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="top" data-article-slug="learn-jazz-piano-in-your-browser" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Plan Coaching: prueba gratuita de 7 días, luego 13 $/mes durante 2 meses" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#how-web-midi-makes-browser-practice-possible">Cómo Web MIDI hace posible practicar en el navegador</a></li><li><a href="#browser-compatibility-in-2026">Compatibilidad de navegadores en 2026</a></li><li><a href="#what-browser-based-jazz-practice-looks-like">Cómo es una sesión de práctica de jazz en el navegador</a></li><li><a href="#advantages-of-browser-based-learning">Ventajas de aprender en el navegador</a></li><li><a href="#limitations-to-know">Limitaciones que conviene conocer</a></li><li><a href="#browser-vs-native-app-when-each-wins">Navegador vs. app nativa: cuándo gana cada uno</a></li><li><a href="#what-to-practice-in-the-browser">Qué practicar en el navegador</a></li><li><a href="#setting-up-your-first-browser-session">Cómo configurar tu primera sesión en el navegador</a></li><li><a href="#jazzify-as-a-browser-based-practice-platform">Jazzify como plataforma de práctica en el navegador</a></li><li><a href="#tips-for-productive-browser-practice">Consejos para una práctica productiva en el navegador</a></li><li><a href="#mobile-browser-practice-on-iphone-and-android">Práctica en el navegador móvil en iPhone y Android</a></li><li><a href="#security-and-privacy">Seguridad y privacidad</a></li><li><a href="#summary">Resumen</a></li></ol></nav>
 
-<h2 id="how-web-midi-makes-browser-practice-possible">Comment le Web MIDI rend la pratique sur navigateur possible</h2>
+<h2 id="how-web-midi-makes-browser-practice-possible">Cómo Web MIDI hace posible practicar en el navegador</h2>
 
-<p>Le Web MIDI est une API de navigateur qui donne aux sites web l’accès aux périphériques MIDI connectés. Lorsque vous appuyez sur une touche de votre contrôleur, le navigateur reçoit un message MIDI (numéro de note, vélocité, note on/off) et le transmet à l’application web. Celle-ci peut alors :</p>
+<p>Web MIDI es una API del navegador que da acceso a los sitios web a los dispositivos MIDI conectados. Cuando pulsas una tecla en tu controlador, el navegador recibe un mensaje MIDI (número de nota, velocidad y encendido/apagado) y se lo envía a la aplicación web. A partir de ahí, la app puede:</p>
 
 <ul>
-  <li>Jouer un son via la Web Audio API.</li>
-  <li>Afficher un retour visuel (touches surlignées, notation).</li>
-  <li>Vérifier si vous avez joué le bon voicing ou le bon degré de la gamme.</li>
-  <li>Enregistrer votre tentative pour suivre votre progression.</li>
+  <li>Reproducir un sonido mediante la Web Audio API.</li>
+  <li>Mostrar retroalimentación visual (teclas iluminadas, notación).</li>
+  <li>Evaluar si tocaste el voicing o el grado de la escala correcto.</li>
+  <li>Registrar tu intento para seguir tu progreso.</li>
 </ul>
 
-<p>Il s’agit exactement des mêmes données MIDI que celles utilisées par les applis natives — seule la distribution change : une URL plutôt qu’une installation via un store.</p>
+<p>Son los mismos datos MIDI que usan las apps nativas; la diferencia es que accedes mediante una URL en lugar de instalar una aplicación desde una tienda.</p>
 
-<h2 id="browser-compatibility-in-2026">Compatibilité des navigateurs en 2026</h2>
+<h2 id="browser-compatibility-in-2026">Compatibilidad de navegadores en 2026</h2>
 
 <table>
   <thead>
-    <tr><th>Navigateur</th><th>Web MIDI</th><th>Plateforme</th><th>Remarques</th></tr>
+    <tr><th>Navegador</th><th>Web MIDI</th><th>Plataforma</th><th>Notas</th></tr>
   </thead>
   <tbody>
-    <tr><td>Chrome 89+</td><td>Support complet</td><td>Mac, Windows, Chromebook, Android</td><td>Le plus éprouvé pour les applis MIDI</td></tr>
-    <tr><td>Safari 14+</td><td>Support complet</td><td>Mac, iPad, iPhone</td><td>Autorisation requise par site</td></tr>
-    <tr><td>Edge (Chromium)</td><td>Support complet</td><td>Mac, Windows</td><td>Même moteur que Chrome</td></tr>
-    <tr><td>Firefox</td><td>Désactivé par défaut</td><td>Toutes</td><td>Déconseillé pour la pratique MIDI</td></tr>
+    <tr><td>Chrome 89+</td><td>Soporte completo</td><td>Mac, Windows, Chromebook, Android</td><td>El más probado para apps MIDI</td></tr>
+    <tr><td>Safari 14+</td><td>Soporte completo</td><td>Mac, iPad, iPhone</td><td>Requiere permiso por sitio web</td></tr>
+    <tr><td>Edge (Chromium)</td><td>Soporte completo</td><td>Mac, Windows</td><td>Mismo motor que Chrome</td></tr>
+    <tr><td>Firefox</td><td>Desactivado por defecto</td><td>Todas</td><td>No recomendado para práctica MIDI</td></tr>
   </tbody>
 </table>
 
-<p>Pour configurer un Mac, suivez notre guide <a href="https://es.jazzify.jp/blog/connect-midi-keyboard-mac/">connecter un clavier MIDI à un Mac</a>. Pour iPad, consultez <a href="https://es.jazzify.jp/blog/connect-midi-keyboard-ipad/">connecter un clavier MIDI à un iPad</a>.</p>
+<p>Para configurar en Mac, sigue <a href="https://es.jazzify.jp/blog/connect-midi-keyboard-mac/">conectar teclado MIDI a Mac</a>. Para iPad, consulta <a href="https://es.jazzify.jp/blog/connect-midi-keyboard-ipad/">conectar teclado MIDI a iPad</a>.</p>
 
-<h2 id="what-browser-based-jazz-practice-looks-like">À quoi ressemble une séance jazz dans le navigateur</h2>
+<h2 id="what-browser-based-jazz-practice-looks-like">Cómo es una sesión de práctica de jazz en el navegador</h2>
 
-<p>Voici le déroulé type sur une plateforme comme Jazzify :</p>
+<p>Una sesión típica en una plataforma como Jazzify:</p>
 
 <ol>
-  <li>Ouvrez le site dans Chrome ou Safari.</li>
-  <li>Branchez votre clavier MIDI en USB.</li>
-  <li>Autorisez l’accès MIDI lorsque le navigateur vous le demande (une seule fois par site).</li>
-  <li>Choisissez une quête guidée — par exemple « Shell voicings sur ii-V-I en C ».</li>
-  <li>Lisez la courte explication théorique à l’écran.</li>
-  <li>Jouez l’exercice : l’appli vérifie chaque note et indique immédiatement juste ou faux.</li>
-  <li>Passez à l’étape suivante ou recommencez jusqu’à valider.</li>
+  <li>Abre el sitio en Chrome o Safari.</li>
+  <li>Conecta tu teclado MIDI por USB.</li>
+  <li>Concede acceso MIDI cuando el navegador lo solicite (una sola vez por sitio).</li>
+  <li>Elige una misión guiada, por ejemplo: «Shell voicings sobre ii-V-I en C».</li>
+  <li>Lee la breve explicación teórica en pantalla.</li>
+  <li>Toca el ejercicio; la app comprueba cada nota y muestra si acertaste o no.</li>
+  <li>Avanza a la siguiente etapa o reintenta hasta superarla.</li>
 </ol>
 
-<p>L’ensemble — de l’ouverture du navigateur au premier accord joué — prend moins de deux minutes une fois votre clavier branché.</p>
+<p>Todo el flujo —desde abrir el navegador hasta tocar el primer ejercicio— lleva menos de dos minutos una vez que tu teclado está conectado.</p>
 
-<h2 id="advantages-of-browser-based-learning">Les avantages de l’apprentissage sur navigateur</h2>
+<h2 id="advantages-of-browser-based-learning">Ventajas de aprender en el navegador</h2>
 
-<h3>Aucune installation</h3>
+<h3>Sin instalación</h3>
 
-<p>Oubliez les comptes de store, les files de téléchargement et les conflits de version. Ajoutez l’URL à vos favoris et travaillez sur n’importe quel appareil compatible.</p>
+<p>Olvídate de cuentas de tiendas de apps, colas de descarga y versiones incompatibles. Guarda la URL en favoritos y practica en cualquier dispositivo compatible.</p>
 
-<h3>Toujours à jour</h3>
+<h3>Siempre actualizado</h3>
 
-<p>Nouvelles quêtes, correctifs et évolutions pédagogiques sont déployés instantanément. Vous n’avez jamais besoin de mettre une appli à jour manuellement.</p>
+<p>Las nuevas misiones, correcciones de errores y mejoras del currículo se despliegan al instante. Nunca tienes que actualizar una app manualmente.</p>
 
-<h3>Multiplateforme avec un seul compte</h3>
+<h3>Multiplataforma con una sola cuenta</h3>
 
-<p>Travaillez sur votre Mac le matin et sur votre iPad le soir en gardant la même progression. Les applis natives demandent souvent un achat distinct par plateforme.</p>
+<p>Practica en tu Mac por la mañana y en tu iPad por la noche con el mismo progreso. Las apps nativas suelen exigir compras independientes por plataforma.</p>
 
-<h3>Barrière d’essai réduite</h3>
+<h3>Menor barrera para probar</h3>
 
-<p>Cliquez sur un lien, branchez un clavier, lancez une quête gratuite. Inutile de télécharger 200 Mo avant de savoir si l’outil correspond à votre manière d’apprendre.</p>
+<p>Haz clic en un enlace, conecta un teclado y empieza una misión gratuita. No hace falta descargar una app de 200 MB antes de saber si la herramienta encaja con tu forma de aprender.</p>
 
-<h2 id="limitations-to-know">Les limites à connaître</h2>
+<h2 id="limitations-to-know">Limitaciones que conviene conocer</h2>
 
-<h3>Connexion internet requise</h3>
+<h3>Requiere conexión a internet</h3>
 
-<p>La plupart des applis web ont besoin d’une connexion pour charger les contenus et sauvegarder vos progrès. Le mode hors ligne n’est généralement pas disponible sans mise en cache dédiée (service workers).</p>
+<p>La mayoría de las apps de navegador necesitan conexión para cargar el contenido y guardar tu progreso. La práctica sin conexión no suele estar disponible salvo que la app use <em>service workers</em> con contenido en caché.</p>
 
-<h3>Gestion des autorisations du navigateur</h3>
+<h3>Gestión de permisos del navegador</h3>
 
-<p>Si vous refusez l’accès MIDI par erreur, vous devrez réinitialiser les permissions du site pour que l’appli fonctionne. C’est un réglage unique, pas une contrainte quotidienne.</p>
+<p>Si deniegas el acceso MIDI por accidente, tendrás que restablecer los permisos del sitio para que la app funcione. Es un ajuste puntual de configuración inicial, no un problema recurrente.</p>
 
-<h3>Latence audio variable selon l’appareil</h3>
+<h3>La latencia de audio varía según el dispositivo</h3>
 
-<p>Une liaison USB filaire sur Mac ou iPad offre généralement 5 à 15 ms de latence. Le MIDI Bluetooth ajoute 20 à 40 ms. Les Chromebook plus anciens peuvent présenter des délais de tampon audio plus élevés.</p>
+<p>Un cable USB en Mac o iPad suele ofrecer entre 5 y 15 ms de latencia. El MIDI por Bluetooth añade entre 20 y 40 ms. Los Chromebooks más antiguos pueden presentar mayores retrasos en el búfer de audio.</p>
 
-<h3>Pas d’accès au routage MIDI du système</h3>
+<h3>Sin acceso al enrutamiento MIDI del sistema operativo</h3>
 
-<p>Une appli navigateur ne peut pas router le MIDI vers plusieurs instruments virtuels en même temps comme le ferait un séquenceur (DAW). Pour l’entraînement et l’apprentissage pur, cela importe rarement.</p>
+<p>Las apps de navegador no pueden enrutar MIDI a través de varios instrumentos virtuales a la vez como lo hace un DAW. Para practicar y aprender, esto rara vez importa.</p>
 
-<h2 id="browser-vs-native-app-when-each-wins">Navigateur ou appli native : quand chacun l’emporte</h2>
+<h2 id="browser-vs-native-app-when-each-wins">Navegador vs. app nativa: cuándo gana cada uno</h2>
 
 <table>
   <thead>
-    <tr><th>Scénario</th><th>Navigateur</th><th>Appli native</th></tr>
+    <tr><th>Escenario</th><th>Navegador</th><th>App nativa</th></tr>
   </thead>
   <tbody>
-    <tr><td>Courte séance quotidienne</td><td>Mieux (lancement immédiat)</td><td>Acceptable</td></tr>
-    <tr><td>Pratique hors ligne en voyage</td><td>Faible</td><td>Mieux</td></tr>
-    <tr><td>Synchronisation entre appareils</td><td>Mieux</td><td>Variable</td></tr>
-    <tr><td>Latence MIDI la plus basse</td><td>Comparable (USB filaire)</td><td>Comparable</td></tr>
-    <tr><td>Essayer avant de s’engager</td><td>Mieux (accès direct)</td><td>Téléchargement requis</td></tr>
+    <tr><td>Sesión diaria rápida de práctica</td><td>Mejor (sin espera de arranque)</td><td>Aceptable</td></tr>
+    <tr><td>Práctica offline de viaje</td><td>Débil</td><td>Mejor</td></tr>
+    <tr><td>Sincronización entre dispositivos</td><td>Mejor</td><td>Variable</td></tr>
+    <tr><td>Menor latencia MIDI posible</td><td>Comparable (USB por cable)</td><td>Comparable</td></tr>
+    <tr><td>Probar antes de comprometerse</td><td>Mejor (acceso inmediato)</td><td>Requiere descarga</td></tr>
   </tbody>
 </table>
 
-<p>Pour un comparatif logiciel plus large, consultez <a href="https://es.jazzify.jp/blog/midi-piano-learning-software/">les logiciels d’apprentissage du piano MIDI</a>.</p>
+<p>Para una comparativa más amplia de programas, consulta <a href="https://es.jazzify.jp/blog/midi-piano-learning-software/">software de aprendizaje de piano MIDI</a>.</p>
 
-<h2 id="what-to-practice-in-the-browser">Que travailler dans le navigateur</h2>
+<h2 id="what-to-practice-in-the-browser">Qué practicar en el navegador</h2>
 
-<p>Les outils navigateur gèrent très bien ces axes jazz :</p>
+<p>Las herramientas de navegador resuelven muy bien estos temas de jazz:</p>
 
 <ul>
-  <li><strong>Construction d’accords et exercices de voicings</strong> — jouez les positions demandées avec vérification instantanée.</li>
-  <li><strong>Conduite des voix sur ii-V-I</strong> — enchaînez les accords avec le minimum de déplacement dans toutes les tonalités.</li>
-  <li><strong>Formation auditive</strong> — écoutez un accord ou une phrase et rejouez-les au clavier.</li>
-  <li><strong>Exercices gammes sur accords</strong> — jouez les degrés demandés sur une harmonie statique.</li>
-  <li><strong>Quêtes d’improvisation guidées</strong> — exercices de solo structurés avec retour sur les hauteurs.</li>
+  <li><strong>Construcción de acordes y ejercicios de voicing</strong>: toca las posiciones indicadas y recibe verificación inmediata.</li>
+  <li><strong>Conducción de voces en ii-V-I</strong>: enlaza acordes con el mínimo movimiento a través de las tonalidades.</li>
+  <li><strong>Entrenamiento auditivo</strong>: escucha un acorde o frase y repítelo en tu teclado.</li>
+  <li><strong>Ejercicios de escala sobre acorde</strong>: toca los grados asignados sobre una armonía estática.</li>
+  <li><strong>Misiones guiadas de improvisación</strong>: ejercicios estructurados de solo con feedback de afinación y notas.</li>
 </ul>
 
-<p>En revanche, ces outils restent plus limités pour le coaching d’improvisation libre, l’évaluation fine du sens du temps et l’interprétation du répertoire accompagné — des domaines où un professeur ou une jam session gardent tout leur intérêt.</p>
+<p>En cambio, son más limitadas para el coaching de improvisación libre, la evaluación fina del feel rítmico y la interpretación de repertorio con acompañamiento: en esos aspectos sigue sumando mucho un profesor o una jam session.</p>
 
-<h2 id="setting-up-your-first-browser-session">Configurer votre première séance sur navigateur</h2>
+<h2 id="setting-up-your-first-browser-session">Cómo configurar tu primera sesión en el navegador</h2>
 
-<h3>Matériel</h3>
+<h3>Hardware</h3>
 
-<p>Tout clavier MIDI USB compatible sans pilote (class-compliant) fonctionne. Un contrôleur 61 touches semi-lesté couvre la plupart des exercices jazz. Consultez <a href="https://es.jazzify.jp/blog/best-midi-keyboard-for-jazz-piano/">le meilleur clavier MIDI pour le piano jazz</a> pour bien choisir.</p>
+<p>Sirve cualquier teclado MIDI <em>class-compliant</em> con USB. Un controlador semipesado de 61 teclas cubre la mayoría de los ejercicios de jazz. Consulta <a href="https://es.jazzify.jp/blog/best-midi-keyboard-for-jazz-piano/">mejor teclado MIDI para piano de jazz</a> si necesitas orientación para comprar.</p>
 
-<h3>Logiciel (rien à installer)</h3>
+<h3>Software (no hay nada que instalar)</h3>
 
-<p>Utilisez Chrome ou Safari. Évitez Firefox pour le MIDI. Assurez-vous que votre navigateur est à jour avec les versions mentionnées plus haut.</p>
+<p>Usa Chrome o Safari. Evita Firefox para MIDI. Asegúrate de tener el navegador actualizado a las versiones indicadas arriba.</p>
 
-<h3>Vérification de la connexion</h3>
+<h3>Comprobación de conexión</h3>
 
 <ol>
-  <li>Branchez le clavier sur un port USB.</li>
-  <li>Ouvrez le site d’entraînement.</li>
-  <li>Autorisez l’accès MIDI.</li>
-  <li>Jouez le C central — vérifiez la réponse visuelle ou sonore.</li>
-  <li>Jouez un voicing de Dm7 à trois notes — vérifiez la détection polyphonique.</li>
+  <li>Conecta el teclado al puerto USB.</li>
+  <li>Abre el sitio de práctica.</li>
+  <li>Permite el acceso MIDI.</li>
+  <li>Toca el C central y confirma que hay respuesta visual o de audio.</li>
+  <li>Toca un voicing de tres notas de Dm7 y confirma la detección polifónica.</li>
 </ol>
 
-<h2 id="jazzify-as-a-browser-based-practice-platform">Jazzify comme plateforme de pratique sur navigateur</h2>
+<h2 id="jazzify-as-a-browser-based-practice-platform">Jazzify como plataforma de práctica en el navegador</h2>
 
-<p>Jazzify est conçu spécifiquement pour apprendre le piano jazz dans votre navigateur :</p>
-
-<ul>
-  <li><strong>Quêtes guidées</strong> — un parcours structuré allant des triades aux voicings rootless, à l’improvisation et à la formation auditive.</li>
-  <li><strong>Entrée clavier MIDI</strong> — jouez de vrais voicings, pas des boutons à l’écran.</li>
-  <li><strong>Retour en temps réel</strong> — évaluation immédiate de la hauteur, de l’orthographe harmonique et du timing.</li>
-  <li><strong>Modules de formation auditive</strong> — intégrés à vos exercices au clavier dans la même séance.</li>
-  <li><strong>Contenu d’introduction gratuit</strong> — essayez des quêtes avant de passer à la formule payante.</li>
-</ul>
-
-<p>Aucun téléchargement requis. Ouvrez le site, branchez votre clavier et démarrez la première quête.</p>
-
-<h2 id="tips-for-productive-browser-practice">Conseils pour des séances efficaces sur navigateur</h2>
+<p>Jazzify está diseñada específicamente para aprender piano de jazz desde el navegador:</p>
 
 <ul>
-  <li><strong>Privilégiez le câble USB</strong> — plutôt que le Bluetooth — pour les exercices rythmiques.</li>
-  <li><strong>Fermez les autres onglets</strong> susceptibles de mobiliser les ressources audio.</li>
-  <li><strong>Utilisez un casque</strong> pour bien entendre les retours sans déranger votre entourage.</li>
-  <li><strong>Mettez le site en favori</strong> pour éviter de saisir l’URL à chaque séance.</li>
-  <li><strong>Lancez un minuteur</strong> — 20 à 30 minutes concentrées valent mieux qu’une heure dispersée entre plusieurs exercices.</li>
-  <li><strong>Combinez avec l’écoute</strong> — le navigateur construit la technique ; les disques construisent le langage.</li>
+  <li><strong>Misiones guiadas</strong>: currículo estructurado desde tríadas hasta rootless voicings, improvisación y entrenamiento auditivo.</li>
+  <li><strong>Entrada por teclado MIDI</strong>: tocas voicings reales, no botones en pantalla.</li>
+  <li><strong>Feedback en tiempo real</strong>: evaluación inmediata de las notas, la formación de acordes y el tiempo.</li>
+  <li><strong>Módulos de entrenamiento auditivo</strong>: integrados con los ejercicios de teclado dentro de la misma sesión.</li>
+  <li><strong>Contenido introductorio gratuito</strong>: prueba las misiones antes de pasar al plan de pago.</li>
 </ul>
 
-<h2 id="mobile-browser-practice-on-iphone-and-android">Pratique sur navigateur mobile (iPhone et Android)</h2>
+<p>No requiere descargas. Abre el sitio, conecta tu teclado y empieza la primera misión.</p>
 
-<p>Safari sur iPhone gère le Web MIDI via un adaptateur USB-C ou Lightning. Sur Android, la compatibilité Chrome varie selon le fabricant : testez votre couple téléphone/clavier avant de compter dessus au quotidien. Les tablettes (iPad, tablettes Android) offrent généralement un confort d’écran nettement supérieur pour lire les consignes tout en jouant.</p>
-
-<p>Un écran de téléphone convient aux courtes séances de formation auditive mais paraît étroit pour les schémas de voicings. Réservez le téléphone aux exercices de 10 minutes, et utilisez un ordinateur portable ou une tablette pour vos séances complètes de 30 minutes.</p>
-
-<h2 id="security-and-privacy">Sécurité et confidentialité</h2>
-
-<p>L’accès Web MIDI est strictement limité à chaque site. Une appli d’entraînement ne peut lire votre clavier que sur son propre domaine — jamais sur l’ensemble de votre ordinateur. Si vous révoquez l’autorisation, le site perd immédiatement l’accès MIDI. Consultez les paramètres de site de votre navigateur pour vérifier quels sites disposent de cette permission.</p>
-
-<h2 id="summary">En résumé</h2>
+<h2 id="tips-for-productive-browser-practice">Consejos para una práctica productiva en el navegador</h2>
 
 <ul>
-  <li>Les navigateurs modernes (Chrome, Safari, Edge) gèrent le Web MIDI pour lire un clavier en temps réel sans installer d’appli.</li>
-  <li>La pratique jazz sur navigateur offre un accès instantané, une synchronisation multi-appareils et un contenu toujours à jour.</li>
-  <li>Branchez un clavier MIDI en USB filaire, autorisez le navigateur une seule fois et commencez les exercices guidés.</li>
-  <li>Les outils web excellent pour les voicings, la formation auditive et les quêtes structurées ; le professeur reste précieux pour le sens du temps et le phrasé.</li>
-  <li>Jazzify propose des quêtes guidées dans le navigateur avec retour MIDI — sans téléchargement.</li>
+  <li><strong>Usa USB por cable</strong> —no Bluetooth— para ejercicios rítmicos.</li>
+  <li><strong>Cierra otras pestañas</strong> que puedan competir por los recursos de audio.</li>
+  <li><strong>Usa auriculares</strong> para oír con claridad la respuesta y no molestar a nadie.</li>
+  <li><strong>Añade el sitio a favoritos</strong> para no teclear la URL en cada sesión.</li>
+  <li><strong>Pon un temporizador</strong>: 20–30 minutos enfocados superan una hora saltando distraídamente entre ejercicios.</li>
+  <li><strong>Combínalo con la escucha</strong>: la práctica en el navegador construye la técnica; las grabaciones construyen el lenguaje.</li>
 </ul>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=learn-jazz-piano-in-your-browser_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="learn-jazz-piano-in-your-browser" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<h2 id="mobile-browser-practice-on-iphone-and-android">Práctica en el navegador móvil en iPhone y Android</h2>
+
+<p>Safari en iPhone admite Web MIDI al conectarse mediante un adaptador USB-C o Lightning. La compatibilidad de Chrome en Android varía según el fabricante: prueba tu combinación concreta de teléfono y teclado antes de depender de ella para practicar a diario. Las tabletas (iPad y tabletas Android) suelen ofrecer un tamaño de pantalla más cómodo para leer las instrucciones mientras tocas.</p>
+
+<p>La pantalla del teléfono sirve para sesiones cortas de entrenamiento auditivo, pero resulta estrecha para diagramas de voicings. Usa el móvil para ejercicios de 10 minutos y un portátil o una tableta para sesiones completas de 30 minutos.</p>
+
+<h2 id="security-and-privacy">Seguridad y privacidad</h2>
+
+<p>El acceso Web MIDI está limitado a cada sitio web. Una app de práctica solo puede leer la entrada de tu teclado en su propio dominio, nunca de forma global en todo el ordenador. Si revocas el permiso, el sitio pierde el acceso MIDI al instante. Revisa la configuración de sitios de tu navegador para ver qué páginas tienen permiso MIDI.</p>
+
+<h2 id="summary">Resumen</h2>
+
+<ul>
+  <li>Los navegadores modernos (Chrome, Safari, Edge) admiten Web MIDI para recibir datos del teclado en tiempo real sin instalar una app.</li>
+  <li>Practicar jazz en el navegador ofrece acceso instantáneo, sincronización entre dispositivos y contenido siempre actualizado.</li>
+  <li>Conecta un teclado MIDI por USB con cable, concede permiso al navegador una sola vez y empieza los ejercicios guiados.</li>
+  <li>Las herramientas web destacan en ejercicios de voicing, entrenamiento auditivo y misiones estructuradas; un profesor sigue siendo valioso para el feel rítmico y el fraseo.</li>
+  <li>Jazzify ofrece misiones guiadas en el navegador con feedback MIDI, sin necesidad de descargas.</li>
+</ul>
+
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=learn-jazz-piano-in-your-browser_bottom" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="bottom" data-article-slug="learn-jazz-piano-in-your-browser" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Campaña del plan Coaching: prueba gratuita + primeros 2 meses por 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

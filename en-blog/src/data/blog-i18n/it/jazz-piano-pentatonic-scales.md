@@ -1,166 +1,166 @@
 ---
-title: "Les gammes pentatoniques pour improviser au piano jazz"
+title: "Le scale pentatoniche per improvvisare al pianoforte jazz"
 slug: "jazz-piano-pentatonic-scales"
 translationKey: "jazz-piano-pentatonic-scales"
-description: "Les gammes pentatoniques au piano jazz : pentatoniques majeure, mineure et suspendue, liens avec les voicings et idées de solo sur ii-V-I et morceaux modaux."
-primaryKeyword: "gammes pentatoniques piano jazz"
-secondaryKeywords: ["improvisation pentatonique piano jazz","pentatonique mineure jazz","pentatonique majeure piano"]
+description: "Le scale pentatoniche al pianoforte jazz: pentatoniche maggiore, minore e sospesa, legami con i voicing e idee di assolo su ii-V-I e brani modali."
+primaryKeyword: "scale pentatoniche pianoforte jazz"
+secondaryKeywords: ["improvvisazione pentatonica pianoforte jazz","pentatonica minore jazz","pentatonica maggiore pianoforte"]
 originalUrl: "https://it.jazzify.jp/blog/jazz-piano-pentatonic-scales/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "theory-voicings"
-categoryLabel: "Théorie & voicings"
-tags: ["gammes pentatoniques piano jazz","improvisation pentatonique piano jazz","pentatonique mineure jazz","pentatonique majeure piano"]
+categoryLabel: "Teoria & voicing"
+tags: ["scale pentatoniche pianoforte jazz","improvvisazione pentatonica pianoforte jazz","pentatonica minore jazz","pentatonica maggiore pianoforte"]
 relatedSlugs: ["jazz-piano-bebop-scales","jazz-piano-chord-melody","jazz-piano-walking-bass-lines"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Les <strong>gammes pentatoniques</strong> figurent parmi les outils d’improvisation les plus efficaces au piano jazz : cinq notes toujours consonantes, faciles à doigter sur tout le clavier et applicables aux accords majeurs, mineurs et de dominante sans théorie modale exhaustive. McCoy Tyner, Herbie Hancock et les pianistes modernes s’en servent pour bâtir des lignes qui glissent avec naturel sur des grilles complexes.</p>
+<p>Le <strong>scale pentatoniche</strong> sono tra gli strumenti di improvvisazione più efficaci al pianoforte jazz: cinque note sempre consonanti, comode da diteggiare su tutta la tastiera e applicabili ad accordi maggiori, minori e di dominante senza una teoria modale esaustiva. McCoy Tyner, Herbie Hancock e i pianisti moderni le usano per costruire linee che scorrono con naturalezza su griglie complesse.</p>
 
-<p>Ce guide passe en revue les pentatoniques majeure, mineure et suspendue, les associations accord-gamme et des stratégies de doigté propres au piano.</p>
+<p>Questa guida esamina le pentatoniche maggiore, minore e sospesa, gli abbinamenti accordo-scala e strategie di diteggiatura pensate per il pianoforte.</p>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-pentatonic-scales_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-piano-pentatonic-scales" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Table des matières"><strong>Table des matières</strong><ol><li><a href="#three-essential-pentatonics">Trois pentatoniques essentielles</a></li><li><a href="#why-pentatonics-work-in-jazz">Pourquoi les pentatoniques fonctionnent en jazz</a></li><li><a href="#chord-scale-pairings-quick-reference">Associations accord-gamme : mémo rapide</a></li><li><a href="#pentatonics-on-ii-v-i">Les pentatoniques sur ii–V–I</a></li><li><a href="#modal-application-so-what-and-dorian">Application modale : So What et mode dorien</a></li><li><a href="#piano-fingering-and-patterns">Doigtés et schémas au piano</a></li><li><a href="#building-lines-that-do-not-sound-elementary">Construire des lignes qui ne sonnent pas scolaires</a></li><li><a href="#pentatonics-and-quartal-voicings">Pentatoniques et voicings en quartes</a></li><li><a href="#transposing-pentatonics-through-keys">Transposer les pentatoniques dans toutes les tonalités</a></li><li><a href="#common-mistakes">Les erreurs fréquentes</a></li><li><a href="#practice-routine">Routine d’entraînement</a></li><li><a href="#pentatonic-patterns-across-the-keyboard">Motifs pentatoniques sur tout le clavier</a></li><li><a href="#major-pentatonic-from-the-fifth">La pentatonique majeure à partir de la quinte</a></li><li><a href="#articulation-and-swing-on-pentatonic-lines">Articulation et swing sur les phrases pentatoniques</a></li><li><a href="#group-practice-and-jam-sessions">Jeu en groupe et jam sessions</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<nav class="article-toc" aria-label="Indice"><strong>Indice</strong><ol><li><a href="#three-essential-pentatonics">Tre pentatoniche essenziali</a></li><li><a href="#why-pentatonics-work-in-jazz">Perché le pentatoniche funzionano nel jazz</a></li><li><a href="#chord-scale-pairings-quick-reference">Abbinamenti accordo-scala: promemoria rapido</a></li><li><a href="#pentatonics-on-ii-v-i">Le pentatoniche sul ii–V–I</a></li><li><a href="#modal-application-so-what-and-dorian">Applicazione modale: So What e modo dorico</a></li><li><a href="#piano-fingering-and-patterns">Diteggiature e schemi al pianoforte</a></li><li><a href="#building-lines-that-do-not-sound-elementary">Costruire linee che non suonino scolastiche</a></li><li><a href="#pentatonics-and-quartal-voicings">Pentatoniche e voicing per quarte</a></li><li><a href="#transposing-pentatonics-through-keys">Trasporre le pentatoniche in tutte le tonalità</a></li><li><a href="#common-mistakes">Gli errori frequenti</a></li><li><a href="#practice-routine">Routine di allenamento</a></li><li><a href="#pentatonic-patterns-across-the-keyboard">Pattern pentatonici su tutta la tastiera</a></li><li><a href="#major-pentatonic-from-the-fifth">La pentatonica maggiore a partire dalla quinta</a></li><li><a href="#articulation-and-swing-on-pentatonic-lines">Articolazione e swing sulle frasi pentatoniche</a></li><li><a href="#group-practice-and-jam-sessions">Suonare in gruppo e jam session</a></li><li><a href="#summary">Riepilogo</a></li></ol></nav>
 
-<h2 id="three-essential-pentatonics">Trois pentatoniques essentielles</h2>
+<h2 id="three-essential-pentatonics">Tre pentatoniche essenziali</h2>
 
-<h3>Pentatonique majeure</h3>
+<h3>Pentatonica maggiore</h3>
 
-<p>À partir de C : <strong>C–D–E–G–A</strong> (1, 2, 3, 5, 6). Aucun demi-ton — d’où son caractère ouvert et lumineux.</p>
+<p>Da C: <strong>C–D–E–G–A</strong> (1, 2, 3, 5, 6). Nessun semitono — da qui il suo carattere aperto e luminoso.</p>
 
-<h3>Pentatonique mineure</h3>
+<h3>Pentatonica minore</h3>
 
-<p>À partir de A : <strong>A–C–D–E–G</strong> (1, b3, 4, 5, b7). Relative de la pentatonique de C majeur — mêmes notes, tonique différente.</p>
+<p>Da A: <strong>A–C–D–E–G</strong> (1, b3, 4, 5, b7). Relativa della pentatonica di C maggiore — stesse note, tonica diversa.</p>
 
-<h3>Pentatonique suspendue (sus)</h3>
+<h3>Pentatonica sospesa (sus)</h3>
 
-<p>À partir de C : <strong>C–D–F–G–B</strong> ou variantes sans tierce — utile sur les accords sus4 et modaux.</p>
+<p>Da C: <strong>C–D–F–G–B</strong> oppure varianti senza terza — utile su accordi sus4 e contesti modali.</p>
 
-<h2 id="why-pentatonics-work-in-jazz">Pourquoi les pentatoniques fonctionnent en jazz</h2>
+<h2 id="why-pentatonics-work-in-jazz">Perché le pentatoniche funzionano nel jazz</h2>
 
-<p>Les pentatoniques évitent les frottements avec les notes guides. Sur Cmaj7, la pentatonique de C majeur contient les notes d’accord C, E, G ainsi que les extensions D (9) et A (13) — toutes consonantes.</p>
+<p>Le pentatoniche evitano attriti con le note guida. Su Cmaj7, la pentatonica di C maggiore contiene le note dell’accordo C, E, G insieme alle estensioni D (9) e A (13) — tutte consonanti.</p>
 
-<p>Sur Dm7, la pentatonique mineure de D (D–F–G–A–C) fait sonner 1, b3, 11, 5, b7 — toute la couleur mineure septième sans note à éviter.</p>
+<p>Su Dm7, la pentatonica minore di D (D–F–G–A–C) fa risuonare 1, b3, 11, 5, b7 — tutto il colore minore settima senza note da evitare.</p>
 
-<p>Sur G7, la pentatonique mineure de G (G–Bb–C–D–F) dessine 1, b7, b9/#9, 11, b13 — une dominante teintée de blues sans énoncer explicitement chaque altération.</p>
+<p>Su G7, la pentatonica minore di G (G–Bb–C–D–F) disegna 1, b7, b9/#9, 11, b13 — una dominante venata di blues senza dover enunciare ogni singola alterazione.</p>
 
-<h2 id="chord-scale-pairings-quick-reference">Associations accord-gamme : mémo rapide</h2>
+<h2 id="chord-scale-pairings-quick-reference">Abbinamenti accordo-scala: promemoria rapido</h2>
 
 <table>
   <thead>
-    <tr><th>Accord</th><th>Pentatonique recommandée</th><th>Notes (depuis la fondamentale)</th></tr>
+    <tr><th>Accordo</th><th>Pentatonica consigliata</th><th>Note (dalla fondamentale)</th></tr>
   </thead>
   <tbody>
-    <tr><td>Cmaj7</td><td>Pentatonique majeure de C</td><td>C–D–E–G–A</td></tr>
-    <tr><td>Dm7</td><td>Pentatonique mineure de D</td><td>D–F–G–A–C</td></tr>
-    <tr><td>G7</td><td>Pentatonique mineure de G ou de D</td><td>G–Bb–C–D–F ou D–F–G–A–C</td></tr>
-    <tr><td>Am7</td><td>Pentatonique mineure de A</td><td>A–C–D–E–G</td></tr>
+    <tr><td>Cmaj7</td><td>Pentatonica maggiore di C</td><td>C–D–E–G–A</td></tr>
+    <tr><td>Dm7</td><td>Pentatonica minore di D</td><td>D–F–G–A–C</td></tr>
+    <tr><td>G7</td><td>Pentatonica minore di G o di D</td><td>G–Bb–C–D–F oppure D–F–G–A–C</td></tr>
+    <tr><td>Am7</td><td>Pentatonica minore di A</td><td>A–C–D–E–G</td></tr>
   </tbody>
 </table>
 
-<p>Sur un ii–V–I en C (Dm7–G7–Cmaj7), beaucoup de musiciens jouent une unique pentatonique mineure de D sur les trois accords — l’astuce consistant à partir du ii.</p>
+<p>Su un ii–V–I in C (Dm7–G7–Cmaj7), molti musicisti usano un’unica pentatonica minore di D su tutti e tre gli accordi — il trucco sta nel partire dal ii.</p>
 
-<h2 id="pentatonics-on-ii-v-i">Les pentatoniques sur ii–V–I</h2>
+<h2 id="pentatonics-on-ii-v-i">Le pentatoniche sul ii–V–I</h2>
 
-<p>Approche 1 — une seule gamme : pentatonique mineure de D sur Dm7, G7 et Cmaj7. Simple, cohérente et légèrement blues sur la tonique.</p>
+<p>Approccio 1 — una sola scala: pentatonica minore di D su Dm7, G7 e Cmaj7. Semplice, coerente e leggermente blues sulla tonica.</p>
 
-<p>Approche 2 — changer de tonique : D mineur sur Dm7, G mineur sur G7, C majeur sur Cmaj7. Le contour harmonique est plus lisible.</p>
+<p>Approccio 2 — cambiare tonica: D minore su Dm7, G minore su G7, C maggiore su Cmaj7. Il profilo armonico diventa più nitido.</p>
 
-<p>Approche 3 — superposition pentatonique : sur G7, jouez la pentatonique majeure de C (C–D–E–G–A) pour une couleur lydienne dominante (#11 du point de vue de G).</p>
+<p>Approccio 3 — sovrapposizione pentatonica: su G7 suona la pentatonica maggiore di C (C–D–E–G–A) per ottenere una sfumatura lidia dominante (#11 rispetto a G).</p>
 
-<p>Contexte fonctionnel : <a href="https://it.jazzify.jp/blog/jazz-ii-v-i-progression/">guide de la progression ii–V–I</a>.</p>
+<p>Contesto funzionale: <a href="https://it.jazzify.jp/blog/jazz-ii-v-i-progression/">guida alla progressione ii–V–I</a>.</p>
 
-<h2 id="modal-application-so-what-and-dorian">Application modale : So What et mode dorien</h2>
+<h2 id="modal-application-so-what-and-dorian">Applicazione modale: So What e modo dorico</h2>
 
-<p>Sur D dorien, la pentatonique mineure de D (D–F–G–A–C) est le réservoir mélodique par défaut. Sur Eb dorien, utilisez la pentatonique mineure de Eb (Eb–Gb–Ab–Bb–Db).</p>
+<p>Su D dorico la pentatonica minore di D (D–F–G–A–C) è il serbatoio melodico predefinito. Su Eb dorico usa la pentatonica minore di Eb (Eb–Gb–Ab–Bb–Db).</p>
 
-<p>À la manière de McCoy Tyner : jouez la pentatonique majeure de F (F–G–A–C–D) sur Dm7 — construite sur la tierce mineure — pour évoquer des empilements de quartes.</p>
+<p>Alla maniera di McCoy Tyner: suona la pentatonica maggiore di F (F–G–A–C–D) su Dm7 — costruita sulla terza minore — per evocare sovrapposizioni di quarte.</p>
 
-<p>Contexte de comping modal : <a href="https://it.jazzify.jp/blog/jazz-piano-so-what-modal/">So What en D dorien</a>.</p>
+<p>Contesto di comping modal: <a href="https://it.jazzify.jp/blog/jazz-piano-so-what-modal/">So What in D dorico</a>.</p>
 
-<h2 id="piano-fingering-and-patterns">Doigtés et schémas au piano</h2>
+<h2 id="piano-fingering-and-patterns">Diteggiature e schemi al pianoforte</h2>
 
-<p>Regroupez la pentatonique par cellules de deux notes pour gagner en vélocité :</p>
-
-<ul>
-  <li>Pentatonique majeure de C à la main droite : 1–2 sur C–D, 1–2 sur E–G, pouce sur A — adaptez à la taille de votre main</li>
-  <li>Enchaînez des groupes ascendants de quatre doubles croches : C–D–E–G, D–E–G–A, E–G–A–C</li>
-</ul>
-
-<p>Main gauche en shell voicings pendant que la main droite déroule des motifs pentatoniques — un classique pour travailler l’indépendance.</p>
-
-<h2 id="building-lines-that-do-not-sound-elementary">Construire des lignes qui ne sonnent pas scolaires</h2>
-
-<p>Jouées en montées et descentes droites, les pentatoniques sonnent comme des gammes d’étude. Voici comment y remédier :</p>
+<p>Raggruppa la pentatonica in cellule di due note per guadagnare velocità:</p>
 
 <ul>
-  <li><strong>Sauter des notes :</strong> C–E–G–A–D–G plutôt que des suites conjointes</li>
-  <li><strong>Déplacement rythmique :</strong> démarrer le motif sur le temps 2 ou le « et » du 4</li>
-  <li><strong>Mélanger avec les notes d’accord :</strong> insérer B (maj7) sur Cmaj7 pendant un temps puis revenir à la pentatonique</li>
-  <li><strong>Séquences :</strong> transposer un motif de quatre notes d’un ton vers le haut à chaque répétition</li>
+  <li>Pentatonica maggiore di C alla mano destra: 1–2 su C–D, 1–2 su E–G, pollice su A — adattando alla dimensione della tua mano</li>
+  <li>Concatena gruppi ascendenti di quattro semicrome: C–D–E–G, D–E–G–A, E–G–A–C</li>
 </ul>
 
-<h2 id="pentatonics-and-quartal-voicings">Pentatoniques et voicings en quartes</h2>
+<p>Mano sinistra su shell voicing mentre la mano destra snocciola pattern pentatonici — un classico per allenare l’indipendenza.</p>
 
-<p>Les notes pentatoniques s’alignent naturellement sur les accords en quartes. Les notes C–D–E–G–A s’intègrent dans des voicings en quartes bâtis sur D ou G. Accompagnez en quartes à la main gauche et improvisez avec la pentatonique associée à la main droite pour obtenir une sonorité unifiée.</p>
+<h2 id="building-lines-that-do-not-sound-elementary">Costruire linee che non suonino scolastiche</h2>
 
-<p>Consultez <a href="https://it.jazzify.jp/blog/jazz-piano-quartal-voicings/">les voicings en quartes au piano jazz</a>.</p>
-
-<h2 id="transposing-pentatonics-through-keys">Transposer les pentatoniques dans toutes les tonalités</h2>
-
-<p>Travaillez la pentatonique mineure de D dans tout le cycle des quartes : D, G, C, F, Bb, Eb, Ab, Db, Gb, B, E, A. Une tonalité par chorus sur une boucle de ii–V–I en piste d’accompagnement.</p>
-
-<p>Énoncez les cinq notes à voix haute avant de jouer — cela relie l’intellect aux doigts.</p>
-
-<h2 id="common-mistakes">Les erreurs fréquentes</h2>
+<p>Suonate salendo e scendendo per gradi congiunti, le pentatoniche suonano come esercizi. Ecco come rimediare:</p>
 
 <ul>
-  <li>Utiliser une pentatonique majeure à partir d’une mauvaise fondamentale sur un accord mineur (la pentatonique de C majeur sur Dm7 inclut E bécarre, qui contraste avec le contexte de tierce mineure F s’il est appuyé sur les temps forts)</li>
-  <li>Négliger le rythme — enchaîner les notes trop vite sans feeling swing</li>
-  <li>Ne jamais quitter la pentatonique — glissez ponctuellement des notes de passage chromatiques issues des gammes bebop</li>
+  <li><strong>Saltare note:</strong> C–E–G–A–D–G invece di successioni contigue</li>
+  <li><strong>Spostamento ritmico:</strong> iniziare il motivo sul tempo 2 o sul «e» del 4</li>
+  <li><strong>Mescolare con le note dell’accordo:</strong> inserire B (maj7) su Cmaj7 per un battito e poi rientrare nella pentatonica</li>
+  <li><strong>Progressioni (sequenze):</strong> trasporre un motivo di quattro note un tono più in alto a ogni ripetizione</li>
 </ul>
 
-<h2 id="practice-routine">Routine d’entraînement</h2>
+<h2 id="pentatonics-and-quartal-voicings">Pentatoniche e voicing per quarte</h2>
+
+<p>Le note pentatoniche si allineano naturalmente agli accordi per quarte. Le note C–D–E–G–A rientrano nei voicing per quarte costruiti su D o su G. Accompagna per quarte alla mano sinistra e improvvisa con la pentatonica associata alla mano destra per ottenere una sonorità unitaria.</p>
+
+<p>Leggi <a href="https://it.jazzify.jp/blog/jazz-piano-quartal-voicings/">i voicing quartali al pianoforte jazz</a>.</p>
+
+<h2 id="transposing-pentatonics-through-keys">Trasporre le pentatoniche in tutte le tonalità</h2>
+
+<p>Studia la pentatonica minore di D lungo tutto il circolo delle quarte: D, G, C, F, Bb, Eb, Ab, Db, Gb, B, E, A. Una tonalità per chorus su un loop di ii–V–I con traccia di accompagnamento.</p>
+
+<p>Nomina ad alta voce le cinque note prima di suonare — collega l’intelletto alle dita.</p>
+
+<h2 id="common-mistakes">Gli errori frequenti</h2>
+
+<ul>
+  <li>Usare una pentatonica maggiore dalla fondamentale sbagliata su un accordo minore (la pentatonica di C maggiore su Dm7 include E naturale, che contrasta con la terza minore F se appoggiato sui tempi forti)</li>
+  <li>Trascurare il ritmo — inanellare note troppo in fretta senza feeling swing</li>
+  <li>Non uscire mai dalla pentatonica — inserisci di tanto in tanto note di passaggio cromatiche prese dalle scale bebop</li>
+</ul>
+
+<h2 id="practice-routine">Routine di allenamento</h2>
 
 <ol>
-  <li>Apprenez les pentatoniques de C majeur, A mineur et D mineur sur deux octaves, mains séparées.</li>
-  <li>Improvisez sur Dm7–G7–Cmaj7 uniquement avec la pentatonique mineure de D — 5 minutes.</li>
-  <li>Passez à G mineur sur G7 et C majeur sur Cmaj7 — comparez le rendu.</li>
-  <li>Appliquez-les sur un vamp modal de Dm7 — 120 BPM, 8 mesures.</li>
-  <li>Composez quatre motifs pentatoniques de quatre mesures ; transposez-les en F et Bb.</li>
+  <li>Impara le pentatoniche di C maggiore, A minore e D minore su due ottave, a mani separate.</li>
+  <li>Improvvisa su Dm7–G7–Cmaj7 usando solo la pentatonica minore di D — 5 minuti.</li>
+  <li>Passa a G minore su G7 e C maggiore su Cmaj7 — confronta il risultato.</li>
+  <li>Applicale su un vamp modale di Dm7 — 120 BPM, 8 battute.</li>
+  <li>Crea quattro motivi pentatonici di quattro battute e trasponili in F e Bb.</li>
 </ol>
 
-<h2 id="pentatonic-patterns-across-the-keyboard">Motifs pentatoniques sur tout le clavier</h2>
+<h2 id="pentatonic-patterns-across-the-keyboard">Pattern pentatonici su tutta la tastiera</h2>
 
-<p>Repérez les positions à cinq notes en démarrant sur chaque note d’accord de Dm7 : depuis D, depuis F, depuis A et depuis C. Chaque rotation met en relief des extensions différentes tout en restant dans le réservoir de la pentatonique mineure. Consacrez une séance par semaine à changer de note de départ toutes les deux mesures sur un vamp de Dm7 afin de développer la même fluidité sur le clavier qu’un guitariste sur le manche.</p>
+<p>Individua le posizioni a cinque note partendo da ogni nota dell’accordo di Dm7: da D, da F, da A e da C. Ogni rotazione mette in luce estensioni diverse pur restando dentro il serbatoio della pentatonica minore. Dedica una sessione a settimana a cambiare nota di partenza ogni due battute su un vamp di Dm7 per sviluppare sulla tastiera la stessa fluidità che un chitarrista ha sul manico.</p>
 
-<p>À tempo rapide, réduisez les motifs à des cellules de trois notes (D–F–A, F–A–C) pour créer des séquences façon bebop sans parcourir des octaves entières.</p>
+<p>A tempi rapidi riduci i pattern a cellule di tre note (D–F–A, F–A–C) per creare sequenze in stile bebop senza dover coprire intere ottave.</p>
 
-<h2 id="major-pentatonic-from-the-fifth">La pentatonique majeure à partir de la quinte</h2>
+<h2 id="major-pentatonic-from-the-fifth">La pentatonica maggiore a partire dalla quinta</h2>
 
-<p>Sur Cmaj7, la pentatonique majeure de G (G–A–B–D–E) souligne les degrés 5, 13, 7, 9 et 3 de l’accord — idéale pour des phrases lumineuses sur les mesures de tonique. Sur G7, la pentatonique mineure de D vise des extensions similaires par rapport à la dominante. Construisez vos pentatoniques à partir d’autres notes d’accord que la fondamentale pour cesser de démarrer toujours au même endroit.</p>
+<p>Su Cmaj7, la pentatonica maggiore di G (G–A–B–D–E) valorizza i gradi 5, 13, 7, 9 e 3 dell’accordo — ideale per frasi luminose sulle battute di tonica. Su G7, la pentatonica minore di D punta a estensioni simili rispetto alla dominante. Costruisci le pentatoniche partendo da altre note dell’accordo oltre alla fondamentale per smettere di iniziare sempre dallo stesso punto.</p>
 
-<p>Associez cet exercice au comping en shell voicings à la main gauche : improvisez deux chorus sur un blues en F en utilisant uniquement la pentatonique mineure de F, puis uniquement la pentatonique mineure de Bb sur les mesures de Bb7.</p>
+<p>Abbina questo esercizio al comping con shell voicing alla mano sinistra: improvvisa due chorus su un blues in F usando solo la pentatonica minore di F, poi solo la pentatonica minore di Bb sulle battute di Bb7.</p>
 
-<h2 id="articulation-and-swing-on-pentatonic-lines">Articulation et swing sur les phrases pentatoniques</h2>
+<h2 id="articulation-and-swing-on-pentatonic-lines">Articolazione e swing sulle frasi pentatoniche</h2>
 
-<p>Des traits pentatoniques sans articulation sonnent comme des exercices. Accentuez les temps 2 et 4, laissez de courts silences entre les cellules de quatre notes et n’employez le legato qu’à l’intérieur d’une cellule, pas sur toute une octave. Enregistrez 30 secondes puis comparez à un disque de Grant Green ou McCoy Tyner — ajustez la densité d’articulation avant d’ajouter plus de notes.</p>
+<p>Passaggi pentatonici privi di articolazione suonano come studi scolastici. Accentua i tempi 2 e 4, lascia brevi pause tra le cellule di quattro note e usa il legato solo all’interno di una cellula, non lungo un’intera ottava. Registra 30 secondi e confrontali con un disco di Grant Green o McCoy Tyner — regola la densità dell’articolazione prima di aggiungere più note.</p>
 
-<h2 id="group-practice-and-jam-sessions">Jeu en groupe et jam sessions</h2>
+<h2 id="group-practice-and-jam-sessions">Suonare in gruppo e jam session</h2>
 
-<p>En jam, les pentatoniques vous maintiennent dans la tonalité lorsque la grille défile plus vite que votre analyse. En cas de doute sur un ii–V–I, rabattez-vous sur la pentatonique mineure du ii plutôt que de vous figer. Passez ensuite aux gammes bebop sur les mesures de V une fois la forme bien assimilée.</p>
+<p>In jam le pentatoniche ti tengono in tonalità quando la griglia scorre più veloce della tua analisi. Nel dubbio su un ii–V–I, appoggiati alla pentatonica minore del ii invece di bloccarti. Passa poi alle scale bebop sulle battute di V non appena la forma è ben assimilata.</p>
 
-<p>Imprimez une fiche récapitulative d’une page pour les tonalités que vous jouez le plus souvent en jam — C, F, Bb et G — et scotchez-la sur votre pupitre durant vos six premiers mois d’improvisation. Mettez-la à jour au fil de votre répertoire.</p>
+<p>Stampa una scheda riepilogativa di una pagina per le tonalità che suoni più spesso in jam — C, F, Bb e G — e tienila sul leggio durante i tuoi primi sei mesi di improvvisazione. Aggiornala man mano che cresce il tuo repertorio.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="summary">Riepilogo</h2>
 
 <ul>
-  <li>La pentatonique majeure (1–2–3–5–6) convient aux accords maj7 et aux couleurs lydiennes.</li>
-  <li>La pentatonique mineure (1–b3–4–5–b7) convient aux m7, au mode dorien et au blues de dominante.</li>
-  <li>La pentatonique mineure de D fonctionne sur l’ensemble d’un ii–V–I en C.</li>
-  <li>Cassez les gammes linéaires grâce aux sauts, aux décalages rythmiques et aux motifs.</li>
-  <li>Associez-les aux voicings en quartes pour un jeu modal moderne.</li>
+  <li>La pentatonica maggiore (1–2–3–5–6) si adatta agli accordi maj7 e ai colori lidi.</li>
+  <li>La pentatonica minore (1–b3–4–5–b7) si adatta a m7, modo dorico e blues di dominante.</li>
+  <li>La pentatonica minore di D funziona sull’intero ii–V–I in C.</li>
+  <li>Spezza le scale lineari con salti, spostamenti ritmici e motivi.</li>
+  <li>Abbinale ai voicing per quarte per un linguaggio modale moderno.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-pentatonic-scales_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-pentatonic-scales" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

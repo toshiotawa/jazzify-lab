@@ -1,141 +1,141 @@
 ---
-title: "Waltz for Debby by Bill Evans Trio: Album Guide and Listening Notes"
+title: "Bill Evans Trio《Waltz for Debby》：專輯指南與聆聽筆記"
 slug: "album-waltz-for-debby"
 translationKey: "album-waltz-for-debby"
-description: "Explore the Waltz for Debby album with its verified Village Vanguard date, trio personnel, original track list, and focused piano notes."
-primaryKeyword: "Waltz for Debby album"
-secondaryKeywords: ["Bill Evans Waltz for Debby","Waltz for Debby personnel","Village Vanguard 1961","Waltz for Debby track list"]
+description: "探索專輯《Waltz for Debby》，包含經核實的 Village Vanguard 演出日期、三重奏陣容、原始曲目表，以及聚焦爵士鋼琴的聆聽筆記。"
+primaryKeyword: "Waltz for Debby 專輯"
+secondaryKeywords: ["Bill Evans Waltz for Debby","Waltz for Debby 陣容","Village Vanguard 1961","Waltz for Debby 曲目"]
 originalUrl: "https://zh-hant.jazzify.jp/blog/album-waltz-for-debby/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "album-guides"
 categoryLabel: "專輯指南"
-tags: ["Waltz for Debby album","Bill Evans Waltz for Debby","Waltz for Debby personnel","Village Vanguard 1961","Waltz for Debby track list"]
+tags: ["Waltz for Debby 專輯","Bill Evans Waltz for Debby","Waltz for Debby 陣容","Village Vanguard 1961","Waltz for Debby 曲目"]
 relatedSlugs: ["album-blue-train","album-kind-of-blue","album-maiden-voyage"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>The <strong><cite>Waltz for Debby</cite> album</strong> captures the Bill Evans Trio at the Village Vanguard on June 25, 1961. Bill Evans, Scott LaFaro, and Paul Motian do not treat piano, bass, and drums as fixed lead-and-accompaniment roles. They shape the music through changing density, independent melodic lines, and close attention to one another’s timing.</p>
+<p><strong><cite>Waltz for Debby</cite> 這張專輯</strong>記錄了 Bill Evans Trio 於 1961 年 6 月 25 日在 Village Vanguard 的演出。Bill Evans、Scott LaFaro 與 Paul Motian 並沒有將鋼琴、貝斯與鼓局限在固定的主奏與伴奏角色之中；他們透過不斷變化的織體密度、獨立的旋律線條，以及對彼此時機的細膩覺察，共同塑造出這場音樂。</p>
 
-<p>Riverside released the album in 1962, drawing its six-track program from five sets recorded that Sunday. It is a live album, not the first recording of the composition “Waltz for Debby,” and not the same release as the trio’s companion album <cite>Sunday at the Village Vanguard</cite>.</p>
+<p>Riverside 廠牌於 1962 年發行這張專輯，從那個週日錄製的五場演出中精選出六首曲目。它是一張現場專輯，並非〈Waltz for Debby〉這首樂曲的首次錄音，也不是該三重奏另一張姊妹作 <cite>Sunday at the Village Vanguard</cite>。</p>
 
-<p><a class="blog-cta" href="https://zh-hant.jazzify.jp/?utm_source=zh_hant_blog&amp;utm_medium=organic&amp;utm_campaign=album_guides&amp;utm_content=album-waltz-for-debby_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="album-waltz-for-debby" data-article-category="album-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#waltz-for-debby-album-facts">Waltz for Debby Album Facts</a></li><li><a href="#waltz-for-debby-personnel">Waltz for Debby Personnel</a></li><li><a href="#original-waltz-for-debby-track-list">Original Waltz for Debby Track List</a></li><li><a href="#album-composition-and-earlier-recording-three-different-things">Album, Composition, and Earlier Recording: Three Different Things</a></li><li><a href="#how-it-relates-to-sunday-at-the-village-vanguard">How It Relates to Sunday at the Village Vanguard</a></li><li><a href="#listening-notes-for-my-foolish-heart">Listening Notes for “My Foolish Heart”</a></li><li><a href="#listening-notes-for-waltz-for-debby">Listening Notes for “Waltz for Debby”</a></li><li><a href="#listening-notes-for-detour-ahead">Listening Notes for “Detour Ahead”</a></li><li><a href="#listening-notes-for-my-romance-and-some-other-time">Listening Notes for “My Romance” and “Some Other Time”</a></li><li><a href="#listening-notes-for-milestones">Listening Notes for “Milestones”</a></li><li><a href="#what-jazz-piano-students-can-practice">What Jazz Piano Students Can Practice</a></li><li><a href="#why-waltz-for-debby-remains-essential">Why Waltz for Debby Remains Essential</a></li></ol></nav>
+<p><a class="blog-cta" href="https://zh-hant.jazzify.jp/?utm_source=zh_hant_blog&amp;utm_medium=organic&amp;utm_campaign=album_guides&amp;utm_content=album-waltz-for-debby_top" aria-label="免費試用 Jazzify — 清楚掌握樂器練習方向" data-blog-cta="top" data-article-slug="album-waltz-for-debby" data-article-category="album-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="透過 Jazzify 清楚掌握樂器練習方向 — 教練方案：7 天免費試用，之後 2 個月每月 13 美元" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="目錄"><strong>目錄</strong><ol><li><a href="#waltz-for-debby-album-facts">《Waltz for Debby》專輯基本資料</a></li><li><a href="#waltz-for-debby-personnel">《Waltz for Debby》演出陣容</a></li><li><a href="#original-waltz-for-debby-track-list">《Waltz for Debby》原始曲目表</a></li><li><a href="#album-composition-and-earlier-recording-three-different-things">專輯、樂曲與早期錄音：三件不同的事</a></li><li><a href="#how-it-relates-to-sunday-at-the-village-vanguard">與《Sunday at the Village Vanguard》的關聯</a></li><li><a href="#listening-notes-for-my-foolish-heart">〈My Foolish Heart〉聆聽筆記</a></li><li><a href="#listening-notes-for-waltz-for-debby">〈Waltz for Debby〉聆聽筆記</a></li><li><a href="#listening-notes-for-detour-ahead">〈Detour Ahead〉聆聽筆記</a></li><li><a href="#listening-notes-for-my-romance-and-some-other-time">〈My Romance〉與〈Some Other Time〉聆聽筆記</a></li><li><a href="#listening-notes-for-milestones">〈Milestones〉聆聽筆記</a></li><li><a href="#what-jazz-piano-students-can-practice">爵士鋼琴學習者可以練習什麼</a></li><li><a href="#why-waltz-for-debby-remains-essential">為何《Waltz for Debby》依然不可或缺</a></li></ol></nav>
 
-<h2 id="waltz-for-debby-album-facts">Waltz for Debby Album Facts</h2>
+<h2 id="waltz-for-debby-album-facts">《Waltz for Debby》專輯基本資料</h2>
 
 <table>
   <tbody>
-    <tr><th scope="row">Artist</th><td>Bill Evans Trio</td></tr>
-    <tr><th scope="row">Label and original catalog</th><td>Riverside, RLP 399 / RLP 9399</td></tr>
-    <tr><th scope="row">Recorded</th><td>June 25, 1961</td></tr>
-    <tr><th scope="row">Released</th><td>1962</td></tr>
-    <tr><th scope="row">Location</th><td>Village Vanguard, New York City</td></tr>
-    <tr><th scope="row">Producer</th><td>Orrin Keepnews</td></tr>
-    <tr><th scope="row">Format</th><td>Live album</td></tr>
+    <tr><th scope="row">演出者</th><td>Bill Evans Trio</td></tr>
+    <tr><th scope="row">廠牌與原始目錄編號</th><td>Riverside, RLP 399 / RLP 9399</td></tr>
+    <tr><th scope="row">錄音日期</th><td>1961 年 6 月 25 日</td></tr>
+    <tr><th scope="row">發行年份</th><td>1962 年</td></tr>
+    <tr><th scope="row">錄音地點</th><td>Village Vanguard（紐約市）</td></tr>
+    <tr><th scope="row">製作人</th><td>Orrin Keepnews</td></tr>
+    <tr><th scope="row">專輯形式</th><td>現場專輯</td></tr>
   </tbody>
 </table>
 
-<h2 id="waltz-for-debby-personnel">Waltz for Debby Personnel</h2>
+<h2 id="waltz-for-debby-personnel">《Waltz for Debby》演出陣容</h2>
 
 <ul>
-  <li><strong>Bill Evans</strong> — piano</li>
-  <li><strong>Scott LaFaro</strong> — bass</li>
-  <li><strong>Paul Motian</strong> — drums</li>
+  <li><strong>Bill Evans</strong> — 鋼琴</li>
+  <li><strong>Scott LaFaro</strong> — 低音提琴</li>
+  <li><strong>Paul Motian</strong> — 爵士鼓</li>
 </ul>
 
-<p>This was the trio’s final recorded performance. LaFaro died in a car accident less than two weeks later. That history adds emotional weight, but the album should also be heard as an active, forward-looking model of trio interaction rather than only as a memorial document.</p>
+<p>這是這組三重奏最後一次留下錄音紀錄——LaFaro 在不到兩週後不幸因車禍逝世。這段歷史確實增添了情感重量，但我們也應該將這張專輯視為三重奏互動史上充滿生命力與前瞻性的典範，而不只是一份紀念紀錄。</p>
 
-<h2 id="original-waltz-for-debby-track-list">Original Waltz for Debby Track List</h2>
+<h2 id="original-waltz-for-debby-track-list">《Waltz for Debby》原始曲目表</h2>
 
 <ol>
-  <li><strong>“My Foolish Heart”</strong> — Victor Young and Ned Washington</li>
-  <li><strong>“Waltz for Debby”</strong> — music by Bill Evans; lyrics were later written by Gene Lees</li>
-  <li><strong>“Detour Ahead”</strong> — Lou Carter, Herb Ellis, and Johnny Frigo</li>
-  <li><strong>“My Romance”</strong> — Richard Rodgers and Lorenz Hart</li>
-  <li><strong>“Some Other Time”</strong> — Leonard Bernstein, Betty Comden, and Adolph Green</li>
-  <li><strong>“Milestones”</strong> — Miles Davis</li>
+  <li><strong>〈My Foolish Heart〉</strong> — Victor Young、Ned Washington</li>
+  <li><strong>〈Waltz for Debby〉</strong> — Bill Evans 作曲（Gene Lees 於日後填入歌詞）</li>
+  <li><strong>〈Detour Ahead〉</strong> — Lou Carter、Herb Ellis、Johnny Frigo</li>
+  <li><strong>〈My Romance〉</strong> — Richard Rodgers、Lorenz Hart</li>
+  <li><strong>〈Some Other Time〉</strong> — Leonard Bernstein、Betty Comden、Adolph Green</li>
+  <li><strong>〈Milestones〉</strong> — Miles Davis</li>
 </ol>
 
-<p>The original LP uses “Waltz for Debby” take 2 and “Detour Ahead” take 2, along with “My Romance” take 1. Later editions have added alternate performances from the same day. Those alternates are useful for comparison, but they are not additional tracks in the original six-title album program.</p>
+<p>原始黑膠唱片收錄的是〈Waltz for Debby〉第 2 版（take 2）、〈Detour Ahead〉第 2 版（take 2），以及〈My Romance〉第 1 版（take 1）。後來的版本加入了同一天的其他演出，這些替代版本非常適合用來對照聆聽，但它們並非原始六曲專輯中的額外曲目。</p>
 
-<aside><strong>Original album versus complete session:</strong> The 1961 Village Vanguard recordings have appeared in expanded and complete-session packages. This guide follows the six performances selected for the original <cite>Waltz for Debby</cite> LP.</aside>
+<aside><strong>原始專輯與完整錄音合輯：</strong>1961 年在 Village Vanguard 的錄音日後曾以擴充版與完整實況合輯的形式發行。本指南聚焦於原始 <cite>Waltz for Debby</cite> 黑膠唱片所選錄的六段演出。</aside>
 
-<h2 id="album-composition-and-earlier-recording-three-different-things">Album, Composition, and Earlier Recording: Three Different Things</h2>
+<h2 id="album-composition-and-earlier-recording-three-different-things">專輯、樂曲與早期錄音：三件不同的事</h2>
 
-<p>“Waltz for Debby” began as a Bill Evans composition named for his niece. Evans first recorded it in 1956 for his debut album, <cite>New Jazz Conceptions</cite>. That earlier performance is a different recording from the live trio version made in 1961.</p>
+<p>〈Waltz for Debby〉起初是 Bill Evans 寫給姪女的樂曲。他最早在 1956 年的首張個人專輯 <cite>New Jazz Conceptions</cite> 中錄下這首作品，那個早期版本與 1961 年的現場三重奏版本是截然不同的錄音。</p>
 
-<p><cite>Waltz for Debby</cite>, the album discussed here, is the 1962 Riverside live release. A later 1964 collaboration by Evans and Swedish singer Monica Zetterlund also bears the title <cite>Waltz for Debby</cite>; it is a separate album again. Keeping the composition, the 1956 recording, the 1961 performance, and later titled releases distinct prevents common discography errors.</p>
+<p>這裡討論的專輯 <cite>Waltz for Debby</cite>，則是 1962 年由 Riverside 發行的現場專輯。而 Evans 與瑞典歌手 Monica Zetterlund 在 1964 年合作的專輯同樣名為 <cite>Waltz for Debby</cite>，又是另一張獨立作品。釐清樂曲本身、1956 年錄音、1961 年演出與日後同名發行物之間的差別，能避免許多常見的唱片資料錯誤。</p>
 
-<h2 id="how-it-relates-to-sunday-at-the-village-vanguard">How It Relates to Sunday at the Village Vanguard</h2>
+<h2 id="how-it-relates-to-sunday-at-the-village-vanguard">與《Sunday at the Village Vanguard》的關聯</h2>
 
-<p>Both albums come from the same June 25, 1961 engagement. <cite>Sunday at the Village Vanguard</cite> was assembled with particular attention to LaFaro’s compositions and solos, while <cite>Waltz for Debby</cite> emphasizes standards and a more overtly lyrical sequence. Neither album is simply a different title for the other.</p>
+<p>這兩張專輯都源自 1961 年 6 月 25 日的同一場駐點演出。<cite>Sunday at the Village Vanguard</cite> 在編排上特別著重 LaFaro 的創作與獨奏，<cite>Waltz for Debby</cite> 則更強調爵士標準曲與較為明顯的抒情脈絡。兩張專輯並不是彼此的另一個名稱。</p>
 
-<p>Together they document the same trio on the same day through different editorial frames. The complete recordings provide a broader chronology, but each original LP has its own dramatic arc.</p>
+<p>合在一起聽，它們以兩種不同的編輯視角，記錄了同一組三重奏在同一天的表現。完整錄音合輯能提供更宏觀的時間軸，但每一張原始黑膠唱片本身都擁有獨立的戲劇弧線。</p>
 
-<h2 id="listening-notes-for-my-foolish-heart">Listening Notes for “My Foolish Heart”</h2>
+<h2 id="listening-notes-for-my-foolish-heart">〈My Foolish Heart〉聆聽筆記</h2>
 
-<p>The opening performance is extremely quiet, yet the trio never loses direction. Evans lets melody notes decay before moving to the next harmony. LaFaro alternates between grounding bass notes and delicate upper-register responses, while Motian’s brushes become part of the room’s soft texture.</p>
+<p>開場曲極為輕柔，但三重奏從未失去前進的方向。Evans 會讓旋律音自然衰減，再進入下一個和聲；LaFaro 在穩固的低音與纖細的高音域回應之間切換；Motian 的鼓刷則融入了整個現場空間柔和的質地裡。</p>
 
-<p>Listen to duration rather than volume alone. A chord held slightly longer can create forward tension even when it is played softly. The audience noise audible around the trio makes the control of tone and decay especially clear.</p>
+<p>試著留意「音符的時值」，而不只是音量。即使彈得很輕，只要把和弦稍微多留一點時間，就能製造向前的張力。背景隱約聽得見的觀眾交談聲，反而讓這組三重奏對音色與衰減的極致掌控更加清晰。</p>
 
-<h2 id="listening-notes-for-waltz-for-debby">Listening Notes for “Waltz for Debby”</h2>
+<h2 id="listening-notes-for-waltz-for-debby">〈Waltz for Debby〉聆聽筆記</h2>
 
-<h3>From 3/4 melody to 4/4 swing</h3>
+<h3>從 3/4 旋律進入 4/4 搖擺</h3>
 
-<p>The tune’s opening theme is in 3/4, but the improvising section moves into 4/4 swing. The change is not a theatrical stop followed by a new song. The trio carries the melodic character across the metric shift.</p>
+<p>樂曲開場主題是 3/4 拍，但即興段落則轉入 4/4 拍的搖擺（Swing）。這個轉換並不是戲劇化地停下來再開始另一首歌，而是由三重奏把旋律氣質自然地帶過節拍轉換。</p>
 
-<p>Focus on the transition. Evans reshapes the accompaniment, LaFaro changes the walking motion, and Motian clarifies the new pulse without overplaying a fill. When the theme returns, the group has to release the accumulated 4/4 momentum and recover the lighter three-beat phrasing.</p>
+<p>聆聽時可以把焦點放在交接處：Evans 調整伴奏型態，LaFaro 改變行走步態，Motian 則在沒有過度花俏過門的情況下確立新律動。當主題再次回歸時，樂團又必須釋放累積的 4/4 動能，找回較為輕盈的三拍子樂句感。</p>
 
-<h3>Comping in a waltz</h3>
+<h3>圓舞曲中的伴奏</h3>
 
-<p>Evans does not accent beat 1 with the same weight in every measure. Some chords arrive after the downbeat; others span the bar line. This prevents the waltz from sounding like a repeated “one-two-three” pattern. LaFaro’s line can imply cross-rhythm while Motian keeps the meter flexible but recognizable.</p>
+<p>Evans 並不會在每個小節都用同樣的力道強調第一拍。有些和弦落在正拍之後，有些則跨越小節線，這避免圓舞曲聽起來變成死板的「一—二—三」循環。LaFaro 的線條能暗示交錯節奏，Motian 則讓拍子保持彈性卻依然清晰可辨。</p>
 
-<h2 id="listening-notes-for-detour-ahead">Listening Notes for “Detour Ahead”</h2>
+<h2 id="listening-notes-for-detour-ahead">〈Detour Ahead〉聆聽筆記</h2>
 
-<p>“Detour Ahead” demonstrates how three independent lines can still serve a ballad. Evans carries the principal melody, but LaFaro does more than state roots. He approaches the piano register, leaves long spaces, and shapes counterlines that answer rather than obstruct the tune.</p>
+<p>〈Detour Ahead〉展現了三條獨立線條如何共同服務一首抒情曲（Ballad）。Evans 擔綱主旋律，但 LaFaro 做的遠不只是彈奏根音：他會靠近鋼琴音域、留下大片空白，並勾勒出與主旋律彼此呼應而非互相阻礙的對位線條。</p>
 
-<p>Motian avoids filling every opening. Listen for moments when one player becomes active and the others reduce their density. The transparency comes from continual redistribution of attention, not from each musician remaining in one assigned role.</p>
+<p>Motian 也避免填滿每一個空隙。請留意當其中一位樂手變得活躍時，另外兩位是如何主動降低演奏密度的。這份透明感來自注意力在三人之間的持續重新分配，而不是每位樂手都僵化地待在單一固定角色裡。</p>
 
-<h2 id="listening-notes-for-my-romance-and-some-other-time">Listening Notes for “My Romance” and “Some Other Time”</h2>
+<h2 id="listening-notes-for-my-romance-and-some-other-time">〈My Romance〉與〈Some Other Time〉聆聽筆記</h2>
 
-<h3>“My Romance”: increasing momentum</h3>
+<h3>〈My Romance〉：層層堆疊的動能</h3>
 
-<p>The trio can raise intensity without simply becoming louder. Longer eighth-note lines, more active bass movement, and denser drum commentary increase momentum. Evans’s comping still leaves openings, allowing LaFaro and Motian to influence the phrase direction.</p>
+<p>三重奏不必單靠拉大音量就能提升張力。更長的八分音符線條、更活躍的貝斯移動與更密集的鼓組回應，都能推高整體動能。即便如此，Evans 的伴奏依舊留有空隙，讓 LaFaro 與 Motian 能繼續影響樂句的走向。</p>
 
-<h3>“Some Other Time”: stillness with inner motion</h3>
+<h3>〈Some Other Time〉：靜謐中的內在流動</h3>
 
-<p>This Bernstein, Comden, and Green song is historically connected to Evans’s harmonic imagination; its opening progression also informed his solo composition “Peace Piece.” On the Vanguard performance, listen for common tones and closely moving inner voices. The surface can appear still while the harmony changes underneath.</p>
+<p>這首 Bernstein、Comden 與 Green 的作品與 Evans 的和聲想像有著歷史淵源，它的開場進行也啟發了他的鋼琴獨奏曲〈Peace Piece〉。在這場 Vanguard 的演出中，請留意共同音與貼近移動的內聲部——音樂表層看似靜止，底下的和聲卻正悄悄變化。</p>
 
-<h2 id="listening-notes-for-milestones">Listening Notes for “Milestones”</h2>
+<h2 id="listening-notes-for-milestones">〈Milestones〉聆聽筆記</h2>
 
-<p>The closing Miles Davis composition should not be confused with the later, better-known modal tune of the same name from Davis’s 1958 album. The Evans trio plays the earlier bebop composition. Its quick movement tests the same interactive principles under greater harmonic and rhythmic pressure.</p>
+<p>收尾這首 Miles Davis 的作品，不應與他 1958 年專輯裡那首更知名的調式同名曲混淆。Evans 三重奏演奏的是較早的咆勃（Bebop）版本，快速的行進在更高的和聲與節奏壓力下，考驗著同樣的互動原則。</p>
 
-<p>Track the form through Motian’s cymbal and LaFaro’s bass before focusing on the piano lines. The trio’s freedom depends on a shared structural awareness; it is not freedom from the form.</p>
+<p>在專注聽鋼琴線條之前，先試著透過 Motian 的銅鈸與 LaFaro 的貝斯追蹤曲式。三重奏的自由建立在彼此共享的結構意識之上，而不是脫離曲式的隨性發揮。</p>
 
-<h2 id="what-jazz-piano-students-can-practice">What Jazz Piano Students Can Practice</h2>
+<h2 id="what-jazz-piano-students-can-practice">爵士鋼琴學習者可以練習什麼</h2>
 
-<h3>1. Change meter without changing the subdivision</h3>
+<h3>1. 轉換拍號但維持細分拍長</h3>
 
-<p>Play an eight-bar theme in 3/4, then improvise in 4/4 while keeping the eighth-note duration consistent. Return to 3/4 without stopping. Record whether the tempo relationship remains stable.</p>
+<p>先以 3/4 拍彈奏一段八小節主題，接著在保持八分音符時值一致的前提下改以 4/4 拍即興，最後不停頓地切回 3/4 拍。錄音檢視前後的速度關係是否維持穩定。</p>
 
-<h3>2. Vary the weight of beat 1</h3>
+<h3>2. 改變第一拍的份量</h3>
 
-<p>Comp through a jazz waltz three times. First, play on beat 1 in every bar. Second, omit half of those downbeats. Third, place most chords on beat 2, beat 3, or across the bar line. Compare which version gives the melody the most room.</p>
+<p>用三種方式替一首爵士圓舞曲伴奏：第一次每小節第一拍都彈；第二次省略一半的第一拍；第三次把多數和弦放在第二拍、第三拍或跨小節線的位置。比較哪個版本給旋律最多呼吸空間。</p>
 
-<h3>3. Use rootless voice leading</h3>
+<h3>3. 練習無根音聲部進行</h3>
 
-<p>Let an imagined bassist supply the roots. Connect 3rds, 7ths, and color tones by the shortest available motion. Hold common tones while one inner voice moves by a half step or whole step.</p>
+<p>想像身邊有位貝斯手負責根音，用最短的移動距離串連三音、七音與色彩音。盡量保留共同音，讓單一內聲部以半音或全音移動。</p>
 
-<h3>4. Practice conversational density</h3>
+<h3>4. 練習對話式的演奏密度</h3>
 
-<p>Record a simple bass line, then add piano only where the bass rests. Reverse the rule on a second pass. Jazzify can support the chord, improvisation, and rhythm work while you focus on metric control and responsive space.</p>
+<p>先錄下一段簡單的貝斯線條，然後只在貝斯休止的地方補上鋼琴；第二遍則把規則反過來。Jazzify 能支援你的和弦、即興與節奏練習，幫助你將注意力集中在節拍掌控與具回應性的留白上。</p>
 
-<h2 id="why-waltz-for-debby-remains-essential">Why Waltz for Debby Remains Essential</h2>
+<h2 id="why-waltz-for-debby-remains-essential">為何《Waltz for Debby》依然不可或缺</h2>
 
-<p>The album’s beauty is not separate from its discipline. The trio can play at a whisper because the form is secure. LaFaro can move melodically because Evans and Motian continue to define the music. Evans can leave harmonic space because the bass and drums are active partners.</p>
+<p>這張專輯的美感與紀律密不可分。三重奏之所以能輕聲細語，是因為每個人對曲式都極為篤定；LaFaro 之所以能自由走旋律線條，是因為 Evans 與 Motian 持續界定著音樂；Evans 之所以能留出和聲空間，是因為貝斯與鼓都是積極的對話夥伴。</p>
 
-<p>For pianists, <cite>Waltz for Debby</cite> is a guide to waltz comping, rootless voice leading, touch, and ensemble listening. Its most useful lesson is that interplay is not constant simultaneous activity. It is the ability to hear who is carrying the phrase—and to choose whether to answer, support, or leave it alone.</p>
+<p>對鋼琴手而言，<cite>Waltz for Debby</cite> 是圓舞曲伴奏、無根音聲部進行、觸鍵控制與合奏聆聽的絕佳指南。它最受用的一課在於：互動並不是三個人隨時都在同時演奏，而是聽得出此刻是誰在引領樂句——然後決定要回應、支撐，還是靜靜地留白。</p>
 
-<p><a class="blog-cta" href="https://zh-hant.jazzify.jp/?utm_source=zh_hant_blog&amp;utm_medium=organic&amp;utm_campaign=album_guides&amp;utm_content=album-waltz-for-debby_bottom" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="bottom" data-article-slug="album-waltz-for-debby" data-article-category="album-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://zh-hant.jazzify.jp/?utm_source=zh_hant_blog&amp;utm_medium=organic&amp;utm_campaign=album_guides&amp;utm_content=album-waltz-for-debby_bottom" aria-label="免費試用 Jazzify — 清楚掌握樂器練習方向" data-blog-cta="bottom" data-article-slug="album-waltz-for-debby" data-article-category="album-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="透過 Jazzify 清楚掌握樂器練習方向 — 教練方案優惠活動：免費試用＋前 2 個月每月 13 美元" width="1280" height="720" loading="lazy" decoding="async"></a></p>

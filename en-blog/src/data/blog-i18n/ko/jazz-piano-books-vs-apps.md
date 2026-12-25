@@ -1,195 +1,195 @@
 ---
-title: "Livres ou applications de piano jazz : qu’est-ce qui fait progresser le plus vite ?"
+title: "재즈 피아노 책 vs 앱: 어떤 쪽이 더 빨리 실력이 늘까?"
 slug: "jazz-piano-books-vs-apps"
 translationKey: "jazz-piano-books-vs-apps"
-description: "Livres ou applications pour le piano jazz : comparez profondeur théorique, retours en direct, structure de travail et coût pour choisir le meilleur format."
-primaryKeyword: "livres ou applications piano jazz"
-secondaryKeywords: ["livre ou appli piano jazz","meilleur livre piano jazz","application apprendre piano jazz","apprendre piano jazz autodidacte"]
+description: "재즈 피아노 책과 앱을 비교합니다. 이론적 깊이, 실시간 피드백, 연습 구조, 비용까지 분석해 나에게 맞는 최적의 학습 방식을 선택하세요."
+primaryKeyword: "재즈 피아노 책 앱 비교"
+secondaryKeywords: ["재즈 피아노 교본 vs 앱","재즈 피아노 추천 책","재즈 피아노 학습 앱","재즈 피아노 독학"]
 originalUrl: "https://ko.jazzify.jp/blog/jazz-piano-books-vs-apps/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "practice-guides"
-categoryLabel: "Guides de pratique"
-tags: ["livres ou applications piano jazz","livre ou appli piano jazz","meilleur livre piano jazz","application apprendre piano jazz","apprendre piano jazz autodidacte"]
+categoryLabel: "연습 가이드"
+tags: ["재즈 피아노 책 앱 비교","재즈 피아노 교본 vs 앱","재즈 피아노 추천 책","재즈 피아노 학습 앱","재즈 피아노 독학"]
 relatedSlugs: ["learn-jazz-piano-as-an-adult","jazz-piano-standards-for-beginners","jazz-piano-autumn-leaves-practice"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Le débat <strong>livres ou applications de piano jazz</strong> suppose à tort qu’il faudrait choisir un seul camp. La majorité des élèves qui progressent régulièrement utilisent les deux : les livres pour approfondir la théorie et disposer d’une référence durable, les applications pour pratiquer chaque jour avec un retour immédiat. La vraie question est de savoir quel format résout votre blocage actuel et comment les combiner sans doubler votre temps de travail.</p>
+<p><strong>재즈 피아노 책과 앱</strong> 중 무엇이 더 나은지 고민하는 경우가 많지만, 꼭 하나만 선택해야 하는 것은 아닙니다. 꾸준히 실력을 키우는 학습자 대부분은 두 가지를 함께 활용합니다. 책으로 이론을 깊이 이해하고 오래 참고할 자료를 두며, 앱으로 매일 즉각적인 피드백을 받으며 연습하는 방식이죠. 진짜 중요한 질문은 지금 나의 막힌 부분을 어떤 포맷이 해결해 줄 수 있는지, 그리고 연습 시간을 두 배로 늘리지 않으면서 둘을 어떻게 조합할지입니다.</p>
 
-<p>Ce guide compare livres et applications selon les compétences indispensables au pianiste de jazz, détaille les grandes catégories d’ouvrages utiles et propose une routine hebdomadaire équilibrée.</p>
+<p>이 가이드에서는 재즈 피아니스트에게 필수적인 역량별로 책과 앱을 비교하고, 유용한 교본 카테고리와 균형 잡힌 주간 연습 루틴을 소개합니다.</p>
 
 <p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-books-vs-apps_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-piano-books-vs-apps" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#books-and-apps-solve-different-problems">Livres et applications répondent à des besoins différents</a></li><li><a href="#when-books-are-the-better-choice">Quand les livres sont le meilleur choix</a></li><li><a href="#when-apps-are-the-better-choice">Quand les applications sont le meilleur choix</a></li><li><a href="#recommended-book-categories-not-specific-rankings">Catégories de livres recommandées (sans classement figé)</a></li><li><a href="#recommended-app-categories">Catégories d’applications recommandées</a></li><li><a href="#the-combined-workflow-books-apps-in-one-week">La méthode combinée : livres + applications sur une semaine</a></li><li><a href="#cost-comparison-over-one-year">Comparatif de coût sur un an</a></li><li><a href="#common-mistakes-with-each-format">Erreurs fréquentes selon le format</a></li><li><a href="#digital-books-and-pdfs-vs-physical-copies">Livres numériques et PDF vs exemplaires papier</a></li><li><a href="#which-should-you-buy-first">Par quoi commencer vos achats ?</a></li><li><a href="#summary">Résumé</a></li></ol></nav>
+<nav class="article-toc" aria-label="목차"><strong>목차</strong><ol><li><a href="#books-and-apps-solve-different-problems">책과 앱은 서로 다른 문제를 해결합니다</a></li><li><a href="#when-books-are-the-better-choice">책이 더 나은 선택일 때</a></li><li><a href="#when-apps-are-the-better-choice">앱이 더 나은 선택일 때</a></li><li><a href="#recommended-book-categories-not-specific-rankings">추천 교본 카테고리 (고정 순위 없음)</a></li><li><a href="#recommended-app-categories">추천 앱 카테고리</a></li><li><a href="#the-combined-workflow-books-apps-in-one-week">병행 워크플로우: 일주일 책 + 앱 루틴</a></li><li><a href="#cost-comparison-over-one-year">1년 비용 비교</a></li><li><a href="#common-mistakes-with-each-format">포맷별 자주 하는 실수</a></li><li><a href="#digital-books-and-pdfs-vs-physical-copies">전자책·PDF vs 종이책</a></li><li><a href="#which-should-you-buy-first">무엇부터 구매하면 좋을까?</a></li><li><a href="#summary">요약</a></li></ol></nav>
 
-<h2 id="books-and-apps-solve-different-problems">Livres et applications répondent à des besoins différents</h2>
-
-<table>
-  <thead>
-    <tr><th>Compétence</th><th>Livres</th><th>Applications</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>Explications théoriques</td><td>Excellent (approfondi, référence durable)</td><td>Bon (concis, en contexte)</td></tr>
-    <tr><td>Diagrammes et tableaux de voicings</td><td>Excellent (visuel, annotable)</td><td>Bon (interactif, animé)</td></tr>
-    <tr><td>Retour instantané sur votre jeu</td><td>Aucun</td><td>Excellent</td></tr>
-    <tr><td>Formation auditive avec clavier MIDI</td><td>Aucun (CD/audio optionnel)</td><td>Excellent</td></tr>
-    <tr><td>Suivi des progrès et séries</td><td>Aucun</td><td>Excellent</td></tr>
-    <tr><td>Lead sheets de répertoire</td><td>Excellent (Real Book, etc.)</td><td>Variable</td></tr>
-    <tr><td>Portabilité</td><td>Papier ou PDF</td><td>Tout appareil avec navigateur</td></tr>
-    <tr><td>Coût sur un an</td><td>20–60 $ en achat unique</td><td>0–360 $/an</td></tr>
-  </tbody>
-</table>
-
-<h2 id="when-books-are-the-better-choice">Quand les livres sont le meilleur choix</h2>
-
-<h3>Étude approfondie de la théorie</h3>
-
-<p>Des ouvrages comme <em>The Jazz Piano Book</em> de Mark Levine ou <em>Jazz Piano Handbook</em> de Phil DeGreg expliquent la construction des voicings, les relations gamme-accord et la réharmonisation avec plus de recul qu’un écran d’application ne le permet. Quand vous avez besoin de comprendre <em>pourquoi</em> un voicing sonne — et pas seulement si vous l’avez bien joué — le livre reste l’outil idéal.</p>
-
-<h3>Référence permanente</h3>
-
-<p>Un tableau de voicings posé sur le pupitre est plus rapide à consulter que de naviguer dans des menus en plein milieu d’une séance. Les livres deviennent des références annotées que l’on garde pendant des années. Les applications évoluent et réorganisent leurs menus ; vos notes au crayon, elles, ne bougent jamais.</p>
-
-<h3>Recueils de répertoire</h3>
-
-<p>Le Real Book, la série <em>The New Real Book</em> et les recueils d’artistes fournissent des lead sheets qu’aucune application ne remplace totalement. Vous aurez besoin de partitions papier ou PDF pour préparer vos concerts et vos jam sessions.</p>
-
-<h3>Étude des transcriptions</h3>
-
-<p>Les recueils de solos transcrits (Oscar Peterson, Bud Powell, Bill Evans) permettent d’analyser la conduite des voix et le phrasé des maîtres à votre rythme. Travaillez une transcription au clavier livre ouvert : aucune application ne remplace la richesse d’un solo intégralement écrit.</p>
-
-<h2 id="when-apps-are-the-better-choice">Quand les applications sont le meilleur choix</h2>
-
-<h3>Pratique quotidienne avec retour immédiat</h3>
-
-<p>Un livre ne peut pas vous signaler qu’il manque la tierce à votre voicing de F7. Une application vérifie chaque tentative et vous corrige instantanément. Pour la répétition indispensable au jazz — voicings dans les douze tonalités, formation auditive, gammes sur accords — le retour immédiat accélère considérablement l’apprentissage.</p>
-
-<h3>Formation auditive intégrée au jeu</h3>
-
-<p>Les manuels incluent parfois un CD audio, mais demandent rarement de rejouer ce que vous entendez sur un clavier MIDI. Des plateformes comme Jazzify réunissent formation auditive et exercices au clavier dans une même séance : entendez un accord, identifiez-le, rejouez-le, puis réutilisez-le dans une quête de voicings.</p>
-
-<h3>Parcours quotidien structuré</h3>
-
-<p>Un livre aligne des chapitres, mais ne vous rappelle pas de travailler et ne suit pas les exercices validés. Les applications à parcours guidé proposent des missions quotidiennes, des barres de progression et un suivi de régularité — le facteur numéro un de votre progression.</p>
-
-<h3>Porte d’entrée accessible aux débutants</h3>
-
-<p>Ouvrir un manuel de théorie jazz de 300 pages décourage beaucoup de débutants. Une application qui démarre par les triades et les accords de septième, vérifie vos notes et n’avance que lorsque l’exercice est réussi offre une rampe d’accès bien plus progressive. Consultez notre article sur les <a href="https://ko.jazzify.jp/blog/jazz-piano-chords-for-beginners/">accords de piano jazz pour débutants</a> pour découvrir ces bases.</p>
-
-<h2 id="recommended-book-categories-not-specific-rankings">Catégories de livres recommandées (sans classement figé)</h2>
-
-<h3>Méthodes de théorie et de voicings</h3>
-
-<p>Des ouvrages complets couvrant la construction des accords jusqu’aux voicings avancés. Utilisez-les comme manuel de référence : lisez un chapitre, puis travaillez les exercices au clavier en vérifiant vos réponses dans une application.</p>
-
-<h3>Real Books et recueils de lead sheets</h3>
-
-<p>Indispensables pour le répertoire. Tout pianiste de jazz possède au moins un Real Book. Associez ces partitions à vos exercices d’application : assimilez les voicings dans l’application, puis appliquez-les aussitôt aux morceaux du recueil.</p>
-
-<h3>Recueils de transcriptions</h3>
-
-<p>Solos et motifs de comping publiés d’après des pianistes majeurs. Ils sont parfaits pour étudier le phrasé et la conduite des voix, deux domaines que les applications couvrent moins finement.</p>
-
-<h3>Ouvrages de formation auditive</h3>
-
-<p>Des livres comme <em>Ear Training for the Contemporary Musician</em> proposent des exercices d’écoute progressifs. Combinez-les avec la formation auditive interactive au clavier pour ancrer le geste musical.</p>
-
-<h2 id="recommended-app-categories">Catégories d’applications recommandées</h2>
-
-<h3>Plateformes interactives d’entraînement jazz</h3>
-
-<p>Jazzify propose des quêtes guidées avec retour clavier MIDI, formation auditive et progression structurée des triades jusqu’à l’improvisation, directement dans le navigateur. Idéal pour la pratique quotidienne.</p>
-
-<h3>Applications de pistes d’accompagnement et de grilles</h3>
-
-<p>iReal Pro génère un accompagnement à partir d’une grille d’accords. Ce n’est pas une méthode d’apprentissage, mais un outil précieux pour appliquer vos exercices sur de vraies formes et à tempo réel. Consultez notre sélection des <a href="https://ko.jazzify.jp/blog/best-apps-for-jazz-practice/">meilleures applications pour travailler le jazz</a>.</p>
-
-<h3>Logiciels généraux d’apprentissage au clavier MIDI</h3>
-
-<p>Des outils qui captent votre jeu MIDI et vérifient la justesse des notes. Comparez les options dans notre guide des <a href="https://ko.jazzify.jp/blog/midi-piano-learning-software/">logiciels d’apprentissage au piano MIDI</a>.</p>
-
-<h2 id="the-combined-workflow-books-apps-in-one-week">La méthode combinée : livres + applications sur une semaine</h2>
+<h2 id="books-and-apps-solve-different-problems">책과 앱은 서로 다른 문제를 해결합니다</h2>
 
 <table>
   <thead>
-    <tr><th>Jour</th><th>Travail sur livre</th><th>Travail sur application</th><th>Durée</th></tr>
+    <tr><th>역량</th><th>책</th><th>앱</th></tr>
   </thead>
   <tbody>
-    <tr><td>Lun</td><td>Lire un chapitre théorique (voicings)</td><td>Exercices de voicings dans toutes les tonalités</td><td>30 min</td></tr>
-    <tr><td>Mar</td><td>—</td><td>Formation auditive + quête ii-V-I</td><td>30 min</td></tr>
-    <tr><td>Mer</td><td>Étudier une transcription (4 mesures)</td><td>—</td><td>30 min</td></tr>
-    <tr><td>Jeu</td><td>—</td><td>Quête improvisation + gammes</td><td>30 min</td></tr>
-    <tr><td>Ven</td><td>Apprendre un nouveau standard dans le Real Book</td><td>Appliquer les voicings du livre aux exercices</td><td>30 min</td></tr>
-    <tr><td>Sam</td><td>Pratique libre : comping sur 2 morceaux</td><td>—</td><td>30 min</td></tr>
-    <tr><td>Dim</td><td>Écouter des enregistrements de standards</td><td>Revoir les étapes fragiles des quêtes</td><td>30 min</td></tr>
+    <tr><td>이론 설명</td><td>탁월함 (깊이 있고 오래 남는 레퍼런스)</td><td>우수함 (간결하고 맥락 중심)</td></tr>
+    <tr><td>보이싱 다이어그램 및 표</td><td>탁월함 (시각적, 메모 가능)</td><td>우수함 (인터랙티브, 애니메이션)</td></tr>
+    <tr><td>연주에 대한 실시간 피드백</td><td>없음</td><td>탁월함</td></tr>
+    <tr><td>MIDI 키보드 연계 청음 훈련</td><td>없음 (CD/음원 선택 제공)</td><td>탁월함</td></tr>
+    <tr><td>진도 추적 및 연속 학습 기록</td><td>없음</td><td>탁월함</td></tr>
+    <tr><td>레퍼토리 리드 시트</td><td>탁월함 (Real Book 등)</td><td>앱마다 다름</td></tr>
+    <tr><td>휴대성</td><td>종이책 또는 PDF</td><td>브라우저가 있는 모든 기기</td></tr>
+    <tr><td>1년 비용</td><td>20–60달러 (일회성 구매)</td><td>연 0–360달러</td></tr>
   </tbody>
 </table>
 
-<p>Coût hebdomadaire moyen de cette routine : un livre (20–40 $ une fois) plus un abonnement d’application (15–25 $/mois) — moins qu’un seul cours particulier par mois.</p>
+<h2 id="when-books-are-the-better-choice">책이 더 나은 선택일 때</h2>
 
-<h2 id="cost-comparison-over-one-year">Comparatif de coût sur un an</h2>
+<h3>깊이 있는 이론 학습</h3>
+
+<p>Mark Levine의 <em>The Jazz Piano Book</em>이나 Phil DeGreg의 <em>Jazz Piano Handbook</em> 같은 책은 앱 화면보다 훨씬 깊이 있게 보이싱 구성, 코드-스케일 관계, 리하모니제이션을 설명합니다. 단순히 맞게 쳤는지 여부가 아니라 <em>왜</em> 그 보이싱이 좋은 울림을 내는지 이해하고 싶을 때 책이 가장 좋은 도구입니다.</p>
+
+<h3>영구적인 레퍼런스</h3>
+
+<p>보면대 위에 펼쳐 둔 보이싱 표는 연습 도중 앱 메뉴를 뒤지는 것보다 훨씬 빠르게 확인할 수 있습니다. 책은 몇 년이고 곁에 두고 메모를 더해 가는 나만의 사전이 됩니다. 앱은 업데이트로 메뉴가 바뀌기도 하지만, 연필로 적어 둔 메모는 그대로 남습니다.</p>
+
+<h3>레퍼토리 악보집</h3>
+
+<p>Real Book, <em>The New Real Book</em> 시리즈, 아티스트 악보집이 제공하는 리드 시트는 어떤 앱도 완전히 대체하기 어렵습니다. 공연이나 잼 세션을 준비할 때는 종이 악보나 PDF가 꼭 필요합니다.</p>
+
+<h3>트랜스크립션 연구</h3>
+
+<p>Oscar Peterson, Bud Powell, Bill Evans 같은 거장들의 솔로 채보집을 보면 성부 진행(보이스 리딩)과 프레이징을 내 속도에 맞춰 꼼꼼히 분석할 수 있습니다. 책을 펼쳐 두고 건반에서 직접 솔로를 연구하는 경험은 앱으로 대체하기 어렵습니다.</p>
+
+<h2 id="when-apps-are-the-better-choice">앱이 더 나은 선택일 때</h2>
+
+<h3>즉각적인 피드백과 함께하는 매일 연습</h3>
+
+<p>책은 당신이 F7 보이싱에서 3음을 빠뜨렸는지 알려주지 못합니다. 반면 앱은 매 시도를 즉시 확인하고 바로잡아 줍니다. 12키 보이싱, 청음 훈련, 코드 위 스케일 연습처럼 반복이 핵심인 재즈 훈련에서는 실시간 피드백이 학습 속도를 크게 높여 줍니다.</p>
+
+<h3>연주와 결합된 청음 훈련</h3>
+
+<p>교본에 부록 음원이 들어 있더라도 들은 소리를 MIDI 키보드로 직접 재현하게 하는 경우는 드뭅니다. Jazzify 같은 플랫폼은 한 세션 안에서 청음과 건반 연습을 하나로 묶어, 코드를 듣고 판별한 뒤 직접 연주하고 보이싱 퀘스트로 이어가게 합니다.</p>
+
+<h3>체계적인 매일 연습 경로</h3>
+
+<p>책에는 챕터가 정리되어 있지만 연습을 상기시켜 주거나 완료한 과제를 기록해 주지는 않습니다. 가이드 경로가 있는 앱은 일일 미션, 진도율, 연속 학습 기록을 제공해 실력 향상의 가장 큰 원동력인 꾸준함을 지켜 줍니다.</p>
+
+<h3>입문자에게 부담 없는 출발점</h3>
+
+<p>300쪽짜리 재즈 이론서를 처음 펼치면 많은 초보자가 압도당합니다. 트라이어드와 세븐스 코드부터 시작해 누른 음을 확인하고, 통과해야 다음 단계로 넘어가는 앱은 훨씬 부드러운 진입 경로를 제공합니다. 기초 내용은 <a href="https://ko.jazzify.jp/blog/jazz-piano-chords-for-beginners/">초보자를 위한 재즈 피아노 코드 가이드</a>를 참고해 보세요.</p>
+
+<h2 id="recommended-book-categories-not-specific-rankings">추천 교본 카테고리 (고정 순위 없음)</h2>
+
+<h3>이론 및 보이싱 교본</h3>
+
+<p>코드 구성부터 고급 보이싱까지 폭넓게 다루는 종합서입니다. 참고서처럼 활용하세요. 한 챕터를 읽은 뒤 건반에서 예제를 연습하고, 앱에서 정답 여부를 점검하는 방식이 효과적입니다.</p>
+
+<h3>Real Book 및 리드 시트 모음집</h3>
+
+<p>레퍼토리 확장의 필수품입니다. 재즈 피아니스트라면 누구나 Real Book 한 권쯤은 가지고 있습니다. 앱에서 익힌 보이싱을 곧바로 악보집의 스탠다드 곡에 적용해 보세요.</p>
+
+<h3>트랜스크립션(채보) 악보집</h3>
+
+<p>대표적인 재즈 피아니스트들의 솔로와 컴핑 패턴을 담은 악보집입니다. 앱만으로 세밀하게 다루기 어려운 프레이징과 보이스 리딩을 공부하는 데 탁월합니다.</p>
+
+<h3>청음 훈련 교본</h3>
+
+<p><em>Ear Training for the Contemporary Musician</em> 같은 책은 단계별 청음 연습을 제공합니다. 인터랙티브 건반 청음 앱과 병행하면 귀와 손의 감각을 함께 단단히 익힐 수 있습니다.</p>
+
+<h2 id="recommended-app-categories">추천 앱 카테고리</h2>
+
+<h3>인터랙티브 재즈 훈련 플랫폼</h3>
+
+<p>Jazzify는 브라우저에서 바로 MIDI 키보드 피드백, 청음 훈련, 트라이어드부터 즉흥연주까지 이어지는 체계적인 가이드 퀘스트를 제공합니다. 매일의 핵심 연습 도구로 적합합니다.</p>
+
+<h3>백킹 트랙 및 코드 차트 앱</h3>
+
+<p>iReal Pro는 코드 진행을 바탕으로 반주를 생성해 줍니다. 체계적인 강의 앱은 아니지만, 익힌 보이싱을 실제 곡 형식과 템포 위에서 적용해 보는 데 매우 유용합니다. 자세한 비교는 <a href="https://ko.jazzify.jp/blog/best-apps-for-jazz-practice/">재즈 연습에 좋은 추천 앱 가이드</a>에서 확인하세요.</p>
+
+<h3>일반 MIDI 피아노 학습 소프트웨어</h3>
+
+<p>MIDI 입력을 인식해 음의 정확도를 채점하는 도구들입니다. <a href="https://ko.jazzify.jp/blog/midi-piano-learning-software/">MIDI 피아노 학습 소프트웨어 비교 가이드</a>에서 옵션을 살펴볼 수 있습니다.</p>
+
+<h2 id="the-combined-workflow-books-apps-in-one-week">병행 워크플로우: 일주일 책 + 앱 루틴</h2>
 
 <table>
   <thead>
-    <tr><th>Approche</th><th>Coût année 1</th><th>Retours</th><th>Profondeur théorique</th></tr>
+    <tr><th>요일</th><th>책 학습</th><th>앱 연습</th><th>소요 시간</th></tr>
   </thead>
   <tbody>
-    <tr><td>Livres seuls</td><td>40–80 $</td><td>Aucun</td><td>Excellente</td></tr>
-    <tr><td>Application seule</td><td>120–360 $</td><td>Quotidiens</td><td>Bonne</td></tr>
-    <tr><td>Livres + application</td><td>160–440 $</td><td>Quotidiens</td><td>Excellente</td></tr>
-    <tr><td>Livres + application + professeur mensuel</td><td>880–1 760 $</td><td>Quotidiens + humain mensuel</td><td>Excellente</td></tr>
+    <tr><td>월</td><td>이론 챕터 1개 읽기 (보이싱)</td><td>전 조(12키) 보이싱 드릴</td><td>30분</td></tr>
+    <tr><td>화</td><td>—</td><td>청음 훈련 + ii-V-I 퀘스트</td><td>30분</td></tr>
+    <tr><td>수</td><td>트랜스크립션 분석 (4마디)</td><td>—</td><td>30분</td></tr>
+    <tr><td>목</td><td>—</td><td>즉흥연주 + 스케일 퀘스트</td><td>30분</td></tr>
+    <tr><td>금</td><td>Real Book에서 새 스탠다드 익히기</td><td>책에서 본 보이싱을 앱 드릴에 적용</td><td>30분</td></tr>
+    <tr><td>토</td><td>자유 연습: 2곡 컴핑</td><td>—</td><td>30분</td></tr>
+    <tr><td>일</td><td>스탠다드 음반 감상</td><td>퀘스트 중 취약했던 단계 복습</td><td>30분</td></tr>
   </tbody>
 </table>
 
-<p>Pour un détail complet des tarifs selon chaque formule, consultez notre analyse du <a href="https://ko.jazzify.jp/blog/online-jazz-piano-lessons-cost/">coût des cours de piano jazz en ligne</a>.</p>
+<p>이 루틴의 평균 비용은 교본 한 권(일회성 20–40달러)과 앱 구독(월 15–25달러) 정도로, 한 달 개인 레슨 1회 비용보다 적습니다.</p>
 
-<h2 id="common-mistakes-with-each-format">Erreurs fréquentes selon le format</h2>
+<h2 id="cost-comparison-over-one-year">1년 비용 비교</h2>
 
-<h3>Erreurs avec les livres seuls</h3>
+<table>
+  <thead>
+    <tr><th>학습 방식</th><th>1년 차 비용</th><th>피드백</th><th>이론적 깊이</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>책만 사용</td><td>40–80달러</td><td>없음</td><td>탁월함</td></tr>
+    <tr><td>앱만 사용</td><td>120–360달러</td><td>매일 제공</td><td>우수함</td></tr>
+    <tr><td>책 + 앱 병행</td><td>160–440달러</td><td>매일 제공</td><td>탁월함</td></tr>
+    <tr><td>책 + 앱 + 월 1회 레슨</td><td>880–1,760달러</td><td>매일 + 월 1회 강사 피드백</td><td>탁월함</td></tr>
+  </tbody>
+</table>
+
+<p>방식별 상세 비용 비교는 <a href="https://ko.jazzify.jp/blog/online-jazz-piano-lessons-cost/">온라인 재즈 피아노 레슨 비용 분석</a>에서 확인할 수 있습니다.</p>
+
+<h2 id="common-mistakes-with-each-format">포맷별 자주 하는 실수</h2>
+
+<h3>책만 사용할 때의 실수</h3>
 
 <ul>
-  <li>Lire les chapitres sans jouer les exemples au clavier ;</li>
-  <li>Accumuler cinq ouvrages sans jamais en terminer un seul ;</li>
-  <li>Étudier la théorie sans l’appliquer aux morceaux du Real Book ;</li>
-  <li>Négliger la formation auditive — un livre expose des concepts que votre oreille ne vérifie jamais.</li>
+  <li>예제를 건반으로 쳐 보지 않고 눈으로만 읽기</li>
+  <li>한 권도 끝내지 못한 채 책만 다섯 권씩 쌓아 두기</li>
+  <li>이론만 공부하고 Real Book의 실제 곡에 적용하지 않기</li>
+  <li>청음 훈련 소홀히 하기 — 책은 개념을 알려주지만 귀로 검증해 주지는 못합니다</li>
 </ul>
 
-<h3>Erreurs avec les applications seules</h3>
+<h3>앱만 사용할 때의 실수</h3>
 
 <ul>
-  <li>Valider des quêtes sans comprendre la logique théorique sous-jacente ;</li>
-  <li>Ne jamais apprendre de répertoire sur lead sheet ;</li>
-  <li>Ignorer la transcription et l’écoute — les applis construisent la technique, pas le langage ;</li>
-  <li>Traiter l’application comme un jeu vidéo (courir après la série quotidienne au détriment du progrès musical).</li>
+  <li>배경 이론을 이해하지 못한 채 퀘스트만 기계적으로 통과하기</li>
+  <li>리드 시트를 보고 실제 레퍼토리 곡을 익히지 않기</li>
+  <li>채보와 감상을 생략하기 — 앱은 테크닉을 길러주지만 재즈 어법 자체를 대신해 주지는 못합니다</li>
+  <li>앱을 단순한 게임처럼 대하기 (음악적 성장보다 연속 출석 기록 유지에만 집착)</li>
 </ul>
 
-<h2 id="digital-books-and-pdfs-vs-physical-copies">Livres numériques et PDF vs exemplaires papier</h2>
+<h2 id="digital-books-and-pdfs-vs-physical-copies">전자책·PDF vs 종이책</h2>
 
-<p>Les lead sheets en PDF sur tablette économisent de la place et se transposent facilement grâce aux logiciels. Un Real Book papier se feuillette plus vite en jam session et ne dépend jamais d’une batterie. Beaucoup de musiciens actifs gardent les deux : PDF pour travailler chez soi, papier pour la scène.</p>
+<p>태블릿에 넣은 PDF 리드 시트는 부피를 줄여 주고 앱을 통해 조옮김하기도 편리합니다. 반면 종이 Real Book은 잼 세션에서 훨씬 빠르게 넘길 수 있고 배터리 걱정도 없습니다. 현장 연주자 중 상당수는 집 연습용 PDF와 무대용 종이책을 함께 사용합니다.</p>
 
-<p>Pour les méthodes, le papier reste souvent préférable grâce à l’annotation : entourez les voicings délicats, notez vos doigtés et marquez les pages à revoir. Des captures d’écran d’un PDF dépannent, mais laissent moins de repères durables qu’un cahier annoté au crayon.</p>
+<p>이론 교본의 경우 필기가 편리한 종이책이 더 나은 경우가 많습니다. 까다로운 보이싱에 동그라미를 치고 운지법을 적으며 다시 볼 페이지에 표시를 남겨 보세요. PDF 캡처도 유용하지만, 연필로 손때 묻힌 교본만큼 오래 남는 학습 기록을 주기는 어렵습니다.</p>
 
-<h2 id="which-should-you-buy-first">Par quoi commencer vos achats ?</h2>
+<h2 id="which-should-you-buy-first">무엇부터 구매하면 좋을까?</h2>
 
-<p>Guide de décision selon votre profil :</p>
+<p>현재 상황에 따른 선택 기준입니다.</p>
 
 <ul>
-  <li><strong>Débutant complet sans base théorique</strong> → commencez par une application (parcours structuré) + un livre méthode en référence.</li>
-  <li><strong>Théorie acquise, exécution des voicings hésitante</strong> → une application pour les répétitions quotidiennes.</li>
-  <li><strong>Voicings maîtrisés, besoin d’approfondir la théorie</strong> → un livre d’étude structuré.</li>
-  <li><strong>Préparation de concerts ou de jam sessions</strong> → Real Book pour le répertoire + application pour l’entretien technique.</li>
-  <li><strong>Venant du piano classique</strong> → un livre de voicings jazz + une application pour le rythme et l’oreille. Voir nos <a href="https://ko.jazzify.jp/blog/jazz-piano-lessons-for-classical-pianists/">conseils jazz pour pianistes classiques</a>.</li>
+  <li><strong>이론 기초가 없는 완전 입문자</strong> → 앱(체계적인 커리큘럼)으로 시작 + 참고용 교본 1권 추가</li>
+  <li><strong>이론은 알지만 보이싱 실행이 머뭇거려질 때</strong> → 매일 반복 훈련을 도와줄 앱 우선</li>
+  <li><strong>보이싱은 익숙하지만 이론을 더 깊이 파고 싶을 때</strong> → 체계적인 이론 교본 우선</li>
+  <li><strong>공연이나 잼 세션 준비 중</strong> → 레퍼토리용 Real Book + 기본기 유지용 앱</li>
+  <li><strong>클래식 피아노 전공자·경험자</strong> → 재즈 보이싱 교본 + 리듬·청음 훈련 앱. <a href="https://ko.jazzify.jp/blog/jazz-piano-lessons-for-classical-pianists/">클래식 피아니스트를 위한 재즈 전환 가이드</a>도 함께 읽어 보세요.</li>
 </ul>
 
-<h2 id="summary">Résumé</h2>
+<h2 id="summary">요약</h2>
 
 <ul>
-  <li>Les livres excellent en profondeur théorique, référence, répertoire et transcription ; les applications excellent pour le retour quotidien, la formation auditive et la structure.</li>
-  <li>Aucun format ne remplace l’autre : combinez étude sur livre et exécution quotidienne sur application.</li>
-  <li>Démarrez avec une application si vous avez besoin de cadre et de retours, puis ajoutez une méthode dès que vous voulez creuser la théorie.</li>
-  <li>Reliez systématiquement les deux outils à un vrai répertoire issu d’un Real Book ou de lead sheets.</li>
-  <li>Le duo livres + application coûte moins cher à l’année qu’un seul cours particulier par mois.</li>
+  <li>책은 이론적 깊이, 영구 레퍼런스, 레퍼토리, 채보 연구에 강하고, 앱은 매일의 피드백, 청음 훈련, 학습 구조화에 강합니다.</li>
+  <li>어느 한쪽이 다른 쪽을 완전히 대체하지 못하므로 책 학습과 앱 반복 연습을 병행하는 것이 가장 효과적입니다.</li>
+  <li>학습 틀과 피드백이 필요하다면 앱으로 먼저 시작하고, 이론을 깊게 이해하고 싶을 때 교본을 더하세요.</li>
+  <li>두 도구 모두 반드시 Real Book이나 리드 시트의 실제 곡과 연결해 연습하세요.</li>
+  <li>책과 앱을 함께 써도 1년 비용은 월 1회 개인 레슨보다 저렴합니다.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-books-vs-apps_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-books-vs-apps" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre Formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

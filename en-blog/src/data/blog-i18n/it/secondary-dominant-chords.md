@@ -1,157 +1,157 @@
 ---
-title: "Les dominantes secondaires : comment elles fonctionnent en jazz"
+title: "Le dominanti secondarie: come funzionano nel jazz"
 slug: "secondary-dominant-chords"
 translationKey: "secondary-dominant-chords"
-description: "Découvrez comment les dominantes secondaires tonicisent temporairement des accords diatoniques, comment chiffrer V7/V et les autres dominantes, et comment les repérer en jazz."
-primaryKeyword: "dominantes secondaires"
-secondaryKeywords: ["qu’est-ce qu’une dominante secondaire","dominante secondaire jazz","accord V de V"]
+description: "Scopri come le dominanti secondarie tonicizzano temporaneamente gli accordi diatonici, come siglare V7/V e le altre dominanti, e come riconoscerle nel jazz."
+primaryKeyword: "dominanti secondarie"
+secondaryKeywords: ["cos’è una dominante secondaria","dominante secondaria jazz","accordo V di V"]
 originalUrl: "https://it.jazzify.jp/blog/secondary-dominant-chords/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "theory-voicings"
-categoryLabel: "Théorie & voicings"
-tags: ["dominantes secondaires","qu’est-ce qu’une dominante secondaire","dominante secondaire jazz","accord V de V"]
+categoryLabel: "Teoria & voicing"
+tags: ["dominanti secondarie","cos’è una dominante secondaria","dominante secondaria jazz","accordo V di V"]
 relatedSlugs: ["two-handed-voicings-tension-resolution","type-a-type-b-rootless-voicings","jazz-piano-guide-tones"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Les <strong>dominantes secondaires</strong> créent une brève attraction vers un accord autre que la tonique principale. Elles sonnent comme le V7 d’une cible passagère, donnant l’impression qu’un accord diatonique ordinaire devient momentanément une tonique locale.</p>
+<p>Le <strong>dominanti secondarie</strong> creano una breve spinta verso un accordo diverso dalla tonica principale. Suonano come il V7 di un bersaglio temporaneo, facendo percepire per un momento un normale accordo diatonico come una tonica locale.</p>
 
-<p>Ce guide explique le rôle des dominantes secondaires dans une tonalité majeure, leur notation, la recherche de leurs résolutions attendues et leur repérage dans les standards de jazz.</p>
+<p>Questa guida spiega il ruolo delle dominanti secondarie in una tonalità maggiore, la loro notazione, come trovare le risoluzioni attese e come individuarle negli standard jazz.</p>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=secondary-dominant-chords_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="secondary-dominant-chords" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#what-is-a-secondary-dominant">Qu’est-ce qu’une dominante secondaire ?</a></li><li><a href="#the-five-common-secondary-dominants-in-a-major-key">Les cinq dominantes secondaires courantes en majeur</a></li><li><a href="#how-secondary-dominants-are-labeled">Comment chiffre-t-on les dominantes secondaires ?</a></li><li><a href="#how-to-find-a-secondary-dominant">Comment trouver une dominante secondaire</a></li><li><a href="#expected-resolution-and-deceptive-motion">Résolution attendue et résolution rompue</a></li><li><a href="#secondary-dominant-practice-questions">Exercices sur les dominantes secondaires</a></li><li><a href="#finding-secondary-dominants-in-a-jazz-standard">Repérer les dominantes secondaires dans un standard jazz</a></li><li><a href="#practice-secondary-dominants-at-the-piano">Travailler les dominantes secondaires au piano</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<nav class="article-toc" aria-label="Indice"><strong>Indice</strong><ol><li><a href="#what-is-a-secondary-dominant">Che cos’è una dominante secondaria?</a></li><li><a href="#the-five-common-secondary-dominants-in-a-major-key">Le cinque dominanti secondarie comuni in maggiore</a></li><li><a href="#how-secondary-dominants-are-labeled">Come si siglano le dominanti secondarie?</a></li><li><a href="#how-to-find-a-secondary-dominant">Come trovare una dominante secondaria</a></li><li><a href="#expected-resolution-and-deceptive-motion">Risoluzione attesa e risoluzione d’inganno</a></li><li><a href="#secondary-dominant-practice-questions">Esercizi sulle dominanti secondarie</a></li><li><a href="#finding-secondary-dominants-in-a-jazz-standard">Individuare le dominanti secondarie in uno standard jazz</a></li><li><a href="#practice-secondary-dominants-at-the-piano">Esercitare le dominanti secondarie al pianoforte</a></li><li><a href="#summary">In sintesi</a></li></ol></nav>
 
-<h2 id="what-is-a-secondary-dominant">Qu’est-ce qu’une dominante secondaire ?</h2>
+<h2 id="what-is-a-secondary-dominant">Che cos’è una dominante secondaria?</h2>
 
-<p>L’accord de septième de dominante construit sur le cinquième degré de la tonalité principale est la <strong>dominante principale</strong>. En C majeur, il s’agit de G7, qui se résout normalement sur C.</p>
+<p>L’accordo di settima di dominante costruito sul quinto grado della tonalità principale è la <strong>dominante primaria</strong>. In C maggiore è G7, che risolve normalmente su C.</p>
 
-<p>Une dominante secondaire est un accord de septième de dominante visant un autre accord diatonique. Elle est dite « secondaire » parce qu’elle appartient à une zone tonale temporaire au lieu de jouer le rôle de dominante principale du morceau.</p>
+<p>Una dominante secondaria è un accordo di settima di dominante diretto verso un altro accordo diatonico. Si chiama «secondaria» perché appartiene a un’area tonale temporanea anziché svolgere il ruolo di dominante principale del brano.</p>
 
-<p>Par exemple, Dm7 est l’accord ii en C majeur. La dominante de D est A7 ; on peut donc placer A7 avant Dm7 :</p>
+<p>Per esempio, Dm7 è l’accordo ii in C maggiore. La dominante di D è A7; possiamo quindi inserire A7 prima di Dm7:</p>
 
 <p><strong>A7-Dm7</strong></p>
 
-<p>A7 contient C♯, une note étrangère à la gamme de C majeur. Cette note chromatique crée une attraction de sensible vers D. La progression donne brièvement à Dm l’allure d’une tonique sans changer nécessairement la tonalité globale.</p>
+<p>A7 contiene C♯, una nota estranea alla scala di C maggiore. Questa nota cromatica crea un’attrazione di sensibile verso D. La progressione fa percepire brevemente Dm come una tonica, senza necessariamente cambiare la tonalità generale.</p>
 
-<aside><strong>À noter :</strong> une dominante secondaire se comprend avant tout par sa cible. Quand vous rencontrez un accord de septième de dominante inattendu, cherchez une quarte juste au-dessus de sa fondamentale pour découvrir l’accord qu’il cherche à toniciser.</aside>
+<aside><strong>Nota bene:</strong> una dominante secondaria si capisce anzitutto dal suo bersaglio. Quando incontri un accordo di settima di dominante inatteso, sali di una quarta giusta dalla sua fondamentale per scoprire quale accordo vuole tonicizzare.</aside>
 
-<h2 id="the-five-common-secondary-dominants-in-a-major-key">Les cinq dominantes secondaires courantes en majeur</h2>
+<h2 id="the-five-common-secondary-dominants-in-a-major-key">Le cinque dominanti secondarie comuni in maggiore</h2>
 
-<p>En C majeur, les cibles temporaires les plus fréquentes sont ii, iii, IV, V et vi. Construisez le V7 de chacune pour obtenir les cinq dominantes secondaires :</p>
+<p>In C maggiore i bersagli temporanei più frequenti sono ii, iii, IV, V e vi. Costruisci il V7 di ciascuno per ottenere le cinque dominanti secondarie:</p>
 
 <table>
   <thead>
-    <tr><th>Chiffrage</th><th>Accord en C majeur</th><th>Cible attendue</th></tr>
+    <tr><th>Sigla</th><th>Accordo in C maggiore</th><th>Bersaglio atteso</th></tr>
   </thead>
   <tbody>
-    <tr><td>V7/ii</td><td>A7</td><td>Dm ou Dm7</td></tr>
-    <tr><td>V7/iii</td><td>B7</td><td>Em ou Em7</td></tr>
-    <tr><td>V7/IV</td><td>C7</td><td>F ou Fmaj7</td></tr>
-    <tr><td>V7/V</td><td>D7</td><td>G ou G7</td></tr>
-    <tr><td>V7/vi</td><td>E7</td><td>Am ou Am7</td></tr>
+    <tr><td>V7/ii</td><td>A7</td><td>Dm o Dm7</td></tr>
+    <tr><td>V7/iii</td><td>B7</td><td>Em o Em7</td></tr>
+    <tr><td>V7/IV</td><td>C7</td><td>F o Fmaj7</td></tr>
+    <tr><td>V7/V</td><td>D7</td><td>G o G7</td></tr>
+    <tr><td>V7/vi</td><td>E7</td><td>Am o Am7</td></tr>
   </tbody>
 </table>
 
-<p>Le degré vii n’est généralement pas tonicisé ainsi, car sa qualité diminuée ne forme pas une tonique temporaire stable. Quant à la tonique principale, elle possède déjà sa dominante principale, G7 : cet accord reste simplement chiffré V7.</p>
+<p>Il settimo grado (vii) di solito non viene tonicizzato in questo modo, perché la sua qualità diminuita non costituisce una tonica temporanea stabile. Quanto alla tonica principale, ha già la sua dominante primaria, G7: quell’accordo resta semplicemente siglato V7.</p>
 
-<h3>Pourquoi les cibles mineures utilisent-elles quand même un accord de septième de dominante ?</h3>
+<h3>Perché anche i bersagli minori usano un accordo di settima di dominante?</h3>
 
-<p>Lorsque la cible temporaire est mineure, on emprunte la dominante issue de sa gamme mineure harmonique. Ainsi, la gamme naturelle de D mineur produirait Am7, mais le mineur harmonique hausse C en C♯ et donne A7. C’est cette sensible haussée qui crée la forte résolution vers Dm.</p>
+<p>Quando il bersaglio temporaneo è minore, si prende in prestito la dominante dalla sua scala minore armonica. Così la scala minore naturale di D produrrebbe Am7, ma la minore armonica alza C a C♯ dando A7. È proprio quella sensibile alzata a generare la forte risoluzione verso Dm.</p>
 
-<h2 id="how-secondary-dominants-are-labeled">Comment chiffre-t-on les dominantes secondaires ?</h2>
+<h2 id="how-secondary-dominants-are-labeled">Come si siglano le dominanti secondarie?</h2>
 
-<p>En C majeur, A7 se note <strong>V7/ii</strong>, ce qui se lit « cinq-sept de deux ». Le symbole indique que A7 est l’accord de septième de dominante de l’accord ii.</p>
+<p>In C maggiore, A7 si scrive <strong>V7/ii</strong> e si legge «cinque-sette di due». Il simbolo indica che A7 è l’accordo di settima di dominante dell’accordo ii.</p>
 
-<p>Certains ouvrages écrivent <strong>V7 de ii</strong> plutôt qu’une barre oblique. Le sens est identique :</p>
+<p>Alcuni testi scrivono <strong>V7 di ii</strong> invece della barra obliqua. Il significato è identico:</p>
 
 <ul>
-  <li>Le symbole après la barre oblique désigne la cible.</li>
-  <li>Le V7 avant la barre décrit la fonction de l’accord vis-à-vis de cette cible.</li>
+  <li>Il simbolo dopo la barra indica il bersaglio.</li>
+  <li>Il V7 prima della barra descrive la funzione dell’accordo rispetto a quel bersaglio.</li>
 </ul>
 
-<p>Pour lire D7 comme V7/V en C majeur, partez de la droite vers la gauche. La cible est V, c’est-à-dire G. La septième de dominante de G est D7.</p>
+<p>Per leggere D7 come V7/V in C maggiore, parti da destra verso sinistra. Il bersaglio è V, cioè G. La settima di dominante di G è D7.</p>
 
-<h2 id="how-to-find-a-secondary-dominant">Comment trouver une dominante secondaire</h2>
+<h2 id="how-to-find-a-secondary-dominant">Come trovare una dominante secondaria</h2>
 
-<p>Suivez cette démarche à partir d’un accord cible donné :</p>
+<p>Segui questo procedimento a partire da un accordo bersaglio dato:</p>
 
 <ol>
-  <li>Identifiez la fondamentale de la cible.</li>
-  <li>Montez d’une quinte juste (ou descendez d’une quarte juste) pour trouver la fondamentale de sa dominante.</li>
-  <li>Construisez un accord de septième de dominante sur cette fondamentale.</li>
-  <li>Chiffrez le résultat V7 suivi d’une barre oblique et du chiffre romain de la cible.</li>
+  <li>Individua la fondamentale del bersaglio.</li>
+  <li>Sali di una quinta giusta (oppure scendi di una quarta giusta) per trovare la fondamentale della sua dominante.</li>
+  <li>Costruisci un accordo di settima di dominante su quella fondamentale.</li>
+  <li>Sigla il risultato con V7 seguito da una barra e dal numero romano del bersaglio.</li>
 </ol>
 
-<p>Pour trouver V7/vi en C, repérez d’abord vi : A mineur. Une quinte juste au-dessus de A se trouve E ; E7 est donc V7/vi.</p>
+<p>Per trovare V7/vi in C, individua prima vi: A minore. Una quinta giusta sopra A c’è E; quindi E7 è V7/vi.</p>
 
-<p>Vous pouvez aussi raisonner à l’envers face à une dominante inhabituelle. Si vous croisez B7 dans un passage en C majeur, montez d’une quarte juste depuis B jusqu’à E. Em est iii en C : B7 est donc V7/iii.</p>
+<p>Puoi anche ragionare al contrario davanti a una dominante insolita. Se incontri B7 in un passaggio in C maggiore, sali di una quarta giusta da B fino a E. Em è iii in C: quindi B7 è V7/iii.</p>
 
-<h2 id="expected-resolution-and-deceptive-motion">Résolution attendue et résolution rompue</h2>
+<h2 id="expected-resolution-and-deceptive-motion">Risoluzione attesa e risoluzione d’inganno</h2>
 
-<p>Une dominante secondaire annonce fortement sa cible, mais rien ne l’oblige à y résoudre. A7 va le plus souvent vers Dm en C majeur, mais un compositeur peut détourner son mouvement. Lorsque la résolution attendue est évitée, on parle de résolution rompue.</p>
+<p>Una dominante secondaria prepara fortemente il proprio bersaglio, ma nulla la obbliga a risolvervi. A7 va il più delle volte verso Dm in C maggiore, ma un compositore può deviarne il movimento. Quando la risoluzione attesa viene evitata, si parla di risoluzione d’inganno.</p>
 
-<p>C’est pourquoi l’analyse doit considérer à la fois la construction de l’accord et son contexte musical. Une qualité de septième de dominante suggère une cible possible ; l’accord suivant révèle si cette tonicisation se réalise effectivement.</p>
+<p>Ecco perché l’analisi deve considerare sia la struttura dell’accordo sia il contesto musicale. Una qualità di settima di dominante suggerisce un bersaglio probabile; l’accordo successivo rivela se quella tonicizzazione si realizza davvero.</p>
 
-<h2 id="secondary-dominant-practice-questions">Exercices sur les dominantes secondaires</h2>
+<h2 id="secondary-dominant-practice-questions">Esercizi sulle dominanti secondarie</h2>
 
-<p>Quel est le V7/ii en F majeur ?</p>
+<p>Qual è il V7/ii in F maggiore?</p>
 <details>
-  <summary>Voir la réponse</summary>
-  <p>L’accord ii est Gm. Sa dominante est D7 ; la réponse est donc D7.</p>
+  <summary>Mostra la risposta</summary>
+  <p>L’accordo ii è Gm. La sua dominante è D7; quindi la risposta è D7.</p>
 </details>
 
-<p>Quel est le V7/vi en G majeur ?</p>
+<p>Qual è il V7/vi in G maggiore?</p>
 <details>
-  <summary>Voir la réponse</summary>
-  <p>L’accord vi est Em. Sa dominante est B7 ; la réponse est donc B7.</p>
+  <summary>Mostra la risposta</summary>
+  <p>L’accordo vi è Em. La sua dominante è B7; quindi la risposta è B7.</p>
 </details>
 
-<p>En F majeur, D7 est-il une dominante secondaire ?</p>
+<p>In F maggiore, D7 è una dominante secondaria?</p>
 <details>
-  <summary>Voir la réponse</summary>
-  <p>Oui. D7 tend vers Gm, l’accord ii : c’est donc V7/ii.</p>
+  <summary>Mostra la risposta</summary>
+  <p>Sì. D7 tende verso Gm, l’accordo ii: è quindi V7/ii.</p>
 </details>
 
-<p>En B♭ majeur, E7 est-il une dominante secondaire standard ?</p>
+<p>In B♭ maggiore, E7 è una dominante secondaria standard?</p>
 <details>
-  <summary>Voir la réponse</summary>
-  <p>Non. E7 viserait A, mais A ne fait pas partie des cibles diatoniques habituelles en B♭ majeur.</p>
+  <summary>Mostra la risposta</summary>
+  <p>No. E7 punterebbe ad A, ma A non rientra tra i bersagli diatonici abituali in B♭ maggiore.</p>
 </details>
 
-<h2 id="finding-secondary-dominants-in-a-jazz-standard">Repérer les dominantes secondaires dans un standard jazz</h2>
+<h2 id="finding-secondary-dominants-in-a-jazz-standard">Individuare le dominanti secondarie in uno standard jazz</h2>
 
-<p>Lorsque vous analysez une grille, repérez d’abord tous les accords de septième de dominante. Demandez-vous ensuite pour chacun s’il s’agit du V7 principal ou de la dominante d’un autre accord diatonique.</p>
+<p>Quando analizzi una griglia, individua prima tutti gli accordi di settima di dominante. Poi chiediti per ciascuno se è il V7 principale oppure la dominante di un altro accordo diatonico.</p>
 
-<p>En C majeur, un passage de <cite>Fly Me to the Moon</cite> illustre trois exemples :</p>
+<p>In C maggiore, un passaggio di <cite>Fly Me to the Moon</cite> offre tre esempi chiari:</p>
 
 <ul>
-  <li>C7 est V7/IV et vise F.</li>
-  <li>E7 est V7/vi et vise Am.</li>
-  <li>A7 est V7/ii et vise Dm.</li>
+  <li>C7 è V7/IV e punta a F.</li>
+  <li>E7 è V7/vi e punta ad Am.</li>
+  <li>A7 è V7/ii e punta a Dm.</li>
 </ul>
 
 <figure>
-  <img src="https://jazzify-cdn.com/blog/secondary-dominant-chords/images/456bccb2f64953090ccd4a00f88d5918.jpg" alt="C7, E7 et A7 agissant comme dominantes secondaires dans une progression d’accords en C majeur" width="1092" height="767" loading="lazy" decoding="async">
-  <figcaption>C7, E7 et A7 tonicisent temporairement F, Am et Dm dans ce passage en C majeur.</figcaption>
+  <img src="https://jazzify-cdn.com/blog/secondary-dominant-chords/images/456bccb2f64953090ccd4a00f88d5918.jpg" alt="C7, E7 e A7 che agiscono come dominanti secondarie in una progressione di accordi in C maggiore" width="1092" height="767" loading="lazy" decoding="async">
+  <figcaption>C7, E7 e A7 tonicizzano temporaneamente F, Am e Dm in questo passaggio in C maggiore.</figcaption>
 </figure>
 
-<h2 id="practice-secondary-dominants-at-the-piano">Travailler les dominantes secondaires au piano</h2>
+<h2 id="practice-secondary-dominants-at-the-piano">Esercitare le dominanti secondarie al pianoforte</h2>
 
-<p>Choisissez une tonalité majeure, jouez chaque accord cible diatonique et faites-le précéder de son propre V7. Écoutez la note chromatique qui crée la nouvelle attraction de sensible. Répétez ensuite le schéma dans une autre tonalité.</p>
+<p>Scegli una tonalità maggiore, suona ogni accordo bersaglio diatonico e fallo precedere dal suo V7. Ascolta la nota cromatica che genera la nuova attrazione di sensibile. Ripeti poi lo schema in un’altra tonalità.</p>
 
-<p>Jazzify transforme cette analyse en répétition concrète : exercez-vous à entendre un accord de dominante, anticiper sa cible et le résoudre au sein de véritables progressions d’accords plutôt que sur de simples étiquettes isolées.</p>
+<p>Jazzify trasforma questa analisi in pratica concreta: allenati ad ascoltare un accordo di dominante, anticipare il suo bersaglio e risolverlo dentro vere progressioni di accordi anziché su etichette isolate.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="summary">In sintesi</h2>
 
 <ul>
-  <li>Une dominante secondaire est un accord V7 qui tonicise un accord autre que la tonique principale.</li>
-  <li>En majeur, les cibles habituelles sont ii, iii, IV, V et vi.</li>
-  <li>V7/V signifie « la septième de dominante de la dominante ».</li>
-  <li>Montez d’une quarte juste au-dessus d’une fondamentale de dominante pour trouver sa cible attendue.</li>
-  <li>Les cibles mineures utilisent la dominante issue de leur gamme mineure harmonique.</li>
-  <li>La cible attendue peut être retardée ou évitée par une résolution rompue.</li>
+  <li>Una dominante secondaria è un accordo V7 che tonicizza un accordo diverso dalla tonica principale.</li>
+  <li>In maggiore, i bersagli abituali sono ii, iii, IV, V e vi.</li>
+  <li>V7/V significa «la settima di dominante della dominante».</li>
+  <li>Sali di una quarta giusta dalla fondamentale di una dominante per trovare il bersaglio atteso.</li>
+  <li>I bersagli minori usano la dominante ricavata dalla propria scala minore armonica.</li>
+  <li>Il bersaglio atteso può essere ritardato o evitato tramite una risoluzione d’inganno.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=secondary-dominant-chords_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="secondary-dominant-chords" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

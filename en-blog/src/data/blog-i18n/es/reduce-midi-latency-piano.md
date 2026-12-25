@@ -1,217 +1,217 @@
 ---
-title: "Comment réduire la latence d’un clavier MIDI pour travailler le piano"
+title: "Cómo reducir la latencia de un teclado MIDI para practicar piano"
 slug: "reduce-midi-latency-piano"
 translationKey: "reduce-midi-latency-piano"
-description: "Réduire la latence d’un clavier MIDI au piano : USB vs Bluetooth, mémoire tampon, audio du navigateur, adaptateurs iOS et tests de comping jazz sous 15 ms."
-primaryKeyword: "réduire la latence MIDI piano"
-secondaryKeywords: ["corriger latence MIDI","délai Web MIDI","latence MIDI Bluetooth","lag clavier piano navigateur"]
+description: "Reduce la latencia de tu teclado MIDI para practicar piano: USB frente a Bluetooth, ajustes de búfer, audio en el navegador, adaptadores para iOS y pruebas de comping de jazz por debajo de 15 ms."
+primaryKeyword: "reducir latencia MIDI piano"
+secondaryKeywords: ["solucionar latencia MIDI","retraso Web MIDI","latencia MIDI Bluetooth","retraso entrada piano navegador"]
 originalUrl: "https://es.jazzify.jp/blog/reduce-midi-latency-piano/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "gear-setup"
-categoryLabel: "Matériel & config"
-tags: ["réduire la latence MIDI piano","corriger latence MIDI","délai Web MIDI","latence MIDI Bluetooth","lag clavier piano navigateur"]
+categoryLabel: "Equipo y configuración"
+tags: ["reducir latencia MIDI piano","solucionar latencia MIDI","retraso Web MIDI","latencia MIDI Bluetooth","retraso entrada piano navegador"]
 relatedSlugs: ["best-midi-keyboard-for-jazz-piano","midi-piano-learning-software","web-midi-browser-support-piano"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Pour <strong>réduire la latence d’un clavier MIDI au piano</strong>, vous devez raccourcir le délai entre l’enfoncement de la touche et l’attaque entendue. Le jazz expose immédiatement le moindre décalage : un comping Charleston qui arrive 30 ms trop tard donne l’impression de traîner derrière la cymbale ride. Des exercices classiques à une note masquent facilement les imprécisions ; le swing sur les temps 2 et 4, jamais.</p>
+<p>Para <strong>reducir la latencia MIDI al practicar piano</strong>, necesitas acortar el retraso entre el instante en que bajas la tecla y el momento en que oyes el ataque. El jazz deja el lag en evidencia al segundo: un comping Charleston que llega 30 ms tarde se siente como ir arrastrándose detrás del plato ride. Los ejercicios clásicos de notas sueltas disimulan la imprecisión rítmica; el swing en los tiempos 2 y 4 no.</p>
 
-<p>La latence s’accumule sur plusieurs couches : transport matériel, ordonnancement du système d’exploitation, mémoire tampon audio du navigateur et moteur d’échantillons. Ce guide isole chaque maillon avec des objectifs mesurables et des tests pensés pour le jazz.</p>
+<p>La latencia se acumula entre el transporte físico, la gestión del sistema operativo, los búferes de audio del navegador y la reproducción de samples. Esta guía aísla cada capa con objetivos medibles y ejercicios de comprobación pensados para jazz.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=reduce-midi-latency-piano_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="reduce-midi-latency-piano" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#what-latency-feels-like-in-jazz">Ce que la latence fait ressentir en jazz</a></li><li><a href="#layer-1-connection-type">Couche 1 : type de connexion</a></li><li><a href="#layer-2-operating-system-and-drivers">Couche 2 : système d’exploitation et pilotes</a></li><li><a href="#layer-3-browser-audio-buffer">Couche 3 : mémoire tampon audio du navigateur</a></li><li><a href="#layer-4-software-monitoring-path">Couche 4 : chemin de monitoring logiciel</a></li><li><a href="#layer-5-sample-engine-and-voice-count">Couche 5 : moteur d’échantillons et polyphonie</a></li><li><a href="#measurement-clap-test-and-midi-log">Mesure : test du clic et journal MIDI</a></li><li><a href="#jazz-comping-latency-drill-5-minutes">Exercice de comping jazz pour tester la latence (5 minutes)</a></li><li><a href="#platform-specific-tips">Conseils par plateforme</a></li><li><a href="#hardware-upgrades-that-actually-help-latency">Mises à niveau matérielles qui réduisent vraiment la latence</a></li><li><a href="#when-latency-is-acceptable-anyway">Quand une légère latence reste acceptable</a></li><li><a href="#troubleshooting-checklist">Liste de vérification de dépannage</a></li><li><a href="#faq-latency-and-daily-practice">FAQ : latence et pratique quotidienne</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=reduce-midi-latency-piano_top" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="top" data-article-slug="reduce-midi-latency-piano" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Plan Coaching: prueba gratuita de 7 días, luego 13 $/mes durante 2 meses" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#what-latency-feels-like-in-jazz">Cómo se siente la latencia en el jazz</a></li><li><a href="#layer-1-connection-type">Capa 1: tipo de conexión</a></li><li><a href="#layer-2-operating-system-and-drivers">Capa 2: sistema operativo y controladores</a></li><li><a href="#layer-3-browser-audio-buffer">Capa 3: búfer de audio del navegador</a></li><li><a href="#layer-4-software-monitoring-path">Capa 4: ruta de monitorización por software</a></li><li><a href="#layer-5-sample-engine-and-voice-count">Capa 5: motor de samples y número de voces</a></li><li><a href="#measurement-clap-test-and-midi-log">Medición: prueba de palmada y registro MIDI</a></li><li><a href="#jazz-comping-latency-drill-5-minutes">Ejercicio de comping de jazz para medir latencia (5 minutos)</a></li><li><a href="#platform-specific-tips">Consejos según la plataforma</a></li><li><a href="#hardware-upgrades-that-actually-help-latency">Mejoras de hardware que sí reducen la latencia</a></li><li><a href="#when-latency-is-acceptable-anyway">Cuándo la latencia es aceptable de todos modos</a></li><li><a href="#troubleshooting-checklist">Lista rápida de diagnóstico</a></li><li><a href="#faq-latency-and-daily-practice">Preguntas frecuentes: latencia y práctica diaria</a></li><li><a href="#summary">Resumen</a></li></ol></nav>
 
-<h2 id="what-latency-feels-like-in-jazz">Ce que la latence fait ressentir en jazz</h2>
-
-<table>
-  <thead>
-    <tr><th>Délai aller-retour</th><th>Effet ressenti sur le comping</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>&lt; 10 ms</td><td>Indiscernable d’un piano acoustique pour la plupart des pianistes</td></tr>
-    <tr><td>10–20 ms</td><td>Acceptable pour les voicings et le swing medium</td></tr>
-    <tr><td>20–40 ms</td><td>Décalage sensible sur les ii–V–I rapides ; fréquent en Bluetooth</td></tr>
-    <tr><td>&gt; 40 ms</td><td>Évaluation rythmique faussée ; pousse à anticiper malgré soi</td></tr>
-  </tbody>
-</table>
-
-<p>Objectif pour le travail quotidien du jazz : moins de 15 ms au total en filaire, du doigt jusqu’à l’oreille au casque.</p>
-
-<h2 id="layer-1-connection-type">Couche 1 : type de connexion</h2>
-
-<h3>USB filaire (recommandé)</h3>
-
-<p>Le MIDI USB class-compliant n’ajoute généralement que 1 à 3 ms de transport sur les ordinateurs et iPad récents. Utilisez un câble de transfert de données branché directement sur le port hôte, et évitez un hub non alimenté partagé avec des disques durs.</p>
-
-<h3>MIDI Bluetooth</h3>
-
-<p>Le BLE MIDI ajoute souvent 20 à 40 ms aller-retour, avec des pics en cas d’interférences Wi-Fi. Acceptable pour travailler la construction d’accords (G7(♭9) = G–B–D–F–A♭), mais mauvais pour le comping à ♩=120. Désactivez le Bluetooth du clavier lorsque l’USB est branché.</p>
-
-<h3>DIN 5 broches classique via interface</h3>
-
-<p>Une interface de qualité (RME, Motu) égale l’USB ; un modèle bas de gamme peut introduire du jitter. Branchez le clavier directement en USB autant que possible.</p>
-
-<p>Le câblage mobile joue sur l’alimentation et la stabilité : consultez <a href="https://es.jazzify.jp/blog/connect-midi-keyboard-ipad/">connecter un clavier MIDI à un iPad</a> ainsi que le guide iPhone pour les détails d’adaptateurs.</p>
-
-<h2 id="layer-2-operating-system-and-drivers">Couche 2 : système d’exploitation et pilotes</h2>
-
-<ul>
-  <li><strong>macOS :</strong> utilisez les pilotes natifs ; évitez les pilotes filtres tiers sauf nécessité.</li>
-  <li><strong>Windows :</strong> activez le planificateur de classe multimédia (MMCSS) et fermez les applications audio en arrière-plan (VoIP, jeux).</li>
-  <li><strong>iOS :</strong> désactivez le mode Économie d’énergie pendant vos séances et limitez l’actualisation en arrière-plan.</li>
-  <li><strong>Fermez les applications MIDI inutilisées</strong> qui monopolisent le port et ajoutent un délai de redirection.</li>
-</ul>
-
-<p>Après chaque mise à jour système, retestez le C central (MIDI 60) : une mise à jour réinitialise parfois le périphérique audio par défaut.</p>
-
-<h2 id="layer-3-browser-audio-buffer">Couche 3 : mémoire tampon audio du navigateur</h2>
-
-<p>Les applications web synthétisent ou lisent l’audio dans le navigateur via Web Audio API. La taille du buffer arbitre entre stabilité et latence :</p>
-
-<ul>
-  <li><strong>Grand buffer (512–1024 échantillons) :</strong> moins de craquements, mais latence plus élevée.</li>
-  <li><strong>Petit buffer (128–256 échantillons à 48 kHz) :</strong> environ 3–5 ms plus traitement — nettement meilleur pour le rythme.</li>
-</ul>
-
-<p>Vous contrôlez rarement la taille du buffer directement dans le navigateur, mais vous pouvez :</p>
-
-<ol>
-  <li>Fermer les autres onglets qui diffusent de l’audio ou de la vidéo.</li>
-  <li>Utiliser un casque filaire — jamais d’AirPlay ni d’audio Bluetooth (qui ajoutent un retard indépendant de celui du MIDI).</li>
-  <li>Privilégier Safari sur macOS/iOS pour profiter de son optimisation Web Audio sur Apple Silicon.</li>
-  <li>Redémarrer l’onglet si la latence augmente après une longue session (saturation mémoire).</li>
-</ol>
-
-<p>Si aucune note n’est détectée, réglez d’abord ce point avec <a href="https://es.jazzify.jp/blog/midi-keyboard-not-detected-browser/">clavier MIDI non détecté dans le navigateur</a> — l’optimisation de la latence suppose que les notes passent déjà.</p>
-
-<h2 id="layer-4-software-monitoring-path">Couche 4 : chemin de monitoring logiciel</h2>
-
-<p>Le délai dépend aussi de l’endroit où le son est généré — directement dans le navigateur ou via un DAW :</p>
+<h2 id="what-latency-feels-like-in-jazz">Cómo se siente la latencia en el jazz</h2>
 
 <table>
   <thead>
-    <tr><th>Chemin audio</th><th>Délai supplémentaire typique</th><th>Usage jazz</th></tr>
+    <tr><th>Retraso total (ida y vuelta)</th><th>Efecto subjetivo en el comping</th></tr>
   </thead>
   <tbody>
-    <tr><td>Synthé / échantillonneur interne du navigateur</td><td>Le plus faible en Web MIDI</td><td>Pratique quotidienne façon Jazzify</td></tr>
-    <tr><td>Navigateur → monitoring DAW</td><td>+5–15 ms de buffer</td><td>Enregistrement, peu adapté aux exercices de rythme</td></tr>
-    <tr><td>Son local du clavier + MIDI vers l’appli</td><td>Zéro latence audio si Local On</td><td>Risque de décalage d’évaluation si l’appli joue aussi du son</td></tr>
+    <tr><td>&lt; 10 ms</td><td>Indistinguible de un piano acústico para la mayoría de los pianistas</td></tr>
+    <tr><td>10–20 ms</td><td>Aceptable para ejercicios de voicings y swing a tempo medio</td></tr>
+    <tr><td>20–40 ms</td><td>Desfase notable en ii–V–I rápidos; habitual por Bluetooth</td></tr>
+    <tr><td>&gt; 40 ms</td><td>Falla la evaluación rítmica; acabas habituándote a tocar adelantado</td></tr>
   </tbody>
 </table>
 
-<p>Pour le travail rythmique, conservez une seule source audio. Si l’application note vos horodatages MIDI face à sa piste d’accompagnement, coupez le son local du clavier (Local Control désactivé) et écoutez uniquement la sortie de l’application.</p>
+<p>Objetivo para la práctica diaria de jazz: un total por cable inferior a 15 ms desde el dedo hasta el oído con auriculares.</p>
 
-<h2 id="layer-5-sample-engine-and-voice-count">Couche 5 : moteur d’échantillons et polyphonie</h2>
+<h2 id="layer-1-connection-type">Capa 1: tipo de conexión</h2>
 
-<p>Les lourdes banques de piano échantillonné chargent le processeur et imposent des buffers plus grands. Les applications web misent sur des moteurs légers. Symptômes de surcharge :</p>
+<h3>USB por cable (recomendado)</h3>
+
+<p>El USB MIDI class-compliant suele añadir solo 1–3 ms de transporte en ordenadores y iPads modernos. Usa un cable apto para datos conectado directamente al puerto principal, no a través de un hub sin alimentación compartido con discos duros.</p>
+
+<h3>MIDI por Bluetooth</h3>
+
+<p>El BLE MIDI suele añadir entre 20 y 40 ms de ida y vuelta, y a veces tiene picos si hay interferencias de Wi-Fi. Sirve para construir acordes (G7(♭9) = G–B–D–F–A♭), pero rinde mal para hacer comping a q=120. Desactiva el Bluetooth en el teclado cuando lo uses por USB.</p>
+
+<h3>DIN de 5 pines clásico mediante interfaz</h3>
+
+<p>Las interfaces de calidad (RME, MOTU) igualan al USB; las baratas pueden añadir jitter. Siempre que puedas, conecta el teclado directamente por USB.</p>
+
+<p>El cableado móvil afecta tanto a la alimentación como a la estabilidad; consulta <a href="https://es.jazzify.jp/blog/connect-midi-keyboard-ipad/">conectar un teclado MIDI al iPad</a> y la guía de iPhone para detalles sobre adaptadores.</p>
+
+<h2 id="layer-2-operating-system-and-drivers">Capa 2: sistema operativo y controladores</h2>
 
 <ul>
-  <li>Craquements audio avant même qu’un retard net se ressente.</li>
-  <li>Messages note-off différés provoquant une tenue confuse sur les changements rapides de shell voicings (Dm7 → G7).</li>
-  <li>Ventilateur du processeur qui s’emballe sur les ordinateurs anciens lors de clusters (C–E–G–B–D).</li>
+  <li><strong>macOS:</strong> usa los controladores nativos; evita controladores filtro de terceros salvo que sean imprescindibles.</li>
+  <li><strong>Windows:</strong> activa Multimedia Class Scheduler y cierra las apps de audio en segundo plano (VoIP, juegos).</li>
+  <li><strong>iOS:</strong> desactiva el Modo de bajo consumo mientras practicas y limita la actualización en segundo plano.</li>
+  <li><strong>Cierra las apps MIDI que no uses</strong>, ya que pueden capturar el puerto y añadir retraso de reenvío.</li>
 </ul>
 
-<p>Solution : réduisez la polyphonie si le réglage existe, fermez les autres processus ou travaillez sur une machine disposant d’une marge confortable.</p>
+<p>Tras actualizar el sistema operativo, vuelve a probar el C central (MIDI 60): algunas actualizaciones restablecen los dispositivos de audio predeterminados.</p>
 
-<h2 id="measurement-clap-test-and-midi-log">Mesure : test du clic et journal MIDI</h2>
+<h2 id="layer-3-browser-audio-buffer">Capa 3: búfer de audio del navegador</h2>
 
-<h3>Test du clic (approximatif)</h3>
+<p>Las apps web sintetizan o reproducen samples dentro del navegador mediante la Web Audio API. El tamaño del búfer equilibra estabilidad frente a retraso:</p>
 
-<p>Activez un métronome au casque. Frappez une touche exactement avec le clic à ♩=60. Si l’attaque arrive systématiquement après le clic, estimez le retard en frappant plus tôt jusqu’à l’alignement : un musicien expérimenté perçoit 20 ms sans instrument de mesure.</p>
+<ul>
+  <li><strong>Búfer grande (512–1024 muestras):</strong> menos cortes, mayor latencia.</li>
+  <li><strong>Búfer pequeño (128–256 muestras a 48 kHz):</strong> ~3–5 ms más procesado; mucho mejor para el ritmo.</li>
+</ul>
 
-<h3>Journal d’horodatage MIDI (précis)</h3>
-
-<p>Certaines applications enregistrent l’heure du note-on face à la grille attendue. Jouez un Charleston en shell voicing de F7 sur le temps 1 et le « et » du 2. Si le « et » du 2 est jugé en retard alors que le 1 tombe juste, soupçonnez le buffer audio plutôt qu’une erreur de doigté.</p>
-
-<h2 id="jazz-comping-latency-drill-5-minutes">Exercice de comping jazz pour tester la latence (5 minutes)</h2>
+<p>En el navegador rara vez puedes ajustar el tamaño del búfer directamente, pero sí puedes hacer lo siguiente:</p>
 
 <ol>
-  <li>Métronome à ♩=96, clics sur les temps 2 et 4 uniquement.</li>
-  <li>Jouez le motif Charleston sur un shell voicing de F7 (F–A–E♭) pendant quatre mesures.</li>
-  <li>Répétez sur B♭7 (B♭–D–A♭) pendant quatre mesures.</li>
-  <li>Montez à ♩=104 si c’est propre ; arrêtez dès que vous compensez en pressant.</li>
-  <li>Passez du Bluetooth à l’USB et recommencez — notez le tempo où le comping redevient net.</li>
+  <li>Cierra otras pestañas que reproduzcan audio o vídeo.</li>
+  <li>Usa auriculares por cable, nunca AirPlay ni audio Bluetooth (añaden un retraso independiente por encima del MIDI).</li>
+  <li>Prefiere Safari en macOS/iOS por su optimización de Web Audio en Apple silicon.</li>
+  <li>Reinicia la pestaña si la latencia crece tras sesiones largas (presión de memoria).</li>
 </ol>
 
-<p>Associez ce test à votre routine quotidienne de voicings décrite dans <a href="https://es.jazzify.jp/blog/midi-keyboard-practice/">routine d’entraînement sur clavier MIDI</a>.</p>
+<p>Si ni siquiera detecta el teclado, resuelve primero ese paso en <a href="https://es.jazzify.jp/blog/midi-keyboard-not-detected-browser/">el navegador no detecta el teclado MIDI</a>: ajustar la latencia presupone que las notas ya entran bien.</p>
 
-<h2 id="platform-specific-tips">Conseils par plateforme</h2>
+<h2 id="layer-4-software-monitoring-path">Capa 4: ruta de monitorización por software</h2>
+
+<p>La latencia también depende de si el sonido se genera localmente en el navegador o se enruta a través de un DAW:</p>
+
+<table>
+  <thead>
+    <tr><th>Ruta</th><th>Retraso extra habitual</th><th>Uso recomendado en jazz</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Sampler/sinte interno del navegador</td><td>El más bajo para apps Web MIDI</td><td>Práctica diaria al estilo Jazzify</td></tr>
+    <tr><td>Navegador → monitorización por DAW</td><td>+5–15 ms de búfer</td><td>Grabación; no ideal para ejercicios de precisión rítmica</td></tr>
+    <tr><td>Sonido local del teclado + MIDI a la app</td><td>Latencia de audio cero con Local On</td><td>La evaluación puede descuadrarse si también suena la app</td></tr>
+  </tbody>
+</table>
+
+<p>Para entrenar el ritmo, usa una sola fuente de audio. Si la app evalúa las marcas de tiempo MIDI frente a su pista de acompañamiento, silencia el sonido interno del teclado (Local Control desactivado) y escucha únicamente la salida de la app.</p>
+
+<h2 id="layer-5-sample-engine-and-voice-count">Capa 5: motor de samples y número de voces</h2>
+
+<p>Las librerías pesadas de piano elevan la carga de CPU y obligan a usar búferes mayores. Las apps web suelen priorizar motores ligeros. Síntomas de sobrecarga:</p>
+
+<ul>
+  <li>Chasquidos o crujidos de audio antes de notar un retraso claro.</li>
+  <li>Note-off retardado que genera un sustain turbio en cambios rápidos de shells (Dm7 → G7).</li>
+  <li>El ventilador del portátil se dispara al tocar acordes densos (C–E–G–B–D).</li>
+</ul>
+
+<p>Solución: reduce la polifonía si la app lo permite, cierra otros procesos o practica en un equipo con más margen.</p>
+
+<h2 id="measurement-clap-test-and-midi-log">Medición: prueba de palmada y registro MIDI</h2>
+
+<h3>Prueba de palmada (aproximada)</h3>
+
+<p>Activa el clic de metrónomo en los auriculares. Pulsa una tecla a la vez que el clic a q=60. Si el ataque suena sistemáticamente después del clic, estima el retraso adelantando la pulsación hasta que coincidan: los músicos con experiencia notan 20 ms sin herramientas.</p>
+
+<h3>Registro de marcas de tiempo MIDI (preciso)</h3>
+
+<p>Algunas apps registran el instante del note-on frente a la rejilla esperada. Practica el patrón Charleston con shell de F7: toca en el tiempo 1 y en el «y» del 2. Si el «y» del 2 puntúa tarde mientras el tiempo 1 sale clavado, sospecha del búfer de audio y no de tus dedos.</p>
+
+<h2 id="jazz-comping-latency-drill-5-minutes">Ejercicio de comping de jazz para medir latencia (5 minutos)</h2>
+
+<ol>
+  <li>Metrónomo a q=96, clics solo en los tiempos 2 y 4.</li>
+  <li>Haz comping sobre shell de F7 (F–A–E♭) con el patrón Charleston durante cuatro compases.</li>
+  <li>Repite sobre B♭7 (B♭–D–A♭) durante cuatro compases.</li>
+  <li>Sube a q=104 si suena limpio; detente en cuanto empieces a compensar adelantándote.</li>
+  <li>Cambia de Bluetooth a USB y repite: fíjate en el tempo al que vuelve el comping limpio.</li>
+</ol>
+
+<p>Combina este ejercicio con el trabajo diario de voicings de <a href="https://es.jazzify.jp/blog/midi-keyboard-practice/">la rutina de práctica con teclado MIDI</a>.</p>
+
+<h2 id="platform-specific-tips">Consejos según la plataforma</h2>
 
 <h3>MacBook + Safari</h3>
 
-<p>Généralement la pile Web MIDI la plus fluide. Branchez le casque sur la prise mini-jack intégrée ou via un DAC USB-C filaire — jamais en Bluetooth.</p>
+<p>En general es la combinación Web MIDI con menos complicaciones. Usa la salida de auriculares integrada o un DAC USB-C por cable, nunca auriculares Bluetooth.</p>
 
 <h3>Windows + Chrome</h3>
 
-<p>Sélectionnez la même sortie audio dans Windows et dans le navigateur ; désactivez les conflits de « Mode exclusif » dans les propriétés du périphérique si des coupures surviennent.</p>
+<p>Configura el dispositivo de sonido de Windows en la misma salida que usa el navegador y desactiva los conflictos de «Modo exclusivo» en las propiedades del dispositivo si aparecen cortes.</p>
 
-<h3>iPad + clavier filaire</h3>
+<h3>iPad + teclado por cable</h3>
 
-<p>Un adaptateur Lightning ou USB-C alimenté évite les micro-baisses de tension souvent confondues avec des pics de latence. Les onglets Safari en arrière-plan sont suspendus : ne gardez qu’un seul onglet d’entraînement ouvert.</p>
+<p>Un adaptador Lightning o USB-C con alimentación evita caídas de energía que a veces parecen picos de latencia. Las pestañas en segundo plano de Safari se suspenden: deja abierta solo una pestaña de práctica.</p>
 
 <h3>iPhone</h3>
 
-<p>Processeur plus modeste que sur iPad : évitez l’écran scindé. Consultez l’article dédié à l’iPhone pour la liste des câbles recommandés.</p>
+<p>Tiene menos CPU que el iPad; evita la pantalla dividida. Consulta el artículo de conexión en iPhone para la lista de cables compatibles.</p>
 
-<h2 id="hardware-upgrades-that-actually-help-latency">Mises à niveau matérielles qui réduisent vraiment la latence</h2>
-
-<ul>
-  <li><strong>Câble USB de données :</strong> la solution la moins chère contre les pics de latence intermittents.</li>
-  <li><strong>Port direct, sans hub :</strong> supprime la contention USB.</li>
-  <li><strong>Casque filaire :</strong> élimine les 100 ms et plus de retard propres à l’audio Bluetooth.</li>
-  <li><strong>Ordinateur ou tablette plus récent :</strong> autorise des buffers plus courts dans les applications natives (pas toujours réglables dans le navigateur).</li>
-</ul>
-
-<p>Passer de 61 à 88 touches ne réduit en rien la latence : le nombre de touches n’a aucun rapport. Choisissez le format grâce à <a href="https://es.jazzify.jp/blog/61-vs-88-key-midi-keyboard-jazz/">61 ou 88 touches pour le piano jazz</a>.</p>
-
-<h2 id="when-latency-is-acceptable-anyway">Quand une légère latence reste acceptable</h2>
-
-<p>Tous les exercices n’exigent pas moins de 10 ms :</p>
+<h2 id="hardware-upgrades-that-actually-help-latency">Mejoras de hardware que sí reducen la latencia</h2>
 
 <ul>
-  <li>Construction d’accords : bâtir G7(13) avec G–B–D–F–E.</li>
-  <li>Voicings de ballade lents à ♩=50 avec de longues tenues.</li>
-  <li>Formation auditive : distinguer tierce majeure et tierce mineure.</li>
-  <li>Cours en vidéo où l’enseignant tolère un léger décalage.</li>
+  <li><strong>Cable USB de datos:</strong> la solución más barata contra picos intermitentes de retraso.</li>
+  <li><strong>Puerto directo, sin hub:</strong> reduce la saturación del bus USB.</li>
+  <li><strong>Auriculares por cable:</strong> eliminan los más de 100 ms de retraso del audio Bluetooth.</li>
+  <li><strong>Ordenador o tableta más rápido:</strong> permite búferes más pequeños en apps nativas (aunque no siempre estén expuestos en el navegador).</li>
 </ul>
 
-<p>Repassez en USB filaire avant tout module évaluant le rythme ou toute improvisation sur piste d’accompagnement.</p>
+<p>Pasar de 61 a 88 teclas no reduce la latencia; el número de teclas no influye. Elige el tamaño según <a href="https://es.jazzify.jp/blog/61-vs-88-key-midi-keyboard-jazz/">61 frente a 88 teclas para piano de jazz</a>.</p>
 
-<h2 id="troubleshooting-checklist">Liste de vérification de dépannage</h2>
+<h2 id="when-latency-is-acceptable-anyway">Cuándo la latencia es aceptable de todos modos</h2>
+
+<p>No todos los ejercicios exigen menos de 10 ms:</p>
+
+<ul>
+  <li>Construcción de acordes: armar G7(13) como G–B–D–F–E.</li>
+  <li>Voicings lentos de balada a q=50 con notas largas.</li>
+  <li>Entrenamiento auditivo: distinguir terceras mayores de menores.</li>
+  <li>Clases en vídeo donde el profesor tolera un ligero retraso.</li>
+</ul>
+
+<p>Cambia siempre a USB por cable antes de practicar módulos con evaluación rítmica o de improvisar sobre pistas de acompañamiento.</p>
+
+<h2 id="troubleshooting-checklist">Lista rápida de diagnóstico</h2>
 
 <table>
   <thead>
-    <tr><th>Symptôme</th><th>À tester en premier</th></tr>
+    <tr><th>Síntoma</th><th>Qué probar primero</th></tr>
   </thead>
   <tbody>
-    <tr><td>Lag soudain après des semaines sans problème</td><td>Redémarrer l’onglet ; vérifier la sortie audio Bluetooth</td></tr>
-    <tr><td>Latence uniquement dans des lieux saturés en Wi-Fi</td><td>Éloigner le BLE du clavier ou passer en USB</td></tr>
-    <tr><td>Craquements puis retard</td><td>Fermer des onglets ; alléger le son ; brancher le secteur sur le portable</td></tr>
-    <tr><td>Frappe visuelle à l’heure, son en retard</td><td>Problème de buffer audio ; passer au casque filaire</td></tr>
-    <tr><td>Visuel et son tous deux en retard</td><td>Transport MIDI (Bluetooth ou hub défectueux)</td></tr>
+    <tr><td>Retraso repentino tras semanas funcionando bien</td><td>Reinicia la pestaña del navegador; revisa si el audio salió por Bluetooth</td></tr>
+    <tr><td>Latencia solo en lugares con mucho Wi-Fi</td><td>Aleja el BLE del teclado o cambia a USB</td></tr>
+    <tr><td>Crujidos y luego retraso</td><td>Cierra pestañas; baja la calidad de samples; conecta el cargador al portátil</td></tr>
+    <tr><td>El impacto visual va a tiempo, pero el sonido llega tarde</td><td>Problema de búfer de audio; usa auriculares por cable</td></tr>
+    <tr><td>Tanto la imagen como el sonido llegan tarde</td><td>Transporte MIDI (Bluetooth o hub defectuoso)</td></tr>
   </tbody>
 </table>
 
-<h2 id="faq-latency-and-daily-practice">FAQ : latence et pratique quotidienne</h2>
+<h2 id="faq-latency-and-daily-practice">Preguntas frecuentes: latencia y práctica diaria</h2>
 
-<p><strong>Peut-on utiliser AirPlay vers un HomePod ?</strong> Non pour le travail rythmique : le délai des enceintes sans fil dépasse souvent 100 ms, bien pire que la latence MIDI.</p>
+<p><strong>¿Es aceptable usar AirPlay hacia un HomePod?</strong> No para trabajar el ritmo: el retraso de los altavoces inalámbricos suele superar los 100 ms, mucho peor que el del transporte MIDI.</p>
 
-<p><strong>La fréquence d’échantillonnage compte-t-elle ?</strong> Passer de 44,1 kHz à 48 kHz modifie très légèrement la durée du buffer. La stabilité prime sur la valeur exacte.</p>
+<p><strong>¿Importa la frecuencia de muestreo?</strong> Pasar de 44,1 kHz a 48 kHz varía ligeramente la duración del búfer. Importa más la estabilidad y consistencia que el valor exacto.</p>
 
-<p><strong>Dois-je activer le monitoring direct sur mon interface audio ?</strong> Seulement dans un DAW. Les applications navigateur ne passent pas par le potentiomètre zéro latence de votre interface, sauf prise en charge explicite.</p>
+<p><strong>¿Debo activar la monitorización directa en mi interfaz?</strong> Solo si usas un DAW. Las apps del navegador no enrutan el audio por la perilla de mezcla de latencia cero de tu interfaz salvo que lo admitan explícitamente.</p>
 
-<p><strong>Mes scores sont jugés trop tôt mais le son me semble en retard : pourquoi ?</strong> Vous anticipez peut-être visuellement. Fiez-vous au clic du métronome dans votre casque, pas à l’animation des notes qui défilent.</p>
+<p><strong>Mis puntuaciones marcan adelantado, pero el sonido se siente tarde: ¿qué pasa?</strong> Puede que te estés anticipando visualmente. Confía en el clic del metrónomo en los auriculares, no en la animación de las notas cayendo.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="summary">Resumen</h2>
 
 <ul>
-  <li>Visez moins de 15 ms aller-retour pour le comping jazz ; l’USB filaire reste la référence.</li>
-  <li>Évitez le MIDI Bluetooth et les casques Bluetooth pour tout exercice sensible au rythme.</li>
-  <li>Allégez la charge audio du navigateur : un seul onglet, sortie filaire, redémarrage si le lag s’installe.</li>
-  <li>Utilisez le test Charleston à ♩=96–104 pour mesurer vos améliorations.</li>
-  <li>Réglez la détection MIDI et le câblage avant de toucher aux buffers — reportez-vous aux guides de dépannage dédiés.</li>
+  <li>Apunta a menos de 15 ms de ida y vuelta para comping de jazz; el USB por cable es el estándar.</li>
+  <li>Evita el MIDI por Bluetooth y los auriculares Bluetooth en ejercicios sensibles al ritmo.</li>
+  <li>Reduce la carga de audio del navegador: una sola pestaña, salida por cable y reiniciar si aparece lag.</li>
+  <li>Usa el ejercicio de comping Charleston a q=96–104 para comprobar mejoras tras cada ajuste.</li>
+  <li>Resuelve primero la detección MIDI y los cables antes de tocar búferes; consulta las guías dedicadas de diagnóstico.</li>
 </ul>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=reduce-midi-latency-piano_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="reduce-midi-latency-piano" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=reduce-midi-latency-piano_bottom" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="bottom" data-article-slug="reduce-midi-latency-piano" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Campaña del plan Coaching: prueba gratuita + primeros 2 meses por 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

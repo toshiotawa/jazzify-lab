@@ -1,174 +1,174 @@
 ---
-title: "Jazz Piano Chords for Beginners: What to Learn First"
+title: "初學者的爵士鋼琴和弦指南：最該先學什麼？"
 slug: "jazz-piano-chords-for-beginners"
 translationKey: "jazz-piano-chords-for-beginners"
-description: "Learn jazz piano chords for beginners in a practical order: intervals, triads, essential seventh chords, inversions, ii-V-I progressions, and chord practice."
-primaryKeyword: "jazz piano chords for beginners"
-secondaryKeywords: ["basic jazz piano chords","how to learn jazz chords","7th chords piano","jazz chord practice"]
+description: "以實用的學習順序掌握初學者必學的爵士鋼琴和弦：音程、三和弦、四大核心七和弦、轉位、ii-V-I 進行與日常練習法。"
+primaryKeyword: "初學者 爵士鋼琴和弦"
+secondaryKeywords: ["基礎爵士鋼琴和弦","如何學爵士和弦","鋼琴七和弦","爵士和弦練習"]
 originalUrl: "https://zh-hant.jazzify.jp/blog/jazz-piano-chords-for-beginners/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "theory-voicings"
 categoryLabel: "樂理與 Voicing"
-tags: ["jazz piano chords for beginners","basic jazz piano chords","how to learn jazz chords","7th chords piano","jazz chord practice"]
+tags: ["初學者 爵士鋼琴和弦","基礎爵士鋼琴和弦","如何學爵士和弦","鋼琴七和弦","爵士和弦練習"]
 relatedSlugs: ["jazz-piano-left-hand-voicings","jazzpiano-block-chords","music-intervals-for-piano"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>The most important <strong>jazz piano chords for beginners</strong> are not huge stacks of exotic extensions. Start with intervals, triads, and four essential seventh-chord qualities. Then learn to recognize their function and connect them smoothly inside real progressions.</p>
+<p>對<strong>初學者而言，最重要的爵士鋼琴和弦</strong>並不是層層堆疊的複雜延伸音。你應該從音程、三和弦以及四種核心七和弦的屬性開始，接著學會辨識它們的和聲功能，並在真實的和弦進行中順暢地串聯起來。</p>
 
-<p>This guide gives you a practical order for learning chords, a formula chart, and a practice routine that moves from isolated shapes to lead sheets, comping, and improvisation.</p>
+<p>這篇指南提供了一套實用的學習順序、公式對照表與每日練習流程，帶你從單獨的和弦按法，一步步走向閱讀主旋律譜、伴奏（comping）與即興演奏。</p>
 
-<p><a class="blog-cta" href="https://zh-hant.jazzify.jp/?utm_source=zh_hant_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-chords-for-beginners_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="jazz-piano-chords-for-beginners" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#why-jazz-beginners-need-chords-early">Why Jazz Beginners Need Chords Early</a></li><li><a href="#step-1-learn-intervals-on-the-keyboard">Step 1: Learn Intervals on the Keyboard</a></li><li><a href="#step-2-build-major-and-minor-triads">Step 2: Build Major and Minor Triads</a></li><li><a href="#step-3-learn-four-essential-seventh-chords">Step 3: Learn Four Essential Seventh Chords</a></li><li><a href="#step-4-understand-the-function-of-each-chord">Step 4: Understand the Function of Each Chord</a></li><li><a href="#step-5-practice-the-major-ii-v-i">Step 5: Practice the Major ii-V-I</a></li><li><a href="#step-6-learn-inversions-and-rootless-voicings">Step 6: Learn Inversions and Rootless Voicings</a></li><li><a href="#how-to-practice-jazz-chords">How to Practice Jazz Chords</a></li><li><a href="#a-20-minute-chord-practice-routine">A 20-Minute Chord Practice Routine</a></li><li><a href="#what-to-learn-after-the-basic-chords">What to Learn After the Basic Chords</a></li><li><a href="#summary">Summary</a></li></ol></nav>
+<p><a class="blog-cta" href="https://zh-hant.jazzify.jp/?utm_source=zh_hant_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-chords-for-beginners_top" aria-label="免費試用 Jazzify — 清楚知道該在樂器上練習什麼" data-blog-cta="top" data-article-slug="jazz-piano-chords-for-beginners" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="用 Jazzify 清楚知道該在樂器上練習什麼 — 教練方案：7 天免費試用，之後 2 個月每月 13 美元" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="目錄"><strong>目錄</strong><ol><li><a href="#why-jazz-beginners-need-chords-early">為什麼爵士初學者必須提早學會和弦</a></li><li><a href="#step-1-learn-intervals-on-the-keyboard">步驟 1：在鍵盤上認識音程</a></li><li><a href="#step-2-build-major-and-minor-triads">步驟 2：建立大三和弦與小三和弦</a></li><li><a href="#step-3-learn-four-essential-seventh-chords">步驟 3：掌握四種必學七和弦</a></li><li><a href="#step-4-understand-the-function-of-each-chord">步驟 4：理解每個和弦的功能</a></li><li><a href="#step-5-practice-the-major-ii-v-i">步驟 5：練習大調 ii-V-I 進行</a></li><li><a href="#step-6-learn-inversions-and-rootless-voicings">步驟 6：學習轉位與無根音和弦配置</a></li><li><a href="#how-to-practice-jazz-chords">如何有效練習爵士和弦</a></li><li><a href="#a-20-minute-chord-practice-routine">20 分鐘和弦練習計畫</a></li><li><a href="#what-to-learn-after-the-basic-chords">學會基礎和弦之後該學什麼</a></li><li><a href="#summary">總結</a></li></ol></nav>
 
-<h2 id="why-jazz-beginners-need-chords-early">Why Jazz Beginners Need Chords Early</h2>
+<h2 id="why-jazz-beginners-need-chords-early">為什麼爵士初學者必須提早學會和弦</h2>
 
-<p>A lead sheet normally gives you a melody and chord symbols rather than a complete piano arrangement. The chord symbols are the harmonic map used for accompaniment and improvisation. If you cannot interpret them, you cannot reliably support the melody, follow the form, or understand which notes are stable at a given moment.</p>
+<p>一份主旋律譜（lead sheet）通常只會提供旋律與和弦記號，而不會寫出完整的鋼琴編曲。和弦記號就是伴奏與即興演奏所需的和聲地圖；如果你看不懂它們，就無法穩定地支撐旋律、跟上曲式結構，也難以分辨在某個當下哪些音是穩定的。</p>
 
-<p>That does not mean memorizing hundreds of unrelated grips. The efficient approach is to learn how chords are built, recognize a small number of qualities, and transpose the same interval formulas from any root.</p>
+<p>這並不代表你要死背幾百種互不相干的手型。真正有效率的做法是先理解和弦是如何建構出來的，認出少數幾種核心屬性，再把相同的音程公式移到任意根音上。</p>
 
-<aside><strong>Quick note:</strong> “Learn the chords first” is good advice only when it means understanding and applying them. A chord dictionary alone will not teach rhythm, voice leading, repertoire, or interaction.</aside>
+<aside><strong>小提醒：</strong>「先把和弦學好」這句建議，只有在代表「理解並實際運用」時才正確。光靠一本和弦字典，並不會教會你節奏、聲部進行、曲目或樂手之間的互動。</aside>
 
-<h2 id="step-1-learn-intervals-on-the-keyboard">Step 1: Learn Intervals on the Keyboard</h2>
+<h2 id="step-1-learn-intervals-on-the-keyboard">步驟 1：在鍵盤上認識音程</h2>
 
-<p>Chord formulas are written as distances from the root. You need to recognize these intervals:</p>
-
-<ul>
-  <li>major and minor 3rd;</li>
-  <li>perfect and diminished 5th;</li>
-  <li>major and minor 7th;</li>
-  <li>octave.</li>
-</ul>
-
-<p>For example, a major triad is root, major 3rd, and perfect 5th. If you know those relationships, C major, F-sharp major, and B-flat major are versions of one formula rather than three separate facts.</p>
-
-<h2 id="step-2-build-major-and-minor-triads">Step 2: Build Major and Minor Triads</h2>
-
-<p>Triads establish the basic major or minor quality:</p>
+<p>和弦公式是以距離根音的音程來表示的，你需要能快速辨認以下音程：</p>
 
 <ul>
-  <li><strong>Major triad:</strong> 1-3-5</li>
-  <li><strong>Minor triad:</strong> 1-b3-5</li>
+  <li>大三度與小三度；</li>
+  <li>完全五度與減五度；</li>
+  <li>大七度與小七度；</li>
+  <li>八度。</li>
 </ul>
 
-<p>C major is C-E-G. C minor is C-E-flat-G. Practice saying the note names before playing them. Then move the same formulas to other roots.</p>
+<p>舉例來說，大三和弦就是「根音、大三度、完全五度」。只要你掌握這層關係，C 大調、F# 大調與 Bb 大調其實都是同一套公式的不同版本，而不是三件需要分開死背的事。</p>
 
-<p>Triads remain useful in jazz, but most jazz standards use seventh chords as the primary harmonic vocabulary. Move on once you can build major and minor triads accurately rather than waiting for every inversion to become fast.</p>
+<h2 id="step-2-build-major-and-minor-triads">步驟 2：建立大三和弦與小三和弦</h2>
 
-<h2 id="step-3-learn-four-essential-seventh-chords">Step 3: Learn Four Essential Seventh Chords</h2>
+<p>三和弦建立了最基本的大小調屬性：</p>
+
+<ul>
+  <li><strong>大三和弦：</strong>1-3-5</li>
+  <li><strong>小三和弦：</strong>1-b3-5</li>
+</ul>
+
+<p>C 大三和弦是 C-E-G，C 小三和弦是 C-Eb-G。練習時先唸出音名再按下琴鍵，接著把相同的公式套用到其他根音上。</p>
+
+<p>三和弦在爵士樂中依然實用，不過大多數爵士標準曲都以七和弦作為主要和聲語彙。只要你能準確建立大小三和弦就可以繼續往下學，不需要等到每個轉位都練到飛快。</p>
+
+<h2 id="step-3-learn-four-essential-seventh-chords">步驟 3：掌握四種必學七和弦</h2>
 
 <table>
   <thead>
-    <tr><th>Chord quality</th><th>Formula</th><th>Example from C</th><th>Common symbol</th></tr>
+    <tr><th>和弦屬性</th><th>組成公式</th><th>以 C 為根音範例</th><th>常見記號</th></tr>
   </thead>
   <tbody>
-    <tr><td>Major seventh</td><td>1-3-5-7</td><td>C-E-G-B</td><td>Cmaj7, CM7</td></tr>
-    <tr><td>Dominant seventh</td><td>1-3-5-b7</td><td>C-E-G-Bb</td><td>C7</td></tr>
-    <tr><td>Minor seventh</td><td>1-b3-5-b7</td><td>C-Eb-G-Bb</td><td>Cm7, C-7</td></tr>
-    <tr><td>Half-diminished</td><td>1-b3-b5-b7</td><td>C-Eb-Gb-Bb</td><td>Cm7b5, Cø7</td></tr>
+    <tr><td>大七和弦</td><td>1-3-5-7</td><td>C-E-G-B</td><td>Cmaj7, CM7</td></tr>
+    <tr><td>屬七和弦</td><td>1-3-5-b7</td><td>C-E-G-Bb</td><td>C7</td></tr>
+    <tr><td>小七和弦</td><td>1-b3-5-b7</td><td>C-Eb-G-Bb</td><td>Cm7, C-7</td></tr>
+    <tr><td>半減七和弦</td><td>1-b3-b5-b7</td><td>C-Eb-Gb-Bb</td><td>Cm7b5, Cø7</td></tr>
   </tbody>
 </table>
 
-<p>Notice how one note can change the function:</p>
+<p>注意只要改變一個音，就能切換整個和弦屬性與功能：</p>
 
 <ul>
-  <li>Lower the 7th of Cmaj7 and it becomes C7.</li>
-  <li>Lower the 3rd of C7 and it becomes Cm7.</li>
-  <li>Lower the 5th of Cm7 and it becomes Cm7b5.</li>
+  <li>把 Cmaj7 的七音降半音，就變成 C7。</li>
+  <li>把 C7 的三音降半音，就變成 Cm7。</li>
+  <li>把 Cm7 的五音降半音，就變成 Cm7b5。</li>
 </ul>
 
-<p>This comparison trains both memory and hearing. Play the qualities from the same root and listen to the note that changes.</p>
+<p>這樣的對比練習能同時訓練記憶與聽力。從同一個根音出發依序彈奏這四種屬性，仔細聽那個改變的音帶來的聲響變化。</p>
 
-<h2 id="step-4-understand-the-function-of-each-chord">Step 4: Understand the Function of Each Chord</h2>
+<h2 id="step-4-understand-the-function-of-each-chord">步驟 4：理解每個和弦的功能</h2>
 
-<p>Chord quality is only the beginning. In a major key, the diatonic seventh chords follow this pattern:</p>
+<p>認識和弦屬性只是起點。在大調裡，順階七和弦遵循以下規律：</p>
 
 <p><strong>Imaj7 - iim7 - iiim7 - IVmaj7 - V7 - vim7 - viim7b5</strong></p>
 
-<p>In C major:</p>
+<p>以 C 大調為例：</p>
 
 <p><strong>Cmaj7 - Dm7 - Em7 - Fmaj7 - G7 - Am7 - Bm7b5</strong></p>
 
-<p>This pattern explains why the same four qualities appear repeatedly on lead sheets. It also introduces harmonic function: I feels like tonic, ii prepares the dominant, V7 creates tension, and I provides resolution.</p>
+<p>這組規律解釋了為什麼同樣的四種和弦屬性會一再出現在主旋律譜上，也帶出了「和聲功能」的概念：I 聽起來像主音的歸宿，ii 為屬和弦做準備，V7 製造張力，最後再回到 I 獲得解決。</p>
 
-<h2 id="step-5-practice-the-major-ii-v-i">Step 5: Practice the Major ii-V-I</h2>
+<h2 id="step-5-practice-the-major-ii-v-i">步驟 5：練習大調 ii-V-I 進行</h2>
 
-<p>The major ii-V-I progression is the central chord movement in jazz. In C, it is:</p>
+<p>大調 ii-V-I 進行是爵士樂中最核心的和弦行進。在 C 大調中，它是：</p>
 
 <p><strong>Dm7-G7-Cmaj7</strong></p>
 
-<p>First play all three chords in root position. Then focus on the 3rd and 7th of each chord:</p>
+<p>先用原位把三個和弦都彈出來，接著專注在每個和弦的三音與七音：</p>
 
 <ul>
-  <li>Dm7: F and C</li>
-  <li>G7: B and F</li>
-  <li>Cmaj7: E and B</li>
+  <li>Dm7：F 與 C</li>
+  <li>G7：B 與 F</li>
+  <li>Cmaj7：E 與 B</li>
 </ul>
 
-<p>These guide tones reveal the resolution. C in Dm7 moves down to B in G7, while F can remain common. From G7 to Cmaj7, F falls to E and B can remain common. That small movement is the foundation of good voice leading.</p>
+<p>這些導音（guide tone）揭示了和弦解決的脈絡。Dm7 的 C 往下降到 G7 的 B，而 F 則保留為共同音；從 G7 到 Cmaj7，F 往下降到 E，B 保留為共同音。這種細微的音高移動，正是優美聲部進行（voice leading）的基礎。</p>
 
-<h2 id="step-6-learn-inversions-and-rootless-voicings">Step 6: Learn Inversions and Rootless Voicings</h2>
+<h2 id="step-6-learn-inversions-and-rootless-voicings">步驟 6：學習轉位與無根音和弦配置</h2>
 
-<p>Root-position chords are useful for spelling and solo practice, but they create large jumps when every chord begins on its root. Inversions place the 3rd, 5th, or 7th at the bottom. Rootless voicings may omit the root when a bass player or the context already makes it clear.</p>
+<p>原位和弦適合用來練習推算組成音與獨奏練習，但若每個和弦都從根音彈起，手掌會出現大距離的跳躍。轉位（inversion）能將三音、五音或七音放在最低音；當貝斯手或樂句語境已經清楚交代根音時，無根音和弦配置（rootless voicing）則可以省略根音。</p>
 
-<p>Do not learn every possible inversion at once. For each tune, choose the two shapes that connect the chords with the least movement. Keep the 3rd and 7th clear, then add the 9th or 13th when you understand the basic harmony.</p>
+<p>不需要一次學完所有可能的轉位。對每一首曲子，先挑選兩組能用最小移動距離串起和弦的手型。先把三音與七音保持清晰，等理解基礎和聲後，再慢慢加入九音或十三音。</p>
 
-<h2 id="how-to-practice-jazz-chords">How to Practice Jazz Chords</h2>
+<h2 id="how-to-practice-jazz-chords">如何有效練習爵士和弦</h2>
 
-<h3>Build, do not guess</h3>
+<h3>用推算建構，不要用猜的</h3>
 
-<p>Pick a random root and chord quality. Say the formula, name the notes, then play. Check the answer immediately. Random practice prevents you from repeating only comfortable keys.</p>
+<p>隨機挑選一個根音與和弦屬性，先口頭唸出公式與組成音名，再彈出來並立刻檢查答案。隨機練習能避免你只是一直重複彈自己最熟悉的調。</p>
 
-<h3>Compare qualities from one root</h3>
+<h3>從同一根音比較四種屬性</h3>
 
-<p>Play Cmaj7, C7, Cm7, and Cm7b5. Then repeat from F, B-flat, and E-flat. Listen for the changed 3rd, 5th, or 7th.</p>
+<p>依序彈奏 Cmaj7、C7、Cm7 與 Cm7b5，接著換成 F、Bb、Eb 重複同樣的動作。專心聆聽改變的三音、五音或七音。</p>
 
-<h3>Move through keys systematically</h3>
+<h3>有系統地走過所有調</h3>
 
-<p>Use the circle of fourths: C, F, B-flat, E-flat, A-flat, D-flat, G-flat/F-sharp, B, E, A, D, G. This order resembles common root motion and reveals weak keys.</p>
+<p>使用四度圈順序：C、F、Bb、Eb、Ab、Db、Gb/F#、B、E、A、D、G。這個順序貼近爵士樂常見的根音進行，也能立刻幫你找出不熟的調。</p>
 
-<h3>Apply each chord to a tune</h3>
+<h3>把每個和弦套用到真實曲目</h3>
 
-<p>Choose one standard and label every chord quality. Play roots and guide tones first, then complete voicings. A shape is not learned until you can find it in time and hear how it moves to the next chord.</p>
+<p>選一首爵士標準曲，標註出每個和弦的屬性。先彈根音與導音，再補上完整的和弦配置。只有當你能在拍點裡準時按出它，並聽得出它如何連向下一個和弦，才算真正學會了這個和弦。</p>
 
-<h2 id="a-20-minute-chord-practice-routine">A 20-Minute Chord Practice Routine</h2>
+<h2 id="a-20-minute-chord-practice-routine">20 分鐘和弦練習計畫</h2>
 
 <ul>
-  <li><strong>4 minutes:</strong> intervals and major/minor triads.</li>
-  <li><strong>4 minutes:</strong> four seventh-chord qualities from random roots.</li>
-  <li><strong>4 minutes:</strong> diatonic seventh chords in one key.</li>
-  <li><strong>4 minutes:</strong> ii-V-I with guide-tone voice leading.</li>
-  <li><strong>4 minutes:</strong> comp through one section of a tune with a steady pulse.</li>
+  <li><strong>4 分鐘：</strong>音程與大小三和弦練習。</li>
+  <li><strong>4 分鐘：</strong>隨機根音的四種七和弦屬性。</li>
+  <li><strong>4 分鐘：</strong>在單一調內彈奏所有順階七和弦。</li>
+  <li><strong>4 分鐘：</strong>運用導音聲部進行練習 ii-V-I。</li>
+  <li><strong>4 分鐘：</strong>以穩定的律動為曲子的其中一個段落進行伴奏。</li>
 </ul>
 
-<p>Jazzify can help you practice chord recognition and application with immediate, repeatable musical exercises. Use the formulas to understand the notes, then use progressions and rhythm to make the shapes functional.</p>
+<p>Jazzify 能透過即時且可重複的音樂練習，幫助你訓練和弦辨識與實際應用。先用公式理解組成音，再用和弦進行與節奏讓手型真正發揮作用。</p>
 
-<h2 id="what-to-learn-after-the-basic-chords">What to Learn After the Basic Chords</h2>
+<h2 id="what-to-learn-after-the-basic-chords">學會基礎和弦之後該學什麼</h2>
 
-<p>Once the four qualities and ii-V-I movement are comfortable, add:</p>
+<p>當你熟悉了這四種七和弦屬性與 ii-V-I 進行之後，就可以接著加入：</p>
 
 <ol>
-  <li>9ths, 11ths, and 13ths;</li>
-  <li>altered dominant tensions;</li>
-  <li>minor ii-V-I progressions;</li>
-  <li>secondary dominants and substitute chords;</li>
-  <li>comping rhythms and style-specific voicings;</li>
-  <li>melody-compatible voicing choices.</li>
+  <li>九音、十一音與十三音；</li>
+  <li>變化屬七和弦（altered dominant）的張力音；</li>
+  <li>小調 ii-V-I 進行；</li>
+  <li>副屬和弦與代理和弦；</li>
+  <li>伴奏節奏與不同風格專屬的和弦配置；</li>
+  <li>能與主旋律相容的和弦配置選擇。</li>
 </ol>
 
-<p>Extensions make more sense when the underlying seventh chord and function are already audible. Add color to a clear foundation rather than using complexity to hide uncertainty.</p>
+<p>唯有底層的七和弦聲響與功能已經深深印入耳朵時，延伸音才會顯得自然合理。請在清晰的基礎上增添色彩，而不要試圖用複雜度來掩蓋對基礎的不確定。</p>
 
-<h2 id="summary">Summary</h2>
+<h2 id="summary">總結</h2>
 
 <ul>
-  <li>Learn intervals before memorizing large numbers of chord shapes.</li>
-  <li>Build major and minor triads, then four essential seventh-chord qualities.</li>
-  <li>Practice major seventh, dominant seventh, minor seventh, and half-diminished formulas from any root.</li>
-  <li>Connect chord quality to diatonic function and the ii-V-I progression.</li>
-  <li>Use guide tones and inversions to create smooth voice leading.</li>
-  <li>Apply every chord to rhythm and repertoire before adding more extensions.</li>
+  <li>在死背大量和弦手型之前，先搞懂音程關係。</li>
+  <li>建立大三與小三和弦，接著掌握四種核心七和弦屬性。</li>
+  <li>練習從任何根音出發建構大七、屬七、小七與半減七和弦公式。</li>
+  <li>將和弦屬性連結到順階功能與 ii-V-I 進行。</li>
+  <li>善用導音與轉位，創造平滑的聲部進行。</li>
+  <li>在加入更多延伸音之前，先把每個和弦套用到節奏與實際曲目中。</li>
 </ul>
 
-<p><a class="blog-cta" href="https://zh-hant.jazzify.jp/?utm_source=zh_hant_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-chords-for-beginners_bottom" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-chords-for-beginners" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://zh-hant.jazzify.jp/?utm_source=zh_hant_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-chords-for-beginners_bottom" aria-label="免費試用 Jazzify — 清楚知道該在樂器上練習什麼" data-blog-cta="bottom" data-article-slug="jazz-piano-chords-for-beginners" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="用 Jazzify 清楚知道該在樂器上練習什麼 — 教練方案優惠活動：免費試用＋前 2 個月每月 13 美元" width="1280" height="720" loading="lazy" decoding="async"></a></p>

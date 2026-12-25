@@ -1,190 +1,190 @@
 ---
-title: "Comment connecter un clavier MIDI à un iPhone pour travailler le jazz"
+title: "Cómo conectar un teclado MIDI a un iPhone para practicar jazz"
 slug: "connect-midi-keyboard-iphone"
 translationKey: "connect-midi-keyboard-iphone"
-description: "Connectez un clavier MIDI à un iPhone avec le bon adaptateur Lightning ou USB-C, le bon câble et les réglages Safari pour travailler le piano jazz à faible latence dans le navigateur."
-primaryKeyword: "connecter un clavier MIDI à un iPhone"
-secondaryKeywords: ["configuration clavier MIDI iPhone","MIDI Lightning iPhone","MIDI USB-C iPhone","Web MIDI iPhone jazz"]
+description: "Conecta un teclado MIDI a un iPhone con el adaptador Lightning o USB-C adecuado, el cable correcto y los ajustes de Safari para practicar piano jazz con baja latencia en el navegador."
+primaryKeyword: "conectar un teclado MIDI a un iPhone"
+secondaryKeywords: ["configuración teclado MIDI iPhone","MIDI Lightning iPhone","MIDI USB-C iPhone","Web MIDI iPhone jazz"]
 originalUrl: "https://es.jazzify.jp/blog/connect-midi-keyboard-iphone/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "gear-setup"
-categoryLabel: "Matériel & config"
-tags: ["connecter un clavier MIDI à un iPhone","configuration clavier MIDI iPhone","MIDI Lightning iPhone","MIDI USB-C iPhone","Web MIDI iPhone jazz"]
+categoryLabel: "Equipo y configuración"
+tags: ["conectar un teclado MIDI a un iPhone","configuración teclado MIDI iPhone","MIDI Lightning iPhone","MIDI USB-C iPhone","Web MIDI iPhone jazz"]
 relatedSlugs: ["connect-midi-keyboard-mac","connect-midi-keyboard-windows","connect-midi-keyboard-chromebook"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Pour <strong>connecter un clavier MIDI à un iPhone</strong>, il vous faut un contrôleur USB class-compliant, un câble compatible données et l’adaptateur correspondant au port de votre téléphone. La pratique du jazz ajoute une exigence : la réponse doit être assez immédiate pour que votre comping sur les temps 2 et 4 tombe exactement où vous l’attendez. Un câble de charge uniquement ou un mauvais adaptateur ruine cette sensation avant même votre premier shell voicing de Dm7.</p>
+<p>Para <strong>conectar un teclado MIDI a un iPhone</strong> necesitas un controlador USB class-compliant, un cable apto para datos y el adaptador que corresponda al puerto de tu teléfono. Practicar jazz añade una exigencia extra: la respuesta tiene que ser lo bastante inmediata como para que tu comping en los tiempos 2 y 4 caiga exactamente donde esperas. Un cable de solo carga o un adaptador inadecuado arruina esa sensación antes siquiera de tu primer shell voicing de Dm7.</p>
 
-<p>Ce guide couvre tous les types de ports d’iPhone actuels, les options filaires et Bluetooth, les autorisations MIDI dans Safari ainsi que le dépannage spécifique aux séances sur petit écran.</p>
+<p>Esta guía cubre todos los tipos de puertos de iPhone actuales, las opciones por cable y Bluetooth, los permisos MIDI en Safari y la solución de problemas específica para sesiones en pantalla pequeña.</p>
 
 <p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=connect-midi-keyboard-iphone_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="connect-midi-keyboard-iphone" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Table des matières"><strong>Table des matières</strong><ol><li><a href="#iphone-ports-and-adapters-at-a-glance">Ports iPhone et adaptateurs en un coup d’œil</a></li><li><a href="#what-you-need-in-the-bag">Ce qu’il faut glisser dans votre sac</a></li><li><a href="#step-by-step-lightning-iphone">Étape par étape : iPhone Lightning</a></li><li><a href="#step-by-step-usb-c-iphone-15-and-later">Étape par étape : iPhone USB-C (15 et ultérieurs)</a></li><li><a href="#when-to-use-the-powered-lightning-adapter">Quand utiliser l’adaptateur Lightning alimenté</a></li><li><a href="#bluetooth-midi-on-iphone">Bluetooth MIDI sur iPhone</a></li><li><a href="#safari-vs-chrome-on-iphone">Safari ou Chrome sur iPhone</a></li><li><a href="#small-screen-practice-tips">Conseils pour travailler sur petit écran</a></li><li><a href="#five-minute-jazz-connection-test">Test de connexion jazz en cinq minutes</a></li><li><a href="#troubleshooting-checklist">Liste de dépannage</a></li><li><a href="#choosing-a-keyboard-for-iphone-travel">Choisir un clavier pour voyager avec un iPhone</a></li><li><a href="#faq-iphone-midi-for-jazz-students">FAQ : MIDI sur iPhone pour les élèves de jazz</a></li><li><a href="#accessories-worth-packing">Accessoires utiles à emporter</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#iphone-ports-and-adapters-at-a-glance">Puertos de iPhone y adaptadores de un vistazo</a></li><li><a href="#what-you-need-in-the-bag">Qué llevar en la mochila</a></li><li><a href="#step-by-step-lightning-iphone">Paso a paso: iPhone con Lightning</a></li><li><a href="#step-by-step-usb-c-iphone-15-and-later">Paso a paso: iPhone con USB-C (15 y posteriores)</a></li><li><a href="#when-to-use-the-powered-lightning-adapter">Cuándo usar el adaptador Lightning con alimentación</a></li><li><a href="#bluetooth-midi-on-iphone">Bluetooth MIDI en iPhone</a></li><li><a href="#safari-vs-chrome-on-iphone">Safari o Chrome en iPhone</a></li><li><a href="#small-screen-practice-tips">Consejos para practicar en pantalla pequeña</a></li><li><a href="#five-minute-jazz-connection-test">Prueba de conexión de jazz en cinco minutos</a></li><li><a href="#troubleshooting-checklist">Lista de solución de problemas</a></li><li><a href="#choosing-a-keyboard-for-iphone-travel">Elegir un teclado para viajar con un iPhone</a></li><li><a href="#faq-iphone-midi-for-jazz-students">Preguntas frecuentes: MIDI en iPhone para estudiantes de jazz</a></li><li><a href="#accessories-worth-packing">Accesorios útiles para llevar</a></li><li><a href="#summary">En resumen</a></li></ol></nav>
 
-<h2 id="iphone-ports-and-adapters-at-a-glance">Ports iPhone et adaptateurs en un coup d’œil</h2>
-
-<table>
-  <thead>
-    <tr><th>Modèle d’iPhone</th><th>Port</th><th>Connexion MIDI habituelle</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>iPhone 14 et antérieurs (plupart des modèles)</td><td>Lightning</td><td>Adaptateur Lightning vers USB pour appareil photo Apple + câble USB-A ou USB-B vers le clavier</td></tr>
-    <tr><td>iPhone 15, 16 et ultérieurs</td><td>USB-C</td><td>Câble USB-C vers USB-C, ou hub USB-C avec port USB-A</td></tr>
-  </tbody>
-</table>
-
-<p>Les iPhone Lightning nécessitent l’adaptateur Apple. Les adaptateurs OTG Lightning tiers échouent souvent à transmettre les données MIDI class-compliant même s’ils rechargent le téléphone.</p>
-
-<h2 id="what-you-need-in-the-bag">Ce qu’il faut glisser dans votre sac</h2>
-
-<ul>
-  <li><strong>Clavier MIDI</strong> équipé d’un port USB (USB-B ou USB-C côté instrument).</li>
-  <li><strong>Câble de données</strong> — celui fourni avec le clavier reste le plus sûr.</li>
-  <li><strong>Adaptateur :</strong> adaptateur Lightning vers USB pour appareil photo (standard ou USB 3 avec alimentation), ou câble/hub USB-C pour iPhone 15 et ultérieurs.</li>
-  <li><strong>Chargeur mural</strong> (facultatif) pour l’adaptateur alimenté lorsque le clavier consomme beaucoup de courant.</li>
-  <li><strong>Casque</strong> — le haut-parleur de l’iPhone ne suffit pas pour entendre finement les frottements d’un voicing.</li>
-</ul>
-
-<p>Vous voyagez aussi avec un iPad ? Notre guide <a href="https://es.jazzify.jp/blog/connect-midi-keyboard-ipad/">connecter un clavier MIDI à un iPad</a> détaille la configuration sur grand écran ; les adaptateurs sont souvent identiques pour les appareils Lightning.</p>
-
-<h2 id="step-by-step-lightning-iphone">Étape par étape : iPhone Lightning</h2>
-
-<h3>1. Branchez le matériel</h3>
-
-<p>Insérez le câble USB du clavier dans l’adaptateur Lightning vers USB pour appareil photo, puis reliez l’adaptateur à l’iPhone. Si le clavier dispose d’un interrupteur, allumez-le une fois les câbles bien engagés.</p>
-
-<h3>2. Vérifiez la détection sous iOS</h3>
-
-<p>Ouvrez <strong>Réglages → Bluetooth</strong>. De nombreux claviers filaires class-compliant apparaissent ici même sans Bluetooth. Vous devriez voir le nom du fabricant (par exemple « Arturia KeyLab Essential 61 »). Son absence trahit souvent un câble inadapté ou une alimentation insuffisante.</p>
-
-<h3>3. Ouvrez Safari et chargez votre site de pratique</h3>
-
-<p>Accédez à l’URL de votre application jazz. Lors de la première visite, Safari demande : <em>« Autoriser ce site web à accéder aux périphériques MIDI ? »</em> Touchez <strong>Autoriser</strong>. Si vous avez refusé auparavant, réinitialisez l’option dans <strong>Réglages → Safari → Avancé → Données de sites web</strong> pour ce domaine.</p>
-
-<h3>4. Confirmez la réception des notes</h3>
-
-<p>Appuyez sur le C central. La note MIDI 60 doit déclencher une réaction visuelle ou sonore en environ 10 à 25 ms en filaire. Jouez un shell voicing de Cmaj7 (C–E–G–B) et vérifiez que chaque note est détectée indépendamment.</p>
-
-<h2 id="step-by-step-usb-c-iphone-15-and-later">Étape par étape : iPhone USB-C (15 et ultérieurs)</h2>
-
-<p>L’USB-C simplifie le câblage :</p>
-
-<ol>
-  <li>Si le clavier possède une sortie USB-C, reliez-le directement à l’iPhone avec un câble USB-C vers USB-C.</li>
-  <li>Si le clavier possède un port USB-B, utilisez un câble USB-C vers USB-B ou un petit hub USB-C doté d’un port USB-A.</li>
-  <li>Suivez les mêmes étapes d’autorisation Safari et de test décrites ci-dessus.</li>
-</ol>
-
-<p>Certains hubs assurent la charge sans transmettre le MIDI. Testez avec un câble fiable avant d’acheter des accessoires pour le voyage.</p>
-
-<h2 id="when-to-use-the-powered-lightning-adapter">Quand utiliser l’adaptateur Lightning alimenté</h2>
-
-<p>L’adaptateur Lightning vers USB pour appareil photo standard délivre une puissance limitée. Voici les signes d’une alimentation insuffisante :</p>
-
-<ul>
-  <li>Le voyant du clavier clignote puis s’éteint.</li>
-  <li>L’iPhone affiche : « Cet accessoire n’est peut-être pas pris en charge. »</li>
-  <li>Des notes disparaissent sur les accords simultanés dans le grave (F–A–C–E♭ pour F7).</li>
-</ul>
-
-<p>Solution : l’adaptateur Lightning vers USB 3 pour appareil photo d’Apple alimenté par un chargeur mural via son port Lightning. Le téléphone se recharge pendant que le clavier reçoit un courant stable.</p>
-
-<h2 id="bluetooth-midi-on-iphone">Bluetooth MIDI sur iPhone</h2>
-
-<p>Le Bluetooth supprime les câbles, mais ajoute environ 20 à 40 ms de latence aller-retour sur la plupart des installations. En jazz :</p>
-
-<ul>
-  <li><strong>Acceptable :</strong> construction d’accords, exercices de voicings, formation auditive où l’évaluation rythmique reste souple.</li>
-  <li><strong>Problématique :</strong> comping swing, improvisation sur une piste d’accompagnement exigeante, cycles ii–V–I rapides à q=120+.</li>
-</ul>
-
-<p>Appairez le clavier dans Réglages → Bluetooth après l’avoir mis en mode appairage. L’USB filaire demeure la recommandation par défaut pour le travail rythmique. Consultez <a href="https://es.jazzify.jp/blog/reduce-midi-latency-piano/">comment réduire la latence MIDI au piano</a> si le sans-fil est votre seule option.</p>
-
-<h2 id="safari-vs-chrome-on-iphone">Safari ou Chrome sur iPhone</h2>
-
-<p>La prise en charge de Web MIDI sous iOS s’est améliorée mais varie selon les versions de navigateur. Safari constitue la cible principale de Jazzify et des applications web similaires. Chrome sous iOS n’expose pas toujours le MIDI selon les versions : si un navigateur échoue, testez l’autre avant de remplacer votre matériel.</p>
-
-<p>Maintenez iOS à jour. Apple corrige régulièrement la compatibilité USB audio et MIDI class-compliant au fil des mises à jour mineures.</p>
-
-<h2 id="small-screen-practice-tips">Conseils pour travailler sur petit écran</h2>
-
-<p>L’écran d’un iPhone convient aux diagrammes d’accords et aux interfaces de notes défilantes, pas aux lead sheets complètes. Optimisez votre affichage :</p>
-
-<ul>
-  <li>Passez en mode paysage pour élargir la représentation du clavier.</li>
-  <li>Privilégiez les exercices guidés qui affichent un voicing à la fois plutôt qu’une partition complète.</li>
-  <li>Posez le téléphone sur un support à hauteur des yeux ; évitez de le laisser à plat sur le pupitre du clavier où les câbles subissent une tension.</li>
-  <li>Masquez le clavier virtuel à l’écran lorsque votre contrôleur physique est branché — les doubles déclenchements faussent l’évaluation.</li>
-</ul>
-
-<h2 id="five-minute-jazz-connection-test">Test de connexion jazz en cinq minutes</h2>
-
-<p>Après le branchement, effectuez ce contrôle harmonique et rythmique avant une vraie séance :</p>
-
-<ol>
-  <li><strong>30 s :</strong> gamme de C majeur, une octave, main droite, à q=60.</li>
-  <li><strong>1 min :</strong> shell voicings Dm7–G7–Cmaj7, une mesure chacun, à q=80.</li>
-  <li><strong>1 min :</strong> métronome sur 2 et 4 ; comping Charleston sur le shell voicing de F7 (F–A–E♭).</li>
-  <li><strong>1 min :</strong> appuyez et relâchez la pédale de sustain ; vérifiez qu’aucune note ne reste bloquée (message note-off transmis).</li>
-  <li><strong>90 s :</strong> un exercice guidé dans l’application ou les mesures 1 à 4 d’un blues en shell voicings.</li>
-</ol>
-
-<p>Si la latence paraît molle à l’étape 3, passez du Bluetooth au filaire avant de travailler des standards.</p>
-
-<h2 id="troubleshooting-checklist">Liste de dépannage</h2>
+<h2 id="iphone-ports-and-adapters-at-a-glance">Puertos de iPhone y adaptadores de un vistazo</h2>
 
 <table>
   <thead>
-    <tr><th>Symptôme</th><th>Cause probable</th><th>Solution</th></tr>
+    <tr><th>Modelo de iPhone</th><th>Puerto</th><th>Conexión MIDI habitual</th></tr>
   </thead>
   <tbody>
-    <tr><td>Aucun périphérique dans Réglages</td><td>Câble de charge uniquement</td><td>Remplacez-le par le câble de données fourni avec le clavier</td></tr>
-    <tr><td>Périphérique détecté, navigateur muet</td><td>Autorisation MIDI refusée</td><td>Réinitialisez les autorisations du site dans Safari</td></tr>
-    <tr><td>Déclenchements intermittents</td><td>Alimentation insuffisante</td><td>Adaptateur Lightning alimenté ou hub USB-C avec PD</td></tr>
-    <tr><td>Doubles sons</td><td>Local Control activé + son de l’app</td><td>Désactivez Local Control dans le menu du clavier</td></tr>
-    <tr><td>Toutes les notes résonnent sans fin</td><td>Note-off manquant / pédale bloquée</td><td>Rebranchez le câble ; vérifiez le mappage CC 64</td></tr>
+    <tr><td>iPhone 14 y anteriores (mayoría de modelos)</td><td>Lightning</td><td>Adaptador de Lightning a USB para cámaras de Apple + cable USB-A o USB-B hacia el teclado</td></tr>
+    <tr><td>iPhone 15, 16 y posteriores</td><td>USB-C</td><td>Cable USB-C a USB-C, o hub USB-C con puerto USB-A</td></tr>
   </tbody>
 </table>
 
-<p>Pour les problèmes propres au navigateur au-delà du câblage iPhone, consultez <a href="https://es.jazzify.jp/blog/midi-keyboard-not-detected-browser/">clavier MIDI non détecté dans le navigateur</a>.</p>
+<p>Los iPhone con Lightning necesitan el adaptador de Apple. Los adaptadores OTG Lightning de terceros suelen fallar al transmitir datos MIDI class-compliant aunque carguen el teléfono.</p>
 
-<h2 id="choosing-a-keyboard-for-iphone-travel">Choisir un clavier pour voyager avec un iPhone</h2>
-
-<p>Les claviers compacts se marient très bien avec un téléphone. Un contrôleur de 49 touches tient dans un bagage cabine ; 61 touches constituent le minimum pratique en jazz pour jouer des voicings à deux mains sans changer sans cesse d’octave. Comparez les tessitures dans <a href="https://es.jazzify.jp/blog/49-vs-61-key-midi-keyboard-jazz/">49 ou 61 touches pour le piano jazz</a>.</p>
-
-<p>Un toucher semi-lesté facilite le contrôle des nuances lorsqu’on travaille des voicings de ballade comme Cmaj7(9) épelé C–E–G–B–D à faible vélocité (~45).</p>
-
-<h2 id="faq-iphone-midi-for-jazz-students">FAQ : MIDI sur iPhone pour les élèves de jazz</h2>
-
-<p><strong>L’iPhone gère-t-il plusieurs périphériques MIDI ?</strong> En général, une seule entrée active à la fois dans les applications web. Débranchez toute interface MIDI si vous connectez aussi un contrôleur à pads.</p>
-
-<p><strong>Un microphone USB va-t-il priver mon clavier d’alimentation ?</strong> Sur un hub non alimenté, oui. Utilisez un hub alimenté ou branchez le clavier directement.</p>
-
-<p><strong>Puis-je enregistrer du MIDI sur iPhone ?</strong> GarageBand accepte nativement l’USB MIDI sur de nombreuses configurations. Les applications web n’exportent pas toujours les fichiers MIDI — le suivi et la notation restent alors au sein de l’app.</p>
-
-<p><strong>L’iPhone est-il trop petit pour étudier sérieusement ?</strong> Pour des séances de voicings de 20 minutes, non. Pour lire des lead sheets complètes, associez-le à une partition papier ou à un iPad.</p>
-
-<h2 id="accessories-worth-packing">Accessoires utiles à emporter</h2>
+<h2 id="what-you-need-in-the-bag">Qué llevar en la mochila</h2>
 
 <ul>
-  <li><strong>Support de téléphone :</strong> évite de solliciter mécaniquement le port Lightning ou USB-C.</li>
-  <li><strong>Câble de données étiqueté :</strong> empêche de le confondre avec un câble de charge de téléphone.</li>
-  <li><strong>Pédale de sustain pliable :</strong> choisissez si possible la même polarité que votre pédale de maison.</li>
-  <li><strong>Adaptateur USB-C/Lightning dans un étui rigide :</strong> en vrac dans un sac, les broches finissent par se tordre.</li>
+  <li><strong>Teclado MIDI</strong> con puerto USB (USB-B o USB-C en el instrumento).</li>
+  <li><strong>Cable de datos</strong>: el que venía con el teclado sigue siendo la apuesta más segura.</li>
+  <li><strong>Adaptador:</strong> adaptador de Lightning a USB para cámaras (estándar o USB 3 con alimentación), o cable/hub USB-C para iPhone 15 y posteriores.</li>
+  <li><strong>Cargador de pared</strong> (opcional) para el adaptador con alimentación cuando el teclado consume bastante corriente.</li>
+  <li><strong>Auriculares:</strong> el altavoz del iPhone no basta para percibir con nitidez las disonancias y colores de un voicing.</li>
 </ul>
 
-<p>Pour jouer en attendant un vol, vérifiez les règles de la compagnie aérienne concernant les batteries au lithium si votre clavier embarque une batterie interne en plus de l’alimentation USB.</p>
+<p>¿También viajas con un iPad? Nuestra guía para <a href="https://es.jazzify.jp/blog/connect-midi-keyboard-ipad/">conectar un teclado MIDI a un iPad</a> explica la configuración en pantalla grande; los adaptadores suelen ser los mismos para dispositivos Lightning.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="step-by-step-lightning-iphone">Paso a paso: iPhone con Lightning</h2>
+
+<h3>1. Conecta el equipo</h3>
+
+<p>Enchufa el cable USB del teclado al adaptador de Lightning a USB para cámaras y conecta después el adaptador al iPhone. Si el teclado tiene interruptor, enciéndelo cuando los cables estén bien insertados.</p>
+
+<h3>2. Comprueba la detección en iOS</h3>
+
+<p>Abre <strong>Ajustes → Bluetooth</strong>. Muchos teclados class-compliant por cable aparecen aquí incluso sin Bluetooth. Deberías ver el nombre del fabricante (por ejemplo, «Arturia KeyLab Essential 61»). Si no aparece, suele ser señal de un cable inadecuado o falta de alimentación.</p>
+
+<h3>3. Abre Safari y carga tu web de práctica</h3>
+
+<p>Entra en la URL de tu aplicación de jazz. En la primera visita, Safari pregunta: <em>«¿Permitir que este sitio web acceda a los dispositivos MIDI?»</em> Toca <strong>Permitir</strong>. Si lo rechazaste antes, restablece la opción en <strong>Ajustes → Safari → Avanzado → Datos de sitios web</strong> para ese dominio.</p>
+
+<h3>4. Confirma la recepción de notas</h3>
+
+<p>Pulsa el C central. La nota MIDI 60 debería disparar una respuesta visual o sonora en unos 10 a 25 ms por cable. Toca un shell voicing de Cmaj7 (C–E–G–B) y verifica que cada nota se detecta de forma independiente.</p>
+
+<h2 id="step-by-step-usb-c-iphone-15-and-later">Paso a paso: iPhone con USB-C (15 y posteriores)</h2>
+
+<p>El USB-C simplifica el cableado:</p>
+
+<ol>
+  <li>Si el teclado tiene salida USB-C, conéctalo directamente al iPhone con un cable USB-C a USB-C.</li>
+  <li>Si el teclado tiene puerto USB-B, usa un cable USB-C a USB-B o un pequeño hub USB-C con puerto USB-A.</li>
+  <li>Sigue los mismos pasos de permiso en Safari y prueba descritos arriba.</li>
+</ol>
+
+<p>Algunos hubs cargan el teléfono pero no transmiten MIDI. Haz una prueba con un cable fiable antes de comprar accesorios para viajar.</p>
+
+<h2 id="when-to-use-the-powered-lightning-adapter">Cuándo usar el adaptador Lightning con alimentación</h2>
+
+<p>El adaptador estándar de Lightning a USB para cámaras suministra una potencia limitada. Estas son las señales de falta de energía:</p>
 
 <ul>
-  <li>Les iPhone Lightning nécessitent l’adaptateur USB pour appareil photo d’Apple et un câble compatible données ; les iPhone USB-C se connectent souvent directement.</li>
-  <li>Accordez l’autorisation MIDI dans Safari dès la première visite ; vérifiez que le C central déclenche bien la note 60.</li>
-  <li>Utilisez un adaptateur alimenté lorsque le clavier consomme plus de courant que le téléphone n’en délivre.</li>
-  <li>Privilégiez l’USB filaire pour le comping swing ; réservez le Bluetooth aux exercices harmoniques.</li>
-  <li>Effectuez un court test de shell voicings et de Charleston avant chaque séance.</li>
+  <li>La luz del teclado parpadea y se apaga.</li>
+  <li>El iPhone muestra: «Es posible que este accesorio no sea compatible.»</li>
+  <li>Se pierden notas en acordes simultáneos en el registro grave (F–A–C–E♭ para F7).</li>
+</ul>
+
+<p>Solución: el adaptador de Lightning a USB 3 para cámaras de Apple conectado a un cargador de pared mediante su puerto Lightning. El teléfono se carga mientras el teclado recibe corriente estable.</p>
+
+<h2 id="bluetooth-midi-on-iphone">Bluetooth MIDI en iPhone</h2>
+
+<p>El Bluetooth elimina los cables, pero añade entre 20 y 40 ms de latencia de ida y vuelta en la mayoría de las configuraciones. En jazz:</p>
+
+<ul>
+  <li><strong>Aceptable:</strong> construcción de acordes, ejercicios de voicings y entrenamiento auditivo donde la evaluación rítmica sea flexible.</li>
+  <li><strong>Problemático:</strong> comping swing, improvisación sobre una pista de acompañamiento exigente y ciclos ii–V–I rápidos a q=120+.</li>
+</ul>
+
+<p>Empareja el teclado en Ajustes → Bluetooth después de ponerlo en modo de emparejamiento. El USB por cable sigue siendo la recomendación por defecto para el trabajo rítmico. Consulta <a href="https://es.jazzify.jp/blog/reduce-midi-latency-piano/">cómo reducir la latencia MIDI en el piano</a> si el modo inalámbrico es tu única opción.</p>
+
+<h2 id="safari-vs-chrome-on-iphone">Safari o Chrome en iPhone</h2>
+
+<p>La compatibilidad de Web MIDI en iOS ha mejorado, pero varía según la versión del navegador. Safari es el objetivo principal de Jazzify y de aplicaciones web similares. Chrome en iOS no siempre expone MIDI según la versión: si un navegador falla, prueba el otro antes de cambiar de equipo.</p>
+
+<p>Mantén iOS actualizado. Apple mejora de forma periódica la compatibilidad USB de audio y MIDI class-compliant en actualizaciones menores.</p>
+
+<h2 id="small-screen-practice-tips">Consejos para practicar en pantalla pequeña</h2>
+
+<p>La pantalla de un iPhone sirve para diagramas de acordes e interfaces de notas en movimiento, no para lead sheets completas. Optimiza tu vista:</p>
+
+<ul>
+  <li>Gira el teléfono en horizontal para ampliar la visualización del teclado.</li>
+  <li>Elige ejercicios guiados que muestren un voicing cada vez en lugar de una partitura entera.</li>
+  <li>Coloca el teléfono en un soporte a la altura de los ojos; evita dejarlo plano sobre el atril del teclado donde los cables sufren tensión.</li>
+  <li>Oculta el teclado virtual en pantalla cuando tu controlador físico esté conectado: los dobles disparos distorsionan la evaluación.</li>
+</ul>
+
+<h2 id="five-minute-jazz-connection-test">Prueba de conexión de jazz en cinco minutos</h2>
+
+<p>Tras conectarlo, realiza esta comprobación armónica y rítmica antes de una sesión real:</p>
+
+<ol>
+  <li><strong>30 s:</strong> escala de C mayor, una octava, mano derecha, a q=60.</li>
+  <li><strong>1 min:</strong> shell voicings de Dm7–G7–Cmaj7, un compás cada uno, a q=80.</li>
+  <li><strong>1 min:</strong> metrónomo en 2 y 4; comping Charleston sobre el shell voicing de F7 (F–A–E♭).</li>
+  <li><strong>1 min:</strong> pisa y suelta el pedal de sustain; comprueba que no queda ninguna nota colgada (mensaje note-off recibido).</li>
+  <li><strong>90 s:</strong> un ejercicio guiado en la app o los compases 1 a 4 de un blues con shell voicings.</li>
+</ol>
+
+<p>Si la latencia se siente blanda en el paso 3, cambia de Bluetooth a cable antes de trabajar standards.</p>
+
+<h2 id="troubleshooting-checklist">Lista de solución de problemas</h2>
+
+<table>
+  <thead>
+    <tr><th>Síntoma</th><th>Causa probable</th><th>Solución</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>No aparece ningún dispositivo en Ajustes</td><td>Cable de solo carga</td><td>Cámbialo por el cable de datos incluido con el teclado</td></tr>
+    <tr><td>Dispositivo detectado, navegador sin respuesta</td><td>Permiso MIDI denegado</td><td>Restablece los permisos del sitio en Safari</td></tr>
+    <tr><td>Disparos intermitentes</td><td>Alimentación insuficiente</td><td>Adaptador Lightning con alimentación o hub USB-C con PD</td></tr>
+    <tr><td>Sonidos dobles</td><td>Local Control activado + sonido de la app</td><td>Desactiva Local Control en el menú del teclado</td></tr>
+    <tr><td>Todas las notas suenan sin parar</td><td>Falta note-off / pedal bloqueado</td><td>Vuelve a conectar el cable; revisa el mapeo CC 64</td></tr>
+  </tbody>
+</table>
+
+<p>Para fallos propios del navegador más allá del cableado del iPhone, consulta <a href="https://es.jazzify.jp/blog/midi-keyboard-not-detected-browser/">teclado MIDI no detectado en el navegador</a>.</p>
+
+<h2 id="choosing-a-keyboard-for-iphone-travel">Elegir un teclado para viajar con un iPhone</h2>
+
+<p>Los teclados compactos encajan muy bien con un teléfono. Un controlador de 49 teclas cabe en una maleta de cabina; 61 teclas es el mínimo práctico en jazz para tocar voicings a dos manos sin cambiar de octava constantemente. Compara los rangos en <a href="https://es.jazzify.jp/blog/49-vs-61-key-midi-keyboard-jazz/">49 frente a 61 teclas para piano jazz</a>.</p>
+
+<p>Una acción semicontrapesada facilita el control dinámico al practicar voicings de balada como Cmaj7(9) dispuesto como C–E–G–B–D a baja velocidad (~45).</p>
+
+<h2 id="faq-iphone-midi-for-jazz-students">Preguntas frecuentes: MIDI en iPhone para estudiantes de jazz</h2>
+
+<p><strong>¿Admite el iPhone varios dispositivos MIDI a la vez?</strong> Por lo general, solo una entrada activa simultáneamente en aplicaciones web. Desconecta cualquier interfaz MIDI si también conectas un controlador de pads.</p>
+
+<p><strong>¿Un micrófono USB dejará sin energía a mi teclado?</strong> En un hub sin alimentación, sí. Usa un hub alimentado o conecta el teclado directamente.</p>
+
+<p><strong>¿Puedo grabar MIDI en iPhone?</strong> GarageBand acepta USB MIDI de forma nativa en muchas configuraciones. Las aplicaciones web no siempre exportan archivos MIDI, por lo que el seguimiento y la puntuación permanecen dentro de la app.</p>
+
+<p><strong>¿Es el iPhone demasiado pequeño para estudiar en serio?</strong> Para sesiones de voicings de 20 minutos, no. Para leer lead sheets completas, combínalo con una partitura en papel o un iPad.</p>
+
+<h2 id="accessories-worth-packing">Accesorios útiles para llevar</h2>
+
+<ul>
+  <li><strong>Soporte para teléfono:</strong> evita someter a tensión mecánica el puerto Lightning o USB-C.</li>
+  <li><strong>Cable de datos etiquetado:</strong> evita confundirlo con un cable de carga del móvil.</li>
+  <li><strong>Pedal de sustain plegable:</strong> elige a ser posible la misma polaridad que tu pedal de casa.</li>
+  <li><strong>Adaptador USB-C/Lightning en estuche rígido:</strong> suelto en una mochila, los pines acaban doblándose.</li>
+</ul>
+
+<p>Si vas a tocar mientras esperas un vuelo, revisa las normas de la aerolínea sobre baterías de litio si tu teclado incluye batería interna además de alimentación por USB.</p>
+
+<h2 id="summary">En resumen</h2>
+
+<ul>
+  <li>Los iPhone con Lightning necesitan el adaptador de Apple para cámaras y un cable de datos; los iPhone con USB-C suelen conectarse directamente.</li>
+  <li>Concede el permiso MIDI en Safari en la primera visita y confirma que el C central dispara la nota 60.</li>
+  <li>Usa un adaptador con alimentación cuando el teclado consuma más energía de la que ofrece el teléfono.</li>
+  <li>Prioriza el USB por cable para el comping swing y deja el Bluetooth para ejercicios armónicos.</li>
+  <li>Haz una breve prueba de shell voicings y Charleston antes de cada sesión.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=connect-midi-keyboard-iphone_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="connect-midi-keyboard-iphone" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

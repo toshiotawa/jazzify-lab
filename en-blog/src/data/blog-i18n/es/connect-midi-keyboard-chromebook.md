@@ -1,164 +1,164 @@
 ---
-title: "Connecter un clavier MIDI à un Chromebook pour travailler le piano"
+title: "Conectar un teclado MIDI a un Chromebook para practicar piano"
 slug: "connect-midi-keyboard-chromebook"
 translationKey: "connect-midi-keyboard-chromebook"
-description: "Connectez un clavier MIDI à un Chromebook pour le piano jazz : adaptateurs USB-C, réglages MIDI Chrome OS, Web MIDI dans Chrome et dépannage à l’école comme à la maison."
-primaryKeyword: "connecter un clavier MIDI à un Chromebook"
-secondaryKeywords: ["clavier MIDI Chromebook","MIDI USB-C Chromebook","pratique piano Chrome OS","Web MIDI Chromebook"]
+description: "Conecta un teclado MIDI a un Chromebook para tocar piano jazz: adaptadores USB-C, ajustes MIDI en Chrome OS, Web MIDI en Chrome y solución de problemas en clase o en casa."
+primaryKeyword: "conectar un teclado MIDI a un Chromebook"
+secondaryKeywords: ["teclado MIDI Chromebook","MIDI USB-C Chromebook","practicar piano Chrome OS","Web MIDI Chromebook"]
 originalUrl: "https://es.jazzify.jp/blog/connect-midi-keyboard-chromebook/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "gear-setup"
-categoryLabel: "Matériel & config"
-tags: ["connecter un clavier MIDI à un Chromebook","clavier MIDI Chromebook","MIDI USB-C Chromebook","pratique piano Chrome OS","Web MIDI Chromebook"]
+categoryLabel: "Equipo y configuración"
+tags: ["conectar un teclado MIDI a un Chromebook","teclado MIDI Chromebook","MIDI USB-C Chromebook","practicar piano Chrome OS","Web MIDI Chromebook"]
 relatedSlugs: ["midi-keyboard-not-detected-browser","49-vs-61-key-midi-keyboard-jazz","61-vs-88-key-midi-keyboard-jazz"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Associer un <strong>Chromebook et un clavier MIDI</strong> constitue l’une des solutions les plus abordables pour travailler le piano jazz — en particulier pour les élèves qui utilisent déjà Google Classroom et Chrome au quotidien. Chrome OS prend en charge les périphériques USB MIDI class-compliant sans pilotes traditionnels, et l’API Web MIDI de Chrome permet aux outils en ligne de recevoir directement les notes de votre contrôleur.</p>
+<p>Combinar un <strong>Chromebook con un teclado MIDI</strong> es una de las opciones más accesibles para practicar piano jazz, sobre todo para estudiantes que ya usan Google Classroom y Chrome a diario. Chrome OS admite dispositivos USB MIDI class-compliant sin controladores tradicionales, y la API Web MIDI de Chrome permite que las herramientas en línea reciban directamente las notas de tu controlador.</p>
 
-<p>Ce guide détaille le choix des câbles et adaptateurs pour les Chromebooks USB-C, la vérification de la détection sous Chrome OS, les autorisations du navigateur ainsi que les correctifs aux pannes de connexion les plus fréquentes en salle de classe ou à domicile.</p>
+<p>Esta guía detalla cómo elegir cables y adaptadores para Chromebooks con USB-C, cómo comprobar la detección en Chrome OS, los permisos del navegador y las soluciones a los fallos de conexión más habituales en el aula o en casa.</p>
 
 <p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=connect-midi-keyboard-chromebook_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="connect-midi-keyboard-chromebook" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Table des matières"><strong>Table des matières</strong><ol><li><a href="#why-chromebooks-work-well-for-browser-based-jazz-practice">Pourquoi les Chromebooks conviennent bien à la pratique jazz dans le navigateur</a></li><li><a href="#hardware-you-need">Le matériel nécessaire</a></li><li><a href="#step-by-step-connection">Connexion étape par étape</a></li><li><a href="#usb-c-adapters-that-actually-pass-midi">Les adaptateurs USB-C qui transmettent réellement le MIDI</a></li><li><a href="#web-midi-permissions-in-chrome-on-chromebook">Autorisations Web MIDI dans Chrome sur Chromebook</a></li><li><a href="#bluetooth-midi-on-chromebook">Bluetooth MIDI sur Chromebook</a></li><li><a href="#chromebook-vs-windows-and-ipad-for-jazz-students">Chromebook face à Windows et à l’iPad pour les élèves de jazz</a></li><li><a href="#troubleshooting-common-chromebook-midi-issues">Dépannage des problèmes MIDI courants sur Chromebook</a></li><li><a href="#first-practice-session-on-chromebook">Première séance de travail sur Chromebook</a></li><li><a href="#managed-chromebooks-in-schools-and-offices">Chromebooks administrés en école et en entreprise</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#why-chromebooks-work-well-for-browser-based-jazz-practice">Por qué los Chromebooks funcionan bien para practicar jazz en el navegador</a></li><li><a href="#hardware-you-need">El equipo necesario</a></li><li><a href="#step-by-step-connection">Conexión paso a paso</a></li><li><a href="#usb-c-adapters-that-actually-pass-midi">Adaptadores USB-C que realmente transmiten MIDI</a></li><li><a href="#web-midi-permissions-in-chrome-on-chromebook">Permisos de Web MIDI en Chrome en un Chromebook</a></li><li><a href="#bluetooth-midi-on-chromebook">Bluetooth MIDI en Chromebook</a></li><li><a href="#chromebook-vs-windows-and-ipad-for-jazz-students">Chromebook frente a Windows y iPad para estudiantes de jazz</a></li><li><a href="#troubleshooting-common-chromebook-midi-issues">Solución de problemas MIDI comunes en Chromebook</a></li><li><a href="#first-practice-session-on-chromebook">Primera sesión de práctica en Chromebook</a></li><li><a href="#managed-chromebooks-in-schools-and-offices">Chromebooks administrados en escuelas y oficinas</a></li><li><a href="#summary">En resumen</a></li></ol></nav>
 
-<h2 id="why-chromebooks-work-well-for-browser-based-jazz-practice">Pourquoi les Chromebooks conviennent bien à la pratique jazz dans le navigateur</h2>
+<h2 id="why-chromebooks-work-well-for-browser-based-jazz-practice">Por qué los Chromebooks funcionan bien para practicar jazz en el navegador</h2>
 
-<p>Les Chromebooks démarrent vite, se mettent à jour automatiquement et exécutent Chrome — le navigateur doté de l’implémentation Web MIDI la plus aboutie. Vous n’avez aucun DAW lourd à installer : ouvrez un site d’entraînement, autorisez l’accès MIDI et jouez.</p>
+<p>Los Chromebooks arrancan rápido, se actualizan automáticamente y ejecutan Chrome, el navegador con la implementación de Web MIDI más madura. No necesitas instalar ningún DAW pesado: abres una web de práctica, concedes acceso MIDI y empiezas a tocar.</p>
 
-<p>Les données de notes MIDI sont très légères. Même un Chromebook d’entrée de gamme gère la reconnaissance d’accords en temps réel et les exercices d’accompagnement sans exiger le stockage ni la puissance processeur d’un studio d’enregistrement complet.</p>
+<p>Los datos de notas MIDI son muy ligeros. Incluso un Chromebook básico gestiona el reconocimiento de acordes en tiempo real y los ejercicios de acompañamiento sin necesitar el almacenamiento ni la potencia de procesador de un estudio de grabación completo.</p>
 
-<h2 id="hardware-you-need">Le matériel nécessaire</h2>
-
-<ul>
-  <li><strong>Clavier MIDI</strong> équipé d’un port USB (USB-B, USB-C ou USB-A côté clavier).</li>
-  <li><strong>Câble compatible données</strong> — pas un câble de charge uniquement.</li>
-  <li><strong>Adaptateur ou hub</strong> si le port du Chromebook ne correspond pas à la fiche du câble.</li>
-</ul>
-
-<p>La plupart des Chromebooks sortis depuis 2020 disposent de ports USB-C. Voici les branchements courants :</p>
+<h2 id="hardware-you-need">El equipo necesario</h2>
 
 <ul>
-  <li>Clavier USB-B → câble USB-B vers USB-C → port USB-C du Chromebook (un seul câble).</li>
-  <li>Fiche USB-A du clavier → adaptateur ou hub USB-C → Chromebook.</li>
-  <li>Chromebooks plus anciens en USB-A uniquement → branchement direct de la fiche USB-A du clavier.</li>
+  <li><strong>Teclado MIDI</strong> equipado con un puerto USB (USB-B, USB-C o USB-A en el lado del teclado).</li>
+  <li><strong>Cable apto para datos</strong>, no un cable de solo carga.</li>
+  <li><strong>Adaptador o hub</strong> si el puerto del Chromebook no coincide con el conector del cable.</li>
 </ul>
 
-<p>Si le clavier consomme beaucoup d’énergie (certains modèles 88 touches), utilisez un <strong>hub USB alimenté</strong> afin de ne pas surcharger le port du Chromebook.</p>
-
-<h2 id="step-by-step-connection">Connexion étape par étape</h2>
-
-<h3>1. Branchez avant d’ouvrir le site de pratique</h3>
-
-<p>Connectez le clavier, allumez-le, puis lancez Chrome. Chrome OS recense les périphériques USB MIDI au moment du branchement. Le branchement à chaud une fois l’onglet ouvert fonctionne généralement, mais la première configuration est plus fiable lorsque le clavier est déjà connecté.</p>
-
-<h3>2. Vérifiez que Chrome OS reconnaît le clavier</h3>
-
-<p>Ouvrez <strong>Paramètres &gt; Appareil &gt; Périphériques MIDI</strong> (le chemin exact peut varier légèrement selon la version de Chrome OS). Le nom de votre clavier doit apparaître. Si rien ne s’affiche dans Paramètres, changez de câble ou essayez un hub alimenté avant de toucher aux réglages du navigateur.</p>
-
-<h3>3. Ouvrez votre application de pratique dans Chrome</h3>
-
-<p>Rendez-vous sur votre site de cours de piano jazz. Lorsqu’une invite s’affiche, cliquez sur <strong>Autoriser</strong> pour l’accès aux périphériques MIDI. Cette demande n’apparaît qu’une fois par site, sauf si vous effacez les données de navigation.</p>
-
-<h3>4. Testez le C central (note MIDI 60)</h3>
-
-<p>Jouez la touche. Un retour visuel doit apparaître à l’écran ou un son doit retentir. Sur une liaison USB filaire, la latence est généralement assez faible pour faire du comping à la noire à tempo modéré.</p>
-
-<h2 id="usb-c-adapters-that-actually-pass-midi">Les adaptateurs USB-C qui transmettent réellement le MIDI</h2>
-
-<p>Tous les dongles USB-C ne relaient pas les données MIDI. Privilégiez :</p>
+<p>La mayoría de los Chromebooks lanzados desde 2020 cuentan con puertos USB-C. Estas son las conexiones más habituales:</p>
 
 <ul>
-  <li>Les hubs USB-C certifiés USB 2.0/3.0 dotés de plusieurs ports de données.</li>
-  <li>Les adaptateurs de marques reconnues (Anker, Belkin, adaptateurs USB-C Apple) plutôt que les modèles sans marque premier prix.</li>
-  <li>Les hubs alimentés pour les contrôleurs de grand format.</li>
+  <li>Teclado USB-B → cable USB-B a USB-C → puerto USB-C del Chromebook (un solo cable).</li>
+  <li>Conector USB-A del teclado → adaptador o hub USB-C → Chromebook.</li>
+  <li>Chromebooks más antiguos solo con USB-A → conexión directa del conector USB-A del teclado.</li>
 </ul>
 
-<p>Si le Chromebook affiche « Périphérique USB non reconnu », le câble ou l’adaptateur échoue lors de la négociation des données — le clavier n’est généralement pas en cause.</p>
+<p>Si el teclado consume mucha energía (algunos modelos de 88 teclas), usa un <strong>hub USB con alimentación</strong> para no sobrecargar el puerto del Chromebook.</p>
 
-<h2 id="web-midi-permissions-in-chrome-on-chromebook">Autorisations Web MIDI dans Chrome sur Chromebook</h2>
+<h2 id="step-by-step-connection">Conexión paso a paso</h2>
 
-<p>Pour réinitialiser ou modifier l’autorisation MIDI :</p>
+<h3>1. Conecta el teclado antes de abrir la web de práctica</h3>
+
+<p>Conecta el teclado, enciéndelo y luego abre Chrome. Chrome OS detecta los dispositivos USB MIDI al conectarlos. La conexión en caliente con la pestaña ya abierta suele funcionar, pero la primera configuración es más fiable si el teclado ya está enchufado.</p>
+
+<h3>2. Comprueba que Chrome OS reconoce el teclado</h3>
+
+<p>Abre <strong>Configuración &gt; Dispositivo &gt; Dispositivos MIDI</strong> (la ruta exacta puede variar ligeramente según la versión de Chrome OS). Debería aparecer el nombre de tu teclado. Si no sale nada en Configuración, cambia de cable o prueba un hub alimentado antes de tocar los ajustes del navegador.</p>
+
+<h3>3. Abre tu aplicación de práctica en Chrome</h3>
+
+<p>Ve a tu web de clases de piano jazz. Cuando aparezca el aviso, haz clic en <strong>Permitir</strong> para conceder acceso a los dispositivos MIDI. Esta solicitud solo sale una vez por sitio, a menos que borres los datos de navegación.</p>
+
+<h3>4. Prueba el C central (nota MIDI 60)</h3>
+
+<p>Toca la tecla. Debería aparecer una respuesta visual en pantalla o escucharse un sonido. Con conexión USB por cable, la latencia suele ser lo bastante baja para hacer comping a negras a un tempo moderado.</p>
+
+<h2 id="usb-c-adapters-that-actually-pass-midi">Adaptadores USB-C que realmente transmiten MIDI</h2>
+
+<p>No todos los adaptadores USB-C transmiten datos MIDI. Prioriza:</p>
+
+<ul>
+  <li>Hubs USB-C certificados USB 2.0/3.0 con varios puertos de datos.</li>
+  <li>Adaptadores de marcas reconocidas (Anker, Belkin, adaptadores USB-C de Apple) en lugar de modelos genéricos muy baratos.</li>
+  <li>Hubs con alimentación para controladores de gran formato.</li>
+</ul>
+
+<p>Si el Chromebook muestra «Dispositivo USB no reconocido», el cable o el adaptador está fallando en la negociación de datos; por lo general el teclado no es el problema.</p>
+
+<h2 id="web-midi-permissions-in-chrome-on-chromebook">Permisos de Web MIDI en Chrome en un Chromebook</h2>
+
+<p>Para restablecer o cambiar el permiso MIDI:</p>
 
 <ol>
-  <li>Cliquez sur l’icône de cadenas à gauche de l’URL.</li>
-  <li>Ouvrez <strong>Paramètres du site</strong>.</li>
-  <li>Repérez <strong>Périphériques MIDI</strong> et sélectionnez Autoriser.</li>
+  <li>Haz clic en el icono del candado a la izquierda de la URL.</li>
+  <li>Abre <strong>Configuración del sitio</strong>.</li>
+  <li>Busca <strong>Dispositivos MIDI</strong> y selecciona Permitir.</li>
 </ol>
 
-<p>Les Chromebooks gérés par un établissement scolaire peuvent bloquer certaines autorisations via les règles d’administration. Si les élèves ne voient jamais d’invite MIDI, demandez au service informatique d’autoriser le MIDI pour les domaines pédagogiques approuvés. Chrome OS 102 et ultérieur prend en charge Web MIDI sur les appareils administrés lorsque la politique l’autorise.</p>
+<p>Los Chromebooks gestionados por un centro educativo pueden bloquear ciertos permisos mediante políticas de administración. Si el alumnado nunca ve el aviso de MIDI, pide al departamento de informática que autorice el MIDI para los dominios educativos aprobados. Chrome OS 102 y posteriores admiten Web MIDI en dispositivos administrados cuando la política lo permite.</p>
 
-<p>Pour connaître le comportement des autres navigateurs au-delà de Chrome OS, consultez notre guide sur <a href="https://es.jazzify.jp/blog/web-midi-browser-support-piano/">la prise en charge de Web MIDI par les navigateurs pour le piano</a>.</p>
+<p>Para saber cómo se comportan otros navegadores más allá de Chrome OS, consulta nuestra guía sobre <a href="https://es.jazzify.jp/blog/web-midi-browser-support-piano/">la compatibilidad de Web MIDI en navegadores para piano</a>.</p>
 
-<h2 id="bluetooth-midi-on-chromebook">Bluetooth MIDI sur Chromebook</h2>
+<h2 id="bluetooth-midi-on-chromebook">Bluetooth MIDI en Chromebook</h2>
 
-<p>Certains Chromebooks prennent en charge l’appairage Bluetooth MIDI dans les Paramètres. La latence est plus élevée qu’en USB — souvent entre 25 et 45 ms. Cela reste acceptable pour le vocabulaire d’accords et la lecture, mais moins adapté au comping swing et à l’improvisation à tempo rapide.</p>
+<p>Algunos Chromebooks admiten el emparejamiento Bluetooth MIDI desde Configuración. La latencia es más alta que por USB —a menudo entre 25 y 45 ms—. Esto resulta aceptable para vocabulario de acordes y lectura, pero menos adecuado para comping swing e improvisación a tempos rápidos.</p>
 
-<p>Appairez le clavier dans Paramètres &gt; Bluetooth, puis accordez au navigateur la même autorisation MIDI. Si les notes saccadent, revenez à l’USB filaire pour les séances axées sur le rythme.</p>
+<p>Empareja el teclado en Configuración &gt; Bluetooth y luego concede al navegador el mismo permiso MIDI. Si las notas van a tirones, vuelve al USB por cable para las sesiones centradas en el ritmo.</p>
 
-<h2 id="chromebook-vs-windows-and-ipad-for-jazz-students">Chromebook face à Windows et à l’iPad pour les élèves de jazz</h2>
+<h2 id="chromebook-vs-windows-and-ipad-for-jazz-students">Chromebook frente a Windows y iPad para estudiantes de jazz</h2>
 
 <table>
   <thead>
-    <tr><th>Critère</th><th>Chromebook</th><th>Atout habituel</th></tr>
+    <tr><th>Criterio</th><th>Chromebook</th><th>Ventaja habitual</th></tr>
   </thead>
   <tbody>
-    <tr><td>Installation logicielle</td><td>Aucune pour les applications Web MIDI</td><td>Déploiement plus rapide en salle</td></tr>
-    <tr><td>Gestion des pilotes</td><td>USB class-compliant uniquement</td><td>Moins d’interventions techniques</td></tr>
-    <tr><td>Choix de DAW</td><td>DAW natifs limités</td><td>Les outils en ligne compensent</td></tr>
-    <tr><td>Latence (USB filaire)</td><td>Faible</td><td>Suffisante pour les exercices de comping jazz</td></tr>
+    <tr><td>Instalación de software</td><td>Ninguna para aplicaciones Web MIDI</td><td>Despliegue más rápido en el aula</td></tr>
+    <tr><td>Gestión de controladores</td><td>Solo USB class-compliant</td><td>Menos soporte técnico</td></tr>
+    <tr><td>Opciones de DAW</td><td>DAW nativos limitados</td><td>Las herramientas en línea lo compensan</td></tr>
+    <tr><td>Latencia (USB por cable)</td><td>Baja</td><td>Suficiente para ejercicios de comping de jazz</td></tr>
   </tbody>
 </table>
 
-<p>Windows propose davantage de logiciels natifs et l’iPad offre une portabilité supérieure. Pour suivre des cours de jazz en ligne structurés, un Chromebook avec Chrome suffit largement dans de nombreux cas. Comparez les catégories de claviers dans <a href="https://es.jazzify.jp/blog/midi-keyboard-vs-digital-piano-jazz/">clavier MIDI ou piano numérique pour le jazz</a>.</p>
+<p>Windows ofrece más software nativo y el iPad brinda mayor portabilidad. Para seguir clases de jazz en línea estructuradas, un Chromebook con Chrome suele ser más que suficiente. Compara las categorías de teclados en <a href="https://es.jazzify.jp/blog/midi-keyboard-vs-digital-piano-jazz/">teclado MIDI o piano digital para jazz</a>.</p>
 
-<h2 id="troubleshooting-common-chromebook-midi-issues">Dépannage des problèmes MIDI courants sur Chromebook</h2>
+<h2 id="troubleshooting-common-chromebook-midi-issues">Solución de problemas MIDI comunes en Chromebook</h2>
 
-<h3>Clavier absent des Paramètres</h3>
+<h3>El teclado no aparece en Configuración</h3>
 
-<p>Essayez un autre port USB ou un autre hub. Testez le clavier sur un autre ordinateur afin d’écarter une panne matérielle. Remplacez tout câble destiné uniquement à la recharge.</p>
+<p>Prueba otro puerto USB u otro hub. Comprueba el teclado en otro ordenador para descartar un fallo de hardware. Sustituye cualquier cable que sea solo de carga.</p>
 
-<h3>L’invite d’autorisation n’apparaît jamais</h3>
+<h3>El aviso de permiso nunca aparece</h3>
 
-<p>Vérifiez que vous n’êtes pas en mode Invité avec des règles restreintes. Effacez les données du site de pratique puis rechargez la page. Assurez-vous que le site exploite réellement Web MIDI (et non une simulation clavier-souris).</p>
+<p>Comprueba que no estás en modo Invitado con políticas restringidas. Borra los datos del sitio de práctica y recarga la página. Asegúrate de que el sitio realmente utiliza Web MIDI (y no una simulación con teclado y ratón).</p>
 
-<h3>Certaines touches ne produisent aucun son</h3>
+<h3>Algunas teclas no producen sonido</h3>
 
-<p>Vérifiez la transposition d’octave sur le contrôleur. Assurez-vous que la tessiture active de l’application englobe les notes jouées — les extrêmes comme le A0 grave ou le C8 aigu sortent parfois de la plage d’un exercice.</p>
+<p>Revisa la transposición de octava en el controlador. Comprueba que el registro activo de la aplicación abarca las notas que tocas: los extremos como el A0 grave o el C8 agudo a veces quedan fuera del rango de un ejercicio.</p>
 
-<h3>Déconnexions intermittentes</h3>
+<h3>Desconexiones intermitentes</h3>
 
-<p>Les connecteurs USB-C lâches des câbles bas de gamme provoquent de brèves coupures. Fixez une petite décharge de traction près du port du Chromebook sur les chariots de classe, ou utilisez un hub fixé au bureau.</p>
+<p>Los conectores USB-C flojos de cables baratos provocan cortes breves. Coloca una pequeña sujeción de alivio de tensión cerca del puerto del Chromebook en carros de aula, o usa un hub fijado al escritorio.</p>
 
-<h2 id="first-practice-session-on-chromebook">Première séance de travail sur Chromebook</h2>
+<h2 id="first-practice-session-on-chromebook">Primera sesión de práctica en Chromebook</h2>
 
-<p>Une fois le branchement effectué, consacrez 15 minutes à valider votre configuration :</p>
+<p>Una vez hecha la conexión, dedica 15 minutos a validar tu configuración:</p>
 
 <ol>
-  <li><strong>Test de gamme :</strong> C majeur mains séparées, deux octaves à partir de C3.</li>
-  <li><strong>Test harmonique :</strong> shell voicings Dm7–G7–Cmaj7 en C ; vérifiez la coupure nette de chaque note au relâchement.</li>
-  <li><strong>Test rythmique :</strong> quatre mesures de comping sur un blues en F avec le métronome sur les temps 2 et 4.</li>
-  <li><strong>Test de pédale :</strong> maintenez Cmaj7 (C–E–G–B) avec le sustain ; le relâchement doit couper le son proprement.</li>
+  <li><strong>Prueba de escala:</strong> C mayor a manos separadas, dos octavas empezando en C3.</li>
+  <li><strong>Prueba armónica:</strong> shell voicings de Dm7–G7–Cmaj7 en C; comprueba que cada nota se corta limpiamente al soltarla.</li>
+  <li><strong>Prueba rítmica:</strong> cuatro compases de comping sobre un blues en F con el metrónomo en los tiempos 2 y 4.</li>
+  <li><strong>Prueba de pedal:</strong> mantén Cmaj7 (C–E–G–B) con el sustain; al soltarlo el sonido debe cortarse sin problemas.</li>
 </ol>
 
-<p>Si la pédale de sustain réagit de façon étrange, consultez <a href="https://es.jazzify.jp/blog/midi-sustain-pedal-setup/">la configuration et le dépannage de la pédale de sustain MIDI</a>.</p>
+<p>Si el pedal de sustain responde de forma extraña, consulta <a href="https://es.jazzify.jp/blog/midi-sustain-pedal-setup/">la configuración y solución de problemas del pedal de sustain MIDI</a>.</p>
 
-<h2 id="managed-chromebooks-in-schools-and-offices">Chromebooks administrés en école et en entreprise</h2>
+<h2 id="managed-chromebooks-in-schools-and-offices">Chromebooks administrados en escuelas y oficinas</h2>
 
-<p>Les Chromebooks d’entreprise et d’établissement scolaire limitent parfois certaines classes de périphériques USB ou les autorisations Web MIDI via les stratégies de la console Google Admin. Si le MIDI fonctionne chez vous mais échoue sur un poste scolaire, la cause relève souvent d’une règle d’administration — et non de votre clavier. Demandez à l’administrateur d’autoriser les périphériques USB MIDI et d’inscrire votre domaine de pratique dans la liste blanche sous <strong>Utilisateurs et navigateurs &gt; Liste de blocage/d’autorisation d’URL</strong> en activant l’autorisation MIDI pour cette origine.</p>
+<p>Los Chromebooks corporativos y escolares a veces restringen determinadas clases de dispositivos USB o los permisos de Web MIDI mediante las políticas de la consola de Google Admin. Si el MIDI funciona en casa pero falla en un equipo escolar, la causa suele ser una política de administración y no tu teclado. Pide al administrador que permita dispositivos USB MIDI y añada tu dominio de práctica a la lista permitida en <strong>Usuarios y navegadores &gt; Bloqueo/permiso de URL</strong> activando el permiso MIDI para ese origen.</p>
 
-<p>Sur les chariots partagés en classe, étiquetez chaque port USB ayant passé avec succès un test MIDI. Les élèves perdent moins de temps de cours lorsque les particularités matérielles sont documentées directement sur le chariot.</p>
+<p>En carros compartidos en el aula, etiqueta cada puerto USB que haya superado una prueba MIDI. Los estudiantes pierden menos tiempo de clase cuando las particularidades del hardware están documentadas directamente en el carro.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="summary">En resumen</h2>
 
 <ul>
-  <li>Les Chromebooks prennent en charge l’USB MIDI class-compliant sans pilotes séparés.</li>
-  <li>Utilisez des câbles USB-C compatibles données ou des hubs alimentés pour les claviers de grand format.</li>
-  <li>Autorisez l’accès MIDI dans Chrome lorsque l’invite apparaît ; réinitialisez le réglage dans les paramètres du site en cas de blocage.</li>
-  <li>Privilégiez l’USB filaire au Bluetooth pour le travail rythmique en jazz.</li>
-  <li>Les administrateurs scolaires doivent parfois activer les autorisations MIDI pour les domaines pédagogiques.</li>
-  <li>Validez votre installation avec des gammes, des shell voicings ii–V–I et la pédale avant de démarrer un cours complet.</li>
+  <li>Los Chromebooks admiten USB MIDI class-compliant sin controladores adicionales.</li>
+  <li>Usa cables USB-C aptos para datos o hubs alimentados para teclados de gran tamaño.</li>
+  <li>Concede acceso MIDI en Chrome cuando aparezca el aviso; restablece el ajuste en la configuración del sitio si queda bloqueado.</li>
+  <li>Prioriza el USB por cable frente al Bluetooth para el trabajo rítmico en jazz.</li>
+  <li>Los administradores escolares a veces deben habilitar los permisos MIDI para los dominios educativos.</li>
+  <li>Valida tu instalación con escalas, shell voicings de ii–V–I y el pedal antes de empezar una lección completa.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=connect-midi-keyboard-chromebook_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="connect-midi-keyboard-chromebook" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

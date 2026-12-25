@@ -1,171 +1,171 @@
 ---
-title: "Prix des cours de piano jazz en ligne : comparer tarifs et formats"
+title: "온라인 재즈 피아노 레슨 비용 총정리: 가격과 방식 비교"
 slug: "online-jazz-piano-lessons-cost"
 translationKey: "online-jazz-piano-lessons-cost"
-description: "Comparez le prix des cours de piano jazz en ligne en 2026 — professeurs particuliers, cours vidéo, applications et cohortes — avec fourchettes tarifaires et rapport qualité-prix."
-primaryKeyword: "prix cours de piano jazz en ligne"
-secondaryKeywords: ["tarif cours piano jazz","combien coûtent des cours de piano jazz","prix cours piano en ligne","tarif professeur piano jazz"]
+description: "2026년 기준 온라인 재즈 피아노 레슨 비용을 1:1 개인 레슨, 동영상 강의, 연습 앱, 그룹 코호트별로 비교하고 예산별 가성비 조합을 안내합니다."
+primaryKeyword: "온라인 재즈 피아노 레슨 비용"
+secondaryKeywords: ["재즈 피아노 레슨 가격","재즈 피아노 학원비","온라인 피아노 레슨 비용","재즈 피아노 개인 레슨 가격"]
 originalUrl: "https://ko.jazzify.jp/blog/online-jazz-piano-lessons-cost/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "practice-guides"
-categoryLabel: "Guides de pratique"
-tags: ["prix cours de piano jazz en ligne","tarif cours piano jazz","combien coûtent des cours de piano jazz","prix cours piano en ligne","tarif professeur piano jazz"]
+categoryLabel: "연습 가이드"
+tags: ["온라인 재즈 피아노 레슨 비용","재즈 피아노 레슨 가격","재즈 피아노 학원비","온라인 피아노 레슨 비용","재즈 피아노 개인 레슨 가격"]
 relatedSlugs: ["jazz-piano-teacher-vs-app","free-jazz-piano-lessons-online","learn-jazz-piano-in-your-browser"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Le <strong>prix des cours de piano jazz en ligne</strong> varie de 0 à 120 $ de l’heure selon le format, le profil de l’enseignant et le niveau de suivi recherché. L’option la moins chère n’offre pas toujours le meilleur rapport qualité-prix — et le cours hebdomadaire le plus onéreux ne sert à rien si vous ne travaillez pas entre deux séances.</p>
+<p><strong>온라인 재즈 피아노 레슨 비용</strong>은 수업 방식, 강사의 경력, 피드백 수준에 따라 무료부터 시간당 $120까지 폭넓게 분포합니다. 가장 저렴한 선택이 항상 최고의 가성비는 아니며, 반대로 아무리 비싼 주간 레슨이라도 수업 사이에 연습하지 않으면 효과를 보기 어렵습니다.</p>
 
-<p>Ce guide tarifaire 2026 compare les principaux formats en ligne, détaille ce que vous obtenez à chaque tranche de prix et vous aide à fixer un budget mensuel réaliste selon votre niveau et vos objectifs.</p>
+<p>이 2026년 비용 가이드는 대표적인 온라인 학습 방식을 비교하고, 가격대별로 실제로 무엇을 얻을 수 있는지 정리해 자신의 실력과 목표에 맞는 현실적인 월 예산을 세울 수 있도록 돕습니다.</p>
 
 <p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=online-jazz-piano-lessons-cost_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="online-jazz-piano-lessons-cost" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#price-overview-by-format">Aperçu des prix par format</a></li><li><a href="#live-private-online-lessons">Cours particuliers en ligne en direct</a></li><li><a href="#group-classes-and-cohort-programs">Cours collectifs et programmes en cohorte</a></li><li><a href="#pre-recorded-video-courses">Cours vidéo préenregistrés</a></li><li><a href="#interactive-practice-apps">Applications interactives d’entraînement</a></li><li><a href="#free-content-youtube-and-blogs">Contenu gratuit : YouTube et blogs</a></li><li><a href="#budget-templates-by-goal">Exemples de budget selon vos objectifs</a></li><li><a href="#hidden-costs-to-budget-for">Coûts annexes à prévoir</a></li><li><a href="#teacher-vs-app-where-to-spend-first">Professeur ou application : où investir d’abord ?</a></li><li><a href="#regional-price-differences">Écarts de prix selon les régions</a></li><li><a href="#getting-the-most-value-from-any-price-tier">Tirer le meilleur parti de chaque budget</a></li><li><a href="#when-to-invest-more-after-starting-cheap">Quand investir davantage après avoir commencé à petit prix</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<nav class="article-toc" aria-label="목차"><strong>목차</strong><ol><li><a href="#price-overview-by-format">방식별 비용 한눈에 보기</a></li><li><a href="#live-private-online-lessons">실시간 1:1 온라인 개인 레슨</a></li><li><a href="#group-classes-and-cohort-programs">그룹 클래스 및 코호트 프로그램</a></li><li><a href="#pre-recorded-video-courses">사전 녹화 동영상 강의</a></li><li><a href="#interactive-practice-apps">인터랙티브 연습 앱</a></li><li><a href="#free-content-youtube-and-blogs">무료 콘텐츠: YouTube와 블로그</a></li><li><a href="#budget-templates-by-goal">목표별 추천 예산 템플릿</a></li><li><a href="#hidden-costs-to-budget-for">함께 고려해야 할 부대 비용</a></li><li><a href="#teacher-vs-app-where-to-spend-first">선생님 vs 앱: 어디에 먼저 투자할까?</a></li><li><a href="#regional-price-differences">지역별 가격 차이</a></li><li><a href="#getting-the-most-value-from-any-price-tier">어떤 예산대에서도 최대 효율을 뽑는 법</a></li><li><a href="#when-to-invest-more-after-starting-cheap">저예산으로 시작한 뒤 투자를 늘릴 시점</a></li><li><a href="#summary">요약</a></li></ol></nav>
 
-<h2 id="price-overview-by-format">Aperçu des prix par format</h2>
+<h2 id="price-overview-by-format">방식별 비용 한눈에 보기</h2>
 
 <table>
   <thead>
-    <tr><th>Format</th><th>Coût typique</th><th>Facturation</th><th>Retour pédagogique</th></tr>
+    <tr><th>방식</th><th>일반적인 비용</th><th>결제 구조</th><th>피드백</th></tr>
   </thead>
   <tbody>
-    <tr><td>Professeur particulier en direct (en ligne)</td><td>40–120 $/heure</td><td>À la séance</td><td>Immédiat, personnalisé</td></tr>
-    <tr><td>Cours collectif / masterclass</td><td>15–50 $/heure (équivalent)</td><td>Par programme ou mensuel</td><td>Différé, attention partagée</td></tr>
-    <tr><td>Cours vidéo préenregistré</td><td>50–300 $ au total</td><td>Achat unique ou abonnement</td><td>Aucun (hors communauté)</td></tr>
-    <tr><td>Application interactive</td><td>0–30 $/mois</td><td>Mensuel ou annuel</td><td>Instantané (automatisé)</td></tr>
-    <tr><td>YouTube / blogs gratuits</td><td>0 $</td><td>Gratuit</td><td>Aucun</td></tr>
+    <tr><td>실시간 1:1 개인 레슨 (온라인)</td><td>시간당 $40–$120</td><td>회당 결제</td><td>즉각적, 맞춤형</td></tr>
+    <tr><td>그룹 클래스 / 마스터클래스</td><td>시간당 $15–$50 환산</td><td>프로그램별 또는 월정액</td><td>지연 피드백, 관심 분산</td></tr>
+    <tr><td>사전 녹화 동영상 강의</td><td>총 $50–$300</td><td>일시불 또는 구독</td><td>없음 (커뮤니티 제외)</td></tr>
+    <tr><td>인터랙티브 연습 앱</td><td>월 $0–$30</td><td>월간 또는 연간</td><td>실시간 (자동 판정)</td></tr>
+    <tr><td>무료 YouTube / 블로그</td><td>$0</td><td>무료</td><td>없음</td></tr>
   </tbody>
 </table>
 
-<p>La majorité des étudiants assidus consacrent 30 à 80 $ par mois à la combinaison de deux formats plutôt que de miser sur un seul.</p>
+<p>꾸준히 공부하는 학습자 대부분은 한 가지 방식에만 올인하기보다 두 가지 방식을 조합해 월 $30–$80 선에서 지출합니다.</p>
 
-<h2 id="live-private-online-lessons">Cours particuliers en ligne en direct</h2>
+<h2 id="live-private-online-lessons">실시간 1:1 온라인 개인 레슨</h2>
 
-<p>Un professeur individuel en ligne représente l’option horaire la plus coûteuse, mais aussi la plus précieuse lorsque vous avez besoin de corriger votre placement rythmique, vos choix de voicings et votre phrasé.</p>
+<p>온라인 1:1 개인 레슨은 시간당 비용은 가장 높지만, 리듬 타임감, 보이싱 선택, 프레이징을 직접 교정받아야 할 때 가장 큰 가치를 발휘합니다.</p>
 
-<h3>Ce qui fait varier le tarif</h3>
-
-<ul>
-  <li><strong>Expérience de l’enseignant :</strong> les musiciens actifs sur scène et les professeurs de conservatoire pratiquent des tarifs plus élevés que des étudiants enseignants.</li>
-  <li><strong>Spécialisation :</strong> les pédagogues reconnus en bebop, piano solo ou passerelle classique-jazz appliquent des honoraires supérieurs.</li>
-  <li><strong>Commissions de plateforme :</strong> des places de marché (TakeLessons, Lessonface) ajoutent 10 à 20 % au tarif du professeur.</li>
-  <li><strong>Durée du cours :</strong> 45 et 60 minutes sont la norme ; les séances de 30 minutes coûtent moins cher mais laissent moins de place au répertoire.</li>
-</ul>
-
-<h3>Coût mensuel habituel</h3>
-
-<p>Un cours de 45 minutes par semaine à 60 $/heure revient à environ 180 $/mois. Deux cours par semaine atteignent environ 360 $/mois. Beaucoup d’élèves passent à un rythme bimensuel (90 $/mois) dès qu’ils disposent d’une routine solide.</p>
-
-<h2 id="group-classes-and-cohort-programs">Cours collectifs et programmes en cohorte</h2>
-
-<p>Les programmes en cohorte — un groupe fixe étudiant le même programme pendant 4 à 12 semaines — coûtent généralement entre 150 et 600 $ par session. Cela équivaut à 15–50 $ par heure de cours selon la taille du groupe et l’implication du professeur.</p>
-
-<p>Avantages : coût horaire réduit, motivation collective, échéances structurées. Inconvénients : moins de suivi individuel, horaires imposés et contenu parfois décalé par rapport à votre niveau exact.</p>
-
-<h2 id="pre-recorded-video-courses">Cours vidéo préenregistrés</h2>
-
-<p>Les achats uniques s’échelonnent de 50 $ pour un module ciblé à 300 $ pour une bibliothèque complète sur plusieurs mois. Les abonnements (notamment certains pédagogues jazz sur Patreon) tournent autour de 15 à 40 $/mois pour des publications régulières.</p>
-
-<p>Évaluez la valeur en vous posant une question simple : combien d’heures d’exercices guidés sont réellement incluses ? Une vidéothèque de 40 heures sans aucun exercice vous aidera moins qu’une formation de 10 heures assortie de missions quotidiennes. Notre guide sur le <a href="https://ko.jazzify.jp/blog/best-online-jazz-piano-course/">meilleur cours de piano jazz en ligne</a> détaille ces critères d’évaluation.</p>
-
-<h2 id="interactive-practice-apps">Applications interactives d’entraînement</h2>
-
-<p>Les applications spécialisées jazz avec entrée MIDI proposent généralement :</p>
+<h3>레슨비를 좌우하는 요소</h3>
 
 <ul>
-  <li><strong>Une formule gratuite :</strong> exercices quotidiens limités, premiers chapitres du programme ou contenu financé par la publicité.</li>
-  <li><strong>Une formule payante :</strong> 10–30 $/mois ou 80–200 $/an pour le cursus complet, la pratique illimitée et la formation auditive.</li>
+  <li><strong>강사 경력:</strong> 활발히 공연하는 현역 연주자나 음대 교수는 학생 강사보다 수업료가 높습니다.</li>
+  <li><strong>전문 분야:</strong> 비밥, 솔로 피아노, 클래식에서 재즈로의 전환 등 특화 분야 전문가는 단가가 높은 편입니다.</li>
+  <li><strong>플랫폼 수수료:</strong> TakeLessons, Lessonface 같은 중개 플랫폼은 강사료에 10–20% 수수료가 더해집니다.</li>
+  <li><strong>수업 시간:</strong> 45분과 60분이 표준이며, 30분 수업은 저렴하지만 레퍼토리를 깊게 다루기엔 짧습니다.</li>
 </ul>
 
-<p>Jazzify suit ce modèle : des quêtes guidées dans le navigateur avec retour en temps réel sur votre clavier MIDI, une porte d’entrée gratuite et une offre payante donnant accès à l’intégralité du parcours (harmonie, improvisation et formation auditive).</p>
+<h3>월평균 지출</h3>
 
-<p>À 15–25 $/mois, une application coûte moins qu’un seul cours particulier tout en offrant un retour quotidien. Elle ne remplace pas le regard d’un professeur sur la musicalité, mais elle comble efficacement les six jours entre deux leçons hebdomadaires. Comparez les outils dans <a href="https://ko.jazzify.jp/blog/best-apps-for-jazz-practice/">les meilleures applications pour travailler le jazz</a>.</p>
+<p>시간당 $60 기준으로 주 1회 45분 수업을 받으면 월 약 $180, 주 2회면 월 약 $360 정도입니다. 탄탄한 연습 루틴이 잡힌 뒤에는 격주 레슨(월 약 $90)으로 전환하는 학습자도 많습니다.</p>
 
-<h2 id="free-content-youtube-and-blogs">Contenu gratuit : YouTube et blogs</h2>
+<h2 id="group-classes-and-cohort-programs">그룹 클래스 및 코호트 프로그램</h2>
 
-<p>Les ressources gratuites sont très utiles pour un point précis : une explication du ii–V–I, la démonstration d’un voicing ou l’analyse d’une transcription. Elles ne coûtent rien, mais n’offrent ni retour, ni progression ordonnée, ni suivi de régularité.</p>
+<p>4–12주 동안 고정 멤버가 같은 커리큘럼을 함께 밟는 코호트 프로그램은 보통 기수당 $150–$600입니다. 인원과 강사 참여도에 따라 시간당 $15–$50 수준으로 환산됩니다.</p>
 
-<p>Notre article sur les <a href="https://ko.jazzify.jp/blog/free-jazz-piano-lessons-online/">cours de piano jazz gratuits en ligne</a> explique ce qu’elles couvrent bien et là où elles montrent leurs limites.</p>
+<p>장점은 시간당 비용이 낮고 동료와 함께하는 동기부여 및 마감이 분명하다는 점입니다. 단점은 개인별 피드백이 적고, 정해진 시간표에 맞춰야 하며, 진도가 내 수준과 완전히 맞지 않을 수 있다는 점입니다.</p>
 
-<h2 id="budget-templates-by-goal">Exemples de budget selon vos objectifs</h2>
+<h2 id="pre-recorded-video-courses">사전 녹화 동영상 강의</h2>
 
-<h3>Budget serré (0–20 $/mois)</h3>
+<p>일시불 강의는 특정 주제 모듈 $50부터 수개월 분량의 종합 라이브러리 $300까지 다양합니다. Patreon 등에서 정기적으로 새 강의를 올리는 재즈 교육자 구독은 보통 월 $15–$40입니다.</p>
 
-<p>YouTube gratuit + version gratuite d’une application + grilles de bibliothèque. Ajoutez un métronome et iReal Pro (22 $ en achat unique) pour les pistes d’accompagnement. Idéal pour les débutants autonomes capables de structurer eux-mêmes leurs séances.</p>
+<p>가치를 판단하는 기준은 간단합니다. 실제로 따라 할 수 있는 실습 과제가 몇 시간이나 들어 있는지를 보세요. 연습 과제 없이 40시간짜리 영상만 있는 강의보다 매일 수행할 미션이 포함된 10시간 강의가 훨씬 도움이 됩니다. 자세한 선택 기준은 <a href="https://ko.jazzify.jp/blog/best-online-jazz-piano-course/">최고의 온라인 재즈 피아노 강좌 가이드</a>에서 확인할 수 있습니다.</p>
 
-<h3>Budget modéré (30–60 $/mois)</h3>
+<h2 id="interactive-practice-apps">인터랙티브 연습 앱</h2>
 
-<p>Application d’entraînement payante (15–25 $) + un cours particulier bimensuel (30–40 $ par séance lissé). Vous combinez retour quotidien et suivi humain régulier : le compromis le plus courant pour les amateurs motivés.</p>
-
-<h3>Étude intensive (100–250 $/mois)</h3>
-
-<p>Cours particuliers hebdomadaires (60–120 $ chacun) + application pour les exercices quotidiens. Ajoutez éventuellement un cours vidéo pour approfondir la théorie entre deux séances.</p>
-
-<h3>Parcours professionnel (300 $+/mois)</h3>
-
-<p>Plusieurs leçons hebdomadaires, programmes en cohorte, accompagnement sur les transcriptions et pratique en ensemble. À ce stade, il ne s’agit plus de chercher l’option la moins chère, mais de trouver les bons mentors.</p>
-
-<h2 id="hidden-costs-to-budget-for">Coûts annexes à prévoir</h2>
+<p>MIDI 입력을 지원하는 재즈 전용 연습 앱은 대개 다음 두 티어로 운영됩니다:</p>
 
 <ul>
-  <li><strong>Clavier MIDI :</strong> 100–500 $ selon le nombre de touches et le toucher (voir <a href="https://ko.jazzify.jp/blog/best-midi-keyboard-for-jazz-piano/">meilleur clavier MIDI pour le piano jazz</a>).</li>
-  <li><strong>Pédale de sustain :</strong> 15–30 $ si non fournie avec le clavier.</li>
-  <li><strong>Casque :</strong> 30–80 $ pour travailler en silence.</li>
-  <li><strong>Partoches et Real Books :</strong> 25–50 $ pour des éditions légales.</li>
-  <li><strong>Applications de pistes d’accompagnement :</strong> iReal Pro à 22 $ (achat unique) ; autres outils variables.</li>
-  <li><strong>Matériel d’enregistrement :</strong> le micro intégré du téléphone est gratuit ; un micro USB (50–100 $) facilite la réécoute des cours.</li>
+  <li><strong>무료 티어:</strong> 일일 연습 횟수 제한, 커리큘럼 초반 챕터 또는 광고 지원 콘텐츠.</li>
+  <li><strong>유료 티어:</strong> 월 $10–$30 또는 연 $80–$200로 전체 커리큘럼, 무제한 연습, 청음 훈련 제공.</li>
 </ul>
 
-<h2 id="teacher-vs-app-where-to-spend-first">Professeur ou application : où investir d’abord ?</h2>
+<p>Jazzify 역시 이 모델을 따릅니다. 브라우저에서 MIDI 키보드를 연결해 실시간 피드백을 받으며 가이드 퀘스트를 진행할 수 있고, 무료로 시작한 뒤 유료 플랜으로 화성·즉흥 연주·청음 훈련 전체 경로를 열 수 있습니다.</p>
 
-<p>Si votre budget ne permet qu’une seule ressource payante, choisissez selon votre point faible actuel :</p>
+<p>월 $15–$25 수준인 앱은 1:1 레슨 1회 비용보다 저렴하면서도 매일 피드백을 제공합니다. 음악성에 대한 선생님의 눈과 귀를 대신할 수는 없지만, 주간 레슨 사이의 나머지 6일을 효과적으로 채워줍니다. 도구 비교는 <a href="https://ko.jazzify.jp/blog/best-apps-for-jazz-practice/">재즈 연습에 좋은 앱 추천</a>을 참고하세요.</p>
+
+<h2 id="free-content-youtube-and-blogs">무료 콘텐츠: YouTube와 블로그</h2>
+
+<p>무료 자료는 ii–V–I 설명, 특정 보이싱 시연, 트랜스크립션 분석처럼 한 가지 포인트를 확인할 때 매우 유용합니다. 비용은 들지 않지만 피드백, 체계적인 순서, 꾸준함 관리가 빠져 있습니다.</p>
+
+<p>무료 자료로 어디까지 해결되고 어디서 한계가 오는지는 <a href="https://ko.jazzify.jp/blog/free-jazz-piano-lessons-online/">무료 온라인 재즈 피아노 레슨 가이드</a>에서 자세히 다루었습니다.</p>
+
+<h2 id="budget-templates-by-goal">목표별 추천 예산 템플릿</h2>
+
+<h3>최소 예산 (월 $0–$20)</h3>
+
+<p>무료 YouTube + 앱 무료 티어 + 도서관 리드 시트. 여기에 메트로놈과 백킹 트랙용 iReal Pro($22 일시불)를 더합니다. 스스로 연습 계획을 짤 수 있는 자기주도형 입문자에게 적합합니다.</p>
+
+<h3>중간 예산 (월 $30–$60)</h3>
+
+<p>유료 연습 앱($15–$25) + 격주 개인 레슨(월 환산 $30–$40). 매일의 자동 피드백과 정기적인 선생님 점검을 함께 챙길 수 있어 의욕 있는 취미 연주자에게 가장 인기 있는 조합입니다.</p>
+
+<h3>집중 학습 (월 $100–$250)</h3>
+
+<p>매주 1:1 개인 레슨(회당 $60–$120) + 매일 반복 훈련용 연습 앱. 필요에 따라 수업 사이에 이론을 보강할 동영상 강의를 추가합니다.</p>
+
+<h3>전공·프로 지향 (월 $300 이상)</h3>
+
+<p>주 수회 레슨, 코호트 프로그램, 트랜스크립션 코칭, 앙상블 합주까지 포함합니다. 이 단계에서는 저렴한 선택지를 찾기보다 나에게 맞는 멘토를 찾는 것이 핵심입니다.</p>
+
+<h2 id="hidden-costs-to-budget-for">함께 고려해야 할 부대 비용</h2>
 
 <ul>
-  <li><strong>Vous ne savez pas quoi travailler</strong> → commencez par une application structurée ou un cours vidéo.</li>
-  <li><strong>Vous travaillez chaque jour sans progresser</strong> → ajoutez un cours mensuel avec un professeur pour poser un diagnostic.</li>
-  <li><strong>Vous comprenez la théorie mais n’arrivez pas à la jouer</strong> → misez sur l’application pour la répétition quotidienne.</li>
-  <li><strong>Vous jouez juste mais de façon mécanique</strong> → consultez un professeur pour le phrasé et le placement rythmique.</li>
+  <li><strong>MIDI 키보드:</strong> 건반 수와 터치감에 따라 $100–$500 (자세한 내용은 <a href="https://ko.jazzify.jp/blog/best-midi-keyboard-for-jazz-piano/">재즈 피아노용 추천 MIDI 키보드</a> 참고).</li>
+  <li><strong>서스테인 페달:</strong> 키보드에 기본 포함되지 않은 경우 $15–$30.</li>
+  <li><strong>헤드폰:</strong> 조용한 연습 환경을 위한 $30–$80.</li>
+  <li><strong>악보 및 Real Book:</strong> 정식 출판본 $25–$50.</li>
+  <li><strong>백킹 트랙 앱:</strong> iReal Pro $22(일시불), 기타 도구별 상이.</li>
+  <li><strong>녹음 장비:</strong> 스마트폰 기본 마이크는 무료이며, USB 마이크($50–$100)가 있으면 레슨 복습이 편해집니다.</li>
 </ul>
 
-<p>Lisez le comparatif complet dans <a href="https://ko.jazzify.jp/blog/jazz-piano-teacher-vs-app/">professeur de piano jazz ou application</a>.</p>
+<h2 id="teacher-vs-app-where-to-spend-first">선생님 vs 앱: 어디에 먼저 투자할까?</h2>
 
-<h2 id="regional-price-differences">Écarts de prix selon les régions</h2>
+<p>유료 리소스를 딱 하나만 고를 수 있다면 현재 가장 막혀 있는 지점을 기준으로 선택하세요:</p>
 
-<p>Les tarifs varient selon le pays et la ville. Un enseignant basé à New York ou Londres peut facturer plus de 100 $/heure ; un professeur qualifié sur un marché plus modeste facturera 30 à 50 $. Les cours en ligne effacent la distance : vous pouvez étudier avec un enseignant d’un autre fuseau horaire à des tarifs locaux.</p>
+<ul>
+  <li><strong>무엇을 연습해야 할지 모르겠다</strong> → 체계적인 연습 앱이나 동영상 강의로 시작하세요.</li>
+  <li><strong>매일 연습하는데 실력이 늘지 않는다</strong> → 월 1회 선생님 레슨을 추가해 진단을 받으세요.</li>
+  <li><strong>이론은 아는데 손으로 나오지 않는다</strong> → 매일 반복 훈련할 수 있는 앱에 투자하세요.</li>
+  <li><strong>음은 맞는데 기계적으로 들린다</strong> → 프레이징과 타임감을 잡기 위해 선생님과 수업하세요.</li>
+</ul>
 
-<p>Les abonnements aux applications s’affichent souvent en USD, EUR ou JPY selon la région de votre boutique. Les formules annuelles permettent généralement d’économiser 20 à 40 % par rapport au paiement mensuel. Vérifiez la présence d’une période d’essai avant de vous engager sur un an.</p>
+<p>전체 비교는 <a href="https://ko.jazzify.jp/blog/jazz-piano-teacher-vs-app/">재즈 피아노 선생님 vs 앱 비교</a>에서 읽어보세요.</p>
 
-<h2 id="getting-the-most-value-from-any-price-tier">Tirer le meilleur parti de chaque budget</h2>
+<h2 id="regional-price-differences">지역별 가격 차이</h2>
+
+<p>레슨비는 국가와 도시에 따라 크게 다릅니다. 뉴욕이나 런던 기반 강사는 시간당 $100 이상을 받기도 하지만, 물가가 낮은 지역의 유능한 강사는 $30–$50 선입니다. 온라인 레슨은 거리 제약을 없애주므로 다른 시간대의 강사와 현지 요금으로 수업할 수도 있습니다.</p>
+
+<p>앱 구독료는 스토어 지역에 따라 USD, EUR, JPY, KRW 등으로 표시되며, 연간 플랜은 월간 결제 대비 보통 20–40% 저렴합니다. 연간 결제 전에는 무료 체험 기간이 있는지 꼭 확인하세요.</p>
+
+<h2 id="getting-the-most-value-from-any-price-tier">어떤 예산대에서도 최대 효율을 뽑는 법</h2>
 
 <ol>
-  <li><strong>Travaillez chaque jour :</strong> un cours à 60 $ sans pratique entre deux séances est un investissement perdu.</li>
-  <li><strong>Enregistrez-vous chaque semaine :</strong> gratuit et révélateur de défauts que des heures de visionnage passif ne corrigent jamais.</li>
-  <li><strong>Apprenez un standard par mois :</strong> c’est dans le répertoire que la théorie porte vraiment ses fruits.</li>
-  <li><strong>Combinez les formats :</strong> l’application en semaine, le professeur pour un point mensuel.</li>
-  <li><strong>Résiliez ce que vous n’utilisez pas :</strong> un abonnement oublié et un cours non préparé coûtent aussi cher l’un que l’autre.</li>
+  <li><strong>매일 연습하기:</strong> 수업 사이에 연습하지 않으면 $60짜리 레슨도 돈 낭비가 됩니다.</li>
+  <li><strong>매주 자기 연주 녹음하기:</strong> 비용은 무료지만, 수동적으로 영상을 몇 시간 보는 것보다 훨씬 확실하게 약점을 드러내 줍니다.</li>
+  <li><strong>한 달에 스탠다드 1곡 익히기:</strong> 이론은 실제 곡에 적용할 때 비로소 빛을 발합니다.</li>
+  <li><strong>방식 조합하기:</strong> 평일엔 앱, 한 달에 한 번은 선생님 점검으로 밸런스를 맞추세요.</li>
+  <li><strong>안 쓰는 구독 해지하기:</strong> 방치된 구독료나 준비 없이 들어가는 레슨이나 낭비이긴 마찬가지입니다.</li>
 </ol>
 
-<h2 id="when-to-invest-more-after-starting-cheap">Quand investir davantage après avoir commencé à petit prix</h2>
+<h2 id="when-to-invest-more-after-starting-cheap">저예산으로 시작한 뒤 투자를 늘릴 시점</h2>
 
-<p>Beaucoup d’étudiants débutent avec du contenu gratuit et une application à 15 $/mois. Réévaluez vos dépenses après trois mois :</p>
+<p>많은 학습자가 무료 자료와 월 $15 수준의 앱으로 시작합니다. 3개월 뒤에 지출을 다시 점검해 보세요:</p>
 
 <ul>
-  <li>Si vous jouez tous les jours et validez régulièrement vos quêtes, une séance bimensuelle avec un professeur (120 $/mois lissé) accélérera votre musicalité.</li>
-  <li>Si vous ouvrez rarement l’application, consolidez d’abord votre habitude de travail avant d’ajouter une dépense.</li>
-  <li>Si vous jouez en concert ou en jam, investissez dans un Real Book, un meilleur casque et éventuellement des cours hebdomadaires.</li>
+  <li>매일 연주하고 퀘스트를 꾸준히 클리어하고 있다면, 격주 개인 레슨(월 환산 약 $120)을 추가하면 음악성이 빠르게 도약합니다.</li>
+  <li>앱을 거의 열지 않는 상태라면 지출을 늘리기 전에 연습 습관부터 먼저 다지세요.</li>
+  <li>공연이나 잼 세션에 참여하기 시작했다면 Real Book, 더 좋은 헤드폰, 필요시 주간 레슨에 투자할 타이밍입니다.</li>
 </ul>
 
-<p>Dépenser plus ne remplace jamais la pratique quotidienne — cela amplifie simplement la régularité que vous avez déjà bâtie.</p>
+<p>돈을 더 쓴다고 매일 연습하는 습관을 대신할 수는 없습니다. 투자는 이미 만들어 둔 꾸준함을 증폭시켜 줄 뿐입니다.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="summary">요약</h2>
 
 <ul>
-  <li>Les cours de piano jazz en ligne vont du gratuit (YouTube) à 120 $/heure (professeurs particuliers confirmés).</li>
-  <li>La plupart des amateurs profitent d’une combinaison de 30–60 $/mois associant application interactive et cours ponctuels en direct.</li>
-  <li>Les cours vidéo offrent de la profondeur en achat unique ; les applications offrent un retour quotidien par abonnement.</li>
-  <li>Prévoyez dans votre budget un clavier MIDI, un casque et des pistes d’accompagnement en plus des cours.</li>
-  <li>Investissez dans le format qui lève votre blocage actuel : structure, retour immédiat ou coaching musical.</li>
+  <li>온라인 재즈 피아노 레슨은 무료(YouTube)부터 시간당 $120(베테랑 개인 강사)까지 다양합니다.</li>
+  <li>대부분의 취미 연주자는 인터랙티브 앱과 간헐적 실시간 레슨을 결합한 월 $30–$60 구간에서 가장 좋은 효율을 얻습니다.</li>
+  <li>동영상 강의는 일시불로 깊은 이론을 다루기 좋고, 앱은 구독으로 매일 피드백을 받기에 적합합니다.</li>
+  <li>레슨비 외에 MIDI 키보드, 헤드폰, 백킹 트랙 앱 비용도 예산에 함께 넣으세요.</li>
+  <li>현재의 병목(체계, 즉각 피드백, 음악성 코칭)을 풀어주는 방식에 우선 투자하세요.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=online-jazz-piano-lessons-cost_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="online-jazz-piano-lessons-cost" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

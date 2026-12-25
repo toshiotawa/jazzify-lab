@@ -1,179 +1,179 @@
 ---
-title: "All the Things You Are au piano jazz : harmonie et conduite des voix"
+title: "All the Things You Are en piano jazz: armonía y conducción de voces"
 slug: "jazz-piano-all-the-things-you-are"
 translationKey: "jazz-piano-all-the-things-you-are"
-description: "Harmonie de All the Things You Are au piano jazz : tonalité de Ab majeur, chaînes de ii-V-I, voicings rootless et conduite des voix à travers les modulations."
-primaryKeyword: "accords all the things you are piano jazz"
-secondaryKeywords: ["harmonie All the Things You Are","standard jazz Ab majeur","conduite des voix piano jazz"]
+description: "Armonía de All the Things You Are en piano jazz: centros tonales en Ab mayor, cadenas ii-V-I, rootless voicings y conducción de voces a través de sus modulaciones."
+primaryKeyword: "acordes de piano jazz All the Things You Are"
+secondaryKeywords: ["armonía de All the Things You Are", "standard de jazz en Ab mayor", "conducción de voces piano jazz"]
 originalUrl: "https://es.jazzify.jp/blog/jazz-piano-all-the-things-you-are/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "practice-guides"
-categoryLabel: "Guides de pratique"
-tags: ["accords all the things you are piano jazz","harmonie All the Things You Are","standard jazz Ab majeur","conduite des voix piano jazz"]
-relatedSlugs: ["jazz-piano-take-the-a-train","jazz-piano-so-what-modal","best-apps-for-jazz-practice"]
+categoryLabel: "Guías de práctica"
+tags: ["acordes de piano jazz All the Things You Are", "armonía de All the Things You Are", "standard de jazz en Ab mayor", "conducción de voces piano jazz"]
+relatedSlugs: ["jazz-piano-take-the-a-train", "jazz-piano-so-what-modal", "best-apps-for-jazz-practice"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p><strong>All the Things You Are</strong> est une véritable leçon de modulation au piano jazz. L’harmonie de Jerome Kern traverse plusieurs centres tonaux — Ab majeur, C majeur, Eb majeur et d’autres encore — reliés par d’élégantes progressions d’accords ii–V–I. Les pianistes l’étudient pour maîtriser la conduite des voix sur la durée, et non de simples positions d’accords isolées.</p>
+<p><strong>All the Things You Are</strong> es una clase magistral de modulación para el piano jazz. La armonía de Jerome Kern recorre varios centros tonales —Ab mayor, C mayor, Eb mayor y más— enlazados por elegantes progresiones ii–V–I. Los pianistas lo estudian para dominar la conducción de voces a largo plazo, no solo posiciones locales de acordes.</p>
 
-<p>Ce guide cartographie le parcours harmonique, propose des exemples de voicings en Ab et explique comment relier les accords grâce aux notes guides. Aucune partition de mélodie n’est reproduite ici : accompagnez votre travail d’une lead sheet du morceau.</p>
+<p>Esta guía traza el recorrido armónico, muestra ejemplos de voicings en Ab y explica cómo conectar acordes mediante notas guía. No incluye la partitura de la melodía; combínala con un lead sheet del tema.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-all-the-things-you-are_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-piano-all-the-things-you-are" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#why-this-tune-matters-for-pianists">Pourquoi ce morceau est essentiel pour les pianistes</a></li><li><a href="#opening-section-f-minor-to-ab-major">Première section : de F mineur à Ab majeur</a></li><li><a href="#second-section-c-major-center">Deuxième section : le centre de C majeur</a></li><li><a href="#bridge-eb-major-and-return">Le pont : Eb majeur et retour</a></li><li><a href="#final-section-and-cadence">Section finale et cadence</a></li><li><a href="#guide-tone-voice-leading">Conduite des voix par les notes guides</a></li><li><a href="#rootless-voicings-in-ab">Voicings rootless en Ab</a></li><li><a href="#modulation-map-for-study">Carte des modulations pour l’étude</a></li><li><a href="#comping-considerations">Conseils de comping</a></li><li><a href="#practice-sequence">Progression de travail</a></li><li><a href="#common-form-pitfalls-in-jam-sessions">Pièges de forme courants en jam session</a></li><li><a href="#reading-lead-sheet-annotations">Lire les annotations d’une lead sheet</a></li><li><a href="#long-term-memorization-strategy">Stratégie de mémorisation durable</a></li><li><a href="#summary">Résumé</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-all-the-things-you-are_top" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="top" data-article-slug="jazz-piano-all-the-things-you-are" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Plan Coaching: prueba gratuita de 7 días, luego 13 $/mes durante 2 meses" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#why-this-tune-matters-for-pianists">Por qué este tema es clave para los pianistas</a></li><li><a href="#opening-section-f-minor-to-ab-major">Sección inicial: de F menor a Ab mayor</a></li><li><a href="#second-section-c-major-center">Segunda sección: centro tonal en C mayor</a></li><li><a href="#bridge-eb-major-and-return">Puente: Eb mayor y regreso</a></li><li><a href="#final-section-and-cadence">Sección final y cadencia</a></li><li><a href="#guide-tone-voice-leading">Conducción de voces con notas guía</a></li><li><a href="#rootless-voicings-in-ab">Rootless voicings en Ab</a></li><li><a href="#modulation-map-for-study">Mapa de modulaciones para estudiar</a></li><li><a href="#comping-considerations">Consideraciones para el comping</a></li><li><a href="#practice-sequence">Secuencia de práctica</a></li><li><a href="#common-form-pitfalls-in-jam-sessions">Errores habituales de forma en jam sessions</a></li><li><a href="#reading-lead-sheet-annotations">Cómo leer las indicaciones del lead sheet</a></li><li><a href="#long-term-memorization-strategy">Estrategia de memorización a largo plazo</a></li><li><a href="#summary">Resumen</a></li></ol></nav>
 
-<h2 id="why-this-tune-matters-for-pianists">Pourquoi ce morceau est essentiel pour les pianistes</h2>
+<h2 id="why-this-tune-matters-for-pianists">Por qué este tema es clave para los pianistas</h2>
 
-<p>Contrairement aux standards fondés sur le blues, All the Things You Are procède par tonicisations successives. Chaque section de huit mesures installe une tonique temporaire avant de pivoter. Si vous savez y faire du comping avec fluidité, vous pourrez aborder la grande majorité du répertoire jazz issu de Broadway.</p>
+<p>A diferencia de los standards basados en el blues, All the Things You Are atraviesa tonicizaciones prolongadas. Cada sección de ocho compases establece una tónica temporal antes de pivotar. Si logras hacer comping con fluidez aquí, podrás abordar la mayor parte del repertorio jazzístico procedente de Broadway.</p>
 
-<p>La plupart des éditions du Real Book placent le thème en <strong>Ab majeur</strong>. La toute première phrase sous-entend déjà F mineur avant de confirmer Ab majeur — une ambiguïté typique de Jerome Kern.</p>
+<p>La mayoría de las ediciones del Real Book sitúan el tema en <strong>Ab mayor</strong>. La frase inicial ya sugiere F menor antes de confirmar Ab mayor, una ambigüedad muy propia de Kern.</p>
 
-<h2 id="opening-section-f-minor-to-ab-major">Première section : de F mineur à Ab majeur</h2>
+<h2 id="opening-section-f-minor-to-ab-major">Sección inicial: de F menor a Ab mayor</h2>
 
-<p>Voici les huit premières mesures (grille courante du Real Book) :</p>
-
-<ul>
-  <li>Mesure 1 : <strong>Fm7</strong> (F–Ab–C–Eb)</li>
-  <li>Mesure 2 : <strong>Bbm7</strong> (Bb–Db–F–Ab)</li>
-  <li>Mesure 3 : <strong>Eb7</strong> (Eb–G–Bb–Db)</li>
-  <li>Mesure 4 : <strong>Abmaj7</strong> (Ab–C–Eb–G)</li>
-  <li>Mesure 5 : <strong>Dbmaj7</strong> (Db–F–Ab–C)</li>
-  <li>Mesure 6 : <strong>Gbmaj7</strong> (Gb–Bb–Db–F) ou <strong>Db6</strong> — selon l’édition</li>
-  <li>Mesure 7 : <strong>Dbmaj7</strong></li>
-  <li>Mesure 8 : <strong>Dm7</strong> (D–F–A–C) — pivot vers C majeur</li>
-</ul>
-
-<p>Les mesures 1 à 4 dessinent un vi–ii–V–I en Ab : Fm7–Bbm7–Eb7–Abmaj7. Annotez explicitement cette fonction pendant votre étude. Les mesures 5 à 7 restent en territoire de Db majeur avant que le pivot Dm7 ne surprenne l’oreille en ouvrant vers C.</p>
-
-<h2 id="second-section-c-major-center">Deuxième section : le centre de C majeur</h2>
-
-<p>Les mesures 9 à 16 suivent souvent ce cheminement :</p>
+<p>Primeros ocho compases (esquema habitual del Real Book):</p>
 
 <ul>
-  <li>Mesure 9 : <strong>G7</strong> (G–B–D–F) — V de C</li>
-  <li>Mesure 10 : <strong>Cmaj7</strong> (C–E–G–B)</li>
-  <li>Mesure 11 : <strong>Am7</strong> (A–C–E–G)</li>
-  <li>Mesure 12 : <strong>D7</strong> (D–F#–A–C)</li>
-  <li>Mesure 13 : <strong>Gmaj7</strong> (G–B–D–F#)</li>
-  <li>Mesure 14 : <strong>E7</strong> (E–G#–B–D)</li>
-  <li>Mesure 15 : <strong>Am7</strong></li>
-  <li>Mesure 16 : <strong>Abm7</strong> (Ab–Cb–Eb–Gb) ou <strong>Fm7</strong> — préparation du pont</li>
+  <li>Compás 1: <strong>Fm7</strong> (F–Ab–C–Eb)</li>
+  <li>Compás 2: <strong>Bbm7</strong> (Bb–Db–F–Ab)</li>
+  <li>Compás 3: <strong>Eb7</strong> (Eb–G–Bb–Db)</li>
+  <li>Compás 4: <strong>Abmaj7</strong> (Ab–C–Eb–G)</li>
+  <li>Compás 5: <strong>Dbmaj7</strong> (Db–F–Ab–C)</li>
+  <li>Compás 6: <strong>Gbmaj7</strong> (Gb–Bb–Db–F) o <strong>Db6</strong> — varía según la edición</li>
+  <li>Compás 7: <strong>Dbmaj7</strong></li>
+  <li>Compás 8: <strong>Dm7</strong> (D–F–A–C) — pivote hacia C mayor</li>
 </ul>
 
-<p>Les mesures 11 à 13 forment un ii–V–I en G majeur. Le E7 de la mesure 14 agit comme un V7/vi en G, ou dominante secondaire vers Am. Suivez attentivement les notes guides : le C de D7 se résout sur le B de Gmaj7 (et le F# monte vers G ou reste commun), tandis que le G# de E7 se résout sur le A de Am7.</p>
+<p>Los compases 1–4 son una ii–V–I en Ab: Fm7–Bbm7–Eb7–Abmaj7. Etiquétalo explícitamente al estudiar. Los compases 5–7 se mantienen en terreno de Db mayor antes de que el pivote Dm7 sorprenda al oído dirigiéndolo hacia C.</p>
 
-<h2 id="bridge-eb-major-and-return">Le pont : Eb majeur et retour</h2>
+<h2 id="second-section-c-major-center">Segunda sección: centro tonal en C mayor</h2>
 
-<p>Les mesures 17 à 24 font généralement entendre :</p>
+<p>Los compases 9–16 suelen avanzar así:</p>
 
 <ul>
-  <li><strong>Cm7 – Fm7 – Bb7 – Ebmaj7</strong> (ii–V–I en Eb précédé du vi)</li>
-  <li>Puis <strong>Abmaj7</strong> ou des accords d’approche chromatique revenant vers Ab</li>
-  <li>Fin du pont : <strong>Db7</strong> → <strong>Gbmaj7</strong> ou un mouvement équivalent en cycle de dominantes</li>
+  <li>Compás 9: <strong>G7</strong> (G–B–D–F) — V de C</li>
+  <li>Compás 10: <strong>Cmaj7</strong> (C–E–G–B)</li>
+  <li>Compás 11: <strong>Am7</strong> (A–C–E–G)</li>
+  <li>Compás 12: <strong>D7</strong> (D–F#–A–C)</li>
+  <li>Compás 13: <strong>Gmaj7</strong> (G–B–D–F#)</li>
+  <li>Compás 14: <strong>E7</strong> (E–G#–B–D)</li>
+  <li>Compás 15: <strong>Am7</strong></li>
+  <li>Compás 16: <strong>Abm7</strong> (Ab–Cb–Eb–Gb) o <strong>Fm7</strong> — preparación del puente</li>
 </ul>
 
-<p>La cadence ii–V–I en Eb du pont (Fm7–Bb7–Ebmaj7 précédé de Cm7) constitue un exercice autonome à transposer dans toutes les tonalités. Consultez notre guide sur le <a href="https://es.jazzify.jp/blog/jazz-ii-v-i-progression/">travail de la progression ii–V–I</a>.</p>
+<p>Los compases 11–13 forman una ii–V–I en G mayor. El E7 del compás 14 es un V7/vi en G o dominante secundario hacia Am. Sigue las notas guía: C# en D7 resuelve en B sobre Gmaj7; G# en E7 resuelve en A sobre Am7.</p>
 
-<h2 id="final-section-and-cadence">Section finale et cadence</h2>
+<h2 id="bridge-eb-major-and-return">Puente: Eb mayor y regreso</h2>
 
-<p>Les mesures 25 à 32 reviennent vers Ab grâce à un langage ii–V–I familier :</p>
+<p>Los compases 17–24 presentan habitualmente:</p>
 
 <ul>
-  <li><strong>Fm7 – Bbm7 – Eb7 – Abmaj7</strong> reprend la cadence d’ouverture</li>
-  <li>Certaines grilles ajoutent une coda avec <strong>Dbmaj7 – Eb7 – Abmaj7</strong></li>
+  <li><strong>Cm7 – Fm7 – Bb7 – Ebmaj7</strong> (ii–V–I en Eb)</li>
+  <li>Después <strong>Abmaj7</strong> o acordes de aproximación cromática de regreso a Ab</li>
+  <li>Final del puente: <strong>Db7</strong> → <strong>Gbmaj7</strong> o un movimiento similar de ciclo de dominantes</li>
 </ul>
 
-<p>Terminez vos voicings sur Abmaj7 en plaçant la neuvième (Bb) pour obtenir une couleur ouverte et résolue : Eb3, Ab3, C4, Bb4.</p>
+<p>La ii–V–I en Eb del puente (Cm7–Fm7–Bb7–Ebmaj7) es un ejercicio independiente que vale la pena transportar a todas las tonalidades. Consulta la guía de <a href="https://es.jazzify.jp/blog/jazz-ii-v-i-progression/">práctica de la progresión ii–V–I</a>.</p>
 
-<h2 id="guide-tone-voice-leading">Conduite des voix par les notes guides</h2>
+<h2 id="final-section-and-cadence">Sección final y cadencia</h2>
 
-<p>Reliez les tierces et les septièmes d’un accord à l’autre. Voici l’exemple de Fm7 vers Bbm7 puis Eb7 :</p>
+<p>Los compases 25–32 regresan hacia Ab con un lenguaje ii–V–I ya familiar:</p>
 
 <ul>
-  <li>Fm7 : Eb (7e) et Ab (3e) à la main gauche</li>
-  <li>Bbm7 : Ab (7e) et Db (3e) — Ab reste note commune</li>
-  <li>Eb7 : Db (7e) et G (3e) — Db reste note commune</li>
-  <li>Abmaj7 : G (7e) et C (3e) — G reste note commune</li>
+  <li><strong>Fm7 – Bbm7 – Eb7 – Abmaj7</strong> retoma la cadencia inicial</li>
+  <li>Algunos cifrados añaden una coda con <strong>Dbmaj7 – Eb7 – Abmaj7</strong></li>
 </ul>
 
-<p>Travaillez d’abord cette ligne lentement sans les fondamentales. Réintégrez-les une fois que le mouvement des voix supérieures est automatique. Pour approfondir, lisez notre article sur les <a href="https://es.jazzify.jp/blog/jazz-piano-guide-tones/">notes guides au piano jazz</a>.</p>
+<p>Termina los voicings sobre Abmaj7 con la novena (Bb) para un color abierto y resuelto: Eb3, Ab3, C4, Bb4.</p>
 
-<h2 id="rootless-voicings-in-ab">Voicings rootless en Ab</h2>
+<h2 id="guide-tone-voice-leading">Conducción de voces con notas guía</h2>
+
+<p>Conecta terceras y séptimas a través de los cambios. Ejemplo de Fm7 a Bbm7 y Eb7:</p>
 
 <ul>
-  <li><strong>Fm7 Type B :</strong> Eb3, Ab3, C4, F4</li>
-  <li><strong>Bbm7 Type A :</strong> Db3, F3, Ab3, C4</li>
-  <li><strong>Eb7 Type B :</strong> Db3, G3, Bb3, F4</li>
-  <li><strong>Abmaj7 Type A :</strong> C3, G3, Bb3, Eb4</li>
-  <li><strong>Cmaj7 Type A :</strong> E3, B3, D4, G4</li>
-  <li><strong>D7 Type A :</strong> F#3, C4, Eb4, A4</li>
+  <li>Fm7: Eb (7.ª) y Ab (3.ª) en la mano izquierda</li>
+  <li>Bbm7: Ab (7.ª) y Db (3.ª) — Ab como nota común</li>
+  <li>Eb7: Db (7.ª) y G (3.ª) — Db como nota común</li>
+  <li>Abmaj7: G (7.ª) y C (3.ª) — G como nota común</li>
 </ul>
 
-<p>Alternez les formes de Type A et de Type B à mesure que les fondamentales progressent par quartes ou par quintes, afin de réduire au minimum les déplacements de la main.</p>
+<p>Practica esta línea despacio sin fundamentales. Vuelve a añadirlas cuando el movimiento de las voces superiores sea automático. Más sobre notas guía: <a href="https://es.jazzify.jp/blog/jazz-piano-guide-tones/">notas guía en piano jazz</a>.</p>
 
-<h2 id="modulation-map-for-study">Carte des modulations pour l’étude</h2>
+<h2 id="rootless-voicings-in-ab">Rootless voicings en Ab</h2>
 
-<p>Tracez une feuille de route avant de faire du comping sur la forme complète :</p>
+<ul>
+  <li><strong>Fm7 tipo B:</strong> Eb3, Ab3, C4, F4</li>
+  <li><strong>Bbm7 tipo A:</strong> Db3, F3, Ab3, C4</li>
+  <li><strong>Eb7 tipo B:</strong> Db3, G3, Bb3, F4</li>
+  <li><strong>Abmaj7 tipo A:</strong> C3, G3, Bb3, Eb4</li>
+  <li><strong>Cmaj7 tipo A:</strong> E3, B3, D4, G4</li>
+  <li><strong>D7 tipo A:</strong> F#3, C4, Eb4, A4</li>
+</ul>
+
+<p>Alterna los tipos A y B a medida que las fundamentales avanzan por cuartas o quintas para minimizar los saltos de la mano.</p>
+
+<h2 id="modulation-map-for-study">Mapa de modulaciones para estudiar</h2>
+
+<p>Traza una hoja de ruta antes de hacer comping sobre la forma completa:</p>
 
 <ol>
-  <li>Ab majeur (mesures 1–4, puis retour en fin de grille)</li>
-  <li>Db majeur (mesures 5–7)</li>
-  <li>C majeur (mesures 9–10, 11–12)</li>
-  <li>G majeur (mesures 11–13)</li>
-  <li>Eb majeur (pont)</li>
+  <li>Ab mayor (compases 1–4 y regreso final)</li>
+  <li>Db mayor (compases 5–7)</li>
+  <li>C mayor (compases 9–10, 11–12)</li>
+  <li>G mayor (compases 11–13)</li>
+  <li>Eb mayor (puente)</li>
 </ol>
 
-<p>Si vous perdez le fil pendant un chorus, repérez dans quel ii–V–I vous vous trouvez : vous retrouverez votre place bien plus vite qu’en comptant les mesures à l’aveugle.</p>
+<p>Cuando te pierdas en un chorus, identifica dentro de qué ii–V–I estás: recuperarte así es más rápido que contar compases a ciegas.</p>
 
-<h2 id="comping-considerations">Conseils de comping</h2>
+<h2 id="comping-considerations">Consideraciones para el comping</h2>
 
-<p>Le tempo va généralement de la ballade au médium (noire = 72–120). Privilégiez :</p>
+<p>Tempo de balada a medio (negra = 72–120). Utiliza:</p>
 
 <ul>
-  <li>Un comping en blanches et en rondes dans les passages ballade ;</li>
-  <li>Un Charleston léger dans les sections en swing médium ;</li>
-  <li>Une tenue longue sur les notes communes au moment des modulations.</li>
+  <li>Comping con blancas y redondas en pasajes de balada</li>
+  <li>Charleston ligero en secciones de swing medio</li>
+  <li>Notas pedal largas sobre notas comunes durante las modulaciones</li>
 </ul>
 
-<p>Évitez de concurrencer une chanteuse ou un chanteur par des réharmonisations trop denses tant que la structure de base n’est pas parfaitement assurée.</p>
+<p>Evita competir con un vocalista mediante rearmonizaciones densas hasta dominar con solidez la forma básica.</p>
 
-<h2 id="practice-sequence">Progression de travail</h2>
+<h2 id="practice-sequence">Secuencia de práctica</h2>
 
 <ol>
-  <li>Jouez uniquement les fondamentales sur les 32 mesures en annonçant les centres tonaux à voix haute.</li>
-  <li>Ajoutez les shell voicings ; isolez Fm7–Bbm7–Eb7–Abmaj7 dans toutes les tonalités.</li>
-  <li>Enchaînez les lignes de notes guides aux transitions entre sections.</li>
-  <li>Faites un comping complet en voicings rootless à 80 BPM avec le métronome sur les temps 2 et 4.</li>
-  <li>Transposez la grille en C et en G, tonalités très courantes pour le chant.</li>
+  <li>Toca solo fundamentales durante los 32 compases diciendo los centros tonales en voz alta.</li>
+  <li>Añade shell voicings y aísla Fm7–Bbm7–Eb7–Abmaj7 en todas las tonalidades.</li>
+  <li>Recorre líneas de notas guía a través de las transiciones entre secciones.</li>
+  <li>Comping completo con rootless voicings a 80 BPM con el metrónomo en 2 y 4.</li>
+  <li>Transporta el cifrado a C y G para tonalidades cómodas para cantantes.</li>
 </ol>
 
-<h2 id="common-form-pitfalls-in-jam-sessions">Pièges de forme courants en jam session</h2>
+<h2 id="common-form-pitfalls-in-jam-sessions">Errores habituales de forma en jam sessions</h2>
 
-<p>En jam session, il arrive souvent de perdre la forme sur le pivot Dm7 de la mesure 8 vers C majeur ou à l’entrée du pont en Eb. Comptez à voix haute pendant le premier chorus sans jouer, en énonçant les centres tonaux (« Ab », « Db », « C », « Eb ») à chaque modulation. Les pianistes à l’aise dans la section A trébuchent malgré tout au pont lorsqu’ils ont mémorisé les noms d’accords sans leur fonction tonale.</p>
+<p>En las jam sessions es muy frecuente perder la forma en el pivote Dm7 del compás 8 hacia C mayor o al entrar al puente en Eb. Cuenta en voz alta durante el primer chorus sin tocar y di los centros tonales («Ab», «Db», «C», «Eb») en cada modulación. Los pianistas que hacen comping con seguridad en la sección A suelen tropezar al llegar al puente porque memorizaron nombres de acordes sin función tonal.</p>
 
-<p>Lorsque vous proposez ce morceau, annoncez clairement la tonalité et la durée de la forme (32 mesures AABA). Vérifiez si le groupe joue la fin classique du Real Book ou un tag sur les deux dernières mesures. Un turnaround convenu à l’avance évite que quatre musiciens ne se résolvent chacun différemment.</p>
+<p>Al pedir el tema, anuncia la tonalidad y la duración de la forma (32 compases AABA). Confirma si el grupo usa el final habitual del Real Book o un tag en los dos últimos compases. Un turnaround acordado evita que cuatro músicos resuelvan de formas distintas.</p>
 
-<h2 id="reading-lead-sheet-annotations">Lire les annotations d’une lead sheet</h2>
+<h2 id="reading-lead-sheet-annotations">Cómo leer las indicaciones del lead sheet</h2>
 
-<p>Les partitions du Real Book abrègent parfois les sections répétées à l’aide de mentions « DS » ou de signes de reprise qui diffèrent des enregistrements. Avant d’accompagner une piste d’accompagnement, comparez votre grille écrite à la longueur de l’intro et au tag final de la piste. All the Things You Are réclame rarement une intro compliquée : un vamp de quatre mesures sur Ebmaj7 ou Abmaj7 suffit à installer le tempo pour les chanteurs.</p>
+<p>Los cifrados del Real Book a veces abrevian secciones repetidas con «DS» o signos de repetición distintos a los de las grabaciones. Antes de practicar comping con una pista de acompañamiento, compara tu forma escrita con la intro y el tag final de la grabación. All the Things You Are rara vez necesita una intro elaborada: cuatro compases de vamp en Ebmaj7 o Abmaj7 fijan bien el tempo para cantantes.</p>
 
-<p>Indiquez chaque dominante secondaire par une petite flèche pointant vers sa tonique cible : A7 pointe vers Dm, E7 pointe vers Am. Des repères visuels accélèrent nettement la lecture sur scène par rapport à la réécriture complète des symboles d’accords.</p>
+<p>Marca cada dominante secundario con una flecha pequeña que apunte a su tónica objetivo. A7 apunta a Dm; E7 apunta a Am. Las flechas visuales agilizan la lectura al tocar mucho más que reescribir símbolos de acorde.</p>
 
-<h2 id="long-term-memorization-strategy">Stratégie de mémorisation durable</h2>
+<h2 id="long-term-memorization-strategy">Estrategia de memorización a largo plazo</h2>
 
-<p>Mémorisez par phrases de quatre mesures, jamais 32 mesures d’un bloc. Semaine 1 : mesures 1 à 8 uniquement, fondamentales et shell voicings chaque jour. Semaine 2 : mesures 9 à 16. Semaine 3 : le pont. Semaine 4 : reliez le tout au métronome. Tenter de tout retenir en un week-end repose sur une mémoire digitale qui s’effondre sous l’adrénaline de la scène.</p>
+<p>Memoriza en frases de cuatro compases, no los 32 de golpe. Semana uno: solo compases 1–8, fundamentales y shells cada día. Semana dos: compases 9–16. Semana tres: puente. Semana cuatro: enlázalo todo con metrónomo. Los pianistas que intentan memorizar la forma completa en un fin de semana dependen de una memoria de dedos que se derrumba con la adrenalina del escenario.</p>
 
-<p>Revenez à cette feuille de route chaque fois qu’une jam session appelle le morceau dans une tonalité inhabituelle.</p>
+<p>Vuelve a esta hoja de ruta cada vez que en una jam session pidan el tema en una tonalidad poco habitual.</p>
 
-<h2 id="summary">Résumé</h2>
+<h2 id="summary">Resumen</h2>
 
 <ul>
-  <li>All the Things You Are module entre les centres de Ab, Db, C, G et Eb.</li>
-  <li>Chaque section s’articule autour de progressions d’accords ii–V–I à isoler.</li>
-  <li>La conduite des voix par les notes guides assure des enchaînements fluides.</li>
-  <li>Les voicings rootless de Type A et B conviennent idéalement au comping en groupe en Ab.</li>
-  <li>Cartographiez les centres tonaux avant de viser le tempo de concert.</li>
+  <li>All the Things You Are modula por los centros tonales de Ab, Db, C, G y Eb.</li>
+  <li>Cada sección se enlaza mediante progresiones ii–V–I que conviene aislar.</li>
+  <li>La conducción de voces con notas guía une los cambios con suavidad.</li>
+  <li>Los rootless voicings tipo A/B sostienen el comping en combo en Ab.</li>
+  <li>Traza el mapa de centros tonales antes de intentar tocarlo a tempo completo.</li>
 </ul>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-all-the-things-you-are_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-all-the-things-you-are" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre Formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-all-the-things-you-are_bottom" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="bottom" data-article-slug="jazz-piano-all-the-things-you-are" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Campaña del plan Coaching: prueba gratuita + primeros 2 meses por 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

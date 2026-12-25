@@ -1,146 +1,146 @@
 ---
-title: "Comment connecter un clavier MIDI à Windows pour le piano jazz"
+title: "Cómo conectar un teclado MIDI a Windows para tocar piano jazz"
 slug: "connect-midi-keyboard-windows"
 translationKey: "connect-midi-keyboard-windows"
-description: "Connectez un clavier MIDI à Windows pour travailler le piano jazz : pilotes, branchement USB, Web MIDI sur Chrome et Edge, réglages de latence et dépannage."
-primaryKeyword: "connecter clavier MIDI Windows"
-secondaryKeywords: ["configuration clavier MIDI Windows", "USB MIDI Windows 11", "Web MIDI Chrome Windows", "piano jazz MIDI Windows"]
+description: "Conecta un teclado MIDI a Windows para practicar piano jazz: controladores, conexión USB, Web MIDI en Chrome y Edge, ajustes de latencia y solución de problemas."
+primaryKeyword: "conectar teclado MIDI Windows"
+secondaryKeywords: ["configuración teclado MIDI Windows", "USB MIDI Windows 11", "Web MIDI Chrome Windows", "piano jazz MIDI Windows"]
 originalUrl: "https://es.jazzify.jp/blog/connect-midi-keyboard-windows/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "gear-setup"
-categoryLabel: "Matériel & config"
-tags: ["connecter clavier MIDI Windows", "configuration clavier MIDI Windows", "USB MIDI Windows 11", "Web MIDI Chrome Windows", "piano jazz MIDI Windows"]
+categoryLabel: "Equipo y configuración"
+tags: ["conectar teclado MIDI Windows", "configuración teclado MIDI Windows", "USB MIDI Windows 11", "Web MIDI Chrome Windows", "piano jazz MIDI Windows"]
 relatedSlugs: ["connect-midi-keyboard-chromebook","midi-keyboard-not-detected-browser","49-vs-61-key-midi-keyboard-jazz"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Savoir <strong>connecter un clavier MIDI à Windows</strong> est le moyen le plus rapide de transformer un ordinateur portable en véritable poste de travail pour le piano jazz. Contrairement au piano acoustique, vous n’avez pas besoin d’interface audio séparée pour une simple saisie de notes. Un contrôleur USB MIDI class-compliant envoie directement les données de note-on, de note-off, de vélocité et de pédale à votre navigateur ou votre DAW.</p>
+<p>Saber cómo <strong>conectar un teclado MIDI a Windows</strong> es la forma más rápida de convertir un portátil en una auténtica estación de práctica para piano jazz. A diferencia de un piano acústico, no necesitas una interfaz de audio aparte para registrar tus notas. Un controlador USB MIDI class-compliant envía directamente los datos de note-on, note-off, velocidad y pedal a tu navegador o DAW.</p>
 
-<p>Ce guide couvre la configuration sous Windows 10 et 11, le choix des pilotes, les autorisations MIDI dans le navigateur, l’optimisation de la latence et les solutions les plus courantes si votre clavier disparaît en pleine séance.</p>
+<p>Esta guía cubre la configuración en Windows 10 y 11, cuándo instalar controladores, los permisos MIDI del navegador, la optimización de la latencia y las soluciones más habituales si tu teclado deja de responder en mitad de una sesión.</p>
 
 <p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=connect-midi-keyboard-windows_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="connect-midi-keyboard-windows" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#what-windows-receives-from-a-midi-keyboard">Ce que Windows reçoit d’un clavier MIDI</a></li><li><a href="#check-whether-your-keyboard-is-class-compliant">Vérifier si votre clavier est class-compliant</a></li><li><a href="#step-by-step-usb-connection-on-windows-11">Connexion USB étape par étape sous Windows 11</a></li><li><a href="#driver-installation-when-windows-does-not-auto-detect">Installer un pilote si Windows ne détecte pas le clavier</a></li><li><a href="#browser-support-on-windows">Navigateurs compatibles sous Windows</a></li><li><a href="#latency-and-audio-settings-on-windows">Latence et réglages audio sous Windows</a></li><li><a href="#common-windows-midi-problems">Problèmes MIDI courants sous Windows</a></li><li><a href="#choosing-keyboard-size-for-windows-setup">Choisir la taille de clavier pour une configuration Windows</a></li><li><a href="#a-15-minute-verification-routine">Routine de vérification de 15 minutes</a></li><li><a href="#multi-keyboard-and-virtual-midi-routing">Multi-claviers et routage MIDI virtuel</a></li><li><a href="#summary">Résumé</a></li></ol></nav>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#what-windows-receives-from-a-midi-keyboard">Qué recibe Windows de un teclado MIDI</a></li><li><a href="#check-whether-your-keyboard-is-class-compliant">Comprueba si tu teclado es class-compliant</a></li><li><a href="#step-by-step-usb-connection-on-windows-11">Conexión USB paso a paso en Windows 11</a></li><li><a href="#driver-installation-when-windows-does-not-auto-detect">Instalar un controlador si Windows no detecta el teclado</a></li><li><a href="#browser-support-on-windows">Navegadores compatibles en Windows</a></li><li><a href="#latency-and-audio-settings-on-windows">Latencia y ajustes de audio en Windows</a></li><li><a href="#common-windows-midi-problems">Problemas MIDI habituales en Windows</a></li><li><a href="#choosing-keyboard-size-for-windows-setup">Elegir el tamaño del teclado para tu equipo Windows</a></li><li><a href="#a-15-minute-verification-routine">Rutina de verificación de 15 minutos</a></li><li><a href="#multi-keyboard-and-virtual-midi-routing">Varios teclados y enrutamiento MIDI virtual</a></li><li><a href="#summary">En resumen</a></li></ol></nav>
 
-<h2 id="what-windows-receives-from-a-midi-keyboard">Ce que Windows reçoit d’un clavier MIDI</h2>
+<h2 id="what-windows-receives-from-a-midi-keyboard">Qué recibe Windows de un teclado MIDI</h2>
 
-<p>Un clavier MIDI n’envoie pas de son. Il transmet des messages numériques : quelle touche a été enfoncée (numéro de note MIDI), avec quelle force (vélocité de 0 à 127), quand elle a été relâchée, et si la pédale de sustain est enfoncée (CC 64). Le C central correspond à la note MIDI 60. Un shell voicing de Dm7 peut utiliser les notes D3, A3, C4 et F4 — votre application convertit ensuite ces numéros en son.</p>
+<p>Un teclado MIDI no envía sonido, sino mensajes numéricos: qué tecla se ha pulsado (número de nota MIDI), con qué fuerza (velocidad de 0 a 127), cuándo se soltó y si el pedal de sustain está pisado (CC 64). El C central corresponde a la nota MIDI 60. Un shell voicing de Dm7 puede usar las notas D3, A3, C4 y F4, y tu aplicación convierte después esos números en sonido.</p>
 
-<p>Pour travailler le jazz, vous avez besoin de messages note-off fiables et d’un suivi précis de la pédale de sustain. Des notes bloquées indiquent le plus souvent que le navigateur a manqué un message note-off, et non que votre clavier est défectueux.</p>
+<p>Para practicar jazz necesitas mensajes note-off fiables y un seguimiento preciso del pedal de sustain. Las notas colgadas suelen indicar que el navegador perdió un mensaje note-off, no que tu teclado esté averiado.</p>
 
-<h2 id="check-whether-your-keyboard-is-class-compliant">Vérifier si votre clavier est class-compliant</h2>
+<h2 id="check-whether-your-keyboard-is-class-compliant">Comprueba si tu teclado es class-compliant</h2>
 
-<p>La plupart des contrôleurs modernes d’Arturia, M-Audio, Roland, Native Instruments et Yamaha fonctionnent comme des <strong>périphériques USB MIDI class-compliant</strong> sous Windows sans pilote constructeur. Branchez le câble USB : Windows installe un « Périphérique USB MIDI » générique ou affiche directement le nom du clavier.</p>
+<p>La mayoría de los controladores modernos de Arturia, M-Audio, Roland, Native Instruments y Yamaha funcionan como <strong>dispositivos USB MIDI class-compliant</strong> en Windows sin controlador del fabricante. Conecta el cable USB y Windows instalará un «Dispositivo USB MIDI» genérico o mostrará directamente el nombre del teclado.</p>
 
-<p>Un pilote distinct peut être nécessaire si :</p>
+<p>Puede que necesites un controlador aparte si:</p>
 
 <ul>
-  <li>Le clavier dispose uniquement d’une ancienne sortie MIDI DIN 5 broches, sans port USB.</li>
-  <li>Le fabricant propose un panneau de contrôle dédié pour assigner les potentiomètres et faders.</li>
-  <li>Le Gestionnaire de périphériques de Windows affiche un appareil inconnu accompagné d’une icône d’avertissement jaune.</li>
+  <li>El teclado solo tiene una salida MIDI DIN de 5 pines antigua, sin puerto USB.</li>
+  <li>El fabricante ofrece un panel de control dedicado para asignar potenciómetros y faders.</li>
+  <li>El Administrador de dispositivos de Windows muestra un dispositivo desconocido con un icono de advertencia amarillo.</li>
 </ul>
 
-<p>Téléchargez les pilotes exclusivement sur le site officiel du fabricant. Évitez les packs de pilotes tiers qui intègrent souvent des logiciels publicitaires.</p>
+<p>Descarga los controladores únicamente desde la web oficial del fabricante. Evita paquetes de controladores de terceros que suelen incluir software publicitario.</p>
 
-<h2 id="step-by-step-usb-connection-on-windows-11">Connexion USB étape par étape sous Windows 11</h2>
+<h2 id="step-by-step-usb-connection-on-windows-11">Conexión USB paso a paso en Windows 11</h2>
 
-<h3>1. Utilisez un câble USB compatible données</h3>
+<h3>1. Usa un cable USB apto para datos</h3>
 
-<p>Les câbles réservés à la charge sont la cause numéro un des claviers non détectés. Utilisez le câble fourni avec le contrôleur ou un câble dont vous savez qu’il transfère les données. L’USB-B vers USB-A reste courant sur les anciens claviers, tandis que l’USB-C vers USB-C équipe de nombreux modèles récents.</p>
+<p>Los cables de solo carga son la causa número uno de teclados no detectados. Usa el cable incluido con el controlador o uno del que sepas que transfiere datos. USB-B a USB-A sigue siendo habitual en teclados antiguos, mientras que USB-C a USB-C es común en modelos recientes.</p>
 
-<h3>2. Branchez directement sur le PC si possible</h3>
+<h3>2. Conecta directamente al PC siempre que sea posible</h3>
 
-<p>Privilégiez un port situé à l’arrière sur la carte mère ou un hub alimenté. Les ports en façade de certains boîtiers ne fournissent pas assez de courant pour les contrôleurs de 88 touches. Si le clavier s’éteint après branchement, passez sur un hub USB alimenté.</p>
+<p>Elige un puerto trasero conectado a la placa base o un hub con alimentación. Los puertos frontales de algunas torres no suministran suficiente energía para controladores de 88 teclas. Si el teclado se apaga al conectarlo, pásalo a un hub USB alimentado.</p>
 
-<h3>3. Vérifiez dans le Gestionnaire de périphériques</h3>
+<h3>3. Comprueba el Administrador de dispositivos</h3>
 
-<p>Appuyez sur Win+X, ouvrez le Gestionnaire de périphériques, puis développez <strong>Contrôleurs audio, vidéo et jeu</strong> ou <strong>Périphériques Universal Serial Bus</strong>. Votre clavier doit y figurer. Faites un clic droit puis Propriétés : l’état du périphérique doit indiquer « Ce périphérique fonctionne correctement. »</p>
+<p>Pulsa Win+X, abre el Administrador de dispositivos y despliega <strong>Controladoras de sonido y vídeo y dispositivos de juego</strong> o <strong>Dispositivos de Bus serie universal</strong>. Tu teclado debería aparecer ahí. Haz clic derecho y abre Propiedades: el estado debe indicar «Este dispositivo funciona correctamente.»</p>
 
-<h3>4. Ouvrez Chrome ou Edge et autorisez l’accès MIDI</h3>
+<h3>4. Abre Chrome o Edge y permite el acceso MIDI</h3>
 
-<p>Les outils jazz dans le navigateur reposent sur l’API Web MIDI. Lors de la première visite, Chrome affiche une bannière demandant l’autorisation MIDI pour le site. Si vous l’avez bloquée par erreur, cliquez sur l’icône de cadenas dans la barre d’adresse, ouvrez les paramètres du site et réglez MIDI sur Autoriser.</p>
+<p>Las herramientas de jazz en el navegador dependen de la API Web MIDI. En la primera visita, Chrome muestra un aviso solicitando permiso MIDI para el sitio. Si lo bloqueaste por error, haz clic en el icono del candado en la barra de direcciones, abre la configuración del sitio y cambia MIDI a Permitir.</p>
 
-<h3>5. Jouez le C central et confirmez la réponse</h3>
+<h3>5. Toca el C central y confirma la respuesta</h3>
 
-<p>Appuyez sur la touche C4 (MIDI 60). L’application de pratique doit afficher un retour visuel en environ 5 à 15 ms sur une connexion filaire. Si le son accuse un retard sensible, consultez notre guide pour <a href="https://es.jazzify.jp/blog/reduce-midi-latency-piano/">réduire la latence MIDI au piano</a>.</p>
+<p>Pulsa la tecla C4 (MIDI 60). La aplicación de práctica debería mostrar respuesta visual en unos 5 a 15 ms por cable. Si el sonido tiene un retraso notable, consulta nuestra guía para <a href="https://es.jazzify.jp/blog/reduce-midi-latency-piano/">reducir la latencia MIDI en el piano</a>.</p>
 
-<h2 id="driver-installation-when-windows-does-not-auto-detect">Installer un pilote si Windows ne détecte pas le clavier</h2>
+<h2 id="driver-installation-when-windows-does-not-auto-detect">Instalar un controlador si Windows no detecta el teclado</h2>
 
-<p>Si le Gestionnaire de périphériques affiche « Périphérique inconnu », installez le pilote du fabricant puis redémarrez une fois l’ordinateur. Certains modèles Roland et Yamaha apparaissent à la fois dans « Contrôleurs audio, vidéo et jeu » et sous une entrée propre à la marque.</p>
+<p>Si el Administrador de dispositivos muestra «Dispositivo desconocido», instala el controlador del fabricante y reinicia el ordenador una vez. Algunos modelos de Roland y Yamaha aparecen tanto en «Controladoras de sonido y vídeo y dispositivos de juego» como en una entrada propia de la marca.</p>
 
-<p>Pour le MIDI 5 broches classique, utilisez une interface USB vers MIDI (Roland UM-ONE, M-Audio Uno, etc.). Windows reconnaît l’interface comme port MIDI ; reliez la sortie OUT du clavier au port IN de l’interface.</p>
+<p>Para MIDI clásico de 5 pines, usa una interfaz USB a MIDI (Roland UM-ONE, M-Audio Uno, etc.). Windows reconoce la interfaz como puerto MIDI; conecta la salida OUT del teclado al puerto IN de la interfaz.</p>
 
-<h2 id="browser-support-on-windows">Navigateurs compatibles sous Windows</h2>
+<h2 id="browser-support-on-windows">Navegadores compatibles en Windows</h2>
 
 <table>
   <thead>
-    <tr><th>Navigateur</th><th>Web MIDI</th><th>Remarques pour le piano jazz</th></tr>
+    <tr><th>Navegador</th><th>Web MIDI</th><th>Notas para piano jazz</th></tr>
   </thead>
   <tbody>
-    <tr><td>Google Chrome</td><td>Prise en charge complète</td><td>Meilleur choix par défaut pour Jazzify et les applis Web MIDI</td></tr>
-    <tr><td>Microsoft Edge</td><td>Prise en charge complète (Chromium)</td><td>Même moteur que Chrome ; autorisations identiques</td></tr>
-    <tr><td>Mozilla Firefox</td><td>Non pris en charge</td><td>Utilisez Chrome ou Edge pour les cours dans le navigateur</td></tr>
-    <tr><td>Opera</td><td>Pris en charge</td><td>Basé sur Chromium ; activez le MIDI dans les paramètres du site si bloqué</td></tr>
+    <tr><td>Google Chrome</td><td>Compatibilidad completa</td><td>Mejor opción predeterminada para Jazzify y apps Web MIDI</td></tr>
+    <tr><td>Microsoft Edge</td><td>Compatibilidad completa (Chromium)</td><td>Mismo motor que Chrome; mismos permisos</td></tr>
+    <tr><td>Mozilla Firefox</td><td>No compatible</td><td>Usa Chrome o Edge para clases en el navegador</td></tr>
+    <tr><td>Opera</td><td>Compatible</td><td>Basado en Chromium; activa MIDI en la configuración del sitio si está bloqueado</td></tr>
   </tbody>
 </table>
 
-<p>Pour une comparaison plus détaillée selon les systèmes d’exploitation, lisez <a href="https://es.jazzify.jp/blog/web-midi-browser-support-piano/">la compatibilité Web MIDI des navigateurs pour le piano</a>.</p>
+<p>Para una comparativa más detallada según el sistema operativo, lee <a href="https://es.jazzify.jp/blog/web-midi-browser-support-piano/">la compatibilidad de Web MIDI en navegadores para piano</a>.</p>
 
-<h2 id="latency-and-audio-settings-on-windows">Latence et réglages audio sous Windows</h2>
+<h2 id="latency-and-audio-settings-on-windows">Latencia y ajustes de audio en Windows</h2>
 
-<p>Le protocole MIDI lui-même est très rapide ; le décalage ressenti provient généralement de la mémoire tampon du synthétiseur logiciel. Réduisez la taille du buffer dans les paramètres audio de votre application (128 échantillons ou moins si votre processeur le permet). Fermez les applications en arrière-plan qui consomment du CPU pendant votre séance.</p>
+<p>El protocolo MIDI en sí es muy rápido; el retraso que percibes suele venir del búfer del sintetizador de software. Reduce el tamaño del búfer en los ajustes de audio de tu aplicación (128 muestras o menos si tu procesador lo aguanta). Cierra las aplicaciones en segundo plano que consuman CPU durante la sesión.</p>
 
-<p>Passer le mode d’alimentation Windows sur « Performances élevées » peut réduire de quelques millisecondes les variations de réponse audio. Ne désactivez le « Mode exclusif » dans le panneau Son que si vous constatez des coupures : la plupart des applications web gèrent elles-mêmes leur flux audio.</p>
+<p>Cambiar el plan de energía de Windows a «Alto rendimiento» puede reducir unos milisegundos las fluctuaciones de respuesta de audio. No desactives el «Modo exclusivo» en el panel de Sonido salvo que notes cortes: la mayoría de las aplicaciones web gestionan su propio flujo de audio.</p>
 
-<p>Les adaptateurs MIDI Bluetooth ajoutent 20 à 40 ms de latence. Pour accompagner un blues en Bb ou faire des échanges de quatre mesures à 120 BPM, privilégiez l’USB.</p>
+<p>Los adaptadores MIDI Bluetooth añaden entre 20 y 40 ms de latencia. Para acompañar un blues en Bb o intercambiar cuatro compases a 120 BPM, usa USB.</p>
 
-<h2 id="common-windows-midi-problems">Problèmes MIDI courants sous Windows</h2>
+<h2 id="common-windows-midi-problems">Problemas MIDI habituales en Windows</h2>
 
-<h3>Le clavier fonctionne dans un DAW mais pas dans le navigateur</h3>
+<h3>El teclado funciona en un DAW pero no en el navegador</h3>
 
-<p>Le DAW a probablement pris le contrôle exclusif du port. Fermez complètement le DAW, actualisez l’onglet du navigateur et rebranchez le clavier. Certains utilitaires de routage MIDI virtuel (loopMIDI, Bome) peuvent intercepter les ports : désactivez-les pendant vos tests dans le navigateur.</p>
+<p>Probablemente el DAW haya tomado el control exclusivo del puerto. Cierra por completo el DAW, actualiza la pestaña del navegador y vuelve a enchufar el teclado. Algunas utilidades de enrutamiento MIDI virtual (loopMIDI, Bome) pueden interceptar puertos: desactívalas mientras pruebas en el navegador.</p>
 
-<h3>Pédale de sustain inversée ou bloquée</h3>
+<h3>Pedal de sustain invertido o bloqueado</h3>
 
-<p>De nombreuses pédales ont une polarité inversée. Si les notes restent tenues lorsque vous relâchez la pédale, basculez l’interrupteur de polarité sous la pédale ou activez l’option « inverser le sustain » dans le logiciel éditeur du clavier. Le message CC 64 doit valoir 127 pédale enfoncée et 0 pédale relâchée.</p>
+<p>Muchos pedales tienen polaridad invertida. Si las notas se quedan sonando al soltar el pedal, cambia el interruptor de polaridad bajo el pedal o activa la opción «invertir sustain» en el software editor del teclado. El mensaje CC 64 debe marcar 127 con el pedal pisado y 0 al soltarlo.</p>
 
-<h3>Les notes sonnent à la mauvaise octave</h3>
+<h3>Las notas suenan en la octava equivocada</h3>
 
-<p>Vérifiez les réglages de contrôle local et de transposition d’octave du clavier. Un décalage de +1 octave fait sonner le C central comme un C5. Remettez la transposition à 0 avant de commencer un module de cours.</p>
+<p>Revisa los ajustes de control local y transposición de octava del teclado. Un desplazamiento de +1 octava hace que el C central suene como C5. Vuelve a poner la transposición en 0 antes de iniciar un módulo de clase.</p>
 
-<h3>Le périphérique disparaît après une mise en veille</h3>
+<h3>El dispositivo desaparece tras la suspensión</h3>
 
-<p>La suspension sélective USB de Windows peut éteindre les ports. Dans le Gestionnaire de périphériques, ouvrez les Propriétés de chaque concentrateur racine USB, onglet Gestion de l’alimentation, et décochez « Autoriser l’ordinateur à éteindre ce périphérique pour économiser l’énergie ». Rebranchez le clavier au réveil si les notes ne sont plus détectées.</p>
+<p>La suspensión selectiva USB de Windows puede apagar los puertos. En el Administrador de dispositivos, abre las Propiedades de cada concentrador raíz USB, ve a la pestaña Administración de energía y desmarca «Permitir que el equipo apague este dispositivo para ahorrar energía». Vuelve a conectar el teclado al reanudar si deja de detectar notas.</p>
 
-<h2 id="choosing-keyboard-size-for-windows-setup">Choisir la taille de clavier pour une configuration Windows</h2>
+<h2 id="choosing-keyboard-size-for-windows-setup">Elegir el tamaño del teclado para tu equipo Windows</h2>
 
-<p>Un contrôleur de 49 touches tient facilement sur un bureau avec un écran et des lead sheets. Pour des voicings rootless à la main gauche étendus et des lignes à la main droite, un 61 ou 88 touches offre nettement plus de confort. Comparez les options dans notre article <a href="https://es.jazzify.jp/blog/61-vs-88-key-midi-keyboard-jazz/">clavier MIDI 61 ou 88 touches pour le jazz</a>.</p>
+<p>Un controlador de 49 teclas cabe sin problema en un escritorio con monitor y lead sheets. Para voicings rootless amplios en la mano izquierda y líneas en la derecha, uno de 61 u 88 teclas resulta mucho más cómodo. Compara opciones en nuestro artículo <a href="https://es.jazzify.jp/blog/61-vs-88-key-midi-keyboard-jazz/">teclado MIDI de 61 frente a 88 teclas para jazz</a>.</p>
 
-<h2 id="a-15-minute-verification-routine">Routine de vérification de 15 minutes</h2>
+<h2 id="a-15-minute-verification-routine">Rutina de verificación de 15 minutos</h2>
 
-<p>Une fois installé, testez l’ensemble de la chaîne avant d’aborder votre répertoire :</p>
+<p>Una vez configurado, comprueba toda la cadena antes de pasar a tu repertorio:</p>
 
 <ol>
-  <li><strong>2 minutes :</strong> gamme chromatique de C3 à C5 mains séparées ; chaque note doit être détectée.</li>
-  <li><strong>3 minutes :</strong> shell voicings de Am7–D7–Gmaj7 dans trois tonalités (G, C, F).</li>
-  <li><strong>5 minutes :</strong> comping en blanches sur un blues en F (F7–Bb7–C7) avec le métronome sur 2 et 4.</li>
-  <li><strong>5 minutes :</strong> terminez un exercice guidé dans votre application web en testant la pédale de sustain.</li>
+  <li><strong>2 minutos:</strong> escala cromática de C3 a C5 a manos separadas; cada nota debe detectarse.</li>
+  <li><strong>3 minutos:</strong> shell voicings de Am7–D7–Gmaj7 en tres tonalidades (G, C, F).</li>
+  <li><strong>5 minutos:</strong> comping a blancas sobre un blues en F (F7–Bb7–C7) con el metrónomo en 2 y 4.</li>
+  <li><strong>5 minutos:</strong> completa un ejercicio guiado en tu app web probando el pedal de sustain.</li>
 </ol>
 
-<h2 id="multi-keyboard-and-virtual-midi-routing">Multi-claviers et routage MIDI virtuel</h2>
+<h2 id="multi-keyboard-and-virtual-midi-routing">Varios teclados y enrutamiento MIDI virtual</h2>
 
-<p>Les configurations avancées s’appuient sur loopMIDI ou des outils similaires pour regrouper plusieurs contrôleurs dans une seule session de navigateur. Pour la plupart des élèves de jazz, un seul clavier suffit : évitez le routage virtuel tant que Web MIDI de base ne fonctionne pas parfaitement. Si un DAW et le navigateur se disputent le même port, fermez totalement le DAW au lieu de simplement le réduire ; la prise exclusive en arrière-plan provoque sous Windows des comportements déroutants du type « marche une fois puis s’arrête ».</p>
+<p>Las configuraciones avanzadas usan loopMIDI o herramientas similares para combinar varios controladores en una misma sesión de navegador. Para la mayoría de los estudiantes de jazz basta con un solo teclado: evita el enrutamiento virtual hasta que el Web MIDI básico funcione a la perfección. Si un DAW y el navegador compiten por el mismo puerto, cierra completamente el DAW en lugar de minimizarlo; el acceso exclusivo en segundo plano provoca en Windows fallos desconcertantes del tipo «funciona una vez y luego se detiene».</p>
 
-<h2 id="summary">Résumé</h2>
+<h2 id="summary">En resumen</h2>
 
 <ul>
-  <li>La majorité des claviers USB MIDI sont class-compliant sous Windows et n’exigent aucun pilote dédié.</li>
-  <li>Utilisez Chrome ou Edge pour Web MIDI et autorisez l’accès MIDI dès votre première visite.</li>
-  <li>Vérifiez le clavier dans le Gestionnaire de périphériques avant d’inspecter les réglages du navigateur.</li>
-  <li>Réduisez la taille de la mémoire tampon audio et préférez l’USB au Bluetooth pour le travail rythmique jazz.</li>
-  <li>Corrigez les problèmes de sustain bloqué et de mise en veille grâce à la polarité de pédale et aux réglages d’alimentation USB.</li>
-  <li>Lancez un court test harmonique et rythmique avant chaque séance de travail sérieuse.</li>
+  <li>La mayoría de los teclados USB MIDI son class-compliant en Windows y no necesitan controladores dedicados.</li>
+  <li>Usa Chrome o Edge para Web MIDI y concede acceso MIDI en tu primera visita.</li>
+  <li>Comprueba el teclado en el Administrador de dispositivos antes de revisar los ajustes del navegador.</li>
+  <li>Reduce el tamaño del búfer de audio y prioriza el USB frente al Bluetooth para el trabajo rítmico de jazz.</li>
+  <li>Soluciona el sustain colgado y los fallos tras la suspensión mediante la polaridad del pedal y los ajustes de energía USB.</li>
+  <li>Realiza una prueba breve armónica y rítmica antes de cada sesión seria de estudio.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=connect-midi-keyboard-windows_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="connect-midi-keyboard-windows" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

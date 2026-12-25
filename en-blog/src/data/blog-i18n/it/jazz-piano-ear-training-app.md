@@ -1,193 +1,193 @@
 ---
-title: "Application de formation auditive pour le piano jazz : quels critères vérifier ?"
+title: "App di ear training per il pianoforte jazz: quali criteri verificare?"
 slug: "jazz-piano-ear-training-app"
 translationKey: "jazz-piano-ear-training-app"
-description: "Choisissez une application de formation auditive pour le piano jazz offrant reconnaissance d’accords, dictée de progressions, prise en charge MIDI et programme dédié au jazz — pas seulement des intervalles."
-primaryKeyword: "application formation auditive piano jazz"
-secondaryKeywords: ["application oreille jazz","formation auditive piano","oreille musicale piano jazz","logiciel formation auditive piano"]
+description: "Scegli un’app di ear training per il pianoforte jazz che offra riconoscimento degli accordi, dettato di progressioni, supporto MIDI e percorso dedicato al jazz — non solo intervalli."
+primaryKeyword: "app ear training pianoforte jazz"
+secondaryKeywords: ["app orecchio jazz","ear training pianoforte","orecchio musicale pianoforte jazz","software ear training pianoforte"]
 originalUrl: "https://it.jazzify.jp/blog/jazz-piano-ear-training-app/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "practice-guides"
-categoryLabel: "Guides de pratique"
-tags: ["application formation auditive piano jazz","application oreille jazz","formation auditive piano","oreille musicale piano jazz","logiciel formation auditive piano"]
+categoryLabel: "Guide di pratica"
+tags: ["app ear training pianoforte jazz","app orecchio jazz","ear training pianoforte","orecchio musicale pianoforte jazz","software ear training pianoforte"]
 relatedSlugs: ["jazz-piano-lessons-for-classical-pianists","how-long-to-learn-jazz-piano","jazz-piano-books-vs-apps"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Une <strong>application de formation auditive pour le piano jazz</strong> ne doit pas se limiter à la reconnaissance d’intervalles. Les musiciens de jazz doivent entendre la nature des accords, les progressions ii-V-I, les mouvements de fondamentales, les notes guides et les courtes phrases mélodiques — puis les reproduire sur un clavier. La bonne application associe l’écoute et le jeu dans une même séance ; la mauvaise vous interroge sur les quintes justes et s’arrête là.</p>
+<p>Un’<strong>app di ear training per il pianoforte jazz</strong> non dovrebbe fermarsi al riconoscimento degli intervalli. I musicisti jazz devono sentire la qualità degli accordi, le progressioni ii-V-I, i movimenti delle fondamentali, le note guida e brevi frasi melodiche — per poi riprodurli sulla tastiera. L’app giusta unisce ascolto ed esecuzione nella stessa sessione; quella sbagliata ti interroga sulle quinte giuste e si ferma lì.</p>
 
-<p>Ce guide passe en revue les compétences auditives dont les pianistes de jazz ont réellement besoin, détaille ce qu’il faut rechercher dans une application et compare les outils généralistes aux plateformes dédiées au jazz.</p>
+<p>Questa guida passa in rassegna le competenze uditive di cui i pianisti jazz hanno davvero bisogno, spiega cosa cercare in un’app e confronta gli strumenti generalisti con le piattaforme dedicate al jazz.</p>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-ear-training-app_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-piano-ear-training-app" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Table des matières"><strong>Table des matières</strong><ol><li><a href="#ear-training-skills-jazz-pianists-need">Les compétences auditives indispensables aux pianistes de jazz</a></li><li><a href="#what-to-look-for-in-a-jazz-ear-training-app">Ce qu’il faut chercher dans une application d’oreille jazz</a></li><li><a href="#general-vs-jazz-specific-ear-training-apps">Applications généralistes vs applications dédiées au jazz</a></li><li><a href="#ear-training-exercises-to-do-daily">Exercices de formation auditive à pratiquer chaque jour</a></li><li><a href="#how-ear-training-connects-to-other-jazz-skills">Comment la formation auditive nourrit les autres compétences jazz</a></li><li><a href="#common-ear-training-mistakes">Les erreurs fréquentes en formation auditive</a></li><li><a href="#building-ear-training-into-your-practice-routine">Intégrer la formation auditive à votre routine de travail</a></li><li><a href="#free-vs-paid-ear-training-features">Fonctionnalités gratuites vs payantes</a></li><li><a href="#ear-training-without-an-app-low-tech-alternatives">Travailler son oreille sans application : les alternatives simples</a></li><li><a href="#evaluating-an-ear-training-app-quick-checklist">Évaluer une application : liste de contrôle rapide</a></li><li><a href="#progression-difficulty-levels-in-ear-training">Niveaux de difficulté progressifs en formation auditive</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<nav class="article-toc" aria-label="Indice"><strong>Indice</strong><ol><li><a href="#ear-training-skills-jazz-pianists-need">Le competenze uditive indispensabili ai pianisti jazz</a></li><li><a href="#what-to-look-for-in-a-jazz-ear-training-app">Cosa cercare in un’app di ear training jazz</a></li><li><a href="#general-vs-jazz-specific-ear-training-apps">App generaliste vs app dedicate al jazz</a></li><li><a href="#ear-training-exercises-to-do-daily">Esercizi di ear training da fare ogni giorno</a></li><li><a href="#how-ear-training-connects-to-other-jazz-skills">Come l’ear training nutre le altre competenze jazz</a></li><li><a href="#common-ear-training-mistakes">Gli errori frequenti nell’ear training</a></li><li><a href="#building-ear-training-into-your-practice-routine">Integrare l’ear training nella tua routine di studio</a></li><li><a href="#free-vs-paid-ear-training-features">Funzionalità gratuite vs a pagamento</a></li><li><a href="#ear-training-without-an-app-low-tech-alternatives">Allenare l’orecchio senza app: le alternative semplici</a></li><li><a href="#evaluating-an-ear-training-app-quick-checklist">Valutare un’app: check-list rapida</a></li><li><a href="#progression-difficulty-levels-in-ear-training">Livelli di difficoltà progressivi nell’ear training</a></li><li><a href="#summary">Riepilogo</a></li></ol></nav>
 
-<h2 id="ear-training-skills-jazz-pianists-need">Les compétences auditives indispensables aux pianistes de jazz</h2>
+<h2 id="ear-training-skills-jazz-pianists-need">Le competenze uditive indispensabili ai pianisti jazz</h2>
 
-<p>Classées par ordre de priorité, du niveau débutant à intermédiaire :</p>
+<p>Ordinate per priorità, dal livello principiante all’intermedio:</p>
 
 <ol>
-  <li><strong>Reconnaissance d’intervalles</strong> — le socle de tout le reste.</li>
-  <li><strong>Identification de la nature des accords</strong> — entendre maj7, m7, dom7, demi-diminué et dim7.</li>
-  <li><strong>Écoute des mouvements de fondamentale</strong> — repérer les déplacements de la basse par intervalle (quinte descendante, demi-ton ascendant).</li>
-  <li><strong>Reconnaissance de courtes progressions</strong> — entendre un ii-V-I et identifier la tonalité.</li>
-  <li><strong>Écoute des notes guides</strong> — reconnaître la tierce et la septième d’un accord sans la fondamentale.</li>
-  <li><strong>Question-réponse mélodique</strong> — écouter une phrase de deux mesures, puis la rejouer.</li>
-  <li><strong>Reconnaissance des voicings</strong> — distinguer un shell voicing d’un voicing rootless par sa texture.</li>
+  <li><strong>Riconoscimento degli intervalli</strong> — la base di tutto il resto.</li>
+  <li><strong>Identificazione della qualità degli accordi</strong> — distinguere maj7, m7, dom7, semidiminuito e dim7.</li>
+  <li><strong>Ascolto dei movimenti di fondamentale</strong> — riconoscere gli spostamenti del basso per intervallo (quinta discendente, semitono ascendente).</li>
+  <li><strong>Riconoscimento di brevi progressioni</strong> — sentire un ii-V-I e individuare la tonalità.</li>
+  <li><strong>Ascolto delle note guida</strong> — riconoscere terza e settima di un accordo senza la fondamentale.</li>
+  <li><strong>Domanda e risposta melodica</strong> — ascoltare una frase di due battute e poi risuonarla.</li>
+  <li><strong>Riconoscimento dei voicing</strong> — distinguere uno shell voicing da un voicing rootless dalla sua tessitura.</li>
 </ol>
 
-<p>La plupart des applications généralistes couvrent très bien l’étape 1 et partiellement l’étape 2. Les étapes 3 à 7 exigent des outils pensés pour le jazz.</p>
+<p>La maggior parte delle app generaliste copre molto bene il punto 1 e in parte il punto 2. I punti dal 3 al 7 richiedono strumenti progettati per il jazz.</p>
 
-<h2 id="what-to-look-for-in-a-jazz-ear-training-app">Ce qu’il faut chercher dans une application d’oreille jazz</h2>
+<h2 id="what-to-look-for-in-a-jazz-ear-training-app">Cosa cercare in un’app di ear training jazz</h2>
 
-<h3>Saisie des réponses au clavier MIDI</h3>
+<h3>Risposte tramite tastiera MIDI</h3>
 
-<p>Cliquer sur un QCM entraîne la reconnaissance, pas l’exécution. Les meilleures applications vous demandent de <em>jouer</em> ce que vous entendez : un accord Dm7, une phrase de quatre notes, une ligne de basse sur ii-V-I. L’entrée MIDI comble l’écart entre l’écoute et le geste instrumental.</p>
+<p>Cliccare su un quiz a scelta multipla allena il riconoscimento, non l’esecuzione. Le app migliori ti chiedono di <em>suonare</em> ciò che senti: un accordo Dm7, una frase di quattro note, una linea di basso su ii-V-I. L’input MIDI colma il divario tra ascolto e gesto strumentale.</p>
 
-<h3>Modules de nature d’accords avec extensions</h3>
+<h3>Moduli sulla qualità degli accordi con estensioni</h3>
 
-<p>Les outils basiques testent les triades majeures et mineures. Une application jazz doit inclure maj7, m7, dom7, m7b5, dim7, puis progressivement dom7alt et maj7#11. Entraînez-vous avec les extensions que vous croisez dans de vrais standards.</p>
+<p>Gli strumenti di base testano triadi maggiori e minori. Un’app jazz deve includere maj7, m7, dom7, m7b5, dim7 e poi gradualmente dom7alt e maj7#11. Esercitati con le estensioni che incontri nei veri standard.</p>
 
-<h3>Exercices à l’échelle d’une progression</h3>
+<h3>Esercizi su intere progressioni</h3>
 
-<p>Reconnaître des accords isolés est la première étape. Entendre une suite Dm7–G7–Cmaj7 et identifier le centre tonal constitue la deuxième. L’application doit faire travailler des progressions d’accords complètes, pas uniquement des harmonies séparées.</p>
+<p>Riconoscere accordi isolati è il primo passo. Sentire una sequenza Dm7–G7–Cmaj7 e identificarne il centro tonale è il secondo. L’app dovrebbe farti lavorare su progressioni di accordi complete, non solo su accordi isolati.</p>
 
-<h3>Phrasé en question-réponse</h3>
+<h3>Fraseggio a domanda e risposta</h3>
 
-<p>Un court fragment mélodique — deux mesures, placement swing — est joué, puis vous le reproduisez au clavier. Cela développe la compétence de transcription que tout professeur de jazz recommande et que peu d’applications proposent réellement.</p>
+<p>Viene eseguito un breve frammento melodico — due battute, feeling swing — e tu lo riproduci alla tastiera. Questo sviluppa la capacità di trascrizione che ogni insegnante di jazz consiglia e che pochissime app offrono davvero.</p>
 
-<h3>Intégration au parcours d’harmonie</h3>
+<h3>Integrazione con il percorso di armonia</h3>
 
-<p>La formation auditive ne devrait pas rester cloisonnée. Après avoir appris les shell voicings dans une quête d’harmonie, le module d’oreille devrait vérifier si vous savez <em>entendre</em> ces voicings en contexte. Jazzify intègre la formation auditive à des quêtes guidées pour que l’écoute et le jeu se renforcent mutuellement.</p>
+<p>L’ear training non dovrebbe restare compartimentato. Dopo aver studiato gli shell voicing in una quest di armonia, il modulo uditivo dovrebbe verificare se sai <em>sentire</em> quei voicing nel contesto. Jazzify integra l’ear training in quest guidate affinché ascolto ed esecuzione si rafforzino a vicenda.</p>
 
-<h2 id="general-vs-jazz-specific-ear-training-apps">Applications généralistes vs applications dédiées au jazz</h2>
-
-<table>
-  <thead>
-    <tr><th>Type d’application</th><th>Exemples</th><th>Points forts</th><th>Manques pour le jazz</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>Entraînement général aux intervalles/accords</td><td>Perfect Ear, EarMaster, Functional Ear Trainer</td><td>Base solide sur les intervalles et les natures d’accords de base</td><td>Pas de dictée de progressions, pas d’interaction MIDI, aucun contexte de voicings jazz</td></tr>
-    <tr><td>Entraînement à l’oreille relative</td><td>Functional Ear Trainer, Theta Music Trainer</td><td>Écoute fondée sur le centre tonal, bon ancrage harmonique</td><td>Travail limité sur les progressions d’accords, pas d’intégration au clavier</td></tr>
-    <tr><td>Plateformes dédiées au jazz</td><td>Jazzify, iReal Pro (lecture seule)</td><td>Écoute de progressions, contexte de voicings, entrée MIDI, programme intégré</td><td>Variable selon la profondeur de l’application</td></tr>
-  </tbody>
-</table>
-
-<p>Pour un comparatif plus large, consultez notre article sur les <a href="https://it.jazzify.jp/blog/best-apps-for-jazz-practice/">meilleures applications pour travailler le jazz</a>.</p>
-
-<h2 id="ear-training-exercises-to-do-daily">Exercices de formation auditive à pratiquer chaque jour</h2>
-
-<h3>Échauffement d’intervalles (5 minutes)</h3>
-
-<p>Jouez un intervalle (m3, P5, m7) au clavier. Chantez-le. Vérifiez avec l’application ou un accordeur. Enchaînez 10 intervalles dans un ordre aléatoire.</p>
-
-<h3>Quiz de nature d’accords (10 minutes)</h3>
-
-<p>L’application joue un accord. Vous le rejouez au clavier ou identifiez sa qualité. Commencez par les triades, ajoutez les accords de septième au bout de deux semaines, puis les extensions au bout de deux mois.</p>
-
-<h3>Dictée de progressions (10 minutes)</h3>
-
-<p>L’application joue une progression de quatre mesures (par exemple Am7–D7–Gmaj7–Cmaj7). Identifiez la tonalité et chaque accord à l’oreille, puis jouez la ligne de basse au clavier.</p>
-
-<h3>Question-réponse mélodique (10 minutes)</h3>
-
-<p>L’application joue un fragment mélodique de deux mesures construit sur des notes d’accord. Reproduisez-le au clavier. Démarrez lentement (60 BPM), puis augmentez le tempo à mesure que la précision progresse.</p>
-
-<h2 id="how-ear-training-connects-to-other-jazz-skills">Comment la formation auditive nourrit les autres compétences jazz</h2>
-
-<p>La formation auditive n’est pas une matière séparée — elle soutient toutes les autres :</p>
-
-<ul>
-  <li><strong>Comping</strong> — entendre la qualité de l’accord vous indique quel voicing choisir avant même de regarder la grille.</li>
-  <li><strong>Improvisation</strong> — entendre les notes guides vous aide à viser les résolutions dans vos phrases.</li>
-  <li><strong>Transcription</strong> — la reconnaissance d’intervalles et de phrases accélère le relevé d’enregistrements.</li>
-  <li><strong>Répertoire</strong> — repérer les mouvements de fondamentales aide à mémoriser les grilles sans rester rivé à la partition.</li>
-</ul>
-
-<p>Si vous consolidez votre harmonie en parallèle, commencez par les <a href="https://it.jazzify.jp/blog/jazz-piano-chords-for-beginners/">accords de piano jazz pour débutants</a> et les <a href="https://it.jazzify.jp/blog/jazz-piano-scales-for-beginners/">gammes de piano jazz pour débutants</a>.</p>
-
-<h2 id="common-ear-training-mistakes">Les erreurs fréquentes en formation auditive</h2>
-
-<ul>
-  <li><strong>Faire uniquement des exercices d’intervalles</strong> — les intervalles sont un socle, pas une finalité.</li>
-  <li><strong>Identifier les accords sans les rejouer</strong> — reconnaître sans exécuter ne se transfère pas sur scène.</li>
-  <li><strong>Travailler l’oreille loin du répertoire</strong> — appliquez chaque compétence à un morceau que vous êtes en train d’apprendre.</li>
-  <li><strong>Oublier de chanter</strong> — chantez chaque intervalle et chaque phrase avant de les jouer ; le chant relie l’oreille au corps.</li>
-  <li><strong>Rester bloqué en tonalité majeure</strong> — le jazz vit aussi dans les tonalités mineures, l’harmonie modale et les dominantes secondaires.</li>
-</ul>
-
-<h2 id="building-ear-training-into-your-practice-routine">Intégrer la formation auditive à votre routine de travail</h2>
+<h2 id="general-vs-jazz-specific-ear-training-apps">App generaliste vs app dedicate al jazz</h2>
 
 <table>
   <thead>
-    <tr><th>Moment de la séance</th><th>Activité auditive</th><th>Durée</th></tr>
+    <tr><th>Tipo di app</th><th>Esempi</th><th>Punti di forza</th><th>Limiti per il jazz</th></tr>
   </thead>
   <tbody>
-    <tr><td>Échauffement</td><td>Chant et identification d’intervalles</td><td>5 min</td></tr>
-    <tr><td>Travail harmonique</td><td>Quiz de nature d’accords avec réponse MIDI</td><td>10 min</td></tr>
-    <tr><td>Répertoire</td><td>Repérer la grille à l’oreille avant de lire la partition</td><td>10 min</td></tr>
-    <tr><td>Retour au calme</td><td>Question-réponse de courtes phrases</td><td>5 min</td></tr>
+    <tr><td>Allenamento generale a intervalli/accordi</td><td>Perfect Ear, EarMaster, Functional Ear Trainer</td><td>Base solida su intervalli e qualità d’accordo di base</td><td>Nessun dettato di progressioni, nessuna interazione MIDI, nessun contesto di voicing jazz</td></tr>
+    <tr><td>Allenamento all’orecchio relativo</td><td>Functional Ear Trainer, Theta Music Trainer</td><td>Ascolto basato sul centro tonale, buon ancoraggio armonico</td><td>Lavoro limitato sulle progressioni di accordi, nessuna integrazione alla tastiera</td></tr>
+    <tr><td>Piattaforme dedicate al jazz</td><td>Jazzify, iReal Pro (solo riproduzione)</td><td>Ascolto di progressioni, contesto di voicing, input MIDI, percorso integrato</td><td>Variabile in base alla profondità dell’app</td></tr>
   </tbody>
 </table>
 
-<p>Total : 30 minutes durant lesquelles la formation auditive irrigue toute la séance, au lieu d’être reléguée dans un bloc à part que l’on saute dès qu’on fatigue.</p>
+<p>Per un confronto più ampio, leggi il nostro articolo sulle <a href="https://it.jazzify.jp/blog/best-apps-for-jazz-practice/">migliori app per studiare il jazz</a>.</p>
 
-<h2 id="free-vs-paid-ear-training-features">Fonctionnalités gratuites vs payantes</h2>
+<h2 id="ear-training-exercises-to-do-daily">Esercizi di ear training da fare ogni giorno</h2>
 
-<p>Les versions gratuites incluent généralement les exercices d’intervalles et des quiz simples de qualité d’accords. Les formules payantes ajoutent la dictée de progressions, le jeu en question-réponse, l’évaluation via clavier MIDI et l’intégration à un parcours d’harmonie complet.</p>
+<h3>Riscaldamento sugli intervalli (5 minuti)</h3>
 
-<p>Jazzify propose des modules de formation auditive aussi bien dans les quêtes gratuites d’introduction que dans le parcours premium : reconnaissance d’accords, reproduction de phrases et écoute de progressions avec entrée MIDI directement dans le navigateur.</p>
+<p>Suona un intervallo (m3, P5, m7) alla tastiera. Cantalo. Verifica con l’app o un accordatore. Esegui 10 intervalli in ordine casuale.</p>
 
-<h2 id="ear-training-without-an-app-low-tech-alternatives">Travailler son oreille sans application : les alternatives simples</h2>
+<h3>Quiz sulla qualità degli accordi (10 minuti)</h3>
 
-<p>Avant l’existence des applications, les élèves de jazz entraînaient leur oreille avec :</p>
+<p>L’app suona un accordo. Tu lo risuoni alla tastiera o ne identifichi la qualità. Parti dalle triadi, aggiungi gli accordi di settima dopo due settimane e le estensioni dopo due mesi.</p>
+
+<h3>Dettato di progressioni (10 minuti)</h3>
+
+<p>L’app suona una progressione di quattro battute (per esempio Am7–D7–Gmaj7–Cmaj7). Identifica tonalità e ogni accordo a orecchio, poi suona la linea di basso alla tastiera.</p>
+
+<h3>Domanda e risposta melodica (10 minuti)</h3>
+
+<p>L’app suona un frammento melodico di due battute costruito sulle note dell’accordo. Riproducilo alla tastiera. Inizia piano (60 BPM), poi aumenta il tempo man mano che cresce la precisione.</p>
+
+<h2 id="how-ear-training-connects-to-other-jazz-skills">Come l’ear training nutre le altre competenze jazz</h2>
+
+<p>L’ear training non è una materia separata — sostiene tutte le altre:</p>
 
 <ul>
-  <li><strong>Le chant sur des enregistrements</strong> — retrouver la justesse exacte d’un chanteur ou d’un soufflant sur un standard.</li>
-  <li><strong>Les lignes de basse à l’oreille</strong> — repérer les fondamentales sur un disque avant de vérifier la grille.</li>
-  <li><strong>La dictée à deux</strong> — un professeur ou un ami joue des accords et vous les nommez.</li>
+  <li><strong>Comping</strong> — sentire la qualità dell’accordo ti dice quale voicing scegliere ancor prima di guardare la griglia.</li>
+  <li><strong>Improvvisazione</strong> — sentire le note guida ti aiuta a mirare alle risoluzioni nelle tue frasi.</li>
+  <li><strong>Trascrizione</strong> — il riconoscimento di intervalli e frasi accelera il lavoro sui dischi.</li>
+  <li><strong>Repertorio</strong> — riconoscere i movimenti delle fondamentali aiuta a memorizzare le griglie senza restare incollato allo spartito.</li>
 </ul>
 
-<p>Ces méthodes fonctionnent toujours et ne coûtent rien. Les applications apportent une structure, une difficulté progressive et une vérification instantanée — mais la compétence de fond reste identique : entendre, identifier, reproduire.</p>
+<p>Se stai consolidando l’armonia in parallelo, parti dagli <a href="https://it.jazzify.jp/blog/jazz-piano-chords-for-beginners/">accordi di pianoforte jazz per principianti</a> e dalle <a href="https://it.jazzify.jp/blog/jazz-piano-scales-for-beginners/">scale di pianoforte jazz per principianti</a>.</p>
 
-<h2 id="evaluating-an-ear-training-app-quick-checklist">Évaluer une application : liste de contrôle rapide</h2>
+<h2 id="common-ear-training-mistakes">Gli errori frequenti nell’ear training</h2>
 
 <ul>
-  <li>Teste-t-elle des natures d’accords au-delà des triades majeures et mineures ?</li>
-  <li>Pouvez-vous répondre en jouant sur un clavier MIDI plutôt qu’en appuyant seulement sur des boutons ?</li>
-  <li>Propose-t-elle des exercices sur des progressions (ii-V-I, blues, turnarounds) ?</li>
-  <li>La formation auditive est-elle intégrée au programme d’harmonie et d’improvisation ?</li>
-  <li>Inclut-elle des exercices de question-réponse sur des phrases ?</li>
-  <li>Permet-elle de travailler en tonalité mineure et avec des extensions ?</li>
+  <li><strong>Fare solo esercizi sugli intervalli</strong> — gli intervalli sono le fondamenta, non il traguardo.</li>
+  <li><strong>Identificare gli accordi senza risuonarli</strong> — riconoscere senza eseguire non si trasferisce sul palco.</li>
+  <li><strong>Allenare l’orecchio lontano dal repertorio</strong> — applica ogni competenza a un brano che stai studiando.</li>
+  <li><strong>Dimenticare di cantare</strong> — canta ogni intervallo e ogni frase prima di suonarli; il canto collega l’orecchio al corpo.</li>
+  <li><strong>Restare bloccati in tonalità maggiore</strong> — il jazz vive anche nelle tonalità minori, nell’armonia modale e nelle dominanti secondarie.</li>
 </ul>
 
-<p>Si vous comptez trois « non » ou plus, il s’agit d’un outil généraliste, pas d’une application de jazz.</p>
+<h2 id="building-ear-training-into-your-practice-routine">Integrare l’ear training nella tua routine di studio</h2>
 
-<h2 id="progression-difficulty-levels-in-ear-training">Niveaux de difficulté progressifs en formation auditive</h2>
+<table>
+  <thead>
+    <tr><th>Momento della sessione</th><th>Attività uditiva</th><th>Durata</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Riscaldamento</td><td>Canto e identificazione di intervalli</td><td>5 min</td></tr>
+    <tr><td>Lavoro armonico</td><td>Quiz di qualità degli accordi con risposta MIDI</td><td>10 min</td></tr>
+    <tr><td>Repertorio</td><td>Ricavare la griglia a orecchio prima di leggere lo spartito</td><td>10 min</td></tr>
+    <tr><td>Defaticamento</td><td>Domanda e risposta su brevi frasi</td><td>5 min</td></tr>
+  </tbody>
+</table>
 
-<p>Avancez dans cet ordre — brûler des étapes crée des lacunes :</p>
+<p>Totale: 30 minuti in cui l’ear training attraversa tutta la sessione, invece di restare relegato in un blocco a parte che si salta appena arriva la stanchezza.</p>
+
+<h2 id="free-vs-paid-ear-training-features">Funzionalità gratuite vs a pagamento</h2>
+
+<p>Le versioni gratuite includono di solito esercizi sugli intervalli e semplici quiz sulla qualità degli accordi. I piani a pagamento aggiungono dettato di progressioni, domanda e risposta, valutazione tramite tastiera MIDI e integrazione in un percorso di armonia completo.</p>
+
+<p>Jazzify offre moduli di ear training sia nelle quest gratuite introduttive sia nel percorso premium: riconoscimento di accordi, riproduzione di frasi e ascolto di progressioni con input MIDI direttamente nel browser.</p>
+
+<h2 id="ear-training-without-an-app-low-tech-alternatives">Allenare l’orecchio senza app: le alternative semplici</h2>
+
+<p>Prima delle app, gli studenti di jazz allenavano l’orecchio con:</p>
+
+<ul>
+  <li><strong>Il canto sui dischi</strong> — ritrovare l’intonazione esatta di un cantante o di un fiato su uno standard.</li>
+  <li><strong>Le linee di basso a orecchio</strong> — individuare le fondamentali su un disco prima di controllare la griglia.</li>
+  <li><strong>Il dettato a due</strong> — un insegnante o un amico suona accordi e tu li nomini.</li>
+</ul>
+
+<p>Questi metodi funzionano ancora e non costano nulla. Le app offrono struttura, difficoltà progressiva e verifica istantanea — ma l’abilità di fondo resta identica: ascoltare, identificare, riprodurre.</p>
+
+<h2 id="evaluating-an-ear-training-app-quick-checklist">Valutare un’app: check-list rapida</h2>
+
+<ul>
+  <li>Mette alla prova qualità di accordi oltre le triadi maggiori e minori?</li>
+  <li>Puoi rispondere suonando su una tastiera MIDI anziché premere solo pulsanti?</li>
+  <li>Propone esercizi su progressioni (ii-V-I, blues, turnaround)?</li>
+  <li>L’ear training è integrato nel percorso di armonia e improvvisazione?</li>
+  <li>Include esercizi di domanda e risposta sulle frasi?</li>
+  <li>Consente di lavorare in tonalità minore e con le estensioni?</li>
+</ul>
+
+<p>Se conti tre «no» o più, si tratta di uno strumento generalista, non di un’app jazz.</p>
+
+<h2 id="progression-difficulty-levels-in-ear-training">Livelli di difficoltà progressivi nell’ear training</h2>
+
+<p>Avanza in quest’ordine — saltare i passaggi crea lacune:</p>
 
 <ol>
-  <li>Triades majeures vs mineures</li>
+  <li>Triadi maggiori vs minori</li>
   <li>maj7 vs m7 vs dom7</li>
-  <li>m7b5 et dim7</li>
-  <li>ii-V-I dans une seule tonalité (tempo lent)</li>
-  <li>ii-V-I dans des tonalités aléatoires</li>
-  <li>Turnarounds et dominantes backdoor</li>
-  <li>Courtes phrases mélodiques (2 mesures) fondées sur les notes d’accord</li>
+  <li>m7b5 e dim7</li>
+  <li>ii-V-I in una sola tonalità (tempo lento)</li>
+  <li>ii-V-I in tonalità casuali</li>
+  <li>Turnaround e dominanti backdoor</li>
+  <li>Brevi frasi melodiche (2 battute) costruite sulle note dell’accordo</li>
 </ol>
 
-<p>Consacrez au moins une semaine à chaque palier avant de passer au suivant. Les quêtes de formation auditive de Jazzify suivent une progression similaire et ajustent la difficulté selon votre précision.</p>
+<p>Dedica almeno una settimana a ogni gradino prima di passare al successivo. Le quest di ear training di Jazzify seguono una progressione simile e adattano la difficoltà alla tua precisione.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="summary">Riepilogo</h2>
 
 <ul>
-  <li>La formation auditive jazz exige de reconnaître qualités d’accords, progressions, notes guides et phrases — pas uniquement des intervalles.</li>
-  <li>Choisissez une application compatible MIDI afin de rejouer ce que vous entendez.</li>
-  <li>Intégrez le travail de l’oreille à l’harmonie et au répertoire plutôt que de l’isoler.</li>
-  <li>Chantez chaque intervalle et chaque phrase avant de les jouer au clavier.</li>
-  <li>Jazzify associe la formation auditive à des quêtes guidées d’harmonie et d’improvisation dans le navigateur.</li>
+  <li>L’ear training jazz richiede di riconoscere qualità di accordi, progressioni, note guida e frasi — non solo intervalli.</li>
+  <li>Scegli un’app compatibile con il MIDI per poter risuonare ciò che ascolti.</li>
+  <li>Integra il lavoro sull’orecchio con armonia e repertorio invece di isolarlo.</li>
+  <li>Canta ogni intervallo e ogni frase prima di suonarli alla tastiera.</li>
+  <li>Jazzify combina l’ear training con quest guidate di armonia e improvvisazione nel browser.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-ear-training-app_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-ear-training-app" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

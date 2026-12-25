@@ -1,5 +1,6 @@
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
+import { blogCtaCardIntegration } from './src/lib/blogCtaCardIntegration.mjs';
 
 export default defineConfig({
   site: 'https://en.jazzify.jp',
@@ -10,5 +11,5 @@ export default defineConfig({
   build: {
     format: 'directory',
   },
-  integrations: [sitemap()],
+  integrations: [sitemap(), blogCtaCardIntegration({ locale: 'en' })],
 });

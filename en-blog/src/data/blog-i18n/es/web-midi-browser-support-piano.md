@@ -1,160 +1,160 @@
 ---
-title: "Compatibilité Web MIDI des navigateurs pour le piano : Chrome, Safari et Firefox"
+title: "Compatibilidad de Web MIDI en navegadores para piano: Chrome, Safari y Firefox"
 slug: "web-midi-browser-support-piano"
 translationKey: "web-midi-browser-support-piano"
-description: "La compatibilité Web MIDI pour le piano expliquée : Chrome, Edge, Safari et Firefox sur ordinateur et mobile, autorisations, latence et conseils pour travailler le jazz."
-primaryKeyword: "compatibilité Web MIDI navigateur piano"
-secondaryKeywords: ["API Web MIDI piano","clavier MIDI Chrome","Safari Web MIDI iPad","cours de piano dans le navigateur"]
+description: "Compatibilidad de Web MIDI para piano explicada: Chrome, Edge, Safari y Firefox en ordenador y móvil, permisos, latencia y recomendaciones para practicar jazz."
+primaryKeyword: "compatibilidad web midi navegadores piano"
+secondaryKeywords: ["API Web MIDI piano","teclado MIDI Chrome","Web MIDI Safari iPad","clases de piano en navegador"]
 originalUrl: "https://es.jazzify.jp/blog/web-midi-browser-support-piano/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "gear-setup"
-categoryLabel: "Matériel & config"
-tags: ["compatibilité Web MIDI navigateur piano","API Web MIDI piano","clavier MIDI Chrome","Safari Web MIDI iPad","cours de piano dans le navigateur"]
+categoryLabel: "Equipo y configuración"
+tags: ["compatibilidad web midi navegadores piano","API Web MIDI piano","teclado MIDI Chrome","Web MIDI Safari iPad","clases de piano en navegador"]
 relatedSlugs: ["midi-keyboard-vs-digital-piano-jazz","weighted-vs-synth-action-keys-jazz","midi-sustain-pedal-setup"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>La <strong>compatibilité Web MIDI des navigateurs</strong> détermine si votre clavier MIDI peut communiquer avec un cours de piano jazz en ligne sans installer de plugin ni d’application native. L’API Web MIDI expose les contrôleurs connectés à JavaScript afin que les plateformes d’entraînement lisent en temps réel les messages note-on, la vélocité et les données de la pédale de sustain.</p>
+<p>La <strong>compatibilidad de Web MIDI en el navegador</strong> determina si tu teclado MIDI puede comunicarse con una clase de piano jazz en línea sin instalar complementos ni aplicaciones nativas. La API Web MIDI expone los controladores conectados a JavaScript para que los sitios de práctica puedan leer en tiempo real los eventos de pulsación de nota, la velocidad y los datos del pedal de sustain.</p>
 
-<p>Ce guide compare Chrome, Edge, Safari et Firefox sur ordinateur et mobile, explique les demandes d’autorisation et vous indique quel navigateur choisir pour le comping, les exercices d’improvisation et la formation auditive.</p>
+<p>Esta guía compara Chrome, Edge, Safari y Firefox en ordenador y dispositivos móviles, explica las solicitudes de permisos y recomienda qué navegador usar para el comping, los ejercicios de improvisación y el entrenamiento auditivo.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=web-midi-browser-support-piano_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="web-midi-browser-support-piano" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#what-the-web-midi-api-does">Ce que fait l’API Web MIDI</a></li><li><a href="#desktop-browser-comparison">Comparatif des navigateurs sur ordinateur</a></li><li><a href="#mobile-and-tablet-support">Prise en charge sur mobile et tablette</a></li><li><a href="#how-midi-permission-prompts-work">Fonctionnement des demandes d’autorisation MIDI</a></li><li><a href="#latency-expectations-for-jazz-piano">Latence à prévoir pour le piano jazz</a></li><li><a href="#why-firefox-lacks-web-midi">Pourquoi Firefox ne prend pas en charge Web MIDI</a></li><li><a href="#safari-specific-tips-on-mac-and-ipad">Astuces spécifiques à Safari sur Mac et iPad</a></li><li><a href="#security-and-privacy-considerations">Sécurité et confidentialité</a></li><li><a href="#testing-whether-your-browser-supports-web-midi">Vérifier si votre navigateur prend en charge Web MIDI</a></li><li><a href="#choosing-a-browser-for-different-practice-goals">Choisir un navigateur selon vos objectifs de travail</a></li><li><a href="#future-proofing-your-browser-choice">Pérenniser le choix de votre navigateur</a></li><li><a href="#offline-and-connectivity-edge-cases">Travail hors ligne et cas particuliers de connexion</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=web-midi-browser-support-piano_top" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="top" data-article-slug="web-midi-browser-support-piano" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Plan Coaching: prueba gratuita de 7 días, luego 13 $/mes durante 2 meses" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#what-the-web-midi-api-does">Qué hace la API Web MIDI</a></li><li><a href="#desktop-browser-comparison">Comparativa de navegadores de escritorio</a></li><li><a href="#mobile-and-tablet-support">Compatibilidad en móviles y tabletas</a></li><li><a href="#how-midi-permission-prompts-work">Cómo funcionan los permisos MIDI</a></li><li><a href="#latency-expectations-for-jazz-piano">Latencia esperada para piano jazz</a></li><li><a href="#why-firefox-lacks-web-midi">Por qué Firefox no incluye Web MIDI</a></li><li><a href="#safari-specific-tips-on-mac-and-ipad">Consejos específicos para Safari en Mac y iPad</a></li><li><a href="#security-and-privacy-considerations">Consideraciones de seguridad y privacidad</a></li><li><a href="#testing-whether-your-browser-supports-web-midi">Cómo comprobar si tu navegador admite Web MIDI</a></li><li><a href="#choosing-a-browser-for-different-practice-goals">Qué navegador elegir según tus objetivos de práctica</a></li><li><a href="#future-proofing-your-browser-choice">Cómo elegir un navegador preparado para el futuro</a></li><li><a href="#offline-and-connectivity-edge-cases">Uso sin conexión y casos límite de conectividad</a></li><li><a href="#summary">Resumen</a></li></ol></nav>
 
-<h2 id="what-the-web-midi-api-does">Ce que fait l’API Web MIDI</h2>
+<h2 id="what-the-web-midi-api-does">Qué hace la API Web MIDI</h2>
 
-<p>Lorsqu’un site demande l’accès, le navigateur recense les entrées MIDI disponibles — généralement votre clavier USB ou Bluetooth. Chaque touche enfoncée envoie un message contenant un numéro de note (0–127), une vélocité et un canal. Le C central correspond à la note 60. Un accord de G7 peut ainsi arriver sous la forme des notes G3, B3, D4 et F4 avec leurs vélocités respectives.</p>
+<p>Cuando un sitio solicita acceso, el navegador muestra las entradas MIDI disponibles, normalmente tu teclado USB o Bluetooth. Cada pulsación envía un mensaje con un número de nota (0–127), velocidad y canal. El C central es la nota 60. Un acorde G7 puede llegar como las notas G3, B3, D4 y F4 con velocidades individuales.</p>
 
-<p>L’API transmet également les messages de changement de contrôle (Control Change). La pédale de sustain envoie généralement le CC 64 : valeur 127 enfoncée, 0 relâchée. Les exercices de voicings jazz dépendent souvent d’un suivi précis de la pédale pour un comping lié.</p>
+<p>La API también informa de los mensajes de cambio de control (CC). El pedal de sustain suele enviar CC 64: valor 127 al pisarlo y 0 al soltarlo. Los ejercicios de voicings de jazz a menudo dependen de una lectura precisa del estado del pedal para lograr un comping legato.</p>
 
-<h2 id="desktop-browser-comparison">Comparatif des navigateurs sur ordinateur</h2>
-
-<table>
-  <thead>
-    <tr><th>Navigateur</th><th>Web MIDI</th><th>Remarques par plateforme</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>Google Chrome</td><td>Prise en charge complète</td><td>Choix par défaut pour les sites de travail jazz ; stable depuis Chrome 43</td></tr>
-    <tr><td>Microsoft Edge</td><td>Prise en charge complète</td><td>Basé sur Chromium ; se comporte comme Chrome pour les autorisations MIDI</td></tr>
-    <tr><td>Opera, Brave, Vivaldi</td><td>Prise en charge complète</td><td>Dérivés de Chromium ; vérifiez les paramètres du site en cas de blocage</td></tr>
-    <tr><td>Apple Safari (macOS)</td><td>Pris en charge (Safari 16+)</td><td>À activer dans le menu Développement sur les anciennes versions ; invite au premier accès</td></tr>
-    <tr><td>Mozilla Firefox</td><td>Non pris en charge</td><td>Pas de Web MIDI ; utilisez Chrome ou Edge pour jouer avec un clavier</td></tr>
-  </tbody>
-</table>
-
-<p>Pour une configuration USB sous Windows, consultez notre guide pour <a href="https://es.jazzify.jp/blog/connect-midi-keyboard-windows/">connecter un clavier MIDI sous Windows</a>. Pour les salles équipées de Chromebook, consultez le guide pour <a href="https://es.jazzify.jp/blog/connect-midi-keyboard-chromebook/">connecter un clavier MIDI sur Chromebook</a>.</p>
-
-<h2 id="mobile-and-tablet-support">Prise en charge sur mobile et tablette</h2>
+<h2 id="desktop-browser-comparison">Comparativa de navegadores de escritorio</h2>
 
 <table>
   <thead>
-    <tr><th>Navigateur</th><th>iOS / iPadOS</th><th>Android</th></tr>
+    <tr><th>Navegador</th><th>Web MIDI</th><th>Notas por plataforma</th></tr>
   </thead>
   <tbody>
-    <tr><td>Safari</td><td>Pris en charge (iPadOS 16.4+)</td><td>N/A</td></tr>
-    <tr><td>Chrome</td><td>Pris en charge sur les versions récentes d’iPad</td><td>Pris en charge sur de nombreux appareils</td></tr>
-    <tr><td>Firefox</td><td>Non pris en charge</td><td>Limité / non recommandé</td></tr>
+    <tr><td>Google Chrome</td><td>Compatibilidad total</td><td>Opción predeterminada para sitios de práctica de jazz; estable desde Chrome 43</td></tr>
+    <tr><td>Microsoft Edge</td><td>Compatibilidad total</td><td>Basado en Chromium; se comporta como Chrome en cuanto a permisos MIDI</td></tr>
+    <tr><td>Opera, Brave, Vivaldi</td><td>Compatibilidad total</td><td>Derivados de Chromium; revisa la configuración del sitio si está bloqueado</td></tr>
+    <tr><td>Apple Safari (macOS)</td><td>Compatible (Safari 16+)</td><td>Actívalo en el menú Desarrollo en versiones anteriores; solicita permiso al primer acceso</td></tr>
+    <tr><td>Mozilla Firefox</td><td>No compatible</td><td>Sin Web MIDI; usa Chrome o Edge para la entrada de teclado</td></tr>
   </tbody>
 </table>
 
-<p>Si vous travaillez le jazz sur iPad, gardez iPadOS à jour et privilégiez Safari ou Chrome avec une connexion USB filaire. Le Bluetooth ajoute une latence qui affecte le swing au-delà d’environ 100 BPM.</p>
+<p>Para la configuración USB específica de Windows, consulta <a href="https://es.jazzify.jp/blog/connect-midi-keyboard-windows/">conectar un teclado MIDI a Windows</a>. Para aulas con Chromebook, consulta <a href="https://es.jazzify.jp/blog/connect-midi-keyboard-chromebook/">conectar un teclado MIDI a Chromebook</a>.</p>
 
-<h2 id="how-midi-permission-prompts-work">Fonctionnement des demandes d’autorisation MIDI</h2>
+<h2 id="mobile-and-tablet-support">Compatibilidad en móviles y tabletas</h2>
 
-<p>La première fois qu’un site appelle <code>navigator.requestMIDIAccess()</code>, le navigateur vous demande si vous autorisez l’accès aux appareils MIDI. Votre décision est enregistrée par origine (protocole + hôte + port).</p>
+<table>
+  <thead>
+    <tr><th>Navegador</th><th>iOS / iPadOS</th><th>Android</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Safari</td><td>Compatible (iPadOS 16.4+)</td><td>N/A</td></tr>
+    <tr><td>Chrome</td><td>Compatible en versiones recientes de iPad</td><td>Compatible en muchos dispositivos</td></tr>
+    <tr><td>Firefox</td><td>No compatible</td><td>Limitado / no recomendado</td></tr>
+  </tbody>
+</table>
 
-<p>Pour modifier l’autorisation ultérieurement :</p>
+<p>Los estudiantes de jazz con iPad deben mantener iPadOS actualizado y preferir Safari o Chrome con una conexión USB por cable. El Bluetooth añade una latencia que afecta al feel de swing en tempos superiores a unos 100 BPM.</p>
+
+<h2 id="how-midi-permission-prompts-work">Cómo funcionan los permisos MIDI</h2>
+
+<p>La primera vez que un sitio llama a <code>navigator.requestMIDIAccess()</code>, el navegador pregunta si deseas permitir el acceso a los dispositivos MIDI. La decisión se guarda por origen (esquema + host + puerto).</p>
+
+<p>Para cambiar el permiso más adelante:</p>
 
 <ul>
-  <li><strong>Chrome / Edge :</strong> icône de cadenas → Paramètres du site → Appareils MIDI.</li>
-  <li><strong>Safari (macOS) :</strong> Safari → Réglages pour ce site web → MIDI.</li>
-  <li><strong>Safari (iPad) :</strong> Réglages → Safari → Avancé → Données des sites web, ou réinitialisez l’autorisation pour le site depuis le menu de la page.</li>
+  <li><strong>Chrome / Edge:</strong> Icono del candado → Configuración del sitio → Dispositivos MIDI.</li>
+  <li><strong>Safari (macOS):</strong> Safari → Configuración para este sitio web → MIDI.</li>
+  <li><strong>Safari (iPad):</strong> Ajustes → Safari → Avanzado → Datos de sitios web, o restablécelo por sitio en el menú de la página.</li>
 </ul>
 
-<p>En navigation privée, l’autorisation peut ne pas être conservée : vous devrez peut-être la réaccorder à chaque session.</p>
+<p>Es posible que los modos de navegación privada no conserven el permiso y tengas que volver a autorizarlo en cada sesión.</p>
 
-<h2 id="latency-expectations-for-jazz-piano">Latence à prévoir pour le piano jazz</h2>
+<h2 id="latency-expectations-for-jazz-piano">Latencia esperada para piano jazz</h2>
 
-<p>La latence de bout en bout inclut le transport USB, la transmission MIDI dans le navigateur, la synthèse sonore et la mémoire tampon audio de sortie. Voici les plages habituelles en connexion filaire :</p>
+<p>La latencia total incluye el transporte USB, el envío MIDI del navegador, el procesamiento del sintetizador y el búfer de salida de audio. Rangos habituales con cable:</p>
 
 <ul>
-  <li><strong>Chrome sur ordinateur, USB :</strong> environ 5–20 ms — adapté au comping et au travail des solos.</li>
-  <li><strong>Safari sur iPad, USB :</strong> environ 10–25 ms — suffisant pour la plupart des exercices jazz.</li>
-  <li><strong>MIDI Bluetooth :</strong> environ 20–45 ms — perceptible sur les phrases bebop rapides et les figures rythmiques précises.</li>
+  <li><strong>Chrome de escritorio, USB:</strong> aproximadamente 5–20 ms — adecuado para comping y práctica de solos.</li>
+  <li><strong>Safari en iPad, USB:</strong> aproximadamente 10–25 ms — aceptable para la mayoría de los ejercicios de jazz.</li>
+  <li><strong>MIDI por Bluetooth:</strong> aproximadamente 20–45 ms — perceptible en líneas rápidas de bebop y figuras rítmicas ajustadas.</li>
 </ul>
 
-<p>Si le délai vous gêne sur ordinateur, réduisez la taille du tampon audio de l’application et fermez les autres onglets. Notre <a href="https://es.jazzify.jp/blog/reduce-midi-latency-piano/">guide sur la latence MIDI</a> détaille les réglages au niveau du système d’exploitation.</p>
+<p>Si el retraso te molesta en el ordenador, reduce el búfer de audio de la aplicación y cierra otras pestañas. Nuestra <a href="https://es.jazzify.jp/blog/reduce-midi-latency-piano/">guía de latencia MIDI</a> explica los ajustes a nivel de sistema operativo.</p>
 
-<h2 id="why-firefox-lacks-web-midi">Pourquoi Firefox ne prend pas en charge Web MIDI</h2>
+<h2 id="why-firefox-lacks-web-midi">Por qué Firefox no incluye Web MIDI</h2>
 
-<p>Mozilla n’a pas intégré Web MIDI dans Firefox sur ordinateur ni sur mobile, invoquant des préoccupations liées à la sécurité et à l’empreinte numérique (fingerprinting). Les solutions de contournement comme le mappage du clavier d’ordinateur ne transmettent ni la vélocité ni la pédale, ce qui est insuffisant pour un apprentissage sérieux du jazz.</p>
+<p>Mozilla no ha incorporado Web MIDI en Firefox para escritorio ni móvil debido a preocupaciones de seguridad y fingerprinting. Las alternativas como mapear el teclado al QWERTY no envían datos de velocidad ni de pedal, lo cual resulta insuficiente para una pedagogía seria de jazz.</p>
 
-<p>Si Firefox est votre navigateur par défaut, installez simplement Chrome ou Edge à côté pour vos séances de piano. Aucun compte ni synchronisation n’est nécessaire.</p>
+<p>Si Firefox es tu navegador predeterminado, instala Chrome o Edge solo para tus prácticas de piano. No necesitas iniciar sesión ni sincronizar datos.</p>
 
-<h2 id="safari-specific-tips-on-mac-and-ipad">Astuces spécifiques à Safari sur Mac et iPad</h2>
+<h2 id="safari-specific-tips-on-mac-and-ipad">Consejos específicos para Safari en Mac y iPad</h2>
 
-<p>Safari 16 sur macOS Ventura a ajouté la prise en charge de Web MIDI. Si un site reste silencieux sans message d’erreur :</p>
+<p>Safari 16 en macOS Ventura añadió Web MIDI. Si un sitio no detecta el teclado:</p>
 
 <ol>
-  <li>Vérifiez que Safari est à jour via Réglages Système ou Mise à jour de logiciels.</li>
-  <li>Branchez le clavier avant de charger la page de la leçon.</li>
-  <li>Assurez-vous qu’aucune autre application (GarageBand, Logic) ne monopolise l’accès MIDI.</li>
-  <li>Rechargez la page après avoir accordé l’autorisation — certains sites n’initialisent le MIDI qu’une seule fois au chargement.</li>
+  <li>Confirma que Safari esté actualizado desde Ajustes del Sistema o Actualización de software.</li>
+  <li>Conecta el teclado antes de cargar la página de la lección.</li>
+  <li>Comprueba que ninguna otra aplicación (GarageBand, Logic) tenga acceso exclusivo al MIDI.</li>
+  <li>Recarga la página después de conceder el permiso, ya que algunos sitios inicializan MIDI solo una vez al cargar.</li>
 </ol>
 
-<p>Sur iPad, utilisez les adaptateurs appareil photo Lightning ou USB-C d’Apple pour les claviers class-compliant ; les adaptateurs génériques échouent souvent à transmettre le signal MIDI.</p>
+<p>En iPad, usa los adaptadores de cámara Lightning o USB-C de Apple para teclados class-compliant; los adaptadores genéricos suelen fallar al transmitir MIDI.</p>
 
-<h2 id="security-and-privacy-considerations">Sécurité et confidentialité</h2>
+<h2 id="security-and-privacy-considerations">Consideraciones de seguridad y privacidad</h2>
 
-<p>L’accès MIDI permet à un site de lire les touches que vous jouez tant que l’onglet est actif. Les plateformes pédagogiques sérieuses utilisent ces données uniquement pour le retour d’exercice. Limitez-vous aux sites HTTPS de confiance et refusez l’autorisation sur les domaines inconnus.</p>
+<p>El acceso MIDI permite que un sitio lea qué teclas pulsas mientras la pestaña está activa. Las plataformas educativas de confianza usan esto únicamente para darte retroalimentación en la lección. Limítate a sitios HTTPS fiables y deniega el permiso en dominios desconocidos.</p>
 
-<p>Web MIDI ne donne aucun accès aux fichiers de votre ordinateur ni à votre microphone — uniquement aux ports MIDI connectés que vous approuvez.</p>
+<p>Web MIDI no da acceso a los archivos de tu ordenador ni al micrófono: solo a los puertos MIDI conectados que tú apruebes.</p>
 
-<h2 id="testing-whether-your-browser-supports-web-midi">Vérifier si votre navigateur prend en charge Web MIDI</h2>
+<h2 id="testing-whether-your-browser-supports-web-midi">Cómo comprobar si tu navegador admite Web MIDI</h2>
 
-<p>Une fois votre clavier branché :</p>
+<p>Después de conectar un teclado:</p>
 
 <ol>
-  <li>Ouvrez votre site de travail jazz dans Chrome, Edge ou Safari.</li>
-  <li>Autorisez l’accès MIDI lorsque la demande s’affiche.</li>
-  <li>Jouez C4, E4, G4 — un arpège de Cmaj7. Le retour visuel doit correspondre à chaque note.</li>
-  <li>Enfoncez la pédale de sustain et tenez un Dm7 (D–F–A–C). Relâchez la pédale : l’accord doit s’interrompre nettement, sauf si l’application simule la résonance sympathique.</li>
+  <li>Abre tu sitio de práctica de jazz en Chrome, Edge o Safari.</li>
+  <li>Permite el acceso MIDI cuando aparezca el aviso.</li>
+  <li>Toca C4, E4 y G4 (un arpegio de Cmaj7). La respuesta visual debe coincidir con cada nota.</li>
+  <li>Pisa el pedal de sustain y mantén un Dm7 (D–F–A–C). Suelta el pedal; la armonía debe detenerse con claridad, salvo que la aplicación modele resonancia simpática.</li>
 </ol>
 
-<p>Si rien ne se passe dans Firefox, changez simplement de navigateur : c’est le comportement attendu, pas une panne de votre clavier.</p>
+<p>Si no ocurre nada en Firefox, cambia de navegador: es el comportamiento esperado, no una avería del teclado.</p>
 
-<h2 id="choosing-a-browser-for-different-practice-goals">Choisir un navigateur selon vos objectifs de travail</h2>
-
-<ul>
-  <li><strong>Leçons structurées et pistes d’accompagnement :</strong> Chrome sur Windows, Mac ou Chromebook.</li>
-  <li><strong>Entraînement nomade sur iPad :</strong> Safari avec connexion USB filaire.</li>
-  <li><strong>Salles informatiques scolaires sur Chromebook :</strong> Chrome avec autorisations MIDI approuvées par le service informatique.</li>
-  <li><strong>Simple lecture de grilles d’accords (sans saisie) :</strong> n’importe quel navigateur — Web MIDI n’est pas nécessaire.</li>
-</ul>
-
-<h2 id="future-proofing-your-browser-choice">Pérenniser le choix de votre navigateur</h2>
-
-<p>Comme Web MIDI est directement intégré au moteur du navigateur, les outils basés sur Chromium suivent au plus près l’implémentation de Chrome. Si vous changez de navigateur après une mise à jour système, refaites un test chromatique de cinq notes (de C4 à E4) avant de lancer un module évalué. Sur macOS et iPadOS, Safari modifie parfois le stockage des autorisations après une mise à jour majeure d’iPadOS : repassez vérifier les paramètres du site à chaque nouvelle version du système.</p>
-
-<p>Ajoutez une page de test fixe ou votre URL d’entraînement principale à vos favoris pour garder des demandes d’autorisation prévisibles. Évitez de travailler depuis les navigateurs intégrés aux applications (réseaux sociaux, messageries) : ils exposent rarement Web MIDI, même lorsque le navigateur du système le prend en charge.</p>
-
-<h2 id="offline-and-connectivity-edge-cases">Travail hors ligne et cas particuliers de connexion</h2>
-
-<p>Une fois la page de la leçon chargée, Web MIDI n’exige pas une connexion internet permanente, mais beaucoup d’applications diffusent leurs échantillons audio depuis le réseau. Si le Wi-Fi coupe en pleine séance, l’entrée MIDI peut continuer à fonctionner tandis que l’audio d’accompagnement s’arrête — ce qui peut faire croire à une déconnexion du clavier. Téléchargez les modules utilisables hors ligne lorsqu’ils existent, ou utilisez un métronome local et travaillez votre comping en silence en déplacement sans connexion fiable.</p>
-
-<p>Les VPN d’entreprise perturbent parfois les connexions localhost ou WebSocket sécurisées utilisées par certaines applications web. Si le MIDI fonctionne sur votre réseau domestique mais échoue sous VPN, faites un essai en désactivant le VPN avant de contacter le support informatique.</p>
-
-<h2 id="summary">En résumé</h2>
+<h2 id="choosing-a-browser-for-different-practice-goals">Qué navegador elegir según tus objetivos de práctica</h2>
 
 <ul>
-  <li>Chrome, Edge et Safari prennent en charge Web MIDI pour utiliser un véritable clavier MIDI.</li>
-  <li>Firefox ne prend pas en charge Web MIDI : utilisez un autre navigateur pour vos cours de piano.</li>
-  <li>Accordez l’autorisation MIDI site par site ; réinitialisez-la dans les paramètres du site en cas de blocage.</li>
-  <li>Une connexion USB filaire offre la latence la plus faible pour le comping et l’improvisation jazz.</li>
-  <li>Sur iPad, Safari Web MIDI requiert iPadOS 16.4 ou une version ultérieure.</li>
-  <li>Testez toujours des arpèges et la pédale de sustain avant de compter sur un navigateur pour votre routine quotidienne.</li>
+  <li><strong>Lecciones estructuradas y play-alongs:</strong> Chrome en Windows, Mac o Chromebook.</li>
+  <li><strong>Práctica de viaje con iPad:</strong> Safari con conexión USB por cable.</li>
+  <li><strong>Aulas escolares con Chromebook:</strong> Chrome con permisos MIDI aprobados por TI.</li>
+  <li><strong>Solo lectura de cifrados (sin entrada):</strong> Cualquier navegador — no se necesita Web MIDI.</li>
 </ul>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=web-midi-browser-support-piano_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="web-midi-browser-support-piano" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<h2 id="future-proofing-your-browser-choice">Cómo elegir un navegador preparado para el futuro</h2>
+
+<p>Como Web MIDI vive dentro del motor del navegador, las herramientas basadas en Chromium siguen muy de cerca la implementación de Chrome. Si cambias de navegador tras una actualización del sistema operativo, vuelve a hacer una comprobación cromática de cinco notas (de C4 a E4) antes de iniciar una lección evaluada. Safari en macOS e iPadOS modifica de vez en cuando el almacenamiento de permisos tras grandes actualizaciones de iPadOS; revisa la Configuración del sitio una vez por versión del sistema.</p>
+
+<p>Guarda en marcadores una página fija de prueba o tu URL principal de práctica para que los permisos resulten predecibles. Evita practicar en navegadores integrados dentro de aplicaciones (redes sociales, mensajería); rara vez exponen Web MIDI aunque el navegador del sistema sí sea compatible.</p>
+
+<h2 id="offline-and-connectivity-edge-cases">Uso sin conexión y casos límite de conectividad</h2>
+
+<p>Web MIDI no necesita conexión constante a internet una vez cargada la página de la lección, pero muchas aplicaciones transmiten muestras de audio desde la red. Si el Wi-Fi se corta a mitad de la sesión, la entrada MIDI puede seguir funcionando mientras se detiene el audio de acompañamiento, lo que puede confundirte y hacerte pensar que el teclado se desconectó. Descarga los módulos de lecciones sin conexión cuando estén disponibles, o usa un metrónomo local y haz comping en silencio si viajas sin conexión fiable.</p>
+
+<p>Las VPN corporativas a veces interfieren con localhost o con conexiones WebSocket seguras usadas por aplicaciones web. Si el MIDI funciona en tu red doméstica pero falla con VPN, haz una prueba desactivándola antes de abrir un ticket de soporte.</p>
+
+<h2 id="summary">Resumen</h2>
+
+<ul>
+  <li>Chrome, Edge y Safari admiten Web MIDI para la entrada real de teclados MIDI.</li>
+  <li>Firefox no admite Web MIDI: usa otro navegador para tus clases de piano.</li>
+  <li>Concede el permiso MIDI por sitio y restablécelo en la configuración si quedó bloqueado.</li>
+  <li>La conexión USB por cable ofrece la latencia más baja para comping e improvisación de jazz.</li>
+  <li>El iPad requiere iPadOS 16.4 o superior para Web MIDI en Safari.</li>
+  <li>Haz pruebas con arpegios y el pedal de sustain antes de confiar en un navegador para tu práctica diaria.</li>
+</ul>
+
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=web-midi-browser-support-piano_bottom" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="bottom" data-article-slug="web-midi-browser-support-piano" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Campaña del plan Coaching: prueba gratuita + primeros 2 meses por 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

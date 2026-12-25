@@ -1,173 +1,173 @@
 ---
-title: "Comment transcrire des solos de piano jazz : méthode pratique pour débutants"
+title: "Cómo transcribir solos de piano jazz: un método práctico para principiantes"
 slug: "how-to-transcribe-jazz-piano"
 translationKey: "how-to-transcribe-jazz-piano"
-description: "Apprenez à transcrire des solos de piano jazz grâce à une méthode accessible : choisir un extrait, relever rythme et hauteurs, analyser les phrases et réutiliser les idées."
-primaryKeyword: "comment transcrire solos piano jazz"
-secondaryKeywords: ["transcription jazz débutants", "apprendre le jazz à l’oreille", "formation auditive piano jazz", "relever un solo jazz"]
+description: "Aprende a transcribir solos de piano jazz con un método pensado para principiantes: elegir fragmentos, captar ritmo y alturas, analizar frases y aplicar las ideas."
+primaryKeyword: "cómo transcribir solos de piano jazz"
+secondaryKeywords: ["transcripción de jazz para principiantes", "aprender jazz de oído", "entrenamiento auditivo de piano jazz", "cómo transcribir solos de jazz"]
 originalUrl: "https://es.jazzify.jp/blog/how-to-transcribe-jazz-piano/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "practice-guides"
-categoryLabel: "Guides de pratique"
-tags: ["comment transcrire solos piano jazz", "transcription jazz débutants", "apprendre le jazz à l’oreille", "formation auditive piano jazz", "relever un solo jazz"]
-relatedSlugs: ["jazz-piano-technique-for-beginners","online-jazz-piano-lessons-guide","best-online-jazz-piano-course"]
+categoryLabel: "Guías de práctica"
+tags: ["cómo transcribir solos de piano jazz", "transcripción de jazz para principiantes", "aprender jazz de oído", "entrenamiento auditivo de piano jazz", "cómo transcribir solos de jazz"]
+relatedSlugs: ["jazz-piano-technique-for-beginners", "online-jazz-piano-lessons-guide", "best-online-jazz-piano-course"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Apprendre <strong>comment transcrire des solos de piano jazz</strong> relie votre oreille, votre théorie, votre rythme et votre technique. En revanche, « transcrire un solo entier » est un mauvais conseil pour un débutant qui ne sait pas encore entendre nettement une courte phrase.</p>
+<p>Aprender <strong>cómo transcribir solos de piano jazz</strong> conecta tu oído, la teoría, el ritmo y la técnica. Sin embargo, «transcribe un solo completo» es un mal consejo para principiantes cuando todavía no sabes escuchar con claridad una sola frase corta.</p>
 
-<p>Cette méthode rend la transcription jazz accessible. Vous choisirez un court extrait, relèverez son rythme puis ses hauteurs par étapes, vérifierez au piano, analyserez sans plaquer une théorie unique sur chaque note, et transformerez le résultat en vocabulaire musical réutilisable.</p>
+<p>Este método hace que la transcripción de jazz sea manejable. Elegirás un fragmento pequeño, escucharás su ritmo y sus alturas por etapas, lo comprobarás en el piano, lo analizarás sin forzar una única teoría sobre cada nota y convertirás el resultado en vocabulario musical utilizable.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=how-to-transcribe-jazz-piano_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="how-to-transcribe-jazz-piano" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#what-does-jazz-transcription-mean">Que signifie la transcription jazz ?</a></li><li><a href="#why-transcription-is-valuable-and-difficult">Pourquoi la transcription est précieuse — et exigeante</a></li><li><a href="#choose-the-right-first-excerpt">Choisir le bon premier extrait</a></li><li><a href="#prepare-the-recording-and-harmonic-map">Préparer l’enregistrement et la carte harmonique</a></li><li><a href="#a-step-by-step-jazz-transcription-method">Une méthode de transcription étape par étape</a></li><li><a href="#how-to-transcribe-piano-voicings">Comment transcrire les voicings de piano</a></li><li><a href="#analyze-without-forcing-the-result">Analyser sans forcer le résultat</a></li><li><a href="#turn-a-transcription-into-vocabulary">Transformer une transcription en vocabulaire</a></li><li><a href="#a-20-minute-transcription-practice-session">Une séance de transcription de 20 minutes</a></li><li><a href="#when-guided-help-is-useful">Quand un accompagnement guidé est utile</a></li><li><a href="#summary">Résumé</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=how-to-transcribe-jazz-piano_top" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="top" data-article-slug="how-to-transcribe-jazz-piano" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Plan Coaching: prueba gratuita de 7 días, luego 13 $/mes durante 2 meses" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#what-does-jazz-transcription-mean">¿Qué significa transcribir jazz?</a></li><li><a href="#why-transcription-is-valuable-and-difficult">Por qué la transcripción es valiosa y difícil a la vez</a></li><li><a href="#choose-the-right-first-excerpt">Cómo elegir el primer fragmento adecuado</a></li><li><a href="#prepare-the-recording-and-harmonic-map">Prepara la grabación y el mapa armónico</a></li><li><a href="#a-step-by-step-jazz-transcription-method">Un método paso a paso para transcribir jazz</a></li><li><a href="#how-to-transcribe-piano-voicings">Cómo transcribir voicings de piano</a></li><li><a href="#analyze-without-forcing-the-result">Analiza sin forzar el resultado</a></li><li><a href="#turn-a-transcription-into-vocabulary">Convierte una transcripción en vocabulario</a></li><li><a href="#a-20-minute-transcription-practice-session">Una sesión de práctica de transcripción de 20 minutos</a></li><li><a href="#when-guided-help-is-useful">Cuándo resulta útil contar con guía</a></li><li><a href="#summary">Resumen</a></li></ol></nav>
 
-<h2 id="what-does-jazz-transcription-mean">Que signifie la transcription jazz ?</h2>
+<h2 id="what-does-jazz-transcription-mean">¿Qué significa transcribir jazz?</h2>
 
-<p>La transcription jazz consiste à apprendre à l’oreille une interprétation enregistrée. Certains musiciens notent chaque note sur partition ; d’autres mémorisent et reproduisent la musique sans rien écrire. Les deux approches développent l’oreille.</p>
+<p>La transcripción de jazz consiste en aprender de oído una interpretación grabada. Algunos músicos escriben cada nota en partitura; otros memorizan y reproducen la música sin crear ningún papel. Ambos enfoques entrenan el oído.</p>
 
-<p>Le véritable objectif n’est pas d’empiler des feuilles noircies. Il s’agit de comprendre comment un musicien façonne le rythme, la mélodie, l’harmonie, l’articulation et la forme, puis d’assimiler ces choix assez profondément pour réutiliser l’idée sous-jacente dans votre propre jeu.</p>
+<p>El verdadero objetivo no es coleccionar transcripciones en papel, sino entender cómo un músico moldea el ritmo, la melodía, la armonía, la articulación y la forma, y después asimilar esas decisiones lo suficiente como para usar la idea subyacente en tu propia forma de tocar.</p>
 
-<aside><strong>À noter :</strong> l’écriture est précieuse car elle révèle les détails et conserve votre travail, mais le son doit rester prioritaire. Si vous ne savez ni chanter ni jouer la phrase, une page parfaitement écrite n’achève pas l’apprentissage.</aside>
+<aside><strong>Nota rápida:</strong> Escribir resulta útil porque revela detalles y conserva tu trabajo, pero el sonido debe seguir siendo lo principal. Si no puedes cantar o tocar la frase, una hoja aparentemente correcta no completa el proceso de aprendizaje.</aside>
 
-<h2 id="why-transcription-is-valuable-and-difficult">Pourquoi la transcription est précieuse — et exigeante</h2>
+<h2 id="why-transcription-is-valuable-and-difficult">Por qué la transcripción es valiosa y difícil a la vez</h2>
 
-<p>La transcription permet de confronter la théorie à la vraie musique. Un concept comme la résolution des notes guides devient limpide quand vous entendez un pianiste l’employer au cœur d’une phrase. Vous découvrez aussi ce que les manuels simplifient souvent : décalages rythmiques, anticipations, articulation, réharmonisations et notes qui ne prennent sens que dans le contexte.</p>
+<p>La transcripción te permite poner a prueba la teoría frente a la música real. Un concepto como la resolución de las notas guía se vuelve convincente cuando escuchas a un pianista usarlo dentro de una frase. También descubres detalles que los métodos escritos suelen simplificar: ritmos desplazados, anticipaciones, articulación, rearmonizaciones y notas que solo cobran sentido en contexto.</p>
 
-<p>C’est aussi un exercice exigeant. Un chorus entier peut prendre des jours ou des semaines à un débutant. Les notes du piano se chevauchent, la contrebasse et la batterie masquent les attaques, l’enregistrement peut aller vite et plusieurs lectures harmoniques peuvent expliquer la même ligne. Cette difficulté est normale : elle ne prouve absolument pas que la formation auditive « ne fonctionne pas » pour vous.</p>
+<p>También es exigente. Un chorus completo puede llevarle días o semanas a un principiante. Las notas del piano se superponen, el bajo y la batería enmascaran los ataques, la grabación puede ir rápida y varias explicaciones armónicas pueden encajar con la misma línea. Que te resulte difícil es normal; no demuestra que el entrenamiento auditivo «no funcione» para ti.</p>
 
-<h2 id="choose-the-right-first-excerpt">Choisir le bon premier extrait</h2>
+<h2 id="choose-the-right-first-excerpt">Cómo elegir el primer fragmento adecuado</h2>
 
-<p>Ne commencez pas par les trente-deux mesures les plus éblouissantes que vous ayez trouvées. Choisissez un extrait réunissant ces critères :</p>
+<p>No empieces por los treinta y dos compases más deslumbrantes que encuentres. Elige material que tenga:</p>
 
 <ul>
-  <li>deux à quatre mesures plutôt qu’un chorus complet ;</li>
-  <li>un son de piano clair et un tempo modéré ;</li>
-  <li>un morceau dont vous connaissez ou possédez la forme et la progression d’accords ;</li>
-  <li>une phrase que vous aimez vraiment et que vous parvenez à chanter approximativement ;</li>
-  <li>un objectif musical précis, par exemple une ligne sur ii-V-I ou un rythme de comping.</li>
+  <li>de dos a cuatro compases en lugar de un chorus completo;</li>
+  <li>un sonido de piano claro y un tempo moderado;</li>
+  <li>un tema cuya forma y progresión de acordes puedas consultar;</li>
+  <li>una frase que realmente disfrutes y puedas cantar de forma aproximada;</li>
+  <li>un solo aspecto musical que quieras estudiar, como una línea de ii-V-I o un ritmo de comping.</li>
 </ul>
 
-<p>De bons premiers projets incluent une courte phrase à la main droite, une résolution de dominante, un voicing de main gauche ou une figure de comping sur deux mesures. Réduisez la taille de la tâche jusqu’à pouvoir la mener à terme.</p>
+<p>Buenos primeros proyectos son una frase corta de mano derecha, una resolución de acorde dominante, un voicing de mano izquierda o una figura de comping de dos compases. Reduce la tarea hasta que puedas terminarla.</p>
 
-<h2 id="prepare-the-recording-and-harmonic-map">Préparer l’enregistrement et la carte harmonique</h2>
+<h2 id="prepare-the-recording-and-harmonic-map">Prepara la grabación y el mapa armónico</h2>
 
-<p>Utilisez une source légale qui permet de rejouer un passage précis. Un casque aide à distinguer les attaques et les voix intérieures. Les outils de ralentissement et de boucle sont pratiques, mais revenez régulièrement à la vitesse normale pour que la phrase garde son feel d’origine.</p>
+<p>Usa una fuente de grabación legal que te permita repetir una sección exacta. Los auriculares ayudan a percibir ataques y voces internas. Las herramientas de bucle y reducción de velocidad son útiles, pero vuelve con frecuencia a la velocidad original para que la frase no pierda su feel.</p>
 
-<p>Avant de traquer chaque note :</p>
+<p>Antes de buscar notas sueltas:</p>
 
 <ol>
-  <li>Identifiez le morceau et la position de l’extrait dans la forme.</li>
-  <li>Repérez la tonalité et les accords du lead sheet.</li>
-  <li>Comptez les mesures et localisez les temps forts.</li>
-  <li>Chantez la phrase de mémoire, loin de l’enregistrement.</li>
+  <li>Identifica el tema y la posición del fragmento dentro de la forma.</li>
+  <li>Encuentra la tonalidad y los acordes del lead sheet.</li>
+  <li>Cuenta los compases y localiza los tiempos fuertes.</li>
+  <li>Canta la frase de memoria sin escuchar la grabación.</li>
 </ol>
 
-<p>La grille n’est qu’une hypothèse, pas un corrigé absolu. Un soliste peut anticiper l’accord suivant, condenser un ii-V en une seule couleur, superposer une autre progression ou jouer une approche chromatique que le symbole imprimé seul n’explique pas.</p>
+<p>El cifrado es una hipótesis, no una hoja de respuestas. Un solista puede anticipar el siguiente acorde, simplificar un ii-V en un solo sonido, superponer otra progresión o tocar una aproximación cromática que no se explica únicamente con el símbolo impreso.</p>
 
-<h2 id="a-step-by-step-jazz-transcription-method">Une méthode de transcription étape par étape</h2>
+<h2 id="a-step-by-step-jazz-transcription-method">Un método paso a paso para transcribir jazz</h2>
 
-<h3>1. Boucler un court fragment</h3>
+<h3>1. Pon en bucle un fragmento corto</h3>
 
-<p>Commencez par un temps ou une petite cellule mélodique. Réécoutez jusqu’à entendre clairement le début, la fin et le contour. Si le fragment reste flou, raccourcissez-le encore.</p>
+<p>Empieza con un tiempo o una pequeña célula melódica. Repítelo hasta escuchar con claridad el inicio, el final y el contorno. Si el fragmento sigue sonando borroso, hazlo más corto.</p>
 
-<h3>2. Chanter avant de toucher le piano</h3>
+<h3>2. Canta antes de tocar el piano</h3>
 
-<p>Chantez la ligne sur des syllabes neutres. Chanter juste prouve que votre oreille a mémorisé le motif de façon stable. Chercher au hasard sur le clavier dès le début remplace l’écoute par le tâtonnement.</p>
+<p>Canta la línea con sílabas neutras. Cantar con precisión demuestra que tu oído ha formado una memoria estable. Si buscas a ciegas en el teclado primero, tus dedos sustituyen la escucha por el ensayo y error.</p>
 
-<h3>3. Capter le rythme en premier</h3>
+<h3>3. Capta primero el ritmo</h3>
 
-<p>Frappez la phrase dans vos mains, comptez la subdivision et notez les attaques comme les silences. Écrivez les hampes ou barres rythmiques avant les hauteurs. En jazz, des notes justes mal placées ne reproduisent pas la phrase.</p>
+<p>Palmea la frase, cuenta la subdivisión y marca los ataques y silencios. Escribe plicas o barras rítmicas antes de añadir alturas. En el jazz, notas correctas colocadas en el sitio equivocado no reproducen la frase.</p>
 
-<h3>4. Trouver les notes d’ancrage</h3>
+<h3>4. Encuentra las notas de anclaje</h3>
 
-<p>Repérez la première note, la dernière, les notes longues et celles placées sur les temps forts. Comparez-les aux notes de l’accord en cours. Ces repères découpent la phrase en intervalles plus petits et plus simples à entendre.</p>
+<p>Localiza la primera nota, la última, las notas largas y las que caen en tiempos fuertes. Compáralas con las notas del acorde del momento. Estos puntos de anclaje dividen la frase en intervalos más pequeños y fáciles de escuchar.</p>
 
-<h3>5. Combler les vides par intervalle et contour</h3>
+<h3>5. Completa los huecos por intervalo y contorno</h3>
 
-<p>Demandez-vous si la ligne monte ou descend, par degré conjoint ou par saut. Chantez chaque intervalle puis vérifiez-le au piano. Avancez depuis vos points d’ancrage plutôt que de deviner chaque note séparément.</p>
+<p>Pregúntate si la línea sube o baja, si avanza por grado conjunto o por salto. Canta cada intervalo y luego compruébalo en el piano. Trabaja desde anclajes estables en vez de adivinar cada nota de forma aislada.</p>
 
-<h3>6. Ajouter l’articulation et les nuances</h3>
+<h3>6. Añade articulación y dinámicas</h3>
 
-<p>Écoutez les accents, les notes fantômes (ghost notes), les liaisons legato, les attaques répétées, le placement swing et la dynamique. Ces détails renferment souvent plus de style que la simple liste des notes.</p>
+<p>Presta atención a los acentos, las ghost notes, las ligaduras, los ataques repetidos, la colocación del swing y la forma dinámica. Estos detalles suelen contener más estilo que la propia lista de alturas.</p>
 
-<h3>7. Noter et vérifier</h3>
+<h3>7. Escribe y verifica</h3>
 
-<p>Écrivez la phrase puis jouez-la avec l’enregistrement ralenti. Corrigez d’abord le rythme avant de vous préoccuper de l’orthographe enharmonique. Enfin, comparez à vitesse normale et repérez toute attaque qui ne tombe pas exactement ensemble.</p>
+<p>Anota la frase y tócala junto con la grabación a velocidad reducida. Corrige el ritmo antes de obsesionarte con la enarmonía. Por último, compárala a velocidad normal y escucha si algún ataque no encaja.</p>
 
-<h2 id="how-to-transcribe-piano-voicings">Comment transcrire les voicings de piano</h2>
+<h2 id="how-to-transcribe-piano-voicings">Cómo transcribir voicings de piano</h2>
 
-<p>Les accords sont plus difficiles à relever que les lignes monodiques, car plusieurs notes sonnent simultanément et s’éteignent à des vitesses différentes. Procédez par couches :</p>
+<p>Los acordes son más difíciles que las líneas de una sola nota porque varias alturas suenan a la vez y se apagan a ritmos distintos. Usa un enfoque por capas:</p>
 
 <ol>
-  <li>Entendez d’abord la basse ou le mouvement des fondamentales.</li>
-  <li>Identifiez la note la plus aiguë du voicing.</li>
-  <li>Cherchez la tierce et la septième, qui fixent la qualité de l’accord.</li>
-  <li>Ajoutez les voix intérieures une par une.</li>
-  <li>Vérifiez si une tension apparente ne fait pas plutôt partie de la mélodie ou d’une note tenue de l’accord précédent.</li>
+  <li>Escucha primero el bajo o el movimiento de la fundamental.</li>
+  <li>Identifica la nota superior del voicing.</li>
+  <li>Escucha la 3.ª y la 7.ª, que definen la cualidad del acorde.</li>
+  <li>Añade las voces internas una por una.</li>
+  <li>Comprueba si una aparente tensión podría formar parte de la melodía o ser una nota mantenida del acorde anterior.</li>
 </ol>
 
-<p>Des écoutes courtes et répétées sont plus fiables que de frapper de gros accords au hasard jusqu’à trouver quelque chose d’approchant. Si l’orchestre masque le voicing, marquez les notes incertaines au lieu d’inventer une certitude.</p>
+<p>Escuchar fragmentos cortos repetidamente es más fiable que golpear grandes clústeres hasta que algo se parezca. Si la banda enmascara el voicing, marca las notas dudosas en lugar de fingir que la respuesta es definitiva.</p>
 
-<h2 id="analyze-without-forcing-the-result">Analyser sans forcer le résultat</h2>
+<h2 id="analyze-without-forcing-the-result">Analiza sin forzar el resultado</h2>
 
-<p>Une fois les notes et le rythme stabilisés, interrogez la fonction de la phrase :</p>
+<p>Cuando las notas y el ritmo sean estables, pregúntate qué hace la frase:</p>
 
 <ul>
-  <li>Quelles notes sont des notes d’accord, des tensions, des approches ou des encerclements (enclosures) ?</li>
-  <li>Où la ligne se résout-elle ?</li>
-  <li>Le rythme commence-t-il avant le changement d’accord ?</li>
-  <li>Le pianiste traite-t-il deux accords écrits comme une seule sonorité ?</li>
-  <li>Plusieurs interprétations harmoniques sont-elles plausibles ?</li>
+  <li>¿Qué notas son notas del acorde, tensiones, aproximaciones o enclosures?</li>
+  <li>¿Dónde resuelve la línea?</li>
+  <li>¿Empieza el ritmo antes del cambio de acorde?</li>
+  <li>¿Está tratando el músico dos acordes escritos como un único sonido?</li>
+  <li>¿Podría haber más de una explicación armónica razonable?</li>
 </ul>
 
-<p>Une phrase sur Dm7-G7-Cmaj7 n’est pas obligée d’épeler chaque symbole à la lettre. Le pianiste peut rester sur une couleur globale de C majeur, prolonger Dm7 sur G7, sous-entendre une dominante substituée ou viser chromatiquement les notes guides.</p>
+<p>Una línea sobre Dm7-G7-Cmaj7 no tiene por qué delinear literalmente cada símbolo. El pianista puede usar un único sonido de C mayor, prolongar Dm7 sobre G7, sugerir un dominante sustituto o apuntar cromáticamente hacia las notas guía.</p>
 
-<aside><strong>Évitez le biais de confirmation :</strong> n’étiquetez pas chaque phrase de dominante comme « altérée » simplement parce que vous venez d’étudier cette gamme. Laissez les notes réelles, la résolution, le style et le contexte guider l’analyse.</aside>
+<aside><strong>Evita el sesgo de confirmación:</strong> No etiquetes cada frase dominante como «alterada» solo porque sea la escala que estudiaste hace poco. Deja que las notas reales, la resolución, el estilo y el contexto guíen la explicación.</aside>
 
-<h2 id="turn-a-transcription-into-vocabulary">Transformer une transcription en vocabulaire</h2>
+<h2 id="turn-a-transcription-into-vocabulary">Convierte una transcripción en vocabulario</h2>
 
-<p>Une transcription devient utile lorsqu’elle change votre manière de jouer. Suivez ce cycle d’appropriation :</p>
+<p>Una transcripción se vuelve útil cuando transforma tu manera de tocar. Completa este ciclo de aplicación:</p>
 
 <ol>
-  <li>Mémorisez la phrase et jouez-la avec l’enregistrement.</li>
-  <li>Jouez-la sur la progression d’origine sans l’enregistrement.</li>
-  <li>Transposez-la dans au moins trois tonalités.</li>
-  <li>Gardez le rythme tout en changeant plusieurs notes.</li>
-  <li>Gardez l’idée harmonique tout en inventant un nouveau rythme.</li>
-  <li>Réutilisez un fragment dans un autre morceau.</li>
+  <li>Memoriza la frase y tócala con la grabación.</li>
+  <li>Tócala sobre la progresión original sin la grabación.</li>
+  <li>Transpórtala al menos a tres tonalidades.</li>
+  <li>Conserva el ritmo, pero cambia varias alturas.</li>
+  <li>Conserva la idea armónica, pero inventa un ritmo nuevo.</li>
+  <li>Usa un fragmento en otro tema diferente.</li>
 </ol>
 
-<p>Ne collez pas un long plan mémorisé dans chaque solo. Extrayez plutôt un principe plus petit : une cellule rythmique, un encerclement, une ligne de notes guides ou une manière de retarder une résolution.</p>
+<p>No pegues un lick largo memorizado en cada solo. Extrae un principio más pequeño: una célula rítmica, un enclosure, una línea de notas guía o una forma de retrasar la resolución.</p>
 
-<h2 id="a-20-minute-transcription-practice-session">Une séance de transcription de 20 minutes</h2>
-
-<ul>
-  <li><strong>3 minutes :</strong> écouter le passage complet et le situer dans la forme.</li>
-  <li><strong>5 minutes :</strong> boucler, chanter et frapper un fragment.</li>
-  <li><strong>5 minutes :</strong> trouver les notes d’ancrage et compléter la phrase.</li>
-  <li><strong>3 minutes :</strong> noter et vérifier avec l’enregistrement.</li>
-  <li><strong>4 minutes :</strong> jouer, transposer et varier l’idée.</li>
-</ul>
-
-<p>Arrêtez-vous à un repère propre et reprenez le lendemain. Plusieurs études menées à bien sur deux mesures forment l’oreille bien plus sûrement qu’un solo complet abandonné en route.</p>
-
-<h2 id="when-guided-help-is-useful">Quand un accompagnement guidé est utile</h2>
-
-<p>Un regard extérieur peut vous faire gagner des heures lorsque l’enregistrement est dense ou que l’analyse harmonique prête à débat. Un professeur peut confirmer les hauteurs, expliquer une substitution classique et choisir un extrait adapté à votre niveau. Cet appui n’affaiblit pas la formation auditive : il évite au débutant de répéter pendant des semaines une erreur passée inaperçue.</p>
-
-<p>Jazzify complète très bien la transcription en vous permettant de pratiquer l’accord, la gamme, le rythme ou l’idée d’improvisation que vous venez de découvrir. Commencez par saisir le son à partir de l’enregistrement, puis répétez le concept dans différents contextes musicaux.</p>
-
-<h2 id="summary">Résumé</h2>
+<h2 id="a-20-minute-transcription-practice-session">Una sesión de práctica de transcripción de 20 minutos</h2>
 
 <ul>
-  <li>Commencez par deux à quatre mesures, pas par un chorus entier.</li>
-  <li>Repérez la forme et l’harmonie avant de chercher chaque note.</li>
-  <li>Chantez et relevez le rythme avant de tâtonner au piano.</li>
-  <li>Appuyez-vous sur les notes d’ancrage, le contour et les intervalles pour compléter la phrase.</li>
-  <li>Analysez seulement une fois la transcription stabilisée, en acceptant plusieurs lectures possibles.</li>
-  <li>Transposez et variez la phrase pour en faire un vrai vocabulaire plutôt qu’une pièce de musée.</li>
+  <li><strong>3 minutos:</strong> escucha el pasaje completo y ubícalo en la forma.</li>
+  <li><strong>5 minutos:</strong> pon en bucle, canta y palmea un fragmento.</li>
+  <li><strong>5 minutos:</strong> encuentra las notas de anclaje y completa las alturas.</li>
+  <li><strong>3 minutos:</strong> escribe y verifica con la grabación.</li>
+  <li><strong>4 minutos:</strong> toca, transporta y varía la idea.</li>
 </ul>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=how-to-transcribe-jazz-piano_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="how-to-transcribe-jazz-piano" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p>Detente en un punto limpio y continúa al día siguiente. Varios estudios terminados de dos compases desarrollan el oído de forma más fiable que un solo completo abandonado a medias.</p>
+
+<h2 id="when-guided-help-is-useful">Cuándo resulta útil contar con guía</h2>
+
+<p>El feedback puede ahorrarte horas cuando la grabación es densa o el análisis armónico resulta ambiguo. Un profesor puede confirmar alturas, explicar una sustitución habitual y ayudarte a elegir un fragmento adecuado para tu nivel. Ese apoyo no debilita el entrenamiento auditivo; evita que un principiante practique durante semanas un error inadvertido.</p>
+
+<p>Jazzify puede complementar la transcripción permitiéndote practicar el acorde, la escala, el ritmo o la idea de improvisación que descubriste. Primero asimila el sonido desde la grabación y luego repite el concepto en contextos musicales variados.</p>
+
+<h2 id="summary">Resumen</h2>
+
+<ul>
+  <li>Empieza con dos a cuatro compases, no con un chorus completo.</li>
+  <li>Traza la forma y la armonía antes de buscar cada nota.</li>
+  <li>Canta y capta el ritmo antes de buscar en el piano.</li>
+  <li>Usa notas de anclaje, contorno e intervalos para completar la frase.</li>
+  <li>Analiza una vez que la transcripción esté estable y acepta más de una interpretación posible.</li>
+  <li>Transporta y varía la frase para convertirla en vocabulario real y no en una pieza de museo.</li>
+</ul>
+
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=how-to-transcribe-jazz-piano_bottom" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="bottom" data-article-slug="how-to-transcribe-jazz-piano" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Campaña del plan Coaching: prueba gratuita + primeros 2 meses por 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

@@ -1,186 +1,186 @@
 ---
-title: "Apprendre le piano avec un clavier MIDI : la feuille de route jazz"
+title: "Cómo aprender piano con un teclado MIDI: hoja de ruta enfocada en el jazz"
 slug: "learn-piano-with-midi-keyboard"
 translationKey: "learn-piano-with-midi-keyboard"
-description: "Apprenez le piano avec un clavier MIDI grâce à une feuille de route jazz : matériel, posture, shell voicings, travail des ii–V–I et outils navigateur réagissant en temps réel."
-primaryKeyword: "apprendre le piano avec clavier MIDI"
-secondaryKeywords: ["clavier MIDI débutant","config MIDI piano jazz","pratique piano Web MIDI","apprendre piano jazz maison"]
+description: "Aprende piano con un teclado MIDI siguiendo una hoja de ruta centrada en el jazz: equipo, postura de manos, shell voicings, práctica de ii–V–I y herramientas en el navegador que responden en tiempo real."
+primaryKeyword: "aprender piano con teclado MIDI"
+secondaryKeywords: ["teclado MIDI para principiantes","configuración MIDI piano de jazz","práctica de piano Web MIDI","aprender piano de jazz en casa"]
 originalUrl: "https://es.jazzify.jp/blog/learn-piano-with-midi-keyboard/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "gear-setup"
-categoryLabel: "Matériel & config"
-tags: ["apprendre le piano avec clavier MIDI","clavier MIDI débutant","config MIDI piano jazz","pratique piano Web MIDI","apprendre piano jazz maison"]
+categoryLabel: "Equipo y configuración"
+tags: ["aprender piano con teclado MIDI","teclado MIDI para principiantes","configuración MIDI piano de jazz","práctica de piano Web MIDI","aprender piano de jazz en casa"]
 relatedSlugs: ["midi-keyboard-piano-lessons","midi-keyboard-practice","connect-midi-keyboard-ipad"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Vous pouvez <strong>apprendre le piano avec un clavier MIDI</strong> sans acheter d’instrument acoustique ni de piano numérique encombrant. Un contrôleur compact envoie des messages de note enfoncée et relâchée à votre ordinateur, tablette ou téléphone, où un logiciel les transforme en son et en retours immédiats. Pour le jazz, cette configuration est particulièrement pratique : elle vous permet de travailler les voicings, les lignes de notes guides et l’improvisation sur des pistes d’accompagnement ou des exercices guidés à toute heure.</p>
+<p>Puedes <strong>aprender piano con un teclado MIDI</strong> sin comprar un instrumento acústico ni un piano digital pesado. Un controlador compacto envía mensajes de nota encendida y apagada a tu ordenador, tableta o teléfono, donde el software los convierte en sonido y retroalimentación. Para el jazz, esta configuración resulta especialmente práctica porque te permite practicar voicings, líneas de notas guía e improvisación sobre pistas de acompañamiento o ejercicios guiados a cualquier hora.</p>
 
-<p>Cette feuille de route suppose que vous partez de zéro ou que vous reprenez après des années d’arrêt. Elle privilégie les compétences réellement utilisées par les pianistes de jazz — shell voicings, positions rootless, ressenti swing et formation auditive — plutôt que des études classiques qui ne se transposent pas directement aux standards.</p>
+<p>Esta hoja de ruta parte de la idea de que empiezas desde cero o retomas el teclado tras años sin tocar. Da prioridad a las habilidades que los pianistas de jazz usan de verdad —shell voicings, rootless voicings, feel de swing y entrenamiento auditivo— en lugar de estudios clásicos que no se trasladan directamente a los standards.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=learn-piano-with-midi-keyboard_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="learn-piano-with-midi-keyboard" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#what-a-midi-keyboard-does-and-does-not-do">Ce qu’un clavier MIDI fait (et ne fait pas)</a></li><li><a href="#minimum-gear-for-a-reliable-setup">Le matériel minimum pour une config fiable</a></li><li><a href="#week-1-2-physical-setup-and-note-geography">Semaines 1–2 : posture et repères sur le clavier</a></li><li><a href="#week-3-4-intervals-and-basic-seventh-chords">Semaines 3–4 : intervalles et accords de septième de base</a></li><li><a href="#month-2-shell-voicings-and-the-ii-v-i-in-c">Mois 2 : shell voicings et ii–V–I en C</a></li><li><a href="#month-3-swing-feel-and-comping-rhythm">Mois 3 : ressenti swing et rythme de comping</a></li><li><a href="#choosing-practice-software">Choisir un logiciel d’entraînement</a></li><li><a href="#common-mistakes-when-learning-on-midi">Erreurs courantes en apprenant sur MIDI</a></li><li><a href="#sample-12-week-progress-checklist">Exemple de feuille de route sur 12 semaines</a></li><li><a href="#month-4-ear-training-on-the-controller">Mois 4 : formation auditive sur le contrôleur</a></li><li><a href="#building-a-practice-space-at-home">Aménager son espace de travail à la maison</a></li><li><a href="#when-to-upgrade-your-keyboard">Quand passer à un clavier supérieur</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=learn-piano-with-midi-keyboard_top" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="top" data-article-slug="learn-piano-with-midi-keyboard" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Plan Coaching: prueba gratuita de 7 días, luego 13 $/mes durante 2 meses" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#what-a-midi-keyboard-does-and-does-not-do">Qué hace (y qué no hace) un teclado MIDI</a></li><li><a href="#minimum-gear-for-a-reliable-setup">Equipo mínimo para una configuración fiable</a></li><li><a href="#week-1-2-physical-setup-and-note-geography">Semanas 1–2: postura y geografía del teclado</a></li><li><a href="#week-3-4-intervals-and-basic-seventh-chords">Semanas 3–4: intervalos y acordes de séptima básicos</a></li><li><a href="#month-2-shell-voicings-and-the-ii-v-i-in-c">Mes 2: shell voicings y el ii–V–I en C</a></li><li><a href="#month-3-swing-feel-and-comping-rhythm">Mes 3: feel de swing y ritmo de comping</a></li><li><a href="#choosing-practice-software">Cómo elegir el software de práctica</a></li><li><a href="#common-mistakes-when-learning-on-midi">Errores comunes al aprender con MIDI</a></li><li><a href="#sample-12-week-progress-checklist">Ejemplo de lista de progreso de 12 semanas</a></li><li><a href="#month-4-ear-training-on-the-controller">Mes 4: entrenamiento auditivo con el controlador</a></li><li><a href="#building-a-practice-space-at-home">Cómo montar tu espacio de práctica en casa</a></li><li><a href="#when-to-upgrade-your-keyboard">Cuándo cambiar a un teclado superior</a></li><li><a href="#summary">Resumen</a></li></ol></nav>
 
-<h2 id="what-a-midi-keyboard-does-and-does-not-do">Ce qu’un clavier MIDI fait (et ne fait pas)</h2>
+<h2 id="what-a-midi-keyboard-does-and-does-not-do">Qué hace (y qué no hace) un teclado MIDI</h2>
 
-<p>Un clavier MIDI est un contrôleur. Il ne contient pas de sons de piano intégrés, sauf s’il s’agit d’un modèle hybride explicitement muni d’un générateur sonore. Quand vous appuyez sur le C central, le clavier envoie le numéro de note MIDI 60 accompagné d’une valeur de vélocité (0–127). Votre appli ou navigateur interprète ce message et produit le son via vos enceintes ou votre casque.</p>
+<p>Un teclado MIDI es un controlador. No contiene muestras de piano, salvo que se trate de un instrumento híbrido anunciado como «teclado MIDI con sonidos integrados». Cuando pulsas el C central, el teclado envía el número de nota MIDI 60 junto con un valor de velocidad (0–127). Tu app o navegador interpreta ese mensaje y genera audio a través de los altavoces o auriculares.</p>
 
-<p>Cette séparation est un avantage pour apprendre :</p>
+<p>Esa separación supone una ventaja para quienes están aprendiendo:</p>
 
 <ul>
-  <li>Vous pouvez changer de son — piano acoustique, Rhodes, nappes — sans acheter de matériel supplémentaire.</li>
-  <li>Les applis peuvent surligner les bonnes notes, évaluer le timing ou couper votre main gauche pendant que vous improvisez.</li>
-  <li>Un contrôleur 61 touches pèse quelques kilos et se glisse facilement sous un bureau.</li>
+  <li>Puedes cambiar entre sonidos de piano, Rhodes o sintetizador sin comprar hardware nuevo.</li>
+  <li>Las apps pueden resaltar las notas correctas, evaluar el ritmo o silenciar tu mano izquierda mientras improvisas.</li>
+  <li>Un controlador de 61 teclas pesa unos pocos kilos y cabe debajo del escritorio.</li>
 </ul>
 
-<p>Ce que vous perdez par rapport à un piano acoustique : le toucher lourd à marteaux sur les modèles d’entrée de gamme, l’étendue complète de 88 touches sur les petits claviers et la résonance sympathique des cordes. Pour débuter le jazz, ces compromis sont parfaitement acceptables si vous travaillez avec méthode.</p>
+<p>Lo que pierdes frente a un piano acústico: acción de macillos contrapesada en los controladores económicos, el rango completo de 88 teclas en los modelos compactos y la resonancia simpática de las cuerdas. Al principio de tu estudio de jazz, esos compromisos son aceptables si practicas de forma deliberada.</p>
 
-<h2 id="minimum-gear-for-a-reliable-setup">Le matériel minimum pour une config fiable</h2>
+<h2 id="minimum-gear-for-a-reliable-setup">Equipo mínimo para una configuración fiable</h2>
 
 <table>
   <thead>
-    <tr><th>Élément</th><th>Pourquoi c’est important pour le jazz</th></tr>
+    <tr><th>Elemento</th><th>Por qué importa en el jazz</th></tr>
   </thead>
   <tbody>
-    <tr><td>Clavier MIDI 61 touches (semi-lesté ou mieux)</td><td>Couvre confortablement le comping en F–G et offre assez d’étendue pour les voicings à deux mains dans la plupart des standards</td></tr>
-    <tr><td>Câble USB (compatible données)</td><td>Les câbles de charge seule échouent silencieusement ; utilisez celui fourni avec le clavier</td></tr>
-    <tr><td>Ordinateur, iPad ou iPhone</td><td>Fait tourner les applis navigateur en Web MIDI ou les logiciels natifs</td></tr>
-    <tr><td>Casque fermé</td><td>Permet d’entendre le mouvement de basse des voicings main gauche sans déranger les voisins</td></tr>
-    <tr><td>Pédale de sustain (CC 64)</td><td>Essentielle pour le comping en ballade et lier les notes d’accord d’une mesure à l’autre</td></tr>
+    <tr><td>Controlador MIDI de 61 teclas (semipesado o mejor)</td><td>Cubre con comodidad el comping en F–G y ofrece rango suficiente para voicings a dos manos en la mayoría de los standards</td></tr>
+    <tr><td>Cable USB (de datos)</td><td>Los cables solo de carga fallan en silencio; usa el cable que viene con el teclado</td></tr>
+    <tr><td>Ordenador, iPad o iPhone</td><td>Ejecuta apps de navegador con Web MIDI o software nativo de práctica</td></tr>
+    <tr><td>Auriculares cerrados</td><td>Permiten escuchar el movimiento del bajo en la mano izquierda sin molestar a los vecinos</td></tr>
+    <tr><td>Pedal de sustain (CC 64)</td><td>Esencial para acompañar baladas y conectar notas de acordes entre compases</td></tr>
   </tbody>
 </table>
 
-<p>Si vous voyagez souvent, lisez notre comparatif <a href="https://es.jazzify.jp/blog/49-vs-61-key-midi-keyboard-jazz/">49 ou 61 touches pour apprendre le piano jazz</a> avant de choisir un format plus petit.</p>
+<p>Si viajas a menudo, lee nuestra comparativa de <a href="https://es.jazzify.jp/blog/49-vs-61-key-midi-keyboard-jazz/">49 frente a 61 teclas para piano de jazz</a> antes de elegir un modelo más pequeño.</p>
 
-<h2 id="week-1-2-physical-setup-and-note-geography">Semaines 1–2 : posture et repères sur le clavier</h2>
+<h2 id="week-1-2-physical-setup-and-note-geography">Semanas 1–2: postura y geografía del teclado</h2>
 
-<p>Avant l’harmonie, installez la posture et la géographie du clavier. Asseyez-vous de manière à avoir les avant-bras à peu près parallèles au sol. Placez le clavier pour que le C central (MIDI 60) soit légèrement à gauche du centre — vous passerez plus de temps entre le F sous le C central et le C deux octaves au-dessus.</p>
+<p>Antes de entrar en la armonía, establece una buena postura y aprende a orientarte en el teclado. Siéntate de forma que los antebrazos queden aproximadamente paralelos al suelo. Coloca el teclado de modo que el C central (MIDI 60) quede ligeramente a la izquierda del centro: pasarás más tiempo entre el F por debajo del C central y el C dos octavas por encima.</p>
 
-<h3>Exercice quotidien de 10 minutes</h3>
+<h3>Ejercicio diario de 10 minutos</h3>
 
 <ol>
-  <li>Jouez la gamme de C majeur en montant et en descendant : C–D–E–F–G–A–B–C, mains séparées, à la noire = 60 BPM.</li>
-  <li>Nommez les touches blanches à voix haute en jouant : « C, D, E… » jusqu’à ne plus hésiter.</li>
-  <li>Repérez tous les C du clavier grâce aux groupes de deux touches noires.</li>
-  <li>Jouez C–E–G (triade de C majeur) à l’état fondamental, puis E–G–C (1er renversement), puis G–C–E (2e renversement).</li>
+  <li>Toca C mayor subiendo y bajando: C–D–E–F–G–A–B–C, con manos separadas, negra = 60 bpm.</li>
+  <li>Di en voz alta el nombre de las teclas blancas mientras tocas: «C, D, E…» hasta que no dudes.</li>
+  <li>Encuentra todas las teclas C del teclado usando como referencia el grupo de dos teclas negras.</li>
+  <li>Toca C–E–G (tríada de C mayor) en estado fundamental, después E–G–C (primera inversión) y luego G–C–E (segunda inversión).</li>
 </ol>
 
-<p>Surveillez la vélocité si votre appli l’affiche. Visez un son homogène entre les doigts 2, 3 et 4 — ceux que les voicings jazz sollicitent le plus.</p>
+<p>Registra la velocidad en tu app si dispone de esa función. Busca un sonido parejo entre los dedos 2, 3 y 4, que son los que más utilizan los voicings de jazz.</p>
 
-<h2 id="week-3-4-intervals-and-basic-seventh-chords">Semaines 3–4 : intervalles et accords de septième de base</h2>
+<h2 id="week-3-4-intervals-and-basic-seventh-chords">Semanas 3–4: intervalos y acordes de séptima básicos</h2>
 
-<p>L’harmonie jazz vit à travers les tierces et les septièmes. Apprenez à repérer visuellement une tierce mineure (C à E♭), une tierce majeure (C à E) et un triton (C à F♯) sur le clavier avant de mémoriser des tableaux d’accords.</p>
+<p>La armonía del jazz vive en las terceras y séptimas. Aprende a reconocer visualmente una tercera menor (de C a Eb), una tercera mayor (de C a E) y un tritono (de C a F#) en el teclado antes de memorizar tablas de cifrados.</p>
 
-<p>Construisez ces accords de septième depuis la fondamentale vers le haut :</p>
-
-<ul>
-  <li><strong>Cmaj7 :</strong> C–E–G–B</li>
-  <li><strong>Dm7 :</strong> D–F–A–C</li>
-  <li><strong>G7 :</strong> G–B–D–F</li>
-  <li><strong>Am7 :</strong> A–C–E–G</li>
-</ul>
-
-<p>Ces quatre accords reviennent dans d’innombrables standards. Jouez-les en accords plaqués à la main gauche tout en tapant des noires sur votre genou avec la main droite pour intérioriser la pulsation. Si la construction des accords est nouvelle pour vous, démarrez avec <a href="https://es.jazzify.jp/blog/jazz-piano-chords-for-beginners/">les accords de piano jazz pour débutants</a>.</p>
-
-<h2 id="month-2-shell-voicings-and-the-ii-v-i-in-c">Mois 2 : shell voicings et ii–V–I en C</h2>
-
-<p>Les shell voicings utilisent trois notes : fondamentale (optionnelle plus tard à la main gauche), tierce et septième. En C majeur :</p>
+<p>Construye estos acordes de séptima desde la fundamental hacia arriba:</p>
 
 <ul>
-  <li><strong>Shell voicing de Dm7 :</strong> D–F–C (fondamentale, tierce mineure, septième mineure)</li>
-  <li><strong>Shell voicing de G7 :</strong> G–B–F (fondamentale, tierce majeure, septième mineure)</li>
-  <li><strong>Shell voicing de Cmaj7 :</strong> C–E–B (fondamentale, tierce majeure, septième majeure)</li>
+  <li><strong>Cmaj7:</strong> C–E–G–B</li>
+  <li><strong>Dm7:</strong> D–F–A–C</li>
+  <li><strong>G7:</strong> G–B–D–F</li>
+  <li><strong>Am7:</strong> A–C–E–G</li>
 </ul>
 
-<p>Travaillez la boucle Dm7 → G7 → Cmaj7 → Cmaj7 (une mesure par accord) à 80 BPM avec le métronome sur les temps 2 et 4. Descendez ensuite toute la forme vers Cm7–F7–B♭maj7 une fois la version en C majeur devenue automatique.</p>
+<p>Estos cuatro acordes aparecen en infinidad de standards. Tócalos en bloque con la mano izquierda mientras marcas negras con la mano derecha sobre la rodilla para interiorizar el pulso. Si la construcción de acordes es nueva para ti, empieza con <a href="https://es.jazzify.jp/blog/jazz-piano-chords-for-beginners/">acordes de piano de jazz para principiantes</a>.</p>
 
-<p>Les shell voicings apprennent à votre main où vivent les notes guides — la tierce et la septième qui définissent la qualité de l’accord. Notre <a href="https://es.jazzify.jp/blog/jazz-piano-shell-voicings/">guide des shell voicings</a> détaille la conduite des voix pour relier en douceur la tierce d’un accord à la septième du suivant.</p>
+<h2 id="month-2-shell-voicings-and-the-ii-v-i-in-c">Mes 2: shell voicings y el ii–V–I en C</h2>
 
-<h2 id="month-3-swing-feel-and-comping-rhythm">Mois 3 : ressenti swing et rythme de comping</h2>
-
-<p>Le MIDI permet trop facilement de jouer les bonnes notes avec un rythme rigide. Le jazz demande des croches inégales : long-court, long-court. Réglez un métronome à 60 BPM et frappez dans vos mains sur les temps 2 et 4. Accompagnez ensuite vos shell voicings avec le rythme Charleston : court sur le temps 1, long sur le « et » du 2, court sur le 3, silence sur le 4.</p>
-
-<p>Sur un blues en F, jouez F7–B♭7–F7–F7 | B♭7–B♭7–F7–F7 | C7–B♭7–F7–C7 uniquement en shell voicings. Enregistrez-vous et écoutez si le temps 2 arrive trop tôt ou trop tard. Les applis navigateur qui évaluent le rythme sont très utiles ici car elles comparent l’horodatage de vos notes à la grille.</p>
-
-<h2 id="choosing-practice-software">Choisir un logiciel d’entraînement</h2>
-
-<p>Toutes les applis de piano n’enseignent pas la conduite des voix jazz. Recherchez des outils qui :</p>
+<p>Los shell voicings usan tres notas: fundamental (opcional más adelante en la mano izquierda), tercera y séptima. En C mayor:</p>
 
 <ul>
-  <li>Acceptent le Web MIDI dans votre navigateur sans plugin natif.</li>
-  <li>Affichent les chiffrages d’accords (Dm7, G7alt, Cmaj9) plutôt que la seule notation classique.</li>
-  <li>Proposent des pistes d’accompagnement ou des sections rythmiques simulées en swing et en bossa.</li>
-  <li>Offrent un retour visuel immédiat sur les fausses notes sans interrompre la lecture.</li>
+  <li><strong>Dm7 shell:</strong> D–F–C (fundamental, 3.ª menor, 7.ª menor)</li>
+  <li><strong>G7 shell:</strong> G–B–F (fundamental, 3.ª mayor, 7.ª menor)</li>
+  <li><strong>Cmaj7 shell:</strong> C–E–B (fundamental, 3.ª mayor, 7.ª mayor)</li>
 </ul>
 
-<p>Des applis comme iReal Pro excellent pour jouer des grilles ; des plateformes guidées comme Jazzify ajoutent des exercices progressifs sur les voicings. Une semaine équilibrée associe lecture de grilles et leçons structurées — consultez <a href="https://es.jazzify.jp/blog/best-apps-for-jazz-practice/">les meilleures applis pour travailler le jazz</a> pour un comparatif complet.</p>
+<p>Practica el ciclo Dm7 → G7 → Cmaj7 → Cmaj7 (un compás cada uno) a 80 bpm con metrónomo en los tiempos 2 y 4. Cuando la versión en C mayor salga automática, desplaza la misma estructura a Cm7–F7–Bbmaj7.</p>
 
-<h2 id="common-mistakes-when-learning-on-midi">Erreurs courantes en apprenant sur MIDI</h2>
+<p>Los shell voicings enseñan a tu mano dónde viven las notas guía: la 3.ª y la 7.ª que definen la especie del acorde. Nuestra <a href="https://es.jazzify.jp/blog/jazz-piano-shell-voicings/">guía de shell voicings</a> explica la conducción de voces para que la 3.ª de un acorde enlace suavemente con la 7.ª del siguiente.</p>
+
+<h2 id="month-3-swing-feel-and-comping-rhythm">Mes 3: feel de swing y ritmo de comping</h2>
+
+<p>El MIDI hace que sea fácil tocar las notas correctas con un ritmo rígido. El jazz requiere corcheas desiguales: larga-corta, larga-corta. Pon el metrónomo a 60 bpm y da palmas en los tiempos 2 y 4. Después acompaña con shell voicings usando el ritmo Charleston: corta en el tiempo 1, larga en la mitad («y») del 2, corta en el 3 y silencio en el 4.</p>
+
+<p>Sobre un blues en F, acompaña F7–Bb7–F7–F7 | Bb7–Bb7–F7–F7 | C7–Bb7–F7–C7 usando solo shells. Grábate y comprueba si el tiempo 2 suena atrasado o adelantado. Las apps de navegador con puntuación rítmica ayudan mucho aquí porque comparan el instante exacto en que pulsas cada nota con la rejilla.</p>
+
+<h2 id="choosing-practice-software">Cómo elegir el software de práctica</h2>
+
+<p>No todas las apps de piano enseñan la conducción de voces del jazz. Busca herramientas que:</p>
 
 <ul>
-  <li><strong>Ignorer la latence :</strong> le Bluetooth introduit un décalage qui ruine le swing. Utilisez l’USB pour travailler le temps.</li>
-  <li><strong>Jouer tout le temps avec la pédale enfoncée :</strong> la pédale masque les doigtés imprécis. Travaillez d’abord vos shell voicings à sec.</li>
-  <li><strong>Sauter la transposition :</strong> jouez les ii–V–I dans toutes les tonalités, pas seulement C et F. Déplacez les positions par demi-ton chaque jour.</li>
-  <li><strong>Regarder ses mains plutôt que la grille :</strong> en jazz, il faut lire les chiffrages d’accords. Cachez le clavier virtuel ou détournez le regard après le premier mois.</li>
-  <li><strong>Rester à une seule nuance de vélocité :</strong> travaillez la dynamique — ghost notes à vélocité 30, accents à 90.</li>
+  <li>Acepten Web MIDI directamente en tu navegador sin plugins nativos.</li>
+  <li>Muestren cifrados de acordes (Dm7, G7alt, Cmaj9) y no solo partitura clásica.</li>
+  <li>Ofrezcan pistas de acompañamiento o secciones rítmicas simuladas en swing y bossa.</li>
+  <li>Den feedback visual inmediato ante las notas erróneas sin detener la reproducción.</li>
 </ul>
 
-<h2 id="sample-12-week-progress-checklist">Exemple de feuille de route sur 12 semaines</h2>
+<p>Apps como iReal Pro destacan reproduciendo cifrados; plataformas guiadas como Jazzify añaden ejercicios de voicing paso a paso. Una semana equilibrada puede combinar el trabajo sobre cifrados con lecciones estructuradas; consulta <a href="https://es.jazzify.jp/blog/best-apps-for-jazz-practice/">mejores apps para practicar jazz</a> para ver una comparativa completa.</p>
+
+<h2 id="common-mistakes-when-learning-on-midi">Errores comunes al aprender con MIDI</h2>
+
+<ul>
+  <li><strong>Ignorar la latencia:</strong> el Bluetooth añade un retraso que arruina el swing. Usa USB cuando practiques el feel rítmico.</li>
+  <li><strong>Practicar siempre con el pedal de sustain pisado:</strong> el pedal disimula digitaciones imprecisas. Practica primero los shells en seco.</li>
+  <li><strong>Saltarse la transposición:</strong> toca el ii–V–I en todas las tonalidades, no solo en C y F. Desplaza las formas por semitono cada día.</li>
+  <li><strong>Mirar las manos en vez del lead sheet:</strong> tocar jazz en directo exige leer cifrados. Aparta la vista de la cámara o del teclado tras el primer mes.</li>
+  <li><strong>Usar una sola capa de velocidad:</strong> practica las dinámicas: ghost notes a velocidad 30 y acentos a 90.</li>
+</ul>
+
+<h2 id="sample-12-week-progress-checklist">Ejemplo de lista de progreso de 12 semanas</h2>
 
 <table>
   <thead>
-    <tr><th>Semaines</th><th>Objectif</th><th>Test</th></tr>
+    <tr><th>Semana</th><th>Objetivo</th><th>Prueba</th></tr>
   </thead>
   <tbody>
-    <tr><td>1–2</td><td>Gamme majeure, renversements de triades</td><td>Jouer C majeur à la noire = 80 sans fausse note</td></tr>
-    <tr><td>3–4</td><td>Quatre accords de septième de base</td><td>Épeler Dm7 et G7 de mémoire</td></tr>
-    <tr><td>5–6</td><td>Shell voicings sur ii–V–I en C, F, B♭</td><td>Enchaîner à la noire = 100 au métronome</td></tr>
-    <tr><td>7–8</td><td>Blues en F en shell voicings</td><td>Accompagner 12 mesures sans s’arrêter</td></tr>
-    <tr><td>9–10</td><td>Voicings rootless Type A sur ii–V–I</td><td>Jouer Dm7(9)–G7(13)–Cmaj7(9)</td></tr>
-    <tr><td>11–12</td><td>Mélodie + comping sur un standard</td><td>Jouer la section A d’« Autumn Leaves »</td></tr>
+    <tr><td>1–2</td><td>Escala mayor, inversiones de tríada</td><td>Toca la escala de C mayor a negra=80 sin errores</td></tr>
+    <tr><td>3–4</td><td>Cuatro acordes de séptima básicos</td><td>Deletrea Dm7 y G7 de memoria</td></tr>
+    <tr><td>5–6</td><td>Shells de ii–V–I en C, F y Bb</td><td>Ciclo continuo a negra=100 con metrónomo</td></tr>
+    <tr><td>7–8</td><td>Blues en F con shells</td><td>Acompaña 12 compases sin detenerte</td></tr>
+    <tr><td>9–10</td><td>Rootless voicings forma A sobre ii–V–I</td><td>Toca Dm7(9)–G7(13)–Cmaj7(9)</td></tr>
+    <tr><td>11–12</td><td>Melodía + comping de un standard</td><td>Toca la sección A de «Autumn Leaves»</td></tr>
   </tbody>
 </table>
 
-<h2 id="month-4-ear-training-on-the-controller">Mois 4 : formation auditive sur le contrôleur</h2>
+<h2 id="month-4-ear-training-on-the-controller">Mes 4: entrenamiento auditivo con el controlador</h2>
 
-<p>Utilisez des applis MIDI qui jouent un accord et vous demandent de le rejouer. Commencez par des exercices centrés sur la qualité :</p>
-
-<ul>
-  <li>Entendre Cmaj7 (C–E–G–B) → le rejouer en moins de trois secondes.</li>
-  <li>Comparer Dm7 et D7 côte à côte — la septième mineure (C) face à la septième majeure (C♯) change immédiatement la couleur.</li>
-  <li>Entendre un ii–V–I en F (Gm7–C7–Fmaj7) → dessiner les shell voicings avant les accords complets.</li>
-</ul>
-
-<p>Puisque le MIDI transmet les hauteurs exactes, les applis séparent les erreurs de notes des erreurs de rythme — un G7(♭9) joué G–B–D–F–A♮ sera signalé faux même si votre placement est impeccable.</p>
-
-<h2 id="building-a-practice-space-at-home">Aménager son espace de travail à la maison</h2>
-
-<p>Une config MIDI prend bien moins de place qu’un piano droit. Encombrement minimum : 100 cm de largeur de bureau pour un 61 touches, une chaise réglable en hauteur et un support pour téléphone ou tablette à hauteur des yeux. Faites passer les câbles derrière le bureau afin que la tension sur le fil USB n’abîme pas le port à force de brancher/débrancher chaque jour.</p>
-
-<p>Un casque fermé vous aide à entendre si la tierce de Dm7 (F) frotte avec la neuvième ajoutée à la main droite. Gardez un aide-mémoire des chiffrages imprimé le premier mois, puis rangez-le dès que vous savez épeler Dm7, G7 et Cmaj7 de mémoire en moins de cinq secondes chacun.</p>
-
-<h2 id="when-to-upgrade-your-keyboard">Quand passer à un clavier supérieur</h2>
-
-<p>Restez sur un contrôleur 61 touches jusqu’à ce que les shell voicings et un standard complet soient fluides. Les signes qu’il est temps d’évoluer :</p>
+<p>Usa apps MIDI que reproduzcan un acorde y te pidan tocarlo de vuelta. Empieza con ejercicios solo de especie de acorde:</p>
 
 <ul>
-  <li>Vous avez besoin de fondamentales main gauche sous C2 pour des lignes de basse authentiques.</li>
-  <li>Les touches semi-lestées vous paraissent trop souples pour nuancer les ballades.</li>
-  <li>Vous voulez des haut-parleurs intégrés pour jouer rapidement sans ordinateur.</li>
+  <li>Escucha Cmaj7 (C–E–G–B) → tócalo en menos de tres segundos.</li>
+  <li>Escucha Dm7 frente a D7 lado a lado: la 7.ª menor (C) frente a la 7.ª mayor (C#) cambia el color al instante.</li>
+  <li>Escucha un ii–V–I en F (Gm7–C7–Fmaj7) → marca primero los shells antes de pasar a voicings completos.</li>
 </ul>
 
-<p>À ce moment-là, comparez <a href="https://es.jazzify.jp/blog/61-vs-88-key-midi-keyboard-jazz/">61 ou 88 touches pour le piano jazz</a> pour vérifier si l’étendue complète justifie le budget et la place sur le bureau.</p>
+<p>Como el MIDI transmite las notas exactas, las apps penalizan los errores de cifrado aparte de los de ritmo: un G7(b9) tocado como G–B–D–F–A♮ contará como error aunque tu tiempo sea perfecto.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="building-a-practice-space-at-home">Cómo montar tu espacio de práctica en casa</h2>
+
+<p>Un equipo MIDI ocupa menos espacio que un piano vertical. Requisitos mínimos: un escritorio de 100 cm de ancho para un teclado de 61 teclas, una silla regulable en altura y un soporte para el teléfono o la tableta a la altura de los ojos. Pasa los cables por detrás de la mesa para que la tensión del USB no afloje el puerto con el uso diario.</p>
+
+<p>Unos auriculares cerrados te ayudan a distinguir si la 3.ª de Dm7 (F) choca con la 9.ª que añadiste en la mano derecha. Ten a mano una hoja de referencia de cifrados el primer mes y guárdala cuando puedas construir Dm7, G7 y Cmaj7 de memoria en menos de cinco segundos cada uno.</p>
+
+<h2 id="when-to-upgrade-your-keyboard">Cuándo cambiar a un teclado superior</h2>
+
+<p>Quédate con un controlador de 61 teclas hasta que los shell voicings y un standard completo te resulten cómodos. Señales para dar el salto:</p>
 
 <ul>
-  <li>Un clavier MIDI envoie des données de notes à un logiciel ; choisissez un câble USB compatible données et un 61 touches pour la plupart des apprentissages jazz.</li>
-  <li>Installez d’abord les repères au clavier, puis les accords de septième, puis les shell voicings sur les progressions d’accords ii–V–I.</li>
-  <li>Travaillez le comping swing avec le métronome sur 2 et 4 ; ne comptez pas sur la pédale de sustain pour masquer des enchaînements imprécis.</li>
-  <li>Associez des applis de grilles à des leçons jazz guidées pour obtenir des retours sur vos voicings.</li>
-  <li>Réglez tôt les soucis de latence et de connexion grâce aux guides dédiés iPad, iPhone et navigateur.</li>
+  <li>Necesitas fundamentales en la mano izquierda por debajo de C2 para líneas de bajo auténticas.</li>
+  <li>Las teclas semipesadas te parecen demasiado blandas para baladas dinámicas.</li>
+  <li>Quieres altavoces integrados para practicar rápido sin encender el ordenador.</li>
 </ul>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=learn-piano-with-midi-keyboard_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="learn-piano-with-midi-keyboard" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p>En ese momento, compara <a href="https://es.jazzify.jp/blog/61-vs-88-key-midi-keyboard-jazz/">61 frente a 88 teclas para piano de jazz</a> para decidir si el rango completo justifica el coste y el espacio.</p>
+
+<h2 id="summary">Resumen</h2>
+
+<ul>
+  <li>Un teclado MIDI envía datos de notas al software; elige un cable USB de datos y un modelo de 61 teclas para la mayor parte del estudio de jazz.</li>
+  <li>Aprende primero la geografía del teclado, luego acordes de séptima y después shell voicings en progresiones ii–V–I.</li>
+  <li>Practica el comping de swing con metrónomo en 2 y 4; no dependas del sustain para disimular cambios imprecisos.</li>
+  <li>Combina apps de cifrados con lecciones guiadas de jazz para recibir feedback sobre tus voicings.</li>
+  <li>Soluciona pronto los problemas de latencia y conexión; consulta las guías específicas para iPad, iPhone y navegador.</li>
+</ul>
+
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=learn-piano-with-midi-keyboard_bottom" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="bottom" data-article-slug="learn-piano-with-midi-keyboard" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Campaña del plan Coaching: prueba gratuita + primeros 2 meses por 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

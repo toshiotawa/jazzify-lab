@@ -1,160 +1,160 @@
 ---
-title: "Les sept modes jazz au piano : guide pratique"
+title: "Los siete modos del jazz en el piano: guía práctica"
 slug: "jazz-modes-for-piano"
 translationKey: "jazz-modes-for-piano"
-description: "Apprenez les sept modes jazz au piano : formules d’intervalles, gammes majeures mères, exemples sur le clavier, accords associés et routine modale pratique."
-primaryKeyword: "modes jazz piano"
-secondaryKeywords: ["modes ecclésiastiques piano", "modes en jazz", "ionien dorien phrygien", "modes gamme majeure"]
+description: "Aprende los siete modos del jazz en el piano con fórmulas de intervalos, escalas mayores madre, ejemplos en el teclado, conexión con acordes y una rutina modal práctica."
+primaryKeyword: "modos del jazz en el piano"
+secondaryKeywords: ["modos griegos piano", "modos en el jazz", "jónico dórico frigio", "modos de la escala mayor"]
 originalUrl: "https://es.jazzify.jp/blog/jazz-modes-for-piano/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "theory-voicings"
-categoryLabel: "Théorie & voicings"
-tags: ["modes jazz piano", "modes ecclésiastiques piano", "modes en jazz", "ionien dorien phrygien", "modes gamme majeure"]
-relatedSlugs: ["jazz-piano-chords-for-beginners","jazz-piano-left-hand-voicings","jazzpiano-block-chords"]
+categoryLabel: "Teoría y voicings"
+tags: ["modos del jazz en el piano", "modos griegos piano", "modos en el jazz", "jónico dórico frigio", "modos de la escala mayor"]
+relatedSlugs: ["jazz-piano-chords-for-beginners", "jazz-piano-left-hand-voicings", "jazzpiano-block-chords"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Les sept <strong>modes jazz au piano</strong> naissent lorsqu’on considère chaque note d’une gamme majeure comme un nouveau centre tonal. Les notes restent identiques, mais l’ordre des intervalles, la note de repos, l’accord associé et la couleur générale changent complètement.</p>
+<p>Los siete <strong>modos del jazz en el piano</strong> surgen al tratar cada nota de una escala mayor como un nuevo centro tonal. Las notas pueden seguir siendo las mismas, pero cambian el patrón de intervalos, la nota de reposo, la relación con los acordes y el sonido general.</p>
 
-<p>Ce guide pratique couvre les modes ionien, dorien, phrygien, lydien, mixolydien, éolien et locrien. Vous apprendrez chaque formule d’intervalles, retrouverez sa gamme majeure mère, l’associerez à un accord de septième et vous entraînerez à entendre sa couleur propre.</p>
+<p>Esta guía práctica abarca los modos jónico, dórico, frigio, lidio, mixolidio, eólico y locrio. Aprenderás la fórmula de intervalos de cada uno, cómo hallar su escala mayor madre, cómo conectarlo con un acorde de séptima y cómo practicar para escucharlo como un sonido propio.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-modes-for-piano_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-modes-for-piano" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#what-are-the-seven-modes-of-the-major-scale">Que sont les sept modes de la gamme majeure ?</a></li><li><a href="#interval-formulas-and-chord-connections">Formules d’intervalles et accords associés</a></li><li><a href="#ionian-the-major-scale-sound">Ionien : la couleur de la gamme majeure</a></li><li><a href="#dorian-minor-with-a-natural-6">Dorien : mineur avec une 6te naturelle</a></li><li><a href="#phrygian-minor-with-a-flat-2">Phrygien : mineur avec une b2</a></li><li><a href="#lydian-major-with-a-sharp-4">Lydien : majeur avec une #4</a></li><li><a href="#mixolydian-major-with-a-flat-7">Mixolydien : majeur avec une b7</a></li><li><a href="#aeolian-the-natural-minor-scale">Éolien : la gamme mineure naturelle</a></li><li><a href="#locrian-minor-with-a-flat-5">Locrien : mineur avec une b5</a></li><li><a href="#how-to-find-the-parent-major-scale">Comment retrouver la gamme majeure mère</a></li><li><a href="#a-practical-modal-piano-routine">Une routine modale pratique au piano</a></li><li><a href="#summary">Résumé</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-modes-for-piano_top" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="top" data-article-slug="jazz-modes-for-piano" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Plan Coaching: prueba gratuita de 7 días, luego 13 $/mes durante 2 meses" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#what-are-the-seven-modes-of-the-major-scale">¿Cuáles son los siete modos de la escala mayor?</a></li><li><a href="#interval-formulas-and-chord-connections">Fórmulas de intervalos y conexión con acordes</a></li><li><a href="#ionian-the-major-scale-sound">Jónico: el sonido de la escala mayor</a></li><li><a href="#dorian-minor-with-a-natural-6">Dórico: menor con 6.ª natural</a></li><li><a href="#phrygian-minor-with-a-flat-2">Frigio: menor con 2.ª bemol</a></li><li><a href="#lydian-major-with-a-sharp-4">Lidio: mayor con 4.ª aumentada</a></li><li><a href="#mixolydian-major-with-a-flat-7">Mixolidio: mayor con 7.ª bemol</a></li><li><a href="#aeolian-the-natural-minor-scale">Eólico: la escala menor natural</a></li><li><a href="#locrian-minor-with-a-flat-5">Locrio: menor con 5.ª bemol</a></li><li><a href="#how-to-find-the-parent-major-scale">Cómo encontrar la escala mayor madre</a></li><li><a href="#a-practical-modal-piano-routine">Una rutina modal práctica en el piano</a></li><li><a href="#summary">Resumen</a></li></ol></nav>
 
-<h2 id="what-are-the-seven-modes-of-the-major-scale">Que sont les sept modes de la gamme majeure ?</h2>
+<h2 id="what-are-the-seven-modes-of-the-major-scale">¿Cuáles son los siete modos de la escala mayor?</h2>
 
-<p>Jouez les notes de C majeur à partir de chaque degré successif et vous obtenez sept modes :</p>
+<p>Toca las notas de C mayor partiendo sucesivamente de cada grado de la escala y obtendrás los siete modos:</p>
 
 <ul>
-  <li>De C à C : C ionien</li>
-  <li>De D à D : D dorien</li>
-  <li>De E à E : E phrygien</li>
-  <li>De F à F : F lydien</li>
-  <li>De G à G : G mixolydien</li>
-  <li>De A à A : A éolien</li>
-  <li>De B à B : B locrien</li>
+  <li>De C a C: C jónico</li>
+  <li>De D a D: D dórico</li>
+  <li>De E a E: E frigio</li>
+  <li>De F a F: F lidio</li>
+  <li>De G a G: G mixolidio</li>
+  <li>De A a A: A eólico</li>
+  <li>De B a B: B locrio</li>
 </ul>
 
 <figure>
-  <img src="https://jazzify-cdn.com/blog/jazz-modes-for-piano/images/9329ec16e69646a0bdd7a73f5160e048.png" alt="Portée montrant C ionien, D dorien, E phrygien, F lydien, G mixolydien, A éolien et B locrien à partir des notes de C majeur" width="866" height="263" loading="lazy" decoding="async">
-  <figcaption>Les sept modes sur touches blanches s’enchaînent de C ionien à B locrien, chacun démarrant sur sa propre tonique modale.</figcaption>
+  <img src="https://jazzify-cdn.com/blog/jazz-modes-for-piano/images/9329ec16e69646a0bdd7a73f5160e048.png" alt="Notación en pentagrama que muestra C jónico, D dórico, E frigio, F lidio, G mixolidio, A eólico y B locrio usando las notas de C mayor" width="866" height="263" loading="lazy" decoding="async">
+  <figcaption>Los siete modos de teclas blancas van de C jónico a B locrio, comenzando cada uno en su propia fundamental modal.</figcaption>
 </figure>
 
-<p>Commencer et finir sur une autre note ne suffit toutefois pas à produire une vraie sonorité modale. Il faut entendre cette note comme centre de gravité, la soutenir avec l’accord correspondant et mettre en relief l’intervalle caractéristique du mode.</p>
+<p>Limitarse a empezar y terminar en otra nota no basta para lograr un sonido modal convincente. Necesitas percibir esa nota como centro, sostenerla con el acorde apropiado y destacar el intervalo que distingue al modo.</p>
 
-<h2 id="interval-formulas-and-chord-connections">Formules d’intervalles et accords associés</h2>
+<h2 id="interval-formulas-and-chord-connections">Fórmulas de intervalos y conexión con acordes</h2>
 
 <table>
   <thead>
-    <tr><th>Mode</th><th>Formule</th><th>Accord associé courant</th><th>Couleur caractéristique</th></tr>
+    <tr><th>Modo</th><th>Fórmula</th><th>Acorde habitual</th><th>Color característico</th></tr>
   </thead>
   <tbody>
-    <tr><td>Ionien</td><td>1 2 3 4 5 6 7</td><td>maj7</td><td>4 naturelle et 7 majeure</td></tr>
-    <tr><td>Dorien</td><td>1 2 b3 4 5 6 b7</td><td>m7</td><td>6 naturelle</td></tr>
-    <tr><td>Phrygien</td><td>1 b2 b3 4 5 b6 b7</td><td>m7 ou couleurs sus b9</td><td>b2</td></tr>
-    <tr><td>Lydien</td><td>1 2 3 #4 5 6 7</td><td>maj7#11</td><td>#4</td></tr>
-    <tr><td>Mixolydien</td><td>1 2 3 4 5 6 b7</td><td>7</td><td>b7</td></tr>
-    <tr><td>Éolien</td><td>1 2 b3 4 5 b6 b7</td><td>m7</td><td>b6</td></tr>
-    <tr><td>Locrien</td><td>1 b2 b3 4 b5 b6 b7</td><td>m7b5</td><td>b2 et b5</td></tr>
+    <tr><td>Jónico</td><td>1 2 3 4 5 6 7</td><td>maj7</td><td>4 natural y 7 mayor</td></tr>
+    <tr><td>Dórico</td><td>1 2 b3 4 5 6 b7</td><td>m7</td><td>6 natural</td></tr>
+    <tr><td>Frigio</td><td>1 b2 b3 4 5 b6 b7</td><td>m7 o colores sus b9</td><td>b2</td></tr>
+    <tr><td>Lidio</td><td>1 2 3 #4 5 6 7</td><td>maj7#11</td><td>#4</td></tr>
+    <tr><td>Mixolidio</td><td>1 2 3 4 5 6 b7</td><td>7</td><td>b7</td></tr>
+    <tr><td>Eólico</td><td>1 2 b3 4 5 b6 b7</td><td>m7</td><td>b6</td></tr>
+    <tr><td>Locrio</td><td>1 b2 b3 4 b5 b6 b7</td><td>m7b5</td><td>b2 y b5</td></tr>
   </tbody>
 </table>
 
-<p>Les formules sont mesurées depuis la tonique modale. Par exemple, D dorien contient D-E-F-G-A-B-C : ses b3 et b7 lui donnent son caractère mineur, tandis que sa 6te naturelle le distingue de D éolien.</p>
+<p>Las fórmulas se miden desde la fundamental del modo. Por ejemplo, D dórico usa D-E-F-G-A-B-C. Sus grados b3 y b7 lo hacen menor, mientras que su 6 natural lo distingue de D eólico.</p>
 
-<h2 id="ionian-the-major-scale-sound">Ionien : la couleur de la gamme majeure</h2>
+<h2 id="ionian-the-major-scale-sound">Jónico: el sonido de la escala mayor</h2>
 
-<p>Le mode ionien n’est autre que la gamme majeure classique. C ionien est C-D-E-F-G-A-B. Sa tierce majeure et sa septième majeure affirment une sonorité majeure lumineuse.</p>
+<p>Jónico es la escala mayor común. C jónico es C-D-E-F-G-A-B. Su 3 natural y su 7 mayor establecen la cualidad mayor luminosa.</p>
 
-<p>Sur un accord de Cmaj7 tenu, mettez en valeur la résolution de B vers C. F (la quarte naturelle) peut frotter en neuvième mineure au-dessus de E dans un voicing prolongé : les pianistes la traitent donc souvent comme note de passage mélodique dans un contexte ionien simple.</p>
+<p>Sobre un acorde Cmaj7 sostenido, destaca B resolviendo hacia C. F (la 4 natural) puede generar un roce de novena menor sobre E si se sostiene en un voicing, así que los pianistas suelen tratarlo como nota de paso melódica en un contexto jónico sencillo.</p>
 
-<h2 id="dorian-minor-with-a-natural-6">Dorien : mineur avec une 6te naturelle</h2>
+<h2 id="dorian-minor-with-a-natural-6">Dórico: menor con 6.ª natural</h2>
 
-<p>D dorien utilise les notes de C majeur en se centrant sur D : D-E-F-G-A-B-C. La sixte naturelle, B, est sa note signature. Comparez-la au mode mineur naturel de D, qui comporte Bb.</p>
+<p>D dórico utiliza las notas de C mayor, pero centradas en D: D-E-F-G-A-B-C. La 6 natural (B) es su color definitorio. Compáralo con D menor natural, que lleva Bb.</p>
 
-<p>Le dorien compte parmi les modes les plus importants du jazz. On l’associe couramment aux accords mineurs septième, notamment le degré ii d’une progression ii-V-I majeure et de nombreux passages mineurs modaux.</p>
+<p>Dórico es uno de los modos más importantes del jazz. Suele asociarse a los acordes menores con séptima, incluido el acorde ii de una progresión ii-V-I mayor y muchos pasajes modales menores.</p>
 
-<h2 id="phrygian-minor-with-a-flat-2">Phrygien : mineur avec une b2</h2>
+<h2 id="phrygian-minor-with-a-flat-2">Frigio: menor con 2.ª bemol</h2>
 
-<p>E phrygien est E-F-G-A-B-C-D. Sa b2, F, installe immédiatement une tension sombre reconnaissable au premier coup d’oreille face à la fondamentale E.</p>
+<p>E frigio es E-F-G-A-B-C-D. Su b2 (F) crea una tensión oscura inmediatamente reconocible frente a la fundamental E.</p>
 
-<p>Parce que cette b2 est très marquante, tenez un E à la basse tout en alternant E et F à la main droite. Le mode se démarque ainsi nettement de l’éolien ou du dorien, bien que tous trois partagent tierce mineure et septième mineure.</p>
+<p>Como la b2 es tan intensa, sostén un bajo en E mientras alternas entre E y F en la mano derecha. Así percibirás cómo el modo suena distinto de eólico o dórico aunque los tres tengan 3.ª menor y 7.ª menor.</p>
 
-<h2 id="lydian-major-with-a-sharp-4">Lydien : majeur avec une #4</h2>
+<h2 id="lydian-major-with-a-sharp-4">Lidio: mayor con 4.ª aumentada</h2>
 
-<p>F lydien est F-G-A-B-C-D-E. La note B forme une #4 par rapport à F. Cette quarte augmentée évite le frottement de la quarte naturelle entre Bb et A présent dans F ionien, offrant la couleur ouverte maj7#11 très prisée en jazz.</p>
+<p>F lidio es F-G-A-B-C-D-E. La nota B es #4 respecto a F. Esa cuarta aumentada evita el choque de la 4 natural entre Bb y A que existe en F jónico, creando el amplio color maj7#11 tan habitual en el jazz.</p>
 
-<p>Tenez un accord de Fmaj7 à la main gauche et faites sonner B clairement à la main droite. La #11 doit s’entendre comme une signature harmonique assumée, non comme une fausse note étrangère à l’accord.</p>
+<p>Practica un acorde Fmaj7 en la mano izquierda y resalta B en la derecha. La #11 debe sonar como un color definitorio, no como una nota accidental ajena al acorde.</p>
 
-<h2 id="mixolydian-major-with-a-flat-7">Mixolydien : majeur avec une b7</h2>
+<h2 id="mixolydian-major-with-a-flat-7">Mixolidio: mayor con 7.ª bemol</h2>
 
-<p>G mixolydien est G-A-B-C-D-E-F. Sa tierce majeure et sa b7 dessinent un accord de septième de dominante : c’est donc le mode de base associé à une dominante non altérée.</p>
+<p>G mixolidio es G-A-B-C-D-E-F. Su 3 mayor y su b7 delinean un acorde dominante de séptima. Por eso mixolidio es el modo básico asociado a un acorde dominante sin alterar.</p>
 
-<p>Jouez G7 à la main gauche et improvisez sur les touches blanches en prenant G pour point de repos. Écoutez comment F (la b7) imprime une attraction différente de G ionien, qui contiendrait F#.</p>
+<p>Toca G7 con la mano izquierda e improvisa en las teclas blancas tratando G como reposo. Escucha cómo F (la b7) otorga al modo una atracción diferente a la de G jónico, que tendría F#.</p>
 
-<h2 id="aeolian-the-natural-minor-scale">Éolien : la gamme mineure naturelle</h2>
+<h2 id="aeolian-the-natural-minor-scale">Eólico: la escala menor natural</h2>
 
-<p>A éolien est A-B-C-D-E-F-G, soit la gamme mineure naturelle. Sa b6, F, la distingue de A dorien, qui contient F#.</p>
+<p>A eólico es A-B-C-D-E-F-G, la escala menor natural. Su b6 (F) lo distingue de A dórico, que lleva F#.</p>
 
-<p>Le mode éolien convient à une couleur mineure naturelle, mais l’harmonie mineure fonctionnelle modifie souvent certains degrés pour créer un accord de dominante. C’est pourquoi les gammes mineures harmonique et mélodique deviennent indispensables après ce premier tour d’horizon modal.</p>
+<p>Eólico sirve para un sonido menor natural, pero la armonía menor funcional suele alterar grados de la escala para formar un acorde dominante. Por eso las escalas menor armónica y menor melódica cobran importancia más allá de esta primera vista modal.</p>
 
-<h2 id="locrian-minor-with-a-flat-5">Locrien : mineur avec une b5</h2>
+<h2 id="locrian-minor-with-a-flat-5">Locrio: menor con 5.ª bemol</h2>
 
-<p>B locrien est B-C-D-E-F-G-A. Ses b3, b5 et b7 dessinent Bm7b5, tandis que la b2 accentue encore l’instabilité.</p>
+<p>B locrio es B-C-D-E-F-G-A. Sus grados b3, b5 y b7 delinean Bm7b5, mientras que la b2 añade aún más inestabilidad.</p>
 
-<p>En jazz tonal, le mode locrien est surtout lié à l’accord demi-diminué plutôt qu’utilisé comme tonique statique prolongée. Travaillez-le sur Bm7b5 et écoutez le triton caractéristique entre B et F.</p>
+<p>En el jazz tonal, locrio se vincula casi siempre a un acorde semidisminuido más que a una tónica estática prolongada. Practícalo sobre Bm7b5 y presta atención al tritono distintivo entre B y F.</p>
 
-<h2 id="how-to-find-the-parent-major-scale">Comment retrouver la gamme majeure mère</h2>
+<h2 id="how-to-find-the-parent-major-scale">Cómo encontrar la escala mayor madre</h2>
 
-<p>Chaque mode issu de la gamme majeure emprunte les notes d’une gamme majeure mère. Pour construire un mode sur n’importe quelle fondamentale, demandez-vous quel degré de la gamme mère représente cette note :</p>
+<p>Cada modo de la escala mayor usa las notas de una escala mayor madre. Para construir un modo sobre cualquier fundamental, pregúntate qué grado de la escala madre representa esa nota.</p>
 
 <ul>
-  <li><strong>Ionien :</strong> la tonique modale est le degré 1 ; la gamme mère porte la même fondamentale.</li>
-  <li><strong>Dorien :</strong> la tonique modale est le degré 2 ; la gamme mère se trouve un ton plus bas.</li>
-  <li><strong>Phrygien :</strong> la tonique modale est le degré 3 ; la gamme mère se trouve une tierce majeure plus bas.</li>
-  <li><strong>Lydien :</strong> la tonique modale est le degré 4 ; la gamme mère se trouve une quarte juste plus bas.</li>
-  <li><strong>Mixolydien :</strong> la tonique modale est le degré 5 ; la gamme mère se trouve une quinte juste plus bas.</li>
-  <li><strong>Éolien :</strong> la tonique modale est le degré 6 ; la gamme mère se trouve une sixte majeure plus bas (ou une tierce mineure plus haut).</li>
-  <li><strong>Locrien :</strong> la tonique modale est le degré 7 ; la gamme mère se trouve une septième majeure plus bas (ou une seconde mineure plus haut).</li>
+  <li><strong>Jónico:</strong> la fundamental modal es el grado 1, así que la escala mayor madre comparte la misma fundamental.</li>
+  <li><strong>Dórico:</strong> la fundamental modal es el grado 2, así que la escala mayor madre empieza un tono por debajo.</li>
+  <li><strong>Frigio:</strong> la fundamental modal es el grado 3, así que la escala mayor madre empieza una tercera mayor por debajo.</li>
+  <li><strong>Lidio:</strong> la fundamental modal es el grado 4, así que la escala mayor madre empieza una cuarta justa por debajo.</li>
+  <li><strong>Mixolidio:</strong> la fundamental modal es el grado 5, así que la escala mayor madre empieza una quinta justa por debajo.</li>
+  <li><strong>Eólico:</strong> la fundamental modal es el grado 6, así que la escala mayor madre empieza una sexta mayor por debajo (o una tercera menor por encima).</li>
+  <li><strong>Locrio:</strong> la fundamental modal es el grado 7, así que la escala mayor madre empieza una séptima mayor por debajo (o una segunda menor por encima).</li>
 </ul>
 
-<h3>Exemple : E dorien</h3>
+<h3>Ejemplo: E dórico</h3>
 
-<p>Le mode dorien est le deuxième mode. Si E est le degré 2, la gamme majeure mère démarre un ton plus bas sur D. Jouez la gamme de D majeur de E à E :</p>
+<p>Dórico es el segundo modo. Si E es el grado 2, la escala mayor madre empieza un tono por debajo, en D. Toca D mayor de E a E:</p>
 
 <p><strong>E-F#-G-A-B-C#-D</strong></p>
 
-<h3>Exemple : C phrygien</h3>
+<h3>Ejemplo: C frigio</h3>
 
-<p>Le mode phrygien est le troisième mode. Si C est le degré 3, la gamme majeure mère démarre une tierce majeure plus bas sur Ab. Jouez la gamme de Ab majeur de C à C :</p>
+<p>Frigio es el tercer modo. Si C es el grado 3, la escala mayor madre empieza una tercera mayor por debajo, en Ab. Toca Ab mayor de C a C:</p>
 
 <p><strong>C-Db-Eb-F-G-Ab-Bb</strong></p>
 
-<h2 id="a-practical-modal-piano-routine">Une routine modale pratique au piano</h2>
+<h2 id="a-practical-modal-piano-routine">Una rutina modal práctica en el piano</h2>
 
 <ol>
-  <li>Choisissez une tonique modale et maintenez-la en bourdon grave (note pédale).</li>
-  <li>Construisez le mode grâce à sa formule d’intervalles.</li>
-  <li>Jouez l’accord de septième associé à la main gauche.</li>
-  <li>Improvisez une courte phrase à la main droite qui met en avant la note caractéristique.</li>
-  <li>Comparez ce mode avec un autre mode bâti sur la même fondamentale.</li>
-  <li>Transposez l’exercice sur une nouvelle fondamentale.</li>
+  <li>Elige una fundamental modal y mantenla como pedal grave.</li>
+  <li>Construye el modo usando su fórmula de intervalos.</li>
+  <li>Toca el acorde de séptima asociado en la mano izquierda.</li>
+  <li>Improvisa una frase corta con la mano derecha que destaque la nota característica.</li>
+  <li>Compara el modo con otro modo construido sobre la misma fundamental.</li>
+  <li>Transporta el ejercicio a una nueva fundamental.</li>
 </ol>
 
-<p>Comparez par exemple C ionien, C lydien et C mixolydien sur les accords de C correspondants. La fondamentale reste fixe tandis que les degrés 4 et 7 évoluent : entendre ces nuances est bien plus utile que réciter mécaniquement les gammes mères.</p>
+<p>Por ejemplo, compara C jónico, C lidio y C mixolidio sobre acordes de C adecuados. La fundamental permanece fija mientras cambian los grados 4 y 7. Escuchar esas diferencias resulta más útil que solo recitar nombres de escalas madre.</p>
 
-<p>Jazzify vous aide à transformer les formules d’intervalles en son en travaillant gammes, accords et improvisation ensemble. Jouez chaque mode sur son harmonie adaptée et écoutez sa note caractéristique prendre vie dans une phrase musicale.</p>
+<p>Jazzify puede ayudarte a convertir las fórmulas de intervalos en sonido practicando escalas, acordes e improvisación juntos. Usa el modo sobre una armonía acorde y escucha su nota característica dentro de una frase musical.</p>
 
-<h2 id="summary">Résumé</h2>
+<h2 id="summary">Resumen</h2>
 
 <ul>
-  <li>Les sept modes de la gamme majeure sont ionien, dorien, phrygien, lydien, mixolydien, éolien et locrien.</li>
-  <li>Chaque mode possède une formule d’intervalles propre mesurée depuis sa tonique.</li>
-  <li>Un mode devient audible lorsque sa tonique agit réellement comme centre tonal.</li>
-  <li>Dorien met en valeur la 6 naturelle, phrygien la b2, lydien la #4, mixolydien la b7, éolien la b6 et locrien les b2/b5.</li>
-  <li>Utilisez la gamme majeure mère pour retrouver les notes, puis travaillez le mode sur son accord associé.</li>
-  <li>Un exercice sur bourdon centré sur la note caractéristique transforme la théorie en couleur immédiatement reconnaissable.</li>
+  <li>Los siete modos de la escala mayor son jónico, dórico, frigio, lidio, mixolidio, eólico y locrio.</li>
+  <li>Cada modo tiene una fórmula de intervalos distinta medida desde su propia fundamental.</li>
+  <li>Un modo se vuelve audible cuando su fundamental actúa como centro tonal.</li>
+  <li>Dórico destaca 6 natural, frigio b2, lidio #4, mixolidio b7, eólico b6 y locrio b2/b5.</li>
+  <li>Usa la escala mayor madre para encontrar las notas y luego practica el modo sobre su acorde asociado.</li>
+  <li>Un ejercicio con pedal y nota característica ayuda a transformar la teoría en un sonido reconocible.</li>
 </ul>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-modes-for-piano_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-modes-for-piano" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-modes-for-piano_bottom" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="bottom" data-article-slug="jazz-modes-for-piano" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Campaña del plan Coaching: prueba gratuita + primeros 2 meses por 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

@@ -1,166 +1,166 @@
 ---
-title: "Accords diminués au piano jazz : fonction et conduite des voix"
+title: "Acordes disminuidos para piano de jazz: función y conducción de voces"
 slug: "jazz-piano-diminished-chords"
 translationKey: "jazz-piano-diminished-chords"
-description: "Les accords diminués au piano jazz : fonction des dim7, accords de passage, concepts de Barry Harris, voicings et conduite des voix vers les dominantes et toniques."
-primaryKeyword: "accords diminués piano jazz"
-secondaryKeywords: ["dim7 piano jazz","accord de passage diminué","turnaround C#dim7"]
+description: "Acordes disminuidos para piano de jazz: función del dim7, acordes de paso, conceptos de Barry Harris, voicings y conducción de voces hacia dominantes y tónicas."
+primaryKeyword: "acordes disminuidos piano jazz"
+secondaryKeywords: ["dim7 piano jazz","acorde disminuido de paso","turnaround C#dim7"]
 originalUrl: "https://es.jazzify.jp/blog/jazz-piano-diminished-chords/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "theory-voicings"
-categoryLabel: "Théorie & voicings"
-tags: ["accords diminués piano jazz","dim7 piano jazz","accord de passage diminué","turnaround C#dim7"]
+categoryLabel: "Teoría y voicings"
+tags: ["acordes disminuidos piano jazz","dim7 piano jazz","acorde disminuido de paso","turnaround C#dim7"]
 relatedSlugs: ["jazz-piano-pentatonic-scales","jazz-piano-bebop-scales","jazz-piano-chord-melody"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Les <strong>accords de septième diminuée</strong> déroutent souvent les débutants parce qu’ils paraissent symétriques et détachés des gammes — pourtant, on les retrouve sans cesse dans les turnarounds de jazz, les approches de dominante et les phrases bebop. Au piano, les voicings dim7 relient les tonalités par tierces mineures et créent des mouvements de passage chromatiques entre des harmonies fonctionnelles.</p>
+<p>Los <strong>acordes de séptima disminuida</strong> confunden a los principiantes porque parecen simétricos y ajenos a las escalas; sin embargo, aparecen constantemente en turnarounds de jazz, aproximaciones a dominantes y líneas de bebop. En el piano, los voicings dim7 conectan tonalidades por terceras menores y crean movimiento cromático de paso entre armonías funcionales.</p>
 
-<p>Ce guide explique la construction des accords dim7, leur fonction harmonique, la conduite des voix vers les dominantes et les toniques, ainsi que des voicings pratiques pour le comping et l’improvisation.</p>
+<p>Esta guía explica la construcción del dim7, su función armónica, la conducción de voces hacia dominantes y tónicas, y voicings prácticos para comping e improvisación.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-diminished-chords_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-piano-diminished-chords" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Table des matières"><strong>Table des matières</strong><ol><li><a href="#building-diminished-seventh-chords">Construire les accords de septième diminuée</a></li><li><a href="#symmetry-and-why-it-matters">La symétrie et son importance</a></li><li><a href="#dim7-as-passing-chord-between-i-and-ii">Le dim7 comme accord de passage entre I et ii</a></li><li><a href="#dim7-as-dominant-substitute">Le dim7 comme substitut de dominante</a></li><li><a href="#voicings-for-comping">Voicings pour le comping</a></li><li><a href="#voice-leading-rules-of-thumb">Règles pratiques de conduite des voix</a></li><li><a href="#diminished-in-dominant-bebop-language">Le diminué dans le langage bebop de dominante</a></li><li><a href="#barry-harris-diminished-concept-intro">Le concept diminué de Barry Harris (introduction)</a></li><li><a href="#dim7-in-all-keys">Le dim7 dans toutes les tonalités</a></li><li><a href="#when-not-to-force-diminished">Quand ne pas forcer l’accord diminué</a></li><li><a href="#practice-routine">Routine d’entraînement</a></li><li><a href="#diminished-scale-overview-eight-notes">Aperçu de la gamme diminuée (huit notes)</a></li><li><a href="#diminished-chords-in-turnarounds-vs-dominant-function">Accords diminués dans les turnarounds vs fonction de dominante</a></li><li><a href="#practice-journal-prompts">Pistes pour votre carnet de travail</a></li><li><a href="#listening-for-diminished-in-standards">Repérer les accords diminués à l’écoute dans les standards</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-diminished-chords_top" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="top" data-article-slug="jazz-piano-diminished-chords" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Plan Coaching: prueba gratuita de 7 días, luego 13 $/mes durante 2 meses" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#building-diminished-seventh-chords">Construcción de acordes de séptima disminuida</a></li><li><a href="#symmetry-and-why-it-matters">Simetría y por qué importa</a></li><li><a href="#dim7-as-passing-chord-between-i-and-ii">Dim7 como acorde de paso entre I y ii</a></li><li><a href="#dim7-as-dominant-substitute">Dim7 como sustituto de dominante</a></li><li><a href="#voicings-for-comping">Voicings para comping</a></li><li><a href="#voice-leading-rules-of-thumb">Reglas prácticas de conducción de voces</a></li><li><a href="#diminished-in-dominant-bebop-language">El disminuido en el lenguaje bebop dominante</a></li><li><a href="#barry-harris-diminished-concept-intro">Concepto disminuido de Barry Harris (introducción)</a></li><li><a href="#dim7-in-all-keys">Dim7 en todas las tonalidades</a></li><li><a href="#when-not-to-force-diminished">Cuándo no forzar acordes disminuidos</a></li><li><a href="#practice-routine">Rutina de práctica</a></li><li><a href="#diminished-scale-overview-eight-notes">Resumen de la escala disminuida (ocho notas)</a></li><li><a href="#diminished-chords-in-turnarounds-vs-dominant-function">Acordes disminuidos en turnarounds frente a función dominante</a></li><li><a href="#practice-journal-prompts">Preguntas para tu diario de práctica</a></li><li><a href="#listening-for-diminished-in-standards">Escuchar disminuidos en los standards</a></li><li><a href="#summary">Resumen</a></li></ol></nav>
 
-<h2 id="building-diminished-seventh-chords">Construire les accords de septième diminuée</h2>
+<h2 id="building-diminished-seventh-chords">Construcción de acordes de séptima disminuida</h2>
 
-<p>Un accord dim7 empile des tierces mineures : fondamentale, b3, b5, bb7 (enharmonique de la 6). <strong>C#dim7</strong> = C#–E–G–Bb.</p>
+<p>Un dim7 apila terceras menores: fundamental, b3, b5, bb7 (enarmónica de la 6.ª). <strong>C#dim7</strong> = C#–E–G–Bb.</p>
 
-<p>Chaque note peut jouer le rôle de fondamentale — C#dim7, Edim7, Gdim7 et Bbdim7 partagent les quatre mêmes hauteurs. Une seule position sur le clavier correspond donc à quatre noms d’accords.</p>
+<p>Cada nota puede funcionar como fundamental: C#dim7, Edim7, Gdim7 y Bbdim7 comparten las mismas cuatro alturas. Una sola posición física en el teclado equivale a cuatro acordes con nombres distintos.</p>
 
-<p>Position standard au piano pour C#dim7 : C#3, E3, G3, Bb3 en position serrée. Descendez la position d’une tierce mineure : l’ensemble des hauteurs reste identique.</p>
+<p>Posición estándar en el piano para C#dim7: C#3, E3, G3, Bb3 en posición cerrada. Baja cualquier nota una tercera menor y el conjunto de notas sigue siendo idéntico.</p>
 
-<h2 id="symmetry-and-why-it-matters">La symétrie et son importance</h2>
+<h2 id="symmetry-and-why-it-matters">Simetría y por qué importa</h2>
 
-<p>Parce que le dim7 divise l’octave en segments égaux de tierce mineure, vous pouvez :</p>
+<p>Como el dim7 divide la octava en segmentos iguales de tercera menor, puedes:</p>
 
 <ul>
-  <li>faire glisser le même voicing vers le haut ou vers le bas par tierces mineures sans changer la nature de l’accord ;</li>
-  <li>utiliser une seule forme pour quatre interprétations harmoniques différentes ;</li>
-  <li>relier des tonalités éloignées par un mouvement de basse chromatique grâce aux accords de passage dim7.</li>
+  <li>Deslizar el mismo voicing arriba o abajo por terceras menores sin cambiar de cualidad</li>
+  <li>Usar una sola forma para cuatro interpretaciones armónicas distintas</li>
+  <li>Conectar tonalidades lejanas con movimiento cromático de bajo mediante acordes de paso dim7</li>
 </ul>
 
-<p>Exemple : C#dim7 → Dm7 (chaque note de C#dim7 se résout en montant vers une note réelle de Dm7 : C#→D, E→F par demi-ton, G→A, Bb→C par ton).</p>
+<p>Ejemplo: C#dim7 → Dm7 (cada nota de C#dim7 resuelve medio tono arriba hacia notas del acorde de Dm7: C#→D, E→F, G→A, Bb→C).</p>
 
-<h2 id="dim7-as-passing-chord-between-i-and-ii">Le dim7 comme accord de passage entre I et ii</h2>
+<h2 id="dim7-as-passing-chord-between-i-and-ii">Dim7 como acorde de paso entre I y ii</h2>
 
-<p>Dans le contexte d’un turnaround en C majeur :</p>
+<p>En contexto de turnaround en C mayor:</p>
 
 <p><strong>Cmaj7 – C#dim7 – Dm7 – G7</strong></p>
 
-<p>C#dim7 se place entre I et ii. Conduite des voix : le C de Cmaj7 reste note commune (et devient la b7 de Dm7) ; les autres voix bougent par demi-ton.</p>
+<p>C#dim7 se sitúa entre I y ii. Conducción de voces: el C de Cmaj7 se mantiene como nota común (pasa a ser la b7 de Dm7); las demás voces se mueven por semitono.</p>
 
-<p>Autre accord diminué de passage entre vi et ii :</p>
+<p>Disminuido de paso alternativo entre vi y ii:</p>
 
 <p><strong>Cmaj7 – Am7 – Abdim7 – Dm7 – G7</strong></p>
 
-<p>Abdim7 relie Am7 à Dm7 de manière chromatique. Consultez notre article sur les turnarounds : <a href="https://es.jazzify.jp/blog/jazz-piano-turnarounds/">les turnarounds au piano jazz</a>.</p>
+<p>Abdim7 conecta Am7 con Dm7 cromáticamente. Consulta los turnarounds: <a href="https://es.jazzify.jp/blog/jazz-piano-turnarounds/">turnarounds en piano de jazz</a>.</p>
 
-<h2 id="dim7-as-dominant-substitute">Le dim7 comme substitut de dominante</h2>
+<h2 id="dim7-as-dominant-substitute">Dim7 como sustituto de dominante</h2>
 
-<p>Tout accord dim7 situé un demi-ton au-dessus d’une fondamentale de dominante fonctionne comme un accord de neuvième de dominante (b9) sans fondamentale :</p>
-
-<ul>
-  <li><strong>C#dim7</strong> sur basse de C# = E7(b9) sans fondamentale — se résout vers F#m ou Amaj selon le contexte</li>
-  <li><strong>Edim7</strong> implique G7(b9) — se résout vers C ou Cm</li>
-  <li><strong>Gdim7</strong> implique Bb7(b9) — se résout vers Eb ou Ab</li>
-</ul>
-
-<p>Jouez Edim7 (E–G–Bb–Db) puis résolvez vers Cmaj7 — l’oreille entend V7–I avec une couleur de dominante altérée.</p>
-
-<h2 id="voicings-for-comping">Voicings pour le comping</h2>
-
-<p>Le dim7 en position serrée tient dans la main droite tandis que la main gauche joue la fondamentale d’approche :</p>
+<p>Cualquier dim7 medio tono por encima de la fundamental de un dominante funciona como un acorde de dominante con novena bemol sin fundamental (rootless):</p>
 
 <ul>
-  <li><strong>C#dim7 :</strong> C#4, E4, G4, Bb4</li>
-  <li><strong>Ddim7 :</strong> D4, F4, Ab4, B4</li>
-  <li><strong>Abdim7 :</strong> Ab3, B3, D4, F4</li>
+  <li><strong>C#dim7</strong> sobre bajo C# = E7(b9) sin fundamental — resuelve a F#m o Amaj según el contexto</li>
+  <li><strong>Edim7</strong> implica G7(b9) — resuelve a C o Cm</li>
+  <li><strong>Gdim7</strong> implica Bb7(b9) — resuelve a Eb o Ab</li>
 </ul>
 
-<p>Pour une sonorité plus ample, ouvrez le voicing : C#3, G3, Bb3, E4 — toujours quatre hauteurs distinctes.</p>
+<p>Toca Edim7 (E–G–Bb–Db) y luego resuelve a Cmaj7: el oído escucha V7–I con color dominante alterado.</p>
 
-<p>Durée : les accords de passage dim7 occupent souvent un temps ou une demi-mesure — ils ne sont pas tenus sur des mesures entières, sauf indication contraire de la grille.</p>
+<h2 id="voicings-for-comping">Voicings para comping</h2>
 
-<h2 id="voice-leading-rules-of-thumb">Règles pratiques de conduite des voix</h2>
+<p>Un dim7 en posición cerrada encaja en la mano derecha mientras la izquierda toca la fundamental de aproximación:</p>
+
+<ul>
+  <li><strong>C#dim7:</strong> C#4, E4, G4, Bb4</li>
+  <li><strong>Ddim7:</strong> D4, F4, Ab4, B4</li>
+  <li><strong>Abdim7:</strong> Ab3, B3, D4, F4</li>
+</ul>
+
+<p>Para un sonido más lleno, usa spread voicing: C#3, G3, Bb3, E4 — siguen siendo cuatro alturas únicas.</p>
+
+<p>Duración: los acordes disminuidos de paso suelen durar un tiempo o medio compás; no se sostienen compases enteros salvo que la partitura lo indique.</p>
+
+<h2 id="voice-leading-rules-of-thumb">Reglas prácticas de conducción de voces</h2>
 
 <ol>
-  <li>Déplacez les voix du dim7 d’un demi-ton vers les notes de l’accord suivant autant que possible.</li>
-  <li>En jazz, les quintes parallèles dans les voix externes sont évitées moins strictement qu’en classique — la clarté des notes guides prime.</li>
-  <li>Résolvez la bb7 (A sur C#dim7) en montant vers la b7 de l’accord cible (B sur Cmaj7 si vous visez C, ou C sur Dm7 si vous visez ii).</li>
+  <li>Mueve las voces del dim7 por semitono hacia las notas del siguiente acorde siempre que sea posible.</li>
+  <li>Evita las quintas paralelas en voces extremas de forma menos estricta en el jazz que en la música clásica: importa más la claridad de las notas guía.</li>
+  <li>Resuelve la bb7 (A en C#dim7) hacia arriba a la b7 del objetivo (B en Cmaj7 si apuntas a C, o C en Dm7 si apuntas a ii).</li>
 </ol>
 
-<p>Travaillez lentement : Cmaj7 (mesure entière) → C#dim7 (temps 3–4) → Dm7 (mesure 2) → G7 → Cmaj7.</p>
+<p>Practica despacio: Cmaj7 (compás entero) → C#dim7 (tiempos 3–4) → Dm7 (compás 2) → G7 → Cmaj7.</p>
 
-<h2 id="diminished-in-dominant-bebop-language">Le diminué dans le langage bebop de dominante</h2>
+<h2 id="diminished-in-dominant-bebop-language">El disminuido en el lenguaje bebop dominante</h2>
 
-<p>Les gammes bebop ajoutent des notes de passage chromatiques ; les arpèges dim7 dessinent ces notes de passage sur les accords V7. Sur G7, jouez un arpège de Bdim7 (B–D–F–Ab) — il fait entendre 3, b5, b7 et b9 de G7.</p>
+<p>Las escalas bebop añaden notas de paso cromáticas; los arpegios dim7 delinean esas notas de paso sobre acordes V7. Sobre G7, toca un arpegio de Bdim7 (B–D–F–Ab): deletrea 3, b5, b7 y b9 de G7.</p>
 
-<p>Reliez ce travail à l’étude des gammes bebop : <a href="https://es.jazzify.jp/blog/jazz-piano-bebop-scales/">les gammes bebop au piano jazz</a>.</p>
+<p>Conecta con el estudio de escalas bebop: <a href="https://es.jazzify.jp/blog/jazz-piano-bebop-scales/">escalas bebop para piano de jazz</a>.</p>
 
-<h2 id="barry-harris-diminished-concept-intro">Le concept diminué de Barry Harris (introduction)</h2>
+<h2 id="barry-harris-diminished-concept-intro">Concepto disminuido de Barry Harris (introducción)</h2>
 
-<p>Barry Harris enseigne à considérer le dim7 comme faisant partie d’un système de gamme sixte-diminuée — des accords de sixte majeure et mineure alternant avec des dim7. Application simplifiée :</p>
+<p>Barry Harris enseña a tratar el dim7 como parte de un sistema de escala sexta-disminuida: acordes de sexta mayor y menor que se alternan con dim7. Aplicación simplificada:</p>
 
-<p>En partant de C6 (C–E–G–A), passez à C#dim7, puis revenez vers Dm6, etc. — une basse chromatique descendante accompagnée de glissements réguliers de la main droite.</p>
+<p>Desde C6 (C–E–G–A), pasa a C#dim7, vuelve a Dm6, etc. — bajo cromático descendente con desplazamientos consistentes de la mano derecha.</p>
 
-<p>Le système complet mérite une étude dédiée ; commencez par I–dim–ii–V comme porte d’entrée.</p>
+<p>El sistema completo merece un estudio dedicado; empieza con I–dim–ii–V como punto de entrada.</p>
 
-<h2 id="dim7-in-all-keys">Le dim7 dans toutes les tonalités</h2>
+<h2 id="dim7-in-all-keys">Dim7 en todas las tonalidades</h2>
 
-<p>Entre I et ii dans n’importe quelle tonalité majeure, utilisez le dim7 construit sur la note située un demi-ton au-dessus de la fondamentale de ii :</p>
+<p>Entre I y ii en cualquier tonalidad mayor, usa el dim7 construido sobre la nota medio tono por debajo de la fundamental del ii (es decir, medio tono sobre el I):</p>
 
 <ul>
-  <li>C majeur : C#dim7 entre C et Dm7</li>
-  <li>F majeur : Gbdim7 entre F et Gm7</li>
-  <li>Bb majeur : Bdim7 entre Bb et Cm7</li>
+  <li>C mayor: C#dim7 entre C y Dm7</li>
+  <li>F mayor: Gbdim7 entre F y Gm7</li>
+  <li>Bb mayor: Bdim7 entre Bb y Cm7</li>
 </ul>
 
-<p>Mémorisez la règle de l’approche par demi-ton plutôt que douze noms d’accords séparés.</p>
+<p>Memoriza la regla de relación con ii en lugar de doce nombres de acordes distintos.</p>
 
-<h2 id="when-not-to-force-diminished">Quand ne pas forcer l’accord diminué</h2>
+<h2 id="when-not-to-force-diminished">Cuándo no forzar acordes disminuidos</h2>
 
-<p>Si la mélodie repose sur une note qui frotte avec l’ajout du dim7 (une forte note de tonique sur le premier temps), supprimez l’accord de passage ou placez-le uniquement sur le quatrième temps. Dans les standards vocaux, le comping reste au service de la mélodie.</p>
+<p>Si la melodía reposa en una nota que choca con el dim7 insertado (nota tónica fuerte en el tiempo 1), omite el acorde de paso o colócalo solo en el tiempo 4. En standards vocales, el comping está al servicio de la melodía.</p>
 
-<p>Sur les morceaux modaux à l’harmonie statique, les accords de passage dim7 contrarient généralement l’esthétique — réservez-les aux progressions fonctionnelles.</p>
+<p>En temas modales con armonía estática, los acordes de paso dim7 suelen ir en contra de la estética; resérvalos para progresiones funcionales.</p>
 
-<h2 id="practice-routine">Routine d’entraînement</h2>
+<h2 id="practice-routine">Rutina de práctica</h2>
 
 <ol>
-  <li>Jouez C#dim7, Edim7, Gdim7 et Bbdim7 — repérez qu’il s’agit des mêmes touches, pendant 2 minutes.</li>
-  <li>Bouclez Cmaj7–C#dim7–Dm7–G7–Cmaj7 avec des shell voicings à 60 BPM.</li>
-  <li>Ajoutez Abdim7 entre Am7 et Dm7 dans le turnaround.</li>
-  <li>Arpégez Edim7 sur G7 dans un exercice de solo sur ii–V–I.</li>
-  <li>Transposez I–dim–ii–V en F, Bb et G.</li>
+  <li>Toca C#dim7, Edim7, Gdim7 y Bbdim7 — reconoce que son las mismas teclas, 2 minutos.</li>
+  <li>Haz un loop con Cmaj7–C#dim7–Dm7–G7–Cmaj7 con shells a 60 BPM.</li>
+  <li>Añade Abdim7 entre Am7 y Dm7 en el turnaround.</li>
+  <li>Arpegia Edim7 sobre G7 en un ejercicio de solo ii–V–I.</li>
+  <li>Transpón I–dim–ii–V a F, Bb y G.</li>
 </ol>
 
-<h2 id="diminished-scale-overview-eight-notes">Aperçu de la gamme diminuée (huit notes)</h2>
+<h2 id="diminished-scale-overview-eight-notes">Resumen de la escala disminuida (ocho notas)</h2>
 
-<p>La gamme diminuée ton–demi-ton (C–D–Eb–F–Gb–Ab–A–B sur une harmonie diminuée de C) s’associe aux accords dim7 dans l’improvisation bebop. Montez cette gamme en croches sur Edim7 en approchant G7, en tombant sur des notes d’accord sur les temps forts. Vous n’avez pas besoin de maîtriser entièrement la gamme avant d’utiliser des accords de passage dim7 en comping ; ajoutez le travail de la gamme une fois que les positions I–dim–ii–V deviennent automatiques dans trois tonalités.</p>
+<p>La escala disminuida tono-semitono (C–D–Eb–F–Gb–Ab–A–B sobre armonía disminuida de C) se empareja con acordes dim7 en improvisación bebop. Sube la escala en corcheas sobre Edim7 aproximándote a G7, cayendo en notas del acorde en los tiempos fuertes. No necesitas dominar toda la escala antes de usar acordes dim7 de paso en el comping; añade el trabajo de escala cuando las posiciones I–dim–ii–V sean automáticas en tres tonalidades.</p>
 
-<h2 id="diminished-chords-in-turnarounds-vs-dominant-function">Accords diminués dans les turnarounds vs fonction de dominante</h2>
+<h2 id="diminished-chords-in-turnarounds-vs-dominant-function">Acordes disminuidos en turnarounds frente a función dominante</h2>
 
-<p>Distinguez le dim7 de passage (C#dim7 entre C et Dm7) du dim7 à fonction de dominante (Edim7 impliquant G7). Même forme, mais basse et durée différentes. Les diminués de passage durent un ou deux temps ; les diminués à fonction de dominante peuvent occuper une mesure entière dans un blues lent. Notez « pass » ou « V » au crayon sur votre grille jusqu’à ce que la distinction devienne réflexe.</p>
+<p>Distingue el dim7 de paso (C#dim7 entre C y Dm7) del dim7 con función dominante (Edim7 implicando G7). Es la misma forma, pero cambian el bajo y la duración. Los disminuidos de paso reciben uno o dos tiempos; los de función dominante pueden ocupar un compás entero en blues lentos. Anota «paso» o «V» a lápiz en tu partitura hasta que la distinción sea automática.</p>
 
-<h2 id="practice-journal-prompts">Pistes pour votre carnet de travail</h2>
+<h2 id="practice-journal-prompts">Preguntas para tu diario de práctica</h2>
 
-<p>Après chaque séance sur les accords diminués, notez une phrase : quel voicing dim7 vous a paru fluide (C#dim7, Edim7, etc.) et quel accord cible de résolution en a le plus bénéficié. La symétrie du diminué pousse au hasard — tenir un carnet oblige à un usage intentionnel plutôt qu’à glisser un dim7 simplement parce que « ça sonne jazz ».</p>
+<p>Después de cada sesión con disminuidos, escribe una frase: qué posición dim7 se sintió fluida (C#dim7, Edim7, etc.) y qué acorde de resolución salió más beneficiado. La simetría del disminuido invita a lo aleatorio; escribir te obliga a aplicarlo con intención en vez de insertar dim7 solo porque «suena a jazz».</p>
 
-<h2 id="listening-for-diminished-in-standards">Repérer les accords diminués à l’écoute dans les standards</h2>
+<h2 id="listening-for-diminished-in-standards">Escuchar disminuidos en los standards</h2>
 
-<p>Relevez uniquement le comping de la main gauche sur un chorus d’un enregistrement de Bill Evans et entourez chaque accord de passage diminué. Vous trouverez davantage de dim7 que dans votre Real Book — les éditeurs simplifient. La formation auditive comble l’écart entre la partition et la réalité du jeu.</p>
+<p>Transcribe solo el comping de la mano izquierda en un chorus de una grabación de Bill Evans y rodea cada acorde disminuido de paso. Encontrarás más dim7 de los que imprime tu Real Book, porque los editores simplifican. El entrenamiento auditivo cierra la brecha entre la partitura y la práctica real.</p>
 
-<p>Consacrez cinq minutes aux exercices sur les diminués en début de séance d’harmonie : les positions symétriques échauffent les deux mains avant le travail du ii–V–I dans des tonalités éloignées. Même deux tonalités par jour bâtissent une aisance durable.</p>
+<p>Programa cinco minutos de ejercicios disminuidos al inicio de tus sesiones de armonía: las formas simétricas calientan ambas manos antes de trabajar ii–V–I en tonalidades no relacionadas. Incluso dos tonalidades al día construyen fluidez a largo plazo.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="summary">Resumen</h2>
 
 <ul>
-  <li>Les accords dim7 empilent des tierces mineures ; une même position correspond à quatre fondamentales enharmoniques.</li>
-  <li>Utilisez-les comme accords de passage entre I et ii — C#dim7 entre Cmaj7 et Dm7.</li>
-  <li>Un dim7 un demi-ton au-dessus d’une fondamentale de dominante implique V7(b9).</li>
-  <li>Conduisez les voix par demi-tons vers l’accord cible.</li>
-  <li>Appliquez-les aux progressions fonctionnelles et aux turnarounds, pas aux vamps modaux.</li>
+  <li>Los acordes dim7 apilan terceras menores; una posición equivale a cuatro fundamentales enarmónicas.</li>
+  <li>Úsalos como acordes de paso entre I y ii: C#dim7 entre Cmaj7 y Dm7.</li>
+  <li>Un dim7 medio tono por encima de una fundamental dominante implica V7(b9).</li>
+  <li>Conduce las voces por semitono hacia el acorde objetivo.</li>
+  <li>Aplícalos en progresiones funcionales y turnarounds, no en vamps modales.</li>
 </ul>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-diminished-chords_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-diminished-chords" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-diminished-chords_bottom" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="bottom" data-article-slug="jazz-piano-diminished-chords" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Campaña del plan Coaching: prueba gratuita + primeros 2 meses por 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

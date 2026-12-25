@@ -1,111 +1,111 @@
 ---
-title: "5 albums essentiels de Miles Davis : guide de l’évolution de son son"
+title: "5 album essenziali di Miles Davis: guida all’evoluzione del suo suono"
 slug: "best-miles-davis-albums"
 translationKey: "best-miles-davis-albums"
-description: "Découvrez cinq albums essentiels de Miles Davis par ordre chronologique, du hard bop acoustique et du jazz modal aux créations orchestrales et électriques en studio."
-primaryKeyword: "meilleurs albums de Miles Davis"
-secondaryKeywords: ["albums essentiels de Miles Davis","guide discographie Miles Davis","albums de Miles Davis dans l’ordre","par où commencer avec Miles Davis"]
+description: "Scopri cinque album essenziali di Miles Davis in ordine cronologico, dall’hard bop acustico e dal jazz modale alle creazioni orchestrali ed elettriche in studio."
+primaryKeyword: "migliori album di Miles Davis"
+secondaryKeywords: ["album essenziali di Miles Davis","guida discografia Miles Davis","album di Miles Davis in ordine","da dove iniziare con Miles Davis"]
 originalUrl: "https://it.jazzify.jp/blog/best-miles-davis-albums/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "artists-listening"
-categoryLabel: "Artistes & écoute"
-tags: ["meilleurs albums de Miles Davis","albums essentiels de Miles Davis","guide discographie Miles Davis","albums de Miles Davis dans l’ordre","par où commencer avec Miles Davis"]
+categoryLabel: "Artisti & ascolto"
+tags: ["migliori album di Miles Davis","album essenziali di Miles Davis","guida discografia Miles Davis","album di Miles Davis in ordine","da dove iniziare con Miles Davis"]
 relatedSlugs: ["best-oscar-peterson-albums","best-sonny-rollins-albums","best-thelonious-monk-albums"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Les <strong>meilleurs albums de Miles Davis</strong> ne sonnent pas tous comme l’œuvre d’un seul groupe — ni même d’un seul genre. Davis a sans cesse renouvelé sa formation, son répertoire, ses méthodes de production et sa conception même de l’improvisation. Ces cinq disques tracent un itinéraire concis, depuis son premier grand quintette acoustique jusqu’aux vastes ensembles électriques de 1969.</p>
+<p>I <strong>migliori album di Miles Davis</strong> non suonano tutti come l’opera di un solo gruppo — e nemmeno di un solo genere. Davis rinnovò di continuo formazione, repertorio, metodi di produzione e la sua stessa idea di improvvisazione. Questi cinque dischi tracciano un itinerario conciso, dal suo primo grande quintetto acustico fino agli ampi ensemble elettrici del 1969.</p>
 
-<p>La sélection est présentée dans l’ordre d’enregistrement et de parution afin que vous puissiez entendre la transformation. Il ne s’agit pas d’un guide exhaustif de la discographie de Miles Davis : des chapitres majeurs tels que ses séances Prestige, le second grand quintette et son retour tardif restent en dehors de ce parcours en cinq albums. Les repères consacrés au piano et aux claviers rendent chaque disque particulièrement utile pour un apprenant Jazzify.</p>
+<p>La selezione è presentata in ordine di registrazione e pubblicazione per farti sentire la trasformazione. Non è una guida esaustiva alla discografia di Miles Davis: capitoli fondamentali come le sessioni Prestige, il secondo grande quintetto e il ritorno tardivo restano fuori da questo percorso in cinque album. Gli spunti dedicati a pianoforte e tastiere rendono ogni disco particolarmente utile per chi studia con Jazzify.</p>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=best-miles-davis-albums_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="best-miles-davis-albums" data-article-category="artists-listening" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Table des matières"><strong>Table des matières</strong><ol><li><a href="#five-essential-miles-davis-albums-in-order">Cinq albums essentiels de Miles Davis dans l’ordre</a></li><li><a href="#1-round-about-midnight-the-first-great-quintet">1. ’Round About Midnight : le premier grand quintette</a></li><li><a href="#2-kind-of-blue-reduced-harmony-expanded-space">2. Kind of Blue : harmonie épurée, espace élargi</a></li><li><a href="#3-sketches-of-spain-improvisation-inside-an-orchestral-design">3. Sketches of Spain : l’improvisation dans une écriture orchestrale</a></li><li><a href="#4-in-a-silent-way-electric-color-and-the-edit-room">4. In a Silent Way : couleur électrique et montage en studio</a></li><li><a href="#5-bitches-brew-groove-density-and-studio-construction">5. Bitches Brew : groove, densité et construction en studio</a></li><li><a href="#how-miles-davis-s-sound-changes-across-the-five-albums">Comment le son de Miles Davis évolue à travers ces cinq albums</a></li><li><a href="#where-to-start-with-miles-davis">Par où commencer avec Miles Davis</a></li></ol></nav>
+<nav class="article-toc" aria-label="Indice"><strong>Indice</strong><ol><li><a href="#five-essential-miles-davis-albums-in-order">Cinque album essenziali di Miles Davis in ordine</a></li><li><a href="#1-round-about-midnight-the-first-great-quintet">1. ’Round About Midnight: il primo grande quintetto</a></li><li><a href="#2-kind-of-blue-reduced-harmony-expanded-space">2. Kind of Blue: armonia essenziale, spazio ampliato</a></li><li><a href="#3-sketches-of-spain-improvisation-inside-an-orchestral-design">3. Sketches of Spain: l’improvvisazione dentro un disegno orchestrale</a></li><li><a href="#4-in-a-silent-way-electric-color-and-the-edit-room">4. In a Silent Way: colore elettrico e montaggio in studio</a></li><li><a href="#5-bitches-brew-groove-density-and-studio-construction">5. Bitches Brew: groove, densità e costruzione in studio</a></li><li><a href="#how-miles-davis-s-sound-changes-across-the-five-albums">Come cambia il suono di Miles Davis lungo i cinque album</a></li><li><a href="#where-to-start-with-miles-davis">Da dove iniziare con Miles Davis</a></li></ol></nav>
 
-<h2 id="five-essential-miles-davis-albums-in-order">Cinq albums essentiels de Miles Davis dans l’ordre</h2>
-
-<table>
-  <tbody>
-    <tr><th>Album</th><th>Enregistrement</th><th>Première parution</th><th>Univers sonore</th><th>Focus piano ou claviers</th></tr>
-    <tr><td><cite>’Round About Midnight</cite></td><td>Octobre 1955–septembre 1956</td><td>4 mars 1957</td><td>Quintette acoustique ; hard bop et standards</td><td>Red Garland</td></tr>
-    <tr><td><cite>Kind of Blue</cite></td><td>Mars et avril 1959</td><td>17 août 1959</td><td>Cadres modaux, blues et espace</td><td>Bill Evans ; Wynton Kelly sur « Freddie Freeloader »</td></tr>
-    <tr><td><cite>Sketches of Spain</cite></td><td>Novembre 1959–mars 1960</td><td>18 juillet 1960</td><td>Trompette avec grand ensemble dirigé par Gil Evans</td><td>Étude de l’arrangement, de la texture et des pédales</td></tr>
-    <tr><td><cite>In a Silent Way</cite></td><td>18 février 1969</td><td>30 juillet 1969</td><td>Ensemble électrique feutré et montage studio</td><td>Joe Zawinul, Chick Corea et Herbie Hancock</td></tr>
-    <tr><td><cite>Bitches Brew</cite></td><td>Août 1969</td><td>30 mars 1970</td><td>Grooves électriques, ensembles superposés et montage sur bande</td><td>Joe Zawinul, Chick Corea et Larry Young sur le programme original</td></tr>
-  </tbody>
-</table>
-
-<p>Les dates d’enregistrement et de sortie comptent ici. <cite>’Round About Midnight</cite> réunit trois séances réparties entre 1955 et 1956. <cite>Kind of Blue</cite> a été bouclé en deux dates en 1959, tandis que <cite>Sketches of Spain</cite> a nécessité des séances sur deux années. <cite>In a Silent Way</cite> et le programme original de <cite>Bitches Brew</cite> ont été assemblés à partir de prises en studio grâce au montage du producteur Teo Macero.</p>
-
-<h2 id="1-round-about-midnight-the-first-great-quintet">1. ’Round About Midnight : le premier grand quintette</h2>
-
-<p><cite>’Round About Midnight</cite> fut le premier album de Davis chez Columbia. Son groupe de tournée — Davis, John Coltrane, Red Garland, Paul Chambers et Philly Joe Jones — apporte une cohésion forgée sur la route aux ballades, thèmes bebop et standards. La musique est acoustique et ancrée dans la forme chanson, mais les personnalités contrastées des musiciens donnent déjà à l’ensemble une allure moderne.</p>
-
-<p>La pièce-titre est une étude de dramaturgie maîtrisée. La trompette bouchée de Davis laisse de l’air autour de la mélodie ; Coltrane densifie les lignes ; Garland relie la section rythmique aux soufflants grâce à un comping élégant. Sur « Bye Bye Blackbird », observez l’équilibre entre une surface détendue et une pulsation nettement définie. La section rythmique n’a jamais besoin de surligner le temps.</p>
-
-<h3>Repère d’écoute et de pratique Jazzify</h3>
-
-<p>Suivez Garland pendant un chorus et ne notez que les attaques de ses accords. Faites ensuite du comping sur un standard avec des réponses tout aussi brèves : deux ou trois notes, une voix supérieure claire et du silence après chaque phrase. Cet album enseigne que l’énergie du hard bop peut naître de l’interaction et du placement rythmique, pas d’un volume constant.</p>
-
-<h2 id="2-kind-of-blue-reduced-harmony-expanded-space">2. Kind of Blue : harmonie épurée, espace élargi</h2>
-
-<p><cite>Kind of Blue</cite> est la réponse la plus fréquente à la question « Par où commencer avec Miles Davis ? ». Ses cinq titres emploient des formes blues et des cadres modaux ou relativement ouverts afin d’offrir aux improvisateurs davantage de liberté pour sculpter la mélodie, le registre et la dynamique. Le sextette réunit Cannonball Adderley et John Coltrane, avec Paul Chambers et Jimmy Cobb à la section rythmique.</p>
-
-<p>Bill Evans tient le piano sur quatre morceaux, tandis que Wynton Kelly apparaît sur « Freddie Freeloader ». Ce changement constitue une précieuse leçon d’écoute : le swing blues de Kelly donne au titre un élan différent, tandis que l’espacement et la couleur des voicings d’Evans façonnent une grande partie du reste de l’album. Plutôt que de répéter ici une analyse morceau par morceau, écoutez ce disque comme la charnière entre le langage compact du quintette de 1957 et les toiles sonores plus vastes qui suivront.</p>
-
-<h3>Repère d’écoute et de pratique Jazzify</h3>
-
-<p>Utilisez un vamp modal à deux accords. Gardez le voicing de la main gauche épuré et improvisez avec un ensemble de cinq notes en variant d’abord le rythme et le contour avant d’introduire des notes chromatiques. Comparez deux passages de comping : l’un ponctué d’inflexions blues dans l’esprit de Kelly, l’autre avec des couleurs plus tenues et plus d’espace à la manière d’Evans.</p>
-
-<h2 id="3-sketches-of-spain-improvisation-inside-an-orchestral-design">3. Sketches of Spain : l’improvisation dans une écriture orchestrale</h2>
-
-<p><cite>Sketches of Spain</cite> est une collaboration entre Davis et l’arrangeur-chef d’orchestre Gil Evans. Son matériau comprend le <cite>Concierto de Aranjuez</cite> de Joaquín Rodrigo, des extraits d’<cite>El amor brujo</cite> de Manuel de Falla et des pièces originales d’Evans nourries de références musicales espagnoles. Il ne s’agit pas d’une séance conventionnelle de solistes en petite formation. La voix solo de Davis évolue au sein d’un champ soigneusement orchestré mêlant cuivres, bois, percussions, tenues et variations de densité.</p>
-
-<p>Soyez attentif à la frontière entre composition et improvisation. Une ligne peut paraître libre tout en tirant sa force émotionnelle du registre et de la couleur instrumentale qui l’entourent. « Solea » illustre particulièrement bien la façon dont une assise harmonique ou rythmique répétée peut soutenir un long arc dramatique.</p>
-
-<h3>Repère d’écoute et de pratique Jazzify</h3>
-
-<p>Écrivez un arrangement de huit mesures sur une note pédale. Commencez par une seule voix mélodique, ajoutez une réponse dans le registre médium, puis introduisez un accord plus dense uniquement au point culminant. Vous transposez ainsi la pensée orchestrale de Gil Evans au clavier : le registre, les nuances et la texture suffisent à structurer une interprétation même lorsque le rythme harmonique est lent.</p>
-
-<h2 id="4-in-a-silent-way-electric-color-and-the-edit-room">4. In a Silent Way : couleur électrique et montage en studio</h2>
-
-<p><cite>In a Silent Way</cite> représente une étape décisive du jazz électrique, bien qu’il ne soit pas le premier enregistrement de Davis à employer des instruments électriques. Wayne Shorter, John McLaughlin, Dave Holland et Tony Williams rejoignent un trio de claviéristes composé de Joe Zawinul, Chick Corea et Herbie Hancock. Le résultat est spacieux, répétitif et intensément feutré.</p>
-
-<p>L’album modifie également la manière dont l’auditeur envisage une performance jazz. « Shhh/Peaceful » comporte des sections répétées créées en postproduction, et les deux faces du vinyle original ont été façonnées comme de longues formes composites. Le studio fait donc partie intégrante de la composition. Écoutez les strates plutôt qu’une succession classique thème–solos–thème : motifs de piano électrique, touches de guitare, texture de cymbale, mouvement de basse et trompette entrent et s’effacent sans repères conventionnels.</p>
-
-<h3>Repère d’écoute et de pratique Jazzify</h3>
-
-<p>Enregistrez une boucle douce de deux accords au clavier. Ajoutez une deuxième couche qui n’apporte qu’une seule couleur nouvelle — une extension aiguë, un court motif ou un changement de registre. Laissez davantage de silences que vous ne le pensez nécessaire. L’objectif est que chaque strate modifie l’atmosphère sans masquer le motif initial.</p>
-
-<h2 id="5-bitches-brew-groove-density-and-studio-construction">5. Bitches Brew : groove, densité et construction en studio</h2>
-
-<p><cite>Bitches Brew</cite> élargit le langage électrique sur un double album fait de grooves puissants, de claviers superposés, de guitare, de plusieurs basses et de percussions denses. Le programme original a été élaboré principalement à partir de trois séances d’août 1969. Les coupes, boucles et effets de Macero font de l’œuvre achevée bien plus qu’un simple témoignage direct de musiciens jouant d’une seule traite.</p>
-
-<p>« Pharaoh’s Dance » offre la porte d’entrée la plus limpide vers cette construction. Sections répétées et transitions abruptes deviennent des éléments de la forme, tandis que le comping au piano électrique de Joe Zawinul entretient la tension. Ailleurs, Corea et Larry Young ajoutent des textures de claviers contrastées. L’ensemble ne fonctionne pas comme un quintette acoustique amplifié ; le groove, le timbre et la densité cumulative assument des rôles structurels.</p>
-
-<h3>Repère d’écoute et de pratique Jazzify</h3>
-
-<p>Construisez un groove sur un seul accord à partir de trois parties indépendantes : un ostinato de basse, une figure d’accords syncopée et un court motif à la main droite. Travaillez chaque partie séparément avant de les réunir. Créez ensuite de la forme en coupant une strate, en changeant de registre ou en augmentant la densité rythmique. N’ajoutez pas un nouvel accord simplement pour signaler qu’un changement se produit.</p>
-
-<h2 id="how-miles-davis-s-sound-changes-across-the-five-albums">Comment le son de Miles Davis évolue à travers ces cinq albums</h2>
+<h2 id="five-essential-miles-davis-albums-in-order">Cinque album essenziali di Miles Davis in ordine</h2>
 
 <table>
   <tbody>
-    <tr><th>Question musicale</th><th>Réponse de 1957</th><th>Réponse de 1959–1960</th><th>Réponse de 1969–1970</th></tr>
-    <tr><td>Qu’est-ce qui crée la forme ?</td><td>Structure de chanson et enchaînement de solos</td><td>Cadre modal ou arrangement orchestral</td><td>Superposition, groove, texture et montage</td></tr>
-    <tr><td>Que fait le clavier ?</td><td>Fait du comping, relie et swingue</td><td>Définit la couleur ou s’efface devant l’arrangement</td><td>Crée des couches électriques superposées</td></tr>
-    <tr><td>Comment l’espace est-il utilisé ?</td><td>Entre les phrases mélodiques et de comping</td><td>Au sein d’un mouvement harmonique plus lent</td><td>Entre des textures récurrentes et des sections montées en studio</td></tr>
-    <tr><td>Meilleur axe d’étude</td><td>Placement rythmique et accompagnement</td><td>Mélodie modale et arrangement</td><td>Ostinato, design sonore et indépendance rythmique</td></tr>
+    <tr><th>Album</th><th>Registrazione</th><th>Prima uscita</th><th>Universo sonoro</th><th>Focus pianoforte o tastiere</th></tr>
+    <tr><td><cite>’Round About Midnight</cite></td><td>Ottobre 1955–settembre 1956</td><td>4 marzo 1957</td><td>Quintetto acustico; hard bop e standard</td><td>Red Garland</td></tr>
+    <tr><td><cite>Kind of Blue</cite></td><td>Marzo e aprile 1959</td><td>17 agosto 1959</td><td>Cornici modali, blues e spazio</td><td>Bill Evans; Wynton Kelly su «Freddie Freeloader»</td></tr>
+    <tr><td><cite>Sketches of Spain</cite></td><td>Novembre 1959–marzo 1960</td><td>18 luglio 1960</td><td>Tromba con grande ensemble diretto da Gil Evans</td><td>Studio di arrangiamento, texture e note pedale</td></tr>
+    <tr><td><cite>In a Silent Way</cite></td><td>18 febbraio 1969</td><td>30 luglio 1969</td><td>Ensemble elettrico raccolto e montaggio in studio</td><td>Joe Zawinul, Chick Corea e Herbie Hancock</td></tr>
+    <tr><td><cite>Bitches Brew</cite></td><td>Agosto 1969</td><td>30 marzo 1970</td><td>Groove elettrici, ensemble sovrapposti e montaggio su nastro</td><td>Joe Zawinul, Chick Corea e Larry Young nel programma originale</td></tr>
   </tbody>
 </table>
 
-<p>La trompette de Davis reste reconnaissable dans chaque contexte, mais continuité ne signifie pas répétition. Il a sans cesse choisi des collaborateurs capables de remettre en question le langage du moment, puis s’est appuyé sur le répertoire, l’architecture de l’ensemble et les techniques d’enregistrement pour mettre en valeur leurs meilleures qualités.</p>
+<p>Le date di registrazione e pubblicazione qui contano. <cite>’Round About Midnight</cite> raccoglie tre sessioni distribuite tra il 1955 e il 1956. <cite>Kind of Blue</cite> fu completato in due giornate nel 1959, mentre <cite>Sketches of Spain</cite> richiese sessioni nell’arco di due anni. <cite>In a Silent Way</cite> e il programma originale di <cite>Bitches Brew</cite> furono assemblati da take in studio tramite il montaggio del produttore Teo Macero.</p>
 
-<h2 id="where-to-start-with-miles-davis">Par où commencer avec Miles Davis</h2>
+<h2 id="1-round-about-midnight-the-first-great-quintet">1. ’Round About Midnight: il primo grande quintetto</h2>
 
-<p>Commencez par <cite>Kind of Blue</cite> pour son équilibre le plus accessible entre mélodie, espace et improvisation. Choisissez <cite>’Round About Midnight</cite> si vous étudiez les standards et le comping acoustique, ou <cite>Sketches of Spain</cite> si l’arrangement et la couleur instrumentale vous attirent. Écoutez <cite>In a Silent Way</cite> avant <cite>Bitches Brew</cite> pour aborder la période électrique : la retenue du premier rend la densité accrue du second plus facile à appréhender.</p>
+<p><cite>’Round About Midnight</cite> fu il primo album di Davis per Columbia. La sua band da tour — Davis, John Coltrane, Red Garland, Paul Chambers e Philly Joe Jones — porta una coesione forgiata dal vivo dentro ballad, temi bebop e standard. La musica è acustica e radicata nella forma canzone, ma le personalità contrastanti dei musicisti danno già all’insieme un’aria moderna.</p>
 
-<p>Ces cinq albums essentiels de Miles Davis fonctionnent idéalement comme une progression. Dans Jazzify, transformez chaque étape en un objectif de travail distinct — comping épuré, improvisation modale, arrangement par le registre, ostinatos superposés et construction de groove. Le but n’est pas d’imiter la trompette de Davis au piano, mais de comprendre comment ses groupes prenaient leurs décisions musicales.</p>
+<p>Il brano omonimo è uno studio di drammaturgia controllata. La tromba con sordina di Davis lascia aria attorno alla melodia; Coltrane infittisce le linee; Garland collega sezione ritmica e fiati con un comping elegante. Su «Bye Bye Blackbird», osserva l’equilibrio tra una superficie rilassata e una pulsazione chiaramente definita. La sezione ritmica non ha mai bisogno di sottolineare pesantemente il tempo.</p>
+
+<h3>Spunto d’ascolto e pratica Jazzify</h3>
+
+<p>Segui Garland per un chorus annotando solo gli attacchi dei suoi accordi. Poi fai comping su uno standard con risposte altrettanto brevi: due o tre note, una voce superiore limpida e silenzio dopo ogni frase. Questo album insegna che l’energia dell’hard bop può nascere dall’interazione e dal posizionamento ritmico, non da un volume costante.</p>
+
+<h2 id="2-kind-of-blue-reduced-harmony-expanded-space">2. Kind of Blue: armonia essenziale, spazio ampliato</h2>
+
+<p><cite>Kind of Blue</cite> è la risposta più frequente alla domanda «Da dove iniziare con Miles Davis?». I suoi cinque brani usano forme blues e cornici modali o relativamente aperte per offrire agli improvvisatori maggiore libertà nel modellare melodia, registro e dinamica. Il sestetto riunisce Cannonball Adderley e John Coltrane, con Paul Chambers e Jimmy Cobb nella sezione ritmica.</p>
+
+<p>Bill Evans siede al pianoforte in quattro brani, mentre Wynton Kelly interviene in «Freddie Freeloader». Questo cambio è una preziosa lezione d’ascolto: lo swing blues di Kelly imprime al brano uno slancio diverso, mentre spaziatura e colore dei voicing di Evans modellano gran parte del resto del disco. Anziché ripetere qui un’analisi brano per brano, ascolta questo album come cerniera tra il linguaggio compatto del quintetto del 1957 e le tele sonore più vaste che verranno dopo.</p>
+
+<h3>Spunto d’ascolto e pratica Jazzify</h3>
+
+<p>Usa un vamp modale a due accordi. Mantieni essenziale il voicing della mano sinistra e improvvisa con un gruppo di cinque note variando prima ritmo e profilo prima di introdurre note cromatiche. Confronta due passaggi di comping: uno punteggiato da inflessioni blues nello spirito di Kelly, l’altro con colori più tenuti e più spazio alla maniera di Evans.</p>
+
+<h2 id="3-sketches-of-spain-improvisation-inside-an-orchestral-design">3. Sketches of Spain: l’improvvisazione dentro un disegno orchestrale</h2>
+
+<p><cite>Sketches of Spain</cite> è una collaborazione tra Davis e l’arrangiatore-direttore Gil Evans. Il materiale comprende il <cite>Concierto de Aranjuez</cite> di Joaquín Rodrigo, estratti da <cite>El amor brujo</cite> di Manuel de Falla e brani originali di Evans nutriti di riferimenti musicali spagnoli. Non è una normale sessione di solisti in piccola formazione. La voce solista di Davis si muove in un campo accuratamente orchestrato tra ottoni, legni, percussioni, note tenute e variazioni di densità.</p>
+
+<p>Fai attenzione al confine tra composizione e improvvisazione. Una linea può sembrare libera pur traendo forza emotiva dal registro e dal colore strumentale che la circondano. «Solea» mostra particolarmente bene come una base armonica o ritmica ripetuta possa sostenere un lungo arco drammatico.</p>
+
+<h3>Spunto d’ascolto e pratica Jazzify</h3>
+
+<p>Scrivi un arrangiamento di otto battute su una nota pedale. Inizia con una sola voce melodica, aggiungi una risposta nel registro medio, poi introduci un accordo più denso solo al culmine. Trasponi così il pensiero orchestrale di Gil Evans alla tastiera: registro, dinamiche e texture bastano a strutturare un’esecuzione anche quando il ritmo armonico è lento.</p>
+
+<h2 id="4-in-a-silent-way-electric-color-and-the-edit-room">4. In a Silent Way: colore elettrico e montaggio in studio</h2>
+
+<p><cite>In a Silent Way</cite> segna una tappa decisiva del jazz elettrico, pur non essendo la prima registrazione di Davis con strumenti elettrici. Wayne Shorter, John McLaughlin, Dave Holland e Tony Williams affiancano un trio di tastieristi formato da Joe Zawinul, Chick Corea e Herbie Hancock. Il risultato è spazioso, ripetitivo e intensamente raccolto.</p>
+
+<p>L’album cambia anche il modo in cui l’ascoltatore concepisce una performance jazz. «Shhh/Peaceful» include sezioni ripetute create in post-produzione, ed entrambi i lati del vinile originale furono modellati come lunghe forme composite. Lo studio diventa quindi parte integrante della composizione. Ascolta gli strati anziché una sequenza classica tema–soli–tema: motivi di piano elettrico, tocchi di chitarra, texture del piatto, movimento del basso e tromba entrano e svaniscono senza segnali convenzionali.</p>
+
+<h3>Spunto d’ascolto e pratica Jazzify</h3>
+
+<p>Registra un loop morbido di due accordi alla tastiera. Aggiungi un secondo strato che porti un solo colore nuovo — un’estensione acuta, un breve motivo o un cambio di registro. Lascia più silenzi di quanto pensi necessario. L’obiettivo è che ogni strato modifichi l’atmosfera senza coprire il motivo iniziale.</p>
+
+<h2 id="5-bitches-brew-groove-density-and-studio-construction">5. Bitches Brew: groove, densità e costruzione in studio</h2>
+
+<p><cite>Bitches Brew</cite> amplia il linguaggio elettrico in un doppio album fatto di groove potenti, tastiere sovrapposte, chitarra, più bassi e percussioni dense. Il programma originale fu costruito principalmente a partire da tre sessioni dell’agosto 1969. Tagli, loop ed effetti di Macero rendono l’opera compiuta ben più di una semplice documentazione diretta di musicisti che suonano d’un fiato.</p>
+
+<p>«Pharaoh’s Dance» offre la porta d’ingresso più limpida a questa costruzione. Sezioni ripetute e transizioni brusche diventano elementi della forma, mentre il comping al piano elettrico di Joe Zawinul alimenta la tensione. Altrove Corea e Larry Young aggiungono texture di tastiera contrastanti. L’insieme non funziona come un quintetto acustico amplificato: groove, timbro e densità cumulativa assumono ruoli strutturali.</p>
+
+<h3>Spunto d’ascolto e pratica Jazzify</h3>
+
+<p>Costruisci un groove su un solo accordo da tre parti indipendenti: un ostinato di basso, una figura di accordi sincopata e un breve motivo alla mano destra. Studia ogni parte separatamente prima di unirle. Poi crea forma togliendo uno strato, cambiando registro o aumentando la densità ritmica. Non aggiungere un nuovo accordo solo per segnalare che qualcosa sta cambiando.</p>
+
+<h2 id="how-miles-davis-s-sound-changes-across-the-five-albums">Come cambia il suono di Miles Davis lungo i cinque album</h2>
+
+<table>
+  <tbody>
+    <tr><th>Domanda musicale</th><th>Risposta del 1957</th><th>Risposta del 1959–1960</th><th>Risposta del 1969–1970</th></tr>
+    <tr><td>Cosa crea la forma?</td><td>Struttura canzone e sequenza di soli</td><td>Cornice modale o arrangiamento orchestrale</td><td>Sovrapposizione, groove, texture e montaggio</td></tr>
+    <tr><td>Cosa fa la tastiera?</td><td>Fa comping, collega e swinga</td><td>Definisce il colore o si ritira davanti all’arrangiamento</td><td>Crea strati elettrici sovrapposti</td></tr>
+    <tr><td>Come viene usato lo spazio?</td><td>Tra frasi melodiche e di comping</td><td>Dentro un movimento armonico più lento</td><td>Tra texture ricorrenti e sezioni montate in studio</td></tr>
+    <tr><td>Miglior asse di studio</td><td>Posizionamento ritmico e accompagnamento</td><td>Melodia modale e arrangiamento</td><td>Ostinato, sound design e indipendenza ritmica</td></tr>
+  </tbody>
+</table>
+
+<p>La tromba di Davis rimane riconoscibile in ogni contesto, ma continuità non significa ripetizione. Scelse di continuo collaboratori capaci di mettere in discussione il linguaggio del momento, affidandosi poi a repertorio, architettura dell’ensemble e tecniche di registrazione per valorizzarne le qualità migliori.</p>
+
+<h2 id="where-to-start-with-miles-davis">Da dove iniziare con Miles Davis</h2>
+
+<p>Inizia da <cite>Kind of Blue</cite> per il suo equilibrio più accessibile tra melodia, spazio e improvvisazione. Scegli <cite>’Round About Midnight</cite> se studi gli standard e il comping acustico, oppure <cite>Sketches of Spain</cite> se ti attirano arrangiamento e colore strumentale. Ascolta <cite>In a Silent Way</cite> prima di <cite>Bitches Brew</cite> per avvicinarti al periodo elettrico: la misura del primo rende più semplice cogliere la densità accresciuta del secondo.</p>
+
+<p>Questi cinque album essenziali di Miles Davis funzionano al meglio come progressione. Su Jazzify, trasforma ogni tappa in un obiettivo di studio distinto — comping essenziale, improvvisazione modale, arrangiamento per registri, ostinati sovrapposti e costruzione del groove. Lo scopo non è imitare la tromba di Davis al pianoforte, ma capire come i suoi gruppi prendevano le proprie decisioni musicali.</p>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=best-miles-davis-albums_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="best-miles-davis-albums" data-article-category="artists-listening" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

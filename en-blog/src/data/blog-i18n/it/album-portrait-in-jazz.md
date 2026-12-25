@@ -1,136 +1,136 @@
 ---
-title: "Portrait in Jazz du Bill Evans Trio : guide d’album et notes d’écoute"
+title: "Portrait in Jazz del Bill Evans Trio: guida all’album e note di ascolto"
 slug: "album-portrait-in-jazz"
 translationKey: "album-portrait-in-jazz"
-description: "Découvrez l’album Portrait in Jazz : séance vérifiée, personnel, liste originale des titres et analyse de la conduite des voix et de l’interaction en trio."
+description: "Scopri l’album Portrait in Jazz: seduta verificata, formazione, tracklist originale e analisi del voice leading e dell’interplay in trio."
 primaryKeyword: "album Portrait in Jazz"
-secondaryKeywords: ["Bill Evans Portrait in Jazz","personnel Portrait in Jazz","tracklist Portrait in Jazz","interaction trio Bill Evans"]
+secondaryKeywords: ["Bill Evans Portrait in Jazz","formazione Portrait in Jazz","tracklist Portrait in Jazz","interplay trio Bill Evans"]
 originalUrl: "https://it.jazzify.jp/blog/album-portrait-in-jazz/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "album-guides"
-categoryLabel: "Guides d’albums"
-tags: ["album Portrait in Jazz","Bill Evans Portrait in Jazz","personnel Portrait in Jazz","tracklist Portrait in Jazz","interaction trio Bill Evans"]
+categoryLabel: "Guide agli album"
+tags: ["album Portrait in Jazz","Bill Evans Portrait in Jazz","formazione Portrait in Jazz","tracklist Portrait in Jazz","interplay trio Bill Evans"]
 relatedSlugs: ["album-saxophone-colossus","album-somethin-else","album-speak-no-evil"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>L’<strong>album <cite>Portrait in Jazz</cite></strong> révèle au disque le son de Bill Evans, Scott LaFaro et Paul Motian en tant que véritable trio. Enregistré le 28 décembre 1959 et publié par Riverside en 1960, il montre trois musiciens qui commencent à assouplir la séparation traditionnelle entre piano soliste, contrebasse accompagnatrice et batterie gardienne du temps.</p>
+<p>L’<strong>album <cite>Portrait in Jazz</cite></strong> porta su disco il suono di Bill Evans, Scott LaFaro e Paul Motian come vero trio. Registrato il 28 dicembre 1959 e pubblicato dalla Riverside nel 1960, mostra tre musicisti intenti ad ammorbidire la separazione tradizionale tra pianoforte solista, contrabbasso accompagnatore e batteria custode del tempo.</p>
 
-<p>Le changement ne tient pas à ce que les trois jouent sans arrêt ou se disputent l’attention. Leur innovation est plus fine : LaFaro peut quitter la fondamentale pour tisser un contre-chant mélodique ; Motian peut sculpter les phrases par de légers commentaires aux cymbales et aux balais ; Evans peut employer des voicings rootless et une conduite des voix serrée parce que l’ensemble partage la responsabilité de l’harmonie et de la forme.</p>
+<p>Il cambiamento non consiste nel suonare tutti insieme senza sosta per rubarsi la scena. L’innovazione è più sottile: LaFaro può lasciare la fondamentale per tessere un controcanto melodico; Motian può scolpire le frasi con tocchi leggeri di piatti e spazzole; Evans può usare rootless voicing e un voice leading stretto perché l’intero trio condivide la responsabilità di armonia e forma.</p>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=album_guides&amp;utm_content=album-portrait-in-jazz_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="album-portrait-in-jazz" data-article-category="album-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#portrait-in-jazz-album-facts">Fiche de l’album Portrait in Jazz</a></li><li><a href="#portrait-in-jazz-personnel">Personnel de Portrait in Jazz</a></li><li><a href="#original-portrait-in-jazz-track-list">Liste originale des titres de Portrait in Jazz</a></li><li><a href="#why-the-trio-sound-was-different">Pourquoi le son du trio était différent</a></li><li><a href="#autumn-leaves-bass-movement-and-formal-clarity">« Autumn Leaves » : mouvement de basse et clarté formelle</a></li><li><a href="#peri-s-scope-a-voice-leading-lesson">« Peri’s Scope » : une leçon de conduite des voix</a></li><li><a href="#someday-my-prince-will-come-three-beat-interplay">« Someday My Prince Will Come » : interaction à trois temps</a></li><li><a href="#come-rain-or-come-shine-and-what-is-this-thing-called-love">« Come Rain or Come Shine » et « What Is This Thing Called Love? »</a></li><li><a href="#blue-in-green-color-space-and-attribution">« Blue in Green » : couleur, espace et attribution</a></li><li><a href="#what-jazz-piano-students-can-practice">Ce que les pianistes jazz peuvent travailler</a></li><li><a href="#why-portrait-in-jazz-still-matters">Pourquoi Portrait in Jazz reste incontournable</a></li></ol></nav>
+<nav class="article-toc" aria-label="Indice"><strong>Indice</strong><ol><li><a href="#portrait-in-jazz-album-facts">Scheda dell’album Portrait in Jazz</a></li><li><a href="#portrait-in-jazz-personnel">Formazione di Portrait in Jazz</a></li><li><a href="#original-portrait-in-jazz-track-list">Tracklist originale di Portrait in Jazz</a></li><li><a href="#why-the-trio-sound-was-different">Perché il suono del trio era diverso</a></li><li><a href="#autumn-leaves-bass-movement-and-formal-clarity">«Autumn Leaves»: movimento del basso e chiarezza formale</a></li><li><a href="#peri-s-scope-a-voice-leading-lesson">«Peri’s Scope»: una lezione di voice leading</a></li><li><a href="#someday-my-prince-will-come-three-beat-interplay">«Someday My Prince Will Come»: interplay in tre quarti</a></li><li><a href="#come-rain-or-come-shine-and-what-is-this-thing-called-love">«Come Rain or Come Shine» e «What Is This Thing Called Love?»</a></li><li><a href="#blue-in-green-color-space-and-attribution">«Blue in Green»: colore, spazio e attribuzione</a></li><li><a href="#what-jazz-piano-students-can-practice">Cosa possono studiare i pianisti jazz</a></li><li><a href="#why-portrait-in-jazz-still-matters">Perché Portrait in Jazz resta imprescindibile</a></li></ol></nav>
 
-<h2 id="portrait-in-jazz-album-facts">Fiche de l’album Portrait in Jazz</h2>
+<h2 id="portrait-in-jazz-album-facts">Scheda dell’album Portrait in Jazz</h2>
 
 <table>
   <tbody>
-    <tr><th scope="row">Artiste</th><td>Bill Evans Trio</td></tr>
-    <tr><th scope="row">Label et référence originale</th><td>Riverside, RLP 12-315 mono / RLP 1162 stéréo</td></tr>
-    <tr><th scope="row">Enregistrement</th><td>28 décembre 1959</td></tr>
-    <tr><th scope="row">Sortie</th><td>1960</td></tr>
+    <tr><th scope="row">Artista</th><td>Bill Evans Trio</td></tr>
+    <tr><th scope="row">Etichetta e catalogo originale</th><td>Riverside, RLP 12-315 mono / RLP 1162 stereo</td></tr>
+    <tr><th scope="row">Registrazione</th><td>28 dicembre 1959</td></tr>
+    <tr><th scope="row">Pubblicazione</th><td>1960</td></tr>
     <tr><th scope="row">Studio</th><td>Reeves Sound Studios, New York</td></tr>
-    <tr><th scope="row">Producteur</th><td>Orrin Keepnews</td></tr>
-    <tr><th scope="row">Format</th><td>Album studio</td></tr>
+    <tr><th scope="row">Produttore</th><td>Orrin Keepnews</td></tr>
+    <tr><th scope="row">Formato</th><td>Album in studio</td></tr>
   </tbody>
 </table>
 
-<h2 id="portrait-in-jazz-personnel">Personnel de Portrait in Jazz</h2>
+<h2 id="portrait-in-jazz-personnel">Formazione di Portrait in Jazz</h2>
 
 <ul>
-  <li><strong>Bill Evans</strong> — piano</li>
-  <li><strong>Scott LaFaro</strong> — contrebasse</li>
-  <li><strong>Paul Motian</strong> — batterie</li>
+  <li><strong>Bill Evans</strong> — pianoforte</li>
+  <li><strong>Scott LaFaro</strong> — contrabbasso</li>
+  <li><strong>Paul Motian</strong> — batteria</li>
 </ul>
 
-<p>Il s’agit du premier des quatre albums fondateurs du trio Evans–LaFaro–Motian. Les enregistrements ultérieurs du Village Vanguard montrent le groupe après davantage de chemin commun, mais <cite>Portrait in Jazz</cite> permet d’entendre leur approche interactive prendre forme dans le cadre maîtrisé d’un studio.</p>
+<p>È il primo dei quattro dischi fondamentali del trio Evans–LaFaro–Motian. Le incisioni successive dal vivo al Village Vanguard mostrano un gruppo ancora più rodato, ma <cite>Portrait in Jazz</cite> permette di cogliere la nascita del loro approccio interattivo nella chiarezza controllata dello studio.</p>
 
-<h2 id="original-portrait-in-jazz-track-list">Liste originale des titres de Portrait in Jazz</h2>
+<h2 id="original-portrait-in-jazz-track-list">Tracklist originale di Portrait in Jazz</h2>
 
 <ol>
-  <li><strong>« Come Rain or Come Shine »</strong> — Harold Arlen et Johnny Mercer</li>
-  <li><strong>« Autumn Leaves »</strong> — Joseph Kosma, Jacques Prévert et Johnny Mercer</li>
-  <li><strong>« Witchcraft »</strong> — Cy Coleman et Carolyn Leigh</li>
-  <li><strong>« When I Fall in Love »</strong> — Victor Young et Edward Heyman</li>
-  <li><strong>« Peri’s Scope »</strong> — Bill Evans</li>
-  <li><strong>« What Is This Thing Called Love? »</strong> — Cole Porter</li>
-  <li><strong>« Spring Is Here »</strong> — Richard Rodgers et Lorenz Hart</li>
-  <li><strong>« Someday My Prince Will Come »</strong> — Frank Churchill et Larry Morey</li>
-  <li><strong>« Blue in Green »</strong> — crédité à Miles Davis sur l’édition originale</li>
+  <li><strong>«Come Rain or Come Shine»</strong> — Harold Arlen e Johnny Mercer</li>
+  <li><strong>«Autumn Leaves»</strong> — Joseph Kosma, Jacques Prévert e Johnny Mercer</li>
+  <li><strong>«Witchcraft»</strong> — Cy Coleman e Carolyn Leigh</li>
+  <li><strong>«When I Fall in Love»</strong> — Victor Young e Edward Heyman</li>
+  <li><strong>«Peri’s Scope»</strong> — Bill Evans</li>
+  <li><strong>«What Is This Thing Called Love?»</strong> — Cole Porter</li>
+  <li><strong>«Spring Is Here»</strong> — Richard Rodgers e Lorenz Hart</li>
+  <li><strong>«Someday My Prince Will Come»</strong> — Frank Churchill e Larry Morey</li>
+  <li><strong>«Blue in Green»</strong> — accreditato a Miles Davis nell’edizione originale</li>
 </ol>
 
-<p>Les analyses ultérieures associent étroitement Bill Evans à la paternité de « Blue in Green ». Comme pour <cite>Kind of Blue</cite>, mieux vaut rapporter le crédit d’origine et mentionner séparément le débat historique plutôt que d’écraser l’un par l’autre.</p>
+<p>Gli studi successivi legano strettamente Bill Evans alla composizione di «Blue in Green». Come per <cite>Kind of Blue</cite>, è più corretto riportare il credito originale e citare separatamente il dibattito storico anziché sovrapporli.</p>
 
-<aside><strong>Bandes originales et bonus :</strong> les éditions vinyles mono et stéréo originales contenaient des prises différentes de « Autumn Leaves ». Les rééditions CD incluent souvent les deux, ainsi que des prises alternatives de « Blue in Green » et parfois d’autres pistes. Ces ajouts ne doivent pas être comptés comme des compositions supplémentaires du programme original en neuf titres.</aside>
+<aside><strong>Master originali e bonus:</strong> le prime edizioni LP mono e stereo contenevano take diversi di «Autumn Leaves». Le ristampe CD spesso li includono entrambi, insieme a take alternativi di «Blue in Green» e talvolta altre tracce: questi extra non vanno contati come brani aggiuntivi della scaletta originale di nove titoli.</aside>
 
-<h2 id="why-the-trio-sound-was-different">Pourquoi le son du trio était différent</h2>
+<h2 id="why-the-trio-sound-was-different">Perché il suono del trio era diverso</h2>
 
-<p>Des trios antérieurs proposaient déjà des dialogues élaborés entre basse et batterie : il serait donc inexact de réduire l’apport de ce groupe à l’idée que LaFaro et Motian auraient inventé l’interaction. Leur singularité réside dans la régularité et la rapidité avec lesquelles les rôles s’échangent au sein d’une même interprétation.</p>
+<p>Anche trii precedenti avevano sviluppato dialoghi raffinati tra basso e batteria, quindi sarebbe inesatto affermare che LaFaro e Motian abbiano inventato l’interplay. La loro singolarità sta nella continuità e nella rapidità con cui i ruoli si scambiano all’interno della stessa esecuzione.</p>
 
-<p>Evans peut amorcer la ligne mélodique, puis laisser une note longue pour permettre à LaFaro de devenir la voix la plus active. Motian souligne une frontière formelle par une nuance de cymbale plutôt qu’un roulement lourd. Quelques secondes plus tard, la basse revient à son rôle walking pendant que le piano densifie son discours rythmique. La hiérarchie reste mouvante.</p>
+<p>Evans può lanciare la linea melodica e poi tenere una nota lunga lasciando a LaFaro il ruolo di voce più attiva. Motian segna un confine formale con una sfumatura di piatto anziché con un rullo pesante. Pochi secondi dopo il basso torna al walking mentre il piano infittisce il ritmo. La gerarchia resta mobile.</p>
 
-<h2 id="autumn-leaves-bass-movement-and-formal-clarity">« Autumn Leaves » : mouvement de basse et clarté formelle</h2>
+<h2 id="autumn-leaves-bass-movement-and-formal-clarity">«Autumn Leaves»: movimento del basso e chiarezza formale</h2>
 
-<p>« Autumn Leaves » est particulièrement précieux pour l’étude, car ses progressions ii-V-I majeures et mineures sont familières. Sur ce socle reconnaissable, les écarts de LaFaro par rapport aux noires sur la fondamentale sautent immédiatement aux oreilles.</p>
+<p>«Autumn Leaves» è particolarmente utile per lo studio perché le sue progressioni ii-V-I maggiori e minori sono familiari. Su questa base riconoscibile, gli scarti di LaFaro rispetto ai quarti sulla fondamentale balzano subito all’orecchio.</p>
 
-<p>Suivez d’abord la mélodie et les accords de Bill Evans. À la deuxième écoute, concentrez-vous uniquement sur la contrebasse : notez où LaFaro place une fondamentale sur le 1er temps, où il l’aborde par le haut ou par le bas, et où il grimpe dans un registre mélodique. À la troisième écoute, suivez les cymbales ou les balais de Motian et observez comment la batterie préserve le sens de la phrase même lorsque la basse s’émancipe.</p>
+<p>Segui prima la melodia e gli accordi di Bill Evans. Al secondo ascolto concentrati solo sul contrabbasso: nota dove LaFaro appoggia una fondamentale sull’uno, dove vi arriva dall’alto o dal basso e dove sale in registro melodico. Al terzo ascolto segui piatti e spazzole di Motian per vedere come la batteria mantiene viva la frase anche quando il basso si emancipa.</p>
 
-<h3>Ne pas confondre liberté et perte de la forme</h3>
+<h3>Non confondere libertà e perdita della forma</h3>
 
-<p>Les lignes de LaFaro sonnent comme une conversation précisément parce que la structure est solide. Ses déplacements anticipent ou répondent à Evans au lieu d’ignorer l’harmonie. Le trio peut faire varier les rôles en surface parce que les trois musiciens savent exactement où va la progression.</p>
+<p>Le linee di LaFaro suonano come una conversazione proprio perché la struttura è solidissima. I suoi spostamenti anticipano o rispondono a Evans anziché ignorare l’armonia: il trio può scambiare i ruoli in superficie perché tutti e tre sanno esattamente dove sta andando la progressione.</p>
 
-<h2 id="peri-s-scope-a-voice-leading-lesson">« Peri’s Scope » : une leçon de conduite des voix</h2>
+<h2 id="peri-s-scope-a-voice-leading-lesson">«Peri’s Scope»: una lezione di voice leading</h2>
 
-<p>« Peri’s Scope » est l’unique composition de Bill Evans dans le programme original. Sa fluidité harmonique en fait un modèle idéal pour étudier la conduite des voix. Evans ne déplace pas toutes les notes d’un voicing de la même distance : les notes communes restent en place, tandis que tierces, septièmes et notes de couleur glissent d’un demi-ton ou d’un ton.</p>
+<p>«Peri’s Scope» è l’unica composizione originale di Bill Evans nella scaletta. La sua fluidità armonica ne fa un modello perfetto per studiare il voice leading: Evans non sposta tutte le note di un voicing della stessa distanza, ma tiene ferme le note comuni mentre terze, settime e tensioni scivolano di semitono o di tono.</p>
 
-<p>Écoutez la voix supérieure des accords main gauche avant de chercher à nommer chaque extension, puis isolez une voix intérieure. La limpidité de la progression naît du trajet de ces lignes individuelles, et non d’une succession de formes d’accords sans lien.</p>
+<p>Ascolta la voce superiore degli accordi della sinistra prima di nominare ogni estensione, poi isola una voce interna. La trasparenza della progressione nasce dal percorso di queste singole linee, non da una sequenza di forme scollegate.</p>
 
-<h3>Rootless ne signifie pas harmonie sans fondamentale</h3>
+<h3>Rootless non significa armonia senza fondamentale</h3>
 
-<p>Quand Evans omet la fondamentale, LaFaro peut la jouer — ou proposer un autre chemin de basse sous la même structure supérieure. L’oreille continue de comprendre la fonction harmonique grâce aux notes guides, à la mélodie et au contexte. Les voicings rootless relèvent d’un choix d’ensemble, et pas simplement d’un moyen d’alléger la main gauche du pianiste.</p>
+<p>Quando Evans omette la fondamentale, LaFaro può suonarla — oppure proporre un altro percorso di basso sotto la stessa struttura superiore. L’orecchio continua a capire la funzione armonica grazie a guide tone, melodia e contesto. I rootless voicing sono una scelta d’insieme, non soltanto un modo per alleggerire la mano sinistra del pianista.</p>
 
-<h2 id="someday-my-prince-will-come-three-beat-interplay">« Someday My Prince Will Come » : interaction à trois temps</h2>
+<h2 id="someday-my-prince-will-come-three-beat-interplay">«Someday My Prince Will Come»: interplay in tre quarti</h2>
 
-<p>La mesure à 3/4 offre un autre éclairage sur la souplesse du trio. Evans, LaFaro et Motian n’accentuent pas chaque 1er temps ensemble : l’un peut souligner une fin de phrase tandis qu’un autre amorce une montée ou ménage un silence.</p>
+<p>Il tempo in 3/4 mette in luce un altro lato dell’elasticità del trio. Evans, LaFaro e Motian non accentano ogni primo quarto all’unisono: uno può sottolineare una chiusura di frase mentre un altro avvia una salita o apre uno spazio.</p>
 
-<p>Comptez régulièrement la pulsation à trois temps, puis remarquez combien de fois l’accent musical tombe ailleurs que sur le 1er temps. La valse demeure claire parce que le groupe partage la grande phrase même lorsque les rythmes individuels tirent à contre-courant de la barre de mesure.</p>
+<p>Conta regolarmente la pulsazione in tre e nota quante volte l’accento musicale cade fuori dall’uno. Il valzer rimane nitido perché il gruppo condivide l’arco ampio della frase anche quando i singoli ritmi tirano contro la stanghetta.</p>
 
-<h2 id="come-rain-or-come-shine-and-what-is-this-thing-called-love">« Come Rain or Come Shine » et « What Is This Thing Called Love? »</h2>
+<h2 id="come-rain-or-come-shine-and-what-is-this-thing-called-love">«Come Rain or Come Shine» e «What Is This Thing Called Love?»</h2>
 
-<p>Ces deux standards montrent le trio à différents niveaux d’intensité. Sur « Come Rain or Come Shine », écoutez comment Evans façonne la mélodie par le toucher et la couleur des accords : une réponse de LaFaro suffit à rendre vivante une note tenue sans obliger le pianiste à en ajouter.</p>
+<p>Questi due standard mostrano il trio su livelli diversi di intensità. In «Come Rain or Come Shine» ascolta come Evans plasma la melodia con tocco e colore armonico: basta una risposta di LaFaro a rendere viva una nota tenuta senza costringere il pianista ad aggiungerne altre.</p>
 
-<p>« What Is This Thing Called Love? » installe un cadre harmonique et rythmique plus vif. La méthode interactive ne s’efface pas quand le tempo accélère : au contraire, des échanges plus brefs et des passages de relais plus rapides préservent la lisibilité de la texture.</p>
+<p>«What Is This Thing Called Love?» alza la tensione armonica e ritmica. Il metodo interattivo non sparisce quando il tempo accelera: al contrario, scambi più brevi e passaggi di testimone più rapidi mantengono pulita la trama sonora.</p>
 
-<h2 id="blue-in-green-color-space-and-attribution">« Blue in Green » : couleur, espace et attribution</h2>
+<h2 id="blue-in-green-color-space-and-attribution">«Blue in Green»: colore, spazio e attribuzione</h2>
 
-<p>Evans avait déjà enregistré « Blue in Green » avec Miles Davis plus tôt en 1959 pour <cite>Kind of Blue</cite>. Cette version en trio est un enregistrement distinct avec LaFaro et Motian. La formation réduite met encore davantage en relief la résonance du piano, le registre de la contrebasse et les silences entre les événements harmoniques.</p>
+<p>Evans aveva già inciso «Blue in Green» con Miles Davis all’inizio del 1959 per <cite>Kind of Blue</cite>. Questa versione in trio è una registrazione distinta con LaFaro e Motian. L’organico ridotto mette ancora più in evidenza la risonanza del piano, il registro del contrabbasso e i silenzi tra gli eventi armonici.</p>
 
-<p>Suivez la forme circulaire et écoutez la note supérieure de chaque voicing de piano. L’harmonie semble flotter parce que les lignes intérieures s’enchaînent en douceur et que les cadences ne reçoivent pas toujours d’appui rythmique marqué. Le trio entretient le mouvement sans forcer de sommet dramatique conventionnel.</p>
+<p>Segui la forma circolare e ascolta la nota superiore di ogni voicing di piano. L’armonia sembra sospesa perché le linee interne scorrono con dolcezza e le cadenze non ricevono sempre un appoggio ritmico marcato: il trio mantiene il movimento senza forzare un climax convenzionale.</p>
 
-<h2 id="what-jazz-piano-students-can-practice">Ce que les pianistes jazz peuvent travailler</h2>
+<h2 id="what-jazz-piano-students-can-practice">Cosa possono studiare i pianisti jazz</h2>
 
-<h3>1. Réduire les accords aux notes guides</h3>
+<h3>1. Ridurre gli accordi alle guide tone</h3>
 
-<p>Jouez un standard en utilisant uniquement les tierces et septièmes à la main gauche. Choisissez le renversement offrant le plus petit déplacement vers l’accord suivant. N’ajoutez une note de couleur qu’une fois les deux lignes de notes guides parfaitement liées.</p>
+<p>Suona uno standard usando solo terze e settime alla mano sinistra, scegliendo il rivolto con lo spostamento minore verso l’accordo successivo. Aggiungi una nota di colore solo quando le due linee di guide tone scorrono perfettamente legate.</p>
 
-<h3>2. Laisser la fondamentale au contrebassiste</h3>
+<h3>2. Lasciare la fondamentale al contrabbassista</h3>
 
-<p>Travaillez avec une piste d’accompagnement de basse ou un partenaire. Omettez la fondamentale et gardez vos voicings au-dessus du registre de la basse. Comparez ensuite avec une version où vous doublez chaque fondamentale : écoutez quelle approche laisse le plus d’air et quels passages méritent vraiment un renfort.</p>
+<p>Studia con una traccia di accompagnamento di basso o con un partner. Ometti la fondamentale e mantieni i voicing sopra il registro del basso, poi confronta con una versione in cui raddoppi ogni fondamentale: ascolta quale approccio lascia più aria e quali passaggi meritano davvero un rinforzo.</p>
 
-<h3>3. Échanger la densité, pas seulement des quatre mesures</h3>
+<h3>3. Scambiare densità, non solo quattro battute</h3>
 
-<p>Enregistrez une ligne de basse active pendant deux mesures puis clairsemée pendant deux mesures. Ajoutez le piano avec la densité inverse. Vous entraînerez ainsi la logique collective du trio sans vous limiter à des questions-réponses littérales.</p>
+<p>Registra una linea di basso attiva per due battute e rada per le due successive. Sovrapponi il piano con densità opposta: allenerai la logica collettiva del trio andando oltre il classico botta e risposta meccanico.</p>
 
-<h3>4. Accompagner une valse sans marteler le 1er temps</h3>
+<h3>4. Accompagnare un valzer senza martellare l’uno</h3>
 
-<p>Placez vos accords sur différents temps et laissez certains voicings chevaucher la barre de mesure tout en gardant la pulsation à 3/4 intérieurement. Jazzify peut accompagner la répétition des accords et du rythme pendant que vous vous concentrez sur la conduite des voix rootless et l’espace.</p>
+<p>Colloca gli accordi su quarti diversi e lascia che alcuni voicing scavalchino la stanghetta mantenendo interiormente il 3/4. Jazzify può supportare la ripetizione di accordi e ritmo mentre ti concentri su voice leading rootless e respiro.</p>
 
-<h2 id="why-portrait-in-jazz-still-matters">Pourquoi Portrait in Jazz reste incontournable</h2>
+<h2 id="why-portrait-in-jazz-still-matters">Perché Portrait in Jazz resta imprescindibile</h2>
 
-<p><cite>Portrait in Jazz</cite> est à la fois un album accompli et un point de départ. Les enregistrements en public ultérieurs pousseront la liberté encore plus loin, mais cette séance pose déjà les principes fondateurs : la basse peut chanter, la batterie peut dessiner la forme par la couleur, et le piano peut suggérer l’harmonie par des voix intérieures liées plutôt que par des fondamentales constantes.</p>
+<p><cite>Portrait in Jazz</cite> è insieme un disco compiuto e un punto di partenza. I live successivi spingeranno ancora oltre la libertà, ma questa seduta fissa già i principi chiave: il basso può cantare, la batteria può disegnare la forma con il colore e il piano può suggerire l’armonia attraverso voci interne legate invece di fondamentali continue.</p>
 
-<p>Pour les pianistes, c’est une étude concrète de l’art de jouer moins sans devenir flou. Chaque fondamentale omise, chaque accord retardé ou chaque note tenue fonctionne parce qu’un autre membre du trio — et la conscience partagée de la forme — assure la cohérence de la musique.</p>
+<p>Per i pianisti è uno studio concreto su come suonare meno senza diventare vaghi. Ogni fondamentale omessa, ogni accordo ritardato e ogni nota tenuta funzionano perché un altro membro del trio — e la coscienza condivisa della forma — garantisce la coerenza dell’insieme.</p>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=album_guides&amp;utm_content=album-portrait-in-jazz_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="album-portrait-in-jazz" data-article-category="album-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

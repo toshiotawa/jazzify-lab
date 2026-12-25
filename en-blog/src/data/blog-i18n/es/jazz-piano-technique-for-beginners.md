@@ -1,177 +1,177 @@
 ---
-title: "Technique de piano jazz pour débutants : ce qui compte vraiment"
+title: "Técnica de piano de jazz para principiantes: lo que realmente importa"
 slug: "jazz-piano-technique-for-beginners"
 translationKey: "jazz-piano-technique-for-beginners"
-description: "Développez votre technique de piano jazz pour débutants avec un travail concret sur le temps, la précision, le toucher, les enchaînements d’accords, l’articulation et la coordination."
-primaryKeyword: "technique piano jazz débutant"
-secondaryKeywords: ["exercices piano jazz","technique pianistique jazz","routine de travail piano jazz","technique des doigts piano jazz"]
+description: "Desarrolla técnica de piano de jazz para principiantes con trabajo práctico de ritmo, precisión, toque, enlace de acordes, articulación, coordinación y una rutina enfocada."
+primaryKeyword: "tecnica piano jazz principiantes"
+secondaryKeywords: ["ejercicios piano jazz","tecnica piano para jazz","rutina practica piano jazz","tecnica dedos piano jazz"]
 originalUrl: "https://es.jazzify.jp/blog/jazz-piano-technique-for-beginners/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "practice-guides"
-categoryLabel: "Guides de pratique"
-tags: ["technique piano jazz débutant","exercices piano jazz","technique pianistique jazz","routine de travail piano jazz","technique des doigts piano jazz"]
+categoryLabel: "Guías de práctica"
+tags: ["tecnica piano jazz principiantes","ejercicios piano jazz","tecnica piano para jazz","rutina practica piano jazz","tecnica dedos piano jazz"]
 relatedSlugs: ["online-jazz-piano-lessons-guide","best-online-jazz-piano-course","online-jazz-piano-lessons-cost"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>La <strong>technique de piano jazz pour débutants</strong> ne se résume pas à jouer des gammes à toute vitesse. Une technique utile vous permet de lire une situation musicale, de placer vos notes avec précision dans le temps, d’enchaîner les accords sans tension inutile et de sculpter une phrase avec un son convaincant.</p>
+<p>La <strong>técnica de piano de jazz para principiantes</strong> no consiste simplemente en tocar escalas rápidas. Una técnica útil te permite leer una situación musical, colocar las notas con precisión en el tiempo, moverte entre acordes sin tensión innecesaria y dar forma a una frase con un sonido convincente.</p>
 
-<p>Ce guide explique ce qui compte réellement, quels exercices se transposent directement dans le jeu jazz, et comment bâtir une routine courte autour du rythme, des voicings, de l’articulation, de la coordination et du répertoire.</p>
+<p>Esta guía explica qué es lo que realmente importa, qué ejercicios se transfieren al jazz y cómo construir una rutina breve en torno al ritmo, los voicings, la articulación, la coordinación y el repertorio.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-technique-for-beginners_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-piano-technique-for-beginners" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#what-does-piano-technique-mean-in-jazz">Que signifie la technique pianistique en jazz ?</a></li><li><a href="#do-you-need-classical-piano-training-first">Faut-il d’abord une formation classique ?</a></li><li><a href="#the-technique-priorities-that-matter-most">Les priorités techniques les plus importantes</a></li><li><a href="#six-jazz-piano-exercises-that-transfer-to-real-playing">Six exercices de piano jazz applicables en jeu réel</a></li><li><a href="#reading-skills-for-a-jazz-pianist">Les compétences de lecture du pianiste de jazz</a></li><li><a href="#accuracy-without-perfectionism">La précision sans perfectionnisme</a></li><li><a href="#how-to-improve-tone-and-expression">Comment améliorer le son et l’expression</a></li><li><a href="#a-30-minute-jazz-piano-practice-routine">Une routine de piano jazz de 30 minutes</a></li><li><a href="#what-does-not-need-to-come-first">Ce qui n’a pas besoin de passer en premier</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-technique-for-beginners_top" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="top" data-article-slug="jazz-piano-technique-for-beginners" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Plan Coaching: prueba gratuita de 7 días, luego 13 $/mes durante 2 meses" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#what-does-piano-technique-mean-in-jazz">¿Qué significa la técnica pianística en el jazz?</a></li><li><a href="#do-you-need-classical-piano-training-first">¿Necesitas formación clásica antes de empezar?</a></li><li><a href="#the-technique-priorities-that-matter-most">Las prioridades técnicas que más importan</a></li><li><a href="#six-jazz-piano-exercises-that-transfer-to-real-playing">Seis ejercicios de piano de jazz que se transfieren a tocar de verdad</a></li><li><a href="#reading-skills-for-a-jazz-pianist">Habilidades de lectura para un pianista de jazz</a></li><li><a href="#accuracy-without-perfectionism">Precisión sin perfeccionismo</a></li><li><a href="#how-to-improve-tone-and-expression">Cómo mejorar el sonido y la expresión</a></li><li><a href="#a-30-minute-jazz-piano-practice-routine">Una rutina de práctica de piano de jazz de 30 minutos</a></li><li><a href="#what-does-not-need-to-come-first">¿Qué no hace falta priorizar al principio?</a></li><li><a href="#summary">Resumen</a></li></ol></nav>
 
-<h2 id="what-does-piano-technique-mean-in-jazz">Que signifie la technique pianistique en jazz ?</h2>
+<h2 id="what-does-piano-technique-mean-in-jazz">¿Qué significa la técnica pianística en el jazz?</h2>
 
-<p>La technique est la capacité physique et mentale à produire la musique que vous entendez intérieurement. Elle recouvre au moins cinq domaines :</p>
-
-<ul>
-  <li><strong>Aisance au clavier :</strong> trouver les notes, intervalles, accords et gammes sans hésitation.</li>
-  <li><strong>Précision rythmique :</strong> placer les attaques et les relâchements exactement sur une pulsation stable.</li>
-  <li><strong>Coordination :</strong> donner des rôles distincts aux deux mains sans perdre le temps ni la forme.</li>
-  <li><strong>Maîtrise du son :</strong> gérer le toucher, les nuances, l’articulation, l’équilibre et le registre.</li>
-  <li><strong>Lecture musicale :</strong> interpréter la notation, les chiffrages d’accords, les armures, la forme et le style.</li>
-</ul>
-
-<p>La lecture et la précision aident un débutant à transformer une information en jeu fiable. La maîtrise du son, elle, se développe toute une vie : c’est souvent ce qui donne à deux pianistes un son radicalement différent sur le même instrument.</p>
-
-<aside><strong>Note rapide :</strong> la technique n’est pas séparée de la musique. Le meilleur exercice résout un problème précis identifié dans un morceau, puis ramène immédiatement ce progrès dans le morceau.</aside>
-
-<h2 id="do-you-need-classical-piano-training-first">Faut-il d’abord une formation classique ?</h2>
-
-<p>L’étude du classique peut développer la lecture, la coordination, le contrôle des nuances et l’efficacité du geste. C’est un atout précieux, mais ce n’est pas un prérequis obligatoire avant le jazz. Vous pouvez acquérir les fondamentaux du piano tout en apprenant le rythme jazz, les chiffrages d’accords, les lead sheets, les voicings et l’improvisation.</p>
-
-<p>Le bon équilibre dépend de votre objectif. Un pianiste solo qui vise des arrangements exigeants aura besoin d’une technique à deux mains plus poussée qu’un débutant préparant un comping simple pour une jam session. Dans aucun des cas il n’est utile de repousser le jazz jusqu’à un hypothétique niveau de maîtrise classique.</p>
-
-<h2 id="the-technique-priorities-that-matter-most">Les priorités techniques les plus importantes</h2>
-
-<h3>1. Le temps avant la vitesse</h3>
-
-<p>Une phrase simple posée avec assurance dans le temps vaut bien mieux qu’une phrase rapide qui presse ou s’effondre. Travaillez au métronome, sur une boucle de batterie ou avec un enregistrement. Comptez les subdivisions et incluez les silences, pas seulement les notes.</p>
-
-<h3>2. Un geste détendu et reproductible</h3>
-
-<p>Utilisez le plus petit mouvement confortable possible et évitez de crisper vos doigts sur les touches. Épaules, poignets et doigts doivent répondre à l’intention musicale plutôt que de rester rigides. Ralentissez dès que la tension s’installe.</p>
-
-<aside><strong>Consigne de sécurité :</strong> la fatigue et l’effort font partie du jeu, mais une douleur vive, un engourdissement ou une gêne persistante ne sont jamais des signes de travail productif. Arrêtez-vous et consultez un professeur qualifié ou un professionnel de santé.</aside>
-
-<h3>3. Fluidité des accords et conduite des voix</h3>
-
-<p>Les pianistes de jazz enchaînent sans cesse des positions d’accords. Apprenez la tierce et la septième des accords majeurs 7, dominants 7, mineurs 7 et demi-diminués. Puis reliez-les dans des progressions d’accords ii-V-I avec le minimum de déplacement.</p>
-
-<h3>4. Articulation et toucher</h3>
-
-<p>Travaillez les attaques legato, détachées, accentuées et en ghost notes. Écoutez l’équilibre entre la mélodie et l’accompagnement. Le piano produit facilement une note, mais contrôler le début, le poids, la durée et le rapport de chaque note entre elles constitue une compétence expressive majeure.</p>
-
-<h3>5. La coordination par rôles musicaux</h3>
-
-<p>Ne travaillez pas « l’indépendance des mains » comme un concours abstrait. Donnez un rôle précis à chaque main : des shell voicings à gauche avec une mélodie à droite, des voicings à deux mains sous une ligne mélodique, ou un rythme de comping à gauche face à des notes d’accord à droite.</p>
-
-<h2 id="six-jazz-piano-exercises-that-transfer-to-real-playing">Six exercices de piano jazz applicables en jeu réel</h2>
-
-<h3>Exercice 1 : gammes avec variations rythmiques</h3>
-
-<p>Jouez une gamme majeure en croches, en triolets, puis sur un motif syncopé. Accentuez différentes subdivisions tout en gardant un doigté détendu. Cela forme le rythme et le toucher plutôt que de transformer la gamme en course de vitesse.</p>
-
-<h3>Exercice 2 : shells de notes guides</h3>
-
-<p>Ne jouez que la tierce et la septième de chaque accord dans un ii-V-I. Gardez les notes communes et déplacez l’autre note par le plus petit intervalle. Transposez ce motif dans plusieurs tonalités.</p>
-
-<h3>Exercice 3 : changements de qualité d’accord sur une même fondamentale</h3>
-
-<p>Jouez Cmaj7, C7, Cm7 et Cm7b5. Ne déplacez que la note nécessaire à la nouvelle qualité, puis recommencez depuis une autre fondamentale. Cela construit à la fois la précision digitale et l’écoute harmonique.</p>
-
-<h3>Exercice 4 : une phrase, quatre articulations</h3>
-
-<p>Prenez une phrase jazz de deux mesures et jouez-la legato, légèrement détachée, avec des accents sur les contretemps, puis avec un crescendo vers la résolution. Enregistrez chaque version et comparez les détails qui changent le style.</p>
-
-<h3>Exercice 5 : mélodie sur des shell voicings simples à gauche</h3>
-
-<p>Jouez la mélodie d’un standard à la main droite pendant que la main gauche joue fondamentale + septième ou tierce + septième. Ralentissez jusqu’à ce que la mélodie reste expressive et que l’harmonie tienne dans le temps.</p>
-
-<h3>Exercice 6 : l’échelle de tempo</h3>
-
-<p>Choisissez un court passage et enchaînez trois répétitions propres à un tempo confortable. Augmentez légèrement le métronome. Si la précision, le son ou la détente se dégradent, revenez au dernier tempo réussi plutôt que de forcer le palier suivant.</p>
-
-<h2 id="reading-skills-for-a-jazz-pianist">Les compétences de lecture du pianiste de jazz</h2>
-
-<p>La lecture en jazz va bien au-delà du déchiffrage note à note. Entraînez-vous à lire :</p>
+<p>La técnica es la capacidad física y mental de producir la música que tienes en mente. Incluye al menos cinco áreas:</p>
 
 <ul>
-  <li>les mélodies et les rythmes sur une portée ;</li>
-  <li>les armures et les altérations accidentelles ;</li>
-  <li>les chiffrages d’accords et les accords avec basse renversée (slash chords) ;</li>
-  <li>les barres de reprise, les boîtes 1 et 2, les codas et les repères de forme ;</li>
-  <li>les indications de style comme swing, bossa nova, ballade ou funk.</li>
+  <li><strong>Soltura en el teclado:</strong> encontrar notas, intervalos, acordes y escalas sin dudar.</li>
+  <li><strong>Precisión rítmica:</strong> colocar ataques y finales exactamente dentro de un pulso estable.</li>
+  <li><strong>Coordinación:</strong> asignar funciones distintas a cada mano sin perder el tiempo ni la forma.</li>
+  <li><strong>Control del sonido:</strong> gestionar toque, dinámicas, articulación, equilibrio y registro.</li>
+  <li><strong>Lectura musical:</strong> interpretar notación, cifrados, armaduras, forma y estilo.</li>
 </ul>
 
-<p>Un bon lecteur anticipe ce qui va arriver. Repérer un ii-V-I, une marche harmonique ou une forme familière réduit la quantité d’informations à traiter note par note.</p>
+<p>La lectura y la precisión ayudan al principiante a convertir información en una ejecución fiable. El control del sonido sigue desarrollándose toda la vida; suele ser lo que hace que dos pianistas suenen completamente distintos en el mismo instrumento.</p>
 
-<h2 id="accuracy-without-perfectionism">La précision sans perfectionnisme</h2>
+<aside><strong>Nota rápida:</strong> La técnica no está separada de la música. El mejor ejercicio resuelve un problema concreto que puedes señalar en un tema y devuelve esa mejora al propio tema.</aside>
 
-<p>Être précis, c’est produire de façon fiable le rythme, la hauteur, l’articulation et l’harmonie voulus — pas refuser de continuer après une fausse note. Jouer du jazz exige aussi de savoir rebondir.</p>
+<h2 id="do-you-need-classical-piano-training-first">¿Necesitas formación clásica antes de empezar?</h2>
 
-<p>Alternez deux modes de travail :</p>
+<p>El estudio clásico desarrolla la lectura, la coordinación, el control dinámico y la eficiencia de movimiento. Es valioso, pero no es un requisito obligatorio previo al jazz. Puedes construir los fundamentos del piano mientras aprendes ritmo de jazz, cifrados, lead sheets, voicings e improvisación.</p>
+
+<p>El equilibrio adecuado depende de tu objetivo. Un pianista solista que busca arreglos exigentes necesitará más técnica a dos manos que un principiante que prepara un comping sencillo para una jam session. Ninguno sale ganando si pospone todo estudio de jazz hasta alcanzar un nivel clásico indefinido.</p>
+
+<h2 id="the-technique-priorities-that-matter-most">Las prioridades técnicas que más importan</h2>
+
+<h3>1. El tiempo antes que la velocidad</h3>
+
+<p>Una frase sencilla colocada con seguridad en el pulso es más útil que una frase rápida que se precipita o se desmorona. Practica con metrónomo, bucle de batería o grabación. Cuenta las subdivisiones e incluye los silencios, no solo las notas.</p>
+
+<h3>2. Movimiento relajado y repetible</h3>
+
+<p>Usa el movimiento cómodo más pequeño posible y evita agarrar las teclas. Hombros, muñecas y dedos deben responder a la tarea musical en lugar de mantenerse rígidos. Baja la velocidad cuando aparezca tensión.</p>
+
+<aside><strong>Nota de seguridad:</strong> Es normal sentir cansancio o esfuerzo, pero el dolor agudo, el entumecimiento o la molestia persistente no son señales productivas. Detente y pide ayuda a un profesor cualificado o a un profesional de la salud.</aside>
+
+<h3>3. Soltura con acordes y conducción de voces</h3>
+
+<p>Los pianistas de jazz pasan constantemente de una forma de acorde a otra. Aprende la 3.ª y la 7.ª de los acordes maj7, dominantes, menores con séptima y semidisminuidos. Luego enlázalos en progresiones ii-V-I con el mínimo movimiento posible.</p>
+
+<h3>4. Articulación y toque</h3>
+
+<p>Practica ataques legato, separados, acentuados y fantasmas (ghost notes). Escucha el equilibrio entre melodía y acompañamiento. El piano produce una nota con facilidad, pero controlar el inicio, el peso, la duración y la relación entre cada nota es una habilidad expresiva esencial.</p>
+
+<h3>5. Coordinación por funciones musicales</h3>
+
+<p>No entrenes la «independencia de manos» como un reto abstracto. Dale una función musical a cada mano: shell voicings en la izquierda con melodía en la derecha, voicings a dos manos bajo una línea melódica o un ritmo de comping en la izquierda contra notas del acorde en la derecha.</p>
+
+<h2 id="six-jazz-piano-exercises-that-transfer-to-real-playing">Seis ejercicios de piano de jazz que se transfieren a tocar de verdad</h2>
+
+<h3>Ejercicio 1: Escalas con variación rítmica</h3>
+
+<p>Toca una escala mayor en corcheas, tresillos y un patrón sincopado. Acentúa distintas subdivisiones manteniendo una digitación relajada. Esto entrena el ritmo y el toque en lugar de tratar la escala como una carrera de velocidad.</p>
+
+<h3>Ejercicio 2: Shell voicings de notas guía</h3>
+
+<p>Toca únicamente la 3.ª y la 7.ª de cada acorde en un ii-V-I. Mantén las notas comunes y mueve la otra nota por el intervalo más pequeño posible. Transporta el patrón por varias tonalidades.</p>
+
+<h3>Ejercicio 3: Cambios de calidad de acorde desde una misma fundamental</h3>
+
+<p>Toca Cmaj7, C7, Cm7 y Cm7b5. Cambia solo la nota necesaria para pasar a la nueva calidad y repite desde otra fundamental. Así desarrollas a la vez precisión digital y oído armónico.</p>
+
+<h3>Ejercicio 4: Una frase, cuatro articulaciones</h3>
+
+<p>Toma una frase de jazz de dos compases y tócala legato, ligeramente separada, con acentos a contratiempo y con un crescendo hacia la resolución. Graba cada versión y compara qué detalles cambian el estilo.</p>
+
+<h3>Ejercicio 5: Melodía sobre shell voicings sencillos</h3>
+
+<p>Toca la melodía de un standard en la mano derecha mientras la izquierda usa fundamentales y 7.ª o 3.ª y 7.ª. Baja el tempo hasta que la melodía siga sonando expresiva y la armonía se mantenga a tiempo.</p>
+
+<h3>Ejercicio 6: Escalera de tempo</h3>
+
+<p>Elige un pasaje corto y haz tres repeticiones limpias a un tempo cómodo. Sube ligeramente el metrónomo. Si la precisión, el sonido o la relajación empeoran, vuelve al último tempo exitoso en lugar de forzar el siguiente paso.</p>
+
+<h2 id="reading-skills-for-a-jazz-pianist">Habilidades de lectura para un pianista de jazz</h2>
+
+<p>Leer jazz va más allá de descifrar cada nota escrita. Practica la lectura de:</p>
+
+<ul>
+  <li>melodías y ritmos en pentagrama;</li>
+  <li>armaduras y alteraciones;</li>
+  <li>cifrados de acorde y acordes con bajo alterado (slash chords);</li>
+  <li>signos de repetición, primera y segunda casilla, codas y etiquetas de forma;</li>
+  <li>indicaciones de estilo como swing, bossa nova, balada o funk.</li>
+</ul>
+
+<p>Un buen lector anticipa lo que probablemente va a pasar. Reconocer un ii-V-I, una secuencia repetida o una forma conocida reduce la cantidad de información que tienes que procesar nota a nota.</p>
+
+<h2 id="accuracy-without-perfectionism">Precisión sin perfeccionismo</h2>
+
+<p>La precisión consiste en producir de forma fiable el ritmo, la altura, la articulación y la armonía que buscas. No significa detenerse cada vez que hay un error. Tocar jazz también exige saber recuperarse.</p>
+
+<p>Usa dos modos de práctica:</p>
 
 <ol>
-  <li><strong>Mode réparation :</strong> arrêtez-vous, isolez, ralentissez et corrigez un mouvement précis.</li>
-  <li><strong>Mode performance :</strong> gardez la pulsation et la forme en marche, simplifiez si nécessaire, et allez au bout de la prise.</li>
+  <li><strong>Modo de reparación:</strong> párate, aísla el pasaje, reduce el tempo y corrige un movimiento concreto.</li>
+  <li><strong>Modo de interpretación:</strong> mantén vivos el pulso y la forma, simplifica si hace falta y termina la toma.</li>
 </ol>
 
-<p>Les deux sont indispensables. Le mode réparation bâtit la compétence ; le mode performance la rend utilisable en situation réelle.</p>
+<p>Ambos son imprescindibles. El modo de reparación construye la habilidad; el modo de interpretación la vuelve utilizable.</p>
 
-<h2 id="how-to-improve-tone-and-expression">Comment améliorer le son et l’expression</h2>
+<h2 id="how-to-improve-tone-and-expression">Cómo mejorar el sonido y la expresión</h2>
 
-<p>Écoutez attentivement les pianistes que vous admirez et imitez un tout petit détail : la durée d’un accord de comping, le galbe d’une phrase, l’équilibre de la note supérieure ou la direction dynamique vers une cadence.</p>
+<p>Escucha atentamente a los pianistas que admiras e imita un detalle diminuto: la duración de un acorde de comping, la forma de una frase, el equilibrio de la nota superior o la dirección dinámica hacia una cadencia.</p>
 
-<p>Enregistrez-vous si possible sur le même piano, puis posez-vous ces questions :</p>
-
-<ul>
-  <li>La mélodie ressort-elle au-dessus de l’accompagnement ?</li>
-  <li>Mes attaques d’accords sonnent-elles lourdes ou dures ?</li>
-  <li>Mes notes courtes sont-elles volontairement courtes ?</li>
-  <li>La phrase avance-t-elle vers un point cible ou reste-t-elle plate dynamiquement ?</li>
-  <li>La main gauche occupe-t-elle un registre qui brouille le son ?</li>
-</ul>
-
-<p>L’expression n’est pas un ornement ajouté après les notes. Elle fait partie intégrante de la façon dont vous les produisez physiquement.</p>
-
-<h2 id="a-30-minute-jazz-piano-practice-routine">Une routine de piano jazz de 30 minutes</h2>
+<p>Grábate en el mismo piano siempre que puedas y pregúntate:</p>
 
 <ul>
-  <li><strong>5 minutes :</strong> gammes ou arpèges détendus avec variations rythmiques.</li>
-  <li><strong>5 minutes :</strong> accords de septième et shells de notes guides dans une tonalité.</li>
-  <li><strong>5 minutes :</strong> voicings de ii-V-I avec le minimum de déplacement.</li>
-  <li><strong>5 minutes :</strong> articulation et toucher sur une courte phrase.</li>
-  <li><strong>5 minutes :</strong> travail mains ensemble sur une section d’un morceau.</li>
-  <li><strong>5 minutes :</strong> une interprétation continue enregistrée.</li>
+  <li>¿La melodía suena más fuerte que el acompañamiento?</li>
+  <li>¿Los ataques de los acordes suenan pesados o duros?</li>
+  <li>¿Las notas cortas son cortas de manera intencionada?</li>
+  <li>¿La frase avanza hacia un punto de llegada o es dinámicamente plana?</li>
+  <li>¿La mano izquierda ocupa un registro que enturbia el sonido?</li>
 </ul>
 
-<p>Jazzify peut vous aider à relier la répétition technique aux accords, à l’improvisation et au rythme. Utilisez chaque exercice pour résoudre un problème moteur concret, puis testez le résultat dans une vraie progression plutôt que de le laisser isolé.</p>
+<p>La expresión no es un adorno que se añade después de las notas; forma parte de cómo produces físicamente cada nota.</p>
 
-<h2 id="what-does-not-need-to-come-first">Ce qui n’a pas besoin de passer en premier</h2>
+<h2 id="a-30-minute-jazz-piano-practice-routine">Una rutina de práctica de piano de jazz de 30 minutos</h2>
 
 <ul>
-  <li>la vitesse maximale sur toutes les gammes ;</li>
-  <li>un répertoire classique avancé sans lien avec votre objectif immédiat ;</li>
-  <li>des grands écarts ou des voicings denses qui créent des tensions ;</li>
-  <li>connaître tous les doigtés possibles avant d’apprendre un morceau ;</li>
-  <li>des relevés virtuoses avant d’être à l’aise sur le temps et les accords de base.</li>
+  <li><strong>5 minutos:</strong> escalas o arpegios relajados con variación rítmica.</li>
+  <li><strong>5 minutos:</strong> acordes de séptima y shell voicings de notas guía en una tonalidad.</li>
+  <li><strong>5 minutos:</strong> voicings de ii-V-I con mínimo movimiento.</li>
+  <li><strong>5 minutos:</strong> articulación y toque en una frase corta.</li>
+  <li><strong>5 minutos:</strong> trabajo con ambas manos en una sección de un tema.</li>
+  <li><strong>5 minutos:</strong> una interpretación grabada sin interrupciones.</li>
 </ul>
 
-<p>Ces compétences deviendront utiles plus tard, mais elles ne sont pas des prérequis pour débuter le jazz. Construisez la technique dont la musique que vous apprenez aujourd’hui a besoin, puis élargissez progressivement le défi.</p>
+<p>Jazzify puede ayudarte a conectar la repetición técnica con los acordes, la improvisación y el ritmo. Usa un ejercicio para resolver un problema de movimiento y luego pon a prueba el resultado dentro de una progresión en vez de dejarlo aislado.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="what-does-not-need-to-come-first">¿Qué no hace falta priorizar al principio?</h2>
 
 <ul>
-  <li>La technique jazz associe aisance au clavier, sens du temps, coordination, qualité de son et lecture musicale.</li>
-  <li>Un rythme stable et un geste détendu priment sur la vitesse pure.</li>
-  <li>Travaillez les gammes avec le rythme, les shells de notes guides, les changements d’accords, l’articulation et la coordination par rôles.</li>
-  <li>Alternez le travail de réparation et la pratique en mode performance sans interruption.</li>
-  <li>La formation classique est un plus, mais vous pouvez bâtir les fondamentaux en parallèle du jazz.</li>
-  <li>Ramenez systématiquement chaque exercice technique à un morceau ou une progression d’accords.</li>
+  <li>la velocidad máxima en todas las escalas;</li>
+  <li>repertorio clásico avanzado ajeno a tu objetivo inmediato;</li>
+  <li>aperturas amplias o voicings densos que generen tensión;</li>
+  <li>todas las digitaciones posibles antes de aprender un tema;</li>
+  <li>transcripciones virtuosas antes de dominar el tiempo básico y los acordes.</li>
 </ul>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-technique-for-beginners_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-technique-for-beginners" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p>Estas habilidades pueden cobrar relevancia más adelante, pero no son requisitos previos para empezar en el jazz. Construye la técnica que exige la música que estás estudiando ahora y amplía el reto poco a poco.</p>
+
+<h2 id="summary">Resumen</h2>
+
+<ul>
+  <li>La técnica de jazz combina soltura en el teclado, tiempo, coordinación, sonido y lectura musical.</li>
+  <li>El ritmo estable y el movimiento relajado importan más que la velocidad por sí misma.</li>
+  <li>Practica escalas con ritmo, shell voicings de notas guía, cambios de acorde, articulación y coordinación por funciones.</li>
+  <li>Combina práctica de reparación con práctica de interpretación sin interrupciones.</li>
+  <li>La formación clásica ayuda, pero puedes desarrollar fundamentos pianísticos a la vez que aprendes jazz.</li>
+  <li>Devuelve cada ejercicio técnico a un tema o una progresión real.</li>
+</ul>
+
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-technique-for-beginners_bottom" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="bottom" data-article-slug="jazz-piano-technique-for-beginners" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Campaña del plan Coaching: prueba gratuita + primeros 2 meses por 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

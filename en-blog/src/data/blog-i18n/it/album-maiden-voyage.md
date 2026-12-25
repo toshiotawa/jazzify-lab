@@ -1,136 +1,136 @@
 ---
-title: "Maiden Voyage de Herbie Hancock : guide d’album et notes d’écoute"
+title: "Maiden Voyage di Herbie Hancock: guida all’album e note di ascolto"
 slug: "album-maiden-voyage"
 translationKey: "album-maiden-voyage"
-description: "Découvrez l’album Maiden Voyage de Herbie Hancock : séance vérifiée, personnel, liste originale des titres et notes d’écoute dédiées au piano."
+description: "Scopri l’album Maiden Voyage di Herbie Hancock: seduta verificata, formazione, tracklist originale e note di ascolto dedicate al pianoforte."
 primaryKeyword: "album Maiden Voyage"
-secondaryKeywords: ["Herbie Hancock Maiden Voyage","personnel Maiden Voyage","tracklist Maiden Voyage","analyse Maiden Voyage"]
+secondaryKeywords: ["Herbie Hancock Maiden Voyage","formazione Maiden Voyage","tracklist Maiden Voyage","analisi Maiden Voyage"]
 originalUrl: "https://it.jazzify.jp/blog/album-maiden-voyage/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "album-guides"
-categoryLabel: "Guides d’albums"
-tags: ["album Maiden Voyage","Herbie Hancock Maiden Voyage","personnel Maiden Voyage","tracklist Maiden Voyage","analyse Maiden Voyage"]
+categoryLabel: "Guide agli album"
+tags: ["album Maiden Voyage","Herbie Hancock Maiden Voyage","formazione Maiden Voyage","tracklist Maiden Voyage","analisi Maiden Voyage"]
 relatedSlugs: ["album-moanin-art-blakey","album-portrait-in-jazz","album-saxophone-colossus"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>L’<strong>album <cite>Maiden Voyage</cite></strong> de Herbie Hancock transforme une évocation maritime en une véritable architecture musicale. Accords suspendus ouverts, notes pédales, longues mélodies, batterie en vagues successives et variations de densité maîtrisées relient les cinq titres sans jamais les rendre uniformes.</p>
+<p>L’<strong>album <cite>Maiden Voyage</cite></strong> di Herbie Hancock trasforma un’evocazione marina in una vera architettura musicale. Accordi sospesi aperti, note pedale, melodie distese, batteria a ondate successive e variazioni controllate di densità collegano i cinque brani senza mai renderli uniformi.</p>
 
-<p>La version publiée est enregistrée le 17 mars 1965 au Van Gelder Studio à Englewood Cliffs, dans le New Jersey, et éditée par Blue Note le 17 mai 1965. Hancock signe les cinq compositions et dirige Freddie Hubbard, George Coleman, Ron Carter et Tony Williams dans une musique qui marie clarté formelle et suspension harmonique.</p>
+<p>La versione pubblicata fu registrata il 17 marzo 1965 al Van Gelder Studio di Englewood Cliffs, nel New Jersey, e pubblicata dalla Blue Note il 17 maggio 1965. Hancock firma tutte e cinque le composizioni e guida Freddie Hubbard, George Coleman, Ron Carter e Tony Williams in una musica che unisce chiarezza formale e sospensione armonica.</p>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=album_guides&amp;utm_content=album-maiden-voyage_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="album-maiden-voyage" data-article-category="album-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#maiden-voyage-album-facts">Fiche de l’album Maiden Voyage</a></li><li><a href="#maiden-voyage-personnel">Personnel de Maiden Voyage</a></li><li><a href="#original-maiden-voyage-track-list">Liste originale des titres de Maiden Voyage</a></li><li><a href="#the-march-11-session-is-not-the-released-album">La séance du 11 mars n’est pas l’album publié</a></li><li><a href="#maiden-voyage-suspended-harmony-as-a-complete-sound">« Maiden Voyage » : l’harmonie suspendue comme univers complet</a></li><li><a href="#the-eye-of-the-hurricane-controlled-turbulence">« The Eye of the Hurricane » : turbulence maîtrisée</a></li><li><a href="#little-one-a-composition-in-two-contexts">« Little One » : une composition dans deux contextes</a></li><li><a href="#survival-of-the-fittest-texture-and-fragment">« Survival of the Fittest » : texture et fragment</a></li><li><a href="#dolphin-dance-voice-leading-under-a-lyrical-melody">« Dolphin Dance » : conduite des voix sous une mélodie lyrique</a></li><li><a href="#what-jazz-piano-students-can-practice">Ce que les pianistes jazz peuvent travailler</a></li><li><a href="#why-maiden-voyage-rewards-album-length-listening">Pourquoi Maiden Voyage se mérite en écoute intégrale</a></li></ol></nav>
+<nav class="article-toc" aria-label="Indice"><strong>Indice</strong><ol><li><a href="#maiden-voyage-album-facts">Scheda dell’album Maiden Voyage</a></li><li><a href="#maiden-voyage-personnel">Formazione di Maiden Voyage</a></li><li><a href="#original-maiden-voyage-track-list">Tracklist originale di Maiden Voyage</a></li><li><a href="#the-march-11-session-is-not-the-released-album">La seduta dell’11 marzo non è l’album pubblicato</a></li><li><a href="#maiden-voyage-suspended-harmony-as-a-complete-sound">«Maiden Voyage»: l’armonia sospesa come universo completo</a></li><li><a href="#the-eye-of-the-hurricane-controlled-turbulence">«The Eye of the Hurricane»: turbolenza controllata</a></li><li><a href="#little-one-a-composition-in-two-contexts">«Little One»: una composizione in due contesti</a></li><li><a href="#survival-of-the-fittest-texture-and-fragment">«Survival of the Fittest»: texture e frammento</a></li><li><a href="#dolphin-dance-voice-leading-under-a-lyrical-melody">«Dolphin Dance»: voice leading sotto una melodia lirica</a></li><li><a href="#what-jazz-piano-students-can-practice">Cosa possono studiare i pianisti jazz</a></li><li><a href="#why-maiden-voyage-rewards-album-length-listening">Perché Maiden Voyage premia l’ascolto integrale</a></li></ol></nav>
 
-<h2 id="maiden-voyage-album-facts">Fiche de l’album Maiden Voyage</h2>
+<h2 id="maiden-voyage-album-facts">Scheda dell’album Maiden Voyage</h2>
 
 <table>
   <tbody>
     <tr><th scope="row">Leader</th><td>Herbie Hancock</td></tr>
-    <tr><th scope="row">Label et référence originale</th><td>Blue Note, BLP 4195 / BST 84195</td></tr>
-    <tr><th scope="row">Enregistrement</th><td>17 mars 1965</td></tr>
-    <tr><th scope="row">Sortie</th><td>17 mai 1965</td></tr>
+    <tr><th scope="row">Etichetta e catalogo originale</th><td>Blue Note, BLP 4195 / BST 84195</td></tr>
+    <tr><th scope="row">Registrazione</th><td>17 marzo 1965</td></tr>
+    <tr><th scope="row">Pubblicazione</th><td>17 maggio 1965</td></tr>
     <tr><th scope="row">Studio</th><td>Van Gelder Studio, Englewood Cliffs, New Jersey</td></tr>
-    <tr><th scope="row">Producteur</th><td>Alfred Lion</td></tr>
-    <tr><th scope="row">Ingénieur du son</th><td>Rudy Van Gelder</td></tr>
+    <tr><th scope="row">Produttore</th><td>Alfred Lion</td></tr>
+    <tr><th scope="row">Ingegnere del suono</th><td>Rudy Van Gelder</td></tr>
   </tbody>
 </table>
 
-<h2 id="maiden-voyage-personnel">Personnel de Maiden Voyage</h2>
+<h2 id="maiden-voyage-personnel">Formazione di Maiden Voyage</h2>
 
 <ul>
-  <li><strong>Freddie Hubbard</strong> — trompette</li>
-  <li><strong>George Coleman</strong> — saxophone ténor</li>
-  <li><strong>Herbie Hancock</strong> — piano et composition</li>
-  <li><strong>Ron Carter</strong> — contrebasse</li>
-  <li><strong>Tony Williams</strong> — batterie</li>
+  <li><strong>Freddie Hubbard</strong> — tromba</li>
+  <li><strong>George Coleman</strong> — sax tenore</li>
+  <li><strong>Herbie Hancock</strong> — pianoforte e composizioni</li>
+  <li><strong>Ron Carter</strong> — contrabbasso</li>
+  <li><strong>Tony Williams</strong> — batteria</li>
 </ul>
 
-<p>Carter et Williams accompagnaient déjà Hancock dans le quintet de Miles Davis. Hubbard et Coleman forment une ligne de cuivres aux timbres très contrastés : la trompette brillante et projetée de Hubbard face au ténor ample de Coleman. Le langage commun de la rythmique permet au groupe de réagir instantanément lorsque l’harmonie reste suspendue ou que la pulsation devient moins explicite.</p>
+<p>Carter e Williams suonavano già con Hancock nel quintetto di Miles Davis. Hubbard e Coleman formano una prima linea di fiati dai timbri ben distinti: la tromba brillante e proiettata di Hubbard contro il tenore ampio di Coleman. Il linguaggio condiviso della ritmica permette al gruppo di reagire all’istante quando l’armonia resta sospesa o la pulsazione si fa meno esplicita.</p>
 
-<h2 id="original-maiden-voyage-track-list">Liste originale des titres de Maiden Voyage</h2>
+<h2 id="original-maiden-voyage-track-list">Tracklist originale di Maiden Voyage</h2>
 
-<p>Le vinyle original réunit cinq compositions de Herbie Hancock dans cet ordre :</p>
+<p>Il vinile originale riunisce cinque composizioni di Herbie Hancock in questo ordine:</p>
 
 <ol>
-  <li><strong>« Maiden Voyage »</strong> — Herbie Hancock</li>
-  <li><strong>« The Eye of the Hurricane »</strong> — Herbie Hancock</li>
-  <li><strong>« Little One »</strong> — Herbie Hancock</li>
-  <li><strong>« Survival of the Fittest »</strong> — Herbie Hancock</li>
-  <li><strong>« Dolphin Dance »</strong> — Herbie Hancock</li>
+  <li><strong>«Maiden Voyage»</strong> — Herbie Hancock</li>
+  <li><strong>«The Eye of the Hurricane»</strong> — Herbie Hancock</li>
+  <li><strong>«Little One»</strong> — Herbie Hancock</li>
+  <li><strong>«Survival of the Fittest»</strong> — Herbie Hancock</li>
+  <li><strong>«Dolphin Dance»</strong> — Herbie Hancock</li>
 </ol>
 
-<aside><strong>Note sur le programme original :</strong> les registres de séance classent les morceaux dans l’ordre d’enregistrement, qui diffère de l’enchaînement du vinyle. Ce guide suit l’ordre original du LP ; tout ajout ou matériel alternatif ultérieur doit être signalé à part plutôt qu’inséré dans les cinq titres d’origine.</aside>
+<aside><strong>Nota sul programma originale:</strong> i registri di studio elencano i brani in ordine di registrazione, diverso dalla sequenza del vinile. Questa guida segue l’ordine originale dell’LP; qualsiasi aggiunta o materiale alternativo va segnalato a parte anziché inserito tra i cinque titoli originali.</aside>
 
-<h2 id="the-march-11-session-is-not-the-released-album">La séance du 11 mars n’est pas l’album publié</h2>
+<h2 id="the-march-11-session-is-not-the-released-album">La seduta dell’11 marzo non è l’album pubblicato</h2>
 
-<p>Les archives de Blue Note documentent une première tentative le 11 mars 1965 avec Freddie Hubbard, George Coleman, Hancock, Ron Carter et le batteur Stu Martin. Selon le récit officiel conservé, cette séance fut écartée et les bandes n’ont jamais été retrouvées. Hancock est revenu le 17 mars avec Tony Williams pour enregistrer les prises publiées sous le titre <cite>Maiden Voyage</cite>.</p>
+<p>Gli archivi Blue Note documentano un primo tentativo l’11 marzo 1965 con Freddie Hubbard, George Coleman, Hancock, Ron Carter e il batterista Stu Martin. Secondo la ricostruzione ufficiale, quella seduta fu scartata e i nastri non sono mai stati ritrovati. Hancock tornò il 17 marzo con Tony Williams per incidere i take pubblicati come <cite>Maiden Voyage</cite>.</p>
 
-<p>Cette distinction est essentielle pour citer correctement la date et le personnel de l’album : le 17 mars correspond à la séance définitive publiée, tandis que le 11 mars reste un fait historique et non une version alternative à ajouter à la tracklist originale.</p>
+<p>Questa distinzione è essenziale per citare correttamente data e formazione del disco: il 17 marzo è la seduta definitiva pubblicata, mentre l’11 marzo resta un fatto storico e non una versione alternativa da aggiungere alla tracklist originale.</p>
 
-<h2 id="maiden-voyage-suspended-harmony-as-a-complete-sound">« Maiden Voyage » : l’harmonie suspendue comme univers complet</h2>
+<h2 id="maiden-voyage-suspended-harmony-as-a-complete-sound">«Maiden Voyage»: l’armonia sospesa come universo completo</h2>
 
-<p>Le morceau-titre repose sur des sonorités de dominante suspendues (sus4). Un accord suspendu retarde ou efface la décision majeur/mineur habituellement portée par la tierce. Les voicings de Hancock renforcent cette ouverture grâce à des écarts en quartes, pendant que les mouvements de basse de Ron Carter déplacent la fondation sous eux.</p>
+<p>La title track si basa su sonorità di dominante sospesa (sus4). Un accordo sospeso rimanda o cancella la scelta maggiore/minore affidata di solito alla terza. I voicing di Hancock amplificano questa apertura grazie agli intervalli per quarte, mentre il basso di Ron Carter sposta le fondamenta sotto di essi.</p>
 
-<p>La forme s’inspire d’une chanson en 32 mesures, mais son identité tient moins à des cadences fonctionnelles rapides qu’au retour de ces vastes champs harmoniques. La mélodie des cuivres procède par notes longues, laissant à la rythmique tout l’espace nécessaire pour créer du mouvement au cœur d’une couleur relativement stable.</p>
+<p>La forma si ispira a una canzone in 32 battute, ma la sua identità dipende meno da cadenze funzionali rapide che dal ritorno di questi vasti campi armonici. La melodia dei fiati procede per note lunghe, lasciando alla ritmica tutto lo spazio per creare movimento dentro un colore relativamente stabile.</p>
 
-<h3>Écouter le piano et la basse comme un seul instrument</h3>
+<h3>Ascoltare piano e basso come un solo strumento</h3>
 
-<p>Suivez les notes aiguës de Hancock pendant que Carter se déplace en dessous. Certaines notes restent communes d’une sonorité à l’autre ; d’autres glissent d’un petit intervalle. Le contraste peut sembler vaste alors que seules la basse et une voix intérieure bougent.</p>
+<p>Segui le note acute di Hancock mentre Carter si muove sotto. Alcune note restano comuni tra una sonorità e l’altra; altre scivolano di un piccolo intervallo. Il contrasto può apparire enorme anche quando si muovono soltanto il basso e una voce interna.</p>
 
-<h3>Écouter Tony Williams éviter la grille rigide</h3>
+<h3>Ascoltare Tony Williams evitare la griglia rigida</h3>
 
-<p>Williams entretient l’élan sans réduire la musique à un motif figé sur la ride. Couleur des cymbales, placement de caisse claire et vagues d’intensité évoquent une mer changeante. La pulsation demeure présente, mais sa surface reste souple.</p>
+<p>Williams sostiene lo slancio senza ridurre la musica a un pattern fisso sul ride. Colore dei piatti, tocchi di rullante e onde di intensità evocano un mare cangiante. La pulsazione rimane presente, ma la superficie resta elastica.</p>
 
-<h2 id="the-eye-of-the-hurricane-controlled-turbulence">« The Eye of the Hurricane » : turbulence maîtrisée</h2>
+<h2 id="the-eye-of-the-hurricane-controlled-turbulence">«The Eye of the Hurricane»: turbolenza controllata</h2>
 
-<p>La discographie officielle de Hancock décrit « The Eye of the Hurricane » comme un blues mineur de 12 mesures dont la mélodie bouscule la métrique attendue à la septième mesure. C’est ce mélange qui donne à la pièce son allure instable tout en offrant aux solistes un cadre reconnaissable.</p>
+<p>La discografia ufficiale di Hancock descrive «The Eye of the Hurricane» come un blues minore di 12 battute la cui melodia scardina la metrica attesa alla settima battuta. È questa combinazione a dare al brano la sua aria instabile offrendo al tempo stesso ai solisti una cornice riconoscibile.</p>
 
-<p>Écoutez d’abord la contrebasse de Carter pour caler le cycle blues. Ajoutez ensuite les accents superposés de Williams. Ce n’est qu’une fois la forme bien ancrée qu’il convient de se concentrer sur les cuivres et le comping de Hancock. L’attaque incisive de Hubbard et le phrasé ténor plus dense de Coleman engendrent des dynamiques distinctes, autour desquelles Hancock ajuste la densité de ses accords.</p>
+<p>Ascolta prima il contrabbasso di Carter per agganciare il giro blues. Aggiungi poi gli accenti sovrapposti di Williams. Solo quando la forma è salda concentra l’attenzione sui fiati e sul comping di Hancock: l’attacco incisivo di Hubbard e il fraseggio tenore più denso di Coleman generano dinamiche diverse, attorno alle quali Hancock calibra la densità dei suoi accordi.</p>
 
-<h2 id="little-one-a-composition-in-two-contexts">« Little One » : une composition dans deux contextes</h2>
+<h2 id="little-one-a-composition-in-two-contexts">«Little One»: una composizione in due contesti</h2>
 
-<p>« Little One » avait déjà été enregistré par le quintet de Miles Davis pour <cite>E.S.P.</cite> peu avant cette séance Blue Note. La version de <cite>Maiden Voyage</cite> est un tout autre enregistrement qu’il ne faut pas confondre avec le précédent : ici, Hubbard et Coleman remplacent Davis et Wayne Shorter devant la section rythmique.</p>
+<p>«Little One» era già stato registrato dal quintetto di Miles Davis per <cite>E.S.P.</cite> poco prima di questa seduta Blue Note. La versione di <cite>Maiden Voyage</cite> è una registrazione del tutto distinta da non confondere con la precedente: qui Hubbard e Coleman sostituiscono Davis e Wayne Shorter davanti alla ritmica.</p>
 
-<p>Sa mélodie compacte et ses couleurs changeantes montrent combien le personnel transforme l’interprétation. Comparez le galbe des phrases, le grain de la trompette et les déplacements du piano sous le thème plutôt que de traiter les deux versions comme interchangeables.</p>
+<p>La melodia compatta e i colori mutevoli mostrano quanto la formazione trasformi l’interpretazione. Confronta il respiro delle frasi, la grana della tromba e gli spostamenti del piano sotto il tema anziché trattare le due versioni come intercambiabili.</p>
 
-<h2 id="survival-of-the-fittest-texture-and-fragment">« Survival of the Fittest » : texture et fragment</h2>
+<h2 id="survival-of-the-fittest-texture-and-fragment">«Survival of the Fittest»: texture e frammento</h2>
 
-<p>Ce morceau brise la surface lisse associée aux titres les plus célèbres de l’album. Figures brèves, interruptions, densité fluctuante et entrées d’ensemble moins prévisibles installent un climat plus fracturé. L’évocation marine ne se limite donc pas au calme des accords suspendus.</p>
+<p>Questo brano rompe la superficie levigata associata ai titoli più celebri del disco. Figure brevi, interruzioni, densità variabile e ingressi collettivi meno prevedibili creano un clima più frammentato: l’evocazione marina non si esaurisce nella calma degli accordi sospesi.</p>
 
-<p>Pour vous repérer à l’écoute, relevez trois types d’événements : un motif clairement énoncé, une poussée collective et un espace ouvert. Observez comment le groupe passe de l’un à l’autre : la forme devient beaucoup plus lisible dès que vous suivez la texture au lieu d’attendre des cadences classiques.</p>
+<p>Per orientarti all’ascolto, individua tre tipi di eventi: un motivo enunciato con chiarezza, una spinta collettiva e uno spazio aperto. Osserva come il gruppo passa da uno all’altro: la forma diventa molto più leggibile appena segui la texture invece di attendere cadenze tradizionali.</p>
 
-<h2 id="dolphin-dance-voice-leading-under-a-lyrical-melody">« Dolphin Dance » : conduite des voix sous une mélodie lyrique</h2>
+<h2 id="dolphin-dance-voice-leading-under-a-lyrical-melody">«Dolphin Dance»: voice leading sotto una melodia lirica</h2>
 
-<p>« Dolphin Dance » clôt le vinyle original avec l’une des compositions les plus durables de Hancock. Sa mélodie paraît gracieuse, mais son harmonie n’a rien de simple : les notes de basse se déplacent sous des notes supérieures communes, et la progression contourne souvent la résolution attendue.</p>
+<p>«Dolphin Dance» chiude l’LP originale con una delle composizioni più durature di Hancock. La melodia sembra scorrevole, ma l’armonia è tutt’altro che semplice: il basso si muove sotto note superiori comuni e la progressione aggira spesso la risoluzione attesa.</p>
 
-<p>Écoutez Carter avant d’essayer de mémoriser chaque chiffrage d’accord, puis suivez la note supérieure des voicings de Hancock. La relation entre ces voix externes donne toute sa direction au morceau. Les voicings rootless laissent à Carter la maîtrise des graves tout en permettant à Hancock de lier ses voix intérieures avec fluidité.</p>
+<p>Ascolta Carter prima di cercare di memorizzare ogni sigla, poi segui la nota superiore dei voicing di Hancock. Il rapporto tra queste voci esterne dà direzione all’intero brano. I rootless voicing lasciano a Carter il controllo del registro grave permettendo a Hancock di legare le voci interne con fluidità.</p>
 
-<h2 id="what-jazz-piano-students-can-practice">Ce que les pianistes jazz peuvent travailler</h2>
+<h2 id="what-jazz-piano-students-can-practice">Cosa possono studiare i pianisti jazz</h2>
 
-<h3>1. Construire un voicing suspendu</h3>
+<h3>1. Costruire un voicing sospeso</h3>
 
-<p>Placez la fondamentale à la main gauche. À la main droite, bâtissez une position compacte incluant la quarte et la septième tout en évitant la tierce. Déplacez la fondamentale en maintenant une ou deux notes supérieures. Écoutez comment l’harmonie change de couleur sans perdre son ouverture.</p>
+<p>Metti la fondamentale alla sinistra. Alla destra costruisci una posizione compatta che includa quarta e settima evitando la terza. Sposta la fondamentale tenendo una o due note superiori e ascolta come l’armonia cambia colore senza perdere apertura.</p>
 
-<h3>2. Travailler les mouvements en quartes</h3>
+<h3>2. Lavorare sui movimenti per quarte</h3>
 
-<p>Empilez trois notes en quartes et déplacez cette forme à travers un mode dorien. Ne montez pas chaque degré mécaniquement : choisissez deux ou trois positions, répétez-les sur des rythmes variés et laissez de la place à une mélodie imaginaire.</p>
+<p>Impila tre note per quarte e sposta questa forma lungo un modo dorico. Non salire meccanicamente grado per grado: scegli due o tre posizioni, ripetile con ritmi vari e lascia spazio a una melodia immaginaria.</p>
 
-<h3>3. Séparer la pulsation du rythme de surface</h3>
+<h3>3. Separare la pulsazione dal ritmo di superficie</h3>
 
-<p>Fixez un tempo lent et tenez un accord suspendu pendant deux mesures. Placez des accents qui ne tombent pas toujours sur le 1er temps. Le tempo sous-jacent doit rester imperturbable même lorsque la surface paraît imprévisible.</p>
+<p>Imposta un tempo lento e tieni un accordo sospeso per due battute. Piazza accenti che non cadano sempre sul primo quarto: il tempo di fondo deve restare incrollabile anche quando la superficie sembra imprevedibile.</p>
 
-<h3>4. Relier les voix externes</h3>
+<h3>4. Collegare le voci esterne</h3>
 
-<p>Imaginez une progression de quatre accords. Déplacez la basse par degré conjoint ou par tierce en conservant autant que possible la note supérieure à la main droite, puis ne modifiez qu’une voix intérieure. C’est une porte d’entrée concrète vers la transparence harmonique de « Dolphin Dance ».</p>
+<p>Immagina una progressione di quattro accordi. Muovi il basso per grado congiunto o per terza mantenendo quanto più possibile la nota superiore alla destra, cambiando una sola voce interna. È una porta concreta verso la trasparenza armonica di «Dolphin Dance».</p>
 
-<p>Jazzify peut structurer ces pistes en séances répétables : accords suspendus, improvisation modale, voicings en quartes et variations rythmiques. Travaillez une sonorité à la fois avant de l’intégrer dans une forme complète.</p>
+<p>Jazzify può trasformare questi spunti in sessioni ripetibili: accordi sospesi, improvvisazione modale, voicing per quarte e variazioni ritmiche. Studia una sonorità alla volta prima di portarla dentro una forma completa.</p>
 
-<h2 id="why-maiden-voyage-rewards-album-length-listening">Pourquoi Maiden Voyage se mérite en écoute intégrale</h2>
+<h2 id="why-maiden-voyage-rewards-album-length-listening">Perché Maiden Voyage premia l’ascolto integrale</h2>
 
-<p>Le morceau-titre seul ne résume pas <cite>Maiden Voyage</cite>. « The Eye of the Hurricane » accroît la vitesse et la tension ; « Little One » revisite un thème entendu avec une autre équipe ; « Survival of the Fittest » fait de la texture une structure ; et « Dolphin Dance » referme l’ensemble par une conduite des voix raffinée sous une mélodie mémorable.</p>
+<p>La sola title track non riassume <cite>Maiden Voyage</cite>. «The Eye of the Hurricane» alza velocità e tensione; «Little One» rilegge un tema già inciso con un’altra formazione; «Survival of the Fittest» trasforma la texture in struttura; e «Dolphin Dance» chiude con un voice leading raffinato sotto una melodia indimenticabile.</p>
 
-<p>Sur les cinq plages, Hancock conjugue maîtrise de compositeur et liberté individuelle. Pour les pianistes, cet album enseigne comment rendre l’harmonie spacieuse sans figer le rythme — et comment animer un comping modal sans le surcharger.</p>
+<p>In tutti e cinque i brani Hancock fonde controllo compositivo e libertà individuale. Per i pianisti è una lezione su come rendere l’armonia spaziosa senza congelare il ritmo — e come animare un comping modale senza sovraccaricarlo.</p>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=album_guides&amp;utm_content=album-maiden-voyage_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="album-maiden-voyage" data-article-category="album-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

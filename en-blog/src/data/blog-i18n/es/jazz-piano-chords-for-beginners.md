@@ -1,174 +1,174 @@
 ---
-title: "Accords de piano jazz pour débutants : quoi apprendre en premier"
+title: "Acordes de piano de jazz para principiantes: qué aprender primero"
 slug: "jazz-piano-chords-for-beginners"
 translationKey: "jazz-piano-chords-for-beginners"
-description: "Apprenez les accords de piano jazz pour débutants dans un ordre pratique : intervalles, triades, quatre accords de septième essentiels, renversements et ii-V-I."
-primaryKeyword: "accords piano jazz débutants"
-secondaryKeywords: ["accords de base piano jazz","apprendre les accords jazz","accords de septième piano","travailler les accords jazz"]
+description: "Aprende acordes de piano de jazz para principiantes en un orden práctico: intervalos, tríadas, acordes de séptima esenciales, inversiones, progresiones ii-V-I y práctica de acordes."
+primaryKeyword: "acordes de piano de jazz para principiantes"
+secondaryKeywords: ["acordes básicos de piano de jazz","cómo aprender acordes de jazz","acordes de séptima en piano","práctica de acordes de jazz"]
 originalUrl: "https://es.jazzify.jp/blog/jazz-piano-chords-for-beginners/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "theory-voicings"
-categoryLabel: "Théorie & voicings"
-tags: ["accords piano jazz débutants","accords de base piano jazz","apprendre les accords jazz","accords de septième piano","travailler les accords jazz"]
+categoryLabel: "Teoría y voicings"
+tags: ["acordes de piano de jazz para principiantes","acordes básicos de piano de jazz","cómo aprender acordes de jazz","acordes de séptima en piano","práctica de acordes de jazz"]
 relatedSlugs: ["jazz-piano-left-hand-voicings","jazzpiano-block-chords","music-intervals-for-piano"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Les <strong>accords de piano jazz pour débutants</strong> les plus importants ne sont pas d’immenses empilements d’extensions exotiques. Commencez par les intervalles, les triades et quatre qualités essentielles d’accords de septième. Apprenez ensuite à reconnaître leur fonction et à les enchaîner avec fluidité dans de vraies progressions d’accords.</p>
+<p>Los <strong>acordes de piano de jazz para principiantes</strong> más importantes no son enormes pilas de extensiones exóticas. Empieza con intervalos, tríadas y cuatro cualidades esenciales de acordes de séptima. Luego aprende a reconocer su función y a conectarlos suavemente dentro de progresiones reales.</p>
 
-<p>Ce guide vous propose un ordre concret pour apprendre vos accords, un tableau récapitulatif des formules et une routine de travail qui passe des positions isolées aux lead sheets, au comping et à l’improvisation.</p>
+<p>Esta guía te ofrece un orden práctico para aprender acordes, una tabla de fórmulas y una rutina de práctica que pasa de posiciones aisladas a lead sheets, comping e improvisación.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-chords-for-beginners_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-piano-chords-for-beginners" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#why-jazz-beginners-need-chords-early">Pourquoi les débutants en jazz doivent apprendre les accords tôt</a></li><li><a href="#step-1-learn-intervals-on-the-keyboard">Étape 1 : Repérer les intervalles sur le clavier</a></li><li><a href="#step-2-build-major-and-minor-triads">Étape 2 : Construire les triades majeures et mineures</a></li><li><a href="#step-3-learn-four-essential-seventh-chords">Étape 3 : Maîtriser quatre accords de septième essentiels</a></li><li><a href="#step-4-understand-the-function-of-each-chord">Étape 4 : Comprendre la fonction de chaque accord</a></li><li><a href="#step-5-practice-the-major-ii-v-i">Étape 5 : Travailler le ii-V-I majeur</a></li><li><a href="#step-6-learn-inversions-and-rootless-voicings">Étape 6 : Découvrir les renversements et voicings rootless</a></li><li><a href="#how-to-practice-jazz-chords">Comment travailler les accords jazz</a></li><li><a href="#a-20-minute-chord-practice-routine">Une routine d’accords en 20 minutes</a></li><li><a href="#what-to-learn-after-the-basic-chords">Que travailler après les accords de base</a></li><li><a href="#summary">Résumé</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-chords-for-beginners_top" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="top" data-article-slug="jazz-piano-chords-for-beginners" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Plan Coaching: prueba gratuita de 7 días, luego 13 $/mes durante 2 meses" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#why-jazz-beginners-need-chords-early">Por qué los principiantes en jazz necesitan acordes pronto</a></li><li><a href="#step-1-learn-intervals-on-the-keyboard">Paso 1: Aprende los intervalos en el teclado</a></li><li><a href="#step-2-build-major-and-minor-triads">Paso 2: Construye tríadas mayores y menores</a></li><li><a href="#step-3-learn-four-essential-seventh-chords">Paso 3: Aprende cuatro acordes de séptima esenciales</a></li><li><a href="#step-4-understand-the-function-of-each-chord">Paso 4: Entiende la función de cada acorde</a></li><li><a href="#step-5-practice-the-major-ii-v-i">Paso 5: Practica el ii-V-I mayor</a></li><li><a href="#step-6-learn-inversions-and-rootless-voicings">Paso 6: Aprende inversiones y rootless voicings</a></li><li><a href="#how-to-practice-jazz-chords">Cómo practicar acordes de jazz</a></li><li><a href="#a-20-minute-chord-practice-routine">Una rutina de práctica de acordes de 20 minutos</a></li><li><a href="#what-to-learn-after-the-basic-chords">Qué aprender después de los acordes básicos</a></li><li><a href="#summary">Resumen</a></li></ol></nav>
 
-<h2 id="why-jazz-beginners-need-chords-early">Pourquoi les débutants en jazz doivent apprendre les accords tôt</h2>
+<h2 id="why-jazz-beginners-need-chords-early">Por qué los principiantes en jazz necesitan acordes pronto</h2>
 
-<p>Une lead sheet fournit habituellement une mélodie et des symboles d’accords plutôt qu’un arrangement complet pour piano. Ces symboles constituent la carte harmonique qui guide l’accompagnement et l’improvisation. Sans savoir les déchiffrer, il est difficile de soutenir la mélodie, de suivre la forme ou de repérer les notes stables à un instant donné.</p>
+<p>Un lead sheet normalmente te da una melodía y cifrados de acordes en lugar de un arreglo completo para piano. Los cifrados son el mapa armónico que se usa para acompañar e improvisar. Si no sabes interpretarlos, no puedes sostener la melodía con fiabilidad, seguir la forma ni entender qué notas son estables en cada momento.</p>
 
-<p>Cela ne signifie pas mémoriser des centaines de positions déconnectées. La méthode efficace consiste à comprendre la construction des accords, à reconnaître un petit nombre de qualités et à transposer les mêmes formules d’intervalles depuis n’importe quelle fondamentale.</p>
+<p>Eso no significa memorizar cientos de posiciones sin relación. El enfoque eficiente es aprender cómo se construyen los acordes, reconocer un pequeño número de cualidades y transponer las mismas fórmulas interválicas desde cualquier fundamental.</p>
 
-<aside><strong>Note rapide :</strong> « Apprenez d’abord les accords » est un bon conseil uniquement si cela signifie les comprendre et les mettre en pratique. Un dictionnaire d’accords seul n’apprendra jamais le rythme, la conduite des voix, le répertoire ni l’interaction.</aside>
+<aside><strong>Nota rápida:</strong> «Aprende los acordes primero» es un buen consejo solo cuando significa entenderlos y aplicarlos. Un diccionario de acordes por sí solo no te enseñará ritmo, conducción de voces, repertorio ni interacción.</aside>
 
-<h2 id="step-1-learn-intervals-on-the-keyboard">Étape 1 : Repérer les intervalles sur le clavier</h2>
+<h2 id="step-1-learn-intervals-on-the-keyboard">Paso 1: Aprende los intervalos en el teclado</h2>
 
-<p>Les formules d’accords s’expriment sous forme de distances à partir de la fondamentale. Vous devez savoir reconnaître ces intervalles :</p>
-
-<ul>
-  <li>tierce majeure et tierce mineure ;</li>
-  <li>quinte juste et quinte diminuée ;</li>
-  <li>septième majeure et septième mineure ;</li>
-  <li>octave.</li>
-</ul>
-
-<p>Par exemple, une triade majeure réunit fondamentale, tierce majeure et quinte juste. Dès que vous connaissez cette relation, C majeur, F# majeur et Bb majeur deviennent trois applications d’une seule formule au lieu de trois faits isolés à apprendre par cœur.</p>
-
-<h2 id="step-2-build-major-and-minor-triads">Étape 2 : Construire les triades majeures et mineures</h2>
-
-<p>Les triades posent la couleur fondamentale majeure ou mineure :</p>
+<p>Las fórmulas de acordes se escriben como distancias desde la fundamental. Necesitas reconocer estos intervalos:</p>
 
 <ul>
-  <li><strong>Triade majeure :</strong> 1-3-5</li>
-  <li><strong>Triade mineure :</strong> 1-b3-5</li>
+  <li>3.ª mayor y menor;</li>
+  <li>5.ª justa y disminuida;</li>
+  <li>7.ª mayor y menor;</li>
+  <li>octava.</li>
 </ul>
 
-<p>C majeur se compose de C-E-G. C mineur se compose de C-Eb-G. Entraînez-vous à nommer les notes avant de les jouer, puis déplacez les mêmes formules sur d’autres fondamentales.</p>
+<p>Por ejemplo, una tríada mayor es fundamental, 3.ª mayor y 5.ª justa. Si conoces esas relaciones, C mayor, F# mayor y Bb mayor son versiones de una sola fórmula en lugar de tres datos separados.</p>
 
-<p>Les triades restent précieuses en jazz, mais la majorité des standards utilisent les accords de septième comme vocabulaire harmonique principal. Passez à l’étape suivante dès que vous construisez vos triades majeures et mineures avec exactitude, sans attendre de maîtriser chaque renversement à toute vitesse.</p>
+<h2 id="step-2-build-major-and-minor-triads">Paso 2: Construye tríadas mayores y menores</h2>
 
-<h2 id="step-3-learn-four-essential-seventh-chords">Étape 3 : Maîtriser quatre accords de septième essentiels</h2>
+<p>Las tríadas establecen la cualidad básica mayor o menor:</p>
+
+<ul>
+  <li><strong>Tríada mayor:</strong> 1-3-5</li>
+  <li><strong>Tríada menor:</strong> 1-b3-5</li>
+</ul>
+
+<p>C mayor es C-E-G. C menor es C-Eb-G. Practica diciendo los nombres de las notas antes de tocarlas. Luego traslada las mismas fórmulas a otras fundamentales.</p>
+
+<p>Las tríadas siguen siendo útiles en jazz, pero la mayoría de los standards emplean acordes de séptima como vocabulario armónico principal. Avanza cuando puedas construir tríadas mayores y menores con precisión, sin esperar a dominar todas las inversiones a gran velocidad.</p>
+
+<h2 id="step-3-learn-four-essential-seventh-chords">Paso 3: Aprende cuatro acordes de séptima esenciales</h2>
 
 <table>
   <thead>
-    <tr><th>Qualité de l’accord</th><th>Formule</th><th>Exemple depuis C</th><th>Symbole courant</th></tr>
+    <tr><th>Cualidad del acorde</th><th>Fórmula</th><th>Ejemplo desde C</th><th>Símbolo habitual</th></tr>
   </thead>
   <tbody>
-    <tr><td>Septième majeure</td><td>1-3-5-7</td><td>C-E-G-B</td><td>Cmaj7, CM7</td></tr>
-    <tr><td>Septième de dominante</td><td>1-3-5-b7</td><td>C-E-G-Bb</td><td>C7</td></tr>
-    <tr><td>Septième mineure</td><td>1-b3-5-b7</td><td>C-Eb-G-Bb</td><td>Cm7, C-7</td></tr>
-    <tr><td>Demi-diminué</td><td>1-b3-b5-b7</td><td>C-Eb-Gb-Bb</td><td>Cm7b5, Cø7</td></tr>
+    <tr><td>Séptima mayor</td><td>1-3-5-7</td><td>C-E-G-B</td><td>Cmaj7, CM7</td></tr>
+    <tr><td>Séptima dominante</td><td>1-3-5-b7</td><td>C-E-G-Bb</td><td>C7</td></tr>
+    <tr><td>Séptima menor</td><td>1-b3-5-b7</td><td>C-Eb-G-Bb</td><td>Cm7, C-7</td></tr>
+    <tr><td>Semidisminuido</td><td>1-b3-b5-b7</td><td>C-Eb-Gb-Bb</td><td>Cm7b5, Cø7</td></tr>
   </tbody>
 </table>
 
-<p>Observez comme une seule note suffit à transformer la couleur et la fonction :</p>
+<p>Observa cómo una sola nota puede cambiar la función:</p>
 
 <ul>
-  <li>Abaissez la septième de Cmaj7 et il devient C7.</li>
-  <li>Abaissez la tierce de C7 et il devient Cm7.</li>
-  <li>Abaissez la quinte de Cm7 et il devient Cm7b5.</li>
+  <li>Baja la 7.ª de Cmaj7 y se convierte en C7.</li>
+  <li>Baja la 3.ª de C7 y se convierte en Cm7.</li>
+  <li>Baja la 5.ª de Cm7 y se convierte en Cm7b5.</li>
 </ul>
 
-<p>Cette comparaison entraîne à la fois la mémoire et l’oreille. Enchaînez ces qualités à partir d’une même fondamentale en écoutant attentivement la note qui change.</p>
+<p>Esta comparación entrena tanto la memoria como el oído. Toca las cualidades desde la misma fundamental y escucha la nota que cambia.</p>
 
-<h2 id="step-4-understand-the-function-of-each-chord">Étape 4 : Comprendre la fonction de chaque accord</h2>
+<h2 id="step-4-understand-the-function-of-each-chord">Paso 4: Entiende la función de cada acorde</h2>
 
-<p>La qualité d’un accord n’est que le point de départ. Dans une tonalité majeure, les accords de septième diatoniques suivent toujours le même schéma :</p>
+<p>La cualidad del acorde es solo el comienzo. En una tonalidad mayor, los acordes diatónicos de séptima siguen este patrón:</p>
 
 <p><strong>Imaj7 - iim7 - iiim7 - IVmaj7 - V7 - vim7 - viim7b5</strong></p>
 
-<p>En C majeur :</p>
+<p>En C mayor:</p>
 
 <p><strong>Cmaj7 - Dm7 - Em7 - Fmaj7 - G7 - Am7 - Bm7b5</strong></p>
 
-<p>Ce motif explique pourquoi les mêmes quatre qualités reviennent sans cesse sur les lead sheets. Il introduit aussi la fonction harmonique : le I sonne comme un repos (tonique), le ii prépare la dominante, le V7 crée la tension et le I apporte la résolution.</p>
+<p>Este patrón explica por qué las mismas cuatro cualidades aparecen una y otra vez en los lead sheets. También introduce la función armónica: I se siente como tónica, ii prepara el dominante, V7 crea tensión y I aporta resolución.</p>
 
-<h2 id="step-5-practice-the-major-ii-v-i">Étape 5 : Travailler le ii-V-I majeur</h2>
+<h2 id="step-5-practice-the-major-ii-v-i">Paso 5: Practica el ii-V-I mayor</h2>
 
-<p>La progression d’accords ii-V-I majeure est le mouvement central du jazz. En C, elle donne :</p>
+<p>La progresión ii-V-I mayor es el movimiento armónico central del jazz. En C es:</p>
 
 <p><strong>Dm7-G7-Cmaj7</strong></p>
 
-<p>Jouez d’abord les trois accords à l’état fondamental, puis concentrez-vous sur la tierce et la septième de chacun :</p>
+<p>Primero toca los tres acordes en estado fundamental. Luego concéntrate en la 3.ª y la 7.ª de cada acorde:</p>
 
 <ul>
-  <li>Dm7 : F et C</li>
-  <li>G7 : B et F</li>
-  <li>Cmaj7 : E et B</li>
+  <li>Dm7: F y C</li>
+  <li>G7: B y F</li>
+  <li>Cmaj7: E y B</li>
 </ul>
 
-<p>Ces notes guides révèlent toute la résolution. Le C de Dm7 descend d’un demi-ton vers le B de G7 tandis que le F reste commun. De G7 vers Cmaj7, le F descend vers E tandis que le B reste commun. Ce déplacement minimal est le socle d’une belle conduite des voix.</p>
+<p>Estas notas guía revelan la resolución. El C de Dm7 baja a B en G7, mientras F puede permanecer como nota común. De G7 a Cmaj7, F baja a E y B puede permanecer común. Ese pequeño movimiento es la base de una buena conducción de voces.</p>
 
-<h2 id="step-6-learn-inversions-and-rootless-voicings">Étape 6 : Découvrir les renversements et voicings rootless</h2>
+<h2 id="step-6-learn-inversions-and-rootless-voicings">Paso 6: Aprende inversiones y rootless voicings</h2>
 
-<p>L’état fondamental aide à vérifier les notes et à s’exercer seul, mais il impose de grands sauts si chaque accord commence sur sa fondamentale. Les renversements placent la tierce, la quinte ou la septième en bas. Les voicings rootless omettent la fondamentale lorsqu’un bassiste ou le contexte harmonique la rendent évidente.</p>
+<p>Los acordes en estado fundamental sirven para deletrear y practicar en solo, pero generan saltos grandes cuando cada acorde empieza en su fundamental. Las inversiones colocan la 3.ª, la 5.ª o la 7.ª en el bajo. Los rootless voicings omiten la fundamental cuando un contrabajista o el contexto ya la dejan clara.</p>
 
-<p>N’essayez pas d’apprendre tous les renversements possibles d’un coup. Pour chaque morceau, choisissez simplement deux positions qui relient les accords avec le moins de mouvement possible. Gardez la tierce et la septième bien lisibles, puis ajoutez la 9e ou la 13e une fois la base harmonique maîtrisée.</p>
+<p>No aprendas todas las inversiones posibles a la vez. Para cada tema, elige las dos formas que conecten los acordes con el mínimo movimiento. Mantén claras la 3.ª y la 7.ª, y luego añade la 9.ª o la 13.ª cuando entiendas la armonía básica.</p>
 
-<h2 id="how-to-practice-jazz-chords">Comment travailler les accords jazz</h2>
+<h2 id="how-to-practice-jazz-chords">Cómo practicar acordes de jazz</h2>
 
-<h3>Construisez, ne devinez pas</h3>
+<h3>Construye, no adivines</h3>
 
-<p>Choisissez une fondamentale et une qualité au hasard. Énoncez la formule, nommez les notes, puis jouez. Vérifiez immédiatement le résultat. Ce tirage aléatoire évite de répéter uniquement les tonalités confortables.</p>
+<p>Elige una fundamental y una cualidad al azar. Di la fórmula, nombra las notas y luego tócalas. Comprueba la respuesta de inmediato. La práctica aleatoria evita que repitas solo las tonalidades cómodas.</p>
 
-<h3>Comparez les qualités sur une même fondamentale</h3>
+<h3>Compara cualidades desde una sola fundamental</h3>
 
-<p>Jouez Cmaj7, C7, Cm7 et Cm7b5. Recommencez ensuite sur F, Bb et Eb. Écoutez précisément la tierce, la quinte ou la septième modifiée.</p>
+<p>Toca Cmaj7, C7, Cm7 y Cm7b5. Luego repite desde F, Bb y Eb. Escucha la 3.ª, 5.ª o 7.ª que cambia.</p>
 
-<h3>Parcourez les tonalités méthodiquement</h3>
+<h3>Avanza por las tonalidades de forma sistemática</h3>
 
-<p>Suivez le cycle des quartes : C, F, Bb, Eb, Ab, Db, Gb/F#, B, E, A, D, G. Cet ordre reflète le mouvement habituel des fondamentales en jazz et révèle immédiatement vos tonalités fragiles.</p>
+<p>Usa el círculo de cuartas: C, F, Bb, Eb, Ab, Db, Gb/F#, B, E, A, D, G. Este orden se parece al movimiento habitual de fundamentales y revela tus tonalidades débiles.</p>
 
-<h3>Appliquez chaque accord à un morceau</h3>
+<h3>Aplica cada acorde a un tema</h3>
 
-<p>Prenez un standard et repérez la qualité de chaque accord. Jouez d’abord les fondamentales et les notes guides, puis les voicings complets. Un accord n’est réellement acquis que lorsque vous le trouvez en rythme et entendez vers quoi il résout.</p>
+<p>Elige un standard y etiqueta la cualidad de cada acorde. Toca primero fundamentales y notas guía, luego voicings completos. Una forma no está aprendida hasta que puedes encontrarla a tiempo y escuchar cómo avanza hacia el siguiente acorde.</p>
 
-<h2 id="a-20-minute-chord-practice-routine">Une routine d’accords en 20 minutes</h2>
+<h2 id="a-20-minute-chord-practice-routine">Una rutina de práctica de acordes de 20 minutos</h2>
 
 <ul>
-  <li><strong>4 minutes :</strong> intervalles et triades majeures/mineures.</li>
-  <li><strong>4 minutes :</strong> quatre qualités de septième depuis des fondamentales aléatoires.</li>
-  <li><strong>4 minutes :</strong> accords de septième diatoniques dans une tonalité.</li>
-  <li><strong>4 minutes :</strong> ii-V-I avec conduite des voix par les notes guides.</li>
-  <li><strong>4 minutes :</strong> comping sur une section d’un standard avec une pulsation régulière.</li>
+  <li><strong>4 minutos:</strong> intervalos y tríadas mayores/menores.</li>
+  <li><strong>4 minutos:</strong> cuatro cualidades de séptima desde fundamentales aleatorias.</li>
+  <li><strong>4 minutos:</strong> acordes diatónicos de séptima en una tonalidad.</li>
+  <li><strong>4 minutos:</strong> ii-V-I con conducción de voces por notas guía.</li>
+  <li><strong>4 minutos:</strong> comping a través de una sección de un tema con un pulso constante.</li>
 </ul>
 
-<p>Jazzify peut vous aider à travailler la reconnaissance et la mise en pratique des accords grâce à des exercices immédiats et répétables. Servez-vous des formules pour comprendre les notes, puis des progressions et du rythme pour rendre ces formes vivantes.</p>
+<p>Jazzify puede ayudarte a practicar el reconocimiento y la aplicación de acordes con ejercicios musicales inmediatos y repetibles. Usa las fórmulas para entender las notas y después usa progresiones y ritmo para hacer que las formas sean funcionales.</p>
 
-<h2 id="what-to-learn-after-the-basic-chords">Que travailler après les accords de base</h2>
+<h2 id="what-to-learn-after-the-basic-chords">Qué aprender después de los acordes básicos</h2>
 
-<p>Une fois les quatre qualités et le ii-V-I parfaitement fluides, ajoutez progressivement :</p>
+<p>Una vez que las cuatro cualidades y el movimiento ii-V-I te resulten cómodos, añade:</p>
 
 <ol>
-  <li>les 9es, 11es et 13es ;</li>
-  <li>les tensions altérées de dominante ;</li>
-  <li>les progressions ii-V-i mineures ;</li>
-  <li>les dominantes secondaires et accords de substitution ;</li>
-  <li>les rythmes de comping et voicings propres à chaque style ;</li>
-  <li>les voicings compatibles avec la mélodie au sommet.</li>
+  <li>9.ª, 11.ª y 13.ª;</li>
+  <li>tensiones alteradas en acordes dominantes;</li>
+  <li>progresiones ii-V-I menores;</li>
+  <li>dominantes secundarios y acordes sustitutos;</li>
+  <li>ritmos de comping y voicings propios de cada estilo;</li>
+  <li>elección de voicings compatibles con la melodía.</li>
 </ol>
 
-<p>Les extensions prennent tout leur sens lorsque l’accord de septième sous-jacent et sa fonction sonnent déjà clairement à l’oreille. Ajoutez de la couleur sur une fondation nette plutôt que de masquer le flou par la complexité.</p>
+<p>Las extensiones tienen más sentido cuando el acorde de séptima subyacente y su función ya se escuchan con claridad. Añade color sobre una base sólida en lugar de usar la complejidad para ocultar la inseguridad.</p>
 
-<h2 id="summary">Résumé</h2>
+<h2 id="summary">Resumen</h2>
 
 <ul>
-  <li>Maîtrisez les intervalles avant de mémoriser une foule de positions d’accords.</li>
-  <li>Construisez les triades majeures et mineures, puis les quatre qualités d’accords de septième.</li>
-  <li>Travaillez les formules maj7, 7, m7 et m7b5 à partir de n’importe quelle fondamentale.</li>
-  <li>Reliez chaque qualité à sa fonction diatonique et à la progression ii-V-I.</li>
-  <li>Appuyez-vous sur les notes guides et les renversements pour une conduite des voix fluide.</li>
-  <li>Appliquez chaque accord au rythme et au répertoire avant d’empiler des extensions.</li>
+  <li>Aprende los intervalos antes de memorizar grandes cantidades de posiciones de acordes.</li>
+  <li>Construye tríadas mayores y menores, y luego cuatro cualidades esenciales de séptima.</li>
+  <li>Practica las fórmulas de séptima mayor, dominante, menor y semidisminuida desde cualquier fundamental.</li>
+  <li>Conecta la cualidad del acorde con la función diatónica y la progresión ii-V-I.</li>
+  <li>Usa notas guía e inversiones para crear una conducción de voces fluida.</li>
+  <li>Aplica cada acorde al ritmo y al repertorio antes de añadir más extensiones.</li>
 </ul>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-chords-for-beginners_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-chords-for-beginners" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre Formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-chords-for-beginners_bottom" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="bottom" data-article-slug="jazz-piano-chords-for-beginners" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Campaña del plan Coaching: prueba gratuita + primeros 2 meses por 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

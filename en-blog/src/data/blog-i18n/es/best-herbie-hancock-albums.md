@@ -1,127 +1,127 @@
 ---
-title: "5 albums essentiels de Herbie Hancock : du jazz acoustique au funk électrique"
+title: "5 álbumes esenciales de Herbie Hancock: del jazz acústico al funk eléctrico"
 slug: "best-herbie-hancock-albums"
 translationKey: "best-herbie-hancock-albums"
-description: "Explorez cinq albums essentiels de Herbie Hancock, des séances modales Blue Note à Head Hunters, Future Shock et un hommage acoustique moderne."
-primaryKeyword: "meilleurs albums Herbie Hancock"
-secondaryKeywords: ["albums essentiels Herbie Hancock","discographie Herbie Hancock","albums jazz Herbie Hancock","albums funk Herbie Hancock"]
+description: "Explora cinco álbumes esenciales de Herbie Hancock, desde las sesiones modales en Blue Note hasta Head Hunters, Future Shock y un tributo acústico moderno."
+primaryKeyword: "mejores álbumes Herbie Hancock"
+secondaryKeywords: ["álbumes esenciales Herbie Hancock","discografía Herbie Hancock","álbumes jazz Herbie Hancock","álbumes funk Herbie Hancock"]
 originalUrl: "https://es.jazzify.jp/blog/best-herbie-hancock-albums/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "artists-listening"
-categoryLabel: "Artistes & écoute"
-tags: ["meilleurs albums Herbie Hancock","albums essentiels Herbie Hancock","discographie Herbie Hancock","albums jazz Herbie Hancock","albums funk Herbie Hancock"]
+categoryLabel: "Artistas y escucha"
+tags: ["mejores álbumes Herbie Hancock","álbumes esenciales Herbie Hancock","discografía Herbie Hancock","álbumes jazz Herbie Hancock","álbumes funk Herbie Hancock"]
 relatedSlugs: ["best-jazz-pianists","best-john-coltrane-albums","best-mccoy-tyner-albums"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Les <strong>meilleurs albums de Herbie Hancock</strong> ne se résument pas à un seul style. Le catalogue de Hancock va du post-bop acoustique à la composition modale, du jazz-funk électrique à la production nourrie de hip-hop et à des collaborations centrées sur la chanson. Les cinq choix ci-dessous reflètent la diversité exceptionnelle de ce parcours.</p>
+<p>Los <strong>mejores álbumes de Herbie Hancock</strong> no se reducen a un solo estilo. El catálogo de Hancock abarca desde el post-bop acústico y la composición modal hasta el jazz-funk eléctrico, la producción nutrida por el hip-hop y colaboraciones centradas en la canción. Las cinco elecciones siguientes reflejan la excepcional diversidad de ese recorrido.</p>
 
-<p>Il s’agit exclusivement de projets dirigés par Hancock, et non de disques où il n’apparaît que comme sideman. La nuance est importante : ses enregistrements avec Miles Davis, Wayne Shorter, Donald Byrd et tant d’autres leaders sont incontournables, mais relèvent d’une autre liste d’écoute. Ici, Hancock est l’artiste principal, le leader, l’arrangeur, le producteur ou le collaborateur central.</p>
+<p>Se trata exclusivamente de proyectos liderados por Hancock, no de discos en los que solo aparece como sideman. El matiz importa: sus grabaciones con Miles Davis, Wayne Shorter, Donald Byrd y muchos otros líderes son imprescindibles, pero pertenecen a otra lista de escucha. Aquí Hancock es el artista principal, líder, arreglista, productor o colaborador central.</p>
 
 <p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=best-herbie-hancock-albums_top" aria-label="Essayez Jazzify gratuitement — sachez exactement quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="best-herbie-hancock-albums" data-article-category="artists-listening" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#five-essential-herbie-hancock-albums-at-a-glance">Cinq albums essentiels de Herbie Hancock en un coup d’œil</a></li><li><a href="#1-head-hunters">1. Head Hunters</a></li><li><a href="#2-maiden-voyage">2. Maiden Voyage</a></li><li><a href="#3-river-the-joni-letters">3. River: The Joni Letters</a></li><li><a href="#4-empyrean-isles">4. Empyrean Isles</a></li><li><a href="#5-future-shock">5. Future Shock</a></li><li><a href="#four-hancock-concepts-to-take-to-the-piano">Quatre concepts de Hancock à transposer au piano</a></li><li><a href="#where-to-start">Par où commencer ?</a></li></ol></nav>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#five-essential-herbie-hancock-albums-at-a-glance">Cinco álbumes esenciales de Herbie Hancock de un vistazo</a></li><li><a href="#1-head-hunters">1. Head Hunters</a></li><li><a href="#2-maiden-voyage">2. Maiden Voyage</a></li><li><a href="#3-river-the-joni-letters">3. River: The Joni Letters</a></li><li><a href="#4-empyrean-isles">4. Empyrean Isles</a></li><li><a href="#5-future-shock">5. Future Shock</a></li><li><a href="#four-hancock-concepts-to-take-to-the-piano">Cuatro conceptos de Hancock para llevar al piano</a></li><li><a href="#where-to-start">¿Por dónde empezar?</a></li></ol></nav>
 
-<h2 id="five-essential-herbie-hancock-albums-at-a-glance">Cinq albums essentiels de Herbie Hancock en un coup d’œil</h2>
+<h2 id="five-essential-herbie-hancock-albums-at-a-glance">Cinco álbumes esenciales de Herbie Hancock de un vistazo</h2>
 
 <table>
   <tbody>
-    <tr><th>Album</th><th>Première sortie</th><th>Label</th><th>Format principal</th></tr>
-    <tr><td><cite>Head Hunters</cite></td><td>1973</td><td>Columbia</td><td>Groupe jazz-funk électrique</td></tr>
-    <tr><td><cite>Maiden Voyage</cite></td><td>1965</td><td>Blue Note</td><td>Quintet acoustique</td></tr>
-    <tr><td><cite>River: The Joni Letters</cite></td><td>2007</td><td>Verve</td><td>Ensemble acoustique avec voix invitées</td></tr>
-    <tr><td><cite>Empyrean Isles</cite></td><td>1964</td><td>Blue Note</td><td>Quartet acoustique</td></tr>
-    <tr><td><cite>Future Shock</cite></td><td>1983</td><td>Columbia</td><td>Collaboration de production électronique</td></tr>
+    <tr><th>Álbum</th><th>Primer lanzamiento</th><th>Sello</th><th>Formato principal</th></tr>
+    <tr><td><cite>Head Hunters</cite></td><td>1973</td><td>Columbia</td><td>Banda de jazz-funk eléctrico</td></tr>
+    <tr><td><cite>Maiden Voyage</cite></td><td>1965</td><td>Blue Note</td><td>Quinteto acústico</td></tr>
+    <tr><td><cite>River: The Joni Letters</cite></td><td>2007</td><td>Verve</td><td>Ensamble acústico con voces invitadas</td></tr>
+    <tr><td><cite>Empyrean Isles</cite></td><td>1964</td><td>Blue Note</td><td>Cuarteto acústico</td></tr>
+    <tr><td><cite>Future Shock</cite></td><td>1983</td><td>Columbia</td><td>Colaboración de producción electrónica</td></tr>
   </tbody>
 </table>
 
-<p>Il s’agit d’un guide d’écoute, et non d’un classement objectif de l’ensemble de la discographie de Herbie Hancock. Il évite aussi d’opposer artificiellement « acoustique » et « électrique ». Dans les deux univers, Hancock déploie des couleurs harmoniques concises, des motifs tranchés, des surprises rythmiques et un véritable espace pour ses partenaires.</p>
+<p>Esta es una guía de escucha, no un ranking objetivo de toda la discografía de Herbie Hancock. También evita enfrentar artificialmente lo «acústico» y lo «eléctrico». En ambos mundos, Hancock despliega colores armónicos concisos, motivos definidos, sorpresas rítmicas y verdadero espacio para sus compañeros.</p>
 
 <h2 id="1-head-hunters">1. Head Hunters</h2>
 
-<p>Columbia a publié <cite>Head Hunters</cite> le 26 octobre 1973. Hancock y joue du piano électrique, du Clavinet et des synthétiseurs aux côtés de Bennie Maupin aux bois, Paul Jackson à la basse électrique, Harvey Mason à la batterie et Bill Summers aux percussions. Hancock et David Rubinson ont coproduit l’album.</p>
+<p>Columbia publicó <cite>Head Hunters</cite> el 26 de octubre de 1973. Hancock toca piano eléctrico, Clavinet y sintetizadores junto a Bennie Maupin en las maderas, Paul Jackson al bajo eléctrico, Harvey Mason a la batería y Bill Summers a la percusión. Hancock y David Rubinson coprodujeron el álbum.</p>
 
-<p>« Chameleon » s’ouvre sur une ligne de basse au synthétiseur et un motif bref et répété. Son harmonie reste stable pendant de longs passages, mais l’interprétation ne paraît jamais figée car les musiciens modifient sans cesse l’articulation, la densité et la subdivision. « Watermelon Man » reconstruit une composition antérieure de Hancock autour d’une conception rythmique en couches plutôt que d’électrifier simplement l’ancien arrangement.</p>
+<p>«Chameleon» se abre con una línea de bajo de sintetizador y un motivo breve y repetido. Su armonía permanece estable durante largos pasajes, pero la interpretación nunca suena estática porque los músicos modifican constantemente la articulación, la densidad y la subdivisión. «Watermelon Man» reconstruye una composición anterior de Hancock en torno a una concepción rítmica por capas, en lugar de limitarse a electrificar el antiguo arreglo.</p>
 
-<h3>Ce qu’il faut écouter</h3>
+<h3>Qué escuchar</h3>
 
-<p>Suivez un seul instrument par écoute sur « Chameleon ». La basse de Jackson, la batterie de Mason, les percussions de Summers et le Clavinet de Hancock occupent des espaces rythmiques distincts. Le groove est si puissant parce que ces parties s’emboîtent : elles ne copient pas quatre fois le même schéma d’accents.</p>
+<p>Sigue un solo instrumento por escucha en «Chameleon». El bajo de Jackson, la batería de Mason, las percusiones de Summers y el Clavinet de Hancock ocupan espacios rítmicos distintos. El groove resulta tan potente porque las partes encajan entre sí: no repiten cuatro veces el mismo patrón de acentos.</p>
 
-<h3>Idée de travail</h3>
+<h3>Idea de práctica</h3>
 
-<p>Construisez un vamp sur deux accords et attribuez des rôles séparés aux deux mains. Laissez la main gauche répéter une cellule syncopée de deux notes tandis que la main droite place de brèves attaques d’accords dans les vides. Ne modifiez qu’une seule couche toutes les quatre mesures : vous travaillez ainsi l’orchestration rythmique plutôt que la surcharge d’ornements.</p>
+<p>Construye un vamp de dos acordes y asigna papeles distintos a cada mano. Deja que la mano izquierda repita una célula sincopada de dos notas mientras la derecha coloca breves ataques de acordes en los huecos. Cambia solo una capa cada cuatro compases: así practicas la orquestación rítmica en lugar de recargar con adornos.</p>
 
 <h2 id="2-maiden-voyage">2. Maiden Voyage</h2>
 
-<p><cite>Maiden Voyage</cite> est un album Blue Note dirigé par Hancock, enregistré au studio Van Gelder le 17 mars 1965 et publié la même année. Le quintet réunit Freddie Hubbard à la trompette, George Coleman au saxophone ténor, Hancock au piano, Ron Carter à la contrebasse et Tony Williams à la batterie. Hancock signe les cinq compositions.</p>
+<p><cite>Maiden Voyage</cite> es un álbum de Blue Note liderado por Hancock, grabado en el estudio Van Gelder el 17 de marzo de 1965 y publicado ese mismo año. El quinteto reúne a Freddie Hubbard a la trompeta, George Coleman al saxofón tenor, Hancock al piano, Ron Carter al contrabajo y Tony Williams a la batería. Hancock firma las cinco composiciones.</p>
 
-<p>Le morceau-titre sert souvent d’introduction au jazz modal, mais « modal » ne veut pas dire harmoniquement vide. Ses sonorités suspendues évitent l’attraction directe d’une cadence dominante-tonique ordinaire. Les voicings de Hancock mettent en valeur les quartes, les secondes et des notes communes choisies avec soin, laissant les cuivres évoluer dans un espace ouvert sans perdre en caractère.</p>
+<p>El tema titular suele servir de introducción al jazz modal, pero «modal» no significa armónicamente vacío. Sus sonoridades suspendidas evitan la atracción directa de una cadencia dominante-tónica convencional. Los voicings de Hancock resaltan cuartas, segundas y notas comunes elegidas con cuidado, dejando a los vientos moverse en un espacio abierto sin perder carácter.</p>
 
-<p>« Dolphin Dance » introduit une progression harmonique plus détaillée. Hancock relie des notes de basse inattendues et des structures supérieures par une conduite de voix fluide, tandis que la mélodie assure la continuité. L’album réunit ainsi la couleur modale tenue et le mouvement d’accords raffiné.</p>
+<p>«Dolphin Dance» introduce una progresión armónica más detallada. Hancock conecta notas de bajo inesperadas y estructuras superiores mediante una conducción de voces fluida, mientras la melodía garantiza la continuidad. Así el disco une el color modal sostenido con el movimiento armónico refinado.</p>
 
-<h3>Idée de travail</h3>
+<h3>Idea de práctica</h3>
 
-<p>Placez un voicing de trois notes bâti sur des quartes au-dessus de trois notes de basse différentes. Gardez deux notes supérieures fixes autant que possible. Improvisez ensuite avec une collection de cinq notes et ne changez que lorsque la basse crée une couleur nettement nouvelle. Écoutez d’abord la relation accord-basse avant de nommer une gamme.</p>
+<p>Coloca un voicing de tres notas construido por cuartas encima de tres notas de bajo diferentes. Mantén fijas dos notas superiores siempre que sea posible. Improvisa después con una colección de cinco notas y cambia solo cuando el bajo cree un color claramente distinto. Escucha primero la relación acorde-bajo antes de nombrar una escala.</p>
 
 <h2 id="3-river-the-joni-letters">3. River: The Joni Letters</h2>
 
-<p>Verve a publié <cite>River: The Joni Letters</cite> le 25 septembre 2007. Hancock est pianiste, arrangeur et coproducteur, entouré d’un noyau formé par Wayne Shorter, Lionel Loueke, Dave Holland et Vinnie Colaiuta. Les voix invitées incluent Norah Jones, Tina Turner, Corinne Bailey Rae, Luciana Souza, Joni Mitchell et Leonard Cohen.</p>
+<p>Verve publicó <cite>River: The Joni Letters</cite> el 25 de septiembre de 2007. Hancock actúa como pianista, arreglista y coproductor, rodeado de un núcleo formado por Wayne Shorter, Lionel Loueke, Dave Holland y Vinnie Colaiuta. Las voces invitadas incluyen a Norah Jones, Tina Turner, Corinne Bailey Rae, Luciana Souza, Joni Mitchell y Leonard Cohen.</p>
 
-<p>Il ne s’agit ni d’un album de piano solo classique ni d’un disque de chanteurs où Hancock ferait de la figuration. C’est une relecture des chansons de Joni Mitchell menée par Hancock, complétée par des instrumentaux de Duke Ellington et de Wayne Shorter. Les arrangements traitent la mélodie avec souplesse tout en préservant le relief émotionnel des paroles.</p>
+<p>No es un álbum clásico de piano solo ni un disco de cantantes donde Hancock haga de mero acompañante. Es una relectura de las canciones de Joni Mitchell liderada por Hancock, completada por piezas instrumentales de Duke Ellington y Wayne Shorter. Los arreglos tratan la melodía con flexibilidad preservando el peso emocional de las letras.</p>
 
-<p>Sur « Both Sides Now », suivez les voix intérieures de Hancock sous la mélodie familière. Les accords s’élargissent chromatiquement, mais des notes tenues et un espacement rigoureux préservent la lisibilité de la chanson. Son accompagnement démontre qu’une réharmonisation réussit lorsqu’elle approfondit la phrase, et non lorsqu’elle empile simplement des symboles.</p>
+<p>En «Both Sides Now», sigue las voces interiores de Hancock bajo la melodía familiar. Los acordes se expanden cromáticamente, pero las notas sostenidas y un espaciado riguroso conservan la legibilidad de la canción. Su acompañamiento demuestra que una rearmonización funciona cuando profundiza la frase, no cuando acumula cifrados.</p>
 
-<h3>Idée de travail</h3>
+<h3>Idea de práctica</h3>
 
-<p>Choisissez un standard et conservez exactement sa mélodie pendant un chorus. Réharmonisez seulement deux cadences, en utilisant une note commune pour relier l’accord d’origine et l’accord de substitution. Enregistrez la mélodie dans les deux versions et ne conservez la substitution que si la ligne reste naturelle.</p>
+<p>Elige un estándar y conserva exactamente su melodía durante un chorus. Rearmoniza solo dos cadencias usando una nota común para enlazar el acorde original y el de sustitución. Graba la melodía en ambas versiones y quédate con la sustitución solo si la línea sigue sonando natural.</p>
 
 <h2 id="4-empyrean-isles">4. Empyrean Isles</h2>
 
-<p>Enregistré le 17 juin 1964 et publié chez Blue Note la même année, <cite>Empyrean Isles</cite> est un album en quartet. Freddie Hubbard y joue du cornet, Hancock du piano, Ron Carter de la contrebasse et Tony Williams de la batterie. Il s’agit bien d’une séance dirigée par Hancock comprenant quatre de ses compositions, et non d’un album de Miles Davis malgré la présence conjointe de trois membres de sa section rythmique.</p>
+<p>Grabado el 17 de junio de 1964 y editado en Blue Note ese mismo año, <cite>Empyrean Isles</cite> es un álbum en cuarteto. Freddie Hubbard toca la corneta, Hancock el piano, Ron Carter el contrabajo y Tony Williams la batería. Se trata de una sesión liderada por Hancock con cuatro de sus composiciones, y no de un disco de Miles Davis pese a coincidir tres miembros de su sección rítmica.</p>
 
-<p>Le disque traverse plusieurs univers d’écriture. « One Finger Snap » utilise un bref motif écrit pour lancer une improvisation harmoniquement très mobile. « Cantaloupe Island » pose un ostinato de piano mémorable sous un thème épuré. « The Egg » démarre avec un matériau écrit minimal et repose sur le développement collectif.</p>
+<p>El disco recorre varios mundos compositivos. «One Finger Snap» usa un breve motivo escrito para lanzar una improvisación de gran movilidad armónica. «Cantaloupe Island» establece un ostinato de piano inolvidable bajo un tema sobrio. «The Egg» parte de un material escrito mínimo y descansa en el desarrollo colectivo.</p>
 
-<p>Les couleurs quartales de Hancock ne représentent qu’une partie de son langage. Il recourt aussi à l’harmonie blues, au mouvement fonctionnel, aux vamps et au déplacement rythmique. Cet album est précieux car il montre ces ressources coexistant librement plutôt que figées dans une recette unique du piano moderne.</p>
+<p>Los colores cuartales de Hancock son solo una parte de su lenguaje. También recurre a la armonía de blues, el movimiento funcional, los vamps y el desplazamiento rítmico. Este álbum es valioso porque muestra esos recursos conviviendo libremente en lugar de quedar fijados en una única receta del piano moderno.</p>
 
-<h3>Idée de travail</h3>
+<h3>Idea de práctica</h3>
 
-<p>Écrivez un vamp de quatre mesures avec un motif de basse fixe. Au premier passage, faites du comping avec des triades ; au second, employez des formes construites en quartes ; au troisième, ne jouez que des réponses monodiques. Gardez la basse identique et comparez la manière dont la texture transforme la même forme.</p>
+<p>Escribe un vamp de cuatro compases con un patrón de bajo fijo. En la primera vuelta haz comping con tríadas; en la segunda usa formas por cuartas; en la tercera toca solo respuestas a una nota. Mantén idéntico el bajo y compara cómo la textura transforma la misma forma.</p>
 
 <h2 id="5-future-shock">5. Future Shock</h2>
 
-<p><cite>Future Shock</cite> est sorti chez Columbia en août 1983. Crédité à Herbie Hancock, son identité de production est ouvertement collaborative : Hancock a travaillé avec Bill Laswell et Michael Beinhorn du collectif Material, ainsi qu’avec Grand Mixer D.ST., Daniel Ponce, Pete Cosey, Sly Dunbar et d’autres musiciens. Les bases ont été créées à New York avant que Hancock n’ajoute ses parties de synthétiseur à Los Angeles.</p>
+<p><cite>Future Shock</cite> salió en Columbia en agosto de 1983. Acreditado a Herbie Hancock, su identidad de producción es abiertamente colaborativa: Hancock trabajó con Bill Laswell y Michael Beinhorn del colectivo Material, así como con Grand Mixer D.ST., Daniel Ponce, Pete Cosey, Sly Dunbar y otros músicos. Las bases se crearon en Nueva York antes de que Hancock añadiera sus partes de sintetizador en Los Ángeles.</p>
 
-<p>« Rockit » réunit scratch aux platines, rythme programmé, couleurs échantillonnées ou synthétisées et jeu live au sein d’un même arrangement. Le disque est très éloigné du quintet acoustique de <cite>Maiden Voyage</cite>, mais les réflexes musicaux de Hancock demeurent reconnaissables : un motif compact ancre le morceau, le timbre fait partie de la composition et les couches rythmiques créent l’élan.</p>
+<p>«Rockit» reúne scratch con platos, ritmo programado, colores sampleados o sintetizados e interpretación en directo dentro de un mismo arreglo. El disco está muy lejos del quinteto acústico de <cite>Maiden Voyage</cite>, pero los reflejos musicales de Hancock siguen siendo reconocibles: un motivo compacto ancla el tema, el timbre forma parte de la composición y las capas rítmicas crean el impulso.</p>
 
-<h3>Idée de travail</h3>
+<h3>Idea de práctica</h3>
 
-<p>Créez une boucle de huit mesures avec une batterie et une figure de basse. Ajoutez une partie de clavier qui répond à la basse au lieu de la doubler. Coupez enfin une couche pendant deux temps avant de la réintroduire. L’arrangement peut générer une tension improvisée même lorsque l’harmonie évolue à peine.</p>
+<p>Crea un bucle de ocho compases con batería y una figura de bajo. Añade una parte de teclado que responda al bajo en lugar de doblarlo. Por último, silencia una capa durante dos tiempos antes de reintroducirla. El arreglo puede generar tensión improvisatoria incluso cuando la armonía apenas cambia.</p>
 
-<h2 id="four-hancock-concepts-to-take-to-the-piano">Quatre concepts de Hancock à transposer au piano</h2>
+<h2 id="four-hancock-concepts-to-take-to-the-piano">Cuatro conceptos de Hancock para llevar al piano</h2>
 
-<h3>Harmonie suspendue</h3>
+<h3>Armonía suspendida</h3>
 
-<p>Partez d’une note de basse et empilez deux quartes au-dessus. Déplacez la basse en gardant la forme supérieure fixe, puis modifiez une note supérieure d’un degré. Écoutez chaque résultat comme une couleur avant de chercher à lui attribuer une étiquette d’accord classique.</p>
+<p>Parte de una nota de bajo y apila dos cuartas encima. Mueve el bajo manteniendo fija la forma superior y luego altera una nota superior por grado conjunto. Escucha cada resultado como un color antes de intentar ponerle una etiqueta de acorde convencional.</p>
 
-<h3>Économie modale</h3>
+<h3>Economía modal</h3>
 
-<p>Improvisez pendant huit mesures avec seulement cinq notes. Développez le rythme, le registre et l’articulation avant d’ajouter une sixième note. Le jeu modal de Hancock captive parce que ses idées évoluent, et non parce que son réservoir de notes est immense.</p>
+<p>Improvisa durante ocho compases con solo cinco notas. Desarrolla el ritmo, el registro y la articulación antes de añadir una sexta nota. El toque modal de Hancock atrapa porque sus ideas evolucionan, no porque su reserva de notas sea enorme.</p>
 
-<h3>Orchestration rythmique</h3>
+<h3>Orquestación rítmica</h3>
 
-<p>Répartissez un groove entre basse, accords et percussions. Évitez de frapper chaque attaque au même instant. Quand chaque couche assume un rôle propre, le rythme global gagne en densité sans jamais paraître encombré.</p>
+<p>Reparte un groove entre bajo, acordes y percusión. Evita golpear cada ataque en el mismo instante. Cuando cada capa cumple un papel propio, el ritmo general gana densidad sin sonar recargado.</p>
 
-<h3>Comping adaptatif</h3>
+<h3>Comping adaptativo</h3>
 
-<p>Accompagnez une mélodie enregistrée de trois façons : accords suspendus épurés, voix intérieures mobiles et brèves attaques rythmiques. L’objectif est de choisir une texture au service du soliste ou de la chanson, et non d’imposer un voicing fétiche dans chaque contexte.</p>
+<p>Acompaña una melodía grabada de tres maneras: acordes suspendidos sobrios, voces interiores móviles y ataques rítmicos breves. El objetivo es elegir una textura al servicio del solista o de la canción, no imponer tu voicing favorito en cualquier contexto.</p>
 
-<p>Jazzify peut transformer ces notions d’harmonie et de rythme en séances reproductibles. Passez d’un voicing suspendu acoustique à un vamp funk ou à une boucle électronique en gardant une seule question musicale constante. Cette comparaison met en lumière ce qui dépend de l’instrumentation et ce qui appartient à la composition elle-même.</p>
+<p>Jazzify puede convertir estas nociones de armonía y ritmo en sesiones repetibles. Pasa de un voicing suspendido acústico a un vamp funk o a un bucle electrónico manteniendo constante una sola pregunta musical. Esa comparación ilumina qué depende de la instrumentación y qué pertenece a la composición en sí.</p>
 
-<h2 id="where-to-start">Par où commencer ?</h2>
+<h2 id="where-to-start">¿Por dónde empezar?</h2>
 
-<p>Choisissez <cite>Maiden Voyage</cite> pour un jazz modal lyrique, <cite>Empyrean Isles</cite> pour un quartet acoustique plus tendu et varié, ou <cite>Head Hunters</cite> pour le groove électrique. <cite>Future Shock</cite> montre Hancock utilisant la technologie de studio comme matériau musical, tandis que <cite>River: The Joni Letters</cite> illustre son art tardif de l’arrangement acoustique et de la collaboration.</p>
+<p>Elige <cite>Maiden Voyage</cite> si buscas un jazz modal lírico, <cite>Empyrean Isles</cite> para un cuarteto acústico más tenso y variado, o <cite>Head Hunters</cite> para el groove eléctrico. <cite>Future Shock</cite> muestra a Hancock empleando la tecnología de estudio como material musical, mientras que <cite>River: The Joni Letters</cite> ilustra su arte tardío del arreglo acústico y la colaboración.</p>
 
-<p>Ces cinq albums essentiels de Herbie Hancock ne résument pas sa carrière à une ligne droite du jazz vers la pop. Ils révèlent un musicien changeant sans cesse de format tout en conservant curiosité, écoute et intelligence rythmique.</p>
+<p>Estos cinco álbumes esenciales de Herbie Hancock no resumen su carrera como una línea recta del jazz al pop. Muestran a un músico que cambia constantemente de formato conservando curiosidad, escucha e inteligencia rítmica.</p>
 
 <p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=artists_listening&amp;utm_content=best-herbie-hancock-albums_bottom" aria-label="Essayez Jazzify gratuitement — sachez exactement quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="best-herbie-hancock-albums" data-article-category="artists-listening" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — offre Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

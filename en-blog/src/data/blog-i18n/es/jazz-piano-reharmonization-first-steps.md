@@ -1,142 +1,142 @@
 ---
-title: "Réharmonisation au piano jazz : les premières substitutions sûres"
+title: "Rearmonización en el piano de jazz: primeras sustituciones seguras"
 slug: "jazz-piano-reharmonization-first-steps"
 translationKey: "jazz-piano-reharmonization-first-steps"
-description: "Réharmonisation au piano jazz pour débutants : substitution tritonique, dominantes secondaires, accords diminués de passage et ii-V backdoor sur les standards et ii-V-I."
-primaryKeyword: "réharmonisation piano jazz"
-secondaryKeywords: ["substitution accords piano jazz","réharmoniser standards jazz","substitution tritonique piano","réharmonisation débutant"]
+description: "Rearmonización en el piano de jazz para principiantes: sustitución de tritono, dominantes secundarios, acordes disminuidos de paso y ii-V backdoor; sustituciones seguras sobre standards y ii-V-I."
+primaryKeyword: "rearmonización piano jazz"
+secondaryKeywords: ["sustitución de acordes piano jazz","rearmonizar standards jazz","sustitución de tritono piano","rearmonización principiantes"]
 originalUrl: "https://es.jazzify.jp/blog/jazz-piano-reharmonization-first-steps/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "theory-voicings"
-categoryLabel: "Théorie & voicings"
-tags: ["réharmonisation piano jazz","substitution accords piano jazz","réharmoniser standards jazz","substitution tritonique piano","réharmonisation débutant"]
+categoryLabel: "Teoría y voicings"
+tags: ["rearmonización piano jazz","sustitución de acordes piano jazz","rearmonizar standards jazz","sustitución de tritono piano","rearmonización principiantes"]
 relatedSlugs: ["jazz-piano-scales-for-beginners","jazz-piano-turnarounds","jazz-piano-tritone-substitution"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>La <strong>réharmonisation au piano jazz</strong> remplace ou enrichit les accords d’un lead sheet tout en conservant la mélodie et la forme intactes. Les débutants qui entendent une ballade réharmonisée imaginent souvent une complexité arbitraire. En pratique, un petit ensemble de substitutions fiables — substitution tritonique, dominantes secondaires, accords diminués de passage et ii-V backdoor — couvre la majorité des situations d’initiation.</p>
+<p>La <strong>rearmonización en el piano de jazz</strong> sustituye o adorna los acordes de un lead sheet manteniendo intactas la melodía y la forma. Quien empieza suele escuchar baladas rearmonizadas e imaginar una complejidad aleatoria. En la práctica, un pequeño conjunto de sustituciones fiables — sustitución de tritono, dominantes secundarios, acordes disminuidos de paso y ii-V backdoor — cubre la mayoría de las situaciones iniciales.</p>
 
-<p>Ce guide explique quand chaque substitution fonctionne, illustre des exemples sur le ii-V-I et sur un turnaround, et signale les cas où des accords trop « créatifs » heurtent la mélodie.</p>
+<p>Esta guía explica cuándo funciona cada sustitución, muestra ejemplos sobre ii-V-I y un turnaround, y advierte en qué casos los acordes «creativos» rompen la melodía.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-reharmonization-first-steps_top" aria-label="Essayez Jazzify gratuitement — sachez exactement quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-piano-reharmonization-first-steps" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#reharmonize-only-when-harmony-is-solid">Réharmoniser uniquement quand l’harmonie est solide</a></li><li><a href="#substitution-1-tritone-sub-on-v7">Substitution 1 : substitution tritonique sur V7</a></li><li><a href="#substitution-2-secondary-dominants">Substitution 2 : dominantes secondaires</a></li><li><a href="#substitution-3-diminished-passing-chords">Substitution 3 : accords diminués de passage</a></li><li><a href="#substitution-4-backdoor-ii-v">Substitution 4 : ii-V backdoor</a></li><li><a href="#turnaround-reharmonization-example">Exemple de réharmonisation de turnaround</a></li><li><a href="#when-substitutions-fail">Quand les substitutions échouent</a></li><li><a href="#practice-method">Méthode de travail</a></li><li><a href="#reharmonization-and-tensions">Réharmonisation et tensions</a></li><li><a href="#coltrane-changes-preview-not-yet">Aperçu des Coltrane Changes (pas encore)</a></li><li><a href="#communicating-changes-to-bandmates">Communiquer les changements au groupe</a></li><li><a href="#reharmonizing-blues-turnarounds-only">Réharmoniser uniquement les turnarounds de blues</a></li><li><a href="#tritone-sub-voice-leading-checklist">Liste de contrôle pour la substitution tritonique</a></li><li><a href="#writing-substitutions-on-the-lead-sheet">Noter les substitutions sur le lead sheet</a></li><li><a href="#reharmonizing-when-the-melody-is-static">Réharmoniser quand la mélodie est statique</a></li><li><a href="#ballad-endings-with-backdoor-ii-v">Fins de ballades avec ii-V backdoor</a></li><li><a href="#when-not-to-reharmonize">Quand ne pas réharmoniser</a></li><li><a href="#practice-log-for-substitutions">Journal de travail des substitutions</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-reharmonization-first-steps_top" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="top" data-article-slug="jazz-piano-reharmonization-first-steps" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Plan Coaching: prueba gratuita de 7 días, luego 13 $/mes durante 2 meses" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#reharmonize-only-when-harmony-is-solid">Rearmoniza solo cuando la armonía esté firme</a></li><li><a href="#substitution-1-tritone-sub-on-v7">Sustitución 1: sustitución de tritono sobre V7</a></li><li><a href="#substitution-2-secondary-dominants">Sustitución 2: dominantes secundarios</a></li><li><a href="#substitution-3-diminished-passing-chords">Sustitución 3: acordes disminuidos de paso</a></li><li><a href="#substitution-4-backdoor-ii-v">Sustitución 4: ii-V backdoor</a></li><li><a href="#turnaround-reharmonization-example">Ejemplo de rearmonización de un turnaround</a></li><li><a href="#when-substitutions-fail">Cuándo fallan las sustituciones</a></li><li><a href="#practice-method">Método de práctica</a></li><li><a href="#reharmonization-and-tensions">Rearmonización y tensiones</a></li><li><a href="#coltrane-changes-preview-not-yet">Un vistazo a los cambios de Coltrane (todavía no)</a></li><li><a href="#communicating-changes-to-bandmates">Cómo comunicar los cambios a tus compañeros</a></li><li><a href="#reharmonizing-blues-turnarounds-only">Rearmonizar solo los turnarounds del blues</a></li><li><a href="#tritone-sub-voice-leading-checklist">Lista de control de conducción de voces para la sustitución de tritono</a></li><li><a href="#writing-substitutions-on-the-lead-sheet">Cómo anotar sustituciones en el lead sheet</a></li><li><a href="#reharmonizing-when-the-melody-is-static">Rearmonizar cuando la melodía es estática</a></li><li><a href="#ballad-endings-with-backdoor-ii-v">Finales de balada con ii-V backdoor</a></li><li><a href="#when-not-to-reharmonize">Cuándo no rearmonizar</a></li><li><a href="#practice-log-for-substitutions">Registro de práctica de sustituciones</a></li><li><a href="#summary">Resumen</a></li></ol></nav>
 
-<h2 id="reharmonize-only-when-harmony-is-solid">Réharmoniser uniquement quand l’harmonie est solide</h2>
+<h2 id="reharmonize-only-when-harmony-is-solid">Rearmoniza solo cuando la armonía esté firme</h2>
 
-<p>Jouez d’abord les accords d’origine sans erreur. Si Dm7-G7-Cmaj7 n’est pas encore automatique, remplacer G7 par Db7 apportera de la confusion plutôt que de la couleur. Maîtrisez les shell voicings et les notes guides dans <a href="https://es.jazzify.jp/blog/jazz-piano-shell-voicings/">shell voicings</a> et <a href="https://es.jazzify.jp/blog/how-to-build-jazz-piano-voicings/">construire des voicings au piano jazz</a> avant de substituer.</p>
+<p>Toca primero los cambios originales con precisión. Si Dm7-G7-Cmaj7 aún no es automático, sustituir G7 por Db7 te confundirá en lugar de aclararte las ideas. Domina los shell voicings y las notas guía con <a href="https://es.jazzify.jp/blog/jazz-piano-shell-voicings/">shell voicings</a> y <a href="https://es.jazzify.jp/blog/how-to-build-jazz-piano-voicings/">cómo construir voicings</a> antes de empezar a sustituir.</p>
 
-<h2 id="substitution-1-tritone-sub-on-v7">Substitution 1 : substitution tritonique sur V7</h2>
+<h2 id="substitution-1-tritone-sub-on-v7">Sustitución 1: sustitución de tritono sobre V7</h2>
 
-<p>G7 résout vers Cmaj7. Un triton au-dessus de G se trouve Db : Db7 partage exactement les mêmes tierce et septième que G7 (B et F), inversées par enharmonie (F et Cb sur Db7). Remplacez G7 par Db7 :</p>
+<p>G7 resuelve en Cmaj7. A un tritono de G se encuentra Db: Db7 comparte exactamente la misma 3.ª y 7.ª que G7 (B y F), intercambiadas enarmónicamente (F y Cb en Db7). Reemplaza G7 por Db7:</p>
 
 <p>Dm7 | Db7 | Cmaj7</p>
 
-<p>Conduite des voix : F et C sur Dm7 → F et Cb (B) sur Db7 → E et B sur Cmaj7. La basse descend D → Db → C : un mouvement chromatique souvent très élégant.</p>
+<p>Conducción de voces: F y C en Dm7 → F y Cb (B) en Db7 → E y B en Cmaj7. El bajo baja D → Db → C: un descenso cromático que suele sonar muy elegante.</p>
 
-<p>Employez-la sur un turnaround : Dm7-Db7-Cmaj7 au lieu de Dm7-G7-Cmaj7. Évitez-la en revanche si la mélodie sur le premier temps de G7 impose fortement G à la basse sans préparation.</p>
+<p>Úsala en turnarounds: Dm7-Db7-Cmaj7 en lugar de Dm7-G7-Cmaj7. No la uses si la melodía en el tiempo 1 de G7 sugiere claramente un G en el bajo sin preparación.</p>
 
-<h2 id="substitution-2-secondary-dominants">Substitution 2 : dominantes secondaires</h2>
+<h2 id="substitution-2-secondary-dominants">Sustitución 2: dominantes secundarios</h2>
 
-<p>Avant n’importe quel accord diatonique, vous pouvez insérer son propre V7. Avant Dm7 en C majeur, jouez A7 (V7 de ii) : A7-Dm7-G7-Cmaj7.</p>
+<p>Antes de cualquier acorde diatónico, inserta su V7. Antes de Dm7 en C mayor, toca A7 (V7 del ii): A7-Dm7-G7-Cmaj7.</p>
 
-<p>Avant Em7, jouez B7. Les dominantes secondaires renforcent le mouvement vers l’avant. La théorie complète se trouve dans <a href="https://es.jazzify.jp/blog/secondary-dominant-chords/">les accords de dominante secondaire</a>. Au piano, gardez des voicings compacts : A7 avec C# et G (tierce et septième) qui résolvent vers le shell voicing de Dm7.</p>
+<p>Antes de Em7, toca B7. Los dominantes secundarios aportan empuje hacia delante. Tienes la teoría completa en <a href="https://es.jazzify.jp/blog/secondary-dominant-chords/">acordes dominantes secundarios</a>. Al piano, mantén los voicings pequeños: un A7 con C# y G (3.ª y 7.ª) resolviendo hacia el shell voicing de Dm7.</p>
 
-<h2 id="substitution-3-diminished-passing-chords">Substitution 3 : accords diminués de passage</h2>
+<h2 id="substitution-3-diminished-passing-chords">Sustitución 3: acordes disminuidos de paso</h2>
 
-<p>Entre I et ii, insérez #Idim7 (C#dim7 entre Cmaj7 et Dm7), ou placez un accord diminué sur le 4e temps en approche de la fondamentale suivante : Cmaj7 | C#dim7 | Dm7 | G7 |</p>
+<p>Entre I y ii, inserta #Idim7 (C#dim7 entre Cmaj7 y Dm7) o utiliza un disminuido en el tiempo 4 acercándote a la siguiente fundamental: Cmaj7 | C#dim7 | Dm7 | G7 |</p>
 
-<p>C#dim7 partage des notes avec A7b9 et se rattache donc au langage des dominantes secondaires. La mélodie doit toutefois le tolérer : si elle tient un C au moment où C#dim7 arrive, un frottement surgit. Vérifiez toujours les notes mélodiques avant d’insérer un diminué.</p>
+<p>C#dim7 comparte notas con A7b9, por lo que está emparentado con el lenguaje del dominante secundario. La melodía debe permitirlo: si cae en C justo en el tiempo donde aparece C#dim7, habrá un choque. Revisa las notas melódicas antes de añadir un disminuido.</p>
 
-<h2 id="substitution-4-backdoor-ii-v">Substitution 4 : ii-V backdoor</h2>
+<h2 id="substitution-4-backdoor-ii-v">Sustitución 4: ii-V backdoor</h2>
 
-<p>Au lieu de G7-Cmaj7, utilisez Fm7-Bb7-Cmaj7 (« backdoor » vers C). Fm7-Bb7 correspond à iv-bVII en C, très courant dans les ballades jazz et les fins de morceau.</p>
+<p>En lugar de G7-Cmaj7, utiliza Fm7-Bb7-Cmaj7 (la «puerta trasera» hacia C). Fm7-Bb7 es iv-bVII en C, muy común en baladas y finales de jazz.</p>
 
-<p>Notes guides : Ab et Eb sur Fm7 → Ab et D sur Bb7 → E et B sur Cmaj7. Plus doux que la substitution tritonique, cet enchaînement convient très bien sur les temps 3 et 4 d’un turnaround.</p>
+<p>Notas guía: Ab y Eb en Fm7 → A y Eb en Bb7 → E y B en Cmaj7. Resulta más suave que la sustitución de tritono y es muy útil en los tiempos 3–4 de un turnaround.</p>
 
-<h2 id="turnaround-reharmonization-example">Exemple de réharmonisation de turnaround</h2>
+<h2 id="turnaround-reharmonization-example">Ejemplo de rearmonización de un turnaround</h2>
 
-<p>Version classique : Dm7 | G7 | Cmaj7 | Cmaj7 |</p>
+<p>Clásico: Dm7 | G7 | Cmaj7 | Cmaj7 |</p>
 
-<p>Version réharmonisée :</p>
+<p>Rearmonizado:</p>
 
 <ul>
   <li>Dm7 | Db7 | Cmaj7 | Fm7 Bb7 |</li>
 </ul>
 
-<p>Ou encore : A7 | Dm7 | Db7 | Cmaj7 | en combinant dominante secondaire et substitution tritonique. N’introduisez qu’une variante par chorus lors du comping : la cohérence aide les solistes.</p>
+<p>O bien: A7 | Dm7 | Db7 | Cmaj7 | combinando dominante secundario y sustitución de tritono. Toca una sola variación por chorus al hacer comping: la coherencia ayuda a los solistas.</p>
 
-<h2 id="when-substitutions-fail">Quand les substitutions échouent</h2>
+<h2 id="when-substitutions-fail">Cuándo fallan las sustituciones</h2>
 
 <ul>
-  <li>La note mélodique tombe sur la quarte juste du nouvel accord et frotte (évitez maj7 #11 sur un 4 tenu) ;</li>
-  <li>La ligne de basse saute brutalement alors que la mélodie évolue lentement ;</li>
-  <li>Trop de substitutions dans la même mesure — choisissez un seul procédé ;</li>
-  <li>Confusion sur la forme en jam session — prévenez toujours les autres musiciens.</li>
+  <li>La nota de la melodía es la 4.ª de tu nuevo acorde y choca (evita maj7 #11 sobre una 4.ª melódica sostenida);</li>
+  <li>La línea del bajo da saltos torpes mientras la melodía se mueve despacio;</li>
+  <li>Demasiadas sustituciones en un solo compás: elige un único recurso;</li>
+  <li>Confusión con la forma en una jam session: comunica siempre los cambios.</li>
 </ul>
 
-<h2 id="practice-method">Méthode de travail</h2>
+<h2 id="practice-method">Método de práctica</h2>
 
 <ol>
-  <li>Jouez le ii-V-I d’origine en C, F et Bb pendant une semaine.</li>
-  <li>Ajoutez la substitution tritonique sur V7 uniquement la semaine suivante.</li>
-  <li>Insérez une seule dominante secondaire par standard (la section A de <em>Fly Me to the Moon</em> s’y prête bien).</li>
-  <li>Combinez un ii-V backdoor sur les deux dernières mesures d’une forme de 32 mesures.</li>
+  <li>Toca los ii-V-I originales en C, F y Bb durante una semana.</li>
+  <li>Añade únicamente la sustitución de tritono sobre V7 durante otra semana.</li>
+  <li>Añade un dominante secundario por standard (la sección A de Fly Me to the Moon funciona muy bien).</li>
+  <li>Combina el ii-V backdoor en los dos últimos compases de una forma de 32 compases.</li>
 </ol>
 
-<p>N’appliquez cela au pont de <a href="https://es.jazzify.jp/blog/jazz-piano-autumn-leaves-practice/">Autumn Leaves</a> qu’une fois les accords d’origine de la section A parfaitement acquis.</p>
+<p>Aplícalo al puente de <a href="https://es.jazzify.jp/blog/jazz-piano-autumn-leaves-practice/">Autumn Leaves</a> solo cuando la sección A original esté completamente segura.</p>
 
-<h2 id="reharmonization-and-tensions">Réharmonisation et tensions</h2>
+<h2 id="reharmonization-and-tensions">Rearmonización y tensiones</h2>
 
-<p>Les dominantes substituées appellent naturellement des tensions altérées : Db7 avec Cb (7e), F (3ce) et Ab (5te) auxquelles s’ajoutent les options altérées — reliez ce travail à l’étude de la <a href="https://es.jazzify.jp/blog/altered-scale/">gamme altérée</a> dès que les substitutions de base tombent solidement sur les temps forts.</p>
+<p>Los dominantes sustituidos invitan a usar tensiones alteradas: Db7 con C (7.ª), F (3.ª), Ab (b5) y Cb (3.ª enarmónica). Conéctalo con el estudio de la <a href="https://es.jazzify.jp/blog/altered-scale/">escala alterada</a> una vez que las sustituciones básicas caigan con firmeza en los tiempos fuertes.</p>
 
-<h2 id="coltrane-changes-preview-not-yet">Aperçu des Coltrane Changes (pas encore)</h2>
+<h2 id="coltrane-changes-preview-not-yet">Un vistazo a los cambios de Coltrane (todavía no)</h2>
 
-<p>Vous entendrez peut-être des modulations dans le style de <em>Giant Steps</em> lors de concerts avancés. Ce n’est plus de la réharmonisation pour débutants, mais une tout autre structure harmonique plutôt qu’un simple remplacement de mesure. Si quelqu’un vous propose de réharmoniser chaque mesure d’une ballade à coups de substitutions tritoniques, refusez poliment tant que la grille d’origine n’est pas automatique pour tout le groupe.</p>
+<p>En conciertos avanzados escucharás centros tonales al estilo de Giant Steps. Eso no es rearmonización para principiantes: son nuevas progresiones estructurales, no intercambios de un solo compás. Si alguien propone rearmonizar cada compás de una balada con sustituciones de tritono, declina hasta que los cambios originales sean automáticos para todo el grupo.</p>
 
-<h2 id="communicating-changes-to-bandmates">Communiquer les changements au groupe</h2>
+<h2 id="communicating-changes-to-bandmates">Cómo comunicar los cambios a tus compañeros</h2>
 
-<p>Sur scène, annoncez « backdoor sur les quatre dernières » ou « substitution tritonique sur le deuxième cinq » avant le décompte. Des gestes clairs valent mieux que des chiffres romains criés au milieu d’un solo. Au piano, vous guidez l’harmonie : la clarté évite les collisions dans les turnarounds.</p>
+<p>En un concierto, di «backdoor en los últimos cuatro» o «sustitución de tritono en el segundo cinco» antes de contar la entrada. Las señales manuales superan a los números romanos hablados en mitad de un solo. El pianista lidera la armonía: la claridad evita desastres en los turnarounds.</p>
 
-<h2 id="reharmonizing-blues-turnarounds-only">Réharmoniser uniquement les turnarounds de blues</h2>
+<h2 id="reharmonizing-blues-turnarounds-only">Rearmonizar solo los turnarounds del blues</h2>
 
-<p>Point d’entrée le plus sûr : gardez les mesures 1 à 8 d’origine sur un blues en F et n’expérimentez que sur les mesures 9 à 12. Essayez Gm7-C7 | Gm7-C7 | F7 | C7 | puis F7 | D7 | Gm7 C7 | F7 D7 Gm7 C7 |. Les solistes apprécient des mesures 1 à 8 stables pendant que vous coloriez le turnaround.</p>
+<p>El punto de entrada más seguro: mantén originales los compases 1–8 en un blues en F y experimenta únicamente en los compases 9–12. Prueba Gm7-C7 | Gm7-C7 | F7 | C7 | y después F7 | D7 | Gm7 C7 | F7 D7 Gm7 C7 |. Los solistas agradecen unos compases 1–8 consistentes mientras tú aportas color en el turnaround.</p>
 
-<h2 id="tritone-sub-voice-leading-checklist">Liste de contrôle pour la substitution tritonique</h2>
+<h2 id="tritone-sub-voice-leading-checklist">Lista de control de conducción de voces para la sustitución de tritono</h2>
 
-<p>Avant de remplacer G7 par Db7, vérifiez : la voix supérieure reste conjointe (Cb/B tenue vers B de Cmaj7 ou mouvement chromatique descendant vers la tierce/septième cible) ; la basse suit D-Db-C ou un tracé chromatique ; la note mélodique sur la mesure substituée ne crée pas de frottement involontaire contre Db7. Appliquez cette liste sur un seul standard pendant un mois avant d’y ajouter des dominantes secondaires.</p>
+<p>Antes de usar Db7 por G7, verifica que la voz superior se mueva por grado (de C a B en el Cmaj7 destino), que el bajo descienda D-Db-C o de forma cromática, y que la nota de la melodía en el compás sustituido no genere un choque lidio no deseado con Db7. Repasa esta lista en un solo tema durante un mes antes de añadir dominantes secundarios en la misma partitura.</p>
 
-<h2 id="writing-substitutions-on-the-lead-sheet">Noter les substitutions sur le lead sheet</h2>
+<h2 id="writing-substitutions-on-the-lead-sheet">Cómo anotar sustituciones en el lead sheet</h2>
 
-<p>Notez les accords d’origine en noir, les substitutions validées en rouge et les essais au crayon à papier. En répétition, jouez la grille d’origine au premier chorus et les substitutions au second : le groupe décide ensemble de la version à garder. Cette trace écrite évite d’oublier quelle substitution n’avait pas fonctionné.</p>
+<p>Anota los cambios originales en negro, las sustituciones aprobadas en rojo y las experimentales solo a lápiz. En el ensayo, toca los originales en el primer chorus y las sustituciones en el segundo: la banda decide qué versión conservar. Dejarlo escrito evita olvidar qué sustitución falló la vez anterior.</p>
 
-<h2 id="reharmonizing-when-the-melody-is-static">Réharmoniser quand la mélodie est statique</h2>
+<h2 id="reharmonizing-when-the-melody-is-static">Rearmonizar cuando la melodía es estática</h2>
 
-<p>Les notes longues sur la tonique d’un accord maj7 tolèrent très bien une substitution tritonique sur la dominante précédente : la mélodie reste immobile pendant que l’harmonie glisse dessous. Les mesures à mélodie rapide demandent les accords d’origine ou tout au plus un diminué de passage. Adaptez la densité de substitution au rythme mélodique.</p>
+<p>Las notas largas sobre la tónica de un acorde maj7 toleran mejor las sustituciones de tritono en el dominante previo: la melodía se sostiene mientras la armonía cambia por debajo. Los compases con melodías rápidas necesitan los cambios originales o únicamente un disminuido de paso. Ajusta la densidad de sustitución al ritmo melódico.</p>
 
-<h2 id="ballad-endings-with-backdoor-ii-v">Fins de ballades avec ii-V backdoor</h2>
+<h2 id="ballad-endings-with-backdoor-ii-v">Finales de balada con ii-V backdoor</h2>
 
-<p>Sur les quatre dernières mesures d’une ballade en C, essayez Fm7-Bb7-Cmaj7-Cmaj7 au lieu de répéter deux fois G7-Cmaj7. Le Ab de Fm7 et le Eb de Bb7 apportent de la chaleur. Tenez le shell voicing C-B sur Cmaj7 tandis que la mélodie s’apaise : une conclusion très cinématographique sur des standards comme <em>Fly Me to the Moon</em>.</p>
+<p>En los últimos cuatro compases de una balada en C, prueba Fm7-Bb7-Cmaj7-Cmaj7 en lugar de repetir G7-Cmaj7 dos veces. El Ab de Fm7 y el Eb de Bb7 añaden calidez. Sostén el shell voicing de Cmaj7 (C-B) mientras la melodía descansa: un cierre cinematográfico muy habitual en standards como Fly Me to the Moon.</p>
 
-<h2 id="when-not-to-reharmonize">Quand ne pas réharmoniser</h2>
+<h2 id="when-not-to-reharmonize">Cuándo no rearmonizar</h2>
 
-<p>Au premier chorus d’un standard en jam session, jouez la grille d’origine afin que les solistes puissent anticiper l’harmonie. Gardez vos substitutions pour votre chorus de solo ou le dernier exposé du thème. Les musiciens expérimentés réharmonisent en dialogue ; les débutants gagnent d’abord la confiance du groupe avec un accompagnement lisible.</p>
+<p>En el primer chorus de un standard en una jam session: toca los cambios originales para que los solistas puedan anticipar la armonía. Reserva las sustituciones para tu chorus de solo o para la última vuelta del tema. Los músicos experimentados rearmonizan juntos; quienes empiezan construyen confianza primero con partituras claras.</p>
 
-<h2 id="practice-log-for-substitutions">Journal de travail des substitutions</h2>
+<h2 id="practice-log-for-substitutions">Registro de práctica de sustituciones</h2>
 
-<p>Consignez quelle substitution vous avez testée, sur quel morceau, et si la mélodie l’a bien supportée. « Db7 à la place de G7 sur <em>Fly Me to the Moon</em> mesure 28 — OK » vaut beaucoup mieux qu’un souvenir flou. Après dix essais notés, vous connaîtrez votre répertoire personnel de substitutions fiables.</p>
+<p>Anota qué sustitución probaste, en qué tema y si la melodía la toleró. «Db7 por G7 en el compás 28 de Fly Me to the Moon — OK» es mucho más útil que un recuerdo difuso. Tras diez pruebas registradas conocerás tu propio conjunto seguro de sustituciones.</p>
 
-<p>Relisez ce journal avant chaque concert où vous risquez de jouer un standard travaillé : la cohérence compte plus que l’effet de surprise pour la section rythmique.</p>
+<p>Revisa el registro antes de cada concierto en el que puedas proponer un tema que rearmonizaste practicando: para la sección rítmica importa más la consistencia que la novedad.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="summary">Resumen</h2>
 
 <ul>
-  <li>Apprenez d’abord les accords d’origine avant de substituer.</li>
-  <li>Substitution tritonique : remplacez V7 par la dominante située à un triton.</li>
-  <li>Dominantes secondaires : le V7 de l’accord vers lequel vous allez.</li>
-  <li>Les diminués de passage et le ii-V backdoor enrichissent les turnarounds.</li>
-  <li>Vérifiez la mélodie et la ligne de basse — une seule substitution à la fois.</li>
+  <li>Aprende los cambios originales antes de sustituir.</li>
+  <li>Sustitución de tritono: reemplaza V7 por el dominante situado a un tritono.</li>
+  <li>Dominantes secundarios: el V7 del acorde al que te diriges.</li>
+  <li>El acorde disminuido de paso y el ii-V backdoor añaden color en los turnarounds.</li>
+  <li>Comprueba la melodía y el movimiento del bajo: una sustitución a la vez.</li>
 </ul>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-reharmonization-first-steps_bottom" aria-label="Essayez Jazzify gratuitement — sachez exactement quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-reharmonization-first-steps" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — offre Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-reharmonization-first-steps_bottom" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="bottom" data-article-slug="jazz-piano-reharmonization-first-steps" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Campaña del plan Coaching: prueba gratuita + primeros 2 meses por 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

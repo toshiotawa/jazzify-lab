@@ -1,169 +1,169 @@
 ---
-title: "Une routine d’entraînement au piano jazz en 30 minutes"
+title: "Rutina de práctica de piano jazz de 30 minutos"
 slug: "jazz-piano-30-minute-practice-routine"
 translationKey: "jazz-piano-30-minute-practice-routine"
-description: "Une routine équilibrée de 30 minutes au piano jazz : échauffement, rythme, voicings, répertoire, formation auditive et improvisation à répéter chaque jour."
-primaryKeyword: "routine d’entraînement piano jazz"
-secondaryKeywords: ["entraînement piano 30 minutes","plan quotidien piano jazz","planning piano jazz","travailler le jazz efficacement"]
+description: "Una rutina equilibrada de piano jazz de 30 minutos: calentamiento, ritmo, voicings, repertorio, entrenamiento auditivo e improvisación en bloques diarios repetibles."
+primaryKeyword: "rutina de práctica de piano jazz"
+secondaryKeywords: ["práctica de piano de 30 minutos", "plan diario de práctica de jazz", "horario de práctica de piano jazz", "práctica eficiente de jazz"]
 originalUrl: "https://es.jazzify.jp/blog/jazz-piano-30-minute-practice-routine/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "practice-guides"
-categoryLabel: "Guides de pratique"
-tags: ["routine d’entraînement piano jazz","entraînement piano 30 minutes","plan quotidien piano jazz","planning piano jazz","travailler le jazz efficacement"]
-relatedSlugs: ["jazz-piano-metronome-two-and-four","jazz-piano-ear-training","jazz-piano-rhythm-practice"]
+categoryLabel: "Guías de práctica"
+tags: ["rutina de práctica de piano jazz", "práctica de piano de 30 minutos", "plan diario de práctica de jazz", "horario de práctica de piano jazz", "práctica eficiente de jazz"]
+relatedSlugs: ["jazz-piano-metronome-two-and-four", "jazz-piano-ear-training", "jazz-piano-rhythm-practice"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Une <strong>routine d’entraînement au piano jazz</strong> bien structurée vaut largement un survol aléatoire du répertoire. Trente minutes par jour, découpées en blocs, suffisent à développer vos voicings, votre placement rythmique, votre oreille et un standard à la fois. Ce programme s’adresse aux débutants qui connaissent déjà les accords de septième de base et savent jouer un ii-V-I lent en C et en F.</p>
+<p>Una <strong>rutina de práctica de piano jazz</strong> fiable supera con creces saltar de un tema a otro al azar. Treinta minutos diarios organizados en bloques desarrollan voicings, sensación de tiempo, oído y un standard a la vez. Este plan está pensado para principiantes que ya conocen acordes de séptima básicos y pueden tocar una ii-V-I lenta en C y F.</p>
 
-<p>Utilisez un minuteur. Dès qu’un bloc se termine, passez au suivant, même si vous n’avez pas fini. La régularité compte davantage que la perfection sur chaque exercice.</p>
+<p>Usa un temporizador. Cuando termine un bloque, pasa al siguiente aunque no hayas acabado. La constancia importa más que la perfección.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-30-minute-practice-routine_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-piano-30-minute-practice-routine" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#overview-six-blocks-of-five-minutes">Vue d’ensemble : six blocs de cinq minutes</a></li><li><a href="#block-1-warm-up-and-rhythm-0-00-5-00">Bloc 1 : Échauffement et rythme (0:00–5:00)</a></li><li><a href="#block-2-voicing-harmony-5-00-10-00">Bloc 2 : Voicings et harmonie (5:00–10:00)</a></li><li><a href="#block-3-repertoire-10-00-15-00">Bloc 3 : Répertoire (10:00–15:00)</a></li><li><a href="#block-4-ear-training-15-00-20-00">Bloc 4 : Formation auditive (15:00–20:00)</a></li><li><a href="#block-5-improvisation-20-00-25-00">Bloc 5 : Improvisation (20:00–25:00)</a></li><li><a href="#block-6-review-and-record-25-00-30-00">Bloc 6 : Bilan et enregistrement (25:00–30:00)</a></li><li><a href="#weekly-rotation-for-variety">Rotation hebdomadaire pour varier le travail</a></li><li><a href="#when-you-have-forty-five-minutes">Si vous disposez de quarante-cinq minutes</a></li><li><a href="#tracking-progress">Suivre vos progrès</a></li><li><a href="#sample-tuesday-session-detailed">Exemple détaillé d’une séance du mardi</a></li><li><a href="#what-to-skip-when-time-is-tight">Que raccourcir quand vous manquez de temps</a></li><li><a href="#monthly-review-day">La journée de bilan mensuel</a></li><li><a href="#adapting-the-routine-for-adults-with-irregular-schedules">Adapter la routine à un emploi du temps irrégulier</a></li><li><a href="#pairing-routine-with-jazzify-sessions">Combiner cette routine avec des séances Jazzify</a></li><li><a href="#weekend-extension-session-optional-45-minutes">Séance prolongée du week-end (45 minutes, en option)</a></li><li><a href="#beginner-milestones-by-month">Objectifs mensuels pour débutants</a></li><li><a href="#protecting-the-habit">Préserver l’habitude</a></li><li><a href="#sharing-progress-with-a-teacher">Partager vos progrès avec un professeur</a></li><li><a href="#summary">Résumé</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-30-minute-practice-routine_top" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="top" data-article-slug="jazz-piano-30-minute-practice-routine" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Plan Coaching: prueba gratuita de 7 días, luego 13 $/mes durante 2 meses" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#overview-six-blocks-of-five-minutes">Vista general: seis bloques de cinco minutos</a></li><li><a href="#block-1-warm-up-and-rhythm-0-00-5-00">Bloque 1: calentamiento y ritmo (0:00–5:00)</a></li><li><a href="#block-2-voicing-harmony-5-00-10-00">Bloque 2: voicings y armonía (5:00–10:00)</a></li><li><a href="#block-3-repertoire-10-00-15-00">Bloque 3: repertorio (10:00–15:00)</a></li><li><a href="#block-4-ear-training-15-00-20-00">Bloque 4: entrenamiento auditivo (15:00–20:00)</a></li><li><a href="#block-5-improvisation-20-00-25-00">Bloque 5: improvisación (20:00–25:00)</a></li><li><a href="#block-6-review-and-record-25-00-30-00">Bloque 6: repaso y grabación (25:00–30:00)</a></li><li><a href="#weekly-rotation-for-variety">Rotación semanal para dar variedad</a></li><li><a href="#when-you-have-forty-five-minutes">Cuando tienes cuarenta y cinco minutos</a></li><li><a href="#tracking-progress">Seguimiento del progreso</a></li><li><a href="#sample-tuesday-session-detailed">Ejemplo de sesión de martes (detallado)</a></li><li><a href="#what-to-skip-when-time-is-tight">Qué recortar cuando falta tiempo</a></li><li><a href="#monthly-review-day">Día de repaso mensual</a></li><li><a href="#adapting-the-routine-for-adults-with-irregular-schedules">Cómo adaptar la rutina si tienes horarios irregulares</a></li><li><a href="#pairing-routine-with-jazzify-sessions">Combinar la rutina con sesiones en Jazzify</a></li><li><a href="#weekend-extension-session-optional-45-minutes">Sesión extendida de fin de semana (opcional, 45 minutos)</a></li><li><a href="#beginner-milestones-by-month">Hitos para principiantes por mes</a></li><li><a href="#protecting-the-habit">Cómo proteger el hábito</a></li><li><a href="#sharing-progress-with-a-teacher">Compartir tu progreso con un profesor</a></li><li><a href="#summary">Resumen</a></li></ol></nav>
 
-<h2 id="overview-six-blocks-of-five-minutes">Vue d’ensemble : six blocs de cinq minutes</h2>
+<h2 id="overview-six-blocks-of-five-minutes">Vista general: seis bloques de cinco minutos</h2>
 
 <ol>
-  <li>Échauffement et rythme ;</li>
-  <li>Voicings et harmonie ;</li>
-  <li>Répertoire ;</li>
-  <li>Formation auditive ;</li>
-  <li>Improvisation ;</li>
-  <li>Bilan et enregistrement.</li>
+  <li>Calentamiento y ritmo;</li>
+  <li>Voicings y armonía;</li>
+  <li>Repertorio;</li>
+  <li>Entrenamiento auditivo;</li>
+  <li>Improvisación;</li>
+  <li>Repaso y grabación.</li>
 </ol>
 
-<p>Ajustez l’accent selon les jours — davantage de voicings le lundi, plus de formation auditive le mercredi — tout en conservant cette structure en six blocs.</p>
+<p>Ajusta el énfasis según el día —los lunes más centrado en voicings, los miércoles en oído—, pero mantén la estructura de seis bloques.</p>
 
-<h2 id="block-1-warm-up-and-rhythm-0-00-5-00">Bloc 1 : Échauffement et rythme (0:00–5:00)</h2>
+<h2 id="block-1-warm-up-and-rhythm-0-00-5-00">Bloque 1: calentamiento y ritmo (0:00–5:00)</h2>
 
-<p>Minutes 0 à 2 : métronome sur les temps 2 et 4, noire = 70. Jouez des croches swing sur une seule note, sur le C central puis sur la quinte de la tonalité du jour.</p>
+<p>Minutos 0–2: metrónomo en los tiempos 2 y 4, negra = 70. Corcheas con swing sobre una sola nota en C central y luego en la quinta de la tonalidad actual.</p>
 
-<p>Minutes 2 à 5 : rythme Charleston sur une seule qualité d’accord — aujourd’hui F7, demain Dm7. Fondamentale à la main gauche sur le temps 1, shell voicing à la main droite sur le 1 et le « et » du 2. Consultez notre article sur le <a href="https://es.jazzify.jp/blog/jazz-piano-rhythm-practice/">travail du rythme au piano jazz</a> pour affiner votre placement.</p>
+<p>Minutos 2–5: ritmo Charleston sobre una cualidad de acorde —hoy F7, mañana Dm7—. Mano izquierda en la fundamental en el tiempo 1, mano derecha con shell voicing en el 1 y en la «y» del 2. Consulta la guía de <a href="https://es.jazzify.jp/blog/jazz-piano-rhythm-practice/">práctica rítmica de piano jazz</a> para afinar la colocación.</p>
 
-<h2 id="block-2-voicing-harmony-5-00-10-00">Bloc 2 : Voicings et harmonie (5:00–10:00)</h2>
+<h2 id="block-2-voicing-harmony-5-00-10-00">Bloque 2: voicings y armonía (5:00–10:00)</h2>
 
-<p>Faites tourner les exercices au fil de la semaine :</p>
-
-<ul>
-  <li><strong>Lundi :</strong> shell voicings sur un ii-V-I en C, F et Bb (<a href="https://es.jazzify.jp/blog/jazz-piano-shell-voicings/">guide des shell voicings</a>) ;</li>
-  <li><strong>Mardi :</strong> notes guides (tierce et septième uniquement) dans les mêmes tonalités ;</li>
-  <li><strong>Mercredi :</strong> fondamentales à la basse main gauche + shell voicings (<a href="https://es.jazzify.jp/blog/jazz-piano-left-hand-bass/">basse main gauche</a>) ;</li>
-  <li><strong>Jeudi :</strong> un motif de comping sur un ii-V-I (<a href="https://es.jazzify.jp/blog/jazz-piano-comping-patterns/">motifs de comping</a>) ;</li>
-  <li><strong>Vendredi :</strong> shell voicings sur un blues en F, mesures 1 à 12 une fois.</li>
-</ul>
-
-<p>Cinq minutes passent vite : limitez-vous à une tonalité les jours de fatigue, et passez à deux lorsque vous êtes en forme.</p>
-
-<h2 id="block-3-repertoire-10-00-15-00">Bloc 3 : Répertoire (10:00–15:00)</h2>
-
-<p>Travaillez un seul morceau pendant tout un mois. Voici quelques options issues de notre liste de standards :</p>
+<p>Rota cada día:</p>
 
 <ul>
-  <li>Semaine A : Autumn Leaves — section A aux fondamentales uniquement ;</li>
-  <li>Semaine B : Blue Bossa — rythme bossa sur Cm9 ;</li>
-  <li>Semaine C : Fly Me to the Moon — mesures de turnaround uniquement.</li>
+  <li><strong>Lunes:</strong> shell voicings de ii-V-I en C, F y Bb (<a href="https://es.jazzify.jp/blog/jazz-piano-shell-voicings/">guía de shell voicings</a>);</li>
+  <li><strong>Martes:</strong> solo notas guía (3.ª y 7.ª) en las mismas tonalidades;</li>
+  <li><strong>Miércoles:</strong> fundamentales en el bajo con la mano izquierda + shells (<a href="https://es.jazzify.jp/blog/jazz-piano-left-hand-bass/">bajo en la mano izquierda</a>);</li>
+  <li><strong>Jueves:</strong> un patrón de comping sobre ii-V-I (<a href="https://es.jazzify.jp/blog/jazz-piano-comping-patterns/">patrones de comping</a>);</li>
+  <li><strong>Viernes:</strong> blues en F con shells, compases 1–12 una vez.</li>
 </ul>
 
-<p>Ne changez pas de morceau en milieu de semaine, sauf impératif de concert. La profondeur prime toujours sur la nouveauté.</p>
+<p>Cinco minutos pasan rápido: trabaja una sola tonalidad en días lentos y dos cuando estés fresco.</p>
 
-<h2 id="block-4-ear-training-15-00-20-00">Bloc 4 : Formation auditive (15:00–20:00)</h2>
+<h2 id="block-3-repertoire-10-00-15-00">Bloque 3: repertorio (10:00–15:00)</h2>
 
-<p>Alternez d’un jour à l’autre :</p>
+<p>Trabaja un tema durante un mes. Opciones de nuestra lista de standards:</p>
 
 <ul>
-  <li>Jours impairs : chantez les notes guides d’un ii-V-I sans le piano, puis vérifiez au clavier ;</li>
-  <li>Jours pairs : transcrivez deux mesures de comping piano à partir d’un enregistrement (<a href="https://es.jazzify.jp/blog/how-to-transcribe-jazz-piano/">guide de transcription</a>).</li>
+  <li>Semana A: Autumn Leaves — sección A solo con fundamentales;</li>
+  <li>Semana B: Blue Bossa — ritmo de bossa sobre Cm9;</li>
+  <li>Semana C: Fly Me to the Moon — solo los compases de turnaround.</li>
 </ul>
 
-<p>Ce bloc de formation auditive n’est pas négociable : cinq minutes quotidiennes assurent vos progrès sur le long terme.</p>
+<p>No cambies de tema a mitad de semana salvo que tengas un concierto inminente. La profundidad supera a la novedad.</p>
 
-<h2 id="block-5-improvisation-20-00-25-00">Bloc 5 : Improvisation (20:00–25:00)</h2>
+<h2 id="block-4-ear-training-15-00-20-00">Bloque 4: entrenamiento auditivo (15:00–20:00)</h2>
 
-<p>Pour les débutants, concentrez-vous exclusivement sur les notes de l’accord. Jouez une grille complète (un chorus) sur :</p>
+<p>Alterna:</p>
 
 <ul>
-  <li>Lundi : ii-V-I en C ;</li>
-  <li>Mardi : blues en F ;</li>
-  <li>Mercredi : section A du standard en cours ;</li>
-  <li>Jeudi : ii-V-I en F ;</li>
-  <li>Vendredi : choix libre, mais en plaçant les notes de l’accord sur les temps 1 et 3.</li>
+  <li>Días impares: canta las notas guía de ii-V-I sin el piano y después compruébalas;</li>
+  <li>Días pares: transcribe dos compases de comping de piano desde una grabación (<a href="https://es.jazzify.jp/blog/how-to-transcribe-jazz-piano/">guía de transcripción</a>).</li>
 </ul>
 
-<p>Reportez-vous à notre guide sur l’<a href="https://es.jazzify.jp/blog/jazz-piano-improvisation-chord-tones/">improvisation avec les notes de l’accord</a> dès que vos phrases s’égarent.</p>
+<p>El bloque de oído no se salta: cinco minutos protegen tu progreso a largo plazo.</p>
 
-<h2 id="block-6-review-and-record-25-00-30-00">Bloc 6 : Bilan et enregistrement (25:00–30:00)</h2>
+<h2 id="block-5-improvisation-20-00-25-00">Bloque 5: improvisación (20:00–25:00)</h2>
 
-<p>Enregistrez 30 à 60 secondes du meilleur moment de votre séance : un ii-V-I, quatre mesures de votre standard ou un demi-chorus de blues. Écoutez une fois. Notez un seul point à améliorer pour le lendemain. Arrêtez-vous au bout de trente minutes afin d’éviter que la fatigue ne vienne défaire de bonnes habitudes.</p>
-
-<h2 id="weekly-rotation-for-variety">Rotation hebdomadaire pour varier le travail</h2>
-
-<p>Gardez le cadre en six blocs, mais renouvelez le contenu à l’intérieur :</p>
+<p>Para principiantes, solo improvisación con notas del acorde. Un chorus sobre:</p>
 
 <ul>
-  <li>Semaine 1 : priorité au répertoire et aux shell voicings ;</li>
-  <li>Semaine 2 : priorité à l’oreille et aux solos sur les notes de l’accord ;</li>
-  <li>Semaine 3 : ajoutez les exercices au métronome sur les temps 2 et 4 tirés de notre article sur le <a href="https://es.jazzify.jp/blog/jazz-piano-metronome-two-and-four/">métronome sur les temps 2 et 4</a> ;</li>
-  <li>Semaine 4 : mise en condition de concert — jouez la grille complète du morceau sans vous arrêter.</li>
+  <li>Lunes: ii-V-I en C;</li>
+  <li>Martes: blues en F;</li>
+  <li>Miércoles: la sección A del tema de repertorio actual;</li>
+  <li>Jueves: ii-V-I en F;</li>
+  <li>Viernes: elección libre, pero con notas del acorde en los tiempos 1 y 3.</li>
 </ul>
 
-<h2 id="when-you-have-forty-five-minutes">Si vous disposez de quarante-cinq minutes</h2>
+<p>Consulta la guía de <a href="https://es.jazzify.jp/blog/jazz-piano-improvisation-chord-tones/">improvisación con notas del acorde</a> cuando tus líneas pierdan dirección.</p>
 
-<p>Ajoutez ces quinze minutes uniquement aux blocs répertoire et improvisation — ne vous perdez pas sur les réseaux sociaux ni dans des recueils de gammes pris au hasard. Ce temps bonus sert à enchaîner un deuxième chorus de solo ou une forme entière en comping, pas à pianoter sans objectif.</p>
+<h2 id="block-6-review-and-record-25-00-30-00">Bloque 6: repaso y grabación (25:00–30:00)</h2>
 
-<h2 id="tracking-progress">Suivre vos progrès</h2>
+<p>Graba 30–60 segundos del mejor momento de hoy: una ii-V-I, cuatro compases del tema o medio chorus de blues. Escúchalo una vez y anota una mejora para mañana. Termina a los treinta minutos para evitar que el cansancio deshaga los buenos hábitos.</p>
 
-<p>Tenez un carnet simple : date, morceau, tempo et une phrase courte (« substitution tritonique sur Db7 encore hésitante »). Les adultes qui apprennent le jazz progressent beaucoup grâce à la visibilité de leurs séries quotidiennes : sept séances de trente minutes surpassent largement trois heures concentrées le dimanche.</p>
+<h2 id="weekly-rotation-for-variety">Rotación semanal para dar variedad</h2>
 
-<h2 id="sample-tuesday-session-detailed">Exemple détaillé d’une séance du mardi</h2>
-
-<p>0:00–5:00 — Métronome sur 2 et 4 à 36 (soit 72 effectifs), croches swing sur un fragment de F mixolydien. 5:00–10:00 — Voicings de notes guides sur Gm7-C7-Fmaj7, dans deux tonalités. 10:00–15:00 — Section A de Blue Bossa, basse bossa sur le 1 et le « et » du 2. 15:00–20:00 — Chanter les notes guides de Dm7b5-G7 sans piano, puis vérifier au clavier. 20:00–25:00 — Solo sur les notes de l’accord sur la section A de Blue Bossa, un chorus. 25:00–30:00 — Enregistrer les huit dernières mesures ; noter que le « et » du 2 presse un peu.</p>
-
-<h2 id="what-to-skip-when-time-is-tight">Que raccourcir quand vous manquez de temps</h2>
-
-<p>Ne supprimez jamais complètement l’échauffement rythmique ni le répertoire ; réduisez plutôt l’improvisation à trois minutes. Le bloc voicings peut se limiter à une seule tonalité les jours chargés. La formation auditive doit être le dernier bloc sacrifié : même trois minutes à chanter des notes guides suffisent à maintenir la continuité de la semaine.</p>
-
-<h2 id="monthly-review-day">La journée de bilan mensuel</h2>
-
-<p>Le dernier jour du mois, jouez le morceau en cours de mémoire sans métronome, puis avec le métronome sur 2 et 4. Comparez les tempos. Mettez à jour votre carnet avec l’objectif du mois suivant (+4 BPM si l’exécution est propre, le même tempo sinon).</p>
-
-<h2 id="adapting-the-routine-for-adults-with-irregular-schedules">Adapter la routine à un emploi du temps irrégulier</h2>
-
-<p>Si vous ratez une journée, ne doublez pas le lendemain : reprenez simplement le plan en six blocs. En déplacement : faites uniquement le bloc de formation auditive (chantez les notes guides d’un ii-V-I dans votre chambre d’hôtel). Les jours de décalage horaire : juste le bloc rythmique et le bilan. Cette souplesse résiste bien mieux au quotidien réel qu’un programme rigide d’une heure et demie abandonné au bout de deux semaines.</p>
-
-<h2 id="pairing-routine-with-jazzify-sessions">Combiner cette routine avec des séances Jazzify</h2>
-
-<p>Consacrez les blocs 2 et 5 à des exercices guidés dans l’application qui évaluent vos voicings, vos solos et votre placement rythmique : votre routine personnelle complète l’application avec le travail du répertoire et de l’oreille que les logiciels remplacent rarement. Dix minutes sur Jazzify suivies de vingt minutes sur votre routine surpassent trente minutes enchaînées au hasard sur des niveaux.</p>
-
-<h2 id="weekend-extension-session-optional-45-minutes">Séance prolongée du week-end (45 minutes, en option)</h2>
-
-<p>Ajoutez quinze minutes exclusivement au répertoire : enchaînez trois chorus du morceau en cours — shell voicings, comping, puis solo — sans interruption. Voyez-le comme un test mensuel de concert. Les blocs de trente minutes en semaine ne changent pas : la rallonge du week-end est un bonus, pas un rattrapage des séances manquées.</p>
-
-<h2 id="beginner-milestones-by-month">Objectifs mensuels pour débutants</h2>
-
-<p>Mois 1 : shell voicings sur ii-V-I en C, F et Bb à 72 BPM. Mois 2 : grille complète de blues plus la section A d’un standard. Mois 3 : solo sur les notes de l’accord sur le blues. Mois 4 : standard complet avec intro et fin au tempo de concert moins dix points. Adaptez si une semaine de travail chargée vous ralentit : mieux vaut répéter un mois que sauter une étape.</p>
-
-<h2 id="protecting-the-habit">Préserver l’habitude</h2>
-
-<p>Programmez un rappel dans votre agenda à horaire fixe avec la liste des six blocs en note. Les jours de fatigue, l’habitude l’emporte sur la motivation. Trente minutes réellement effectuées valent mieux que quatre-vingt-dix minutes planifiées et reportées : la routine sert à rendre le démarrage automatique, pas héroïque.</p>
-
-<h2 id="sharing-progress-with-a-teacher">Partager vos progrès avec un professeur</h2>
-
-<p>Envoyez votre carnet hebdomadaire et un enregistrement lors de votre journée de bilan. Un professeur corrige plus efficacement lorsqu’il voit comment vous répartissez vos blocs, plutôt qu’en écoutant un solo hors contexte. Même un suivi mensuel suffit à garder votre routine alignée sur vos objectifs à long terme.</p>
-
-<p>Si vous travaillez en autonomie, partagez ce même extrait de carnet avec un partenaire d’étude ou un groupe communautaire : cet engagement mutuel remplace en partie les cours hebdomadaires lorsque le budget est serré.</p>
-
-<p>Protégez l’heure de début, pas votre humeur : asseyez-vous au piano même sans inspiration ; les six blocs déclenchent généralement la concentration en moins de cinq minutes.</p>
-
-<h2 id="summary">Résumé</h2>
+<p>Conserva la estructura de seis bloques y cambia el contenido interno:</p>
 
 <ul>
-  <li>Six blocs de cinq minutes : rythme, voicings, morceau, oreille, solo et bilan.</li>
-  <li>Un standard par mois et une rotation quotidienne des voicings.</li>
-  <li>La formation auditive et l’enregistrement sont deux blocs obligatoires.</li>
-  <li>Improvisation sur les notes de l’accord tant que les phrases ne sont pas stables.</li>
-  <li>Arrêtez-vous à trente minutes pour préserver votre régularité.</li>
+  <li>Semana 1: énfasis en repertorio + shells;</li>
+  <li>Semana 2: énfasis en oído + solo con notas del acorde;</li>
+  <li>Semana 3: añade ejercicios de <a href="https://es.jazzify.jp/blog/jazz-piano-metronome-two-and-four/">metrónomo en los tiempos 2 y 4</a>;</li>
+  <li>Semana 4: pasada de concierto — toca la forma completa del tema actual sin detenerte.</li>
 </ul>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-30-minute-practice-routine_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-30-minute-practice-routine" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre Formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<h2 id="when-you-have-forty-five-minutes">Cuando tienes cuarenta y cinco minutos</h2>
+
+<p>Añade esos quince minutos únicamente a repertorio e improvisación; no te distraigas con redes sociales ni con libros de escalas aleatorios. Más tiempo significa un segundo chorus de solo o la forma completa con comping, no tocar sin rumbo.</p>
+
+<h2 id="tracking-progress">Seguimiento del progreso</h2>
+
+<p>Lleva un registro sencillo: fecha, tema, tempo y una frase («la sustitución de tritono Db7 sigue insegura»). A los adultos que aprenden jazz les beneficia ver rachas visibles: siete días de treinta minutos superan a tres horas el domingo.</p>
+
+<h2 id="sample-tuesday-session-detailed">Ejemplo de sesión de martes (detallado)</h2>
+
+<p>0:00–5:00 — Metrónomo en 2 y 4 a 36 (equivalente a 72), corcheas con swing sobre un fragmento de F mixolidio. 5:00–10:00 — Voicings de notas guía en Gm7-C7-Fmaj7, dos tonalidades. 10:00–15:00 — Sección A de Blue Bossa, bajo de bossa en el 1 y la «y» del 2. 15:00–20:00 — Cantar notas guía de Dm7b5-G7 sin el piano y comprobar en el teclado. 20:00–25:00 — Solo con notas del acorde en la sección A de Blue Bossa, un chorus. 25:00–30:00 — Grabar los últimos ocho compases y anotar que la «y» del 2 se apresuró.</p>
+
+<h2 id="what-to-skip-when-time-is-tight">Qué recortar cuando falta tiempo</h2>
+
+<p>Nunca elimines por completo el calentamiento rítmico ni el repertorio; en su lugar, reduce la improvisación a tres minutos. El bloque de voicings puede bajar a una sola tonalidad en días ocupados. El entrenamiento auditivo es lo último que debe recortarse: incluso tres minutos cantando notas guía mantienen la continuidad semanal.</p>
+
+<h2 id="monthly-review-day">Día de repaso mensual</h2>
+
+<p>El último día del mes, toca el tema actual de memoria sin metrónomo y luego con el metrónomo en 2 y 4. Compara tempos y anota un nuevo objetivo para el mes siguiente (+4 BPM si salió limpio; el mismo si no).</p>
+
+<h2 id="adapting-the-routine-for-adults-with-irregular-schedules">Cómo adaptar la rutina si tienes horarios irregulares</h2>
+
+<p>Si fallas un día, no dobles el tiempo al día siguiente: simplemente retoma el plan de seis bloques. En días de viaje, haz solo el bloque de oído (canta notas guía de ii-V-I en el hotel). En días de jet lag, haz solo ritmo y repaso. Esta estructura sobrevive mejor a la vida real que un régimen rígido de noventa minutos abandonado a las dos semanas.</p>
+
+<h2 id="pairing-routine-with-jazzify-sessions">Combinar la rutina con sesiones en Jazzify</h2>
+
+<p>Usa los bloques 2 y 5 para ejercicios guiados de voicings y solos en la app que evalúan tu precisión rítmica; la rutina manual aporta el repertorio y el entrenamiento auditivo que las apps rara vez sustituyen. Diez minutos en la app más veinte con esta rutina rinden más que treinta niveles aleatorios.</p>
+
+<h2 id="weekend-extension-session-optional-45-minutes">Sesión extendida de fin de semana (opcional, 45 minutos)</h2>
+
+<p>Añade quince minutos solo al repertorio: toca el tema actual tres veces —shells, comping y solo— sin parar entre choruses. Trátalo como una prueba mensual de escenario. Los bloques de treinta minutos entre semana se mantienen iguales; la extensión de fin de semana es un extra, no una recuperación de días perdidos.</p>
+
+<h2 id="beginner-milestones-by-month">Hitos para principiantes por mes</h2>
+
+<p>Mes 1: shells de ii-V-I en C, F y Bb a 72. Mes 2: forma de blues más la sección A de un standard. Mes 3: solo con notas del acorde sobre el blues. Mes 4: standard completo con intro y final diez BPM por debajo del tempo de concierto. Si una semana de trabajo se complica, repite un mes antes que saltarte etapas.</p>
+
+<h2 id="protecting-the-habit">Cómo proteger el hábito</h2>
+
+<p>Programa un recordatorio en el calendario a tu hora fija de práctica con la lista de los seis bloques en las notas. El hábito vence a la motivación en los días de cansancio. Treinta minutos cumplidos valen más que noventa planeados y aplazados: la rutina existe para que empezar sea automático, no heroico.</p>
+
+<h2 id="sharing-progress-with-a-teacher">Compartir tu progreso con un profesor</h2>
+
+<p>Envía tu registro semanal y una grabación el día de repaso. Un profesor corrige más rápido cuando ve cómo repartes los bloques, y no solo al escuchar un solo fuera de contexto. Incluso las revisiones mensuales mantienen la rutina alineada con tus metas a largo plazo.</p>
+
+<p>Si estudias por tu cuenta, comparte ese mismo resumen con un compañero de práctica o una comunidad: la constancia compartida puede suplir las clases semanales cuando el presupuesto es ajustado.</p>
+
+<p>Protege la hora de inicio, no el estado de ánimo: siéntate incluso sin inspiración; los seis bloques suelen despertar la concentración en menos de cinco minutos.</p>
+
+<h2 id="summary">Resumen</h2>
+
+<ul>
+  <li>Seis bloques de cinco minutos: ritmo, voicings, tema, oído, solo y repaso.</li>
+  <li>Un standard al mes y rotación diaria del enfoque de voicings.</li>
+  <li>El entrenamiento auditivo y la grabación son bloques obligatorios.</li>
+  <li>Improvisa con notas del acorde hasta que tus líneas sean estables.</li>
+  <li>Detente a los treinta minutos para proteger la constancia.</li>
+</ul>
+
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=jazz-piano-30-minute-practice-routine_bottom" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="bottom" data-article-slug="jazz-piano-30-minute-practice-routine" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Campaña del plan Coaching: prueba gratuita + primeros 2 meses por 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

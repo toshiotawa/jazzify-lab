@@ -1,122 +1,122 @@
 ---
-title: "Comment débuter le piano jazz à l’âge adulte"
+title: "성인이 재즈 피아노를 시작하는 법"
 slug: "learn-jazz-piano-as-an-adult"
 translationKey: "learn-jazz-piano-as-an-adult"
-description: "Les adultes peuvent apprendre le piano jazz avec un plan réaliste : fixez vos objectifs, construisez vos accords de septième, travaillez les ii-V-I et progressez en 20 à 30 minutes par jour."
-primaryKeyword: "apprendre le piano jazz adulte"
-secondaryKeywords: ["débutant piano jazz adulte","commencer le piano jazz tard","piano jazz adultes actifs","piano jazz autodidacte"]
+description: "성인도 현실적인 계획만 있으면 재즈 피아노를 충분히 배울 수 있습니다. 목표 설정, 세븐스 코드, ii-V-I, 하루 20~30분 루틴으로 꾸준히 성장하는 법을 정리합니다."
+primaryKeyword: "성인 재즈 피아노 독학"
+secondaryKeywords: ["성인 재즈 피아노 입문","늦게 시작하는 재즈 피아노","직장인 재즈 피아노","재즈 피아노 혼자 배우기"]
 originalUrl: "https://ko.jazzify.jp/blog/learn-jazz-piano-as-an-adult/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "practice-guides"
-categoryLabel: "Guides de pratique"
-tags: ["apprendre le piano jazz adulte","débutant piano jazz adulte","commencer le piano jazz tard","piano jazz adultes actifs","piano jazz autodidacte"]
+categoryLabel: "연습 가이드"
+tags: ["성인 재즈 피아노 독학","성인 재즈 피아노 입문","늦게 시작하는 재즈 피아노","직장인 재즈 피아노","재즈 피아노 혼자 배우기"]
 relatedSlugs: ["jazz-piano-standards-for-beginners","jazz-piano-autumn-leaves-practice","jazz-piano-blue-bossa-practice"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Beaucoup d’adultes pensent qu’il est trop tard pour <strong>apprendre le piano jazz à l’âge adulte</strong>. C’est faux. Ce qui change, ce n’est pas votre potentiel, mais votre emploi du temps, vos attentes et votre manière de travailler. Les adultes progressent même souvent plus vite en théorie et en formation auditive que les enfants, car ils relient les nouvelles notions à une musique qu’ils connaissent déjà.</p>
+<p>많은 성인이 <strong>성인이 되어 재즈 피아노를 배우기에는 너무 늦었다</strong>고 생각합니다. 하지만 이는 사실이 아닙니다. 달라지는 것은 잠재력이 아니라 일정, 기대치, 그리고 연습 방식입니다. 오히려 성인은 새 개념을 이미 알고 있는 음악과 연결할 수 있어서 이론과 청음 훈련에서는 아이들보다 더 빠르게 이해하는 경우가 많습니다.</p>
 
-<p>Ce guide propose un point de départ réaliste : un objectif clair, un petit vocabulaire harmonique, une routine quotidienne tenable et une façon de mesurer vos progrès sans vous comparer aux étudiants du conservatoire.</p>
+<p>이 가이드에서는 음대생과 비교하며 지치지 않고도 꾸준히 실력을 쌓을 수 있는 현실적인 출발점—분명한 목표, 작은 화성 어휘, 지속 가능한 매일 루틴, 성장 점검법—을 제안합니다.</p>
 
 <p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=learn-jazz-piano-as-an-adult_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="learn-jazz-piano-as-an-adult" data-article-category="practice-guides" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#why-adults-have-real-advantages">Pourquoi les adultes ont de vrais atouts</a></li><li><a href="#define-a-first-goal-that-fits-your-life">Définir un premier objectif adapté à votre quotidien</a></li><li><a href="#what-to-learn-first-chords-before-flash">Par quoi commencer : les accords avant la virtuosité</a></li><li><a href="#ear-training-is-not-optional-for-adults">La formation auditive n’est pas optionnelle pour les adultes</a></li><li><a href="#build-a-sustainable-daily-routine">Construire une routine quotidienne durable</a></li><li><a href="#choose-tools-that-match-how-you-learn">Choisir des outils adaptés à votre façon d’apprendre</a></li><li><a href="#manage-expectations-and-avoid-common-traps">Gérer ses attentes et éviter les pièges courants</a></li><li><a href="#accountability-and-community">Suivi et communauté</a></li><li><a href="#when-to-add-improvisation-and-repertoire">Quand ajouter l’improvisation et le répertoire</a></li><li><a href="#physical-setup-and-injury-prevention">Installation physique et prévention des blessures</a></li><li><a href="#how-long-until-it-sounds-like-jazz">Combien de temps avant que ça « sonne jazz » ?</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<nav class="article-toc" aria-label="목차"><strong>목차</strong><ol><li><a href="#why-adults-have-real-advantages">성인 학습자만의 진짜 강점</a></li><li><a href="#define-a-first-goal-that-fits-your-life">일상에 맞는 첫 목표 정하기</a></li><li><a href="#what-to-learn-first-chords-before-flash">무엇부터 배울까: 화려함보다 코드가 먼저</a></li><li><a href="#ear-training-is-not-optional-for-adults">성인에게 청음 훈련은 선택이 아니다</a></li><li><a href="#build-a-sustainable-daily-routine">지속 가능한 매일 루틴 만들기</a></li><li><a href="#choose-tools-that-match-how-you-learn">내 학습 스타일에 맞는 도구 고르기</a></li><li><a href="#manage-expectations-and-avoid-common-traps">기대치 관리와 흔한 함정 피하기</a></li><li><a href="#accountability-and-community">꾸준함을 지켜 주는 점검과 커뮤니티</a></li><li><a href="#when-to-add-improvisation-and-repertoire">즉흥 연주와 레퍼토리는 언제 더할까</a></li><li><a href="#physical-setup-and-injury-prevention">자세 세팅과 부상 예방</a></li><li><a href="#how-long-until-it-sounds-like-jazz">‘재즈답게’ 들리기까지 얼마나 걸릴까?</a></li><li><a href="#summary">요약</a></li></ol></nav>
 
-<h2 id="why-adults-have-real-advantages">Pourquoi les adultes ont de vrais atouts</h2>
+<h2 id="why-adults-have-real-advantages">성인 학습자만의 진짜 강점</h2>
 
-<p>Les apprenants adultes arrivent avec un bagage d’écoute. Vous reconnaissez peut-être déjà une cadence ii-V-I dans un disque de Bill Evans même sans savoir encore la jouer. Cette culture raccourcit la distance entre la théorie et le son. Les adultes travaillent aussi avec plus d’intention : vingt minutes concentrées valent mieux que deux heures de répétition distraite.</p>
+<p>성인 학습자는 이미 풍부한 음악 감상 경험을 갖고 출발합니다. 아직 직접 치지는 못해도 Bill Evans 음반에서 ii-V-I 종지의 느낌을 귀로 알아채는 경우가 많습니다. 이런 음악적 배경은 이론과 실제 소리 사이의 거리를 크게 좁혀 줍니다. 또한 성인은 목적의식을 갖고 연습하기 때문에 집중한 20분이 산만한 2시간보다 훨씬 큰 효과를 냅니다.</p>
 
-<p>Les principaux obstacles sont le manque de temps et l’autocritique. Le jazz récompense la régularité plutôt que les marathons. Sanctuarisez un court créneau quotidien — avant le travail, après le dîner ou sur la pause déjeuner — et considérez-le comme aussi non négociable que de vous brosser les dents.</p>
+<p>가장 큰 걸림돌은 시간 부족과 지나친 자기 비판입니다. 재즈는 주말 몰아치기보다 매일의 꾸준함에 보답합니다. 출근 전, 저녁 식사 후, 점심시간 등 짧은 고정 시간을 확보해 양치질처럼 당연한 일상으로 만들어 두세요.</p>
 
-<h2 id="define-a-first-goal-that-fits-your-life">Définir un premier objectif adapté à votre quotidien</h2>
+<h2 id="define-a-first-goal-that-fits-your-life">일상에 맞는 첫 목표 정하기</h2>
 
-<p>« Devenir pianiste de jazz » est trop vague. Choisissez un résultat concret pour les huit prochaines semaines :</p>
+<p>“재즈 피아니스트 되기”는 너무 막연합니다. 앞으로 8주 동안 달성할 구체적인 결과 하나를 고르세요.</p>
 
 <ul>
-  <li>Accompagner un standard entier avec fondamentales main gauche et shell voicings main droite ;</li>
-  <li>Jouer un solo simple à partir des notes d’accord sur un blues en F ;</li>
-  <li>Relever quatre mesures du voicing main gauche d’un pianiste ;</li>
-  <li>Enchaîner Dm7-G7-Cmaj7 avec fluidité dans cinq tonalités.</li>
+  <li>왼손 근음과 오른손 셸 보이싱으로 스탠다드 한 곡 끝까지 반주하기</li>
+  <li>F 블루스 위에서 코드 톤만으로 간단한 솔로 연주하기</li>
+  <li>좋아하는 피아니스트의 왼손 보이싱 4마디 카피하기</li>
+  <li>5개 키에서 Dm7-G7-Cmaj7을 막힘없이 연결하기</li>
 </ul>
 
-<p>Un seul objectif évite de vous disperser. Une fois atteint, passez au suivant. Les adultes qui réussissent traitent le jazz comme un projet au long cours jalonné d’étapes visibles, pas comme une course.</p>
+<p>목표를 하나로 좁히면 산만해지지 않습니다. 하나를 이루고 나면 다음 목표로 넘어가세요. 성공하는 성인 학습자들은 재즈를 단거리 경주가 아니라 눈에 보이는 이정표가 있는 장기 프로젝트로 다룹니다.</p>
 
-<h2 id="what-to-learn-first-chords-before-flash">Par quoi commencer : les accords avant la virtuosité</h2>
+<h2 id="what-to-learn-first-chords-before-flash">무엇부터 배울까: 화려함보다 코드가 먼저</h2>
 
-<p>Commencez par les quatre qualités d’accords de septième présentes sur toutes les grilles : maj7, 7, m7 et m7b5. En C, il s’agit de Cmaj7 (C-E-G-B), C7 (C-E-G-Bb), Cm7 (C-Eb-G-Bb) et Cm7b5 (C-Eb-Gb-Bb). Construisez chacun à partir de sa formule d’intervalles plutôt que d’apprendre des positions isolées par cœur.</p>
+<p>모든 재즈 악보에 등장하는 네 가지 세븐스 코드 성격—maj7, 7, m7, m7b5—부터 시작하세요. C를 기준으로 하면 Cmaj7(C-E-G-B), C7(C-E-G-Bb), Cm7(C-Eb-G-Bb), Cm7b5(C-Eb-Gb-Bb)입니다. 모양을 통째로 외우기보다 음정 공식으로 직접 쌓아 올리는 습관을 들이세요.</p>
 
-<p>Notre guide des <a href="https://ko.jazzify.jp/blog/jazz-piano-chords-for-beginners/">accords de piano jazz pour débutants</a> détaille cet ordre étape par étape. Une fois ces accords maîtrisés depuis n’importe quelle fondamentale, ajoutez la <a href="https://ko.jazzify.jp/blog/jazz-ii-v-i-progression/">progression d’accords ii-V-I</a> en C (Dm7-G7-Cmaj7), puis transposez-la en F (Gm7-C7-Fmaj7) et en Bb (Cm7-F7-Bbmaj7).</p>
+<p><a href="https://ko.jazzify.jp/blog/jazz-piano-chords-for-beginners/">초보자를 위한 재즈 피아노 코드</a> 가이드에 단계별 순서가 정리되어 있습니다. 어떤 근음에서든 네 코드를 바로 만들 수 있게 되면 C 키 <a href="https://ko.jazzify.jp/blog/jazz-ii-v-i-progression/">ii-V-I 코드 진행</a>(Dm7-G7-Cmaj7)을 익히고, 이어서 F(Gm7-C7-Fmaj7)와 Bb(Cm7-F7-Bbmaj7)로 옮겨 보세요.</p>
 
-<h2 id="ear-training-is-not-optional-for-adults">La formation auditive n’est pas optionnelle pour les adultes</h2>
+<h2 id="ear-training-is-not-optional-for-adults">성인에게 청음 훈련은 선택이 아니다</h2>
 
-<p>Le jazz est une tradition orale. Dix minutes à chanter les notes guides — en jouant la tierce et la septième de chaque accord d’un ii-V-I — affûtent votre oreille bien plus vite que la lecture seule. Chantez D et C sur Dm7, puis B et F sur G7, puis E et B sur Cmaj7. Quand ces résolutions par demi-ton deviennent évidentes, les chiffrages d’accords se mettent à sonner comme des directions plutôt que des énigmes.</p>
+<p>재즈는 귀로 전해지는 음악입니다. ii-V-I에서 각 코드의 3도와 7도를 치며 가이드 톤을 10분간 소리 내어 따라 부르는 연습은 악보만 읽는 것보다 귀를 훨씬 빠르게 열어 줍니다. Dm7에서 F와 C, G7에서 B와 F, Cmaj7에서 E와 B를 불러 보세요. 반음 해결의 흐름이 귀에 박히면 코드 기호가 암호가 아니라 길잡이로 들리기 시작합니다.</p>
 
-<p>Les adultes sautent parfois le travail de l’oreille parce qu’il semble lent. Faites l’inverse. Une formation auditive patiente évite des années à plaquer des formes sans les entendre.</p>
+<p>성인 학습자들은 청음 훈련이 느려 보인다는 이유로 건너뛰기 쉽습니다. 반대로 하세요. 초반에 차분히 귀를 열어 두면 소리도 듣지 못한 채 손 모양만 누르는 몇 년의 시행착오를 줄일 수 있습니다.</p>
 
-<h2 id="build-a-sustainable-daily-routine">Construire une routine quotidienne durable</h2>
+<h2 id="build-a-sustainable-daily-routine">지속 가능한 매일 루틴 만들기</h2>
 
-<p>Voici une semaine réaliste pour un adulte actif :</p>
+<p>바쁜 직장인·성인을 위한 현실적인 주간 루틴 예시입니다.</p>
 
 <ul>
-  <li><strong>Lundi :</strong> formules d’accords dans deux tonalités, cinq minutes chacune ;</li>
-  <li><strong>Mardi :</strong> ii-V-I au métronome sur les temps 2 et 4 ;</li>
-  <li><strong>Mercredi :</strong> découvrir la grille d’un nouveau standard — sans mélodie dans un premier temps ;</li>
-  <li><strong>Jeudi :</strong> shell voicings main gauche, mélodie ou gamme main droite ;</li>
-  <li><strong>Vendredi :</strong> relever deux mesures sur un enregistrement ;</li>
-  <li><strong>Week-end :</strong> rejouer l’ensemble à un tempo confortable.</li>
+  <li><strong>월요일:</strong> 두 키에서 코드 공식 연습 (각 5분)</li>
+  <li><strong>화요일:</strong> 메트로놈 2·4박에 맞춰 ii-V-I 연습</li>
+  <li><strong>수요일:</strong> 새 스탠다드 코드 진행 파악 (처음엔 멜로디 제외)</li>
+  <li><strong>목요일:</strong> 왼손 셸 보이싱 + 오른손 멜로디 또는 스케일</li>
+  <li><strong>금요일:</strong> 음반 녹음에서 2마디 카피</li>
+  <li><strong>주말:</strong> 편한 템포에서 한 주 분량 통주</li>
 </ul>
 
-<p>Ajustez la répartition, mais restez autour de vingt à trente minutes en semaine. La constance finit toujours par payer.</p>
+<p>세부 구성은 조정하되 평일 20~30분 선을 지키세요. 꾸준함은 결국 배신하지 않습니다.</p>
 
-<h2 id="choose-tools-that-match-how-you-learn">Choisir des outils adaptés à votre façon d’apprendre</h2>
+<h2 id="choose-tools-that-match-how-you-learn">내 학습 스타일에 맞는 도구 고르기</h2>
 
-<p>Certains adultes s’épanouissent grâce au cadre d’un professeur. D’autres ont besoin d’une appli interactive qui évalue le rythme et la justesse des voicings. Un recueil de lead sheets avec une piste d’accompagnement peut suffire si vous savez déjà structurer vos séances. Le seul mauvais outil est celui que vous n’ouvrez jamais.</p>
+<p>어떤 성인은 선생님이 잡아 주는 구조에서 힘을 얻고, 어떤 성인은 리듬과 보이싱 정확도를 즉시 알려 주는 인터랙티브 앱이 잘 맞습니다. 스스로 세션을 짤 수 있다면 리드 시트 책과 백킹 트랙만으로도 충분할 수 있습니다. 유일하게 나쁜 도구는 결국 열어 보지 않는 도구입니다.</p>
 
-<p>Si vous optez pour une appli, choisissez-en une qui relie la théorie au jeu — entendre un V7 se résoudre, pas seulement savoir le nommer. Jazzify est pensé pour cette boucle : exercices courts, retour immédiat et passerelles vers le répertoire pour que la théorie devienne un réflexe.</p>
+<p>앱을 고른다면 이론을 실제 연주와 연결해 주는 도구—V7의 이름만 외우는 게 아니라 해결되는 소리를 직접 듣고 치게 해 주는 도구—를 선택하세요. Jazzify는 짧은 드릴, 즉각 피드백, 레퍼토리 연결을 통해 이론을 손의 반사 신경으로 바꾸도록 설계되어 있습니다.</p>
 
-<h2 id="manage-expectations-and-avoid-common-traps">Gérer ses attentes et éviter les pièges courants</h2>
+<h2 id="manage-expectations-and-avoid-common-traps">기대치 관리와 흔한 함정 피하기</h2>
 
-<p>Trois pièges ralentissent les débutants adultes :</p>
+<p>성인 입문자의 발목을 잡는 대표적인 세 가지 함정입니다.</p>
 
 <ul>
-  <li><strong>Collectionner les ressources au lieu de travailler un morceau.</strong> Un standard creusé en profondeur enseigne plus que dix survolés.</li>
-  <li><strong>Viser des voicings avancés trop tôt.</strong> Les voicings rootless A/B viendront plus tard. Les shell voicings et les notes guides passent d’abord.</li>
-  <li><strong>Négliger le sens du temps.</strong> Le jazz est d’abord rythmique. Un voicing simple qui swingue vaut mieux qu’une position complexe jouée de façon rigide.</li>
+  <li><strong>한 곡을 파지 않고 자료만 모으는 것.</strong> 깊이 판 스탠다드 한 곡이 겉핥기 열 곡보다 훨씬 많은 것을 가르쳐 줍니다.</li>
+  <li><strong>너무 일찍 고급 보이싱에 욕심내는 것.</strong> Type A/B 루트리스는 나중입니다. 셸 보이싱과 가이드 톤이 먼저입니다.</li>
+  <li><strong>타임 감각을 소홀히 하는 것.</strong> 재즈는 무엇보다 리듬 음악입니다. 딱딱하게 친 복잡한 코드보다 스윙이 살아 있는 단순한 보이싱이 훨씬 좋습니다.</li>
 </ul>
 
-<p>Comparez-vous à votre jeu d’hier, pas à un professionnel en concert en direct.</p>
+<p>무대 위의 프로가 아니라 어제의 나와 비교하세요.</p>
 
-<h2 id="accountability-and-community">Suivi et communauté</h2>
+<h2 id="accountability-and-community">꾸준함을 지켜 주는 점검과 커뮤니티</h2>
 
-<p>Les adultes persévèrent plus longtemps lorsque leur pratique est visible par quelqu’un — un professeur toutes les deux semaines, une jam hebdomadaire ou un partenaire de travail qui attend votre Dm7-G7-Cmaj7 à 80 BPM. Partagez un enregistrement de trente secondes chaque mois : une oreille extérieure repère les soucis de temps que vous n’entendez plus.</p>
+<p>격주 레슨 선생님, 주간 잼 모임, 혹은 80 BPM Dm7-G7-Cmaj7 녹음을 기다려 주는 연습 파트너처럼 누군가와 연결되어 있을 때 성인은 훨씬 오래 지속합니다. 한 달에 한 번 30초 녹음을 공유해 보세요. 내 귀에는 익숙해져 놓치던 타임 문제를 바깥의 귀가 바로 잡아 줍니다.</p>
 
-<h2 id="when-to-add-improvisation-and-repertoire">Quand ajouter l’improvisation et le répertoire</h2>
+<h2 id="when-to-add-improvisation-and-repertoire">즉흥 연주와 레퍼토리는 언제 더할까</h2>
 
-<p>Dès que vous savez faire du comping sur un ii-V-I basique dans trois tonalités, commencez à improviser uniquement sur les notes d’accord : sur Cmaj7 utilisez C, E, G et B ; sur G7 utilisez G, B, D et F. Pas besoin de gammes encore — juste les notes d’accord sur les temps forts.</p>
+<p>세 키에서 기본 ii-V-I 컴핑이 안정되면 곧바로 코드 톤 즉흥 연주를 시작하세요. Cmaj7에서는 C, E, G, B, G7에서는 G, B, D, F만 씁니다. 아직 스케일은 필요 없으며 강박에 코드 톤을 얹는 것만으로 충분합니다.</p>
 
-<p>Ajoutez un standard par mois. Apprenez sa forme (AABA ou ABAC), ses centres tonaux et son turnaround. Pour approfondir les voicings, consultez <a href="https://ko.jazzify.jp/blog/how-to-build-jazz-piano-voicings/">comment construire des voicings de piano jazz</a>. La mélodie s’apprend sur l’enregistrement ; l’harmonie sur la grille.</p>
+<p>한 달에 스탠다드 한 곡씩 늘려 보세요. 곡의 폼(AABA 또는 ABAC), 조성 중심, 턴어라운드를 먼저 파악합니다. 보이싱을 확장할 때는 <a href="https://ko.jazzify.jp/blog/how-to-build-jazz-piano-voicings/">재즈 피아노 보이싱 만드는 법</a>을 참고하세요. 멜로디는 녹음에서, 화성은 코드표에서 익히는 것이 정석입니다.</p>
 
-<h2 id="physical-setup-and-injury-prevention">Installation physique et prévention des blessures</h2>
+<h2 id="physical-setup-and-injury-prevention">자세 세팅과 부상 예방</h2>
 
-<p>Beaucoup d’adultes reviennent au piano après des années d’arrêt. Avant la vitesse ou la richesse des voicings, vérifiez votre posture : hauteur du siège pour des avant-bras à l’horizontale, poignets détendus, pieds à plat pour contrôler la pédale. Échauffez-vous avec des exercices à cinq doigts en C et en G à volume mezzo avant d’attaquer les voicings jazz. La tension dans les épaules se traduit directement par un swing rigide.</p>
+<p>오랜 공백 끝에 피아노로 돌아오는 성인이 많습니다. 속도나 화려한 보이싱보다 자세를 먼저 점검하세요. 팔뚝이 지면과 수평이 되는 의자 높이, 힘 빠진 손목, 페달을 안정적으로 밟을 수 있는 발 위치가 기본입니다. 재즈 보이싱에 들어가기 전에 C와 G 키에서 메조 볼륨으로 가벼운 다섯 손가락 워밍업을 해 주세요. 어깨에 힘이 들어가면 스윙도 그대로 굳어 버립니다.</p>
 
-<p>Si vous jouez sur un clavier numérique, privilégiez si possible un toucher lesté et connectez-le en MIDI pour les applis qui évaluent le timing. Les claviers semi-lestés conviennent pour les exercices de théorie, mais masquent le contrôle dynamique que révèlent les pianos acoustiques ou numériques haut de gamme dans les ballades.</p>
+<p>디지털 키보드를 쓴다면 가능하면 웨이티드 건반을 고려하고, 타이밍을 판정하는 앱과 함께 쓸 수 있도록 MIDI로 연결해 두세요. 세미 웨이티드 건반도 이론 연습에는 충분하지만, 발라드에서 요구하는 섬세한 다이내믹 제어는 어쿠스틱 피아노나 상급 디지털 피아노에서 훨씬 선명하게 드러납니다.</p>
 
-<h2 id="how-long-until-it-sounds-like-jazz">Combien de temps avant que ça « sonne jazz » ?</h2>
+<h2 id="how-long-until-it-sounds-like-jazz">‘재즈답게’ 들리기까지 얼마나 걸릴까?</h2>
 
-<p>La majorité des adultes qui travaillent vingt-cinq minutes par jour pendant six mois arrivent à accompagner un blues en F et à improviser avec les notes d’accord sur un ii-V-I médium sans perdre la forme. C’est un cap réaliste — pas encore Bill Evans, mais déjà cohérent lors d’une jam session avec des musiciens patients.</p>
+<p>하루 25분씩 6개월 꾸준히 연습한 성인 대부분은 F 블루스를 반주하고 미디엄 ii-V-I 위에서 폼을 놓치지 않으며 코드 톤 솔로를 연주할 수 있습니다. 물론 아직 Bill Evans 수준은 아니지만, 배려 있는 연주자들과 함께하는 잼 세션에서 충분히 어우러질 수 있는 현실적인 첫 관문입니다.</p>
 
-<p>La première année sert au vocabulaire et au temps. La deuxième enrichit le répertoire et le relevé. Ajustez vos attentes si vous sautez la formation auditive ou le métronome : ces lacunes ressortent en premier en jam.</p>
+<p>첫해는 어휘와 타임 감각을 세우는 해이고, 둘째 해는 레퍼토리와 카피로 깊이를 더하는 해입니다. 청음 훈련과 메트로놈을 건너뛰면 잼 세션에서 그 빈틈이 가장 먼저 드러나므로 처음부터 함께 챙기세요.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="summary">요약</h2>
 
 <ul>
-  <li>Les adultes peuvent apprendre le piano jazz grâce à des séances courtes, régulières et des objectifs clairs.</li>
-  <li>Maîtrisez maj7, 7, m7 et m7b5 avant les enrichissements complexes.</li>
-  <li>Travaillez les ii-V-I dans plusieurs tonalités et chantez le mouvement des notes guides.</li>
-  <li>Évitez d’accumuler les méthodes : approfondir un morceau vaut mieux qu’en survoler dix.</li>
-  <li>Ajoutez l’improvisation sur les notes d’accord dès que votre comping de base est stable.</li>
+  <li>성인도 짧고 꾸준한 루틴과 명확한 목표만 있으면 재즈 피아노를 충분히 배울 수 있습니다.</li>
+  <li>복잡한 텐션보다 maj7, 7, m7, m7b5 네 가지 기본 세븐스 코드를 먼저 마스터하세요.</li>
+  <li>여러 키로 ii-V-I을 연습하고 가이드 톤의 움직임을 소리 내어 불러 보세요.</li>
+  <li>교재만 모으지 말고 한 곡을 깊이 파고드세요.</li>
+  <li>기본 컴핑이 안정되자마자 코드 톤 즉흥 연주를 함께 시작하세요.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&amp;utm_medium=organic&amp;utm_campaign=practice_guides&amp;utm_content=learn-jazz-piano-as-an-adult_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="learn-jazz-piano-as-an-adult" data-article-category="practice-guides" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

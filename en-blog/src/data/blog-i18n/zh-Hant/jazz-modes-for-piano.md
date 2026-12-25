@@ -1,160 +1,160 @@
 ---
-title: "The Seven Jazz Modes on Piano: A Practical Guide"
+title: "鋼琴七大爵士調式：實用入門指南"
 slug: "jazz-modes-for-piano"
 translationKey: "jazz-modes-for-piano"
-description: "Learn the seven jazz modes for piano with interval formulas, parent major scales, keyboard examples, chord connections, and a practical modal routine."
-primaryKeyword: "jazz modes for piano"
-secondaryKeywords: ["church modes piano","modes in jazz","Ionian Dorian Phrygian","major scale modes"]
+description: "掌握鋼琴七大爵士調式：音程公式、母大調音階、鍵盤範例、對應和弦與實用的調式練習菜單。"
+primaryKeyword: "爵士調式 鋼琴"
+secondaryKeywords: ["教會調式 鋼琴","爵士樂中的調式","伊奧尼亞 多利安 弗里吉亞","大調音階調式"]
 originalUrl: "https://zh-hant.jazzify.jp/blog/jazz-modes-for-piano/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "theory-voicings"
 categoryLabel: "樂理與 Voicing"
-tags: ["jazz modes for piano","church modes piano","modes in jazz","Ionian Dorian Phrygian","major scale modes"]
+tags: ["爵士調式 鋼琴","教會調式 鋼琴","爵士樂中的調式","伊奧尼亞 多利安 弗里吉亞","大調音階調式"]
 relatedSlugs: ["jazz-piano-chords-for-beginners","jazz-piano-left-hand-voicings","jazzpiano-block-chords"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>The seven <strong>jazz modes for piano</strong> come from treating each note of a major scale as a new tonal center. The notes may stay the same, but the interval pattern, home note, chord connection, and overall sound change.</p>
+<p>鋼琴上常見的七個<strong>爵士調式</strong>，源自於將大調音階的每一個音都當成新的調性中心。組成音雖然相同，但音程結構、中心音、對應和弦以及整體的聽感都會隨之改變。</p>
 
-<p>This practical guide covers Ionian, Dorian, Phrygian, Lydian, Mixolydian, Aeolian, and Locrian. You will learn each interval formula, find its parent major scale, connect it to a seventh chord, and practice hearing it as a distinct sound.</p>
+<p>這份實用指南涵蓋伊奧尼亞（Ionian）、多利安（Dorian）、弗里吉亞（Phrygian）、利底亞（Lydian）、混合利底亞（Mixolydian）、愛奧利亞（Aeolian）與洛克里安（Locrian）。你將會學到每個調式的音程公式、如何找出它的母大調音階、對應的七和弦，並練習分辨它們各自獨特的色彩。</p>
 
-<p><a class="blog-cta" href="https://zh-hant.jazzify.jp/?utm_source=zh_hant_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-modes-for-piano_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="jazz-modes-for-piano" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#what-are-the-seven-modes-of-the-major-scale">What Are the Seven Modes of the Major Scale?</a></li><li><a href="#interval-formulas-and-chord-connections">Interval Formulas and Chord Connections</a></li><li><a href="#ionian-the-major-scale-sound">Ionian: The Major-Scale Sound</a></li><li><a href="#dorian-minor-with-a-natural-6">Dorian: Minor with a Natural 6</a></li><li><a href="#phrygian-minor-with-a-flat-2">Phrygian: Minor with a Flat 2</a></li><li><a href="#lydian-major-with-a-sharp-4">Lydian: Major with a Sharp 4</a></li><li><a href="#mixolydian-major-with-a-flat-7">Mixolydian: Major with a Flat 7</a></li><li><a href="#aeolian-the-natural-minor-scale">Aeolian: The Natural Minor Scale</a></li><li><a href="#locrian-minor-with-a-flat-5">Locrian: Minor with a Flat 5</a></li><li><a href="#how-to-find-the-parent-major-scale">How to Find the Parent Major Scale</a></li><li><a href="#a-practical-modal-piano-routine">A Practical Modal Piano Routine</a></li><li><a href="#summary">Summary</a></li></ol></nav>
+<p><a class="blog-cta" href="https://zh-hant.jazzify.jp/?utm_source=zh_hant_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-modes-for-piano_top" aria-label="免費試用 Jazzify — 明確知道該在樂器上練習什麼" data-blog-cta="top" data-article-slug="jazz-modes-for-piano" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="使用 Jazzify 明確知道該在樂器上練習什麼 — 教練方案：7 天免費試用，之後前 2 個月每月 13 美元" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="目錄"><strong>目錄</strong><ol><li><a href="#what-are-the-seven-modes-of-the-major-scale">大調音階的七個調式是什麼？</a></li><li><a href="#interval-formulas-and-chord-connections">音程公式與對應和弦</a></li><li><a href="#ionian-the-major-scale-sound">伊奧尼亞（Ionian）：大調音階的聲響</a></li><li><a href="#dorian-minor-with-a-natural-6">多利安（Dorian）：帶有自然六度的小調</a></li><li><a href="#phrygian-minor-with-a-flat-2">弗里吉亞（Phrygian）：帶有降二度的小調</a></li><li><a href="#lydian-major-with-a-sharp-4">利底亞（Lydian）：帶有升四度的大調</a></li><li><a href="#mixolydian-major-with-a-flat-7">混合利底亞（Mixolydian）：帶有降七度的大調</a></li><li><a href="#aeolian-the-natural-minor-scale">愛奧利亞（Aeolian）：自然小調音階</a></li><li><a href="#locrian-minor-with-a-flat-5">洛克里安（Locrian）：帶有降五度的小調</a></li><li><a href="#how-to-find-the-parent-major-scale">如何找出母大調音階</a></li><li><a href="#a-practical-modal-piano-routine">實用的調式鋼琴練習菜單</a></li><li><a href="#summary">總結</a></li></ol></nav>
 
-<h2 id="what-are-the-seven-modes-of-the-major-scale">What Are the Seven Modes of the Major Scale?</h2>
+<h2 id="what-are-the-seven-modes-of-the-major-scale">大調音階的七個調式是什麼？</h2>
 
-<p>Play the notes of C major from each successive scale degree and you get seven modes:</p>
+<p>依序從 C 大調的每個音階級數開始彈奏同一組音，就會得到七個調式：</p>
 
 <ul>
-  <li>C to C: C Ionian</li>
-  <li>D to D: D Dorian</li>
-  <li>E to E: E Phrygian</li>
-  <li>F to F: F Lydian</li>
-  <li>G to G: G Mixolydian</li>
-  <li>A to A: A Aeolian</li>
-  <li>B to B: B Locrian</li>
+  <li>C 到 C：C 伊奧尼亞（C Ionian）</li>
+  <li>D 到 D：D 多利安（D Dorian）</li>
+  <li>E 到 E：E 弗里吉亞（E Phrygian）</li>
+  <li>F 到 F：F 利底亞（F Lydian）</li>
+  <li>G 到 G：G 混合利底亞（G Mixolydian）</li>
+  <li>A 到 A：A 愛奧利亞（A Aeolian）</li>
+  <li>B 到 B：B 洛克里安（B Locrian）</li>
 </ul>
 
 <figure>
-  <img src="https://jazzify-cdn.com/blog/jazz-modes-for-piano/images/9329ec16e69646a0bdd7a73f5160e048.png" alt="Staff notation showing C Ionian, D Dorian, E Phrygian, F Lydian, G Mixolydian, A Aeolian, and B Locrian using the notes of C major" width="866" height="263" loading="lazy" decoding="async">
-  <figcaption>The seven white-note modes run from C Ionian through B Locrian, each beginning on its own modal root.</figcaption>
+  <img src="https://jazzify-cdn.com/blog/jazz-modes-for-piano/images/9329ec16e69646a0bdd7a73f5160e048.png" alt="五線譜呈現使用 C 大調音符建構的 C 伊奧尼亞、D 多利安、E 弗里吉亞、F 利底亞、G 混合利底亞、A 愛奧利亞與 B 洛克里安" width="866" height="263" loading="lazy" decoding="async">
+  <figcaption>七個白鍵調式從 C 伊奧尼亞一路排到 B 洛克里安，各自從自己的調式根音出發。</figcaption>
 </figure>
 
-<p>Simply starting and ending on a different note is not enough to create a convincing modal sound. You need to hear that note as home, support it with the appropriate chord, and emphasize the interval that distinguishes the mode.</p>
+<p>單純換個起始音與結束音，還不足以創造出具有說服力的調式聲響。你必須把那個音聽成歸宿、搭配對應的和弦支撐，並凸顯出區分該調式的特徵音程。</p>
 
-<h2 id="interval-formulas-and-chord-connections">Interval Formulas and Chord Connections</h2>
+<h2 id="interval-formulas-and-chord-connections">音程公式與對應和弦</h2>
 
 <table>
   <thead>
-    <tr><th>Mode</th><th>Formula</th><th>Common chord connection</th><th>Characteristic color</th></tr>
+    <tr><th>調式</th><th>音程公式</th><th>常見對應和弦</th><th>特徵色彩音</th></tr>
   </thead>
   <tbody>
-    <tr><td>Ionian</td><td>1 2 3 4 5 6 7</td><td>maj7</td><td>natural 4 and major 7</td></tr>
-    <tr><td>Dorian</td><td>1 2 b3 4 5 6 b7</td><td>m7</td><td>natural 6</td></tr>
-    <tr><td>Phrygian</td><td>1 b2 b3 4 5 b6 b7</td><td>m7 or sus b9 colors</td><td>b2</td></tr>
-    <tr><td>Lydian</td><td>1 2 3 #4 5 6 7</td><td>maj7#11</td><td>#4</td></tr>
-    <tr><td>Mixolydian</td><td>1 2 3 4 5 6 b7</td><td>7</td><td>b7</td></tr>
-    <tr><td>Aeolian</td><td>1 2 b3 4 5 b6 b7</td><td>m7</td><td>b6</td></tr>
-    <tr><td>Locrian</td><td>1 b2 b3 4 b5 b6 b7</td><td>m7b5</td><td>b2 and b5</td></tr>
+    <tr><td>伊奧尼亞（Ionian）</td><td>1 2 3 4 5 6 7</td><td>maj7</td><td>自然 4 度與大 7 度</td></tr>
+    <tr><td>多利安（Dorian）</td><td>1 2 b3 4 5 6 b7</td><td>m7</td><td>自然 6 度</td></tr>
+    <tr><td>弗里吉亞（Phrygian）</td><td>1 b2 b3 4 5 b6 b7</td><td>m7 或 sus b9 色彩</td><td>b2</td></tr>
+    <tr><td>利底亞（Lydian）</td><td>1 2 3 #4 5 6 7</td><td>maj7#11</td><td>#4</td></tr>
+    <tr><td>混合利底亞（Mixolydian）</td><td>1 2 3 4 5 6 b7</td><td>7</td><td>b7</td></tr>
+    <tr><td>愛奧利亞（Aeolian）</td><td>1 2 b3 4 5 b6 b7</td><td>m7</td><td>b6</td></tr>
+    <tr><td>洛克里安（Locrian）</td><td>1 b2 b3 4 b5 b6 b7</td><td>m7b5</td><td>b2 與 b5</td></tr>
   </tbody>
 </table>
 
-<p>The formulas are measured from the modal root. For example, D Dorian uses D-E-F-G-A-B-C. Its b3 and b7 make it minor, while its natural 6 distinguishes it from D Aeolian.</p>
+<p>這些公式都是從各調式自身的根音起算。例如，D 多利安是 D-E-F-G-A-B-C。其中的 b3 與 b7 賦予它小調色彩，而自然六度則將它與 D 愛奧利亞區分開來。</p>
 
-<h2 id="ionian-the-major-scale-sound">Ionian: The Major-Scale Sound</h2>
+<h2 id="ionian-the-major-scale-sound">伊奧尼亞（Ionian）：大調音階的聲響</h2>
 
-<p>Ionian is the ordinary major scale. C Ionian is C-D-E-F-G-A-B. Its natural 3 and major 7 establish the bright major quality.</p>
+<p>伊奧尼亞就是一般的大調音階。C 伊奧尼亞是 C-D-E-F-G-A-B，由大三度與大七度確立明亮的大調性質。</p>
 
-<p>Over a sustained Cmaj7 chord, emphasize B resolving to C. F, the natural 4, can create a minor-ninth rub above E when sustained in a voicing, so pianists often treat it as a melodic passing tone in a plain Ionian context.</p>
+<p>在持續的 Cmaj7 和弦上，可以強調 B 解決到 C 的聲響。自然四度 F 如果在 voicing 中持續彈奏，容易在 E 上方形成小九度摩擦，因此在單純的伊奧尼亞語境中，鋼琴手通常會把它當作旋律經過音。</p>
 
-<h2 id="dorian-minor-with-a-natural-6">Dorian: Minor with a Natural 6</h2>
+<h2 id="dorian-minor-with-a-natural-6">多利安（Dorian）：帶有自然六度的小調</h2>
 
-<p>D Dorian uses the notes of C major but centers them on D: D-E-F-G-A-B-C. The natural 6, B, is the defining color. Compare it with D natural minor, which contains B-flat.</p>
+<p>D 多利安使用 C 大調的音，但以 D 為中心：D-E-F-G-A-B-C。自然六度 B 是它最核心的色彩，可以和含有降B 的 D 自然小調對比聆聽。</p>
 
-<p>Dorian is one of the most important modes in jazz. It is commonly associated with minor seventh chords, including the ii chord in a major-key ii-V-I progression and many modal minor passages.</p>
+<p>多利安是爵士樂中最重要的調式之一，常與小七和弦搭配，包含大調 ii-V-I 進行中的 ii 級和弦，以及許多調式小調段落。</p>
 
-<h2 id="phrygian-minor-with-a-flat-2">Phrygian: Minor with a Flat 2</h2>
+<h2 id="phrygian-minor-with-a-flat-2">弗里吉亞（Phrygian）：帶有降二度的小調</h2>
 
-<p>E Phrygian is E-F-G-A-B-C-D. Its b2, F, creates an immediately recognizable dark tension against the root E.</p>
+<p>E 弗里吉亞是 E-F-G-A-B-C-D。它的 b2 音（F）會與根音 E 之間製造出令人印象深刻且暗沉的張力。</p>
 
-<p>Because the b2 is so strong, sustain an E bass note while alternating between E and F in the right hand. This makes the mode sound different from Aeolian or Dorian even though all three have a minor 3rd and minor 7th.</p>
+<p>由於 b2 的色彩非常鮮明，試著按住低音 E，同時用右手在 E 與 F 之間交替彈奏。這能讓你立刻聽出它與愛奧利亞、多利安的差別，即使三者都擁有小三度與小七度。</p>
 
-<h2 id="lydian-major-with-a-sharp-4">Lydian: Major with a Sharp 4</h2>
+<h2 id="lydian-major-with-a-sharp-4">利底亞（Lydian）：帶有升四度的大調</h2>
 
-<p>F Lydian is F-G-A-B-C-D-E. The note B is #4 relative to F. That raised fourth avoids the natural-4 clash found between B-flat and A in F Ionian, creating the spacious maj7#11 color used frequently in jazz.</p>
+<p>F 利底亞是 F-G-A-B-C-D-E。B 相對於 F 是 #4；這個升高的四度避開了 F 伊奧尼亞中降B 與 A 之間的自然四度衝突，營造出爵士樂裡經常運用的開闊 maj7#11 色彩。</p>
 
-<p>Practice an Fmaj7 chord in the left hand and play B prominently in the right. The #11 should sound like a defining color, not an accidental note outside the chord.</p>
+<p>練習時可以左手按 Fmaj7，右手刻意凸顯 B 音。讓 #11 聽起來像是這個調式的標誌色彩，而不是彈錯的調外音。</p>
 
-<h2 id="mixolydian-major-with-a-flat-7">Mixolydian: Major with a Flat 7</h2>
+<h2 id="mixolydian-major-with-a-flat-7">混合利底亞（Mixolydian）：帶有降七度的大調</h2>
 
-<p>G Mixolydian is G-A-B-C-D-E-F. Its major 3 and b7 outline a dominant seventh chord. That makes Mixolydian the basic mode associated with an unaltered dominant chord.</p>
+<p>G 混合利底亞是 G-A-B-C-D-E-F。它的大三度與 b7 勾勒出屬七和弦的輪廓，這讓混合利底亞成為未變化屬和弦的基本對應調式。</p>
 
-<p>Play G7 in the left hand and improvise with the white keys while treating G as home. Listen to how F, the b7, gives the mode a different pull from G Ionian, which would contain F-sharp.</p>
+<p>左手彈奏 G7，右手以 G 作為歸宿在白鍵上即興。聆聽 b7 音（F）如何讓這個調式產生與 G 伊奧尼亞（含有升F）截然不同的牽引力。</p>
 
-<h2 id="aeolian-the-natural-minor-scale">Aeolian: The Natural Minor Scale</h2>
+<h2 id="aeolian-the-natural-minor-scale">愛奧利亞（Aeolian）：自然小調音階</h2>
 
-<p>A Aeolian is A-B-C-D-E-F-G, the natural minor scale. Its b6, F, distinguishes it from A Dorian, which contains F-sharp.</p>
+<p>A 愛奧利亞是 A-B-C-D-E-F-G，也就是自然小調音階。它的 b6 音（F）將它與含有升F 的 A 多利安區分開來。</p>
 
-<p>Aeolian works for a natural-minor sound, but functional minor harmony often changes scale degrees to create a dominant chord. That is why harmonic and melodic minor become important beyond this first modal overview.</p>
+<p>愛奧利亞適合表現自然小調的聲響，但在功能小調和聲裡，我們常會改變音階中的某些音來製造屬和弦。這也是為什麼在這篇入門總覽之後，和聲小調與旋律小調會變得同樣重要。</p>
 
-<h2 id="locrian-minor-with-a-flat-5">Locrian: Minor with a Flat 5</h2>
+<h2 id="locrian-minor-with-a-flat-5">洛克里安（Locrian）：帶有降五度的小調</h2>
 
-<p>B Locrian is B-C-D-E-F-G-A. Its b3, b5, and b7 outline Bm7b5, while the b2 adds further instability.</p>
+<p>B 洛克里安是 B-C-D-E-F-G-A。它的 b3、b5 與 b7 勾勒出 Bm7b5，而 b2 更增添了一層不穩定感。</p>
 
-<p>In tonal jazz, Locrian is most often connected to a half-diminished chord rather than used as a long static tonic sound. Practice it over Bm7b5 and listen for the distinctive tritone from B to F.</p>
+<p>在調性爵士中，洛克里安多半連結到半減七和弦，而不是長時間當作靜止的主音聲響。可以在 Bm7b5 上練習這條音階，仔細聽 B 到 F 之間獨特的三全音。</p>
 
-<h2 id="how-to-find-the-parent-major-scale">How to Find the Parent Major Scale</h2>
+<h2 id="how-to-find-the-parent-major-scale">如何找出母大調音階</h2>
 
-<p>Every major-scale mode uses the notes of a parent major scale. To build a mode on any root, ask which degree of the parent scale that root represents.</p>
+<p>每一個大調音階調式都共用某個母大調音階的組成音。要在任意根音上建構調式，只要問自己「這個根音是母大調的第幾級」即可：</p>
 
 <ul>
-  <li><strong>Ionian:</strong> the modal root is degree 1, so the parent major scale has the same root.</li>
-  <li><strong>Dorian:</strong> the modal root is degree 2, so the parent major root is a whole step below.</li>
-  <li><strong>Phrygian:</strong> the modal root is degree 3, so the parent major root is a major third below.</li>
-  <li><strong>Lydian:</strong> the modal root is degree 4, so the parent major root is a perfect fourth below.</li>
-  <li><strong>Mixolydian:</strong> the modal root is degree 5, so the parent major root is a perfect fifth below.</li>
-  <li><strong>Aeolian:</strong> the modal root is degree 6, so the parent major root is a major sixth below, or a minor third above.</li>
-  <li><strong>Locrian:</strong> the modal root is degree 7, so the parent major root is a major seventh below, or a minor second above.</li>
+  <li><strong>伊奧尼亞：</strong>調式根音是第 1 級，所以母大調與它同根音。</li>
+  <li><strong>多利安：</strong>調式根音是第 2 級，所以母大調根音往下一個全音。</li>
+  <li><strong>弗里吉亞：</strong>調式根音是第 3 級，所以母大調根音往下一個大三度。</li>
+  <li><strong>利底亞：</strong>調式根音是第 4 級，所以母大調根音往下一個完全四度。</li>
+  <li><strong>混合利底亞：</strong>調式根音是第 5 級，所以母大調根音往下一個完全五度。</li>
+  <li><strong>愛奧利亞：</strong>調式根音是第 6 級，所以母大調根音往下一個大六度（或往上一個小三度）。</li>
+  <li><strong>洛克里安：</strong>調式根音是第 7 級，所以母大調根音往下一個大七度（或往上一個小二度）。</li>
 </ul>
 
-<h3>Example: E Dorian</h3>
+<h3>範例：E 多利安</h3>
 
-<p>Dorian is the second mode. If E is degree 2, the parent major scale begins one whole step below on D. Play D major from E to E:</p>
+<p>多利安是第二調式。若 E 是第 2 級，母大調就從低一個全音的 D 開始。將 D 大調從 E 彈到 E：</p>
 
 <p><strong>E-F#-G-A-B-C#-D</strong></p>
 
-<h3>Example: C Phrygian</h3>
+<h3>範例：C 弗里吉亞</h3>
 
-<p>Phrygian is the third mode. If C is degree 3, the parent major scale begins a major third below on A-flat. Play A-flat major from C to C:</p>
+<p>弗里吉亞是第三調式。若 C 是第 3 級，母大調就從低一個大三度的降A 開始。將降A 大調從 C 彈到 C：</p>
 
 <p><strong>C-Db-Eb-F-G-Ab-Bb</strong></p>
 
-<h2 id="a-practical-modal-piano-routine">A Practical Modal Piano Routine</h2>
+<h2 id="a-practical-modal-piano-routine">實用的調式鋼琴練習菜單</h2>
 
 <ol>
-  <li>Choose one modal root and hold it as a low drone.</li>
-  <li>Build the mode using its interval formula.</li>
-  <li>Play the associated seventh chord in the left hand.</li>
-  <li>Improvise a short right-hand phrase that emphasizes the characteristic note.</li>
-  <li>Compare the mode with another mode of the same root.</li>
-  <li>Transpose the exercise to a new root.</li>
+  <li>選擇一個調式根音，並用低音持續音（drone）按住它。</li>
+  <li>依據音程公式建構該調式。</li>
+  <li>左手彈奏對應的七和弦。</li>
+  <li>右手即興一段強調該調式特徵音的短樂句。</li>
+  <li>與同一個根音的其他調式進行對比。</li>
+  <li>移調到新的根音重複練習。</li>
 </ol>
 
-<p>For example, compare C Ionian, C Lydian, and C Mixolydian over suitable C chords. The root stays fixed while scale degrees 4 and 7 change. Hearing those differences is more useful than only reciting the parent-scale names.</p>
+<p>例如，在適合的 C 和弦上比較 C 伊奧尼亞、C 利底亞與 C 混合利底亞。根音固定不動，只有第 4 與第 7 級會改變。直接聽出這些差異，遠比只背誦母音階名稱有用得多。</p>
 
-<p>Jazzify can help you turn interval formulas into sound by practicing scales, chords, and improvisation together. Use the mode over a matching harmony and listen for its characteristic note in a musical phrase.</p>
+<p>Jazzify 能讓你把音階、和弦與即興放在一起練習，將音程公式轉化為實際聲響。請試著在對應的和聲上運用各個調式，聆聽特徵音在樂句裡的表現。</p>
 
-<h2 id="summary">Summary</h2>
+<h2 id="summary">總結</h2>
 
 <ul>
-  <li>The seven major-scale modes are Ionian, Dorian, Phrygian, Lydian, Mixolydian, Aeolian, and Locrian.</li>
-  <li>Each mode has a distinct interval formula measured from its own root.</li>
-  <li>A mode becomes audible when its root functions as the tonal center.</li>
-  <li>Dorian highlights natural 6, Phrygian b2, Lydian #4, Mixolydian b7, Aeolian b6, and Locrian b2/b5.</li>
-  <li>Use the parent major scale to find the notes, then practice the mode over its associated chord.</li>
-  <li>A drone and characteristic-note exercise helps turn theory into a recognizable sound.</li>
+  <li>大調音階的七個調式為：伊奧尼亞、多利安、弗里吉亞、利底亞、混合利底亞、愛奧利亞與洛克里安。</li>
+  <li>每個調式都有從各自根音起算的獨立音程公式。</li>
+  <li>只有當調式根音真正發揮調性中心的作用時，調式聲響才會成立。</li>
+  <li>多利安凸顯自然 6 度、弗里吉亞凸顯 b2、利底亞凸顯 #4、混合利底亞凸顯 b7、愛奧利亞凸顯 b6、洛克里安凸顯 b2/b5。</li>
+  <li>先用母大調找出組成音，再搭配對應的和弦練習。</li>
+  <li>持續低音搭配特徵音的練習，有助於把樂理轉化為一聽即懂的聲響。</li>
 </ul>
 
-<p><a class="blog-cta" href="https://zh-hant.jazzify.jp/?utm_source=zh_hant_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-modes-for-piano_bottom" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="bottom" data-article-slug="jazz-modes-for-piano" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://zh-hant.jazzify.jp/?utm_source=zh_hant_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-modes-for-piano_bottom" aria-label="免費試用 Jazzify — 明確知道該在樂器上練習什麼" data-blog-cta="bottom" data-article-slug="jazz-modes-for-piano" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="使用 Jazzify 明確知道該在樂器上練習什麼 — 教練方案優惠活動：免費試用＋前 2 個月每月 13 美元" width="1280" height="720" loading="lazy" decoding="async"></a></p>

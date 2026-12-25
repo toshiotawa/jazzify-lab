@@ -1,150 +1,150 @@
 ---
-title: "How to Connect a MIDI Keyboard to an iPad for Piano Practice"
+title: "如何將 MIDI 鍵盤連接至 iPad 練習鋼琴"
 slug: "connect-midi-keyboard-ipad"
 translationKey: "connect-midi-keyboard-ipad"
-description: "Connect a MIDI keyboard to an iPad with the right cable, adapter, and app settings for reliable jazz piano practice in Safari or Chrome."
-primaryKeyword: "connect midi keyboard to ipad"
-secondaryKeywords: ["iPad MIDI keyboard setup","USB-C MIDI iPad","iPad piano practice","Web MIDI iPad"]
+description: "選對傳輸線、轉接器與瀏覽器設定，穩定將 MIDI 鍵盤連接至 iPad，在 Safari 或 Chrome 流暢練習爵士鋼琴。"
+primaryKeyword: "MIDI 鍵盤 連接 iPad"
+secondaryKeywords: ["iPad MIDI 鍵盤設定","USB-C MIDI iPad","iPad 鋼琴練習","Web MIDI iPad"]
 originalUrl: "https://zh-hant.jazzify.jp/blog/connect-midi-keyboard-ipad/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "gear-setup"
 categoryLabel: "器材與設定"
-tags: ["connect midi keyboard to ipad","iPad MIDI keyboard setup","USB-C MIDI iPad","iPad piano practice","Web MIDI iPad"]
+tags: ["MIDI 鍵盤 連接 iPad","iPad MIDI 鍵盤設定","USB-C MIDI iPad","iPad 鋼琴練習","Web MIDI iPad"]
 relatedSlugs: ["connect-midi-keyboard-iphone","connect-midi-keyboard-mac","connect-midi-keyboard-windows"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Learning to <strong>connect a MIDI keyboard to an iPad</strong> opens a portable practice setup that fits a carry-on bag, a kitchen table, or a hotel room. For jazz piano, the goal is not just to make keys trigger sounds. You need a stable connection that works every time you open a browser-based practice app, with low enough latency to feel rhythm and voicing changes in real time.</p>
+<p>學會<strong>將 MIDI 鍵盤連接至 iPad</strong>，就能打造一套能收進登機箱、放在餐桌或飯店房間使用的行動練習設備。對爵士鋼琴來說，目標不只是讓琴鍵發出聲音而已，更重要的是擁有一套每次打開瀏覽器練習工具都能穩定連線、延遲低到足以即時感受節奏與和弦配置變化的系統。</p>
 
-<p>This guide covers wired setup for every common iPad and keyboard combination, explains when Bluetooth is worth trying, and shows how to confirm that your browser receives MIDI before you start a lesson.</p>
+<p>這份指南涵蓋所有常見 iPad 與鍵盤組合的有線設定方式、說明什麼情況適合試試藍牙，並教你如何在正式上課前確認瀏覽器已經正確接收 MIDI 訊號。</p>
 
-<p><a class="blog-cta" href="https://zh-hant.jazzify.jp/?utm_source=zh_hant_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=connect-midi-keyboard-ipad_top" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="top" data-article-slug="connect-midi-keyboard-ipad" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Table of contents"><strong>Table of contents</strong><ol><li><a href="#what-you-need-before-you-plug-in">What You Need Before You Plug In</a></li><li><a href="#identify-your-ipad-port">Identify Your iPad Port</a></li><li><a href="#step-by-step-wired-connection">Step-by-Step Wired Connection</a></li><li><a href="#when-to-use-a-powered-usb-hub">When to Use a Powered USB Hub</a></li><li><a href="#bluetooth-midi-pros-and-cons">Bluetooth MIDI: Pros and Cons</a></li><li><a href="#browser-compatibility-on-ipad">Browser Compatibility on iPad</a></li><li><a href="#common-connection-problems">Common Connection Problems</a></li><li><a href="#a-first-practice-session-after-setup">A First Practice Session After Setup</a></li><li><a href="#summary">Summary</a></li></ol></nav>
+<p><a class="blog-cta" href="https://zh-hant.jazzify.jp/?utm_source=zh_hant_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=connect-midi-keyboard-ipad_top" aria-label="免費試用 Jazzify — 清楚知道該在樂器上練習什麼" data-blog-cta="top" data-article-slug="connect-midi-keyboard-ipad" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="用 Jazzify 清楚知道該在樂器上練習什麼 — 教練方案：7 天免費試用，之後 2 個月每月 13 美元" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="目錄"><strong>目錄</strong><ol><li><a href="#what-you-need-before-you-plug-in">接線前需要準備的東西</a></li><li><a href="#identify-your-ipad-port">確認你的 iPad 連接埠規格</a></li><li><a href="#step-by-step-wired-connection">有線連接步驟教學</a></li><li><a href="#when-to-use-a-powered-usb-hub">什麼時候需要使用供電式 USB 集線器</a></li><li><a href="#bluetooth-midi-pros-and-cons">藍牙 MIDI 的優缺點</a></li><li><a href="#browser-compatibility-on-ipad">iPad 上的瀏覽器相容性</a></li><li><a href="#common-connection-problems">常見連線問題排解</a></li><li><a href="#a-first-practice-session-after-setup">設定完成後的第一次驗證練習</a></li><li><a href="#summary">總結</a></li></ol></nav>
 
-<h2 id="what-you-need-before-you-plug-in">What You Need Before You Plug In</h2>
+<h2 id="what-you-need-before-you-plug-in">接線前需要準備的東西</h2>
 
-<p>A MIDI keyboard sends note-on and note-off messages, not audio. The iPad receives those messages through a USB connection (or Bluetooth on supported keyboards) and passes them to an app or browser through Web MIDI or a native app.</p>
+<p>MIDI 鍵盤傳送的是音符按下與放開（note-on / note-off）的訊號，而非音訊。iPad 會透過 USB 連接（或在支援的鍵盤上透過藍牙）接收這些訊號，再交給 Web MIDI 網頁或原生應用程式處理。</p>
 
-<p>Gather these items:</p>
+<p>請先準備好以下器材：</p>
 
 <ul>
-  <li><strong>MIDI keyboard</strong> with a USB port labeled USB, USB-B, or USB-C.</li>
-  <li><strong>Data-capable cable</strong> — not a charge-only cable. If in doubt, use the cable that came with the keyboard.</li>
-  <li><strong>Adapter</strong> if your iPad port does not match the cable (Lightning to USB Camera Adapter, USB-C to USB-A, or USB-C to USB-C).</li>
-  <li><strong>Powered hub</strong> (optional) if the keyboard draws too much current for the iPad to supply.</li>
+  <li><strong>MIDI 鍵盤：</strong>配有標示 USB、USB-B 或 USB-C 的連接埠。</li>
+  <li><strong>具備資料傳輸功能的線材：</strong>請確認不是純充電線。不確定的話，優先使用鍵盤原廠附贈的線材。</li>
+  <li><strong>轉接器：</strong>若 iPad 連接埠與傳輸線規格不符（如 Lightning 對 USB 相機轉接器、USB-C 對 USB-A 轉接頭，或 USB-C 對 USB-C 線材）。</li>
+  <li><strong>供電式集線器（選配）：</strong>若鍵盤耗電量超過 iPad 的供電能力就需要準備。</li>
 </ul>
 
-<p>If you are comparing keyboard sizes for travel, see our guide to <a href="https://zh-hant.jazzify.jp/blog/49-vs-61-key-midi-keyboard-jazz/">49 vs. 61 keys for jazz piano</a>.</p>
+<p>如果你正在比較外出攜帶用的鍵盤尺寸，歡迎閱讀<a href="https://zh-hant.jazzify.jp/blog/49-vs-61-key-midi-keyboard-jazz/">爵士鋼琴 49 鍵與 61 鍵比較</a>。</p>
 
-<h2 id="identify-your-ipad-port">Identify Your iPad Port</h2>
+<h2 id="identify-your-ipad-port">確認你的 iPad 連接埠規格</h2>
 
 <table>
   <thead>
-    <tr><th>iPad model era</th><th>Port</th><th>Typical adapter</th></tr>
+    <tr><th>iPad 機型世代</th><th>連接埠</th><th>常見轉接器</th></tr>
   </thead>
   <tbody>
-    <tr><td>iPad (9th gen and earlier with Home button)</td><td>Lightning</td><td>Apple Lightning to USB Camera Adapter (or USB 3 version with power pass-through)</td></tr>
-    <tr><td>iPad Air (4th gen+), iPad Pro, iPad mini (6th gen+)</td><td>USB-C</td><td>USB-C to USB-B cable, or USB-C hub with USB-A port</td></tr>
+    <tr><td>iPad（第 9 代及更早具備主畫面按鈕的機型）</td><td>Lightning</td><td>Apple Lightning 對 USB 相機轉接器（或支援充電輸入的 USB 3 版本）</td></tr>
+    <tr><td>iPad Air（第 4 代以上）、iPad Pro、iPad mini（第 6 代以上）</td><td>USB-C</td><td>USB-C 對 USB-B 傳輸線，或具 USB-A 連接埠的 USB-C 集線器</td></tr>
   </tbody>
 </table>
 
-<p>USB-C iPads are simpler: many modern MIDI keyboards connect with a single USB-C to USB-C cable. Lightning iPads require Apple's adapter because generic Lightning adapters often fail to pass MIDI data.</p>
+<p>USB-C iPad 簡單很多：許多現代 MIDI 鍵盤只需一條 USB-C 對 USB-C 傳輸線就能直連。Lightning iPad 則建議使用 Apple 原廠轉接器，因為副廠的 Lightning 轉接頭常常無法正確傳送 MIDI 資料。</p>
 
-<h2 id="step-by-step-wired-connection">Step-by-Step Wired Connection</h2>
+<h2 id="step-by-step-wired-connection">有線連接步驟教學</h2>
 
-<h3>1. Power off both devices (recommended for first setup)</h3>
+<h3>1. 首次設定建議先關閉兩邊電源</h3>
 
-<p>Connect the keyboard to the adapter or cable, then connect the adapter to the iPad. If the keyboard has a power switch, turn it on after the cable is seated.</p>
+<p>先將鍵盤接上轉接器或傳輸線，再將轉接器插進 iPad。如果鍵盤有電源開關，請等線材都插穩後再開啟電源。</p>
 
-<h3>2. Check the iPad recognizes the device</h3>
+<h3>2. 確認 iPad 有辨識到裝置</h3>
 
-<p>Open <strong>Settings &gt; Bluetooth</strong>. Many class-compliant USB MIDI keyboards appear here even though they are wired. You should see the keyboard name listed. If nothing appears, try a different cable or the USB 3 Camera Adapter with external power.</p>
+<p>開啟<strong>設定 &gt; 藍牙</strong>。不少免驅動隨插即用的 USB MIDI 鍵盤即使走有線連接，也會出現在這裡，畫面上應該可以看到鍵盤名稱。如果完全沒看到，請換一條線試試，或改用接上外部電源的 USB 3 相機轉接器。</p>
 
-<h3>3. Open Safari or Chrome and grant MIDI access</h3>
+<h3>3. 開啟 Safari 或 Chrome 並允許 MIDI 存取</h3>
 
-<p>Browser-based tools such as Jazzify use the Web MIDI API. On first visit, Safari prompts: <em>"Allow this website to access MIDI devices?"</em> Tap Allow. If you previously denied access, reset it under <strong>Settings &gt; Safari &gt; Advanced &gt; Website Data</strong> or clear permissions for the specific site.</p>
+<p>像 Jazzify 這類瀏覽器練習工具會使用 Web MIDI API。首次造訪時，Safari 會跳出提示：<em>「允許此網站取用 MIDI 裝置？」</em>，請點選「允許」。如果之前不小心按了拒絕，可以在<strong>設定 &gt; Safari &gt; 進階 &gt; 網站資料</strong>中重設或清除該網站的權限。</p>
 
-<h3>4. Play a note and confirm response</h3>
+<h3>4. 按下琴鍵確認反應</h3>
 
-<p>Press middle C (MIDI note 60). The app should show a visual response or play a tone within roughly 10–20 ms on a wired connection. If notes appear on screen but sound is delayed, see our <a href="https://zh-hant.jazzify.jp/blog/reduce-midi-latency-piano/">MIDI latency reduction guide</a>.</p>
+<p>按下中央 C（MIDI 音符 60）。在有線連接下，應用程式應該會在大約 10–20 毫秒內顯示視覺回饋或發出琴聲。如果畫面有反應但聲音明顯延遲，請參考我們的<a href="https://zh-hant.jazzify.jp/blog/reduce-midi-latency-piano/">MIDI 延遲降低指南</a>。</p>
 
-<h2 id="when-to-use-a-powered-usb-hub">When to Use a Powered USB Hub</h2>
+<h2 id="when-to-use-a-powered-usb-hub">什麼時候需要使用供電式 USB 集線器</h2>
 
-<p>Some 88-key controllers and older USB-B keyboards draw more power than an iPad Lightning port provides. Symptoms include:</p>
-
-<ul>
-  <li>Keyboard powers on then immediately shuts off.</li>
-  <li>iPad shows "This accessory may not be supported."</li>
-  <li>Notes trigger intermittently or not at all.</li>
-</ul>
-
-<p>Fix: use Apple's Lightning to USB 3 Camera Adapter with the adapter's power input connected to a wall charger, or plug the keyboard into a powered USB hub and connect the hub to the iPad.</p>
-
-<h2 id="bluetooth-midi-pros-and-cons">Bluetooth MIDI: Pros and Cons</h2>
-
-<p>Bluetooth removes the cable but adds 20–40 ms of latency on most setups. For jazz comping and improvisation, that delay can make swing feel sluggish. Bluetooth is acceptable for:</p>
+<p>部分 88 鍵主控鍵盤與較舊的 USB-B 鍵盤，耗電量會高於 iPad Lightning 連接埠所能提供的上限。常見症狀包括：</p>
 
 <ul>
-  <li>Learning chord shapes and reading lead sheets.</li>
-  <li>Ear-training exercises where exact timing is less critical.</li>
-  <li>Practicing in situations where a cable is impractical.</li>
+  <li>鍵盤通電亮燈後立刻自動關機。</li>
+  <li>iPad 跳出「可能不支援此配件」的警告訊息。</li>
+  <li>音符感應斷斷續續，甚至完全沒反應。</li>
 </ul>
 
-<p>For rhythm-heavy work — shell voicings on a blues, walking bass patterns, or trading fours — prefer a wired connection. Pair Bluetooth keyboards in Settings &gt; Bluetooth, then grant the browser the same MIDI permission as with USB.</p>
+<p>解決方法：使用 Apple Lightning 對 USB 3 相機轉接器並將充電孔接到牆上充電器，或是把鍵盤接到外接供電式 USB 集線器，再將集線器連到 iPad。</p>
 
-<h2 id="browser-compatibility-on-ipad">Browser Compatibility on iPad</h2>
+<h2 id="bluetooth-midi-pros-and-cons">藍牙 MIDI 的優缺點</h2>
+
+<p>藍牙雖然少了線材束縛，但在多數環境下會增加 20–40 毫秒的延遲。對爵士伴奏與即興來說，這段延遲會讓搖擺感聽起來拖拍。藍牙適合用在：</p>
+
+<ul>
+  <li>學習和弦按法與閱讀和弦譜。</li>
+  <li>對拍點精準度要求沒那麼嚴格的聽力訓練。</li>
+  <li>不方便接線的臨時練習場合。</li>
+</ul>
+
+<p>若是重視節奏感的練習——例如藍調殼式配置、行進低音模式，或四小節輪流即興（trading fours）——請優先使用有線連接。藍牙鍵盤請先在「設定 &gt; 藍牙」配對，再同樣於瀏覽器授予 MIDI 權限。</p>
+
+<h2 id="browser-compatibility-on-ipad">iPad 上的瀏覽器相容性</h2>
 
 <table>
   <thead>
-    <tr><th>Browser</th><th>Web MIDI on iPad</th><th>Notes</th></tr>
+    <tr><th>瀏覽器</th><th>iPad Web MIDI 支援</th><th>說明</th></tr>
   </thead>
   <tbody>
-    <tr><td>Safari (iPadOS 16.4+)</td><td>Supported</td><td>Default choice for Jazzify and most Web MIDI apps</td></tr>
-    <tr><td>Chrome for iPad</td><td>Supported (recent versions)</td><td>May require enabling MIDI in site settings</td></tr>
-    <tr><td>Firefox for iPad</td><td>Limited</td><td>Not recommended for Web MIDI practice</td></tr>
+    <tr><td>Safari（iPadOS 16.4 以上）</td><td>支援</td><td>Jazzify 與多數 Web MIDI 應用的預設首選</td></tr>
+    <tr><td>iPad 版 Chrome</td><td>支援（近期版本）</td><td>可能需在網站設定中開啟 MIDI 權限</td></tr>
+    <tr><td>iPad 版 Firefox</td><td>有限</td><td>不建議用於 Web MIDI 練習</td></tr>
   </tbody>
 </table>
 
-<p>Keep iPadOS updated. Apple added Web MIDI support in iPadOS 16.4, which is essential for browser-based jazz piano tools.</p>
+<p>請保持 iPadOS 為最新版本。Apple 從 iPadOS 16.4 開始加入 Web MIDI 支援，這對瀏覽器端爵士鋼琴練習工具至關重要。</p>
 
-<h2 id="common-connection-problems">Common Connection Problems</h2>
+<h2 id="common-connection-problems">常見連線問題排解</h2>
 
-<h3>Keyboard not detected</h3>
+<h3>偵測不到鍵盤</h3>
 
-<p>Swap the cable first — charge-only cables are the most common cause. Then test with a powered adapter. Confirm the keyboard works on a Mac or PC to rule out a faulty USB port on the instrument.</p>
+<p>先換一條線——誤用純充電線是最常見的原因。接著改用支援外接供電的轉接器測試。也可以把鍵盤接到 Mac 或 PC 確認，以排除樂器 USB 連接埠故障的可能。</p>
 
-<h3>Notes stuck on (sustain never releases)</h3>
+<h3>音符卡住不斷音（延音不會放開）</h3>
 
-<p>Reload the page. If the problem persists, disconnect and reconnect the keyboard. Some controllers send an "all notes off" message on power cycle that clears stuck notes.</p>
+<p>重新整理網頁。如果問題還在，拔除鍵盤後重新接上。部分主控鍵盤在重開電源時會送出「關閉所有音符（all notes off）」訊號來清除卡住的音符。</p>
 
-<h3>Permission prompt never appears</h3>
+<h3>沒有出現權限提示框</h3>
 
-<p>Check that you are not in Private Browsing mode with strict settings. Try a non-private tab. On iPadOS, Settings &gt; Safari &gt; Advanced &gt; Feature Flags should not disable Web MIDI.</p>
+<p>確認你目前不是在限制較嚴格的「私密瀏覽」模式下，請改開一般分頁試試。另外在 iPadOS 的「設定 &gt; Safari &gt; 進階 &gt; 功能旗標」中，也請確認 Web MIDI 沒有被關閉。</p>
 
-<h2 id="a-first-practice-session-after-setup">A First Practice Session After Setup</h2>
+<h2 id="a-first-practice-session-after-setup">設定完成後的第一次驗證練習</h2>
 
-<p>Once connected, run this 15-minute check before diving into repertoire:</p>
+<p>連線成功後，在進入正式曲目前先花 15 分鐘跑過這個檢查流程：</p>
 
 <ol>
-  <li><strong>2 minutes:</strong> Play C major scale hands separately. Confirm every note registers.</li>
-  <li><strong>3 minutes:</strong> Play a Dm7–G7–Cmaj7 shell voicing cycle. Listen for even response across the keyboard.</li>
-  <li><strong>5 minutes:</strong> Comp quarter notes on a blues in F with a metronome on beats 2 and 4.</li>
-  <li><strong>5 minutes:</strong> Open a guided exercise in your practice app and complete one lesson module.</li>
+  <li><strong>2 分鐘：</strong>雙手分開彈奏 C 大調音階，確認每個音符都能正常感應。</li>
+  <li><strong>3 分鐘：</strong>彈奏 Dm7–G7–Cmaj7 殼式和弦循環，聽看看整個鍵盤的反應是否均勻。</li>
+  <li><strong>5 分鐘：</strong>節拍器打在 2 與 4 拍，在 F 調藍調上以四分音符伴奏。</li>
+  <li><strong>5 分鐘：</strong>打開練習 App 中的引導式練習，完成一個課程模組。</li>
 </ol>
 
-<p>If you are new to jazz harmony, review <a href="https://zh-hant.jazzify.jp/blog/jazz-piano-chords-for-beginners/">jazz piano chords for beginners</a> before adding voicing complexity.</p>
+<p>如果你對爵士和聲還不太熟，建議在挑戰複雜配置前先看看<a href="https://zh-hant.jazzify.jp/blog/jazz-piano-chords-for-beginners/">初學者爵士鋼琴和弦指南</a>。</p>
 
-<h2 id="summary">Summary</h2>
+<h2 id="summary">總結</h2>
 
 <ul>
-  <li>Use a data-capable USB cable and the correct adapter for your iPad port (Lightning or USB-C).</li>
-  <li>Prefer wired connections for rhythm-sensitive jazz practice; use Bluetooth only when portability outweighs latency.</li>
-  <li>Grant Safari or Chrome permission to access MIDI devices on first visit.</li>
-  <li>If the keyboard is not detected, replace the cable before buying new hardware.</li>
-  <li>Use a powered adapter or hub when the keyboard draws too much current.</li>
-  <li>Confirm the setup with a short harmonic and rhythmic exercise before starting a full practice session.</li>
+  <li>請準備支援資料傳輸的 USB 線材，並依 iPad 連接埠（Lightning 或 USB-C）搭配正確轉接器。</li>
+  <li>講究節奏精準度的爵士練習請優先使用有線連接；只有便攜性高於低延遲需求時才用藍牙。</li>
+  <li>首次開啟練習網站時，記得允許 Safari 或 Chrome 存取 MIDI 裝置。</li>
+  <li>偵測不到鍵盤時，先換線測試再考慮買新硬體。</li>
+  <li>當鍵盤耗電量過大時，請改用支援外接供電的轉接器或集線器。</li>
+  <li>正式開始練習前，先透過簡短的和聲與節奏練習確認設定正常。</li>
 </ul>
 
-<p><a class="blog-cta" href="https://zh-hant.jazzify.jp/?utm_source=zh_hant_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=connect-midi-keyboard-ipad_bottom" aria-label="Try Jazzify free — know what to practice on your instrument" data-blog-cta="bottom" data-article-slug="connect-midi-keyboard-ipad" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Know what to practice on your instrument with Jazzify — Coaching plan campaign: free trial + first 2 months at $13" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://zh-hant.jazzify.jp/?utm_source=zh_hant_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=connect-midi-keyboard-ipad_bottom" aria-label="免費試用 Jazzify — 清楚知道該在樂器上練習什麼" data-blog-cta="bottom" data-article-slug="connect-midi-keyboard-ipad" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="用 Jazzify 清楚知道該在樂器上練習什麼 — 教練方案優惠：免費試用＋前 2 個月每月 13 美元" width="1280" height="720" loading="lazy" decoding="async"></a></p>

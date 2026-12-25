@@ -1,150 +1,150 @@
 ---
-title: "Comment connecter un clavier MIDI à un iPad pour travailler le piano"
+title: "Come collegare una tastiera MIDI a un iPad per esercitarsi al pianoforte"
 slug: "connect-midi-keyboard-ipad"
 translationKey: "connect-midi-keyboard-ipad"
-description: "Connectez un clavier MIDI à un iPad avec le bon câble, adaptateur et réglage d’application pour une pratique fiable du piano jazz dans Safari ou Chrome."
-primaryKeyword: "connecter un clavier MIDI à un iPad"
-secondaryKeywords: ["configuration clavier MIDI iPad","MIDI USB-C iPad","pratique piano iPad","Web MIDI iPad"]
+description: "Collega una tastiera MIDI a un iPad con il cavo, l’adattatore e le impostazioni giuste per una pratica affidabile del pianoforte jazz in Safari o Chrome."
+primaryKeyword: "collegare tastiera MIDI iPad"
+secondaryKeywords: ["configurazione tastiera MIDI iPad","MIDI USB-C iPad","pratica pianoforte iPad","Web MIDI iPad"]
 originalUrl: "https://it.jazzify.jp/blog/connect-midi-keyboard-ipad/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "gear-setup"
-categoryLabel: "Matériel & config"
-tags: ["connecter un clavier MIDI à un iPad","configuration clavier MIDI iPad","MIDI USB-C iPad","pratique piano iPad","Web MIDI iPad"]
+categoryLabel: "Strumentazione & setup"
+tags: ["collegare tastiera MIDI iPad","configurazione tastiera MIDI iPad","MIDI USB-C iPad","pratica pianoforte iPad","Web MIDI iPad"]
 relatedSlugs: ["connect-midi-keyboard-iphone","connect-midi-keyboard-mac","connect-midi-keyboard-windows"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Apprendre à <strong>connecter un clavier MIDI à un iPad</strong> ouvre un poste de travail mobile qui tient dans un bagage cabine, sur une table de cuisine ou dans une chambre d’hôtel. Pour le piano jazz, le but n’est pas seulement de déclencher des sons : il vous faut une connexion stable qui fonctionne à chaque ouverture de votre application de pratique dans le navigateur, avec une latence suffisamment faible pour ressentir le rythme et les changements de voicings en temps réel.</p>
+<p>Imparare a <strong>collegare una tastiera MIDI a un iPad</strong> ti apre la porta a una postazione di studio portatile che entra in un bagaglio a mano, sul tavolo di cucina o in una camera d’albergo. Per il pianoforte jazz, l’obiettivo non è solo far suonare delle note: ti serve una connessione stabile che funzioni ogni volta che apri la tua app di pratica nel browser, con una latenza abbastanza bassa da sentire il ritmo e i cambi di voicing in tempo reale.</p>
 
-<p>Ce guide couvre le branchement filaire pour toutes les combinaisons courantes d’iPad et de claviers, précise quand le Bluetooth mérite d’être tenté et montre comment vérifier que votre navigateur reçoit bien le MIDI avant de commencer une leçon.</p>
+<p>Questa guida copre il collegamento cablato per tutte le combinazioni più diffuse di iPad e tastiere, spiega quando vale la pena provare il Bluetooth e mostra come verificare che il browser riceva correttamente il segnale MIDI prima di iniziare una lezione.</p>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=connect-midi-keyboard-ipad_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="connect-midi-keyboard-ipad" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Table des matières"><strong>Table des matières</strong><ol><li><a href="#what-you-need-before-you-plug-in">Ce qu’il faut réunir avant de brancher</a></li><li><a href="#identify-your-ipad-port">Identifier le port de votre iPad</a></li><li><a href="#step-by-step-wired-connection">Connexion filaire étape par étape</a></li><li><a href="#when-to-use-a-powered-usb-hub">Quand utiliser un hub USB alimenté</a></li><li><a href="#bluetooth-midi-pros-and-cons">Bluetooth MIDI : avantages et limites</a></li><li><a href="#browser-compatibility-on-ipad">Compatibilité des navigateurs sur iPad</a></li><li><a href="#common-connection-problems">Problèmes de connexion courants</a></li><li><a href="#a-first-practice-session-after-setup">Une première séance après l’installation</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<nav class="article-toc" aria-label="Indice"><strong>Indice</strong><ol><li><a href="#what-you-need-before-you-plug-in">Cosa preparare prima di collegare</a></li><li><a href="#identify-your-ipad-port">Identificare la porta del tuo iPad</a></li><li><a href="#step-by-step-wired-connection">Collegamento cablato passo dopo passo</a></li><li><a href="#when-to-use-a-powered-usb-hub">Quando usare un hub USB alimentato</a></li><li><a href="#bluetooth-midi-pros-and-cons">Bluetooth MIDI: vantaggi e limiti</a></li><li><a href="#browser-compatibility-on-ipad">Compatibilità dei browser su iPad</a></li><li><a href="#common-connection-problems">Problemi di connessione più comuni</a></li><li><a href="#a-first-practice-session-after-setup">Una prima sessione dopo la configurazione</a></li><li><a href="#summary">In sintesi</a></li></ol></nav>
 
-<h2 id="what-you-need-before-you-plug-in">Ce qu’il faut réunir avant de brancher</h2>
+<h2 id="what-you-need-before-you-plug-in">Cosa preparare prima di collegare</h2>
 
-<p>Un clavier MIDI transmet des messages de début et de fin de note, pas de l’audio. L’iPad reçoit ces messages via une liaison USB (ou Bluetooth sur les claviers compatibles) et les transmet à une application ou au navigateur grâce à Web MIDI ou à une app native.</p>
+<p>Una tastiera MIDI invia messaggi di inizio e fine nota, non audio. L’iPad riceve questi messaggi tramite connessione USB (oppure Bluetooth sulle tastiere compatibili) e li passa a un’app o al browser tramite Web MIDI o un’app nativa.</p>
 
-<p>Rassemblez les éléments suivants :</p>
+<p>Prepara questi elementi:</p>
 
 <ul>
-  <li><strong>Clavier MIDI</strong> muni d’un port USB étiqueté USB, USB-B ou USB-C.</li>
-  <li><strong>Câble compatible données</strong> — pas un câble de charge uniquement. En cas de doute, reprenez le câble fourni avec le clavier.</li>
-  <li><strong>Adaptateur</strong> si le port de l’iPad ne correspond pas au câble (Lightning vers USB pour appareil photo, USB-C vers USB-A ou USB-C vers USB-C).</li>
-  <li><strong>Hub alimenté</strong> (facultatif) si le clavier réclame plus de courant que l’iPad ne peut en fournir.</li>
+  <li><strong>Tastiera MIDI</strong> dotata di porta USB contrassegnata come USB, USB-B o USB-C.</li>
+  <li><strong>Cavo compatibile con il trasferimento dati</strong> — non un cavo solo di ricarica. Nel dubbio, usa il cavo incluso nella confezione della tastiera.</li>
+  <li><strong>Adattatore</strong> se la porta dell’iPad non corrisponde al cavo (adattatore da Lightning a USB per fotocamere, da USB-C a USB-A o da USB-C a USB-C).</li>
+  <li><strong>Hub alimentato</strong> (facoltativo) se la tastiera richiede più corrente di quanta l’iPad possa fornirne.</li>
 </ul>
 
-<p>Si vous hésitez sur le format pour voyager, consultez notre guide <a href="https://it.jazzify.jp/blog/49-vs-61-key-midi-keyboard-jazz/">49 ou 61 touches pour le piano jazz</a>.</p>
+<p>Se sei indeciso sul formato da portare in viaggio, dai un’occhiata alla nostra guida <a href="https://it.jazzify.jp/blog/49-vs-61-key-midi-keyboard-jazz/">49 o 61 tasti per il pianoforte jazz</a>.</p>
 
-<h2 id="identify-your-ipad-port">Identifier le port de votre iPad</h2>
+<h2 id="identify-your-ipad-port">Identificare la porta del tuo iPad</h2>
 
 <table>
   <thead>
-    <tr><th>Génération d’iPad</th><th>Port</th><th>Adaptateur habituel</th></tr>
+    <tr><th>Generazione di iPad</th><th>Porta</th><th>Adattatore tipico</th></tr>
   </thead>
   <tbody>
-    <tr><td>iPad (9e génération et antérieurs avec bouton principal)</td><td>Lightning</td><td>Adaptateur Lightning vers USB pour appareil photo Apple (ou version USB 3 avec alimentation)</td></tr>
-    <tr><td>iPad Air (4e gén. et +), iPad Pro, iPad mini (6e gén. et +)</td><td>USB-C</td><td>Câble USB-C vers USB-B, ou hub USB-C avec port USB-A</td></tr>
+    <tr><td>iPad (9ª generazione e precedenti con tasto Home)</td><td>Lightning</td><td>Adattatore Apple da Lightning a USB per fotocamere (o versione USB 3 con alimentazione)</td></tr>
+    <tr><td>iPad Air (4ª gen. e succ.), iPad Pro, iPad mini (6ª gen. e succ.)</td><td>USB-C</td><td>Cavo da USB-C a USB-B, oppure hub USB-C con porta USB-A</td></tr>
   </tbody>
 </table>
 
-<p>Les iPad USB-C simplifient grandement la liaison : de nombreux claviers MIDI récents se branchent avec un unique câble USB-C vers USB-C. Les iPad Lightning nécessitent l’adaptateur officiel Apple, car les modèles génériques échouent souvent à transmettre les données MIDI.</p>
+<p>Gli iPad con USB-C semplificano molto il collegamento: molte tastiere MIDI recenti si collegano con un unico cavo da USB-C a USB-C. Gli iPad Lightning richiedono l’adattatore ufficiale Apple, poiché i modelli generici spesso non trasmettono i dati MIDI.</p>
 
-<h2 id="step-by-step-wired-connection">Connexion filaire étape par étape</h2>
+<h2 id="step-by-step-wired-connection">Collegamento cablato passo dopo passo</h2>
 
-<h3>1. Éteignez les deux appareils (recommandé au premier branchement)</h3>
+<h3>1. Spegni entrambi i dispositivi (consigliato al primo collegamento)</h3>
 
-<p>Reliez le clavier à l’adaptateur ou au câble, puis branchez l’adaptateur sur l’iPad. Si le clavier comporte un interrupteur d’alimentation, allumez-le une fois le câble bien en place.</p>
+<p>Collega la tastiera all’adattatore o al cavo, poi collega l’adattatore all’iPad. Se la tastiera ha un interruttore di accensione, accendila una volta inserito bene il cavo.</p>
 
-<h3>2. Vérifiez que l’iPad détecte le périphérique</h3>
+<h3>2. Verifica che l’iPad rilevi il dispositivo</h3>
 
-<p>Ouvrez <strong>Réglages &gt; Bluetooth</strong>. De nombreux claviers USB MIDI class-compliant apparaissent ici même en filaire. Le nom de votre clavier doit s’afficher. Si rien ne figure, essayez un autre câble ou l’adaptateur Lightning vers USB 3 pour appareil photo relié à une alimentation secteur.</p>
+<p>Apri <strong>Impostazioni &gt; Bluetooth</strong>. Molte tastiere USB MIDI class-compliant compaiono qui anche quando sono collegate via cavo. Dovresti vedere il nome della tua tastiera. Se non appare nulla, prova un altro cavo o l’adattatore da Lightning a USB 3 per fotocamere collegato a un alimentatore da parete.</p>
 
-<h3>3. Ouvrez Safari ou Chrome et autorisez l’accès MIDI</h3>
+<h3>3. Apri Safari o Chrome e consenti l’accesso MIDI</h3>
 
-<p>Les outils dans le navigateur comme Jazzify utilisent l’API Web MIDI. Lors de la première visite, Safari affiche : <em>« Autoriser ce site web à accéder aux périphériques MIDI ? »</em> Touchez Autoriser. Si vous avez refusé précédemment, réinitialisez l’option dans <strong>Réglages &gt; Safari &gt; Avancé &gt; Données de sites web</strong> ou effacez les autorisations du site concerné.</p>
+<p>Gli strumenti nel browser come Jazzify usano l’API Web MIDI. Alla prima visita, Safari mostra: <em>«Consentire a questo sito web di accedere ai dispositivi MIDI?»</em> Tocca Consenti. Se in precedenza avevi negato l’accesso, ripristina l’opzione in <strong>Impostazioni &gt; Safari &gt; Avanzate &gt; Dati dei siti web</strong> o cancella le autorizzazioni per quel sito.</p>
 
-<h3>4. Jouez une note pour confirmer la réponse</h3>
+<h3>4. Suona una nota per confermare la risposta</h3>
 
-<p>Appuyez sur le C central (note MIDI 60). L’application doit afficher une réaction visuelle ou jouer un son en environ 10 à 20 ms sur une liaison filaire. Si les notes s’affichent à l’écran mais que le son accuse un retard, consultez notre <a href="https://it.jazzify.jp/blog/reduce-midi-latency-piano/">guide pour réduire la latence MIDI</a>.</p>
+<p>Premi il C centrale (nota MIDI 60). L’app dovrebbe mostrare una reazione visiva o emettere un suono in circa 10–20 ms su connessione cablata. Se le note compaiono sullo schermo ma il suono arriva in ritardo, consulta la nostra <a href="https://it.jazzify.jp/blog/reduce-midi-latency-piano/">guida per ridurre la latenza MIDI</a>.</p>
 
-<h2 id="when-to-use-a-powered-usb-hub">Quand utiliser un hub USB alimenté</h2>
+<h2 id="when-to-use-a-powered-usb-hub">Quando usare un hub USB alimentato</h2>
 
-<p>Certains contrôleurs 88 touches et anciens claviers USB-B demandent plus de puissance que le port Lightning d’un iPad n’en délivre. Voici les symptômes typiques :</p>
-
-<ul>
-  <li>Le clavier s’allume puis s’éteint aussitôt.</li>
-  <li>L’iPad affiche « Cet accessoire n’est peut-être pas pris en charge ».</li>
-  <li>Les notes se déclenchent de façon intermittente ou pas du tout.</li>
-</ul>
-
-<p>Solution : utilisez l’adaptateur Lightning vers USB 3 pour appareil photo d’Apple en branchant son entrée d’alimentation sur un chargeur mural, ou connectez le clavier à un hub USB alimenté relié à l’iPad.</p>
-
-<h2 id="bluetooth-midi-pros-and-cons">Bluetooth MIDI : avantages et limites</h2>
-
-<p>Le Bluetooth supprime le câble, mais ajoute 20 à 40 ms de latence sur la plupart des installations. Pour le comping jazz et l’improvisation, ce décalage peut rendre le swing mou. Le Bluetooth reste acceptable pour :</p>
+<p>Alcuni controller a 88 tasti e tastiere USB-B più datate richiedono più energia di quanta la porta Lightning di un iPad riesca a erogare. Ecco i sintomi tipici:</p>
 
 <ul>
-  <li>Apprendre des positions d’accords et lire des lead sheets.</li>
-  <li>Les exercices de formation auditive où la précision rythmique compte moins.</li>
-  <li>Travailler dans un endroit où le câble est peu pratique.</li>
+  <li>La tastiera si accende e si spegne subito dopo.</li>
+  <li>L’iPad mostra «Questo accessorio potrebbe non essere supportato».</li>
+  <li>Le note si attivano in modo intermittente o non suonano affatto.</li>
 </ul>
 
-<p>Pour le travail exigeant rythmiquement — shell voicings sur un blues, walking bass ou échanges de quatre mesures — préférez une liaison filaire. Appairez les claviers Bluetooth dans Réglages &gt; Bluetooth, puis accordez au navigateur la même autorisation MIDI qu’en USB.</p>
+<p>Soluzione: usa l’adattatore Apple da Lightning a USB 3 per fotocamere collegando il suo ingresso di alimentazione a un caricatore da parete, oppure collega la tastiera a un hub USB alimentato connesso all’iPad.</p>
 
-<h2 id="browser-compatibility-on-ipad">Compatibilité des navigateurs sur iPad</h2>
+<h2 id="bluetooth-midi-pros-and-cons">Bluetooth MIDI: vantaggi e limiti</h2>
+
+<p>Il Bluetooth elimina il cavo, ma aggiunge 20–40 ms di latenza sulla maggior parte dei setup. Per il comping jazz e l’improvvisazione, questo ritardo può rendere lo swing meno preciso. Il Bluetooth resta comunque accettabile per:</p>
+
+<ul>
+  <li>Imparare le posizioni degli accordi e leggere le lead sheet.</li>
+  <li>Gli esercizi di ear training in cui la precisione ritmica conta meno.</li>
+  <li>Esercitarsi in un posto dove il cavo risulta scomodo.</li>
+</ul>
+
+<p>Per lo studio ritmicamente impegnativo — shell voicing su un blues, walking bass o scambi di quattro battute — preferisci sempre il collegamento cablato. Abbina le tastiere Bluetooth in Impostazioni &gt; Bluetooth, poi concedi al browser la stessa autorizzazione MIDI usata con l’USB.</p>
+
+<h2 id="browser-compatibility-on-ipad">Compatibilità dei browser su iPad</h2>
 
 <table>
   <thead>
-    <tr><th>Navigateur</th><th>Web MIDI sur iPad</th><th>Remarques</th></tr>
+    <tr><th>Browser</th><th>Web MIDI su iPad</th><th>Note</th></tr>
   </thead>
   <tbody>
-    <tr><td>Safari (iPadOS 16.4+)</td><td>Pris en charge</td><td>Choix par défaut pour Jazzify et la plupart des apps Web MIDI</td></tr>
-    <tr><td>Chrome pour iPad</td><td>Pris en charge (versions récentes)</td><td>Peut nécessiter d’activer le MIDI dans les paramètres du site</td></tr>
-    <tr><td>Firefox pour iPad</td><td>Limité</td><td>Déconseillé pour la pratique Web MIDI</td></tr>
+    <tr><td>Safari (iPadOS 16.4+)</td><td>Supportato</td><td>Scelta predefinita per Jazzify e la maggior parte delle app Web MIDI</td></tr>
+    <tr><td>Chrome per iPad</td><td>Supportato (versioni recenti)</td><td>Può richiedere di abilitare il MIDI nelle impostazioni del sito</td></tr>
+    <tr><td>Firefox per iPad</td><td>Limitato</td><td>Sconsigliato per la pratica Web MIDI</td></tr>
   </tbody>
 </table>
 
-<p>Gardez iPadOS à jour. Apple a ajouté la prise en charge de Web MIDI avec iPadOS 16.4, un prérequis indispensable pour les outils de piano jazz dans le navigateur.</p>
+<p>Tieni aggiornato iPadOS. Apple ha introdotto il supporto Web MIDI con iPadOS 16.4, un prerequisito indispensabile per gli strumenti di pianoforte jazz nel browser.</p>
 
-<h2 id="common-connection-problems">Problèmes de connexion courants</h2>
+<h2 id="common-connection-problems">Problemi di connessione più comuni</h2>
 
-<h3>Clavier non détecté</h3>
+<h3>Tastiera non rilevata</h3>
 
-<p>Commencez par changer de câble : les câbles de charge uniquement sont la cause la plus fréquente. Testez ensuite avec un adaptateur alimenté. Vérifiez enfin que le clavier fonctionne sur un Mac ou un PC pour écarter un port USB défectueux sur l’instrument.</p>
+<p>Inizia cambiando il cavo: i cavi solo di ricarica sono la causa più frequente. Poi prova con un adattatore alimentato. Infine verifica che la tastiera funzioni su un Mac o un PC per escludere una porta USB difettosa sullo strumento.</p>
 
-<h3>Notes bloquées (le sustain ne se relâche jamais)</h3>
+<h3>Note bloccate (il sustain non si rilascia mai)</h3>
 
-<p>Rechargez la page. Si le souci persiste, débranchez puis rebranchez le clavier. Certains contrôleurs envoient un message « all notes off » au redémarrage qui libère les notes bloquées.</p>
+<p>Ricarica la pagina. Se il problema persiste, scollega e ricollega la tastiera. Alcuni controller inviano un messaggio «all notes off» al riavvio che libera le note rimaste attive.</p>
 
-<h3>L’invite d’autorisation n’apparaît jamais</h3>
+<h3>La richiesta di autorizzazione non appare mai</h3>
 
-<p>Vérifiez que vous n’êtes pas en navigation privée avec des restrictions strictes et essayez dans un onglet standard. Sous iPadOS, dans Réglages &gt; Safari &gt; Avancé &gt; Indicateurs de fonctionnalités, assurez-vous que Web MIDI n’est pas désactivé.</p>
+<p>Controlla di non essere in navigazione privata con restrizioni rigide e prova in una scheda normale. Su iPadOS, in Impostazioni &gt; Safari &gt; Avanzate &gt; Flag delle funzionalità, verifica che Web MIDI non sia disattivato.</p>
 
-<h2 id="a-first-practice-session-after-setup">Une première séance après l’installation</h2>
+<h2 id="a-first-practice-session-after-setup">Una prima sessione dopo la configurazione</h2>
 
-<p>Une fois le clavier reconnu, réalisez cette vérification de 15 minutes avant d’aborder votre répertoire :</p>
+<p>Una volta riconosciuta la tastiera, fai questo controllo di 15 minuti prima di passare al tuo repertorio:</p>
 
 <ol>
-  <li><strong>2 minutes :</strong> jouez la gamme de C majeur mains séparées. Vérifiez que chaque note est détectée.</li>
-  <li><strong>3 minutes :</strong> jouez un cycle de shell voicings Dm7–G7–Cmaj7. Écoutez la régularité de la réponse sur tout le clavier.</li>
-  <li><strong>5 minutes :</strong> faites du comping à la noire sur un blues en F avec le métronome sur les temps 2 et 4.</li>
-  <li><strong>5 minutes :</strong> ouvrez un exercice guidé dans votre application de pratique et terminez un module.</li>
+  <li><strong>2 minuti:</strong> suona la scala di C maggiore a mani separate. Verifica che ogni nota venga rilevata.</li>
+  <li><strong>3 minuti:</strong> suona un ciclo di shell voicing Dm7–G7–Cmaj7. Ascolta la regolarità della risposta su tutta la tastiera.</li>
+  <li><strong>5 minuti:</strong> fai comping in quarti su un blues in F con il metronomo sui battiti 2 e 4.</li>
+  <li><strong>5 minuti:</strong> apri un esercizio guidato nella tua app di pratica e completa un modulo.</li>
 </ol>
 
-<p>Si vous débutez en harmonie jazz, parcourez <a href="https://it.jazzify.jp/blog/jazz-piano-chords-for-beginners/">les accords de piano jazz pour débutants</a> avant de complexifier vos voicings.</p>
+<p>Se sei agli inizi con l’armonia jazz, dai un’occhiata agli <a href="https://it.jazzify.jp/blog/jazz-piano-chords-for-beginners/">accordi di pianoforte jazz per principianti</a> prima di rendere più complessi i tuoi voicing.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="summary">In sintesi</h2>
 
 <ul>
-  <li>Utilisez un câble USB compatible données et l’adaptateur adapté au port de votre iPad (Lightning ou USB-C).</li>
-  <li>Privilégiez la liaison filaire pour les exercices jazz sensibles au rythme ; réservez le Bluetooth aux situations où la portabilité prime sur la latence.</li>
-  <li>Autorisez Safari ou Chrome à accéder aux périphériques MIDI dès la première visite.</li>
-  <li>Si le clavier n’est pas détecté, remplacez d’abord le câble avant d’acheter du nouveau matériel.</li>
-  <li>Recourez à un adaptateur ou hub alimenté lorsque le clavier demande trop de courant.</li>
-  <li>Validez votre configuration par un court exercice harmonique et rythmique avant de lancer une séance complète.</li>
+  <li>Usa un cavo USB compatibile con i dati e l’adattatore adatto alla porta del tuo iPad (Lightning o USB-C).</li>
+  <li>Preferisci il collegamento cablato per gli esercizi jazz sensibili al ritmo; riserva il Bluetooth alle situazioni in cui la portabilità conta più della latenza.</li>
+  <li>Consenti a Safari o Chrome di accedere ai dispositivi MIDI fin dalla prima visita.</li>
+  <li>Se la tastiera non viene rilevata, cambia prima il cavo prima di acquistare nuovo hardware.</li>
+  <li>Usa un adattatore o un hub alimentato quando la tastiera richiede troppa corrente.</li>
+  <li>Verifica la tua configurazione con un breve esercizio armonico e ritmico prima di iniziare una sessione completa.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=connect-midi-keyboard-ipad_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="connect-midi-keyboard-ipad" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

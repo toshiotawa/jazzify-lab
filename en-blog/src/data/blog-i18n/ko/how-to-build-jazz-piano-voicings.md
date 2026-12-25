@@ -1,138 +1,138 @@
 ---
-title: "Comment construire des voicings de piano jazz avec les tensions d’accords"
+title: "코드 텐션으로 재즈 피아노 보이싱 만드는 방법"
 slug: "how-to-build-jazz-piano-voicings"
 translationKey: "how-to-build-jazz-piano-voicings"
-description: "Apprenez à construire des voicings de piano jazz en identifiant les notes de l’accord, en choisissant les tensions disponibles, en évitant les frottements et avec une formule diatonique."
-primaryKeyword: "comment construire voicings piano jazz"
-secondaryKeywords: ["voicings avec tensions", "extensions accords jazz piano", "formule voicing piano jazz"]
+description: "코드 구성음 파악, 사용 가능한 텐션 선택, 불협화음 회피, 다이아토닉 입문 공식을 통해 재즈 피아노 보이싱을 만드는 방법을 단계별로 배워 보세요."
+primaryKeyword: "재즈 피아노 보이싱 만들기"
+secondaryKeywords: ["텐션 보이싱", "재즈 피아노 코드 익스텐션", "재즈 피아노 보이싱 공식"]
 originalUrl: "https://ko.jazzify.jp/blog/how-to-build-jazz-piano-voicings/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "theory-voicings"
-categoryLabel: "Théorie & voicings"
-tags: ["comment construire voicings piano jazz", "voicings avec tensions", "extensions accords jazz piano", "formule voicing piano jazz"]
+categoryLabel: "이론 & 보이싱"
+tags: ["재즈 피아노 보이싱 만들기", "텐션 보이싱", "재즈 피아노 코드 익스텐션", "재즈 피아노 보이싱 공식"]
 relatedSlugs: ["jazz-chord-tensions","jazz-ii-v-i-progression","jazz-modes-for-piano"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Si vous voulez savoir <strong>comment construire des voicings de piano jazz</strong>, partez de la fonction de l’accord plutôt que d’ajouter des notes au hasard. Une démarche claire vous permet de sélectionner les notes essentielles, de choisir les tensions utiles, d’éviter les frottements indésirables et de répartir le tout dans un registre confortable.</p>
+<p><strong>재즈 피아노 보이싱을 만드는 방법</strong>을 제대로 익히려면 음을 무작정 덧붙이기보다 코드의 기능에서 출발해야 합니다. 명확한 순서를 따르면 필수 구성음을 고르고, 어울리는 텐션을 선택하며, 불필요한 마찰을 피하고, 손이 편한 음역대에 자연스럽게 배치할 수 있습니다.</p>
 
-<p>Ce guide présente une formule pratique pour débutants destinée aux accords de septième diatoniques d’une tonalité majeure. C’est un vocabulaire de départ, et non une règle qui limitera les voicings que vous utiliserez plus tard.</p>
+<p>이 가이드에서는 메이저 키의 다이아토닉 세븐스 코드에 바로 적용할 수 있는 입문자용 실전 공식을 소개합니다. 이 공식은 앞으로 더 다양한 보이싱으로 확장하기 위한 출발점이지, 표현을 제한하는 규칙이 아닙니다.</p>
 
 <p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=how-to-build-jazz-piano-voicings_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="how-to-build-jazz-piano-voicings" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#what-is-a-jazz-piano-voicing">Qu’est-ce qu’un voicing au piano jazz ?</a></li><li><a href="#start-with-the-essential-chord-tones">Commencer par les notes essentielles de l’accord</a></li><li><a href="#choose-an-available-tension">Choisir une tension disponible</a></li><li><a href="#a-beginner-formula-for-diatonic-chords">Une formule de départ pour les accords diatoniques</a></li><li><a href="#why-iii-and-vii-omit-the-natural-9th-here">Pourquoi iii et vii omettent ici la 9e naturelle</a></li><li><a href="#why-add-the-13th-to-v7">Pourquoi ajouter la 13e à V7 ?</a></li><li><a href="#turn-the-formula-into-playable-voicings">Transformer la formule en voicings jouables</a></li><li><a href="#practice-method">Méthode de travail</a></li><li><a href="#summary">Résumé</a></li></ol></nav>
+<nav class="article-toc" aria-label="목차"><strong>목차</strong><ol><li><a href="#what-is-a-jazz-piano-voicing">재즈 피아노에서 보이싱이란?</a></li><li><a href="#start-with-the-essential-chord-tones">코드의 필수 구성음부터 시작하기</a></li><li><a href="#choose-an-available-tension">사용 가능한 텐션 고르기</a></li><li><a href="#a-beginner-formula-for-diatonic-chords">다이아토닉 코드를 위한 입문 공식</a></li><li><a href="#why-iii-and-vii-omit-the-natural-9th-here">여기서 iii와 vii에 내추럴 9th를 빼는 이유</a></li><li><a href="#why-add-the-13th-to-v7">V7에 13th를 더하는 이유</a></li><li><a href="#turn-the-formula-into-playable-voicings">공식을 실제 연주 가능한 보이싱으로 바꾸기</a></li><li><a href="#practice-method">연습 방법</a></li><li><a href="#summary">요약</a></li></ol></nav>
 
-<h2 id="what-is-a-jazz-piano-voicing">Qu’est-ce qu’un voicing au piano jazz ?</h2>
+<h2 id="what-is-a-jazz-piano-voicing">재즈 피아노에서 보이싱이란?</h2>
 
-<p>Un <strong>voicing</strong> désigne la manière dont les notes d’un accord sont choisies, ordonnées, espacées et réparties entre les mains. Cmaj7 ne doit pas forcément se jouer C-E-G-B. Vous pouvez omettre la fondamentale ou la quinte, ajouter D comme 9e, renverser l’accord ou étaler ses notes sur plusieurs octaves.</p>
+<p><strong>보이싱(Voicing)</strong>은 코드의 음을 어떻게 선택하고, 어떤 순서와 간격으로 쌓으며, 양손에 어떻게 분배할지를 결정하는 방식입니다. Cmaj7을 반드시 C-E-G-B 순서로만 칠 필요는 없습니다. 근음이나 5음을 생략하거나, D를 9th로 더하거나, 자리바꿈을 하거나, 여러 옥타브에 걸쳐 넓게 펼칠 수도 있습니다.</p>
 
-<p>Les lead sheets indiquent généralement un symbole d’accord plutôt qu’un arrangement complet. Un chiffrage tel que Cmaj7 définit l’harmonie de base, tout en laissant souvent au musicien le choix exact des extensions. Cette liberté fait partie intégrante de la créativité du piano jazz.</p>
+<p>리드 시트는 보통 완성된 편곡이 아니라 코드 심볼만 적어 둡니다. Cmaj7 같은 표기는 기본 화성을 지정할 뿐, 구체적인 익스텐션 선택은 연주자에게 열어 둡니다. 바로 이 자유도가 재즈 피아노만의 창의적인 매력입니다.</p>
 
-<aside><strong>À noter :</strong> le chiffrage indique quelle harmonie doit être représentée. Le voicing décide de la façon dont cette harmonie va sonner sur l’instrument.</aside>
+<aside><strong>참고:</strong> 코드 심볼은 '어떤 화성을 표현할지'를 정해 주고, 보이싱은 '그 화성이 악기에서 어떻게 울릴지'를 결정합니다.</aside>
 
-<h2 id="start-with-the-essential-chord-tones">Commencer par les notes essentielles de l’accord</h2>
+<h2 id="start-with-the-essential-chord-tones">코드의 필수 구성음부터 시작하기</h2>
 
-<p>Avant d’ajouter des tensions, repérez les notes qui déterminent la qualité de l’accord :</p>
+<p>텐션을 더하기 전에 코드의 성질을 결정짓는 음부터 파악하세요.</p>
 
 <ul>
-  <li>La <strong>tierce</strong> distingue le majeur du mineur.</li>
-  <li>La <strong>septième</strong> distingue les fonctions de septième majeure, dominante et mineure.</li>
-  <li>La <strong>fondamentale</strong> identifie l’accord, mais un contrebassiste la fournit peut-être déjà.</li>
-  <li>La <strong>quinte</strong> soutient l’accord, mais c’est souvent la première note de base omise quand on manque de place, sauf si elle est altérée.</li>
+  <li><strong>3음</strong>은 메이저와 마이너를 구분합니다.</li>
+  <li><strong>7음</strong>은 메이저 세븐스, 도미넌트, 마이너 기능을 구분합니다.</li>
+  <li><strong>근음</strong>은 코드의 정체를 알려 주지만, 베이시스트가 이미 연주하고 있을 수 있습니다.</li>
+  <li><strong>5음</strong>은 코드를 받쳐 주지만 변화(b5, #5)가 없는 한 손이 부족할 때 가장 먼저 생략하는 기본음입니다.</li>
 </ul>
 
-<p>La tierce et la septième sont appelées notes guides, car elles transmettent un maximum d’information harmonique avec seulement deux sons. Construisez une base solide avec elles avant d’enrichir l’accord.</p>
+<p>3음과 7음은 단 두 음만으로 가장 많은 화성 정보를 전달하기 때문에 가이드 톤(Guide Tones)이라고 부릅니다. 코드를 화려하게 꾸미기 전에 먼저 이 두 음으로 탄탄한 뼈대를 세우세요.</p>
 
-<h2 id="choose-an-available-tension">Choisir une tension disponible</h2>
+<h2 id="choose-an-available-tension">사용 가능한 텐션 고르기</h2>
 
-<p>Une tension doit servir la qualité, la gamme et la fonction de l’accord. Suivez cet ordre :</p>
+<p>텐션은 코드의 성질, 스케일, 기능에 어울려야 합니다. 다음 순서대로 점검하세요.</p>
 
 <ol>
-  <li>Identifiez l’accord et sa fonction en chiffres romains dans la tonalité.</li>
-  <li>Écrivez les notes de l’accord : 1, 3, 5 et 7.</li>
-  <li>Repérez les 9es, 11es et 13es possibles issues de la gamme concernée.</li>
-  <li>Vérifiez si une candidate crée un frottement indésirable de neuvième mineure avec une note essentielle de l’accord.</li>
-  <li>Sélectionnez une ou deux tensions qui produisent la couleur recherchée.</li>
-  <li>Retirez une note moins essentielle si le voicing devient trop dense.</li>
+  <li>키 안에서 해당 코드의 로마 숫자 기능을 파악합니다.</li>
+  <li>코드 구성음 1, 3, 5, 7음을 적습니다.</li>
+  <li>해당 스케일에서 쓸 수 있는 9th, 11th, 13th 후보를 찾습니다.</li>
+  <li>후보 음이 필수 코드 톤과 거친 단9도(b9) 마찰을 일으키지 않는지 확인합니다.</li>
+  <li>원하는 색채를 내는 텐션을 한두 개 고릅니다.</li>
+  <li>보이싱이 너무 무거워지면 덜 중요한 구성음을 하나 뺍니다.</li>
 </ol>
 
-<p>Par exemple, Dm7 en C majeur contient D-F-A-C. La note diatonique E est sa 9e naturelle : Dm9 est donc une première extension évidente. G est la 11e et peut également fonctionner, tandis que B est la 13e naturelle associée à la couleur dorienne.</p>
+<p>예를 들어 C 메이저 키의 Dm7은 D-F-A-C로 이루어집니다. 다이아토닉 음인 E가 내추럴 9th이므로 Dm9은 아주 자연스러운 첫 익스텐션입니다. G는 11th로 잘 어울리며, B는 도리안 특유의 색채를 주는 내추럴 13th입니다.</p>
 
-<p>Sur G7 en C majeur, A est la 9e et E est la 13e. Ces deux notes apportent de la couleur tout en préservant la fonction de dominante qui se résout vers C.</p>
+<p>C 메이저 키의 G7에서는 A가 9th, E가 13th입니다. 두 음 모두 C로 해결하려는 도미넌트 기능을 유지하면서도 세련된 색채를 더해 줍니다.</p>
 
-<h2 id="a-beginner-formula-for-diatonic-chords">Une formule de départ pour les accords diatoniques</h2>
+<h2 id="a-beginner-formula-for-diatonic-chords">다이아토닉 코드를 위한 입문 공식</h2>
 
-<p>Utilisez le modèle suivant comme premier jeu de tensions pour les accords de septième diatoniques d’une tonalité majeure :</p>
+<p>메이저 키의 다이아토닉 세븐스 코드에 처음 적용할 텐션 세트로 다음 공식을 활용해 보세요.</p>
 
 <p><strong>Imaj7(9) - iim7(9) - iiim7 - IVmaj7(9) - V7(9,13) - vim7(9) - viim7b5</strong></p>
 
-<p>En C majeur, cela donne :</p>
+<p>C 메이저 키로 옮기면 다음과 같습니다.</p>
 
 <p><strong>Cmaj7(9) - Dm7(9) - Em7 - Fmaj7(9) - G7(9,13) - Am7(9) - Bm7b5</strong></p>
 
-<p>Voici un moyen simple de mémoriser ce schéma :</p>
+<p>이 패턴은 다음처럼 외우면 간단합니다.</p>
 
 <ul>
-  <li>N’ajoutez pas de 9e naturelle sur iii ni sur vii dans cet exercice strictement diatonique.</li>
-  <li>Ajoutez une 9e naturelle sur les cinq autres degrés de la gamme.</li>
-  <li>Ajoutez une 13e naturelle sur V7 comme couleur de dominante supplémentaire.</li>
+  <li>순수 다이아토닉 연습에서는 iii와 vii에 내추럴 9th를 붙이지 않습니다.</li>
+  <li>나머지 다섯 도수에는 모두 내추럴 9th를 더합니다.</li>
+  <li>V7에는 도미넌트 색채를 살리기 위해 내추럴 13th를 하나 더 붙입니다.</li>
 </ul>
 
-<aside><strong>Important :</strong> cette formule décrit un système de travail très utile en tonalité majeure. Les arrangements réels emploient bien d’autres extensions, tensions altérées, couleurs modales et suspensions.</aside>
+<aside><strong>중요:</strong> 이 공식은 메이저 키 연습에 매우 유용한 기본 틀입니다. 실제 편곡에서는 이 밖에도 다양한 익스텐션, 얼터드 텐션, 모달 색채, 서스펜디드(sus) 보이싱이 폭넓게 쓰입니다.</aside>
 
-<h2 id="why-iii-and-vii-omit-the-natural-9th-here">Pourquoi iii et vii omettent ici la 9e naturelle</h2>
+<h2 id="why-iii-and-vii-omit-the-natural-9th-here">여기서 iii와 vii에 내추럴 9th를 빼는 이유</h2>
 
-<p>En C majeur, l’accord iii est Em7. Sa 9e naturelle est F#, qui n’appartient pas à la gamme de C majeur. La note diatonique juste au-dessus de E est F bécarre, une b9 qui crée un frottement serré avec la fondamentale.</p>
+<p>C 메이저 키에서 iii 코드는 Em7입니다. Em7의 내추럴 9th는 F#인데, 이는 C 메이저 스케일에 없는 음입니다. E 바로 위의 다이아토닉 음인 F 내추럴은 근음과 좁게 부딪히는 b9이 됩니다.</p>
 
-<p>L’accord vii est Bm7b5. Sa 9e naturelle est C#, également extérieure à C majeur. La note diatonique C forme une b9 au-dessus de B.</p>
+<p>vii 코드인 Bm7b5도 마찬가지입니다. 내추럴 9th인 C#은 C 메이저 스케일 밖의 음이며, 다이아토닉 음 C는 B 위에서 b9을 만듭니다.</p>
 
 <figure>
-  <img src="https://jazzify-cdn.com/blog/how-to-build-jazz-piano-voicings/images/1d9246f3bd95dff7cba36f4b1aac2b01-3.png" alt="Portée montrant les 9es naturelles au-dessus des sept accords de septième diatoniques en C majeur, avec F# sur Em7 et C# sur Bm7b5 hors tonalité" width="603" height="222" loading="lazy" decoding="async">
-  <figcaption>Les 9es naturelles F# au-dessus de Em7 et C# au-dessus de Bm7b5 se situent hors de la gamme de C majeur.</figcaption>
+  <img src="https://jazzify-cdn.com/blog/how-to-build-jazz-piano-voicings/images/1d9246f3bd95dff7cba36f4b1aac2b01-3.png" alt="C 메이저 키의 7개 다이아토닉 세븐스 코드 위 내추럴 9th를 보여 주는 악보. Em7 위의 F#과 Bm7b5 위의 C#이 조표 밖의 음임을 표시" width="603" height="222" loading="lazy" decoding="async">
+  <figcaption>Em7 위의 내추럴 9th인 F#과 Bm7b5 위의 C#은 C 메이저 스케일 밖에 위치합니다.</figcaption>
 </figure>
 
-<p>Cela ne veut pas dire que F# ne peut jamais apparaître sur Em7 ni C# sur Bm7b5. Cela signifie simplement que ces notes ne font pas partie de ce premier modèle strictement diatonique en C majeur. C’est le contexte qui détermine si une note étrangère est une couleur modale expressive ou un frottement involontaire.</p>
+<p>그렇다고 Em7에 F#을, Bm7b5에 C#을 절대 쓸 수 없다는 뜻은 아닙니다. 다만 순수 다이아토닉 입문 모델에서는 제외된다는 의미이며, 실제 곡에서는 문맥에 따라 의도적인 모달 색채로 쓰일 수도 있습니다.</p>
 
-<h2 id="why-add-the-13th-to-v7">Pourquoi ajouter la 13e à V7 ?</h2>
+<h2 id="why-add-the-13th-to-v7">V7에 13th를 더하는 이유</h2>
 
-<p>L’accord de dominante se prête particulièrement bien à des tensions limpides. Sur G7, E est la 13e naturelle. Elle apporte chaleur et couleur sans effacer le triton essentiel entre B et F.</p>
+<p>도미넌트 코드는 선명한 텐션을 얹기 가장 좋은 자리입니다. G7에서 E는 내추럴 13th로, B와 F 사이의 핵심 트라이톤을 흐리지 않으면서 따뜻한 색채를 더해 줍니다.</p>
 
-<p>Un voicing de dominante à quatre notes très pratique conserve la tierce et la septième, ajoute la 9e et la 13e, et omet la fondamentale ainsi que la quinte :</p>
+<p>실전에서 매우 자주 쓰이는 4성부 도미넌트 보이싱은 3음과 7음을 유지하고 9th와 13th를 더하며 근음과 5음을 생략한 형태입니다.</p>
 
-<p><strong>G7(9,13) : B-F-A-E</strong></p>
+<p><strong>G7(9,13): B-F-A-E</strong></p>
 
-<p>Si vous jouez sans contrebassiste, vous devrez peut-être apporter la fondamentale ailleurs. L’arrangement exact dépend du registre, de l’ensemble et de la texture musicale.</p>
+<p>베이시스트 없이 혼자 연주한다면 근음을 다른 음역에서 보완해 주어야 할 수도 있습니다. 최종 배치는 음역, 편성, 음악적 질감에 따라 유연하게 조절합니다.</p>
 
-<h2 id="turn-the-formula-into-playable-voicings">Transformer la formule en voicings jouables</h2>
+<h2 id="turn-the-formula-into-playable-voicings">공식을 실제 연주 가능한 보이싱으로 바꾸기</h2>
 
-<p>Une fois les notes choisies, placez-les de façon confortable et bien liée aux accords voisins :</p>
+<p>음을 골랐다면 이제 손이 편하고 인접한 코드와 매끄럽게 이어지도록 배치하세요.</p>
 
 <ol>
-  <li>Gardez les notes dans un registre médium clair ; les accords serrés trop graves sonnent vite brouillons.</li>
-  <li>Conservez la tierce et la septième chaque fois qu’elles définissent la fonction de l’accord.</li>
-  <li>Déplacez autant que possible chaque voix vers une note voisine de l’accord suivant.</li>
-  <li>Évitez de doubler les notes déjà très présentes à la basse ou à la mélodie, sauf intention précise.</li>
-  <li>Vérifiez que la tension ajoutée n’entre pas en conflit avec la mélodie.</li>
+  <li>음은 명료한 중음역대에 둡니다. 너무 낮은 음역에서 좁게 쌓으면 소리가 쉽게 탁해집니다.</li>
+  <li>코드 기능을 규정하는 3음과 7음은 가능한 한 유지합니다.</li>
+  <li>각 성부가 다음 코드의 가장 가까운 음으로 이동하도록 연결합니다.</li>
+  <li>특별한 의도가 없다면 베이스나 멜로디에 이미 강조된 음은 중복하지 않습니다.</li>
+  <li>추가한 텐션이 멜로디와 부딪히지 않는지 확인합니다.</li>
 </ol>
 
-<p>Pour un ii-V-I en C majeur, choisissez d’abord Dm7(9), G7(9,13) et Cmaj7(9). Puis organisez ces notes de sorte que chaque voix parcoure la plus petite distance pratique. Un mouvement fluide compte davantage que de répéter la même position fermée sur chaque fondamentale.</p>
+<p>C 메이저의 ii-V-I에서는 먼저 Dm7(9), G7(9,13), Cmaj7(9)을 고른 뒤, 각 성부의 이동 거리가 최소가 되도록 자리를 맞춥니다. 모든 근음마다 똑같은 기본 위치를 반복하는 것보다 성부 간 움직임을 매끄럽게 만드는 편이 훨씬 세련되게 들립니다.</p>
 
-<h2 id="practice-method">Méthode de travail</h2>
+<h2 id="practice-method">연습 방법</h2>
 
-<p>Jouez les sept accords diatoniques dans une tonalité majeure avec la formule de tensions pour débutants. Nommez chaque degré et chaque extension à voix haute. Transposez ensuite l’exercice dans une autre tonalité.</p>
+<p>한 메이저 키에서 입문 텐션 공식으로 일곱 개의 다이아토닉 코드를 차례대로 연주해 보세요. 각 도수와 추가한 익스텐션을 소리 내어 말한 뒤 다른 키로 조옮김합니다.</p>
 
-<p>Lorsque le choix des notes devient sûr, entraînez-vous dans des progressions ii-V-I. Jazzify peut vous aider à répéter les enchaînements d’accords, comparer vos voicings et relier ces formules d’extensions au son et au geste d’un vrai mouvement harmonique.</p>
+<p>음 선택이 익숙해지면 ii-V-I 진행에 적용하세요. Jazzify를 활용하면 코드 진행을 반복 연습하고 내 보이싱을 바로 비교하면서, 이 익스텐션 공식을 실제 화성 움직임의 소리와 손 감각으로 연결할 수 있습니다.</p>
 
-<h2 id="summary">Résumé</h2>
+<h2 id="summary">요약</h2>
 
 <ul>
-  <li>Un voicing est la sélection, l’ordre, l’espacement et la répartition des notes d’un accord.</li>
-  <li>Commencez par la tierce et la septième, puis ajoutez des tensions qui soutiennent la fonction de l’accord.</li>
-  <li>Un modèle de départ efficace est : Imaj7(9), iim7(9), iiim7, IVmaj7(9), V7(9,13), vim7(9) et viim7b5.</li>
-  <li>Dans un exercice majeur strictement diatonique, iii et vii omettent la 9e naturelle car elle sort de la gamme mère.</li>
-  <li>V7 accueille très couramment la 9e et la 13e ensemble.</li>
-  <li>Après avoir sélectionné les notes, soignez le registre et minimisez le déplacement des voix pour rendre la progression d’accords fluide.</li>
+  <li>보이싱은 코드 구성음을 선택하고 순서·간격·양손 분배를 설계하는 과정입니다.</li>
+  <li>3음과 7음으로 뼈대를 세운 뒤 코드 기능을 살리는 텐션을 추가하세요.</li>
+  <li>효과적인 입문 공식은 Imaj7(9), iim7(9), iiim7, IVmaj7(9), V7(9,13), vim7(9), viim7b5입니다.</li>
+  <li>순수 메이저 다이아토닉 연습에서는 iii와 vii의 내추럴 9th가 스케일 밖의 음이므로 생략합니다.</li>
+  <li>V7에는 9th와 13th를 함께 얹는 구성이 매우 널리 쓰입니다.</li>
+  <li>음을 고른 뒤에는 중음역대를 지키고 성부 이동을 최소화해 매끄러운 진행을 만드세요.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=how-to-build-jazz-piano-voicings_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="how-to-build-jazz-piano-voicings" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

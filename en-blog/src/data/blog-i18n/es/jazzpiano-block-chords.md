@@ -1,183 +1,183 @@
 ---
-title: "Block chords au piano jazz : diminués de passage et voicings Drop 2"
+title: "Block chords en el piano de jazz: acordes disminuidos de paso y voicings Drop 2"
 slug: "jazzpiano-block-chords"
 translationKey: "jazzpiano-block-chords"
-description: "Apprenez les block chords au piano jazz avec la technique locked hands, les accords diminués de passage, l’harmonisation des gammes bebop, les voicings Drop 2 et des exemples sur standards."
-primaryKeyword: "block chords piano jazz"
-secondaryKeywords: ["technique locked hands","accords diminués de passage","harmonisation gamme bebop","voicings drop 2"]
+description: "Aprende block chords en el piano de jazz con la técnica locked hands, acordes disminuidos de paso, armonización de la escala bebop, voicings Drop 2 y ejemplos prácticos de canciones."
+primaryKeyword: "block chords piano de jazz"
+secondaryKeywords: ["técnica locked hands","acordes disminuidos de paso","armonización de escala bebop","voicings drop 2"]
 originalUrl: "https://es.jazzify.jp/blog/jazzpiano-block-chords/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "theory-voicings"
-categoryLabel: "Théorie & voicings"
-tags: ["block chords piano jazz","technique locked hands","accords diminués de passage","harmonisation gamme bebop","voicings drop 2"]
+categoryLabel: "Teoría y voicings"
+tags: ["block chords piano de jazz","técnica locked hands","acordes disminuidos de paso","armonización de escala bebop","voicings drop 2"]
 relatedSlugs: ["music-intervals-for-piano","secondary-dominant-chords","two-handed-voicings-tension-resolution"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Les block chords transforment une simple ligne mélodique en une texture pianistique riche et rythmique. Dans l’approche classique « locked hands » (mains verrouillées), la mélodie reste au sommet, les voix intérieures se déplacent avec elle et la mélodie est souvent doublée une octave plus bas. Cette leçon développe ce son grâce aux renversements d’accords, aux accords diminués de passage, aux gammes bebop et aux voicings Drop 2.</p>
+<p>Los block chords convierten una melodía de una sola nota en una textura pianística llena y rítmica. En el enfoque clásico de <em>locked hands</em> (manos en bloque), la melodía se mantiene arriba, las voces internas se mueven con ella y la melodía suele duplicarse una octava más abajo. Esta lección desarrolla ese sonido con inversiones de acordes, acordes disminuidos de paso, escalas bebop y voicings Drop 2.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazzpiano-block-chords_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazzpiano-block-chords" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#what-are-jazz-piano-block-chords">Que sont les block chords au piano jazz ?</a></li><li><a href="#how-to-harmonize-a-melody">Comment harmoniser une mélodie</a></li><li><a href="#a-common-melody-pattern">Un motif mélodique courant</a></li><li><a href="#applying-block-chords-to-there-will-never-be-another-you">Appliquer les block chords à « There Will Never Be Another You »</a></li><li><a href="#minor-seventh-block-chords">Block chords mineurs 7</a></li><li><a href="#refining-the-voicing-with-drop-2">Affiner le voicing avec le Drop 2</a></li><li><a href="#song-examples">Exemples sur standards</a></li><li><a href="#minor-6-and-passing-diminished-chords">Mineur 6 et accords diminués de passage</a></li><li><a href="#minor-7-flat-5-from-minor-6">Mineur 7 quinte bémol à partir du mineur 6</a></li><li><a href="#melodic-minor-modes-and-altered-dominants">Modes mineurs mélodiques et dominantes altérées</a></li><li><a href="#practice-checklist">Checklist d’entraînement</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazzpiano-block-chords_top" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="top" data-article-slug="jazzpiano-block-chords" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Plan Coaching: prueba gratuita de 7 días, luego 13 $/mes durante 2 meses" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#what-are-jazz-piano-block-chords">¿Qué son los block chords en el piano de jazz?</a></li><li><a href="#how-to-harmonize-a-melody">Cómo armonizar una melodía</a></li><li><a href="#a-common-melody-pattern">Un patrón melódico habitual</a></li><li><a href="#applying-block-chords-to-there-will-never-be-another-you">Aplicación de los block chords en «There Will Never Be Another You»</a></li><li><a href="#minor-seventh-block-chords">Block chords con acordes de séptima menor</a></li><li><a href="#refining-the-voicing-with-drop-2">Refinar el voicing con Drop 2</a></li><li><a href="#song-examples">Ejemplos de canciones</a></li><li><a href="#minor-6-and-passing-diminished-chords">Acordes menores 6 y disminuidos de paso</a></li><li><a href="#minor-7-flat-5-from-minor-6">Menor 7 bemol 5 a partir de menor 6</a></li><li><a href="#melodic-minor-modes-and-altered-dominants">Modos de la escala menor melódica y dominantes alterados</a></li><li><a href="#practice-checklist">Lista de verificación de práctica</a></li></ol></nav>
 
-<h2 id="what-are-jazz-piano-block-chords">Que sont les block chords au piano jazz ?</h2>
+<h2 id="what-are-jazz-piano-block-chords">¿Qué son los block chords en el piano de jazz?</h2>
 
-<p>Une ligne en block chords harmonise chaque note de la mélodie par un accord placé en dessous. Toutes les notes bougent dans le même rythme, créant le son d’une section de cuivres compacte au piano. Un bon point de départ consiste à jouer un accord serré à quatre sons à la main droite tout en doublant la mélodie une octave plus bas à la main gauche.</p>
+<p>Una línea de block chords armoniza cada nota de la melodía con un acorde debajo. Las notas se mueven con el mismo ritmo, creando en el piano el sonido de una sección compacta de vientos. Un punto de partida práctico es un acorde de cuatro notas en posición cerrada en la mano derecha, con la melodía duplicada por la mano izquierda.</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/blockchord-2.jpg" alt="Texture de base des block chords au piano jazz" width="605" height="116" loading="lazy" decoding="async"><figcaption>Une note mélodique soutenue par un voicing compact.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/blockchord-2.jpg" alt="Textura básica de block chords en el piano de jazz" width="605" height="116" loading="lazy" decoding="async"><figcaption>Una nota de la melodía apoyada por un voicing de acorde compacto.</figcaption></figure>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/25-3.jpg" alt="Voicing block chord en technique locked hands" width="614" height="228" loading="lazy" decoding="async"><figcaption>La mélodie reste la voix supérieure tandis que l’harmonie bouge dans le même rythme.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/25-3.jpg" alt="Voicing de block chord con técnica locked hands" width="614" height="228" loading="lazy" decoding="async"><figcaption>La melodía permanece en la voz superior mientras la armonía se mueve con el mismo ritmo.</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/01-block-chords.mp3" type="audio/mpeg">Votre navigateur ne prend pas en charge l’élément audio.</audio><figcaption>Sonorité de base des block chords avec la mélodie harmonisée en rythme parallèle.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/01-block-chords.mp3" type="audio/mpeg">Tu navegador no admite el elemento de audio.</audio><figcaption>Sonido básico de block chords con la melodía armonizada en ritmo paralelo.</figcaption></figure>
 
-<h2 id="how-to-harmonize-a-melody">Comment harmoniser une mélodie</h2>
+<h2 id="how-to-harmonize-a-melody">Cómo armonizar una melodía</h2>
 
-<p>Commencez par identifier l’accord sous chaque note de la mélodie. Si la mélodie est une note d’accord, placez un renversement de l’accord courant en dessous. Gardez la mélodie au sommet et choisissez le renversement offrant le mouvement de voix intérieures le plus fluide.</p>
+<p>Empieza identificando el acorde que hay debajo de cada nota de la melodía. Si la melodía es una nota del acorde, coloca debajo una inversión del acorde actual. Mantén la melodía arriba y elige la inversión que produzca un movimiento suave de las voces internas.</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/26-3.jpg" alt="Étapes pour harmoniser une mélodie jazz en block chords" width="295" height="389" loading="lazy" decoding="async"><figcaption>Associez chaque note mélodique à une note d’accord ou à une harmonie de passage maîtrisée.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/26-3.jpg" alt="Pasos para armonizar una melodía de jazz con block chords" width="295" height="389" loading="lazy" decoding="async"><figcaption>Empareja cada nota melódica con una nota del acorde o una armonía de paso controlada.</figcaption></figure>
 
-<h3>Quand la tierce est au sommet</h3>
+<h3>Cuando la tercera está arriba</h3>
 
-<p>Si la mélodie tombe sur la tierce de l’accord, renversez le voicing pour placer la tierce tout en haut. Évitez les sauts inutiles dans les voix intérieures : la ligne doit donner la sensation d’un geste continu plutôt que d’une succession de positions sans lien.</p>
+<p>Si la melodía es la tercera del acorde, invierte el voicing de modo que la tercera sea la nota más aguda. Evita saltos innecesarios en las voces internas; la línea debe sentirse como un solo gesto conectado, no como una secuencia de posiciones sin relación entre sí.</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/27-3.jpg" alt="Voicing block chord avec la tierce au sommet" width="576" height="210" loading="lazy" decoding="async"><figcaption>Un renversement choisi pour placer la tierce à la mélodie.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/27-3.jpg" alt="Voicing de block chord con la tercera en la voz superior" width="576" height="210" loading="lazy" decoding="async"><figcaption>Una inversión elegida para situar la tercera en la melodía.</figcaption></figure>
 
-<h3>Quand la quinte est au sommet</h3>
+<h3>Cuando la quinta está arriba</h3>
 
-<p>Le même procédé s’applique lorsque la quinte est la note de mélodie. Placez les notes de l’accord en dessous dans le renversement le plus proche, puis vérifiez que chaque voix se déplace par degré conjoint ou petit intervalle dès que possible.</p>
+<p>El mismo proceso funciona cuando la quinta es la nota de la melodía. Coloca las notas del acorde por debajo en la inversión disponible más cercana y comprueba que cada voz se desplace por grado conjunto o mediante un intervalo pequeño siempre que sea posible.</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/28-2.jpg" alt="Voicing block chord avec la quinte au sommet" width="596" height="207" loading="lazy" decoding="async"><figcaption>Un voicing en position serrée avec la quinte en note de tête.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/28-2.jpg" alt="Voicing de block chord con la quinta en la voz superior" width="596" height="207" loading="lazy" decoding="async"><figcaption>Un voicing en posición cerrada con la quinta como nota principal.</figcaption></figure>
 
-<h2 id="a-common-melody-pattern">Un motif mélodique courant</h2>
+<h2 id="a-common-melody-pattern">Un patrón melódico habitual</h2>
 
-<p>Les mélodies jazz circulent fréquemment entre notes d’accord et notes de gamme. Harmoniser chaque note avec la même qualité d’accord peut sonner raide. Une solution plus idiomatique alterne l’accord principal avec un accord diminué de passage, surtout lorsque la mélodie suit une gamme bebop.</p>
+<p>Las melodías de jazz se mueven con frecuencia entre notas del acorde y notas de la escala. Armonizar todas las notas con el mismo tipo de acorde puede sonar rígido. Una solución más idiomática alterna el acorde principal con un acorde disminuido de paso, sobre todo cuando la melodía recorre una escala bebop.</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/blockchord.jpg" alt="Motif mélodique courant en block chords" width="299" height="805" loading="lazy" decoding="async"><figcaption>Un exemple plus long montrant comment harmoniser une mélodie mobile en continu.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/blockchord.jpg" alt="Patrón melódico habitual de block chords" width="299" height="805" loading="lazy" decoding="async"><figcaption>Un ejemplo más extenso que muestra cómo una melodía en movimiento puede armonizarse de forma continua.</figcaption></figure>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/30-1.jpg" alt="Motif de block chords avec diminué de passage" width="301" height="234" loading="lazy" decoding="async"><figcaption>Les notes d’accord alternent avec une structure diminuée de passage.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/30-1.jpg" alt="Patrón de block chords con acorde disminuido de paso" width="301" height="234" loading="lazy" decoding="async"><figcaption>Las notas del acorde se alternan con una estructura disminuida de paso.</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/02-block-chords-example.mp3" type="audio/mpeg">Votre navigateur ne prend pas en charge l’élément audio.</audio><figcaption>Un motif mélodique concret harmonisé par alternance de block chords.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/02-block-chords-example.mp3" type="audio/mpeg">Tu navegador no admite el elemento de audio.</audio><figcaption>Un patrón melódico práctico armonizado con block chords alternados.</figcaption></figure>
 
-<h2 id="applying-block-chords-to-there-will-never-be-another-you">Appliquer les block chords à « There Will Never Be Another You »</h2>
+<h2 id="applying-block-chords-to-there-will-never-be-another-you">Aplicación de los block chords en «There Will Never Be Another You»</h2>
 
-<p>Les standards constituent le meilleur terrain pour tester la méthode. Jouez d’abord la mélodie seule, puis repérez les notes d’accord, les tensions et les notes de passage chromatiques. N’ajoutez l’harmonie qu’une fois le galbe mélodique et le phrasé bien assurés.</p>
+<p>Los standards son el mejor lugar para poner a prueba el método. Toca primero la melodía sola y luego identifica notas del acorde, tensiones y notas de paso cromáticas. Añade la armonía únicamente cuando el contorno melódico y el fraseo te resulten seguros.</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/31-1.jpg" alt="Extrait en block chords de There Will Never Be Another You" width="732" height="204" loading="lazy" decoding="async"><figcaption>Première application en block chords sur une progression de standard.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/31-1.jpg" alt="Extracto en block chords de There Will Never Be Another You" width="732" height="204" loading="lazy" decoding="async"><figcaption>Aplicación inicial de block chords sobre una progresión de standard.</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/03-there-will-never-be-another-you.mp3" type="audio/mpeg">Votre navigateur ne prend pas en charge l’élément audio.</audio><figcaption>Traitement en block chords de « There Will Never Be Another You ».</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/03-there-will-never-be-another-you.mp3" type="audio/mpeg">Tu navegador no admite el elemento de audio.</audio><figcaption>Tratamiento en block chords de «There Will Never Be Another You».</figcaption></figure>
 
-<h3>Mesure 9</h3>
+<h3>Compás 9</h3>
 
-<p>Lorsqu’une nouvelle phrase commence, réinitialisez le voicing autour de la note mélodique en cours au lieu de forcer le maintien de la position précédente. Le rythme harmonique et la conduite des voix doivent épouser l’articulation des phrases.</p>
+<p>Al iniciar una nueva frase, restablece el voicing en torno a la nota actual de la melodía en lugar de forzar la forma de mano anterior. El ritmo armónico y la conducción de voces deben acompañar el límite de la frase.</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/32-1.jpg" alt="Voicing block chord de la mesure 9" width="612" height="237" loading="lazy" decoding="async"><figcaption>Un nouveau renversement garde la phrase suivante liée et confortable à jouer.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/32-1.jpg" alt="Voicing de block chord en el compás 9" width="612" height="237" loading="lazy" decoding="async"><figcaption>Una nueva inversión mantiene la siguiente frase conectada y cómoda de tocar.</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/04-there-will-never-be-another-you-variation.mp3" type="audio/mpeg">Votre navigateur ne prend pas en charge l’élément audio.</audio><figcaption>La variante de la mesure 9 en contexte.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/04-there-will-never-be-another-you-variation.mp3" type="audio/mpeg">Tu navegador no admite el elemento de audio.</audio><figcaption>La variación del compás 9 en contexto.</figcaption></figure>
 
-<h3>Quand #4 est à la mélodie</h3>
+<h3>Cuando la melodía es #4</h3>
 
-<p>Une note mélodique #4 sert souvent de tension ou de liaison chromatique. Ne la forcez pas automatiquement dans l’accord de septième de base. Essayez plutôt un accord diminué de passage ou un autre voicing issu de la gamme qui préserve intacte la mélodie.</p>
+<p>Una nota melódica #4 suele funcionar como tensión o conexión cromática. No la fuerces automáticamente dentro del acorde de séptima básico. Prueba un acorde disminuido de paso u otro voicing derivado de la escala que mantenga intacta la melodía.</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/33-1.jpg" alt="Harmonisation en block chords avec la quarte augmentée à la mélodie" width="355" height="381" loading="lazy" decoding="async"><figcaption>Un voicing de passage soutient le #4 sans altérer la mélodie écrite.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/33-1.jpg" alt="Armonización con block chords con la cuarta aumentada en la melodía" width="355" height="381" loading="lazy" decoding="async"><figcaption>Un voicing de paso respalda #4 sin alterar la melodía escrita.</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/05-sharp-four-melody.mp3" type="audio/mpeg">Votre navigateur ne prend pas en charge l’élément audio.</audio><figcaption>Écoutez comment le #4 se fond dans la ligne harmonisée.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/05-sharp-four-melody.mp3" type="audio/mpeg">Tu navegador no admite el elemento de audio.</audio><figcaption>Escucha cómo se mueve la #4 a través de la línea armonizada.</figcaption></figure>
 
-<h3>La septième et la neuvième peuvent servir de notes de tête</h3>
+<h3>La séptima y la novena pueden ser notas principales</h3>
 
-<p>La septième et la neuvième sont suffisamment stables pour occuper la voix supérieure d’un block chord. Les deux solutions notées ci-dessous sont valables ; choisissez celle qui offre la ligne la plus fluide et le meilleur registre.</p>
+<p>La séptima y la novena son lo bastante estables como para usarse en la voz superior de un voicing en bloque. Las dos soluciones escritas abajo son válidas; elige la que ofrezca la línea más fluida y el mejor registro.</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/34-3.png" alt="Deux choix valides de block chords pour septième et neuvième à la mélodie" width="430" height="431" loading="lazy" decoding="async"><figcaption>Les deux voicings fonctionnent : jugez-les à la conduite des voix et à l’oreille.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/34-3.png" alt="Dos opciones válidas de block chord para melodías en la séptima y la novena" width="430" height="431" loading="lazy" decoding="async"><figcaption>Cualquiera de los dos voicings funciona; júzgalo por la conducción de voces y el sonido.</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/06-diminished-passing-chord.mp3" type="audio/mpeg">Votre navigateur ne prend pas en charge l’élément audio.</audio><figcaption>Une solution avec diminué de passage reliant les notes de tête.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/06-diminished-passing-chord.mp3" type="audio/mpeg">Tu navegador no admite el elemento de audio.</audio><figcaption>Una solución con disminuido de paso que conecta las notas principales.</figcaption></figure>
 
-<h2 id="minor-seventh-block-chords">Block chords mineurs 7</h2>
+<h2 id="minor-seventh-block-chords">Block chords con acordes de séptima menor</h2>
 
-<p>Pour un accord mineur 7, commencez par les renversements de m7 et les notes de couleur associées. Gardez la tierce mineure et la septième bien lisibles, puis utilisez les notes voisines de la gamme pour relier les sons mélodiques.</p>
+<p>Para un acorde de séptima menor, empieza con inversiones de m7 y notas de color relacionadas. Mantén claras la tercera menor y la séptima características, y utiliza luego notas cercanas de la escala para conectar las notas de la melodía.</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/35-2.jpg" alt="Voicings block chords mineurs 7 au piano jazz" width="651" height="399" loading="lazy" decoding="async"><figcaption>Renversements mineurs 7 organisés sous la mélodie.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/35-2.jpg" alt="Voicings de block chords con acordes de séptima menor en el piano de jazz" width="651" height="399" loading="lazy" decoding="async"><figcaption>Inversiones de séptima menor organizadas bajo la melodía.</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/07-minor-seventh-block-chords.mp3" type="audio/mpeg">Votre navigateur ne prend pas en charge l’élément audio.</audio><figcaption>Block chords mineurs 7 évoluant sous une ligne mélodique.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/07-minor-seventh-block-chords.mp3" type="audio/mpeg">Tu navegador no admite el elemento de audio.</audio><figcaption>Block chords de séptima menor moviéndose bajo una línea melódica.</figcaption></figure>
 
-<h2 id="refining-the-voicing-with-drop-2">Affiner le voicing avec le Drop 2</h2>
+<h2 id="refining-the-voicing-with-drop-2">Refinar el voicing con Drop 2</h2>
 
-<p>Les voicings serrés à quatre voix peuvent vite devenir chargés dans le registre médium. Pour créer un voicing Drop 2, prenez la deuxième note en partant du haut et descendez-la d’une octave. La mélodie et l’identité de l’accord restent identiques, mais l’accord s’ouvre et devient souvent plus facile à équilibrer.</p>
+<p>Los voicings cerrados de cuatro notas pueden volverse densos en el registro medio. Para crear un voicing Drop 2, toma la segunda nota contando desde arriba y bájala una octava. La melodía y la identidad del acorde se mantienen iguales, pero el voicing queda más abierto y suele resultar más fácil de equilibrar.</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/36-2.jpg" alt="Block chord en position serrée avant transformation Drop 2" width="584" height="374" loading="lazy" decoding="async"><figcaption>Partez d’une harmonisation complète en position serrée.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/36-2.jpg" alt="Block chord en posición cerrada antes de aplicar Drop 2" width="584" height="374" loading="lazy" decoding="async"><figcaption>Empieza con una armonización completa en posición cerrada.</figcaption></figure>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/37-1.jpg" alt="Transformation Drop 2 d’un block chord" width="631" height="221" loading="lazy" decoding="async"><figcaption>Descendez la deuxième voix à partir du haut d’une octave.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/37-1.jpg" alt="Transformación Drop 2 de un block chord" width="631" height="221" loading="lazy" decoding="async"><figcaption>Baja una octava la segunda voz contando desde arriba.</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/08-scale-harmonization.mp3" type="audio/mpeg">Votre navigateur ne prend pas en charge l’élément audio.</audio><figcaption>Une gamme harmonisée avec cette approche de voicing affinée.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/08-scale-harmonization.mp3" type="audio/mpeg">Tu navegador no admite el elemento de audio.</audio><figcaption>Una escala armonizada con el enfoque de voicing refinado.</figcaption></figure>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/38-1.jpg" alt="Exercice étendu de block chords Drop 2" width="322" height="799" loading="lazy" decoding="async"><figcaption>Travaillez la transformation à travers un exercice mélodique plus long.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/38-1.jpg" alt="Ejercicio extendido de block chords con Drop 2" width="322" height="799" loading="lazy" decoding="async"><figcaption>Practica la transformación a lo largo de un ejercicio melódico más largo.</figcaption></figure>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/39-1.jpg" alt="Enchaînement courant en voicing Drop 2" width="301" height="217" loading="lazy" decoding="async"><figcaption>Un motif de voicings compact à apprendre dans plusieurs tonalités.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/39-1.jpg" alt="Movimiento habitual de voicing Drop 2" width="301" height="217" loading="lazy" decoding="async"><figcaption>Un patrón compacto de voicing que vale la pena aprender en varias tonalidades.</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/09-common-voicing-pattern.mp3" type="audio/mpeg">Votre navigateur ne prend pas en charge l’élément audio.</audio><figcaption>Un enchaînement Drop 2 courant joué en une phrase continue.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/09-common-voicing-pattern.mp3" type="audio/mpeg">Tu navegador no admite el elemento de audio.</audio><figcaption>Un movimiento habitual en Drop 2 tocado como una frase conectada.</figcaption></figure>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/40-1.jpg" alt="Voicing block chord avec tension ajoutée" width="434" height="218" loading="lazy" decoding="async"><figcaption>N’ajoutez des tensions que lorsque la mélodie et les voix intérieures restent claires.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/40-1.jpg" alt="Voicing de block chord con tensión añadida" width="434" height="218" loading="lazy" decoding="async"><figcaption>Añade tensiones solo cuando la melodía y las voces internas sigan sonando claras.</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/10-tension-voicing.mp3" type="audio/mpeg">Votre navigateur ne prend pas en charge l’élément audio.</audio><figcaption>Un voicing enrichi intégré dans la ligne en block chords.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/10-tension-voicing.mp3" type="audio/mpeg">Tu navegador no admite el elemento de audio.</audio><figcaption>Un voicing con tensiones integrado en la línea de block chords.</figcaption></figure>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/41-1.jpg" alt="Exemple de comping en block chords au piano jazz" width="723" height="409" loading="lazy" decoding="async"><figcaption>Ces voicings s’adaptent également à des figures rythmiques de comping.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/41-1.jpg" alt="Ejemplo de comping con block chords en el piano de jazz" width="723" height="409" loading="lazy" decoding="async"><figcaption>Los voicings también pueden adaptarse a figuras rítmicas de comping.</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/11-block-chord-comping.mp3" type="audio/mpeg">Votre navigateur ne prend pas en charge l’élément audio.</audio><figcaption>Un exemple de comping reprenant le même vocabulaire de voicings.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/11-block-chord-comping.mp3" type="audio/mpeg">Tu navegador no admite el elemento de audio.</audio><figcaption>Un ejemplo de comping que utiliza el mismo vocabulario de voicings.</figcaption></figure>
 
-<h2 id="song-examples">Exemples sur standards</h2>
+<h2 id="song-examples">Ejemplos de canciones</h2>
 
-<p>Écoutez particulièrement l’équilibre de la mélodie, la fluidité des voix intérieures et la régularité de l’attaque rythmique. Ces extraits montrent comment la technique s’adapte au tempo, au registre et au rythme harmonique.</p>
+<p>Presta atención al equilibrio de la melodía, la suavidad de las voces internas y la firmeza del ataque rítmico. Estos ejemplos muestran cómo cambia la técnica según el tempo, el registro y el ritmo armónico.</p>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/12-my-one-and-only-love.mp3" type="audio/mpeg">Votre navigateur ne prend pas en charge l’élément audio.</audio><figcaption>Exemple en block chords sur « My One and Only Love ».</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/12-my-one-and-only-love.mp3" type="audio/mpeg">Tu navegador no admite el elemento de audio.</audio><figcaption>Ejemplo en block chords de «My One and Only Love».</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/13-in-a-sentimental-mood.mp3" type="audio/mpeg">Votre navigateur ne prend pas en charge l’élément audio.</audio><figcaption>Exemple en block chords sur « In a Sentimental Mood ».</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/13-in-a-sentimental-mood.mp3" type="audio/mpeg">Tu navegador no admite el elemento de audio.</audio><figcaption>Ejemplo en block chords de «In a Sentimental Mood».</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/14-there-will-never-be-another-you-drop-two.mp3" type="audio/mpeg">Votre navigateur ne prend pas en charge l’élément audio.</audio><figcaption>« There Will Never Be Another You » avec une texture Drop 2 plus aérée.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/14-there-will-never-be-another-you-drop-two.mp3" type="audio/mpeg">Tu navegador no admite el elemento de audio.</audio><figcaption>«There Will Never Be Another You» con una textura Drop 2 más abierta.</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/15-on-the-sunny-side-of-the-street.mp3" type="audio/mpeg">Votre navigateur ne prend pas en charge l’élément audio.</audio><figcaption>Exemple en block chords sur « On the Sunny Side of the Street ».</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/15-on-the-sunny-side-of-the-street.mp3" type="audio/mpeg">Tu navegador no admite el elemento de audio.</audio><figcaption>Ejemplo en block chords de «On the Sunny Side of the Street».</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/16-on-green-dolphin-street.mp3" type="audio/mpeg">Votre navigateur ne prend pas en charge l’élément audio.</audio><figcaption>Exemple en block chords sur « On Green Dolphin Street ».</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/16-on-green-dolphin-street.mp3" type="audio/mpeg">Tu navegador no admite el elemento de audio.</audio><figcaption>Ejemplo en block chords de «On Green Dolphin Street».</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/17-polkadots-and-moonbeams.mp3" type="audio/mpeg">Votre navigateur ne prend pas en charge l’élément audio.</audio><figcaption>Exemple en block chords sur « Polka Dots and Moonbeams ».</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/17-polkadots-and-moonbeams.mp3" type="audio/mpeg">Tu navegador no admite el elemento de audio.</audio><figcaption>Ejemplo en block chords de «Polka Dots and Moonbeams».</figcaption></figure>
 
-<h2 id="minor-6-and-passing-diminished-chords">Mineur 6 et accords diminués de passage</h2>
+<h2 id="minor-6-and-passing-diminished-chords">Acordes menores 6 y disminuidos de paso</h2>
 
-<p>Pour une sonorité C mineur, alternez <strong>Cm6</strong> et <strong>Bdim7</strong>. Leurs notes s’emboîtent naturellement et forment une ligne harmonisée fluide à huit notes lorsqu’on les applique à la gamme bebop mineure mélodique de C. La note chromatique ajoutée se situe entre les degrés 5 et 6.</p>
+<p>Para un sonido menor en C, alterna <strong>Cm6</strong> y <strong>Bdim7</strong>. Sus notas se entrelazan de forma natural y producen una línea fluida armonizada de ocho notas al aplicarse a la escala bebop menor melódica de C. La nota cromática añadida se sitúa entre los grados 5 y 6 de la escala.</p>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/18-cm6-bdim7.wav" type="audio/wav">Votre navigateur ne prend pas en charge l’élément audio.</audio><figcaption>Cm6 et Bdim7 alternent sous la gamme bebop mineure mélodique de C.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/18-cm6-bdim7.wav" type="audio/wav">Tu navegador no admite el elemento de audio.</audio><figcaption>Cm6 y Bdim7 se alternan debajo de la escala bebop menor melódica de C.</figcaption></figure>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/576050a33ae5dcdd83294feff899cbdf.png" alt="Harmonisation Cm6 et Bdim7 de la gamme bebop mineure mélodique de C" width="648" height="330" loading="lazy" decoding="async"><figcaption>Cm6 et Bdim7 alternent pour garder les notes d’accord alignées sur les temps.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/576050a33ae5dcdd83294feff899cbdf.png" alt="Armonización con Cm6 y Bdim7 de la escala bebop menor melódica de C" width="648" height="330" loading="lazy" decoding="async"><figcaption>Cm6 y Bdim7 se alternan para mantener las notas del acorde alineadas con el pulso.</figcaption></figure>
 
-<h2 id="minor-7-flat-5-from-minor-6">Mineur 7 quinte bémol à partir du mineur 6</h2>
+<h2 id="minor-7-flat-5-from-minor-6">Menor 7 bemol 5 a partir de menor 6</h2>
 
-<p>Am7b5 et Cm6 contiennent les quatre mêmes notes : A, C, Eb et G. Cela permet d’utiliser exactement le même système de voicings pour harmoniser une gamme bebop A Locrien ♮2. Ajoutez la note de passage chromatique entre la fondamentale et la septième pour obtenir la gamme à huit notes.</p>
+<p>Am7b5 y Cm6 contienen las mismas cuatro notas: A, C, Eb y G. Esto permite que el mismo sistema de voicings armonice la escala bebop locria natural 2 de A. Añade la nota cromática de paso entre la fundamental y la séptima para formar la línea de ocho notas.</p>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/19-am7b5-cm6.wav" type="audio/wav">Votre navigateur ne prend pas en charge l’élément audio.</audio><figcaption>Am7b5 entendu à travers la structure équivalente de Cm6.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/19-am7b5-cm6.wav" type="audio/wav">Tu navegador no admite el elemento de audio.</audio><figcaption>Am7b5 escuchado a través de la estructura de voicing equivalente de Cm6.</figcaption></figure>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/4532a2c4c358c30b762b7de586d50160.png" alt="Harmonisation Am7b5 et Cm6 avec la gamme bebop Locrien naturel 2" width="656" height="317" loading="lazy" decoding="async"><figcaption>Am7b5 et Cm6 partagent exactement le même contenu en hauteurs.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/4532a2c4c358c30b762b7de586d50160.png" alt="Armonización de Am7b5 y Cm6 con la escala bebop locria natural 2" width="656" height="317" loading="lazy" decoding="async"><figcaption>Am7b5 y Cm6 comparten exactamente las mismas notas.</figcaption></figure>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/323df87b81a721b170d9f4bafc0bbf25.png" alt="Cm6 équivaut à Am7b5 et Bdim7 équivaut à G#dim7" width="884" height="482" loading="lazy" decoding="async"><figcaption>Ces équivalences d’accords expliquent pourquoi les deux harmonisations de gamme bebop sont identiques.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/323df87b81a721b170d9f4bafc0bbf25.png" alt="Cm6 equivale a Am7b5 y Bdim7 equivale a G#dim7" width="884" height="482" loading="lazy" decoding="async"><figcaption>Las equivalencias entre acordes explican por qué ambas armonizaciones de escala bebop son idénticas.</figcaption></figure>
 
-<h2 id="melodic-minor-modes-and-altered-dominants">Modes mineurs mélodiques et dominantes altérées</h2>
+<h2 id="melodic-minor-modes-and-altered-dominants">Modos de la escala menor melódica y dominantes alterados</h2>
 
-<p>C mineur mélodique, A Locrien ♮2, B altéré et F Lydien dominant sont des modes de la même gamme mère. Ce lien permet aux voicings de Cm6 et Bdim7 de fournir l’harmonisation d’une ligne en B altéré.</p>
+<p>C menor melódica, A locria natural 2, B alterada y F lidia dominante son modos de la misma escala madre. Esa conexión permite que los voicings de Cm6 y Bdim7 proporcionen las armonías para una línea en B alterado.</p>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/4d1c31f8b0807b3976260f4947d028d1-1.png" alt="Modes de C mineur mélodique avec étiquettes courtes en anglais" width="513" height="216" loading="lazy" decoding="async"><figcaption>C mineur mélodique et ses sept modes ; les étiquettes compactes identifient chaque position modale.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/4d1c31f8b0807b3976260f4947d028d1-1.png" alt="Modos de C menor melódico con etiquetas compactas en inglés" width="513" height="216" loading="lazy" decoding="async"><figcaption>C menor melódico y sus siete modos; las etiquetas compactas identifican cada posición modal.</figcaption></figure>
 
-<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/20-b-altered-harmonization.wav" type="audio/wav">Votre navigateur ne prend pas en charge l’élément audio.</audio><figcaption>B altéré harmonisé avec les structures Cm6 et Bdim7 issues de C mineur mélodique.</figcaption></figure>
+<figure class="audio-example"><audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/audio/20-b-altered-harmonization.wav" type="audio/wav">Tu navegador no admite el elemento de audio.</audio><figcaption>B alterado armonizado con estructuras de Cm6 y Bdim7 procedentes de C menor melódico.</figcaption></figure>
 
-<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/93989ce6cac70b34db58b53346deaf99.png" alt="B7 altéré harmonisé avec Cm6 et Bdim7" width="613" height="333" loading="lazy" decoding="async"><figcaption>B7 altéré puise dans C mineur mélodique, donc Cm6 et Bdim7 fournissent la matière des block chords.</figcaption></figure>
+<figure><img src="https://jazzify-cdn.com/blog/jazzpiano-block-chords/images/93989ce6cac70b34db58b53346deaf99.png" alt="B7 alterado armonizado con Cm6 y Bdim7" width="613" height="333" loading="lazy" decoding="async"><figcaption>B7 alterado se deriva de C menor melódico, por lo que Cm6 y Bdim7 aportan el material de block chords.</figcaption></figure>
 
-<h2 id="practice-checklist">Checklist d’entraînement</h2>
+<h2 id="practice-checklist">Lista de verificación de práctica</h2>
 
 <ul>
-  <li>Gardez la mélodie nettement au-dessus des voix intérieures.</li>
-  <li>Utilisez les renversements d’accord lorsque la mélodie est une note d’accord.</li>
-  <li>Employez des accords diminués de passage pour relier les notes de gamme et les chromatismes.</li>
-  <li>Travaillez lentement l’harmonisation des gammes bebop dans toutes les tonalités.</li>
-  <li>Convertissez vos voicings serrés en Drop 2 lorsque le registre médium paraît trop dense.</li>
-  <li>Appliquez la technique à deux ou quatre mesures d’un standard avant d’aborder un chorus entier.</li>
+  <li>Mantén la melodía claramente por encima de las voces internas.</li>
+  <li>Usa inversiones del acorde cuando la melodía sea una nota del acorde.</li>
+  <li>Emplea acordes disminuidos de paso para conectar notas de la escala y cromáticas.</li>
+  <li>Practica lentamente la armonización de la escala bebop en todas las tonalidades.</li>
+  <li>Convierte los voicings cerrados en Drop 2 cuando el registro medio suene demasiado cargado.</li>
+  <li>Aplica la técnica a dos o cuatro compases de un standard antes de intentar un chorus completo.</li>
 </ul>
 
-<blockquote><strong>Astuce de travail :</strong> jouez la mélodie seule, puis les voix intérieures seules, et enfin la texture complète en block chords. Les défauts d’équilibre et de conduite des voix sautent immédiatement aux oreilles.</blockquote>
+<blockquote><strong>Consejo de práctica:</strong> Toca primero la melodía sola, después solo las voces internas y por último la textura completa de block chords. Así es mucho más fácil escuchar los problemas de equilibrio y conducción de voces.</blockquote>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazzpiano-block-chords_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazzpiano-block-chords" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazzpiano-block-chords_bottom" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="bottom" data-article-slug="jazzpiano-block-chords" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Campaña del plan Coaching: prueba gratuita + primeros 2 meses por 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

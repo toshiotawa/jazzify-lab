@@ -1,155 +1,155 @@
 ---
-title: "Meilleur clavier MIDI pour le piano jazz : touches, toucher et connectivité"
+title: "Mejor teclado MIDI para piano jazz: teclas, tacto y conectividad"
 slug: "best-midi-keyboard-for-jazz-piano"
 translationKey: "best-midi-keyboard-for-jazz-piano"
-description: "Trouvez le meilleur clavier MIDI pour le piano jazz : comparez 49, 61 et 88 touches, le toucher lesté, la connectivité USB et la latence pour travailler dans le navigateur."
-primaryKeyword: "meilleur clavier MIDI piano jazz"
-secondaryKeywords: ["clavier MIDI piano jazz","clavier MIDI 61 touches jazz","clavier MIDI toucher lesté","clavier Web MIDI"]
+description: "Encuentra el mejor teclado MIDI para piano jazz: compara 49, 61 y 88 teclas, acción contrapesada, conectividad USB y latencia para practicar en el navegador."
+primaryKeyword: "mejor teclado MIDI piano jazz"
+secondaryKeywords: ["teclado MIDI piano jazz","teclado MIDI 61 teclas jazz","teclado MIDI contrapesado","teclado Web MIDI"]
 originalUrl: "https://es.jazzify.jp/blog/best-midi-keyboard-for-jazz-piano/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "gear-setup"
-categoryLabel: "Matériel & config"
-tags: ["meilleur clavier MIDI piano jazz","clavier MIDI piano jazz","clavier MIDI 61 touches jazz","clavier MIDI toucher lesté","clavier Web MIDI"]
+categoryLabel: "Equipo y configuración"
+tags: ["mejor teclado MIDI piano jazz","teclado MIDI piano jazz","teclado MIDI 61 teclas jazz","teclado MIDI contrapesado","teclado Web MIDI"]
 relatedSlugs: ["midi-piano-learning-software","web-midi-browser-support-piano","midi-keyboard-vs-digital-piano-jazz"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Le <strong>meilleur clavier MIDI pour le piano jazz</strong> dépend de l’endroit où vous travaillez, de votre besoin éventuel d’un véritable toucher lourd et de la façon dont vous le reliez à votre ordinateur ou tablette. Les voicings jazz couvrent une large étendue — un G13 rootless peut dépasser l’octave — si bien que le nombre de touches et le type de mécanique comptent plus pour votre confort quotidien que le nom de la marque.</p>
+<p>El <strong>mejor teclado MIDI para piano jazz</strong> depende de dónde practiques, de si necesitas un auténtico tacto contrapesado y de cómo lo conectes a tu ordenador o tableta. Los voicings de jazz abarcan un registro amplio —un G13 rootless puede superar una octava—, así que el número de teclas y el tipo de acción influyen más en tu comodidad diaria que el nombre de la marca.</p>
 
-<p>Ce guide compare les formats 49, 61 et 88 touches, explique les différences entre toucher semi-lesté et mécanique marteau, et passe en revue la connectivité indispensable pour les applications web et votre DAW.</p>
+<p>Esta guía compara los formatos de 49, 61 y 88 teclas, explica las diferencias entre acción semicontrapesada y acción de martillo, y repasa la conectividad indispensable para aplicaciones web y tu DAW.</p>
 
 <p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=best-midi-keyboard-for-jazz-piano_top" aria-label="Essayez Jazzify gratuitement — sachez exactement quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="best-midi-keyboard-for-jazz-piano" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#why-jazz-pianists-have-different-midi-keyboard-needs">Pourquoi les pianistes de jazz ont des besoins MIDI spécifiques</a></li><li><a href="#49-vs-61-vs-88-keys-for-jazz-practice">49, 61 ou 88 touches pour travailler le jazz ?</a></li><li><a href="#key-action-types-explained">Les différents types de toucher expliqués</a></li><li><a href="#connectivity-what-to-look-for-in-2026">Connectivité : que privilégier en 2026 ?</a></li><li><a href="#features-that-help-jazz-practice-specifically">Les fonctions vraiment utiles pour le jazz</a></li><li><a href="#recommended-controllers-by-use-case">Claviers recommandés selon l’usage</a></li><li><a href="#latency-and-browser-based-practice">Latence et pratique dans le navigateur</a></li><li><a href="#common-buying-mistakes">Erreurs d’achat courantes</a></li><li><a href="#headphones-speakers-and-room-setup">Casque, enceintes et installation</a></li><li><a href="#setting-up-your-keyboard-for-daily-jazz-practice">Configurer votre clavier pour la pratique quotidienne</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#why-jazz-pianists-have-different-midi-keyboard-needs">Por qué los pianistas de jazz tienen necesidades MIDI específicas</a></li><li><a href="#49-vs-61-vs-88-keys-for-jazz-practice">¿49, 61 u 88 teclas para practicar jazz?</a></li><li><a href="#key-action-types-explained">Tipos de acción de tecla explicados</a></li><li><a href="#connectivity-what-to-look-for-in-2026">Conectividad: qué priorizar en 2026</a></li><li><a href="#features-that-help-jazz-practice-specifically">Funciones realmente útiles para el jazz</a></li><li><a href="#recommended-controllers-by-use-case">Controladores recomendados según el uso</a></li><li><a href="#latency-and-browser-based-practice">Latencia y práctica en el navegador</a></li><li><a href="#common-buying-mistakes">Errores habituales al comprar</a></li><li><a href="#headphones-speakers-and-room-setup">Auriculares, altavoces y montaje</a></li><li><a href="#setting-up-your-keyboard-for-daily-jazz-practice">Configurar tu teclado para la práctica diaria</a></li><li><a href="#summary">En resumen</a></li></ol></nav>
 
-<h2 id="why-jazz-pianists-have-different-midi-keyboard-needs">Pourquoi les pianistes de jazz ont des besoins MIDI spécifiques</h2>
+<h2 id="why-jazz-pianists-have-different-midi-keyboard-needs">Por qué los pianistas de jazz tienen necesidades MIDI específicas</h2>
 
-<p>Les pianistes classiques et pop donnent souvent la priorité absolue à la sensation d’un piano acoustique. Les pianistes de jazz ont également besoin :</p>
+<p>Los pianistas clásicos y pop suelen dar prioridad absoluta a la sensación de un piano acústico. Los pianistas de jazz también necesitan:</p>
 
 <ul>
-  <li><strong>D’assez de touches pour les voicings à deux mains</strong> — shell voicings ou voicings rootless à la main gauche, plus mélodie ou extensions à la main droite.</li>
-  <li><strong>D’une connexion USB à faible latence</strong> — le comping et l’improvisation perdent tout naturel dès que la réponse des notes traîne.</li>
-  <li><strong>D’une compatibilité plug-and-play (class-compliant)</strong> — aucune installation de pilote sur Mac, iPad ou dans les applications web.</li>
-  <li><strong>D’un format transportable</strong> — de nombreux élèves travaillent dans de petits appartements ou se déplacent fréquemment.</li>
+  <li><strong>Suficientes teclas para voicings a dos manos</strong> — shell voicings o voicings rootless en la izquierda, más melodía o extensiones en la derecha.</li>
+  <li><strong>Conexión USB de baja latencia</strong> — el comping y la improvisación pierden naturalidad en cuanto la respuesta de las notas se retrasa.</li>
+  <li><strong>Compatibilidad plug-and-play (class-compliant)</strong> — sin instalar controladores en Mac, iPad o aplicaciones web.</li>
+  <li><strong>Formato transportable</strong> — muchos estudiantes practican en pisos pequeños o viajan con frecuencia.</li>
 </ul>
 
-<p>Un clavier MIDI envoie des données de notes, pas de l’audio. Le son est généré par votre ordinateur, votre tablette ou votre application web. C’est exactement ce qu’il faut pour les outils interactifs qui évaluent vos voicings en temps réel.</p>
+<p>Un teclado MIDI envía datos de notas, no audio. El sonido lo genera tu ordenador, tu tableta o tu aplicación web. Es justo lo que requieren las herramientas interactivas que evalúan tus voicings en tiempo real.</p>
 
-<h2 id="49-vs-61-vs-88-keys-for-jazz-practice">49, 61 ou 88 touches pour travailler le jazz ?</h2>
+<h2 id="49-vs-61-vs-88-keys-for-jazz-practice">¿49, 61 u 88 teclas para practicar jazz?</h2>
 
 <table>
   <thead>
-    <tr><th>Nombre de touches</th><th>Idéal pour</th><th>Limites pour le jazz</th></tr>
+    <tr><th>Número de teclas</th><th>Ideal para</th><th>Limitaciones en jazz</th></tr>
   </thead>
   <tbody>
-    <tr><td>49 touches (C–C)</td><td>Voyage, formation auditive, exercices de voicings à une main</td><td>Impossible de jouer des voicings rootless complets à deux mains dans le grave</td></tr>
-    <tr><td>61 touches (C–C)</td><td>La majorité du travail jazz à la maison, comping + mélodie</td><td>Les basses les plus graves manquent pour certaines fondamentales à la main gauche</td></tr>
-    <tr><td>88 touches</td><td>Piano solo sur toute l’étendue, passerelle avec le classique</td><td>Plus lourd, moins mobile et souvent plus cher</td></tr>
+    <tr><td>49 teclas (C–C)</td><td>Viajes, entrenamiento auditivo, ejercicios de voicings a una mano</td><td>No caben voicings rootless completos a dos manos en el registro grave</td></tr>
+    <tr><td>61 teclas (C–C)</td><td>La mayoría de la práctica de jazz en casa, comping + melodía</td><td>Faltan las notas más graves para algunas fundamentales en la mano izquierda</td></tr>
+    <tr><td>88 teclas</td><td>Piano solo en toda la extensión, transición desde el clásico</td><td>Más pesado, menos portátil y por lo general más caro</td></tr>
   </tbody>
 </table>
 
-<p>Pour la plupart des élèves qui travaillent les voicings, la formation auditive et les parcours guidés, <strong>61 touches</strong> constituent le meilleur compromis. Si vous jouez aussi des arrangements en piano solo exploitant tout le registre grave, passez directement à 88 touches.</p>
+<p>Para la mayoría de los estudiantes que practican voicings, entrenamiento auditivo y lecciones guiadas, <strong>61 teclas</strong> son el mejor punto de equilibrio. Si además tocas arreglos de piano solo que aprovechan todo el registro grave, da el salto directo a 88 teclas.</p>
 
-<h2 id="key-action-types-explained">Les différents types de toucher expliqués</h2>
+<h2 id="key-action-types-explained">Tipos de acción de tecla explicados</h2>
 
-<h3>Toucher synthé (non lesté)</h3>
+<h3>Acción tipo sintetizador (sin contrapeso)</h3>
 
-<p>Des touches légères montées sur ressort, rapides à enfoncer et reposantes pour les poignets durant les longues séances de formation auditive. Ce type est moins adapté pour développer le contrôle dynamique des lignes en piano solo, mais convient parfaitement pour épeler les accords et travailler les voicings.</p>
+<p>Teclas ligeras con muelle, rápidas de pulsar y cómodas para las muñecas en sesiones largas de entrenamiento auditivo. Resulta menos adecuada para desarrollar control dinámico en líneas de piano solo, pero funciona muy bien para deletrear acordes y practicar voicings.</p>
 
-<h3>Toucher semi-lesté</h3>
+<h3>Acción semicontrapesada</h3>
 
-<p>Un juste milieu offrant davantage de résistance qu’un clavier synthé. Très courant sur les claviers maîtres de 61 touches destinés aux pianistes, il offre un bon équilibre pour ceux qui travaillent le comping et le solo sans nécessiter une simulation complète de marteaux.</p>
+<p>Un punto intermedio con más resistencia que un teclado de sintetizador. Muy habitual en controladores de 61 teclas pensados para pianistas, ofrece un buen equilibrio para quienes practican comping y solos sin necesitar simulación completa de martillos.</p>
 
-<h3>Mécanique marteau (toucher lourd)</h3>
+<h3>Acción de martillo (contrapesada)</h3>
 
-<p>Reproduit le poids des touches d’un piano acoustique avec une progressivité plus lourde dans le grave. Idéal pour les pianistes venant du classique et pour le piano jazz solo avancé. En contrepartie, le clavier est plus lourd et plus coûteux.</p>
+<p>Imita el peso de las teclas de un piano acústico con gradación más pesada en el grave. Ideal para pianistas con formación clásica y para el piano jazz solo avanzado. A cambio, el instrumento es más pesado y costoso.</p>
 
-<p>Adaptez le toucher à votre objectif principal : les exercices d’harmonie et de voicings fonctionnent très bien en semi-lesté ou en toucher synthé ; le travail expressif sur les ballades en solo gagne nettement avec une mécanique marteau.</p>
+<p>Adapta la acción a tu objetivo principal: los ejercicios de armonía y voicings funcionan muy bien con acción semicontrapesada o de sintetizador; el trabajo expresivo en baladas a solo mejora notablemente con acción de martillo.</p>
 
-<h2 id="connectivity-what-to-look-for-in-2026">Connectivité : que privilégier en 2026 ?</h2>
+<h2 id="connectivity-what-to-look-for-in-2026">Conectividad: qué priorizar en 2026</h2>
 
 <ul>
-  <li><strong>USB-B ou USB-C</strong> — la norme sur les claviers modernes ; se branche directement sur Mac ou iPad en USB-C.</li>
-  <li><strong>Class-compliant</strong> — fonctionne sans pilote propriétaire sur macOS, iOS et Chrome.</li>
-  <li><strong>MIDI Bluetooth (en option)</strong> — pratique pour une session décontractée, mais ajoute 20 à 40 ms de latence ; à éviter pour le comping exigeant rythmiquement.</li>
-  <li><strong>MIDI DIN 5 broches (ancien standard)</strong> — utile uniquement si vous pilotez de vieux synthétiseurs matériels.</li>
+  <li><strong>USB-B o USB-C</strong> — el estándar en teclados modernos; se conecta directamente a Mac o iPad mediante USB-C.</li>
+  <li><strong>Class-compliant</strong> — funciona sin controladores propietarios en macOS, iOS y Chrome.</li>
+  <li><strong>MIDI Bluetooth (opcional)</strong> — cómodo para practicar de forma distendida, pero añade entre 20 y 40 ms de latencia; evítalo para un comping rítmicamente exigente.</li>
+  <li><strong>MIDI DIN de 5 pines (estándar clásico)</strong> — útil solo si controlas sintetizadores hardware antiguos.</li>
 </ul>
 
-<p>Pour détailler l’installation sur Mac, consultez notre guide <a href="https://es.jazzify.jp/blog/connect-midi-keyboard-mac/">comment connecter un clavier MIDI à un Mac</a>. Sur iPad, reportez-vous à <a href="https://es.jazzify.jp/blog/connect-midi-keyboard-ipad/">connecter un clavier MIDI à un iPad</a>.</p>
+<p>Para ver la configuración paso a paso en Mac, consulta nuestra guía sobre <a href="https://es.jazzify.jp/blog/connect-midi-keyboard-mac/">cómo conectar un teclado MIDI a un Mac</a>. En iPad, revisa <a href="https://es.jazzify.jp/blog/connect-midi-keyboard-ipad/">conectar un teclado MIDI a un iPad</a>.</p>
 
-<h2 id="features-that-help-jazz-practice-specifically">Les fonctions vraiment utiles pour le jazz</h2>
+<h2 id="features-that-help-jazz-practice-specifically">Funciones realmente útiles para el jazz</h2>
 
-<p>Ces éléments valent l’investissement ; le reste est secondaire :</p>
+<p>Estos elementos merecen la inversión; el resto es secundario:</p>
 
 <ol>
-  <li><strong>Boutons d’octave</strong> — indispensables sur les claviers 49 et 61 touches pour atteindre les voicings dans le grave.</li>
-  <li><strong>Entrée pédale de sustain</strong> — même si le comping jazz emploie la pédale avec modération, les ballades et le jeu solo en ont besoin.</li>
-  <li><strong>Aftertouch (appréciable)</strong> — rarement exploité dans les applications pédagogiques de jazz, mais utile pour le travail aux synthétiseurs.</li>
-  <li><strong>Potentiomètres et faders (facultatifs pour la plupart)</strong> — rarement nécessaires en jazz sauf si vous faites de la production.</li>
+  <li><strong>Botones de octava</strong> — imprescindibles en teclados de 49 y 61 teclas para alcanzar voicings graves.</li>
+  <li><strong>Entrada de pedal de sustain</strong> — aunque el comping de jazz usa el pedal con moderación, las baladas y el piano solo lo requieren.</li>
+  <li><strong>Aftertouch (un extra agradable)</strong> — poco usado en aplicaciones educativas de jazz, pero útil si trabajas con sintetizadores.</li>
+  <li><strong>Perillas y faders (opcionales para la mayoría)</strong> — raramente necesarios en jazz salvo que también produzcas música.</li>
 </ol>
 
-<p>Évitez les claviers pensés avant tout pour le beatmaking avec de grandes grilles de pads, sauf si vous produisez aussi du hip-hop ou de la musique électronique.</p>
+<p>Evita controladores diseñados ante todo para beatmaking con grandes matrices de pads, salvo que también produzcas hip-hop o música electrónica.</p>
 
-<h2 id="recommended-controllers-by-use-case">Claviers recommandés selon l’usage</h2>
+<h2 id="recommended-controllers-by-use-case">Controladores recomendados según el uso</h2>
 
-<p>Les prix évoluent régulièrement ; vérifiez les tarifs actuels avant d’acheter. Ces catégories reflètent les choix fréquents des élèves de jazz en 2026 :</p>
+<p>Los precios cambian con frecuencia; verifica las tarifas actuales antes de comprar. Estas categorías reflejan elecciones habituales de estudiantes de jazz en 2026:</p>
 
-<h3>Compact et économique (49 touches, toucher synthé)</h3>
+<h3>Compacto y económico (49 teclas, acción de sintetizador)</h3>
 
-<p>Des claviers maîtres comme l’Arturia KeyLab Essential 49 ou le Novation Launchkey 49 offrent une solution légère pour voyager à moins de 200 $. Servez-vous des boutons d’octave pour accéder au registre de main gauche. Idéal pour la formation auditive et les exercices d’accords à une main.</p>
+<p>Controladores como el Arturia KeyLab Essential 49 o el Novation Launchkey 49 ofrecen una opción ligera para viajar por debajo de los 200 $. Usa los botones de octava para acceder al registro de mano izquierda. Ideal para entrenamiento auditivo y ejercicios de acordes a una mano.</p>
 
-<h3>Le plus polyvalent pour le jazz (61 touches, semi-lesté)</h3>
+<h3>El más versátil para jazz (61 teclas, semicontrapesado)</h3>
 
-<p>La série de pianos numériques Yamaha P-125 / P-225, le Roland FP-30X ou des claviers maîtres de milieu de gamme comme l’Arturia KeyLab Essential 61 offrent une étendue confortable pour le comping et les voicings à deux mains. Les haut-parleurs intégrés des pianos numériques sont un plus appréciable pour travailler sans casque.</p>
+<p>La serie de pianos digitales Yamaha P-125 / P-225, el Roland FP-30X o controladores de gama media como el Arturia KeyLab Essential 61 brindan una extensión cómoda para comping y voicings a dos manos. Los altavoces integrados de los pianos digitales son una ventaja práctica para estudiar sin auriculares.</p>
 
-<h3>Véritable sensation piano (88 touches, mécanique marteau)</h3>
+<h3>Sensación real de piano (88 teclas, acción de martillo)</h3>
 
-<p>Les Yamaha P-525, Roland FP-90X ou Kawai ES120 offrent une mécanique marteau progressive idéale si vous venez du piano acoustique ou ciblez le répertoire jazz solo. Plus lourds à déplacer, ils restent ce qui se rapproche le plus des sensations de scène et de cours.</p>
+<p>Los Yamaha P-525, Roland FP-90X o Kawai ES120 ofrecen acción de martillo graduada, ideal si vienes del piano acústico o apuntas al repertorio de jazz solo. Aunque pesan más para transportarlos, son lo más cercano a la sensación en escenario y en clase.</p>
 
-<h2 id="latency-and-browser-based-practice">Latence et pratique dans le navigateur</h2>
+<h2 id="latency-and-browser-based-practice">Latencia y práctica en el navegador</h2>
 
-<p>Les applications jazz interactives comme Jazzify exploitent l’API Web MIDI pour lire votre clavier dans Chrome ou Safari. Une connexion USB filaire offre généralement une latence de 5 à 15 ms — assez rapide pour le comping swing. Le Bluetooth ajoute assez de retard pour que les temps 2 et 4 paraissent mous.</p>
+<p>Las aplicaciones interactivas de jazz como Jazzify utilizan la API Web MIDI para leer tu teclado en Chrome o Safari. Una conexión USB con cable suele ofrecer una latencia de 5 a 15 ms, lo bastante rápida para el comping swing. El Bluetooth añade suficiente retraso como para que los tiempos 2 y 4 se sientan imprecisos.</p>
 
-<p>Testez votre configuration : jouez des noires à 80 BPM avec le métronome sur les temps 2 et 4. Si vos attaques tombent systématiquement derrière le clic, passez du Bluetooth à l’USB avant de soupçonner l’application.</p>
+<p>Pon a prueba tu equipo: toca negras a 80 BPM con el metrónomo en los tiempos 2 y 4. Si tus ataques caen sistemáticamente detrás del clic, cambia de Bluetooth a USB antes de culpar a la aplicación.</p>
 
-<h2 id="common-buying-mistakes">Erreurs d’achat courantes</h2>
+<h2 id="common-buying-mistakes">Errores habituales al comprar</h2>
 
 <ul>
-  <li>Acheter 49 touches en espérant travailler confortablement des voicings rootless à deux mains.</li>
-  <li>Utiliser un câble USB réservé à la charge qui ne transmet aucune donnée MIDI.</li>
-  <li>Privilégier les grilles de pads et les boutons au détriment du toucher et de l’entrée pédale.</li>
-  <li>Croire que les sons internes sont déterminants — les applications dans le navigateur génèrent leur propre audio.</li>
-  <li>Négliger la compatibilité de la pédale de sustain (certains modèles d’entrée de gamme demandent une polarité spécifique).</li>
+  <li>Comprar 49 teclas esperando practicar con comodidad voicings rootless a dos manos.</li>
+  <li>Usar un cable USB solo de carga que no transmite datos MIDI.</li>
+  <li>Priorizar pads y perillas por encima del tacto y de la entrada de pedal.</li>
+  <li>Pensar que los sonidos internos son decisivos, cuando las aplicaciones del navegador generan su propio audio.</li>
+  <li>Pasar por alto la compatibilidad del pedal de sustain (algunos modelos básicos exigen una polaridad concreta).</li>
 </ul>
 
-<h2 id="headphones-speakers-and-room-setup">Casque, enceintes et installation</h2>
+<h2 id="headphones-speakers-and-room-setup">Auriculares, altavoces y montaje</h2>
 
-<p>Un clavier MIDI ne produit aucun son par lui-même. En appartement, un casque fermé (30 à 80 $) vous permet d’entendre nettement les retours de l’application sans déranger le voisinage. Si votre clavier possède des haut-parleurs intégrés (fréquents sur les pianos numériques), vérifiez si vous en avez vraiment l’usage — les applications web génèrent leur propre son de piano vers les haut-parleurs ou le casque de votre appareil.</p>
+<p>Un teclado MIDI no emite sonido por sí solo. En un piso, unos auriculares cerrados (30 a 80 $) te permiten escuchar con claridad el feedback de la aplicación sin molestar a los vecinos. Si tu teclado trae altavoces integrados (frecuentes en pianos digitales), valora si realmente los necesitas: las apps web envían su propio sonido de piano a los altavoces o auriculares de tu dispositivo.</p>
 
-<p>Placez le clavier à hauteur des coudes en position assise, avec assez d’espace pour libérer les poignets sur les voicings larges. Une simple banquette et un stand en X (80 à 150 $ l’ensemble) vaudront toujours mieux qu’une pile de livres sous un clavier portable.</p>
+<p>Coloca el teclado a la altura de los codos estando sentado, con espacio suficiente para mover las muñecas en voicings amplios. Una banqueta sencilla y un soporte en X (80 a 150 $ en conjunto) siempre serán mejor opción que una pila de libros bajo un teclado portátil.</p>
 
-<h2 id="setting-up-your-keyboard-for-daily-jazz-practice">Configurer votre clavier pour la pratique quotidienne</h2>
+<h2 id="setting-up-your-keyboard-for-daily-jazz-practice">Configurar tu teclado para la práctica diaria</h2>
 
-<p>Une fois le clavier branché, lancez cette vérification de 10 minutes :</p>
+<p>Una vez conectado el teclado, haz esta comprobación de 10 minutos:</p>
 
 <ol>
-  <li>Jouez une gamme de C majeur mains séparées ; vérifiez que chaque note est bien détectée dans votre application.</li>
-  <li>Jouez des shell voicings de Dm7–G7–Cmaj7 dans trois renversements.</li>
-  <li>Faites du comping en noires sur un blues en F avec le métronome sur les temps 2 et 4.</li>
-  <li>Terminez une quête guidée ou un module de formation auditive dans votre application web.</li>
+  <li>Toca una escala de C mayor con cada mano por separado y verifica que la aplicación detecte todas las notas.</li>
+  <li>Toca shell voicings de Dm7–G7–Cmaj7 en tres inversiones.</li>
+  <li>Haz comping en negras sobre un blues en F con el metrónomo en los tiempos 2 y 4.</li>
+  <li>Completa una misión guiada o un módulo de entrenamiento auditivo en tu aplicación web.</li>
 </ol>
 
-<p>Si vous débutez en harmonie, commencez par <a href="https://es.jazzify.jp/blog/jazz-piano-chords-for-beginners/">les accords de piano jazz pour débutants</a> avant d’ajouter les voicings rootless.</p>
+<p>Si estás empezando con la armonía, consulta primero <a href="https://es.jazzify.jp/blog/jazz-piano-chords-for-beginners/">acordes de piano jazz para principiantes</a> antes de pasar a los voicings rootless.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="summary">En resumen</h2>
 
 <ul>
-  <li>61 touches semi-lestées conviennent à la majorité du travail jazz ; 88 touches pour le répertoire solo complet ; 49 touches pour le voyage et la formation auditive.</li>
-  <li>Privilégiez la connectivité USB class-compliant et une entrée pédale de sustain plutôt que les pads et les faders.</li>
-  <li>Employez l’USB filaire pour tout travail rythmique exigeant ; réservez le Bluetooth aux situations où la mobilité prime sur la latence.</li>
-  <li>Adaptez le clavier à votre espace, votre budget et votre besoin éventuel d’une mécanique marteau pour l’expression en solo.</li>
-  <li>Validez votre installation avec des exercices de voicings et une application web avant de vous engager sur un long programme d’étude.</li>
+  <li>61 teclas semicontrapesadas cubren la mayor parte de la práctica de jazz; 88 teclas para repertorio solo completo; 49 teclas para viajar y entrenar el oído.</li>
+  <li>Prioriza la conectividad USB class-compliant y la entrada de pedal de sustain frente a pads y faders.</li>
+  <li>Usa USB con cable para cualquier práctica rítmica exigente; reserva Bluetooth para situaciones donde la movilidad importe más que la latencia.</li>
+  <li>Ajusta la elección a tu espacio, presupuesto y a si necesitas acción de martillo para el toque expresivo en solitario.</li>
+  <li>Comprueba tu configuración con ejercicios de voicings y una aplicación web antes de comprometerte con un plan largo de estudio.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=best-midi-keyboard-for-jazz-piano_bottom" aria-label="Essayez Jazzify gratuitement — sachez exactement quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="best-midi-keyboard-for-jazz-piano" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — offre Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

@@ -15,15 +15,15 @@ tags: ["49 vs 61 key MIDI keyboard jazz","49 key MIDI jazz piano","61 key jazz k
 relatedSlugs: ["61-vs-88-key-midi-keyboard-jazz","reduce-midi-latency-piano","best-midi-keyboard-for-jazz-piano"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
-<p><strong>재즈용 49키와 61키 MIDI 키보드</strong> 중에서 선택하는 것은 휴대성과 조화로운 호흡 공간 간의 절충안입니다. 49개의 건반은 대략 4옥타브를 담당합니다. 61개의 열쇠는 5개를 포함합니다. 추가 옥타브에 따라 프레이즈 중간에 옥타브 이동 없이 Dm7 쉘(D–F–C)과 오선 위에서 동시에 멜로디 음을 연주할지 여부가 결정됩니다.</p><p>이 비교는 88개의 건반을 요구하는 클래식 레퍼토리가 아닌 쉘 및 루트 없는 보이싱, 블루스 반주, 공통 키의 표준 등 재즈 관련 작업에 중점을 둡니다.</p><p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&utm_medium=organic&utm_campaign=gear_setup&utm_content=49-vs-61-key-midi-keyboard-jazz_top" aria-label="Jazzify를 무료로 사용해 보세요. 악기에서 무엇을 연습해야 하는지 알아보세요." data-blog-cta="top" data-article-slug="49-vs-61-key-midi-keyboard-jazz" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Jazzify로 악기 연습 방법 알아보기 — 코칭 계획: 7일 무료 체험 후 2개월 동안 $13/월" width="1280" height="720" loading="lazy"decoding="async"></a></p><nav class="article-toc" aria-label="목차"><strong>목차</strong><ol><li><a href="#range-by-the-numbers">숫자에 따른 범위</a></li><li><a href="#what-49-keys-handle-well">잘 처리되는 49개 키</a></li><li><a href="#where-49-keys-pinch">어디 49키 핀치</a></li><li><a href="#what-61-keys-add-for-jazz">재즈에 추가되는 61키</a></li><li><a href="#side-by-side-jazz-task-comparison">Jazz 작업을 나란히 비교</a></li><li><a href="#portability-and-desk-footprint">이동성과 책상 공간</a></li><li><a href="#action-and-pedals-matter-more-than-two-octaves">액션과 페달은 2옥타브보다 중요합니다</a></li><li><a href="#sample-voicing-test-before-you-buy">구매 전 샘플 보이싱 테스트</a></li><li><a href="#who-should-buy-49-keys">49개 키를 구매해야 하는 사람</a></li><li><a href="#who-should-skip-49-and-get-61">49를 건너뛰고 61을 받아야 하는 사람</a></li><li><a href="#standards-that-stress-each-key-count">각 키 개수를 강조하는 표준</a></li><li><a href="#recommended-controller-features-either-size">권장 컨트롤러 기능(둘 중 하나) 크기)</a></li><li><a href="#real-world-setup-scenarios">실제 설정 시나리오</a></li><li><a href="#octave-shift-workarounds-on-49-keys">Octave-Shift49개 키에 대한 해결 방법</a></li><li><a href="#used-market-and-resale">중고 시장 및 재판매</a></li><li><a href="#summary">요약</a></li></ol></nav>
+<p><strong>재즈용 49키와 61키 MIDI 키보드</strong> 중에서 선택하는 것은 휴대성과 조화로운 호흡 공간 간의 절충안입니다. 49개의 건반은 대략 4옥타브를 담당합니다. 61개의 열쇠는 5개를 포함합니다. 추가 옥타브에 따라 프레이즈 중간에 옥타브 이동 없이 Dm7 쉘(D–F–C)과 오선 위에서 동시에 멜로디 음을 연주할지 여부가 결정됩니다.</p><p>이 비교는 88개의 건반을 요구하는 클래식 레퍼토리가 아닌 쉘 및 루트 없는 보이싱, 블루스 반주, 공통 키의 표준 등 재즈 관련 작업에 중점을 둡니다.</p><p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=49-vs-61-key-midi-keyboard-jazz_top" aria-label="Jazzify를 무료로 사용해 보세요. 악기에서 무엇을 연습해야 하는지 알아보세요." data-blog-cta="top" data-article-slug="49-vs-61-key-midi-keyboard-jazz" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Jazzify로 악기 연습 방법 알아보기 — 코칭 계획: 7일 무료 체험 후 2개월 동안 $13/월" width="1280" height="720" loading="lazy" decoding="async"></a></p><nav class="article-toc" aria-label="목차"><strong>목차</strong><ol><li><a href="#range-by-the-numbers">숫자에 따른 범위</a></li><li><a href="#what-49-keys-handle-well">잘 처리되는 49개 키</a></li><li><a href="#where-49-keys-pinch">어디 49키 핀치</a></li><li><a href="#what-61-keys-add-for-jazz">재즈에 추가되는 61키</a></li><li><a href="#side-by-side-jazz-task-comparison">Jazz 작업을 나란히 비교</a></li><li><a href="#portability-and-desk-footprint">이동성과 책상 공간</a></li><li><a href="#action-and-pedals-matter-more-than-two-octaves">액션과 페달은 2옥타브보다 중요합니다</a></li><li><a href="#sample-voicing-test-before-you-buy">구매 전 샘플 보이싱 테스트</a></li><li><a href="#who-should-buy-49-keys">49개 키를 구매해야 하는 사람</a></li><li><a href="#who-should-skip-49-and-get-61">49를 건너뛰고 61을 받아야 하는 사람</a></li><li><a href="#standards-that-stress-each-key-count">각 키 개수를 강조하는 표준</a></li><li><a href="#recommended-controller-features-either-size">권장 컨트롤러 기능(둘 중 하나) 크기)</a></li><li><a href="#real-world-setup-scenarios">실제 설정 시나리오</a></li><li><a href="#octave-shift-workarounds-on-49-keys">Octave-Shift49개 키에 대한 해결 방법</a></li><li><a href="#used-market-and-resale">중고 시장 및 재판매</a></li><li><a href="#summary">요약</a></li></ol></nav>
 
 <h2 id="range-by-the-numbers">숫자로 나타낸 범위</h2>
 
-<테이블>
-  <머리>
+<table>
+  <thead>
     <tr><th>건반 크기</th><th>일반적인 범위</th><th>MIDI 음표 범위(대략)</th></tr>
   </thead>
-  <몸>
+  <tbody>
     <tr><td>49개 키</td><td>C2 – C6</td><td>36 – 84</td></tr><tr><td>키 61개</td><td>C2 – C7</td><td>36 – 96</td></tr>
   </tbody>
 </table>
@@ -59,10 +59,10 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <h2 id="side-by-side-jazz-task-comparison">병렬 Jazz 작업 비교</h2>
 
-<테이블>
-  <머리>
+<table>
+  <thead>
     <tr><th>작업</th><th>키 49개</th><th>키 61개</th></tr></thead>
-  <몸>
+  <tbody>
     <tr><td>Dm7–G7–Cmaj7 쉘, C의 핵심</td><td>편안함</td><td>편안함</td></tr>
     <tr><td>F 블루스, 왼손 전용</td><td>편안함</td><td>편안함</td></tr>
     <tr><td>B♭의 블루스, 쉘 + 단순한 리프</td><td>타이트함</td><td>편안함</td></tr>
@@ -81,7 +81,7 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <h2 id="action-and-pedals-matter-more-than-two-octaves">액션과 페달은 2옥타브보다 중요합니다</h2><p>신스 액션이 있고 서스테인 잭이 없는 61건반은 페달 입력이 있는 49건반 세미웨이트 보드보다 재즈에 더 큰 해를 끼칩니다. 우선순위:</p>
 
-<올>
+<ol>
   <li>서스테인 페달 입력(CC 64).</li>
   <li>세미 웨이트 또는 더 나은 키베드</li>
   <li>USB 클래스 호환 연결</li>
@@ -117,11 +117,11 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 
 <p>이 예에서는 원래 콘서트 키와 왼손 쉘에 오른손 멜로디를 더한 것으로 가정합니다.</p>
 
-<테이블>
-  <머리>
+<table>
+  <thead>
     <tr><th>표준</th><th>키</th><th>49키</th><th>61키</th></tr>
   </thead>
-  <몸>
+  <tbody>
     <tr><td>"블루 보사"</td><td>cm</td><td>편안하다</td><td>편안하다</td></tr><tr><td>"단풍"</td><td>Gm / Em</td><td>관리 가능</td><td>편안함</td></tr>
     <tr><td>"당신이 존재하는 모든 것"</td><td>A♭</td><td>잦은 옥타브 이동</td><td>관리 가능</td></tr>
     <tr><td>"몸과 영혼"</td><td>D♭</td><td>왼손이 매우 낮음</td><td>여전히 낮지만 실행 가능</td></tr>
@@ -160,4 +160,4 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
   <li>세미 웨이트 액션과 서스테인 페달이 원시 키 수보다 재즈 느낌을 더해줍니다.</li>
   <li>여행자 및 앱 전용 하모니스트는 49세부터 시작할 수 있습니다. 진지한 재즈 학생들은 기본적으로 61로 설정되어야 합니다.</li>
   <li>구매하기 전에 키보드의 특정 보이싱(F7 쉘, Cmaj7(9) 루트리스)을 테스트해 보세요.</li>
-</ul><p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&utm_medium=organic&utm_campaign=gear_setup&utm_content=49-vs-61-key-midi-keyboard-jazz_bottom" aria-label="Jazzify를 무료로 사용해 보세요. 악기로 무엇을 연습해야 하는지 알아보세요." data-blog-cta="bottom" data-article-slug="49-vs-61-key-midi-keyboard-jazz" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Jazzify로 악기 연습 방법 알아보기 — 코칭 계획 캠페인: 무료 평가판 + 첫 2개월 $13" width="1280" height="720" loading="lazy"decoding="async"></a></p>
+</ul><p><a class="blog-cta" href="https://ko.jazzify.jp/?utm_source=ko_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=49-vs-61-key-midi-keyboard-jazz_bottom" aria-label="Jazzify를 무료로 사용해 보세요. 악기로 무엇을 연습해야 하는지 알아보세요." data-blog-cta="bottom" data-article-slug="49-vs-61-key-midi-keyboard-jazz" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Jazzify로 악기 연습 방법 알아보기 — 코칭 계획 캠페인: 무료 평가판 + 첫 2개월 $13" width="1280" height="720" loading="lazy" decoding="async"></a></p>

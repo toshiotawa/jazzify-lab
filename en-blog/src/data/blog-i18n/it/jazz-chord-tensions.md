@@ -1,44 +1,44 @@
 ---
-title: "Comprendre les tensions d’accords jazz : 9es, 11es et 13es"
+title: "Capire le tensioni degli accordi jazz: 9ª, 11ª e 13ª"
 slug: "jazz-chord-tensions"
 translationKey: "jazz-chord-tensions"
-description: "Comprenez les tensions d’accords en jazz : 9es, 11es et 13es naturelles et altérées, tensions disponibles, notes à éviter et exemples pratiques au piano."
-primaryKeyword: "tensions accords jazz"
-secondaryKeywords: ["extensions accords jazz", "accords 9e 11e 13e", "tensions disponibles jazz", "notes à éviter jazz"]
+description: "Capisci le tensioni degli accordi nel jazz: 9ª, 11ª e 13ª naturali e alterate, tensioni disponibili, avoid note ed esempi pratici al pianoforte."
+primaryKeyword: "tensioni accordi jazz"
+secondaryKeywords: ["estensioni accordi jazz", "accordi 9a 11a 13a", "tensioni disponibili jazz", "avoid note jazz"]
 originalUrl: "https://it.jazzify.jp/blog/jazz-chord-tensions/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "theory-voicings"
-categoryLabel: "Théorie & voicings"
-tags: ["tensions accords jazz", "extensions accords jazz", "accords 9e 11e 13e", "tensions disponibles jazz", "notes à éviter jazz"]
+categoryLabel: "Teoria & voicing"
+tags: ["tensioni accordi jazz", "estensioni accordi jazz", "accordi 9a 11a 13a", "tensioni disponibili jazz", "avoid note jazz"]
 relatedSlugs: ["jazz-ii-v-i-progression","jazz-modes-for-piano","jazz-piano-chords-for-beginners"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Les <strong>tensions d’accords jazz</strong> sont des notes ajoutées au-dessus de l’accord de septième de base pour créer de la couleur, du mouvement et un lien plus étroit entre harmonie et mélodie. Les trois grandes familles de tensions sont la 9e, la 11e et la 13e.</p>
+<p>Le <strong>tensioni degli accordi jazz</strong> sono note aggiunte sopra l’accordo di settima di base per creare colore, movimento e un legame più stretto tra armonia e melodia. Le tre grandi famiglie di tensioni sono la 9ª, l’11ª e la 13ª.</p>
 
-<p>Ce guide explique d’où viennent ces chiffres, comment ils correspondent aux degrés 2, 4 et 6 de la gamme, ce qui distingue les tensions naturelles des tensions altérées, et pourquoi certaines extensions sonnent mieux que d’autres sur un accord donné.</p>
+<p>Questa guida spiega da dove arrivano questi numeri, come corrispondono ai gradi 2, 4 e 6 della scala, cosa distingue le tensioni naturali da quelle alterate e perché certe estensioni suonano meglio di altre su un determinato accordo.</p>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-chord-tensions_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-chord-tensions" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#what-are-chord-tensions">Que sont les tensions d’accords ?</a></li><li><a href="#why-9-11-and-13-equal-2-4-and-6">Pourquoi 9, 11 et 13 équivalent à 2, 4 et 6</a></li><li><a href="#the-9th-family">La famille des 9es</a></li><li><a href="#the-11th-family">La famille des 11es</a></li><li><a href="#the-13th-family">La famille des 13es</a></li><li><a href="#natural-and-altered-tensions">Tensions naturelles et tensions altérées</a></li><li><a href="#available-tensions-and-avoid-notes">Tensions disponibles et notes à éviter</a></li><li><a href="#chord-tension-practice-questions">Questions d’entraînement sur les tensions</a></li><li><a href="#how-to-hear-chord-extensions-at-the-piano">Comment entendre les extensions au piano</a></li><li><a href="#summary">Résumé</a></li></ol></nav>
+<nav class="article-toc" aria-label="Indice"><strong>Indice</strong><ol><li><a href="#what-are-chord-tensions">Cosa sono le tensioni degli accordi?</a></li><li><a href="#why-9-11-and-13-equal-2-4-and-6">Perché 9, 11 e 13 equivalgono a 2, 4 e 6</a></li><li><a href="#the-9th-family">La famiglia delle 9ª</a></li><li><a href="#the-11th-family">La famiglia delle 11ª</a></li><li><a href="#the-13th-family">La famiglia delle 13ª</a></li><li><a href="#natural-and-altered-tensions">Tensioni naturali e tensioni alterate</a></li><li><a href="#available-tensions-and-avoid-notes">Tensioni disponibili e avoid note</a></li><li><a href="#chord-tension-practice-questions">Domande di allenamento sulle tensioni</a></li><li><a href="#how-to-hear-chord-extensions-at-the-piano">Come sentire le estensioni al pianoforte</a></li><li><a href="#summary">In sintesi</a></li></ol></nav>
 
-<h2 id="what-are-chord-tensions">Que sont les tensions d’accords ?</h2>
+<h2 id="what-are-chord-tensions">Cosa sono le tensioni degli accordi?</h2>
 
-<p>Les accords de septième se construisent par empilement de tierces : fondamentale, tierce, quinte et septième. En poursuivant ce même empilement au-dessus de la septième, on obtient la 9e, la 11e et la 13e :</p>
+<p>Gli accordi di settima si costruiscono per sovrapposizione di terze: fondamentale, terza, quinta e settima. Continuando questa stessa sovrapposizione sopra la settima si ottengono la 9ª, l’11ª e la 13ª:</p>
 
 <p><strong>1-3-5-7-9-11-13</strong></p>
 
-<p>Les notes placées au-dessus de la septième sont couramment appelées <strong>extensions</strong> ou <strong>tensions</strong>. Elles enrichissent la sonorité sans nécessairement modifier la fonction harmonique de base de l’accord.</p>
+<p>Le note collocate sopra la settima vengono chiamate comunemente <strong>estensioni</strong> o <strong>tensioni</strong>. Arricchiscono la sonorità senza necessariamente cambiare la funzione armonica di base dell’accordo.</p>
 
 <figure>
-  <img src="https://jazzify-cdn.com/blog/jazz-chord-tensions/images/1d9246f3bd95dff7cba36f4b1aac2b01.jpg" alt="Clavier de piano annoté R, 3, 5, 7, 9, 11 et 13 illustrant les notes de l’accord et les extensions empilées par tierces" width="2401" height="800" loading="lazy" decoding="async">
-  <figcaption>Vue sur le clavier de la fondamentale, la tierce, la quinte et la septième suivies des 9e, 11e et 13e.</figcaption>
+  <img src="https://jazzify-cdn.com/blog/jazz-chord-tensions/images/1d9246f3bd95dff7cba36f4b1aac2b01.jpg" alt="Tastiera di pianoforte annotata R, 3, 5, 7, 9, 11 e 13 che illustra le note dell’accordo e le estensioni sovrapposte per terze" width="2401" height="800" loading="lazy" decoding="async">
+  <figcaption>Vista sulla tastiera di fondamentale, terza, quinta e settima seguite da 9ª, 11ª e 13ª.</figcaption>
 </figure>
 
-<h2 id="why-9-11-and-13-equal-2-4-and-6">Pourquoi 9, 11 et 13 équivalent à 2, 4 et 6</h2>
+<h2 id="why-9-11-and-13-equal-2-4-and-6">Perché 9, 11 e 13 equivalgono a 2, 4 e 6</h2>
 
-<p>Soustrayez sept à chaque intervalle redoublé :</p>
+<p>Sottrai sette a ciascun intervallo composto:</p>
 
 <ul>
   <li>9 - 7 = 2</li>
@@ -46,114 +46,114 @@ ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
   <li>13 - 7 = 6</li>
 </ul>
 
-<p>Autrement dit, une 9e correspond à la même classe de hauteur qu’une 2de, une 11e qu’une 4te, et une 13e qu’une 6te. Le chiffre supérieur indique que la note agit comme une extension d’accord plutôt que comme un simple degré de gamme en position serrée.</p>
+<p>In altre parole, una 9ª corrisponde alla stessa classe di altezza di una 2ª, un’11ª a una 4ª e una 13ª a una 6ª. Il numero più alto indica che la nota agisce come estensione dell’accordo anziché come semplice grado di scala in posizione stretta.</p>
 
 <figure>
-  <img src="https://jazzify-cdn.com/blog/jazz-chord-tensions/images/120b3d7bf97dfe664896e585a1fc60f6.jpg" alt="Clavier de piano mettant en correspondance les degrés 2, 4 et 6 avec les intervalles redoublés 9, 11 et 13" width="2318" height="800" loading="lazy" decoding="async">
-  <figcaption>Les repères sur le clavier associent 2 à 9, 4 à 11 et 6 à 13 à l’octave supérieure.</figcaption>
+  <img src="https://jazzify-cdn.com/blog/jazz-chord-tensions/images/120b3d7bf97dfe664896e585a1fc60f6.jpg" alt="Tastiera di pianoforte che mette in corrispondenza i gradi 2, 4 e 6 con gli intervalli composti 9, 11 e 13" width="2318" height="800" loading="lazy" decoding="async">
+  <figcaption>I riferimenti sulla tastiera associano 2 a 9, 4 a 11 e 6 a 13 all’ottava superiore.</figcaption>
 </figure>
 
-<p>Ce lien relie aussi directement les accords aux gammes : les quatre notes de l’accord (1, 3, 5 et 7) réunies aux trois tensions (2, 4 et 6) forment une gamme complète de sept notes.</p>
+<p>Questo legame collega direttamente gli accordi alle scale: le quattro note dell’accordo (1, 3, 5 e 7) unite alle tre tensioni (2, 4 e 6) formano una scala completa di sette note.</p>
 
-<h2 id="the-9th-family">La famille des 9es</h2>
+<h2 id="the-9th-family">La famiglia delle 9ª</h2>
 
-<p>Les trois couleurs de 9e les plus courantes sont :</p>
-
-<ul>
-  <li><strong>b9 :</strong> neuvième mineure au-dessus de la fondamentale, équivalente à b2.</li>
-  <li><strong>9 :</strong> neuvième majeure au-dessus de la fondamentale, équivalente à 2.</li>
-  <li><strong>#9 :</strong> neuvième augmentée au-dessus de la fondamentale. Sur les accords de dominante, elle correspond enharmoniquement à une tierce mineure, mais s’écrit comme une 9e haussée pour préserver la tierce majeure de l’accord.</li>
-</ul>
-
-<p>Par exemple, la 9e naturelle de C est D, la b9 est Db et la #9 est D#. Un accord de C7#9 peut ainsi contenir à la fois E (la tierce majeure) et D# (la neuvième augmentée). Ces deux orthographes traduisent deux fonctions harmoniques distinctes, même si D# se joue sur la même touche qu’Eb au piano.</p>
-
-<h2 id="the-11th-family">La famille des 11es</h2>
-
-<p>Les couleurs de 11e courantes sont :</p>
+<p>I tre colori di 9ª più comuni sono:</p>
 
 <ul>
-  <li><strong>11 :</strong> onzième juste au-dessus de la fondamentale, équivalente à 4.</li>
-  <li><strong>#11 :</strong> onzième augmentée au-dessus de la fondamentale, équivalente à #4.</li>
+  <li><strong>b9:</strong> nona minore sopra la fondamentale, equivalente a b2.</li>
+  <li><strong>9:</strong> nona maggiore sopra la fondamentale, equivalente a 2.</li>
+  <li><strong>#9:</strong> nona aumentata sopra la fondamentale. Sugli accordi di dominante corrisponde enarmonicamente a una terza minore, ma si scrive come 9ª alzata per preservare la terza maggiore dell’accordo.</li>
 </ul>
 
-<p>La 11e naturelle est très fréquente sur les accords mineurs septième et les accords de dominante suspendus (sus). La #11 est une couleur caractéristique des accords majeurs lydiens et de dominante lydiens.</p>
+<p>Per esempio, la 9ª naturale di C è D, la b9 è Db e la #9 è D#. Un accordo di C7#9 può così contenere sia E (la terza maggiore) sia D# (la nona aumentata). Le due scritture esprimono due funzioni armoniche distinte, anche se al pianoforte D# si suona sullo stesso tasto di Eb.</p>
 
-<h2 id="the-13th-family">La famille des 13es</h2>
+<h2 id="the-11th-family">La famiglia delle 11ª</h2>
 
-<p>Les couleurs de 13e courantes sont :</p>
+<p>I colori di 11ª più comuni sono:</p>
 
 <ul>
-  <li><strong>13 :</strong> treizième majeure au-dessus de la fondamentale, équivalente à 6.</li>
-  <li><strong>b13 :</strong> treizième mineure au-dessus de la fondamentale, équivalente à b6.</li>
+  <li><strong>11:</strong> undicesima giusta sopra la fondamentale, equivalente a 4.</li>
+  <li><strong>#11:</strong> undicesima aumentata sopra la fondamentale, equivalente a #4.</li>
 </ul>
 
-<p>La 13e naturelle est fréquente sur les accords de septième de dominante et sur de nombreux accords mineurs septième. La b13 est une couleur de dominante altérée qui renforce la tension avant la résolution.</p>
+<p>L’11ª naturale è molto frequente sugli accordi minori settima e sugli accordi di dominante sospesi (sus). La #11 è un colore caratteristico degli accordi maggiori lidi e di dominante lidi.</p>
 
-<h2 id="natural-and-altered-tensions">Tensions naturelles et tensions altérées</h2>
+<h2 id="the-13th-family">La famiglia delle 13ª</h2>
 
-<p>Les extensions non altérées <strong>9, 11 et 13</strong> sont appelées tensions naturelles. Les tensions altérées les plus courantes sont <strong>b9, #9, #11 et b13</strong>.</p>
+<p>I colori di 13ª più comuni sono:</p>
+
+<ul>
+  <li><strong>13:</strong> tredicesima maggiore sopra la fondamentale, equivalente a 6.</li>
+  <li><strong>b13:</strong> tredicesima minore sopra la fondamentale, equivalente a b6.</li>
+</ul>
+
+<p>La 13ª naturale è frequente sugli accordi di settima di dominante e su molti accordi minori settima. La b13 è un colore di dominante alterata che intensifica la tensione prima della risoluzione.</p>
+
+<h2 id="natural-and-altered-tensions">Tensioni naturali e tensioni alterate</h2>
+
+<p>Le estensioni non alterate <strong>9, 11 e 13</strong> si chiamano tensioni naturali. Le tensioni alterate più comuni sono <strong>b9, #9, #11 e b13</strong>.</p>
 
 <figure>
-  <img src="https://jazzify-cdn.com/blog/jazz-chord-tensions/images/98516c9a1aa77a5bbf0bd79561ce863a.png" alt="Schéma de clavier de piano entourant b9, #9, #11 et b13 comme tensions altérées et 9, 11 et 13 comme tensions naturelles" width="1183" height="520" loading="lazy" decoding="async">
-  <figcaption>Le schéma regroupe b9, #9, #11 et b13 en tensions altérées et 9, 11 et 13 en tensions naturelles.</figcaption>
+  <img src="https://jazzify-cdn.com/blog/jazz-chord-tensions/images/98516c9a1aa77a5bbf0bd79561ce863a.png" alt="Schema di tastiera di pianoforte che evidenzia b9, #9, #11 e b13 come tensioni alterate e 9, 11 e 13 come tensioni naturali" width="1183" height="520" loading="lazy" decoding="async">
+  <figcaption>Lo schema raggruppa b9, #9, #11 e b13 tra le tensioni alterate e 9, 11 e 13 tra le tensioni naturali.</figcaption>
 </figure>
 
-<p>Une méthode rapide pour retrouver les tensions naturelles d’une fondamentale consiste à prendre les degrés 2, 4 et 6 de la gamme majeure construite sur cette fondamentale. Au-dessus de F, les 9e, 11e et 13e naturelles sont G, Bb et D.</p>
+<p>Un modo rapido per trovare le tensioni naturali di una fondamentale consiste nel prendere i gradi 2, 4 e 6 della scala maggiore costruita su quella fondamentale. Sopra F, la 9ª, l’11ª e la 13ª naturali sono G, Bb e D.</p>
 
-<h2 id="available-tensions-and-avoid-notes">Tensions disponibles et notes à éviter</h2>
+<h2 id="available-tensions-and-avoid-notes">Tensioni disponibili e avoid note</h2>
 
-<p>Toutes les extensions ne conviennent pas de la même façon sur tous les accords. Une <strong>tension disponible</strong> soutient la qualité et la fonction harmonique de l’accord. Une <strong>note à éviter</strong> (avoid note) est un degré de gamme susceptible de créer un frottement de neuvième mineure particulièrement dur avec une note essentielle, ou de brouiller la fonction de l’accord lorsqu’elle est tenue.</p>
+<p>Non tutte le estensioni funzionano allo stesso modo su ogni accordo. Una <strong>tensione disponibile</strong> sostiene la qualità e la funzione armonica dell’accordo. Una <strong>avoid note</strong> (nota da evitare) è un grado della scala che può creare un attrito di nona minore particolarmente aspro con una nota essenziale, oppure offuscare la funzione dell’accordo quando viene tenuta.</p>
 
-<p>Par exemple, sur Cmaj7, D est la 9e naturelle et A la 13e naturelle. F bécarre forme une neuvième mineure au-dessus de la tierce majeure E, et se manie donc avec prudence dans un voicing tenu. F# (la #11) offre une couleur lydienne plus limpide.</p>
+<p>Per esempio, su Cmaj7, D è la 9ª naturale e A la 13ª naturale. F naturale forma una nona minore sopra la terza maggiore E, quindi va gestito con cautela in un voicing tenuto. F# (la #11) offre invece un colore lidio più limpido.</p>
 
-<p>Sur un accord fonctionnel de G7, A et E fonctionnent comme 9e et 13e. C bécarre peut frotter contre la tierce majeure B : on l’évite donc souvent en extension longue, sauf si l’accord est volontairement traité en G7sus. Les notes altérées comme Ab, Bb et Eb produisent les couleurs b9, #9 et b13 qui intensifient la résolution vers C.</p>
+<p>Su un accordo funzionale di G7, A ed E funzionano come 9ª e 13ª. C naturale può creare attrito contro la terza maggiore B: spesso lo si evita come estensione tenuta, a meno che l’accordo non sia trattato volutamente come G7sus. Note alterate come Ab, Bb ed Eb producono i colori b9, #9 e b13 che intensificano la risoluzione verso C.</p>
 
-<aside><strong>À noter :</strong> « à éviter » ne signifie pas « interdit ». Une note peut très bien servir de note de passage, de retard mélodique ou de dissonance assumée même lorsqu’elle n’est pas une extension stable dans un voicing donné.</aside>
+<aside><strong>Nota:</strong> «da evitare» non significa «vietato». Una nota può funzionare benissimo come nota di passaggio, ritardo melodico o dissonanza voluta anche quando non è un’estensione stabile in un dato voicing.</aside>
 
-<h2 id="chord-tension-practice-questions">Questions d’entraînement sur les tensions</h2>
+<h2 id="chord-tension-practice-questions">Domande di allenamento sulle tensioni</h2>
 
-<p>Quelle est la 9e de F ?</p>
-<details><summary>Afficher la réponse</summary><p>G.</p></details>
+<p>Qual è la 9ª di F?</p>
+<details><summary>Mostra la risposta</summary><p>G.</p></details>
 
-<p>Quelle est la #9 de G ?</p>
-<details><summary>Afficher la réponse</summary><p>A#, souvent jouée sur la même touche que Bb au piano.</p></details>
+<p>Qual è la #9 di G?</p>
+<details><summary>Mostra la risposta</summary><p>A#, spesso suonata sullo stesso tasto di Bb al pianoforte.</p></details>
 
-<p>Quelle est la #11 de Ab ?</p>
-<details><summary>Afficher la réponse</summary><p>D.</p></details>
+<p>Qual è la #11 di Ab?</p>
+<details><summary>Mostra la risposta</summary><p>D.</p></details>
 
-<p>Quelle est la b13 de Gb ?</p>
-<details><summary>Afficher la réponse</summary><p>Ebb, enharmoniquement D au piano.</p></details>
+<p>Qual è la b13 di Gb?</p>
+<details><summary>Mostra la risposta</summary><p>Ebb, enarmonicamente D al pianoforte.</p></details>
 
-<p>Quelle est la 11e de D ?</p>
-<details><summary>Afficher la réponse</summary><p>G.</p></details>
+<p>Qual è l’11ª di D?</p>
+<details><summary>Mostra la risposta</summary><p>G.</p></details>
 
-<p>Quelle est la b9 de G ?</p>
-<details><summary>Afficher la réponse</summary><p>Ab.</p></details>
+<p>Qual è la b9 di G?</p>
+<details><summary>Mostra la risposta</summary><p>Ab.</p></details>
 
-<p>Quelle est la 13e de F# ?</p>
-<details><summary>Afficher la réponse</summary><p>D#.</p></details>
+<p>Qual è la 13ª di F#?</p>
+<details><summary>Mostra la risposta</summary><p>D#.</p></details>
 
-<h2 id="how-to-hear-chord-extensions-at-the-piano">Comment entendre les extensions au piano</h2>
+<h2 id="how-to-hear-chord-extensions-at-the-piano">Come sentire le estensioni al pianoforte</h2>
 
 <ol>
-  <li>Jouez un accord de septième et maintenez-le.</li>
-  <li>Ajoutez une extension dans un registre plus aigu.</li>
-  <li>Retirez et remplacez l’extension tout en gardant l’accord de base stable.</li>
-  <li>Comparez 9 naturelle avec b9 et #9, 11 naturelle avec #11, et 13 naturelle avec b13.</li>
-  <li>Écoutez comment chaque couleur modifie l’attraction vers l’accord suivant.</li>
+  <li>Suona un accordo di settima e tienilo premuto.</li>
+  <li>Aggiungi un’estensione in un registro più acuto.</li>
+  <li>Togli e sostituisci l’estensione mantenendo stabile l’accordo di base.</li>
+  <li>Confronta la 9ª naturale con b9 e #9, l’11ª naturale con #11 e la 13ª naturale con b13.</li>
+  <li>Ascolta come ogni colore modifica l’attrazione verso l’accordo successivo.</li>
 </ol>
 
-<p>Jazzify peut vous aider à répéter ces comparaisons dans de vraies progressions d’accords, afin que chaque tension devienne une sonorité reconnue à l’oreille plutôt qu’un simple chiffre calculé.</p>
+<p>Jazzify può aiutarti a ripetere questi confronti dentro vere progressioni di accordi, così che ogni tensione diventi una sonorità riconosciuta a orecchio e non un semplice numero calcolato.</p>
 
-<h2 id="summary">Résumé</h2>
+<h2 id="summary">In sintesi</h2>
 
 <ul>
-  <li>Les notes de l’accord sont 1, 3, 5 et 7 ; les extensions prolongent l’empilement jusqu’à 9, 11 et 13.</li>
-  <li>La 9e, la 11e et la 13e correspondent aux degrés 2, 4 et 6 de la gamme.</li>
-  <li>Les tensions naturelles sont 9, 11 et 13.</li>
-  <li>Les tensions altérées courantes sont b9, #9, #11 et b13.</li>
-  <li>Les tensions disponibles dépendent de la qualité de l’accord, de la gamme choisie, du voicing et de la fonction harmonique.</li>
-  <li>Une note à éviter reste exploitable comme note de passage ou dissonance volontaire.</li>
+  <li>Le note dell’accordo sono 1, 3, 5 e 7; le estensioni proseguono la sovrapposizione fino a 9, 11 e 13.</li>
+  <li>La 9ª, l’11ª e la 13ª corrispondono ai gradi 2, 4 e 6 della scala.</li>
+  <li>Le tensioni naturali sono 9, 11 e 13.</li>
+  <li>Le tensioni alterate comuni sono b9, #9, #11 e b13.</li>
+  <li>Le tensioni disponibili dipendono dalla qualità dell’accordo, dalla scala scelta, dal voicing e dalla funzione armonica.</li>
+  <li>Una avoid note resta comunque utilizzabile come nota di passaggio o dissonanza intenzionale.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-chord-tensions_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-chord-tensions" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

@@ -1,166 +1,166 @@
 ---
-title: "Voicings main gauche au piano jazz : accords diatoniques de 7e avec tensions"
+title: "Voicings de mano izquierda en piano de jazz: acordes de 7.ª diatónicos con tensiones"
 slug: "jazz-piano-left-hand-voicings"
 translationKey: "jazz-piano-left-hand-voicings"
-description: "Apprenez les voicings main gauche au piano jazz pour les accords diatoniques de septième : formes rootless avec 9es et 13es, conduite des voix et entraînement à la transposition."
-primaryKeyword: "voicings main gauche piano jazz"
-secondaryKeywords: ["voicings rootless piano","voicings accords diatoniques","accords jazz main gauche"]
+description: "Aprende voicings de mano izquierda en piano de jazz para acordes de séptima diatónicos, incluidas formas rootless con 9.ª y 13.ª, conducción de voces y práctica de transposición."
+primaryKeyword: "voicings mano izquierda piano jazz"
+secondaryKeywords: ["rootless voicings piano","voicings de acordes diatónicos","acordes de jazz mano izquierda"]
 originalUrl: "https://es.jazzify.jp/blog/jazz-piano-left-hand-voicings/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "theory-voicings"
-categoryLabel: "Théorie & voicings"
-tags: ["voicings main gauche piano jazz","voicings rootless piano","voicings accords diatoniques","accords jazz main gauche"]
+categoryLabel: "Teoría y voicings"
+tags: ["voicings mano izquierda piano jazz","rootless voicings piano","voicings de acordes diatónicos","acordes de jazz mano izquierda"]
 relatedSlugs: ["jazzpiano-block-chords","music-intervals-for-piano","secondary-dominant-chords"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Les <strong>voicings main gauche au piano jazz</strong> vous permettent de soutenir l’harmonie avec des positions compactes à quatre notes tout en laissant la main droite libre pour la mélodie ou l’improvisation. Une méthode efficace pour débuter part de la tierce et de la septième, ajoute la neuvième ou la treizième lorsqu’elles sont disponibles et organise les notes en deux renversements.</p>
+<p>Los <strong>voicings de mano izquierda en piano de jazz</strong> te permiten sostener la armonía con formas compactas de cuatro notas dejando libre la mano derecha para la melodía o la improvisación. Un sistema útil para principiantes parte de la 3.ª y la 7.ª, añade la 9.ª o la 13.ª cuando están disponibles y organiza las notas en dos inversiones.</p>
 
-<p>Ce guide applique ces formes aux sept accords diatoniques de septième d’une tonalité majeure et montre comment les travailler pour obtenir des enchaînements fluides et une transposition facile.</p>
+<p>Esta guía aplica esas formas a los siete acordes de séptima diatónicos de una tonalidad mayor y muestra cómo practicarlos para conseguir un movimiento fluido y transponer con facilidad.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-left-hand-voicings_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-piano-left-hand-voicings" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Table des matières"><strong>Table des matières</strong><ol><li><a href="#review-the-diatonic-tension-pattern">Rappel du schéma de tensions diatoniques</a></li><li><a href="#type-a-and-type-b-shapes">Les formes Type A et Type B</a></li><li><a href="#why-rootless-voicings-work">Pourquoi les voicings rootless fonctionnent</a></li><li><a href="#how-to-convert-a-seventh-chord-into-a-tension-voicing">Transformer un accord de septième en voicing avec tensions</a></li><li><a href="#apply-the-shapes-to-all-seven-diatonic-chords">Appliquer les formes aux sept accords diatoniques</a></li><li><a href="#use-voice-leading-not-one-shape-for-every-chord">Privilégier la conduite des voix plutôt qu’une seule forme</a></li><li><a href="#transposition-practice">S’entraîner à transposer</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-left-hand-voicings_top" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="top" data-article-slug="jazz-piano-left-hand-voicings" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Plan Coaching: prueba gratuita de 7 días, luego 13 $/mes durante 2 meses" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#review-the-diatonic-tension-pattern">Repasa el patrón diatónico de tensiones</a></li><li><a href="#type-a-and-type-b-shapes">Formas de Tipo A y Tipo B</a></li><li><a href="#why-rootless-voicings-work">Por qué funcionan los rootless voicings</a></li><li><a href="#how-to-convert-a-seventh-chord-into-a-tension-voicing">Cómo convertir un acorde de séptima en un voicing con tensiones</a></li><li><a href="#apply-the-shapes-to-all-seven-diatonic-chords">Aplica las formas a los siete acordes diatónicos</a></li><li><a href="#use-voice-leading-not-one-shape-for-every-chord">Usa conducción de voces, no una misma forma para cada acorde</a></li><li><a href="#transposition-practice">Práctica de transposición</a></li><li><a href="#summary">Resumen</a></li></ol></nav>
 
-<h2 id="review-the-diatonic-tension-pattern">Rappel du schéma de tensions diatoniques</h2>
+<h2 id="review-the-diatonic-tension-pattern">Repasa el patrón diatónico de tensiones</h2>
 
-<p>Utilisez ce schéma d’extensions de base pour les accords de septième d’une tonalité majeure :</p>
+<p>Usa este patrón de extensiones para principiantes en los acordes de séptima de una tonalidad mayor:</p>
 
-<p><strong>Imaj7(9) – iim7(9) – iiim7 – IVmaj7(9) – V7(9,13) – vim7(9) – viim7b5</strong></p>
+<p><strong>Imaj7(9) - iim7(9) - iiim7 - IVmaj7(9) - V7(9,13) - vim7(9) - viim7b5</strong></p>
 
-<p>Les accords se répartissent en trois groupes :</p>
+<p>Los acordes se dividen en tres grupos:</p>
 
 <ol>
-  <li><strong>Pas de neuvième majeure dans cet exercice diatonique :</strong> iiim7 et viim7b5.</li>
-  <li><strong>Ajout de la 9e :</strong> Imaj7, iim7, IVmaj7 et vim7.</li>
-  <li><strong>Ajout de la 9e et de la 13e :</strong> V7.</li>
+  <li><strong>Sin 9.ª natural en este ejercicio diatónico:</strong> iiim7 y viim7b5.</li>
+  <li><strong>Añade la 9.ª:</strong> Imaj7, iim7, IVmaj7 y vim7.</li>
+  <li><strong>Añade la 9.ª y la 13.ª:</strong> V7.</li>
 </ol>
 
-<p>Il s’agit d’un modèle d’exercice et non d’une liste exhaustive de toutes les couleurs possibles en jazz. Il vous donne un jeu de formes cohérent avant d’aborder des choix plus dépendants du contexte.</p>
+<p>Esta es una plantilla de práctica más que una lista exhaustiva de todos los colores disponibles en el jazz. Te da un conjunto coherente de formas antes de que empieces a tomar decisiones más dependientes del contexto.</p>
 
-<h2 id="type-a-and-type-b-shapes">Les formes Type A et Type B</h2>
+<h2 id="type-a-and-type-b-shapes">Formas de Tipo A y Tipo B</h2>
 
-<p>Dans cet article, une forme de quatre notes commençant par la tierce est appelée <strong>Type A</strong>, et celle commençant par la septième <strong>Type B</strong>. D’autres professeurs inversent parfois les étiquettes A/B : vérifiez toujours la formule d’intervalles réelle.</p>
+<p>En este artículo llamamos <strong>Tipo A</strong> a una forma de cuatro notas que empieza por la 3.ª y <strong>Tipo B</strong> a la que empieza por la 7.ª. Otros profesores pueden usar las etiquetas A/B de otra manera, así que comprueba siempre la fórmula real de intervalos.</p>
 
-<p>Pour un accord de septième simple sans tension ajoutée :</p>
+<p>Para un acorde de séptima básico sin tensiones añadidas:</p>
 
 <ul>
-  <li><strong>Type A :</strong> 3–5–7–1</li>
-  <li><strong>Type B :</strong> 7–1–3–5</li>
+  <li><strong>Tipo A:</strong> 3-5-7-1</li>
+  <li><strong>Tipo B:</strong> 7-1-3-5</li>
 </ul>
 
-<p>Pour un accord de septième avec 9e, remplacez la fondamentale par la 9e :</p>
+<p>Para un acorde de séptima con 9.ª, sustituye la fundamental por la 9.ª:</p>
 
 <ul>
-  <li><strong>Type A :</strong> 3–5–7–9</li>
-  <li><strong>Type B :</strong> 7–9–3–5</li>
+  <li><strong>Tipo A:</strong> 3-5-7-9</li>
+  <li><strong>Tipo B:</strong> 7-9-3-5</li>
 </ul>
 
-<p>Pour un accord de septième de dominante avec 9e et 13e, remplacez la fondamentale par la 9e et la quinte par la 13e :</p>
+<p>Para un acorde de séptima dominante con 9.ª y 13.ª, sustituye la fundamental por la 9.ª y la 5.ª por la 13.ª:</p>
 
 <ul>
-  <li><strong>Type A :</strong> 3–13–7–9</li>
-  <li><strong>Type B :</strong> 7–9–3–13</li>
+  <li><strong>Tipo A:</strong> 3-13-7-9</li>
+  <li><strong>Tipo B:</strong> 7-9-3-13</li>
 </ul>
 
 <figure>
-  <img src="https://jazzify-cdn.com/blog/jazz-piano-left-hand-voicings/images/1d9246f3bd95dff7cba36f4b1aac2b01-4.jpg" alt="Tableau manuscrit des intervalles Type A et Type B montrant le remplacement de la fondamentale par la 9e et de la quinte par la 13e dans des voicings à quatre notes" width="1407" height="800" loading="lazy" decoding="async">
-  <figcaption>Le tableau compare les formules Type A et Type B sans tension ajoutée, avec une 9e, et avec une 9e et une 13e de dominante.</figcaption>
+  <img src="https://jazzify-cdn.com/blog/jazz-piano-left-hand-voicings/images/1d9246f3bd95dff7cba36f4b1aac2b01-4.jpg" alt="Tabla manuscrita de intervalos Tipo A y Tipo B que muestra las sustituciones de fundamental por 9.ª y de 5.ª por 13.ª en voicings de cuatro notas" width="1407" height="800" loading="lazy" decoding="async">
+  <figcaption>La tabla compara las fórmulas de Tipo A y Tipo B sin tensiones añadidas, con 9.ª y con 9.ª más 13.ª dominante.</figcaption>
 </figure>
 
-<h2 id="why-rootless-voicings-work">Pourquoi les voicings rootless fonctionnent</h2>
+<h2 id="why-rootless-voicings-work">Por qué funcionan los rootless voicings</h2>
 
-<p>Lorsqu’un contrebassiste assure la fondamentale, le pianiste peut consacrer la main gauche aux notes qui définissent la qualité et la couleur de l’accord. La tierce et la septième restent présentes dans chaque voicing avec tensions, tandis que la 9e et la 13e remplacent les notes moins essentielles.</p>
+<p>Cuando un bajista aporta la fundamental, el pianista puede usar la mano izquierda para las notas que definen la calidad y el color del acorde. La 3.ª y la 7.ª permanecen en todas las formas con tensiones, mientras que la 9.ª y la 13.ª sustituyen a notas menos esenciales.</p>
 
-<p>Pour Cmaj7(9), un voicing rootless Type A est E–G–B–D, soit 3–5–7–9. Un voicing Type B est B–D–E–G, soit 7–9–3–5.</p>
+<p>Para Cmaj7(9), una forma rootless de Tipo A es E-G-B-D, es decir, 3-5-7-9. Una forma de Tipo B es B-D-E-G, o 7-9-3-5.</p>
 
-<p>Pour G7(9,13), le Type A est B–E–F–A, soit 3–13–b7–9. Le Type B est F–A–B–E, soit b7–9–3–13. Les formules utilisent « 7 » comme raccourci pour la septième de l’accord ; sur une dominante, cette note est une septième mineure au-dessus de la fondamentale.</p>
+<p>Para G7(9,13), el Tipo A es B-E-F-A, o 3-13-b7-9. El Tipo B es F-A-B-E, o b7-9-3-13. Las fórmulas de intervalos usan «7» como abreviatura de la séptima del acorde; en un acorde dominante, esa nota es una séptima menor por encima de la fundamental.</p>
 
-<aside><strong>Remarque rapide :</strong> Si vous jouez en solo, vous devrez parfois placer la fondamentale dans une autre tessiture ou à l’autre main. Le terme « rootless » suppose que le contexte harmonique rend la fondamentale évidente.</aside>
+<aside><strong>Nota rápida:</strong> Si tocas solo, es posible que necesites la fundamental en otro registro o en la otra mano. «Rootless» presupone que el contexto armónico deja clara la fundamental.</aside>
 
-<h2 id="how-to-convert-a-seventh-chord-into-a-tension-voicing">Transformer un accord de septième en voicing avec tensions</h2>
+<h2 id="how-to-convert-a-seventh-chord-into-a-tension-voicing">Cómo convertir un acorde de séptima en un voicing con tensiones</h2>
 
-<p>Partez des formules de renversement 3–5–7–1 et 7–1–3–5. Effectuez ensuite deux substitutions simples :</p>
+<p>Empieza con las fórmulas de inversión 3-5-7-1 y 7-1-3-5. Después haz dos sustituciones sencillas:</p>
 
 <ul>
-  <li>Montez la fondamentale d’un ton pour obtenir la 9e majeure.</li>
-  <li>Montez la quinte d’un ton pour obtenir la 13e majeure.</li>
+  <li>Sube la fundamental un tono para crear la 9.ª natural.</li>
+  <li>Sube la 5.ª un tono para crear la 13.ª natural.</li>
 </ul>
 
-<p>Cela transforme 3–5–7–1 en 3–5–7–9, et 7–1–3–5 en 7–9–3–5. Sur V7, remplacer à la fois la fondamentale et la quinte donne 3–13–7–9 ou 7–9–3–13.</p>
+<p>Así, 3-5-7-1 se convierte en 3-5-7-9 y 7-1-3-5 en 7-9-3-5. Sobre V7, sustituir tanto la fundamental como la 5.ª produce 3-13-7-9 o 7-9-3-13.</p>
 
 <figure>
-  <img src="https://jazzify-cdn.com/blog/jazz-piano-left-hand-voicings/images/1d9246f3bd95dff7cba36f4b1aac2b01-5.jpg" alt="Tableau manuscrit des voicings Type A et Type B avec des flèches remplaçant la fondamentale par la 9e et la quinte par la 13e" width="1407" height="800" loading="lazy" decoding="async">
-  <figcaption>Les flèches montrent le passage de la fondamentale à la 9e et de la quinte à la 13e dans les deux types de renversements.</figcaption>
+  <img src="https://jazzify-cdn.com/blog/jazz-piano-left-hand-voicings/images/1d9246f3bd95dff7cba36f4b1aac2b01-5.jpg" alt="Tabla manuscrita de voicings Tipo A y Tipo B con flechas que sustituyen la fundamental por la 9.ª y la 5.ª por la 13.ª" width="1407" height="800" loading="lazy" decoding="async">
+  <figcaption>Las flechas muestran la fundamental subiendo a la 9.ª y la 5.ª subiendo a la 13.ª en ambos tipos de inversión.</figcaption>
 </figure>
 
-<h2 id="apply-the-shapes-to-all-seven-diatonic-chords">Appliquer les formes aux sept accords diatoniques</h2>
+<h2 id="apply-the-shapes-to-all-seven-diatonic-chords">Aplica las formas a los siete acordes diatónicos</h2>
 
-<p>Travaillez d’abord chaque accord en Type A :</p>
+<p>Practica primero todos los acordes en Tipo A:</p>
 
 <ul>
-  <li>Imaj7(9) : 3–5–7–9</li>
-  <li>iim7(9) : 3–5–7–9</li>
-  <li>iiim7 : 3–5–7–1</li>
-  <li>IVmaj7(9) : 3–5–7–9</li>
-  <li>V7(9,13) : 3–13–7–9</li>
-  <li>vim7(9) : 3–5–7–9</li>
-  <li>viim7b5 : 3–b5–b7–1</li>
+  <li>Imaj7(9): 3-5-7-9</li>
+  <li>iim7(9): 3-5-7-9</li>
+  <li>iiim7: 3-5-7-1</li>
+  <li>IVmaj7(9): 3-5-7-9</li>
+  <li>V7(9,13): 3-13-7-9</li>
+  <li>vim7(9): 3-5-7-9</li>
+  <li>viim7b5: 3-b5-b7-1</li>
 </ul>
 
-<p>Puis travaillez chaque accord en Type B :</p>
+<p>Luego practica todos los acordes en Tipo B:</p>
 
 <ul>
-  <li>Imaj7(9) : 7–9–3–5</li>
-  <li>iim7(9) : 7–9–3–5</li>
-  <li>iiim7 : 7–1–3–5</li>
-  <li>IVmaj7(9) : 7–9–3–5</li>
-  <li>V7(9,13) : 7–9–3–13</li>
-  <li>vim7(9) : 7–9–3–5</li>
-  <li>viim7b5 : b7–1–b3–b5</li>
+  <li>Imaj7(9): 7-9-3-5</li>
+  <li>iim7(9): 7-9-3-5</li>
+  <li>iiim7: 7-1-3-5</li>
+  <li>IVmaj7(9): 7-9-3-5</li>
+  <li>V7(9,13): 7-9-3-13</li>
+  <li>vim7(9): 7-9-3-5</li>
+  <li>viim7b5: b7-1-b3-b5</li>
 </ul>
 
 <figure class="audio-example">
-  <audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazz-piano-left-hand-voicings/audio/01-diatonic-tension-voicings.wav" type="audio/wav">Votre navigateur ne prend pas en charge l’élément audio.</audio>
-  <figcaption>Exemple audio de l’exercice sur les voicings diatoniques avec tensions en C majeur.</figcaption>
+  <audio controls preload="none"><source src="https://jazzify-cdn.com/blog/jazz-piano-left-hand-voicings/audio/01-diatonic-tension-voicings.wav" type="audio/wav">Tu navegador no admite el elemento de audio.</audio>
+  <figcaption>Ejemplo de audio del ejercicio de voicings diatónicos con tensiones en C mayor.</figcaption>
 </figure>
 
 <figure>
-  <img src="https://jazzify-cdn.com/blog/jazz-piano-left-hand-voicings/images/58b7fab77029e37c4d5b3cde2090dcb3.jpg" alt="Partition des accords diatoniques de septième en C majeur en voicings main gauche Type A et Type B avec les formules d’intervalles" width="772" height="346" loading="lazy" decoding="async">
-  <figcaption>La portée supérieure présente les formules Type A de Cmaj7 à Bm7b5, et la portée inférieure les formules Type B.</figcaption>
+  <img src="https://jazzify-cdn.com/blog/jazz-piano-left-hand-voicings/images/58b7fab77029e37c4d5b3cde2090dcb3.jpg" alt="Notación musical para los acordes de séptima diatónicos de C mayor en voicings de mano izquierda Tipo A y Tipo B con fórmulas de intervalos" width="772" height="346" loading="lazy" decoding="async">
+  <figcaption>El pentagrama superior usa las fórmulas de Tipo A de Cmaj7 a Bm7b5, y el inferior usa el Tipo B.</figcaption>
 </figure>
 
-<h2 id="use-voice-leading-not-one-shape-for-every-chord">Privilégier la conduite des voix plutôt qu’une seule forme</h2>
+<h2 id="use-voice-leading-not-one-shape-for-every-chord">Usa conducción de voces, no una misma forma para cada acorde</h2>
 
-<p>Jouer chaque accord en Type A est utile pour mémoriser les formules, mais une vraie progression sonne beaucoup plus fluide lorsque vous alternez les formes afin de limiter les déplacements. Comparez les notes de l’accord actuel avec celles du suivant, conservez les notes communes et déplacez les autres voix par le plus petit intervalle pratique.</p>
+<p>Tocar cada acorde en Tipo A sirve para aprender las fórmulas, pero una progresión real suena más fluida cuando alternas formas para minimizar el movimiento. Compara las notas del acorde actual con las del acorde siguiente, mantén las notas comunes y mueve el resto de las voces por el intervalo más pequeño que resulte práctico.</p>
 
-<p>Dans une progression ii-V-I, une forme mène souvent naturellement à la forme opposée. Le choix exact dépend de la tessiture, mais le principe reste constant : évitez les sauts inutiles.</p>
+<p>En una progresión ii-V-I, una forma suele llevar con naturalidad a la opuesta. La elección exacta depende del registro, pero el principio es siempre el mismo: evita saltos innecesarios.</p>
 
-<p>Placez ces voicings dans le registre médium du piano. Quatre notes rapprochées jouées trop grave deviennent boueuses, alors que la même position une octave plus haut sonne claire et équilibrée.</p>
+<p>Mantén los voicings en el registro medio del piano. Cuatro notas juntas tocadas demasiado grave pueden sonar embarradas, mientras que la misma forma una octava más arriba suena clara y equilibrada.</p>
 
-<h2 id="transposition-practice">S’entraîner à transposer</h2>
+<h2 id="transposition-practice">Práctica de transposición</h2>
 
 <ol>
-  <li>Apprenez les sept accords en C majeur.</li>
-  <li>Répétez-les en F, Bb et Eb majeur.</li>
-  <li>Dites chaque formule d’intervalles à voix haute avant de la jouer.</li>
-  <li>Travaillez le Type A et le Type B séparément.</li>
-  <li>Alternez les deux types pour obtenir une conduite des voix fluide.</li>
-  <li>Poursuivez dans les douze tonalités lorsque les quatre premières sont confortables.</li>
+  <li>Aprende los siete acordes en C mayor.</li>
+  <li>Repítelos en F, Bb y Eb mayor.</li>
+  <li>Di en voz alta cada fórmula de intervalos antes de tocarla.</li>
+  <li>Practica Tipo A y Tipo B por separado.</li>
+  <li>Alterna ambos tipos para lograr una conducción de voces fluida.</li>
+  <li>Continúa por las doce tonalidades cuando las cuatro primeras te resulten cómodas.</li>
 </ol>
 
-<p>Jazzify peut vous aider à répéter ces formes d’accords en progression et à relier vos voicings de main gauche au travail du rythme et de l’improvisation.</p>
+<p>Jazzify puede ayudarte a repetir estas formas de acorde en progresiones y a conectar las fórmulas de voicings de mano izquierda con la práctica del ritmo y la improvisación.</p>
 
-<h2 id="summary">En résumé</h2>
+<h2 id="summary">Resumen</h2>
 
 <ul>
-  <li>Le Type A commence par la tierce ; le Type B commence par la septième.</li>
-  <li>Remplacez la fondamentale par la 9e pour former un voicing rootless courant avec tension.</li>
-  <li>Sur V7, remplacez également la quinte par la 13e.</li>
-  <li>Conservez la tierce et la septième, car elles définissent la qualité et la fonction de l’accord.</li>
-  <li>Travaillez chaque type séparément, puis alternez-les pour fluidifier la conduite des voix.</li>
-  <li>Transposez ces formes de C vers F, Bb, Eb, puis dans les douze tonalités.</li>
+  <li>El Tipo A empieza por la 3.ª; el Tipo B empieza por la 7.ª.</li>
+  <li>Sustituye la fundamental por la 9.ª para crear un voicing rootless con tensión muy habitual.</li>
+  <li>En V7, sustituye también la 5.ª por la 13.ª.</li>
+  <li>Conserva la 3.ª y la 7.ª porque definen la calidad y la función del acorde.</li>
+  <li>Practica cada tipo por separado y después altérnalos para lograr una conducción de voces más fluida.</li>
+  <li>Transpón las formas de C a F, Bb, Eb y, con el tiempo, a las doce tonalidades.</li>
 </ul>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-left-hand-voicings_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-left-hand-voicings" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-left-hand-voicings_bottom" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="bottom" data-article-slug="jazz-piano-left-hand-voicings" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Campaña del plan Coaching: prueba gratuita + primeros 2 meses por 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

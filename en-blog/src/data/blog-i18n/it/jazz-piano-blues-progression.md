@@ -1,143 +1,143 @@
 ---
-title: "La progression blues au piano jazz : maîtriser la grille de 12 mesures"
+title: "La progressione blues al pianoforte jazz: padroneggiare la griglia di 12 battute"
 slug: "jazz-piano-blues-progression"
 translationKey: "jazz-piano-blues-progression"
-description: "Apprendre la progression blues au piano jazz : grille de 12 mesures en F, accords de septième de dominante, turnaround ii-V, shell voicings et solo blues."
-primaryKeyword: "progression blues piano jazz"
-secondaryKeywords: ["blues 12 mesures piano jazz","grille blues piano","blues en F jazz","blues jazz débutant piano"]
+description: "Impara la progressione blues al pianoforte jazz: griglia di 12 battute in F, accordi di settima di dominante, turnaround ii-V, shell voicing e primo assolo blues."
+primaryKeyword: "progressione blues pianoforte jazz"
+secondaryKeywords: ["blues 12 battute pianoforte jazz","griglia blues pianoforte","blues in F jazz","blues jazz principianti pianoforte"]
 originalUrl: "https://it.jazzify.jp/blog/jazz-piano-blues-progression/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "theory-voicings"
-categoryLabel: "Théorie & voicings"
-tags: ["progression blues piano jazz","blues 12 mesures piano jazz","grille blues piano","blues en F jazz","blues jazz débutant piano"]
+categoryLabel: "Teoria & voicing"
+tags: ["progressione blues pianoforte jazz","blues 12 battute pianoforte jazz","griglia blues pianoforte","blues in F jazz","blues jazz principianti pianoforte"]
 relatedSlugs: ["jazz-piano-improvisation-chord-tones","jazz-piano-reharmonization-first-steps","jazz-piano-scales-for-beginners"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>La <strong>progression blues au piano jazz</strong> constitue le chemin le plus court pour travailler le swing, l’harmonie des accords de septième de dominante et l’improvisation dans une même forme. Les musiciens de jazz utilisent de nombreuses variantes, mais la grille de base de 12 mesures en F revient dans d’innombrables jam sessions. Maîtrisez-la en profondeur avant d’aborder le rhythm changes.</p>
+<p>La <strong>progressione blues al pianoforte jazz</strong> è la strada più rapida per allenare insieme lo swing, l’armonia degli accordi di settima di dominante e l’improvvisazione all’interno della stessa forma. I musicisti jazz usano moltissime varianti, ma la griglia di base di 12 battute in F torna in innumerevoli jam session. Padroneggiala a fondo prima di passare al rhythm changes.</p>
 
-<p>Cet article détaille les mesures, explique les symboles d’accords, montre le comping en shell voicings et pose les bases d’un premier solo combinant notes de l’accord et gamme blues de F.</p>
+<p>Questo articolo analizza le singole battute, spiega le sigle degli accordi, mostra il comping con gli shell voicing e getta le basi per un primo assolo che combina note dell’accordo e scala blues di F.</p>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-blues-progression_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="jazz-piano-blues-progression" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#basic-12-bar-form-in-f">Grille de base de 12 mesures en F</a></li><li><a href="#why-all-dominants">Pourquoi uniquement des accords de dominante ?</a></li><li><a href="#shell-voicing-comping">Comping en shell voicings</a></li><li><a href="#turnaround-variations-in-bars-11-12">Variantes de turnaround mesures 11–12</a></li><li><a href="#left-hand-bass-patterns">Motifs de basse à la main gauche</a></li><li><a href="#blues-scale-for-first-solo">Gamme blues pour un premier solo</a></li><li><a href="#mixolydian-alternative">L’alternative mixolydienne</a></li><li><a href="#rhythm-and-session-etiquette">Rythme et savoir-vivre en jam session</a></li><li><a href="#common-jazz-blues-substitutions-later">Substitutions jazz blues courantes (plus tard)</a></li><li><a href="#transpose-to-other-keys">Transposer dans d’autres tonalités</a></li><li><a href="#four-week-plan">Plan sur quatre semaines</a></li><li><a href="#bebop-blues-variant">Variante blues bebop</a></li><li><a href="#minor-blues-contrast">Contraste avec le blues mineur</a></li><li><a href="#trading-fours-on-the-blues">Échanger des 4 mesures sur le blues</a></li><li><a href="#chromatic-approach-notes-in-the-bass-line">Notes d’approche chromatiques à la basse</a></li><li><a href="#counting-form-aloud">Compter la forme à voix haute</a></li><li><a href="#shell-voicings-on-every-dominant">Shell voicings sur chaque accord de dominante</a></li><li><a href="#listening-list-for-blues-feel">Sélection d’écoute pour le feel blues</a></li><li><a href="#transpose-to-b-flat-before-the-jam">Transposer en Bb avant la jam</a></li><li><a href="#right-hand-riffs-on-dominant-chords">Riffs main droite sur les accords de dominante</a></li><li><a href="#summary">Résumé</a></li></ol></nav>
+<nav class="article-toc" aria-label="Indice"><strong>Indice</strong><ol><li><a href="#basic-12-bar-form-in-f">Griglia di base di 12 battute in F</a></li><li><a href="#why-all-dominants">Perché solo accordi di dominante?</a></li><li><a href="#shell-voicing-comping">Comping con shell voicing</a></li><li><a href="#turnaround-variations-in-bars-11-12">Varianti di turnaround alle battute 11–12</a></li><li><a href="#left-hand-bass-patterns">Pattern di basso alla mano sinistra</a></li><li><a href="#blues-scale-for-first-solo">Scala blues per il primo assolo</a></li><li><a href="#mixolydian-alternative">L’alternativa misolidia</a></li><li><a href="#rhythm-and-session-etiquette">Ritmo e galateo in jam session</a></li><li><a href="#common-jazz-blues-substitutions-later">Sostituzioni comuni del blues jazz (più avanti)</a></li><li><a href="#transpose-to-other-keys">Trasporre in altre tonalità</a></li><li><a href="#four-week-plan">Piano in quattro settimane</a></li><li><a href="#bebop-blues-variant">Variante blues bebop</a></li><li><a href="#minor-blues-contrast">Contrasto con il blues minore</a></li><li><a href="#trading-fours-on-the-blues">Scambi di 4 battute sul blues</a></li><li><a href="#chromatic-approach-notes-in-the-bass-line">Note di approccio cromatiche al basso</a></li><li><a href="#counting-form-aloud">Contare la forma ad alta voce</a></li><li><a href="#shell-voicings-on-every-dominant">Shell voicing su ogni accordo di dominante</a></li><li><a href="#listening-list-for-blues-feel">Ascolti consigliati per il feel blues</a></li><li><a href="#transpose-to-b-flat-before-the-jam">Trasporre in Bb prima della jam</a></li><li><a href="#right-hand-riffs-on-dominant-chords">Riff alla mano destra sugli accordi di dominante</a></li><li><a href="#summary">Riepilogo</a></li></ol></nav>
 
-<h2 id="basic-12-bar-form-in-f">Grille de base de 12 mesures en F</h2>
+<h2 id="basic-12-bar-form-in-f">Griglia di base di 12 battute in F</h2>
 
-<p>Un blues jazz classique :</p>
-
-<ul>
-  <li>Mesures 1–4 : F7 | Bb7 | F7 | F7</li>
-  <li>Mesures 5–8 : Bb7 | Bb7 | F7 | F7</li>
-  <li>Mesures 9–12 : C7 | Bb7 | F7 | C7</li>
-</ul>
-
-<p>Chaque symbole désigne un accord de septième de dominante construit sur sa fondamentale : F7 (F-A-C-Eb), Bb7 (Bb-D-F-Ab), C7 (C-E-G-Bb). Le jazz traite chaque accord comme une dominante, même lorsque la théorie classique verrait un I majeur : la b7 est indispensable à cette couleur.</p>
-
-<h2 id="why-all-dominants">Pourquoi uniquement des accords de dominante ?</h2>
-
-<p>L’harmonie blues précède les règles fonctionnelles classiques du majeur. La b7 de F7 (Eb) installe la couleur mixolydienne propre au genre. En passant sur Bb7, cette même qualité entretient le groove plutôt que d’affirmer un degré IV majeur classique.</p>
-
-<p>Si vous devez revoir la construction des accords de septième, commencez par notre guide des <a href="https://it.jazzify.jp/blog/jazz-piano-chords-for-beginners/">accords de piano jazz pour débutants</a>.</p>
-
-<h2 id="shell-voicing-comping">Comping en shell voicings</h2>
-
-<p>Shell voicings à la main gauche sur les temps 1 et 3 :</p>
+<p>Un blues jazz classico:</p>
 
 <ul>
-  <li>F7 : F-Eb (fondamentale-7e) ;</li>
-  <li>Bb7 : Bb-Ab ;</li>
-  <li>C7 : C-Bb.</li>
+  <li>Battute 1–4: F7 | Bb7 | F7 | F7</li>
+  <li>Battute 5–8: Bb7 | Bb7 | F7 | F7</li>
+  <li>Battute 9–12: C7 | Bb7 | F7 | C7</li>
 </ul>
 
-<p>Rythme Charleston à la main droite : un accord sur le temps 1 et un accord court (staccato) sur le « et » du 2. Jouez quatre chorus sans improviser jusqu’à automatiser la forme. Énoncez les fondamentales à voix haute en jouant : « F, Bb, F, F… »</p>
+<p>Ogni sigla indica un accordo di settima di dominante costruito sulla propria fondamentale: F7 (F-A-C-Eb), Bb7 (Bb-D-F-Ab), C7 (C-E-G-Bb). Il jazz tratta ogni accordo come dominante, anche dove la teoria classica vedrebbe un I maggiore: la b7 è essenziale per quel colore.</p>
 
-<h2 id="turnaround-variations-in-bars-11-12">Variantes de turnaround mesures 11–12</h2>
+<h2 id="why-all-dominants">Perché solo accordi di dominante?</h2>
 
-<p>Beaucoup de grilles placent un ii-V vers F dans les mesures 9–10 ou 11–12 : Gm7-C7 à la place de C7-Bb7 ou de F7-C7, ou encore un rapide turnaround Gm7 | C7 | F7 | C7. Les jam sessions s’accordent souvent oralement : apprenez à gérer les deux options.</p>
+<p>L’armonia blues precede le regole funzionali classiche del modo maggiore. La b7 di F7 (Eb) crea il colore misolidio tipico del genere. Passando su Bb7, la stessa qualità mantiene vivo il groove anziché affermare un IV grado maggiore classico.</p>
 
-<p>La paire Gm7-C7 applique directement un fragment de <a href="https://it.jazzify.jp/blog/jazz-ii-v-i-progression/">progression ii-V-I</a> qui se résout sur F7 (le I7 du blues). Conduite des voix : Bb et F sur Gm7 glissent vers B et F sur C7 (ou E et Bb vers A et Eb en résolvant sur F7).</p>
+<p>Se hai bisogno di ripassare la costruzione degli accordi di settima, parti dalla nostra guida agli <a href="https://it.jazzify.jp/blog/jazz-piano-chords-for-beginners/">accordi di pianoforte jazz per principianti</a>.</p>
 
-<h2 id="left-hand-bass-patterns">Motifs de basse à la main gauche</h2>
+<h2 id="shell-voicing-comping">Comping con shell voicing</h2>
 
-<p>Semaine 1 : fondamentales sur le temps 1 uniquement. Semaine 2 : fondamentale-quinte-fondamentale-quinte. Semaine 3 : basse en blanches marchées (F-C | Bb-F | F-C | F-A…). Notre <a href="https://it.jazzify.jp/blog/jazz-piano-left-hand-bass/">guide de la basse main gauche</a> approfondit ces schémas.</p>
+<p>Shell voicing alla mano sinistra sui tempi 1 e 3:</p>
 
-<h2 id="blues-scale-for-first-solo">Gamme blues pour un premier solo</h2>
+<ul>
+  <li>F7: F-Eb (fondamentale-7a);</li>
+  <li>Bb7: Bb-Ab;</li>
+  <li>C7: C-Bb.</li>
+</ul>
 
-<p>Gamme blues de F : F-Ab-Bb-B-C-Eb-F (1-b3-4-b5-5-b7-8). Employez-la avec mesure — démarrez vos phrases sur F, Ab ou C sur les temps forts en accord avec F7 et Bb7.</p>
+<p>Ritmo Charleston alla mano destra: un accordo sul tempo 1 e un accordo corto (staccato) sul «e» del 2. Suona quattro chorus senza improvvisare finché la forma non diventa automatica. Pronuncia ad alta voce le fondamentali mentre suoni: «F, Bb, F, F…»</p>
 
-<p>Règle du chorus 1 : trois notes maximum par mesure, gamme blues autorisée, mais posez-vous sur F, A ou C dans les mesures de F7. Chorus 2 : ajoutez les notes caractéristiques Eb sur F7 (la b7) et Ab sur Bb7.</p>
+<h2 id="turnaround-variations-in-bars-11-12">Varianti di turnaround alle battute 11–12</h2>
 
-<h2 id="mixolydian-alternative">L’alternative mixolydienne</h2>
+<p>Molte griglie inseriscono un ii-V verso F alle battute 9–10 o 11–12: Gm7-C7 al posto di C7-Bb7 o di F7-C7, oppure un turnaround rapido Gm7 | C7 | F7 | C7. Nelle jam session spesso ci si accorda a voce: impara a gestire entrambe le opzioni.</p>
 
-<p>F mixolydien sur F7 : F-G-A-Bb-C-D-Eb-F. Le rendu sonne moins « cliché blues » et davantage bebop. Essayez aussi C mixolydien sur C7 à la mesure 9 pour revenir vers F7, en soulignant F et E comme notes de passage vers la résolution.</p>
+<p>La coppia Gm7-C7 applica direttamente un frammento di <a href="https://it.jazzify.jp/blog/jazz-ii-v-i-progression/">progressione ii-V-I</a> che risolve su F7 (il I7 del blues). Condotta delle voci: Bb e F su Gm7 scivolano verso B e F su C7 (oppure E e Bb verso A ed Eb risolvendo su F7).</p>
 
-<h2 id="rhythm-and-session-etiquette">Rythme et savoir-vivre en jam session</h2>
+<h2 id="left-hand-bass-patterns">Pattern di basso alla mano sinistra</h2>
 
-<p>Règles de base en jam blues : gardez un comping stable, n’empiétez pas sur le registre du soliste et signalez la fin par un hochement de tête ou un repère clair. Côté rythme, calez-vous solidement sur les temps 2 et 4 : notre article sur le <a href="https://it.jazzify.jp/blog/jazz-piano-rhythm-practice/">travail du rythme</a> s’applique directement ici.</p>
+<p>Settimana 1: solo fondamentali sul tempo 1. Settimana 2: fondamentale-quinta-fondamentale-quinta. Settimana 3: basso in minime camminate (F-C | Bb-F | F-C | F-A…). La nostra <a href="https://it.jazzify.jp/blog/jazz-piano-left-hand-bass/">guida al basso alla mano sinistra</a> approfondisce questi schemi.</p>
 
-<h2 id="common-jazz-blues-substitutions-later">Substitutions jazz blues courantes (plus tard)</h2>
+<h2 id="blues-scale-for-first-solo">Scala blues per il primo assolo</h2>
 
-<p>Les grilles avancées ajoutent un accord diminué sur #IV (Bdim7) à la mesure 2, des dominantes secondaires ou des turnarounds I-VI-ii-V. Laissez-les de côté tant que la grille simple n’est pas ancrée. Vous pourrez découvrir ces substitutions dans notre article sur les <a href="https://it.jazzify.jp/blog/secondary-dominant-chords/">dominantes secondaires</a> le moment venu.</p>
+<p>Scala blues di F: F-Ab-Bb-B-C-Eb-F (1-b3-4-b5-5-b7-8). Usala con misura: inizia le frasi su F, Ab o C sui tempi forti in sintonia con F7 e Bb7.</p>
 
-<h2 id="transpose-to-other-keys">Transposer dans d’autres tonalités</h2>
+<p>Regola del chorus 1: massimo tre note per battuta, scala blues consentita, ma appoggiati su F, A o C nelle battute di F7. Chorus 2: aggiungi le note caratteristiche Eb su F7 (la b7) e Ab su Bb7.</p>
 
-<p>Tonalités les plus fréquentes sur scène : F, Bb, Eb et C. Une fois F solidement acquis, passez en Bb (Bb7-Eb7-Bb7…). Même structure, nouveaux doigtés. Transposer vous évite le syndrome « je ne sais jouer le blues que dans une seule tonalité ».</p>
+<h2 id="mixolydian-alternative">L’alternativa misolidia</h2>
 
-<h2 id="four-week-plan">Plan sur quatre semaines</h2>
+<p>F misolidio su F7: F-G-A-Bb-C-D-Eb-F. Il risultato suona meno «cliché blues» e più bebop. Prova anche C misolidio su C7 alla battuta 9 per rientrare su F7, evidenziando F ed E come note di passaggio verso la risoluzione.</p>
+
+<h2 id="rhythm-and-session-etiquette">Ritmo e galateo in jam session</h2>
+
+<p>Regole di base in una jam blues: mantieni un comping stabile, non invadere il registro del solista e segnala la fine con un cenno del capo o un riferimento chiaro. Sul piano ritmico, ancorati bene ai tempi 2 e 4: il nostro articolo sullo <a href="https://it.jazzify.jp/blog/jazz-piano-rhythm-practice/">studio del ritmo</a> si applica direttamente qui.</p>
+
+<h2 id="common-jazz-blues-substitutions-later">Sostituzioni comuni del blues jazz (più avanti)</h2>
+
+<p>Le griglie avanzate aggiungono un accordo diminuito sul #IV (Bdim7) alla battuta 2, dominanti secondarie o turnaround I-VI-ii-V. Lasciale da parte finché la griglia semplice non è ben radicata. Potrai scoprire queste sostituzioni nel nostro articolo sulle <a href="https://it.jazzify.jp/blog/secondary-dominant-chords/">dominanti secondarie</a> quando sarà il momento.</p>
+
+<h2 id="transpose-to-other-keys">Trasporre in altre tonalità</h2>
+
+<p>Tonalità più frequenti dal vivo: F, Bb, Eb e C. Una volta consolidato F, passa a Bb (Bb7-Eb7-Bb7…). Stessa struttura, nuove diteggiature. Trasporre ti evita la sindrome del «so suonare il blues solo in una tonalità».</p>
+
+<h2 id="four-week-plan">Piano in quattro settimane</h2>
 
 <ol>
-  <li>Semaine 1 : fondamentales et mémorisation de la grille ;</li>
-  <li>Semaine 2 : comping en shell voicings avec le Charleston ;</li>
-  <li>Semaine 3 : solo à la gamme blues, trois notes par mesure ;</li>
-  <li>Semaine 4 : ajout du turnaround ii-V et du mixolydien sur C7.</li>
+  <li>Settimana 1: fondamentali e memorizzazione della griglia;</li>
+  <li>Settimana 2: comping con shell voicing e ritmo Charleston;</li>
+  <li>Settimana 3: assolo con scala blues, tre note per battuta;</li>
+  <li>Settimana 4: aggiunta del turnaround ii-V e del modo misolidio su C7.</li>
 </ol>
 
 <h2 id="bebop-blues-variant">Variante blues bebop</h2>
 
-<p>Le blues jazz ajoute souvent un ii-V à la mesure 4 (en tonalité de F : Cm7-F7 menant vers Bb7 à la mesure 5, ou un enchaînement préparatoire à la mesure 9). L’élan harmonique en avant est alors beaucoup plus marqué. Travaillez ces deux accords par temps avec des shell voicings propres avant de retomber sur la cible.</p>
+<p>Il blues jazz aggiunge spesso un ii-V alla battuta 4 (in tonalità di F: Cm7-F7 che conduce a Bb7 alla battuta 5, oppure un collegamento preparatorio alla battuta 9). La spinta armonica in avanti diventa molto più marcata. Studia questi due accordi a tempo con shell voicing puliti prima di atterrare sull’accordo bersaglio.</p>
 
-<h2 id="minor-blues-contrast">Contraste avec le blues mineur</h2>
+<h2 id="minor-blues-contrast">Contrasto con il blues minore</h2>
 
-<p>Comparez le blues majeur en F (dominantes) au blues mineur en F (où dominent Fm7, Bbm7 et des résolutions sur Fm7). Le blues mineur alterne accords m7 et 7 ; improvisez plutôt avec la pentatonique de F mineur (F-Ab-Bb-C-Eb) au lieu d’insister sur la tierce majeure. Entendre cette bascule évite de jouer des lignes majeures sur un blues mineur en jam.</p>
+<p>Confronta il blues maggiore in F (accordi di dominante) con il blues minore in F (dove dominano Fm7, Bbm7 e risoluzioni su Fm7). Il blues minore alterna accordi m7 e 7; improvvisa piuttosto con la pentatonica di F minore (F-Ab-Bb-C-Eb) evitando di insistere sulla terza maggiore. Sentire questa differenza impedisce di suonare linee maggiori su un blues minore in jam.</p>
 
-<h2 id="trading-fours-on-the-blues">Échanger des 4 mesures sur le blues</h2>
+<h2 id="trading-fours-on-the-blues">Scambi di 4 battute sul blues</h2>
 
-<p>Avec un partenaire ou une application, échangez des solos de quatre mesures sur le blues en F : quatre mesures de comping, quatre mesures d’improvisation sur les notes de l’accord uniquement. Cela verrouille la forme et reproduit exactement le rôle du pianiste en jam session.</p>
+<p>Con un compagno o un’app, alterna assoli di quattro battute sul blues in F: quattro battute di comping, quattro battute di improvvisazione usando solo le note dell’accordo. Questo fissa la forma e riproduce fedelmente il ruolo del pianista in jam session.</p>
 
-<h2 id="chromatic-approach-notes-in-the-bass-line">Notes d’approche chromatiques à la basse</h2>
+<h2 id="chromatic-approach-notes-in-the-bass-line">Note di approccio cromatiche al basso</h2>
 
-<p>En walking bass à la noire de F7 vers Bb7, approchez Bb par en dessus avec B ou par en dessous avec A sur le temps 4 de la mesure de F7. Les approches chromatiques sont un assaisonnement : limitez-vous à une toutes les quatre mesures au début afin de garder une ligne facile à analyser.</p>
+<p>Nel walking bass a semiminime da F7 a Bb7, avvicinati a Bb dall’alto con B o dal basso con A sul tempo 4 della battuta di F7. Gli approcci cromatici sono un condimento: all’inizio limitati a uno ogni quattro battute per mantenere la linea facile da analizzare.</p>
 
-<h2 id="counting-form-aloud">Compter la forme à voix haute</h2>
+<h2 id="counting-form-aloud">Contare la forma ad alta voce</h2>
 
-<p>Prononcez « mesure 1 » jusqu’à « mesure 12 » en ne jouant que les fondamentales. Toute hésitation à la mesure 9 trahit une fragilité sur le turnaround avant même d’ajouter les voicings. Beaucoup de débutants connaissent les mesures 1 à 8 mais trébuchent quand arrive C7 : comptez chaque chorus jusqu’à l’automatisme.</p>
+<p>Pronuncia «battuta 1» fino a «battuta 12» suonando solo le fondamentali. Qualsiasi esitazione alla battuta 9 rivela un’incertezza sul turnaround prima ancora di aggiungere i voicing. Molti principianti conoscono le battute 1–8 ma inciampano quando arriva C7: conta ogni chorus finché non diventa automatico.</p>
 
-<h2 id="shell-voicings-on-every-dominant">Shell voicings sur chaque accord de dominante</h2>
+<h2 id="shell-voicings-on-every-dominant">Shell voicing su ogni accordo di dominante</h2>
 
-<p>F7 (F-Eb), Bb7 (Bb-Ab), C7 (C-Bb) : enchaînez les douze mesures complètes avec les shell voicings à la main gauche et le métronome sur 2 et 4 avant d’ajouter le Charleston main droite. La qualité dominante étant uniforme dans le blues jazz de base, votre mémoire musculaire se transfère aussitôt dans n’importe quelle tonalité.</p>
+<p>F7 (F-Eb), Bb7 (Bb-Ab), C7 (C-Bb): concatena tutte e dodici le battute con gli shell voicing alla mano sinistra e il metronomo su 2 e 4 prima di aggiungere il Charleston alla mano destra. Poiché la qualità di dominante è uniforme nel blues jazz di base, la memoria muscolare si trasferisce subito in qualsiasi tonalità.</p>
 
-<h2 id="listening-list-for-blues-feel">Sélection d’écoute pour le feel blues</h2>
+<h2 id="listening-list-for-blues-feel">Ascolti consigliati per il feel blues</h2>
 
-<p>Écoutez Wynton Kelly sur « Tenor Madness », les trios d’Oscar Peterson sur des blues médiums, puis un blues lent en Bb pour les nuances dynamiques. Relevez la densité rythmique du comping — pas forcément les notes — sur un enregistrement par semaine. Vos voicings restent les vôtres, tandis que l’écoute garde votre sens du temps honnête.</p>
+<p>Ascolta Wynton Kelly in «Tenor Madness», i trii di Oscar Peterson su blues medi e poi un blues lento in Bb per le sfumature dinamiche. Osserva la densità ritmica del comping — non necessariamente le note — su una registrazione a settimana. I voicing restano tuoi, mentre l’ascolto mantiene onesto il tuo senso del tempo.</p>
 
-<h2 id="transpose-to-b-flat-before-the-jam">Transposer en Bb avant la jam</h2>
+<h2 id="transpose-to-b-flat-before-the-jam">Trasporre in Bb prima della jam</h2>
 
-<p>F est le standard pédagogique, mais beaucoup de jam sessions lancent le blues en Bb. Bb7-Eb7-Bb7… mêmes shell voicings transposés : Bb-Ab, Eb-Db, F-Eb. Révisez Bb la semaine précédant toute jam session pour ne pas chercher les fondamentales en plein morceau.</p>
+<p>F è lo standard didattico, ma molte jam session chiamano il blues in Bb. Bb7-Eb7-Bb7… stessi shell voicing trasposti: Bb-Ab, Eb-Db, F-Eb. Ripassa Bb nella settimana prima di qualsiasi jam session per non dover cercare le fondamentali nel bel mezzo del brano.</p>
 
-<h2 id="right-hand-riffs-on-dominant-chords">Riffs main droite sur les accords de dominante</h2>
+<h2 id="right-hand-riffs-on-dominant-chords">Riff alla mano destra sugli accordi di dominante</h2>
 
-<p>Une fois vos shell voicings bien calés, ajoutez une petite levée de deux notes vers la mesure 1 : sur F7, jouez A et C sur le « et » du 4 de la mesure précédente pour retomber sur F sur le temps 1. Ces levées apprennent l’anticipation sans sortir du vocabulaire de base des notes de l’accord.</p>
+<p>Quando gli shell voicing sono stabili, aggiungi un breve anacrusi di due note verso la battuta 1: su F7, suona A e C sul «e» del 4 della battuta precedente per atterrare su F sul tempo 1. Questi piccoli riff insegnano l’anticipazione senza uscire dal vocabolario essenziale delle note dell’accordo.</p>
 
-<h2 id="summary">Résumé</h2>
+<h2 id="summary">Riepilogo</h2>
 
 <ul>
-  <li>Blues jazz en 12 mesures en F : F7-Bb7-F7-F7, Bb7-Bb7-F7-F7, C7-Bb7-F7-C7.</li>
-  <li>Tous les accords sont des septièmes de dominante joués en shell voicings.</li>
-  <li>Assimilez la grille de base avant d’ajouter les substitutions.</li>
-  <li>Improvisez avec la gamme blues en visant les notes de l’accord sur les temps forts.</li>
-  <li>Transposez en Bb et en Eb pour être prêt en jam session.</li>
+  <li>Blues jazz di 12 battute in F: F7-Bb7-F7-F7, Bb7-Bb7-F7-F7, C7-Bb7-F7-C7.</li>
+  <li>Tutti gli accordi sono di settima di dominante suonati con shell voicing.</li>
+  <li>Assimila la griglia di base prima di aggiungere le sostituzioni.</li>
+  <li>Improvvisa con la scala blues mirando alle note dell’accordo sui tempi forti.</li>
+  <li>Trasponi in Bb e in Eb per farti trovare pronto in jam session.</li>
 </ul>
 
 <p><a class="blog-cta" href="https://it.jazzify.jp/?utm_source=it_blog&amp;utm_medium=organic&amp;utm_campaign=theory_voicings&amp;utm_content=jazz-piano-blues-progression_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="jazz-piano-blues-progression" data-article-category="theory-voicings" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre Formule Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>

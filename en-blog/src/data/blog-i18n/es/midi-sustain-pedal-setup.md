@@ -1,151 +1,151 @@
 ---
-title: "Pédale de sustain MIDI : branchement, polarité et dépannage"
+title: "Configuración del pedal de sustain MIDI: conexión y solución de problemas"
 slug: "midi-sustain-pedal-setup"
 translationKey: "midi-sustain-pedal-setup"
-description: "Configurer une pédale de sustain MIDI pour le piano jazz : polarité, CC 64, demi-pédale, connexion USB, notes bloquées et dépannage dans le navigateur."
-primaryKeyword: "configuration pédale de sustain MIDI"
-secondaryKeywords: ["pédale sustain clavier MIDI","pédale CC 64","inverser polarité pédale","sustain piano jazz"]
+description: "Configuración del pedal de sustain MIDI para piano de jazz: polaridad, CC 64, medio pedal, conexión USB, notas colgadas y solución de problemas en navegador."
+primaryKeyword: "configuración pedal sustain MIDI"
+secondaryKeywords: ["pedal sustain teclado MIDI","pedal CC 64","polaridad invertida pedal","sustain piano jazz"]
 originalUrl: "https://es.jazzify.jp/blog/midi-sustain-pedal-setup/"
 author: "Toshio Nagayoshi"
 publishedAt: "2026-07-15"
 updatedAt: "2026-07-15"
 category: "gear-setup"
-categoryLabel: "Matériel & config"
-tags: ["configuration pédale de sustain MIDI","pédale sustain clavier MIDI","pédale CC 64","inverser polarité pédale","sustain piano jazz"]
+categoryLabel: "Equipo y configuración"
+tags: ["configuración pedal sustain MIDI","pedal sustain teclado MIDI","pedal CC 64","polaridad invertida pedal","sustain piano jazz"]
 relatedSlugs: ["learn-piano-with-midi-keyboard","midi-keyboard-piano-lessons","midi-keyboard-practice"]
 ogImage: "https://en.jazzify.jp/newLP/hero-poster.webp"
 ---
 
-<p>Une <strong>pédale de sustain MIDI bien configurée</strong> est indispensable au piano jazz : la conduite des voix legato sur un ii–V–I, la liaison des notes d’accords d’une mesure à l’autre et les introductions de ballades reposent toutes sur un contrôle précis de la pédale forte. Un mauvais réglage se traduit par des notes bloquées, une action inversée ou une absence de résonance qui hache tous vos voicings.</p>
+<p>Una buena <strong>configuración del pedal de sustain MIDI</strong> es esencial para el piano de jazz: la conducción de voces legato en un ii–V–I, enlazar notas del acorde entre compases y dar forma a las introducciones de baladas dependen de un control limpio del damper. Cuando el pedal falla aparecen notas colgadas, comportamiento invertido o ausencia total de sustain que hace que cada voicing suene cortado.</p>
 
-<p>Ce guide passe en revue les pédales interrupteurs jack 6,35 mm (1/4 pouce), les pédales continues à demi-pédale, les messages MIDI CC 64, l’inversion de polarité et le dépannage dans les applications d’entraînement sur navigateur.</p>
+<p>Esta guía cubre pedales de interruptor de 1/4 de pulgada, pedales continuos de medio pedal, mensajes MIDI CC 64, ajustes de polaridad y solución de problemas en apps de práctica desde navegador.</p>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=midi-sustain-pedal-setup_top" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="top" data-article-slug="midi-sustain-pedal-setup" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant 2 mois" width="1280" height="720" loading="lazy" decoding="async"></a></p>
-<nav class="article-toc" aria-label="Sommaire"><strong>Sommaire</strong><ol><li><a href="#how-digital-sustain-works">Comment fonctionne le sustain numérique</a></li><li><a href="#types-of-pedals-for-midi-keyboards">Les types de pédales pour claviers MIDI</a></li><li><a href="#connecting-the-pedal">Brancher la pédale</a></li><li><a href="#polarity-the-most-common-fix">Polarité : la solution la plus fréquente</a></li><li><a href="#cc-64-in-browser-jazz-apps">Le CC 64 dans les applications jazz sur navigateur</a></li><li><a href="#half-damper-setup">Configuration de la demi-pédale</a></li><li><a href="#troubleshooting-stuck-and-missing-notes">Dépanner les notes bloquées ou muettes</a></li><li><a href="#pedal-technique-for-jazz-comping">Technique de pédale pour le comping jazz</a></li><li><a href="#multiple-pedals-and-assignments">Pédales multiples et affectations</a></li><li><a href="#gear-pairing-tips">Conseils d’association de matériel</a></li><li><a href="#recording-and-daw-considerations">Enregistrement et utilisation dans un DAW</a></li><li><a href="#summary">En résumé</a></li></ol></nav>
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=midi-sustain-pedal-setup_top" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="top" data-article-slug="midi-sustain-pedal-setup" data-article-category="gear-setup" data-cta-asset="jazzify-cta-top-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-top-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Plan Coaching: prueba gratuita de 7 días, luego 13 $/mes durante 2 meses" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<nav class="article-toc" aria-label="Índice"><strong>Índice</strong><ol><li><a href="#how-digital-sustain-works">Cómo funciona el sustain digital</a></li><li><a href="#types-of-pedals-for-midi-keyboards">Tipos de pedales para teclados MIDI</a></li><li><a href="#connecting-the-pedal">Cómo conectar el pedal</a></li><li><a href="#polarity-the-most-common-fix">Polaridad: la solución más habitual</a></li><li><a href="#cc-64-in-browser-jazz-apps">CC 64 en apps de jazz en navegador</a></li><li><a href="#half-damper-setup">Configuración de medio pedal</a></li><li><a href="#troubleshooting-stuck-and-missing-notes">Solución de notas colgadas y ausentes</a></li><li><a href="#pedal-technique-for-jazz-comping">Técnica de pedal para el comping de jazz</a></li><li><a href="#multiple-pedals-and-assignments">Múltiples pedales y asignaciones</a></li><li><a href="#gear-pairing-tips">Consejos para combinar equipo</a></li><li><a href="#recording-and-daw-considerations">Consideraciones de grabación y DAW</a></li><li><a href="#summary">Resumen</a></li></ol></nav>
 
-<h2 id="how-digital-sustain-works">Comment fonctionne le sustain numérique</h2>
+<h2 id="how-digital-sustain-works">Cómo funciona el sustain digital</h2>
 
-<p>Sur un piano acoustique, les étouffoirs se lèvent lorsque vous enfoncez la pédale de droite. Les claviers numériques reproduisent ce comportement grâce au message MIDI Control Change 64 (Sustain Pedal) : valeur <strong>127</strong> enfoncée, <strong>0</strong> relâchée. Certains systèmes à demi-pédale envoient des valeurs intermédiaires de 1 à 126 pour un étouffement partiel.</p>
+<p>En un piano acústico, los apagadores se levantan de las cuerdas al pisar el pedal derecho. Los teclados digitales imitan este mecanismo enviando el Control Change MIDI 64 (Sustain Pedal): valor <strong>127</strong> al pisar y <strong>0</strong> al soltar. Algunos sistemas de medio pedal envían valores intermedios entre 1 y 126 para un apagado parcial.</p>
 
-<p>Votre logiciel ou votre cours dans le navigateur lit le CC 64 et maintient les notes jusqu’au relâchement. Si la valeur reste coincée sur 127, chaque note résonne indéfiniment : c’est le bug classique du « sustain bloqué ».</p>
+<p>Tu software o lección en navegador lee el CC 64 y mantiene las notas hasta que sueltas el pedal. Si el mensaje se queda clavado en 127, todas las notas siguen sonando indefinidamente: el clásico fallo de «sustain bloqueado».</p>
 
-<h2 id="types-of-pedals-for-midi-keyboards">Les types de pédales pour claviers MIDI</h2>
+<h2 id="types-of-pedals-for-midi-keyboards">Tipos de pedales para teclados MIDI</h2>
 
-<h3>Pédale interrupteur simple (la plus courante)</h3>
+<h3>Pedal de interruptor simple (el más común)</h3>
 
-<p>Interrupteur au pied à deux positions avec fiche jack 6,35 mm (1/4 pouce) TRS ou TS. Compatible avec la majorité des claviers grand public. Exemples : M-Audio SP-2, série Roland DP ou pédales style piano génériques. Abordable (20–40 $) et tout à fait adaptée au comping jazz.</p>
+<p>Interruptor de pie de dos posiciones con conector TRS o TS de 1/4 de pulgada. Compatible con la mayoría de los teclados domésticos. Ejemplos: M-Audio SP-2, serie Roland DP y pedales genéricos estilo piano. Económicos (20–40 $) y suficientes para hacer comping de jazz.</p>
 
-<h3>Pédale continue / demi-pédale</h3>
+<h3>Pedal continuo / medio pedal</h3>
 
-<p>Envoie des valeurs CC variables selon l’enfoncement. Présente avec la Yamaha FC3A, les ensembles Roland RPU-3 et les pianos numériques haut de gamme. Appréciable sur les ballades jazz d’inspiration classique ; facultative pour jouer en combo.</p>
+<p>Envía valores CC variables según la profundidad de pisada. Presente en el Yamaha FC3A, configuraciones Roland RPU-3 y pianos digitales de gama alta. Útil para baladas de jazz con influencia clásica; opcional para tocar en combo.</p>
 
-<h3>Pédaliers USB MIDI</h3>
+<h3>Pedaleras MIDI por USB</h3>
 
-<p>Périphériques USB séparés envoyant des messages CC sur des interrupteurs assignables. Surdimensionnés pour un simple besoin de sustain, sauf si vous affectez d’autres commandes (changement de son, etc.).</p>
+<p>Dispositivos USB independientes que envían CC mediante interruptores asignables. Excesivo si solo necesitas damper, salvo que quieras mapear funciones adicionales como cambio de patch.</p>
 
-<h2 id="connecting-the-pedal">Brancher la pédale</h2>
+<h2 id="connecting-the-pedal">Cómo conectar el pedal</h2>
 
 <ol>
-  <li>Repérez la prise <strong>Damper</strong> ou <strong>Sustain</strong> à l’arrière du clavier — souvent marquée « DMPR » ou d’un pictogramme de pédale de piano.</li>
-  <li>Enfoncez fermement le jack 6,35 mm avant d’allumer le clavier (l’ordre importe rarement, mais une prise bien insérée évite les faux contacts).</li>
-  <li>Allumez le clavier et reliez-le en USB à votre ordinateur ou tablette.</li>
-  <li>Ouvrez votre application d’entraînement et autorisez l’accès MIDI.</li>
-  <li>Actionnez et relâchez la pédale en vérifiant l’indicateur de sustain ou en écoutant la tenue d’un Cmaj7 (C–E–G–B).</li>
+  <li>Localiza la entrada <strong>Damper</strong> o <strong>Sustain</strong> en el panel trasero del teclado; suele venir etiquetada como «DMPR» o con el icono de un pedal de piano.</li>
+  <li>Inserta firmemente el conector de 1/4 de pulgada antes de encender el equipo (el orden rara vez importa, pero un conector bien asentado evita falsos contactos).</li>
+  <li>Enciende el teclado y conecta el USB al ordenador o tableta.</li>
+  <li>Abre tu app de práctica y concede acceso MIDI.</li>
+  <li>Pisa y suelta el pedal mientras observas el indicador de sustain o escuchas si se mantiene la resonancia de un Cmaj7 (C–E–G–B).</li>
 </ol>
 
-<p>Les pianos numériques avec sons intégrés tiennent parfois les notes en interne même sans USB : testez d’abord au casque afin d’isoler le matériel d’un éventuel souci navigateur.</p>
+<p>Los pianos digitales con sonido integrado pueden sostener internamente incluso sin USB: prueba primero con auriculares para distinguir fallos de hardware de problemas del navegador.</p>
 
-<h2 id="polarity-the-most-common-fix">Polarité : la solution la plus fréquente</h2>
+<h2 id="polarity-the-most-common-fix">Polaridad: la solución más habitual</h2>
 
-<p>Une pédale est soit <strong>normalement ouverte (NO)</strong>, soit <strong>normalement fermée (NC)</strong>. Si les notes résonnent quand vous relâchez la pédale et se coupent quand vous appuyez dessus, la polarité est inversée par rapport à ce qu’attend votre clavier.</p>
+<p>Los pedales son <strong>normalmente abiertos (NO)</strong> o <strong>normalmente cerrados (NC)</strong>. Si las notas se sostienen con el pedal suelto y se cortan al pisarlo, la polaridad está invertida respecto a lo que espera tu teclado.</p>
 
-<p>Solutions :</p>
-
-<ul>
-  <li>Basculez l’interrupteur physique de polarité sous ou sur la pédale (présent sur de nombreux modèles).</li>
-  <li>Activez « invert sustain » dans le logiciel éditeur du clavier (applications Arturia, Native Instruments, Roland).</li>
-  <li>Essayez une autre pédale reconnue comme compatible avec votre marque — Yamaha attend souvent du NC, tandis que certains modèles M-Audio sont livrés en NO.</li>
-</ul>
-
-<p>Une fois la polarité corrigée, jouez une progression Dm7–G7–Cmaj7 : enfoncez la pédale sur le temps 1 de Dm7, puis relâchez sur le temps 1 de Cmaj7. Chaque harmonie doit s’enchaîner sans baver indûment sur la mesure suivante.</p>
-
-<h2 id="cc-64-in-browser-jazz-apps">Le CC 64 dans les applications jazz sur navigateur</h2>
-
-<p>Web MIDI transmet les messages de sustain en parallèle des notes. Si la pédale fonctionne dans une application piano autonome mais pas dans Chrome :</p>
+<p>Soluciones:</p>
 
 <ul>
-  <li>Rechargez l’onglet du cours après avoir branché la pédale.</li>
-  <li>Vérifiez que le module du cours gère bien le sustain (certains modes de formation auditive l’ignorent).</li>
-  <li>Assurez-vous qu’aucun filtre MIDI ne supprime les messages Control Change.</li>
+  <li>Cambia el interruptor físico de polaridad en la carcasa del pedal (muchos modelos incluyen uno).</li>
+  <li>Activa «invert sustain» en el software editor del teclado (apps de Arturia, Native Instruments o Roland).</li>
+  <li>Prueba otro pedal compatible con tu marca: Yamaha suele requerir NC y algunas unidades M-Audio vienen como NO.</li>
 </ul>
 
-<p>Pour la compatibilité entre navigateurs, consultez <a href="https://es.jazzify.jp/blog/web-midi-browser-support-piano/">compatibilité Web MIDI des navigateurs pour le piano</a>.</p>
+<p>Tras corregir la polaridad, toca una progresión Dm7–G7–Cmaj7: pisa el pedal en el tiempo 1 de Dm7 y suelta en el tiempo 1 de Cmaj7. Cada armonía debe enlazarse sin invadir indebidamente el compás siguiente.</p>
 
-<h2 id="half-damper-setup">Configuration de la demi-pédale</h2>
+<h2 id="cc-64-in-browser-jazz-apps">CC 64 en apps de jazz en navegador</h2>
 
-<p>Branchez la pédale sur la prise dédiée à la demi-pédale — pas sur une entrée séparée « FC » ou « Assignable », sauf mention contraire du manuel. Sur les claviers Yamaha, les interrupteurs simples FC4/FC5 vont sur la prise sustain ; la pédale continue FC3A utilise la même prise avec une gestion logicielle différente.</p>
-
-<p>Testez l’enfoncement partiel : appuyez légèrement à mi-course sur un Gmaj7 et écoutez si la résonance augmente subtilement. Si l’effet reste tout-ou-rien, vous êtes en mode interrupteur — parfaitement suffisant pour du comping à la Wynton Kelly.</p>
-
-<h2 id="troubleshooting-stuck-and-missing-notes">Dépanner les notes bloquées ou muettes</h2>
-
-<h3>Toutes les notes résonnent sans fin après un seul appui</h3>
-
-<p>Le CC 64 est bloqué à 127. Relâchez complètement la pédale. Rechargez l’onglet du navigateur pour envoyer un all-notes-off. Vérifiez la polarité. Remplacez la pédale si l’interrupteur mécanique ne s’ouvre plus.</p>
-
-<h3>La pédale n’a aucun effet</h3>
-
-<p>Mauvaise prise — essayez l’autre entrée pédale. Vérifiez que la fiche est bien TS mono si la prise attend du mono (une fiche TRS dans une prise mono peut parfois échouer). Testez la pédale sur un autre clavier pour écarter une panne matérielle.</p>
-
-<h3>Sustain intermittent</h3>
-
-<p>Câble usé ou fiche lâche. Remplacez le câble ou l’unité complète. Les pédales de cours dont le boîtier est fissuré cèdent souvent au niveau de la charnière.</p>
-
-<h3>Le sustain fonctionne en local mais pas en USB MIDI</h3>
-
-<p>Certains claviers d’entrée de gamme désactivent la transmission USB de la pédale tant qu’un réglage n’est pas activé — cherchez « USB MIDI pedal » ou « Local Control » dans le manuel. Mettez le firmware à jour si disponible.</p>
-
-<h2 id="pedal-technique-for-jazz-comping">Technique de pédale pour le comping jazz</h2>
-
-<p>Le sustain ne doit pas rester constamment enfoncé. Voici les approches courantes :</p>
+<p>Web MIDI transmite los mensajes de sustain junto con los datos de notas. Si el pedal funciona en una app independiente pero no en Chrome:</p>
 
 <ul>
-  <li><strong>Ballades :</strong> changements de pédale longs par harmonie, synchronisés avec la note de basse ou le changement d’accord.</li>
-  <li><strong>Swing medium :</strong> appuis plus brefs ; nettoyez la pédale entre le ii et le V pour éviter des extensions de dominante boueuses.</li>
-  <li><strong>Tempos rapides :</strong> très peu de pédale ; privilégiez le legato aux doigts pour les thèmes bebop.</li>
+  <li>Recarga la pestaña de la lección después de conectar el pedal.</li>
+  <li>Confirma que la lección soporte sustain (algunos modos de entrenamiento auditivo ignoran el pedal).</li>
+  <li>Comprueba que ningún filtro MIDI esté eliminando mensajes de Control Change.</li>
 </ul>
 
-<p>Exercez-vous sur un blues en B♭ : F7–B♭7–E♭7–E♭7 | B♭7–B♭7–F7–F7. Gardez la pédale sur chaque phrase de deux mesures, puis relâchez brièvement au turnaround avant la grille suivante.</p>
+<p>Para verificar la compatibilidad entre navegadores, consulta <a href="https://es.jazzify.jp/blog/web-midi-browser-support-piano/">soporte de Web MIDI en navegadores para piano</a>.</p>
 
-<h2 id="multiple-pedals-and-assignments">Pédales multiples et affectations</h2>
+<h2 id="half-damper-setup">Configuración de medio pedal</h2>
 
-<p>La pédale douce (una corda, CC 67) et la pédale sostenuto (CC 66) apparaissent sur les pédaliers triples. Les pianistes jazz les emploient ponctuellement pour varier les couleurs en piano solo. Pour travailler des cours en ligne, la pédale forte couvre 95 % du répertoire.</p>
+<p>Conecta el pedal a la entrada específica marcada para medio pedal, no al puerto «FC» o «Assignable» salvo que el manual lo indique. En teclados Yamaha, el interruptor simple FC4/FC5 va a la toma de sustain; el pedal continuo FC3A usa esa misma entrada con un tratamiento de firmware distinto.</p>
 
-<p>Ne branchez pas une pédale d’expression (volume) dans la prise sustain : des messages CC erratiques perturbent les moteurs d’évaluation des cours.</p>
+<p>Prueba a pisar parcialmente: mantén el pedal a mitad de recorrido sobre un Gmaj7 y escucha si aumenta ligeramente la resonancia. Si la respuesta es todo o nada, solo dispones de modo interruptor, algo perfectamente válido para el comping al estilo Wynton Kelly.</p>
 
-<h2 id="gear-pairing-tips">Conseils d’association de matériel</h2>
+<h2 id="troubleshooting-stuck-and-missing-notes">Solución de notas colgadas y ausentes</h2>
 
-<p>Associez la pédale à la marque du clavier lorsque c’est possible : Roland avec Roland, interrupteurs compatibles Yamaha avec Yamaha. Les pédales universelles fonctionnent mais exigent parfois de basculer la polarité.</p>
+<h3>Todas las notas se sostienen sin parar tras pisar una vez</h3>
 
-<p>Si votre contrôleur MIDI n’a pas d’entrée pédale, certains rares modèles acceptent des interrupteurs au pied via accessoires USB. Passer à un clavier doté d’une entrée sustain dédiée revient généralement moins cher que des bricolages complexes.</p>
+<p>CC 64 se ha quedado en 127. Suelta el pedal por completo. Recarga la pestaña del navegador para enviar «all notes off». Revisa la polaridad. Sustituye el pedal si el interruptor falla y ya no abre el circuito.</p>
 
-<p>Pour une vision globale de l’installation : <a href="https://es.jazzify.jp/blog/connect-midi-keyboard-windows/">connecter un clavier MIDI à Windows</a> et <a href="https://es.jazzify.jp/blog/midi-keyboard-vs-digital-piano-jazz/">clavier MIDI ou piano numérique</a>.</p>
+<h3>El pedal no hace nada</h3>
 
-<h2 id="recording-and-daw-considerations">Enregistrement et utilisation dans un DAW</h2>
+<p>Entrada incorrecta: prueba el otro jack de pedal. Comprueba si la entrada exige conector TS mono (a veces un TRS falla en una toma mono). Prueba el pedal en otro teclado para descartar un interruptor dañado.</p>
 
-<p>Lorsque vous enregistrez du MIDI dans un DAW pour l’éditer ensuite, capturez le sustain sur une piste d’automation CC 64 distincte. Beaucoup de pianistes découvrent après coup que les données de pédale étaient filtrées à l’entrée de la piste : les notes paraissent justes dans le piano roll, mais la lecture sonne staccato. Activez explicitement l’enregistrement des messages Control Change dans Logic, Reaper ou Ableton Live avant de capter vos exercices de comping.</p>
+<h3>Sustain intermitente</h3>
 
-<p>Même dans le navigateur sans DAW, le sustain influence la façon dont les applications évaluent la conduite des voix legato. Intégrez ce contrôle au rituel de démarrage de chaque séance, au même titre que le test de vélocité sur le C central.</p>
+<p>Cable desgastado o conector flojo. Sustituye el cable o el pedal completo. Los pedales de aula con carcasas agrietadas suelen romperse en la bisagra.</p>
 
-<h2 id="summary">En résumé</h2>
+<h3>Funciona en local pero no por USB MIDI</h3>
+
+<p>Algunos teclados económicos desactivan el envío del pedal por USB salvo que actives un ajuste: busca en el manual «USB MIDI pedal» o «Local Control». Actualiza el firmware si hay versión nueva.</p>
+
+<h2 id="pedal-technique-for-jazz-comping">Técnica de pedal para el comping de jazz</h2>
+
+<p>El sustain no debe estar «siempre pisado». Enfoques habituales:</p>
 
 <ul>
-  <li>Le sustain envoie le message MIDI CC 64 : 127 enfoncé, 0 relâché.</li>
-  <li>Inversez la polarité si les notes résonnent quand la pédale est relevée.</li>
-  <li>Utilisez la prise Damper/Sustain, jamais une entrée volume ou expression.</li>
-  <li>Rechargez l’onglet du navigateur et vérifiez Web MIDI si la pédale ne répond que dans les applis natives.</li>
-  <li>La demi-pédale est facultative pour le jazz ; une pédale interrupteur suffit pour la plupart des séances.</li>
-  <li>Changez la pédale au rythme harmonique plutôt que de la tenir en continu sur des grilles rapides.</li>
+  <li><strong>Baladas:</strong> cambios largos de pedal por cada armonía, sincronizados con el bajo o el cambio de acorde.</li>
+  <li><strong>Swing medio:</strong> toques de pedal más cortos; limpia entre el ii y el V para evitar extensiones dominantes emborronadas.</li>
+  <li><strong>Temas rápidos:</strong> pedal mínimo; apóyate en el legato de los dedos para las melodías bebop.</li>
 </ul>
 
-<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=midi-sustain-pedal-setup_bottom" aria-label="Essayez Jazzify gratuitement — sachez quoi travailler sur votre instrument" data-blog-cta="bottom" data-article-slug="midi-sustain-pedal-setup" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sachez quoi travailler sur votre instrument avec Jazzify — Offre Coaching : essai gratuit + 2 premiers mois à 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
+<p>Practica con un blues en B♭: F7–B♭7–E♭7–E♭7 | B♭7–B♭7–F7–F7. Usa el pedal a lo largo de cada frase de dos compases y suelta brevemente en el turnaround hacia el siguiente chorus.</p>
+
+<h2 id="multiple-pedals-and-assignments">Múltiples pedales y asignaciones</h2>
+
+<p>El pedal suave (una corda, CC 67) y el sostenuto (CC 66) aparecen en pedaleras de tres pedales. Los pianistas de jazz los usan ocasionalmente para añadir color en actuaciones solistas. Para practicar con lecciones online, el damper cubre el 95 % del repertorio.</p>
+
+<p>No conectes un pedal de expresión (volumen) en la entrada de sustain: sus mensajes CC erráticos confunden a los sistemas de puntuación de las lecciones.</p>
+
+<h2 id="gear-pairing-tips">Consejos para combinar equipo</h2>
+
+<p>Siempre que sea posible, combina el pedal con la misma marca del teclado: Roland con Roland, e interruptores compatibles con Yamaha para teclados Yamaha. Los pedales universales sirven, aunque pueden requerir ajustar la polaridad.</p>
+
+<p>Si usas un controlador MIDI sin entrada de pedal, algunos modelos admiten interruptores de pie asignables mediante accesorios USB, aunque es raro en gamas de entrada. Pasar a un teclado con entrada damper dedicada suele ser más barato que buscar soluciones rebuscadas.</p>
+
+<p>Más contexto de configuración: <a href="https://es.jazzify.jp/blog/connect-midi-keyboard-windows/">conectar un teclado MIDI a Windows</a> y <a href="https://es.jazzify.jp/blog/midi-keyboard-vs-digital-piano-jazz/">teclado MIDI vs. piano digital</a>.</p>
+
+<h2 id="recording-and-daw-considerations">Consideraciones de grabación y DAW</h2>
+
+<p>Cuando grabes MIDI en un DAW para editarlo después, captura el sustain en un carril separado de CC 64. Muchos pianistas descubren tras grabar que los datos de pedal estaban desactivados en el filtro de entrada de la pista: las notas se ven bien en el piano roll, pero la reproducción suena staccato. Activa expresamente la grabación de Control Change en Logic, Reaper o Ableton Live antes de grabar tus ejercicios de comping.</p>
+
+<p>Para practicar solo en navegador sin DAW, el sustain sigue influyendo en cómo las apps valoran la conducción de voces legato. Trata la comprobación del pedal como parte de tu rutina de arranque junto con la prueba de velocidad en el C central.</p>
+
+<h2 id="summary">Resumen</h2>
+
+<ul>
+  <li>El sustain envía MIDI CC 64: 127 al pisar, 0 al soltar.</li>
+  <li>Invierte la polaridad si las notas resuenan cuando el pedal está suelto.</li>
+  <li>Usa la entrada de damper, no las de volumen o expresión.</li>
+  <li>Recarga la pestaña del navegador y revisa Web MIDI si el pedal solo funciona en apps nativas.</li>
+  <li>El medio pedal es opcional en jazz; los pedales de interruptor bastan para la mayor parte del estudio.</li>
+  <li>Practica los cambios de pedal siguiendo el ritmo armónico, no de forma continua en cambios rápidos.</li>
+</ul>
+
+<p><a class="blog-cta" href="https://es.jazzify.jp/?utm_source=es_blog&amp;utm_medium=organic&amp;utm_campaign=gear_setup&amp;utm_content=midi-sustain-pedal-setup_bottom" aria-label="Prueba Jazzify gratis — sabe qué practicar en tu instrumento" data-blog-cta="bottom" data-article-slug="midi-sustain-pedal-setup" data-article-category="gear-setup" data-cta-asset="jazzify-cta-bottom-en.png"><img src="https://jazzify-cdn.com/blog/_shared/cta/jazzify-cta-bottom-en.png" alt="Sabe qué practicar en tu instrumento con Jazzify — Campaña del plan Coaching: prueba gratuita + primeros 2 meses por 13 $" width="1280" height="720" loading="lazy" decoding="async"></a></p>
