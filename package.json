@@ -9,6 +9,7 @@
   ],
   "scripts": {
     "dev": "vite",
+    "prebuild": "npm run verify:hooks",
     "build": "npm run build:app && npm run build:blog && npm run build:blog:i18n -- --locale=de && npm run build:blog:i18n -- --locale=fr && npm run build:blog:i18n -- --locale=ko && npm run build:blog:i18n -- --locale=zh-Hant && npm run build:blog:i18n -- --locale=it && npm run build:blog:i18n -- --locale=es && npm run build:seo-locales",
     "build:seo-locales": "node ./seo-locales/scripts/build-seo-locales.mjs",
     "verify:seo-locales": "node ./seo-locales/scripts/verify-seo-locales.mjs",
@@ -18,6 +19,7 @@
     "generate:locale-html": "node ./scripts/generate-locale-html.mjs",
     "sync:ios-locales": "node ./scripts/sync-ios-locales.mjs",
     "verify:i18n": "node ./scripts/verify-i18n.mjs",
+    "verify:hooks": "eslint src --ext ts,tsx --no-eslintrc --no-inline-config --parser @typescript-eslint/parser --parser-options \"ecmaVersion:latest,sourceType:module,ecmaFeatures:{jsx:true}\" --plugin react-hooks --rule \"{\\\"react-hooks/rules-of-hooks\\\":\\\"error\\\"}\"",
     "audit:i18n": "node ./scripts/audit-i18n-leaks.mjs --all",
     "audit:i18n:strict": "node ./scripts/audit-i18n-leaks.mjs --all --strict",
     "audit:i18n:baseline": "node ./scripts/audit-i18n-leaks.mjs --update-baseline",
