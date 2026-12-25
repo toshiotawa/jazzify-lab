@@ -1,28 +1,35 @@
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
 import { minScoreForTrainingRank } from '@/game/training/trainingRank';
 import type { TrainingLetterRank } from '@/game/training/trainingRank';
 import type { TrainingGoalSet, TrainingRow } from '@/game/training/trainingTypes';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 
 export const formatTrainingGoalInstrument = (
   instrument: TrainingGoalSet['targetInstrument'],
   isEnglish: boolean,
+  locale?: AppLocale,
 ): string => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglish, locale);
   if (instrument === 'piano') {
-    return isEnglish ? 'Piano' : 'ピアノ';
+    return translate(resolvedLocale, 'game', 'training.instPiano');
   }
-  return isEnglish ? 'All instruments' : '全楽器';
+  return translate(resolvedLocale, 'game', 'training.instAll');
 };
 
 export const formatTrainingGoalLevel = (
   level: TrainingGoalSet['targetLevel'],
   isEnglish: boolean,
+  locale?: AppLocale,
 ): string => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglish, locale);
   switch (level) {
     case 'intermediate':
-      return isEnglish ? 'Trainee' : 'トレーニー';
+      return translate(resolvedLocale, 'game', 'training.levelTrainee');
     case 'advanced':
-      return isEnglish ? 'Master' : 'マスター';
+      return translate(resolvedLocale, 'game', 'training.levelMaster');
     default:
-      return isEnglish ? 'Beginner' : 'ビギナー';
+      return translate(resolvedLocale, 'game', 'training.levelBeginner');
   }
 };
 
@@ -30,11 +37,11 @@ export const formatTrainingGoalRank = (
   rank: TrainingLetterRank,
   questionCount: number,
   isEnglish: boolean,
-): string => (
-  isEnglish
-    ? `${rank} (${questionCount} questions)`
-    : `${rank}(${questionCount}問)`
-);
+  locale?: AppLocale,
+): string => translate(resolveFallbackAppLocale(isEnglish, locale), 'game', 'training.goalRankWithCount', {
+  rank,
+  count: questionCount,
+});
 
 export interface TrainingGoalRankInfo {
   readonly rank: TrainingLetterRank;

@@ -791,7 +791,7 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
           )}
           {hintMode && (
             <div className="rounded-md border border-white/15 bg-black/70 px-3 py-1 text-right text-[10px] font-bold text-white/65">
-              HINT
+              {t('survival.hintBadge')}
             </div>
           )}
         </div>
@@ -810,7 +810,7 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
               className="text-[10px] uppercase leading-none text-white/70"
               style={{ textShadow: '0 1px 4px rgba(0,0,0,0.85)' }}
             >
-              next
+              {t('codeRun.nextLabel')}
             </div>
             <div
               className="mt-0.5 text-xl leading-none text-white/90"

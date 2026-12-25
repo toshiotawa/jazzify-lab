@@ -2,6 +2,7 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import { FaTimes } from 'react-icons/fa';
 import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import { useTranslation } from '@/i18n/useTranslation';
 
 export interface CancelSubscriptionConfirmModalProps {
@@ -29,7 +30,7 @@ const CancelSubscriptionConfirmModal: React.FC<CancelSubscriptionConfirmModalPro
   onClose,
   onConfirm,
 }) => {
-  const effectiveLocale: AppLocale = locale ?? (isEnglishCopy ? 'en' : 'ja');
+  const effectiveLocale: AppLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
   const { t: tBilling } = useTranslation(effectiveLocale, 'billing');
   const { t: tCommon } = useTranslation(effectiveLocale, 'common');
 

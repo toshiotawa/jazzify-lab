@@ -2016,6 +2016,7 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
             maxMidi={keyboardRange.maxMidi}
             pianoHeight={PIANO_HEIGHT}
             className="absolute inset-0 h-full w-full"
+            ariaLabel={t('earTraining.precisionKeyboardAria')}
             onReady={handleRendererReady}
           />
 

@@ -135,7 +135,7 @@ const DailyChallengeRanking: React.FC = () => {
       <GameHeader />
       <div className="flex-1 overflow-y-auto p-4">
         <div className="flex items-center gap-3 mb-4">
-          <button onClick={handleClose} className="p-2 rounded-lg bg-slate-700 hover:bg-slate-600 transition-colors" aria-label="Back">
+          <button onClick={handleClose} className="p-2 rounded-lg bg-slate-700 hover:bg-slate-600 transition-colors" aria-label={t('ranking.back')}>
             <FaArrowLeft className="text-sm" />
           </button>
           <h2 className="text-lg font-bold">
@@ -177,7 +177,7 @@ const DailyChallengeRanking: React.FC = () => {
         </div>
 
         {loading ? (
-          <p className="text-center text-gray-400">Loading...</p>
+          <p className="text-center text-gray-400">{t('diary.loading')}</p>
         ) : entries.length === 0 ? (
           <p className="text-center text-gray-400">
             {t('ranking.noRecords')}

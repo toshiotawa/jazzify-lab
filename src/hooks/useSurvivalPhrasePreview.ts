@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { translate } from '@/i18n';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import type { StageDefinition } from '@/components/survival/SurvivalStageDefinitions';
 import { survivalStageUsesCompositePhrasePattern } from '@/components/survival/SurvivalStageDefinitions';
 import type { SurvivalMapCategory } from '@/components/survival/SurvivalTypes';
@@ -66,7 +68,7 @@ export const useSurvivalPhrasePreview = ({
       } catch {
         setStatus('idle');
         setPhrasePreviewError(
-          isEnglishCopy ? 'Could not play the demo track.' : '模範演奏を再生できませんでした。',
+          translate(resolveFallbackAppLocale(isEnglishCopy), 'game', 'defense.demoTrackFailed'),
         );
       }
     },

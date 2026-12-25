@@ -12,7 +12,9 @@
 
 import { note as parseNote, transpose } from 'tonal';
 
-import { INTERVAL_DEFINITIONS, INTERVAL_NAME_TO_TONAL } from '@/utils/chord-templates';
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
+import { INTERVAL_NAME_TO_TONAL } from '@/utils/chord-templates';
 import { resolveInterval } from '@/utils/chord-utils';
 
 export type SurvivalQuestionKind = 'interval' | 'tension';
@@ -59,29 +61,6 @@ export const TENSION_DEFINITIONS: readonly TensionDef[] = [
 const TENSION_BY_NAME: ReadonlyMap<string, TensionDef> = new Map(
   TENSION_DEFINITIONS.map(def => [def.name, def]),
 );
-
-const INTERVAL_LABEL_JA: Readonly<Record<string, string>> = Object.fromEntries(
-  INTERVAL_DEFINITIONS.map(def => {
-    const short = def.label.replace(/\s*\([^)]*\)\s*$/, '').trim();
-    return [def.name, short];
-  }),
-);
-
-const INTERVAL_LABEL_EN: Readonly<Record<string, string>> = {
-  m2: 'Minor 2nd',
-  M2: 'Major 2nd',
-  m3: 'Minor 3rd',
-  M3: 'Major 3rd',
-  P4: 'Perfect 4th',
-  aug4: 'Augmented 4th',
-  dim5: 'Diminished 5th',
-  P5: 'Perfect 5th',
-  aug5: 'Augmented 5th',
-  m6: 'Minor 6th',
-  M6: 'Major 6th',
-  m7: 'Minor 7th',
-  M7: 'Major 7th',
-};
 
 const toTonalSpelling = (stepName: string): string => stepName.replace(/x/g, '##');
 
@@ -153,23 +132,28 @@ export const formatSurvivalQuestionTypeLabel = (
   kind: SurvivalQuestionKind,
   intervalName: string,
   direction: SurvivalQuestionDirection,
-  lang: 'en' | 'ja',
+  lang: AppLocale,
 ): string => {
   const base = kind === 'tension'
     ? (() => {
         const def = TENSION_BY_NAME.get(intervalName);
-        return lang === 'en' ? (def?.labelEn ?? intervalName) : (def?.labelJa ?? intervalName);
+        return def?.labelEn ?? intervalName;
       })()
-    : (lang === 'en'
-        ? (INTERVAL_LABEL_EN[intervalName] ?? intervalName)
-        : (INTERVAL_LABEL_JA[intervalName] ?? intervalName));
+    : (() => {
+        const key = `interval.${intervalName}`;
+        const translated = translate(lang, 'game', key);
+        return translated === key ? intervalName : translated;
+      })();
 
   if (kind === 'tension') {
-    return lang === 'en' ? `${base} Up` : `${base}上`;
+    return translate(lang, 'game', 'survival.intervalUp', { name: base });
   }
-  return lang === 'en'
-    ? `${base} ${direction === 'up' ? 'Up' : 'Down'}`
-    : `${base}${direction === 'up' ? '上' : '下'}`;
+  return translate(
+    lang,
+    'game',
+    direction === 'up' ? 'survival.intervalUp' : 'survival.intervalDown',
+    { name: base },
+  );
 };
 
 export const parseSurvivalQuestionSuffix = (

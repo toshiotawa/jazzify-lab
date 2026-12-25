@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { getPromoVideo } from '@/components/landing/landingAssets';
 import { useLandingCopy } from '@/components/landing/useLandingCopy';
+import { useTranslation } from '@/i18n/useTranslation';
 import { trackEvent } from '@/utils/analytics/ga';
 import {
   createPromoVideoSession,
@@ -10,6 +11,7 @@ import {
 
 export const LpPromoVideo: React.FC = () => {
   const { copy, locale, isEnglish } = useLandingCopy();
+  const { t } = useTranslation(locale, 'common');
   const promo = getPromoVideo(isEnglish);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const sessionRef = useRef(createPromoVideoSession());
@@ -125,7 +127,7 @@ export const LpPromoVideo: React.FC = () => {
                 type="button"
                 className="lp-promo-play-icon"
                 onClick={handlePlayButtonClick}
-                aria-label={isEnglish ? 'Play video' : '動画を再生'}
+                aria-label={t('lp.playVideo')}
               >
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M8 5v14l11-7z" />

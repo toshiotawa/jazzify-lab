@@ -1,7 +1,8 @@
 import React from 'react';
 import { InputMethodSelector } from '@/components/ui/InputMethodSelector';
 import { useGameStore } from '@/stores/gameStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 
 interface EmbedMidiSettingsModalProps {
   isOpen: boolean;
@@ -14,7 +15,8 @@ export const EmbedMidiSettingsModal: React.FC<EmbedMidiSettingsModalProps> = ({
   onClose,
   isMidiConnected,
 }) => {
-  const isEnglish = shouldUseEnglishCopy();
+  const audienceLocale = resolveAudienceLocale();
+  const { t } = useTranslation(audienceLocale, 'game');
   const { settings, updateSettings } = useGameStore();
 
   if (!isOpen) return null;
@@ -30,12 +32,10 @@ export const EmbedMidiSettingsModal: React.FC<EmbedMidiSettingsModalProps> = ({
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <h2 id="embed-midi-settings-title" className="text-lg font-bold text-white">
-              {isEnglish ? 'Input Settings' : '入力設定'}
+              {t('embedMidi.title')}
             </h2>
             <p className="mt-1 text-xs text-white/60">
-              {isEnglish
-                ? 'Connect a MIDI keyboard or use voice input to play.'
-                : 'MIDIキーボードまたは音声入力で演奏できます。'}
+              {t('embedMidi.subtitle')}
             </p>
           </div>
           <button
@@ -43,7 +43,7 @@ export const EmbedMidiSettingsModal: React.FC<EmbedMidiSettingsModalProps> = ({
             onClick={onClose}
             className="rounded-md border border-white/15 px-2 py-1 text-xs text-white/80 hover:bg-white/10"
           >
-            {isEnglish ? 'Close' : '閉じる'}
+            {t('embedMidi.close')}
           </button>
         </div>
 
@@ -54,9 +54,7 @@ export const EmbedMidiSettingsModal: React.FC<EmbedMidiSettingsModalProps> = ({
         />
 
         <p className="mt-3 text-xs text-white/50">
-          {isEnglish
-            ? 'You can also play using the on-screen keyboard without MIDI or voice input.'
-            : 'MIDI・音声入力がなくても画面鍵盤でプレイできます。'}
+          {t('embedMidi.onScreenHint')}
         </p>
       </div>
     </div>

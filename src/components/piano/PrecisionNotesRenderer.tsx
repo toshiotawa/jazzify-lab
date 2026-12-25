@@ -85,6 +85,7 @@ interface PrecisionNotesRendererProps {
   maxMidi: number;
   pianoHeight: number;
   className?: string;
+  ariaLabel?: string;
   onReady?: (renderer: PrecisionNotesRendererInstance | null) => void;
 }
 
@@ -914,6 +915,7 @@ export const PrecisionNotesRenderer: React.FC<PrecisionNotesRendererProps> = ({
   maxMidi,
   pianoHeight,
   className,
+  ariaLabel,
   onReady,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -951,7 +953,7 @@ export const PrecisionNotesRenderer: React.FC<PrecisionNotesRendererProps> = ({
       ref={canvasRef}
       className={cn('block touch-none', className)}
       style={{ width, height }}
-      aria-label="Precision falling notes keyboard"
+      aria-label={ariaLabel}
     />
   );
 };

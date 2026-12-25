@@ -166,7 +166,7 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
   });
   const isEnglishCopy = audienceLocale !== 'ja';
   const { t } = useTranslation(audienceLocale, 'game');
-  const { isPremiumMember } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
+  const { isPremiumMember } = useBillingAwareMembership(audienceLocale);
 
   const [isIOSSurvival] = useState(() => !lessonMode && !demoMode && hasIOSParams());
   const [screen, setScreen] = useState<Screen>(() => {

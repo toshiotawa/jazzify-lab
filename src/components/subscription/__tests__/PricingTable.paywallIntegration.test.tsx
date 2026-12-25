@@ -86,10 +86,15 @@ vi.mock('@/utils/iosbridge', () => ({
   isIOSWebView: () => false,
 }));
 
-vi.mock('@/utils/globalAudience', () => ({
+vi.mock('@/utils/globalAudience', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/utils/globalAudience')>();
+  return {
+    ...actual,
   shouldUseEnglishCopy: () => false,
   resolveAudienceLocale: () => 'ja',
-}));
+
+  };
+});
 
 vi.mock('@/utils/analytics/ga', () => ({
   trackEvent: vi.fn(),

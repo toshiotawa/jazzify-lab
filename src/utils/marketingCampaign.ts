@@ -120,26 +120,25 @@ export const isMarketingCampaignActive = (
   return Number.isFinite(endsAt) && nowMs <= endsAt;
 };
 
+import { getIntlLocale, type AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+
 const formatMarketingCampaignDeadlineLabel = (
   audience: MarketingCampaignAudience,
-  english: boolean,
+  locale: AppLocale,
 ): string => {
-  if (audience === 'domestic') {
-    return english ? 'Jan 31, 2027 (Sun) 23:59 JST' : '2027年1月31日（日）23:59 JST';
-  }
-  return english
-    ? 'Jan 31, 2027 23:59 US Pacific'
-    : '2027年1月31日（日）23:59（米国太平洋時間）';
+  const t = LOCALIZED_CAMPAIGN_TEMPLATES[locale];
+  return audience === 'domestic' ? t.deadlineDomestic : t.deadlineOverseas;
 };
 
 export const formatMarketingCampaignPriceLabel = (
   audience: MarketingCampaignAudience,
   english: boolean,
+  locale?: AppLocale,
 ): string => {
   if (audience === 'domestic') {
-    return english
-      ? `¥${MARKETING_CAMPAIGN.priceJpy.toLocaleString('en-US')}`
-      : `¥${MARKETING_CAMPAIGN.priceJpy.toLocaleString('ja-JP')}`;
+    const resolvedLocale = resolveFallbackAppLocale(english, locale);
+    return `¥${MARKETING_CAMPAIGN.priceJpy.toLocaleString(getIntlLocale(resolvedLocale))}`;
   }
   return `$${MARKETING_CAMPAIGN.priceUsd}`;
 };
@@ -167,63 +166,6 @@ interface MarketingCampaignDisplayCopy {
   /** LP line under the campaign price; {regular} = regular price + suffix. */
   thenRegular: string;
 }
-
-const getBinaryMarketingCampaignDisplayCopy = (
-  audience: MarketingCampaignAudience,
-  english: boolean,
-): MarketingCampaignDisplayCopy => {
-  const price = formatMarketingCampaignPriceLabel(audience, english);
-  const deadline = formatMarketingCampaignDeadlineLabel(audience, english);
-
-  if (english) {
-    const signupDeadlineLabel =
-      audience === 'domestic'
-        ? 'Sign up by Jan 31, 2027, 11:59 PM JST'
-        : 'Sign up by Jan 31, 2027, 11:59 PM PT';
-    return {
-      bannerEyebrow: 'Limited-time campaign',
-      bannerTitle: `Coaching plan: 7-day free trial, then ${price}/mo for your first 2 months`,
-      bannerBody: `For new Coaching plan (Premium + Coaching) monthly signups only. Limited-time offer ends ${deadline}. Available via Web checkout only (not applicable to iOS App Store in-app purchases).`,
-      heroTitle: '2027 Start Jazz Campaign',
-      signupDeadlineLabel,
-      pricingBadge: 'Limited-time campaign',
-      pricingDeadlineHighlight: `Ends ${deadline}`,
-      pricingHighlight: `7-day free trial → first 2 months at ${price}/mo`,
-      pricingLeadAddon: `Limited-time Coaching plan campaign pricing available through ${deadline}.`,
-      trialHeading: 'Limited-time campaign (Coaching plan)',
-      trialNote:
-        `During this limited-time campaign, first-time Coaching plan (Premium + Coaching) signups from Free get a ${MARKETING_CAMPAIGN.trialDays}-day free trial, then ${price}/mo for the first ${MARKETING_CAMPAIGN.discountedMonths} months. If you already used a free trial, you can still get the first-${MARKETING_CAMPAIGN.discountedMonths}-month campaign price without a second trial. Standalone Premium is not eligible. Campaign pricing applies to Web checkout only and does not apply to iOS App Store in-app purchases.`,
-      bannerCta: 'See campaign pricing',
-      startCta: 'Start campaign offer',
-      campaignPriceSuffix: '/mo for first 2 months',
-      thenRegular: 'Then regular Coaching plan ({regular})',
-    };
-  }
-
-  const signupDeadlineLabel =
-    audience === 'domestic'
-      ? '2027/01/31(日) 23:59までのお申し込み'
-      : '2027/01/31(日) 23:59（米国太平洋時間）までのお申し込み';
-
-  return {
-    bannerEyebrow: '期間限定キャンペーン',
-    bannerTitle: `コーチングプラン：7日間無料のあと、最初の2ヶ月は月額${price}`,
-    bannerBody: `対象はコーチングプラン（プレミアム＋コーチング）月額の新規申し込みのみ。期間限定・期限は${deadline}まで。Webからの決済のみ対象（iOSアプリ内課金／App Store経由は対象外）。`,
-    heroTitle: '2027年ジャズ始めようキャンペーン',
-    signupDeadlineLabel,
-    pricingBadge: '期間限定キャンペーン',
-    pricingDeadlineHighlight: `期限：${deadline}`,
-    pricingHighlight: `7日間無料 → 最初の2ヶ月は月額${price}`,
-    pricingLeadAddon: `期間限定：コーチングプランのキャンペーン価格は${deadline}まで。`,
-    trialHeading: '期間限定キャンペーン（コーチングプラン）',
-    trialNote:
-      `期間限定キャンペーン中は、Freeからの初回コーチングプラン（プレミアム＋コーチング）申し込みに${MARKETING_CAMPAIGN.trialDays}日間の無料トライアルが付き、その後最初の${MARKETING_CAMPAIGN.discountedMonths}ヶ月は月額${price}です。過去に無料トライアルを利用済みの場合も、2回目のトライアルなしで最初の${MARKETING_CAMPAIGN.discountedMonths}ヶ月のキャンペーン価格は適用されます。プレミアム単体は対象外です。キャンペーン価格はWebからの決済のみ適用され、iOSアプリ内課金（App Store）経由では適用されません。`,
-    bannerCta: 'キャンペーン料金を見る',
-    startCta: 'キャンペーンで始める',
-    campaignPriceSuffix: '/月（最初の2ヶ月・税込）',
-    thenRegular: 'その後は通常のコーチングプラン（{regular}）',
-  };
-};
 
 export type MarketingCampaignCopyLocale =
   | 'ja'
@@ -257,17 +199,61 @@ interface LocalizedCampaignTemplates {
 }
 
 /**
- * Campaign copy for the 6 non-ja / non-en LP locales.
+ * Campaign copy for all 8 LP locales.
  * Placeholders: {price} campaign monthly price, {deadline} regional deadline,
  * {trialDays}, {months} discounted months.
- * Rules kept identical to ja/en: Coaching plan (Premium + Coaching) monthly only,
+ * Rules kept identical across locales: Coaching plan (Premium + Coaching) monthly only,
  * 7-day free trial for first-time signups from Free, first 2 months discounted,
  * prior trial users still get the discount, standalone Premium excluded,
  * Web checkout only (not iOS App Store in-app purchases), ends Jan 31, 2027.
  */
 const LOCALIZED_CAMPAIGN_TEMPLATES: Readonly<
-  Record<'de' | 'fr' | 'ko' | 'zh-Hant' | 'it' | 'es', LocalizedCampaignTemplates>
+  Record<MarketingCampaignCopyLocale, LocalizedCampaignTemplates>
 > = {
+  ja: {
+    deadlineDomestic: '2027年1月31日（日）23:59 JST',
+    deadlineOverseas: '2027年1月31日（日）23:59（米国太平洋時間）',
+    signupDomestic: '2027/01/31(日) 23:59までのお申し込み',
+    signupOverseas: '2027/01/31(日) 23:59（米国太平洋時間）までのお申し込み',
+    bannerEyebrow: '期間限定キャンペーン',
+    bannerTitle: 'コーチングプラン：{trialDays}日間無料のあと、最初の{months}ヶ月は月額{price}',
+    bannerBody:
+      '対象はコーチングプラン（プレミアム＋コーチング）月額の新規申し込みのみ。期間限定・期限は{deadline}まで。Webからの決済のみ対象（iOSアプリ内課金／App Store経由は対象外）。',
+    heroTitle: '2027年ジャズ始めようキャンペーン',
+    pricingBadge: '期間限定キャンペーン',
+    pricingDeadlineHighlight: '期限：{deadline}',
+    pricingHighlight: '{trialDays}日間無料 → 最初の{months}ヶ月は月額{price}',
+    pricingLeadAddon: '期間限定：コーチングプランのキャンペーン価格は{deadline}まで。',
+    trialHeading: '期間限定キャンペーン（コーチングプラン）',
+    trialNote:
+      '期間限定キャンペーン中は、Freeからの初回コーチングプラン（プレミアム＋コーチング）申し込みに{trialDays}日間の無料トライアルが付き、その後最初の{months}ヶ月は月額{price}です。過去に無料トライアルを利用済みの場合も、2回目のトライアルなしで最初の{months}ヶ月のキャンペーン価格は適用されます。プレミアム単体は対象外です。キャンペーン価格はWebからの決済のみ適用され、iOSアプリ内課金（App Store）経由では適用されません。',
+    bannerCta: 'キャンペーン料金を見る',
+    startCta: 'キャンペーンで始める',
+    campaignPriceSuffix: '/月（最初の2ヶ月・税込）',
+    thenRegular: 'その後は通常のコーチングプラン（{regular}）',
+  },
+  en: {
+    deadlineDomestic: 'Jan 31, 2027 (Sun) 23:59 JST',
+    deadlineOverseas: 'Jan 31, 2027 23:59 US Pacific',
+    signupDomestic: 'Sign up by Jan 31, 2027, 11:59 PM JST',
+    signupOverseas: 'Sign up by Jan 31, 2027, 11:59 PM PT',
+    bannerEyebrow: 'Limited-time campaign',
+    bannerTitle: 'Coaching plan: {trialDays}-day free trial, then {price}/mo for your first {months} months',
+    bannerBody:
+      'For new Coaching plan (Premium + Coaching) monthly signups only. Limited-time offer ends {deadline}. Available via Web checkout only (not applicable to iOS App Store in-app purchases).',
+    heroTitle: '2027 Start Jazz Campaign',
+    pricingBadge: 'Limited-time campaign',
+    pricingDeadlineHighlight: 'Ends {deadline}',
+    pricingHighlight: '{trialDays}-day free trial → first {months} months at {price}/mo',
+    pricingLeadAddon: 'Limited-time Coaching plan campaign pricing available through {deadline}.',
+    trialHeading: 'Limited-time campaign (Coaching plan)',
+    trialNote:
+      'During this limited-time campaign, first-time Coaching plan (Premium + Coaching) signups from Free get a {trialDays}-day free trial, then {price}/mo for the first {months} months. If you already used a free trial, you can still get the first-{months}-month campaign price without a second trial. Standalone Premium is not eligible. Campaign pricing applies to Web checkout only and does not apply to iOS App Store in-app purchases.',
+    bannerCta: 'See campaign pricing',
+    startCta: 'Start campaign offer',
+    campaignPriceSuffix: '/mo for first 2 months',
+    thenRegular: 'Then regular Coaching plan ({regular})',
+  },
   de: {
     deadlineDomestic: '31. Januar 2027 (So.), 23:59 Uhr JST',
     deadlineOverseas: '31. Januar 2027, 23:59 Uhr US-Pazifikzeit',
@@ -425,13 +411,13 @@ export const getMarketingCampaignDisplayCopy = (
   english: boolean,
   locale?: MarketingCampaignCopyLocale | string,
 ): MarketingCampaignDisplayCopy => {
-  if (!isLocalizedCampaignLocale(locale)) {
-    return getBinaryMarketingCampaignDisplayCopy(audience, english);
-  }
-  const t = LOCALIZED_CAMPAIGN_TEMPLATES[locale];
+  const resolvedLocale: MarketingCampaignCopyLocale = isLocalizedCampaignLocale(locale)
+    ? locale
+    : resolveFallbackAppLocale(english);
+  const t = LOCALIZED_CAMPAIGN_TEMPLATES[resolvedLocale];
   const domestic = audience === 'domestic';
-  const price = formatMarketingCampaignPriceLabel(audience, true);
-  const deadline = domestic ? t.deadlineDomestic : t.deadlineOverseas;
+  const price = formatMarketingCampaignPriceLabel(audience, english, resolvedLocale);
+  const deadline = formatMarketingCampaignDeadlineLabel(audience, resolvedLocale);
   const fill = (template: string): string =>
     template
       .replace(/\{price\}/g, price)

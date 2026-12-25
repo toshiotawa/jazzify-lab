@@ -57,6 +57,8 @@ const DiaryPage: React.FC = () => {
     preferredLocale: authProfile?.preferred_locale,
   });
   const { t } = useTranslation(audienceLocale, 'community');
+  // Load and subscribe to `common` so membership.* labels translate into all 8 locales.
+  useTranslation(audienceLocale, 'common');
   const isStandardGlobal = authProfile?.rank === 'standard_global';
   const isEnglishCopy = shouldUseEnglishCopy({
     rank: authProfile?.rank,
@@ -300,7 +302,7 @@ const DiaryPage: React.FC = () => {
                           <span>Lv.{profile.level}</span>
                           <div className="flex items-center space-x-1">
                             {getRankIcon(profile.rank)}
-                            <span>{getMembershipLabel(profile.rank, isEnglishCopy ? 'en' : 'ja')}</span>
+                            <span>{getMembershipLabel(profile.rank, audienceLocale)}</span>
                           </div>
                           <span>{t('diary.totalXp')} {profile.xp?.toLocaleString() || '0'}</span>
                         </div>
@@ -335,13 +337,13 @@ const DiaryPage: React.FC = () => {
                 {/* 日記一覧（英語版ユーザーには非表示） */}
                 {isEnglishCopy ? (
                   <div className="p-4 sm:p-6 text-center text-gray-400 py-8">
-                    <p className="mb-2">The community diary feature is currently available only in Japanese.</p>
-                    <p className="text-sm">We are working on bringing this feature to international users soon.</p>
+                    <p className="mb-2">{t('diary.jpOnlyBody')}</p>
+                    <p className="text-sm">{t('diary.jpOnlySub')}</p>
                     <button 
                       className="btn btn-sm btn-outline mt-4" 
                       onClick={() => { window.location.hash = '#dashboard'; }}
                     >
-                      Back to Dashboard
+                      {t('diary.backToDashboard')}
                     </button>
                   </div>
                 ) : (
@@ -430,7 +432,7 @@ const DiaryPage: React.FC = () => {
                                   <div className="flex items-center space-x-1">
                                     {getRankIcon(u.rank)}
                                     <span className="text-xs text-green-400">
-                                      {getMembershipLabel(u.rank, isEnglishCopy ? 'en' : 'ja')}
+                                      {getMembershipLabel(u.rank, audienceLocale)}
                                     </span>
                                   </div>
                                 </div>

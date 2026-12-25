@@ -7,7 +7,7 @@ import MidiWarningModal from '@/components/ui/MidiWarningModal';
 import { cn } from '@/utils/cn';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 import { isIOSWebView } from '@/utils/iosbridge';
 import { useAppInitialization } from '@/hooks/useAppInitialization';
@@ -47,12 +47,12 @@ const AppShell: React.FC = () => {
   const { profile, loading: authLoading, user } = useAuthStore();
   const geoCountry = useGeoStore((s) => s.country);
   const isAdmin = Boolean(profile?.isAdmin);
-  const isEnglishCopy = shouldUseEnglishCopy({
+  const audienceLocale = resolveAudienceLocale({
     rank: profile?.rank,
     geoCountryHint: geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
-  const { isPremiumMember } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
+  const { isPremiumMember } = useBillingAwareMembership(audienceLocale);
   const isFreeRank = profile?.rank === 'free';
   const forceLogin = hash === '#login';
 

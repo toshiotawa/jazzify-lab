@@ -380,7 +380,7 @@ const FantasySettingsModal: React.FC<FantasySettingsModalProps> = ({
                   onChange={(e) => handleSettingChange('keyboardNoteNameStyle', e.target.value)}
                   className="mr-2 text-blue-600 focus:ring-blue-500"
                 />
-                <span className="text-sm text-white">OFF</span>
+                <span className="text-sm text-white">{t('fantasy.offLabel')}</span>
               </label>
             </div>
             <p className="text-xs text-gray-400 mt-1">

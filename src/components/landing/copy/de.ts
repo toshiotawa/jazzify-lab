@@ -323,8 +323,8 @@ export const COPY_DE: LandingCopy = {
     trial: {
       heading: '7 Tage kostenlos testen',
       body: [
-        'Im Web gilt die 7-tägige kostenlose Testphase nur für Erst-Abonnenten aus dem Free-Tarif bei Premium + Coaching ($59.99/Monat). Premium allein, Upgrades und Konten mit früherem Trial sind ausgeschlossen.',
-        'Sie startet nicht mit der kostenlosen Registrierung. Bei Start des Trials ist eine Zahlungsmethode erforderlich; bei Kündigung während der Testphase fallen keine Kosten an.',
+        'Im Web gilt die 7-tägige kostenlose Testphase nur für Erst-Abonnenten aus dem Free-Tarif bei Premium + Coaching ($59.99/Monat). Premium allein, Upgrades und Konten mit früherem Testzeitraum sind ausgeschlossen.',
+        'Sie startet nicht mit der kostenlosen Registrierung. Bei Start des Testzeitraums ist eine Zahlungsmethode erforderlich; bei Kündigung während der Testphase fallen keine Kosten an.',
       ],
     },
     free: {
@@ -370,7 +370,7 @@ export const COPY_DE: LandingCopy = {
       cta: '7 Tage kostenlos testen',
     },
     notes: [
-      'Bestehende monatliche Stripe-Premium-Mitglieder können sofort anteilig auf Premium + Coaching upgraden (ohne neuen 7-Tage-Trial).',
+      'Bestehende monatliche Stripe-Premium-Mitglieder können sofort anteilig auf Premium + Coaching upgraden (ohne erneute 7-tägige Testphase).',
       'Jederzeit kündbar oder auf Premium zurückstufbar. Der Zugang bleibt bis zum Ende des bezahlten Zeitraums erhalten.',
       'Dasselbe Konto gilt für Web und iOS, aber die Abrechnung läuft exklusiv über eine Plattform.',
       'Aktionsrabatte gelten nur für den Web-Checkout und nicht für iOS-App-Store-In-App-Käufe.',

@@ -175,7 +175,7 @@ const LevelRanking: React.FC = () => {
       <GameHeader />
       <div className="flex-1 overflow-y-auto p-4">
         {loading ? (
-          <p className="text-center text-gray-400">Loading...</p>
+          <p className="text-center text-gray-400">{t('diary.loading')}</p>
         ) : (
           <div className="space-y-4">
             {/* 説明セクション */}
@@ -217,13 +217,13 @@ const LevelRanking: React.FC = () => {
                     : 'bg-slate-700 text-gray-300 hover:bg-slate-600'
                 }`}
               >
-                Lesson
+                {t('ranking.tabLesson')}
               </button>
               <button
                 onClick={() => { window.location.hash = '#survival-ranking'; }}
                 className="px-4 py-2 rounded-lg text-sm font-medium transition-colors bg-red-800 text-white hover:bg-red-700"
               >
-                Survival →
+                {t('ranking.goToSurvival')}
               </button>
             </div>
             

@@ -1,4 +1,5 @@
 import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 
 interface ResolvedCoachingSlideImage {
   readonly url: string;
@@ -30,7 +31,7 @@ export const resolveCoachingSlideImageCopy = (
     return null;
   }
 
-  const effectiveLocale: AppLocale = locale ?? (isEnglishCopy ? 'en' : 'ja');
+  const effectiveLocale: AppLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
   const useNonJa = effectiveLocale !== 'ja';
 
   const urlEn = readNonEmptyTrimmedString(entry.url_en);

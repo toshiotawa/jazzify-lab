@@ -6523,7 +6523,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
                 <div className="flex items-center gap-2">
                   <span className="text-2xl">{notification.icon}</span>
                   <div>
-                    <div className="text-xs text-yellow-200 font-sans">LEVEL UP!</div>
+                    <div className="text-xs text-yellow-200 font-sans">{t('survival.levelUpBanner')}</div>
                     <div className="text-white font-bold font-sans">{notification.displayName}</div>
                   </div>
                 </div>
@@ -6578,14 +6578,14 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
                 onClick={() => handleTapSkillActivation(0)}
                 className="w-16 h-16 bg-blue-600/80 hover:bg-blue-500 rounded-lg font-bold text-white text-xl shadow-lg border-2 border-blue-400 active:scale-95 transition-transform"
               >
-                🔫 Shot
+                🔫 {t('survival.actionShot')}
               </button>
             )}
             <button
               onClick={() => handleTapSkillActivation(1)}
               className="w-16 h-16 bg-orange-600/80 hover:bg-orange-500 rounded-lg font-bold text-white text-xl shadow-lg border-2 border-orange-400 active:scale-95 transition-transform"
             >
-              👊 Punch
+              👊 {t('survival.actionPunch')}
             </button>
             {!isProgressionStage && (
               <button
@@ -6598,7 +6598,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
                     : "bg-gray-600/50 border-gray-500 cursor-not-allowed opacity-50"
                 )}
               >
-                🪄 Magic
+                🪄 {t('survival.actionMagic')}
               </button>
             )}
           </div>
@@ -6658,7 +6658,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
                   )}
                   {!isStageMode && <span className="shrink-0 font-stat">Lv.{gameState.player.level}</span>}
                   {isStageMode && hintMode && (!scenarioHideHintBadge || isBalloonRushMode) && (
-                    <span className="bg-yellow-500/60 px-1 py-0.5 rounded font-bold text-yellow-200 shrink-0 text-[9px]">HINT</span>
+                    <span className="bg-yellow-500/60 px-1 py-0.5 rounded font-bold text-yellow-200 shrink-0 text-[9px]">{t('survival.hintBadge')}</span>
                   )}
                 </div>
                 <div className="flex items-center gap-1 text-[10px] md:text-xs shrink-0">
@@ -6763,7 +6763,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
               aria-label={t('survival.comboAria', { count: gameState.comboCount })}
             >
               <span className="text-[10px] font-bold uppercase tracking-wide text-yellow-200 md:text-xs">
-                COMBO
+                {t('fantasy.comboLabel')}
               </span>
               <span className="text-sm font-extrabold text-yellow-300 md:text-base">
                 {gameState.comboCount}
@@ -6951,16 +6951,16 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
           {gameState.isPaused && (
             <div className="fixed inset-0 z-50 bg-black/85 flex flex-col items-center justify-start pt-[max(1rem,env(safe-area-inset-top))] pb-[env(safe-area-inset-bottom)] overflow-y-auto">
               <div className="text-center w-full max-w-md px-4 py-4 flex-shrink-0">
-                <div className="text-3xl md:text-4xl font-bold text-white font-sans mb-3">PAUSED</div>
+                <div className="text-3xl md:text-4xl font-bold text-white font-sans mb-3">{t('survival.pausedBanner')}</div>
                 
                 {/* ステータス表示 */}
                 <div className="bg-gray-900/90 rounded-lg p-3 mb-3 text-left text-sm max-h-[50vh] overflow-y-auto">
                   {/* 基本情報 */}
                   <div className="flex items-center justify-between mb-2 pb-2 border-b border-gray-700">
                     <span className="text-gray-400 font-sans font-stat">Lv.{gameState.player.level}</span>
-                    <span className="text-gray-400 font-sans">WAVE {gameState.wave.currentWave}</span>
+                    <span className="text-gray-400 font-sans">{t('survival.waveLabel')} {gameState.wave.currentWave}</span>
                     <span className="font-sans">
-                      <span className="text-red-400">HP</span>{' '}
+                      <span className="text-red-400">{t('survival.statHp')}</span>{' '}
                       <span className="text-white font-stat">{Math.floor(gameState.player.stats.hp)}/{gameState.player.stats.maxHp}</span>
                     </span>
                   </div>
@@ -6968,35 +6968,35 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
                   {/* ステータス */}
                   <div className="grid grid-cols-2 gap-x-4 gap-y-1 mb-2 pb-2 border-b border-gray-700">
                     <div className="flex justify-between">
-                      <span className="text-blue-400 font-sans">🔫 Shot ATK</span>
+                      <span className="text-blue-400 font-sans">🔫 {t('survival.statShotAtk')}</span>
                       <span className="text-white font-sans">{gameState.player.stats.aAtk}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-orange-400 font-sans">👊 Punch ATK</span>
+                      <span className="text-orange-400 font-sans">👊 {t('survival.statPunchAtk')}</span>
                       <span className="text-white font-sans">{gameState.player.stats.bAtk}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-purple-400 font-sans">🔮 Magic ATK</span>
+                      <span className="text-purple-400 font-sans">🔮 {t('survival.statMagicAtk')}</span>
                       <span className="text-white font-sans">{gameState.player.stats.cAtk}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-cyan-400 font-sans">🛡️ DEF</span>
+                      <span className="text-cyan-400 font-sans">🛡️ {t('survival.statDef')}</span>
                       <span className="text-white font-sans">{gameState.player.stats.def}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-green-400 font-sans">💨 SPD</span>
+                      <span className="text-green-400 font-sans">💨 {t('survival.statSpd')}</span>
                       <span className="text-white font-sans">{gameState.player.stats.speed}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-yellow-400 font-sans">🍀 LUCK</span>
+                      <span className="text-yellow-400 font-sans">🍀 {t('survival.statLuck')}</span>
                       <span className="text-white font-sans">{gameState.player.stats.luck}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-pink-400 font-sans">⏱️ TIME</span>
+                      <span className="text-pink-400 font-sans">⏱️ {t('survival.statTime')}</span>
                       <span className="text-white font-sans">{gameState.player.stats.time}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-indigo-400 font-sans">🔄 RELOAD</span>
+                      <span className="text-indigo-400 font-sans">🔄 {t('survival.statReload')}</span>
                       <span className="text-white font-sans">{gameState.player.stats.reloadMagic}</span>
                     </div>
                     <div className="flex justify-between">

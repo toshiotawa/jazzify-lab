@@ -126,11 +126,17 @@ export function useInAppCheckout({
   const [billingReloadNonce, setBillingReloadNonce] = useState(0);
   const [viewTracked, setViewTracked] = useState(false);
 
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale ?? null,
+  });
+
   const {
     billingPayload: hookBillingPayload,
     isPremiumMember,
     refetchBilling,
-  } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
+  } = useBillingAwareMembership(audienceLocale);
 
   const billingPayload = billingError ? null : (localBillingPayload ?? hookBillingPayload);
 
@@ -289,12 +295,6 @@ export function useInAppCheckout({
     !billingUnavailable &&
     canOfferBundle;
 
-  const audienceLocale = resolveAudienceLocale({
-    rank: profile?.rank,
-    country: profile?.country ?? geoCountry,
-    preferredLocale: profile?.preferred_locale ?? null,
-  });
-
   const activeCampaign = useMemo(() => {
     if (!useStripeCheckout || isBundleUnavailableSelection) return null;
     const willApplyTrial = selectedPlan === 'bundle_monthly' && canShowTrial;
@@ -353,9 +353,7 @@ export function useInAppCheckout({
       ? selectedPlan === 'bundle_monthly' && trialUsed
         ? copy.trialUsedNotice
         : selectedPlan === 'bundle_monthly' && isAlreadyPaidMember
-          ? isEnglishCopy
-            ? 'The 7-day free trial is only for first-time Premium + Coaching bundle signups from a Free account. Existing Premium members are not eligible.'
-            : '7日間無料は、Free会員からの「プレミアム＋コーチング」初回同時申込限定です。既存プレミアム会員の方は対象外です。'
+          ? translate(audienceLocale, 'billing', 'checkout.trialFreeOnly')
           : undefined
       : undefined;
 
@@ -368,11 +366,9 @@ export function useInAppCheckout({
     isAppleManagedBilling ||
     isBundleUnavailableSelection;
 
-  const loginRequired = isEnglishCopy ? 'You need to log in first.' : 'ログインが必要です';
-  const checkoutFailed = isEnglishCopy
-    ? 'Failed to open checkout'
-    : 'チェックアウトの起動に失敗しました';
-  const genericError = isEnglishCopy ? 'An error occurred' : 'エラーが発生しました';
+  const loginRequired = translate(audienceLocale, 'billing', 'checkout.loginRequired');
+  const checkoutFailed = translate(audienceLocale, 'billing', 'checkout.openFailed');
+  const genericError = translate(audienceLocale, 'billing', 'checkout.genericError');
 
   const handleSyncRegion = useCallback(async () => {
     if (syncingRegion || redirecting) return;

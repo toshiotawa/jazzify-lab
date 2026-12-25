@@ -29,7 +29,8 @@ import {
 } from '@/platform/supabaseSurvival';
 import { installDvhViewport } from '@/utils/dvhViewport';
 import { isIphoneSafari, requestAppFullscreen } from '@/utils/fullscreenSupport';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import './embedCodeRunStart.css';
 
 const LazyCodeRunGameScreen = React.lazy(
@@ -44,7 +45,8 @@ const EmbedCodeRunPage: React.FC = () => {
   const autoStart = searchParams.get('fs') === '1';
   const embedFrom = searchParams.get('from');
   const demoConfig = useMemo(() => resolveCodeRunDemo(demoId), [demoId]);
-  const isEnglish = shouldUseEnglishCopy({ preferredLocale: demoConfig?.lpLocale });
+  const audienceLocale = resolveAudienceLocale({ preferredLocale: demoConfig?.lpLocale });
+  const { t } = useTranslation(audienceLocale, 'game');
   const survivalMidi = useSurvivalMidiSession();
   const rootRef = useRef<HTMLDivElement | null>(null);
 
@@ -76,13 +78,13 @@ const EmbedCodeRunPage: React.FC = () => {
 
   const loadStage = useCallback(async () => {
     if (!demoConfig) {
-      setLoadError(isEnglish ? 'Unknown demo id.' : '不明なデモ ID です。');
+      setLoadError(t('embedCodeRun.unknownDemoId'));
       return null;
     }
     setLoadError(null);
     const row = await fetchSurvivalStage(demoConfig.mapCategory, demoConfig.stageNumber);
     if (!row || row.playMode !== 'code_run') {
-      setLoadError(isEnglish ? 'Stage not found.' : 'ステージが見つかりません。');
+      setLoadError(t('embedCodeRun.stageNotFound'));
       return null;
     }
     const stage = applyDemoConfigToStage(row, difficulty);
@@ -127,7 +129,7 @@ const EmbedCodeRunPage: React.FC = () => {
     setStageDefinition(stage);
     setGameConfig(baseConfig);
     return stage;
-  }, [demoConfig, difficulty, isEnglish]);
+  }, [demoConfig, difficulty, t]);
 
   const startDemo = useCallback(async () => {
     if (!demoConfig || !trackContext) return;
@@ -180,9 +182,9 @@ const EmbedCodeRunPage: React.FC = () => {
     return (
       <div className="flex min-h-screen items-center justify-center bg-black px-6 text-center text-white">
         <div>
-          <h1 className="text-xl font-bold">{isEnglish ? 'Demo not found' : 'デモが見つかりません'}</h1>
+          <h1 className="text-xl font-bold">{t('embedCodeRun.demoNotFound')}</h1>
           <p className="mt-2 text-sm text-white/70">
-            {isEnglish ? 'Use ?id=demo_1 or ?id=demo_2' : '?id=demo_1 または ?id=demo_2 を指定してください'}
+            {t('embedCodeRun.demoHint')}
           </p>
         </div>
       </div>
@@ -197,12 +199,12 @@ const EmbedCodeRunPage: React.FC = () => {
     {
       value: 'easy',
       name: 'EASY',
-      hint: isEnglish ? 'Single notes C–G' : '単音 C〜G',
+      hint: t('embedCodeRun.hintEasy'),
     },
     {
       value: 'normal',
       name: 'NORMAL',
-      hint: isEnglish ? 'ii–V–I voicings' : 'ii-V-I ボイシング',
+      hint: t('embedCodeRun.hintNormal'),
     },
   ];
 
@@ -219,12 +221,10 @@ const EmbedCodeRunPage: React.FC = () => {
             <p className="ecr-eyebrow">JAZZIFY</p>
             <h1 className="ecr-logo">Chord Run</h1>
             <p className="ecr-lead">
-              {isEnglish
-                ? 'Play with a MIDI keyboard or the on-screen piano. Arrow keys move on desktop.'
-                : 'MIDIキーボードまたは画面鍵盤でプレイできます。PCでは矢印キーで移動します。'}
+              {t('embedCodeRun.lead')}
             </p>
 
-            <div className="ecr-difficulty" role="group" aria-label={isEnglish ? 'Difficulty' : '難易度'}>
+            <div className="ecr-difficulty" role="group" aria-label={t('embedCodeRun.difficulty')}>
               {difficultyOptions.map((option) => (
                 <button
                   key={option.value}
@@ -260,12 +260,12 @@ const EmbedCodeRunPage: React.FC = () => {
             >
               <span className="ecr-start__shine" aria-hidden="true" />
               <span className="ecr-start__caret" aria-hidden="true">▶</span>
-              {isEnglish ? 'PRESS START' : 'スタート'}
+              {t('embedCodeRun.start')}
             </button>
 
             {isIphoneSafari() && (
               <button type="button" onClick={openFullscreenTab} className="ecr-secondary">
-                {isEnglish ? 'Open in new tab (fullscreen)' : '別タブで全画面プレイ'}
+                {t('embedCodeRun.openFullscreen')}
               </button>
             )}
           </div>
@@ -273,7 +273,7 @@ const EmbedCodeRunPage: React.FC = () => {
       )}
 
       {screen === 'playing' && stageDefinition && gameConfig && (
-        <React.Suspense fallback={<div className="flex min-h-screen items-center justify-center">Loading...</div>}>
+        <React.Suspense fallback={<div className="flex min-h-screen items-center justify-center">{t('survival.loading')}</div>}>
           <LazyCodeRunGameScreen
             difficulty={stageDefinition.difficulty}
             config={gameConfig}
@@ -303,15 +303,13 @@ const EmbedCodeRunPage: React.FC = () => {
             </p>
             <h2 className="ecr-logo">
               {finishOutcome === 'clear'
-                ? (isEnglish ? 'NICE RUN!' : 'クリア！')
+                ? t('embedCodeRun.niceRun')
                 : finishOutcome === 'timeout'
-                  ? (isEnglish ? "TIME'S UP!" : '時間切れ！')
-                  : (isEnglish ? 'TRY AGAIN!' : 'もう一度！')}
+                  ? t('embedCodeRun.timesUp')
+                  : t('embedCodeRun.tryAgain')}
             </h2>
             <p className="ecr-lead">
-              {isEnglish
-                ? 'Continue your chord journey with the full Jazzify course.'
-                : 'Jazzify本編でコードランを続けましょう。'}
+              {t('embedCodeRun.finishedLead')}
             </p>
 
             <div className="ecr-stage" aria-hidden="true">
@@ -335,7 +333,7 @@ const EmbedCodeRunPage: React.FC = () => {
               >
                 <span className="ecr-start__shine" aria-hidden="true" />
                 <span className="ecr-start__caret" aria-hidden="true">▶</span>
-                {isEnglish ? 'Start for free' : '無料で始める'}
+                {t('embedCodeRun.startFree')}
               </a>
             ) : (
               <a
@@ -347,7 +345,7 @@ const EmbedCodeRunPage: React.FC = () => {
               >
                 <span className="ecr-start__shine" aria-hidden="true" />
                 <span className="ecr-start__caret" aria-hidden="true">▶</span>
-                {isEnglish ? 'Explore Jazzify' : 'Jazzifyを見る'}
+                {t('embedCodeRun.exploreJazzify')}
               </a>
             )}
 
@@ -359,7 +357,7 @@ const EmbedCodeRunPage: React.FC = () => {
               }}
               className="ecr-secondary"
             >
-              {isEnglish ? 'Play again' : 'もう一度プレイ'}
+              {t('embedCodeRun.playAgain')}
             </button>
           </div>
         </div>

@@ -145,7 +145,7 @@ const ResultPracticeSettings: React.FC<ResultPracticeSettingsProps> = ({
               onChange={(e) => setRepeatKeyChange(e.target.value as RepeatKeyChange)}
               className="flex-1 bg-gray-700 text-white text-sm rounded px-2 py-1 border border-gray-600"
             >
-              <option value="off">OFF ({t('fantasy.repeatOff')})</option>
+              <option value="off">{t('fantasy.offLabel')} ({t('fantasy.repeatOff')})</option>
               <option value="+1">+1 ({t('fantasy.repeatUp1')})</option>
               <option value="+5">+5 ({t('fantasy.repeatUp5')})</option>
             </select>
@@ -221,7 +221,7 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
   const isEnglishCopy = shouldUseEnglishCopy({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
   const audienceLocale = resolveAudienceLocale({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
   const { t } = useTranslation(audienceLocale, 'game');
-  const { isPremiumMember } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
+  const { isPremiumMember } = useBillingAwareMembership(audienceLocale);
   const { todayKey, resetLabel } = useUtcResetInfo(isEnglishCopy);
   const stageClearText = t('fantasy.stageClearTitle');
   const gameOverText = t('fantasy.gameOverTitle');

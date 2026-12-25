@@ -9,6 +9,7 @@ import {
 } from '@/utils/premiumPricing';
 import type { BillingCurrency } from '@/utils/billingCurrency';
 import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import { useTranslation } from '@/i18n/useTranslation';
 
 export interface PlanChangeConfirmModalProps {
@@ -36,7 +37,7 @@ const PlanChangeConfirmModal: React.FC<PlanChangeConfirmModalProps> = ({
   onClose,
   onConfirm,
 }) => {
-  const effectiveLocale: AppLocale = locale ?? (isEnglishCopy ? 'en' : 'ja');
+  const effectiveLocale: AppLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
   const { t: tBilling } = useTranslation(effectiveLocale, 'billing');
   const { t: tCommon } = useTranslation(effectiveLocale, 'common');
 
@@ -52,7 +53,7 @@ const PlanChangeConfirmModal: React.FC<PlanChangeConfirmModalProps> = ({
 
   const nextBillingLabel = formatBillingAmountLabel(
     targetPlanCode,
-    effectiveLocale === 'ja' ? 'ja' : 'en',
+    effectiveLocale,
     billingCurrency,
   );
 

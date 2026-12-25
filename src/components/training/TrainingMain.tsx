@@ -78,7 +78,7 @@ const TrainingMain: React.FC = () => {
     preferredLocale: profile?.preferred_locale,
   });
   const { t } = useTranslation(audienceLocale, 'game');
-  const { isPremiumMember: isPremium } = useBillingAwareMembership(isEnglish ? 'en' : 'ja');
+  const { isPremiumMember: isPremium } = useBillingAwareMembership(audienceLocale);
   const timezone = resolveUserTimezone(profile);
 
   const params = useMemo(() => getAppRouteSearchParams(getWindow().location), []);
@@ -630,6 +630,7 @@ const TrainingMain: React.FC = () => {
           description={
             t('training.goalSwitchedBody', { title: switchedGoalTitle })
           }
+          closeAriaLabel={t('controls.close')}
           onClose={() => setSwitchedGoalTitle(null)}
         />
       )}

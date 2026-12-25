@@ -79,9 +79,9 @@ import {
   resolveDisplayBillingCurrency,
   resolveEffectiveBillingCountry,
 } from '@/utils/billingCurrency';
+import { getIntlLocale } from '@/i18n/locales';
 import {
   normalizeIsoCountryCode,
-  UNSUPPORTED_WEB_CHECKOUT_REGION_COPY,
 } from '@/utils/managedPaymentsCountries';
 
 import { useAppRouteOpen } from '@/hooks/useAppRouteOpen';
@@ -187,10 +187,8 @@ const AccountPage: React.FC = () => {
     geoCountryHint: geoCountry,
   });
 
-  const localeCode = isEnglishCopy ? 'en' : 'ja';
-
   const { planLabel, isPremiumMember, billingPayload, refetchBilling, primeBillingPayload } =
-    useBillingAwareMembership(localeCode);
+    useBillingAwareMembership(activeAudienceLocale);
 
   const showAppleBillingNotice = hasNonExpiredBillingProvider(billingPayload, 'apple');
 
@@ -250,9 +248,9 @@ const AccountPage: React.FC = () => {
 
       if (!Number.isFinite(d.getTime())) return null;
 
-      return d.toLocaleDateString(isEnglishCopy ? 'en-US' : 'ja-JP');
+      return d.toLocaleDateString(getIntlLocale(activeAudienceLocale));
     },
-    [isEnglishCopy],
+    [activeAudienceLocale],
   );
 
   const openBillingLink = useCallback(
@@ -598,7 +596,7 @@ const AccountPage: React.FC = () => {
   const pendingPlanCode = billingPayload?.pending_plan_code ?? null;
 
   const pendingIntervalLabel = pendingPlanCode
-    ? getPlanIntervalLabel(pendingPlanCode, localeCode)
+    ? getPlanIntervalLabel(pendingPlanCode, activeAudienceLocale)
     : null;
 
   const billingCurrency = resolveDisplayBillingCurrency({
@@ -614,7 +612,7 @@ const AccountPage: React.FC = () => {
       ? formatBillingAmountValue(
           nextBillingAmount,
           pendingPlanCode ?? billingPayload?.plan_code ?? 'unknown',
-          localeCode,
+          activeAudienceLocale,
           billingCurrency,
         )
       : null;
@@ -1393,9 +1391,7 @@ const AccountPage: React.FC = () => {
                       </p>
                       <p className="leading-relaxed">
                         {checkoutRejection.code === 'unsupported_region_tax'
-                          ? isEnglishCopy
-                            ? UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageEn
-                            : UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageJa
+                          ? tBilling('regionBlock.unsupported_region_tax')
                           : tBilling('accountBilling.canceledRegionMismatchBody')}
                         {checkoutRejection.refunded
                           ? tBilling('accountBilling.fullRefundIssued')
@@ -1413,9 +1409,7 @@ const AccountPage: React.FC = () => {
                         {tBilling('pricing.webCheckoutUnavailableTitle', { region: effectiveBillingCountry ?? tBilling('pricing.unsupportedRegionFallback') })}
                       </p>
                       <p className="leading-relaxed">
-                        {isEnglishCopy
-                          ? UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageEn
-                          : UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageJa}
+                        {tBilling('regionBlock.unsupported_region_tax')}
                       </p>
                     </div>
                   )}
@@ -1664,7 +1658,7 @@ const AccountPage: React.FC = () => {
                                   )}
                                   {showCoachingNextAmount && coachingNextAmount != null && (
                                     <p className="text-xs text-gray-400">
-                                      {tBilling('accountBilling.nextCharge', { amount: formatBillingAmountValue(coachingNextAmount, 'core_monthly', localeCode, coachingCurrency) })}
+                                      {tBilling('accountBilling.nextCharge', { amount: formatBillingAmountValue(coachingNextAmount, 'core_monthly', activeAudienceLocale, coachingCurrency) })}
                                     </p>
                                   )}
                                 </>
@@ -1793,7 +1787,7 @@ const AccountPage: React.FC = () => {
                                     ? getPlanIntervalLabel(
                                         invoice.plan_code,
 
-                                        isEnglishCopy ? 'en' : 'ja',
+                                        activeAudienceLocale,
                                       )
                                     : null;
 

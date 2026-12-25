@@ -12,11 +12,13 @@ import {
 import { parseDiscordCallbackStatus } from '@/utils/discordCallback';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
+import type { AppLocale } from '@/i18n/locales';
 import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { useTranslation } from '@/i18n/useTranslation';
 
 interface DiscordCommunitySectionProps {
-  isEnglishCopy: boolean;
+  isEnglishCopy?: boolean;
+  locale?: AppLocale;
   userId: string;
   accessToken: string | null | undefined;
 }
@@ -29,18 +31,20 @@ function clearDiscordCallbackQuery(): void {
 }
 
 const DiscordCommunitySection: React.FC<DiscordCommunitySectionProps> = ({
-  isEnglishCopy,
+  isEnglishCopy: _isEnglishCopy,
+  locale,
   userId,
   accessToken,
 }) => {
   const toast = useToast();
   const profile = useAuthStore((s) => s.profile);
   const geoCountry = useGeoStore((s) => s.country);
-  const audienceLocale = resolveAudienceLocale({
+  const resolvedAudienceLocale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale ?? null,
   });
+  const audienceLocale = locale ?? resolvedAudienceLocale;
   const { t } = useTranslation(audienceLocale, 'dashboard');
   const location = useLocation();
   const [membership, setMembership] = useState<DiscordMembership | null>(null);
@@ -137,7 +141,7 @@ const DiscordCommunitySection: React.FC<DiscordCommunitySectionProps> = ({
 
     setLinking(true);
     try {
-      const authorizeUrl = await startDiscordLink(accessToken, isEnglishCopy ? 'en' : 'ja');
+      const authorizeUrl = await startDiscordLink(accessToken, audienceLocale);
       window.location.href = authorizeUrl;
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
@@ -147,7 +151,7 @@ const DiscordCommunitySection: React.FC<DiscordCommunitySectionProps> = ({
       });
       setLinking(false);
     }
-  }, [accessToken, isEnglishCopy, t, toast]);
+  }, [accessToken, audienceLocale, t, toast]);
 
   if (!isPremiumMember) {
     return null;

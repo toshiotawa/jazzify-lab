@@ -183,7 +183,7 @@ const SurvivalRanking: React.FC = () => {
           <button
             onClick={handleClose}
             className="p-2 rounded-lg bg-slate-700 hover:bg-slate-600 transition-colors"
-            aria-label="Back to ranking"
+            aria-label={t('ranking.backToRankingAria')}
           >
             <FaArrowLeft className="text-sm" />
           </button>
@@ -264,7 +264,7 @@ const SurvivalRanking: React.FC = () => {
         </div>
 
         {loading ? (
-          <p className="text-center text-gray-400">Loading...</p>
+          <p className="text-center text-gray-400">{t('diary.loading')}</p>
         ) : entries.length === 0 ? (
           <p className="text-center text-gray-400">
             {t('ranking.noRecords')}

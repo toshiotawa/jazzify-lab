@@ -1,5 +1,6 @@
 import { translate } from '@/i18n';
 import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import {
   coachingDayAccessState,
   resolveCoachingDayCompletionStatus,
@@ -8,7 +9,7 @@ import {
 } from '@/utils/coachingProgression';
 
 const resolveCoachingLocale = (localeOrEnglish: boolean | AppLocale): AppLocale =>
-  typeof localeOrEnglish === 'boolean' ? (localeOrEnglish ? 'en' : 'ja') : localeOrEnglish;
+  typeof localeOrEnglish === 'boolean' ? resolveFallbackAppLocale(localeOrEnglish) : localeOrEnglish;
 import type {
   CoachingCompletionStatus,
   CoachingDayTaskType,
@@ -312,7 +313,7 @@ export const coachingSlideAssignmentNotice = (input: {
   readonly isEnglishCopy: boolean;
   readonly locale?: AppLocale;
 }): string => {
-  const locale: AppLocale = input.locale ?? (input.isEnglishCopy ? 'en' : 'ja');
+  const locale: AppLocale = resolveFallbackAppLocale(input.isEnglishCopy, input.locale);
   const stepLabel = input.dayNumber !== null ? `STEP ${input.dayNumber}` : null;
   if (input.taskCompleted) {
     if (input.taskCompletionStatus === 'partial') {

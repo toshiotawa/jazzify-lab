@@ -1,6 +1,8 @@
+import { translate } from '@/i18n';
 import type { AppLocale } from '@/i18n/locales';
 import { Course, Lesson, LessonProgress, Profile } from '@/types';
 import { courseDisplayTitle } from '@/utils/courseCopy';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import { isSoftLandingCourse } from '@/utils/softLanding';
 
 export type MembershipRank = Profile['rank'] | 'free';
@@ -81,31 +83,27 @@ export const resolveCourseAccess = ({
   const prerequisitesMet = checkCoursePrerequisites(course, completedCourseIds);
   const rankAccessKind = resolveRankAccessKind(course, rank);
 
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, audienceLocale);
+
   if (rankAccessKind === 'denied') {
     return {
       kind: 'denied',
       canAccess: false,
-      reason: isEnglishCopy
-        ? 'Premium membership is required.'
-        : 'プレミアムプラン以上が必要です',
+      reason: translate(resolvedLocale, 'learning', 'lessonAccess.premiumRequired'),
     };
   }
 
   if (!prerequisitesMet) {
     const prerequisiteNames = course.prerequisites
-      ?.map((p) => courseDisplayTitle(p.prerequisite_course, isEnglishCopy, audienceLocale))
+      ?.map((p) => courseDisplayTitle(p.prerequisite_course, isEnglishCopy, resolvedLocale))
       .join(', ');
 
     return {
       kind: 'denied',
       canAccess: false,
       reason: prerequisiteNames
-        ? isEnglishCopy
-          ? `Complete the prerequisite course(s): ${prerequisiteNames}.`
-          : `前提コース（${prerequisiteNames}）を完了してください`
-        : isEnglishCopy
-          ? 'Complete the prerequisite course(s).'
-          : '前提コースを完了してください',
+        ? translate(resolvedLocale, 'learning', 'lessonAccess.prerequisitesNamed', { names: prerequisiteNames })
+        : translate(resolvedLocale, 'learning', 'lessonAccess.prerequisites'),
     };
   }
 

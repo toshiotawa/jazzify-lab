@@ -275,8 +275,8 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
           {isStageClear ? (
             <>
               <div className="text-4xl mb-2">🎉</div>
-              <div className="text-3xl font-bold text-green-400 font-sans mb-1">
-                STAGE CLEAR!
+              <div className="text-3xl font-bold uppercase text-green-400 font-sans mb-1">
+                {t('defense.stageClearTitle')}
               </div>
               <div className="mt-2 px-4 py-2 bg-green-900/50 rounded-lg border border-green-500/50">
                 <div className="text-green-300 font-bold font-sans text-sm">
@@ -290,8 +290,8 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
           ) : isStageClearHint ? (
             <>
               <div className="text-4xl mb-2">🎉</div>
-              <div className="text-3xl font-bold text-yellow-400 font-sans mb-1">
-                STAGE CLEAR!
+              <div className="text-3xl font-bold uppercase text-yellow-400 font-sans mb-1">
+                {t('defense.stageClearTitle')}
               </div>
               <div className="mt-2 px-4 py-2 bg-yellow-900/50 rounded-lg border border-yellow-500/50">
                 <div className="text-yellow-300 font-bold font-sans text-sm">
@@ -347,7 +347,7 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
 
               {!isStageMode && finalWave && (
                 <div className="mt-2 text-sm text-yellow-400">
-                  🏆 WAVE {finalWave} {t('survival.waveReached')}
+                  🏆 {t('survival.waveLabel')} {finalWave} {t('survival.waveReached')}
                 </div>
               )}
             </>
@@ -404,27 +404,27 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
               </div>
               <div className="grid grid-cols-2 gap-2 text-sm font-sans">
                 <div className="flex justify-between">
-                  <span className="text-gray-400">Shot ATK</span>
+                  <span className="text-gray-400">{t('survival.statShotAtk')}</span>
                   <span className="text-blue-400">{result.playerStats.aAtk}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-400">Punch ATK</span>
+                  <span className="text-gray-400">{t('survival.statPunchAtk')}</span>
                   <span className="text-orange-400">{result.playerStats.bAtk}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-400">Magic ATK</span>
+                  <span className="text-gray-400">{t('survival.statMagicAtk')}</span>
                   <span className="text-purple-400">{result.playerStats.cAtk}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-400">SPEED</span>
+                  <span className="text-gray-400">{t('survival.statSpeed')}</span>
                   <span className="text-green-400">{result.playerStats.speed}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-400">MAX HP</span>
+                  <span className="text-gray-400">{t('survival.statMaxHp')}</span>
                   <span className="text-red-400">{result.playerStats.maxHp}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-400">DEF</span>
+                  <span className="text-gray-400">{t('survival.statDef')}</span>
                   <span className="text-gray-300">{result.playerStats.def}</span>
                 </div>
               </div>

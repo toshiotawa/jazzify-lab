@@ -1,12 +1,13 @@
 import { translate } from '@/i18n';
 import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import type { EarTrainingBattleHudLabels } from '@/game/earTraining/types';
 
 /** Supabase 等から投げられるバトルモード「未検出」メッセージ（UI で他言語へマッピングする） */
 export const EAR_TRAINING_STAGE_NOT_FOUND_MESSAGE_JA = 'バトルモードステージが見つかりません';
 
 const resolveLoc = (isEnglish: boolean, locale?: AppLocale): AppLocale =>
-  locale ?? (isEnglish ? 'en' : 'ja');
+  resolveFallbackAppLocale(isEnglish, locale);
 
 export interface EarTrainingMainCopy {
   loading: string;

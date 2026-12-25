@@ -1,3 +1,5 @@
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
 import type { BalloonRushStageType } from '@/utils/balloonRushStageDefinitions';
 import type { EarTrainingStage } from '@/types';
 import type { StageDefinition } from '@/components/survival/SurvivalStageDefinitions';
@@ -6,66 +8,39 @@ import {
   formatSurvivalStageModeLabel,
 } from '@/components/survival/SurvivalStageDefinitions';
 import { getEarTrainingLessonClearConditionText } from '@/utils/earTrainingLessonClearCondition';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 
 type EarTrainingModeLabelSource = Pick<EarTrainingStage, 'mode'>;
 
+const EAR_TRAINING_MODE_KEY_MAP: Readonly<Record<string, string>> = {
+  phrase: 'lessonReq.mode.phrase',
+  chord_voicing: 'lessonReq.mode.chord_voicing',
+  chord_quiz: 'lessonReq.mode.chord_quiz',
+  chord_osmd: 'lessonReq.mode.chord_osmd',
+  chord_precision: 'lessonReq.mode.chord_precision',
+  adlib: 'lessonReq.mode.adlib',
+  phrase_pair_adlib: 'lessonReq.mode.phrase_pair_adlib',
+  adlib_call_response: 'lessonReq.mode.adlib_call_response',
+};
+
 function formatEarTrainingModeLabel(
   stage: EarTrainingModeLabelSource | null | undefined,
-  isEnglish: boolean,
+  locale: AppLocale,
 ): string {
   const mode = stage?.mode;
-  if (isEnglish) {
-    switch (mode) {
-      case 'phrase':
-        return 'Ear copy';
-      case 'chord_voicing':
-        return 'Chord voicing';
-      case 'chord_quiz':
-        return 'Chord quiz';
-      case 'chord_osmd':
-        return 'Sheet music battle';
-      case 'chord_precision':
-        return 'Precision mode';
-      case 'adlib':
-        return 'Ad lib';
-      case 'phrase_pair_adlib':
-        return 'Phrase pair ad lib';
-      case 'adlib_call_response':
-        return 'Ad lib call & response';
-      default:
-        return 'Battle mode';
-    }
-  }
-  switch (mode) {
-    case 'phrase':
-      return '耳コピ';
-    case 'chord_voicing':
-      return 'コード演奏';
-    case 'chord_quiz':
-      return 'コードクイズ';
-    case 'chord_osmd':
-      return '楽譜バトル';
-    case 'chord_precision':
-      return '精密モード';
-    case 'adlib':
-      return 'アドリブ';
-    case 'phrase_pair_adlib':
-      return 'フレーズペアアドリブ';
-    case 'adlib_call_response':
-      return 'アドリブコール&レスポンス';
-    default:
-      return 'バトルモード';
-  }
+  const key = (mode && EAR_TRAINING_MODE_KEY_MAP[mode]) || 'lessonReq.mode.default';
+  return translate(locale, 'learning', key);
 }
 
 function formatBalloonRushStageModeLabel(
   stageType: BalloonRushStageType | null | undefined,
-  isEnglish: boolean,
+  locale: AppLocale,
 ): string {
-  if (stageType === 'random') {
-    return isEnglish ? 'Random chords' : 'ランダムコード';
-  }
-  return isEnglish ? 'Progression chords' : 'プログレッションコード';
+  return translate(
+    locale,
+    'learning',
+    stageType === 'random' ? 'lessonReq.balloon.random' : 'lessonReq.balloon.progression',
+  );
 }
 
 type SurvivalLessonRequirementLines = {
@@ -79,25 +54,30 @@ export const buildSurvivalLessonRequirementDisplay = (
   timeLimitSec: number,
   killQuota: number,
   isEnglish: boolean,
+  locale?: AppLocale,
 ): SurvivalLessonRequirementLines => {
-  const modeLabel = formatSurvivalStageModeLabel(stage, isEnglish);
-  const encounterLabel = formatSurvivalEncounterLabel(stage, isEnglish);
-  const modeEncounterLine = isEnglish
-    ? `Mode: ${modeLabel} · Encounter: ${isBossEncounter ? 'Boss' : encounterLabel}`
-    : `出題: ${modeLabel} · 戦闘: ${isBossEncounter ? 'ボス' : encounterLabel}`;
+  const resolvedLocale = resolveFallbackAppLocale(isEnglish, locale);
+  const modeLabel = formatSurvivalStageModeLabel(stage, isEnglish, resolvedLocale);
+  const encounterLabel = formatSurvivalEncounterLabel(stage, isEnglish, resolvedLocale);
+  const encounter = isBossEncounter
+    ? translate(resolvedLocale, 'learning', 'lessonReq.survival.boss')
+    : encounterLabel;
+  const modeEncounterLine = translate(resolvedLocale, 'learning', 'lessonReq.survival.modeEncounter', {
+    mode: modeLabel,
+    encounter,
+  });
   if (stage.playMode === 'code_run') {
     return {
       modeEncounterLine,
-      clearLine: isEnglish
-        ? 'Clear: reach the goal'
-        : 'クリア条件: ゴールに到達',
+      clearLine: translate(resolvedLocale, 'learning', 'lessonReq.survival.clearGoal'),
     };
   }
   const clearLine = isBossEncounter
-    ? (isEnglish ? 'Clear: defeat the boss' : 'クリア条件: ボス撃破')
-    : isEnglish
-      ? `Clear: survive ${timeLimitSec}s and defeat ${killQuota} enemies`
-      : `クリア条件: ${timeLimitSec}秒生存 + ${killQuota}体撃破`;
+    ? translate(resolvedLocale, 'learning', 'lessonReq.survival.clearBoss')
+    : translate(resolvedLocale, 'learning', 'lessonReq.survival.clearSurvive', {
+        sec: timeLimitSec,
+        kills: killQuota,
+      });
   return { modeEncounterLine, clearLine };
 };
 
@@ -112,11 +92,13 @@ export const buildEarTrainingLessonRequirementDisplay = (
     | null
     | undefined,
   isEnglish: boolean,
+  locale?: AppLocale,
 ): EarTrainingLessonRequirementLines => {
-  const taskTypePrefix = isEnglish ? 'Task type' : '課題タイプ';
-  const clearPrefix = isEnglish ? 'Clear' : 'クリア条件';
-  const modeLabel = formatEarTrainingModeLabel(stage, isEnglish);
-  const body = getEarTrainingLessonClearConditionText(stage, isEnglish);
+  const resolvedLocale = resolveFallbackAppLocale(isEnglish, locale);
+  const taskTypePrefix = translate(resolvedLocale, 'learning', 'lessonReq.taskTypeLabel');
+  const clearPrefix = translate(resolvedLocale, 'learning', 'lessonReq.clearLabel');
+  const modeLabel = formatEarTrainingModeLabel(stage, resolvedLocale);
+  const body = getEarTrainingLessonClearConditionText(stage, isEnglish, resolvedLocale);
   return {
     taskTypeLine: `${taskTypePrefix}: ${modeLabel}`,
     clearLine: `${clearPrefix}: ${body}`,
@@ -138,20 +120,23 @@ type BalloonRushLessonStageSnapshot = {
 export const buildBalloonRushLessonRequirementDisplay = (
   stage: BalloonRushLessonStageSnapshot | null | undefined,
   isEnglish: boolean,
+  locale?: AppLocale,
 ): BalloonRushLessonRequirementLines | null => {
   const tl = typeof stage?.time_limit_sec === 'number' ? stage.time_limit_sec : undefined;
   const pq = typeof stage?.pop_quota === 'number' ? stage.pop_quota : undefined;
   if (tl === undefined || pq === undefined) {
     return null;
   }
-  const taskTypePrefix = isEnglish ? 'Task type' : '課題タイプ';
-  const clearPrefix = isEnglish ? 'Clear' : 'クリア条件';
+  const resolvedLocale = resolveFallbackAppLocale(isEnglish, locale);
+  const taskTypePrefix = translate(resolvedLocale, 'learning', 'lessonReq.taskTypeLabel');
+  const clearPrefix = translate(resolvedLocale, 'learning', 'lessonReq.clearLabel');
   const st: BalloonRushStageType =
     stage?.stage_type === 'random' ? 'random' : 'progression';
-  const modeLabel = formatBalloonRushStageModeLabel(st, isEnglish);
-  const body = isEnglish
-    ? `pop ${pq} balloons within ${tl}s`
-    : `${tl}秒以内に風船を${pq}個割る`;
+  const modeLabel = formatBalloonRushStageModeLabel(st, resolvedLocale);
+  const body = translate(resolvedLocale, 'learning', 'lessonReq.balloon.clear', {
+    sec: tl,
+    count: pq,
+  });
   return {
     taskTypeLine: `${taskTypePrefix}: ${modeLabel}`,
     clearLine: `${clearPrefix}: ${body}`,
@@ -171,36 +156,36 @@ type VideoLessonStageSnapshot = {
 
 const formatApproxDurationMinutes = (
   durationSec: number | null | undefined,
-  isEnglish: boolean,
+  locale: AppLocale,
 ): string | null => {
   if (typeof durationSec !== 'number' || !(durationSec > 0)) {
     return null;
   }
   const minutes = Math.max(1, Math.round(durationSec / 60));
-  return isEnglish ? `about ${minutes} min` : `約${minutes}分`;
+  return translate(locale, 'learning', 'lessonReq.video.approxMinutes', { minutes });
 };
 
 export const buildVideoLessonRequirementDisplay = (
   stage: VideoLessonStageSnapshot | null | undefined,
   isEnglish: boolean,
+  locale?: AppLocale,
 ): VideoLessonRequirementLines => {
-  const taskTypePrefix = isEnglish ? 'Task type' : '課題タイプ';
-  const clearPrefix = isEnglish ? 'Clear' : 'クリア条件';
+  const resolvedLocale = resolveFallbackAppLocale(isEnglish, locale);
+  const taskTypePrefix = translate(resolvedLocale, 'learning', 'lessonReq.taskTypeLabel');
+  const clearPrefix = translate(resolvedLocale, 'learning', 'lessonReq.clearLabel');
   const durationHint = formatApproxDurationMinutes(
-    isEnglish
+    resolvedLocale !== 'ja'
       ? (stage?.duration_en_sec ?? stage?.duration_sec)
       : stage?.duration_sec,
-    isEnglish,
+    resolvedLocale,
   );
   const taskTypeBody = durationHint
-    ? (isEnglish ? `Video watch · ${durationHint}` : `動画視聴・${durationHint}`)
-    : (isEnglish ? 'Video watch' : '動画視聴');
+    ? translate(resolvedLocale, 'learning', 'lessonReq.video.watchWithDuration', { duration: durationHint })
+    : translate(resolvedLocale, 'learning', 'lessonReq.video.watch');
   const ratioRaw = stage?.required_watch_ratio;
   const ratio = typeof ratioRaw === 'number' && Number.isFinite(ratioRaw) ? ratioRaw : 0.9;
   const percent = Math.round(Math.min(1, Math.max(0.5, ratio)) * 100);
-  const clearBody = isEnglish
-    ? `watch at least ${percent}% then tap Complete`
-    : `${percent}%以上視聴して完了ボタンを押す`;
+  const clearBody = translate(resolvedLocale, 'learning', 'lessonReq.video.clear', { percent });
   return {
     taskTypeLine: `${taskTypePrefix}: ${taskTypeBody}`,
     clearLine: `${clearPrefix}: ${clearBody}`,
@@ -214,12 +199,14 @@ export type TrainingGoalSetRequirementLines = {
 
 export const buildTrainingGoalSetRequirementDisplay = (
   isEnglish: boolean,
-): TrainingGoalSetRequirementLines => ({
-  badgeLabel: isEnglish ? 'Training goal set' : 'トレーニング目標セット',
-  clearLine: isEnglish
-    ? 'Reach the target rank on every training in this goal set'
-    : '目標セット内の全トレーニングで目標ランク達成',
-});
+  locale?: AppLocale,
+): TrainingGoalSetRequirementLines => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglish, locale);
+  return {
+    badgeLabel: translate(resolvedLocale, 'learning', 'lessonReq.goalSet.badge'),
+    clearLine: translate(resolvedLocale, 'learning', 'lessonReq.goalSet.clear'),
+  };
+};
 
 export const formatTrainingGoalSetProgressLabel = (
   percent: number,

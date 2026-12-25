@@ -3,7 +3,7 @@ import SiteFooter from '@/components/common/SiteFooter';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import PublicPageHelmet from '@/components/seo/PublicPageHelmet';
 import { getTokushohoPageCopy } from '@/components/legal/tokushohoContent';
 
@@ -11,14 +11,14 @@ const TokushohoIosPage: React.FC = () => {
   const navigate = useNavigate();
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore(state => state.country);
-  const isEnglishCopy = shouldUseEnglishCopy({
+  const audienceLocale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
   const copy = getTokushohoPageCopy({
     variant: 'ios',
-    locale: isEnglishCopy ? 'en' : 'ja',
+    locale: audienceLocale,
   });
 
   const renderEntry = (entry: { label: string; value: string; href?: string }) => (
@@ -46,7 +46,7 @@ const TokushohoIosPage: React.FC = () => {
       <PublicPageHelmet
         title={copy.seo.title}
         description={copy.seo.description}
-        htmlLang={isEnglishCopy ? 'en' : 'ja'}
+        htmlLang={audienceLocale}
       />
       <header className="border-b border-white/10 bg-slate-900/80 backdrop-blur">
         <div className="container mx-auto px-6 py-3">

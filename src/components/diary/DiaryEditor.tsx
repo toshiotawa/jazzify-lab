@@ -35,12 +35,14 @@ const DiaryEditor = ({ diary, onClose }: Props) => {
     preferredLocale: profile?.preferred_locale,
   });
   const { t } = useTranslation(audienceLocale, 'community');
+  // Load and subscribe to `common` so membership.* labels translate into all 8 locales.
+  useTranslation(audienceLocale, 'common');
   const isEnglishCopy = shouldUseEnglishCopy({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
-  const membershipLocale = isEnglishCopy ? 'en' : 'ja';
+  const membershipLocale = audienceLocale;
   const isEdit = !!diary;
   const disabled = (isEdit ? false : todayPosted) || submitting || text.trim().length === 0;
 
@@ -248,7 +250,7 @@ const DiaryEditor = ({ diary, onClose }: Props) => {
                   <div className="relative">
                     <img 
                       src={imagePreview} 
-                      alt="Preview" 
+                      alt={t('diary.previewAlt')} 
                       className="w-full max-w-sm mx-auto rounded-lg"
                     />
                     <button
@@ -304,9 +306,7 @@ const DiaryEditor = ({ diary, onClose }: Props) => {
                 {t('diary.expectedXp', { xp: getExpectedXp().toLocaleString() })}
                 {profile?.rank && isPremiumTier(profile.rank) && (
                   <span className="ml-1 text-xs text-yellow-400">
-                    {isEnglishCopy
-                      ? ` (${getMembershipLabel(profile.rank, membershipLocale)} · 1.5× XP)`
-                      : t('diary.xpBoostNote', { rank: getMembershipLabel(profile.rank, membershipLocale) })}
+                    {t('diary.xpBoostNote', { rank: getMembershipLabel(profile.rank, membershipLocale) })}
                   </span>
                 )}
               </span>

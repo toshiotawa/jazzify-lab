@@ -4,6 +4,7 @@ interface TrainingInfoModalProps {
   readonly title: string;
   readonly description: string;
   readonly closeLabel?: string;
+  readonly closeAriaLabel?: string;
   readonly onClose: () => void;
 }
 
@@ -11,13 +12,14 @@ export const TrainingInfoModal: React.FC<TrainingInfoModalProps> = ({
   title,
   description,
   closeLabel = 'OK',
+  closeAriaLabel,
   onClose,
 }) => (
   <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4">
     <button
       type="button"
       className="absolute inset-0 cursor-default"
-      aria-label="Close"
+      aria-label={closeAriaLabel ?? closeLabel}
       onClick={onClose}
     />
     <div

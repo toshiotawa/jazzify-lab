@@ -6,6 +6,7 @@ import {
 import { isPlayMapProgressionGate } from '@/components/play/defenseDescent/playMapProgression';
 import { translate } from '@/i18n';
 import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import type { PlayMapBlock, PlayMapNode, PlayMapTier } from '@/platform/supabasePlayMap';
 import { playMapNodeDisplayTitle } from '@/utils/playMapCopy';
 
@@ -54,12 +55,7 @@ const findDefenseTutorialNode = (
 const resolveGuidanceLocale = (
   isEnglishCopy: boolean,
   locale?: AppLocale,
-): AppLocale => {
-  if (locale) {
-    return locale;
-  }
-  return isEnglishCopy ? 'en' : 'ja';
-};
+): AppLocale => resolveFallbackAppLocale(isEnglishCopy, locale);
 
 const nodeDisplayTitle = (
   node: PlayMapNode,
@@ -256,15 +252,15 @@ export function buildDefenseNodeHash(nodeId: string): string {
 export const TRAINING_ROUTE_HASH = '#training';
 
 export function defenseBlockCompleteTrialLabel(isEnglishCopy: boolean, locale?: AppLocale): string {
-  return translate(locale ?? (isEnglishCopy ? 'en' : 'ja'), 'game', 'guidance.unlockPremium');
+  return translate(resolveFallbackAppLocale(isEnglishCopy, locale), 'game', 'guidance.unlockPremium');
 }
 
 export function defenseBlockCompleteTrainingLabel(isEnglishCopy: boolean, locale?: AppLocale): string {
-  return translate(locale ?? (isEnglishCopy ? 'en' : 'ja'), 'game', 'guidance.tryTraining');
+  return translate(resolveFallbackAppLocale(isEnglishCopy, locale), 'game', 'guidance.tryTraining');
 }
 
 export function defenseBlockCompleteBodyCopy(isEnglishCopy: boolean, locale?: AppLocale): string {
-  return translate(locale ?? (isEnglishCopy ? 'en' : 'ja'), 'game', 'guidance.floor1ClearedBody');
+  return translate(resolveFallbackAppLocale(isEnglishCopy, locale), 'game', 'guidance.floor1ClearedBody');
 }
 
 export function defenseGuidancePrimaryLabel(
@@ -281,7 +277,7 @@ export function defenseResultNextStepLabel(
   locale?: AppLocale,
 ): string | null {
   if (guidance.kind === 'openDefense' && guidance.reason === 'nextStage') {
-    return translate(locale ?? (isEnglishCopy ? 'en' : 'ja'), 'game', 'guidance.nextStage');
+    return translate(resolveFallbackAppLocale(isEnglishCopy, locale), 'game', 'guidance.nextStage');
   }
   return null;
 }

@@ -38,7 +38,7 @@ export const DefenseRunPrepPanel: React.FC<DefenseRunPrepPanelProps> = ({
       <div className="mt-1 text-xs text-amber-200/80">
         Lv.{tierLevel}
         {' · '}
-        HP {stage.playerHp}
+        {t('survival.statHp')} {stage.playerHp}
       </div>
       <div className="mt-3 rounded-lg border border-slate-600/60 bg-black/25 p-3 text-left">
         <p className="text-[10px] font-bold tracking-wider text-slate-400">

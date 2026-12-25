@@ -1,4 +1,5 @@
 import { getSupabaseClient } from '@/platform/supabaseClient';
+import type { AppLocale } from '@/i18n/locales';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
 
@@ -18,7 +19,7 @@ export async function fetchMyDiscordAccess(): Promise<boolean> {
 
 export async function startDiscordLink(
   accessToken: string,
-  locale: 'ja' | 'en',
+  locale: AppLocale,
 ): Promise<string> {
   const res = await fetch(`${supabaseUrl}/functions/v1/discord-link-start`, {
     method: 'POST',

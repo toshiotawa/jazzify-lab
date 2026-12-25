@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { LpAppStoreButton } from '@/components/landing/LpAppStoreButton';
 import { LpLanguageSwitcher } from '@/components/landing/LpLanguageSwitcher';
 import { useLandingCopy } from '@/components/landing/useLandingCopy';
+import { useTranslation } from '@/i18n/useTranslation';
 import {
   HELP_IOS_MIDI_PATH,
   HELP_MIDI_KEYBOARD_CHOICE_PATH,
@@ -18,6 +19,7 @@ const scrollToSection = (event: React.MouseEvent<HTMLAnchorElement>, id: string)
 
 export const LpFooter: React.FC = () => {
   const { copy, locale, isEnglish: isEnglishCopy } = useLandingCopy();
+  const { t } = useTranslation(locale, 'common');
 
   return (
     <footer
@@ -114,7 +116,7 @@ export const LpFooter: React.FC = () => {
                   href="/blog/"
                   className="block transition-colors hover:text-[var(--lp-gold-deep)]"
                 >
-                  Blog
+                  {t('lp.blogLink')}
                 </a>
               )}
             </nav>

@@ -184,7 +184,7 @@ const FantasyMonster: React.FC<FantasyMonsterProps> = ({
           />
         </div>
         <div className="text-center text-xs text-gray-300 mt-1">
-          HP: {hp}/{maxHp}
+          {t('survival.statHp')}: {hp}/{maxHp}
         </div>
       </div>
     );

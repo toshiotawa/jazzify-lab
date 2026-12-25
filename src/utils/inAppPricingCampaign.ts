@@ -1,6 +1,8 @@
-import type { AppLocale } from '@/i18n/locales';
+import { translate } from '@/i18n';
+import { getIntlLocale, type AppLocale } from '@/i18n/locales';
 import type { ActiveBillingCampaign } from '@/utils/billingCampaigns';
 import { campaignDisplayTexts } from '@/utils/billingCampaigns';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import {
   getMarketingCampaignDisplayCopy,
   isMarketingCampaignActive,
@@ -24,16 +26,16 @@ interface InAppPricingCampaignHero {
 
 const formatCampaignDeadline = (
   endsAt: string | null,
-  isEnglishCopy: boolean,
+  locale: AppLocale,
 ): string | null => {
   if (endsAt == null || endsAt.length === 0) return null;
   const endMs = Date.parse(endsAt);
   if (!Number.isFinite(endMs)) return null;
   const formatted = new Date(endMs).toLocaleDateString(
-    isEnglishCopy ? 'en-US' : 'ja-JP',
+    getIntlLocale(locale),
     { year: 'numeric', month: 'short', day: 'numeric' },
   );
-  return isEnglishCopy ? `Ends ${formatted}` : `${formatted}まで`;
+  return translate(locale, 'billing', 'pricing.campaignEndsOn', { date: formatted });
 };
 
 /**
@@ -47,20 +49,21 @@ export function buildBundleCampaignCardDisplay(
   signupDeadlineOverride: string | null = null,
   audienceLocale?: AppLocale,
 ): BundleCampaignCardDisplay | null {
-  const texts = campaignDisplayTexts(campaign, isEnglishCopy, audienceLocale);
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, audienceLocale);
+  const texts = campaignDisplayTexts(campaign, isEnglishCopy, resolvedLocale);
   const discountedPriceLabel = texts.discountedPriceLabel.trim();
   if (discountedPriceLabel.length === 0) return null;
 
   const deadlineNote =
     signupDeadlineOverride != null && signupDeadlineOverride.trim().length > 0
       ? signupDeadlineOverride.trim()
-      : formatCampaignDeadline(campaign.ends_at, isEnglishCopy);
-  const afterPromoNote = isEnglishCopy
-    ? `Then ${regularPricePhrase}`
-    : `その後は${regularPricePhrase}`;
+      : formatCampaignDeadline(campaign.ends_at, resolvedLocale);
+  const afterPromoNote = translate(resolvedLocale, 'billing', 'pricing.campaignThenRegular', {
+    price: regularPricePhrase,
+  });
 
   return {
-    limitedBadge: isEnglishCopy ? 'Limited-time' : '期間限定',
+    limitedBadge: translate(resolvedLocale, 'billing', 'pricing.campaignLimitedTime'),
     discountedPriceLabel,
     afterPromoNote,
     deadlineNote,
@@ -82,11 +85,12 @@ export function buildInAppPricingCampaignHero(
   audience: MarketingCampaignAudience,
   isEnglishCopy: boolean,
   nowMs: number = Date.now(),
+  locale?: AppLocale,
 ): InAppPricingCampaignHero | null {
   if (!isMarketingCampaignActive(audience, nowMs)) {
     return null;
   }
-  const copy = getMarketingCampaignDisplayCopy(audience, isEnglishCopy);
+  const copy = getMarketingCampaignDisplayCopy(audience, isEnglishCopy, locale);
   return {
     eyebrow: copy.bannerEyebrow,
     title: copy.heroTitle,

@@ -1,3 +1,7 @@
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+
 /**
  * レッスンモード「学びの旅マップ」レイアウト
  *
@@ -116,8 +120,13 @@ export interface JourneyLessonInput {
 }
 
 /** `blockName` から英語フォールバックを決める */
-const defaultBlockName = (blockNumber: number, isEnglish: boolean): string => {
-  return isEnglish ? `Block ${blockNumber}` : `ブロック ${blockNumber}`;
+const defaultBlockName = (blockNumber: number, isEnglish: boolean, locale?: AppLocale): string => {
+  return translate(
+    resolveFallbackAppLocale(isEnglish, locale),
+    'learning',
+    'lessonBlock.defaultName',
+    { number: blockNumber },
+  );
 };
 
 interface GroupedBlock {

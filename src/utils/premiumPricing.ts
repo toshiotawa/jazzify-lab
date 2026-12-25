@@ -2,6 +2,8 @@
  * Premium plan pricing (Lemon Squeezy store currency).
  */
 
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
 import type { BillingCurrency } from '@/utils/billingCurrency';
 
 export const PREMIUM_PRICING_JPY = {
@@ -83,17 +85,17 @@ export function formatAmountForCurrency(amount: number, currency: BillingCurrenc
 
 export function formatBillingAmountLabel(
   planCode: string,
-  locale: 'ja' | 'en',
+  locale: AppLocale,
   currency: BillingCurrency = 'JPY',
 ): string | null {
   const amount = billingAmountForPlanCode(planCode, currency);
   if (amount === null) return null;
   const formatted = formatAmountForCurrency(amount, currency);
   if (planCode === 'core_monthly' || planCode === 'coaching_plan_monthly') {
-    return locale === 'en' ? `${formatted} / month` : `${formatted} / 月`;
+    return translate(locale, 'billing', 'pricing.amountPerMonthSpaced', { amount: formatted });
   }
   if (planCode === 'core_yearly') {
-    return locale === 'en' ? `${formatted} / year` : `${formatted} / 年`;
+    return translate(locale, 'billing', 'pricing.amountPerYearSpaced', { amount: formatted });
   }
   return null;
 }
@@ -101,25 +103,25 @@ export function formatBillingAmountLabel(
 export function formatBillingAmountValue(
   amount: number,
   planCode: string,
-  locale: 'ja' | 'en',
+  locale: AppLocale,
   currency: BillingCurrency = 'JPY',
 ): string {
   const formatted = formatAmountForCurrency(amount, currency);
   if (planCode === 'core_monthly' || planCode === 'coaching_plan_monthly') {
-    return locale === 'en' ? `${formatted}/month` : `${formatted}/月`;
+    return translate(locale, 'billing', 'pricing.amountPerMonth', { amount: formatted });
   }
   if (planCode === 'core_yearly') {
-    return locale === 'en' ? `${formatted}/year` : `${formatted}/年`;
+    return translate(locale, 'billing', 'pricing.amountPerYear', { amount: formatted });
   }
   return formatted;
 }
 
 export function planIntervalLabel(
   planCode: string,
-  locale: 'ja' | 'en',
+  locale: AppLocale,
 ): string {
   if (planCode === 'core_yearly') {
-    return locale === 'en' ? 'yearly' : '年額';
+    return translate(locale, 'billing', 'pricing.intervalYearly');
   }
-  return locale === 'en' ? 'monthly' : '月額';
+  return translate(locale, 'billing', 'pricing.intervalMonthly');
 }

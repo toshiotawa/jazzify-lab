@@ -81,7 +81,7 @@ const DefenseMapMain: React.FC = () => {
     preferredLocale: profile?.preferred_locale,
   });
   const isEnglishCopy = audienceLocale !== 'ja';
-  const { isPremiumMember } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
+  const { isPremiumMember } = useBillingAwareMembership(audienceLocale);
   const goHash = useAppHashNavigate();
 
   const [screen, setScreen] = useState<Screen>('map');

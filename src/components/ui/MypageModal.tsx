@@ -3,7 +3,7 @@ import { useAuthStore } from '@/stores/authStore';
 import GameHeader from '@/components/ui/GameHeader';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 import { useAppRouteOpen } from '@/hooks/useAppRouteOpen';
-import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { useTranslation } from '@/i18n/useTranslation';
 import { useGeoStore } from '@/stores/geoStore';
 
@@ -15,19 +15,13 @@ const MypagePage: React.FC = () => {
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore(state => state.country);
   const open = useAppRouteOpen({ hash: '#mypage', path: '/main/mypage' });
-  const isEnglishCopy = shouldUseEnglishCopy({
-    rank: profile?.rank,
-    country: profile?.country ?? geoCountry,
-    preferredLocale: profile?.preferred_locale ?? null,
-  });
   const audienceLocale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale ?? null,
   });
   const { t } = useTranslation(audienceLocale, 'account');
-  const localeCode = isEnglishCopy ? 'en' : 'ja';
-  const { planLabel } = useBillingAwareMembership(localeCode);
+  const { planLabel } = useBillingAwareMembership(audienceLocale);
 
   if (!open) return null;
 

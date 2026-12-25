@@ -21,8 +21,8 @@ import {
 } from '@/utils/billingCurrency';
 import {
   normalizeIsoCountryCode,
-  UNSUPPORTED_WEB_CHECKOUT_REGION_COPY,
 } from '@/utils/managedPaymentsCountries';
+import { translate } from '@/i18n';
 import { canAccessCoaching } from '@/utils/coachingAccess';
 import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { useTranslation } from '@/i18n/useTranslation';
@@ -89,9 +89,8 @@ const CoachingInfoPage: React.FC = () => {
     geoCountry,
     readCoachingCopyHostname(),
   );
-  const localeCode = isEnglishCopy ? 'en' : 'ja';
   const { isPremiumMember, billingPayload, refetchBilling } =
-    useBillingAwareMembership(localeCode);
+    useBillingAwareMembership(uiLocale);
   const billingCurrency = resolveDisplayBillingCurrency({
     profileBillingCurrency: profile?.billing_currency ?? billingPayload?.billing_currency ?? null,
     isEnglishCopy,
@@ -241,9 +240,7 @@ const CoachingInfoPage: React.FC = () => {
     if (isTaxUnsupportedRegion) {
       setCheckoutErrorCode('unsupported_region_tax');
       setCheckoutError(
-        isEnglishCopy
-          ? UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageEn
-          : UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageJa,
+        translate(uiLocale, 'billing', 'regionBlock.unsupported_region_tax'),
       );
       return;
     }
@@ -273,9 +270,7 @@ const CoachingInfoPage: React.FC = () => {
     if (isTaxUnsupportedRegion) {
       setCheckoutErrorCode('unsupported_region_tax');
       setCheckoutError(
-        isEnglishCopy
-          ? UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageEn
-          : UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageJa,
+        translate(uiLocale, 'billing', 'regionBlock.unsupported_region_tax'),
       );
       return;
     }
@@ -498,9 +493,7 @@ const CoachingInfoPage: React.FC = () => {
                   <p role="alert" className="text-xs text-amber-200 mt-1">
                     {t('info.taxUnsupported', {
                       region: effectiveBillingCountry ?? t('info.unsupportedRegionFallback'),
-                      message: isEnglishCopy
-                        ? UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageEn
-                        : UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageJa,
+                      message: translate(uiLocale, 'billing', 'regionBlock.unsupported_region_tax'),
                     })}
                   </p>
                 ) : null}
@@ -615,9 +608,7 @@ const CoachingInfoPage: React.FC = () => {
                 <p role="alert" className="text-xs text-amber-200 mt-2">
                   {t('info.taxUnsupported', {
                     region: effectiveBillingCountry ?? t('info.unsupportedRegionFallback'),
-                    message: isEnglishCopy
-                      ? UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageEn
-                      : UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageJa,
+                    message: translate(uiLocale, 'billing', 'regionBlock.unsupported_region_tax'),
                   })}
                 </p>
               ) : null}

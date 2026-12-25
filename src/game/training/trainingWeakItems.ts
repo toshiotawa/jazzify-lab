@@ -1,3 +1,6 @@
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import { parseProgressionChordRoot } from '@/game/training/trainingProgression';
 import type {
   TrainingProgressionUnit,
@@ -75,11 +78,20 @@ const formatWeakDurationTenths = (durationMs: number): number => (
   Math.floor((Math.max(0, Math.round(durationMs)) + 99) / 100)
 );
 
-export const formatTrainingWeakDuration = (durationMs: number, isEnglish: boolean): string => {
+export const formatTrainingWeakDuration = (
+  durationMs: number,
+  isEnglish: boolean,
+  locale?: AppLocale,
+): string => {
   const tenths = formatWeakDurationTenths(durationMs);
   const whole = Math.floor(tenths / 10);
   const frac = tenths % 10;
-  return isEnglish ? `${whole}.${frac}s` : `${whole}.${frac}秒`;
+  return translate(
+    resolveFallbackAppLocale(isEnglish, locale),
+    'game',
+    'training.weakDurationSec',
+    { whole, frac },
+  );
 };
 
 export const resolveTrainingQuestionDisplayLabel = (question: TrainingQuestion): string => {

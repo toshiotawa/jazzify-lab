@@ -1,5 +1,8 @@
 import { useAuthStore } from '@/stores/authStore';
 import { getSupabaseClient } from '@/platform/supabaseClient';
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 
 type StripeBillingLinkPurpose = 'payment_method';
 
@@ -265,10 +268,11 @@ export async function fetchCheckoutRejectionForSession(
 export function stripeCheckoutUserMessage(
   result: Pick<StripeCheckoutSessionResult, 'error' | 'messageJa' | 'messageEn'>,
   isEnglishCopy: boolean,
+  locale?: AppLocale,
 ): string {
   if (isEnglishCopy && result.messageEn) return result.messageEn;
   if (!isEnglishCopy && result.messageJa) return result.messageJa;
-  return result.error ?? (isEnglishCopy ? 'Failed to create checkout session' : '決済画面を開けませんでした');
+  return result.error ?? translate(resolveFallbackAppLocale(isEnglishCopy, locale), 'billing', 'checkout.sessionFailed');
 }
 
 export async function createStripeCheckoutSession(

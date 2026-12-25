@@ -1,3 +1,6 @@
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
+
 export type LegacyMembershipRank =
   | 'free'
   | 'standard'
@@ -25,14 +28,11 @@ export const isPremiumTier = (rank: string | null | undefined): boolean => (
 
 export const getMembershipLabel = (
   rank: string | null | undefined,
-  locale: 'ja' | 'en',
+  locale: AppLocale,
 ): string => {
   if (rank === 'coaching') {
-    return locale === 'en' ? 'Coaching' : 'コーチング';
+    return translate(locale, 'common', 'membership.coaching');
   }
   const tier = normalizeMembershipTier(rank);
-  if (locale === 'en') {
-    return tier === 'premium' ? 'Premium' : 'Free';
-  }
-  return tier === 'premium' ? 'プレミアム' : 'フリー';
+  return translate(locale, 'common', tier === 'premium' ? 'membership.premium' : 'membership.free');
 };

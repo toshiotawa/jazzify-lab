@@ -52,7 +52,7 @@ const Dashboard: React.FC = () => {
     preferredLocale: profile?.preferred_locale ?? null,
   });
   const { t } = useTranslation(audienceLocale, 'common');
-  const { isPremiumMember, planLabel } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
+  const { isPremiumMember, planLabel } = useBillingAwareMembership(audienceLocale);
   const announcementsTitle = t('dashboard.announcementsTitle');
   const noAnnouncementsText = t('dashboard.noAnnouncements');
   const viewAllAnnouncementsText = t('dashboard.viewAllAnnouncements');
@@ -160,6 +160,7 @@ const Dashboard: React.FC = () => {
           {profile && (
             <DiscordCommunitySection
               isEnglishCopy={isEnglishCopy}
+              locale={audienceLocale}
               userId={profile.id}
               accessToken={session?.access_token}
             />

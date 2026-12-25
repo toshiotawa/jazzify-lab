@@ -1,5 +1,6 @@
 import { translate } from '@/i18n';
 import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 
 export type LessonCompletionCopyState = 'ready' | 'blocked' | 'completed' | 'submitting';
 
@@ -10,7 +11,7 @@ type LessonCompletionStateInput = {
 };
 
 const loc = (isEnglish: boolean, locale?: AppLocale): AppLocale =>
-  locale ?? (isEnglish ? 'en' : 'ja');
+  resolveFallbackAppLocale(isEnglish, locale);
 
 export const isLessonDetailQuestCompleted = (input: {
   isPlayMapQuest: boolean;

@@ -1,4 +1,5 @@
 import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 
 export type AuthLandingMode = 'signup' | 'login';
 
@@ -90,6 +91,6 @@ export const getAuthLandingSeo = (
   isEnglish: boolean,
   locale?: AppLocale,
 ): AuthLandingSeoMeta => {
-  const effective: AppLocale = locale ?? (isEnglish ? 'en' : 'ja');
-  return AUTH_SEO[mode][effective] ?? AUTH_SEO[mode][isEnglish ? 'en' : 'ja'];
+  const effective: AppLocale = resolveFallbackAppLocale(isEnglish, locale);
+  return AUTH_SEO[mode][effective] ?? (isEnglish ? AUTH_SEO[mode].en : AUTH_SEO[mode].ja);
 };

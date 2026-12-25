@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 import { translate } from '@/i18n';
 import { useTranslation } from '@/i18n/useTranslation';
-import type { AppLocale } from '@/i18n/locales';
+import { getIntlLocale, type AppLocale } from '@/i18n/locales';
 import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { resolveLocaleMapValue } from '@/utils/localeMapCopy';
 import {
@@ -143,8 +143,7 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
   const { t: tBilling } = useTranslation(audienceLocale, 'billing');
   const { t: tCommon } = useTranslation(audienceLocale, 'common');
   const { t: tAccount } = useTranslation(audienceLocale, 'account');
-  const localeCode = isEnglishCopy ? 'en' : 'ja';
-  const { billingPayload: membershipPayload } = useBillingAwareMembership(localeCode);
+  const { billingPayload: membershipPayload } = useBillingAwareMembership(audienceLocale);
 
   const billingCurrencyPreview = resolveDisplayBillingCurrency({
     profileBillingCurrency:
@@ -228,23 +227,9 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
   const freeFeatures = useMemo(
     () => [
       resolveLocaleMapValue(FREE_TIER_PHRASE_DEFENSE_LABEL, audienceLocale),
-      audienceLocale === 'de'
-        ? 'Coaching-Vorschau & Probelektionen'
-        : audienceLocale === 'fr'
-          ? 'Aperçu coaching et leçons d’essai'
-          : audienceLocale === 'ko'
-            ? '코칭 미리보기 및 샘플 레슨'
-            : audienceLocale === 'zh-Hant'
-              ? '教練預覽與範例課程'
-              : audienceLocale === 'it'
-                ? 'Anteprima coaching e lezioni di prova'
-                : audienceLocale === 'es'
-                  ? 'Vista previa del coaching y lecciones de muestra'
-            : isEnglishCopy
-            ? 'Coaching preview & sample lessons'
-            : 'コーチング体験版・サンプル教材',
+      tBilling('pricing.freeCoachingPreview'),
     ],
-    [audienceLocale, isEnglishCopy],
+    [audienceLocale, tBilling],
   );
 
   const premiumFeatures = useMemo(() => {
@@ -259,63 +244,13 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
   );
 
   const bundleFeatures = useMemo(
-    () =>
-      audienceLocale === 'de'
-        ? [
-            'Alles aus Premium',
-            'Persönlicher Übungsplan',
-            coachingInJapan ? 'Nachrichten an den Lehrer' : 'Übungs-Nachrichten',
-            'Alle Coaching-Folienlektionen',
-          ]
-        : audienceLocale === 'fr'
-          ? [
-              'Tout ce qui est inclus dans Premium',
-              'Programme d’entraînement personnalisé',
-              coachingInJapan ? 'Messages avec le professeur' : 'Messages de suivi',
-              'Toutes les leçons en diapositives',
-            ]
-          : audienceLocale === 'ko'
-            ? [
-                'Premium의 모든 기능',
-                '맞춤 연습 플랜',
-                coachingInJapan ? '강사와 메시지' : '연습 메시지',
-                '모든 코칭 슬라이드 레슨',
-              ]
-            : audienceLocale === 'zh-Hant'
-              ? [
-                  'Premium 全部功能',
-                  '個人化練習計畫',
-                  coachingInJapan ? '與教練訊息交流' : '練習訊息',
-                  '所有教練投影片課程',
-                ]
-              : audienceLocale === 'it'
-                ? [
-                    'Tutto ciò che è incluso in Premium',
-                    'Piano di pratica personalizzato',
-                    coachingInJapan ? 'Messaggi con l’insegnante' : 'Messaggi di pratica',
-                    'Tutte le lezioni slide del coaching',
-                  ]
-                : audienceLocale === 'es'
-                  ? [
-                      'Todo lo incluido en Premium',
-                      'Plan de práctica personalizado',
-                      coachingInJapan ? 'Mensajes con el profesor' : 'Mensajes de práctica',
-                      'Todas las lecciones en diapositivas del coaching',
-                    ]
-            : isEnglishCopy
-            ? [
-                'Everything in Premium',
-                'Personalized practice plan',
-                coachingInJapan ? 'Instructor messaging' : 'Practice messaging',
-                'All coaching slide lessons',
-              ]
-            : [
-                'プレミアムの全機能',
-                '自分専用の練習プラン作成',
-                coachingInJapan ? '講師とのメッセージ相談' : 'メッセージ相談',
-                'コーチング全スライド教材',
-              ],
-    [audienceLocale, isEnglishCopy, coachingInJapan],
+    () => [
+      tBilling('pricing.bundleFeature1'),
+      tBilling('pricing.bundleFeature2'),
+      tBilling(coachingInJapan ? 'pricing.bundleFeature3Instructor' : 'pricing.bundleFeature3Practice'),
+      tBilling('pricing.bundleFeature4'),
+    ],
+    [coachingInJapan, tBilling],
   );
 
   const handleBack = (): void => {
@@ -416,17 +351,17 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
 
   const regularBundlePricePhrase =
     billingCurrency === 'USD'
-      ? isEnglishCopy
-        ? `${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}/month`
-        : `${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}/月`
-      : isEnglishCopy
-        ? `¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('en-US')}/month`
-        : `月額¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('ja-JP')}`;
+      ? tBilling('pricing.pricePerMonthUsd', { amount: formatUsdAmount(BUNDLE_PRICING_USD.monthly) })
+      : tBilling('pricing.pricePerMonthJpy', {
+          amount: BUNDLE_PRICING_JPY.monthly.toLocaleString(getIntlLocale(audienceLocale)),
+        });
 
   const campaignAudience = resolveInAppPricingCampaignAudience(billingCurrency);
   const campaignHero = buildInAppPricingCampaignHero(
     campaignAudience,
     isEnglishCopy,
+    Date.now(),
+    audienceLocale,
   );
 
   const bundleCampaignCard =
@@ -516,15 +451,7 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
               <div className="iap-hero-campaign mb-8 sm:mb-10 text-left sm:text-center">
                 <span className="iap-eyebrow mb-3 inline-block">{campaignHero.eyebrow}</span>
                 <h1 className="iap-hero-title">
-                  {isEnglishCopy ? (
-                    campaignHero.title
-                  ) : (
-                    <>
-                      2027年ジャズ始めよう
-                      <wbr />
-                      キャンペーン
-                    </>
-                  )}
+                  {campaignHero.title}
                 </h1>
                 <p className="iap-hero-deadline iap-keep mt-4">
                   {campaignHero.signupDeadlineLabel}
@@ -780,8 +707,8 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
                   bundle: formatUsdAmount(BUNDLE_PRICING_USD.monthly),
                 })
               : tBilling('pricing.footerJpy', {
-                  premium: PREMIUM_PRICING_JPY.monthly.toLocaleString(audienceLocale === 'ja' ? 'ja-JP' : 'en-US'),
-                  bundle: BUNDLE_PRICING_JPY.monthly.toLocaleString(audienceLocale === 'ja' ? 'ja-JP' : 'en-US'),
+                  premium: PREMIUM_PRICING_JPY.monthly.toLocaleString(getIntlLocale(audienceLocale)),
+                  bundle: BUNDLE_PRICING_JPY.monthly.toLocaleString(getIntlLocale(audienceLocale)),
                 })}
           </p>
 

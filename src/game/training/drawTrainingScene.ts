@@ -1,3 +1,5 @@
+import { translate } from '@/i18n';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import {
   drawBattleAvatar,
   drawTintedImageCopy,
@@ -154,7 +156,7 @@ const drawTrainingHud = (
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   const leftLabel = isWeakReview
-    ? (hud.isEnglishCopy ? 'REVIEW' : '復習')
+    ? translate(resolveFallbackAppLocale(Boolean(hud.isEnglishCopy)), 'game', 'training.reviewUpper')
     : `SCORE ${hud.score}`;
   ctx.fillText(leftLabel, 18, TRAINING_HUD_HEIGHT_PX / 2);
 
@@ -165,9 +167,15 @@ const drawTrainingHud = (
   if (hud.phase === 'countdown') {
     ctx.fillText(String(hud.countdownSec), width / 2, TRAINING_HUD_HEIGHT_PX / 2);
   } else if (isWeakReview && hud.weakReviewRemaining != null && hud.weakReviewTotal != null) {
-    const centerLabel = hud.isEnglishCopy
-      ? `${hud.weakReviewRemaining}/${hud.weakReviewTotal} left`
-      : `残り ${hud.weakReviewRemaining}/${hud.weakReviewTotal}`;
+    const centerLabel = translate(
+      resolveFallbackAppLocale(Boolean(hud.isEnglishCopy)),
+      'game',
+      'training.leftProgress',
+      {
+        remaining: hud.weakReviewRemaining,
+        total: hud.weakReviewTotal,
+      },
+    );
     ctx.fillText(centerLabel, width / 2, TRAINING_HUD_HEIGHT_PX / 2);
   } else {
     ctx.fillText(hud.endless ? '∞' : `${hud.remainSec}s`, width / 2, TRAINING_HUD_HEIGHT_PX / 2);

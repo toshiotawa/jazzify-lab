@@ -243,6 +243,19 @@ export const getFallbackLocaleChain = (locale: AppLocale): readonly AppLocale[] 
   return [locale, 'en', 'ja'];
 };
 
+const INTL_LOCALE_BY_APP_LOCALE: Record<AppLocale, string> = {
+  ja: 'ja-JP',
+  en: 'en-US',
+  de: 'de-DE',
+  fr: 'fr-FR',
+  ko: 'ko-KR',
+  'zh-Hant': 'zh-TW',
+  it: 'it-IT',
+  es: 'es-ES',
+};
+
+export const getIntlLocale = (locale: AppLocale): string => INTL_LOCALE_BY_APP_LOCALE[locale];
+
 export type LocalizedI18nMap = Partial<Record<AppLocale, Readonly<Record<string, string | null | undefined>>>>;
 
 export interface LocalizedContentRecord {

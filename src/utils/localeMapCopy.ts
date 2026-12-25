@@ -1,4 +1,5 @@
 import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 
 export type LocaleFallbackMap<T> = Partial<Record<AppLocale, T>> & { ja: T; en: T };
 
@@ -16,19 +17,4 @@ export const resolveLocaleMapValue = <T>(
 export const resolvePaywallUiLocale = (
   locale: AppLocale | undefined,
   isEnglishCopy: boolean,
-): AppLocale | 'ja' | 'en' => {
-  if (locale === 'ja') {
-    return 'ja';
-  }
-  if (
-    locale === 'de'
-    || locale === 'fr'
-    || locale === 'ko'
-    || locale === 'zh-Hant'
-    || locale === 'it'
-    || locale === 'es'
-  ) {
-    return locale;
-  }
-  return isEnglishCopy ? 'en' : 'ja';
-};
+): AppLocale => resolveFallbackAppLocale(isEnglishCopy, locale);

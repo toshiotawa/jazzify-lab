@@ -2,6 +2,7 @@ import React from 'react';
 
 import type { AppLocale } from '@/i18n/locales';
 import { translate } from '@/i18n';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import type { SurvivalTutorialScriptPayloadV3 } from '@/components/survival/tutorial/survivalTutorialV3ScriptTypes';
 import type { SurvivalTutorialV3Bindings } from '@/components/survival/tutorial/survivalTutorialV3Bindings';
 import { SurvivalTutorialDialogueScene } from '@/components/survival/tutorial/SurvivalTutorialDialogueScene';
@@ -17,7 +18,7 @@ export {
 /** v3 台本末尾の完了 CTA（固定文言）。 */
 export function survivalTutorialFinishCtaLabel(isEnglishCopyOrLocale: boolean | AppLocale): string {
   const locale: AppLocale = typeof isEnglishCopyOrLocale === 'boolean'
-    ? (isEnglishCopyOrLocale ? 'en' : 'ja')
+    ? resolveFallbackAppLocale(isEnglishCopyOrLocale)
     : isEnglishCopyOrLocale;
   return translate(locale, 'game', 'tutorial.complete');
 }
@@ -25,7 +26,7 @@ export function survivalTutorialFinishCtaLabel(isEnglishCopyOrLocale: boolean | 
 /** オンボーディング等のデモプレイ CTA（固定文言）。 */
 export function survivalTutorialDemoPlayCtaLabel(isEnglishCopyOrLocale: boolean | AppLocale): string {
   const locale: AppLocale = typeof isEnglishCopyOrLocale === 'boolean'
-    ? (isEnglishCopyOrLocale ? 'en' : 'ja')
+    ? resolveFallbackAppLocale(isEnglishCopyOrLocale)
     : isEnglishCopyOrLocale;
   return translate(locale, 'game', 'tutorial.goToFirstQuest');
 }

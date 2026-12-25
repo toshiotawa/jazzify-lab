@@ -5,6 +5,7 @@ import {
   type LocalizedI18nMap,
 } from '@/i18n/locales';
 import { hasNonEmptyEnglishField } from '@/utils/localeField';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 
 type CourseLocalizedFields = Pick<Course, 'title'> & {
   title_en?: string | null;
@@ -39,7 +40,7 @@ export const courseDisplayTitle = (
   isEnglish: boolean,
   locale?: AppLocale,
 ): string => {
-  const resolvedLocale: AppLocale = locale ?? (isEnglish ? 'en' : 'ja');
+  const resolvedLocale: AppLocale = resolveFallbackAppLocale(isEnglish, locale);
   return resolveCourseField(course, 'title', resolvedLocale);
 };
 
@@ -48,7 +49,7 @@ export const courseDisplayDescription = (
   isEnglish: boolean,
   locale?: AppLocale,
 ): string | undefined => {
-  const resolvedLocale: AppLocale = locale ?? (isEnglish ? 'en' : 'ja');
+  const resolvedLocale: AppLocale = resolveFallbackAppLocale(isEnglish, locale);
   if (resolvedLocale === 'ja') {
     return course.description;
   }

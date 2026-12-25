@@ -36,10 +36,15 @@ vi.mock('@/utils/iosbridge', () => ({
   isIOSWebView: () => false,
 }));
 
-vi.mock('@/utils/globalAudience', () => ({
+vi.mock('@/utils/globalAudience', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/utils/globalAudience')>();
+  return {
+    ...actual,
   shouldUseEnglishCopy: () => false,
   resolveAudienceLocale: () => 'ja',
-}));
+
+  };
+});
 
 vi.mock('@/components/ui/GameHeader', () => ({
   default: () => <div data-testid="game-header" />,

@@ -63,7 +63,7 @@ const CoursePage: React.FC = () => {
     preferredLocale: profile?.preferred_locale,
   });
   const { t } = useTranslation(audienceLocale, 'learning');
-  const { effectiveRank, isPremiumMember } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
+  const { effectiveRank, isPremiumMember } = useBillingAwareMembership(audienceLocale);
 
   useEffect(() => {
     if (routeCourseId) {
@@ -351,7 +351,7 @@ const CoursePage: React.FC = () => {
                       <div className="flex flex-wrap items-center gap-2 mb-1">
                         {course.is_tutorial && (
                           <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/30">
-                            Tutorial
+                            {t('lesson.diffTutorial')}
                           </span>
                         )}
                         {isSoftLandingCourse(course) ? (
@@ -360,7 +360,7 @@ const CoursePage: React.FC = () => {
                           </span>
                         ) : course.premium_only ? (
                           <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 font-bold">
-                            Premium
+                            {t('courses.premiumBadge')}
                           </span>
                         ) : null}
                       </div>

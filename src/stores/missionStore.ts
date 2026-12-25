@@ -4,7 +4,8 @@ import { Mission, UserMissionProgress, fetchActiveMonthlyMissions, fetchUserMiss
 import { useToastStore } from '@/stores/toastStore';
 import { useUserStatsStore } from './userStatsStore';
 import { useAuthStore } from './authStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { translate } from '@/i18n';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 
 interface State {
   monthly: Mission[];
@@ -37,7 +38,7 @@ export const useMissionStore = create<State & Actions>()(
 
     claim: async (id: string) => {
       const profile = useAuthStore.getState().profile;
-      const isEn = shouldUseEnglishCopy({ rank: profile?.rank, preferredLocale: profile?.preferred_locale });
+      const locale = resolveAudienceLocale({ rank: profile?.rank, preferredLocale: profile?.preferred_locale });
       try {
         const xpResult = await claimReward(id);
 
@@ -49,22 +50,22 @@ export const useMissionStore = create<State & Actions>()(
         const { push } = useToastStore.getState();
         if (xpResult) {
           push(
-            `+${xpResult.gainedXp} XP${xpResult.levelUp ? (isEn ? ' (Level Up!)' : ' (レベルアップ！)') : ''}`,
+            `+${xpResult.gainedXp} XP${xpResult.levelUp ? translate(locale, 'game', 'mission.levelUpSuffix') : ''}`,
             'success',
             {
-              title: isEn ? 'Mission Reward Earned!' : 'ミッション報酬獲得！',
+              title: translate(locale, 'game', 'mission.rewardEarnedTitle'),
               duration: 5000,
             },
           );
         }
       } catch (error) {
         const { push } = useToastStore.getState();
-        const errorMessage = error instanceof Error ? error.message : (isEn ? 'Failed to claim reward' : '報酬の受け取りに失敗しました');
+        const errorMessage = error instanceof Error ? error.message : translate(locale, 'game', 'mission.claimFailed');
         push(
           errorMessage,
           'error',
           {
-            title: isEn ? 'Error' : 'エラー',
+            title: translate(locale, 'game', 'mission.errorTitle'),
             duration: 5000,
           },
         );

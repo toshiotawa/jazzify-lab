@@ -81,7 +81,7 @@ export const COPY_KO: LandingCopy = {
     midiLabel: 'MIDI 키보드 사용(선택 사항)',
     midiHelper: '기기가 없으신가요? 화면의 키를 터치하거나 클릭하세요.',
     loading: '데모 로딩 중...',
-    exit: 'Quitter',
+    exit: '종료',
     lazyPlaceholder: '여기까지 스크롤하면 데모가 로드됩니다.',
   },
   pain: {
@@ -120,14 +120,14 @@ export const COPY_KO: LandingCopy = {
     midi: {
       label: 'MIDI 연결',
       title: '피아노 및 키보드',
-      instruments: ['Piano', '디지털 피아노', 'MIDI 키보드'],
+      instruments: ['피아노', '디지털 피아노', 'MIDI 키보드'],
       description: 'MIDI 키보드 또는 디지털 피아노를 연결하세요. 연주하는 각 건반이 정확하게 감지됩니다.',
       imageAlt: 'USB-C를 통해 MIDI 키보드에 연결된 iPhone',
     },
     audio: {
       label: '마이크 입력',
       title: '기타, 관악기, 보컬 등',
-      instruments: ['Guitare', 'Basse', 'Saxophone', '트럼펫 및 기타 관악기', 'Voix'],
+      instruments: ['기타', '베이스', '색소폰', '트럼펫 및 기타 관악기', '보컬'],
       description: '재즈파이는 휴대전화나 컴퓨터의 마이크를 통해 실시간으로 음정을 감지합니다.',
       accessory: EARPODS_KO,
       audioInterface: AMS_22_KO,
@@ -158,7 +158,7 @@ export const COPY_KO: LandingCopy = {
       {
         blockNumber: 2,
         chapter: '2단계',
-        title: '핵심 계약 추가',
+        title: '핵심 코드 추가',
         description: '손가락으로 자연스럽게 연주할 수 있을 때까지 블루스 코드를 연습하세요.',
       },
       {
@@ -169,7 +169,7 @@ export const COPY_KO: LandingCopy = {
       },
       {
         blockNumber: 4,
-        chapter: '한 발 나와',
+        chapter: '4단계',
         title: '블루스의 형식을 따르기',
         description: '진행하는 동안 코드와 프레이즈를 연결하세요.',
       },
@@ -181,27 +181,27 @@ export const COPY_KO: LandingCopy = {
       },
       {
         blockNumber: null,
-        chapter: 'Ensuite',
+        chapter: '다음 단계',
         title: '맞춤형 강의로 심화 학습',
         description: '양손 보이싱, 청음 훈련, 코드 런 등 — 주제별로.',
       },
     ],
-    freeBadge: 'Gratuit',
+    freeBadge: '무료',
     note: '',
   },
   beforeAfter: {
     heading: '방법을 바꾸면 게임이 달라집니다.',
-    beforeLabel: 'Avant',
+    beforeLabel: '이전',
     beforeItems: [
       '오늘 무엇을 해야 할지 모르겠어요',
       '올바르게 연주하고 있는지 알 수 없습니다.',
       '코칭을 통해 학습한 내용을 테스트하기가 어렵습니다.',
       '연습이 음악적 반사로 변하지 않습니다.',
     ],
-    afterLabel: '- 나중에 그랬죠',
+    afterLabel: '이후',
     afterItems: [
       '오늘의 세션이 이미 준비되어 있습니다.',
-      '각 점수에 대해 즉각적인 피드백이 제공됩니다.',
+      '각 음표에 대해 즉각적인 피드백이 제공됩니다.',
       '반주 트랙에서 바로 연주합니다.',
       '완료한 각 퀘스트는 실제로 게임을 강화합니다.',
     ],
@@ -211,7 +211,7 @@ export const COPY_KO: LandingCopy = {
     body: ['구체적인 음악적 목표를 중심으로 구성된 수업을 통해 실력을 향상시키세요.'],
     items: [
       {
-        title: '계약의 근거',
+        title: '코드의 기초',
         description: '재즈의 기본 코드가 반사적으로 나올 때까지 연습하세요.',
       },
       {
@@ -223,7 +223,7 @@ export const COPY_KO: LandingCopy = {
         description: '귀로 듣고 음표와 짧은 악구를 다시 연주하여 귀와 손을 연결하세요.',
       },
       {
-        title: 'Improvisation',
+        title: '즉흥 연주',
         description: '몇 개의 음표에서 시작하여 단계별로 선을 만드세요.',
       },
       {
@@ -234,7 +234,7 @@ export const COPY_KO: LandingCopy = {
     imageAlt: '대상 수업 퀘스트 지도',
   },
   modes: {
-    eyebrow: '어떻게 되어가고 있으세요?&#x0D;',
+    eyebrow: '이용 방법',
     heading: '게임을 통해 꾸준히 연습하세요.',
     chordRun: {
       title: 'Chord Run',
@@ -256,7 +256,7 @@ export const COPY_KO: LandingCopy = {
     },
     viralTweet: {
       translationText:
-        '재즈를 배우는 게임이 오직 패러디에만 기반한다면 어떨까요? 상대가 프레이즈를 연주합니다 → 여러분은 정확히 동일한 음을 리듬에 맞춰 다시 연주합니다 → 방어 성공.',
+        '재즈를 배우는 게임이 오직 패링에만 기반한다면 어떨까요? 상대가 프레이즈를 연주합니다 → 여러분은 정확히 동일한 음을 리듬에 맞춰 다시 연주합니다 → 방어 성공.',
     },
     chordRunDemo: {
       heading: '지금 코드 런을 플레이하세요',
@@ -280,7 +280,7 @@ export const COPY_KO: LandingCopy = {
         title: 'iPhone/iPad에서',
         description: 'App Store에서 다운로드하세요. 마이크나 MIDI로 연주하세요. 진행 상황이 계속 동기화됩니다.',
         linkTo: HELP_IOS_MIDI_PATH,
-        linkLabel: '로그인 가이드 →',
+        linkLabel: '연결 가이드 →',
       },
       {
         title: '화면 키보드로 시도하기',
@@ -303,7 +303,7 @@ export const COPY_KO: LandingCopy = {
   developer: {
     heading: '교사로서의 경험을 바탕으로 활동 중인 재즈 피아니스트가 고안했습니다.',
     body: [
-      '재즈파이는 재즈 피아니스트이자 500명 이상의 학생을 가르친 교사인 나카요시 도시오가 개발했습니다.',
+      '재즈파이는 재즈 피아니스트이자 500명 이상의 학생을 가르친 교사인 나가요시 도시오가 개발했습니다.',
       '대부분의 학생들은 재능이 부족해서가 아니라 무엇을 연습해야 할지, 연주가 올바른지 알지 못해서 막힙니다.',
       'Jazzify는 이러한 장애물을 제거하여 여러분이 혼자 악기 앞에 앉아 즉시 연주를 시작할 수 있도록 합니다.',
     ],
@@ -313,7 +313,7 @@ export const COPY_KO: LandingCopy = {
     photoAlt: '재즈 클럽에서 공연하는 개발자',
   },
   pricing: {
-    eyebrow: 'TARIFS',
+    eyebrow: '요금',
     heading: '요금',
     lead: '무료로 체험해 보세요. 준비가 되면 프리미엄으로 업그레이드하세요.',
     freeIntro: [
@@ -358,7 +358,7 @@ export const COPY_KO: LandingCopy = {
       price: '$59.99',
       jpyAmount: null,
       priceSuffix: '/월',
-      badge: '7일 무료 · Free 신규 기능',
+      badge: '7일 무료 · Free 신규 가입',
       highlights: [{ text: 'Free 플랜에서 첫 구독 시 7일 무료 체험', jpyAmount: null }],
       features: [
         '모든 프리미엄 기능',
@@ -398,7 +398,7 @@ export const COPY_KO: LandingCopy = {
     items: [
       {
         question: '마이크 입력은 모든 악기와 호환되나요?',
-        answer: ['Oui.', '음량이 낮거나 음높이가 불안정한 악기는 덜 정확하게 인식될 수 있습니다.'],
+        answer: ['예.', '음량이 낮거나 음높이가 불안정한 악기는 덜 정확하게 인식될 수 있습니다.'],
       },
       {
         question: '특별한 마이크가 필요한가요?',
@@ -416,7 +416,7 @@ export const COPY_KO: LandingCopy = {
       },
       {
         question: '저는 악보를 읽을 줄 몰라요. 문제가 될까요?',
-        answer: ['- No!', '많은 연습이 건반 보기와 청각을 사용합니다. 악보 읽기는 점진적으로 추가됩니다.'],
+        answer: ['전혀 아닙니다!', '많은 연습이 건반 보기와 청각을 사용합니다. 악보 읽기는 점진적으로 추가됩니다.'],
       },
       {
         question: 'iPhone/iPad에서 MIDI를 사용할 수 있나요?',
@@ -455,20 +455,20 @@ export const COPY_KO: LandingCopy = {
   },
   footer: {
     blurb: '여러분의 목표에 맞는 커리큘럼으로 재즈를 배워보세요.',
-    serviceHeading: 'Service',
+    serviceHeading: '서비스',
     signupLink: '가입하기',
     loginLink: '로그인',
-    supportHeading: 'Support',
-    followHeading: 'Suivre',
+    supportHeading: '고객지원',
+    followHeading: '팔로우',
     faqLink: 'FAQ',
     iosMidiLink: 'iPhone/iPad에서 MIDI',
     midiChoiceLink: 'MIDI 키보드 선택',
-    contactLink: 'Contact',
-    termsLink: 'Conditions',
+    contactLink: '문의하기',
+    termsLink: '이용약관',
     privacyLink: '개인정보 보호',
     tokushohoLink: '법적고지',
     appStoreAria: '앱스토어에서 Jazzify 다운로드',
-    xAria: 'X의 재지파이(@jazz_ad_lib)',
+    xAria: 'X의 재즈파이(@jazz_ad_lib)',
     instagramAria: '크리에이터의 인스타그램(@toshio_jazzpiano)',
     youtubeAria: '유튜브: 재즈 스웜프 라디오(@jazzswampradio)',
   },

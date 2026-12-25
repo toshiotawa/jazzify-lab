@@ -1,4 +1,5 @@
 import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import type { Profile } from '@/types';
 
 const COUNTRY_TIMEZONE: Readonly<Record<string, string>> = {
@@ -315,7 +316,7 @@ const WEEKDAY_LABELS_BY_LOCALE: Readonly<Record<AppLocale, readonly string[]>> =
 
 export const getWeekdayLabels = (isEnglishOrLocale: boolean | AppLocale): readonly string[] => {
   const locale: AppLocale = typeof isEnglishOrLocale === 'boolean'
-    ? (isEnglishOrLocale ? 'en' : 'ja')
+    ? resolveFallbackAppLocale(isEnglishOrLocale)
     : isEnglishOrLocale;
   return WEEKDAY_LABELS_BY_LOCALE[locale];
 };

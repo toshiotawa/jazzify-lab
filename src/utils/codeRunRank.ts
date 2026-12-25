@@ -1,3 +1,7 @@
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+
 export type CodeRunLetterRank = 'S' | 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
 
 export interface CodeRunRankThreshold {
@@ -49,15 +53,24 @@ export const formatCodeRunRankCondition = (
   requiredRank: CodeRunLetterRank,
   thresholds: readonly CodeRunRankThreshold[] = DEFAULT_THRESHOLDS,
   isEnglish: boolean,
+  locale?: AppLocale,
 ): string => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglish, locale);
   const threshold = thresholds.find((t) => t.rank === requiredRank);
   const sec = threshold?.maxSeconds ?? 150;
   const min = Math.floor(sec / 60);
   const rem = sec % 60;
-  const timeLabel = isEnglish
-    ? `${min}:${rem.toString().padStart(2, '0')} or faster`
-    : `${min}分${rem > 0 ? `${rem}秒` : ''}以内`;
-  return isEnglish
-    ? `Clear rank ${requiredRank} or better (${timeLabel})`
-    : `クリアランク ${requiredRank} 以上（${timeLabel}）`;
+  const timeLabel = rem > 0
+    ? translate(resolvedLocale, 'game', 'codeRun.minAndSec', {
+        min,
+        sec:
+          resolvedLocale === 'ja' || resolvedLocale === 'ko' || resolvedLocale === 'zh-Hant'
+            ? String(rem)
+            : rem.toString().padStart(2, '0'),
+      })
+    : translate(resolvedLocale, 'game', 'codeRun.minOnly', { min });
+  return translate(resolvedLocale, 'game', 'codeRun.rankCondition', {
+    rank: requiredRank,
+    time: timeLabel,
+  });
 };

@@ -55,7 +55,7 @@ const CourseListPage: React.FC = () => {
     preferredLocale: profile?.preferred_locale,
   });
   const { t } = useTranslation(audienceLocale, 'learning');
-  const { effectiveRank } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
+  const { effectiveRank } = useBillingAwareMembership(audienceLocale);
   const [showPaywall, setShowPaywall] = useState(false);
   const goHash = useAppHashNavigate();
   const goPath = useAppPathNavigate();
@@ -248,7 +248,7 @@ const CourseListPage: React.FC = () => {
               </span>
             ) : course.premium_only ? (
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-yellow-400 text-black font-bold tracking-wide">
-                Premium
+                {t('courses.premiumBadge')}
               </span>
             ) : null}
             {isDenied && <FaLock className="text-xs text-gray-500" />}

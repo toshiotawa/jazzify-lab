@@ -1,14 +1,15 @@
 import type { EarTrainingStage, FantasyStage, Lesson } from '@/types';
+import { translate } from '@/i18n';
 import {
   resolveLocalizedRecordField,
   type AppLocale,
   type LocalizedI18nMap,
 } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import { hasNonEmptyEnglishField } from '@/utils/localeField';
 
-/** DB 上のチュートリアルブロック既定名（block_name_en 未設定時の英語 UI 用） */
+/** DB 上のチュートリアルブロック既定名 */
 const TUTORIAL_LESSON_BLOCK_NAME_JA = 'チュートリアル';
-const TUTORIAL_LESSON_BLOCK_NAME_EN = 'Tutorial';
 
 type LessonLocalized = Pick<Lesson, 'title' | 'block_number' | 'block_name'> & {
   description?: string;
@@ -55,7 +56,7 @@ export const stripQuestTitlePrefix = (
   isEnglish: boolean,
   locale?: AppLocale,
 ): string => {
-  const resolvedLocale: AppLocale = locale ?? (isEnglish ? 'en' : 'ja');
+  const resolvedLocale: AppLocale = resolveFallbackAppLocale(isEnglish, locale);
   if (resolvedLocale === 'ja') {
     return title.replace(QUEST_TITLE_PREFIX_JA, '').trim();
   }
@@ -81,7 +82,7 @@ export const lessonSongDisplayTitle = (
   isEnglish: boolean,
   locale?: AppLocale,
 ): string => {
-  const resolvedLocale: AppLocale = locale ?? (isEnglish ? 'en' : 'ja');
+  const resolvedLocale: AppLocale = resolveFallbackAppLocale(isEnglish, locale);
   const resolved = resolveOptionalLocaleField(
     song.title,
     song.title_en,
@@ -103,7 +104,7 @@ export const fantasyStageDisplayName = (
   isEnglish: boolean,
   locale?: AppLocale,
 ): string => {
-  const resolvedLocale: AppLocale = locale ?? (isEnglish ? 'en' : 'ja');
+  const resolvedLocale: AppLocale = resolveFallbackAppLocale(isEnglish, locale);
   return resolveOptionalLocaleField(stage.name, stage.name_en, stage.i18n, 'name', resolvedLocale);
 };
 
@@ -113,7 +114,7 @@ export const fantasyStageDisplayDescription = (
   isEnglish: boolean,
   locale?: AppLocale,
 ): string => {
-  const resolvedLocale: AppLocale = locale ?? (isEnglish ? 'en' : 'ja');
+  const resolvedLocale: AppLocale = resolveFallbackAppLocale(isEnglish, locale);
   const resolved = resolveOptionalLocaleField(
     stage.description,
     stage.description_en,
@@ -135,7 +136,7 @@ export const earTrainingStageDisplayTitle = (
   isEnglish: boolean,
   locale?: AppLocale,
 ): string => {
-  const resolvedLocale: AppLocale = locale ?? (isEnglish ? 'en' : 'ja');
+  const resolvedLocale: AppLocale = resolveFallbackAppLocale(isEnglish, locale);
   return resolveOptionalLocaleField(stage.title, stage.title_en, stage.i18n, 'title', resolvedLocale);
 };
 
@@ -148,7 +149,7 @@ export const earTrainingStageDisplayDescription = (
   isEnglish: boolean,
   locale?: AppLocale,
 ): string => {
-  const resolvedLocale: AppLocale = locale ?? (isEnglish ? 'en' : 'ja');
+  const resolvedLocale: AppLocale = resolveFallbackAppLocale(isEnglish, locale);
   const resolved = resolveOptionalLocaleField(
     stage.description,
     stage.description_en,
@@ -167,7 +168,7 @@ export const lessonDisplayTitle = (
   isEnglish: boolean,
   locale?: AppLocale,
 ): string => {
-  const resolvedLocale: AppLocale = locale ?? (isEnglish ? 'en' : 'ja');
+  const resolvedLocale: AppLocale = resolveFallbackAppLocale(isEnglish, locale);
   const resolved = resolveOptionalLocaleField(
     lesson.title,
     lesson.title_en,
@@ -183,7 +184,7 @@ export const lessonDisplayDescription = (
   isEnglish: boolean,
   locale?: AppLocale,
 ): string => {
-  const resolvedLocale: AppLocale = locale ?? (isEnglish ? 'en' : 'ja');
+  const resolvedLocale: AppLocale = resolveFallbackAppLocale(isEnglish, locale);
   return resolveOptionalLocaleField(
     lesson.description,
     lesson.description_en,
@@ -199,7 +200,7 @@ export const lessonDisplayBlockName = (
   locale?: AppLocale,
 ): string => {
   const blockNumber = lesson.block_number ?? 1;
-  const resolvedLocale: AppLocale = locale ?? (isEnglish ? 'en' : 'ja');
+  const resolvedLocale: AppLocale = resolveFallbackAppLocale(isEnglish, locale);
   if (resolvedLocale !== 'ja') {
     const localized = resolveOptionalLocaleField(
       lesson.block_name,
@@ -212,14 +213,14 @@ export const lessonDisplayBlockName = (
       return localized;
     }
     if (lesson.block_name === TUTORIAL_LESSON_BLOCK_NAME_JA) {
-      return TUTORIAL_LESSON_BLOCK_NAME_EN;
+      return translate(resolvedLocale, 'learning', 'lessonBlock.tutorialName');
     }
-    return `Block ${blockNumber}`;
+    return translate(resolvedLocale, 'learning', 'lessonBlock.defaultName', { number: blockNumber });
   }
   if (lesson.block_name) {
     return lesson.block_name;
   }
-  return `ブロック ${blockNumber}`;
+  return translate(resolvedLocale, 'learning', 'lessonBlock.defaultName', { number: blockNumber });
 };
 
 export const filterLessonsForEnglishUi = <T extends Pick<Lesson, 'title_en'>>(lessons: T[]): T[] =>

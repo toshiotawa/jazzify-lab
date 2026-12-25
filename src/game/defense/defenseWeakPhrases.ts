@@ -1,3 +1,6 @@
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import type {
   DefensePhrase,
   DefensePlayStyle,
@@ -79,6 +82,7 @@ export const resolveDefensePhraseDisplayLabel = (params: {
   readonly phraseIndex: number;
   readonly voicingKey: string | null;
   readonly isEnglish: boolean;
+  readonly locale?: AppLocale;
 }): string => {
   const trimmedKey = params.voicingKey?.trim() ?? '';
   if (params.playStyle === 'chord_voicing' && trimmedKey.length > 0) {
@@ -88,9 +92,12 @@ export const resolveDefensePhraseDisplayLabel = (params: {
   if (trimmedTitle.length > 0) {
     return trimmedTitle;
   }
-  return params.isEnglish
-    ? `Phrase ${params.phraseIndex + 1}`
-    : `フレーズ${params.phraseIndex + 1}`;
+  return translate(
+    resolveFallbackAppLocale(params.isEnglish, params.locale),
+    'game',
+    'defense.phraseNum',
+    { num: params.phraseIndex + 1 },
+  );
 };
 
 const aggregationKeyForEntry = (entry: DefensePhraseLoopLogEntry): string => {

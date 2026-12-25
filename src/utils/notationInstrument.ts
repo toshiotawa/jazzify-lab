@@ -240,25 +240,34 @@ export const applyNotationInstrumentToMusicXml = (
   return result;
 };
 
-export const formatWrittenOffsetLabel = (offset: number, isEnglishCopy: boolean): string => {
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+
+export const formatWrittenOffsetLabel = (
+  offset: number,
+  isEnglishCopy: boolean,
+  locale?: AppLocale,
+): string => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
   if (offset === 0) {
-    return isEnglishCopy ? 'Concert pitch (written)' : '移調なし（記譜）';
+    return translate(resolvedLocale, 'game', 'notation.concertPitch');
   }
   const sign = offset > 0 ? '+' : '';
-  return isEnglishCopy
-    ? `${sign}${offset} semitones (written)`
-    : `記譜 ${sign}${offset} 半音`;
+  return translate(resolvedLocale, 'game', 'notation.writtenSemitones', {
+    offset: `${sign}${offset}`,
+  });
 };
 
 export const formatNotationClefLabel = (
   clef: NotationInstrumentClef,
   isEnglishCopy: boolean,
+  locale?: AppLocale,
 ): string => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
   if (clef === 'grand') {
-    return isEnglishCopy ? 'Grand staff' : '大譜表';
+    return translate(resolvedLocale, 'game', 'notation.grandStaff');
   }
   if (clef === 'treble') {
-    return isEnglishCopy ? 'Treble clef' : 'ト音記号';
+    return translate(resolvedLocale, 'game', 'notation.trebleClef');
   }
-  return isEnglishCopy ? 'Bass clef' : 'ヘ音記号';
+  return translate(resolvedLocale, 'game', 'notation.bassClef');
 };

@@ -1,4 +1,5 @@
 import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import type { EarTrainingMode } from '@/types';
 
 export interface TutorialLocalizedText {
@@ -303,7 +304,7 @@ export function localizedText(
   isEnglishCopyOrLocale: boolean | AppLocale,
 ): string {
   const locale: AppLocale = typeof isEnglishCopyOrLocale === 'boolean'
-    ? (isEnglishCopyOrLocale ? 'en' : 'ja')
+    ? resolveFallbackAppLocale(isEnglishCopyOrLocale)
     : isEnglishCopyOrLocale;
   const candidate = text[locale];
   if (typeof candidate === 'string' && candidate.length > 0) return candidate;

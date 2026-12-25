@@ -7,6 +7,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
 import { resolveAudienceLocale } from '@/utils/globalAudience';
 import PublicPageHelmet from '@/components/seo/PublicPageHelmet';
+import { useTranslation } from '@/i18n/useTranslation';
 import { resolveLegalPageChrome } from '@/utils/legalPageChrome';
 
 export interface TermsPageProps {
@@ -22,9 +23,7 @@ const TermsPage: React.FC<TermsPageProps> = ({ variant = 'web' }) => {
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
-  const isEnglishCopy = locale !== 'ja';
-  const isGerman = locale === 'de';
-  const isFrench = locale === 'fr';
+  const { t } = useTranslation(locale, 'common');
   const legalChrome = resolveLegalPageChrome(locale);
   const termsContent = getTermsContent({
     variant,
@@ -35,33 +34,14 @@ const TermsPage: React.FC<TermsPageProps> = ({ variant = 'web' }) => {
   const backButtonAria = legalChrome.backButtonAria;
   const pageTitle = variant === 'ios' ? legalChrome.pageTitleIos : legalChrome.pageTitleWeb;
   const lastUpdatedLabel = legalChrome.lastUpdatedLabel;
-  const companyFooter = isEnglishCopy ? 'KindWords LLC (Godo Kaisha KindWords)' : '合同会社KindWords';
-  const contactFooter = isFrench
-    ? (
-        <p>
-          Pour toute question concernant ces Conditions, écrivez à{' '}
-          <a href="mailto:toshiotawa@me.com" className="underline text-blue-300">toshiotawa@me.com</a>.
-        </p>
-      )
-    : isGerman
-    ? (
-        <p>
-          Bei Fragen zu diesen Nutzungsbedingungen wenden Sie sich bitte per E-Mail an{' '}
-          <a href="mailto:toshiotawa@me.com" className="underline text-blue-300">toshiotawa@me.com</a>.
-        </p>
-      )
-    : isEnglishCopy
-      ? (
-          <p>
-            For questions about these Terms, email{' '}
-            <a href="mailto:toshiotawa@me.com" className="underline text-blue-300">toshiotawa@me.com</a>.
-          </p>
-        )
-      : (
-          <p>
-            本規約に関するお問い合わせは <a href="mailto:toshiotawa@me.com" className="underline text-blue-300">toshiotawa@me.com</a> までお願いいたします。
-          </p>
-        );
+  const companyFooter = t('legal.companyName');
+  const contactFooter = (
+    <p>
+      {t('legal.termsContactPrefix')}
+      <a href="mailto:toshiotawa@me.com" className="underline text-blue-300">toshiotawa@me.com</a>
+      {t('legal.termsContactSuffix')}
+    </p>
+  );
 
   const helmetTitle = seo.title;
 

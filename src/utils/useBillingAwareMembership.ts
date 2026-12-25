@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { getI18nVersion, subscribeI18n } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useAuthStore } from '@/stores/authStore';
 import {
   fetchBillingStatusPayload,
@@ -30,9 +33,11 @@ export interface BillingAwareMembership {
 /**
  * profiles.rank の反映が遅い間も、billing-status に合わせてプラン表示・ゲートを揃える（Web／ネイティブの課金先と同じ考え方）。
  */
-export function useBillingAwareMembership(locale: 'ja' | 'en'): BillingAwareMembership {
+export function useBillingAwareMembership(locale: AppLocale): BillingAwareMembership {
   const session = useAuthStore(s => s.session);
   const profile = useAuthStore(s => s.profile);
+  useTranslation(locale, 'common');
+  const i18nVersion = useSyncExternalStore(subscribeI18n, getI18nVersion);
   const [billingPayload, setBillingPayload] = useState<BillingStatusPayload | null>(null);
   const billingRefreshNonce = useSyncExternalStore(
     subscribeBillingRefresh,
@@ -100,7 +105,8 @@ export function useBillingAwareMembership(locale: 'ja' | 'en'): BillingAwareMemb
 
   const planLabel = useMemo(
     () => getMembershipDisplayLabel(profile?.rank, billingPayload, locale),
-    [profile?.rank, billingPayload, locale],
+    // i18nVersion forces recomputation once dynamically loaded locale catalogs arrive.
+    [profile?.rank, billingPayload, locale, i18nVersion],
   );
 
   const effectiveRank = useMemo(

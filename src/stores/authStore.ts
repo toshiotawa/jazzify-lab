@@ -3,8 +3,9 @@ import { immer } from 'zustand/middleware/immer';
 import { Session, User } from '@supabase/supabase-js';
 import { getSupabaseClient, fetchWithCache, clearCacheByKey } from '@/platform/supabaseClient';
 import { useUserStatsStore } from './userStatsStore';
+import { translate } from '@/i18n';
 import { normalizeAppLocale, type AppLocale } from '@/i18n/locales';
-import { persistPreferredLocale, resolveAudienceLocale, detectPreferredLocale } from '@/utils/globalAudience';
+import { persistPreferredLocale, resolveAudienceLocale, detectPreferredLocale, resolveFallbackAppLocale } from '@/utils/globalAudience';
 import { normalizeMembershipTier } from '@/utils/membership';
 import { isIOSWebView, getNativeAuthToken, getNativeRefreshToken } from '@/utils/iosbridge';
 import { useGeoStore } from './geoStore';
@@ -114,29 +115,22 @@ const resolveOtpSendErrorMessage = (
   isEnglishCopy: boolean,
 ): string => {
   const normalizedMessage = errorMessage.toLowerCase();
+  const locale = resolveFallbackAppLocale(isEnglishCopy);
 
   if (normalizedMessage.includes('signups not allowed')) {
     if (mode === 'login') {
-      return isEnglishCopy
-        ? 'No account was found for this email address. Please try Sign Up.'
-        : 'このメールアドレスのアカウントは見つかりません。会員登録をお試しください。';
+      return translate(locale, 'account', 'auth.accountNotFound');
     }
 
-    return isEnglishCopy
-      ? 'New account sign-ups are currently unavailable.'
-      : '現在、新規アカウント登録を受け付けていません。';
+    return translate(locale, 'account', 'auth.signupDisabled');
   }
 
   if (normalizedMessage.includes('invalid email')) {
-    return isEnglishCopy
-      ? 'Please enter a valid email address.'
-      : 'メールアドレスの形式が正しくありません。';
+    return translate(locale, 'account', 'auth.invalidEmailFormat');
   }
 
   if (normalizedMessage.includes('rate limit')) {
-    return isEnglishCopy
-      ? 'Too many attempts. Please wait a moment and try again.'
-      : '送信回数の上限に達しました。しばらく待ってから再試行してください。';
+    return translate(locale, 'account', 'auth.rateLimitReached');
   }
 
   return errorMessage;
@@ -471,9 +465,11 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       } catch (error) {
         console.error('❌ OTP送信処理エラー:', error);
 
-        let errorMessage = isEnglishCopy
-          ? 'Failed to send the verification code.'
-          : '認証コード送信に失敗しました。';
+        let errorMessage = translate(
+          resolveFallbackAppLocale(isEnglishCopy),
+          'account',
+          'auth.otpSendFailedDefault',
+        );
 
         if (error instanceof Error) {
           errorMessage = resolveOtpSendErrorMessage(error.message, mode, isEnglishCopy);
@@ -882,27 +878,26 @@ export const useAuthStore = create<AuthState & AuthActions>()(
     updateEmail: async (newEmail: string, isEnglishCopy = false) => {
       const supabase = getSupabaseClient();
       const { user } = get();
+      const locale = resolveFallbackAppLocale(isEnglishCopy);
       
       if (!user) {
         return {
           success: false,
-          message: isEnglishCopy ? 'Please sign in.' : 'ログインが必要です',
+          message: translate(locale, 'account', 'auth.loginRequired'),
         };
       }
 
       if (!newEmail || !newEmail.includes('@')) {
         return {
           success: false,
-          message: isEnglishCopy
-            ? 'Please enter a valid email address.'
-            : '有効なメールアドレスを入力してください',
+          message: translate(locale, 'account', 'auth.invalidEmail'),
         };
       }
 
       if (user.email === newEmail) {
         return {
           success: false,
-          message: isEnglishCopy ? 'Same as your current email.' : '現在のメールアドレスと同じです',
+          message: translate(locale, 'account', 'auth.sameEmail'),
         };
       }
 
@@ -927,9 +922,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
 
         return {
           success: true,
-          message: isEnglishCopy
-            ? `We sent a verification code to ${newEmail}. Enter the 6-digit code below.`
-            : `${newEmail} に確認コードを送信しました。メールに記載の6桁のコードを入力してください。`,
+          message: translate(locale, 'account', 'auth.emailCodeSent', { email: newEmail }),
         };
 
       } catch (error) {
@@ -949,20 +942,19 @@ export const useAuthStore = create<AuthState & AuthActions>()(
 
     verifyEmailChangeOtp: async (newEmail: string, token: string, isEnglishCopy = false) => {
       const supabase = getSupabaseClient();
+      const locale = resolveFallbackAppLocale(isEnglishCopy);
       const email = newEmail.trim();
       const code = token.trim().replace(/\s/g, '');
       if (!email || !code) {
         return {
           success: false,
-          message: isEnglishCopy
-            ? 'Please enter your email and verification code.'
-            : 'メールアドレスと確認コードを入力してください',
+          message: translate(locale, 'account', 'auth.enterEmailAndCode'),
         };
       }
       if (code.length < 6) {
         return {
           success: false,
-          message: isEnglishCopy ? 'The code must be 6 digits.' : '確認コードは6桁です',
+          message: translate(locale, 'account', 'auth.codeSixDigits'),
         };
       }
       try {
@@ -982,7 +974,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         await get().fetchProfile({ forceRefresh: true });
         return {
           success: true,
-          message: isEnglishCopy ? 'Email address updated.' : 'メールアドレスを更新しました',
+          message: translate(locale, 'account', 'auth.emailUpdated'),
         };
       } catch (error) {
         console.error('Email change OTP error:', error);

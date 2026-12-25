@@ -392,7 +392,7 @@ const MainQuestDashboard: React.FC<MainQuestDashboardProps> = ({
             <ProgressBar percent={currentBlock.totalCount > 0 ? (currentBlock.completedCount / currentBlock.totalCount) * 100 : 0} />
           </div>
           <p className="line-clamp-1 text-xs text-amber-100/90">
-            Next: {nextLesson ? lessonDisplayTitle(nextLesson, isEnglishCopy, audienceLocale) : t('courses.complete')}
+            {t('courses.nextLabel')} {nextLesson ? lessonDisplayTitle(nextLesson, isEnglishCopy, audienceLocale) : t('courses.complete')}
           </p>
         </div>
       </button>

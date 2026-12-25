@@ -1,4 +1,7 @@
 import type { EarTrainingStage } from '@/types';
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import {
   DEFAULT_AVATAR_URL,
   EAR_TRAINING_ENEMY_AVATAR_FLIP_X_URLS,
@@ -62,8 +65,9 @@ export const EAR_TRAINING_PARTNER_JAJII_AVATAR_URL = EAR_TRAINING_ENEMY_AVATAR_U
 /** ジャ爺立ち絵の横向き調整が必要なら true にする */
 export const EAR_TRAINING_PARTNER_JAJII_AVATAR_FLIP_X = false;
 
-export const earTrainingPartnerJajiiDisplayName = (isEnglishCopy: boolean): string => (
-  isEnglishCopy ? 'Jazz Elder' : 'ジャ爺'
-);
+export const earTrainingPartnerJajiiDisplayName = (
+  isEnglishCopy: boolean,
+  locale?: AppLocale,
+): string => translate(resolveFallbackAppLocale(isEnglishCopy, locale), 'game', 'earTraining.jazzElder');
 
 export { EAR_TRAINING_PLAYER_AVATAR_URL };

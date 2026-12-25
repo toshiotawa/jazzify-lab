@@ -1,6 +1,8 @@
 import React, { Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { navigateToDashboardPath } from '@/utils/appNavigation';
+import { useTranslation } from '@/i18n/useTranslation';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 
 const CoachingPublicPage = React.lazy(() => import('@/components/coaching/CoachingPublicPage'));
 const AuthLanding = React.lazy(() => import('@/components/auth/AuthLanding'));
@@ -14,11 +16,14 @@ const TokushohoPage = React.lazy(() => import('@/components/legal/TokushohoPage'
 const TokushohoIosPage = React.lazy(() => import('@/components/legal/TokushohoIosPage'));
 const WithdrawalCompletePage = React.lazy(() => import('@/components/auth/WithdrawalCompletePage'));
 
-const PageFallback: React.FC = () => (
-  <div className="w-full min-h-screen flex items-center justify-center text-white">
-    Loading...
-  </div>
-);
+const PageFallback: React.FC = () => {
+  const { t } = useTranslation(resolveAudienceLocale(), 'common');
+  return (
+    <div className="w-full min-h-screen flex items-center justify-center text-white">
+      {t('common.loading')}
+    </div>
+  );
+};
 
 const PublicInfoRoutes: React.FC = () => (
   <Suspense fallback={<PageFallback />}>

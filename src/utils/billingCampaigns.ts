@@ -1,4 +1,5 @@
 import type { BillingCurrency } from '@/utils/billingCurrency';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import {
   resolveLocalizedRecordField,
   type AppLocale,
@@ -134,7 +135,7 @@ export const campaignDisplayTexts = (
   isEnglishCopy: boolean,
   locale?: AppLocale,
 ): { badge: string; copy: string; discountedPriceLabel: string } => {
-  const resolvedLocale: AppLocale = locale ?? (isEnglishCopy ? 'en' : 'ja');
+  const resolvedLocale: AppLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
   return {
     badge: resolveCampaignField(
       campaign,

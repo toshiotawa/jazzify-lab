@@ -1,4 +1,5 @@
 import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import type { PaywallSource } from '@/utils/analytics/paywallSource';
 import type { BillingCurrency } from '@/utils/billingCurrency';
 import {
@@ -127,13 +128,7 @@ export const FREE_TIER_PHRASE_DEFENSE_LABEL = {
 type PaywallCopyVariant = 'ja' | 'en' | 'de' | 'fr' | 'ko' | 'zh-Hant' | 'it' | 'es';
 
 const resolvePaywallVariant = (isEnglishCopy: boolean, locale?: AppLocale): PaywallCopyVariant => {
-  if (locale === 'de') return 'de';
-  if (locale === 'fr') return 'fr';
-  if (locale === 'ko') return 'ko';
-  if (locale === 'zh-Hant') return 'zh-Hant';
-  if (locale === 'it') return 'it';
-  if (locale === 'es') return 'es';
-  return isEnglishCopy ? 'en' : 'ja';
+  return resolveFallbackAppLocale(isEnglishCopy, locale);
 };
 
 const planPricePhrase = (

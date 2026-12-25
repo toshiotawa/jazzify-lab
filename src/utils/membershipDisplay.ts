@@ -1,3 +1,5 @@
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
 import type { BillingStatusPayload } from '@/utils/billingStatusClient';
 
 import type { MembershipRank } from '@/utils/lessonAccess';
@@ -79,7 +81,7 @@ export function getMembershipDisplayLabel(
 
   billingPayload: BillingStatusPayload | null,
 
-  locale: 'ja' | 'en',
+  locale: AppLocale,
 ): string {
   if (rank === 'coaching') {
     return getMembershipLabel('coaching', locale);
@@ -97,16 +99,16 @@ export function getMembershipDisplayLabel(
 
   if (!interval) return base;
 
-  return locale === 'en' ? `${base} (${interval})` : `${base}（${interval}）`;
+  return translate(locale, 'common', 'membership.withInterval', { base, interval });
 }
 
-export function getPlanIntervalLabel(planCode: string, locale: 'ja' | 'en'): string | null {
+export function getPlanIntervalLabel(planCode: string, locale: AppLocale): string | null {
   if (planCode === 'core_monthly' || planCode === 'coaching_plan_monthly') {
-    return locale === 'en' ? 'Monthly plan' : '月額プラン';
+    return translate(locale, 'common', 'membership.intervalMonthlyPlan');
   }
 
   if (planCode === 'core_yearly') {
-    return locale === 'en' ? 'Yearly plan' : '年額プラン';
+    return translate(locale, 'common', 'membership.intervalYearlyPlan');
   }
 
   return null;

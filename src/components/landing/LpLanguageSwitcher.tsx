@@ -1,5 +1,6 @@
 import React from 'react';
 import { LOCALE_CONFIGS, PUBLISHED_LOCALES, type AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
 import {
   buildLocaleSwitcherHref,
   persistLpLocaleManualSelection,
@@ -20,6 +21,8 @@ export const LpLanguageSwitcher: React.FC<LpLanguageSwitcherProps> = ({
   variant = 'footer',
   className = '',
 }) => {
+  const { t } = useTranslation(currentLocale, 'common');
+
   if (PUBLISHED_LOCALES.length < 2) {
     return null;
   }
@@ -37,9 +40,9 @@ export const LpLanguageSwitcher: React.FC<LpLanguageSwitcherProps> = ({
   if (variant === 'header') {
     return (
       <label className={`inline-flex items-center text-xs ${className}`.trim()}>
-        <span className="sr-only">Language</span>
+        <span className="sr-only">{t('account.languageLabel')}</span>
         <select
-          aria-label="Language"
+          aria-label={t('account.languageLabel')}
           value={currentLocale}
           onChange={(event) => {
             const target = PUBLISHED_LOCALES.find((loc) => loc === event.target.value);
@@ -59,7 +62,7 @@ export const LpLanguageSwitcher: React.FC<LpLanguageSwitcherProps> = ({
   }
 
   return (
-    <nav aria-label="Language" className={`flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs ${className}`.trim()}>
+    <nav aria-label={t('account.languageLabel')} className={`flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs ${className}`.trim()}>
       {PUBLISHED_LOCALES.map((loc) => {
         const config = LOCALE_CONFIGS[loc];
         const isCurrent = loc === currentLocale;

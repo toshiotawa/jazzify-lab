@@ -4,6 +4,7 @@ import { useNotificationStore } from '@/stores/notificationStore';
 import { useAuthStore } from '@/stores/authStore';
 import { DEFAULT_AVATAR_URL } from '@/utils/constants';
 import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { getIntlLocale } from '@/i18n/locales';
 import { useTranslation } from '@/i18n/useTranslation';
 import { useGeoStore } from '@/stores/geoStore';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
@@ -26,7 +27,7 @@ const NotificationBell: React.FC = () => {
   const { t } = useTranslation(audienceLocale, 'account');
   const { t: tCommon } = useTranslation(audienceLocale, 'common');
 
-  const { isPremiumMember: allowedRank } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
+  const { isPremiumMember: allowedRank } = useBillingAwareMembership(audienceLocale);
   const canShow = !!user && allowedRank;
 
   // 翻訳テキスト
@@ -135,7 +136,7 @@ const NotificationBell: React.FC = () => {
                           )}
                         </p>
                         <p className="text-xs text-gray-400 mt-0.5">
-                          {new Date(n.created_at).toLocaleString(isEnglishCopy ? 'en-US' : 'ja-JP', { year: '2-digit', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: isEnglishCopy ? undefined : 'Asia/Tokyo' })}
+                          {new Date(n.created_at).toLocaleString(getIntlLocale(audienceLocale), { year: '2-digit', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: isEnglishCopy ? undefined : 'Asia/Tokyo' })}
                         </p>
                       </button>
                     </div>

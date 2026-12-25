@@ -60,7 +60,7 @@ const CodeRunMapMain: React.FC = () => {
     preferredLocale: profile?.preferred_locale,
   });
   const isEnglishCopy = audienceLocale !== 'ja';
-  const { isPremiumMember } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
+  const { isPremiumMember } = useBillingAwareMembership(audienceLocale);
   const survivalMidi = useSurvivalMidiSession();
 
   const [screen, setScreen] = useState<Screen>('map');

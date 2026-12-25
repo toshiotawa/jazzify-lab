@@ -25,14 +25,14 @@ import { syncAndToastUserBadges } from '@/utils/badgeToasts';
 import { FantasySoundManager } from '@/utils/FantasySoundManager';
 import { SurvivalMapAudio } from '@/utils/SurvivalMapAudio';
 
-import type { AppLocale } from '@/i18n/locales';
+import { getIntlLocale, type AppLocale } from '@/i18n/locales';
 
-const formatEarnedDate = (earnedAt: string, locale: AppLocale, isEnglishCopy: boolean): string => {
+const formatEarnedDate = (earnedAt: string, locale: AppLocale): string => {
   const date = new Date(earnedAt);
   if (Number.isNaN(date.getTime())) {
     return translate(locale, 'community', 'achievements.unknownDate');
   }
-  return date.toLocaleDateString(isEnglishCopy ? 'en-US' : 'ja-JP', {
+  return date.toLocaleDateString(getIntlLocale(locale), {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -170,7 +170,7 @@ const AchievementsPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-4">
                 <FaMedal className="text-amber-300" aria-hidden />
                 <h2 className="text-lg font-semibold">
-                  {isEnglishCopy ? category.labelEn : category.labelJa}
+                  {t(`achievements.category.${category.id}`)}
                 </h2>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -198,7 +198,7 @@ const AchievementsPage: React.FC = () => {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <div className="text-xs text-amber-200">Rank {badge.rank}</div>
+                          <div className="text-xs text-amber-200">{t('achievements.rankLabel', { rank: badge.rank })}</div>
                           <div className="font-semibold text-sm text-white break-words">
                             {badgeDefinitionDisplayName(badge, audienceLocale)}
                           </div>
@@ -265,7 +265,7 @@ const AchievementsPage: React.FC = () => {
                 <dt className="text-slate-400">{t('achievements.earnedDate')}</dt>
                 <dd className="mt-1 text-white">
                   {selectedEarned
-                    ? formatEarnedDate(selectedEarned.earnedAt, audienceLocale, isEnglishCopy)
+                    ? formatEarnedDate(selectedEarned.earnedAt, audienceLocale)
                     : (t('achievements.notEarnedYet'))}
                 </dd>
               </div>

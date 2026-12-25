@@ -1,3 +1,7 @@
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+
 export interface UtcResetCountdown {
   hours: number;
   minutes: number;
@@ -26,9 +30,14 @@ export const getUtcResetCountdown = (date: Date = new Date()): UtcResetCountdown
   };
 };
 
-export const formatUtcResetCountdown = (date: Date = new Date(), isEnglish = false): string => {
+export const formatUtcResetCountdown = (
+  date: Date = new Date(),
+  isEnglish = false,
+  locale?: AppLocale,
+): string => {
   const { hours, minutes } = getUtcResetCountdown(date);
-  return isEnglish
-    ? `UTC reset in ${hours}h ${minutes}m`
-    : `UTC日付リセットまであと${hours}時間${minutes}分`;
+  return translate(resolveFallbackAppLocale(isEnglish, locale), 'game', 'utc.resetCountdown', {
+    hours,
+    minutes,
+  });
 };

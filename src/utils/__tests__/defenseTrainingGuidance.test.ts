@@ -225,7 +225,7 @@ describe('block complete copy', () => {
 
 describe('training guidance copy', () => {
   it('asks to update the streak when today is not recorded', () => {
-    expect(trainingGuidancePrimaryLabel('ja', false)).toBe('今日の連続記録を更新');
+    expect(trainingGuidancePrimaryLabel('ja', false)).toBe('今日の連続記録を更新しますか？');
     expect(defenseGuidanceBodyCopy({ kind: 'openTraining' }, 'ja', false)).toBe(
       '今日の連続記録はまだ更新されていません。トレーニングで更新しましょう。',
     );

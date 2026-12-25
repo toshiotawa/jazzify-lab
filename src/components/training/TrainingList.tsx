@@ -162,7 +162,7 @@ export const TrainingList: React.FC<TrainingListProps> = ({
               <h2 className="text-lg font-semibold text-indigo-200">
                 {trainingDisplayTitle(category, audienceLocale)}
                 {!category.isFree && !isPremium && (
-                  <span className="ml-2 text-xs text-amber-300">Premium</span>
+                  <span className="ml-2 text-xs text-amber-300">{t('training.premiumBadge')}</span>
                 )}
               </h2>
               {(isEnglish ? category.descriptionEn : category.descriptionJa) && (
@@ -256,6 +256,7 @@ export const TrainingList: React.FC<TrainingListProps> = ({
         <TrainingInfoModal
           title={trainingDisplayTitle(infoCategory, audienceLocale)}
           description={isEnglish ? infoCategory.descriptionEn : infoCategory.descriptionJa}
+          closeAriaLabel={t('controls.close')}
           onClose={() => setInfoCategory(null)}
         />
       )}
@@ -264,6 +265,7 @@ export const TrainingList: React.FC<TrainingListProps> = ({
         <TrainingInfoModal
           title={t('training.title')}
           description={pageInfoText}
+          closeAriaLabel={t('controls.close')}
           onClose={() => setShowPageInfo(false)}
         />
       )}

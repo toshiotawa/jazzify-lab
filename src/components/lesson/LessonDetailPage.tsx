@@ -220,7 +220,7 @@ const LessonDetailPage: React.FC = () => {
     preferredLocale: profile?.preferred_locale,
   });
   const { t } = useTranslation(audienceLocale, 'learning');
-  const { isPremiumMember, effectiveRank } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
+  const { isPremiumMember, effectiveRank } = useBillingAwareMembership(audienceLocale);
   const lessonCourseIsSequential = lessonCourseIsMainQuest || lessonCourseIsSoftLanding;
   const {
     nextCourse: nextSoftLandingCourse,

@@ -3,7 +3,7 @@ import { FaChevronRight, FaBullhorn } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { useTranslation } from '@/i18n/useTranslation';
 import { resolveDashboardNoticeDisplayCopy } from '@/utils/dashboardNoticeCopy';
 import {
@@ -18,17 +18,14 @@ const DashboardNoticeSection: React.FC = () => {
   const navigate = useNavigate();
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore((s) => s.country);
-  const isEnglishCopy = shouldUseEnglishCopy({
-    rank: profile?.rank,
-    country: profile?.country ?? geoCountry,
-    preferredLocale: profile?.preferred_locale,
-  });
-  const locale = isEnglishCopy ? 'en' : 'ja';
   const audienceLocale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  // `dashboard_notices` currently stores ja/en rows only; default rows are translated via dashboard catalog.
+  const noticeQueryLocale: 'ja' | 'en' =
+    audienceLocale === 'ja' || audienceLocale === 'en' ? audienceLocale : 'en';
   // Subscribes to the dashboard catalog so DB-sourced default notice copy re-renders once loaded.
   useTranslation(audienceLocale, 'dashboard');
 
@@ -36,7 +33,7 @@ const DashboardNoticeSection: React.FC = () => {
     let cancelled = false;
     (async () => {
       try {
-        const data = await fetchPublishedDashboardNotice('web', locale);
+        const data = await fetchPublishedDashboardNotice('web', noticeQueryLocale);
         if (!cancelled) {
           setNotice(data);
         }
@@ -53,7 +50,7 @@ const DashboardNoticeSection: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [locale]);
+  }, [noticeQueryLocale]);
 
   if (loading || !notice) {
     return null;

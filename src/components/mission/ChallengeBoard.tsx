@@ -21,7 +21,7 @@ const ChallengeBoard: React.FC = () => {
     }
   }, [monthly.length, loading]);
 
-  if (loading) return <p className="text-center text-gray-400">Loading...</p>;
+  if (loading) return <p className="text-center text-gray-400">{t('courses.loading')}</p>;
 
   return (
     <div className="space-y-6">

@@ -845,7 +845,7 @@ const FantasyStageSelect: React.FC<FantasyStageSelectProps> = ({
         {selectedTier === 'advanced' ? (
           <div className="rounded-xl p-8 sm:p-12 bg-gradient-to-br from-slate-700 to-slate-800 text-center">
             <div className="text-5xl sm:text-6xl mb-4">🔧</div>
-            <h2 className="text-white text-2xl sm:text-3xl font-bold mb-3">Coming Soon...</h2>
+            <h2 className="text-white text-2xl sm:text-3xl font-bold mb-3">{t('fantasy.comingSoonTitle')}</h2>
             <p className="text-gray-300 text-sm sm:text-base">
               {t('fantasy.advancedComingSoon')}
             </p>

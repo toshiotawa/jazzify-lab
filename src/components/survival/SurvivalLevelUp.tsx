@@ -213,7 +213,7 @@ const SurvivalLevelUp: React.FC<SurvivalLevelUpProps> = ({
           <div className="flex items-center gap-1.5">
             {/* グリップインジケーター */}
             <span className="text-gray-500 text-[10px] leading-none select-none" aria-hidden="true">⠿</span>
-            <span className="text-yellow-400 text-xs font-sans">✨ LV UP</span>
+            <span className="text-yellow-400 text-xs font-sans">{t('survival.lvUpBadge')}</span>
             <span className="text-sm font-bold text-white font-sans">
               {level - pendingLevelUps}→{level - pendingLevelUps + 1}
             </span>

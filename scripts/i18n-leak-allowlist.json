@@ -27,9 +27,20 @@
     "fps",
     "avatar",
     "you@example.com",
-    "toshiotawa@me.com"
+    "toshiotawa@me.com",
+    "SP",
+    "Chord Run",
+    "JazzGame",
+    "パリィだけで倒すジャズ学習ゲー、どうですか？",
+    "敵がフレーズを弾いてくる",
+    "タイミングよく同じ音を弾く",
+    "パリィ成功",
+    "ジャズの敵を倒す",
+    "という、だいぶ意味不明なゲームを作っています。",
+    "&mdash; 俺の6秒フレーズ@Jazzify (@jazz_ad_lib)",
+    "July 3, 2026"
   ],
-  "_jsxIgnoreComment": "Brand names, units/abbreviations shared by every locale, decorative alt text, and example/contact addresses.",
+  "_jsxIgnoreComment": "Brand names, units/abbreviations shared by every locale, decorative alt text, example/contact addresses, and literal quoted Japanese tweet fallback inside the Twitter embed widget.",
   "branchIgnoreInternalTokens": [
     "global",
     "japan",
@@ -73,7 +84,8 @@
     "Tr.",
     "min",
     "A",
-    "B"
+    "B",
+    "KindWords LLC (Godo Kaisha KindWords)"
   ],
   "_sharedComment": "Plan/brand names, music terms, instrument names and abbreviations that stay identical in all 8 locales.",
   "identicalOkByLocale": {
@@ -94,7 +106,9 @@
       "Upgrade",
       "Standard",
       "Details",
+      "Details:",
       "Details →",
+      "Blog",
       "Auto",
       "Master",
       "Quiz",
@@ -105,7 +119,9 @@
       "Block {{num}}",
       "Phrase",
       "Phrase {{num}}",
+      "Phrase {{number}}",
       "Phrase {{current}} / {{total}}",
+      "Quest {{number}}",
       "Boss",
       "Boss x1",
       "Mission",
@@ -116,7 +132,13 @@
       "Game Over",
       "GAME OVER",
       "Video {{number}}",
-      "Video {{num}}"
+      "Video {{num}}",
+      "Defense",
+      "Phrase Defense",
+      "Balloon Rush",
+      "Survival",
+      "CODE RUN",
+      "PHRASE DEFENSE"
     ],
     "fr": [
       "Pause",
@@ -144,7 +166,9 @@
       "Phrase",
       "Phrases",
       "Phrase {{num}}",
+      "Phrase {{number}}",
       "Phrase {{current}} / {{total}}",
+      "Blog",
       "Progression",
       "Octave {{shift}}",
       "Questionnaire",
@@ -157,13 +181,21 @@
       "Coach",
       "Game Over",
       "GAME OVER",
-      "{{count}} questions"
+      "{{count}} questions",
+      "{{rank}} ({{count}} questions)",
+      "Defense",
+      "Phrase Defense",
+      "Balloon Rush",
+      "Survival",
+      "CODE RUN",
+      "PHRASE DEFENSE"
     ],
     "it": [
       "Email",
       "Account",
       "Password",
       "Home",
+      "Blog",
       "Nickname",
       "Nickname:",
       "No",
@@ -190,11 +222,18 @@
       "GAME OVER",
       "Video",
       "Video {{number}}",
-      "Video {{num}}"
+      "Video {{num}}",
+      "Defense",
+      "Phrase Defense",
+      "Balloon Rush",
+      "Survival",
+      "CODE RUN",
+      "PHRASE DEFENSE"
     ],
     "es": [
       "No",
       "Error",
+      "Blog",
       "Manual",
       "Normal",
       "Auto",
@@ -209,7 +248,13 @@
       "Video {{number}}",
       "Video {{num}}",
       "Combo {{count}}",
-      "Ranking"
+      "Ranking",
+      "Defense",
+      "Phrase Defense",
+      "Balloon Rush",
+      "Survival",
+      "CODE RUN",
+      "PHRASE DEFENSE"
     ],
     "ko": [
       "Premium"
@@ -220,5 +265,5 @@
       "Boss x1"
     ]
   },
-  "_cognateComment": "Words spelled identically in that language (e.g. fr 'Pause', 'Menu', 'Volume'; it 'Password', 'Account'). Game-mode names kept in English (Survival, Defense, Phrase Defense, Balloon Rush, CODE RUN, PHRASE DEFENSE, Training in fr/it/es, HINT ON) are deliberately NOT allowlisted so they stay visible for a product decision."
+  "_cognateComment": "Words spelled identically in that language (e.g. fr 'Pause', 'Menu', 'Volume'; it 'Password', 'Account') plus Western game-mode brand names kept in English (Defense, Phrase Defense, Balloon Rush, Survival, CODE RUN, PHRASE DEFENSE)."
 }

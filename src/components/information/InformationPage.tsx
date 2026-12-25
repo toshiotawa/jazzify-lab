@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { getIntlLocale } from '@/i18n/locales';
 import { useTranslation } from '@/i18n/useTranslation';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
@@ -152,7 +153,7 @@ const InformationPage: React.FC = () => {
                         </h2>
                         <div className="text-sm text-gray-500">
                           {new Date(announcement.created_at).toLocaleDateString(
-                            isEnglishCopy ? 'en-US' : 'ja-JP',
+                            getIntlLocale(audienceLocale),
                             { year: 'numeric', month: 'long', day: 'numeric' },
                           )}
                         </div>

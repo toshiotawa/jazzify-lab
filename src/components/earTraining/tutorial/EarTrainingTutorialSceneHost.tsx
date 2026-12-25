@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { AppLocale } from '@/i18n/locales';
 import { translate } from '@/i18n';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 
 import type { SurvivalCharacterRow } from '@/platform/supabaseSurvival';
 import type { EarTrainingStage } from '@/types';
@@ -264,7 +265,7 @@ export const showTutorialFinishCta = (
 
 export const tutorialFinishCtaLabel = (isEnglishCopyOrLocale: boolean | AppLocale): string => {
   const locale: AppLocale = typeof isEnglishCopyOrLocale === 'boolean'
-    ? (isEnglishCopyOrLocale ? 'en' : 'ja')
+    ? resolveFallbackAppLocale(isEnglishCopyOrLocale)
     : isEnglishCopyOrLocale;
   return translate(locale, 'game', 'tutorial.complete');
 };

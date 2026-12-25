@@ -1,4 +1,7 @@
 import type { Course, Lesson } from '@/types';
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import type { LessonProgressBasic } from '@/platform/supabaseLessonProgress';
 import { lessonDisplayBlockName, lessonDisplayDescription } from '@/utils/lessonCopy';
 import { buildLessonAccessGraph, type LessonAccessGraph } from '@/utils/lessonAccess';
@@ -68,7 +71,9 @@ export const buildMainQuestSummary = (
   allProgress: readonly LessonProgressBasic[],
   isEnglishCopy: boolean,
   isPremiumMember: boolean,
+  locale?: AppLocale,
 ): MainQuestSummary | null => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
   if (!course || lessons.length === 0) {
     return null;
   }
@@ -123,8 +128,8 @@ export const buildMainQuestSummary = (
     return {
       blockNumber,
       title: firstLesson
-        ? lessonDisplayBlockName(firstLesson, isEnglishCopy)
-        : isEnglishCopy ? `Chapter ${blockNumber}` : `チャプター ${blockNumber}`,
+        ? lessonDisplayBlockName(firstLesson, isEnglishCopy, resolvedLocale)
+        : translate(resolvedLocale, 'learning', 'lessonBlock.chapterDefaultName', { number: blockNumber }),
       description: firstLesson ? localizedBlockDescription(firstLesson, isEnglishCopy) : '',
       lessons: blockLessons,
       completedCount,

@@ -411,7 +411,7 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
             <div>
               <h1 className="text-3xl sm:text-4xl font-bold mb-2 font-sans tracking-wider flex items-center gap-3">
                 <FaBolt className="text-yellow-400" />
-                <span>FREE PLAY</span>
+                <span>{t('survival.freePlayHeading')}</span>
               </h1>
               <p className="text-gray-400 text-sm sm:text-base font-sans">
                 {t('survival.selectHeroTitle')}
@@ -522,7 +522,7 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
                           >
                             {/* 20分クリアバッジ */}
                             {hasTwentyMinuteClear && (
-                              <div className="absolute top-1 right-1 text-base leading-none" title="20min+">👑</div>
+                              <div className="absolute top-1 right-1 text-base leading-none" title={t('survival.twentyMinBadgeTitle')}>👑</div>
                             )}
 
                             {/* アバター画像 */}
@@ -586,12 +586,12 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
                               )}
                               {character.initialSkills.autoSelect && (
                                 <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-cyan-900/60 text-cyan-300 font-sans">
-                                  Auto
+                                  {t('survival.auto')}
                                 </span>
                               )}
                               {character.hpRegenPerSecond > 0 && (
                                 <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-green-900/60 text-green-300 font-sans">
-                                  HP Regen
+                                  {t('survival.hpRegenBadge')}
                                 </span>
                               )}
                             </div>
@@ -666,22 +666,22 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-sans">
               <div className="bg-blue-900/30 rounded-lg p-2 border border-blue-500/20">
-                <div className="font-bold text-blue-400 mb-1">🔫 Shot</div>
+                <div className="font-bold text-blue-400 mb-1">🔫 {t('survival.actionShot')}</div>
                 <div className="text-gray-300">{t('survival.guideShot')}</div>
                 <div className="text-gray-500 mt-1">{t('survival.guideShotSub')}</div>
               </div>
               <div className="bg-orange-900/30 rounded-lg p-2 border border-orange-500/20">
-                <div className="font-bold text-orange-400 mb-1">👊 Punch</div>
+                <div className="font-bold text-orange-400 mb-1">👊 {t('survival.actionPunch')}</div>
                 <div className="text-gray-300">{t('survival.guidePunch')}</div>
                 <div className="text-gray-500 mt-1">{t('survival.guidePunchSub')}</div>
               </div>
               <div className="bg-purple-900/30 rounded-lg p-2 border border-purple-500/20">
-                <div className="font-bold text-purple-400 mb-1">🪄 Magic</div>
+                <div className="font-bold text-purple-400 mb-1">🪄 {t('survival.actionMagic')}</div>
                 <div className="text-gray-300">{t('survival.guideMagicSlot')}</div>
                 <div className="text-gray-500 mt-1">{t('survival.guideMagicSub')}</div>
               </div>
               <div className="bg-pink-900/30 rounded-lg p-2 border border-pink-500/20">
-                <div className="font-bold text-pink-400 mb-1">✨ Magic</div>
+                <div className="font-bold text-pink-400 mb-1">✨ {t('survival.actionMagic')}</div>
                 <div className="text-gray-300">{t('survival.guideMagicSlot')}</div>
                 <div className="text-gray-500 mt-1">{t('survival.guideMagicSub')}</div>
               </div>
@@ -698,35 +698,35 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-sans">
               <div className="flex items-start gap-2 bg-black/30 rounded-lg p-2">
-                <span className="text-blue-400 font-bold min-w-[80px]">Shot ATK</span>
+                <span className="text-blue-400 font-bold min-w-[80px]">{t('survival.statShotAtk')}</span>
                 <span className="text-gray-300">{t('survival.guideStatShot')}</span>
               </div>
               <div className="flex items-start gap-2 bg-black/30 rounded-lg p-2">
-                <span className="text-orange-400 font-bold min-w-[80px]">Punch ATK</span>
+                <span className="text-orange-400 font-bold min-w-[80px]">{t('survival.statPunchAtk')}</span>
                 <span className="text-gray-300">{t('survival.guideStatPunch')}</span>
               </div>
               <div className="flex items-start gap-2 bg-black/30 rounded-lg p-2">
-                <span className="text-purple-400 font-bold min-w-[80px]">Magic ATK</span>
+                <span className="text-purple-400 font-bold min-w-[80px]">{t('survival.statMagicAtk')}</span>
                 <span className="text-gray-300">{t('survival.guideStatMagic')}</span>
               </div>
               <div className="flex items-start gap-2 bg-black/30 rounded-lg p-2">
-                <span className="text-green-400 font-bold min-w-[80px]">SPEED</span>
+                <span className="text-green-400 font-bold min-w-[80px]">{t('survival.statSpeed')}</span>
                 <span className="text-gray-300">{t('survival.guideStatSpeed')}</span>
               </div>
               <div className="flex items-start gap-2 bg-black/30 rounded-lg p-2">
-                <span className="text-gray-300 font-bold min-w-[80px]">DEF</span>
+                <span className="text-gray-300 font-bold min-w-[80px]">{t('survival.statDef')}</span>
                 <span className="text-gray-300">{t('survival.guideStatDef')}</span>
               </div>
               <div className="flex items-start gap-2 bg-black/30 rounded-lg p-2">
-                <span className="text-cyan-400 font-bold min-w-[80px]">TIME</span>
+                <span className="text-cyan-400 font-bold min-w-[80px]">{t('survival.statTime')}</span>
                 <span className="text-gray-300">{t('survival.guideStatTime')}</span>
               </div>
               <div className="flex items-start gap-2 bg-black/30 rounded-lg p-2">
-                <span className="text-yellow-400 font-bold min-w-[80px]">RELOAD</span>
+                <span className="text-yellow-400 font-bold min-w-[80px]">{t('survival.statReload')}</span>
                 <span className="text-gray-300">{t('survival.guideStatReload')}</span>
               </div>
               <div className="flex items-start gap-2 bg-black/30 rounded-lg p-2">
-                <span className="text-emerald-400 font-bold min-w-[80px]">LUCK</span>
+                <span className="text-emerald-400 font-bold min-w-[80px]">{t('survival.statLuck')}</span>
                 <span className="text-gray-300">{t('survival.guideStatLuck')}</span>
               </div>
             </div>
@@ -771,43 +771,43 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-sans">
               <div className="bg-yellow-900/20 rounded-lg p-2 border border-yellow-500/20">
                 <div className="flex items-center gap-1 mb-1">
-                  <span>⚡</span><span className="font-bold text-yellow-400">THUNDER</span>
+                  <span>⚡</span><span className="font-bold uppercase text-yellow-400">{t('survival.magicThunder')}</span>
                 </div>
                 <div className="text-gray-300">{t('survival.guideMagicThunder')}</div>
               </div>
               <div className="bg-cyan-900/20 rounded-lg p-2 border border-cyan-500/20">
                 <div className="flex items-center gap-1 mb-1">
-                  <span>❄️</span><span className="font-bold text-cyan-400">ICE</span>
+                  <span>❄️</span><span className="font-bold uppercase text-cyan-400">{t('survival.magicIce')}</span>
                 </div>
                 <div className="text-gray-300">{t('survival.guideMagicIce')}</div>
               </div>
               <div className="bg-red-900/20 rounded-lg p-2 border border-red-500/20">
                 <div className="flex items-center gap-1 mb-1">
-                  <span>🔥</span><span className="font-bold text-red-400">FIRE</span>
+                  <span>🔥</span><span className="font-bold uppercase text-red-400">{t('survival.magicFire')}</span>
                 </div>
                 <div className="text-gray-300">{t('survival.guideMagicFire')}</div>
               </div>
               <div className="bg-green-900/20 rounded-lg p-2 border border-green-500/20">
                 <div className="flex items-center gap-1 mb-1">
-                  <span>💚</span><span className="font-bold text-green-400">HEAL</span>
+                  <span>💚</span><span className="font-bold uppercase text-green-400">{t('survival.magicHeal')}</span>
                 </div>
                 <div className="text-gray-300">{t('survival.guideMagicHeal')}</div>
               </div>
               <div className="bg-blue-900/20 rounded-lg p-2 border border-blue-500/20">
                 <div className="flex items-center gap-1 mb-1">
-                  <span>⬆️</span><span className="font-bold text-blue-400">BUFFER</span>
+                  <span>⬆️</span><span className="font-bold uppercase text-blue-400">{t('survival.magicBuffer')}</span>
                 </div>
                 <div className="text-gray-300">{t('survival.guideMagicBuffer')}</div>
               </div>
               <div className="bg-violet-900/20 rounded-lg p-2 border border-violet-500/20">
                 <div className="flex items-center gap-1 mb-1">
-                  <span>⬇️</span><span className="font-bold text-violet-400">DEBUFFER</span>
+                  <span>⬇️</span><span className="font-bold uppercase text-violet-400">{t('survival.magicDebuffer')}</span>
                 </div>
                 <div className="text-gray-300">{t('survival.guideMagicDebuffer')}</div>
               </div>
               <div className="bg-amber-900/20 rounded-lg p-2 border border-amber-500/20 sm:col-span-2">
                 <div className="flex items-center gap-1 mb-1">
-                  <span>💡</span><span className="font-bold text-amber-400">HINT</span>
+                  <span>💡</span><span className="font-bold uppercase text-amber-400">{t('survival.magicHint')}</span>
                 </div>
                 <div className="text-gray-300">{t('survival.guideMagicHint')}</div>
               </div>

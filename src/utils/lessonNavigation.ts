@@ -356,40 +356,36 @@ export async function getLessonNavigationInfo(
 /**
  * レッスンナビゲーションのエラーメッセージを取得
  */
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+
 function blockedReasonMessage(
   reason: NavigationBlockedReason,
   navigationInfo: LessonNavigationInfo,
   isEnglishCopy: boolean,
+  locale?: AppLocale,
 ): string {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
   switch (reason) {
     case 'first_lesson':
-      return isEnglishCopy
-        ? 'This is the first quest in the course.'
-        : 'これがコースの最初のクエストです。';
+      return translate(resolvedLocale, 'learning', 'lessonNav.firstQuest');
     case 'last_lesson':
-      return isEnglishCopy
-        ? 'This is the last quest. You have finished the course!'
-        : 'これがコースの最後のクエストです。すべてのクエストを完了されました！';
+      return translate(resolvedLocale, 'learning', 'lessonNav.lastQuest');
     case 'sequential_lock':
-      return isEnglishCopy
-        ? 'Complete the current quest before moving to the next one.'
-        : '先に現在のクエストを完了してください。';
+      return translate(resolvedLocale, 'learning', 'lessonNav.completeCurrent');
     case 'premium_required':
-      return isEnglishCopy
-        ? 'Quests beyond the free tier require Premium.'
-        : 'クエストの続きはプレミアムが必要です。';
+      return translate(resolvedLocale, 'learning', 'lessonNav.premiumRequired');
     case 'previous_block_incomplete': {
       const blockInfo = navigationInfo.nextLesson
-        ? getLessonBlockInfo(navigationInfo.nextLesson, { isEnglishCopy })
+        ? getLessonBlockInfo(navigationInfo.nextLesson, { isEnglishCopy, locale: resolvedLocale })
         : null;
       if (blockInfo) {
-        return isEnglishCopy
-          ? `The next quest (${blockInfo.displayText}) is still locked. Complete every quest in the previous block first.`
-          : `次のクエスト（${blockInfo.displayText}）はまだ解放されていません。前のブロックの全クエストを完了してください。`;
+        return translate(resolvedLocale, 'learning', 'lessonNav.nextLockedNamed', {
+          block: blockInfo.displayText,
+        });
       }
-      return isEnglishCopy
-        ? 'The next quest is still locked. Complete every quest in the current block first.'
-        : '次のクエストはまだ解放されていません。現在のブロックの全クエストを完了してください。';
+      return translate(resolvedLocale, 'learning', 'lessonNav.nextLocked');
     }
   }
 }
@@ -398,20 +394,21 @@ export function getNavigationErrorMessage(
   direction: 'previous' | 'next',
   navigationInfo: LessonNavigationInfo,
   isEnglishCopy = false,
+  locale?: AppLocale,
 ): string {
   if (direction === 'previous') {
     if (navigationInfo.canGoPrevious) {
       return '';
     }
     const reason = navigationInfo.previousBlockedReason ?? 'sequential_lock';
-    return blockedReasonMessage(reason, navigationInfo, isEnglishCopy);
+    return blockedReasonMessage(reason, navigationInfo, isEnglishCopy, locale);
   }
 
   if (navigationInfo.canGoNext) {
     return '';
   }
   const reason = navigationInfo.nextBlockedReason ?? 'previous_block_incomplete';
-  return blockedReasonMessage(reason, navigationInfo, isEnglishCopy);
+  return blockedReasonMessage(reason, navigationInfo, isEnglishCopy, locale);
 }
 
 /**
@@ -421,16 +418,20 @@ export function validateNavigation(
   direction: 'previous' | 'next',
   navigationInfo: LessonNavigationInfo | null,
   isEnglishCopy = false,
+  locale?: AppLocale,
 ): { canNavigate: boolean; errorMessage: string } {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
   if (!navigationInfo) {
     return {
       canNavigate: false,
-      errorMessage: isEnglishCopy ? 'Loading navigation…' : 'ナビゲーション情報を読み込み中です...',
+      errorMessage: translate(resolvedLocale, 'learning', 'lessonNav.loading'),
     };
   }
 
   const canNavigate = direction === 'previous' ? navigationInfo.canGoPrevious : navigationInfo.canGoNext;
-  const errorMessage = canNavigate ? '' : getNavigationErrorMessage(direction, navigationInfo, isEnglishCopy);
+  const errorMessage = canNavigate
+    ? ''
+    : getNavigationErrorMessage(direction, navigationInfo, isEnglishCopy, resolvedLocale);
 
   return { canNavigate, errorMessage };
 }
@@ -440,7 +441,7 @@ export function validateNavigation(
  */
 export function getLessonBlockInfo(
   lesson: Lesson,
-  options?: { isEnglishCopy?: boolean },
+  options?: { isEnglishCopy?: boolean; locale?: AppLocale },
 ): {
   blockNumber: number;
   blockName: string;
@@ -449,15 +450,18 @@ export function getLessonBlockInfo(
   lessonDisplayText: string;
 } {
   const isEnglishCopy = Boolean(options?.isEnglishCopy);
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, options?.locale);
   const blockNumber = lesson.block_number || 1;
-  const blockName = lessonDisplayBlockName(lesson, isEnglishCopy);
+  const blockName = lessonDisplayBlockName(lesson, isEnglishCopy, resolvedLocale);
   const lessonNumber = (lesson.order_index ?? 0) + 1;
   return {
     blockNumber,
     blockName,
     lessonNumber,
     displayText: blockName,
-    lessonDisplayText: isEnglishCopy ? `Quest ${lessonNumber}` : `クエスト ${lessonNumber}`,
+    lessonDisplayText: translate(resolvedLocale, 'learning', 'lessonNav.questNumber', {
+      number: lessonNumber,
+    }),
   };
 }
 

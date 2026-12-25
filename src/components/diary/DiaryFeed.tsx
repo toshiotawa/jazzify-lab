@@ -28,12 +28,14 @@ const DiaryFeed: React.FC = () => {
     preferredLocale: profile?.preferred_locale,
   });
   const { t } = useTranslation(audienceLocale, 'community');
+  // Load and subscribe to `common` so membership.* labels translate into all 8 locales.
+  useTranslation(audienceLocale, 'common');
   const isEnglishCopy = shouldUseEnglishCopy({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
-  const membershipLocale = isEnglishCopy ? 'en' : 'ja';
+  const membershipLocale = audienceLocale;
   const [openComments, setOpenComments] = useState<Record<string, boolean>>({});
   const [commentText, setCommentText] = useState<Record<string, string>>({});
   const [editingId, setEditingId] = useState<string|null>(null);
@@ -156,15 +158,15 @@ const DiaryFeed: React.FC = () => {
   // 英語版ユーザーは他のユーザーの日記を閲覧できない
   if (isEnglishCopy) return (
     <div className="p-4 text-center text-gray-400">
-      <p className="mb-4">The community diary feature is currently available only in Japanese.</p>
-      <p className="text-sm">We are working on bringing this feature to international users soon.</p>
+      <p className="mb-4">{t('diary.jpOnlyBody')}</p>
+      <p className="text-sm">{t('diary.jpOnlySub')}</p>
       <button className="btn btn-sm btn-outline mt-4" onClick={()=>{window.location.hash='#dashboard';}}>
-        Back to Dashboard
+        {t('diary.backToDashboard')}
       </button>
     </div>
   );
 
-  if (loading) return <p className="text-center text-gray-400">Loading...</p>;
+  if (loading) return <p className="text-center text-gray-400">{t('diary.loading')}</p>;
 
   const goToMyDiary = () => {
     if (user) {

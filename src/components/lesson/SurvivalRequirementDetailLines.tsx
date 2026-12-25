@@ -1,3 +1,4 @@
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import { translate } from '@/i18n';
 import React, { useEffect, useState } from 'react';
 import type { SurvivalLessonCompositeConfig, SurvivalLessonOverrides } from '@/types';
@@ -49,10 +50,11 @@ export const SurvivalRequirementDetailLines: React.FC<SurvivalRequirementDetailL
       }
 
       const mapCat = survivalDisplay.resolveLessonSurvivalMapCategory(survivalMapCategory ?? undefined);
+      const reqLocale = resolveFallbackAppLocale(isEnglishCopy);
       const stageDef = survivalDisplay.lessonSongHasInlineComposite(survivalCompositeConfig)
         && survivalCompositeConfig
         ? survivalDisplay.buildLessonCompositeStageDefinition(
-          title ?? translate(isEnglishCopy ? 'en' : 'ja', 'learning', 'survivalReq.defaultTitle'),
+          title ?? translate(reqLocale, 'learning', 'survivalReq.defaultTitle'),
           titleEn ?? 'Composite phrase lesson',
           survivalCompositeConfig,
         )
@@ -67,7 +69,7 @@ export const SurvivalRequirementDetailLines: React.FC<SurvivalRequirementDetailL
 
       const isBossEncounter = survivalDefs.survivalStageUsesCompositePhrasePattern(stageDef)
         || stageDef.blockKey === 'lesson_composite'
-        || survivalDefs.formatSurvivalEncounterLabel(stageDef, isEnglishCopy) === (translate(isEnglishCopy ? 'en' : 'ja', 'learning', 'survivalReq.boss'));
+        || survivalDefs.formatSurvivalEncounterLabel(stageDef, isEnglishCopy) === translate(reqLocale, 'learning', 'survivalReq.boss');
       const timeLimitSec = survivalLessonOverrides?.timeLimitSec ?? survivalDefs.STAGE_TIME_LIMIT_SECONDS;
       const killQuota = survivalLessonOverrides?.killQuota
         ?? firstBlock.getStageKillQuotaForStage(stageDef);
@@ -112,7 +114,7 @@ export const SurvivalRequirementDetailLines: React.FC<SurvivalRequirementDetailL
     return (
       <div className="mb-3 text-sm">
         <div className="text-gray-500 text-xs mt-1">
-          {translate(isEnglishCopy ? 'en' : 'ja', 'learning', 'survivalReq.unconfigured')}
+          {translate(resolveFallbackAppLocale(isEnglishCopy), 'learning', 'survivalReq.unconfigured')}
         </div>
       </div>
     );

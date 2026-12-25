@@ -39,9 +39,11 @@ const DefenseGuidanceSection: React.FC = () => {
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
-  const { isPremiumMember } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
+  const { isPremiumMember } = useBillingAwareMembership(audienceLocale);
   // Hooks must run before the early return below (rules of hooks).
   const { t: tDash } = useTranslation(audienceLocale, 'dashboard');
+  // Load and subscribe to `game` so guidance.* helpers translate into all 8 locales.
+  useTranslation(audienceLocale, 'game');
 
   const loadGuidance = useCallback(async () => {
     try {

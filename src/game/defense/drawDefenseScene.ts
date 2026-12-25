@@ -1,6 +1,8 @@
 /**
  * Defense mode Canvas2D renderer (called imperatively from the game loop; no React state).
  */
+import { translate } from '@/i18n';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import {
   drawBattleAvatar,
   drawTintedImageCopy,
@@ -359,9 +361,11 @@ const drawDefenseHud = (
   ctx.textBaseline = 'top';
   const isWeakReviewHud = hud.weakReviewTotal != null && hud.weakReviewRemaining != null;
   if (isWeakReviewHud) {
-    const remainingText = hud.isEnglishCopy
-      ? `${hud.weakReviewRemaining}/${hud.weakReviewTotal} left`
-      : `残り ${hud.weakReviewRemaining}/${hud.weakReviewTotal}`;
+    const hudLocale = resolveFallbackAppLocale(Boolean(hud.isEnglishCopy));
+    const remainingText = translate(hudLocale, 'game', 'training.leftProgress', {
+      remaining: hud.weakReviewRemaining,
+      total: hud.weakReviewTotal,
+    });
     ctx.fillStyle = '#fcd34d';
     ctx.font = `900 28px ${HUD_FONT}`;
     ctx.fillText(remainingText, width / 2, 18);
@@ -389,7 +393,7 @@ const drawDefenseHud = (
 
   const isKillClearHud = !hud.practiceMode && hud.targetEnemiesDefeated > 0;
   const koLabel = isWeakReviewHud
-    ? (hud.isEnglishCopy ? 'REVIEW' : '苦手復習')
+    ? translate(resolveFallbackAppLocale(Boolean(hud.isEnglishCopy)), 'game', 'defense.weakReviewLabel')
     : isKillClearHud
       ? (hud.wave > 0 ? `WAVE ${hud.wave}/${DEFENSE_WAVE_COUNT}` : '')
       : (hud.wave > 0

@@ -1752,7 +1752,7 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
             {/* 中: ステージ情報とモンスター数（残り） */}
             <div className="flex items-center space-x-4">
               <div className="text-sm font-bold">
-                Stage {stage.stageNumber}
+                {t('defense.stageLabel')} {stage.stageNumber}
                 {/* 低速モード表示 */}
                 {selectedSpeedMultiplier < 1.0 && (
                   <span className="ml-2 px-2 py-0.5 bg-yellow-600 rounded text-xs">
@@ -1811,7 +1811,7 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
           {gameState.combo >= 2 && (
             <div className="absolute top-12 right-1 z-30 pointer-events-none text-right">
               <span className="text-2xl font-black text-yellow-300 drop-shadow-lg">{gameState.combo}</span>
-              <span className="block text-[10px] font-bold text-yellow-200 tracking-widest">COMBO</span>
+              <span className="block text-[10px] font-bold text-yellow-200 tracking-widest">{t('fantasy.comboLabel')}</span>
             </div>
           )}
           <div
@@ -2138,7 +2138,7 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
                 <div className="absolute top-0 left-1 z-10 flex items-center gap-0.5 pointer-events-auto" style={{ height: '28px' }}>
                   <button
                     type="button"
-                    aria-label="1 octave left"
+                    aria-label={t('fantasy.octaveLeftAria')}
                     onPointerDown={(e) => { e.stopPropagation(); shiftPianoOctave(-1); }}
                     className="w-7 h-7 flex items-center justify-center rounded bg-black/60 text-white/80 text-sm active:bg-white/20 select-none"
                   >
@@ -2146,7 +2146,7 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
                   </button>
                   <button
                     type="button"
-                    aria-label="1 octave right"
+                    aria-label={t('fantasy.octaveRightAria')}
                     onPointerDown={(e) => { e.stopPropagation(); shiftPianoOctave(1); }}
                     className="w-7 h-7 flex items-center justify-center rounded bg-black/60 text-white/80 text-sm active:bg-white/20 select-none"
                   >
@@ -2313,7 +2313,7 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
       {isReady && (
         <div className="absolute inset-0 flex items-center justify-center z-[9998] bg-black/60 pointer-events-none">
           <span className="font-sans text-7xl text-white animate-pulse">
-            Ready
+            {t('defenseTut.statusReady')}
           </span>
         </div>
       )}

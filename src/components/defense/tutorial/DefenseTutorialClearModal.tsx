@@ -28,11 +28,6 @@ export const DefenseTutorialClearModal: React.FC<DefenseTutorialClearModalProps>
   const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
   const { t } = useTranslation(resolvedLocale, 'game');
   const doneLabel = (() => {
-    if (isEnglishCopy) {
-      if (fromLesson) return 'Done and return to quest';
-      if (fromPlayMap) return 'Done and return to map';
-      return 'Done';
-    }
     if (fromLesson) return t('defenseTut.doneToQuest');
     if (fromPlayMap) return t('defenseTut.doneToMap');
     return t('defenseTut.done');

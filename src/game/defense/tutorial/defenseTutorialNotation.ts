@@ -1,3 +1,6 @@
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import {
   formatNotationClefLabel,
   getNotationInstrumentPreset,
@@ -44,11 +47,15 @@ export const resolveTutorialDefaultOctaveShift = (
 export const formatTutorialOctaveShiftLabel = (
   shift: number,
   isEnglishCopy: boolean,
+  locale?: AppLocale,
 ): string => {
   const sign = shift > 0 ? '+' : '';
-  return isEnglishCopy
-    ? `Written octave ${sign}${shift}`
-    : `記譜オクターブ ${sign}${shift}`;
+  return translate(
+    resolveFallbackAppLocale(isEnglishCopy, locale),
+    'game',
+    'defenseTut.writtenOctaveShift',
+    { shift: `${sign}${shift}` },
+  );
 };
 
 export const resolveTutorialTransposition = (
@@ -109,9 +116,15 @@ export const formatTutorialNotationLabel = (
 export const formatTutorialPlaySubtitle = (
   concertMidis: readonly [number, number, number],
   isEnglishCopy: boolean,
+  locale?: AppLocale,
 ): string => {
   const label = formatTutorialSoundNoteNames(concertMidis);
-  return isEnglishCopy ? `Sound: ${label}` : `音：${label}`;
+  return translate(
+    resolveFallbackAppLocale(isEnglishCopy, locale),
+    'game',
+    'defenseTut.soundLabel',
+    { label },
+  );
 };
 
 export const formatTutorialSoundNoteNames = (

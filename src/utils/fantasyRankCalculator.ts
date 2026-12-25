@@ -10,6 +10,9 @@
  */
 
 import { FantasyRank } from '@/types';
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 
 /**
  * ゲーム結果からランクを計算
@@ -127,21 +130,14 @@ export const getRankBgColor = (rank: FantasyRank | null | undefined): string => 
  */
 export const getRankDisplayName = (
   rank: FantasyRank | null | undefined,
-  isEnglish: boolean = false
+  isEnglish: boolean = false,
+  locale?: AppLocale,
 ): string => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglish, locale);
   if (!rank) {
-    return isEnglish ? 'Not Cleared' : '未クリア';
+    return translate(resolvedLocale, 'game', 'fantasy.rank.notCleared');
   }
-
-  const names: Record<FantasyRank, { en: string; ja: string }> = {
-    S: { en: 'S Rank (Perfect!)', ja: 'Sランク（ノーミス！）' },
-    A: { en: 'A Rank (Excellent)', ja: 'Aランク（素晴らしい）' },
-    B: { en: 'B Rank (Good)', ja: 'Bランク（良い）' },
-    C: { en: 'C Rank (Clear)', ja: 'Cランク（クリア）' },
-    D: { en: 'D Rank (Game Over)', ja: 'Dランク（ゲームオーバー）' },
-  };
-
-  return isEnglish ? names[rank].en : names[rank].ja;
+  return translate(resolvedLocale, 'game', `fantasy.rank.${rank}`);
 };
 
 /**

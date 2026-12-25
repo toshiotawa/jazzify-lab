@@ -20,7 +20,7 @@ const ChallengeProgressWidget: React.FC = () => {
     }
   }, [monthly.length, loading, fetchAll]);
 
-  if (loading) return <p>Loading missions...</p>;
+  if (loading) return <p>{t('missions.loading')}</p>;
 
   return (
     <div className="space-y-6">
