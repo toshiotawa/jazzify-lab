@@ -1,0 +1,183 @@
+{
+  "seo": {
+    "title": "Jazzify — Gerçek zamanlı geri bildirimle caz piyano ve doğaçlama öğrenin",
+    "description": "MIDI veya mikrofon ile kendi enstrümanınızda oyun gibi caz akorları, doğaçlama, kulak eğitimi ve ritim çalışın. 14 günlük kişisel planla hemen başlayın."
+  },
+  "nav": {
+    "home": "Ana Sayfa",
+    "features": "Özellikler",
+    "modes": "Oyun Modları",
+    "pricing": "Fiyatlar",
+    "blog": "Blog"
+  },
+  "cta": {
+    "webPrimary": "Web'de ücretsiz başla",
+    "appStoreSecondary": "App Store'dan indir (iOS)",
+    "appStorePrimary": "App Store'dan indir (iOS)",
+    "blogBoxHeading": "Jazzify ile kendi enstrümanınızda caz çalışın",
+    "blogBoxBody": "Gerçek zamanlı MIDI ve mikrofon algılama, etkileşimli oyun modları ve 14 günlük çalışma planıyla teoriyi gerçek çalıma dönüştürün."
+  },
+  "disclosures": {
+    "uiLanguageTitle": "Uygulama arayüz dili",
+    "uiLanguageBody": "Jazzify uygulamasının kendisi şu anda İngilizce arayüzle (ve desteklenen 8 ana dille) sunulmaktadır.",
+    "billingTitle": "Ödeme ve kampanya indirimleri",
+    "billingBody": "Kampanya indirimleri yalnızca Web üzerinden yapılan ödemelerde geçerlidir ve iOS App Store uygulama içi satın alımlarında (IAP) uygulanmaz."
+  },
+  "hero": {
+    "eyebrow": "Web ve iOS için caz çalışma uygulaması",
+    "title": "Bugün tam olarak ne çalışacağınızı bilin — kendi enstrümanınızda.",
+    "subtitle": "Jazzify, 14 günlük yapılandırılmış çalışma planını akorlar, doğaçlama, kulak eğitimi ve ritim için etkileşimli oyun modlarıyla birleştirir. Çaldığınız her nota anlık olarak değerlendirilir.",
+    "imageAlt": "Gerçek zamanlı nota algılamalı Jazzify oyun ekranı"
+  },
+  "features": {
+    "heading": "Jazzify neden işe yarar?",
+    "lead": "Pek çok müzisyen teoriyi anlar ama tuşların başında tereddüt eder. Jazzify, bilgi ile gerçek çalım arasındaki boşluğu kapatır.",
+    "items": [
+      {
+        "title": "Her gün için net bir plan",
+        "body": "Kısa bir değerlendirme testi, 14 günlük yol haritanızı ve bugünün alıştırmalarını otomatik olarak oluşturur."
+      },
+      {
+        "title": "Oyun oynar gibi çalışın",
+        "body": "Kısa ve akıcı turlarda anlık geri bildirimle caz voicing'lerini, cümleleri ve zamanlamayı pekiştirin."
+      },
+      {
+        "title": "Kendi enstrümanınızda",
+        "body": "MIDI klavye veya dijital piyano bağlayın; gitar, saksafon, bas, üflemeliler veya vokal için mikrofonunuzu kullanın."
+      }
+    ]
+  },
+  "instruments": {
+    "heading": "Elinizdeki enstrümanla çalışın",
+    "lead": "İster MIDI ister mikrofon kullanın, aynı derslere ve oyun modlarına erişirsiniz.",
+    "midi": {
+      "badge": "MIDI bağlantısı",
+      "title": "Piyano ve klavyeler",
+      "body": "MIDI klavyenizi veya dijital piyanoyu (49+ tuş önerilir) USB ile bilgisayar, iPhone veya iPad'e bağlayarak hassas akor algılaması elde edin."
+    },
+    "mic": {
+      "badge": "Mikrofon girişi",
+      "title": "Gitar, üflemeliler, bas ve vokal",
+      "body": "Jazzify, mikrofonunuz veya ses kartınız üzerinden perdeyi gerçek zamanlı olarak algılar. Eşlik sesinin mikrofona karışmaması için kulaklık kullanın."
+    }
+  },
+  "modes": {
+    "heading": "Ritimde kalmanızı sağlayan üç oyun modu",
+    "lead": "Sıkıcı gam tekrarları yerine groove ve anlık tepki içeren müzik odaklı alıştırmalar.",
+    "items": [
+      {
+        "title": "Chord Run",
+        "body": "Temel caz voicing'leri refleks haline gelene kadar akorları çalarak koşun ve engelleri aşın."
+      },
+      {
+        "title": "Survival",
+        "body": "Süre dolana kadar eşlik parçası üzerinde doğru notaları ve akorları zamanında yakalayın."
+      },
+      {
+        "title": "Battle",
+        "body": "Bir caz cümlesini dinleyin ve kulak ile ellerinizi birleştirmek için enstrümanınızda hemen yanıtlayın."
+      }
+    ]
+  },
+  "roadmap": {
+    "heading": "İlk hedefiniz: baştan sona bir C blues çalmak",
+    "lead": "Kendi hızınızda ilerleyin — ekran her zaman bir sonraki egzersizi gösterir.",
+    "steps": [
+      { "label": "Adım 1", "title": "1–2 nota ile doğaçlama", "body": "Gerçek bir blues eşliği üzerinde sade cümleler kurun." },
+      { "label": "Adım 2", "title": "Temel akorlar", "body": "Blues akorlarını ve shell voicing'leri tereddüt etmeden çalın." },
+      { "label": "Adım 3", "title": "Ritim ve swing", "body": "Sabit nabzı koruyun ve doğal bir swing hissiyatı yakalayın." },
+      { "label": "Adım 4", "title": "12 ölçülük form", "body": "Tüm blues döngüsü boyunca akorları ve cümleleri birbirine bağlayın." },
+      { "label": "Adım 5", "title": "Baştan sona çalım", "body": "Tema, solo ve kapanışla eksiksiz bir C blues icra edin." }
+    ]
+  },
+  "community": {
+    "badge": "Yalnızca ücretli planlar",
+    "heading": "Uluslararası Discord topluluğu",
+    "body": "Diğer caz müzisyenleriyle çalışma ipuçları paylaşın ve motivasyonunuzu koruyun. Discord erişimi yalnızca ücretli plan abonelerine (Premium veya Premium + Coaching) özeldir ve ücretsiz planda yer almaz.",
+    "separationNote": "Not: Uluslararası Discord topluluğu yalnızca ücretli üyelere açıktır ve Japonca topluluktan ayrı olarak yönetilir."
+  },
+  "pricing": {
+    "heading": "Fiyatlandırma",
+    "lead": "Kredi kartı gerekmeden ücretsiz başlayın; tüm dersler ve koçluk için hazır olduğunuzda yükseltin. Web ödemeleri USD cinsinden faturalandırılır.",
+    "plans": [
+      {
+        "name": "Free",
+        "price": "$0",
+        "suffix": "",
+        "badge": null,
+        "highlight": false,
+        "summary": "Temel egzersizleri deneyin ve MIDI veya mikrofon bağlantınızı test edin.",
+        "features": [
+          "Temel başlangıç egzersizleri",
+          "MIDI ve mikrofon bağlantı testi",
+          "Kredi kartı gerekmez"
+        ],
+        "cta": "Ücretsiz başla"
+      },
+      {
+        "name": "Premium Aylık",
+        "price": "$24.99",
+        "suffix": "/ay",
+        "badge": null,
+        "highlight": false,
+        "summary": "Tüm derslere, oyun modlarına ve ilerleme takibine tam erişim.",
+        "features": [
+          "Tüm dersler ve hedefli alıştırmalar",
+          "Tüm oyun modları (Chord Run, Survival, Battle)",
+          "Uluslararası Discord (yalnızca ücretli planlar)"
+        ],
+        "cta": "Web'de Premium'a geç"
+      },
+      {
+        "name": "Premium + Coaching",
+        "price": "$59.99",
+        "suffix": "/ay",
+        "badge": "7 gün ücretsiz (Web)",
+        "highlight": true,
+        "summary": "14 günlük kişisel çalışma planı ve koçla mesajlaşma dahil. Kampanya indirimleri yalnızca Web ödemelerinde geçerlidir.",
+        "features": [
+          "Tüm Premium özellikleri",
+          "Kişisel 14 günlük çalışma planı",
+          "Koçla mesajlaşma ve özel çalışma slaytları",
+          "Uluslararası Discord (yalnızca ücretli planlar)"
+        ],
+        "cta": "Web'de başla"
+      }
+    ]
+  },
+  "blogSection": {
+    "pageTitle": "Jazzify Blog (Türkçe) — Caz piyano, teori ve dinleme rehberleri",
+    "heading": "Öne çıkan caz rehberleri",
+    "lead": "Caz çalışma uygulamaları, efsanevi piyanistler ve temel voicing'ler üzerine pratik makaleler.",
+    "tocLabel": "İçindekiler",
+    "byPrefix": "Yazar:",
+    "publishedPrefix": "Yayın tarihi:",
+    "relatedHeading": "İlgili makaleler"
+  },
+  "faq": {
+    "heading": "Sıkça sorulan sorular",
+    "items": [
+      {
+        "q": "Jazzify uygulaması hangi dillerde sunuluyor?",
+        "a": "Jazzify uygulamasının kendisi şu anda İngilizce arayüzle (ve desteklenen 8 ana dille) sunulmaktadır. Bu Türkçe sayfa başlamanıza yardımcı olur."
+      },
+      {
+        "q": "Kampanya indirimleri iOS App Store'da geçerli mi?",
+        "a": "Hayır. Kampanya indirimleri yalnızca Web üzerinden yapılan ödemelerde geçerlidir ve iOS App Store uygulama içi satın alımlarında uygulanmaz."
+      },
+      {
+        "q": "Discord topluluğuna kimler katılabilir?",
+        "a": "Discord topluluğu yalnızca ücretli plan abonelerine (Premium veya Premium + Coaching) özeldir ve Japonca topluluktan ayrı tutulur."
+      },
+      {
+        "q": "Aynı hesabı hem Web hem de iOS'ta kullanabilir miyim?",
+        "a": "Evet, dersleriniz ve ilerlemeniz senkronize olur; ancak faturalandırma tek bir platforma bağlıdır."
+      }
+    ]
+  },
+  "footer": {
+    "terms": "Koşullar",
+    "privacy": "Gizlilik",
+    "contact": "İletişim"
+  }
+}

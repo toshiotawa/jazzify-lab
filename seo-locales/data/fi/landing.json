@@ -1,0 +1,183 @@
+{
+  "seo": {
+    "title": "Jazzify — Opi jazzpianoa ja improvisaatiota reaaliaikaisella palautteella",
+    "description": "Harjoittele jazzsointuja, improvisaatiota, sävelkorvaa ja rytmiä pelillisesti omalla soittimellasi MIDI- tai mikrofoniliitännällä. Sisältää 14 päivän harjoitussuunnitelman."
+  },
+  "nav": {
+    "home": "Etusivu",
+    "features": "Ominaisuudet",
+    "modes": "Pelitilat",
+    "pricing": "Hinnat",
+    "blog": "Blogi"
+  },
+  "cta": {
+    "webPrimary": "Aloita ilmaiseksi verkossa",
+    "appStoreSecondary": "Lataa App Storesta (iOS)",
+    "appStorePrimary": "Lataa App Storesta (iOS)",
+    "blogBoxHeading": "Harjoittele jazzia omalla soittimellasi Jazzifylla",
+    "blogBoxBody": "Muuta teoria oikeaksi soitoksi reaaliaikaisella MIDI- ja mikrofonitunnistuksella, pelillistetyillä harjoituksilla ja 14 päivän suunnitelmalla."
+  },
+  "disclosures": {
+    "uiLanguageTitle": "Sovelluksen käyttöliittymäkieli",
+    "uiLanguageBody": "Itse Jazzify-sovellus on tällä hetkellä saatavilla englanninkielisellä käyttöliittymällä (sekä 8 tuetulla pääkielellä).",
+    "billingTitle": "Maksu ja kampanja-alennukset",
+    "billingBody": "Kampanja-alennukset koskevat vain verkkomaksua (Web) eivätkä ne ole voimassa iOS App Storen sovelluksen sisäisissä ostoissa."
+  },
+  "hero": {
+    "eyebrow": "Jazzharjoittelusovellus Web & iOS",
+    "title": "Tiedä tarkalleen mitä harjoitella tänään — omalla soittimellasi.",
+    "subtitle": "Jazzify yhdistää selkeän 14 päivän harjoitussuunnitelman ja vuorovaikutteiset pelitilat sointujen, improvisaation, sävelkorvan ja rytmin treenaamiseen. Jokainen ääni arvioidaan reaaliajassa.",
+    "imageAlt": "Jazzifyn pelinäkymä reaaliaikaisella sävelentunnistuksella"
+  },
+  "features": {
+    "heading": "Miksi Jazzify toimii",
+    "lead": "Moni ymmärtää teorian, mutta kädet jäätyvät koskettimilla. Jazzify kaventaa kuilun ymmärtämisen ja sujuvan soiton välillä.",
+    "items": [
+      {
+        "title": "Selkeä suunnitelma joka päivä",
+        "body": "Lyhyen kyselyn pohjalta saat 14 päivän suunnitelman ja tämän päivän konkreettiset tehtävät."
+      },
+      {
+        "title": "Harjoittele pelaamalla",
+        "body": "Toista sointuotteita, fraaseja ja ajoitusta tiiviissä pelikierroksissa välittömän palautteen avulla."
+      },
+      {
+        "title": "Omalla soittimellasi",
+        "body": "Yhdistä MIDI-koskettimisto tai digitaalipiano, tai käytä mikrofonia kitaran, saksofonin, basson, puhaltimien tai laulun kanssa."
+      }
+    ]
+  },
+  "instruments": {
+    "heading": "Harjoittele soittimella, joka sinulla jo on",
+    "lead": "Käytitpä MIDIä tai mikrofonia, harjoittelet samoilla kursseilla ja samoissa pelitiloissa.",
+    "midi": {
+      "badge": "MIDI-liitäntä",
+      "title": "Piano ja koskettimet",
+      "body": "Liitä MIDI-koskettimisto tai digitaalipiano (suositus 49+ kosketinta) USB:llä tietokoneeseen, iPhoneen tai iPadiin tarkkaa sointutunnistusta varten."
+    },
+    "mic": {
+      "badge": "Mikrofonitulo",
+      "title": "Kitara, puhaltimet, basso & laulu",
+      "body": "Jazzify tunnistaa sävelkorkeutesi reaaliajassa puhelimen tai tietokoneen mikrofonilla tai äänikortilla. Käytä kuulokkeita, jotta taustaraita ei vuoda mikrofoniin."
+    }
+  },
+  "modes": {
+    "heading": "Kolme pelitilaa, jotka pitävät treenin käynnissä",
+    "lead": "Tavoitteellista toistoa grooven ja välittömän palautteen kanssa tylsien asteikkoharjoitusten sijaan.",
+    "items": [
+      {
+        "title": "Chord Run",
+        "body": "Soita sointuja juostaksesi ja hypätäksesi, kunnes tärkeimmät jazzvoicingit tulevat selkärangasta."
+      },
+      {
+        "title": "Survival",
+        "body": "Soita oikeat äänet ja soinnut ajallaan taustaraidan päälle ja selviydy ajan loppuun asti."
+      },
+      {
+        "title": "Battle",
+        "body": "Kuuntele jazzfraasi ja soita se heti perässä yhdistääksesi korvan ja kädet."
+      }
+    ]
+  },
+  "roadmap": {
+    "heading": "Ensimmäinen tavoitteesi: kokonainen C-blues",
+    "lead": "Etene omaan tahtiisi — ruutu näyttää aina seuraavan harjoituksen.",
+    "steps": [
+      { "label": "Vaihe 1", "title": "Improvisoi 1–2 äänellä", "body": "Luo omia lyhyitä fraaseja blues-taustaraidan päälle." },
+      { "label": "Vaihe 2", "title": "Perussoinnut haltuun", "body": "Harjoittele bluessoinnut ja shell voicingit vaistomaisiksi." },
+      { "label": "Vaihe 3", "title": "Rytmi ja swing", "body": "Pysy tiukasti groovessa ja tasaisessa pulssissa." },
+      { "label": "Vaihe 4", "title": "12 tahdin muoto", "body": "Yhdistä soinnut ja fraasit koko blueskierron läpi." },
+      { "label": "Vaihe 5", "title": "Alusta loppuun", "body": "Soita kokonainen C-blues: teema, improvisaatio ja lopetus." }
+    ]
+  },
+  "community": {
+    "badge": "Vain maksaville jäsenille",
+    "heading": "Kansainvälinen Discord-yhteisö",
+    "body": "Jaa harjoitteluvinkkejä ja pysy motivoituneena muiden jazzmuusikoiden kanssa. Pääsy Discord-yhteisöön kuuluu vain maksullisiin tilauksiin (Premium tai Premium + Coaching) eikä sisälly ilmaistasoon.",
+    "separationNote": "Huom: Kansainvälinen Discord-yhteisö on vain maksaville jäsenille ja se pidetään erillään japanilaisesta yhteisöstä."
+  },
+  "pricing": {
+    "heading": "Hinnasto",
+    "lead": "Aloita ilmaiseksi ilman maksukorttia ja päivitä, kun haluat kaikki kurssit ja valmennuksen. Hinnat veloitetaan Yhdysvaltain dollareissa (USD).",
+    "plans": [
+      {
+        "name": "Free",
+        "price": "$0",
+        "suffix": "",
+        "badge": null,
+        "highlight": false,
+        "summary": "Kokeile ydinharjoituksia ja testaa MIDI- tai mikrofoniyhteytesi.",
+        "features": [
+          "Perusharjoitukset alkuun",
+          "MIDI- ja mikrofonitesti",
+          "Ei maksukorttia"
+        ],
+        "cta": "Aloita ilmaiseksi"
+      },
+      {
+        "name": "Premium Kuukausitilaus",
+        "price": "$24.99",
+        "suffix": "/kk",
+        "badge": null,
+        "highlight": false,
+        "summary": "Täysi pääsy kaikkiin kursseihin, pelitiloihin ja edistymisen seurantaan.",
+        "features": [
+          "Kaikki kurssit ja teemaharjoitukset",
+          "Kaikki pelitilat (Chord Run, Survival, Battle)",
+          "Kansainvälinen Discord (vain maksulliset tilaukset)"
+        ],
+        "cta": "Aloita Premium verkossa"
+      },
+      {
+        "name": "Premium + Coaching",
+        "price": "$59.99",
+        "suffix": "/kk",
+        "badge": "7 päivän ilmainen kokeilu (Web)",
+        "highlight": true,
+        "summary": "Sisältää henkilökohtaisen 14 päivän suunnitelman ja valmentajaviestit. Verkkokampanjat koskevat vain verkkomaksua.",
+        "features": [
+          "Kaikki Premium-ominaisuudet",
+          "Henkilökohtainen 14 päivän harjoitussuunnitelma",
+          "Valmentajaviestit ja oppituntidiat",
+          "Kansainvälinen Discord (vain maksulliset tilaukset)"
+        ],
+        "cta": "Aloita verkossa"
+      }
+    ]
+  },
+  "blogSection": {
+    "pageTitle": "Jazzify Blogi (Suomi) — Jazzpiano, teoria ja kuunteluoppaat",
+    "heading": "Suositellut jazzoppaat",
+    "lead": "Käytännön artikkeleita jazzharjoittelusovelluksista, legendaarisista pianisteista ja perusvoicingeista.",
+    "tocLabel": "Sisällysluettelo",
+    "byPrefix": "Kirjoittaja:",
+    "publishedPrefix": "Julkaistu",
+    "relatedHeading": "Lisää artikkeleita"
+  },
+  "faq": {
+    "heading": "Usein kysytyt kysymykset",
+    "items": [
+      {
+        "q": "Millä kielellä Jazzify-sovellus toimii?",
+        "a": "Itse Jazzify-sovellus on tällä hetkellä englanninkielinen (sekä 8 tuettua pääkieltä). Tämä suomenkielinen sivu auttaa sinua pääsemään alkuun."
+      },
+      {
+        "q": "Toimivatko kampanja-alennukset iOS App Storessa?",
+        "a": "Eivät. Kampanja-alennukset koskevat vain verkkosivuston kautta tehtyjä tilauksia eivätkä iOS App Storen sovelluksen sisäisiä ostoja."
+      },
+      {
+        "q": "Kuka voi liittyä Discord-yhteisöön?",
+        "a": "Discord-yhteisö on tarkoitettu vain maksaville tilaajille (Premium tai Premium + Coaching). Kansainvälinen yhteisö pidetään erillään japanilaisesta yhteisöstä."
+      },
+      {
+        "q": "Voinko käyttää samaa tiliä verkossa ja iOS:llä?",
+        "a": "Kyllä, kurssit ja edistyminen synkronoituvat. Laskutus on kuitenkin sidottu yhteen alustaan kerrallaan."
+      }
+    ]
+  },
+  "footer": {
+    "terms": "Käyttöehdot",
+    "privacy": "Tietosuoja",
+    "contact": "Ota yhteyttä"
+  }
+}

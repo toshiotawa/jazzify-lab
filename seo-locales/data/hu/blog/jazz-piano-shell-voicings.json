@@ -1,0 +1,18 @@
+{
+  "slug": "jazz-piano-shell-voicings",
+  "title": "Shell voicingok jazz-zongorán: praktikus kéthangos alap",
+  "description": "Tanuld meg a jazz-zongora shell voicingokat: alaphang+terc és alaphang+szeptim maj7, 7, m7 és m7b5 akkordokra, fordítási szabályok és ii-V-I gyakorlatok.",
+  "category": "theory-voicings",
+  "categoryLabel": "Elmélet és Voicingok",
+  "publishedAt": "2026-07-15",
+  "toc": [
+    { "id": "miert-eleg-ket-hang", "label": "Miért elég két hang" },
+    { "id": "formak", "label": "Shell formák akkordtípusonként" },
+    { "id": "forditas", "label": "Fordítási szabály: tartsd stabilan a szeptimet" },
+    { "id": "ii-v-i", "label": "ii-V-I shell gyakorlat" },
+    { "id": "blues", "label": "Shellek a bluesban" },
+    { "id": "rootless", "label": "Shellektől a rootless voicingokig" },
+    { "id": "heti-terv", "label": "Heti terv mind a 12 hangnemben" }
+  ],
+  "bodyHtml": "<p>A <strong>jazz-zongora shell voicingok</strong> kéthangos fogások — általában alaphang + terc vagy alaphang + szeptim — amelyek tisztán kijelölik az akkord minőségét anélkül, hogy túlzsúfolnák a hangzást.</p><h2 id=\"miert-eleg-ket-hang\">Miért elég két hang</h2><p>A shell megadja az alaphangot és a meghatározó színezőhangot: a terc eldönti a dúr/moll jelleget, a szeptim pedig elválasztja a maj7-et a domináns 7-től. A kvintet gyakran elhagyjuk a jazzben.</p><h2 id=\"formak\">Shell formák akkordtípusonként</h2><p>C alaphanggal:</p><table><thead><tr><th>Típus</th><th>Alaphang + 3</th><th>Alaphang + 7</th><th>Megjegyzés</th></tr></thead><tbody><tr><td>maj7</td><td>C – E</td><td>C – B (H)</td><td>Nagy terc, nagy szeptim</td></tr><tr><td>7</td><td>C – E</td><td>C – Bb</td><td>Nagy terc, kis szeptim</td></tr><tr><td>m7</td><td>C – Eb</td><td>C – Bb</td><td>Kis terc, kis szeptim</td></tr><tr><td>m7b5</td><td>C – Eb</td><td>C – Bb</td><td>Kis terc, kis szeptim (b5 Gb 3 hangnál)</td></tr></tbody></table><h2 id=\"forditas\">Fordítási szabály: tartsd stabilan a szeptimet</h2><p>ii-V-I menetben vezesd simán a felső szólamot: <strong>Dm7</strong> (D–C) → <strong>G7</strong> (G–F) → <strong>Cmaj7</strong> (C–B). Gyakorold az 1–3 láncot is (D–F → G–B → C–E) C, F és Bb hangnemben.</p><h2 id=\"ii-v-i\">ii-V-I shell gyakorlat</h2><p>Játssz loopban 2 leütés Dm7-et, 2 leütés G7-et és 4 leütés Cmaj7-et metronómmal 2-re és 4-re, majd lépj tovább F-re és Bb-re, és add hozzá a tercet/szeptimet egy oktávval feljebb a jobb kézben.</p><h2 id=\"blues\">Shellek a bluesban</h2><p>F-bluesban használd az F7 (F–Eb), Bb7 (Bb–Ab) és C7 (C–Bb) fogásokat a bal kézben 1-re és 3-ra, majd egészítsd ki Charleston-ritmussal a jobb kézben.</p><h2 id=\"rootless\">Shellektől a rootless voicingokig</h2><p>Ha az 1–7 és 1–3 automatikusan megy, bőgőssel játszva hagyd el az alaphangot és csak a tercet és szeptimet (guide tones) játszd — ez az út az A és B típusú rootless voicingokhoz.</p><h2 id=\"heti-terv\">Heti terv mind a 12 hangnemben</h2><ul><li><strong>1–2. nap:</strong> Véletlenszerű alaphangokra maj7, 7 és m7 shellek.</li><li><strong>3–4. nap:</strong> ii-V-I (1–7) láncok hat hangnemben.</li><li><strong>5. nap:</strong> F-blues bal kéz shellekkel.</li><li><strong>6–7. nap:</strong> Egy standard A-része kotta nélkül, csak shellekkel.</li></ul>"
+}

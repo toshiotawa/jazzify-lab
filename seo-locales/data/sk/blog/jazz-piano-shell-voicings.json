@@ -1,0 +1,17 @@
+{
+  "slug": "jazz-piano-shell-voicings",
+  "title": "Shell voicingy na jazzovom klavíri: čisté 2-tónové akordy a spoje ii–V–I",
+  "description": "Ovládnite shell voicingy (základný tón + 3. a základný tón + 7.), plynulé vedenie hlasov v ii–V–I a F blues a 7-dňový plán pre 12 tónin.",
+  "category": "piano-technique",
+  "categoryLabel": "Klavírna technika",
+  "publishedAt": "2026-07-15",
+  "toc": [
+    { "id": "co-je-shell", "label": "Čo sú shell voicingy a prečo fungujú" },
+    { "id": "styri-akordy", "label": "Štyri základné typy akordov (od C)" },
+    { "id": "ii-v-i", "label": "Plynulé vedenie hlasov v ii–V–I" },
+    { "id": "f-blues", "label": "Prvé použitie v F blues" },
+    { "id": "na-rootless", "label": "Prechod k bezbasovým (rootless) voicingom" },
+    { "id": "7-dnovy-plan", "label": "7-dňový plán pre všetkých 12 tónin" }
+  ],
+  "bodyHtml": "<p><strong>Shell voicing</strong> je najčistejší spôsob, ako zahrať jazzový akord len dvoma kľúčovými tónmi: <strong>základný tón + tercia (1–3)</strong> alebo <strong>základný tón + septima (1–7)</strong>. Namiesto preplnených akordov získate priezračný základ a voľnú pravú ruku na improvizáciu.</p><h2 id=\"co-je-shell\">Čo sú shell voicingy a prečo fungujú</h2><p>Charakter septakordu určujú vodiace tóny (guide tones): <strong>tercia</strong> (dur/mol) a <strong>septima</strong> (maj7 alebo dominantná 7). Kvinta farbu akordu takmer nemení, preto ju možno vynechať.</p><h2 id=\"styri-akordy\">Štyri základné typy akordov (od C)</h2><table><thead><tr><th>Akord</th><th>Základ + 3. (1–3)</th><th>Základ + 7. (1–7)</th><th>Poznámka</th></tr></thead><tbody><tr><td>Cmaj7</td><td>C – E</td><td>C – B</td><td>Jasný durový charakter</td></tr><tr><td>C7</td><td>C – E</td><td>C – Bb</td><td>Dominantné napätie (blues a V7)</td></tr><tr><td>Cm7</td><td>C – Eb</td><td>C – Bb</td><td>Teplá molová farba</td></tr><tr><td>Cm7b5</td><td>C – Eb</td><td>C – Bb</td><td>Pri 3 tónoch pridajte b5 (Gb)</td></tr></tbody></table><h2 id=\"ii-v-i\">Plynulé vedenie hlasov v ii–V–I</h2><p>V C dur pri postupe <strong>Dm7 → G7 → Cmaj7</strong> fungujú dva prirodzené reťazce:</p><ul><li><strong>Štart s 1–7:</strong> Dm7 (D–C) → G7 (G–F) → Cmaj7 (C–B). Vodiace tóny klesajú plynulo po poltónoch.</li><li><strong>Štart s 1–3:</strong> Dm7 (D–F) → G7 (G–B) → Cmaj7 (C–E).</li></ul><h2 id=\"f-blues\">Prvé použitie v F blues</h2><p>Tri dominantné shell voicingy pokryjú celé F blues: <strong>F7 (F–Eb)</strong>, <strong>Bb7 (Bb–Ab)</strong> a <strong>C7 (C–Bb)</strong>. Ľavá ruka drží stabilný rytmus a pravá pridáva jednoduché bluesové frázy.</p><h2 id=\"na-rootless\">Prechod k bezbasovým (rootless) voicingom</h2><p>Keď sú shell voicingy automatické, pridajte tretí tón (napr. D–F–C pre Dm7) a pri hre s basistom vypustite základný tón — plynule tak prejdete k rootless voicingom v štýle Billa Evansa.</p><h2 id=\"7-dnovy-plan\">7-dňový plán pre všetkých 12 tónin</h2><ol><li><strong>Deň 1–2:</strong> cvičte ii–V–I v C, F a Bb (oba reťazce).</li><li><strong>Deň 3–4:</strong> preneste do Eb, Ab a Db.</li><li><strong>Deň 5:</strong> zahrajte celé F blues len s 1–7 shell voicingami.</li><li><strong>Deň 6:</strong> pridajte G, D, A, E, B a F#.</li><li><strong>Deň 7:</strong> nastavte metronóm na 2. a 4. dobu a improvizujte pravou rukou.</li></ol>"
+}

@@ -1,0 +1,169 @@
+{
+  "seo": {
+    "title": "Jazzify — Aprenda piano jazz e improvisação no iOS com feedback em tempo real",
+    "description": "Pratique acordes de jazz, improvisação, percepção auditiva e ritmo como um jogo no seu próprio instrumento via MIDI ou microfone. Baixe o app Jazzify na App Store."
+  },
+  "nav": {
+    "home": "Início",
+    "features": "Recursos",
+    "modes": "Modos de jogo",
+    "pricing": "Planos",
+    "blog": "Blog"
+  },
+  "cta": {
+    "webPrimary": "Baixar na App Store (iOS)",
+    "appStoreSecondary": "Baixar na App Store (iOS)",
+    "appStorePrimary": "Baixar na App Store (iOS)",
+    "blogBoxHeading": "Pratique jazz no seu próprio instrumento com o app Jazzify para iOS",
+    "blogBoxBody": "Transforme teoria em prática real no iPhone e iPad com reconhecimento MIDI e de microfone em tempo real, modos de jogo e um plano estruturado de 14 dias."
+  },
+  "disclosures": {
+    "uiLanguageTitle": "Idioma do aplicativo",
+    "uiLanguageBody": "O aplicativo Jazzify está atualmente disponível com interface em inglês (além de 8 idiomas principais suportados).",
+    "billingTitle": "Assinatura no app e descontos",
+    "billingBody": "Os descontos de campanhas promocionais da Web não se aplicam a compras dentro do aplicativo (in-app) na App Store. Consulte os preços em moeda local diretamente na App Store."
+  },
+  "hero": {
+    "eyebrow": "Aplicativo de prática de jazz para iOS",
+    "title": "Saiba exatamente o que praticar hoje — no seu próprio instrumento.",
+    "subtitle": "O Jazzify combina um plano estruturado de 14 dias com modos de jogo interativos para acordes, improvisação, ouvido e ritmo. Cada nota tocada no seu instrumento é avaliada em tempo real.",
+    "imageAlt": "Tela do jogo Jazzify com reconhecimento de notas em tempo real"
+  },
+  "features": {
+    "heading": "Por que o Jazzify funciona",
+    "lead": "Muitos músicos entendem a teoria, mas travam na hora de tocar. O Jazzify encurta o caminho entre entender uma ideia e tocá-la de verdade.",
+    "items": [
+      {
+        "title": "Um plano claro para cada dia",
+        "body": "Um questionário rápido monta um plano de 14 dias com tarefas objetivas para o estudo de hoje."
+      },
+      {
+        "title": "Pratique jogando",
+        "body": "Fixe voicings, frases e groove em partidas curtas com feedback instantâneo."
+      },
+      {
+        "title": "No seu próprio instrumento",
+        "body": "Conecte um teclado MIDI ou piano digital no iPhone/iPad, ou use o microfone com violão, guitarra, saxofone, baixo, sopros ou voz."
+      }
+    ]
+  },
+  "instruments": {
+    "heading": "Pratique com o instrumento que você já tem",
+    "lead": "Tanto por conexão MIDI quanto por microfone, você treina com os mesmos cursos e modos de jogo.",
+    "midi": {
+      "badge": "Conexão MIDI",
+      "title": "Piano e teclados",
+      "body": "Conecte seu teclado MIDI ou piano digital (recomendado 49+ teclas) via USB no iPhone ou iPad para leitura precisa de cada acorde."
+    },
+    "mic": {
+      "badge": "Entrada de microfone",
+      "title": "Guitarra, sopros, baixo e voz",
+      "body": "O Jazzify detecta sua afinação em tempo real pelo microfone do celular ou por uma interface de áudio. Use fones de ouvido para evitar vazamento do acompanhamento."
+    }
+  },
+  "modes": {
+    "heading": "Três modos de jogo para manter a constância",
+    "lead": "Repetição musical com groove e resposta imediata em vez de escalas mecânicas.",
+    "items": [
+      {
+        "title": "Chord Run",
+        "body": "Toque acordes para correr e saltar até dominar os principais voicings de jazz por reflexo."
+      },
+      {
+        "title": "Survival",
+        "body": "Toque as notas e acordes certos no tempo sobre a base rítmica até o cronômetro zerar."
+      },
+      {
+        "title": "Battle",
+        "body": "Ouça uma frase de jazz e responda imediatamente no seu instrumento para conectar ouvido e mãos."
+      }
+    ]
+  },
+  "roadmap": {
+    "heading": "Seu primeiro marco: tocar um C blues completo",
+    "lead": "Avance no seu ritmo — a tela mostra sempre qual é o próximo passo.",
+    "steps": [
+      { "label": "Passo 1", "title": "Improvisar com 1 a 2 notas", "body": "Crie frases simples sobre uma base real de blues." },
+      { "label": "Passo 2", "title": "Acordes essenciais", "body": "Pratique acordes de blues e shell voicings até encontrá-los sem hesitar." },
+      { "label": "Passo 3", "title": "Ritmo e swing", "body": "Mantenha a pulsação firme dentro do groove." },
+      { "label": "Passo 4", "title": "Seguir a forma de 12 compassos", "body": "Conecte acordes e frases ao longo de toda a progressão." },
+      { "label": "Passo 5", "title": "Tocar do início ao fim", "body": "Execute um C blues completo: tema, improvisação e encerramento." }
+    ]
+  },
+  "community": {
+    "badge": "Apenas planos pagos",
+    "heading": "Comunidade internacional no Discord",
+    "body": "Troque dicas de estudo e mantenha a motivação com outros músicos de jazz. O acesso ao Discord é exclusivo para assinantes de planos pagos e não está incluído no plano gratuito.",
+    "separationNote": "Importante: a comunidade internacional no Discord é exclusiva para membros pagos e é mantida separada da comunidade japonesa."
+  },
+  "pricing": {
+    "heading": "Planos disponíveis no iOS (App Store)",
+    "lead": "Comece gratuitamente no aplicativo iOS e confira os planos pagos com valores em moeda local diretamente na App Store.",
+    "plans": [
+      {
+        "name": "Gratuito (Free)",
+        "price": "Grátis",
+        "suffix": "",
+        "badge": null,
+        "highlight": false,
+        "summary": "Experimente os recursos essenciais e teste sua conexão MIDI ou de microfone no iPhone/iPad.",
+        "features": [
+          "Exercícios iniciais de prática",
+          "Teste de MIDI e microfone",
+          "Sem cobrança automática"
+        ],
+        "cta": "Baixar grátis na App Store"
+      },
+      {
+        "name": "Planos pagos (App Store)",
+        "price": "Preço local",
+        "suffix": "na App Store",
+        "badge": "Assinatura via iOS",
+        "highlight": true,
+        "summary": "Desbloqueie todos os cursos, modos de jogo e a comunidade internacional no Discord diretamente pelo aplicativo iOS.",
+        "features": [
+          "Todos os cursos e exercícios direcionados",
+          "Todos os modos de jogo (Chord Run, Survival, Battle)",
+          "Comunidade internacional no Discord (apenas planos pagos)",
+          "Cobrança segura via Apple App Store em moeda local"
+        ],
+        "cta": "Ver planos na App Store"
+      }
+    ]
+  },
+  "blogSection": {
+    "pageTitle": "Blog Jazzify (Português do Brasil) — Piano jazz, teoria e escuta",
+    "heading": "Guias de jazz em destaque",
+    "lead": "Artigos práticos sobre aplicativos de estudo, pianistas lendários e voicings essenciais.",
+    "tocLabel": "Índice",
+    "byPrefix": "Por",
+    "publishedPrefix": "Publicado em",
+    "relatedHeading": "Mais artigos"
+  },
+  "faq": {
+    "heading": "Perguntas frequentes",
+    "items": [
+      {
+        "q": "Em qual idioma o aplicativo Jazzify funciona?",
+        "a": "O aplicativo Jazzify é oferecido atualmente com interface em inglês (além de 8 idiomas principais suportados). Esta página em português brasileiro ajuda você a conhecer o app."
+      },
+      {
+        "q": "Descontos de campanhas da Web funcionam na App Store?",
+        "a": "Não. Descontos de campanhas promocionais da Web não se aplicam a compras dentro do aplicativo (in-app) na iOS App Store."
+      },
+      {
+        "q": "Quem pode entrar na comunidade do Discord?",
+        "a": "A comunidade do Discord é exclusiva para assinantes de planos pagos e funciona de forma separada da comunidade japonesa."
+      },
+      {
+        "q": "Posso conectar teclado MIDI no iPhone ou iPad?",
+        "a": "Sim! Basta conectar seu teclado MIDI via cabo USB no aplicativo Jazzify para iOS e começar a praticar."
+      }
+    ]
+  },
+  "footer": {
+    "terms": "Termos",
+    "privacy": "Privacidade",
+    "contact": "Contato"
+  }
+}

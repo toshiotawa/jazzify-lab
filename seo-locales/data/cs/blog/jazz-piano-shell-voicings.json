@@ -1,0 +1,18 @@
+{
+  "slug": "jazz-piano-shell-voicings",
+  "title": "Shell voicings na jazzovém klavíru: praktický dvoutónový základ",
+  "description": "Naučte se shell voicings na jazzovém klavíru: základní tón+tercie a základní tón+septima pro maj7, 7, m7 a m7b5, pravidla obratů, ii-V-I a cvičení ve 12 tóninách.",
+  "category": "theory-voicings",
+  "categoryLabel": "Teorie a Voicings",
+  "publishedAt": "2026-07-15",
+  "toc": [
+    { "id": "proc-dva-tony", "label": "Proč stačí dva tóny" },
+    { "id": "typy-shell", "label": "Tvary shell pro každý typ akordu" },
+    { "id": "obraty", "label": "Pravidlo obratů: udržte septimu stabilní" },
+    { "id": "ii-v-i", "label": "Cvičení ii-V-I se shells" },
+    { "id": "blues", "label": "Shells v blues" },
+    { "id": "k-rootless", "label": "Od shells k rootless voicings" },
+    { "id": "tydenni-plan", "label": "Týdenní plán ve všech 12 tóninách" }
+  ],
+  "bodyHtml": "<p><strong>Shell voicings na jazzovém klavíru</strong> jsou dvoutónové hmaty — obvykle základní tón + tercie nebo základní tón + septima — které okamžitě určují kvalitu akordu bez zahuštění zvuku. Představují nejrychlejší cestu od teorie k plynulému doprovodu standardů.</p><h2 id=\"proc-dva-tony\">Proč stačí dva tóny</h2><p>Shell sděluje základní tón i určující barevný tón: tercie rozlišuje dur a moll, septima odděluje maj7 od dominantního 7. Kvinta se v jazzu často vynechává, protože přidává málo funkční informace.</p><h2 id=\"typy-shell\">Tvary shell pro každý typ akordu</h2><p>Na příkladu tónu C:</p><table><thead><tr><th>Typ akordu</th><th>Základní + 3</th><th>Základní + 7</th><th>Poznámka</th></tr></thead><tbody><tr><td>maj7</td><td>C – E</td><td>C – B (H)</td><td>Velká tercie, velká septima</td></tr><tr><td>7</td><td>C – E</td><td>C – Bb</td><td>Velká tercie, malá septima</td></tr><tr><td>m7</td><td>C – Eb</td><td>C – Bb</td><td>Malá tercie, malá septima</td></tr><tr><td>m7b5</td><td>C – Eb</td><td>C – Bb</td><td>Malá tercie, malá septima (b5 Gb při rozšíření na 3 tóny)</td></tr></tbody></table><h2 id=\"obraty\">Pravidlo obratů: udržte septimu stabilní</h2><p>V postupu ii-V-I veďte vrchní hlas plynule bez velkých skoků: <strong>Dm7</strong> (D–C) → <strong>G7</strong> (G–F) → <strong>Cmaj7</strong> (C–B). Procvičte také řetězec 1–3 (D–F → G–B → C–E) v tóninách C, F a Bb.</p><h2 id=\"ii-v-i\">Cvičení ii-V-I se shells</h2><p>Hrajte ve smyčce 2 doby Dm7, 2 doby G7 a 4 doby Cmaj7 s metronomem na 2 a 4. Pokračujte do F (Gm7–C7–Fmaj7) a Bb (Cm7–F7–Bbmaj7) a později přidejte tercii a septimu o oktávu výše v pravé ruce.</p><h2 id=\"blues\">Shells v blues</h2><p>V F-blues hrajte F7 (F–Eb), Bb7 (Bb–Ab) a C7 (C–Bb) v levé ruce na 1. a 3. dobu a poté doplňte rytmus Charleston v pravé ruce.</p><h2 id=\"k-rootless\">Od shells k rootless voicings</h2><p>Jakmile máte 1–7 a 1–3 automatizované, při hře s basistou vypusťte základní tón a hrajte pouze tercii a septimu (guide tones) — přímý vstup k rootless voicings typu A a B.</p><h2 id=\"tydenni-plan\">Týdenní plán ve všech 12 tóninách</h2><ul><li><strong>Den 1–2:</strong> Vylosujte základní tón a ihned zahrajte shells maj7, 7 a m7.</li><li><strong>Den 3–4:</strong> Postupy ii-V-I (1–7) v šesti tóninách.</li><li><strong>Den 5:</strong> F-blues pouze se shells v levé ruce.</li><li><strong>Den 6–7:</strong> Část A vybraného standardu zpaměti pouze se shells.</li></ul>"
+}

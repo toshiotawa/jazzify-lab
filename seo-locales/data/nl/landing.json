@@ -1,0 +1,183 @@
+{
+  "seo": {
+    "title": "Jazzify — Leer jazzpiano en improvisatie met realtime feedback",
+    "description": "Oefen jazzakkoorden, improvisatie, gehoortraining en ritme als een game op je eigen instrument via MIDI of microfoon. Inclusief persoonlijk 14-dagen oefenplan."
+  },
+  "nav": {
+    "home": "Home",
+    "features": "Functies",
+    "modes": "Spelmodi",
+    "pricing": "Prijzen",
+    "blog": "Blog"
+  },
+  "cta": {
+    "webPrimary": "Gratis starten op Web",
+    "appStoreSecondary": "Download in de App Store (iOS)",
+    "appStorePrimary": "Download in de App Store (iOS)",
+    "blogBoxHeading": "Oefen jazz direct op je eigen instrument met Jazzify",
+    "blogBoxBody": "Zet theorie om in echt spel met realtime MIDI- en microfoonherkenning, gamified drills en een persoonlijk 14-dagen plan."
+  },
+  "disclosures": {
+    "uiLanguageTitle": "Taal van de app",
+    "uiLanguageBody": "De Jazzify-app zelf wordt momenteel aangeboden met een Engelstalige interface (en 8 ondersteunde hoofdtalen).",
+    "billingTitle": "Betaling & campagnekorting",
+    "billingBody": "Campagnekortingen gelden uitsluitend bij afrekenen via het web en zijn niet van toepassing op in-app aankopen via de iOS App Store."
+  },
+  "hero": {
+    "eyebrow": "Jazz oefenapp voor Web & iOS",
+    "title": "Weet elke dag precies wat je moet oefenen — op je eigen instrument.",
+    "subtitle": "Jazzify combineert een gestructureerd 14-dagen oefenplan met interactieve spelmodi voor akkoorden, improvisatie, gehoortraining en ritme. Elke noot wordt in realtime beoordeeld.",
+    "imageAlt": "Jazzify gameplay-scherm met realtime notenherkenning"
+  },
+  "features": {
+    "heading": "Waarom Jazzify werkt",
+    "lead": "Veel muzikanten begrijpen de theorie, maar weten aan de toetsen niet wat ze als volgende moeten spelen. Jazzify verkleint de afstand tussen begrip en echt spel.",
+    "items": [
+      {
+        "title": "Elke dag een duidelijk plan",
+        "body": "Op basis van een korte vragenlijst ontvang je een 14-dagen oefenplan met concrete dagelijkse taken."
+      },
+      {
+        "title": "Oefen terwijl je speelt",
+        "body": "Drill akkoordgrepen, toonladders en frasering in korte, verslavende spelrondes met directe feedback."
+      },
+      {
+        "title": "Op jouw eigen instrument",
+        "body": "Sluit een MIDI-keyboard of digitale piano aan, of gebruik de microfoon voor gitaar, saxofoon, bas, blazers of zang."
+      }
+    ]
+  },
+  "instruments": {
+    "heading": "Speel op het instrument dat je al hebt",
+    "lead": "Of je nu piano of een melodie-instrument speelt, je traint met dezelfde cursussen en spelmodi.",
+    "midi": {
+      "badge": "MIDI-verbinding",
+      "title": "Piano & keyboards",
+      "body": "Sluit je MIDI-keyboard of digitale piano (aanbevolen: 49+ toetsen) via USB aan op pc, Mac, iPhone of iPad voor nauwkeurige akkoord- en nootherkenning."
+    },
+    "mic": {
+      "badge": "Microfooninvoer",
+      "title": "Gitaar, blazers, bas & zang",
+      "body": "Jazzify analyseert je toonhoogte in realtime via de ingebouwde microfoon of een audio-interface. Gebruik een koptelefoon zodat de begeleiding niet meelekkert."
+    }
+  },
+  "modes": {
+    "heading": "Drie spelmodi die je laten doorspelen",
+    "lead": "Geen droge oefeningen zonder context, maar gerichte herhaling met tempo en groove.",
+    "items": [
+      {
+        "title": "Chord Run",
+        "body": "Speel akkoorden om te rennen en te springen totdat essentiële jazzvoicings een reflex worden."
+      },
+      {
+        "title": "Survival",
+        "body": "Speel de juiste noten en akkoorden in de maat en blijf overeind over de backingtrack tot de tijd om is."
+      },
+      {
+        "title": "Battle",
+        "body": "Luister naar een jazzfrase en speel deze direct na op je instrument om je gehoor en handen te verbinden."
+      }
+    ]
+  },
+  "roadmap": {
+    "heading": "Jouw eerste mijlpaal: een volledige C-blues spelen",
+    "lead": "Volg de stappen in je eigen tempo — het scherm laat altijd zien wat je volgende oefening is.",
+    "steps": [
+      { "label": "Stap 1", "title": "Improviseer met 1 à 2 noten", "body": "Maak eigen korte frasen over een echte bluesbegeleiding." },
+      { "label": "Stap 2", "title": "Essentiële akkoorden", "body": "Leer bluesakkoorden en shell voicings blindelings pakken." },
+      { "label": "Stap 3", "title": "Ritme en swing", "body": "Blijf strak in de groove met consistente timing." },
+      { "label": "Stap 4", "title": "De 12-maten vorm volgen", "body": "Verbind akkoorden en frasen door de hele bluesvorm heen." },
+      { "label": "Stap 5", "title": "Van begin tot eind spelen", "body": "Speel een complete C-blues: thema, improvisatie en slot." }
+    ]
+  },
+  "community": {
+    "badge": "Betaalde leden",
+    "heading": "Internationale Discord-community",
+    "body": "Wissel oefentips uit en blijf gemotiveerd in onze internationale Discord-community. Toegang is exclusief voor leden met een betaald abonnement (Premium of Premium + Coaching) en niet inbegrepen in het gratis abonnement.",
+    "separationNote": "Let op: de internationale Discord-community is uitsluitend voor betalende leden en staat volledig los van de Japanse community."
+  },
+  "pricing": {
+    "heading": "Abonnementen",
+    "lead": "Begin gratis zonder creditcard en upgrade wanneer je toegang wilt tot alle cursussen, spelmodi en coaching. Prijzen zijn in USD.",
+    "plans": [
+      {
+        "name": "Free",
+        "price": "$0",
+        "suffix": "",
+        "badge": null,
+        "highlight": false,
+        "summary": "Probeer de kernfunctionaliteit en test je MIDI- of microfoonverbinding.",
+        "features": [
+          "Basisoefeningen en introductie",
+          "MIDI- en microfooncheck",
+          "Geen creditcard vereist"
+        ],
+        "cta": "Gratis starten"
+      },
+      {
+        "name": "Premium Maandelijks",
+        "price": "$24.99",
+        "suffix": "/maand",
+        "badge": null,
+        "highlight": false,
+        "summary": "Volledige toegang tot alle cursussen, spelmodi en voortgangsregistratie.",
+        "features": [
+          "Alle cursussen en gerichte drills",
+          "Alle spelmodi (Chord Run, Survival, Battle)",
+          "Internationale Discord-community (alleen betaalde plannen)"
+        ],
+        "cta": "Start Premium op Web"
+      },
+      {
+        "name": "Premium + Coaching",
+        "price": "$59.99",
+        "suffix": "/maand",
+        "badge": "7 dagen gratis proefperiode (Web)",
+        "highlight": true,
+        "summary": "Inclusief persoonlijk 14-dagen oefenplan en coachberichten. Web-campagneaanbiedingen gelden alleen via Web-checkout.",
+        "features": [
+          "Alle Premium-functies inbegrepen",
+          "Persoonlijk 14-dagen oefenplan",
+          "Coachberichten en speciale les-slides",
+          "Internationale Discord-community (alleen betaalde plannen)"
+        ],
+        "cta": "Start op Web"
+      }
+    ]
+  },
+  "blogSection": {
+    "pageTitle": "Jazzify Blog (Nederlands) — Jazzpiano, theorie en luistergidsen",
+    "heading": "Uitgelichte jazzgidsen",
+    "lead": "Praktische artikelen over jazz-oefenapps, legendarische pianisten en fundamentele voicings.",
+    "tocLabel": "Inhoudsopgave",
+    "byPrefix": "Door",
+    "publishedPrefix": "Gepubliceerd op",
+    "relatedHeading": "Meer artikelen"
+  },
+  "faq": {
+    "heading": "Veelgestelde vragen",
+    "items": [
+      {
+        "q": "In welke taal is de Jazzify-app beschikbaar?",
+        "a": "De Jazzify-app zelf draait momenteel met een Engelstalige gebruikersinterface (plus 8 ondersteunde hoofdtalen). Deze Nederlandstalige pagina helpt je snel op weg."
+      },
+      {
+        "q": "Gelden campagnekortingen ook in de iOS App Store?",
+        "a": "Nee. Campagnekortingen zijn uitsluitend van toepassing bij afrekenen via het web en gelden niet voor in-app aankopen via de iOS App Store."
+      },
+      {
+        "q": "Wie heeft toegang tot de Discord-community?",
+        "a": "De Discord-community is alleen beschikbaar voor betalende leden (Premium of Premium + Coaching). De internationale community wordt gescheiden gehouden van de Japanse community."
+      },
+      {
+        "q": "Kan ik hetzelfde account op Web en iOS gebruiken?",
+        "a": "Ja, je cursussen en voortgang worden gesynchroniseerd. De facturering is echter gekoppeld aan één platform (Web of iOS)."
+      }
+    ]
+  },
+  "footer": {
+    "terms": "Voorwaarden",
+    "privacy": "Privacy",
+    "contact": "Contact"
+  }
+}

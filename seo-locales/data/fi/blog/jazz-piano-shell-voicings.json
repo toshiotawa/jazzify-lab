@@ -1,0 +1,18 @@
+{
+  "slug": "jazz-piano-shell-voicings",
+  "title": "Shell voicingit jazzpianolla: käytännöllinen kahden äänen perusta",
+  "description": "Opi jazzpianon shell voicingit: pohjasävel+terssi ja pohjasävel+septimi soinnuille maj7, 7, m7 ja m7b5, käännössäännöt, ii-V-I-harjoitukset ja blues.",
+  "category": "theory-voicings",
+  "categoryLabel": "Teoria & Voicingit",
+  "publishedAt": "2026-07-15",
+  "toc": [
+    { "id": "miksi-kaksi-aanta", "label": "Miksi kaksi ääntä riittää" },
+    { "id": "muodot", "label": "Shell-muodot eri sointutyypeille" },
+    { "id": "kaannossaanto", "label": "Käännössääntö: pidä septimi vakaana" },
+    { "id": "ii-v-i", "label": "ii-V-I shell-harjoitus" },
+    { "id": "blues", "label": "Shellit bluesissa" },
+    { "id": "rootless", "label": "Shelleistä rootless voicingeihin" },
+    { "id": "viikkosuunnitelma", "label": "Viikkosuunnitelma kaikissa 12 sävellajissa" }
+  ],
+  "bodyHtml": "<p><strong>Jazzpianon shell voicingit</strong> ovat kahden äänen otteita — yleensä pohjasävel + terssi tai pohjasävel + septimi — jotka kertovat soinnun laadun selkeästi tukkimatta sointia. Ne ovat nopein tie teoriasta oikeaan standardien säestämiseen.</p><h2 id=\"miksi-kaksi-aanta\">Miksi kaksi ääntä riittää</h2><p>Shell ilmaisee pohjasävelen ja soinnun ratkaisevan värisävelen: terssi erottaa duurin ja mollin, ja septimi erottaa maj7-soinnun dominantti-7:stä. Kvintti jätetään jazzissa usein pois, jotta laajennuksille jää tilaa.</p><h2 id=\"muodot\">Shell-muodot eri sointutyypeille</h2><p>Esimerkkinä C-pohjasävel:</p><table><thead><tr><th>Sointutyyppi</th><th>Pohjasävel + 3</th><th>Pohjasävel + 7</th><th>Huomio</th></tr></thead><tbody><tr><td>maj7</td><td>C – E</td><td>C – B (H)</td><td>Suuri terssi, suuri septimi</td></tr><tr><td>7</td><td>C – E</td><td>C – Bb</td><td>Suuri terssi, pieni septimi</td></tr><tr><td>m7</td><td>C – Eb</td><td>C – Bb</td><td>Pieni terssi, pieni septimi</td></tr><tr><td>m7b5</td><td>C – Eb</td><td>C – Bb</td><td>Pieni terssi, pieni septimi (b5 Gb lisätään 3-äänisessä)</td></tr></tbody></table><h2 id=\"kaannossaanto\">Käännössääntö: pidä septimi vakaana</h2><p>Liiku ii-V-I-kierrossa sulavasti ylä-ääntä hyppyyttämättä: <strong>Dm7</strong> (D–C) → <strong>G7</strong> (G–F) → <strong>Cmaj7</strong> (C–B). Harjoittele myös 1–3-ketju (D–F → G–B → C–E) sävellajeissa C, F ja Bb.</p><h2 id=\"ii-v-i\">ii-V-I shell-harjoitus</h2><p>Soita luupissa 2 iskua Dm7, 2 iskua G7 ja 4 iskua Cmaj7 metronomin klikatessa iskuilla 2 ja 4. Siirry sitten F:ään (Gm7–C7–Fmaj7) ja Bb:hen (Cm7–F7–Bbmaj7) ja lisää myöhemmin terssi ja septimi oktaavia ylempänä oikeaan käteen.</p><h2 id=\"blues\">Shellit bluesissa</h2><p>F-bluesissa soita F7 (F–Eb), Bb7 (Bb–Ab) ja C7 (C–Bb) vasemmalla kädellä iskuilla 1 ja 3, ja lisää sitten Charleston-rytmi oikeaan käteen.</p><h2 id=\"rootless\">Shelleistä rootless voicingeihin</h2><p>Kun 1–7 ja 1–3 tulevat automaattisesti, jätä basistin kanssa soittaessasi pohjasävel pois ja soita vain terssi ja septimi (guide tonet) — suora portti Type A- ja Type B -rootless voicingeihin.</p><h2 id=\"viikkosuunnitelma\">Viikkosuunnitelma kaikissa 12 sävellajissa</h2><ul><li><strong>Päivä 1–2:</strong> Valitse satunnainen pohjasävel ja soita maj7-, 7- ja m7-shellit heti.</li><li><strong>Päivä 3–4:</strong> ii-V-I 1–7 -ketjut kuudessa sävellajissa.</li><li><strong>Päivä 5:</strong> F-blues vasemman käden shelleillä.</li><li><strong>Päivä 6–7:</strong> Yhden standardin A-osa ulkoa pelkillä shelleillä.</li></ul>"
+}

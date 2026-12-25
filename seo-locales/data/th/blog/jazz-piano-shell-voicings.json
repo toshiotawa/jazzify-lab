@@ -1,0 +1,17 @@
+{
+  "slug": "jazz-piano-shell-voicings",
+  "title": "คู่มือ Shell Voicings เปียโนแจ๊ส: คอร์ด 2 โน้ตที่คมชัดและการเชื่อม ii–V–I",
+  "description": "เรียนรู้เชลล์วอยซิ่งแบบ Root + 3rd และ Root + 7th การเชื่อมเสียงใน ii–V–I และ F Blues พร้อมแผนฝึก 7 วันครบทั้ง 12 คีย์",
+  "category": "piano-technique",
+  "categoryLabel": "เทคนิคเปียโน",
+  "publishedAt": "2026-07-15",
+  "toc": [
+    { "id": "what-is-shell", "label": "Shell Voicing คืออะไร และทำไมถึงได้ผล" },
+    { "id": "four-chords", "label": "4 ชนิดคอร์ดพื้นฐาน (เริ่มจาก C)" },
+    { "id": "ii-v-i", "label": "การเชื่อมเสียงแบบลื่นไหลใน ii–V–I" },
+    { "id": "f-blues", "label": "เริ่มฝึกจริงกับ F Blues" },
+    { "id": "to-rootless", "label": "ต่อยอดสู่ Rootless Voicings" },
+    { "id": "7-day-plan", "label": "แผนฝึก 7 วันครบทั้ง 12 คีย์" }
+  ],
+  "bodyHtml": "<p><strong>Shell Voicing</strong> คือวิธีจับคอร์ดแจ๊สที่สะอาดและชัดที่สุดโดยใช้เพียง 2 โน้ตหลักคือ <strong>Root + 3rd (1–3)</strong> หรือ <strong>Root + 7th (1–7)</strong> ช่วยให้มือซ้ายไม่รกและเปิดพื้นที่ให้มือขวาอิมโพรไวส์ได้อย่างอิสระ</p><h2 id=\"what-is-shell\">Shell Voicing คืออะไร และทำไมถึงได้ผล</h2><p>สีสันของคอร์ดเซเวนท์กำหนดโดย Guide Tones ได้แก่ <strong>โน้ตตัวที่ 3</strong> (เมเจอร์หรือไมเนอร์) และ <strong>โน้ตตัวที่ 7</strong> (maj7 หรือ dominant 7) ส่วนโน้ตตัวที่ 5 มักไม่เปลี่ยนอารมณ์คอร์ดจึงละไว้ได้</p><h2 id=\"four-chords\">4 ชนิดคอร์ดพื้นฐาน (เริ่มจาก C)</h2><table><thead><tr><th>คอร์ด</th><th>Root + 3rd (1–3)</th><th>Root + 7th (1–7)</th><th>หมายเหตุ</th></tr></thead><tbody><tr><td>Cmaj7</td><td>C – E</td><td>C – B</td><td>อารมณ์เมเจอร์สว่างใส</td></tr><tr><td>C7</td><td>C – E</td><td>C – Bb</td><td>แรงตึงแบบโดมิแนนท์ (บลูส์และ V7)</td></tr><tr><td>Cm7</td><td>C – Eb</td><td>C – Bb</td><td>สีสันไมเนอร์อบอุ่น</td></tr><tr><td>Cm7b5</td><td>C – Eb</td><td>C – Bb</td><td>เมื่อเพิ่มเป็น 3 โน้ตให้ใส่ b5 (Gb)</td></tr></tbody></table><h2 id=\"ii-v-i\">การเชื่อมเสียงแบบลื่นไหลใน ii–V–I</h2><p>ในคีย์ C เมเจอร์ สำหรับ <strong>Dm7 → G7 → Cmaj7</strong> มีสองแนวทางหลัก:</p><ul><li><strong>เริ่มด้วย 1–7:</strong> Dm7 (D–C) → G7 (G–F) → Cmaj7 (C–B) โน้ตนำทางจะเคลื่อนลงทีละครึ่งเสียงอย่างนุ่มนวล</li><li><strong>เริ่มด้วย 1–3:</strong> Dm7 (D–F) → G7 (G–B) → Cmaj7 (C–E)</li></ul><h2 id=\"f-blues\">เริ่มฝึกจริงกับ F Blues</h2><p>ใช้เพียง 3 เชลล์วอยซิ่งโดมิแนนท์ก็เล่น F Blues ได้ครบทั้งฟอร์ม: <strong>F7 (F–Eb)</strong>, <strong>Bb7 (Bb–Ab)</strong> และ <strong>C7 (C–Bb)</strong> คุมจังหวะมือซ้ายให้นิ่งแล้วเพิ่มวลีบลูส์ง่าย ๆ ด้วยมือขวา</p><h2 id=\"to-rootless\">ต่อยอดสู่ Rootless Voicings</h2><p>เมื่อจับเชลล์วอยซิ่งได้โดยไม่ต้องคิด ให้เพิ่มโน้ตตัวที่ 3 (เช่น D–F–C ใน Dm7) แล้วค่อยตัด Root ออกเมื่อเล่นร่วมกับมือเบส เพื่อก้าวสู่ Rootless Voicings สไตล์ Bill Evans</p><h2 id=\"7-day-plan\">แผนฝึก 7 วันครบทั้ง 12 คีย์</h2><ol><li><strong>วันที่ 1–2:</strong> ฝึก ii–V–I ในคีย์ C, F และ Bb (ทั้งสองรูปแบบ)</li><li><strong>วันที่ 3–4:</strong> ขยายไปยัง Eb, Ab และ Db</li><li><strong>วันที่ 5:</strong> เล่น F Blues ทั้งเพลงด้วยเชลล์วอยซิ่ง 1–7 เท่านั้น</li><li><strong>วันที่ 6:</strong> เพิ่มคีย์ G, D, A, E, B และ F#</li><li><strong>วันที่ 7:</strong> เปิดเมโทรนอมที่จังหวะ 2 และ 4 แล้วฝึกอิมโพรไวส์ด้วยมือขวา</li></ol>"
+}

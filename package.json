@@ -9,7 +9,9 @@
   ],
   "scripts": {
     "dev": "vite",
-    "build": "npm run build:app && npm run build:blog && npm run build:blog:i18n -- --locale=de && npm run build:blog:i18n -- --locale=fr && npm run build:blog:i18n -- --locale=ko && npm run build:blog:i18n -- --locale=zh-Hant && npm run build:blog:i18n -- --locale=it && npm run build:blog:i18n -- --locale=es",
+    "build": "npm run build:app && npm run build:blog && npm run build:blog:i18n -- --locale=de && npm run build:blog:i18n -- --locale=fr && npm run build:blog:i18n -- --locale=ko && npm run build:blog:i18n -- --locale=zh-Hant && npm run build:blog:i18n -- --locale=it && npm run build:blog:i18n -- --locale=es && npm run build:seo-locales",
+    "build:seo-locales": "node ./seo-locales/scripts/build-seo-locales.mjs",
+    "verify:seo-locales": "node ./seo-locales/scripts/verify-seo-locales.mjs",
     "build:app": "vite build --mode production && node ./scripts/verify-dist-no-r2-secrets.mjs",
     "verify:no-r2-secrets": "node ./scripts/verify-dist-no-r2-secrets.mjs",
     "generate:sitemap": "node ./scripts/generate-sitemap.mjs",

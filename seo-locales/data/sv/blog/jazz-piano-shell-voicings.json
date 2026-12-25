@@ -1,0 +1,18 @@
+{
+  "slug": "jazz-piano-shell-voicings",
+  "title": "Shell voicings för jazzpiano: en praktisk tvåtonsgrund",
+  "description": "Lär dig shell voicings på jazzpiano: grundton+ters och grundton+septima för maj7, 7, m7 och m7b5, omvändningsregler, ii-V-I-övningar och blueskomp.",
+  "category": "theory-voicings",
+  "categoryLabel": "Teori & Voicings",
+  "publishedAt": "2026-07-15",
+  "toc": [
+    { "id": "varfor-tva-toner", "label": "Varför två toner räcker" },
+    { "id": "former", "label": "Shell-former för varje ackordtyp" },
+    { "id": "omvandning", "label": "Omvändningsregel: håll septiman stabil" },
+    { "id": "ii-v-i", "label": "ii-V-I-övning med shells" },
+    { "id": "blues", "label": "Shells på blues" },
+    { "id": "rootless", "label": "Från shells till rootless voicings" },
+    { "id": "veckoplan", "label": "Veckoplan i alla 12 tonarter" }
+  ],
+  "bodyHtml": "<p><strong>Shell voicings för jazzpiano</strong> är tvåtonsgrepp — vanligen grundton + ters eller grundton + septima — som tydligt anger ackordets karaktär utan att gröta ihop klangen. De är den snabbaste vägen från ackordteori till stadigt komp på jazzstandards.</p><h2 id=\"varfor-tva-toner\">Varför två toner räcker</h2><p>En shell visar grundtonen och ackordets viktigaste färgton: tersen avgör dur eller moll, och septiman skiljer maj7 från dominant 7. Kvinten utelämnas ofta i jazz eftersom den ger lite harmonisk information och lämnar plats åt färgningar senare.</p><h2 id=\"former\">Shell-former för varje ackordtyp</h2><p>Med C som exempel:</p><table><thead><tr><th>Ackordtyp</th><th>Grundton + 3</th><th>Grundton + 7</th><th>Notering</th></tr></thead><tbody><tr><td>maj7</td><td>C – E</td><td>C – B</td><td>Stor ters, stor septima</td></tr><tr><td>7</td><td>C – E</td><td>C – Bb</td><td>Stor ters, liten septima</td></tr><tr><td>m7</td><td>C – Eb</td><td>C – Bb</td><td>Liten ters, liten septima</td></tr><tr><td>m7b5</td><td>C – Eb</td><td>C – Bb</td><td>Liten ters, liten septima (b5 Gb läggs till vid 3 toner)</td></tr></tbody></table><h2 id=\"omvandning\">Omvändningsregel: håll septiman stabil</h2><p>I en ii-V-I håller du överstämman smidig genom att undvika stora hopp: <strong>Dm7</strong> (D–C) → <strong>G7</strong> (G–F) → <strong>Cmaj7</strong> (C–B). Öva även kedjan med grundton+ters (D–F → G–B → C–E) i C, F och Bb.</p><h2 id=\"ii-v-i\">ii-V-I-övning med shells</h2><p>Spela två slag Dm7, två slag G7 och fyra slag Cmaj7 i loop med metronom på 2 och 4. Fortsätt till F (Gm7–C7–Fmaj7) och Bb (Cm7–F7–Bbmaj7). Lägg sedan till ters och septima en oktav högre i högerhanden.</p><h2 id=\"blues\">Shells på blues</h2><p>I F-blues spelar du F7 (F–Eb), Bb7 (Bb–Ab) och C7 (C–Bb) på slag 1 och 3 i vänsterhanden. Lägg sedan till Charleston-rytmen i högerhanden. Det tvingar fram säker känsla för liten septima på varje dominantackord.</p><h2 id=\"rootless\">Från shells till rootless voicings</h2><p>När 1–7 och 1–3 sitter automatiskt kan du ta bort grundtonen när du spelar med basist och enbart spela ters och septima (guide tones) — grundstenen till Type A och Type B rootless voicings.</p><h2 id=\"veckoplan\">Veckoplan i alla 12 tonarter</h2><ul><li><strong>Dag 1–2:</strong> Slumpa grundtoner och spela maj7, 7 och m7 shells direkt.</li><li><strong>Dag 3–4:</strong> Spela ii-V-I med 1–7 shells i sex tonarter.</li><li><strong>Dag 5:</strong> F-blues med vänsterhands-shells och korta högerhandslinjer.</li><li><strong>Dag 6–7:</strong> Kompa A-delen av en standard utantill med enbart shells.</li></ul>"
+}

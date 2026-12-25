@@ -1,0 +1,18 @@
+{
+  "slug": "jazz-piano-shell-voicings",
+  "title": "Shell voicings la pian jazz: o bază practică din două note",
+  "description": "Învață shell voicings la pian jazz: fundamentală+terță și fundamentală+septimă pentru maj7, 7, m7 și m7b5, reguli de răsturnare și exerciții ii-V-I.",
+  "category": "theory-voicings",
+  "categoryLabel": "Teorie și Voicings",
+  "publishedAt": "2026-07-15",
+  "toc": [
+    { "id": "de-ce-doua-note", "label": "De ce sunt suficiente două note" },
+    { "id": "forme", "label": "Forme de shell pentru fiecare acord" },
+    { "id": "rasturnare", "label": "Regula răsturnării: menține septima stabilă" },
+    { "id": "ii-v-i", "label": "Exercițiu ii-V-I cu shells" },
+    { "id": "blues", "label": "Shells pe blues" },
+    { "id": "rootless", "label": "De la shells la rootless voicings" },
+    { "id": "plan-saptamanal", "label": "Plan săptămânal în toate cele 12 tonalități" }
+  ],
+  "bodyHtml": "<p><strong>Shell voicings la pian jazz</strong> sunt acorduri din două note — de regulă fundamentală + terță sau fundamentală + septimă — care definesc clar calitatea acordului fără a încărca sunetul.</p><h2 id=\"de-ce-doua-note\">De ce sunt suficiente două note</h2><p>Un shell oferă fundamentala și nota definitorie: terța stabilește major/minor, iar septima separă maj7 de dominant 7. Cvinta este adesea omisă în jazz.</p><h2 id=\"forme\">Forme de shell pentru fiecare acord</h2><p>Cu Do (C) ca exemplu:</p><table><thead><tr><th>Tip</th><th>Fundamentală + 3</th><th>Fundamentală + 7</th><th>Note</th></tr></thead><tbody><tr><td>maj7</td><td>C – E</td><td>C – B</td><td>Terță mare, septimă mare</td></tr><tr><td>7</td><td>C – E</td><td>C – Bb</td><td>Terță mare, septimă mică</td></tr><tr><td>m7</td><td>C – Eb</td><td>C – Bb</td><td>Terță mică, septimă mică</td></tr><tr><td>m7b5</td><td>C – Eb</td><td>C – Bb</td><td>Terță mică, septimă mică (b5 Gb la 3 note)</td></tr></tbody></table><h2 id=\"rasturnare\">Regula răsturnării: menține septima stabilă</h2><p>Într-un ii-V-I, condu vocea superioară fără salturi mari: <strong>Dm7</strong> (D–C) → <strong>G7</strong> (G–F) → <strong>Cmaj7</strong> (C–B). Exersează și lanțul 1–3 (D–F → G–B → C–E) în C, F și Bb.</p><h2 id=\"ii-v-i\">Exercițiu ii-V-I cu shells</h2><p>Cântă în buclă 2 timpi Dm7, 2 timpi G7 și 4 timpi Cmaj7 cu metronom pe 2 și 4, apoi treci în F și Bb și adaugă terța și septima cu o octavă mai sus în mâna dreaptă.</p><h2 id=\"blues\">Shells pe blues</h2><p>Pe blues în Fa, folosește F7 (F–Eb), Bb7 (Bb–Ab) și C7 (C–Bb) în mâna stângă pe timpii 1 și 3, apoi adaugă ritmul Charleston în dreapta.</p><h2 id=\"rootless\">De la shells la rootless voicings</h2><p>Când 1–7 și 1–3 devin automate, alături de un basist poți elimina fundamentala și păstra doar terța și septima (guide tones) — puntea spre rootless voicings Tip A și Tip B.</p><h2 id=\"plan-saptamanal\">Plan săptămânal în toate cele 12 tonalități</h2><ul><li><strong>Zilele 1–2:</strong> Alege fundamentale aleatorii și cântă imediat shells maj7, 7 și m7.</li><li><strong>Zilele 3–4:</strong> Lanțuri ii-V-I (1–7) în șase tonalități.</li><li><strong>Ziua 5:</strong> Blues în Fa doar cu shells în mâna stângă.</li><li><strong>Zilele 6–7:</strong> Secțiunea A a unui standard din memorie doar cu shells.</li></ul>"
+}

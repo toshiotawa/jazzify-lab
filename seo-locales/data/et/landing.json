@@ -1,0 +1,183 @@
+{
+  "seo": {
+    "title": "Jazzify — Õpi jazz-klaverit ja improvisatsiooni reaalajas tagasisidega",
+    "description": "Harjuta jazz-akorde, improvisatsiooni, kuulmist ja rütmi mänguliselt oma pillil MIDI või mikrofoni kaudu. Koos 14-päevase kavaga."
+  },
+  "nav": {
+    "home": "Avaleht",
+    "features": "Funktsioonid",
+    "modes": "Mängurežiimid",
+    "pricing": "Hinnad",
+    "blog": "Blogi"
+  },
+  "cta": {
+    "webPrimary": "Alusta tasuta veebis",
+    "appStoreSecondary": "Laadi alla App Store'ist (iOS)",
+    "appStorePrimary": "Laadi alla App Store'ist (iOS)",
+    "blogBoxHeading": "Harjuta jazzi oma pillil koos Jazzifyga",
+    "blogBoxBody": "Muuda teooria päris mänguks reaalajas MIDI- ja mikrofonituvastuse, mängurežiimide ning 14-päevase harjutuskava abil."
+  },
+  "disclosures": {
+    "uiLanguageTitle": "Rakenduse kasutajaliidese keel",
+    "uiLanguageBody": "Jazzify rakendus ise on praegu saadaval ingliskeelse kasutajaliidesega (lisaks 8 peamist toetatud keelt).",
+    "billingTitle": "Maksed ja kampaaniaallahindlused",
+    "billingBody": "Kampaaniaallahindlused kehtivad ainult veebis (Web) tehtud maksetele ega rakendu iOS App Store'i rakendusesisestele ostudele (IAP)."
+  },
+  "hero": {
+    "eyebrow": "Jazzi harjutusrakendus veebile ja iOS-ile",
+    "title": "Tea täpselt, mida täna harjutada — oma enda pillil.",
+    "subtitle": "Jazzify ühendab 14-päevase struktureeritud kava interaktiivsete mängurežiimidega akordide, improvisatsiooni, kuulmise ja rütmi jaoks. Iga noot hinnatakse kohe.",
+    "imageAlt": "Jazzify mänguekraan reaalajas noodituvastusega"
+  },
+  "features": {
+    "heading": "Miks Jazzify toimib",
+    "lead": "Paljud muusikud mõistavad teooriat, kuid kõhklevad klahvidel. Jazzify viib teadmised otse kindla mänguni.",
+    "items": [
+      {
+        "title": "Selge päevaplaan",
+        "body": "Lühike küsitlus koostab sinu 14-päevase teekonna ja tänased konkreetsed harjutused."
+      },
+      {
+        "title": "Harjutamine nagu mäng",
+        "body": "Kinnista voicingud, fraasid ja ajastus lühikestes voorudes kohese tagasisidega."
+      },
+      {
+        "title": "Oma enda pillil",
+        "body": "Ühenda MIDI-klaviatuur või digiklaver, või kasuta mikrofoni kitarri, saksofoni, bassi, puhkpillide või vokaali jaoks."
+      }
+    ]
+  },
+  "instruments": {
+    "heading": "Harjuta pilliga, mis sul juba olemas on",
+    "lead": "Nii MIDI kui ka mikrofoni kaudu pääsed ligi samadele kursustele ja mängurežiimidele.",
+    "midi": {
+      "badge": "MIDI-ühendus",
+      "title": "Klaver ja klahvpillid",
+      "body": "Ühenda MIDI-klaviatuur või digiklaver (soovitatavalt 49+ klahvi) USB kaudu arvuti, iPhone'i või iPadiga täpseks akordilugemiseks."
+    },
+    "mic": {
+      "badge": "Mikrofonisisend",
+      "title": "Kitarr, puhkpillid, bass ja vokaal",
+      "body": "Jazzify tuvastab helikõrguse reaalajas mikrofoni või helikaardi kaudu. Kasuta kõrvaklappe, et saade ei lekiks mikrofoni."
+    }
+  },
+  "modes": {
+    "heading": "Kolm mängurežiimi, mis hoiavad rütmi",
+    "lead": "Sihipärane kordamine groove'i ja vahetu tagasisidega igavate heliredelite asemel.",
+    "items": [
+      {
+        "title": "Chord Run",
+        "body": "Mängi akorde, et joosta ja hüpata, kuni põhilised jazz-voicingud muutuvad refleksiks."
+      },
+      {
+        "title": "Survival",
+        "body": "Tabage õigeid noote ja akorde täpses rütmis saate peal kuni taimeri lõpuni."
+      },
+      {
+        "title": "Battle",
+        "body": "Kuula jazz-fraasi ja vasta kohe oma pillil, ühendades kõrva ja käed."
+      }
+    ]
+  },
+  "roadmap": {
+    "heading": "Sinu esimene eesmärk: täispikk C-bluus",
+    "lead": "Liigu omas tempos — ekraan näitab alati järgmist harjutust.",
+    "steps": [
+      { "label": "Samm 1", "title": "Improvisatsioon 1–2 noodiga", "body": "Loo lihtsaid fraase ehtsa bluusisaate peal." },
+      { "label": "Samm 2", "title": "Põhiakordid", "body": "Omanda bluusiakordid ja shell-voicingud kõhklemata." },
+      { "label": "Samm 3", "title": "Rütm ja sving", "body": "Hoia kindlat pulssi ja loomulikku svingitunnetust." },
+      { "label": "Samm 4", "title": "12-taktiline vorm", "body": "Ühenda akordid ja fraasid kogu bluusitsükli jooksul." },
+      { "label": "Samm 5", "title": "Algusest lõpuni", "body": "Esita täielik C-bluus: teema, soolo ja lõpetus." }
+    ]
+  },
+  "community": {
+    "badge": "Ainult tasulistele pakettidele",
+    "heading": "Rahvusvaheline Discordi kogukond",
+    "body": "Jaga harjutusnippe ja hoia motivatsiooni koos teiste jazzmuusikutega. Ligipääs Discordile on mõeldud ainult tasuliste pakettide (Premium või Premium + Coaching) tellijatele ega kuulu tasuta paketti.",
+    "separationNote": "Märkus: Rahvusvaheline Discordi kogukond on mõeldud ainult tasulistele liikmetele ning tegutseb Jaapani kogukonnast eraldi."
+  },
+  "pricing": {
+    "heading": "Hinnakiri",
+    "lead": "Alusta tasuta ilma krediitkaardita ja uuenda paketti, kui soovid kõiki kursusi ning juhendamist. Veebimaksed arveldatakse USD-s.",
+    "plans": [
+      {
+        "name": "Free",
+        "price": "$0",
+        "suffix": "",
+        "badge": null,
+        "highlight": false,
+        "summary": "Proovi põhiharjutusi ja testi oma MIDI- või mikrofoniühendust.",
+        "features": [
+          "Põhilised sissejuhatavad harjutused",
+          "MIDI ja mikrofoni test",
+          "Krediitkaarti pole vaja"
+        ],
+        "cta": "Alusta tasuta"
+      },
+      {
+        "name": "Premium Kuupakett",
+        "price": "$24.99",
+        "suffix": "/kuu",
+        "badge": null,
+        "highlight": false,
+        "summary": "Täielik ligipääs kõigile kursustele, mängurežiimidele ja arengu jälgimisele.",
+        "features": [
+          "Kõik kursused ja suunatud harjutused",
+          "Kõik mängurežiimid (Chord Run, Survival, Battle)",
+          "Rahvusvaheline Discord (ainult tasulised paketid)"
+        ],
+        "cta": "Alusta Premiumit veebis"
+      },
+      {
+        "name": "Premium + Coaching",
+        "price": "$59.99",
+        "suffix": "/kuu",
+        "badge": "7 päeva tasuta (Web)",
+        "highlight": true,
+        "summary": "Sisaldab isiklikku 14-päevast kava ja sõnumeid juhendajaga. Kampaaniaallahindlused kehtivad ainult veebimaksetele.",
+        "features": [
+          "Kõik Premiumi funktsioonid",
+          "Isiklik 14-päevane harjutuskava",
+          "Sõnumid juhendajaga ja isiklikud slaidid",
+          "Rahvusvaheline Discord (ainult tasulised paketid)"
+        ],
+        "cta": "Alusta veebis"
+      }
+    ]
+  },
+  "blogSection": {
+    "pageTitle": "Jazzify Blogi (Eesti) — Jazz-klaver, teooria ja kuulamisjuhised",
+    "heading": "Valitud jazzijuhised",
+    "lead": "Praktilised artiklid jazzi harjutusrakendustest, legendaarsetest pianistidest ja põhivoicingutest.",
+    "tocLabel": "Sisukord",
+    "byPrefix": "Autor:",
+    "publishedPrefix": "Avaldatud:",
+    "relatedHeading": "Seotud artiklid"
+  },
+  "faq": {
+    "heading": "Korduma kippuvad küsimused",
+    "items": [
+      {
+        "q": "Mis keeles Jazzify rakendus töötab?",
+        "a": "Jazzify rakendusel endal on praegu ingliskeelne kasutajaliides (ning 8 peamist toetatud keelt). See eestikeelne leht aitab sul mugavalt alustada."
+      },
+      {
+        "q": "Kas kampaaniaallahindlused kehtivad iOS App Store'is?",
+        "a": "Ei. Kampaaniaallahindlused kehtivad ainult veebis (Web) tehtud maksetele ega rakendu iOS App Store'i rakendusesisestele ostudele."
+      },
+      {
+        "q": "Kes saab liituda Discordi kogukonnaga?",
+        "a": "Discordi kogukond on mõeldud ainult tasuliste pakettide liikmetele (Premium või Premium + Coaching) ja on Jaapani kogukonnast eraldatud."
+      },
+      {
+        "q": "Kas saan kasutada sama kontot veebis ja iOS-is?",
+        "a": "Jah, kursused ja edusammud sünkroonitakse, kuid arveldamine on seotud ühe platvormiga."
+      }
+    ]
+  },
+  "footer": {
+    "terms": "Tingimused",
+    "privacy": "Privaatsus",
+    "contact": "Kontakt"
+  }
+}

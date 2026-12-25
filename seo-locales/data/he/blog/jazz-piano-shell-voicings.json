@@ -1,0 +1,17 @@
+{
+  "slug": "jazz-piano-shell-voicings",
+  "title": "מדריך Shell Voicings לפסנתר ג׳אז: אקורדים נקיים של 2 תווים וחיבורי ii–V–I",
+  "description": "למדו shell voicings (שורש + טרצה ושורש + ספטימה), הובלת קולות חלקה ב-ii–V–I וב-F Blues, ותוכנית של 7 ימים לכל 12 הסולמות.",
+  "category": "piano-technique",
+  "categoryLabel": "טכניקת פסנתר",
+  "publishedAt": "2026-07-15",
+  "toc": [
+    { "id": "what-is-shell", "label": "מהם Shell Voicings ולמה הם עובדים" },
+    { "id": "four-chords", "label": "ארבעת סוגי האקורדים הבסיסיים (מהתו C)" },
+    { "id": "ii-v-i", "label": "הובלת קולות חלקה במהלך ii–V–I" },
+    { "id": "f-blues", "label": "יישום ראשון ב-F Blues" },
+    { "id": "to-rootless", "label": "מעבר ל-Rootless Voicings" },
+    { "id": "7-day-plan", "label": "תוכנית 7 ימים לכל 12 הסולמות" }
+  ],
+  "bodyHtml": "<p><strong>Shell Voicing</strong> היא הדרך הנקייה ביותר לנגן אקורד ג׳אז בשני תווים חיוניים בלבד: <strong>שורש + טרצה (1–3)</strong> או <strong>שורש + ספטימה (1–7)</strong>. במקום אקורדים עמוסים, היא משאירה את יד שמאל צלולה ומשחררת את יד ימין לאלתור.</p><h2 id=\"what-is-shell\">מהם Shell Voicings ולמה הם עובדים</h2><p>אופי האקורד נקבע על ידי צלילי ההובלה (guide tones): <strong>הטרצה</strong> (מז׳ור או מינור) ו<strong>הספטימה</strong> (maj7 או דומיננטית 7). הקווינטה כמעט אינה משנה את הצבע ולכן ניתן להשמיט אותה.</p><h2 id=\"four-chords\">ארבעת סוגי האקורדים הבסיסיים (מהתו C)</h2><table><thead><tr><th>אקורד</th><th>שורש + 3 (1–3)</th><th>שורש + 7 (1–7)</th><th>הערה</th></tr></thead><tbody><tr><td>Cmaj7</td><td>C – E</td><td>C – B</td><td>צבע מז׳ורי בהיר</td></tr><tr><td>C7</td><td>C – E</td><td>C – Bb</td><td>מתח דומיננטי (בלוז ו-V7)</td></tr><tr><td>Cm7</td><td>C – Eb</td><td>C – Bb</td><td>גוון מינורי חם</td></tr><tr><td>Cm7b5</td><td>C – Eb</td><td>C – Bb</td><td>במעבר ל-3 תווים מוסיפים b5 (Gb)</td></tr></tbody></table><h2 id=\"ii-v-i\">הובלת קולות חלקה במהלך ii–V–I</h2><p>בסולם C מז׳ור עבור <strong>Dm7 → G7 → Cmaj7</strong> קיימות שתי שרשראות טבעיות:</p><ul><li><strong>התחלה ב-1–7:</strong> Dm7 (D–C) → G7 (G–F) → Cmaj7 (C–B). צלילי ההובלה יורדים בצעדי חצי טון חלקים.</li><li><strong>התחלה ב-1–3:</strong> Dm7 (D–F) → G7 (G–B) → Cmaj7 (C–E).</li></ul><h2 id=\"f-blues\">יישום ראשון ב-F Blues</h2><p>שלושה shell voicings דומיננטיים מכסים את כל ה-F Blues: <strong>F7 (F–Eb)</strong>, <strong>Bb7 (Bb–Ab)</strong> ו-<strong>C7 (C–Bb)</strong>. שמרו על קצב יציב ביד שמאל והוסיפו פראזות בלוז פשוטות בימין.</p><h2 id=\"to-rootless\">מעבר ל-Rootless Voicings</h2><p>כאשר ה-shell voicings הופכים לאוטומטיים, הוסיפו תו שלישי (כמו D–F–C ל-Dm7), ואז השמיטו את השורש כשמנגנים עם בסיסט כדי לעבור בטבעיות ל-rootless voicings בסגנון ביל אוונס.</p><h2 id=\"7-day-plan\">תוכנית 7 ימים לכל 12 הסולמות</h2><ol><li><strong>ימים 1–2:</strong> תרגלו ii–V–I בסולמות C, F ו-Bb (שתי השרשראות).</li><li><strong>ימים 3–4:</strong> עברו ל-Eb, Ab ו-Db.</li><li><strong>יום 5:</strong> נגנו F Blues מלא עם 1–7 shell voicings בלבד.</li><li><strong>יום 6:</strong> הוסיפו G, D, A, E, B ו-F#.</li><li><strong>יום 7:</strong> שימו מטרונום על 2 ו-4 ואלתרו ביד ימין.</li></ol>"
+}

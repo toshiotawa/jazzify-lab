@@ -1,0 +1,183 @@
+{
+  "seo": {
+    "title": "Jazzify — Tanulj jazz-zongorát és improvizációt valós idejű visszajelzéssel",
+    "description": "Gyakorolj jazz-akkordokat, improvizációt, hallásfejlesztést és ritmust játékszerűen a saját hangszereden MIDI-vel vagy mikrofonnal. Személyes 14 napos tervvel."
+  },
+  "nav": {
+    "home": "Kezdőlap",
+    "features": "Funkciók",
+    "modes": "Játékmódok",
+    "pricing": "Árak",
+    "blog": "Blog"
+  },
+  "cta": {
+    "webPrimary": "Ingyenes kezdés a Weben",
+    "appStoreSecondary": "Letöltés az App Store-ból (iOS)",
+    "appStorePrimary": "Letöltés az App Store-ból (iOS)",
+    "blogBoxHeading": "Gyakorolj jazzt a saját hangszereden a Jazzify-jal",
+    "blogBoxBody": "Alakítsd az elméletet valódi játékká valós idejű MIDI- és mikrofonfelismeréssel, játékmódokkal és 14 napos gyakorlótervvel."
+  },
+  "disclosures": {
+    "uiLanguageTitle": "Az alkalmazás nyelve",
+    "uiLanguageBody": "Maga a Jazzify alkalmazás jelenleg angol nyelvű kezelőfelülettel (valamint 8 támogatott fő nyelvvel) érhető el.",
+    "billingTitle": "Fizetés és kampánykedvezmények",
+    "billingBody": "A kampánykedvezmények kizárólag webes fizetés esetén érvényesek, és nem vonatkoznak az iOS App Store alkalmazáson belüli vásárlásaira."
+  },
+  "hero": {
+    "eyebrow": "Jazz gyakorlóalkalmazás Webre és iOS-re",
+    "title": "Tudd pontosan, mit gyakorolj ma — a saját hangszereden.",
+    "subtitle": "A Jazzify egy strukturált 14 napos gyakorlótervet ötvöz interaktív játékmódokkal akkordokhoz, improvizációhoz, hallásfejlesztéshez és ritmushoz. Minden leütött hangot valós időben értékel.",
+    "imageAlt": "Jazzify játékfelület valós idejű hangfelismeréssel"
+  },
+  "features": {
+    "heading": "Miért működik a Jazzify",
+    "lead": "Sokan értik az elméletet, mégis megáll a kezük a billentyűknél. A Jazzify lerövidíti az utat a megértéstől a magabiztos játékig.",
+    "items": [
+      {
+        "title": "Világos napi terv",
+        "body": "Egy rövid kérdőív alapján 14 napos tervet és pontos napi feladatokat kapsz."
+      },
+      {
+        "title": "Játék közbeni gyakorlás",
+        "body": "Rögzítsd az akkordfogásokat, frázisokat és a ritmikát rövid, azonnali visszajelzést adó körökben."
+      },
+      {
+        "title": "A saját hangszereden",
+        "body": "Csatlakoztass MIDI billentyűzetet vagy digitális zongorát, illetve használj mikrofont gitárhoz, szaxofonhoz, basszushoz, fúvósokhoz vagy énekhez."
+      }
+    ]
+  },
+  "instruments": {
+    "heading": "Gyakorolj azon a hangszeren, amid már megvan",
+    "lead": "Akár MIDI-t, akár mikrofont használsz, ugyanazokkal a kurzusokkal és játékmódokkal fejlődsz.",
+    "midi": {
+      "badge": "MIDI kapcsolat",
+      "title": "Zongora és billentyűs hangszerek",
+      "body": "Csatlakoztasd MIDI billentyűzetedet vagy digitális zongorádat (ajánlott 49+ billentyű) USB-n számítógéphez, iPhone-hoz vagy iPadhez a pontos akkordfelismeréshez."
+    },
+    "mic": {
+      "badge": "Mikrofonbemenet",
+      "title": "Gitár, fúvósok, basszus és ének",
+      "body": "A Jazzify valós időben érzékeli a hangmagasságot beépített mikrofonon vagy hangkártyán keresztül. Használj fejhallgatót, hogy a kíséret ne szűrődjön be."
+    }
+  },
+  "modes": {
+    "heading": "Három játékmód, amely lendületben tart",
+    "lead": "Célzott ismétlés groove-val és azonnali visszajelzéssel száraz skálázás helyett.",
+    "items": [
+      {
+        "title": "Chord Run",
+        "body": "Játssz akkordokat futáshoz és ugráshoz, amíg a legfontosabb jazz voicingok reflexszerűvé nem válnak."
+      },
+      {
+        "title": "Survival",
+        "body": "Játssz pontos hangokat és akkordokat a kíséret tempójában, és maradj talpon a kör végéig."
+      },
+      {
+        "title": "Battle",
+        "body": "Hallgass meg egy jazzfrázist, majd játszd vissza azonnal, összekapcsolva a hallásodat és a kezedet."
+      }
+    ]
+  },
+  "roadmap": {
+    "heading": "Az első mérföldkő: egy teljes C-blues eljátszása",
+    "lead": "Haladj a saját tempódban — a képernyő mindig mutatja a következő lépést.",
+    "steps": [
+      { "label": "1. lépés", "title": "Improvizáció 1–2 hanggal", "body": "Alkoss rövid frázisokat valódi blues kíséretre." },
+      { "label": "2. lépés", "title": "Alapvető akkordok", "body": "Tanuld meg biztosan a blues akkordokat és shell voicingokat." },
+      { "label": "3. lépés", "title": "Ritmus és swing", "body": "Tartsd stabilan a pulzust és a természetes groove-ot." },
+      { "label": "4. lépés", "title": "A 12 ütemes forma", "body": "Kösd össze az akkordokat és frázisokat a teljes blues körben." },
+      { "label": "5. lépés", "title": "Elejétől a végéig", "body": "Játssz el egy teljes C-bluest: téma, improvizáció és lezárás." }
+    ]
+  },
+  "community": {
+    "badge": "Csak fizetős csomagok",
+    "heading": "Nemzetközi Discord közösség",
+    "body": "Oszd meg gyakorlási tippjeidet és maradj motivált más jazz-zenészekkel. A Discord hozzáférés kizárólag fizetős előfizetőknek jár (Premium vagy Premium + Coaching), az ingyenes csomag nem tartalmazza.",
+    "separationNote": "Fontos: A nemzetközi Discord közösség csak fizetős tagok számára érhető el, és külön működik a japán közösségtől."
+  },
+  "pricing": {
+    "heading": "Árak",
+    "lead": "Kezdj ingyenesen bankkártya nélkül, és válts fizetős csomagra, amikor minden kurzust és coachingot szeretnél. Az árak USD-ben értendők.",
+    "plans": [
+      {
+        "name": "Free",
+        "price": "$0",
+        "suffix": "",
+        "badge": null,
+        "highlight": false,
+        "summary": "Próbáld ki az alapvető gyakorlatokat és teszteld a MIDI- vagy mikrofonkapcsolatot.",
+        "features": [
+          "Kezdő gyakorlatok",
+          "MIDI- és mikrofonteszt",
+          "Nem szükséges bankkártya"
+        ],
+        "cta": "Ingyenes kezdés"
+      },
+      {
+        "name": "Premium Havi",
+        "price": "$24.99",
+        "suffix": "/hó",
+        "badge": null,
+        "highlight": false,
+        "summary": "Teljes hozzáférés minden kurzushoz, játékmódhoz és haladáskövetéshez.",
+        "features": [
+          "Minden kurzus és célzott gyakorlat",
+          "Minden játékmód (Chord Run, Survival, Battle)",
+          "Nemzetközi Discord (csak fizetős csomagok)"
+        ],
+        "cta": "Premium indítása Weben"
+      },
+      {
+        "name": "Premium + Coaching",
+        "price": "$59.99",
+        "suffix": "/hó",
+        "badge": "7 napos ingyenes próba (Web)",
+        "highlight": true,
+        "summary": "Személyes 14 napos gyakorlóterv és coach üzenetek. A webes kampányajánlatok csak webes fizetésnél érvényesek.",
+        "features": [
+          "Minden Premium funkció",
+          "Személyes 14 napos gyakorlóterv",
+          "Coach üzenetek és oktatási diák",
+          "Nemzetközi Discord (csak fizetős csomagok)"
+        ],
+        "cta": "Kezdés Weben"
+      }
+    ]
+  },
+  "blogSection": {
+    "pageTitle": "Jazzify Blog (Magyar) — Jazz-zongora, elmélet és zenehallgatási útmutatók",
+    "heading": "Kiemelt jazz útmutatók",
+    "lead": "Gyakorlati cikkek jazz gyakorlóalkalmazásokról, legendás zongoristákról és alapvető voicingokról.",
+    "tocLabel": "Tartalomjegyzék",
+    "byPrefix": "Szerző:",
+    "publishedPrefix": "Megjelent:",
+    "relatedHeading": "Kapcsolódó cikkek"
+  },
+  "faq": {
+    "heading": "Gyakori kérdések",
+    "items": [
+      {
+        "q": "Milyen nyelven érhető el a Jazzify alkalmazás?",
+        "a": "Maga a Jazzify alkalmazás jelenleg angol kezelőfelülettel (és 8 támogatott fő nyelvvel) működik. Ez a magyar oldal segít a gyors indulásban."
+      },
+      {
+        "q": "Érvényesek a kampánykedvezmények az iOS App Store-ban is?",
+        "a": "Nem. A kampánykedvezmények kizárólag webes fizetésnél érvényesek, az iOS App Store alkalmazáson belüli vásárlásainál nem."
+      },
+      {
+        "q": "Ki csatlakozhat a Discord közösséghez?",
+        "a": "A Discord közösség kizárólag fizetős előfizetőknek (Premium vagy Premium + Coaching) szól, és elkülönül a japán közösségtől."
+      },
+      {
+        "q": "Használhatom ugyanazt a fiókot Weben és iOS-en?",
+        "a": "Igen, a kurzusaid és a haladásod szinkronizálódik, de az előfizetés számlázása egyszerre csak egy platformhoz kötődik."
+      }
+    ]
+  },
+  "footer": {
+    "terms": "Feltételek",
+    "privacy": "Adatvédelem",
+    "contact": "Kapcsolat"
+  }
+}

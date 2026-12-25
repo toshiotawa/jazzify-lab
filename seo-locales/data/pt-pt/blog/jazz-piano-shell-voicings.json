@@ -1,0 +1,18 @@
+{
+  "slug": "jazz-piano-shell-voicings",
+  "title": "Shell voicings no piano jazz: uma base prática de duas notas",
+  "description": "Aprenda shell voicings no piano jazz: fundamental+3.ª e fundamental+7.ª para maj7, 7, m7 e m7b5, regras de inversão, ii-V-I e exercícios em todas as tonalidades.",
+  "category": "theory-voicings",
+  "categoryLabel": "Teoria & Voicings",
+  "publishedAt": "2026-07-15",
+  "toc": [
+    { "id": "porque-duas-notas", "label": "Porque duas notas chegam" },
+    { "id": "formas", "label": "Formas de shell para cada acorde" },
+    { "id": "inversao", "label": "Regra de inversão: manter a 7.ª estável" },
+    { "id": "ii-v-i", "label": "Exercício de ii-V-I com shells" },
+    { "id": "blues", "label": "Shells no blues" },
+    { "id": "rootless", "label": "De shells para rootless voicings" },
+    { "id": "plano-semanal", "label": "Plano semanal nas 12 tonalidades" }
+  ],
+  "bodyHtml": "<p>Os <strong>shell voicings no piano jazz</strong> são acordes de duas notas — normalmente fundamental + 3.ª ou fundamental + 7.ª — que definem a qualidade harmónica sem sobrecarregar o som. São o caminho mais rápido entre a teoria e o acompanhamento fluente de standards.</p><h2 id=\"porque-duas-notas\">Porque duas notas chegam</h2><p>Um shell comunica a fundamental e a nota definidora do acorde: a 3.ª determina maior ou menor, e a 7.ª distingue maj7 de dominante 7. A 5.ª é frequentemente omitida no jazz por acrescentar pouca informação funcional.</p><h2 id=\"formas\">Formas de shell para cada acorde</h2><p>Com Dó (C) como exemplo:</p><table><thead><tr><th>Tipo</th><th>Fundamental + 3.ª</th><th>Fundamental + 7.ª</th><th>Notas</th></tr></thead><tbody><tr><td>maj7</td><td>C – E</td><td>C – B</td><td>3.ª maior, 7.ª maior</td></tr><tr><td>7</td><td>C – E</td><td>C – Bb</td><td>3.ª maior, 7.ª menor</td></tr><tr><td>m7</td><td>C – Eb</td><td>C – Bb</td><td>3.ª menor, 7.ª menor</td></tr><tr><td>m7b5</td><td>C – Eb</td><td>C – Bb</td><td>3.ª menor, 7.ª menor (b5 Gb ao passar para 3 notas)</td></tr></tbody></table><h2 id=\"inversao\">Regra de inversão: manter a 7.ª estável</h2><p>Numa progressão ii-V-I, conduza a voz superior com saltos mínimos: <strong>Dm7</strong> (D–C) → <strong>G7</strong> (G–F) → <strong>Cmaj7</strong> (C–B). Pratique também a cadeia 1–3 (D–F → G–B → C–E) em C, F e Bb.</p><h2 id=\"ii-v-i\">Exercício de ii-V-I com shells</h2><p>Toque em loop 2 tempos de Dm7, 2 de G7 e 4 de Cmaj7 com metrónomo nos tempos 2 e 4. Passe depois para F (Gm7–C7–Fmaj7) e Bb (Cm7–F7–Bbmaj7), acrescentando mais tarde a 3.ª e a 7.ª uma oitava acima na mão direita.</p><h2 id=\"blues\">Shells no blues</h2><p>No blues em Fá, toque F7 (F–Eb), Bb7 (Bb–Ab) e C7 (C–Bb) na mão esquerda nos tempos 1 e 3 e adicione o ritmo Charleston na direita.</p><h2 id=\"rootless\">De shells para rootless voicings</h2><p>Quando os shells 1–7 e 1–3 estiverem automáticos, ao tocar com contrabaixista basta omitir a fundamental e manter apenas 3.ª e 7.ª (guide tones) — a porta de entrada para os rootless voicings Tipo A e Tipo B.</p><h2 id=\"plano-semanal\">Plano semanal nas 12 tonalidades</h2><ul><li><strong>Dias 1–2:</strong> Escolha fundamentais aleatórias e toque imediatamente shells maj7, 7 e m7.</li><li><strong>Dias 3–4:</strong> Cadeias ii-V-I (1–7) em seis tonalidades.</li><li><strong>Dia 5:</strong> Blues em Fá apenas com shells na mão esquerda.</li><li><strong>Dias 6–7:</strong> Secção A de um standard de memória apenas com shells.</li></ul>"
+}

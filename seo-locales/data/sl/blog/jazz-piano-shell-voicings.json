@@ -1,0 +1,17 @@
+{
+  "slug": "jazz-piano-shell-voicings",
+  "title": "Shell voisingi za jazz klavir: čisti dvotonski akordi in prehodi ii–V–I",
+  "description": "Naučite se shell voisingov (osnovni ton + terca in osnovni ton + septima), gladkega vodenja glasov v ii–V–I in F bluesu ter 7-dnevnega načrta za 12 tonalitet.",
+  "category": "piano-technique",
+  "categoryLabel": "Klavirska tehnika",
+  "publishedAt": "2026-07-15",
+  "toc": [
+    { "id": "kaj-so-shell", "label": "Kaj so shell voisingi in zakaj delujejo" },
+    { "id": "stiri-akordi", "label": "Štirje osnovni tipi akordov (od tona C)" },
+    { "id": "ii-v-i", "label": "Gladko vodenje glasov v ii–V–I" },
+    { "id": "f-blues", "label": "Prva uporaba v F bluesu" },
+    { "id": "proti-rootless", "label": "Prehod na rootless voisinge" },
+    { "id": "7-dnevni-nacrt", "label": "7-dnevni načrt za vseh 12 tonalitet" }
+  ],
+  "bodyHtml": "<p><strong>Shell voising</strong> je najčistejši način igranja jazz akorda s samo dvema ključnima tonoma: <strong>osnovni ton + terca (1–3)</strong> ali <strong>osnovni ton + septima (1–7)</strong>. Brez prenatrpanih akordov ostane leva roka pregledna, desna pa svobodna za improvizacijo.</p><h2 id=\"kaj-so-shell\">Kaj so shell voisingi in zakaj delujejo</h2><p>Značaj septakorda določata vodilna tona (guide tones): <strong>terca</strong> (dur ali mol) in <strong>septima</strong> (maj7 ali dominantna 7). Kvinta le redko spremeni barvo akorda, zato jo lahko izpustimo.</p><h2 id=\"stiri-akordi\">Štirje osnovni tipi akordov (od tona C)</h2><table><thead><tr><th>Akord</th><th>Osnovni + 3. (1–3)</th><th>Osnovni + 7. (1–7)</th><th>Opomba</th></tr></thead><tbody><tr><td>Cmaj7</td><td>C – E</td><td>C – B</td><td>Svetel durov značaj</td></tr><tr><td>C7</td><td>C – E</td><td>C – Bb</td><td>Dominantna napetost (blues in V7)</td></tr><tr><td>Cm7</td><td>C – Eb</td><td>C – Bb</td><td>Topla molova barva</td></tr><tr><td>Cm7b5</td><td>C – Eb</td><td>C – Bb</td><td>Pri 3 tonih dodajte b5 (Gb)</td></tr></tbody></table><h2 id=\"ii-v-i\">Gladko vodenje glasov v ii–V–I</h2><p>V C-duru za zaporedje <strong>Dm7 → G7 → Cmaj7</strong> obstajata dve naravni verigi:</p><ul><li><strong>Začetek z 1–7:</strong> Dm7 (D–C) → G7 (G–F) → Cmaj7 (C–B). Vodilni toni gladko padajo za polton.</li><li><strong>Začetek z 1–3:</strong> Dm7 (D–F) → G7 (G–B) → Cmaj7 (C–E).</li></ul><h2 id=\"f-blues\">Prva uporaba v F bluesu</h2><p>Trije dominantni shell voisingi pokrijejo celoten F blues: <strong>F7 (F–Eb)</strong>, <strong>Bb7 (Bb–Ab)</strong> in <strong>C7 (C–Bb)</strong>. Držite stabilen ritem v levi roki in dodajte preproste blues fraze z desno.</p><h2 id=\"proti-rootless\">Prehod na rootless voisinge</h2><p>Ko shell voisingi postanejo avtomatski, dodajte tretji ton (npr. D–F–C za Dm7), nato pa pri igranju z basistom izpustite osnovni ton — tako naravno preidete na rootless voisinge v slogu Billa Evansa.</p><h2 id=\"7-dnevni-nacrt\">7-dnevni načrt za vseh 12 tonalitet</h2><ol><li><strong>Dan 1–2:</strong> vadite ii–V–I v C, F in Bb (obe verigi).</li><li><strong>Dan 3–4:</strong> prenesite v Eb, Ab in Db.</li><li><strong>Dan 5:</strong> odigrajte celoten F blues le z 1–7 shell voisingi.</li><li><strong>Dan 6:</strong> dodajte G, D, A, E, B in F#.</li><li><strong>Dan 7:</strong> nastavite metronom na 2. in 4. dobo ter improvizirajte z desno roko.</li></ol>"
+}

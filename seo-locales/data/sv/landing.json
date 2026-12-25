@@ -1,0 +1,183 @@
+{
+  "seo": {
+    "title": "Jazzify — Lär dig jazzpiano och improvisation med feedback i realtid",
+    "description": "Öva jazzackord, improvisation, gehör och rytm som ett spel på ditt eget instrument via MIDI eller mikrofon. Inkluderar en personlig 14-dagars övningsplan."
+  },
+  "nav": {
+    "home": "Hem",
+    "features": "Funktioner",
+    "modes": "Spellägen",
+    "pricing": "Priser",
+    "blog": "Blogg"
+  },
+  "cta": {
+    "webPrimary": "Börja gratis på webben",
+    "appStoreSecondary": "Ladda ner i App Store (iOS)",
+    "appStorePrimary": "Ladda ner i App Store (iOS)",
+    "blogBoxHeading": "Öva jazz direkt på ditt eget instrument med Jazzify",
+    "blogBoxBody": "Förvandla teori till verkligt spel med MIDI- och mikrofonigenkänning i realtid, spelbaserade övningar och en tydlig 14-dagarsplan."
+  },
+  "disclosures": {
+    "uiLanguageTitle": "Appens språk",
+    "uiLanguageBody": "Själva Jazzify-appen erbjuds för närvarande med engelskt gränssnitt (samt 8 huvudsakliga språk).",
+    "billingTitle": "Betalning & kampanjrabatt",
+    "billingBody": "Kampanjrabatter gäller endast vid betalning via webben och tillämpas inte på köp i appen via iOS App Store."
+  },
+  "hero": {
+    "eyebrow": "Jazzövningsapp för Web & iOS",
+    "title": "Vet exakt vad du ska öva idag — på ditt eget instrument.",
+    "subtitle": "Jazzify kombinerar en strukturerad 14-dagars övningsplan med interaktiva spellägen för ackord, improvisation, gehör och rytm. Varje ton bedöms i realtid.",
+    "imageAlt": "Jazzify-spelvy med notigenkänning i realtid"
+  },
+  "features": {
+    "heading": "Därför fungerar Jazzify",
+    "lead": "Många förstår teorin men tvekar vid tangenterna. Jazzify kopplar ihop förståelse med direkt spel på ditt instrument.",
+    "items": [
+      {
+        "title": "En tydlig plan varje dag",
+        "body": "Utifrån en kort enkät skapas en 14-dagarsplan med dagens konkreta övningsuppgifter."
+      },
+      {
+        "title": "Öva genom att spela",
+        "body": "Nöt in ackordgrepp, fraser och tajming i korta, engagerande spelrundor med direkt återkoppling."
+      },
+      {
+        "title": "På ditt eget instrument",
+        "body": "Anslut ett MIDI-klaviatur eller digitalpiano, eller använd mikrofon för gitarr, saxofon, bas, blås eller sång."
+      }
+    ]
+  },
+  "instruments": {
+    "heading": "Öva på instrumentet du redan har",
+    "lead": "Oavsett om du ansluter via MIDI eller mikrofon använder du samma kurser och spellägen.",
+    "midi": {
+      "badge": "MIDI-anslutning",
+      "title": "Piano & klaviatur",
+      "body": "Koppla in ditt MIDI-keyboard eller digitalpiano (minst 49 tangenter rekommenderas) via USB till dator, iPhone eller iPad för exakt ackordavläsning."
+    },
+    "mic": {
+      "badge": "Mikrofoningång",
+      "title": "Gitarr, blås, bas & sång",
+      "body": "Jazzify läser av din tonhöjd i realtid via datorns eller mobilens mikrofon eller ett ljudkort. Använd hörlurar så att kompet inte läcker in."
+    }
+  },
+  "modes": {
+    "heading": "Tre spellägen som håller igång övningen",
+    "lead": "Målmedveten repetition med groove och direkt feedback i stället för torra skalövningar.",
+    "items": [
+      {
+        "title": "Chord Run",
+        "body": "Spela ackord för att springa och hoppa tills de viktigaste jazzvoicingarna sitter i ryggmärgen."
+      },
+      {
+        "title": "Survival",
+        "body": "Spela rätt toner och ackord i tid över kompet och klara dig ända tills klockan når noll."
+      },
+      {
+        "title": "Battle",
+        "body": "Lyssna på en jazzfras och spela tillbaka den direkt för att koppla ihop gehör och fingrar."
+      }
+    ]
+  },
+  "roadmap": {
+    "heading": "Ditt första mål: spela en hel C-blues",
+    "lead": "Följ stegen i din egen takt — skärmen visar alltid nästa övning.",
+    "steps": [
+      { "label": "Steg 1", "title": "Improvisera med 1–2 toner", "body": "Skapa korta fraser med begränsat tonmaterial över kompet." },
+      { "label": "Steg 2", "title": "Grundläggande ackord", "body": "Öva tills du hittar bluesackord och shell voicings utan att tveka." },
+      { "label": "Steg 3", "title": "Rytm och swing", "body": "Håll pulsen stadigt och låt fraserna svänga." },
+      { "label": "Steg 4", "title": "Följ 12-taktersformen", "body": "Bind ihop ackord och linjer genom hela bluesrundan." },
+      { "label": "Steg 5", "title": "Spela från start till mål", "body": "Framför en komplett C-blues: tema, improvisation och avslut." }
+    ]
+  },
+  "community": {
+    "badge": "Endast betalande medlemmar",
+    "heading": "Internationell Discord-community",
+    "body": "Utbyt övningstips och håll motivationen uppe tillsammans med andra jazzmusiker. Tillgång till Discord ingår endast i betalplaner (Premium eller Premium + Coaching) och inte i gratisplanen.",
+    "separationNote": "Observera: Den internationella Discord-communityn är endast för betalande medlemmar och hålls helt åtskild från den japanska communityn."
+  },
+  "pricing": {
+    "heading": "Priser",
+    "lead": "Börja gratis utan kreditkort och uppgradera när du vill låsa upp alla kurser och coaching. Priser debiteras i USD.",
+    "plans": [
+      {
+        "name": "Free",
+        "price": "$0",
+        "suffix": "",
+        "badge": null,
+        "highlight": false,
+        "summary": "Testa kärnupplevelsen och kontrollera din MIDI- eller mikrofonanslutning.",
+        "features": [
+          "Grundläggande övningar",
+          "MIDI- och mikrofontest",
+          "Inget kreditkort krävs"
+        ],
+        "cta": "Börja gratis"
+      },
+      {
+        "name": "Premium Månadsvis",
+        "price": "$24.99",
+        "suffix": "/månad",
+        "badge": null,
+        "highlight": false,
+        "summary": "Full tillgång till alla kurser, spellägen och framstegsspårning.",
+        "features": [
+          "Alla kurser och fokuserade övningar",
+          "Alla spellägen (Chord Run, Survival, Battle)",
+          "Internationell Discord-community (endast betalplaner)"
+        ],
+        "cta": "Starta Premium på webben"
+      },
+      {
+        "name": "Premium + Coaching",
+        "price": "$59.99",
+        "suffix": "/månad",
+        "badge": "7 dagars gratis provperiod (Web)",
+        "highlight": true,
+        "summary": "Inkluderar personlig 14-dagars övningsplan och meddelanden med coach. Webbkampanjer gäller enbart vid betalning på webben.",
+        "features": [
+          "Alla Premium-funktioner",
+          "Personlig 14-dagars övningsplan",
+          "Coachmeddelanden och lektionsmaterial",
+          "Internationell Discord-community (endast betalplaner)"
+        ],
+        "cta": "Starta på webben"
+      }
+    ]
+  },
+  "blogSection": {
+    "pageTitle": "Jazzify Blogg (Svenska) — Jazzpiano, teori och lyssningsguider",
+    "heading": "Utvalda jazzguider",
+    "lead": "Praktiska artiklar om jazzövningsappar, klassiska pianister och grundläggande voicings.",
+    "tocLabel": "Innehållsförteckning",
+    "byPrefix": "Av",
+    "publishedPrefix": "Publicerad",
+    "relatedHeading": "Relaterade artiklar"
+  },
+  "faq": {
+    "heading": "Vanliga frågor",
+    "items": [
+      {
+        "q": "Vilket språk har Jazzify-appen?",
+        "a": "Själva appen använder för närvarande engelskt gränssnitt (samt 8 huvudsakliga språk). Den här svenska sidan hjälper dig att snabbt komma igång."
+      },
+      {
+        "q": "Gäller kampanjrabatter i iOS App Store?",
+        "a": "Nej. Kampanjrabatter gäller endast vid betalning via webben och kan inte tillämpas på köp i appen via iOS App Store."
+      },
+      {
+        "q": "Vem kan gå med i Discord-communityn?",
+        "a": "Discord-communityn är endast för betalande medlemmar (Premium eller Premium + Coaching). Den internationella communityn hålls helt skild från den japanska communityn."
+      },
+      {
+        "q": "Kan jag använda samma konto på webben och iOS?",
+        "a": "Ja, dina kurser och framsteg synkroniseras mellan webben och iOS, men betalningen hanteras på en plattform i taget."
+      }
+    ]
+  },
+  "footer": {
+    "terms": "Villkor",
+    "privacy": "Integritet",
+    "contact": "Kontakt"
+  }
+}

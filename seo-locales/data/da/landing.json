@@ -1,0 +1,183 @@
+{
+  "seo": {
+    "title": "Jazzify — Lær jazzklaver og improvisation med feedback i realtid",
+    "description": "Øv jazzakkorder, improvisation, hørelære og rytme som et spil på dit eget instrument via MIDI eller mikrofon. Med personlig 14-dages øveplan."
+  },
+  "nav": {
+    "home": "Forside",
+    "features": "Funktioner",
+    "modes": "Spiltilstande",
+    "pricing": "Priser",
+    "blog": "Blog"
+  },
+  "cta": {
+    "webPrimary": "Start gratis på Web",
+    "appStoreSecondary": "Hent i App Store (iOS)",
+    "appStorePrimary": "Hent i App Store (iOS)",
+    "blogBoxHeading": "Øv jazz direkte på dit eget instrument med Jazzify",
+    "blogBoxBody": "Gør teori til rigtigt spil med MIDI- og mikrofongenkendelse i realtid, spilbaserede øvelser og en personlig 14-dages plan."
+  },
+  "disclosures": {
+    "uiLanguageTitle": "Appens sprog",
+    "uiLanguageBody": "Selve Jazzify-appen tilbydes i øjeblikket med engelsk brugerflade (samt 8 understøttede hovedsprog).",
+    "billingTitle": "Betaling og kampagnerabat",
+    "billingBody": "Kampagnerabatter gælder kun ved betaling via webben og kan ikke anvendes ved køb i appen via iOS App Store."
+  },
+  "hero": {
+    "eyebrow": "Jazzøve-app til Web & iOS",
+    "title": "Ved præcis, hvad du skal øve i dag — på dit eget instrument.",
+    "subtitle": "Jazzify kombinerer en struktureret 14-dages øveplan med interaktive spiltilstande til akkorder, improvisation, hørelære og rytme. Hver tone vurderes i realtid.",
+    "imageAlt": "Jazzify-spilskærm med tonegenkendelse i realtid"
+  },
+  "features": {
+    "heading": "Derfor virker Jazzify",
+    "lead": "Mange forstår teorien, men går i stå ved tangenterne. Jazzify gør afstanden mellem teori og musik så kort som muligt.",
+    "items": [
+      {
+        "title": "En klar plan hver dag",
+        "body": "Ud fra et kort spørgeskema får du en 14-dages øveplan med dagens konkrete opgaver."
+      },
+      {
+        "title": "Øv mens du spiller",
+        "body": "Indøv akkordgreb, fraser og timing i korte spilrunder med øjeblikkelig feedback."
+      },
+      {
+        "title": "På dit eget instrument",
+        "body": "Tilslut et MIDI-keyboard eller elklaver, eller brug mikrofonen til guitar, saxofon, bas, blæsere eller vokal."
+      }
+    ]
+  },
+  "instruments": {
+    "heading": "Øv på det instrument, du allerede har",
+    "lead": "Uanset om du bruger MIDI eller mikrofon, får du adgang til de samme kurser og spiltilstande.",
+    "midi": {
+      "badge": "MIDI-forbindelse",
+      "title": "Klaver & keyboards",
+      "body": "Tilslut dit MIDI-keyboard eller elklaver (anbefalet 49+ tangenter) via USB til PC, Mac, iPhone eller iPad for præcis akkordgenkendelse."
+    },
+    "mic": {
+      "badge": "Mikrofoninput",
+      "title": "Guitar, blæsere, bas & sang",
+      "body": "Jazzify registrerer din tonehøjde i realtid gennem indbygget mikrofon eller lydkort. Brug hovedtelefoner, så akkompagnementet ikke går i mikrofonen."
+    }
+  },
+  "modes": {
+    "heading": "Tre spiltilstande, der holder dig i gang",
+    "lead": "Målrettet gentagelse med groove og øjeblikkelig respons i stedet for tørre skalaøvelser.",
+    "items": [
+      {
+        "title": "Chord Run",
+        "body": "Spil akkorder for at løbe og hoppe, indtil jazzens kernevoicings sidder på rygraden."
+      },
+      {
+        "title": "Survival",
+        "body": "Spil de rigtige toner og akkorder i takt med backingtracket, indtil tiden løber ud."
+      },
+      {
+        "title": "Battle",
+        "body": "Lyt til en jazzfrase, og spil den straks tilbage for at koble øre og hænder sammen."
+      }
+    ]
+  },
+  "roadmap": {
+    "heading": "Dit første mål: spil en hel C-blues",
+    "lead": "Følg trinnene i dit eget tempo — skærmen viser altid næste øvelse.",
+    "steps": [
+      { "label": "Trin 1", "title": "Improvisér med 1–2 toner", "body": "Skab korte fraser over et rigtigt bluesakkompagnement." },
+      { "label": "Trin 2", "title": "De vigtigste akkorder", "body": "Øv bluesakkorder og shell voicings, indtil du finder dem uden at tænke." },
+      { "label": "Trin 3", "title": "Rytme og swing", "body": "Hold pulsen stabil og få fraserne til at swinge." },
+      { "label": "Trin 4", "title": "Følg 12-takters formen", "body": "Forbind akkorder og melodilinjer gennem hele bluesformen." },
+      { "label": "Trin 5", "title": "Spil fra start til slut", "body": "Spil en komplet C-blues: tema, improvisation og afslutning." }
+    ]
+  },
+  "community": {
+    "badge": "Kun betalende medlemmer",
+    "heading": "Internationalt Discord-fællesskab",
+    "body": "Del øvetips og hold motivationen oppe med andre jazzmusikere. Adgang til Discord-fællesskabet er forbeholdt betalende abonnenter (Premium eller Premium + Coaching) og indgår ikke i gratisplanen.",
+    "separationNote": "Bemærk: Det internationale Discord-fællesskab er kun for betalende medlemmer og holdes adskilt fra det japanske fællesskab."
+  },
+  "pricing": {
+    "heading": "Priser",
+    "lead": "Start gratis uden betalingskort, og opgradér når du vil have fuld adgang til alle kurser og coaching. Priser opkræves i USD.",
+    "plans": [
+      {
+        "name": "Free",
+        "price": "$0",
+        "suffix": "",
+        "badge": null,
+        "highlight": false,
+        "summary": "Prøv grundfunktionerne og test din MIDI- eller mikrofonforbindelse.",
+        "features": [
+          "Grundlæggende øvelser",
+          "MIDI- og mikrofontest",
+          "Intet kreditkort påkrævet"
+        ],
+        "cta": "Start gratis"
+      },
+      {
+        "name": "Premium Månedlig",
+        "price": "$24.99",
+        "suffix": "/måned",
+        "badge": null,
+        "highlight": false,
+        "summary": "Fuld adgang til alle kurser, spiltilstande og fremgangssporing.",
+        "features": [
+          "Alle kurser og målrettede øvelser",
+          "Alle spiltilstande (Chord Run, Survival, Battle)",
+          "International Discord (kun betalende planer)"
+        ],
+        "cta": "Start Premium på Web"
+      },
+      {
+        "name": "Premium + Coaching",
+        "price": "$59.99",
+        "suffix": "/måned",
+        "badge": "7 dages gratis prøve (Web)",
+        "highlight": true,
+        "summary": "Inkluderer personlig 14-dages øveplan og beskeder med coach. Webkampagner gælder kun ved web-betaling.",
+        "features": [
+          "Alle Premium-funktioner",
+          "Personlig 14-dages øveplan",
+          "Coach-beskeder og dedikerede lektionsslides",
+          "International Discord (kun betalende planer)"
+        ],
+        "cta": "Start på Web"
+      }
+    ]
+  },
+  "blogSection": {
+    "pageTitle": "Jazzify Blog (Dansk) — Jazzklaver, teori og lytteguides",
+    "heading": "Udvalgte jazzguides",
+    "lead": "Praktiske artikler om jazzøve-apps, klassiske pianister og grundlæggende voicings.",
+    "tocLabel": "Indholdsfortegnelse",
+    "byPrefix": "Af",
+    "publishedPrefix": "Udgivet",
+    "relatedHeading": "Relaterede artikler"
+  },
+  "faq": {
+    "heading": "Ofte stillede spørgsmål",
+    "items": [
+      {
+        "q": "Hvilket sprog er Jazzify-appen på?",
+        "a": "Selve Jazzify-appen bruger i øjeblikket engelsk brugerflade (samt 8 understøttede hovedsprog). Denne danske side hjælper dig hurtigt i gang."
+      },
+      {
+        "q": "Gælder kampagnerabatter i iOS App Store?",
+        "a": "Nej. Kampagnerabatter gælder kun ved betaling via webben og anvendes ikke ved køb i appen via iOS App Store."
+      },
+      {
+        "q": "Hvem kan deltage i Discord-fællesskabet?",
+        "a": "Discord-fællesskabet er kun for betalende medlemmer (Premium eller Premium + Coaching). Det internationale fællesskab holdes helt adskilt fra det japanske."
+      },
+      {
+        "q": "Kan jeg bruge samme konto på Web og iOS?",
+        "a": "Ja, dine kurser og fremskridt synkroniseres mellem Web og iOS, men betalingen er knyttet til én platform."
+      }
+    ]
+  },
+  "footer": {
+    "terms": "Vilkår",
+    "privacy": "Privatliv",
+    "contact": "Kontakt"
+  }
+}

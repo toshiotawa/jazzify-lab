@@ -1,0 +1,18 @@
+{
+  "slug": "jazz-piano-shell-voicings",
+  "title": "Shell voicings na pianinie jazzowym: praktyczna podstawa dwudźwiękowa",
+  "description": "Poznaj shell voicings na pianinie jazzowym: układy 1+3 oraz 1+7 dla maj7, 7, m7 i m7b5, zasady przewrotów, płynne ii-V-I oraz ćwiczenia w 12 tonacjach.",
+  "category": "theory-voicings",
+  "categoryLabel": "Teoria i Voicings",
+  "publishedAt": "2026-07-15",
+  "toc": [
+    { "id": "dlaczego-dwa-dzwieki", "label": "Dlaczego wystarczą dwa dźwięki" },
+    { "id": "typy-shell", "label": "Układy shell dla każdego typu akordu" },
+    { "id": "zasada-przewrotow", "label": "Zasada przewrotów: stabilna septyma" },
+    { "id": "ii-v-i", "label": "Ćwiczenie ii-V-I" },
+    { "id": "blues", "label": "Shells w bluesie" },
+    { "id": "do-rootless", "label": "Od shells do rootless voicings" },
+    { "id": "plan-tygodniowy", "label": "Tygodniowy plan w 12 tonacjach" }
+  ],
+  "bodyHtml": "<p><strong>Shell voicings na pianinie jazzowym</strong> to dwudźwiękowe układy — zwykle pryma + tercja albo pryma + septyma — które klarownie określają funkcję akordu bez zagęszczania brzmienia. To najszybsza droga od znajomości teorii do sprawnego akompaniamentu w standardach jazzowych.</p><h2 id=\"dlaczego-dwa-dzwieki\">Dlaczego wystarczą dwa dźwięki</h2><p>Shell określa fundament akordu (prymę) oraz składnik decydujący o jego trybie i funkcji: tercja rozróżnia dur i moll, a septyma oddziela maj7 od dominanty 7. Kwinta jest często pomijana, bo wnosi niewiele informacji harmonicznej.</p><h2 id=\"typy-shell\">Układy shell dla każdego typu akordu</h2><p>Na przykładzie dźwięku C:</p><table><thead><tr><th>Typ akordu</th><th>Pryma + 3</th><th>Pryma + 7</th><th>Opis</th></tr></thead><tbody><tr><td>maj7</td><td>C – E</td><td>C – B (H)</td><td>Tercja wielka, septyma wielka</td></tr><tr><td>7</td><td>C – E</td><td>C – Bb</td><td>Tercja wielka, septyma mała</td></tr><tr><td>m7</td><td>C – Eb</td><td>C – Bb</td><td>Tercja mała, septyma mała</td></tr><tr><td>m7b5</td><td>C – Eb</td><td>C – Bb</td><td>Tercja mała, septyma mała (b5 Gb przy rozszerzeniu do 3 dźwięków)</td></tr></tbody></table><h2 id=\"zasada-przewrotow\">Zasada przewrotów: stabilna septyma</h2><p>W progresji ii-V-I prowadź górny głos płynnie: <strong>Dm7</strong> (D–C) → <strong>G7</strong> (G–F) → <strong>Cmaj7</strong> (C–B). Ćwicz także ciąg 1–3 (D–F → G–B → C–E) w tonacjach C, F i Bb.</p><h2 id=\"ii-v-i\">Ćwiczenie ii-V-I</h2><p>Graj w pętli 2 miary Dm7, 2 miary G7 i 4 miary Cmaj7 z metronomem na 2 i 4. Następnie przenieś ćwiczenie do F (Gm7–C7–Fmaj7) oraz Bb (Cm7–F7–Bbmaj7) i dołóż tercję lub septymę oktawę wyżej w prawej ręce.</p><h2 id=\"blues\">Shells w bluesie</h2><p>W bluesie w F użyj F7 (F–Eb), Bb7 (Bb–Ab) i C7 (C–Bb) w lewej ręce na 1 i 3, a później dodaj rytm Charleston w prawej ręce. To błyskawicznie utrwala małe septymy w dominantach.</p><h2 id=\"do-rootless\">Od shells do rootless voicings</h2><p>Gdy układy 1–7 i 1–3 staną się automatyczne, podczas gry z basistą odrzuć prymę i zostaw same dźwięki prowadzące (tercję i septymę) — to bezpośredni wstęp do voicingów rootless typu A i B.</p><h2 id=\"plan-tygodniowy\">Tygodniowy plan w 12 tonacjach</h2><ul><li><strong>Dzień 1–2:</strong> Losuj prymę i natychmiast graj shells maj7, 7 i m7.</li><li><strong>Dzień 3–4:</strong> Progresje ii-V-I w sześciu tonacjach.</li><li><strong>Dzień 5:</strong> Blues w F z akompaniamentem shells w lewej ręce.</li><li><strong>Dzień 6–7:</strong> Część A wybranego standardu z pamięci wyłącznie na shells.</li></ul>"
+}

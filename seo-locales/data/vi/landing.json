@@ -1,0 +1,183 @@
+{
+  "seo": {
+    "title": "Jazzify — Học piano jazz và ngẫu hứng với phản hồi theo thời gian thực",
+    "description": "Luyện hợp âm jazz, ngẫu hứng, cảm âm và tiết tấu như chơi game ngay trên nhạc cụ của bạn qua MIDI hoặc micro. Kèm lộ trình luyện tập 14 ngày."
+  },
+  "nav": {
+    "home": "Trang chủ",
+    "features": "Tính năng",
+    "modes": "Chế độ chơi",
+    "pricing": "Bảng giá",
+    "blog": "Blog"
+  },
+  "cta": {
+    "webPrimary": "Bắt đầu miễn phí trên Web",
+    "appStoreSecondary": "Tải trên App Store (iOS)",
+    "appStorePrimary": "Tải trên App Store (iOS)",
+    "blogBoxHeading": "Luyện jazz trên chính nhạc cụ của bạn với Jazzify",
+    "blogBoxBody": "Biến lý thuyết thành kỹ năng chơi thực tế nhờ nhận diện MIDI và micro thời gian thực, chế độ game tương tác và lộ trình 14 ngày."
+  },
+  "disclosures": {
+    "uiLanguageTitle": "Ngôn ngữ giao diện ứng dụng",
+    "uiLanguageBody": "Bản thân ứng dụng Jazzify hiện cung cấp giao diện tiếng Anh (cùng 8 ngôn ngữ chính được hỗ trợ).",
+    "billingTitle": "Thanh toán & ưu đãi chiến dịch",
+    "billingBody": "Các mức giảm giá chiến dịch chỉ áp dụng cho thanh toán qua Web và không áp dụng cho giao dịch mua trong ứng dụng (in-app purchase) qua iOS App Store."
+  },
+  "hero": {
+    "eyebrow": "Ứng dụng luyện nhạc jazz cho Web & iOS",
+    "title": "Biết chính xác hôm nay cần luyện gì — ngay trên nhạc cụ của bạn.",
+    "subtitle": "Jazzify kết hợp kế hoạch luyện tập bài bản 14 ngày với các chế độ chơi tương tác cho hợp âm, ngẫu hứng, cảm âm và tiết tấu. Từng nốt bạn đánh đều được phản hồi tức thì.",
+    "imageAlt": "Màn hình trò chơi Jazzify với nhận diện nốt nhạc theo thời gian thực"
+  },
+  "features": {
+    "heading": "Vì sao Jazzify mang lại hiệu quả",
+    "lead": "Nhiều người chơi hiểu lý thuyết nhưng vẫn khựng lại trước phím đàn. Jazzify thu hẹp khoảng cách từ hiểu biết đến biểu diễn thực sự.",
+    "items": [
+      {
+        "title": "Kế hoạch rõ ràng mỗi ngày",
+        "body": "Bài khảo sát ngắn tự động thiết kế lộ trình 14 ngày và bài tập cụ thể cho buổi luyện hôm nay."
+      },
+      {
+        "title": "Luyện tập như chơi game",
+        "body": "Ghi nhớ thế bấm hợp âm, câu nhạc và cảm giác nhịp trong những vòng chơi ngắn có phản hồi ngay lập tức."
+      },
+      {
+        "title": "Trên chính nhạc cụ của bạn",
+        "body": "Kết nối đàn MIDI hoặc piano điện, hoặc dùng micro cho guitar, saxophone, bass, kèn hơi hoặc giọng hát."
+      }
+    ]
+  },
+  "instruments": {
+    "heading": "Luyện tập với nhạc cụ bạn đang có",
+    "lead": "Dù dùng MIDI hay micro, bạn vẫn được truy cập trọn vẹn các khóa học và chế độ chơi giống nhau.",
+    "midi": {
+      "badge": "Kết nối MIDI",
+      "title": "Piano & keyboard",
+      "body": "Kết nối đàn MIDI hoặc piano điện (khuyên dùng từ 49 phím trở lên) qua cổng USB với máy tính, iPhone hoặc iPad để đọc hợp âm chính xác."
+    },
+    "mic": {
+      "badge": "Đầu vào micro",
+      "title": "Guitar, kèn hơi, bass & giọng hát",
+      "body": "Jazzify nhận diện cao độ theo thời gian thực qua micro hoặc audio interface. Hãy đeo tai nghe để tiếng nhạc nền không lọt vào micro."
+    }
+  },
+  "modes": {
+    "heading": "Ba chế độ chơi giúp bạn giữ nhịp đều đặn",
+    "lead": "Lặp lại có chủ đích cùng groove và phản hồi tức thì thay vì chạy âm giai nhàm chán.",
+    "items": [
+      {
+        "title": "Chord Run",
+        "body": "Đánh hợp âm để chạy và nhảy cho đến khi các thế bấm jazz cơ bản trở thành phản xạ."
+      },
+      {
+        "title": "Survival",
+        "body": "Đánh đúng nốt và hợp âm đúng nhịp trên nền backing track cho đến khi hết giờ."
+      },
+      {
+        "title": "Battle",
+        "body": "Nghe một câu nhạc jazz và đáp lại ngay trên nhạc cụ của bạn để kết nối đôi tai với đôi tay."
+      }
+    ]
+  },
+  "roadmap": {
+    "heading": "Cột mốc đầu tiên: chơi trọn vẹn một bài C blues",
+    "lead": "Tiến bộ theo tốc độ của riêng bạn — màn hình luôn chỉ rõ bước tiếp theo.",
+    "steps": [
+      { "label": "Bước 1", "title": "Ngẫu hứng với 1–2 nốt", "body": "Tạo những câu nhạc đơn giản trên nền nhạc blues thực thụ." },
+      { "label": "Bước 2", "title": "Hợp âm cốt lõi", "body": "Làm chủ hợp âm blues và shell voicing mà không do dự." },
+      { "label": "Bước 3", "title": "Tiết tấu và swing", "body": "Giữ nhịp chắc chắn và cảm giác swing tự nhiên." },
+      { "label": "Bước 4", "title": "Cấu trúc 12 ô nhịp", "body": "Kết nối hợp âm và câu nhạc xuyên suốt vòng blues 12 ô nhịp." },
+      { "label": "Bước 5", "title": "Chơi từ đầu đến cuối", "body": "Trình diễn trọn vẹn bài C blues: chủ đề, solo và đoạn kết." }
+    ]
+  },
+  "community": {
+    "badge": "Chỉ dành cho gói trả phí",
+    "heading": "Cộng đồng Discord quốc tế",
+    "body": "Chia sẻ mẹo luyện tập và duy trì động lực cùng những người yêu jazz khác. Quyền truy cập Discord chỉ dành riêng cho thành viên gói trả phí (Premium hoặc Premium + Coaching) và không bao gồm trong gói miễn phí.",
+    "separationNote": "Lưu ý: Cộng đồng Discord quốc tế chỉ dành cho thành viên trả phí và hoạt động tách biệt hoàn toàn với cộng đồng tiếng Nhật."
+  },
+  "pricing": {
+    "heading": "Bảng giá",
+    "lead": "Bắt đầu miễn phí không cần thẻ tín dụng và nâng cấp khi bạn muốn mở khóa toàn bộ khóa học cùng coaching. Thanh toán trên Web được tính bằng USD.",
+    "plans": [
+      {
+        "name": "Free",
+        "price": "$0",
+        "suffix": "",
+        "badge": null,
+        "highlight": false,
+        "summary": "Trải nghiệm bài tập cơ bản và kiểm tra kết nối MIDI hoặc micro của bạn.",
+        "features": [
+          "Các bài tập nhập môn cơ bản",
+          "Kiểm tra kết nối MIDI và micro",
+          "Không cần thẻ tín dụng"
+        ],
+        "cta": "Bắt đầu miễn phí"
+      },
+      {
+        "name": "Premium Hàng tháng",
+        "price": "$24.99",
+        "suffix": "/tháng",
+        "badge": null,
+        "highlight": false,
+        "summary": "Truy cập đầy đủ mọi khóa học, chế độ chơi và theo dõi tiến độ.",
+        "features": [
+          "Toàn bộ khóa học và bài tập chuyên sâu",
+          "Tất cả chế độ chơi (Chord Run, Survival, Battle)",
+          "Discord quốc tế (chỉ gói trả phí)"
+        ],
+        "cta": "Đăng ký Premium trên Web"
+      },
+      {
+        "name": "Premium + Coaching",
+        "price": "$59.99",
+        "suffix": "/tháng",
+        "badge": "Dùng thử 7 ngày (Web)",
+        "highlight": true,
+        "summary": "Bao gồm kế hoạch cá nhân 14 ngày và nhắn tin trực tiếp với huấn luyện viên. Ưu đãi chiến dịch chỉ áp dụng cho thanh toán qua Web.",
+        "features": [
+          "Đầy đủ tính năng Premium",
+          "Lộ trình luyện tập cá nhân 14 ngày",
+          "Nhắn tin với coach & slide bài tập riêng",
+          "Discord quốc tế (chỉ gói trả phí)"
+        ],
+        "cta": "Bắt đầu trên Web"
+      }
+    ]
+  },
+  "blogSection": {
+    "pageTitle": "Blog Jazzify (Tiếng Việt) — Piano jazz, lý thuyết và hướng dẫn nghe nhạc",
+    "heading": "Hướng dẫn jazz nổi bật",
+    "lead": "Các bài viết thực tiễn về ứng dụng luyện jazz, nghệ sĩ piano huyền thoại và thế bấm hợp âm nền tảng.",
+    "tocLabel": "Mục lục",
+    "byPrefix": "Tác giả:",
+    "publishedPrefix": "Ngày đăng:",
+    "relatedHeading": "Bài viết liên quan"
+  },
+  "faq": {
+    "heading": "Câu hỏi thường gặp",
+    "items": [
+      {
+        "q": "Ứng dụng Jazzify hỗ trợ ngôn ngữ nào?",
+        "a": "Bản thân ứng dụng Jazzify hiện dùng giao diện tiếng Anh (và 8 ngôn ngữ chính khác). Trang tiếng Việt này giúp bạn dễ dàng làm quen và bắt đầu."
+      },
+      {
+        "q": "Ưu đãi chiến dịch có áp dụng trên iOS App Store không?",
+        "a": "Không. Ưu đãi giảm giá chiến dịch chỉ áp dụng khi thanh toán qua Web và không áp dụng cho giao dịch mua trong ứng dụng trên iOS App Store."
+      },
+      {
+        "q": "Ai có thể tham gia cộng đồng Discord?",
+        "a": "Cộng đồng Discord chỉ dành riêng cho thành viên gói trả phí (Premium hoặc Premium + Coaching) và được vận hành riêng biệt với cộng đồng tiếng Nhật."
+      },
+      {
+        "q": "Tôi có thể dùng chung một tài khoản trên Web và iOS không?",
+        "a": "Có, khóa học và tiến độ của bạn sẽ đồng bộ, nhưng thanh toán chỉ gắn với một nền tảng duy nhất."
+      }
+    ]
+  },
+  "footer": {
+    "terms": "Điều khoản",
+    "privacy": "Bảo mật",
+    "contact": "Liên hệ"
+  }
+}

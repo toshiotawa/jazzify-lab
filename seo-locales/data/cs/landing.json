@@ -1,0 +1,183 @@
+{
+  "seo": {
+    "title": "Jazzify — Naučte se jazzový klavír a improvizaci se zpětnou vazbou v reálném čase",
+    "description": "Cvičte jazzové akordy, improvizaci, sluch a rytmus formou hry na vlastním nástroji přes MIDI nebo mikrofon. S osobním 14denním plánem."
+  },
+  "nav": {
+    "home": "Domů",
+    "features": "Funkce",
+    "modes": "Herní režimy",
+    "pricing": "Ceník",
+    "blog": "Blog"
+  },
+  "cta": {
+    "webPrimary": "Začít zdarma na webu",
+    "appStoreSecondary": "Stáhnout v App Store (iOS)",
+    "appStorePrimary": "Stáhnout v App Store (iOS)",
+    "blogBoxHeading": "Cvičte jazz přímo na vlastním nástroji s Jazzify",
+    "blogBoxBody": "Proměňte teorii ve skutečnou hru díky rozpoznávání MIDI a mikrofonu v reálném čase, herním režimům a 14dennímu plánu cvičení."
+  },
+  "disclosures": {
+    "uiLanguageTitle": "Jazyk aplikace",
+    "uiLanguageBody": "Samotná aplikace Jazzify je v současnosti dostupná s anglickým uživatelským rozhraním (a v 8 podporovaných hlavních jazycích).",
+    "billingTitle": "Platba a akční slevy",
+    "billingBody": "Akční slevy platí výhradně při platbě přes web a nevztahují se na nákupy v aplikaci prostřednictvím iOS App Store."
+  },
+  "hero": {
+    "eyebrow": "Aplikace pro cvičení jazzu pro Web & iOS",
+    "title": "Vězte přesně, co dnes cvičit — na vašem vlastním nástroji.",
+    "subtitle": "Jazzify spojuje přehledný 14denní plán s interaktivními herními režimy pro akordy, improvizaci, sluch a rytmus. Každý zahraný tón je vyhodnocován v reálném čase.",
+    "imageAlt": "Herní obrazovka Jazzify s rozpoznáváním tónů v reálném čase"
+  },
+  "features": {
+    "heading": "Proč Jazzify funguje",
+    "lead": "Mnoho hudebníků rozumí teorii, ale u klaviatury neví, co zahrát dál. Jazzify zkracuje cestu od pochopení k jisté hře.",
+    "items": [
+      {
+        "title": "Jasný plán každý den",
+        "body": "Krátký dotazník sestaví váš 14denní plán a určí konkrétní cvičení na dnešní den."
+      },
+      {
+        "title": "Cvičíte hraním",
+        "body": "Upevněte si akordové hmaty, fráze a timing v krátkých herních kolech s okamžitou zpětnou vazbou."
+      },
+      {
+        "title": "Na vašem nástroji",
+        "body": "Připojte MIDI klaviaturu nebo digitální piano, případně použijte mikrofon pro kytaru, saxofon, baskytaru, dechy nebo zpěv."
+      }
+    ]
+  },
+  "instruments": {
+    "heading": "Cvičte na nástroji, který už máte doma",
+    "lead": "Ať zvolíte MIDI nebo mikrofon, trénujete se stejnými kurzy i herními režimy.",
+    "midi": {
+      "badge": "MIDI připojení",
+      "title": "Klavír a klávesy",
+      "body": "Připojte MIDI klaviaturu nebo digitální piano (doporučeno 49+ kláves) přes USB k počítači, iPhonu nebo iPadu pro přesné snímání akordů."
+    },
+    "mic": {
+      "badge": "Mikrofonní vstup",
+      "title": "Kytara, dechy, basa a zpěv",
+      "body": "Jazzify vyhodnocuje výšku tónu v reálném čase přes vestavěný mikrofon nebo zvukovou kartu. Použijte sluchátka, aby se doprovod nedostával do mikrofonu."
+    }
+  },
+  "modes": {
+    "heading": "Tři herní režimy, které vás udrží u cvičení",
+    "lead": "Cílené opakování s groovem a okamžitou odezvou místo stereotypního cvičení stupnic.",
+    "items": [
+      {
+        "title": "Chord Run",
+        "body": "Hrajte akordy pro běh a skoky, dokud se základní jazzové voicingy nestanou reflexem."
+      },
+      {
+        "title": "Survival",
+        "body": "Hrajte správné tóny a akordy v rytmu doprovodu a vydržte až do konce kola."
+      },
+      {
+        "title": "Battle",
+        "body": "Poslechněte si jazzovou frázi a ihned ji zahrajte zpět, abyste propojili sluch a ruce."
+      }
+    ]
+  },
+  "roadmap": {
+    "heading": "Váš první cíl: zahrát celý C-blues",
+    "lead": "Postupujte vlastním tempem — obrazovka vám vždy ukáže další krok.",
+    "steps": [
+      { "label": "Krok 1", "title": "Improvizace 1–2 tóny", "body": "Vytvářejte jednoduché fráze nad skutečným bluesovým doprovodem." },
+      { "label": "Krok 2", "title": "Základní akordy", "body": "Osvojte si bluesové akordy a shell voicings bez váhání." },
+      { "label": "Krok 3", "title": "Rytmus a swing", "body": "Udržte pevný puls a přirozený groove." },
+      { "label": "Krok 4", "title": "12taktová forma", "body": "Propojte akordy a melodické linky v celém bluesovém kole." },
+      { "label": "Krok 5", "title": "Hra od začátku do konce", "body": "Zahrajte kompletní C-blues: téma, improvizace a závěr." }
+    ]
+  },
+  "community": {
+    "badge": "Pouze placené tarify",
+    "heading": "Mezinárodní Discord komunita",
+    "body": "Sdílejte tipy ke cvičení a zůstaňte motivovaní s dalšími jazzovými hudebníky. Přístup na Discord je vyhrazen pouze předplatitelům placených tarifů (Premium nebo Premium + Coaching) a není součástí bezplatného tarifu.",
+    "separationNote": "Upozornění: Mezinárodní Discord komunita je určena výhradně platícím členům a je oddělena od japonské komunity."
+  },
+  "pricing": {
+    "heading": "Ceník",
+    "lead": "Začněte zdarma bez platební karty a přejděte na placený tarif, až budete chtít všechny kurzy i koučink. Ceny jsou účtovány v USD.",
+    "plans": [
+      {
+        "name": "Free",
+        "price": "$0",
+        "suffix": "",
+        "badge": null,
+        "highlight": false,
+        "summary": "Vyzkoušejte základní cvičení a otestujte připojení MIDI nebo mikrofonu.",
+        "features": [
+          "Základní úvodní cvičení",
+          "Test MIDI a mikrofonu",
+          "Bez platební karty"
+        ],
+        "cta": "Začít zdarma"
+      },
+      {
+        "name": "Premium Měsíční",
+        "price": "$24.99",
+        "suffix": "/měsíc",
+        "badge": null,
+        "highlight": false,
+        "summary": "Plný přístup ke všem kurzům, herním režimům a sledování pokroku.",
+        "features": [
+          "Všechny kurzy a zaměřené drily",
+          "Všechny herní režimy (Chord Run, Survival, Battle)",
+          "Mezinárodní Discord (pouze placené tarify)"
+        ],
+        "cta": "Spustit Premium na webu"
+      },
+      {
+        "name": "Premium + Coaching",
+        "price": "$59.99",
+        "suffix": "/měsíc",
+        "badge": "7 dní zdarma (Web)",
+        "highlight": true,
+        "summary": "Zahrnuje osobní 14denní plán a zprávy s koučem. Webové akční nabídky platí výhradně při platbě na webu.",
+        "features": [
+          "Všechny funkce Premium",
+          "Osobní 14denní plán cvičení",
+          "Zprávy s koučem a speciální lekce",
+          "Mezinárodní Discord (pouze placené tarify)"
+        ],
+        "cta": "Začít na webu"
+      }
+    ]
+  },
+  "blogSection": {
+    "pageTitle": "Jazzify Blog (Čeština) — Jazzový klavír, teorie a poslechové průvodce",
+    "heading": "Doporučené jazzové průvodce",
+    "lead": "Praktické články o aplikacích pro cvičení jazzu, legendárních pianistech a základních voicinzích.",
+    "tocLabel": "Obsah",
+    "byPrefix": "Autor:",
+    "publishedPrefix": "Publikováno",
+    "relatedHeading": "Související články"
+  },
+  "faq": {
+    "heading": "Často kladené otázky",
+    "items": [
+      {
+        "q": "V jakém jazyce je aplikace Jazzify?",
+        "a": "Samotná aplikace Jazzify má v současnosti anglické rozhraní (plus 8 podporovaných hlavních jazyků). Tato česká stránka vám pomůže snadno začít."
+      },
+      {
+        "q": "Platí akční slevy také v iOS App Store?",
+        "a": "Ne. Akční slevy platí výhradně při platbě přes web a nelze je uplatnit u nákupů v aplikaci přes iOS App Store."
+      },
+      {
+        "q": "Kdo má přístup do Discord komunity?",
+        "a": "Discord komunita je přístupná pouze členům placených tarifů (Premium nebo Premium + Coaching). Mezinárodní komunita je oddělena od japonské komunity."
+      },
+      {
+        "q": "Mohu používat stejný účet na webu i na iOS?",
+        "a": "Ano, kurzy a pokrok se synchronizují mezi webem a iOS, předplatné se ale fakturuje vždy jen na jedné platformě."
+      }
+    ]
+  },
+  "footer": {
+    "terms": "Podmínky",
+    "privacy": "Soukromí",
+    "contact": "Kontakt"
+  }
+}

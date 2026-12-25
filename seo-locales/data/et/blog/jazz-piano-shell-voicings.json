@@ -1,0 +1,17 @@
+{
+  "slug": "jazz-piano-shell-voicings",
+  "title": "Jazzklaveri shell-voicingud: puhtad kahenoodilised akordid ja ii–V–I üleminekud",
+  "description": "Õpi selgeks shell-voicingud (põhitoon + terts ja põhitoon + septim), sujuv häältejuhtimine ii–V–I ja F-bluusis ning 7-päevane kava 12 helistiku jaoks.",
+  "category": "piano-technique",
+  "categoryLabel": "Klaveritehnika",
+  "publishedAt": "2026-07-15",
+  "toc": [
+    { "id": "mis-on-shell", "label": "Mis on shell-voicingud ja miks need toimivad" },
+    { "id": "neli-akordi", "label": "Neli põhilist akorditüüpi (C-st lähtudes)" },
+    { "id": "ii-v-i", "label": "Sujuv häältejuhtimine ii–V–I järgnevuses" },
+    { "id": "f-blues", "label": "Esimene rakendus F-bluusis" },
+    { "id": "rootless-suunas", "label": "Üleminek rootless-voicingutele" },
+    { "id": "7-paeva-kava", "label": "7-päevane kava kõigis 12 helistikus" }
+  ],
+  "bodyHtml": "<p><strong>Shell-voicing</strong> on kõige selgem viis mängida jazz-akordi vaid kahe põhinoodiga: <strong>põhitoon + terts (1–3)</strong> või <strong>põhitoon + septim (1–7)</strong>. Ilma ülekoormatud akordideta jääb vasak käsi klaariks ja parem käsi vabaks improvisatsiooniks.</p><h2 id=\"mis-on-shell\">Mis on shell-voicingud ja miks need toimivad</h2><p>Septakordi värvi määravad juhttoonid (guide tones): <strong>terts</strong> (mažoor või minoor) ja <strong>septim</strong> (maj7 või dominantne 7). Kvint muudab akordi iseloomu harva, seega võib selle välja jätta.</p><h2 id=\"neli-akordi\">Neli põhilist akorditüüpi (C-st lähtudes)</h2><table><thead><tr><th>Akord</th><th>Põhitoon + 3. (1–3)</th><th>Põhitoon + 7. (1–7)</th><th>Märkus</th></tr></thead><tbody><tr><td>Cmaj7</td><td>C – E</td><td>C – B</td><td>Särav mažoorne kõla</td></tr><tr><td>C7</td><td>C – E</td><td>C – Bb</td><td>Dominantne pinge (bluus ja V7)</td></tr><tr><td>Cm7</td><td>C – Eb</td><td>C – Bb</td><td>Soe minoorne värv</td></tr><tr><td>Cm7b5</td><td>C – Eb</td><td>C – Bb</td><td>3 noodile liikudes lisa b5 (Gb)</td></tr></tbody></table><h2 id=\"ii-v-i\">Sujuv häältejuhtimine ii–V–I järgnevuses</h2><p>C-mažooris järgnevusel <strong>Dm7 → G7 → Cmaj7</strong> on kaks loomulikku ahelat:</p><ul><li><strong>Alustades 1–7:</strong> Dm7 (D–C) → G7 (G–F) → Cmaj7 (C–B). Juhttoonid liiguvad sujuvalt pooltooni võrra alla.</li><li><strong>Alustades 1–3:</strong> Dm7 (D–F) → G7 (G–B) → Cmaj7 (C–E).</li></ul><h2 id=\"f-blues\">Esimene rakendus F-bluusis</h2><p>Kolm dominantset shell-voicingut katavad kogu F-bluusi: <strong>F7 (F–Eb)</strong>, <strong>Bb7 (Bb–Ab)</strong> ja <strong>C7 (C–Bb)</strong>. Hoia vasakus käes kindlat rütmi ja lisa paremaga lihtsaid bluusifraase.</p><h2 id=\"rootless-suunas\">Üleminek rootless-voicingutele</h2><p>Kui shell-voicingud on automaatsed, lisa kolmas noot (nt D–F–C Dm7 jaoks) ning jäta bassimängijaga koos mängides põhitoon ära — nii liigud loomulikult Bill Evansi stiilis rootless-voicingute juurde.</p><h2 id=\"7-paeva-kava\">7-päevane kava kõigis 12 helistikus</h2><ol><li><strong>Päev 1–2:</strong> harjuta ii–V–I helistikes C, F ja Bb (mõlemad ahelad).</li><li><strong>Päev 3–4:</strong> liigu edasi Eb, Ab ja Db helistikesse.</li><li><strong>Päev 5:</strong> mängi kogu F-bluus ainult 1–7 shell-voicingutega.</li><li><strong>Päev 6:</strong> lisa G, D, A, E, B ja F#.</li><li><strong>Päev 7:</strong> sea metronoom 2. ja 4. löögile ning improviseeri parema käega.</li></ol>"
+}

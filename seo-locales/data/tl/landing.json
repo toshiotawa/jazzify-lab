@@ -1,0 +1,183 @@
+{
+  "seo": {
+    "title": "Jazzify — Matuto ng jazz piano at improvisation na may real-time feedback",
+    "description": "Mag-ensayo ng jazz chords, improvisation, ear training, at ritmo na parang laro sa sarili mong instrumento gamit ang MIDI o mikropono. May 14-araw na plano."
+  },
+  "nav": {
+    "home": "Home",
+    "features": "Mga Tampok",
+    "modes": "Mga Game Mode",
+    "pricing": "Presyo",
+    "blog": "Blog"
+  },
+  "cta": {
+    "webPrimary": "Magsimula nang libre sa Web",
+    "appStoreSecondary": "I-download sa App Store (iOS)",
+    "appStorePrimary": "I-download sa App Store (iOS)",
+    "blogBoxHeading": "Mag-ensayo ng jazz sa sarili mong instrumento gamit ang Jazzify",
+    "blogBoxBody": "Gawing totoong pagtugtog ang teorya gamit ang real-time na MIDI at mikropono detection, mga interactive na laro, at 14-araw na plano."
+  },
+  "disclosures": {
+    "uiLanguageTitle": "Wika ng app interface",
+    "uiLanguageBody": "Ang Jazzify app mismo ay kasalukuyang available sa English interface (kasama ang 8 pangunahing sinusuportahang wika).",
+    "billingTitle": "Bayad at campaign discounts",
+    "billingBody": "Ang mga campaign discount ay para lamang sa pagbabayad sa Web at hindi naaangkop sa mga in-app purchase sa iOS App Store."
+  },
+  "hero": {
+    "eyebrow": "Jazz practice app para sa Web at iOS",
+    "title": "Alamin kung ano mismo ang dapat ensayuhin ngayon — sa sarili mong instrumento.",
+    "subtitle": "Pinagsasama ng Jazzify ang nakabalangkas na 14-araw na plano at mga interactive na game mode para sa chords, improvisation, ear training, at ritmo. Bawat notang tugtugin mo ay sinusuri nang real-time.",
+    "imageAlt": "Screen ng larong Jazzify na may real-time na pagtukoy ng nota"
+  },
+  "features": {
+    "heading": "Bakit epektibo ang Jazzify",
+    "lead": "Maraming musikero ang nakakaintindi ng teorya pero nag-aalangan sa harap ng piyano. Tinutulungan ka ng Jazzify na gawing aktuwal na pagtugtog ang alam mo.",
+    "items": [
+      {
+        "title": "Malinaw na plano araw-araw",
+        "body": "Isang maikling quiz ang gagawa ng iyong 14-araw na plano at eksaktong mga ehersisyo para ngayon."
+      },
+      {
+        "title": "Parang laro ang pag-eensayo",
+        "body": "Kabisaduhin ang mga voicing, parirala, at tiyempo sa maiikling round na may agarang feedback."
+      },
+      {
+        "title": "Sa sarili mong instrumento",
+        "body": "Magkonekta ng MIDI keyboard o digital piano, o gumamit ng mikropono para sa gitara, saxophone, bass, wind instruments, o boses."
+      }
+    ]
+  },
+  "instruments": {
+    "heading": "Mag-ensayo gamit ang instrumentong nasa iyo na",
+    "lead": "Gumagamit ka man ng MIDI o mikropono, pareho ang mga kurso at game mode na maa-access mo.",
+    "midi": {
+      "badge": "Koneksyong MIDI",
+      "title": "Piyano at keyboards",
+      "body": "Ikonekta ang iyong MIDI keyboard o digital piano (inirerekomenda ang 49+ keys) gamit ang USB sa computer, iPhone, o iPad para sa tumpak na pagbasa ng chords."
+    },
+    "mic": {
+      "badge": "Input ng mikropono",
+      "title": "Gitara, wind instruments, bass at boses",
+      "body": "Nakikilala ng Jazzify ang pitch nang real-time mula sa iyong mikropono o audio interface. Gumamit ng headphones upang hindi pumasok ang backing track sa mikropono."
+    }
+  },
+  "modes": {
+    "heading": "Tatlong game mode na nagpapanatili ng ritmo",
+    "lead": "Nakatuong pag-uulit na may groove at agarang tugon sa halip na nakakabagot na scales.",
+    "items": [
+      {
+        "title": "Chord Run",
+        "body": "Tumugtog ng mga chord upang tumakbo at tumalon hanggang maging natural na reflex ang mga jazz voicing."
+      },
+      {
+        "title": "Survival",
+        "body": "Tumbukin ang tamang nota at chord sa tamang tiyempo kasabay ng backing track hanggang matapos ang oras."
+      },
+      {
+        "title": "Battle",
+        "body": "Makinig sa isang jazz phrase at sumagot agad sa iyong instrumento upang pagdugtungin ang tainga at kamay."
+      }
+    ]
+  },
+  "roadmap": {
+    "heading": "Ang una mong layunin: tumugtog ng buong C blues",
+    "lead": "Umusad sa sarili mong bilis — laging ipinapakita sa screen ang susunod na hakbang.",
+    "steps": [
+      { "label": "Hakbang 1", "title": "Improvisation gamit ang 1–2 nota", "body": "Bumuo ng simpleng parirala kasabay ng totoong blues backing track." },
+      { "label": "Hakbang 2", "title": "Mga pangunahing blues chord", "body": "Kabisaduhin ang blues chords at shell voicings nang walang pag-aalinlangan." },
+      { "label": "Hakbang 3", "title": "Ritmo at swing", "body": "Panatilihin ang matatag na pulso at natural na swing feel." },
+      { "label": "Hakbang 4", "title": "12-bar na porma", "body": "Pagdugtungin ang chords at phrases sa buong 12-bar blues cycle." },
+      { "label": "Hakbang 5", "title": "Tugtugin mula simula hanggang wakas", "body": "Itanghal ang kumpletong C blues: tema, solo, at pagtatapos." }
+    ]
+  },
+  "community": {
+    "badge": "Para sa mga bayad na plano lamang",
+    "heading": "Pandaigdigang Discord community",
+    "body": "Magbahagi ng tips sa pag-eensayo at manatiling motivated kasama ang ibang musikero ng jazz. Ang access sa Discord ay eksklusibo para sa mga naka-subscribe sa bayad na plano (Premium o Premium + Coaching) at hindi kasama sa libreng plano.",
+    "separationNote": "Paalala: Ang pandaigdigang Discord community ay para lamang sa mga bayad na miyembro at hiwalay sa Japanese community."
+  },
+  "pricing": {
+    "heading": "Mga Plano at Presyo",
+    "lead": "Magsimula nang libre nang walang credit card at mag-upgrade kapag gusto mo na ang lahat ng kurso at coaching. Ang mga bayad sa Web ay nasa USD.",
+    "plans": [
+      {
+        "name": "Free",
+        "price": "$0",
+        "suffix": "",
+        "badge": null,
+        "highlight": false,
+        "summary": "Subukan ang mga panimulang ehersisyo at i-test ang iyong MIDI o mikropono.",
+        "features": [
+          "Mga pangunahing panimulang ehersisyo",
+          "Pagsubok ng MIDI at mikropono",
+          "Hindi kailangan ng credit card"
+        ],
+        "cta": "Magsimula nang libre"
+      },
+      {
+        "name": "Premium Buwanan",
+        "price": "$24.99",
+        "suffix": "/buwan",
+        "badge": null,
+        "highlight": false,
+        "summary": "Buong access sa lahat ng kurso, game mode, at pagsubaybay ng progreso.",
+        "features": [
+          "Lahat ng kurso at nakatuong ehersisyo",
+          "Lahat ng game mode (Chord Run, Survival, Battle)",
+          "Pandaigdigang Discord (bayad na plano lamang)"
+        ],
+        "cta": "Simulan ang Premium sa Web"
+      },
+      {
+        "name": "Premium + Coaching",
+        "price": "$59.99",
+        "suffix": "/buwan",
+        "badge": "7 araw na libre (Web)",
+        "highlight": true,
+        "summary": "May kasamang personal na 14-araw na plano at pagmemensahe sa coach. Ang campaign discounts ay sa Web checkout lamang.",
+        "features": [
+          "Lahat ng tampok ng Premium",
+          "Personal na 14-araw na practice plan",
+          "Pagmemensahe sa coach at sariling slides",
+          "Pandaigdigang Discord (bayad na plano lamang)"
+        ],
+        "cta": "Magsimula sa Web"
+      }
+    ]
+  },
+  "blogSection": {
+    "pageTitle": "Jazzify Blog (Filipino) — Jazz piano, teorya, at mga gabay sa pakikinig",
+    "heading": "Mga tampok na gabay sa jazz",
+    "lead": "Mga praktikal na artikulo tungkol sa jazz practice apps, mga alamat na piyanista, at mahahalagang voicings.",
+    "tocLabel": "Nilalaman",
+    "byPrefix": "Ni",
+    "publishedPrefix": "Inilathala",
+    "relatedHeading": "Kaugnay na artikulo"
+  },
+  "faq": {
+    "heading": "Mga madalas itanong",
+    "items": [
+      {
+        "q": "Sa anong wika available ang Jazzify app?",
+        "a": "Ang Jazzify app mismo ay kasalukuyang gumagamit ng English interface (kasama ang 8 pangunahing wika). Ang pahinang ito sa Filipino ay makakatulong upang madali kang makapagsimula."
+      },
+      {
+        "q": "Magagamit ba ang campaign discounts sa iOS App Store?",
+        "a": "Hindi. Ang mga campaign discount ay para lamang sa Web checkout at hindi naaangkop sa in-app purchases sa iOS App Store."
+      },
+      {
+        "q": "Sino ang maaaring sumali sa Discord community?",
+        "a": "Ang Discord community ay eksklusibo para sa mga bayad na miyembro (Premium o Premium + Coaching) at hiwalay sa Japanese community."
+      },
+      {
+        "q": "Maaari ko bang gamitin ang parehong account sa Web at iOS?",
+        "a": "Oo, naka-sync ang iyong mga kurso at progreso, ngunit ang billing ay nakatali sa iisang platform lamang."
+      }
+    ]
+  },
+  "footer": {
+    "terms": "Mga Tuntunin",
+    "privacy": "Pagkapribado",
+    "contact": "Makipag-ugnayan"
+  }
+}

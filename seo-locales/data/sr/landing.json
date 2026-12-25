@@ -1,0 +1,183 @@
+{
+  "seo": {
+    "title": "Jazzify — Naučite džez klavir i improvizaciju uz povratne informacije u realnom vremenu",
+    "description": "Vežbajte džez akorde, improvizaciju, sluh i ritam kao igru na sopstvenom instrumentu preko MIDI-ja ili mikrofona. Uz lični 14-dnevni plan."
+  },
+  "nav": {
+    "home": "Početna",
+    "features": "Funkcije",
+    "modes": "Režimi igre",
+    "pricing": "Cene",
+    "blog": "Blog"
+  },
+  "cta": {
+    "webPrimary": "Započni besplatno na Webu",
+    "appStoreSecondary": "Preuzmi na App Store-u (iOS)",
+    "appStorePrimary": "Preuzmi na App Store-u (iOS)",
+    "blogBoxHeading": "Vežbajte džez na sopstvenom instrumentu uz Jazzify",
+    "blogBoxBody": "Pretvorite teoriju u pravo sviranje uz prepoznavanje MIDI-ja i mikrofona u realnom vremenu, interaktivne igre i 14-dnevni plan."
+  },
+  "disclosures": {
+    "uiLanguageTitle": "Jezik interfejsa aplikacije",
+    "uiLanguageBody": "Sama aplikacija Jazzify trenutno je dostupna sa engleskim interfejsom (uz 8 glavnih podržanih jezika).",
+    "billingTitle": "Plaćanje i promotivni popusti",
+    "billingBody": "Promotivni popusti važe isključivo za plaćanja putem Weba i ne primenjuju se na kupovine unutar aplikacije (in-app) putem iOS App Store-a."
+  },
+  "hero": {
+    "eyebrow": "Aplikacija za vežbanje džeza za Web i iOS",
+    "title": "Znajte tačno šta danas da vežbate — na sopstvenom instrumentu.",
+    "subtitle": "Jazzify spaja strukturirani 14-dnevni plan sa interaktivnim režimima igre za akorde, improvizaciju, sluh i ritam. Svaki odsvirani ton ocenjuje se u realnom vremenu.",
+    "imageAlt": "Ekran igre Jazzify sa prepoznavanjem tonova u realnom vremenu"
+  },
+  "features": {
+    "heading": "Zašto Jazzify daje rezultate",
+    "lead": "Mnogi muzičari razumeju teoriju, ali oklevaju za instrumentom. Jazzify premošćuje jaz između razumevanja i sigurnog sviranja.",
+    "items": [
+      {
+        "title": "Jasan plan za svaki dan",
+        "body": "Kratak upitnik sastavlja vaš 14-dnevni plan i konkretne vežbe za današnji trening."
+      },
+      {
+        "title": "Vežbanje kroz igru",
+        "body": "Usvojite voisinge, fraze i tajming u kratkim rundama uz trenutnu povratnu informaciju."
+      },
+      {
+        "title": "Na vašem instrumentu",
+        "body": "Povežite MIDI klavijaturu ili digitalni klavir, ili koristite mikrofon za gitaru, saksofon, bas, duvače ili vokal."
+      }
+    ]
+  },
+  "instruments": {
+    "heading": "Vežbajte sa instrumentom koji već imate",
+    "lead": "Bilo da koristite MIDI ili mikrofon, imate pristup istim kursevima i režimima igre.",
+    "midi": {
+      "badge": "MIDI povezivanje",
+      "title": "Klavir i klavijature",
+      "body": "Povežite MIDI klavijaturu ili digitalni klavir (preporučeno 49+ dirki) preko USB-a sa računarom, iPhone-om ili iPad-om za precizno očitavanje akorda."
+    },
+    "mic": {
+      "badge": "Ulaz mikrofona",
+      "title": "Gitara, duvači, bas i vokal",
+      "body": "Jazzify prepoznaje visinu tona u realnom vremenu preko mikrofona ili zvučne kartice. Koristite slušalice da pratnja ne bi ulazila u mikrofon."
+    }
+  },
+  "modes": {
+    "heading": "Tri režima igre koja održavaju ritam",
+    "lead": "Ciljano ponavljanje uz gruv i trenutni odziv umesto monotonih lestvica.",
+    "items": [
+      {
+        "title": "Chord Run",
+        "body": "Svirajte akorde da biste trčali i preskakali prepreke dok osnovni džez voisinzi ne postanu refleks."
+      },
+      {
+        "title": "Survival",
+        "body": "Pogađajte prave tonove i akorde u ritmu uz matricu sve dok vreme ne istekne."
+      },
+      {
+        "title": "Battle",
+        "body": "Poslušajte džez frazu i odmah odgovorite na svom instrumentu kako biste povezali sluh i ruke."
+      }
+    ]
+  },
+  "roadmap": {
+    "heading": "Vaš prvi cilj: odsvirati ceo C bluz",
+    "lead": "Napredujte sopstvenim tempom — ekran uvek prikazuje sledeći korak.",
+    "steps": [
+      { "label": "Korak 1", "title": "Improvizacija sa 1–2 tona", "body": "Oblikujte jednostavne fraze uz pravu bluz pratnju." },
+      { "label": "Korak 2", "title": "Osnovni akordi", "body": "Savladajte bluz akorde i shell voisinge bez oklevanja." },
+      { "label": "Korak 3", "title": "Ritam i sving", "body": "Održite stabilan puls i prirodan sving osećaj." },
+      { "label": "Korak 4", "title": "Forma od 12 taktova", "body": "Povežite akorde i fraze kroz ceo bluz ciklus." },
+      { "label": "Korak 5", "title": "Sviranje od početka do kraja", "body": "Izvedite kompletan C bluz: temu, solo i završetak." }
+    ]
+  },
+  "community": {
+    "badge": "Samo za plaćene planove",
+    "heading": "Međunarodna Discord zajednica",
+    "body": "Razmenjujte savete za vežbanje i održavajte motivaciju sa drugim džez muzičarima. Pristup Discordu rezervisan je isključivo za pretplatnike plaćenih planova (Premium ili Premium + Coaching) i nije uključen u besplatni plan.",
+    "separationNote": "Napomena: Međunarodna Discord zajednica namenjena je isključivo plaćenim članovima i odvojena je od japanske zajednice."
+  },
+  "pricing": {
+    "heading": "Cenovnik",
+    "lead": "Započnite besplatno bez kreditne kartice i nadogradite kada poželite sve kurseve i koučing. Web plaćanja se obračunavaju u USD.",
+    "plans": [
+      {
+        "name": "Free",
+        "price": "$0",
+        "suffix": "",
+        "badge": null,
+        "highlight": false,
+        "summary": "Isprobajte osnovne vežbe i proverite MIDI ili mikrofonsku vezu.",
+        "features": [
+          "Osnovne uvodne vežbe",
+          "Test MIDI-ja i mikrofona",
+          "Bez kreditne kartice"
+        ],
+        "cta": "Započni besplatno"
+      },
+      {
+        "name": "Premium Mesečno",
+        "price": "$24.99",
+        "suffix": "/mes.",
+        "badge": null,
+        "highlight": false,
+        "summary": "Pun pristup svim kursevima, režimima igre i praćenju napretka.",
+        "features": [
+          "Svi kursevi i ciljane vežbe",
+          "Svi režimi igre (Chord Run, Survival, Battle)",
+          "Međunarodni Discord (samo plaćeni planovi)"
+        ],
+        "cta": "Pokreni Premium na Webu"
+      },
+      {
+        "name": "Premium + Coaching",
+        "price": "$59.99",
+        "suffix": "/mes.",
+        "badge": "7 dana besplatno (Web)",
+        "highlight": true,
+        "summary": "Uključuje lični 14-dnevni plan i poruke sa trenerom. Promotivni popusti važe samo za Web plaćanja.",
+        "features": [
+          "Sve funkcije Premium plana",
+          "Lični 14-dnevni plan vežbanja",
+          "Poruke sa trenerom i prilagođeni slajdovi",
+          "Međunarodni Discord (samo plaćeni planovi)"
+        ],
+        "cta": "Započni na Webu"
+      }
+    ]
+  },
+  "blogSection": {
+    "pageTitle": "Jazzify Blog (Srpski) — Džez klavir, teorija i vodiči za slušanje",
+    "heading": "Istaknuti džez vodiči",
+    "lead": "Praktični članci o aplikacijama za vežbanje džeza, legendarnim pijanistima i osnovnim voisinzima.",
+    "tocLabel": "Sadržaj",
+    "byPrefix": "Autor:",
+    "publishedPrefix": "Objavljeno:",
+    "relatedHeading": "Povezani članci"
+  },
+  "faq": {
+    "heading": "Česta pitanja",
+    "items": [
+      {
+        "q": "Na kom jeziku je dostupna aplikacija Jazzify?",
+        "a": "Sama aplikacija Jazzify trenutno ima engleski interfejs (uz 8 glavnih podržanih jezika). Ova stranica na srpskom pomaže vam da lako započnete."
+      },
+      {
+        "q": "Da li promotivni popusti važe u iOS App Store-u?",
+        "a": "Ne. Promotivni popusti važe isključivo za plaćanja putem Weba i ne primenjuju se na kupovine unutar aplikacije u iOS App Store-u."
+      },
+      {
+        "q": "Ko može da se pridruži Discord zajednici?",
+        "a": "Discord zajednica je namenjena isključivo plaćenim članovima (Premium ili Premium + Coaching) i odvojena je od japanske zajednice."
+      },
+      {
+        "q": "Mogu li da koristim isti nalog na Webu i iOS-u?",
+        "a": "Da, vaši kursevi i napredak se sinhronizuju, ali naplata je vezana za jednu platformu."
+      }
+    ]
+  },
+  "footer": {
+    "terms": "Uslovi",
+    "privacy": "Privatnost",
+    "contact": "Kontakt"
+  }
+}

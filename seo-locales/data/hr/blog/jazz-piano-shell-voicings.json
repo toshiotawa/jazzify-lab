@@ -1,0 +1,17 @@
+{
+  "slug": "jazz-piano-shell-voicings",
+  "title": "Shell voicinzi za jazz klavir: čisti dvotonski akordi i ii–V–I prijelazi",
+  "description": "Naučite shell voicine (temeljni ton + terca i temeljni ton + septima), glatko vođenje glasova u ii–V–I i F bluesu te 7-dnevni plan za 12 tonaliteta.",
+  "category": "piano-technique",
+  "categoryLabel": "Klavirska tehnika",
+  "publishedAt": "2026-07-15",
+  "toc": [
+    { "id": "sto-su-shell", "label": "Što su shell voicinzi i zašto djeluju" },
+    { "id": "cetiri-akorda", "label": "Četiri osnovna tipa akorda (od tona C)" },
+    { "id": "ii-v-i", "label": "Glatko vođenje glasova u ii–V–I" },
+    { "id": "f-blues", "label": "Prva primjena na F bluesu" },
+    { "id": "prema-rootless", "label": "Prijelaz na rootless voicine" },
+    { "id": "7-dnevni-plan", "label": "7-dnevni plan za svih 12 tonaliteta" }
+  ],
+  "bodyHtml": "<p><strong>Shell voicing</strong> najčišći je način sviranja jazz akorda sa samo dva ključna tona: <strong>temeljni ton + terca (1–3)</strong> ili <strong>temeljni ton + septima (1–7)</strong>. Bez pretrpanih akorda lijeva ruka ostaje pregledna, a desna slobodna za improvizaciju.</p><h2 id=\"sto-su-shell\">Što su shell voicinzi i zašto djeluju</h2><p>Karakter četverozvuka određuju vodeći tonovi (guide tones): <strong>terca</strong> (dur ili mol) i <strong>septima</strong> (maj7 ili dominantna 7). Kvinta rijetko mijenja boju akorda pa se lako može izostaviti.</p><h2 id=\"cetiri-akorda\">Četiri osnovna tipa akorda (od tona C)</h2><table><thead><tr><th>Akord</th><th>Temelj + 3. (1–3)</th><th>Temelj + 7. (1–7)</th><th>Napomena</th></tr></thead><tbody><tr><td>Cmaj7</td><td>C – E</td><td>C – B</td><td>Svijetli durski karakter</td></tr><tr><td>C7</td><td>C – E</td><td>C – Bb</td><td>Dominantna napetost (blues i V7)</td></tr><tr><td>Cm7</td><td>C – Eb</td><td>C – Bb</td><td>Topla molska boja</td></tr><tr><td>Cm7b5</td><td>C – Eb</td><td>C – Bb</td><td>Kod 3 tona dodajte b5 (Gb)</td></tr></tbody></table><h2 id=\"ii-v-i\">Glatko vođenje glasova u ii–V–I</h2><p>U C-duru za niz <strong>Dm7 → G7 → Cmaj7</strong> postoje dva prirodna lanca:</p><ul><li><strong>Početak s 1–7:</strong> Dm7 (D–C) → G7 (G–F) → Cmaj7 (C–B). Vodeći tonovi glatko silaze za polustepen.</li><li><strong>Početak s 1–3:</strong> Dm7 (D–F) → G7 (G–B) → Cmaj7 (C–E).</li></ul><h2 id=\"f-blues\">Prva primjena na F bluesu</h2><p>Tri dominantna shell voicinga pokrivaju cijeli F blues: <strong>F7 (F–Eb)</strong>, <strong>Bb7 (Bb–Ab)</strong> i <strong>C7 (C–Bb)</strong>. Držite stabilan ritam u lijevoj ruci i dodajte jednostavne blues fraze desnom.</p><h2 id=\"prema-rootless\">Prijelaz na rootless voicine</h2><p>Kad shell voicinzi postanu automatski, dodajte treći ton (npr. D–F–C za Dm7), a zatim izostavite temeljni ton pri sviranju s basistom — tako prirodno prelazite na rootless voicine u stilu Billa Evansa.</p><h2 id=\"7-dnevni-plan\">7-dnevni plan za svih 12 tonaliteta</h2><ol><li><strong>Dan 1.–2.:</strong> vježbajte ii–V–I u C, F i Bb (oba lanca).</li><li><strong>Dan 3.–4.:</strong> prenesite u Eb, Ab i Db.</li><li><strong>Dan 5.:</strong> odsvirajte cijeli F blues samo s 1–7 shell voicinima.</li><li><strong>Dan 6.:</strong> dodajte G, D, A, E, B i F#.</li><li><strong>Dan 7.:</strong> postavite metronom na 2. i 4. dobu i improvizirajte desnom rukom.</li></ol>"
+}

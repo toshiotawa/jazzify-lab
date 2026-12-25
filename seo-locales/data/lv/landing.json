@@ -1,0 +1,183 @@
+{
+  "seo": {
+    "title": "Jazzify — Apgūstiet džeza klavieres un improvizāciju ar reāllaika atgriezenisko saiti",
+    "description": "Trenējiet džeza akordus, improvizāciju, dzirdi un ritmu kā spēli uz sava instrumenta caur MIDI vai mikrofonu. Ar 14 dienu plānu."
+  },
+  "nav": {
+    "home": "Sākums",
+    "features": "Funkcijas",
+    "modes": "Spēles režīmi",
+    "pricing": "Cenas",
+    "blog": "Blogs"
+  },
+  "cta": {
+    "webPrimary": "Sākt bez maksas tīmeklī (Web)",
+    "appStoreSecondary": "Lejupielādēt App Store (iOS)",
+    "appStorePrimary": "Lejupielādēt App Store (iOS)",
+    "blogBoxHeading": "Trenējiet džezu uz sava instrumenta ar Jazzify",
+    "blogBoxBody": "Pārvērtiet teoriju dzīvā spēlē ar reāllaika MIDI un mikrofona atpazīšanu, interaktīvām spēlēm un 14 dienu plānu."
+  },
+  "disclosures": {
+    "uiLanguageTitle": "Lietotnes saskarnes valoda",
+    "uiLanguageBody": "Pati Jazzify lietotne pašlaik ir pieejama ar angļu valodas saskarni (kā arī 8 galvenajās atbalstītajās valodās).",
+    "billingTitle": "Maksājumi un kampaņu atlaides",
+    "billingBody": "Kampaņu atlaides attiecas tikai uz maksājumiem tīmeklī (Web) un neattiecas uz pirkumiem lietotnē (in-app) caur iOS App Store."
+  },
+  "hero": {
+    "eyebrow": "Džeza prakses lietotne Web un iOS",
+    "title": "Ziniet precīzi, ko spēlēt šodien — uz sava paša instrumenta.",
+    "subtitle": "Jazzify apvieno strukturētu 14 dienu plānu ar interaktīviem spēles režīmiem akordiem, improvizācijai, dzirdei un ritmam. Katra nots tiek novērtēta uzreiz.",
+    "imageAlt": "Jazzify spēles ekrāns ar reāllaika nošu atpazīšanu"
+  },
+  "features": {
+    "heading": "Kāpēc Jazzify strādā",
+    "lead": "Daudzi mūziķi saprot teoriju, bet vilcinās pie taustiņiem. Jazzify savieno sapratni ar pārliecinošu spēli.",
+    "items": [
+      {
+        "title": "Skaidrs dienas plāns",
+        "body": "Īsa aptauja izveido jūsu 14 dienu maršrutu un konkrētos uzdevumus šodienai."
+      },
+      {
+        "title": "Prakse kā spēle",
+        "body": "Nostipriniet voisingus, frāzes un ritma izjūtu īsos raundos ar tūlītēju atgriezenisko saiti."
+      },
+      {
+        "title": "Uz sava instrumenta",
+        "body": "Pievienojiet MIDI tastatūru vai digitālās klavieres, vai izmantojiet mikrofonu ģitārai, saksofonam, basam, pūšaminstrumentiem vai vokālam."
+      }
+    ]
+  },
+  "instruments": {
+    "heading": "Trenējieties ar instrumentu, kas jums jau ir",
+    "lead": "Gan caur MIDI, gan caur mikrofonu jums ir pieejami tie paši kursi un spēles režīmi.",
+    "midi": {
+      "badge": "MIDI savienojums",
+      "title": "Klavieres un taustiņinstrumenti",
+      "body": "Pievienojiet MIDI tastatūru vai digitālās klavieres (ieteicami 49+ taustiņi) caur USB datoram, iPhone vai iPad precīzai akordu nolasīšanai."
+    },
+    "mic": {
+      "badge": "Mikrofona ieeja",
+      "title": "Ģitāra, pūšaminstrumenti, bass un vokāls",
+      "body": "Jazzify reāllaikā nosaka skaņas augstumu caur mikrofonu vai audio saskarni. Lietojiet austiņas, lai pavadījums neiekļūtu mikrofonā."
+    }
+  },
+  "modes": {
+    "heading": "Trīs spēles režīmi, kas uztur tempu",
+    "lead": "Mērķtiecīga atkārtošana ar grūvu un ātru reakciju vienmuļu gammu vietā.",
+    "items": [
+      {
+        "title": "Chord Run",
+        "body": "Spēlējiet akordus, lai skrietu un lēktu, līdz džeza pamatvoisingi kļūst par refleksu."
+      },
+      {
+        "title": "Survival",
+        "body": "Trāpiet pareizās notis un akordus ritmā ar pavadījumu, līdz laiks beidzas."
+      },
+      {
+        "title": "Battle",
+        "body": "Dzirdiet džeza frāzi un uzreiz atbildiet uz sava instrumenta, savienojot dzirdi un rokas."
+      }
+    ]
+  },
+  "roadmap": {
+    "heading": "Jūsu pirmais mērķis: pilns C blūzs",
+    "lead": "Virzieties savā tempā — ekrāns vienmēr rāda nākamo soli.",
+    "steps": [
+      { "label": "1. solis", "title": "Improvizācija ar 1–2 notīm", "body": "Veidojiet vienkāršas frāzes uz īsta blūza pavadījuma." },
+      { "label": "2. solis", "title": "Pamatakordi", "body": "Apgūstiet blūza akordus un shell voisingus bez vilcināšanās." },
+      { "label": "3. solis", "title": "Ritms un svings", "body": "Saglabājiet stabilu pulsu un dabisku svinga sajūtu." },
+      { "label": "4. solis", "title": "12 takšu forma", "body": "Savienojiet akordus un frāzes visā blūza ciklā." },
+      { "label": "5. solis", "title": "Spēle no sākuma līdz beigām", "body": "Izpildiet pilnu C blūzu: tēmu, solo un noslēgumu." }
+    ]
+  },
+  "community": {
+    "badge": "Tikai maksas plāniem",
+    "heading": "Starptautiskā Discord kopiena",
+    "body": "Dalieties prakses padomos un saglabājiet motivāciju kopā ar citiem džeza mūziķiem. Piekļuve Discord ir pieejama tikai maksas plānu (Premium vai Premium + Coaching) abonentiem un nav iekļauta bezmaksas plānā.",
+    "separationNote": "Piezīme: Starptautiskā Discord kopiena ir paredzēta tikai maksas dalībniekiem un darbojas atsevišķi no Japānas kopienas."
+  },
+  "pricing": {
+    "heading": "Cenas",
+    "lead": "Sāciet bez maksas bez kredītkartes un jauniniet plānu, kad vēlaties visus kursus un koučingu. Web maksājumi tiek veikti USD.",
+    "plans": [
+      {
+        "name": "Free",
+        "price": "$0",
+        "suffix": "",
+        "badge": null,
+        "highlight": false,
+        "summary": "Izmēģiniet pamatvingrinājumus un pārbaudiet MIDI vai mikrofona savienojumu.",
+        "features": [
+          "Pamata ievadvingrinājumi",
+          "MIDI un mikrofona tests",
+          "Bez kredītkartes"
+        ],
+        "cta": "Sākt bez maksas"
+      },
+      {
+        "name": "Premium Mēneša",
+        "price": "$24.99",
+        "suffix": "/mēn.",
+        "badge": null,
+        "highlight": false,
+        "summary": "Pilna piekļuve visiem kursiem, spēles režīmiem un progresa izsekošanai.",
+        "features": [
+          "Visi kursi un mērķtiecīgi vingrinājumi",
+          "Visi spēles režīmi (Chord Run, Survival, Battle)",
+          "Starptautiskais Discord (tikai maksas plāni)"
+        ],
+        "cta": "Sākt Premium tīmeklī"
+      },
+      {
+        "name": "Premium + Coaching",
+        "price": "$59.99",
+        "suffix": "/mēn.",
+        "badge": "7 dienas bez maksas (Web)",
+        "highlight": true,
+        "summary": "Ietver personīgu 14 dienu plānu un saraksti ar treneri. Kampaņu atlaides attiecas tikai uz Web maksājumiem.",
+        "features": [
+          "Visas Premium funkcijas",
+          "Personīgs 14 dienu prakses plāns",
+          "Sarakste ar treneri un pielāgoti slaidi",
+          "Starptautiskais Discord (tikai maksas plāni)"
+        ],
+        "cta": "Sākt tīmeklī"
+      }
+    ]
+  },
+  "blogSection": {
+    "pageTitle": "Jazzify Blogs (Latviešu) — Džeza klavieres, teorija un klausīšanās ceļveži",
+    "heading": "Izceltie džeza ceļveži",
+    "lead": "Praktiski raksti par džeza prakses lietotnēm, leģendāriem pianistiem un pamatvoisingiem.",
+    "tocLabel": "Saturs",
+    "byPrefix": "Autors:",
+    "publishedPrefix": "Publicēts:",
+    "relatedHeading": "Saistītie raksti"
+  },
+  "faq": {
+    "heading": "Biežāk uzdotie jautājumi",
+    "items": [
+      {
+        "q": "Kādā valodā darbojas Jazzify lietotne?",
+        "a": "Pati Jazzify lietotne pašlaik piedāvā angļu valodas saskarni (un 8 galvenās atbalstītās valodas). Šī lapa latviešu valodā palīdz viegli sākt."
+      },
+      {
+        "q": "Vai kampaņu atlaides darbojas iOS App Store?",
+        "a": "Nē. Kampaņu atlaides attiecas tikai uz maksājumiem tīmeklī (Web) un neattiecas uz pirkumiem lietotnē iOS App Store."
+      },
+      {
+        "q": "Kas var pievienoties Discord kopienai?",
+        "a": "Discord kopiena ir pieejama tikai maksas plānu dalībniekiem (Premium vai Premium + Coaching) un ir nošķirta no Japānas kopienas."
+      },
+      {
+        "q": "Vai varu izmantot vienu kontu Web un iOS?",
+        "a": "Jā, kursi un progress sinhronizējas, taču norēķini ir piesaistīti tikai vienai platformai."
+      }
+    ]
+  },
+  "footer": {
+    "terms": "Noteikumi",
+    "privacy": "Privātums",
+    "contact": "Kontakti"
+  }
+}

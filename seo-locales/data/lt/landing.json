@@ -1,0 +1,183 @@
+{
+  "seo": {
+    "title": "Jazzify — Mokykitės džiazo fortepijono ir improvizacijos su grįžtamuoju ryšiu realiuoju laiku",
+    "description": "Praktikuokite džiazo akordus, improvizaciją, klausą ir ritmą kaip žaidimą savo instrumentu per MIDI arba mikrofoną. Su 14 dienų planu."
+  },
+  "nav": {
+    "home": "Pradžia",
+    "features": "Galimybės",
+    "modes": "Žaidimo režimai",
+    "pricing": "Kainos",
+    "blog": "Tinklaraštis"
+  },
+  "cta": {
+    "webPrimary": "Pradėti nemokamai žiniatinklyje",
+    "appStoreSecondary": "Atsisiųsti iš App Store (iOS)",
+    "appStorePrimary": "Atsisiųsti iš App Store (iOS)",
+    "blogBoxHeading": "Praktikuokite džiazą savo instrumentu su Jazzify",
+    "blogBoxBody": "Paverskite teoriją gyvu grojimu naudodami MIDI ir mikrofono atpažinimą realiuoju laiku, žaidimo režimus ir 14 dienų planą."
+  },
+  "disclosures": {
+    "uiLanguageTitle": "Programėlės sąsajos kalba",
+    "uiLanguageBody": "Pati Jazzify programėlė šiuo metu teikiama su anglų kalbos sąsaja (taip pat 8 pagrindinėmis palaikomomis kalbomis).",
+    "billingTitle": "Mokėjimai ir akcijų nuolaidos",
+    "billingBody": "Akcijų nuolaidos galioja tik atsiskaitant per žiniatinklį (Web) ir netaikomos pirkiniams programėlėje (in-app) per iOS App Store."
+  },
+  "hero": {
+    "eyebrow": "Džiazo praktikos programėlė Web ir iOS",
+    "title": "Žinokite tiksliai, ką groti šiandien — savo paties instrumentu.",
+    "subtitle": "Jazzify sujungia struktūrizuotą 14 dienų planą su interaktyviais žaidimo režimais akordams, improvizacijai, klausai ir ritmui. Kiekviena nata įvertinama iškart.",
+    "imageAlt": "Jazzify žaidimo ekranas su natų atpažinimu realiuoju laiku"
+  },
+  "features": {
+    "heading": "Kodėl Jazzify veikia",
+    "lead": "Daugelis muzikantų supranta teoriją, bet dvejoja prie klaviatūros. Jazzify sujungia supratimą su užtikrintu grojimu.",
+    "items": [
+      {
+        "title": "Aiškus dienos planas",
+        "body": "Trumpa apklausa sudaro jūsų 14 dienų kelią ir konkrečias šios dienos užduotis."
+      },
+      {
+        "title": "Praktika kaip žaidimas",
+        "body": "Įtvirtinkite voisingus, frazes ir laiko pojūtį trumpuose raunduose su akimirksniu grįžtamuoju ryšiu."
+      },
+      {
+        "title": "Savo instrumentu",
+        "body": "Prijunkite MIDI klaviatūrą arba skaitmeninį pianiną, arba naudokite mikrofoną gitarai, saksofonui, bosui, pučiamiesiems ar vokalui."
+      }
+    ]
+  },
+  "instruments": {
+    "heading": "Praktikuokitės su tuo instrumentu, kurį jau turite",
+    "lead": "Tiek per MIDI, tiek per mikrofoną pasieksite tuos pačius kursus ir žaidimo režimus.",
+    "midi": {
+      "badge": "MIDI jungtis",
+      "title": "Fortepijonas ir klavišiniai",
+      "body": "Prijunkite MIDI klaviatūrą arba skaitmeninį pianiną (rekomenduojama 49+ klavišai) per USB prie kompiuterio, iPhone ar iPad tiksliam akordų skaitymui."
+    },
+    "mic": {
+      "badge": "Mikrofono įvestis",
+      "title": "Gitara, pučiamieji, bosas ir vokalas",
+      "body": "Jazzify realiuoju laiku atpažįsta garso aukštį per mikrofoną arba garso sąsają. Naudokite ausines, kad pritarimas nepatektų į mikrofoną."
+    }
+  },
+  "modes": {
+    "heading": "Trys žaidimo režimai, palaikantys tempą",
+    "lead": "Tikslingas kartojimas su grūvu ir greita reakcija vietoj monotoniškų gamų.",
+    "items": [
+      {
+        "title": "Chord Run",
+        "body": "Grokite akordus, kad bėgtumėte ir šokinėtumėte, kol pagrindiniai džiazo voisingai taps refleksu."
+      },
+      {
+        "title": "Survival",
+        "body": "Pataikykite tinkamas natas ir akordus ritmu su pritarimu, kol nesibaigs laikas."
+      },
+      {
+        "title": "Battle",
+        "body": "Išgirskite džiazo frazę ir iškart atsakykite savo instrumentu, sujungdami klausą ir rankas."
+      }
+    ]
+  },
+  "roadmap": {
+    "heading": "Jūsų pirmasis tikslas: visas C bliuzas",
+    "lead": "Judėkite savo tempu — ekranas visada rodo kitą pratimą.",
+    "steps": [
+      { "label": "1 žingsnis", "title": "Improvizacija 1–2 natomis", "body": "Kurkite paprastas frazes su tikru bliuzo pritarimu." },
+      { "label": "2 žingsnis", "title": "Pagrindiniai akordai", "body": "Įvaldykite bliuzo akordus ir shell voisingus be dvejonės." },
+      { "label": "3 žingsnis", "title": "Ritmas ir svingas", "body": "Išlaikykite stabilų pulsą ir natūralų svingo pojūtį." },
+      { "label": "4 žingsnis", "title": "12 taktų forma", "body": "Sujunkite akordus ir frazes per visą bliuzo ciklą." },
+      { "label": "5 žingsnis", "title": "Grojimas nuo pradžios iki pabaigos", "body": "Atlikite visą C bliuzą: temą, solo ir pabaigą." }
+    ]
+  },
+  "community": {
+    "badge": "Tik mokamiems planams",
+    "heading": "Tarptautinė Discord bendruomenė",
+    "body": "Dalinkitės praktikos patarimais ir išlaikykite motyvaciją su kitais džiazo muzikantais. Prieiga prie Discord skirta tik mokamų planų (Premium arba Premium + Coaching) prenumeratoriams ir neįtraukta į nemokamą planą.",
+    "separationNote": "Pastaba: Tarptautinė Discord bendruomenė skirta tik mokamiems nariams ir veikia atskirai nuo Japonijos bendruomenės."
+  },
+  "pricing": {
+    "heading": "Kainodara",
+    "lead": "Pradėkite nemokamai be kredito kortelės ir atnaujinkite planą, kai norėsite visų kursų bei koučingo. Web mokėjimai vykdomi USD.",
+    "plans": [
+      {
+        "name": "Free",
+        "price": "$0",
+        "suffix": "",
+        "badge": null,
+        "highlight": false,
+        "summary": "Išbandykite pagrindinius pratimus ir patikrinkite MIDI ar mikrofono ryšį.",
+        "features": [
+          "Pagrindiniai įvadiniai pratimai",
+          "MIDI ir mikrofono testas",
+          "Be kredito kortelės"
+        ],
+        "cta": "Pradėti nemokamai"
+      },
+      {
+        "name": "Premium Mėnesinis",
+        "price": "$24.99",
+        "suffix": "/mėn.",
+        "badge": null,
+        "highlight": false,
+        "summary": "Visa prieiga prie visų kursų, žaidimo režimų ir pažangos stebėjimo.",
+        "features": [
+          "Visi kursai ir tiksliniai pratimai",
+          "Visi žaidimo režimai (Chord Run, Survival, Battle)",
+          "Tarptautinis Discord (tik mokami planai)"
+        ],
+        "cta": "Pradėti Premium Web"
+      },
+      {
+        "name": "Premium + Coaching",
+        "price": "$59.99",
+        "suffix": "/mėn.",
+        "badge": "7 dienos nemokamai (Web)",
+        "highlight": true,
+        "summary": "Apima asmeninį 14 dienų planą ir susirašinėjimą su treneriu. Akcijų nuolaidos galioja tik Web mokėjimams.",
+        "features": [
+          "Visos Premium funkcijos",
+          "Asmeninis 14 dienų praktikos planas",
+          "Žinutės su treneriu ir individualios skaidrės",
+          "Tarptautinis Discord (tik mokami planai)"
+        ],
+        "cta": "Pradėti Web"
+      }
+    ]
+  },
+  "blogSection": {
+    "pageTitle": "Jazzify Tinklaraštis (Lietuvių) — Džiazo fortepijonas, teorija ir klausymosi gidai",
+    "heading": "Rinktiniai džiazo gidai",
+    "lead": "Praktiniai straipsniai apie džiazo praktikos programėles, legendinius pianistus ir pagrindinius voisingus.",
+    "tocLabel": "Turinys",
+    "byPrefix": "Autorius:",
+    "publishedPrefix": "Paskelbta:",
+    "relatedHeading": "Susiję straipsniai"
+  },
+  "faq": {
+    "heading": "Dažniausiai užduodami klausimai",
+    "items": [
+      {
+        "q": "Kokia kalba veikia Jazzify programėlė?",
+        "a": "Pati Jazzify programėlė šiuo metu turi anglų kalbos sąsają (ir 8 pagrindines palaikomas kalbas). Šis lietuviškas puslapis padeda lengvai pradėti."
+      },
+      {
+        "q": "Ar akcijų nuolaidos galioja iOS App Store?",
+        "a": "Ne. Akcijų nuolaidos galioja tik atsiskaitant per žiniatinklį (Web) ir netaikomos pirkiniams programėlėje iOS App Store."
+      },
+      {
+        "q": "Kas gali prisijungti prie Discord bendruomenės?",
+        "a": "Discord bendruomenė skirta tik mokamų planų nariams (Premium arba Premium + Coaching) ir yra atskirta nuo Japonijos bendruomenės."
+      },
+      {
+        "q": "Ar galiu naudoti tą pačią paskyrą Web ir iOS?",
+        "a": "Taip, kursai ir pažanga sinchronizuojami, tačiau atsiskaitymas susietas tik su viena platforma."
+      }
+    ]
+  },
+  "footer": {
+    "terms": "Sąlygos",
+    "privacy": "Privatumas",
+    "contact": "Kontaktai"
+  }
+}

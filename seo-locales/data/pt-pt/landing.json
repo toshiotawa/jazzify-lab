@@ -1,0 +1,183 @@
+{
+  "seo": {
+    "title": "Jazzify — Aprenda piano jazz e improvisação com feedback em tempo real",
+    "description": "Pratique acordes de jazz, improvisação, treino auditivo e ritmo como um jogo no seu próprio instrumento via MIDI ou microfone. Plano pessoal de 14 dias."
+  },
+  "nav": {
+    "home": "Início",
+    "features": "Funcionalidades",
+    "modes": "Modos de jogo",
+    "pricing": "Preços",
+    "blog": "Blogue"
+  },
+  "cta": {
+    "webPrimary": "Começar gratuitamente na Web",
+    "appStoreSecondary": "Descarregar na App Store (iOS)",
+    "appStorePrimary": "Descarregar na App Store (iOS)",
+    "blogBoxHeading": "Pratique jazz diretamente no seu instrumento com o Jazzify",
+    "blogBoxBody": "Transforme teoria em música real com reconhecimento MIDI e de microfone em tempo real, modos de jogo e um plano estruturado de 14 dias."
+  },
+  "disclosures": {
+    "uiLanguageTitle": "Idioma da aplicação",
+    "uiLanguageBody": "A aplicação Jazzify encontra-se atualmente disponível com interface em inglês (bem como em 8 idiomas principais suportados).",
+    "billingTitle": "Pagamento e descontos de campanha",
+    "billingBody": "Os descontos de campanha aplicam-se exclusivamente a subscrições efetuadas através da Web e não são válidos para compras na aplicação (in-app) na iOS App Store."
+  },
+  "hero": {
+    "eyebrow": "Aplicação de prática de jazz para Web & iOS",
+    "title": "Saiba exatamente o que praticar hoje — no seu próprio instrumento.",
+    "subtitle": "O Jazzify combina um plano estruturado de 14 dias com modos de jogo interativos para acordes, improvisação, ouvido e ritmo. Cada nota é avaliada em tempo real.",
+    "imageAlt": "Ecrã de jogo do Jazzify com deteção de notas em tempo real"
+  },
+  "features": {
+    "heading": "Porque funciona o Jazzify",
+    "lead": "Muitos músicos compreendem a teoria, mas bloqueiam perante o teclado. O Jazzify reduz a distância entre compreender e tocar.",
+    "items": [
+      {
+        "title": "Um plano claro todos os dias",
+        "body": "Um breve questionário cria o seu plano de 14 dias e define as tarefas concretas de hoje."
+      },
+      {
+        "title": "Pratique enquanto joga",
+        "body": "Consolide voicings, frases e sentido rítmico em rondas curtas com resposta imediata."
+      },
+      {
+        "title": "No seu próprio instrumento",
+        "body": "Ligue um teclado MIDI ou piano digital, ou utilize o microfone com guitarra, saxofone, baixo, sopros ou voz."
+      }
+    ]
+  },
+  "instruments": {
+    "heading": "Pratique com o instrumento que já possui",
+    "lead": "Quer utilize ligação MIDI ou microfone, acede aos mesmos cursos e modos de jogo.",
+    "midi": {
+      "badge": "Ligação MIDI",
+      "title": "Piano e teclados",
+      "body": "Ligue o seu teclado MIDI ou piano digital (recomendado 49+ teclas) por USB ao computador, iPhone ou iPad para leitura exata de acordes."
+    },
+    "mic": {
+      "badge": "Entrada de microfone",
+      "title": "Guitarra, sopros, baixo e voz",
+      "body": "O Jazzify deteta a altura das notas em tempo real através do microfone integrado ou de uma interface áudio. Utilize auscultadores para evitar retorno do acompanhamento."
+    }
+  },
+  "modes": {
+    "heading": "Três modos de jogo para manter a consistência",
+    "lead": "Repetição focada com groove e resposta instantânea, em vez de escalas monótonas.",
+    "items": [
+      {
+        "title": "Chord Run",
+        "body": "Toque acordes para correr e saltar até que os voicings essenciais de jazz se tornem automáticos."
+      },
+      {
+        "title": "Survival",
+        "body": "Toque as notas e acordes certos no tempo sobre a base rítmica até o relógio chegar a zero."
+      },
+      {
+        "title": "Battle",
+        "body": "Ouça uma frase de jazz e responda imediatamente no instrumento para ligar o ouvido às mãos."
+      }
+    ]
+  },
+  "roadmap": {
+    "heading": "O seu primeiro objetivo: tocar um C blues completo",
+    "lead": "Avance ao seu ritmo — o ecrã indica sempre qual o passo seguinte.",
+    "steps": [
+      { "label": "Passo 1", "title": "Improvisar com 1 a 2 notas", "body": "Crie frases simples sobre uma base de blues real." },
+      { "label": "Passo 2", "title": "Acordes essenciais", "body": "Pratique acordes de blues e shell voicings até os encontrar sem hesitar." },
+      { "label": "Passo 3", "title": "Ritmo e swing", "body": "Mantenha a pulsação estável dentro do groove." },
+      { "label": "Passo 4", "title": "Seguir a forma de 12 compassos", "body": "Ligue acordes e frases ao longo de toda a progressão." },
+      { "label": "Passo 5", "title": "Tocar do início ao fim", "body": "Interprete um C blues completo: tema, improvisação e final." }
+    ]
+  },
+  "community": {
+    "badge": "Apenas planos pagos",
+    "heading": "Comunidade internacional no Discord",
+    "body": "Partilhe dicas de estudo e mantenha a motivação com outros músicos de jazz. O acesso ao Discord é exclusivo para subscritores de planos pagos (Premium ou Premium + Coaching) e não está incluído no plano gratuito.",
+    "separationNote": "Nota: A comunidade internacional no Discord destina-se apenas a membros pagos e funciona de forma separada da comunidade japonesa."
+  },
+  "pricing": {
+    "heading": "Planos e preços",
+    "lead": "Comece gratuitamente sem cartão de crédito e atualize quando quiser aceder a todos os cursos e coaching. Os valores são cobrados em USD.",
+    "plans": [
+      {
+        "name": "Free",
+        "price": "$0",
+        "suffix": "",
+        "badge": null,
+        "highlight": false,
+        "summary": "Experimente as funcionalidades essenciais e teste a sua ligação MIDI ou microfone.",
+        "features": [
+          "Exercícios iniciais de prática",
+          "Teste de MIDI e microfone",
+          "Sem cartão de crédito"
+        ],
+        "cta": "Começar gratuitamente"
+      },
+      {
+        "name": "Premium Mensal",
+        "price": "$24.99",
+        "suffix": "/mês",
+        "badge": null,
+        "highlight": false,
+        "summary": "Acesso completo a todos os cursos, modos de jogo e acompanhamento de progresso.",
+        "features": [
+          "Todos os cursos e exercícios temáticos",
+          "Todos os modos de jogo (Chord Run, Survival, Battle)",
+          "Discord internacional (apenas planos pagos)"
+        ],
+        "cta": "Iniciar Premium na Web"
+      },
+      {
+        "name": "Premium + Coaching",
+        "price": "$59.99",
+        "suffix": "/mês",
+        "badge": "7 dias grátis (Web)",
+        "highlight": true,
+        "summary": "Inclui plano pessoal de 14 dias e mensagens com coach. Campanhas promocionais aplicam-se apenas no checkout Web.",
+        "features": [
+          "Todas as funcionalidades Premium",
+          "Plano pessoal de prática de 14 dias",
+          "Mensagens com coach e diapositivos dedicados",
+          "Discord internacional (apenas planos pagos)"
+        ],
+        "cta": "Começar na Web"
+      }
+    ]
+  },
+  "blogSection": {
+    "pageTitle": "Blogue Jazzify (Português de Portugal) — Piano jazz, teoria e escuta",
+    "heading": "Guias de jazz em destaque",
+    "lead": "Artigos práticos sobre aplicações de estudo, pianistas lendários e voicings essenciais.",
+    "tocLabel": "Índice",
+    "byPrefix": "Por",
+    "publishedPrefix": "Publicado em",
+    "relatedHeading": "Artigos relacionados"
+  },
+  "faq": {
+    "heading": "Perguntas frequentes",
+    "items": [
+      {
+        "q": "Em que idioma está disponível a aplicação Jazzify?",
+        "a": "A aplicação Jazzify utiliza atualmente uma interface em inglês (além de 8 idiomas principais suportados). Esta página em português europeu ajuda-o a começar."
+      },
+      {
+        "q": "Os descontos de campanha aplicam-se na iOS App Store?",
+        "a": "Não. Os descontos de campanha são válidos exclusivamente para pagamentos efetuados na Web e não se aplicam a compras na aplicação (in-app) na iOS App Store."
+      },
+      {
+        "q": "Quem pode aceder à comunidade Discord?",
+        "a": "A comunidade Discord é exclusiva para membros de planos pagos (Premium ou Premium + Coaching) e encontra-se separada da comunidade japonesa."
+      },
+      {
+        "q": "Posso usar a mesma conta na Web e no iOS?",
+        "a": "Sim, os cursos e o progresso sincronizam entre plataformas, embora a faturação esteja associada a apenas uma plataforma de cada vez."
+      }
+    ]
+  },
+  "footer": {
+    "terms": "Termos",
+    "privacy": "Privacidade",
+    "contact": "Contacto"
+  }
+}

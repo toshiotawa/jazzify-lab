@@ -1,0 +1,183 @@
+{
+  "seo": {
+    "title": "Jazzify — Belajar piano jazz dan improvisasi dengan maklum balas masa nyata",
+    "description": "Latih kord jazz, improvisasi, pendengaran dan ritma seperti permainan pada instrumen anda sendiri melalui MIDI atau mikrofon. Lengkap dengan pelan 14 hari."
+  },
+  "nav": {
+    "home": "Utama",
+    "features": "Ciri",
+    "modes": "Mod Permainan",
+    "pricing": "Harga",
+    "blog": "Blog"
+  },
+  "cta": {
+    "webPrimary": "Mula percuma di Web",
+    "appStoreSecondary": "Muat turun di App Store (iOS)",
+    "appStorePrimary": "Muat turun di App Store (iOS)",
+    "blogBoxHeading": "Berlatih jazz pada instrumen anda sendiri bersama Jazzify",
+    "blogBoxBody": "Tukarkan teori kepada permainan sebenar dengan pengesanan MIDI dan mikrofon masa nyata, mod permainan interaktif dan pelan latihan 14 hari."
+  },
+  "disclosures": {
+    "uiLanguageTitle": "Bahasa antaramuka aplikasi",
+    "uiLanguageBody": "Aplikasi Jazzify sendiri kini disediakan dengan antaramuka bahasa Inggeris (serta 8 bahasa utama yang disokong).",
+    "billingTitle": "Pembayaran & diskaun kempen",
+    "billingBody": "Diskaun kempen hanya sah untuk pembayaran melalui Web dan tidak terpakai untuk pembelian dalam aplikasi (in-app purchase) melalui iOS App Store."
+  },
+  "hero": {
+    "eyebrow": "Aplikasi latihan jazz untuk Web & iOS",
+    "title": "Tahu dengan tepat apa yang perlu dilatih hari ini — pada instrumen anda sendiri.",
+    "subtitle": "Jazzify menggabungkan pelan latihan berstruktur 14 hari dengan mod permainan interaktif bagi kord, improvisasi, pendengaran dan ritma. Setiap not dinilai secara langsung.",
+    "imageAlt": "Skrin permainan Jazzify dengan pengesanan not masa nyata"
+  },
+  "features": {
+    "heading": "Mengapa Jazzify berkesan",
+    "lead": "Ramai pemuzik memahami teori tetapi teragak-agak ketika bermain. Jazzify merapatkan jurang antara pemahaman dengan permainan sebenar.",
+    "items": [
+      {
+        "title": "Pelan harian yang jelas",
+        "body": "Kuiz ringkas membina pelan 14 hari serta senarai latihan khusus untuk sesi hari ini."
+      },
+      {
+        "title": "Latihan berbentuk permainan",
+        "body": "Kuasai voicing, frasa dan ketepatan masa dalam pusingan singkat dengan maklum balas serta-merta."
+      },
+      {
+        "title": "Pada instrumen anda sendiri",
+        "body": "Sambungkan papan kekunci MIDI atau piano digital, atau gunakan mikrofon untuk gitar, saksofon, bes, alat tiupan atau vokal."
+      }
+    ]
+  },
+  "instruments": {
+    "heading": "Berlatih dengan instrumen yang sedia ada",
+    "lead": "Sama ada menggunakan MIDI atau mikrofon, anda menikmati kursus dan mod permainan yang sama.",
+    "midi": {
+      "badge": "Sambungan MIDI",
+      "title": "Piano & papan kekunci",
+      "body": "Sambungkan papan kekunci MIDI atau piano digital (disyorkan 49+ kekunci) melalui USB ke komputer, iPhone atau iPad untuk bacaan kord yang tepat."
+    },
+    "mic": {
+      "badge": "Input mikrofon",
+      "title": "Gitar, alat tiupan, bes & vokal",
+      "body": "Jazzify mengesan pic secara masa nyata melalui mikrofon atau antara muka audio anda. Gunakan fon kepala supaya bunyi iringan tidak masuk ke mikrofon."
+    }
+  },
+  "modes": {
+    "heading": "Tiga mod permainan untuk kekal konsisten",
+    "lead": "Pengulangan berfokus dengan groove dan tindak balas segera, bukannya latihan skel yang membosankan.",
+    "items": [
+      {
+        "title": "Chord Run",
+        "body": "Mainkan kord untuk berlari dan melompat sehingga voicing jazz teras menjadi refleks semula jadi."
+      },
+      {
+        "title": "Survival",
+        "body": "Mainkan not dan kord yang tepat mengikut tempo di atas trek iringan sehingga masa tamat."
+      },
+      {
+        "title": "Battle",
+        "body": "Dengar satu frasa jazz dan balas serta-merta pada instrumen anda untuk menghubungkan telinga dan tangan."
+      }
+    ]
+  },
+  "roadmap": {
+    "heading": "Sasaran pertama anda: memainkan C blues sepenuhnya",
+    "lead": "Maju mengikut rentak anda sendiri — skrin sentiasa memaparkan langkah seterusnya.",
+    "steps": [
+      { "label": "Langkah 1", "title": "Improvisasi 1–2 not", "body": "Bina frasa ringkas di atas iringan blues sebenar." },
+      { "label": "Langkah 2", "title": "Kord blues teras", "body": "Kuasai kord blues dan shell voicing tanpa teragak-agak." },
+      { "label": "Langkah 3", "title": "Ritma dan swing", "body": "Kekalkan denyutan tempo yang stabil dan rasa swing semula jadi." },
+      { "label": "Langkah 4", "title": "Bentuk 12 bar", "body": "Hubungkan kord dan frasa sepanjang kitaran blues 12 bar." },
+      { "label": "Langkah 5", "title": "Main dari mula hingga akhir", "body": "Persembahkan C blues lengkap: tema, solo dan penutup." }
+    ]
+  },
+  "community": {
+    "badge": "Pelan berbayar sahaja",
+    "heading": "Komuniti Discord antarabangsa",
+    "body": "Kongsi tip latihan dan kekalkan motivasi bersama pemain jazz lain. Akses Discord dikhaskan untuk pelanggan pelan berbayar (Premium atau Premium + Coaching) dan tidak termasuk dalam pelan percuma.",
+    "separationNote": "Nota: Komuniti Discord antarabangsa hanya untuk ahli berbayar dan diuruskan secara berasingan daripada komuniti Jepun."
+  },
+  "pricing": {
+    "heading": "Pelan Harga",
+    "lead": "Mula secara percuma tanpa kad kredit dan naik taraf apabila anda mahu membuka semua kursus serta coaching. Pembayaran Web dibilkan dalam USD.",
+    "plans": [
+      {
+        "name": "Free",
+        "price": "$0",
+        "suffix": "",
+        "badge": null,
+        "highlight": false,
+        "summary": "Cuba latihan asas dan uji sambungan MIDI atau mikrofon anda.",
+        "features": [
+          "Latihan pengenalan asas",
+          "Ujian sambungan MIDI dan mikrofon",
+          "Tiada kad kredit diperlukan"
+        ],
+        "cta": "Mula percuma"
+      },
+      {
+        "name": "Premium Bulanan",
+        "price": "$24.99",
+        "suffix": "/bulan",
+        "badge": null,
+        "highlight": false,
+        "summary": "Akses penuh kepada semua kursus, mod permainan dan penjejakan kemajuan.",
+        "features": [
+          "Semua kursus dan latihan berfokus",
+          "Semua mod permainan (Chord Run, Survival, Battle)",
+          "Discord antarabangsa (pelan berbayar sahaja)"
+        ],
+        "cta": "Mula Premium di Web"
+      },
+      {
+        "name": "Premium + Coaching",
+        "price": "$59.99",
+        "suffix": "/bulan",
+        "badge": "Percuma 7 hari (Web)",
+        "highlight": true,
+        "summary": "Termasuk pelan peribadi 14 hari dan pemesejan terus bersama jurulatih. Diskaun kempen hanya sah untuk pembayaran Web.",
+        "features": [
+          "Semua ciri Premium",
+          "Pelan latihan peribadi 14 hari",
+          "Pemesejan jurulatih & slaid latihan khas",
+          "Discord antarabangsa (pelan berbayar sahaja)"
+        ],
+        "cta": "Mula di Web"
+      }
+    ]
+  },
+  "blogSection": {
+    "pageTitle": "Blog Jazzify (Bahasa Melayu) — Piano jazz, teori dan panduan pendengaran",
+    "heading": "Panduan jazz pilihan",
+    "lead": "Artikel praktikal tentang aplikasi latihan jazz, pemain piano legenda dan voicing asas.",
+    "tocLabel": "Kandungan",
+    "byPrefix": "Oleh",
+    "publishedPrefix": "Diterbitkan",
+    "relatedHeading": "Artikel berkaitan"
+  },
+  "faq": {
+    "heading": "Soalan lazim",
+    "items": [
+      {
+        "q": "Apakah bahasa yang tersedia dalam aplikasi Jazzify?",
+        "a": "Aplikasi Jazzify sendiri kini disediakan dengan antaramuka bahasa Inggeris (serta 8 bahasa utama lain). Halaman bahasa Melayu ini membantu anda bermula dengan mudah."
+      },
+      {
+        "q": "Adakah diskaun kempen sah di iOS App Store?",
+        "a": "Tidak. Diskaun kempen hanya sah untuk pembayaran melalui Web dan tidak terpakai pada pembelian dalam aplikasi di iOS App Store."
+      },
+      {
+        "q": "Siapa yang boleh menyertai komuniti Discord?",
+        "a": "Komuniti Discord dikhaskan untuk ahli pelan berbayar (Premium atau Premium + Coaching) dan diasingkan daripada komuniti Jepun."
+      },
+      {
+        "q": "Bolehkah akaun yang sama digunakan di Web dan iOS?",
+        "a": "Ya, kursus dan kemajuan anda disegerakkan, tetapi pengebilan terikat pada satu platform sahaja."
+      }
+    ]
+  },
+  "footer": {
+    "terms": "Terma",
+    "privacy": "Privasi",
+    "contact": "Hubungi"
+  }
+}

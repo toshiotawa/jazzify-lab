@@ -1,0 +1,183 @@
+{
+  "seo": {
+    "title": "Jazzify — Lær jazzpiano og improvisasjon med tilbakemelding i sanntid",
+    "description": "Øv jazzakkorder, improvisasjon, gehør og rytme som et spill på ditt eget instrument via MIDI eller mikrofon. Med personlig 14-dagers øvingsplan."
+  },
+  "nav": {
+    "home": "Hjem",
+    "features": "Funksjoner",
+    "modes": "Spillmoduser",
+    "pricing": "Priser",
+    "blog": "Blogg"
+  },
+  "cta": {
+    "webPrimary": "Start gratis på nett",
+    "appStoreSecondary": "Last ned i App Store (iOS)",
+    "appStorePrimary": "Last ned i App Store (iOS)",
+    "blogBoxHeading": "Øv jazz direkte på ditt eget instrument med Jazzify",
+    "blogBoxBody": "Gjør teori om til ekte spill med MIDI- og mikrofongjenkjenning i sanntid, spillbaserte øvelser og en tydelig 14-dagersplan."
+  },
+  "disclosures": {
+    "uiLanguageTitle": "Appens språk",
+    "uiLanguageBody": "Selve Jazzify-appen tilbys for øyeblikket med engelsk brukergrensesnitt (samt 8 støttede hovedspråk).",
+    "billingTitle": "Betaling og kampanjerabatt",
+    "billingBody": "Kampanjerabatter gjelder kun ved betaling via nett (Web) og gjelder ikke for kjøp i appen via iOS App Store."
+  },
+  "hero": {
+    "eyebrow": "Jazzøvingsapp for Web & iOS",
+    "title": "Vit nøyaktig hva du skal øve på i dag — på ditt eget instrument.",
+    "subtitle": "Jazzify kombinerer en strukturert 14-dagers øvingsplan med interaktive spillmoduser for akkorder, improvisasjon, gehør og rytme. Hver tone vurderes i sanntid.",
+    "imageAlt": "Jazzify-spillskjerm med notegjenkjenning i sanntid"
+  },
+  "features": {
+    "heading": "Derfor fungerer Jazzify",
+    "lead": "Mange kan teorien, men blir stående fast ved tangentene. Jazzify gjør veien fra forståelse til faktisk spill så kort som mulig.",
+    "items": [
+      {
+        "title": "En tydelig plan hver dag",
+        "body": "Basert på et kort spørreskjema får du en 14-dagers øvingsplan med konkrete daglige oppgaver."
+      },
+      {
+        "title": "Øv mens du spiller",
+        "body": "Terp akkordgrep, fraser og timing i korte spillrunder med umiddelbar tilbakemelding."
+      },
+      {
+        "title": "På ditt eget instrument",
+        "body": "Koble til MIDI-keyboard eller digitalpiano, eller bruk mikrofon for gitar, saksofon, bass, blåsere eller vokal."
+      }
+    ]
+  },
+  "instruments": {
+    "heading": "Øv på instrumentet du allerede eier",
+    "lead": "Enten du bruker MIDI eller mikrofon, får du de samme kursene og spillmodusene.",
+    "midi": {
+      "badge": "MIDI-tilkobling",
+      "title": "Piano & keyboards",
+      "body": "Koble MIDI-keyboard eller digitalpiano (minst 49 tangenter anbefales) via USB til PC, Mac, iPhone eller iPad for nøyaktig akkordavlesning."
+    },
+    "mic": {
+      "badge": "Mikrofoninngang",
+      "title": "Gitar, blåsere, bass & sang",
+      "body": "Jazzify registrerer tonehøyden din i sanntid gjennom innebygd mikrofon eller lydkort. Bruk hodetelefoner slik at kompet ikke lekker inn."
+    }
+  },
+  "modes": {
+    "heading": "Tre spillmoduser som holder motivasjonen oppe",
+    "lead": "Målrettet repetisjon med groove og umiddelbar respons i stedet for kjedelige skalaøvelser.",
+    "items": [
+      {
+        "title": "Chord Run",
+        "body": "Spill akkorder for å løpe og hoppe helt til jazzens kjernevoicinger sitter i fingrene."
+      },
+      {
+        "title": "Survival",
+        "body": "Spill riktige toner og akkorder i takt over backingtracket helt til tiden er ute."
+      },
+      {
+        "title": "Battle",
+        "body": "Lytt til en jazzfrase og spill den rett tilbake for å koble sammen øre og hender."
+      }
+    ]
+  },
+  "roadmap": {
+    "heading": "Ditt første mål: spill en hel C-blues",
+    "lead": "Følg trinnene i ditt eget tempo — skjermen viser alltid neste øvelse.",
+    "steps": [
+      { "label": "Steg 1", "title": "Improviser med 1–2 toner", "body": "Lag enkle fraser over et ekte blueskomp." },
+      { "label": "Steg 2", "title": "Viktige akkorder", "body": "Øv på bluesakkorder og shell voicings til de kommer automatisk." },
+      { "label": "Steg 3", "title": "Rytme og swing", "body": "Hold pulsen stødig og få frasene til å swinge." },
+      { "label": "Steg 4", "title": "Følg 12-taktersformen", "body": "Koble sammen akkorder og linjer gjennom hele bluesrunden." },
+      { "label": "Steg 5", "title": "Spill fra start til slutt", "body": "Fremfør en hel C-blues: tema, improvisasjon og avslutning." }
+    ]
+  },
+  "community": {
+    "badge": "Kun betalende medlemmer",
+    "heading": "Internasjonalt Discord-fellesskap",
+    "body": "Del øvingstips og hold motivasjonen oppe sammen med andre jazzmusikere. Tilgang til Discord-fellesskapet er kun for betalende abonnenter (Premium eller Premium + Coaching) og inngår ikke i gratisplanen.",
+    "separationNote": "Merk: Det internasjonale Discord-fellesskapet er forbeholdt betalende medlemmer og holdes helt atskilt fra det japanske fellesskapet."
+  },
+  "pricing": {
+    "heading": "Priser",
+    "lead": "Start gratis uten betalingskort, og oppgrader når du ønsker full tilgang til kurs og coaching. Priser belastes i USD.",
+    "plans": [
+      {
+        "name": "Free",
+        "price": "$0",
+        "suffix": "",
+        "badge": null,
+        "highlight": false,
+        "summary": "Prøv kjernefunksjonene og test MIDI- eller mikrofontilkoblingen din.",
+        "features": [
+          "Grunnleggende øvelser",
+          "MIDI- og mikrofontest",
+          "Ingen betalingskort nødvendig"
+        ],
+        "cta": "Start gratis"
+      },
+      {
+        "name": "Premium Månedlig",
+        "price": "$24.99",
+        "suffix": "/måned",
+        "badge": null,
+        "highlight": false,
+        "summary": "Full tilgang til alle kurs, spillmoduser og fremdriftssporing.",
+        "features": [
+          "Alle kurs og fokuserte øvelser",
+          "Alle spillmoduser (Chord Run, Survival, Battle)",
+          "Internasjonal Discord (kun betalende planer)"
+        ],
+        "cta": "Start Premium på nett"
+      },
+      {
+        "name": "Premium + Coaching",
+        "price": "$59.99",
+        "suffix": "/måned",
+        "badge": "7 dagers gratis prøve (Web)",
+        "highlight": true,
+        "summary": "Inkluderer personlig 14-dagers øvingsplan og meldinger med coach. Nettkampanjer gjelder kun ved betaling på nett.",
+        "features": [
+          "Alle Premium-funksjoner",
+          "Personlig 14-dagers øvingsplan",
+          "Coachmeldinger og dedikerte leksjonsslides",
+          "Internasjonal Discord (kun betalende planer)"
+        ],
+        "cta": "Start på nett"
+      }
+    ]
+  },
+  "blogSection": {
+    "pageTitle": "Jazzify Blogg (Norsk) — Jazzpiano, teori og lytteguider",
+    "heading": "Utvalgte jazzguider",
+    "lead": "Praktiske artikler om jazzøvingsapper, legendariske pianister og grunnleggende voicings.",
+    "tocLabel": "Innholdsfortegnelse",
+    "byPrefix": "Av",
+    "publishedPrefix": "Publisert",
+    "relatedHeading": "Relaterte artikler"
+  },
+  "faq": {
+    "heading": "Ofte stilte spørsmål",
+    "items": [
+      {
+        "q": "Hvilket språk har Jazzify-appen?",
+        "a": "Selve Jazzify-appen har for øyeblikket engelsk brukergrensesnitt (samt 8 støttede hovedspråk). Denne norske siden hjelper deg å komme raskt i gang."
+      },
+      {
+        "q": "Gjelder kampanjerabatter i iOS App Store?",
+        "a": "Nei. Kampanjerabatter gjelder kun ved betaling på nett (Web) og gjelder ikke for kjøp i appen via iOS App Store."
+      },
+      {
+        "q": "Hvem kan bli med i Discord-fellesskapet?",
+        "a": "Discord-fellesskapet er kun for betalende medlemmer (Premium eller Premium + Coaching). Det internasjonale fellesskapet er helt atskilt fra det japanske."
+      },
+      {
+        "q": "Kan jeg bruke samme konto på Web og iOS?",
+        "a": "Ja, kurs og fremdrift synkroniseres mellom Web og iOS, men betalingen er knyttet til én plattform."
+      }
+    ]
+  },
+  "footer": {
+    "terms": "Vilkår",
+    "privacy": "Personvern",
+    "contact": "Kontakt"
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "seo": {
+    "title": "Jazzify — Învață pian jazz și improvizație cu feedback în timp real",
+    "description": "Exersează acorduri de jazz, improvizație, auz muzical și ritm ca un joc pe propriul tău instrument prin MIDI sau microfon. Plan personalizat de 14 zile."
+  },
+  "nav": {
+    "home": "Acasă",
+    "features": "Funcții",
+    "modes": "Moduri de joc",
+    "pricing": "Prețuri",
+    "blog": "Blog"
+  },
+  "cta": {
+    "webPrimary": "Începe gratuit pe Web",
+    "appStoreSecondary": "Descarcă din App Store (iOS)",
+    "appStorePrimary": "Descarcă din App Store (iOS)",
+    "blogBoxHeading": "Exersează jazz direct pe instrumentul tău cu Jazzify",
+    "blogBoxBody": "Transformă teoria în cântat real prin recunoaștere MIDI și microfon în timp real, moduri de joc și un plan clar de 14 zile."
+  },
+  "disclosures": {
+    "uiLanguageTitle": "Limba aplicației",
+    "uiLanguageBody": "Aplicația Jazzify este disponibilă în prezent cu interfață în limba engleză (precum și în 8 limbi principale acceptate).",
+    "billingTitle": "Plată și reduceri promoționale",
+    "billingBody": "Reducerile promoționale se aplică exclusiv plăților efectuate pe Web și nu sunt valabile pentru achizițiile în aplicație din iOS App Store."
+  },
+  "hero": {
+    "eyebrow": "Aplicație de studiu jazz pentru Web și iOS",
+    "title": "Știi exact ce să exersezi astăzi — pe propriul tău instrument.",
+    "subtitle": "Jazzify combină un plan structurat de 14 zile cu moduri interactive de joc pentru acorduri, improvizație, auz și ritm. Fiecare notă este evaluată în timp real.",
+    "imageAlt": "Ecran de joc Jazzify cu recunoaștere a notelor în timp real"
+  },
+  "features": {
+    "heading": "De ce funcționează Jazzify",
+    "lead": "Mulți muzicieni înțeleg teoria, dar ezită la claviatură. Jazzify scurtează drumul dintre înțelegere și cântatul fluent.",
+    "items": [
+      {
+        "title": "Un plan clar în fiecare zi",
+        "body": "Un scurt chestionar îți construiește un plan de 14 zile și stabilește exercițiile concrete de astăzi."
+      },
+      {
+        "title": "Exersezi jucându-te",
+        "body": "Fixează acorduri, fraze și timing în runde scurte cu feedback instantaneu."
+      },
+      {
+        "title": "Pe instrumentul tău",
+        "body": "Conectează o claviatură MIDI sau un pian digital, ori folosește microfonul pentru chitară, saxofon, bas, suflători sau voce."
+      }
+    ]
+  },
+  "instruments": {
+    "heading": "Exersează pe instrumentul pe care îl ai deja",
+    "lead": "Indiferent dacă folosești MIDI sau microfon, parcurgi aceleași cursuri și moduri de joc.",
+    "midi": {
+      "badge": "Conexiune MIDI",
+      "title": "Pian și claviaturi",
+      "body": "Conectează claviatura MIDI sau pianul digital (recomandat 49+ clape) prin USB la PC, Mac, iPhone sau iPad pentru detecție precisă a acordurilor."
+    },
+    "mic": {
+      "badge": "Intrare microfon",
+      "title": "Chitară, suflători, bas și voce",
+      "body": "Jazzify recunoaște înălțimea notelor în timp real prin microfonul integrat sau o interfață audio. Folosește căști pentru a evita preluarea acompaniamentului."
+    }
+  },
+  "modes": {
+    "heading": "Trei moduri de joc care te mențin consecvent",
+    "lead": "Repetiție muzicală cu groove și reacție imediată, în locul gamelor monotone.",
+    "items": [
+      {
+        "title": "Chord Run",
+        "body": "Cântă acorduri pentru a alerga și a sări până când voicing-urile esențiale de jazz devin reflex."
+      },
+      {
+        "title": "Survival",
+        "body": "Cântă notele și acordurile potrivite în ritm peste acompaniament până la finalul rundei."
+      },
+      {
+        "title": "Battle",
+        "body": "Ascultă o frază de jazz și cânt-o imediat înapoi pentru a lega auzul de mâini."
+      }
+    ]
+  },
+  "roadmap": {
+    "heading": "Primul tău obiectiv: un blues în Do complet",
+    "lead": "Avansează în ritmul tău — ecranul îți arată mereu pasul următor.",
+    "steps": [
+      { "label": "Pasul 1", "title": "Improvizație cu 1–2 note", "body": "Creează fraze scurte peste un acompaniament real de blues." },
+      { "label": "Pasul 2", "title": "Acorduri esențiale", "body": "Stăpânește acordurile de blues și shell voicings fără ezitare." },
+      { "label": "Pasul 3", "title": "Ritm și swing", "body": "Păstrează pulsul stabil și un groove natural." },
+      { "label": "Pasul 4", "title": "Forma de 12 măsuri", "body": "Leagă acordurile și frazele pe întreaga progresie de blues." },
+      { "label": "Pasul 5", "title": "De la început la sfârșit", "body": "Interpretează un C blues complet: temă, improvizație și final." }
+    ]
+  },
+  "community": {
+    "badge": "Doar abonamente plătite",
+    "heading": "Comunitatea internațională Discord",
+    "body": "Schimbă sfaturi de studiu și rămâi motivat alături de alți muzicieni de jazz. Accesul pe Discord este rezervat abonaților cu plan plătit (Premium sau Premium + Coaching) și nu este inclus în planul gratuit.",
+    "separationNote": "Notă: Comunitatea internațională Discord este exclusivă membrilor plătitori și este separată de comunitatea japoneză."
+  },
+  "pricing": {
+    "heading": "Prețuri",
+    "lead": "Începe gratuit fără card bancar și fă upgrade când dorești acces complet la cursuri și coaching. Prețurile sunt facturate în USD.",
+    "plans": [
+      {
+        "name": "Free",
+        "price": "$0",
+        "suffix": "",
+        "badge": null,
+        "highlight": false,
+        "summary": "Testează exercițiile de bază și verifică conexiunea MIDI sau microfonul.",
+        "features": [
+          "Exerciții de bază",
+          "Test MIDI și microfon",
+          "Fără card bancar"
+        ],
+        "cta": "Începe gratuit"
+      },
+      {
+        "name": "Premium Lunar",
+        "price": "$24.99",
+        "suffix": "/lună",
+        "badge": null,
+        "highlight": false,
+        "summary": "Acces complet la toate cursurile, modurile de joc și urmărirea progresului.",
+        "features": [
+          "Toate cursurile și exercițiile tematice",
+          "Toate modurile de joc (Chord Run, Survival, Battle)",
+          "Discord internațional (doar planuri plătite)"
+        ],
+        "cta": "Începe Premium pe Web"
+      },
+      {
+        "name": "Premium + Coaching",
+        "price": "$59.99",
+        "suffix": "/lună",
+        "badge": "7 zile gratuit (Web)",
+        "highlight": true,
+        "summary": "Include plan personalizat de 14 zile și mesaje cu un coach. Ofertele promoționale Web sunt valabile doar la plata pe Web.",
+        "features": [
+          "Toate funcțiile Premium",
+          "Plan personalizat de 14 zile",
+          "Mesaje cu coach și lecții dedicate",
+          "Discord internațional (doar planuri plătite)"
+        ],
+        "cta": "Începe pe Web"
+      }
+    ]
+  },
+  "blogSection": {
+    "pageTitle": "Blog Jazzify (Română) — Pian jazz, teorie și ghiduri de audiție",
+    "heading": "Ghiduri recomandate de jazz",
+    "lead": "Articole practice despre aplicații de studiu jazz, pianiști legendari și voicing-uri de bază.",
+    "tocLabel": "Cuprins",
+    "byPrefix": "De",
+    "publishedPrefix": "Publicat",
+    "relatedHeading": "Articole similare"
+  },
+  "faq": {
+    "heading": "Întrebări frecvente",
+    "items": [
+      {
+        "q": "În ce limbă este disponibilă aplicația Jazzify?",
+        "a": "Aplicația Jazzify folosește în prezent interfața în limba engleză (plus 8 limbi principale acceptate). Această pagină în română te ajută să pornești rapid."
+      },
+      {
+        "q": "Reducerile promoționale se aplică și în iOS App Store?",
+        "a": "Nu. Reducerile de campanie sunt valabile exclusiv pentru plata pe Web și nu se aplică achizițiilor în aplicație din iOS App Store."
+      },
+      {
+        "q": "Cine poate intra în comunitatea Discord?",
+        "a": "Comunitatea Discord este destinată exclusiv membrilor cu abonament plătit (Premium sau Premium + Coaching) și este separată de comunitatea japoneză."
+      },
+      {
+        "q": "Pot folosi același cont pe Web și iOS?",
+        "a": "Da, cursurile și progresul se sincronizează între Web și iOS, însă facturarea rămâne asociată unei singure platforme."
+      }
+    ]
+  },
+  "footer": {
+    "terms": "Termeni",
+    "privacy": "Confidențialitate",
+    "contact": "Contact"
+  }
+}

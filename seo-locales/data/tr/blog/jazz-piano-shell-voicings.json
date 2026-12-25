@@ -1,0 +1,17 @@
+{
+  "slug": "jazz-piano-shell-voicings",
+  "title": "Caz piyano shell voicing rehberi: 2 notayla temiz akorlar ve ii–V–I bağlantıları",
+  "description": "Kök + 3'lü ve Kök + 7'li shell voicing'leri öğrenin, ii–V–I ve F blues üzerinde akıcı ses yürüyüşü kurun ve 7 günlük planla 12 tona yayın.",
+  "category": "piano-technique",
+  "categoryLabel": "Piyano Tekniği",
+  "publishedAt": "2026-07-15",
+  "toc": [
+    { "id": "shell-nedir", "label": "Shell voicing nedir ve neden bu kadar etkilidir?" },
+    { "id": "dort-temel-akor", "label": "Dört temel akor tipi (C merkezli)" },
+    { "id": "ii-v-i", "label": "ii–V–I yürüyüşünde pürüzsüz ses bağlantısı" },
+    { "id": "f-blues", "label": "F blues üzerinde ilk uygulama" },
+    { "id": "rootless-gecis", "label": "Köksüz (rootless) voicing'lere geçiş" },
+    { "id": "7-gunluk-plan", "label": "12 ton için 7 günlük çalışma planı" }
+  ],
+  "bodyHtml": "<p><strong>Shell voicing</strong>, caz piyanosunda akorun kimliğini yalnızca iki temel notayla — <strong>Kök + 3'lü</strong> veya <strong>Kök + 7'li</strong> — net biçimde veren en sade akor tekniğidir. Karmaşık 5–6 notalı akorlar yerine temiz bir temel kurarak sağ elinizin özgürce doğaçlama yapmasını sağlar.</p><h2 id=\"shell-nedir\">Shell voicing nedir ve neden bu kadar etkilidir?</h2><p>Bir yedili akorun rengini belirleyen kılavuz sesler (guide tones) <strong>3'lü</strong> (majör/minör ayrımı) ve <strong>7'li</strong>dir (maj7 / dominant 7 farkı). Beşli ses çoğu akorda rengi değiştirmediği için atılabilir.</p><h2 id=\"dort-temel-akor\">Dört temel akor tipi (C merkezli)</h2><table><thead><tr><th>Akor</th><th>Kök + 3'lü (1–3)</th><th>Kök + 7'li (1–7)</th><th>Not</th></tr></thead><tbody><tr><td>Cmaj7</td><td>C – E</td><td>C – B</td><td>Parlak majör karakter</td></tr><tr><td>C7</td><td>C – E</td><td>C – Bb</td><td>Dominant gerilim (blues ve V7)</td></tr><tr><td>Cm7</td><td>C – Eb</td><td>C – Bb</td><td>Sıcak minör karakter</td></tr><tr><td>Cm7b5</td><td>C – Eb</td><td>C – Bb</td><td>3 notaya geçerken b5 (Gb) eklenir</td></tr></tbody></table><h2 id=\"ii-v-i\">ii–V–I yürüyüşünde pürüzsüz ses bağlantısı</h2><p>C majör tonunda <strong>Dm7 → G7 → Cmaj7</strong> yürüyüşünde iki doğal zincir vardır:</p><ul><li><strong>1–7 ile başlayan zincir:</strong> Dm7 (D–C) → G7 (G–F) → Cmaj7 (C–B). Kılavuz sesler yarım ses adımlarla yumuşakça iner.</li><li><strong>1–3 ile başlayan zincir:</strong> Dm7 (D–F) → G7 (G–B) → Cmaj7 (C–E).</li></ul><h2 id=\"f-blues\">F blues üzerinde ilk uygulama</h2><p>Üç temel dominant shell voicing ile tüm F blues formunu çalabilirsiniz: <strong>F7 (F–Eb)</strong>, <strong>Bb7 (Bb–Ab)</strong> ve <strong>C7 (C–Bb)</strong>. Sol elde bu ikişer notayı düzenli ritimle çalarken sağ elde sade blues cümleleri ekleyin.</p><h2 id=\"rootless-gecis\">Köksüz (rootless) voicing'lere geçiş</h2><p>Shell voicing'ler otomatikleştiğinde, üçüncü notayı (örneğin Dm7'de D–F–C) ekleyip ardından basçının çaldığı kökü bırakarak Bill Evans tarzı köksüz voicing'lere doğal biçimde geçebilirsiniz.</p><h2 id=\"7-gunluk-plan\">12 ton için 7 günlük çalışma planı</h2><ol><li><strong>1–2. Gün:</strong> C, F ve Bb tonlarında Dm7–G7–Cmaj7 (her iki zincir).</li><li><strong>3–4. Gün:</strong> Eb, Ab ve Db tonlarına taşıyın.</li><li><strong>5. Gün:</strong> F blues formunu yalnızca 1–7 shell voicing'lerle çalın.</li><li><strong>6. Gün:</strong> G, D, A, E, B ve F# tonlarını ekleyin.</li><li><strong>7. Gün:</strong> Metronomu 2. ve 4. vuruşlara koyup sağ elde kısa doğaçlama cümleleri çalın.</li></ol>"
+}

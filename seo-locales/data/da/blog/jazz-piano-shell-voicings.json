@@ -1,0 +1,18 @@
+{
+  "slug": "jazz-piano-shell-voicings",
+  "title": "Shell voicings til jazzklaver: et praktisk to-toners fundament",
+  "description": "Lær shell voicings på jazzklaver: grundtone+terts og grundtone+septim til maj7, 7, m7 og m7b5, omvendingsregler, ii-V-I-øvelser og blueskomp.",
+  "category": "theory-voicings",
+  "categoryLabel": "Teori & Voicings",
+  "publishedAt": "2026-07-15",
+  "toc": [
+    { "id": "hvorfor-to-toner", "label": "Hvorfor to toner er nok" },
+    { "id": "former", "label": "Shell-former for hver akkordtype" },
+    { "id": "omvending", "label": "Omvendingsregel: hold septimen stabil" },
+    { "id": "ii-v-i", "label": "ii-V-I-øvelse med shells" },
+    { "id": "blues", "label": "Shells på blues" },
+    { "id": "rootless", "label": "Fra shells til rootless voicings" },
+    { "id": "ugeplan", "label": "Ugeplan i alle 12 tonearter" }
+  ],
+  "bodyHtml": "<p><strong>Shell voicings til jazzklaver</strong> er to-toners greb — typisk grundtone + terts eller grundtone + septim — som tydeligt fastslår akkordens funktion uden at mudre klangen til. De er den hurtigste vej til at kunne akkompagnere jazzstandards.</p><h2 id=\"hvorfor-to-toner\">Hvorfor to toner er nok</h2><p>En shell giver både grundtonen og akkordens afgørende farvetone: tertsen skelner mellem dur og mol, mens septimen skelner mellem maj7 og dominant 7. Kvinten udelades ofte i jazz, fordi den sjældent ændrer akkordfunktionen.</p><h2 id=\"former\">Shell-former for hver akkordtype</h2><p>Med C som eksempel:</p><table><thead><tr><th>Akkordtype</th><th>Grundtone + 3</th><th>Grundtone + 7</th><th>Bemærkning</th></tr></thead><tbody><tr><td>maj7</td><td>C – E</td><td>C – B (H)</td><td>Stor terts, stor septim</td></tr><tr><td>7</td><td>C – E</td><td>C – Bb</td><td>Stor terts, lille septim</td></tr><tr><td>m7</td><td>C – Eb</td><td>C – Bb</td><td>Lille terts, lille septim</td></tr><tr><td>m7b5</td><td>C – Eb</td><td>C – Bb</td><td>Lille terts, lille septim (b5 Gb tilføjes ved 3 toner)</td></tr></tbody></table><h2 id=\"omvending\">Omvendingsregel: hold septimen stabil</h2><p>I en ii-V-I bevæger overstemmen sig glidende uden unødige spring: <strong>Dm7</strong> (D–C) → <strong>G7</strong> (G–F) → <strong>Cmaj7</strong> (C–B). Øv også 1–3-kæden (D–F → G–B → C–E) i C, F og Bb.</p><h2 id=\"ii-v-i\">ii-V-I-øvelse med shells</h2><p>Spil to slag Dm7, to slag G7 og fire slag Cmaj7 i loop med metronom på 2 og 4. Gå videre til F (Gm7–C7–Fmaj7) og Bb (Cm7–F7–Bbmaj7), og tilføj senere terts og septim en oktav højere i højre hånd.</p><h2 id=\"blues\">Shells på blues</h2><p>I F-blues bruger du F7 (F–Eb), Bb7 (Bb–Ab) og C7 (C–Bb) på slag 1 og 3 i venstre hånd, og tilføjer bagefter Charleston-rytmen i højre hånd.</p><h2 id=\"rootless\">Fra shells til rootless voicings</h2><p>Når 1–7 og 1–3 sidder fast, kan du udelade grundtonen sammen med en bassist og kun spille terts og septim (guide tones) — nøglen til Type A og Type B rootless voicings.</p><h2 id=\"ugeplan\">Ugeplan i alle 12 tonearter</h2><ul><li><strong>Dag 1–2:</strong> Vælg tilfældige grundtoner og spil maj7, 7 og m7 shells straks.</li><li><strong>Dag 3–4:</strong> ii-V-I med 1–7 shells i seks tonearter.</li><li><strong>Dag 5:</strong> F-blues med venstrehånds-shells.</li><li><strong>Dag 6–7:</strong> A-stykket af en standard uden noder med kun shells.</li></ul>"
+}

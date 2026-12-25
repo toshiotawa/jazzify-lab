@@ -1,0 +1,169 @@
+{
+  "seo": {
+    "title": "Jazzify — 在 iOS 上通过实时反馈学习爵士钢琴与即兴演奏",
+    "description": "连接 MIDI 或麦克风，像玩游戏一样在真实乐器上练习爵士和弦、即兴、听觉与节奏。立即前往 App Store 下载 Jazzify。"
+  },
+  "nav": {
+    "home": "首页",
+    "features": "功能亮点",
+    "modes": "游戏模式",
+    "pricing": "订阅方案",
+    "blog": "博客"
+  },
+  "cta": {
+    "webPrimary": "前往 App Store 下载（iOS）",
+    "appStoreSecondary": "前往 App Store 下载（iOS）",
+    "appStorePrimary": "前往 App Store 下载（iOS）",
+    "blogBoxHeading": "使用 Jazzify iOS 应用在真实乐器上练习爵士",
+    "blogBoxBody": "在 iPhone 和 iPad 上通过实时 MIDI 与麦克风识别、互动游戏模式和 14 天结构化练习计划，将乐理转化为实际演奏。"
+  },
+  "disclosures": {
+    "uiLanguageTitle": "应用界面语言说明",
+    "uiLanguageBody": "Jazzify 应用本体目前提供英文界面（以及 8 种主要支持语言）。",
+    "billingTitle": "应用内购买与活动优惠说明",
+    "billingBody": "网页端促销活动折扣不适用于 iOS App Store 应用内购买（IAP）。请在 App Store 内直接查看当地货币的订阅价格。"
+  },
+  "hero": {
+    "eyebrow": "面向 iOS 的爵士乐器实战练习应用",
+    "title": "每天打开就知道该练什么——就在你的真实乐器上。",
+    "subtitle": "Jazzify 将 14 天结构化练习计划与互动游戏模式结合，覆盖和弦、即兴、听觉训练与节奏。你弹奏的每一个音都会获得实时判定与反馈。",
+    "imageAlt": "具备实时音符识别的 Jazzify 游戏练习界面"
+  },
+  "features": {
+    "heading": "为什么 Jazzify 真正有效",
+    "lead": "许多演奏者懂乐理却在琴键前迟疑不决。Jazzify 帮你打通从“理解概念”到“顺手弹出”的最后一公里。",
+    "items": [
+      {
+        "title": "每天都有清晰计划",
+        "body": "简短问卷会自动生成你的 14 天路线图，并明确今天要完成的练习任务。"
+      },
+      {
+        "title": "像玩游戏一样高效练习",
+        "body": "在短小紧凑的关卡中获得即时反馈，把爵士声部配置、乐句和律动练成肌肉记忆。"
+      },
+      {
+        "title": "使用你自己的真实乐器",
+        "body": "在 iPhone/iPad 上连接 MIDI 键盘或电钢琴，或使用麦克风练习吉他、萨克斯、贝斯、管乐与人声。"
+      }
+    ]
+  },
+  "instruments": {
+    "heading": "用手边的乐器直接开练",
+    "lead": "无论使用 MIDI 连接还是麦克风收音，你都能体验完整的课程与游戏模式。",
+    "midi": {
+      "badge": "MIDI 连接",
+      "title": "钢琴与键盘",
+      "body": "通过 USB 将 MIDI 键盘或电钢琴（建议 49 键及以上）连接到 iPhone 或 iPad，实现精准的和弦识别。"
+    },
+    "mic": {
+      "badge": "麦克风输入",
+      "title": "吉他、管乐、贝斯与人声",
+      "body": "Jazzify 通过设备麦克风或声卡实时识别音高。建议佩戴耳机练习，避免伴奏声音串入麦克风。"
+    }
+  },
+  "modes": {
+    "heading": "三种游戏模式，让练习轻松坚持",
+    "lead": "用带律动和即时反馈的针对性重复，替代枯燥乏味的机械音阶练习。",
+    "items": [
+      {
+        "title": "Chord Run",
+        "body": "通过弹奏和弦奔跑跳跃，直到核心爵士声部配置成为条件反射。"
+      },
+      {
+        "title": "Survival",
+        "body": "跟着伴奏在节拍内准确弹出指定音符与和弦，坚持到倒计时结束。"
+      },
+      {
+        "title": "Battle",
+        "body": "听一段爵士乐句并立即在乐器上回应，把耳朵与手指紧密连结起来。"
+      }
+    ]
+  },
+  "roadmap": {
+    "heading": "你的第一个里程碑：完整演奏一首 C Blues",
+    "lead": "按照自己的节奏循序渐进，屏幕会始终提示下一个练习步骤。",
+    "steps": [
+      { "label": "第 1 步", "title": "1–2 个音的即兴", "body": "在真实的布鲁斯伴奏上组织简洁自然的乐句。" },
+      { "label": "第 2 步", "title": "核心布鲁斯和弦", "body": "熟练掌握布鲁斯和弦与 Shell Voicing，不再犹豫。" },
+      { "label": "第 3 步", "title": "节奏与 Swing 律动", "body": "稳住拍点，弹出松弛自然的摇摆律动。" },
+      { "label": "第 4 步", "title": "掌握 12 小节曲式", "body": "在整个 12 小节布鲁斯循环中流畅衔接和弦与乐句。" },
+      { "label": "第 5 步", "title": "从头到尾完整演奏", "body": "完整演绎 C Blues：主题、即兴独奏与尾声。" }
+    ]
+  },
+  "community": {
+    "badge": "仅限付费方案",
+    "heading": "国际 Discord 学习社区",
+    "body": "与来自世界各地的爵士爱好者分享练习心得、保持动力。Discord 社区访问权限仅限付费方案订阅用户，不包含在免费方案中。",
+    "separationNote": "说明：国际版 Discord 社区仅对付费会员开放，并与日本版社区完全分开运营。"
+  },
+  "pricing": {
+    "heading": "iOS 订阅方案（App Store）",
+    "lead": "可在 iOS 应用内免费起步，并在 App Store 中直接查看当地货币的付费订阅方案。",
+    "plans": [
+      {
+        "name": "免费版（Free）",
+        "price": "免费",
+        "suffix": "",
+        "badge": null,
+        "highlight": false,
+        "summary": "体验基础入门练习，并测试你的 MIDI 键盘或麦克风连接。",
+        "features": [
+          "基础入门练习内容",
+          "MIDI 与麦克风连接测试",
+          "无需绑定自动扣费"
+        ],
+        "cta": "在 App Store 免费下载"
+      },
+      {
+        "name": "付费订阅（App Store）",
+        "price": "当地货币定价",
+        "suffix": "见 App Store",
+        "badge": "iOS 应用内订阅",
+        "highlight": true,
+        "summary": "直接在 iOS 应用内解锁全部课程、游戏模式及国际版 Discord 社区。",
+        "features": [
+          "全部课程与针对性专项训练",
+          "所有游戏模式（Chord Run、Survival、Battle）",
+          "国际版 Discord 社区（仅限付费方案）",
+          "通过 Apple App Store 以当地货币安全结算"
+        ],
+        "cta": "前往 App Store 查看方案"
+      }
+    ]
+  },
+  "blogSection": {
+    "pageTitle": "Jazzify 博客（简体中文）— 爵士钢琴、乐理与聆听指南",
+    "heading": "精选爵士学习指南",
+    "lead": "涵盖爵士练习应用对比、传奇钢琴家唱片推荐与核心和弦声部的实用文章。",
+    "tocLabel": "目录",
+    "byPrefix": "作者：",
+    "publishedPrefix": "发布日期：",
+    "relatedHeading": "相关文章"
+  },
+  "faq": {
+    "heading": "常见问题",
+    "items": [
+      {
+        "q": "Jazzify 应用支持哪些界面语言？",
+        "a": "Jazzify 应用本体目前采用英文界面（以及 8 种主要支持语言）。本简体中文页面旨在帮助你快速了解并上手使用。"
+      },
+      {
+        "q": "网页端的促销活动折扣能在 iOS App Store 使用吗？",
+        "a": "不能。网页端促销活动折扣不适用于 iOS App Store 的应用内购买（IAP）。"
+      },
+      {
+        "q": "谁可以加入 Discord 社区？",
+        "a": "国际版 Discord 社区仅对付费方案会员开放，且与日本版社区彼此独立运营。"
+      },
+      {
+        "q": "我可以在 iPhone 或 iPad 上连接 MIDI 键盘吗？",
+        "a": "可以！只需通过 USB 数据线将 MIDI 键盘连接到运行 Jazzify 的 iPhone 或 iPad 即可开始练习。"
+      }
+    ]
+  },
+  "footer": {
+    "terms": "使用条款",
+    "privacy": "隐私政策",
+    "contact": "联系我们"
+  }
+}

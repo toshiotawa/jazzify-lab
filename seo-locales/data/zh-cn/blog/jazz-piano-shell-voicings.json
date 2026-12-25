@@ -1,0 +1,17 @@
+{
+  "slug": "jazz-piano-shell-voicings",
+  "title": "爵士钢琴 Shell Voicing 指南：两音精简和弦与流畅 ii–V–I 连接",
+  "description": "掌握根音+三音与根音+七音的 Shell Voicing，在 ii–V–I 和 F Blues 中实现平滑声部进行，并按 7 天计划练遍 12 个调。",
+  "category": "piano-technique",
+  "categoryLabel": "钢琴技巧",
+  "publishedAt": "2026-07-15",
+  "toc": [
+    { "id": "what-is-shell", "label": "什么是 Shell Voicing？为什么它如此高效？" },
+    { "id": "four-chords", "label": "四种核心和弦类型（以 C 为根音）" },
+    { "id": "ii-v-i", "label": "ii–V–I 中的平滑声部进行" },
+    { "id": "f-blues", "label": "在 F Blues 上完成首次实战" },
+    { "id": "to-rootless", "label": "向无根音声部（Rootless）过渡" },
+    { "id": "7-day-plan", "label": "覆盖 12 个调的 7 天练习计划" }
+  ],
+  "bodyHtml": "<p><strong>Shell Voicing（外壳声部）</strong>是用最少音符清晰表达爵士和弦的利器：左手仅弹奏 <strong>根音 + 三音（1–3）</strong> 或 <strong>根音 + 七音（1–7）</strong>。它避免低音区浑浊，让右手可以自由专注于旋律与即兴。</p><h2 id=\"what-is-shell\">什么是 Shell Voicing？为什么它如此高效？</h2><p>决定七和弦色彩的核心是导向音（guide tones）：<strong>三音</strong>区分大、小调，<strong>七音</strong>区分大七与属七。五音对和弦性质影响很小，因此通常可以省略。</p><h2 id=\"four-chords\">四种核心和弦类型（以 C 为根音）</h2><table><thead><tr><th>和弦</th><th>根音 + 三音（1–3）</th><th>根音 + 七音（1–7）</th><th>说明</th></tr></thead><tbody><tr><td>Cmaj7</td><td>C – E</td><td>C – B</td><td>明亮的大七色彩</td></tr><tr><td>C7</td><td>C – E</td><td>C – Bb</td><td>属七张力（布鲁斯与 V7）</td></tr><tr><td>Cm7</td><td>C – Eb</td><td>C – Bb</td><td>温暖的小七色彩</td></tr><tr><td>Cm7b5</td><td>C – Eb</td><td>C – Bb</td><td>扩展到三音时加入 b5（Gb）</td></tr></tbody></table><h2 id=\"ii-v-i\">ii–V–I 中的平滑声部进行</h2><p>在 C 大调的 <strong>Dm7 → G7 → Cmaj7</strong> 中，有两条自然顺畅的声部链路：</p><ul><li><strong>从 1–7 开始：</strong>Dm7 (D–C) → G7 (G–F) → Cmaj7 (C–B)，导向音逐个半音平滑下行。</li><li><strong>从 1–3 开始：</strong>Dm7 (D–F) → G7 (G–B) → Cmaj7 (C–E)。</li></ul><h2 id=\"f-blues\">在 F Blues 上完成首次实战</h2><p>只需三个属七 Shell Voicing 就能弹完一整首 F Blues：<strong>F7 (F–Eb)</strong>、<strong>Bb7 (Bb–Ab)</strong> 与 <strong>C7 (C–Bb)</strong>。左手稳住节奏，右手叠加简洁的布鲁斯乐句即可成曲。</p><h2 id=\"to-rootless\">向无根音声部（Rootless）过渡</h2><p>当两音 Shell Voicing 形成肌肉记忆后，先加入第三个音（如 Dm7 弹 D–F–C），在与贝斯手合奏时省去根音，就能自然过渡到 Bill Evans 风格的无根音声部。</p><h2 id=\"7-day-plan\">覆盖 12 个调的 7 天练习计划</h2><ol><li><strong>第 1–2 天：</strong>练习 C、F、Bb 三个调的 ii–V–I（两条链路都练）。</li><li><strong>第 3–4 天：</strong>扩展到 Eb、Ab 与 Db 调。</li><li><strong>第 5 天：</strong>仅用 1–7 Shell Voicing 完整弹奏 F Blues。</li><li><strong>第 6 天：</strong>补齐 G、D、A、E、B 与 F# 调。</li><li><strong>第 7 天：</strong>节拍器设在第 2、4 拍，右手加入短小即兴乐句。</li></ol>"
+}

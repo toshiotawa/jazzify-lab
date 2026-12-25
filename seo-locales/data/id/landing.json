@@ -1,0 +1,183 @@
+{
+  "seo": {
+    "title": "Jazzify — Belajar piano jazz dan improvisasi dengan umpan balik waktu nyata",
+    "description": "Latih akor jazz, improvisasi, pendengaran, dan ritme seperti bermain gim di instrumen Anda sendiri lewat MIDI atau mikrofon. Lengkap dengan rencana 14 hari."
+  },
+  "nav": {
+    "home": "Beranda",
+    "features": "Fitur",
+    "modes": "Mode Gim",
+    "pricing": "Harga",
+    "blog": "Blog"
+  },
+  "cta": {
+    "webPrimary": "Mulai gratis di Web",
+    "appStoreSecondary": "Unduh di App Store (iOS)",
+    "appStorePrimary": "Unduh di App Store (iOS)",
+    "blogBoxHeading": "Latihan jazz di instrumen Anda sendiri bersama Jazzify",
+    "blogBoxBody": "Ubah teori menjadi permainan nyata dengan deteksi MIDI dan mikrofon waktu nyata, mode gim interaktif, serta rencana latihan 14 hari."
+  },
+  "disclosures": {
+    "uiLanguageTitle": "Bahasa antarmuka aplikasi",
+    "uiLanguageBody": "Aplikasi Jazzify sendiri saat ini tersedia dengan antarmuka bahasa Inggris (serta 8 bahasa utama yang didukung).",
+    "billingTitle": "Pembayaran & diskon kampanye",
+    "billingBody": "Diskon kampanye hanya berlaku untuk pembayaran melalui Web dan tidak berlaku untuk pembelian dalam aplikasi (in-app purchase) melalui iOS App Store."
+  },
+  "hero": {
+    "eyebrow": "Aplikasi latihan jazz untuk Web & iOS",
+    "title": "Tahu persis apa yang harus dilatih hari ini — di instrumen Anda sendiri.",
+    "subtitle": "Jazzify menggabungkan rencana latihan terstruktur 14 hari dengan mode gim interaktif untuk akor, improvisasi, pendengaran, dan ritme. Setiap nada yang Anda mainkan dinilai secara langsung.",
+    "imageAlt": "Layar gim Jazzify dengan deteksi nada waktu nyata"
+  },
+  "features": {
+    "heading": "Mengapa Jazzify efektif",
+    "lead": "Banyak musisi paham teori tetapi ragu saat bermain. Jazzify menjembatani pemahaman teori langsung ke permainan nyata.",
+    "items": [
+      {
+        "title": "Rencana harian yang jelas",
+        "body": "Kuis singkat menyusun rencana 14 hari dan daftar latihan khusus untuk sesi hari ini."
+      },
+      {
+        "title": "Latihan seperti bermain gim",
+        "body": "Kuasai voicing, frasa, dan ketepatan tempo dalam ronde singkat dengan umpan balik instan."
+      },
+      {
+        "title": "Di instrumen Anda sendiri",
+        "body": "Hubungkan keyboard MIDI atau piano digital, atau gunakan mikrofon untuk gitar, saksofon, bas, tiup, maupun vokal."
+      }
+    ]
+  },
+  "instruments": {
+    "heading": "Berlatih dengan instrumen yang sudah Anda miliki",
+    "lead": "Baik melalui MIDI maupun mikrofon, Anda tetap mendapatkan kursus dan mode gim yang sama.",
+    "midi": {
+      "badge": "Koneksi MIDI",
+      "title": "Piano & keyboard",
+      "body": "Sambungkan keyboard MIDI atau piano digital (disarankan 49+ tuts) lewat USB ke komputer, iPhone, atau iPad untuk pembacaan akor yang akurat."
+    },
+    "mic": {
+      "badge": "Input mikrofon",
+      "title": "Gitar, instrumen tiup, bas & vokal",
+      "body": "Jazzify mendeteksi tinggi nada secara waktu nyata melalui mikrofon atau audio interface. Gunakan headphone agar suara iringan tidak masuk ke mikrofon."
+    }
+  },
+  "modes": {
+    "heading": "Tiga mode gim agar latihan tetap konsisten",
+    "lead": "Pengulangan terarah dengan groove dan respons langsung, bukan sekadar latihan tangga nada yang membosankan.",
+    "items": [
+      {
+        "title": "Chord Run",
+        "body": "Mainkan akor untuk berlari dan melompat hingga voicing jazz dasar menjadi refleks alami."
+      },
+      {
+        "title": "Survival",
+        "body": "Mainkan nada dan akor yang tepat sesuai tempo di atas backing track sampai waktu habis."
+      },
+      {
+        "title": "Battle",
+        "body": "Dengarkan satu frasa jazz lalu balas seketika di instrumen Anda untuk menyatukan telinga dan tangan."
+      }
+    ]
+  },
+  "roadmap": {
+    "heading": "Target pertama Anda: memainkan C blues secara utuh",
+    "lead": "Maju sesuai kecepatan Anda — layar selalu menampilkan latihan berikutnya.",
+    "steps": [
+      { "label": "Langkah 1", "title": "Improvisasi 1–2 nada", "body": "Bangun frasa sederhana di atas iringan blues asli." },
+      { "label": "Langkah 2", "title": "Akor inti blues", "body": "Kuasai akor blues dan shell voicing tanpa ragu." },
+      { "label": "Langkah 3", "title": "Ritme dan swing", "body": "Jaga denyut tempo yang mantap dan rasa swing alami." },
+      { "label": "Langkah 4", "title": "Bentuk 12 birama", "body": "Hubungkan akor dan frasa sepanjang siklus blues 12 birama." },
+      { "label": "Langkah 5", "title": "Main dari awal hingga akhir", "body": "Bawakan C blues lengkap: tema, improvisasi, dan penutup." }
+    ]
+  },
+  "community": {
+    "badge": "Khusus paket berbayar",
+    "heading": "Komunitas Discord internasional",
+    "body": "Berbagi tips latihan dan jaga motivasi bersama pemain jazz lainnya. Akses Discord khusus bagi pelanggan paket berbayar (Premium atau Premium + Coaching) dan tidak termasuk dalam paket gratis.",
+    "separationNote": "Catatan: Komunitas Discord internasional hanya untuk anggota berbayar dan dikelola terpisah dari komunitas Jepang."
+  },
+  "pricing": {
+    "heading": "Paket Harga",
+    "lead": "Mulai gratis tanpa kartu kredit dan tingkatkan kapan saja untuk membuka semua kursus serta coaching. Pembayaran Web ditagihkan dalam USD.",
+    "plans": [
+      {
+        "name": "Free",
+        "price": "$0",
+        "suffix": "",
+        "badge": null,
+        "highlight": false,
+        "summary": "Coba latihan dasar dan uji koneksi MIDI atau mikrofon Anda.",
+        "features": [
+          "Latihan pengantar dasar",
+          "Uji koneksi MIDI dan mikrofon",
+          "Tanpa kartu kredit"
+        ],
+        "cta": "Mulai gratis"
+      },
+      {
+        "name": "Premium Bulanan",
+        "price": "$24.99",
+        "suffix": "/bulan",
+        "badge": null,
+        "highlight": false,
+        "summary": "Akses penuh ke semua kursus, mode gim, dan pelacakan kemajuan.",
+        "features": [
+          "Semua kursus dan latihan terarah",
+          "Semua mode gim (Chord Run, Survival, Battle)",
+          "Discord internasional (khusus paket berbayar)"
+        ],
+        "cta": "Mulai Premium di Web"
+      },
+      {
+        "name": "Premium + Coaching",
+        "price": "$59.99",
+        "suffix": "/bulan",
+        "badge": "Gratis 7 hari (Web)",
+        "highlight": true,
+        "summary": "Termasuk rencana latihan pribadi 14 hari dan pesan langsung dengan coach. Diskon kampanye hanya berlaku untuk pembayaran Web.",
+        "features": [
+          "Semua fitur Premium",
+          "Rencana latihan pribadi 14 hari",
+          "Pesan dengan coach & slide latihan khusus",
+          "Discord internasional (khusus paket berbayar)"
+        ],
+        "cta": "Mulai di Web"
+      }
+    ]
+  },
+  "blogSection": {
+    "pageTitle": "Blog Jazzify (Bahasa Indonesia) — Piano jazz, teori, dan panduan mendengarkan",
+    "heading": "Panduan jazz pilihan",
+    "lead": "Artikel praktis tentang aplikasi latihan jazz, pianis legendaris, dan voicing dasar.",
+    "tocLabel": "Daftar Isi",
+    "byPrefix": "Oleh",
+    "publishedPrefix": "Diterbitkan",
+    "relatedHeading": "Artikel terkait"
+  },
+  "faq": {
+    "heading": "Pertanyaan umum",
+    "items": [
+      {
+        "q": "Bahasa apa yang tersedia di aplikasi Jazzify?",
+        "a": "Aplikasi Jazzify sendiri saat ini menyediakan antarmuka bahasa Inggris (serta 8 bahasa utama lainnya). Halaman berbahasa Indonesia ini membantu Anda memulai."
+      },
+      {
+        "q": "Apakah diskon kampanye berlaku di iOS App Store?",
+        "a": "Tidak. Diskon kampanye hanya berlaku untuk pembayaran melalui Web dan tidak diterapkan pada pembelian dalam aplikasi di iOS App Store."
+      },
+      {
+        "q": "Siapa yang bisa bergabung ke komunitas Discord?",
+        "a": "Komunitas Discord khusus untuk anggota paket berbayar (Premium atau Premium + Coaching) dan dipisahkan dari komunitas Jepang."
+      },
+      {
+        "q": "Bisakah akun yang sama dipakai di Web dan iOS?",
+        "a": "Ya, kursus dan progres Anda tersinkronisasi, tetapi penagihan terikat pada satu platform saja."
+      }
+    ]
+  },
+  "footer": {
+    "terms": "Ketentuan",
+    "privacy": "Privasi",
+    "contact": "Kontak"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "slug": "jazz-piano-shell-voicings",
+  "title": "Shell voicings στο τζαζ πιάνο: μια πρακτική βάση δύο νοτών",
+  "description": "Μάθετε shell voicings στο τζαζ πιάνο: θεμέλιος+3η και θεμέλιος+7η για maj7, 7, m7 και m7b5, κανόνες αναστροφής και ασκήσεις ii-V-I σε όλες τις τονικότητες.",
+  "category": "theory-voicings",
+  "categoryLabel": "Θεωρία & Voicings",
+  "publishedAt": "2026-07-15",
+  "toc": [
+    { "id": "giati-dyo-notes", "label": "Γιατί αρκούν δύο νότες" },
+    { "id": "typous", "label": "Σχήματα shell για κάθε συγχορδία" },
+    { "id": "anastrofi", "label": "Κανόνας αναστροφής: σταθερή 7η" },
+    { "id": "ii-v-i", "label": "Άσκηση ii-V-I με shells" },
+    { "id": "blues", "label": "Shells στο blues" },
+    { "id": "rootless", "label": "Από τα shells στα rootless voicings" },
+    { "id": "evdomadiaio-plano", "label": "Εβδομαδιαίο πλάνο και στις 12 τονικότητες" }
+  ],
+  "bodyHtml": "<p>Τα <strong>shell voicings στο τζαζ πιάνο</strong> είναι συγχορδίες δύο νοτών — συνήθως θεμέλιος + 3η ή θεμέλιος + 7η — που ορίζουν καθαρά τον χαρακτήρα της συγχορδίας χωρίς να βαραίνουν τον ήχο.</p><h2 id=\"giati-dyo-notes\">Γιατί αρκούν δύο νότες</h2><p>Ένα shell δίνει τον θεμέλιο φθόγγο και τη νότα-κλειδί: η 3η καθορίζει μείζονα ή ελάσσονα και η 7η ξεχωρίζει το maj7 από το δεσπόζον 7. Η 5η συχνά παραλείπεται στην τζαζ.</p><h2 id=\"typous\">Σχήματα shell για κάθε συγχορδία</h2><p>Με παράδειγμα το Ντο (C):</p><table><thead><tr><th>Τύπος</th><th>Θεμέλιος + 3η</th><th>Θεμέλιος + 7η</th><th>Περιγραφή</th></tr></thead><tbody><tr><td>maj7</td><td>C – E</td><td>C – B</td><td>Μεγάλη 3η, μεγάλη 7η</td></tr><tr><td>7</td><td>C – E</td><td>C – Bb</td><td>Μεγάλη 3η, μικρή 7η</td></tr><tr><td>m7</td><td>C – Eb</td><td>C – Bb</td><td>Μικρή 3η, μικρή 7η</td></tr><tr><td>m7b5</td><td>C – Eb</td><td>C – Bb</td><td>Μικρή 3η, μικρή 7η (b5 Gb σε 3 νότες)</td></tr></tbody></table><h2 id=\"anastrofi\">Κανόνας αναστροφής: σταθερή 7η</h2><p>Σε ένα ii-V-I κρατήστε την επάνω φωνή ομαλή: <strong>Dm7</strong> (D–C) → <strong>G7</strong> (G–F) → <strong>Cmaj7</strong> (C–B). Εξασκήστε επίσης την αλυσίδα 1–3 (D–F → G–B → C–E) σε C, F και Bb.</p><h2 id=\"ii-v-i\">Άσκηση ii-V-I με shells</h2><p>Παίξτε σε loop 2 χρόνους Dm7, 2 χρόνους G7 και 4 χρόνους Cmaj7 με μετρονόμο στο 2 και 4, έπειτα περάστε σε F και Bb και προσθέστε 3η και 7η μία οκτάβα ψηλότερα στο δεξί χέρι.</p><h2 id=\"blues\">Shells στο blues</h2><p>Στο blues σε Φα παίξτε F7 (F–Eb), Bb7 (Bb–Ab) και C7 (C–Bb) στο αριστερό στο 1 και 3, και προσθέστε τον ρυθμό Charleston στο δεξί.</p><h2 id=\"rootless\">Από τα shells στα rootless voicings</h2><p>Όταν τα 1–7 και 1–3 γίνουν αυτόματα, με μπασίστα μπορείτε να παραλείψετε τον θεμέλιο και να παίξετε μόνο 3η και 7η (guide tones) — τη βάση για rootless voicings Τύπου A και B.</p><h2 id=\"evdomadiaio-plano\">Εβδομαδιαίο πλάνο και στις 12 τονικότητες</h2><ul><li><strong>Ημέρες 1–2:</strong> Τυχαίος θεμέλιος και άμεση εκτέλεση shells maj7, 7 και m7.</li><li><strong>Ημέρες 3–4:</strong> Αλυσίδες ii-V-I (1–7) σε έξι τονικότητες.</li><li><strong>Ημέρα 5:</strong> Blues σε Φα μόνο με shells στο αριστερό.</li><li><strong>Ημέρες 6–7:</strong> Το τμήμα A ενός standard από μνήμης μόνο με shells.</li></ul>"
+}
