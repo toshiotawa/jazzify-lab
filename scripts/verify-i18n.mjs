@@ -6,6 +6,7 @@
  * 3. Mutual hreflang + x-default integrity across index*.html and public/sitemap.xml
  * 4. Ensure non-Japanese LP HTML does not preload Japanese-only font subsets
  */
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -193,3 +194,19 @@ if (errors.length > 0) {
 process.stdout.write(
   `i18n verification passed (${localeDirs.length} catalog locale(s), ${publishedLocales.length} published locale(s), x-default=${xDefaultOrigin}).\n`,
 );
+
+// 5. Translation-leak guard: fail only on ja/en branches, hardcoded JSX text, or
+//    English-identical catalog values that are NOT in scripts/i18n-leak-baseline.json.
+//    Full report: npm run audit:i18n
+{
+  const leakCheck = spawnSync(process.execPath, [join(root, 'scripts', 'audit-i18n-leaks.mjs'), '--check-baseline'], {
+    cwd: root,
+    encoding: 'utf8',
+  });
+  if (leakCheck.status !== 0) {
+    if (leakCheck.stdout) process.stdout.write(leakCheck.stdout);
+    if (leakCheck.stderr) process.stderr.write(leakCheck.stderr);
+    process.stderr.write('ERROR: i18n leak baseline check failed.\n');
+    process.exit(1);
+  }
+}
