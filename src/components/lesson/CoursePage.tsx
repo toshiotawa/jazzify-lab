@@ -27,6 +27,7 @@ import MainQuestDashboard from './MainQuestDashboard';
 import WebPaywallModal from '@/components/ui/WebPaywallModal';
 import OrientationLandscapePrompt from '@/components/ui/OrientationLandscapePrompt';
 import { useAppRouteOpen } from '@/hooks/useAppRouteOpen';
+import { useAppHashNavigate } from '@/hooks/useAppHashNavigate';
 
 const CoursePage: React.FC = () => {
   const { courseId: routeCourseId } = useParams<{ courseId?: string }>();
@@ -45,6 +46,7 @@ const CoursePage: React.FC = () => {
   const [lessonRequirementsProgress, setLessonRequirementsProgress] = useState<Record<string, LessonRequirementProgress[]>>({});
   const [loading, setLoading] = useState(true);
   const [showPaywall, setShowPaywall] = useState(false);
+  const goHash = useAppHashNavigate();
 
   const { profile } = useAuthStore();
   const toast = useToast();
@@ -99,7 +101,7 @@ const CoursePage: React.FC = () => {
         if (cancelled) return;
         if (!courseData) {
           toast.error(isEnglishCopy ? 'Course not found' : 'コースが見つかりません');
-          window.location.hash = '#lessons';
+          goHash('#lessons');
           return;
         }
 
@@ -112,7 +114,7 @@ const CoursePage: React.FC = () => {
         );
         if (accessResult.kind === 'denied') {
           toast.warning(accessResult.reason || (isEnglishCopy ? 'Cannot access this course' : 'このコースにはアクセスできません'));
-          window.location.hash = '#lessons';
+          goHash('#lessons');
           return;
         }
 
@@ -173,7 +175,7 @@ const CoursePage: React.FC = () => {
 
     void loadCourseData();
     return () => { cancelled = true; };
-  }, [open, courseId, profile?.id, profile?.isAdmin, isEnglishCopy, effectiveRank]);
+  }, [open, courseId, profile?.id, profile?.isAdmin, isEnglishCopy, effectiveRank, audienceLocale, goHash, toast]);
 
   useEffect(() => {
     if (!open || !courseId) return;
@@ -243,8 +245,8 @@ const CoursePage: React.FC = () => {
       );
       return;
     }
-    window.location.hash = `#lesson-detail?id=${lessonId}`;
-  }, [lessonAccessGraph, toast, isEnglishCopy]);
+    goHash(`#lesson-detail?id=${lessonId}`);
+  }, [goHash, lessonAccessGraph, toast, isEnglishCopy]);
 
   const progressRows = useMemo(
     () => Object.values(progress).map((p) => ({
@@ -268,8 +270,8 @@ const CoursePage: React.FC = () => {
       setShowPaywall(true);
       return;
     }
-    window.location.hash = buildLessonDetailHash(lessonId, { autoStart: true });
-  }, [lessons, isPremiumMember]);
+    goHash(buildLessonDetailHash(lessonId, { autoStart: true }));
+  }, [goHash, lessons, isPremiumMember]);
 
   if (!open) return null;
 
@@ -282,7 +284,7 @@ const CoursePage: React.FC = () => {
           </h4>
           <button
             className="btn btn-sm btn-primary w-full"
-            onClick={() => { window.location.hash = '#login'; }}
+            onClick={() => { goHash('#login'); }}
           >
             {isEnglishCopy ? 'Log In / Sign Up' : 'ログイン / 会員登録'}
           </button>
@@ -310,7 +312,7 @@ const CoursePage: React.FC = () => {
           <nav className="flex items-center gap-2 text-sm text-violet-200/75">
             <button
               className="hover:text-violet-100 transition-colors flex items-center gap-1.5"
-              onClick={() => { window.location.hash = '#lessons'; }}
+              onClick={() => { goHash('#lessons'); }}
             >
               <FaArrowLeft className="text-xs" />
               {isEnglishCopy ? 'Quests' : 'クエスト'}

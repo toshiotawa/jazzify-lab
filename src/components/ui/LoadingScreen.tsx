@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { recordLoadingScreenShown } from '@/utils/analytics/loadTransitionMetrics';
 import LoadProgressBar from '@/components/ui/LoadProgressBar';
 import { useAuthStore } from '@/stores/authStore';
 import { getStoredPreferredLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
@@ -33,6 +34,10 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({
   const defaultMessage = 'Loading Jazzify...';
   const displayMessage = message ?? defaultMessage;
   const showPercent = progress !== undefined;
+
+  useEffect(() => {
+    recordLoadingScreenShown(compact ? `compact:${displayMessage}` : displayMessage);
+  }, [compact, displayMessage]);
 
   if (error) {
     return (

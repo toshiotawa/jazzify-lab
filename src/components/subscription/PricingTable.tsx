@@ -4,12 +4,15 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuthStore } from '@/stores/authStore';
 import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
 import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveLocaleMapValue } from '@/utils/localeMapCopy';
 import {
   readCoachingCopyHostname,
   resolveCoachingCopyInJapan,
 } from '@/utils/coachingRegionCopy';
 import { useGeoStore } from '@/stores/geoStore';
+import { isGeoBillingContextPending } from '@/utils/geoBillingContext';
 import { isIOSWebView } from '@/utils/iosbridge';
 import PaymentIssueBanner from '@/components/ui/PaymentIssueBanner';
 import GameHeader from '@/components/ui/GameHeader';
@@ -104,6 +107,8 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
   const location = useLocation();
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore((state) => state.country);
+  const geoStatus = useGeoStore((state) => state.status);
+  const geoBillingPending = isGeoBillingContextPending(geoCountry, profile?.country, geoStatus);
 
   const query = useMemo(() => getAppRouteSearchParams(location), [location]);
   const queryPlan = parseInAppPricingPlan(query.get('plan'));
@@ -182,7 +187,8 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
     mode === 'checkout' &&
     !isIOS &&
     !isAppleManagedBilling &&
-    Boolean(profile);
+    Boolean(profile) &&
+    !geoBillingPending;
 
   const checkout = useInAppCheckout({
     isEnglishCopy,
@@ -217,36 +223,30 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
 
   const freeFeatures = useMemo(
     () => [
-      audienceLocale === 'de'
-        ? FREE_TIER_PHRASE_DEFENSE_LABEL.de
-        : audienceLocale === 'fr'
-          ? FREE_TIER_PHRASE_DEFENSE_LABEL.fr
-          : isEnglishCopy
-            ? FREE_TIER_PHRASE_DEFENSE_LABEL.en
-            : FREE_TIER_PHRASE_DEFENSE_LABEL.ja,
+      resolveLocaleMapValue(FREE_TIER_PHRASE_DEFENSE_LABEL, audienceLocale),
       audienceLocale === 'de'
         ? 'Coaching-Vorschau & Probelektionen'
         : audienceLocale === 'fr'
           ? 'Aperçu coaching et leçons d’essai'
-          : isEnglishCopy
+          : audienceLocale === 'ko'
+            ? '코칭 미리보기 및 샘플 레슨'
+            : audienceLocale === 'zh-Hant'
+              ? '教練預覽與範例課程'
+              : audienceLocale === 'it'
+                ? 'Anteprima coaching e lezioni di prova'
+                : audienceLocale === 'es'
+                  ? 'Vista previa del coaching y lecciones de muestra'
+            : isEnglishCopy
             ? 'Coaching preview & sample lessons'
             : 'コーチング体験版・サンプル教材',
     ],
     [audienceLocale, isEnglishCopy],
   );
 
-  const premiumFeatures = useMemo(
-    () => (
-      audienceLocale === 'de'
-        ? [...PREMIUM_BENEFIT_FEATURES.de]
-        : audienceLocale === 'fr'
-          ? [...PREMIUM_BENEFIT_FEATURES.fr]
-          : isEnglishCopy
-            ? [...PREMIUM_BENEFIT_FEATURES.en]
-            : [...PREMIUM_BENEFIT_FEATURES.ja]
-    ),
-    [audienceLocale, isEnglishCopy],
-  );
+  const premiumFeatures = useMemo(() => {
+    const map = PREMIUM_BENEFIT_FEATURES as Record<AppLocale, readonly string[]>;
+  return [...(map[audienceLocale] ?? (isEnglishCopy ? map.en : map.ja))];
+  }, [audienceLocale, isEnglishCopy]);
 
   const coachingInJapan = resolveCoachingCopyInJapan(
     profile?.country,
@@ -270,7 +270,35 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
               coachingInJapan ? 'Messages avec le professeur' : 'Messages de suivi',
               'Toutes les leçons en diapositives',
             ]
-          : isEnglishCopy
+          : audienceLocale === 'ko'
+            ? [
+                'Premium의 모든 기능',
+                '맞춤 연습 플랜',
+                coachingInJapan ? '강사와 메시지' : '연습 메시지',
+                '모든 코칭 슬라이드 레슨',
+              ]
+            : audienceLocale === 'zh-Hant'
+              ? [
+                  'Premium 全部功能',
+                  '個人化練習計畫',
+                  coachingInJapan ? '與教練訊息交流' : '練習訊息',
+                  '所有教練投影片課程',
+                ]
+              : audienceLocale === 'it'
+                ? [
+                    'Tutto ciò che è incluso in Premium',
+                    'Piano di pratica personalizzato',
+                    coachingInJapan ? 'Messaggi con l’insegnante' : 'Messaggi di pratica',
+                    'Tutte le lezioni slide del coaching',
+                  ]
+                : audienceLocale === 'es'
+                  ? [
+                      'Todo lo incluido en Premium',
+                      'Plan de práctica personalizado',
+                      coachingInJapan ? 'Mensajes con el profesor' : 'Mensajes de práctica',
+                      'Todas las lecciones en diapositivas del coaching',
+                    ]
+            : isEnglishCopy
             ? [
                 'Everything in Premium',
                 'Personalized practice plan',

@@ -1,6 +1,5 @@
 import React, { Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import AppAuthSkeleton from '@/components/ui/AppAuthSkeleton';
 import LoadingScreen from '@/components/ui/LoadingScreen';
 import { navigateToDashboardPath } from '@/utils/appNavigation';
 
@@ -16,7 +15,7 @@ const AuthenticatedAppRoutes: React.FC<AuthenticatedAppRoutesProps> = ({ authRea
   const protectedElement = authReady ? (
     <ProtectedAppRoute />
   ) : (
-    <AppAuthSkeleton />
+    <PageFallback />
   );
 
   return (

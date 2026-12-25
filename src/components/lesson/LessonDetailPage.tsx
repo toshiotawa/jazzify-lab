@@ -40,6 +40,8 @@ import { computeTrainingGoalSetLessonRequirementProgress } from '@/utils/trainin
 import type { TrainingScoreSummary } from '@/game/training/trainingTypes';
 import { isLegendOnlyLessonRequirement } from '@/utils/lessonRequirementFilters';
 import { buildLessonRequirementLaunchHash } from '@/utils/lessonRequirementLaunch';
+import { useAppHashNavigate } from '@/hooks/useAppHashNavigate';
+import { appNavigateHash } from '@/utils/appNavigation';
 import { downloadEarTrainingOsmdScorePdf } from '@/utils/exportOsmdScorePdf';
 import { isOsmdScoreDownloadMode } from '@/utils/osmdScorePdfExport';
 import { useUtcResetInfo } from '@/utils/useUtcResetInfo';
@@ -135,6 +137,7 @@ const LessonDetailPage: React.FC = () => {
   const { lessonId: routeLessonId } = useParams<{ lessonId?: string }>();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const goHash = useAppHashNavigate();
   const [hashLessonId, setHashLessonId] = useState<string | null>(null);
   const [hashAutoStart, setHashAutoStart] = useState(false);
   const [hashJustCleared, setHashJustCleared] = useState<string | null>(null);
@@ -202,6 +205,8 @@ const LessonDetailPage: React.FC = () => {
   const { profile, user } = useAuthStore();
   const toast = useToast();
   const lessonLoadGenerationRef = useRef(0);
+  const navigationFetchGenerationRef = useRef(0);
+  const [navigationLoading, setNavigationLoading] = useState(false);
   const geoCountry = useGeoStore(s => s.country);
   const isEnglishCopy = shouldUseEnglishCopy({
     rank: profile?.rank,
@@ -463,6 +468,8 @@ const LessonDetailPage: React.FC = () => {
     const isStale = () => loadGen !== lessonLoadGenerationRef.current;
     const pushToast = useToastStore.getState().push;
     setLessonCourseIsMainQuest(false);
+    setNavigationInfo(null);
+    setNavigationLoading(true);
     setLoading(true);
 
     try {
@@ -564,31 +571,25 @@ const LessonDetailPage: React.FC = () => {
         setTrainingSummaryByTrainingId(new Map());
       }
       
-      // レッスンの完了状態を取得
-      if (lessonData?.course_id) {
-        const userProgress = await fetchUserLessonProgress(lessonData.course_id);
+      // 直接アクセス時のコース受講可否ガード（コース・進捗を並列取得）
+      let isMainQuestCourse = false;
+      let isSoftLandingCourseFlag = false;
+      if (lessonData?.course_id && user?.id) {
+        const includeDevCourses = shouldIncludeDeveloperLessonCoursesForUser(profile?.isAdmin);
+        const [course, completedCourses, userProgress] = await Promise.all([
+          fetchCourseById(lessonData.course_id, { includeDeveloperCourses: includeDevCourses }),
+          fetchUserCompletedCourses(user.id, { includeDeveloperCourses: includeDevCourses }),
+          fetchUserLessonProgress(lessonData.course_id),
+        ]);
         if (isStale()) {
           return;
         }
         const thisLessonProgress = userProgress.find(p => p.lesson_id === targetLessonId);
         setLessonProgress(thisLessonProgress || null);
-      }
-
-      // 直接アクセス時のコース受講可否ガード
-      let isMainQuestCourse = false;
-      let isSoftLandingCourseFlag = false;
-      let loadedCourse: Course | null = null;
-      if (lessonData?.course_id && profile?.id) {
-        const includeDevCourses = shouldIncludeDeveloperLessonCoursesForUser(profile.isAdmin);
-        const [course, completedCourses] = await Promise.all([
-          fetchCourseById(lessonData.course_id, { includeDeveloperCourses: includeDevCourses }),
-          fetchUserCompletedCourses(profile.id, { includeDeveloperCourses: includeDevCourses }),
-        ]);
         if (isStale()) {
           return;
         }
         if (course) {
-          loadedCourse = course;
           setShouldHideVideos(false);
           setCourseDifficultyTier(normalizeCourseDifficultyTier(course.difficulty_tier));
           setLessonCourseMeta(course);
@@ -607,7 +608,7 @@ const LessonDetailPage: React.FC = () => {
                 || (isEnglishCopy ? 'You cannot access this course.' : 'このコースにはアクセスできません'),
               'warning',
             );
-            window.location.hash = '#lessons';
+            goHash('#lessons');
             return;
           }
           const lessonBlockNum = lessonData.block_number ?? 1;
@@ -633,29 +634,6 @@ const LessonDetailPage: React.FC = () => {
       
 
       
-      // ナビゲーション情報を取得
-      if (lessonData?.course_id) {
-          try {
-            const navInfo = await getLessonNavigationInfo(
-              targetLessonId,
-              lessonData.course_id,
-              effectiveRank,
-              {
-                isMainQuest: isMainQuestCourse,
-                isSoftLanding: isSoftLandingCourseFlag,
-                isPremiumMember,
-                course: loadedCourse ?? undefined,
-              },
-            );
-            if (!isStale()) {
-              setNavigationInfo(navInfo);
-            }
-        } catch (navError) {
-          log.error('Navigation info loading error:', navError);
-          // ナビゲーション情報の取得失敗は致命的ではないので、エラーログのみ
-        }
-      }
-      
     } catch (e: unknown) {
       if (!isStale()) {
         pushToast(
@@ -669,7 +647,59 @@ const LessonDetailPage: React.FC = () => {
         setLoading(false);
       }
     }
-  }, [isEnglishCopy, isPremiumMember, profile?.id, profile?.isAdmin, effectiveRank, playMapNodeId]);
+  }, [isEnglishCopy, isPremiumMember, profile?.isAdmin, user?.id, effectiveRank, playMapNodeId, goHash, audienceLocale]);
+
+  useEffect(() => {
+    setNavigationInfo(null);
+    setNavigationLoading(true);
+  }, [lessonId]);
+
+  useEffect(() => {
+    if (!lessonId || !lesson?.course_id || loading) {
+      return undefined;
+    }
+    const fetchGen = ++navigationFetchGenerationRef.current;
+    const fetchForLessonId = lessonId;
+    const fetchForCourseId = lesson.course_id;
+    setNavigationLoading(true);
+    void (async () => {
+      try {
+        const navInfo = await getLessonNavigationInfo(
+          fetchForLessonId,
+          fetchForCourseId,
+          effectiveRank,
+          {
+            isMainQuest: lessonCourseIsMainQuest,
+            isSoftLanding: lessonCourseIsSoftLanding,
+            isPremiumMember,
+            course: lessonCourseMeta ?? undefined,
+          },
+        );
+        if (
+          fetchGen === navigationFetchGenerationRef.current
+          && fetchForLessonId === lessonId
+        ) {
+          setNavigationInfo(navInfo);
+        }
+      } catch (navError) {
+        log.error('Navigation info loading error:', navError);
+      } finally {
+        if (fetchGen === navigationFetchGenerationRef.current) {
+          setNavigationLoading(false);
+        }
+      }
+    })();
+    return undefined;
+  }, [
+    effectiveRank,
+    lesson?.course_id,
+    lessonCourseIsMainQuest,
+    lessonCourseIsSoftLanding,
+    lessonCourseMeta,
+    lessonId,
+    loading,
+    isPremiumMember,
+  ]);
 
   useEffect(() => {
     if (open && lessonId) {
@@ -693,6 +723,8 @@ const LessonDetailPage: React.FC = () => {
       is_ear_training_tutorial?: boolean;
       is_survival?: boolean;
       is_survival_tutorial?: boolean;
+      is_fantasy?: boolean;
+      is_defense?: boolean;
       ear_training_stage?: { id?: string; mode?: EarTrainingMode };
       ear_training_stage_id?: string;
       lesson_song_id?: string;
@@ -715,9 +747,19 @@ const LessonDetailPage: React.FC = () => {
       && !extended.is_survival_tutorial
       && !lessonSongHasInlineComposite(extended.survival_composite_config)
     ) {
+      void import('@/components/survival/SurvivalMain').catch(() => undefined);
       void import('@/components/survival/SurvivalStageDefinitions').then(({ fetchAllStages }) => {
         void fetchAllStages();
       }).catch(() => undefined);
+    }
+    if (extended.is_fantasy) {
+      void import('@/components/fantasy/FantasyMain').catch(() => undefined);
+    }
+    if (extended.is_defense) {
+      void import('@/components/defense/DefenseMain').catch(() => undefined);
+    }
+    if (extended.is_ear_training && !extended.is_ear_training_tutorial) {
+      void import('@/components/earTraining/EarTrainingMain').catch(() => undefined);
     }
   }, [requirementsProgress]);
 
@@ -797,12 +839,13 @@ const LessonDetailPage: React.FC = () => {
       }
       return;
     }
-    window.location.hash = launchHash;
+    appNavigateHash(navigate, launchHash);
   }, [
     isEnglishCopy,
     isPremiumMember,
     lesson?.block_number,
     lessonCourseMeta,
+    navigate,
     playMapMode,
     playMapNodeId,
     prefetchPracticeResources,
@@ -1272,12 +1315,12 @@ const LessonDetailPage: React.FC = () => {
       ) ?? getFirstBlock1LessonId(next.course.lessons ?? [])
       : null;
     if (!next || !nextLessonId) {
-      window.location.hash = '#lessons';
+      goHash('#lessons');
       return;
     }
     trackOfferViewed(next.course);
     trackOfferAccepted(next.course);
-    window.location.hash = buildLessonDetailHash(nextLessonId, { autoStart: true });
+    goHash(buildLessonDetailHash(nextLessonId, { autoStart: true }));
   }, [
     lesson?.course_id,
     lessonCourseIsSoftLanding,
@@ -1296,13 +1339,13 @@ const LessonDetailPage: React.FC = () => {
     setShowPaywall(false);
     if (paywallRedirectToLessonsOnClose) {
       setPaywallRedirectToLessonsOnClose(false);
-      window.location.hash = '#lessons';
+      goHash('#lessons');
       return;
     }
     if (!isPremiumMember && isSoftLandingPaywallSource(paywallSource)) {
       void openSoftLandingOfferAfterPaywall().then((shown) => {
         if (!shown) {
-          window.location.hash = '#lessons';
+          goHash('#lessons');
         }
       });
       return;
@@ -1327,7 +1370,7 @@ const LessonDetailPage: React.FC = () => {
       target.block1ProgressMap ?? {},
     ) ?? getFirstBlock1LessonId(target.course.lessons ?? []);
     if (nextLessonId) {
-      window.location.hash = buildLessonDetailHash(nextLessonId, { autoStart: true });
+      goHash(buildLessonDetailHash(nextLessonId, { autoStart: true }));
     }
   }, [nextSoftLandingCourse, trackOfferAccepted]);
 
@@ -1337,7 +1380,7 @@ const LessonDetailPage: React.FC = () => {
     }
     markSoftLandingSessionDismissed();
     setShowSoftLandingOffer(false);
-    window.location.hash = '#courses';
+    goHash('#courses');
   }, [nextSoftLandingCourse, trackOfferDismissed]);
 
   const handleClose = () => {
@@ -1345,7 +1388,7 @@ const LessonDetailPage: React.FC = () => {
       navigate(playMapReturnPath);
       return;
     }
-    window.location.hash = '#courses';
+    goHash('#courses');
   };
 
   const handleNavigateToPrevious = () => {
@@ -1370,7 +1413,7 @@ const LessonDetailPage: React.FC = () => {
       
       // 少し遅延してナビゲーション実行（UIの応答性向上）
       setTimeout(() => {
-        window.location.hash = `#lesson-detail?id=${navigationInfo.previousLesson!.id}`;
+        goHash(`#lesson-detail?id=${navigationInfo.previousLesson!.id}`);
       }, 100);
     }
   };
@@ -1397,7 +1440,7 @@ const LessonDetailPage: React.FC = () => {
       
       // 少し遅延してナビゲーション実行（UIの応答性向上）
       setTimeout(() => {
-        window.location.hash = `#lesson-detail?id=${navigationInfo.nextLesson!.id}`;
+        goHash(`#lesson-detail?id=${navigationInfo.nextLesson!.id}`);
       }, 100);
     }
   };
@@ -1409,10 +1452,10 @@ const LessonDetailPage: React.FC = () => {
     }
     const courseId = lesson?.course_id;
     if (!courseId) {
-      window.location.hash = '#courses';
+      goHash('#courses');
       return;
     }
-    window.location.hash = `#course?id=${courseId}`;
+    goHash(`#course?id=${courseId}`);
   };
 
   const getBunnyEmbedUrl = (vimeoUrl: string): string => {
@@ -1478,9 +1521,9 @@ const LessonDetailPage: React.FC = () => {
               <div className="flex items-center justify-between gap-4 mb-4">
                 <button
                   onClick={handleNavigateToPrevious}
-                  disabled={!navigationInfo.canGoPrevious || isNavigating}
+                  disabled={navigationLoading || !navigationInfo.canGoPrevious || isNavigating}
                   className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors ${
-                    navigationInfo.canGoPrevious && !isNavigating
+                    navigationInfo.canGoPrevious && !isNavigating && !navigationLoading
                       ? 'bg-blue-600 hover:bg-blue-700 text-white'
                       : 'bg-gray-600 text-gray-400 cursor-not-allowed'
                   }`}
@@ -1512,9 +1555,9 @@ const LessonDetailPage: React.FC = () => {
 
                 <button
                   onClick={handleNavigateToNext}
-                  disabled={!navigationInfo.canGoNext || isNavigating}
+                  disabled={navigationLoading || !navigationInfo.canGoNext || isNavigating}
                   className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors ${
-                    navigationInfo.canGoNext && !isNavigating
+                    navigationInfo.canGoNext && !isNavigating && !navigationLoading
                       ? 'bg-green-600 hover:bg-green-700 text-white'
                       : 'bg-gray-600 text-gray-400 cursor-not-allowed'
                   }`}
@@ -2306,7 +2349,7 @@ const LessonDetailPage: React.FC = () => {
                   setQuestCompletionModalKind('none');
                   markSoftLandingSessionDismissed();
                   if (modalKind === 'chapterCompletePremiumUpsell') {
-                    window.location.hash = '#lessons';
+                    goHash('#lessons');
                   }
                 }}
                 onContinue={
@@ -2322,10 +2365,10 @@ const LessonDetailPage: React.FC = () => {
                           const next = navigationInfo.nextLesson!;
                           const shouldAutoStart = lessonCourseIsSequential
                             && !lessonCourseIsMainQuest;
-                          window.location.hash = buildLessonDetailHash(
+                          goHash(buildLessonDetailHash(
                             next.id,
                             shouldAutoStart ? { autoStart: true } : undefined,
-                          );
+                          ));
                         }, 100);
                       }
                     : undefined

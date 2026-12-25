@@ -197,4 +197,4 @@ export const useGeoStore = create<GeoState>()(
   }))
 );
 
-export type { GeoState };
+export type { GeoState, GeoStatus };

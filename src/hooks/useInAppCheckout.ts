@@ -3,6 +3,7 @@ import { translate } from '@/i18n';
 import { useAuthStore } from '@/stores/authStore';
 import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { useGeoStore } from '@/stores/geoStore';
+import { isGeoBillingContextPending } from '@/utils/geoBillingContext';
 import {
   hasBillingRegionMismatch,
   isWebCheckoutBlockedByTaxRegion,
@@ -110,6 +111,8 @@ export function useInAppCheckout({
 }: UseInAppCheckoutOptions): UseInAppCheckoutResult {
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore((s) => s.country);
+  const geoStatus = useGeoStore((s) => s.status);
+  const geoBillingPending = isGeoBillingContextPending(geoCountry, profile?.country, geoStatus);
 
   const [loading, setLoading] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
@@ -137,7 +140,8 @@ export function useInAppCheckout({
   });
 
   const billingPending =
-    Boolean(profile) && (billingLoading || (billingPayload == null && !billingError));
+    geoBillingPending
+    || (Boolean(profile) && (billingLoading || (billingPayload == null && !billingError)));
   const billingUnavailable =
     Boolean(profile) && !billingLoading && (billingError || billingPayload == null);
 

@@ -14,7 +14,7 @@ export const FantasyRouteGate: React.FC<FantasyRouteGateProps> = ({ isPremiumMem
   const location = useLocation();
   if (isPremiumMember || isFantasyRouteAllowedForLimitedUser(location)) {
     return (
-      <React.Suspense fallback={<LoadingScreen />}>
+      <React.Suspense fallback={<LoadingScreen compact />}>
         <LazyFantasyMain />
       </React.Suspense>
     );

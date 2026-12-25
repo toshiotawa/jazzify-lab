@@ -5,6 +5,7 @@
 
 import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { flushSync } from 'react-dom';
+import LoadingScreen from '@/components/ui/LoadingScreen';
 import FantasyStageSelect from './FantasyStageSelect';
 import FantasyGameScreen, { type FantasyGameScreenHandle } from './FantasyGameScreen';
 import FantasyLessonRunPrepModal from './FantasyLessonRunPrepModal';
@@ -1012,14 +1013,10 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
   if (!currentStage && !gameResult) {
     if (embeddedFantasyUrlOnMount && !embeddedStageLoadFailed) {
       return (
-        <div className="min-h-screen bg-gradient-to-b from-indigo-900 via-purple-900 to-pink-900 flex items-center justify-center fantasy-game-screen">
-          <div className="text-white text-center">
-            <div className="animate-spin rounded-full h-24 w-24 sm:h-32 sm:w-32 border-b-2 border-white mx-auto mb-4"></div>
-            <h2 className="text-xl sm:text-2xl font-bold">
-              {isEnglishCopy ? 'Loading Fantasy Mode...' : 'ファンタジーモード読み込み中...'}
-            </h2>
-          </div>
-        </div>
+        <LoadingScreen
+          compact
+          message={isEnglishCopy ? 'Loading Fantasy Mode...' : 'ファンタジーモード読み込み中...'}
+        />
       );
     }
     return (

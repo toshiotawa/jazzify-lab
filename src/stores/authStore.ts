@@ -30,6 +30,8 @@ interface AuthState {
   isGuest: boolean;
   guestId: string | null;
   hasProfile: boolean;
+  /** 現在 user に対する初回 fetchProfile が完了した（成功・未登録・致命的エラー） */
+  profileResolved: boolean;
   pendingDefenseGuidanceAutoStart: boolean;
   optimisticAvatarUrl: string | null;
   emailChangeStatus: {
@@ -149,6 +151,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
     isGuest: false,
     guestId: null,
     hasProfile: false,
+    profileResolved: true,
     pendingDefenseGuidanceAutoStart: false,
     optimisticAvatarUrl: null,
     emailChangeStatus: null,
@@ -166,6 +169,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       
       set(state => {
         state.loading = true;
+        state.profileResolved = false;
       });
       
       let session: Session | null = null;
@@ -204,11 +208,17 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         state.guestId = null;
       });
 
-      // セッションがある場合はプロフィールも取得（非ブロッキングで開始）
       if (session?.user) {
         console.log('🔍 init: プロフィール取得開始');
+        set(state => {
+          state.profileResolved = false;
+        });
         get().fetchProfile().catch(error => {
           console.error('❌ プロフィール取得エラー:', error);
+        });
+      } else {
+        set(state => {
+          state.profileResolved = true;
         });
       }
 
@@ -505,9 +515,9 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             state.loading = false;
             state.error = null;
             state.isGuest = false;
+            state.profileResolved = false;
           });
-          
-          // プロファイルを取得
+
           await get().fetchProfile();
         }
 
@@ -556,6 +566,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             state.loading = false;
             state.error = null;
             state.isGuest = false;
+            state.profileResolved = false;
           });
           await get().fetchProfile();
         }
@@ -591,6 +602,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         state.isGuest = false;
         state.guestId = null;
         state.hasProfile = false;
+        state.profileResolved = true;
         state.pendingDefenseGuidanceAutoStart = false;
         state.profile = null;
       });
@@ -714,9 +726,8 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           state.error = 'プロフィールの取得に失敗しました';
         });
       } finally {
-        // fetchProfile はUI全体のloadingをブロックしない
         set(state => {
-          // state.loading はここでは触らない
+          state.profileResolved = true;
         });
       }
     },

@@ -1,4 +1,6 @@
+import type { NavigateFunction } from 'react-router-dom';
 import { isIOSWebView } from '@/utils/iosbridge';
+import { isPestoIsolatedPath } from '@/utils/pitchInput/pestoIsolation';
 import { APP_BASE_PATH, buildAppUrl, getHashBase, normalizePathname } from '@/utils/appPaths';
 
 /** hash を正規化（先頭 `#` を保証） */
@@ -9,6 +11,75 @@ export const normalizeAppHash = (hash: string): string =>
  * WEB: pathname が `/main` でなければ `/main` + hash へ遷移。
  * iOS WebView: 従来通り hash のみ更新（pathname は既に `/main`）。
  */
+const pathnameFromAppTarget = (target: string): string => {
+  const withoutHash = target.split('#')[0];
+  const pathOnly = withoutHash.split('?')[0];
+  return normalizePathname(pathOnly);
+};
+
+/** 現在 pathname から target へ遷移すると COEP 境界を跨ぐか */
+export const crossesPestoIsolationBoundary = (
+  fromPathname: string,
+  toTarget: string,
+): boolean => {
+  const from = normalizePathname(fromPathname);
+  const to = pathnameFromAppTarget(toTarget);
+  return isPestoIsolatedPath(from) !== isPestoIsolatedPath(to);
+};
+
+/**
+ * legacy hash または path へ遷移。ゲーム境界では document 遷移、それ以外は SPA。
+ */
+export const appNavigateHash = (
+  navigate: NavigateFunction,
+  hash: string,
+  options?: { replace?: boolean },
+): void => {
+  if (isIOSWebView()) {
+    setAppHash(hash);
+    return;
+  }
+  const target = hashToAppPath(hash);
+  if (!target) {
+    setAppHash(hash);
+    return;
+  }
+  const replace = options?.replace ?? false;
+  const fromPath = normalizePathname(window.location.pathname);
+  if (crossesPestoIsolationBoundary(fromPath, target)) {
+    if (replace) {
+      window.location.replace(target);
+    } else {
+      window.location.assign(target);
+    }
+    return;
+  }
+  navigate(target, { replace });
+};
+
+/** path route へ SPA / document 遷移 */
+export const appNavigatePath = (
+  navigate: NavigateFunction,
+  path: string,
+  options?: { replace?: boolean },
+): void => {
+  const replace = options?.replace ?? false;
+  if (isIOSWebView()) {
+    navigate(path, { replace });
+    return;
+  }
+  const pathAndSearch = path.includes('?') ? path : path.split('#')[0];
+  if (crossesPestoIsolationBoundary(window.location.pathname, pathAndSearch)) {
+    if (replace) {
+      window.location.replace(pathAndSearch);
+    } else {
+      window.location.assign(pathAndSearch);
+    }
+    return;
+  }
+  navigate(pathAndSearch, { replace });
+};
+
 export const setAppHash = (hash: string): void => {
   const normalized = normalizeAppHash(hash);
   if (isIOSWebView()) {

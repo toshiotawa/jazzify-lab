@@ -14,6 +14,8 @@ import { FaBell, FaExternalLinkAlt, FaChevronDown } from 'react-icons/fa';
 import GameHeader from '@/components/ui/GameHeader';
 import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { useAppRouteOpen } from '@/hooks/useAppRouteOpen';
+import { useAppHashNavigate, useAppPathNavigate } from '@/hooks/useAppHashNavigate';
+import { dashboardPath } from '@/utils/appNavigation';
 
 /**
  * お知らせページ
@@ -37,6 +39,8 @@ const InformationPage: React.FC = () => {
     preferredLocale: profile?.preferred_locale,
   });
   const toast = useToast();
+  const goHash = useAppHashNavigate();
+  const goPath = useAppPathNavigate();
 
   useEffect(() => {
     if (open && user) {
@@ -84,13 +88,13 @@ const InformationPage: React.FC = () => {
           <div className="flex flex-col gap-3">
             <button 
               className="btn btn-sm btn-primary w-full" 
-              onClick={() => { window.location.hash = '#login'; }}
+              onClick={() => { goHash('#login'); }}
             >
               {isEnglishCopy ? 'Log In / Sign Up' : 'ログイン / 会員登録'}
             </button>
             <button 
               className="btn btn-sm btn-outline w-full" 
-              onClick={() => { window.location.href = '/main#dashboard'; }}
+              onClick={() => { goPath(dashboardPath()); }}
             >
               {isEnglishCopy ? 'Back to Dashboard' : 'ダッシュボードに戻る'}
             </button>

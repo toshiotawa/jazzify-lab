@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import LoadingScreen from '@/components/ui/LoadingScreen';
 import ErrorBoundary from '@/components/ui/ErrorBoundary';
 import ToastContainer from '@/components/ui/ToastContainer';
@@ -14,7 +14,7 @@ import { useAppInitialization } from '@/hooks/useAppInitialization';
 import { useAppIdlePrefetch } from '@/hooks/useAppIdlePrefetch';
 import { isFantasyRouteAllowedForLimitedUser } from '@/utils/lessonPlayRouteAccess';
 import { getHashBase, useHashMonitor } from '@/hooks/useHashMonitor';
-import { dashboardPath } from '@/utils/appNavigation';
+import { appNavigatePath, dashboardPath } from '@/utils/appNavigation';
 import AppHashRedirect from '@/routes/AppHashRedirect';
 import GameRoutes from '@/routes/GameRoutes';
 
@@ -41,8 +41,9 @@ const renderDashboard = (): React.ReactNode => (
 
 const AppShell: React.FC = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const hash = useHashMonitor();
-  const { isInitialized, initError, initProgress, retry } = useAppInitialization();
+  const { isInitialized, initError, retry } = useAppInitialization();
   const { profile, loading: authLoading, user } = useAuthStore();
   const geoCountry = useGeoStore((s) => s.country);
   const isAdmin = Boolean(profile?.isAdmin);
@@ -59,10 +60,10 @@ const AppShell: React.FC = () => {
     if (isIOSWebView()) return;
     if (window.location.hash === '' || window.location.hash === '#') {
       if (location.pathname === '/main' || location.pathname === '/main/') {
-        window.location.replace(dashboardPath());
+        appNavigatePath(navigate, dashboardPath(), { replace: true });
       }
     }
-  }, [location.pathname]);
+  }, [location.pathname, navigate]);
 
   useEffect(() => {
     const ensureHeaderVisible = (): void => {
@@ -84,8 +85,8 @@ const AppShell: React.FC = () => {
       && baseHash !== '#practice' && baseHash !== '#performance') {
       return;
     }
-    window.location.replace(dashboardPath());
-  }, [hash]);
+    appNavigatePath(navigate, dashboardPath(), { replace: true });
+  }, [hash, navigate]);
 
   useEffect(() => {
     if (isIOSWebView()) return;
@@ -153,10 +154,10 @@ const AppShell: React.FC = () => {
       const fantasyPathLessonContextAllowed = location.pathname.startsWith('/main/play/fantasy')
         && isFantasyRouteAllowedForLimitedUser({ search: location.search, hash });
       if (!allowedForLimited.has(baseHash) && !pathAllowed && !fantasyLessonContextAllowed && !fantasyPathLessonContextAllowed) {
-        window.location.replace(dashboardPath());
+        appNavigatePath(navigate, dashboardPath(), { replace: true });
       }
     }
-  }, [hash, isAdmin, isPremiumMember, location.pathname]);
+  }, [hash, isAdmin, isPremiumMember, location.pathname, navigate]);
 
   useAppIdlePrefetch({
     hash,
@@ -167,16 +168,9 @@ const AppShell: React.FC = () => {
     isPremiumMember,
   });
 
-  if (!isInitialized) {
+  if (!isInitialized && initError) {
     return (
       <LoadingScreen
-        progress={initProgress}
-        message={
-          initProgress < 0.3 ? (isEnglishCopy ? 'Initializing system...' : 'システムを初期化中...') :
-          initProgress < 0.7 ? (isEnglishCopy ? 'Checking browser features...' : 'ブラウザ機能をチェック中...') :
-          initProgress < 1.0 ? (isEnglishCopy ? 'Finishing preparation...' : '準備を完了中...') :
-          (isEnglishCopy ? 'Almost ready...' : 'まもなく完了...')
-        }
         error={initError}
         onRetry={retry}
       />

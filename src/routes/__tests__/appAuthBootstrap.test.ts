@@ -31,7 +31,8 @@ const TARGET_MODULES: ReadonlyArray<readonly [string, string]> = [
   ['@/components/defense/tutorial/DefenseTutorialMain', 'DefenseTutorialMain'],
   ['@/components/videoLesson/VideoLessonMain', 'VideoLessonMain'],
   ['@/components/lesson/LessonDetailPage', 'LessonDetailPage'],
-];
+  ['@/components/dashboard/Dashboard', 'Dashboard'],
+] as const;
 
 const flushAsync = async (): Promise<void> => {
   await new Promise((resolve) => setTimeout(resolve, 10));
@@ -113,7 +114,7 @@ describe('appAuthBootstrap & IosWebViewShell prefetch', () => {
     await flushAsync();
   });
 
-  it('通常 Web では authStore.init と ensureCountry の両方の完了を待つ', async () => {
+  it('通常 Web では authStore.init 完了で resolve し ensureCountry はバックグラウンドで開始する', async () => {
     mockIsIOSWebView.mockReturnValue(false);
     const geoDeferred = createDeferred<void>();
     const authDeferred = createDeferred<void>();
@@ -133,12 +134,11 @@ describe('appAuthBootstrap & IosWebViewShell prefetch', () => {
     });
 
     authDeferred.resolve();
-    await flushAsync();
-    expect(settled).toBe(false);
-
-    geoDeferred.resolve();
     await bootstrapPromise;
     expect(settled).toBe(true);
+
+    geoDeferred.resolve();
+    await flushAsync();
   });
 
   it('authStore.init が 5000ms 以内に完了しない場合はタイムアウトする', async () => {
@@ -173,7 +173,7 @@ describe('appAuthBootstrap & IosWebViewShell prefetch', () => {
     });
   });
 
-  it('通常 Web では prefetchProtectedAppRoute が requestIdleCallback 経由で ProtectedAppRoute のみ遅延プリフェッチする', async () => {
+  it('通常 Web では prefetchProtectedAppRoute が requestIdleCallback 経由で shell チャンクを遅延プリフェッチする', async () => {
     let idleCallback: (() => void) | null = null;
     vi.stubGlobal('requestIdleCallback', (cb: () => void) => {
       idleCallback = cb;
@@ -191,7 +191,7 @@ describe('appAuthBootstrap & IosWebViewShell prefetch', () => {
 
     idleCallback?.();
     await vi.waitFor(() => {
-      expect(importedTargets).toEqual(['ProtectedAppRoute']);
+      expect(importedTargets).toEqual(['ProtectedAppRoute', 'Dashboard']);
     });
   });
 

@@ -36,6 +36,7 @@ import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { resolveLocalizedRecordField } from '@/i18n/locales';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 import { buildLessonDetailHash } from '@/utils/lessonNavigation';
+import { useAppHashNavigate } from '@/hooks/useAppHashNavigate';
 import {
   defenseResultNextStepLabel,
   resolveDefenseTrainingGuidance,
@@ -81,6 +82,7 @@ const DefenseMapMain: React.FC = () => {
   });
   const isEnglishCopy = audienceLocale !== 'ja';
   const { isPremiumMember } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
+  const goHash = useAppHashNavigate();
 
   const [screen, setScreen] = useState<Screen>('map');
   const [activeNode, setActiveNode] = useState<PlayMapNode | null>(null);
@@ -176,10 +178,10 @@ const DefenseMapMain: React.FC = () => {
       return;
     }
     if (node.nodeKind === 'quest' && node.lessonId) {
-      window.location.hash = buildLessonDetailHash(node.lessonId, {
+      goHash(buildLessonDetailHash(node.lessonId, {
         playMapNodeId: node.id,
         playMapMode: 'defense',
-      });
+      }));
       return;
     }
     if (!node.defenseStageId) return;
@@ -235,7 +237,7 @@ const DefenseMapMain: React.FC = () => {
       return;
     }
     if (guidance.kind === 'openTraining') {
-      window.location.hash = TRAINING_ROUTE_HASH;
+      goHash(TRAINING_ROUTE_HASH);
       return;
     }
     if (guidance.kind === 'openDefense') {
@@ -259,7 +261,7 @@ const DefenseMapMain: React.FC = () => {
       target.block1ProgressMap ?? {},
     ) ?? getFirstBlock1LessonId(target.course.lessons ?? []);
     if (nextLessonId) {
-      window.location.hash = buildLessonDetailHash(nextLessonId, { autoStart: true });
+      goHash(buildLessonDetailHash(nextLessonId, { autoStart: true }));
     }
   }, [nextSoftLandingCourse, trackOfferAccepted, trackOfferViewed]);
 
@@ -296,7 +298,7 @@ const DefenseMapMain: React.FC = () => {
         next.block1ProgressMap ?? {},
       ) ?? getFirstBlock1LessonId(next.course.lessons ?? []);
       if (nextLessonId) {
-        window.location.hash = buildLessonDetailHash(nextLessonId, { autoStart: true });
+        goHash(buildLessonDetailHash(nextLessonId, { autoStart: true }));
       }
     });
   }, [reloadSoftLandingOffer, trackOfferAccepted, trackOfferViewed]);

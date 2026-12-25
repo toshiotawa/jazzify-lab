@@ -122,6 +122,17 @@ const App: React.FC = () => {
     void import('@/app-extra.css');
   }, [pathname]);
 
+  useEffect(() => {
+    if (isQaRoute) {
+      return;
+    }
+    if (pathname.startsWith('/login') || pathname === '/signup') {
+      void import('@/routes/appAuthBootstrap').then(({ prefetchProtectedAppRoute }) => {
+        prefetchProtectedAppRoute();
+      });
+    }
+  }, [isQaRoute, pathname]);
+
   if (needsDocumentNavigation) return <PageFallback />;
 
   if (location.pathname.length > 1 && location.pathname.endsWith('/')) {

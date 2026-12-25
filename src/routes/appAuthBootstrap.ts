@@ -32,15 +32,20 @@ export const bootstrapAppAuth = async (): Promise<void> => {
     return;
   }
 
-  await Promise.all([
-    useGeoStore.getState().ensureCountry(),
-    authInitPromise,
-  ]);
+  try {
+    void Promise.resolve(useGeoStore.getState().ensureCountry()).catch(() => {});
+  } catch {
+    /* ignore background geo lookup failure */
+  }
+  await authInitPromise;
 };
 
 export const prefetchProtectedAppRoute = (): void => {
   const runPrefetch = (): void => {
     void import('@/routes/ProtectedAppRoute').catch(() => {});
+    if (!isIOSWebView()) {
+      void import('@/components/dashboard/Dashboard').catch(() => {});
+    }
     if (isIOSWebView()) {
       void import('@/routes/IosWebViewShell')
         .then(({ prefetchIosWebViewTargetModules }) => {

@@ -7,6 +7,7 @@ import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { useGeoStore } from '@/stores/geoStore';
 import { isIOSWebView } from '@/utils/iosbridge';
 import { getMarketingEmailOptInCopy } from '@/utils/marketingEmailOptIn';
+import LoadingScreen from '@/components/ui/LoadingScreen';
 import { NotationInstrumentSelect } from '@/components/settings/NotationInstrumentSelect';
 import { DEFAULT_NOTATION_INSTRUMENT_ID, type NotationInstrumentId } from '@/utils/notationInstrument';
 
@@ -20,7 +21,16 @@ interface AuthGateProps {
  * - 未ログインなら /login へリダイレクト（/login 系は素通り）
  */
 export const AuthGate: React.FC<AuthGateProps> = ({ children }) => {
-  const { user, loading, error, hasProfile, createProfile, fetchProfile, profile: authProfile } = useAuthStore();
+  const {
+    user,
+    loading,
+    error,
+    hasProfile,
+    profileResolved,
+    createProfile,
+    fetchProfile,
+    profile: authProfile,
+  } = useAuthStore();
   const location = useLocation();
   const geoCountry = useGeoStore(state => state.country);
   const inAuthFlow =
@@ -34,7 +44,6 @@ export const AuthGate: React.FC<AuthGateProps> = ({ children }) => {
   });
   const isEnglishCopy = locale !== 'ja';
   const termsContent = getTermsContent({ variant: 'web', locale });
-  const loadingText = isEnglishCopy ? 'Loading...' : '読み込み中...';
   const errorTitle = isEnglishCopy ? 'Authentication Error' : '認証エラー';
   const retryText = isEnglishCopy ? 'Retry' : '再試行';
   const accountRegistrationHeading = isEnglishCopy ? 'Account Registration' : 'アカウント登録';
@@ -45,15 +54,8 @@ export const AuthGate: React.FC<AuthGateProps> = ({ children }) => {
   }
 
   // ローディング中
-  if (loading) {
-    return (
-      <div className="w-full h-screen flex items-center justify-center bg-black/70 text-white text-xl">
-          <div className="flex flex-col items-center space-y-4">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
-            <div>{loadingText}</div>
-          </div>
-      </div>
-    );
+  if (loading || (user && !profileResolved)) {
+    return <LoadingScreen compact message={isEnglishCopy ? 'Loading...' : '読み込み中...'} />;
   }
 
   // エラーがある場合は表示

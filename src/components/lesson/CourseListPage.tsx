@@ -27,6 +27,8 @@ import WebPaywallModal from '@/components/ui/WebPaywallModal';
 import OrientationLandscapePrompt from '@/components/ui/OrientationLandscapePrompt';
 import { cn } from '@/utils/cn';
 import { useAppRouteOpen } from '@/hooks/useAppRouteOpen';
+import { useAppHashNavigate, useAppPathNavigate } from '@/hooks/useAppHashNavigate';
+import { dashboardPath } from '@/utils/appNavigation';
 
 const CourseListPage: React.FC = () => {
   const open = useAppRouteOpen({
@@ -53,6 +55,8 @@ const CourseListPage: React.FC = () => {
   });
   const { effectiveRank } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
   const [showPaywall, setShowPaywall] = useState(false);
+  const goHash = useAppHashNavigate();
+  const goPath = useAppPathNavigate();
 
   const visibleSpecificCourses = useMemo(
     () => (isEnglishCopy ? filterCoursesForEnglishUi(specificCourses) : specificCourses),
@@ -137,8 +141,8 @@ const CourseListPage: React.FC = () => {
   }, [visibleSpecificCourses]);
 
   const openCourse = useCallback((courseId: string) => {
-    window.location.hash = `#course?id=${courseId}`;
-  }, []);
+    goHash(`#course?id=${courseId}`);
+  }, [goHash]);
 
   if (!open) return null;
 
@@ -155,13 +159,13 @@ const CourseListPage: React.FC = () => {
           <div className="flex flex-col gap-3">
             <button
               className="btn btn-sm btn-primary w-full"
-              onClick={() => { window.location.hash = '#login'; }}
+              onClick={() => { goHash('#login'); }}
             >
               {isEnglishCopy ? 'Log In / Sign Up' : 'ログイン / 会員登録'}
             </button>
             <button
               className="btn btn-sm btn-outline w-full"
-              onClick={() => { window.location.href = '/main#dashboard'; }}
+              onClick={() => { goPath(dashboardPath()); }}
             >
               {isEnglishCopy ? 'Back to Dashboard' : 'ダッシュボードに戻る'}
             </button>
