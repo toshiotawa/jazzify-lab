@@ -58,7 +58,7 @@ enum TrainingWeakItems {
         let tenths = roundedUpTenths(for: durationMs)
         let whole = tenths / 10
         let frac = tenths % 10
-        return locale == .en ? "\(whole).\(frac)s" : "\(whole).\(frac)秒"
+        return locale != .ja ? "\(whole).\(frac)s" : "\(whole).\(frac)秒"
     }
 
     static func displayLabel(for question: TrainingQuestion) -> String {

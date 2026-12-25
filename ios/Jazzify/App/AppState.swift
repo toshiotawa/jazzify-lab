@@ -34,7 +34,7 @@ final class AppState: ObservableObject {
 
     init() {
         let saved = UserDefaults.standard.string(forKey: "preferred_locale")
-        if let saved, let loc = AppLocale(rawValue: saved) {
+        if let saved, let loc = AppLocale.normalize(saved) {
             self.locale = loc
         } else {
             self.locale = Config.appLocale
@@ -312,7 +312,7 @@ final class AppState: ObservableObject {
         self.profileSetupError = nil
 
         if let prefLocale = profile.preferredLocale,
-           let loc = AppLocale(rawValue: prefLocale) {
+           let loc = AppLocale.normalize(prefLocale) {
             self.locale = loc
         }
 

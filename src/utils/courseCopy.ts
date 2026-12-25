@@ -1,30 +1,58 @@
 import type { Course } from '@/types';
+import {
+  resolveLocalizedRecordField,
+  type AppLocale,
+  type LocalizedI18nMap,
+} from '@/i18n/locales';
 import { hasNonEmptyEnglishField } from '@/utils/localeField';
 
 type CourseLocalizedFields = Pick<Course, 'title'> & {
   title_en?: string | null;
   description?: string;
   description_en?: string | null;
+  i18n?: LocalizedI18nMap | null;
+};
+
+const resolveCourseField = (
+  course: CourseLocalizedFields,
+  field: 'title' | 'description',
+  locale: AppLocale,
+): string => {
+  const jaValue = course[field] ?? '';
+  const enValue = field === 'title' ? course.title_en : course.description_en;
+  return resolveLocalizedRecordField(
+    {
+      [field]: locale === 'ja' ? jaValue : '',
+      [`${field}_en`]: enValue,
+      i18n: course.i18n,
+    },
+    field,
+    locale,
+  );
 };
 
 const hasEnglishCourseTitle = (course: Pick<Course, 'title_en'>): boolean =>
   hasNonEmptyEnglishField(course.title_en);
 
-export const courseDisplayTitle = (course: CourseLocalizedFields, isEnglish: boolean): string => {
-  if (isEnglish) {
-    return course.title_en?.trim() ?? '';
-  }
-  return course.title;
+export const courseDisplayTitle = (
+  course: CourseLocalizedFields,
+  isEnglish: boolean,
+  locale?: AppLocale,
+): string => {
+  const resolvedLocale: AppLocale = locale ?? (isEnglish ? 'en' : 'ja');
+  return resolveCourseField(course, 'title', resolvedLocale);
 };
 
 export const courseDisplayDescription = (
   course: CourseLocalizedFields,
   isEnglish: boolean,
+  locale?: AppLocale,
 ): string | undefined => {
-  if (isEnglish) {
-    return course.description_en?.trim() || undefined;
+  const resolvedLocale: AppLocale = locale ?? (isEnglish ? 'en' : 'ja');
+  if (resolvedLocale === 'ja') {
+    return course.description;
   }
-  return course.description;
+  return resolveCourseField(course, 'description', resolvedLocale) || undefined;
 };
 
 export const filterCoursesForEnglishUi = <T extends Pick<Course, 'title_en'>>(courses: T[]): T[] =>

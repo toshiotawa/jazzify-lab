@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "dev": "vite",
-    "build": "npm run build:app && npm run build:blog && npm run build:blog:i18n -- --locale=de",
+    "build": "npm run build:app && npm run build:blog && npm run build:blog:i18n -- --locale=de && npm run build:blog:i18n -- --locale=fr",
     "build:app": "vite build --mode production && node ./scripts/verify-dist-no-r2-secrets.mjs",
     "verify:no-r2-secrets": "node ./scripts/verify-dist-no-r2-secrets.mjs",
     "generate:sitemap": "node ./scripts/generate-sitemap.mjs",

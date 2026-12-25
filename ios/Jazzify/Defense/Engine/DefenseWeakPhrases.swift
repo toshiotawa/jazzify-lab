@@ -90,7 +90,7 @@ enum DefenseWeakPhrases {
         if !trimmedTitle.isEmpty {
             return trimmedTitle
         }
-        return locale == .en
+        return locale != .ja
             ? "Phrase \(phraseIndex + 1)"
             : "フレーズ\(phraseIndex + 1)"
     }

@@ -70,6 +70,7 @@ struct EarTrainingStageDetail: Codable, Identifiable, Sendable {
     let titleEn: String?
     let description: String?
     let descriptionEn: String?
+    let i18n: L10n.LocalizedI18nMap?
     let bpm: Int
     let beatsPerMeasure: Int
     let beatType: Int
@@ -224,7 +225,7 @@ struct EarTrainingStageDetail: Codable, Identifiable, Sendable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, slug, title, description, bpm, mode, phrases
+        case id, slug, title, description, i18n, bpm, mode, phrases
         case keyFifths = "key_fifths"
         case titleEn = "title_en"
         case descriptionEn = "description_en"
@@ -271,6 +272,7 @@ struct EarTrainingStageDetail: Codable, Identifiable, Sendable {
         titleEn = try container.decodeIfPresent(String.self, forKey: .titleEn)
         description = try container.decodeIfPresent(String.self, forKey: .description)
         descriptionEn = try container.decodeIfPresent(String.self, forKey: .descriptionEn)
+        i18n = L10n.decodeI18n(from: container, forKey: .i18n)
         bpm = try container.decode(Int.self, forKey: .bpm)
         beatsPerMeasure = try container.decode(Int.self, forKey: .beatsPerMeasure)
         beatType = try container.decode(Int.self, forKey: .beatType)
@@ -320,6 +322,7 @@ struct EarTrainingStageDetail: Codable, Identifiable, Sendable {
         try container.encodeIfPresent(titleEn, forKey: .titleEn)
         try container.encodeIfPresent(description, forKey: .description)
         try container.encodeIfPresent(descriptionEn, forKey: .descriptionEn)
+        try container.encodeIfPresent(i18n, forKey: .i18n)
         try container.encode(bpm, forKey: .bpm)
         try container.encode(beatsPerMeasure, forKey: .beatsPerMeasure)
         try container.encode(beatType, forKey: .beatType)
@@ -404,7 +407,8 @@ struct EarTrainingStageDetail: Codable, Identifiable, Sendable {
         chordQuizItems: [EarTrainingChordQuizItem]?,
         chordVoicingCompositePhrase: Bool?,
         compositePhraseBootstrap: EarTrainingCompositePhraseBootstrap?,
-        phrasePairAdlibBootstrap: EarTrainingPhrasePairAdlibBootstrap? = nil
+        phrasePairAdlibBootstrap: EarTrainingPhrasePairAdlibBootstrap? = nil,
+        i18n: L10n.LocalizedI18nMap? = nil
     ) {
         self.id = id
         self.slug = slug
@@ -412,6 +416,7 @@ struct EarTrainingStageDetail: Codable, Identifiable, Sendable {
         self.titleEn = titleEn
         self.description = description
         self.descriptionEn = descriptionEn
+        self.i18n = i18n
         self.bpm = bpm
         self.beatsPerMeasure = beatsPerMeasure
         self.beatType = beatType
@@ -454,19 +459,18 @@ struct EarTrainingStageDetail: Codable, Identifiable, Sendable {
     }
 
     func localizedTitle(_ locale: AppLocale) -> String {
-        if locale == .en {
-            let en = titleEn?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            return en.isEmpty ? "" : en
+        if locale == .ja {
+            return title
         }
-        return title
+        return L10n.localizedField(i18n: i18n, field: "title", ja: "", en: titleEn, locale: locale)
     }
 
     func localizedDescription(_ locale: AppLocale) -> String? {
-        if locale == .en {
-            let en = descriptionEn?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            return en.isEmpty ? nil : en
+        if locale == .ja {
+            return description
         }
-        return description
+        let resolved = L10n.localizedField(i18n: i18n, field: "description", ja: "", en: descriptionEn, locale: locale)
+        return resolved.isEmpty ? nil : resolved
     }
 
     /// Web 版 `sortStageRelations` ([src/platform/supabaseEarTraining.ts L35-45]) と同じ並び順に整える。
@@ -490,7 +494,8 @@ struct EarTrainingStageDetail: Codable, Identifiable, Sendable {
                 audioAnchorMs: phrase.audioAnchorMs,
                 notes: (phrase.notes ?? []).sorted { $0.noteIndex < $1.noteIndex },
                 chords: (phrase.chords ?? []).sorted { $0.orderIndex < $1.orderIndex },
-                demoLoops: (phrase.demoLoops ?? []).sorted { $0.loopNumber < $1.loopNumber }
+                demoLoops: (phrase.demoLoops ?? []).sorted { $0.loopNumber < $1.loopNumber },
+                i18n: phrase.i18n
             )
         }
     }
@@ -776,6 +781,7 @@ struct EarTrainingPhraseDetail: Codable, Identifiable, Sendable {
     let keyFifths: Int?
     let title: String?
     let titleEn: String?
+    let i18n: L10n.LocalizedI18nMap?
     let musicXmlUrl: String?
     let midiUrl: String?
     let audioUrl: String
@@ -789,7 +795,7 @@ struct EarTrainingPhraseDetail: Codable, Identifiable, Sendable {
     let demoLoops: [EarTrainingPhraseDemoLoopDetail]?
 
     enum CodingKeys: String, CodingKey {
-        case id, title, notes, chords
+        case id, title, i18n, notes, chords
         case keyFifths = "key_fifths"
         case stageId = "stage_id"
         case orderIndex = "order_index"
@@ -802,6 +808,65 @@ struct EarTrainingPhraseDetail: Codable, Identifiable, Sendable {
         case noteCount = "note_count"
         case audioAnchorMs = "audio_anchor_ms"
         case demoLoops = "demo_loops"
+    }
+
+    init(
+        id: UUID,
+        stageId: UUID,
+        orderIndex: Int,
+        keyFifths: Int?,
+        title: String?,
+        titleEn: String?,
+        musicXmlUrl: String?,
+        midiUrl: String?,
+        audioUrl: String,
+        loopDurationSec: Double,
+        audioDurationSec: Double,
+        noteCount: Int,
+        audioAnchorMs: Int?,
+        notes: [EarTrainingPhraseNoteDetail]?,
+        chords: [EarTrainingPhraseChordDetail]?,
+        demoLoops: [EarTrainingPhraseDemoLoopDetail]?,
+        i18n: L10n.LocalizedI18nMap? = nil
+    ) {
+        self.id = id
+        self.stageId = stageId
+        self.orderIndex = orderIndex
+        self.keyFifths = keyFifths
+        self.title = title
+        self.titleEn = titleEn
+        self.i18n = i18n
+        self.musicXmlUrl = musicXmlUrl
+        self.midiUrl = midiUrl
+        self.audioUrl = audioUrl
+        self.loopDurationSec = loopDurationSec
+        self.audioDurationSec = audioDurationSec
+        self.noteCount = noteCount
+        self.audioAnchorMs = audioAnchorMs
+        self.notes = notes
+        self.chords = chords
+        self.demoLoops = demoLoops
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        stageId = try c.decode(UUID.self, forKey: .stageId)
+        orderIndex = try c.decode(Int.self, forKey: .orderIndex)
+        keyFifths = try c.decodeIfPresent(Int.self, forKey: .keyFifths)
+        title = try c.decodeIfPresent(String.self, forKey: .title)
+        titleEn = try c.decodeIfPresent(String.self, forKey: .titleEn)
+        i18n = L10n.decodeI18n(from: c, forKey: .i18n)
+        musicXmlUrl = try c.decodeIfPresent(String.self, forKey: .musicXmlUrl)
+        midiUrl = try c.decodeIfPresent(String.self, forKey: .midiUrl)
+        audioUrl = try c.decode(String.self, forKey: .audioUrl)
+        loopDurationSec = try c.decode(Double.self, forKey: .loopDurationSec)
+        audioDurationSec = try c.decode(Double.self, forKey: .audioDurationSec)
+        noteCount = try c.decode(Int.self, forKey: .noteCount)
+        audioAnchorMs = try c.decodeIfPresent(Int.self, forKey: .audioAnchorMs)
+        notes = try c.decodeIfPresent([EarTrainingPhraseNoteDetail].self, forKey: .notes)
+        chords = try c.decodeIfPresent([EarTrainingPhraseChordDetail].self, forKey: .chords)
+        demoLoops = try c.decodeIfPresent([EarTrainingPhraseDemoLoopDetail].self, forKey: .demoLoops)
     }
 }
 

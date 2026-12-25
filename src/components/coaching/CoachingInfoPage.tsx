@@ -24,7 +24,7 @@ import {
   UNSUPPORTED_WEB_CHECKOUT_REGION_COPY,
 } from '@/utils/managedPaymentsCountries';
 import { canAccessCoaching } from '@/utils/coachingAccess';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { isIOSWebView } from '@/utils/iosbridge';
 import {
   BUNDLE_PRICING_JPY,
@@ -65,6 +65,11 @@ const CoachingInfoPage: React.FC = () => {
   const [upgradeSyncPending, setUpgradeSyncPending] = useState(false);
 
   const isEnglishCopy = shouldUseEnglishCopy({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const audienceLocale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
@@ -184,8 +189,10 @@ const CoachingInfoPage: React.FC = () => {
 
   const bundleCampaignTexts = useMemo(
     () =>
-      matchedBundleCampaign ? campaignDisplayTexts(matchedBundleCampaign, isEnglishCopy) : null,
-    [isEnglishCopy, matchedBundleCampaign],
+      matchedBundleCampaign
+        ? campaignDisplayTexts(matchedBundleCampaign, isEnglishCopy, audienceLocale)
+        : null,
+    [audienceLocale, isEnglishCopy, matchedBundleCampaign],
   );
 
   if (!open || !redirectChecked) {

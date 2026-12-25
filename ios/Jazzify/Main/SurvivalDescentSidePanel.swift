@@ -25,7 +25,7 @@ struct SurvivalDescentSidePanel: View {
     let mapCategory: SurvivalMapCategory
     let phrasesBgmSettingUrl: String
 
-    private var isEnglishCopy: Bool { locale == .en }
+    private var isEnglishCopy: Bool { locale != .ja }
 
     private var compositePhraseStageSelected: Bool {
         selectedStage?.survivalUsesCompositePhrasePattern ?? false

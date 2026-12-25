@@ -3,6 +3,10 @@ import { FaCheck, FaLock, FaPlay } from 'react-icons/fa';
 import { cn } from '@/utils/cn';
 import type { PlayMapNode } from '@/platform/supabasePlayMap';
 import type { PlayBlockLayout } from '@/components/play/defenseDescent/playDescentLayout';
+import { resolveLocalizedRecordField, type AppLocale } from '@/i18n/locales';
+import { useAuthStore } from '@/stores/authStore';
+import { useGeoStore } from '@/stores/geoStore';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import {
   formatCodeRunRankCondition,
   type CodeRunLetterRank,
@@ -45,6 +49,16 @@ export const CodeRunDescentSidePanel: React.FC<CodeRunDescentSidePanelProps> = (
   onRequestUpgrade,
   startLocked,
 }) => {
+  const profile = useAuthStore((state) => state.profile);
+  const geoCountry = useGeoStore((state) => state.country);
+  const resolvedLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const audienceLocale: AppLocale = isEnglishCopy
+    ? (resolvedLocale === 'ja' ? 'en' : resolvedLocale)
+    : 'ja';
   const totalProgressPct = Math.round((totalClearedCount / Math.max(1, totalStageNodes)) * 100);
   const blockStageCount = activeBlock
     ? activeBlock.nodes.filter((n) => n.node.nodeKind === 'stage').length
@@ -73,7 +87,11 @@ export const CodeRunDescentSidePanel: React.FC<CodeRunDescentSidePanelProps> = (
       {activeBlock && (
         <div className="rounded-lg border border-white/5 bg-black/20 p-3">
           <p className="text-xs font-bold text-violet-200/80">
-            {isEnglishCopy ? activeBlock.labelEn : activeBlock.label}
+            {resolveLocalizedRecordField(
+              { label: activeBlock.label, label_en: activeBlock.labelEn, i18n: activeBlock.i18n },
+              'label',
+              audienceLocale,
+            )}
           </p>
           <p className="mt-1 text-xs text-slate-300">
             {isEnglishCopy ? 'Block progress' : 'ブロック進捗'}: {blockClearedCount}/{blockStageCount} ({blockProgressPct}%)
@@ -84,7 +102,11 @@ export const CodeRunDescentSidePanel: React.FC<CodeRunDescentSidePanelProps> = (
       {selectedNode ? (
         <div className="rounded-lg border border-amber-500/20 bg-black/25 p-4">
           <h3 className="text-base font-bold text-white">
-            {isEnglishCopy ? selectedNode.titleEn : selectedNode.title}
+            {resolveLocalizedRecordField(
+              { title: selectedNode.title, title_en: selectedNode.titleEn, i18n: selectedNode.i18n },
+              'title',
+              audienceLocale,
+            )}
           </h3>
           <p className="mt-2 flex items-center gap-2 text-xs text-slate-300">
             {selectedNodeCleared ? (

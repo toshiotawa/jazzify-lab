@@ -18,6 +18,7 @@ import {
 import { useAuthStore } from '@/stores/authStore';
 import { LessonContext, FantasyRank } from '@/types';
 import { shouldUseEnglishCopy, getLocalizedFantasyStageName, getLocalizedFantasyStageDescription } from '@/utils/globalAudience';
+import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
 import { useGeoStore } from '@/stores/geoStore';
 import { 
   getRankColor as getGameRankColor, 
@@ -160,6 +161,7 @@ const FantasyStageSelect: React.FC<FantasyStageSelectProps> = ({
             name_en: stage.name_en,
             description: stage.description,
             description_en: stage.description_en,
+            i18n: parseLocalizedI18nMap(stage.i18n),
           maxHp: stage.max_hp,
           enemyCount: stage.enemy_count,
           enemyHp: stage.enemy_hp,
@@ -281,10 +283,11 @@ const FantasyStageSelect: React.FC<FantasyStageSelectProps> = ({
         const convertedStages: FantasyStage[] = filteredStagesData.map((stage: any) => ({
           id: stage.id,
           stageNumber: stage.stage_number,
-          name: stage.name,
-          name_en: stage.name_en,
-          description: stage.description || '',
-          description_en: stage.description_en,
+        name: stage.name,
+        name_en: stage.name_en,
+        description: stage.description || '',
+        description_en: stage.description_en,
+        i18n: parseLocalizedI18nMap(stage.i18n),
         maxHp: stage.max_hp,
         enemyGaugeSeconds: stage.enemy_gauge_seconds,
         enemyCount: stage.enemy_count,

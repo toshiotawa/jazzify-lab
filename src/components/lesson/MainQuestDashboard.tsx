@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Lesson } from '@/types';
 import { lessonDisplayTitle } from '@/utils/lessonCopy';
+import { useAuthStore } from '@/stores/authStore';
+import { useGeoStore } from '@/stores/geoStore';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { findDeepestUnlockedLesson } from '@/utils/lessonAccess';
 import { isMainQuestBlockPlayable } from '@/utils/mainQuestFreeTier';
 import { stageCardRectangularPath, stageCardSquarePath } from '@/utils/stageCardAssets';
@@ -126,6 +129,13 @@ const LessonListItem: React.FC<LessonListItemProps> = ({
   isCompleted,
   onOpenLesson,
 }) => {
+  const { profile } = useAuthStore();
+  const geoCountry = useGeoStore((state) => state.country);
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
   const { pressed, tapHandlers } = useTapCancelOnDrag(
     () => {
       onOpenLesson(lesson.id);
@@ -195,7 +205,7 @@ const LessonListItem: React.FC<LessonListItemProps> = ({
       )}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold text-violet-50">
-          {lessonDisplayTitle(lesson, isEnglishCopy)}
+          {lessonDisplayTitle(lesson, isEnglishCopy, audienceLocale)}
         </span>
       </span>
     </button>
@@ -235,6 +245,13 @@ const MainQuestDashboard: React.FC<MainQuestDashboardProps> = ({
   onOpenLesson,
   onShowPaywall,
 }) => {
+  const { profile } = useAuthStore();
+  const geoCountry = useGeoStore((state) => state.country);
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
   const journeyRef = useRef<HTMLDivElement>(null);
   const mainQuestDetailRef = useRef<HTMLDivElement>(null);
   const lessonQuestListRef = useRef<HTMLDivElement>(null);
@@ -376,7 +393,7 @@ const MainQuestDashboard: React.FC<MainQuestDashboardProps> = ({
             <ProgressBar percent={currentBlock.totalCount > 0 ? (currentBlock.completedCount / currentBlock.totalCount) * 100 : 0} />
           </div>
           <p className="line-clamp-1 text-xs text-amber-100/90">
-            Next: {nextLesson ? lessonDisplayTitle(nextLesson, isEnglishCopy) : isEnglishCopy ? 'Course complete' : 'コース完了'}
+            Next: {nextLesson ? lessonDisplayTitle(nextLesson, isEnglishCopy, audienceLocale) : isEnglishCopy ? 'Course complete' : 'コース完了'}
           </p>
         </div>
       </button>

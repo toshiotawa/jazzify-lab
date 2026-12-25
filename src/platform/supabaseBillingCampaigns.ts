@@ -1,4 +1,5 @@
 import { getSupabaseClient, fetchWithCache, clearSupabaseCache } from '@/platform/supabaseClient';
+import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
 import {
   isCampaignTargetPlan,
   normalizeCampaignCurrency,
@@ -48,6 +49,7 @@ const mapActiveCampaignRow = (raw: Record<string, unknown>): ActiveBillingCampai
       typeof raw.discounted_price_label_ja === 'string' ? raw.discounted_price_label_ja : '',
     discounted_price_label_en:
       typeof raw.discounted_price_label_en === 'string' ? raw.discounted_price_label_en : '',
+    i18n: parseLocalizedI18nMap(raw.i18n),
   };
 };
 

@@ -21,7 +21,7 @@ import {
 import { useAuthStore } from '@/stores/authStore';
 import { useToast, useToastStore } from '@/stores/toastStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import {
   fantasyStageDisplayDescription,
   lessonDisplayDescription,
@@ -204,6 +204,11 @@ const LessonDetailPage: React.FC = () => {
   const lessonLoadGenerationRef = useRef(0);
   const geoCountry = useGeoStore(s => s.country);
   const isEnglishCopy = shouldUseEnglishCopy({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const audienceLocale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
@@ -528,6 +533,7 @@ const LessonDetailPage: React.FC = () => {
           fantasy_stage_id: ls.fantasy_stage_id,
           title: ls.title,
           title_en: ls.title_en,
+          i18n: ls.i18n,
           is_clear_required: ls.is_clear_required,
         } as LessonRequirement & { is_fantasy?: boolean; is_survival?: boolean; is_balloon_rush?: boolean; is_video_lesson?: boolean; is_defense?: boolean; is_ear_training?: boolean; balloon_rush_stage_id?: string | null; balloon_rush_stage?: BalloonRushStageRow | null; video_lesson_stage_id?: string | null; video_lesson_stage?: VideoLessonStageRow | null; defense_stage_id?: string | null; defense_stage?: DefenseStageRow | null; survival_random_chords?: import('@/types').SurvivalLessonRandomChordEntry[]; survival_stage_number?: number; survival_map_category?: 'basic' | 'songs' | 'phrases' | 'lesson' | null; fantasy_stage?: unknown; fantasy_stage_id?: string; ear_training_stage?: unknown; ear_training_stage_id?: string; lesson_song_id?: string; title?: string | null; title_en?: string | null }));
         setRequirements(requirementsFromLessonSongs);
@@ -588,7 +594,13 @@ const LessonDetailPage: React.FC = () => {
           setLessonCourseMeta(course);
           isMainQuestCourse = course.is_main_course === true;
           isSoftLandingCourseFlag = isSoftLandingCourse(course);
-          const access = canAccessCourse(course, effectiveRank, completedCourses, isEnglishCopy);
+          const access = canAccessCourse(
+            course,
+            effectiveRank,
+            completedCourses,
+            isEnglishCopy,
+            audienceLocale,
+          );
           if (access.kind === 'denied') {
             pushToast(
               access.reason
@@ -1476,7 +1488,7 @@ const LessonDetailPage: React.FC = () => {
                     isNavigating
                       ? (isEnglishCopy ? 'Working…' : '処理中...')
                       : (navigationInfo.previousLesson
-                        ? lessonDisplayTitle(navigationInfo.previousLesson, isEnglishCopy)
+                        ? lessonDisplayTitle(navigationInfo.previousLesson, isEnglishCopy, audienceLocale)
                         : (isEnglishCopy ? 'No previous quest' : '前のクエストはありません'))
                   }
                 >
@@ -1510,7 +1522,7 @@ const LessonDetailPage: React.FC = () => {
                     isNavigating
                       ? (isEnglishCopy ? 'Working…' : '処理中...')
                       : (navigationInfo.nextLesson
-                        ? lessonDisplayTitle(navigationInfo.nextLesson, isEnglishCopy)
+                        ? lessonDisplayTitle(navigationInfo.nextLesson, isEnglishCopy, audienceLocale)
                         : (isEnglishCopy ? 'No next quest' : '次のクエストはありません'))
                   }
                 >
@@ -1529,7 +1541,7 @@ const LessonDetailPage: React.FC = () => {
             <div className="bg-slate-800 rounded-lg p-6">
               <div className="flex items-center justify-between mb-2">
                 <h1 className="text-2xl font-bold">
-                  {lesson && `${getLessonBlockInfo(lesson, { isEnglishCopy }).lessonDisplayText}: ${lessonDisplayTitle(lesson, isEnglishCopy)}`}
+                  {lesson && `${getLessonBlockInfo(lesson, { isEnglishCopy }).lessonDisplayText}: ${lessonDisplayTitle(lesson, isEnglishCopy, audienceLocale)}`}
                 </h1>
                 {lesson && (
                   <div className="text-sm text-gray-400">
@@ -1596,8 +1608,13 @@ const LessonDetailPage: React.FC = () => {
                       p.lesson_song_id === req.lesson_song_id,
                     );
                     const taskTitle = lessonSongDisplayTitle(
-                      { title: req.title ?? null, title_en: req.title_en ?? null },
+                      {
+                        title: req.title ?? null,
+                        title_en: req.title_en ?? null,
+                        i18n: req.i18n ?? null,
+                      },
                       isEnglishCopy,
+                      audienceLocale,
                     );
                     const isCompleted = progress?.is_completed || false;
                     const isClearRequired = req.is_clear_required !== false;
@@ -2345,8 +2362,10 @@ const LessonDetailPage: React.FC = () => {
                       {
                         title: nextIncompleteRequirements.nextOptional.title ?? null,
                         title_en: nextIncompleteRequirements.nextOptional.title_en ?? null,
+                        i18n: nextIncompleteRequirements.nextOptional.i18n ?? null,
                       },
                       isEnglishCopy,
+                      audienceLocale,
                     ) || practiceCopy.taskFallback(
                       requirements.findIndex(
                         (r) => r.lesson_song_id === nextIncompleteRequirements.nextOptional?.lesson_song_id,
@@ -2382,8 +2401,10 @@ const LessonDetailPage: React.FC = () => {
                   {
                     title: nextTaskAfterClear.title ?? null,
                     title_en: nextTaskAfterClear.title_en ?? null,
+                    i18n: nextTaskAfterClear.i18n ?? null,
                   },
                   isEnglishCopy,
+                  audienceLocale,
                 ) || practiceCopy.taskFallback(
                   requirements.findIndex(
                     (r) => r.lesson_song_id === nextTaskAfterClear.lesson_song_id,

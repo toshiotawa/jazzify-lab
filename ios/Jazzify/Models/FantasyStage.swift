@@ -7,12 +7,13 @@ struct FantasyStage: Codable, Identifiable, Sendable {
     let nameEn: String?
     let description: String?
     let descriptionEn: String?
+    let i18n: L10n.LocalizedI18nMap?
     let difficulty: String?
     let requiredRank: String?
     let sortOrder: Int?
 
     enum CodingKeys: String, CodingKey {
-        case id, name, description
+        case id, name, description, i18n
         case stageNumber = "stage_number"
         case nameEn = "name_en"
         case descriptionEn = "description_en"
@@ -21,20 +22,33 @@ struct FantasyStage: Codable, Identifiable, Sendable {
         case sortOrder = "sort_order"
     }
 
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        stageNumber = try container.decodeIfPresent(String.self, forKey: .stageNumber)
+        name = try container.decode(String.self, forKey: .name)
+        nameEn = try container.decodeIfPresent(String.self, forKey: .nameEn)
+        description = try container.decodeIfPresent(String.self, forKey: .description)
+        descriptionEn = try container.decodeIfPresent(String.self, forKey: .descriptionEn)
+        i18n = L10n.decodeI18n(from: container, forKey: .i18n)
+        difficulty = try container.decodeIfPresent(String.self, forKey: .difficulty)
+        requiredRank = try container.decodeIfPresent(String.self, forKey: .requiredRank)
+        sortOrder = try container.decodeIfPresent(Int.self, forKey: .sortOrder)
+    }
+
     func localizedName(_ locale: AppLocale) -> String {
-        if locale == .en {
-            let en = nameEn?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            return en.isEmpty ? "" : en
+        if locale == .ja {
+            return name
         }
-        return name
+        return L10n.localizedField(i18n: i18n, field: "name", ja: "", en: nameEn, locale: locale)
     }
 
     func localizedDescription(_ locale: AppLocale) -> String? {
-        if locale == .en {
-            let en = descriptionEn?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            return en.isEmpty ? nil : en
+        if locale == .ja {
+            return description
         }
-        return description
+        let resolved = L10n.localizedField(i18n: i18n, field: "description", ja: "", en: descriptionEn, locale: locale)
+        return resolved.isEmpty ? nil : resolved
     }
 
     var rankNumber: Int? {

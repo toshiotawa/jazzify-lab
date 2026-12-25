@@ -45,6 +45,7 @@ describe('DefenseRunPrepPanel', () => {
       <DefenseRunPrepPanel
         stage={stage}
         isEnglishCopy={false}
+        audienceLocale="ja"
         onStartPractice={onStartPractice}
         onStartPerformance={onStartPerformance}
       />,

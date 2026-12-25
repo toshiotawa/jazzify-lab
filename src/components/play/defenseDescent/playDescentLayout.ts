@@ -1,3 +1,4 @@
+import type { LocalizedI18nMap } from '@/i18n/locales';
 import type { PlayMapBlock, PlayMapNode, PlayMapTier } from '@/platform/supabasePlayMap';
 import {
   isPlayMapProgressionGate,
@@ -37,6 +38,7 @@ export interface PlayBlockLayout {
   blockId: string;
   label: string;
   labelEn: string;
+  i18n?: LocalizedI18nMap | null;
   headerY: number;
   doorY: number;
   bigLandingY: number;
@@ -111,6 +113,7 @@ function buildLayoutForBlock(
       blockId: block.id,
       label: block.label,
       labelEn: block.labelEn,
+      i18n: block.i18n ?? null,
       headerY,
       doorY,
       bigLandingY,

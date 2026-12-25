@@ -26,6 +26,7 @@ final class TrainingGameSession: ObservableObject {
     private(set) var answerLogsPayload: [TrainingAnswerLogPayload] = []
     private(set) var activeWeakReviewQueue: TrainingWeakReviewQueue?
     let ignoreNotationInstrument: Bool
+    private let locale: AppLocale
     private let lessonContext: TrainingLessonContext?
 
     private var lastFrameTime: TimeInterval?
@@ -51,11 +52,13 @@ final class TrainingGameSession: ObservableObject {
     init(
         training: TrainingRow,
         practiceMode: Bool,
-        lessonContext: TrainingLessonContext?
+        lessonContext: TrainingLessonContext?,
+        locale: AppLocale
     ) {
         self.training = training
         self.practiceMode = practiceMode
         self.lessonContext = lessonContext
+        self.locale = locale
         self.ignoreNotationInstrument = training.clefMode == .bassConcert || training.clefMode == .grandConcert
         self.progressionShuffleUnits = training.config.shuffleUnits == true
         if TrainingQuestionBuilder.usesProgressionUnits(training: training) {
@@ -505,6 +508,7 @@ final class TrainingGameSession: ObservableObject {
         } else {
             built = TrainingQuestionBuilder.buildQuestion(options: TrainingQuestionBuilderOptions(
                 training: training,
+                locale: locale,
                 ignoreNotationInstrument: ignoreNotationInstrument,
                 lessonRoots: nil,
                 lessonOrder: nil,

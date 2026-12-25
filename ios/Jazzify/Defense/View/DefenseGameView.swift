@@ -174,7 +174,7 @@ struct DefenseGameView: View {
             session.isPaused = false
         }) {
             EarTrainingSettingsSheet(
-                isEnglishCopy: locale == .en,
+                isEnglishCopy: locale != .ja,
                 stageRunMode: session.isWeakReview ? nil : EarTrainingStageRunModeConfig(
                     practiceMode: session.practiceMode,
                     onApplyPracticeModeAndRestart: { mode in
@@ -204,11 +204,7 @@ struct DefenseGameView: View {
     }
 
     private var stageTitle: String {
-        if locale == .en {
-            let en = session.stage.titleEn.trimmingCharacters(in: .whitespacesAndNewlines)
-            return en.isEmpty ? session.stage.title : en
-        }
-        return session.stage.title
+        session.stage.localizedTitle(locale)
     }
 
     /// 横向き（playfield 内・ゲームと同じ向き）で表示する。ゲームビューとセッションは破棄しない。
@@ -735,7 +731,7 @@ struct DefenseGameView: View {
     }
 
     private var defenseHud: some View {
-        let labels = EarTrainingBattleHudLabels.make(isEnglish: locale == .en)
+        let labels = EarTrainingBattleHudLabels.make(isEnglish: locale != .ja)
         let timeLabel: String
         if session.isWeakReview,
            let remaining = session.hud.weakReviewRemaining,

@@ -37,7 +37,7 @@ struct SurvivalRunPrepSheet: View {
     @State private var autoRunDraft: Bool
     @State private var sheetHeight: CGFloat = SurvivalRunPrepSheetLayout.fallbackSheetHeight
 
-    private var isEnglishCopy: Bool { locale == .en }
+    private var isEnglishCopy: Bool { locale != .ja }
 
     init(
         stage: SurvivalStageDefinition,

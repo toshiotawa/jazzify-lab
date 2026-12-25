@@ -138,6 +138,7 @@ struct CoachingDayTaskRow: Codable, Identifiable, Sendable {
     let slideId: UUID?
     let slideTitle: String?
     let slideTitleEn: String?
+    let slideI18n: L10n.LocalizedI18nMap?
     let slideCourseSlug: String?
     let targetRefId: String?
     let launchConfig: [String: CoachingJSONValue]
@@ -156,10 +157,11 @@ struct CoachingDayTaskRow: Codable, Identifiable, Sendable {
     private struct SlideTitleJoin: Codable, Sendable {
         let title: String?
         let titleEn: String?
+        let i18n: L10n.LocalizedI18nMap?
         let course: CourseSlugJoin?
 
         enum CodingKeys: String, CodingKey {
-            case title, course
+            case title, i18n, course
             case titleEn = "title_en"
         }
 
@@ -167,6 +169,7 @@ struct CoachingDayTaskRow: Codable, Identifiable, Sendable {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             title = try container.decodeIfPresent(String.self, forKey: .title)
             titleEn = try container.decodeIfPresent(String.self, forKey: .titleEn)
+            i18n = L10n.decodeI18n(from: container, forKey: .i18n)
             if let single = try? container.decodeIfPresent(CourseSlugJoin.self, forKey: .course) {
                 course = single
             } else if let array = try? container.decodeIfPresent([CourseSlugJoin].self, forKey: .course) {
@@ -217,7 +220,8 @@ struct CoachingDayTaskRow: Codable, Identifiable, Sendable {
         clearSource: String? = nil,
         completionNote: String,
         earTrainingMode: String? = nil,
-        goalSetTargetRankSummary: String? = nil
+        goalSetTargetRankSummary: String? = nil,
+        slideI18n: L10n.LocalizedI18nMap? = nil
     ) {
         self.id = id
         self.dayId = dayId
@@ -231,6 +235,7 @@ struct CoachingDayTaskRow: Codable, Identifiable, Sendable {
         self.slideId = slideId
         self.slideTitle = slideTitle
         self.slideTitleEn = slideTitleEn
+        self.slideI18n = slideI18n
         self.slideCourseSlug = slideCourseSlug
         self.targetRefId = targetRefId
         self.launchConfig = launchConfig
@@ -258,15 +263,18 @@ struct CoachingDayTaskRow: Codable, Identifiable, Sendable {
         if let join = try? container.decodeIfPresent(SlideTitleJoin.self, forKey: .slide) {
             slideTitle = join.title
             slideTitleEn = join.titleEn
+            slideI18n = join.i18n
             slideCourseSlug = join.course?.slug
         } else if let joins = try? container.decodeIfPresent([SlideTitleJoin].self, forKey: .slide),
                   let first = joins.first {
             slideTitle = first.title
             slideTitleEn = first.titleEn
+            slideI18n = first.i18n
             slideCourseSlug = first.course?.slug
         } else {
             slideTitle = nil
             slideTitleEn = nil
+            slideI18n = nil
             slideCourseSlug = nil
         }
         targetRefId = try container.decodeIfPresent(String.self, forKey: .targetRefId)
@@ -565,15 +573,31 @@ struct CoachingSlideCourseRow: Codable, Identifiable, Sendable {
     let descriptionEn: String
     let category: String?
     let categoryEn: String?
+    let i18n: L10n.LocalizedI18nMap?
     let orderIndex: Int
     let audience: String?
 
     enum CodingKeys: String, CodingKey {
-        case id, slug, title, description, category, audience
+        case id, slug, title, description, category, i18n, audience
         case titleEn = "title_en"
         case descriptionEn = "description_en"
         case categoryEn = "category_en"
         case orderIndex = "order_index"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        slug = try c.decode(String.self, forKey: .slug)
+        title = try c.decode(String.self, forKey: .title)
+        titleEn = try c.decode(String.self, forKey: .titleEn)
+        description = try c.decode(String.self, forKey: .description)
+        descriptionEn = try c.decode(String.self, forKey: .descriptionEn)
+        category = try c.decodeIfPresent(String.self, forKey: .category)
+        categoryEn = try c.decodeIfPresent(String.self, forKey: .categoryEn)
+        i18n = L10n.decodeI18n(from: c, forKey: .i18n)
+        orderIndex = try c.decode(Int.self, forKey: .orderIndex)
+        audience = try c.decodeIfPresent(String.self, forKey: .audience)
     }
 }
 
@@ -583,6 +607,7 @@ struct CoachingSlideListRow: Codable, Identifiable, Sendable {
     let orderIndex: Int
     let title: String
     let titleEn: String
+    let i18n: L10n.LocalizedI18nMap?
     var isCleared: Bool
     var completionStatus: CoachingCompletionStatus
     var isDirectlyUnlocked: Bool
@@ -590,7 +615,7 @@ struct CoachingSlideListRow: Codable, Identifiable, Sendable {
     var maxUnlockedOrder: Int
 
     enum CodingKeys: String, CodingKey {
-        case id, title
+        case id, title, i18n
         case courseId = "course_id"
         case orderIndex = "order_index"
         case titleEn = "title_en"
@@ -599,6 +624,47 @@ struct CoachingSlideListRow: Codable, Identifiable, Sendable {
         case isDirectlyUnlocked = "is_directly_unlocked"
         case isOnboardingDefault = "is_onboarding_default"
         case maxUnlockedOrder = "max_unlocked_order"
+    }
+
+    init(
+        id: UUID,
+        courseId: UUID,
+        orderIndex: Int,
+        title: String,
+        titleEn: String,
+        isCleared: Bool,
+        completionStatus: CoachingCompletionStatus,
+        isDirectlyUnlocked: Bool,
+        isOnboardingDefault: Bool,
+        maxUnlockedOrder: Int,
+        i18n: L10n.LocalizedI18nMap? = nil
+    ) {
+        self.id = id
+        self.courseId = courseId
+        self.orderIndex = orderIndex
+        self.title = title
+        self.titleEn = titleEn
+        self.i18n = i18n
+        self.isCleared = isCleared
+        self.completionStatus = completionStatus
+        self.isDirectlyUnlocked = isDirectlyUnlocked
+        self.isOnboardingDefault = isOnboardingDefault
+        self.maxUnlockedOrder = maxUnlockedOrder
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        courseId = try c.decode(UUID.self, forKey: .courseId)
+        orderIndex = try c.decode(Int.self, forKey: .orderIndex)
+        title = try c.decode(String.self, forKey: .title)
+        titleEn = try c.decode(String.self, forKey: .titleEn)
+        i18n = L10n.decodeI18n(from: c, forKey: .i18n)
+        isCleared = try c.decode(Bool.self, forKey: .isCleared)
+        completionStatus = try c.decode(CoachingCompletionStatus.self, forKey: .completionStatus)
+        isDirectlyUnlocked = try c.decode(Bool.self, forKey: .isDirectlyUnlocked)
+        isOnboardingDefault = try c.decode(Bool.self, forKey: .isOnboardingDefault)
+        maxUnlockedOrder = try c.decode(Int.self, forKey: .maxUnlockedOrder)
     }
 }
 
@@ -665,9 +731,10 @@ struct CoachingSlideBlockDTO: Decodable, Sendable {
     let clearConditions: [String: CoachingJSONValue]?
     let earTrainingMode: String?
     let resolvedTargetRank: String?
+    let i18n: L10n.LocalizedI18nMap?
 
     enum CodingKeys: String, CodingKey {
-        case type, id, text, url, caption, title, description
+        case type, id, text, url, caption, title, description, i18n
         case textEn = "text_en"
         case urlEn = "url_en"
         case captionEn = "caption_en"
@@ -681,10 +748,33 @@ struct CoachingSlideBlockDTO: Decodable, Sendable {
         case resolvedTargetRank = "resolved_target_rank"
     }
 
-    /// Localized image URL for `image` blocks (`url_en` when English and non-empty after trim).
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        type = try c.decode(String.self, forKey: .type)
+        id = try c.decodeIfPresent(String.self, forKey: .id)
+        text = try c.decodeIfPresent(String.self, forKey: .text)
+        textEn = try c.decodeIfPresent(String.self, forKey: .textEn)
+        url = try c.decodeIfPresent(String.self, forKey: .url)
+        urlEn = try c.decodeIfPresent(String.self, forKey: .urlEn)
+        caption = try c.decodeIfPresent(String.self, forKey: .caption)
+        captionEn = try c.decodeIfPresent(String.self, forKey: .captionEn)
+        taskType = try c.decodeIfPresent(String.self, forKey: .taskType)
+        title = try c.decodeIfPresent(String.self, forKey: .title)
+        titleEn = try c.decodeIfPresent(String.self, forKey: .titleEn)
+        description = try c.decodeIfPresent(String.self, forKey: .description)
+        descriptionEn = try c.decodeIfPresent(String.self, forKey: .descriptionEn)
+        targetRefId = try c.decodeIfPresent(String.self, forKey: .targetRefId)
+        launchConfig = try c.decodeIfPresent([String: CoachingJSONValue].self, forKey: .launchConfig)
+        clearConditions = try c.decodeIfPresent([String: CoachingJSONValue].self, forKey: .clearConditions)
+        earTrainingMode = try c.decodeIfPresent(String.self, forKey: .earTrainingMode)
+        resolvedTargetRank = try c.decodeIfPresent(String.self, forKey: .resolvedTargetRank)
+        i18n = L10n.decodeI18n(from: c, forKey: .i18n)
+    }
+
+    /// Localized image URL for `image` blocks (`url_en` when non-Japanese and non-empty after trim).
     func displayImageURL(locale: AppLocale) -> URL? {
         let preferred: String?
-        if locale == .en,
+        if locale != .ja,
            let english = urlEn?.trimmingCharacters(in: .whitespacesAndNewlines),
            !english.isEmpty {
             preferred = english
@@ -695,15 +785,16 @@ struct CoachingSlideBlockDTO: Decodable, Sendable {
         return URL(string: raw)
     }
 
-    /// Localized caption for `image` blocks (`caption_en` when English and non-empty).
+    /// Localized caption for `image` blocks (`i18n[locale].caption -> caption_en -> i18n.en.caption -> caption`).
     func displayImageCaption(locale: AppLocale) -> String? {
-        if locale == .en,
-           let english = captionEn,
-           !english.isEmpty {
-            return english
-        }
-        guard let japanese = caption, !japanese.isEmpty else { return nil }
-        return japanese
+        let resolved = L10n.localizedField(
+            i18n: i18n,
+            field: "caption",
+            ja: caption ?? "",
+            en: captionEn,
+            locale: locale
+        )
+        return resolved.isEmpty ? nil : resolved
     }
 }
 
@@ -748,11 +839,14 @@ enum CoachingQuestionnaireAnswerValue: Encodable, Sendable {
     }
 }
 
-private func coachingQuizText(_ original: String, _ english: String?, locale: AppLocale) -> String {
-    guard locale == .en,
-          let translation = english?.trimmingCharacters(in: .whitespacesAndNewlines),
-          !translation.isEmpty else { return original }
-    return translation
+private func coachingLocalizedText(
+    ja: String,
+    en: String?,
+    i18n: L10n.LocalizedI18nMap?,
+    field: String,
+    locale: AppLocale
+) -> String {
+    L10n.localizedField(i18n: i18n, field: field, ja: ja, en: en, locale: locale)
 }
 
 struct CoachingQuizOptionDTO: Decodable, Sendable, Identifiable {
@@ -766,7 +860,7 @@ struct CoachingQuizOptionDTO: Decodable, Sendable, Identifiable {
     }
 
     func displayLabel(locale: AppLocale) -> String {
-        coachingQuizText(label, labelEn, locale: locale)
+        coachingLocalizedText(ja: label, en: labelEn, i18n: nil, field: "label", locale: locale)
     }
 }
 
@@ -782,7 +876,7 @@ struct CoachingQuizQuestionDTO: Decodable, Sendable, Identifiable {
     }
 
     func displayPrompt(locale: AppLocale) -> String {
-        coachingQuizText(prompt, promptEn, locale: locale)
+        coachingLocalizedText(ja: prompt, en: promptEn, i18n: nil, field: "prompt", locale: locale)
     }
 }
 
@@ -793,6 +887,7 @@ struct CoachingSlideDetailDTO: Decodable, Sendable {
     let orderIndex: Int?
     let title: String?
     let titleEn: String?
+    let i18n: L10n.LocalizedI18nMap?
     let blocks: [CoachingSlideBlockDTO]?
     let quizQuestions: [CoachingQuizQuestionDTO]?
     let questionnaireQuestions: [CoachingQuestionnaireQuestionDTO]?
@@ -813,7 +908,7 @@ struct CoachingSlideDetailDTO: Decodable, Sendable {
     let quizAttemptedInContext: Bool?
 
     enum CodingKeys: String, CodingKey {
-        case locked, id, title, blocks
+        case locked, id, title, i18n, blocks
         case courseId = "course_id"
         case orderIndex = "order_index"
         case titleEn = "title_en"
@@ -834,6 +929,35 @@ struct CoachingSlideDetailDTO: Decodable, Sendable {
         case questionnaireSubmissionCount = "questionnaire_submission_count"
         case questionnaireAnsweredInContext = "questionnaire_answered_in_context"
         case quizAttemptedInContext = "quiz_attempted_in_context"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        locked = try c.decode(Bool.self, forKey: .locked)
+        id = try c.decodeIfPresent(UUID.self, forKey: .id)
+        courseId = try c.decodeIfPresent(UUID.self, forKey: .courseId)
+        orderIndex = try c.decodeIfPresent(Int.self, forKey: .orderIndex)
+        title = try c.decodeIfPresent(String.self, forKey: .title)
+        titleEn = try c.decodeIfPresent(String.self, forKey: .titleEn)
+        i18n = L10n.decodeI18n(from: c, forKey: .i18n)
+        blocks = try c.decodeIfPresent([CoachingSlideBlockDTO].self, forKey: .blocks)
+        quizQuestions = try c.decodeIfPresent([CoachingQuizQuestionDTO].self, forKey: .quizQuestions)
+        questionnaireQuestions = try c.decodeIfPresent([CoachingQuestionnaireQuestionDTO].self, forKey: .questionnaireQuestions)
+        completedEmbeddedTaskIds = try c.decodeIfPresent([String].self, forKey: .completedEmbeddedTaskIds)
+        fullCompletedEmbeddedTaskIds = try c.decodeIfPresent([String].self, forKey: .fullCompletedEmbeddedTaskIds)
+        skippedEmbeddedTaskIds = try c.decodeIfPresent([String].self, forKey: .skippedEmbeddedTaskIds)
+        embeddedTasksRequiredCount = try c.decodeIfPresent(Int.self, forKey: .embeddedTasksRequiredCount)
+        embeddedTasksTotalCount = try c.decodeIfPresent(Int.self, forKey: .embeddedTasksTotalCount)
+        embeddedTasksCompletedCount = try c.decodeIfPresent(Int.self, forKey: .embeddedTasksCompletedCount)
+        embeddedTasksFullCompletedCount = try c.decodeIfPresent(Int.self, forKey: .embeddedTasksFullCompletedCount)
+        embeddedTasksSkippedCount = try c.decodeIfPresent(Int.self, forKey: .embeddedTasksSkippedCount)
+        embeddedTasksEffectiveRequiredCount = try c.decodeIfPresent(Int.self, forKey: .embeddedTasksEffectiveRequiredCount)
+        embeddedTasksSatisfied = try c.decodeIfPresent(Bool.self, forKey: .embeddedTasksSatisfied)
+        embeddedTasksFullySatisfied = try c.decodeIfPresent(Bool.self, forKey: .embeddedTasksFullySatisfied)
+        slideCompletionStatus = try c.decodeIfPresent(String.self, forKey: .slideCompletionStatus)
+        questionnaireSubmissionCount = try c.decodeIfPresent(Int.self, forKey: .questionnaireSubmissionCount)
+        questionnaireAnsweredInContext = try c.decodeIfPresent(Bool.self, forKey: .questionnaireAnsweredInContext)
+        quizAttemptedInContext = try c.decodeIfPresent(Bool.self, forKey: .quizAttemptedInContext)
     }
 }
 
@@ -1004,5 +1128,109 @@ struct CoachingSlideQuizSubmitResult: Decodable, Sendable {
         remainingEmbeddedCount = try container.decodeIfPresent(Int.self, forKey: .remainingEmbeddedCount) ?? 0
         dayJustCompleted = try container.decodeIfPresent(Bool.self, forKey: .dayJustCompleted) ?? false
         dayCompletionStatus = try container.decodeIfPresent(String.self, forKey: .dayCompletionStatus)
+    }
+}
+
+extension CoachingDayRow {
+    func localizedTitle(_ locale: AppLocale) -> String {
+        coachingLocalizedText(ja: title, en: titleEn, i18n: nil, field: "title", locale: locale)
+    }
+
+    func localizedCoachMessage(_ locale: AppLocale) -> String {
+        coachingLocalizedText(ja: coachMessage, en: coachMessageEn, i18n: nil, field: "coach_message", locale: locale)
+    }
+}
+
+extension CoachingDayTaskRow {
+    func localizedDisplayTitle(locale: AppLocale) -> String {
+        if taskType == "slide" {
+            let resolved = coachingLocalizedText(
+                ja: slideTitle ?? "",
+                en: slideTitleEn,
+                i18n: slideI18n,
+                field: "title",
+                locale: locale
+            )
+            let trimmed = resolved.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty { return trimmed }
+        }
+        return coachingLocalizedText(ja: title, en: titleEn, i18n: nil, field: "title", locale: locale)
+    }
+
+    func localizedDescription(_ locale: AppLocale) -> String {
+        coachingLocalizedText(ja: description, en: descriptionEn, i18n: nil, field: "description", locale: locale)
+    }
+}
+
+extension CoachingReviewItemRow {
+    func localizedTitle(_ locale: AppLocale) -> String {
+        coachingLocalizedText(ja: title, en: titleEn, i18n: nil, field: "title", locale: locale)
+    }
+
+    func localizedDescription(_ locale: AppLocale) -> String {
+        coachingLocalizedText(ja: description, en: descriptionEn, i18n: nil, field: "description", locale: locale)
+    }
+}
+
+extension CoachingSlideCourseRow {
+    func localizedTitle(_ locale: AppLocale) -> String {
+        coachingLocalizedText(ja: title, en: titleEn, i18n: i18n, field: "title", locale: locale)
+    }
+
+    func localizedDescription(_ locale: AppLocale) -> String {
+        coachingLocalizedText(ja: description, en: descriptionEn, i18n: i18n, field: "description", locale: locale)
+    }
+
+    func localizedCategory(_ locale: AppLocale) -> String {
+        coachingLocalizedText(ja: category ?? "", en: categoryEn, i18n: i18n, field: "category", locale: locale)
+    }
+}
+
+extension CoachingSlideListRow {
+    func localizedTitle(_ locale: AppLocale) -> String {
+        coachingLocalizedText(ja: title, en: titleEn, i18n: i18n, field: "title", locale: locale)
+    }
+}
+
+extension CoachingSlideDetailDTO {
+    func localizedTitle(_ locale: AppLocale) -> String {
+        coachingLocalizedText(ja: title ?? "", en: titleEn, i18n: i18n, field: "title", locale: locale)
+    }
+}
+
+extension CoachingSlideBlockDTO {
+    func displayBodyText(locale: AppLocale) -> String {
+        coachingLocalizedText(ja: text ?? "", en: textEn, i18n: i18n, field: "text", locale: locale)
+    }
+
+    func displayTitle(locale: AppLocale) -> String {
+        coachingLocalizedText(ja: title ?? "", en: titleEn, i18n: i18n, field: "title", locale: locale)
+    }
+
+    func displayDescription(locale: AppLocale) -> String {
+        coachingLocalizedText(ja: description ?? "", en: descriptionEn, i18n: i18n, field: "description", locale: locale)
+    }
+}
+
+extension CoachingQuestionnaireOptionDTO {
+    func displayLabel(locale: AppLocale) -> String {
+        coachingLocalizedText(ja: label, en: labelEn, i18n: nil, field: "label", locale: locale)
+    }
+}
+
+extension CoachingQuestionnaireQuestionDTO {
+    func displayPrompt(locale: AppLocale) -> String {
+        coachingLocalizedText(ja: prompt, en: promptEn, i18n: nil, field: "prompt", locale: locale)
+    }
+
+    func displayPlaceholder(locale: AppLocale) -> String? {
+        let resolved = coachingLocalizedText(
+            ja: placeholder ?? "",
+            en: placeholderEn,
+            i18n: nil,
+            field: "placeholder",
+            locale: locale
+        )
+        return resolved.isEmpty ? nil : resolved
     }
 }

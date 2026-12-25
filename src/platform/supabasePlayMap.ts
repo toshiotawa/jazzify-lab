@@ -4,6 +4,8 @@ import {
   webUsesCallResponsePlayMapDefense,
 } from '@/game/defense/playMapDefenseStageResolve';
 import { getSupabaseClient, fetchWithCache, getCurrentUserIdCached } from '@/platform/supabaseClient';
+import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
+import type { LocalizedI18nMap } from '@/i18n/locales';
 import type { CodeRunLetterRank } from '@/utils/codeRunRank';
 
 export type PlayMapMode = 'code_run' | 'defense';
@@ -17,6 +19,7 @@ export interface PlayMapBlock {
   blockKey: string;
   label: string;
   labelEn: string;
+  i18n?: LocalizedI18nMap | null;
   sortOrder: number;
 }
 
@@ -31,6 +34,7 @@ export interface PlayMapNode {
   lessonId: string | null;
   title: string;
   titleEn: string;
+  i18n?: LocalizedI18nMap | null;
   requiredRank: CodeRunLetterRank;
   difficultyLevel: number | null;
   tutorialKey: string | null;
@@ -58,7 +62,7 @@ export async function fetchPlayMapBlocks(mode: PlayMapMode): Promise<PlayMapBloc
     `play_map_blocks_${mode}`,
     async () => await supabase
       .from('play_map_blocks')
-      .select('id, mode, tier, block_key, label, label_en, sort_order')
+      .select('id, mode, tier, block_key, label, label_en, i18n, sort_order')
       .eq('mode', mode)
       .eq('is_active', true)
       .order('tier')
@@ -73,6 +77,7 @@ export async function fetchPlayMapBlocks(mode: PlayMapMode): Promise<PlayMapBloc
     blockKey: row.block_key as string,
     label: row.label as string,
     labelEn: (row.label_en as string) || row.label as string,
+    i18n: parseLocalizedI18nMap(row.i18n),
     sortOrder: Number(row.sort_order) || 0,
   }));
 }
@@ -87,7 +92,7 @@ export async function fetchPlayMapNodes(mode: PlayMapMode): Promise<PlayMapNode[
         id, block_id, sort_order, node_kind, tutorial_key,
         survival_map_category, survival_stage_number,
         defense_stage_id, call_response_defense_stage_id, lesson_id,
-        title, title_en, required_rank, difficulty_level, call_response_difficulty_level,
+        title, title_en, i18n, required_rank, difficulty_level, call_response_difficulty_level,
         play_map_blocks!inner(mode)
       `)
       .eq('play_map_blocks.mode', mode)
@@ -119,6 +124,7 @@ export async function fetchPlayMapNodes(mode: PlayMapMode): Promise<PlayMapNode[
       lessonId: (row.lesson_id as string | null) ?? null,
       title: row.title as string,
       titleEn: (row.title_en as string) || (row.title as string),
+      i18n: parseLocalizedI18nMap(row.i18n),
       requiredRank: (row.required_rank as CodeRunLetterRank) || 'C',
       difficultyLevel: resolvePlayMapDefenseDifficultyLevelFromCallResponse(
         legacyDifficultyLevel,

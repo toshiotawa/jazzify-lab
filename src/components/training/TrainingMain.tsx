@@ -34,7 +34,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
 import type { ClearConditions, LessonContext } from '@/types';
 import { getAppRouteSearchParams } from '@/utils/appPaths';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 import { getWindow } from '@/platform';
 import { recordAssignmentStartFireAndForget } from '@/utils/analytics/assignmentStarts';
@@ -46,6 +46,7 @@ import {
   reportCoachingTaskClearIfNeeded,
 } from '@/utils/coachingTaskClearBridge';
 import { getLocalDateKey, resolveUserTimezone } from '@/utils/trainingActivity';
+import { trainingDisplayTitle } from '@/utils/trainingCopy';
 
 type Screen = 'list' | 'goal' | 'goals' | 'records' | 'calendar' | 'ranking' | 'game';
 
@@ -65,6 +66,11 @@ const TrainingMain: React.FC = () => {
   const geoCountry = useGeoStore((state) => state.country);
   const [searchParams, setSearchParams] = useSearchParams();
   const isEnglish = shouldUseEnglishCopy({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const audienceLocale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
@@ -397,10 +403,10 @@ const TrainingMain: React.FC = () => {
     await setMyTrainingGoal(goalSetId);
     setSelectedGoalSetId(goalSetId);
     if (nextGoalSet) {
-      setSwitchedGoalTitle(isEnglish ? nextGoalSet.titleEn : nextGoalSet.titleJa);
+      setSwitchedGoalTitle(trainingDisplayTitle(nextGoalSet, audienceLocale));
     }
     openView('goal');
-  }, [goalSets, isEnglish, openView]);
+  }, [audienceLocale, goalSets, openView]);
 
   if (loading) {
     return <LoadingScreen />;
@@ -423,6 +429,7 @@ const TrainingMain: React.FC = () => {
                 <TrainingRunPrepPanel
                   training={lessonTraining}
                   isEnglish={isEnglish}
+                  audienceLocale={audienceLocale}
                   onStartPractice={() => startLessonSession(true)}
                   onStartPerformance={() => startLessonSession(false)}
                 />
@@ -456,6 +463,7 @@ const TrainingMain: React.FC = () => {
             pageInfo={pageInfo}
             isPremium={isPremium}
             isEnglish={isEnglish}
+            audienceLocale={audienceLocale}
             onSelectTraining={handleSelectTraining}
             onOpenRanking={() => setScreen('ranking')}
             onOpenGoal={() => openView('goal')}
@@ -487,6 +495,7 @@ const TrainingMain: React.FC = () => {
             summaryByTrainingId={summaryMap}
             trainingById={trainingById}
             isEnglish={isEnglish}
+            audienceLocale={audienceLocale}
             onBack={() => {
               if (isCoachingContext) {
                 exitGameplayToCoachingOr(() => openView('list'));
@@ -513,6 +522,7 @@ const TrainingMain: React.FC = () => {
             activeGoalSetId={selectedGoalSetId}
             summaryByTrainingId={summaryMap}
             isEnglish={isEnglish}
+            audienceLocale={audienceLocale}
             onBack={() => openView('goal')}
             onSelectGoal={(goalSetId) => { void handleSelectGoal(goalSetId); }}
           />
@@ -525,6 +535,7 @@ const TrainingMain: React.FC = () => {
             initialTrainingId={trainingIdParam}
             timezone={timezone}
             isEnglish={isEnglish}
+            audienceLocale={audienceLocale}
             initialMonthKey={monthParam}
             onBack={() => openView(activeGoalSet ? 'goal' : 'list')}
             onTrainingChange={(trainingId) => updateViewParams({ trainingId })}
@@ -541,6 +552,7 @@ const TrainingMain: React.FC = () => {
             timezone={timezone}
             initialDateKey={dateParam ?? todayKey}
             isEnglish={isEnglish}
+            audienceLocale={audienceLocale}
             onBack={() => openView('list')}
           />
         </div>
@@ -550,6 +562,7 @@ const TrainingMain: React.FC = () => {
           <TrainingRanking
             categories={categories}
             isEnglish={isEnglish}
+            audienceLocale={audienceLocale}
             onBack={() => setScreen('list')}
           />
         </div>
@@ -577,7 +590,7 @@ const TrainingMain: React.FC = () => {
             onStartWeakReview,
           }) => (
             <TrainingResult
-              trainingTitle={isEnglish ? session.training.titleEn : session.training.titleJa}
+              trainingTitle={trainingDisplayTitle(session.training, audienceLocale)}
               trainingId={session.training.id}
               trainingKind={session.training.kind}
               score={score}

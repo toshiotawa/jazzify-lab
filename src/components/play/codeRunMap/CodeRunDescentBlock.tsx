@@ -6,6 +6,10 @@ import CodeRunIslandPlatform from '@/components/play/codeRunMap/parts/CodeRunIsl
 import CodeRunWorldSign from '@/components/play/codeRunMap/parts/CodeRunWorldSign';
 import { getCodeRunMapTheme } from '@/utils/codeRunMapTheme';
 import type { PlayBlockLayout } from '@/components/play/defenseDescent/playDescentLayout';
+import { resolveLocalizedRecordField, type AppLocale } from '@/i18n/locales';
+import { useAuthStore } from '@/stores/authStore';
+import { useGeoStore } from '@/stores/geoStore';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 
 interface CodeRunDescentBlockProps {
   layout: PlayBlockLayout;
@@ -30,6 +34,16 @@ export const CodeRunDescentBlock: React.FC<CodeRunDescentBlockProps> = ({
   isEnglishCopy,
   frontierNodeId,
 }) => {
+  const profile = useAuthStore((state) => state.profile);
+  const geoCountry = useGeoStore((state) => state.country);
+  const resolvedLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const audienceLocale: AppLocale = isEnglishCopy
+    ? (resolvedLocale === 'ja' ? 'en' : resolvedLocale)
+    : 'ja';
   const theme = getCodeRunMapTheme(layout.blockIndex);
 
   const connectors = useMemo(() => {
@@ -50,7 +64,11 @@ export const CodeRunDescentBlock: React.FC<CodeRunDescentBlockProps> = ({
   }, [layout.nodes, clearedNodeIds, unlockedNodeIds]);
 
   const worldLabel = `WORLD ${layout.blockIndex + 1}`;
-  const blockLabel = isEnglishCopy ? layout.labelEn : layout.label;
+  const blockLabel = resolveLocalizedRecordField(
+    { label: layout.label, label_en: layout.labelEn, i18n: layout.i18n },
+    'label',
+    audienceLocale,
+  );
 
   const headerXPx = LANE_X.C * scale;
   const headerYPx = layout.headerY * scale;

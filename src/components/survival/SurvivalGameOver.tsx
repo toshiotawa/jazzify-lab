@@ -7,7 +7,8 @@ import React, { useEffect, useState } from 'react';
 import { cn } from '@/utils/cn';
 import { SurvivalGameResult, SurvivalDifficulty } from './SurvivalTypes';
 import { useAuthStore } from '@/stores/authStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { resolveLocalizedRecordField } from '@/i18n/locales';
 import { useGeoStore } from '@/stores/geoStore';
 import { upsertSurvivalHighScore, upsertSurvivalStageClear } from '@/platform/supabaseSurvival';
 import { awardPlayerXp } from '@/platform/supabasePlayerXp';
@@ -74,12 +75,28 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
 }) => {
   const { profile, fetchProfile } = useAuthStore();
   const geoCountry = useGeoStore(state => state.country);
-  const isEnglishCopy = shouldUseEnglishCopy({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const isEnglishCopy = audienceLocale !== 'ja';
   const [isNewHighScore, setIsNewHighScore] = useState(false);
   const [stageSaved, setStageSaved] = useState(false);
   const toast = useToast();
 
   const isStageMode = !!stageDefinition;
+  const stageDisplayName = stageDefinition
+    ? resolveLocalizedRecordField(
+        {
+          name: stageDefinition.name,
+          name_en: stageDefinition.nameEn,
+          i18n: stageDefinition.i18n,
+        },
+        'name',
+        audienceLocale,
+      )
+    : '';
   const isCodeRunStage = stageDefinition?.playMode === 'code_run';
   const isStageClear = result.isStageClear === true && isStageMode && !hintMode;
   const isStageClearHint = result.isStageClear === true && isStageMode && hintMode;
@@ -260,7 +277,7 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
               </div>
               <div className="mt-2 px-4 py-2 bg-green-900/50 rounded-lg border border-green-500/50">
                 <div className="text-green-300 font-bold font-sans text-sm">
-                  {isEnglishCopy ? stageDefinition!.nameEn : stageDefinition!.name}
+                  {stageDisplayName}
                 </div>
                 <div className="text-xs text-gray-400 mt-1">
                   {stageClearAchievementLabel}
@@ -275,7 +292,7 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
               </div>
               <div className="mt-2 px-4 py-2 bg-yellow-900/50 rounded-lg border border-yellow-500/50">
                 <div className="text-yellow-300 font-bold font-sans text-sm">
-                  {isEnglishCopy ? stageDefinition!.nameEn : stageDefinition!.name}
+                  {stageDisplayName}
                 </div>
                 <div className="text-xs text-yellow-200 mt-1">
                   {isEnglishCopy
@@ -326,7 +343,7 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
               {stageDefinition && (
                 <div className="mt-2 px-4 py-2 bg-red-900/30 rounded-lg border border-red-500/30">
                   <div className="text-red-300 text-sm font-sans">
-                    {isEnglishCopy ? stageDefinition.nameEn : stageDefinition.name}
+                    {stageDisplayName}
                   </div>
                 </div>
               )}

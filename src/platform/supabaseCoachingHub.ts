@@ -1,5 +1,7 @@
 import { getSupabaseClient, fetchWithCache, clearSupabaseCache } from '@/platform/supabaseClient';
 import { requireUserId } from '@/platform/authHelpers';
+import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
+import type { LocalizedI18nMap } from '@/i18n/locales';
 import { summarizeGoalSetTargetRanks } from '@/utils/coachingTaskLaunch';
 import {
   isMissingRpcFunction,
@@ -81,6 +83,7 @@ export interface CoachingDayTask {
   slide_id: string | null;
   slide_title?: string | null;
   slide_title_en?: string | null;
+  slide_i18n?: LocalizedI18nMap | null;
   slide_course_slug?: string | null;
   target_ref_id: string | null;
   launch_config: Record<string, unknown>;
@@ -163,6 +166,7 @@ interface CoachingSlideCourse {
   description_en: string;
   category?: string;
   category_en?: string;
+  i18n?: LocalizedI18nMap | null;
   order_index: number;
   audience: CoachingSlideAudience | null;
   is_published: boolean;
@@ -174,6 +178,7 @@ export interface CoachingSlideSummary {
   order_index: number;
   title: string;
   title_en: string;
+  i18n?: LocalizedI18nMap | null;
   is_cleared: boolean;
   completion_status: CoachingCompletionStatus;
   is_directly_unlocked?: boolean;
@@ -265,6 +270,7 @@ export interface CoachingSlideDetail {
   order_index?: number;
   title?: string;
   title_en?: string;
+  i18n?: LocalizedI18nMap | null;
   /**
    * JSONB content blocks.
    * Image blocks: `{ type: 'image', url, caption?, url_en?, caption_en? }`
@@ -585,7 +591,7 @@ export const fetchCoachingDayTasks = async (dayId: string): Promise<CoachingDayT
   const supabase = getSupabaseClient();
   const joinedWithCourse = await supabase
     .from('coaching_day_tasks')
-    .select('*, slide:coaching_slides(title, title_en, course:coaching_slide_courses(slug))')
+    .select('*, slide:coaching_slides(title, title_en, i18n, course:coaching_slide_courses(slug))')
     .eq('day_id', dayId)
     .eq('user_id', userId)
     .order('order_index', { ascending: true });
@@ -599,6 +605,10 @@ export const fetchCoachingDayTasks = async (dayId: string): Promise<CoachingDayT
       const slideTitleEn =
         slideRaw && typeof slideRaw === 'object' && 'title_en' in slideRaw && typeof slideRaw.title_en === 'string'
           ? slideRaw.title_en
+          : null;
+      const slideI18n =
+        slideRaw && typeof slideRaw === 'object' && 'i18n' in slideRaw
+          ? parseLocalizedI18nMap(slideRaw.i18n)
           : null;
       const courseRaw =
         slideRaw && typeof slideRaw === 'object' && 'course' in slideRaw
@@ -615,6 +625,7 @@ export const fetchCoachingDayTasks = async (dayId: string): Promise<CoachingDayT
         ...rest,
         slide_title: slideTitle,
         slide_title_en: slideTitleEn,
+        slide_i18n: slideI18n,
         slide_course_slug: slideCourseSlug,
       } as CoachingDayTask;
     });
@@ -622,7 +633,7 @@ export const fetchCoachingDayTasks = async (dayId: string): Promise<CoachingDayT
   }
   const joined = await supabase
     .from('coaching_day_tasks')
-    .select('*, slide:coaching_slides(title, title_en)')
+    .select('*, slide:coaching_slides(title, title_en, i18n)')
     .eq('day_id', dayId)
     .eq('user_id', userId)
     .order('order_index', { ascending: true });
@@ -637,11 +648,16 @@ export const fetchCoachingDayTasks = async (dayId: string): Promise<CoachingDayT
         slideRaw && typeof slideRaw === 'object' && 'title_en' in slideRaw && typeof slideRaw.title_en === 'string'
           ? slideRaw.title_en
           : null;
+      const slideI18n =
+        slideRaw && typeof slideRaw === 'object' && 'i18n' in slideRaw
+          ? parseLocalizedI18nMap(slideRaw.i18n)
+          : null;
       const { slide: _ignoredSlide, ...rest } = row;
       return {
         ...rest,
         slide_title: slideTitle,
         slide_title_en: slideTitleEn,
+        slide_i18n: slideI18n,
       } as CoachingDayTask;
     });
     return enrichCoachingDayTasksMeta(mapped);
@@ -978,7 +994,7 @@ const fetchCoachingSlideCourseRows = async (): Promise<{
   const withCategoryAndAudience = await supabase
     .from('coaching_slide_courses')
     .select(
-      'id, slug, title, title_en, description, description_en, category, category_en, order_index, audience, is_published',
+      'id, slug, title, title_en, description, description_en, category, category_en, i18n, order_index, audience, is_published',
     )
     .eq('is_published', true)
     .order('order_index', { ascending: true });
@@ -988,6 +1004,7 @@ const fetchCoachingSlideCourseRows = async (): Promise<{
         ...course,
         category: typeof course.category === 'string' ? course.category : '',
         category_en: typeof course.category_en === 'string' ? course.category_en : '',
+        i18n: parseLocalizedI18nMap(course.i18n),
         audience: isSlideCatalogAudience(course.audience) ? course.audience : null,
         is_published: course.is_published === true,
       })),
@@ -998,7 +1015,7 @@ const fetchCoachingSlideCourseRows = async (): Promise<{
     const withoutCategory = await supabase
       .from('coaching_slide_courses')
       .select(
-        'id, slug, title, title_en, description, description_en, order_index, audience, is_published',
+        'id, slug, title, title_en, description, description_en, i18n, order_index, audience, is_published',
       )
       .eq('is_published', true)
       .order('order_index', { ascending: true });
@@ -1008,6 +1025,7 @@ const fetchCoachingSlideCourseRows = async (): Promise<{
           ...course,
           category: '',
           category_en: '',
+          i18n: parseLocalizedI18nMap(course.i18n),
           audience: isSlideCatalogAudience(course.audience) ? course.audience : null,
           is_published: course.is_published === true,
         })),
@@ -1022,7 +1040,7 @@ const fetchCoachingSlideCourseRows = async (): Promise<{
   }
   const legacy = await supabase
     .from('coaching_slide_courses')
-    .select('id, slug, title, title_en, description, description_en, order_index')
+    .select('id, slug, title, title_en, description, description_en, i18n, order_index')
     .eq('is_published', true)
     .order('order_index', { ascending: true });
   if (legacy.error) {
@@ -1033,6 +1051,7 @@ const fetchCoachingSlideCourseRows = async (): Promise<{
       ...course,
       category: '',
       category_en: '',
+      i18n: parseLocalizedI18nMap(course.i18n),
       audience: null,
       is_published: true,
     })),
@@ -1048,7 +1067,7 @@ export const fetchCoachingSlideCatalog = async (): Promise<CoachingSlideCourseWi
       fetchCoachingSlideCourseRows(),
       supabase
         .from('coaching_slides')
-        .select('id, course_id, order_index, title, title_en')
+        .select('id, course_id, order_index, title, title_en, i18n')
         .eq('is_published', true)
         .order('order_index', { ascending: true }),
       supabase
@@ -1098,6 +1117,7 @@ export const fetchCoachingSlideCatalog = async (): Promise<CoachingSlideCourseWi
     const list = slidesByCourse.get(slide.course_id) ?? [];
     list.push({
       ...slide,
+      i18n: parseLocalizedI18nMap(slide.i18n),
       is_cleared: progress?.cleared === true,
       completion_status: progress?.status ?? 'incomplete',
       is_directly_unlocked: directUnlockSet.has(slide.id),

@@ -213,7 +213,7 @@ private struct SurvivalTutorialReadyView: View {
                 if interpreter.showCta {
                     OnboardingCtaView(
                         isJa: isJa,
-                        buttonTitle: SurvivalTutorialV3Scenario.demoPlayCtaLabel(isEnglish: locale == .en)
+                        buttonTitle: SurvivalTutorialV3Scenario.demoPlayCtaLabel(isEnglish: locale != .ja)
                     ) {
                         interpreter.userFinishedCta()
                     }

@@ -4,16 +4,20 @@ import type { TrainingCategoryWithTrainings, TrainingRankingEntry } from '@/game
 import { fetchMyTrainingSummary, fetchTrainingRanking } from '@/platform/supabaseTraining';
 import { useAuthStore } from '@/stores/authStore';
 import { cn } from '@/utils/cn';
+import type { AppLocale } from '@/i18n/locales';
+import { trainingDisplayTitle } from '@/utils/trainingCopy';
 
 interface TrainingRankingProps {
   readonly categories: readonly TrainingCategoryWithTrainings[];
   readonly isEnglish: boolean;
+  readonly audienceLocale: AppLocale;
   readonly onBack: () => void;
 }
 
 export const TrainingRanking: React.FC<TrainingRankingProps> = ({
   categories,
   isEnglish,
+  audienceLocale,
   onBack,
 }) => {
   const userId = useAuthStore((state) => state.user?.id ?? null);
@@ -68,7 +72,7 @@ export const TrainingRanking: React.FC<TrainingRankingProps> = ({
         >
           {allTrainings.map((training) => (
             <option key={training.id} value={training.id}>
-              {isEnglish ? training.titleEn : training.titleJa}
+              {trainingDisplayTitle(training, audienceLocale)}
             </option>
           ))}
         </select>
@@ -82,7 +86,7 @@ export const TrainingRanking: React.FC<TrainingRankingProps> = ({
           {isEnglish ? '' : '位'}
           {selectedTraining && (
             <span className="ml-2 text-sm text-indigo-200/80">
-              ({isEnglish ? selectedTraining.titleEn : selectedTraining.titleJa})
+              ({trainingDisplayTitle(selectedTraining, audienceLocale)})
             </span>
           )}
         </div>

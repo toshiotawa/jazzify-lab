@@ -32,7 +32,8 @@ import { grantAndToastUserBadges } from '@/utils/badgeToasts';
 import { showPlayerXpToasts } from '@/utils/playerXpToast';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { resolveLocalizedRecordField } from '@/i18n/locales';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 import { buildLessonDetailHash } from '@/utils/lessonNavigation';
 import {
@@ -73,11 +74,12 @@ const DefenseMapMain: React.FC = () => {
   const toast = useToast();
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore((s) => s.country);
-  const isEnglishCopy = shouldUseEnglishCopy({
+  const audienceLocale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const isEnglishCopy = audienceLocale !== 'ja';
   const { isPremiumMember } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
 
   const [screen, setScreen] = useState<Screen>('map');
@@ -133,6 +135,7 @@ const DefenseMapMain: React.FC = () => {
         nodes,
         clearedNodeIds,
         isEnglishCopy,
+        locale: audienceLocale,
       }),
       streakUpdated,
       blocks,
@@ -513,6 +516,7 @@ const DefenseMapMain: React.FC = () => {
           stageNodes={defenseStageNodes}
           initialNodeId={rankingNodeId}
           isEnglish={isEnglishCopy}
+          audienceLocale={audienceLocale}
           onBack={() => {
             setRankingNodeId(null);
             setScreen('map');
@@ -541,9 +545,15 @@ const DefenseMapMain: React.FC = () => {
       ) : null}
       {nextStageLaunchNode ? (
         <DefenseNextStageLaunchModal
-          stageTitle={isEnglishCopy && nextStageLaunchNode.titleEn
-            ? nextStageLaunchNode.titleEn
-            : nextStageLaunchNode.title}
+          stageTitle={resolveLocalizedRecordField(
+            {
+              title: nextStageLaunchNode.title,
+              title_en: nextStageLaunchNode.titleEn,
+              i18n: nextStageLaunchNode.i18n,
+            },
+            'title',
+            audienceLocale,
+          )}
           isEnglishCopy={isEnglishCopy}
           onStartPerformance={() => launchNextStage(false)}
           onStartPractice={() => launchNextStage(true)}
@@ -554,6 +564,7 @@ const DefenseMapMain: React.FC = () => {
         <DefenseNextStepModal
           guidance={nextStepGuidance}
           isEnglishCopy={isEnglishCopy}
+          audienceLocale={audienceLocale}
           todayStreakUpdated={todayStreakUpdated}
           onContinue={() => { void navigateToGuidance(nextStepGuidance); }}
           onDismiss={() => setNextStepGuidance(null)}

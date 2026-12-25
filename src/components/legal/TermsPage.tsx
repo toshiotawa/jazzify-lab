@@ -23,24 +23,34 @@ const TermsPage: React.FC<TermsPageProps> = ({ variant = 'web' }) => {
   });
   const isEnglishCopy = locale !== 'ja';
   const isGerman = locale === 'de';
+  const isFrench = locale === 'fr';
   const termsContent = getTermsContent({
     variant,
     locale,
   });
   const seo = getTermsPageSeo(variant, locale);
-  const backButtonLabel = isGerman ? '← Zurück' : isEnglishCopy ? '← Back' : '← 戻る';
-  const backButtonAria = isGerman
-    ? 'Zur vorherigen Seite zurückkehren'
-    : isEnglishCopy
-      ? 'Go back to the previous page'
-      : '前のページに戻る';
+  const backButtonLabel = isFrench ? '← Retour' : isGerman ? '← Zurück' : isEnglishCopy ? '← Back' : '← 戻る';
+  const backButtonAria = isFrench
+    ? 'Revenir à la page précédente'
+    : isGerman
+      ? 'Zur vorherigen Seite zurückkehren'
+      : isEnglishCopy
+        ? 'Go back to the previous page'
+        : '前のページに戻る';
   const pageTitle =
     variant === 'ios'
-      ? (isGerman ? 'Nutzungsbedingungen (iOS-App)' : isEnglishCopy ? 'Terms of Service (iOS App)' : '利用規約（iOSアプリ版）')
-      : (isGerman ? 'Nutzungsbedingungen' : isEnglishCopy ? 'Terms of Service' : '利用規約');
-  const lastUpdatedLabel = isGerman ? 'Zuletzt aktualisiert:' : isEnglishCopy ? 'Last updated:' : '最終更新日:';
+      ? (isFrench ? 'Conditions d’utilisation (app iOS)' : isGerman ? 'Nutzungsbedingungen (iOS-App)' : isEnglishCopy ? 'Terms of Service (iOS App)' : '利用規約（iOSアプリ版）')
+      : (isFrench ? 'Conditions d’utilisation' : isGerman ? 'Nutzungsbedingungen' : isEnglishCopy ? 'Terms of Service' : '利用規約');
+  const lastUpdatedLabel = isFrench ? 'Dernière mise à jour :' : isGerman ? 'Zuletzt aktualisiert:' : isEnglishCopy ? 'Last updated:' : '最終更新日:';
   const companyFooter = isEnglishCopy ? 'KindWords LLC (Godo Kaisha KindWords)' : '合同会社KindWords';
-  const contactFooter = isGerman
+  const contactFooter = isFrench
+    ? (
+        <p>
+          Pour toute question concernant ces Conditions, écrivez à{' '}
+          <a href="mailto:toshiotawa@me.com" className="underline text-blue-300">toshiotawa@me.com</a>.
+        </p>
+      )
+    : isGerman
     ? (
         <p>
           Bei Fragen zu diesen Nutzungsbedingungen wenden Sie sich bitte per E-Mail an{' '}

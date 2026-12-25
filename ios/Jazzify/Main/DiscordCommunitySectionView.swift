@@ -13,7 +13,7 @@ struct DiscordCommunitySectionView: View {
     @State private var alertMessage: String?
     @State private var toast: DiscordLinkToast?
 
-    private var isEnglishCopy: Bool { locale == .en }
+    private var isEnglishCopy: Bool { locale != .ja }
 
     var body: some View {
         Group {

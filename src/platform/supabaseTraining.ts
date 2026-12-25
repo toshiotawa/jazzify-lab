@@ -1,4 +1,6 @@
 import { getSupabaseClient } from '@/platform/supabaseClient';
+import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
+import type { LocalizedI18nMap } from '@/i18n/locales';
 import type {
   TrainingCategoryRow,
   TrainingCategoryWithTrainings,
@@ -26,6 +28,7 @@ interface CategoryRow {
   title_en: string;
   description_ja: string;
   description_en: string;
+  i18n?: LocalizedI18nMap | null;
   sort_order: number;
   is_free: boolean;
   is_active: boolean;
@@ -37,6 +40,7 @@ interface TrainingDbRow {
   slug: string;
   title_ja: string;
   title_en: string;
+  i18n?: LocalizedI18nMap | null;
   sort_order: number;
   kind: string;
   clef_mode: string;
@@ -72,6 +76,7 @@ interface GoalSetRow {
   title_en: string;
   description_ja: string;
   description_en: string;
+  i18n?: LocalizedI18nMap | null;
   target_instrument: string;
   target_level: string;
   sort_order: number;
@@ -87,6 +92,7 @@ interface TrainingUiTextRow {
   key: string;
   text_ja: string;
   text_en: string;
+  i18n?: LocalizedI18nMap | null;
 }
 
 interface DailyBestRow {
@@ -139,6 +145,7 @@ const mapCategory = (row: CategoryRow): TrainingCategoryRow => ({
   titleEn: row.title_en,
   descriptionJa: row.description_ja ?? '',
   descriptionEn: row.description_en ?? '',
+  i18n: parseLocalizedI18nMap(row.i18n),
   sortOrder: row.sort_order,
   isFree: row.is_free,
   isActive: row.is_active,
@@ -150,6 +157,7 @@ const mapTraining = (row: TrainingDbRow): TrainingRow => ({
   slug: row.slug,
   titleJa: row.title_ja,
   titleEn: row.title_en,
+  i18n: parseLocalizedI18nMap(row.i18n),
   sortOrder: row.sort_order,
   kind: isTrainingKind(row.kind) ? row.kind : 'chord',
   clefMode: isClefMode(row.clef_mode) ? row.clef_mode : 'instrument',
@@ -176,6 +184,7 @@ const mapGoalSet = (row: GoalSetRow): TrainingGoalSet => {
     titleEn: row.title_en,
     descriptionJa: row.description_ja,
     descriptionEn: row.description_en,
+    i18n: parseLocalizedI18nMap(row.i18n),
     targetInstrument: isTargetInstrument(row.target_instrument) ? row.target_instrument : 'all',
     targetLevel: isTargetLevel(row.target_level) ? row.target_level : 'beginner',
     sortOrder: row.sort_order,
@@ -194,9 +203,9 @@ export const fetchTrainingCatalog = async (): Promise<readonly TrainingCategoryW
   const { data, error } = await supabase
     .from('training_categories')
     .select(`
-      id, slug, title_ja, title_en, description_ja, description_en, sort_order, is_free, is_active,
+      id, slug, title_ja, title_en, description_ja, description_en, i18n, sort_order, is_free, is_active,
       trainings (
-        id, category_id, slug, title_ja, title_en, sort_order, kind,
+        id, category_id, slug, title_ja, title_en, i18n, sort_order, kind,
         clef_mode, use_key_signature, play_root_on_correct, bgm_url, config, is_active, lesson_only
       )
     `)
@@ -225,7 +234,7 @@ export const fetchTrainingById = async (trainingId: string): Promise<TrainingRow
   const { data, error } = await supabase
     .from('trainings')
     .select(`
-      id, category_id, slug, title_ja, title_en, sort_order, kind,
+      id, category_id, slug, title_ja, title_en, i18n, sort_order, kind,
       clef_mode, use_key_signature, play_root_on_correct, bgm_url, config, is_active, lesson_only
     `)
     .eq('id', trainingId)
@@ -252,7 +261,7 @@ export const fetchTrainingGoalSets = async (): Promise<readonly TrainingGoalSet[
   const { data, error } = await supabase
     .from('training_goal_sets')
     .select(`
-      id, slug, title_ja, title_en, description_ja, description_en,
+      id, slug, title_ja, title_en, description_ja, description_en, i18n,
       target_instrument, target_level, sort_order, is_active,
       training_goal_set_items (training_id, target_rank, sort_order)
     `)
@@ -526,7 +535,7 @@ export const fetchTrainingUiTexts = async (): Promise<readonly TrainingUiText[]>
   const supabase = getSupabaseClient();
   const { data, error } = await supabase
     .from('training_ui_texts')
-    .select('key, text_ja, text_en');
+    .select('key, text_ja, text_en, i18n');
 
   if (error) {
     throw error;
@@ -536,6 +545,7 @@ export const fetchTrainingUiTexts = async (): Promise<readonly TrainingUiText[]>
     key: row.key,
     textJa: row.text_ja,
     textEn: row.text_en,
+    i18n: parseLocalizedI18nMap(row.i18n),
   }));
   uiTextsCache = { fetchedAt: now, rows };
   return rows;

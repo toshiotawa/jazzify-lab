@@ -1,3 +1,4 @@
+import type { AppLocale } from '@/i18n/locales';
 import { Course, Lesson, LessonProgress, Profile } from '@/types';
 import { courseDisplayTitle } from '@/utils/courseCopy';
 import { isSoftLandingCourse } from '@/utils/softLanding';
@@ -33,6 +34,7 @@ interface CourseAccessOptions {
   completedCourseIds: string[];
   /** true のとき reason 文言と前提コース名を英語優先で組み立てる */
   isEnglishCopy?: boolean;
+  audienceLocale?: AppLocale;
 }
 
 export type CourseAccessResult =
@@ -73,6 +75,7 @@ export const resolveCourseAccess = ({
   userRank,
   completedCourseIds,
   isEnglishCopy = false,
+  audienceLocale,
 }: CourseAccessOptions): CourseAccessResult => {
   const rank = normalizeRank(userRank);
   const prerequisitesMet = checkCoursePrerequisites(course, completedCourseIds);
@@ -90,7 +93,7 @@ export const resolveCourseAccess = ({
 
   if (!prerequisitesMet) {
     const prerequisiteNames = course.prerequisites
-      ?.map((p) => courseDisplayTitle(p.prerequisite_course, isEnglishCopy))
+      ?.map((p) => courseDisplayTitle(p.prerequisite_course, isEnglishCopy, audienceLocale))
       .join(', ');
 
     return {

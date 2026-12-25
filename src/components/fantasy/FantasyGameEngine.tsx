@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect, useCallback, useReducer, useRef, useMemo, startTransition, type MutableRefObject } from 'react';
+import type { LocalizedI18nMap } from '@/i18n/locales';
 import { devLog } from '@/utils/logger';
 import { resolveChord, resolveInterval, formatIntervalDisplayName, parseScaleName, buildScaleNotes, buildScaleMidiNotes } from '@/utils/chord-utils';
 import { toDisplayChordName, type DisplayOpts } from '@/utils/display-note';
@@ -185,6 +186,7 @@ export interface FantasyStage {
   name_en?: string;
   description: string;
   description_en?: string;
+  i18n?: LocalizedI18nMap | null;
   maxHp: number;
   enemyGaugeSeconds: number;
   enemyCount: number;

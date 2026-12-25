@@ -1,6 +1,8 @@
 import type { RootPattern } from '@/components/survival/SurvivalStageDefinitions';
 import type { SurvivalChordProgressionEntry } from '@/components/survival/SurvivalStageDefinitions';
 import type { ProductionHintMode } from '@/types';
+import type { LocalizedI18nMap } from '@/i18n/locales';
+import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
 import { buildAllowedChordsForSuffix } from '@/utils/survivalQuestionTypes';
 import { parseProductionHintMode } from '@/utils/resolveProductionHintModes';
 
@@ -13,6 +15,7 @@ export interface BalloonRushResolvedStage {
   readonly titleEn: string;
   readonly description: string | null;
   readonly descriptionEn: string | null;
+  readonly i18n?: LocalizedI18nMap | null;
   readonly stageType: BalloonRushStageType;
   readonly chordSuffix: string;
   readonly rootPattern: RootPattern | null;
@@ -172,6 +175,7 @@ export const rowToBalloonRushResolvedStage = (row: Record<string, unknown>): Bal
     titleEn: typeof row.title_en === 'string' ? row.title_en : '',
     description: typeof row.description === 'string' ? row.description : null,
     descriptionEn: typeof row.description_en === 'string' ? row.description_en : null,
+    i18n: parseLocalizedI18nMap(row.i18n),
     stageType: st as BalloonRushStageType,
     chordSuffix,
     rootPattern,

@@ -24,7 +24,7 @@ struct SurvivalAudioVolumeSection: View {
     @State private var sfxVolume: Float = SurvivalGameAudio.shared.sfxVolume
     @State private var bgmVolume: Float = SurvivalGameAudio.shared.bgmVolume
 
-    private var isEnglishCopy: Bool { locale == .en }
+    private var isEnglishCopy: Bool { locale != .ja }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -171,7 +171,7 @@ struct SurvivalPauseSettingsSheet: View {
     @State private var hintDraft: Bool = false
     @State private var keyboardDisplayMode = PianoKeyboardDisplayPreferences.load()
 
-    private var isEnglishCopy: Bool { locale == .en }
+    private var isEnglishCopy: Bool { locale != .ja }
 
     private var displayRotationSection: some View {
         ScreenRotation180Toggle(

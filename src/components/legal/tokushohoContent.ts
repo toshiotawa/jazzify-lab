@@ -434,9 +434,87 @@ const WEB_TOKUSHOHO_DE: TokushohoPageCopy = {
   ],
 };
 
+const IOS_TOKUSHOHO_FR: TokushohoPageCopy = {
+  pageTitle: 'Mentions légales (Specified Commercial Transactions Act) — App iOS',
+  subtitle:
+    'Note : en cas de divergence, les versions originales japonaise ou anglaise font juridiquement foi. Informations relatives aux abonnements App Store (achats intégrés).',
+  supplementalHeading: 'Informations complémentaires',
+  backButtonLabel: '← Retour',
+  backButtonAria: 'Revenir à la page précédente',
+  seo: {
+    title: 'Mentions légales (app iOS) — Jazzify',
+    description: 'Mentions légales pour les abonnements iOS Jazzify via l’App Store.',
+  },
+  entries: [
+    { label: 'Éditeur', value: 'KindWords LLC (Godo Kaisha KindWords)' },
+    { label: 'Responsable', value: 'Toshio Tawa' },
+    {
+      label: 'Adresse',
+      value: 'Reffa Minami-Tokiwadai 101, 1-11-6 Minami-Tokiwadai, Itabashi-ku, Tokyo 174-0072, Japon',
+    },
+    { label: 'Contact', value: 'Veuillez nous contacter par e-mail.', href: 'mailto:toshiotawa@me.com' },
+    { label: 'URL', value: 'https://fr.jazzify.jp/', href: 'https://fr.jazzify.jp/' },
+    {
+      label: 'Offres et paiement',
+      value: 'Premium (mensuel) et Premium + Coaching (mensuel) via Apple In-App Purchase. Les prix et devises suivent l’affichage de l’App Store. La gestion et la résiliation se font dans vos réglages Apple Account ; supprimer l’app ne résilie pas l’abonnement.',
+    },
+    {
+      label: 'Essai gratuit',
+      value: '7 jours gratuits uniquement pour la première souscription éligible à Premium + Coaching, selon les règles d’Apple.',
+    },
+    {
+      label: 'Remboursements',
+      value: 'Soumis exclusivement à la politique d’Apple.',
+    },
+  ],
+  supplementalEntries: [],
+};
+
+const WEB_TOKUSHOHO_FR: TokushohoPageCopy = {
+  pageTitle: 'Mentions légales (Specified Commercial Transactions Act) — Web',
+  subtitle:
+    'Note : en cas de divergence, les versions originales japonaise ou anglaise font juridiquement foi. S’applique aux abonnements Web via Stripe ou Lemon Squeezy.',
+  supplementalHeading: 'Informations complémentaires',
+  backButtonLabel: '← Retour',
+  backButtonAria: 'Revenir à la page précédente',
+  seo: {
+    title: 'Mentions légales (Web) — Jazzify',
+    description: 'Mentions légales pour les abonnements Web Jazzify (Stripe / Lemon Squeezy).',
+  },
+  entries: [
+    { label: 'Éditeur', value: 'KindWords LLC (Godo Kaisha KindWords)' },
+    { label: 'Responsable', value: 'Toshio Tawa' },
+    {
+      label: 'Adresse',
+      value: 'Reffa Minami-Tokiwadai 101, 1-11-6 Minami-Tokiwadai, Itabashi-ku, Tokyo 174-0072, Japon',
+    },
+    { label: 'Contact', value: 'Veuillez nous contacter par e-mail.', href: 'mailto:toshiotawa@me.com' },
+    { label: 'URL', value: 'https://fr.jazzify.jp/', href: 'https://fr.jazzify.jp/' },
+    {
+      label: 'Tarifs',
+      value: 'Premium : ¥3,980/mois ou $24.99/mois. Premium + Coaching : ¥9,960/mois ou $59.99/mois (selon la devise du compte). Plans annuels fermés aux nouvelles inscriptions.',
+    },
+    {
+      label: 'Paiement',
+      value: 'Carte bancaire et autres moyens via Stripe ou Lemon Squeezy (renouvellement automatique). Essai gratuit de 7 jours réservé aux nouvelles souscriptions Premium + Coaching depuis Free.',
+    },
+    {
+      label: 'Résiliation et remboursements',
+      value: 'Résiliation avant la prochaine échéance depuis votre compte. Sauf obligation légale, les sommes déjà versées ne sont pas remboursables.',
+    },
+    {
+      label: 'Configuration requise',
+      value: 'Version récente de Google Chrome, Microsoft Edge ou Safari sur PC/tablette et connexion Internet stable.',
+    },
+  ],
+  supplementalEntries: [
+    { label: 'Support', value: 'Principalement par e-mail. Le délai de réponse peut varier selon la demande.' },
+  ],
+};
+
 const TOKUSHOHO_COPY: Record<TokushohoVariant, Partial<Record<TermsLocale, TokushohoPageCopy>> & { ja: TokushohoPageCopy; en: TokushohoPageCopy }> = {
-  web: { ja: WEB_TOKUSHOHO_JA, en: WEB_TOKUSHOHO_EN, de: WEB_TOKUSHOHO_DE },
-  ios: { ja: IOS_TOKUSHOHO_JA, en: IOS_TOKUSHOHO_EN, de: IOS_TOKUSHOHO_DE },
+  web: { ja: WEB_TOKUSHOHO_JA, en: WEB_TOKUSHOHO_EN, de: WEB_TOKUSHOHO_DE, fr: WEB_TOKUSHOHO_FR },
+  ios: { ja: IOS_TOKUSHOHO_JA, en: IOS_TOKUSHOHO_EN, de: IOS_TOKUSHOHO_DE, fr: IOS_TOKUSHOHO_FR },
 };
 
 export const getTokushohoPageCopy = ({

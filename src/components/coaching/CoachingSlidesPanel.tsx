@@ -31,6 +31,10 @@ import {
   type CoachingSlideSummary,
 } from '@/platform/supabaseCoachingHub';
 import { useAuthStore } from '@/stores/authStore';
+import { useGeoStore } from '@/stores/geoStore';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { resolveLocalizedRecordField, type AppLocale } from '@/i18n/locales';
+import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
 import {
   resolveCatalogEffectiveAudience,
   resolveCourseEffectiveAudience,
@@ -77,6 +81,25 @@ const readSlideRouteParams = (): { slideId: string | null; coachingTaskId: strin
 const isSafeMediaUrl = (url: string): boolean =>
   url.startsWith('https://') || url.startsWith('/');
 
+const resolveSlideObjectField = (
+  record: object,
+  field: string,
+  locale: AppLocale,
+): string => {
+  const rawBase: unknown = Reflect.get(record, field);
+  const rawEn: unknown = Reflect.get(record, `${field}_en`);
+  const i18n = parseLocalizedI18nMap(Reflect.get(record, 'i18n'));
+  return resolveLocalizedRecordField(
+    {
+      [field]: typeof rawBase === 'string' ? rawBase : '',
+      ...(typeof rawEn === 'string' ? { [`${field}_en`]: rawEn } : {}),
+      i18n,
+    },
+    field,
+    locale,
+  );
+};
+
 const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
   isEnglishCopy,
   onboardingReady = true,
@@ -84,6 +107,16 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
   onStepJustCompleted,
 }) => {
   const isAdmin = useAuthStore((state) => state.profile?.isAdmin === true);
+  const profile = useAuthStore((state) => state.profile);
+  const geoCountry = useGeoStore((state) => state.country);
+  const resolvedLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const audienceLocale: AppLocale = isEnglishCopy
+    ? (resolvedLocale === 'ja' ? 'en' : resolvedLocale)
+    : 'ja';
   const location = useLocation();
 
   const [catalog, setCatalog] = useState<CoachingSlideCourseWithSlides[]>([]);
@@ -361,14 +394,10 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
   const groupedCatalog = useMemo(
     () =>
       groupCoachingCourses(catalog, (entry) => ({
-        title: isEnglishCopy
-          ? entry.course.title_en || entry.course.title
-          : entry.course.title,
-        category: isEnglishCopy
-          ? entry.course.category_en || entry.course.category || ''
-          : entry.course.category || '',
+        title: resolveSlideObjectField(entry.course, 'title', audienceLocale),
+        category: resolveSlideObjectField(entry.course, 'category', audienceLocale),
       })),
-    [catalog, isEnglishCopy],
+    [catalog, audienceLocale],
   );
 
   const selectedCourseDisplay = useMemo(() => {
@@ -376,14 +405,10 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
       return null;
     }
     return resolveCoachingCourseDisplay({
-      title: isEnglishCopy
-        ? selectedCourseEntry.course.title_en || selectedCourseEntry.course.title
-        : selectedCourseEntry.course.title,
-      category: isEnglishCopy
-        ? selectedCourseEntry.course.category_en || selectedCourseEntry.course.category || ''
-        : selectedCourseEntry.course.category || '',
+      title: resolveSlideObjectField(selectedCourseEntry.course, 'title', audienceLocale),
+      category: resolveSlideObjectField(selectedCourseEntry.course, 'category', audienceLocale),
     });
-  }, [selectedCourseEntry, isEnglishCopy]);
+  }, [selectedCourseEntry, audienceLocale]);
 
   const activeSlideSummary = useMemo(
     () =>
@@ -708,8 +733,6 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
     setExpandedCourseIds((prev) => ({ ...prev, [courseId]: !prev[courseId] }));
   };
 
-  const localized = (ja: string, en: string): string => (isEnglishCopy ? en || ja : ja);
-
   if (loading) {
     return (
       <p className="text-gray-400 max-w-4xl mx-auto">
@@ -822,10 +845,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                   )}
                 >
                   {selectedCourseDisplay?.compactTitle ??
-                    localized(
-                      selectedCourseEntry.course.title,
-                      selectedCourseEntry.course.title_en,
-                    )}
+                    resolveSlideObjectField(selectedCourseEntry.course, 'title', audienceLocale)}
                 </button>
               </li>
             </>
@@ -840,9 +860,14 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                   #{activeSlideSummary?.order_index ?? detail?.order_index ?? ''}
                 </span>
                 <span className="hidden sm:inline truncate">
-                  {localized(
-                    activeSlideSummary?.title ?? detail?.title ?? '',
-                    activeSlideSummary?.title_en ?? detail?.title_en ?? '',
+                  {resolveLocalizedRecordField(
+                    {
+                      title: activeSlideSummary?.title ?? detail?.title ?? '',
+                      title_en: activeSlideSummary?.title_en ?? detail?.title_en ?? '',
+                      i18n: activeSlideSummary?.i18n ?? detail?.i18n ?? null,
+                    },
+                    'title',
+                    audienceLocale,
                   )}
                 </span>
               </li>
@@ -979,11 +1004,18 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                                 aria-hidden
                               />
                             </div>
-                            {(entry.course.description || entry.course.description_en) ? (
-                              <p className="text-xs text-gray-300/90 line-clamp-2 whitespace-pre-line leading-relaxed">
-                                {localized(entry.course.description, entry.course.description_en)}
-                              </p>
-                            ) : null}
+                            {(() => {
+                              const courseDescription = resolveSlideObjectField(
+                                entry.course,
+                                'description',
+                                audienceLocale,
+                              );
+                              return courseDescription ? (
+                                <p className="text-xs text-gray-300/90 line-clamp-2 whitespace-pre-line leading-relaxed">
+                                  {courseDescription}
+                                </p>
+                              ) : null;
+                            })()}
                           </div>
 
                           <div className="space-y-2">
@@ -1075,16 +1107,20 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
             ) : null}
             <h2 className="text-lg font-bold text-white">
               {selectedCourseDisplay?.compactTitle ??
-                localized(selectedCourseEntry.course.title, selectedCourseEntry.course.title_en)}
+                resolveSlideObjectField(selectedCourseEntry.course, 'title', audienceLocale)}
             </h2>
-            {(selectedCourseEntry.course.description || selectedCourseEntry.course.description_en) ? (
-              <p className="text-sm text-gray-300 mt-1 whitespace-pre-line">
-                {localized(
-                  selectedCourseEntry.course.description,
-                  selectedCourseEntry.course.description_en,
-                )}
-              </p>
-            ) : null}
+            {(() => {
+              const courseDescription = resolveSlideObjectField(
+                selectedCourseEntry.course,
+                'description',
+                audienceLocale,
+              );
+              return courseDescription ? (
+                <p className="text-sm text-gray-300 mt-1 whitespace-pre-line">
+                  {courseDescription}
+                </p>
+              ) : null;
+            })()}
           </div>
 
           {selectedCourseEntry.slides.length === 0 ? (
@@ -1125,7 +1161,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                       </span>
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-sm text-white truncate">
-                          {localized(slide.title, slide.title_en)}
+                          {resolveSlideObjectField(slide, 'title', audienceLocale)}
                         </p>
                         <p className="text-xs mt-0.5 text-gray-400">
                           {status === 'cleared'
@@ -1217,12 +1253,12 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                   {activeSlideSummary ? (
                     <p className="text-xs font-semibold text-emerald-300">
                       {selectedCourseEntry
-                        ? `${selectedCourseDisplay?.category ? `${selectedCourseDisplay.category} · ` : ''}${selectedCourseDisplay?.compactTitle ?? localized(selectedCourseEntry.course.title, selectedCourseEntry.course.title_en)} · #${activeSlideSummary.order_index}`
+                        ? `${selectedCourseDisplay?.category ? `${selectedCourseDisplay.category} · ` : ''}${selectedCourseDisplay?.compactTitle ?? resolveSlideObjectField(selectedCourseEntry.course, 'title', audienceLocale)} · #${activeSlideSummary.order_index}`
                         : `#${activeSlideSummary.order_index}`}
                     </p>
                   ) : null}
                   <h2 className="text-lg sm:text-xl font-bold text-white mt-0.5">
-                    {localized(detail.title ?? '', detail.title_en ?? '')}
+                    {resolveSlideObjectField(detail, 'title', audienceLocale)}
                   </h2>
                 </div>
                 {currentCompletionStatus === 'full' ? (
@@ -1317,10 +1353,27 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                     const isFullCleared = fullCompletedEmbeddedSet.has(embeddedTask.id);
                     const isSkipped = !isFullCleared && skippedEmbeddedSet.has(embeddedTask.id);
                     const isSkippingThis = skipEmbeddedBusyId === embeddedTask.id;
-                    const title = localized(embeddedTask.title, embeddedTask.titleEn);
-                    const description = localized(
-                      embeddedTask.description,
-                      embeddedTask.descriptionEn,
+                    const embeddedI18n =
+                      typeof block === 'object' && block !== null
+                        ? parseLocalizedI18nMap(Reflect.get(block, 'i18n'))
+                        : null;
+                    const title = resolveLocalizedRecordField(
+                      {
+                        title: embeddedTask.title,
+                        title_en: embeddedTask.titleEn,
+                        i18n: embeddedI18n,
+                      },
+                      'title',
+                      audienceLocale,
+                    );
+                    const description = resolveLocalizedRecordField(
+                      {
+                        description: embeddedTask.description,
+                        description_en: embeddedTask.descriptionEn,
+                        i18n: embeddedI18n,
+                      },
+                      'description',
+                      audienceLocale,
                     );
                     const typeLabel = coachingTaskTypeLabel(embeddedTask.taskType, isEnglishCopy);
                     const targetRankBadge = coachingTargetRankBadgeText(
@@ -1423,10 +1476,12 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                   const entry = block as Record<string, unknown>;
                   const type = typeof entry.type === 'string' ? entry.type : 'text';
                   if (type === 'link' && typeof entry.url === 'string' && entry.url.startsWith('https://')) {
-                    const label =
-                      typeof entry.caption === 'string' && entry.caption.length > 0
-                        ? entry.caption
-                        : entry.url;
+                    const resolvedCaption = resolveSlideObjectField(
+                      entry,
+                      'caption',
+                      audienceLocale,
+                    );
+                    const label = resolvedCaption.length > 0 ? resolvedCaption : entry.url;
                     return (
                       <p key={index}>
                         <a
@@ -1441,10 +1496,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                     );
                   }
                   if (type === 'text' && typeof entry.text === 'string') {
-                    const textBody =
-                      isEnglishCopy && typeof entry.text_en === 'string' && entry.text_en.length > 0
-                        ? entry.text_en
-                        : entry.text;
+                    const textBody = resolveSlideObjectField(entry, 'text', audienceLocale);
                     return (
                       <p key={index} className="text-sm sm:text-base leading-relaxed text-gray-200 whitespace-pre-line">
                         <LinkedText text={textBody} />
@@ -1480,7 +1532,11 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                     return <audio key={index} controls className="w-full" src={entry.url} />;
                   }
                   if (type === 'image') {
-                    const resolvedImage = resolveCoachingSlideImageCopy(entry, isEnglishCopy);
+                    const resolvedImage = resolveCoachingSlideImageCopy(
+                      entry,
+                      isEnglishCopy,
+                      audienceLocale,
+                    );
                     if (!resolvedImage || !isSafeMediaUrl(resolvedImage.url)) {
                       return null;
                     }
@@ -1526,10 +1582,11 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                   </div>
 
                   {questionnaireQuestions.map((question, qIndex) => {
-                    const promptText = localized(question.prompt, question.prompt_en ?? '');
-                    const placeholderText = localized(
-                      question.placeholder ?? '',
-                      question.placeholder_en ?? '',
+                    const promptText = resolveSlideObjectField(question, 'prompt', audienceLocale);
+                    const placeholderText = resolveSlideObjectField(
+                      question,
+                      'placeholder',
+                      audienceLocale,
                     );
                     const currentVal = questionnaireAnswers[question.id];
                     return (
@@ -1564,7 +1621,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                                     }))
                                   }
                                 />
-                                <span>{localized(option.label, option.label_en ?? '')}</span>
+                                <span>{resolveSlideObjectField(option, 'label', audienceLocale)}</span>
                               </label>
                             ))}
                           </div>
@@ -1585,7 +1642,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                                     checked={checked}
                                     onChange={() => toggleMultiChoice(question.id, option.id)}
                                   />
-                                  <span>{localized(option.label, option.label_en ?? '')}</span>
+                                  <span>{resolveSlideObjectField(option, 'label', audienceLocale)}</span>
                                 </label>
                               );
                             })}
@@ -1706,7 +1763,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                         )}
                       >
                         <legend className="text-sm font-semibold px-1 text-white">
-                          Q{qIndex + 1}. {localized(question.prompt, question.prompt_en?.trim() ?? '')}
+                          Q{qIndex + 1}. {resolveSlideObjectField(question, 'prompt', audienceLocale)}
                         </legend>
                         <div className="space-y-2">
                           {question.options.map((option) => {
@@ -1733,7 +1790,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                                     setAnswers((prev) => ({ ...prev, [question.id]: option.id }));
                                   }}
                                 />
-                                <span>{localized(option.label, option.label_en?.trim() ?? '')}</span>
+                                <span>{resolveSlideObjectField(option, 'label', audienceLocale)}</span>
                               </label>
                             );
                           })}
@@ -1898,7 +1955,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                     return <span />;
                   }
                   const targetCourseId = selectedCourseEntry.course.id;
-                  const prevTitle = localized(prevSlide.title, prevSlide.title_en);
+                  const prevTitle = resolveSlideObjectField(prevSlide, 'title', audienceLocale);
                   return (
                     <button
                       type="button"
@@ -1934,7 +1991,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                     return null;
                   }
                   const targetCourseId = selectedCourseEntry.course.id;
-                  const nextTitle = localized(nextSlide.title, nextSlide.title_en);
+                  const nextTitle = resolveSlideObjectField(nextSlide, 'title', audienceLocale);
                   return (
                     <button
                       type="button"
@@ -2067,7 +2124,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                                     #{slide.order_index}
                                   </span>
                                   <span className="flex-1 truncate">
-                                    {localized(slide.title, slide.title_en)}
+                                    {resolveSlideObjectField(slide, 'title', audienceLocale)}
                                   </span>
                                   {status === 'cleared' ? (
                                     <span

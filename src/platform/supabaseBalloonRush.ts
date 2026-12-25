@@ -1,4 +1,5 @@
 import { getSupabaseClient } from '@/platform/supabaseClient';
+import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
 
 import type { SurvivalStageIntroScript } from '@/components/survival/stageIntro/survivalStageIntroScriptTypes';
 import { parseSurvivalStageIntroScript } from '@/components/survival/stageIntro/survivalStageIntroScriptTypes';
@@ -13,7 +14,11 @@ export const fetchBalloonRushStageById = async (id: string): Promise<BalloonRush
     .maybeSingle();
 
   if (error || !data || typeof data !== 'object') return null;
-  return rowToBalloonRushResolvedStage(data as Record<string, unknown>);
+  const row = data as Record<string, unknown>;
+  return {
+    ...rowToBalloonRushResolvedStage(row),
+    i18n: parseLocalizedI18nMap(row.i18n),
+  };
 };
 
 export const fetchBalloonRushStagesForLessonAdmin = async (): Promise<BalloonRushResolvedStage[]> => {
@@ -24,7 +29,13 @@ export const fetchBalloonRushStagesForLessonAdmin = async (): Promise<BalloonRus
 
   if (error || !data) return [];
   return data
-    .map(r => rowToBalloonRushResolvedStage(r as Record<string, unknown>))
+    .map((raw) => {
+      const row = raw as Record<string, unknown>;
+      return {
+        ...rowToBalloonRushResolvedStage(row),
+        i18n: parseLocalizedI18nMap(row.i18n),
+      };
+    })
     .filter(s => s.id.length > 0 && s.slug.length > 0);
 };
 

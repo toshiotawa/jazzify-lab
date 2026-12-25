@@ -7,7 +7,7 @@ import UIKit
 struct AudioInputGuideView: View {
     let locale: AppLocale
 
-    private var isEnglish: Bool { locale == .en }
+    private var isEnglish: Bool { locale != .ja }
 
     private var tips: [String] {
         if isEnglish {

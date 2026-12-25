@@ -183,7 +183,7 @@ struct SurvivalStaffSizeSliderControl: View {
     }
 
     private var isEnglishCopy: Bool {
-        locale == .en
+        locale != .ja
     }
 
     private var currentScale: CGFloat {

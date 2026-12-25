@@ -306,7 +306,7 @@ struct SurvivalView: View {
             // Web 版ではモバイル時の `compact` トグルと同じ位置・スタイルを採用する。
             SurvivalMapCategoryToggle(
                 value: mapCategory,
-                isEnglishCopy: locale == .en,
+                isEnglishCopy: locale != .ja,
                 onChange: { next in
                     handleSelectMapCategory(next)
                 }

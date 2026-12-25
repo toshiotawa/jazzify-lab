@@ -3,6 +3,9 @@ import { FaLock, FaCheck, FaPlay } from 'react-icons/fa';
 import { Lesson } from '@/types';
 import { lessonDisplayTitle, filterLessonsForEnglishUi } from '@/utils/lessonCopy';
 import { cn } from '@/utils/cn';
+import { useAuthStore } from '@/stores/authStore';
+import { useGeoStore } from '@/stores/geoStore';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 
 export interface LessonListPanelItemState {
   isUnlocked: boolean;
@@ -34,6 +37,13 @@ export const LessonListPanel: React.FC<LessonListPanelProps> = ({
   onSelect,
 }) => {
   const panelRef = useRef<HTMLDivElement>(null);
+  const { profile } = useAuthStore();
+  const geoCountry = useGeoStore((state) => state.country);
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
 
   const visibleLessons = isEnglishCopy ? filterLessonsForEnglishUi(lessons) : lessons;
   const grouped = groupLessonsByBlock(visibleLessons);
@@ -147,7 +157,7 @@ export const LessonListPanel: React.FC<LessonListPanelProps> = ({
                               state.isUnlocked ? 'text-violet-50' : 'text-slate-500',
                             )}
                           >
-                            {lessonDisplayTitle(lesson, isEnglishCopy)}
+                            {lessonDisplayTitle(lesson, isEnglishCopy, audienceLocale)}
                           </span>
                         </span>
                       </button>

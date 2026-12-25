@@ -164,12 +164,13 @@ struct TrainingCategoryRow: Codable, Identifiable, Sendable {
     let titleEn: String
     let descriptionJa: String
     let descriptionEn: String
+    let i18n: L10n.LocalizedI18nMap?
     let sortOrder: Int
     let isFree: Bool
     let isActive: Bool
 
     enum CodingKeys: String, CodingKey {
-        case id, slug
+        case id, slug, i18n
         case titleJa = "title_ja"
         case titleEn = "title_en"
         case descriptionJa = "description_ja"
@@ -179,12 +180,50 @@ struct TrainingCategoryRow: Codable, Identifiable, Sendable {
         case isActive = "is_active"
     }
 
+    init(
+        id: UUID,
+        slug: String,
+        titleJa: String,
+        titleEn: String,
+        descriptionJa: String,
+        descriptionEn: String,
+        sortOrder: Int,
+        isFree: Bool,
+        isActive: Bool,
+        i18n: L10n.LocalizedI18nMap? = nil
+    ) {
+        self.id = id
+        self.slug = slug
+        self.titleJa = titleJa
+        self.titleEn = titleEn
+        self.descriptionJa = descriptionJa
+        self.descriptionEn = descriptionEn
+        self.i18n = i18n
+        self.sortOrder = sortOrder
+        self.isFree = isFree
+        self.isActive = isActive
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        slug = try c.decode(String.self, forKey: .slug)
+        titleJa = try c.decode(String.self, forKey: .titleJa)
+        titleEn = try c.decode(String.self, forKey: .titleEn)
+        descriptionJa = try c.decode(String.self, forKey: .descriptionJa)
+        descriptionEn = try c.decode(String.self, forKey: .descriptionEn)
+        i18n = L10n.decodeI18n(from: c, forKey: .i18n)
+        sortOrder = try c.decode(Int.self, forKey: .sortOrder)
+        isFree = try c.decode(Bool.self, forKey: .isFree)
+        isActive = try c.decode(Bool.self, forKey: .isActive)
+    }
+
     func localizedTitle(_ locale: AppLocale) -> String {
-        locale == .en ? titleEn : titleJa
+        L10n.localizedField(i18n: i18n, field: "title", ja: titleJa, en: titleEn, locale: locale)
     }
 
     func localizedDescription(_ locale: AppLocale) -> String {
-        locale == .en ? descriptionEn : descriptionJa
+        L10n.localizedField(i18n: i18n, field: "description", ja: descriptionJa, en: descriptionEn, locale: locale)
     }
 }
 
@@ -194,6 +233,7 @@ struct TrainingRow: Codable, Identifiable, Sendable {
     let slug: String
     let titleJa: String
     let titleEn: String
+    let i18n: L10n.LocalizedI18nMap?
     let sortOrder: Int
     let kind: TrainingKind
     let clefMode: TrainingClefMode
@@ -204,7 +244,7 @@ struct TrainingRow: Codable, Identifiable, Sendable {
     let isActive: Bool
 
     enum CodingKeys: String, CodingKey {
-        case id, slug, kind, config
+        case id, slug, i18n, kind, config
         case categoryId = "category_id"
         case titleJa = "title_ja"
         case titleEn = "title_en"
@@ -216,8 +256,58 @@ struct TrainingRow: Codable, Identifiable, Sendable {
         case isActive = "is_active"
     }
 
+    init(
+        id: UUID,
+        categoryId: UUID,
+        slug: String,
+        titleJa: String,
+        titleEn: String,
+        sortOrder: Int,
+        kind: TrainingKind,
+        clefMode: TrainingClefMode,
+        useKeySignature: Bool,
+        playRootOnCorrect: Bool,
+        bgmUrl: String,
+        config: TrainingConfig,
+        isActive: Bool,
+        i18n: L10n.LocalizedI18nMap? = nil
+    ) {
+        self.id = id
+        self.categoryId = categoryId
+        self.slug = slug
+        self.titleJa = titleJa
+        self.titleEn = titleEn
+        self.i18n = i18n
+        self.sortOrder = sortOrder
+        self.kind = kind
+        self.clefMode = clefMode
+        self.useKeySignature = useKeySignature
+        self.playRootOnCorrect = playRootOnCorrect
+        self.bgmUrl = bgmUrl
+        self.config = config
+        self.isActive = isActive
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        categoryId = try c.decode(UUID.self, forKey: .categoryId)
+        slug = try c.decode(String.self, forKey: .slug)
+        titleJa = try c.decode(String.self, forKey: .titleJa)
+        titleEn = try c.decode(String.self, forKey: .titleEn)
+        i18n = L10n.decodeI18n(from: c, forKey: .i18n)
+        sortOrder = try c.decode(Int.self, forKey: .sortOrder)
+        kind = try c.decode(TrainingKind.self, forKey: .kind)
+        clefMode = try c.decode(TrainingClefMode.self, forKey: .clefMode)
+        useKeySignature = try c.decode(Bool.self, forKey: .useKeySignature)
+        playRootOnCorrect = try c.decode(Bool.self, forKey: .playRootOnCorrect)
+        bgmUrl = try c.decode(String.self, forKey: .bgmUrl)
+        config = try c.decode(TrainingConfig.self, forKey: .config)
+        isActive = try c.decode(Bool.self, forKey: .isActive)
+    }
+
     func localizedTitle(_ locale: AppLocale) -> String {
-        locale == .en ? titleEn : titleJa
+        L10n.localizedField(i18n: i18n, field: "title", ja: titleJa, en: titleEn, locale: locale)
     }
 }
 
@@ -298,6 +388,7 @@ enum TrainingQuestionLayout: String, Sendable {
 
 struct TrainingQuestionBuilderOptions: Sendable {
     let training: TrainingRow
+    let locale: AppLocale
     let ignoreNotationInstrument: Bool
     let lessonRoots: [String]?
     let lessonOrder: String?
@@ -426,9 +517,22 @@ struct TrainingUiText: Sendable, Equatable {
     let key: String
     let textJa: String
     let textEn: String
+    let i18n: L10n.LocalizedI18nMap?
+
+    init(
+        key: String,
+        textJa: String,
+        textEn: String,
+        i18n: L10n.LocalizedI18nMap? = nil
+    ) {
+        self.key = key
+        self.textJa = textJa
+        self.textEn = textEn
+        self.i18n = i18n
+    }
 
     func localizedText(_ locale: AppLocale) -> String {
-        locale == .en ? textEn : textJa
+        L10n.localizedField(i18n: i18n, field: "text", ja: textJa, en: textEn, locale: locale)
     }
 }
 
@@ -451,17 +555,44 @@ struct TrainingGoalSet: Identifiable, Sendable, Equatable {
     let titleEn: String
     let descriptionJa: String
     let descriptionEn: String
+    let i18n: L10n.LocalizedI18nMap?
     let targetInstrument: TrainingGoalTargetInstrument
     let targetLevel: TrainingGoalTargetLevel
     let sortOrder: Int
     let items: [TrainingGoalSetItem]
 
+    init(
+        id: UUID,
+        slug: String,
+        titleJa: String,
+        titleEn: String,
+        descriptionJa: String,
+        descriptionEn: String,
+        targetInstrument: TrainingGoalTargetInstrument,
+        targetLevel: TrainingGoalTargetLevel,
+        sortOrder: Int,
+        items: [TrainingGoalSetItem],
+        i18n: L10n.LocalizedI18nMap? = nil
+    ) {
+        self.id = id
+        self.slug = slug
+        self.titleJa = titleJa
+        self.titleEn = titleEn
+        self.descriptionJa = descriptionJa
+        self.descriptionEn = descriptionEn
+        self.i18n = i18n
+        self.targetInstrument = targetInstrument
+        self.targetLevel = targetLevel
+        self.sortOrder = sortOrder
+        self.items = items
+    }
+
     func localizedTitle(_ locale: AppLocale) -> String {
-        locale == .en ? titleEn : titleJa
+        L10n.localizedField(i18n: i18n, field: "title", ja: titleJa, en: titleEn, locale: locale)
     }
 
     func localizedDescription(_ locale: AppLocale) -> String {
-        locale == .en ? descriptionEn : descriptionJa
+        L10n.localizedField(i18n: i18n, field: "description", ja: descriptionJa, en: descriptionEn, locale: locale)
     }
 
     func resolveRankInfo(trainingById: [UUID: TrainingRow]) -> TrainingGoalRankInfo? {

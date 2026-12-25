@@ -301,7 +301,7 @@ enum LessonJourneyLayoutBuilder {
     }
 
     private static func defaultBlockName(blockNumber: Int, locale: AppLocale) -> String {
-        locale == .en ? "Block \(blockNumber)" : "ブロック \(blockNumber)"
+        locale != .ja ? "Block \(blockNumber)" : "ブロック \(blockNumber)"
     }
 }
 

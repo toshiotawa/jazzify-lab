@@ -363,7 +363,7 @@ enum CoachingPlanLayout {
         _ summary: CoachingBlockStepProgressSummary,
         locale: AppLocale
     ) -> String {
-        locale == .en
+        locale != .ja
             ? "\(summary.completedSteps) / \(summary.totalSteps) steps"
             : "\(summary.completedSteps) / \(summary.totalSteps) ステップ"
     }
@@ -431,7 +431,7 @@ enum CoachingPlanLayout {
     }
 
     static func practiceSectionHeading(dayNumber: Int, locale: AppLocale) -> String {
-        locale == .en ? "STEP \(dayNumber) practice" : "STEP \(dayNumber) の練習"
+        locale != .ja ? "STEP \(dayNumber) practice" : "STEP \(dayNumber) の練習"
     }
 
     static func canSkipDayTask(_ task: CoachingDayTaskRow) -> Bool {
@@ -455,22 +455,14 @@ enum CoachingPlanLayout {
     }
 
     static func practiceNotePlaceholder(locale: AppLocale) -> String {
-        if locale == .en {
+        if locale != .ja {
             return "Share how this practice felt and how the difficulty was (e.g., too easy or too hard)."
         }
         return "今回の感想や課題の難易度を教えてください。簡単すぎる/難しすぎるなどあれば教えてください。"
     }
 
     static func taskDisplayTitle(_ task: CoachingDayTaskRow, locale: AppLocale) -> String {
-        if task.taskType == "slide" {
-            let slideTitle: String? = locale == .en
-                ? ((task.slideTitleEn?.isEmpty == false) ? task.slideTitleEn : task.slideTitle)
-                : task.slideTitle
-            if let trimmed = slideTitle?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty {
-                return trimmed
-            }
-        }
-        return locale == .en && !task.titleEn.isEmpty ? task.titleEn : task.title
+        task.localizedDisplayTitle(locale: locale)
     }
 
     static func slideAssignmentNotice(
@@ -483,28 +475,28 @@ enum CoachingPlanLayout {
         let step = dayNumber.map { "STEP \($0)" }
         if taskCompleted {
             if taskCompletionStatus == .partial {
-                if locale == .en {
+                if locale != .ja {
                     return step.map { "\($0) assignment is partially cleared (△). Clear skipped game challenges to achieve ○." }
                         ?? "This assignment is partially cleared (△). Clear skipped game challenges to achieve ○."
                 }
                 return step.map { "\($0) の課題は一部クリア（△）です。スキップしたゲーム課題をクリアすると○になります。" }
                     ?? "この課題は一部クリア（△）です。スキップしたゲーム課題をクリアすると○になります。"
             }
-            if locale == .en {
+            if locale != .ja {
                 return step.map { "Your \($0) assignment is complete." }
                     ?? "This practice plan assignment is complete."
             }
             return step.map { "\($0) の課題はクリア済みです。" } ?? "このステップの課題はクリア済みです。"
         }
         if slideAlreadyCleared {
-            if locale == .en {
+            if locale != .ja {
                 return step.map { "Please complete this again for your \($0) assignment." }
                     ?? "Please complete this again for your practice plan assignment."
             }
             return step.map { "\($0) の課題として、再度クリアしてください。" }
                 ?? "練習プランの課題として、再度クリアしてください。"
         }
-        if locale == .en {
+        if locale != .ja {
             return step.map { "Complete this for your \($0) assignment." }
                 ?? "Complete this for your practice plan assignment."
         }

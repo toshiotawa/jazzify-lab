@@ -40,7 +40,8 @@ struct TrainingGameView<ResultContent: View>: View {
         _session = StateObject(wrappedValue: TrainingGameSession(
             training: training,
             practiceMode: practiceMode,
-            lessonContext: lessonContext
+            lessonContext: lessonContext,
+            locale: locale
         ))
         _scene = State(initialValue: TrainingScene(size: CGSize(width: 800, height: 600)))
         self.locale = locale
@@ -114,7 +115,7 @@ struct TrainingGameView<ResultContent: View>: View {
             session.isPaused = false
         }) {
             EarTrainingSettingsSheet(
-                isEnglishCopy: locale == .en,
+                isEnglishCopy: locale != .ja,
                 stageRunMode: session.isWeakReview
                     ? nil
                     : EarTrainingStageRunModeConfig(
@@ -264,7 +265,7 @@ struct TrainingGameView<ResultContent: View>: View {
     private var trainingHud: some View {
         let leftLabel: String
         if session.isWeakReview {
-            leftLabel = locale == .en ? "REVIEW" : "復習"
+            leftLabel = locale != .ja ? "REVIEW" : "復習"
         } else {
             leftLabel = "SCORE \(session.hud.score)"
         }
@@ -275,7 +276,7 @@ struct TrainingGameView<ResultContent: View>: View {
         } else if session.isWeakReview,
                   let remaining = session.hud.weakReviewRemaining,
                   let total = session.hud.weakReviewTotal {
-            timeLabel = locale == .en ? "\(remaining)/\(total) left" : "残り \(remaining)/\(total)"
+            timeLabel = locale != .ja ? "\(remaining)/\(total) left" : "残り \(remaining)/\(total)"
         } else if session.practiceMode {
             timeLabel = "∞"
         } else {
@@ -303,7 +304,7 @@ struct TrainingGameView<ResultContent: View>: View {
                     session.isPaused = true
                     isSettingsOpen = true
                 } label: {
-                    Text(locale == .en ? "Settings" : "設定")
+                    Text(locale != .ja ? "Settings" : "設定")
                         .font(.caption.weight(.black))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
@@ -313,7 +314,7 @@ struct TrainingGameView<ResultContent: View>: View {
                 .buttonStyle(.plain)
 
                 Button(action: onClose) {
-                    Text(locale == .en ? "Exit" : "終了")
+                    Text(locale != .ja ? "Exit" : "終了")
                         .font(.caption.weight(.black))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)

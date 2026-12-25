@@ -23,6 +23,11 @@ const PRIVACY_SEO: Record<PrivacyVariant, Partial<Record<TermsLocale, PrivacyPag
       description:
         'Datenschutzerklärung von Jazzify. Welche Daten wir erheben, wie wir sie nutzen, Drittanbieter, Cookies und Kontaktinformationen.',
     },
+    fr: {
+      title: 'Politique de confidentialité — Jazzify',
+      description:
+        'Politique de confidentialité de Jazzify. Données collectées, utilisation, prestataires tiers, cookies et contact.',
+    },
   },
   ios: {
     ja: {
@@ -39,6 +44,11 @@ const PRIVACY_SEO: Record<PrivacyVariant, Partial<Record<TermsLocale, PrivacyPag
       title: 'Datenschutzerklärung (iOS-App) — Jazzify',
       description:
         'Datenschutzerklärung für die Jazzify iOS-App. Datenerhebung, Nutzung, App Store-Abrechnung und Kontakt.',
+    },
+    fr: {
+      title: 'Politique de confidentialité (app iOS) — Jazzify',
+      description:
+        'Politique de confidentialité de l’app iOS Jazzify. Collecte des données, usage, facturation App Store et contact.',
     },
   },
 };

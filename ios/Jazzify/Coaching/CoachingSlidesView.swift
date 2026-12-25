@@ -134,16 +134,16 @@ struct CoachingSlidesView: View {
     private var groupedCatalog: [CoachingCourseGroup<CoachingSlideCourseWithSlides>] {
         CoachingCourseGrouping.group(catalog) { entry in
             (
-                title: localized(entry.course.title, entry.course.titleEn),
-                category: localized(entry.course.category ?? "", entry.course.categoryEn ?? "")
+                title: entry.course.localizedTitle(locale),
+                category: entry.course.localizedCategory(locale)
             )
         }
     }
 
     private func displayFor(_ course: CoachingSlideCourseRow) -> CoachingCourseDisplay {
         CoachingCourseGrouping.resolveDisplay(
-            title: localized(course.title, course.titleEn),
-            category: localized(course.category ?? "", course.categoryEn ?? "")
+            title: course.localizedTitle(locale),
+            category: course.localizedCategory(locale)
         )
     }
 
@@ -266,7 +266,7 @@ struct CoachingSlidesView: View {
         let progressRatio = total > 0 ? min(max(Double(cleared) / Double(total), 0), 1) : 0
         let isCompleted = total > 0 && cleared >= total
         let isExpanded = expandedListCourseIds.contains(entry.course.id)
-        let desc = localized(entry.course.description, entry.course.descriptionEn)
+        let desc = entry.course.localizedDescription(locale)
             .trimmingCharacters(in: .whitespacesAndNewlines)
 
         DisclosureGroup(
@@ -312,7 +312,7 @@ struct CoachingSlidesView: View {
                                 Text("#\(slide.orderIndex)")
                                     .font(.caption.monospacedDigit())
                                     .foregroundStyle(Color(hex: "94a3b8"))
-                                Text(localized(slide.title, slide.titleEn))
+                                Text(slide.localizedTitle(locale))
                                     .font(.subheadline)
                                     .foregroundStyle(Color(hex: "cbd5e1"))
                                     .multilineTextAlignment(.leading)
@@ -334,7 +334,7 @@ struct CoachingSlidesView: View {
                                                 : (status == .partial ? Color(hex: "fcd34d") : .mint)
                                         )
                                         .frame(minWidth: 28, alignment: .leading)
-                                    Text(localized(slide.title, slide.titleEn))
+                                    Text(slide.localizedTitle(locale))
                                         .font(.subheadline.bold())
                                         .foregroundStyle(.white)
                                         .multilineTextAlignment(.leading)
@@ -463,7 +463,7 @@ struct CoachingSlidesView: View {
                         Text(display.compactTitle)
                             .font(.title3.bold())
                     }
-                    let desc = localized(entry.course.description, entry.course.descriptionEn)
+                    let desc = entry.course.localizedDescription(locale)
                     if !desc.isEmpty {
                         Text(desc)
                             .font(.subheadline)
@@ -486,7 +486,7 @@ struct CoachingSlidesView: View {
                                     )
                                     .clipShape(RoundedRectangle(cornerRadius: 8))
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(localized(slide.title, slide.titleEn))
+                                    Text(slide.localizedTitle(locale))
                                         .font(.subheadline.bold())
                                         .foregroundStyle(.primary)
                                     Text(statusLabel(status))
@@ -776,8 +776,8 @@ struct CoachingSlidesView: View {
                     .foregroundStyle(.green)
             }
             HStack {
-                if let title = detail.title {
-                    Text(localized(title, detail.titleEn ?? title))
+                if detail.title != nil || detail.titleEn != nil {
+                    Text(detail.localizedTitle(locale))
                         .font(.title3.bold())
                 }
                 Spacer()
@@ -799,10 +799,7 @@ struct CoachingSlidesView: View {
         ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
             switch block.type {
             case "text":
-                let bodyText = (locale == .en && block.textEn?.isEmpty == false)
-                    ? (block.textEn ?? "")
-                    : (block.text ?? "")
-                ExternalHttpsText(text: bodyText)
+                ExternalHttpsText(text: block.displayBodyText(locale: locale))
                     .font(.body)
             case "game_task":
                 embeddedGameTaskCard(block)
@@ -854,8 +851,8 @@ struct CoachingSlidesView: View {
         let blockId = block.id ?? ""
         let isFullCleared = !blockId.isEmpty && fullCompletedEmbeddedTaskIds.contains(blockId)
         let isSkipped = !isFullCleared && !blockId.isEmpty && skippedEmbeddedTaskIds.contains(blockId)
-        let title = localized(block.title ?? "", block.titleEn ?? "")
-        let desc = localized(block.description ?? "", block.descriptionEn ?? "")
+        let title = block.displayTitle(locale: locale)
+        let desc = block.displayDescription(locale: locale)
         let typeLabel = embeddedTaskTypeLabel(block.taskType ?? "")
         let targetRankBadge = CoachingTargetRank.badgeText(
             targetRank: CoachingTargetRank.resolve(
@@ -996,8 +993,8 @@ struct CoachingSlidesView: View {
                 }
 
                 ForEach(Array(questions.enumerated()), id: \.element.id) { idx, question in
-                    let prompt = localized(question.prompt, question.promptEn ?? "")
-                    let placeholder = localized(question.placeholder ?? "", question.placeholderEn ?? "")
+                    let prompt = question.displayPrompt(locale: locale)
+                    let placeholder = question.displayPlaceholder(locale: locale) ?? ""
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(spacing: 4) {
                             Text("Q\(idx + 1). \(prompt)")
@@ -1018,7 +1015,7 @@ struct CoachingSlidesView: View {
                                     HStack(spacing: 8) {
                                         Image(systemName: selected ? "largecircle.fill.circle" : "circle")
                                             .foregroundStyle(selected ? .green : .secondary)
-                                        Text(localized(option.label, option.labelEn ?? ""))
+                                        Text(option.displayLabel(locale: locale))
                                             .font(.subheadline)
                                             .foregroundStyle(.primary)
                                             .multilineTextAlignment(.leading)
@@ -1044,7 +1041,7 @@ struct CoachingSlidesView: View {
                                     HStack(spacing: 8) {
                                         Image(systemName: checked ? "checkmark.square.fill" : "square")
                                             .foregroundStyle(checked ? .green : .secondary)
-                                        Text(localized(option.label, option.labelEn ?? ""))
+                                        Text(option.displayLabel(locale: locale))
                                             .font(.subheadline)
                                             .foregroundStyle(.primary)
                                             .multilineTextAlignment(.leading)
@@ -1422,7 +1419,7 @@ struct CoachingSlidesView: View {
                                             Text("#\(slide.orderIndex)")
                                                 .font(.caption.monospaced())
                                                 .foregroundStyle(.secondary)
-                                            Text(localized(slide.title, slide.titleEn))
+                                            Text(slide.localizedTitle(locale))
                                                 .font(.subheadline)
                                                 .foregroundStyle(selectedSlideId == slide.id ? .green : .primary)
                                             Spacer()
@@ -1473,9 +1470,6 @@ struct CoachingSlidesView: View {
         }
     }
 
-    private func localized(_ ja: String, _ en: String) -> String {
-        locale == .en && !en.isEmpty ? en : ja
-    }
 
     private func slideStatuses(
         in entry: CoachingSlideCourseWithSlides

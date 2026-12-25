@@ -7,3 +7,5 @@ Sitemap: https://en.jazzify.jp/sitemap.xml
 Sitemap: https://en.jazzify.jp/blog/sitemap-index.xml
 Sitemap: https://de.jazzify.jp/sitemap.xml
 Sitemap: https://de.jazzify.jp/blog/sitemap-index.xml
+Sitemap: https://fr.jazzify.jp/sitemap.xml
+Sitemap: https://fr.jazzify.jp/blog/sitemap-index.xml

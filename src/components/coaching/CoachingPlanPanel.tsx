@@ -28,8 +28,15 @@ import {
   coachingStepLabel,
   coachingStepProgressLabel,
   coachingTaskCompletionSummary,
-  coachingTaskDisplayTitle,
 } from '@/utils/coachingPlanLayout';
+import {
+  resolveLocalizedRecordField,
+  type AppLocale,
+} from '@/i18n/locales';
+import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
+import { useAuthStore } from '@/stores/authStore';
+import { useGeoStore } from '@/stores/geoStore';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import {
   coachingAdjacentDays,
   coachingDayAccessState,
@@ -46,6 +53,46 @@ import {
 import { LinkedText } from '@/components/ui/LinkedText';
 import CoachingBlockSchedule from '@/components/coaching/CoachingBlockSchedule';
 import { cn } from '@/utils/cn';
+
+const resolveLocalizedObjectField = (
+  record: object,
+  field: string,
+  locale: AppLocale,
+): string => {
+  const rawBase: unknown = Reflect.get(record, field);
+  const rawEn: unknown = Reflect.get(record, `${field}_en`);
+  const i18n = parseLocalizedI18nMap(Reflect.get(record, 'i18n'));
+  return resolveLocalizedRecordField(
+    {
+      [field]: typeof rawBase === 'string' ? rawBase : '',
+      ...(typeof rawEn === 'string' ? { [`${field}_en`]: rawEn } : {}),
+      i18n,
+    },
+    field,
+    locale,
+  );
+};
+
+const resolveTaskDisplayTitle = (
+  task: CoachingDayTask,
+  locale: AppLocale,
+): string => {
+  if (task.task_type === 'slide') {
+    const slideTitle = resolveLocalizedRecordField(
+      {
+        title: task.slide_title ?? '',
+        ...(typeof task.slide_title_en === 'string' ? { title_en: task.slide_title_en } : {}),
+        i18n: task.slide_i18n ?? null,
+      },
+      'title',
+      locale,
+    );
+    if (slideTitle.trim().length > 0) {
+      return slideTitle.trim();
+    }
+  }
+  return resolveLocalizedObjectField(task, 'title', locale);
+};
 
 interface CoachingPlanPanelProps {
   readonly cycles: readonly CoachingCycle[];
@@ -116,6 +163,16 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
   onLaunchReviewItem,
   onSkipReviewItem,
 }) => {
+  const profile = useAuthStore((state) => state.profile);
+  const geoCountry = useGeoStore((state) => state.country);
+  const resolvedLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const audienceLocale: AppLocale = isEnglishCopy
+    ? (resolvedLocale === 'ja' ? 'en' : resolvedLocale)
+    : 'ja';
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const reviewSectionRef = useRef<HTMLDivElement | null>(null);
 
@@ -212,9 +269,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
   };
 
   const goalText = selectedCycle
-    ? isEnglishCopy
-      ? selectedCycle.goal_summary_en || selectedCycle.goal_summary
-      : selectedCycle.goal_summary
+    ? resolveLocalizedObjectField(selectedCycle, 'goal_summary', audienceLocale)
     : '';
 
   const sortedTasks = useMemo(
@@ -228,9 +283,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
     }
     const item = reviewState?.current_item ?? null;
     const itemTitle = item
-      ? isEnglishCopy
-        ? item.title_en || item.title
-        : item.title
+      ? resolveLocalizedObjectField(item, 'title', audienceLocale)
       : '';
     const itemTypeLabel = item ? coachingTaskTypeLabel(item.task_type, isEnglishCopy) : '';
     const targetRankBadge = item
@@ -326,12 +379,8 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
       );
     }
 
-    const dayTitle = isEnglishCopy
-      ? selectedDay.title_en || selectedDay.title
-      : selectedDay.title;
-    const coachMessage = isEnglishCopy
-      ? selectedDay.coach_message_en || selectedDay.coach_message
-      : selectedDay.coach_message;
+    const dayTitle = resolveLocalizedObjectField(selectedDay, 'title', audienceLocale);
+    const coachMessage = resolveLocalizedObjectField(selectedDay, 'coach_message', audienceLocale);
     const stepCompletionStatus = resolveCoachingDayCompletionStatus({
       isCompleted: selectedDay.is_completed,
       completionStatus: selectedDay.completion_status,
@@ -400,10 +449,8 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
         <ul className="space-y-2.5">
           {sortedTasks.map((task) => {
             const isTextReport = task.task_type === 'text_report';
-            const taskTitle = coachingTaskDisplayTitle(task, isEnglishCopy);
-            const taskDescription = isEnglishCopy
-              ? task.description_en || task.description
-              : task.description;
+            const taskTitle = resolveTaskDisplayTitle(task, audienceLocale);
+            const taskDescription = resolveLocalizedObjectField(task, 'description', audienceLocale);
 
             if (isTextReport) {
               return (
@@ -412,7 +459,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
                     task={task}
                     practiceTaskNames={sortedTasks
                       .filter((item) => item.task_type !== 'text_report')
-                      .map((item) => coachingTaskDisplayTitle(item, isEnglishCopy).trim())
+                      .map((item) => resolveTaskDisplayTitle(item, audienceLocale).trim())
                       .filter(Boolean)}
                     isEnglishCopy={isEnglishCopy}
                     disabled={selectedDayLocked}

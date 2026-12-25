@@ -71,13 +71,13 @@ final class PlayerLevelHub: ObservableObject {
         }
     }
 
-    func ingestAchievementBadges(_ badges: [SupabaseService.UserBadgeRow], usesEnglishUi: Bool) {
+    func ingestAchievementBadges(_ badges: [SupabaseService.UserBadgeRow], locale: AppLocale) {
         guard !badges.isEmpty else { return }
         AchievementBadgeStore.shared.ingestGranted(badges)
-        let ja = !usesEnglishUi
+        let ja = locale == .ja
         for badge in badges {
             guard let definition = AchievementBadgeCatalog.definition(id: badge.badgeId) else { continue }
-            let name = ja ? definition.nameJa : definition.nameEn
+            let name = definition.localizedName(locale)
             enqueueToast(
                 ToastItem(
                     title: ja ? "称号獲得" : "Title earned",

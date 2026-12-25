@@ -239,11 +239,11 @@ struct CodeRunWorldView: View {
                     amount: 80
                 )
                 await MainActor.run {
-                    PlayerLevelHub.shared.ingestAwardResponse(award, usesEnglishUi: locale == .en)
+                    PlayerLevelHub.shared.ingestAwardResponse(award, usesEnglishUi: locale != .ja)
                 }
                 let badges = try await SupabaseService.shared.grantUserBadgesForEvent(event: "play_map_node_clear")
                 await MainActor.run {
-                    PlayerLevelHub.shared.ingestAchievementBadges(badges, usesEnglishUi: locale == .en)
+                    PlayerLevelHub.shared.ingestAchievementBadges(badges, locale: locale)
                 }
             }
             await reloadMap()

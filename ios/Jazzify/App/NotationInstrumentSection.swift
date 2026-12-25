@@ -11,7 +11,7 @@ struct NotationInstrumentSection: View {
     @State private var instrumentId = NotationInstrumentPreferences.loadInstrumentId()
     @State private var octaveShift = Double(NotationInstrumentPreferences.loadOctaveShift())
 
-    private var isEnglishCopy: Bool { locale == .en }
+    private var isEnglishCopy: Bool { locale != .ja }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {

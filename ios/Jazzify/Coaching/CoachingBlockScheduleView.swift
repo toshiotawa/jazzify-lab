@@ -42,7 +42,7 @@ struct CoachingBlockScheduleView: View {
         )
         let stepProgress = CoachingPlanLayout.blockStepProgress(days: progress, userTodayIso: userTodayIso)
         let isOpen = expandedCycleIds.contains(cycle.id)
-        let goal = locale == .en && !cycle.goalSummaryEn.isEmpty
+        let goal = locale != .ja && !cycle.goalSummaryEn.isEmpty
             ? cycle.goalSummaryEn
             : cycle.goalSummary
 

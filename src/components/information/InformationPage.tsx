@@ -12,7 +12,7 @@ import {
 import { mdToHtml } from '@/utils/markdown';
 import { FaBell, FaExternalLinkAlt, FaChevronDown } from 'react-icons/fa';
 import GameHeader from '@/components/ui/GameHeader';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { useAppRouteOpen } from '@/hooks/useAppRouteOpen';
 
 /**
@@ -31,7 +31,11 @@ const InformationPage: React.FC = () => {
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
-  const locale = isEnglishCopy ? 'en' : 'ja';
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
   const toast = useToast();
 
   useEffect(() => {
@@ -43,7 +47,7 @@ const InformationPage: React.FC = () => {
   const loadAnnouncements = async () => {
     setLoading(true);
     try {
-      const data = await fetchActiveAnnouncements(locale);
+      const data = await fetchActiveAnnouncements(audienceLocale);
       setAnnouncements(filterAnnouncementsForLocale(data, isEnglishCopy));
     } catch (e: unknown) {
       toast.error(isEnglishCopy ? 'Failed to load updates' : 'お知らせの読み込みに失敗しました');
@@ -138,7 +142,7 @@ const InformationPage: React.FC = () => {
                     >
                       <div className="flex-1 min-w-0">
                         <h2 className="text-lg font-semibold mb-1 truncate pr-4">
-                          {announcementDisplayTitle(announcement, isEnglishCopy)}
+                          {announcementDisplayTitle(announcement, isEnglishCopy, audienceLocale)}
                         </h2>
                         <div className="text-sm text-gray-500">
                           {new Date(announcement.created_at).toLocaleDateString(
@@ -160,7 +164,7 @@ const InformationPage: React.FC = () => {
                           className="text-gray-300 mb-4 [&_a]:text-blue-400 [&_a]:underline [&_a:hover]:text-blue-300 [&_a]:transition-colors"
                           dangerouslySetInnerHTML={{
                             __html: mdToHtml(
-                              announcementDisplayContent(announcement, isEnglishCopy),
+                              announcementDisplayContent(announcement, isEnglishCopy, audienceLocale),
                             ),
                           }}
                         />
@@ -179,6 +183,7 @@ const InformationPage: React.FC = () => {
                                 isEnglishCopy,
                                 'View Details',
                                 '詳細を見る',
+                                audienceLocale,
                               )}
                             </span>
                           </a>

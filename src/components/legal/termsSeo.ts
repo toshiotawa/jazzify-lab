@@ -22,6 +22,11 @@ const TERMS_SEO: Record<TermsVariant, Partial<Record<TermsLocale, TermsPageSeoMe
       description:
         'Nutzungsbedingungen für Jazzify, das interaktive Jazz-Lernspiel. Mitgliedschaft, kostenpflichtige Pläne, zulässige Nutzung und weitere Bedingungen.',
     },
+    fr: {
+      title: 'Conditions d’utilisation — Jazzify',
+      description:
+        'Conditions d’utilisation de Jazzify, le jeu d’apprentissage du jazz. Inscription, offres payantes, utilisation autorisée et modalités.',
+    },
   },
   ios: {
     ja: {
@@ -38,6 +43,11 @@ const TERMS_SEO: Record<TermsVariant, Partial<Record<TermsLocale, TermsPageSeoMe
       title: 'Nutzungsbedingungen (iOS-App) — Jazzify',
       description:
         'Nutzungsbedingungen für die Jazzify iOS-App. App Store-Abrechnung, Mitgliedschaft, zulässige Nutzung und weitere Bedingungen.',
+    },
+    fr: {
+      title: 'Conditions d’utilisation (app iOS) — Jazzify',
+      description:
+        'Conditions d’utilisation de l’application iOS Jazzify. Facturation App Store, compte, utilisation autorisée et modalités.',
     },
   },
 };

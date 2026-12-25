@@ -44,7 +44,8 @@ import { getFreeTierStageNumbers } from './descent/descentBlocks';
 import { rebuildDescentBlocks } from './descent/descentBlocks';
 import { rebuildDescentLayouts } from './descent/descentLayout';
 import { useAuthStore } from '@/stores/authStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { resolveLocalizedRecordField } from '@/i18n/locales';
 import { useGeoStore } from '@/stores/geoStore';
 import {
   DEFAULT_SURVIVAL_BGM_SETTINGS,
@@ -157,7 +158,12 @@ const hasIOSParams = (): boolean => {
 const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => {
   const { profile, loading: authLoading } = useAuthStore();
   const geoCountry = useGeoStore(state => state.country);
-  const isEnglishCopy = shouldUseEnglishCopy({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const isEnglishCopy = audienceLocale !== 'ja';
   const { isPremiumMember } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
 
   const [isIOSSurvival] = useState(() => !lessonMode && !demoMode && hasIOSParams());
@@ -224,11 +230,16 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
       if (cancelled) return;
       const stage1 = ALL_STAGES[0];
       if (!stage1) return;
+      const resolvedStage1Name = resolveLocalizedRecordField(
+        { name: stage1.name, name_en: stage1.nameEn, i18n: stage1.i18n },
+        'name',
+        audienceLocale,
+      );
       const demoConfig: DifficultyConfig = {
         difficulty: stage1.difficulty,
-        displayName: stage1.name,
+        displayName: resolvedStage1Name,
         description: stage1.name,
-        descriptionEn: stage1.nameEn,
+        descriptionEn: audienceLocale === 'ja' ? stage1.nameEn : resolvedStage1Name,
         allowedChords: DEMO_CDE_NOTES,
         enemySpawnRate: 1,
         enemySpawnCount: 1,
@@ -246,7 +257,7 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
     };
     void init();
     return () => { cancelled = true; };
-  }, [demoMode, demoInitialized]);
+  }, [demoMode, demoInitialized, audienceLocale]);
 
   useEffect(() => {
     if (demoMode || lessonMode || iosInitialized) return;
@@ -637,12 +648,17 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
     const nextStage = stagesInCategory.find((s: StageDefinition) => s.stageNumber === nextStageNumber);
     if (!nextStage) return;
 
+    const resolvedNextName = resolveLocalizedRecordField(
+      { name: nextStage.name, name_en: nextStage.nameEn, i18n: nextStage.i18n },
+      'name',
+      audienceLocale,
+    );
     const nextConfig: DifficultyConfig = {
       ...selectedConfig,
       difficulty: nextStage.difficulty,
-      displayName: nextStage.name,
+      displayName: resolvedNextName,
       description: nextStage.name,
-      descriptionEn: nextStage.nameEn,
+      descriptionEn: audienceLocale === 'ja' ? nextStage.nameEn : resolvedNextName,
       allowedChords: nextStage.allowedChords,
       bgmUrl: resolveStageBgmUrl(nextStage, survivalBgmSettings),
     };
@@ -652,7 +668,7 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
     setActiveHintMode(false);
     setScreen('select');
     setTimeout(() => setScreen('game'), 0);
-  }, [activeStageDefinition, selectedConfig, survivalBgmSettings, survivalFreeTierOnly]);
+  }, [activeStageDefinition, selectedConfig, survivalBgmSettings, survivalFreeTierOnly, audienceLocale]);
 
   const survivalOnNextStage = useMemo((): (() => void) | undefined => {
     if (lessonMode || !activeStageDefinition) return undefined;

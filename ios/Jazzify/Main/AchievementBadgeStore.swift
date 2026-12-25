@@ -1,6 +1,37 @@
 import Combine
 import Foundation
 
+/// `badges.i18n` を 1 回だけ取得してメモリに保持する。
+enum AchievementBadgeI18nCache {
+    private static let lock = NSLock()
+    private static var byId: [String: L10n.LocalizedI18nMap] = [:]
+    private static var didLoad = false
+
+    static func i18n(for badgeId: String) -> L10n.LocalizedI18nMap? {
+        lock.lock()
+        defer { lock.unlock() }
+        return byId[badgeId]
+    }
+
+    static func ensureLoaded() async {
+        lock.lock()
+        let shouldLoad = !didLoad
+        lock.unlock()
+        guard shouldLoad else { return }
+        guard let rows = try? await SupabaseService.shared.fetchBadgeI18nCatalog() else { return }
+        var next: [String: L10n.LocalizedI18nMap] = [:]
+        for row in rows {
+            if let i18n = row.i18n, !i18n.isEmpty {
+                next[row.id] = i18n
+            }
+        }
+        lock.lock()
+        byId = next
+        didLoad = true
+        lock.unlock()
+    }
+}
+
 /// 称号獲得状態の共有ストア。UserDefaults に永続化し TopView / 一覧画面で再利用する。
 @MainActor
 final class AchievementBadgeStore: ObservableObject {
@@ -19,7 +50,7 @@ final class AchievementBadgeStore: ObservableObject {
         earnedById = Self.loadPersisted()
     }
 
-    func refresh(userId: UUID, forceSync: Bool, usesEnglishUi: Bool) async {
+    func refresh(userId: UUID, forceSync: Bool, locale: AppLocale) async {
         if isRefreshing { return }
         isRefreshing = true
         defer {
@@ -51,7 +82,7 @@ final class AchievementBadgeStore: ObservableObject {
 
         let (synced, fetched) = await (syncTask, fetchTask)
         if !synced.isEmpty {
-            PlayerLevelHub.shared.ingestAchievementBadges(synced, usesEnglishUi: usesEnglishUi)
+            PlayerLevelHub.shared.ingestAchievementBadges(synced, locale: locale)
         }
         applyBadges(merge(synced: synced, fetched: fetched))
     }

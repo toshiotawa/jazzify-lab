@@ -4,7 +4,9 @@ import {
   isPlayDescentNodeUnlocked,
 } from '@/components/play/defenseDescent/playDescentLayout';
 import { isPlayMapProgressionGate } from '@/components/play/defenseDescent/playMapProgression';
+import type { AppLocale } from '@/i18n/locales';
 import type { PlayMapBlock, PlayMapNode, PlayMapTier } from '@/platform/supabasePlayMap';
+import { playMapNodeDisplayTitle } from '@/utils/playMapCopy';
 
 export type DefenseGuidanceReason = 'tutorial' | 'nextStage';
 
@@ -26,6 +28,7 @@ export interface ResolveDefenseTrainingGuidanceInput {
   nodes: readonly PlayMapNode[];
   clearedNodeIds: ReadonlySet<string>;
   isEnglishCopy?: boolean;
+  locale?: AppLocale;
 }
 
 const DEFENSE_PLAY_TIER: PlayMapTier = 'advanced';
@@ -47,8 +50,21 @@ const findDefenseTutorialNode = (
   return nodes.find((node) => node.blockId === block0.id && node.nodeKind === 'tutorial') ?? null;
 };
 
-const nodeDisplayTitle = (node: PlayMapNode, isEnglishCopy: boolean): string =>
-  (isEnglishCopy ? node.titleEn : node.title);
+const resolveGuidanceLocale = (
+  isEnglishCopy: boolean,
+  locale?: AppLocale,
+): AppLocale => {
+  if (locale) {
+    return locale;
+  }
+  return isEnglishCopy ? 'en' : 'ja';
+};
+
+const nodeDisplayTitle = (
+  node: PlayMapNode,
+  isEnglishCopy: boolean,
+  locale?: AppLocale,
+): string => playMapNodeDisplayTitle(node, resolveGuidanceLocale(isEnglishCopy, locale));
 
 const isBlockFullyCleared = (
   block: PlayMapBlock,
@@ -87,6 +103,7 @@ const resolvePlayableFrontier = (
   clearedNodeIds: ReadonlySet<string>,
   isPremiumMember: boolean,
   isEnglishCopy: boolean,
+  locale?: AppLocale,
 ): Extract<DefenseTrainingGuidance, { kind: 'openDefense' }> | null => {
   const layout = buildPlayDescentLayout(blocks, nodes, tier);
   const frontierId = findFrontierNodeId(layout.blocks, clearedNodeIds, isPremiumMember);
@@ -108,7 +125,7 @@ const resolvePlayableFrontier = (
       kind: 'openDefense',
       tier,
       nodeId: frontierId,
-      nodeTitle: nodeDisplayTitle(frontierNode, isEnglishCopy),
+      nodeTitle: nodeDisplayTitle(frontierNode, isEnglishCopy, locale),
       reason: 'nextStage',
     };
   }
@@ -119,11 +136,12 @@ const resolvePlayableFrontier = (
 const resolveTutorialGuidance = (
   tutorial: PlayMapNode,
   isEnglishCopy: boolean,
+  locale?: AppLocale,
 ): Extract<DefenseTrainingGuidance, { kind: 'openDefense' }> => ({
   kind: 'openDefense',
   tier: DEFENSE_PLAY_TIER,
   nodeId: tutorial.id,
-  nodeTitle: nodeDisplayTitle(tutorial, isEnglishCopy),
+  nodeTitle: nodeDisplayTitle(tutorial, isEnglishCopy, locale),
   reason: 'tutorial',
 });
 
@@ -136,6 +154,7 @@ export function resolveDefenseTrainingGuidance(
     nodes,
     clearedNodeIds,
     isEnglishCopy = false,
+    locale,
   } = input;
 
   if (blocks.length === 0 || nodes.length === 0) {
@@ -147,7 +166,7 @@ export function resolveDefenseTrainingGuidance(
   const floor = sortedTierBlocks(blocks, DEFENSE_PLAY_TIER)[0];
 
   if (tutorial && !tutorialCleared) {
-    return resolveTutorialGuidance(tutorial, isEnglishCopy);
+    return resolveTutorialGuidance(tutorial, isEnglishCopy, locale);
   }
 
   if (!isPremiumMember) {
@@ -158,7 +177,7 @@ export function resolveDefenseTrainingGuidance(
           kind: 'openDefense',
           tier: DEFENSE_PLAY_TIER,
           nodeId: nextStage.id,
-          nodeTitle: nodeDisplayTitle(nextStage, isEnglishCopy),
+          nodeTitle: nodeDisplayTitle(nextStage, isEnglishCopy, locale),
           reason: 'nextStage',
         };
       }
@@ -178,6 +197,7 @@ export function resolveDefenseTrainingGuidance(
     clearedNodeIds,
     true,
     isEnglishCopy,
+    locale,
   );
   if (frontierGuidance) {
     return frontierGuidance;
@@ -223,7 +243,7 @@ export function resolveDefenseTrainingGuidanceAfterTutorial(
     kind: 'openDefense',
     tier: DEFENSE_PLAY_TIER,
     nodeId: stage.id,
-    nodeTitle: nodeDisplayTitle(stage, input.isEnglishCopy ?? false),
+    nodeTitle: nodeDisplayTitle(stage, input.isEnglishCopy ?? false, input.locale),
     reason: 'nextStage',
   };
 }
@@ -248,10 +268,13 @@ export function defenseBlockCompleteBodyCopy(isEnglishCopy: boolean): string {
     : '第1階層をクリアしました。第2階層と先のステージはプレミアムで解放できます。';
 }
 
+const guidanceUsesNonJapaneseCopy = (locale: AppLocale): boolean => locale !== 'ja';
+
 export function defenseGuidancePrimaryLabel(
   guidance: Extract<DefenseTrainingGuidance, { kind: 'openDefense' }>,
-  isEnglishCopy: boolean,
+  locale: AppLocale,
 ): string {
+  const isEnglishCopy = guidanceUsesNonJapaneseCopy(locale);
   if (guidance.reason === 'tutorial') {
     return isEnglishCopy ? 'Start first-time setup' : 'はじめての設定を始める';
   }
@@ -270,9 +293,10 @@ export function defenseResultNextStepLabel(
 }
 
 export function trainingGuidancePrimaryLabel(
-  isEnglishCopy: boolean,
+  locale: AppLocale,
   todayStreakUpdated: boolean,
 ): string {
+  const isEnglishCopy = guidanceUsesNonJapaneseCopy(locale);
   if (todayStreakUpdated) {
     return isEnglishCopy ? 'Go to Training' : 'トレーニングへ';
   }
@@ -281,9 +305,10 @@ export function trainingGuidancePrimaryLabel(
 
 export function defenseGuidanceBodyCopy(
   guidance: DefenseTrainingGuidance,
-  isEnglishCopy: boolean,
+  locale: AppLocale,
   todayStreakUpdated = false,
 ): string | null {
+  const isEnglishCopy = guidanceUsesNonJapaneseCopy(locale);
   if (guidance.kind === 'openDefense') {
     const quotedTitle = isEnglishCopy
       ? `"${guidance.nodeTitle}"`

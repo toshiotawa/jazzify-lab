@@ -1,5 +1,14 @@
 import { getSupabaseClient, fetchWithCache, clearCacheByPattern } from './supabaseClient';
+import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
 import { FantasyStage, FantasyStageUsageType } from '../types';
+
+const withFantasyStageI18n = (stage: FantasyStage): FantasyStage => ({
+  ...stage,
+  i18n: parseLocalizedI18nMap(stage.i18n),
+});
+
+const withFantasyStagesI18n = (stages: FantasyStage[] | null | undefined): FantasyStage[] =>
+  (stages ?? []).map(withFantasyStageI18n);
 
 /**
  * ファンタジーステージ一覧を取得（デフォルトで全ステージを返す）
@@ -21,7 +30,7 @@ export async function fetchFantasyStages(): Promise<FantasyStage[]> {
     throw error;
   }
   
-  return data || [];
+  return withFantasyStagesI18n(data);
 }
 
 /**
@@ -49,7 +58,7 @@ export async function fetchFantasyStagesByUsageType(
     throw error;
   }
   
-  return data || [];
+  return withFantasyStagesI18n(data);
 }
 
 /**
@@ -87,7 +96,7 @@ export async function fetchLessonOnlyFantasyStages(): Promise<FantasyStage[]> {
     throw error;
   }
   
-  return data || [];
+  return withFantasyStagesI18n(data);
 }
 
 /**
@@ -116,7 +125,7 @@ export async function fetchFantasyStageById(stageId: string, options?: { skipCac
     throw new Error('Fantasy stage not found');
   }
   
-  return data as FantasyStage;
+  return withFantasyStageI18n(data as FantasyStage);
 }
 
 /**
@@ -167,7 +176,7 @@ export async function fetchFantasyStageByNumber(stageNumber: string, stageTier: 
     throw error;
   }
   
-  return data as FantasyStage;
+  return withFantasyStageI18n(data as FantasyStage);
 }
 
 /**
@@ -189,7 +198,7 @@ export async function fetchActiveFantasyStages(): Promise<FantasyStage[]> {
     throw error;
   }
   
-  return data || [];
+  return withFantasyStagesI18n(data);
 }
 
 /**
@@ -341,7 +350,7 @@ export async function createFantasyStage(payload: UpsertFantasyStagePayload): Pr
     .select('*')
     .single();
   if (error) throw error;
-  return data as FantasyStage;
+  return withFantasyStageI18n(data as FantasyStage);
 }
 
 /**
@@ -356,7 +365,7 @@ export async function updateFantasyStage(id: string, payload: Partial<UpsertFant
     .select('*')
     .single();
   if (error) throw error;
-  return data as FantasyStage;
+  return withFantasyStageI18n(data as FantasyStage);
 }
 
 /**

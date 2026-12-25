@@ -1,0 +1,2 @@
+/* Microphone permission (system dialog when WebView requests getUserMedia) */
+"NSMicrophoneUsageDescription" = "Le microphone est utilisé pour capter votre jeu afin de détecter la hauteur des notes.";

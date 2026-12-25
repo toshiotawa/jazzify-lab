@@ -1,5 +1,15 @@
 import { getSupabaseClient, fetchWithCache, clearSupabaseCache } from '@/platform/supabaseClient';
 import { requireUserId } from '@/platform/authHelpers';
+import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
+import type { AppLocale, LocalizedI18nMap } from '@/i18n/locales';
+
+const withAnnouncementI18n = (row: Announcement): Announcement => ({
+  ...row,
+  i18n: parseLocalizedI18nMap(row.i18n),
+});
+
+const withAnnouncementsI18n = (rows: Announcement[] | null | undefined): Announcement[] =>
+  (rows ?? []).map(withAnnouncementI18n);
 
 export interface Announcement {
   id: string;
@@ -10,6 +20,7 @@ export interface Announcement {
   title_en?: string | null;
   content_en?: string | null;
   link_text_en?: string | null;
+  i18n?: LocalizedI18nMap | null;
   publish_ja: boolean;
   publish_en: boolean;
   is_active: boolean;
@@ -65,16 +76,17 @@ export async function fetchAllAnnouncements(): Promise<Announcement[]> {
   );
 
   if (error) throw new Error(`お知らせの取得に失敗しました: ${error.message}`);
-  return data || [];
+  return withAnnouncementsI18n(data);
 }
 
 /**
  * アクティブなお知らせを言語ベースで取得（ユーザー向け）
- * @param locale 'ja' | 'en' - ユーザーの言語設定
+ * @param locale AppLocale - ユーザーの言語設定（非 `ja` は `publish_en` で絞り込み、キャッシュも `en` に正規化）
  */
-export async function fetchActiveAnnouncements(locale: 'ja' | 'en' = 'ja'): Promise<Announcement[]> {
-  const publishCol = locale === 'en' ? 'publish_en' : 'publish_ja';
-  const cacheKey = `announcements:active:${locale}`;
+export async function fetchActiveAnnouncements(locale: AppLocale = 'ja'): Promise<Announcement[]> {
+  const publishLocale = locale === 'ja' ? 'ja' : 'en';
+  const publishCol = publishLocale === 'en' ? 'publish_en' : 'publish_ja';
+  const cacheKey = `announcements:active:${publishLocale}`;
   const { data, error } = await fetchWithCache(
     cacheKey,
     async () => await getSupabaseClient()
@@ -87,7 +99,7 @@ export async function fetchActiveAnnouncements(locale: 'ja' | 'en' = 'ja'): Prom
   );
 
   if (error) throw new Error(`Failed to fetch announcements: ${error.message}`);
-  return data || [];
+  return withAnnouncementsI18n(data);
 }
 
 /**

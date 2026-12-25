@@ -1,4 +1,9 @@
 import type { BillingCurrency } from '@/utils/billingCurrency';
+import {
+  resolveLocalizedRecordField,
+  type AppLocale,
+  type LocalizedI18nMap,
+} from '@/i18n/locales';
 
 export type CampaignTargetPlan =
   | 'premium_monthly'
@@ -36,6 +41,7 @@ export interface ActiveBillingCampaign {
   copy_en: string;
   discounted_price_label_ja: string;
   discounted_price_label_en: string;
+  i18n?: LocalizedI18nMap | null;
 }
 
 export interface BillingCampaignRecord extends ActiveBillingCampaign {
@@ -107,13 +113,49 @@ export const selectMatchingBillingCampaign = (
   return matched[0] ?? null;
 };
 
+const resolveCampaignField = (
+  campaign: ActiveBillingCampaign,
+  field: 'badge_text' | 'copy' | 'discounted_price_label',
+  jaValue: string,
+  enValue: string,
+  locale: AppLocale,
+): string => resolveLocalizedRecordField(
+  {
+    [field]: locale === 'ja' ? jaValue : '',
+    [`${field}_en`]: enValue,
+    i18n: campaign.i18n,
+  },
+  field,
+  locale,
+).trim();
+
 export const campaignDisplayTexts = (
   campaign: ActiveBillingCampaign,
   isEnglishCopy: boolean,
-): { badge: string; copy: string; discountedPriceLabel: string } => ({
-  badge: (isEnglishCopy ? campaign.badge_text_en : campaign.badge_text_ja).trim(),
-  copy: (isEnglishCopy ? campaign.copy_en : campaign.copy_ja).trim(),
-  discountedPriceLabel: (
-    isEnglishCopy ? campaign.discounted_price_label_en : campaign.discounted_price_label_ja
-  ).trim(),
-});
+  locale?: AppLocale,
+): { badge: string; copy: string; discountedPriceLabel: string } => {
+  const resolvedLocale: AppLocale = locale ?? (isEnglishCopy ? 'en' : 'ja');
+  return {
+    badge: resolveCampaignField(
+      campaign,
+      'badge_text',
+      campaign.badge_text_ja,
+      campaign.badge_text_en,
+      resolvedLocale,
+    ),
+    copy: resolveCampaignField(
+      campaign,
+      'copy',
+      campaign.copy_ja,
+      campaign.copy_en,
+      resolvedLocale,
+    ),
+    discountedPriceLabel: resolveCampaignField(
+      campaign,
+      'discounted_price_label',
+      campaign.discounted_price_label_ja,
+      campaign.discounted_price_label_en,
+      resolvedLocale,
+    ),
+  };
+};

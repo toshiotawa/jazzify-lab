@@ -41,7 +41,7 @@ const collectLpGlyphs = () => {
     }
   }
 
-  for (const fileName of ['index.html', 'index-en.html', 'index-de.html', 'index-fr.html', 'index-ko.html', 'index-zh-hant.html', 'index-it.html', 'index-es.html']) {
+  for (const fileName of ['index.html', 'index-en.html']) {
     const htmlPath = join(root, fileName);
     if (!existsSync(htmlPath)) continue;
     const html = readFileSync(htmlPath, 'utf8')

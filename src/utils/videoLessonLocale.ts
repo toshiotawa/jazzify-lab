@@ -3,7 +3,13 @@
  * 英語 URL が未登録・空白のみのときは日本語にフォールバックする。
  */
 
+import type { AppLocale, LocalizedI18nMap } from '@/i18n/locales';
+import { resolveLocalizedRecordField } from '@/i18n/locales';
+
 export interface VideoLessonStageLocaleSource {
+  title?: string;
+  title_en?: string | null;
+  i18n?: LocalizedI18nMap | null;
   video_url: string;
   video_url_en?: string | null;
   duration_sec?: number | null;
@@ -55,3 +61,17 @@ export function resolveVideoLessonSource(
     locale: 'ja',
   };
 }
+
+export const videoLessonDisplayTitle = (
+  stage: Pick<VideoLessonStageLocaleSource, 'title' | 'title_en' | 'i18n'> & { title: string },
+  locale: AppLocale,
+): string =>
+  resolveLocalizedRecordField(
+    {
+      title: stage.title,
+      title_en: stage.title_en,
+      i18n: stage.i18n,
+    },
+    'title',
+    locale,
+  );

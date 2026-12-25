@@ -453,7 +453,7 @@ final class SurvivalGameSession: SurvivalPlaySession {
                         await MainActor.run {
                             PlayerLevelHub.shared.ingestAchievementBadges(
                                 badges,
-                                usesEnglishUi: self.usesEnglishToastCopy
+                                locale: self.usesEnglishToastCopy ? .en : .ja
                             )
                         }
                     } catch {
@@ -479,7 +479,7 @@ final class SurvivalGameSession: SurvivalPlaySession {
                             await MainActor.run {
                                 PlayerLevelHub.shared.ingestAchievementBadges(
                                     badges,
-                                    usesEnglishUi: self.usesEnglishToastCopy
+                                    locale: self.usesEnglishToastCopy ? .en : .ja
                                 )
                             }
                         } catch {

@@ -13,7 +13,12 @@ import {
   isActiveBadgeCategory,
   type BadgeDefinition,
 } from '@/utils/badgeDefinitions';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import {
+  badgeDefinitionDisplayCondition,
+  badgeDefinitionDisplayName,
+} from '@/utils/badgeDisplayCopy';
+import { loadBadgeI18nOverlay } from '@/platform/supabaseBadgeI18n';
 import { syncAndToastUserBadges } from '@/utils/badgeToasts';
 import { FantasySoundManager } from '@/utils/FantasySoundManager';
 import { SurvivalMapAudio } from '@/utils/SurvivalMapAudio';
@@ -43,6 +48,15 @@ const AchievementsPage: React.FC = () => {
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+
+  useEffect(() => {
+    void loadBadgeI18nOverlay();
+  }, []);
 
   useEffect(() => {
     void SurvivalMapAudio.stopBgm();
@@ -170,7 +184,7 @@ const AchievementsPage: React.FC = () => {
                         <div className="relative w-16 h-16 shrink-0">
                           <img
                             src={badge.imagePath}
-                            alt={isEnglishCopy ? badge.nameEn : badge.nameJa}
+                            alt={badgeDefinitionDisplayName(badge, audienceLocale)}
                             className={`w-16 h-16 object-contain ${earned ? '' : 'grayscale opacity-35'}`}
                             draggable={false}
                           />
@@ -183,7 +197,7 @@ const AchievementsPage: React.FC = () => {
                         <div className="min-w-0">
                           <div className="text-xs text-amber-200">Rank {badge.rank}</div>
                           <div className="font-semibold text-sm text-white break-words">
-                            {isEnglishCopy ? badge.nameEn : badge.nameJa}
+                            {badgeDefinitionDisplayName(badge, audienceLocale)}
                           </div>
                           <div className="text-xs text-slate-400 mt-1 break-words">
                             {earned
@@ -215,7 +229,7 @@ const AchievementsPage: React.FC = () => {
                   {isEnglishCopy ? 'Title detail' : '称号詳細'}
                 </p>
                 <h2 id="achievement-detail-title" className="text-xl font-bold mt-1">
-                  {isEnglishCopy ? selectedBadge.nameEn : selectedBadge.nameJa}
+                  {badgeDefinitionDisplayName(selectedBadge, audienceLocale)}
                 </h2>
               </div>
               <button
@@ -231,7 +245,7 @@ const AchievementsPage: React.FC = () => {
             <div className="mt-5 flex justify-center">
               <img
                 src={selectedBadge.imagePath}
-                alt={isEnglishCopy ? selectedBadge.nameEn : selectedBadge.nameJa}
+                alt={badgeDefinitionDisplayName(selectedBadge, audienceLocale)}
                 className={`w-36 h-36 object-contain ${selectedEarned ? '' : 'grayscale opacity-35'}`}
                 draggable={false}
               />
@@ -241,7 +255,7 @@ const AchievementsPage: React.FC = () => {
               <div>
                 <dt className="text-slate-400">{isEnglishCopy ? 'Condition' : '獲得条件'}</dt>
                 <dd className="mt-1 text-white">
-                  {isEnglishCopy ? selectedBadge.conditionEn : selectedBadge.conditionJa}
+                  {badgeDefinitionDisplayCondition(selectedBadge, audienceLocale)}
                 </dd>
               </div>
               <div>

@@ -293,7 +293,7 @@ struct LessonJourneyView: View {
             let hadLessons = !lessons.isEmpty
             await loadCourseContentIfNeeded()
             let needsFreeTierRecompute = courseKind.freeMaxBlockNumber != nil && !appState.isPremium
-            if !hadLessons || locale == .en || needsFreeTierRecompute {
+            if !hadLessons || locale != .ja || needsFreeTierRecompute {
                 recomputeJourney()
             }
             scheduleFrontierPrefetchIfNeeded()
@@ -394,7 +394,7 @@ struct LessonJourneyView: View {
     // MARK: - Helpers
 
     private func blockLabel(for lesson: Lesson) -> String {
-        if locale == .en, let en = lesson.blockNameEn, !en.isEmpty { return en }
+        if locale != .ja, let en = lesson.blockNameEn, !en.isEmpty { return en }
         if let name = lesson.blockName, !name.isEmpty { return name }
         let bn = lesson.blockNumber ?? 1
         return locale == .ja ? "ブロック \(bn)" : "Block \(bn)"
@@ -834,7 +834,7 @@ private struct LessonJourneyMapContent: View {
 
     private func bandLabels(for block: LessonJourneyBlockLayout) -> (main: String, sub: String?) {
         let en = block.blockNameEn?.isEmpty == false ? block.blockNameEn : nil
-        if locale == .en {
+        if locale != .ja {
             if let en {
                 return (main: en, sub: nil)
             }

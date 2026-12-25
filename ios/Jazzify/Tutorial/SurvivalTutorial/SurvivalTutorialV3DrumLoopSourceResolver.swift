@@ -38,7 +38,7 @@ enum SurvivalTutorialV3DemoPlayAudioResolver {
     ) -> String? {
         let audio = scene.audio
         let drumLoop = script.audioTracks?.drum_loop
-        let isEnglish = locale == .en
+        let isEnglish = locale != .ja
 
         let localeUrl: String? = {
             if isEnglish {

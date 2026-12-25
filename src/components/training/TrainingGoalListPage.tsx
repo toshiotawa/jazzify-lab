@@ -7,12 +7,15 @@ import {
 } from '@/game/training/trainingGoalProgress';
 import type { TrainingGoalSet, TrainingScoreSummary } from '@/game/training/trainingTypes';
 import { cn } from '@/utils/cn';
+import type { AppLocale } from '@/i18n/locales';
+import { trainingDisplayTitle } from '@/utils/trainingCopy';
 
 interface TrainingGoalListPageProps {
   readonly goalSets: readonly TrainingGoalSet[];
   readonly activeGoalSetId: string | null;
   readonly summaryByTrainingId: ReadonlyMap<string, TrainingScoreSummary>;
   readonly isEnglish: boolean;
+  readonly audienceLocale: AppLocale;
   readonly onBack: () => void;
   readonly onSelectGoal: (goalSetId: string) => void;
 }
@@ -22,6 +25,7 @@ export const TrainingGoalListPage: React.FC<TrainingGoalListPageProps> = ({
   activeGoalSetId,
   summaryByTrainingId,
   isEnglish,
+  audienceLocale,
   onBack,
   onSelectGoal,
 }) => {
@@ -62,7 +66,7 @@ export const TrainingGoalListPage: React.FC<TrainingGoalListPageProps> = ({
                       </p>
                     )}
                     <p className="font-semibold text-white">
-                      {isEnglish ? goalSet.titleEn : goalSet.titleJa}
+                      {trainingDisplayTitle(goalSet, audienceLocale)}
                     </p>
                     <p className="mt-1 text-sm tabular-nums text-indigo-100">
                       {progress.percent}% ({progress.cleared}/{progress.total})

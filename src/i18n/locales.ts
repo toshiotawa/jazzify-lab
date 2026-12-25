@@ -15,7 +15,7 @@ export type AppLocale = (typeof SUPPORTED_LOCALES)[number];
  * Subdomains live and selectable in public UI / browser auto-detection.
  * Add each locale here when its rollout phase goes live.
  */
-export const PUBLISHED_LOCALES: readonly AppLocale[] = ['ja', 'en', 'de'];
+export const PUBLISHED_LOCALES: readonly AppLocale[] = ['ja', 'en', 'de', 'fr'];
 
 const PUBLISHED_LOCALE_SET: ReadonlySet<AppLocale> = new Set(PUBLISHED_LOCALES);
 

@@ -12,6 +12,10 @@ import {
 } from './SurvivalStageDefinitions';
 import { getStageKillQuotaForStage } from './survivalFirstBlockStage';
 import type { ResolvedSurvivalLessonRuntime } from '@/utils/survivalLessonConfig';
+import { resolveLocalizedRecordField, type AppLocale } from '@/i18n/locales';
+import { useAuthStore } from '@/stores/authStore';
+import { useGeoStore } from '@/stores/geoStore';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 
 export type SurvivalRunPrepVariant = 'lesson' | 'map' | 'balloon_rush';
 
@@ -41,6 +45,16 @@ const SurvivalRunPrepModal: React.FC<SurvivalRunPrepModalProps> = ({
   onCancel,
   onConfirm,
 }) => {
+  const profile = useAuthStore((state) => state.profile);
+  const geoCountry = useGeoStore((state) => state.country);
+  const resolvedLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const audienceLocale: AppLocale = isEnglishCopy
+    ? (resolvedLocale === 'ja' ? 'en' : resolvedLocale)
+    : 'ja';
   const [hintLocal, setHintLocal] = useState(initialHintMode);
   const [autoRunLocal, setAutoRunLocal] = useState(initialAutoRun);
   const showCodeRunControl = stage?.playMode === 'code_run' && variant === 'lesson';
@@ -75,7 +89,11 @@ const SurvivalRunPrepModal: React.FC<SurvivalRunPrepModalProps> = ({
 
   const modeLine = formatSurvivalStageModeLabel(stage, isEnglishCopy);
   const encounterLine = formatSurvivalEncounterLabel(stage, isEnglishCopy);
-  const stageTitle = isEnglishCopy ? stage.nameEn : stage.name;
+  const stageTitle = resolveLocalizedRecordField(
+    { name: stage.name, name_en: stage.nameEn, i18n: stage.i18n },
+    'name',
+    audienceLocale,
+  );
 
   const practiceLabel = isEnglishCopy ? 'Practice (HINT)' : '練習（HINT）';
   const realLabel = isEnglishCopy ? 'Performance' : '本番';

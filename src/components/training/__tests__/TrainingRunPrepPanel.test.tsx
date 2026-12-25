@@ -29,6 +29,7 @@ describe('TrainingRunPrepPanel', () => {
       <TrainingRunPrepPanel
         training={training}
         isEnglish={false}
+        audienceLocale="ja"
         onStartPractice={onStartPractice}
         onStartPerformance={onStartPerformance}
       />,

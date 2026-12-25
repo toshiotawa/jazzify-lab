@@ -1,8 +1,9 @@
 import { getSupabaseClient } from '@/platform/supabaseClient';
+import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
 import type { VideoLessonStage } from '@/types';
 
 const STAGE_SELECT = `
-  id, slug, title, title_en, description, description_en,
+  id, slug, title, title_en, description, description_en, i18n,
   video_url, video_url_en, duration_sec, duration_en_sec,
   thumbnail_url, thumbnail_url_en, required_watch_ratio, is_active,
   created_at, updated_at
@@ -31,6 +32,7 @@ const rowToStage = (row: Record<string, unknown>): VideoLessonStage | null => {
     title_en: typeof row.title_en === 'string' ? row.title_en : null,
     description: typeof row.description === 'string' ? row.description : null,
     description_en: typeof row.description_en === 'string' ? row.description_en : null,
+    i18n: parseLocalizedI18nMap(row.i18n),
     video_url: videoUrl,
     video_url_en: typeof row.video_url_en === 'string' ? row.video_url_en : null,
     duration_sec: typeof row.duration_sec === 'number' ? row.duration_sec : null,

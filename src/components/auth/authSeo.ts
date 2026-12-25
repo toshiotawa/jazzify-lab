@@ -24,6 +24,11 @@ const AUTH_SEO: Record<AuthLandingMode, { ja: AuthLandingSeoMeta; en: AuthLandin
       description:
         'Erstelle ein kostenloses Jazzify-Konto und lerne Jazz spielerisch mit MIDI-Keyboard oder Mikrofon.',
     },
+    fr: {
+      title: 'Inscription — Jazzify',
+      description:
+        'Créez un compte Jazzify gratuit et apprenez le jazz en jouant avec un clavier MIDI ou un micro.',
+    },
   },
   login: {
     ja: {
@@ -37,6 +42,10 @@ const AUTH_SEO: Record<AuthLandingMode, { ja: AuthLandingSeoMeta; en: AuthLandin
     de: {
       title: 'Anmelden — Jazzify',
       description: 'Melde dich mit deiner E-Mail-Adresse und einem Bestätigungscode bei Jazzify an.',
+    },
+    fr: {
+      title: 'Connexion — Jazzify',
+      description: 'Connectez-vous à Jazzify avec votre adresse e-mail et un code de vérification.',
     },
   },
 };

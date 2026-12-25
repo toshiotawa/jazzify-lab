@@ -27,17 +27,50 @@ struct PlayMapBlock: Codable, Identifiable, Sendable {
     let blockKey: String
     let label: String
     let labelEn: String
+    let i18n: L10n.LocalizedI18nMap?
     let sortOrder: Int
 
     enum CodingKeys: String, CodingKey {
-        case id, mode, tier, label
+        case id, mode, tier, label, i18n
         case blockKey = "block_key"
         case labelEn = "label_en"
         case sortOrder = "sort_order"
     }
 
+    init(
+        id: UUID,
+        mode: PlayMapMode,
+        tier: PlayMapTier,
+        blockKey: String,
+        label: String,
+        labelEn: String,
+        sortOrder: Int,
+        i18n: L10n.LocalizedI18nMap? = nil
+    ) {
+        self.id = id
+        self.mode = mode
+        self.tier = tier
+        self.blockKey = blockKey
+        self.label = label
+        self.labelEn = labelEn
+        self.i18n = i18n
+        self.sortOrder = sortOrder
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        mode = try container.decode(PlayMapMode.self, forKey: .mode)
+        tier = try container.decode(PlayMapTier.self, forKey: .tier)
+        blockKey = try container.decode(String.self, forKey: .blockKey)
+        label = try container.decode(String.self, forKey: .label)
+        labelEn = try container.decode(String.self, forKey: .labelEn)
+        i18n = L10n.decodeI18n(from: container, forKey: .i18n)
+        sortOrder = try container.decode(Int.self, forKey: .sortOrder)
+    }
+
     func localizedLabel(_ locale: AppLocale) -> String {
-        locale == .en ? (labelEn.isEmpty ? label : labelEn) : label
+        L10n.localizedField(i18n: i18n, field: "label", ja: label, en: labelEn, locale: locale)
     }
 }
 
@@ -52,12 +85,13 @@ struct PlayMapNode: Codable, Identifiable, Sendable {
     let lessonId: UUID?
     let title: String
     let titleEn: String
+    let i18n: L10n.LocalizedI18nMap?
     let requiredRank: CodeRunLetterRank
     let difficultyLevel: Int?
     let tutorialKey: String?
 
     enum CodingKeys: String, CodingKey {
-        case id, title
+        case id, title, i18n
         case blockId = "block_id"
         case sortOrder = "sort_order"
         case nodeKind = "node_kind"
@@ -71,8 +105,58 @@ struct PlayMapNode: Codable, Identifiable, Sendable {
         case tutorialKey = "tutorial_key"
     }
 
+    init(
+        id: UUID,
+        blockId: UUID,
+        sortOrder: Int,
+        nodeKind: PlayMapNodeKind,
+        survivalMapCategory: String?,
+        survivalStageNumber: Int?,
+        defenseStageId: String?,
+        lessonId: UUID?,
+        title: String,
+        titleEn: String,
+        requiredRank: CodeRunLetterRank,
+        difficultyLevel: Int?,
+        tutorialKey: String?,
+        i18n: L10n.LocalizedI18nMap? = nil
+    ) {
+        self.id = id
+        self.blockId = blockId
+        self.sortOrder = sortOrder
+        self.nodeKind = nodeKind
+        self.survivalMapCategory = survivalMapCategory
+        self.survivalStageNumber = survivalStageNumber
+        self.defenseStageId = defenseStageId
+        self.lessonId = lessonId
+        self.title = title
+        self.titleEn = titleEn
+        self.i18n = i18n
+        self.requiredRank = requiredRank
+        self.difficultyLevel = difficultyLevel
+        self.tutorialKey = tutorialKey
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        blockId = try container.decode(UUID.self, forKey: .blockId)
+        sortOrder = try container.decode(Int.self, forKey: .sortOrder)
+        nodeKind = try container.decode(PlayMapNodeKind.self, forKey: .nodeKind)
+        survivalMapCategory = try container.decodeIfPresent(String.self, forKey: .survivalMapCategory)
+        survivalStageNumber = try container.decodeIfPresent(Int.self, forKey: .survivalStageNumber)
+        defenseStageId = try container.decodeIfPresent(String.self, forKey: .defenseStageId)
+        lessonId = try container.decodeIfPresent(UUID.self, forKey: .lessonId)
+        title = try container.decode(String.self, forKey: .title)
+        titleEn = try container.decode(String.self, forKey: .titleEn)
+        i18n = L10n.decodeI18n(from: container, forKey: .i18n)
+        requiredRank = try container.decode(CodeRunLetterRank.self, forKey: .requiredRank)
+        difficultyLevel = try container.decodeIfPresent(Int.self, forKey: .difficultyLevel)
+        tutorialKey = try container.decodeIfPresent(String.self, forKey: .tutorialKey)
+    }
+
     func localizedTitle(_ locale: AppLocale) -> String {
-        locale == .en ? (titleEn.isEmpty ? title : titleEn) : title
+        L10n.localizedField(i18n: i18n, field: "title", ja: title, en: titleEn, locale: locale)
     }
 
     func resolvedDefenseDifficultyLevel(stageLevel: Int) -> Int {

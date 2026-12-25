@@ -30,7 +30,7 @@ struct EarTrainingTutorialDialogueBattleView: View {
         self.intervalSeconds = intervalSeconds
         self.fixedLandscapeSize = fixedLandscapeSize
         self.onComplete = onComplete
-        _driver = StateObject(wrappedValue: EarTrainingTutorialDialogueBattleDriver(isEnglishCopy: locale == .en))
+        _driver = StateObject(wrappedValue: EarTrainingTutorialDialogueBattleDriver(isEnglishCopy: locale != .ja))
     }
 
     var body: some View {

@@ -182,7 +182,7 @@ struct SurvivalDescentView: View {
     }
 
     private func depthLabel(for blockIndex: Int) -> String {
-        locale == .en ? "FLOOR \(blockIndex + 1)" : "第\(blockIndex + 1)階層"
+        locale != .ja ? "FLOOR \(blockIndex + 1)" : "第\(blockIndex + 1)階層"
     }
 
     // MARK: - Scroll

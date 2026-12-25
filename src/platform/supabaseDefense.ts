@@ -2,6 +2,8 @@
  * Defense mode Supabase fetch / clear persistence.
  */
 import { getSupabaseClient } from '@/platform/supabaseClient';
+import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
+import type { LocalizedI18nMap } from '@/i18n/locales';
 import {
   DEFENSE_PHRASE_LOOP_LOGS_MAX_ITEMS,
   type DefensePhraseLoopLogPayload,
@@ -43,6 +45,7 @@ interface StageRow {
   stage_number: number;
   title: string;
   title_en: string;
+  i18n?: LocalizedI18nMap | null;
   bpm: number;
   beats_per_bar: number;
   phrase_bars: number;
@@ -186,7 +189,7 @@ export async function fetchDefenseStageDetail(stageId: string): Promise<DefenseS
   const supabase = getSupabaseClient();
 
   const baseColumns = `
-      id, slug, stage_number, title, title_en, bpm, beats_per_bar, phrase_bars,
+      id, slug, stage_number, title, title_en, i18n, bpm, beats_per_bar, phrase_bars,
       progression_bars, audio_registration_mode, audio_url, melody_audio_url,
       staff_layout, attack_trigger, key_fifths, required_completion_count, difficulty_level,
       survive_seconds, player_hp, production_staff_hint_mode, production_keyboard_hint_mode,
@@ -319,6 +322,7 @@ export async function fetchDefenseStageDetail(stageId: string): Promise<DefenseS
     stageNumber: stage.stage_number,
     title: stage.title,
     titleEn: stage.title_en,
+    i18n: parseLocalizedI18nMap(stage.i18n),
     bpm: Number(stage.bpm),
     beatsPerBar: stage.beats_per_bar,
     audioRegistrationMode,

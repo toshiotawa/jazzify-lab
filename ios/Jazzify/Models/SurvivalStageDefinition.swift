@@ -233,6 +233,48 @@ struct SurvivalStageRow: Decodable, Sendable {
     let auto_run_map_id: String?
     let run_time_limit_sec: Int?
     let run_dialogue_script: SurvivalRunDialogueScript?
+    let i18n: L10n.LocalizedI18nMap?
+
+    private enum CodingKeys: String, CodingKey {
+        case map_category, stage_number, stage_type, play_mode, name, name_en, difficulty
+        case chord_suffix, chord_display_name, chord_display_name_en
+        case root_pattern, root_pattern_name, root_pattern_name_en
+        case block_key, is_mixed_stage, mixed_group_key, lesson_only, grand_staff_mode
+        case chord_progression, production_staff_hint_mode, production_keyboard_hint_mode
+        case hide_chord_names_in_battle, run_map_id, auto_run_map_id
+        case run_time_limit_sec, run_dialogue_script, i18n
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        map_category = try c.decodeIfPresent(String.self, forKey: .map_category)
+        stage_number = try c.decode(Int.self, forKey: .stage_number)
+        stage_type = try c.decode(String.self, forKey: .stage_type)
+        play_mode = try c.decodeIfPresent(String.self, forKey: .play_mode)
+        name = try c.decode(String.self, forKey: .name)
+        name_en = try c.decode(String.self, forKey: .name_en)
+        difficulty = try c.decode(String.self, forKey: .difficulty)
+        chord_suffix = try c.decodeIfPresent(String.self, forKey: .chord_suffix)
+        chord_display_name = try c.decodeIfPresent(String.self, forKey: .chord_display_name)
+        chord_display_name_en = try c.decodeIfPresent(String.self, forKey: .chord_display_name_en)
+        root_pattern = try c.decodeIfPresent(String.self, forKey: .root_pattern)
+        root_pattern_name = try c.decodeIfPresent(String.self, forKey: .root_pattern_name)
+        root_pattern_name_en = try c.decodeIfPresent(String.self, forKey: .root_pattern_name_en)
+        block_key = try c.decode(String.self, forKey: .block_key)
+        is_mixed_stage = try c.decodeIfPresent(Bool.self, forKey: .is_mixed_stage)
+        mixed_group_key = try c.decodeIfPresent(String.self, forKey: .mixed_group_key)
+        lesson_only = try c.decodeIfPresent(Bool.self, forKey: .lesson_only)
+        grand_staff_mode = try c.decodeIfPresent(Bool.self, forKey: .grand_staff_mode)
+        chord_progression = try c.decodeIfPresent([SurvivalChordProgressionEntry].self, forKey: .chord_progression)
+        production_staff_hint_mode = try c.decodeIfPresent(String.self, forKey: .production_staff_hint_mode)
+        production_keyboard_hint_mode = try c.decodeIfPresent(String.self, forKey: .production_keyboard_hint_mode)
+        hide_chord_names_in_battle = try c.decodeIfPresent(Bool.self, forKey: .hide_chord_names_in_battle)
+        run_map_id = try c.decodeIfPresent(String.self, forKey: .run_map_id)
+        auto_run_map_id = try c.decodeIfPresent(String.self, forKey: .auto_run_map_id)
+        run_time_limit_sec = try c.decodeIfPresent(Int.self, forKey: .run_time_limit_sec)
+        run_dialogue_script = try c.decodeIfPresent(SurvivalRunDialogueScript.self, forKey: .run_dialogue_script)
+        i18n = L10n.decodeI18n(from: c, forKey: .i18n)
+    }
 }
 
 struct SurvivalRunDialogueScript: Codable, Sendable, Hashable {
@@ -291,6 +333,25 @@ struct SurvivalStageBlockRow: Decodable, Sendable {
     let player_max_hp: Int?
     let kill_quota: Int?
     let boss_max_hp: Int?
+    let i18n: L10n.LocalizedI18nMap?
+
+    private enum CodingKeys: String, CodingKey {
+        case map_category, block_key, label, label_en, sort_order
+        case player_max_hp, kill_quota, boss_max_hp, i18n
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        map_category = try c.decode(String.self, forKey: .map_category)
+        block_key = try c.decode(String.self, forKey: .block_key)
+        label = try c.decode(String.self, forKey: .label)
+        label_en = try c.decode(String.self, forKey: .label_en)
+        sort_order = try c.decodeIfPresent(Int.self, forKey: .sort_order)
+        player_max_hp = try c.decodeIfPresent(Int.self, forKey: .player_max_hp)
+        kill_quota = try c.decodeIfPresent(Int.self, forKey: .kill_quota)
+        boss_max_hp = try c.decodeIfPresent(Int.self, forKey: .boss_max_hp)
+        i18n = L10n.decodeI18n(from: c, forKey: .i18n)
+    }
 }
 
 /// `survival_composite_phrase_stages` 1 行（Web の composite stage fetch と同列）。
@@ -350,6 +411,7 @@ struct SurvivalStageDefinition: Identifiable, Sendable, Hashable {
     let autoRunMapId: String?
     let runTimeLimitSec: Int?
     let runDialogueScript: SurvivalRunDialogueScript?
+    let i18n: L10n.LocalizedI18nMap?
 
     init(
         mapCategory: SurvivalMapCategory,
@@ -381,7 +443,8 @@ struct SurvivalStageDefinition: Identifiable, Sendable, Hashable {
         runMapId: String? = nil,
         autoRunMapId: String? = nil,
         runTimeLimitSec: Int? = nil,
-        runDialogueScript: SurvivalRunDialogueScript? = nil
+        runDialogueScript: SurvivalRunDialogueScript? = nil,
+        i18n: L10n.LocalizedI18nMap? = nil
     ) {
         self.mapCategory = mapCategory
         self.stageNumber = stageNumber
@@ -413,6 +476,7 @@ struct SurvivalStageDefinition: Identifiable, Sendable, Hashable {
         self.autoRunMapId = autoRunMapId
         self.runTimeLimitSec = runTimeLimitSec
         self.runDialogueScript = runDialogueScript
+        self.i18n = i18n
     }
 
     /// `Identifiable` 用 ID。マップ間で `stageNumber` が重複し得るため、`mapCategory` を含めて一意化する。
@@ -445,19 +509,18 @@ struct SurvivalStageDefinition: Identifiable, Sendable, Hashable {
     }
 
     func localizedName(_ locale: AppLocale) -> String {
-        if locale == .en {
-            let en = nameEn.trimmingCharacters(in: .whitespacesAndNewlines)
-            return en.isEmpty ? "" : en
+        if locale == .ja {
+            return nameJa
         }
-        return nameJa
+        return L10n.localizedField(i18n: i18n, field: "name", ja: "", en: nameEn, locale: locale)
     }
 
     func localizedChordDisplay(_ locale: AppLocale) -> String {
-        locale == .en ? chordDisplayEn : chordDisplayJa
+        L10n.localizedField(i18n: i18n, field: "chord_display_name", ja: chordDisplayJa, en: chordDisplayEn, locale: locale)
     }
 
     func localizedRootPattern(_ locale: AppLocale) -> String {
-        locale == .en ? rootPatternEn : rootPatternJa
+        L10n.localizedField(i18n: i18n, field: "root_pattern_name", ja: rootPatternJa, en: rootPatternEn, locale: locale)
     }
 }
 
@@ -466,11 +529,34 @@ struct SurvivalBlockMeta: Identifiable, Sendable {
     let blockIndex: Int
     let labelJa: String
     let labelEn: String
+    let i18n: L10n.LocalizedI18nMap?
     let stageNumbers: [Int]
     let mixedStageNumber: Int?
     let difficulty: SurvivalDifficulty
     /// ブロック並び順 (blockIndex) から決まるボスタイプ。
     let bossType: SurvivalBossType
+
+    init(
+        blockKey: SurvivalBlockKey,
+        blockIndex: Int,
+        labelJa: String,
+        labelEn: String,
+        stageNumbers: [Int],
+        mixedStageNumber: Int?,
+        difficulty: SurvivalDifficulty,
+        bossType: SurvivalBossType,
+        i18n: L10n.LocalizedI18nMap? = nil
+    ) {
+        self.blockKey = blockKey
+        self.blockIndex = blockIndex
+        self.labelJa = labelJa
+        self.labelEn = labelEn
+        self.i18n = i18n
+        self.stageNumbers = stageNumbers
+        self.mixedStageNumber = mixedStageNumber
+        self.difficulty = difficulty
+        self.bossType = bossType
+    }
 
     var id: String { blockKey.rawValue }
     var firstStage: Int { stageNumbers.first ?? 0 }
@@ -478,7 +564,7 @@ struct SurvivalBlockMeta: Identifiable, Sendable {
     var hasMixed: Bool { mixedStageNumber != nil }
 
     func localizedLabel(_ locale: AppLocale) -> String {
-        locale == .en ? labelEn : labelJa
+        L10n.localizedField(i18n: i18n, field: "label", ja: labelJa, en: labelEn, locale: locale)
     }
 }
 
@@ -701,7 +787,8 @@ enum SurvivalStageCatalog {
                 compositePhraseKeyFifths: meta.keyFifths,
                 compositePhraseBgmUrl: meta.bgmUrl,
                 productionStaffHintMode: def.productionStaffHintMode,
-                productionKeyboardHintMode: def.productionKeyboardHintMode
+                productionKeyboardHintMode: def.productionKeyboardHintMode,
+                i18n: def.i18n
             )
         }
     }
@@ -835,7 +922,8 @@ enum SurvivalStageCatalog {
                     return v.isEmpty ? nil : v
                 }(),
                 runTimeLimitSec: row.run_time_limit_sec,
-                runDialogueScript: row.run_dialogue_script
+                runDialogueScript: row.run_dialogue_script,
+                i18n: row.i18n
             )
         }
         let definitions = Self.mergeCompositeStageMetadata(
@@ -898,6 +986,7 @@ enum SurvivalStageCatalog {
         let labelJa: String
         let labelEn: String
         let sortOrder: Int
+        let i18n: L10n.LocalizedI18nMap?
     }
 
     private static func blockOverrides(
@@ -917,7 +1006,8 @@ enum SurvivalStageCatalog {
             inner[blockKey] = BlockOverride(
                 labelJa: ja,
                 labelEn: en,
-                sortOrder: row.sort_order ?? Int.max
+                sortOrder: row.sort_order ?? Int.max,
+                i18n: row.i18n
             )
             result[category] = inner
         }
@@ -1156,7 +1246,8 @@ enum SurvivalStageCatalog {
                     stageNumbers: sortedStageNumbers,
                     mixedStageNumber: entry.mixed,
                     difficulty: entry.difficulty,
-                    bossType: mapBossType
+                    bossType: mapBossType,
+                    i18n: override?.i18n
                 )
             )
         }
@@ -1252,41 +1343,41 @@ extension SurvivalStageDefinition {
 extension SurvivalStageDefinition {
     func runPrepModeLabel(locale: AppLocale) -> String {
         if playMode == .codeRun {
-            return locale == .en ? "Run" : "ラン"
+            return locale != .ja ? "Run" : "ラン"
         }
         if mapCategory == .phrases {
-            return locale == .en ? "Phrases" : "フレーズ"
+            return locale != .ja ? "Phrases" : "フレーズ"
         }
         if stageType == .progression {
-            return locale == .en ? "Progression" : "コード進行"
+            return locale != .ja ? "Progression" : "コード進行"
         }
-        return locale == .en ? "Random" : "ランダム"
+        return locale != .ja ? "Random" : "ランダム"
     }
 
     func runPrepEncounterLabel(locale: AppLocale) -> String {
         if playMode == .codeRun {
-            return locale == .en ? "Run" : "ラン"
+            return locale != .ja ? "Run" : "ラン"
         }
         let isBoss = SurvivalBossEngine.isBlockLastStage(
             stageNumber: stageNumber,
             in: mapCategory
         )
         if isBoss {
-            return locale == .en ? "Boss" : "ボス"
+            return locale != .ja ? "Boss" : "ボス"
         }
-        return locale == .en ? "Regular" : "通常"
+        return locale != .ja ? "Regular" : "通常"
     }
 
     func runPrepClearSummary(locale: AppLocale) -> String {
         if playMode == .codeRun {
-            if locale == .en {
+            if locale != .ja {
                 return "Objective: reach the goal (HINT runs do not record clears)."
             }
             return "目標: ゴールに到達（HINT時はクリア記録されません）。"
         }
         let sec = Int(SurvivalConstants.stageTimeLimitSec)
         let quota = stageKillQuota
-        if locale == .en {
+        if locale != .ja {
             return "Objective: survive \(sec)s and defeat \(quota) enemies (HINT runs do not record clears)."
         }
         return "目標: \(sec)秒生存 + \(quota)体撃破（HINT時はクリア記録されません）。"

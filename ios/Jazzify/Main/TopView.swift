@@ -675,6 +675,8 @@ struct TopView: View {
             }
         }()
 
+        async let badgeCatalogTask = AchievementBadgeI18nCache.ensureLoaded()
+
         async let badgeTask: [SupabaseService.UserBadgeRow] = {
             do {
                 return try await SupabaseService.shared.fetchUserBadges(userId: userId)
@@ -700,12 +702,13 @@ struct TopView: View {
             profile: appState.profile
         )
 
-        let (loadedStats, loadedBadges, loadedDefenseData, launchModalEnabled, loadedStreakUpdated) = await (
+        let (loadedStats, loadedBadges, loadedDefenseData, launchModalEnabled, loadedStreakUpdated, _) = await (
             statsTask,
             badgeTask,
             defenseDataTask,
             launchModalEnabledTask,
-            streakUpdatedTask
+            streakUpdatedTask,
+            badgeCatalogTask
         )
         userStats = loadedStats
         earnedBadges = loadedBadges
@@ -878,6 +881,10 @@ struct AchievementBadgeCategory: Identifiable, Equatable {
     let id: String
     let labelJa: String
     let labelEn: String
+
+    func localizedLabel(_ locale: AppLocale) -> String {
+        L10n.localizedField(i18n: nil, field: "label", ja: labelJa, en: labelEn, locale: locale)
+    }
 }
 
 struct AchievementBadgeDefinition: Identifiable, Equatable {
@@ -897,11 +904,23 @@ struct AchievementBadgeDefinition: Identifiable, Equatable {
     }
 
     func localizedName(_ locale: AppLocale) -> String {
-        locale == .ja ? nameJa : nameEn
+        L10n.localizedField(
+            i18n: AchievementBadgeI18nCache.i18n(for: id),
+            field: "name",
+            ja: nameJa,
+            en: nameEn,
+            locale: locale
+        )
     }
 
     func localizedCondition(_ locale: AppLocale) -> String {
-        locale == .ja ? conditionJa : conditionEn
+        L10n.localizedField(
+            i18n: AchievementBadgeI18nCache.i18n(for: id),
+            field: "condition_text",
+            ja: conditionJa,
+            en: conditionEn,
+            locale: locale
+        )
     }
 }
 
@@ -1023,7 +1042,7 @@ struct AchievementListView: View {
             HStack(spacing: 8) {
                 Image(systemName: "medal.fill")
                     .foregroundStyle(Color(hex: "fbbf24"))
-                Text(locale == .ja ? category.labelJa : category.labelEn)
+                Text(category.localizedLabel(locale))
                     .font(.headline)
                     .foregroundStyle(.white)
             }
@@ -1111,9 +1130,11 @@ struct AchievementListView: View {
         isLoading = true
         defer { isLoading = false }
 
+        await AchievementBadgeI18nCache.ensureLoaded()
+
         do {
             let granted = try await SupabaseService.shared.syncUserBadges()
-            PlayerLevelHub.shared.ingestAchievementBadges(granted, usesEnglishUi: locale == .en)
+            PlayerLevelHub.shared.ingestAchievementBadges(granted, locale: locale)
         } catch {
             /* 遅延付与に失敗しても一覧表示は続行 */
         }

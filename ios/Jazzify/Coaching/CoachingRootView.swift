@@ -284,7 +284,7 @@ struct CoachingFreePreviewSlideDTO: Decodable, Sendable {
     }
 
     func displayTitle(locale: AppLocale) -> String {
-        if locale == .en,
+        if locale != .ja,
            let en = titleEn?.trimmingCharacters(in: .whitespacesAndNewlines),
            !en.isEmpty {
             return en
@@ -782,10 +782,7 @@ private struct CoachingReadOnlyPanel: View {
     private func previewSlideBlock(_ block: CoachingSlideBlockDTO) -> some View {
         switch block.type {
         case "text":
-            let bodyText = (locale == .en && block.textEn?.isEmpty == false)
-                ? (block.textEn ?? "")
-                : (block.text ?? "")
-            ExternalHttpsText(text: bodyText)
+            ExternalHttpsText(text: block.displayBodyText(locale: locale))
                 .font(.body)
         case "image":
             if let url = block.displayImageURL(locale: locale) {
@@ -838,12 +835,8 @@ private struct CoachingReadOnlyPanel: View {
     }
 
     private func previewGameTaskCard(_ block: CoachingSlideBlockDTO) -> some View {
-        let title = (locale == .en && block.titleEn?.isEmpty == false)
-            ? (block.titleEn ?? "")
-            : (block.title ?? "")
-        let desc = (locale == .en && block.descriptionEn?.isEmpty == false)
-            ? (block.descriptionEn ?? "")
-            : (block.description ?? "")
+        let title = block.displayTitle(locale: locale)
+        let desc = block.displayDescription(locale: locale)
         let typeLabel = previewTaskTypeLabel(block.taskType ?? "")
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {

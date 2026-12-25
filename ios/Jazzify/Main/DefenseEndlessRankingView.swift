@@ -28,7 +28,7 @@ struct DefenseEndlessRankingView: View {
         _selectedNodeId = State(initialValue: resolvedInitialId)
     }
 
-    private var isEnglishCopy: Bool { locale == .en }
+    private var isEnglishCopy: Bool { locale != .ja }
 
     var body: some View {
         NavigationStack {

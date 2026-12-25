@@ -1,5 +1,6 @@
 import { getSupabaseClient, fetchWithCache } from '@/platform/supabaseClient';
 import type { LessonMediaLocaleScope } from '@/types';
+import type { LocalizedI18nMap } from '@/i18n/locales';
 import { filterLessonMediaByLocale, type FetchLessonMediaOptions } from '@/utils/lessonMediaLocale';
 
 export type { FetchLessonMediaOptions } from '@/utils/lessonMediaLocale';
@@ -23,6 +24,7 @@ export interface LessonRequirement {
   lesson_song_id?: string | null;
   title?: string | null;
   title_en?: string | null;
+  i18n?: LocalizedI18nMap | null;
   is_clear_required?: boolean;
   clear_conditions?: {
     key: number;

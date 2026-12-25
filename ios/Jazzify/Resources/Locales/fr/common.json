@@ -1,0 +1,12 @@
+{
+  "account.languageLabel": "Langue",
+  "account.languageSave": "Enregistrer",
+  "account.languageUpdated": "Langue mise à jour",
+  "account.languageUpdateFailed": "Échec de la mise à jour de la langue : {{message}}",
+  "common.save": "Enregistrer",
+  "common.cancel": "Annuler",
+  "common.close": "Fermer",
+  "common.loading": "Chargement…",
+  "common.retry": "Réessayer",
+  "common.update": "Mettre à jour"
+}

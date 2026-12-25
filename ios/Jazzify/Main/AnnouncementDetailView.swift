@@ -46,7 +46,6 @@ struct AnnouncementDetailView: View {
     }
 
     private func linkLabel(urlString: String) -> String {
-        if locale == .en, let en = announcement.linkTextEn, !en.isEmpty { return en }
-        return announcement.linkText ?? urlString
+        announcement.localizedLinkText(locale) ?? urlString
     }
 }

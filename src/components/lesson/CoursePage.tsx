@@ -8,7 +8,7 @@ import { fetchUserLessonProgress, unlockLesson, LessonProgress } from '@/platfor
 import { subscribeRealtime } from '@/platform/supabaseClient';
 import { useAuthStore } from '@/stores/authStore';
 import { useToast } from '@/stores/toastStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { courseDisplayDescription, courseDisplayTitle } from '@/utils/courseCopy';
 import { useGeoStore } from '@/stores/geoStore';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
@@ -50,6 +50,11 @@ const CoursePage: React.FC = () => {
   const toast = useToast();
   const geoCountry = useGeoStore(s => s.country);
   const isEnglishCopy = shouldUseEnglishCopy({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const audienceLocale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
@@ -98,7 +103,13 @@ const CoursePage: React.FC = () => {
           return;
         }
 
-        const accessResult = canAccessCourse(courseData, effectiveRank, completedCourses, isEnglishCopy);
+        const accessResult = canAccessCourse(
+          courseData,
+          effectiveRank,
+          completedCourses,
+          isEnglishCopy,
+          audienceLocale,
+        );
         if (accessResult.kind === 'denied') {
           toast.warning(accessResult.reason || (isEnglishCopy ? 'Cannot access this course' : 'このコースにはアクセスできません'));
           window.location.hash = '#lessons';
@@ -284,7 +295,7 @@ const CoursePage: React.FC = () => {
   const completedLessons = Object.values(progress).filter(p => p.completed).length;
   const totalLessons = lessons.length;
   const courseProgress = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
-  const courseDesc = course ? courseDisplayDescription(course, isEnglishCopy) : undefined;
+  const courseDesc = course ? courseDisplayDescription(course, isEnglishCopy, audienceLocale) : undefined;
 
   return (
     <div
@@ -306,7 +317,7 @@ const CoursePage: React.FC = () => {
             </button>
             <span className="opacity-50">/</span>
             <span className="text-violet-50 truncate">
-              {course ? courseDisplayTitle(course, isEnglishCopy) : '...'}
+              {course ? courseDisplayTitle(course, isEnglishCopy, audienceLocale) : '...'}
             </span>
           </nav>
 
@@ -350,7 +361,7 @@ const CoursePage: React.FC = () => {
                         ) : null}
                       </div>
                       <h1 className="text-xl font-bold text-violet-50 truncate">
-                        {courseDisplayTitle(course, isEnglishCopy)}
+                        {courseDisplayTitle(course, isEnglishCopy, audienceLocale)}
                       </h1>
                     </div>
                     <div className="text-right shrink-0">

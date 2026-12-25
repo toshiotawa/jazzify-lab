@@ -2,6 +2,7 @@
  * Defense mode domain types.
  */
 import type { ProductionHintMode } from '@/types';
+import type { LocalizedI18nMap } from '@/i18n/locales';
 import type { MajorKey } from '@/utils/twoHandVoicingIntermediateCourse';
 import type {
   DefenseCallResponseCue,
@@ -88,6 +89,7 @@ export interface DefenseStage {
   readonly stageNumber: number;
   readonly title: string;
   readonly titleEn: string;
+  readonly i18n?: LocalizedI18nMap | null;
   readonly bpm: number;
   readonly beatsPerBar: number;
   readonly audioRegistrationMode: DefenseAudioRegistrationMode;

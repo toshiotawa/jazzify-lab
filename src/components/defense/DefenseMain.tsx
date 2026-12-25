@@ -24,7 +24,7 @@ import { useGeoStore } from '@/stores/geoStore';
 import type { ClearConditions, LessonContext } from '@/types';
 import { recordAssignmentStartFireAndForget } from '@/utils/analytics/assignmentStarts';
 import { getAppRouteSearchParams } from '@/utils/appPaths';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
 import {
   exitGameplayToCoachingOr,
@@ -64,6 +64,11 @@ const DefenseMain: React.FC = () => {
   const profile = useAuthStore((state) => state.profile);
   const geoCountry = useGeoStore((state) => state.country);
   const isEnglishCopy = shouldUseEnglishCopy({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const audienceLocale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
@@ -257,6 +262,7 @@ const DefenseMain: React.FC = () => {
             <DefenseRunPrepPanel
               stage={loaded.stage}
               isEnglishCopy={isEnglishCopy}
+              audienceLocale={audienceLocale}
               bestStarRank={loaded.clearSummary?.bestStarRank ?? null}
               bestEndlessEnemiesDefeated={loaded.clearSummary?.bestEndlessEnemiesDefeated ?? null}
               onStartPractice={() => startSession(true)}

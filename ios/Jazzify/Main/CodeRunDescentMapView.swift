@@ -21,7 +21,7 @@ struct CodeRunDescentMapView: View {
     @State private var scrollAnimated = false
     @State private var showMobileSheet = false
 
-    private var isEnglishCopy: Bool { locale == .en }
+    private var isEnglishCopy: Bool { locale != .ja }
 
     private var clearedNodeIds: Set<UUID> {
         Set(clears.map(\.nodeId))
@@ -415,9 +415,9 @@ private struct CodeRunDescentBlockContent: View {
     var body: some View {
         let theme = CodeRunMapThemeCatalog.theme(for: blockLayout.blockIndex)
         let locked = blockLayout.blockIndex > accessibleBlockIndex
-        let isEnglishCopy = locale == .en
+        let isEnglishCopy = locale != .ja
         let worldLabel = "WORLD \(blockLayout.blockIndex + 1)"
-        let blockLabel = isEnglishCopy ? blockLayout.labelEn : blockLayout.label
+        let blockLabel = blockLayout.localizedLabel(locale)
 
         ForEach(Array(stairConnectors.enumerated()), id: \.offset) { _, pair in
             CodeRunStairConnectorView(

@@ -7,11 +7,14 @@ import {
 } from '@/platform/supabaseDefense';
 import type { PlayMapNode } from '@/platform/supabasePlayMap';
 import { useAuthStore } from '@/stores/authStore';
+import type { AppLocale } from '@/i18n/locales';
+import { playMapNodeDisplayTitle } from '@/utils/playMapCopy';
 
 interface DefenseEndlessRankingProps {
   readonly stageNodes: readonly PlayMapNode[];
   readonly initialNodeId: string;
   readonly isEnglish: boolean;
+  readonly audienceLocale: AppLocale;
   readonly onBack: () => void;
 }
 
@@ -19,6 +22,7 @@ export const DefenseEndlessRanking: React.FC<DefenseEndlessRankingProps> = ({
   stageNodes,
   initialNodeId,
   isEnglish,
+  audienceLocale,
   onBack,
 }) => {
   const userId = useAuthStore((state) => state.user?.id ?? null);
@@ -84,7 +88,7 @@ export const DefenseEndlessRanking: React.FC<DefenseEndlessRankingProps> = ({
         >
           {stageOptions.map((node) => (
             <option key={node.id} value={node.id}>
-              {isEnglish ? node.titleEn : node.title}
+              {playMapNodeDisplayTitle(node, audienceLocale)}
             </option>
           ))}
         </select>
@@ -92,7 +96,7 @@ export const DefenseEndlessRanking: React.FC<DefenseEndlessRankingProps> = ({
 
       {selectedNode && (
         <p className="mb-4 text-sm text-slate-400">
-          {isEnglish ? selectedNode.titleEn : selectedNode.title}
+          {playMapNodeDisplayTitle(selectedNode, audienceLocale)}
         </p>
       )}
 

@@ -4,12 +4,15 @@ import { TrainingLineChart } from '@/components/training/TrainingLineChart';
 import type { TrainingDailyBest, TrainingRow } from '@/game/training/trainingTypes';
 import { fetchTrainingDailyBests, fetchTrainingRecordMonths } from '@/platform/supabaseTraining';
 import { getMonthRange } from '@/utils/trainingActivity';
+import type { AppLocale } from '@/i18n/locales';
+import { trainingDisplayTitle } from '@/utils/trainingCopy';
 
 interface TrainingRecordsPageProps {
   readonly trainings: readonly TrainingRow[];
   readonly initialTrainingId: string | null;
   readonly timezone: string;
   readonly isEnglish: boolean;
+  readonly audienceLocale: AppLocale;
   readonly onBack: () => void;
   readonly onTrainingChange: (trainingId: string) => void;
   readonly onMonthChange: (monthKey: string) => void;
@@ -21,6 +24,7 @@ export const TrainingRecordsPage: React.FC<TrainingRecordsPageProps> = ({
   initialTrainingId,
   timezone,
   isEnglish,
+  audienceLocale,
   onBack,
   onTrainingChange,
   onMonthChange,
@@ -119,7 +123,7 @@ export const TrainingRecordsPage: React.FC<TrainingRecordsPageProps> = ({
           >
             {trainings.map((training) => (
               <option key={training.id} value={training.id}>
-                {isEnglish ? training.titleEn : training.titleJa}
+                {trainingDisplayTitle(training, audienceLocale)}
               </option>
             ))}
           </select>
@@ -147,7 +151,7 @@ export const TrainingRecordsPage: React.FC<TrainingRecordsPageProps> = ({
 
       {selectedTraining && (
         <p className="mb-4 text-sm text-slate-300">
-          {isEnglish ? selectedTraining.titleEn : selectedTraining.titleJa}
+          {trainingDisplayTitle(selectedTraining, audienceLocale)}
         </p>
       )}
 

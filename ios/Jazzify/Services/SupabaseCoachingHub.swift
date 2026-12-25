@@ -56,7 +56,7 @@ extension SupabaseService {
         do {
             rows = try await client
                 .from("coaching_day_tasks")
-                .select("*, slide:coaching_slides(title, title_en, course:coaching_slide_courses(slug))")
+                .select("*, slide:coaching_slides(title, title_en, i18n, course:coaching_slide_courses(slug))")
                 .eq("day_id", value: dayId.uuidString)
                 .eq("user_id", value: userId.uuidString)
                 .order("order_index", ascending: true)
@@ -66,7 +66,7 @@ extension SupabaseService {
             do {
                 rows = try await client
                     .from("coaching_day_tasks")
-                    .select("*, slide:coaching_slides(title, title_en)")
+                    .select("*, slide:coaching_slides(title, title_en, i18n)")
                     .eq("day_id", value: dayId.uuidString)
                     .eq("user_id", value: userId.uuidString)
                     .order("order_index", ascending: true)
@@ -386,11 +386,22 @@ extension SupabaseService {
             let orderIndex: Int
             let title: String
             let titleEn: String
+            let i18n: L10n.LocalizedI18nMap?
             enum CodingKeys: String, CodingKey {
-                case id, title
+                case id, title, i18n
                 case courseId = "course_id"
                 case orderIndex = "order_index"
                 case titleEn = "title_en"
+            }
+
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                id = try c.decode(UUID.self, forKey: .id)
+                courseId = try c.decode(UUID.self, forKey: .courseId)
+                orderIndex = try c.decode(Int.self, forKey: .orderIndex)
+                title = try c.decode(String.self, forKey: .title)
+                titleEn = try c.decode(String.self, forKey: .titleEn)
+                i18n = L10n.decodeI18n(from: c, forKey: .i18n)
             }
         }
         struct UnlockRow: Decodable {
@@ -422,7 +433,7 @@ extension SupabaseService {
         do {
             courses = try await client
                 .from("coaching_slide_courses")
-                .select("id, slug, title, title_en, description, description_en, category, category_en, order_index, audience")
+                .select("id, slug, title, title_en, description, description_en, category, category_en, i18n, order_index, audience")
                 .eq("is_published", value: true)
                 .order("order_index", ascending: true)
                 .execute()
@@ -432,7 +443,7 @@ extension SupabaseService {
             if desc.contains("category") || desc.contains("42703") {
                 courses = try await client
                     .from("coaching_slide_courses")
-                    .select("id, slug, title, title_en, description, description_en, order_index, audience")
+                    .select("id, slug, title, title_en, description, description_en, i18n, order_index, audience")
                     .eq("is_published", value: true)
                     .order("order_index", ascending: true)
                     .execute()
@@ -444,7 +455,7 @@ extension SupabaseService {
 
         let slideRows: [SlideRow] = try await client
             .from("coaching_slides")
-            .select("id, course_id, order_index, title, title_en")
+            .select("id, course_id, order_index, title, title_en, i18n")
             .eq("is_published", value: true)
             .order("order_index", ascending: true)
             .execute()
@@ -515,7 +526,8 @@ extension SupabaseService {
                     completionStatus: progress?.1 ?? .incomplete,
                     isDirectlyUnlocked: directUnlockSet.contains(slide.id),
                     isOnboardingDefault: isOnboardingCourse && slide.orderIndex == 1,
-                    maxUnlockedOrder: maxOrder
+                    maxUnlockedOrder: maxOrder,
+                    i18n: slide.i18n
                 )
             }
             return CoachingSlideCourseWithSlides(

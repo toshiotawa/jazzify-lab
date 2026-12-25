@@ -1,4 +1,6 @@
 import { getSupabaseClient } from '@/platform/supabaseClient';
+import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
+import { resolveLocalizedRecordField, type AppLocale, type LocalizedI18nMap } from '@/i18n/locales';
 import { buildOnboardingV1Script } from './buildOnboardingV1Script';
 import type { TutorialAudioTracksMap } from './TutorialAudioController';
 import {
@@ -28,7 +30,26 @@ export interface SurvivalTutorialScriptRow {
   id: string;
   title: string;
   title_en: string;
+  i18n?: LocalizedI18nMap | null;
   script: SurvivalTutorialScriptPayload;
+}
+
+function buildTutorialScriptRow(
+  data: { id: string; title: string; title_en: string; i18n?: unknown },
+  script: SurvivalTutorialScriptPayload,
+  locale?: AppLocale,
+): SurvivalTutorialScriptRow {
+  const i18n = parseLocalizedI18nMap(data.i18n);
+  const title = locale
+    ? resolveLocalizedRecordField({ title: data.title, title_en: data.title_en, i18n }, 'title', locale)
+    : data.title;
+  return {
+    id: data.id,
+    title,
+    title_en: data.title_en,
+    ...(i18n ? { i18n } : {}),
+    script,
+  };
 }
 
 const BUNDLED_ONBOARDING: SurvivalTutorialScriptRow = {
@@ -93,10 +114,11 @@ export function isSurvivalTutorialScriptV3(
 
 export async function fetchSurvivalTutorialScript(
   scriptId: string,
+  locale?: AppLocale,
 ): Promise<SurvivalTutorialScriptRow> {
   if (scriptId === BUNDLED_V4_SAMPLE_ID) {
     const row = buildBundledV4SampleRow();
-    if (row) return row;
+    if (row) return buildTutorialScriptRow(row, row.script, locale);
     throw new Error(`Invalid bundled v4 sample: ${scriptId}`);
   }
 
@@ -104,30 +126,25 @@ export async function fetchSurvivalTutorialScript(
     try {
       const { data, error } = await getSupabaseClient()
         .from('survival_tutorial_scripts')
-        .select('id, title, title_en, script')
+        .select('id, title, title_en, i18n, script')
         .eq('id', scriptId)
         .eq('is_active', true)
         .maybeSingle();
       if (!error && data) {
         const parsed = parsePayload(data.script);
         if (parsed) {
-          return {
-            id: data.id,
-            title: data.title,
-            title_en: data.title_en,
-            script: parsed,
-          };
+          return buildTutorialScriptRow(data, parsed, locale);
         }
       }
     } catch {
       /* fallback */
     }
-    return BUNDLED_ONBOARDING;
+    return buildTutorialScriptRow(BUNDLED_ONBOARDING, BUNDLED_ONBOARDING.script, locale);
   }
 
   const { data, error } = await getSupabaseClient()
     .from('survival_tutorial_scripts')
-    .select('id, title, title_en, script')
+    .select('id, title, title_en, i18n, script')
     .eq('id', scriptId)
     .eq('is_active', true)
     .single();
@@ -139,10 +156,5 @@ export async function fetchSurvivalTutorialScript(
   if (!parsed) {
     throw new Error(`Invalid tutorial script payload: ${scriptId}`);
   }
-  return {
-    id: data.id,
-    title: data.title,
-    title_en: data.title_en,
-    script: parsed,
-  };
+  return buildTutorialScriptRow(data, parsed, locale);
 }

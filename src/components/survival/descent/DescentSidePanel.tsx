@@ -17,6 +17,10 @@ import {
 import { getStageKillQuotaForStage } from '../survivalFirstBlockStage';
 import { BlockMeta } from './descentBlocks';
 import type { SurvivalPhrasePreviewStatus } from '@/hooks/useSurvivalPhrasePreview';
+import { useAuthStore } from '@/stores/authStore';
+import { useGeoStore } from '@/stores/geoStore';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { playMapBlockDisplayLabel } from '@/utils/playMapCopy';
 
 interface DescentSidePanelProps {
   isEnglishCopy: boolean;
@@ -62,6 +66,13 @@ export const DescentSidePanel: React.FC<DescentSidePanelProps> = ({
   phrasePreviewError,
   onPhrasePreview,
 }) => {
+  const { profile } = useAuthStore();
+  const geoCountry = useGeoStore((state) => state.country);
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
   const totalProgressPct = Math.round((totalClearedCount / Math.max(1, totalStages)) * 100);
   const blockProgressPct = activeBlock
     ? Math.round((blockClearedCount / activeBlock.stageCount) * 100)
@@ -106,7 +117,7 @@ export const DescentSidePanel: React.FC<DescentSidePanelProps> = ({
           </div>
           <div className="flex items-center gap-2">
             <span className="text-lg font-bold text-white">
-              {isEnglishCopy ? activeBlock.labelEn : activeBlock.label}
+              {playMapBlockDisplayLabel(activeBlock, audienceLocale)}
             </span>
           </div>
           <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-white/5">

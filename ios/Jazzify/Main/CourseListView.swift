@@ -209,7 +209,7 @@ struct CourseListView: View {
         isLoading = true
         do {
             let allCourses = try await SupabaseService.shared.fetchCourses()
-            let audienceFilter = locale == .en ? "global" : "japan"
+            let audienceFilter = locale != .ja ? "global" : "japan"
             let filtered = allCourses.filter { course in
                 if course.coachingOnly == true || course.isMainCourse == true {
                     return false

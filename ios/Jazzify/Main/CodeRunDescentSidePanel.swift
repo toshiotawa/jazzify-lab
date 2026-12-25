@@ -16,7 +16,7 @@ struct CodeRunDescentSidePanel: View {
     let onStart: () -> Void
     let onRequestUpgrade: () -> Void
 
-    private var isEnglishCopy: Bool { locale == .en }
+    private var isEnglishCopy: Bool { locale != .ja }
 
     private var totalProgressPct: Int {
         Int((Double(totalClearedCount) / Double(max(1, totalStageNodes)) * 100).rounded())
@@ -196,8 +196,3 @@ struct CodeRunDescentSidePanel: View {
     }
 }
 
-private extension DefenseDescentBlockLayout {
-    func localizedLabel(_ locale: AppLocale) -> String {
-        locale == .en ? (labelEn.isEmpty ? label : labelEn) : label
-    }
-}

@@ -871,7 +871,7 @@ struct LessonJourneyListPanel: View {
     }
 
     private func blockName(_ group: BlockGroup) -> String {
-        if locale == .en, let en = group.nameEn, !en.isEmpty { return en }
+        if locale != .ja, let en = group.nameEn, !en.isEmpty { return en }
         if let n = group.name, !n.isEmpty { return n }
         return locale == .ja ? "ブロック \(group.blockNumber)" : "Block \(group.blockNumber)"
     }

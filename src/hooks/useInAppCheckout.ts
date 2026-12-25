@@ -285,6 +285,12 @@ export function useInAppCheckout({
     !billingUnavailable &&
     canOfferBundle;
 
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale ?? null,
+  });
+
   const activeCampaign = useMemo(() => {
     if (!useStripeCheckout || isBundleUnavailableSelection) return null;
     const willApplyTrial = selectedPlan === 'bundle_monthly' && canShowTrial;
@@ -304,8 +310,8 @@ export function useInAppCheckout({
   ]);
 
   const activeCampaignTexts = useMemo(
-    () => (activeCampaign ? campaignDisplayTexts(activeCampaign, isEnglishCopy) : null),
-    [activeCampaign, isEnglishCopy],
+    () => (activeCampaign ? campaignDisplayTexts(activeCampaign, isEnglishCopy, audienceLocale) : null),
+    [activeCampaign, audienceLocale, isEnglishCopy],
   );
 
   const bundleCampaign = useMemo(() => {
@@ -319,20 +325,14 @@ export function useInAppCheckout({
   }, [billingCurrency, campaigns, canMatchBundleCampaign, canShowTrial]);
 
   const bundleCampaignTexts = useMemo(
-    () => (bundleCampaign ? campaignDisplayTexts(bundleCampaign, isEnglishCopy) : null),
-    [bundleCampaign, isEnglishCopy],
+    () => (bundleCampaign ? campaignDisplayTexts(bundleCampaign, isEnglishCopy, audienceLocale) : null),
+    [audienceLocale, bundleCampaign, isEnglishCopy],
   );
 
   const campaignCopyContext = useMemo(() => {
     const label = activeCampaignTexts?.discountedPriceLabel.trim() ?? '';
     return label.length > 0 ? { discountedPriceLabel: label } : null;
   }, [activeCampaignTexts]);
-
-  const audienceLocale = resolveAudienceLocale({
-    rank: profile?.rank,
-    country: profile?.country ?? geoCountry,
-    preferredLocale: profile?.preferred_locale ?? null,
-  });
 
   const copy = resolveWebPaywallCopy(
     source,

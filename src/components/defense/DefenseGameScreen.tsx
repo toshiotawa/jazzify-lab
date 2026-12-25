@@ -181,7 +181,8 @@ import { useStandaloneNoteInput } from '@/hooks/useStandaloneNoteInput';
 import { useAuthStore } from '@/stores/authStore';
 import { useGameStore } from '@/stores/gameStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { defenseStageDisplayTitle } from '@/utils/defenseCopy';
 import {
   getNotationInstrumentPreset,
   getWrittenSemitoneOffset,
@@ -497,6 +498,15 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const localizedStageTitle = useMemo(
+    () => defenseStageDisplayTitle(stage, audienceLocale),
+    [audienceLocale, stage],
+  );
   const isEnglishCopyRef = useRef(isEnglishCopy);
   isEnglishCopyRef.current = isEnglishCopy;
 
@@ -3078,7 +3088,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
 
       {weakReviewCompleted && weakReviewQueueRef.current && !suppressResultScreen ? (
         <WeakReviewCompleteOverlay
-          subtitle={isEnglishCopy && stage.titleEn.trim().length > 0 ? stage.titleEn : stage.title}
+          subtitle={localizedStageTitle}
           summaryText={
             isEnglishCopy
               ? `Reviewed ${weakReviewQueueRef.current.items.length} weak ${stage.questionDrill ? 'questions' : 'phrases'}`
@@ -3097,7 +3107,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
         <DefenseResult
           result={finalStats.result}
           stageId={stage.id}
-          stageTitle={stage.title}
+          stageTitle={localizedStageTitle}
           practiceMode={practiceMode}
           surviveSec={finalStats.surviveSec}
           enemiesDefeated={finalStats.enemiesDefeated}

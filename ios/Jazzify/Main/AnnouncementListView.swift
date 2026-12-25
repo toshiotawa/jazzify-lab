@@ -84,10 +84,7 @@ struct AnnouncementListView: View {
                 .transition(.opacity.combined(with: .move(edge: .top)))
 
                 if let urlString = item.linkUrl, let url = URL(string: urlString) {
-                    let label = {
-                        if locale == .en, let en = item.linkTextEn, !en.isEmpty { return en }
-                        return item.linkText ?? urlString
-                    }()
+                    let label = item.localizedLinkText(locale) ?? urlString
                     Link(destination: url) {
                         HStack(spacing: 4) {
                             Text(label)

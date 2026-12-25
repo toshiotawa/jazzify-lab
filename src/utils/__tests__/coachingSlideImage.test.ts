@@ -91,4 +91,42 @@ describe('resolveCoachingSlideImageCopy', () => {
       resolveCoachingSlideImageCopy({ url: '/images/a.webp' }, false),
     ).toEqual({ url: '/images/a.webp', caption: '' });
   });
+
+  it('uses de caption from i18n while keeping English image url', () => {
+    expect(
+      resolveCoachingSlideImageCopy(
+        {
+          url: 'https://example.com/ja.webp',
+          caption: '日本語',
+          url_en: 'https://example.com/en.webp',
+          caption_en: 'English',
+          i18n: { de: { caption: 'Deutsch' } },
+        },
+        true,
+        'de',
+      ),
+    ).toEqual({
+      url: 'https://example.com/en.webp',
+      caption: 'Deutsch',
+    });
+  });
+
+  it('uses fr caption from i18n', () => {
+    expect(
+      resolveCoachingSlideImageCopy(
+        {
+          url: 'https://example.com/ja.webp',
+          caption: '日本語',
+          url_en: 'https://example.com/en.webp',
+          caption_en: 'English',
+          i18n: { fr: { caption: 'Français' } },
+        },
+        true,
+        'fr',
+      ),
+    ).toEqual({
+      url: 'https://example.com/en.webp',
+      caption: 'Français',
+    });
+  });
 });

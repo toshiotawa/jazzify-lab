@@ -895,6 +895,7 @@
 		926DBA64B90E47B558C0EE77 /* SurvivalTutorialV4BridgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalTutorialV4BridgeTests.swift; sourceTree = "<group>"; };
 		9287B850DB97CA095340096F /* SubscriptionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionView.swift; sourceTree = "<group>"; };
 		930A1A7AFD3AFD750293834F /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		930A1A7AFD3AFD7502938350 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		93536B485955BA0380712008 /* PianoKeyboardTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PianoKeyboardTheme.swift; sourceTree = "<group>"; };
 		9490E1A44444F779DD34ACA5 /* SurvivalMagicEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalMagicEngine.swift; sourceTree = "<group>"; };
 		9538D5B391FEAE6AA13A3C05 /* PolyPitchPleaseSensitivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PolyPitchPleaseSensitivityTests.swift; sourceTree = "<group>"; };
@@ -2367,6 +2368,7 @@
 				Base,
 				de,
 				en,
+				fr,
 				ja,
 			);
 			mainGroup = 1555215E9F1131E850E676A7;
@@ -3068,6 +3070,7 @@
 			isa = PBXVariantGroup;
 			children = (
 				930A1A7AFD3AFD750293834F /* de */,
+				930A1A7AFD3AFD7502938350 /* fr */,
 				E6C1425BEA0C8052E33037DF /* en */,
 				4DEC6DAE57E109225B5AAE3A /* ja */,
 			);

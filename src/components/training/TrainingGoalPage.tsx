@@ -17,6 +17,8 @@ import type {
   TrainingScoreSummary,
 } from '@/game/training/trainingTypes';
 import { cn } from '@/utils/cn';
+import type { AppLocale } from '@/i18n/locales';
+import { trainingDisplayTitle } from '@/utils/trainingCopy';
 
 interface TrainingGoalPageProps {
   readonly goalSet: TrainingGoalSet;
@@ -24,6 +26,7 @@ interface TrainingGoalPageProps {
   readonly summaryByTrainingId: ReadonlyMap<string, TrainingScoreSummary>;
   readonly trainingById: ReadonlyMap<string, TrainingRow>;
   readonly isEnglish: boolean;
+  readonly audienceLocale: AppLocale;
   readonly onBack: () => void;
   readonly onOpenGoals?: () => void;
   readonly onSelectTraining: (trainingId: string, practiceMode: boolean) => void;
@@ -38,6 +41,7 @@ export const TrainingGoalPage: React.FC<TrainingGoalPageProps> = ({
   summaryByTrainingId,
   trainingById,
   isEnglish,
+  audienceLocale,
   onBack,
   onOpenGoals,
   onSelectTraining,
@@ -68,7 +72,7 @@ export const TrainingGoalPage: React.FC<TrainingGoalPageProps> = ({
               {isEnglish ? 'Current Goal' : '現在の目標'}
             </p>
             <h1 className="mt-1 text-2xl font-bold text-white">
-              {isEnglish ? goalSet.titleEn : goalSet.titleJa}
+              {trainingDisplayTitle(goalSet, audienceLocale)}
             </h1>
             <p className="mt-2 text-sm tabular-nums text-indigo-100">
               {progress.cleared}/{progress.total}
@@ -138,7 +142,7 @@ export const TrainingGoalPage: React.FC<TrainingGoalPageProps> = ({
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0 flex-1">
                   <p className="font-medium text-white">
-                    {isEnglish ? training.titleEn : training.titleJa}
+                    {trainingDisplayTitle(training, audienceLocale)}
                   </p>
                   <div className="mt-1">
                     {item.bestRank != null ? (

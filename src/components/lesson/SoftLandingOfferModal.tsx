@@ -3,6 +3,9 @@ import { FaChevronRight } from 'react-icons/fa';
 import type { SoftLandingOfferCourse, SoftLandingOfferEntry } from '@/utils/analytics/softLandingOffer';
 import { courseDisplayDescription, courseDisplayTitle } from '@/utils/courseCopy';
 import { LinkedText } from '@/components/ui/LinkedText';
+import { useAuthStore } from '@/stores/authStore';
+import { useGeoStore } from '@/stores/geoStore';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 
 export interface SoftLandingOfferModalProps {
   open: boolean;
@@ -20,12 +23,20 @@ export const SoftLandingOfferModal: React.FC<SoftLandingOfferModalProps> = ({
   onAccept,
   onDismiss,
 }) => {
+  const { profile } = useAuthStore();
+  const geoCountry = useGeoStore((state) => state.country);
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+
   if (!open || !course) {
     return null;
   }
 
-  const courseTitle = courseDisplayTitle(course, isEnglishCopy);
-  const courseDesc = courseDisplayDescription(course, isEnglishCopy);
+  const courseTitle = courseDisplayTitle(course, isEnglishCopy, audienceLocale);
+  const courseDesc = courseDisplayDescription(course, isEnglishCopy, audienceLocale);
   const heading = isEnglishCopy
     ? `Try "${courseTitle}"?`
     : `「${courseTitle}」へ進みますか？`;

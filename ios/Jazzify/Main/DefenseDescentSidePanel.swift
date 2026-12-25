@@ -20,7 +20,7 @@ struct DefenseDescentSidePanel: View {
     let onStartPerformance: () -> Void
     let onRequestUpgrade: () -> Void
 
-    private var isEnglishCopy: Bool { locale == .en }
+    private var isEnglishCopy: Bool { locale != .ja }
 
     private var showStageLaunchButtons: Bool {
         selectedNode?.nodeKind == .stage
@@ -289,8 +289,3 @@ struct DefenseDescentSidePanel: View {
     }
 }
 
-private extension DefenseDescentBlockLayout {
-    func localizedLabel(_ locale: AppLocale) -> String {
-        locale == .en ? (labelEn.isEmpty ? label : labelEn) : label
-    }
-}

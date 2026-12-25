@@ -160,7 +160,7 @@ enum TrainingQuestionBuilder {
                 let interval = mergedConfig.interval ?? mixedIntervalPool.randomElement() ?? "2m"
                 let directionSuffix = directionUp ? "上" : "下"
                 let intervalLabel = mergedConfig.interval != nil
-                    ? training.titleJa
+                    ? training.localizedTitle(options.locale)
                     : "\(intervalLabelsJa[interval] ?? interval)\(directionSuffix)"
                 guard let spec = TrainingMusicTheory.parseInterval(directionUp ? interval : "-\(interval)") else { continue }
                 var candidates: [(base: SpelledNote, target: SpelledNote)] = []
@@ -206,7 +206,7 @@ enum TrainingQuestionBuilder {
                 let questionKey = "scale:\(root):\(scaleType)"
                 let question = makeQuestion(
                     questionKey: questionKey,
-                    promptLabel: "\(root) \(training.titleJa)",
+                    promptLabel: "\(root) \(training.localizedTitle(options.locale))",
                     noteNames: notes.map(\.name),
                     staves: notes.map { _ in defaultStaff },
                     targets: notes.map { _ in true },

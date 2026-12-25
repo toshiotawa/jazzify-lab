@@ -267,7 +267,7 @@ struct SurvivalGameView: View {
             onExit: { _ in onClose() },
             isDemo: isDemo,
             lessonContext: lessonContext,
-            usesEnglishToastCopy: locale == .en,
+            usesEnglishToastCopy: locale != .ja,
             scenarioOverrides: scenarioOverrides,
             scenarioController: scenarioController,
             inlinePhraseDefinition: inlinePhraseDefinition,
@@ -1075,7 +1075,7 @@ private struct SurvivalCodeRunSettingsSheet: View {
                     )
                     PianoKeyboardDisplayModeSection(
                         displayMode: $keyboardDisplayMode,
-                        isEnglishCopy: locale == .en
+                        isEnglishCopy: locale != .ja
                     )
                     NotationInstrumentSection(
                         locale: locale,
@@ -1099,7 +1099,7 @@ private struct SurvivalCodeRunSettingsSheet: View {
                     )
                     .padding(12)
                     .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
-                    InputMethodSection(isEnglishCopy: locale == .en)
+                    InputMethodSection(isEnglishCopy: locale != .ja)
                         .padding(12)
                         .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
                     Button(locale == .ja ? "閉じる" : "Close", action: onClose)
@@ -2354,10 +2354,10 @@ private struct SurvivalCodeRunGameContent: View {
                 )
                 if first && stage.mapCategory != .lesson {
                     let badges = try await SupabaseService.shared.grantUserBadgesForEvent(event: "survival_stage_clear", mapCategory: stage.mapCategory.rawValue, stageNumber: stage.stageNumber)
-                    await MainActor.run { PlayerLevelHub.shared.ingestAchievementBadges(badges, usesEnglishUi: locale == .en) }
+                    await MainActor.run { PlayerLevelHub.shared.ingestAchievementBadges(badges, locale: locale) }
                 }
                 let award = try await SupabaseService.shared.awardPlayerXp(reason: "survival_stage_first_clear", sourceId: "\(stage.mapCategory.rawValue):\(stage.stageNumber)", amount: 80)
-                await MainActor.run { PlayerLevelHub.shared.ingestAwardResponse(award, usesEnglishUi: locale == .en) }
+                await MainActor.run { PlayerLevelHub.shared.ingestAwardResponse(award, usesEnglishUi: locale != .ja) }
             } catch {
                 /* Result UI remains available even if reporting fails. */
             }
@@ -2778,13 +2778,13 @@ struct SurvivalGameContent<Session: SurvivalPlaySession>: View {
                 if let brId = self.balloonRushPlayDialogueStageId {
                     await self.playDialogueUIModel.loadAndScheduleBalloonRush(
                         stageId: brId,
-                        usesEnglishCopy: self.locale == .en
+                        usesEnglishCopy: self.locale != .ja
                     )
                 } else {
                     await self.playDialogueUIModel.loadAndSchedule(
                         mapCategory: self.stage.mapCategory,
                         stageNumber: self.stage.stageNumber,
-                        usesEnglishCopy: self.locale == .en
+                        usesEnglishCopy: self.locale != .ja
                     )
                 }
             }
@@ -2804,7 +2804,7 @@ struct SurvivalGameContent<Session: SurvivalPlaySession>: View {
             Task { @MainActor in
                 await self.stageIntroUIModel.loadAndSchedule(
                     mapCategory: self.stage.mapCategory,
-                    usesEnglishCopy: self.locale == .en
+                    usesEnglishCopy: self.locale != .ja
                 )
             }
         }
@@ -2823,7 +2823,7 @@ struct SurvivalGameContent<Session: SurvivalPlaySession>: View {
             Task { @MainActor in
                 await self.blockBossIntroUIModel.loadAndSchedule(
                     mapCategory: self.stage.mapCategory,
-                    usesEnglishCopy: self.locale == .en
+                    usesEnglishCopy: self.locale != .ja
                 )
             }
         }

@@ -12,7 +12,8 @@ import { fetchVideoLessonStageById } from '@/platform/supabaseVideoLesson';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
 import type { ClearConditions, LessonContext, VideoLessonStage } from '@/types';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { videoLessonDisplayTitle } from '@/utils/videoLessonLocale';
 import { getAppRouteSearchParams } from '@/utils/appPaths';
 import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
 import {
@@ -76,6 +77,11 @@ const VideoLessonMain: React.FC = () => {
   const { profile } = useAuthStore(state => ({ profile: state.profile }));
   const geoCountry = useGeoStore(state => state.country);
   const isEnglishCopy = shouldUseEnglishCopy({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const audienceLocale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
@@ -349,9 +355,7 @@ const VideoLessonMain: React.FC = () => {
     );
   }
 
-  const title = isEnglishCopy
-    ? (stage.title_en?.trim() || stage.title)
-    : stage.title;
+  const title = videoLessonDisplayTitle(stage, audienceLocale);
 
   return (
     <div className="flex min-h-[100dvh] flex-col bg-slate-950 text-white">

@@ -10,6 +10,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Course, Lesson } from '@/types';
 import { lessonDisplayBlockName, lessonDisplayTitle } from '@/utils/lessonCopy';
 import { courseDisplayTitle } from '@/utils/courseCopy';
+import { useAuthStore } from '@/stores/authStore';
+import { useGeoStore } from '@/stores/geoStore';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { LessonAccessGraph } from '@/utils/lessonAccess';
 import { LessonRequirementProgress } from '@/platform/supabaseLessonRequirements';
 import { getWindow } from '@/platform';
@@ -50,6 +53,13 @@ const LessonJourneyMap: React.FC<LessonJourneyMapProps> = ({
   focusLessonId,
   onStartLesson,
 }) => {
+  const { profile } = useAuthStore();
+  const geoCountry = useGeoStore((state) => state.country);
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
   const viewportRef = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState({ width: JOURNEY_LOGICAL_WIDTH, height: VIEWPORT_FALLBACK_HEIGHT });
   const [isMobileLayout, setIsMobileLayout] = useState<boolean>(() => {
@@ -353,7 +363,7 @@ const LessonJourneyMap: React.FC<LessonJourneyMapProps> = ({
         : state?.isUnlocked
           ? isEnglishCopy ? 'available' : '挑戦可能'
           : isEnglishCopy ? 'locked' : '未解放';
-      return `${lessonDisplayTitle(lesson, isEnglishCopy)} (${statusLabel})`;
+      return `${lessonDisplayTitle(lesson, isEnglishCopy, audienceLocale)} (${statusLabel})`;
     },
     [lessonsById, accessGraph, isEnglishCopy],
   );
@@ -481,7 +491,7 @@ const LessonJourneyMap: React.FC<LessonJourneyMapProps> = ({
                 yPx={layout.goal.y * scale}
                 scale={scale}
                 cleared={allCleared}
-                label={courseDisplayTitle(course, isEnglishCopy)}
+                label={courseDisplayTitle(course, isEnglishCopy, audienceLocale)}
               />
 
               {frontierNode && (

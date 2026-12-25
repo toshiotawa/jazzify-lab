@@ -11,6 +11,10 @@ import BlockLantern from '@/components/survival/descent/parts/BlockLantern';
 import FloatingEmber from '@/components/survival/descent/parts/FloatingEmber';
 import BlockArch from '@/components/survival/descent/parts/BlockArch';
 import type { PlayBlockLayout } from '@/components/play/defenseDescent/playDescentLayout';
+import { resolveLocalizedRecordField, type AppLocale } from '@/i18n/locales';
+import { useAuthStore } from '@/stores/authStore';
+import { useGeoStore } from '@/stores/geoStore';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 
 interface DefenseDescentBlockProps {
   layout: PlayBlockLayout;
@@ -43,6 +47,21 @@ export const DefenseDescentBlock: React.FC<DefenseDescentBlockProps> = ({
   isFrontierBlock,
   hasNextBlock,
 }) => {
+  const profile = useAuthStore((state) => state.profile);
+  const geoCountry = useGeoStore((state) => state.country);
+  const resolvedLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const audienceLocale: AppLocale = isEnglishCopy
+    ? (resolvedLocale === 'ja' ? 'en' : resolvedLocale)
+    : 'ja';
+  const blockLabel = resolveLocalizedRecordField(
+    { label: layout.label, label_en: layout.labelEn, i18n: layout.i18n },
+    'label',
+    audienceLocale,
+  );
   const theme = getBlockTheme(layout.blockIndex);
   const blockFilter = getBlockFilter(layout.blockIndex);
 
@@ -78,7 +97,7 @@ export const DefenseDescentBlock: React.FC<DefenseDescentBlockProps> = ({
   const lanternYPx = headerYPx + Math.round(8 * scale);
 
   return (
-    <div aria-label={`block-${isEnglishCopy ? layout.labelEn : layout.label}`}>
+    <div aria-label={`block-${blockLabel}`}>
       {isFrontierBlock && !dim && (
         <FloatingEmber
           startY={layout.startY}
@@ -132,7 +151,7 @@ export const DefenseDescentBlock: React.FC<DefenseDescentBlockProps> = ({
       />
 
       <BlockHeaderPlate
-        label={isEnglishCopy ? layout.labelEn : layout.label}
+        label={blockLabel}
         depthLabel={depthLabel}
         xPx={headerXPx}
         yPx={headerYPx}

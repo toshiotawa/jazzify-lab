@@ -1,3 +1,4 @@
+import type { AppLocale } from '@/i18n/locales';
 import type { ActiveBillingCampaign } from '@/utils/billingCampaigns';
 import { campaignDisplayTexts } from '@/utils/billingCampaigns';
 import {
@@ -44,8 +45,9 @@ export function buildBundleCampaignCardDisplay(
   isEnglishCopy: boolean,
   regularPricePhrase: string,
   signupDeadlineOverride: string | null = null,
+  audienceLocale?: AppLocale,
 ): BundleCampaignCardDisplay | null {
-  const texts = campaignDisplayTexts(campaign, isEnglishCopy);
+  const texts = campaignDisplayTexts(campaign, isEnglishCopy, audienceLocale);
   const discountedPriceLabel = texts.discountedPriceLabel.trim();
   if (discountedPriceLabel.length === 0) return null;
 

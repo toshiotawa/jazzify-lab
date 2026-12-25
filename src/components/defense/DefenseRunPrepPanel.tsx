@@ -1,11 +1,14 @@
 import React from 'react';
 
+import type { AppLocale } from '@/i18n/locales';
 import { clampDefenseCallResponseTierLevel } from '@/game/defense/defenseCallResponseTier';
 import type { DefenseStage } from '@/game/defense/defenseTypes';
+import { defenseStageDisplayTitle } from '@/utils/defenseCopy';
 
 interface DefenseRunPrepPanelProps {
   readonly stage: DefenseStage;
   readonly isEnglishCopy: boolean;
+  readonly audienceLocale: AppLocale;
   readonly bestStarRank?: 1 | 2 | 3 | null;
   readonly bestEndlessEnemiesDefeated?: number | null;
   readonly onStartPractice: () => void;
@@ -15,12 +18,13 @@ interface DefenseRunPrepPanelProps {
 export const DefenseRunPrepPanel: React.FC<DefenseRunPrepPanelProps> = ({
   stage,
   isEnglishCopy,
+  audienceLocale,
   bestStarRank = null,
   bestEndlessEnemiesDefeated = null,
   onStartPractice,
   onStartPerformance,
 }) => {
-  const stageTitle = isEnglishCopy && stage.titleEn ? stage.titleEn : stage.title;
+  const stageTitle = defenseStageDisplayTitle(stage, audienceLocale);
   const tierLevel = clampDefenseCallResponseTierLevel(stage.difficultyLevel);
   const earnedStars = bestStarRank ?? 0;
 

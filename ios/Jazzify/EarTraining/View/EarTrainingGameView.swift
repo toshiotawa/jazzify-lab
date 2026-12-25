@@ -222,7 +222,7 @@ struct EarTrainingGameView: View {
                 stage: stageDetail,
                 phrases: phrases,
                 lessonContext: lessonContext,
-                isEnglishCopy: locale == .en,
+                isEnglishCopy: locale != .ja,
                 enemyId: stageDetail.id.uuidString,
                 enemyName: stageDetail.localizedTitle(locale),
                 audio: audioInstance,
@@ -325,7 +325,7 @@ private struct EarTrainingGameContent: View {
         }
         .sheet(isPresented: $controller.isSettingsOpen) {
             EarTrainingSettingsSheet(
-                isEnglishCopy: locale == .en,
+                isEnglishCopy: locale != .ja,
                 audio: audio,
                 onDismiss: { controller.handleCloseSettings() },
                 onExit: { controller.handleBack() }

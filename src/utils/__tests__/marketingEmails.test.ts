@@ -57,15 +57,28 @@ describe('marketing emails', () => {
     expect(html).toContain('In Jazzify öffnen');
   });
 
-  it('falls back to English copy while keeping target locale origin for untranslated locales', () => {
+  it('sends French copy with fr.jazzify.jp links for fr locale', () => {
     const { subject, html } = buildMarketingEmail('day0', {
       locale: 'fr',
       unsubscribeUrl: 'https://jazzify.jp/unsubscribe?uid=1&token=2',
       includeTrialCta: false,
       platform: 'web',
     });
-    expect(subject).toBe('Getting started with Jazzify');
+    expect(subject).toBe('Premiers pas avec Jazzify');
     expect(html).toContain('<html lang="fr">');
     expect(html).toContain('https://fr.jazzify.jp/main/courses');
+    expect(html).toContain('Ouvrir dans Jazzify');
+  });
+
+  it('falls back to English copy while keeping target locale origin for untranslated locales', () => {
+    const { subject, html } = buildMarketingEmail('day0', {
+      locale: 'ko',
+      unsubscribeUrl: 'https://jazzify.jp/unsubscribe?uid=1&token=2',
+      includeTrialCta: false,
+      platform: 'web',
+    });
+    expect(subject).toBe('Getting started with Jazzify');
+    expect(html).toContain('<html lang="ko">');
+    expect(html).toContain('https://ko.jazzify.jp/main/courses');
   });
 });

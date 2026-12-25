@@ -74,6 +74,7 @@ final class TrainingQuestionBuilderTests: XCTestCase {
     private func build(_ row: TrainingRow, previous: String? = nil) -> TrainingQuestion {
         TrainingQuestionBuilder.buildQuestion(options: TrainingQuestionBuilderOptions(
             training: row,
+            locale: .ja,
             ignoreNotationInstrument: true,
             lessonRoots: nil,
             lessonOrder: nil,

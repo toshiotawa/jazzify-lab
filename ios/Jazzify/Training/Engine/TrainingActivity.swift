@@ -8,7 +8,7 @@ struct TrainingTimezoneOption: Identifiable, Sendable, Equatable {
     var id: String { value }
 
     func label(_ locale: AppLocale) -> String {
-        locale == .en ? labelEn : labelJa
+        locale != .ja ? labelEn : labelJa
     }
 }
 
@@ -195,14 +195,14 @@ enum TrainingActivity {
     }
 
     static func weekdayLabels(_ locale: AppLocale) -> [String] {
-        locale == .en
+        locale != .ja
             ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
             : ["日", "月", "火", "水", "木", "金", "土"]
     }
 
     static func monthLabel(_ monthKey: String, locale: AppLocale) -> String {
         guard let (year, month) = parseMonthKey(monthKey) else { return monthKey }
-        if locale == .en {
+        if locale != .ja {
             let names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
             let name = (1...12).contains(month) ? names[month - 1] : String(month)
             return "\(name) \(year)"

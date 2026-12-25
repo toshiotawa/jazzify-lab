@@ -18,12 +18,12 @@ struct SurvivalCharacterRow: Codable, Identifiable, Sendable {
     }
 
     func localizedName(_ locale: AppLocale) -> String {
-        if locale == .en, let en = nameEn, !en.isEmpty { return en }
+        if locale != .ja, let en = nameEn, !en.isEmpty { return en }
         return name
     }
 
     func localizedDescription(_ locale: AppLocale) -> String? {
-        if locale == .en, let en = descriptionEn, !en.isEmpty { return en }
+        if locale != .ja, let en = descriptionEn, !en.isEmpty { return en }
         return description
     }
 }
@@ -92,7 +92,7 @@ struct SurvivalDifficultyRow: Codable, Identifiable, Sendable {
     }
 
     func localizedDescription(_ locale: AppLocale) -> String? {
-        if locale == .en, let en = descriptionEn, !en.isEmpty { return en }
+        if locale != .ja, let en = descriptionEn, !en.isEmpty { return en }
         return description
     }
 }

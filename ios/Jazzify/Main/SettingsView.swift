@@ -750,7 +750,7 @@ struct MIDISettingsView: View {
                 Color(hex: "0f172a").ignoresSafeArea()
 
                 List {
-                    InputMethodSection(isEnglishCopy: locale == .en)
+                    InputMethodSection(isEnglishCopy: locale != .ja)
                         .listRowBackground(Color(hex: "1e293b"))
 
                     if midiManager.availableDevices.isEmpty {

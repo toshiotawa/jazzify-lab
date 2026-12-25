@@ -136,7 +136,7 @@ enum AppLocale: String, Codable, CaseIterable, Sendable {
     case es
 
     /// ローンチ済みの言語（言語 Picker と OS 言語自動検出で選択対象にする）。
-    static let publishedCases: [AppLocale] = [.ja, .en, .de]
+    static let publishedCases: [AppLocale] = [.ja, .en, .de, .fr]
 
     var displayName: String {
         switch self {

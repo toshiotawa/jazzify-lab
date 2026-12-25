@@ -72,6 +72,7 @@ struct DefenseDescentBlockLayout: Identifiable, Hashable, Sendable {
     let blockId: UUID
     let label: String
     let labelEn: String
+    let i18n: L10n.LocalizedI18nMap?
     let headerY: CGFloat
     let doorY: CGFloat
     let bigLandingY: CGFloat
@@ -80,6 +81,10 @@ struct DefenseDescentBlockLayout: Identifiable, Hashable, Sendable {
     let nodes: [DefenseDescentNodePosition]
 
     var id: UUID { blockId }
+
+    func localizedLabel(_ locale: AppLocale) -> String {
+        L10n.localizedField(i18n: i18n, field: "label", ja: label, en: labelEn, locale: locale)
+    }
 }
 
 struct DefenseDescentLayout: Sendable {
@@ -164,6 +169,7 @@ enum DefenseDescentLayoutBuilder {
             blockId: block.id,
             label: block.label,
             labelEn: block.labelEn,
+            i18n: block.i18n,
             headerY: headerY,
             doorY: doorY,
             bigLandingY: bigLandingY,

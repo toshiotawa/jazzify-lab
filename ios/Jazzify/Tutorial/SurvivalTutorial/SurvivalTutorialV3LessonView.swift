@@ -110,7 +110,7 @@ struct SurvivalTutorialV3LessonView: View {
                 Color.black.opacity(0.42)
                     .allowsHitTesting(true)
                     .onTapGesture { }
-                Button(SurvivalTutorialV3Scenario.finishCtaLabel(isEnglish: locale == .en)) {
+                Button(SurvivalTutorialV3Scenario.finishCtaLabel(isEnglish: locale != .ja)) {
                     Task {
                         await onComplete?()
                         onClose()

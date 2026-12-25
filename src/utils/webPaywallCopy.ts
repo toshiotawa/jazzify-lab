@@ -43,6 +43,11 @@ export const PREMIUM_BENEFIT_FEATURES = {
     'Quests',
     'Training',
   ],
+  fr: [
+    'Phrase Defense dès le bloc 2',
+    'Quêtes',
+    'Entraînement',
+  ],
 } as const;
 
 export const BUNDLE_COACHING_FEATURES = {
@@ -61,68 +66,90 @@ export const BUNDLE_COACHING_FEATURES = {
     'Persönlicher 14-Tage-Übungsplan & Folienlektionen',
     'Fortschritts-Review & Nachrichten mit deinem Coach',
   ],
+  fr: [
+    'Phrase Defense dès le bloc 2, Quêtes et Entraînement',
+    'Programme d’entraînement personnalisé de 14 jours et leçons en diapositives',
+    'Suivi des progrès et messages avec votre coach',
+  ],
 } as const;
 
 export const FREE_TIER_PHRASE_DEFENSE_LABEL = {
   ja: 'フレーズディフェンスの第1ブロック',
   en: 'Phrase Defense Block 1',
   de: 'Phrase Defense Block 1',
+  fr: 'Phrase Defense — bloc 1',
 } as const;
+
+type PaywallCopyVariant = 'ja' | 'en' | 'de' | 'fr';
+
+const resolvePaywallVariant = (isEnglishCopy: boolean, locale?: AppLocale): PaywallCopyVariant => {
+  if (locale === 'de') return 'de';
+  if (locale === 'fr') return 'fr';
+  return isEnglishCopy ? 'en' : 'ja';
+};
 
 const planPricePhrase = (
   currency: BillingCurrency,
-  isEnglishCopy: boolean,
   selectedPlan: WebPaywallSelectedPlan,
-  isGerman: boolean,
+  variant: PaywallCopyVariant,
 ): string => {
   if (selectedPlan === 'bundle_monthly') {
     if (currency === 'USD') {
-      if (isGerman) return `${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}/Monat`;
-      return isEnglishCopy
+      if (variant === 'de') return `${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}/Monat`;
+      if (variant === 'fr') return `${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}/mois`;
+      return variant === 'en'
         ? `${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}/month`
         : `${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}/月`;
     }
-    if (isGerman) return `¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('en-US')}/Monat`;
-    return isEnglishCopy
+    if (variant === 'de') return `¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('en-US')}/Monat`;
+    if (variant === 'fr') return `¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('en-US')}/mois`;
+    return variant === 'en'
       ? `¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('en-US')}/month`
       : `月額¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('ja-JP')}`;
   }
   if (currency === 'USD') {
-    if (isGerman) return `$${PREMIUM_PRICING_USD.monthly}/Monat`;
-    return isEnglishCopy
+    if (variant === 'de') return `$${PREMIUM_PRICING_USD.monthly}/Monat`;
+    if (variant === 'fr') return `$${PREMIUM_PRICING_USD.monthly}/mois`;
+    return variant === 'en'
       ? `$${PREMIUM_PRICING_USD.monthly}/month`
       : `$${PREMIUM_PRICING_USD.monthly}/月`;
   }
-  if (isGerman) return `¥${PREMIUM_PRICING_JPY.monthly.toLocaleString('en-US')}/Monat`;
-  return isEnglishCopy
+  if (variant === 'de') return `¥${PREMIUM_PRICING_JPY.monthly.toLocaleString('en-US')}/Monat`;
+  if (variant === 'fr') return `¥${PREMIUM_PRICING_JPY.monthly.toLocaleString('en-US')}/mois`;
+  return variant === 'en'
     ? `¥${PREMIUM_PRICING_JPY.monthly.toLocaleString('en-US')}/month`
     : `月額¥${PREMIUM_PRICING_JPY.monthly.toLocaleString('ja-JP')}`;
 };
 
 const trialUsedNoticeFor = (
   currency: BillingCurrency,
-  isEnglishCopy: boolean,
   selectedPlan: WebPaywallSelectedPlan,
   campaign: WebPaywallCampaignCopyContext | null,
-  isGerman: boolean,
+  variant: PaywallCopyVariant,
 ): string => {
-  const regular = planPricePhrase(currency, isEnglishCopy, selectedPlan, isGerman);
+  const regular = planPricePhrase(currency, selectedPlan, variant);
   const campaignLabel = campaign?.discountedPriceLabel.trim() ?? '';
 
   if (campaignLabel.length > 0 && selectedPlan === 'bundle_monthly') {
-    if (isGerman) {
+    if (variant === 'de') {
       return `Deine kostenlose Testphase wurde bereits genutzt. Ab heute gilt der Aktionspreis (${campaignLabel}) für den Aktionszeitraum, danach ${regular}.`;
     }
-    if (isEnglishCopy) {
+    if (variant === 'fr') {
+      return `Votre essai gratuit a déjà été utilisé. Le tarif promotionnel (${campaignLabel}) s’applique dès aujourd’hui pendant la période de promotion, puis ${regular}.`;
+    }
+    if (variant === 'en') {
       return `Your free trial has already been used. The campaign rate (${campaignLabel}) applies for the promotional period starting today, then ${regular}.`;
     }
     return `無料トライアルは利用済みです。キャンペーン価格（${campaignLabel}）がプロモ期間中適用され、その後は${regular}です。`;
   }
 
-  if (isGerman) {
+  if (variant === 'de') {
     return `Deine kostenlose Testphase wurde bereits genutzt. Beim Kauf werden ${regular} berechnet.`;
   }
-  if (isEnglishCopy) {
+  if (variant === 'fr') {
+    return `Votre essai gratuit a déjà été utilisé. ${regular} vous sera facturé lors de la souscription.`;
+  }
+  if (variant === 'en') {
     return `Your free trial has already been used. You will be charged ${regular} at purchase.`;
   }
   return `無料トライアルは利用済みです。購入時に${regular}が請求されます。`;
@@ -130,28 +157,33 @@ const trialUsedNoticeFor = (
 
 const trialCtaFootnoteFor = (
   currency: BillingCurrency,
-  isEnglishCopy: boolean,
   selectedPlan: WebPaywallSelectedPlan,
   campaign: WebPaywallCampaignCopyContext | null,
-  isGerman: boolean,
+  variant: PaywallCopyVariant,
 ): string => {
-  const regular = planPricePhrase(currency, isEnglishCopy, selectedPlan, isGerman);
+  const regular = planPricePhrase(currency, selectedPlan, variant);
   const campaignLabel = campaign?.discountedPriceLabel.trim() ?? '';
 
   if (campaignLabel.length > 0 && selectedPlan === 'bundle_monthly') {
-    if (isGerman) {
+    if (variant === 'de') {
       return `Heute keine Zahlung. Nach 7 Tagen ${campaignLabel}, danach ${regular}. Jederzeit kündbar.`;
     }
-    if (isEnglishCopy) {
+    if (variant === 'fr') {
+      return `Aucun débit aujourd’hui. Après 7 jours, ${campaignLabel}, puis ${regular}. Résiliable à tout moment.`;
+    }
+    if (variant === 'en') {
       return `No charge today. After 7 days, ${campaignLabel}, then ${regular}. Cancel anytime.`;
     }
     return `本日のお支払いはありません。7日後から${campaignLabel}、その後は${regular}。いつでもキャンセルできます。`;
   }
 
-  if (isGerman) {
+  if (variant === 'de') {
     return `Heute keine Zahlung. Nach 7 Tagen ${regular}. Jederzeit kündbar.`;
   }
-  if (isEnglishCopy) {
+  if (variant === 'fr') {
+    return `Aucun débit aujourd’hui. ${regular} après 7 jours. Résiliable à tout moment.`;
+  }
+  if (variant === 'en') {
     return `No charge today. ${regular} after 7 days. Cancel anytime.`;
   }
   return `本日のお支払いはありません。7日後から${regular}。いつでもキャンセルできます。`;
@@ -159,48 +191,55 @@ const trialCtaFootnoteFor = (
 
 const paidCtaFootnoteFor = (
   currency: BillingCurrency,
-  isEnglishCopy: boolean,
   selectedPlan: WebPaywallSelectedPlan,
   campaign: WebPaywallCampaignCopyContext | null,
-  isGerman: boolean,
+  variant: PaywallCopyVariant,
 ): string => {
-  const regular = planPricePhrase(currency, isEnglishCopy, selectedPlan, isGerman);
+  const regular = planPricePhrase(currency, selectedPlan, variant);
   const campaignLabel = campaign?.discountedPriceLabel.trim() ?? '';
 
   if (campaignLabel.length > 0 && selectedPlan === 'bundle_monthly') {
-    if (isGerman) {
+    if (variant === 'de') {
       return `${campaignLabel} im Aktionszeitraum, danach ${regular}. Jederzeit kündbar.`;
     }
-    if (isEnglishCopy) {
+    if (variant === 'fr') {
+      return `${campaignLabel} pendant la période promotionnelle, puis ${regular}. Résiliable à tout moment.`;
+    }
+    if (variant === 'en') {
       return `${campaignLabel} for the promo period, then ${regular}. Cancel anytime.`;
     }
     return `プロモ期間は${campaignLabel}、その後は${regular}（税込）。いつでも解約できます。`;
   }
 
-  if (isGerman) {
+  if (variant === 'de') {
     return `Abrechnung zu ${regular}. Jederzeit kündbar.`;
   }
-  if (isEnglishCopy) {
+  if (variant === 'fr') {
+    return `Facturé ${regular}. Résiliable à tout moment.`;
+  }
+  if (variant === 'en') {
     return `Billed at ${regular}. Cancel anytime.`;
   }
   return `${regular}（税込）。いつでも解約できます。`;
 };
 
 const campaignBodyOverrideFor = (
-  isEnglishCopy: boolean,
   trialUsed: boolean,
   campaign: WebPaywallCampaignCopyContext | null,
   regularPrice: string,
-  isGerman: boolean,
+  variant: PaywallCopyVariant,
 ): string | undefined => {
   const campaignLabel = campaign?.discountedPriceLabel.trim() ?? '';
   if (campaignLabel.length === 0) return undefined;
   if (!trialUsed) return undefined;
 
-  if (isGerman) {
+  if (variant === 'de') {
     return `Testphase bereits genutzt — ${campaignLabel} gilt ab heute für den Aktionszeitraum, danach ${regularPrice}. Für neue Premium + Coaching-Anmeldungen (monatlich).`;
   }
-  if (isEnglishCopy) {
+  if (variant === 'fr') {
+    return `Essai déjà utilisé — ${campaignLabel} s’applique dès aujourd’hui pendant la période promotionnelle, puis ${regularPrice}. Pour toute nouvelle inscription Premium + Coaching (mensuel).`;
+  }
+  if (variant === 'en') {
     return `Trial already used — ${campaignLabel} starts today for the promo period, then ${regularPrice}. For new Premium + Coaching (Monthly) sign-ups.`;
   }
   return `トライアル利用済みのため、本日からのお申し込みで${campaignLabel}がプロモ期間中適用され、その後は${regularPrice}です。プレミアム＋コーチング（月額）の新規申し込み向け。`;
@@ -279,17 +318,31 @@ const COPY = {
     phraseDefenseHeadline: 'Phrase Defense fortsetzen',
     phraseDefenseSubheadline: 'Schalte ab Block 2 alles mit Premium frei.',
   },
+  fr: {
+    headline: 'Faites passer votre pratique du jazz au niveau supérieur.',
+    subheadline:
+      'Débloquez Phrase Defense dès le bloc 2, les Quêtes et l’Entraînement avec Premium.',
+    bundleHeadline: 'Premium + Coaching personnel',
+    bundleSubheadlineTrial:
+      'Démarrez Premium + Coaching avec 7 jours d’essai gratuit (première inscription depuis Free).',
+    bundleSubheadlinePaid:
+      'Toutes les fonctionnalités Premium plus le coaching personnel dans un seul forfait mensuel.',
+    unlockHeadline: 'Continuer avec Premium',
+    unlockSubheadline:
+      'Accédez à Phrase Defense dès le bloc 2, aux Quêtes et à l’Entraînement.',
+    softLandingHeadline: 'Débloquer la suite de ce cours',
+    softLandingSubheadline:
+      'Vous avez terminé le bloc 1. Passez à Premium pour jouer tous les blocs suivants.',
+    ctaTrialGeneric: 'Essayer 7 jours gratuitement',
+    ctaBundleSubscribe: 'Démarrer Premium + Coaching',
+    ctaSubscribeGeneric: 'Passer à Premium',
+    ctaSubscribeSoftLanding: 'Continuer ce cours',
+    codeRunHeadline: 'Continuer Code Run',
+    codeRunSubheadline: 'Débloquez tous les blocs et niveaux avec Premium.',
+    phraseDefenseHeadline: 'Continuer Phrase Defense',
+    phraseDefenseSubheadline: 'Débloquez tout à partir du bloc 2 avec Premium.',
+  },
 } as const;
-
-const premiumFeatures = (isEnglishCopy: boolean, isGerman: boolean): readonly string[] => {
-  if (isGerman) return PREMIUM_BENEFIT_FEATURES.de;
-  return isEnglishCopy ? PREMIUM_BENEFIT_FEATURES.en : PREMIUM_BENEFIT_FEATURES.ja;
-};
-
-const bundleFeatures = (isEnglishCopy: boolean, isGerman: boolean): readonly string[] => {
-  if (isGerman) return BUNDLE_COACHING_FEATURES.de;
-  return isEnglishCopy ? BUNDLE_COACHING_FEATURES.en : BUNDLE_COACHING_FEATURES.ja;
-};
 
 export function resolveWebPaywallCopy(
   source: PaywallSource,
@@ -300,42 +353,40 @@ export function resolveWebPaywallCopy(
   campaign: WebPaywallCampaignCopyContext | null = null,
   locale?: AppLocale,
 ): WebPaywallResolvedCopy {
-  const isGerman = locale === 'de';
-  const base = isGerman ? COPY.de : isEnglishCopy ? COPY.en : COPY.ja;
+  const variant = resolvePaywallVariant(isEnglishCopy, locale);
+  const base = COPY[variant];
   const campaignCtx =
     campaign != null && campaign.discountedPriceLabel.trim().length > 0 ? campaign : null;
 
   if (selectedPlan === 'bundle_monthly') {
-    const regular = planPricePhrase(billingCurrency, isEnglishCopy, 'bundle_monthly', isGerman);
+    const regular = planPricePhrase(billingCurrency, 'bundle_monthly', variant);
     return {
       headline: base.bundleHeadline,
       subheadline: trialUsed ? base.bundleSubheadlinePaid : base.bundleSubheadlineTrial,
-      features: bundleFeatures(isEnglishCopy, isGerman),
+      features: BUNDLE_COACHING_FEATURES[variant],
       ctaLabel: trialUsed ? base.ctaBundleSubscribe : base.ctaTrialGeneric,
       trialUsedNotice: trialUsed
-        ? trialUsedNoticeFor(billingCurrency, isEnglishCopy, 'bundle_monthly', campaignCtx, isGerman)
+        ? trialUsedNoticeFor(billingCurrency, 'bundle_monthly', campaignCtx, variant)
         : undefined,
       ctaFootnote: trialUsed
-        ? paidCtaFootnoteFor(billingCurrency, isEnglishCopy, 'bundle_monthly', campaignCtx, isGerman)
-        : trialCtaFootnoteFor(billingCurrency, isEnglishCopy, 'bundle_monthly', campaignCtx, isGerman),
+        ? paidCtaFootnoteFor(billingCurrency, 'bundle_monthly', campaignCtx, variant)
+        : trialCtaFootnoteFor(billingCurrency, 'bundle_monthly', campaignCtx, variant),
       campaignBodyOverride: campaignBodyOverrideFor(
-        isEnglishCopy,
         trialUsed,
         campaignCtx,
         regular,
-        isGerman,
+        variant,
       ),
     };
   }
 
   // Premium standalone plans (monthly / yearly) do not include a free trial on Web Stripe.
-  const features = premiumFeatures(isEnglishCopy, isGerman);
+  const features = PREMIUM_BENEFIT_FEATURES[variant];
   const ctaFootnote = paidCtaFootnoteFor(
     billingCurrency,
-    isEnglishCopy,
     selectedPlan,
     null,
-    isGerman,
+    variant,
   );
 
   if (source === 'soft_landing') {

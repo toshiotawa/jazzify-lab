@@ -5,6 +5,11 @@ import {
   DE_OVERSEAS_COACHING,
 } from '@/components/landing/copy/de';
 import {
+  COPY_FR,
+  FR_JAPAN_COACHING,
+  FR_OVERSEAS_COACHING,
+} from '@/components/landing/copy/fr';
+import {
   type AudioInterfaceCopy,
   AMS_22_EN,
   AMS_22_JA,
@@ -1476,12 +1481,22 @@ const applyMarketingCampaign = (
 export const getLandingCopy = (english: boolean, options?: LandingCopyOptions): LandingCopy => {
   const effectiveLocale: AppLocale = options?.locale ?? (english ? 'en' : 'ja');
   const isNonJa = effectiveLocale !== 'ja';
-  const base = effectiveLocale === 'de' ? COPY_DE : (isNonJa ? COPY_EN : COPY_JA);
-  const lines = effectiveLocale === 'de'
-    ? (options?.inJapan === true ? DE_JAPAN_COACHING : DE_OVERSEAS_COACHING)
-    : isNonJa
-      ? (options?.inJapan === true ? EN_JAPAN_COACHING : EN_OVERSEAS_COACHING)
-      : (options?.inJapan === true ? JA_JAPAN_COACHING : JA_OVERSEAS_COACHING);
+  const base =
+    effectiveLocale === 'de'
+      ? COPY_DE
+      : effectiveLocale === 'fr'
+        ? COPY_FR
+        : isNonJa
+          ? COPY_EN
+          : COPY_JA;
+  const lines =
+    effectiveLocale === 'de'
+      ? (options?.inJapan === true ? DE_JAPAN_COACHING : DE_OVERSEAS_COACHING)
+      : effectiveLocale === 'fr'
+        ? (options?.inJapan === true ? FR_JAPAN_COACHING : FR_OVERSEAS_COACHING)
+        : isNonJa
+          ? (options?.inJapan === true ? EN_JAPAN_COACHING : EN_OVERSEAS_COACHING)
+          : (options?.inJapan === true ? JA_JAPAN_COACHING : JA_OVERSEAS_COACHING);
   const withCoaching = applyCoachingRegion(base, lines);
   const audience = options?.campaignAudience ?? (isNonJa ? 'overseas' : 'domestic');
   return applyMarketingCampaign(withCoaching, isNonJa, audience, options?.nowMs ?? Date.now());

@@ -1,12 +1,13 @@
 import { getSupabaseClient, fetchWithCache, clearSupabaseCache } from '@/platform/supabaseClient';
 import { requireUserId } from '@/platform/authHelpers';
+import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
 import type { FantasyStage, RepeatTranspositionMode } from '@/types';
 
 export interface ChallengeFantasyTrack {
   challenge_id: string;
   fantasy_stage_id: string;
   clears_required: number;
-  stage: Pick<FantasyStage, 'id' | 'stage_number' | 'name' | 'description' | 'mode'>;
+  stage: Pick<FantasyStage, 'id' | 'stage_number' | 'name' | 'name_en' | 'description' | 'description_en' | 'mode' | 'i18n'>;
   // timingモードステージ用の上書き設定
   override_repeat_transposition_mode?: RepeatTranspositionMode | null;
   override_start_key?: number | null;
@@ -25,7 +26,7 @@ export async function getChallengeFantasyTracks(challengeId: string): Promise<Ch
     cacheKey,
     async () => await supabase
       .from('challenge_fantasy_tracks')
-      .select('challenge_id, fantasy_stage_id, clears_required, override_repeat_transposition_mode, override_start_key, fantasy_stages(id, stage_number, name, description, mode)')
+      .select('challenge_id, fantasy_stage_id, clears_required, override_repeat_transposition_mode, override_start_key, fantasy_stages(id, stage_number, name, name_en, description, description_en, mode, i18n)')
       .eq('challenge_id', challengeId),
     1000 * 30
   );
@@ -36,7 +37,16 @@ export async function getChallengeFantasyTracks(challengeId: string): Promise<Ch
     clears_required: number;
     override_repeat_transposition_mode: RepeatTranspositionMode | null;
     override_start_key: number | null;
-    fantasy_stages: { id: string; stage_number: string; name: string; description: string; mode: string };
+    fantasy_stages: {
+      id: string;
+      stage_number: string;
+      name: string;
+      name_en?: string | null;
+      description: string;
+      description_en?: string | null;
+      mode: string;
+      i18n?: unknown;
+    };
   }>) || [];
   return rows.map((r) => ({
     challenge_id: r.challenge_id,
@@ -48,8 +58,14 @@ export async function getChallengeFantasyTracks(challengeId: string): Promise<Ch
       id: r.fantasy_stages.id,
       stage_number: r.fantasy_stages.stage_number,
       name: r.fantasy_stages.name,
+      name_en: typeof r.fantasy_stages.name_en === 'string' ? r.fantasy_stages.name_en : undefined,
       description: r.fantasy_stages.description,
+      description_en:
+        typeof r.fantasy_stages.description_en === 'string'
+          ? r.fantasy_stages.description_en
+          : undefined,
       mode: r.fantasy_stages.mode as FantasyStage['mode'],
+      i18n: parseLocalizedI18nMap(r.fantasy_stages.i18n),
     },
   }));
 }
@@ -170,7 +186,7 @@ export async function incrementFantasyMissionProgressOnClear(challengeId: string
 
 export interface MissionFantasyStageProgressItem {
   fantasy_stage_id: string;
-  stage: Pick<FantasyStage, 'id' | 'stage_number' | 'name' | 'description'>;
+  stage: Pick<FantasyStage, 'id' | 'stage_number' | 'name' | 'name_en' | 'description' | 'description_en' | 'i18n'>;
   clear_count: number;
   required_count: number;
   is_completed: boolean;

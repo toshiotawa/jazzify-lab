@@ -9,7 +9,7 @@ import {
 import { fetchUserLessonProgressAll } from '@/platform/supabaseLessonProgress';
 import { useAuthStore } from '@/stores/authStore';
 import { useToast } from '@/stores/toastStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { courseDisplayDescription, courseDisplayTitle, filterCoursesForEnglishUi } from '@/utils/courseCopy';
 import { LinkedText } from '@/components/ui/LinkedText';
 import {
@@ -42,6 +42,11 @@ const CourseListPage: React.FC = () => {
   const toast = useToast();
   const geoCountry = useGeoStore(s => s.country);
   const isEnglishCopy = shouldUseEnglishCopy({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const audienceLocale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
@@ -168,14 +173,20 @@ const CourseListPage: React.FC = () => {
   }
 
   const renderCourseCard = (course: Course) => {
-    const accessResult = canAccessCourse(course, effectiveRank, completedCourseIds, isEnglishCopy);
+    const accessResult = canAccessCourse(
+      course,
+      effectiveRank,
+      completedCourseIds,
+      isEnglishCopy,
+      audienceLocale,
+    );
     const accessible = accessResult.canAccess;
     const isSoftLandingPreview = accessResult.kind === 'soft_landing_preview';
     const isDenied = accessResult.kind === 'denied';
     const progress = allCoursesProgress[course.id] ?? 0;
     const count = lessonCounts[course.id] ?? 0;
     const isCompleted = progress === 100;
-    const courseDesc = courseDisplayDescription(course, isEnglishCopy);
+    const courseDesc = courseDisplayDescription(course, isEnglishCopy, audienceLocale);
     const cardInteractive = accessible;
 
     const openCard = () => {
@@ -243,7 +254,7 @@ const CourseListPage: React.FC = () => {
         </div>
 
         <h3 className="font-semibold mb-1.5 line-clamp-2 text-base">
-          {courseDisplayTitle(course, isEnglishCopy)}
+          {courseDisplayTitle(course, isEnglishCopy, audienceLocale)}
         </h3>
 
         {courseDesc && (

@@ -23,7 +23,7 @@ struct DefenseDescentMapView: View {
     @State private var pendingEndlessRankingNodeId: UUID?
     @State private var selectedNodePrefetchTask: Task<Void, Never>?
 
-    private var isEnglishCopy: Bool { locale == .en }
+    private var isEnglishCopy: Bool { locale != .ja }
 
     private var clearedNodeIds: Set<UUID> {
         Set(clears.map(\.nodeId))
@@ -485,7 +485,7 @@ private struct DefenseDescentBlockContent: View {
         let doorOpened = !blockLayout.nodes.isEmpty
             && blockLayout.nodes.allSatisfy { clearedNodeIds.contains($0.nodeId) }
         let isFrontierBlock = blockLayout.blockIndex == accessibleBlockIndex
-        let isEnglishCopy = locale == .en
+        let isEnglishCopy = locale != .ja
         let depthLabel = isEnglishCopy
             ? "FLOOR \(blockLayout.blockIndex + 1)"
             : "第\(blockLayout.blockIndex + 1)階層"
@@ -545,7 +545,7 @@ private struct DefenseDescentBlockContent: View {
         )
 
         SurvivalDescentBlockHeaderPlate(
-            label: isEnglishCopy ? blockLayout.labelEn : blockLayout.label,
+            label: blockLayout.localizedLabel(locale),
             depthLabel: depthLabel,
             theme: theme,
             locked: locked,

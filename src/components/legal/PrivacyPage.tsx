@@ -40,16 +40,19 @@ const PrivacyPage: React.FC<PrivacyPageProps> = ({ variant = 'web' }) => {
   });
   const isEnglishCopy = locale !== 'ja';
   const isGerman = locale === 'de';
+  const isFrench = locale === 'fr';
   const copy = getPrivacyPageCopy({ variant, locale });
   const seo = getPrivacyPageSeo(variant, locale);
 
-  const backButtonLabel = isGerman ? '← Zurück' : isEnglishCopy ? '← Back' : '← 戻る';
-  const backButtonAria = isGerman
-    ? 'Zur vorherigen Seite zurückkehren'
-    : isEnglishCopy
-      ? 'Go back to the previous page'
-      : '前のページに戻る';
-  const lastUpdatedLabel = isGerman ? 'Zuletzt aktualisiert:' : isEnglishCopy ? 'Last updated:' : '最終更新日:';
+  const backButtonLabel = isFrench ? '← Retour' : isGerman ? '← Zurück' : isEnglishCopy ? '← Back' : '← 戻る';
+  const backButtonAria = isFrench
+    ? 'Revenir à la page précédente'
+    : isGerman
+      ? 'Zur vorherigen Seite zurückkehren'
+      : isEnglishCopy
+        ? 'Go back to the previous page'
+        : '前のページに戻る';
+  const lastUpdatedLabel = isFrench ? 'Dernière mise à jour :' : isGerman ? 'Zuletzt aktualisiert:' : isEnglishCopy ? 'Last updated:' : '最終更新日:';
 
   const helmetTitle = seo.title;
 

@@ -159,15 +159,15 @@ export async function fetchDetailedRequirementsProgress(lessonId: string): Promi
       fantasy_stage:fantasy_stages (*),
       ear_training_stage:ear_training_stages (*),
       balloon_rush_stage:balloon_rush_stages (
-        id, slug, title, title_en, time_limit_sec, pop_quota, stage_type,
+        id, slug, title, title_en, i18n, time_limit_sec, pop_quota, stage_type,
         production_staff_hint_mode, production_keyboard_hint_mode, hide_chord_names_in_battle
       ),
       video_lesson_stage:video_lesson_stages (
-        id, slug, title, title_en, video_url, video_url_en,
+        id, slug, title, title_en, i18n, video_url, video_url_en,
         duration_sec, duration_en_sec, thumbnail_url, thumbnail_url_en, required_watch_ratio
       ),
       defense_stage:defense_stages (
-        id, slug, title, title_en, survive_seconds, difficulty_level
+        id, slug, title, title_en, i18n, survive_seconds, difficulty_level
       )
     `)
     .eq('lesson_id', lessonId)

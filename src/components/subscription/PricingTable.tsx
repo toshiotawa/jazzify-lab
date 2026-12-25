@@ -219,14 +219,18 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
     () => [
       audienceLocale === 'de'
         ? FREE_TIER_PHRASE_DEFENSE_LABEL.de
-        : isEnglishCopy
-          ? FREE_TIER_PHRASE_DEFENSE_LABEL.en
-          : FREE_TIER_PHRASE_DEFENSE_LABEL.ja,
+        : audienceLocale === 'fr'
+          ? FREE_TIER_PHRASE_DEFENSE_LABEL.fr
+          : isEnglishCopy
+            ? FREE_TIER_PHRASE_DEFENSE_LABEL.en
+            : FREE_TIER_PHRASE_DEFENSE_LABEL.ja,
       audienceLocale === 'de'
         ? 'Coaching-Vorschau & Probelektionen'
-        : isEnglishCopy
-          ? 'Coaching preview & sample lessons'
-          : 'コーチング体験版・サンプル教材',
+        : audienceLocale === 'fr'
+          ? 'Aperçu coaching et leçons d’essai'
+          : isEnglishCopy
+            ? 'Coaching preview & sample lessons'
+            : 'コーチング体験版・サンプル教材',
     ],
     [audienceLocale, isEnglishCopy],
   );
@@ -235,9 +239,11 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
     () => (
       audienceLocale === 'de'
         ? [...PREMIUM_BENEFIT_FEATURES.de]
-        : isEnglishCopy
-          ? [...PREMIUM_BENEFIT_FEATURES.en]
-          : [...PREMIUM_BENEFIT_FEATURES.ja]
+        : audienceLocale === 'fr'
+          ? [...PREMIUM_BENEFIT_FEATURES.fr]
+          : isEnglishCopy
+            ? [...PREMIUM_BENEFIT_FEATURES.en]
+            : [...PREMIUM_BENEFIT_FEATURES.ja]
     ),
     [audienceLocale, isEnglishCopy],
   );
@@ -257,19 +263,26 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
             coachingInJapan ? 'Nachrichten an den Lehrer' : 'Übungs-Nachrichten',
             'Alle Coaching-Folienlektionen',
           ]
-        : isEnglishCopy
+        : audienceLocale === 'fr'
           ? [
-              'Everything in Premium',
-              'Personalized practice plan',
-              coachingInJapan ? 'Instructor messaging' : 'Practice messaging',
-              'All coaching slide lessons',
+              'Tout ce qui est inclus dans Premium',
+              'Programme d’entraînement personnalisé',
+              coachingInJapan ? 'Messages avec le professeur' : 'Messages de suivi',
+              'Toutes les leçons en diapositives',
             ]
-          : [
-              'プレミアムの全機能',
-              '自分専用の練習プラン作成',
-              coachingInJapan ? '講師とのメッセージ相談' : 'メッセージ相談',
-              'コーチング全スライド教材',
-            ],
+          : isEnglishCopy
+            ? [
+                'Everything in Premium',
+                'Personalized practice plan',
+                coachingInJapan ? 'Instructor messaging' : 'Practice messaging',
+                'All coaching slide lessons',
+              ]
+            : [
+                'プレミアムの全機能',
+                '自分専用の練習プラン作成',
+                coachingInJapan ? '講師とのメッセージ相談' : 'メッセージ相談',
+                'コーチング全スライド教材',
+              ],
     [audienceLocale, isEnglishCopy, coachingInJapan],
   );
 
@@ -411,6 +424,7 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
           isEnglishCopy,
           regularBundlePricePhrase,
           campaignHero?.signupDeadlineLabel ?? null,
+          audienceLocale,
         )
       : null;
 

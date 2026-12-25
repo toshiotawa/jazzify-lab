@@ -22,6 +22,7 @@ import {
   DEFAULT_SURVIVAL_MAP_CATEGORY,
   SURVIVAL_DESCENT_MAP_CATEGORIES,
 } from '../SurvivalTypes';
+import type { LocalizedI18nMap } from '@/i18n/locales';
 import { getStageNumbersOfFirstBlock } from './survivalFreeTier';
 
 export interface BlockMeta {
@@ -30,6 +31,7 @@ export interface BlockMeta {
   /** ヘッダープレートに表示するラベル（例: "M7"） */
   label: string;
   labelEn: string;
+  i18n?: LocalizedI18nMap | null;
   /** このブロックに含まれるステージ番号（昇順） */
   stageNumbers: number[];
   firstStage: number;
@@ -98,6 +100,7 @@ function buildBlocksForCategory(category: SurvivalMapCategory): BlockMeta[] {
       blockIndex,
       label: fromDb?.ja ?? blockKey,
       labelEn: fromDb?.en ?? blockKey,
+      ...(fromDb?.i18n ? { i18n: fromDb.i18n } : {}),
       stageNumbers: sorted,
       firstStage: sorted[0],
       lastStage: sorted[sorted.length - 1],

@@ -78,8 +78,17 @@ describe('globalAudience locale detection', () => {
     expect(detectPreferredLocale()).toBe('ja');
   });
 
-  it('French browser on jazzify.jp defaults to English', async () => {
+  it('French browser on jazzify.jp resolves to published fr locale', async () => {
     mockNavigatorLanguages(['fr-FR']);
+    mockLocation({ hostname: 'jazzify.jp' });
+
+    const { detectPreferredLocale, detectBrowserLocale } = await import('@/utils/globalAudience');
+    expect(detectBrowserLocale()).toBe('fr');
+    expect(detectPreferredLocale()).toBe('fr');
+  });
+
+  it('Unpublished browser locale on jazzify.jp defaults to English', async () => {
+    mockNavigatorLanguages(['pl-PL']);
     mockLocation({ hostname: 'jazzify.jp' });
 
     const { detectPreferredLocale, detectBrowserLocale } = await import('@/utils/globalAudience');

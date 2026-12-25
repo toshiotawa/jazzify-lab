@@ -14,6 +14,8 @@ import type {
   TrainingUiText,
 } from '@/game/training/trainingTypes';
 import { cn } from '@/utils/cn';
+import type { AppLocale } from '@/i18n/locales';
+import { trainingDisplayTitle } from '@/utils/trainingCopy';
 
 interface TrainingListProps {
   readonly categories: readonly TrainingCategoryWithTrainings[];
@@ -26,6 +28,7 @@ interface TrainingListProps {
   readonly pageInfo: TrainingUiText | null;
   readonly isPremium: boolean;
   readonly isEnglish: boolean;
+  readonly audienceLocale: AppLocale;
   readonly onSelectTraining: (trainingId: string, practiceMode: boolean) => void;
   readonly onOpenRanking: () => void;
   readonly onOpenGoal: () => void;
@@ -45,6 +48,7 @@ export const TrainingList: React.FC<TrainingListProps> = ({
   pageInfo,
   isPremium,
   isEnglish,
+  audienceLocale,
   onSelectTraining,
   onOpenRanking,
   onOpenGoal,
@@ -118,7 +122,7 @@ export const TrainingList: React.FC<TrainingListProps> = ({
 
       {activeGoalSet && goalProgress && (
         <TrainingGoalBanner
-          title={isEnglish ? activeGoalSet.titleEn : activeGoalSet.titleJa}
+          title={trainingDisplayTitle(activeGoalSet, audienceLocale)}
           cleared={goalProgress.cleared}
           total={goalProgress.total}
           stageNumber={goalStageNumber}
@@ -150,7 +154,7 @@ export const TrainingList: React.FC<TrainingListProps> = ({
                 <FaChevronDown className="h-3 w-3 shrink-0 text-indigo-300" />
               )}
               <h2 className="text-lg font-semibold text-indigo-200">
-                {isEnglish ? category.titleEn : category.titleJa}
+                {trainingDisplayTitle(category, audienceLocale)}
                 {!category.isFree && !isPremium && (
                   <span className="ml-2 text-xs text-amber-300">Premium</span>
                 )}
@@ -192,7 +196,7 @@ export const TrainingList: React.FC<TrainingListProps> = ({
                     >
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="min-w-0 flex-1">
-                          <p className="font-medium text-white">{isEnglish ? training.titleEn : training.titleJa}</p>
+                          <p className="font-medium text-white">{trainingDisplayTitle(training, audienceLocale)}</p>
                           <div className="mt-1">
                             {summary ? (
                               <TrainingBestBadges
@@ -244,7 +248,7 @@ export const TrainingList: React.FC<TrainingListProps> = ({
 
       {infoCategory && (
         <TrainingInfoModal
-          title={isEnglish ? infoCategory.titleEn : infoCategory.titleJa}
+          title={trainingDisplayTitle(infoCategory, audienceLocale)}
           description={isEnglish ? infoCategory.descriptionEn : infoCategory.descriptionJa}
           onClose={() => setInfoCategory(null)}
         />

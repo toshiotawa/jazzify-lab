@@ -10,7 +10,7 @@ struct PlayHubView: View {
     @State private var destination: PlayHubDestination?
 
     private var locale: AppLocale { appState.locale }
-    private var isEnglishCopy: Bool { locale == .en }
+    private var isEnglishCopy: Bool { locale != .ja }
 
     var body: some View {
         NavigationStack {

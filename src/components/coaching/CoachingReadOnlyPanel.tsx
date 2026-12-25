@@ -19,6 +19,9 @@ import {
 import CoachingMessagesPanel from './CoachingMessagesPanel';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { resolveLocalizedRecordField, type AppLocale } from '@/i18n/locales';
+import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
 import {
   readCoachingCopyHostname,
   resolveCoachingCopyInJapan,
@@ -37,10 +40,54 @@ const isSafeMediaUrl = (url: string): boolean =>
 const formatDayCount = (dayNumber: number, totalDays?: number): string =>
   totalDays && totalDays > 0 ? `Day ${dayNumber} / ${totalDays}` : `Day ${dayNumber}`;
 
+const readNonEmptyString = (value: unknown): string | null => {
+  if (typeof value !== 'string') {
+    return null;
+  }
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+};
+
+const resolveReadOnlyField = (
+  record: object,
+  field: string,
+  locale: AppLocale,
+): string => {
+  const rawBase: unknown = Reflect.get(record, field);
+  const baseValue = typeof rawBase === 'string' ? rawBase : '';
+  const i18n = parseLocalizedI18nMap(Reflect.get(record, 'i18n'));
+  const directLocalized = readNonEmptyString(i18n?.[locale]?.[field]);
+  if (directLocalized !== null) {
+    return directLocalized;
+  }
+  if (locale === 'ja') {
+    return readNonEmptyString(Reflect.get(record, `${field}_ja`)) ?? baseValue;
+  }
+  const enValue = readNonEmptyString(Reflect.get(record, `${field}_en`));
+  return resolveLocalizedRecordField(
+    {
+      [field]: baseValue,
+      ...(enValue !== null ? { [`${field}_en`]: enValue } : {}),
+      i18n,
+    },
+    field,
+    locale,
+  );
+};
+
 const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) => {
   // 既存テストのストア mock はセレクタ無し呼び出しのため、セレクタを使わない。
-  const profileCountry = useAuthStore().profile?.country;
+  const profile = useAuthStore().profile;
+  const profileCountry = profile?.country;
   const geoCountry = useGeoStore().country;
+  const resolvedLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profileCountry ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const audienceLocale: AppLocale = english
+    ? (resolvedLocale === 'ja' ? 'en' : resolvedLocale)
+    : 'ja';
   // 講師による調整の記載は日本向けのみ。海外向けは講師を明記しない中立表現に揃える。
   const coachingInJapan = resolveCoachingCopyInJapan(
     profileCountry,
@@ -59,14 +106,12 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
   const groupedCourses = useMemo(
     () =>
       groupCoachingCourses(view.courses, (course) => ({
-        title: course.title,
-        category: course.category ?? '',
+        title: resolveReadOnlyField(course, 'title', audienceLocale),
+        category: resolveReadOnlyField(course, 'category', audienceLocale),
       })),
-    [view.courses],
+    [view.courses, audienceLocale],
   );
   const t = (ja: string, en: string): string => (english ? en : ja);
-  const localized = (ja: string, en: string | null | undefined): string =>
-    english && en && en.trim().length > 0 ? en : ja;
 
   useEffect(() => {
     if (tab !== 'slides') {
@@ -133,8 +178,21 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
   const renderPreviewBlock = (block: Record<string, unknown>, index: number): React.ReactNode => {
     const embeddedTask = parseCoachingSlideEmbeddedGameTaskBlock(block);
     if (embeddedTask) {
-      const title = localized(embeddedTask.title, embeddedTask.titleEn);
-      const description = localized(embeddedTask.description, embeddedTask.descriptionEn);
+      const embeddedI18n = parseLocalizedI18nMap(Reflect.get(block, 'i18n'));
+      const title = resolveLocalizedRecordField(
+        { title: embeddedTask.title, title_en: embeddedTask.titleEn, i18n: embeddedI18n },
+        'title',
+        audienceLocale,
+      );
+      const description = resolveLocalizedRecordField(
+        {
+          description: embeddedTask.description,
+          description_en: embeddedTask.descriptionEn,
+          i18n: embeddedI18n,
+        },
+        'description',
+        audienceLocale,
+      );
       const typeLabel = coachingTaskTypeLabel(embeddedTask.taskType, english);
       const targetRankBadge = coachingTargetRankBadgeText(
         resolveCoachingTaskTargetRank({
@@ -183,8 +241,8 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
 
     const type = typeof block.type === 'string' ? block.type : 'text';
     if (type === 'link' && typeof block.url === 'string' && block.url.startsWith('https://')) {
-      const label =
-        typeof block.caption === 'string' && block.caption.length > 0 ? block.caption : block.url;
+      const resolvedCaption = resolveReadOnlyField(block, 'caption', audienceLocale);
+      const label = resolvedCaption.length > 0 ? resolvedCaption : block.url;
       return (
         <p key={index}>
           <a
@@ -199,10 +257,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
       );
     }
     if (type === 'text' && typeof block.text === 'string') {
-      const textBody = localized(
-        block.text,
-        typeof block.text_en === 'string' ? block.text_en : null,
-      );
+      const textBody = resolveReadOnlyField(block, 'text', audienceLocale);
       return (
         <p
           key={index}
@@ -241,7 +296,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
       return <audio key={index} controls className="w-full" src={block.url} />;
     }
     if (type === 'image') {
-      const resolvedImage = resolveCoachingSlideImageCopy(block, english);
+      const resolvedImage = resolveCoachingSlideImageCopy(block, english, audienceLocale);
       if (!resolvedImage || !isSafeMediaUrl(resolvedImage.url)) {
         return null;
       }
@@ -409,7 +464,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                         {t('無料公開', 'Free preview')}
                       </span>
                       <h2 className="text-lg sm:text-xl font-bold text-white">
-                        {localized(previewSlide.title, previewSlide.title_en)}
+                        {resolveReadOnlyField(previewSlide, 'title', audienceLocale)}
                       </h2>
                     </header>
 
@@ -428,7 +483,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                             className="rounded-lg border border-slate-700 bg-slate-900/40 p-3.5 space-y-2.5"
                           >
                             <legend className="text-sm font-semibold px-1 text-white">
-                              Q{qIndex + 1}. {localized(question.prompt, question.prompt_en)}
+                              Q{qIndex + 1}. {resolveReadOnlyField(question, 'prompt', audienceLocale)}
                             </legend>
                             <div className="space-y-2">
                               {question.options.map((option) => (
@@ -437,7 +492,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                                   className="flex items-center gap-2.5 text-sm text-slate-300"
                                 >
                                   <input type="radio" name={`preview_${question.id}`} disabled />
-                                  <span>{localized(option.label, option.label_en)}</span>
+                                  <span>{resolveReadOnlyField(option, 'label', audienceLocale)}</span>
                                 </label>
                               ))}
                             </div>
@@ -497,6 +552,11 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
 
                     <div className="space-y-2">
                       {group.items.map(({ item: course, display }) => {
+                        const courseDescription = resolveReadOnlyField(
+                          course,
+                          'description',
+                          audienceLocale,
+                        );
                         const hasFreePreview = course.lessons.some(
                           (lesson) => lesson.free_preview && lesson.id.length > 0,
                         );
@@ -525,12 +585,17 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                                 </span>
                               </span>
                             </summary>
-                            {course.description && course.description.trim().length > 0 ? (
+                            {courseDescription.trim().length > 0 ? (
                               <p className="border-t border-slate-700/80 py-2.5 text-xs text-slate-300 whitespace-pre-line leading-relaxed">
-                                {course.description}
+                                {courseDescription}
                               </p>
                             ) : null}
                             {course.lessons.map((lesson, i) => {
+                              const lessonTitle = resolveReadOnlyField(
+                                lesson,
+                                'title',
+                                audienceLocale,
+                              );
                               const canOpenFreePreview = lesson.free_preview && lesson.id.length > 0;
                               if (canOpenFreePreview) {
                                 return (
@@ -544,7 +609,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                                       <span className="shrink-0 rounded-full border border-emerald-400/50 bg-emerald-500/20 px-2 py-0.5 text-[11px] font-bold text-emerald-200">
                                         {t('無料公開', 'Free preview')}
                                       </span>
-                                      <span className="truncate font-semibold">{lesson.title}</span>
+                                      <span className="truncate font-semibold">{lessonTitle}</span>
                                     </span>
                                     <span className="shrink-0 text-xs text-emerald-300">→</span>
                                   </button>
@@ -560,7 +625,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                                       className="shrink-0 text-gray-400"
                                       title={t('ロック中', 'Locked')}
                                     />
-                                    <span className="truncate">{lesson.title}</span>
+                                    <span className="truncate">{lessonTitle}</span>
                                   </span>
                                   {view.archive && (lesson.cleared || lesson.unlocked) ? (
                                     <span className="shrink-0 rounded-full border border-violet-400/40 bg-violet-500/15 px-2 py-0.5 text-[11px] font-semibold text-violet-200">

@@ -112,7 +112,7 @@ struct EarTrainingAdlibGameView: View {
                 stage: stageDetail,
                 phrases: phrases,
                 lessonContext: lessonContext,
-                isEnglishCopy: locale == .en,
+                isEnglishCopy: locale != .ja,
                 enemyId: stageDetail.id.uuidString,
                 enemyName: stageDetail.localizedTitle(locale),
                 audio: audioInstance,
@@ -218,7 +218,7 @@ private struct EarTrainingAdlibContent: View {
         .sheet(isPresented: $controller.isSettingsOpen) {
             let isTutorialSettings = controller.tutorialHooks != nil
             EarTrainingSettingsSheet(
-                isEnglishCopy: locale == .en,
+                isEnglishCopy: locale != .ja,
                 audio: audio,
                 scope: isTutorialSettings ? .tutorial : .battle,
                 stageRunMode: isTutorialSettings ? nil : stageRunModeConfig,

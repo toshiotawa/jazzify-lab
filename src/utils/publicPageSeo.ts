@@ -44,11 +44,8 @@ const normalizePathname = (pathname: string): string => {
 };
 
 const getCardForLocale = (locale: AppLocale): { title: string; description: string; image: string; alt: string } => {
-  if (locale === 'ja') {
-    return cards.ja;
-  }
-  if (locale === 'de') {
-    return cards.de;
+  if (locale in cards) {
+    return cards[locale as keyof typeof cards];
   }
   return cards.en;
 };

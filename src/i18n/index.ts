@@ -46,6 +46,8 @@ export const getI18nVersion = (): number => catalogVersion;
 const dynamicImporters: Readonly<Record<string, () => Promise<{ default: CatalogMap }>>> = {
   'de:common': () => import('@/i18n/catalogs/de/common.json'),
   'de:billing': () => import('@/i18n/catalogs/de/billing.json'),
+  'fr:common': () => import('@/i18n/catalogs/fr/common.json'),
+  'fr:billing': () => import('@/i18n/catalogs/fr/billing.json'),
 };
 
 const getLoadedCatalog = (locale: AppLocale, namespace: I18nNamespace): CatalogMap | undefined =>

@@ -355,7 +355,25 @@ struct EarTrainingTutorialScriptRow: Decodable, Sendable {
     let id: String
     let title: String
     let title_en: String
+    let i18n: L10n.LocalizedI18nMap?
     let script: EarTrainingTutorialScriptPayload
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, title_en, i18n, script
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        title = try container.decode(String.self, forKey: .title)
+        title_en = try container.decode(String.self, forKey: .title_en)
+        i18n = L10n.decodeI18n(from: container, forKey: .i18n)
+        script = try container.decode(EarTrainingTutorialScriptPayload.self, forKey: .script)
+    }
+
+    func localizedTitle(_ locale: AppLocale) -> String {
+        L10n.localizedField(i18n: i18n, field: "title", ja: title, en: title_en, locale: locale)
+    }
 }
 
 /// コードクイズチュートリアル用（Web `answerTimeoutSeconds` + 自動回答）。

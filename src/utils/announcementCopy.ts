@@ -1,17 +1,44 @@
 import type { Announcement } from '@/platform/supabaseAnnouncements';
+import { resolveLocalizedRecordField, type AppLocale } from '@/i18n/locales';
 
-export const announcementDisplayTitle = (announcement: Announcement, isEnglish: boolean): string => {
-  if (isEnglish) {
-    return announcement.title_en?.trim() ?? '';
-  }
-  return announcement.title;
+const resolveAnnouncementField = (
+  announcement: Announcement,
+  field: 'title' | 'content' | 'link_text',
+  locale: AppLocale,
+): string => {
+  const jaValue = announcement[field] ?? '';
+  const enValue = field === 'title'
+    ? announcement.title_en
+    : field === 'content'
+      ? announcement.content_en
+      : announcement.link_text_en;
+  return resolveLocalizedRecordField(
+    {
+      [field]: locale === 'ja' ? jaValue : '',
+      [`${field}_en`]: enValue,
+      i18n: announcement.i18n,
+    },
+    field,
+    locale,
+  );
 };
 
-export const announcementDisplayContent = (announcement: Announcement, isEnglish: boolean): string => {
-  if (isEnglish) {
-    return announcement.content_en?.trim() ?? '';
-  }
-  return announcement.content;
+export const announcementDisplayTitle = (
+  announcement: Announcement,
+  isEnglish: boolean,
+  locale?: AppLocale,
+): string => {
+  const resolvedLocale: AppLocale = locale ?? (isEnglish ? 'en' : 'ja');
+  return resolveAnnouncementField(announcement, 'title', resolvedLocale);
+};
+
+export const announcementDisplayContent = (
+  announcement: Announcement,
+  isEnglish: boolean,
+  locale?: AppLocale,
+): string => {
+  const resolvedLocale: AppLocale = locale ?? (isEnglish ? 'en' : 'ja');
+  return resolveAnnouncementField(announcement, 'content', resolvedLocale);
 };
 
 export const announcementDisplayLinkText = (
@@ -19,23 +46,26 @@ export const announcementDisplayLinkText = (
   isEnglish: boolean,
   fallbackEn: string,
   fallbackJa: string,
+  locale?: AppLocale,
 ): string => {
-  if (isEnglish) {
-    return announcement.link_text_en?.trim() || fallbackEn;
-  }
-  return announcement.link_text?.trim() || fallbackJa;
+  const resolvedLocale: AppLocale = locale ?? (isEnglish ? 'en' : 'ja');
+  const resolved = resolveAnnouncementField(announcement, 'link_text', resolvedLocale).trim();
+  if (resolved) return resolved;
+  return resolvedLocale === 'ja' ? fallbackJa : fallbackEn;
 };
 
 export const filterAnnouncementsForLocale = (
   announcements: Announcement[],
   isEnglish: boolean,
+  locale?: AppLocale,
 ): Announcement[] => {
-  if (!isEnglish) {
+  const resolvedLocale: AppLocale = locale ?? (isEnglish ? 'en' : 'ja');
+  if (resolvedLocale === 'ja') {
     return announcements;
   }
   return announcements.filter((announcement) => {
-    const title = announcementDisplayTitle(announcement, true);
-    const content = announcementDisplayContent(announcement, true);
+    const title = announcementDisplayTitle(announcement, true, resolvedLocale);
+    const content = announcementDisplayContent(announcement, true, resolvedLocale);
     return title.length > 0 && content.length > 0;
   });
 };

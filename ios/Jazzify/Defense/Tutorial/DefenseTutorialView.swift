@@ -108,7 +108,7 @@ struct DefenseTutorialView: View {
     @State private var isExiting = false
 
     private var locale: AppLocale { appState.locale }
-    private var isEnglishCopy: Bool { locale == .en }
+    private var isEnglishCopy: Bool { locale != .ja }
 
     init(
         playMapNodeId: UUID?,

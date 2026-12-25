@@ -544,6 +544,7 @@ final class SupabaseService: Sendable {
                     name_en,
                     description,
                     description_en,
+                    i18n,
                     stage_tier
                 ),
                 balloonRushStage:balloon_rush_stages (
@@ -551,6 +552,7 @@ final class SupabaseService: Sendable {
                     slug,
                     title,
                     title_en,
+                    i18n,
                     stage_type,
                     time_limit_sec,
                     pop_quota,
@@ -563,6 +565,7 @@ final class SupabaseService: Sendable {
                     slug,
                     title,
                     title_en,
+                    i18n,
                     video_url,
                     video_url_en,
                     duration_sec,
@@ -576,6 +579,7 @@ final class SupabaseService: Sendable {
                     slug,
                     title,
                     title_en,
+                    i18n,
                     survive_seconds,
                     difficulty_level,
                     call_response_laps
@@ -584,13 +588,15 @@ final class SupabaseService: Sendable {
                     id,
                     slug,
                     title_ja,
-                    title_en
+                    title_en,
+                    i18n
                 ),
                 trainingGoalSet:training_goal_sets (
                     id,
                     slug,
                     title_ja,
                     title_en,
+                    i18n,
                     training_goal_set_items (training_id, target_rank, sort_order)
                 ),
                 earTrainingStage:ear_training_stages (*)
@@ -750,7 +756,7 @@ final class SupabaseService: Sendable {
     func fetchPlayMapBlocks(mode: PlayMapMode) async throws -> [PlayMapBlock] {
         try await client
             .from("play_map_blocks")
-            .select("id, mode, tier, block_key, label, label_en, sort_order")
+            .select("id, mode, tier, block_key, label, label_en, i18n, sort_order")
             .eq("mode", value: mode.rawValue)
             .eq("is_active", value: true)
             .order("tier")
@@ -773,6 +779,7 @@ final class SupabaseService: Sendable {
             let lesson_id: UUID?
             let title: String
             let title_en: String
+            let i18n: L10n.LocalizedI18nMap?
             let required_rank: String
             let difficulty_level: Int?
             let call_response_difficulty_level: Int?
@@ -780,6 +787,35 @@ final class SupabaseService: Sendable {
 
             struct BlockModeRow: Decodable {
                 let mode: PlayMapMode
+            }
+
+            private enum CodingKeys: String, CodingKey {
+                case id, block_id, sort_order, node_kind, tutorial_key
+                case survival_map_category, survival_stage_number
+                case defense_stage_id, call_response_defense_stage_id, lesson_id
+                case title, title_en, i18n, required_rank, difficulty_level, call_response_difficulty_level
+                case play_map_blocks
+            }
+
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                id = try c.decode(UUID.self, forKey: .id)
+                block_id = try c.decode(UUID.self, forKey: .block_id)
+                sort_order = try c.decode(Int.self, forKey: .sort_order)
+                node_kind = try c.decode(String.self, forKey: .node_kind)
+                tutorial_key = try c.decodeIfPresent(String.self, forKey: .tutorial_key)
+                survival_map_category = try c.decodeIfPresent(String.self, forKey: .survival_map_category)
+                survival_stage_number = try c.decodeIfPresent(Int.self, forKey: .survival_stage_number)
+                defense_stage_id = try c.decodeIfPresent(String.self, forKey: .defense_stage_id)
+                call_response_defense_stage_id = try c.decodeIfPresent(String.self, forKey: .call_response_defense_stage_id)
+                lesson_id = try c.decodeIfPresent(UUID.self, forKey: .lesson_id)
+                title = try c.decode(String.self, forKey: .title)
+                title_en = try c.decode(String.self, forKey: .title_en)
+                i18n = L10n.decodeI18n(from: c, forKey: .i18n)
+                required_rank = try c.decode(String.self, forKey: .required_rank)
+                difficulty_level = try c.decodeIfPresent(Int.self, forKey: .difficulty_level)
+                call_response_difficulty_level = try c.decodeIfPresent(Int.self, forKey: .call_response_difficulty_level)
+                play_map_blocks = try c.decode(BlockModeRow.self, forKey: .play_map_blocks)
             }
         }
 
@@ -789,7 +825,7 @@ final class SupabaseService: Sendable {
                 id, block_id, sort_order, node_kind, tutorial_key,
                 survival_map_category, survival_stage_number,
                 defense_stage_id, call_response_defense_stage_id, lesson_id,
-                title, title_en, required_rank, difficulty_level, call_response_difficulty_level,
+                title, title_en, i18n, required_rank, difficulty_level, call_response_difficulty_level,
                 play_map_blocks!inner(mode)
             """)
             .eq("play_map_blocks.mode", value: mode.rawValue)
@@ -827,7 +863,8 @@ final class SupabaseService: Sendable {
                 titleEn: row.title_en,
                 requiredRank: CodeRunLetterRank(rawValue: row.required_rank) ?? .C,
                 difficultyLevel: difficultyLevel,
-                tutorialKey: row.tutorial_key
+                tutorialKey: row.tutorial_key,
+                i18n: row.i18n
             )
         }
     }
@@ -1395,7 +1432,7 @@ final class SupabaseService: Sendable {
     func fetchFantasyStages() async throws -> [FantasyStage] {
         try await client
             .from("fantasy_stages")
-            .select("id, stage_number, name, name_en, description, description_en, stage_tier")
+            .select("id, stage_number, name, name_en, description, description_en, i18n, stage_tier")
             .order("stage_number")
             .execute()
             .value
@@ -1419,7 +1456,7 @@ final class SupabaseService: Sendable {
     func fetchSurvivalTutorialScript(id: String) async throws -> SurvivalTutorialScriptRow {
         try await client
             .from("survival_tutorial_scripts")
-            .select("id, title, title_en, script")
+            .select("id, title, title_en, i18n, script")
             .eq("id", value: id)
             .eq("is_active", value: true)
             .single()
@@ -1431,7 +1468,7 @@ final class SupabaseService: Sendable {
     func fetchEarTrainingTutorialScript(id: String) async throws -> EarTrainingTutorialScriptRow {
         try await client
             .from("ear_training_tutorial_scripts")
-            .select("id, title, title_en, script")
+            .select("id, title, title_en, i18n, script")
             .eq("id", value: id)
             .eq("is_active", value: true)
             .single()
@@ -2016,7 +2053,8 @@ final class SupabaseService: Sendable {
             chordQuizItems: raw.sortedChordQuizItems(),
             chordVoicingCompositePhrase: raw.chordVoicingCompositePhrase,
             compositePhraseBootstrap: raw.compositePhraseBootstrap,
-            phrasePairAdlibBootstrap: raw.phrasePairAdlibBootstrap
+            phrasePairAdlibBootstrap: raw.phrasePairAdlibBootstrap,
+            i18n: raw.i18n
         )
     }
 
@@ -2127,7 +2165,8 @@ final class SupabaseService: Sendable {
             chordQuizItems: detail.chordQuizItems,
             chordVoicingCompositePhrase: detail.chordVoicingCompositePhrase,
             compositePhraseBootstrap: bootstrap,
-            phrasePairAdlibBootstrap: detail.phrasePairAdlibBootstrap
+            phrasePairAdlibBootstrap: detail.phrasePairAdlibBootstrap,
+            i18n: detail.i18n
         )
     }
 
@@ -2335,7 +2374,8 @@ final class SupabaseService: Sendable {
             chordQuizItems: detail.chordQuizItems,
             chordVoicingCompositePhrase: detail.chordVoicingCompositePhrase,
             compositePhraseBootstrap: detail.compositePhraseBootstrap,
-            phrasePairAdlibBootstrap: bootstrap
+            phrasePairAdlibBootstrap: bootstrap,
+            i18n: detail.i18n
         )
     }
 
@@ -2544,6 +2584,7 @@ final class SupabaseService: Sendable {
                 slug,
                 title,
                 title_en,
+                i18n,
                 video_url,
                 video_url_en,
                 duration_sec,
@@ -2700,6 +2741,29 @@ final class SupabaseService: Sendable {
             case badgeId = "badge_id"
             case earnedAt = "earned_at"
         }
+    }
+
+    struct BadgeI18nRow: Decodable, Sendable {
+        let id: String
+        let i18n: L10n.LocalizedI18nMap?
+
+        enum CodingKeys: String, CodingKey {
+            case id, i18n
+        }
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            id = try container.decode(String.self, forKey: .id)
+            i18n = L10n.decodeI18n(from: container, forKey: .i18n)
+        }
+    }
+
+    func fetchBadgeI18nCatalog() async throws -> [BadgeI18nRow] {
+        try await client
+            .from("badges")
+            .select("id, i18n")
+            .execute()
+            .value
     }
 
     private struct BadgeGrantParams: Encodable {
@@ -2925,6 +2989,7 @@ final class SupabaseService: Sendable {
             let stage_number: Int
             let title: String
             let title_en: String
+            let i18n: L10n.LocalizedI18nMap?
             let bpm: Double
             let beats_per_bar: Int
             let phrase_bars: Int
@@ -3013,6 +3078,7 @@ final class SupabaseService: Sendable {
             let stage_number: Int
             let title: String
             let title_en: String
+            let i18n: L10n.LocalizedI18nMap?
             let bpm: Double
             let beats_per_bar: Int
             let phrase_bars: Int
@@ -3044,10 +3110,62 @@ final class SupabaseService: Sendable {
             let play_root_on_chord_change: Bool?
             let defense_phrases: [NestedPhraseRow]
             let defense_stage_progression_chords: [ProgressionChordRow]
+
+            enum CodingKeys: String, CodingKey {
+                case id, slug, stage_number, title, title_en, i18n, bpm, beats_per_bar, phrase_bars
+                case audio_loop_bars, call_response_bars, call_response_response_bars, call_response_laps
+                case progression_bars, audio_registration_mode, audio_url, melody_audio_url
+                case staff_layout, attack_trigger, key_fifths, required_completion_count, difficulty_level
+                case survive_seconds, player_hp, production_staff_hint_mode, production_keyboard_hint_mode
+                case play_style, voicing_key_mode, voicing_drill, question_drill, answer_layout
+                case voicing_lowest_key, voicing_start_key, voicing_min_lowest_note, play_root_on_chord_change
+                case defense_phrases, defense_stage_progression_chords
+            }
+
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                id = try c.decode(String.self, forKey: .id)
+                slug = try c.decode(String.self, forKey: .slug)
+                stage_number = try c.decode(Int.self, forKey: .stage_number)
+                title = try c.decode(String.self, forKey: .title)
+                title_en = try c.decode(String.self, forKey: .title_en)
+                i18n = L10n.decodeI18n(from: c, forKey: .i18n)
+                bpm = try c.decode(Double.self, forKey: .bpm)
+                beats_per_bar = try c.decode(Int.self, forKey: .beats_per_bar)
+                phrase_bars = try c.decode(Int.self, forKey: .phrase_bars)
+                audio_loop_bars = try c.decodeIfPresent(Int.self, forKey: .audio_loop_bars)
+                call_response_bars = try c.decodeIfPresent(Int.self, forKey: .call_response_bars)
+                call_response_response_bars = try c.decodeIfPresent(Int.self, forKey: .call_response_response_bars)
+                call_response_laps = try c.decodeIfPresent(Int.self, forKey: .call_response_laps)
+                progression_bars = try c.decodeIfPresent(Int.self, forKey: .progression_bars)
+                audio_registration_mode = try c.decode(String.self, forKey: .audio_registration_mode)
+                audio_url = try c.decodeIfPresent(String.self, forKey: .audio_url)
+                melody_audio_url = try c.decodeIfPresent(String.self, forKey: .melody_audio_url)
+                staff_layout = try c.decode(String.self, forKey: .staff_layout)
+                attack_trigger = try c.decode(String.self, forKey: .attack_trigger)
+                key_fifths = try c.decode(Int.self, forKey: .key_fifths)
+                required_completion_count = try c.decode(Int.self, forKey: .required_completion_count)
+                difficulty_level = try c.decode(Int.self, forKey: .difficulty_level)
+                survive_seconds = try c.decode(Int.self, forKey: .survive_seconds)
+                player_hp = try c.decode(Int.self, forKey: .player_hp)
+                production_staff_hint_mode = try c.decode(String.self, forKey: .production_staff_hint_mode)
+                production_keyboard_hint_mode = try c.decode(String.self, forKey: .production_keyboard_hint_mode)
+                play_style = try c.decodeIfPresent(String.self, forKey: .play_style)
+                voicing_key_mode = try c.decodeIfPresent(String.self, forKey: .voicing_key_mode)
+                voicing_drill = try c.decodeIfPresent(DefenseVoicingDrill.self, forKey: .voicing_drill)
+                question_drill = try c.decodeIfPresent(DefenseQuestionDrill.self, forKey: .question_drill)
+                answer_layout = try c.decodeIfPresent(DefenseAnswerLayout.self, forKey: .answer_layout)
+                voicing_lowest_key = try c.decodeIfPresent(String.self, forKey: .voicing_lowest_key)
+                voicing_start_key = try c.decodeIfPresent(String.self, forKey: .voicing_start_key)
+                voicing_min_lowest_note = try c.decodeIfPresent(String.self, forKey: .voicing_min_lowest_note)
+                play_root_on_chord_change = try c.decodeIfPresent(Bool.self, forKey: .play_root_on_chord_change)
+                defense_phrases = try c.decode([NestedPhraseRow].self, forKey: .defense_phrases)
+                defense_stage_progression_chords = try c.decode([ProgressionChordRow].self, forKey: .defense_stage_progression_chords)
+            }
         }
 
         let legacyProjection = """
-                id, slug, stage_number, title, title_en, bpm, beats_per_bar, phrase_bars,
+                id, slug, stage_number, title, title_en, i18n, bpm, beats_per_bar, phrase_bars,
                 audio_loop_bars, call_response_bars, call_response_response_bars, call_response_laps,
                 progression_bars, audio_registration_mode, audio_url, melody_audio_url,
                 staff_layout, attack_trigger, key_fifths, required_completion_count, difficulty_level,
@@ -3108,6 +3226,7 @@ final class SupabaseService: Sendable {
             stage_number: nestedStage.stage_number,
             title: nestedStage.title,
             title_en: nestedStage.title_en,
+            i18n: nestedStage.i18n,
             bpm: nestedStage.bpm,
             beats_per_bar: nestedStage.beats_per_bar,
             phrase_bars: nestedStage.phrase_bars,
@@ -3242,6 +3361,7 @@ final class SupabaseService: Sendable {
             stageNumber: stage.stage_number,
             title: stage.title,
             titleEn: stage.title_en,
+            i18n: stage.i18n,
             bpm: stage.bpm,
             beatsPerBar: stage.beats_per_bar,
             audioRegistrationMode: audioRegistrationMode,
@@ -3455,6 +3575,31 @@ final class SupabaseService: Sendable {
         let config: TrainingConfig
         let is_active: Bool
         let lesson_only: Bool
+        let i18n: L10n.LocalizedI18nMap?
+
+        private enum CodingKeys: String, CodingKey {
+            case id, category_id, slug, title_ja, title_en, i18n, sort_order, kind
+            case clef_mode, use_key_signature, play_root_on_correct, bgm_url, config, is_active, lesson_only
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            id = try c.decode(UUID.self, forKey: .id)
+            category_id = try c.decode(UUID.self, forKey: .category_id)
+            slug = try c.decode(String.self, forKey: .slug)
+            title_ja = try c.decode(String.self, forKey: .title_ja)
+            title_en = try c.decode(String.self, forKey: .title_en)
+            i18n = L10n.decodeI18n(from: c, forKey: .i18n)
+            sort_order = try c.decode(Int.self, forKey: .sort_order)
+            kind = try c.decode(TrainingKind.self, forKey: .kind)
+            clef_mode = try c.decode(TrainingClefMode.self, forKey: .clef_mode)
+            use_key_signature = try c.decode(Bool.self, forKey: .use_key_signature)
+            play_root_on_correct = try c.decode(Bool.self, forKey: .play_root_on_correct)
+            bgm_url = try c.decode(String.self, forKey: .bgm_url)
+            config = try c.decode(TrainingConfig.self, forKey: .config)
+            is_active = try c.decode(Bool.self, forKey: .is_active)
+            lesson_only = try c.decode(Bool.self, forKey: .lesson_only)
+        }
 
         func toTrainingRow() -> TrainingRow {
             TrainingRow(
@@ -3470,7 +3615,8 @@ final class SupabaseService: Sendable {
                 playRootOnCorrect: play_root_on_correct,
                 bgmUrl: bgm_url,
                 config: config,
-                isActive: is_active
+                isActive: is_active,
+                i18n: i18n
             )
         }
     }
@@ -3479,7 +3625,7 @@ final class SupabaseService: Sendable {
         let rows: [TrainingCatalogTrainingRow] = try await client
             .from("trainings")
             .select("""
-                id, category_id, slug, title_ja, title_en, sort_order, kind,
+                id, category_id, slug, title_ja, title_en, i18n, sort_order, kind,
                 clef_mode, use_key_signature, play_root_on_correct, bgm_url, config, is_active, lesson_only
             """)
             .eq("id", value: id.uuidString.lowercased())
@@ -3497,18 +3643,39 @@ final class SupabaseService: Sendable {
             let title_en: String
             let description_ja: String?
             let description_en: String?
+            let i18n: L10n.LocalizedI18nMap?
             let sort_order: Int
             let is_free: Bool
             let is_active: Bool
             let trainings: [TrainingCatalogTrainingRow]?
+
+            private enum CodingKeys: String, CodingKey {
+                case id, slug, title_ja, title_en, description_ja, description_en, i18n
+                case sort_order, is_free, is_active, trainings
+            }
+
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                id = try c.decode(UUID.self, forKey: .id)
+                slug = try c.decode(String.self, forKey: .slug)
+                title_ja = try c.decode(String.self, forKey: .title_ja)
+                title_en = try c.decode(String.self, forKey: .title_en)
+                description_ja = try c.decodeIfPresent(String.self, forKey: .description_ja)
+                description_en = try c.decodeIfPresent(String.self, forKey: .description_en)
+                i18n = L10n.decodeI18n(from: c, forKey: .i18n)
+                sort_order = try c.decode(Int.self, forKey: .sort_order)
+                is_free = try c.decode(Bool.self, forKey: .is_free)
+                is_active = try c.decode(Bool.self, forKey: .is_active)
+                trainings = try c.decodeIfPresent([TrainingCatalogTrainingRow].self, forKey: .trainings)
+            }
         }
 
         let rows: [CategoryRow] = try await client
             .from("training_categories")
             .select("""
-                id, slug, title_ja, title_en, description_ja, description_en, sort_order, is_free, is_active,
+                id, slug, title_ja, title_en, description_ja, description_en, i18n, sort_order, is_free, is_active,
                 trainings (
-                    id, category_id, slug, title_ja, title_en, sort_order, kind,
+                    id, category_id, slug, title_ja, title_en, i18n, sort_order, kind,
                     clef_mode, use_key_signature, play_root_on_correct, bgm_url, config, is_active, lesson_only
                 )
             """)
@@ -3527,7 +3694,8 @@ final class SupabaseService: Sendable {
                 descriptionEn: row.description_en ?? "",
                 sortOrder: row.sort_order,
                 isFree: row.is_free,
-                isActive: row.is_active
+                isActive: row.is_active,
+                i18n: row.i18n
             )
             let trainings = (row.trainings ?? [])
                 .filter { $0.is_active && !$0.lesson_only }
@@ -3698,16 +3866,37 @@ final class SupabaseService: Sendable {
             let title_en: String
             let description_ja: String
             let description_en: String
+            let i18n: L10n.LocalizedI18nMap?
             let target_instrument: String
             let target_level: String
             let sort_order: Int
             let training_goal_set_items: [ItemRow]?
+
+            private enum CodingKeys: String, CodingKey {
+                case id, slug, title_ja, title_en, description_ja, description_en, i18n
+                case target_instrument, target_level, sort_order, training_goal_set_items
+            }
+
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                id = try c.decode(UUID.self, forKey: .id)
+                slug = try c.decode(String.self, forKey: .slug)
+                title_ja = try c.decode(String.self, forKey: .title_ja)
+                title_en = try c.decode(String.self, forKey: .title_en)
+                description_ja = try c.decode(String.self, forKey: .description_ja)
+                description_en = try c.decode(String.self, forKey: .description_en)
+                i18n = L10n.decodeI18n(from: c, forKey: .i18n)
+                target_instrument = try c.decode(String.self, forKey: .target_instrument)
+                target_level = try c.decode(String.self, forKey: .target_level)
+                sort_order = try c.decode(Int.self, forKey: .sort_order)
+                training_goal_set_items = try c.decodeIfPresent([ItemRow].self, forKey: .training_goal_set_items)
+            }
         }
 
         let rows: [GoalSetRow] = try await client
             .from("training_goal_sets")
             .select("""
-                id, slug, title_ja, title_en, description_ja, description_en,
+                id, slug, title_ja, title_en, description_ja, description_en, i18n,
                 target_instrument, target_level, sort_order, is_active,
                 training_goal_set_items (training_id, target_rank, sort_order)
             """)
@@ -3736,7 +3925,8 @@ final class SupabaseService: Sendable {
                 targetInstrument: TrainingGoalTargetInstrument(rawValue: row.target_instrument) ?? .all,
                 targetLevel: TrainingGoalTargetLevel(rawValue: row.target_level) ?? .beginner,
                 sortOrder: row.sort_order,
-                items: items
+                items: items,
+                i18n: row.i18n
             )
         }
     }
@@ -3746,16 +3936,29 @@ final class SupabaseService: Sendable {
             let key: String
             let text_ja: String
             let text_en: String
+            let i18n: L10n.LocalizedI18nMap?
+
+            private enum CodingKeys: String, CodingKey {
+                case key, text_ja, text_en, i18n
+            }
+
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                key = try c.decode(String.self, forKey: .key)
+                text_ja = try c.decode(String.self, forKey: .text_ja)
+                text_en = try c.decode(String.self, forKey: .text_en)
+                i18n = L10n.decodeI18n(from: c, forKey: .i18n)
+            }
         }
 
         let rows: [Row] = try await client
             .from("training_ui_texts")
-            .select("key, text_ja, text_en")
+            .select("key, text_ja, text_en, i18n")
             .execute()
             .value
 
         return rows.map {
-            TrainingUiText(key: $0.key, textJa: $0.text_ja, textEn: $0.text_en)
+            TrainingUiText(key: $0.key, textJa: $0.text_ja, textEn: $0.text_en, i18n: $0.i18n)
         }
     }
 

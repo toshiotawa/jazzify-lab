@@ -89,6 +89,69 @@ enum L10n {
         lock.unlock()
     }
 
+    typealias LocalizedI18nMap = [String: [String: String]]
+
+    /// DB `i18n` JSONB (`{ "de": { "title": "..." } }`) を安全にデコードする。
+    /// `null` や非オブジェクト・非文字列エントリが含まれていても例外を投げずにスキップする。
+    struct LocalizedI18n: Codable, Sendable, Equatable, Hashable {
+        let values: LocalizedI18nMap
+
+        init(_ values: LocalizedI18nMap = [:]) {
+            self.values = values
+        }
+
+        init(from decoder: Decoder) throws {
+            guard let container = try? decoder.container(keyedBy: DynamicCodingKey.self) else {
+                self.values = [:]
+                return
+            }
+            var parsed: LocalizedI18nMap = [:]
+            for key in container.allKeys {
+                guard let nested = try? container.nestedContainer(keyedBy: DynamicCodingKey.self, forKey: key) else {
+                    continue
+                }
+                var fields: [String: String] = [:]
+                for fieldKey in nested.allKeys {
+                    if let stringValue = try? nested.decode(String.self, forKey: fieldKey) {
+                        fields[fieldKey.stringValue] = stringValue
+                    }
+                }
+                if !fields.isEmpty {
+                    parsed[key.stringValue] = fields
+                }
+            }
+            self.values = parsed
+        }
+
+        func encode(to encoder: Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(values)
+        }
+
+        private struct DynamicCodingKey: CodingKey {
+            let stringValue: String
+            var intValue: Int? { nil }
+
+            init?(stringValue: String) {
+                self.stringValue = stringValue
+            }
+
+            init?(intValue: Int) {
+                return nil
+            }
+        }
+    }
+
+    static func decodeI18n<K: CodingKey>(
+        from container: KeyedDecodingContainer<K>,
+        forKey key: K
+    ) -> LocalizedI18nMap? {
+        guard let wrapper = try? container.decodeIfPresent(LocalizedI18n.self, forKey: key) else {
+            return nil
+        }
+        return wrapper.values.isEmpty ? nil : wrapper.values
+    }
+
     private static func nonEmpty(_ value: String?) -> String? {
         guard let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines),
               !trimmed.isEmpty else {

@@ -22,8 +22,8 @@ describe('Step 2 de pilot integration', () => {
     expect(de.pricing.monthly.price).toBe('$24.99');
     expect(de.seo.title).toContain('Jazzify');
 
-    const fr = getLandingCopy(true, { locale: 'fr', inJapan: false });
-    expect(fr.header.signup).toBe('Sign up');
+    const ko = getLandingCopy(true, { locale: 'ko', inJapan: false });
+    expect(ko.header.signup).toBe('Sign up');
   });
 
   it('keeps English slide images for all non-Japanese locales while localizing captions', () => {
@@ -52,14 +52,14 @@ describe('Step 2 de pilot integration', () => {
   it('returns German auth SEO metadata when locale=de', () => {
     expect(getAuthLandingSeo('signup', true, 'de').title).toContain('Registrieren');
     expect(getAuthLandingSeo('login', true, 'de').title).toContain('Anmelden');
-    expect(getAuthLandingSeo('signup', true, 'fr').title).toContain('Sign Up');
+    expect(getAuthLandingSeo('signup', true, 'ko').title).toContain('Sign Up');
   });
 
   it('returns German Tier 1 legal, help, opt-in, and paywall copy with EN fallback for untranslated locales', () => {
     const termsDe = getTermsContent({ variant: 'web', locale: 'de' });
     expect(termsDe.articles[0]?.paragraphs[0]).toContain('japanische bzw. englische Originalfassung');
     expect(getTermsPageSeo('web', 'de').title).toContain('Nutzungsbedingungen');
-    expect(getTermsPageSeo('web', 'fr').title).toContain('Terms of Service');
+    expect(getTermsPageSeo('web', 'ko').title).toContain('Terms of Service');
 
     const privacyDe = getPrivacyPageCopy({ variant: 'ios', locale: 'de' });
     expect(privacyDe.pageTitle).toContain('Datenschutzerklärung');
@@ -71,12 +71,12 @@ describe('Step 2 de pilot integration', () => {
     expect(legalDe.entries.some((e) => e.label === 'Kontakt')).toBe(true);
 
     expect(buildAmazonSearchUrl('de', 'USB-C Hub')).toContain('amazon.de/s');
-    expect(buildAmazonSearchUrl('fr', 'USB-C Hub')).toContain('amazon.com/s');
+    expect(buildAmazonSearchUrl('ko', 'USB-C Hub')).toContain('amazon.com/s');
     expect(getHelpIosMidiCopy('de').pageTitle).toContain('MIDI-Geräte');
     expect(getHelpMidiKeyboardChoiceCopy('de').pageTitle).toContain('MIDI-Keyboard');
 
     expect(getMarketingEmailOptInCopy('de').label).toContain('Jazzify-Anleitungen');
-    expect(getMarketingEmailOptInCopy('fr').label).toContain('Get Jazzify guides');
+    expect(getMarketingEmailOptInCopy('ko').label).toContain('Get Jazzify guides');
 
     const paywallDe = resolveWebPaywallCopy('chapter_complete', true, false, 'USD', 'bundle_monthly', null, 'de');
     expect(paywallDe.headline).toBe('Premium + Persönliches Coaching');

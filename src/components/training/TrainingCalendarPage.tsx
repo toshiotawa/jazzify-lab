@@ -8,6 +8,8 @@ import {
   getWeekdayLabels,
 } from '@/utils/trainingActivity';
 import { cn } from '@/utils/cn';
+import type { AppLocale } from '@/i18n/locales';
+import { trainingDisplayTitle } from '@/utils/trainingCopy';
 
 interface TrainingCalendarPageProps {
   readonly trainings: readonly TrainingRow[];
@@ -16,6 +18,7 @@ interface TrainingCalendarPageProps {
   readonly timezone: string;
   readonly initialDateKey: string;
   readonly isEnglish: boolean;
+  readonly audienceLocale: AppLocale;
   readonly onBack: () => void;
 }
 
@@ -25,6 +28,7 @@ export const TrainingCalendarPage: React.FC<TrainingCalendarPageProps> = ({
   timezone,
   initialDateKey,
   isEnglish,
+  audienceLocale,
   onBack,
 }) => {
   const [monthKey, setMonthKey] = useState(initialDateKey.slice(0, 7));
@@ -125,7 +129,7 @@ export const TrainingCalendarPage: React.FC<TrainingCalendarPageProps> = ({
               if (!training) return null;
               return (
                 <li key={`${record.trainingId}-${record.day}`} className="flex flex-col gap-2 text-sm sm:flex-row sm:items-center sm:justify-between">
-                  <span className="text-white">{isEnglish ? training.titleEn : training.titleJa}</span>
+                  <span className="text-white">{trainingDisplayTitle(training, audienceLocale)}</span>
                   <TrainingBestBadges
                     bestScore={record.bestScore}
                     bestRank={record.bestRank}

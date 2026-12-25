@@ -17,7 +17,7 @@ import {
   FaMedal,
 } from 'react-icons/fa';
 import GameHeader from '@/components/ui/GameHeader';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { useGeoStore } from '@/stores/geoStore';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 import { DEFAULT_AVATAR_URL } from '@/utils/constants';
@@ -45,6 +45,11 @@ const Dashboard: React.FC = () => {
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale ?? null,
   });
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale ?? null,
+  });
   const { isPremiumMember, planLabel } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
   const announcementsTitle = isEnglishCopy ? 'Announcements' : 'お知らせ';
   const noAnnouncementsText = isEnglishCopy ? 'No announcements at the moment' : '現在お知らせはありません';
@@ -63,7 +68,7 @@ const Dashboard: React.FC = () => {
     const promises: Promise<unknown>[] = [];
 
     promises.push(
-      fetchActiveAnnouncements(isEnglishCopy ? 'en' : 'ja')
+      fetchActiveAnnouncements(audienceLocale)
         .then((announcementsData) => {
           const localizedAnnouncements = filterAnnouncementsForLocale(announcementsData, isEnglishCopy);
           const sortedAnnouncements = localizedAnnouncements.sort((a: Announcement, b: Announcement) => {
@@ -216,13 +221,13 @@ const Dashboard: React.FC = () => {
               ) : (
                 <div className="bg-slate-700 rounded-lg p-4 hover:bg-slate-600 transition-colors">
                   <h4 className="font-semibold mb-2">
-                    {announcementDisplayTitle(latestAnnouncement, isEnglishCopy)}
+                    {announcementDisplayTitle(latestAnnouncement, isEnglishCopy, audienceLocale)}
                   </h4>
                   <div
                     className="text-sm text-gray-300 mb-3 [&_a]:text-blue-400 [&_a]:underline [&_a:hover]:text-blue-300 [&_a]:transition-colors"
                     dangerouslySetInnerHTML={{
                       __html: mdToHtml(
-                        announcementDisplayContent(latestAnnouncement, isEnglishCopy),
+                        announcementDisplayContent(latestAnnouncement, isEnglishCopy, audienceLocale),
                       ),
                     }}
                   />
@@ -241,6 +246,7 @@ const Dashboard: React.FC = () => {
                           isEnglishCopy,
                           'Open link',
                           'リンクを開く',
+                          audienceLocale,
                         )}
                       </span>
                     </a>

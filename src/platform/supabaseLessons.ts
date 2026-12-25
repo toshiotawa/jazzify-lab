@@ -21,21 +21,21 @@ async function fetchAllLessonsPages(courseId: string): Promise<Lesson[]> {
           *,
           fantasy_stage:fantasy_stages (*),
           balloon_rush_stage:balloon_rush_stages (
-            id, slug, title, title_en, time_limit_sec, pop_quota, stage_type,
+            id, slug, title, title_en, i18n, time_limit_sec, pop_quota, stage_type,
             production_staff_hint_mode, production_keyboard_hint_mode, hide_chord_names_in_battle
           ),
           video_lesson_stage:video_lesson_stages (
-            id, slug, title, title_en, video_url, video_url_en,
+            id, slug, title, title_en, i18n, video_url, video_url_en,
             duration_sec, duration_en_sec, thumbnail_url, thumbnail_url_en, required_watch_ratio
           ),
           defense_stage:defense_stages (
-            id, slug, title, title_en, survive_seconds, difficulty_level
+            id, slug, title, title_en, i18n, survive_seconds, difficulty_level
           ),
           training:trainings (
-            id, slug, title_ja, title_en
+            id, slug, title_ja, title_en, i18n
           ),
           training_goal_set:training_goal_sets (
-            id, slug, title_ja, title_en
+            id, slug, title_ja, title_en, i18n
           ),
           ear_training_stage:ear_training_stages (
             *,
@@ -107,15 +107,15 @@ export async function fetchLessonById(lessonId: string): Promise<Lesson> {
           *,
           fantasy_stage:fantasy_stages (*),
         balloon_rush_stage:balloon_rush_stages (
-          id, slug, title, title_en, time_limit_sec, pop_quota, stage_type,
+          id, slug, title, title_en, i18n, time_limit_sec, pop_quota, stage_type,
           production_staff_hint_mode, production_keyboard_hint_mode, hide_chord_names_in_battle
         ),
         video_lesson_stage:video_lesson_stages (
-          id, slug, title, title_en, video_url, video_url_en,
+          id, slug, title, title_en, i18n, video_url, video_url_en,
           duration_sec, duration_en_sec, thumbnail_url, thumbnail_url_en, required_watch_ratio
         ),
         defense_stage:defense_stages (
-          id, slug, title, title_en, survive_seconds, difficulty_level
+          id, slug, title, title_en, i18n, survive_seconds, difficulty_level
         ),
         ear_training_stage:ear_training_stages (
           *,
@@ -144,24 +144,25 @@ const LESSON_DETAIL_SELECT = `
     fantasy_stage:fantasy_stages (
       id,
       description,
-      description_en
+      description_en,
+      i18n
     ),
     balloon_rush_stage:balloon_rush_stages (
-      id, slug, title, title_en, time_limit_sec, pop_quota, stage_type,
+      id, slug, title, title_en, i18n, time_limit_sec, pop_quota, stage_type,
       production_staff_hint_mode, production_keyboard_hint_mode, hide_chord_names_in_battle
     ),
     video_lesson_stage:video_lesson_stages (
-      id, slug, title, title_en, video_url, video_url_en,
+      id, slug, title, title_en, i18n, video_url, video_url_en,
       duration_sec, duration_en_sec, thumbnail_url, thumbnail_url_en, required_watch_ratio
     ),
     defense_stage:defense_stages (
-      id, slug, title, title_en, survive_seconds, difficulty_level
+      id, slug, title, title_en, i18n, survive_seconds, difficulty_level
     ),
     training:trainings (
-      id, slug, title_ja, title_en
+      id, slug, title_ja, title_en, i18n
     ),
     training_goal_set:training_goal_sets (
-      id, slug, title_ja, title_en,
+      id, slug, title_ja, title_en, i18n,
       training_goal_set_items (training_id, target_rank, sort_order)
     ),
     ear_training_stage:ear_training_stages (
@@ -731,7 +732,7 @@ export async function addBalloonRushStageToLesson(data: BalloonRushLessonSongDat
     .select(`
       *,
       balloon_rush_stage:balloon_rush_stages (
-        id, slug, title, title_en, time_limit_sec, pop_quota, stage_type,
+        id, slug, title, title_en, i18n, time_limit_sec, pop_quota, stage_type,
         production_staff_hint_mode, production_keyboard_hint_mode, hide_chord_names_in_battle
       )
     `)
@@ -804,7 +805,7 @@ export async function addVideoLessonStageToLesson(data: VideoLessonSongData): Pr
     .select(`
       *,
       video_lesson_stage:video_lesson_stages (
-        id, slug, title, title_en, video_url, video_url_en,
+        id, slug, title, title_en, i18n, video_url, video_url_en,
         duration_sec, duration_en_sec, thumbnail_url, thumbnail_url_en, required_watch_ratio
       )
     `)

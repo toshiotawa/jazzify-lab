@@ -81,7 +81,8 @@ import { useAuthStore } from '@/stores/authStore';
 import { useGameStore } from '@/stores/gameStore';
 import { useGeoStore } from '@/stores/geoStore';
 import { EarTrainingChordVoicingDrumLoop, CHORD_VOICING_SELF_PACED_DRUM_LOOP_URL } from '@/utils/earTrainingChordVoicingDrumLoop';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { trainingDisplayTitle } from '@/utils/trainingCopy';
 import { FantasySoundManager } from '@/utils/FantasySoundManager';
 import { markAudioUserInteraction, playNote, stopNote } from '@/utils/MidiController';
 import { cn } from '@/utils/cn';
@@ -170,6 +171,11 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
   const profile = useAuthStore((state) => state.profile);
   const geoCountry = useGeoStore((state) => state.country);
   const isEnglishCopy = shouldUseEnglishCopy({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const audienceLocale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
@@ -1005,7 +1011,7 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
 
       {phase === 'finished' && weakReviewCompleted && weakReviewQueueRef.current ? (
         <WeakReviewCompleteOverlay
-          subtitle={isEnglishCopy ? training.titleEn : training.titleJa}
+          subtitle={trainingDisplayTitle(training, audienceLocale)}
           summaryText={
             isEnglishCopy
               ? `Reviewed ${weakReviewQueueRef.current.items.length} weak items`

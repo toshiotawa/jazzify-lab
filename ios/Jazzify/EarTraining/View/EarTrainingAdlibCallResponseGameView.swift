@@ -120,7 +120,7 @@ struct EarTrainingAdlibCallResponseGameView: View {
                 stage: stageDetail,
                 phrases: phrases,
                 lessonContext: lessonContext,
-                isEnglishCopy: locale == .en,
+                isEnglishCopy: locale != .ja,
                 enemyId: stageDetail.id.uuidString,
                 enemyName: stageDetail.localizedTitle(locale),
                 audio: audioInstance,
@@ -227,7 +227,7 @@ private struct EarTrainingAdlibCallResponseContent: View {
         }
         .sheet(isPresented: $controller.isSettingsOpen, onDismiss: handleSettingsSheetDismissed) {
             EarTrainingSettingsSheet(
-                isEnglishCopy: locale == .en,
+                isEnglishCopy: locale != .ja,
                 audio: audio,
                 scope: .battle,
                 stageRunMode: controller.lessonContext.map { _ in

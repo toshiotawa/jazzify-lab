@@ -25,7 +25,8 @@ import { DIFFICULTY_CONFIGS } from '@/components/survival/SurvivalStageSelect';
 import type { DifficultyConfig } from '@/components/survival/SurvivalTypes';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { resolveLocalizedRecordField } from '@/i18n/locales';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 import { useSurvivalMidiSession } from '@/hooks/useSurvivalMidiSession';
 import { markAudioUserInteraction } from '@/utils/MidiController';
@@ -53,11 +54,12 @@ const CodeRunMapMain: React.FC = () => {
   const toast = useToast();
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore((s) => s.country);
-  const isEnglishCopy = shouldUseEnglishCopy({
+  const audienceLocale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const isEnglishCopy = audienceLocale !== 'ja';
   const { isPremiumMember } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
   const survivalMidi = useSurvivalMidiSession();
 
@@ -109,11 +111,16 @@ const CodeRunMapMain: React.FC = () => {
 
     const base = DIFFICULTY_CONFIGS.find((c) => c.difficulty === stage.difficulty)
       ?? DIFFICULTY_CONFIGS[0];
+    const resolvedStageName = resolveLocalizedRecordField(
+      { name: stage.name, name_en: stage.nameEn, i18n: stage.i18n },
+      'name',
+      audienceLocale,
+    );
     const config: DifficultyConfig = {
       ...base,
-      displayName: stage.name,
+      displayName: resolvedStageName,
       description: stage.name,
-      descriptionEn: stage.nameEn,
+      descriptionEn: audienceLocale === 'ja' ? stage.nameEn : resolvedStageName,
       allowedChords: stage.allowedChords,
       bgmUrl: resolveStageBgmUrl(stage, bgmSettings),
     };
@@ -122,7 +129,7 @@ const CodeRunMapMain: React.FC = () => {
     setActiveConfig(config);
     setSessionNonce((n) => n + 1);
     setScreen('game');
-  }, []);
+  }, [audienceLocale]);
 
   useEffect(() => {
     const nodeId = searchParams.get('nodeId');

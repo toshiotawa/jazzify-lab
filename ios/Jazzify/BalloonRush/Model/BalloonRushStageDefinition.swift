@@ -13,6 +13,7 @@ struct BalloonRushStageDefinition: Sendable, Identifiable {
     let titleEn: String
     let description: String?
     let descriptionEn: String?
+    let i18n: L10n.LocalizedI18nMap?
     let stageType: StageType
     let chordSuffix: String
     let rootPattern: String?
@@ -50,7 +51,8 @@ struct BalloonRushStageDefinition: Sendable, Identifiable {
         keyFifths: Int,
         productionStaffHintMode: ProductionHintMode = .fade15s,
         productionKeyboardHintMode: ProductionHintMode = .fade15s,
-        hideChordNamesInBattle: Bool = false
+        hideChordNamesInBattle: Bool = false,
+        i18n: L10n.LocalizedI18nMap? = nil
     ) {
         self.id = id
         self.slug = slug
@@ -58,6 +60,7 @@ struct BalloonRushStageDefinition: Sendable, Identifiable {
         self.titleEn = titleEn
         self.description = description
         self.descriptionEn = descriptionEn
+        self.i18n = i18n
         self.stageType = stageType
         self.chordSuffix = chordSuffix
         self.rootPattern = rootPattern
@@ -76,20 +79,20 @@ struct BalloonRushStageDefinition: Sendable, Identifiable {
     }
 
     func localizedTitle(_ locale: AppLocale) -> String {
-        locale == .en ? (titleEn.isEmpty ? title : titleEn) : title
+        L10n.localizedField(i18n: i18n, field: "title", ja: title, en: titleEn, locale: locale)
     }
 
     func runPrepModeLabel(locale: AppLocale) -> String {
         switch stageType {
         case .progression:
-            return locale == .en ? "Progression chords" : "プログレッションコード"
+            return locale != .ja ? "Progression chords" : "プログレッションコード"
         case .random:
-            return locale == .en ? "Random chords" : "ランダムコード"
+            return locale != .ja ? "Random chords" : "ランダムコード"
         }
     }
 
     func runPrepClearSummary(locale: AppLocale) -> String {
-        if locale == .en {
+        if locale != .ja {
             return "Clear: pop \(popQuota) balloons within \(timeLimitSec)s (practice does not save progress)."
         }
         return "クリア条件: \(timeLimitSec)秒以内に風船を\(popQuota)個割る（練習時は進捗が保存されません）。"
@@ -153,6 +156,41 @@ struct BalloonRushStageRow: Decodable, Sendable {
     let production_staff_hint_mode: String?
     let production_keyboard_hint_mode: String?
     let hide_chord_names_in_battle: Bool?
+    let i18n: L10n.LocalizedI18nMap?
+
+    private enum CodingKeys: String, CodingKey {
+        case id, slug, title, title_en, description, description_en, stage_type
+        case chord_suffix, root_pattern, allowed_chords, chord_progression
+        case time_limit_sec, pop_quota, balloon_lifetime_sec, max_concurrent, respawn_delay_sec
+        case bgm_url, key_fifths, production_staff_hint_mode, production_keyboard_hint_mode
+        case hide_chord_names_in_battle, i18n
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        slug = try c.decode(String.self, forKey: .slug)
+        title = try c.decode(String.self, forKey: .title)
+        title_en = try c.decodeIfPresent(String.self, forKey: .title_en)
+        description = try c.decodeIfPresent(String.self, forKey: .description)
+        description_en = try c.decodeIfPresent(String.self, forKey: .description_en)
+        stage_type = try c.decode(String.self, forKey: .stage_type)
+        chord_suffix = try c.decodeIfPresent(String.self, forKey: .chord_suffix)
+        root_pattern = try c.decodeIfPresent(String.self, forKey: .root_pattern)
+        allowed_chords = try c.decodeIfPresent([String].self, forKey: .allowed_chords)
+        chord_progression = try c.decodeIfPresent([SurvivalChordProgressionEntry].self, forKey: .chord_progression)
+        time_limit_sec = try c.decodeIfPresent(Int.self, forKey: .time_limit_sec)
+        pop_quota = try c.decodeIfPresent(Int.self, forKey: .pop_quota)
+        balloon_lifetime_sec = try c.decodeIfPresent(Double.self, forKey: .balloon_lifetime_sec)
+        max_concurrent = try c.decodeIfPresent(Int.self, forKey: .max_concurrent)
+        respawn_delay_sec = try c.decodeIfPresent(Double.self, forKey: .respawn_delay_sec)
+        bgm_url = try c.decodeIfPresent(String.self, forKey: .bgm_url)
+        key_fifths = try c.decodeIfPresent(Int.self, forKey: .key_fifths)
+        production_staff_hint_mode = try c.decodeIfPresent(String.self, forKey: .production_staff_hint_mode)
+        production_keyboard_hint_mode = try c.decodeIfPresent(String.self, forKey: .production_keyboard_hint_mode)
+        hide_chord_names_in_battle = try c.decodeIfPresent(Bool.self, forKey: .hide_chord_names_in_battle)
+        i18n = L10n.decodeI18n(from: c, forKey: .i18n)
+    }
 
     func toDefinition() -> BalloonRushStageDefinition {
         let st: BalloonRushStageDefinition.StageType =
@@ -178,7 +216,8 @@ struct BalloonRushStageRow: Decodable, Sendable {
             keyFifths: key_fifths ?? 0,
             productionStaffHintMode: ProductionHintMode.parse(production_staff_hint_mode),
             productionKeyboardHintMode: ProductionHintMode.parse(production_keyboard_hint_mode),
-            hideChordNamesInBattle: hide_chord_names_in_battle == true
+            hideChordNamesInBattle: hide_chord_names_in_battle == true,
+            i18n: i18n
         )
     }
 }

@@ -339,7 +339,7 @@ struct CoachingTodayView: View {
 
     @ViewBuilder
     private func goalCard(cycle: CoachingCycleRow) -> some View {
-        let goal = locale == .en && !cycle.goalSummaryEn.isEmpty
+        let goal = locale != .ja && !cycle.goalSummaryEn.isEmpty
             ? cycle.goalSummaryEn
             : cycle.goalSummary
         let stepProgress = CoachingPlanLayout.blockStepProgress(
@@ -421,7 +421,7 @@ struct CoachingTodayView: View {
                         .foregroundStyle(.secondary)
                 }
             } else if let item = reviewState?.currentItem {
-                let itemTitle = localized(item.title, item.titleEn)
+                let itemTitle = item.localizedTitle(locale)
                 let typeLabel = taskTypeLabel(item.taskType)
                 let targetRankBadge = CoachingTargetRank.badgeText(
                     targetRank: CoachingTargetRank.resolve(
@@ -522,8 +522,8 @@ struct CoachingTodayView: View {
     @ViewBuilder
     private func dayPracticeContent(_ day: CoachingDayRow) -> some View {
         let isViewingCurrent = day.id == todayFocusDayId
-        let dayTitle = localized(day.title, day.titleEn)
-        let message = localized(day.coachMessage, day.coachMessageEn)
+        let dayTitle = day.localizedTitle(locale)
+        let message = day.localizedCoachMessage(locale)
         let sortedTasks = tasks.sorted { $0.orderIndex < $1.orderIndex }
         let stepStatus = CoachingProgression.resolveDayCompletionStatus(
             isCompleted: day.isCompleted,
@@ -783,7 +783,7 @@ struct CoachingTodayView: View {
 
     private func uniformTaskRow(_ task: CoachingDayTaskRow) -> some View {
         let title = CoachingPlanLayout.taskDisplayTitle(task, locale: locale)
-        let desc = localized(task.description, task.descriptionEn)
+        let desc = task.localizedDescription(locale)
         let typeLabel = taskTypeLabel(task.taskType)
         let taskStatus = CoachingProgression.resolveTaskCompletionStatus(
             isCompleted: task.isCompleted,
@@ -1030,10 +1030,6 @@ struct CoachingTodayView: View {
         guard let focusId = todayFocusDayId else { return }
         selectedDayId = focusId
         Task { await reloadTasks() }
-    }
-
-    private func localized(_ ja: String, _ en: String) -> String {
-        locale == .en && !en.isEmpty ? en : ja
     }
 
     private func taskTypeLabel(_ type: String) -> String {

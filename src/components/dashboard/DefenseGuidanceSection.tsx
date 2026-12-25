@@ -7,7 +7,7 @@ import {
 } from '@/platform/supabasePlayMap';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 import {
   buildDefenseNodeHash,
@@ -33,6 +33,11 @@ const DefenseGuidanceSection: React.FC = () => {
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
   const { isPremiumMember } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
 
   const loadGuidance = useCallback(async () => {
@@ -51,13 +56,14 @@ const DefenseGuidanceSection: React.FC = () => {
           nodes,
           clearedNodeIds,
           isEnglishCopy,
+          locale: audienceLocale,
         }),
         streakUpdated,
       };
     } catch {
       return { guidance: { kind: 'none' } as const, streakUpdated: false };
     }
-  }, [isEnglishCopy, isPremiumMember, profile]);
+  }, [audienceLocale, isEnglishCopy, isPremiumMember, profile]);
 
   useEffect(() => {
     let cancelled = false;
@@ -105,11 +111,11 @@ const DefenseGuidanceSection: React.FC = () => {
     return null;
   }
 
-  const sectionTitle = isEnglishCopy ? 'Recommended next step' : '次におすすめ';
-  const bodyCopy = defenseGuidanceBodyCopy(guidance, isEnglishCopy, todayStreakUpdated);
+  const sectionTitle = audienceLocale === 'ja' ? '次におすすめ' : 'Recommended next step';
+  const bodyCopy = defenseGuidanceBodyCopy(guidance, audienceLocale, todayStreakUpdated);
   const primaryLabel = guidance.kind === 'openDefense'
-    ? defenseGuidancePrimaryLabel(guidance, isEnglishCopy)
-    : trainingGuidancePrimaryLabel(isEnglishCopy, todayStreakUpdated);
+    ? defenseGuidancePrimaryLabel(guidance, audienceLocale)
+    : trainingGuidancePrimaryLabel(audienceLocale, todayStreakUpdated);
   const Icon = guidance.kind === 'openTraining' ? FaDumbbell : FaGamepad;
 
   return (

@@ -87,6 +87,7 @@ struct DefenseStageDefinition: Sendable, Equatable, Identifiable {
     let stageNumber: Int
     let title: String
     let titleEn: String
+    let i18n: L10n.LocalizedI18nMap?
     let bpm: Double
     let beatsPerBar: Int
     let audioRegistrationMode: DefenseAudioRegistrationMode
@@ -122,12 +123,17 @@ struct DefenseStageDefinition: Sendable, Equatable, Identifiable {
     /// Database-loaded generated questions have already passed validation and need no authored rows.
     var hasPlayableQuestions: Bool { !phrases.isEmpty || questionDrill?.mode == .tension }
 
+    func localizedTitle(_ locale: AppLocale) -> String {
+        L10n.localizedField(i18n: i18n, field: "title", ja: title, en: titleEn, locale: locale)
+    }
+
     init(
         id: String,
         slug: String,
         stageNumber: Int,
         title: String,
         titleEn: String,
+        i18n: L10n.LocalizedI18nMap? = nil,
         bpm: Double,
         beatsPerBar: Int,
         audioRegistrationMode: DefenseAudioRegistrationMode,
@@ -165,6 +171,7 @@ struct DefenseStageDefinition: Sendable, Equatable, Identifiable {
         self.stageNumber = stageNumber
         self.title = title
         self.titleEn = titleEn
+        self.i18n = i18n
         self.bpm = bpm
         self.beatsPerBar = beatsPerBar
         self.audioRegistrationMode = audioRegistrationMode

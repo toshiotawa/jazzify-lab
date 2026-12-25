@@ -11,7 +11,7 @@ import type { EarTrainingPhrasePairAdlibStep } from '@/utils/earTrainingPhrasePa
 export type GameMode = 'practice' | 'performance';
 export type InstrumentMode = 'piano' | 'guitar';
 export type InputMethod = 'midi' | 'voice' | 'touch';
-import type { AppLocale } from '@/i18n/locales';
+import type { AppLocale, LocalizedI18nMap } from '@/i18n/locales';
 import type { NotationInstrumentClef, NotationInstrumentId } from '@/utils/notationInstrument';
 
 // ===== コードネーム表示システム =====
@@ -585,6 +585,7 @@ export interface FantasyStage {
   name_en?: string;
   description: string;
   description_en?: string;
+  i18n?: LocalizedI18nMap | null;
   max_hp: number;
   enemy_gauge_seconds: number;
   enemy_count: number;
@@ -792,6 +793,7 @@ export interface EarTrainingPhrase {
   key_fifths?: number | null;
   title?: string | null;
   title_en?: string | null;
+  i18n?: LocalizedI18nMap | null;
   music_xml_url?: string | null;
   midi_url?: string | null;
   audio_url: string;
@@ -814,6 +816,7 @@ export interface EarTrainingStage {
   title_en?: string | null;
   description?: string | null;
   description_en?: string | null;
+  i18n?: LocalizedI18nMap | null;
   bpm: number;
   key_fifths?: number | null;
   beats_per_measure: number;
@@ -955,6 +958,7 @@ export interface BalloonRushStageRow {
   slug: string;
   title: string;
   title_en?: string | null;
+  i18n?: LocalizedI18nMap | null;
   time_limit_sec?: number;
   pop_quota?: number;
   stage_type?: 'random' | 'progression';
@@ -971,6 +975,7 @@ export interface VideoLessonStage {
   title_en?: string | null;
   description?: string | null;
   description_en?: string | null;
+  i18n?: LocalizedI18nMap | null;
   video_url: string;
   video_url_en?: string | null;
   duration_sec?: number | null;
@@ -989,6 +994,7 @@ export interface VideoLessonStageRow {
   slug: string;
   title: string;
   title_en?: string | null;
+  i18n?: LocalizedI18nMap | null;
   video_url?: string;
   video_url_en?: string | null;
   duration_sec?: number | null;
@@ -1004,6 +1010,7 @@ export interface DefenseStageRow {
   slug: string;
   title: string;
   title_en?: string | null;
+  i18n?: LocalizedI18nMap | null;
   survive_seconds?: number;
   difficulty_level?: number;
 }
@@ -1014,6 +1021,7 @@ export interface TrainingStageRow {
   slug: string;
   title_ja: string;
   title_en?: string | null;
+  i18n?: LocalizedI18nMap | null;
 }
 
 /** `lesson_songs` からネスト取得する `training_goal_set_items` 行 */
@@ -1029,6 +1037,7 @@ export interface TrainingGoalSetRow {
   slug: string;
   title_ja: string;
   title_en?: string | null;
+  i18n?: LocalizedI18nMap | null;
   training_goal_set_items?: TrainingGoalSetItemRow[] | null;
 }
 
@@ -1081,6 +1090,7 @@ export interface LessonSong {
   order_index?: number;
   title?: string | null;
   title_en?: string | null;
+  i18n?: LocalizedI18nMap | null;
   created_at: string;
   songs?: Pick<Song, 'id' | 'title' | 'artist'>;
   fantasy_stage?: FantasyStage;
@@ -1107,6 +1117,7 @@ export interface Lesson {
   /** ブロック説明（日本語）。同一ブロック内で block_name と同様に同一値を想定 */
   block_description?: string | null;
   block_description_en?: string | null;
+  i18n?: LocalizedI18nMap | null;
   nav_links?: NavLinkKey[];
   created_at: string;
   updated_at: string;
@@ -1142,6 +1153,7 @@ export interface Course {
   title_en?: string | null;
   description?: string;
   description_en?: string | null;
+  i18n?: LocalizedI18nMap | null;
   created_at: string;
   updated_at: string;
   lessons: Lesson[];

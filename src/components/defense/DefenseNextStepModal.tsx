@@ -1,5 +1,6 @@
 import React from 'react';
 import { FaChevronRight, FaDumbbell, FaGamepad } from 'react-icons/fa';
+import type { AppLocale } from '@/i18n/locales';
 import {
   defenseGuidanceBodyCopy,
   defenseGuidancePrimaryLabel,
@@ -10,6 +11,7 @@ import {
 interface DefenseNextStepModalProps {
   guidance: Exclude<DefenseTrainingGuidance, { kind: 'none' }>;
   isEnglishCopy: boolean;
+  audienceLocale: AppLocale;
   todayStreakUpdated?: boolean;
   onContinue: () => void;
   onDismiss: () => void;
@@ -18,17 +20,18 @@ interface DefenseNextStepModalProps {
 export const DefenseNextStepModal: React.FC<DefenseNextStepModalProps> = ({
   guidance,
   isEnglishCopy,
+  audienceLocale,
   todayStreakUpdated = false,
   onContinue,
   onDismiss,
 }) => {
   const heading = guidance.kind === 'openTraining'
-    ? (isEnglishCopy ? 'Nice work!' : 'お疲れさまでした！')
-    : (isEnglishCopy ? 'Ready for the next step?' : '次に進みますか？');
-  const bodyCopy = defenseGuidanceBodyCopy(guidance, isEnglishCopy, todayStreakUpdated);
+    ? (audienceLocale === 'ja' ? 'お疲れさまでした！' : 'Nice work!')
+    : (audienceLocale === 'ja' ? '次に進みますか？' : 'Ready for the next step?');
+  const bodyCopy = defenseGuidanceBodyCopy(guidance, audienceLocale, todayStreakUpdated);
   const primaryLabel = guidance.kind === 'openDefense'
-    ? defenseGuidancePrimaryLabel(guidance, isEnglishCopy)
-    : trainingGuidancePrimaryLabel(isEnglishCopy, todayStreakUpdated);
+    ? defenseGuidancePrimaryLabel(guidance, audienceLocale)
+    : trainingGuidancePrimaryLabel(audienceLocale, todayStreakUpdated);
   const Icon = guidance.kind === 'openTraining' ? FaDumbbell : FaGamepad;
 
   return (

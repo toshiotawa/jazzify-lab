@@ -1,4 +1,6 @@
 import { getSupabaseClient, fetchWithCache, clearCacheByPattern, clearCacheByKey } from './supabaseClient';
+import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
+import type { AppLocale, LocalizedI18nMap } from '@/i18n/locales';
 import { Course } from '@/types';
 import { isMissingCoachingOnlyColumn } from '@/utils/coachingAccess';
 import { resolveCourseAccess, type MembershipRank } from '@/utils/lessonAccess';
@@ -70,7 +72,8 @@ export async function fetchCoursesWithDetails({
           prerequisite_course:courses!course_prerequisites_prerequisite_course_id_fkey (
             id,
             title,
-            title_en
+            title_en,
+            i18n
           )
         )
       `)
@@ -139,6 +142,7 @@ export async function fetchCoursesForLessonList({
         title_en,
         description,
         description_en,
+        i18n,
         coaching_only,
         order_index,
         is_visible,
@@ -154,6 +158,7 @@ export async function fetchCoursesForLessonList({
           id,
           title,
           title_en,
+          i18n,
           order_index,
           block_number,
           block_name,
@@ -183,6 +188,7 @@ export async function fetchCoursesForLessonList({
         title_en,
         description,
         description_en,
+        i18n,
         order_index,
         is_visible,
         is_developer_only,
@@ -197,6 +203,7 @@ export async function fetchCoursesForLessonList({
           id,
           title,
           title_en,
+          i18n,
           order_index,
           block_number,
           block_name,
@@ -441,12 +448,14 @@ export function canAccessCourse(
   userRank: MembershipRank,
   completedCourseIds: string[] = [],
   isEnglishCopy = false,
+  audienceLocale?: AppLocale,
 ): import('@/utils/lessonAccess').CourseAccessResult {
   return resolveCourseAccess({
     course,
     userRank,
     completedCourseIds,
     isEnglishCopy,
+    audienceLocale,
   });
 }
 
@@ -482,6 +491,7 @@ export async function fetchSoftLandingCandidates(
           title_en,
           description,
           description_en,
+          i18n,
           order_index,
           premium_only,
           difficulty_tier,
@@ -507,6 +517,7 @@ export async function fetchSoftLandingCandidates(
           title_en,
           description,
           description_en,
+          i18n,
           order_index,
           premium_only,
           difficulty_tier,
@@ -631,7 +642,8 @@ export async function fetchCourseById(
         prerequisite_course:courses!course_prerequisites_prerequisite_course_id_fkey (
           id,
           title,
-          title_en
+          title_en,
+          i18n
         )
       )
     `)
@@ -769,6 +781,8 @@ export async function manualUnlockCourse(courseId: string): Promise<void> {
 export interface MainQuestProgress {
   courseId: string;
   courseTitle: string;
+  courseTitleEn?: string | null;
+  courseI18n?: LocalizedI18nMap | null;
   totalLessons: number;
   completedLessons: number;
   lastPlayedAt: string | null;
@@ -776,6 +790,7 @@ export interface MainQuestProgress {
     id: string;
     title: string;
     title_en: string | null;
+    i18n?: LocalizedI18nMap | null;
     order_index: number;
     block_number: number;
   } | null;
@@ -798,7 +813,7 @@ export async function fetchMainQuestProgress(
     `main_quest_course_${targetInstrument}`,
     async () => await supabase
       .from('courses')
-      .select('id, title')
+      .select('id, title, title_en, i18n')
       .eq('is_main_course', true)
       .eq('is_visible', true)
       .eq('is_developer_only', false)
@@ -815,7 +830,7 @@ export async function fetchMainQuestProgress(
     `main_quest_lessons_${courseData.id}`,
     async () => await supabase
       .from('lessons')
-      .select('id, title, title_en, order_index, block_number')
+      .select('id, title, title_en, i18n, order_index, block_number')
       .eq('course_id', courseData.id)
       .order('order_index', { ascending: true }),
     60 * 60 * 1000
@@ -862,6 +877,8 @@ export async function fetchMainQuestProgress(
   return {
     courseId: courseData.id,
     courseTitle: courseData.title,
+    courseTitleEn: courseData.title_en ?? null,
+    courseI18n: parseLocalizedI18nMap(courseData.i18n),
     totalLessons: lessons.length,
     completedLessons,
     lastPlayedAt,
@@ -870,6 +887,7 @@ export async function fetchMainQuestProgress(
           id: nextLesson.id,
           title: nextLesson.title,
           title_en: nextLesson.title_en ?? null,
+          i18n: parseLocalizedI18nMap(nextLesson.i18n),
           order_index: nextLesson.order_index,
           block_number: nextLesson.block_number ?? 1,
         }
@@ -884,7 +902,7 @@ export async function fetchMainQuestCourses(): Promise<Course[]> {
     async () => {
       const withCoaching = await supabase
         .from('courses')
-        .select('id, title, title_en, description, description_en, order_index, main_quest_instrument, coaching_only, lessons(id)')
+        .select('id, title, title_en, description, description_en, i18n, order_index, main_quest_instrument, coaching_only, lessons(id)')
         .eq('is_main_course', true)
         .eq('coaching_only', false)
         .eq('is_visible', true)
@@ -895,7 +913,7 @@ export async function fetchMainQuestCourses(): Promise<Course[]> {
       }
       return supabase
         .from('courses')
-        .select('id, title, title_en, description, description_en, order_index, main_quest_instrument, lessons(id)')
+        .select('id, title, title_en, description, description_en, i18n, order_index, main_quest_instrument, lessons(id)')
         .eq('is_main_course', true)
         .eq('is_visible', true)
         .eq('is_developer_only', false)

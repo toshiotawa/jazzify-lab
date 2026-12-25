@@ -919,15 +919,15 @@ struct MainQuestCourseView: View {
     }
 
     private func blockTitle(_ lesson: Lesson?, blockNumber: Int) -> String {
-        if locale == .en, let en = lesson?.blockNameEn, !en.isEmpty { return en }
+        if locale != .ja, let en = lesson?.blockNameEn, !en.isEmpty { return en }
         if let name = lesson?.blockName, !name.isEmpty { return name }
         return locale == .ja ? "チャプター \(blockNumber)" : "Chapter \(blockNumber)"
     }
 
     private func blockDescription(_ lesson: Lesson?) -> String? {
         guard let lesson else { return nil }
-        let primary = locale == .en ? lesson.blockDescriptionEn : lesson.blockDescription
-        let fallback = locale == .en ? lesson.blockDescription : lesson.blockDescriptionEn
+        let primary = locale != .ja ? lesson.blockDescriptionEn : lesson.blockDescription
+        let fallback = locale != .ja ? lesson.blockDescription : lesson.blockDescriptionEn
         let value = primary ?? fallback ?? lesson.localizedDescription(locale)
         return value?.replacingOccurrences(of: "\n", with: " ")
     }
@@ -2401,7 +2401,7 @@ struct LessonDetailView: View {
                 let clearPrefix = locale == .ja ? "クリア条件" : "Clear"
                 let ratio = Int(round(vs.effectiveRequiredWatchRatio * 100))
                 let durationHint: String? = {
-                    let sec = locale == .en
+                    let sec = locale != .ja
                         ? (vs.durationEnSec ?? vs.durationSec)
                         : vs.durationSec
                     guard let sec, sec > 0 else { return nil }
@@ -3527,7 +3527,7 @@ struct LessonDetailView: View {
 
             do {
                 let badges = try await SupabaseService.shared.grantUserBadgesForEvent(event: "quest_clear")
-                PlayerLevelHub.shared.ingestAchievementBadges(badges, usesEnglishUi: locale == .en)
+                PlayerLevelHub.shared.ingestAchievementBadges(badges, locale: locale)
             } catch {
                 /* 称号付与失敗はクエスト完了を妨げない */
             }
@@ -3539,7 +3539,7 @@ struct LessonDetailView: View {
                     amount: 100
                 )
                 await MainActor.run {
-                    PlayerLevelHub.shared.ingestAwardResponse(award, usesEnglishUi: locale == .en)
+                    PlayerLevelHub.shared.ingestAwardResponse(award, usesEnglishUi: locale != .ja)
                 }
                 if award.gainedXp > 0 {
                     do {
@@ -3547,7 +3547,7 @@ struct LessonDetailView: View {
                             event: "level_reached",
                             playerLevel: award.newLevel
                         )
-                        PlayerLevelHub.shared.ingestAchievementBadges(badges, usesEnglishUi: locale == .en)
+                        PlayerLevelHub.shared.ingestAchievementBadges(badges, locale: locale)
                     } catch {
                         /* レベル称号は次回同期でも付与できる */
                     }
@@ -3584,11 +3584,11 @@ struct LessonDetailView: View {
                     amount: 80
                 )
                 await MainActor.run {
-                    PlayerLevelHub.shared.ingestAwardResponse(award, usesEnglishUi: locale == .en)
+                    PlayerLevelHub.shared.ingestAwardResponse(award, usesEnglishUi: locale != .ja)
                 }
                 let badges = try await SupabaseService.shared.grantUserBadgesForEvent(event: "play_map_node_clear")
                 await MainActor.run {
-                    PlayerLevelHub.shared.ingestAchievementBadges(badges, usesEnglishUi: locale == .en)
+                    PlayerLevelHub.shared.ingestAchievementBadges(badges, locale: locale)
                 }
             }
         } catch {

@@ -12,33 +12,41 @@ describe('analyticsMilestones helpers', () => {
     expect(isInitialPaidInvoice(null)).toBe(true);
   });
 
-  it('claimFirstMilestoneConversion returns false when milestone already recorded', async () => {
-    const maybeSingle = vi.fn(async () => ({ data: { paid_at: '2026-01-01T00:00:00Z' } }));
-    const eq = vi.fn(() => ({ maybeSingle }));
-    const select = vi.fn(() => ({ eq }));
-    const from = vi.fn(() => ({ select }));
-    const rpc = vi.fn();
-    const supabase = { from, rpc } as never;
+  it('claimFirstMilestoneConversion returns false when conditional update misses', async () => {
+    const upsert = vi.fn(async () => ({ error: null }));
+    const maybeSingle = vi.fn(async () => ({ data: null, error: null }));
+    const select = vi.fn(() => ({ maybeSingle }));
+    const is = vi.fn(() => ({ select }));
+    const eqUpdate = vi.fn(() => ({ is }));
+    const update = vi.fn(() => ({ eq: eqUpdate }));
+    const from = vi.fn(() => ({ upsert, update }));
+    const supabase = { from } as never;
 
     const claimed = await claimFirstMilestoneConversion(supabase, 'user-1', 'paid');
     expect(claimed).toBe(false);
-    expect(rpc).not.toHaveBeenCalled();
+    expect(upsert).toHaveBeenCalledWith(
+      { user_id: 'user-1' },
+      { onConflict: 'user_id', ignoreDuplicates: true },
+    );
   });
 
   it('claimFirstMilestoneConversion records milestone when unset', async () => {
-    const maybeSingle = vi.fn(async () => ({ data: { paid_at: null } }));
-    const eq = vi.fn(() => ({ maybeSingle }));
-    const select = vi.fn(() => ({ eq }));
-    const from = vi.fn(() => ({ select }));
-    const rpc = vi.fn(async () => ({ error: null }));
-    const supabase = { from, rpc } as never;
+    const upsert = vi.fn(async () => ({ error: null }));
+    const maybeSingle = vi.fn(async () => ({ data: { user_id: 'user-1' }, error: null }));
+    const select = vi.fn(() => ({ maybeSingle }));
+    const is = vi.fn(() => ({ select }));
+    const eqUpdate = vi.fn(() => ({ is }));
+    const update = vi.fn(() => ({ eq: eqUpdate }));
+    const from = vi.fn(() => ({ upsert, update }));
+    const supabase = { from } as never;
 
     const claimed = await claimFirstMilestoneConversion(supabase, 'user-1', 'paid');
     expect(claimed).toBe(true);
-    expect(rpc).toHaveBeenCalledWith('record_user_milestone', {
-      p_user_id: 'user-1',
-      p_milestone: 'paid',
-      p_source: null,
-    });
+    expect(upsert).toHaveBeenCalled();
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({ paid_at: expect.any(String), updated_at: expect.any(String) }),
+    );
+    expect(eqUpdate).toHaveBeenCalledWith('user_id', 'user-1');
+    expect(is).toHaveBeenCalledWith('paid_at', null);
   });
 });

@@ -125,7 +125,7 @@ struct EarTrainingChordQuizGameView: View {
             let createdController = EarTrainingChordQuizBattleController(
                 stage: stageDetail,
                 lessonContext: lessonContext,
-                isEnglishCopy: locale == .en,
+                isEnglishCopy: locale != .ja,
                 enemyId: stageDetail.id.uuidString,
                 audio: audioInstance,
                 initialPracticeMode: initialPracticeMode,
@@ -240,7 +240,7 @@ private struct EarTrainingChordQuizContent: View {
         .sheet(isPresented: $controller.isSettingsOpen) {
             let isTutorialSettings = controller.tutorialHooks != nil
             EarTrainingSettingsSheet(
-                isEnglishCopy: locale == .en,
+                isEnglishCopy: locale != .ja,
                 audio: audio,
                 scope: isTutorialSettings ? .tutorial : .battle,
                 stageRunMode: isTutorialSettings ? nil : controller.lessonContext.map { _ in

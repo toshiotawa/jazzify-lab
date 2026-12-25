@@ -3,6 +3,9 @@ import { FaLock, FaCheck, FaTimes, FaPlay } from 'react-icons/fa';
 import { Lesson } from '@/types';
 import { lessonDisplayDescription, lessonDisplayTitle } from '@/utils/lessonCopy';
 import { cn } from '@/utils/cn';
+import { useAuthStore } from '@/stores/authStore';
+import { useGeoStore } from '@/stores/geoStore';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 interface LessonDetailCardProps {
   isEnglishCopy: boolean;
   lesson: Lesson;
@@ -35,8 +38,15 @@ export const LessonDetailCard: React.FC<LessonDetailCardProps> = ({
   onClose,
   layout,
 }) => {
-  const title = lessonDisplayTitle(lesson, isEnglishCopy);
-  const snippet = makeSnippet(lessonDisplayDescription(lesson, isEnglishCopy) ?? '', 180);
+  const { profile } = useAuthStore();
+  const geoCountry = useGeoStore((state) => state.country);
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const title = lessonDisplayTitle(lesson, isEnglishCopy, audienceLocale);
+  const snippet = makeSnippet(lessonDisplayDescription(lesson, isEnglishCopy, audienceLocale) ?? '', 180);
   const statusLabel = isCompleted
     ? isEnglishCopy
       ? 'Cleared'

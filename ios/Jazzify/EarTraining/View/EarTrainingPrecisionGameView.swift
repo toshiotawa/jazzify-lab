@@ -100,7 +100,7 @@ struct EarTrainingPrecisionGameView: View {
                 stage: stageDetail,
                 phrases: phrases,
                 lessonContext: lessonContext,
-                isEnglishCopy: locale == .en,
+                isEnglishCopy: locale != .ja,
                 isAdmin: isAdmin,
                 audio: audioInstance,
                 initialPracticeMode: initialPracticeMode,
@@ -250,7 +250,7 @@ private struct EarTrainingPrecisionGameContent: View {
 
     private var precisionSettingsSheet: some View {
         EarTrainingSettingsSheet(
-            isEnglishCopy: locale == .en,
+            isEnglishCopy: locale != .ja,
             audio: audio,
             scope: .battle,
             stageRunMode: controller.lessonContext.map { _ in
@@ -432,7 +432,7 @@ private struct EarTrainingPrecisionGameContent: View {
             Text(controller.stage.localizedTitle(locale))
                 .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(.white)
-            Text(controller.stage.battleClearConditionText(isEnglish: locale == .en))
+            Text(controller.stage.battleClearConditionText(isEnglish: locale != .ja))
                 .font(.system(size: 10))
                 .foregroundStyle(.white.opacity(0.55))
         }

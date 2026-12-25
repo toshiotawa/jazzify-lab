@@ -1,6 +1,7 @@
 import type { ChordQuality } from '@/utils/chord-templates';
 import type { ScaleType } from '@/utils/chord-templates';
 import type { TrainingLetterRank } from '@/game/training/trainingRank';
+import type { LocalizedI18nMap } from '@/i18n/locales';
 
 export type TrainingKind = 'note_reading' | 'interval' | 'chord' | 'scale' | 'voicing' | 'progression';
 export type TrainingClefMode = 'instrument' | 'bass_concert' | 'grand_concert';
@@ -29,6 +30,7 @@ export interface TrainingCategoryRow {
   readonly titleEn: string;
   readonly descriptionJa: string;
   readonly descriptionEn: string;
+  readonly i18n?: LocalizedI18nMap | null;
   readonly sortOrder: number;
   readonly isFree: boolean;
   readonly isActive: boolean;
@@ -90,6 +92,7 @@ export interface TrainingRow {
   readonly slug: string;
   readonly titleJa: string;
   readonly titleEn: string;
+  readonly i18n?: LocalizedI18nMap | null;
   readonly sortOrder: number;
   readonly kind: TrainingKind;
   readonly clefMode: TrainingClefMode;
@@ -205,6 +208,7 @@ export interface TrainingGoalSet {
   readonly titleEn: string;
   readonly descriptionJa: string;
   readonly descriptionEn: string;
+  readonly i18n?: LocalizedI18nMap | null;
   readonly targetInstrument: TrainingGoalTargetInstrument;
   readonly targetLevel: TrainingGoalTargetLevel;
   readonly sortOrder: number;
@@ -216,6 +220,7 @@ export interface TrainingUiText {
   readonly key: string;
   readonly textJa: string;
   readonly textEn: string;
+  readonly i18n?: LocalizedI18nMap | null;
 }
 
 export interface TrainingDailyBest {

@@ -13,6 +13,8 @@ import {
   SURVIVAL_MAP_CATEGORIES,
 } from './SurvivalTypes';
 import { getSupabaseClient } from '@/platform/supabaseClient';
+import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
+import type { LocalizedI18nMap } from '@/i18n/locales';
 import { buildAllowedChordsForSuffix } from '@/utils/survivalQuestionTypes';
 import { parseProductionHintMode } from '@/utils/resolveProductionHintModes';
 
@@ -37,6 +39,7 @@ export interface StageDefinition {
   stageNumber: number;
   name: string;
   nameEn: string;
+  i18n?: LocalizedI18nMap | null;
   difficulty: SurvivalDifficulty;
   /** ステージ種別: 'random' = 既存の出題, 'progression' = コード進行 */
   stageType: StageType;
@@ -163,6 +166,7 @@ interface SurvivalStageBlockRow {
   block_key: BlockKey;
   label: string;
   label_en: string;
+  i18n?: LocalizedI18nMap | null;
   sort_order: number;
   /** DB `survival_stage_blocks.player_max_hp` — NULL 省略可 */
   player_max_hp?: number | null;
@@ -181,7 +185,7 @@ export interface SurvivalStageDbBalance {
 
 const BLOCK_LABELS_FROM_DB: Record<
   SurvivalMapCategory,
-  Record<string, { ja: string; en: string }>
+  Record<string, { ja: string; en: string; i18n?: LocalizedI18nMap | null }>
 > = {
   basic: {},
   songs: {},
@@ -221,7 +225,11 @@ function applySurvivalStageBlockLabels(rows: SurvivalStageBlockRow[]): void {
     const ja = row.label.trim();
     const en = row.label_en.trim();
     if (!ja || !en) continue;
-    BLOCK_LABELS_FROM_DB[row.map_category][row.block_key] = { ja, en };
+    BLOCK_LABELS_FROM_DB[row.map_category][row.block_key] = {
+      ja,
+      en,
+      ...(row.i18n ? { i18n: row.i18n } : {}),
+    };
     BLOCK_SORT_ORDER_FROM_DB[row.map_category].set(row.block_key, row.sort_order);
 
     const ph = positiveBalanceInt(row.player_max_hp);
@@ -249,7 +257,7 @@ export function survivalStageDbBalanceFor(
 export function resolveSurvivalBlockLabel(
   category: SurvivalMapCategory,
   blockKey: BlockKey,
-): { ja: string; en: string } | undefined {
+): { ja: string; en: string; i18n?: LocalizedI18nMap | null } | undefined {
   return BLOCK_LABELS_FROM_DB[category][blockKey];
 }
 
@@ -278,11 +286,13 @@ function survivalStageBlockRowFromRecord(row: Record<string, unknown>): Survival
   const pm = positiveBalanceInt(row.player_max_hp);
   const kq = positiveBalanceInt(row.kill_quota);
   const bm = positiveBalanceInt(row.boss_max_hp);
+  const i18n = parseLocalizedI18nMap(row.i18n);
   return {
     map_category: mapCategory,
     block_key: blockKeyRaw,
     label,
     label_en,
+    ...(i18n ? { i18n } : {}),
     sort_order: sortOrder,
     ...(pm !== undefined ? { player_max_hp: pm } : {}),
     ...(kq !== undefined ? { kill_quota: kq } : {}),
@@ -397,6 +407,7 @@ interface SurvivalStageRow {
   stage_number: number;
   name: string;
   name_en: string;
+  i18n?: unknown;
   difficulty: string;
   stage_type?: string;
   play_mode?: string;
@@ -445,10 +456,13 @@ function rowToStageDefinition(row: SurvivalStageRow | Record<string, unknown>): 
     }
   }
 
+  const i18n = parseLocalizedI18nMap(row.i18n);
+
   return {
     stageNumber: Number(row.stage_number),
     name: row.name as string,
     nameEn: row.name_en as string,
+    ...(i18n ? { i18n } : {}),
     difficulty: row.difficulty as SurvivalDifficulty,
     stageType,
     playMode,
@@ -653,7 +667,7 @@ export async function fetchAllStages(): Promise<StageDefinition[]> {
           supabase
             .from('survival_stage_blocks')
             .select(
-              'map_category, block_key, label, label_en, sort_order, player_max_hp, kill_quota, boss_max_hp',
+              'map_category, block_key, label, label_en, i18n, sort_order, player_max_hp, kill_quota, boss_max_hp',
             )
             .order('map_category', { ascending: true })
             .order('sort_order', { ascending: true }),
