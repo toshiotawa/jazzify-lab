@@ -35,6 +35,8 @@ begin
     v_target_locale := 'fr';
   elsif v_pref_locale = 'ko' then
     v_target_locale := 'ko';
+  elsif v_pref_locale = 'it' then
+    v_target_locale := 'it';
   elsif v_pref_locale in ('zh-hant', 'zh-tw', 'zh-hk', 'zh-mo') or v_pref_locale like 'zh-hant-%' or v_pref_locale like 'zh-tw-%' then
     v_target_locale := 'zh-Hant';
   elsif v_pref_locale = 'es' then
@@ -82,6 +84,15 @@ begin
     v_msg2 := E'Los mensajes se responden una vez al día.\nTu plan y las siguientes tareas se ajustan según tus mensajes, notas diarias y progreso.';
     v_msg3 := E'El plan del día siguiente se desbloquea a las 0:00 en tu zona horaria.\nCompleta cada día en orden para desbloquear el siguiente; no puedes adelantar fechas futuras.';
     v_msg4 := E'Si te saltas un día, puedes recuperarlo más tarde (las fechas futuras siguen bloqueadas hasta su día).\nTambién puedes indicarnos tus horarios: por ejemplo, si solo puedes tocar fuerte ciertos días, colocaremos tareas esos días.\n\n¡Esperamos tu cuestionario!';
+  elsif v_target_locale = 'it' then
+    v_nickname := coalesce(v_nickname, 'a te');
+    v_msg1 := format(
+      E'Ciao %s!\nBenvenuto nel coaching personale Jazzify.\n\nCostruiamo il tuo jazz passo dopo passo.\nApri prima il Giorno 1 nella scheda « Piano di pratica » e completa il « Questionario iniziale » per raccontarci strumento, esperienza e obiettivi.\n\nDa lì prepareremo il tuo primo blocco di 14 giorni e la roadmap a lungo termine!\n\nNella scheda « Slide » puoi aprire le lezioni 1–5 pubblicate di tutti i corsi disponibili per i membri Coaching senza dover completare le lezioni precedenti. Se un corso ti interessa, indicane il nome nel questionario.',
+      v_nickname
+    );
+    v_msg2 := E'I messaggi ricevono una risposta al giorno.\nIl tuo programma e i prossimi compiti si aggiornano in base ai messaggi, alle note quotidiane e ai progressi nelle lezioni.';
+    v_msg3 := E'Il piano del giorno successivo si sblocca alle 0:00 nel tuo fuso orario locale.\nCompletando ogni giorno in ordine sblocchi il successivo: le date future non si possono giocare in anticipo.';
+    v_msg4 := E'Se salti un giorno, nessun problema: potrai recuperare i giorni passati più avanti (le date future restano bloccate).\nPuoi anche indicarci i vincoli di orario: ad esempio, se puoi suonare forte solo in certi giorni, metteremo lì gli esercizi strumentali.\n\nNon vediamo l’ora di leggere le tue risposte al questionario!';
   elsif v_target_locale = 'ko' then
     v_nickname := coalesce(v_nickname, '회원님');
     v_msg1 := format(
@@ -169,6 +180,8 @@ begin
     v_target_locale := 'fr';
   elsif v_pref_locale = 'ko' then
     v_target_locale := 'ko';
+  elsif v_pref_locale = 'it' then
+    v_target_locale := 'it';
   elsif v_pref_locale in ('zh-hant', 'zh-tw', 'zh-hk', 'zh-mo') or v_pref_locale like 'zh-hant-%' or v_pref_locale like 'zh-tw-%' then
     v_target_locale := 'zh-Hant';
   elsif v_pref_locale = 'es' then
@@ -208,6 +221,12 @@ begin
     v_nickname := coalesce(v_nickname, 'ahí');
     v_msg := format(
       E'¡Bienvenido de nuevo, %s!\nHemos restaurado tu progreso anterior y las diapositivas desbloqueadas para que puedas continuar donde lo dejaste.\n\nSi tus objetivos o ritmo semanal han cambiado, escríbenos aquí cuando quieras.',
+      v_nickname
+    );
+  elsif v_target_locale = 'it' then
+    v_nickname := coalesce(v_nickname, 'a te');
+    v_msg := format(
+      E'Bentornato, %s!\nAbbiamo ripristinato i tuoi progressi di pratica e le slide sbloccate così puoi riprendere esattamente da dove avevi lasciato.\n\nSe obiettivi o ritmo settimanale sono cambiati, scrivici qui quando vuoi.',
       v_nickname
     );
   elsif v_target_locale = 'ko' then
