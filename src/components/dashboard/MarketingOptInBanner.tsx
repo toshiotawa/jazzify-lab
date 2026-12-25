@@ -24,18 +24,19 @@ const MarketingOptInBanner: React.FC<MarketingOptInBannerProps> = ({ isEnglishCo
     return localStorage.getItem(DISMISS_KEY) === '1';
   });
 
+  const locale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const effectiveLocale = isEnglishCopy && locale === 'ja' ? 'en' : locale;
+  // Hooks must run before the early return below (rules of hooks).
+  const { t } = useTranslation(effectiveLocale, 'dashboard');
+
   if (!profile || profile.marketing_email_opt_in === true || dismissed) {
     return null;
   }
-
-  const locale = resolveAudienceLocale({
-    rank: profile.rank,
-    country: profile.country ?? geoCountry,
-    preferredLocale: profile.preferred_locale,
-  });
-  const effectiveLocale = isEnglishCopy && locale === 'ja' ? 'en' : locale;
   const optInCopy = getMarketingEmailOptInCopy(effectiveLocale);
-  const { t } = useTranslation(effectiveLocale, 'dashboard');
   const label = optInCopy.label;
   const description = optInCopy.description;
   const consentText = optInCopy.bannerConsentText;

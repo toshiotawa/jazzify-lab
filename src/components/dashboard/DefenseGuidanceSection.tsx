@@ -40,6 +40,8 @@ const DefenseGuidanceSection: React.FC = () => {
     preferredLocale: profile?.preferred_locale,
   });
   const { isPremiumMember } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
+  // Hooks must run before the early return below (rules of hooks).
+  const { t: tDash } = useTranslation(audienceLocale, 'dashboard');
 
   const loadGuidance = useCallback(async () => {
     try {
@@ -111,8 +113,6 @@ const DefenseGuidanceSection: React.FC = () => {
   if (loading || guidance.kind === 'none') {
     return null;
   }
-
-  const { t: tDash } = useTranslation(audienceLocale, 'dashboard');
   const sectionTitle = tDash('guidance.recommendedNext');
   const bodyCopy = defenseGuidanceBodyCopy(guidance, audienceLocale, todayStreakUpdated);
   const primaryLabel = guidance.kind === 'openDefense'
