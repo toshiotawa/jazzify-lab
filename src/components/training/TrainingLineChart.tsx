@@ -1,4 +1,7 @@
 import React, { useMemo } from 'react';
+import type { AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 
 interface TrainingLineChartPoint {
   readonly day: number;
@@ -9,13 +12,16 @@ interface TrainingLineChartProps {
   readonly points: readonly TrainingLineChartPoint[];
   readonly width?: number;
   readonly height?: number;
+  readonly locale?: AppLocale;
 }
 
 export const TrainingLineChart: React.FC<TrainingLineChartProps> = ({
   points,
   width = 320,
   height = 180,
+  locale,
 }) => {
+  const { t } = useTranslation(locale ?? resolveAudienceLocale({}), 'game');
   const chart = useMemo(() => {
     if (points.length === 0) {
       return null;
@@ -55,7 +61,7 @@ export const TrainingLineChart: React.FC<TrainingLineChartProps> = ({
   if (!chart) {
     return (
       <div className="flex h-44 items-center justify-center rounded-xl border border-slate-700 bg-slate-900/60 text-sm text-slate-400">
-        記録がありません
+        {t('training.noRecords')}
       </div>
     );
   }

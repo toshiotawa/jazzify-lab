@@ -1,3 +1,5 @@
+import { useTranslation } from '@/i18n/useTranslation';
+import type { AppLocale } from '@/i18n/locales';
 import React, {
   useCallback,
   useEffect,
@@ -115,6 +117,7 @@ export interface TrainingQaHookHandle {
 interface TrainingGameScreenProps {
   readonly training: TrainingRow;
   readonly practiceMode: boolean;
+  readonly locale?: AppLocale;
   readonly onFinished: (score: number) => void;
   readonly onApplyPracticeModeAndRestart: (nextPracticeMode: boolean) => void;
   readonly onExit: () => void;
@@ -137,6 +140,7 @@ const STAFF_BAND_MARGIN_PX = 16;
 export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
   training,
   practiceMode,
+  locale,
   onFinished,
   onApplyPracticeModeAndRestart,
   onExit,
@@ -180,6 +184,8 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const effectiveLocale = locale ?? audienceLocale;
+  const { t } = useTranslation(effectiveLocale, 'game');
   const hudRef = useRef<MutableTrainingSceneHud>(createTrainingRestartHud(practiceMode, null, isEnglishCopy));
   const settings = useGameStore((state) => state.settings);
   const updateSettings = useGameStore((state) => state.updateSettings);
@@ -965,7 +971,7 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
           className="rounded border border-white/15 bg-slate-950/75 px-3 py-2 text-sm font-black text-slate-100"
           onClick={() => setIsSettingsOpen(true)}
         >
-          {isEnglishCopy ? 'Settings' : '設定'}
+          {t('controls.settings')}
         </button>
         <button
           type="button"
@@ -975,7 +981,7 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
             onExit();
           }}
         >
-          {isEnglishCopy ? 'Exit' : '終了'}
+          {t('controls.exit')}
         </button>
       </div>
 
@@ -1013,9 +1019,7 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
         <WeakReviewCompleteOverlay
           subtitle={trainingDisplayTitle(training, audienceLocale)}
           summaryText={
-            isEnglishCopy
-              ? `Reviewed ${weakReviewQueueRef.current.items.length} weak items`
-              : `${weakReviewQueueRef.current.items.length}件の苦手な問題を復習しました`
+            t('training.reviewedWeak', { count: weakReviewQueueRef.current.items.length })
           }
           isEnglishCopy={isEnglishCopy}
           onRetry={() => {

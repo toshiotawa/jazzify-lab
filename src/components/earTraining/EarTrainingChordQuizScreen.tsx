@@ -41,7 +41,8 @@ import {
 import { resolveEarTrainingOutcome } from '@/utils/earTrainingEngine';
 import { computeVoicingKeyboardHints } from '@/utils/earTrainingChordVoicingHints';
 import { getEarTrainingBattleHudLabels, getEarTrainingGameCopy, formatEarTrainingChordQuizIntroLine } from '@/utils/earTrainingUiCopy';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { BALLOON_RUSH_DRUM_LOOP_BGM_URL } from '@/utils/balloonRushMap';
 import {
   CHORD_VOICING_SELF_PACED_DRUM_LOOP_URL,
@@ -248,8 +249,10 @@ const EarTrainingChordQuizScreen: React.FC<EarTrainingChordQuizScreenProps> = ({
     [profile?.rank, profile?.country, profile?.preferred_locale, geoCountry],
   );
   const isEnglishCopy = shouldUseEnglishCopy(audienceContext);
-  const copy = useMemo(() => getEarTrainingGameCopy(isEnglishCopy), [isEnglishCopy]);
-  const hudLabels = useMemo(() => getEarTrainingBattleHudLabels(isEnglishCopy), [isEnglishCopy]);
+  const audienceLocale = resolveAudienceLocale(audienceContext);
+  const { t } = useTranslation(audienceLocale, 'game');
+  const copy = useMemo(() => getEarTrainingGameCopy(isEnglishCopy, audienceLocale), [isEnglishCopy, audienceLocale]);
+  const hudLabels = useMemo(() => getEarTrainingBattleHudLabels(isEnglishCopy, audienceLocale), [isEnglishCopy, audienceLocale]);
 
   const quizQuestions = useMemo(
     () => buildEarTrainingChordQuizQuestions(stage),
@@ -537,7 +540,7 @@ const EarTrainingChordQuizScreen: React.FC<EarTrainingChordQuizScreenProps> = ({
     gameStateRef.current = 'stageClear';
     stopSelfPacedDrumLoop();
     setGameState('stageClear');
-    setStatusText(isEnglishCopy ? 'CLEAR!' : 'クリア!');
+    setStatusText(t('earTraining.clearExcl'));
     setFeedback('clear');
     setTimeout(() => setFeedback(null), 220);
 
@@ -566,7 +569,7 @@ const EarTrainingChordQuizScreen: React.FC<EarTrainingChordQuizScreenProps> = ({
     gameStateRef.current = 'gameOver';
     stopSelfPacedDrumLoop();
     setGameState('gameOver');
-    setStatusText(isEnglishCopy ? 'Try again' : '残念…');
+    setStatusText(t('earTraining.tryAgainEllipsis'));
     if (!practiceMode && lessonContext && !progressSaveStartedRef.current) {
       progressSaveStartedRef.current = true;
       onLessonStageFail?.({
@@ -660,7 +663,7 @@ const EarTrainingChordQuizScreen: React.FC<EarTrainingChordQuizScreenProps> = ({
 
   const startQuizInternal = useCallback(() => {
     if (quizQuestions.length === 0) {
-      setStatusText(isEnglishCopy ? 'No quiz items in stage' : '出題がありません');
+      setStatusText(t('earTraining.noQuizItems'));
       return;
     }
     if (tutorial) {
@@ -708,7 +711,7 @@ const EarTrainingChordQuizScreen: React.FC<EarTrainingChordQuizScreenProps> = ({
     const beginQuizPlayingPhrase = () => {
       gameStateRef.current = 'playingPhrase';
       setGameState('playingPhrase');
-      setStatusText(isEnglishCopy ? 'Go!' : 'スタート!');
+      setStatusText(t('earTraining.goExcl'));
       attackGaugeEpochMsRef.current = typeof performance !== 'undefined' ? performance.now() : Date.now();
       setEnemyAttackGaugePercent(0);
 
@@ -1118,7 +1121,7 @@ const EarTrainingChordQuizScreen: React.FC<EarTrainingChordQuizScreenProps> = ({
   const startButtonLabel = gameState === 'idle' ? 'START' : 'RETRY';
 
   const resultState = gameState === 'stageClear' ? 'win' : gameState === 'gameOver' ? 'lose' : null;
-  const resultSummary = `${isEnglishCopy ? 'Correct' : '正解'} ${correctCount} / ${isEnglishCopy ? 'Need' : '必要'} ${requiredCorrect}`;
+  const resultSummary = t('earTraining.quizSummary', { correct: correctCount, required: requiredCorrect });
   const resultRankLine = resultState ? resultSummary : null;
 
   const lessonProgressText = lessonContext && gameState === 'stageClear'

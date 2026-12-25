@@ -31,8 +31,8 @@ struct SettingsView: View {
             return nil
         }
         return coachingStatusActive
-            ? (locale == .ja ? "有効" : "Active")
-            : (locale == .ja ? "無効" : "Inactive")
+            ? L10n.t("account.active", locale: locale, namespace: "account")
+            : L10n.t("account.inactive", locale: locale, namespace: "account")
     }
 
     var body: some View {
@@ -60,7 +60,7 @@ struct SettingsView: View {
                 .scrollContentBackground(.hidden)
                 .listStyle(.insetGrouped)
             }
-            .navigationTitle(locale == .ja ? "設定" : "Settings")
+            .navigationTitle(L10n.t("account.settingsTitle", locale: locale, namespace: "account"))
             .navigationBarTitleDisplayMode(.large)
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbarBackground(Color(hex: "0f172a"), for: .navigationBar)
@@ -82,17 +82,15 @@ struct SettingsView: View {
                 MIDISettingsView()
             }
             .alert(
-                locale == .ja ? "アカウント削除" : "Delete Account",
+                L10n.t("account.deleteTitle", locale: locale, namespace: "account"),
                 isPresented: $showDeleteConfirm
             ) {
-                Button(locale == .ja ? "キャンセル" : "Cancel", role: .cancel) {}
-                Button(locale == .ja ? "削除する" : "Delete", role: .destructive) {
+                Button(L10n.t("common.cancel", locale: locale), role: .cancel) {}
+                Button(L10n.t("account.deleteShort", locale: locale, namespace: "account"), role: .destructive) {
                     Task { await handleDeleteAccount() }
                 }
             } message: {
-                Text(locale == .ja
-                     ? "この操作は取り消せません。アカウント情報は完全に削除されます。"
-                     : "This action cannot be undone. Your account data will be permanently deleted.")
+                Text(L10n.t("account.deleteIrreversible", locale: locale, namespace: "account"))
             }
         }
     }
@@ -106,7 +104,7 @@ struct SettingsView: View {
                     NicknameEditView(initialNickname: profile.nickname)
                 } label: {
                     HStack {
-                        Text(locale == .ja ? "ニックネーム" : "Nickname")
+                        Text(L10n.t("profile.nickname", locale: locale, namespace: "account"))
                             .foregroundStyle(.gray)
                         Spacer()
                         Text(profile.nickname)
@@ -119,7 +117,7 @@ struct SettingsView: View {
                     EmailEditView(currentEmail: profile.email)
                 } label: {
                     HStack {
-                        Text(locale == .ja ? "メール" : "Email")
+                        Text(L10n.t("account.email", locale: locale, namespace: "account"))
                             .foregroundStyle(.gray)
                         Spacer()
                         Text(profile.email)
@@ -129,7 +127,7 @@ struct SettingsView: View {
                 }
 
                 HStack {
-                    Text(locale == .ja ? "プラン" : "Plan")
+                    Text(L10n.t("accountBilling.yourPlan", locale: locale, namespace: "billing"))
                         .foregroundStyle(.gray)
                     Spacer()
                     Text(appState.displayPlanLabel)
@@ -138,7 +136,7 @@ struct SettingsView: View {
 
                 if let coachingStatusLabel {
                     HStack {
-                        Text(locale == .ja ? "コーチング" : "Coaching")
+                        Text(L10n.t("account.coaching", locale: locale, namespace: "account"))
                             .foregroundStyle(.gray)
                         Spacer()
                         Text(coachingStatusLabel)
@@ -147,14 +145,14 @@ struct SettingsView: View {
                 }
             }
         } header: {
-            Text(locale == .ja ? "アカウント" : "Account")
+            Text(L10n.t("account.title", locale: locale, namespace: "account"))
         }
         .listRowBackground(Color(hex: "1e293b"))
     }
 
     private var languageSection: some View {
         Section {
-            Picker(locale == .ja ? "言語" : "Language", selection: Binding(
+            Picker(L10n.t("account.languageLabel", locale: locale), selection: Binding(
                 get: { appState.locale },
                 set: { newLocale in
                     Task { await appState.updateLocale(newLocale) }
@@ -166,7 +164,7 @@ struct SettingsView: View {
             }
             .foregroundStyle(.white)
         } header: {
-            Text(locale == .ja ? "言語設定" : "Language")
+            Text(L10n.t("account.languageLabel", locale: locale))
         }
         .listRowBackground(Color(hex: "1e293b"))
     }
@@ -177,15 +175,13 @@ struct SettingsView: View {
             ? TrainingActivity.timezoneOptions
             : TrainingActivity.timezoneOptions + [TrainingTimezoneOption(value: resolved, labelJa: resolved, labelEn: resolved)]
         return Section {
-            Picker(locale == .ja ? "タイムゾーン" : "Time zone", selection: Binding(
+            Picker(L10n.t("account.timezone", locale: locale, namespace: "account"), selection: Binding(
                 get: { resolved },
                 set: { newValue in
                     guard newValue != resolved else { return }
                     Task {
                         if await appState.updateTimezone(newValue) == false {
-                            timezoneError = locale == .ja
-                                ? "タイムゾーンの保存に失敗しました"
-                                : "Failed to save time zone."
+                            timezoneError = L10n.t("account.timezoneSaveFailed", locale: locale, namespace: "account")
                         }
                     }
                 }
@@ -201,11 +197,9 @@ struct SettingsView: View {
                     .foregroundStyle(.red)
             }
         } header: {
-            Text(locale == .ja ? "タイムゾーン" : "Time Zone")
+            Text(L10n.t("account.timezone", locale: locale, namespace: "account"))
         } footer: {
-            Text(locale == .ja
-                 ? "トレーニングの「今日」「今週」や記録カレンダーの日付境界に使われます。"
-                 : "Used for the day boundaries of training habits and record calendars.")
+            Text(L10n.t("iosSettings.timezoneFooter", locale: locale, namespace: "settings"))
         }
         .listRowBackground(Color(hex: "1e293b"))
     }
@@ -225,7 +219,7 @@ struct SettingsView: View {
                 footerColor: .gray
             )
             Toggle(isOn: $rotateScreen180) {
-                Text(locale == .ja ? "画面を180°回転" : "Rotate screen 180°")
+                Text(L10n.t("iosSettings.rotate180", locale: locale, namespace: "settings"))
                     .foregroundStyle(.white)
             }
             .tint(.purple)
@@ -233,13 +227,9 @@ struct SettingsView: View {
                 ScreenRotationPreferences.save(enabled)
             }
         } header: {
-            Text(locale == .ja ? "画面表示" : "Display")
+            Text(L10n.t("iosSettings.displaySection", locale: locale, namespace: "settings"))
         } footer: {
-            Text(
-                locale == .ja
-                    ? "端末を上下反転して使うときに有効にしてください。充電ケーブルを上にしたり、MIDI 鍵盤を手前に置いたりする用途向けです。"
-                    : "Turn this on when using the device upside down, for example with the charging cable at the top or a MIDI keyboard in front of you."
-            )
+            Text(L10n.t("iosSettings.rotate180Footer", locale: locale, namespace: "settings"))
         }
         .listRowBackground(Color(hex: "1e293b"))
     }
@@ -251,7 +241,7 @@ struct SettingsView: View {
             } label: {
                 HStack {
                     Label(
-                        locale == .ja ? "MIDI デバイス" : "MIDI Devices",
+                        L10n.t("iosSettings.midiDevices", locale: locale, namespace: "settings"),
                         systemImage: "pianokeys"
                     )
                     .foregroundStyle(.white)
@@ -266,7 +256,7 @@ struct SettingsView: View {
             } label: {
                 HStack {
                     Label(
-                        locale == .ja ? "MIDIキーボード接続ガイド" : "MIDI Keyboard Connection Guide",
+                        L10n.t("iosSettings.guideConnectionTitle", locale: locale, namespace: "settings"),
                         systemImage: "cable.connector"
                     )
                     .foregroundStyle(.white)
@@ -279,7 +269,7 @@ struct SettingsView: View {
             } label: {
                 HStack {
                     Label(
-                        locale == .ja ? "MIDIキーボードの選び方" : "Choosing a MIDI Keyboard",
+                        L10n.t("iosSettings.guideBuyingTitle", locale: locale, namespace: "settings"),
                         systemImage: "pianokeys"
                     )
                     .foregroundStyle(.white)
@@ -292,7 +282,7 @@ struct SettingsView: View {
             } label: {
                 HStack {
                     Label(
-                        locale == .ja ? "音声入力ガイド" : "Audio Input Guide",
+                        L10n.t("iosSettings.guideAudioTitle", locale: locale, namespace: "settings"),
                         systemImage: "mic.fill"
                     )
                     .foregroundStyle(.white)
@@ -312,13 +302,13 @@ struct SettingsView: View {
             } label: {
                 HStack {
                     Label(
-                        locale == .ja ? "サブスクリプション" : "Subscriptions",
+                        L10n.t("account.subscriptions", locale: locale, namespace: "account"),
                         systemImage: "creditcard.fill"
                     )
                     .foregroundStyle(.white)
                     Spacer()
                     if appState.isPremium || appState.isCoachingSubscribed {
-                        Text(locale == .ja ? "有効" : "Active")
+                        Text(L10n.t("account.active", locale: locale, namespace: "account"))
                             .font(.caption)
                             .foregroundStyle(.green)
                     }
@@ -327,7 +317,7 @@ struct SettingsView: View {
                 }
             }
         } header: {
-            Text(locale == .ja ? "課金" : "Billing")
+            Text(L10n.t("account.billingSection", locale: locale, namespace: "account"))
         }
         .listRowBackground(Color(hex: "1e293b"))
     }
@@ -337,7 +327,7 @@ struct SettingsView: View {
             NavigationLink(destination: ContactView()) {
                 HStack {
                     Label(
-                        locale == .ja ? "お問い合わせ" : "Contact Us",
+                        L10n.t("account.contactUs", locale: locale, namespace: "account"),
                         systemImage: "envelope.fill"
                     )
                     .foregroundStyle(.white)
@@ -345,7 +335,7 @@ struct SettingsView: View {
                 }
             }
         } header: {
-            Text(locale == .ja ? "サポート" : "Support")
+            Text(L10n.t("account.support", locale: locale, namespace: "account"))
         }
         .listRowBackground(Color(hex: "1e293b"))
     }
@@ -354,16 +344,14 @@ struct SettingsView: View {
         Section {
             Button {
                 if !appState.canDeleteAccount {
-                    deleteError = locale == .ja
-                        ? "まだサブスクリプションの利用期間が残っています。期間終了後に退会手続きが可能になります。先にサブスクリプションを解約してください。"
-                        : "Your subscription period has not ended yet. You can delete your account after the period expires. Please cancel your subscription first."
+                    deleteError = L10n.t("account.deleteBlockedPeriod", locale: locale, namespace: "account")
                 } else {
                     showDeleteConfirm = true
                 }
             } label: {
                 HStack {
                     Label(
-                        locale == .ja ? "アカウント削除（退会）" : "Delete Account",
+                        L10n.t("account.deleteTitle", locale: locale, namespace: "account"),
                         systemImage: "trash.fill"
                     )
                     .foregroundStyle(.red)
@@ -386,26 +374,24 @@ struct SettingsView: View {
                 Task { await appState.signOut() }
             } label: {
                 Label(
-                    locale == .ja ? "ログアウト" : "Log Out",
+                    L10n.t("common.logout", locale: locale),
                     systemImage: "rectangle.portrait.and.arrow.right"
                 )
                 .foregroundStyle(.red)
             }
         } header: {
-            Text(locale == .ja ? "アカウント操作" : "Account Actions")
+            Text(L10n.t("account.accountActions", locale: locale, namespace: "account"))
         } footer: {
             VStack(alignment: .leading, spacing: 4) {
                 if !appState.canDeleteAccount {
-                    Text(locale == .ja
-                         ? "まだ利用期間が残っているため、アカウント削除できません"
-                         : "Account deletion is unavailable while your subscription period is active")
+                    Text(L10n.t("account.deleteBlockedPeriodShort", locale: locale, namespace: "account"))
                         .foregroundStyle(.orange)
                 }
 
                 HStack(spacing: 16) {
-                    Link(locale == .ja ? "利用規約" : "Terms",
+                    Link(L10n.t("profile.termsLink", locale: locale, namespace: "account"),
                          destination: Config.termsIosURL)
-                    Link(locale == .ja ? "プライバシーポリシー" : "Privacy",
+                    Link(L10n.t("profile.privacyLink", locale: locale, namespace: "account"),
                          destination: Config.privacyIosURL)
                 }
                 .font(.caption)
@@ -424,9 +410,7 @@ struct SettingsView: View {
             try await SupabaseService.shared.deleteAccount()
             await appState.signOut()
         } catch {
-            deleteError = locale == .ja
-                ? "退会処理に失敗しました: \(error.localizedDescription)"
-                : "Failed to delete account: \(error.localizedDescription)"
+            deleteError = L10n.t("account.deleteFailedWithReason", locale: locale, namespace: "account", params: ["message": error.localizedDescription])
         }
         isDeleting = false
     }
@@ -459,12 +443,12 @@ private struct NicknameEditView: View {
             Color(hex: "0f172a").ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: 16) {
-                Text(locale == .ja ? "ニックネーム" : "Nickname")
+                Text(L10n.t("profile.nickname", locale: locale, namespace: "account"))
                     .font(.caption)
                     .foregroundStyle(.gray)
 
                 TextField(
-                    locale == .ja ? "1〜20文字" : "1–20 characters",
+                    L10n.t("profile.nicknameLengthHint", locale: locale, namespace: "account"),
                     text: $text
                 )
                 .textContentType(.nickname)
@@ -490,7 +474,7 @@ private struct NicknameEditView: View {
                             ProgressView()
                                 .tint(.white)
                         }
-                        Text(locale == .ja ? "保存" : "Save")
+                        Text(L10n.t("common.save", locale: locale))
                             .fontWeight(.semibold)
                     }
                     .frame(maxWidth: .infinity)
@@ -505,7 +489,7 @@ private struct NicknameEditView: View {
             }
             .padding(20)
         }
-        .navigationTitle(locale == .ja ? "ニックネーム" : "Nickname")
+        .navigationTitle(L10n.t("profile.nickname", locale: locale, namespace: "account"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbarBackground(Color(hex: "0f172a"), for: .navigationBar)
@@ -570,7 +554,7 @@ private struct EmailEditView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(locale == .ja ? "現在のメール" : "Current email")
+                    Text(L10n.t("account.currentEmail", locale: locale, namespace: "account"))
                         .font(.caption)
                         .foregroundStyle(.gray)
                     Text(currentEmail)
@@ -578,11 +562,11 @@ private struct EmailEditView: View {
                         .font(.subheadline)
                         .lineLimit(3)
 
-                    Text(locale == .ja ? "新しいメールアドレス" : "New email address")
+                    Text(L10n.t("account.newEmailPlaceholder", locale: locale, namespace: "account"))
                         .font(.caption)
                         .foregroundStyle(.gray)
                     TextField(
-                        locale == .ja ? "新しいメールアドレス" : "New email address",
+                        L10n.t("account.newEmailPlaceholder", locale: locale, namespace: "account"),
                         text: $newEmail
                     )
                     .textContentType(.emailAddress)
@@ -597,10 +581,10 @@ private struct EmailEditView: View {
 
                     if let pending = pendingNewEmail {
                         VStack(alignment: .leading, spacing: 10) {
-                            Text(locale == .ja ? "送信先: \(pending)" : "Sent to: \(pending)")
+                            Text("\(L10n.t("account.sentTo", locale: locale, namespace: "account")): \(pending)")
                                 .font(.caption)
                                 .foregroundStyle(.gray)
-                            Text(locale == .ja ? "6桁の確認コード" : "6-digit code")
+                            Text(L10n.t("account.sixDigitCode", locale: locale, namespace: "account"))
                                 .font(.caption)
                                 .foregroundStyle(.gray)
                             TextField(
@@ -623,7 +607,7 @@ private struct EmailEditView: View {
                                         ProgressView()
                                             .tint(.white)
                                     }
-                                    Text(locale == .ja ? "確認" : "Verify")
+                                    Text(L10n.t("account.verify", locale: locale, namespace: "account"))
                                         .fontWeight(.semibold)
                                 }
                                 .frame(maxWidth: .infinity)
@@ -635,14 +619,14 @@ private struct EmailEditView: View {
                             .disabled(otpCode.count < 6 || verifying)
 
                             HStack(spacing: 16) {
-                                Button(locale == .ja ? "コードを再送信" : "Resend code") {
+                                Button(L10n.t("account.resendCode", locale: locale, namespace: "account")) {
                                     Task { await resendCode() }
                                 }
                                 .font(.caption)
                                 .foregroundStyle(.cyan)
                                 .disabled(sending || verifying)
 
-                                Button(locale == .ja ? "キャンセル" : "Cancel") {
+                                Button(L10n.t("common.cancel", locale: locale)) {
                                     pendingNewEmail = nil
                                     otpCode = ""
                                     statusMessage = nil
@@ -673,7 +657,7 @@ private struct EmailEditView: View {
                                     ProgressView()
                                         .tint(.white)
                                 }
-                                Text(locale == .ja ? "コードを送信" : "Send code")
+                                Text(L10n.t("account.sendCode", locale: locale, namespace: "account"))
                                     .fontWeight(.semibold)
                             }
                             .frame(maxWidth: .infinity)
@@ -688,7 +672,7 @@ private struct EmailEditView: View {
                 .padding(20)
             }
         }
-        .navigationTitle(locale == .ja ? "メール変更" : "Change email")
+        .navigationTitle(L10n.t("account.changeEmail", locale: locale, namespace: "account"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbarBackground(Color(hex: "0f172a"), for: .navigationBar)
@@ -759,13 +743,9 @@ struct MIDISettingsView: View {
                                 Image(systemName: "pianokeys")
                                     .font(.title)
                                     .foregroundStyle(.gray)
-                                Text(locale == .ja
-                                     ? "MIDI デバイスが見つかりません"
-                                     : "No MIDI devices found")
+                                Text(L10n.t("iosSettings.midiNotFound", locale: locale, namespace: "settings"))
                                     .foregroundStyle(.gray)
-                                Text(locale == .ja
-                                     ? "MIDI キーボードを接続してください"
-                                     : "Connect a MIDI keyboard")
+                                Text(L10n.t("iosSettings.connectMidiKeyboard", locale: locale, namespace: "settings"))
                                     .font(.caption)
                                     .foregroundStyle(.gray)
                             }
@@ -796,7 +776,7 @@ struct MIDISettingsView: View {
                                 }
                             }
                         } header: {
-                            Text(locale == .ja ? "接続中のデバイス" : "Connected Devices")
+                            Text(L10n.t("iosSettings.connectedDevices", locale: locale, namespace: "settings"))
                         }
                         .listRowBackground(Color(hex: "1e293b"))
                     }
@@ -804,12 +784,12 @@ struct MIDISettingsView: View {
                 .scrollContentBackground(.hidden)
                 .listStyle(.insetGrouped)
             }
-            .navigationTitle(locale == .ja ? "MIDI 設定" : "MIDI Settings")
+            .navigationTitle(L10n.t("iosSettings.midiSettingsTitle", locale: locale, namespace: "settings"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(locale == .ja ? "閉じる" : "Done") {
+                    Button(L10n.t("iosSettings.done", locale: locale, namespace: "settings")) {
                         dismiss()
                     }
                 }

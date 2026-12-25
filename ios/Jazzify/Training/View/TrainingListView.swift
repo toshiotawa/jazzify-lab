@@ -221,7 +221,7 @@ struct TrainingListView: View {
             }
         }
         .alert(
-            locale == .ja ? "目標セットを切り替えました" : "Goal set switched",
+            L10n.t("training.goalSwitchedTitle", locale: locale, namespace: "game"),
             isPresented: Binding(
                 get: { switchedGoalTitle != nil },
                 set: { if !$0 { switchedGoalTitle = nil } }
@@ -230,7 +230,7 @@ struct TrainingListView: View {
             Button("OK", role: .cancel) {}
         } message: {
             if let title = switchedGoalTitle {
-                Text(locale == .ja ? "目標セットを「\(title)」に切り替えました。" : "Switched to \"\(title)\".")
+                Text(L10n.t("training.goalSwitchedBody", locale: locale, namespace: "game", params: ["title": title]))
             }
         }
         .task { await reload() }
@@ -256,7 +256,7 @@ struct TrainingListView: View {
                     Button {
                         onLessonExit()
                     } label: {
-                        Label(locale == .ja ? "戻る" : "Back", systemImage: "chevron.left")
+                        Label(L10n.t("controls.back", locale: locale, namespace: "game"), systemImage: "chevron.left")
                             .font(.subheadline.bold())
                     }
                     .padding(.horizontal)
@@ -264,7 +264,7 @@ struct TrainingListView: View {
                 HStack {
                     VStack(alignment: .leading) {
                         HStack(spacing: 6) {
-                            Text(locale == .ja ? "トレーニング" : "Training")
+                            Text(L10n.t("training.title", locale: locale, namespace: "game"))
                                 .font(.title2.bold())
                             if let pageInfo, !pageInfo.localizedText(locale).isEmpty {
                                 Button {
@@ -275,15 +275,15 @@ struct TrainingListView: View {
                                         .foregroundStyle(.secondary)
                                 }
                                 .buttonStyle(.plain)
-                                .accessibilityLabel(locale == .ja ? "トレーニング説明" : "Training info")
+                                .accessibilityLabel(L10n.t("training.infoAria", locale: locale, namespace: "game"))
                             }
                         }
-                        Text(locale == .ja ? "1分間ドリル（本番でスコア記録）" : "1-minute drills (production records score)")
+                        Text(L10n.t("training.subtitle", locale: locale, namespace: "game"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button(locale == .ja ? "ランキング" : "Ranking") { openSecondaryScreen(.ranking) }
+                    Button(L10n.t("training.ranking", locale: locale, namespace: "game")) { openSecondaryScreen(.ranking) }
                         .buttonStyle(.borderedProminent)
                 }
                 .padding(.horizontal)
@@ -329,7 +329,7 @@ struct TrainingListView: View {
                 )
             case .pageInfo(let info):
                 TrainingCategoryInfoSheet(
-                    title: locale == .ja ? "トレーニング" : "Training",
+                    title: L10n.t("training.title", locale: locale, namespace: "game"),
                     description: info.localizedText(locale),
                     locale: locale
                 )
@@ -371,7 +371,7 @@ struct TrainingListView: View {
                             .foregroundStyle(.secondary)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(locale == .ja ? "カテゴリ説明" : "Category info")
+                    .accessibilityLabel(L10n.t("training.categoryInfoAria", locale: locale, namespace: "game"))
                 }
                 Spacer()
             }
@@ -402,20 +402,20 @@ struct TrainingListView: View {
                 )
             }
             HStack(spacing: 8) {
-                Button(locale == .ja ? "練習" : "Practice") {
+                Button(L10n.t("controls.practice", locale: locale, namespace: "game")) {
                     launch(training, practice: true, locked: locked)
                 }
                 .buttonStyle(.bordered)
                 .lineLimit(1)
                 .fixedSize()
-                Button(locale == .ja ? "本番" : "Production") {
+                Button(L10n.t("controls.performance", locale: locale, namespace: "game")) {
                     launch(training, practice: false, locked: locked)
                 }
                 .buttonStyle(.borderedProminent)
                 .lineLimit(1)
                 .fixedSize()
                 if !isLessonLaunch {
-                    Button(locale == .ja ? "記録" : "Records") {
+                    Button(L10n.t("training.records", locale: locale, namespace: "game")) {
                         openSecondaryScreen(.records(trainingId: training.id))
                     }
                     .buttonStyle(.bordered)
@@ -615,7 +615,7 @@ private struct TrainingCategoryInfoSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(locale == .ja ? "閉じる" : "Close") { dismiss() }
+                    Button(L10n.t("controls.close", locale: locale, namespace: "game")) { dismiss() }
                 }
             }
         }

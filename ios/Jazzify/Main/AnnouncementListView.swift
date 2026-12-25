@@ -20,7 +20,7 @@ struct AnnouncementListView: View {
                     Image(systemName: "bell.slash")
                         .font(.largeTitle)
                         .foregroundStyle(.gray)
-                    Text(locale == .ja ? "お知らせはありません" : "No announcements")
+                    Text(L10n.t("announcements.empty", locale: locale, namespace: "community"))
                         .foregroundStyle(.gray)
                 }
             } else {
@@ -34,7 +34,7 @@ struct AnnouncementListView: View {
                 }
             }
         }
-        .navigationTitle(locale == .ja ? "お知らせ一覧" : "Announcements")
+        .navigationTitle(L10n.t("announcements.listTitle", locale: locale, namespace: "community"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .task { await loadAnnouncements() }

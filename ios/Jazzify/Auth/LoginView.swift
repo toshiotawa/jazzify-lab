@@ -83,9 +83,9 @@ struct LoginView: View {
 
     private var authModePicker: some View {
         Picker("", selection: $authMode) {
-            Text(locale == .ja ? "ログイン" : "Log In")
+            Text(L10n.t("auth.logIn", locale: locale))
                 .tag(AuthMode.login)
-            Text(locale == .ja ? "会員登録" : "Sign Up")
+            Text(L10n.t("auth.signUp", locale: locale))
                 .tag(AuthMode.signup)
         }
         .pickerStyle(.segmented)
@@ -95,13 +95,13 @@ struct LoginView: View {
     private var loginForm: some View {
         VStack(spacing: 16) {
             Text(authMode == .login
-                 ? (locale == .ja ? "ログイン" : "Log In")
-                 : (locale == .ja ? "会員登録" : "Create Account"))
+                 ? L10n.t("auth.logIn", locale: locale)
+                 : L10n.t("auth.createAccount", locale: locale))
                 .font(.title2.bold())
                 .foregroundStyle(.white)
 
             VStack(alignment: .leading, spacing: 8) {
-                Text(locale == .ja ? "メールアドレス" : "Email address")
+                Text(L10n.t("auth.emailAddress", locale: locale, namespace: "account"))
                     .font(.subheadline)
                     .foregroundStyle(.gray)
 
@@ -129,7 +129,7 @@ struct LoginView: View {
 
             if showPasswordField {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(locale == .ja ? "パスワード" : "Password")
+                    Text(L10n.t("auth.password", locale: locale, namespace: "account"))
                         .font(.subheadline)
                         .foregroundStyle(.gray)
 
@@ -162,9 +162,7 @@ struct LoginView: View {
             .tint(.purple)
             .disabled(isLoading || email.isEmpty || (showPasswordField && password.isEmpty))
 
-            Text(locale == .ja
-                 ? "認証コードは6桁の数字で送信されます"
-                 : "A 6-digit verification code will be sent to your email.")
+            Text(L10n.t("auth.otpSixDigitHint", locale: locale, namespace: "account"))
                 .font(.caption)
                 .foregroundStyle(.gray)
                 .multilineTextAlignment(.center)
@@ -189,12 +187,10 @@ struct LoginView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(locale == .ja ? "MIDIキーボード接続ガイド" : "MIDI Keyboard Connection Guide")
+                    Text(L10n.t("iosSettings.guideConnectionTitle", locale: locale, namespace: "settings"))
                         .font(.subheadline.bold())
                         .foregroundStyle(.white)
-                    Text(locale == .ja
-                         ? "端末に合わせたケーブルと接続手順を見る"
-                         : "See the cable and setup steps for this device.")
+                    Text(L10n.t("iosSettings.guideConnectionSubtitle", locale: locale, namespace: "settings"))
                         .font(.caption)
                         .foregroundStyle(.gray)
                         .multilineTextAlignment(.leading)
@@ -217,7 +213,7 @@ struct LoginView: View {
             )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(locale == .ja ? "MIDIキーボード接続ガイドを開く" : "Open MIDI keyboard connection guide")
+        .accessibilityLabel(L10n.t("iosSettings.guideConnectionTitle", locale: locale, namespace: "settings"))
     }
 
     private var midiKeyboardBuyingGuideLink: some View {
@@ -235,12 +231,10 @@ struct LoginView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(locale == .ja ? "MIDIキーボードの選び方" : "Choosing a MIDI Keyboard")
+                    Text(L10n.t("iosSettings.guideBuyingTitle", locale: locale, namespace: "settings"))
                         .font(.subheadline.bold())
                         .foregroundStyle(.white)
-                    Text(locale == .ja
-                         ? "鍵数の目安と参考機種・注意事項をまとめて読む"
-                         : "Key counts, suggested boards, and what MIDI means.")
+                    Text(L10n.t("iosSettings.guideBuyingSubtitle", locale: locale, namespace: "settings"))
                         .font(.caption)
                         .foregroundStyle(.gray)
                         .multilineTextAlignment(.leading)
@@ -263,7 +257,7 @@ struct LoginView: View {
             )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(locale == .ja ? "MIDIキーボードの選び方を開く" : "Open MIDI keyboard buying guide")
+        .accessibilityLabel(L10n.t("iosSettings.guideBuyingTitle", locale: locale, namespace: "settings"))
     }
 
     private var audioInputGuideLink: some View {
@@ -281,12 +275,10 @@ struct LoginView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(locale == .ja ? "音声入力ガイド" : "Audio Input Guide")
+                    Text(L10n.t("iosSettings.guideAudioTitle", locale: locale, namespace: "settings"))
                         .font(.subheadline.bold())
                         .foregroundStyle(.white)
-                    Text(locale == .ja
-                         ? "内蔵マイクでの始め方と、イヤホン・外部機材の選び方"
-                         : "Get started with the built-in mic and explore earbuds and audio interfaces.")
+                    Text(L10n.t("iosSettings.guideAudioSubtitle", locale: locale, namespace: "settings"))
                         .font(.caption)
                         .foregroundStyle(.gray)
                         .multilineTextAlignment(.leading)
@@ -309,7 +301,7 @@ struct LoginView: View {
             )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(locale == .ja ? "音声入力ガイドを開く" : "Open audio input guide")
+        .accessibilityLabel(L10n.t("iosSettings.guideAudioTitle", locale: locale, namespace: "settings"))
     }
 
     // MARK: - MIDI
@@ -319,7 +311,7 @@ struct LoginView: View {
             HStack {
                 Image(systemName: "pianokeys")
                     .foregroundStyle(.purple)
-                Text(locale == .ja ? "MIDI デバイス" : "MIDI Device")
+                Text(L10n.t("iosSettings.midiDevices", locale: locale, namespace: "settings"))
                     .font(.subheadline.bold())
                     .foregroundStyle(.white)
                 Spacer()
@@ -333,9 +325,7 @@ struct LoginView: View {
             }
 
             if midiManager.availableDevices.isEmpty {
-                Text(locale == .ja
-                     ? "MIDI キーボードを接続してください"
-                     : "Connect a MIDI keyboard")
+                Text(L10n.t("iosSettings.connectMidiKeyboard", locale: locale, namespace: "settings"))
                     .font(.caption)
                     .foregroundStyle(.gray)
                     .frame(maxWidth: .infinity)
@@ -376,9 +366,9 @@ struct LoginView: View {
 
     private var submitButtonLabel: String {
         if showPasswordField {
-            return locale == .ja ? "ログイン" : "Sign In"
+            return L10n.t("auth.signIn", locale: locale)
         }
-        return locale == .ja ? "認証コードを送信" : "Send verification code"
+        return L10n.t("auth.sendCode", locale: locale)
     }
 
     private func handleSubmit() {
@@ -431,9 +421,7 @@ struct LoginView: View {
                 )
                 await appState.bootstrap()
             } catch {
-                errorMessage = locale == .ja
-                    ? "ログインに失敗しました: \(error.localizedDescription)"
-                    : "Login failed: \(error.localizedDescription)"
+                errorMessage = L10n.t("auth.loginFailed", locale: locale, namespace: "account", params: ["message": error.localizedDescription])
             }
             isLoading = false
         }
@@ -444,30 +432,20 @@ struct LoginView: View {
 
         if message.contains("signups not allowed") {
             if authMode == .login {
-                return locale == .ja
-                    ? "このメールアドレスのアカウントは見つかりません。会員登録をお試しください。"
-                    : "No account was found for this email address. Please try Sign Up."
+                return L10n.t("auth.accountNotFound", locale: locale, namespace: "account")
             }
-            return locale == .ja
-                ? "現在、新規アカウント登録を受け付けていません。"
-                : "New account sign-ups are currently unavailable."
+            return L10n.t("auth.signupDisabled", locale: locale, namespace: "account")
         }
 
         if message.contains("invalid email") {
-            return locale == .ja
-                ? "メールアドレスの形式が正しくありません。"
-                : "Please enter a valid email address."
+            return L10n.t("auth.invalidEmailFormat", locale: locale, namespace: "account")
         }
 
         if message.contains("rate limit") {
-            return locale == .ja
-                ? "送信回数の上限に達しました。しばらく待ってから再試行してください。"
-                : "Too many attempts. Please wait a moment and try again."
+            return L10n.t("auth.rateLimitReached", locale: locale, namespace: "account")
         }
 
-        return locale == .ja
-            ? "認証コード送信に失敗しました: \(error.localizedDescription)"
-            : "Failed to send the verification code: \(error.localizedDescription)"
+        return L10n.t("auth.sendOtpFailed", locale: locale, namespace: "account", params: ["message": error.localizedDescription])
     }
 }
 

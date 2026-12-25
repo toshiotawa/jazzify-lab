@@ -193,7 +193,7 @@ struct SurvivalStaffSizeSliderControl: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text(isEnglishCopy ? "Sheet Music Size" : "楽譜の大きさ")
+                Text(L10n.t("staff.sizeTitle", locale: locale, namespace: "game"))
                     .foregroundStyle(labelColor)
                 Spacer()
                 Text("\(SurvivalStaffSizePreferences.displayPercent(from: currentScale, isPad: isPad))%")
@@ -206,13 +206,13 @@ struct SurvivalStaffSizeSliderControl: View {
                 in: 0...1,
                 step: 0.05
             ) {
-                Text(isEnglishCopy ? "Sheet Music Size" : "楽譜の大きさ")
+                Text(L10n.t("staff.sizeTitle", locale: locale, namespace: "game"))
             } minimumValueLabel: {
-                Text(isPad ? "100%" : (isEnglishCopy ? "Sm" : "小"))
+                Text(isPad ? "100%" : L10n.t("staff.small", locale: locale, namespace: "game"))
                     .font(.caption2)
                     .foregroundStyle(hintColor)
             } maximumValueLabel: {
-                Text(isPad ? (isEnglishCopy ? "Lg" : "大") : "100%")
+                Text(isPad ? L10n.t("staff.large", locale: locale, namespace: "game") : "100%")
                     .font(.caption2)
                     .foregroundStyle(hintColor)
             }
@@ -237,8 +237,8 @@ struct SurvivalStaffSizeSliderControl: View {
                 : "100% is the largest size. Move left to shrink."
         }
         return isPad
-            ? "100% が標準サイズです。右へ動かすと大きくなります。"
-            : "100% が最大サイズです。左へ動かすと小さくなります。"
+            ? L10n.t("staff.padHint", locale: locale, namespace: "game")
+            : L10n.t("staff.phoneHint", locale: locale, namespace: "game")
     }
 
     static func loadSliderValue(isPad: Bool) -> Double {

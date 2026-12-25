@@ -43,7 +43,7 @@ struct EarTrainingChordQuizGameView: View {
 
             if showPreparingOverlay && loadError == nil {
                 EarTrainingPreparingOverlay(
-                    message: locale == .ja ? "バトルモードを準備中…" : "Preparing battle mode…",
+                    message: L10n.t("earTrainingUi.preparing", locale: locale, namespace: "game"),
                     targetProgress: bootstrapProgress,
                     isWorkComplete: isBootstrapComplete,
                     onVisualComplete: { showPreparingOverlay = false }
@@ -66,12 +66,12 @@ struct EarTrainingChordQuizGameView: View {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 40))
                 .foregroundStyle(.yellow)
-            Text(loadError ?? (locale == .ja ? "読み込みに失敗しました" : "Failed to load"))
+            Text(loadError ?? L10n.t("survival.loadFailed", locale: locale, namespace: "game"))
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
             Button(action: { onClose() }) {
-                Text(locale == .ja ? "戻る" : "Back")
+                Text(L10n.t("controls.back", locale: locale, namespace: "game"))
                     .font(.headline)
                     .foregroundStyle(.black)
                     .padding(.horizontal, 24)
@@ -110,9 +110,7 @@ struct EarTrainingChordQuizGameView: View {
             bootstrapProgress = EarTrainingLoadProgress.stageLoaded
             let items = stageDetail.sortedChordQuizItems()
             guard !items.isEmpty else {
-                loadError = locale == .ja
-                    ? "出題が登録されていません"
-                    : "No chord quiz items are registered for this stage."
+                loadError = L10n.t("earTraining.noQuizRegistered", locale: locale, namespace: "game")
                 showPreparingOverlay = false
                 return
             }

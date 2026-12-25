@@ -187,12 +187,12 @@ struct SubscriptionView: View {
                     }
                 }
             }
-            .navigationTitle(locale == .ja ? "サブスクリプション" : "Subscriptions")
+            .navigationTitle(L10n.t("sub.title", locale: locale, namespace: "billing"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(locale == .ja ? "閉じる" : "Done") {
+                    Button(L10n.t("sub.done", locale: locale, namespace: "billing")) {
                         dismiss()
                     }
                 }
@@ -288,27 +288,27 @@ struct SubscriptionView: View {
     private var premiumBenefitRows: some View {
         featureRow(
             icon: "shield.fill",
-            text: locale == .ja ? "フレーズディフェンスの第2ブロック以降" : "Phrase Defense from Block 2 on"
+            text: L10n.t("sub.featDefenseBlock2", locale: locale, namespace: "billing")
         )
-        featureRow(icon: "music.note.list", text: locale == .ja ? "クエスト" : "Quests")
-        featureRow(icon: "dumbbell.fill", text: locale == .ja ? "トレーニング" : "Training")
+        featureRow(icon: "music.note.list", text: L10n.t("sub.featQuests", locale: locale, namespace: "billing"))
+        featureRow(icon: "dumbbell.fill", text: L10n.t("sub.featTraining", locale: locale, namespace: "billing"))
     }
 
     @ViewBuilder
     private var coachingBenefitRows: some View {
         featureRow(
             icon: "calendar.badge.clock",
-            text: locale == .ja ? "あなた専用の個別練習プラン" : "Personalized practice plan"
+            text: L10n.t("sub.featPersonalPlan", locale: locale, namespace: "billing")
         )
         featureRow(
             icon: "message.fill",
             text: coachingInJapan
-                ? (locale == .ja ? "講師メッセージ相談" : "Instructor messaging")
-                : (locale == .ja ? "メッセージ相談" : "Practice messaging")
+                ? (L10n.t("sub.featInstructorMsg", locale: locale, namespace: "billing"))
+                : (L10n.t("sub.featPracticeMsg", locale: locale, namespace: "billing"))
         )
         featureRow(
             icon: "book.pages.fill",
-            text: locale == .ja ? "コーチング全スライド教材" : "All coaching slide lessons"
+            text: L10n.t("sub.featAllSlides", locale: locale, namespace: "billing")
         )
     }
 
@@ -327,19 +327,15 @@ struct SubscriptionView: View {
         VStack(spacing: 20) {
             VStack(spacing: 8) {
                 Text(hasCoaching
-                     ? (locale == .ja ? "プレミアム＋コーチングをご利用中です" : "You're on Premium + Coaching")
-                     : (locale == .ja ? "Jazzify Premiumをご利用中です" : "You're on Jazzify Premium"))
+                     ? (L10n.t("sub.activeBundle", locale: locale, namespace: "billing"))
+                     : (L10n.t("sub.activePremium", locale: locale, namespace: "billing")))
                     .font(.title2.bold())
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
 
                 Text(hasCoaching
-                     ? (locale == .ja
-                        ? "プレミアムの全機能と個別コーチング機能がすべて利用できます"
-                        : "All Premium features and personal coaching are available")
-                     : (locale == .ja
-                        ? "フレーズディフェンス第2ブロック以降・クエスト・トレーニングが利用できます"
-                        : "Phrase Defense from Block 2, Quests, and Training are available"))
+                     ? (L10n.t("sub.activeBundleDesc", locale: locale, namespace: "billing"))
+                     : (L10n.t("sub.activePremiumDesc", locale: locale, namespace: "billing")))
                     .font(.subheadline)
                     .foregroundStyle(.gray)
                     .multilineTextAlignment(.center)
@@ -357,7 +353,7 @@ struct SubscriptionView: View {
             }
 
             VStack(alignment: .leading, spacing: 10) {
-                Text(locale == .ja ? "ご利用中の特典" : "Your active benefits")
+                Text(L10n.t("sub.activeBenefits", locale: locale, namespace: "billing"))
                     .font(.subheadline.bold())
                     .foregroundStyle(.white)
 
@@ -383,7 +379,7 @@ struct SubscriptionView: View {
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "arrow.clockwise")
-                        Text(locale == .ja ? "購入情報を再同期・復元" : "Restore & Sync Purchases")
+                        Text(L10n.t("sub.restoreSync", locale: locale, namespace: "billing"))
                             .font(.subheadline.weight(.semibold))
                         Spacer()
                         if store.purchaseState == .restoring {
@@ -418,7 +414,7 @@ struct SubscriptionView: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "music.note")
-                    Text(locale == .ja ? "学習を続ける" : "Continue Learning")
+                    Text(L10n.t("sub.continueLearning", locale: locale, namespace: "billing"))
                         .font(.headline)
                     Spacer()
                     Image(systemName: "chevron.right")
@@ -433,9 +429,7 @@ struct SubscriptionView: View {
             .tint(Self.paywallAccent)
 
             if activeSubscriptionProduct != nil {
-                Text(locale == .ja
-                     ? "表示価格は国・地域により異なる場合があります。最新はApp Storeの表示に従います。"
-                     : "Pricing may vary by region. See the App Store for the current price in your country or region.")
+                Text(L10n.t("sub.priceRegionNote", locale: locale, namespace: "billing"))
                     .font(.caption2)
                     .foregroundStyle(.gray.opacity(0.9))
                     .multilineTextAlignment(.leading)
@@ -446,7 +440,7 @@ struct SubscriptionView: View {
 
     private func coachingUpgradeCard(product: Product) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(locale == .ja ? "上位プラン" : "Upgrade")
+            Text(L10n.t("sub.upgradeBadge", locale: locale, namespace: "billing"))
                 .font(.caption2.bold())
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
@@ -454,9 +448,7 @@ struct SubscriptionView: View {
                 .foregroundStyle(Color(hex: "ddd6fe"))
                 .cornerRadius(4)
 
-            Text(locale == .ja
-                 ? "上位プラン（プレミアム＋コーチング）にアップグレード"
-                 : "Upgrade to Premium + Coaching")
+            Text(L10n.t("sub.upgradeToBundle", locale: locale, namespace: "billing"))
                 .font(.headline)
                 .foregroundStyle(.white)
 
@@ -473,9 +465,7 @@ struct SubscriptionView: View {
                 coachingBenefitRows
             }
 
-            Text(locale == .ja
-                 ? "※7日間無料トライアルは初回お申し込み限定のため、既存プレミアムからの変更時は対象外です。"
-                 : "Note: The 7-day free trial is for first-time subscribers only and does not apply when upgrading from Premium.")
+            Text(L10n.t("sub.trialFirstTimeNote", locale: locale, namespace: "billing"))
                 .font(.caption2)
                 .foregroundStyle(.white.opacity(0.75))
 
@@ -503,7 +493,7 @@ struct SubscriptionView: View {
                             .tint(.white)
                     default:
                         HStack(spacing: 8) {
-                            Text(locale == .ja ? "アップグレードする" : "Upgrade Now")
+                            Text(L10n.t("sub.upgradeNow", locale: locale, namespace: "billing"))
                                 .font(.headline)
                             Spacer()
                             Image(systemName: "chevron.right")
@@ -526,9 +516,7 @@ struct SubscriptionView: View {
             }
 
             if store.purchaseState == .pending {
-                Text(locale == .ja
-                     ? "購入の承認待ちです。承認後に有効になります。"
-                     : "Your purchase is pending approval. It will activate once approved.")
+                Text(L10n.t("sub.pendingApproval", locale: locale, namespace: "billing"))
                     .font(.caption)
                     .foregroundStyle(.orange)
             }
@@ -548,9 +536,7 @@ struct SubscriptionView: View {
             HStack(alignment: .top, spacing: 8) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange)
-                Text(locale == .ja
-                     ? "プレミアム＋コーチングプランの情報を取得できませんでした（または現在準備中です）。再読み込みをお試しいただくか、通常プレミアムプラン（月額・7日間無料対象外）をご希望の場合は下のプランを選択してください。"
-                     : "Unable to load the Premium + Coaching plan (or it is currently being prepared). Please reload, or explicitly select the regular Premium plan below (no 7-day free trial).")
+                Text(L10n.t("sub.bundleUnavailable", locale: locale, namespace: "billing"))
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.92))
                 Spacer()
@@ -561,7 +547,7 @@ struct SubscriptionView: View {
                     ensureDefaultPlanSelection()
                 }
             } label: {
-                Text(locale == .ja ? "プラン情報を再読み込み" : "Reload Plans")
+                Text(L10n.t("sub.reloadPlans", locale: locale, namespace: "billing"))
                     .font(.caption.bold())
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
@@ -584,13 +570,11 @@ struct SubscriptionView: View {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .font(.largeTitle)
                     .foregroundStyle(.orange)
-                Text(locale == .ja ? "契約状態を確認できませんでした" : "Could Not Verify Subscription Status")
+                Text(L10n.t("sub.statusUnverified", locale: locale, namespace: "billing"))
                     .font(.headline)
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
-                Text(locale == .ja
-                     ? "二重課金を防ぐため、現在の契約状態を確認できるまで購入手続きを一時停止しています。通信環境をご確認のうえ再読み込みしてください。"
-                     : "To prevent duplicate billing, purchases are paused until we can confirm your current subscription status. Please check your connection and try again.")
+                Text(L10n.t("sub.statusPausedNote", locale: locale, namespace: "billing"))
                     .font(.subheadline)
                     .foregroundStyle(.gray)
                     .multilineTextAlignment(.center)
@@ -599,7 +583,7 @@ struct SubscriptionView: View {
                         await appState.refreshBillingStatus()
                     }
                 } label: {
-                    Text(locale == .ja ? "契約状態を再読み込み" : "Retry Status Check")
+                    Text(L10n.t("sub.retryStatus", locale: locale, namespace: "billing"))
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                         .frame(height: 48)
@@ -610,7 +594,7 @@ struct SubscriptionView: View {
             } else {
                 ProgressView()
                     .tint(Self.paywallAccent)
-                Text(locale == .ja ? "契約状態を確認中…" : "Checking subscription status…")
+                Text(L10n.t("sub.checkingStatus", locale: locale, namespace: "billing"))
                     .font(.subheadline)
                     .foregroundStyle(.gray)
             }
@@ -641,7 +625,7 @@ struct SubscriptionView: View {
         Group {
             if let product = activeSubscriptionProduct {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(locale == .ja ? "利用中" : "Active")
+                    Text(L10n.t("sub.activeBadge", locale: locale, namespace: "billing"))
                         .font(.caption2.bold())
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
@@ -671,9 +655,7 @@ struct SubscriptionView: View {
                     }
 
                     if let ends = store.currentSubscription?.expirationDate {
-                        Text(locale == .ja
-                             ? "次回更新日 \(formatSubscriptionDate(ends))"
-                             : "Next renewal: \(formatSubscriptionDate(ends))")
+                        Text(L10n.t("sub.nextRenewal", locale: locale, namespace: "billing", params: ["date": formatSubscriptionDate(ends)]))
                             .font(.subheadline)
                             .foregroundStyle(.gray)
                     }
@@ -682,9 +664,7 @@ struct SubscriptionView: View {
                         Image(systemName: "arrow.triangle.2.circlepath")
                             .font(.caption)
                             .foregroundStyle(.gray)
-                        Text(locale == .ja
-                             ? "自動更新中・いつでもストア側で管理できます"
-                             : "Auto-renewing. Manage anytime in the App Store.")
+                        Text(L10n.t("sub.autoRenewManage", locale: locale, namespace: "billing"))
                             .font(.caption)
                             .foregroundStyle(.gray)
                     }
@@ -701,7 +681,7 @@ struct SubscriptionView: View {
                 VStack(spacing: 8) {
                     ProgressView()
                         .tint(Self.paywallAccent)
-                    Text(locale == .ja ? "プラン情報を読み込み中…" : "Loading plan details…")
+                    Text(L10n.t("sub.loadingPlan", locale: locale, namespace: "billing"))
                         .font(.caption)
                         .foregroundStyle(.gray)
                 }
@@ -718,7 +698,7 @@ struct SubscriptionView: View {
                     Button {
                         Task { await store.loadProducts() }
                     } label: {
-                        Text(locale == .ja ? "再試行" : "Try Again")
+                        Text(L10n.t("sub.tryAgain", locale: locale, namespace: "billing"))
                             .font(.subheadline.bold())
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
@@ -734,7 +714,7 @@ struct SubscriptionView: View {
                 VStack(spacing: 8) {
                     ProgressView()
                         .tint(Self.paywallAccent)
-                    Text(locale == .ja ? "プラン情報を読み込み中…" : "Loading plan details…")
+                    Text(L10n.t("sub.loadingPlan", locale: locale, namespace: "billing"))
                         .font(.caption)
                         .foregroundStyle(.gray)
                 }
@@ -760,15 +740,13 @@ struct SubscriptionView: View {
                 HStack {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
-                    Text(locale == .ja ? "Web版で手続き済み" : "Subscribed via Web")
+                    Text(L10n.t("sub.subscribedWebTitle", locale: locale, namespace: "billing"))
                         .font(.subheadline.bold())
                         .foregroundStyle(.white)
                     Spacer()
                 }
 
-                Text(locale == .ja
-                     ? "Web版でサブスクリプションの手続き済みのため、アプリ内購入はご利用いただけません。サブスクリプションの管理はWeb版から行ってください。"
-                     : "Your subscription was purchased on the web. In-app purchase is not available. Please manage your subscription from the web version.")
+                Text(L10n.t("sub.subscribedWebBody", locale: locale, namespace: "billing"))
                     .font(.caption)
                     .foregroundStyle(.gray)
             }
@@ -804,7 +782,7 @@ struct SubscriptionView: View {
                         }
                     }
                 } label: {
-                    Text(locale == .ja ? "購入を復元" : "Restore Purchases")
+                    Text(L10n.t("sub.restorePurchases", locale: locale, namespace: "billing"))
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
@@ -825,18 +803,14 @@ struct SubscriptionView: View {
                 }
 
                 if store.purchaseState == .pending {
-                    Text(locale == .ja
-                         ? "購入の承認待ちです。承認後に有効になります。"
-                         : "Your purchase is pending approval. It will activate once approved.")
+                    Text(L10n.t("sub.pendingApproval", locale: locale, namespace: "billing"))
                         .font(.caption)
                         .foregroundStyle(.orange)
                 }
 
                 if let onContinueFree {
                     Button(action: onContinueFree) {
-                        Text(locale == .ja
-                             ? "まずはコードランを無料で続ける"
-                             : "Continue free with Chord Run")
+                        Text(L10n.t("sub.continueCodeRunFree", locale: locale, namespace: "billing"))
                             .font(.subheadline.weight(.semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
@@ -847,7 +821,7 @@ struct SubscriptionView: View {
             } else if store.isLoadingProduct {
                 ProgressView()
                     .tint(Self.paywallAccent)
-                Text(locale == .ja ? "読み込み中..." : "Loading...")
+                Text(L10n.t("sub.loading", locale: locale, namespace: "billing"))
                     .font(.subheadline)
                     .foregroundStyle(.gray)
             } else if let failure = store.productFetchFailure {
@@ -862,7 +836,7 @@ struct SubscriptionView: View {
                     Button {
                         Task { await store.loadProducts() }
                     } label: {
-                        Text(locale == .ja ? "再試行" : "Try Again")
+                        Text(L10n.t("sub.tryAgain", locale: locale, namespace: "billing"))
                             .font(.headline)
                             .frame(maxWidth: .infinity)
                             .frame(height: 48)
@@ -873,7 +847,7 @@ struct SubscriptionView: View {
             } else {
                 ProgressView()
                     .tint(Self.paywallAccent)
-                Text(locale == .ja ? "読み込み中..." : "Loading...")
+                Text(L10n.t("sub.loading", locale: locale, namespace: "billing"))
                     .font(.subheadline)
                     .foregroundStyle(.gray)
             }
@@ -960,14 +934,12 @@ struct SubscriptionView: View {
 
     private var defaultPurchaseHeaderSection: some View {
         VStack(spacing: 8) {
-            Text(locale == .ja ? "もっと弾ける。もっと続く。" : "Play more. Keep going.")
+            Text(L10n.t("sub.heroHeadline", locale: locale, namespace: "billing"))
                 .font(.title2.bold())
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
 
-            Text(locale == .ja
-                 ? "プレミアムで、フレーズディフェンス第2ブロック以降・クエスト・トレーニングを開放"
-                 : "Unlock Phrase Defense from Block 2, Quests, and Training with Premium")
+            Text(L10n.t("sub.heroSub", locale: locale, namespace: "billing"))
                 .font(.subheadline)
                 .foregroundStyle(.gray)
                 .multilineTextAlignment(.center)
@@ -1010,7 +982,7 @@ struct SubscriptionView: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
                     if isCoaching {
-                        Text(locale == .ja ? "上位プラン" : "Full Plan")
+                        Text(L10n.t("sub.fullPlan", locale: locale, namespace: "billing"))
                             .font(.caption2.bold())
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
@@ -1051,21 +1023,15 @@ struct SubscriptionView: View {
 
                 Text(isCoaching
                      ? (coachingInJapan
-                        ? (locale == .ja
-                           ? "プレミアム全機能 ＋ 個別練習プラン ＋ 講師メッセージ相談 ＋ コーチング全スライド教材"
-                           : "All Premium features + personalized practice plan + instructor messaging + all coaching slide lessons")
-                        : (locale == .ja
-                           ? "プレミアム全機能 ＋ 個別練習プラン ＋ メッセージ相談 ＋ コーチング全スライド教材"
-                           : "All Premium features + personalized practice plan + practice messaging + all coaching slide lessons"))
-                     : (locale == .ja
-                        ? "第2ブロック以降・クエスト・トレーニング解放"
-                        : "Unlocks Block 2+, Quests, and Training"))
+                        ? L10n.t("sub.bundleFeaturesJp", locale: locale, namespace: "billing")
+                        : L10n.t("sub.bundleFeaturesGlobal", locale: locale, namespace: "billing"))
+                     : L10n.t("sub.premiumFeaturesShort", locale: locale, namespace: "billing"))
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.8))
                     .multilineTextAlignment(.leading)
 
                 if !showsIntroPaywallDetails(for: product) {
-                    Text(locale == .ja ? "いつでも解約できます" : "Cancel anytime")
+                    Text(L10n.t("sub.cancelAnytime", locale: locale, namespace: "billing"))
                         .font(.caption2)
                         .foregroundStyle(.gray)
                 }
@@ -1101,11 +1067,11 @@ struct SubscriptionView: View {
     private func planName(for product: Product) -> String {
         switch product.id {
         case Config.iapCoachingProductID:
-            return locale == .ja ? "プレミアム＋コーチング" : "Premium + Coaching"
+            return L10n.t("sub.planBundle", locale: locale, namespace: "billing")
         case Config.iapYearlyProductID:
-            return locale == .ja ? "プレミアム（年額）" : "Premium (Yearly)"
+            return L10n.t("sub.planYearly", locale: locale, namespace: "billing")
         case Config.iapProductID:
-            return locale == .ja ? "プレミアム（月額）" : "Premium (Monthly)"
+            return L10n.t("sub.planMonthly", locale: locale, namespace: "billing")
         default:
             return product.displayName
         }
@@ -1113,13 +1079,13 @@ struct SubscriptionView: View {
 
     private func pricePeriodSuffix(for product: Product) -> String {
         guard let unit = product.subscription?.subscriptionPeriod.unit else {
-            return locale == .ja ? "/ 月" : "/ month"
+            return L10n.t("sub.perMonth", locale: locale, namespace: "billing")
         }
         switch unit {
         case .month:
-            return locale == .ja ? "/ 月" : "/ month"
+            return L10n.t("sub.perMonth", locale: locale, namespace: "billing")
         case .year:
-            return locale == .ja ? "/ 年" : "/ year"
+            return L10n.t("sub.perYear", locale: locale, namespace: "billing")
         default:
             return ""
         }
@@ -1128,17 +1094,11 @@ struct SubscriptionView: View {
     private func productFetchFailureMessage(_ failure: ProductFetchFailure) -> String {
         switch failure {
         case .timedOut:
-            return locale == .ja
-                ? "読み込みがタイムアウトしました。ネットワークを確認してから再試行してください。"
-                : "The request timed out. Check your network connection and try again."
+            return L10n.t("sub.loadTimeout", locale: locale, namespace: "billing")
         case .noProducts:
-            return locale == .ja
-                ? "サブスクリプション情報を読み込めませんでした。しばらくしてから再試行するか、App Store の表示をご確認ください。"
-                : "Unable to load subscription options. Please try again in a moment, or verify your App Store settings."
+            return L10n.t("sub.loadErrorGeneric", locale: locale, namespace: "billing")
         case .storeError(let message):
-            return locale == .ja
-                ? "読み込みに失敗しました: \(message)"
-                : "Could not load subscription information: \(message)"
+            return L10n.t("sub.loadErrorWithMessage", locale: locale, namespace: "billing", params: ["message": message])
         }
     }
 
@@ -1152,11 +1112,11 @@ struct SubscriptionView: View {
                 .multilineTextAlignment(.center)
 
             HStack(spacing: 16) {
-                Link(locale == .ja ? "利用規約" : "Terms of Use",
+                Link(L10n.t("sub.terms", locale: locale, namespace: "billing"),
                      destination: Config.termsIosURL)
                     .font(.caption2)
 
-                Link(locale == .ja ? "プライバシーポリシー" : "Privacy Policy",
+                Link(L10n.t("sub.privacy", locale: locale, namespace: "billing"),
                      destination: Config.privacyIosURL)
                     .font(.caption2)
             }
@@ -1167,13 +1127,9 @@ struct SubscriptionView: View {
     /// 下部は1行のみ（トライアル時は初回限定・無料終了前のキャンセル、それ以外は更新前のキャンセル）
     private var legalFooterNote: String {
         if showIntroPaywallDetails {
-            return locale == .ja
-                ? "無料トライアルは初回お申し込み限定（同一サブスクリプショングループで過去にご利用済みの場合は対象外）です。無料期間終了の24時間前までにキャンセルすると、次回の請求は発生しません。"
-                : "Free trial is for first-time subscribers only (not available if previously used in the same subscription group). Cancel at least 24 hours before the trial ends to avoid the next charge."
+            return L10n.t("sub.trialFinePrint", locale: locale, namespace: "billing")
         }
-        return locale == .ja
-            ? "更新日の24時間前までにキャンセルしない限り、自動更新されます。"
-            : "Auto-renews unless canceled at least 24 hours before renewal."
+        return L10n.t("sub.autoRenewFinePrint", locale: locale, namespace: "billing")
     }
 
     private var appleLinkedToOtherAccountSection: some View {
@@ -1181,14 +1137,12 @@ struct SubscriptionView: View {
             HStack {
                 Image(systemName: "person.crop.circle.badge.exclamationmark")
                     .foregroundStyle(.orange)
-                Text(locale == .ja ? "別の会員に紐づいた購読" : "Subscription linked to another account")
+                Text(L10n.t("sub.otherAccountTitle", locale: locale, namespace: "billing"))
                     .font(.subheadline.bold())
                     .foregroundStyle(.white)
                 Spacer()
             }
-            Text(locale == .ja
-                 ? "この Apple ID のサブスクリプションは、別の Jazzify アカウントで購入されています。購入時にログインしていたアカウントでログインするか、必要に応じて「購入を復元」をお試しください。"
-                 : "This Apple ID’s subscription was purchased with a different Jazzify account. Sign in with that account, or try Restore Purchases if needed.")
+            Text(L10n.t("sub.otherAccountBody", locale: locale, namespace: "billing"))
                 .font(.caption)
                 .foregroundStyle(.gray)
         }
@@ -1206,7 +1160,7 @@ struct SubscriptionView: View {
         let displayPrice = product.displayPrice
 
         if isCheckingIntroEligibility {
-            return locale == .ja ? "プランを確認する" : "Review Plan"
+            return L10n.t("sub.reviewPlan", locale: locale, namespace: "billing")
         }
 
         if entry == .chapterComplete {
@@ -1214,9 +1168,9 @@ struct SubscriptionView: View {
                 return introTrialCTA(offer)
             }
             if product.id == Config.iapCoachingProductID {
-                return locale == .ja ? "プレミアム＋コーチングを始める" : "Start Premium + Coaching"
+                return L10n.t("sub.startBundle", locale: locale, namespace: "billing")
             }
-            return locale == .ja ? "プレミアムを始める" : "Start Premium"
+            return L10n.t("sub.startPremium", locale: locale, namespace: "billing")
         }
 
         if showIntroPaywallDetails, let offer = product.subscription?.introductoryOffer {
@@ -1226,9 +1180,9 @@ struct SubscriptionView: View {
         if locale == .ja {
             switch periodUnit {
             case .year:
-                return "年額\(displayPrice)で始める"
+                L10n.t("sub.startYearly", locale: locale, namespace: "billing", params: ["price": displayPrice])
             default:
-                return "月額\(displayPrice)で始める"
+                L10n.t("sub.startMonthly", locale: locale, namespace: "billing", params: ["price": displayPrice])
             }
         }
         switch periodUnit {
@@ -1244,9 +1198,7 @@ struct SubscriptionView: View {
         let displayPrice = product.displayPrice
 
         if isCheckingIntroEligibility {
-            return locale == .ja
-                ? "価格と無料トライアルの有無はApp Storeの確認画面で表示されます。"
-                : "Pricing and free trial availability will be shown on the App Store confirmation screen."
+            return L10n.t("sub.priceOnStoreNote", locale: locale, namespace: "billing")
         }
 
         if entry == .chapterComplete && !showIntroPaywallDetails && product.id == Config.iapCoachingProductID {
@@ -1259,13 +1211,13 @@ struct SubscriptionView: View {
 
         if entry == .chapterComplete && showIntroPaywallDetails {
             let periodLabel = product.subscription?.introductoryOffer.map { introTrialDurationText($0) }
-                ?? (locale == .ja ? "7日間" : "7 days")
+                ?? (L10n.t("sub.days7", locale: locale, namespace: "billing"))
             if locale == .ja {
                 switch periodUnit {
                 case .year:
-                    return "初回お申し込み限定・本日のお支払いはありません。\(periodLabel)の無料期間後は年額\(displayPrice)。いつでもApp Storeで解約できます。"
+                    L10n.t("sub.ctaNoteTrialZeroYearly", locale: locale, namespace: "billing", params: ["period": periodLabel, "price": displayPrice])
                 default:
-                    return "初回お申し込み限定・本日のお支払いはありません。\(periodLabel)の無料期間後は月額\(displayPrice)。いつでもApp Storeで解約できます。"
+                    L10n.t("sub.ctaNoteTrialZeroMonthly", locale: locale, namespace: "billing", params: ["period": periodLabel, "price": displayPrice])
                 }
             }
             switch periodUnit {
@@ -1278,13 +1230,13 @@ struct SubscriptionView: View {
 
         if showIntroPaywallDetails {
             let periodLabel = product.subscription?.introductoryOffer.map { introTrialDurationText($0) }
-                ?? (locale == .ja ? "7日間" : "7 days")
+                ?? (L10n.t("sub.days7", locale: locale, namespace: "billing"))
             if locale == .ja {
                 switch periodUnit {
                 case .year:
-                    return "初回お申し込み限定（\(periodLabel)無料）。無料期間後は年額\(displayPrice)。いつでもApp Storeで解約できます。"
+                    L10n.t("sub.ctaNoteTrialYearly", locale: locale, namespace: "billing", params: ["period": periodLabel, "price": displayPrice])
                 default:
-                    return "初回お申し込み限定（\(periodLabel)無料）。無料期間後は月額\(displayPrice)。いつでもApp Storeで解約できます。"
+                    L10n.t("sub.ctaNoteTrialMonthly", locale: locale, namespace: "billing", params: ["period": periodLabel, "price": displayPrice])
                 }
             }
             switch periodUnit {
@@ -1298,9 +1250,9 @@ struct SubscriptionView: View {
         if locale == .ja {
             switch periodUnit {
             case .year:
-                return "年額\(displayPrice)。いつでもApp Storeで解約できます。"
+                L10n.t("sub.ctaNoteYearly", locale: locale, namespace: "billing", params: ["price": displayPrice])
             default:
-                return "月額\(displayPrice)。いつでもApp Storeで解約できます。"
+                L10n.t("sub.ctaNoteMonthly", locale: locale, namespace: "billing", params: ["price": displayPrice])
             }
         }
         switch periodUnit {
@@ -1318,15 +1270,15 @@ struct SubscriptionView: View {
         if locale == .ja {
             switch unit {
             case .day:
-                return "\(value)日間"
+                L10n.t("sub.periodDays", locale: locale, namespace: "billing", params: ["val": String(value)])
             case .week:
-                return value == 1 ? "1週間" : "\(value)週間"
+                return value == 1 ? L10n.t("sub.periodWeek1", locale: locale, namespace: "billing") : L10n.t("sub.periodWeeks", locale: locale, namespace: "billing", params: ["val": String(value)])
             case .month:
-                return value == 1 ? "1か月" : "\(value)か月"
+                return value == 1 ? L10n.t("sub.periodMonth1", locale: locale, namespace: "billing") : L10n.t("sub.periodMonths", locale: locale, namespace: "billing", params: ["val": String(value)])
             case .year:
-                return value == 1 ? "1年" : "\(value)年"
+                return value == 1 ? L10n.t("sub.periodYear1", locale: locale, namespace: "billing") : L10n.t("sub.periodYears", locale: locale, namespace: "billing", params: ["val": String(value)])
             @unknown default:
-                return "無料期間"
+                L10n.t("sub.freePeriod", locale: locale, namespace: "billing")
             }
         }
         switch unit {
@@ -1350,15 +1302,15 @@ struct SubscriptionView: View {
         if locale == .ja {
             switch unit {
             case .day:
-                return "\(value)日間無料"
+                L10n.t("sub.freeSuffix", locale: locale, namespace: "billing", params: ["period": L10n.t("sub.periodDays", locale: locale, namespace: "billing", params: ["val": String(value)])])
             case .week:
-                return value == 1 ? "1週間無料" : "\(value)週間無料"
+                L10n.t("sub.freeSuffix", locale: locale, namespace: "billing", params: ["period": (value == 1 ? L10n.t("sub.periodWeek1", locale: locale, namespace: "billing") : L10n.t("sub.periodWeeks", locale: locale, namespace: "billing", params: ["val": String(value)]))])
             case .month:
-                return value == 1 ? "1か月無料" : "\(value)か月無料"
+                L10n.t("sub.freeSuffix", locale: locale, namespace: "billing", params: ["period": (value == 1 ? L10n.t("sub.periodMonth1", locale: locale, namespace: "billing") : L10n.t("sub.periodMonths", locale: locale, namespace: "billing", params: ["val": String(value)]))])
             case .year:
-                return value == 1 ? "1年無料" : "\(value)年無料"
+                L10n.t("sub.freeSuffix", locale: locale, namespace: "billing", params: ["period": (value == 1 ? L10n.t("sub.periodYear1", locale: locale, namespace: "billing") : L10n.t("sub.periodYears", locale: locale, namespace: "billing", params: ["val": String(value)]))])
             @unknown default:
-                return "無料トライアル"
+                L10n.t("sub.freeTrialFallback", locale: locale, namespace: "billing")
             }
         }
         switch unit {
@@ -1382,15 +1334,15 @@ struct SubscriptionView: View {
         if locale == .ja {
             switch unit {
             case .day:
-                return "\(value)日間無料で始める"
+                L10n.t("sub.startFreePeriod", locale: locale, namespace: "billing", params: ["period": L10n.t("sub.periodDays", locale: locale, namespace: "billing", params: ["val": String(value)])])
             case .week:
-                return value == 1 ? "1週間無料で始める" : "\(value)週間無料で始める"
+                L10n.t("sub.startFreePeriod", locale: locale, namespace: "billing", params: ["period": (value == 1 ? L10n.t("sub.periodWeek1", locale: locale, namespace: "billing") : L10n.t("sub.periodWeeks", locale: locale, namespace: "billing", params: ["val": String(value)]))])
             case .month:
-                return value == 1 ? "1か月無料で始める" : "\(value)か月無料で始める"
+                L10n.t("sub.startFreePeriod", locale: locale, namespace: "billing", params: ["period": (value == 1 ? L10n.t("sub.periodMonth1", locale: locale, namespace: "billing") : L10n.t("sub.periodMonths", locale: locale, namespace: "billing", params: ["val": String(value)]))])
             case .year:
-                return value == 1 ? "1年無料で始める" : "\(value)年無料で始める"
+                L10n.t("sub.startFreePeriod", locale: locale, namespace: "billing", params: ["period": (value == 1 ? L10n.t("sub.periodYear1", locale: locale, namespace: "billing") : L10n.t("sub.periodYears", locale: locale, namespace: "billing", params: ["val": String(value)]))])
             @unknown default:
-                return "無料で始める"
+                L10n.t("sub.startFree", locale: locale, namespace: "billing")
             }
         }
         switch unit {
@@ -1416,8 +1368,8 @@ enum SubscriptionCopy {
     ) -> String {
         if locale == .ja {
             return isYearly
-                ? "無料トライアルは利用済みです。購入時に年額\(displayPrice)が請求されます。"
-                : "無料トライアルは利用済みです。購入時に月額\(displayPrice)が請求されます。"
+                ? L10n.t("sub.trialUsedYearly", locale: locale, namespace: "billing", params: ["price": displayPrice])
+                : L10n.t("sub.trialUsedMonthly", locale: locale, namespace: "billing", params: ["price": displayPrice])
         }
         return isYearly
             ? "Your free trial has already been used. You will be charged \(displayPrice)/year at purchase."

@@ -373,6 +373,7 @@ export const COPY_FR: LandingCopy = {
       'Les membres mensuels Stripe Premium peuvent passer immédiatement à Premium + Coaching avec facturation au prorata (sans nouvel essai de 7 jours).',
       'Résiliable ou modifiable vers Premium à tout moment. L’accès reste actif jusqu’à la fin de la période payée.',
       'Un seul compte fonctionne sur le Web et iOS, mais la facturation est gérée exclusivement sur une plateforme.',
+      'Les remises promotionnelles s’appliquent uniquement au paiement sur le Web et non aux achats intégrés sur l’App Store iOS.',
       'La facturation est effectuée en dollars américains (USD).',
     ],
   },

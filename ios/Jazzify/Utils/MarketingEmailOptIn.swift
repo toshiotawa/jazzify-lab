@@ -20,15 +20,17 @@ enum MarketingEmailOptIn {
     static var descriptionSignupEn: String { "\(descriptionEn) \(signupNoteEn)" }
 
     static func label(locale: AppLocale) -> String {
-        locale == .ja ? labelJa : labelEn
+        L10n.t("marketingOptIn.label", locale: locale, namespace: "dashboard")
     }
 
     static func description(locale: AppLocale) -> String {
-        locale == .ja ? descriptionJa : descriptionEn
+        L10n.t("marketingOptIn.description", locale: locale, namespace: "dashboard")
     }
 
     static func descriptionSignup(locale: AppLocale) -> String {
-        locale == .ja ? descriptionSignupJa : descriptionSignupEn
+        let base = L10n.t("marketingOptIn.description", locale: locale, namespace: "dashboard")
+        let note = L10n.t("marketingOptIn.signupNote", locale: locale, namespace: "dashboard")
+        return locale == .ja ? "\(base)\(note)" : "\(base) \(note)"
     }
 
     /// 同意の証跡としてDB（profiles.marketing_email_opt_in_text）に保存する文言（登録時）

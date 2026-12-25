@@ -1,8 +1,15 @@
+import type { AppLocale } from '@/i18n/locales';
 import type { EarTrainingMode } from '@/types';
 
 export interface TutorialLocalizedText {
   readonly ja: string;
   readonly en: string;
+  readonly de?: string;
+  readonly fr?: string;
+  readonly ko?: string;
+  readonly 'zh-Hant'?: string;
+  readonly it?: string;
+  readonly es?: string;
 }
 
 /** `dialogue_only` の話者（省略時はプレイヤー）。`partner` はジャ爺。`jajii`/`fai` も受け付ける。 */
@@ -293,9 +300,15 @@ export const resolveTutorialOsmdDrumLoopUrl = (
 
 export function localizedText(
   text: TutorialLocalizedText,
-  isEnglishCopy: boolean,
+  isEnglishCopyOrLocale: boolean | AppLocale,
 ): string {
-  return isEnglishCopy ? text.en : text.ja;
+  const locale: AppLocale = typeof isEnglishCopyOrLocale === 'boolean'
+    ? (isEnglishCopyOrLocale ? 'en' : 'ja')
+    : isEnglishCopyOrLocale;
+  const candidate = text[locale];
+  if (typeof candidate === 'string' && candidate.length > 0) return candidate;
+  if (text.en.length > 0) return text.en;
+  return text.ja;
 }
 
 export const resolveDialogueLineSpeaker = (

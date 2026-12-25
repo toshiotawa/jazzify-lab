@@ -15,7 +15,7 @@ final class SurvivalStageIntroPlayer {
 
     func schedule(
         script: SurvivalStageIntroScriptPayload,
-        usesEnglishCopy: Bool,
+        locale: AppLocale,
         onFaiLine: @escaping @MainActor (String) -> Void,
         onJajiiLine: @escaping @MainActor (String) -> Void
     ) {
@@ -29,7 +29,7 @@ final class SurvivalStageIntroPlayer {
 
         for line in script.lines {
             let showSec = max(0, line.atSeconds)
-            let text = usesEnglishCopy ? line.text.en : line.text.ja
+            let text = line.text.resolved(for: locale)
 
             let showWork = DispatchWorkItem { [weak self] in
                 guard let self else { return }

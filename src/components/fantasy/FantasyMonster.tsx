@@ -33,6 +33,9 @@ import {
   faEye
 } from '@fortawesome/free-solid-svg-icons';
 import { cn } from '@/utils/cn';
+import type { AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 
 interface FantasyMonsterProps {
   monsterIcon: string;
@@ -41,6 +44,7 @@ interface FantasyMonsterProps {
   enemyGauge: number;
   size?: 'small' | 'medium' | 'large';
   className?: string;
+  locale?: AppLocale;
 }
 
 // モンスターアイコンマッピング（FontAwesome）
@@ -125,8 +129,10 @@ const FantasyMonster: React.FC<FantasyMonsterProps> = ({
   maxHp,
   enemyGauge,
   size = 'medium',  // 'large' から 'medium' に変更
-  className
+  className,
+  locale,
 }) => {
+  const { t } = useTranslation(locale ?? resolveAudienceLocale({}), 'game');
   // 🚀 パフォーマンス改善: 浮遊アニメーションを削除（FPS60維持のため）
   
   const sizeConfig = SIZE_CONFIGS[size];
@@ -157,7 +163,7 @@ const FantasyMonster: React.FC<FantasyMonsterProps> = ({
           {blocks}
         </div>
         <div className="text-center text-xs text-gray-300 mt-1">
-          行動ゲージ
+          {t('fantasy.actionGauge')}
         </div>
       </div>
     );

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
 import { Announcement, fetchActiveAnnouncements } from '@/platform/supabaseAnnouncements';
@@ -38,6 +39,7 @@ const InformationPage: React.FC = () => {
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const { t } = useTranslation(audienceLocale, 'community');
   const toast = useToast();
   const goHash = useAppHashNavigate();
   const goPath = useAppPathNavigate();
@@ -54,7 +56,7 @@ const InformationPage: React.FC = () => {
       const data = await fetchActiveAnnouncements(audienceLocale);
       setAnnouncements(filterAnnouncementsForLocale(data, isEnglishCopy));
     } catch (e: unknown) {
-      toast.error(isEnglishCopy ? 'Failed to load updates' : 'お知らせの読み込みに失敗しました');
+      toast.error(t('announcements.loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -80,23 +82,23 @@ const InformationPage: React.FC = () => {
       <div className="fixed inset-0 z-40 flex items-center justify-center bg-gradient-game">
         <div className="bg-slate-900 p-6 rounded-lg text-white space-y-4 max-w-md border border-slate-700 shadow-2xl">
           <h4 className="text-lg font-bold text-center">
-            {isEnglishCopy ? 'Updates are for logged-in users only' : 'お知らせはログインユーザー専用です'}
+            {t('announcements.loginRequiredTitle')}
           </h4>
           <p className="text-center text-gray-300">
-            {isEnglishCopy ? 'Please log in to access updates.' : 'お知らせ機能を利用するにはログインが必要です。'}
+            {t('announcements.loginRequiredBody')}
           </p>
           <div className="flex flex-col gap-3">
             <button 
               className="btn btn-sm btn-primary w-full" 
               onClick={() => { goHash('#login'); }}
             >
-              {isEnglishCopy ? 'Log In / Sign Up' : 'ログイン / 会員登録'}
+              {t('shared.loginOrSignUp')}
             </button>
             <button 
               className="btn btn-sm btn-outline w-full" 
               onClick={() => { goPath(dashboardPath()); }}
             >
-              {isEnglishCopy ? 'Back to Dashboard' : 'ダッシュボードに戻る'}
+              {t('shared.backToDashboard')}
             </button>
           </div>
         </div>
@@ -116,19 +118,19 @@ const InformationPage: React.FC = () => {
           <div className="flex items-center justify-between mb-6">
             <h1 className="text-2xl font-bold flex items-center space-x-2">
               <FaBell className="text-yellow-400" />
-              <span>{isEnglishCopy ? 'Updates' : 'お知らせ'}</span>
+              <span>{t('announcements.title')}</span>
             </h1>
           </div>
 
           {/* お知らせ一覧 */}
           {loading ? (
             <div className="text-center py-12">
-              <p className="text-gray-400">{isEnglishCopy ? 'Loading...' : '読み込み中...'}</p>
+              <p className="text-gray-400">{t('announcements.loading')}</p>
             </div>
           ) : announcements.length === 0 ? (
             <div className="text-center py-12">
               <div className="text-6xl mb-4">📢</div>
-              <p className="text-gray-400">{isEnglishCopy ? 'No updates at this time' : '現在お知らせはありません'}</p>
+              <p className="text-gray-400">{t('announcements.empty')}</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -186,7 +188,7 @@ const InformationPage: React.FC = () => {
                                 announcement,
                                 isEnglishCopy,
                                 'View Details',
-                                '詳細を見る',
+                                t('announcements.viewDetails'),
                                 audienceLocale,
                               )}
                             </span>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import { FaChevronRight } from 'react-icons/fa';
 import type { SoftLandingOfferCourse, SoftLandingOfferEntry } from '@/utils/analytics/softLandingOffer';
 import { courseDisplayDescription, courseDisplayTitle } from '@/utils/courseCopy';
@@ -30,6 +31,7 @@ export const SoftLandingOfferModal: React.FC<SoftLandingOfferModalProps> = ({
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const { t } = useTranslation(audienceLocale, 'learning');
 
   if (!open || !course) {
     return null;
@@ -37,14 +39,10 @@ export const SoftLandingOfferModal: React.FC<SoftLandingOfferModalProps> = ({
 
   const courseTitle = courseDisplayTitle(course, isEnglishCopy, audienceLocale);
   const courseDesc = courseDisplayDescription(course, isEnglishCopy, audienceLocale);
-  const heading = isEnglishCopy
-    ? `Try "${courseTitle}"?`
-    : `「${courseTitle}」へ進みますか？`;
-  const body = isEnglishCopy
-    ? 'Block 1 is free. Continue your jazz journey with a guided course.'
-    : '第1ブロックを無料で体験できます。コースで学びを続けましょう。';
-  const acceptLabel = isEnglishCopy ? 'Start free' : '無料で始める';
-  const dismissLabel = isEnglishCopy ? 'Maybe later' : 'あとで';
+  const heading = t('softLanding.title', { course: courseTitle });
+  const body = t('softLanding.body');
+  const acceptLabel = t('softLanding.accept');
+  const dismissLabel = t('softLanding.dismiss');
 
   return (
     <div
@@ -54,7 +52,7 @@ export const SoftLandingOfferModal: React.FC<SoftLandingOfferModalProps> = ({
       <button
         type="button"
         className="absolute inset-0 cursor-default"
-        aria-label={isEnglishCopy ? 'Close dialog' : 'ダイアログを閉じる'}
+        aria-label={t('quests.closeDialog')}
         onClick={onDismiss}
       />
       <div
@@ -65,7 +63,7 @@ export const SoftLandingOfferModal: React.FC<SoftLandingOfferModalProps> = ({
       >
         <div className="mb-4 text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">
-            {isEnglishCopy ? 'Free preview' : '無料プレビュー'}
+            {t('softLanding.badge')}
           </p>
           <div className="mb-3 mt-3 text-4xl" aria-hidden>
             🎹

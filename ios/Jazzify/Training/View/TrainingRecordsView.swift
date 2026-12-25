@@ -22,13 +22,13 @@ struct TrainingRecordsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Button(locale == .ja ? "← 戻る" : "← Back", action: onBack)
+                Button("← " + L10n.t("controls.back", locale: locale, namespace: "game"), action: onBack)
                     .font(.subheadline)
 
-                Text(locale == .ja ? "トレーニング記録" : "Training Records")
+                Text(L10n.t("training.recordsTitle", locale: locale, namespace: "game"))
                     .font(.title2.bold())
 
-                Picker(locale == .ja ? "トレーニング" : "Training", selection: $selectedTrainingId) {
+                Picker(L10n.t("training.title", locale: locale, namespace: "game"), selection: $selectedTrainingId) {
                     ForEach(trainings) { training in
                         Text(training.localizedTitle(locale)).tag(Optional(training.id))
                     }
@@ -40,7 +40,7 @@ struct TrainingRecordsView: View {
                 .background(Color(.secondarySystemBackground))
                 .clipShape(RoundedRectangle(cornerRadius: 10))
 
-                Picker(locale == .ja ? "月" : "Month", selection: $selectedMonth) {
+                Picker(L10n.t("training.month", locale: locale, namespace: "game"), selection: $selectedMonth) {
                     ForEach(months, id: \.self) { month in
                         Text(TrainingActivity.monthLabel(month, locale: locale)).tag(month)
                     }
@@ -56,7 +56,7 @@ struct TrainingRecordsView: View {
                 if isLoading {
                     ProgressView().frame(maxWidth: .infinity).padding()
                 } else if months.isEmpty {
-                    Text(locale == .ja ? "本番の記録がまだありません。" : "No production records yet.")
+                    Text(L10n.t("training.noProductionRecords", locale: locale, namespace: "game"))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .padding()
@@ -185,7 +185,7 @@ struct TrainingLineChartView: View {
 
             guard !points.isEmpty else {
                 context.draw(
-                    Text(locale == .ja ? "この月の記録はありません" : "No records this month")
+                    Text(L10n.t("training.noRecordsThisMonth", locale: locale, namespace: "game"))
                         .font(.caption)
                         .foregroundColor(.secondary),
                     at: CGPoint(x: Self.leftInset + plotWidth / 2, y: Self.topInset + plotHeight / 2)
@@ -214,6 +214,6 @@ struct TrainingLineChartView: View {
                 context.fill(dot, with: .color(.indigo))
             }
         }
-        .accessibilityLabel(locale == .ja ? "スコア推移グラフ" : "Score trend chart")
+        .accessibilityLabel(L10n.t("training.scoreTrendChart", locale: locale, namespace: "game"))
     }
 }

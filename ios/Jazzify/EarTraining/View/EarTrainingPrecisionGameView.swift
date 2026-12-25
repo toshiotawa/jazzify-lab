@@ -35,7 +35,7 @@ struct EarTrainingPrecisionGameView: View {
 
             if showPreparingOverlay && loadError == nil {
                 EarTrainingPreparingOverlay(
-                    message: locale == .ja ? "バトルを準備中…" : "Preparing battle…",
+                    message: L10n.t("earTraining.preparingBattle", locale: locale, namespace: "game"),
                     targetProgress: bootstrapProgress,
                     isWorkComplete: isBootstrapComplete,
                     background: Color(hex: "020617"),
@@ -57,10 +57,10 @@ struct EarTrainingPrecisionGameView: View {
 
     private var errorView: some View {
         VStack(spacing: 12) {
-            Text(loadError ?? (locale == .ja ? "読み込みに失敗しました" : "Failed to load"))
+            Text(loadError ?? L10n.t("survival.loadFailed", locale: locale, namespace: "game"))
                 .foregroundStyle(.white)
             Button(action: onClose) {
-                Text(locale == .ja ? "戻る" : "Back")
+                Text(L10n.t("controls.back", locale: locale, namespace: "game"))
             }
         }
     }
@@ -86,7 +86,7 @@ struct EarTrainingPrecisionGameView: View {
             bootstrapProgress = EarTrainingLoadProgress.stageLoaded
             let phrases = stageDetail.sortedPhrases()
             guard !phrases.isEmpty else {
-                loadError = locale == .ja ? "フレーズが登録されていません" : "No phrases registered."
+                loadError = L10n.t("earTraining.noPhrases", locale: locale, namespace: "game")
                 showPreparingOverlay = false
                 return
             }
@@ -383,13 +383,13 @@ private struct EarTrainingPrecisionGameContent: View {
 
     private var controlRail: some View {
         VStack(spacing: 8) {
-            railButton(title: locale == .ja ? "戻る" : "Back") {
+            railButton(title: L10n.t("controls.back", locale: locale, namespace: "game")) {
                 controller.handleBack()
             }
             Spacer(minLength: 0)
             if controller.practiceMode {
                 railButton(
-                    title: locale == .ja ? "操作" : "Ctrl",
+                    title: L10n.t("earTraining.ctrlShort", locale: locale, namespace: "game"),
                     highlighted: isTransportOpen
                 ) {
                     isTransportOpen.toggle()
@@ -398,7 +398,7 @@ private struct EarTrainingPrecisionGameContent: View {
                     }
                 }
             }
-            railButton(title: locale == .ja ? "設定" : "Set.") {
+            railButton(title: L10n.t("earTraining.settingsShort", locale: locale, namespace: "game")) {
                 controller.handleOpenSettings()
             }
         }
@@ -514,7 +514,7 @@ private struct EarTrainingPrecisionGameContent: View {
                     Color.black.opacity(0.35)
                         .allowsHitTesting(false)
                     EarTrainingScoreLoadingOverlay(
-                        message: locale == .ja ? "譜面を読み込み中…" : "Loading score…",
+                        message: L10n.t("earTraining.loadingScore", locale: locale, namespace: "game"),
                         progress: 0.2
                     )
                     .allowsHitTesting(false)
@@ -522,7 +522,7 @@ private struct EarTrainingPrecisionGameContent: View {
                     Color.black.opacity(0.35)
                         .allowsHitTesting(false)
                     EarTrainingScoreLoadingOverlay(
-                        message: locale == .ja ? "譜面を表示中…" : "Rendering score…",
+                        message: L10n.t("earTraining.renderingScore", locale: locale, namespace: "game"),
                         progress: nil
                     )
                     .allowsHitTesting(false)
@@ -532,14 +532,14 @@ private struct EarTrainingPrecisionGameContent: View {
                     Color.black.opacity(0.35)
                         .allowsHitTesting(false)
                     EarTrainingScoreLoadingOverlay(
-                        message: locale == .ja ? "譜面を表示中…" : "Rendering score…",
+                        message: L10n.t("earTraining.renderingScore", locale: locale, namespace: "game"),
                         progress: osmdRenderProgress
                     )
                     .allowsHitTesting(false)
                 }
             } else {
                 EarTrainingScoreLoadingOverlay(
-                    message: controller.scoreErrorText ?? (locale == .ja ? "譜面を読み込み中…" : "Loading score…"),
+                    message: controller.scoreErrorText ?? L10n.t("earTraining.loadingScore", locale: locale, namespace: "game"),
                     progress: controller.scoreErrorText == nil ? 0.2 : nil
                 )
             }
@@ -591,42 +591,42 @@ private struct EarTrainingPrecisionGameContent: View {
                     dragHeightPreview = nil
                 }
         )
-        .accessibilityLabel(locale == .ja ? "譜面領域の高さを変更" : "Adjust score area height")
+        .accessibilityLabel(L10n.t("earTraining.resizeScoreAria", locale: locale, namespace: "game"))
         .accessibilityAddTraits(.isButton)
     }
 
     private func transportBar() -> some View {
         HStack(spacing: 6) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(locale == .ja ? "周回 \(controller.loopCycleIndex + 1)" : "Loop \(controller.loopCycleIndex + 1)")
-                Text(locale == .ja ? "キー \(controller.loopCurrentKeyName)" : "Key \(controller.loopCurrentKeyName)")
+                Text(L10n.t("earTraining.loopNum", locale: locale, namespace: "game", params: ["num": String(controller.loopCycleIndex + 1)]))
+                Text(L10n.t("earTraining.keyName", locale: locale, namespace: "game", params: ["key": controller.loopCurrentKeyName]))
             }
             .font(.caption2)
             .foregroundStyle(.white.opacity(0.75))
             .frame(minWidth: 56, alignment: .leading)
 
             transportDropdownTrigger(
-                label: locale == .ja ? "開始" : "A",
+                label: L10n.t("earTraining.pointA", locale: locale, namespace: "game"),
                 value: "\(controller.loopStartMeasure)",
                 kind: .loopStart
             )
             transportDropdownTrigger(
-                label: locale == .ja ? "終了" : "B",
+                label: L10n.t("earTraining.pointB", locale: locale, namespace: "game"),
                 value: "\(controller.loopEndMeasure)",
                 kind: .loopEnd
             )
             transportDropdownTrigger(
-                label: locale == .ja ? "キー" : "Key",
+                label: L10n.t("earTraining.key", locale: locale, namespace: "game"),
                 value: controller.loopBaseKeyOptions.first(where: { $0.offset == controller.loopBaseSemitone })?.label
                     ?? controller.loopCurrentKeyName,
                 kind: .key
             )
             transportDropdownTrigger(
-                label: locale == .ja ? "移調" : "Tr.",
+                label: L10n.t("earTraining.trShort", locale: locale, namespace: "game"),
                 value: loopTransposeDirectionLabel(controller.loopTransposeDirection),
                 kind: .transpose
             )
-            Button(locale == .ja ? "再設定" : "Apply") {
+            Button(L10n.t("earTraining.applyBtn", locale: locale, namespace: "game")) {
                 openTransportDropdown = nil
                 controller.applyLoopRangeAndRestart()
             }
@@ -638,7 +638,7 @@ private struct EarTrainingPrecisionGameContent: View {
             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
 
             transportIconButton(
-                accessibilityLabel: locale == .ja ? "1秒戻る" : "Back 1 second"
+                accessibilityLabel: L10n.t("earTraining.back1sAria", locale: locale, namespace: "game")
             ) {
                 controller.seekBySeconds(delta: -1)
             } icon: {
@@ -648,8 +648,8 @@ private struct EarTrainingPrecisionGameContent: View {
             }
             transportIconButton(
                 accessibilityLabel: controller.gameState == .paused
-                    ? (locale == .ja ? "再生" : "Play")
-                    : (locale == .ja ? "一時停止" : "Pause")
+                    ? L10n.t("earTraining.play", locale: locale, namespace: "game")
+                    : L10n.t("earTraining.pause", locale: locale, namespace: "game")
             ) {
                 controller.togglePause()
             } icon: {
@@ -660,7 +660,7 @@ private struct EarTrainingPrecisionGameContent: View {
                 && controller.gameState != .countIn
                 && controller.gameState != .paused)
             transportIconButton(
-                accessibilityLabel: locale == .ja ? "1秒進む" : "Forward 1 second"
+                accessibilityLabel: L10n.t("earTraining.forward1sAria", locale: locale, namespace: "game")
             ) {
                 controller.seekBySeconds(delta: 1)
             } icon: {
@@ -710,13 +710,13 @@ private struct EarTrainingPrecisionGameContent: View {
     private func loopTransposeDirectionLabel(_ direction: EarTrainingLoopTransposeDirection) -> String {
         switch direction {
         case .down:
-            return locale == .ja ? "半音下降" : "Down"
+            return L10n.t("earTraining.transposeDown", locale: locale, namespace: "game")
         case .up:
-            return locale == .ja ? "半音上昇" : "Up"
+            return L10n.t("earTraining.transposeUp", locale: locale, namespace: "game")
         case .fourthUp:
-            return locale == .ja ? "完全4度上昇" : "P4 up"
+            return L10n.t("earTraining.transposeFourthUp", locale: locale, namespace: "game")
         case .none:
-            return locale == .ja ? "移調なし" : "None"
+            return L10n.t("earTraining.transposeNone", locale: locale, namespace: "game")
         }
     }
 
@@ -765,7 +765,7 @@ private struct EarTrainingPrecisionGameContent: View {
                     case .loopStart:
                         ForEach(1...controller.maxLoopMeasure, id: \.self) { measure in
                             transportDropdownRow(
-                                title: locale == .ja ? "小節 \(measure)" : "M\(measure)",
+                                title: L10n.t("earTraining.measureNum", locale: locale, namespace: "game", params: ["num": String(measure)]),
                                 selected: controller.loopStartMeasure == measure
                             ) {
                                 controller.loopStartMeasure = measure
@@ -778,7 +778,7 @@ private struct EarTrainingPrecisionGameContent: View {
                     case .loopEnd:
                         ForEach(1...controller.maxLoopMeasure, id: \.self) { measure in
                             transportDropdownRow(
-                                title: locale == .ja ? "小節 \(measure)" : "M\(measure)",
+                                title: L10n.t("earTraining.measureNum", locale: locale, namespace: "game", params: ["num": String(measure)]),
                                 selected: controller.loopEndMeasure == measure
                             ) {
                                 controller.loopEndMeasure = measure
@@ -800,28 +800,28 @@ private struct EarTrainingPrecisionGameContent: View {
                         }
                     case .transpose:
                         transportDropdownRow(
-                            title: locale == .ja ? "半音下降" : "Half-step down",
+                            title: L10n.t("earTraining.transposeDown", locale: locale, namespace: "game"),
                             selected: controller.loopTransposeDirection == .down
                         ) {
                             controller.loopTransposeDirection = .down
                             openTransportDropdown = nil
                         }
                         transportDropdownRow(
-                            title: locale == .ja ? "半音上昇" : "Half-step up",
+                            title: L10n.t("earTraining.transposeUp", locale: locale, namespace: "game"),
                             selected: controller.loopTransposeDirection == .up
                         ) {
                             controller.loopTransposeDirection = .up
                             openTransportDropdown = nil
                         }
                         transportDropdownRow(
-                            title: locale == .ja ? "完全4度上昇" : "Perfect 4th up",
+                            title: L10n.t("earTraining.transposeFourthUp", locale: locale, namespace: "game"),
                             selected: controller.loopTransposeDirection == .fourthUp
                         ) {
                             controller.loopTransposeDirection = .fourthUp
                             openTransportDropdown = nil
                         }
                         transportDropdownRow(
-                            title: locale == .ja ? "移調なし" : "No transpose",
+                            title: L10n.t("earTraining.transposeNone", locale: locale, namespace: "game"),
                             selected: controller.loopTransposeDirection == .none
                         ) {
                             controller.loopTransposeDirection = .none
@@ -845,13 +845,13 @@ private struct EarTrainingPrecisionGameContent: View {
     private func transportDropdownTitle(for kind: TransportDropdownKind) -> String {
         switch kind {
         case .loopStart:
-            return locale == .ja ? "開始小節" : "Loop start"
+            return L10n.t("earTraining.loopStart", locale: locale, namespace: "game")
         case .loopEnd:
-            return locale == .ja ? "終了小節" : "Loop end"
+            return L10n.t("earTraining.loopEnd", locale: locale, namespace: "game")
         case .key:
-            return locale == .ja ? "キー" : "Key"
+            return L10n.t("earTraining.key", locale: locale, namespace: "game")
         case .transpose:
-            return locale == .ja ? "移調" : "Transpose"
+            return L10n.t("earTraining.transposeLabel", locale: locale, namespace: "game")
         }
     }
 

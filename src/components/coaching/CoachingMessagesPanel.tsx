@@ -1,4 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
+import type { AppLocale } from '@/i18n/locales';
 import { getSupabaseClient } from '@/platform/supabaseClient';
 import {
   createCoachingMessageSignedUrl,
@@ -19,15 +22,19 @@ const ALLOWED_AUDIO_MIME = new Set(['audio/mpeg', 'audio/mp4', 'audio/wav', 'aud
 
 interface CoachingMessagesPanelProps {
   readonly isEnglishCopy: boolean;
+  readonly locale?: AppLocale;
   readonly onboardingReady?: boolean;
   readonly readOnly?: boolean;
 }
 
 const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({
   isEnglishCopy,
+  locale,
   onboardingReady = true,
   readOnly = false,
 }) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
+  const { t } = useTranslation(resolvedLocale, 'coaching');
   const { profile } = useAuthStore();
   const timezone = resolveCoachingUserTimezone(profile ?? undefined);
   const [messages, setMessages] = useState<CoachingMessageRow[]>([]);
@@ -89,12 +96,10 @@ const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({
       setAttachmentUrls(nextMap);
     } catch {
       if (seq === reloadSeqRef.current) {
-        setErrorMessage(
-          isEnglishCopy ? 'Failed to load messages.' : 'メッセージの読み込みに失敗しました。',
-        );
+        setErrorMessage(t('messages.loadFailed'));
       }
     }
-  }, [isEnglishCopy]);
+  }, [t]);
 
   useEffect(() => {
     if (!onboardingReady) {
@@ -153,9 +158,7 @@ const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({
       setDraft('');
       await reload();
     } catch {
-      setErrorMessage(
-        isEnglishCopy ? 'Could not send message.' : 'メッセージの送信に失敗しました。',
-      );
+      setErrorMessage(t('messages.sendFailed'));
     } finally {
       setSending(false);
     }
@@ -167,9 +170,7 @@ const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({
       await unsendCoachingMessage(messageId);
       await reload();
     } catch {
-      setErrorMessage(
-        isEnglishCopy ? 'Could not remove message.' : 'メッセージの取り消しに失敗しました。',
-      );
+      setErrorMessage(t('messages.unsendFailed'));
     }
   };
 
@@ -185,21 +186,13 @@ const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({
     }
     setErrorMessage(null);
     if (file.size > MAX_ATTACHMENT_BYTES) {
-      setErrorMessage(
-        isEnglishCopy
-          ? 'File must be 20 MB or smaller.'
-          : 'ファイルサイズは 20MB 以下にしてください。',
-      );
+      setErrorMessage(t('messages.fileTooLarge'));
       input.value = '';
       return;
     }
     const allowed = attachmentType === 'image' ? ALLOWED_IMAGE_MIME : ALLOWED_AUDIO_MIME;
     if (file.type && !allowed.has(file.type)) {
-      setErrorMessage(
-        isEnglishCopy
-          ? 'Unsupported file format.'
-          : '対応していないファイル形式です（JPEG/PNG/WEBP/GIF または MP3/M4A/WAV）。',
-      );
+      setErrorMessage(t('messages.unsupportedFormat'));
       input.value = '';
       return;
     }
@@ -209,9 +202,7 @@ const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({
       await uploadCoachingMessageAttachment(file, messageId, attachmentType);
       await reload();
     } catch {
-      setErrorMessage(
-        isEnglishCopy ? 'Failed to upload attachment.' : '添付ファイルの送信に失敗しました。',
-      );
+      setErrorMessage(t('messages.uploadFailed'));
     } finally {
       setUploading(false);
       input.value = '';
@@ -225,20 +216,13 @@ const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({
           if (message.deleted_at) {
             return (
               <p key={message.id} className="text-xs text-gray-500 italic">
-                {isEnglishCopy ? 'Message removed' : 'メッセージが取り消されました'}
+                {t('messages.removed')}
               </p>
             );
           }
           const mine = message.sender_role === 'student';
           const sentAt = formatCoachingMessageTimestamp(message.created_at, timezone);
-          const senderLabel =
-            message.sender_role === 'ai'
-              ? isEnglishCopy
-                ? 'Coach'
-                : 'コーチ'
-              : isEnglishCopy
-                ? 'Coach'
-                : 'コーチ';
+          const senderLabel = t('messages.coach');
           return (
             <div
               key={message.id}
@@ -277,7 +261,7 @@ const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({
                   className="text-[11px] text-gray-400 mt-1"
                   onClick={() => void handleUnsend(message.id)}
                 >
-                  {isEnglishCopy ? 'Unsend' : '送信取り消し'}
+                  {t('messages.unsend')}
                 </button>
               ) : null}
             </div>
@@ -317,7 +301,7 @@ const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({
               disabled={sending}
               onChange={(event) => setDraft(event.target.value)}
               className="input input-sm input-bordered flex-1 bg-slate-900"
-              placeholder={isEnglishCopy ? 'Type a message…' : 'メッセージを入力…'}
+              placeholder={t('messages.placeholder')}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                   event.preventDefault();
@@ -331,7 +315,7 @@ const CoachingMessagesPanel: React.FC<CoachingMessagesPanelProps> = ({
               className="btn btn-sm btn-primary"
               onClick={() => void handleSend()}
             >
-              {isEnglishCopy ? 'Send' : '送信'}
+              {t('messages.send')}
             </button>
           </div>
         </div>

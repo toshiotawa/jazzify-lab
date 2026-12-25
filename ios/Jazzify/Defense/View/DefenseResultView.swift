@@ -35,12 +35,12 @@ struct DefenseResultView: View {
 
     private var titleText: String {
         if summary.endlessMode {
-            return locale == .ja ? "エンドレス終了！" : "Endless Complete!"
+            return L10n.t("defense.endlessComplete", locale: locale, namespace: "game")
         }
         if summary.result == .clear {
-            return locale == .ja ? "クリア！" : "Clear!"
+            return L10n.t("defense.clear", locale: locale, namespace: "game")
         }
-        return locale == .ja ? "ゲームオーバー" : "Game Over"
+        return L10n.t("defense.gameOver", locale: locale, namespace: "game")
     }
 
     private var titleColor: Color {
@@ -134,21 +134,17 @@ struct DefenseResultView: View {
                     .tracking(4)
                     .foregroundStyle(Color.yellow.opacity(0.9))
             }
-            Text(locale == .ja
-                 ? "生存 \(summary.surviveSec)秒 / 撃破 \(summary.enemiesDefeated)"
-                 : "Survived \(summary.surviveSec)s / Defeated \(summary.enemiesDefeated)")
+            Text(L10n.t("defense.summaryStats", locale: locale, namespace: "game", params: ["sec": String(summary.surviveSec), "kills": String(summary.enemiesDefeated)]))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             if summary.endlessMode {
                 HStack(spacing: 6) {
-                    Text(locale == .ja
-                         ? "エンドレス撃破数: \(summary.enemiesDefeated)"
-                         : "Endless total KO: \(summary.enemiesDefeated)")
+                    Text(L10n.t("defense.endlessTotalKo", locale: locale, namespace: "game", params: ["kills": String(summary.enemiesDefeated)]))
                         .font(.caption.bold())
                         .foregroundStyle(Color.indigo.opacity(0.9))
                     if summary.improvedEndlessBest {
-                        Text(locale == .ja ? "自己ベスト更新！" : "New best!")
+                        Text(L10n.t("defense.newBest", locale: locale, namespace: "game").trimmingCharacters(in: .whitespaces))
                             .font(.caption.bold())
                             .foregroundStyle(Color.yellow)
                     }
@@ -159,29 +155,25 @@ struct DefenseResultView: View {
 
     private var weakReplayButtonTitle: String {
         if weakPhrases.first?.wrongAttempts != nil {
-            return locale == .ja
-                ? "苦手な問題を復習（\(weakPhrases.count)問）"
-                : "Review missed or slow questions (\(weakPhrases.count))"
+            return L10n.t("defense.replayWeakQuestions", locale: locale, namespace: "game", params: ["count": String(weakPhrases.count)])
         }
-        return locale == .ja
-            ? "苦手なフレーズだけ再プレイ（\(weakPhrases.count)件）"
-            : "Replay weak phrases (\(weakPhrases.count))"
+        return L10n.t("defense.replayWeakPhrases", locale: locale, namespace: "game", params: ["count": String(weakPhrases.count)])
     }
 
     private func weakItemMetric(_ item: DefenseWeakPhraseItem) -> String {
         if let count = item.wrongAttempts, let seconds = item.activeQuestionSeconds {
             let wholeSeconds = Int(seconds.rounded(.down))
-            if count == 0 { return locale == .ja ? "\(wholeSeconds)秒" : "\(wholeSeconds)s" }
-            return locale == .ja ? "ミス\(count)回" : "\(count) missed"
+            if count == 0 { return L10n.t("defense.secondsShort", locale: locale, namespace: "game", params: ["sec": String(wholeSeconds)]) }
+            return L10n.t("defense.missesCount", locale: locale, namespace: "game", params: ["count": String(count)])
         }
-        return locale == .ja ? "\(item.maxLoopsTaken)周" : "\(item.maxLoopsTaken) loops"
+        return L10n.t("defense.loopsCount", locale: locale, namespace: "game", params: ["count": String(item.maxLoopsTaken)])
     }
 
     private var weakPhrasesSection: some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(weakPhrases.first?.wrongAttempts != nil
-                 ? (locale == .ja ? "苦手な問題" : "Missed or slow questions")
-                 : (locale == .ja ? "苦手なフレーズ（3周以上）" : "Weak phrases (3+ loops)"))
+                 ? (L10n.t("defense.weakQuestions", locale: locale, namespace: "game"))
+                 : (L10n.t("defense.weakPhrases", locale: locale, namespace: "game")))
                 .font(.caption.bold())
                 .foregroundStyle(.orange)
 
@@ -243,14 +235,14 @@ struct DefenseResultView: View {
                 .buttonStyle(.borderedProminent)
             }
             Button(action: onRetry) {
-                Text(locale == .ja ? "もう一度" : "Retry")
+                Text(L10n.t("controls.retry", locale: locale, namespace: "game"))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
             Button(action: onBackToMap) {
-                Text(backButtonLabel ?? (locale == .ja ? "マップに戻る" : "Back to map"))
+                Text(backButtonLabel ?? (L10n.t("controls.backToMap", locale: locale, namespace: "game")))
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                     .frame(maxWidth: .infinity)

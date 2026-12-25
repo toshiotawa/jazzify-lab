@@ -174,6 +174,8 @@ const AccountPage: React.FC = () => {
   });
 
   const { t: tCommon } = useTranslation(activeAudienceLocale, 'common');
+  const { t: tAccount } = useTranslation(activeAudienceLocale, 'account');
+  const { t: tBilling } = useTranslation(activeAudienceLocale, 'billing');
 
   const isEnglishCopy = shouldUseEnglishCopy({
     rank: profile?.rank,
@@ -270,7 +272,7 @@ const AccountPage: React.FC = () => {
         if (url) {
           window.open(url, '_blank');
         } else {
-          alert(isEnglishCopy ? 'Failed to open billing page' : '請求ページを開けませんでした');
+          alert(tBilling('accountBilling.openBillingFailed'));
         }
       } finally {
         setBillingActionLoading(null);
@@ -299,12 +301,8 @@ const AccountPage: React.FC = () => {
       if (result.ok) {
         pushToast(
           billingPayload?.provider === 'stripe'
-            ? isEnglishCopy
-              ? 'Plan updated'
-              : 'プランを変更しました'
-            : isEnglishCopy
-              ? 'Plan change scheduled'
-              : 'プラン変更を予約しました',
+            ? tBilling('accountBilling.planUpdated')
+            : tBilling('accountBilling.planChangeScheduled'),
 
           'success',
         );
@@ -314,7 +312,7 @@ const AccountPage: React.FC = () => {
         await refreshBillingStatus();
       } else {
         alert(
-          result.error ?? (isEnglishCopy ? 'Failed to change plan' : 'プラン変更に失敗しました'),
+          result.error ?? (tBilling('accountBilling.planChangeFailed')),
         );
       }
     } finally {
@@ -335,7 +333,7 @@ const AccountPage: React.FC = () => {
 
       if (result.ok) {
         pushToast(
-          isEnglishCopy ? 'Scheduled plan change cancelled' : 'プラン変更の予約を取り消しました',
+          tBilling('accountBilling.planChangeCancelled'),
           'success',
         );
 
@@ -343,7 +341,7 @@ const AccountPage: React.FC = () => {
       } else {
         alert(
           result.error ??
-            (isEnglishCopy ? 'Failed to cancel plan change' : 'プラン変更の取り消しに失敗しました'),
+            (tBilling('accountBilling.planChangeCancelFailed')),
         );
       }
     } finally {
@@ -352,9 +350,7 @@ const AccountPage: React.FC = () => {
   }, [billingPayload?.provider, isEnglishCopy, pushToast, refreshBillingStatus]);
 
   const handleResumeSubscription = useCallback(async () => {
-    const msg = isEnglishCopy
-      ? 'Resume your subscription? Billing will continue as before.'
-      : '解約を取り消してサブスクリプションを再開しますか？';
+    const msg = tBilling('accountBilling.resumeConfirm');
 
     if (!confirm(msg)) return;
 
@@ -377,13 +373,13 @@ const AccountPage: React.FC = () => {
           primeBillingPayload(optimistic);
         }
 
-        pushToast(isEnglishCopy ? 'Subscription resumed' : '解約を取り消しました', 'success');
+        pushToast(tBilling('accountBilling.resumed'), 'success');
 
         await refreshBillingStatus();
       } else {
         alert(
           result.error ??
-            (isEnglishCopy ? 'Failed to resume subscription' : '解約取り消しに失敗しました'),
+            (tBilling('accountBilling.resumeFailed')),
         );
       }
     } finally {
@@ -402,9 +398,7 @@ const AccountPage: React.FC = () => {
 
       if (result.ok) {
         pushToast(
-          isEnglishCopy
-            ? 'Cancellation scheduled. You can use premium until the period ends'
-            : '解約を予約しました。期間終了までご利用いただけます',
+          tBilling('accountBilling.cancelScheduled'),
 
           'success',
         );
@@ -414,7 +408,7 @@ const AccountPage: React.FC = () => {
         await refreshBillingStatus();
       } else {
         pushToast(
-          result.error ?? (isEnglishCopy ? 'Failed to cancel subscription' : '解約に失敗しました'),
+          result.error ?? (tBilling('accountBilling.cancelFailed')),
 
           'error',
         );
@@ -425,9 +419,7 @@ const AccountPage: React.FC = () => {
   }, [billingPayload?.provider, isEnglishCopy, pushToast, refreshBillingStatus]);
 
   const handleResumeCoachingSubscription = useCallback(async () => {
-    const msg = isEnglishCopy
-      ? 'Resume your coaching subscription? Billing will continue as before.'
-      : 'コーチングの解約を取り消して契約を再開しますか？';
+    const msg = tBilling('accountBilling.resumeCoachingConfirm');
 
     if (!confirm(msg)) return;
 
@@ -438,7 +430,7 @@ const AccountPage: React.FC = () => {
 
       if (result.ok) {
         pushToast(
-          isEnglishCopy ? 'Coaching subscription resumed' : 'コーチングの解約を取り消しました',
+          tBilling('accountBilling.coachingResumed'),
           'success',
         );
 
@@ -446,9 +438,7 @@ const AccountPage: React.FC = () => {
       } else {
         alert(
           result.error ??
-            (isEnglishCopy
-              ? 'Failed to resume coaching subscription'
-              : 'コーチングの解約取り消しに失敗しました'),
+            (tBilling('accountBilling.coachingResumeFailed')),
         );
       }
     } finally {
@@ -464,9 +454,7 @@ const AccountPage: React.FC = () => {
 
       if (result.ok) {
         pushToast(
-          isEnglishCopy
-            ? 'Coaching cancellation scheduled. You can use coaching until the period ends'
-            : 'コーチングの解約を予約しました。期間終了までご利用いただけます',
+          tBilling('accountBilling.coachingCancelScheduled'),
           'success',
         );
 
@@ -476,9 +464,7 @@ const AccountPage: React.FC = () => {
       } else {
         pushToast(
           result.error ??
-            (isEnglishCopy
-              ? 'Failed to cancel coaching subscription'
-              : 'コーチングの解約に失敗しました'),
+            (tBilling('accountBilling.coachingCancelFailed')),
           'error',
         );
       }
@@ -509,9 +495,7 @@ const AccountPage: React.FC = () => {
         pushToast(
           (isEnglishCopy ? result.messageEn : result.messageJa) ??
             result.error ??
-            (isEnglishCopy
-              ? 'Could not update your region and currency.'
-              : '居住国・課金通貨を更新できませんでした。'),
+            (tBilling('accountBilling.regionUpdateFailed')),
           'error',
         );
         return;
@@ -522,9 +506,7 @@ const AccountPage: React.FC = () => {
         refetchBilling(),
       ]);
       pushToast(
-        isEnglishCopy
-          ? `Updated region to ${result.country ?? ''} (${result.billingCurrency ?? ''}).`
-          : `居住国・課金通貨を ${result.country ?? ''}（${result.billingCurrency ?? ''}）に合わせました。`,
+        tBilling('accountBilling.regionUpdated', { country: result.country ?? '', currency: result.billingCurrency ?? '' }),
         'success',
       );
     } finally {
@@ -580,7 +562,7 @@ const AccountPage: React.FC = () => {
     setNicknameSaving(false);
 
     if (result.success) {
-      pushToast(isEnglishCopy ? 'Nickname updated' : 'ニックネームを更新しました', 'success');
+      pushToast(tAccount('profile.nicknameUpdated'), 'success');
 
       setNicknameEditing(false);
     } else {
@@ -649,9 +631,7 @@ const AccountPage: React.FC = () => {
 
   const displayPlanLabel =
     hasBundledCoaching && isCoachingEntitlementActive && billingPayload?.plan_code !== 'core_yearly'
-      ? isEnglishCopy
-        ? 'Premium + Coaching (Monthly)'
-        : 'プレミアム＋コーチング（月額）'
+      ? tBilling('accountBilling.bundleMonthlyLabel')
       : planLabel;
 
   const showChangeToMonthly = canChangePlan && billingPayload?.plan_code === 'core_yearly';
@@ -823,7 +803,7 @@ const AccountPage: React.FC = () => {
       <div className="flex-1 w-full flex flex-col items-center overflow-auto p-6">
         <div className="w-full max-w-md space-y-6 [&_button]:font-accent [&_button]:font-bold">
           <h2 className="text-xl font-extrabold tracking-tight text-center user-name">
-            {isEnglishCopy ? 'Account' : 'アカウント'}
+            {tAccount('account.title')}
           </h2>
 
           {profile ? (
@@ -832,7 +812,7 @@ const AccountPage: React.FC = () => {
 
               <div className="bg-slate-800/80 rounded-xl p-4 border border-slate-700/50">
                 <label className="text-xs text-gray-400">
-                  {isEnglishCopy ? 'Nickname' : 'ニックネーム'}
+                  {tAccount('profile.nickname')}
                 </label>
 
                 {nicknameEditing ? (
@@ -866,7 +846,7 @@ const AccountPage: React.FC = () => {
 
                       onClick={() => void handleNicknameSave()}
                     >
-                      {nicknameSaving ? '...' : isEnglishCopy ? 'Save' : '保存'}
+                      {nicknameSaving ? '...' : tCommon('common.save')}
                     </button>
 
                     <button
@@ -876,7 +856,7 @@ const AccountPage: React.FC = () => {
 
                       disabled={nicknameSaving}
                     >
-                      {isEnglishCopy ? 'Cancel' : 'キャンセル'}
+                      {tCommon('common.cancel')}
                     </button>
                   </div>
                 ) : (
@@ -891,7 +871,7 @@ const AccountPage: React.FC = () => {
                         setNicknameEditing(true);
                       }}
                     >
-                      {isEnglishCopy ? 'Edit' : '編集'}
+                      {tAccount('account.edit')}
                     </button>
                   </div>
                 )}
@@ -984,7 +964,7 @@ const AccountPage: React.FC = () => {
 
                 <div className="space-y-2 pt-3 border-t border-slate-700/50">
                   <label htmlFor="profileTimezone" className="text-xs text-gray-400">
-                    {isEnglishCopy ? 'Timezone' : 'タイムゾーン'}
+                    {tAccount('account.timezone')}
                   </label>
 
                   <div className="flex gap-2">
@@ -1001,7 +981,7 @@ const AccountPage: React.FC = () => {
                     >
                       {TIMEZONE_OPTIONS.map((option) => (
                         <option key={option.value} value={option.value}>
-                          {isEnglishCopy ? option.labelEn : option.labelJa}
+                          {option.labels[activeAudienceLocale]}
                         </option>
                       ))}
 
@@ -1009,7 +989,7 @@ const AccountPage: React.FC = () => {
                         (option) => option.value === detectBrowserTimezone(),
                       ) && (
                         <option value={detectBrowserTimezone()}>
-                          {isEnglishCopy ? 'Browser default' : 'ブラウザ検出'} (
+                          {tAccount('account.browserDefault')} (
                           {detectBrowserTimezone()})
                         </option>
                       )}
@@ -1045,16 +1025,13 @@ const AccountPage: React.FC = () => {
                           });
 
                           pushToast(
-                            isEnglishCopy ? 'Timezone updated' : 'タイムゾーンを更新しました',
+                            tAccount('account.timezoneUpdated'),
 
                             'success',
                           );
                         } catch (err) {
                           pushToast(
-                            (isEnglishCopy
-                              ? 'Failed to update timezone: '
-                              : 'タイムゾーンの更新に失敗しました: ') +
-                              (err instanceof Error ? err.message : String(err)),
+                            tAccount('account.timezoneUpdateFailed', { message: (err instanceof Error ? err.message : String(err)) }),
 
                             'error',
                           );
@@ -1063,7 +1040,7 @@ const AccountPage: React.FC = () => {
                         }
                       }}
                     >
-                      {timezoneSaving ? '...' : isEnglishCopy ? 'Save' : '保存'}
+                      {timezoneSaving ? '...' : tCommon('common.save')}
                     </button>
                   </div>
                 </div>
@@ -1072,7 +1049,7 @@ const AccountPage: React.FC = () => {
 
                 <div className="flex justify-between items-center text-sm pt-3 border-t border-slate-700/50">
                   <span className="text-gray-400">
-                    {isEnglishCopy ? 'Email' : 'メールアドレス'}
+                    {tAccount('account.email')}
                   </span>
 
                   <span className="font-medium text-xs truncate ml-4 max-w-[200px]">
@@ -1082,7 +1059,7 @@ const AccountPage: React.FC = () => {
 
                 <div className="space-y-2 pt-2 border-t border-slate-700/50">
                   <label htmlFor="newEmail" className="text-xs text-gray-400">
-                    {isEnglishCopy ? 'Change Email' : 'メールアドレス変更'}
+                    {tAccount('account.changeEmail')}
                   </label>
 
                   <div className="flex gap-2">
@@ -1097,7 +1074,7 @@ const AccountPage: React.FC = () => {
 
                       onChange={(e) => setNewEmail(e.target.value)}
 
-                      placeholder={isEnglishCopy ? 'New email address' : '新しいメールアドレス'}
+                      placeholder={tAccount('account.newEmailPlaceholder')}
 
                       disabled={emailUpdating || emailChangePendingAddress != null}
                     />
@@ -1119,9 +1096,7 @@ const AccountPage: React.FC = () => {
 
                         if (!email) {
                           setEmailMessage(
-                            isEnglishCopy
-                              ? 'Please enter an email address'
-                              : 'メールアドレスを入力してください',
+                            tAccount('account.enterEmail'),
                           );
 
                           return;
@@ -1129,9 +1104,7 @@ const AccountPage: React.FC = () => {
 
                         if (email === profile?.email) {
                           setEmailMessage(
-                            isEnglishCopy
-                              ? 'Same as current email'
-                              : '現在のメールアドレスと同じです',
+                            tAccount('account.sameEmail'),
                           );
 
                           return;
@@ -1141,9 +1114,7 @@ const AccountPage: React.FC = () => {
 
                         if (!emailRegex.test(email)) {
                           setEmailMessage(
-                            isEnglishCopy
-                              ? 'Please enter a valid email address'
-                              : '有効なメールアドレスを入力してください',
+                            tAccount('account.invalidEmail'),
                           );
 
                           return;
@@ -1165,29 +1136,28 @@ const AccountPage: React.FC = () => {
                           }
                         } catch (err) {
                           setEmailMessage(
-                            (isEnglishCopy ? 'Failed to send code: ' : '送信に失敗しました: ') +
-                              (err instanceof Error ? err.message : String(err)),
+                            tAccount('account.sendCodeFailed', { message: (err instanceof Error ? err.message : String(err)) }),
                           );
                         } finally {
                           setEmailUpdating(false);
                         }
                       }}
                     >
-                      {emailUpdating ? '...' : isEnglishCopy ? 'Send code' : 'コードを送信'}
+                      {emailUpdating ? '...' : tAccount('account.sendCode')}
                     </button>
                   </div>
 
                   {emailChangePendingAddress != null && (
                     <div className="space-y-2 mt-3 p-3 rounded-lg bg-slate-900/50 border border-slate-600/50">
                       <p className="text-xs text-gray-400">
-                        {isEnglishCopy ? 'Sent to' : '送信先'}:{' '}
+                        {tAccount('account.sentTo')}:{' '}
                         <span className="text-gray-200 font-medium">
                           {emailChangePendingAddress}
                         </span>
                       </p>
 
                       <label htmlFor="emailOtp" className="text-xs text-gray-400">
-                        {isEnglishCopy ? '6-digit code' : '6桁の確認コード'}
+                        {tAccount('account.sixDigitCode')}
                       </label>
 
                       <div className="flex gap-2 flex-wrap">
@@ -1244,7 +1214,7 @@ const AccountPage: React.FC = () => {
 
                               if (result.success) {
                                 pushToast(
-                                  isEnglishCopy ? 'Email updated' : 'メールアドレスを更新しました',
+                                  tAccount('account.emailUpdated'),
 
                                   'success',
                                 );
@@ -1257,15 +1227,14 @@ const AccountPage: React.FC = () => {
                               }
                             } catch (err) {
                               setEmailMessage(
-                                (isEnglishCopy ? 'Verification failed: ' : '確認に失敗しました: ') +
-                                  (err instanceof Error ? err.message : String(err)),
+                                tAccount('account.verificationFailed', { message: (err instanceof Error ? err.message : String(err)) }),
                               );
                             } finally {
                               setEmailOtpVerifying(false);
                             }
                           }}
                         >
-                          {emailOtpVerifying ? '...' : isEnglishCopy ? 'Verify' : '確認'}
+                          {emailOtpVerifying ? '...' : tAccount('account.verify')}
                         </button>
                       </div>
 
@@ -1295,7 +1264,7 @@ const AccountPage: React.FC = () => {
                             }
                           }}
                         >
-                          {isEnglishCopy ? 'Resend code' : 'コードを再送信'}
+                          {tAccount('account.resendCode')}
                         </button>
 
                         <button
@@ -1313,7 +1282,7 @@ const AccountPage: React.FC = () => {
                             setEmailMessage('');
                           }}
                         >
-                          {isEnglishCopy ? 'Cancel' : 'キャンセル'}
+                          {tCommon('common.cancel')}
                         </button>
                       </div>
                     </div>
@@ -1341,7 +1310,7 @@ const AccountPage: React.FC = () => {
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-lg font-semibold">
-                    {isEnglishCopy ? 'Your Plan' : 'あなたのプラン'}
+                    {tBilling('accountBilling.yourPlan')}
                   </h3>
 
                   <button
@@ -1353,7 +1322,7 @@ const AccountPage: React.FC = () => {
 
                     onClick={() => void handleRefreshBillingStatus()}
 
-                    aria-label={isEnglishCopy ? 'Refresh plan status' : 'プラン状態を更新'}
+                    aria-label={tBilling('accountBilling.refreshPlanStatus')}
                   >
                     <FaSyncAlt
                       className={`w-3 h-3 ${billingRefreshing ? 'animate-spin' : ''}`}
@@ -1363,66 +1332,52 @@ const AccountPage: React.FC = () => {
 
                     <span>
                       {billingRefreshing
-                        ? isEnglishCopy
-                          ? 'Updating…'
-                          : '更新中…'
-                        : isEnglishCopy
-                          ? 'Refresh'
-                          : '状態を更新'}
+                        ? tBilling('accountBilling.updating')
+                        : tBilling('accountBilling.refresh')}
                     </span>
                   </button>
                 </div>
 
                 <div className="bg-slate-800 p-4 rounded-lg space-y-2">
                   <div className="flex justify-between items-center">
-                    <span>{isEnglishCopy ? 'Current Plan' : 'ご利用中のプラン'}</span>
+                    <span>{tBilling('accountBilling.currentPlan')}</span>
 
                     <span className="font-semibold text-primary-400">{displayPlanLabel}</span>
                   </div>
 
                   {periodEndLabel && showBillingSchedule && !isCancelledGrace && (
                     <p className="text-xs text-gray-400">
-                      {isEnglishCopy
-                        ? `Next renewal: ${periodEndLabel}`
-                        : `次回更新日: ${periodEndLabel}`}
+                      {tBilling('accountBilling.nextRenewal', { date: periodEndLabel })}
                     </p>
                   )}
 
                   {showBillingSchedule && !isCancelledGrace && nextBillingLabel && (
                     <p className="text-xs text-gray-400">
-                      {isEnglishCopy
-                        ? `Next charge: ${nextBillingLabel}`
-                        : `次回請求額: ${nextBillingLabel}`}
+                      {tBilling('accountBilling.nextCharge', { amount: nextBillingLabel })}
                     </p>
                   )}
 
                   {pendingPlanCode && pendingEffectiveLabel && pendingIntervalLabel && (
                     <p className="text-xs text-blue-200">
-                      {isEnglishCopy
-                        ? `Switching to ${pendingIntervalLabel} on ${pendingEffectiveLabel}`
-                        : `${pendingEffectiveLabel}から${pendingIntervalLabel}に切り替わります`}
+                      {tBilling('accountBilling.switchingOn', { interval: pendingIntervalLabel, date: pendingEffectiveLabel })}
                     </p>
                   )}
 
                   {pendingPlanCode && nextBillingLabel && (
                     <p className="text-xs text-gray-400">
-                      {isEnglishCopy
-                        ? `Next charge: ${nextBillingLabel}`
-                        : `次回請求額: ${nextBillingLabel}`}
+                      {tBilling('accountBilling.nextCharge', { amount: nextBillingLabel })}
                     </p>
                   )}
 
                   {pendingPlanCode && (
                     <p className="text-xs text-gray-400">
-                      {isEnglishCopy ? 'No additional charge today' : '本日の追加請求：なし'}
+                      {tBilling('accountBilling.noAdditionalChargeToday')}
                     </p>
                   )}
 
                   {cancelEffectiveLabel && (isCancelledGrace || isCancelScheduled) && (
                     <p className="text-xs text-amber-300">
-                      {isEnglishCopy
-                        ? `Access until: ${cancelEffectiveLabel}`
-                        : `利用期限: ${cancelEffectiveLabel}（解約予定）`}
+                      {tBilling('accountBilling.accessUntil', { date: cancelEffectiveLabel })}
                     </p>
                   )}
 
@@ -1433,25 +1388,17 @@ const AccountPage: React.FC = () => {
                     >
                       <p className="font-semibold text-rose-200">
                         {checkoutRejection.code === 'unsupported_region_tax'
-                          ? isEnglishCopy
-                            ? 'Payment canceled: unsupported billing region'
-                            : '決済は自動キャンセルされました（対象外地域）'
-                          : isEnglishCopy
-                            ? 'Payment canceled: region mismatch'
-                            : '決済は自動キャンセルされました（地域不一致）'}
+                          ? tBilling('accountBilling.canceledUnsupportedRegionTitle')
+                          : tBilling('accountBilling.canceledRegionMismatchTitle')}
                       </p>
                       <p className="leading-relaxed">
                         {checkoutRejection.code === 'unsupported_region_tax'
                           ? isEnglishCopy
                             ? UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageEn
                             : UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageJa
-                          : isEnglishCopy
-                            ? 'Your billing address or card country did not match your account checkout region, so the subscription was automatically canceled.'
-                            : '請求先住所またはカード発行国がアカウントの決済地域と一致しなかったため、サブスクリプションを自動キャンセルしました。'}
+                          : tBilling('accountBilling.canceledRegionMismatchBody')}
                         {checkoutRejection.refunded
-                          ? isEnglishCopy
-                            ? ' A full refund has been issued.'
-                            : ' お支払い済み金額の返金処理も完了しています。'
+                          ? tBilling('accountBilling.fullRefundIssued')
                           : ''}
                       </p>
                     </div>
@@ -1463,9 +1410,7 @@ const AccountPage: React.FC = () => {
                       className="rounded-lg border border-amber-500/45 bg-amber-950/35 p-3 text-xs text-amber-100 space-y-1 mt-2"
                     >
                       <p className="font-semibold text-amber-200">
-                        {isEnglishCopy
-                          ? `Web checkout unavailable (${effectiveBillingCountry ?? 'Unsupported region'})`
-                          : `Web 決済対象外地域（${effectiveBillingCountry ?? '非対応地域'}）`}
+                        {tBilling('pricing.webCheckoutUnavailableTitle', { region: effectiveBillingCountry ?? tBilling('pricing.unsupportedRegionFallback') })}
                       </p>
                       <p className="leading-relaxed">
                         {isEnglishCopy
@@ -1491,20 +1436,18 @@ const AccountPage: React.FC = () => {
                         })
                       }
                     >
-                      {isEnglishCopy ? 'Subscribe to Premium' : 'プレミアムに登録する'}
+                      {tBilling('accountBilling.subscribePremium')}
                     </button>
                   )}
 
                   {showAppleBillingNotice && (
                     <div className="bg-orange-900/20 rounded-lg p-3 border border-orange-700/30 mt-2">
                       <p className="text-sm text-orange-200 font-semibold mb-1">
-                        {isEnglishCopy ? 'Subscribed via iOS app' : 'iOS版アプリでサブスクリプション契約中'}
+                        {tBilling('pricing.iosSubscribedTitle')}
                       </p>
 
                       <p className="text-xs text-gray-300 leading-relaxed">
-                        {isEnglishCopy
-                          ? 'Your subscription is active through the iOS app. Please manage or upgrade to Premium + Coaching inside the iOS app, or via Settings → Apple ID → Subscriptions.'
-                          : 'iOS版アプリでサブスクリプション契約中のため、上位プラン（プレミアム＋コーチング）への変更や管理は iOS アプリ内、または端末の 設定 → Apple ID → サブスクリプション から行ってください。'}
+                        {tBilling('pricing.iosSubscribedBody')}
                       </p>
                     </div>
                   )}
@@ -1516,19 +1459,13 @@ const AccountPage: React.FC = () => {
                           role="alert"
                           className="rounded border border-amber-500/50 bg-amber-950/40 px-2.5 py-2 text-xs text-amber-100"
                         >
-                          {isEnglishCopy
-                            ? 'Both legacy and new renewal schedules are active. Cancellation is not yet complete until both are confirmed stopped. Please contact support.'
-                            : '旧契約と新契約の両方で更新が有効です。双方の停止確認が完了するまで解約完了ではありません。サポートまでご連絡ください。'}
+                          {tBilling('accountBilling.dualScheduleWarning')}
                         </div>
                       )}
                       <p className="text-sm text-blue-200 font-semibold mb-1">
                         {billingPayload?.provider === 'stripe'
-                          ? isEnglishCopy
-                            ? 'Web billing (Stripe)'
-                            : 'Web課金（Stripe）'
-                          : isEnglishCopy
-                            ? 'Web billing (Lemon Squeezy)'
-                            : 'Web課金（Lemon Squeezy）'}
+                          ? tBilling('accountBilling.webBillingStripe')
+                          : tBilling('accountBilling.webBillingLemon')}
                       </p>
 
                       {showChangeToMonthly && (
@@ -1542,12 +1479,8 @@ const AccountPage: React.FC = () => {
                           onClick={() => void handleChangePlan('monthly')}
                         >
                           {billingActionLoading === 'change_monthly'
-                            ? isEnglishCopy
-                              ? 'Processing…'
-                              : '処理中…'
-                            : isEnglishCopy
-                              ? 'Switch to monthly plan'
-                              : '月額プランに変更する'}
+                            ? tCommon('common.processing')
+                            : tBilling('accountBilling.switchToMonthly')}
                         </button>
                       )}
 
@@ -1562,12 +1495,8 @@ const AccountPage: React.FC = () => {
                           onClick={() => void handleCancelPendingPlanChange()}
                         >
                           {billingActionLoading === 'cancel_pending'
-                            ? isEnglishCopy
-                              ? 'Processing…'
-                              : '処理中…'
-                            : isEnglishCopy
-                              ? `Cancel switch to ${pendingIntervalLabel}`
-                              : `${pendingIntervalLabel}への変更を取り消す`}
+                            ? tCommon('common.processing')
+                            : tBilling('accountBilling.cancelSwitchTo', { interval: pendingIntervalLabel })}
                         </button>
                       )}
 
@@ -1582,12 +1511,8 @@ const AccountPage: React.FC = () => {
                           onClick={() => void handleResumeSubscription()}
                         >
                           {billingActionLoading === 'resume'
-                            ? isEnglishCopy
-                              ? 'Processing…'
-                              : '処理中…'
-                            : isEnglishCopy
-                              ? 'Resume subscription'
-                              : '解約を取り消す'}
+                            ? tCommon('common.processing')
+                            : tBilling('accountBilling.resumeSubscription')}
                         </button>
                       )}
 
@@ -1602,12 +1527,8 @@ const AccountPage: React.FC = () => {
                           onClick={() => setShowCancelConfirm(true)}
                         >
                           {billingActionLoading === 'cancel'
-                            ? isEnglishCopy
-                              ? 'Processing…'
-                              : '処理中…'
-                            : isEnglishCopy
-                              ? 'Cancel subscription'
-                              : '解約する'}
+                            ? tCommon('common.processing')
+                            : tBilling('accountBilling.cancelSubscription')}
                         </button>
                       )}
 
@@ -1622,12 +1543,8 @@ const AccountPage: React.FC = () => {
                           onClick={() => void openBillingLink('payment_method')}
                         >
                           {billingActionLoading === 'payment_method'
-                            ? isEnglishCopy
-                              ? 'Opening…'
-                              : '開いています…'
-                            : isEnglishCopy
-                              ? 'Update payment method'
-                              : '支払い方法を変更する'}
+                            ? tBilling('paymentIssue.opening')
+                            : tBilling('paymentIssue.updateMethod')}
                         </button>
                       )}
                     </div>
@@ -1637,10 +1554,10 @@ const AccountPage: React.FC = () => {
                     <div className="pt-2 border-t border-slate-700/60 mt-2 space-y-1.5">
                       <div className="flex items-center justify-between text-xs text-gray-400">
                         <span>
-                          {isEnglishCopy ? 'Billing region / currency' : '居住国・課金通貨'}
+                          {tBilling('accountBilling.billingRegionLabel')}
                         </span>
                         <span className="text-gray-200 font-medium">
-                          {normalizedProfileCountry ?? (isEnglishCopy ? 'Unset' : '未設定')} /{' '}
+                          {normalizedProfileCountry ?? (tBilling('accountBilling.unset'))} /{' '}
                           {billingCurrency}
                         </span>
                       </div>
@@ -1653,12 +1570,8 @@ const AccountPage: React.FC = () => {
                           onClick={() => void handleSyncBillingRegion()}
                         >
                           {billingActionLoading === 'sync_billing_region'
-                            ? isEnglishCopy
-                              ? 'Updating…'
-                              : '更新中…'
-                            : isEnglishCopy
-                              ? `Sync to current region (${normalizedGeoCountry} / ${expectedSyncCurrency})`
-                              : `現在の地域（${normalizedGeoCountry} / ${expectedSyncCurrency}）に合わせる`}
+                            ? tBilling('accountBilling.updating')
+                            : tBilling('pricing.syncRegionButton', { country: normalizedGeoCountry ?? '', currency: expectedSyncCurrency ?? '' })}
                         </button>
                       )}
                     </div>
@@ -1667,7 +1580,7 @@ const AccountPage: React.FC = () => {
                   {showCoachingSection && billingPayload && (
                       <div className="bg-emerald-900/20 rounded-lg p-3 border border-emerald-700/30 mt-2 space-y-2">
                         <p className="text-sm text-emerald-200 font-semibold mb-1">
-                          {isEnglishCopy ? 'Premium + Coaching' : '上位プラン（プレミアム＋コーチング）'}
+                          {tBilling('accountBilling.coachingSectionTitle')}
                         </p>
 
                         {billingPayload.coaching_subscription ? (
@@ -1681,9 +1594,7 @@ const AccountPage: React.FC = () => {
                               if (coachingSub.entitlement_state === 'payment_issue_no_access') {
                                 return (
                                   <p className="text-xs text-red-300">
-                                    {isEnglishCopy
-                                      ? 'Coaching billing failed. Update payment to restore access.'
-                                      : 'コーチングのお支払いに問題があります。支払い情報を更新してください。'}
+                                    {tBilling('accountBilling.coachingPaymentFailed')}
                                   </p>
                                 );
                               }
@@ -1691,9 +1602,7 @@ const AccountPage: React.FC = () => {
                               if (coachingSub.entitlement_state === 'payment_issue_with_access') {
                                 return (
                                   <p className="text-xs text-amber-300">
-                                    {isEnglishCopy
-                                      ? 'There is a payment issue on coaching. Please update your payment method.'
-                                      : 'コーチングのお支払いに問題があります。支払い情報を更新してください。'}
+                                    {tBilling('accountBilling.coachingPaymentIssue')}
                                   </p>
                                 );
                               }
@@ -1701,9 +1610,7 @@ const AccountPage: React.FC = () => {
                               if (pendingCancel) {
                                 return (
                                   <p className="text-xs text-gray-400">
-                                    {isEnglishCopy
-                                      ? 'Coaching cancellation is scheduled for the end of the current period.'
-                                      : 'コーチングは現在の請求期間の終了時に解約されます。'}
+                                    {tBilling('accountBilling.coachingCancelNotice')}
                                   </p>
                                 );
                               }
@@ -1711,16 +1618,10 @@ const AccountPage: React.FC = () => {
                                 return (
                                   <p className="text-xs text-gray-400">
                                     {coachingSub.provider === 'apple'
-                                      ? isEnglishCopy
-                                        ? 'Managed via the iOS app / Apple ID Subscriptions.'
-                                        : 'iOS アプリ内（Apple ID サブスクリプション）で管理中です。'
+                                      ? tBilling('accountBilling.coachingManagedIos')
                                       : coachingSub.is_bundled_with_premium
-                                        ? isEnglishCopy
-                                          ? `Premium + Coaching is billed monthly as one subscription${nextBillingLabel ? ` (${nextBillingLabel})` : ''}.`
-                                          : `プレミアム＋コーチングを月額合計でまとめて請求中です${nextBillingLabel ? `（${nextBillingLabel}）` : ''}。`
-                                        : isEnglishCopy
-                                          ? 'Coaching upgrade is active alongside your Premium subscription.'
-                                          : 'プレミアム契約にコーチングを追加して利用中です。'}
+                                        ? tBilling('accountBilling.coachingBilledTogether', { amount: nextBillingLabel ? (activeAudienceLocale === 'ja' ? `（${nextBillingLabel}）` : ` (${nextBillingLabel})`) : '' })
+                                        : tBilling('accountBilling.coachingAlongsidePremium')}
                                   </p>
                                 );
                             })()}
@@ -1757,19 +1658,13 @@ const AccountPage: React.FC = () => {
                                   {periodEndLabel && (
                                     <p className="text-xs text-gray-400">
                                       {coachingPendingCancel
-                                        ? isEnglishCopy
-                                          ? `Coaching ends: ${periodEndLabel}`
-                                          : `コーチング終了日: ${periodEndLabel}`
-                                        : isEnglishCopy
-                                          ? `Next renewal: ${periodEndLabel}`
-                                          : `次回更新日: ${periodEndLabel}`}
+                                        ? tBilling('accountBilling.coachingEnds', { date: periodEndLabel })
+                                        : tBilling('accountBilling.nextRenewal', { date: periodEndLabel })}
                                     </p>
                                   )}
                                   {showCoachingNextAmount && coachingNextAmount != null && (
                                     <p className="text-xs text-gray-400">
-                                      {isEnglishCopy
-                                        ? `Next charge: ${formatBillingAmountValue(coachingNextAmount, 'core_monthly', localeCode, coachingCurrency)}`
-                                        : `次回請求額: ${formatBillingAmountValue(coachingNextAmount, 'core_monthly', localeCode, coachingCurrency)}`}
+                                      {tBilling('accountBilling.nextCharge', { amount: formatBillingAmountValue(coachingNextAmount, 'core_monthly', localeCode, coachingCurrency) })}
                                     </p>
                                   )}
                                 </>
@@ -1785,12 +1680,8 @@ const AccountPage: React.FC = () => {
                                 onClick={() => void handleResumeCoachingSubscription()}
                               >
                                 {billingActionLoading === 'coaching_resume'
-                                  ? isEnglishCopy
-                                    ? 'Processing…'
-                                    : '処理中…'
-                                  : isEnglishCopy
-                                    ? 'Resume coaching'
-                                    : 'コーチングの解約を取り消す'}
+                                  ? tCommon('common.processing')
+                                  : tBilling('accountBilling.resumeCoaching')}
                               </button>
                             )}
 
@@ -1803,12 +1694,8 @@ const AccountPage: React.FC = () => {
                                 onClick={() => setShowCoachingCancelConfirm(true)}
                               >
                                 {billingActionLoading === 'coaching_cancel'
-                                  ? isEnglishCopy
-                                    ? 'Processing…'
-                                    : '処理中…'
-                                  : isEnglishCopy
-                                    ? 'Cancel coaching'
-                                    : 'コーチングを解約する'}
+                                  ? tCommon('common.processing')
+                                  : tBilling('accountBilling.cancelCoaching')}
                               </button>
                             )}
 
@@ -1823,25 +1710,15 @@ const AccountPage: React.FC = () => {
                                   onClick={() => void handleCoachingPaymentMethod()}
                                 >
                                   {billingActionLoading === 'coaching_payment'
-                                    ? isEnglishCopy
-                                      ? 'Opening…'
-                                      : '開いています…'
-                                    : isEnglishCopy
-                                      ? 'Update coaching payment method'
-                                      : 'コーチングの支払い方法を変更する'}
+                                    ? tBilling('paymentIssue.opening')
+                                    : tBilling('accountBilling.updateCoachingPayment')}
                                 </button>
                               )}
                           </>
                         ) : (
                           <>
                             <p className="text-xs text-gray-300 leading-relaxed">
-                              {isEnglishCopy
-                                ? billingCurrency === 'USD'
-                                  ? 'Upgrade your monthly Premium plan to Premium + Coaching ($59.99/month). The prorated difference for the remaining period is billed immediately.'
-                                  : 'Upgrade your monthly Premium plan to Premium + Coaching (¥9,960/month, tax incl.). The prorated difference for the remaining period is billed immediately.'
-                                : billingCurrency === 'USD'
-                                  ? '上位プラン（プレミアム＋コーチング：月額$59.99）へ即時アップグレードできます。初回は残期間分の差額のみ日割り請求されます。'
-                                  : '上位プラン（プレミアム＋コーチング：月額9,960円・税込）へ即時アップグレードできます。初回は残期間分の差額のみ日割り請求されます。'}
+                              {billingCurrency === 'USD' ? tBilling('accountBilling.upgradeProratedUsd') : tBilling('accountBilling.upgradeProratedJpy')}
                             </p>
 
                             {!isIOSWebView() ? (
@@ -1852,15 +1729,11 @@ const AccountPage: React.FC = () => {
                                   window.location.hash = '#coaching-info';
                                 }}
                               >
-                                {isEnglishCopy
-                                  ? 'Upgrade to Premium + Coaching →'
-                                  : '上位プランの詳細・アップグレード →'}
+                                {tBilling('accountBilling.upgradeCta')}
                               </button>
                             ) : (
                               <p className="text-xs text-amber-300">
-                                {isEnglishCopy
-                                  ? 'Manage your plan inside the iOS app or via Settings → Apple ID → Subscriptions.'
-                                  : '上位プランへの変更・管理は iOS アプリ内、または設定 → Apple ID → サブスクリプションから行ってください。'}
+                                {tBilling('accountBilling.manageViaIosShort')}
                               </p>
                             )}
                           </>
@@ -1871,9 +1744,7 @@ const AccountPage: React.FC = () => {
                   {showLemonBillingHistory && (
                     <div className="bg-blue-900/20 rounded-lg p-3 border border-blue-700/30 mt-2 space-y-2">
                       <p className="text-sm text-blue-200 font-semibold mb-1">
-                        {isEnglishCopy
-                          ? 'Web billing history (Lemon Squeezy)'
-                          : 'Web課金の請求履歴（Lemon Squeezy）'}
+                        {tBilling('accountBilling.invoiceHistoryTitle')}
                       </p>
 
                       <button
@@ -1886,39 +1757,27 @@ const AccountPage: React.FC = () => {
                         onClick={() => void handleToggleInvoices()}
                       >
                         {invoicesLoading
-                          ? isEnglishCopy
-                            ? 'Loading…'
-                            : '読み込み中…'
-                          : isEnglishCopy
-                            ? invoicesExpanded
-                              ? 'Hide billing history'
-                              : 'View billing history'
-                            : invoicesExpanded
-                              ? '請求履歴を閉じる'
-                              : '請求履歴を見る'}
+                          ? tCommon('common.loading')
+                          : invoicesExpanded ? tBilling('accountBilling.hideInvoices') : tBilling('accountBilling.viewInvoices')}
                       </button>
 
                       {invoicesExpanded && (
                         <div className="rounded-lg border border-blue-700/20 bg-slate-900/40 p-2 space-y-2">
                           {invoicesLoading && (
                             <p className="text-xs text-gray-400">
-                              {isEnglishCopy ? 'Loading…' : '読み込み中…'}
+                              {tCommon('common.loading')}
                             </p>
                           )}
 
                           {!invoicesLoading && invoicesError && (
                             <p className="text-xs text-red-300">
-                              {isEnglishCopy
-                                ? 'Failed to load billing history'
-                                : '請求履歴を取得できませんでした'}
+                              {tBilling('accountBilling.loadInvoicesFailed')}
                             </p>
                           )}
 
                           {!invoicesLoading && !invoicesError && invoices?.length === 0 && (
                             <p className="text-xs text-gray-400">
-                              {isEnglishCopy
-                                ? 'No billing history yet'
-                                : '請求履歴はまだありません'}
+                              {tBilling('accountBilling.noInvoicesYet')}
                             </p>
                           )}
 
@@ -1943,18 +1802,10 @@ const AccountPage: React.FC = () => {
 
                                     const normalized = invoice.status.toLowerCase();
 
-                                    if (isEnglishCopy) {
-                                      if (normalized === 'paid') return 'Paid';
-
-                                      if (normalized === 'refunded') return 'Refunded';
-
-                                      if (normalized === 'pending') return 'Pending';
-
-                                      if (normalized === 'failed') return 'Failed';
-
-                                      return invoice.status;
-                                    }
-
+                                    if (normalized === 'paid') return tBilling('accountBilling.invoicePaid');
+                                    if (normalized === 'refunded') return tBilling('accountBilling.invoiceRefunded');
+                                    if (normalized === 'pending') return tBilling('accountBilling.invoicePending');
+                                    if (normalized === 'failed') return tBilling('accountBilling.invoiceFailed');
                                     return invoice.status_formatted ?? invoice.status;
                                   })();
 
@@ -1990,7 +1841,7 @@ const AccountPage: React.FC = () => {
 
                                           className="text-blue-300 hover:text-blue-200 underline shrink-0"
                                         >
-                                          {isEnglishCopy ? 'Receipt' : '領収書'}
+                                          {tBilling('accountBilling.receipt')}
                                         </a>
                                       )}
                                     </li>
@@ -2009,28 +1860,20 @@ const AccountPage: React.FC = () => {
 
               <div className="space-y-2 border-t border-slate-700 pt-4">
                 <h3 className="text-lg font-semibold text-red-400">
-                  {isEnglishCopy ? 'Delete Account' : '退会（アカウント削除）'}
+                  {tAccount('account.deleteTitle')}
                 </h3>
 
                 <p className="text-xs text-gray-400">
-                  {isEnglishCopy
-                    ? 'Deleting your account will prevent you from logging in. Public data will be anonymized as "Deleted User". You must be on the Free plan to delete your account.'
-                    : '退会するとログインできなくなります。公開データは「退会ユーザー」として匿名化されます。退会はフリープランのみ可能です。'}
+                  {tAccount('account.deleteDescription')}
                 </p>
 
                 {!canWithdrawAccount && (
                   <p className="text-xs text-amber-400">
                     {hasActiveCoachingSubscription && !isPremiumMember
-                      ? isEnglishCopy
-                        ? 'You still have an active coaching subscription. Cancel coaching first, then delete your account after the coaching period ends.'
-                        : '個別コーチング契約が残っているため退会できません。先にコーチングを解約のうえ、利用期間終了後に退会してください。'
+                      ? tAccount('account.deleteBlockedCoaching')
                       : isPremiumMember
-                        ? isEnglishCopy
-                          ? 'Your subscription period has not ended yet. Please cancel first and wait until your plan expires.'
-                          : 'まだサブスクリプションの利用期間が残っているため、退会できません。先に解約のうえ、利用期間終了後に退会してください。'
-                        : isEnglishCopy
-                          ? 'Your account is not on the Free plan yet. Use Refresh to update your plan status, then try again after it shows Free.'
-                          : 'まだフリープランではないため、退会できません。「状態を更新」でプラン表示を確認し、フリーになってから退会してください。'}
+                        ? tAccount('account.deleteBlockedPeriod')
+                        : tAccount('account.deleteBlockedNotFree')}
                   </p>
                 )}
 
@@ -2043,9 +1886,7 @@ const AccountPage: React.FC = () => {
                     onClick={async () => {
                       if (
                         !confirm(
-                          isEnglishCopy
-                            ? 'Are you sure you want to delete your account? This action cannot be undone.'
-                            : '本当に退会しますか？この操作は取り消せません。',
+                          tAccount('account.deleteConfirm'),
                         )
                       )
                         return;
@@ -2077,9 +1918,7 @@ const AccountPage: React.FC = () => {
                           window.location.href = '/withdrawal-complete';
                         } else {
                           const err = await response.json().catch(() => ({
-                            error: isEnglishCopy
-                              ? 'Failed to delete account'
-                              : '退会に失敗しました',
+                            error: tAccount('account.deleteFailed'),
                           }));
 
                           const errorMessage = err.details
@@ -2088,14 +1927,12 @@ const AccountPage: React.FC = () => {
 
                           alert(
                             errorMessage ||
-                              (isEnglishCopy ? 'Failed to delete account' : '退会に失敗しました'),
+                              (tAccount('account.deleteFailed')),
                           );
                         }
                       } catch (e) {
                         alert(
-                          isEnglishCopy
-                            ? 'An error occurred while deleting account'
-                            : '退会処理中にエラーが発生しました',
+                          tAccount('account.deleteError'),
                         );
                       }
                     }}
@@ -2103,29 +1940,21 @@ const AccountPage: React.FC = () => {
                     title={
                       !canWithdrawAccount
                         ? hasActiveCoachingSubscription && !isPremiumMember
-                          ? isEnglishCopy
-                            ? 'Cancel coaching first, then delete your account after coaching ends.'
-                            : 'コーチングを解約し、利用期間終了後に退会してください。'
+                          ? tAccount('account.deleteBlockedCoachingShort')
                           : isPremiumMember
-                            ? isEnglishCopy
-                              ? 'Your subscription period has not ended yet. Please cancel first.'
-                              : 'まだサブスクリプションの利用期間が残っています。先に解約してください。'
-                            : isEnglishCopy
-                              ? 'You must be on the Free plan to delete your account.'
-                              : 'フリープランになるまで退会できません。'
+                            ? tAccount('account.deleteBlockedPeriodShort')
+                            : tAccount('account.deleteBlockedFreeOnly')
                         : ''
                     }
                   >
-                    {isEnglishCopy ? 'Delete Account' : '退会する'}
+                    {tAccount('account.deleteButton')}
                   </button>
                 </div>
               </div>
             </div>
           ) : (
             <p className="text-center text-sm">
-              {isEnglishCopy
-                ? 'Could not retrieve profile information.'
-                : 'プロフィール情報が取得できませんでした。'}
+              {tAccount('profile.fetchFailed')}
             </p>
           )}
         </div>
@@ -2136,7 +1965,7 @@ const AccountPage: React.FC = () => {
 
             className="btn btn-sm btn-outline w-full block text-center"
           >
-            {isEnglishCopy ? 'Contact Us' : 'お問い合わせ'}
+            {tAccount('account.contactUs')}
           </a>
 
           <button
@@ -2148,13 +1977,14 @@ const AccountPage: React.FC = () => {
               window.location.href = '/';
             }}
           >
-            {isEnglishCopy ? 'Log Out' : 'ログアウト'}
+            {tCommon('common.logout')}
           </button>
         </div>
       </div>
 
       <PlanChangeConfirmModal
         open={planChangeTarget !== null}
+        locale={activeAudienceLocale}
 
         target="monthly"
 
@@ -2175,6 +2005,7 @@ const AccountPage: React.FC = () => {
 
       <CancelSubscriptionConfirmModal
         open={showCancelConfirm}
+        locale={activeAudienceLocale}
 
         periodEndLabel={periodEndLabel}
 
@@ -2193,6 +2024,7 @@ const AccountPage: React.FC = () => {
 
       <CancelSubscriptionConfirmModal
         open={showCoachingCancelConfirm}
+        locale={activeAudienceLocale}
 
         periodEndLabel={formatPeriodEnd(
           billingPayload?.coaching_subscription?.pending_cancel_effective_at ??

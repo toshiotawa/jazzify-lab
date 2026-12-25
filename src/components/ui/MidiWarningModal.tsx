@@ -2,42 +2,23 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { FaTimes, FaExclamationTriangle } from 'react-icons/fa';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { detectMidiWarningTarget } from '@/utils/browserDetect';
 
 const SESSION_KEY = 'midi_warning_dismissed';
 
-const COPY = {
-  ja: {
-    title: 'ご注意',
-    closeLabel: '閉じる',
-    macSafari:
-      'このブラウザはMIDIキーボードのサポート対象外です。Chrome、Firefoxなどのブラウザが対応しています。',
-    iosBrowser: 'このブラウザはMIDIキーボードのサポート対象外です。アプリ版をご利用ください。',
-    ok: 'OK',
-  },
-  en: {
-    title: 'Notice',
-    closeLabel: 'Close',
-    macSafari:
-      'This browser does not support USB MIDI keyboards. Please use Chrome, Firefox, or another supported desktop browser.',
-    iosBrowser:
-      'This browser does not support USB MIDI keyboards. Please use the Jazzify app for MIDI support.',
-    ok: 'OK',
-  },
-} as const;
-
 const MidiWarningModal: React.FC = () => {
   const [visible, setVisible] = useState(false);
-  const [message, setMessage] = useState('');
+  const [targetKind, setTargetKind] = useState<'mac-safari' | 'ios-browser' | null>(null);
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore(s => s.country);
-  const isEnglishCopy = shouldUseEnglishCopy({
+  const audienceLocale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
-  const t = isEnglishCopy ? COPY.en : COPY.ja;
+  const { t } = useTranslation(audienceLocale, 'common');
 
   useEffect(() => {
     try {
@@ -49,10 +30,9 @@ const MidiWarningModal: React.FC = () => {
     const target = detectMidiWarningTarget();
     if (!target) return;
 
-    const row = isEnglishCopy ? COPY.en : COPY.ja;
-    setMessage(target === 'mac-safari' ? row.macSafari : row.iosBrowser);
+    setTargetKind(target);
     setVisible(true);
-  }, [isEnglishCopy]);
+  }, []);
 
   const handleClose = useCallback(() => {
     setVisible(false);
@@ -63,7 +43,8 @@ const MidiWarningModal: React.FC = () => {
     }
   }, []);
 
-  if (!visible) return null;
+  if (!visible || !targetKind) return null;
+  const message = targetKind === 'mac-safari' ? t('midiWarn.macSafari') : t('midiWarn.iosBrowser');
 
   return (
     <div
@@ -77,12 +58,12 @@ const MidiWarningModal: React.FC = () => {
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-700">
           <div className="flex items-center gap-3">
             <FaExclamationTriangle className="text-yellow-400 text-lg" />
-            <h3 className="text-lg font-bold text-white">{t.title}</h3>
+            <h3 className="text-lg font-bold text-white">{t('midiWarn.title')}</h3>
           </div>
           <button
             onClick={handleClose}
             className="p-2 rounded-lg hover:bg-slate-700 transition-colors text-gray-400 hover:text-white"
-            aria-label={t.closeLabel}
+            aria-label={t('common.close')}
             type="button"
           >
             <FaTimes />
@@ -96,7 +77,7 @@ const MidiWarningModal: React.FC = () => {
             className="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-700 font-semibold text-white transition-colors"
             type="button"
           >
-            {t.ok}
+            OK
           </button>
         </div>
       </div>

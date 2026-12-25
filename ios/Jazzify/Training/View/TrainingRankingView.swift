@@ -18,7 +18,7 @@ struct TrainingRankingView: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 12) {
-                Picker(locale == .ja ? "トレーニング" : "Training", selection: Binding(
+                Picker(L10n.t("training.title", locale: locale, namespace: "game"), selection: Binding(
                     get: { selectedId ?? allTrainings.first?.id },
                     set: { selectedId = $0 }
                 )) {
@@ -30,7 +30,7 @@ struct TrainingRankingView: View {
                 .padding(.horizontal)
 
                 if let myRank {
-                    Text(locale == .ja ? "あなたの順位 … \(myRank)位" : "Your rank … #\(myRank)")
+                    Text(L10n.t("training.yourRank", locale: locale, namespace: "game", params: ["rank": String(myRank)]))
                         .font(.subheadline.weight(.semibold))
                         .padding(.horizontal)
                         .padding(.vertical, 8)
@@ -58,10 +58,10 @@ struct TrainingRankingView: View {
                     .listStyle(.plain)
                 }
             }
-            .navigationTitle(locale == .ja ? "ランキング" : "Ranking")
+            .navigationTitle(L10n.t("training.ranking", locale: locale, namespace: "game"))
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button(locale == .ja ? "戻る" : "Back", action: onBack)
+                    Button(L10n.t("controls.back", locale: locale, namespace: "game"), action: onBack)
                 }
             }
             .task(id: selectedId) { await reload() }

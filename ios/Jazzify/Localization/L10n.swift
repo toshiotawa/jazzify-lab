@@ -89,6 +89,26 @@ enum L10n {
         lock.unlock()
     }
 
+    static func resolveFallbackLocale(isEnglishCopy: Bool, override: AppLocale? = nil) -> AppLocale {
+        if let override {
+            return override
+        }
+        if !isEnglishCopy {
+            return .ja
+        }
+        if let saved = UserDefaults.standard.string(forKey: "preferred_locale"),
+           let normalized = AppLocale.normalize(saved),
+           normalized != .ja {
+            return normalized
+        }
+        if let osLang = Locale.preferredLanguages.first,
+           let normalized = AppLocale.normalize(osLang),
+           normalized != .ja {
+            return normalized
+        }
+        return .en
+    }
+
     typealias LocalizedI18nMap = [String: [String: String]]
 
     /// DB `i18n` JSONB (`{ "de": { "title": "..." } }`) を安全にデコードする。

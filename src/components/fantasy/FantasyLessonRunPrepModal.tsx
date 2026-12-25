@@ -3,12 +3,16 @@
  */
 
 import React, { useEffect, useState } from 'react';
+import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import type { FantasyPlayMode, FantasyStage } from './FantasyGameEngine';
 
 interface FantasyLessonRunPrepModalProps {
   isOpen: boolean;
   stage: FantasyStage | null;
   isEnglishCopy: boolean;
+  locale?: AppLocale;
   /** URL 等: practice=1 のとき true（練習で開く） */
   initialPracticeMode: boolean;
   onCancel: () => void;
@@ -20,10 +24,13 @@ const FantasyLessonRunPrepModal: React.FC<FantasyLessonRunPrepModalProps> = ({
   isOpen,
   stage,
   isEnglishCopy,
+  locale,
   initialPracticeMode,
   onCancel,
   onConfirm,
 }) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
+  const { t } = useTranslation(resolvedLocale, 'game');
   const [practiceLocal, setPracticeLocal] = useState(initialPracticeMode);
 
   useEffect(() => {
@@ -36,18 +43,16 @@ const FantasyLessonRunPrepModal: React.FC<FantasyLessonRunPrepModalProps> = ({
     return null;
   }
 
-  const title = isEnglishCopy ? 'Start fantasy lesson task' : 'ファンタジー課題を開始';
+  const title = t('fantasy.startTask');
   const stageTitle =
     isEnglishCopy && stage.name_en?.trim()
       ? stage.name_en
       : stage.name;
-  const cancelLabel = isEnglishCopy ? 'Back' : '戻る';
-  const startLabel = isEnglishCopy ? 'Start' : '開始';
-  const challengeLabel = isEnglishCopy ? 'Performance (challenge)' : '本番（チャレンジ）';
-  const practiceLabel = isEnglishCopy ? 'Practice' : '練習';
-  const lessonNote = isEnglishCopy
-    ? 'Lesson progress is saved only in challenge mode.'
-    : 'レッスン進捗が保存されるのは本番（チャレンジ）モードのみです。';
+  const cancelLabel = t('controls.back');
+  const startLabel = t('play.start');
+  const challengeLabel = t('fantasy.challengeMode');
+  const practiceLabel = t('controls.practice');
+  const lessonNote = t('fantasy.lessonProgressNote');
 
   return (
     <div
@@ -60,7 +65,7 @@ const FantasyLessonRunPrepModal: React.FC<FantasyLessonRunPrepModalProps> = ({
         <h2 className="mb-3 text-xl font-bold text-purple-100">{title}</h2>
         <div className="mb-4 space-y-1 text-sm text-gray-200">
           <div>
-            <span className="text-gray-400">{isEnglishCopy ? 'Stage' : 'ステージ'}: </span>
+            <span className="text-gray-400">{t('defense.stageLabel')}: </span>
             <span className="font-medium">{stageTitle}</span>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-purple-200/90">{lessonNote}</p>
@@ -68,7 +73,7 @@ const FantasyLessonRunPrepModal: React.FC<FantasyLessonRunPrepModalProps> = ({
 
         <fieldset className="mb-5 space-y-2">
           <legend className="mb-2 text-sm font-semibold text-gray-300">
-            {isEnglishCopy ? 'Run mode' : 'プレイモード'}
+            {t('fantasy.runMode')}
           </legend>
           <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-white/10 bg-black/30 px-3 py-2 hover:bg-white/5">
             <input

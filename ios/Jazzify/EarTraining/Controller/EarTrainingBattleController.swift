@@ -87,6 +87,7 @@ final class EarTrainingBattleController: ObservableObject {
     let phrases: [EarTrainingPhraseDetail]
     let lessonContext: EarTrainingLessonContext?
     let isEnglishCopy: Bool
+    private var locale: AppLocale { L10n.resolveFallbackLocale(isEnglishCopy: isEnglishCopy) }
     let hudLabels: EarTrainingBattleHudLabels
     let copy: EarTrainingGameCopy
     let enemyId: String
@@ -137,7 +138,7 @@ final class EarTrainingBattleController: ObservableObject {
     }
 
     var countInDisplay: String {
-        isEnglishCopy ? "Count \(countInValue)" : "カウント \(countInValue)"
+        L10n.t("earTrainingUi.countDisplay", locale: locale, namespace: "game", params: ["count": String(countInValue)])
     }
 
     var phraseIntroLine: String {
@@ -972,16 +973,16 @@ struct EarTrainingGameCopy {
             )
         }
         return EarTrainingGameCopy(
-            idlePrompt: "準備ができたら開始してください",
-            stageClear: "ステージクリア！",
-            gameOver: "ゲームオーバー",
-            timeOver: "タイムオーバー",
-            failAdvance: "Fail: 次のフレーズへ進みます",
-            noPhrases: "フレーズが登録されていません",
-            audioFailed: "音源を再生できませんでした。もう一度開始してください。",
-            countIn: "カウントイン",
-            missEnemyAttack: "ミス: 敵の攻撃",
-            tryAgain: "もう一度",
+            idlePrompt: L10n.t("earTrainingUi.idlePrompt", locale: .ja, namespace: "game"),
+            stageClear: L10n.t("defense.stageClearTitle", locale: .ja, namespace: "game"),
+            gameOver: L10n.t("fantasy.gameOverTitle", locale: .ja, namespace: "game"),
+            timeOver: L10n.t("earTrainingUi.timeOver", locale: .ja, namespace: "game"),
+            failAdvance: L10n.t("earTrainingUi.failAdvance", locale: .ja, namespace: "game"),
+            noPhrases: L10n.t("earTraining.noPhrases", locale: .ja, namespace: "game"),
+            audioFailed: L10n.t("earTrainingUi.audioFailed", locale: .ja, namespace: "game"),
+            countIn: L10n.t("earTrainingUi.countIn", locale: .ja, namespace: "game"),
+            missEnemyAttack: L10n.t("earTraining.missEnemyAttack", locale: .ja, namespace: "game"),
+            tryAgain: L10n.t("controls.retry", locale: .ja, namespace: "game"),
             lessonSaved: "クエスト進捗を保存しました",
             lessonSaving: "クエスト進捗を保存中…",
             _transitionNextBar: { rank in "\(rank): 小節末直前で次へ" },

@@ -215,8 +215,8 @@ struct DefenseGameView: View {
                 WeakReviewCompleteOverlayView(
                     subtitle: stageTitle,
                     summaryText: session.stage.questionDrill != nil
-                        ? (locale == .ja ? "苦手な問題\(queue.items.count)問を復習しました" : "Reviewed \(queue.items.count) questions")
-                        : (locale == .ja ? "\(queue.items.count)件の苦手なフレーズを復習しました" : "Reviewed \(queue.items.count) weak phrases"),
+                        ? (L10n.t("defense.reviewedQuestions", locale: locale, namespace: "game", params: ["count": String(queue.items.count)]))
+                        : (L10n.t("defense.reviewedPhrases", locale: locale, namespace: "game", params: ["count": String(queue.items.count)])),
                     locale: locale,
                     backgroundColors: [Color(hex: "09070f"), Color(hex: "141028")],
                     onRetry: { startWeakReview(queue: queue) },
@@ -382,7 +382,7 @@ struct DefenseGameView: View {
                 GameLaunchLoadingOverlay(
                     locale: locale,
                     tint: .green,
-                    message: locale == .ja ? "ステージを準備中…" : "Preparing stage…"
+                    message: L10n.t("defense.preparingStage", locale: locale, namespace: "game")
                 )
             }
 
@@ -390,12 +390,12 @@ struct DefenseGameView: View {
                 ZStack {
                     Color.black.opacity(0.6).ignoresSafeArea()
                     VStack(spacing: 16) {
-                        Text(locale == .ja ? "伴奏を読み込めませんでした。" : "Could not load backing track.")
+                        Text(L10n.t("defense.backingLoadFailed", locale: locale, namespace: "game"))
                             .font(.subheadline)
                             .foregroundStyle(.white)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 24)
-                        Button(locale == .ja ? "再試行" : "Retry") {
+                        Button(L10n.t("survival.retrySimple", locale: locale, namespace: "game")) {
                             Task { await session.start() }
                         }
                         .buttonStyle(.borderedProminent)
@@ -422,25 +422,23 @@ struct DefenseGameView: View {
         ZStack {
             Color.black.opacity(0.7).ignoresSafeArea()
             VStack(spacing: 16) {
-                Text(locale == .ja ? "ステージクリア！" : "Stage clear!")
+                Text(L10n.t("defense.stageClearTitle", locale: locale, namespace: "game"))
                     .font(.title2.bold())
                     .foregroundStyle(Color.yellow.opacity(0.9))
                 Text(DefenseCallResponseTier.formatStarRank(session.stageClearStarRank))
                     .font(.title)
                     .tracking(4)
-                Text(locale == .ja
-                     ? "まだ続けますか？（エンドレスモード突入）"
-                     : "Keep going? (Endless mode)")
+                Text(L10n.t("defense.continueEndlessPrompt", locale: locale, namespace: "game"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                 HStack(spacing: 12) {
-                    Button(locale == .ja ? "はい" : "Yes") {
+                    Button(L10n.t("controls.yes", locale: locale, namespace: "game")) {
                         session.respondToEndlessChoice(continueEndless: true)
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(.yellow)
-                    Button(locale == .ja ? "いいえ" : "No") {
+                    Button(L10n.t("controls.no", locale: locale, namespace: "game")) {
                         session.respondToEndlessChoice(continueEndless: false)
                     }
                     .buttonStyle(.bordered)
@@ -561,9 +559,7 @@ struct DefenseGameView: View {
            let keyState = session.voicingKeyState {
             stepLabel = keyState.currentKey
         } else {
-            stepLabel = locale == .ja
-                ? "フレーズ\(session.judgeState.phraseIndex + 1)"
-                : "Phrase \(session.judgeState.phraseIndex + 1)"
+            stepLabel = L10n.t("defense.phraseNum", locale: locale, namespace: "game", params: ["num": String(session.judgeState.phraseIndex + 1)])
         }
         let canStepPhrase = session.phase == .playing && (
             session.questionSampleCount.map { $0 > 1 }
@@ -608,9 +604,7 @@ struct DefenseGameView: View {
         let controlsEnabled = session.phase == .playing
         let canDecrease = controlsEnabled && notationOctaveShift > NotationInstrumentCatalog.octaveShiftMin
         let canIncrease = controlsEnabled && notationOctaveShift < NotationInstrumentCatalog.octaveShiftMax
-        let label = locale == .ja
-            ? "オクターブ \(notationOctaveShift > 0 ? "+" : "")\(notationOctaveShift)"
-            : "Octave \(notationOctaveShift > 0 ? "+" : "")\(notationOctaveShift)"
+        let label = L10n.t("defense.octaveLabel", locale: locale, namespace: "game", params: ["shift": "\(notationOctaveShift > 0 ? "+" : "")\(notationOctaveShift)"])
 
         return HStack(spacing: 4) {
             Button {
@@ -669,7 +663,7 @@ struct DefenseGameView: View {
             }
             .disabled(!canDecrease)
             .opacity(canDecrease ? 1 : 0.35)
-            .accessibilityLabel(Text(locale == .ja ? "速度を下げる" : "Decrease speed"))
+            .accessibilityLabel(Text(L10n.t("defense.decreaseSpeedAria", locale: locale, namespace: "game")))
 
             Text("\(session.practiceSpeedPercent)%")
                 .font(.system(size: 12, weight: .heavy, design: .rounded))
@@ -685,7 +679,7 @@ struct DefenseGameView: View {
             }
             .disabled(!canIncrease)
             .opacity(canIncrease ? 1 : 0.35)
-            .accessibilityLabel(Text(locale == .ja ? "速度を上げる" : "Increase speed"))
+            .accessibilityLabel(Text(L10n.t("defense.increaseSpeedAria", locale: locale, namespace: "game")))
         }
         .foregroundColor(.white)
         .padding(.horizontal, 6)
@@ -736,15 +730,13 @@ struct DefenseGameView: View {
         if session.isWeakReview,
            let remaining = session.hud.weakReviewRemaining,
            let total = session.hud.weakReviewTotal {
-            timeLabel = locale == .ja
-                ? "苦手復習  ·  残り \(remaining)/\(total)"
-                : "REVIEW  ·  \(remaining)/\(total) left"
+            timeLabel = L10n.t("defense.weakReviewRemaining", locale: locale, namespace: "game", params: ["remaining": String(remaining), "total": String(total)])
         } else if session.practiceMode {
             timeLabel = "∞  ·  KO \(session.hud.enemiesDefeated)"
         } else if session.hud.endlessMode {
             timeLabel = "ENDLESS · KO \(session.hud.enemiesDefeated)"
         } else if let drill = session.voicingDrillState {
-            let label = locale == .ja ? "達成" : "Done"
+            let label = L10n.t("defense.doneShort", locale: locale, namespace: "game")
             timeLabel = "\(label) \(drill.completedItems)/\(drill.totalItems)  ·  KO \(session.hud.enemiesDefeated)"
         } else if session.hud.targetEnemiesDefeated > 0 {
             let koProgress = "KO \(session.hud.enemiesDefeated)/\(session.hud.targetEnemiesDefeated)"

@@ -1,3 +1,6 @@
+import { useTranslation } from '@/i18n/useTranslation';
+import { useGeoStore } from '@/stores/geoStore';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import React, { useEffect, useState } from 'react';
 import GameHeader from '@/components/ui/GameHeader';
 import { fetchDiaryById, fetchComments } from '@/platform/supabaseDiary';
@@ -13,7 +16,14 @@ const DiaryDetailPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [diary, setDiary] = useState<Awaited<ReturnType<typeof fetchDiaryById>> | null>(null);
   const { comments, fetchComments: loadComments, addComment, like, likeComment } = useDiaryStore();
-  const { user } = useAuthStore();
+  const { user, profile } = useAuthStore();
+  const geoCountry = useGeoStore((state) => state.country);
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const { t } = useTranslation(audienceLocale, 'community');
   const [text, setText] = useState('');
 
   useEffect(() => {
@@ -43,7 +53,7 @@ const DiaryDetailPage: React.FC = () => {
         setDiary(d);
         await loadComments(diaryId);
       } catch (e:any) {
-        setError(e.message || '読み込みに失敗しました');
+        setError(e.message || t('diary.loadFailed'));
       } finally {
         setLoading(false);
       }
@@ -59,18 +69,18 @@ const DiaryDetailPage: React.FC = () => {
       <div className="flex-1 overflow-y-auto p-4">
         <div className="max-w-2xl mx-auto bg-slate-900 rounded-lg p-4 border border-slate-700">
           {loading ? (
-            <p className="text-center text-gray-400">読み込み中...</p>
+            <p className="text-center text-gray-400">{t('diary.loading')}</p>
           ) : error ? (
             <p className="text-center text-red-400">{error}</p>
           ) : !diary ? (
-            <p className="text-center text-gray-400">見つかりません</p>
+            <p className="text-center text-gray-400">{t('diary.notFound')}</p>
           ) : (
             <>
               <div className="flex items-center space-x-2 text-sm text-gray-300 mb-2">
                 <button
                   type="button"
                   className="shrink-0"
-                  aria-label="ユーザーページへ"
+                  aria-label={t('diary.goToUserAria')}
                   onClick={() => { window.location.href = `/main#diary-user?id=${diary.user_id}`; }}
                 >
                   <img src={diary.avatar_url || DEFAULT_AVATAR_URL} className="w-8 h-8 rounded-full object-cover" />
@@ -100,14 +110,14 @@ const DiaryDetailPage: React.FC = () => {
                     <button className="font-semibold hover:text-blue-400" onClick={()=>{window.location.href=`/main#diary-user?id=${c.user_id}`;}}>{c.nickname}</button>
                     <p className="flex-1 break-words">{c.content}</p>
                     <span className="text-[10px] text-gray-500 whitespace-nowrap">{new Date(c.created_at).toLocaleString('ja-JP', { year:'2-digit', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', timeZone:'Asia/Tokyo' })}</span>
-                    <button className="text-pink-400 hover:text-pink-300 disabled:opacity-50" onClick={()=>likeComment(c.id, diary.id)} disabled={c.user_id===user?.id} title={c.user_id===user?.id ? '自分のコメントにはいいねできません' : 'いいね'}>
+                    <button className="text-pink-400 hover:text-pink-300 disabled:opacity-50" onClick={()=>likeComment(c.id, diary.id)} disabled={c.user_id===user?.id} title={c.user_id===user?.id ? t('diary.cannotLikeOwnComment') : t('diary.like')}>
                       <FaHeart className="inline mr-1"/> {c.likes ?? 0}
                     </button>
                   </div>
                 ))}
                 <div className="flex space-x-2">
-                  <input className="flex-1 p-1 bg-slate-700 rounded" value={text} onChange={e=>setText(e.target.value)} placeholder="コメントを追加..." />
-                  <button className="btn btn-xs btn-primary" onClick={async ()=>{ if(!diary) return; const t=text.trim(); if(!t) return; await addComment(diary.id, t); setText(''); await loadComments(diary.id); }}>送信</button>
+                  <input className="flex-1 p-1 bg-slate-700 rounded" value={text} onChange={e=>setText(e.target.value)} placeholder={t('diary.addCommentPlaceholder')} />
+                  <button className="btn btn-xs btn-primary" onClick={async ()=>{ if(!diary) return; const t=text.trim(); if(!t) return; await addComment(diary.id, t); setText(''); await loadComments(diary.id); }}>{t('diary.send')}</button>
                 </div>
               </div>
             </>

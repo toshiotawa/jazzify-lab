@@ -10,13 +10,13 @@ struct DefenseBlockCompleteSheet: View {
 
     var body: some View {
         VStack(spacing: 20) {
-            Text(isJapanese ? "第1階層 クリア" : "FLOOR 1 COMPLETE")
+            Text(L10n.t("defenseBlock.floor1Badge", locale: locale, namespace: "game"))
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(Color(hex: "6ee7b7"))
                 .textCase(.uppercase)
                 .tracking(2)
 
-            Text(isJapanese ? "第1階層をクリアしました！" : "You cleared Floor 1!")
+            Text(L10n.t("defenseBlock.floor1Title", locale: locale, namespace: "game"))
                 .font(.title3.bold())
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
@@ -27,15 +27,13 @@ struct DefenseBlockCompleteSheet: View {
                 .multilineTextAlignment(.center)
 
             VStack(alignment: .leading, spacing: 8) {
-                Text(isJapanese ? "次のステップ" : "Next up")
+                Text(L10n.t("defenseBlock.nextUp", locale: locale, namespace: "game"))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Color(hex: "93c5fd"))
-                Text(isJapanese ? "第2階層" : "Floor 2")
+                Text(L10n.t("defenseBlock.floor2", locale: locale, namespace: "game"))
                     .font(.headline)
                     .foregroundStyle(.white)
-                Text(isJapanese
-                     ? "第2階層を解放して、ディフェンスを続けましょう。"
-                     : "Unlock Floor 2 and keep playing Phrase Defense.")
+                Text(L10n.t("defenseBlock.floor2Desc", locale: locale, namespace: "game"))
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.75))
             }
@@ -61,7 +59,7 @@ struct DefenseBlockCompleteSheet: View {
                 .buttonStyle(.bordered)
                 .frame(maxWidth: .infinity)
 
-                Button(isJapanese ? "マップに戻る" : "Back to map", action: onDismiss)
+                Button(L10n.t("survival.backToMap", locale: locale, namespace: "game"), action: onDismiss)
                     .buttonStyle(.plain)
                     .foregroundStyle(.gray)
             }

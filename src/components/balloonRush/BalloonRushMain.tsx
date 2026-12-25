@@ -4,6 +4,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import GameHeader from '@/components/ui/GameHeader';
 import LoadingScreen from '@/components/ui/LoadingScreen';
 import { getWindow } from '@/platform';
@@ -13,7 +14,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
 import type { ClearConditions, LessonContext, ProductionHintMode } from '@/types';
 import { fetchLessonSongById } from '@/platform/supabaseLessons';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { getAppRouteSearchParams } from '@/utils/appPaths';
 import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
 import {
@@ -72,6 +73,12 @@ const BalloonRushMain: React.FC = () => {
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const { t } = useTranslation(audienceLocale, 'game');
 
   const [hashNonce, setHashNonce] = useState(0);
   useEffect(() => {
@@ -138,9 +145,7 @@ const BalloonRushMain: React.FC = () => {
 
       const missingId =
         stageIdTrimmed === ''
-          ? isEnglishCopy
-            ? 'Missing stage ID in URL.'
-            : 'URL に stageId がありません。'
+          ? t('defense.missingStageId')
           : null;
 
       if (missingId !== null) {
@@ -156,7 +161,7 @@ const BalloonRushMain: React.FC = () => {
         if (!st?.id) {
           setResolvedStage(null);
           setError(
-            isEnglishCopy ? 'Balloon rush stage could not be loaded.' : '風船ラッシュステージを読み込めませんでした。',
+            t('balloon.loadFailed'),
           );
         } else {
           let nextConfig: DifficultyConfig | null = null;
@@ -203,7 +208,7 @@ const BalloonRushMain: React.FC = () => {
       } catch {
         if (!cancelled) {
           setResolvedStage(null);
-          setError(isEnglishCopy ? 'Failed to load stage.' : 'ステージ取得に失敗しました。');
+          setError(t('defense.fetchFailed'));
         }
       } finally {
         if (!cancelled) {
@@ -312,7 +317,7 @@ const BalloonRushMain: React.FC = () => {
   );
 
   if (loading) {
-    return <LoadingScreen message={isEnglishCopy ? 'Loading balloon rush…' : '読み込み中…'} />;
+    return <LoadingScreen message={t('balloon.loading')} />;
   }
 
   if (error !== null || !resolvedStage) {
@@ -323,7 +328,7 @@ const BalloonRushMain: React.FC = () => {
           <div className="max-w-md rounded-2xl border border-red-500/30 bg-red-950/30 p-6">
             <p className="mb-4 text-sm text-red-100">{error ?? ''}</p>
             <button type="button" onClick={handleBack} className="btn btn-primary">
-              {isEnglishCopy ? 'Back' : '戻る'}
+              {t('controls.back')}
             </button>
           </div>
         </div>

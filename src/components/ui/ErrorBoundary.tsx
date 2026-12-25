@@ -1,5 +1,6 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { loadI18nNamespace, translate } from '@/i18n';
 
 interface Props {
   children: ReactNode;
@@ -10,6 +11,7 @@ interface State {
   hasError: boolean;
   error?: Error;
   errorInfo?: ErrorInfo;
+  i18nLoaded?: boolean;
 }
 
 /**
@@ -36,9 +38,11 @@ class ErrorBoundary extends Component<Props, State> {
       error,
       errorInfo
     });
-    
-    // エラー報告システムにログを送信（将来的に実装）
-    // reportError(error, errorInfo);
+
+    const locale = resolveAudienceLocale();
+    void loadI18nNamespace(locale, 'common').then(() => {
+      this.setState({ i18nLoaded: true });
+    });
   }
 
   handleRetry = () => {
@@ -52,7 +56,8 @@ class ErrorBoundary extends Component<Props, State> {
         return this.props.fallback;
       }
 
-      const isEnglishCopy = shouldUseEnglishCopy();
+      const locale = resolveAudienceLocale();
+      const t = (key: string) => translate(locale, 'common', key);
 
       // デフォルトのエラー画面
       return (
@@ -61,29 +66,19 @@ class ErrorBoundary extends Component<Props, State> {
             <div className="text-center">
               <div className="text-6xl mb-4">🎵💥</div>
               <h1 className="text-2xl font-bold text-red-400 mb-4">
-                {isEnglishCopy ? 'Something went wrong' : '予期しないエラーが発生しました'}
+                {t('errorBoundary.title')}
               </h1>
               <p className="text-gray-300 mb-6">
-                {isEnglishCopy ? (
-                  <>
-                    Sorry, the app hit an unexpected error.
-                    <br />
-                    Reload the page or try again in a little while.
-                  </>
-                ) : (
-                  <>
-                    申し訳ございません。アプリケーションでエラーが発生しました。
-                    <br />
-                    ページを再読み込みするか、しばらく経ってから再度お試しください。
-                  </>
-                )}
+                {t('errorBoundary.bodyLine1')}
+                <br />
+                {t('errorBoundary.bodyLine2')}
               </p>
               
               {/* 開発環境でのエラー詳細 */}
               {process.env.NODE_ENV === 'development' && this.state.error && (
                 <details className="mt-6 p-4 bg-red-900 bg-opacity-50 rounded-lg text-left">
                   <summary className="cursor-pointer text-red-300 font-semibold mb-2">
-                    {isEnglishCopy ? 'Error details (dev)' : 'エラー詳細（開発者向け）'}
+                    {t('errorBoundary.devDetails')}
                   </summary>
                   <div className="text-xs font-mono text-red-200 whitespace-pre-wrap overflow-auto max-h-64">
                     <div className="mb-2">
@@ -110,13 +105,13 @@ class ErrorBoundary extends Component<Props, State> {
                   onClick={this.handleRetry}
                   className="btn btn-primary"
                 >
-                  {isEnglishCopy ? 'Try again' : '再試行'}
+                  {t('errorBoundary.tryAgain')}
                 </button>
                 <button
                   onClick={() => window.location.reload()}
                   className="btn btn-secondary"
                 >
-                  {isEnglishCopy ? 'Reload page' : 'ページを再読み込み'}
+                  {t('errorBoundary.reloadPage')}
                 </button>
               </div>
             </div>
@@ -129,4 +124,4 @@ class ErrorBoundary extends Component<Props, State> {
   }
 }
 
-export default ErrorBoundary; 
+export default ErrorBoundary;

@@ -3,6 +3,9 @@
  * MIDIデバイス選択とゲーム設定を管理
  */
 
+import { useTranslation } from '@/i18n/useTranslation';
+import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import React, { useState, useEffect } from 'react';
 import { cn } from '@/utils/cn';
 import { InputMethodSelector } from '@/components/ui/InputMethodSelector';
@@ -36,6 +39,7 @@ interface FantasySettingsModalProps {
   showKeyboardGuide?: boolean;
   /** 英語UI（プロフィール・ロケール等に連動） */
   isEnglishCopy?: boolean;
+  locale?: AppLocale;
   lessonRunMode?: {
     playMode: FantasyPlayMode;
     onApplyPlayModeAndRestart: (next: FantasyPlayMode) => void;
@@ -72,10 +76,12 @@ const FantasySettingsModal: React.FC<FantasySettingsModalProps> = ({
   isPracticeMode = false,
   showKeyboardGuide = false,
   isEnglishCopy = false,
+  locale,
   lessonRunMode,
 }) => {
   const { settings: gameSettings, updateSettings: updateGameSettings } = useGameStore();
   const en = isEnglishCopy;
+  const { t } = useTranslation(resolveFallbackAppLocale(en, locale), 'game');
   
   const [settings, setSettings] = useState<FantasySettings>({
     midiDeviceId: midiDeviceId,
@@ -186,13 +192,7 @@ const FantasySettingsModal: React.FC<FantasySettingsModalProps> = ({
       >
         <div className="flex justify-between items-center mb-4 sticky top-0 bg-gray-800 pb-2">
           <h2 className="text-xl font-bold text-white">
-            {isDailyChallenge
-              ? en
-                ? 'Daily Challenge settings'
-                : 'デイリーチャレンジ設定'
-              : en
-                ? 'Fantasy mode settings'
-                : 'ファンタジーモード設定'}
+            {isDailyChallenge ? t('fantasy.dailySettings') : t('fantasy.settingsTitle')}
           </h2>
           <button
             onClick={onClose}
@@ -212,7 +212,7 @@ const FantasySettingsModal: React.FC<FantasySettingsModalProps> = ({
           {/* ピアノ音量設定 */}
           <div>
             <label className="block text-sm font-medium text-white mb-2">
-              {en ? 'Piano volume' : 'ピアノ音量'}: {Math.round(settings.volume * 100)}%
+              {t('fantasy.pianoVolume')}: {Math.round(settings.volume * 100)}%
             </label>
             <input
               type="range"
@@ -224,16 +224,14 @@ const FantasySettingsModal: React.FC<FantasySettingsModalProps> = ({
               className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
             />
             <p className="text-xs text-gray-400 mt-1">
-              {en
-                ? 'If piano sound is delayed, set piano volume to 0% and use your device or DAW for audio.'
-                : 'ピアノの音が遅れて聴こえる際は、ピアノ音量を0％にして、ご自身のデバイスもしくはDAWから音を鳴らしてください。'}
+              {t('fantasy.pianoLatencyHint')}
             </p>
           </div>
 
           {/* 正解時ルート音量設定 */}
           <div>
             <label className="block text-sm font-medium text-white mb-2">
-              {en ? 'Root note volume (correct answer)' : '正解時ルート音量'}:{' '}
+              {t('fantasy.rootVolume')}:{' '}
               {Math.round(settings.rootSoundVolume * 100)}%
             </label>
             <input
@@ -246,16 +244,14 @@ const FantasySettingsModal: React.FC<FantasySettingsModalProps> = ({
               className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
             />
             <p className="text-xs text-gray-400 mt-1">
-              {en
-                ? 'Volume of the root note played when you answer a chord correctly.'
-                : 'コード正解時に鳴るルート音の音量を調整できます'}
+              {t('fantasy.rootVolumeHint')}
             </p>
           </div>
 
           {/* 効果音音量設定 */}
           <div>
             <label className="block text-sm font-medium text-white mb-2">
-              {en ? 'SFX volume' : '効果音音量'}: {Math.round(settings.soundEffectVolume * 100)}%
+              {t('fantasy.sfxVolume')}: {Math.round(settings.soundEffectVolume * 100)}%
             </label>
             <input
               type="range"
@@ -267,16 +263,14 @@ const FantasySettingsModal: React.FC<FantasySettingsModalProps> = ({
               className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
             />
             <p className="text-xs text-gray-400 mt-1">
-              {en
-                ? 'Adjust spell and enemy attack sound volume.'
-                : '魔法や敵の攻撃音の音量を調整できます'}
+              {t('fantasy.sfxVolumeHint')}
             </p>
           </div>
 
           {/* BGM音量 */}
           <div>
             <label className="block text-sm font-medium text-white mb-2">
-              {en ? 'BGM volume' : 'BGM音量'}: {Math.round(settings.bgmVolume * 100)}%
+              {t('fantasy.bgmVolume')}: {Math.round(settings.bgmVolume * 100)}%
             </label>
             <input
               type="range"
@@ -290,28 +284,24 @@ const FantasySettingsModal: React.FC<FantasySettingsModalProps> = ({
               className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
             />
             <p className="text-xs text-gray-400 mt-1">
-              {en ? 'Adjust background music volume.' : '背景音楽の音量を調整できます'}
+              {t('fantasy.bgmVolumeHint')}
             </p>
           </div>
 
           {/* タイミング調整 */}
           <div>
             <label className="block text-sm font-medium text-white mb-2">
-              {en ? 'Display timing (judgment synced)' : '表示タイミング調整 (判定も同期)'}:{' '}
+              {t('fantasy.timingLabel')}:{' '}
               {gameSettings.timingAdjustment > 0 ? '+' : ''}
               {gameSettings.timingAdjustment}ms
             </label>
             <div className="text-xs text-gray-400 mb-2">
-              {en
-                ? 'Adjust note position and judgment timing (earlier: −, later: +).'
-                : 'ノーツの表示位置と判定タイミングを調整します（早く: -, 遅く: +）'}
+              {t('fantasy.timingHint')}
             </div>
             {gameSettings.inputMethod === 'voice' && (
               <div className="bg-purple-900 bg-opacity-30 border border-purple-600 border-opacity-40 rounded p-2 mb-2">
                 <p className="text-xs text-purple-300">
-                  {en
-                    ? '🎤 Using voice input: shift toward + (later) to compensate for microphone latency.'
-                    : '🎤 音声入力使用中: マイクのレイテンシを補正するため、+（遅く）方向への調整をおすすめします。'}
+                  {t('fantasy.micLatencyHint')}
                 </p>
               </div>
             )}
@@ -325,9 +315,9 @@ const FantasySettingsModal: React.FC<FantasySettingsModalProps> = ({
               className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
             />
             <div className="flex justify-between text-xs text-gray-500 mt-1">
-              <span>{en ? '-400ms (earlier)' : '-400ms (早く)'}</span>
+              <span>{t('fantasy.earlier')}</span>
               <span>0ms</span>
-              <span>{en ? '+400ms (later)' : '+400ms (遅く)'}</span>
+              <span>{t('fantasy.later')}</span>
             </div>
           </div>
 
@@ -342,13 +332,11 @@ const FantasySettingsModal: React.FC<FantasySettingsModalProps> = ({
                   className="rounded border-gray-600 text-blue-600 focus:ring-blue-500"
                 />
                 <span className="text-sm font-medium text-white">
-                  {en ? 'Show guide on keyboard' : '鍵盤上にガイドを表示'}
+                  {t('fantasy.showGuide')}
                 </span>
               </label>
               <p className="text-xs text-gray-400 mt-1">
-                {en
-                  ? 'In practice mode only, highlights keys to press.'
-                  : '練習モード時のみ、押すべき鍵盤をハイライト表示します'}
+                {t('fantasy.showGuideHint')}
               </p>
             </div>
           )}
@@ -356,7 +344,7 @@ const FantasySettingsModal: React.FC<FantasySettingsModalProps> = ({
           {/* 鍵盤上の音名表示設定 */}
           <div>
             <label className="block text-sm font-medium text-white mb-2">
-              {en ? 'Note names on keyboard' : '鍵盤上の音名表示'}
+              {t('fantasy.noteNamesKeyboard')}
             </label>
             <div className="flex space-x-4">
               <label className="flex items-center">
@@ -369,7 +357,7 @@ const FantasySettingsModal: React.FC<FantasySettingsModalProps> = ({
                   className="mr-2 text-blue-600 focus:ring-blue-500"
                 />
                 <span className="text-sm text-white">
-                  {en ? 'Letters (C, D, E)' : '英語 (C, D, E)'}
+                  {t('fantasy.letters')}
                 </span>
               </label>
               <label className="flex items-center">
@@ -381,7 +369,7 @@ const FantasySettingsModal: React.FC<FantasySettingsModalProps> = ({
                   onChange={(e) => handleSettingChange('keyboardNoteNameStyle', e.target.value)}
                   className="mr-2 text-blue-600 focus:ring-blue-500"
                 />
-                <span className="text-sm text-white">{en ? 'Solfege' : 'ドレミ'}</span>
+                <span className="text-sm text-white">{t('fantasy.solfege')}</span>
               </label>
               <label className="flex items-center">
                 <input
@@ -396,9 +384,7 @@ const FantasySettingsModal: React.FC<FantasySettingsModalProps> = ({
               </label>
             </div>
             <p className="text-xs text-gray-400 mt-1">
-              {en
-                ? 'Choose how note names appear on the keyboard.'
-                : '鍵盤に表示される音名のスタイルを切り替えます'}
+              {t('fantasy.noteNamesKeyboardHint')}
             </p>
           </div>
 
@@ -410,7 +396,7 @@ const FantasySettingsModal: React.FC<FantasySettingsModalProps> = ({
           {!isDailyChallenge && (
             <div>
               <label className="block text-sm font-medium text-white mb-2">
-                {en ? 'Hint note name language' : 'ヒント音名表示言語'}
+                {t('fantasy.hintLanguage')}
               </label>
               <div className="flex space-x-4">
                 <label className="flex items-center">
@@ -423,7 +409,7 @@ const FantasySettingsModal: React.FC<FantasySettingsModalProps> = ({
                     className="mr-2 text-blue-600 focus:ring-blue-500"
                   />
                   <span className="text-sm text-white">
-                    {en ? 'Letters (C, D, E)' : '英語 (C, D, E)'}
+                    {t('fantasy.letters')}
                   </span>
                 </label>
                 <label className="flex items-center">
@@ -435,13 +421,11 @@ const FantasySettingsModal: React.FC<FantasySettingsModalProps> = ({
                     onChange={(e) => handleSettingChange('noteNameLang', e.target.value)}
                     className="mr-2 text-blue-600 focus:ring-blue-500"
                   />
-                  <span className="text-sm text-white">{en ? 'Solfege' : 'ドレミ'}</span>
+                  <span className="text-sm text-white">{t('fantasy.solfege')}</span>
                 </label>
               </div>
               <p className="text-xs text-gray-400 mt-1">
-                {en
-                  ? 'Language for hint note names (chord symbols stay in English).'
-                  : 'ヒント表示の音名言語を切り替えます（コードネームは常に英語表記）'}
+                {t('fantasy.hintLanguageHint')}
               </p>
             </div>
           )}
@@ -457,13 +441,11 @@ const FantasySettingsModal: React.FC<FantasySettingsModalProps> = ({
                   className="rounded border-gray-600 text-blue-600 focus:ring-blue-500"
                 />
                 <span className="text-sm font-medium text-white">
-                  {en ? 'Simplified hint note names' : 'ヒント音名の簡易表記'}
+                  {t('fantasy.simplifiedHints')}
                 </span>
               </label>
               <p className="text-xs text-gray-400 mt-1">
-                {en
-                  ? 'Applies to hint note names only. Sheet music uses the shared simplified spelling setting above.'
-                  : 'ヒント表示の音名のみに適用されます。楽譜は上の共通設定「異名同音の簡略表示」を使います。'}
+                {t('fantasy.simplifiedHintsHint')}
               </p>
             </div>
           )}
@@ -472,7 +454,7 @@ const FantasySettingsModal: React.FC<FantasySettingsModalProps> = ({
         {lessonRunMode && !isDailyChallenge ? (
           <div className="mb-5 rounded-xl border border-purple-600/40 bg-purple-950/30 p-4">
             <h3 className="mb-2 text-sm font-semibold text-purple-100">
-              {en ? 'Practice / Performance' : '練習 / 本番'}
+              {t('earTraining.modeToggle')}
             </h3>
             <div className="mb-3 flex flex-col gap-2">
               <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-200">
@@ -483,7 +465,7 @@ const FantasySettingsModal: React.FC<FantasySettingsModalProps> = ({
                   onChange={() => setLessonPlayDraft('challenge')}
                   className="radio radio-xs radio-secondary"
                 />
-                {en ? 'Performance (challenge)' : '本番（チャレンジ）'}
+                {t('fantasy.challengeMode')}
               </label>
               <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-200">
                 <input
@@ -493,7 +475,7 @@ const FantasySettingsModal: React.FC<FantasySettingsModalProps> = ({
                   onChange={() => setLessonPlayDraft('practice')}
                   className="radio radio-xs radio-secondary"
                 />
-                {en ? 'Practice' : '練習'}
+                {t('controls.practice')}
               </label>
             </div>
             <button
@@ -504,7 +486,7 @@ const FantasySettingsModal: React.FC<FantasySettingsModalProps> = ({
                 onClose();
               }}
             >
-              {en ? 'Apply & restart from beginning' : '適用して最初から挑戦'}
+              {t('fantasy.applyAndRestart')}
             </button>
           </div>
         ) : null}
@@ -514,7 +496,7 @@ const FantasySettingsModal: React.FC<FantasySettingsModalProps> = ({
             onClick={onClose}
             className="px-4 py-2 bg-gray-600 hover:bg-gray-500 text-white rounded transition-colors"
           >
-            {en ? 'Close' : '閉じる'}
+            {t('controls.close')}
           </button>
         </div>
       </div>

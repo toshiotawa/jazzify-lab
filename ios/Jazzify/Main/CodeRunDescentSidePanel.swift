@@ -53,11 +53,11 @@ struct CodeRunDescentSidePanel: View {
 
     private var totalProgressCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(isEnglishCopy ? "CODE RUN" : "コードラン")
+            Text(L10n.t("descent.codeRunTitle", locale: locale, namespace: "game"))
                 .font(.system(size: 10, weight: .bold))
                 .tracking(2)
                 .foregroundStyle(Color(hex: "fde68a").opacity(0.7))
-            Text(isEnglishCopy ? "World Map" : "ワールドマップ")
+            Text(L10n.t("descent.worldMap", locale: locale, namespace: "game"))
                 .font(.title3.bold())
                 .foregroundStyle(Color(hex: "fef3c7"))
             Text(totalProgressText)
@@ -103,7 +103,7 @@ struct CodeRunDescentSidePanel: View {
                     .foregroundStyle(.gray)
                 }
                 if let bestRank {
-                    Text(isEnglishCopy ? "Best rank: \(bestRank.rawValue)" : "最高ランク: \(bestRank.rawValue)")
+                    Text(L10n.t("descent.bestRankLine", locale: locale, namespace: "game", params: ["rank": bestRank.rawValue]))
                         .font(.caption)
                         .foregroundStyle(.green)
                 }
@@ -118,9 +118,7 @@ struct CodeRunDescentSidePanel: View {
             )
             .clipShape(RoundedRectangle(cornerRadius: 12))
         } else {
-            Text(isEnglishCopy
-                 ? "Tap a node on the map to view details."
-                 : "マップのノードをタップすると詳細が表示されます。")
+            Text(L10n.t("descent.tapNodeHint", locale: locale, namespace: "game"))
                 .font(.caption)
                 .foregroundStyle(.gray)
                 .frame(maxWidth: .infinity, alignment: .center)
@@ -131,20 +129,18 @@ struct CodeRunDescentSidePanel: View {
     private var nodeStatusRow: some View {
         if selectedNodeCleared {
             Label(
-                isEnglishCopy ? "Cleared" : "クリア済み",
+                L10n.t("survival.cleared", locale: locale, namespace: "game"),
                 systemImage: "checkmark.circle.fill"
             )
             .font(.caption)
             .foregroundStyle(.green)
         } else if selectedNodeUnlocked {
-            Text(isEnglishCopy ? "Ready to play" : "プレイ可能")
+            Text(L10n.t("descent.readyToPlay", locale: locale, namespace: "game"))
                 .font(.caption)
                 .foregroundStyle(.gray)
         } else {
             Label(
-                isEnglishCopy
-                    ? "Clear the previous stage or quest first"
-                    : "前のステージ／クエストをクリアしてください",
+                L10n.t("descent.clearPrevNode", locale: locale, namespace: "game"),
                 systemImage: "lock.fill"
             )
             .font(.caption)
@@ -155,13 +151,13 @@ struct CodeRunDescentSidePanel: View {
     @ViewBuilder
     private var startButton: some View {
         if startLocked {
-            Button(isEnglishCopy ? "Upgrade to unlock" : "アップグレードして解放") {
+            Button(L10n.t("descent.upgradeUnlock", locale: locale, namespace: "game")) {
                 onRequestUpgrade()
             }
             .buttonStyle(.borderedProminent)
             .tint(.orange)
         } else {
-            Button(isEnglishCopy ? "Start" : "開始") {
+            Button(L10n.t("play.start", locale: locale, namespace: "game")) {
                 onStart()
             }
             .buttonStyle(.borderedProminent)
@@ -185,14 +181,14 @@ struct CodeRunDescentSidePanel: View {
         if isEnglishCopy {
             return "Total progress: \(totalClearedCount)/\(totalStageNodes) (\(totalProgressPct)%)"
         }
-        return "全体進捗: \(totalClearedCount)/\(totalStageNodes) (\(totalProgressPct)%)"
+        return L10n.t("descent.totalProgressLine", locale: locale, namespace: "game", params: ["cleared": String(totalClearedCount), "total": String(totalStageNodes), "pct": String(totalProgressPct)])
     }
 
     private var blockProgressText: String {
         if isEnglishCopy {
             return "Block progress: \(blockClearedCount)/\(blockStageCount) (\(blockProgressPct)%)"
         }
-        return "ブロック進捗: \(blockClearedCount)/\(blockStageCount) (\(blockProgressPct)%)"
+        return L10n.t("descent.blockProgressLine", locale: locale, namespace: "game", params: ["cleared": String(blockClearedCount), "total": String(blockStageCount), "pct": String(blockProgressPct)])
     }
 }
 

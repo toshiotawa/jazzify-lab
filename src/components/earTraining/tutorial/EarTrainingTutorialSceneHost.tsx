@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import type { AppLocale } from '@/i18n/locales';
+import { translate } from '@/i18n';
 
 import type { SurvivalCharacterRow } from '@/platform/supabaseSurvival';
 import type { EarTrainingStage } from '@/types';
@@ -260,6 +262,9 @@ export const showTutorialFinishCta = (
   scene: EarTrainingTutorialScene,
 ): boolean => scene.type === 'finish' && (script.finish?.showCta ?? true);
 
-export const tutorialFinishCtaLabel = (isEnglishCopy: boolean): string => (
-  isEnglishCopy ? 'Complete' : '完了する'
-);
+export const tutorialFinishCtaLabel = (isEnglishCopyOrLocale: boolean | AppLocale): string => {
+  const locale: AppLocale = typeof isEnglishCopyOrLocale === 'boolean'
+    ? (isEnglishCopyOrLocale ? 'en' : 'ja')
+    : isEnglishCopyOrLocale;
+  return translate(locale, 'game', 'tutorial.complete');
+};

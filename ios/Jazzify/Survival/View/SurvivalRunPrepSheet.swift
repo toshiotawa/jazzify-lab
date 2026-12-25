@@ -87,17 +87,17 @@ struct SurvivalRunPrepSheet: View {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 8) {
                     infoRow(
-                        label: isEnglishCopy ? "Stage" : "ステージ",
+                        label: L10n.t("defense.stageLabel", locale: locale, namespace: "game"),
                         value: balloonStage?.localizedTitle(locale) ?? stage.localizedName(locale)
                     )
                     infoRow(
-                        label: isEnglishCopy ? "Mode" : "出題",
+                        label: L10n.t("survival.modeLabel", locale: locale, namespace: "game"),
                         value: balloonStage?.runPrepModeLabel(locale: locale)
                             ?? stage.runPrepModeLabel(locale: locale)
                     )
                     if balloonStage == nil {
                         infoRow(
-                            label: isEnglishCopy ? "Encounter" : "戦闘",
+                            label: L10n.t("survival.encounterLabel", locale: locale, namespace: "game"),
                             value: stage.runPrepEncounterLabel(locale: locale)
                         )
                     }
@@ -106,9 +106,7 @@ struct SurvivalRunPrepSheet: View {
                         .foregroundStyle(.gray)
                         .fixedSize(horizontal: false, vertical: true)
                     if isCompositeLocked {
-                        Text(isEnglishCopy
-                            ? "This composite phrase boss stage is performance-only."
-                            : "複合フレーズボス専用ステージです。練習（HINT）は利用できません。")
+                        Text(L10n.t("survival.bossOnlyHint", locale: locale, namespace: "game"))
                             .font(.caption2)
                             .foregroundStyle(Color(hex: "fde68a"))
                             .padding(10)
@@ -120,19 +118,19 @@ struct SurvivalRunPrepSheet: View {
 
                 if !isCompositeLocked {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(isEnglishCopy ? "Run mode" : "プレイモード")
+                        Text(L10n.t("fantasy.runMode", locale: locale, namespace: "game"))
                             .font(.subheadline.bold())
                             .foregroundStyle(Color(hex: "fde68a"))
 
                         runModeRow(
-                            title: isEnglishCopy ? "Performance" : "本番",
+                            title: L10n.t("controls.performance", locale: locale, namespace: "game"),
                             selected: !hintDraft
                         ) {
                             hintDraft = false
                         }
 
                         runModeRow(
-                            title: isEnglishCopy ? "Practice (HINT)" : "練習（HINT）",
+                            title: L10n.t("survival.practiceHintLabel", locale: locale, namespace: "game"),
                             selected: hintDraft
                         ) {
                             hintDraft = true
@@ -142,19 +140,19 @@ struct SurvivalRunPrepSheet: View {
 
                 if showCodeRunControl {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(isEnglishCopy ? "Character control" : "キャラ操作")
+                        Text(L10n.t("survival.characterControl", locale: locale, namespace: "game"))
                             .font(.subheadline.bold())
                             .foregroundStyle(Color(hex: "67e8f9"))
 
                         runModeRow(
-                            title: isEnglishCopy ? "Manual" : "マニュアル",
+                            title: L10n.t("survival.manual", locale: locale, namespace: "game"),
                             selected: !autoRunDraft
                         ) {
                             autoRunDraft = false
                         }
 
                         runModeRow(
-                            title: isEnglishCopy ? "Auto" : "オート",
+                            title: L10n.t("survival.auto", locale: locale, namespace: "game"),
                             selected: autoRunDraft
                         ) {
                             autoRunDraft = true
@@ -187,7 +185,7 @@ struct SurvivalRunPrepSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button(isEnglishCopy ? "Back" : "戻る") {
+                    Button(L10n.t("controls.back", locale: locale, namespace: "game")) {
                         onCancel()
                     }
                     .foregroundStyle(.gray)
@@ -215,13 +213,9 @@ struct SurvivalRunPrepSheet: View {
         }
         if stage.playMode == .codeRun {
             if variant == .lesson {
-                return isEnglishCopy
-                    ? "Clear: reach the goal (performance mode saves lesson progress)."
-                    : "クリア条件: ゴールに到達（本番時のみレッスン進捗が保存されます）。"
+                return L10n.t("survival.goalReachReal", locale: locale, namespace: "game")
             }
-            return isEnglishCopy
-                ? "Objective: reach the goal (HINT does not record clears)."
-                : "目標: ゴールに到達（HINT時はクリア記録されません）。"
+            return L10n.t("survival.goalReachHint", locale: locale, namespace: "game")
         }
 
         let limit = Int(lessonRuntime?.timeLimitSec ?? SurvivalConstants.stageTimeLimitSec)
@@ -230,31 +224,25 @@ struct SurvivalRunPrepSheet: View {
             || stage.blockKey.rawValue == "lesson_composite"
             || SurvivalBossEngine.isBlockLastStage(stageNumber: stage.stageNumber, in: stage.mapCategory)
         if isBossEncounter {
-            return isEnglishCopy
-                ? "Clear: defeat the boss (performance mode saves lesson progress)."
-                : "クリア条件: ボス撃破（本番時のみレッスン進捗が保存されます）。"
+            return L10n.t("survival.goalBoss", locale: locale, namespace: "game")
         }
         if variant == .lesson {
-            return isEnglishCopy
-                ? "Clear: survive \(limit)s and defeat \(killQuota) enemies (performance mode saves lesson progress)."
-                : "クリア条件: \(limit)秒生存 + \(killQuota)体撃破（本番時のみレッスン進捗が保存されます）。"
+            return L10n.t("survival.goalSurviveReal", locale: locale, namespace: "game", params: ["sec": String(limit), "kills": String(killQuota)])
         }
-        return isEnglishCopy
-            ? "Objective: \(limit)s survival + \(killQuota) defeats (HINT does not record clears)."
-            : "目標: \(limit)秒生存 + \(killQuota)体撃破（HINT時はクリア記録されません）。"
+        return L10n.t("survival.goalSurviveHint", locale: locale, namespace: "game", params: ["sec": String(limit), "kills": String(killQuota)])
     }
 
     private var navigationTitleText: String {
         switch variant {
         case .balloonRush:
-            return isEnglishCopy ? "Start balloon rush" : "風船ラッシュを開始"
+            return L10n.t("survival.startBalloon", locale: locale, namespace: "game")
         case .lesson:
             if stage.playMode == .codeRun {
-                return isEnglishCopy ? "Start code run task" : "コードラン課題を開始"
+                return L10n.t("survival.startCodeRun", locale: locale, namespace: "game")
             }
-            return isEnglishCopy ? "Start survival task" : "サバイバル課題を開始"
+            return L10n.t("survival.startTask", locale: locale, namespace: "game")
         case .map:
-            return isEnglishCopy ? "Start stage" : "ステージを開始"
+            return L10n.t("survival.startStage", locale: locale, namespace: "game")
         }
     }
 
@@ -262,7 +250,7 @@ struct SurvivalRunPrepSheet: View {
         Button {
             onConfirm(isCompositeLocked ? false : hintDraft, showCodeRunControl ? autoRunDraft : false)
         } label: {
-            Text(isEnglishCopy ? "Start" : "開始")
+            Text(L10n.t("play.start", locale: locale, namespace: "game"))
                 .font(.headline)
                 .foregroundStyle(.black)
                 .frame(maxWidth: .infinity)

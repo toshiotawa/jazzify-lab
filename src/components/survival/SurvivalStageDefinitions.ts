@@ -809,32 +809,46 @@ export function findStageForLesson(
   return getStageByNumber(stageNumber, mapCategory);
 }
 
-export function formatSurvivalStageModeLabel(stage: StageDefinition, isEnglish: boolean): string {
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
+
+export function formatSurvivalStageModeLabel(
+  stage: StageDefinition,
+  isEnglish: boolean,
+  locale?: AppLocale,
+): string {
+  const loc: AppLocale = locale ?? (isEnglish ? 'en' : 'ja');
   if (stage.playMode === 'code_run') {
-    return isEnglish ? 'Run' : 'ラン';
+    return translate(loc, 'game', 'survival.modeRun');
   }
   if (survivalStageUsesCompositePhrasePattern(stage)) {
-    return isEnglish ? 'Composite phrases' : '複合フレーズ';
+    return translate(loc, 'game', 'survival.modeComposite');
   }
   if (stage.mapCategory === 'phrases') {
-    return isEnglish ? 'Phrases' : 'フレーズ';
+    return translate(loc, 'game', 'survival.modePhrases');
   }
   if (stage.stageType === 'progression') {
-    return isEnglish ? 'Progression' : 'コード進行';
+    return translate(loc, 'game', 'survival.modeProgression');
   }
-  return isEnglish ? 'Random' : 'ランダム';
+  return translate(loc, 'game', 'survival.modeRandom');
 }
 
-export function formatSurvivalEncounterLabel(stage: StageDefinition, isEnglish: boolean): string {
+export function formatSurvivalEncounterLabel(
+  stage: StageDefinition,
+  isEnglish: boolean,
+  locale?: AppLocale,
+): string {
+  const loc: AppLocale = locale ?? (isEnglish ? 'en' : 'ja');
   if (stage.playMode === 'code_run') {
-    return isEnglish ? 'Run' : 'ラン';
+    return translate(loc, 'game', 'survival.modeRun');
   }
   const boss = isBlockLastStage(stage.stageNumber, stage.mapCategory);
-  return boss ? (isEnglish ? 'Boss' : 'ボス') : (isEnglish ? 'Regular' : '通常');
+  return translate(loc, 'game', boss ? 'survival.encounterBoss' : 'survival.encounterRegular');
 }
 
 interface SurvivalStageClearAchievementLabelParams {
   isEnglish: boolean;
+  locale?: AppLocale;
   isBossStage: boolean;
   isCodeRunStage: boolean;
   isBalloonRushStage: boolean;
@@ -848,26 +862,24 @@ export function formatSurvivalStageClearAchievementLabel(
 ): string {
   const {
     isEnglish,
+    locale,
     isBossStage,
     isCodeRunStage,
     isBalloonRushStage,
     stageTimeLimitSec,
     stageKillQuota,
   } = params;
+  const loc: AppLocale = locale ?? (isEnglish ? 'en' : 'ja');
   if (isBossStage) {
-    return isEnglish ? 'Boss defeated!' : 'ボス撃破達成！';
+    return translate(loc, 'game', 'survival.achievedBoss');
   }
   if (isCodeRunStage) {
-    return isEnglish ? 'Goal reached!' : 'ゴール到達！';
+    return translate(loc, 'game', 'survival.achievedGoal');
   }
   if (isBalloonRushStage) {
-    return isEnglish
-      ? `Popped ${stageKillQuota} balloons within ${stageTimeLimitSec}s!`
-      : `${stageTimeLimitSec}秒以内に風船を${stageKillQuota}個割る達成！`;
+    return translate(loc, 'game', 'survival.achievedBalloon', { sec: stageTimeLimitSec, count: stageKillQuota });
   }
-  return isEnglish
-    ? `${stageTimeLimitSec}s survival + ${stageKillQuota} defeats achieved!`
-    : `${stageTimeLimitSec}秒生存 + ${stageKillQuota}体撃破達成！`;
+  return translate(loc, 'game', 'survival.achievedSurvive', { sec: stageTimeLimitSec, kills: stageKillQuota });
 }
 
 /** DB `survival_composite_phrase_*` と紐付く複合フレーズ出題ステージか */

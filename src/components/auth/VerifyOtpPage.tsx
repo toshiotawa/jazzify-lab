@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 import { useToast } from '@/stores/toastStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useGeoStore } from '@/stores/geoStore';
 import { safeAuthRedirect } from '@/utils/authRedirect';
 import { navigateToDashboardPath } from '@/utils/appNavigation';
@@ -14,7 +15,12 @@ const VerifyOtpPage: React.FC = () => {
   const toast = useToast();
   const { verifyOtp, loading, profile } = useAuthStore();
   const geoCountry = useGeoStore(state => state.country);
-  const en = shouldUseEnglishCopy({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const locale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const { t } = useTranslation(locale, 'common');
   
   const [email, setEmail] = useState('');
   const [otpCode, setOtpCode] = useState('');
@@ -28,14 +34,14 @@ const VerifyOtpPage: React.FC = () => {
     if (emailFromQuery) {
       setEmail(emailFromQuery);
     } else {
-      toast.error(en ? 'Invalid access. Please try again.' : '不正なアクセスです。再度操作をお試しください。');
+      toast.error(t('auth.invalidAccess'));
       navigate('/login', { replace: true });
     }
   }, [location.search]);
 
   const handleVerifyOtp = async () => {
     if (otpCode.length !== 6) {
-      return toast.error(en ? 'Please enter a 6-digit code.' : '認証コードは6桁で入力してください');
+      return toast.error(t('auth.enterSixDigitCode'));
     }
 
     try {
@@ -45,7 +51,7 @@ const VerifyOtpPage: React.FC = () => {
       }
       navigate(redirect || navigateToDashboardPath(), { replace: true });
     } catch {
-      toast.error(en ? 'OTP verification failed. Please check your code.' : 'OTP検証に失敗しました。コードを確認してください。');
+      toast.error(t('auth.otpVerifyFailed'));
     }
   };
 
@@ -59,7 +65,7 @@ const VerifyOtpPage: React.FC = () => {
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 to-black text-white">
         <div className="flex flex-col items-center space-y-4">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
-          <div>{en ? 'Loading...' : '読み込み中...'}</div>
+          <div>{t('common.loading')}</div>
         </div>
       </div>
     );
@@ -70,12 +76,10 @@ const VerifyOtpPage: React.FC = () => {
       <div className="w-full max-w-md space-y-6 bg-slate-800/60 p-6 rounded-lg">
         <div className="text-center">
           <h2 className="text-2xl font-bold">
-            {en ? 'Enter Verification Code' : '認証コードの入力'}
+            {t('auth.enterVerificationCodeTitle')}
           </h2>
           <p className="text-sm text-gray-300 mt-2">
-            {en
-              ? `Enter the 6-digit code sent to ${email}.`
-              : `${email} に送信された6桁のコードを入力してください。`}
+            {t('auth.enterCodeSentTo', { email })}
           </p>
         </div>
         <input
@@ -89,20 +93,20 @@ const VerifyOtpPage: React.FC = () => {
           placeholder="000000"
           maxLength={6}
           disabled={loading}
-          aria-label={en ? 'Verification code' : '認証コード'}
+          aria-label={t('auth.verificationCodeLabel')}
         />
         <button
           className="btn btn-primary w-full"
           disabled={loading || otpCode.length !== 6}
           onClick={handleVerifyOtp}
         >
-          {loading ? (en ? 'Verifying...' : '認証中...') : (en ? 'Verify' : '認証する')}
+          {loading ? t('auth.verifying') : t('auth.verify')}
         </button>
         <button
           className="btn btn-ghost btn-sm w-full"
           onClick={handleBack}
         >
-          {en ? 'Back' : '戻る'}
+          {t('common.back')}
         </button>
       </div>
     </div>

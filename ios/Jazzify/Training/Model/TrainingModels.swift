@@ -489,9 +489,9 @@ enum TrainingGoalTargetInstrument: String, Sendable, Equatable {
     func localizedLabel(_ locale: AppLocale) -> String {
         switch self {
         case .piano:
-            return locale == .ja ? "ピアノ" : "Piano"
+            return L10n.t("training.instPiano", locale: locale, namespace: "game")
         case .all:
-            return locale == .ja ? "全楽器" : "All instruments"
+            return L10n.t("training.instAll", locale: locale, namespace: "game")
         }
     }
 }
@@ -504,11 +504,11 @@ enum TrainingGoalTargetLevel: String, Sendable, Equatable {
     func localizedLabel(_ locale: AppLocale) -> String {
         switch self {
         case .beginner:
-            return locale == .ja ? "ビギナー" : "Beginner"
+            return L10n.t("training.levelBeginner", locale: locale, namespace: "game")
         case .intermediate:
-            return locale == .ja ? "トレーニー" : "Trainee"
+            return L10n.t("training.levelTrainee", locale: locale, namespace: "game")
         case .advanced:
-            return locale == .ja ? "マスター" : "Master"
+            return L10n.t("training.levelMaster", locale: locale, namespace: "game")
         }
     }
 }

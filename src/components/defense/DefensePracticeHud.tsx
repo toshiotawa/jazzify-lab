@@ -1,4 +1,7 @@
 import React from 'react';
+import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import {
   DEFENSE_PRACTICE_SPEED_MAX_PERCENT,
@@ -15,6 +18,7 @@ interface DefensePracticeHudProps {
   readonly phraseIndex: number;
   readonly phraseCount: number;
   readonly isEnglishCopy: boolean;
+  readonly locale?: AppLocale;
   readonly onPrevPhrase: () => void;
   readonly onNextPhrase: () => void;
   readonly disabled?: boolean;
@@ -25,6 +29,7 @@ interface DefensePracticeHudProps {
 interface DefenseSpeedStepperProps {
   readonly speedPercent: number;
   readonly isEnglishCopy: boolean;
+  readonly locale?: AppLocale;
   readonly onSpeedDown: () => void;
   readonly onSpeedUp: () => void;
   readonly disabled?: boolean;
@@ -83,6 +88,7 @@ const StepperRow: React.FC<StepperRowProps> = ({
 interface DefenseOctaveStepperProps {
   readonly octaveShift: number;
   readonly isEnglishCopy: boolean;
+  readonly locale?: AppLocale;
   readonly onOctaveDown: () => void;
   readonly onOctaveUp: () => void;
   readonly disabled?: boolean;
@@ -91,15 +97,16 @@ interface DefenseOctaveStepperProps {
 export const DefenseOctaveStepper: React.FC<DefenseOctaveStepperProps> = ({
   octaveShift,
   isEnglishCopy,
+  locale,
   onOctaveDown,
   onOctaveUp,
   disabled = false,
 }) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
+  const { t } = useTranslation(resolvedLocale, 'game');
   const canDecrease = !disabled && octaveShift > NOTATION_OCTAVE_SHIFT_MIN;
   const canIncrease = !disabled && octaveShift < NOTATION_OCTAVE_SHIFT_MAX;
-  const label = isEnglishCopy
-    ? `Octave ${octaveShift > 0 ? '+' : ''}${octaveShift}`
-    : `オクターブ ${octaveShift > 0 ? '+' : ''}${octaveShift}`;
+  const label = t('defense.octaveLabel', { shift: `${octaveShift > 0 ? '+' : ''}${octaveShift}` });
 
   return (
     <StepperRow
@@ -107,8 +114,8 @@ export const DefenseOctaveStepper: React.FC<DefenseOctaveStepperProps> = ({
       compact
       canDecrease={canDecrease}
       canIncrease={canIncrease}
-      decreaseLabel={isEnglishCopy ? 'Lower written octave' : '記譜オクターブを下げる'}
-      increaseLabel={isEnglishCopy ? 'Raise written octave' : '記譜オクターブを上げる'}
+      decreaseLabel={t('defense.lowerOctave')}
+      increaseLabel={t('defense.raiseOctave')}
       onDecrease={onOctaveDown}
       onIncrease={onOctaveUp}
     />
@@ -120,36 +127,42 @@ export const clampDefenseOctaveShift = clampNotationOctaveShift;
 export const DefenseSpeedStepper: React.FC<DefenseSpeedStepperProps> = ({
   speedPercent,
   isEnglishCopy,
+  locale,
   onSpeedDown,
   onSpeedUp,
   disabled = false,
-}) => (
-  <div className="rounded border border-white/10 bg-slate-950/80 px-2 py-1">
-    <StepperRow
-      label={formatDefensePracticeSpeedLabel(speedPercent)}
-      canDecrease={!disabled && speedPercent > DEFENSE_PRACTICE_SPEED_MIN_PERCENT}
-      canIncrease={!disabled && speedPercent < DEFENSE_PRACTICE_SPEED_MAX_PERCENT}
-      decreaseLabel={isEnglishCopy ? 'Decrease speed' : '速度を下げる'}
-      increaseLabel={isEnglishCopy ? 'Increase speed' : '速度を上げる'}
-      compact
-      onDecrease={onSpeedDown}
-      onIncrease={onSpeedUp}
-    />
-  </div>
-);
+}) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
+  const { t } = useTranslation(resolvedLocale, 'game');
+  return (
+    <div className="rounded border border-white/10 bg-slate-950/80 px-2 py-1">
+      <StepperRow
+        label={formatDefensePracticeSpeedLabel(speedPercent)}
+        canDecrease={!disabled && speedPercent > DEFENSE_PRACTICE_SPEED_MIN_PERCENT}
+        canIncrease={!disabled && speedPercent < DEFENSE_PRACTICE_SPEED_MAX_PERCENT}
+        decreaseLabel={t('defense.decreaseSpeed')}
+        increaseLabel={t('defense.increaseSpeed')}
+        compact
+        onDecrease={onSpeedDown}
+        onIncrease={onSpeedUp}
+      />
+    </div>
+  );
+};
 
 export const DefensePracticeHud: React.FC<DefensePracticeHudProps> = ({
   phraseIndex,
   phraseCount,
   isEnglishCopy,
+  locale,
   onPrevPhrase,
   onNextPhrase,
   disabled = false,
   stepLabel,
 }) => {
-  const phraseLabel = stepLabel ?? (isEnglishCopy
-    ? `Phrase ${phraseIndex + 1}`
-    : `フレーズ${phraseIndex + 1}`);
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
+  const { t } = useTranslation(resolvedLocale, 'game');
+  const phraseLabel = stepLabel ?? (t('defense.phraseNum', { num: phraseIndex + 1 }));
   const canStepPhrase = !disabled && phraseCount > 1;
 
   return (
@@ -158,8 +171,8 @@ export const DefensePracticeHud: React.FC<DefensePracticeHudProps> = ({
         label={phraseLabel}
         canDecrease={canStepPhrase}
         canIncrease={canStepPhrase}
-        decreaseLabel={isEnglishCopy ? 'Previous phrase' : '前のフレーズ'}
-        increaseLabel={isEnglishCopy ? 'Next phrase' : '次のフレーズ'}
+        decreaseLabel={t('defense.prevPhrase')}
+        increaseLabel={t('defense.nextPhrase')}
         onDecrease={onPrevPhrase}
         onIncrease={onNextPhrase}
       />

@@ -44,7 +44,7 @@ struct BalloonRushGameView: View {
                 GameLaunchLoadingOverlay(
                     locale: locale,
                     tint: Color(hex: "38bdf8"),
-                    message: locale == .ja ? "ステージを準備中…" : "Preparing stage…"
+                    message: L10n.t("defense.preparingStage", locale: locale, namespace: "game")
                 )
             }
         }

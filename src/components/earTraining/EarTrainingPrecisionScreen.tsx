@@ -52,7 +52,8 @@ import {
   ensureBattlePianoAudio,
 } from '@/utils/ensureBattlePianoAudio';
 import { getEarTrainingGameCopy } from '@/utils/earTrainingUiCopy';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { buildEarTrainingTimingAdjustmentHash } from '@/utils/earTrainingTimingAdjustmentLaunch';
 import { useNavigateAppHash } from '@/hooks/useNavigateAppHash';
 import { getEarTrainingLessonClearConditionText } from '@/utils/earTrainingLessonClearCondition';
@@ -238,7 +239,9 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
     [profile?.rank, profile?.country, profile?.preferred_locale, geoCountry],
   );
   const isEnglishCopy = shouldUseEnglishCopy(audienceContext);
-  const copy = useMemo(() => getEarTrainingGameCopy(isEnglishCopy), [isEnglishCopy]);
+  const audienceLocale = resolveAudienceLocale(audienceContext);
+  const { t } = useTranslation(audienceLocale, 'game');
+  const copy = useMemo(() => getEarTrainingGameCopy(isEnglishCopy, audienceLocale), [isEnglishCopy, audienceLocale]);
   const ensureMinTwoOctaves = useMemo(() => {
     const { signup_device_category: category } = resolveCurrentSignupDeviceContext();
     return category !== 'mobile';
@@ -792,7 +795,7 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
       setMusicXmlText(null);
       setBaseMusicXmlText(null);
       loadedMusicXmlUrlRef.current = null;
-      setScoreErrorText(isEnglishCopy ? 'MusicXML is not registered.' : 'MusicXMLが登録されていません');
+      setScoreErrorText(t('earTraining.musicXmlMissing'));
       return null;
     }
     const resolveDisplayXml = (normalizedBase: string): string => {
@@ -817,7 +820,7 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
       setMusicXmlText(null);
       setBaseMusicXmlText(null);
       loadedMusicXmlUrlRef.current = null;
-      setScoreErrorText(isEnglishCopy ? 'Could not load MusicXML.' : 'MusicXMLを読み込めませんでした');
+      setScoreErrorText(t('earTraining.musicXmlLoadFailed'));
       return null;
     }
     if (!resolved.normalizedBase) {
@@ -1218,7 +1221,7 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
       if (practiceModeRef.current) {
         setLoopPreloadRatio(undefined);
         setLoopPreloadProgress(
-          isEnglishCopy ? 'Loading… Preparing practice' : '読み込み中… 練習を準備しています',
+          t('earTraining.loadingPractice'),
         );
         await new Promise<void>((resolve) => {
           window.setTimeout(resolve, 0);
@@ -1282,9 +1285,7 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
             onProgress: ({ completed, total }) => {
               setLoopPreloadRatio(total > 0 ? completed / total : undefined);
               setLoopPreloadProgress(
-                isEnglishCopy
-                  ? `Loading… Audio ${completed}/${total}`
-                  : `読み込み中… 音声 ${completed}/${total}`,
+                t('earTraining.loadingAudioProgress', { completed, total }),
               );
             },
           },
@@ -1939,7 +1940,7 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
           className="rounded-lg bg-slate-800/90 px-3 py-1.5 text-sm"
           onClick={onBack}
         >
-          {isEnglishCopy ? 'Back' : '戻る'}
+          {t('controls.back')}
         </button>
         <div className="text-center">
           <div className="text-sm font-semibold">{stage.title}</div>
@@ -1950,7 +1951,7 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
           className="rounded-lg bg-slate-800/90 px-3 py-1.5 text-sm"
           onClick={() => setIsSettingsOpen(true)}
         >
-          {isEnglishCopy ? 'Settings' : '設定'}
+          {t('controls.settings')}
         </button>
       </header>
 
@@ -1997,7 +1998,7 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
           />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-sm text-slate-400">
-            <p>{scoreErrorText ?? (isEnglishCopy ? 'Loading score…' : '譜面を読み込み中…')}</p>
+            <p>{scoreErrorText ?? t('earTraining.loadingScore')}</p>
             {!scoreErrorText ? (
               <LoadProgressBar value={0.2} showPercent trackClassName="bg-slate-700" className="max-w-xs" />
             ) : null}
@@ -2030,7 +2031,7 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
         <div
           role="separator"
           aria-orientation="horizontal"
-          aria-label={isEnglishCopy ? 'Resize score area height' : '譜面領域の高さを変更'}
+          aria-label={t('earTraining.resizeScoreAria')}
           className="absolute left-1/2 top-0 z-40 flex h-7 w-11 -translate-x-1/2 -translate-y-1/2 cursor-row-resize items-center justify-center rounded-full border border-white/22 bg-white/18 text-xs font-semibold leading-none text-white/85"
           style={{ touchAction: 'none' }}
           onPointerDown={handleScoreBandResizePointerDown}
@@ -2045,14 +2046,12 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
         {showLobby ? (
           <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-slate-950/75 px-6 text-center">
             <div className="text-lg font-bold">
-              {isEnglishCopy ? 'Precision Mode' : '精密モード'}
+              {t('earTraining.precisionMode')}
             </div>
             <div className="text-sm text-slate-300">
               {practiceMode
-                ? (isEnglishCopy
-                  ? 'Practice: loop the A-B section; optional transpose each loop.'
-                  : '練習モード: A-B区間をループし、周ごとに移調できます。')
-                : (isEnglishCopy ? 'Performance: 70%+ GOOD to clear.' : '本番モード: GOOD率70%以上でクリア。')}
+                ? t('earTraining.precisionPracticeDesc')
+                : t('earTraining.precisionPerfDesc')}
             </div>
             <div className="text-xs text-slate-400">{originalKeyName}</div>
             <div className="flex items-center gap-2 text-xs">
@@ -2065,8 +2064,8 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
               />
               <span className="text-slate-400">
                 {earMidi.isMidiConnected
-                  ? (isEnglishCopy ? 'MIDI connected' : 'MIDI接続済み')
-                  : (isEnglishCopy ? 'MIDI not connected' : 'MIDI未接続')}
+                  ? t('earTraining.midiConnected')
+                  : t('earTraining.midiNotConnected')}
               </span>
             </div>
             <button
@@ -2080,8 +2079,8 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
               <div className="flex flex-col items-center gap-2 text-sm">
                 <div className="flex flex-wrap justify-center gap-2">
                   {([
-                    ['performance', isEnglishCopy ? 'Performance' : '本番'],
-                    ['practice', isEnglishCopy ? 'Practice' : '練習'],
+                    ['performance', t('controls.performance')],
+                    ['practice', t('controls.practice')],
                   ] as const).map(([mode, label]) => (
                     <button
                       key={mode}
@@ -2128,17 +2127,13 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
                   ? (
                     <span className="font-semibold text-amber-700">
                       {requiredLessonRank
-                        ? isEnglishCopy
-                          ? `Target rank ${requiredLessonRank} or higher is required to clear.`
-                          : `クリアには目標ランク ${requiredLessonRank} 以上が必要です。`
-                        : isEnglishCopy
-                          ? 'Rank C or higher is required to clear.'
-                          : 'クリアにはランク C 以上が必要です。'}
+                        ? t('earTraining.needTargetRank', { rank: requiredLessonRank })
+                        : t('earTraining.needRankC')}
                     </span>
                   )
                   : (progressSaved
-                    ? (isEnglishCopy ? 'Progress saved.' : '進捗を保存しました。')
-                    : (isEnglishCopy ? 'Saving…' : '保存中…'))
+                    ? t('earTraining.progressSaved')
+                    : t('controls.saving'))
                 : null}
             </div>
             <button
@@ -2146,7 +2141,7 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
               className="rounded-xl bg-slate-900 px-6 py-2 text-white"
               onClick={onBack}
             >
-              {isEnglishCopy ? 'Close' : '閉じる'}
+              {t('controls.close')}
             </button>
           </div>
         ) : null}
@@ -2159,12 +2154,12 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
         >
           <div className="mb-1 flex items-center justify-between text-xs text-slate-300">
             <span>
-              {isEnglishCopy ? 'Loop' : '周回'}
+              {t('earTraining.loop')}
               {' '}
               {loopCycleIndex + 1}
             </span>
             <span>
-              {isEnglishCopy ? 'Key' : 'キー'}
+              {t('earTraining.key')}
               {' '}
               {loopCurrentKeyName}
             </span>
@@ -2172,7 +2167,7 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
           <div className="flex items-center gap-2">
             <div className="flex shrink-0 flex-wrap items-center gap-2 text-xs text-slate-300">
                 <label className="flex items-center gap-1">
-                  {isEnglishCopy ? 'A' : '開始'}
+                  {t('earTraining.pointA')}
                   <input
                     type="number"
                     min={1}
@@ -2186,7 +2181,7 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
                   />
                 </label>
                 <label className="flex items-center gap-1">
-                  {isEnglishCopy ? 'B' : '終了'}
+                  {t('earTraining.pointB')}
                   <input
                     type="number"
                     min={loopStartMeasure}
@@ -2203,7 +2198,7 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
                   />
                 </label>
                 <label className="flex items-center gap-1">
-                  {isEnglishCopy ? 'Key' : 'キー'}
+                  {t('earTraining.key')}
                   <select
                     value={loopBaseSemitone}
                     className="rounded bg-slate-800 px-1.5 py-1"
@@ -2219,7 +2214,7 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
                   </select>
                 </label>
                 <label className="flex items-center gap-1">
-                  {isEnglishCopy ? 'Transpose' : '移調'}
+                  {t('earTraining.transposeLabel')}
                   <select
                     value={loopTransposeDirection}
                     className="rounded bg-slate-800 px-1.5 py-1"
@@ -2227,10 +2222,10 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
                       setLoopTransposeDirection(parseLoopTransposeDirection(event.target.value));
                     }}
                   >
-                    <option value="down">{isEnglishCopy ? 'Half-step down' : '半音下降'}</option>
-                    <option value="up">{isEnglishCopy ? 'Half-step up' : '半音上昇'}</option>
-                    <option value="fourthUp">{isEnglishCopy ? 'Perfect 4th up' : '完全4度上昇'}</option>
-                    <option value="none">{isEnglishCopy ? 'No transpose' : '移調なし'}</option>
+                    <option value="down">{t('earTraining.transposeDown')}</option>
+                    <option value="up">{t('earTraining.transposeUp')}</option>
+                    <option value="fourthUp">{t('earTraining.transposeFourthUp')}</option>
+                    <option value="none">{t('earTraining.transposeNone')}</option>
                   </select>
                 </label>
                 <button
@@ -2239,7 +2234,7 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
                   disabled={Boolean(loopPreloadProgress)}
                   onClick={applyLoopRangeAndRestart}
                 >
-                  {isEnglishCopy ? 'Apply' : '再設定'}
+                  {t('earTraining.applyBtn')}
                 </button>
             </div>
             <button
@@ -2247,7 +2242,7 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-800 text-white disabled:opacity-40"
               onClick={() => seekBySeconds(-1)}
               disabled={!preparedRef.current && !phrasePlayerRef.current?.isLoopSessionActive()}
-              aria-label={isEnglishCopy ? 'Back 1 second' : '1秒戻る'}
+              aria-label={t('earTraining.back1sAria')}
             >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden>
                 <path d="M6 6h2v12H6V6zm3.5 6 8.5 6V6l-8.5 6z" />
@@ -2260,8 +2255,8 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
               disabled={gameState !== 'playingPhrase' && gameState !== 'countIn' && gameState !== 'paused'}
               aria-label={
                 gameState === 'paused'
-                  ? (isEnglishCopy ? 'Play' : '再生')
-                  : (isEnglishCopy ? 'Pause' : '一時停止')
+                  ? t('earTraining.play')
+                  : t('earTraining.pause')
               }
             >
               {gameState === 'paused' ? (
@@ -2279,7 +2274,7 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-800 text-white disabled:opacity-40"
               onClick={() => seekBySeconds(1)}
               disabled={!preparedRef.current && !phrasePlayerRef.current?.isLoopSessionActive()}
-              aria-label={isEnglishCopy ? 'Forward 1 second' : '1秒進む'}
+              aria-label={t('earTraining.forward1sAria')}
             >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden>
                 <path d="M16 6h2v12h-2V6zM6 18l8.5-6L6 6v12z" />

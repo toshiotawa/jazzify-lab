@@ -24,18 +24,16 @@ struct PlayHubView: View {
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        Text(isEnglishCopy ? "Play" : "プレイ")
+                        Text(L10n.t("playHub.title", locale: locale, namespace: "game"))
                             .font(.title.bold())
                             .foregroundStyle(.white)
 
-                        Text(isEnglishCopy
-                             ? "Practice chords and phrases in dedicated game modes."
-                             : "コードとフレーズを専用モードで練習しましょう。")
+                        Text(L10n.t("playHub.desc", locale: locale, namespace: "game"))
                             .font(.subheadline)
                             .foregroundStyle(.gray)
 
                         playModeCard(
-                            title: isEnglishCopy ? "Code Run" : "コードラン",
+                            title: L10n.t("descent.codeRunTitle", locale: locale, namespace: "game"),
                             description: isEnglishCopy
                                 ? "Side-scrolling action: complete chords to jump toward the goal. Auto-run only."
                                 : "横スクロールアクション。コード完成でジャンプしてゴールを目指します（オート操作）。",
@@ -46,7 +44,7 @@ struct PlayHubView: View {
                         }
 
                         playModeCard(
-                            title: isEnglishCopy ? "Phrase Defense" : "フレーズディフェンス",
+                            title: L10n.t("descent.defenseTitle", locale: locale, namespace: "game"),
                             description: isEnglishCopy
                                 ? "Play notated phrases to slash enemies and survive until the timer ends."
                                 : "譜面のフレーズを演奏して敵を倒し、制限時間まで生き残ります。",

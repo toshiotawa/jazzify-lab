@@ -1,10 +1,14 @@
 import React from 'react';
+import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { FaCheck } from 'react-icons/fa';
 
 export type DefenseTutorialSaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
 interface DefenseTutorialClearModalProps {
   readonly isEnglishCopy: boolean;
+  readonly locale?: AppLocale;
   readonly fromLesson: boolean;
   readonly fromPlayMap: boolean;
   readonly saveStatus: DefenseTutorialSaveStatus;
@@ -14,34 +18,35 @@ interface DefenseTutorialClearModalProps {
 
 export const DefenseTutorialClearModal: React.FC<DefenseTutorialClearModalProps> = ({
   isEnglishCopy,
+  locale,
   fromLesson,
   fromPlayMap,
   saveStatus,
   onDone,
   onKeepAdjusting,
 }) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
+  const { t } = useTranslation(resolvedLocale, 'game');
   const doneLabel = (() => {
     if (isEnglishCopy) {
       if (fromLesson) return 'Done and return to quest';
       if (fromPlayMap) return 'Done and return to map';
       return 'Done';
     }
-    if (fromLesson) return '完了してクエストへ';
-    if (fromPlayMap) return '完了してマップへ';
-    return '完了';
+    if (fromLesson) return t('defenseTut.doneToQuest');
+    if (fromPlayMap) return t('defenseTut.doneToMap');
+    return t('defenseTut.done');
   })();
 
   const saveStatusLine = (() => {
     if (saveStatus === 'saving') {
-      return isEnglishCopy ? 'Saving progress…' : '進捗を保存しています…';
+      return t('defenseTut.savingProgress');
     }
     if (saveStatus === 'saved') {
-      return isEnglishCopy ? 'Progress saved' : '進捗を保存しました';
+      return t('defenseTut.progressSaved');
     }
     if (saveStatus === 'error') {
-      return isEnglishCopy
-        ? 'Could not save. You can try again when you finish.'
-        : '保存できませんでした。完了時にもう一度試せます。';
+      return t('defenseTut.saveFailed');
     }
     return null;
   })();
@@ -58,12 +63,10 @@ export const DefenseTutorialClearModal: React.FC<DefenseTutorialClearModalProps>
           <FaCheck className="text-2xl text-emerald-400" aria-hidden />
         </div>
         <h2 id="defense-tutorial-clear-title" className="mt-4 text-2xl font-bold text-emerald-400">
-          {isEnglishCopy ? 'Clear!' : 'クリア！'}
+          {t('defense.clear')}
         </h2>
         <p className="mt-3 text-sm text-slate-200">
-          {isEnglishCopy
-            ? 'All 3 notes were recognized. Your input setup is complete.'
-            : '3音の判定に成功しました。入力設定は完了です。'}
+          {t('defenseTut.clearBody')}
         </p>
         {saveStatusLine ? (
           <p className="mt-2 text-xs text-slate-400">{saveStatusLine}</p>
@@ -82,7 +85,7 @@ export const DefenseTutorialClearModal: React.FC<DefenseTutorialClearModalProps>
             className="rounded-lg border border-slate-600 bg-slate-800 px-4 py-2.5 text-sm font-medium text-slate-200 hover:bg-slate-700"
             onClick={onKeepAdjusting}
           >
-            {isEnglishCopy ? 'Keep adjusting' : '調整を続ける'}
+            {t('defenseTut.keepAdjusting')}
           </button>
         </div>
       </div>

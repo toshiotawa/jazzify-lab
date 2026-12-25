@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import { createPortal } from 'react-dom';
 import type { Course, CourseDifficultyTier } from '@/types';
 import {
@@ -53,6 +54,7 @@ const CourseListPage: React.FC = () => {
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const { t } = useTranslation(audienceLocale, 'learning');
   const { effectiveRank } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
   const [showPaywall, setShowPaywall] = useState(false);
   const goHash = useAppHashNavigate();
@@ -114,7 +116,7 @@ const CourseListPage: React.FC = () => {
         setLessonCounts(counts);
         setAllCoursesProgress(progressMap);
       } catch {
-        toast.error(isEnglishCopy ? 'Failed to load courses' : 'コースの読み込みに失敗しました');
+        toast.error(t('courses.loadFailed'));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -151,23 +153,23 @@ const CourseListPage: React.FC = () => {
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-gradient-game">
         <div className="bg-slate-900 p-6 rounded-lg text-white space-y-4 max-w-md border border-slate-700 shadow-2xl">
           <h4 className="text-lg font-bold text-center">
-            {isEnglishCopy ? 'Courses require login' : 'コースはログインユーザー専用です'}
+            {t('courses.loginTitle')}
           </h4>
           <p className="text-center text-gray-300">
-            {isEnglishCopy ? 'Please log in to access courses.' : 'コース機能を利用するにはログインが必要です。'}
+            {t('courses.loginBody')}
           </p>
           <div className="flex flex-col gap-3">
             <button
               className="btn btn-sm btn-primary w-full"
               onClick={() => { goHash('#login'); }}
             >
-              {isEnglishCopy ? 'Log In / Sign Up' : 'ログイン / 会員登録'}
+              {t('courses.loginButton')}
             </button>
             <button
               className="btn btn-sm btn-outline w-full"
               onClick={() => { goPath(dashboardPath()); }}
             >
-              {isEnglishCopy ? 'Back to Dashboard' : 'ダッシュボードに戻る'}
+              {t('courses.backToDashboard')}
             </button>
           </div>
         </div>
@@ -199,7 +201,7 @@ const CourseListPage: React.FC = () => {
       } else if (isDenied && course.premium_only) {
         setShowPaywall(true);
       } else if (isDenied) {
-        toast.warning(accessResult.reason || (isEnglishCopy ? 'Cannot access this course' : 'このコースにはアクセスできません'));
+        toast.warning(accessResult.reason || (t('courses.cannotAccess')));
       }
     };
 
@@ -242,7 +244,7 @@ const CourseListPage: React.FC = () => {
             </span>
             {isSoftLandingPreview ? (
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 font-bold tracking-wide border border-emerald-400/30">
-                {isEnglishCopy ? 'Block 1 free' : '第1ブロック無料'}
+                {t('courses.block1Free')}
               </span>
             ) : course.premium_only ? (
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-yellow-400 text-black font-bold tracking-wide">
@@ -274,7 +276,7 @@ const CourseListPage: React.FC = () => {
         <div className="mt-auto">
           <div className="flex justify-between items-center text-xs text-gray-400 mb-1.5">
             <span>
-              {count} {isEnglishCopy ? 'quests' : 'クエスト'}
+              {t('courses.questCount', { count })}
             </span>
             <span className={isCompleted ? 'text-emerald-400 font-medium' : ''}>
               {progress}%
@@ -299,10 +301,10 @@ const CourseListPage: React.FC = () => {
           <div className="space-y-6">
             <div>
               <h1 className="text-xl font-bold">
-                {isEnglishCopy ? 'Courses' : 'コース'}
+                {t('courses.title')}
               </h1>
               <p className="text-sm text-violet-200/70">
-                {isEnglishCopy ? 'Focused courses by topic and level.' : 'テーマやレベル別のコースを選べます。'}
+                {t('courses.subtitle')}
               </p>
             </div>
 
@@ -338,7 +340,7 @@ const CourseListPage: React.FC = () => {
 
                 {visibleSpecificCourses.length === 0 && (
                   <div className="text-center py-20 text-gray-400">
-                    <p>{isEnglishCopy ? 'No courses available.' : '利用可能なコースがありません。'}</p>
+                    <p>{t('courses.empty')}</p>
                   </div>
                 )}
               </>

@@ -91,7 +91,7 @@ struct SurvivalTutorialV3LessonView: View {
                 VStack {
                     HStack {
                         Spacer()
-                        Button(isJapanese ? "戻る" : "Exit", action: onClose)
+                        Button(L10n.t("tutorial.back", locale: locale, namespace: "game"), action: onClose)
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 14)
@@ -455,7 +455,7 @@ private struct SurvivalTutorialChordBattleLessonScene: View {
     }
 
     private func localized(_ t: SurvivalTutorialV3LocalizedText) -> String {
-        locale == .ja ? t.ja : t.en
+        t.text(locale)
     }
 
     private func presentLine(_ text: SurvivalTutorialV3LocalizedText) {

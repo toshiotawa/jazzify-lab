@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import { fetchMissionRanking, MissionRankingEntry, fetchMissionRankingByRpc, fetchUserMissionRank } from '@/platform/supabaseRanking';
 import { useMissionStore } from '@/stores/missionStore';
 import GameHeader from '@/components/ui/GameHeader';
 import { DEFAULT_AVATAR_URL } from '@/utils/constants';
 import { FaArrowLeft, FaTrophy, FaMedal, FaCrown, FaGem, FaStar, FaSearch, FaPlus } from 'react-icons/fa';
 import { useAuthStore } from '@/stores/authStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { useGeoStore } from '@/stores/geoStore';
 
 const MissionRanking: React.FC = () => {
@@ -20,6 +21,8 @@ const MissionRanking: React.FC = () => {
   const { profile, user } = useAuthStore();
   const geoCountry = useGeoStore(state => state.country);
   const isEnglishCopy = shouldUseEnglishCopy({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const audienceLocale = resolveAudienceLocale({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const { t } = useTranslation(audienceLocale, 'community');
   const PAGE_SIZE = 50;
   const [offset, setOffset] = useState(0);
 
@@ -48,7 +51,7 @@ const MissionRanking: React.FC = () => {
       setHasMore(data.length >= PAGE_SIZE);
     } catch (err) {
       console.error('ミッションランキング取得エラー:', err);
-      setError('ランキングデータの取得に失敗しました');
+      setError(t('ranking.fetchDataFailed'));
     } finally {
       setLoading(false);
     }
@@ -67,7 +70,7 @@ const MissionRanking: React.FC = () => {
       setHasMore(data.length >= PAGE_SIZE);
     } catch (err) {
       console.error('ミッションランキング取得エラー:', err);
-      setError('ランキングデータの取得に失敗しました');
+      setError(t('ranking.fetchDataFailed'));
     } finally {
       setLoadingMore(false);
     }
@@ -119,7 +122,7 @@ const MissionRanking: React.FC = () => {
           (el as HTMLElement).scrollIntoView({ behavior: 'smooth', block: 'center' });
           return;
         }
-        alert('あなたの順位を特定できませんでした。ミッションのプレイ履歴が無い可能性があります。');
+        alert(t('ranking.cannotFindRank'));
         return;
       }
       const PAGE_SIZE_NUM = 50;
@@ -135,12 +138,12 @@ const MissionRanking: React.FC = () => {
         if (el && 'scrollIntoView' in el) {
           (el as HTMLElement).scrollIntoView({ behavior: 'smooth', block: 'center' });
         } else {
-          alert('スクロール対象が見つかりませんでした。');
+          alert(t('ranking.rowNotFound'));
         }
       }, 0);
     } catch (e) {
       console.error(e);
-      alert('順位の取得に失敗しました。時間をおいて再度お試しください。');
+      alert(t('ranking.fetchFailed'));
     }
   };
 
@@ -154,11 +157,11 @@ const MissionRanking: React.FC = () => {
             <button
               onClick={handleClose}
               className="p-2 hover:bg-slate-800 rounded-lg transition-colors"
-              aria-label="戻る"
+              aria-label={t('ranking.back')}
             >
               <FaArrowLeft />
             </button>
-            <h1 className="text-2xl font-bold text-center flex-1">{isEnglishCopy ? 'Mission Ranking' : 'ミッションランキング'}</h1>
+            <h1 className="text-2xl font-bold text-center flex-1">{t('ranking.missionTitle')}</h1>
             <div className="w-8" />
           </div>
 
@@ -166,7 +169,7 @@ const MissionRanking: React.FC = () => {
           {monthly.length > 1 && (
             <div className="mb-6 p-4 bg-slate-800 rounded-lg border border-slate-700">
               <label htmlFor="mission-select" className="block text-sm font-medium text-gray-300 mb-2">
-                {isEnglishCopy ? 'Select Mission' : 'ミッションを選択'}
+                {t('ranking.selectMission')}
               </label>
               <select
                 id="mission-select"
@@ -187,14 +190,14 @@ const MissionRanking: React.FC = () => {
               onClick={scrollToMyRow}
               className="px-3 py-2 rounded-lg text-sm font-medium transition-colors bg-slate-700 text-gray-200 hover:bg-slate-600 inline-flex items-center gap-2"
             >
-              <FaSearch /> {isEnglishCopy ? 'Find Me' : '自分を探す'}
+              <FaSearch /> {t('ranking.findMe')}
             </button>
             <button
               onClick={loadMore}
               disabled={!hasMore || loadingMore}
               className={`px-3 py-2 rounded-lg text-sm font-medium inline-flex items-center gap-2 ${!hasMore ? 'bg-slate-800 text-gray-500' : 'bg-primary-600 text-white hover:bg-primary-500'} ${loadingMore ? 'opacity-70' : ''}`}
             >
-              <FaPlus /> {isEnglishCopy ? 'Load More (50)' : 'さらに読み込む（50件）'}
+              <FaPlus /> {t('ranking.loadMore50')}
             </button>
           </div>
 
@@ -209,13 +212,13 @@ const MissionRanking: React.FC = () => {
           {loading ? (
             <div className="text-center py-12">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-400 mx-auto mb-4"></div>
-              <p className="text-gray-400">{isEnglishCopy ? 'Loading ranking...' : 'ランキングを読み込み中...'}</p>
+              <p className="text-gray-400">{t('ranking.loading')}</p>
             </div>
           ) : entries.length === 0 ? (
             <div className="text-center py-12">
               <div className="text-6xl mb-4">🏆</div>
-              <p className="text-gray-400">{isEnglishCopy ? 'No ranking data yet' : 'まだランキングデータがありません'}</p>
-              <p className="text-sm text-gray-500 mt-2">{isEnglishCopy ? 'Complete missions to join the ranking!' : 'ミッションに挑戦してランキングに参加しましょう！'}</p>
+              <p className="text-gray-400">{t('ranking.noMissionData')}</p>
+              <p className="text-sm text-gray-500 mt-2">{t('ranking.joinMissionPrompt')}</p>
             </div>
           ) : (
             <div className="bg-slate-800 rounded-lg border border-slate-700 overflow-hidden">
@@ -224,10 +227,10 @@ const MissionRanking: React.FC = () => {
                   <thead>
                     <tr className="bg-slate-700 border-b border-slate-600">
                       <th className="py-4 px-4 text-left font-medium min-w-[4rem]">#</th>
-                      <th className="py-4 px-4 text-left font-medium min-w-[12rem] sm:min-w-[10rem]">{isEnglishCopy ? 'User' : 'ユーザー(タップで詳細)'}</th>
-                      <th className="py-4 px-4 text-left font-medium min-w-[6rem] sm:min-w-[5rem]">{isEnglishCopy ? 'Clears' : 'クリア回数'}</th>
+                      <th className="py-4 px-4 text-left font-medium min-w-[12rem] sm:min-w-[10rem]">{t('ranking.colUserTapDetail')}</th>
+                      <th className="py-4 px-4 text-left font-medium min-w-[6rem] sm:min-w-[5rem]">{t('ranking.colClears')}</th>
                       <th className="py-4 px-4 text-left font-medium min-w-[4rem]">Lv</th>
-                      <th className="py-4 px-4 text-left font-medium min-w-[6rem] sm:min-w-[5rem]">{isEnglishCopy ? 'Rank' : 'ランク'}</th>
+                      <th className="py-4 px-4 text-left font-medium min-w-[6rem] sm:min-w-[5rem]">{t('ranking.colRank')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -247,7 +250,7 @@ const MissionRanking: React.FC = () => {
                             <img 
                               src={entry.avatar_url || DEFAULT_AVATAR_URL} 
                               className="w-12 h-12 rounded-full border-2 border-slate-600 flex-shrink-0"
-                              alt="アバター"
+                              alt="avatar"
                             />
                             <span className="font-medium truncate min-w-0 flex-1 underline">{entry.nickname}</span>
                           </button>
@@ -286,7 +289,7 @@ const MissionRanking: React.FC = () => {
               className="btn btn-outline btn-primary" 
               onClick={handleClose}
             >
-              {isEnglishCopy ? 'Back to Dashboard' : 'ダッシュボードに戻る'}
+              {t('shared.backToDashboard')}
             </button>
           </div>
         </div>

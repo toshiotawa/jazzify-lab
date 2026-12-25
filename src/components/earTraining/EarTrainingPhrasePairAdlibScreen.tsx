@@ -59,7 +59,8 @@ import {
   getEarTrainingBattleHudLabels,
   getEarTrainingGameCopy,
 } from '@/utils/earTrainingUiCopy';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { EarTrainingChordVoicingDrumLoop } from '@/utils/earTrainingChordVoicingDrumLoop';
 import { EarTrainingChordVoicingPhrasePlayer } from '@/utils/earTrainingChordVoicingPhrasePlayer';
 import {
@@ -159,8 +160,10 @@ const EarTrainingPhrasePairAdlibScreen: React.FC<EarTrainingPhrasePairAdlibScree
     [profile?.rank, profile?.country, profile?.preferred_locale, geoCountry],
   );
   const isEnglishCopy = shouldUseEnglishCopy(audienceContext);
-  const copy = useMemo(() => getEarTrainingGameCopy(isEnglishCopy), [isEnglishCopy]);
-  const hudLabels = useMemo(() => getEarTrainingBattleHudLabels(isEnglishCopy), [isEnglishCopy]);
+  const audienceLocale = resolveAudienceLocale(audienceContext);
+  const { t } = useTranslation(audienceLocale, 'game');
+  const copy = useMemo(() => getEarTrainingGameCopy(isEnglishCopy, audienceLocale), [isEnglishCopy, audienceLocale]);
+  const hudLabels = useMemo(() => getEarTrainingBattleHudLabels(isEnglishCopy, audienceLocale), [isEnglishCopy, audienceLocale]);
 
   const steps = useMemo(
     () => bootstrap?.steps ?? [],
@@ -1093,7 +1096,7 @@ const EarTrainingPhrasePairAdlibScreen: React.FC<EarTrainingPhrasePairAdlibScree
   if (!bootstrap) {
     return (
       <div className="flex h-[100dvh] items-center justify-center bg-slate-950 text-white">
-        <p>{isEnglishCopy ? 'Stage configuration missing.' : 'ステージ設定がありません。'}</p>
+        <p>{t('earTraining.stageConfigMissing')}</p>
       </div>
     );
   }

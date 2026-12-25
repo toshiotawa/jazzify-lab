@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/useTranslation';
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useDiaryStore } from '@/stores/diaryStore';
 import { useAuthStore } from '@/stores/authStore';
@@ -5,7 +6,7 @@ import { FaHeart, FaTrash, FaEdit, FaChevronDown, FaTimes, FaSave, FaCrown, FaGe
 import { useToast } from '@/stores/toastStore';
 import { DiaryComment } from '@/platform/supabaseDiary';
 import { DEFAULT_AVATAR_URL } from '@/utils/constants';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { useGeoStore } from '@/stores/geoStore';
 import { getMembershipLabel } from '@/utils/membership';
 
@@ -21,6 +22,12 @@ const DiaryFeed: React.FC = () => {
   const { diaries, loading, fetch: fetchAll, like, comments, fetchComments, addComment, deleteComment, deleteDiary, likeUsers, fetchLikeUsers, update, loadMore, hasMore, loadingMore } = useDiaryStore();
   const { user, profile } = useAuthStore();
   const geoCountry = useGeoStore(state => state.country);
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const { t } = useTranslation(audienceLocale, 'community');
   const isEnglishCopy = shouldUseEnglishCopy({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
@@ -139,9 +146,9 @@ const DiaryFeed: React.FC = () => {
 
   if (!user) return (
     <div className="p-4 text-center text-gray-400">
-      {isEnglishCopy ? 'Community features are for logged-in users only.' : 'コミュニティ機能はログインユーザー専用です。'}<br />
+      {t('diary.loginRequiredBody')}<br />
       <button className="btn btn-sm btn-primary mt-4" onClick={()=>{window.location.hash='#login';}}>
-        {isEnglishCopy ? 'Log in / Sign up' : 'ログイン / 会員登録'}
+        {t('shared.loginOrSignUp')}
       </button>
     </div>
   );
@@ -170,11 +177,11 @@ const DiaryFeed: React.FC = () => {
       {/* Removed date header and prev/next controls for infinite scroll */}
       {user && (
         <div className="text-right mb-1">
-          <button className="btn btn-xs btn-outline" onClick={goToMyDiary}>自分の日記を見る</button>
+          <button className="btn btn-xs btn-outline" onClick={goToMyDiary}>{t('diary.viewMyDiary')}</button>
         </div>
       )}
       {diaries.length === 0 && (
-        <p className="text-center text-gray-400">まだ投稿がありません</p>
+        <p className="text-center text-gray-400">{t('diary.noPosts')}</p>
       )}
       {diaries.map(d => (
         <div key={d.id} className="p-3 sm:p-4 bg-slate-800 rounded-lg">
@@ -216,14 +223,14 @@ const DiaryFeed: React.FC = () => {
                       setEditingId(null);
                     }catch(e:any){ toast.error(e.message);} 
                   }}
-                ><FaSave className="mr-1"/>保存</button>
-                <button className="btn btn-xs btn-outline flex items-center" onClick={()=>setEditingId(null)}><FaTimes className="mr-1"/>キャンセル</button>
+                ><FaSave className="mr-1"/>{t('diary.save')}</button>
+                <button className="btn btn-xs btn-outline flex items-center" onClick={()=>setEditingId(null)}><FaTimes className="mr-1"/>{t('diary.cancel')}</button>
               </div>
             </div>
           ) : (
             <>
               {d.is_deleted ? (
-                <p className="whitespace-pre-wrap text-gray-500 italic mb-3 text-sm leading-relaxed">(削除されました)</p>
+                <p className="whitespace-pre-wrap text-gray-500 italic mb-3 text-sm leading-relaxed">{t('diary.deletedPlaceholder')}</p>
               ) : (
                 <p className="whitespace-pre-wrap text-gray-100 mb-3 text-sm leading-relaxed">{d.content}</p>
               )}
@@ -231,7 +238,7 @@ const DiaryFeed: React.FC = () => {
                 <div className="mb-3">
                   <img
                     src={d.image_url}
-                    alt="日記の画像"
+                    alt={t('diary.imageAlt')}
                     className="w-full max-w-lg mx-auto rounded-lg shadow-md"
                     style={{ maxHeight: '400px', objectFit: 'contain' }}
                   />
@@ -247,20 +254,20 @@ const DiaryFeed: React.FC = () => {
                   setEditingId(d.id);
                   setEditText(d.content);
                 }}
-              ><FaEdit className="mr-1"/> 編集</button>
+              ><FaEdit className="mr-1"/> {t('diary.edit')}</button>
               <button
                 className="flex items-center text-red-400 hover:text-red-300"
                 onClick={async () => {
-                  if(!confirm('この日記を削除しますか？')) return;
+                  if(!confirm(t('diary.deleteConfirm'))) return;
                   try { 
                     await deleteDiary(d.id);
-                    toast.success('日記を削除しました');
+                    toast.success(t('diary.deletedSuccess'));
                   } catch(e:any){ 
                     console.error('日記削除エラー:', e);
-                    toast.error(e.message || '日記の削除に失敗しました');
+                    toast.error(e.message || t('diary.deleteFailed'));
                   }
                 }}
-              ><FaTrash className="mr-1"/>削除</button>
+              ><FaTrash className="mr-1"/>{t('diary.delete')}</button>
             </div>
           )}
           <div className="flex items-center justify-between">
@@ -271,21 +278,21 @@ const DiaryFeed: React.FC = () => {
               onClick={async () => {
                 if (!user) return;
                 if (d.user_id === user.id) {
-                  toast.error('自分の日記にはいいねできません');
+                  toast.error(t('diary.cannotLikeOwn'));
                   return;
                 }
                 if (d.is_deleted) {
-                  toast.error('削除された投稿にはいいねできません');
+                  toast.error(t('diary.cannotLikeDeleted'));
                   return;
                 }
                 try {
                   await like(d.id);
                 } catch (e: any) {
-                  toast.error(e.message || 'いいねに失敗しました');
+                  toast.error(e.message || t('diary.likeFailed'));
                 }
               }}
               disabled={d.user_id === user?.id || !!d.is_deleted}
-              title={d.is_deleted ? '削除された投稿にはいいねできません' : undefined}
+              title={d.is_deleted ? t('diary.cannotLikeDeleted') : undefined}
             >
               <FaHeart className="mr-1" /> {d.likes}
             </button>
@@ -293,7 +300,7 @@ const DiaryFeed: React.FC = () => {
               className="text-xs text-gray-500 hover:text-gray-300 transition-colors mr-2"
               onClick={() => setOpenComments(prev => ({ ...prev, [d.id]: !prev[d.id] }))}
             >
-              返信 {comments[d.id]?.length ?? d.comment_count}
+              {t('diary.replies')} {comments[d.id]?.length ?? d.comment_count}
             </button>
             <div className="relative">
               <button
@@ -303,7 +310,7 @@ const DiaryFeed: React.FC = () => {
                   setOpenComments(prev=>({...prev, ['likes-'+d.id]: !prev['likes-'+d.id]}));
                 }}
               >
-                いいねした人 <FaChevronDown className="ml-1" />
+                {t('diary.likedBy')} <FaChevronDown className="ml-1" />
               </button>
               {openComments['likes-'+d.id] && likeUsers[d.id] && (
                 <div className="absolute right-0 top-full mt-1 z-10 bg-slate-700 p-2 rounded shadow-lg w-52 max-h-60 overflow-y-auto space-y-1 whitespace-nowrap">
@@ -323,7 +330,7 @@ const DiaryFeed: React.FC = () => {
                       </div>
                     </div>
                   ))}
-                  {likeUsers[d.id].length===0 && <p className="text-xs text-gray-400">まだいません</p>}
+                  {likeUsers[d.id].length===0 && <p className="text-xs text-gray-400">{t('diary.nobodyYet')}</p>}
                 </div>
               )}
             </div>
@@ -340,7 +347,7 @@ const DiaryFeed: React.FC = () => {
                     className="font-semibold hover:text-blue-400 transition-colors"
                   >{c.nickname}</button>
                   {c.is_deleted ? (
-                    <p className="flex-1 break-words text-gray-500 italic">(削除されました)</p>
+                    <p className="flex-1 break-words text-gray-500 italic">{t('diary.deletedPlaceholder')}</p>
                   ) : (
                     <p className="flex-1 break-words">{c.content}</p>
                   )}
@@ -349,12 +356,12 @@ const DiaryFeed: React.FC = () => {
                   <button
                     className={` ${c.is_deleted ? 'text-gray-500 opacity-50 cursor-not-allowed' : 'text-pink-400 hover:text-pink-300'}`}
                     onClick={async ()=>{ 
-                      if (c.user_id===user?.id) { toast.error('自分のコメントにはいいねできません'); return; }
-                      if (c.is_deleted) { toast.error('削除されたコメントにはいいねできません'); return; }
-                      try{ await useDiaryStore.getState().likeComment(c.id, d.id); }catch(e:any){ toast.error(e.message||'いいねに失敗しました'); }
+                      if (c.user_id===user?.id) { toast.error(t('diary.cannotLikeOwnComment')); return; }
+                      if (c.is_deleted) { toast.error(t('diary.cannotLikeDeletedComment')); return; }
+                      try{ await useDiaryStore.getState().likeComment(c.id, d.id); }catch(e:any){ toast.error(e.message||t('diary.likeFailed')); }
                     }}
                     disabled={c.user_id===user?.id || !!c.is_deleted}
-                    title={c.is_deleted ? '削除されたコメントにはいいねできません' : (c.user_id===user?.id ? '自分のコメントにはいいねできません' : 'いいね')}
+                    title={c.is_deleted ? t('diary.cannotLikeDeletedComment') : (c.user_id===user?.id ? t('diary.cannotLikeOwnComment') : t('diary.like'))}
                   >
                     <FaHeart className="inline mr-1" /> {c.likes ?? 0}
                   </button>
@@ -368,7 +375,7 @@ const DiaryFeed: React.FC = () => {
                   className="flex-1 p-1 bg-slate-700 rounded"
                   value={commentText[d.id] || ''}
                   onChange={e => setCommentText(prev => ({ ...prev, [d.id]: e.target.value }))}
-                  placeholder="コメントを追加..."
+                  placeholder={t('diary.addCommentPlaceholder')}
                   disabled={!user}
                 />
                 <button 
@@ -383,12 +390,12 @@ const DiaryFeed: React.FC = () => {
                       setCommentText(prev => ({ ...prev, [d.id]: '' }));
                     } catch (e: any) {
                       console.error('コメント追加エラー:', e);
-                      toast.error(e.message || 'コメントの追加に失敗しました');
+                      toast.error(e.message || t('diary.commentAddFailed'));
                     }
                   }}
                   disabled={!commentText[d.id]?.trim() || !user}
                 >
-                  送信
+                        {t('diary.send')}
                 </button>
               </div>
             </div>
@@ -396,8 +403,8 @@ const DiaryFeed: React.FC = () => {
         </div>
       ))}
       <div ref={sentinelRef} className="h-10" />
-      {loadingMore && <p className="text-center text-gray-500 text-xs">読み込み中...</p>}
-      {!hasMore && diaries.length>0 && <p className="text-center text-gray-500 text-xs">これ以上はありません</p>}
+      {loadingMore && <p className="text-center text-gray-500 text-xs">{t('diary.loading')}</p>}
+      {!hasMore && diaries.length>0 && <p className="text-center text-gray-500 text-xs">{t('diary.noMore')}</p>}
     </div>
   );
 };

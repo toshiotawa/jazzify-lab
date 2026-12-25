@@ -4,13 +4,14 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import { InputMethodSelector } from '@/components/ui/InputMethodSelector';
 import { updateGlobalVolume } from '@/utils/MidiController';
 import { FantasySoundManager } from '@/utils/FantasySoundManager';
 import { SurvivalMapAudio } from '@/utils/SurvivalMapAudio';
 import { setBalloonRushPopVolume } from '@/utils/balloonRushPopAudio';
 import { useGameStore } from '@/stores/gameStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
 import { WebKeyboardDisplayModeSection } from '@/components/settings/WebKeyboardDisplayModeSection';
@@ -79,7 +80,13 @@ const SurvivalSettingsModal: React.FC<SurvivalSettingsModalProps> = ({
   const { settings, updateSettings } = useGameStore();
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore(state => state.country);
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
   const isEnglishCopy = shouldUseEnglishCopy({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const { t } = useTranslation(audienceLocale, 'game');
   
   const [midiDeviceId, setMidiDeviceId] = useState<string | null>(settings.selectedMidiDevice ?? null);
   const [volume, setVolume] = useState<number>(settings.midiVolume ?? 0.8);
@@ -157,7 +164,7 @@ const SurvivalSettingsModal: React.FC<SurvivalSettingsModalProps> = ({
       >
         <div className="flex justify-between items-center mb-4 sticky top-0 bg-gray-800 pb-2">
           <h2 className="text-xl font-bold text-white">
-            {isEnglishCopy ? 'Survival Mode Settings' : 'サバイバルモード設定'}
+            {t('survival.settingsTitle')}
           </h2>
           <button
             onClick={onClose}
@@ -172,7 +179,7 @@ const SurvivalSettingsModal: React.FC<SurvivalSettingsModalProps> = ({
           {stageRunMode ? (
             <div className="rounded-lg border border-amber-600/40 bg-amber-950/30 p-4">
               <h3 className="mb-2 text-sm font-semibold text-amber-100">
-                {isEnglishCopy ? 'Practice / Performance' : '練習 / 本番'}
+                {t('earTraining.modeToggle')}
               </h3>
               <div className="mb-3 flex flex-col gap-2">
                 <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-200">
@@ -183,7 +190,7 @@ const SurvivalSettingsModal: React.FC<SurvivalSettingsModalProps> = ({
                     onChange={() => setRunHintDraft(false)}
                     className="radio radio-xs radio-warning"
                   />
-                  {isEnglishCopy ? 'Performance' : '本番'}
+                  {t('controls.performance')}
                 </label>
                 <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-200">
                   <input
@@ -193,7 +200,7 @@ const SurvivalSettingsModal: React.FC<SurvivalSettingsModalProps> = ({
                     onChange={() => setRunHintDraft(true)}
                     className="radio radio-xs radio-warning"
                   />
-                  {isEnglishCopy ? 'Practice (HINT)' : '練習（HINT）'}
+                  {t('survival.practiceHintLabel')}
                 </label>
               </div>
               <button
@@ -204,12 +211,10 @@ const SurvivalSettingsModal: React.FC<SurvivalSettingsModalProps> = ({
                   onClose();
                 }}
               >
-                {isEnglishCopy ? 'Restart from beginning' : '最初から挑戦'}
+                {t('earTraining.restartFromStart')}
               </button>
               <p className="mt-2 text-xs text-gray-400">
-                {isEnglishCopy
-                  ? 'Restarts this stage with the selected mode. Lesson / clear saves follow normal rules.'
-                  : '選択したモードでステージを最初からやり直します。レッスン・クリア保存は通常どおり適用されます。'}
+                {t('survival.restartNote')}
               </p>
             </div>
           ) : null}
@@ -223,7 +228,7 @@ const SurvivalSettingsModal: React.FC<SurvivalSettingsModalProps> = ({
           {/* ピアノ音量設定 */}
           <div>
             <label className="block text-sm font-medium text-white mb-2">
-              {isEnglishCopy ? 'Piano Volume' : 'ピアノ音量'}: {Math.round(volume * 100)}%
+              {t('fantasy.pianoVolume')}: {Math.round(volume * 100)}%
             </label>
             <input
               type="range"
@@ -235,16 +240,14 @@ const SurvivalSettingsModal: React.FC<SurvivalSettingsModalProps> = ({
               className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
             />
             <p className="text-xs text-gray-400 mt-1">
-              {isEnglishCopy
-                ? 'If the piano sound is delayed, set the volume to 0% and play audio from your own device or DAW.'
-                : 'ピアノの音が遅れて聴こえる際は、ピアノ音量を0％にして、ご自身のデバイスもしくはDAWから音を鳴らしてください。'}
+              {t('fantasy.pianoLatencyHint')}
             </p>
           </div>
 
           {/* 正解時ルート音量設定 */}
           <div>
             <label className="block text-sm font-medium text-white mb-2">
-              {isEnglishCopy ? 'Root Note Volume' : '正解時ルート音量'}: {Math.round(rootVolume * 100)}%
+              {t('fantasy.rootVolume')}: {Math.round(rootVolume * 100)}%
             </label>
             <input
               type="range"
@@ -256,14 +259,14 @@ const SurvivalSettingsModal: React.FC<SurvivalSettingsModalProps> = ({
               className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
             />
             <p className="text-xs text-gray-400 mt-1">
-              {isEnglishCopy ? 'Volume of the root note played on correct answer' : 'コード正解時に鳴るルート音の音量'}
+              {t('fantasy.rootVolumeHint')}
             </p>
           </div>
 
           {/* 効果音音量設定 */}
           <div>
             <label className="block text-sm font-medium text-white mb-2">
-              {isEnglishCopy ? 'Sound Effects Volume' : '効果音音量'}: {Math.round(seVolume * 100)}%
+              {t('fantasy.sfxVolume')}: {Math.round(seVolume * 100)}%
             </label>
             <input
               type="range"
@@ -275,14 +278,14 @@ const SurvivalSettingsModal: React.FC<SurvivalSettingsModalProps> = ({
               className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
             />
             <p className="text-xs text-gray-400 mt-1">
-              {isEnglishCopy ? 'Volume of magic and attack sound effects' : '魔法や攻撃の効果音の音量'}
+              {t('fantasy.sfxVolumeHint')}
             </p>
           </div>
 
           {/* BGM音量設定 */}
           <div>
             <label className="block text-sm font-medium text-white mb-2">
-              {isEnglishCopy ? 'BGM Volume' : 'BGM音量'}: {Math.round(localBgmVolume * 100)}%
+              {t('fantasy.bgmVolume')}: {Math.round(localBgmVolume * 100)}%
             </label>
             <input
               type="range"
@@ -294,7 +297,7 @@ const SurvivalSettingsModal: React.FC<SurvivalSettingsModalProps> = ({
               className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
             />
             <p className="text-xs text-gray-400 mt-1">
-              {isEnglishCopy ? 'Volume of background music' : '背景音楽の音量'}
+              {t('fantasy.bgmVolumeHint')}
             </p>
           </div>
 
@@ -307,19 +310,17 @@ const SurvivalSettingsModal: React.FC<SurvivalSettingsModalProps> = ({
           {/* 区切り線 */}
           <div className="border-t border-gray-600 pt-4">
             <h3 className="text-sm font-bold text-gray-300 mb-3">
-              {isEnglishCopy ? 'Popup Display' : 'ポップアップ表示'}
+              {t('survival.popupDisplay')}
             </h3>
 
             {/* オート選択ポップアップ */}
             <label className="flex items-center justify-between py-2 cursor-pointer group">
               <div className="flex-1">
                 <div className="text-sm text-white group-hover:text-yellow-300 transition-colors">
-                  {isEnglishCopy ? 'Auto-Select Notifications' : 'オート選択の通知'}
+                  {t('survival.autoSelectNotif')}
                 </div>
                 <div className="text-xs text-gray-400">
-                  {isEnglishCopy
-                    ? 'Show popup when auto-select picks a bonus'
-                    : 'オート選択でボーナスを取得した際のポップアップ'}
+                  {t('survival.autoSelectNotifHint')}
                 </div>
               </div>
               <div className="ml-3 relative">
@@ -343,12 +344,10 @@ const SurvivalSettingsModal: React.FC<SurvivalSettingsModalProps> = ({
             <label className="flex items-center justify-between py-2 cursor-pointer group">
               <div className="flex-1">
                 <div className="text-sm text-white group-hover:text-yellow-300 transition-colors">
-                  {isEnglishCopy ? 'Character Bonus Notifications' : 'キャラ特有ボーナスの通知'}
+                  {t('survival.charBonusNotif')}
                 </div>
                 <div className="text-xs text-gray-400">
-                  {isEnglishCopy
-                    ? 'Show popup for Lv5 milestone bonuses'
-                    : 'レベル5ごとのキャラ特有ボーナスのポップアップ'}
+                  {t('survival.charBonusNotifHint')}
                 </div>
               </div>
               <div className="ml-3 relative">
@@ -372,12 +371,10 @@ const SurvivalSettingsModal: React.FC<SurvivalSettingsModalProps> = ({
             <label className="flex items-center justify-between py-2 cursor-pointer group">
               <div className="flex-1">
                 <div className="text-sm text-white group-hover:text-yellow-300 transition-colors">
-                  {isEnglishCopy ? 'Level-Up Bonus Notifications' : 'レベルアップボーナスの通知'}
+                  {t('survival.levelUpNotif')}
                 </div>
                 <div className="text-xs text-gray-400">
-                  {isEnglishCopy
-                    ? 'Show popup when you select a level-up bonus'
-                    : 'レベルアップボーナスを選択した際のポップアップ'}
+                  {t('survival.levelUpNotifHint')}
                 </div>
               </div>
               <div className="ml-3 relative">
@@ -404,7 +401,7 @@ const SurvivalSettingsModal: React.FC<SurvivalSettingsModalProps> = ({
             onClick={onClose}
             className="px-4 py-2 bg-gray-600 hover:bg-gray-500 text-white rounded transition-colors"
           >
-            {isEnglishCopy ? 'Close' : '閉じる'}
+            {t('controls.close')}
           </button>
         </div>
       </div>

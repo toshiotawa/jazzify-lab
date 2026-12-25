@@ -19,13 +19,13 @@ enum CourseDifficultyTier: String, CaseIterable, Codable, Sendable {
     func sectionTitle(locale: AppLocale) -> String {
         switch self {
         case .tutorial:
-            return locale == .ja ? "チュートリアル" : "Tutorial"
+            return L10n.t("lesson.diffTutorial", locale: locale, namespace: "learning")
         case .beginner:
-            return locale == .ja ? "初級" : "Beginner"
+            return L10n.t("lesson.diffBeginner", locale: locale, namespace: "learning")
         case .intermediate:
-            return locale == .ja ? "中級" : "Intermediate"
+            return L10n.t("lesson.diffIntermediate", locale: locale, namespace: "learning")
         case .advanced:
-            return locale == .ja ? "上級" : "Advanced"
+            return L10n.t("lesson.diffAdvanced", locale: locale, namespace: "learning")
         }
     }
 
@@ -285,7 +285,7 @@ extension Lesson {
             }
             return name
         }
-        return locale == .ja ? "ブロック \(blockNumber)" : "Block \(blockNumber)"
+        return L10n.t("quest.blockNum", locale: locale, namespace: "learning", params: ["num": String(blockNumber)])
     }
 }
 
@@ -415,16 +415,14 @@ struct BalloonRushStageSummary: Codable, Identifiable, Sendable {
 
     func lessonRequirementModeLabel(locale: AppLocale) -> String {
         if stageType == "random" {
-            return locale == .ja ? "ランダムコード" : "Random chords"
+            return L10n.t("lesson.randomChords", locale: locale, namespace: "learning")
         }
-        return locale == .ja ? "プログレッションコード" : "Progression chords"
+        return L10n.t("lesson.progressionChords", locale: locale, namespace: "learning")
     }
 
     /// ボディのみ（プレフィックスなし）。Web `buildBalloonRushLessonRequirementDisplay` と同文言。
     func lessonClearConditionBody(locale: AppLocale, timeLimit: Int, popQuota: Int) -> String {
-        locale == .ja
-            ? "\(timeLimit)秒以内に風船を\(popQuota)個割る"
-            : "pop \(popQuota) balloons within \(timeLimit)s"
+        L10n.t("lesson.balloonQuota", locale: locale, namespace: "learning", params: ["sec": String(timeLimit), "count": String(popQuota)])
     }
 }
 
@@ -946,30 +944,19 @@ struct EarTrainingStage: Codable, Identifiable, Sendable {
     }
 
     func battleClearConditionText(locale: AppLocale) -> String {
-        let isEnglish = locale != .ja
         switch mode ?? .phrase {
         case .chordQuiz:
             let r = max(1, quizRequiredCorrectCount ?? 80)
-            return isEnglish
-                ? "Answer at least \(r) questions correctly."
-                : "\(r)問以上正解"
+            return L10n.t("lesson.correctMin", locale: locale, namespace: "learning", params: ["count": String(r)])
         case .chordOSMD:
             if let passes = osmdHpPasses, passes >= 1, passes != 2 {
-                return isEnglish
-                    ? "Reduce the enemy HP to 0. Clearing all targets in \(passes) passes is the default goal."
-                    : "敵HPを0にする。全問正解なら譜面\(passes)周が目安。"
+                return L10n.t("lesson.enemyHp0Passes", locale: locale, namespace: "learning", params: ["passes": String(passes)])
             }
-            return isEnglish
-                ? "Reduce the enemy HP to 0. Clearing all targets in two passes is the default goal."
-                : "敵HPを0にする。全問正解なら譜面2周が目安。"
+            return L10n.t("lesson.enemyHp0TwoPasses", locale: locale, namespace: "learning")
         case .chordPrecision:
-            return isEnglish
-                ? "Achieve 70% or more GOOD notes."
-                : "GOOD率70%以上でクリア"
+            return L10n.t("lesson.goodRate70", locale: locale, namespace: "learning")
         case .chordVoicing, .phrase, .adlib, .phrasePairAdlib, .adlibCallResponse:
-            return isEnglish
-                ? "Reduce the enemy HP to 0 within the time limit."
-                : "制限時間以内に敵HPを0にする"
+            return L10n.t("lesson.enemyHp0Timer", locale: locale, namespace: "learning")
         }
     }
 }
@@ -1111,7 +1098,7 @@ extension LessonDetail {
             }
             return name
         }
-        return locale == .ja ? "ブロック \(blockNumber)" : "Block \(blockNumber)"
+        return L10n.t("quest.blockNum", locale: locale, namespace: "learning", params: ["num": String(blockNumber)])
     }
 }
 

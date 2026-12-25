@@ -29,6 +29,7 @@ const QUEST_TITLE_PREFIX_EN = /^Quest\s+\d+[：:]\s*/i;
 const QUEST_TITLE_PREFIX_FR = /^Quête\s+\d+\s*[：:]\s*/i;
 const QUEST_TITLE_PREFIX_KO = /^퀘스트\s*\d+\s*[：:]\s*/i;
 const QUEST_TITLE_PREFIX_IT = /^Missione\s+\d+\s*[：:]\s*/i;
+const QUEST_TITLE_PREFIX_ES = /^Misión\s+\d+\s*[：:]\s*/i;
 const QUEST_TITLE_PREFIX_ZH_HANT = /^任務\s*\d+\s*[：:]\s*/;
 /** 課題タイトル先頭の「1-1. 」など。UI がリスト番号を別途付けるため除去する。 */
 const LESSON_SONG_INDEX_PREFIX = /^\d+-\d+\.\s*/;
@@ -66,7 +67,9 @@ export const stripQuestTitlePrefix = (
         ? title.replace(QUEST_TITLE_PREFIX_ZH_HANT, '')
         : resolvedLocale === 'it'
           ? title.replace(QUEST_TITLE_PREFIX_IT, '')
-          : title;
+          : resolvedLocale === 'es'
+            ? title.replace(QUEST_TITLE_PREFIX_ES, '')
+            : title;
   return stripped.replace(QUEST_TITLE_PREFIX_EN, '').trim();
 };
 

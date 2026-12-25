@@ -33,7 +33,7 @@ struct SurvivalHUDView: View {
 
     private var timeLabel: String {
         if bossHud != nil {
-            return locale == .ja ? "ボス戦" : "Boss"
+            return L10n.t("survival.encounterBoss", locale: locale, namespace: "game")
         }
         let totalSec = max(0, uiSnapshot.remainingSecondsCoarse)
         return String(format: "%02d:%02d", totalSec / 60, totalSec % 60)
@@ -169,7 +169,7 @@ private struct SurvivalHUDTopRow: View, Equatable {
             }
             Spacer()
             if showHintBadge, hintMode {
-                Text(locale == .ja ? "ヒント ON" : "HINT ON")
+                Text(L10n.t("survival.hintOnBadge", locale: locale, namespace: "game"))
                     .font(.caption2.bold())
                     .foregroundStyle(.black)
                     .padding(.horizontal, 8)

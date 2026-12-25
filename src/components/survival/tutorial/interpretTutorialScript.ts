@@ -1,3 +1,4 @@
+import type { AppLocale } from '@/i18n/locales';
 import type { ChordDefinition } from '@/components/fantasy/FantasyGameEngine';
 import type { SurvivalScenarioHandle } from '@/components/survival/scenario/survivalScenarioHandle';
 import {
@@ -7,12 +8,13 @@ import {
 import { TutorialAudioController } from './TutorialAudioController';
 import { resolveTutorialOverridePreset } from './tutorialScriptPresets';
 import { resolveTutorialChordRef } from './buildTutorialStageDefinition';
-import type {
-  TutorialAttackStep,
-  TutorialLocalizedText,
-  TutorialScriptPayload,
-  TutorialScriptStep,
-  TutorialSpawnStep,
+import {
+  resolveTutorialLocalizedText,
+  type TutorialAttackStep,
+  type TutorialLocalizedText,
+  type TutorialScriptPayload,
+  type TutorialScriptStep,
+  type TutorialSpawnStep,
 } from './tutorialScriptTypes';
 import type { TutorialRunnerUi } from './tutorialIiViScript';
 import { hasWebMidiInputDeviceInitially } from './tutorialMidiSetup';
@@ -20,6 +22,7 @@ import { hasWebMidiInputDeviceInitially } from './tutorialMidiSetup';
 export interface RunInterpretedTutorialScriptParams {
   script: TutorialScriptPayload;
   isEnglishCopy: boolean;
+  locale?: AppLocale;
   ui: TutorialRunnerUi;
   handle: SurvivalScenarioHandle;
   audio: TutorialAudioController;
@@ -49,9 +52,62 @@ function sleep(seconds: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-function localized(text: TutorialLocalizedText, isEnglishCopy: boolean): string {
-  return isEnglishCopy ? text.en : text.ja;
+function localized(text: TutorialLocalizedText, locale: AppLocale): string {
+  return resolveTutorialLocalizedText(text, locale);
 }
+
+const KEYBOARD_SETUP_TEXT = {
+  connected: {
+    ja: '接続できました',
+    en: 'Connected',
+    de: 'Verbunden',
+    fr: 'Connecté',
+    ko: '연결되었습니다',
+    'zh-Hant': '已連線',
+    it: 'Connesso',
+    es: 'Conectado',
+  },
+  playOneKey: {
+    ja: '鍵盤を1つ弾いてください',
+    en: 'Play one key on your keyboard.',
+    de: 'Spiele eine Taste auf deinem Keyboard.',
+    fr: 'Joue une touche sur ton clavier.',
+    ko: '키보드 건반을 하나 눌러 보세요.',
+    'zh-Hant': '請在鍵盤上彈奏一個琴鍵。',
+    it: 'Suona un tasto sulla tua tastiera.',
+    es: 'Toca una tecla en tu teclado.',
+  },
+  useOnScreen: {
+    ja: '画面鍵盤で試しましょう',
+    en: "Let's use the on-screen keyboard.",
+    de: 'Lass uns die Bildschirmtastatur verwenden.',
+    fr: 'Utilisons le clavier à l’écran.',
+    ko: '화면 건반으로 시도해 보세요.',
+    'zh-Hant': '先用螢幕鍵盤試試吧。',
+    it: 'Usiamo la tastiera su schermo.',
+    es: 'Usemos el teclado en pantalla.',
+  },
+  startWithSound: {
+    ja: 'まずは音を鳴らすところから。外部キーボードはあとで接続できます。',
+    en: 'Start by making sound. You can plug in a keyboard later.',
+    de: 'Fang einfach damit an, einen Ton zu spielen. Ein externes Keyboard kannst du später anschließen.',
+    fr: 'Commence par produire un son. Tu pourras brancher un clavier plus tard.',
+    ko: '먼저 소리를 내는 것부터 시작해요. 외부 키보드는 나중에 연결할 수 있습니다.',
+    'zh-Hant': '先從發出聲音開始。外部鍵盤之後再連接也可以。',
+    it: 'Inizia facendo suonare una nota. Potrai collegare una tastiera più tardi.',
+    es: 'Empieza haciendo sonar una nota. Podrás conectar un teclado más tarde.',
+  },
+  tryOneNote: {
+    ja: '1音弾いてみよう。',
+    en: 'Try playing one note.',
+    de: 'Versuche, einen Ton zu spielen.',
+    fr: 'Essaie de jouer une note.',
+    ko: '한 음만 연주해 보자.',
+    'zh-Hant': '試著彈一個音吧。',
+    it: 'Prova a suonare una nota.',
+    es: 'Intenta tocar una nota.',
+  },
+} satisfies Record<string, TutorialLocalizedText>;
 
 /** iOS `TutorialScriptPresets.resolve` と同様、バンドル preset を DB JSON より優先する。 */
 export function mergeTutorialScenarioOverrides(
@@ -221,8 +277,9 @@ async function runKeyboardSetup(
   params: RunInterpretedTutorialScriptParams,
   midiWaitSeconds: number,
 ): Promise<void> {
-  const { isEnglishCopy, ui, handle, waitForMidiNoteOrTimeout, waitForFirstInputNote, signal } =
+  const { isEnglishCopy, locale, ui, handle, waitForMidiNoteOrTimeout, waitForFirstInputNote, signal } =
     params;
+  const resolvedLocale: AppLocale = locale ?? (isEnglishCopy ? 'en' : 'ja');
 
   handle.applyMutation((o) => {
     o.hideChordPad = false;
@@ -234,27 +291,19 @@ async function runKeyboardSetup(
   const hadDeviceInitially = await hasWebMidiInputDeviceInitially();
   const midiIn5s = await waitForMidiNoteOrTimeout(midiWaitSeconds);
   if (midiIn5s || hadDeviceInitially) {
-    ui.setNarrationText(isEnglishCopy ? 'Connected' : '接続できました');
+    ui.setNarrationText(localized(KEYBOARD_SETUP_TEXT.connected, resolvedLocale));
     await sleep(0.6, signal);
-    ui.setNarrationText(
-      isEnglishCopy ? 'Play one key on your keyboard.' : '鍵盤を1つ弾いてください',
-    );
-    ui.setCharacterText({ ja: '1音弾いてみよう。', en: 'Try playing one note.' });
+    ui.setNarrationText(localized(KEYBOARD_SETUP_TEXT.playOneKey, resolvedLocale));
+    ui.setCharacterText(KEYBOARD_SETUP_TEXT.tryOneNote);
     handle.applyMutation((o) => {
       o.blockMidiGameInput = false;
       o.blockChordPadInput = true;
     });
   } else {
-    ui.setNarrationText(
-      isEnglishCopy ? "Let's use the on-screen keyboard." : '画面鍵盤で試しましょう',
-    );
+    ui.setNarrationText(localized(KEYBOARD_SETUP_TEXT.useOnScreen, resolvedLocale));
     await sleep(2, signal);
-    ui.setNarrationText(
-      isEnglishCopy
-        ? 'Start by making sound. You can plug in a keyboard later.'
-        : 'まずは音を鳴らすところから。外部キーボードはあとで接続できます。',
-    );
-    ui.setCharacterText({ ja: '1音弾いてみよう。', en: 'Try playing one note.' });
+    ui.setNarrationText(localized(KEYBOARD_SETUP_TEXT.startWithSound, resolvedLocale));
+    ui.setCharacterText(KEYBOARD_SETUP_TEXT.tryOneNote);
     handle.applyMutation((o) => {
       o.blockChordPadInput = false;
       o.blockMidiGameInput = true;
@@ -272,7 +321,8 @@ async function runStep(
   params: RunInterpretedTutorialScriptParams,
   step: TutorialScriptStep,
 ): Promise<'continue' | 'finish'> {
-  const { script, isEnglishCopy, ui, handle, audio, signal } = params;
+  const { script, isEnglishCopy, locale, ui, handle, audio, signal } = params;
+  const resolvedLocale: AppLocale = locale ?? (isEnglishCopy ? 'en' : 'ja');
 
   switch (step.type) {
     case 'delay':
@@ -285,12 +335,12 @@ async function runStep(
       if (step.clear) {
         ui.setNarrationText('');
       } else if (step.text) {
-        ui.setNarrationText(localized(step.text, isEnglishCopy));
+        ui.setNarrationText(localized(step.text, resolvedLocale));
       }
       return 'continue';
     case 'connectedDevice':
       if (step.text) {
-        ui.setConnectedDeviceLine(localized(step.text, isEnglishCopy));
+        ui.setConnectedDeviceLine(localized(step.text, resolvedLocale));
       } else {
         ui.setConnectedDeviceLine(null);
       }
@@ -343,7 +393,7 @@ async function runStep(
       runAttack(handle, step.attack);
       return 'continue';
     case 'pillar': {
-      ui.setPillarCaption(localized(step.text, isEnglishCopy));
+      ui.setPillarCaption(localized(step.text, resolvedLocale));
       ui.setPillarSystemImage(step.systemImage);
       ui.setShowPillarCard(true);
       await sleep(step.durationSeconds ?? 2, signal);

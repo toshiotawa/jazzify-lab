@@ -20,6 +20,7 @@ import { unlockTutorialAudio } from '@/components/survival/tutorial/tutorialAudi
 import type { EarTrainingTutorialBindings } from './earTrainingTutorialBindings';
 import { shouldScheduleDialogueAutoAdvance } from './earTrainingTutorialDialogueAdvance';
 import type { EarTrainingTutorialDialogueOnlyScene } from './earTrainingTutorialScriptTypes';
+import { translate } from '@/i18n';
 import { localizedText, resolveDialogueLineSpeaker } from './earTrainingTutorialScriptTypes';
 
 const DIALOGUE_LINE_ADVANCE_MS = 5000;
@@ -234,7 +235,8 @@ export const EarTrainingTutorialDialogueScene: React.FC<EarTrainingTutorialDialo
   }, [advanceLine, lineIndex, requireTapOnLastLine, scene.lines]);
 
   const currentLine = scene.lines[lineIndex];
-  const quoteText = currentLine ? localizedText(currentLine, bindings.isEnglishCopy) : '';
+  const resolvedLocale = bindings.locale ?? (bindings.isEnglishCopy ? 'en' : 'ja');
+  const quoteText = currentLine ? localizedText(currentLine, resolvedLocale) : '';
   const speaker = currentLine ? resolveDialogueLineSpeaker(currentLine) : 'player';
   const playerSpeaking = speaker !== 'partner';
   const partnerSpeaking = speaker === 'partner';
@@ -330,7 +332,7 @@ export const EarTrainingTutorialDialogueScene: React.FC<EarTrainingTutorialDialo
 
       {waitingTapToStartOsmd ? (
         <p className="pointer-events-none absolute inset-x-0 bottom-[8%] z-10 text-center text-sm font-semibold text-white/80">
-          {bindings.isEnglishCopy ? 'Tap to start' : 'タップして開始'}
+          {translate(resolvedLocale, 'game', 'tutorial.tapToStart')}
         </p>
       ) : null}
 
@@ -339,8 +341,8 @@ export const EarTrainingTutorialDialogueScene: React.FC<EarTrainingTutorialDialo
         className="absolute inset-0 z-20 cursor-pointer bg-transparent focus:outline-none"
         aria-label={
           waitingTapToStartOsmd
-            ? (bindings.isEnglishCopy ? 'Tap to start' : 'タップして開始')
-            : (bindings.isEnglishCopy ? 'Next line' : '次のセリフ')
+            ? translate(resolvedLocale, 'game', 'tutorial.tapToStart')
+            : translate(resolvedLocale, 'game', 'tutorial.nextLine')
         }
         onClick={advanceLine}
       />

@@ -1,54 +1,54 @@
 {
   "locale": "it",
-  "title": "Jazzify | Votre parcours quotidien pour progresser en jazz.",
-  "description": "Obtenez un programme de 14 jours et des exercices quotidiens adaptés à votre questionnaire, avec des réponses au jour le jour.",
-  "keywords": "Jazzify,jeu apprentissage jazz,piano jazz,apprendre en ligne,accords,improvisation,MIDI,formation auditive",
+  "title": "Jazzify | Il tuo percorso quotidiano per migliorare nel jazz.",
+  "description": "Ricevi un piano di 14 giorni ed esercizi quotidiani su misura dal tuo questionario, con risposte giorno per giorno.",
+  "keywords": "Jazzify,gioco apprendimento jazz,piano jazz,imparare online,accordi,improvvisazione,MIDI,ear training",
   "ogImage": "https://it.jazzify.jp/og/jazzify-controller-it.jpg",
-  "ogTitle": "Jazzify | Apprenez le jazz en jouant de votre instrument",
-  "ogDescription": "Jouez de la guitare, du saxophone ou du piano et recevez un retour instantané via micro ou MIDI. Jazzify vous guide sur quoi pratiquer aujourd'hui.",
-  "ogImageAlt": "Jazzify | Votre instrument est le contrôleur.",
-  "noscript": "Jazzify est un jeu interactif pour apprendre le jazz au piano, à la guitare, au saxophone et plus encore. Veuillez activer JavaScript pour utiliser l'application.",
+  "ogTitle": "Jazzify | Impara il jazz suonando il tuo strumento",
+  "ogDescription": "Suona chitarra, sassofono o pianoforte e ricevi feedback istantaneo via microfono o MIDI. Jazzify ti guida su cosa studiare oggi.",
+  "ogImageAlt": "Jazzify | Il tuo strumento è il controller.",
+  "noscript": "Jazzify è un gioco interattivo per imparare il jazz al pianoforte, alla chitarra, al sassofono e altro ancora. Attiva JavaScript per usare l'app.",
   "shell": {
-    "h1": "Votre parcours quotidien pour progresser en jazz.",
-    "sub": "Confiez l'organisation de vos séances à Jazzify. Jouez simplement sur votre instrument.",
-    "signup": "S'inscrire gratuitement",
-    "heroAlt": "Gameplay du mode Survival de Jazzify",
-    "pricingHeading": "Tarifs",
-    "pricingBody": "Premium coûte $24.99/mois. Premium + Coaching coûte $59.99/mois avec un essai gratuit de 7 jours pour les nouveaux abonnés depuis le forfait Free.",
-    "faqHeading": "Questions fréquentes",
-    "footerAria": "Liens de pied de page",
+    "h1": "Il tuo percorso quotidiano per migliorare nel jazz.",
+    "sub": "Affida la pianificazione dello studio a Jazzify. Suona semplicemente il tuo strumento.",
+    "signup": "Registrati gratis",
+    "heroAlt": "Gameplay della modalità Survival di Jazzify",
+    "pricingHeading": "Prezzi",
+    "pricingBody": "Premium costa $24.99/mese. Premium + Coaching costa $59.99/mese con una prova gratuita di 7 giorni per chi passa per la prima volta dal piano Free.",
+    "faqHeading": "Domande frequenti",
+    "footerAria": "Link nel piè di pagina",
     "blog": "Blog",
-    "iosMidi": "MIDI sur iPhone / iPad",
-    "midiChoice": "Choisir un clavier MIDI",
-    "contact": "Contact",
-    "terms": "Conditions",
-    "privacy": "Confidentialité",
-    "legal": "Mentions légales"
+    "iosMidi": "MIDI su iPhone / iPad",
+    "midiChoice": "Scegliere una tastiera MIDI",
+    "contact": "Contatti",
+    "terms": "Termini",
+    "privacy": "Privacy",
+    "legal": "Note legali"
   },
   "faqs": [
     {
-      "question": "L'entrée microphone fonctionne-t-elle avec tous les instruments ?",
-      "answer": "Oui. Les instruments très silencieux ou aux hauteurs instables peuvent toutefois être détectés de manière moins précise."
+      "question": "L'ingresso microfono funziona con tutti gli strumenti?",
+      "answer": "Sì. Tuttavia, gli strumenti molto silenziosi o con intonazione instabile potrebbero essere rilevati con minore precisione."
     },
     {
-      "question": "Ai-je besoin d'un microphone spécial ?",
-      "answer": "Vous pouvez commencer avec le micro intégré de votre smartphone ou de votre ordinateur. Pour certains exercices, un casque est nécessaire afin que Jazzify ne confonde pas la piste d'accompagnement avec votre jeu."
+      "question": "Ho bisogno di un microfono speciale?",
+      "answer": "Puoi iniziare con il microfono integrato dello smartphone o del computer. Per alcuni esercizi servono le cuffie, così Jazzify non confonde la traccia di accompagnamento con ciò che suoni."
     },
     {
-      "question": "Je ne sais pas lire la musique. Est-ce un problème ?",
-      "answer": "Pas du tout. De nombreux exercices reposent sur l'oreille et la vue clavier. Vous vous habituez progressivement à la notation."
+      "question": "Non so leggere la musica. È un problema?",
+      "answer": "Nessun problema. Molti esercizi si basano sull'ear training e sulla visualizzazione della tastiera: ti abituerai alla notazione poco alla volta."
     },
     {
-      "question": "Puis-je utiliser le MIDI sur iPhone / iPad ?",
-      "answer": "Oui. Dans l'application iOS Jazzify, vous pouvez connecter un clavier MIDI par USB."
+      "question": "Posso usare il MIDI su iPhone / iPad?",
+      "answer": "Sì. Nell'app iOS di Jazzify puoi collegare una tastiera MIDI tramite USB."
     },
     {
-      "question": "Le forfait gratuit est-il facturé automatiquement ?",
-      "answer": "Non. Aucune carte bancaire n'est requise pour utiliser le forfait gratuit."
+      "question": "Il piano gratuito prevede addebiti automatici?",
+      "answer": "No. Non è richiesta alcuna carta di credito per usare il piano gratuito."
     },
     {
-      "question": "Puis-je utiliser le même compte sur le Web et sur iOS ?",
-      "answer": "Oui. Vos cours et votre progression sont synchronisés. En revanche, un abonnement payant ne peut être géré que sur une seule plateforme à la fois (Web ou App Store)."
+      "question": "Posso usare lo stesso account su Web e su iOS?",
+      "answer": "Sì. I tuoi corsi e i tuoi progressi sono sincronizzati. Un abbonamento a pagamento, invece, può essere gestito su una sola piattaforma alla volta (Web o App Store)."
     }
   ]
 }

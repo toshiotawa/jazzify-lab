@@ -1,11 +1,15 @@
 import React, { useEffect } from 'react';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import { createPortal } from 'react-dom';
+import { useTranslation } from '@/i18n/useTranslation';
+import type { AppLocale } from '@/i18n/locales';
 import type { CoachingCompletionStatus } from '@/platform/supabaseCoachingHub';
 
 interface CoachingStepCelebrationModalProps {
   readonly stepNumber: number;
   readonly completionStatus: CoachingCompletionStatus;
   readonly isEnglishCopy: boolean;
+  readonly locale?: AppLocale;
   readonly onFinish: () => void;
   readonly onContinuePractice: () => void;
 }
@@ -14,9 +18,12 @@ const CoachingStepCelebrationModal: React.FC<CoachingStepCelebrationModalProps> 
   stepNumber,
   completionStatus,
   isEnglishCopy,
+  locale,
   onFinish,
   onContinuePractice,
 }) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
+  const { t } = useTranslation(resolvedLocale, 'coaching');
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
@@ -33,12 +40,8 @@ const CoachingStepCelebrationModal: React.FC<CoachingStepCelebrationModalProps> 
 
   const isPartial = completionStatus === 'partial';
   const heading = isPartial
-    ? isEnglishCopy
-      ? `STEP ${stepNumber} completed!`
-      : `STEP ${stepNumber} 完了！`
-    : isEnglishCopy
-      ? `STEP ${stepNumber} cleared!`
-      : `STEP ${stepNumber} クリア！`;
+    ? t('celebration.partialHeading', { step: stepNumber })
+    : t('celebration.clearedHeading', { step: stepNumber });
 
   return createPortal(
     <div
@@ -66,13 +69,11 @@ const CoachingStepCelebrationModal: React.FC<CoachingStepCelebrationModalProps> 
             {heading}
           </h2>
           <p className="text-sm text-gray-200">
-            {isEnglishCopy ? 'Great job on your practice!' : '練習お疲れさまでした！'}
+            {t('celebration.greatJob')}
           </p>
           {isPartial ? (
             <p className="text-xs text-amber-200/90">
-              {isEnglishCopy
-                ? 'You can retry skipped tasks anytime to earn ○.'
-                : 'スキップした課題はあとから再挑戦して○にできます。'}
+              {t('celebration.partialHint')}
             </p>
           ) : null}
         </div>
@@ -83,14 +84,14 @@ const CoachingStepCelebrationModal: React.FC<CoachingStepCelebrationModalProps> 
             className="btn bg-violet-600 hover:bg-violet-500 border-0 text-white font-bold w-full"
             onClick={onContinuePractice}
           >
-            {isEnglishCopy ? 'Practice more' : 'もう少し練習する'}
+            {t('celebration.practiceMore')}
           </button>
           <button
             type="button"
             className="btn btn-outline border-slate-600 text-gray-200 hover:bg-slate-800 w-full"
             onClick={onFinish}
           >
-            {isEnglishCopy ? 'Finish practice' : '練習を終了する'}
+            {t('celebration.finishPractice')}
           </button>
         </div>
       </div>

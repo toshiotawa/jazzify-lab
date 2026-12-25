@@ -37,7 +37,7 @@ struct EarTrainingAdlibCallResponseGameView: View {
 
             if showPreparingOverlay && loadError == nil {
                 EarTrainingPreparingOverlay(
-                    message: locale == .ja ? "バトルを準備中…" : "Preparing battle…",
+                    message: L10n.t("earTraining.preparingBattle", locale: locale, namespace: "game"),
                     targetProgress: bootstrapProgress,
                     isWorkComplete: isBootstrapComplete,
                     onVisualComplete: { showPreparingOverlay = false }
@@ -60,12 +60,12 @@ struct EarTrainingAdlibCallResponseGameView: View {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 40))
                 .foregroundStyle(.yellow)
-            Text(loadError ?? (locale == .ja ? "読み込みに失敗しました" : "Failed to load"))
+            Text(loadError ?? L10n.t("survival.loadFailed", locale: locale, namespace: "game"))
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
             Button(action: { onClose() }) {
-                Text(locale == .ja ? "戻る" : "Back")
+                Text(L10n.t("controls.back", locale: locale, namespace: "game"))
                     .font(.headline)
                     .foregroundStyle(.black)
                     .padding(.horizontal, 24)
@@ -96,16 +96,12 @@ struct EarTrainingAdlibCallResponseGameView: View {
             bootstrapProgress = EarTrainingLoadProgress.stageLoaded
             let phrases = stageDetail.sortedPhrases()
             guard !phrases.isEmpty else {
-                loadError = locale == .ja
-                    ? "フレーズが登録されていません"
-                    : "No phrases are registered for this stage."
+                loadError = L10n.t("earTraining.noPhrases", locale: locale, namespace: "game")
                 showPreparingOverlay = false
                 return
             }
             guard phrases.contains(where: { $0.musicXmlUrl != nil }) else {
-                loadError = locale == .ja
-                    ? "判定用のMusicXMLが登録されていません"
-                    : "No MusicXML is registered for judgment."
+                loadError = L10n.t("earTraining.evalXmlMissing", locale: locale, namespace: "game")
                 showPreparingOverlay = false
                 return
             }

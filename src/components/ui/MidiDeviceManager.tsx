@@ -9,7 +9,9 @@ import React, { useState, useEffect, useCallback, useSyncExternalStore } from 'r
 import { Link } from 'react-router-dom';
 import { PitchInputController } from '@/utils/PitchInputController';
 import { useGameStore } from '@/stores/gameStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { translate } from '@/i18n';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
 import { useMidiDevices } from '@/hooks/useMidiDevices';
@@ -36,7 +38,8 @@ export const MidiDeviceSelector: React.FC<MidiDeviceSelectorProps> = ({
   const { devices, isRefreshing, error, refreshDevices, selectNativeDevice, iosNative } = useMidiDevices();
   const profile = useAuthStore((s) => s.profile);
   const geoCountry = useGeoStore((s) => s.country);
-  const en = shouldUseEnglishCopy({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const audienceLocale = resolveAudienceLocale({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const { t } = useTranslation(audienceLocale, 'settings');
 
   const handleDeviceChange = (newDeviceId: string | null) => {
     selectNativeDevice(newDeviceId);
@@ -54,7 +57,7 @@ export const MidiDeviceSelector: React.FC<MidiDeviceSelectorProps> = ({
     <div className={`space-y-3 ${className}`}>
       <div>
         <label htmlFor="midi-device-select" className="block text-xs text-blue-200 mb-1">
-          {en ? 'Device' : '使用デバイス'}
+          {t('midi.deviceLabel')}
         </label>
         <div className="flex gap-2">
           <select
@@ -64,10 +67,10 @@ export const MidiDeviceSelector: React.FC<MidiDeviceSelectorProps> = ({
             className="select select-bordered select-sm flex-1 bg-gray-800 text-white border-blue-600 lp-mobile-select"
             disabled={isRefreshing}
           >
-            <option value="">{en ? 'None' : 'なし'}</option>
+            <option value="">{t('midi.none')}</option>
             {devices.map((device) => (
               <option key={device.id} value={device.id}>
-                {`🎹 ${device.name}${!device.connected ? (en ? ' (disconnected)' : ' (切断)') : ''}`}
+                {`🎹 ${device.name}${!device.connected ? t('midi.disconnectedSuffix') : ''}`}
               </option>
             ))}
           </select>
@@ -77,23 +80,23 @@ export const MidiDeviceSelector: React.FC<MidiDeviceSelectorProps> = ({
             onClick={refreshDevices}
             disabled={isRefreshing}
           >
-            🔄 {en ? 'Rescan' : '再検出'}
+            🔄 {t('midi.rescan')}
           </button>
         </div>
       </div>
 
       <div className="text-xs text-blue-200 space-y-1">
         <div className="flex justify-between">
-          <span>{en ? 'Devices found:' : '検出デバイス数:'}</span>
+          <span>{t('midi.devicesFound')}</span>
           <span className="font-mono">{devices.length}</span>
         </div>
         
         <div className="flex justify-between">
-          <span>{en ? 'Status:' : '接続状態:'}</span>
+          <span>{t('midi.statusLabel')}</span>
           {value ? (
-            <span className="text-green-400">{en ? '✅ Selected' : '✅ 選択済み'}</span>
+            <span className="text-green-400">{t('midi.selected')}</span>
           ) : (
-            <span className="text-gray-400">{en ? 'None' : 'なし'}</span>
+            <span className="text-gray-400">{t('midi.none')}</span>
           )}
         </div>
         
@@ -103,24 +106,14 @@ export const MidiDeviceSelector: React.FC<MidiDeviceSelectorProps> = ({
               const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
               const isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator as any).maxTouchPoints > 1);
               if (isIOS) {
-                return en ? (
+                return (
                   <div>
-                    <div className="mb-1">❌ Web MIDI API is not available in iPhone/iPad browsers.</div>
-                    <div className="mb-1">To use a MIDI keyboard, connect via USB in the Jazzify iOS app.</div>
+                    <div className="mb-1">{t('midi.iosBrowserUnsupported')}</div>
+                    <div className="mb-1">{t('midi.iosUseApp')}</div>
                     <div>
-                      <Link to="/help/ios-midi" className="underline text-blue-300">Connection guide</Link>
+                      <Link to="/help/ios-midi" className="underline text-blue-300">{t('midi.connectionGuide')}</Link>
                       <span className="mx-1">/</span>
-                      <Link to="/contact" className="underline text-blue-300">Contact</Link>
-                    </div>
-                  </div>
-                ) : (
-                  <div>
-                    <div className="mb-1">❌ iPhone/iPad のブラウザでは Web MIDI API が利用できません。</div>
-                    <div className="mb-1">MIDIキーボードは Jazzify iOSアプリからUSB接続してください。</div>
-                    <div>
-                      <Link to="/help/ios-midi" className="underline text-blue-300">接続方法はこちら</Link>
-                      <span className="mx-1">/</span>
-                      <Link to="/contact" className="underline text-blue-300">お問い合わせ</Link>
+                      <Link to="/contact" className="underline text-blue-300">{t('midi.contact')}</Link>
                     </div>
                   </div>
                 );
@@ -159,9 +152,7 @@ export const useAudioDevices = () => {
       if (!PitchInputController.isSupported()) {
         setIsSupported(false);
         throw new Error(
-          shouldUseEnglishCopy()
-            ? 'Voice input is not supported in this browser'
-            : '音声入力はこのブラウザでサポートされていません'
+          translate(resolveAudienceLocale(), 'settings', 'midi.voiceNotSupported')
         );
       }
 
@@ -192,9 +183,7 @@ export const useAudioDevices = () => {
     } else {
       setIsSupported(false);
       setError(
-        shouldUseEnglishCopy()
-          ? 'Voice input is not supported in this browser'
-          : '音声入力はこのブラウザでサポートされていません'
+        translate(resolveAudienceLocale(), 'settings', 'midi.voiceNotSupported')
       );
     }
   }, [refreshDevices]);
@@ -242,7 +231,8 @@ export const AudioDeviceSelector: React.FC<AudioDeviceSelectorProps> = ({
   );
   const profile = useAuthStore((s) => s.profile);
   const geoCountry = useGeoStore((s) => s.country);
-  const en = shouldUseEnglishCopy({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const audienceLocale = resolveAudienceLocale({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const { t } = useTranslation(audienceLocale, 'settings');
 
   const handleDeviceChange = async (newDeviceId: string | null) => {
     if (!newDeviceId) {
@@ -276,7 +266,7 @@ export const AudioDeviceSelector: React.FC<AudioDeviceSelectorProps> = ({
     <div className={`space-y-3 ${className}`}>
       <div>
         <label htmlFor="audio-device-select" className="block text-xs text-purple-200 mb-1">
-          {en ? 'Microphone' : 'マイクデバイス'}
+          {t('midi.microphoneLabel')}
         </label>
         <div className="flex gap-2">
           <select
@@ -286,8 +276,8 @@ export const AudioDeviceSelector: React.FC<AudioDeviceSelectorProps> = ({
             className="select select-bordered select-sm flex-1 bg-gray-800 text-white border-purple-600 lp-mobile-select"
             disabled={isRefreshing || !isSupported}
           >
-            <option value="">{en ? 'Disconnected (Mic OFF)' : '未接続（マイクOFF）'}</option>
-            <option value="default">{en ? 'Default' : 'デフォルト'}</option>
+            <option value="">{t('midi.micOff')}</option>
+            <option value="default">{t('midi.default')}</option>
             {devices
               .filter((device) => device.deviceId !== 'default' && device.deviceId !== '')
               .map((device) => (
@@ -304,39 +294,35 @@ export const AudioDeviceSelector: React.FC<AudioDeviceSelectorProps> = ({
             }}
             disabled={isRefreshing || !isSupported}
           >
-            🔄 {en ? 'Rescan' : '再検出'}
+            🔄 {t('midi.rescan')}
           </button>
         </div>
       </div>
 
       <div className="text-xs text-purple-200 space-y-1">
         <div className="flex justify-between">
-          <span>{en ? 'Devices found:' : '検出デバイス数:'}</span>
+          <span>{t('midi.devicesFound')}</span>
           <span className="font-mono">{devices.length}</span>
         </div>
 
         <div className="flex justify-between">
-          <span>{en ? 'Status:' : '接続状態:'}</span>
+          <span>{t('midi.statusLabel')}</span>
           {value ? (
-            <span className="text-green-400">{en ? '✅ Selected' : '✅ 選択済み'}</span>
+            <span className="text-green-400">{t('midi.selected')}</span>
           ) : (
-            <span className="text-gray-400">{en ? 'Disconnected' : '未接続'}</span>
+            <span className="text-gray-400">{t('midi.disconnected')}</span>
           )}
         </div>
 
         {PitchInputController.isIOS() && (
           <div className="text-yellow-400 text-xs mt-2 p-2 bg-yellow-900 bg-opacity-30 rounded">
-            {en
-              ? '📱 iOS: Microphone permission will be requested when you select a device.'
-              : '📱 iOS環境: マイクは「デバイス選択時」に許可が求められます。'}
+            {t('midi.iosMicPermissionNote')}
           </div>
         )}
 
         {PitchInputController.isSafariDesktop() && (
           <div className="text-yellow-400 text-xs mt-2 p-2 bg-yellow-900 bg-opacity-30 rounded">
-            {en
-              ? 'Safari: If you are asked for microphone access on every visit, set this site to Allow under Safari → Settings → Websites → Microphone.'
-              : 'Safari: 訪問のたびにマイク許可が出る場合は、Safari → 設定 → Web サイト → マイク でこのサイトを「許可」にしてください。'}
+            {t('midi.safariMicNote')}
           </div>
         )}
 
@@ -380,9 +366,7 @@ export const useAudioOutputDevices = () => {
     try {
       if (!navigator.mediaDevices?.enumerateDevices) {
         throw new Error(
-          shouldUseEnglishCopy()
-            ? 'Device enumeration is not supported in this browser'
-            : 'このブラウザではデバイス一覧取得がサポートされていません'
+          translate(resolveAudienceLocale(), 'settings', 'midi.deviceEnumUnsupported')
         );
       }
       const list = await navigator.mediaDevices.enumerateDevices();
@@ -440,13 +424,14 @@ export const AudioOutputDeviceSelector: React.FC<AudioOutputDeviceSelectorProps>
   const { devices, isRefreshing, error, refreshDevices, isSupported } = useAudioOutputDevices();
   const profile = useAuthStore((s) => s.profile);
   const geoCountry = useGeoStore((s) => s.country);
-  const en = shouldUseEnglishCopy({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const audienceLocale = resolveAudienceLocale({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const { t } = useTranslation(audienceLocale, 'settings');
 
   return (
     <div className={`space-y-3 ${className}`}>
       <div>
         <label htmlFor="audio-output-device-select" className="block text-xs text-slate-200 mb-1">
-          {en ? 'Output Device' : '出力デバイス'}
+          {t('midi.outputDeviceLabel')}
         </label>
         <div className="flex gap-2">
           <select
@@ -456,7 +441,7 @@ export const AudioOutputDeviceSelector: React.FC<AudioOutputDeviceSelectorProps>
             className="select select-bordered select-sm flex-1 bg-gray-800 text-white border-slate-600 lp-mobile-select"
             disabled={isRefreshing || !isSupported}
           >
-            <option value="default">{en ? 'System Default' : 'システム既定'}</option>
+            <option value="default">{t('midi.systemDefault')}</option>
             {devices
               .filter((d) => d.deviceId !== 'default')
               .map((device) => (
@@ -470,30 +455,28 @@ export const AudioOutputDeviceSelector: React.FC<AudioOutputDeviceSelectorProps>
             onClick={() => void refreshDevices()}
             disabled={isRefreshing}
           >
-            🔄 {en ? 'Rescan' : '再検出'}
+            🔄 {t('midi.rescan')}
           </button>
         </div>
       </div>
 
       <div className="text-xs text-slate-200 space-y-1">
         <div className="flex justify-between">
-          <span>{en ? 'Devices found:' : '検出デバイス数:'}</span>
+          <span>{t('midi.devicesFound')}</span>
           <span className="font-mono">{devices.length}</span>
         </div>
         <div className="flex justify-between">
-          <span>{en ? 'Compatibility:' : '対応状況:'}</span>
+          <span>{t('midi.compatibilityLabel')}</span>
           {isSupported ? (
-            <span className="text-green-400">{en ? '✅ Supported' : '✅ 対応'}</span>
+            <span className="text-green-400">{t('midi.supported')}</span>
           ) : (
-            <span className="text-gray-400">{en ? 'Not supported' : '未対応'}</span>
+            <span className="text-gray-400">{t('midi.notSupported')}</span>
           )}
         </div>
 
         {!isSupported && !isIOSWebView() && (
           <div className="text-yellow-400 text-xs mt-2 p-2 bg-yellow-900 bg-opacity-30 rounded">
-            {en
-              ? 'Output device selection is not available in this browser (iOS Safari may not be supported).'
-              : 'このブラウザでは出力デバイスの切り替えができません（iOS Safari は未対応の場合があります）。'}
+            {t('midi.outputUnavailable')}
           </div>
         )}
 

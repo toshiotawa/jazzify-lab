@@ -10,6 +10,10 @@ import {
   type DiscordMembership,
 } from '@/platform/supabaseDiscord';
 import { parseDiscordCallbackStatus } from '@/utils/discordCallback';
+import { useAuthStore } from '@/stores/authStore';
+import { useGeoStore } from '@/stores/geoStore';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 
 interface DiscordCommunitySectionProps {
   isEnglishCopy: boolean;
@@ -30,6 +34,14 @@ const DiscordCommunitySection: React.FC<DiscordCommunitySectionProps> = ({
   accessToken,
 }) => {
   const toast = useToast();
+  const profile = useAuthStore((s) => s.profile);
+  const geoCountry = useGeoStore((s) => s.country);
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale ?? null,
+  });
+  const { t } = useTranslation(audienceLocale, 'dashboard');
   const location = useLocation();
   const [membership, setMembership] = useState<DiscordMembership | null>(null);
   const [loadingMembership, setLoadingMembership] = useState(true);
@@ -50,16 +62,12 @@ const DiscordCommunitySection: React.FC<DiscordCommunitySectionProps> = ({
     return () => { active = false; };
   }, [accessToken, userId]);
 
-  const title = isEnglishCopy ? 'Members-only Discord Server' : '有料会員専用Discordサーバー';
-  const description = isEnglishCopy
-    ? 'Connect with other Jazzify members, share practice logs, and join voice channels.'
-    : '他の Jazzify 会員と交流したり、練習日記を共有したり、音声チャンネルに参加できます。';
-  const joinLabel = isEnglishCopy ? 'Join Discord Server' : 'Discordサーバーに参加する';
-  const openLabel = isEnglishCopy ? 'Open Discord' : 'Discordを開く';
-  const note = isEnglishCopy
-    ? 'If your membership expires, you will be removed from the server automatically.'
-    : '有料会員でなくなると、自動的にサーバーから退出となります。';
-  const loadingText = isEnglishCopy ? 'Loading Discord status...' : 'Discord 連携状態を確認中...';
+  const title = t('discord.title');
+  const description = t('discord.description');
+  const joinLabel = t('discord.join');
+  const openLabel = t('discord.open');
+  const note = t('discord.note');
+  const loadingText = t('discord.loading');
 
   const reloadMembership = useCallback(async (): Promise<void> => {
     setLoadingMembership(true);
@@ -68,19 +76,14 @@ const DiscordCommunitySection: React.FC<DiscordCommunitySectionProps> = ({
       setMembership(next);
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
-      toast.error(
-        isEnglishCopy
-          ? `Failed to load Discord status: ${message}`
-          : `Discord 連携状態の取得に失敗しました: ${message}`,
-        {
-          title: isEnglishCopy ? 'Discord error' : 'Discord エラー',
-          duration: 5000,
-        },
-      );
+      toast.error(t('discord.loadFailed', { message }), {
+        title: t('discord.errorTitle'),
+        duration: 5000,
+      });
     } finally {
       setLoadingMembership(false);
     }
-  }, [isEnglishCopy, toast, userId]);
+  }, [t, toast, userId]);
 
   useEffect(() => {
     if (!isPremiumMember) {
@@ -106,25 +109,15 @@ const DiscordCommunitySection: React.FC<DiscordCommunitySectionProps> = ({
       }
 
       if (status === 'joined') {
-        toast.success(
-          isEnglishCopy
-            ? 'You joined the Discord server.'
-            : 'Discordサーバーに参加しました。',
-          {
-            title: isEnglishCopy ? 'Discord connected' : 'Discord 連携完了',
-            duration: 5000,
-          },
-        );
+        toast.success(t('discord.joined'), {
+          title: t('discord.connectedTitle'),
+          duration: 5000,
+        });
       } else {
-        toast.error(
-          isEnglishCopy
-            ? 'Could not connect to Discord. Please try again.'
-            : 'Discord 連携に失敗しました。もう一度お試しください。',
-          {
-            title: isEnglishCopy ? 'Discord error' : 'Discord エラー',
-            duration: 5000,
-          },
-        );
+        toast.error(t('discord.connectFailed'), {
+          title: t('discord.errorTitle'),
+          duration: 5000,
+        });
       }
 
       clearDiscordCallbackQuery();
@@ -134,14 +127,11 @@ const DiscordCommunitySection: React.FC<DiscordCommunitySectionProps> = ({
     handleCallback();
     window.addEventListener('hashchange', handleCallback);
     return () => window.removeEventListener('hashchange', handleCallback);
-  }, [isEnglishCopy, isPremiumMember, location.search, reloadMembership, toast]);
+  }, [isPremiumMember, location.search, reloadMembership, t, toast]);
 
   const handleJoin = useCallback(async (): Promise<void> => {
     if (!accessToken) {
-      toast.error(
-        isEnglishCopy ? 'Please sign in again.' : '再度ログインしてください。',
-        { duration: 4000 },
-      );
+      toast.error(t('discord.signInAgain'), { duration: 4000 });
       return;
     }
 
@@ -151,18 +141,13 @@ const DiscordCommunitySection: React.FC<DiscordCommunitySectionProps> = ({
       window.location.href = authorizeUrl;
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
-      toast.error(
-        isEnglishCopy
-          ? `Failed to start Discord link: ${message}`
-          : `Discord 連携の開始に失敗しました: ${message}`,
-        {
-          title: isEnglishCopy ? 'Discord error' : 'Discord エラー',
-          duration: 5000,
-        },
-      );
+      toast.error(t('discord.startLinkFailed', { message }), {
+        title: t('discord.errorTitle'),
+        duration: 5000,
+      });
       setLinking(false);
     }
-  }, [accessToken, isEnglishCopy, toast]);
+  }, [accessToken, isEnglishCopy, t, toast]);
 
   if (!isPremiumMember) {
     return null;
@@ -206,7 +191,7 @@ const DiscordCommunitySection: React.FC<DiscordCommunitySectionProps> = ({
               className="inline-flex items-center space-x-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 disabled:cursor-not-allowed px-4 py-2 text-sm font-semibold text-white transition-colors"
             >
               <SiDiscord className="w-4 h-4" aria-hidden="true" />
-              <span>{linking ? (isEnglishCopy ? 'Redirecting...' : '移動中...') : joinLabel}</span>
+              <span>{linking ? t('discord.redirecting') : joinLabel}</span>
             </button>
             <p className="text-xs text-gray-500">{note}</p>
           </div>

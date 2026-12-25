@@ -175,7 +175,7 @@ export const getMarketingCampaignDisplayCopy = (
     return {
       bannerEyebrow: 'Limited-time campaign',
       bannerTitle: `Coaching plan: 7-day free trial, then ${price}/mo for your first 2 months`,
-      bannerBody: `For new Coaching plan (Premium + Coaching) monthly signups only. Limited-time offer ends ${deadline}.`,
+      bannerBody: `For new Coaching plan (Premium + Coaching) monthly signups only. Limited-time offer ends ${deadline}. Available via Web checkout only (not applicable to iOS App Store in-app purchases).`,
       heroTitle: '2027 Start Jazz Campaign',
       signupDeadlineLabel,
       pricingBadge: 'Limited-time campaign',
@@ -184,7 +184,7 @@ export const getMarketingCampaignDisplayCopy = (
       pricingLeadAddon: `Limited-time Coaching plan campaign pricing available through ${deadline}.`,
       trialHeading: 'Limited-time campaign (Coaching plan)',
       trialNote:
-        `During this limited-time campaign, first-time Coaching plan (Premium + Coaching) signups from Free get a ${MARKETING_CAMPAIGN.trialDays}-day free trial, then ${price}/mo for the first ${MARKETING_CAMPAIGN.discountedMonths} months. If you already used a free trial, you can still get the first-${MARKETING_CAMPAIGN.discountedMonths}-month campaign price without a second trial. Standalone Premium is not eligible.`,
+        `During this limited-time campaign, first-time Coaching plan (Premium + Coaching) signups from Free get a ${MARKETING_CAMPAIGN.trialDays}-day free trial, then ${price}/mo for the first ${MARKETING_CAMPAIGN.discountedMonths} months. If you already used a free trial, you can still get the first-${MARKETING_CAMPAIGN.discountedMonths}-month campaign price without a second trial. Standalone Premium is not eligible. Campaign pricing applies to Web checkout only and does not apply to iOS App Store in-app purchases.`,
     };
   }
 
@@ -196,7 +196,7 @@ export const getMarketingCampaignDisplayCopy = (
   return {
     bannerEyebrow: '期間限定キャンペーン',
     bannerTitle: `コーチングプラン：7日間無料のあと、最初の2ヶ月は月額${price}`,
-    bannerBody: `対象はコーチングプラン（プレミアム＋コーチング）月額の新規申し込みのみ。期間限定・期限は${deadline}まで。`,
+    bannerBody: `対象はコーチングプラン（プレミアム＋コーチング）月額の新規申し込みのみ。期間限定・期限は${deadline}まで。Webからの決済のみ対象（iOSアプリ内課金／App Store経由は対象外）。`,
     heroTitle: '2027年ジャズ始めようキャンペーン',
     signupDeadlineLabel,
     pricingBadge: '期間限定キャンペーン',
@@ -205,6 +205,6 @@ export const getMarketingCampaignDisplayCopy = (
     pricingLeadAddon: `期間限定：コーチングプランのキャンペーン価格は${deadline}まで。`,
     trialHeading: '期間限定キャンペーン（コーチングプラン）',
     trialNote:
-      `期間限定キャンペーン中は、Freeからの初回コーチングプラン（プレミアム＋コーチング）申し込みに${MARKETING_CAMPAIGN.trialDays}日間の無料トライアルが付き、その後最初の${MARKETING_CAMPAIGN.discountedMonths}ヶ月は月額${price}です。過去に無料トライアルを利用済みの場合も、2回目のトライアルなしで最初の${MARKETING_CAMPAIGN.discountedMonths}ヶ月のキャンペーン価格は適用されます。プレミアム単体は対象外です。`,
+      `期間限定キャンペーン中は、Freeからの初回コーチングプラン（プレミアム＋コーチング）申し込みに${MARKETING_CAMPAIGN.trialDays}日間の無料トライアルが付き、その後最初の${MARKETING_CAMPAIGN.discountedMonths}ヶ月は月額${price}です。過去に無料トライアルを利用済みの場合も、2回目のトライアルなしで最初の${MARKETING_CAMPAIGN.discountedMonths}ヶ月のキャンペーン価格は適用されます。プレミアム単体は対象外です。キャンペーン価格はWebからの決済のみ適用され、iOSアプリ内課金（App Store）経由では適用されません。`,
   };
 };

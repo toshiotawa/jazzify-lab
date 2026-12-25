@@ -6,7 +6,9 @@ import { getAppRouteSearchParams } from '@/utils/appPaths';
 import { isIOSWebView } from '@/utils/iosbridge';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
+import type { AppLocale } from '@/i18n/locales';
 import { canAccessCoaching } from '@/utils/coachingAccess';
 import {
   fetchMyPracticeDiaryDestination, shareCoachingPracticeNote, type PracticeDiaryDestination,
@@ -123,6 +125,15 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const resolvedLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const audienceLocale: AppLocale = isEnglishCopy
+    ? (resolvedLocale === 'ja' ? 'en' : resolvedLocale)
+    : 'ja';
+  const { t } = useTranslation(audienceLocale, 'coaching');
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [readOnly, setReadOnly] = useState<CoachingReadOnly | null>(null);
   const [entitlementError, setEntitlementError] = useState(false);
@@ -415,13 +426,11 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
       setReviewState(state);
     } catch {
       setReviewState(null);
-      setReviewError(
-        isEnglishCopy ? 'Could not load review challenge.' : '復習課題の読み込みに失敗しました。',
-      );
+      setReviewError(t('review.loadFailed'));
     } finally {
       setReviewLoading(false);
     }
-  }, [isEnglishCopy]);
+  }, [t]);
 
   useEffect(() => {
     if (
@@ -529,9 +538,7 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
         );
       }
     } catch {
-      setReportError(
-        isEnglishCopy ? 'Could not skip this task.' : 'この課題のスキップに失敗しました。',
-      );
+      setReportError(t('plan.skipFailed'));
     } finally {
       setSkipBusyTaskId(null);
     }
@@ -551,9 +558,7 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
     const note = (reportDrafts[task.id] ?? '').trim();
     const requireNote = task.launch_config.requireNote === true;
     if (requireNote && !note) {
-      setReportError(
-        isEnglishCopy ? 'Please enter a short note before submitting.' : '完了メモを入力してください。',
-      );
+      setReportError(t('report.requireNoteError'));
       return;
     }
     if (reportBusyId) return;
@@ -568,10 +573,10 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
       if (shareToDiscord && diaryDestination && (note || includePracticeTasks)) {
         const status = await shareCoachingPracticeNote(task.id, note, diaryDestination, includePracticeTasks);
         setReportDiscordNotice(status === 'posted'
-          ? (isEnglishCopy ? 'Practice note saved and posted to Discord.' : '練習メモを保存し、Discordにも投稿しました。')
+          ? t('report.savedAndPosted')
           : status === 'not_posted'
-            ? (isEnglishCopy ? 'Practice note saved. It was not posted to Discord.' : '練習メモは保存しましたが、Discordには投稿できませんでした。')
-            : (isEnglishCopy ? 'Practice note saved. Discord delivery could not be confirmed.' : '練習メモは保存しました。Discordへの投稿は確認できませんでした。'));
+            ? t('report.savedNotPosted')
+            : t('report.savedUnconfirmed'));
       }
       const { loadedDays } = await loadTodayStructure();
       if (selectedDayId) {
@@ -587,9 +592,7 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
       }
     } catch {
       setReportError(
-        saved
-          ? (isEnglishCopy ? 'Practice note saved. Could not refresh your plan.' : '練習メモは保存しましたが、練習プランを更新できませんでした。')
-          : (isEnglishCopy ? 'Could not submit your completion report.' : '完了報告の送信に失敗しました。'),
+        saved ? t('report.savedRefreshFailed') : t('report.submitFailed'),
       );
     } finally {
       setReportBusyId(null);
@@ -620,9 +623,7 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
         await loadReviewForCycle(selectedCycle.id);
       }
     } catch {
-      setReviewError(
-        isEnglishCopy ? 'Could not skip this review task.' : '復習課題のスキップに失敗しました。',
-      );
+      setReviewError(t('review.skipFailed'));
     } finally {
       setReviewBusy(false);
     }
@@ -676,12 +677,12 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
 
   const tabLabel = (key: CoachingTab): string => {
     if (key === 'today') {
-      return isEnglishCopy ? 'Practice plan' : '練習プラン';
+      return t('tabs.today');
     }
     if (key === 'slides') {
-      return isEnglishCopy ? 'Slides' : 'スライド';
+      return t('tabs.slides');
     }
-    return isEnglishCopy ? 'Messages' : 'メッセージ';
+    return t('tabs.messages');
   };
 
   if (!open) {
@@ -693,17 +694,13 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
       <div className="w-full h-full flex flex-col bg-gradient-game text-white">
         <GameHeader />
         <div className="flex-1 flex flex-col items-center justify-center gap-3 p-6 text-center text-gray-300">
-          <p>
-            {isEnglishCopy
-              ? 'Could not load coaching. Please try again.'
-              : 'コーチングを読み込めませんでした。再度お試しください。'}
-          </p>
+          <p>{t('common.loadError')}</p>
           <button
             type="button"
             className="btn btn-sm btn-primary"
             onClick={() => setAccessReloadNonce((n) => n + 1)}
           >
-            {isEnglishCopy ? 'Retry' : '再試行'}
+            {t('common.retry')}
           </button>
         </div>
       </div>
@@ -715,7 +712,7 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
       <div className="w-full h-full flex flex-col bg-gradient-game text-white">
         <GameHeader />
         <p role="status" className="m-auto text-slate-300">
-          {isEnglishCopy ? 'Loading coaching…' : 'コーチングを読み込んでいます…'}
+          {t('common.loadingCoaching')}
         </p>
       </div>
     );
@@ -726,9 +723,7 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
       <div className="w-full h-full flex flex-col bg-gradient-game text-white">
         <GameHeader />
         <div className="flex-1 flex items-center justify-center p-6 text-center text-gray-300">
-          {isEnglishCopy
-            ? 'Coaching is available to coaching subscribers.'
-            : 'コーチングは契約中の会員向けです。'}
+          {t('common.subscribersOnly')}
         </div>
       </div>
     );
@@ -814,7 +809,11 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
             />
           ) : null}
           {tab === 'messages' ? (
-            <CoachingMessagesPanel isEnglishCopy={isEnglishCopy} onboardingReady={onboardingReady} />
+            <CoachingMessagesPanel
+              isEnglishCopy={isEnglishCopy}
+              locale={audienceLocale}
+              onboardingReady={onboardingReady}
+            />
           ) : null}
         </div>
       )}
@@ -823,6 +822,7 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
           stepNumber={celebration.stepNumber}
           completionStatus={celebration.completionStatus}
           isEnglishCopy={isEnglishCopy}
+          locale={audienceLocale}
           onFinish={handleFinishPracticeFromCelebration}
           onContinuePractice={handleContinuePracticeFromCelebration}
         />

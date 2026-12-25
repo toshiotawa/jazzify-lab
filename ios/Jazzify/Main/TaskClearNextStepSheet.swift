@@ -17,27 +17,27 @@ struct TaskClearNextStepSheet: View {
     private var heading: String {
         switch mode {
         case .afterClear:
-            return isJapanese ? "課題クリア！" : "Task cleared!"
+            return L10n.t("quests.taskClearedTitle", locale: locale, namespace: "learning")
         case .entry:
-            return isJapanese ? "始めましょう" : "Let's begin!"
+            return L10n.t("quests.letsBegin", locale: locale, namespace: "learning")
         }
     }
 
     private var bodyText: String {
         switch mode {
         case .afterClear:
-            return isJapanese ? "次の課題に進みましょう。" : "Next up — keep the momentum going."
+            return L10n.t("quests.nextTaskBodyMomentum", locale: locale, namespace: "learning")
         case .entry:
-            return isJapanese ? "次の課題に挑戦しましょう。" : "Ready for the next task."
+            return L10n.t("quests.nextTaskBodyReady", locale: locale, namespace: "learning")
         }
     }
 
     private var primaryButtonTitle: String {
         switch mode {
         case .afterClear:
-            return isJapanese ? "次の課題へ" : "Next task"
+            return L10n.t("quests.nextTask", locale: locale, namespace: "learning")
         case .entry:
-            return isJapanese ? "始める" : "Start"
+            return L10n.t("quests.start", locale: locale, namespace: "learning")
         }
     }
 
@@ -64,7 +64,7 @@ struct TaskClearNextStepSheet: View {
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
                     .frame(maxWidth: .infinity)
-                Button(isJapanese ? "やめる" : "Cancel", action: onStopForToday)
+                Button(L10n.t("quests.cancel", locale: locale, namespace: "learning"), action: onStopForToday)
                     .buttonStyle(.bordered)
                     .frame(maxWidth: .infinity)
             }

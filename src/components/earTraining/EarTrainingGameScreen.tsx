@@ -48,7 +48,7 @@ import {
   getEarTrainingBattleHudLabels,
   getEarTrainingGameCopy,
 } from '@/utils/earTrainingUiCopy';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import {
   DEFAULT_AVATAR_URL,
   EAR_TRAINING_ENEMY_AVATAR_FLIP_X_URLS,
@@ -213,8 +213,9 @@ const EarTrainingGameScreen: React.FC<EarTrainingGameScreenProps> = ({
     [profile?.rank, profile?.country, profile?.preferred_locale, geoCountry],
   );
   const isEnglishCopy = shouldUseEnglishCopy(audienceContext);
-  const copy = useMemo(() => getEarTrainingGameCopy(isEnglishCopy), [isEnglishCopy]);
-  const hudLabels = useMemo(() => getEarTrainingBattleHudLabels(isEnglishCopy), [isEnglishCopy]);
+  const audienceLocale = resolveAudienceLocale(audienceContext);
+  const copy = useMemo(() => getEarTrainingGameCopy(isEnglishCopy, audienceLocale), [isEnglishCopy, audienceLocale]);
+  const hudLabels = useMemo(() => getEarTrainingBattleHudLabels(isEnglishCopy, audienceLocale), [isEnglishCopy, audienceLocale]);
   const [statusText, setStatusText] = useState(copy.idlePrompt);
   const [practiceMode, setPracticeMode] = useState(initialPracticeMode);
   const phrases = useMemo(

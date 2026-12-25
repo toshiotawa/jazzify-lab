@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import { cn } from '@/utils/cn';
 import { useAuthStore } from '@/stores/authStore';
 import { useGameStore } from '@/stores/gameStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { playNote, stopNote } from '@/utils/MidiController';
 import type { SurvivalMidiBindings } from '@/hooks/useSurvivalMidiSession';
 import type { ChordDefinition } from '@/components/fantasy/FantasyGameEngine';
@@ -179,11 +180,17 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
   const settings = useGameStore(state => state.settings);
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore(state => state.country);
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: preferredLocale ?? profile?.preferred_locale,
+  });
   const isEnglishCopy = shouldUseEnglishCopy({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: preferredLocale ?? profile?.preferred_locale,
   });
+  const { t } = useTranslation(audienceLocale, 'game');
   const runMapId = resolveCodeRunMapId(stageDefinition, autoRun);
   const [mapSpec, setMapSpec] = useState<CodeRunMapSpec>(() => createCodeRunMapById(runMapId));
   const mapSpecRef = useRef(mapSpec);
@@ -710,7 +717,7 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
       <div
         ref={focusRef}
         role="application"
-        aria-label={isEnglishCopy ? 'Code Run game area' : 'コードランゲームエリア'}
+        aria-label={t('codeRun.areaAria')}
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard focus target for iframe embed
         tabIndex={0}
         className="relative min-h-0 flex-1 bg-[#071026] outline-none"
@@ -732,14 +739,14 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
             onClick={onBackToSelect}
             className="pointer-events-auto rounded-md border border-white/15 bg-black/70 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/15"
           >
-            {isEnglishCopy ? 'BACK' : '戻る'}
+            {t('controls.back')}
           </button>
           <button
             type="button"
             onClick={() => setIsSettingsOpen(true)}
             className="pointer-events-auto rounded-md border border-white/15 bg-black/70 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/15"
           >
-            {isEnglishCopy ? 'SETTINGS' : '設定'}
+            {t('controls.settings')}
           </button>
           {showNativeFullscreen && (
             <button
@@ -748,8 +755,8 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
               className="pointer-events-auto rounded-md border border-white/15 bg-black/70 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/15"
             >
               {isFullscreen
-                ? (isEnglishCopy ? 'EXIT FS' : '全画面解除')
-                : (isEnglishCopy ? 'FULLSCREEN' : '全画面')}
+                ? (t('codeRun.exitFs'))
+                : (t('codeRun.fullscreen'))}
             </button>
           )}
           {onOpenFullscreenTab && (
@@ -758,7 +765,7 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
               onClick={onOpenFullscreenTab}
               className="pointer-events-auto rounded-md border border-white/15 bg-black/70 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/15 md:hidden"
             >
-              {isEnglishCopy ? 'OPEN TAB' : '別タブ'}
+              {t('codeRun.openTab')}
             </button>
           )}
         </div>
@@ -779,7 +786,7 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
           </div>
           {timeRemainingSec !== null && (
             <div className="rounded-md border border-white/15 bg-black/70 px-3 py-1 text-right text-[10px] font-bold text-white/80">
-              {isEnglishCopy ? `${timeRemainingSec}s` : `残り${timeRemainingSec}秒`}
+              {t('codeRun.timeLeft', { sec: timeRemainingSec })}
             </div>
           )}
           {hintMode && (
@@ -832,20 +839,20 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
         {isPaused && !result && !demoMode && (
           <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/55 backdrop-blur-sm">
             <div className="w-[min(360px,88vw)] rounded-lg border border-white/15 bg-gray-900 p-4 text-center shadow-2xl">
-              <div className="mb-3 text-lg font-bold">{isEnglishCopy ? 'Paused' : '一時停止'}</div>
+              <div className="mb-3 text-lg font-bold">{t('codeRun.paused')}</div>
               <button
                 type="button"
                 onClick={() => setIsPaused(false)}
                 className="mb-2 w-full rounded-md bg-cyan-600 py-2 text-sm font-bold transition hover:bg-cyan-500"
               >
-                {isEnglishCopy ? 'RESUME' : '再開'}
+                {t('codeRun.resume')}
               </button>
               <button
                 type="button"
                 onClick={() => resetRun()}
                 className="w-full rounded-md bg-gray-700 py-2 text-sm font-bold transition hover:bg-gray-600"
               >
-                {isEnglishCopy ? 'RETRY' : 'リトライ'}
+                {t('survival.retryBtn')}
               </button>
             </div>
           </div>
@@ -859,7 +866,7 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
                 aria-hidden
               />
               <p className="text-sm font-semibold text-white">
-                {isEnglishCopy ? 'Preparing microphone…' : 'マイクを準備中…'}
+                {t('codeRun.preparingMic')}
               </p>
             </div>
           </div>

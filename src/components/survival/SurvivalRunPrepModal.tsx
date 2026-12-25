@@ -3,10 +3,12 @@
  */
 
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import type { StageDefinition } from './SurvivalStageDefinitions';
 import {
   formatSurvivalEncounterLabel,
   formatSurvivalStageModeLabel,
+  isBlockLastStage,
   STAGE_TIME_LIMIT_SECONDS,
   survivalStageUsesCompositePhrasePattern,
 } from './SurvivalStageDefinitions';
@@ -15,7 +17,7 @@ import type { ResolvedSurvivalLessonRuntime } from '@/utils/survivalLessonConfig
 import { resolveLocalizedRecordField, type AppLocale } from '@/i18n/locales';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { resolveAudienceLocale, resolveFallbackAppLocale } from '@/utils/globalAudience';
 
 export type SurvivalRunPrepVariant = 'lesson' | 'map' | 'balloon_rush';
 
@@ -55,6 +57,7 @@ const SurvivalRunPrepModal: React.FC<SurvivalRunPrepModalProps> = ({
   const audienceLocale: AppLocale = isEnglishCopy
     ? (resolvedLocale === 'ja' ? 'en' : resolvedLocale)
     : 'ja';
+  const { t } = useTranslation(audienceLocale, 'game');
   const [hintLocal, setHintLocal] = useState(initialHintMode);
   const [autoRunLocal, setAutoRunLocal] = useState(initialAutoRun);
   const showCodeRunControl = stage?.playMode === 'code_run' && variant === 'lesson';
@@ -72,33 +75,25 @@ const SurvivalRunPrepModal: React.FC<SurvivalRunPrepModalProps> = ({
 
   const title =
     variant === 'balloon_rush'
-      ? isEnglishCopy
-        ? 'Start balloon rush task'
-        : '風船ラッシュを開始'
+      ? t('survival.startBalloon')
       : stage.playMode === 'code_run'
-        ? isEnglishCopy
-          ? 'Start code run task'
-          : 'コードラン課題を開始'
+        ? t('survival.startCodeRun')
       : variant === 'lesson'
-        ? isEnglishCopy
-          ? 'Start survival task'
-          : 'サバイバル課題を開始'
-        : isEnglishCopy
-          ? 'Start stage'
-          : 'ステージを開始';
+        ? t('survival.startTask')
+        : t('survival.startStage');
 
-  const modeLine = formatSurvivalStageModeLabel(stage, isEnglishCopy);
-  const encounterLine = formatSurvivalEncounterLabel(stage, isEnglishCopy);
+  const modeLine = formatSurvivalStageModeLabel(stage, isEnglishCopy, audienceLocale);
+  const encounterLine = formatSurvivalEncounterLabel(stage, isEnglishCopy, audienceLocale);
   const stageTitle = resolveLocalizedRecordField(
     { name: stage.name, name_en: stage.nameEn, i18n: stage.i18n },
     'name',
     audienceLocale,
   );
 
-  const practiceLabel = isEnglishCopy ? 'Practice (HINT)' : '練習（HINT）';
-  const realLabel = isEnglishCopy ? 'Performance' : '本番';
-  const cancelLabel = isEnglishCopy ? 'Back' : '戻る';
-  const startLabel = isEnglishCopy ? 'Start' : '開始';
+  const practiceLabel = t('survival.practiceHintLabel');
+  const realLabel = t('controls.performance');
+  const cancelLabel = t('controls.back');
+  const startLabel = t('play.start');
 
   const stageKillQuota = lessonRuntime?.killQuota ?? getStageKillQuotaForStage(stage);
   const timeLimitSec = lessonRuntime?.timeLimitSec ?? stage.runTimeLimitSec ?? STAGE_TIME_LIMIT_SECONDS;
@@ -107,36 +102,22 @@ const SurvivalRunPrepModal: React.FC<SurvivalRunPrepModalProps> = ({
     && (survivalStageUsesCompositePhrasePattern(stage) || stage.blockKey === 'lesson_composite');
 
   const isBossEncounter = compositeLocked
-    || formatSurvivalEncounterLabel(stage, isEnglishCopy) === (isEnglishCopy ? 'Boss' : 'ボス');
+    || (stage.playMode !== 'code_run' && isBlockLastStage(stage.stageNumber, stage.mapCategory));
 
   const clearSummary = variant === 'balloon_rush'
-    ? (isEnglishCopy
-      ? `Clear: pop ${stageKillQuota} balloons within ${timeLimitSec}s (practice does not save progress).`
-      : `クリア条件: ${timeLimitSec}秒以内に風船を${stageKillQuota}個割る（練習時は進捗が保存されません）。`)
+    ? (t('survival.goalBalloon', { sec: timeLimitSec, count: stageKillQuota }))
     : stage.playMode === 'code_run'
       ? (variant === 'lesson'
-        ? (isEnglishCopy
-          ? 'Clear: reach the goal (performance mode saves lesson progress).'
-          : 'クリア条件: ゴールに到達（本番時のみレッスン進捗が保存されます）。')
-        : (isEnglishCopy
-          ? 'Objective: reach the goal (HINT does not record clears).'
-          : '目標: ゴールに到達（HINT時はクリア記録されません）。'))
+        ? (t('survival.goalReachReal'))
+        : (t('survival.goalReachHint')))
     : isBossEncounter
-      ? (isEnglishCopy
-        ? 'Clear: defeat the boss (performance mode saves lesson progress).'
-        : 'クリア条件: ボス撃破（本番時のみレッスン進捗が保存されます）。')
+      ? (t('survival.goalBoss'))
       : variant === 'lesson'
-        ? (isEnglishCopy
-          ? `Clear: survive ${timeLimitSec}s and defeat ${stageKillQuota} enemies (performance mode saves lesson progress).`
-          : `クリア条件: ${timeLimitSec}秒生存 + ${stageKillQuota}体撃破（本番時のみレッスン進捗が保存されます）。`)
-        : (isEnglishCopy
-          ? `Objective: ${timeLimitSec}s survival + ${stageKillQuota} defeats (HINT does not record clears).`
-          : `目標: ${timeLimitSec}秒生存 + ${stageKillQuota}体撃破（HINT時はクリア記録されません）。`);
+        ? (t('survival.goalSurviveReal', { sec: timeLimitSec, kills: stageKillQuota }))
+        : (t('survival.goalSurviveHint', { sec: timeLimitSec, kills: stageKillQuota }));
 
   const compositeNote = compositeLocked
-    ? (isEnglishCopy
-      ? 'This composite phrase boss stage is performance-only (no practice / HINT, no modal mode switch mid-run).'
-      : '複合フレーズボス専用ステージです。練習(HINT)は利用できません。実行中モーダルでのモード切替もできません。')
+    ? (t('survival.bossOnlyHint'))
     : '';
 
   return (
@@ -150,16 +131,16 @@ const SurvivalRunPrepModal: React.FC<SurvivalRunPrepModalProps> = ({
         <h2 className="mb-3 text-xl font-bold text-amber-100">{title}</h2>
         <div className="mb-4 space-y-1 text-sm text-gray-200">
           <div>
-            <span className="text-gray-400">{isEnglishCopy ? 'Stage' : 'ステージ'}: </span>
+            <span className="text-gray-400">{t('defense.stageLabel')}: </span>
             <span className="font-medium">{stageTitle}</span>
           </div>
           <div>
-            <span className="text-gray-400">{isEnglishCopy ? 'Mode' : '出題'}: </span>
+            <span className="text-gray-400">{t('survival.modeLabel')}: </span>
             <span>{modeLine}</span>
           </div>
           {variant !== 'balloon_rush' ? (
             <div>
-              <span className="text-gray-400">{isEnglishCopy ? 'Encounter' : '戦闘'}: </span>
+              <span className="text-gray-400">{t('survival.encounterLabel')}: </span>
               <span>{encounterLine}</span>
             </div>
           ) : null}
@@ -174,7 +155,7 @@ const SurvivalRunPrepModal: React.FC<SurvivalRunPrepModalProps> = ({
         {compositeLocked ? null : (
           <fieldset className="mb-5 space-y-2">
             <legend className="mb-2 text-sm font-semibold text-gray-300">
-              {isEnglishCopy ? 'Run mode' : 'プレイモード'}
+              {t('fantasy.runMode')}
             </legend>
             <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-white/10 bg-black/30 px-3 py-2 hover:bg-white/5">
               <input
@@ -202,7 +183,7 @@ const SurvivalRunPrepModal: React.FC<SurvivalRunPrepModalProps> = ({
         {showCodeRunControl ? (
           <fieldset className="mb-5 space-y-2">
             <legend className="mb-2 text-sm font-semibold text-cyan-200">
-              {isEnglishCopy ? 'Character control' : 'キャラ操作'}
+              {t('survival.characterControl')}
             </legend>
             <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-cyan-500/20 bg-black/30 px-3 py-2 hover:bg-white/5">
               <input
@@ -212,7 +193,7 @@ const SurvivalRunPrepModal: React.FC<SurvivalRunPrepModalProps> = ({
                 onChange={() => setAutoRunLocal(false)}
                 className="radio radio-sm radio-info"
               />
-              <span>{isEnglishCopy ? 'Manual' : 'マニュアル'}</span>
+              <span>{t('survival.manual')}</span>
             </label>
             <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-cyan-500/20 bg-black/30 px-3 py-2 hover:bg-white/5">
               <input
@@ -222,7 +203,7 @@ const SurvivalRunPrepModal: React.FC<SurvivalRunPrepModalProps> = ({
                 onChange={() => setAutoRunLocal(true)}
                 className="radio radio-sm radio-info"
               />
-              <span>{isEnglishCopy ? 'Auto' : 'オート'}</span>
+              <span>{t('survival.auto')}</span>
             </label>
           </fieldset>
         ) : null}

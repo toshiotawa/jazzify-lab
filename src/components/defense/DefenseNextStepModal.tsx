@@ -1,6 +1,8 @@
 import React from 'react';
-import { FaChevronRight, FaDumbbell, FaGamepad } from 'react-icons/fa';
 import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
+import { FaChevronRight, FaDumbbell, FaGamepad } from 'react-icons/fa';
 import {
   defenseGuidanceBodyCopy,
   defenseGuidancePrimaryLabel,
@@ -11,6 +13,7 @@ import {
 interface DefenseNextStepModalProps {
   guidance: Exclude<DefenseTrainingGuidance, { kind: 'none' }>;
   isEnglishCopy: boolean;
+  locale?: AppLocale;
   audienceLocale: AppLocale;
   todayStreakUpdated?: boolean;
   onContinue: () => void;
@@ -20,14 +23,17 @@ interface DefenseNextStepModalProps {
 export const DefenseNextStepModal: React.FC<DefenseNextStepModalProps> = ({
   guidance,
   isEnglishCopy,
+  locale,
   audienceLocale,
   todayStreakUpdated = false,
   onContinue,
   onDismiss,
 }) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
+  const { t } = useTranslation(resolvedLocale, 'game');
   const heading = guidance.kind === 'openTraining'
-    ? (audienceLocale === 'ja' ? 'お疲れさまでした！' : 'Nice work!')
-    : (audienceLocale === 'ja' ? '次に進みますか？' : 'Ready for the next step?');
+    ? t('defense.niceWork')
+    : t('defense.readyNextStep');
   const bodyCopy = defenseGuidanceBodyCopy(guidance, audienceLocale, todayStreakUpdated);
   const primaryLabel = guidance.kind === 'openDefense'
     ? defenseGuidancePrimaryLabel(guidance, audienceLocale)
@@ -42,7 +48,7 @@ export const DefenseNextStepModal: React.FC<DefenseNextStepModalProps> = ({
       <button
         type="button"
         className="absolute inset-0 cursor-default"
-        aria-label={isEnglishCopy ? 'Close dialog' : 'ダイアログを閉じる'}
+        aria-label={t('defense.closeDialog')}
         onClick={onDismiss}
       />
       <div
@@ -74,7 +80,7 @@ export const DefenseNextStepModal: React.FC<DefenseNextStepModalProps> = ({
             onClick={onDismiss}
             className="w-full rounded-lg bg-slate-700/60 px-4 py-2 text-sm text-gray-400 transition-colors hover:bg-slate-600 hover:text-gray-200"
           >
-            {isEnglishCopy ? 'Back to map' : 'マップに戻る'}
+            {t('controls.backToMap')}
           </button>
         </div>
       </div>

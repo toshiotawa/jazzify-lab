@@ -13,15 +13,17 @@ extension View {
 struct PianoKeyboardDisplayModeSection: View {
     @Binding var displayMode: PianoKeyboardDisplayMode
     let isEnglishCopy: Bool
+    var localeOverride: AppLocale? = nil
+    private var locale: AppLocale { L10n.resolveFallbackLocale(isEnglishCopy: isEnglishCopy, override: localeOverride) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(isEnglishCopy ? "Keyboard display" : "鍵盤表示")
+            Text(L10n.t("keyboard.displayLabel", locale: locale, namespace: "game"))
                 .font(.subheadline.weight(.semibold))
-            Picker(isEnglishCopy ? "Keyboard display" : "鍵盤表示", selection: $displayMode) {
-                Text(isEnglishCopy ? "Fit to question range" : "出題音域フィット")
+            Picker(L10n.t("keyboard.displayLabel", locale: locale, namespace: "game"), selection: $displayMode) {
+                Text(L10n.t("keyboard.fitRange", locale: locale, namespace: "game"))
                     .tag(PianoKeyboardDisplayMode.questionRangeFit)
-                Text(isEnglishCopy ? "Full 88 keys" : "88鍵盤")
+                Text(L10n.t("keyboard.full88", locale: locale, namespace: "game"))
                     .tag(PianoKeyboardDisplayMode.full88Keys)
             }
             .pickerStyle(.segmented)

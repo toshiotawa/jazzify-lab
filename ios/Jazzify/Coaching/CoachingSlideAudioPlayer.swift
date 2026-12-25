@@ -56,8 +56,8 @@ struct CoachingSlideAudioPlayerBar: View {
             .disabled(model.isFailed)
             .accessibilityLabel(
                 model.isPlaying
-                    ? (locale == .ja ? "一時停止" : "Pause")
-                    : (locale == .ja ? "再生" : "Play")
+                    ? L10n.t("audio.pause", locale: locale, namespace: "coaching")
+                    : L10n.t("audio.play", locale: locale, namespace: "coaching")
             )
 
             Slider(
@@ -74,7 +74,7 @@ struct CoachingSlideAudioPlayerBar: View {
             .disabled(model.duration <= 0 || model.isFailed)
 
             if model.isFailed {
-                Text(locale == .ja ? "読み込み失敗" : "Failed to load")
+                Text(L10n.t("audio.loadFailed", locale: locale, namespace: "coaching"))
                     .font(.caption2)
                     .foregroundStyle(.red)
                     .frame(minWidth: 72, alignment: .trailing)

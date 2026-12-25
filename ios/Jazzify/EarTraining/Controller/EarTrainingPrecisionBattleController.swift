@@ -44,6 +44,7 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
     let phrases: [EarTrainingPhraseDetail]
     let lessonContext: EarTrainingLessonContext?
     let isEnglishCopy: Bool
+    private var locale: AppLocale { L10n.resolveFallbackLocale(isEnglishCopy: isEnglishCopy) }
     let isAdmin: Bool
     let hudLabels: EarTrainingBattleHudLabels
     let copy: EarTrainingGameCopy
@@ -360,7 +361,7 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
         }
 
         guard let phrase = currentPhrase else {
-            scoreErrorText = isEnglishCopy ? "No phrase registered." : "フレーズが登録されていません"
+            scoreErrorText = L10n.t("earTraining.noPhrases", locale: locale, namespace: "game")
             return
         }
 
@@ -462,7 +463,7 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
                 return
             }
             if baseMusicXmlText == nil {
-                scoreErrorText = isEnglishCopy ? "Could not load MusicXML." : "MusicXMLを読み込めませんでした"
+                scoreErrorText = L10n.t("earTraining.musicXmlLoadFailed", locale: locale, namespace: "game")
             }
         }
     }
@@ -1642,11 +1643,11 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
 
 extension EarTrainingPrecisionBattleController: EarTrainingLobbyPresentable {
     var lobbyNonPracticeModeLabel: String {
-        isEnglishCopy ? "Performance" : "本番"
+        L10n.t("controls.performance", locale: locale, namespace: "game")
     }
 
     var lobbyPracticeModeLabel: String {
-        isEnglishCopy ? "Practice" : "練習"
+        L10n.t("controls.practice", locale: locale, namespace: "game")
     }
 
     var showLobbyControls: Bool {
@@ -1701,8 +1702,8 @@ extension EarTrainingPrecisionBattleController: EarTrainingLobbyPresentable {
             }
         }
         switch lessonProgressStatus {
-        case .saving: return isEnglishCopy ? "Saving…" : "保存中…"
-        case .saved: return isEnglishCopy ? "Progress saved." : "進捗を保存しました。"
+        case .saving: return L10n.t("controls.saving", locale: locale, namespace: "game")
+        case .saved: return L10n.t("earTraining.progressSaved", locale: locale, namespace: "game")
         case nil: return nil
         }
     }

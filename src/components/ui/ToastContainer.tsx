@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { useToastStore, Toast } from '@/stores/toastStore';
 import { FaTimes, FaCheck, FaExclamationTriangle, FaInfoCircle, FaExclamationCircle } from 'react-icons/fa';
 
@@ -15,6 +17,7 @@ const ToastContainer: React.FC = () => {
 };
 
 const ToastItem: React.FC<{ toast: Toast; onRemove: (id: string) => void }> = ({ toast, onRemove }) => {
+  const { t } = useTranslation(resolveAudienceLocale({}), 'common');
   const [isExiting, setIsExiting] = useState(false);
 
   const handleRemove = useCallback(() => {
@@ -92,7 +95,7 @@ const ToastItem: React.FC<{ toast: Toast; onRemove: (id: string) => void }> = ({
         <button
           onClick={handleRemove}
           className="flex-shrink-0 ml-2 text-white/70 hover:text-white transition-colors"
-          aria-label="通知を閉じる"
+          aria-label={t('toast.closeAria')}
         >
           <FaTimes className="w-4 h-4" />
         </button>

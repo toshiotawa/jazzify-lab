@@ -211,7 +211,7 @@ export const SurvivalTutorialDemoPlayScene: React.FC<SurvivalTutorialDemoPlaySce
       if (!line) return;
       activeLineIndex = lineIndex;
       const speaker = resolveDemoLineSpeaker(line);
-      const resolved = survivalTutorialLocalized(line, bindingsRef.current.isEnglishCopy);
+      const resolved = survivalTutorialLocalized(line, bindingsRef.current.locale ?? bindingsRef.current.isEnglishCopy);
       presentSurvivalTutorialV3ResolvedLine(
         line,
         resolved,
@@ -238,7 +238,7 @@ export const SurvivalTutorialDemoPlayScene: React.FC<SurvivalTutorialDemoPlaySce
         if (!line) continue;
         presentSurvivalTutorialV3Line(
           line,
-          bindingsRef.current.isEnglishCopy,
+          bindingsRef.current.locale ?? bindingsRef.current.isEnglishCopy,
           'dialogue_only',
           linePresentationSink,
         );

@@ -51,7 +51,8 @@ import {
   getEarTrainingGameCopy,
   getEarTrainingRhythmBattleStartCopy,
 } from '@/utils/earTrainingUiCopy';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { buildEarTrainingTimingAdjustmentHash } from '@/utils/earTrainingTimingAdjustmentLaunch';
 import { useNavigateAppHash } from '@/hooks/useNavigateAppHash';
 import {
@@ -259,8 +260,10 @@ const EarTrainingAdlibCallResponseScreen: React.FC<EarTrainingAdlibCallResponseS
     [profile?.rank, profile?.country, profile?.preferred_locale, geoCountry],
   );
   const isEnglishCopy = shouldUseEnglishCopy(audienceContext);
-  const copy = useMemo(() => getEarTrainingGameCopy(isEnglishCopy), [isEnglishCopy]);
-  const hudLabels = useMemo(() => getEarTrainingBattleHudLabels(isEnglishCopy), [isEnglishCopy]);
+  const audienceLocale = resolveAudienceLocale(audienceContext);
+  const { t } = useTranslation(audienceLocale, 'game');
+  const copy = useMemo(() => getEarTrainingGameCopy(isEnglishCopy, audienceLocale), [isEnglishCopy, audienceLocale]);
+  const hudLabels = useMemo(() => getEarTrainingBattleHudLabels(isEnglishCopy, audienceLocale), [isEnglishCopy, audienceLocale]);
   const phrases = useMemo(
     () => (stage.phrases ?? []).slice().sort((a, b) => a.order_index - b.order_index),
     [stage.phrases],
@@ -669,7 +672,7 @@ const EarTrainingAdlibCallResponseScreen: React.FC<EarTrainingAdlibCallResponseS
     clearParryVisualSlow();
     syncPracticeVoicingHints();
     triggerFeedback('miss');
-    setStatusText(isEnglishCopy ? 'Miss' : 'ミス');
+    setStatusText(t('earTraining.miss'));
   }, [clearParryVisualSlow, dismissOsuCircleForState, isEnglishCopy, syncPracticeVoicingHints, triggerFeedback]);
 
   const syncActiveOsuApproachCircleTimings = useCallback(() => {
@@ -943,9 +946,7 @@ const EarTrainingAdlibCallResponseScreen: React.FC<EarTrainingAdlibCallResponseS
 
     gameStateRef.current = 'phraseComplete';
     setGameState('phraseComplete');
-    setStatusText(isEnglishCopy
-      ? `Phrase accuracy ${Math.round(accuracy * 100)}%`
-      : `フレーズ正解率 ${Math.round(accuracy * 100)}%`);
+    setStatusText(t('earTraining.phraseAccuracy', { pct: Math.round(accuracy * 100) }));
 
     const pendingPhraseImpacts =
       (completionDamage > 0 ? 1 : 0) + (playerFailDamage > 0 ? 1 : 0);
@@ -1230,7 +1231,7 @@ const EarTrainingAdlibCallResponseScreen: React.FC<EarTrainingAdlibCallResponseS
         isSwing: stage.is_swing === true,
       });
       if (phraseTargets.length === 0) {
-        finishGameOver(isEnglishCopy ? 'No chord timings are registered.' : '判定用コードタイミングが登録されていません');
+        finishGameOver(t('earTraining.noChordTimings'));
         return;
       }
 

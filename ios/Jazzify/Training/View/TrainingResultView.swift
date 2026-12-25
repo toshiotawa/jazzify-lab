@@ -108,7 +108,7 @@ struct TrainingResultView: View {
         return HStack(alignment: .center, spacing: 24) {
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: isCompactForWeakItems ? 6 : 8) {
-                    Text(locale == .ja ? "トレーニング結果" : "Training Result")
+                    Text(L10n.t("training.resultTitle", locale: locale, namespace: "game"))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.indigo.opacity(0.8))
                     Text(training.localizedTitle(locale))
@@ -135,7 +135,7 @@ struct TrainingResultView: View {
                                     .foregroundStyle(.yellow)
                             }
                             if let rankPosition, !practiceMode {
-                                Text(locale == .ja ? "あなたの順位 … \(rankPosition)位" : "Your rank … #\(rankPosition)")
+                                Text(L10n.t("training.yourRank", locale: locale, namespace: "game", params: ["rank": String(rankPosition)]))
                                     .font(.caption)
                                     .foregroundStyle(.indigo.opacity(0.9))
                             }
@@ -145,8 +145,8 @@ struct TrainingResultView: View {
 
                     if !practiceMode {
                         Text(saved
-                             ? (locale == .ja ? "スコアを保存しました" : "Score saved")
-                             : (locale == .ja ? "保存中…" : "Saving…"))
+                             ? (L10n.t("training.scoreSaved", locale: locale, namespace: "game"))
+                             : (L10n.t("controls.saving", locale: locale, namespace: "game")))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
@@ -176,7 +176,7 @@ struct TrainingResultView: View {
 
     private var portraitContent: some View {
         VStack(spacing: 16) {
-            Text(locale == .ja ? "トレーニング結果" : "Training Result")
+            Text(L10n.t("training.resultTitle", locale: locale, namespace: "game"))
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.indigo.opacity(0.8))
             Text(training.localizedTitle(locale))
@@ -198,14 +198,14 @@ struct TrainingResultView: View {
             Text("\(score)")
                 .font(.system(size: 56, weight: .bold, design: .rounded))
             if let rankPosition, !practiceMode {
-                Text(locale == .ja ? "あなたの順位 … \(rankPosition)位" : "Your rank … #\(rankPosition)")
+                Text(L10n.t("training.yourRank", locale: locale, namespace: "game", params: ["rank": String(rankPosition)]))
                     .font(.subheadline)
                     .foregroundStyle(.indigo.opacity(0.9))
             }
             if !practiceMode {
                 Text(saved
-                     ? (locale == .ja ? "スコアを保存しました" : "Score saved")
-                     : (locale == .ja ? "保存中…" : "Saving…"))
+                     ? (L10n.t("training.scoreSaved", locale: locale, namespace: "game"))
+                     : (L10n.t("controls.saving", locale: locale, namespace: "game")))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -225,14 +225,12 @@ struct TrainingResultView: View {
     }
 
     private var weakReplayButtonTitle: String {
-        locale == .ja
-            ? "苦手な問題だけ再プレイ（\(weakItems.count)件）"
-            : "Replay weak items (\(weakItems.count))"
+        L10n.t("training.replayWeak", locale: locale, namespace: "game", params: ["count": String(weakItems.count)])
     }
 
     private var weakItemsSection: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(locale == .ja ? "苦手な問題（3.1秒以上）" : "Weak items (3.1s+)")
+            Text(L10n.t("training.weakItems", locale: locale, namespace: "game"))
                 .font(.caption.bold())
                 .foregroundStyle(.yellow)
 
@@ -247,7 +245,7 @@ struct TrainingResultView: View {
                         .lineLimit(1)
                     Spacer(minLength: 4)
                     if item.timedOut {
-                        Text(locale == .ja ? "(時間切れ)" : "(Timed out)")
+                        Text(L10n.t("training.timedOut", locale: locale, namespace: "game"))
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(.red.opacity(0.95))
                     }
@@ -289,7 +287,7 @@ struct TrainingResultView: View {
             }
 
             Button(action: onRetry) {
-                Text(locale == .ja ? "再挑戦" : "Retry")
+                Text(L10n.t("training.retry", locale: locale, namespace: "game"))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity)
@@ -297,7 +295,7 @@ struct TrainingResultView: View {
             .buttonStyle(.borderedProminent)
 
             Button(action: onRanking) {
-                Text(locale == .ja ? "ランキング" : "Ranking")
+                Text(L10n.t("training.ranking", locale: locale, namespace: "game"))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity)
@@ -305,7 +303,7 @@ struct TrainingResultView: View {
             .buttonStyle(.bordered)
 
             Button(action: presentShareSheet) {
-                Text(locale == .ja ? "画像保存" : "Save image")
+                Text(L10n.t("controls.saveImage", locale: locale, namespace: "game"))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity)
@@ -313,7 +311,7 @@ struct TrainingResultView: View {
             .buttonStyle(.borderedProminent)
 
             Button(action: handleExit) {
-                Text(locale == .ja ? "終了" : "Exit")
+                Text(L10n.t("controls.exit", locale: locale, namespace: "game"))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity)
@@ -346,7 +344,7 @@ struct TrainingResultView: View {
             }
             HStack(spacing: 8) {
                 Button(action: onRetry) {
-                    Text(locale == .ja ? "再挑戦" : "Retry")
+                    Text(L10n.t("training.retry", locale: locale, namespace: "game"))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity)
@@ -354,7 +352,7 @@ struct TrainingResultView: View {
                 .buttonStyle(.borderedProminent)
 
                 Button(action: onRanking) {
-                    Text(locale == .ja ? "ランキング" : "Ranking")
+                    Text(L10n.t("training.ranking", locale: locale, namespace: "game"))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity)
@@ -362,14 +360,14 @@ struct TrainingResultView: View {
                 .buttonStyle(.bordered)
             }
             Button(action: presentShareSheet) {
-                Text(locale == .ja ? "画像保存" : "Save image")
+                Text(L10n.t("controls.saveImage", locale: locale, namespace: "game"))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             Button(action: handleExit) {
-                Text(locale == .ja ? "終了" : "Exit")
+                Text(L10n.t("controls.exit", locale: locale, namespace: "game"))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity)
@@ -501,11 +499,11 @@ struct TrainingResultView: View {
             Text(savedRank.rawValue).font(.system(size: 120, weight: .black, design: .rounded))
             Text("\(score)").font(.system(size: 72, weight: .bold, design: .rounded))
             if let rankPosition, !practiceMode {
-                Text(locale == .ja ? "あなたの順位 … \(rankPosition)位" : "Your rank … #\(rankPosition)")
+                Text(L10n.t("training.yourRank", locale: locale, namespace: "game", params: ["rank": String(rankPosition)]))
                     .font(.title3.bold())
                     .foregroundStyle(Color(red: 0.78, green: 0.82, blue: 0.996))
             }
-            Text(locale == .ja ? "1分間の正解数" : "Correct answers in 1 minute")
+            Text(L10n.t("training.correctIn1Min", locale: locale, namespace: "game"))
                 .font(.title3)
                 .foregroundStyle(.secondary)
         }

@@ -17,7 +17,8 @@ import {
 } from '@/utils/fantasyRankConstants';
 import { useAuthStore } from '@/stores/authStore';
 import { LessonContext, FantasyRank } from '@/types';
-import { shouldUseEnglishCopy, getLocalizedFantasyStageName, getLocalizedFantasyStageDescription } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy, getLocalizedFantasyStageName, getLocalizedFantasyStageDescription } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
 import { useGeoStore } from '@/stores/geoStore';
 import { 
@@ -103,11 +104,13 @@ const FantasyStageSelect: React.FC<FantasyStageSelectProps> = ({
     [profile?.rank, profile?.country, profile?.preferred_locale, geoCountry],
   );
   const isEnglishCopy = shouldUseEnglishCopy(fantasyAudienceContext);
-  const fantasyHeaderTitle = isEnglishCopy ? 'Fantasy Mode' : 'ファンタジーモード';
-  const currentStageLabel = isEnglishCopy ? 'Current stage' : '現在地';
-  const storyButtonLabel = isEnglishCopy ? 'Story' : 'ストーリー';
-  const backButtonLabel = isEnglishCopy ? 'Back' : '戻る';
-  const limitedAccessMessage = isEnglishCopy ? 'Stages 1-1 to 1-3 are available.' : 'ステージ1-1〜1-3までプレイ可能です。';
+  const audienceLocale = resolveAudienceLocale(fantasyAudienceContext);
+  const { t } = useTranslation(audienceLocale, 'game');
+  const fantasyHeaderTitle = t('fantasy.modeTitle');
+  const currentStageLabel = t('fantasy.currentStageLabel');
+  const storyButtonLabel = t('fantasy.storyBtn');
+  const backButtonLabel = t('controls.back');
+  const limitedAccessMessage = t('fantasy.limitedAccessMsg');
   const [loading, setLoading] = useState(true);
   const [stages, setStages] = useState<FantasyStage[]>([]);
   const [userProgress, setUserProgress] = useState<FantasyUserProgress | null>(null);
@@ -376,7 +379,7 @@ const FantasyStageSelect: React.FC<FantasyStageSelectProps> = ({
       });
       
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : (isEnglishCopy ? 'An unknown error occurred.' : '不明なエラーが発生しました');
+        const errorMessage = err instanceof Error ? err.message : t('fantasy.unknownError');
         setError(errorMessage);
       devLog.error('❌ ファンタジーデータ読み込みエラー:', err);
     } finally {
@@ -577,11 +580,11 @@ const FantasyStageSelect: React.FC<FantasyStageSelectProps> = ({
     
     // モード表示のマッピング
     const modeDisplayMap: Record<string, { label: string; color: string }> = {
-      single: { label: isEnglishCopy ? 'Quiz' : 'クイズ', color: 'bg-blue-500' },
-      progression_order: { label: isEnglishCopy ? 'Rhythm / Order' : 'リズム・順番', color: 'bg-green-500' },
-      progression_random: { label: isEnglishCopy ? 'Rhythm / Random' : 'リズム・ランダム', color: 'bg-purple-500' },
-      progression_timing: { label: isEnglishCopy ? 'Rhythm / Custom' : 'リズム・カスタム', color: 'bg-orange-500' },
-      timing_combining: { label: isEnglishCopy ? 'Combined' : '結合', color: 'bg-pink-500' },
+      single: { label: t('fantasy.badgeSingle'), color: 'bg-blue-500' },
+      progression_order: { label: t('fantasy.badgeProgOrder'), color: 'bg-green-500' },
+      progression_random: { label: t('fantasy.badgeProgRandom'), color: 'bg-purple-500' },
+      progression_timing: { label: t('fantasy.badgeProgTiming'), color: 'bg-orange-500' },
+      timing_combining: { label: t('fantasy.badgeCombining'), color: 'bg-pink-500' },
     };
     
     const modeDisplay = modeDisplayMap[stage.mode] || { label: stage.mode, color: 'bg-gray-500' };
@@ -641,8 +644,8 @@ const FantasyStageSelect: React.FC<FantasyStageSelectProps> = ({
             )}>
               {unlocked ? getLocalizedFantasyStageDescription(stage, fantasyAudienceContext) : (
                 isFreeOrGuest && stage.stageNumber && stage.stageNumber >= '1-4' 
-                  ? (isEnglishCopy ? 'Available on the Standard plan or higher.' : 'スタンダードプラン以上で利用可能です') 
-                  : (isEnglishCopy ? 'This stage is still locked.' : 'このステージはまだロックされています')
+                  ? t('fantasy.planLockedStage')
+                  : t('fantasy.stageLocked')
               )}
           </div>
         </div>
@@ -655,21 +658,18 @@ const FantasyStageSelect: React.FC<FantasyStageSelectProps> = ({
             </div>
           )}
           {isCleared && bestRank && (
-            <div className={`text-xl sm:text-2xl font-bold ${getGameRankColor(bestRank)}`} title={isEnglishCopy ? `Best Rank: ${bestRank}` : `最高ランク: ${bestRank}`}>
+            <div className={`text-xl sm:text-2xl font-bold ${getGameRankColor(bestRank)}`} title={t('fantasy.bestRankTitle', { rank: bestRank })}>
               {bestRank}
             </div>
           )}
           {unlocked && !nextUnlocked && (
             <div className="text-[10px] sm:text-xs text-blue-300 text-right leading-tight whitespace-nowrap">
-              {isEnglishCopy 
-                ? <>+{remainingClears} clears</>
-                : <>あと{remainingClears}回</>
-              }
+              {t('fantasy.remainingShort', { count: remainingClears })}
             </div>
           )}
           {unlocked && nextUnlocked && (
             <div className="text-[10px] sm:text-xs text-green-400 text-right leading-tight whitespace-nowrap">
-              {isEnglishCopy ? <>✓ Cleared</> : <>✓ 開放済</>}
+              {t('fantasy.clearedBadge')}
             </div>
           )}
         </div>
@@ -683,7 +683,7 @@ const FantasyStageSelect: React.FC<FantasyStageSelectProps> = ({
       <div className="min-h-screen bg-gradient-to-b from-indigo-900 via-purple-900 to-pink-900 flex items-center justify-center fantasy-game-screen">
         <div className="text-white text-center">
           <div className="animate-spin rounded-full h-24 w-24 sm:h-32 sm:w-32 border-b-2 border-white mx-auto mb-4"></div>
-          <h2 className="text-xl sm:text-2xl font-bold">{isEnglishCopy ? 'Loading Fantasy Mode...' : 'ファンタジーモード読み込み中...'}</h2>
+          <h2 className="text-xl sm:text-2xl font-bold">{t('fantasy.loadingMode')}</h2>
         </div>
       </div>
     );
@@ -695,14 +695,14 @@ const FantasyStageSelect: React.FC<FantasyStageSelectProps> = ({
       <div className="min-h-screen bg-gradient-to-b from-indigo-900 via-purple-900 to-pink-900 flex items-center justify-center fantasy-game-screen">
         <div className="text-white text-center max-w-md">
           <div className="text-5xl sm:text-6xl mb-4">😵</div>
-          <h2 className="text-xl sm:text-2xl font-bold mb-4">{isEnglishCopy ? 'An error occurred' : 'エラーが発生しました'}</h2>
+          <h2 className="text-xl sm:text-2xl font-bold mb-4">{t('fantasy.errorTitle')}</h2>
           <p className="text-indigo-200 mb-6 text-sm sm:text-base">{error}</p>
           <div className="space-x-2 sm:space-x-4">
             <button
               onClick={loadFantasyData}
               className="px-4 sm:px-6 py-2 bg-blue-600 hover:bg-blue-500 rounded-lg font-medium transition-colors text-sm sm:text-base"
             >
-              {isEnglishCopy ? 'Reload' : '再読み込み'}
+              {t('fantasy.reload')}
             </button>
             <button
               onClick={() => {
@@ -711,7 +711,7 @@ const FantasyStageSelect: React.FC<FantasyStageSelectProps> = ({
               }}
               className="px-4 sm:px-6 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg font-medium transition-colors text-sm sm:text-base"
             >
-              {isEnglishCopy ? 'Back' : '戻る'}
+              {t('controls.back')}
             </button>
           </div>
         </div>
@@ -781,13 +781,11 @@ const FantasyStageSelect: React.FC<FantasyStageSelectProps> = ({
           <div className="flex items-center space-x-2 mb-1">
             <FaHatWizard className="text-purple-400 text-sm" />
             <h3 className="text-sm font-semibold text-white font-sans">
-              {isEnglishCopy ? 'Defeat monsters with chords!' : 'コードでモンスターを倒そう！'}
+              {t('fantasy.heroTitle')}
             </h3>
           </div>
           <p className="text-gray-400 text-xs sm:text-sm font-sans">
-            {isEnglishCopy
-              ? 'Play the correct chord to attack monsters. Clear stages to unlock new ones and raise your jazz skill.'
-              : '正しいコードを演奏してモンスターを攻撃しよう。ステージをクリアして新しいステージを解放し、ジャズ力を上げよう！。'}
+            {t('fantasy.heroDesc')}
           </p>
         </div>
       </div>
@@ -796,7 +794,7 @@ const FantasyStageSelect: React.FC<FantasyStageSelectProps> = ({
       {isFreeOrGuest && (
           <div className="mx-4 sm:mx-6 mb-4 p-3 sm:p-4 bg-yellow-900/30 border border-yellow-600/50 rounded-lg">
             <p className="text-yellow-200 text-center text-sm sm:text-base">
-              {isEnglishCopy ? 'You are using the free plan.' : 'フリープランでご利用中です。'}
+              {t('fantasy.freePlanNotice')}
               &nbsp;{limitedAccessMessage}
             </p>
           </div>
@@ -836,7 +834,7 @@ const FantasyStageSelect: React.FC<FantasyStageSelectProps> = ({
                   : "bg-white bg-opacity-20 text-white hover:bg-opacity-30"
               )}
             >
-              {isEnglishCopy ? `Rank ${rank}` : `ランク ${rank}`}
+              {t('fantasy.rankTitle', { rank })}
             </button>
           ))}
         </div>
@@ -849,9 +847,7 @@ const FantasyStageSelect: React.FC<FantasyStageSelectProps> = ({
             <div className="text-5xl sm:text-6xl mb-4">🔧</div>
             <h2 className="text-white text-2xl sm:text-3xl font-bold mb-3">Coming Soon...</h2>
             <p className="text-gray-300 text-sm sm:text-base">
-              {isEnglishCopy
-                ? 'Advanced stages are currently under development. Stay tuned!'
-                : 'Advancedステージは現在準備中です。お楽しみに！'}
+              {t('fantasy.advancedComingSoon')}
             </p>
           </div>
         ) : selectedRank && groupedStages[selectedRank] ? (
@@ -860,7 +856,7 @@ const FantasyStageSelect: React.FC<FantasyStageSelectProps> = ({
             getRankColor(selectedRankNumber)
           )}>
             <h2 className="text-white text-lg sm:text-xl font-bold mb-3 sm:mb-4">
-             {isEnglishCopy ? `Rank ${selectedRank} - ${selectedRankInfo.title}` : `ランク ${selectedRank} - ${selectedRankInfo.title}`}
+             {t('fantasy.rankTitle', { rank: selectedRank })} - {selectedRankInfo.title}
             </h2>
             
             <div className="space-y-2 sm:space-y-3">
@@ -887,17 +883,7 @@ const FantasyStageSelect: React.FC<FantasyStageSelectProps> = ({
       
       {/* フッター */}
       <div className="text-center text-white text-xs sm:text-sm opacity-70 pb-6">
-        {isEnglishCopy ? (
-          <>
-            <p>🎹 Play the correct chords to defeat the monsters!</p>
-            <p className="text-[11px] sm:text-xs mt-1">Correct if all notes are included (order/octave doesn't matter)</p>
-          </>
-        ) : (
-          <>
-            <p>🎹 正しいコードを演奏してモンスターを倒そう！</p>
-            <p className="text-[11px] sm:text-xs mt-1">構成音が全て含まれていれば正解です（順番・オクターブ不問）</p>
-          </>
-        )}
+        <><p>{t('fantasy.guideLine1')}</p><p className="text-[11px] sm:text-xs mt-1">{t('fantasy.guideLine2')}</p></>
       </div>
     </div>
   );

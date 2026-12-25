@@ -4,6 +4,12 @@ import type { SurvivalScenarioOverrides } from '@/components/survival/scenario/s
 export interface SurvivalTutorialLocalizedText {
   readonly ja: string;
   readonly en: string;
+  readonly de?: string;
+  readonly fr?: string;
+  readonly ko?: string;
+  readonly 'zh-Hant'?: string;
+  readonly it?: string;
+  readonly es?: string;
   readonly speaker?: SurvivalTutorialV3DialogueSpeaker;
 }
 

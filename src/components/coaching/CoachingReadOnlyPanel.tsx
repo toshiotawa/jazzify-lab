@@ -21,6 +21,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
 import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { resolveLocalizedRecordField, type AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
 import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
 import {
   readCoachingCopyHostname,
@@ -111,7 +112,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
       })),
     [view.courses, audienceLocale],
   );
-  const t = (ja: string, en: string): string => (english ? en : ja);
+  const { t } = useTranslation(audienceLocale, 'coaching');
 
   useEffect(() => {
     if (tab !== 'slides') {
@@ -155,9 +156,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
       setPreviewSlide(slide);
     } catch {
       if (requestSeq === previewRequestSeqRef.current) {
-        setPreviewError(
-          t('無料公開スライドの読み込みに失敗しました。', 'Could not load this free preview slide.'),
-        );
+        setPreviewError(t('readOnly.previewLoadFailed'));
       }
     } finally {
       if (requestSeq === previewRequestSeqRef.current) {
@@ -193,7 +192,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
         'description',
         audienceLocale,
       );
-      const typeLabel = coachingTaskTypeLabel(embeddedTask.taskType, english);
+      const typeLabel = coachingTaskTypeLabel(embeddedTask.taskType, audienceLocale);
       const targetRankBadge = coachingTargetRankBadgeText(
         resolveCoachingTaskTargetRank({
           taskType: embeddedTask.taskType,
@@ -202,7 +201,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
           earTrainingMode: embeddedTask.earTrainingMode,
           resolvedTargetRank: embeddedTask.resolvedTargetRank,
         }),
-        english,
+        audienceLocale,
       );
       return (
         <div
@@ -228,12 +227,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
           ) : null}
           <div className="inline-flex items-center gap-2 rounded-lg border border-slate-600 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-300">
             <FaLock className="shrink-0 text-slate-400" aria-hidden />
-            <span>
-              {t(
-                'コーチング契約で課題に挑戦できます',
-                'Subscribe to Coaching to play this challenge',
-              )}
-            </span>
+            <span>{t('readOnly.subscribeToPlay')}</span>
           </div>
         </div>
       );
@@ -305,7 +299,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
         <figure key={index} className="space-y-1.5">
           <button
             type="button"
-            aria-label={caption || t('画像を拡大表示', 'Enlarge image')}
+            aria-label={caption || t('readOnly.enlargeImage')}
             onClick={() => setZoomImage({ url: imageUrl, caption })}
             className="block w-full group"
           >
@@ -330,13 +324,10 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-1 min-w-0 flex-1">
                 <p className="text-sm font-bold text-violet-100">
-                  {t('コーチングは現在お休み中です', 'Coaching is currently paused')}
+                  {t('readOnly.pausedTitle')}
                 </p>
                 <p className="text-xs sm:text-sm text-violet-200/90 leading-relaxed">
-                  {t(
-                    'これまでの練習記録は保存されています。再開すると、これまでの進捗を引き継いで練習できます。',
-                    'Your practice history is saved. Resume anytime to continue right where you left off.',
-                  )}
+                  {t('readOnly.pausedBody')}
                 </p>
               </div>
               <button
@@ -344,13 +335,13 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                 onClick={onInfo}
                 className="shrink-0 rounded-full bg-emerald-700 hover:bg-emerald-600 px-4 py-2 text-xs sm:text-sm font-bold text-white transition-colors"
               >
-                {t('コーチングを再開する', 'Resume coaching')}
+                {t('readOnly.resume')}
               </button>
             </div>
           </div>
         ) : (
           <div className="text-sm text-violet-200">
-            {t('コーチング体験版 · 架空の受講者の例です。', 'Coaching preview · Example student')}
+            {t('readOnly.previewBanner')}
           </div>
         )}
       </div>
@@ -362,29 +353,27 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
               <>
                 <select
                   className="w-full rounded-lg bg-slate-800 border border-slate-600 px-3 py-2"
-                  aria-label={t('練習日', 'Practice day')}
+                  aria-label={t('readOnly.practiceDayAria')}
                   value={day.id}
                   onChange={(event) => setSelectedId(event.target.value)}
                 >
                   {view.days.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.date ? `${item.date} · ` : ''}
-                      {t('ブロック', 'Block ')}
-                      {item.cycle} · {formatDayCount(item.number, item.total_days)}
+                      {t('schedule.blockNumber', { number: item.cycle })} · {formatDayCount(item.number, item.total_days)}
                     </option>
                   ))}
                 </select>
                 <section className="rounded-xl bg-slate-800 p-4 space-y-3">
                   <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-violet-200">
                     <span>
-                      {t('ブロック', 'Block ')}
-                      {day.cycle} · {formatDayCount(day.number, day.total_days)}
+                      {t('schedule.blockNumber', { number: day.cycle })} · {formatDayCount(day.number, day.total_days)}
                     </span>
                     {day.date ? <span className="text-slate-400">({day.date})</span> : null}
                   </div>
                   {day.goal ? (
                     <p className="text-sm font-semibold text-emerald-300">
-                      <span className="mr-1.5">{t('🎯 今回の目標', '🎯 Current Goal')}</span>
+                      <span className="mr-1.5">{t('readOnly.currentGoal')}</span>
                       <span className="text-emerald-200 font-normal">{day.goal}</span>
                     </p>
                   ) : null}
@@ -404,12 +393,12 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                       {task.done ? (
                         <FaCheckCircle
                           className="mt-1 shrink-0 text-emerald-300"
-                          title={t('完了', 'Completed')}
+                          title={t('readOnly.completed')}
                         />
                       ) : (
                         <FaLock
                           className="mt-1 shrink-0 text-gray-400"
-                          title={t('ロック中', 'Locked')}
+                          title={t('readOnly.locked')}
                         />
                       )}
                       <div className="min-w-0 break-words">
@@ -429,15 +418,12 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                     onClick={onInfo}
                     className="w-full rounded-xl border border-emerald-500/50 bg-emerald-950/35 hover:bg-emerald-900/45 px-4 py-3 text-sm font-bold text-emerald-200 transition-colors"
                   >
-                    {t(
-                      '自分専用の練習プランを作ってもらう',
-                      'Get your personalized practice plan',
-                    )}
+                    {t('readOnly.getPersonalizedPlan')}
                   </button>
                 ) : null}
               </>
             ) : (
-              <p>{t('練習記録はまだありません。', 'No practice history yet.')}</p>
+              <p>{t('readOnly.noPracticeHistory')}</p>
             ))}
 
           {tab === 'slides' &&
@@ -448,12 +434,12 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                   onClick={handleBackToCourses}
                   className="text-sm font-semibold text-emerald-300 hover:text-emerald-200 underline underline-offset-4"
                 >
-                  {t('← コース一覧に戻る', '← Back to courses')}
+                  {t('readOnly.backToCourses')}
                 </button>
 
                 {previewLoading ? (
                   <p className="text-sm text-gray-300">
-                    {t('スライドを読み込み中…', 'Loading slide…')}
+                    {t('readOnly.loadingSlide')}
                   </p>
                 ) : previewError ? (
                   <p className="text-sm text-rose-300">{previewError}</p>
@@ -461,7 +447,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                   <>
                     <header className="space-y-1.5 border-b border-slate-700 pb-3">
                       <span className="inline-flex items-center rounded-full border border-emerald-400/50 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-200">
-                        {t('無料公開', 'Free preview')}
+                        {t('readOnly.freePreview')}
                       </span>
                       <h2 className="text-lg sm:text-xl font-bold text-white">
                         {resolveReadOnlyField(previewSlide, 'title', audienceLocale)}
@@ -475,7 +461,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                     {previewSlide.quiz_questions.length > 0 ? (
                       <div className="space-y-4 border-t border-slate-600 pt-5">
                         <h3 className="font-bold text-base text-white">
-                          {t('確認クイズ', 'Check Quiz')}
+                          {t('slides.checkQuiz')}
                         </h3>
                         {previewSlide.quiz_questions.map((question, qIndex) => (
                           <fieldset
@@ -500,12 +486,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                         ))}
                         <div className="inline-flex items-center gap-2 rounded-lg border border-slate-600 bg-slate-900/60 px-3 py-2 text-xs font-semibold text-slate-300">
                           <FaLock className="shrink-0 text-slate-400" aria-hidden />
-                          <span>
-                            {t(
-                              'コーチング契約でクイズの採点・進捗記録ができます',
-                              'Subscribe to Coaching to grade this quiz and save progress',
-                            )}
-                          </span>
+                          <span>{t('readOnly.subscribeToGrade')}</span>
                         </div>
                       </div>
                     ) : null}
@@ -516,9 +497,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                         onClick={onInfo}
                         className="w-full max-w-md rounded-full bg-emerald-700 hover:bg-emerald-600 py-3 font-bold text-white transition-colors"
                       >
-                        {view.archive
-                          ? t('コーチングを再開する', 'Resume coaching')
-                          : t('コーチングの詳細を見る', 'Explore coaching')}
+                        {view.archive ? t('readOnly.resume') : t('readOnly.explore')}
                       </button>
                     </div>
                   </>
@@ -527,7 +506,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
             ) : (
               <>
                 {!view.courses.length ? (
-                  <p>{t('公開中のコースはありません。', 'No courses available.')}</p>
+                  <p>{t('readOnly.noCourses')}</p>
                 ) : null}
                 {groupedCourses.map((group) => (
                   <section key={group.key} className="space-y-2.5">
@@ -543,9 +522,9 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                           </h2>
                         </div>
                         <span className="shrink-0 text-xs font-medium text-slate-400 tabular-nums">
-                          {english
-                            ? `${group.items.length} ${group.items.length === 1 ? 'course' : 'courses'}`
-                            : `${group.items.length}コース`}
+                          {group.items.length === 1
+                            ? t('readOnly.courseCountSingular')
+                            : t('readOnly.courseCount', { count: group.items.length })}
                         </span>
                       </header>
                     ) : null}
@@ -577,7 +556,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                               <span className="flex items-center gap-2 shrink-0">
                                 {hasFreePreview ? (
                                   <span className="rounded-full border border-emerald-400/50 bg-emerald-500/20 px-2 py-0.5 text-[11px] font-bold text-emerald-200">
-                                    {t('無料公開あり', 'Free preview')}
+                                    {t('readOnly.freePreviewAvailable')}
                                   </span>
                                 ) : null}
                                 <span className="text-xs font-medium text-slate-400 tabular-nums">
@@ -607,7 +586,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                                   >
                                     <span className="flex items-center gap-2.5 min-w-0">
                                       <span className="shrink-0 rounded-full border border-emerald-400/50 bg-emerald-500/20 px-2 py-0.5 text-[11px] font-bold text-emerald-200">
-                                        {t('無料公開', 'Free preview')}
+                                        {t('readOnly.freePreview')}
                                       </span>
                                       <span className="truncate font-semibold">{lessonTitle}</span>
                                     </span>
@@ -623,15 +602,15 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                                   <span className="flex items-center gap-3 min-w-0">
                                     <FaLock
                                       className="shrink-0 text-gray-400"
-                                      title={t('ロック中', 'Locked')}
+                                      title={t('readOnly.locked')}
                                     />
                                     <span className="truncate">{lessonTitle}</span>
                                   </span>
                                   {view.archive && (lesson.cleared || lesson.unlocked) ? (
                                     <span className="shrink-0 rounded-full border border-violet-400/40 bg-violet-500/15 px-2 py-0.5 text-[11px] font-semibold text-violet-200">
                                       {lesson.cleared
-                                        ? t('クリア履歴あり', 'Cleared')
-                                        : t('解放履歴あり', 'Unlocked previously')}
+                                        ? t('readOnly.clearedHistory')
+                                        : t('readOnly.unlockedHistory')}
                                     </span>
                                   ) : null}
                                 </div>
@@ -648,7 +627,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
 
           {tab === 'messages' &&
             (view.archive ? (
-              <CoachingMessagesPanel isEnglishCopy={english} readOnly />
+              <CoachingMessagesPanel isEnglishCopy={english} locale={audienceLocale} readOnly />
             ) : (
               <>
                 {view.examples.map((body, i) => (
@@ -657,7 +636,7 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                     className={i % 2 === 0 ? 'ml-auto w-fit max-w-[85%]' : 'w-fit max-w-[85%]'}
                   >
                     <p className="mb-1 text-xs text-violet-200">
-                      {i % 2 === 0 ? t('受講者', 'Student') : t('コーチ', 'Coach')}
+                      {i % 2 === 0 ? t('messages.student') : t('messages.coach')}
                     </p>
                     <p
                       className={
@@ -670,14 +649,8 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                 ))}
                 <div className="mt-4 rounded-xl border border-slate-600/80 bg-slate-800/70 px-4 py-3 text-xs text-slate-300 leading-relaxed">
                   {coachingInJapan
-                    ? t(
-                        '※架空の会話例です。メッセージの返信は1日1回をめどに行い、約2週間に1度、ブロックが変わるタイミングで永吉俊雄がカリキュラムの調整や個別の返信も行います。',
-                        '* Fictional example conversation. Messages are answered once a day, and your plan and assignments are updated roughly every two weeks (at each block transition).',
-                      )
-                    : t(
-                        '※架空の会話例です。メッセージの返信は1日1回をめどに行い、約2週間（ブロック切替）ごとにプラン・課題が調整されます。',
-                        '* Fictional example conversation. Messages are answered once a day, and your plan and assignments are updated roughly every two weeks (at each block transition).',
-                      )}
+                    ? t('readOnly.exampleNoteJapan')
+                    : t('readOnly.exampleNoteGlobal')}
                 </div>
               </>
             ))}
@@ -691,8 +664,8 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
           className="w-full max-w-md rounded-full bg-emerald-700 hover:bg-emerald-600 py-3 font-bold"
         >
           {view.archive
-            ? t('コーチングを再開する', 'Resume coaching')
-            : t('コーチングの詳細を見る', 'Explore coaching')}
+            ? t('readOnly.resume')
+            : t('readOnly.explore')}
         </button>
       </div>
 
@@ -702,17 +675,17 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
               className="fixed inset-0 z-[80] bg-black/85 flex items-center justify-center p-4"
               role="dialog"
               aria-modal="true"
-              aria-label={t('拡大画像', 'Enlarged image')}
+              aria-label={t('readOnly.enlargedImage')}
             >
               <button
                 type="button"
-                aria-label={t('閉じる', 'Close image')}
+                aria-label={t('common.close')}
                 className="absolute inset-0 cursor-default"
                 onClick={() => setZoomImage(null)}
               />
               <button
                 type="button"
-                aria-label={t('閉じる', 'Close image')}
+                aria-label={t('common.close')}
                 className="absolute top-4 right-4 z-10 btn btn-sm btn-circle bg-slate-900/90 border-slate-600 text-white"
                 onClick={() => setZoomImage(null)}
               >

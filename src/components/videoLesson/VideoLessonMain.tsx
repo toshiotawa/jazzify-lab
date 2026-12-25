@@ -13,6 +13,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
 import type { ClearConditions, LessonContext, VideoLessonStage } from '@/types';
 import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { videoLessonDisplayTitle } from '@/utils/videoLessonLocale';
 import { getAppRouteSearchParams } from '@/utils/appPaths';
 import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
@@ -86,6 +87,8 @@ const VideoLessonMain: React.FC = () => {
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const { t } = useTranslation(audienceLocale, 'learning');
+  const { t: tCommon } = useTranslation(audienceLocale, 'common');
 
   const [hashNonce, setHashNonce] = useState(0);
   useEffect(() => {
@@ -155,7 +158,7 @@ const VideoLessonMain: React.FC = () => {
       const stageIdTrimmed = typeof stageIdFromUrl === 'string' ? stageIdFromUrl.trim() : '';
       if (!stageIdTrimmed) {
         setStage(null);
-        setError(isEnglishCopy ? 'Missing stage ID in URL.' : 'URL に stageId がありません。');
+        setError(t('video.missingStageId'));
         setLoading(false);
         return;
       }
@@ -166,7 +169,7 @@ const VideoLessonMain: React.FC = () => {
         if (!st?.id) {
           setStage(null);
           setError(
-            isEnglishCopy ? 'Video lesson stage could not be loaded.' : '動画視聴ステージを読み込めませんでした。',
+            t('video.loadStageFailed'),
           );
         } else {
           setStage(st);
@@ -174,7 +177,7 @@ const VideoLessonMain: React.FC = () => {
       } catch {
         if (!cancelled) {
           setStage(null);
-          setError(isEnglishCopy ? 'Failed to load stage.' : 'ステージ取得に失敗しました。');
+          setError(t('video.fetchFailed'));
         }
       } finally {
         if (!cancelled) {
@@ -301,7 +304,7 @@ const VideoLessonMain: React.FC = () => {
       }
       if (!lessonContext) {
         setCompleteError(
-          isEnglishCopy ? 'Could not mark the task as complete.' : '課題を完了として記録できませんでした。',
+          t('video.completeFailed'),
         );
         return;
       }
@@ -318,11 +321,11 @@ const VideoLessonMain: React.FC = () => {
         return;
       }
       setCompleteError(
-        isEnglishCopy ? 'Could not mark the task as complete.' : '課題を完了として記録できませんでした。',
+        t('video.completeFailed'),
       );
     } catch {
       setCompleteError(
-        isEnglishCopy ? 'Failed to save progress.' : '進捗の保存に失敗しました。',
+        t('quest.saveFailed'),
       );
     } finally {
       setCompleting(false);
@@ -336,7 +339,7 @@ const VideoLessonMain: React.FC = () => {
   );
 
   if (loading) {
-    return <LoadingScreen message={isEnglishCopy ? 'Loading video…' : '読み込み中…'} />;
+    return <LoadingScreen message={tCommon('loading.default')} />;
   }
 
   if (error !== null || !stage || !resolved || !resolved.url) {
@@ -345,9 +348,9 @@ const VideoLessonMain: React.FC = () => {
         <GameHeader />
         <div className="grid flex-1 place-items-center p-6 text-center">
           <div className="max-w-md rounded-2xl border border-red-500/30 bg-red-950/30 p-6">
-            <p className="mb-4 text-sm text-red-100">{error ?? (isEnglishCopy ? 'Video URL missing.' : '動画 URL がありません。')}</p>
+            <p className="mb-4 text-sm text-red-100">{error ?? t('video.missingUrl')}</p>
             <button type="button" onClick={handleBack} className="btn btn-primary">
-              {isEnglishCopy ? 'Back' : '戻る'}
+              {t('quest.prev')}
             </button>
           </div>
         </div>
@@ -365,13 +368,11 @@ const VideoLessonMain: React.FC = () => {
           <div>
             <h1 className="text-lg font-semibold sm:text-xl">{title}</h1>
             <p className="mt-1 text-sm text-slate-400">
-              {isEnglishCopy
-                ? 'Watch the video, then mark the task complete.'
-                : '動画を視聴してから課題を完了にしてください。'}
+              {t('video.watchBeforeComplete')}
             </p>
           </div>
           <button type="button" className="btn btn-ghost btn-sm" onClick={handleBack}>
-            {isEnglishCopy ? 'Back' : '戻る'}
+            {t('quest.prev')}
           </button>
         </div>
 
@@ -396,7 +397,7 @@ const VideoLessonMain: React.FC = () => {
         <div className="rounded-xl border border-slate-700 bg-slate-900/80 p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-300">
             <span>
-              {isEnglishCopy ? 'Watch progress' : '視聴進捗'}
+              {t('video.watchProgress')}
               {': '}
               {mediaDurationSec > 0
                 ? `${Math.min(100, Math.round((progressDisplaySec / mediaDurationSec) * 100))}%`
@@ -404,14 +405,12 @@ const VideoLessonMain: React.FC = () => {
             </span>
             {!gateOpen && mediaDurationSec > 0 && (
               <span className="text-amber-300">
-                {isEnglishCopy
-                  ? `About ${Math.ceil(remainingSec)}s left to unlock Complete`
-                  : `完了まであと約${Math.ceil(remainingSec)}秒`}
+                {t('video.remainingSec', { sec: Math.ceil(remainingSec) })}
               </span>
             )}
             {gateOpen && (
               <span className="text-emerald-300">
-                {isEnglishCopy ? 'Ready to complete' : '完了できます'}
+                {t('video.readyComplete')}
               </span>
             )}
           </div>
@@ -429,8 +428,8 @@ const VideoLessonMain: React.FC = () => {
             }}
           >
             {completing
-              ? (isEnglishCopy ? 'Saving…' : '保存中…')
-              : (isEnglishCopy ? 'Mark task complete' : '課題を完了する')}
+              ? t('quest.completing')
+              : t('video.markComplete')}
           </button>
         </div>
       </div>

@@ -128,7 +128,7 @@ struct SurvivalView: View {
     private var navigationStackRoot: some View {
         NavigationStack {
             rootZStack
-                .navigationTitle(locale == .ja ? "サバイバル" : "Survival")
+                .navigationTitle(L10n.t("survival.title", locale: locale, namespace: "game"))
                 .navigationBarTitleDisplayMode(.large)
                 .toolbarColorScheme(.dark, for: .navigationBar)
                 .toolbarBackground(Color(hex: "0f172a"), for: .navigationBar)
@@ -539,10 +539,8 @@ private struct SurvivalViewPresentationModifier<MobileDetail: View>: ViewModifie
         FeatureInfoModal(
             icon: "flame.fill",
             iconColor: .orange,
-            title: locale == .ja ? "サバイバル" : "Survival",
-            description: locale == .ja
-                ? "順番にステージをクリアしましょう。90秒間生き残れ、表示されているコードを演奏するとスキルが発動、ボス戦はボスの体力を0にすると勝利。"
-                : "Clear stages in order. Survive for 90 seconds—play the displayed chords to trigger skills. In boss fights, reduce the boss's HP to 0 to win.",
+            title: L10n.t("survival.title", locale: locale, namespace: "game"),
+            description: L10n.t("survival.desc", locale: locale, namespace: "game"),
             locale: locale
         )
         .presentationDetents([.medium])
@@ -599,7 +597,7 @@ private struct SurvivalMobileDetailSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(locale == .ja ? "閉じる" : "Close", action: onClose)
+                    Button(L10n.t("controls.close", locale: locale, namespace: "game"), action: onClose)
                         .foregroundStyle(.purple)
                 }
             }
@@ -616,6 +614,7 @@ private struct SurvivalMobileDetailSheet: View {
 private struct SurvivalMapCategoryToggle: View {
     let value: SurvivalMapCategory
     let isEnglishCopy: Bool
+    private var locale: AppLocale { L10n.resolveFallbackLocale(isEnglishCopy: isEnglishCopy) }
     let onChange: (SurvivalMapCategory) -> Void
 
     private let cornerRadius: CGFloat = 16
@@ -668,7 +667,7 @@ private struct SurvivalMapCategoryToggle: View {
         )
         .padding(.horizontal, 16)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(isEnglishCopy ? "Map category" : "マップ種別")
+        .accessibilityLabel(L10n.t("survival.mapCategoryAria", locale: locale, namespace: "game"))
     }
 
     private func label(for category: SurvivalMapCategory) -> String {

@@ -46,6 +46,10 @@ enum EarTrainingSettingsScope {
 /// - マスター / フレーズ音源 / 入力ピアノ / 効果音 のスライダー
 struct EarTrainingSettingsSheet: View {
     let isEnglishCopy: Bool
+    var localeOverride: AppLocale? = nil
+    private var locale: AppLocale {
+        L10n.resolveFallbackLocale(isEnglishCopy: isEnglishCopy, override: localeOverride)
+    }
     var audio: EarTrainingAudio? = nil
     var scope: EarTrainingSettingsScope = .battle
     var stageRunMode: EarTrainingStageRunModeConfig?
@@ -85,7 +89,7 @@ struct EarTrainingSettingsSheet: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                Text(isEnglishCopy ? "Battle mode settings" : "バトルモード設定")
+                Text(L10n.t("earTraining.battleSettings", locale: locale, namespace: "game"))
                     .font(.title3.bold())
                     .foregroundStyle(.white)
 
@@ -163,7 +167,7 @@ struct EarTrainingSettingsSheet: View {
 
                 VStack(spacing: 10) {
                     Button(action: { applyAll(); onDismiss() }) {
-                        Text(isEnglishCopy ? "Done" : "完了")
+                        Text(L10n.t("defenseTut.done", locale: locale, namespace: "game"))
                             .font(.headline)
                             .foregroundStyle(.black)
                             .frame(maxWidth: .infinity)
@@ -178,13 +182,13 @@ struct EarTrainingSettingsSheet: View {
                             onRestartFromBeginning()
                             onDismiss()
                         }) {
-                            Text(isEnglishCopy ? "Restart from beginning" : "最初からやり直す")
+                            Text(L10n.t("earTraining.restartFromStart", locale: locale, namespace: "game"))
                                 .font(.subheadline)
                                 .foregroundStyle(.white.opacity(0.85))
                         }
                     } else if !isTutorialScope {
                         Button(action: onExit) {
-                            Text(isEnglishCopy ? "Quit battle" : "バトルを終了")
+                            Text(L10n.t("earTraining.quitBattle", locale: locale, namespace: "game"))
                                 .font(.subheadline)
                                 .foregroundStyle(.white.opacity(0.85))
                         }
@@ -261,9 +265,7 @@ struct EarTrainingSettingsSheet: View {
 
     private var playbackHintOnlySection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(isEnglishCopy
-                 ? "In practice mode, you can change playback speed (and transpose when enabled for the task). Not available in performance mode."
-                 : "練習モードでは再生速度を変更できます（移調を有効にした課題ではキーも変更可能。本番では利用できません）。")
+            Text(L10n.t("earTraining.practiceSpeedHint", locale: locale, namespace: "game"))
                 .font(.caption)
                 .foregroundStyle(Color(hex: "67e8f9").opacity(0.85))
         }
@@ -281,21 +283,21 @@ struct EarTrainingSettingsSheet: View {
 
     private func stageRunModeSection(_ config: EarTrainingStageRunModeConfig, showPlaybackHint: Bool) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(isEnglishCopy ? "Practice / Performance" : "練習 / 本番")
+            Text(L10n.t("earTraining.modeToggle", locale: locale, namespace: "game"))
                 .font(.subheadline.bold())
                 .foregroundStyle(Color(hex: "67e8f9"))
 
-            runModeRadio(title: isEnglishCopy ? "Performance" : "本番", selected: !practiceDraft) {
+            runModeRadio(title: L10n.t("controls.performance", locale: locale, namespace: "game"), selected: !practiceDraft) {
                 practiceDraft = false
             }
-            runModeRadio(title: isEnglishCopy ? "Practice" : "練習", selected: practiceDraft) {
+            runModeRadio(title: L10n.t("controls.practice", locale: locale, namespace: "game"), selected: practiceDraft) {
                 practiceDraft = true
             }
 
             Button {
                 config.onApplyPracticeModeAndRestart(practiceDraft)
             } label: {
-                Text(isEnglishCopy ? "Restart from beginning" : "適用して最初から挑戦")
+                Text(L10n.t("fantasy.applyAndRestart", locale: locale, namespace: "game"))
                     .font(.subheadline.bold())
                     .foregroundStyle(.black)
                     .frame(maxWidth: .infinity)
@@ -305,16 +307,12 @@ struct EarTrainingSettingsSheet: View {
             }
             .buttonStyle(.plain)
 
-            Text(isEnglishCopy
-                 ? "Practice mode does not save lesson progress."
-                 : "練習モードではレッスン進捗は保存されません。")
+            Text(L10n.t("earTraining.practiceNoSave", locale: locale, namespace: "game"))
                 .font(.caption)
                 .foregroundStyle(.white.opacity(0.55))
 
             if showPlaybackHint {
-                Text(isEnglishCopy
-                     ? "In practice mode, you can change playback speed (and transpose when enabled for the task). Not available in performance mode."
-                     : "練習モードでは再生速度を変更できます（移調を有効にした課題ではキーも変更可能。本番では利用できません）。")
+                Text(L10n.t("earTraining.practiceSpeedHint", locale: locale, namespace: "game"))
                     .font(.caption)
                     .foregroundStyle(Color(hex: "67e8f9").opacity(0.85))
             }
@@ -350,20 +348,16 @@ struct EarTrainingSettingsSheet: View {
         onLaunch: (() -> Void)?
     ) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(isEnglishCopy
-                 ? "Timing adjustment (judgment & effects)"
-                 : "タイミング調整（判定・演出同期）")
+            Text(L10n.t("earTraining.timingTitle", locale: locale, namespace: "game"))
                 .font(.subheadline.bold())
                 .foregroundStyle(Color(hex: "fcd34d"))
 
-            Text(isEnglishCopy
-                 ? "Shift judgment, hammers, and hints relative to phrase audio (earlier: −, later: +)."
-                 : "音源に対して判定・ハンマー・ヒントを早く/遅く調整します（早く: −, 遅く: +）。")
+            Text(L10n.t("earTraining.timingDesc", locale: locale, namespace: "game"))
                 .font(.caption)
                 .foregroundStyle(.white.opacity(0.75))
 
             HStack {
-                Text(isEnglishCopy ? "Offset" : "補正量")
+                Text(L10n.t("earTraining.offset", locale: locale, namespace: "game"))
                     .font(.subheadline)
                     .foregroundStyle(.white)
                 Spacer()
@@ -402,7 +396,7 @@ struct EarTrainingSettingsSheet: View {
 
             if let onLaunch {
                 Button(action: onLaunch) {
-                    Text(isEnglishCopy ? "Adjust in timing calibration mode" : "タイミング調整モードで調整する")
+                    Text(L10n.t("earTraining.timingCalibBtn", locale: locale, namespace: "game"))
                         .font(.subheadline.bold())
                         .foregroundStyle(Color(hex: "fcd34d"))
                         .frame(maxWidth: .infinity)
@@ -428,13 +422,11 @@ struct EarTrainingSettingsSheet: View {
 
     private func precisionAutoPlaySection(_ config: EarTrainingPrecisionAutoPlayConfig) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(isEnglishCopy ? "Auto Play (admin)" : "Auto Play（管理者）")
+            Text(L10n.t("earTrainingUi.autoPlayHeading", locale: locale, namespace: "game"))
                 .font(.subheadline.bold())
                 .foregroundStyle(Color(hex: "6ee7b7"))
 
-            Text(isEnglishCopy
-                 ? "Automatically plays notes at chart timing: keyboard highlight, vanish effects, and piano sound."
-                 : "譜面タイミングでノーツを自動演奏します（鍵盤ハイライト・消去エフェクト・ピアノ音）。")
+            Text(L10n.t("earTrainingUi.autoPlayDesc", locale: locale, namespace: "game"))
                 .font(.caption)
                 .foregroundStyle(.white.opacity(0.75))
 
@@ -471,9 +463,9 @@ struct EarTrainingSettingsSheet: View {
         let transposeConfig = practiceTranspose
         let sectionTitle: String = {
             if transposeConfig?.enabled == true {
-                return isEnglishCopy ? "Transpose & Speed" : "移調 & 速度変更"
+                return L10n.t("earTraining.transposeAndSpeed", locale: locale, namespace: "game")
             }
-            return isEnglishCopy ? "Speed" : "速度変更"
+            return L10n.t("earTraining.speedOnly", locale: locale, namespace: "game")
         }()
         let targetKey = transposeConfig.map {
             EarTrainingMusicXmlTransposer.targetKeyName(
@@ -492,7 +484,7 @@ struct EarTrainingSettingsSheet: View {
                 .foregroundStyle(Color(hex: "c4b5fd"))
 
             HStack {
-                Text(isEnglishCopy ? "Speed" : "速度")
+                Text(L10n.t("earTraining.speed", locale: locale, namespace: "game"))
                     .font(.subheadline)
                     .foregroundStyle(.white)
                 Spacer()
@@ -510,14 +502,12 @@ struct EarTrainingSettingsSheet: View {
             .disabled(!controlsActive)
 
             if let transposeConfig, transposeConfig.enabled {
-                Text(isEnglishCopy
-                     ? "Original key: \(transposeConfig.originalKeyName) (0)"
-                     : "原調: \(transposeConfig.originalKeyName) (0)")
+                Text(L10n.t("earTraining.originalKey", locale: locale, namespace: "game", params: ["key": transposeConfig.originalKeyName]))
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.75))
 
                 HStack {
-                    Text(isEnglishCopy ? "Semitones" : "半音")
+                    Text(L10n.t("earTraining.semitones", locale: locale, namespace: "game"))
                         .font(.subheadline)
                         .foregroundStyle(.white)
                     Spacer()
@@ -536,9 +526,7 @@ struct EarTrainingSettingsSheet: View {
             }
 
             if !controlsActive {
-                Text(isEnglishCopy
-                     ? "Switch to practice mode to change playback settings."
-                     : "再生設定を変更するには練習モードに切り替えてください。")
+                Text(L10n.t("earTraining.switchPracticeToAdjust", locale: locale, namespace: "game"))
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.55))
             }
@@ -548,7 +536,7 @@ struct EarTrainingSettingsSheet: View {
                 let offset = EarTrainingMusicXmlTransposer.clampPracticeTransposeOffset(draftInt)
                 speedConfig.onApplyAndRestart(offset, speed)
             } label: {
-                Text(isEnglishCopy ? "Apply and restart" : "適用して最初から")
+                Text(L10n.t("earTraining.applyAndRestart", locale: locale, namespace: "game"))
                     .font(.subheadline.bold())
                     .foregroundStyle(.black)
                     .frame(maxWidth: .infinity)
@@ -560,9 +548,7 @@ struct EarTrainingSettingsSheet: View {
             .disabled(!controlsActive)
             .opacity(controlsActive ? 1 : 0.45)
 
-            Text(isEnglishCopy
-                 ? "Applies to phrase audio and sheet music (when transposed), then restarts from the beginning."
-                 : "フレーズ音源と楽譜（移調時）に反映し、最初から再読み込みします。")
+            Text(L10n.t("earTraining.applyHint", locale: locale, namespace: "game"))
                 .font(.caption)
                 .foregroundStyle(.white.opacity(0.55))
         }
@@ -580,9 +566,7 @@ struct EarTrainingSettingsSheet: View {
 
     private var practiceTransposeLegacyHintSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(isEnglishCopy
-                 ? "In practice mode, you can transpose this stage when transposition is enabled for the task (not available in performance mode)."
-                 : "練習モードでは、移調を有効にした課題でキーを変更できます（本番では利用できません）。")
+            Text(L10n.t("earTraining.practiceKeyHint", locale: locale, namespace: "game"))
                 .font(.caption)
                 .foregroundStyle(Color(hex: "67e8f9").opacity(0.85))
         }
@@ -601,7 +585,7 @@ struct EarTrainingSettingsSheet: View {
     private var osmdCameraEffectSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Toggle(isOn: $suppressTargetSuccessCameraZoom) {
-                Text(isEnglishCopy ? "Suppress camera effects" : "カメラエフェクトを抑制")
+                Text(L10n.t("earTraining.suppressCamera", locale: locale, namespace: "game"))
                     .foregroundStyle(.white)
             }
             .tint(.yellow)
@@ -609,9 +593,7 @@ struct EarTrainingSettingsSheet: View {
                 EarTrainingOsmdCameraEffectPreferences.saveSuppressTargetSuccessCameraZoom(enabled)
             }
 
-            Text(isEnglishCopy
-                 ? "Stops the camera zoom when a target is played successfully."
-                 : "ターゲット演奏成功時のカメラズームを止めます。")
+            Text(L10n.t("earTraining.suppressCameraHint", locale: locale, namespace: "game"))
                 .font(.caption)
                 .foregroundStyle(.white.opacity(0.65))
                 .fixedSize(horizontal: false, vertical: true)
@@ -650,16 +632,16 @@ struct EarTrainingSettingsSheet: View {
     private var volumeBlock: some View {
         VStack(spacing: 12) {
             volumeRow(icon: "speaker.wave.3.fill",
-                      label: isEnglishCopy ? "Master" : "マスター",
+                      label: L10n.t("survival.master", locale: locale, namespace: "game"),
                       binding: bind($masterVolume, apply: applyAll))
             volumeRow(icon: "music.note",
-                      label: isEnglishCopy ? "Phrase audio" : "フレーズ音源",
+                      label: L10n.t("earTraining.phraseAudio", locale: locale, namespace: "game"),
                       binding: bind($musicVolume, apply: applyAll))
             volumeRow(icon: "pianokeys",
-                      label: isEnglishCopy ? "Input piano" : "入力ピアノ",
+                      label: L10n.t("earTraining.inputPiano", locale: locale, namespace: "game"),
                       binding: bind($pianoVolume, apply: applyAll))
             volumeRow(icon: "waveform",
-                      label: isEnglishCopy ? "Effects" : "効果音",
+                      label: L10n.t("survival.sfxShort", locale: locale, namespace: "game"),
                       binding: bind($sfxVolume, apply: applyAll))
         }
         .padding(.horizontal, 18)
@@ -679,7 +661,7 @@ struct EarTrainingSettingsSheet: View {
             HStack(spacing: 8) {
                 Image(systemName: "pianokeys.inverse")
                     .foregroundStyle(.white)
-                Text(isEnglishCopy ? "MIDI Keyboard" : "MIDI キーボード")
+                Text(L10n.t("survival.midiKeyboard", locale: locale, namespace: "game"))
                     .foregroundStyle(.white)
                     .font(.subheadline.bold())
                 Spacer()
@@ -691,9 +673,7 @@ struct EarTrainingSettingsSheet: View {
                 .buttonStyle(.plain)
             }
             if midiManager.availableDevices.isEmpty {
-                Text(isEnglishCopy
-                     ? "No MIDI devices found. Connect a keyboard."
-                     : "MIDI デバイスが見つかりません。キーボードを接続してください。")
+                Text(L10n.t("survival.noMidiConnect", locale: locale, namespace: "game"))
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)
@@ -706,7 +686,7 @@ struct EarTrainingSettingsSheet: View {
                         Button {
                             midiManager.selectDevice(uniqueID: nil)
                         } label: {
-                            Text(isEnglishCopy ? "Disconnect" : "接続を解除")
+                            Text(L10n.t("survival.disconnect", locale: locale, namespace: "game"))
                                 .font(.caption)
                                 .foregroundStyle(.white.opacity(0.7))
                                 .frame(maxWidth: .infinity)

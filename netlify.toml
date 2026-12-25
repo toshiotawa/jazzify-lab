@@ -265,6 +265,7 @@
   from = "https://de.jazzify.jp/blog/*"
   to = "/blog/de/:splat"
   status = 200
+  force = true
 
 [[redirects]]
   from = "https://de.jazzify.jp/"
@@ -282,6 +283,7 @@
   from = "https://fr.jazzify.jp/blog/*"
   to = "/blog/fr/:splat"
   status = 200
+  force = true
 
 [[redirects]]
   from = "https://fr.jazzify.jp/"
@@ -299,6 +301,7 @@
   from = "https://ko.jazzify.jp/blog/*"
   to = "/blog/ko/:splat"
   status = 200
+  force = true
 
 [[redirects]]
   from = "https://ko.jazzify.jp/"
@@ -316,6 +319,7 @@
   from = "https://zh-hant.jazzify.jp/blog/*"
   to = "/blog/zh-hant/:splat"
   status = 200
+  force = true
 
 [[redirects]]
   from = "https://zh-hant.jazzify.jp/"
@@ -333,6 +337,7 @@
   from = "https://it.jazzify.jp/blog/*"
   to = "/blog/it/:splat"
   status = 200
+  force = true
 
 [[redirects]]
   from = "https://it.jazzify.jp/"
@@ -350,6 +355,7 @@
   from = "https://es.jazzify.jp/blog/*"
   to = "/blog/es/:splat"
   status = 200
+  force = true
 
 [[redirects]]
   from = "https://es.jazzify.jp/"

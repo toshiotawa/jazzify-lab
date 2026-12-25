@@ -19,11 +19,11 @@ struct TrainingCalendarView: View {
 
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Button(locale == .ja ? "← 戻る" : "← Back", action: onBack)
+                Button("← " + L10n.t("controls.back", locale: locale, namespace: "game"), action: onBack)
                     .font(.subheadline)
 
                 HStack {
-                    Text(locale == .ja ? "トレーニングカレンダー" : "Training Calendar")
+                    Text(L10n.t("training.calendarTitle", locale: locale, namespace: "game"))
                         .font(.title2.bold())
                     Spacer()
                 }
@@ -35,7 +35,7 @@ struct TrainingCalendarView: View {
                         Image(systemName: "chevron.left")
                     }
                     .buttonStyle(.bordered)
-                    .accessibilityLabel(locale == .ja ? "前の月" : "Previous month")
+                    .accessibilityLabel(L10n.t("training.prevMonth", locale: locale, namespace: "game"))
                     Spacer()
                     Text(TrainingActivity.monthLabel(monthKey, locale: locale))
                         .font(.headline)
@@ -46,7 +46,7 @@ struct TrainingCalendarView: View {
                         Image(systemName: "chevron.right")
                     }
                     .buttonStyle(.bordered)
-                    .accessibilityLabel(locale == .ja ? "次の月" : "Next month")
+                    .accessibilityLabel(L10n.t("training.nextMonth", locale: locale, namespace: "game"))
                 }
 
                 VStack(spacing: 6) {
@@ -74,7 +74,7 @@ struct TrainingCalendarView: View {
                     Text(selectedDateKey)
                         .font(.headline)
                     if dayRecords.isEmpty {
-                        Text(locale == .ja ? "この日の記録はありません。" : "No training records on this day.")
+                        Text(L10n.t("training.noRecordsDay", locale: locale, namespace: "game"))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     } else {
@@ -133,7 +133,7 @@ struct TrainingCalendarView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 8))
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("\(key)\(active ? (locale == .ja ? " プレイ済み" : " played") : "")")
+            .accessibilityLabel("\(key)\(active ? (" " + L10n.t("training.played", locale: locale, namespace: "game")) : "")")
         } else {
             Color.clear.frame(maxWidth: .infinity, minHeight: 44)
         }

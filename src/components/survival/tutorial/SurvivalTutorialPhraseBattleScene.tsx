@@ -196,7 +196,7 @@ export const SurvivalTutorialPhraseBattleScene: React.FC<SurvivalTutorialPhraseB
       h2.setOverrides(survivalTutorialPhraseIntroBlockOverrides(baseline));
       presentSurvivalTutorialV3Line(
         scene.dialogue.intro,
-        bindingsRef.current.isEnglishCopy,
+        bindingsRef.current.locale ?? bindingsRef.current.isEnglishCopy,
         'battle',
         linePresentationSink,
       );
@@ -210,7 +210,7 @@ export const SurvivalTutorialPhraseBattleScene: React.FC<SurvivalTutorialPhraseB
       h2.setOverrides(survivalTutorialPhraseRevealOverrides(baseline));
       presentSurvivalTutorialV3Line(
         scene.dialogue.onReveal,
-        bindingsRef.current.isEnglishCopy,
+        bindingsRef.current.locale ?? bindingsRef.current.isEnglishCopy,
         'battle',
         linePresentationSink,
       );
@@ -232,7 +232,7 @@ export const SurvivalTutorialPhraseBattleScene: React.FC<SurvivalTutorialPhraseB
         scene.dialogue.onCorrectRemaining,
         survivalTutorialLocalizedWithRemaining(
           scene.dialogue.onCorrectRemaining,
-          bindingsRef.current.isEnglishCopy,
+          bindingsRef.current.locale ?? bindingsRef.current.isEnglishCopy,
           0,
         ),
         'battle',
@@ -261,7 +261,7 @@ export const SurvivalTutorialPhraseBattleScene: React.FC<SurvivalTutorialPhraseB
       if (scene.dialogue.intro.ja || scene.dialogue.intro.en) {
         presentSurvivalTutorialV3Line(
           scene.dialogue.intro,
-          bindingsRef.current.isEnglishCopy,
+          bindingsRef.current.locale ?? bindingsRef.current.isEnglishCopy,
           'battle',
           linePresentationSink,
         );
@@ -274,7 +274,7 @@ export const SurvivalTutorialPhraseBattleScene: React.FC<SurvivalTutorialPhraseB
         if (ch.quote && (ch.quote.ja || ch.quote.en)) {
           presentSurvivalTutorialV3Line(
             ch.quote,
-            bindingsRef.current.isEnglishCopy,
+            bindingsRef.current.locale ?? bindingsRef.current.isEnglishCopy,
             'battle',
             linePresentationSink,
           );

@@ -1,3 +1,5 @@
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
 import { Interval, Note } from 'tonal';
 import {
   adjustNoteToKeyScale,
@@ -67,6 +69,11 @@ export const normalizeNotationInstrumentId = (value: unknown): NotationInstrumen
 
 export const getNotationInstrumentPreset = (id: NotationInstrumentId): NotationInstrumentPreset =>
   PRESET_BY_ID.get(id) ?? DEFAULT_PRESET;
+
+export const getNotationInstrumentLabel = (
+  id: NotationInstrumentId,
+  locale: AppLocale,
+): string => translate(locale, 'game', `instrument.${id}`);
 
 const LOW_REGISTER_TREBLE_IDS = new Set<NotationInstrumentId>([
   'bass_clarinet_bb',

@@ -4,7 +4,8 @@ import { OnboardingOverlays } from '@/components/onboarding/OnboardingOverlays';
 import { fetchSurvivalCharacters, type SurvivalCharacterRow } from '@/platform/supabaseSurvival';
 import { recordEarTrainingTutorialOsmdSceneResult } from '@/platform/supabaseEarTrainingTutorialOsmdResults';
 import { useAuthStore } from '@/stores/authStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import type { EarTrainingTutorialBindings } from './earTrainingTutorialBindings';
 import {
@@ -65,6 +66,12 @@ export const EarTrainingLessonTutorialExperience: React.FC<
   onExit,
 }) => {
   const profile = useAuthStore((s) => s.profile);
+  const audienceLocale = resolveAudienceLocale({
+    preferredLocale: profile?.preferred_locale,
+    country: profile?.country,
+    rank: profile?.rank,
+  });
+  const { t } = useTranslation(audienceLocale, 'game');
   const isEnglishCopy = shouldUseEnglishCopy({
     preferredLocale: profile?.preferred_locale,
     country: profile?.country,
@@ -188,13 +195,14 @@ export const EarTrainingLessonTutorialExperience: React.FC<
         keyboardHintsDefault: true,
       },
       isEnglishCopy,
+      locale: audienceLocale,
       setCharacterText: noopSetCharacterText,
       onSceneComplete: () => undefined,
       onExit: () => {
         void finalizeLesson('aborted');
       },
     }),
-    [finalizeLesson, isEnglishCopy, noopSetCharacterText, script?.ui],
+    [finalizeLesson, isEnglishCopy, audienceLocale, noopSetCharacterText, script?.ui],
   );
 
   const advanceSceneImmediate = useCallback(() => {
@@ -289,7 +297,7 @@ export const EarTrainingLessonTutorialExperience: React.FC<
   if (gate === 'loading') {
     return (
       <div className="flex h-full min-h-[var(--dvh,100dvh)] w-full items-center justify-center bg-black text-white">
-        <span className="text-sm">{isEnglishCopy ? 'Loading…' : '読み込み中…'}</span>
+        <span className="text-sm">{t('tutorial.loading')}</span>
       </div>
     );
   }
@@ -298,14 +306,14 @@ export const EarTrainingLessonTutorialExperience: React.FC<
     return (
       <div className="flex h-full min-h-[var(--dvh,100dvh)] w-full flex-col items-center justify-center gap-4 bg-black px-6 text-center text-white">
         <p className="text-base font-semibold">
-          {isEnglishCopy ? 'Tutorial is not available.' : 'チュートリアルを読み込めませんでした。'}
+          {t('tutorial.unavailableEar')}
         </p>
         <button
           type="button"
           onClick={() => onExit()}
           className="rounded-lg bg-gray-700 px-4 py-2 text-sm hover:bg-gray-600"
         >
-          {isEnglishCopy ? 'Back' : '戻る'}
+          {t('tutorial.back')}
         </button>
       </div>
     );
@@ -328,7 +336,7 @@ export const EarTrainingLessonTutorialExperience: React.FC<
             onClick={handleExitClick}
             className="absolute right-[max(12px,env(safe-area-inset-right))] top-[max(12px,env(safe-area-inset-top))] z-[45] rounded-lg border border-white/20 bg-black/70 px-3 py-1.5 text-xs font-bold text-white hover:bg-black/90"
           >
-            {isEnglishCopy ? 'Exit' : '退出'}
+            {t('tutorial.exit')}
           </button>
         ) : null}
 
@@ -358,7 +366,7 @@ export const EarTrainingLessonTutorialExperience: React.FC<
           isEnglishCopy={isEnglishCopy}
           onCta={handleCta}
           onSkip={() => undefined}
-          ctaLabel={tutorialFinishCtaLabel(isEnglishCopy)}
+          ctaLabel={tutorialFinishCtaLabel(audienceLocale)}
         />
       </div>
 
@@ -382,7 +390,7 @@ export const EarTrainingLessonTutorialExperience: React.FC<
             onClick={handleCta}
             className="rounded-xl bg-purple-600 px-8 py-4 text-lg font-bold text-white shadow-lg hover:bg-purple-500"
           >
-            {tutorialFinishCtaLabel(isEnglishCopy)}
+            {tutorialFinishCtaLabel(audienceLocale)}
           </button>
         </div>
       ) : null}

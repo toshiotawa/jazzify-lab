@@ -26,7 +26,8 @@ import FantasySettingsModal from './FantasySettingsModal';
 import type { DisplayOpts } from '@/utils/display-note';
 import { toDisplayName } from '@/utils/display-note';
 import { note as parseNote } from 'tonal';
-import { shouldUseEnglishCopy, getLocalizedFantasyStageName } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy, getLocalizedFantasyStageName } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useGeoStore } from '@/stores/geoStore';
 // 🚀 パフォーマンス最適化: FantasySoundManagerを静的インポート
 import { FantasySoundManager } from '@/utils/FantasySoundManager';
@@ -124,6 +125,8 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
     [profile?.rank, profile?.country, profile?.preferred_locale, geoCountry],
   );
   const isEnglishCopy = shouldUseEnglishCopy(fantasyAudienceContext);
+  const audienceLocale = resolveAudienceLocale(fantasyAudienceContext);
+  const { t } = useTranslation(audienceLocale, 'game');
   const localizedStageName = useMemo(
     () => getLocalizedFantasyStageName(stage, fantasyAudienceContext),
     [stage, fantasyAudienceContext],
@@ -679,7 +682,7 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
     return (
       <React.Suspense fallback={
         <div className="w-full h-full flex items-center justify-center bg-gray-800/50 text-gray-400 text-sm">
-          楽譜を読み込み中...
+          {t('fantasy.loadingSheet')}
         </div>
       }>
         <LazyFantasySheetMusicDisplay
@@ -1576,13 +1579,13 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
         <div className="text-white text-center max-w-md px-4 py-6 my-auto">
           <div className="text-6xl mb-6">🎮</div>
             <h2 className="text-3xl font-bold mb-4">
-              {localizedStageName ?? (isEnglishCopy ? 'Title unavailable' : 'タイトル取得失敗')}
+              {localizedStageName ?? t('fantasy.titleUnavailable')}
             </h2>
           <div className="flex flex-col items-center gap-3">
             {/* 初期化中のローディング表示 */}
             {!isInitialized && (
               <div className="text-sm text-gray-400 mb-2 animate-pulse">
-                {isEnglishCopy ? 'Loading...' : '読み込み中...'}
+                {t('controls.loading')}
               </div>
             )}
             
@@ -1600,31 +1603,31 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
               )}
             >
               {isDailyChallenge 
-                ? (isEnglishCopy ? '🎯 Challenge (2 min)' : '🎯 挑戦する（2分）')
-                : (isEnglishCopy ? 'Challenge' : '挑戦')}
+                ? t('fantasy.challenge2min')
+                : t('fantasy.challengeShort')}
             </button>
             
             {/* 練習ボタン - progressionモードの場合は速度選択付き */}
             {isProgressionMode ? (
               <div className="w-full space-y-2">
                 <div className="text-sm text-gray-400 mt-2">
-                  {isEnglishCopy ? '🎹 Practice Mode' : '🎹 練習モード'}
+                  {t('fantasy.practiceModeHeader')}
                 </div>
                 
                 {/* 速度選択ドロップダウン + 練習開始ボタン */}
                 <div className="bg-gray-800/50 rounded-lg p-3 space-y-3 border border-gray-700">
                   <div className="flex items-center gap-2">
                     <label className="text-xs text-gray-300 min-w-[60px]">
-                      {isEnglishCopy ? 'Speed' : '速度'}:
+                      {t('fantasy.speedLabel')}:
                     </label>
                     <select
                       value={selectedSpeedMultiplier}
                       onChange={(e) => setSelectedSpeedMultiplier(parseFloat(e.target.value))}
                       className="flex-1 bg-gray-700 text-white text-sm rounded px-2 py-2 border border-gray-600"
                     >
-                      <option value={0.5}>🐌 50% ({isEnglishCopy ? 'Very Slow' : 'とてもゆっくり'})</option>
-                      <option value={0.75}>🐢 75% ({isEnglishCopy ? 'Slow' : 'ゆっくり'})</option>
-                      <option value={1.0}>🎵 100% ({isEnglishCopy ? 'Normal' : '通常速度'})</option>
+                      <option value={0.5}>🐌 50% ({t('fantasy.speedVerySlow')})</option>
+                      <option value={0.75}>🐢 75% ({t('fantasy.speedSlow')})</option>
+                      <option value={1.0}>🎵 100% ({t('fantasy.speedNormal')})</option>
                       <option value={1.25}>🚀 125%</option>
                       <option value={1.5}>🚀 150%</option>
                       <option value={1.75}>🚀 175%</option>
@@ -1646,7 +1649,7 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
                         : "bg-gray-700 cursor-wait border-gray-600"
                     )}
                   >
-                    <span className="text-white">{isEnglishCopy ? 'Start Practice' : '練習を開始'}</span>
+                    <span className="text-white">{t('fantasy.startPractice')}</span>
                   </button>
                 </div>
               </div>
@@ -1665,8 +1668,8 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
                 )}
               >
                 {isDailyChallenge 
-                  ? (isEnglishCopy ? '🎹 Practice (Unlimited)' : '🎹 練習する（時間無制限）')
-                  : (isEnglishCopy ? 'Practice' : '練習する')}
+                  ? t('fantasy.practiceUnlimited')
+                  : t('fantasy.practiceAction')}
               </button>
             )}
             
@@ -1678,7 +1681,7 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
               }}
               className="w-full px-8 py-3 mt-2 text-gray-300 font-bold text-lg rounded-lg shadow-lg transform transition-all border border-gray-600 bg-gray-800 hover:bg-gray-700 hover:scale-105"
             >
-              {isEnglishCopy ? 'Back' : '戻る'}
+              {t('controls.back')}
             </button>
           </div>
           
@@ -1707,10 +1710,10 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
         {isDailyChallenge ? (
           <div className="flex items-center justify-between px-1">
             <div className="text-sm font-sans text-white">
-              {isEnglishCopy ? 'Score' : 'スコア'} <span className="text-yellow-300 font-bold">{gameState.correctAnswers}</span>
+              {t('fantasy.scoreLabel')} <span className="text-yellow-300 font-bold">{gameState.correctAnswers}</span>
             </div>
             <div className="text-sm font-sans text-white">
-              {isEnglishCopy ? 'Time' : '残り'} <span className="text-yellow-300 font-bold">
+              {t('fantasy.timeLeftLabel')} <span className="text-yellow-300 font-bold">
                 {timeLimitSeconds === Infinity 
                   ? '∞' 
                   : `${Math.floor(remainingSeconds / 60)}:${String(remainingSeconds % 60).padStart(2, '0')}`}
@@ -1721,7 +1724,7 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
                 onClick={onSwitchToChallenge}
                 className="px-2 py-1 bg-yellow-600 hover:bg-yellow-500 rounded text-xs font-bold transition-colors"
               >
-                {isEnglishCopy ? 'Challenge' : '挑戦'}
+                {t('fantasy.challengeShort')}
               </button>
             )}
             <button
@@ -1737,7 +1740,7 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
               }}
               className="px-2 py-1 bg-gray-700 hover:bg-gray-600 rounded text-xs font-medium transition-colors"
             >
-              {isEnglishCopy ? 'Back' : '戻る'}
+              {t('controls.back')}
             </button>
           </div>
         ) : (
@@ -1758,7 +1761,7 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
                 )}
               </div>
               <div className="text-xs text-gray-300">
-                {isEnglishCopy ? 'Monsters:' : 'モンスター数:'} {playMode === 'practice'
+                {t('fantasy.monstersLabel')} {playMode === 'practice'
                   ? '∞'
                   : Math.max(0, (gameState.totalEnemies || stage.enemyCount || 0) - (gameState.enemiesDefeated || 0))
                 }
@@ -1771,7 +1774,7 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
                   onClick={onSwitchToChallenge}
                   className="px-2 py-1 bg-yellow-600 hover:bg-yellow-500 rounded text-xs font-bold transition-colors"
                 >
-                  {isEnglishCopy ? 'Challenge' : '挑戦'}
+                  {t('fantasy.challengeShort')}
                 </button>
               )}
               <button
@@ -1781,13 +1784,13 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
                 }}
                 className="px-2 py-1 bg-gray-700 hover:bg-gray-600 rounded text-xs font-medium transition-colors"
               >
-                {isEnglishCopy ? 'Back to Select' : 'ステージ選択に戻る'}
+                {t('fantasy.backToSelect')}
               </button>
               <button
                 onClick={() => setIsSettingsModalOpen(true)}
                 className="px-2 py-1 bg-blue-600 hover:bg-blue-500 rounded text-xs font-medium transition-colors"
               >
-                ⚙️ {isEnglishCopy ? 'Settings' : '設定'}
+                ⚙️ {t('controls.settings')}
               </button>
             </div>
           </div>

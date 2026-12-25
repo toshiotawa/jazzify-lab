@@ -38,7 +38,7 @@ struct TrainingBestBadgesView: View {
                 Text("/")
                     .font(compact ? .caption : .subheadline)
                     .foregroundStyle(.secondary)
-                Text(locale == .ja ? "\(rankPosition)位" : "#\(rankPosition)")
+                Text(locale == .ja || locale == .ko ? "\(rankPosition)\(L10n.t("training.rankSuffix", locale: locale, namespace: "game"))" : "#\(rankPosition)")
                     .font(compact ? .caption.weight(.semibold) : .subheadline.weight(.semibold))
                     .foregroundStyle(Color.indigo.opacity(0.85))
                     .monospacedDigit()
@@ -46,12 +46,12 @@ struct TrainingBestBadgesView: View {
             if let targetRank {
                 Text("·")
                     .foregroundStyle(.secondary)
-                Text(locale == .ja ? "目標" : "Target")
+                Text(L10n.t("training.target", locale: locale, namespace: "game"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 rankLabel(targetRank)
                 if cleared {
-                    Text(locale == .ja ? "· クリア" : "· Cleared")
+                    Text(L10n.t("training.clearedSuffix", locale: locale, namespace: "game"))
                         .font(.caption)
                         .foregroundStyle(.green)
                 }
@@ -62,7 +62,7 @@ struct TrainingBestBadgesView: View {
 
     private var scoreBadge: some View {
         HStack(spacing: 4) {
-            Text(locale == .ja ? "ハイスコア" : "High score")
+            Text(L10n.t("training.highScore", locale: locale, namespace: "game"))
                 .font(.caption2.weight(.medium))
                 .foregroundStyle(.secondary)
             Text("\(bestScore)")
@@ -74,7 +74,7 @@ struct TrainingBestBadgesView: View {
 
     private var rankBadge: some View {
         HStack(spacing: 4) {
-            Text(locale == .ja ? "最高ランク" : "Best rank")
+            Text(L10n.t("training.bestRank", locale: locale, namespace: "game"))
                 .font(.caption2.weight(.medium))
                 .foregroundStyle(.secondary)
             rankLabel(bestRank)

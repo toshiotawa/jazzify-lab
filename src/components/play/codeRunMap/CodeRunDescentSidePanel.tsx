@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import { FaCheck, FaLock, FaPlay } from 'react-icons/fa';
 import { cn } from '@/utils/cn';
 import type { PlayMapNode } from '@/platform/supabasePlayMap';
@@ -6,7 +7,7 @@ import type { PlayBlockLayout } from '@/components/play/defenseDescent/playDesce
 import { resolveLocalizedRecordField, type AppLocale } from '@/i18n/locales';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { resolveAudienceLocale, resolveFallbackAppLocale } from '@/utils/globalAudience';
 import {
   formatCodeRunRankCondition,
   type CodeRunLetterRank,
@@ -59,6 +60,7 @@ export const CodeRunDescentSidePanel: React.FC<CodeRunDescentSidePanelProps> = (
   const audienceLocale: AppLocale = isEnglishCopy
     ? (resolvedLocale === 'ja' ? 'en' : resolvedLocale)
     : 'ja';
+  const { t } = useTranslation(audienceLocale, 'game');
   const totalProgressPct = Math.round((totalClearedCount / Math.max(1, totalStageNodes)) * 100);
   const blockStageCount = activeBlock
     ? activeBlock.nodes.filter((n) => n.node.nodeKind === 'stage').length
@@ -70,17 +72,17 @@ export const CodeRunDescentSidePanel: React.FC<CodeRunDescentSidePanelProps> = (
   return (
     <aside
       className="flex h-full w-full flex-col gap-4 overflow-y-auto border border-amber-500/20 bg-gradient-to-b from-[#140c1f]/90 to-[#060410]/95 p-5 text-white font-sans shadow-[inset_0_0_60px_rgba(0,0,0,0.45)] rounded-xl md:rounded-l-none md:rounded-r-xl md:border-l-0"
-      aria-label={isEnglishCopy ? 'Code Run info panel' : 'コードラン情報パネル'}
+      aria-label={t('play.codeRunPanelAria')}
     >
       <div className="rounded-lg border border-white/5 bg-black/20 p-3">
         <p className="text-[10px] font-bold tracking-[0.2em] text-amber-200/70">
-          {isEnglishCopy ? 'CODE RUN' : 'コードラン'}
+          {t('play.codeRunTitle')}
         </p>
         <h2 className="mt-1 text-lg font-extrabold text-amber-100">
-          {isEnglishCopy ? 'World Map' : 'ワールドマップ'}
+          {t('play.worldMap')}
         </h2>
         <p className="mt-2 text-xs text-slate-300">
-          {isEnglishCopy ? 'Total progress' : '全体進捗'}: {totalClearedCount}/{totalStageNodes} ({totalProgressPct}%)
+          {t('play.totalProgress')}: {totalClearedCount}/{totalStageNodes} ({totalProgressPct}%)
         </p>
       </div>
 
@@ -94,7 +96,7 @@ export const CodeRunDescentSidePanel: React.FC<CodeRunDescentSidePanelProps> = (
             )}
           </p>
           <p className="mt-1 text-xs text-slate-300">
-            {isEnglishCopy ? 'Block progress' : 'ブロック進捗'}: {blockClearedCount}/{blockStageCount} ({blockProgressPct}%)
+            {t('play.blockProgress')}: {blockClearedCount}/{blockStageCount} ({blockProgressPct}%)
           </p>
         </div>
       )}
@@ -112,16 +114,14 @@ export const CodeRunDescentSidePanel: React.FC<CodeRunDescentSidePanelProps> = (
             {selectedNodeCleared ? (
               <>
                 <FaCheck className="text-emerald-400" aria-hidden />
-                {isEnglishCopy ? 'Cleared' : 'クリア済み'}
+                {t('defenseTut.cleared')}
               </>
             ) : selectedNodeUnlocked ? (
-              isEnglishCopy ? 'Ready to play' : 'プレイ可能'
+              t('play.readyToPlay')
             ) : (
               <>
                 <FaLock className="text-slate-500" aria-hidden />
-                {isEnglishCopy
-                  ? 'Clear the previous stage or quest first'
-                  : '前のステージ／クエストをクリアしてください'}
+                {t('play.clearPrevFirst')}
               </>
             )}
           </p>
@@ -136,7 +136,7 @@ export const CodeRunDescentSidePanel: React.FC<CodeRunDescentSidePanelProps> = (
           )}
           {bestRank && (
             <p className="mt-1 text-xs text-emerald-300">
-              {isEnglishCopy ? `Best rank: ${bestRank}` : `最高ランク: ${bestRank}`}
+              {t('play.bestRankLabel', { rank: bestRank })}
             </p>
           )}
           {startLocked ? (
@@ -145,7 +145,7 @@ export const CodeRunDescentSidePanel: React.FC<CodeRunDescentSidePanelProps> = (
               className="mt-4 w-full rounded-lg bg-amber-600 py-2.5 text-sm font-bold text-white hover:bg-amber-500"
               onClick={onRequestUpgrade}
             >
-              {isEnglishCopy ? 'Upgrade to unlock' : 'アップグレードして解放'}
+              {t('play.upgradeToUnlock')}
             </button>
           ) : (
             <button
@@ -160,15 +160,13 @@ export const CodeRunDescentSidePanel: React.FC<CodeRunDescentSidePanelProps> = (
               disabled={!selectedNodeUnlocked}
             >
               <FaPlay aria-hidden />
-              {isEnglishCopy ? 'Start' : '開始'}
+              {t('play.start')}
             </button>
           )}
         </div>
       ) : (
         <p className="text-center text-xs text-slate-400">
-          {isEnglishCopy
-            ? 'Tap a node on the map to view details.'
-            : 'マップのノードをタップすると詳細が表示されます。'}
+          {t('play.tapNodeHint')}
         </p>
       )}
     </aside>

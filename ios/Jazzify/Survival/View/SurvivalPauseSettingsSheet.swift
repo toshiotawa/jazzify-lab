@@ -36,25 +36,25 @@ struct SurvivalAudioVolumeSection: View {
 
             volumeRow(
                 icon: "speaker.wave.3.fill",
-                label: isEnglishCopy ? "Master" : "マスター",
+                label: L10n.t("survival.master", locale: locale, namespace: "game"),
                 value: masterBinding
             )
 
             volumeRow(
                 icon: "pianokeys",
-                label: isEnglishCopy ? "Piano" : "ピアノ",
+                label: L10n.t("survival.pianoShort", locale: locale, namespace: "game"),
                 value: pianoBinding
             )
 
             volumeRow(
                 icon: "circle.fill",
-                label: isEnglishCopy ? "Root" : "正解ルート",
+                label: L10n.t("survival.rootShort", locale: locale, namespace: "game"),
                 value: rootBassBinding
             )
 
             volumeRow(
                 icon: "waveform",
-                label: isEnglishCopy ? "SFX" : "効果音",
+                label: L10n.t("survival.sfxShort", locale: locale, namespace: "game"),
                 value: sfxBinding
             )
 
@@ -195,7 +195,7 @@ struct SurvivalPauseSettingsSheet: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 18) {
-                Text(locale == .ja ? "一時停止 / 設定" : "Paused / Settings")
+                Text(L10n.t("survival.pausedSettings", locale: locale, namespace: "game"))
                     .font(.title3.bold())
                     .foregroundStyle(.white)
 
@@ -204,7 +204,7 @@ struct SurvivalPauseSettingsSheet: View {
                         HStack(spacing: 8) {
                             Image(systemName: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
                                 .foregroundStyle(.white)
-                            Text(locale == .ja ? "ミュート" : "Mute")
+                            Text(L10n.t("survival.mute", locale: locale, namespace: "game"))
                                 .foregroundStyle(.white)
                                 .font(.subheadline)
                         }
@@ -213,31 +213,31 @@ struct SurvivalPauseSettingsSheet: View {
 
                     volumeRow(
                         icon: "speaker.wave.3.fill",
-                        label: locale == .ja ? "マスター" : "Master",
+                        label: L10n.t("survival.master", locale: locale, namespace: "game"),
                         value: masterBinding
                     )
 
                     volumeRow(
                         icon: "music.note",
-                        label: locale == .ja ? "BGM" : "Music",
+                        label: L10n.t("settings.bgm", locale: locale, namespace: "settings"),
                         value: bgmBinding
                     )
 
                     volumeRow(
                         icon: "waveform",
-                        label: locale == .ja ? "効果音" : "SFX",
+                        label: L10n.t("survival.sfxShort", locale: locale, namespace: "game"),
                         value: sfxBinding
                     )
 
                     volumeRow(
                         icon: "pianokeys",
-                        label: locale == .ja ? "ピアノ" : "Piano",
+                        label: L10n.t("survival.pianoShort", locale: locale, namespace: "game"),
                         value: pianoBinding
                     )
 
                     volumeRow(
                         icon: "circle.fill",
-                        label: locale == .ja ? "正解ルート" : "Root",
+                        label: L10n.t("survival.rootShort", locale: locale, namespace: "game"),
                         value: rootBassBinding
                     )
                 }
@@ -259,7 +259,7 @@ struct SurvivalPauseSettingsSheet: View {
                 .padding(.horizontal, 18)
 
                 NotationInstrumentSection(
-                    locale: isEnglishCopy ? .en : .ja,
+                    locale: locale,
                     tint: .yellow,
                     labelColor: .white,
                     footerColor: .white.opacity(0.65)
@@ -276,7 +276,7 @@ struct SurvivalPauseSettingsSheet: View {
                 )
 
                 EnharmonicDisplayToggle(
-                    locale: isEnglishCopy ? .en : .ja,
+                    locale: locale,
                     tint: .yellow,
                     labelColor: .white,
                     footerColor: .white.opacity(0.65)
@@ -305,7 +305,7 @@ struct SurvivalPauseSettingsSheet: View {
 
                 VStack(spacing: 10) {
                     Button(action: onResume) {
-                        Text(locale == .ja ? "再開" : "Resume")
+                        Text(L10n.t("codeRun.resume", locale: locale, namespace: "game"))
                             .font(.headline)
                             .foregroundStyle(.black)
                             .frame(maxWidth: .infinity)
@@ -355,21 +355,21 @@ struct SurvivalPauseSettingsSheet: View {
 
     private func stageRunModeSection(_ config: SurvivalStageRunModeConfig) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(isEnglishCopy ? "Practice / Performance" : "練習 / 本番")
+            Text(L10n.t("earTraining.modeToggle", locale: locale, namespace: "game"))
                 .font(.subheadline.bold())
                 .foregroundStyle(Color(hex: "fde68a"))
 
-            runModeRadio(title: isEnglishCopy ? "Performance" : "本番", selected: !hintDraft) {
+            runModeRadio(title: L10n.t("controls.performance", locale: locale, namespace: "game"), selected: !hintDraft) {
                 hintDraft = false
             }
-            runModeRadio(title: isEnglishCopy ? "Practice (HINT)" : "練習（HINT）", selected: hintDraft) {
+            runModeRadio(title: L10n.t("survival.practiceHintLabel", locale: locale, namespace: "game"), selected: hintDraft) {
                 hintDraft = true
             }
 
             Button {
                 config.onApplyHintModeAndRestart(hintDraft)
             } label: {
-                Text(isEnglishCopy ? "Apply & restart from beginning" : "適用して最初から挑戦")
+                Text(L10n.t("fantasy.applyAndRestart", locale: locale, namespace: "game"))
                     .font(.subheadline.bold())
                     .foregroundStyle(.black)
                     .frame(maxWidth: .infinity)
@@ -412,7 +412,7 @@ struct SurvivalPauseSettingsSheet: View {
             HStack(spacing: 8) {
                 Image(systemName: "music.quarternote.3")
                     .foregroundStyle(.white)
-                Text(locale == .ja ? "楽譜の大きさ" : "Sheet Music Size")
+                Text(L10n.t("survival.sheetMusicSize", locale: locale, namespace: "game"))
                     .foregroundStyle(.white)
                     .font(.subheadline.bold())
             }
@@ -444,7 +444,7 @@ struct SurvivalPauseSettingsSheet: View {
             HStack(spacing: 8) {
                 Image(systemName: "pianokeys.inverse")
                     .foregroundStyle(.white)
-                Text(locale == .ja ? "MIDI キーボード" : "MIDI Keyboard")
+                Text(L10n.t("survival.midiKeyboard", locale: locale, namespace: "game"))
                     .foregroundStyle(.white)
                     .font(.subheadline.bold())
                 Spacer()
@@ -459,9 +459,7 @@ struct SurvivalPauseSettingsSheet: View {
             }
 
             if midiManager.availableDevices.isEmpty {
-                Text(locale == .ja
-                     ? "MIDI デバイスが見つかりません。キーボードを接続してください。"
-                     : "No MIDI devices found. Connect a keyboard.")
+                Text(L10n.t("survival.noMidiConnect", locale: locale, namespace: "game"))
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)
@@ -475,7 +473,7 @@ struct SurvivalPauseSettingsSheet: View {
                         Button {
                             midiManager.selectDevice(uniqueID: nil)
                         } label: {
-                            Text(locale == .ja ? "接続を解除" : "Disconnect")
+                            Text(L10n.t("survival.disconnect", locale: locale, namespace: "game"))
                                 .font(.caption)
                                 .foregroundStyle(.white.opacity(0.7))
                                 .frame(maxWidth: .infinity)
@@ -547,9 +545,9 @@ struct SurvivalPauseSettingsSheet: View {
     /// デモ中はマップ画面が存在しないためタイトル画面への戻りとなる。
     private var exitLabel: String {
         if isDemo {
-            return locale == .ja ? "タイトルに戻る" : "Back to Title"
+            return L10n.t("survival.backToTitle", locale: locale, namespace: "game")
         }
-        return locale == .ja ? "マップに戻る" : "Back to Map"
+        return L10n.t("controls.backToMap", locale: locale, namespace: "game")
     }
 
     // MARK: - Bindings (SurvivalGameAudio へ即時反映)

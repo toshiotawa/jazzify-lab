@@ -3,6 +3,8 @@ import SwiftUI
 struct DefenseTutorialSetupView: View {
     let settings: DefenseTutorialNotationSettings
     let isEnglishCopy: Bool
+    var localeOverride: AppLocale? = nil
+    private var locale: AppLocale { L10n.resolveFallbackLocale(isEnglishCopy: isEnglishCopy, override: localeOverride) }
     let mode: Mode
     let onChange: (DefenseTutorialNotationSettings) -> Void
     let onConfirm: () -> Void
@@ -25,9 +27,7 @@ struct DefenseTutorialSetupView: View {
         let preset = NotationInstrumentCatalog.preset(for: settings.notationInstrumentId)
         let instrumentLabel = isEnglishCopy ? preset.labelEn : preset.labelJa
         return VStack(spacing: 24) {
-            Text(isEnglishCopy
-                 ? "Your sheet music will be shown like this."
-                 : "楽譜は次の設定で表示されます。")
+            Text(L10n.t("defenseTut.setupPreview", locale: locale, namespace: "game"))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -49,17 +49,17 @@ struct DefenseTutorialSetupView: View {
             .foregroundStyle(.primary)
             .multilineTextAlignment(.center)
 
-            Text(isEnglishCopy ? "Does this look right?" : "こちらでよろしいですか？")
+            Text(L10n.t("defenseTut.confirmPrompt", locale: locale, namespace: "game"))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
             HStack(spacing: 12) {
                 if let onBackToEdit {
-                    Button(isEnglishCopy ? "Change" : "変更する", action: onBackToEdit)
+                    Button(L10n.t("defenseTut.change", locale: locale, namespace: "game"), action: onBackToEdit)
                         .buttonStyle(.bordered)
                 }
-                Button(isEnglishCopy ? "Continue with this setup" : "この設定で進む", action: onConfirm)
+                Button(L10n.t("defenseTut.continueSetup", locale: locale, namespace: "game"), action: onConfirm)
                     .buttonStyle(.borderedProminent)
             }
         }
@@ -72,21 +72,19 @@ struct DefenseTutorialSetupView: View {
     private var editBody: some View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(spacing: 8) {
-                Text(isEnglishCopy ? "Choose your instrument." : "楽器を選択してください。")
+                Text(L10n.t("defenseTut.chooseInstrument", locale: locale, namespace: "game"))
                     .font(.title3.weight(.semibold))
                     .frame(maxWidth: .infinity, alignment: .center)
-                Text(isEnglishCopy
-                     ? "If you want concert pitch (no transposition), choose Melody (Concert key)."
-                     : "コンサートキー（移調なし）で読みたい方は「単音楽器（コンサートキー）」を選んでください。")
+                Text(L10n.t("defenseTut.concertKeyHint", locale: locale, namespace: "game"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                Text(isEnglishCopy ? "Instrument" : "楽器")
+                Text(L10n.t("defenseTut.instrumentLabel", locale: locale, namespace: "game"))
                     .font(.caption.weight(.semibold))
-                Picker(isEnglishCopy ? "Instrument" : "楽器", selection: instrumentBinding) {
+                Picker(L10n.t("defenseTut.instrumentLabel", locale: locale, namespace: "game"), selection: instrumentBinding) {
                     ForEach(NotationInstrumentCatalog.presets, id: \.id) { preset in
                         Text(isEnglishCopy ? preset.labelEn : preset.labelJa).tag(preset.id)
                     }
@@ -94,7 +92,7 @@ struct DefenseTutorialSetupView: View {
                 .pickerStyle(.menu)
             }
 
-            Button(isEnglishCopy ? "Next" : "次へ", action: onConfirm)
+            Button(L10n.t("defenseTut.next", locale: locale, namespace: "game"), action: onConfirm)
                 .buttonStyle(.borderedProminent)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.top, 8)

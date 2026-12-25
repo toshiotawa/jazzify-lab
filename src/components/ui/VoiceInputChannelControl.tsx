@@ -1,12 +1,22 @@
 import { useSyncExternalStore } from 'react';
+import type { AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useGameStore } from '@/stores/gameStore';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import {
   getVoiceInputRuntimeStatus,
   subscribeVoiceInputRuntimeStatus,
 } from '@/utils/pitchInput/voiceInputRuntimeStatus';
 import { normalizeVoiceInputChannel } from '@/utils/pitchInput/voiceMicrophoneSupport';
 
-export const VoiceInputChannelControl = ({ isEnglishCopy }: { isEnglishCopy: boolean }) => {
+export const VoiceInputChannelControl = ({
+  isEnglishCopy,
+  locale,
+}: {
+  isEnglishCopy: boolean;
+  locale?: AppLocale;
+}) => {
+  const { t } = useTranslation(resolveFallbackAppLocale(isEnglishCopy, locale), 'common');
   const inputChannel = normalizeVoiceInputChannel(
     useGameStore((state) => state.settings.voiceInputChannel ?? 1),
   );
@@ -28,18 +38,18 @@ export const VoiceInputChannelControl = ({ isEnglishCopy }: { isEnglishCopy: boo
 
   const formatOptionLabel = (ch: number): string => {
     if (ch === 1) {
-      return isEnglishCopy ? 'Input 1 / Left (mono supported)' : '入力1 / 左（モノラルにも対応）';
+      return t('voice.ch1');
     }
     if (ch === 2) {
-      return isEnglishCopy ? 'Input 2 / Right (2+ ch interface)' : '入力2 / 右（2ch以上のI/F向け）';
+      return t('voice.ch2');
     }
-    return isEnglishCopy ? `Input ${ch} (multi-channel interface)` : `入力${ch}（多チャンネルI/F向け）`;
+    return t('voice.chN', { ch });
   };
 
   return (
     <div className="space-y-1">
       <label className="block text-sm text-purple-200">
-        <span>{isEnglishCopy ? 'Microphone input channel' : 'マイク入力チャンネル'}</span>
+        <span>{t('voice.channelLabel')}</span>
         <select
           className="select select-bordered select-sm w-full mt-1"
           value={inputChannel}
@@ -57,16 +67,15 @@ export const VoiceInputChannelControl = ({ isEnglishCopy }: { isEnglishCopy: boo
       </label>
       {runtimeStatus.connected && runtimeStatus.detectedChannelCount !== null && (
         <p className="text-xs text-emerald-300">
-          {isEnglishCopy
-            ? `Detected: ${runtimeStatus.detectedChannelCount} ch${runtimeStatus.sampleRate ? ` (${Math.round(runtimeStatus.sampleRate / 100) / 10} kHz)` : ''}`
-            : `検出チャンネル数: ${runtimeStatus.detectedChannelCount}ch${runtimeStatus.sampleRate ? `（${Math.round(runtimeStatus.sampleRate / 100) / 10} kHz）` : ''}`}
+          {t('voice.detectedCh', {
+            count: runtimeStatus.detectedChannelCount,
+            rate: runtimeStatus.sampleRate ? ` (${Math.round(runtimeStatus.sampleRate / 100) / 10} kHz)` : '',
+          })}
         </p>
       )}
       {inputChannel > 1 && echoCancellation && (
         <p className="text-xs text-amber-300">
-          {isEnglishCopy
-            ? 'Echo cancellation is automatically bypassed for Input 2+ so the browser preserves independent audio interface channels.'
-            : '入力2以降を選択時は、オーディオインターフェースの独立チャンネルを維持するためエコーキャンセルが自動で無効化されます。'}
+          {t('voice.chEchoNote')}
         </p>
       )}
       {runtimeStatus.lastError && (
@@ -75,9 +84,7 @@ export const VoiceInputChannelControl = ({ isEnglishCopy }: { isEnglishCopy: boo
         </p>
       )}
       <p className="text-xs text-gray-400">
-        {isEnglishCopy
-          ? 'Select the channel carrying your instrument. Changing it reconnects the microphone. The device routing determines which physical input reaches each channel.'
-          : '演奏音の入るチャンネルを選択してください。変更するとマイクを再接続します。物理入力との対応は機器のルーティングによります。'}
+        {t('voice.chHint')}
       </p>
     </div>
   );

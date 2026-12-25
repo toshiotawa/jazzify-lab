@@ -60,7 +60,8 @@ import {
   getEarTrainingRhythmBattleStartCopy,
   getEarTrainingTimingAdjustmentCopy,
 } from '@/utils/earTrainingUiCopy';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { buildEarTrainingTimingAdjustmentHash } from '@/utils/earTrainingTimingAdjustmentLaunch';
 import { useNavigateAppHash } from '@/hooks/useNavigateAppHash';
 import {
@@ -300,8 +301,10 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     [profile?.rank, profile?.country, profile?.preferred_locale, geoCountry],
   );
   const isEnglishCopy = shouldUseEnglishCopy(audienceContext);
-  const copy = useMemo(() => getEarTrainingGameCopy(isEnglishCopy), [isEnglishCopy]);
-  const hudLabels = useMemo(() => getEarTrainingBattleHudLabels(isEnglishCopy), [isEnglishCopy]);
+  const audienceLocale = resolveAudienceLocale(audienceContext);
+  const { t } = useTranslation(audienceLocale, 'game');
+  const copy = useMemo(() => getEarTrainingGameCopy(isEnglishCopy, audienceLocale), [isEnglishCopy, audienceLocale]);
+  const hudLabels = useMemo(() => getEarTrainingBattleHudLabels(isEnglishCopy, audienceLocale), [isEnglishCopy, audienceLocale]);
   const timingAdjustmentCopy = useMemo(
     () => getEarTrainingTimingAdjustmentCopy(isEnglishCopy),
     [isEnglishCopy],
@@ -836,7 +839,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     clearParryVisualSlow();
     syncPracticeVoicingHints();
     triggerFeedback('miss');
-    setStatusText(isEnglishCopy ? 'Miss' : 'ミス');
+    setStatusText(t('earTraining.miss'));
   }, [clearParryVisualSlow, dismissOsuCircleForState, isEnglishCopy, syncPracticeVoicingHints, triggerFeedback]);
 
   const syncActiveOsuApproachCircleTimings = useCallback(() => {
@@ -964,7 +967,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       setMusicXmlText(null);
       setBaseMusicXmlText(null);
       loadedMusicXmlUrlRef.current = null;
-      setScoreErrorText(isEnglishCopy ? 'MusicXML is not registered.' : 'MusicXMLが登録されていません');
+      setScoreErrorText(t('earTraining.musicXmlMissing'));
       return null;
     }
     const fetched = await fetchEarTrainingMusicXml(rawUrl);
@@ -985,7 +988,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       setMusicXmlText(null);
       setBaseMusicXmlText(null);
       loadedMusicXmlUrlRef.current = null;
-      setScoreErrorText(isEnglishCopy ? 'Could not load MusicXML.' : 'MusicXMLを読み込めませんでした');
+      setScoreErrorText(t('earTraining.musicXmlLoadFailed'));
       return null;
     }
     if (!resolved.normalizedBase) {
@@ -1186,9 +1189,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
 
     gameStateRef.current = 'phraseComplete';
     setGameState('phraseComplete');
-    setStatusText(isEnglishCopy
-      ? `Phrase accuracy ${Math.round(accuracy * 100)}%`
-      : `フレーズ正解率 ${Math.round(accuracy * 100)}%`);
+    setStatusText(t('earTraining.phraseAccuracy', { pct: Math.round(accuracy * 100) }));
 
     const pendingPhraseImpacts =
       (completionDamage > 0 ? 1 : 0) + (playerFailDamage > 0 ? 1 : 0);
@@ -1803,7 +1804,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
 
       if (!xmlText || !await waitForScore(nextPhraseIndex, xmlText)) {
         if (phraseRunIdRef.current === runId) {
-          finishGameOver(isEnglishCopy ? 'Could not prepare score.' : '譜面を準備できませんでした');
+          finishGameOver(t('earTraining.prepareScoreFailed'));
         }
         return;
       }
@@ -1828,7 +1829,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       timingSourceRef.current = built.timingSource;
       const phraseTargets = built.targets;
       if (phraseTargets.length === 0) {
-        finishGameOver(isEnglishCopy ? 'No chord timings are registered.' : '判定用コードタイミングが登録されていません');
+        finishGameOver(t('earTraining.noChordTimings'));
         return;
       }
 
@@ -2085,9 +2086,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       ? (osmdAutoEnemyMaxHpRef.current ?? 0)
       : stage.enemy_hp;
     if (usesOsmdAutoCombat && enemyStartHp <= 0) {
-      finishGameOver(isEnglishCopy
-        ? 'Could not determine battle targets.'
-        : '判定ターゲットを算出できませんでした');
+      finishGameOver(t('earTraining.noEvalTargets'));
       return;
     }
     setEnemyHp(enemyStartHp);
@@ -2637,11 +2636,11 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     resolveEarTrainingEnemyAvatarFromBattleSourceKey(enemyBattleKey);
   const canChangePracticeMode = showLobbyControls;
   const startButtonDisabled = showLobbyControls && !lobbyReady && !windowFailed;
-  const startButtonLabel = startButtonDisabled ? (isEnglishCopy ? 'LOADING' : '準備中…')
-    : windowFailed ? (isEnglishCopy ? 'RELOAD' : '再読込')
+  const startButtonLabel = startButtonDisabled ? t('earTraining.loadingUpper')
+    : windowFailed ? t('earTraining.reloadUpper')
     : gameState === 'idle' ? 'START' : 'RETRY';
   const stageStatusText = windowFailed && showLobbyControls
-    ? (isEnglishCopy ? 'Could not load score or audio.' : '譜面または音源を読み込めませんでした')
+    ? t('earTraining.scoreOrAudioFailed')
     : statusText;
   const resultState = gameState === 'stageClear'
     ? 'win'

@@ -28,12 +28,38 @@ struct SurvivalTutorialV4SceneBgm: Decodable, Sendable {
 struct SurvivalTutorialV4Line: Decodable, Sendable {
     let ja: String
     let en: String
+    let de: String?
+    let fr: String?
+    let ko: String?
+    let zhHant: String?
+    let it: String?
+    let es: String?
     let speaker: String?
     let startBeat: Double
     let durationBeats: Double?
 
+    enum CodingKeys: String, CodingKey {
+        case ja, en, de, fr, ko
+        case zhHant = "zh-Hant"
+        case it, es, speaker, startBeat, durationBeats
+    }
+
     func text(_ locale: AppLocale) -> String {
-        locale == .ja ? ja : en
+        let candidate: String? = {
+            switch locale {
+            case .ja: return ja
+            case .en: return en
+            case .de: return de
+            case .fr: return fr
+            case .ko: return ko
+            case .zhHant: return zhHant
+            case .it: return it
+            case .es: return es
+            }
+        }()
+        if let candidate, !candidate.isEmpty { return candidate }
+        if !en.isEmpty { return en }
+        return ja
     }
 }
 

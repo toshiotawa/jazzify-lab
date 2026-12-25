@@ -373,6 +373,7 @@ export const COPY_ES: LandingCopy = {
       'Los Premium mensuales en Stripe pueden pasar a Premium + Coaching al instante con prorrateo (sin nueva prueba de 7 días).',
       'Cancelable o cambiable a Premium en cualquier momento. El acceso sigue hasta fin del periodo pagado.',
       'Una cuenta funciona en web e iOS, pero la facturación solo en una plataforma.',
+      'Los descuentos de campaña aplican solo al pago por Web y no a las compras dentro de la app de iOS (App Store).',
       'La facturación es en dólares estadounidenses (USD).',
     ],
   },

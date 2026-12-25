@@ -3,7 +3,8 @@ import { FaChevronRight } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { canAccessCoaching } from '@/utils/coachingAccess';
 import { fetchOwnCoachingEntitlementState } from '@/platform/supabaseCoaching';
 import {
@@ -24,6 +25,12 @@ const CoachingBannerSection: React.FC = () => {
     preferredLocale: profile?.preferred_locale,
   });
   const locale = isEnglishCopy ? 'en' : 'ja';
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const { t } = useTranslation(audienceLocale, 'dashboard');
 
   useEffect(() => {
     let cancelled = false;
@@ -95,7 +102,7 @@ const CoachingBannerSection: React.FC = () => {
       {!coachingSubscribed && /^https?:/.test(banner.action_target) && (
         <button type="button" className="mr-4 py-2 text-emerald-300 font-bold"
           onClick={() => navigate('/main/coaching')}>
-          {isEnglishCopy ? 'Open coaching' : 'コーチングを開く'}
+          {t('coaching.open')}
         </button>
       )}
       <button
@@ -104,7 +111,7 @@ const CoachingBannerSection: React.FC = () => {
         className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition-colors"
       >
         <span>{!coachingSubscribed && !/^https?:/.test(banner.action_target)
-          ? (isEnglishCopy ? 'Open coaching' : 'コーチングを開く')
+          ? t('coaching.open')
           : banner.action_label}</span>
         <FaChevronRight className="text-xs" aria-hidden />
       </button>

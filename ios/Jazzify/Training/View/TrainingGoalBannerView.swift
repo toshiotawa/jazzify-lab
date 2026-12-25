@@ -12,7 +12,7 @@ struct TrainingGoalBannerView: View {
         Button(action: onTap) {
             TrainingGoalArtCardView(stageNumber: stageNumber) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(locale == .ja ? "現在の目標" : "CURRENT GOAL")
+                    Text(L10n.t("training.currentGoal", locale: locale, namespace: "game"))
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(Color(hex: "c7d2fe"))
                     HStack(alignment: .firstTextBaseline) {

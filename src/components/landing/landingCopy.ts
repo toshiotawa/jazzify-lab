@@ -766,6 +766,7 @@ const COPY_JA: LandingCopy = {
       '既存のStripe月額Premium会員の方は、残期間分の差額のみ日割り請求で即時アップグレードできます（7日間無料の対象外）。',
       'いつでもプレミアム月額へのダウングレードや解約ができます。手続き後も、支払済み期間の終了までは利用できます。',
       'WebとiOSで同じアカウントを使えますが、課金はどちらか一方のみです（Webで購読中はiOSの課金画面は表示されず、その逆も同様）。',
+      'キャンペーン割引はWebからの決済のみ対象です（iOSアプリ内課金・App Store経由でのご契約には適用されません）。',
     ],
   },
   fit: {
@@ -1231,6 +1232,7 @@ const COPY_EN: LandingCopy = {
       'Existing monthly Stripe Premium members can upgrade immediately to Premium + Coaching with the prorated difference billed now (no 7-day free trial).',
       'Downgrade to Premium or cancel anytime. After scheduling a change or cancellation, you keep access until the end of the period you have paid for.',
       'You can use the same account on Web and iOS, but billing is exclusive to one platform (if you subscribe on Web, iOS billing is unavailable, and vice versa).',
+      'Campaign discounts apply to Web checkout only and do not apply to iOS App Store in-app purchases.',
       'Prices are charged in US dollars (USD).',
     ],
   },

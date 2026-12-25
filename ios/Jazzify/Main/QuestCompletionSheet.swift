@@ -30,47 +30,39 @@ extension View {
 
 private enum ChapterPremiumUpsellCopy {
     static func label(locale: AppLocale) -> String {
-        locale == .ja ? "無料枠クリア" : "FREE TIER COMPLETE"
+        L10n.t("quests.freeTierCompleteLabel", locale: locale, namespace: "learning")
     }
 
     static func heading(locale: AppLocale) -> String {
-        locale == .ja
-            ? "プレミアムで続きをプレイ"
-            : "Continue with Premium"
+        L10n.t("quests.continueWithPremium", locale: locale, namespace: "learning")
     }
 
     static func body(locale: AppLocale) -> String {
-        locale == .ja
-            ? "フリー枠をクリアしました。プレミアムでさらに先へ進めます。"
-            : "You cleared the free tier. Go Premium to keep going."
+        L10n.t("quests.freeTierClearedBody", locale: locale, namespace: "learning")
     }
 
     static func nextChapterLabel(locale: AppLocale) -> String {
-        locale == .ja ? "プレミアムで遊べる" : "With Premium"
+        L10n.t("quests.withPremiumLabel", locale: locale, namespace: "learning")
     }
 
     static func nextChapterTitle(locale: AppLocale) -> String {
-        locale == .ja
-            ? "フレーズディフェンス第2ブロック以降・クエスト・トレーニング"
-            : "Phrase Defense Block 2 on, Quests & Training"
+        L10n.t("quests.withPremiumTitle", locale: locale, namespace: "learning")
     }
 
     static func nextChapterBody(locale: AppLocale) -> String {
-        locale == .ja
-            ? "第2ブロック以降のフレーズディフェンスと、クエスト・トレーニングを開放します。"
-            : "Unlock Phrase Defense from Block 2, Quests, and Training."
+        L10n.t("quests.withPremiumBody", locale: locale, namespace: "learning")
     }
 
     static func softLandingLabel(locale: AppLocale) -> String {
-        locale == .ja ? "コードランを無料で始める" : "Start Chord Run free"
+        L10n.t("quests.ch1SoftLanding", locale: locale, namespace: "learning")
     }
 
     static func trialLabel(locale: AppLocale) -> String {
-        locale == .ja ? "プレミアムを始める" : "Start Premium"
+        L10n.t("quests.startPremium", locale: locale, namespace: "learning")
     }
 
     static func stayLabel(locale: AppLocale) -> String {
-        locale == .ja ? "ホームに戻る" : "Return home"
+        L10n.t("quests.ch1Stay", locale: locale, namespace: "learning")
     }
 }
 
@@ -89,11 +81,9 @@ struct QuestCompletionSheet: View {
         case .chapterCompletePremiumUpsell:
             return ChapterPremiumUpsellCopy.heading(locale: locale)
         case .chapterCompleteWithNext, .chapterCompleteOnly:
-            return isJapanese
-                ? "チャプター \(model.chapterNumber) 完了！"
-                : "Chapter \(model.chapterNumber) complete!"
+            return L10n.t("quests.chapterCompleteTitle", locale: locale, namespace: "learning", params: ["chapter": L10n.t("courses.chapterLabel", locale: locale, namespace: "learning", params: ["number": String(model.chapterNumber)])])
         case .nextQuest, .none:
-            return isJapanese ? "クエスト完了！" : "Quest complete!"
+            return L10n.t("quests.completeTitle", locale: locale, namespace: "learning")
         }
     }
 
@@ -102,15 +92,11 @@ struct QuestCompletionSheet: View {
         case .chapterCompletePremiumUpsell:
             return ChapterPremiumUpsellCopy.body(locale: locale)
         case .chapterCompleteWithNext:
-            return isJapanese
-                ? "おめでとうございます！次のクエストに進みますか？"
-                : "Congratulations! Ready for the next quest?"
+            return L10n.t("quests.completeBody", locale: locale, namespace: "learning")
         case .chapterCompleteOnly:
-            return isJapanese
-                ? "チャプタークリアおめでとうございます！"
-                : "Congratulations on clearing this chapter!"
+            return L10n.t("quests.chapterCompleteBody", locale: locale, namespace: "learning")
         case .nextQuest, .none:
-            return isJapanese ? "次のクエストに進みますか？" : "Go to the next quest?"
+            return L10n.t("quests.goNextQuestion", locale: locale, namespace: "learning")
         }
     }
 
@@ -120,7 +106,7 @@ struct QuestCompletionSheet: View {
         }
         return model.kind == .chapterCompleteOnly
             ? "OK"
-            : (isJapanese ? "このまま留まる" : "Stay on this page")
+            : (L10n.t("quests.stayHere", locale: locale, namespace: "learning"))
     }
 
     var body: some View {
@@ -227,7 +213,7 @@ struct QuestCompletionSheet: View {
                 .frame(maxWidth: .infinity)
             if model.kind != .chapterCompleteOnly,
                let onContinue {
-                Button(isJapanese ? "次へ進む" : "Continue", action: onContinue)
+                Button(L10n.t("quests.nextAction", locale: locale, namespace: "learning"), action: onContinue)
                     .buttonStyle(.borderedProminent)
                     .frame(maxWidth: .infinity)
             }

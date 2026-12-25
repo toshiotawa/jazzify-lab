@@ -14,7 +14,7 @@ struct EnharmonicDisplayToggle: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Toggle(isOn: $simpleEnharmonicDisplay) {
-                Text(locale == .ja ? "異名同音の簡略表示" : "Simplified enharmonic spelling")
+                Text(L10n.t("enharmonic.title", locale: locale, namespace: "settings"))
                     .foregroundStyle(labelColor)
             }
             .tint(tint)
@@ -26,9 +26,7 @@ struct EnharmonicDisplayToggle: View {
 
             if showsFooter {
                 Text(
-                    locale == .ja
-                        ? "楽譜上のダブルシャープ・ダブルフラット、および白鍵の #/b（E#, B#, Fb, Cb）を白鍵表記にします。"
-                        : "Re-spells double sharps/flats and white-key accidentals (E#, B#, Fb, Cb) as natural notes on sheet music."
+                    L10n.t("enharmonic.hint", locale: locale, namespace: "settings")
                 )
                 .font(.caption)
                 .foregroundStyle(footerColor)

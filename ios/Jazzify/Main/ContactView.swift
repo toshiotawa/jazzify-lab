@@ -42,7 +42,7 @@ struct ContactView: View {
                 .padding()
             }
         }
-        .navigationTitle(locale == .ja ? "お問い合わせ" : "Contact Us")
+        .navigationTitle(L10n.t("contact.pageTitle", locale: locale, namespace: "community"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .onAppear {
@@ -52,7 +52,7 @@ struct ContactView: View {
             }
         }
         .alert(
-            locale == .ja ? "送信完了" : "Sent Successfully",
+            L10n.t("contact.sentTitle", locale: locale, namespace: "community"),
             isPresented: $showSuccessAlert
         ) {
             Button("OK") {
@@ -61,12 +61,10 @@ struct ContactView: View {
                 message = ""
             }
         } message: {
-            Text(locale == .ja
-                 ? "お問い合わせを受け付けました。内容を確認の上、ご連絡いたします。"
-                 : "Your inquiry has been received. We will review it and get back to you.")
+            Text(L10n.t("contact.successMessage", locale: locale, namespace: "community"))
         }
         .alert(
-            locale == .ja ? "送信エラー" : "Send Error",
+            L10n.t("contact.errorTitle", locale: locale, namespace: "community"),
             isPresented: $showErrorAlert
         ) {
             Button("OK", role: .cancel) {}
@@ -83,9 +81,7 @@ struct ContactView: View {
                     LinearGradient(colors: [.blue, .purple], startPoint: .leading, endPoint: .trailing)
                 )
 
-            Text(locale == .ja
-                 ? "ご質問やご意見がありましたら、お気軽にお問い合わせください。"
-                 : "Feel free to reach out with any questions or feedback.")
+            Text(L10n.t("contact.intro", locale: locale, namespace: "community"))
                 .font(.subheadline)
                 .foregroundStyle(.gray)
                 .multilineTextAlignment(.center)
@@ -96,19 +92,19 @@ struct ContactView: View {
     private var formSection: some View {
         VStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(locale == .ja ? "お名前" : "Name")
+                Text(L10n.t("contact.nameLabel", locale: locale, namespace: "community"))
                     .font(.caption.bold())
                     .foregroundStyle(.gray)
-                TextField(locale == .ja ? "お名前を入力" : "Enter your name", text: $name)
+                TextField(L10n.t("contact.namePlaceholder", locale: locale, namespace: "community"), text: $name)
                     .textFieldStyle(ContactTextFieldStyle())
                     .textContentType(.name)
             }
 
             VStack(alignment: .leading, spacing: 6) {
-                Text(locale == .ja ? "メールアドレス" : "Email")
+                Text(L10n.t("contact.emailLabel", locale: locale, namespace: "community"))
                     .font(.caption.bold())
                     .foregroundStyle(.gray)
-                TextField(locale == .ja ? "メールアドレスを入力" : "Enter your email", text: $email)
+                TextField(L10n.t("contact.emailPlaceholder", locale: locale, namespace: "community"), text: $email)
                     .textFieldStyle(ContactTextFieldStyle())
                     .textContentType(.emailAddress)
                     .keyboardType(.emailAddress)
@@ -116,7 +112,7 @@ struct ContactView: View {
             }
 
             VStack(alignment: .leading, spacing: 6) {
-                Text(locale == .ja ? "お問い合わせ内容" : "Message")
+                Text(L10n.t("contact.messageLabel", locale: locale, namespace: "community"))
                     .font(.caption.bold())
                     .foregroundStyle(.gray)
                 TextEditor(text: $message)
@@ -143,7 +139,7 @@ struct ContactView: View {
                     ProgressView()
                         .tint(.white)
                 } else {
-                    Text(locale == .ja ? "送信する" : "Send")
+                    Text(L10n.t("contact.submitLabel", locale: locale, namespace: "community"))
                         .font(.headline)
                 }
             }
@@ -182,17 +178,13 @@ struct ContactView: View {
             let (_, response) = try await URLSession.shared.data(for: request)
             guard let httpResponse = response as? HTTPURLResponse,
                   (200..<300).contains(httpResponse.statusCode) else {
-                errorMessage = locale == .ja
-                    ? "送信に失敗しました。もう一度お試しください。"
-                    : "Failed to send. Please try again."
+                errorMessage = L10n.t("contact.errorMessage", locale: locale, namespace: "community")
                 showErrorAlert = true
                 return
             }
             showSuccessAlert = true
         } catch {
-            errorMessage = locale == .ja
-                ? "ネットワークエラーが発生しました: \(error.localizedDescription)"
-                : "Network error: \(error.localizedDescription)"
+            errorMessage = L10n.t("contact.networkError", locale: locale, namespace: "community", params: ["error": error.localizedDescription])
             showErrorAlert = true
         }
     }

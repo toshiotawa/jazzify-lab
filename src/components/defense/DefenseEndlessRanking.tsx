@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import { formatDefenseStarRank } from '@/game/defense/defenseCallResponseCombat';
 import {
@@ -25,6 +27,8 @@ export const DefenseEndlessRanking: React.FC<DefenseEndlessRankingProps> = ({
   audienceLocale,
   onBack,
 }) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglish, audienceLocale);
+  const { t } = useTranslation(resolvedLocale, 'game');
   const userId = useAuthStore((state) => state.user?.id ?? null);
   const stageOptions = useMemo(
     () => stageNodes.filter((node) => node.nodeKind === 'stage' && node.defenseStageId),
@@ -72,15 +76,15 @@ export const DefenseEndlessRanking: React.FC<DefenseEndlessRankingProps> = ({
     <div className="mx-auto max-w-3xl px-4 py-6">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-bold text-white">
-          {isEnglish ? 'Endless Ranking' : 'エンドレスランキング'}
+          {t('defense.endlessRankingTitle')}
         </h1>
         <button type="button" className="rounded-lg bg-slate-700 px-3 py-2 text-sm text-white" onClick={onBack}>
-          {isEnglish ? 'Back' : '戻る'}
+          {t('controls.back')}
         </button>
       </div>
 
       <label className="mb-4 block text-sm text-slate-300">
-        {isEnglish ? 'Stage' : 'ステージ'}
+        {t('defense.stageLabel')}
         <select
           className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-white"
           value={selectedId}
@@ -102,17 +106,17 @@ export const DefenseEndlessRanking: React.FC<DefenseEndlessRankingProps> = ({
 
       {myRank != null && (
         <div className="mb-4 rounded-xl border border-indigo-500/40 bg-indigo-950/50 px-4 py-3 text-indigo-100">
-          {isEnglish ? 'Your rank …' : 'あなたの順位 …'}
+          {t('training.yourRankPrefix')}
           {' '}
           <span className="font-bold">{myRank}</span>
         </div>
       )}
 
       {loading ? (
-        <p className="text-slate-400">{isEnglish ? 'Loading…' : '読み込み中…'}</p>
+        <p className="text-slate-400">{t('controls.loading')}</p>
       ) : rows.length === 0 ? (
         <p className="rounded-lg border border-slate-700/80 bg-slate-900/50 px-4 py-6 text-center text-sm text-slate-400">
-          {isEnglish ? 'No records yet.' : 'まだ記録がありません。'}
+          {t('training.noScores')}
         </p>
       ) : (
         <ol className="space-y-2">
@@ -129,7 +133,7 @@ export const DefenseEndlessRanking: React.FC<DefenseEndlessRankingProps> = ({
               </span>
               <span className="font-semibold tabular-nums">
                 {row.enemiesDefeated}
-                {isEnglish ? ' KO' : ' 撃破'}
+                {t('defense.koUnit')}
               </span>
               <span className="tracking-widest">{formatDefenseStarRank(row.starRank ?? undefined)}</span>
             </li>

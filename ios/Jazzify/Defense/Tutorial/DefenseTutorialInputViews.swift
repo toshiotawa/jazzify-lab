@@ -2,27 +2,29 @@ import SwiftUI
 
 struct DefenseTutorialInputChoiceView: View {
     let isEnglishCopy: Bool
+    var localeOverride: AppLocale? = nil
+    private var locale: AppLocale { L10n.resolveFallbackLocale(isEnglishCopy: isEnglishCopy, override: localeOverride) }
     let onSelect: (NoteInputMethod) -> Void
 
     var body: some View {
         VStack(spacing: 16) {
-            Text(isEnglishCopy ? "Choose your input method." : "入力方式を選んでください。")
+            Text(L10n.t("defenseTut.chooseInput", locale: locale, namespace: "game"))
                 .font(.title3.weight(.semibold))
                 .frame(maxWidth: .infinity, alignment: .center)
 
             choiceButton(
                 title: "MIDI",
-                subtitle: isEnglishCopy ? "Electronic piano / MIDI keyboard" : "電子ピアノ・MIDIキーボード",
+                subtitle: L10n.t("defenseTut.midiDesc", locale: locale, namespace: "game"),
                 method: .midi
             )
             choiceButton(
-                title: isEnglishCopy ? "Microphone" : "マイク",
-                subtitle: isEnglishCopy ? "Play into the mic" : "楽器の音をマイクで読み取る",
+                title: L10n.t("defenseTut.micTitle", locale: locale, namespace: "game"),
+                subtitle: L10n.t("defenseTut.micDesc", locale: locale, namespace: "game"),
                 method: .voice
             )
             choiceButton(
-                title: isEnglishCopy ? "On-screen keyboard" : "画面鍵盤",
-                subtitle: isEnglishCopy ? "Tap keys on screen" : "画面の鍵盤をタップ",
+                title: L10n.t("defenseTut.touchTitle", locale: locale, namespace: "game"),
+                subtitle: L10n.t("defenseTut.touchDesc", locale: locale, namespace: "game"),
                 method: .touch
             )
         }
@@ -59,6 +61,8 @@ struct DefenseTutorialInputChoiceView: View {
 struct DefenseTutorialInputPanelView: View {
     let inputMethod: NoteInputMethod
     let isEnglishCopy: Bool
+    var localeOverride: AppLocale? = nil
+    private var locale: AppLocale { L10n.resolveFallbackLocale(isEnglishCopy: isEnglishCopy, override: localeOverride) }
     let onReady: () -> Void
     let onFallbackInput: ((NoteInputMethod) -> Void)?
 
@@ -90,9 +94,7 @@ struct DefenseTutorialInputPanelView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if inputMethod == .touch {
-                    Text(isEnglishCopy
-                         ? "Play do, re, and mi on the keyboard below as shown on the staff."
-                         : "譜面のド・レ・ミを、下の鍵盤で演奏しましょう。")
+                    Text(L10n.t("defenseTut.touchHint", locale: locale, namespace: "game"))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 } else if inputMethod == .midi {
@@ -101,7 +103,7 @@ struct DefenseTutorialInputPanelView: View {
                     voiceSetup
                 }
 
-                Button(isEnglishCopy ? "Start" : "始める", action: onReady)
+                Button(L10n.t("defenseTut.start", locale: locale, namespace: "game"), action: onReady)
                     .buttonStyle(.borderedProminent)
                     .frame(maxWidth: .infinity)
                     .disabled(inputMethod == .midi && !isMidiConnected)
@@ -134,7 +136,7 @@ struct DefenseTutorialInputPanelView: View {
     @ViewBuilder
     private var midiSetup: some View {
         if midiManager.availableDevices.isEmpty {
-            Text(isEnglishCopy ? "No MIDI device found" : "MIDIデバイスが見つかりません")
+            Text(L10n.t("defenseTut.noMidiDevice", locale: locale, namespace: "game"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         } else {
@@ -155,7 +157,7 @@ struct DefenseTutorialInputPanelView: View {
         }
 
         VStack(alignment: .leading, spacing: 4) {
-            Text(isEnglishCopy ? "Keyboard volume" : "鍵盤音量")
+            Text(L10n.t("defenseTut.keyboardVolume", locale: locale, namespace: "game"))
                 .font(.caption)
             Slider(value: $midiVolume, in: 0...1)
                 .onChange(of: midiVolume) { newValue in
@@ -165,17 +167,15 @@ struct DefenseTutorialInputPanelView: View {
 
         if !isMidiConnected, let onFallbackInput {
             VStack(alignment: .leading, spacing: 8) {
-                Text(isEnglishCopy
-                     ? "No MIDI device detected. You can continue with another input method."
-                     : "MIDIデバイスが見つかりません。別の入力方法で続けられます。")
+                Text(L10n.t("defenseTut.noMidiDevice", locale: locale, namespace: "game"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Button(isEnglishCopy ? "Continue with microphone" : "マイク入力で続ける") {
+                Button(L10n.t("defenseTut.continueMic", locale: locale, namespace: "game")) {
                     onFallbackInput(.voice)
                 }
                 .buttonStyle(.bordered)
                 .frame(maxWidth: .infinity)
-                Button(isEnglishCopy ? "Continue with on-screen keyboard" : "今は画面鍵盤で続ける") {
+                Button(L10n.t("defenseTut.continueTouch", locale: locale, namespace: "game")) {
                     onFallbackInput(.touch)
                 }
                 .buttonStyle(.bordered)
@@ -187,29 +187,23 @@ struct DefenseTutorialInputPanelView: View {
 
     @ViewBuilder
     private var voiceSetup: some View {
-        Text(isEnglishCopy
-             ? "Headphones are recommended. Speaker bleed can make recognition unstable."
-             : "イヤホン・ヘッドホンをおすすめします。スピーカーの音をマイクが拾うと、判定が不安定になることがあります。")
+        Text(L10n.t("defenseTut.headphoneHint", locale: locale, namespace: "game"))
             .font(.subheadline)
             .foregroundStyle(.orange)
 
         if permission == .denied {
-            Text(isEnglishCopy
-                 ? "Microphone access is denied. Enable it in Settings > Jazzify."
-                 : "マイクが許可されていません。設定アプリの Jazzify から許可してください。")
+            Text(L10n.t("defenseTut.micPermissionHint", locale: locale, namespace: "game"))
                 .font(.caption)
                 .foregroundStyle(.red)
         }
 
         if let monitorNoteName {
-            Text(isEnglishCopy ? "Detected: \(monitorNoteName)" : "検出: \(monitorNoteName)")
+            Text(L10n.t("defenseTut.detectedNote", locale: locale, namespace: "game", params: ["note": monitorNoteName]))
                 .font(.caption)
         }
 
         VStack(alignment: .leading, spacing: 4) {
-            Text(isEnglishCopy
-                 ? "Mic sensitivity: \(Int(micSensitivity))"
-                 : "マイク感度: \(Int(micSensitivity))")
+            Text(L10n.t("defenseTut.micSensitivity", locale: locale, namespace: "game", params: ["val": String(Int(micSensitivity))]))
                 .font(.caption)
             Slider(value: $micSensitivity, in: 1...5, step: 1)
                 .onChange(of: micSensitivity) { newValue in
@@ -218,9 +212,7 @@ struct DefenseTutorialInputPanelView: View {
                     PitchInputEngine.shared.setSensitivity(level)
                     PitchPleaseVoiceEngine.shared.setMicSensitivity(level)
                 }
-            Text(isEnglishCopy
-                 ? "Recommended: 3. Higher values detect quieter and less certain pitches more easily. Lower if notes are picked up too often."
-                 : "おすすめ: 3。高いほど小さな音や不確かなピッチも検出されやすくなります。拾いすぎる場合は下げてください。")
+            Text(L10n.t("defenseTut.micSensitivityHint", locale: locale, namespace: "game"))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }

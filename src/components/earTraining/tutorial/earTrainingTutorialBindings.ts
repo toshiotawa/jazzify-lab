@@ -1,3 +1,4 @@
+import type { AppLocale } from '@/i18n/locales';
 import type {
   EarTrainingTutorialOsmdSceneResult,
   EarTrainingTutorialUiOverrides,
@@ -16,6 +17,7 @@ export const shouldTutorialFirePlayerAttacks = (
 export interface EarTrainingTutorialBindings {
   ui: EarTrainingTutorialUiOverrides;
   isEnglishCopy: boolean;
+  locale?: AppLocale;
   setCharacterText: (text: string) => void;
   onSceneComplete: (result?: EarTrainingTutorialOsmdSceneResult) => void;
   onExit: () => void;

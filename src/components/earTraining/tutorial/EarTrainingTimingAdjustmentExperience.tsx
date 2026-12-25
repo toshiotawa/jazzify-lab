@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { fetchSurvivalCharacters, type SurvivalCharacterRow } from '@/platform/supabaseSurvival';
 import { useAuthStore } from '@/stores/authStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useQuestCompleteJingleWhenVisible } from '@/hooks/useQuestCompleteJingle';
 import { getEarTrainingTimingAdjustmentCopy } from '@/utils/earTrainingUiCopy';
 import type { EarTrainingTimingAdjustmentEntry } from '@/utils/earTrainingTimingAdjustmentLaunch';
@@ -48,14 +49,20 @@ export const EarTrainingTimingAdjustmentExperience: React.FC<
   onExit,
 }) => {
   const profile = useAuthStore((s) => s.profile);
+  const audienceLocale = resolveAudienceLocale({
+    preferredLocale: profile?.preferred_locale,
+    country: profile?.country,
+    rank: profile?.rank,
+  });
+  const { t } = useTranslation(audienceLocale, 'game');
   const isEnglishCopy = shouldUseEnglishCopy({
     preferredLocale: profile?.preferred_locale,
     country: profile?.country,
     rank: profile?.rank,
   });
   const copy = useMemo(
-    () => getEarTrainingTimingAdjustmentCopy(isEnglishCopy),
-    [isEnglishCopy],
+    () => getEarTrainingTimingAdjustmentCopy(isEnglishCopy, audienceLocale),
+    [isEnglishCopy, audienceLocale],
   );
 
   const [gate, setGate] = useState<GateState>('loading');
@@ -218,6 +225,7 @@ export const EarTrainingTimingAdjustmentExperience: React.FC<
       return {
         ui: sceneUi,
         isEnglishCopy,
+        locale: audienceLocale,
         setCharacterText: noopSetCharacterText,
         onSceneComplete: onTutorialSceneComplete,
         onExit: () => {
@@ -234,6 +242,7 @@ export const EarTrainingTimingAdjustmentExperience: React.FC<
       finalize,
       handleOsmdBattleReady,
       isEnglishCopy,
+      audienceLocale,
       noopSetCharacterText,
       onTutorialSceneComplete,
       script?.ui,
@@ -267,7 +276,7 @@ export const EarTrainingTimingAdjustmentExperience: React.FC<
   if (gate === 'loading') {
     return (
       <div className="flex h-full min-h-[var(--dvh,100dvh)] w-full items-center justify-center bg-black text-white">
-        <span className="text-sm">{isEnglishCopy ? 'Loading…' : '読み込み中…'}</span>
+        <span className="text-sm">{t('tutorial.loading')}</span>
       </div>
     );
   }
@@ -276,7 +285,7 @@ export const EarTrainingTimingAdjustmentExperience: React.FC<
     return (
       <div className="flex h-full min-h-[var(--dvh,100dvh)] w-full flex-col items-center justify-center gap-4 bg-black px-6 text-center text-white">
         <p className="text-base font-semibold">
-          {isEnglishCopy ? 'Timing adjustment tutorial is not available.' : 'タイミング調整チュートリアルを読み込めませんでした。'}
+          {t('tutorial.unavailableTiming')}
         </p>
         <button
           type="button"

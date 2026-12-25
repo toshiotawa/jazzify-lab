@@ -1,10 +1,17 @@
+import type { AppLocale } from '@/i18n/locales';
 import type { SurvivalTutorialLocalizedText } from './survivalTutorialV3ScriptTypes';
 
 export function survivalTutorialLocalized(
   text: SurvivalTutorialLocalizedText,
-  english: boolean,
+  englishOrLocale: boolean | AppLocale,
 ): string {
-  return english ? text.en : text.ja;
+  const locale: AppLocale = typeof englishOrLocale === 'boolean'
+    ? (englishOrLocale ? 'en' : 'ja')
+    : englishOrLocale;
+  const candidate = text[locale];
+  if (typeof candidate === 'string' && candidate.length > 0) return candidate;
+  if (text.en.length > 0) return text.en;
+  return text.ja;
 }
 
 export function interpolateRemaining(template: string, remaining: number): string {
@@ -13,8 +20,8 @@ export function interpolateRemaining(template: string, remaining: number): strin
 
 export function survivalTutorialLocalizedWithRemaining(
   text: SurvivalTutorialLocalizedText,
-  isEnglishCopy: boolean,
+  isEnglishCopyOrLocale: boolean | AppLocale,
   remaining: number,
 ): string {
-  return interpolateRemaining(survivalTutorialLocalized(text, isEnglishCopy), remaining);
+  return interpolateRemaining(survivalTutorialLocalized(text, isEnglishCopyOrLocale), remaining);
 }

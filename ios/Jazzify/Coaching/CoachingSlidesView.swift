@@ -73,7 +73,7 @@ struct CoachingSlidesView: View {
                     ProgressView()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if catalog.isEmpty && viewMode != .slide {
-                    Text(locale == .ja ? "公開中のスライドコースはまだありません。" : "No slide courses published yet.")
+                    Text(L10n.t("slides.noCourses", locale: locale, namespace: "coaching"))
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
@@ -100,7 +100,7 @@ struct CoachingSlidesView: View {
             courseAccordionMenuSheet
         }
         .alert(
-            locale == .ja ? "お知らせ" : "Notice",
+            L10n.t("common.notice", locale: locale, namespace: "coaching"),
             isPresented: Binding(
                 get: { launchError != nil },
                 set: { if !$0 { launchError = nil } }
@@ -161,7 +161,7 @@ struct CoachingSlidesView: View {
                         selectedSlideId = nil
                         detail = nil
                     } label: {
-                        Text(locale == .ja ? "コース一覧" : "Courses")
+                        Text(L10n.t("slides.courses", locale: locale, namespace: "coaching"))
                             .font(.caption.weight(viewMode == .courses ? .bold : .medium))
                             .foregroundStyle(viewMode == .courses ? .green : .secondary)
                     }
@@ -198,7 +198,7 @@ struct CoachingSlidesView: View {
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "line.3.horizontal")
-                    Text(locale == .ja ? "メニュー" : "Menu")
+                    Text(L10n.t("slides.menu", locale: locale, namespace: "coaching"))
                         .font(.caption.bold())
                 }
                 .padding(.horizontal, 10)
@@ -231,9 +231,9 @@ struct CoachingSlidesView: View {
                                     .lineLimit(1)
                                 Spacer()
                                 Text(
-                                    locale == .ja
-                                        ? "\(group.items.count)コース · \(groupCleared)/\(groupTotal)"
-                                        : "\(group.items.count) \(group.items.count == 1 ? "course" : "courses") · \(groupCleared)/\(groupTotal)"
+                                    group.items.count == 1
+                                        ? L10n.t("slides.groupProgressSingular", locale: locale, namespace: "coaching", params: ["cleared": String(groupCleared), "total": String(groupTotal)])
+                                        : L10n.t("slides.groupProgress", locale: locale, namespace: "coaching", params: ["courses": String(group.items.count), "cleared": String(groupCleared), "total": String(groupTotal)])
                                 )
                                 .font(.caption.monospacedDigit())
                                 .foregroundStyle(Color(hex: "94a3b8"))
@@ -294,7 +294,7 @@ struct CoachingSlidesView: View {
 
                 if entry.slides.isEmpty {
                     Divider()
-                    Text(locale == .ja ? "このコースにスライドはまだありません。" : "No slides in this course yet.")
+                    Text(L10n.t("slides.noSlidesInCourse", locale: locale, namespace: "coaching"))
                         .font(.caption)
                         .foregroundStyle(Color(hex: "94a3b8"))
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -348,7 +348,7 @@ struct CoachingSlidesView: View {
                                             .font(.subheadline.bold())
                                             .foregroundStyle(Color(hex: "fcd34d"))
                                     } else {
-                                        Text(locale == .ja ? "閲覧可能" : "Available")
+                                        Text(L10n.t("slides.available", locale: locale, namespace: "coaching"))
                                             .font(.caption2.bold())
                                             .padding(.horizontal, 6)
                                             .padding(.vertical, 3)
@@ -395,7 +395,7 @@ struct CoachingSlidesView: View {
                 }
 
                 HStack(spacing: 6) {
-                    Text(locale == .ja ? "クリア \(cleared)/\(total)" : "Cleared \(cleared)/\(total)")
+                    Text(L10n.t("slides.clearedProgress", locale: locale, namespace: "coaching", params: ["cleared": String(cleared), "total": String(total)]))
                         .font(.caption2.bold().monospacedDigit())
                         .foregroundStyle(Color(hex: "34d399"))
                         .padding(.horizontal, 7)
@@ -403,7 +403,7 @@ struct CoachingSlidesView: View {
                         .background(Color.green.opacity(0.16))
                         .clipShape(Capsule())
                     if partialCount > 0 {
-                        Text(locale == .ja ? "一部クリア △\(partialCount)" : "△ \(partialCount)")
+                        Text(L10n.t("slides.partialProgressCount", locale: locale, namespace: "coaching", params: ["count": String(partialCount)]))
                             .font(.caption2.bold().monospacedDigit())
                             .foregroundStyle(Color(hex: "fde68a"))
                             .padding(.horizontal, 7)
@@ -413,8 +413,8 @@ struct CoachingSlidesView: View {
                     }
                     Text(
                         accessibleCount > 0
-                            ? (locale == .ja ? "閲覧可能 \(accessibleCount)/\(total)" : "Available \(accessibleCount)/\(total)")
-                            : (locale == .ja ? "未解放" : "Locked")
+                            ? L10n.t("slides.availableProgress", locale: locale, namespace: "coaching", params: ["accessible": String(accessibleCount), "total": String(total)])
+                            : L10n.t("slides.locked", locale: locale, namespace: "coaching")
                     )
                     .font(.caption2.monospacedDigit())
                     .foregroundStyle(Color(hex: "cbd5e1"))
@@ -550,7 +550,7 @@ struct CoachingSlidesView: View {
                     )
                     slidePrevNextFooter
                 } else {
-                    Text(locale == .ja ? "このスライドはまだ解放されていません。" : "This slide is locked.")
+                    Text(L10n.t("slides.lockedSlide", locale: locale, namespace: "coaching"))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -669,29 +669,19 @@ struct CoachingSlidesView: View {
     private var embeddedProgressBanner: some View {
         let message: String = {
             if embeddedEffectiveRequiredCount == 0 {
-                return locale == .ja
-                    ? "ゲーム課題：\(embeddedFullCompletedCount) / \(embeddedTotalCount) クリア（任意：クリアしなくても完了できます）"
-                    : "Practice games: \(embeddedFullCompletedCount) / \(embeddedTotalCount) cleared (optional — you can complete this slide anytime)"
+                return L10n.t("slides.embeddedOptionalSummary", locale: locale, namespace: "coaching", params: ["full": String(embeddedFullCompletedCount), "total": String(embeddedTotalCount)])
             }
             if embeddedTasksFullySatisfied {
-                return locale == .ja
-                    ? "ゲーム課題のクリア条件を達成しました（\(embeddedFullCompletedCount) / \(embeddedEffectiveRequiredCount) ○）"
-                    : "Game requirement cleared (\(embeddedFullCompletedCount) / \(embeddedEffectiveRequiredCount) ○)"
+                return L10n.t("slides.embeddedMetSummary", locale: locale, namespace: "coaching", params: ["full": String(embeddedFullCompletedCount), "required": String(embeddedEffectiveRequiredCount)])
             }
             if embeddedTasksSatisfied {
                 let skipCount = max(embeddedCompletedCount - embeddedFullCompletedCount, 0)
-                return locale == .ja
-                    ? "スキップを含めて完了可能です（通常クリア \(embeddedFullCompletedCount)・スキップ \(skipCount) → △ 一部クリア）"
-                    : "Ready to complete with skips (\(embeddedFullCompletedCount) cleared, \(skipCount) skipped — counts as △)"
+                return L10n.t("slides.embeddedMetWithSkipSummary", locale: locale, namespace: "coaching", params: ["full": String(embeddedFullCompletedCount), "skipped": String(skipCount)])
             }
             if embeddedEffectiveRequiredCount < embeddedTotalCount {
-                return locale == .ja
-                    ? "全\(embeddedTotalCount)問中 \(embeddedEffectiveRequiredCount)問完了（スキップ可）で完了ボタンが押せます（現在 \(embeddedCompletedCount) / \(embeddedEffectiveRequiredCount)）"
-                    : "Complete \(embeddedEffectiveRequiredCount) of \(embeddedTotalCount) game challenges to unlock completion (\(embeddedCompletedCount) / \(embeddedEffectiveRequiredCount))"
+                return L10n.t("slides.embeddedNeedSubsetSummary", locale: locale, namespace: "coaching", params: ["total": String(embeddedTotalCount), "required": String(embeddedEffectiveRequiredCount), "completed": String(embeddedCompletedCount)])
             }
-            return locale == .ja
-                ? "全\(embeddedEffectiveRequiredCount)問完了（スキップ可）で完了ボタンが押せます（現在 \(embeddedCompletedCount) / \(embeddedEffectiveRequiredCount)）"
-                : "Complete all \(embeddedEffectiveRequiredCount) game challenges to unlock completion (\(embeddedCompletedCount) / \(embeddedEffectiveRequiredCount))"
+            return L10n.t("slides.embeddedNeedAllSummary", locale: locale, namespace: "coaching", params: ["required": String(embeddedEffectiveRequiredCount), "completed": String(embeddedCompletedCount)])
         }()
 
         Text(message)
@@ -731,7 +721,7 @@ struct CoachingSlidesView: View {
                 Button {
                     onReturnToPlan()
                 } label: {
-                    Text(locale == .ja ? "← 練習プランに戻る" : "← Back to practice plan")
+                    Text(L10n.t("slides.backToPlan", locale: locale, namespace: "coaching"))
                         .font(.caption.bold())
                         .foregroundStyle(.white)
                         .underline()
@@ -782,11 +772,11 @@ struct CoachingSlidesView: View {
                 }
                 Spacer()
                 if status == .full {
-                    Text(locale == .ja ? "○ 完全クリア" : "○ Cleared")
+                    Text("○ " + L10n.t("schedule.cleared", locale: locale, namespace: "coaching"))
                         .font(.caption.bold())
                         .foregroundStyle(Color(hex: "6ee7b7"))
                 } else if status == .partial {
-                    Text(locale == .ja ? "△ 一部クリア" : "△ Partial")
+                    Text("△ " + L10n.t("schedule.partial", locale: locale, namespace: "coaching"))
                         .font(.caption.bold())
                         .foregroundStyle(Color(hex: "fde68a"))
                 }
@@ -866,19 +856,19 @@ struct CoachingSlidesView: View {
         )
         let actionTitle: String = {
             if isFullCleared {
-                return locale == .ja ? "もう一度プレイ" : "Play again"
+                return L10n.t("slides.embeddedPlayAgain", locale: locale, namespace: "coaching")
             }
             if isSkipped {
-                return locale == .ja ? "再挑戦する →" : "Retry challenge →"
+                return L10n.t("slides.embeddedRetry", locale: locale, namespace: "coaching")
             }
-            return locale == .ja ? "課題に挑戦する →" : "Start challenge →"
+            return L10n.t("slides.embeddedStart", locale: locale, namespace: "coaching")
         }()
         let actionTint: Color = isFullCleared
             ? Color.gray.opacity(0.5)
             : (isSkipped ? Color.orange : Color(hex: "7c3aed"))
         let skipLabel: String = skipEmbeddedBusyId == blockId
-            ? (locale == .ja ? "スキップ中…" : "Skipping…")
-            : (locale == .ja ? "この課題をスキップして進む" : "Skip this task and continue")
+            ? L10n.t("plan.skipping", locale: locale, namespace: "coaching")
+            : L10n.t("plan.skipTask", locale: locale, namespace: "coaching")
         let cardBackground: Color = isFullCleared
             ? Color.green.opacity(0.12)
             : (isSkipped ? Color.orange.opacity(0.12) : Color.white.opacity(0.06))
@@ -961,11 +951,11 @@ struct CoachingSlidesView: View {
             }
             Spacer()
             if isFullCleared {
-                Text(locale == .ja ? "○ クリア済み" : "○ Cleared")
+                Text("○ " + L10n.t("slides.embeddedClearedBadge", locale: locale, namespace: "coaching"))
                     .font(.caption2.bold())
                     .foregroundStyle(Color(hex: "6ee7b7"))
             } else if isSkipped {
-                Text(locale == .ja ? "△ スキップ済み" : "△ Skipped")
+                Text("△ " + L10n.t("schedule.skipped", locale: locale, namespace: "coaching"))
                     .font(.caption2.bold())
                     .foregroundStyle(Color(hex: "fde68a"))
             }
@@ -978,14 +968,12 @@ struct CoachingSlidesView: View {
             VStack(alignment: .leading, spacing: 14) {
                 Divider()
                 HStack {
-                    Text(locale == .ja ? "アンケート" : "Questionnaire")
+                    Text(L10n.t("slides.questionnaire", locale: locale, namespace: "coaching"))
                         .font(.headline)
                     Spacer()
                     if let count = detail?.questionnaireSubmissionCount, count > 0 {
                         Text(
-                            locale == .ja
-                                ? "\(count)回回答済み（何度でも追記可）"
-                                : "Submitted \(count) time\(count == 1 ? "" : "s")"
+                            L10n.t("slides.questionnaireSavedCount", locale: locale, namespace: "coaching", params: ["count": String(count)])
                         )
                         .font(.caption)
                         .foregroundStyle(.green)
@@ -1000,7 +988,7 @@ struct CoachingSlidesView: View {
                             Text("Q\(idx + 1). \(prompt)")
                                 .font(.subheadline.bold())
                             if question.required == true {
-                                Text(locale == .ja ? "*必須" : "*Required")
+                                Text(L10n.t("slides.requiredBadge", locale: locale, namespace: "coaching"))
                                     .font(.caption2.bold())
                                     .foregroundStyle(.orange)
                             }
@@ -1093,18 +1081,14 @@ struct CoachingSlidesView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(
                             clearedNow
-                                ? (locale == .ja ? "回答を保存し、クリアになりました！" : "Response saved and marked complete!")
+                                ? L10n.t("slides.questionnaireSavedCleared", locale: locale, namespace: "coaching")
                                 : embeddedTasksSatisfied
-                                    ? (locale == .ja
-                                        ? "回答を保存しました！下の完了ボタンからスライドを完了してください。"
-                                        : "Response saved! Tap Complete below to finish this slide.")
-                                    : (locale == .ja
-                                        ? "回答を保存しました！ゲーム課題をあと\(remainingEmbeddedCount)個クリアすると下の完了ボタンが押せます。"
-                                        : "Response saved! Clear \(remainingEmbeddedCount) more game challenge(s), then tap Complete below.")
+                                    ? (L10n.t("slides.questionnaireSavedPressComplete", locale: locale, namespace: "coaching"))
+                                    : (L10n.t("slides.questionnaireSavedNeedEmbedded", locale: locale, namespace: "coaching", params: ["count": String(remainingEmbeddedCount)]))
                         )
                         .font(.subheadline.bold())
                         .foregroundStyle(clearedNow ? .green : .orange)
-                        Button(locale == .ja ? "新しくもう一度回答する" : "Submit another response") {
+                        Button(L10n.t("slides.submitAnotherResponse", locale: locale, namespace: "coaching")) {
                             questionnaireTextAnswers = [:]
                             questionnaireMultiAnswers = [:]
                             questionnaireResult = nil
@@ -1120,7 +1104,7 @@ struct CoachingSlidesView: View {
                 Button(
                     questionnaireBusy
                         ? "…"
-                        : (locale == .ja ? "アンケートを送信する" : "Submit questionnaire")
+                        : L10n.t("slides.submitQuestionnaire", locale: locale, namespace: "coaching")
                 ) {
                     Task { await submitQuestionnaire(questions: questions) }
                 }
@@ -1136,13 +1120,11 @@ struct CoachingSlidesView: View {
             VStack(alignment: .leading, spacing: 14) {
                 Divider()
                 HStack {
-                    Text(locale == .ja ? "確認クイズ" : "Check Quiz")
+                    Text(L10n.t("slides.checkQuiz", locale: locale, namespace: "coaching"))
                         .font(.headline)
                     Spacer()
                     Text(
-                        locale == .ja
-                            ? "全 \(questions.count) 問"
-                            : (questions.count == 1 ? "1 question" : "\(questions.count) questions")
+                        L10n.t("slides.quizQuestionCount", locale: locale, namespace: "coaching", params: ["count": String(questions.count)])
                     )
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -1181,8 +1163,8 @@ struct CoachingSlidesView: View {
                         if let feedback {
                             Text(
                                 feedback.correct
-                                    ? (locale == .ja ? "○ 正解" : "✓ Correct")
-                                    : (locale == .ja ? "× 不正解" : "✕ Incorrect")
+                                    ? L10n.t("slides.correct", locale: locale, namespace: "coaching")
+                                    : L10n.t("slides.incorrect", locale: locale, namespace: "coaching")
                             )
                             .font(.caption.bold())
                             .foregroundStyle(feedback.correct ? .green : .red)
@@ -1210,16 +1192,14 @@ struct CoachingSlidesView: View {
                 if let result = quizResult {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(
-                            locale == .ja
-                                ? "結果：\(result.totalCount)問中 \(result.correctCount)問 正解"
-                                : "Score: \(result.correctCount) / \(result.totalCount) correct"
+                            L10n.t("slides.quizScore", locale: locale, namespace: "coaching", params: ["correct": String(result.correctCount), "total": String(result.totalCount)])
                         )
                         .font(.headline)
                         if result.cleared {
-                            Text(locale == .ja ? "このスライドをクリアしました！" : "Slide cleared!")
+                            Text(L10n.t("slides.slideCleared", locale: locale, namespace: "coaching"))
                                 .font(.caption.bold())
                                 .foregroundStyle(.green)
-                            Button(locale == .ja ? "もう一度" : "Play again") {
+                            Button(L10n.t("slides.playAgain", locale: locale, namespace: "coaching")) {
                                 quizResult = nil
                                 quizError = nil
                                 answers = [:]
@@ -1229,22 +1209,20 @@ struct CoachingSlidesView: View {
                         } else {
                             if !embeddedTasksSatisfied {
                                 Text(
-                                    locale == .ja
-                                        ? "ゲーム課題をあと\(remainingEmbeddedCount)個クリアすると下の完了ボタンが押せます。"
-                                        : "Clear \(remainingEmbeddedCount) more game challenge(s), then tap Complete below."
+                                    L10n.t("slides.remainingEmbeddedForComplete", locale: locale, namespace: "coaching", params: ["count": String(remainingEmbeddedCount)])
                                 )
                                 .font(.caption.bold())
                                 .foregroundStyle(.orange)
                             }
                             HStack(spacing: 10) {
-                                Button(locale == .ja ? "もう一度挑戦する" : "Try again") {
+                                Button(L10n.t("slides.tryAgain", locale: locale, namespace: "coaching")) {
                                     quizResult = nil
                                     quizError = nil
                                 }
                                 .buttonStyle(.bordered)
                                 .disabled(quizBusy)
 
-                                Button(quizBusy ? "…" : (locale == .ja ? "このままクリアにする" : "Mark cleared")) {
+                                Button(quizBusy ? "…" : L10n.t("slides.markCleared", locale: locale, namespace: "coaching")) {
                                     Task { await markClearedAnyway() }
                                 }
                                 .buttonStyle(.borderedProminent)
@@ -1257,7 +1235,7 @@ struct CoachingSlidesView: View {
                     .background(result.allCorrect ? Color.green.opacity(0.18) : Color.orange.opacity(0.18))
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 } else {
-                    Button(quizBusy ? "…" : (locale == .ja ? "回答を判定する" : "Check answers")) {
+                    Button(quizBusy ? "…" : L10n.t("slides.checkAnswers", locale: locale, namespace: "coaching")) {
                         Task { await gradeQuiz(questions: questions) }
                     }
                     .buttonStyle(.borderedProminent)
@@ -1291,9 +1269,7 @@ struct CoachingSlidesView: View {
                 Divider()
                 if !embeddedTasksSatisfied {
                     Text(
-                        locale == .ja
-                            ? "上のゲーム課題をあと\(remainingEmbeddedCount)個クリア（またはスキップ）すると完了ボタンが押せます。"
-                            : "Complete \(remainingEmbeddedCount) more game challenge(s) above (or skip) to enable the complete button."
+                        L10n.t("slides.remainingEmbeddedNotice", locale: locale, namespace: "coaching", params: ["count": String(remainingEmbeddedCount)])
                     )
                     .font(.caption.bold())
                     .foregroundStyle(.orange)
@@ -1307,10 +1283,10 @@ struct CoachingSlidesView: View {
                     completeBusy
                         ? "…"
                         : (currentCompletionStatus == .partial
-                            ? (locale == .ja ? "通常クリア（○）にする" : "Complete for ○")
+                            ? L10n.t("slides.completeForFull", locale: locale, namespace: "coaching")
                             : (activeTaskId != nil
-                                ? (locale == .ja ? "このステップのスライド課題を完了する" : "Complete this step’s slide task")
-                                : (locale == .ja ? "このスライドを完了する" : "Complete this slide")))
+                                ? L10n.t("slides.completeStepTask", locale: locale, namespace: "coaching")
+                                : L10n.t("slides.completeSlide", locale: locale, namespace: "coaching")))
                 ) {
                     Task { await completeSlide() }
                 }
@@ -1340,8 +1316,8 @@ struct CoachingSlidesView: View {
                             Image(systemName: prevLocked ? "lock.fill" : "chevron.left")
                             Text(
                                 prevLocked
-                                    ? (locale == .ja ? "ロック中 (#\(prev.orderIndex))" : "Locked (#\(prev.orderIndex))")
-                                    : (locale == .ja ? "前へ (#\(prev.orderIndex))" : "Prev (#\(prev.orderIndex))")
+                                    ? L10n.t("slides.lockedSlideIndex", locale: locale, namespace: "coaching", params: ["index": String(prev.orderIndex)])
+                                    : L10n.t("slides.prevSlide", locale: locale, namespace: "coaching", params: ["index": String(prev.orderIndex)])
                             )
                         }
                     }
@@ -1356,8 +1332,8 @@ struct CoachingSlidesView: View {
                         HStack(spacing: 4) {
                             Text(
                                 nextLocked
-                                    ? (locale == .ja ? "ロック中 (#\(next.orderIndex))" : "Locked (#\(next.orderIndex))")
-                                    : (locale == .ja ? "次へ (#\(next.orderIndex))" : "Next (#\(next.orderIndex))")
+                                    ? L10n.t("slides.lockedSlideIndex", locale: locale, namespace: "coaching", params: ["index": String(next.orderIndex)])
+                                    : L10n.t("slides.nextSlide", locale: locale, namespace: "coaching", params: ["index": String(next.orderIndex)])
                             )
                             Image(systemName: nextLocked ? "lock.fill" : "chevron.right")
                         }
@@ -1373,7 +1349,7 @@ struct CoachingSlidesView: View {
         let groups = groupedCatalog
         return NavigationStack {
             List {
-                Button(locale == .ja ? "コース一覧トップへ" : "All courses") {
+                Button(L10n.t("slides.allCourses", locale: locale, namespace: "coaching")) {
                     viewMode = .courses
                     selectedSlideId = nil
                     detail = nil
@@ -1398,7 +1374,7 @@ struct CoachingSlidesView: View {
                                     }
                                 )
                             ) {
-                                Button(locale == .ja ? "このコースの一覧を見る →" : "View slide list →") {
+                                Button(L10n.t("slides.viewSlideList", locale: locale, namespace: "coaching")) {
                                     selectedCourseId = entry.course.id
                                     selectedSlideId = nil
                                     detail = nil
@@ -1460,11 +1436,11 @@ struct CoachingSlidesView: View {
                     }
                 }
             }
-            .navigationTitle(locale == .ja ? "コース・スライドメニュー" : "Courses & Slides")
+            .navigationTitle(L10n.t("slides.coursesAndSlides", locale: locale, namespace: "coaching"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(locale == .ja ? "閉じる" : "Close") { showCourseMenu = false }
+                    Button(L10n.t("common.close", locale: locale, namespace: "coaching")) { showCourseMenu = false }
                 }
             }
         }
@@ -1529,10 +1505,10 @@ struct CoachingSlidesView: View {
 
     private func statusLabel(_ status: CoachingSlideStatus) -> String {
         switch status {
-        case .cleared: return locale == .ja ? "完全クリア（○）" : "Cleared (○)"
-        case .partial: return locale == .ja ? "一部クリア（△）" : "Partial (△)"
-        case .unlocked: return locale == .ja ? "閲覧可能" : "Available"
-        case .locked: return locale == .ja ? "ロック中" : "Locked"
+        case .cleared: return L10n.t("slides.statusFullAria", locale: locale, namespace: "coaching")
+        case .partial: return L10n.t("slides.statusPartialAria", locale: locale, namespace: "coaching")
+        case .unlocked: return L10n.t("slides.available", locale: locale, namespace: "coaching")
+        case .locked: return L10n.t("readOnly.locked", locale: locale, namespace: "coaching")
         }
     }
 
@@ -1629,15 +1605,15 @@ struct CoachingSlidesView: View {
 
     private func embeddedTaskTypeLabel(_ type: String) -> String {
         switch type {
-        case "defense": return locale == .ja ? "フレーズディフェンス" : "Phrase Defense"
-        case "ear_training": return locale == .ja ? "譜面バトル" : "Staff battle"
-        case "survival": return locale == .ja ? "サバイバル" : "Survival"
-        case "training": return locale == .ja ? "トレーニング" : "Training"
-        case "training_goal_set": return locale == .ja ? "トレーニング目標" : "Training goals"
-        case "balloon_rush": return locale == .ja ? "バルーンラッシュ" : "Balloon Rush"
-        case "video_lesson": return locale == .ja ? "動画" : "Video"
-        case "fantasy": return locale == .ja ? "ファンタジー" : "Fantasy"
-        case "input_tutorial": return locale == .ja ? "入力チュートリアル" : "Input tutorial"
+        case "defense": return L10n.t("taskType.defense", locale: locale, namespace: "coaching")
+        case "ear_training": return L10n.t("taskType.ear_training", locale: locale, namespace: "coaching")
+        case "survival": return L10n.t("taskType.survival", locale: locale, namespace: "coaching")
+        case "training": return L10n.t("taskType.training", locale: locale, namespace: "coaching")
+        case "training_goal_set": return L10n.t("taskType.training_goal_set", locale: locale, namespace: "coaching")
+        case "balloon_rush": return L10n.t("taskType.balloon_rush", locale: locale, namespace: "coaching")
+        case "video_lesson": return L10n.t("taskType.video_lesson", locale: locale, namespace: "coaching")
+        case "fantasy": return L10n.t("taskType.fantasy", locale: locale, namespace: "coaching")
+        case "input_tutorial": return L10n.t("taskType.input_tutorial", locale: locale, namespace: "coaching")
         default: return type
         }
     }
@@ -1651,7 +1627,7 @@ struct CoachingSlidesView: View {
                 slideId: slideId,
                 userId: userId
               ) else {
-            launchError = locale == .ja ? "起動できない課題です。" : "This task cannot be launched."
+            launchError = L10n.t("launcher.cannotLaunch", locale: locale, namespace: "coaching")
             return
         }
         if virtualTask.taskType == "fantasy" {
@@ -1661,7 +1637,7 @@ struct CoachingSlidesView: View {
                 coachingTaskId: activeTaskId,
                 userId: userId
             ) else {
-                launchError = locale == .ja ? "起動できない課題です。" : "This task cannot be launched."
+                launchError = L10n.t("launcher.cannotLaunch", locale: locale, namespace: "coaching")
                 return
             }
             webGameLaunch = CoachingWebGameLaunch(hash: hash)
@@ -1686,7 +1662,7 @@ struct CoachingSlidesView: View {
             coachingTaskId: activeTaskId,
             userId: userId
         ) else {
-            launchError = locale == .ja ? "起動できない課題です。" : "This task cannot be launched."
+            launchError = L10n.t("launcher.cannotLaunch", locale: locale, namespace: "coaching")
             return
         }
         webGameLaunch = CoachingWebGameLaunch(hash: hash)
@@ -1706,9 +1682,7 @@ struct CoachingSlidesView: View {
             )
             await refreshActiveSlideAfterGame()
         } catch {
-            embeddedError = locale == .ja
-                ? "この課題のスキップに失敗しました。"
-                : "Could not skip this game challenge."
+            embeddedError = L10n.t("plan.skipFailed", locale: locale, namespace: "coaching")
         }
     }
 
@@ -1720,9 +1694,7 @@ struct CoachingSlidesView: View {
             if question.type == "multi_choice" {
                 let values = Array(questionnaireMultiAnswers[question.id] ?? []).sorted()
                 if question.required == true && values.isEmpty {
-                    questionnaireError = locale == .ja
-                        ? "必須項目をすべて入力・選択してから送信してください。"
-                        : "Please answer all required questions before submitting."
+                    questionnaireError = L10n.t("slides.questionnaireRequiredError", locale: locale, namespace: "coaching")
                     return
                 }
                 if !values.isEmpty {
@@ -1731,9 +1703,7 @@ struct CoachingSlidesView: View {
             } else {
                 let val = (questionnaireTextAnswers[question.id] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
                 if question.required == true && val.isEmpty {
-                    questionnaireError = locale == .ja
-                        ? "必須項目をすべて入力・選択してから送信してください。"
-                        : "Please answer all required questions before submitting."
+                    questionnaireError = L10n.t("slides.questionnaireRequiredError", locale: locale, namespace: "coaching")
                     return
                 }
                 if !val.isEmpty {
@@ -1761,9 +1731,7 @@ struct CoachingSlidesView: View {
             }
             await refreshActiveSlideAfterGame()
         } catch {
-            questionnaireError = locale == .ja
-                ? "アンケートの送信に失敗しました。"
-                : "Could not submit your questionnaire."
+            questionnaireError = L10n.t("slides.questionnaireSubmitFailed", locale: locale, namespace: "coaching")
         }
     }
 
@@ -1788,22 +1756,16 @@ struct CoachingSlidesView: View {
                     onStepJustCompleted?(dayId, dayStatus)
                 }
             } else if result.reason == "embedded_tasks_incomplete" {
-                completeError = locale == .ja
-                    ? "完了するにはゲーム課題をあと\(result.remainingEmbeddedCount)個クリアしてください。"
-                    : "Clear \(result.remainingEmbeddedCount) more game challenge(s) before completing."
+                completeError = L10n.t("slides.completeNeedEmbedded", locale: locale, namespace: "coaching", params: ["count": String(result.remainingEmbeddedCount)])
             } else if result.reason == "questionnaire_required" {
-                completeError = locale == .ja
-                    ? "先にアンケートを送信してから完了してください。"
-                    : "Please submit the questionnaire before completing."
+                completeError = L10n.t("slides.completeNeedQuestionnaire", locale: locale, namespace: "coaching")
             } else if result.reason == "quiz_required" {
-                completeError = locale == .ja
-                    ? "先に確認クイズに回答してから完了してください。"
-                    : "Please complete the check quiz before completing."
+                completeError = L10n.t("slides.completeNeedQuiz", locale: locale, namespace: "coaching")
             } else {
-                completeError = locale == .ja ? "完了記録に失敗しました。" : "Could not complete this slide."
+                completeError = L10n.t("slides.completeFailed", locale: locale, namespace: "coaching")
             }
         } catch {
-            completeError = locale == .ja ? "完了記録に失敗しました。" : "Could not complete this slide."
+            completeError = L10n.t("slides.completeFailed", locale: locale, namespace: "coaching")
         }
     }
 
@@ -1812,9 +1774,7 @@ struct CoachingSlidesView: View {
         guard let slideId = selectedSlideId else { return }
         let unanswered = questions.filter { answers[$0.id] == nil }
         if !unanswered.isEmpty {
-            quizError = locale == .ja
-                ? "すべての設問を選択してから判定してください。"
-                : "Please select an answer for every question before grading."
+            quizError = L10n.t("slides.quizSelectAllError", locale: locale, namespace: "coaching")
             return
         }
         quizBusy = true
@@ -1838,7 +1798,7 @@ struct CoachingSlidesView: View {
                 }
             }
         } catch {
-            quizError = locale == .ja ? "採点に失敗しました。" : "Could not grade your answers."
+            quizError = L10n.t("slides.gradeFailed", locale: locale, namespace: "coaching")
         }
     }
 
@@ -1866,7 +1826,7 @@ struct CoachingSlidesView: View {
                 onStepJustCompleted?(dayId, dayStatus)
             }
         } catch {
-            quizError = locale == .ja ? "クリア記録に失敗しました。" : "Could not mark cleared."
+            quizError = L10n.t("slides.markClearedFailed", locale: locale, namespace: "coaching")
         }
     }
 }

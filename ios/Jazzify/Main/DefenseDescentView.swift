@@ -134,7 +134,7 @@ struct DefenseDescentView: View {
                 GameLaunchLoadingOverlay(locale: locale, tint: .green, backgroundOpacity: 0.85)
             }
         }
-        .navigationTitle(locale == .ja ? "フレーズディフェンス" : "Phrase Defense")
+        .navigationTitle(L10n.t("descent.defenseTitle", locale: locale, namespace: "game"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .task { await reloadMap() }
@@ -295,7 +295,7 @@ struct DefenseDescentView: View {
             }
         }
         .alert(
-            locale == .ja ? "ステージを開始できません" : "Cannot start stage",
+            L10n.t("codeRun.cannotStart", locale: locale, namespace: "game"),
             isPresented: Binding(
                 get: { alertMessage != nil },
                 set: { if !$0 { alertMessage = nil } }
@@ -567,9 +567,7 @@ struct DefenseDescentView: View {
         }
 
         guard let stageId = node.defenseStageId else {
-            alertMessage = locale == .ja
-                ? "ステージ情報が見つかりません。"
-                : "Stage information is missing."
+            alertMessage = L10n.t("defense.stageNotFound", locale: locale, namespace: "learning")
             return
         }
         let stage: DefenseStageDefinition
@@ -581,16 +579,12 @@ struct DefenseDescentView: View {
             guard let fetched = loadedStage,
                   fetched.hasPlayableQuestions
             else {
-                alertMessage = locale == .ja
-                    ? "ステージの譜面データが見つかりません。"
-                    : "Stage phrase data is missing."
+                alertMessage = L10n.t("defense.chartNotFound", locale: locale, namespace: "learning")
                 return
             }
             stage = fetched
         } catch {
-            alertMessage = locale == .ja
-                ? "ステージ情報の読み込みに失敗しました。"
-                : "Failed to load stage data."
+            alertMessage = L10n.t("defense.loadStageFailed", locale: locale, namespace: "learning")
             return
         }
         guard let difficulty = try? await SupabaseService.shared.fetchDefenseDifficultyLevel(
@@ -598,9 +592,7 @@ struct DefenseDescentView: View {
             attackTrigger: stage.attackTrigger
         )
         else {
-            alertMessage = locale == .ja
-                ? "難易度設定の読み込みに失敗しました。"
-                : "Failed to load difficulty settings."
+            alertMessage = L10n.t("defense.loadDiffFailed", locale: locale, namespace: "learning")
             return
         }
         mapRunToken += 1

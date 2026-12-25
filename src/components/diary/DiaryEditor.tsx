@@ -1,9 +1,10 @@
+import { useTranslation } from '@/i18n/useTranslation';
 import React, { useState, useEffect } from 'react';
 import { useDiaryStore } from '@/stores/diaryStore';
 import { useToast, getValidationMessage, handleApiError } from '@/stores/toastStore';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { getMembershipLabel, isPremiumTier } from '@/utils/membership';
 import { Diary } from '@/platform/supabaseDiary';
 import { compressDiaryImage } from '@/utils/imageCompression';
@@ -28,6 +29,12 @@ const DiaryEditor = ({ diary, onClose }: Props) => {
   const toast = useToast();
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore(s => s.country);
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const { t } = useTranslation(audienceLocale, 'community');
   const isEnglishCopy = shouldUseEnglishCopy({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
@@ -59,7 +66,7 @@ const DiaryEditor = ({ diary, onClose }: Props) => {
     
     // ファイルサイズチェック（5MB以下）
     if (file.size > 5 * 1024 * 1024) {
-      toast.error('画像ファイルは5MB以下にしてください');
+      toast.error(t('diary.imageTooLarge'));
       return;
     }
     
@@ -76,10 +83,10 @@ const DiaryEditor = ({ diary, onClose }: Props) => {
       const previewUrl = URL.createObjectURL(compressedBlob);
       setImagePreview(previewUrl);
       
-      toast.success('画像を圧縮しました');
+      toast.success(t('diary.imageCompressed'));
     } catch (error) {
       console.error('画像圧縮エラー:', error);
-      toast.error('画像の処理に失敗しました');
+      toast.error(t('diary.imageProcessFailed'));
     } finally {
       setImageUploading(false);
     }
@@ -101,15 +108,15 @@ const DiaryEditor = ({ diary, onClose }: Props) => {
     
     // バリデーション
     if (!content) {
-      return toast.error(getValidationMessage('練習内容', 'required'));
+      return toast.error(t('diary.minLenError', { min: MIN_LEN }));
     }
     
     if (content.length < MIN_LEN) {
-      return toast.error(`練習内容は${MIN_LEN}文字以上で入力してください`);
+      return toast.error(t('diary.minLenError', { min: MIN_LEN }));
     }
     
     if (content.length > MAX_LEN) {
-      return toast.error(`練習内容は${MAX_LEN}文字以下で入力してください`);
+      return toast.error(t('diary.maxLenError', { max: MAX_LEN }));
     }
 
     setSubmitting(true);
@@ -125,7 +132,7 @@ const DiaryEditor = ({ diary, onClose }: Props) => {
               finalImageUrl = await uploadDiaryImage(selectedImage, profile!.id, diary.id);
             } catch (uploadError) {
               console.error('画像アップロードエラー:', uploadError);
-              toast.error('画像のアップロードに失敗しました');
+              toast.error(t('diary.imageUploadFailed'));
               setSubmitting(false);
               return;
             }
@@ -136,7 +143,7 @@ const DiaryEditor = ({ diary, onClose }: Props) => {
         }
         
         await update(diary.id, content, finalImageUrl);
-        toast.success('日記を更新しました');
+        toast.success(t('diary.updatedSuccess'));
         onClose?.();
       } else {
         // 最初に日記を作成（画像なし）
@@ -153,7 +160,7 @@ const DiaryEditor = ({ diary, onClose }: Props) => {
             
           } catch (uploadError) {
             console.error('画像アップロードエラー:', uploadError);
-            toast.error('画像のアップロードに失敗しました（日記は投稿されました）');
+            toast.error(t('diary.imageUploadFailedPosted'));
           }
         }
         
@@ -167,7 +174,7 @@ const DiaryEditor = ({ diary, onClose }: Props) => {
         // 詳細なフィードバック表示
         if (result.levelUp) {
           toast.success(
-            `レベルアップ！ Lv.${result.level} おめでとうございます！`,
+            t('diary.levelUp', { level: result.level }),
             {
               title: '🎉 LEVEL UP!',
               duration: 5000,
@@ -177,23 +184,23 @@ const DiaryEditor = ({ diary, onClose }: Props) => {
         
         // XP獲得とミッション進捗の通知
         const missionText = result.missionsUpdated > 0 
-          ? ` ミッション進捗 +${result.missionsUpdated}件` 
+          ? t('diary.missionProgress', { count: result.missionsUpdated }) 
           : '';
         
         toast.success(
-          `+${result.xpGained.toLocaleString()} XP 獲得！${missionText}`,
+          t('diary.xpGained', { xp: result.xpGained.toLocaleString(), mission: missionText }),
           {
-            title: '投稿完了',
+            title: t('diary.postedTitle'),
             duration: 4000,
           }
         );
       }
     } catch (e: any) {
-      toast.error(handleApiError(e, isEdit ? '日記更新' : '日記投稿'), {
-        title: 'エラー',
+      toast.error(handleApiError(e, isEdit ? t('diary.editorTitleEdit') : t('diary.editorTitleNew')), {
+        title: t('diary.errorTitle'),
         actions: [
           {
-            label: '再試行',
+            label: t('diary.retry'),
             onClick: () => handleSubmit(),
             style: 'primary',
           },
@@ -207,21 +214,21 @@ const DiaryEditor = ({ diary, onClose }: Props) => {
 
   return (
     <div className="mb-4 p-4 bg-slate-800 rounded-lg">
-      <h4 className="font-bold mb-2">{isEdit ? '日記編集' : '今日の練習日記'}</h4>
+      <h4 className="font-bold mb-2">{isEdit ? t('diary.editorTitleEdit') : t('diary.editorTitleNew')}</h4>
       {isEdit ? null : profile?.rank === 'free' ? (
         <div className="text-center py-6 space-y-3">
           <div className="text-4xl mb-2">📝</div>
-          <p className="text-sm text-gray-400">※フリープランでは日記を投稿できません</p>
-          <p className="text-xs text-gray-500">日記投稿はスタンダードプラン以上でご利用いただけます</p>
+          <p className="text-sm text-gray-400">{t('diary.freePlanNote')}</p>
+          <p className="text-xs text-gray-500">{t('diary.standardRequiredNote')}</p>
           <button 
             className="btn btn-sm btn-primary mt-2"
             onClick={() => window.location.hash = '#account'}
           >
-            プラン変更
+            {t('diary.changePlan')}
           </button>
         </div>
       ) : todayPosted ? (
-        <p className="text-sm text-emerald-400">本日は投稿済みです。明日また書きましょう！</p>
+        <p className="text-sm text-emerald-400">{t('diary.alreadyPosted')}</p>
       ) : (
         <>
           <textarea
@@ -230,7 +237,7 @@ const DiaryEditor = ({ diary, onClose }: Props) => {
             rows={4}
             value={text}
             onChange={e => setText(e.target.value)}
-            placeholder="今日の気づき、練習内容などを共有しましょう (最大1000文字)"
+            placeholder={t('diary.contentPlaceholder')}
           />
           
             {/* 画像添付セクション */}
@@ -252,12 +259,12 @@ const DiaryEditor = ({ diary, onClose }: Props) => {
                       ✕
                     </button>
                   </div>
-                  <p className="text-xs text-gray-500 text-center">画像を変更する場合は削除してから新しい画像を選択してください</p>
+                  <p className="text-xs text-gray-500 text-center">{t('diary.replaceImageHint')}</p>
                 </div>
               ) : (
                 <div className="text-center">
                   <div className="text-2xl mb-2">📸</div>
-                  <p className="text-sm text-gray-400 mb-2">画像を添付 (1日1枚まで)</p>
+                  <p className="text-sm text-gray-400 mb-2">{t('diary.attachImageLabel')}</p>
                   <input
                     type="file"
                     accept="image/*"
@@ -272,9 +279,9 @@ const DiaryEditor = ({ diary, onClose }: Props) => {
                     className="btn btn-xs btn-primary"
                     disabled={imageUploading}
                   >
-                    {imageUploading ? '処理中...' : '画像を選択'}
+                    {imageUploading ? t('diary.processing') : t('diary.selectImage')}
                   </button>
-                  <p className="text-xs text-gray-500 mt-1">最大5MB、自動で1MB以下に圧縮されます</p>
+                  <p className="text-xs text-gray-500 mt-1">{t('diary.imageLimitHint')}</p>
                 </div>
               )}
             </div>
@@ -282,8 +289,8 @@ const DiaryEditor = ({ diary, onClose }: Props) => {
             <div className="mb-2 p-3 bg-slate-700/50 rounded-lg border border-slate-600">
               <div className="text-center">
                 <div className="text-xl mb-2 opacity-50">📸</div>
-                <p className="text-sm text-gray-400 mb-1">※スタンダードプランでは画像を添付できません</p>
-                <p className="text-xs text-gray-500">画像添付はプレミアム・プラチナ以上限定機能です</p>
+                <p className="text-sm text-gray-400 mb-1">{t('diary.standardNoImage')}</p>
+                <p className="text-xs text-gray-500">{t('diary.premiumImageNote')}</p>
               </div>
             </div>
           ) : null}
@@ -294,12 +301,12 @@ const DiaryEditor = ({ diary, onClose }: Props) => {
             </span>
             {!isEdit && (
               <span className="text-emerald-400">
-                投稿すると +{getExpectedXp().toLocaleString()} XP
+                {t('diary.expectedXp', { xp: getExpectedXp().toLocaleString() })}
                 {profile?.rank && isPremiumTier(profile.rank) && (
                   <span className="ml-1 text-xs text-yellow-400">
                     {isEnglishCopy
                       ? ` (${getMembershipLabel(profile.rank, membershipLocale)} · 1.5× XP)`
-                      : `（${getMembershipLabel(profile.rank, membershipLocale)}プラン・XP 1.5倍）`}
+                      : t('diary.xpBoostNote', { rank: getMembershipLabel(profile.rank, membershipLocale) })}
                   </span>
                 )}
               </span>
@@ -310,7 +317,7 @@ const DiaryEditor = ({ diary, onClose }: Props) => {
             disabled={disabled} 
             onClick={handleSubmit}
           >
-            {submitting ? '処理中...' : isEdit ? '更新する' : '投稿する'}
+            {submitting ? t('diary.processing') : isEdit ? t('diary.update') : t('diary.submit')}
           </button>
         </>
       )}

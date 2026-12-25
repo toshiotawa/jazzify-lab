@@ -89,7 +89,7 @@ import {
   getEarTrainingBattleHudLabels,
   getEarTrainingGameCopy,
 } from '@/utils/earTrainingUiCopy';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import {
   CHORD_VOICING_SELF_PACED_DRUM_LOOP_URL,
   EarTrainingChordVoicingDrumLoop,
@@ -283,8 +283,9 @@ const EarTrainingChordVoicingScreen: React.FC<EarTrainingChordVoicingScreenProps
     [profile?.rank, profile?.country, profile?.preferred_locale, geoCountry],
   );
   const isEnglishCopy = shouldUseEnglishCopy(audienceContext);
-  const copy = useMemo(() => getEarTrainingGameCopy(isEnglishCopy), [isEnglishCopy]);
-  const hudLabels = useMemo(() => getEarTrainingBattleHudLabels(isEnglishCopy), [isEnglishCopy]);
+  const audienceLocale = resolveAudienceLocale(audienceContext);
+  const copy = useMemo(() => getEarTrainingGameCopy(isEnglishCopy, audienceLocale), [isEnglishCopy, audienceLocale]);
+  const hudLabels = useMemo(() => getEarTrainingBattleHudLabels(isEnglishCopy, audienceLocale), [isEnglishCopy, audienceLocale]);
   const chordVoicingSelfPaced = useMemo(
     () => stage.mode === 'chord_voicing' && Boolean(stage.chord_voicing_self_paced),
     [stage.chord_voicing_self_paced, stage.mode],

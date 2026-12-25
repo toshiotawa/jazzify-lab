@@ -72,14 +72,14 @@ struct VideoLessonView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                     .background(Color.black)
                 } else {
-                    Text(locale == .ja ? "動画 URL がありません。" : "Video URL is missing.")
+                    Text(L10n.t("video.missingUrl", locale: locale, namespace: "learning"))
                         .foregroundStyle(.red)
                         .padding()
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text(locale == .ja ? "視聴進捗" : "Watch progress")
+                        Text(L10n.t("video.watchProgress", locale: locale, namespace: "learning"))
                         Spacer()
                         if mediaDurationSec > 0 {
                             Text("\(Int(min(100, (progressDisplaySec / mediaDurationSec) * 100)))%")
@@ -91,14 +91,12 @@ struct VideoLessonView: View {
                     .foregroundStyle(.secondary)
 
                     if gateOpen {
-                        Text(locale == .ja ? "完了できます" : "Ready to complete")
+                        Text(L10n.t("video.readyComplete", locale: locale, namespace: "learning"))
                             .font(.caption)
                             .foregroundStyle(.green)
                     } else if mediaDurationSec > 0 {
                         Text(
-                            locale == .ja
-                                ? "完了まであと約\(Int(ceil(remainingSec)))秒"
-                                : "About \(Int(ceil(remainingSec)))s left to unlock Complete"
+                            L10n.t("video.remainingSec", locale: locale, namespace: "learning", params: ["sec": String(Int(ceil(remainingSec)))])
                         )
                         .font(.caption)
                         .foregroundStyle(.orange)
@@ -115,8 +113,8 @@ struct VideoLessonView: View {
                     } label: {
                         Text(
                             completing
-                                ? (locale == .ja ? "保存中…" : "Saving…")
-                                : (locale == .ja ? "課題を完了する" : "Mark task complete")
+                                ? (L10n.t("quest.completing", locale: locale, namespace: "learning"))
+                                : (L10n.t("video.markComplete", locale: locale, namespace: "learning"))
                         )
                         .frame(maxWidth: .infinity)
                     }
@@ -132,7 +130,7 @@ struct VideoLessonView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(locale == .ja ? "戻る" : "Back") {
+                    Button(L10n.t("quest.prev", locale: locale, namespace: "learning")) {
                         persistPosition()
                         onClose(false)
                     }
@@ -241,9 +239,7 @@ struct VideoLessonView: View {
                     clearConditions: clearConditions
                 )
                 guard ok else {
-                    completeError = locale == .ja
-                        ? "課題を完了として記録できませんでした。"
-                        : "Could not mark the task as complete."
+                    completeError = L10n.t("video.completeFailed", locale: locale, namespace: "learning")
                     completing = false
                     return
                 }
@@ -257,9 +253,7 @@ struct VideoLessonView: View {
             persistPosition()
             onClose(true)
         } catch {
-            completeError = locale == .ja
-                ? "進捗の保存に失敗しました。"
-                : "Failed to save progress."
+            completeError = L10n.t("quest.saveFailed", locale: locale, namespace: "learning")
         }
         completing = false
     }

@@ -13,7 +13,7 @@ struct ScreenRotation180Toggle: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Toggle(isOn: $rotateScreen180) {
-                Text(locale == .ja ? "画面を180°回転" : "Rotate screen 180°")
+                Text(L10n.t("rotate180.title", locale: locale, namespace: "settings"))
                     .foregroundStyle(labelColor)
             }
             .tint(tint)
@@ -24,9 +24,7 @@ struct ScreenRotation180Toggle: View {
 
             if showsFooter {
                 Text(
-                    locale == .ja
-                        ? "端末を上下反転して使うときに有効にしてください。充電ケーブルを上にしたり、MIDI 鍵盤を手前に置いたりする用途向けです。"
-                        : "Turn this on when using the device upside down, for example with the charging cable at the top or a MIDI keyboard in front of you."
+                    L10n.t("rotate180.hint", locale: locale, namespace: "settings")
                 )
                 .font(.caption)
                 .foregroundStyle(footerColor)

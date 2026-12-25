@@ -1,4 +1,7 @@
 import React from 'react';
+import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { FaChevronRight } from 'react-icons/fa';
 import {
   defenseBlockCompleteBodyCopy,
@@ -8,6 +11,7 @@ import {
 
 interface DefenseBlockCompleteModalProps {
   isEnglishCopy: boolean;
+  locale?: AppLocale;
   onPremium: () => void;
   onTraining: () => void;
   onDismiss: () => void;
@@ -15,20 +19,19 @@ interface DefenseBlockCompleteModalProps {
 
 export const DefenseBlockCompleteModal: React.FC<DefenseBlockCompleteModalProps> = ({
   isEnglishCopy,
+  locale,
   onPremium,
   onTraining,
   onDismiss,
 }) => {
-  const label = isEnglishCopy ? 'FLOOR 1 COMPLETE' : '第1階層 クリア';
-  const heading = isEnglishCopy
-    ? 'You cleared the first floor!'
-    : '第1階層をクリアしました！';
-  const nextLabel = isEnglishCopy ? 'Next up' : '次のステップ';
-  const nextTitle = isEnglishCopy ? 'Floor 2' : '第2階層';
-  const nextBody = isEnglishCopy
-    ? 'Unlock Floor 2 and keep playing Phrase Defense.'
-    : '第2階層を解放して、ディフェンスを続けましょう。';
-  const stayLabel = isEnglishCopy ? 'Back to map' : 'マップに戻る';
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
+  const { t } = useTranslation(resolvedLocale, 'game');
+  const label = t('defense.floor1Complete');
+  const heading = t('defense.floor1ClearedBody');
+  const nextLabel = t('defense.nextUp');
+  const nextTitle = t('defense.floor2');
+  const nextBody = t('defense.unlockFloor2Body');
+  const stayLabel = t('controls.backToMap');
 
   return (
     <div
@@ -38,7 +41,7 @@ export const DefenseBlockCompleteModal: React.FC<DefenseBlockCompleteModalProps>
       <button
         type="button"
         className="absolute inset-0 cursor-default"
-        aria-label={isEnglishCopy ? 'Close dialog' : 'ダイアログを閉じる'}
+        aria-label={t('defense.closeDialog')}
         onClick={onDismiss}
       />
       <div

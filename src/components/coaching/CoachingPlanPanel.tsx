@@ -33,6 +33,7 @@ import {
   resolveLocalizedRecordField,
   type AppLocale,
 } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
 import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
@@ -173,6 +174,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
   const audienceLocale: AppLocale = isEnglishCopy
     ? (resolvedLocale === 'ja' ? 'en' : resolvedLocale)
     : 'ja';
+  const { t } = useTranslation(audienceLocale, 'coaching');
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const reviewSectionRef = useRef<HTMLDivElement | null>(null);
 
@@ -285,7 +287,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
     const itemTitle = item
       ? resolveLocalizedObjectField(item, 'title', audienceLocale)
       : '';
-    const itemTypeLabel = item ? coachingTaskTypeLabel(item.task_type, isEnglishCopy) : '';
+    const itemTypeLabel = item ? coachingTaskTypeLabel(item.task_type, audienceLocale) : '';
     const targetRankBadge = item
       ? coachingTargetRankBadgeText(
           resolveCoachingTaskTargetRank({
@@ -295,7 +297,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
             earTrainingMode: item.ear_training_mode,
             resolvedTargetRank: item.resolved_target_rank,
           }),
-          isEnglishCopy,
+          audienceLocale,
         )
       : null;
 
@@ -308,7 +310,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
           <div className="flex items-center gap-2">
             <FaRedoAlt className="text-violet-300 text-sm" aria-hidden />
             <h3 className="text-base font-bold text-white">
-              {isEnglishCopy ? 'Review' : '復習'}
+              {t('review.title')}
             </h3>
           </div>
         </div>
@@ -317,13 +319,11 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
 
         {reviewLoading ? (
           <p className="text-sm text-gray-300">
-            {isEnglishCopy ? 'Preparing review challenge…' : '復習課題を準備中…'}
+            {t('review.preparing')}
           </p>
         ) : !item ? (
           <p className="text-sm text-gray-300">
-            {isEnglishCopy
-              ? 'No reviewable game challenges yet. Wait for the next step to unlock.'
-              : '現在復習できるゲーム課題はありません。次のステップの解放をお待ちください。'}
+            {t('review.empty')}
           </p>
         ) : (
           <div className="rounded-lg border border-slate-700/80 bg-slate-900/65 p-3.5 space-y-3">
@@ -346,7 +346,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
                 className="btn btn-sm bg-violet-600 hover:bg-violet-500 border-0 text-white font-bold gap-1.5"
               >
                 <FaPlay className="text-[10px]" aria-hidden />
-                {isEnglishCopy ? 'Play' : 'プレイ'}
+                {t('review.play')}
               </button>
               <button
                 type="button"
@@ -354,11 +354,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
                 onClick={() => onSkipReviewItem(item)}
                 className="btn btn-sm btn-outline border-slate-600 text-gray-300 hover:bg-slate-800"
               >
-                {reviewBusy
-                  ? '…'
-                  : isEnglishCopy
-                    ? 'Skip this task'
-                    : 'この課題をスキップ'}
+                {reviewBusy ? '…' : t('review.skip')}
               </button>
             </div>
           </div>
@@ -369,12 +365,12 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
 
   const renderDayContent = (): React.ReactNode => {
     if (loading) {
-      return <p className="text-gray-400">{isEnglishCopy ? 'Loading…' : '読み込み中…'}</p>;
+      return <p className="text-gray-400">{t('common.loading')}</p>;
     }
     if (!selectedDay || !selectedCycle) {
       return (
         <p className="text-gray-400">
-          {isEnglishCopy ? 'Your coaching plan will appear here.' : 'コーチングプランはここに表示されます。'}
+          {t('plan.empty')}
         </p>
       );
     }
@@ -398,17 +394,17 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
               {stepCompletionStatus === 'full' ? (
                 <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/45 bg-emerald-950/50 px-2 py-0.5 text-[11px] font-bold text-emerald-300">
                   <span aria-hidden>○</span>
-                  {isEnglishCopy ? 'Cleared' : '完全クリア'}
+                  {t('schedule.cleared')}
                 </span>
               ) : stepCompletionStatus === 'partial' ? (
                 <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/45 bg-amber-950/50 px-2 py-0.5 text-[11px] font-bold text-amber-200">
                   <span aria-hidden>△</span>
-                  {isEnglishCopy ? 'Partial' : '一部クリア'}
+                  {t('schedule.partial')}
                 </span>
               ) : null}
             </div>
             <h3 className="text-base font-bold mt-1">
-              {coachingPracticeSectionHeading(selectedDay.day_number, isEnglishCopy)}
+              {coachingPracticeSectionHeading(selectedDay.day_number, audienceLocale)}
             </h3>
           </div>
           <div className="flex flex-col items-end gap-2">
@@ -419,11 +415,11 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
                 onClick={onReturnToCurrentStep}
               >
                 <span aria-hidden>←</span>
-                {isEnglishCopy ? 'Back to current step' : '現在のステップに戻る'}
+                {t('plan.backToCurrentStep')}
               </button>
             ) : null}
             <span className="text-xs font-semibold text-emerald-300">
-              {coachingCompletionCountLabel(completion, isEnglishCopy)}
+              {coachingCompletionCountLabel(completion, audienceLocale)}
             </span>
           </div>
         </div>
@@ -431,7 +427,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
         {dayTitle ? (
           <p className="text-sm text-gray-300">
             <span className="text-gray-500 font-medium">
-              {isEnglishCopy ? 'Theme: ' : '練習テーマ：'}
+              {t('plan.themePrefix')}
             </span>
             {dayTitle}
           </p>
@@ -461,7 +457,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
                       .filter((item) => item.task_type !== 'text_report')
                       .map((item) => resolveTaskDisplayTitle(item, audienceLocale).trim())
                       .filter(Boolean)}
-                    isEnglishCopy={isEnglishCopy}
+                    locale={audienceLocale}
                     disabled={selectedDayLocked}
                     reportDraft={reportDrafts[task.id] ?? ''}
                     reportBusy={reportBusyId === task.id}
@@ -478,7 +474,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
             }
 
             const taskStatus = resolveCoachingTaskCompletionStatus(task);
-            const typeLabel = coachingTaskTypeLabel(task.task_type, isEnglishCopy);
+            const typeLabel = coachingTaskTypeLabel(task.task_type, audienceLocale);
             const targetRankBadge = coachingTargetRankBadgeText(
               resolveCoachingTaskTargetRank({
                 taskType: task.task_type,
@@ -487,24 +483,16 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
                 earTrainingMode: task.ear_training_mode,
                 goalSetRankSummary: task.goal_set_target_rank_summary,
               }),
-              isEnglishCopy,
+              audienceLocale,
             );
             const actionLabel =
               taskStatus === 'full'
-                ? isEnglishCopy
-                  ? 'Review'
-                  : '復習'
+                ? t('plan.actionReview')
                 : taskStatus === 'partial'
-                  ? isEnglishCopy
-                    ? 'Retry'
-                    : '再挑戦'
+                  ? t('plan.actionRetry')
                   : task.task_type === 'slide'
-                    ? isEnglishCopy
-                      ? 'Open'
-                      : '開く'
-                    : isEnglishCopy
-                      ? 'Start'
-                      : '始める';
+                    ? t('plan.actionOpen')
+                    : t('plan.actionStart');
             const showSkipButton = !selectedDayLocked && canSkipCoachingDayTask(task);
             const isSkippingThis = skipBusyTaskId === task.id;
 
@@ -527,14 +515,14 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
                   {taskStatus === 'full' ? (
                     <span
                       className="w-5 text-center font-extrabold text-emerald-400 shrink-0 text-sm"
-                      aria-label={isEnglishCopy ? 'Cleared' : '完全クリア'}
+                      aria-label={t('schedule.cleared')}
                     >
                       ○
                     </span>
                   ) : taskStatus === 'partial' ? (
                     <span
                       className="w-5 text-center font-extrabold text-amber-300 shrink-0 text-sm"
-                      aria-label={isEnglishCopy ? 'Partial' : '一部クリア'}
+                      aria-label={t('schedule.partial')}
                     >
                       △
                     </span>
@@ -551,12 +539,8 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
                       {taskStatus === 'partial' ? (
                         <span className="inline-flex items-center rounded-full border border-amber-400/45 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
                           {task.clear_source === 'partial'
-                            ? isEnglishCopy
-                              ? 'Partial'
-                              : '一部クリア'
-                            : isEnglishCopy
-                              ? 'Skipped'
-                              : 'スキップ済み'}
+                            ? t('schedule.partial')
+                            : t('schedule.skipped')}
                         </span>
                       ) : null}
                       {targetRankBadge ? (
@@ -595,13 +579,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
                       onClick={() => onSkipTask(task)}
                       className="text-xs text-gray-400 hover:text-gray-200 underline underline-offset-2 disabled:opacity-50"
                     >
-                      {isSkippingThis
-                        ? isEnglishCopy
-                          ? 'Skipping…'
-                          : 'スキップ中…'
-                        : isEnglishCopy
-                          ? 'Skip this task and continue'
-                          : 'この課題をスキップして進む'}
+                      {isSkippingThis ? t('plan.skipping') : t('plan.skipTask')}
                     </button>
                   </div>
                 ) : null}
@@ -624,9 +602,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
                 >
                   <FaChevronLeft className="text-[11px]" aria-hidden />
                   <span>
-                    {isEnglishCopy
-                      ? `Prev (${coachingStepLabel(prevStep.dayNumber)})`
-                      : `前のステップ（${coachingStepLabel(prevStep.dayNumber)}）`}
+                    {t('plan.prevStepWithLabel', { step: coachingStepLabel(prevStep.dayNumber) })}
                   </span>
                 </button>
               ) : (
@@ -636,7 +612,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
                   className="btn btn-sm btn-outline border-slate-700/60 text-gray-500 opacity-45 gap-1 cursor-not-allowed"
                 >
                   <FaChevronLeft className="text-[11px]" aria-hidden />
-                  <span>{isEnglishCopy ? 'Prev step' : '前のステップ'}</span>
+                  <span>{t('plan.prevStep')}</span>
                 </button>
               )}
 
@@ -647,9 +623,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
                   onClick={() => onSelectDay(nextStep.id)}
                 >
                   <span>
-                    {isEnglishCopy
-                      ? `Next (${coachingStepLabel(nextStep.dayNumber)})`
-                      : `次のステップ（${coachingStepLabel(nextStep.dayNumber)}）`}
+                    {t('plan.nextStepWithLabel', { step: coachingStepLabel(nextStep.dayNumber) })}
                   </span>
                   <FaChevronRight className="text-[11px]" aria-hidden />
                 </button>
@@ -661,12 +635,8 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
                 >
                   <span>
                     {adjacentDays.next
-                      ? isEnglishCopy
-                        ? `Next (${coachingStepLabel(adjacentDays.next.dayNumber)})`
-                        : `次のステップ（${coachingStepLabel(adjacentDays.next.dayNumber)}）`
-                      : isEnglishCopy
-                        ? 'Next step'
-                        : '次のステップ'}
+                      ? t('plan.nextStepWithLabel', { step: coachingStepLabel(adjacentDays.next.dayNumber) })
+                      : t('plan.nextStep')}
                   </span>
                   {adjacentDays.next?.locked ? (
                     <FaLock className="text-[10px]" aria-hidden />
@@ -689,7 +659,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
             <button
               type="button"
               className="flex-1 w-full cursor-default"
-              aria-label={isEnglishCopy ? 'Close' : '閉じる'}
+              aria-label={t('common.close')}
               onClick={() => setScheduleOpen(false)}
             />
             <div className="max-h-[85vh] overflow-y-auto rounded-t-2xl border border-slate-700 bg-slate-900 px-4 pt-3 pb-8">
@@ -698,12 +668,12 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
               </div>
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-base font-bold">
-                  {isEnglishCopy ? 'Blocks & steps' : 'ブロックとステップ'}
+                  {t('schedule.title')}
                 </h2>
                 <button
                   type="button"
                   className="btn btn-sm btn-circle btn-ghost"
-                  aria-label={isEnglishCopy ? 'Close' : '閉じる'}
+                  aria-label={t('common.close')}
                   onClick={() => setScheduleOpen(false)}
                 >
                   <FaTimes aria-hidden />
@@ -716,6 +686,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
                 selectedDayId={selectedDayId}
                 currentLessonDayId={currentLessonDayId}
                 isEnglishCopy={isEnglishCopy}
+                locale={audienceLocale}
                 onSelectDay={handleSelectDay}
                 layout="sheet"
               />
@@ -732,15 +703,15 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
           <div className="rounded-xl border border-slate-700 bg-slate-800/80 p-4 space-y-3">
             <div className="flex items-start justify-between gap-2">
               <span className="text-xs font-semibold text-gray-400">
-                {coachingBlockNumberLabel(selectedCycle.cycle_number, isEnglishCopy)}
+                {coachingBlockNumberLabel(selectedCycle.cycle_number, audienceLocale)}
               </span>
               <span className="text-xs font-semibold text-emerald-300 shrink-0">
-                {coachingBlockStepProgressLabel(selectedCycleStepProgress, isEnglishCopy)}
+                {coachingBlockStepProgressLabel(selectedCycleStepProgress, audienceLocale)}
               </span>
             </div>
             <div>
               <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide">
-                {isEnglishCopy ? 'Block goal' : 'ブロックの目標'}
+                {t('schedule.blockGoal')}
               </p>
               <p className="text-base sm:text-lg font-bold mt-1 leading-snug">{goalText}</p>
             </div>
@@ -751,7 +722,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
             >
               <span className="flex items-center gap-2">
                 <FaListOl className="text-violet-300" aria-hidden />
-                {isEnglishCopy ? 'View blocks & steps' : 'ブロックとステップを見る'}
+                {t('schedule.viewBlocksAndSteps')}
               </span>
               <FaChevronDown className="text-gray-500" aria-hidden />
             </button>
@@ -767,6 +738,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
               selectedDayId={selectedDayId}
               currentLessonDayId={currentLessonDayId}
               isEnglishCopy={isEnglishCopy}
+              locale={audienceLocale}
               onSelectDay={onSelectDay}
               layout="sidebar"
             />
@@ -780,9 +752,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
         </div>
 
         <p className="text-xs text-gray-400 leading-relaxed px-1">
-          {isEnglishCopy
-            ? 'Note: Step assignments only count as cleared when opened from this Practice plan tab (playing directly from the Slides tab or main menu will not mark an unfinished step task as complete).'
-            : '※ 練習プランの課題は、この「練習プラン」タブの各課題から開いてプレイしないとクリア扱いになりません（スライドタブや通常メニューから直接プレイした場合は未完了の課題には反映されません）。'}
+          {t('plan.noteOpenFromPlan')}
         </p>
       </div>
       {scheduleSheet}
@@ -793,7 +763,7 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
 const TextReportRow: React.FC<{
   readonly task: CoachingDayTask;
   readonly practiceTaskNames: readonly string[];
-  readonly isEnglishCopy: boolean;
+  readonly locale: AppLocale;
   readonly disabled: boolean;
   readonly reportDraft: string;
   readonly reportBusy: boolean;
@@ -804,15 +774,16 @@ const TextReportRow: React.FC<{
   readonly sharePracticeTasks: boolean;
   readonly onSharePracticeTasksChange: (value: boolean) => void;
   readonly onSubmit: (shareToDiscord: boolean, includePracticeTasks: boolean) => void;
-}> = ({ task, practiceTaskNames, isEnglishCopy, disabled, reportDraft, reportBusy, onDraftChange, diaryChannelName,
+}> = ({ task, practiceTaskNames, locale, disabled, reportDraft, reportBusy, onDraftChange, diaryChannelName,
   shareToDiscord, onShareToDiscordChange, sharePracticeTasks, onSharePracticeTasksChange, onSubmit }) => {
+  const { t } = useTranslation(locale, 'coaching');
   const channel = `#${diaryChannelName ?? ''}`;
-  const label = isEnglishCopy ? 'Practice note' : '練習メモ';
+  const label = t('report.label');
   const requireNote = task.launch_config.requireNote === true;
 
   const practiceTasks = practiceTaskNames.length > 0 ? (
-    <div aria-label={isEnglishCopy ? 'Practice tasks for this day' : 'この日の練習課題'} className="text-xs text-slate-300">
-      <p className="font-medium">{isEnglishCopy ? 'Practice tasks for this day' : 'この日の練習課題'}</p>
+    <div aria-label={t('report.practiceTasksHeading')} className="text-xs text-slate-300">
+      <p className="font-medium">{t('report.practiceTasksHeading')}</p>
       <ul className="list-disc pl-5">
         {practiceTaskNames.map((name, index) => <li key={`${index}-${name}`}>{name}</li>)}
       </ul>
@@ -825,13 +796,13 @@ const TextReportRow: React.FC<{
         <div className="flex items-center gap-3 rounded-lg border border-emerald-700/60 bg-slate-900/40 px-3 py-2.5">
           <span
             className="w-5 text-center font-extrabold text-emerald-400 shrink-0 text-sm"
-            aria-label={isEnglishCopy ? 'Cleared' : '完了'}
+            aria-label={t('readOnly.completed')}
           >
             ○
           </span>
           <span className="flex-1 text-sm font-medium text-gray-200">{label}</span>
           {!task.completion_note ? (
-            <span className="text-xs text-gray-500">{isEnglishCopy ? 'Not entered' : '未入力'}</span>
+            <span className="text-xs text-gray-500">{t('report.notEntered')}</span>
           ) : null}
         </div>
         {practiceTasks}
@@ -847,13 +818,7 @@ const TextReportRow: React.FC<{
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-medium text-gray-200">{label}</span>
         <span className="text-xs text-gray-500">
-          {requireNote
-            ? isEnglishCopy
-              ? 'Required'
-              : '入力必須'
-            : isEnglishCopy
-              ? 'Optional note'
-              : '任意入力'}
+          {requireNote ? t('report.required') : t('report.optional')}
         </span>
       </div>
       {practiceTasks}
@@ -862,7 +827,7 @@ const TextReportRow: React.FC<{
         value={reportDraft}
         disabled={disabled || reportBusy}
         onChange={(event) => onDraftChange(event.target.value)}
-        placeholder={coachingPracticeNotePlaceholder(isEnglishCopy)}
+        placeholder={coachingPracticeNotePlaceholder(locale)}
         className="textarea textarea-bordered textarea-sm w-full bg-slate-950/70 text-sm placeholder:text-gray-500/80"
       />
       {diaryChannelName ? (
@@ -874,9 +839,7 @@ const TextReportRow: React.FC<{
             onChange={(event) => onShareToDiscordChange(event.target.checked)}
             className="checkbox checkbox-xs mt-0.5"
           />
-          <span>{isEnglishCopy
-            ? `Also post this note in Discord ${channel} (visible to channel members)`
-            : `練習メモをDiscordの${channel}にも投稿する（チャンネルのメンバーに公開）`}</span>
+          <span>{t('report.shareDiscord', { channel })}</span>
         </label>
       ) : null}
       {diaryChannelName && shareToDiscord && practiceTaskNames.length > 0 ? (
@@ -888,9 +851,7 @@ const TextReportRow: React.FC<{
             onChange={(event) => onSharePracticeTasksChange(event.target.checked)}
             className="checkbox checkbox-xs mt-0.5"
           />
-          <span>{isEnglishCopy
-            ? 'Also send today’s practice tasks to Discord (task names only)'
-            : '今日の練習課題もDiscordに送る（課題名のみ）'}</span>
+          <span>{t('report.sharePracticeTasks')}</span>
         </label>
       ) : null}
       <button
@@ -902,11 +863,7 @@ const TextReportRow: React.FC<{
           onSubmit(sharing, sharing && sharePracticeTasks && practiceTaskNames.length > 0);
         }}
       >
-        {reportBusy
-          ? '…'
-          : isEnglishCopy
-            ? 'Submit note'
-            : '完了報告する'}
+        {reportBusy ? '…' : t('report.submit')}
       </button>
     </div>
   );

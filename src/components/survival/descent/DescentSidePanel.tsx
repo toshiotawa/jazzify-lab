@@ -6,6 +6,7 @@
  */
 
 import React from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import { cn } from '@/utils/cn';
 import { FaLock, FaCheck, FaPlay, FaVolumeUp } from 'react-icons/fa';
 import {
@@ -19,7 +20,7 @@ import { BlockMeta } from './descentBlocks';
 import type { SurvivalPhrasePreviewStatus } from '@/hooks/useSurvivalPhrasePreview';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { resolveAudienceLocale, resolveFallbackAppLocale } from '@/utils/globalAudience';
 import { playMapBlockDisplayLabel } from '@/utils/playMapCopy';
 
 interface DescentSidePanelProps {
@@ -73,6 +74,8 @@ export const DescentSidePanel: React.FC<DescentSidePanelProps> = ({
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, audienceLocale);
+  const { t } = useTranslation(resolvedLocale, 'game');
   const totalProgressPct = Math.round((totalClearedCount / Math.max(1, totalStages)) * 100);
   const blockProgressPct = activeBlock
     ? Math.round((blockClearedCount / activeBlock.stageCount) * 100)
@@ -86,12 +89,12 @@ export const DescentSidePanel: React.FC<DescentSidePanelProps> = ({
   return (
     <aside
       className="flex h-full w-full flex-col gap-4 overflow-y-auto border border-amber-500/15 bg-gradient-to-b from-[#140c1f]/90 to-[#060410]/95 p-5 text-white font-sans shadow-[inset_0_0_60px_rgba(0,0,0,0.6)] rounded-xl md:rounded-l-none md:rounded-r-xl md:border-l-0"
-      aria-label={isEnglishCopy ? 'Survival info panel' : 'サバイバル情報パネル'}
+      aria-label={t('survival.panelAria')}
     >
       <div className="rounded-lg border border-white/5 bg-black/30 p-3">
         <div className="mb-1 flex items-baseline justify-between">
           <span className="text-[11px] tracking-wider text-gray-400">
-            {isEnglishCopy ? 'TOTAL PROGRESS' : '全体進捗'}
+            {t('play.totalProgress')}
           </span>
           <span className="font-mono text-sm text-amber-200">
             {totalProgressPct}%
@@ -109,7 +112,7 @@ export const DescentSidePanel: React.FC<DescentSidePanelProps> = ({
         <div className="rounded-lg border border-white/5 bg-black/30 p-3">
           <div className="mb-1 flex items-baseline justify-between">
             <span className="text-[11px] tracking-wider text-gray-400">
-              {isEnglishCopy ? 'CURRENT BLOCK' : '現在のブロック'}
+              {t('survival.currentBlock')}
             </span>
             <span className="font-mono text-xs text-gray-300">
               {blockClearedCount} / {activeBlock.stageCount}
@@ -134,21 +137,21 @@ export const DescentSidePanel: React.FC<DescentSidePanelProps> = ({
           <>
             <div className="mb-2 flex items-baseline justify-between gap-2">
               <span className="text-[11px] tracking-widest text-amber-300/80">
-                {isEnglishCopy ? `STAGE ${selectedStage.stageNumber}` : `ステージ ${selectedStage.stageNumber}`}
+                {t('survival.stageNum', { num: selectedStage.stageNumber })}
               </span>
               {selectedStageIsCleared ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] text-emerald-200">
                   <FaCheck className="text-[10px]" />
-                  {isEnglishCopy ? 'Cleared' : 'クリア済'}
+                  {t('defenseTut.cleared')}
                 </span>
               ) : selectedStageIsUnlocked ? (
                 <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] text-amber-200">
-                  {isEnglishCopy ? 'Unlocked' : '解放中'}
+                  {t('survival.unlocked')}
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 rounded-full bg-gray-500/15 px-2 py-0.5 text-[10px] text-gray-400">
                   <FaLock className="text-[10px]" />
-                  {isEnglishCopy ? 'Locked' : '未解放'}
+                  {t('survival.locked')}
                 </span>
               )}
             </div>
@@ -171,10 +174,10 @@ export const DescentSidePanel: React.FC<DescentSidePanelProps> = ({
                 >
                   <FaVolumeUp className="text-sm" />
                   {phrasePreviewStatus === 'loading'
-                    ? (isEnglishCopy ? 'Loading…' : '読み込み中…')
+                    ? (t('controls.loading'))
                     : phrasePreviewStatus === 'playing'
-                      ? (isEnglishCopy ? 'Playing…' : '再生中…')
-                      : (isEnglishCopy ? 'Play demo' : '模範演奏を試聴')}
+                      ? (t('survival.playing'))
+                      : (t('survival.playDemo'))}
                 </button>
                 {phrasePreviewError ? (
                   <p className="mt-1 text-center text-[10px] text-red-300">{phrasePreviewError}</p>
@@ -185,17 +188,17 @@ export const DescentSidePanel: React.FC<DescentSidePanelProps> = ({
             <dl className="mb-3 grid grid-cols-2 gap-2 text-xs">
               <div className="rounded-md bg-white/5 p-2">
                 <dt className="text-[10px] text-gray-400">
-                  {isEnglishCopy ? 'Type' : 'タイプ'}
+                  {t('survival.typeLabel')}
                 </dt>
                 <dd className="mt-0.5 font-bold text-white">
-                  {formatSurvivalStageModeLabel(selectedStage, isEnglishCopy)}
+                  {formatSurvivalStageModeLabel(selectedStage, isEnglishCopy, audienceLocale)}
                 </dd>
               </div>
               {selectedStage.mapCategory === 'basic' && !codeRunPanel && (
                 <>
                   <div className="rounded-md bg-white/5 p-2">
                     <dt className="text-[10px] text-gray-400">
-                      {isEnglishCopy ? 'Chord Type' : 'コードタイプ'}
+                      {t('survival.chordTypeLabel')}
                     </dt>
                     <dd className="mt-0.5 font-bold text-white">
                       {isEnglishCopy ? selectedStage.chordDisplayNameEn : selectedStage.chordDisplayName}
@@ -203,7 +206,7 @@ export const DescentSidePanel: React.FC<DescentSidePanelProps> = ({
                   </div>
                   <div className="rounded-md bg-white/5 p-2">
                     <dt className="text-[10px] text-gray-400">
-                      {isEnglishCopy ? 'Root' : 'ルート'}
+                      {t('survival.rootLabel')}
                     </dt>
                     <dd className="mt-0.5 font-bold text-white">
                       {isEnglishCopy ? selectedStage.rootPatternNameEn : selectedStage.rootPatternName}
@@ -213,7 +216,7 @@ export const DescentSidePanel: React.FC<DescentSidePanelProps> = ({
               )}
               <div className="rounded-md bg-white/5 p-2">
                 <dt className="text-[10px] text-gray-400">
-                  {isEnglishCopy ? 'Total clears' : '累計クリア回数'}
+                  {t('survival.totalClears')}
                 </dt>
                 <dd className="mt-0.5 font-bold text-sky-200">
                   {selectedStageClearCount}
@@ -221,24 +224,20 @@ export const DescentSidePanel: React.FC<DescentSidePanelProps> = ({
               </div>
               <div className="col-span-2 rounded-md bg-white/5 p-2">
                 <dt className="text-[10px] text-gray-400">
-                  {isEnglishCopy ? 'Clear' : 'クリア条件'}
+                  {t('survival.clearLabel')}
                 </dt>
                 <dd className="mt-0.5 text-[11px] font-bold text-emerald-300">
                   {codeRunPanel
-                    ? (isEnglishCopy
-                      ? 'Reach the goal'
-                      : 'ゴールに到達')
+                    ? (t('survival.reachGoal'))
                     : isSurvivalStageDetailBossClearCondition(selectedStage)
-                    ? (isEnglishCopy ? 'Boss x1' : 'ボス x1')
-                    : (isEnglishCopy
-                      ? `90s + ${getStageKillQuotaForStage(selectedStage)} Kills`
-                      : `90秒 + ${getStageKillQuotaForStage(selectedStage)}体`)}
+                    ? (t('survival.bossClearShort'))
+                    : (t('survival.surviveClearShort', { kills: getStageKillQuotaForStage(selectedStage) }))}
                 </dd>
               </div>
               {compositePhrasePanel && selectedStage.compositePhraseSources && (
                 <div className="col-span-2 rounded-md bg-white/5 p-2">
                   <dt className="text-[10px] text-gray-400">
-                    {isEnglishCopy ? 'Phrases' : 'フレーズ番号'}
+                    {t('survival.phrasesLabel')}
                   </dt>
                   <dd className="mt-0.5 text-[11px] font-bold text-amber-100">
                     {selectedStage.compositePhraseSources.join(', ')}
@@ -263,37 +262,29 @@ export const DescentSidePanel: React.FC<DescentSidePanelProps> = ({
                 />
                 <div>
                   <span className="text-xs font-bold text-yellow-300">
-                    {isEnglishCopy ? 'HINT MODE' : 'HINTモード'}
+                    {t('survival.hintModeLabel')}
                   </span>
                   <p className="text-[10px] text-gray-400">
-                    {isEnglishCopy
-                      ? 'Shows keyboard hints. Clears not recorded.'
-                      : '鍵盤ヒント表示。クリア記録はされません。'}
+                    {t('survival.hintModeDesc')}
                   </p>
                 </div>
               </label>
             ) : (
               <div className="mb-3 rounded-md border border-amber-600/30 bg-amber-950/25 p-2.5 text-[10px] leading-relaxed text-amber-100">
-                {isEnglishCopy
-                  ? 'Composite phrase boss only: practice (HINT) mode is unavailable. No score guide during play.'
-                  : '複合フレーズボス専用: 練習(HINT)は利用できません。本番でも譜面ガイドはありません。'}
+                {t('survival.bossDesc')}
               </div>
             )}
 
             {codeRunPanel ? (
               <p className="mb-3 rounded-md border border-cyan-500/25 bg-black/40 p-2.5 text-[10px] leading-relaxed text-cyan-100">
-                {isEnglishCopy
-                  ? 'Auto-run only: your character moves right automatically.'
-                  : 'オート操作のみ: キャラクターは自動で右へ進みます。'}
+                {t('survival.autoOnlyDesc')}
               </p>
             ) : null}
             {!selectedStageIsUnlocked && (
               <div className="mb-2 flex items-center gap-2 rounded-md border border-red-500/20 bg-red-950/20 px-2 py-1.5 text-xs text-red-300">
                 <FaLock />
                 <span>
-                  {isEnglishCopy
-                    ? `Clear Stage ${selectedStage.stageNumber - 1} to unlock`
-                    : `ステージ${selectedStage.stageNumber - 1}をクリアで解放`}
+                  {t('survival.clearPrevStage', { num: selectedStage.stageNumber - 1 })}
                 </span>
               </div>
             )}
@@ -319,23 +310,19 @@ export const DescentSidePanel: React.FC<DescentSidePanelProps> = ({
             >
               {playLocked ? <FaLock /> : <FaPlay />}
               {playLocked
-                ? isEnglishCopy ? 'Upgrade' : 'アップグレード'
-                : isEnglishCopy ? 'Start' : '開始'}
+                ? t('survival.upgrade')
+                : t('play.start')}
             </button>
           </>
         ) : (
           <div className="py-6 text-center text-sm text-gray-400">
-            {isEnglishCopy
-              ? 'Select a stage on the map to see details.'
-              : 'マップ上のステージを選ぶと詳細が表示されます。'}
+            {t('survival.selectStageHint')}
           </div>
         )}
       </div>
 
       <div className="mt-auto text-center text-[10px] tracking-wider text-gray-500">
-        {isEnglishCopy
-          ? 'Scroll / drag the map to explore.'
-          : 'マップをホイール/ドラッグで移動できます。'}
+        {t('survival.panMapHint')}
       </div>
     </aside>
   );

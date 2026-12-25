@@ -183,7 +183,7 @@ export const SurvivalTutorialChordBattleScene: React.FC<SurvivalTutorialChordBat
               h.setSlotBChord(null);
               presentSurvivalTutorialV3Line(
                 scene.dialogue.intro,
-                bindingsRef.current.isEnglishCopy,
+                bindingsRef.current.locale ?? bindingsRef.current.isEnglishCopy,
                 'battle',
                 linePresentationSink,
               );
@@ -196,7 +196,7 @@ export const SurvivalTutorialChordBattleScene: React.FC<SurvivalTutorialChordBat
               h.setOverrides(survivalTutorialChordRevealOverrides(baseline));
               presentSurvivalTutorialV3Line(
                 scene.dialogue.onReveal,
-                bindingsRef.current.isEnglishCopy,
+                bindingsRef.current.locale ?? bindingsRef.current.isEnglishCopy,
                 'battle',
                 linePresentationSink,
               );
@@ -220,7 +220,7 @@ export const SurvivalTutorialChordBattleScene: React.FC<SurvivalTutorialChordBat
               scene.dialogue.onCorrectRemaining,
               survivalTutorialLocalizedWithRemaining(
                 scene.dialogue.onCorrectRemaining,
-                bindingsRef.current.isEnglishCopy,
+                bindingsRef.current.locale ?? bindingsRef.current.isEnglishCopy,
                 remainingAfter,
               ),
               'battle',

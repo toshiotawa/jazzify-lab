@@ -133,44 +133,26 @@ enum LessonNavigationHelpers {
 
         switch resolvedReason {
         case .firstLesson:
-            return locale == .ja
-                ? "これがコースの最初のクエストです。"
-                : "This is the first quest in the course."
+            return L10n.t("nav.firstQuest", locale: locale, namespace: "learning")
         case .lastLesson:
-            return locale == .ja
-                ? "これがコースの最後のクエストです。すべてのクエストを完了されました！"
-                : "This is the last quest. You have finished the course!"
+            return L10n.t("nav.lastQuest", locale: locale, namespace: "learning")
         case .sequentialLock:
-            return locale == .ja
-                ? "先に現在のクエストを完了してください。"
-                : "Complete the current quest before moving to the next one."
+            return L10n.t("nav.completeCurrentFirst", locale: locale, namespace: "learning")
         case .premiumRequired:
             switch courseKind {
             case .mainQuest:
-                return locale == .ja
-                    ? "クエストの続きはプレミアムが必要です。"
-                    : "Quests beyond the free tier require Premium."
+                return L10n.t("nav.needPremiumQuests", locale: locale, namespace: "learning")
             case .softLanding:
-                return locale == .ja
-                    ? "第2ブロック以降はプレミアムが必要です。"
-                    : "Blocks after Block 1 require Premium."
+                return L10n.t("nav.needPremiumBlock2", locale: locale, namespace: "learning")
             case .normal:
-                return locale == .ja
-                    ? "この先はプレミアムが必要です。"
-                    : "Premium is required to continue."
+                return L10n.t("nav.needPremiumAhead", locale: locale, namespace: "learning")
             }
         case .previousBlockIncomplete:
             if let nextLesson {
-                let blockLabel = locale == .ja
-                    ? "ブロック \(nextLesson.blockNumber ?? 1)"
-                    : "Block \(nextLesson.blockNumber ?? 1)"
-                return locale == .ja
-                    ? "次のクエスト（\(blockLabel)）はまだ解放されていません。前のブロックの全クエストを完了してください。"
-                    : "The next quest (\(blockLabel)) is still locked. Complete every quest in the previous block first."
+                let blockLabel = L10n.t("courses.blockLabel", locale: locale, namespace: "learning", params: ["number": String(nextLesson.blockNumber ?? 1)])
+                return L10n.t("nav.nextQuestLockedBlock", locale: locale, namespace: "learning", params: ["block": blockLabel])
             }
-            return locale == .ja
-                ? "次のクエストはまだ解放されていません。現在のブロックの全クエストを完了してください。"
-                : "The next quest is still locked. Complete every quest in the current block first."
+            return L10n.t("nav.nextQuestLocked", locale: locale, namespace: "learning")
         }
     }
 

@@ -10,6 +10,8 @@ describe('landing marketing campaign copy', () => {
     expect(ja.campaign).not.toBeNull();
     expect(ja.campaign?.title).toContain('コーチングプラン');
     expect(ja.campaign?.title).toContain('¥2,027');
+    expect(ja.campaign?.body).toContain('Webからの決済のみ');
+    expect(ja.pricing.notes.join(' ')).toContain('Webからの決済のみ');
     expect(ja.pricing.coachingBundle.price).toBe('¥2,027');
     expect(ja.pricing.coachingBundle.badge).toBe('期間限定キャンペーン');
     expect(ja.pricing.coachingBundle.highlights[0]?.text).toBe(
@@ -30,6 +32,8 @@ describe('landing marketing campaign copy', () => {
     expect(en.campaign).not.toBeNull();
     expect(en.campaign?.title).toContain('Coaching plan');
     expect(en.campaign?.title).toContain('$13');
+    expect(en.campaign?.body).toContain('Web checkout only');
+    expect(en.pricing.notes.join(' ')).toContain('Web checkout only');
     expect(en.pricing.coachingBundle.price).toBe('$13');
     expect(en.pricing.coachingBundle.badge).toBe('Limited-time campaign');
     expect(en.pricing.coachingBundle.highlights[0]?.text).toBe(

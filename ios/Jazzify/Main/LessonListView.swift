@@ -56,7 +56,7 @@ struct MainQuestCourseView: View {
                     Image(systemName: "book.closed")
                         .font(.system(size: 48))
                         .foregroundStyle(.gray)
-                    Text(locale == .ja ? "クエストがありません" : "No quests available")
+                    Text(L10n.t("quest.noQuests", locale: locale, namespace: "learning"))
                         .foregroundStyle(.gray)
                 }
             } else {
@@ -121,10 +121,8 @@ struct MainQuestCourseView: View {
             FeatureInfoModal(
                 icon: "book.fill",
                 iconColor: .purple,
-                title: locale == .ja ? "クエスト" : "Quests",
-                description: locale == .ja
-                    ? "コース形式のクエストで体系的にジャズを学べます。各クエストには動画解説と実習課題があり、課題をクリアすると次のクエストがアンロックされます。ブロックごとに進捗を管理し、段階的にスキルアップできます。"
-                    : "Learn jazz systematically through structured course quests. Each quest includes video explanations and practice tasks. Complete tasks to unlock the next quest. Progress is tracked by blocks, allowing you to level up step by step.",
+                title: L10n.t("quest.title", locale: locale, namespace: "learning"),
+                description: L10n.t("quest.heroDesc", locale: locale, namespace: "learning"),
                 locale: locale
             )
             .presentationDetents([.medium])
@@ -290,16 +288,14 @@ struct MainQuestCourseView: View {
                         Image(systemName: "play.fill")
                             .font(.caption)
                             .foregroundStyle(Color(hex: "c4b5fd"))
-                        Text(locale == .ja ? "続きから始める" : "Continue")
+                        Text(L10n.t("quest.continue", locale: locale, namespace: "learning"))
                             .font(.title3.bold())
                             .foregroundStyle(.white)
                     }
-                    Text("\(locale == .ja ? "チャプター" : "Chapter") \(state.currentBlock.blockNumber): \(state.currentBlock.title)")
+                    Text("\(L10n.t("quest.chapterNum", locale: locale, namespace: "learning", params: ["num": String(state.currentBlock.blockNumber)])): \(state.currentBlock.title)")
                         .font(.subheadline)
                         .foregroundStyle(Color(hex: "e9d5ff"))
-                    Text(locale == .ja
-                         ? "クエスト \(state.currentBlock.completedCount) / \(state.currentBlock.totalCount)"
-                         : "Quest \(state.currentBlock.completedCount) / \(state.currentBlock.totalCount)")
+                    Text(L10n.t("quest.progressCount", locale: locale, namespace: "learning", params: ["done": String(state.currentBlock.completedCount), "total": String(state.currentBlock.totalCount)]))
                         .font(.caption)
                         .foregroundStyle(Color(hex: "c4b5fd"))
                     progressBar(done: state.currentBlock.completedCount, total: state.currentBlock.totalCount)
@@ -335,17 +331,11 @@ struct MainQuestCourseView: View {
                     .foregroundStyle(.yellow)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(block1Completed
-                         ? (locale == .ja
-                            ? "第1ブロックをクリアしました。タップしてプレミアムへ →"
-                            : "Block 1 complete. Tap for Premium →")
-                         : (locale == .ja
-                            ? "フリーはフレーズディフェンスの第1ブロックまで"
-                            : "Free: Phrase Defense Block 1"))
+                         ? (L10n.t("quest.freeBlock1Cleared", locale: locale, namespace: "learning"))
+                         : (L10n.t("quest.freeBlock1Only", locale: locale, namespace: "learning")))
                         .font(.caption.bold())
                         .foregroundStyle(.white)
-                    Text(locale == .ja
-                         ? "プレミアムで第2ブロック以降・クエスト・トレーニング →"
-                         : "Phrase Defense Block 2 on, Quests & Training →")
+                    Text(L10n.t("quest.premiumMore", locale: locale, namespace: "learning"))
                         .font(.caption2)
                         .foregroundStyle(Color(hex: "fde68a"))
                 }
@@ -443,7 +433,7 @@ struct MainQuestCourseView: View {
         return VStack(alignment: .leading, spacing: 10) {
             sectionHeader(
                 icon: "book",
-                title: locale == .ja ? "チャプター" : "Chapters"
+                title: L10n.t("quest.chapters", locale: locale, namespace: "learning")
             )
 
             Group {
@@ -492,7 +482,7 @@ struct MainQuestCourseView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 8))
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(locale == .ja ? "チャプター" : "Chapter") \(block.blockNumber)")
+                    Text(L10n.t("quest.chapterNum", locale: locale, namespace: "learning", params: ["num": String(block.blockNumber)]))
                         .font(.caption2)
                         .foregroundStyle(Color(hex: "c4b5fd").opacity(0.8))
                     Text(block.title)
@@ -539,7 +529,7 @@ struct MainQuestCourseView: View {
         return VStack(alignment: .leading, spacing: 10) {
             sectionHeader(
                 icon: "flag.checkered",
-                title: locale == .ja ? "現在の章の詳細" : "Current Chapter Detail"
+                title: L10n.t("quest.chapterDetail", locale: locale, namespace: "learning")
             )
             ZStack(alignment: .leading) {
                 QuestStageArtwork(stageNumber: block.stageNumber, rectangular: true)
@@ -549,7 +539,7 @@ struct MainQuestCourseView: View {
                     endPoint: .trailing
                 )
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("\(locale == .ja ? "チャプター" : "Chapter") \(block.blockNumber)")
+                    Text(L10n.t("quest.chapterNum", locale: locale, namespace: "learning", params: ["num": String(block.blockNumber)]))
                         .font(.caption)
                         .foregroundStyle(Color(hex: "c4b5fd"))
                     Text(block.title)
@@ -562,9 +552,7 @@ struct MainQuestCourseView: View {
                             .lineLimit(2)
                     }
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(locale == .ja
-                             ? "クリア済みクエスト \(block.completedCount) / \(block.totalCount)"
-                             : "Quests cleared \(block.completedCount) / \(block.totalCount)")
+                        Text(L10n.t("quest.clearedCount", locale: locale, namespace: "learning", params: ["done": String(block.completedCount), "total": String(block.totalCount)]))
                             .font(.caption2.bold())
                             .foregroundStyle(Color(hex: "bbf7d0"))
                         progressBar(done: block.completedCount, total: block.totalCount)
@@ -921,7 +909,7 @@ struct MainQuestCourseView: View {
     private func blockTitle(_ lesson: Lesson?, blockNumber: Int) -> String {
         if locale != .ja, let en = lesson?.blockNameEn, !en.isEmpty { return en }
         if let name = lesson?.blockName, !name.isEmpty { return name }
-        return locale == .ja ? "チャプター \(blockNumber)" : "Chapter \(blockNumber)"
+        return L10n.t("quest.chapterNum", locale: locale, namespace: "learning", params: ["num": String(blockNumber)])
     }
 
     private func blockDescription(_ lesson: Lesson?) -> String? {
@@ -1527,7 +1515,7 @@ struct LessonDetailView: View {
                     Button {
                         quickLookDocument = nil
                     } label: {
-                        Text(locale == .ja ? "閉じる" : "Close")
+                        Text(L10n.t("quest.close", locale: locale, namespace: "learning"))
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.primary)
                             .padding(.horizontal, 14)
@@ -1560,14 +1548,14 @@ struct LessonDetailView: View {
                 )
             }
             .confirmationDialog(
-                locale == .ja ? "このレッスンをクリア扱いにしますか？" : "Mark this lesson cleared?",
+                L10n.t("quest.forceClearConfirmTitle", locale: locale, namespace: "learning"),
                 isPresented: $showForceClearConfirm,
                 titleVisibility: .visible
             ) {
-                Button(locale == .ja ? "クリア扱いにする" : "Mark cleared") {
+                Button(L10n.t("quest.forceClearConfirmBtn", locale: locale, namespace: "learning")) {
                     Task { await applyForceClear() }
                 }
-                Button(locale == .ja ? "キャンセル" : "Cancel", role: .cancel) {
+                Button(L10n.t("quest.cancel", locale: locale, namespace: "learning"), role: .cancel) {
                     showForceClearConfirm = false
                 }
             } message: {
@@ -1592,7 +1580,7 @@ struct LessonDetailView: View {
     private var lessonDetailWithQuestSheets: some View {
         lessonDetailWithReloadHooks
             .alert(
-                locale == .ja ? "お知らせ" : "Notice",
+                L10n.t("quest.notice", locale: locale, namespace: "learning"),
                 isPresented: Binding(
                     get: { alertMessage != nil },
                     set: { if !$0 { alertMessage = nil } }
@@ -1661,7 +1649,7 @@ struct LessonDetailView: View {
             }
             .sheet(item: $taskClearNextStepTarget, onDismiss: runPendingPresentation) { target in
                 TaskClearNextStepSheet(
-                    nextTaskTitle: target.localizedTitle(locale) ?? (locale == .ja ? "次の課題" : "Next task"),
+                    nextTaskTitle: target.localizedTitle(locale) ?? L10n.t("quest.nextTask", locale: locale, namespace: "learning"),
                     locale: locale,
                     mode: taskClearPromptMode,
                     onNext: {
@@ -1730,9 +1718,7 @@ struct LessonDetailView: View {
                             )
                         } catch {
                             await MainActor.run {
-                                alertMessage = locale == .ja
-                                    ? "進捗の保存に失敗しました。"
-                                    : "Failed to save progress."
+                                alertMessage = L10n.t("quest.saveFailed", locale: locale, namespace: "learning")
                             }
                         }
                     }
@@ -1755,9 +1741,7 @@ struct LessonDetailView: View {
                             )
                         } catch {
                             await MainActor.run {
-                                alertMessage = locale == .ja
-                                    ? "進捗の保存に失敗しました。"
-                                    : "Failed to save progress."
+                                alertMessage = L10n.t("quest.saveFailed", locale: locale, namespace: "learning")
                             }
                         }
                     }
@@ -1781,9 +1765,7 @@ struct LessonDetailView: View {
                             )
                         } catch {
                             await MainActor.run {
-                                alertMessage = locale == .ja
-                                    ? "進捗の保存に失敗しました。"
-                                    : "Failed to save progress."
+                                alertMessage = L10n.t("quest.saveFailed", locale: locale, namespace: "learning")
                             }
                         }
                     }
@@ -1893,7 +1875,7 @@ struct LessonDetailView: View {
                 )
             }
             .confirmationDialog(
-                locale == .ja ? "ディフェンス" : "Defense",
+                L10n.t("quest.defenseLabel", locale: locale, namespace: "learning"),
                 isPresented: Binding(
                     get: { defensePrep != nil },
                     set: { if !$0 { defensePrep = nil } }
@@ -1901,7 +1883,7 @@ struct LessonDetailView: View {
                 titleVisibility: .visible,
                 presenting: defensePrep
             ) { prep in
-                Button(locale == .ja ? "練習（記録なし）" : "Practice (not recorded)") {
+                Button(L10n.t("quest.practiceNoRecord", locale: locale, namespace: "learning")) {
                     let selected = prep
                     defensePrep = nil
                     isLaunchingGame = true
@@ -1911,7 +1893,7 @@ struct LessonDetailView: View {
                         defenseLessonLaunch = DefenseLessonLaunch(prep: selected, practiceMode: true)
                     }
                 }
-                Button(locale == .ja ? "本番" : "Performance") {
+                Button(L10n.t("quest.performanceMode", locale: locale, namespace: "learning")) {
                     let selected = prep
                     defensePrep = nil
                     isLaunchingGame = true
@@ -1921,7 +1903,7 @@ struct LessonDetailView: View {
                         defenseLessonLaunch = DefenseLessonLaunch(prep: selected, practiceMode: false)
                     }
                 }
-                Button(locale == .ja ? "キャンセル" : "Cancel", role: .cancel) {
+                Button(L10n.t("quest.cancel", locale: locale, namespace: "learning"), role: .cancel) {
                     defensePrep = nil
                 }
             } message: { prep in
@@ -1948,13 +1930,13 @@ struct LessonDetailView: View {
                         clearConditions: launch.prep.clearConditions
                     ),
                     locale: locale,
-                    backButtonLabel: locale == .ja ? "クエストに戻る" : "Back to quest",
+                    backButtonLabel: L10n.t("quest.backToQuest", locale: locale, namespace: "learning"),
                     onClose: { defenseLessonLaunch = nil }
                 )
                 .id(launch.id)
             }
             .confirmationDialog(
-                locale == .ja ? "トレーニング" : "Training",
+                L10n.t("quest.trainingLabel", locale: locale, namespace: "learning"),
                 isPresented: Binding(
                     get: { trainingPrep != nil },
                     set: { if !$0 { trainingPrep = nil } }
@@ -1962,7 +1944,7 @@ struct LessonDetailView: View {
                 titleVisibility: .visible,
                 presenting: trainingPrep
             ) { prep in
-                Button(locale == .ja ? "練習（記録なし）" : "Practice (not recorded)") {
+                Button(L10n.t("quest.practiceNoRecord", locale: locale, namespace: "learning")) {
                     trainingPrep = nil
                     isLaunchingGame = true
                     trainingLessonLaunch = TrainingLessonLaunch(
@@ -1973,7 +1955,7 @@ struct LessonDetailView: View {
                         clearConditions: prep.clearConditions
                     )
                 }
-                Button(locale == .ja ? "本番" : "Performance") {
+                Button(L10n.t("quest.performanceMode", locale: locale, namespace: "learning")) {
                     trainingPrep = nil
                     isLaunchingGame = true
                     trainingLessonLaunch = TrainingLessonLaunch(
@@ -1984,7 +1966,7 @@ struct LessonDetailView: View {
                         clearConditions: prep.clearConditions
                     )
                 }
-                Button(locale == .ja ? "キャンセル" : "Cancel", role: .cancel) {
+                Button(L10n.t("quest.cancel", locale: locale, namespace: "learning"), role: .cancel) {
                     trainingPrep = nil
                 }
             } message: { prep in
@@ -2077,9 +2059,9 @@ struct LessonDetailView: View {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.system(size: 42))
                         .foregroundStyle(.orange)
-                    Text(locale == .ja ? "クエスト詳細の読み込みに失敗しました" : "Failed to load quest details")
+                    Text(L10n.t("quest.loadDetailFailed", locale: locale, namespace: "learning"))
                         .foregroundStyle(.white)
-                    Button(locale == .ja ? "再読み込み" : "Retry") {
+                    Button(L10n.t("quest.retry", locale: locale, namespace: "learning")) {
                         Task { await loadLessonDetail() }
                     }
                     .buttonStyle(.borderedProminent)
@@ -2114,7 +2096,7 @@ struct LessonDetailView: View {
         } catch {
             await MainActor.run {
                 attachmentActionBusyId = nil
-                alertMessage = locale == .ja ? "ファイルを開けませんでした。" : "Could not open the file."
+                alertMessage = L10n.t("quest.openFileFailed", locale: locale, namespace: "learning")
             }
         }
     }
@@ -2133,9 +2115,7 @@ struct LessonDetailView: View {
         } catch {
             await MainActor.run {
                 attachmentActionBusyId = nil
-                alertMessage = locale == .ja
-                    ? "ファイルを読み込めませんでした。"
-                    : "Could not prepare the file to save or share."
+                alertMessage = L10n.t("quest.readFileFailed", locale: locale, namespace: "learning")
             }
         }
     }
@@ -2160,9 +2140,7 @@ struct LessonDetailView: View {
         } catch {
             await MainActor.run {
                 osmdScoreExportBusyRequirementId = nil
-                alertMessage = locale == .ja
-                    ? "譜面PDFの作成に失敗しました。"
-                    : "Could not create score PDF."
+                alertMessage = L10n.t("quest.pdfFailed", locale: locale, namespace: "learning")
             }
         }
     }
@@ -2185,7 +2163,7 @@ struct LessonDetailView: View {
                 Spacer()
 
                 if isQuestCompletedForUi {
-                    Text(locale == .ja ? "完了" : "Done")
+                    Text(L10n.t("quest.done", locale: locale, namespace: "learning"))
                         .font(.caption.bold())
                         .foregroundStyle(.green)
                         .padding(.horizontal, 10)
@@ -2203,7 +2181,7 @@ struct LessonDetailView: View {
                     .foregroundStyle(.gray)
                 if let blockNumber = activeLesson.blockNumber {
                     Label(
-                        locale == .ja ? "ブロック \(blockNumber)" : "Block \(blockNumber)",
+                        L10n.t("quest.blockNum", locale: locale, namespace: "learning", params: ["num": String(blockNumber)]),
                         systemImage: "square.grid.2x2"
                     )
                     .font(.caption)
@@ -2218,7 +2196,7 @@ struct LessonDetailView: View {
 
     private func assignmentCard(_ assignment: String) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(locale == .ja ? "課題説明" : "Assignment")
+            Text(L10n.t("quest.assignment", locale: locale, namespace: "learning"))
                 .font(.headline)
                 .foregroundStyle(.white)
             ExternalHttpsText(text: assignment)
@@ -2233,12 +2211,12 @@ struct LessonDetailView: View {
 
     private var requirementsCard: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(locale == .ja ? "実習課題" : "Tasks")
+            Text(L10n.t("quest.tasks", locale: locale, namespace: "learning"))
                 .font(.headline)
                 .foregroundStyle(.white)
 
             if sortedRequirements.isEmpty {
-                Text(locale == .ja ? "実習課題がありません" : "No tasks")
+                Text(L10n.t("quest.noTasks", locale: locale, namespace: "learning"))
                     .foregroundStyle(.gray)
             } else {
                 ForEach(Array(sortedRequirements.enumerated()), id: \.element.id) { index, requirement in
@@ -2283,19 +2261,13 @@ struct LessonDetailView: View {
             let clearedDays = progressRow?.clearDates.count ?? 0
             let dailyCount = requirement.clearConditions?.dailyCount ?? 1
             if dailyCount > 1 {
-                displayProgress = locale == .ja
-                    ? "\(clearedDays)日クリア / 必要\(requiredCount)日（1日\(dailyCount)回）"
-                    : "\(clearedDays) of \(requiredCount) days cleared (\(dailyCount) per day)"
+                displayProgress = L10n.t("quest.daysDailyProgress", locale: locale, namespace: "learning", params: ["cleared": String(clearedDays), "required": String(requiredCount), "daily": String(dailyCount)])
             } else {
-                displayProgress = locale == .ja
-                    ? "\(clearedDays)日クリア / 必要\(requiredCount)日"
-                    : "\(clearedDays) of \(requiredCount) days cleared"
+                displayProgress = L10n.t("quest.daysProgress", locale: locale, namespace: "learning", params: ["cleared": String(clearedDays), "required": String(requiredCount)])
             }
         } else {
             let clearedCount = progressRow?.clearCount ?? 0
-            displayProgress = locale == .ja
-                ? "\(clearedCount)回クリア / 必要\(requiredCount)回"
-                : "\(clearedCount) of \(requiredCount) clears"
+            displayProgress = L10n.t("quest.countProgress", locale: locale, namespace: "learning", params: ["cleared": String(clearedCount), "required": String(requiredCount)])
         }
 
         return VStack(alignment: .leading, spacing: 10) {
@@ -2305,9 +2277,7 @@ struct LessonDetailView: View {
                         .font(.subheadline.bold())
                         .foregroundStyle(.white)
                     if !isClearRequired {
-                        Text(locale == .ja
-                             ? "この課題はクリア必須ではありません。"
-                             : "This task is not required to clear.")
+                        Text(L10n.t("quest.optionalTask", locale: locale, namespace: "learning"))
                             .font(.caption)
                             .foregroundStyle(Color(hex: "fde68a"))
                             .padding(10)
@@ -2333,7 +2303,7 @@ struct LessonDetailView: View {
                 if isTrainingGoalSet {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
-                            Text(locale == .ja ? "進捗" : "Progress")
+                            Text(L10n.t("quest.progress", locale: locale, namespace: "learning"))
                                 .font(.caption)
                                 .foregroundStyle(.gray)
                             Spacer()
@@ -2347,7 +2317,7 @@ struct LessonDetailView: View {
                     }
                 } else {
                     HStack {
-                        Text(locale == .ja ? "進捗" : "Progress")
+                        Text(L10n.t("quest.progress", locale: locale, namespace: "learning"))
                             .font(.caption)
                             .foregroundStyle(.gray)
                         Spacer()
@@ -2360,9 +2330,7 @@ struct LessonDetailView: View {
             }
 
             if requirement.isSurvivalTutorial == true || requirement.isEarTrainingTutorial == true {
-                Text(locale == .ja
-                     ? "ガイド体験を最後まで進めるとクリアになります。"
-                     : "Complete the guided experience to clear this task.")
+                Text(L10n.t("quest.guideCompleteHint", locale: locale, namespace: "learning"))
                     .font(.caption2)
                     .foregroundStyle(.gray)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -2381,8 +2349,8 @@ struct LessonDetailView: View {
                 let tl = bs.timeLimitSec ?? 0
                 let pq = bs.popQuota ?? 0
                 if tl > 0 && pq > 0 {
-                    let taskPrefix = locale == .ja ? "課題タイプ" : "Task type"
-                    let clearPrefix = locale == .ja ? "クリア条件" : "Clear"
+                    let taskPrefix = L10n.t("quest.taskType", locale: locale, namespace: "learning")
+                    let clearPrefix = L10n.t("quest.clearCond", locale: locale, namespace: "learning")
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(taskPrefix): \(bs.lessonRequirementModeLabel(locale: locale))")
                             .font(.caption2)
@@ -2397,8 +2365,8 @@ struct LessonDetailView: View {
             }
 
             if requirement.isVideoLesson == true, let vs = requirement.videoLessonStage {
-                let taskPrefix = locale == .ja ? "課題タイプ" : "Task type"
-                let clearPrefix = locale == .ja ? "クリア条件" : "Clear"
+                let taskPrefix = L10n.t("quest.taskType", locale: locale, namespace: "learning")
+                let clearPrefix = L10n.t("quest.clearCond", locale: locale, namespace: "learning")
                 let ratio = Int(round(vs.effectiveRequiredWatchRatio * 100))
                 let durationHint: String? = {
                     let sec = locale != .ja
@@ -2406,14 +2374,12 @@ struct LessonDetailView: View {
                         : vs.durationSec
                     guard let sec, sec > 0 else { return nil }
                     let minutes = max(1, Int((sec / 60.0).rounded()))
-                    return locale == .ja ? "約\(minutes)分" : "about \(minutes) min"
+                    return L10n.t("quest.approxMin", locale: locale, namespace: "learning", params: ["min": String(minutes)])
                 }()
                 let taskBody = durationHint.map {
-                    locale == .ja ? "動画視聴・\($0)" : "Video watch · \($0)"
-                } ?? (locale == .ja ? "動画視聴" : "Video watch")
-                let clearBody = locale == .ja
-                    ? "\(ratio)%以上視聴して完了ボタンを押す"
-                    : "watch at least \(ratio)% then tap Complete"
+                    L10n.t("quest.videoWatch", locale: locale, namespace: "learning") + " · " + $0
+                } ?? (L10n.t("quest.videoWatch", locale: locale, namespace: "learning"))
+                let clearBody = L10n.t("quest.videoWatchRatio", locale: locale, namespace: "learning", params: ["ratio": String(ratio)])
                 VStack(alignment: .leading, spacing: 4) {
                     Text("\(taskPrefix): \(taskBody)")
                         .font(.caption2)
@@ -2434,14 +2400,14 @@ struct LessonDetailView: View {
             }
 
             if requirement.isTraining == true, let training = requirement.training {
-                let taskPrefix = locale == .ja ? "課題タイプ" : "Task type"
-                let clearPrefix = locale == .ja ? "クリア条件" : "Clear"
+                let taskPrefix = L10n.t("quest.taskType", locale: locale, namespace: "learning")
+                let clearPrefix = L10n.t("quest.clearCond", locale: locale, namespace: "learning")
                 let requiredRank = requirement.clearConditions?.rank ?? "C"
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("\(taskPrefix): \(locale == .ja ? "トレーニング" : "Training")")
+                    Text("\(taskPrefix): \(L10n.t("quest.trainingLabel", locale: locale, namespace: "learning"))")
                         .font(.caption2)
                         .foregroundStyle(.gray)
-                    Text("\(clearPrefix): \(locale == .ja ? "本番モードでランク\(requiredRank)以上" : "rank \(requiredRank)+ in performance mode")")
+                    Text("\(clearPrefix): \(L10n.t("quest.trainingRankReq", locale: locale, namespace: "learning", params: ["rank": requiredRank]))")
                         .font(.caption2)
                         .foregroundStyle(.gray)
                     Text(training.localizedTitle(locale))
@@ -2454,7 +2420,7 @@ struct LessonDetailView: View {
 
             if requirement.isTrainingGoalSet == true {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(locale == .ja ? "トレーニング目標セット" : "TRAINING GOAL SET")
+                    Text(L10n.t("quest.goalSetUpper", locale: locale, namespace: "learning"))
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(Color(hex: "c7d2fe"))
                         .padding(.horizontal, 8)
@@ -2465,9 +2431,7 @@ struct LessonDetailView: View {
                                 .stroke(Color(hex: "818cf8").opacity(0.45), lineWidth: 1)
                         )
                         .cornerRadius(6)
-                    Text(locale == .ja
-                         ? "目標セット内の全トレーニングで目標ランク達成"
-                         : "Reach the target rank on every training in this goal set")
+                    Text(L10n.t("quest.goalSetRule", locale: locale, namespace: "learning"))
                         .font(.caption2)
                         .foregroundStyle(.gray)
                 }
@@ -2490,7 +2454,7 @@ struct LessonDetailView: View {
                             Image(systemName: "checkmark.circle.fill")
                                 .foregroundStyle(.green)
                                 .font(.caption)
-                            Text(locale == .ja ? "本日の課題: クリア済み" : "Today: Complete")
+                            Text(L10n.t("quest.todayComplete", locale: locale, namespace: "learning"))
                                 .font(.caption)
                                 .foregroundStyle(.green)
                         }
@@ -2507,15 +2471,11 @@ struct LessonDetailView: View {
                             Image(systemName: "calendar")
                                 .foregroundStyle(.yellow)
                                 .font(.caption)
-                            Text(locale == .ja
-                                 ? "本日の進捗: \(todayCount)/\(dailyCount)回"
-                                 : "Today: \(todayCount)/\(dailyCount)")
+                            Text(L10n.t("quest.todayProgress", locale: locale, namespace: "learning", params: ["today": String(todayCount), "daily": String(dailyCount)]))
                                 .font(.caption)
                                 .foregroundStyle(.yellow)
                             if todayCount > 0 {
-                                Text(locale == .ja
-                                     ? "(あと\(dailyCount - todayCount)回)"
-                                     : "(\(dailyCount - todayCount) left)")
+                                Text(L10n.t("quest.remainingCount", locale: locale, namespace: "learning", params: ["count": String(dailyCount - todayCount)]))
                                     .font(.caption2)
                                     .foregroundStyle(.gray)
                             }
@@ -2546,7 +2506,7 @@ struct LessonDetailView: View {
                         } else {
                             Image(systemName: "arrow.down.circle")
                         }
-                        Text(locale == .ja ? "譜面ダウンロード" : "Download score")
+                        Text(L10n.t("quest.downloadScore", locale: locale, namespace: "learning"))
                         Spacer()
                     }
                     .font(.caption.bold())
@@ -2566,8 +2526,7 @@ struct LessonDetailView: View {
                 HStack {
                     Image(systemName: isCompleted ? "arrow.clockwise" : "play.fill")
                     Text(isCompleted
-                         ? (locale == .ja ? "再挑戦" : "Retry")
-                         : (locale == .ja ? "練習開始" : "Start"))
+                         ? L10n.t("quest.retryShort", locale: locale, namespace: "learning") : L10n.t("quest.startPracticeShort", locale: locale, namespace: "learning"))
                     Spacer()
                 }
                 .font(.subheadline.bold())
@@ -2621,7 +2580,7 @@ struct LessonDetailView: View {
                     Task { await openAttachmentInQuickLook(attachment, remoteURL: remoteURL) }
                 } label: {
                     Label(
-                        locale == .ja ? "開く" : "Open",
+                        L10n.t("quest.open", locale: locale, namespace: "learning"),
                         systemImage: "doc.text.magnifyingglass"
                     )
                     .font(.subheadline.weight(.medium))
@@ -2634,7 +2593,7 @@ struct LessonDetailView: View {
                     Task { await prepareAttachmentForSharing(attachment, remoteURL: remoteURL) }
                 } label: {
                     Label(
-                        locale == .ja ? "保存・共有" : "Save / Share",
+                        L10n.t("quest.saveShare", locale: locale, namespace: "learning"),
                         systemImage: "square.and.arrow.up"
                     )
                     .font(.subheadline.weight(.medium))
@@ -2656,7 +2615,7 @@ struct LessonDetailView: View {
 
     private var videosCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(locale == .ja ? "動画" : "Videos")
+            Text(L10n.t("quest.videos", locale: locale, namespace: "learning"))
                 .font(.headline)
                 .foregroundStyle(.white)
 
@@ -2678,7 +2637,7 @@ struct LessonDetailView: View {
                                 .foregroundStyle(.white)
                             Spacer()
                             if index == currentVideoIndex {
-                                Text(locale == .ja ? "再生中" : "Playing")
+                                Text(L10n.t("quest.playing", locale: locale, namespace: "learning"))
                                     .font(.caption2.bold())
                                     .foregroundStyle(.white)
                             }
@@ -2709,7 +2668,7 @@ struct LessonDetailView: View {
 
     private var attachmentsCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(locale == .ja ? "添付ファイル" : "Attachments")
+            Text(L10n.t("quest.attachments", locale: locale, namespace: "learning"))
                 .font(.headline)
                 .foregroundStyle(.white)
 
@@ -2721,9 +2680,7 @@ struct LessonDetailView: View {
 
             if hiddenAttachmentCount > 0 {
                 Text(
-                    locale == .ja
-                    ? "プラチナ/ブラック会員限定の添付ファイルが \(hiddenAttachmentCount) 件あります。"
-                    : "\(hiddenAttachmentCount) attachment(s) require Platinum or Black membership."
+                    L10n.t("quest.hiddenAttachments", locale: locale, namespace: "learning", params: ["count": String(hiddenAttachmentCount)])
                 )
                 .font(.caption)
                 .foregroundStyle(.purple)
@@ -2753,7 +2710,7 @@ struct LessonDetailView: View {
             HStack(spacing: 8) {
                 Image(systemName: "flag.checkered")
                     .foregroundStyle(Color(hex: "fbbf24"))
-                Text(locale == .ja ? "最後のステップ" : "Final step")
+                Text(L10n.t("quest.finalStep", locale: locale, namespace: "learning"))
                     .font(.headline)
                     .foregroundStyle(.white)
             }
@@ -2812,14 +2769,14 @@ struct LessonDetailView: View {
 
             if courseMeta?.coachingOnly == true, appState.profile?.isAdmin == true {
                 HStack {
-                    Text(locale == .ja ? "クリア対象" : "Clear for")
+                    Text(L10n.t("quest.clearTarget", locale: locale, namespace: "learning"))
                         .font(.caption)
                         .foregroundStyle(.gray)
-                    Text(forceClearTargetUserId == nil ? (locale == .ja ? "自分" : "You") : forceClearTargetLabel)
+                    Text(forceClearTargetUserId == nil ? L10n.t("quest.selfLabel", locale: locale, namespace: "learning") : forceClearTargetLabel)
                         .font(.caption.bold())
                         .foregroundStyle(.white)
                     Spacer()
-                    Button(locale == .ja ? "変更" : "Change") {
+                    Button(L10n.t("quest.change", locale: locale, namespace: "learning")) {
                         showForceClearUserPicker = true
                     }
                     .font(.caption.bold())
@@ -2832,7 +2789,7 @@ struct LessonDetailView: View {
                 } label: {
                     HStack {
                         Image(systemName: "checkmark.seal")
-                        Text(locale == .ja ? "レッスンをクリア扱いにする" : "Mark lesson cleared")
+                        Text(L10n.t("quest.forceClearLabel", locale: locale, namespace: "learning"))
                         Spacer()
                     }
                     .font(.subheadline.bold())
@@ -2847,7 +2804,7 @@ struct LessonDetailView: View {
             }
 
             if showLessonForceClearedNote {
-                Text(locale == .ja ? "強制クリア済み（XPなし）" : "Marked cleared without XP.")
+                Text(L10n.t("quest.forceClearDoneNoXp", locale: locale, namespace: "learning"))
                     .font(.caption)
                     .foregroundStyle(Color(hex: "fde68a"))
             }
@@ -2860,38 +2817,30 @@ struct LessonDetailView: View {
     private var completionCalloutText: String {
         switch completionUiState {
         case .ready:
-            return locale == .ja
-                ? "課題のクリアや動画の視聴だけでは完了になりません。ここを押して初めてクエスト完了となり、次に進めます。"
-                : "Clearing tasks or watching videos alone does not finish the quest. Tap here to mark it complete and move on."
+            return L10n.t("quest.forceClearDesc", locale: locale, namespace: "learning")
         case .blocked:
-            return locale == .ja
-                ? "すべての実習課題をクリアしてから、下のボタンで完了してください。"
-                : "Clear all practice tasks first, then tap the button below to finish."
+            return L10n.t("quest.completeAllTasksFirst", locale: locale, namespace: "learning")
         case .completed:
-            return locale == .ja
-                ? "このクエストは完了済みです。"
-                : "This quest is already complete."
+            return L10n.t("quest.alreadyCompleted", locale: locale, namespace: "learning")
         case .submitting:
-            return locale == .ja
-                ? "進捗を保存しています…"
-                : "Saving your progress…"
+            return L10n.t("quest.savingProgress", locale: locale, namespace: "learning")
         }
     }
 
     private var completionButtonPrimaryText: String {
         switch completionUiState {
         case .completed:
-            return locale == .ja ? "クエスト完了済み" : "Quest completed"
+            return L10n.t("quest.questCompleted", locale: locale, namespace: "learning")
         case .submitting:
-            return locale == .ja ? "完了処理中…" : "Completing…"
+            return L10n.t("quest.completing", locale: locale, namespace: "learning")
         case .ready, .blocked:
-            return locale == .ja ? "クエストを完了する" : "Complete this quest"
+            return L10n.t("quest.completeQuestBtn", locale: locale, namespace: "learning")
         }
     }
 
     private var completionButtonSecondaryText: String? {
         completionUiState == .ready
-            ? (locale == .ja ? "次のクエストを解放" : "Unlock the next quest")
+            ? (L10n.t("quest.unlockNext", locale: locale, namespace: "learning"))
             : nil
     }
 
@@ -3319,7 +3268,7 @@ struct LessonDetailView: View {
         let stage: SurvivalStageDefinition?
         if hasInlineComposite, let compositeConfig = requirement.survivalCompositeConfig {
             stage = SurvivalLessonConfig.buildLessonCompositeStageDefinition(
-                title: requirement.title ?? (locale == .ja ? "複合フレーズ課題" : "Composite phrase lesson"),
+                title: requirement.title ?? L10n.t("quest.compositeFallback", locale: locale, namespace: "learning"),
                 titleEn: requirement.titleEn ?? "Composite phrase lesson",
                 config: compositeConfig
             )
@@ -3333,9 +3282,7 @@ struct LessonDetailView: View {
         guard let stage else {
             return SurvivalRequirementDisplayInfo(
                 modeEncounterLine: "",
-                clearCondition: locale == .ja
-                    ? "ステージ未設定（マップと番号、または複合フレーズ設定を確認してください）"
-                    : "Stage not configured (check map/stage number or composite config).",
+                clearCondition: L10n.t("quest.stageNotConfigured", locale: locale, namespace: "learning"),
                 isConfigured: false
             )
         }
@@ -3349,29 +3296,25 @@ struct LessonDetailView: View {
 
         let clearCondition: String
         if stage.playMode == .codeRun {
-            clearCondition = locale == .ja
-                ? "クリア条件: ゴールに到達"
-                : "Clear: reach the goal"
+            clearCondition = L10n.t("quest.clearGoal", locale: locale, namespace: "learning")
         } else if isBossEncounter {
-            clearCondition = locale == .ja ? "クリア条件: ボス撃破" : "Clear: defeat the boss"
+            clearCondition = L10n.t("quest.clearBoss", locale: locale, namespace: "learning")
         } else {
             let timeLimitSec = requirement.survivalLessonOverrides?.timeLimitSec
                 ?? stage.runTimeLimitSec
                 ?? Int(SurvivalConstants.stageTimeLimitSec)
-            clearCondition = locale == .ja
-                ? "クリア条件: \(timeLimitSec)秒生存 + \(killQuota)体撃破"
-                : "Clear: survive \(timeLimitSec)s and defeat \(killQuota) enemies"
+            clearCondition = L10n.t("quest.clearSurvive", locale: locale, namespace: "learning", params: ["sec": String(timeLimitSec), "kills": String(killQuota)])
         }
 
         let encounterLabel: String
         if isBossEncounter {
-            encounterLabel = locale == .ja ? "ボス" : "Boss"
+            encounterLabel = L10n.t("survival.encounterBoss", locale: locale, namespace: "game")
         } else {
             encounterLabel = stage.runPrepEncounterLabel(locale: locale)
         }
 
-        let modeEncounterLine = (locale == .ja ? "出題" : "Mode") + ": \(stage.runPrepModeLabel(locale: locale)) · "
-            + (locale == .ja ? "戦闘" : "Encounter") + ": \(encounterLabel)"
+        let modeEncounterLine = L10n.t("quest.modeWord", locale: locale, namespace: "learning") + ": \(stage.runPrepModeLabel(locale: locale)) · "
+            + L10n.t("quest.encounterWord", locale: locale, namespace: "learning") + ": \(encounterLabel)"
 
         return SurvivalRequirementDisplayInfo(
             modeEncounterLine: modeEncounterLine,
@@ -3404,23 +3347,17 @@ struct LessonDetailView: View {
         let tier = defenseDisplayTierLevel(prep.stage.difficultyLevel)
         var lines: [String] = [
             locale == .ja ? "Lv.\(tier)" : "Lv.\(tier)",
-            locale == .ja
-                ? "クリア条件: 本番モードで撃破ノルマを達成"
-                : "Clear: reach the KO quota in performance mode",
+            L10n.t("quest.clearDefenseQuota", locale: locale, namespace: "learning"),
         ]
         if courseMeta?.coachingOnly != true,
            let stageUUID = UUID(uuidString: prep.stage.id),
            let row = defenseStageClears[stageUUID] {
             if let star = row.bestStarRank {
-                let label = locale == .ja
-                    ? "自己ベスト星: \(DefenseCallResponseTier.formatStarRank(star))"
-                    : "Best stars: \(DefenseCallResponseTier.formatStarRank(star))"
+                let label = L10n.t("quest.bestStar", locale: locale, namespace: "learning", params: ["star": DefenseCallResponseTier.formatStarRank(star)])
                 lines.append(label)
             }
             if let endlessBest = row.bestEndlessEnemiesDefeated, endlessBest > 0 {
-                let label = locale == .ja
-                    ? "エンドレス自己ベスト: \(endlessBest) 体"
-                    : "Endless best: \(endlessBest) KOs"
+                let label = L10n.t("quest.bestEndless", locale: locale, namespace: "learning", params: ["count": String(endlessBest)])
                 lines.append(label)
             }
         }
@@ -3432,27 +3369,23 @@ struct LessonDetailView: View {
         stage: DefenseStageSummary,
         clear: DefenseStageClearSummary?
     ) -> some View {
-        let taskPrefix = locale == .ja ? "課題タイプ" : "Task type"
-        let clearPrefix = locale == .ja ? "クリア条件" : "Clear"
+        let taskPrefix = L10n.t("quest.taskType", locale: locale, namespace: "learning")
+        let clearPrefix = L10n.t("quest.clearCond", locale: locale, namespace: "learning")
         let tier = defenseDisplayTierLevel(stage.difficultyLevel)
         VStack(alignment: .leading, spacing: 4) {
-            Text("\(taskPrefix): \(locale == .ja ? "ディフェンス" : "Defense") (Lv.\(tier))")
+            Text("\(taskPrefix): \(L10n.t("quest.defenseLabel", locale: locale, namespace: "learning")) (Lv.\(tier))")
                 .font(.caption2)
                 .foregroundStyle(.gray)
-            Text("\(clearPrefix): \(locale == .ja ? "本番モードで撃破ノルマを達成" : "reach the KO quota in performance mode")")
+            Text("\(clearPrefix): \(L10n.t("quest.clearDefenseQuota", locale: locale, namespace: "learning"))")
                 .font(.caption2)
                 .foregroundStyle(.gray)
             if let star = clear?.bestStarRank {
-                Text(locale == .ja
-                     ? "自己ベスト星: \(DefenseCallResponseTier.formatStarRank(star))"
-                     : "Best stars: \(DefenseCallResponseTier.formatStarRank(star))")
+                Text(L10n.t("quest.bestStar", locale: locale, namespace: "learning", params: ["star": DefenseCallResponseTier.formatStarRank(star)]))
                     .font(.caption2)
                     .foregroundStyle(Color.yellow.opacity(0.85))
             }
             if let endlessBest = clear?.bestEndlessEnemiesDefeated, endlessBest > 0 {
-                Text(locale == .ja
-                     ? "エンドレス自己ベスト: \(endlessBest) 体"
-                     : "Endless best: \(endlessBest) KOs")
+                Text(L10n.t("quest.bestEndless", locale: locale, namespace: "learning", params: ["count": String(endlessBest)]))
                     .font(.caption2)
                     .foregroundStyle(Color.indigo.opacity(0.85))
             }
@@ -3464,8 +3397,8 @@ struct LessonDetailView: View {
     @ViewBuilder
     private func earTrainingRequirementInfoView(stage: EarTrainingStage) -> some View {
         let mode = stage.mode ?? .phrase
-        let taskPrefix = locale == .ja ? "課題タイプ" : "Task type"
-        let clearPrefix = locale == .ja ? "クリア条件" : "Clear"
+        let taskPrefix = L10n.t("quest.taskType", locale: locale, namespace: "learning")
+        let clearPrefix = L10n.t("quest.clearCond", locale: locale, namespace: "learning")
         VStack(alignment: .leading, spacing: 4) {
             Text("\(taskPrefix): \(mode.lessonDisplayLabel(locale: locale))")
                 .font(.caption2)
@@ -3484,13 +3417,11 @@ struct LessonDetailView: View {
         defer { isCompleting = false }
 
         guard let userId = appState.profile?.id, let courseId = activeLesson.courseId else {
-            alertMessage = locale == .ja ? "ログイン情報を確認できません。" : "Unable to confirm login state."
+            alertMessage = L10n.t("quest.loginRequired", locale: locale, namespace: "learning")
             return
         }
         guard allRequirementsCompleted else {
-            alertMessage = locale == .ja
-                ? "すべての実習課題を完了してからクエストを完了してください。"
-                : "Complete all practice tasks before marking this quest complete."
+            alertMessage = L10n.t("quest.completeAllAlert", locale: locale, namespace: "learning")
             return
         }
 
@@ -3644,7 +3575,7 @@ struct LessonDetailView: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "chevron.left")
-                    Text(locale == .ja ? "前へ" : "Back")
+                    Text(L10n.t("quest.prev", locale: locale, namespace: "learning"))
                         .lineLimit(1)
                 }
                 .font(.subheadline.weight(.semibold))
@@ -3670,13 +3601,13 @@ struct LessonDetailView: View {
                     .background(Color(hex: "475569"))
                     .cornerRadius(10)
             }
-            .accessibilityLabel(locale == .ja ? "クエスト一覧に戻る" : "Back to quest list")
+            .accessibilityLabel(L10n.t("quest.backToListAria", locale: locale, namespace: "learning"))
 
             Button {
                 navigateToNext(from: navigationState)
             } label: {
                 HStack(spacing: 6) {
-                    Text(locale == .ja ? "次へ" : "Next")
+                    Text(L10n.t("quest.next", locale: locale, namespace: "learning"))
                         .lineLimit(1)
                     Image(systemName: "chevron.right")
                 }
@@ -3761,9 +3692,7 @@ struct LessonDetailView: View {
     }
 
     private var forceClearConfirmMessage: String {
-        let base = locale == .ja
-            ? "課題のクリア状態はそのままです。スコア・XP・ランキングには入りません。この操作は取り消せません。"
-            : "Tasks stay as they are. This does not add score, XP, or ranking. It cannot be undone."
+        let base = L10n.t("quest.forceClearWarning", locale: locale, namespace: "learning")
         guard let targetId = forceClearTargetUserId, targetId != appState.profile?.id else {
             return base
         }
@@ -3773,18 +3702,18 @@ struct LessonDetailView: View {
     private var forceClearUserPicker: some View {
         NavigationStack {
             VStack(spacing: 12) {
-                TextField(locale == .ja ? "名前またはメール" : "Name or email", text: $forceClearUserQuery)
+                TextField(L10n.t("quest.nameOrEmail", locale: locale, namespace: "learning"), text: $forceClearUserQuery)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .padding(10)
                     .background(Color(hex: "1e293b"))
                     .cornerRadius(8)
-                Button(locale == .ja ? "検索" : "Search") {
+                Button(L10n.t("quest.search", locale: locale, namespace: "learning")) {
                     Task { await searchForceClearUsers() }
                 }
                 .buttonStyle(.borderedProminent)
                 List {
-                    Button(locale == .ja ? "自分" : "You") {
+                    Button(L10n.t("quest.selfLabel", locale: locale, namespace: "learning")) {
                         forceClearTargetUserId = nil
                         forceClearTargetLabel = ""
                         targetLessonCompleted = nil
@@ -3803,11 +3732,11 @@ struct LessonDetailView: View {
                 .listStyle(.plain)
             }
             .padding()
-            .navigationTitle(locale == .ja ? "対象ユーザー" : "Student")
+            .navigationTitle(L10n.t("quest.studentTitle", locale: locale, namespace: "learning"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(locale == .ja ? "閉じる" : "Close") {
+                    Button(L10n.t("quest.close", locale: locale, namespace: "learning")) {
                         showForceClearUserPicker = false
                     }
                 }
@@ -3819,7 +3748,7 @@ struct LessonDetailView: View {
         do {
             forceClearUserHits = try await SupabaseService.shared.searchProfilesForAdmin(query: forceClearUserQuery)
         } catch {
-            alertMessage = locale == .ja ? "ユーザーを検索できませんでした。" : "Could not search users."
+            alertMessage = L10n.t("quest.searchUsersFailed", locale: locale, namespace: "learning")
         }
     }
 
@@ -3832,7 +3761,7 @@ struct LessonDetailView: View {
             targetLessonClearSource = row?.clearSource
         } catch {
             targetLessonCompleted = nil
-            alertMessage = locale == .ja ? "対象ユーザーの進捗を読み込めませんでした。" : "Could not load that student's progress."
+            alertMessage = L10n.t("quest.loadStudentFailed", locale: locale, namespace: "learning")
         }
     }
 
@@ -3859,7 +3788,7 @@ struct LessonDetailView: View {
                 targetLessonClearSource = "force"
             }
         } catch {
-            alertMessage = locale == .ja ? "クリア扱いにできませんでした。" : "Could not mark this lesson cleared."
+            alertMessage = L10n.t("quest.forceClearFailed", locale: locale, namespace: "learning")
         }
     }
 
@@ -3878,10 +3807,10 @@ struct LessonDetailView: View {
             return "\(index + 1). \(t)"
         }
         if requirement.isSurvivalTutorial == true {
-            return "\(index + 1). \(locale == .ja ? "サバイバルチュートリアル" : "Survival Tutorial")"
+            return "\(index + 1). \(L10n.t("quest.survivalTutorial", locale: locale, namespace: "learning"))"
         }
         if requirement.isEarTrainingTutorial == true {
-            return "\(index + 1). \(locale == .ja ? "耳コピバトルチュートリアル" : "Ear Training Tutorial")"
+            return "\(index + 1). \(L10n.t("quest.earTrainingTutorial", locale: locale, namespace: "learning"))"
         }
         if requirement.isSurvival == true, let stageNumber = requirement.survivalStageNumber {
             let mapCategory = SurvivalMapCategory.resolveLessonMapCategory(requirement.survivalMapCategory)
@@ -3891,7 +3820,7 @@ struct LessonDetailView: View {
                     return "\(index + 1). \(stageName)"
                 }
             }
-            return "\(index + 1). \(locale == .ja ? "サバイバル ステージ" : "Survival Stage") \(stageNumber)"
+            return "\(index + 1). \(L10n.t("quest.survivalStageLabel", locale: locale, namespace: "learning")) \(stageNumber)"
         }
         if requirement.isFantasy, let fantasyStage = requirement.fantasyStage {
             return "\(index + 1). \(fantasyStage.localizedName(locale))"
@@ -3914,11 +3843,11 @@ struct LessonDetailView: View {
         if requirement.isTrainingGoalSet == true, let goalSet = requirement.trainingGoalSet {
             return "\(index + 1). \(goalSet.localizedTitle(locale))"
         }
-        return "\(index + 1). \(locale == .ja ? "課題" : "Task")"
+        return "\(index + 1). \(L10n.t("quest.genericTask", locale: locale, namespace: "learning"))"
     }
 
     private func videoTitle(_ video: LessonVideoResource) -> String {
-        locale == .ja ? "動画 \(video.orderIndex + 1)" : "Video \(video.orderIndex + 1)"
+        L10n.t("quest.videoNum", locale: locale, namespace: "learning", params: ["num": String(video.orderIndex + 1)])
     }
 
     private func todayDateString() -> String {
@@ -3934,7 +3863,7 @@ struct LessonDetailView: View {
 
         let startOfToday = calendar.startOfDay(for: date)
         guard let nextReset = calendar.date(byAdding: .day, value: 1, to: startOfToday) else {
-            return locale == .ja ? "UTC日付リセットまであと0時間0分" : "UTC reset in 0h 0m"
+            return L10n.t("quest.utcReset", locale: locale, namespace: "learning", params: ["h": "0", "m": "0"])
         }
 
         let components = calendar.dateComponents([.hour, .minute], from: date, to: nextReset)
@@ -3942,7 +3871,7 @@ struct LessonDetailView: View {
         let minutes = max(components.minute ?? 0, 0)
 
         if locale == .ja {
-            return "UTC日付リセットまであと\(hours)時間\(minutes)分"
+            return L10n.t("quest.utcReset", locale: locale, namespace: "learning", params: ["h": String(hours), "m": String(minutes)])
         }
         return "UTC reset in \(hours)h \(minutes)m"
     }
@@ -4068,9 +3997,7 @@ struct LessonDetailView: View {
             if SurvivalLessonConfig.lessonSongHasInlineComposite(requirement.survivalCompositeConfig) {
                 guard let compositeConfig = requirement.survivalCompositeConfig else {
                     isLaunchingGame = false
-                    alertMessage = locale == .ja
-                        ? "複合フレーズ設定がありません。"
-                        : "Missing composite phrase configuration."
+                    alertMessage = L10n.t("quest.missingComposite", locale: locale, namespace: "learning")
                     return
                 }
                 Task {
@@ -4083,14 +4010,12 @@ struct LessonDetailView: View {
                     } catch {
                         await MainActor.run {
                             isLaunchingGame = false
-                            alertMessage = locale == .ja
-                                ? "複合フレーズ設定が不正です。"
-                                : "Invalid composite phrase configuration."
+                            alertMessage = L10n.t("quest.invalidComposite", locale: locale, namespace: "learning")
                         }
                         return
                     }
                     let stage = SurvivalLessonConfig.buildLessonCompositeStageDefinition(
-                        title: requirement.title ?? (locale == .ja ? "複合フレーズ課題" : "Composite phrase lesson"),
+                        title: requirement.title ?? L10n.t("quest.compositeFallback", locale: locale, namespace: "learning"),
                         titleEn: requirement.titleEn ?? "Composite phrase lesson",
                         config: compositeConfig
                     )
@@ -4140,7 +4065,7 @@ struct LessonDetailView: View {
 
             guard let stageNumber = requirement.survivalStageNumber else {
                 isLaunchingGame = false
-                alertMessage = locale == .ja ? "サバイバルステージ設定がありません。" : "Missing survival stage setting."
+                alertMessage = L10n.t("quest.missingSurvival", locale: locale, namespace: "learning")
                 return
             }
             let mapCategory = SurvivalMapCategory.resolveLessonMapCategory(requirement.survivalMapCategory)
@@ -4149,9 +4074,7 @@ struct LessonDetailView: View {
                 guard let stage = SurvivalStageCatalog.stage(byNumber: stageNumber, in: mapCategory) else {
                     await MainActor.run {
                         isLaunchingGame = false
-                        alertMessage = locale == .ja
-                            ? "サバイバルステージを読み込めませんでした。"
-                            : "Could not load the survival stage."
+                        alertMessage = L10n.t("quest.loadSurvivalFailed", locale: locale, namespace: "learning")
                     }
                     return
                 }
@@ -4206,7 +4129,7 @@ struct LessonDetailView: View {
         if requirement.isBalloonRush == true {
             guard let stageId = requirement.balloonRushStage?.id ?? requirement.balloonRushStageId else {
                 isLaunchingGame = false
-                alertMessage = locale == .ja ? "風船ラッシュステージがありません。" : "Missing balloon rush stage."
+                alertMessage = L10n.t("quest.missingBalloon", locale: locale, namespace: "learning")
                 return
             }
             Task {
@@ -4214,9 +4137,7 @@ struct LessonDetailView: View {
                     guard let stage = try await SupabaseService.shared.fetchBalloonRushStageById(stageId) else {
                         await MainActor.run {
                             isLaunchingGame = false
-                            alertMessage = locale == .ja
-                                ? "風船ラッシュステージを読み込めませんでした。"
-                                : "Could not load the balloon rush stage."
+                            alertMessage = L10n.t("quest.loadBalloonFailed", locale: locale, namespace: "learning")
                         }
                         return
                     }
@@ -4248,9 +4169,7 @@ struct LessonDetailView: View {
                 } catch {
                     await MainActor.run {
                         isLaunchingGame = false
-                        alertMessage = locale == .ja
-                            ? "風船ラッシュステージの読み込みに失敗しました。"
-                            : "Failed to load balloon rush stage."
+                        alertMessage = L10n.t("quest.loadBalloonFailed", locale: locale, namespace: "learning")
                     }
                 }
             }
@@ -4260,13 +4179,11 @@ struct LessonDetailView: View {
         if requirement.isTraining == true {
             guard let trainingId = requirement.training?.id ?? requirement.trainingId else {
                 isLaunchingGame = false
-                alertMessage = locale == .ja
-                    ? "トレーニングが設定されていません。"
-                    : "Training is not configured."
+                alertMessage = L10n.t("quest.missingTraining", locale: locale, namespace: "learning")
                 return
             }
             let title = requirement.training?.localizedTitle(locale)
-                ?? (locale == .ja ? "トレーニング" : "Training")
+                ?? L10n.t("quest.trainingLabel", locale: locale, namespace: "learning")
             trainingPrep = TrainingPrepContext(
                 trainingId: trainingId,
                 trainingTitle: title,
@@ -4281,9 +4198,7 @@ struct LessonDetailView: View {
         if requirement.isTrainingGoalSet == true {
             guard let goalSetId = requirement.trainingGoalSet?.id ?? requirement.trainingGoalSetId else {
                 isLaunchingGame = false
-                alertMessage = locale == .ja
-                    ? "トレーニング目標セットが設定されていません。"
-                    : "Training goal set is not configured."
+                alertMessage = L10n.t("quest.missingGoalSet", locale: locale, namespace: "learning")
                 return
             }
             trainingGoalSetLaunch = TrainingGoalSetLaunch(
@@ -4297,9 +4212,7 @@ struct LessonDetailView: View {
         if requirement.isDefense == true {
             guard let stageId = requirement.defenseStage?.id ?? requirement.defenseStageId else {
                 isLaunchingGame = false
-                alertMessage = locale == .ja
-                    ? "ディフェンスステージが設定されていません。"
-                    : "Defense stage is not configured."
+                alertMessage = L10n.t("quest.missingDefense", locale: locale, namespace: "learning")
                 return
             }
             let stageIdString = stageId.uuidString.lowercased()
@@ -4318,9 +4231,7 @@ struct LessonDetailView: View {
                     else {
                         await MainActor.run {
                             isLaunchingGame = false
-                            alertMessage = locale == .ja
-                                ? "ディフェンスステージを読み込めませんでした。"
-                                : "Could not load the defense stage."
+                            alertMessage = L10n.t("quest.loadDefenseFailed", locale: locale, namespace: "learning")
                         }
                         return
                     }
@@ -4338,9 +4249,7 @@ struct LessonDetailView: View {
                 } catch {
                     await MainActor.run {
                         isLaunchingGame = false
-                        alertMessage = locale == .ja
-                            ? "ディフェンスステージの読み込みに失敗しました。"
-                            : "Failed to load defense stage."
+                        alertMessage = L10n.t("quest.loadDefenseFailed", locale: locale, namespace: "learning")
                     }
                 }
             }
@@ -4350,14 +4259,12 @@ struct LessonDetailView: View {
         if requirement.isVideoLesson == true {
             guard let stage = requirement.videoLessonStage else {
                 isLaunchingGame = false
-                alertMessage = locale == .ja
-                    ? "動画視聴ステージが設定されていません。"
-                    : "Video lesson stage is not configured."
+                alertMessage = L10n.t("quest.missingVideo", locale: locale, namespace: "learning")
                 return
             }
             guard stage.resolvedVideoURL(locale: locale) != nil else {
                 isLaunchingGame = false
-                alertMessage = locale == .ja ? "動画 URL がありません。" : "Video URL is missing."
+                alertMessage = L10n.t("video.missingUrl", locale: locale, namespace: "learning")
                 return
             }
             videoLessonLaunch = VideoLessonLaunch(
@@ -4372,7 +4279,7 @@ struct LessonDetailView: View {
         if requirement.isFantasy {
             guard let stageId = requirement.fantasyStage?.id ?? requirement.fantasyStageId else {
                 isLaunchingGame = false
-                alertMessage = locale == .ja ? "ファンタジーステージ設定がありません。" : "Missing fantasy stage setting."
+                alertMessage = L10n.t("quest.missingFantasy", locale: locale, namespace: "learning")
                 return
             }
             var fantasyParams: [String: String] = [
@@ -4411,7 +4318,7 @@ struct LessonDetailView: View {
             if requirement.isEarTraining == true {
                 guard let stageId = requirement.earTrainingStage?.id ?? requirement.earTrainingStageId else {
                     isLaunchingGame = false
-                    alertMessage = locale == .ja ? "バトルモードステージ設定がありません。" : "Missing battle mode stage setting."
+                    alertMessage = L10n.t("quest.missingBattle", locale: locale, namespace: "learning")
                     return
                 }
                 let overrideBgm = requirement.survivalLessonOverrides?.bgmUrl?
@@ -4431,7 +4338,7 @@ struct LessonDetailView: View {
             }
 
         isLaunchingGame = false
-        alertMessage = locale == .ja ? "この課題は現在プレイできません。" : "This task is not available to play."
+        alertMessage = L10n.t("quest.taskUnavailable", locale: locale, namespace: "learning")
     }
 
     /// 指定ステージがカタログに無いとき Supabase から再構築する（`SurvivalView.loadProgress` と同様）。
@@ -4472,17 +4379,11 @@ struct LessonDetailView: View {
     private func premiumBlockGateMessage(for courseKind: LessonCourseKind) -> String {
         switch courseKind {
         case .mainQuest:
-            return locale == .ja
-                ? "クエストの続きはプレミアムが必要です。プレミアムプランで続きをプレイできます。"
-                : "Quests beyond the free tier require Premium. Continue with a Premium plan."
+            return L10n.t("quest.premiumRequiredQuest", locale: locale, namespace: "learning")
         case .softLanding:
-            return locale == .ja
-                ? "第2ブロック以降はプレミアムが必要です。プレミアムプランで続きをプレイできます。"
-                : "Blocks after Block 1 require Premium. Continue with a Premium plan."
+            return L10n.t("quest.premiumRequiredBlock2", locale: locale, namespace: "learning")
         case .normal:
-            return locale == .ja
-                ? "この先はプレミアムが必要です。"
-                : "Premium is required to continue."
+            return L10n.t("quest.premiumRequiredGeneric", locale: locale, namespace: "learning")
         }
     }
 

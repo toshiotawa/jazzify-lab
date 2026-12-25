@@ -39,13 +39,11 @@ struct ProfileSetupView: View {
                                 .font(.system(size: 52))
                                 .foregroundStyle(.purple)
 
-                            Text(locale == .ja ? "プロフィール登録" : "Complete your profile")
+                            Text(L10n.t("profile.completeTitle", locale: locale, namespace: "account"))
                                 .font(.title2.bold())
                                 .foregroundStyle(.white)
 
-                            Text(locale == .ja
-                                 ? "ログインできました。続行するにはニックネームを登録してください。"
-                                 : "You are signed in. Add a nickname to continue.")
+                            Text(L10n.t("profile.welcomeSubtitle", locale: locale, namespace: "account"))
                                 .font(.subheadline)
                                 .foregroundStyle(.gray)
                                 .multilineTextAlignment(.center)
@@ -58,12 +56,12 @@ struct ProfileSetupView: View {
 
                         VStack(spacing: 16) {
                             VStack(alignment: .leading, spacing: 8) {
-                                Text(locale == .ja ? "ニックネーム" : "Nickname")
+                                Text(L10n.t("profile.nickname", locale: locale, namespace: "account"))
                                     .font(.subheadline)
                                     .foregroundStyle(.gray)
 
                                 TextField(
-                                    locale == .ja ? "ニックネームを入力" : "Enter a nickname",
+                                    L10n.t("profile.nicknamePlaceholder", locale: locale, namespace: "account"),
                                     text: $nickname
                                 )
                                 .textFieldStyle(.plain)
@@ -80,9 +78,7 @@ struct ProfileSetupView: View {
 
                             Toggle(isOn: $agreed) {
                                 Text(
-                                    locale == .ja
-                                        ? "利用規約とプライバシーポリシーに同意します"
-                                        : "I agree to the Terms of Service and Privacy Policy."
+                                    L10n.t("profile.agreeTermsAndPrivacy", locale: locale, namespace: "account")
                                 )
                                 .font(.footnote)
                                 .foregroundStyle(.white)
@@ -90,22 +86,22 @@ struct ProfileSetupView: View {
                             .tint(.purple)
 
                             HStack(spacing: 16) {
-                                Link(locale == .ja ? "利用規約" : "Terms of Service", destination: termsURL)
+                                Link(L10n.t("profile.termsLink", locale: locale, namespace: "account"), destination: termsURL)
                                     .font(.caption)
-                                Link(locale == .ja ? "プライバシーポリシー" : "Privacy Policy", destination: privacyURL)
+                                Link(L10n.t("profile.privacyLink", locale: locale, namespace: "account"), destination: privacyURL)
                                     .font(.caption)
                             }
                             .foregroundStyle(.purple)
 
                             VStack(alignment: .leading, spacing: 8) {
-                                Text(locale == .ja ? "楽器" : "Instrument")
+                                Text(L10n.t("profile.primaryInstrument", locale: locale, namespace: "account"))
                                     .font(.subheadline)
                                     .foregroundStyle(.gray)
 
                                 Picker("", selection: $usesPianoOrKeyboard) {
-                                    Text(locale == .ja ? "ピアノ / キーボード" : "Piano / Keyboard")
+                                    Text(L10n.t("profile.pianoKeyboard", locale: locale, namespace: "account"))
                                         .tag(true)
-                                    Text(locale == .ja ? "その他の楽器" : "Other instrument")
+                                    Text(L10n.t("profile.otherInstrument", locale: locale, namespace: "account"))
                                         .tag(false)
                                 }
                                 .pickerStyle(.segmented)
@@ -140,7 +136,7 @@ struct ProfileSetupView: View {
                                         ProgressView()
                                             .tint(.white)
                                     } else {
-                                        Text(locale == .ja ? "登録して開始" : "Create profile")
+                                        Text(L10n.t("profile.saveAndStart", locale: locale, namespace: "account"))
                                     }
                                 }
                                 .frame(maxWidth: .infinity)
@@ -151,7 +147,7 @@ struct ProfileSetupView: View {
                             .disabled(isSubmitting || trimmedNickname.isEmpty || !agreed)
 
                             Button(action: handleSignOut) {
-                                Text(locale == .ja ? "ログアウト" : "Sign out")
+                                Text(L10n.t("common.logout", locale: locale))
                                     .frame(maxWidth: .infinity)
                                     .frame(height: 44)
                             }

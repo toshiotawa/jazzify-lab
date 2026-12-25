@@ -81,6 +81,7 @@ final class EarTrainingChordQuizBattleController: ObservableObject {
     let stage: EarTrainingStageDetail
     let lessonContext: EarTrainingLessonContext?
     let isEnglishCopy: Bool
+    private var locale: AppLocale { L10n.resolveFallbackLocale(isEnglishCopy: isEnglishCopy) }
     let hudLabels: EarTrainingBattleHudLabels
     let copy: EarTrainingGameCopy
     /// アバター選択用の論理 ID。
@@ -367,7 +368,7 @@ final class EarTrainingChordQuizBattleController: ObservableObject {
     func startBattle() {
         audio.ensureBattlePianoReady()
         guard !quizQuestions.isEmpty else {
-            statusText = isEnglishCopy ? "No quiz items in stage." : "出題がありません。"
+            statusText = L10n.t("earTraining.noQuizItems", locale: locale, namespace: "game")
             publishSnapshot()
             return
         }
@@ -447,7 +448,7 @@ final class EarTrainingChordQuizBattleController: ObservableObject {
     private func beginQuizPlayingPhrase() {
         cancelCountdownTask()
         gameState = .playingPhrase
-        statusText = isEnglishCopy ? "Go!" : "スタート!"
+        statusText = L10n.t("earTraining.goExcl", locale: locale, namespace: "game")
         attackGaugeStartMono = CACurrentMediaTime()
         enemyAttackGaugePercent = 0
 
@@ -807,7 +808,7 @@ final class EarTrainingChordQuizBattleController: ObservableObject {
         clearStaffShiftQueue()
         gameState = .stageClear
         QuestJinglePlayer.playComplete()
-        statusText = isEnglishCopy ? "CLEAR!" : "クリア!"
+        statusText = L10n.t("earTraining.clearExcl", locale: locale, namespace: "game")
         audio.stopDrumLoop()
         triggerFeedbackFlash(.clear)
         guard let lessonContext, !practiceMode, !progressSaveStarted else {
@@ -835,7 +836,7 @@ final class EarTrainingChordQuizBattleController: ObservableObject {
         clearStaffShiftQueue()
         gameState = .gameOver
         QuestJinglePlayer.playGameOver()
-        statusText = isEnglishCopy ? "Try again" : "残念…"
+        statusText = L10n.t("earTraining.tryAgainEllipsis", locale: locale, namespace: "game")
         audio.stopDrumLoop()
 
         if !practiceMode, let lessonContext, !progressSaveStarted {
@@ -896,7 +897,7 @@ final class EarTrainingChordQuizBattleController: ObservableObject {
         if isEnglishCopy {
             return "Get \(n) correct to clear!"
         }
-        return "\(n)問正解でクリア！"
+        return L10n.t("earTrainingUi.chordQuizIntro", locale: locale, namespace: "game", params: ["count": String(n)])
     }
 
     private func enemyAvatarAssetName() -> String {
@@ -1063,8 +1064,8 @@ final class EarTrainingChordQuizBattleController: ObservableObject {
     }
 
     private var summaryLineForResult: String {
-        let correctLabel = isEnglishCopy ? "Correct" : "正解"
-        let needLabel = isEnglishCopy ? "Need" : "必要"
+        let correctLabel = L10n.t("earTraining.correctShort", locale: locale, namespace: "game")
+        let needLabel = L10n.t("earTraining.needShort", locale: locale, namespace: "game")
         return "\(correctLabel) \(correctCount) / \(needLabel) \(requiredCorrectCount)"
     }
 

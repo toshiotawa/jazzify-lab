@@ -12,6 +12,9 @@ import React, {
 import { OpenSheetMusicDisplay, type IOSMDOptions } from 'opensheetmusicdisplay';
 import { cn } from '@/utils/cn';
 import { useGameStore } from '@/stores/gameStore';
+import type { AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import {
   applyNotationInstrumentToMusicXml,
   getNotationInstrumentPreset,
@@ -74,6 +77,7 @@ interface EarTrainingChordOSMDScoreProps {
   onZoomChange?: (zoom: number) => void;
   onRenderState?: (index: number, xml: string, status: 'loading' | 'ready' | 'error') => void;
   isEnglishCopy: boolean;
+  locale?: AppLocale;
   /** ロビーやリザルト表示中など、譜面を裏に隠したい場合に true。マウントは維持する。 */
   hidden?: boolean;
   /** ロビー時は Phaser より下（`z-0`）、プレイ中は `z-10` など。 */
@@ -272,6 +276,7 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
   onZoomChange,
   onRenderState,
   isEnglishCopy,
+  locale,
   hidden = false,
   scoreZClassName = 'z-10',
   useImperativePlayhead = false,
@@ -282,6 +287,7 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
   drawMeasureNumbers = false,
   onContentHeightFit,
 }, ref) {
+  const { t } = useTranslation(resolveFallbackAppLocale(isEnglishCopy, locale), 'game');
   const notationInstrumentId = useGameStore((state) => state.settings.notationInstrumentId);
   const notationOctaveShift = useGameStore((state) => state.settings.notationOctaveShift);
   const simpleDisplayMode = useGameStore((state) => state.settings.simpleDisplayMode);
@@ -789,7 +795,7 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
     } catch {
       const scoreAlreadyPainted = scorePainted || score.querySelector('svg, canvas') !== null;
       if (shouldShowOsmdRenderError({ isCurrent: isCurrent(), scoreAlreadyPainted })) {
-        setRenderError(isEnglishCopy ? 'Could not render MusicXML.' : 'MusicXMLを表示できませんでした');
+        setRenderError(t('earTraining.musicXmlRenderFailed'));
         setLayout(EMPTY_LAYOUT);
         setRenderProgress(undefined);
       }
@@ -804,7 +810,7 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
     drawMeasureNumbers,
     onRenderState,
     renderKeyValue,
-    isEnglishCopy,
+    t,
     musicXmlText,
     mobileLandscapeOsmdShrink,
     osmdDisplayMusicXml,
@@ -1015,7 +1021,7 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
     >
       <button
         type="button"
-        aria-label={isEnglishCopy ? 'Zoom in' : '拡大'}
+        aria-label={t('earTraining.zoomInAria')}
         disabled={userZoom >= EAR_TRAINING_OSMD_USER_ZOOM_MAX}
         className={cn(
           'flex h-7 min-w-[1.75rem] items-center justify-center rounded border border-white/20 bg-white/10',
@@ -1032,7 +1038,7 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
       </span>
       <button
         type="button"
-        aria-label={isEnglishCopy ? 'Zoom out' : '縮小'}
+        aria-label={t('earTraining.zoomOutAria')}
         disabled={userZoom <= EAR_TRAINING_OSMD_USER_ZOOM_MIN}
         className={cn(
           'flex h-7 min-w-[1.75rem] items-center justify-center rounded border border-white/20 bg-white/10',
@@ -1111,7 +1117,7 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
         <div className="absolute inset-0 grid place-items-center bg-slate-950/35 px-6 text-center">
           <div className="w-full max-w-xs space-y-3">
             <p className="text-xs font-semibold text-white/75">
-              {statusText ?? (isEnglishCopy ? 'Rendering score...' : '譜面を表示中…')}
+              {statusText ?? t('earTraining.renderingScore')}
             </p>
             <LoadProgressBar
               value={isRendering ? renderProgress : undefined}

@@ -8,7 +8,8 @@ import { TutorialAudioController } from '@/components/survival/tutorial/Tutorial
 import { TUTORIAL_DRUM_LOOP_AUDIO_TRACKS } from '@/components/survival/tutorial/tutorialDrumLoopBgm';
 import { runOnboardingScript } from '@/components/onboarding/runOnboardingScript';
 import { TUTORIAL_STAGE_DEFINITION } from '@/components/survival/tutorial/tutorialOnboardingChords';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import type { TutorialLocalizedText } from '@/components/survival/tutorial/tutorialScriptTypes';
 
@@ -56,6 +57,8 @@ export const OnboardingExperience: React.FC<OnboardingExperienceProps> = ({
   ctaLabel,
 }) => {
   const isEnglishCopy = shouldUseEnglishCopy();
+  const audienceLocale = resolveAudienceLocale();
+  const { t } = useTranslation(audienceLocale, 'settings');
 
   const [characterSegments, setCharacterSegments] = useState<
     readonly TutorialResolvedTextSegment[]
@@ -242,7 +245,7 @@ export const OnboardingExperience: React.FC<OnboardingExperienceProps> = ({
         <Suspense
           fallback={(
             <div className="flex h-full min-h-[240px] w-full items-center justify-center bg-black text-white">
-              {isEnglishCopy ? 'Loading demo...' : 'デモを読み込み中...'}
+              {t('onboarding.loadingDemo')}
             </div>
           )}
         >
@@ -285,13 +288,13 @@ export const OnboardingExperience: React.FC<OnboardingExperienceProps> = ({
       {showFinishedOverlay && showSignupCtaOnFinish ? (
         <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/80 px-6">
           <p className="text-center text-lg font-bold text-white">
-            {isEnglishCopy ? 'Ready to start your journey?' : '冒険を始めますか？'}
+            {t('onboarding.readyTitle')}
           </p>
           <Link
             to={ctaHref}
             className="rounded-xl bg-purple-600 px-8 py-3 font-bold text-white hover:bg-purple-500"
           >
-            {ctaLabel ?? (isEnglishCopy ? 'Sign up free' : '無料で始める')}
+            {ctaLabel ?? t('onboarding.signUpFree')}
           </Link>
           <button
             type="button"
@@ -302,7 +305,7 @@ export const OnboardingExperience: React.FC<OnboardingExperienceProps> = ({
             }}
             className="text-sm text-gray-400 underline"
           >
-            {isEnglishCopy ? 'Play again' : 'もう一度'}
+            {t('onboarding.playAgain')}
           </button>
         </div>
       ) : null}

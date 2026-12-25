@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from 'react';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { FaChevronDown, FaChevronRight, FaInfoCircle } from 'react-icons/fa';
 
 import { TrainingInfoModal } from '@/components/training/TrainingInfoModal';
@@ -28,6 +30,7 @@ interface TrainingListProps {
   readonly pageInfo: TrainingUiText | null;
   readonly isPremium: boolean;
   readonly isEnglish: boolean;
+  readonly locale?: AppLocale;
   readonly audienceLocale: AppLocale;
   readonly onSelectTraining: (trainingId: string, practiceMode: boolean) => void;
   readonly onOpenRanking: () => void;
@@ -48,6 +51,7 @@ export const TrainingList: React.FC<TrainingListProps> = ({
   pageInfo,
   isPremium,
   isEnglish,
+  locale,
   audienceLocale,
   onSelectTraining,
   onOpenRanking,
@@ -56,6 +60,8 @@ export const TrainingList: React.FC<TrainingListProps> = ({
   onOpenCalendar,
   onLocked,
 }) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglish, locale);
+  const { t } = useTranslation(resolvedLocale, 'game');
   const [infoCategory, setInfoCategory] = useState<TrainingCategoryWithTrainings | null>(null);
   const [showPageInfo, setShowPageInfo] = useState(false);
   const [collapsedCategoryIds, setCollapsedCategoryIds] = useState<ReadonlySet<string>>(() =>
@@ -95,12 +101,12 @@ export const TrainingList: React.FC<TrainingListProps> = ({
       <div className="mb-6 flex items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-white">{isEnglish ? 'Training' : 'トレーニング'}</h1>
+            <h1 className="text-2xl font-bold text-white">{t('training.title')}</h1>
             {pageInfoText && (
               <button
                 type="button"
                 className="text-indigo-300 hover:text-indigo-200"
-                aria-label={isEnglish ? 'Training info' : 'トレーニング説明'}
+                aria-label={t('training.infoAria')}
                 onClick={() => setShowPageInfo(true)}
               >
                 <FaInfoCircle className="h-4 w-4" />
@@ -108,7 +114,7 @@ export const TrainingList: React.FC<TrainingListProps> = ({
             )}
           </div>
           <p className="mt-1 text-sm text-slate-400">
-            {isEnglish ? '1-minute drills. Production mode records your score.' : '1分間ドリル。本番モードでスコア記録。'}
+            {t('training.subtitle')}
           </p>
         </div>
         <button
@@ -116,7 +122,7 @@ export const TrainingList: React.FC<TrainingListProps> = ({
           className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
           onClick={onOpenRanking}
         >
-          {isEnglish ? 'Ranking' : 'ランキング'}
+          {t('training.ranking')}
         </button>
       </div>
 
@@ -164,7 +170,7 @@ export const TrainingList: React.FC<TrainingListProps> = ({
                   role="button"
                   tabIndex={0}
                   className="text-indigo-300 hover:text-indigo-200"
-                  aria-label={isEnglish ? 'Category info' : 'カテゴリ説明'}
+                  aria-label={t('training.categoryInfoAria')}
                   onClick={(event) => {
                     event.stopPropagation();
                     setInfoCategory(category);
@@ -208,7 +214,7 @@ export const TrainingList: React.FC<TrainingListProps> = ({
                               />
                             ) : (
                               <p className="text-xs text-slate-400">
-                                {isEnglish ? 'No record yet' : '未プレイ'}
+                                {t('training.noRecordYet')}
                               </p>
                             )}
                           </div>
@@ -219,21 +225,21 @@ export const TrainingList: React.FC<TrainingListProps> = ({
                             className="whitespace-nowrap rounded-lg bg-slate-700 px-3 py-2 text-sm text-white hover:bg-slate-600"
                             onClick={() => (locked ? onLocked() : onSelectTraining(training.id, true))}
                           >
-                            {isEnglish ? 'Practice' : '練習'}
+                            {t('controls.practice')}
                           </button>
                           <button
                             type="button"
                             className="whitespace-nowrap rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
                             onClick={() => (locked ? onLocked() : onSelectTraining(training.id, false))}
                           >
-                            {isEnglish ? 'Production' : '本番'}
+                            {t('controls.performance')}
                           </button>
                           <button
                             type="button"
                             className="whitespace-nowrap rounded-lg border border-slate-600 px-3 py-2 text-sm text-slate-200 hover:bg-slate-800"
                             onClick={() => onOpenRecords(training.id)}
                           >
-                            {isEnglish ? 'Records' : '記録'}
+                            {t('training.records')}
                           </button>
                         </div>
                       </div>
@@ -256,7 +262,7 @@ export const TrainingList: React.FC<TrainingListProps> = ({
 
       {showPageInfo && pageInfoText && (
         <TrainingInfoModal
-          title={isEnglish ? 'Training' : 'トレーニング'}
+          title={t('training.title')}
           description={pageInfoText}
           onClose={() => setShowPageInfo(false)}
         />

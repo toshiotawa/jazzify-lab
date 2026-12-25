@@ -20,7 +20,9 @@ import { fetchFantasyStageById, fetchFantasyStageByNumber } from '@/platform/sup
 import { updateLessonRequirementProgress, fetchDetailedRequirementsProgress } from '@/platform/supabaseLessonRequirements';
 import { getWizardRankString } from '@/utils/fantasyRankConstants';
 import { useToast } from '@/stores/toastStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import type { AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
+import { resolveAudienceLocale, resolveFallbackAppLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { useGeoStore } from '@/stores/geoStore';
 import { useUtcResetInfo } from '@/utils/useUtcResetInfo';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
@@ -85,14 +87,17 @@ function isEmbeddedFantasyRoute(location: Pick<Location, 'search' | 'hash'>): bo
 interface ResultPracticeSettingsProps {
   currentStage: FantasyStage;
   isEnglishCopy: boolean;
+  locale?: AppLocale;
   onStartPractice: (speed: number, transposeOpts?: { keyOffset: number; repeatKeyChange: RepeatKeyChange }) => void;
 }
 
 const ResultPracticeSettings: React.FC<ResultPracticeSettingsProps> = ({
   currentStage,
   isEnglishCopy,
+  locale,
   onStartPractice
 }) => {
+  const { t } = useTranslation(resolveFallbackAppLocale(isEnglishCopy, locale), 'game');
   const [selectedSpeed, setSelectedSpeed] = useState(1.0);
   const [transposeKeyOffset, setTransposeKeyOffset] = useState(0);
   const [repeatKeyChange, setRepeatKeyChange] = useState<RepeatKeyChange>('off');
@@ -102,20 +107,20 @@ const ResultPracticeSettings: React.FC<ResultPracticeSettingsProps> = ({
   return (
     <div className="w-full space-y-2">
       <div className="text-sm text-gray-400 mt-2">
-        {isEnglishCopy ? '🎹 Practice Mode' : '🎹 練習モード'}
+        {t('fantasy.practiceModeHeader')}
       </div>
       
       {/* 移調練習設定（TIMINGモードの場合のみ表示） */}
       {isTimingMode && (
         <div className="bg-gray-800/50 rounded-lg p-3 space-y-3 border border-gray-700">
           <div className="text-sm text-yellow-300 font-medium">
-            🎹 {isEnglishCopy ? 'Transposition Practice' : '移調練習'}
+            {t('fantasy.transpositionPractice')}
           </div>
           
           {/* 移調量ドロップダウン */}
           <div className="flex items-center gap-2">
             <label className="text-xs text-gray-300 min-w-[80px]">
-              {isEnglishCopy ? 'Transpose' : '移調'}:
+              {t('fantasy.transposeLabel')}:
             </label>
             <select
               value={transposeKeyOffset}
@@ -133,16 +138,16 @@ const ResultPracticeSettings: React.FC<ResultPracticeSettingsProps> = ({
           {/* リピートごとのキー変更 */}
           <div className="flex items-center gap-2">
             <label className="text-xs text-gray-300 min-w-[80px]">
-              {isEnglishCopy ? 'On Repeat' : 'リピート時'}:
+              {t('fantasy.onRepeat')}:
             </label>
             <select
               value={repeatKeyChange}
               onChange={(e) => setRepeatKeyChange(e.target.value as RepeatKeyChange)}
               className="flex-1 bg-gray-700 text-white text-sm rounded px-2 py-1 border border-gray-600"
             >
-              <option value="off">OFF ({isEnglishCopy ? 'No change' : '変更なし'})</option>
-              <option value="+1">+1 ({isEnglishCopy ? 'Half step up' : '半音ずつ上'})</option>
-              <option value="+5">+5 ({isEnglishCopy ? 'Perfect 4th up' : '完全4度ずつ上'})</option>
+              <option value="off">OFF ({t('fantasy.repeatOff')})</option>
+              <option value="+1">+1 ({t('fantasy.repeatUp1')})</option>
+              <option value="+5">+5 ({t('fantasy.repeatUp5')})</option>
             </select>
           </div>
         </div>
@@ -152,16 +157,16 @@ const ResultPracticeSettings: React.FC<ResultPracticeSettingsProps> = ({
       <div className="bg-gray-800/50 rounded-lg p-3 space-y-3 border border-gray-700">
         <div className="flex items-center gap-2">
           <label className="text-xs text-gray-300 min-w-[60px]">
-            {isEnglishCopy ? 'Speed' : '速度'}:
+            {t('fantasy.speedLabel')}:
           </label>
           <select
             value={selectedSpeed}
             onChange={(e) => setSelectedSpeed(parseFloat(e.target.value))}
             className="flex-1 bg-gray-700 text-white text-sm rounded px-2 py-2 border border-gray-600"
           >
-            <option value={1.0}>🎵 100% ({isEnglishCopy ? 'Normal' : '通常速度'})</option>
-            <option value={0.75}>🐢 75% ({isEnglishCopy ? 'Slow' : 'ゆっくり'})</option>
-            <option value={0.5}>🐌 50% ({isEnglishCopy ? 'Very Slow' : 'とてもゆっくり'})</option>
+            <option value={1.0}>🎵 100% ({t('fantasy.speedNormal')})</option>
+            <option value={0.75}>🐢 75% ({t('fantasy.speedSlow')})</option>
+            <option value={0.5}>🐌 50% ({t('fantasy.speedVerySlow')})</option>
           </select>
         </div>
         
@@ -174,7 +179,7 @@ const ResultPracticeSettings: React.FC<ResultPracticeSettingsProps> = ({
           }}
           className="w-full px-6 py-3 font-bold rounded-lg shadow-lg transform transition-all border bg-green-600/80 hover:bg-green-500 border-green-400/50 hover:scale-[1.02]"
         >
-          <span className="text-white">{isEnglishCopy ? 'Start Practice' : '練習を開始'}</span>
+          <span className="text-white">{t('fantasy.startPractice')}</span>
         </button>
       </div>
     </div>
@@ -214,18 +219,20 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
   const { settings } = useGameStore();
   const toast = useToast();
   const isEnglishCopy = shouldUseEnglishCopy({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const audienceLocale = resolveAudienceLocale({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const { t } = useTranslation(audienceLocale, 'game');
   const { isPremiumMember } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
   const { todayKey, resetLabel } = useUtcResetInfo(isEnglishCopy);
-  const stageClearText = isEnglishCopy ? 'Stage Clear!' : 'ステージクリア！';
-  const gameOverText = isEnglishCopy ? 'Game Over' : 'ゲームオーバー';
-  const correctAnswersLabel = isEnglishCopy ? 'Correct answers' : '正解数';
-  const nextStageButtonLabel = isEnglishCopy ? 'Next stage' : '次のステージへ';
-  const retryButtonLabel = isEnglishCopy ? 'Retry' : '再挑戦';
-  const backToSelectLabel = isEnglishCopy ? 'Stage select' : 'ステージ選択に戻る';
-  const rankLabel = isEnglishCopy ? 'Rank' : 'ランク';
-  const nextStageUnlockLabel = isEnglishCopy ? 'Next stage unlock' : '次ステージ開放まで';
-  const clearsRemainingLabel = isEnglishCopy ? 'clears remaining' : '回クリア';
-  const stageUnlockedLabel = isEnglishCopy ? 'Next stage unlocked!' : '次のステージが開放されました！';
+  const stageClearText = t('fantasy.stageClearTitle');
+  const gameOverText = t('fantasy.gameOverTitle');
+  const correctAnswersLabel = t('fantasy.correctAnswers');
+  const nextStageButtonLabel = t('fantasy.nextStageBtn');
+  const retryButtonLabel = t('fantasy.retryBtn');
+  const backToSelectLabel = t('fantasy.backToSelect');
+  const rankLabel = t('fantasy.rankLabel');
+  const nextStageUnlockLabel = t('fantasy.nextStageUnlock');
+  const clearsRemainingLabel = t('fantasy.clearsRemaining');
+  const stageUnlockedLabel = t('fantasy.stageUnlocked');
   const [currentStage, setCurrentStage] = useState<FantasyStage | null>(null);
   const [gameResult, setGameResult] = useState<GameResult | null>(null);
   const [showResult, setShowResult] = useState(false);
@@ -911,9 +918,7 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
     // フリープラン・ゲストユーザーの場合、1-4以降には進めない
       if (isFreeOrGuest && nextStageNumber >= '1-4') {
         toast.error(
-          isEnglishCopy
-            ? 'Free plan players can play up to stage 1-3.'
-            : 'フリープラン・ゲストプレイでは、ステージ1-3までプレイ可能です。',
+          t('fantasy.freeLimitAlert'),
           {
             duration: 5000,
           }
@@ -934,7 +939,7 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
         .single();
       
       if (error || !nextStageData) {
-        alert(`ステージ ${nextStageNumber} が見つかりません`);
+        alert(t('fantasy.stageNotFound', { num: nextStageNumber }));
         devLog.debug('次のステージが見つからない:', { nextStageNumber, error });
         return;
       }
@@ -997,7 +1002,7 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
       devLog.debug('✅ 次のステージに遷移:', convertedStage);
       } catch (err) {
         console.error('次のステージ読み込みエラー:', err);
-        alert(isEnglishCopy ? 'Failed to load the next stage.' : '次のステージの読み込みに失敗しました');
+        alert(t('fantasy.loadNextStageFailed'));
     }
   }, [currentStage, isFreeOrGuest, handleBackToStageSelect]);
   
@@ -1015,7 +1020,7 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
       return (
         <LoadingScreen
           compact
-          message={isEnglishCopy ? 'Loading Fantasy Mode...' : 'ファンタジーモード読み込み中...'}
+          message={t('fantasy.loadingMode')}
         />
       );
     }
@@ -1057,15 +1062,15 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
             }`}>
               <div className="text-lg font-bold mb-2">
                 {lessonClearResult.success
-                  ? (isEnglishCopy ? '✅ Task conditions cleared!' : '✅ 課題条件クリア！')
-                  : (isEnglishCopy ? '❌ Task conditions not met' : '❌ 課題条件未達成')}
+                  ? t('fantasy.taskCleared')
+                  : t('fantasy.taskNotMet')}
               </div>
               {lessonContext?.clearConditions.rank && (
                 <div className="text-sm text-gray-300">
-                  {isEnglishCopy ? 'Required rank' : '必要ランク'}: {lessonContext.clearConditions.rank}{isEnglishCopy ? '+' : '以上'}
+                  {t('fantasy.requiredRank')}: {lessonContext.clearConditions.rank}{t('fantasy.rankOrHigher')}
                   {!lessonClearResult.success && gameResult.result === 'clear' && (
                     <span className="ml-2 text-red-300">
-                      ({isEnglishCopy ? 'Your rank' : '今回'}: {gameResult.rank})
+                      ({t('fantasy.yourRank')}: {gameResult.rank})
                     </span>
                   )}
                 </div>
@@ -1073,15 +1078,15 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
               {lessonClearResult.success && lessonClearResult.current !== undefined && (
                 <div className="mt-2 text-sm">
                   <div className="text-gray-300">
-                    {isEnglishCopy ? 'Progress' : '進捗'}: {' '}
+                    {t('fantasy.progressLabel')}: {' '}
                     <span className="font-bold text-blue-300">
                       {lessonClearResult.requiresDays
-                        ? `${lessonClearResult.current}/${lessonClearResult.goal}${isEnglishCopy ? ' days' : '日'}`
-                        : `${lessonClearResult.current}/${lessonClearResult.goal}${isEnglishCopy ? 'x' : '回'}`}
+                        ? `${lessonClearResult.current}/${lessonClearResult.goal}${t('fantasy.daysUnit')}`
+                        : `${lessonClearResult.current}/${lessonClearResult.goal}${t('fantasy.timesUnit')}`}
                     </span>
                     {lessonClearResult.requiresDays && lessonClearResult.dailyRequired && (
                       <span className="text-gray-400 ml-1">
-                        ({lessonClearResult.dailyRequired}{isEnglishCopy ? '/day' : '回/日'})
+                        ({lessonClearResult.dailyRequired}{t('fantasy.perDayUnit')})
                       </span>
                     )}
                   </div>
@@ -1090,7 +1095,7 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
                       {lessonClearResult.todayCompleted ? (
                         <div className="space-y-1">
                           <span className="block text-green-400 font-medium">
-                            ✅ {isEnglishCopy ? "Today's task: Complete" : '本日の課題: クリア済み'}
+                            ✅ {t('fantasy.todayComplete')}
                           </span>
                           <span className="block text-xs text-gray-300">
                             ⏳ {resetLabel}
@@ -1099,7 +1104,7 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
                       ) : (
                         <div className="space-y-1">
                           <span className="block text-yellow-300">
-                            📅 {isEnglishCopy ? 'Today' : '本日'}: {lessonClearResult.todayCount}/{lessonClearResult.dailyRequired}{isEnglishCopy ? 'x' : '回'}
+                            📅 {t('fantasy.todayProgress')}: {lessonClearResult.todayCount}/{lessonClearResult.dailyRequired}{t('fantasy.timesUnit')}
                           </span>
                           <span className="block text-xs text-gray-300">
                             ⏳ {resetLabel}
@@ -1110,7 +1115,7 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
                   )}
                   {lessonClearResult.isCompleted && (
                     <div className="mt-1 text-yellow-400 font-bold">
-                      🎉 {isEnglishCopy ? 'All requirements completed!' : '課題達成！全条件クリア！'}
+                      {t('fantasy.allReqDone')}
                     </div>
                   )}
                 </div>
@@ -1135,10 +1140,7 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
                   <div className="text-gray-300">
                     <span className="text-sm">{nextStageUnlockLabel}:</span>
                     <div className="text-xl font-bold text-blue-300">
-                      {isEnglishCopy 
-                        ? `${nextStageUnlockInfo.remainingClears} ${clearsRemainingLabel}`
-                        : `あと${nextStageUnlockInfo.remainingClears}${clearsRemainingLabel}`
-                      }
+                      {t('fantasy.remainingClearsText', { count: nextStageUnlockInfo.remainingClears })}
                     </div>
                     <div className="mt-2 bg-gray-700 rounded-full h-2 overflow-hidden">
                       <div 
@@ -1149,7 +1151,7 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
                     <div className="text-xs text-gray-400 mt-1">
                       {nextStageUnlockInfo.currentClearCredit} / {nextStageUnlockInfo.requiredClears}
                       {gameResult.rank === 'S' && (
-                        <span className="text-yellow-400 ml-2">(S{isEnglishCopy ? ' Rank = 10 clears!' : 'ランク = 10回分！'})</span>
+                        <span className="text-yellow-400 ml-2">{t('fantasy.sRankBonus')}</span>
                       )}
                     </div>
                   </div>
@@ -1183,6 +1185,7 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
                 <ResultPracticeSettings
                   currentStage={currentStage}
                   isEnglishCopy={isEnglishCopy}
+                  locale={audienceLocale}
                   onStartPractice={(speed, _transposeOpts) => {
                     flushSync(() => {
                       setPlayMode('practice');
@@ -1206,7 +1209,7 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
                   }}
                   className="w-full px-6 py-2 bg-white/10 hover:bg-white/20 rounded-lg font-medium transition-colors font-sans border border-white/20"
                 >
-                  {isEnglishCopy ? 'Practice' : '練習する'}
+                  {t('fantasy.practiceAction')}
                 </button>
               )}
             {/* 戻るボタンの遷移先を分岐 */}
@@ -1216,7 +1219,7 @@ const FantasyMain: React.FC<FantasyMainProps> = ({ demoStage, initialStage }) =>
                   onClick={handleBackToStageSelect}
                   className="w-full px-6 py-2 bg-green-600 hover:bg-green-500 rounded-lg font-medium transition-colors font-sans"
                 >
-                  {isEnglishCopy ? 'Back to lesson' : 'レッスンに戻る'}
+                  {t('fantasy.backToLesson')}
                 </button>
               ) : (
                 <button onClick={handleBackToStageSelect} className="w-full px-6 py-2 bg-gray-600 hover:bg-gray-500 rounded-lg font-medium transition-colors font-sans">{backToSelectLabel}</button>

@@ -1,10 +1,14 @@
 import React from 'react';
+import type { AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 
 interface WeakReviewCompleteOverlayProps {
   readonly title?: string;
   readonly subtitle: string;
   readonly summaryText: string;
   readonly isEnglishCopy: boolean;
+  readonly locale?: AppLocale;
   readonly onRetry: () => void;
   readonly onFinish: () => void;
   readonly testId?: string;
@@ -15,13 +19,15 @@ export const WeakReviewCompleteOverlay: React.FC<WeakReviewCompleteOverlayProps>
   subtitle,
   summaryText,
   isEnglishCopy,
+  locale,
   onRetry,
   onFinish,
   testId = 'weak-review-complete-overlay',
 }) => {
-  const heading = title ?? (isEnglishCopy ? 'Review Complete!' : '復習完了！');
-  const retryLabel = isEnglishCopy ? 'One more time' : 'もう一度';
-  const finishLabel = isEnglishCopy ? 'Finish review' : '復習終了';
+  const { t } = useTranslation(resolveFallbackAppLocale(isEnglishCopy, locale), 'game');
+  const heading = title ?? t('weakReview.heading');
+  const retryLabel = t('weakReview.retry');
+  const finishLabel = t('weakReview.finish');
 
   return (
     <div
@@ -30,7 +36,7 @@ export const WeakReviewCompleteOverlay: React.FC<WeakReviewCompleteOverlayProps>
     >
       <div className="w-full max-w-md rounded-2xl bg-gradient-to-b from-indigo-950 to-slate-900 p-8 text-center shadow-2xl">
         <p className="text-sm uppercase tracking-widest text-amber-300">
-          {isEnglishCopy ? 'Weak Item Review' : '苦手復習'}
+          {t('weakReview.eyebrow')}
         </p>
         <h2 className="mt-2 text-3xl font-black text-white">{heading}</h2>
         <p className="mt-2 break-words text-base font-semibold text-indigo-200">{subtitle}</p>

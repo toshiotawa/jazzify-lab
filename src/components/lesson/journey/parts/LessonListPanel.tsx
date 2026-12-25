@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import { FaLock, FaCheck, FaPlay } from 'react-icons/fa';
 import { Lesson } from '@/types';
 import { lessonDisplayTitle, filterLessonsForEnglishUi } from '@/utils/lessonCopy';
@@ -44,6 +45,7 @@ export const LessonListPanel: React.FC<LessonListPanelProps> = ({
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const { t } = useTranslation(audienceLocale, 'learning');
 
   const visibleLessons = isEnglishCopy ? filterLessonsForEnglishUi(lessons) : lessons;
   const grouped = groupLessonsByBlock(visibleLessons);
@@ -68,11 +70,11 @@ export const LessonListPanel: React.FC<LessonListPanelProps> = ({
     >
       <div className="px-4 pt-4 pb-3 border-b border-violet-400/15">
         <h3 className="text-sm font-bold tracking-wider text-violet-100/90 uppercase">
-          {isEnglishCopy ? 'Quests' : 'クエスト一覧'}
+          {t('quests.listTitle')}
         </h3>
         <div className="mt-2 flex items-center justify-between text-xs text-violet-200/75">
           <span>
-            {completedCount}/{totalCount} {isEnglishCopy ? 'completed' : '完了'}
+            {t('courses.completedCount', { completed: completedCount, total: totalCount })}
           </span>
           <span className="font-semibold text-amber-200/90">{percent}%</span>
         </div>
@@ -100,7 +102,7 @@ export const LessonListPanel: React.FC<LessonListPanelProps> = ({
                   )}
                 >
                   {blockNameByBlockNumber[group.blockNumber] ??
-                    (isEnglishCopy ? `Block ${group.blockNumber}` : `ブロック ${group.blockNumber}`)}
+                    t('courses.blockLabel', { number: group.blockNumber })}
                 </span>
                 {!blockUnlocked && <FaLock className="text-[10px] text-slate-500" />}
               </div>

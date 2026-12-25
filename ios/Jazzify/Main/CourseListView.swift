@@ -32,7 +32,7 @@ struct CourseListView: View {
                         Image(systemName: "square.grid.2x2")
                             .font(.system(size: 48))
                             .foregroundStyle(.gray)
-                        Text(locale == .ja ? "コースがありません" : "No courses available")
+                        Text(L10n.t("course.noCourses", locale: locale, namespace: "learning"))
                             .foregroundStyle(.gray)
                     }
                 } else {
@@ -61,7 +61,7 @@ struct CourseListView: View {
                     }
                 }
             }
-            .navigationTitle(locale == .ja ? "クエスト" : "Quest")
+            .navigationTitle(L10n.t("quest.title", locale: locale, namespace: "learning"))
             .navigationBarTitleDisplayMode(.large)
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbarBackground(Color(hex: "0f172a"), for: .navigationBar)
@@ -116,10 +116,8 @@ struct CourseListView: View {
                 FeatureInfoModal(
                     icon: "square.grid.2x2.fill",
                     iconColor: .purple,
-                    title: locale == .ja ? "コース" : "Courses",
-                    description: locale == .ja
-                        ? "目的別のコースで、テーマやレベルに合わせてジャズを学べます。各コースには複数のクエストがあり、マップ形式で進捗を確認しながら進められます。"
-                        : "Learn jazz through focused courses tailored to themes and skill levels. Each course contains multiple quests, and you can track your progress on an interactive map.",
+                    title: L10n.t("course.title", locale: locale, namespace: "learning"),
+                    description: L10n.t("course.heroDesc", locale: locale, namespace: "learning"),
                     locale: locale
                 )
                 .presentationDetents([.medium])
@@ -153,7 +151,7 @@ struct CourseListView: View {
                     }
 
                     if SoftLandingFreeTier.isSoftLandingCourse(course) && !appState.isPremium {
-                        Text(locale == .ja ? "第1ブロック無料" : "Block 1 free")
+                        Text(L10n.t("course.block1Free", locale: locale, namespace: "learning"))
                             .font(.caption2.bold())
                             .foregroundStyle(.green)
                             .padding(.trailing, 4)

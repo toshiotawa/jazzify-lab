@@ -1,11 +1,15 @@
 import React from 'react';
 import { FaTimes, FaMusic } from 'react-icons/fa';
+import type { AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 
 interface KeyClearsModalProps {
   isOpen: boolean;
   onClose: () => void;
   songTitle: string;
   keyClears: Record<string, number>;
+  locale?: AppLocale;
 }
 
 /**
@@ -15,8 +19,10 @@ const KeyClearsModal: React.FC<KeyClearsModalProps> = ({
   isOpen,
   onClose,
   songTitle,
-  keyClears
+  keyClears,
+  locale,
 }) => {
+  const { t } = useTranslation(locale ?? resolveAudienceLocale({}), 'common');
   if (!isOpen) return null;
 
   // -6から+6までのキー一覧
@@ -54,14 +60,14 @@ const KeyClearsModal: React.FC<KeyClearsModalProps> = ({
           <div className="flex items-center gap-3">
             <FaMusic className="text-green-400 text-lg" />
             <div>
-              <h3 className="text-lg font-bold text-white">キー別クリア回数</h3>
+              <h3 className="text-lg font-bold text-white">{t('keyClears.title')}</h3>
               <p className="text-sm text-gray-400 truncate max-w-[200px]">{songTitle}</p>
             </div>
           </div>
           <button
             onClick={onClose}
             className="p-2 rounded-lg hover:bg-slate-700 transition-colors text-gray-400 hover:text-white"
-            aria-label="閉じる"
+            aria-label={t('common.close')}
           >
             <FaTimes />
           </button>
@@ -71,8 +77,8 @@ const KeyClearsModal: React.FC<KeyClearsModalProps> = ({
         <div className="p-5">
           {/* 合計表示 */}
           <div className="mb-4 p-3 bg-slate-700/50 rounded-lg flex items-center justify-between">
-            <span className="text-gray-300 font-medium">合計クリア回数</span>
-            <span className="text-2xl font-bold text-green-400">{totalClears}回</span>
+            <span className="text-gray-300 font-medium">{t('keyClears.totalLabel')}</span>
+            <span className="text-2xl font-bold text-green-400">{t('keyClears.countUnit', { count: totalClears })}</span>
           </div>
 
           {/* キー別グリッド */}
@@ -98,7 +104,7 @@ const KeyClearsModal: React.FC<KeyClearsModalProps> = ({
           {/* 凡例 */}
           <div className="mt-4 pt-4 border-t border-slate-700">
             <p className="text-xs text-gray-500 text-center">
-              キーを変えて様々な調で練習しましょう
+              {t('keyClears.hint')}
             </p>
           </div>
         </div>

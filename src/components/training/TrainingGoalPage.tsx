@@ -1,4 +1,6 @@
 import React, { useMemo } from 'react';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import { TrainingBestBadges } from '@/components/training/TrainingBestBadges';
 import { TrainingGoalArtCard } from '@/components/training/TrainingGoalArtCard';
@@ -26,6 +28,7 @@ interface TrainingGoalPageProps {
   readonly summaryByTrainingId: ReadonlyMap<string, TrainingScoreSummary>;
   readonly trainingById: ReadonlyMap<string, TrainingRow>;
   readonly isEnglish: boolean;
+  readonly locale?: AppLocale;
   readonly audienceLocale: AppLocale;
   readonly onBack: () => void;
   readonly onOpenGoals?: () => void;
@@ -41,6 +44,7 @@ export const TrainingGoalPage: React.FC<TrainingGoalPageProps> = ({
   summaryByTrainingId,
   trainingById,
   isEnglish,
+  locale,
   audienceLocale,
   onBack,
   onOpenGoals,
@@ -49,6 +53,8 @@ export const TrainingGoalPage: React.FC<TrainingGoalPageProps> = ({
   onLocked,
   isTrainingLocked,
 }) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglish, locale);
+  const { t } = useTranslation(resolvedLocale, 'game');
   const progress = useMemo(
     () => computeTrainingGoalProgress(goalSet, summaryByTrainingId),
     [goalSet, summaryByTrainingId],
@@ -61,7 +67,7 @@ export const TrainingGoalPage: React.FC<TrainingGoalPageProps> = ({
   return (
     <div className="mx-auto max-w-3xl px-4 py-6">
       <button type="button" className="mb-4 text-sm text-indigo-300 underline" onClick={onBack}>
-        {isEnglish ? 'Back' : '戻る'}
+        {t('controls.back')}
       </button>
 
       <TrainingGoalArtCard stageNumber={stageNumber} className="mb-6">
@@ -69,7 +75,7 @@ export const TrainingGoalPage: React.FC<TrainingGoalPageProps> = ({
           <DonutChart percent={progress.percent} size={96} label={`${progress.percent}%`} />
           <div>
             <p className="text-xs uppercase tracking-wider text-indigo-200">
-              {isEnglish ? 'Current Goal' : '現在の目標'}
+              {t('training.currentGoal')}
             </p>
             <h1 className="mt-1 text-2xl font-bold text-white">
               {trainingDisplayTitle(goalSet, audienceLocale)}
@@ -85,14 +91,14 @@ export const TrainingGoalPage: React.FC<TrainingGoalPageProps> = ({
         <dl className="space-y-2 text-sm text-slate-300">
           <div className="flex gap-2">
             <dt className="shrink-0 font-medium text-slate-400">
-              {isEnglish ? 'Target instrument' : '対象楽器'}
+              {t('training.targetInstrument')}
               :
             </dt>
             <dd>{formatTrainingGoalInstrument(goalSet.targetInstrument, isEnglish)}</dd>
           </div>
           <div className="flex gap-2">
             <dt className="shrink-0 font-medium text-slate-400">
-              {isEnglish ? 'Target level' : '対象レベル'}
+              {t('training.targetLevel')}
               :
             </dt>
             <dd>{formatTrainingGoalLevel(goalSet.targetLevel, isEnglish)}</dd>
@@ -100,7 +106,7 @@ export const TrainingGoalPage: React.FC<TrainingGoalPageProps> = ({
           {goalRankInfo && (
             <div className="flex gap-2">
               <dt className="shrink-0 font-medium text-slate-400">
-                {isEnglish ? 'Target rank' : '目標ランク'}
+                {t('training.targetRank')}
                 :
               </dt>
               <dd>
@@ -121,7 +127,7 @@ export const TrainingGoalPage: React.FC<TrainingGoalPageProps> = ({
       )}
 
       <h2 className="mb-4 text-lg font-semibold text-white">
-        {isEnglish ? 'Goal Trainings' : '目標トレーニング'}
+        {t('training.goalTrainings')}
       </h2>
 
       <ul className="space-y-2">
@@ -156,9 +162,9 @@ export const TrainingGoalPage: React.FC<TrainingGoalPageProps> = ({
                       />
                     ) : (
                       <p className="text-xs text-slate-400">
-                        {isEnglish ? 'No record yet' : '未プレイ'}
+                        {t('training.noRecordYet')}
                         {' · '}
-                        {isEnglish ? 'Target' : '目標'}
+                        {t('training.target')}
                         {' '}
                         {item.targetRank}
                       </p>
@@ -171,21 +177,21 @@ export const TrainingGoalPage: React.FC<TrainingGoalPageProps> = ({
                     className="whitespace-nowrap rounded-lg bg-slate-700 px-3 py-2 text-sm text-white hover:bg-slate-600"
                     onClick={() => (locked ? onLocked() : onSelectTraining(training.id, true))}
                   >
-                    {isEnglish ? 'Practice' : '練習'}
+                    {t('controls.practice')}
                   </button>
                   <button
                     type="button"
                     className="whitespace-nowrap rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
                     onClick={() => (locked ? onLocked() : onSelectTraining(training.id, false))}
                   >
-                    {isEnglish ? 'Production' : '本番'}
+                    {t('controls.performance')}
                   </button>
                   <button
                     type="button"
                     className="whitespace-nowrap rounded-lg border border-slate-600 px-3 py-2 text-sm text-slate-200 hover:bg-slate-800"
                     onClick={() => onOpenRecords(training.id)}
                   >
-                    {isEnglish ? 'Records' : '記録'}
+                    {t('training.records')}
                   </button>
                 </div>
               </div>

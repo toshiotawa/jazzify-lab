@@ -42,7 +42,7 @@ struct EarTrainingChordOSMDGameView: View {
 
             if showPreparingOverlay && loadError == nil {
                 EarTrainingPreparingOverlay(
-                    message: locale == .ja ? "バトルを準備中…" : "Preparing battle…",
+                    message: L10n.t("earTraining.preparingBattle", locale: locale, namespace: "game"),
                     targetProgress: bootstrapProgress,
                     isWorkComplete: isBootstrapComplete,
                     onVisualComplete: { showPreparingOverlay = false }
@@ -68,12 +68,12 @@ struct EarTrainingChordOSMDGameView: View {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 40))
                 .foregroundStyle(.yellow)
-            Text(loadError ?? (locale == .ja ? "読み込みに失敗しました" : "Failed to load"))
+            Text(loadError ?? L10n.t("survival.loadFailed", locale: locale, namespace: "game"))
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
             Button(action: { onClose() }) {
-                Text(locale == .ja ? "戻る" : "Back")
+                Text(L10n.t("controls.back", locale: locale, namespace: "game"))
                     .font(.headline)
                     .foregroundStyle(.black)
                     .padding(.horizontal, 24)
@@ -113,16 +113,12 @@ struct EarTrainingChordOSMDGameView: View {
             bootstrapProgress = EarTrainingLoadProgress.stageLoaded
             let phrases = stageDetail.sortedPhrases()
             guard !phrases.isEmpty else {
-                loadError = locale == .ja
-                    ? "フレーズが登録されていません"
-                    : "No phrases are registered for this stage."
+                loadError = L10n.t("earTraining.noPhrases", locale: locale, namespace: "game")
                 showPreparingOverlay = false
                 return
             }
             guard phrases.contains(where: { $0.musicXmlUrl != nil }) else {
-                loadError = locale == .ja
-                    ? "OSMD表示用のMusicXMLが登録されていません"
-                    : "No MusicXML is registered for OSMD display."
+                loadError = L10n.t("earTraining.osmdXmlMissing", locale: locale, namespace: "game")
                 showPreparingOverlay = false
                 return
             }
@@ -415,13 +411,13 @@ private struct EarTrainingChordOSMDContent: View {
             .ignoresSafeArea()
             .overlay {
                 VStack(spacing: 16) {
-                    Text(locale == .ja ? "1ループ終了。タイミングは合いましたか？" : "Finished one loop. How does the timing feel?")
+                    Text(L10n.t("earTraining.loopCompleteAsk", locale: locale, namespace: "game"))
                         .font(.headline)
                         .foregroundStyle(.white)
                         .multilineTextAlignment(.center)
                     HStack(spacing: 12) {
                         Button(action: { controller.retryTimingCalibrationLoop() }) {
-                            Text(locale == .ja ? "もう一度" : "Try again")
+                            Text(L10n.t("controls.retry", locale: locale, namespace: "game"))
                                 .font(.headline.bold())
                                 .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity)
@@ -532,7 +528,7 @@ private struct EarTrainingChordOSMDContent: View {
                                 .multilineTextAlignment(.center)
                         } else {
                             EarTrainingScoreLoadingOverlay(
-                                message: locale == .ja ? "譜面を読み込み中…" : "Loading score…",
+                                message: L10n.t("earTraining.loadingScore", locale: locale, namespace: "game"),
                                 progress: 0.2
                             )
                         }
@@ -543,7 +539,7 @@ private struct EarTrainingChordOSMDContent: View {
                     Color.black.opacity(0.35)
                         .allowsHitTesting(false)
                     EarTrainingScoreLoadingOverlay(
-                        message: locale == .ja ? "譜面を表示中…" : "Rendering score…",
+                        message: L10n.t("earTraining.renderingScore", locale: locale, namespace: "game"),
                         progress: osmdRenderProgress
                     )
                     .allowsHitTesting(false)
@@ -576,7 +572,7 @@ private struct EarTrainingChordOSMDContent: View {
         HStack(spacing: 6) {
             scoreZoomChipButton(
                 systemName: "minus.magnifyingglass",
-                accessibilityLabel: locale == .ja ? "譜面を縮小" : "Shrink score",
+                accessibilityLabel: L10n.t("earTraining.zoomOutScoreAria", locale: locale, namespace: "game"),
                 disabled: shrinkDisabled,
                 action: {
                     guard scoreSizeStep > -2 else { return }
@@ -586,7 +582,7 @@ private struct EarTrainingChordOSMDContent: View {
 
             scoreZoomChipButton(
                 systemName: "plus.magnifyingglass",
-                accessibilityLabel: locale == .ja ? "譜面を拡大" : "Enlarge score",
+                accessibilityLabel: L10n.t("earTraining.zoomInScoreAria", locale: locale, namespace: "game"),
                 disabled: enlargeDisabled,
                 action: {
                     guard scoreSizeStep < 2 else { return }

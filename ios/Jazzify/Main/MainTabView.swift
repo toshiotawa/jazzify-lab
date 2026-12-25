@@ -12,7 +12,7 @@ struct MainTabView: View {
                 TopView()
                     .tabItem {
                         Label(
-                            locale == .ja ? "トップ" : "Top",
+                            L10n.t("nav.home", locale: locale),
                             systemImage: "house.fill"
                         )
                     }
@@ -21,7 +21,7 @@ struct MainTabView: View {
                 CourseListView()
                     .tabItem {
                         Label(
-                            locale == .ja ? "クエスト" : "Quest",
+                            L10n.t("nav.quests", locale: locale),
                             systemImage: "book.fill"
                         )
                     }
@@ -32,7 +32,7 @@ struct MainTabView: View {
                 }
                 .tabItem {
                     Label(
-                        locale == .ja ? "フレーズ" : "Phrase",
+                        L10n.t("nav.phrase", locale: locale),
                         systemImage: "gamecontroller.fill"
                     )
                 }
@@ -41,7 +41,7 @@ struct MainTabView: View {
                 TrainingListView()
                     .tabItem {
                         Label(
-                            locale == .ja ? "トレーニング" : "Training",
+                            L10n.t("nav.training", locale: locale),
                             systemImage: "figure.strengthtraining.traditional"
                         )
                     }
@@ -50,7 +50,7 @@ struct MainTabView: View {
                 SettingsView()
                     .tabItem {
                         Label(
-                            locale == .ja ? "アカウント" : "Account",
+                            L10n.t("nav.account", locale: locale),
                             systemImage: "person.crop.circle.fill"
                         )
                     }

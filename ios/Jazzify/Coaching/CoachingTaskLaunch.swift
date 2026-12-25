@@ -84,9 +84,9 @@ enum CoachingTargetRank {
     static func badgeText(targetRank: String?, locale: AppLocale) -> String? {
         guard let targetRank, !targetRank.isEmpty else { return nil }
         if targetRank == "GOAL_SET" {
-            return locale == .ja ? "目標ランクあり" : "Target ranks"
+            return L10n.t("targetRank.multiple", locale: locale, namespace: "coaching")
         }
-        return locale == .ja ? "目標ランク \(targetRank)" : "Target: \(targetRank)"
+        return L10n.t("targetRank.single", locale: locale, namespace: "coaching", params: ["rank": targetRank])
     }
 }
 

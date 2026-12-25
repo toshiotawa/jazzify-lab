@@ -4,6 +4,7 @@ import {
   isPlayDescentNodeUnlocked,
 } from '@/components/play/defenseDescent/playDescentLayout';
 import { isPlayMapProgressionGate } from '@/components/play/defenseDescent/playMapProgression';
+import { translate } from '@/i18n';
 import type { AppLocale } from '@/i18n/locales';
 import type { PlayMapBlock, PlayMapNode, PlayMapTier } from '@/platform/supabasePlayMap';
 import { playMapNodeDisplayTitle } from '@/utils/playMapCopy';
@@ -254,40 +255,33 @@ export function buildDefenseNodeHash(nodeId: string): string {
 
 export const TRAINING_ROUTE_HASH = '#training';
 
-export function defenseBlockCompleteTrialLabel(isEnglishCopy: boolean): string {
-  return isEnglishCopy ? 'Unlock the next tier with Premium' : 'プレミアムで続きをプレイ';
+export function defenseBlockCompleteTrialLabel(isEnglishCopy: boolean, locale?: AppLocale): string {
+  return translate(locale ?? (isEnglishCopy ? 'en' : 'ja'), 'game', 'guidance.unlockPremium');
 }
 
-export function defenseBlockCompleteTrainingLabel(isEnglishCopy: boolean): string {
-  return isEnglishCopy ? 'Try Training' : 'トレーニングを試す';
+export function defenseBlockCompleteTrainingLabel(isEnglishCopy: boolean, locale?: AppLocale): string {
+  return translate(locale ?? (isEnglishCopy ? 'en' : 'ja'), 'game', 'guidance.tryTraining');
 }
 
-export function defenseBlockCompleteBodyCopy(isEnglishCopy: boolean): string {
-  return isEnglishCopy
-    ? 'You cleared Floor 1. Floor 2 and later stages unlock with Premium.'
-    : '第1階層をクリアしました。第2階層と先のステージはプレミアムで解放できます。';
+export function defenseBlockCompleteBodyCopy(isEnglishCopy: boolean, locale?: AppLocale): string {
+  return translate(locale ?? (isEnglishCopy ? 'en' : 'ja'), 'game', 'guidance.floor1ClearedBody');
 }
-
-const guidanceUsesNonJapaneseCopy = (locale: AppLocale): boolean => locale !== 'ja';
 
 export function defenseGuidancePrimaryLabel(
   guidance: Extract<DefenseTrainingGuidance, { kind: 'openDefense' }>,
   locale: AppLocale,
 ): string {
-  const isEnglishCopy = guidanceUsesNonJapaneseCopy(locale);
-  if (guidance.reason === 'tutorial') {
-    return isEnglishCopy ? 'Start first-time setup' : 'はじめての設定を始める';
-  }
-  return isEnglishCopy ? 'Continue Phrase Defense' : 'フレーズディフェンスを続ける';
+  return translate(locale, 'game', guidance.reason === 'tutorial' ? 'guidance.startSetup' : 'guidance.continueDefense');
 }
 
 /** 通常ステージのクリアリザルト専用。次ステージがあるときだけ表示する。 */
 export function defenseResultNextStepLabel(
   guidance: DefenseTrainingGuidance,
   isEnglishCopy: boolean,
+  locale?: AppLocale,
 ): string | null {
   if (guidance.kind === 'openDefense' && guidance.reason === 'nextStage') {
-    return isEnglishCopy ? 'Next stage' : '次のステージ';
+    return translate(locale ?? (isEnglishCopy ? 'en' : 'ja'), 'game', 'guidance.nextStage');
   }
   return null;
 }
@@ -296,11 +290,7 @@ export function trainingGuidancePrimaryLabel(
   locale: AppLocale,
   todayStreakUpdated: boolean,
 ): string {
-  const isEnglishCopy = guidanceUsesNonJapaneseCopy(locale);
-  if (todayStreakUpdated) {
-    return isEnglishCopy ? 'Go to Training' : 'トレーニングへ';
-  }
-  return isEnglishCopy ? "Update today's streak" : '今日の連続記録を更新';
+  return translate(locale, 'game', todayStreakUpdated ? 'guidance.goTraining' : 'guidance.updateStreak');
 }
 
 export function defenseGuidanceBodyCopy(
@@ -308,32 +298,22 @@ export function defenseGuidanceBodyCopy(
   locale: AppLocale,
   todayStreakUpdated = false,
 ): string | null {
-  const isEnglishCopy = guidanceUsesNonJapaneseCopy(locale);
   if (guidance.kind === 'openDefense') {
-    const quotedTitle = isEnglishCopy
-      ? `"${guidance.nodeTitle}"`
-      : `「${guidance.nodeTitle}」`;
-    if (guidance.reason === 'tutorial') {
-      return isEnglishCopy
-        ? `Set up your input with ${quotedTitle}.`
-        : `${quotedTitle}で入力設定を行いましょう。`;
-    }
-    return isEnglishCopy
-      ? `Next up: ${quotedTitle}`
-      : `次は${quotedTitle}です。`;
+    const quotedTitle = locale === 'ja'
+      ? `「${guidance.nodeTitle}」`
+      : `"${guidance.nodeTitle}"`;
+    return translate(
+      locale,
+      'game',
+      guidance.reason === 'tutorial' ? 'guidance.setupInQuoted' : 'guidance.nextUpQuoted',
+      { quoted: quotedTitle },
+    );
   }
   if (guidance.kind === 'defenseBlockComplete') {
-    return defenseBlockCompleteBodyCopy(isEnglishCopy);
+    return defenseBlockCompleteBodyCopy(locale !== 'ja', locale);
   }
   if (guidance.kind === 'openTraining') {
-    if (todayStreakUpdated) {
-      return isEnglishCopy
-        ? "Today's streak is already updated. Keep building skills in Training."
-        : '今日の連続記録は更新済みです。さらにトレーニングでスキルを伸ばしましょう。';
-    }
-    return isEnglishCopy
-      ? "Today's training streak is not updated yet. Play Training to keep it going."
-      : '今日の連続記録はまだ更新されていません。トレーニングで更新しましょう。';
+    return translate(locale, 'game', todayStreakUpdated ? 'guidance.streakDone' : 'guidance.streakTodo');
   }
   return null;
 }

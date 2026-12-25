@@ -1,4 +1,7 @@
 import React from 'react';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+import type { AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import type { TrainingLetterRank } from '@/game/training/trainingRank';
 import { cn } from '@/utils/cn';
@@ -10,6 +13,7 @@ interface TrainingBestBadgesProps {
   readonly targetRank?: TrainingLetterRank;
   readonly cleared?: boolean;
   readonly isEnglish: boolean;
+  readonly locale?: AppLocale;
   readonly compact?: boolean;
 }
 
@@ -35,12 +39,16 @@ export const TrainingBestBadges: React.FC<TrainingBestBadgesProps> = ({
   targetRank,
   cleared,
   isEnglish,
+  locale,
   compact = false,
-}) => (
+}) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglish, locale);
+  const { t } = useTranslation(resolvedLocale, 'game');
+  return (
   <div className={cn('flex flex-wrap items-center gap-2', compact ? 'text-xs' : 'text-sm')}>
     <div className="flex items-center gap-1.5">
       <span className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
-        {isEnglish ? 'High score' : 'ハイスコア'}
+        {t('training.highScore')}
       </span>
       <span className={cn('font-bold tabular-nums text-white', compact ? 'text-sm' : 'text-base')}>
         {bestScore}
@@ -49,7 +57,7 @@ export const TrainingBestBadges: React.FC<TrainingBestBadgesProps> = ({
     <span className="text-slate-500">/</span>
     <div className="flex items-center gap-1.5">
       <span className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
-        {isEnglish ? 'Best rank' : '最高ランク'}
+        {t('training.bestRank')}
       </span>
       <span
         className={cn(
@@ -66,20 +74,21 @@ export const TrainingBestBadges: React.FC<TrainingBestBadgesProps> = ({
         <span className="text-slate-500">/</span>
         <span className="font-semibold tabular-nums text-indigo-200">
           {rankPosition}
-          {isEnglish ? 'th' : '位'}
+          {t('training.rankSuffix')}
         </span>
       </>
     )}
     {targetRank != null && (
       <span className="text-xs text-slate-400">
         {' · '}
-        {isEnglish ? 'Target' : '目標'}
+        {t('training.target')}
         {' '}
         <span className={cn('font-semibold', rankBadgeClassName(targetRank))}>
           {targetRank}
         </span>
-        {cleared ? (isEnglish ? ' · Cleared' : ' · クリア') : ''}
+        {cleared ? (t('training.clearedSuffix')) : ''}
       </span>
     )}
   </div>
 );
+};

@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import { RankingEntry, fetchLevelRankingByView, fetchUserGlobalRank, fetchLessonRankingByRpc, fetchUserLessonRank } from '@/platform/supabaseRanking';
 import { useAuthStore } from '@/stores/authStore';
 import GameHeader from '@/components/ui/GameHeader';
 import { DEFAULT_AVATAR_URL } from '@/utils/constants';
 import { FaTrophy, FaSearch, FaPlus } from 'react-icons/fa';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { useGeoStore } from '@/stores/geoStore';
 
 type SortKey = 'lessons' | 'survival_stages';
@@ -19,15 +20,17 @@ const LevelRanking: React.FC = () => {
   const { user, profile } = useAuthStore();
   const geoCountry = useGeoStore(state => state.country);
   const isEnglishCopy = shouldUseEnglishCopy({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const audienceLocale = resolveAudienceLocale({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const { t } = useTranslation(audienceLocale, 'community');
   const PAGE_SIZE = 50;
   const [pageOffset, setPageOffset] = useState(0);
 
   // 翻訳テキスト
-  const findMeText = isEnglishCopy ? 'Find Me' : '自分を探す';
-  const loadMoreText = isEnglishCopy ? 'Load More (50)' : 'さらに読み込む（50件）';
-  const userColumnText = isEnglishCopy ? 'User' : 'ユーザー';
-  const fantasyColumnText = isEnglishCopy ? 'Fantasy' : 'ファンタジー';
-  const survivalColumnText = isEnglishCopy ? 'Survival' : 'サバイバル';
+  const findMeText = t('ranking.findMe');
+  const loadMoreText = t('ranking.loadMore50');
+  const userColumnText = t('ranking.colUser');
+  const fantasyColumnText = t('ranking.colFantasy');
+  const survivalColumnText = t('ranking.colSurvival');
 
   useEffect(() => {
     const handler = () => setOpen(window.location.hash === '#ranking');
@@ -133,11 +136,11 @@ const LevelRanking: React.FC = () => {
         if (el && 'scrollIntoView' in el) {
           (el as HTMLElement).scrollIntoView({ behavior: 'smooth', block: 'center' });
         } else {
-          alert(isEnglishCopy ? 'Could not find your row.' : 'スクロール対象が見つかりませんでした。');
+          alert(t('ranking.rowNotFound'));
         }
       }, 0);
     } catch {
-      alert(isEnglishCopy ? 'Failed to fetch rank. Please try again later.' : '順位の取得に失敗しました。時間をおいて再度お試しください。');
+      alert(t('ranking.fetchFailed'));
     }
   };
 
@@ -146,20 +149,20 @@ const LevelRanking: React.FC = () => {
     return (
       <div className="fixed inset-0 z-40 flex items-center justify-center bg-gradient-game">
         <div className="bg-slate-900 p-6 rounded-lg text-white space-y-4 max-w-md border border-slate-700 shadow-2xl">
-          <h4 className="text-lg font-bold text-center">ランキングはログインユーザー専用です</h4>
-          <p className="text中心 text-gray-300">ランキング機能を利用するにはログインが必要です。</p>
+          <h4 className="text-lg font-bold text-center">{t('ranking.loginRequired')}</h4>
+          <p className="text-center text-gray-300">{t('ranking.loginRequiredBody')}</p>
           <div className="flex flex-col gap-3">
             <button 
               className="btn btn-sm btn-primary w-full" 
               onClick={() => { window.location.hash = '#login'; }}
             >
-              ログイン / 会員登録
+              {t('shared.loginOrSignUp')}
             </button>
             <button 
               className="btn btn-sm btn-outline w-full" 
               onClick={handleClose}
             >
-              ダッシュボードに戻る
+              {t('shared.backToDashboard')}
             </button>
           </div>
         </div>
@@ -168,7 +171,7 @@ const LevelRanking: React.FC = () => {
   }
 
   return (
-    <div className="w-full h-full flex flex-col bg-gradient-game text白">
+    <div className="w-full h-full flex flex-col bg-gradient-game text-white">
       <GameHeader />
       <div className="flex-1 overflow-y-auto p-4">
         {loading ? (
@@ -180,13 +183,11 @@ const LevelRanking: React.FC = () => {
               <div className="flex items-center space-x-2 mb-1">
                 <FaTrophy className="text-yellow-400 text-sm" />
                 <h3 className="text-sm font-semibold">
-                  {isEnglishCopy ? 'Player Rankings' : 'プレイヤーランキング'}
+                  {t('ranking.playerRankings')}
                 </h3>
               </div>
               <p className="text-gray-300 text-xs sm:text-sm">
-                {isEnglishCopy
-                  ? 'Compare your progress with other players.'
-                  : '他のプレイヤーと進捗を比較しましょう。'}
+                {t('ranking.playerRankingsDesc')}
               </p>
             </div>
 
@@ -232,7 +233,7 @@ const LevelRanking: React.FC = () => {
               <tr className="border-b border-slate-700 text-left">
                 <th className="py-3 px-2 min-w-[3rem]">#</th>
                 <th className="py-3 px-2 min-w-[12rem] sm:min-w-[10rem]">{userColumnText}</th>
-                <th className="py-3 px-2 min-w-[4rem]">{isEnglishCopy ? 'Quests' : 'クエスト'}</th>
+                <th className="py-3 px-2 min-w-[4rem]">{t('ranking.colQuests')}</th>
                 <th className="py-3 px-2 min-w-[4rem]">{fantasyColumnText}</th>
                 <th className="py-3 px-2 min-w-[5rem]">{survivalColumnText}</th>
                 <th className="py-3 px-2 min-w-[8rem] sm:min-w-[6rem]">Twitter</th>

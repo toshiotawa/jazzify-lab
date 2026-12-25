@@ -40,7 +40,7 @@ struct AnnouncementDetailView: View {
                 .padding()
             }
         }
-        .navigationTitle(locale == .ja ? "詳細" : "Details")
+        .navigationTitle(L10n.t("announcements.detailTitle", locale: locale, namespace: "community"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
     }

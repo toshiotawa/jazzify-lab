@@ -70,7 +70,7 @@ struct CodeRunWorldView: View {
                 GameLaunchLoadingOverlay(locale: locale, tint: .purple, backgroundOpacity: 0.85)
             }
         }
-        .navigationTitle(locale == .ja ? "コードラン" : "Code Run")
+        .navigationTitle(L10n.t("descent.codeRunTitle", locale: locale, namespace: "game"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .task { await reloadMap() }
@@ -134,7 +134,7 @@ struct CodeRunWorldView: View {
             SubscriptionView(entry: .lessonList)
         }
         .alert(
-            locale == .ja ? "ステージを開始できません" : "Cannot start stage",
+            L10n.t("codeRun.cannotStart", locale: locale, namespace: "game"),
             isPresented: Binding(
                 get: { alertMessage != nil },
                 set: { if !$0 { alertMessage = nil } }
@@ -199,9 +199,7 @@ struct CodeRunWorldView: View {
         }
         guard let stage = SurvivalStageCatalog.stage(byNumber: stageNumber, in: category) else {
             isStarting = false
-            alertMessage = locale == .ja
-                ? "ステージ情報の読み込みに失敗しました。通信環境を確認して再度お試しください。"
-                : "Failed to load stage data. Check your connection and try again."
+            alertMessage = L10n.t("codeRun.loadFailed", locale: locale, namespace: "game")
             return
         }
         activeNode = node

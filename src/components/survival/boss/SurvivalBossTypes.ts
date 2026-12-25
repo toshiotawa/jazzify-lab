@@ -200,8 +200,18 @@ export const BOSS_SPRITE_PATH: Record<BossType, string> = {
   C: `${import.meta.env.BASE_URL}monster_icons/monster_63.webp`, // 青ネコ（領域支配・神秘）
 };
 
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
+
 export const BOSS_DISPLAY_NAME: Record<BossType, { ja: string; en: string }> = {
   A: { ja: '断頭の獣', en: 'The Executioner' },
   B: { ja: '腐敗の母核', en: 'The Rotting Core' },
   C: { ja: '虚輪の監視者', en: 'The Hollow Watcher' },
 };
+
+export const getBossDisplayName = (bossType: BossType, locale: AppLocale): string =>
+  translate(
+    locale,
+    'game',
+    bossType === 'A' ? 'survival.bossNameA' : bossType === 'B' ? 'survival.bossNameB' : 'survival.bossNameC',
+  );

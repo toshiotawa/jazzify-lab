@@ -121,7 +121,7 @@ export const SurvivalTutorialDialogueScene: React.FC<SurvivalTutorialDialogueSce
         if (!line) continue;
         presentSurvivalTutorialV3Line(
           line,
-          bindingsRef.current.isEnglishCopy,
+          bindingsRef.current.locale ?? bindingsRef.current.isEnglishCopy,
           'dialogue_only',
           linePresentationSink,
         );

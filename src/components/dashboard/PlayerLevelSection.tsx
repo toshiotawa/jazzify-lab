@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { fetchPlayerLevelState, type PlayerLevelUiState } from '@/platform/supabasePlayerXp';
 import { useGeoStore } from '@/stores/geoStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { PLAYER_XP_UPDATED_EVENT } from '@/utils/playerXpToast';
 import type { Profile } from '@/types';
 
@@ -17,11 +18,12 @@ interface PlayerLevelSectionProps {
 
 const PlayerLevelSection: React.FC<PlayerLevelSectionProps> = ({ profile }) => {
   const geoCountry = useGeoStore(state => state.country);
-  const isEnglishCopy = shouldUseEnglishCopy({
+  const locale = resolveAudienceLocale({
     rank: profile?.rank,
     country: geoCountry,
     preferredLocale: profile?.preferred_locale ?? null,
   });
+  const { t } = useTranslation(locale, 'common');
 
   const [state, setState] = useState<PlayerLevelUiState | null>(null);
   const [loading, setLoading] = useState(true);
@@ -64,10 +66,10 @@ const PlayerLevelSection: React.FC<PlayerLevelSectionProps> = ({ profile }) => {
 
   if (!profile?.id) return null;
 
-  const title = isEnglishCopy ? 'Level' : 'レベル';
+  const title = t('dashboard.levelTitle');
   const xpLabel =
-    loading && state == null ? (isEnglishCopy ? 'Loading…' : '読み込み中…')
-    : error ? (isEnglishCopy ? 'Could not load' : '読み込みできませんでした')
+    loading && state == null ? t('common.loading')
+    : error ? t('common.couldNotLoad')
     : '';
 
   const level = state?.level ?? null;
@@ -76,11 +78,11 @@ const PlayerLevelSection: React.FC<PlayerLevelSectionProps> = ({ profile }) => {
   const remainder = Math.max(0, nextNeed - (state?.inLevelXp ?? 0));
   const subline =
     level != null && state && !loading && !error
-      ? (
-          isEnglishCopy
-            ? `Next level: ${remainder} EXP to go (${state.inLevelXp}/${nextNeed})`
-            : `次のレベルまで あと ${remainder} EXP（${state.inLevelXp}/${nextNeed}）`
-        )
+      ? t('dashboard.nextLevelExp', {
+          remainder,
+          current: state.inLevelXp,
+          next: nextNeed,
+        })
       : '';
 
   return (

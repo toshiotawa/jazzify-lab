@@ -38,7 +38,7 @@ struct CoachingMessagesView: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
-                    Button(locale == .ja ? "再試行" : "Retry") {
+                    Button(L10n.t("common.retry", locale: locale, namespace: "coaching")) {
                         Task { await bootstrapMessages() }
                     }
                     .buttonStyle(.borderedProminent)
@@ -75,9 +75,9 @@ struct CoachingMessagesView: View {
                         Image(systemName: "waveform")
                     }
                     .disabled(sending)
-                    TextField(locale == .ja ? "メッセージ" : "Message", text: $draft, axis: .vertical)
+                    TextField(L10n.t("messages.placeholder", locale: locale, namespace: "coaching"), text: $draft, axis: .vertical)
                         .textFieldStyle(.roundedBorder)
-                    Button(sending ? "…" : (locale == .ja ? "送信" : "Send")) {
+                    Button(sending ? "…" : L10n.t("messages.send", locale: locale, namespace: "coaching")) {
                         Task { await sendText() }
                     }
                     .disabled(sending || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -103,11 +103,11 @@ struct CoachingMessagesView: View {
                 guard let url = urls.first else { return }
                 Task { await sendAudio(url: url) }
             case .failure:
-                alertMessage = locale == .ja ? "音声ファイルを開けませんでした。" : "Could not open the audio file."
+                alertMessage = L10n.t("messages.audioOpenFailed", locale: locale, namespace: "coaching")
             }
         }
         .alert(
-            locale == .ja ? "お知らせ" : "Notice",
+            L10n.t("common.notice", locale: locale, namespace: "coaching"),
             isPresented: Binding(
                 get: { alertMessage != nil },
                 set: { if !$0 { alertMessage = nil } }
@@ -122,7 +122,7 @@ struct CoachingMessagesView: View {
     @ViewBuilder
     private func messageRow(_ message: CoachingMessageRow) -> some View {
         if message.isDeleted {
-            Text(locale == .ja ? "メッセージが取り消されました" : "Message removed")
+            Text(L10n.t("messages.removed", locale: locale, namespace: "coaching"))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .italic()
@@ -136,8 +136,8 @@ struct CoachingMessagesView: View {
     private func messageBubble(_ message: CoachingMessageRow) -> some View {
         let isMine = message.senderRole == "student"
         let senderLabel = message.senderRole == "ai"
-            ? (locale == .ja ? "コーチ" : "Coach")
-            : (locale == .ja ? "コーチ" : "Coach")
+            ? L10n.t("messages.coach", locale: locale, namespace: "coaching")
+            : L10n.t("messages.coach", locale: locale, namespace: "coaching")
         VStack(alignment: isMine ? .trailing : .leading, spacing: 4) {
             if !isMine {
                 Text(senderLabel)
@@ -171,7 +171,7 @@ struct CoachingMessagesView: View {
                     .foregroundStyle(.secondary)
             }
             if isMine && !readOnly {
-                Button(locale == .ja ? "取り消し" : "Unsend") {
+                Button(L10n.t("messages.unsend", locale: locale, namespace: "coaching")) {
                     Task { await unsend(message.id) }
                 }
                 .font(.caption2)
@@ -204,9 +204,7 @@ struct CoachingMessagesView: View {
             await refreshAttachmentUrls(for: rows)
         } catch {
             if readOnly {
-                loadError = locale == .ja
-                    ? "メッセージ履歴を読み込めませんでした。"
-                    : "Could not load message history."
+                loadError = L10n.t("messages.loadFailed", locale: locale, namespace: "coaching")
             }
         }
     }
@@ -270,7 +268,7 @@ struct CoachingMessagesView: View {
             draft = ""
             await reloadMessages(userId: userId)
         } catch {
-            alertMessage = locale == .ja ? "送信に失敗しました。" : "Could not send your message."
+            alertMessage = L10n.t("messages.sendFailed", locale: locale, namespace: "coaching")
         }
     }
 
@@ -298,11 +296,11 @@ struct CoachingMessagesView: View {
             uploadData = jpegData
             contentType = "image/jpeg"
         } else {
-            alertMessage = locale == .ja ? "対応していない画像形式です。" : "Unsupported image format."
+            alertMessage = L10n.t("messages.unsupportedImage", locale: locale, namespace: "coaching")
             return
         }
         guard CoachingMessageAttachmentHelper.validateByteCount(uploadData) else {
-            alertMessage = locale == .ja ? "20MB以下の画像を選んでください。" : "Please choose an image under 20MB."
+            alertMessage = L10n.t("messages.imageTooLarge", locale: locale, namespace: "coaching")
             return
         }
         await uploadAttachment(
@@ -322,19 +320,19 @@ struct CoachingMessagesView: View {
         }
         guard let contentType = CoachingMessageAttachmentHelper.contentTypeForAudio(url: url) else {
             await MainActor.run {
-                alertMessage = locale == .ja ? "対応していない音声形式です。" : "This audio format is not supported."
+                alertMessage = L10n.t("messages.unsupportedAudio", locale: locale, namespace: "coaching")
             }
             return
         }
         guard let data = try? Data(contentsOf: url) else {
             await MainActor.run {
-                alertMessage = locale == .ja ? "音声ファイルを読み込めませんでした。" : "Could not read the audio file."
+                alertMessage = L10n.t("messages.audioReadFailed", locale: locale, namespace: "coaching")
             }
             return
         }
         guard CoachingMessageAttachmentHelper.validateByteCount(data) else {
             await MainActor.run {
-                alertMessage = locale == .ja ? "20MB以下の音声を選んでください。" : "Please choose an audio file under 20MB."
+                alertMessage = L10n.t("messages.audioTooLarge", locale: locale, namespace: "coaching")
             }
             return
         }
@@ -354,7 +352,7 @@ struct CoachingMessagesView: View {
     ) async {
         guard let kind = CoachingMessageAttachmentHelper.attachmentKind(contentType: contentType) else {
             await MainActor.run {
-                alertMessage = locale == .ja ? "添付できないファイルです。" : "This file cannot be attached."
+                alertMessage = L10n.t("messages.fileNotAttachable", locale: locale, namespace: "coaching")
             }
             return
         }
@@ -385,7 +383,7 @@ struct CoachingMessagesView: View {
             await reloadMessages(userId: userId)
         } catch {
             await MainActor.run {
-                alertMessage = locale == .ja ? "添付の送信に失敗しました。" : "Could not send the attachment."
+                alertMessage = L10n.t("messages.uploadFailed", locale: locale, namespace: "coaching")
             }
         }
     }

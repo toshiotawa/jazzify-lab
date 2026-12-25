@@ -1,6 +1,9 @@
 import React from 'react';
 import { useAuthStore } from '@/stores/authStore';
 import { useGameStore } from '@/stores/gameStore';
+import { useGeoStore } from '@/stores/geoStore';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 
 interface EnharmonicDisplaySectionProps {
   isEnglishCopy: boolean;
@@ -9,6 +12,15 @@ interface EnharmonicDisplaySectionProps {
 export const EnharmonicDisplaySection: React.FC<EnharmonicDisplaySectionProps> = ({
   isEnglishCopy,
 }) => {
+  const profile = useAuthStore((state) => state.profile);
+  const geoCountry = useGeoStore((state) => state.country);
+  const resolvedLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale ?? null,
+  });
+  const effectiveLocale = isEnglishCopy && resolvedLocale === 'ja' ? 'en' : resolvedLocale;
+  const { t } = useTranslation(effectiveLocale, 'settings');
   const simpleDisplayMode = useGameStore((state) => state.settings.simpleDisplayMode);
   const updateSettings = useGameStore((state) => state.updateSettings);
   const updateSimpleEnharmonicDisplay = useAuthStore((state) => state.updateSimpleEnharmonicDisplay);
@@ -21,7 +33,7 @@ export const EnharmonicDisplaySection: React.FC<EnharmonicDisplaySectionProps> =
   return (
     <section className="space-y-4 rounded-xl border border-slate-700 bg-slate-800/60 p-4">
       <h3 className="text-sm font-semibold text-slate-100">
-        {isEnglishCopy ? 'Enharmonic spelling' : '異名同音の簡略表示'}
+        {t('enharmonic.title')}
       </h3>
       <label className="flex items-start gap-3">
         <input
@@ -32,12 +44,10 @@ export const EnharmonicDisplaySection: React.FC<EnharmonicDisplaySectionProps> =
         />
         <span className="space-y-1">
           <span className="block text-sm font-medium text-slate-100">
-            {isEnglishCopy ? 'Use simplified spelling' : '簡略表示を使う'}
+            {t('enharmonic.toggleLabel')}
           </span>
           <span className="block text-xs text-slate-400">
-            {isEnglishCopy
-              ? 'Re-spell double sharps/flats and white-key accidentals (E#, B#, Fb, Cb) as natural notes on sheet music.'
-              : '楽譜上のダブルシャープ・ダブルフラット、および白鍵の #/b（E#, B#, Fb, Cb）を白鍵表記にします。'}
+            {t('enharmonic.description')}
           </span>
         </span>
       </label>

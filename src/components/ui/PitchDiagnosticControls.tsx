@@ -1,15 +1,25 @@
 import { useState } from 'react';
+import type { AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import { PitchInputController } from '@/utils/PitchInputController';
 import { pitchDiagnosticRecording } from '@/utils/pitchInput/pitchDiagnosticRecording';
 
-export const PitchDiagnosticControls = ({ isEnglishCopy }: { isEnglishCopy: boolean }) => {
+export const PitchDiagnosticControls = ({
+  isEnglishCopy,
+  locale,
+}: {
+  isEnglishCopy: boolean;
+  locale?: AppLocale;
+}) => {
+  const { t } = useTranslation(resolveFallbackAppLocale(isEnglishCopy, locale), 'common');
   const [recording, setRecording] = useState(pitchDiagnosticRecording.enabled);
   const [exporting, setExporting] = useState(false);
   return (
     <div className="space-y-2 border-t border-purple-800/40 pt-2">
       <p className="text-xs text-purple-200">
-        {isEnglishCopy ? 'Voice input diagnostics' : '音声入力の診断ログ'}
-        {recording ? (isEnglishCopy ? ' — recording' : '：収集中') : ''}
+        {t('voice.diagTitle')}
+        {recording ? t('voice.diagRecording') : ''}
       </p>
       <div className="flex flex-wrap gap-2">
         <button
@@ -22,8 +32,8 @@ export const PitchDiagnosticControls = ({ isEnglishCopy }: { isEnglishCopy: bool
           }}
         >
           {recording
-            ? (isEnglishCopy ? 'Stop recording' : '収集を停止')
-            : (isEnglishCopy ? 'Start new recording' : 'ログ収集を開始')}
+            ? t('voice.diagStop')
+            : t('voice.diagStart')}
         </button>
         <button
           type="button"
@@ -39,14 +49,12 @@ export const PitchDiagnosticControls = ({ isEnglishCopy }: { isEnglishCopy: bool
           }}
         >
           {exporting
-            ? (isEnglishCopy ? 'Saving…' : '保存中…')
-            : (isEnglishCopy ? 'Save diagnostic JSON' : '診断ログを保存（JSON）')}
+            ? t('common.saving')
+            : t('voice.diagSave')}
         </button>
       </div>
       <p className="text-xs text-gray-400">
-        {isEnglishCopy
-          ? 'Start before playing, then save after input cuts out. Recent history is kept until you reload. No audio is recorded or sent.'
-          : '演奏前に開始し、入力が途切れた後に保存してください。直近の履歴をページ再読み込みまで保持します。音声の録音・外部送信は行いません。'}
+        {t('voice.diagHint')}
       </p>
     </div>
   );

@@ -1,4 +1,7 @@
+import type { AppLocale } from '@/i18n/locales';
 import { VoiceEchoCancellationControl } from '@/components/ui/VoiceEchoCancellationControl';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { isVoiceMicrophoneSupported } from '@/utils/pitchInput/voiceMicrophoneSupport';
 import { VoiceInputChannelControl } from '@/components/ui/VoiceInputChannelControl';
 import { PitchDiagnosticControls } from '@/components/ui/PitchDiagnosticControls';
@@ -11,6 +14,7 @@ import { useGameStore } from '@/stores/gameStore';
 interface DefenseTutorialInputPanelProps {
   readonly inputMethod: InputMethod;
   readonly isEnglishCopy: boolean;
+  readonly locale?: AppLocale;
   readonly midiDeviceId: string | null;
   readonly onMidiDeviceChange: (deviceId: string | null) => void;
   readonly isMidiConnected: boolean;
@@ -28,35 +32,41 @@ const cardClass = 'rounded-xl border border-slate-600 bg-slate-800/80 p-4 text-l
 
 export const DefenseTutorialInputChoice: React.FC<{
   readonly isEnglishCopy: boolean;
+  readonly locale?: AppLocale;
   readonly onSelect: (method: InputMethod) => void;
-}> = ({ isEnglishCopy, onSelect }) => (
-  <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-8">
-    <p className="text-center text-lg font-semibold text-white">
-      {isEnglishCopy ? 'Choose your input method.' : '入力方式を選んでください。'}
-    </p>
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-      {([
-        ['midi', isEnglishCopy ? 'MIDI' : 'MIDI', isEnglishCopy ? 'Electronic piano / MIDI keyboard' : '電子ピアノ・MIDIキーボード'],
-        ['voice', isEnglishCopy ? 'Microphone' : 'マイク', isEnglishCopy ? 'Play into the mic' : '楽器の音をマイクで読み取る'],
-        ['touch', isEnglishCopy ? 'On-screen keyboard' : '画面鍵盤', isEnglishCopy ? 'Tap keys on screen' : '画面の鍵盤をタップ'],
-      ] as const).map(([method, title, desc]) => (
-        <button
-          key={method}
-          type="button"
-          className={`${cardClass} hover:border-blue-400 transition-colors`}
-          onClick={() => onSelect(method)}
-        >
-          <div className="text-lg font-semibold text-white">{title}</div>
-          <p className="mt-2 text-sm text-slate-300">{desc}</p>
-        </button>
-      ))}
+}> = ({ isEnglishCopy, locale, onSelect }) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
+  const { t } = useTranslation(resolvedLocale, 'game');
+  return (
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-8">
+      <p className="text-center text-lg font-semibold text-white">
+        {t('defenseTut.chooseInput')}
+      </p>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {([
+          ['midi', 'MIDI', t('defenseTut.midiDesc')],
+          ['voice', t('defenseTut.micTitle'), t('defenseTut.micDesc')],
+          ['touch', t('defenseTut.touchTitle'), t('defenseTut.touchDesc')],
+        ] as const).map(([method, title, desc]) => (
+          <button
+            key={method}
+            type="button"
+            className={`${cardClass} hover:border-blue-400 transition-colors`}
+            onClick={() => onSelect(method)}
+          >
+            <div className="text-lg font-semibold text-white">{title}</div>
+            <p className="mt-2 text-sm text-slate-300">{desc}</p>
+          </button>
+        ))}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const DefenseTutorialInputPanel: React.FC<DefenseTutorialInputPanelProps> = ({
   inputMethod,
   isEnglishCopy,
+  locale,
   midiDeviceId,
   onMidiDeviceChange,
   isMidiConnected,
@@ -69,6 +79,8 @@ export const DefenseTutorialInputPanel: React.FC<DefenseTutorialInputPanelProps>
   onReady,
   onFallbackInput,
 }) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
+  const { t } = useTranslation(resolvedLocale, 'game');
   const audioDeviceId = useGameStore((state) => state.settings.selectedAudioDevice);
   const updateSettings = useGameStore((state) => state.updateSettings);
 
@@ -76,12 +88,10 @@ export const DefenseTutorialInputPanel: React.FC<DefenseTutorialInputPanelProps>
     return (
       <div className={`${cardClass} mx-auto max-w-lg px-4`}>
         <p className="text-sm text-slate-300">
-          {isEnglishCopy
-            ? 'Play do, re, and mi on the keyboard below as shown on the staff.'
-            : '譜面のド・レ・ミを、下の鍵盤で演奏しましょう。'}
+          {t('defenseTut.touchHint')}
         </p>
         <button type="button" className="btn btn-primary mt-4 w-full" onClick={onReady}>
-          {isEnglishCopy ? 'Start' : '始める'}
+          {t('defenseTut.start')}
         </button>
       </div>
     );
@@ -94,7 +104,7 @@ export const DefenseTutorialInputPanel: React.FC<DefenseTutorialInputPanelProps>
         <p className="text-sm text-slate-300">{connectionStatus}</p>
         <label className="block">
           <span className="mb-1 block text-sm text-slate-200">
-            {isEnglishCopy ? 'MIDI volume (app playback)' : 'MIDI音量（アプリ内の演奏音）'}
+            {t('defenseTut.midiVolume')}
           </span>
           <input
             type="range"
@@ -106,25 +116,21 @@ export const DefenseTutorialInputPanel: React.FC<DefenseTutorialInputPanelProps>
           />
         </label>
         <p className="text-xs text-slate-400">
-          {isEnglishCopy
-            ? 'Adjust app playback volume. Use your keyboard for hardware volume.'
-            : 'アプリから鳴る演奏音の音量です。電子ピアノ本体の音量は本体で調整してください。'}
+          {t('defenseTut.midiVolumeHint')}
         </p>
         <button type="button" className="btn btn-primary w-full" onClick={onReady} disabled={!isMidiConnected}>
-          {isEnglishCopy ? 'Start' : '始める'}
+          {t('defenseTut.start')}
         </button>
         {!isMidiConnected && onFallbackInput ? (
           <div className="space-y-2 border-t border-slate-700 pt-4">
             <p className="text-xs text-slate-400">
-              {isEnglishCopy
-                ? 'No MIDI device detected. You can continue with another input method.'
-                : 'MIDIデバイスが見つかりません。別の入力方法で続けられます。'}
+              {t('defenseTut.noMidiDevice')}
             </p>
             <button type="button" className="btn btn-outline w-full" onClick={() => onFallbackInput('voice')}>
-              {isEnglishCopy ? 'Continue with microphone' : 'マイク入力で続ける'}
+              {t('defenseTut.continueMic')}
             </button>
             <button type="button" className="btn btn-outline w-full" onClick={() => onFallbackInput('touch')}>
-              {isEnglishCopy ? 'Continue with on-screen keyboard' : '今は画面鍵盤で続ける'}
+              {t('defenseTut.continueTouch')}
             </button>
           </div>
         ) : null}
@@ -135,16 +141,14 @@ export const DefenseTutorialInputPanel: React.FC<DefenseTutorialInputPanelProps>
   return (
     <div className={`${cardClass} mx-auto max-w-lg space-y-4`}>
       <p className="text-sm text-amber-200/90">
-        {isEnglishCopy
-          ? 'Headphones are recommended. Speaker bleed can make recognition unstable.'
-          : 'イヤホン・ヘッドホンをおすすめします。スピーカーの音をマイクが拾うと、判定が不安定になることがあります。'}
+        {t('defenseTut.headphoneHint')}
       </p>
       {inputMethod === 'voice' && !isProduction()
         ? <PitchDiagnosticControls isEnglishCopy={isEnglishCopy} />
         : null}
       {!isVoiceMicrophoneSupported() ? (
         <p className="text-sm text-red-300">
-          {isEnglishCopy ? 'Voice input is not supported in this browser.' : 'このブラウザでは音声入力に対応していません。'}
+          {t('defenseTut.voiceUnsupported')}
         </p>
       ) : (
         <AudioDeviceSelector
@@ -156,12 +160,12 @@ export const DefenseTutorialInputPanel: React.FC<DefenseTutorialInputPanelProps>
       <VoiceEchoCancellationControl isEnglishCopy={isEnglishCopy} />
       <VoiceInputChannelControl isEnglishCopy={isEnglishCopy} />
       <div className="rounded-lg bg-slate-900/60 p-3 text-sm">
-        <div className="text-slate-400">{isEnglishCopy ? 'Detected pitch' : '認識中の音'}</div>
+        <div className="text-slate-400">{t('defenseTut.detectedPitch')}</div>
         <div className="text-white">{detectedNoteLabel ?? '—'}</div>
       </div>
       <label className="block">
         <span className="mb-1 block text-sm text-slate-200">
-          {isEnglishCopy ? 'Demo volume' : '音源の音量'}
+          {t('defenseTut.demoVolume')}
         </span>
         <input
           type="range"
@@ -173,7 +177,7 @@ export const DefenseTutorialInputPanel: React.FC<DefenseTutorialInputPanelProps>
         />
       </label>
       <button type="button" className="btn btn-primary w-full" onClick={onReady}>
-        {isEnglishCopy ? 'Start' : '始める'}
+        {t('defenseTut.start')}
       </button>
     </div>
   );

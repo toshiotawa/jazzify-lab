@@ -157,16 +157,12 @@ final class AppState: ObservableObject {
         let trimmedNickname = nickname.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard !trimmedNickname.isEmpty else {
-            self.profileSetupError = locale == .ja
-                ? "ニックネームを入力してください"
-                : "Please enter a nickname."
+            self.profileSetupError = L10n.t("state.enterNickname", locale: locale, namespace: "account")
             return
         }
 
         guard agreed else {
-            self.profileSetupError = locale == .ja
-                ? "利用規約とプライバシーポリシーに同意してください"
-                : "Please agree to the Terms of Service and Privacy Policy."
+            self.profileSetupError = L10n.t("state.acceptTerms", locale: locale, namespace: "account")
             return
         }
 
@@ -206,9 +202,7 @@ final class AppState: ObservableObject {
                 return
             }
 
-            self.profileSetupError = locale == .ja
-                ? "プロフィールの作成に失敗しました: \(error.localizedDescription)"
-                : "Failed to create profile: \(error.localizedDescription)"
+            self.profileSetupError = L10n.t("state.profileCreateFailed", locale: locale, namespace: "account", params: ["err": error.localizedDescription])
         }
     }
 
@@ -378,13 +372,13 @@ final class AppState: ObservableObject {
     func updateNickname(_ raw: String) async -> (ok: Bool, message: String) {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty {
-            return (false, locale == .ja ? "ニックネームを入力してください" : "Please enter a nickname.")
+            return (false, L10n.t("state.enterNickname", locale: locale, namespace: "account"))
         }
         if trimmed.count > 20 {
-            return (false, locale == .ja ? "ニックネームは1〜20文字で入力してください" : "Nickname must be 1–20 characters.")
+            return (false, L10n.t("state.nicknameLength", locale: locale, namespace: "account"))
         }
         guard let userId = profile?.id else {
-            return (false, locale == .ja ? "ログインが必要です" : "Please sign in.")
+            return (false, L10n.t("state.signInRequired", locale: locale, namespace: "account"))
         }
         if trimmed == profile?.nickname {
             return (true, "")
@@ -396,7 +390,7 @@ final class AppState: ObservableObject {
                 p.nickname = trimmed
                 self.profile = p
             }
-            let msg = locale == .ja ? "ニックネームを更新しました" : "Nickname updated"
+            let msg = L10n.t("state.nicknameUpdated", locale: locale, namespace: "account")
             return (true, msg)
         } catch {
             return (false, error.localizedDescription)
@@ -407,23 +401,21 @@ final class AppState: ObservableObject {
     func requestEmailChange(_ raw: String) async -> (ok: Bool, message: String) {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty {
-            return (false, locale == .ja ? "メールアドレスを入力してください" : "Please enter an email address.")
+            return (false, L10n.t("state.enterEmail", locale: locale, namespace: "account"))
         }
         if !Self.isValidEmailFormat(trimmed) {
-            return (false, locale == .ja ? "有効なメールアドレスを入力してください" : "Please enter a valid email address.")
+            return (false, L10n.t("state.invalidEmail", locale: locale, namespace: "account"))
         }
         guard let current = profile?.email else {
-            return (false, locale == .ja ? "ログインが必要です" : "Please sign in.")
+            return (false, L10n.t("state.signInRequired", locale: locale, namespace: "account"))
         }
         if trimmed == current {
-            return (false, locale == .ja ? "現在のメールアドレスと同じです" : "Same as your current email.")
+            return (false, L10n.t("state.sameEmail", locale: locale, namespace: "account"))
         }
 
         do {
             try await supabase.requestEmailChange(newEmail: trimmed)
-            let msg = locale == .ja
-                ? "\(trimmed) に確認コードを送信しました。メールに記載の6桁のコードを入力してください。"
-                : "We sent a verification code to \(trimmed). Enter the 6-digit code below."
+            let msg = L10n.t("state.codeSent", locale: locale, namespace: "account", params: ["email": trimmed])
             return (true, msg)
         } catch {
             return (false, error.localizedDescription)
@@ -435,7 +427,7 @@ final class AppState: ObservableObject {
         let trimmedEmail = newEmail.trimmingCharacters(in: .whitespacesAndNewlines)
         let digits = token.trimmingCharacters(in: .whitespacesAndNewlines).filter { $0.isNumber }
         if digits.count < 6 {
-            return (false, locale == .ja ? "確認コードは6桁です" : "The code must be 6 digits.")
+            return (false, L10n.t("state.codeDigits", locale: locale, namespace: "account"))
         }
 
         do {
@@ -454,12 +446,10 @@ final class AppState: ObservableObject {
             await refreshBillingStatus()
 
             if let err = billingSyncError {
-                let msg = locale == .ja
-                    ? "メールは更新しましたが、請求情報の同期に失敗しました: \(err)"
-                    : "Email updated, but billing sync failed: \(err)"
+                let msg = L10n.t("state.emailUpdatedBillingWarn", locale: locale, namespace: "account", params: ["err": err])
                 return (true, msg)
             }
-            let msg = locale == .ja ? "メールアドレスを更新しました" : "Email address updated."
+            let msg = L10n.t("state.emailUpdated", locale: locale, namespace: "account")
             return (true, msg)
         } catch {
             return (false, error.localizedDescription)
@@ -550,16 +540,16 @@ final class AppState: ObservableObject {
     /// トップのプロフィールカード・設定の「プラン」用。`isPremium` と矛盾しないよう、`profiles.rank` だけではプレミアム表示しない。
     var displayPlanLabel: String {
         if isCoachingSubscribed {
-            return locale == .ja ? "プレミアム＋コーチング" : "Premium + Coaching"
+            return L10n.t("sub.planBundle", locale: locale, namespace: "billing")
         }
         if isPremium {
             if billingStatus?.planCode == "core_yearly"
                 || store.currentSubscription?.productID == Config.iapYearlyProductID {
-                return locale == .ja ? "プレミアム（年額）" : "Premium (Yearly)"
+                return L10n.t("sub.planYearly", locale: locale, namespace: "billing")
             }
-            return locale == .ja ? "プレミアム" : "Premium"
+            return L10n.t("state.rankPremium", locale: locale, namespace: "account")
         }
-        return locale == .ja ? "フリー" : "Free"
+        return L10n.t("state.rankFree", locale: locale, namespace: "account")
     }
 
     var displayPlanUsesPremiumAccent: Bool {

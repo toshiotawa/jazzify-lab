@@ -1,4 +1,8 @@
 import React from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
+import { useAuthStore } from '@/stores/authStore';
+import { useGeoStore } from '@/stores/geoStore';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { FaChevronRight } from 'react-icons/fa';
 import type { Lesson } from '@/types';
 import type { QuestCompletionModalKind } from '@/utils/lessonNavigation';
@@ -15,31 +19,6 @@ export interface QuestCompletionModalProps {
   onSoftLanding?: () => void;
 }
 
-const CHAPTER_PREMIUM_UPSELL_COPY = {
-  ja: {
-    label: 'チャプター 1 完了',
-    heading: 'ドとソで、ジャズの返事ができた！',
-    body: 'ドとソだけで聴いて返す。アドリブの最初の一歩をクリアしました。',
-    nextChapterLabel: '次のチャプター',
-    nextChapterTitle: 'Cブルースのコードをつかむ',
-    nextChapterBody: 'コードの響きと進行をつかむ。使える要素を増やしながら、自分のフレーズへ進みます。',
-    softLandingLabel: 'コードランを無料で始める',
-    trialLabel: 'プレミアムで第2章へ進む',
-    stayLabel: 'ホームに戻る',
-  },
-  en: {
-    label: 'CHAPTER 1 COMPLETE',
-    heading: 'You can answer jazz with Do and Sol!',
-    body: 'Hear and answer with Do and Sol. You cleared the first step of improvising.',
-    nextChapterLabel: 'Next chapter',
-    nextChapterTitle: 'Get a Grip on C Blues Chords',
-    nextChapterBody: 'Learn chord colors and the blues progression. Add more tools and build your own phrases.',
-    softLandingLabel: 'Start Chord Run free',
-    trialLabel: 'Continue to Chapter 2 with Premium',
-    stayLabel: 'Return home',
-  },
-} as const;
-
 export const QuestCompletionModal: React.FC<QuestCompletionModalProps> = ({
   kind,
   currentLesson,
@@ -50,14 +29,28 @@ export const QuestCompletionModal: React.FC<QuestCompletionModalProps> = ({
   onPremium,
   onSoftLanding,
 }) => {
+  const profile = useAuthStore((state) => state.profile);
+  const geoCountry = useGeoStore((state) => state.country);
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const { t } = useTranslation(audienceLocale, 'learning');
   const blockInfo = getLessonBlockInfo(currentLesson, { isEnglishCopy });
-  const chapterLabel = isEnglishCopy
-    ? `Chapter ${blockInfo.blockNumber}`
-    : `チャプター ${blockInfo.blockNumber}`;
+  const chapterLabel = t('courses.chapterLabel', { number: blockInfo.blockNumber });
 
-  const premiumUpsellCopy = isEnglishCopy
-    ? CHAPTER_PREMIUM_UPSELL_COPY.en
-    : CHAPTER_PREMIUM_UPSELL_COPY.ja;
+  const premiumUpsellCopy = {
+    label: t('quests.ch1Label'),
+    heading: t('quests.ch1Heading'),
+    body: t('quests.ch1Body'),
+    nextChapterLabel: t('quests.ch1NextLabel'),
+    nextChapterTitle: t('quests.ch1NextTitle'),
+    nextChapterBody: t('quests.ch1NextBody'),
+    softLandingLabel: t('quests.ch1SoftLanding'),
+    trialLabel: t('quests.ch1Trial'),
+    stayLabel: t('quests.ch1Stay'),
+  };
 
   const heading = (() => {
     if (kind === 'chapterCompletePremiumUpsell') {
@@ -66,12 +59,10 @@ export const QuestCompletionModal: React.FC<QuestCompletionModalProps> = ({
     switch (kind) {
       case 'chapterCompleteWithNext':
       case 'chapterCompleteOnly':
-        return isEnglishCopy
-          ? `${chapterLabel} complete!`
-          : `${chapterLabel} 完了！`;
+        return t('quests.chapterCompleteTitle', { chapter: chapterLabel });
       case 'nextQuest':
       default:
-        return isEnglishCopy ? 'Quest complete!' : 'クエスト完了！';
+        return t('quests.completeTitle');
     }
   })();
 
@@ -81,16 +72,12 @@ export const QuestCompletionModal: React.FC<QuestCompletionModalProps> = ({
     }
     switch (kind) {
       case 'chapterCompleteWithNext':
-        return isEnglishCopy
-          ? 'Congratulations! Ready for the next quest?'
-          : 'おめでとうございます！次のクエストに進みますか？';
+        return t('quests.completeBody');
       case 'chapterCompleteOnly':
-        return isEnglishCopy
-          ? 'Congratulations on clearing this chapter!'
-          : 'チャプタークリアおめでとうございます！';
+        return t('quests.chapterCompleteBody');
       case 'nextQuest':
       default:
-        return isEnglishCopy ? 'Go to the next quest?' : '次のクエストに進みますか？';
+        return t('quests.goNextQuestion');
     }
   })();
 
@@ -100,10 +87,10 @@ export const QuestCompletionModal: React.FC<QuestCompletionModalProps> = ({
     }
     return kind === 'chapterCompleteOnly'
       ? (isEnglishCopy ? 'OK' : 'OK')
-      : (isEnglishCopy ? 'Stay on this page' : 'このまま留まる');
+      : (t('quests.stayHere'));
   })();
 
-  const continueLabel = isEnglishCopy ? 'Continue' : '次へ進む';
+  const continueLabel = t('quests.nextAction');
 
   const showContinue = kind !== 'chapterCompleteOnly'
     && kind !== 'chapterCompletePremiumUpsell'
@@ -120,7 +107,7 @@ export const QuestCompletionModal: React.FC<QuestCompletionModalProps> = ({
         <button
           type="button"
           className="absolute inset-0 cursor-default"
-          aria-label={isEnglishCopy ? 'Close dialog' : 'ダイアログを閉じる'}
+          aria-label={t('quests.closeDialog')}
           onClick={onStay}
         />
         <div
@@ -196,7 +183,7 @@ export const QuestCompletionModal: React.FC<QuestCompletionModalProps> = ({
       <button
         type="button"
         className="absolute inset-0 cursor-default"
-        aria-label={isEnglishCopy ? 'Close dialog' : 'ダイアログを閉じる'}
+        aria-label={t('quests.closeDialog')}
         onClick={onStay}
       />
       <div

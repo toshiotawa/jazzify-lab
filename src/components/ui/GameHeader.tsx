@@ -1,7 +1,8 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useGeoStore } from '@/stores/geoStore';
 import { FaUserCircle } from 'react-icons/fa';
 import { isIOSWebView, sendGameCallback } from '@/utils/iosbridge';
@@ -11,11 +12,12 @@ import { cn } from '@/utils/cn';
 const GameHeader: React.FC = () => {
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore((state) => state.country);
-  const isEnglishCopy = shouldUseEnglishCopy({
+  const locale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale ?? null,
   });
+  const { t } = useTranslation(locale, 'common');
 
   return (
     <>
@@ -23,19 +25,19 @@ const GameHeader: React.FC = () => {
         <div className="flex justify-between items-center gap-2">
           <div className="flex-1 min-w-0 flex items-center space-x-1 sm:space-x-2 overflow-x-auto whitespace-nowrap pr-2 scrollbar-thin scrollbar-thumb-slate-600 scrollbar-track-transparent">
             <NavPathButton path="/main/dashboard" onIos={() => sendGameCallback('gameEnd')}>
-              {isEnglishCopy ? 'Home' : 'トップ'}
+              {t('nav.home')}
             </NavPathButton>
             <NavPathButton path="/main/courses">
-              {isEnglishCopy ? 'Quests' : 'クエスト'}
+              {t('nav.quests')}
             </NavPathButton>
             <NavPathButton path="/main/play" excludePathPrefix="/main/play/training">
-              {isEnglishCopy ? 'Phrase' : 'フレーズ'}
+              {t('nav.phrase')}
             </NavPathButton>
             <NavPathButton path="/main/play/training">
-              {isEnglishCopy ? 'Training' : 'トレーニング'}
+              {t('nav.training')}
             </NavPathButton>
           </div>
-          <HeaderRightControls isEnglishCopy={isEnglishCopy} />
+          <HeaderRightControls accountLabel={t('nav.account')} />
         </div>
       </header>
       <PaymentIssueBanner />
@@ -78,10 +80,10 @@ const NavPathButton: React.FC<NavPathButtonProps> = ({ path, children, onIos, ex
 };
 
 interface HeaderRightControlsProps {
-  isEnglishCopy: boolean;
+  accountLabel: string;
 }
 
-const HeaderRightControls: React.FC<HeaderRightControlsProps> = ({ isEnglishCopy }) => {
+const HeaderRightControls: React.FC<HeaderRightControlsProps> = ({ accountLabel }) => {
   const { user } = useAuthStore();
   const navigate = useNavigate();
 
@@ -92,7 +94,7 @@ const HeaderRightControls: React.FC<HeaderRightControlsProps> = ({ isEnglishCopy
           <button
             type="button"
             className="sm:hidden p-2 text-white hover:text-primary-400 transition-colors"
-            aria-label={isEnglishCopy ? 'Account' : 'アカウント'}
+            aria-label={accountLabel}
             onClick={() => navigate('/main/account')}
           >
             <FaUserCircle size={24} />
@@ -102,7 +104,7 @@ const HeaderRightControls: React.FC<HeaderRightControlsProps> = ({ isEnglishCopy
             className="hidden sm:inline-flex btn btn-sm btn-primary font-accent font-bold"
             onClick={() => navigate('/main/account')}
           >
-            {isEnglishCopy ? 'Account' : 'アカウント'}
+            {accountLabel}
           </button>
         </>
       ) : null}

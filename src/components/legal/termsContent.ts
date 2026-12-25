@@ -1173,8 +1173,158 @@ const webTermsZhHant: TermsArticle[] = [
     id: 'application',
     title: '第 1 條（適用範圍）',
     paragraphs: [
-      '本服務條款適用於使用者與本公司之間關於 Jazzify 網頁服務的一切關係。',
-      '個人資料之處理以另行公布的隱私權政策為準。',
+      '本服務條款適用於使用者與本公司之間關於 Jazzify 網頁服務（以下稱「本服務」）的一切關係。',
+      '本公司於本服務上公告的規則、指南、通知及類似文件，均構成本條款之一部分。',
+      '與本服務相關之個人資料處理，依另行公布之隱私權政策辦理。',
+    ],
+  },
+  {
+    id: 'definitions',
+    title: '第 2 條（定義）',
+    paragraphs: ['本條款所用用語定義如下：'],
+    points: [
+      '「使用者」係指瀏覽、註冊或使用本服務之任何人。',
+      '「會員」係指依本公司規定方式完成註冊並經本公司核准之人。',
+      '「Premium 方案」係指本公司透過本服務提供之基礎付費方案；「Premium + Coaching 方案」係指結合 Premium 功能與個人教練之進階付費方案。',
+      '「內容」係指本服務所提供之一切資訊，包括文字、音訊、圖片、影片、樂譜、資料、教材與評分結果。',
+    ],
+  },
+  {
+    id: 'registration',
+    title: '第 3 條（會員註冊）',
+    paragraphs: [
+      '欲註冊為會員者，應依本公司規定之方式提出申請。',
+      '本公司若認定申請人符合下列任一情形，得拒絕註冊，或於核准後撤銷註冊：',
+    ],
+    points: [
+      '提交不實資訊。',
+      '曾因違反本條款而受停權或其他處分。',
+      '為未成年人且未取得法定代理人同意。',
+      '本公司另行認定不適合註冊者。',
+    ],
+  },
+  {
+    id: 'account',
+    title: '第 4 條（帳號管理）',
+    paragraphs: [
+      '會員應自行負責妥善管理其帳號資訊，不得供第三方使用、出借、轉讓或變更名義。',
+      '因帳號管理不善、使用錯誤或遭第三方使用所致之損害，除本公司有故意或重大過失外，本公司概不負責。',
+    ],
+  },
+  {
+    id: 'service',
+    title: '第 5 條（服務內容）',
+    paragraphs: [
+      '本公司提供爵士樂學習支援服務，包括教材、音訊、演奏輔助、即時評估、進度管理及相關功能。',
+      '本公司得因功能改善、系統維護、法令遵循或其他理由，變更、新增、暫停或終止本服務之全部或一部。',
+    ],
+  },
+  {
+    id: 'fees',
+    title: '第 6 條（費用）',
+    paragraphs: [
+      '目前開放新訂閱之付費方案為 Premium 方案（含稅 ¥3,980/月 或 $24.99/月）及進階之 Premium + Coaching 方案（含稅 ¥9,960/月 或 $59.99/月），依帳號計費幣別而定（現有 Stripe 月繳 Premium 會員可立即升級，並於升級時依比例補收差額）。年繳方案（含稅 ¥34,800/年 或 $199/年）已停止受理新訂閱；現有年繳會員於取消或改為月繳前仍依原條件續約。',
+      '符合資格之使用者僅於自 Free 帳號首次訂閱 Premium + Coaching 方案時，得享有 7 天免費試用期（以下稱「試用」）。單獨訂閱 Premium、自現有 Premium 方案升級、曾使用過免費試用者及其他不符資格者，不適用本試用。',
+      '各項費用將顯示於申請畫面、結帳畫面或本公司指定之其他方式。',
+      '本公司得於必要時調整費用；調整時將以合理方式事前通知生效日期及變更內容。',
+    ],
+  },
+  {
+    id: 'payment',
+    title: '第 7 條（付款、自動續約與取消）',
+    paragraphs: [
+      '付費方案（Premium 方案及 Premium + Coaching 方案，下同）之付款係透過 Stripe、Lemon Squeezy 或本公司指定之其他金流服務商辦理。',
+      '若享有試用，首次扣款日為試用期結束之翌日，並依訂閱時所選方案自動續約（月繳方案每月續約、年繳方案每年續約）。若使用者於試用期間依本公司規定方式完成取消，將不予收費。',
+      '若未享有試用，付費方案自完成訂閱之日起依所選方案自動續約，並相應收取首期費用。',
+      '除非使用者於下次續約日前依本公司規定方式完成取消，否則方案將依相同條件自動續約。',
+      '取消後，使用者仍可繼續使用所訂閱之付費方案至已付款週期結束為止。',
+      '除法令另有規定外，已支付之費用恕不退還。',
+      '付款、計費、退款、取消及其他銷售條件之詳情，依本公司特定商業交易法標示及結帳畫面記載為準。',
+    ],
+  },
+  {
+    id: 'prohibited',
+    title: '第 8 條（禁止事項）',
+    paragraphs: ['使用者使用本服務時，不得從事下列任一行為：'],
+    points: [
+      '違反法令或公序良俗之行為。',
+      '侵害本公司或第三方之智慧財產權、名譽、信用、隱私或其他權利或利益之行為。',
+      '妨礙或可能妨礙本服務營運之行為。',
+      '未經授權之存取、逆向工程、原始碼分析、弱點探測或施加過度負載。',
+      '轉讓、出借、共用帳號或冒用他人身分。',
+      '未經授權複製、重製、再散佈或販售本服務或內容。',
+      '將本服務用於不法目的。',
+      '其他本公司認定不適當之行為。',
+    ],
+  },
+  {
+    id: 'streaming',
+    title: '第 9 條（直播與錄影）',
+    paragraphs: [
+      '本公司原則上允許使用者透過直播、影片上傳、錄影播放及類似方式（合稱「直播等」）使用本服務。於本條範圍內，亦允許包含付費方案內容之直播等。',
+      '進行直播等時，使用者應遵守下列各項規定。',
+      '如為本服務營運所必要，本公司得因條款修訂、內容變更或其他理由限制或禁止特定直播等，並以合理方式通知使用者。',
+      '關於直播等之詢問，請聯繫第 16 條所載聯絡窗口。',
+    ],
+    points: [
+      '使用使用者本人之帳號（禁止共用、出借或冒用帳號）。',
+      '不得將直播等用於未經授權複製、重製、再散佈或販售本服務或內容。',
+      '不得侵害本公司或第三方之權利。',
+      '不得從事本條款禁止之任何行為。',
+    ],
+  },
+  {
+    id: 'intellectual',
+    title: '第 10 條（智慧財產權）',
+    paragraphs: [
+      '本服務及內容所涉之著作權、商標權及其他智慧財產權，均歸屬於本公司或合法權利人。除本公司明示許可外，使用者不得任意使用。',
+    ],
+  },
+  {
+    id: 'suspension',
+    title: '第 11 條（停止使用）',
+    paragraphs: [
+      '若使用者違反本條款，或本公司另認為營運上有必要時，本公司得不經事前通知，限制使用者使用本服務、暫停或刪除其帳號。',
+    ],
+  },
+  {
+    id: 'disclaimer',
+    title: '第 12 條（免責聲明）',
+    paragraphs: [
+      '本公司不保證本服務符合使用者特定目的，亦不保證具備預期功能、準確性、有用性或持續性。',
+      '因使用或無法使用本服務所致之損害，除本公司有故意或重大過失外，本公司不負賠償責任。',
+      '即使本公司依法須負損害賠償責任，除消費者契約法或其他法令不允許限制之情形外，本公司就輕過失所致損害之賠償上限，以損害發生月份之前一個月內使用者實際支付予本公司之費用總額為限。',
+    ],
+  },
+  {
+    id: 'withdrawal',
+    title: '第 13 條（退出會員）',
+    paragraphs: [
+      '會員得依本公司規定方式辦理退會。',
+      '取消付費方案（Premium 方案或 Premium + Coaching 方案）與刪除帳號可能需要分別辦理。',
+    ],
+  },
+  {
+    id: 'changes',
+    title: '第 14 條（條款變更）',
+    paragraphs: [
+      '本公司得於必要時修訂本條款。若有重大變更，將透過本服務內公告或其他適當方式通知使用者。',
+    ],
+  },
+  {
+    id: 'jurisdiction',
+    title: '第 15 條（準據法與管轄法院）',
+    paragraphs: [
+      '本條款以日本法為準據法。本公司與使用者間就本服務所生之一切爭議，依訴訟標的金額，以東京地方裁判所或東京簡易裁判所為第一審專屬合意管轄法院。',
+    ],
+  },
+  {
+    id: 'contact',
+    title: '第 16 條（聯絡方式）',
+    paragraphs: [
+      '關於本條款之詢問，請聯繫：',
+      'KindWords LLC (Godo Kaisha KindWords)',
+      'Email: toshiotawa@me.com',
     ],
   },
 ];
@@ -1191,20 +1341,179 @@ const iosTermsZhHant: TermsArticle[] = [
     id: 'application',
     title: '第 1 條（適用範圍）',
     paragraphs: [
-      '本條款適用於 Jazzify iOS App 之使用。App Store 應用程式內購買亦受 Apple 與 App Store 條款約束。',
+      '本條款適用於使用者與本公司之間關於 Jazzify iOS App（以下稱「本 App」）之一切使用關係。',
+      '與本 App 相關之個人資料處理，依另行公布之 iOS 版隱私權政策辦理。',
+      '透過本 App 進行之購買，同時受 Apple 使用條款、App Store 規則及 Apple 所訂其他條件約束。',
+    ],
+  },
+  {
+    id: 'definitions',
+    title: '第 2 條（定義）',
+    paragraphs: ['本條款所用用語定義如下：'],
+    points: [
+      '「使用者」係指下載、瀏覽或使用本 App 之任何人。',
+      '「會員」係指依本公司規定方式完成帳號註冊之人。',
+      '「Premium 方案」係指本 App 內提供之基礎付費自動續訂方案；「Premium + Coaching 方案」係指結合 Premium 功能與個人教練之進階付費自動續訂方案。',
+      '「內容」係指本 App 所提供之一切資訊，包括文字、音訊、圖片、影片、樂譜、資料、教材與評分結果。',
+    ],
+  },
+  {
+    id: 'registration',
+    title: '第 3 條（帳號註冊）',
+    paragraphs: [
+      '使用者得依本公司規定方式註冊帳號。',
+      '本公司若認定符合下列任一情形，得拒絕註冊，或於核准後撤銷註冊：',
+    ],
+    points: [
+      '提交不實資訊。',
+      '曾因違反本條款而受停權或其他處分。',
+      '為未成年人且未取得法定代理人同意。',
+      '本公司另行認定不適合註冊者。',
+    ],
+  },
+  {
+    id: 'account',
+    title: '第 4 條（帳號管理）',
+    paragraphs: [
+      '使用者應自行負責管理其帳號資訊。',
+      '使用者不得供第三方使用、出借、轉讓或變更帳號名義。',
+      '因帳號管理不善或類似原因所致之損害，除本公司有故意或重大過失外，本公司概不負責。',
+    ],
+  },
+  {
+    id: 'service',
+    title: '第 5 條（App 內容）',
+    paragraphs: [
+      '本公司提供爵士樂學習支援服務，包括教材、音訊、演奏輔助、即時評估、進度管理及相關功能。',
+      '本公司得因功能改善、系統維護、法令遵循或其他理由，變更、新增、暫停或終止本 App 之全部或一部。',
+    ],
+  },
+  {
+    id: 'fees',
+    title: '第 6 條（費用）',
+    paragraphs: [
+      '本 App 內開放新訂閱之付費方案為 Premium 方案（月繳）及進階之 Premium + Coaching 方案（月繳），均為 App Store 自動續訂方案。年繳 Premium 方案已停止受理新訂閱，僅現有年繳會員得繼續使用或改為月繳方案。',
+      '各付費方案之費用以 App Store 顯示予使用者之金額為準。',
+      '實際扣款金額依購買當時 App Store 之顯示為準（如有標示含稅亦同）。',
+      '顯示價格可能因國家或地區、幣別、稅制、Apple 定價或其他因素而異。',
+      '7 天免費試用（或同等首次優惠）僅適用於符合資格且首次訂閱 Premium + Coaching 方案之使用者。曾於同一訂閱群組使用過付費方案或免費試用者不具資格。資格認定與優惠條件依 Apple 判定及購買當時 App Store 顯示為準。',
+    ],
+  },
+  {
+    id: 'iap',
+    title: '第 7 條（計費、續約、取消與退款）',
+    paragraphs: [
+      '付費方案（Premium 方案及 Premium + Coaching 方案，下同）之購買、計費與付款均透過 Apple App 內購買辦理。',
+      '若提供免費試用，首次扣款時間、取消方式及其他條件均依 App Store 顯示及 Apple 條款為準。',
+      '除非使用者主動取消，付費方案將依於 App Store 所選方案自動續約（月繳方案每月續約；現有年繳方案每年續約）。',
+      '付費方案之管理、取消與計費方式依使用者之 Apple 帳號或 App Store 訂閱設定辦理。',
+      '僅刪除本 App 並不會取消訂閱。',
+      '是否可退款及退款程序均依 Apple 條款與作業規範辦理，本公司可能無法自行核發退款。',
+      '本公司依 Apple 提供之購買驗證及其他資訊授予、延續、暫停或處理使用權限。',
+    ],
+  },
+  {
+    id: 'prohibited',
+    title: '第 8 條（禁止事項）',
+    paragraphs: ['使用者使用本 App 時，不得從事下列任一行為：'],
+    points: [
+      '違反法令或公序良俗之行為。',
+      '侵害本公司或第三方之智慧財產權、名譽、信用、隱私或其他權利或利益之行為。',
+      '妨礙或可能妨礙本 App 營運之行為。',
+      '未經授權之存取、逆向工程、原始碼分析、弱點探測或施加過度負載。',
+      '轉讓、出借、共用帳號或冒用他人身分。',
+      '未經授權複製、重製、再散佈或販售本 App 或內容。',
+      '將本 App 用於不法目的。',
+      '其他本公司認定不適當之行為。',
+    ],
+  },
+  {
+    id: 'streaming',
+    title: '第 9 條（直播與錄影）',
+    paragraphs: [
+      '本公司原則上允許使用者透過直播、影片上傳、錄影播放及類似方式（合稱「直播等」）使用本 App。於本條範圍內，亦允許包含付費方案內容之直播等。',
+      '進行直播等時，使用者應遵守下列各項規定。',
+      '如為本 App 營運所必要，本公司得因條款修訂、內容變更或其他理由限制或禁止特定直播等，並以合理方式通知使用者。',
+      '關於直播等之詢問，請聯繫第 16 條所載聯絡窗口。',
+    ],
+    points: [
+      '使用使用者本人之帳號（禁止共用、出借或冒用帳號）。',
+      '不得將直播等用於未經授權複製、重製、再散佈或販售本 App 或內容。',
+      '不得侵害本公司或第三方之權利。',
+      '不得從事本條款禁止之任何行為。',
+    ],
+  },
+  {
+    id: 'intellectual',
+    title: '第 10 條（智慧財產權）',
+    paragraphs: [
+      '本 App 及內容所涉之著作權、商標權及其他智慧財產權，均歸屬於本公司或合法權利人。除本公司明示許可外，使用者不得任意使用。',
+    ],
+  },
+  {
+    id: 'suspension',
+    title: '第 11 條（停止使用）',
+    paragraphs: [
+      '若使用者違反本條款，或本公司另認為營運上有必要時，本公司得不經事前通知，限制使用者使用本 App、暫停或刪除其帳號。',
+    ],
+  },
+  {
+    id: 'disclaimer',
+    title: '第 12 條（免責聲明）',
+    paragraphs: [
+      '本公司不保證本 App 符合使用者特定目的，亦不保證具備預期功能、準確性、有用性或持續性。',
+      '因使用或無法使用本 App 所致之損害，除本公司有故意或重大過失外，本公司不負賠償責任。',
+      '即使本公司依法須負損害賠償責任，除消費者契約法或其他法令不允許限制之情形外，本公司就輕過失所致損害之賠償上限，以損害發生月份之前一個月內使用者支付予本公司之相當費用金額為限。',
+    ],
+  },
+  {
+    id: 'withdrawal',
+    title: '第 13 條（刪除帳號）',
+    paragraphs: [
+      '使用者得依本公司規定方式申請刪除帳號。',
+      '刪除帳號與取消 App Store 訂閱為不同程序。',
+      '若訂閱仍在有效期間內，本公司可能須待訂閱終止後始能完成帳號刪除。此時請先至「設定 → Apple ID → 訂閱項目」（或 App Store 訂閱設定）取消訂閱，再申請刪除帳號。',
+    ],
+  },
+  {
+    id: 'changes',
+    title: '第 14 條（條款變更）',
+    paragraphs: [
+      '本公司得於必要時修訂本條款。若有重大變更，將於本 App 內、官方網站或透過其他適當方式通知使用者。',
+    ],
+  },
+  {
+    id: 'jurisdiction',
+    title: '第 15 條（準據法與管轄法院）',
+    paragraphs: [
+      '本條款以日本法為準據法。本公司與使用者間就本 App 所生之一切爭議，依訴訟標的金額，以東京地方裁判所或東京簡易裁判所為第一審專屬合意管轄法院。',
+    ],
+  },
+  {
+    id: 'contact',
+    title: '第 16 條（聯絡方式）',
+    paragraphs: [
+      '關於本條款之詢問，請聯繫：',
+      'KindWords LLC (Godo Kaisha KindWords)',
+      'Email: toshiotawa@me.com',
     ],
   },
 ];
 
 const webHighlightsZhHant: string[] = [
-  '若條文解釋有歧異，以日文或英文原文為準。',
-  'Jazzify 為互動式爵士學習服務。',
-  'Premium 與 Premium + Coaching 之價格與試用規則依訂閱畫面顯示為準。',
+  '若條文解釋有歧異，以日文或英文原文為法律效力準據。',
+  '本服務為支援爵士樂學習的網頁平台。',
+  '付費方案為 Premium（含稅 ¥3,980/月 或 $24.99/月）及 Premium + Coaching（含稅 ¥9,960/月 或 $59.99/月）。7 天免費試用僅限 Free 帳號首次訂閱 Premium + Coaching。',
+  '透過 Stripe 或 Lemon Squeezy 付款並自動續約，可於下次續約前依規定方式取消。',
+  '原則上允許直播與影片投稿（第 9 條），亦包含付費內容。',
 ];
 
 const iosHighlightsZhHant: string[] = [
-  '若條文解釋有歧異，以日文或英文原文為準。',
-  'iOS App 訂閱透過 Apple 應用程式內購買管理。',
+  '若條文解釋有歧異，以日文或英文原文為法律效力準據。',
+  '本 App 為支援爵士樂學習的 iOS 應用程式。',
+  '付費方案為 Premium（月繳）與 Premium + Coaching（月繳），價格依購買時 App Store 顯示為準。',
+  '計費、取消與退款均依 Apple App 內購買與 App Store 設定辦理；僅刪除 App 不會取消訂閱。',
+  '原則上允許直播與影片投稿（第 9 條），亦包含付費內容。',
 ];
 
 
@@ -1213,245 +1522,356 @@ const LAST_UPDATED_IT = '5 luglio 2026';
 const webTermsIt: TermsArticle[] = [
   {
     id: 'notice',
-    title: 'Note relative à la version faisant foi',
+    title: 'Nota sulla versione facente fede',
     paragraphs: [
-      'Note : cette version française est fournie à titre indicatif pour faciliter la compréhension. En cas de divergence ou de doute, les versions originales japonaise ou anglaise font juridiquement foi.',
+      'Nota: questa versione italiana è fornita esclusivamente a scopo informativo per facilitare la comprensione. In caso di discrepanze o dubbi interpretativi, fanno legalmente fede le versioni originali in giapponese o inglese.',
     ],
   },
   {
     id: 'application',
-    title: 'Article 1 (Champ d’application)',
+    title: 'Articolo 1 (Ambito di applicazione)',
     paragraphs: [
-      'Les présentes Conditions s’appliquent à toute relation entre la Société et les utilisateurs concernant l’utilisation du Service.',
-      'Les règles, guides, avis et documents publiés par la Société sur le Service font partie intégrante des présentes Conditions.',
-      'Le traitement des données personnelles est régi par la Politique de confidentialité fournie séparément.',
+      'I presenti Termini si applicano a tutti i rapporti tra la Società e gli utenti relativi all’utilizzo del Servizio.',
+      'Regole, guide, avvisi e documenti simili pubblicati dalla Società sul Servizio costituiscono parte integrante dei presenti Termini.',
+      'Il trattamento dei dati personali connesso al Servizio è disciplinato dall’Informativa sulla privacy fornita separatamente.',
     ],
   },
   {
     id: 'definitions',
-    title: 'Article 2 (Définitions)',
-    paragraphs: ['Les termes utilisés dans les présentes Conditions sont définis comme suit :'],
+    title: 'Articolo 2 (Definizioni)',
+    paragraphs: ['I termini utilizzati nei presenti Termini hanno il seguente significato:'],
     points: [
-      '« Utilisateur » désigne toute personne qui consulte, s’inscrit ou utilise le Service.',
-      '« Membre » désigne toute personne ayant achevé son inscription selon les modalités fixées par la Société.',
-      '« Plan Premium » désigne l’offre payante de base ; « Plan Premium + Coaching » désigne l’offre supérieure incluant un coaching personnalisé.',
-      '« Contenu » désigne l’ensemble des textes, audios, images, vidéos, partitions, données, supports pédagogiques et résultats d’évaluation.',
+      '«Utente» indica chiunque consulti, si registri o utilizzi il Servizio.',
+      '«Membro» indica chi ha completato la registrazione secondo le modalità stabilite dalla Società ed è stato approvato dalla stessa.',
+      '«Piano Premium» indica il piano a pagamento base offerto dalla Società tramite il Servizio; «Piano Premium + Coaching» indica il piano superiore che unisce le funzioni Premium al coaching personale.',
+      '«Contenuti» indica tutte le informazioni fornite sul Servizio, inclusi testi, audio, immagini, video, spartiti, dati, materiali didattici e risultati di valutazione.',
     ],
   },
   {
     id: 'registration',
-    title: 'Article 3 (Inscription)',
+    title: 'Articolo 3 (Registrazione)',
     paragraphs: [
-      'Toute personne souhaitant s’inscrire suit la procédure prévue par la Société.',
-      'La Société peut refuser ou annuler une inscription en cas d’informations inexactes, de suspension antérieure, d’absence d’accord du représentant légal pour un mineur ou pour tout motif légitime.',
+      'Chi desidera registrarsi deve presentare domanda secondo le modalità indicate dalla Società.',
+      'La Società può rifiutare o revocare la registrazione dopo l’approvazione qualora ricorra uno dei seguenti casi:',
+    ],
+    points: [
+      'Sono state fornite informazioni false.',
+      'La persona è già stata soggetta a sospensione o ad altri provvedimenti per violazione dei presenti Termini.',
+      'La persona è minorenne e non ha ottenuto il consenso del rappresentante legale.',
+      'La Società ritiene altrimenti inopportuna la registrazione.',
     ],
   },
   {
     id: 'account',
-    title: 'Article 4 (Gestion du compte)',
+    title: 'Articolo 4 (Gestione dell’account)',
     paragraphs: [
-      'Les membres gèrent leurs identifiants sous leur responsabilité et ne peuvent ni partager, ni prêter, ni céder leur compte à un tiers.',
-      'La Société décline toute responsabilité en cas de mauvaise gestion du compte ou d’usage par un tiers, sauf faute intentionnelle ou faute lourde.',
+      'I Membri gestiscono le proprie credenziali sotto la propria responsabilità e non possono consentire a terzi l’uso, il prestito, la cessione o il cambio di intestazione dell’account.',
+      'La Società non risponde dei danni derivanti da una gestione inadeguata dell’account, da errori d’uso o dall’utilizzo da parte di terzi, salvo dolo o colpa grave della Società.',
     ],
   },
   {
     id: 'service',
-    title: 'Article 5 (Contenu du Service)',
+    title: 'Articolo 5 (Contenuto del Servizio)',
     paragraphs: [
-      'La Société fournit des outils d’apprentissage du jazz : supports, pistes audio, modes de jeu, évaluation et suivi de progression.',
-      'La Société peut modifier, suspendre ou interrompre tout ou partie du Service pour maintenance, amélioration ou obligation légale.',
+      'La Società fornisce servizi di supporto allo studio del jazz, tra cui materiali didattici, audio, supporto esecutivo, valutazione, tracciamento dei progressi e funzionalità correlate.',
+      'La Società può modificare, integrare, sospendere o interrompere tutto o parte del Servizio quando necessario per miglioramenti, manutenzione, obblighi di legge o altri motivi.',
     ],
   },
   {
     id: 'fees',
-    title: 'Article 6 (Tarifs)',
+    title: 'Articolo 6 (Tariffe)',
     paragraphs: [
-      'Les offres ouvertes aux nouvelles inscriptions sont le Plan Premium (¥3,980/mois ou $24.99/mois) et le Plan Premium + Coaching (¥9,960/mois ou $59.99/mois), selon la devise du compte (mise à niveau immédiate au prorata pour les abonnés mensuels Stripe Premium). Les plans annuels sont fermés aux nouvelles inscriptions.',
-      'Un essai gratuit de 7 jours peut être accordé uniquement lors d’une première souscription à Premium + Coaching depuis un compte Free.',
-      'Les tarifs sont affichés sur l’écran de souscription ou de paiement.',
+      'I piani a pagamento aperti alle nuove iscrizioni sono il Piano Premium (¥3,980/mese tasse incluse o $24.99/mese) e il Piano Premium + Coaching (¥9,960/mese tasse incluse o $59.99/mese), in base alla valuta di fatturazione dell’account (gli abbonati mensili Stripe Premium possono effettuare subito l’upgrade pagando la differenza proporzionale). I piani annuali (¥34,800/anno tasse incluse o $199/anno) sono chiusi alle nuove iscrizioni; gli abbonati annuali esistenti proseguono alle condizioni attuali fino a disdetta o passaggio al mensile.',
+      'Gli utenti idonei possono usufruire di una prova gratuita di sette giorni (la «Prova») solo alla prima iscrizione al Piano Premium + Coaching da un account Free. Non sono idonei gli abbonamenti al solo Premium, gli upgrade da un Piano Premium esistente e gli utenti che hanno già utilizzato una prova gratuita.',
+      'Le tariffe sono indicate nella schermata di iscrizione, nella schermata di pagamento o tramite altri mezzi stabiliti dalla Società.',
+      'La Società può modificare le tariffe quando necessario, informando preventivamente gli utenti con mezzi ragionevoli circa la data di decorrenza e il contenuto della modifica.',
     ],
   },
   {
     id: 'payment',
-    title: 'Article 7 (Paiement, renouvellement et résiliation)',
+    title: 'Articolo 7 (Pagamento, rinnovo e disdetta)',
     paragraphs: [
-      'Les paiements sont traités par Stripe, Lemon Squeezy ou tout prestataire désigné par la Société.',
-      'En cas d’essai gratuit, la première facturation intervient le lendemain de la fin de l’essai ; aucune somme n’est facturée si vous résiliez avant son terme.',
-      'Sans résiliation avant la date d’échéance suivante, l’abonnement se renouvelle automatiquement aux mêmes conditions.',
-      'Après résiliation, l’accès reste ouvert jusqu’à la fin de la période déjà réglée. Sauf obligation légale, les paiements ne sont pas remboursables.',
+      'Il pagamento dei piani a pagamento (Piano Premium e Piano Premium + Coaching; di seguito lo stesso) avviene tramite Stripe, Lemon Squeezy o altri fornitori di pagamento designati dalla Società.',
+      'In caso di Prova, il primo addebito avviene il giorno successivo alla scadenza della Prova e il piano si rinnova automaticamente secondo la cadenza scelta (mensile ogni mese; annuale ogni anno). Se l’utente completa la disdetta secondo le modalità previste durante la Prova, non viene addebitato alcun importo.',
+      'In assenza di Prova, il piano a pagamento si rinnova automaticamente dal giorno di attivazione secondo la cadenza scelta, con addebito della prima quota.',
+      'Salvo disdetta completata prima della data di rinnovo successivo secondo le modalità stabilite dalla Società, il piano si rinnova alle stesse condizioni.',
+      'Dopo la disdetta, l’utente può continuare a utilizzare il piano a pagamento fino alla fine del periodo già pagato.',
+      'Salvo quanto previsto dalla legge, gli importi corrisposti non sono rimborsabili.',
+      'I dettagli relativi a pagamento, fatturazione, rimborsi, disdetta e altre condizioni di vendita sono indicati nell’informativa ai sensi della Legge sulle Transazioni Commerciali Specifiche e nella schermata di pagamento.',
     ],
   },
   {
     id: 'prohibited',
-    title: 'Article 8 (Comportements interdits)',
-    paragraphs: ['Sont interdits : toute violation de la loi, atteinte aux droits de propriété intellectuelle, perturbation du Service, rétro-ingénierie, partage de compte ainsi que toute copie ou revente non autorisée du Contenu.'],
+    title: 'Articolo 8 (Comportamenti vietati)',
+    paragraphs: ['Nell’utilizzare il Servizio gli utenti non devono compiere alcuna delle seguenti azioni:'],
+    points: [
+      'Atti contrari alla legge o all’ordine pubblico e al buon costume.',
+      'Atti che violano diritti di proprietà intellettuale, reputazione, credito, privacy o altri diritti della Società o di terzi.',
+      'Atti che interferiscono o possono interferire con il funzionamento del Servizio.',
+      'Accesso non autorizzato, reverse engineering, analisi del codice sorgente, ricerca di vulnerabilità o sovraccarico eccessivo.',
+      'Cessione, prestito, condivisione o furto d’identità di account.',
+      'Copia, riproduzione, ridistribuzione o vendita non autorizzata del Servizio o dei Contenuti.',
+      'Utilizzo del Servizio per scopi illeciti.',
+      'Qualsiasi altra condotta ritenuta inappropriata dalla Società.',
+    ],
   },
   {
     id: 'streaming',
-    title: 'Article 9 (Streaming et enregistrement)',
+    title: 'Articolo 9 (Streaming e registrazioni)',
     paragraphs: [
-      'La Société autorise en principe la diffusion en direct et la publication de vidéos du Service (y compris du contenu payant) avec votre propre compte, sans atteinte aux droits des tiers ni violation des présentes Conditions.',
+      'La Società consente in linea di principio l’uso del Servizio tramite dirette streaming, caricamento di video, trasmissioni registrate e modalità simili (collettivamente «Streaming»). Nei limiti del presente Articolo è consentito anche lo Streaming che include contenuti dei piani a pagamento.',
+      'Nel realizzare Streaming, gli utenti devono rispettare ciascuna delle condizioni seguenti.',
+      'Ove necessario per la gestione del Servizio, la Società può limitare o vietare specifici Streaming a seguito di modifiche dei Termini, dei Contenuti o per altri motivi, informando gli utenti con mezzi ragionevoli.',
+      'Per richieste sullo Streaming contattare l’indirizzo indicato all’Articolo 16.',
+    ],
+    points: [
+      'Utilizzare il proprio account personale (sono vietati condivisione, prestito o sostituzione di persona).',
+      'Non utilizzare lo Streaming per copiare, riprodurre, ridistribuire o vendere senza autorizzazione il Servizio o i Contenuti.',
+      'Non violare i diritti della Società o di terzi.',
+      'Non compiere atti vietati dai presenti Termini.',
     ],
   },
   {
     id: 'intellectual',
-    title: 'Article 10 (Propriété intellectuelle)',
+    title: 'Articolo 10 (Proprietà intellettuale)',
     paragraphs: [
-      'Les droits d’auteur, marques et autres droits de propriété intellectuelle sur le Service et le Contenu appartiennent à la Société ou à leurs titulaires légitimes.',
+      'Diritti d’autore, marchi e altri diritti di proprietà intellettuale sul Servizio e sui Contenuti appartengono alla Società o ai legittimi titolari. Gli utenti non possono utilizzarli salvo espressa autorizzazione della Società.',
     ],
   },
   {
     id: 'suspension',
-    title: 'Article 11 (Suspension)',
+    title: 'Articolo 11 (Sospensione dell’uso)',
     paragraphs: [
-      'En cas de manquement aux présentes Conditions, la Société peut restreindre l’accès, suspendre ou supprimer le compte sans préavis.',
+      'In caso di violazione dei presenti Termini o qualora la Società lo ritenga altrimenti necessario per la gestione del Servizio, la Società può limitare l’accesso, sospendere o eliminare l’account senza preavviso.',
     ],
   },
   {
     id: 'disclaimer',
-    title: 'Article 12 (Limitation de responsabilité)',
+    title: 'Articolo 12 (Esclusione e limitazione di responsabilità)',
     paragraphs: [
-      'La Société ne garantit ni l’absence d’interruption ni l’adéquation à un objectif particulier. Hors faute intentionnelle ou lourde, toute responsabilité pour faute légère est limitée au montant payé au cours du mois précédent, dans la mesure permise par la loi.',
+      'La Società non garantisce che il Servizio soddisfi uno scopo specifico dell’utente né che presenti determinate funzioni, accuratezza, utilità o continuità.',
+      'La Società non risponde dei danni derivanti dall’uso o dall’impossibilità di usare il Servizio, salvo dolo o colpa grave della Società.',
+      'Anche qualora la Società sia tenuta al risarcimento, la responsabilità per colpa lieve è limitata all’importo complessivo pagato dall’utente alla Società nel mese immediatamente precedente a quello in cui si è verificato il danno, salvo divieto di legge.',
     ],
   },
   {
     id: 'withdrawal',
-    title: 'Article 13 (Suppression du compte)',
+    title: 'Articolo 13 (Recesso ed eliminazione account)',
     paragraphs: [
-      'Les membres peuvent fermer leur compte selon la procédure prévue. La résiliation d’un abonnement payant et la suppression du compte peuvent nécessiter deux démarches distinctes.',
+      'I Membri possono chiudere il proprio account secondo la procedura prevista dalla Società.',
+      'La disdetta di un piano a pagamento (Piano Premium o Piano Premium + Coaching) e l’eliminazione dell’account possono richiedere procedure distinte.',
     ],
   },
   {
     id: 'changes',
-    title: 'Article 14 (Modifications)',
+    title: 'Articolo 14 (Modifiche ai Termini)',
     paragraphs: [
-      'La Société peut modifier les présentes Conditions et informera les utilisateurs de tout changement important.',
+      'La Società può modificare i presenti Termini quando necessario. In caso di modifiche rilevanti, informerà gli utenti tramite il Servizio o altri mezzi adeguati.',
     ],
   },
   {
     id: 'jurisdiction',
-    title: 'Article 15 (Droit applicable et juridiction)',
+    title: 'Articolo 15 (Legge applicabile e foro competente)',
     paragraphs: [
-      'Les présentes Conditions sont régies par le droit japonais. Tout litige relève en première instance de la compétence exclusive du Tribunal de district de Tokyo ou du Tribunal sommaire de Tokyo.',
+      'I presenti Termini sono regolati dalla legge giapponese. Tutte le controversie tra la Società e gli utenti relative al Servizio sono devolute alla competenza esclusiva in primo grado del Tribunale distrettuale di Tokyo o del Tribunale sommario di Tokyo, in base al valore della causa.',
     ],
   },
   {
     id: 'contact',
-    title: 'Article 16 (Contact)',
-    paragraphs: ['KindWords LLC (Godo Kaisha KindWords)', 'E-mail : toshiotawa@me.com'],
+    title: 'Articolo 16 (Contatti)',
+    paragraphs: [
+      'Per richieste relative ai presenti Termini contattare:',
+      'KindWords LLC (Godo Kaisha KindWords)',
+      'Email: toshiotawa@me.com',
+    ],
   },
 ];
 
 const iosTermsIt: TermsArticle[] = [
   {
     id: 'notice',
-    title: 'Note relative à la version faisant foi',
+    title: 'Nota sulla versione facente fede',
     paragraphs: [
-      'Note : cette version française est fournie à titre indicatif. En cas de divergence ou de doute, les versions originales japonaise ou anglaise font juridiquement foi.',
+      'Nota: questa versione italiana è fornita esclusivamente a scopo informativo. In caso di discrepanze o dubbi interpretativi, fanno legalmente fede le versioni originali in giapponese o inglese.',
     ],
   },
   {
     id: 'application',
-    title: 'Article 1 (Champ d’application)',
+    title: 'Articolo 1 (Ambito di applicazione)',
     paragraphs: [
-      'Les présentes Conditions régissent l’utilisation de l’application iOS Jazzify. Les achats intégrés sont également soumis aux conditions d’Apple et de l’App Store.',
+      'I presenti Termini si applicano a tutti i rapporti tra la Società e gli utenti relativi all’utilizzo dell’App.',
+      'Il trattamento dei dati personali relativo all’App è disciplinato dall’Informativa sulla privacy iOS fornita separatamente.',
+      'Gli acquisti effettuati tramite l’App sono inoltre soggetti ai termini di Apple, alle regole dell’App Store e alle altre condizioni stabilite da Apple.',
     ],
   },
   {
     id: 'definitions',
-    title: 'Article 2 (Définitions)',
-    paragraphs: ['« Utilisateur », « Membre », « Plan Premium », « Plan Premium + Coaching » et « Contenu » désignent respectivement toute personne utilisant l’app, tout compte inscrit, les deux abonnements mensuels auto-renouvelables et l’ensemble des ressources fournies.'],
+    title: 'Articolo 2 (Definizioni)',
+    paragraphs: ['I termini utilizzati nei presenti Termini hanno il seguente significato:'],
+    points: [
+      '«Utente» indica chiunque scarichi, consulti o utilizzi l’App.',
+      '«Membro» indica chi ha completato la registrazione dell’account secondo le modalità stabilite dalla Società.',
+      '«Piano Premium» indica l’abbonamento mensile base con rinnovo automatico offerto nell’App; «Piano Premium + Coaching» indica l’abbonamento superiore che combina le funzioni Premium con il coaching personale.',
+      '«Contenuti» indica tutte le informazioni fornite nell’App, inclusi testi, audio, immagini, video, spartiti, dati, materiali didattici e risultati di valutazione.',
+    ],
   },
   {
     id: 'registration',
-    title: 'Article 3 (Inscription)',
-    paragraphs: ['La Société peut refuser ou annuler une inscription en cas d’informations inexactes, de suspension antérieure ou d’absence d’accord parental pour un mineur.'],
+    title: 'Articolo 3 (Registrazione)',
+    paragraphs: [
+      'Gli utenti possono registrare un account secondo le modalità stabilite dalla Società.',
+      'La Società può rifiutare o revocare la registrazione dopo l’approvazione qualora ricorra uno dei seguenti casi:',
+    ],
+    points: [
+      'Sono state fornite informazioni false.',
+      'La persona è già stata soggetta a sospensione o ad altri provvedimenti per violazione dei presenti Termini.',
+      'La persona è minorenne e non ha ottenuto il consenso del rappresentante legale.',
+      'La Società ritiene altrimenti inopportuna la registrazione.',
+    ],
   },
   {
     id: 'account',
-    title: 'Article 4 (Gestion du compte)',
-    paragraphs: ['Les utilisateurs gèrent leurs identifiants sous leur responsabilité et s’interdisent de céder ou partager leur compte.'],
+    title: 'Articolo 4 (Gestione dell’account)',
+    paragraphs: [
+      'Gli utenti gestiscono le proprie credenziali sotto la propria responsabilità.',
+      'Gli utenti non possono consentire a terzi l’uso, il prestito, la cessione o il cambio di intestazione dell’account.',
+      'La Società non risponde dei danni derivanti da una gestione inadeguata dell’account o da cause simili, salvo dolo o colpa grave della Società.',
+    ],
   },
   {
     id: 'service',
-    title: 'Article 5 (Contenu de l’app)',
-    paragraphs: ['La Société peut modifier, suspendre ou interrompre tout ou partie de l’app pour maintenance, amélioration ou conformité légale.'],
+    title: 'Articolo 5 (Contenuto dell’App)',
+    paragraphs: [
+      'La Società fornisce servizi di supporto allo studio del jazz, tra cui materiali didattici, audio, supporto esecutivo, valutazione, tracciamento dei progressi e funzionalità correlate.',
+      'La Società può modificare, integrare, sospendere o interrompere tutto o parte dell’App quando necessario per miglioramenti, manutenzione, obblighi di legge o altri motivi.',
+    ],
   },
   {
     id: 'fees',
-    title: 'Article 6 (Tarifs)',
+    title: 'Articolo 6 (Tariffe)',
     paragraphs: [
-      'Les abonnements ouverts sont Premium (mensuel) et Premium + Coaching (mensuel), au tarif affiché dans l’App Store lors de l’achat. L’essai gratuit de 7 jours s’applique uniquement à la première souscription éligible à Premium + Coaching selon les règles d’Apple.',
+      'I piani a pagamento aperti alle nuove iscrizioni nell’App sono il Piano Premium (mensile) e il Piano Premium + Coaching (mensile), entrambi offerti come abbonamenti App Store a rinnovo automatico. Il Piano Premium annuale è chiuso alle nuove iscrizioni; solo gli abbonati annuali esistenti possono mantenerlo o passare al piano mensile.',
+      'Il prezzo di ciascun piano a pagamento è l’importo mostrato all’utente sull’App Store.',
+      'L’importo addebitato segue quanto mostrato sull’App Store al momento dell’acquisto (tasse incluse ove indicato).',
+      'Il prezzo mostrato può variare in base a Paese o area geografica, valuta, norme fiscali, listini Apple o altri fattori.',
+      'Una prova gratuita di sette giorni (o offerta introduttiva equivalente) è disponibile solo per i primi abbonamenti idonei al Piano Premium + Coaching. Non sono idonei gli utenti che hanno già utilizzato un piano a pagamento o una prova gratuita nello stesso gruppo di abbonamenti. Idoneità e condizioni seguono la valutazione di Apple e quanto indicato sull’App Store al momento dell’acquisto.',
     ],
   },
   {
     id: 'iap',
-    title: 'Article 7 (Facturation, renouvellement et remboursements)',
+    title: 'Articolo 7 (Fatturazione, rinnovo, disdetta e rimborsi)',
     paragraphs: [
-      'La facturation et la gestion des abonnements passent par Apple In-App Purchase et les réglages de votre compte Apple. Supprimer l’app ne résilie pas l’abonnement. Les remboursements suivent exclusivement la politique d’Apple.',
+      'Acquisto, fatturazione e pagamento dei piani a pagamento avvengono tramite Apple In-App Purchase.',
+      'Se è prevista una prova gratuita, tempi del primo addebito, disdetta e altre condizioni seguono quanto mostrato sull’App Store e i termini di Apple.',
+      'I piani a pagamento si rinnovano automaticamente secondo il piano scelto sull’App Store (mensile ogni mese; piani annuali esistenti ogni anno) salvo disdetta da parte dell’utente.',
+      'Gestione, disdetta e metodi di fatturazione seguono le impostazioni dell’Apple Account o degli abbonamenti App Store.',
+      'La sola eliminazione dell’App non annulla l’abbonamento.',
+      'La possibilità e la procedura di rimborso seguono i termini e le procedure di Apple; la Società potrebbe non essere in grado di emettere rimborsi direttamente.',
+      'La Società concede, mantiene, sospende o gestisce i diritti di accesso in base alle conferme di acquisto e alle informazioni fornite da Apple.',
     ],
   },
   {
     id: 'prohibited',
-    title: 'Article 8 (Comportements interdits)',
-    paragraphs: ['Toute infraction légale, perturbation, rétro-ingénierie, partage de compte ou copie/revente non autorisée du Contenu est interdite.'],
+    title: 'Articolo 8 (Comportamenti vietati)',
+    paragraphs: ['Nell’utilizzare l’App gli utenti non devono compiere alcuna delle seguenti azioni:'],
+    points: [
+      'Atti contrari alla legge o all’ordine pubblico e al buon costume.',
+      'Atti che violano diritti di proprietà intellettuale, reputazione, credito, privacy o altri diritti della Società o di terzi.',
+      'Atti che interferiscono o possono interferire con il funzionamento dell’App.',
+      'Accesso non autorizzato, reverse engineering, analisi del codice sorgente, ricerca di vulnerabilità o sovraccarico eccessivo.',
+      'Cessione, prestito, condivisione o furto d’identità di account.',
+      'Copia, riproduzione, ridistribuzione o vendita non autorizzata dell’App o dei Contenuti.',
+      'Utilizzo dell’App per scopi illeciti.',
+      'Qualsiasi altra condotta ritenuta inappropriata dalla Società.',
+    ],
   },
   {
     id: 'streaming',
-    title: 'Article 9 (Streaming et enregistrement)',
-    paragraphs: ['Les diffusions et vidéos de l’app sont en principe autorisées avec votre propre compte, sous réserve de respecter les droits des tiers et les présentes Conditions.'],
+    title: 'Articolo 9 (Streaming e registrazioni)',
+    paragraphs: [
+      'La Società consente in linea di principio l’uso dell’App tramite dirette streaming, caricamento di video, trasmissioni registrate e modalità simili (collettivamente «Streaming»). Nei limiti del presente Articolo è consentito anche lo Streaming che include contenuti dei piani a pagamento.',
+      'Nel realizzare Streaming, gli utenti devono rispettare ciascuna delle condizioni seguenti.',
+      'Ove necessario per la gestione dell’App, la Società può limitare o vietare specifici Streaming a seguito di modifiche dei Termini, dei Contenuti o per altri motivi, informando gli utenti con mezzi ragionevoli.',
+      'Per richieste sullo Streaming contattare l’indirizzo indicato all’Articolo 16.',
+    ],
+    points: [
+      'Utilizzare il proprio account personale (sono vietati condivisione, prestito o sostituzione di persona).',
+      'Non utilizzare lo Streaming per copiare, riprodurre, ridistribuire o vendere senza autorizzazione l’App o i Contenuti.',
+      'Non violare i diritti della Società o di terzi.',
+      'Non compiere atti vietati dai presenti Termini.',
+    ],
   },
   {
     id: 'intellectual',
-    title: 'Article 10 (Propriété intellectuelle)',
-    paragraphs: ['Tous les droits sur l’app et le Contenu appartiennent à la Société ou à leurs titulaires légitimes.'],
+    title: 'Articolo 10 (Proprietà intellettuale)',
+    paragraphs: [
+      'Diritti d’autore, marchi e altri diritti di proprietà intellettuale sull’App e sui Contenuti appartengono alla Società o ai legittimi titolari. Gli utenti non possono utilizzarli salvo espressa autorizzazione della Società.',
+    ],
   },
   {
     id: 'suspension',
-    title: 'Article 11 (Suspension)',
-    paragraphs: ['La Société peut restreindre l’accès ou supprimer le compte sans préavis en cas de violation.'],
+    title: 'Articolo 11 (Sospensione dell’uso)',
+    paragraphs: [
+      'In caso di violazione dei presenti Termini o qualora la Società lo ritenga altrimenti necessario per la gestione dell’App, la Società può limitare l’accesso, sospendere o eliminare l’account senza preavviso.',
+    ],
   },
   {
     id: 'disclaimer',
-    title: 'Article 12 (Limitation de responsabilité)',
-    paragraphs: ['Hors faute intentionnelle ou lourde, la responsabilité pour faute légère est limitée aux frais versés au cours du mois précédent, dans la limite prévue par la loi.'],
+    title: 'Articolo 12 (Esclusione e limitazione di responsabilità)',
+    paragraphs: [
+      'La Società non garantisce che l’App soddisfi uno scopo specifico dell’utente né che presenti determinate funzioni, accuratezza, utilità o continuità.',
+      'La Società non risponde dei danni derivanti dall’uso o dall’impossibilità di usare l’App, salvo dolo o colpa grave della Società.',
+      'Anche qualora la Società sia tenuta al risarcimento, la responsabilità per colpa lieve è limitata all’equivalente delle tariffe pagate dall’utente alla Società nel mese immediatamente precedente a quello in cui si è verificato il danno, salvo divieto di legge.',
+    ],
   },
   {
     id: 'withdrawal',
-    title: 'Article 13 (Suppression du compte)',
-    paragraphs: ['La suppression du compte et la résiliation de l’abonnement App Store sont deux démarches distinctes. Veuillez d’abord annuler tout abonnement actif dans Réglages → Identifiant Apple → Abonnements.'],
+    title: 'Articolo 13 (Eliminazione dell’account)',
+    paragraphs: [
+      'Gli utenti possono richiedere l’eliminazione dell’account secondo la procedura prevista dalla Società.',
+      'L’eliminazione dell’account e la disdetta di un abbonamento App Store sono procedure distinte.',
+      'Se un abbonamento è ancora attivo, la Società potrebbe non poter completare l’eliminazione dell’account fino alla sua scadenza. In tal caso annulla prima l’abbonamento in Impostazioni → Apple ID → Abbonamenti (o nelle impostazioni abbonamenti App Store), quindi richiedi l’eliminazione dell’account.',
+    ],
   },
   {
     id: 'changes',
-    title: 'Article 14 (Modifications)',
-    paragraphs: ['La Société informera les utilisateurs de toute modification importante dans l’app ou sur son site.'],
+    title: 'Articolo 14 (Modifiche ai Termini)',
+    paragraphs: [
+      'La Società può modificare i presenti Termini quando necessario. In caso di modifiche rilevanti, informerà gli utenti nell’App, sul sito Web o con altri mezzi adeguati.',
+    ],
   },
   {
     id: 'jurisdiction',
-    title: 'Article 15 (Droit applicable et juridiction)',
-    paragraphs: ['Les présentes Conditions sont régies par le droit japonais. Compétence exclusive du Tribunal de district de Tokyo ou du Tribunal sommaire de Tokyo.'],
+    title: 'Articolo 15 (Legge applicabile e foro competente)',
+    paragraphs: [
+      'I presenti Termini sono regolati dalla legge giapponese. Tutte le controversie tra la Società e gli utenti relative all’App sono devolute alla competenza esclusiva in primo grado del Tribunale distrettuale di Tokyo o del Tribunale sommario di Tokyo, in base al valore della causa.',
+    ],
   },
   {
     id: 'contact',
-    title: 'Article 16 (Contact)',
-    paragraphs: ['KindWords LLC (Godo Kaisha KindWords)', 'E-mail : toshiotawa@me.com'],
+    title: 'Articolo 16 (Contatti)',
+    paragraphs: [
+      'Per richieste relative ai presenti Termini contattare:',
+      'KindWords LLC (Godo Kaisha KindWords)',
+      'Email: toshiotawa@me.com',
+    ],
   },
 ];
 
 const webHighlightsIt: string[] = [
-  'Note : en cas de divergence, les versions originales japonaise ou anglaise font juridiquement foi.',
-  'Le Service est une plateforme web dédiée à l’apprentissage du jazz.',
-  'Offres : Premium (¥3,980/mois ou $24.99/mois) et Premium + Coaching (¥9,960/mois ou $59.99/mois). L’essai de 7 jours concerne uniquement la première souscription à Premium + Coaching depuis Free.',
-  'Paiement via Stripe ou Lemon Squeezy avec renouvellement automatique. Résiliation possible avant la prochaine échéance.',
-  'Streaming et vidéos en principe autorisés (Article 9).',
+  'Nota: in caso di discrepanze, fanno legalmente fede le versioni originali in giapponese o inglese.',
+  'Il Servizio è una piattaforma web dedicata allo studio del jazz.',
+  'Piani: Premium (¥3,980/mese o $24.99/mese) e Premium + Coaching (¥9,960/mese o $59.99/mese). La prova gratuita di 7 giorni si applica solo alla prima iscrizione a Premium + Coaching da un account Free.',
+  'Pagamento tramite Stripe o Lemon Squeezy con rinnovo automatico. Disdetta possibile prima della scadenza successiva.',
+  'Streaming e pubblicazione di video sono in linea di principio consentiti (Articolo 9), anche per contenuti a pagamento.',
 ];
 
 const iosHighlightsIt: string[] = [
-  'Note : en cas de divergence, les versions originales japonaise ou anglaise font juridiquement foi.',
-  'L’app est une application iOS pour apprendre le jazz.',
-  'Offres : Premium (mensuel) et Premium + Coaching (mensuel) au prix affiché dans l’App Store.',
-  'Facturation, résiliation et remboursements via Apple In-App Purchase. Supprimer l’app ne résilie pas l’abonnement.',
-  'Streaming et vidéos en principe autorisés (Article 9).',
+  'Nota: in caso di discrepanze, fanno legalmente fede le versioni originali in giapponese o inglese.',
+  'L’App è un’applicazione iOS dedicata allo studio del jazz.',
+  'Piani: Premium (mensile) e Premium + Coaching (mensile) al prezzo mostrato sull’App Store.',
+  'Fatturazione, disdetta e rimborsi seguono Apple In-App Purchase. Eliminare l’App non annulla l’abbonamento.',
+  'Streaming e pubblicazione di video sono in linea di principio consentiti (Articolo 9), anche per contenuti a pagamento.',
 ];
 
 const LAST_UPDATED_KO = '2026년 7월 5일';
@@ -1932,7 +2352,164 @@ const webTermsEs: TermsArticle[] = [
       'Nota: esta versión en español es orientativa. Si hay diferencias de interpretación o texto poco claro, prevalecen los originales en japonés o inglés.',
     ],
   },
-  ...webTermsFr.filter((article) => article.id !== 'notice'),
+  {
+    id: 'application',
+    title: 'Artículo 1 (Ámbito de aplicación)',
+    paragraphs: [
+      'Estos Términos se aplican a todas las relaciones entre la Compañía y los usuarios relativas al uso del Servicio.',
+      'Las normas, guías, avisos y materiales similares publicados por la Compañía en el Servicio forman parte de estos Términos.',
+      'El tratamiento de datos personales relacionado con el Servicio se rige por la Política de privacidad proporcionada por separado.',
+    ],
+  },
+  {
+    id: 'definitions',
+    title: 'Artículo 2 (Definiciones)',
+    paragraphs: ['Los términos utilizados en estos Términos se definen de la siguiente manera:'],
+    points: [
+      '«Usuario» significa cualquier persona que consulte, se registre o utilice el Servicio.',
+      '«Miembro» significa quien completa el registro según el procedimiento establecido por la Compañía y obtiene su aprobación.',
+      '«Plan Premium» significa el plan de pago básico ofrecido por la Compañía a través del Servicio, y «Plan Premium + Coaching» significa el plan superior que combina las funciones Premium con coaching personal.',
+      '«Contenido» significa toda la información proporcionada en el Servicio, incluidos textos, audios, imágenes, vídeos, partituras, datos, materiales didácticos y resultados de evaluación.',
+    ],
+  },
+  {
+    id: 'registration',
+    title: 'Artículo 3 (Registro)',
+    paragraphs: [
+      'Quienes deseen registrarse deberán solicitarlo mediante el procedimiento establecido por la Compañía.',
+      'La Compañía podrá rechazar el registro o cancelarlo tras su aprobación si determina que concurre alguno de los siguientes supuestos:',
+    ],
+    points: [
+      'Se proporcionó información falsa.',
+      'La persona ha estado previamente sujeta a suspensión u otras medidas por incumplimiento de estos Términos.',
+      'La persona es menor de edad y no cuenta con el consentimiento de su representante legal.',
+      'La Compañía considera por cualquier otro motivo que el registro no es apropiado.',
+    ],
+  },
+  {
+    id: 'account',
+    title: 'Artículo 4 (Gestión de la cuenta)',
+    paragraphs: [
+      'Los Miembros gestionarán la información de su cuenta bajo su propia responsabilidad y no permitirán que terceros la utilicen, ni la prestarán, transferirán o cambiarán de titular.',
+      'La Compañía no será responsable de los daños derivados de una gestión inadecuada de la cuenta, errores de uso o uso por parte de terceros, salvo dolo o negligencia grave de la Compañía.',
+    ],
+  },
+  {
+    id: 'service',
+    title: 'Artículo 5 (Contenido del Servicio)',
+    paragraphs: [
+      'La Compañía ofrece servicios de apoyo al aprendizaje de jazz, incluidos materiales didácticos, audio, apoyo a la interpretación, evaluación, seguimiento del progreso y funciones relacionadas.',
+      'La Compañía podrá modificar, ampliar, suspender o interrumpir todo o parte del Servicio cuando sea necesario por mejoras, mantenimiento, cumplimiento legal u otros motivos.',
+    ],
+  },
+  {
+    id: 'fees',
+    title: 'Artículo 6 (Tarifas)',
+    paragraphs: [
+      'Los planes de pago abiertos a nuevas altas son el Plan Premium (¥3,980/mes impuestos incluidos o $24.99/mes) y el Plan Premium + Coaching (¥9,960/mes impuestos incluidos o $59.99/mes), según la divisa de facturación de la cuenta (los suscriptores mensuales de Stripe Premium pueden actualizar de inmediato abonando la diferencia prorrateada). Los planes anuales (¥34,800/año impuestos incluidos o $199/año) están cerrados a nuevas altas; los suscriptores anuales existentes continúan bajo sus condiciones actuales hasta que cancelen o cambien al plan mensual.',
+      'Los usuarios elegibles pueden recibir una prueba gratuita de siete días (la «Prueba») únicamente al suscribirse por primera vez al Plan Premium + Coaching desde una cuenta Free. No califican las altas al plan Premium individual, las actualizaciones desde un Plan Premium existente ni los usuarios que ya hayan utilizado una prueba gratuita.',
+      'Las tarifas se muestran en la pantalla de suscripción, en la pantalla de pago o por otros medios indicados por la Compañía.',
+      'La Compañía podrá modificar las tarifas cuando sea necesario, notificando previamente a los usuarios por medios razonables la fecha de entrada en vigor y el contenido del cambio.',
+    ],
+  },
+  {
+    id: 'payment',
+    title: 'Artículo 7 (Pago, renovación y cancelación)',
+    paragraphs: [
+      'El pago de los planes de pago (Plan Premium y Plan Premium + Coaching; en adelante lo mismo) se realizará mediante Stripe, Lemon Squeezy u otros procesadores de pago designados por la Compañía.',
+      'Si se concede una Prueba, el primer cobro se realiza al día siguiente de finalizar la Prueba y el plan se renueva automáticamente según la modalidad elegida (los planes mensuales cada mes; los anuales cada año). Si el usuario cancela según el procedimiento establecido durante la Prueba, no se realizará ningún cobro.',
+      'Si no se concede Prueba, el plan de pago se renueva automáticamente desde el día de la suscripción según el plan elegido, realizándose el primer cobro en consecuencia.',
+      'Salvo que el usuario complete la cancelación antes de la siguiente fecha de renovación conforme al procedimiento establecido, el plan se renovará en las mismas condiciones.',
+      'Tras cancelar, el usuario podrá seguir utilizando el plan de pago hasta el final del periodo ya abonado.',
+      'Salvo cuando lo exija la ley, las tarifas abonadas no son reembolsables.',
+      'Los detalles sobre pagos, facturación, reembolsos, cancelación y demás condiciones de venta constan en el aviso conforme a la Ley de Transacciones Comerciales Específicas y en la pantalla de pago.',
+    ],
+  },
+  {
+    id: 'prohibited',
+    title: 'Artículo 8 (Conductas prohibidas)',
+    paragraphs: ['Los usuarios no deberán realizar ninguna de las siguientes acciones al utilizar el Servicio:'],
+    points: [
+      'Actos que infrinjan las leyes o el orden público y las buenas costumbres.',
+      'Actos que vulneren los derechos de propiedad intelectual, reputación, crédito, privacidad u otros derechos o intereses de la Compañía o de terceros.',
+      'Actos que interfieran o puedan interferir en el funcionamiento del Servicio.',
+      'Acceso no autorizado, ingeniería inversa, análisis de código fuente, búsqueda de vulnerabilidades o generación de carga excesiva.',
+      'Transferencia, préstamo, uso compartido o suplantación de cuentas.',
+      'Copia, reproducción, redistribución o venta no autorizada del Servicio o del Contenido.',
+      'Uso del Servicio con fines ilícitos.',
+      'Cualquier otra conducta que la Compañía considere inapropiada.',
+    ],
+  },
+  {
+    id: 'streaming',
+    title: 'Artículo 9 (Retransmisión y grabación)',
+    paragraphs: [
+      'La Compañía permite en principio que los usuarios utilicen el Servicio mediante retransmisiones en directo, publicación de vídeos, grabaciones y medios similares (conjuntamente, «Streaming»). El Streaming que incluya contenido de planes de pago también está permitido dentro del alcance de este Artículo.',
+      'Al realizar Streaming, los usuarios deberán cumplir cada una de las siguientes condiciones.',
+      'Si resulta necesario para el funcionamiento del Servicio, la Compañía podrá restringir o prohibir determinados Streamings debido a cambios en estos Términos, cambios en el Contenido u otros motivos, notificándolo por medios razonables.',
+      'Para consultas sobre Streaming, contacta con la dirección del Artículo 16.',
+    ],
+    points: [
+      'Utilizar la propia cuenta del usuario (se prohíbe compartir, prestar o suplantar cuentas).',
+      'No utilizar el Streaming para copiar, reproducir, redistribuir o vender sin autorización el Servicio o el Contenido.',
+      'No infringir los derechos de la Compañía ni de terceros.',
+      'No realizar conductas prohibidas por estos Términos.',
+    ],
+  },
+  {
+    id: 'intellectual',
+    title: 'Artículo 10 (Propiedad intelectual)',
+    paragraphs: [
+      'Los derechos de autor, marcas comerciales y demás derechos de propiedad intelectual sobre el Servicio y el Contenido pertenecen a la Compañía o a sus titulares legítimos. Los usuarios no podrán utilizarlos salvo autorización expresa de la Compañía.',
+    ],
+  },
+  {
+    id: 'suspension',
+    title: 'Artículo 11 (Suspensión del uso)',
+    paragraphs: [
+      'Si un usuario incumple estos Términos o si la Compañía lo considera necesario para el funcionamiento del Servicio, podrá restringir el uso, suspender o eliminar la cuenta sin previo aviso.',
+    ],
+  },
+  {
+    id: 'disclaimer',
+    title: 'Artículo 12 (Exención y limitación de responsabilidad)',
+    paragraphs: [
+      'La Compañía no garantiza que el Servicio cumpla un fin concreto del usuario ni que disponga de funciones, precisión, utilidad o continuidad determinadas.',
+      'La Compañía no será responsable de los daños derivados del uso o imposibilidad de uso del Servicio, salvo dolo o negligencia grave de la Compañía.',
+      'Incluso si la Compañía resultara responsable de daños, la responsabilidad por negligencia leve se limitará al importe total de las tarifas abonadas por el usuario a la Compañía en el mes inmediatamente anterior al mes en que ocurrió el daño, salvo que la ley prohíba dicha limitación.',
+    ],
+  },
+  {
+    id: 'withdrawal',
+    title: 'Artículo 13 (Baja de la cuenta)',
+    paragraphs: [
+      'Los Miembros pueden darse de baja siguiendo el procedimiento establecido por la Compañía.',
+      'La cancelación de un plan de pago (Plan Premium o Plan Premium + Coaching) y la baja de la cuenta pueden requerir trámites separados.',
+    ],
+  },
+  {
+    id: 'changes',
+    title: 'Artículo 14 (Cambios en los Términos)',
+    paragraphs: [
+      'La Compañía podrá modificar estos Términos cuando sea necesario. En caso de cambios importantes, lo notificará a través del Servicio o por otros medios adecuados.',
+    ],
+  },
+  {
+    id: 'jurisdiction',
+    title: 'Artículo 15 (Legislación aplicable y jurisdicción)',
+    paragraphs: [
+      'Estos Términos se rigen por las leyes de Japón. Todas las controversias entre la Compañía y los usuarios relativas al Servicio se someterán a la jurisdicción exclusiva en primera instancia del Tribunal de Distrito de Tokio o del Tribunal Sumario de Tokio, según la cuantía.',
+    ],
+  },
+  {
+    id: 'contact',
+    title: 'Artículo 16 (Contacto)',
+    paragraphs: [
+      'Para consultas sobre estos Términos, contacta con:',
+      'KindWords LLC (Godo Kaisha KindWords)',
+      'Correo electrónico: toshiotawa@me.com',
+    ],
+  },
 ];
 
 const iosTermsEs: TermsArticle[] = [
@@ -1943,17 +2520,183 @@ const iosTermsEs: TermsArticle[] = [
       'Nota: esta versión en español es orientativa. Si hay diferencias de interpretación o texto poco claro, prevalecen los originales en japonés o inglés.',
     ],
   },
-  ...iosTermsFr.filter((article) => article.id !== 'notice'),
+  {
+    id: 'application',
+    title: 'Artículo 1 (Ámbito de aplicación)',
+    paragraphs: [
+      'Estos Términos se aplican a todas las relaciones entre la Compañía y los usuarios relativas al uso de la App.',
+      'El tratamiento de datos personales relacionado con la App se rige por la Política de privacidad de iOS proporcionada por separado.',
+      'Las compras realizadas mediante la App también están sujetas a los términos de uso de Apple, las reglas de la App Store y demás condiciones establecidas por Apple.',
+    ],
+  },
+  {
+    id: 'definitions',
+    title: 'Artículo 2 (Definiciones)',
+    paragraphs: ['Los términos utilizados en estos Términos se definen de la siguiente manera:'],
+    points: [
+      '«Usuario» significa cualquier persona que descargue, consulte o utilice la App.',
+      '«Miembro» significa quien ha completado el registro de cuenta según el procedimiento establecido por la Compañía.',
+      '«Plan Premium» significa la suscripción básica de pago con renovación automática ofrecida en la App, y «Plan Premium + Coaching» significa la suscripción superior que combina las funciones Premium con coaching personal.',
+      '«Contenido» significa toda la información proporcionada en la App, incluidos textos, audios, imágenes, vídeos, partituras, datos, materiales didácticos y resultados de evaluación.',
+    ],
+  },
+  {
+    id: 'registration',
+    title: 'Artículo 3 (Registro)',
+    paragraphs: [
+      'Los usuarios pueden registrar una cuenta según el procedimiento establecido por la Compañía.',
+      'La Compañía podrá rechazar el registro o cancelarlo tras su aprobación si determina que concurre alguno de los siguientes supuestos:',
+    ],
+    points: [
+      'Se proporcionó información falsa.',
+      'La persona ha estado previamente sujeta a suspensión u otras medidas por incumplimiento de estos Términos.',
+      'La persona es menor de edad y no cuenta con el consentimiento de su representante legal.',
+      'La Compañía considera por cualquier otro motivo que el registro no es apropiado.',
+    ],
+  },
+  {
+    id: 'account',
+    title: 'Artículo 4 (Gestión de la cuenta)',
+    paragraphs: [
+      'Los usuarios gestionarán la información de su cuenta bajo su propia responsabilidad.',
+      'Los usuarios no permitirán que terceros utilicen su cuenta ni la prestarán, transferirán o cambiarán de titular.',
+      'La Compañía no será responsable de los daños derivados de una gestión inadecuada de la cuenta o causas similares, salvo dolo o negligencia grave de la Compañía.',
+    ],
+  },
+  {
+    id: 'service',
+    title: 'Artículo 5 (Contenido de la App)',
+    paragraphs: [
+      'La Compañía ofrece servicios de apoyo al aprendizaje de jazz, incluidos materiales didácticos, audio, apoyo a la interpretación, evaluación, seguimiento del progreso y funciones relacionadas.',
+      'La Compañía podrá modificar, ampliar, suspender o interrumpir toda o parte de la App cuando sea necesario por mejoras, mantenimiento, cumplimiento legal u otros motivos.',
+    ],
+  },
+  {
+    id: 'fees',
+    title: 'Artículo 6 (Tarifas)',
+    paragraphs: [
+      'Los planes de pago abiertos a nuevas suscripciones en la App son el Plan Premium (mensual) y el Plan Premium + Coaching (mensual), ambos ofrecidos como suscripciones de renovación automática de la App Store. El Plan Premium anual está cerrado a nuevas altas; solo los suscriptores anuales existentes pueden mantenerlo o cambiar al plan mensual.',
+      'La tarifa de cada plan de pago es el importe mostrado al usuario en la App Store.',
+      'El importe cobrado corresponde a lo mostrado en la App Store en el momento de la compra (impuestos incluidos cuando se indique).',
+      'El precio mostrado puede variar según país o región, moneda, normativa fiscal, precios de Apple u otros factores.',
+      'Una prueba gratuita de siete días (u oferta inicial equivalente) solo está disponible para primeras suscripciones elegibles al Plan Premium + Coaching. No son elegibles los usuarios que ya hayan utilizado un plan de pago o una prueba gratuita en el mismo grupo de suscripciones. La elegibilidad y las condiciones siguen la determinación de Apple y lo mostrado en la App Store en el momento de la compra.',
+    ],
+  },
+  {
+    id: 'iap',
+    title: 'Artículo 7 (Facturación, renovación, cancelación y reembolsos)',
+    paragraphs: [
+      'La compra, facturación y pago de los planes de pago se realizan mediante Apple In-App Purchase.',
+      'Si se ofrece prueba gratuita, el momento del primer cobro, la cancelación y demás condiciones siguen lo indicado en la App Store y los términos de Apple.',
+      'Los planes de pago se renuevan automáticamente según el plan elegido en la App Store (los mensuales cada mes; los anuales existentes cada año) salvo que el usuario los cancele.',
+      'La gestión, cancelación y métodos de cobro siguen la configuración de la cuenta de Apple o de suscripciones de la App Store.',
+      'Eliminar la App por sí solo no cancela la suscripción.',
+      'La procedencia y el trámite de reembolsos siguen las políticas y procedimientos de Apple; la Compañía podría no poder emitir reembolsos directamente.',
+      'La Compañía concede, mantiene, suspende o gestiona los derechos de acceso según la confirmación de compra y demás información proporcionada por Apple.',
+    ],
+  },
+  {
+    id: 'prohibited',
+    title: 'Artículo 8 (Conductas prohibidas)',
+    paragraphs: ['Los usuarios no deberán realizar ninguna de las siguientes acciones al utilizar la App:'],
+    points: [
+      'Actos que infrinjan las leyes o el orden público y las buenas costumbres.',
+      'Actos que vulneren los derechos de propiedad intelectual, reputación, crédito, privacidad u otros derechos o intereses de la Compañía o de terceros.',
+      'Actos que interfieran o puedan interferir en el funcionamiento de la App.',
+      'Acceso no autorizado, ingeniería inversa, análisis de código fuente, búsqueda de vulnerabilidades o generación de carga excesiva.',
+      'Transferencia, préstamo, uso compartido o suplantación de cuentas.',
+      'Copia, reproducción, redistribución o venta no autorizada de la App o del Contenido.',
+      'Uso de la App con fines ilícitos.',
+      'Cualquier otra conducta que la Compañía considere inapropiada.',
+    ],
+  },
+  {
+    id: 'streaming',
+    title: 'Artículo 9 (Retransmisión y grabación)',
+    paragraphs: [
+      'La Compañía permite en principio que los usuarios utilicen la App mediante retransmisiones en directo, publicación de vídeos, grabaciones y medios similares (conjuntamente, «Streaming»). El Streaming que incluya contenido de planes de pago también está permitido dentro del alcance de este Artículo.',
+      'Al realizar Streaming, los usuarios deberán cumplir cada una de las siguientes condiciones.',
+      'Si resulta necesario para el funcionamiento de la App, la Compañía podrá restringir o prohibir determinados Streamings debido a cambios en estos Términos, cambios en el Contenido u otros motivos, notificándolo por medios razonables.',
+      'Para consultas sobre Streaming, contacta con la dirección del Artículo 16.',
+    ],
+    points: [
+      'Utilizar la propia cuenta del usuario (se prohíbe compartir, prestar o suplantar cuentas).',
+      'No utilizar el Streaming para copiar, reproducir, redistribuir o vender sin autorización la App o el Contenido.',
+      'No infringir los derechos de la Compañía ni de terceros.',
+      'No realizar conductas prohibidas por estos Términos.',
+    ],
+  },
+  {
+    id: 'intellectual',
+    title: 'Artículo 10 (Propiedad intelectual)',
+    paragraphs: [
+      'Los derechos de autor, marcas comerciales y demás derechos de propiedad intelectual sobre la App y el Contenido pertenecen a la Compañía o a sus titulares legítimos. Los usuarios no podrán utilizarlos salvo autorización expresa de la Compañía.',
+    ],
+  },
+  {
+    id: 'suspension',
+    title: 'Artículo 11 (Suspensión del uso)',
+    paragraphs: [
+      'Si un usuario incumple estos Términos o si la Compañía lo considera necesario para el funcionamiento de la App, podrá restringir el uso, suspender o eliminar la cuenta sin previo aviso.',
+    ],
+  },
+  {
+    id: 'disclaimer',
+    title: 'Artículo 12 (Exención y limitación de responsabilidad)',
+    paragraphs: [
+      'La Compañía no garantiza que la App cumpla un fin concreto del usuario ni que disponga de funciones, precisión, utilidad o continuidad determinadas.',
+      'La Compañía no será responsable de los daños derivados del uso o imposibilidad de uso de la App, salvo dolo o negligencia grave de la Compañía.',
+      'Incluso si la Compañía resultara responsable de daños, la responsabilidad por negligencia leve se limitará al equivalente de las tarifas abonadas por el usuario a la Compañía en el mes inmediatamente anterior al mes en que ocurrió el daño, salvo que la ley prohíba dicha limitación.',
+    ],
+  },
+  {
+    id: 'withdrawal',
+    title: 'Artículo 13 (Eliminación de la cuenta)',
+    paragraphs: [
+      'Los usuarios pueden solicitar la eliminación de su cuenta según el procedimiento establecido por la Compañía.',
+      'La eliminación de la cuenta y la cancelación de una suscripción de la App Store son trámites distintos.',
+      'Si una suscripción sigue activa, la Compañía podría no poder completar la eliminación de la cuenta hasta que deje de estar activa. En ese caso, cancela primero la suscripción en Ajustes → Apple ID → Suscripciones (o en la configuración de suscripciones de la App Store) y luego solicita la eliminación de la cuenta.',
+    ],
+  },
+  {
+    id: 'changes',
+    title: 'Artículo 14 (Cambios en los Términos)',
+    paragraphs: [
+      'La Compañía podrá modificar estos Términos cuando sea necesario. En caso de cambios importantes, lo notificará dentro de la App, en su sitio web o por otros medios adecuados.',
+    ],
+  },
+  {
+    id: 'jurisdiction',
+    title: 'Artículo 15 (Legislación aplicable y jurisdicción)',
+    paragraphs: [
+      'Estos Términos se rigen por las leyes de Japón. Todas las controversias entre la Compañía y los usuarios relativas a la App se someterán a la jurisdicción exclusiva en primera instancia del Tribunal de Distrito de Tokio o del Tribunal Sumario de Tokio, según la cuantía.',
+    ],
+  },
+  {
+    id: 'contact',
+    title: 'Artículo 16 (Contacto)',
+    paragraphs: [
+      'Para consultas sobre estos Términos, contacta con:',
+      'KindWords LLC (Godo Kaisha KindWords)',
+      'Correo electrónico: toshiotawa@me.com',
+    ],
+  },
 ];
 
 const webHighlightsEs: string[] = [
   'Nota: si hay diferencias, prevalecen los originales en japonés o inglés.',
-  ...webHighlightsFr.slice(1),
+  'El Servicio es una plataforma web dedicada al aprendizaje del jazz.',
+  'Planes: Premium (¥3,980/mes o $24.99/mes) y Premium + Coaching (¥9,960/mes o $59.99/mes). La prueba gratuita de 7 días aplica solo a la primera suscripción a Premium + Coaching desde una cuenta Free.',
+  'Pago mediante Stripe o Lemon Squeezy con renovación automática. Puedes cancelar antes de la próxima renovación.',
+  'El streaming y la publicación de vídeos están permitidos en principio (Artículo 9), incluso con contenido de pago.',
 ];
 
 const iosHighlightsEs: string[] = [
   'Nota: si hay diferencias, prevalecen los originales en japonés o inglés.',
-  ...iosHighlightsFr.slice(1),
+  'La App es una aplicación de iOS para aprender jazz.',
+  'Planes: Premium (mensual) y Premium + Coaching (mensual) al precio mostrado en la App Store.',
+  'La facturación, cancelación y reembolsos se rigen por Apple In-App Purchase. Eliminar la App no cancela la suscripción.',
+  'El streaming y la publicación de vídeos están permitidos en principio (Artículo 9), incluso con contenido de pago.',
 ];
 
 const TERMS_COPY: Record<TermsVariant, Partial<Record<TermsLocale, TermsCopy>> & { ja: TermsCopy; en: TermsCopy }> = {

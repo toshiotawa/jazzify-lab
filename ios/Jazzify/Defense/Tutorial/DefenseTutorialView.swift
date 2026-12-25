@@ -9,6 +9,8 @@ private enum DefenseTutorialSaveStatus: Equatable {
 
 private struct DefenseTutorialClearModalView: View {
     let isEnglishCopy: Bool
+    var localeOverride: AppLocale? = nil
+    private var locale: AppLocale { L10n.resolveFallbackLocale(isEnglishCopy: isEnglishCopy, override: localeOverride) }
     let fromLesson: Bool
     let fromCoaching: Bool
     let fromPlayMap: Bool
@@ -23,12 +25,10 @@ private struct DefenseTutorialClearModalView: View {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 44))
                     .foregroundStyle(.green)
-                Text(isEnglishCopy ? "Clear!" : "クリア！")
+                Text(L10n.t("defense.clear", locale: locale, namespace: "game"))
                     .font(.title.bold())
                     .foregroundStyle(.green)
-                Text(isEnglishCopy
-                     ? "All 3 notes were recognized. Your input setup is complete."
-                     : "3音の判定に成功しました。入力設定は完了です。")
+                Text(L10n.t("defenseTut.clearBody", locale: locale, namespace: "game"))
                     .font(.subheadline)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.primary)
@@ -41,7 +41,7 @@ private struct DefenseTutorialClearModalView: View {
                     .buttonStyle(.borderedProminent)
                     .tint(.green)
                     .disabled(saveStatus == .saving)
-                Button(isEnglishCopy ? "Keep adjusting" : "調整を続ける", action: onKeepAdjusting)
+                Button(L10n.t("defenseTut.keepAdjusting", locale: locale, namespace: "game"), action: onKeepAdjusting)
                     .buttonStyle(.bordered)
             }
             .padding(24)
@@ -61,16 +61,10 @@ private struct DefenseTutorialClearModalView: View {
     }
 
     private var doneLabel: String {
-        if isEnglishCopy {
-            if fromCoaching { return "Done and return to coaching" }
-            if fromLesson { return "Done and return to quest" }
-            if fromPlayMap { return "Done and return to map" }
-            return "Done"
-        }
-        if fromCoaching { return "完了してコーチングへ" }
-        if fromLesson { return "完了してクエストへ" }
-        if fromPlayMap { return "完了してマップへ" }
-        return "完了"
+        if fromCoaching { return L10n.t("defenseTut.finishToCoaching", locale: locale, namespace: "game") }
+        if fromLesson { return L10n.t("defenseTut.doneToQuest", locale: locale, namespace: "game") }
+        if fromPlayMap { return L10n.t("defenseTut.doneToMap", locale: locale, namespace: "game") }
+        return L10n.t("defenseTut.done", locale: locale, namespace: "game")
     }
 
     private var saveStatusLine: String? {
@@ -78,13 +72,11 @@ private struct DefenseTutorialClearModalView: View {
         case .idle:
             return nil
         case .saving:
-            return isEnglishCopy ? "Saving progress…" : "進捗を保存しています…"
+            return L10n.t("defenseTut.savingProgress", locale: locale, namespace: "game")
         case .saved:
-            return isEnglishCopy ? "Progress saved" : "進捗を保存しました"
+            return L10n.t("defenseTut.progressSaved", locale: locale, namespace: "game")
         case .error:
-            return isEnglishCopy
-                ? "Could not save. You can try again when you finish."
-                : "保存できませんでした。完了時にもう一度試せます。"
+            return L10n.t("defenseTut.saveFailed", locale: locale, namespace: "game")
         }
     }
 }
@@ -198,13 +190,13 @@ struct DefenseTutorialView: View {
                     if session.screen == .play, !session.clearModalVisible {
                         if showPlayClearedBadge {
                             Label(
-                                isEnglishCopy ? "Cleared" : "クリア済み",
+                                L10n.t("defenseTut.cleared", locale: locale, namespace: "game"),
                                 systemImage: "checkmark.circle.fill"
                             )
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(.green)
                         } else {
-                            Text(isEnglishCopy ? "Not cleared" : "未クリア")
+                            Text(L10n.t("defenseTut.notCleared", locale: locale, namespace: "game"))
                                 .font(.caption2.weight(.medium))
                                 .foregroundStyle(.secondary)
                                 .padding(.horizontal, 6)
@@ -248,8 +240,8 @@ struct DefenseTutorialView: View {
 
     private var exitButtonLabel: String {
         isCleared
-            ? (isEnglishCopy ? "Done" : "完了")
-            : (isEnglishCopy ? "Exit" : "終了")
+            ? (L10n.t("defenseTut.done", locale: locale, namespace: "game"))
+            : (L10n.t("controls.exit", locale: locale, namespace: "game"))
     }
 
     @ViewBuilder
@@ -285,6 +277,7 @@ struct DefenseTutorialView: View {
             if session.clearModalVisible {
                 DefenseTutorialClearModalView(
                     isEnglishCopy: isEnglishCopy,
+                    localeOverride: locale,
                     fromLesson: lessonId != nil && coachingTaskId == nil && coachingClearTarget == nil,
                     fromCoaching: coachingTaskId != nil || coachingClearTarget != nil,
                     fromPlayMap: playMapNodeId != nil && lessonId == nil && coachingTaskId == nil && coachingClearTarget == nil,
@@ -329,14 +322,10 @@ struct DefenseTutorialView: View {
 
     private var instructionText: String {
         if showPlayClearedBadge {
-            return isEnglishCopy
-                ? "Input setup complete. Tap Done when you are finished adjusting."
-                : "入力設定は完了です。調整が終わったら右上の「完了」を押してください。"
+            return L10n.t("defenseTut.completeHint", locale: locale, namespace: "game")
         }
         if session.screen == .play {
-            return isEnglishCopy
-                ? "Listen on Listen! bars, then play do, re, and mi on Play! bars (one octave up or down is OK)."
-                : "Listen! の小節で聞き、Play! の小節で譜面のド・レ・ミを演奏しましょう（1オクターブ上下も可）。"
+            return L10n.t("defenseTut.listenPlayHint", locale: locale, namespace: "game")
         }
         return ""
     }

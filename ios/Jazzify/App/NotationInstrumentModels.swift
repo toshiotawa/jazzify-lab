@@ -98,24 +98,24 @@ enum NotationInstrumentCatalog {
         -preset.transposition - preset.octaveOffset * 12 + clampOctaveShift(userOctaveShift) * 12
     }
 
-    static func formatWrittenOffsetLabel(_ offset: Int, isEnglishCopy: Bool) -> String {
+    static func formatWrittenOffsetLabel(_ offset: Int, isEnglishCopy: Bool, locale: AppLocale? = nil) -> String {
+        let resolved = locale ?? L10n.resolveFallbackLocale(isEnglishCopy: isEnglishCopy)
         if offset == 0 {
-            return isEnglishCopy ? "Concert pitch (written)" : "移調なし（記譜）"
+            return L10n.t("notation.concertPitchWritten", locale: resolved, namespace: "settings")
         }
         let sign = offset > 0 ? "+" : ""
-        return isEnglishCopy
-            ? "\(sign)\(offset) semitones (written)"
-            : "記譜 \(sign)\(offset) 半音"
+        return L10n.t("notation.offsetSemitones", locale: resolved, namespace: "settings", params: ["offset": "\(sign)\(offset)"])
     }
 
-    static func formatClefLabel(_ clef: NotationInstrumentClef, isEnglishCopy: Bool) -> String {
+    static func formatClefLabel(_ clef: NotationInstrumentClef, isEnglishCopy: Bool, locale: AppLocale? = nil) -> String {
+        let resolved = locale ?? L10n.resolveFallbackLocale(isEnglishCopy: isEnglishCopy)
         switch clef {
         case .grand:
-            return isEnglishCopy ? "Grand staff" : "大譜表"
+            return L10n.t("notation.clefGrand", locale: resolved, namespace: "settings")
         case .treble:
-            return isEnglishCopy ? "Treble clef" : "ト音記号"
+            return L10n.t("notation.clefTreble", locale: resolved, namespace: "settings")
         case .bass:
-            return isEnglishCopy ? "Bass clef" : "ヘ音記号"
+            return L10n.t("notation.clefBass", locale: resolved, namespace: "settings")
         }
     }
 }

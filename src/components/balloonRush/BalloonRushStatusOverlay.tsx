@@ -1,4 +1,8 @@
 import React, { useMemo } from 'react';
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import { cn } from '@/lib/utils';
 import { resolveBalloonRushStatusOverlayTopStyle } from '@/utils/balloonRushSurvivalBridge';
 
@@ -6,6 +10,7 @@ export interface BalloonRushStatusOverlayProps {
   readonly remainingSeconds: number;
   readonly remainingCount: number;
   readonly isEnglishCopy: boolean;
+  readonly locale?: AppLocale;
   readonly staffBandHeightPx: number;
 }
 
@@ -19,18 +24,23 @@ const formatRemainingTime = (seconds: number): string => {
 export const formatBalloonRushRemainingCountLabel = (
   remainingCount: number,
   isEnglishCopy: boolean,
-): string => (
-  isEnglishCopy
-    ? `${Math.max(0, remainingCount)} left`
-    : `残り${Math.max(0, remainingCount)}個`
+  locale?: AppLocale,
+): string => translate(
+  resolveFallbackAppLocale(isEnglishCopy, locale),
+  'game',
+  'balloon.remaining',
+  { count: Math.max(0, remainingCount) },
 );
 
 const BalloonRushStatusOverlay: React.FC<BalloonRushStatusOverlayProps> = ({
   remainingSeconds,
   remainingCount,
   isEnglishCopy,
+  locale,
   staffBandHeightPx,
 }) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
+  const { t } = useTranslation(resolvedLocale, 'game');
   const timeLow = remainingSeconds < 30;
   const countDone = remainingCount <= 0;
   const topStyle = useMemo(
@@ -43,11 +53,10 @@ const BalloonRushStatusOverlay: React.FC<BalloonRushStatusOverlayProps> = ({
       className="absolute left-0 right-0 z-[6] flex justify-center pointer-events-none px-3"
       style={topStyle}
       aria-live="polite"
-      aria-label={
-        isEnglishCopy
-          ? `Time ${formatRemainingTime(remainingSeconds)}, ${formatBalloonRushRemainingCountLabel(remainingCount, true)}`
-          : `残り時間 ${formatRemainingTime(remainingSeconds)}、${formatBalloonRushRemainingCountLabel(remainingCount, false)}`
-      }
+      aria-label={t('balloon.statusAria', {
+        time: formatRemainingTime(remainingSeconds),
+        remaining: formatBalloonRushRemainingCountLabel(remainingCount, isEnglishCopy, resolvedLocale),
+      })}
     >
       <div className="flex flex-row items-baseline justify-center gap-3 md:gap-4">
         <span

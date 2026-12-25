@@ -243,40 +243,38 @@ enum DefenseTrainingGuidanceResolver {
             switch guidance {
             case .openTraining:
                 if todayStreakUpdated {
-                    return locale == .ja ? "トレーニングを続けますか？" : "Keep going in Training?"
+                    return L10n.t("guidance.keepTraining", locale: locale, namespace: "game")
                 }
-                return locale == .ja ? "今日の連続記録を更新しますか？" : "Update today's streak?"
+                return L10n.t("guidance.updateStreak", locale: locale, namespace: "game")
             default:
-                return locale == .ja ? "続きから再開しますか？" : "Continue where you left off?"
+                return L10n.t("guidance.resume", locale: locale, namespace: "game")
             }
         case .nextStep:
             switch guidance {
             case .openTraining:
-                return locale == .ja ? "お疲れさまでした！" : "Nice work!"
+                return L10n.t("guidance.niceWork", locale: locale, namespace: "game")
             case .defenseBlockComplete:
-                return locale == .ja ? "第1階層をクリアしました！" : "You cleared Floor 1!"
+                return L10n.t("guidance.clearedFloor1", locale: locale, namespace: "game")
             default:
-                return locale == .ja ? "次に進みますか？" : "Ready for the next step?"
+                return L10n.t("guidance.nextStepAsk", locale: locale, namespace: "game")
             }
         }
     }
 
     static func blockCompleteTrialLabel(locale: AppLocale) -> String {
-        locale == .ja ? "プレミアムで続きをプレイ" : "Unlock the next tier with Premium"
+        L10n.t("guidance.unlockPremium", locale: locale, namespace: "game")
     }
 
     static func blockCompleteTrainingLabel(locale: AppLocale) -> String {
-        locale == .ja ? "トレーニングを試す" : "Try Training"
+        L10n.t("guidance.tryTraining", locale: locale, namespace: "game")
     }
 
     static func blockCompleteBodyCopy(locale: AppLocale) -> String {
-        locale == .ja
-            ? "第1階層をクリアしました。第2階層と先のステージはプレミアムで解放できます。"
-            : "You cleared Floor 1. Floor 2 and later stages unlock with Premium."
+        L10n.t("guidance.floor1ClearedBody", locale: locale, namespace: "game")
     }
 
     static func blockCompleteNextStepLabel(locale: AppLocale) -> String {
-        locale == .ja ? "次のステップを見る" : "See what's next"
+        L10n.t("guidance.seeNext", locale: locale, namespace: "game")
     }
 
     static func primaryLabel(
@@ -288,17 +286,17 @@ enum DefenseTrainingGuidanceResolver {
         case .openDefense(_, _, _, let reason):
             switch reason {
             case .tutorial:
-                return locale == .ja ? "はじめての設定を始める" : "Start first-time setup"
+                return L10n.t("guidance.startSetup", locale: locale, namespace: "game")
             case .nextStage:
-                return locale == .ja ? "フレーズディフェンスを続ける" : "Continue Phrase Defense"
+                return L10n.t("guidance.continueDefense", locale: locale, namespace: "game")
             }
         case .defenseBlockComplete:
             return blockCompleteNextStepLabel(locale: locale)
         case .openTraining:
             if todayStreakUpdated {
-                return locale == .ja ? "トレーニングへ" : "Go to Training"
+                return L10n.t("guidance.goTraining", locale: locale, namespace: "game")
             }
-            return locale == .ja ? "今日の連続記録を更新" : "Update today's streak"
+            return L10n.t("guidance.updateStreak", locale: locale, namespace: "game")
         case .none:
             return nil
         }
@@ -311,7 +309,7 @@ enum DefenseTrainingGuidanceResolver {
     ) -> String? {
         switch guidance {
         case .openDefense(_, _, _, .nextStage):
-            return locale == .ja ? "次のステージ" : "Next stage"
+            return L10n.t("guidance.nextStage", locale: locale, namespace: "game")
         default:
             return nil
         }
@@ -327,23 +325,17 @@ enum DefenseTrainingGuidanceResolver {
             let quoted = locale == .ja ? "「\(nodeTitle)」" : "\"\(nodeTitle)\""
             switch reason {
             case .tutorial:
-                return locale == .ja
-                    ? "\(quoted)で入力設定を行いましょう。"
-                    : "Set up your input with \(quoted)."
+                return L10n.t("guidance.setupInQuoted", locale: locale, namespace: "game", params: ["quoted": quoted])
             case .nextStage:
-                return locale == .ja ? "次は\(quoted)です。" : "Next up: \(quoted)"
+                return L10n.t("guidance.nextUpQuoted", locale: locale, namespace: "game", params: ["quoted": quoted])
             }
         case .defenseBlockComplete:
             return blockCompleteBodyCopy(locale: locale)
         case .openTraining:
             if todayStreakUpdated {
-                return locale == .ja
-                    ? "今日の連続記録は更新済みです。さらにトレーニングでスキルを伸ばしましょう。"
-                    : "Today's streak is already updated. Keep building skills in Training."
+                return L10n.t("guidance.streakDone", locale: locale, namespace: "game")
             }
-            return locale == .ja
-                ? "今日の連続記録はまだ更新されていません。トレーニングで更新しましょう。"
-                : "Today's training streak is not updated yet. Play Training to keep it going."
+            return L10n.t("guidance.streakTodo", locale: locale, namespace: "game")
         case .none:
             return nil
         }

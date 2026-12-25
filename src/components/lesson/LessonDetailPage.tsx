@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { fetchLessonByIdForDetail, fetchLessonsByCourse, LESSONS_CACHE_KEY } from '@/platform/supabaseLessons';
@@ -218,6 +219,7 @@ const LessonDetailPage: React.FC = () => {
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const { t } = useTranslation(audienceLocale, 'learning');
   const { isPremiumMember, effectiveRank } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
   const lessonCourseIsSequential = lessonCourseIsMainQuest || lessonCourseIsSoftLanding;
   const {
@@ -236,56 +238,44 @@ const LessonDetailPage: React.FC = () => {
 
   const practiceCopy = useMemo(
     () => ({
-      sectionTitle: isEnglishCopy ? 'Practice tasks' : '実習課題',
-      taskFallback: (n: number) => (isEnglishCopy ? `Task ${n}` : `課題 ${n}`),
-      progressLabel: isEnglishCopy ? 'Progress' : '進捗',
-      dayLabel: (n: number) => (isEnglishCopy ? `Day ${n}` : `${n}日目`),
-      todayCleared: isEnglishCopy ? "Today's goal: Cleared" : '本日の課題: クリア済み',
+      sectionTitle: t('practice.sectionTitle'),
+      taskFallback: (n: number) => t('practice.taskFallback', { number: n }),
+      progressLabel: t('practice.progressLabel'),
+      dayLabel: (n: number) => t('practice.dayLabel', { day: n }),
+      todayCleared: t('practice.todayCleared'),
       todayProgress: (cur: number, req: number) =>
-        isEnglishCopy
-          ? `Today's progress: ${cur}/${req} clears`
-          : `本日の進捗: ${cur}/${req}回`,
-      remainingClears: (n: number) => (isEnglishCopy ? ` (${n} more)` : ` (あと${n}回)`),
-      startPractice: isEnglishCopy ? 'Start practice' : '練習開始',
-      retry: isEnglishCopy ? 'Retry' : '再挑戦',
-      downloadScore: isEnglishCopy ? 'Download score' : '譜面ダウンロード',
-      downloadScoreBusy: isEnglishCopy ? 'Creating PDF…' : 'PDF作成中…',
-      downloadScoreFailed: isEnglishCopy ? 'Could not create score PDF.' : '譜面PDFの作成に失敗しました。',
-      noTasks: isEnglishCopy ? 'No practice tasks yet.' : '実習課題がありません',
-      optionalTaskNotice: isEnglishCopy
-        ? 'This task is not required to clear.'
-        : 'この課題はクリア必須ではありません。',
+        t('practice.todayProgress', { current: cur, required: req }),
+      remainingClears: (n: number) => t('practice.remainingClears', { count: n }),
+      startPractice: t('practice.start'),
+      retry: t('practice.retry'),
+      downloadScore: t('practice.downloadScore'),
+      downloadScoreBusy: t('practice.downloadScoreBusy'),
+      downloadScoreFailed: t('practice.downloadScoreFailed'),
+      noTasks: t('practice.noTasks'),
+      optionalTaskNotice: t('practice.optionalNotice'),
       daysProgressFmt: (a: number, b: number, perDay?: number) =>
         perDay !== undefined
-          ? isEnglishCopy
-            ? `${a} of ${b} days cleared (${perDay} per day)`
-            : `${a}日クリア / 必要${b}日（1日${perDay}回）`
-          : isEnglishCopy
-            ? `${a} of ${b} days cleared`
-            : `${a}日クリア / 必要${b}日`,
+          ? t('practice.daysProgressPerDay', { a, b, perDay })
+          : t('practice.daysProgress', { a, b }),
       countProgressFmt: (a: number, b: number) =>
-        isEnglishCopy ? `${a} of ${b} clears` : `${a}回クリア / 必要${b}回`,
-      forceClear: isEnglishCopy ? 'Mark lesson cleared' : 'レッスンをクリア扱いにする',
-      forceCleared: isEnglishCopy ? 'Marked cleared without XP.' : '強制クリア済み（XPなし）',
-      forceClearTitle: isEnglishCopy ? 'Mark this lesson cleared?' : 'このレッスンをクリア扱いにしますか？',
-      forceClearBody: isEnglishCopy
-        ? 'Tasks stay as they are. This does not add score, XP, or ranking. It cannot be undone.'
-        : '課題のクリア状態はそのままです。スコア・XP・ランキングには入りません。この操作は取り消せません。',
-      forceClearConfirm: isEnglishCopy ? 'Mark cleared' : 'クリア扱いにする',
-      forceClearCancel: isEnglishCopy ? 'Cancel' : 'キャンセル',
-      forceClearFailed: isEnglishCopy ? 'Could not mark this lesson cleared.' : 'クリア扱いにできませんでした。',
-      forceClearDone: isEnglishCopy ? 'Marked the lesson cleared.' : 'レッスンをクリア扱いにしました。',
-      forceClearTarget: isEnglishCopy ? 'Clear for' : 'クリア対象',
-      forceClearSelf: isEnglishCopy ? 'You' : '自分',
-      forceClearChange: isEnglishCopy ? 'Change' : '変更',
-      forceClearPick: isEnglishCopy ? 'Choose a student' : '対象ユーザー',
-      forceClearSearch: isEnglishCopy ? 'Name or email' : '名前またはメール',
-      forceClearProgressFailed: isEnglishCopy
-        ? "Could not load that student's progress."
-        : '対象ユーザーの進捗を読み込めませんでした。',
-      forceClearUsersFailed: isEnglishCopy ? 'Could not load users.' : 'ユーザー一覧を読み込めませんでした。',
+        t('practice.countProgress', { a, b }),
+      forceClear: t('practice.forceClear'),
+      forceCleared: t('practice.forceCleared'),
+      forceClearTitle: t('practice.forceClearTitle'),
+      forceClearBody: t('practice.forceClearBody'),
+      forceClearConfirm: t('practice.forceClearConfirm'),
+      forceClearCancel: t('practice.forceClearCancel'),
+      forceClearFailed: t('practice.forceClearFailed'),
+      forceClearDone: t('practice.forceClearDone'),
+      forceClearTarget: t('practice.forceClearTarget'),
+      forceClearSelf: t('practice.forceClearSelf'),
+      forceClearChange: t('practice.forceClearChange'),
+      forceClearPick: t('practice.forceClearPick'),
+      forceClearSearch: t('practice.forceClearSearch'),
+      forceClearProgressFailed: t('practice.forceClearProgressFailed'),
+      forceClearUsersFailed: t('practice.forceClearUsersFailed'),
     }),
-    [isEnglishCopy],
+    [t],
   );
 
   useEffect(() => {
@@ -605,7 +595,7 @@ const LessonDetailPage: React.FC = () => {
           if (access.kind === 'denied') {
             pushToast(
               access.reason
-                || (isEnglishCopy ? 'You cannot access this course.' : 'このコースにはアクセスできません'),
+                || (t('courses.cannotAccess')),
               'warning',
             );
             goHash('#lessons');
@@ -637,7 +627,7 @@ const LessonDetailPage: React.FC = () => {
     } catch (e: unknown) {
       if (!isStale()) {
         pushToast(
-          isEnglishCopy ? 'Failed to load quest data.' : 'クエストデータの読み込みに失敗しました',
+          t('lesson.loadFailed'),
           'error',
         );
       }
@@ -796,9 +786,7 @@ const LessonDetailPage: React.FC = () => {
       )
     ) {
       toast.warning(
-        isEnglishCopy
-          ? 'This task requires Premium.'
-          : 'この課題はプレミアム会員のみプレイできます。',
+        t('lesson.premiumOnlyTask'),
       );
       return;
     }
@@ -818,23 +806,23 @@ const LessonDetailPage: React.FC = () => {
     if (!launchHash) {
       if (isBalloonRush) {
         toast.warning(
-          isEnglishCopy ? 'Balloon rush stage is not configured.' : '風船ラッシュステージが設定されていません。',
+          t('lesson.missingBalloon'),
         );
       } else if (isVideoLesson) {
         toast.warning(
-          isEnglishCopy ? 'Video lesson stage is not configured.' : '動画視聴ステージが設定されていません。',
+          t('lesson.missingVideo'),
         );
       } else if (isDefense) {
         toast.warning(
-          isEnglishCopy ? 'Defense stage is not configured.' : 'ディフェンスステージが設定されていません。',
+          t('lesson.missingDefense'),
         );
       } else if (isTraining) {
         toast.warning(
-          isEnglishCopy ? 'Training is not configured.' : 'トレーニングが設定されていません。',
+          t('lesson.missingTraining'),
         );
       } else if (isTrainingGoalSet) {
         toast.warning(
-          isEnglishCopy ? 'Training goal set is not configured.' : 'トレーニング目標セットが設定されていません。',
+          t('lesson.missingGoalSet'),
         );
       }
       return;
@@ -1105,7 +1093,7 @@ const LessonDetailPage: React.FC = () => {
           throw new Error(clearResult.error);
         }
         toast.success(
-          isEnglishCopy ? 'Quest node cleared!' : 'クエストノードをクリアしました！',
+          t('lesson.nodeCleared'),
           { duration: 3000 },
         );
         if (clearResult.isFirstClear && clearResult.mode === 'code_run') {
@@ -1256,9 +1244,7 @@ const LessonDetailPage: React.FC = () => {
         } else {
           // クエスト完了自体は成功しているため、次クエストへの案内のみ諦めてユーザーに伝える
           toast.warning(
-            isEnglishCopy
-              ? 'Quest completed, but could not load the next quest. Please reopen the quest list.'
-              : 'クエストは完了しましたが、次のクエスト情報を読み込めませんでした。クエスト一覧から開き直してください。',
+            t('lesson.nextQuestLoadFailed'),
           );
         }
       }
@@ -1394,7 +1380,7 @@ const LessonDetailPage: React.FC = () => {
   const handleNavigateToPrevious = () => {
     if (isNavigating) {
       toast.warning(
-        isEnglishCopy ? 'Navigation in progress. Please wait.' : 'ナビゲーション処理中です。しばらくお待ちください。',
+        t('lesson.navInProgress'),
       );
       return;
     }
@@ -1421,7 +1407,7 @@ const LessonDetailPage: React.FC = () => {
   const handleNavigateToNext = () => {
     if (isNavigating) {
       toast.warning(
-        isEnglishCopy ? 'Navigation in progress. Please wait.' : 'ナビゲーション処理中です。しばらくお待ちください。',
+        t('lesson.navInProgress'),
       );
       return;
     }
@@ -1482,7 +1468,7 @@ const LessonDetailPage: React.FC = () => {
         frameBorder="0"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         allowFullScreen
-        title={isEnglishCopy ? 'Quest video' : 'クエスト動画'}
+        title={t('lesson.questVideoTitle')}
       />
     );
   };
@@ -1499,7 +1485,7 @@ const LessonDetailPage: React.FC = () => {
 
       {loading ? (
         <div className="flex-1 flex items-center justify-center">
-          <p className="text-gray-400">{isEnglishCopy ? 'Loading…' : '読み込み中...'}</p>
+          <p className="text-gray-400">{t('courses.loading')}</p>
         </div>
       ) : (
         <div className="flex-1 overflow-y-auto">
@@ -1529,26 +1515,26 @@ const LessonDetailPage: React.FC = () => {
                   }`}
                   title={
                     isNavigating
-                      ? (isEnglishCopy ? 'Working…' : '処理中...')
+                      ? (t('lesson.working'))
                       : (navigationInfo.previousLesson
                         ? lessonDisplayTitle(navigationInfo.previousLesson, isEnglishCopy, audienceLocale)
-                        : (isEnglishCopy ? 'No previous quest' : '前のクエストはありません'))
+                        : (t('lesson.noPrevQuest')))
                   }
                 >
                   <FaChevronLeft className="w-4 h-4" />
                   <span className="hidden sm:inline">
                     {isNavigating
-                      ? (isEnglishCopy ? 'Working…' : '処理中...')
-                      : (isEnglishCopy ? 'Previous quest' : '手前のクエストに戻る')}
+                      ? (t('lesson.working'))
+                      : (t('lesson.prevQuest'))}
                   </span>
-                  <span className="sm:hidden">{isNavigating ? (isEnglishCopy ? 'Wait' : '処理中') : (isEnglishCopy ? 'Back' : '前へ')}</span>
+                  <span className="sm:hidden">{isNavigating ? (t('lesson.wait')) : (t('lesson.backShort'))}</span>
                 </button>
 
                   <button
                     onClick={handleBackToCourse}
                     className="flex items-center justify-center px-4 py-2 bg-slate-600 hover:bg-slate-700 text-white rounded-lg transition-colors"
-                    title={isEnglishCopy ? 'Back to quest list' : 'クエスト一覧に戻る'}
-                    aria-label={isEnglishCopy ? 'Back to lessons' : 'コースに戻る'}
+                    title={t('lesson.backToQuestList')}
+                    aria-label={t('lesson.backToCourse')}
                   >
                     <FaHome className="w-5 h-5 text-slate-100" aria-hidden="true" />
                   </button>
@@ -1563,18 +1549,18 @@ const LessonDetailPage: React.FC = () => {
                   }`}
                   title={
                     isNavigating
-                      ? (isEnglishCopy ? 'Working…' : '処理中...')
+                      ? (t('lesson.working'))
                       : (navigationInfo.nextLesson
                         ? lessonDisplayTitle(navigationInfo.nextLesson, isEnglishCopy, audienceLocale)
-                        : (isEnglishCopy ? 'No next quest' : '次のクエストはありません'))
+                        : (t('lesson.noNextQuest')))
                   }
                 >
                   <span className="hidden sm:inline">
                     {isNavigating
-                      ? (isEnglishCopy ? 'Working…' : '処理中...')
-                      : (isEnglishCopy ? 'Next quest' : '次のクエストに進む')}
+                      ? (t('lesson.working'))
+                      : (t('lesson.nextQuest'))}
                   </span>
-                  <span className="sm:hidden">{isNavigating ? (isEnglishCopy ? 'Wait' : '処理中') : (isEnglishCopy ? 'Next' : '次へ')}</span>
+                  <span className="sm:hidden">{isNavigating ? (t('lesson.wait')) : (t('lesson.nextShort'))}</span>
                   <FaChevronRight className="w-4 h-4" />
                 </button>
               </div>
@@ -1608,7 +1594,7 @@ const LessonDetailPage: React.FC = () => {
                 {/* ビデオナビゲーション */}
                 {videos.length > 1 && (
                     <div className="p-4 border-t border-slate-700">
-                    <h3 className="text-sm font-medium mb-3">動画一覧</h3>
+                    <h3 className="text-sm font-medium mb-3">{t('lesson.videoList')}</h3>
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
                       {videos.map((video, index) => (
                         <button
@@ -1623,7 +1609,7 @@ const LessonDetailPage: React.FC = () => {
                           <div className="flex items-center space-x-2">
                             <FaVideo className="w-4 h-4" />
                             <span className="text-sm font-medium">
-                              動画 {index + 1}
+                              {t('lesson.videoNumber', { number: index + 1 })}
                             </span>
                           </div>
                         </button>
@@ -1730,9 +1716,7 @@ const LessonDetailPage: React.FC = () => {
                         {(isSurvivalTutorial || isEarTrainingTutorial) && (
                           <div className="mb-3 text-sm">
                             <p className="text-gray-400 text-xs">
-                              {isEnglishCopy
-                                ? 'Complete the guided experience to clear this task.'
-                                : 'ガイド体験を最後まで進めるとクリアになります。'}
+                              {t('lesson.guidedClearHint')}
                             </p>
                           </div>
                         )}
@@ -1798,9 +1782,7 @@ const LessonDetailPage: React.FC = () => {
                                 </>
                               ) : (
                                 <div className="text-gray-400 text-xs mt-1">
-                                  {isEnglishCopy
-                                    ? 'Balloon rush — pop the quota before time runs out.'
-                                    : '風船ラッシュ — 制限時間内にノルマの風船を割ってください'}
+                                  {t('lesson.balloonHint')}
                                 </div>
                               )}
                             </div>
@@ -1832,19 +1814,17 @@ const LessonDetailPage: React.FC = () => {
                           return (
                             <div className="mb-3 text-sm">
                               <div className="text-gray-400 text-xs mt-1">
-                                {isEnglishCopy ? 'Task type: Defense' : '課題タイプ: ディフェンス'}
+                                {t('lesson.taskTypeDefense')}
                                 {tierLevel != null ? ` (Lv.${tierLevel})` : ''}
                               </div>
                               <div className="text-gray-400 text-xs mt-1">
-                                {isEnglishCopy
-                                  ? 'Clear: reach the KO quota in performance mode'
-                                  : 'クリア条件: 本番モードで撃破ノルマを達成'}
+                                {t('lesson.defenseClearCond')}
                               </div>
                               <div className="text-gray-400 text-xs mt-1" aria-hidden>
                                 {formatDefenseStarRank(clearSummary?.bestStarRank ?? null)}
                               </div>
                               <div className="text-amber-200/80 text-xs mt-1">
-                                {isEnglishCopy ? 'Endless best KO: ' : '自己ベスト撃破数: '}
+                                {t('lesson.endlessBestKo')}
                                 {clearSummary?.bestEndlessEnemiesDefeated ?? '—'}
                               </div>
                             </div>
@@ -1858,12 +1838,10 @@ const LessonDetailPage: React.FC = () => {
                           return (
                             <div className="mb-3 text-sm">
                               <div className="text-gray-400 text-xs mt-1">
-                                {isEnglishCopy ? 'Task type: Training' : '課題タイプ: トレーニング'}
+                                {t('lesson.taskTypeTraining')}
                               </div>
                               <div className="text-gray-400 text-xs mt-1">
-                                {isEnglishCopy
-                                  ? `Clear: rank ${rank} or better in 1-minute production mode`
-                                  : `クリア条件: 本番モード1分でランク${rank}以上`}
+                                {t('lesson.trainingClearCond', { rank })}
                               </div>
                               {tr && (
                                 <div className="text-gray-400 text-xs mt-1">
@@ -2122,7 +2100,7 @@ const LessonDetailPage: React.FC = () => {
             {(lesson?.assignment_description || lesson?.assignment_description_en) && (
               <div className="bg-slate-800 rounded-lg p-6">
                 <h3 className="text-lg font-semibold mb-4">
-                  {isEnglishCopy ? 'Assignment' : '課題説明'}
+                  {t('lesson.assignment')}
                 </h3>
                 <p className="text-gray-300 whitespace-pre-line">
                   <LinkedText
@@ -2140,7 +2118,7 @@ const LessonDetailPage: React.FC = () => {
               {shouldDisplayAttachmentsSection && (
                 <div className="bg-slate-800 rounded-lg p-6">
                   <h3 className="text-lg font-semibold mb-4">
-                    {isEnglishCopy ? 'Attachments' : '添付ファイル'}
+                    {t('lesson.attachments')}
                   </h3>
                   {visibleAttachments.length > 0 ? (
                     <ul className="space-y-2">
@@ -2151,7 +2129,7 @@ const LessonDetailPage: React.FC = () => {
                               <span className="font-medium text-gray-100 break-all">{att.file_name}</span>
                               {att.platinum_only && (
                                 <span className="inline-flex items-center shrink-0 rounded-full bg-purple-600 px-2 py-0.5 text-[11px] font-semibold text-white">
-                                  {isEnglishCopy ? 'Platinum+' : 'プラチナ以上限定'}
+                                  {t('lesson.platinumPlus')}
                                 </span>
                               )}
                               <span className="text-xs text-gray-400">
@@ -2166,13 +2144,11 @@ const LessonDetailPage: React.FC = () => {
                                 rel="noreferrer"
                                 className="btn btn-xs btn-outline flex items-center gap-1"
                                 aria-label={
-                                  isEnglishCopy
-                                    ? `Open ${att.file_name} in a new tab`
-                                    : `${att.file_name} を新しいタブで開く`
+                                  t('lesson.openAttachmentAria', { name: att.file_name })
                                 }
                               >
                                 <FaExternalLinkAlt className="text-[10px]" aria-hidden />
-                                <span>{isEnglishCopy ? 'Open' : '開く'}</span>
+                                <span>{t('lesson.open')}</span>
                               </a>
                               <button
                                 type="button"
@@ -2202,20 +2178,14 @@ const LessonDetailPage: React.FC = () => {
                                   }
                                 }}
                                 aria-label={
-                                  isEnglishCopy
-                                    ? `Save ${att.file_name} to your device`
-                                    : `${att.file_name} を保存`
+                                  t('lesson.saveAttachmentAria', { name: att.file_name })
                                 }
                               >
                                 <FaDownload />
                                 <span>
                                   {downloadingId === att.id
-                                    ? isEnglishCopy
-                                      ? 'Preparing…'
-                                      : '準備中…'
-                                    : isEnglishCopy
-                                      ? 'Save'
-                                      : '保存'}
+                                    ? t('lesson.preparing')
+                                    : t('lesson.save')}
                                 </span>
                               </button>
                             </div>
@@ -2225,16 +2195,12 @@ const LessonDetailPage: React.FC = () => {
                     </ul>
                   ) : (
                     <p className="text-sm text-gray-400">
-                      {isEnglishCopy
-                        ? 'There are no attachments available for your current access.'
-                        : '現在アクセス可能な添付ファイルはありません。'}
+                      {t('lesson.noAccessibleAttachments')}
                     </p>
                   )}
                   {showPlatinumNotice && (
                     <p className="mt-4 rounded bg-purple-900/40 px-3 py-2 text-xs text-purple-200">
-                      {isEnglishCopy
-                        ? `${platinumOnlyCount} attachment(s) are for Platinum or Black members. Upgrade to open or save them.`
-                        : `プラチナ/ブラック会員限定の添付ファイルが ${platinumOnlyCount} 件あります。アップグレードすると開く・保存ができます。`}
+                      {t('lesson.platinumOnlyCount', { count: platinumOnlyCount })}
                     </p>
                   )}
                 </div>
@@ -2398,6 +2364,7 @@ const LessonDetailPage: React.FC = () => {
             {showReadyToCompletePrompt && !showNextLessonPrompt && !showTaskClearNextStepModal ? (
               <QuestReadyToCompleteModal
                 isEnglishCopy={isEnglishCopy}
+                locale={audienceLocale}
                 hasOptionalRemaining={Boolean(nextIncompleteRequirements.nextOptional)}
                 optionalTaskTitle={
                   nextIncompleteRequirements.nextOptional
@@ -2454,6 +2421,7 @@ const LessonDetailPage: React.FC = () => {
                   ) + 1,
                 )}
                 isEnglishCopy={isEnglishCopy}
+                locale={audienceLocale}
                 mode={taskClearPromptMode}
                 onNext={() => {
                   setShowTaskClearNextStepModal(false);

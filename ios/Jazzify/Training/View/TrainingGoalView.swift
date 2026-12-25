@@ -21,7 +21,7 @@ struct TrainingGoalView: View {
 
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Button(locale == .ja ? "← 戻る" : "← Back", action: onBack)
+                Button("← " + L10n.t("controls.back", locale: locale, namespace: "game"), action: onBack)
                     .font(.subheadline)
                     .padding(.horizontal)
 
@@ -29,7 +29,7 @@ struct TrainingGoalView: View {
                     HStack(spacing: 16) {
                         TrainingDonutView(percent: progress.percent, size: 96, lineWidth: 10)
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(locale == .ja ? "現在の目標" : "CURRENT GOAL")
+                            Text(L10n.t("training.currentGoal", locale: locale, namespace: "game"))
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(Color(hex: "c7d2fe"))
                             Text(goalSet.localizedTitle(locale))
@@ -46,14 +46,14 @@ struct TrainingGoalView: View {
                 .padding(.horizontal)
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("\(locale == .ja ? "対象楽器" : "Target instrument"): \(goalSet.targetInstrument.localizedLabel(locale))")
+                    Text("\(L10n.t("training.targetInstrument", locale: locale, namespace: "game")): \(goalSet.targetInstrument.localizedLabel(locale))")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
-                    Text("\(locale == .ja ? "対象レベル" : "Target level"): \(goalSet.targetLevel.localizedLabel(locale))")
+                    Text("\(L10n.t("training.targetLevel", locale: locale, namespace: "game")): \(goalSet.targetLevel.localizedLabel(locale))")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                     if let rankInfo {
-                        Text("\(locale == .ja ? "目標ランク" : "Target rank"): \(rankInfo.localizedLabel(locale))")
+                        Text("\(L10n.t("training.targetRank", locale: locale, namespace: "game")): \(rankInfo.localizedLabel(locale))")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -74,10 +74,10 @@ struct TrainingGoalView: View {
                     Button(action: onOpenGoals) {
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(locale == .ja ? "目標セット一覧" : "Goal Sets")
+                                Text(L10n.t("training.goalSets", locale: locale, namespace: "game"))
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(.primary)
-                                Text(locale == .ja ? "他の目標セットに切り替える" : "Switch to another goal set")
+                                Text(L10n.t("training.switchGoalSet", locale: locale, namespace: "game"))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -104,7 +104,7 @@ struct TrainingGoalView: View {
                     .padding(.horizontal)
                 }
 
-                Text(locale == .ja ? "目標トレーニング" : "Goal Trainings")
+                Text(L10n.t("training.goalTrainings", locale: locale, namespace: "game"))
                     .font(.headline)
                     .padding(.horizontal)
 
@@ -127,26 +127,26 @@ struct TrainingGoalView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 if item.cleared {
-                    Label(locale == .ja ? "クリア" : "Cleared", systemImage: "checkmark.circle.fill")
+                    Label(L10n.t("training.clearedShort", locale: locale, namespace: "game"), systemImage: "checkmark.circle.fill")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.green)
                 }
             }
             statusView(item)
             HStack(spacing: 8) {
-                Button(locale == .ja ? "練習" : "Practice") {
+                Button(L10n.t("controls.practice", locale: locale, namespace: "game")) {
                     if locked { onLocked() } else { onPlay(training, true) }
                 }
                 .buttonStyle(.bordered)
                 .lineLimit(1)
                 .fixedSize()
-                Button(locale == .ja ? "本番" : "Production") {
+                Button(L10n.t("controls.performance", locale: locale, namespace: "game")) {
                     if locked { onLocked() } else { onPlay(training, false) }
                 }
                 .buttonStyle(.borderedProminent)
                 .lineLimit(1)
                 .fixedSize()
-                Button(locale == .ja ? "記録" : "Records") {
+                Button(L10n.t("training.records", locale: locale, namespace: "game")) {
                     onOpenRecords(training.id)
                 }
                 .buttonStyle(.bordered)
@@ -178,9 +178,7 @@ struct TrainingGoalView: View {
                 compact: true
             )
         } else {
-            Text(locale == .ja
-                 ? "未プレイ · 目標 \(item.targetRank.rawValue)"
-                 : "No record yet · Target \(item.targetRank.rawValue)")
+            Text(L10n.t("training.unplayedTarget", locale: locale, namespace: "game", params: ["rank": item.targetRank.rawValue]))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

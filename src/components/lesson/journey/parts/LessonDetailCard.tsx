@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import { FaLock, FaCheck, FaTimes, FaPlay } from 'react-icons/fa';
 import { Lesson } from '@/types';
 import { lessonDisplayDescription, lessonDisplayTitle } from '@/utils/lessonCopy';
@@ -45,23 +46,16 @@ export const LessonDetailCard: React.FC<LessonDetailCardProps> = ({
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const { t } = useTranslation(audienceLocale, 'learning');
   const title = lessonDisplayTitle(lesson, isEnglishCopy, audienceLocale);
   const snippet = makeSnippet(lessonDisplayDescription(lesson, isEnglishCopy, audienceLocale) ?? '', 180);
   const statusLabel = isCompleted
-    ? isEnglishCopy
-      ? 'Cleared'
-      : 'クリア済み'
+    ? t('quests.statusCleared')
     : isFrontier
-      ? isEnglishCopy
-        ? 'Current'
-        : '現在地'
+      ? t('quests.statusCurrent')
       : isUnlocked
-        ? isEnglishCopy
-          ? 'Available'
-          : '挑戦可能'
-        : isEnglishCopy
-          ? 'Locked'
-          : '未解放';
+        ? t('quests.statusAvailable')
+        : t('quests.statusLocked');
   const statusClass = isCompleted
     ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30'
     : isFrontier
@@ -82,7 +76,7 @@ export const LessonDetailCard: React.FC<LessonDetailCardProps> = ({
         <button
           type="button"
           onClick={onClose}
-          aria-label={isEnglishCopy ? 'Close' : '閉じる'}
+          aria-label={t('quests.close')}
           className="absolute right-3 top-3 z-10 w-7 h-7 rounded-full bg-black/40 hover:bg-black/70 text-slate-200 flex items-center justify-center"
         >
           <FaTimes className="text-xs" />
@@ -117,7 +111,7 @@ export const LessonDetailCard: React.FC<LessonDetailCardProps> = ({
         {isUnlocked && !isCompleted && completionRate > 0 && (
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-[11px] text-violet-200/80">
-              <span>{isEnglishCopy ? 'Assignment progress' : '課題の進捗'}</span>
+              <span>{t('quests.assignmentProgress')}</span>
               <span className="font-semibold text-amber-200/90">{completionRate}%</span>
             </div>
             <div className="h-1.5 bg-slate-900/70 rounded-full overflow-hidden">
@@ -133,7 +127,7 @@ export const LessonDetailCard: React.FC<LessonDetailCardProps> = ({
           type="button"
           onClick={onStart}
           disabled={!isUnlocked}
-          aria-label={isEnglishCopy ? 'Start lesson' : 'レッスンを開始'}
+          aria-label={t('quests.startLesson')}
           className={cn(
             'w-full flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-bold transition-colors',
             isUnlocked
@@ -145,17 +139,13 @@ export const LessonDetailCard: React.FC<LessonDetailCardProps> = ({
             <>
               {isCompleted ? <FaCheck /> : <FaPlay className="text-xs translate-x-[1px]" />}
               {isCompleted
-                ? isEnglishCopy
-                  ? 'Review lesson'
-                  : 'もう一度挑戦する'
-                : isEnglishCopy
-                  ? 'Start lesson'
-                  : 'レッスンを開始'}
+                ? t('quests.retryLesson')
+                : t('quests.startLesson')}
             </>
           ) : (
             <>
               <FaLock className="text-xs" />
-              {isEnglishCopy ? 'Locked' : '未解放'}
+              {t('quests.statusLocked')}
             </>
           )}
         </button>

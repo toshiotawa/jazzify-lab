@@ -2,7 +2,8 @@ import React, { useEffect } from 'react';
 import { recordLoadingScreenShown } from '@/utils/analytics/loadTransitionMetrics';
 import LoadProgressBar from '@/components/ui/LoadProgressBar';
 import { useAuthStore } from '@/stores/authStore';
-import { getStoredPreferredLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { getStoredPreferredLocale, resolveAudienceLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 
 interface LoadingScreenProps {
   /** 0–1。未指定のときは不定バー。 */
@@ -27,9 +28,10 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({
   compact = false,
 }) => {
   const profile = useAuthStore((s) => s.profile);
-  const isEnglishCopy = shouldUseEnglishCopy({
+  const locale = resolveAudienceLocale({
     preferredLocale: profile?.preferred_locale ?? getStoredPreferredLocale(),
   });
+  const { t } = useTranslation(locale, 'common');
 
   const defaultMessage = 'Loading Jazzify...';
   const displayMessage = message ?? defaultMessage;
@@ -45,7 +47,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({
         <div className="bg-game-surface rounded-xl shadow-2xl border border-red-500 max-w-md w-full p-8 text-center">
           <div className="text-5xl mb-4">⚠️</div>
           <h2 className="text-xl font-bold text-red-400 mb-4">
-            {isEnglishCopy ? 'Loading Error' : '読み込みエラー'}
+            {t('loading.errorTitle')}
           </h2>
           <p className="text-gray-300 mb-6 text-sm">
             {error}
@@ -55,7 +57,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({
               onClick={onRetry}
               className="btn btn-primary w-full"
             >
-              {isEnglishCopy ? 'Retry' : '再試行'}
+              {t('common.retry')}
             </button>
           )}
         </div>
@@ -98,14 +100,10 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({
         {!compact ? (
           <div className="mt-8 text-sm text-gray-400 max-w-md mx-auto">
             <p className="mb-2">
-              {isEnglishCopy
-                ? '💡 Tip: Connect a MIDI keyboard for a more authentic playing experience'
-                : '💡 ヒント: MIDIキーボードを接続すると、より本格的な演奏体験ができます'}
+              {t('loading.midiTip')}
             </p>
             <p className="text-xs">
-              {isEnglishCopy
-                ? 'The initial load may take a moment'
-                : '初回読み込みには少し時間がかかる場合があります'}
+              {t('loading.initialNote')}
             </p>
           </div>
         ) : null}

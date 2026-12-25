@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import { FaCheck, FaLock, FaPlay } from 'react-icons/fa';
 import { cn } from '@/utils/cn';
 import type { PlayMapNode } from '@/platform/supabasePlayMap';
@@ -6,7 +7,7 @@ import type { PlayBlockLayout } from '@/components/play/defenseDescent/playDesce
 import { resolveLocalizedRecordField, type AppLocale } from '@/i18n/locales';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { resolveAudienceLocale, resolveFallbackAppLocale } from '@/utils/globalAudience';
 
 interface DefenseDescentSidePanelProps {
   isEnglishCopy: boolean;
@@ -57,6 +58,7 @@ export const DefenseDescentSidePanel: React.FC<DefenseDescentSidePanelProps> = (
   const audienceLocale: AppLocale = isEnglishCopy
     ? (resolvedLocale === 'ja' ? 'en' : resolvedLocale)
     : 'ja';
+  const { t } = useTranslation(audienceLocale, 'game');
   const totalProgressPct = Math.round((totalClearedCount / Math.max(1, totalStageNodes)) * 100);
   const blockStageCount = activeBlock
     ? activeBlock.nodes.filter((n) => n.node.nodeKind === 'stage').length
@@ -69,17 +71,17 @@ export const DefenseDescentSidePanel: React.FC<DefenseDescentSidePanelProps> = (
   return (
     <aside
       className="flex h-full w-full flex-col gap-4 overflow-y-auto border border-amber-500/15 bg-gradient-to-b from-[#140c1f]/90 to-[#060410]/95 p-5 text-white font-sans shadow-[inset_0_0_60px_rgba(0,0,0,0.6)] rounded-xl md:rounded-l-none md:rounded-r-xl md:border-l-0"
-      aria-label={isEnglishCopy ? 'Phrase Defense info panel' : 'フレーズディフェンス情報パネル'}
+      aria-label={t('play.defensePanelAria')}
     >
       <div className="rounded-lg border border-white/5 bg-black/30 p-3">
         <p className="text-[10px] font-bold tracking-[0.2em] text-amber-200/70">
-          {isEnglishCopy ? 'PHRASE DEFENSE' : 'フレーズディフェンス'}
+          {t('play.phraseDefenseTitle')}
         </p>
         <h2 className="mt-1 text-lg font-extrabold text-amber-100">
-          {isEnglishCopy ? 'Castle Descent' : '魔王城降下'}
+          {t('play.castleDescent')}
         </h2>
         <p className="mt-2 text-xs text-slate-300">
-          {isEnglishCopy ? 'Total progress' : '全体進捗'}: {totalClearedCount}/{totalStageNodes} ({totalProgressPct}%)
+          {t('play.totalProgress')}: {totalClearedCount}/{totalStageNodes} ({totalProgressPct}%)
         </p>
       </div>
 
@@ -93,7 +95,7 @@ export const DefenseDescentSidePanel: React.FC<DefenseDescentSidePanelProps> = (
             )}
           </p>
           <p className="mt-1 text-xs text-slate-300">
-            {isEnglishCopy ? 'Block progress' : 'ブロック進捗'}: {blockClearedCount}/{blockStageCount} ({blockProgressPct}%)
+            {t('play.blockProgress')}: {blockClearedCount}/{blockStageCount} ({blockProgressPct}%)
           </p>
         </div>
       )}
@@ -113,7 +115,7 @@ export const DefenseDescentSidePanel: React.FC<DefenseDescentSidePanelProps> = (
               return (
                 <span
                   className="shrink-0 text-base leading-none tracking-widest"
-                  aria-label={isEnglishCopy ? `${earnedStars} of 3 stars` : `星${earnedStars}/3`}
+                  aria-label={t('defense.starsAria', { count: earnedStars })}
                 >
                   {[1, 2, 3].map((index) => (
                     <span
@@ -136,39 +138,35 @@ export const DefenseDescentSidePanel: React.FC<DefenseDescentSidePanelProps> = (
             {selectedNodeCleared ? (
               <>
                 <FaCheck className="text-emerald-400" aria-hidden />
-                {isEnglishCopy ? 'Cleared' : 'クリア済み'}
+                {t('defenseTut.cleared')}
               </>
             ) : selectedNodeUnlocked ? (
-              isEnglishCopy ? 'Ready to play' : 'プレイ可能'
+              t('play.readyToPlay')
             ) : (
               <>
                 <FaLock className="text-slate-500" aria-hidden />
-                {isEnglishCopy
-                  ? 'Clear the previous stage or quest first'
-                  : '前のステージ／クエストをクリアしてください'}
+                {t('play.clearPrevFirst')}
               </>
             )}
           </p>
           {bestSurviveSec != null && (
             <p className="mt-1 text-xs text-emerald-300">
-              {isEnglishCopy ? `Best survive: ${bestSurviveSec}s` : `ベスト生存: ${bestSurviveSec}秒`}
+              {t('play.bestSurvive', { sec: bestSurviveSec })}
             </p>
           )}
           {selectedNode.nodeKind === 'stage' && (
             <div className="mt-3 rounded-lg border border-slate-600/60 bg-black/25 p-3 text-left">
               <p className="text-[10px] font-bold tracking-wider text-slate-400">
-                {isEnglishCopy ? 'STAR RANK' : 'クリアランク'}
+                {t('defense.starRank')}
               </p>
               <p className="mt-1 text-xs text-slate-300">
-                {isEnglishCopy
-                  ? '★★★ MAX HP · ★★☆ 50–99% · ★☆☆ 1–49%'
-                  : '★★★ 体力MAX · ★★☆ 50〜99% · ★☆☆ 1〜49%'}
+                {t('play.starLegend')}
               </p>
               <p className="mt-3 text-[10px] font-bold tracking-wider text-slate-400">
-                {isEnglishCopy ? 'ENDLESS' : 'エンドレスモード'}
+                {t('defense.endlessMode')}
               </p>
               <p className="mt-1 text-xs text-amber-100">
-                {isEnglishCopy ? 'Your best: ' : '自己ベスト撃破数: '}
+                {t('defense.yourBestKo')}
                 <span className="font-bold tabular-nums">
                   {bestEndlessEnemiesDefeated ?? '—'}
                 </span>
@@ -178,7 +176,7 @@ export const DefenseDescentSidePanel: React.FC<DefenseDescentSidePanelProps> = (
                 className="mt-2 w-full rounded-md border border-indigo-400/40 bg-indigo-950/40 py-2 text-xs font-semibold text-indigo-100 hover:bg-indigo-900/50"
                 onClick={onOpenEndlessRanking}
               >
-                {isEnglishCopy ? 'View ranking' : 'ランキングを見る'}
+                {t('training.viewRanking')}
               </button>
             </div>
           )}
@@ -188,7 +186,7 @@ export const DefenseDescentSidePanel: React.FC<DefenseDescentSidePanelProps> = (
               className="mt-4 w-full rounded-lg bg-amber-600 py-2.5 text-sm font-bold text-white hover:bg-amber-500"
               onClick={onRequestUpgrade}
             >
-              {isEnglishCopy ? 'Upgrade to unlock' : 'アップグレードして解放'}
+              {t('play.upgradeToUnlock')}
             </button>
           ) : showStageLaunchButtons ? (
             <div className="mt-4 flex gap-2">
@@ -203,7 +201,7 @@ export const DefenseDescentSidePanel: React.FC<DefenseDescentSidePanelProps> = (
                 onClick={onStartPractice}
                 disabled={!selectedNodeUnlocked}
               >
-                {isEnglishCopy ? 'Practice' : '練習'}
+                {t('controls.practice')}
               </button>
               <button
                 type="button"
@@ -216,7 +214,7 @@ export const DefenseDescentSidePanel: React.FC<DefenseDescentSidePanelProps> = (
                 onClick={onStartPerformance}
                 disabled={!selectedNodeUnlocked}
               >
-                {isEnglishCopy ? 'Performance' : '本番'}
+                {t('controls.performance')}
               </button>
             </div>
           ) : (
@@ -232,15 +230,13 @@ export const DefenseDescentSidePanel: React.FC<DefenseDescentSidePanelProps> = (
               disabled={!selectedNodeUnlocked}
             >
               <FaPlay aria-hidden />
-              {isEnglishCopy ? 'Start' : '開始'}
+              {t('play.start')}
             </button>
           )}
         </div>
       ) : (
         <p className="text-center text-xs text-slate-400">
-          {isEnglishCopy
-            ? 'Tap a node on the map to view details.'
-            : 'マップのノードをタップすると詳細が表示されます。'}
+          {t('play.tapNodeHint')}
         </p>
       )}
     </aside>

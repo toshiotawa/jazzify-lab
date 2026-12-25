@@ -137,12 +137,12 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
                     GameLaunchLoadingOverlay(
                         locale: locale,
                         tint: .green,
-                        message: locale == .ja ? "課題を準備中…" : "Preparing task…"
+                        message: L10n.t("launcher.preparing", locale: locale, namespace: "coaching")
                     )
                 }
             }
             .alert(
-                locale == .ja ? "お知らせ" : "Notice",
+                L10n.t("common.notice", locale: locale, namespace: "coaching"),
                 isPresented: Binding(
                     get: { loadError != nil },
                     set: { if !$0 { loadError = nil; trigger = nil } }
@@ -159,7 +159,7 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
                 await prepareLaunch()
             }
             .confirmationDialog(
-                locale == .ja ? "ディフェンス" : "Defense",
+                L10n.t("launcher.defense", locale: locale, namespace: "coaching"),
                 isPresented: Binding(
                     get: { defensePrep != nil },
                     set: {
@@ -172,7 +172,7 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
                 titleVisibility: .visible,
                 presenting: defensePrep
             ) { prep in
-                Button(locale == .ja ? "練習（記録なし）" : "Practice (not recorded)") {
+                Button(L10n.t("launcher.practiceNotRecorded", locale: locale, namespace: "coaching")) {
                     let selected = prep
                     defensePrep = nil
                     Task { @MainActor in
@@ -181,7 +181,7 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
                         defenseLaunch = CoachingDefenseLaunch(prep: selected, practiceMode: true)
                     }
                 }
-                Button(locale == .ja ? "本番" : "Performance") {
+                Button(L10n.t("launcher.performance", locale: locale, namespace: "coaching")) {
                     let selected = prep
                     defensePrep = nil
                     Task { @MainActor in
@@ -190,13 +190,13 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
                         defenseLaunch = CoachingDefenseLaunch(prep: selected, practiceMode: false)
                     }
                 }
-                Button(locale == .ja ? "キャンセル" : "Cancel", role: .cancel) {
+                Button(L10n.t("common.cancel", locale: locale, namespace: "coaching"), role: .cancel) {
                     defensePrep = nil
                     trigger = nil
                 }
             }
             .confirmationDialog(
-                locale == .ja ? "トレーニング" : "Training",
+                L10n.t("launcher.training", locale: locale, namespace: "coaching"),
                 isPresented: Binding(
                     get: { trainingPrep != nil },
                     set: {
@@ -209,7 +209,7 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
                 titleVisibility: .visible,
                 presenting: trainingPrep
             ) { prep in
-                Button(locale == .ja ? "練習（記録なし）" : "Practice (not recorded)") {
+                Button(L10n.t("launcher.practiceNotRecorded", locale: locale, namespace: "coaching")) {
                     let selected = prep
                     trainingPrep = nil
                     Task { @MainActor in
@@ -221,7 +221,7 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
                         )
                     }
                 }
-                Button(locale == .ja ? "本番" : "Performance") {
+                Button(L10n.t("launcher.performance", locale: locale, namespace: "coaching")) {
                     let selected = prep
                     trainingPrep = nil
                     Task { @MainActor in
@@ -233,7 +233,7 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
                         )
                     }
                 }
-                Button(locale == .ja ? "キャンセル" : "Cancel", role: .cancel) {
+                Button(L10n.t("common.cancel", locale: locale, namespace: "coaching"), role: .cancel) {
                     trainingPrep = nil
                     trigger = nil
                 }
@@ -302,7 +302,7 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
                         target: launch.prep.target
                     ),
                     locale: locale,
-                    backButtonLabel: locale == .ja ? "コーチングに戻る" : "Back to coaching",
+                    backButtonLabel: L10n.t("launcher.backToCoaching", locale: locale, namespace: "coaching"),
                     onClose: { closeNative() }
                 )
                 .id(launch.id)
@@ -480,11 +480,11 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
         switch task.taskType {
         case "defense":
             guard let stageId = CoachingTaskLaunch.stageUUID(task: task) else {
-                fail(locale == .ja ? "ディフェンスステージが設定されていません。" : "Defense stage is not configured.")
+                fail(L10n.t("launcher.missingDefense", locale: locale, namespace: "coaching"))
                 return
             }
             guard let payload = try? await AssignmentStageLoader.loadDefenseLaunch(stageId: stageId) else {
-                fail(locale == .ja ? "ディフェンスステージを読み込めませんでした。" : "Could not load the defense stage.")
+                fail(L10n.t("launcher.defenseLoadFailed", locale: locale, namespace: "coaching"))
                 return
             }
             defensePrep = CoachingDefensePrep(
@@ -501,7 +501,7 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
             }
         case "ear_training":
             guard let stageId = CoachingTaskLaunch.stageUUID(task: task) else {
-                fail(locale == .ja ? "バトルモードステージが設定されていません。" : "Battle stage is not configured.")
+                fail(L10n.t("launcher.missingBattle", locale: locale, namespace: "coaching"))
                 return
             }
             let rawMode = (task.earTrainingMode
@@ -560,7 +560,7 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
                 return
             }
             guard let stageNumber = config["stageNumber"]?.intValue else {
-                fail(locale == .ja ? "サバイバルステージ設定がありません。" : "Missing survival stage setting.")
+                fail(L10n.t("launcher.missingSurvival", locale: locale, namespace: "coaching"))
                 return
             }
             let mapCategory = SurvivalMapCategory.resolveLessonMapCategory(config["mapCategory"]?.stringValue)
@@ -568,7 +568,7 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
                 stageNumber: stageNumber,
                 mapCategory: mapCategory
             ) else {
-                fail(locale == .ja ? "サバイバルステージを読み込めませんでした。" : "Could not load the survival stage.")
+                fail(L10n.t("launcher.survivalLoadFailed", locale: locale, namespace: "coaching"))
                 return
             }
             survivalPrep = CoachingSurvivalPrep(
@@ -583,11 +583,11 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
             )
         case "balloon_rush":
             guard let stageId = CoachingTaskLaunch.stageUUID(task: task) else {
-                fail(locale == .ja ? "風船ラッシュステージがありません。" : "Missing balloon rush stage.")
+                fail(L10n.t("launcher.missingBalloon", locale: locale, namespace: "coaching"))
                 return
             }
             guard let payload = try? await AssignmentStageLoader.loadBalloonRushLaunch(stageId: stageId) else {
-                fail(locale == .ja ? "風船ラッシュステージを読み込めませんでした。" : "Could not load balloon rush stage.")
+                fail(L10n.t("launcher.balloonLoadFailed", locale: locale, namespace: "coaching"))
                 return
             }
             balloonPrep = CoachingBalloonPrep(
@@ -600,11 +600,11 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
             )
         case "training":
             guard let trainingId = CoachingTaskLaunch.uuid(from: config, key: "trainingId", fallbackRef: task.targetRefId) else {
-                fail(locale == .ja ? "トレーニングが設定されていません。" : "Training is not configured.")
+                fail(L10n.t("launcher.missingTraining", locale: locale, namespace: "coaching"))
                 return
             }
             let title = (try? await SupabaseService.shared.fetchTraining(id: trainingId))?.localizedTitle(locale)
-                ?? (locale == .ja ? "トレーニング" : "Training")
+                ?? (L10n.t("launcher.training", locale: locale, namespace: "coaching"))
             let trainingTargetRank = CoachingTargetRank.resolve(
                 taskType: "training",
                 clearConditions: task.clearConditions,
@@ -623,7 +623,7 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
             )
         case "training_goal_set":
             guard let goalSetId = CoachingTaskLaunch.uuid(from: config, key: "goalSetId", fallbackRef: task.targetRefId) else {
-                fail(locale == .ja ? "トレーニング目標セットが設定されていません。" : "Training goal set is not configured.")
+                fail(L10n.t("launcher.missingGoalSet", locale: locale, namespace: "coaching"))
                 return
             }
             trainingGoalLaunch = CoachingTrainingGoalLaunch(
@@ -633,15 +633,15 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
             )
         case "video_lesson":
             guard let stageId = CoachingTaskLaunch.stageUUID(task: task) else {
-                fail(locale == .ja ? "動画視聴ステージが設定されていません。" : "Video lesson stage is not configured.")
+                fail(L10n.t("launcher.missingVideo", locale: locale, namespace: "coaching"))
                 return
             }
             guard let stage = try? await SupabaseService.shared.fetchVideoLessonStage(id: stageId) else {
-                fail(locale == .ja ? "動画ステージを読み込めませんでした。" : "Could not load video stage.")
+                fail(L10n.t("launcher.videoLoadFailed", locale: locale, namespace: "coaching"))
                 return
             }
             guard stage.resolvedVideoURL(locale: locale) != nil else {
-                fail(locale == .ja ? "動画 URL がありません。" : "Video URL is missing.")
+                fail(L10n.t("launcher.missingVideoUrl", locale: locale, namespace: "coaching"))
                 return
             }
             videoLaunch = CoachingVideoLaunch(
@@ -659,7 +659,7 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
                 clearConditions: clearConditions
             )
         default:
-            fail(locale == .ja ? "起動できない課題です。" : "This task cannot be launched.")
+            fail(L10n.t("launcher.cannotLaunch", locale: locale, namespace: "coaching"))
         }
     }
 

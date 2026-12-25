@@ -1,3 +1,5 @@
+import type { AppLocale } from '@/i18n/locales';
+
 /** Supabase `survival_stage_intro_scripts.script` JSON（Web / iOS 共通スキーマ） */
 
 export type SurvivalStageIntroMapCategory = 'basic' | 'songs' | 'phrases';
@@ -5,6 +7,12 @@ export type SurvivalStageIntroMapCategory = 'basic' | 'songs' | 'phrases';
 export interface SurvivalStageIntroLocalizedText {
   readonly ja: string;
   readonly en: string;
+  readonly de?: string;
+  readonly fr?: string;
+  readonly ko?: string;
+  readonly 'zh-Hant'?: string;
+  readonly it?: string;
+  readonly es?: string;
 }
 
 /** 省略時はファイ（画面上部中央）。`jajii` はワールド上のジャ爺頭上。 */
@@ -29,6 +37,16 @@ function isLocalizedText(v: unknown): v is SurvivalStageIntroLocalizedText {
   if (!v || typeof v !== 'object') return false;
   const o = v as Record<string, unknown>;
   return isNonEmptyString(o.ja) && isNonEmptyString(o.en);
+}
+
+export function resolveSurvivalStageIntroText(
+  text: SurvivalStageIntroLocalizedText,
+  locale: AppLocale,
+): string {
+  const value = text[locale];
+  if (typeof value === 'string' && value.length > 0) return value;
+  if (text.en.length > 0) return text.en;
+  return text.ja;
 }
 
 function isIntroSpeaker(v: unknown): v is SurvivalStageIntroSpeaker {

@@ -1,4 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+import type { AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import { downloadTrainingResultImage } from '@/components/training/trainingResultImage';
 import { computeTrainingGoalProgress } from '@/game/training/trainingGoalProgress';
@@ -27,6 +30,7 @@ interface TrainingResultProps {
   readonly coachingGoalLessonSongId?: string | null;
   readonly coachingGoalSet?: TrainingGoalSet | null;
   readonly isEnglishCopy?: boolean;
+  readonly locale?: AppLocale;
   readonly weakItems?: readonly TrainingWeakSummaryItem[];
   readonly answerLogsPayload?: readonly TrainingAnswerLogPayload[];
   readonly onStartWeakReview?: () => void;
@@ -145,10 +149,13 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
   coachingGoalLessonSongId = null,
   coachingGoalSet = null,
   isEnglishCopy = false,
+  locale,
   weakItems = [],
   answerLogsPayload,
   onStartWeakReview,
 }) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
+  const { t } = useTranslation(resolvedLocale, 'game');
   const profile = useAuthStore((state) => state.profile);
   const userName = profile?.nickname ?? 'Player';
   const rank = scoreToTrainingRank(score, trainingKind);
@@ -258,13 +265,13 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
         <p className="mt-2 text-5xl font-bold text-white">{score}</p>
         {!practiceMode && rankPosition != null && (
           <p className="mt-4 text-sm text-indigo-200">
-            {isEnglishCopy ? `Your rank … #${rankPosition}` : `あなたの順位 … ${rankPosition}位`}
+            {t('training.yourRank', { rank: rankPosition })}
           </p>
         )}
         {!practiceMode && (
           <p className="mt-2 text-xs text-slate-500">{saved
-              ? (isEnglishCopy ? 'Score saved' : 'スコアを保存しました')
-              : (isEnglishCopy ? 'Saving…' : '保存中…')}</p>
+              ? (t('training.scoreSaved'))
+              : (t('controls.saving'))}</p>
         )}
         {!practiceMode && weakItems.length > 0 && (
           <section
@@ -272,7 +279,7 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
             className="mt-5 rounded-xl border border-amber-400/25 bg-slate-950/55 p-3 text-left"
           >
             <p className="text-xs font-bold tracking-wide text-amber-300">
-              {isEnglishCopy ? 'Weak items (3.1s+)' : '苦手な問題（3.1秒以上）'}
+              {t('training.weakItems')}
             </p>
             <ul className="mt-2 max-h-40 space-y-1.5 overflow-y-auto pr-1">
               {weakItems.map((item, index) => (
@@ -287,7 +294,7 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
                   <div className="flex shrink-0 items-center gap-1.5 text-xs">
                     {item.timedOut && (
                       <span className="rounded bg-rose-500/20 px-1.5 py-0.5 font-semibold text-rose-300">
-                        {isEnglishCopy ? '(Timed out)' : '(時間切れ)'}
+                        {t('training.timedOut')}
                       </span>
                     )}
                     <span className="font-bold tabular-nums text-amber-300">
@@ -306,22 +313,20 @@ export const TrainingResult: React.FC<TrainingResultProps> = ({
               className={cn(actionBtn, 'col-span-2 bg-amber-600 hover:bg-amber-500')}
               onClick={onStartWeakReview}
             >
-              {isEnglishCopy
-                ? `Replay weak items (${weakItems.length})`
-                : `苦手な問題だけ再プレイ（${weakItems.length}件）`}
+              {t('training.replayWeak', { count: weakItems.length })}
             </button>
           )}
           <button type="button" className={actionBtn} onClick={onRetry}>
-            {isEnglishCopy ? 'Retry' : '再挑戦'}
+            {t('training.retry')}
           </button>
           <button type="button" className={actionBtn} onClick={onRanking}>
-            {isEnglishCopy ? 'View ranking' : 'ランキングを見る'}
+            {t('training.viewRanking')}
           </button>
           <button type="button" className={cn(actionBtn, 'col-span-2 bg-emerald-700 hover:bg-emerald-600')} onClick={handleSaveImage}>
-            {isEnglishCopy ? 'Save image' : '画像保存'}
+            {t('controls.saveImage')}
           </button>
           <button type="button" className={cn(actionBtn, 'col-span-2 bg-slate-700 hover:bg-slate-600')} onClick={onExit}>
-            {isEnglishCopy ? 'Exit' : '終了'}
+            {t('controls.exit')}
           </button>
         </div>
       </div>

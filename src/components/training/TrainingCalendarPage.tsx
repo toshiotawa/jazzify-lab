@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import { TrainingBestBadges } from '@/components/training/TrainingBestBadges';
 import type { TrainingDailyBest, TrainingRow } from '@/game/training/trainingTypes';
@@ -18,6 +20,7 @@ interface TrainingCalendarPageProps {
   readonly timezone: string;
   readonly initialDateKey: string;
   readonly isEnglish: boolean;
+  readonly locale?: AppLocale;
   readonly audienceLocale: AppLocale;
   readonly onBack: () => void;
 }
@@ -28,15 +31,18 @@ export const TrainingCalendarPage: React.FC<TrainingCalendarPageProps> = ({
   timezone,
   initialDateKey,
   isEnglish,
+  locale,
   audienceLocale,
   onBack,
 }) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglish, locale);
+  const { t } = useTranslation(resolvedLocale, 'game');
   const [monthKey, setMonthKey] = useState(initialDateKey.slice(0, 7));
   const [selectedDateKey, setSelectedDateKey] = useState(initialDateKey);
   const [dayRecords, setDayRecords] = useState<readonly TrainingDailyBest[]>([]);
   const activeSet = useMemo(() => new Set(activeDays), [activeDays]);
   const weeks = useMemo(() => buildMonthCalendar(monthKey), [monthKey]);
-  const weekdayLabels = getWeekdayLabels(isEnglish);
+  const weekdayLabels = getWeekdayLabels(resolvedLocale);
 
   useEffect(() => {
     let cancelled = false;
@@ -62,12 +68,12 @@ export const TrainingCalendarPage: React.FC<TrainingCalendarPageProps> = ({
   return (
     <div className="mx-auto max-w-3xl px-4 py-6">
       <button type="button" className="mb-4 text-sm text-indigo-300 underline" onClick={onBack}>
-        {isEnglish ? 'Back' : '戻る'}
+        {t('controls.back')}
       </button>
 
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-bold text-white">
-          {isEnglish ? 'Training Calendar' : 'トレーニングカレンダー'}
+          {t('training.calendarTitle')}
         </h1>
         <div className="flex items-center gap-2">
           <button type="button" className="rounded-lg bg-slate-800 px-3 py-1 text-sm text-white" onClick={() => shiftMonth(-1)}>←</button>
@@ -120,7 +126,7 @@ export const TrainingCalendarPage: React.FC<TrainingCalendarPageProps> = ({
         <h2 className="mb-3 text-lg font-semibold text-white">{selectedDateKey}</h2>
         {dayRecords.length === 0 ? (
           <p className="text-sm text-slate-400">
-            {isEnglish ? 'No training records on this day.' : 'この日の記録はありません。'}
+            {t('training.noRecordsDay')}
           </p>
         ) : (
           <ul className="space-y-2">

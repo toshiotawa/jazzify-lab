@@ -61,11 +61,11 @@ struct DefenseDescentSidePanel: View {
 
     private var totalProgressCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(isEnglishCopy ? "PHRASE DEFENSE" : "フレーズディフェンス")
+            Text(L10n.t("descent.defenseTitle", locale: locale, namespace: "game"))
                 .font(.system(size: 10, weight: .bold))
                 .tracking(2)
                 .foregroundStyle(Color.yellow.opacity(0.7))
-            Text(isEnglishCopy ? "Castle Descent" : "魔王城降下")
+            Text(L10n.t("descent.castleDescent", locale: locale, namespace: "game"))
                 .font(.title3.bold())
                 .foregroundStyle(Color(hex: "fde68a"))
             Text(totalProgressText)
@@ -119,7 +119,7 @@ struct DefenseDescentSidePanel: View {
                 }
                 if selectedNode.nodeKind == .stage {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(isEnglishCopy ? "STAR RANK" : "クリアランク")
+                        Text(L10n.t("descent.starRankHeader", locale: locale, namespace: "game"))
                             .font(.system(size: 10, weight: .bold))
                             .foregroundStyle(.gray)
                         Text(isEnglishCopy
@@ -127,7 +127,7 @@ struct DefenseDescentSidePanel: View {
                              : "★★★ 体力MAX · ★★☆ 50〜99% · ★☆☆ 1〜49%")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
-                        Text(isEnglishCopy ? "ENDLESS" : "エンドレスモード")
+                        Text(L10n.t("descent.endlessHeader", locale: locale, namespace: "game"))
                             .font(.system(size: 10, weight: .bold))
                             .foregroundStyle(.gray)
                             .padding(.top, 4)
@@ -136,7 +136,7 @@ struct DefenseDescentSidePanel: View {
                             .foregroundStyle(Color(hex: "fef3c7"))
                         if let onOpenEndlessRanking {
                             Button(action: onOpenEndlessRanking) {
-                                Text(isEnglishCopy ? "View ranking" : "ランキングを見る")
+                                Text(L10n.t("descent.viewRanking", locale: locale, namespace: "game"))
                                     .frame(maxWidth: .infinity)
                             }
                             .font(.caption.bold())
@@ -165,9 +165,7 @@ struct DefenseDescentSidePanel: View {
             )
             .clipShape(RoundedRectangle(cornerRadius: 12))
         } else {
-            Text(isEnglishCopy
-                 ? "Tap a node on the map to view details."
-                 : "マップのノードをタップすると詳細が表示されます。")
+            Text(L10n.t("descent.tapNodeHint", locale: locale, namespace: "game"))
                 .font(.caption)
                 .foregroundStyle(.gray)
                 .frame(maxWidth: .infinity, alignment: .center)
@@ -178,20 +176,18 @@ struct DefenseDescentSidePanel: View {
     private var nodeStatusRow: some View {
         if selectedNodeCleared {
             Label(
-                isEnglishCopy ? "Cleared" : "クリア済み",
+                L10n.t("survival.cleared", locale: locale, namespace: "game"),
                 systemImage: "checkmark.circle.fill"
             )
             .font(.caption)
             .foregroundStyle(.green)
         } else if selectedNodeUnlocked {
-            Text(isEnglishCopy ? "Ready to play" : "プレイ可能")
+            Text(L10n.t("descent.readyToPlay", locale: locale, namespace: "game"))
                 .font(.caption)
                 .foregroundStyle(.gray)
         } else {
             Label(
-                isEnglishCopy
-                    ? "Clear the previous stage or quest first"
-                    : "前のステージ／クエストをクリアしてください",
+                L10n.t("descent.clearPrevNode", locale: locale, namespace: "game"),
                 systemImage: "lock.fill"
             )
             .font(.caption)
@@ -202,7 +198,7 @@ struct DefenseDescentSidePanel: View {
     @ViewBuilder
     private var launchButtons: some View {
         if startLocked {
-            Button(isEnglishCopy ? "Upgrade to unlock" : "アップグレードして解放") {
+            Button(L10n.t("descent.upgradeUnlock", locale: locale, namespace: "game")) {
                 onRequestUpgrade()
             }
             .buttonStyle(.borderedProminent)
@@ -212,7 +208,7 @@ struct DefenseDescentSidePanel: View {
                 Button {
                     onStartPractice()
                 } label: {
-                    Text(isEnglishCopy ? "Practice" : "練習")
+                    Text(L10n.t("controls.practice", locale: locale, namespace: "game"))
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
@@ -222,7 +218,7 @@ struct DefenseDescentSidePanel: View {
                 Button {
                     onStartPerformance()
                 } label: {
-                    Text(isEnglishCopy ? "Performance" : "本番")
+                    Text(L10n.t("controls.performance", locale: locale, namespace: "game"))
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
@@ -230,7 +226,7 @@ struct DefenseDescentSidePanel: View {
                 .disabled(!selectedNodeUnlocked)
             }
         } else {
-            Button(isEnglishCopy ? "Start" : "開始") {
+            Button(L10n.t("play.start", locale: locale, namespace: "game")) {
                 onStart()
             }
             .buttonStyle(.borderedProminent)
@@ -254,18 +250,18 @@ struct DefenseDescentSidePanel: View {
         if isEnglishCopy {
             return "Total progress: \(totalClearedCount)/\(totalStageNodes) (\(totalProgressPct)%)"
         }
-        return "全体進捗: \(totalClearedCount)/\(totalStageNodes) (\(totalProgressPct)%)"
+        return L10n.t("descent.totalProgressLine", locale: locale, namespace: "game", params: ["cleared": String(totalClearedCount), "total": String(totalStageNodes), "pct": String(totalProgressPct)])
     }
 
     private var blockProgressText: String {
         if isEnglishCopy {
             return "Block progress: \(blockClearedCount)/\(blockStageCount) (\(blockProgressPct)%)"
         }
-        return "ブロック進捗: \(blockClearedCount)/\(blockStageCount) (\(blockProgressPct)%)"
+        return L10n.t("descent.blockProgressLine", locale: locale, namespace: "game", params: ["cleared": String(blockClearedCount), "total": String(blockStageCount), "pct": String(blockProgressPct)])
     }
 
     private func bestSurviveText(_ seconds: Int) -> String {
-        isEnglishCopy ? "Best survive: \(seconds)s" : "ベスト生存: \(seconds)秒"
+        L10n.t("descent.bestSurviveSec", locale: locale, namespace: "game", params: ["sec": String(seconds)])
     }
 
     private func bestEndlessText(_ defeated: Int?) -> String {
@@ -285,7 +281,7 @@ struct DefenseDescentSidePanel: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(isEnglishCopy ? "\(clamped) of 3 stars" : "星\(clamped)/3")
+        .accessibilityLabel(L10n.t("descent.starsAria", locale: locale, namespace: "game", params: ["count": String(clamped)]))
     }
 }
 

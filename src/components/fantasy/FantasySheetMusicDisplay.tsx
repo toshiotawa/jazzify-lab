@@ -11,6 +11,9 @@
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import { OpenSheetMusicDisplay, IOSMDOptions } from 'opensheetmusicdisplay';
 import { cn } from '@/utils/cn';
+import type { AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { useGameStore } from '@/stores/gameStore';
 import {
   applyNotationInstrumentToMusicXml,
@@ -53,6 +56,7 @@ interface FantasySheetMusicDisplayProps {
   listenBars?: MeasureRange;
   useRhythmNotation?: boolean;
   className?: string;
+  locale?: AppLocale;
   /** @deprecated 移調機能廃止済み。互換性のため残すが無視される */
   transposeOffset?: number;
   /** @deprecated */
@@ -155,8 +159,10 @@ const FantasySheetMusicDisplay: React.FC<FantasySheetMusicDisplayProps> = ({
   preloadSections,
   listenBars,
   useRhythmNotation = false,
-  className
+  className,
+  locale,
 }) => {
+  const { t } = useTranslation(locale ?? resolveAudienceLocale({}), 'game');
   const notationInstrumentId = useGameStore((state) => state.settings.notationInstrumentId);
   const notationOctaveShift = useGameStore((state) => state.settings.notationOctaveShift);
   const simpleDisplayMode = useGameStore((state) => state.settings.simpleDisplayMode);
@@ -316,7 +322,7 @@ const FantasySheetMusicDisplay: React.FC<FantasySheetMusicDisplayProps> = ({
   
   const initializeSheet = useCallback(async () => {
     if (!musicXml || !renderContainerRef.current) {
-      setError('楽譜データがありません');
+      setError(t('fantasy.noSheetData'));
       return;
     }
     
@@ -356,7 +362,7 @@ const FantasySheetMusicDisplay: React.FC<FantasySheetMusicDisplayProps> = ({
       setIsInitialized(true);
     } catch (err) {
       devLog.debug('❌ 楽譜初期化エラー:', err);
-      setError(err instanceof Error ? err.message : '楽譜の処理中にエラーが発生しました');
+      setError(err instanceof Error ? err.message : t('fantasy.sheetProcessError'));
     } finally {
       setIsLoading(false);
     }
@@ -516,7 +522,7 @@ const FantasySheetMusicDisplay: React.FC<FantasySheetMusicDisplayProps> = ({
         className={cn('flex items-center justify-center bg-white text-gray-500 text-sm', className)}
         style={{ width, height }}
       >
-        楽譜データがありません
+        {t('fantasy.noSheetData')}
       </div>
     );
   }
@@ -536,7 +542,7 @@ const FantasySheetMusicDisplay: React.FC<FantasySheetMusicDisplayProps> = ({
       >
         {isLoading && (
           <div className="absolute inset-0 flex items-center justify-center bg-white/90 z-30">
-            <div className="text-gray-600 text-sm">楽譜を読み込み中...</div>
+            <div className="text-gray-600 text-sm">{t('fantasy.loadingSheet')}</div>
           </div>
         )}
         

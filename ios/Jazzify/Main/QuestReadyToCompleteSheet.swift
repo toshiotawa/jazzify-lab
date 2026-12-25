@@ -28,20 +28,16 @@ struct QuestReadyToCompleteSheet: View {
 
     private var heading: String {
         if hasOptionalRemaining {
-            return isJapanese ? "クエスト完了できます！" : "Quest ready to complete!"
+            return L10n.t("quests.readyTitleOptional", locale: locale, namespace: "learning")
         }
-        return isJapanese ? "クエスト完了です！" : "Quest ready to complete!"
+        return L10n.t("quests.readyTitleAll", locale: locale, namespace: "learning")
     }
 
     private var bodyText: String {
         if hasOptionalRemaining {
-            return isJapanese
-                ? "必修の課題はすべてクリアしました。残りはおまけ課題なので、クリアしなくても次に進めます。"
-                : "All required tasks are complete. Remaining tasks are optional — you can finish the quest without clearing them."
+            return L10n.t("quests.readyBodyOptional", locale: locale, namespace: "learning")
         }
-        return isJapanese
-            ? "全ての課題が完了しました、クエスト完了です！"
-            : "All practice tasks are complete. Ready to finish this quest!"
+        return L10n.t("quests.readyBodyAll", locale: locale, namespace: "learning")
     }
 
     var body: some View {
@@ -63,16 +59,16 @@ struct QuestReadyToCompleteSheet: View {
                     .multilineTextAlignment(.center)
             }
             VStack(spacing: 12) {
-                Button(isJapanese ? "クエストを完了する" : "Complete this quest", action: onComplete)
+                Button(L10n.t("quests.completeQuest", locale: locale, namespace: "learning"), action: onComplete)
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
                     .frame(maxWidth: .infinity)
                 if hasOptionalRemaining, let onTryOptionalTask {
-                    Button(isJapanese ? "おまけ課題に挑戦" : "Try optional task", action: onTryOptionalTask)
+                    Button(L10n.t("quests.tryOptionalTask", locale: locale, namespace: "learning"), action: onTryOptionalTask)
                         .buttonStyle(.bordered)
                         .frame(maxWidth: .infinity)
                 }
-                Button(isJapanese ? "あとで" : "Later", action: onLater)
+                Button(L10n.t("quests.later", locale: locale, namespace: "learning"), action: onLater)
                     .buttonStyle(.bordered)
                     .frame(maxWidth: .infinity)
             }

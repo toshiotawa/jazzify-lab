@@ -15,22 +15,20 @@ struct NotationInstrumentSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(isEnglishCopy ? "Notation instrument" : "移調楽器（記譜）")
+            Text(L10n.t("notation.sectionTitle", locale: locale, namespace: "settings"))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(labelColor)
 
-            Text(isEnglishCopy
-                 ? "Sheet music is transposed for your instrument. The on-screen piano always shows concert pitch."
-                 : "楽譜は選択した楽器向けの記譜で表示されます。画面上のピアノは常にコンサート（実音）です。")
+            Text(L10n.t("notation.sectionHint", locale: locale, namespace: "settings"))
                 .font(.caption)
                 .foregroundStyle(footerColor)
                 .fixedSize(horizontal: false, vertical: true)
 
             VStack(alignment: .leading, spacing: 6) {
-                Text(isEnglishCopy ? "Instrument" : "楽器")
+                Text(L10n.t("notation.instrumentLabel", locale: locale, namespace: "settings"))
                     .font(.caption.weight(.medium))
                     .foregroundStyle(labelColor)
-                Picker(isEnglishCopy ? "Instrument" : "楽器", selection: $instrumentId) {
+                Picker(L10n.t("notation.instrumentLabel", locale: locale, namespace: "settings"), selection: $instrumentId) {
                     ForEach(NotationInstrumentCatalog.presets, id: \.id) { preset in
                         Text(isEnglishCopy ? preset.labelEn : preset.labelJa)
                             .tag(preset.id)
@@ -47,7 +45,7 @@ struct NotationInstrumentSection: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text(isEnglishCopy ? "Written octave shift" : "記譜オクターブ")
+                    Text(L10n.t("notation.writtenOctave", locale: locale, namespace: "settings"))
                         .font(.caption.weight(.medium))
                     Spacer()
                     Text(octaveShiftLabel)
@@ -95,12 +93,12 @@ struct NotationInstrumentSection: View {
     private var octaveShiftLabel: String {
         let shift = Int(octaveShift.rounded())
         let sign = shift > 0 ? "+" : ""
-        return isEnglishCopy ? "\(sign)\(shift) oct" : "\(sign)\(shift) オクターブ"
+        return L10n.t("notation.octaveShiftVal", locale: locale, namespace: "settings", params: ["shift": "\(sign)\(shift)"])
     }
 
     private var footerSummary: String {
-        let offsetLabel = NotationInstrumentCatalog.formatWrittenOffsetLabel(writtenOffset, isEnglishCopy: isEnglishCopy)
-        let clefLabel = NotationInstrumentCatalog.formatClefLabel(selectedPreset.clef, isEnglishCopy: isEnglishCopy)
+        let offsetLabel = NotationInstrumentCatalog.formatWrittenOffsetLabel(writtenOffset, isEnglishCopy: isEnglishCopy, locale: locale)
+        let clefLabel = NotationInstrumentCatalog.formatClefLabel(selectedPreset.clef, isEnglishCopy: isEnglishCopy, locale: locale)
         return "\(offsetLabel) · \(clefLabel)"
     }
 

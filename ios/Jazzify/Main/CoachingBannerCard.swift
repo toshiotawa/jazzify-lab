@@ -21,7 +21,7 @@ struct CoachingBannerCard: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             if !coachingSubscribed && banner.actionTarget.hasPrefix("http") {
-                Button(locale == .ja ? "コーチングを開く" : "Open coaching", action: onCoaching)
+                Button(L10n.t("launchSheet.open", locale: locale, namespace: "coaching"), action: onCoaching)
                     .buttonStyle(.bordered)
             }
             Button(banner.actionLabel) {

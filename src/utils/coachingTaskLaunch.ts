@@ -1,4 +1,9 @@
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
 import { buildLessonRequirementLaunchHash } from '@/utils/lessonRequirementLaunch';
+
+const resolveCoachingLocale = (localeOrEnglish: boolean | AppLocale): AppLocale =>
+  typeof localeOrEnglish === 'boolean' ? (localeOrEnglish ? 'en' : 'ja') : localeOrEnglish;
 import type {
   CoachingDayTask,
   CoachingDayTaskType,
@@ -123,15 +128,16 @@ export const resolveCoachingTaskTargetRank = (input: {
 
 export const coachingTargetRankBadgeText = (
   targetRank: string | null,
-  isEnglishCopy: boolean,
+  localeOrEnglish: boolean | AppLocale,
 ): string | null => {
   if (!targetRank) {
     return null;
   }
+  const locale = resolveCoachingLocale(localeOrEnglish);
   if (targetRank === 'GOAL_SET') {
-    return isEnglishCopy ? 'Target ranks' : '目標ランクあり';
+    return translate(locale, 'coaching', 'targetRank.multiple');
   }
-  return isEnglishCopy ? `Target: ${targetRank}` : `目標ランク ${targetRank}`;
+  return translate(locale, 'coaching', 'targetRank.single', { rank: targetRank });
 };
 
 const VALID_GAME_TASK_TYPES = new Set<CoachingDayTaskType>([
@@ -437,20 +443,5 @@ export const buildCoachingReviewItemLaunchHash = (
 
 export const coachingTaskTypeLabel = (
   taskType: CoachingDayTaskType,
-  isEnglishCopy: boolean,
-): string => {
-  const labels: Record<CoachingDayTaskType, { ja: string; en: string }> = {
-    slide: { ja: 'スライド', en: 'Slide' },
-    text_report: { ja: '完了報告', en: 'Report' },
-    defense: { ja: 'フレーズディフェンス', en: 'Phrase Defense' },
-    ear_training: { ja: '譜面バトル', en: 'Staff battle' },
-    survival: { ja: 'サバイバル', en: 'Survival' },
-    training: { ja: 'トレーニング', en: 'Training' },
-    training_goal_set: { ja: 'トレーニング目標', en: 'Training goals' },
-    balloon_rush: { ja: 'バルーンラッシュ', en: 'Balloon Rush' },
-    video_lesson: { ja: '動画', en: 'Video' },
-    fantasy: { ja: 'ファンタジー', en: 'Fantasy' },
-    input_tutorial: { ja: '入力チュートリアル', en: 'Input tutorial' },
-  };
-  return isEnglishCopy ? labels[taskType].en : labels[taskType].ja;
-};
+  localeOrEnglish: boolean | AppLocale,
+): string => translate(resolveCoachingLocale(localeOrEnglish), 'coaching', `taskType.${taskType}`);

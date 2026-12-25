@@ -107,11 +107,11 @@ struct CoachingBlockScheduleView: View {
         let note = CoachingPlanLayout.unpublishedNote(slots: slots, userTodayIso: userTodayIso)
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text(locale == .ja ? "ステップを選ぶ" : "Pick a step")
+                Text(L10n.t("schedule.pickStep", locale: locale, namespace: "coaching"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
-                Text(locale == .ja ? "全14ステップ" : "14 steps")
+                Text(L10n.t("schedule.totalSteps", locale: locale, namespace: "coaching"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -135,7 +135,7 @@ struct CoachingBlockScheduleView: View {
                     Text("○")
                         .font(.caption2.bold())
                         .foregroundStyle(Color(hex: "34d399"))
-                    Text(locale == .ja ? "完全クリア" : "Cleared")
+                    Text(L10n.t("schedule.cleared", locale: locale, namespace: "coaching"))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -143,7 +143,7 @@ struct CoachingBlockScheduleView: View {
                     Text("△")
                         .font(.caption2.bold())
                         .foregroundStyle(Color(hex: "fcd34d"))
-                    Text(locale == .ja ? "一部クリア" : "Partial")
+                    Text(L10n.t("schedule.partial", locale: locale, namespace: "coaching"))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -183,7 +183,7 @@ struct CoachingBlockScheduleView: View {
                         .foregroundStyle(Color(hex: "fcd34d"))
                 }
                 if isCurrentLesson {
-                    Text(locale == .ja ? "挑戦中" : "Now")
+                    Text(L10n.t("schedule.now", locale: locale, namespace: "coaching"))
                         .font(.system(size: 8, weight: .semibold))
                         .foregroundStyle(isSelected ? Color(hex: "ddd6fe") : Color(hex: "c4b5fd"))
                 }
@@ -212,13 +212,13 @@ struct CoachingBlockScheduleView: View {
     }
 
     private func blockLabel(_ number: Int) -> String {
-        locale == .ja ? "第\(number)ブロック" : "Block \(number)"
+        L10n.t("schedule.blockNumber", locale: locale, namespace: "coaching", params: ["number": "\(number)"])
     }
 
     private func statusBadge(_ status: String) -> String? {
         switch status {
-        case "active": return locale == .ja ? "進行中" : "In progress"
-        case "completed": return locale == .ja ? "完了" : "Completed"
+        case "active": return L10n.t("schedule.statusActive", locale: locale, namespace: "coaching")
+        case "completed": return L10n.t("schedule.statusCompleted", locale: locale, namespace: "coaching")
         default: return nil
         }
     }

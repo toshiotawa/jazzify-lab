@@ -48,9 +48,7 @@ struct SurvivalDescentSidePanel: View {
                     blockProgressCard(activeBlock)
                 }
                 stageCard
-                Text(isEnglishCopy
-                     ? "Tap a stage on the map to view details."
-                     : "マップのステージをタップすると詳細が表示されます。")
+                Text(L10n.t("survival.tapStageHint", locale: locale, namespace: "game"))
                     .font(.system(size: 10))
                     .tracking(1)
                     .foregroundStyle(.gray)
@@ -81,7 +79,7 @@ struct SurvivalDescentSidePanel: View {
     private var totalProgressCard: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text(isEnglishCopy ? "TOTAL PROGRESS" : "全体進捗")
+                Text(L10n.t("survival.totalProgress", locale: locale, namespace: "game"))
                     .font(.system(size: 11, weight: .semibold))
                     .tracking(1.5)
                     .foregroundStyle(.gray)
@@ -109,7 +107,7 @@ struct SurvivalDescentSidePanel: View {
     private func blockProgressCard(_ block: SurvivalBlockMeta) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text(isEnglishCopy ? "CURRENT BLOCK" : "現在のブロック")
+                Text(L10n.t("survival.currentBlock", locale: locale, namespace: "game"))
                     .font(.system(size: 11, weight: .semibold))
                     .tracking(1.5)
                     .foregroundStyle(.gray)
@@ -142,7 +140,7 @@ struct SurvivalDescentSidePanel: View {
         VStack(alignment: .leading, spacing: 10) {
             if let stage = selectedStage {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(isEnglishCopy ? "STAGE \(stage.stageNumber)" : "ステージ \(stage.stageNumber)")
+                    Text(L10n.t("survival.stageNum", locale: locale, namespace: "game", params: ["num": String(stage.stageNumber)]))
                         .font(.system(size: 11, weight: .semibold))
                         .tracking(1.8)
                         .foregroundStyle(Color(hex: "fde68a").opacity(0.85))
@@ -165,9 +163,7 @@ struct SurvivalDescentSidePanel: View {
                    !src.isEmpty {
                     let srcLabel = src.map(String.init).joined(separator: ", ")
                     Text(
-                        isEnglishCopy
-                            ? "Phrases: \(srcLabel)"
-                            : "フレーズ: \(srcLabel)"
+                        L10n.t("survival.phrasesLabel", locale: locale, namespace: "game") + ": " + srcLabel
                     )
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Color(hex: "a7f3d0"))
@@ -178,29 +174,29 @@ struct SurvivalDescentSidePanel: View {
                     spacing: 8
                 ) {
                     infoTile(
-                        label: isEnglishCopy ? "Type" : "タイプ",
+                        label: L10n.t("survival.typeLabel", locale: locale, namespace: "game"),
                         value: stageTypeText(stage: stage),
                         valueColor: .white
                     )
                     if stage.mapCategory == .basic && stage.playMode != .codeRun {
                         infoTile(
-                            label: isEnglishCopy ? "Chord Type" : "コードタイプ",
+                            label: L10n.t("survival.chordTypeLabel", locale: locale, namespace: "game"),
                             value: stage.localizedChordDisplay(locale),
                             valueColor: .white
                         )
                         infoTile(
-                            label: isEnglishCopy ? "Root" : "ルート",
+                            label: L10n.t("survival.rootLabel", locale: locale, namespace: "game"),
                             value: stage.localizedRootPattern(locale),
                             valueColor: .white
                         )
                     }
                     infoTile(
-                        label: isEnglishCopy ? "Total clears" : "累計クリア回数",
+                        label: L10n.t("survival.totalClears", locale: locale, namespace: "game"),
                         value: "\(selectedStageClearCount)",
                         valueColor: Color(hex: "bae6fd")
                     )
                     infoTile(
-                        label: isEnglishCopy ? "Clear" : "クリア条件",
+                        label: L10n.t("survival.clearLabel", locale: locale, namespace: "game"),
                         value: clearConditionText(stage: stage),
                         valueColor: Color(hex: "6ee7b7")
                     )
@@ -217,9 +213,7 @@ struct SurvivalDescentSidePanel: View {
                     HStack(spacing: 6) {
                         Image(systemName: "lock.fill")
                             .font(.system(size: 11, weight: .bold))
-                        Text(isEnglishCopy
-                             ? "Clear Stage \(stage.stageNumber - 1) to unlock"
-                             : "ステージ\(stage.stageNumber - 1)をクリアで解放")
+                        Text(L10n.t("survival.clearPrevStage", locale: locale, namespace: "game", params: ["num": String(stage.stageNumber - 1)]))
                             .font(.system(size: 11))
                     }
                     .foregroundStyle(Color(hex: "fca5a5"))
@@ -235,9 +229,7 @@ struct SurvivalDescentSidePanel: View {
 
                 startButton
             } else {
-                Text(isEnglishCopy
-                     ? "Select a stage on the map to see details."
-                     : "マップ上のステージを選ぶと詳細が表示されます。")
+                Text(L10n.t("survival.selectStageHint", locale: locale, namespace: "game"))
                     .font(.system(size: 13))
                     .foregroundStyle(.gray)
                     .multilineTextAlignment(.center)
@@ -258,13 +250,13 @@ struct SurvivalDescentSidePanel: View {
 
     private var compositePhraseHintNotice: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(isEnglishCopy ? "Practice mode" : "練習モード")
+            Text(L10n.t("survival.practiceMode", locale: locale, namespace: "game"))
                 .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(Color(hex: "fde68a"))
             Text(
                 isEnglishCopy
                     ? "HINT practice is not available on this stage. Only performance mode applies."
-                    : "このステージでは HINT の練習モードは利用できません（本番のみ）。"
+                    : L10n.t("survival.practiceUnavailableBoss", locale: locale, namespace: "game")
             )
             .font(.system(size: 10))
             .foregroundStyle(.gray)
@@ -321,11 +313,11 @@ struct SurvivalDescentSidePanel: View {
     private var phrasePreviewButtonTitle: String {
         switch phrasePreview.status {
         case .idle:
-            return isEnglishCopy ? "Play demo" : "模範演奏を試聴"
+            return L10n.t("survival.playDemo", locale: locale, namespace: "game")
         case .loading:
-            return isEnglishCopy ? "Loading…" : "読み込み中…"
+            return L10n.t("controls.loading", locale: locale, namespace: "game")
         case .playing:
-            return isEnglishCopy ? "Playing…" : "再生中…"
+            return L10n.t("survival.playing", locale: locale, namespace: "game")
         }
     }
 
@@ -333,21 +325,21 @@ struct SurvivalDescentSidePanel: View {
     private var statusBadge: some View {
         if selectedStageIsCleared {
             badgeView(
-                text: isEnglishCopy ? "Cleared" : "クリア済",
+                text: L10n.t("survival.cleared", locale: locale, namespace: "game"),
                 icon: "checkmark",
                 bg: Color.green.opacity(0.2),
                 fg: Color(hex: "6ee7b7")
             )
         } else if selectedStageIsUnlocked {
             badgeView(
-                text: isEnglishCopy ? "Unlocked" : "解放中",
+                text: L10n.t("survival.unlocked", locale: locale, namespace: "game"),
                 icon: nil,
                 bg: Color.yellow.opacity(0.2),
                 fg: Color(hex: "fde68a")
             )
         } else {
             badgeView(
-                text: isEnglishCopy ? "Locked" : "未解放",
+                text: L10n.t("survival.locked", locale: locale, namespace: "game"),
                 icon: "lock.fill",
                 bg: Color.gray.opacity(0.2),
                 fg: Color(hex: "9ca3af")
@@ -398,12 +390,12 @@ struct SurvivalDescentSidePanel: View {
                     .font(.system(size: 16, weight: .bold))
                     .foregroundStyle(hintMode ? Color(hex: "fbbf24") : Color.gray)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(isEnglishCopy ? "HINT MODE" : "HINTモード")
+                    Text(L10n.t("survival.hintModeHeader", locale: locale, namespace: "game"))
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(Color(hex: "fde68a"))
                     Text(isEnglishCopy
                          ? "Shows keyboard hints. Clears not recorded."
-                         : "鍵盤ヒント表示。クリア記録はされません。")
+                         : L10n.t("survival.hintModeDesc", locale: locale, namespace: "game"))
                         .font(.system(size: 10))
                         .foregroundStyle(.gray)
                         .fixedSize(horizontal: false, vertical: true)
@@ -425,19 +417,19 @@ struct SurvivalDescentSidePanel: View {
 
     private func autoRunToggle(disabled: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(isEnglishCopy ? "Character control" : "キャラ操作")
+            Text(L10n.t("survival.charControl", locale: locale, namespace: "game"))
                 .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(Color(hex: "67e8f9"))
             HStack(spacing: 8) {
                 controlModeButton(
-                    title: isEnglishCopy ? "Manual" : "マニュアル",
+                    title: L10n.t("survival.manual", locale: locale, namespace: "game"),
                     selected: !autoRun,
                     disabled: disabled
                 ) {
                     autoRun = false
                 }
                 controlModeButton(
-                    title: isEnglishCopy ? "Auto" : "オート",
+                    title: L10n.t("survival.skillAuto", locale: locale, namespace: "game"),
                     selected: autoRun,
                     disabled: disabled
                 ) {
@@ -523,36 +515,36 @@ struct SurvivalDescentSidePanel: View {
     }
 
     private var startButtonLabel: String {
-        if playLocked { return isEnglishCopy ? "Upgrade" : "アップグレード" }
-        return isEnglishCopy ? "Start" : "開始"
+        if playLocked { return L10n.t("survival.upgrade", locale: locale, namespace: "game") }
+        return L10n.t("play.start", locale: locale, namespace: "game")
     }
 
     private func clearConditionText(stage: SurvivalStageDefinition) -> String {
         if stage.playMode == .codeRun {
-            return isEnglishCopy ? "Reach the goal" : "ゴールに到達"
+            return L10n.t("survival.reachGoal", locale: locale, namespace: "game")
         }
         if isBossStage(stage) {
-            return isEnglishCopy ? "Boss x1" : "ボス x1"
+            return L10n.t("survival.bossClearShort", locale: locale, namespace: "game")
         }
         let quota = stage.stageKillQuota
-        return isEnglishCopy ? "90s + \(quota) Kills" : "90秒 + \(quota)体"
+        return L10n.t("survival.surviveClearShort", locale: locale, namespace: "game", params: ["kills": String(quota)])
     }
 
     /// ステージのタイプ表示（Progression / Random / Phrases / Composite phrases）。
     private func stageTypeText(stage: SurvivalStageDefinition) -> String {
         if stage.playMode == .codeRun {
-            return isEnglishCopy ? "Run" : "ラン"
+            return L10n.t("survival.modeRun", locale: locale, namespace: "game")
         }
         if stage.survivalUsesCompositePhrasePattern {
-            return isEnglishCopy ? "Composite phrases" : "複合フレーズ"
+            return L10n.t("survival.modeComposite", locale: locale, namespace: "game")
         }
         switch stage.stageType {
         case .progression:
-            return isEnglishCopy ? "Progression" : "コード進行"
+            return L10n.t("survival.modeProgression", locale: locale, namespace: "game")
         case .phrases:
-            return isEnglishCopy ? "Phrases" : "フレーズ"
+            return L10n.t("survival.modePhrases", locale: locale, namespace: "game")
         case .random:
-            return isEnglishCopy ? "Random" : "ランダム"
+            return L10n.t("survival.modeRandom", locale: locale, namespace: "game")
         }
     }
 

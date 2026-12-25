@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/useTranslation';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Lesson } from '@/types';
 import { lessonDisplayTitle } from '@/utils/lessonCopy';
@@ -37,6 +38,7 @@ interface ChapterListItemProps {
   block: MainQuestBlock;
   isSelected: boolean;
   isEnglishCopy: boolean;
+  t: (key: string, params?: Readonly<Record<string, string | number>>) => string;
   isPremiumMember: boolean;
   onSelect: (blockNumber: number) => void;
   onShowPaywall: () => void;
@@ -46,6 +48,7 @@ const ChapterListItem: React.FC<ChapterListItemProps> = ({
   block,
   isSelected,
   isEnglishCopy,
+  t,
   isPremiumMember,
   onSelect,
   onShowPaywall,
@@ -87,15 +90,15 @@ const ChapterListItem: React.FC<ChapterListItemProps> = ({
       />
       <span className="min-w-0 flex-1">
         <span className="block text-[11px] text-violet-200/75">
-          {isEnglishCopy ? `Chapter ${block.blockNumber}` : `チャプター ${block.blockNumber}`}
+          {t('courses.chapterLabel', { number: block.blockNumber })}
         </span>
         <span className="block truncate text-sm font-semibold text-violet-50">{block.title}</span>
       </span>
       <span className="shrink-0 text-[11px] font-semibold">
         {block.isCompleted ? (
-          <span className="text-emerald-300">{isEnglishCopy ? 'Cleared' : 'Cleared'}</span>
+          <span className="text-emerald-300">{t('quests.statusCleared')}</span>
         ) : block.isCurrent ? (
-          <span className="text-violet-200">{isEnglishCopy ? 'Current' : 'Current'}</span>
+          <span className="text-violet-200">{t('quests.statusCurrent')}</span>
         ) : block.isUnlocked ? (
           <FaChevronRight className="text-violet-300/70" />
         ) : (
@@ -136,6 +139,7 @@ const LessonListItem: React.FC<LessonListItemProps> = ({
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const { t } = useTranslation(audienceLocale, 'learning');
   const { pressed, tapHandlers } = useTapCancelOnDrag(
     () => {
       onOpenLesson(lesson.id);
@@ -252,6 +256,7 @@ const MainQuestDashboard: React.FC<MainQuestDashboardProps> = ({
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const { t } = useTranslation(audienceLocale, 'learning');
   const journeyRef = useRef<HTMLDivElement>(null);
   const mainQuestDetailRef = useRef<HTMLDivElement>(null);
   const lessonQuestListRef = useRef<HTMLDivElement>(null);
@@ -349,12 +354,8 @@ const MainQuestDashboard: React.FC<MainQuestDashboardProps> = ({
         >
           <span className="font-semibold block">
             {block1Completed
-              ? (isEnglishCopy
-                ? 'Block 1 complete. Tap to unlock Premium →'
-                : '第1ブロックをクリアしました。タップしてプレミアムへ →')
-              : (isEnglishCopy
-                ? 'Free: Phrase Defense Block 1. Tap for Premium →'
-                : 'フリーはフレーズディフェンスの第1ブロックまで。タップしてプレミアムへ →')}
+              ? (t('quests.freeBlock1Cleared'))
+              : (t('quests.freeBlock1Limit'))}
           </span>
         </button>
       )}
@@ -377,23 +378,21 @@ const MainQuestDashboard: React.FC<MainQuestDashboardProps> = ({
         <div className="relative z-10 flex min-h-[132px] max-w-[560px] flex-col justify-center gap-3 p-4 sm:p-5">
           <div className="flex items-center gap-2 text-lg font-bold text-violet-50">
             <FaPlay className="text-sm text-violet-300" />
-            <span>{isEnglishCopy ? 'Continue' : '続きから始める'}</span>
+            <span>{t('quests.continue')}</span>
           </div>
           <div className="space-y-1.5">
             <p className="text-sm text-violet-100/90">
-              {isEnglishCopy ? `Chapter ${currentBlock.blockNumber}` : `チャプター ${currentBlock.blockNumber}`}
+              {t('courses.chapterLabel', { number: currentBlock.blockNumber })}
               {' : '}
               {currentBlock.title}
             </p>
             <p className="text-xs text-violet-100/75">
-              {isEnglishCopy
-                ? `Quest ${currentBlock.completedCount} / ${currentBlock.totalCount}`
-                : `クエスト ${currentBlock.completedCount} / ${currentBlock.totalCount}`}
+              {t('quests.questProgress', { completed: currentBlock.completedCount, total: currentBlock.totalCount })}
             </p>
             <ProgressBar percent={currentBlock.totalCount > 0 ? (currentBlock.completedCount / currentBlock.totalCount) * 100 : 0} />
           </div>
           <p className="line-clamp-1 text-xs text-amber-100/90">
-            Next: {nextLesson ? lessonDisplayTitle(nextLesson, isEnglishCopy, audienceLocale) : isEnglishCopy ? 'Course complete' : 'コース完了'}
+            Next: {nextLesson ? lessonDisplayTitle(nextLesson, isEnglishCopy, audienceLocale) : t('courses.complete')}
           </p>
         </div>
       </button>
@@ -402,7 +401,7 @@ const MainQuestDashboard: React.FC<MainQuestDashboardProps> = ({
         <div className="rounded-lg border border-violet-400/25 bg-[rgba(8,5,24,0.78)] p-3">
           <SectionTitle
             icon={<FaBookOpen />}
-            title={isEnglishCopy ? 'Chapters' : 'チャプター'}
+            title={t('quests.chapters')}
           />
           <div
             ref={journeyRef}
@@ -416,6 +415,7 @@ const MainQuestDashboard: React.FC<MainQuestDashboardProps> = ({
                   block={block}
                   isSelected={block.blockNumber === selectedBlock.blockNumber}
                   isEnglishCopy={isEnglishCopy}
+                  t={t}
                   isPremiumMember={isPremiumMember}
                   onSelect={handleSelectChapter}
                   onShowPaywall={onShowPaywall}
@@ -432,7 +432,7 @@ const MainQuestDashboard: React.FC<MainQuestDashboardProps> = ({
         >
           <SectionTitle
             icon={<FaFlagCheckered />}
-            title={isEnglishCopy ? 'Current Chapter Detail' : '現在の章の詳細'}
+            title={t('quests.currentChapterDetail')}
           />
           <div className="mt-3 overflow-hidden rounded-lg border border-violet-400/20">
             <div className="relative min-h-[116px]">
@@ -445,7 +445,7 @@ const MainQuestDashboard: React.FC<MainQuestDashboardProps> = ({
               <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-transparent" />
               <div className="relative z-10 max-w-[560px] p-4">
                 <p className="text-xs text-violet-200/80">
-                  {isEnglishCopy ? `Chapter ${selectedBlock.blockNumber}` : `チャプター ${selectedBlock.blockNumber}`}
+                  {t('courses.chapterLabel', { number: selectedBlock.blockNumber })}
                 </p>
                 <h2 className="mt-1 text-base font-bold text-violet-50">{selectedBlock.title}</h2>
                 {selectedBlock.description && (
@@ -455,9 +455,7 @@ const MainQuestDashboard: React.FC<MainQuestDashboardProps> = ({
                 )}
                 <div className="mt-3 max-w-[280px] space-y-1">
                   <p className="text-[11px] font-semibold text-emerald-200">
-                    {isEnglishCopy
-                      ? `Quests cleared ${selectedBlock.completedCount} / ${selectedBlock.totalCount}`
-                      : `クリア済みクエスト ${selectedBlock.completedCount} / ${selectedBlock.totalCount}`}
+                    {t('quests.clearedProgress', { completed: selectedBlock.completedCount, total: selectedBlock.totalCount })}
                   </p>
                   <ProgressBar percent={selectedBlock.totalCount > 0 ? (selectedBlock.completedCount / selectedBlock.totalCount) * 100 : 0} />
                 </div>

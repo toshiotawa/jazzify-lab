@@ -33,7 +33,7 @@ struct MarketingOptInBannerView: View {
                 .clipShape(Circle())
 
             VStack(alignment: .leading, spacing: 6) {
-                Text(locale == .ja ? "Jazzifyの使い方メールを受け取る" : "Get Jazzify guides by email")
+                Text(L10n.t("marketingOptIn.title", locale: locale, namespace: "dashboard"))
                     .font(.subheadline.bold())
                     .foregroundStyle(.white)
 
@@ -58,7 +58,7 @@ struct MarketingOptInBannerView: View {
                     Button {
                         dismiss()
                     } label: {
-                        Text(locale == .ja ? "閉じる" : "Dismiss")
+                        Text(L10n.t("common.close", locale: locale, namespace: "common"))
                             .font(.caption)
                             .foregroundStyle(.gray)
                     }
@@ -78,9 +78,9 @@ struct MarketingOptInBannerView: View {
 
     private var saveButtonTitle: String {
         if isSaving {
-            return locale == .ja ? "保存中..." : "Saving..."
+            return L10n.t("marketingOptIn.saving", locale: locale, namespace: "dashboard")
         }
-        return locale == .ja ? "メールを受け取る" : "Get the emails"
+        return L10n.t("marketingOptIn.cta", locale: locale, namespace: "dashboard")
     }
 
     private func dismiss() {

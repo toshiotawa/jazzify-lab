@@ -1,3 +1,5 @@
+import { useTranslation } from '@/i18n/useTranslation';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { cn } from '@/utils/cn';
 
@@ -19,6 +21,7 @@ export const ResizeHandle: React.FC<ResizeHandleProps> = ({
   maxPercentage = 90,
   className
 }) => {
+  const { t } = useTranslation(resolveAudienceLocale({}), 'common');
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
@@ -141,7 +144,7 @@ export const ResizeHandle: React.FC<ResizeHandleProps> = ({
       {/* ドラッグ中のヒント */}
       {isDragging && (
         <div className="absolute left-1/2 -translate-x-1/2 -top-8 px-2 py-1 bg-blue-600 text-white text-xs rounded whitespace-nowrap">
-          ドラッグして調整
+          {t('resize.dragHint')}
         </div>
       )}
     </div>

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import { FaCheck, FaChevronLeft } from 'react-icons/fa';
 import { useStandaloneNoteInput } from '@/hooks/useStandaloneNoteInput';
 import { DefenseGameScreen } from '@/components/defense/DefenseGameScreen';
@@ -38,7 +39,7 @@ import { DEFENSE_TUTORIAL_INPUT_SETUP_V1 } from '@/game/defense/defenseTypes';
 import { useAuthStore } from '@/stores/authStore';
 import { useGameStore } from '@/stores/gameStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { isLowRegisterNotationInstrument } from '@/utils/notationInstrument';
 import { cn } from '@/utils/cn';
 import type { InputMethod } from '@/types';
@@ -85,6 +86,12 @@ export const DefenseTutorial: React.FC<DefenseTutorialProps> = ({
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const { t } = useTranslation(audienceLocale, 'game');
 
   const [session, setSession] = useState<DefenseTutorialSessionState>(() => (
     createDefenseTutorialSessionState(
@@ -265,19 +272,15 @@ export const DefenseTutorial: React.FC<DefenseTutorialProps> = ({
     && isCleared
     && !session.clearModalVisible;
   const exitButtonLabel = isCleared
-    ? (isEnglishCopy ? 'Done' : '完了')
-    : (isEnglishCopy ? 'Exit' : '終了');
+    ? (t('defenseTut.done'))
+    : (t('controls.exit'));
 
   const instruction = (() => {
     if (showPlayClearedBadge) {
-      return isEnglishCopy
-        ? 'Input setup complete. Tap Done when you are finished adjusting.'
-        : '入力設定は完了です。調整が終わったら右上の「完了」を押してください。';
+      return t('defenseTut.completeHint');
     }
     if (session.screen === 'play' && !session.clearModalVisible) {
-      return isEnglishCopy
-        ? 'Listen on Listen! bars, then play do, re, and mi on Play! bars (one octave up or down is OK).'
-        : 'Listen! の小節で聞き、Play! の小節で譜面のド・レ・ミを演奏しましょう（1オクターブ上下も可）。';
+      return t('defenseTut.listenPlayHint');
     }
     return '';
   })();
@@ -290,7 +293,7 @@ export const DefenseTutorial: React.FC<DefenseTutorialProps> = ({
             <button
               type="button"
               className="btn btn-sm btn-ghost shrink-0 px-2"
-              aria-label={isEnglishCopy ? 'Back' : '戻る'}
+              aria-label={t('controls.back')}
               onClick={handleRetreat}
             >
               <FaChevronLeft />
@@ -303,11 +306,11 @@ export const DefenseTutorial: React.FC<DefenseTutorialProps> = ({
                 showPlayClearedBadge ? (
                   <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-400/50 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
                     <FaCheck className="text-emerald-300" aria-hidden />
-                    {isEnglishCopy ? 'Cleared' : 'クリア済み'}
+                    {t('defenseTut.cleared')}
                   </span>
                 ) : (
                   <span className="shrink-0 rounded-full border border-slate-600 bg-slate-800/80 px-2 py-0.5 text-[10px] font-medium text-slate-400">
-                    {isEnglishCopy ? 'Not cleared' : '未クリア'}
+                    {t('defenseTut.notCleared')}
                   </span>
                 )
               ) : null}
@@ -341,6 +344,7 @@ export const DefenseTutorial: React.FC<DefenseTutorialProps> = ({
           <DefenseTutorialSetup
             settings={session.notation}
             isEnglishCopy={isEnglishCopy}
+            locale={audienceLocale}
             mode={session.screen === 'notationConfirm' ? 'confirm' : 'edit'}
             onChange={(notation) => setSession((prev) => updateDefenseTutorialNotation(prev, notation))}
             onConfirm={handleNotationConfirm}
@@ -351,13 +355,14 @@ export const DefenseTutorial: React.FC<DefenseTutorialProps> = ({
         ) : null}
 
         {session.screen === 'inputChoice' ? (
-          <DefenseTutorialInputChoice isEnglishCopy={isEnglishCopy} onSelect={handleSelectInput} />
+          <DefenseTutorialInputChoice isEnglishCopy={isEnglishCopy} locale={audienceLocale} onSelect={handleSelectInput} />
         ) : null}
 
         {session.screen === 'inputSetup' && session.inputMethod ? (
           <DefenseTutorialInputPanel
             inputMethod={session.inputMethod}
             isEnglishCopy={isEnglishCopy}
+            locale={audienceLocale}
             midiDeviceId={settings.selectedMidiDevice}
             onMidiDeviceChange={(deviceId) => updateSettings({ selectedMidiDevice: deviceId })}
             isMidiConnected={inputMonitor.isConnected}
@@ -368,12 +373,12 @@ export const DefenseTutorial: React.FC<DefenseTutorialProps> = ({
             detectedNoteLabel={inputMonitor.detectedNoteLabel}
             connectionStatus={
               inputMonitor.connectionStatus === 'ready'
-                ? (isEnglishCopy ? 'Ready' : '準備完了')
+                ? (t('defenseTut.statusReady'))
                 : inputMonitor.connectionStatus === 'requesting'
-                  ? (isEnglishCopy ? 'Requesting microphone…' : 'マイク権限を確認しています…')
+                  ? (t('defenseTut.statusMic'))
                   : inputMonitor.connectionStatus === 'error'
-                    ? (isEnglishCopy ? 'Input unavailable' : '入力を利用できません')
-                    : (isEnglishCopy ? 'Preparing input…' : '入力を準備しています…')
+                    ? (t('defenseTut.statusUnavailable'))
+                    : (t('defenseTut.statusPreparing'))
             }
             onReady={handleStartPlay}
             onFallbackInput={handleFallbackInput}
@@ -383,6 +388,7 @@ export const DefenseTutorial: React.FC<DefenseTutorialProps> = ({
         {session.clearModalVisible ? (
           <DefenseTutorialClearModal
             isEnglishCopy={isEnglishCopy}
+            locale={audienceLocale}
             fromLesson={lessonContext != null}
             fromPlayMap={playMapNodeId != null && lessonContext == null}
             saveStatus={saveStatus}

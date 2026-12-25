@@ -1,3 +1,4 @@
+import type { AppLocale } from '@/i18n/locales';
 import type { SurvivalTutorialLocalizedText } from '@/components/survival/tutorial/survivalTutorialV3ScriptTypes';
 
 import { survivalTutorialLocalized } from './survivalTutorialV3Locales';
@@ -29,13 +30,13 @@ export interface SurvivalTutorialV3LinePresentationSink {
 /** 1 行を話者に応じて表示先へ振り分け（他チャンネルはクリア）。 */
 export const presentSurvivalTutorialV3Line = (
   line: SurvivalTutorialLocalizedText & { readonly speaker?: SurvivalTutorialV3DialogueSpeaker | string },
-  isEnglishCopy: boolean,
+  isEnglishCopyOrLocale: boolean | AppLocale,
   context: SurvivalTutorialV3LineContext,
   sink: SurvivalTutorialV3LinePresentationSink,
 ): void => {
   presentSurvivalTutorialV3ResolvedLine(
     line,
-    survivalTutorialLocalized(line, isEnglishCopy),
+    survivalTutorialLocalized(line, isEnglishCopyOrLocale),
     context,
     sink,
   );

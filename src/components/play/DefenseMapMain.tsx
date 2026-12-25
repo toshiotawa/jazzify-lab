@@ -533,6 +533,7 @@ const DefenseMapMain: React.FC = () => {
       <GameHeader />
       <DefenseDescentMap
         isEnglishCopy={isEnglishCopy}
+        locale={audienceLocale}
         isPremiumMember={isPremiumMember}
         onSelectNode={(node, practiceMode) => { void startFromNode(node, practiceMode); }}
         onSelectQuestNode={(node) => { void startFromNode(node, false); }}
@@ -557,6 +558,7 @@ const DefenseMapMain: React.FC = () => {
             audienceLocale,
           )}
           isEnglishCopy={isEnglishCopy}
+          locale={audienceLocale}
           onStartPerformance={() => launchNextStage(false)}
           onStartPractice={() => launchNextStage(true)}
           onClose={() => setNextStageLaunchNode(null)}

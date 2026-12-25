@@ -7,7 +7,8 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { cn } from '@/utils/cn';
 import { LevelUpBonus } from './SurvivalTypes';
 import { FantasySoundManager } from '@/utils/FantasySoundManager';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
 
@@ -26,6 +27,20 @@ const SELECTION_TIMEOUT = 10;
 const INPUT_DELAY = 0.5;
 const SELECTION_DISPLAY_TIME = 0.02;
 
+const LOCALIZED_BONUS_TYPES = new Set([
+  'a_bullet',
+  'luck_pendant',
+  'a_penetration',
+  'b_knockback',
+  'b_range',
+  'b_deflect',
+  'multi_hit',
+  'exp_bonus',
+  'haisui_no_jin',
+  'zekkouchou',
+  'auto_select',
+]);
+
 // コンポーネントのアンマウント/再マウント間でドラッグ位置を保持
 let persistedPosition = { x: 0, y: 0 };
 
@@ -41,6 +56,8 @@ const SurvivalLevelUp: React.FC<SurvivalLevelUpProps> = ({
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore(state => state.country);
   const isEnglishCopy = shouldUseEnglishCopy({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const audienceLocale = resolveAudienceLocale({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const { t } = useTranslation(audienceLocale, 'game');
 
   const [timer, setTimer] = useState(SELECTION_TIMEOUT);
   const [inputEnabled, setInputEnabled] = useState(false);
@@ -258,7 +275,9 @@ const SurvivalLevelUp: React.FC<SurvivalLevelUpProps> = ({
                     isCompact ? 'text-[10px]' : 'text-xs',
                     isComplete || isSelected ? 'text-yellow-300' : 'text-white'
                   )}>
-                    {isEnglishCopy && option.displayNameEn ? option.displayNameEn : option.displayName}
+                    {LOCALIZED_BONUS_TYPES.has(option.type)
+                      ? t(`survival.bonus.${option.type}`)
+                      : (isEnglishCopy && option.displayNameEn ? option.displayNameEn : option.displayName)}
                   </span>
                 </div>
 
@@ -299,7 +318,7 @@ const SurvivalLevelUp: React.FC<SurvivalLevelUpProps> = ({
         {/* 入力遅延中の表示 */}
         {!inputEnabled && (
           <div className="pb-1 text-center text-[10px] text-yellow-400 animate-pulse font-sans">
-            ⏳ {isEnglishCopy ? 'Get ready...' : '準備中...'}
+            ⏳ {t('survival.getReady')}
           </div>
         )}
       </div>

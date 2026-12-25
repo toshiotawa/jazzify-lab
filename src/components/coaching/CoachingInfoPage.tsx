@@ -25,6 +25,12 @@ import {
 } from '@/utils/managedPaymentsCountries';
 import { canAccessCoaching } from '@/utils/coachingAccess';
 import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
+import type { AppLocale } from '@/i18n/locales';
+import {
+  readCoachingCopyHostname,
+  resolveCoachingCopyInJapan,
+} from '@/utils/coachingRegionCopy';
 import { isIOSWebView } from '@/utils/iosbridge';
 import {
   BUNDLE_PRICING_JPY,
@@ -74,6 +80,15 @@ const CoachingInfoPage: React.FC = () => {
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const uiLocale: AppLocale = isEnglishCopy
+    ? (audienceLocale === 'ja' ? 'en' : audienceLocale)
+    : 'ja';
+  const { t } = useTranslation(uiLocale, 'coaching');
+  const coachingInJapan = resolveCoachingCopyInJapan(
+    profile?.country,
+    geoCountry,
+    readCoachingCopyHostname(),
+  );
   const localeCode = isEnglishCopy ? 'en' : 'ja';
   const { isPremiumMember, billingPayload, refetchBilling } =
     useBillingAwareMembership(localeCode);
@@ -208,7 +223,7 @@ const CoachingInfoPage: React.FC = () => {
         setCheckoutError(
           (isEnglishCopy ? result.messageEn : result.messageJa) ??
             result.error ??
-            (isEnglishCopy ? 'Failed to sync billing region.' : '地域設定の更新に失敗しました。'),
+            t('info.syncRegionFailed'),
         );
         return;
       }
@@ -249,7 +264,7 @@ const CoachingInfoPage: React.FC = () => {
   };
 
   const formatPreviewMinor = (amountMinor: number | null, currency: 'JPY' | 'USD'): string => {
-    if (amountMinor === null) return isEnglishCopy ? 'Unavailable' : '確認中';
+    if (amountMinor === null) return t('info.unavailable');
     if (currency === 'USD') return formatUsdAmount(Number((amountMinor / 100).toFixed(2)));
     return formatJpyAmount(amountMinor);
   };
@@ -271,12 +286,7 @@ const CoachingInfoPage: React.FC = () => {
     try {
       const result = await previewStripeCoachingUpgrade();
       if (!result.ok || !result.preview) {
-        setCheckoutError(
-          result.error ??
-            (isEnglishCopy
-              ? 'Failed to calculate the prorated upgrade amount.'
-              : '日割り差額の見積もりに失敗しました。'),
-        );
+        setCheckoutError(result.error ?? t('info.upgradePreviewFailed'));
         return;
       }
       setUpgradePreview(result.preview);
@@ -303,17 +313,10 @@ const CoachingInfoPage: React.FC = () => {
         }
         setCheckoutError(
           result.errorCode === 'payment_failed'
-            ? isEnglishCopy
-              ? 'Immediate payment for the prorated upgrade failed. Please update your payment method in Account settings and try again.'
-              : '日割り差額のお支払いに失敗しました。アカウント設定から支払い方法を更新のうえ再度お試しください。'
+            ? t('info.upgradePaymentFailed')
             : result.errorCode === 'preview_expired'
-              ? isEnglishCopy
-                ? 'The estimate expired. Please review the updated estimate before confirming.'
-                : '見積もりの有効期限が切れました。最新金額を再確認してから確定してください。'
-              : (result.error ??
-                  (isEnglishCopy
-                    ? 'Failed to upgrade to Premium + Coaching.'
-                    : '上位プランへのアップグレードに失敗しました。')),
+              ? t('info.upgradePreviewExpired')
+              : (result.error ?? t('info.upgradeFailed')),
         );
         return;
       }
@@ -335,16 +338,10 @@ const CoachingInfoPage: React.FC = () => {
 
   const bundlePriceLabel =
     billingCurrency === 'USD'
-      ? `${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}/month`
-      : `月額${formatJpyAmount(BUNDLE_PRICING_JPY.monthly)}（税込）`;
+      ? t('info.bundlePriceUsd', { price: formatUsdAmount(BUNDLE_PRICING_USD.monthly) })
+      : t('info.bundlePriceJpy', { price: formatJpyAmount(BUNDLE_PRICING_JPY.monthly) });
 
-  const priceHint = isEnglishCopy
-    ? billingCurrency === 'USD'
-      ? `The Premium + Coaching plan is ${bundlePriceLabel} via Stripe. The 7-day free trial applies only to first-time signups from a Free account. Existing monthly Stripe Premium members can upgrade immediately (the prorated difference for the remaining period is billed now; no free trial).`
-      : `The Premium + Coaching plan is ¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('en-US')}/month (tax incl.) via Stripe. The 7-day free trial applies only to first-time signups from a Free account. Existing monthly Stripe Premium members can upgrade immediately (the prorated difference for the remaining period is billed now; no free trial).`
-    : billingCurrency === 'USD'
-      ? `上位プラン「プレミアム＋コーチング」は月額${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}（Stripe 決済）。7日間無料はFree会員からの初回申込限定です。既存のStripe月額プレミアム会員の方は即時アップグレードでき、初回は残期間分の差額のみ日割り請求されます（無料期間はありません）。`
-      : `上位プラン「プレミアム＋コーチング」は${bundlePriceLabel}（Stripe 決済）。7日間無料はFree会員からの初回申込限定です。既存のStripe月額プレミアム会員の方は即時アップグレードでき、初回は残期間分の差額のみ日割り請求されます（無料期間はありません）。`;
+  const priceHint = t('info.priceHintMonthly', { price: bundlePriceLabel });
 
   return (
     <div className="w-full h-full flex flex-col bg-gradient-game text-white">
@@ -353,64 +350,31 @@ const CoachingInfoPage: React.FC = () => {
         <div className="max-w-3xl mx-auto space-y-6 pb-8">
           <header className="space-y-3">
             <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">
-              {isEnglishCopy ? 'Top Plan · Premium + Coaching' : '上位プラン · プレミアム＋コーチング'}
+              {t('info.eyebrow')}
             </p>
             <h1 className="text-2xl sm:text-3xl font-bold leading-snug">
-              {isEnglishCopy
-                ? 'A personalized 14-day jazz practice plan, starting today.'
-                : '契約当日から始まる、あなた専用の14日間ジャズ練習プラン。'}
+              {t('info.title')}
             </h1>
             <p className="text-sm text-gray-300 leading-relaxed">
-              {isEnglishCopy
-                ? 'Share your instrument, level, goals, and practice environment in the Day 1 questionnaire. Every day at 0:00 in your timezone, your next set of slides, interactive playing challenges, and practice note unlocks.'
-                : '契約したその日が第1ブロックの1日目。初回アンケートで楽器・経験・目標・音を出せる環境を共有するだけで、毎日0:00（あなたのタイムゾーン）に最適なスライド教材・実践ゲーム課題・練習メモが届きます。'}
+              {t('info.lead')}
             </p>
             <p className="text-sm text-gray-400">{priceHint}</p>
             <button type="button" className="text-emerald-300 font-semibold underline underline-offset-4"
               onClick={() => navigate('/main/coaching')}>
-              {isEnglishCopy ? 'View coaching preview or history' : 'コーチングの見本・受講履歴を見る'}
+              {t('info.viewPreviewOrHistory')}
             </button>
           </header>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            {(isEnglishCopy
-              ? [
-                  {
-                    title: 'Day 1 starts with your questionnaire',
-                    body: 'Tell us your instrument, experience, daily practice time, and goals to shape your first 14-day block and longer-term roadmap.',
-                  },
-                  {
-                    title: 'Unlocks at 0:00 local time · catch up anytime',
-                    body: 'Days unlock in order at midnight in your timezone (future dates stay locked). Missed a day? Complete past days together whenever you have time.',
-                  },
-                  {
-                    title: 'Slides + embedded game drills + daily note',
-                    body: 'Learn concepts in slides, practice them directly in embedded challenges (Staff Battle, Phrase Defense, Precision Training), and report difficulty in your daily note.',
-                  },
-                  {
-                    title: 'Daily replies & schedule flexibility',
-                    body: 'Messages are answered once a day, and your curriculum is refined based on your messages and progress. You can also request playing tasks only on days you can play out loud.',
-                  },
-                ]
-              : [
-                  {
-                    title: '1日目の初回アンケートから専用プラン設計',
-                    body: '楽器・経験・練習時間・中長期の目標を共有し、最初の14日間ブロックの課題とゴールを一緒に組み立てます。',
-                  },
-                  {
-                    title: '現地タイムゾーンの0:00開放・まとめ消化OK',
-                    body: '順番にクリアして次へ進み、未来の日付は当日までロック。練習できない日があっても後からまとめてプレイして追いつけます。',
-                  },
-                  {
-                    title: 'スライド教材・ゲーム実践課題・毎日の練習メモ',
-                    body: 'スライド内に譜面バトルやフレーズディフェンス、精密トレーニング等の実践課題を収録。「簡単／難しい」を毎日のメモで伝えられます。',
-                  },
-                  {
-                    title: '1日1回の返信＋2週間に1度の永吉俊雄による調整',
-                    body: 'メッセージの返信は1日1回をめどに行います。約2週間に1度、ブロックが変わるタイミングで永吉俊雄がカリキュラムの調整や個別の返信も行います。音を出せる曜日のリクエストも可能です。',
-                  },
-                ]
-            ).map((card) => (
+            {[
+              { title: t('info.pillar1Title'), body: t('info.pillar1Body') },
+              { title: t('info.pillar2Title'), body: t('info.pillar2Body') },
+              { title: t('info.pillar3Title'), body: t('info.pillar3Body') },
+              {
+                title: coachingInJapan ? t('info.pillar4TitleJapan') : t('info.pillar4TitleGlobal'),
+                body: coachingInJapan ? t('info.pillar4BodyJapan') : t('info.pillar4BodyGlobal'),
+              },
+            ].map((card) => (
               <div
                 key={card.title}
                 className="rounded-xl border border-slate-700/90 bg-slate-800/75 p-4 space-y-1.5"
@@ -428,39 +392,27 @@ const CoachingInfoPage: React.FC = () => {
             >
               <p className="text-sm font-bold text-orange-200">
                 {isApplePaymentRetry
-                  ? isEnglishCopy
-                    ? 'App Store payment retry in progress'
-                    : 'App Store でお支払い再試行中'
-                  : isEnglishCopy
-                    ? 'Subscribed via iOS app'
-                    : 'iOS版アプリでサブスクリプション契約中'}
+                  ? t('info.applePaymentRetryTitle')
+                  : t('info.appleSubscribedTitle')}
               </p>
               <p className="text-xs sm:text-sm text-orange-100/90 leading-relaxed">
                 {isApplePaymentRetry
-                  ? isEnglishCopy
-                    ? 'Your App Store subscription is currently retrying payment, so Web checkout is unavailable. Please review or update your payment method in Settings → Apple ID → Subscriptions.'
-                    : 'iOS版アプリ（App Store）でのお支払い再試行中のため、Web からは新規契約できません。端末の 設定 → Apple ID → サブスクリプション からお支払い方法を確認・更新してください。'
-                  : isEnglishCopy
-                    ? 'Your subscription is active through the iOS app. Please manage or upgrade to Premium + Coaching inside the iOS app, or via Settings → Apple ID → Subscriptions.'
-                    : 'iOS版アプリでサブスクリプション契約中のため、上位プラン（プレミアム＋コーチング）への変更や管理は iOS アプリ内、または端末の 設定 → Apple ID → サブスクリプション から行ってください。'}
+                  ? t('info.applePaymentRetryBody')
+                  : t('info.appleSubscribedBody')}
               </p>
             </div>
           ) : null}
 
           {!coachingCheckoutFlagEnabled && !profile?.isAdmin ? (
             <p className="text-sm text-gray-400">
-              {isEnglishCopy
-                ? 'Coaching applications are not open yet.'
-                : 'コーチングの申し込みは現在準備中です。'}
+              {t('info.applicationsClosed')}
             </p>
           ) : null}
 
           {hasCoachingPaymentIssue && !showAppleBillingNotice ? (
             <div className="rounded-lg border border-rose-500/40 bg-rose-950/30 p-4 space-y-3">
               <p className="text-sm text-rose-100">
-                {isEnglishCopy
-                  ? 'Your coaching subscription is paused due to a billing issue. Please update your payment method in Account settings.'
-                  : 'お支払いの確認ができずコーチングが一時停止しています。アカウント設定からお支払い方法を更新してください。'}
+                {t('info.paymentIssueBody')}
               </p>
               <button
                 type="button"
@@ -469,7 +421,7 @@ const CoachingInfoPage: React.FC = () => {
                   navigate('/main/account');
                 }}
               >
-                {isEnglishCopy ? 'Open Account settings' : 'アカウント設定を開く'}
+                {t('info.openAccountSettings')}
               </button>
             </div>
           ) : null}
@@ -479,25 +431,17 @@ const CoachingInfoPage: React.FC = () => {
               <div className="rounded-xl border border-emerald-500/45 bg-emerald-950/30 p-5 space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="text-base font-bold text-emerald-100">
-                    {isEnglishCopy
-                      ? 'Start Premium + Personal Coaching together'
-                      : 'Premium＋個別コーチングをまとめて申し込む'}
+                    {t('info.bundleTitle')}
                   </h2>
                   {!trialUsed ? (
                     <span className="rounded-full border border-emerald-400/50 bg-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-200">
-                      {isEnglishCopy ? '7-day free trial · First-time from Free' : 'Free初回同時申込・7日間無料'}
+                      {t('info.trialBadge')}
                     </span>
                   ) : null}
                 </div>
                 <p className="text-sm text-slate-200">{bundlePriceLabel}</p>
                 <p className="text-xs text-slate-300 leading-relaxed">
-                  {!trialUsed
-                    ? isEnglishCopy
-                      ? 'No charge today. After 7 days, Premium and Personal Coaching are billed together once a month. You can cancel coaching alone or both anytime.'
-                      : '本日のお支払いはありません。7日後からPremiumとコーチングをまとめて毎月1回ご請求します。コーチングのみの解約・全体の解約どちらもアプリ内からいつでも可能です。'
-                    : isEnglishCopy
-                      ? 'Premium and Personal Coaching are billed together once a month. You can cancel coaching alone or both anytime.'
-                      : 'Premiumとコーチングをまとめて毎月1回ご請求します。コーチングのみの解約・全体の解約どちらもアプリ内からいつでも可能です。'}
+                  {!trialUsed ? t('info.bundleTrialNote') : t('info.bundleNoTrialNote')}
                 </p>
 
                 {bundleCampaignTexts ? (
@@ -505,8 +449,7 @@ const CoachingInfoPage: React.FC = () => {
                     <div className="flex items-center gap-2 text-xs font-bold text-amber-200">
                       <FaTag className="w-3 h-3 shrink-0 text-amber-400" aria-hidden />
                       <span>
-                        {bundleCampaignTexts.badge ||
-                          (isEnglishCopy ? 'Campaign active' : 'キャンペーン適用中')}
+                        {bundleCampaignTexts.badge || t('info.campaignActive')}
                       </span>
                       {bundleCampaignTexts.discountedPriceLabel ? (
                         <span className="ml-auto text-amber-100">
@@ -518,16 +461,12 @@ const CoachingInfoPage: React.FC = () => {
                       <p className="text-xs text-amber-100/90">{bundleCampaignTexts.copy}</p>
                     ) : null}
                     <p className="text-[11px] text-amber-300/80">
-                      {isEnglishCopy
-                        ? 'Discount is applied automatically at checkout.'
-                        : '割引は決済画面で自動適用されます。'}
+                      {t('info.campaignAutoApply')}
                     </p>
                   </div>
                 ) : (
                   <p className="text-xs text-slate-400">
-                    {isEnglishCopy
-                      ? 'Have a promo code? You can enter it on the Stripe checkout screen.'
-                      : 'クーポンコードをお持ちの方は次の決済画面で入力できます。'}
+                    {t('info.promoCodeHint')}
                   </p>
                 )}
 
@@ -541,12 +480,8 @@ const CoachingInfoPage: React.FC = () => {
                     {checkoutBusy
                       ? '…'
                       : !trialUsed
-                        ? isEnglishCopy
-                          ? 'Start 7-day free trial (Premium + Coaching)'
-                          : '7日間無料で始める（Premium＋コーチング）'
-                        : isEnglishCopy
-                          ? 'Subscribe to Premium + Coaching'
-                          : 'Premium＋コーチングを申し込む'}
+                        ? t('info.ctaStartTrial')
+                        : t('info.ctaSubscribe')}
                   </button>
                   <button
                     type="button"
@@ -556,14 +491,17 @@ const CoachingInfoPage: React.FC = () => {
                       window.location.hash = '#pricing';
                     }}
                   >
-                    {isEnglishCopy ? 'View Premium only' : 'Premium 単体を見る'}
+                    {t('info.viewPremiumOnly')}
                   </button>
                 </div>
                 {isTaxUnsupportedRegion ? (
                   <p role="alert" className="text-xs text-amber-200 mt-1">
-                    {isEnglishCopy
-                      ? `Web checkout unavailable (${effectiveBillingCountry ?? 'Unsupported region'}): ${UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageEn}`
-                      : `Web 決済対象外地域（${effectiveBillingCountry ?? '非対応地域'}）: ${UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageJa}`}
+                    {t('info.taxUnsupported', {
+                      region: effectiveBillingCountry ?? t('info.unsupportedRegionFallback'),
+                      message: isEnglishCopy
+                        ? UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageEn
+                        : UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageJa,
+                    })}
                   </p>
                 ) : null}
                 {checkoutError && !isTaxUnsupportedRegion ? (
@@ -577,21 +515,18 @@ const CoachingInfoPage: React.FC = () => {
                     onClick={() => void handleSyncRegion()}
                   >
                     {syncingRegion
-                      ? isEnglishCopy
-                        ? 'Syncing region…'
-                        : '地域設定を更新中…'
-                      : isEnglishCopy
-                        ? `Sync account to ${normalizedGeoCountry} (${expectedSyncCurrency})`
-                        : `現在の地域（${normalizedGeoCountry} / ${expectedSyncCurrency}）に合わせる`}
+                      ? t('info.syncingRegion')
+                      : t('info.syncRegionButton', {
+                          country: normalizedGeoCountry ?? '',
+                          currency: expectedSyncCurrency,
+                        })}
                   </button>
                 ) : null}
               </div>
             ) : (
               <div className="rounded-lg border border-amber-500/40 bg-amber-950/30 p-4 space-y-3">
                 <p className="text-sm text-amber-100">
-                  {isEnglishCopy
-                    ? 'Coaching requires an active paid Premium membership. Start or upgrade to Premium first.'
-                    : 'コーチングのお申し込みには、有料 Premium 会員登録が必要です。'}
+                  {t('info.requirePremium')}
                 </p>
                 <button
                   type="button"
@@ -600,7 +535,7 @@ const CoachingInfoPage: React.FC = () => {
                     window.location.hash = '#pricing';
                   }}
                 >
-                  {isEnglishCopy ? 'Get Premium' : 'Premium を購入する'}
+                  {t('info.getPremium')}
                 </button>
               </div>
             )
@@ -612,47 +547,39 @@ const CoachingInfoPage: React.FC = () => {
           billingPayload !== null &&
           !canStartCoaching ? (
             <p className="text-sm text-amber-200">
-              {isEnglishCopy
-                ? 'Premium + Coaching is available after your paid Premium subscription starts, subject to eligibility.'
-                : '上位プランへのお申し込みには有料 Premium への移行と対象条件の確認が必要です。'}
+              {t('info.ineligiblePremium')}
             </p>
           ) : null}
 
           {inAppBrowserOnly || showAppleBillingNotice ? null : showWebCoachingAddonCheckout ? (
             <div className="rounded-xl border border-emerald-500/45 bg-emerald-950/30 p-5 space-y-3">
               <h2 className="text-base font-bold text-emerald-100">
-                {isEnglishCopy
-                  ? 'Upgrade to Premium + Coaching'
-                  : '上位プラン（プレミアム＋コーチング）へアップグレード'}
+                {t('info.upgradeTitle')}
               </h2>
               <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-                {isEnglishCopy
-                  ? `Switch immediately from your monthly Premium plan to Premium + Coaching (${bundlePriceLabel}). The prorated difference for the remaining billing period is charged now (the 7-day free trial does not apply to upgrades from Premium).`
-                  : `現在の月額プレミアムから上位プラン（プレミアム＋コーチング：${bundlePriceLabel}）へ即時アップグレードします。初回は残期間分の差額のみ日割り請求されます（既存プレミアム会員からのアップグレードは7日間無料の対象外です）。`}
+                {t('info.upgradeBody', { price: bundlePriceLabel })}
               </p>
               {upgradeSyncPending ? (
                 <div
                   role="status"
                   className="rounded-lg border border-sky-500/45 bg-sky-950/40 px-3.5 py-2.5 text-xs text-sky-100"
                 >
-                  {isEnglishCopy
-                    ? 'Your upgrade payment succeeded and is now syncing. Please do not submit payment again—refresh in a moment.'
-                    : 'アップグレード決済は完了し、契約状態を同期中です。再度のお支払いは不要ですので、少し待ってから画面を更新してください。'}
+                  {t('info.upgradeSyncPending')}
                 </div>
               ) : null}
               {upgradePreview ? (
                 <div className="rounded-lg border border-emerald-500/45 bg-slate-900/60 px-3.5 py-3 text-xs space-y-1.5">
                   <div className="flex items-center justify-between text-slate-200">
-                    <span>{isEnglishCopy ? 'Due today (prorated)' : '本日のご請求予定額（日割り）'}</span>
+                    <span>{t('info.dueToday')}</span>
                     <span className="font-bold text-emerald-200">
                       {formatPreviewMinor(upgradePreview.amountDueMinor, upgradePreview.currency)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-slate-300">
                     <span>
-                      {isEnglishCopy ? 'Next billing' : '次回更新'}
+                      {t('info.nextBilling')}
                       {upgradePreview.nextBillingDate
-                        ? ` (${new Date(upgradePreview.nextBillingDate).toLocaleDateString(isEnglishCopy ? 'en-US' : 'ja-JP')})`
+                        ? ` (${new Date(upgradePreview.nextBillingDate).toLocaleDateString(uiLocale)})`
                         : ''}
                     </span>
                     <span>
@@ -671,12 +598,8 @@ const CoachingInfoPage: React.FC = () => {
                   {checkoutBusy
                     ? '…'
                     : upgradePreview
-                      ? isEnglishCopy
-                        ? 'Confirm upgrade'
-                        : 'この内容でアップグレードを確定'
-                      : isEnglishCopy
-                        ? 'Review upgrade cost'
-                        : '日割り金額を確認して進む'}
+                      ? t('info.confirmUpgrade')
+                      : t('info.reviewUpgradeCost')}
                 </button>
                 {upgradePreview && !checkoutBusy ? (
                   <button
@@ -684,15 +607,18 @@ const CoachingInfoPage: React.FC = () => {
                     className="btn btn-outline"
                     onClick={() => setUpgradePreview(null)}
                   >
-                    {isEnglishCopy ? 'Cancel' : 'キャンセル'}
+                    {t('common.cancel')}
                   </button>
                 ) : null}
               </div>
               {isTaxUnsupportedRegion ? (
                 <p role="alert" className="text-xs text-amber-200 mt-2">
-                  {isEnglishCopy
-                    ? `Web checkout unavailable (${effectiveBillingCountry ?? 'Unsupported region'}): ${UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageEn}`
-                    : `Web 決済対象外地域（${effectiveBillingCountry ?? '非対応地域'}）: ${UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageJa}`}
+                  {t('info.taxUnsupported', {
+                    region: effectiveBillingCountry ?? t('info.unsupportedRegionFallback'),
+                    message: isEnglishCopy
+                      ? UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageEn
+                      : UNSUPPORTED_WEB_CHECKOUT_REGION_COPY.messageJa,
+                  })}
                 </p>
               ) : null}
               {checkoutError && !isTaxUnsupportedRegion ? (
@@ -701,9 +627,7 @@ const CoachingInfoPage: React.FC = () => {
             </div>
           ) : isPremiumMember && !coachingCheckoutFlagEnabled && !profile?.isAdmin ? (
             <p className="text-sm text-gray-400">
-              {isEnglishCopy
-                ? 'Coaching applications are not open yet. Please check back soon.'
-                : 'コーチングの申し込みは現在準備中です。'}
+              {t('info.applicationsClosedCheckBack')}
             </p>
           ) : null}
         </div>

@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { translate } from '@/i18n';
+import { useTranslation } from '@/i18n/useTranslation';
 import { FaChevronLeft, FaLock, FaMedal, FaTimes } from 'react-icons/fa';
 import GameHeader from '@/components/ui/GameHeader';
 import LoadingScreen from '@/components/ui/LoadingScreen';
@@ -23,10 +25,12 @@ import { syncAndToastUserBadges } from '@/utils/badgeToasts';
 import { FantasySoundManager } from '@/utils/FantasySoundManager';
 import { SurvivalMapAudio } from '@/utils/SurvivalMapAudio';
 
-const formatEarnedDate = (earnedAt: string, isEnglishCopy: boolean): string => {
+import type { AppLocale } from '@/i18n/locales';
+
+const formatEarnedDate = (earnedAt: string, locale: AppLocale, isEnglishCopy: boolean): string => {
   const date = new Date(earnedAt);
   if (Number.isNaN(date.getTime())) {
-    return isEnglishCopy ? 'Unknown' : '不明';
+    return translate(locale, 'community', 'achievements.unknownDate');
   }
   return date.toLocaleDateString(isEnglishCopy ? 'en-US' : 'ja-JP', {
     year: 'numeric',
@@ -53,6 +57,7 @@ const AchievementsPage: React.FC = () => {
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const { t } = useTranslation(audienceLocale, 'community');
 
   useEffect(() => {
     void loadBadgeI18nOverlay();
@@ -133,7 +138,7 @@ const AchievementsPage: React.FC = () => {
   };
 
   if (loading) {
-    return <LoadingScreen message={isEnglishCopy ? 'Loading titles...' : '称号を読み込み中...'} />;
+    return <LoadingScreen message={t('achievements.loading')} />;
   }
 
   return (
@@ -150,14 +155,12 @@ const AchievementsPage: React.FC = () => {
               }}
             >
               <FaChevronLeft className="w-3 h-3" aria-hidden />
-              <span>{isEnglishCopy ? 'Top' : 'トップへ'}</span>
+              <span>{t('achievements.top')}</span>
             </button>
             <div className="text-right">
-              <h1 className="text-2xl font-bold">{isEnglishCopy ? 'Titles' : '称号一覧'}</h1>
+              <h1 className="text-2xl font-bold">{t('achievements.pageTitle')}</h1>
               <p className="text-sm text-slate-400">
-                {isEnglishCopy
-                  ? `${earnedBadges.length}/${BADGE_TOTAL_COUNT} earned`
-                  : `${BADGE_TOTAL_COUNT}個中 ${earnedBadges.length}個 獲得`}
+                {t('achievements.countSummary', { total: BADGE_TOTAL_COUNT, earned: earnedBadges.length })}
               </p>
             </div>
           </div>
@@ -201,8 +204,8 @@ const AchievementsPage: React.FC = () => {
                           </div>
                           <div className="text-xs text-slate-400 mt-1 break-words">
                             {earned
-                              ? (isEnglishCopy ? 'Earned' : '獲得済み')
-                              : (isEnglishCopy ? 'Locked' : '未獲得')}
+                              ? (t('achievements.earned'))
+                              : (t('achievements.locked'))}
                           </div>
                         </div>
                       </div>
@@ -226,7 +229,7 @@ const AchievementsPage: React.FC = () => {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase text-amber-300">
-                  {isEnglishCopy ? 'Title detail' : '称号詳細'}
+                  {t('achievements.detailTitle')}
                 </p>
                 <h2 id="achievement-detail-title" className="text-xl font-bold mt-1">
                   {badgeDefinitionDisplayName(selectedBadge, audienceLocale)}
@@ -235,7 +238,7 @@ const AchievementsPage: React.FC = () => {
               <button
                 type="button"
                 className="rounded-full p-2 text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
-                aria-label={isEnglishCopy ? 'Close' : '閉じる'}
+                aria-label={t('achievements.close')}
                 onClick={() => setSelectedBadge(null)}
               >
                 <FaTimes aria-hidden />
@@ -253,17 +256,17 @@ const AchievementsPage: React.FC = () => {
 
             <dl className="mt-5 space-y-4 text-sm">
               <div>
-                <dt className="text-slate-400">{isEnglishCopy ? 'Condition' : '獲得条件'}</dt>
+                <dt className="text-slate-400">{t('achievements.condition')}</dt>
                 <dd className="mt-1 text-white">
                   {badgeDefinitionDisplayCondition(selectedBadge, audienceLocale)}
                 </dd>
               </div>
               <div>
-                <dt className="text-slate-400">{isEnglishCopy ? 'Earned date' : '獲得日'}</dt>
+                <dt className="text-slate-400">{t('achievements.earnedDate')}</dt>
                 <dd className="mt-1 text-white">
                   {selectedEarned
-                    ? formatEarnedDate(selectedEarned.earnedAt, isEnglishCopy)
-                    : (isEnglishCopy ? 'Not earned yet' : '未獲得')}
+                    ? formatEarnedDate(selectedEarned.earnedAt, audienceLocale, isEnglishCopy)
+                    : (t('achievements.notEarnedYet'))}
                 </dd>
               </div>
             </dl>

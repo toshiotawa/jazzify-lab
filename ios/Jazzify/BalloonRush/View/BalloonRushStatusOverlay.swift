@@ -42,7 +42,7 @@ struct BalloonRushStatusOverlay: View, Equatable {
     private var countLabel: String {
         let count = max(0, remainingCount)
         if locale == .ja {
-            return "残り\(count)個"
+            return L10n.t("balloon.remaining", locale: locale, namespace: "game", params: ["count": String(count)])
         }
         return "\(count) left"
     }

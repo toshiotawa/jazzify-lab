@@ -3,6 +3,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useToast } from '@/stores/toastStore';
 import { getTermsContent, type TermsLocale } from '@/components/legal/termsContent';
 import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useGeoStore } from '@/stores/geoStore';
 import { trackEvent } from '@/utils/analytics/ga';
 import { getMarketingEmailOptInCopy } from '@/utils/marketingEmailOptIn';
@@ -24,19 +25,20 @@ const ProfileWizard: React.FC = () => {
   });
   const isEnglishCopy = locale !== 'ja';
   const termsContent = getTermsContent({ variant: 'web', locale });
-  const modalTitle = isEnglishCopy ? 'Complete Your Profile' : 'プロフィール登録';
-  const nicknamePlaceholder = isEnglishCopy ? 'Nickname' : 'ニックネーム';
-  const nicknameRequiredToast = isEnglishCopy ? 'Please enter a nickname.' : 'ニックネームを入力してください';
-  const termsAgreementToast = isEnglishCopy ? 'Please agree to the Terms of Service.' : '利用規約に同意してください';
-  const profileCreatedToast = isEnglishCopy ? 'Profile created.' : 'プロフィールを作成しました';
-  const submitLabel = isEnglishCopy ? 'Save and start' : '登録して開始';
-  const instrumentLabel = isEnglishCopy ? 'Primary instrument' : '楽器';
-  const checkboxTextIntro = isEnglishCopy ? 'I agree to the ' : '';
-  const checkboxTextLinkSeparator = isEnglishCopy ? ' and ' : ' と ';
-  const checkboxTextSuffix = isEnglishCopy ? '' : ' に同意します';
-  const termsLinkLabel = isEnglishCopy ? 'Terms of Service' : '利用規約';
-  const privacyLinkLabel = isEnglishCopy ? 'Privacy Policy' : 'プライバシーポリシー';
-  const summaryUpdatedLabel = isEnglishCopy ? 'Last updated:' : '最終更新日:';
+  const { t } = useTranslation(locale, 'account');
+  const modalTitle = t('profile.completeTitle');
+  const nicknamePlaceholder = t('profile.nickname');
+  const nicknameRequiredToast = t('profile.nicknameRequired');
+  const termsAgreementToast = t('profile.termsRequired');
+  const profileCreatedToast = t('profile.created');
+  const submitLabel = t('profile.saveAndStart');
+  const instrumentLabel = t('profile.primaryInstrument');
+  const checkboxTextIntro = t('profile.agreeIntro');
+  const checkboxTextLinkSeparator = t('profile.agreeSeparator');
+  const checkboxTextSuffix = t('profile.agreeSuffix');
+  const termsLinkLabel = t('profile.termsLink');
+  const privacyLinkLabel = t('profile.privacyLink');
+  const summaryUpdatedLabel = t('profile.lastUpdated');
   const marketingOptInCopy = getMarketingEmailOptInCopy(locale);
   const marketingOptInLabel = marketingOptInCopy.label;
   const marketingOptInDescription = marketingOptInCopy.signupDescription;
@@ -78,6 +80,7 @@ const ProfileWizard: React.FC = () => {
             value={instrumentId}
             onChange={setInstrumentId}
             isEnglishCopy={isEnglishCopy}
+            locale={locale}
           />
         </label>
         <div className="border border-white/10 bg-slate-900/60 rounded-lg p-3 space-y-2 text-left">

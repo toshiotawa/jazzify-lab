@@ -8,7 +8,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { cn } from '@/utils/cn';
 import { SurvivalDifficulty, DifficultyConfig, SurvivalCharacter } from './SurvivalTypes';
 import { useAuthStore } from '@/stores/authStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useGeoStore } from '@/stores/geoStore';
 import {
   DEFAULT_SURVIVAL_RANDOM_BGM_URL,
@@ -265,6 +266,8 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore(state => state.country);
   const isEnglishCopy = shouldUseEnglishCopy({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const audienceLocale = resolveAudienceLocale({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const { t } = useTranslation(audienceLocale, 'game');
   const isDomesticStandard = profile?.rank === 'standard';
 
   // 状態管理
@@ -394,7 +397,7 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
       )}>
         <div className="text-white text-center">
           <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-white mx-auto mb-4" />
-          <p className="text-lg">{isEnglishCopy ? 'Loading...' : '読み込み中...'}</p>
+          <p className="text-lg">{t('survival.loading')}</p>
         </div>
       </div>
     );
@@ -411,14 +414,14 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
                 <span>FREE PLAY</span>
               </h1>
               <p className="text-gray-400 text-sm sm:text-base font-sans">
-                {isEnglishCopy ? 'Choose your challenge!' : '自由に挑戦！'}
+                {t('survival.selectHeroTitle')}
               </p>
             </div>
             <button
               onClick={onBackToMenu}
               className="px-4 sm:px-6 py-2 sm:py-3 bg-gray-700 hover:bg-gray-600 rounded-lg font-medium transition-colors text-sm sm:text-base font-sans"
             >
-              {isEnglishCopy ? 'Back' : '戻る'}
+              {t('controls.back')}
             </button>
           </div>
         </div>
@@ -431,13 +434,11 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
             <div className="flex items-center space-x-2 mb-1">
               <FaBolt className="text-yellow-400 text-sm" />
               <h3 className="text-sm font-semibold font-sans">
-                {isEnglishCopy ? 'Choose your challenge!' : '好きな設定で挑戦しよう！'}
+                {t('survival.selectHeroHeading')}
               </h3>
             </div>
             <p className="text-gray-400 text-xs sm:text-sm font-sans">
-              {isEnglishCopy
-                ? 'Pick your character and difficulty level freely. Your high scores will be recorded.'
-                : 'キャラクターと難易度を自由に選んで挑戦できます。ハイスコアが記録されます。'}
+              {t('survival.selectHeroDesc')}
             </p>
           </div>
         </div>
@@ -472,11 +473,19 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
                         {DIFFICULTY_DISPLAY[difficulty]}
                       </h2>
                       <span className={cn('text-xs px-2 py-0.5 rounded-full font-sans', colors.badge, 'text-white')}>
-                        {characters.length} {isEnglishCopy ? 'characters' : 'キャラ'}
+                        {t('survival.charactersCount', { count: characters.length })}
                       </span>
                     </div>
                     <p className="text-gray-400 text-sm font-sans mt-1">
-                      {isEnglishCopy ? (config.descriptionEn || DIFFICULTY_DESCRIPTIONS_EN[difficulty]) : config.description}
+                      {difficulty === 'veryeasy'
+                        ? t('survival.diffDescVeryEasy')
+                        : difficulty === 'easy'
+                          ? t('survival.diffDescEasy')
+                          : difficulty === 'normal'
+                            ? t('survival.diffDescNormal')
+                            : difficulty === 'hard'
+                              ? t('survival.diffDescHard')
+                              : t('survival.diffDescExtreme')}
                     </p>
                   </div>
                   <div className={cn(
@@ -545,10 +554,10 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
                             {score && score.survivalTimeSeconds > 0 && (
                               <div className="w-full rounded-md border border-yellow-400/20 bg-black/30 px-2 py-1 text-[10px] sm:text-xs">
                                 <div className="font-semibold text-yellow-400">
-                                  {isEnglishCopy ? 'Best' : 'ベスト'}: {formatTime(score.survivalTimeSeconds)}
+                                  {t('survival.best')}: {formatTime(score.survivalTimeSeconds)}
                                 </div>
                                 <div className="text-gray-400 font-stat">
-                                  Lv.{score.finalLevel} / {score.enemiesDefeated} {isEnglishCopy ? 'kills' : '撃破'}
+                                  Lv.{score.finalLevel} / {score.enemiesDefeated} {t('survival.killsUnit')}
                                 </div>
                               </div>
                             )}
@@ -557,7 +566,7 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
                             <div className="flex flex-wrap gap-1 justify-center">
                               {character.noMagic && (
                                 <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-red-900/60 text-red-300 font-sans">
-                                  {isEnglishCopy ? 'No Magic' : '魔法不可'}
+                                  {t('survival.noMagic')}
                                 </span>
                               )}
                               {character.permanentEffects.length > 0 && character.permanentEffects.map((eff, i) => (
@@ -567,12 +576,12 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
                               ))}
                               {character.abColumnMagic && (
                                 <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-indigo-900/60 text-indigo-300 font-sans">
-                                  {isEnglishCopy ? 'AB Magic' : 'AB列魔法'}
+                                  {t('survival.abMagic')}
                                 </span>
                               )}
                               {character.bonusChoiceCount > 3 && (
                                 <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-yellow-900/60 text-yellow-300 font-sans">
-                                  {isEnglishCopy ? `${character.bonusChoiceCount} Choices` : `${character.bonusChoiceCount}択`}
+                                  {t('survival.choicesCount', { count: character.bonusChoiceCount })}
                                 </span>
                               )}
                               {character.initialSkills.autoSelect && (
@@ -605,51 +614,47 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
           {/* セクションタイトル */}
           <h2 className="text-xl sm:text-2xl font-bold text-white font-sans text-center flex items-center justify-center gap-2">
             <span className="text-yellow-400">📖</span>
-            {isEnglishCopy ? 'SURVIVAL GUIDE' : 'サバイバル攻略ガイド'}
+            {t('survival.guideTitle')}
           </h2>
 
           {/* 基本操作 */}
           <div className="bg-gradient-to-br from-gray-800/60 to-gray-900/60 rounded-xl p-4 border border-blue-500/30">
             <h3 className="text-base font-bold text-blue-400 mb-3 font-sans flex items-center gap-2">
-              🎮 {isEnglishCopy ? 'Controls' : '基本操作'}
+              🎮 {t('survival.guideControls')}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-gray-300 font-sans">
               <div className="flex items-center gap-2 bg-black/30 rounded-lg p-2">
                 <span className="bg-gray-700 px-2 py-1 rounded font-mono text-xs">W A S D</span>
-                <span>{isEnglishCopy ? 'Move your character' : 'キャラクター移動'}</span>
+                <span>{t('survival.guideMove')}</span>
               </div>
               <div className="flex items-center gap-2 bg-black/30 rounded-lg p-2">
                 <span className="text-xl">🎹</span>
-                <span>{isEnglishCopy ? 'Play chords to attack' : 'コード演奏で攻撃発動'}</span>
+                <span>{t('survival.guideAttack')}</span>
               </div>
             </div>
             <p className="mt-2 text-xs text-gray-400 font-sans">
-              {isEnglishCopy
-                ? 'Complete a chord shown in a slot (Shot/Punch/Magic) to trigger its skill. Chords stay on screen until you finish them.'
-                : '画面下のスロット（Shot/Punch/Magic）に表示されたコードの構成音をすべて弾くとスキルが発動します。コードは発動するまでスロットに残り続けます。'}
+              {t('survival.guideSlotNote')}
             </p>
           </div>
 
           {/* WAVEシステム */}
           <div className="bg-gradient-to-br from-gray-800/60 to-gray-900/60 rounded-xl p-4 border border-red-500/30">
             <h3 className="text-base font-bold text-red-400 mb-3 font-sans flex items-center gap-2">
-              🌊 {isEnglishCopy ? 'WAVE System' : 'WAVEシステム'}
+              🌊 {t('survival.guideWave')}
             </h3>
             <div className="space-y-2 text-sm text-gray-300 font-sans">
               <div className="grid grid-cols-2 gap-2">
                 <div className="bg-black/30 rounded-lg p-2 text-center">
                   <div className="text-lg font-bold text-red-400">1:00</div>
-                  <div className="text-xs text-gray-500">{isEnglishCopy ? 'Time per WAVE' : '1WAVEの制限時間'}</div>
+                  <div className="text-xs text-gray-500">{t('survival.guideWaveTime')}</div>
                 </div>
                 <div className="bg-black/30 rounded-lg p-2 text-center">
                   <div className="text-lg font-bold text-red-400">1~50</div>
-                  <div className="text-xs text-gray-500">{isEnglishCopy ? 'Kill quota per WAVE' : '1WAVEの撃破ノルマ'}</div>
+                  <div className="text-xs text-gray-500">{t('survival.guideWaveQuota')}</div>
                 </div>
               </div>
               <p className="text-xs text-gray-400">
-                {isEnglishCopy
-                  ? 'Each WAVE lasts 1 minute. WAVE 1-5: 1 kill, WAVE 6-9: 5 kills, WAVE 10-19: 20 kills, WAVE 20+: 50 kills. Failure to meet the quota results in Game Over. Enemies get stronger each WAVE.'
-                  : '各WAVEは1分間。WAVE1~5は1体、WAVE6~9は5体、WAVE10~19は20体、WAVE20以降は50体が撃破ノルマです。ノルマ未達成でゲームオーバー。WAVEが進むごとに敵が強くなります。'}
+                {t('survival.guideWaveDesc')}
               </p>
             </div>
           </div>
@@ -657,74 +662,72 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
           {/* 4スロットシステム */}
           <div className="bg-gradient-to-br from-gray-800/60 to-gray-900/60 rounded-xl p-4 border border-purple-500/30">
             <h3 className="text-base font-bold text-purple-400 mb-3 font-sans flex items-center gap-2">
-              🎵 {isEnglishCopy ? 'Slot System (Shot/Punch/Magic)' : 'スロットシステム（Shot/Punch/Magic）'}
+              🎵 {t('survival.guideSlots')}
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-sans">
               <div className="bg-blue-900/30 rounded-lg p-2 border border-blue-500/20">
                 <div className="font-bold text-blue-400 mb-1">🔫 Shot</div>
-                <div className="text-gray-300">{isEnglishCopy ? 'Ranged shots' : '遠距離弾'}</div>
-                <div className="text-gray-500 mt-1">{isEnglishCopy ? 'Clockwise bullets' : '時計方向に弾を発射'}</div>
+                <div className="text-gray-300">{t('survival.guideShot')}</div>
+                <div className="text-gray-500 mt-1">{t('survival.guideShotSub')}</div>
               </div>
               <div className="bg-orange-900/30 rounded-lg p-2 border border-orange-500/20">
                 <div className="font-bold text-orange-400 mb-1">👊 Punch</div>
-                <div className="text-gray-300">{isEnglishCopy ? 'Melee attack' : '近接攻撃'}</div>
-                <div className="text-gray-500 mt-1">{isEnglishCopy ? 'AoE + knockback' : '範囲攻撃＋ノックバック'}</div>
+                <div className="text-gray-300">{t('survival.guidePunch')}</div>
+                <div className="text-gray-500 mt-1">{t('survival.guidePunchSub')}</div>
               </div>
               <div className="bg-purple-900/30 rounded-lg p-2 border border-purple-500/20">
                 <div className="font-bold text-purple-400 mb-1">🪄 Magic</div>
-                <div className="text-gray-300">{isEnglishCopy ? 'Magic (unlockable)' : '魔法（解放制）'}</div>
-                <div className="text-gray-500 mt-1">{isEnglishCopy ? 'Random magic' : 'ランダム魔法発動'}</div>
+                <div className="text-gray-300">{t('survival.guideMagicSlot')}</div>
+                <div className="text-gray-500 mt-1">{t('survival.guideMagicSub')}</div>
               </div>
               <div className="bg-pink-900/30 rounded-lg p-2 border border-pink-500/20">
                 <div className="font-bold text-pink-400 mb-1">✨ Magic</div>
-                <div className="text-gray-300">{isEnglishCopy ? 'Magic (unlockable)' : '魔法（解放制）'}</div>
-                <div className="text-gray-500 mt-1">{isEnglishCopy ? 'Random magic' : 'ランダム魔法発動'}</div>
+                <div className="text-gray-300">{t('survival.guideMagicSlot')}</div>
+                <div className="text-gray-500 mt-1">{t('survival.guideMagicSub')}</div>
               </div>
             </div>
             <p className="mt-2 text-xs text-gray-400 font-sans">
-              {isEnglishCopy
-                ? 'Magic slots unlock when you acquire magic skills via level-up. Some characters convert Shot/Punch slots to magic too.'
-                : 'Magicスロットはレベルアップで魔法を取得すると解放されます。キャラクターによってはShot/Punchスロットも魔法化されます。魔法スロットにはクールダウンがあります（基本10秒、RELOAD値で短縮）。'}
+              {t('survival.guideMagicNote')}
             </p>
           </div>
 
           {/* 能力値の詳細 */}
           <div className="bg-gradient-to-br from-gray-800/60 to-gray-900/60 rounded-xl p-4 border border-green-500/30">
             <h3 className="text-base font-bold text-green-400 mb-3 font-sans flex items-center gap-2">
-              📊 {isEnglishCopy ? 'Stats Details' : '能力値の詳細'}
+              📊 {t('survival.guideStats')}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-sans">
               <div className="flex items-start gap-2 bg-black/30 rounded-lg p-2">
                 <span className="text-blue-400 font-bold min-w-[80px]">Shot ATK</span>
-                <span className="text-gray-300">{isEnglishCopy ? '+1 = +10 ranged damage' : '+1ごとに遠距離ダメージ+10'}</span>
+                <span className="text-gray-300">{t('survival.guideStatShot')}</span>
               </div>
               <div className="flex items-start gap-2 bg-black/30 rounded-lg p-2">
                 <span className="text-orange-400 font-bold min-w-[80px]">Punch ATK</span>
-                <span className="text-gray-300">{isEnglishCopy ? '+1 = +10 melee damage' : '+1ごとに近接ダメージ+10'}</span>
+                <span className="text-gray-300">{t('survival.guideStatPunch')}</span>
               </div>
               <div className="flex items-start gap-2 bg-black/30 rounded-lg p-2">
                 <span className="text-purple-400 font-bold min-w-[80px]">Magic ATK</span>
-                <span className="text-gray-300">{isEnglishCopy ? '+1 = +10 magic damage, boosts Buffer/Debuffer' : '+1ごとに魔法ダメージ+10。バフ・デバフ効果も強化'}</span>
+                <span className="text-gray-300">{t('survival.guideStatMagic')}</span>
               </div>
               <div className="flex items-start gap-2 bg-black/30 rounded-lg p-2">
                 <span className="text-green-400 font-bold min-w-[80px]">SPEED</span>
-                <span className="text-gray-300">{isEnglishCopy ? 'Movement speed' : '移動速度。高いほど敵を避けやすい'}</span>
+                <span className="text-gray-300">{t('survival.guideStatSpeed')}</span>
               </div>
               <div className="flex items-start gap-2 bg-black/30 rounded-lg p-2">
                 <span className="text-gray-300 font-bold min-w-[80px]">DEF</span>
-                <span className="text-gray-300">{isEnglishCopy ? 'Reduces incoming damage' : '被ダメージ軽減（DEF×0.5を減算）'}</span>
+                <span className="text-gray-300">{t('survival.guideStatDef')}</span>
               </div>
               <div className="flex items-start gap-2 bg-black/30 rounded-lg p-2">
                 <span className="text-cyan-400 font-bold min-w-[80px]">TIME</span>
-                <span className="text-gray-300">{isEnglishCopy ? '+1 = +2sec effect duration' : '+1ごとに魔法効果時間+2秒'}</span>
+                <span className="text-gray-300">{t('survival.guideStatTime')}</span>
               </div>
               <div className="flex items-start gap-2 bg-black/30 rounded-lg p-2">
                 <span className="text-yellow-400 font-bold min-w-[80px]">RELOAD</span>
-                <span className="text-gray-300">{isEnglishCopy ? '+1 = -0.7sec cooldown (min 6sec)' : '+1ごとにクールダウン-0.7秒（最短6秒）'}</span>
+                <span className="text-gray-300">{t('survival.guideStatReload')}</span>
               </div>
               <div className="flex items-start gap-2 bg-black/30 rounded-lg p-2">
                 <span className="text-emerald-400 font-bold min-w-[80px]">LUCK</span>
-                <span className="text-gray-300">{isEnglishCopy ? '+1 = +0.5% lucky chance (base 6%, max 26%)' : '+1ごとに幸運率+0.5%（基本6%、最大26%）'}</span>
+                <span className="text-gray-300">{t('survival.guideStatLuck')}</span>
               </div>
             </div>
           </div>
@@ -732,29 +735,27 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
           {/* 運（LUCK）の詳細 */}
           <div className="bg-gradient-to-br from-gray-800/60 to-gray-900/60 rounded-xl p-4 border border-emerald-500/30">
             <h3 className="text-base font-bold text-emerald-400 mb-3 font-sans flex items-center gap-2">
-              🍀 {isEnglishCopy ? 'Luck System' : '幸運（LUCK）システム'}
+              🍀 {t('survival.guideLuck')}
             </h3>
             <p className="text-xs text-gray-400 font-sans mb-2">
-              {isEnglishCopy
-                ? 'Each action has a chance to trigger a Lucky effect. Base 6% + LUCK × 0.5% (capped at 26% with LUCK 40).'
-                : '攻撃や魔法発動時に一定確率で「幸運」が発動します。基本確率6%＋LUCK値×0.5%（LUCK 40で最大26%）。'}
+              {t('survival.guideLuckDesc')}
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-sans">
               <div className="bg-emerald-900/20 rounded-lg p-2 text-center border border-emerald-500/20">
                 <div className="text-emerald-400 font-bold">x1.7</div>
-                <div className="text-gray-400">{isEnglishCopy ? 'Damage boost' : 'ダメージ強化'}</div>
+                <div className="text-gray-400">{t('survival.guideLuckDmg')}</div>
               </div>
               <div className="bg-emerald-900/20 rounded-lg p-2 text-center border border-emerald-500/20">
                 <div className="text-emerald-400 font-bold">0</div>
-                <div className="text-gray-400">{isEnglishCopy ? 'No damage taken' : '被ダメージ0'}</div>
+                <div className="text-gray-400">{t('survival.guideLuckNoDmg')}</div>
               </div>
               <div className="bg-emerald-900/20 rounded-lg p-2 text-center border border-emerald-500/20">
                 <div className="text-emerald-400 font-bold">x1/3</div>
-                <div className="text-gray-400">{isEnglishCopy ? 'Reload time' : '魔法リロード1/3'}</div>
+                <div className="text-gray-400">{t('survival.guideLuckReload')}</div>
               </div>
               <div className="bg-emerald-900/20 rounded-lg p-2 text-center border border-emerald-500/20">
                 <div className="text-emerald-400 font-bold">x2</div>
-                <div className="text-gray-400">{isEnglishCopy ? 'Effect duration' : '効果時間2倍'}</div>
+                <div className="text-gray-400">{t('survival.guideLuckTime')}</div>
               </div>
             </div>
           </div>
@@ -762,55 +763,53 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
           {/* 魔法スキル */}
           <div className="bg-gradient-to-br from-gray-800/60 to-gray-900/60 rounded-xl p-4 border border-indigo-500/30">
             <h3 className="text-base font-bold text-indigo-400 mb-3 font-sans flex items-center gap-2">
-              🪄 {isEnglishCopy ? 'Magic Skills' : '魔法スキル詳細'}
+              🪄 {t('survival.guideMagicList')}
             </h3>
             <p className="text-xs text-gray-400 font-sans mb-2">
-              {isEnglishCopy
-                ? 'Magic can be leveled up to Lv3. Higher levels increase damage/effects and base duration (5/10/15 sec). TIME stat adds +2 sec per point.'
-                : '魔法はLv3まで強化可能。レベルが上がると基礎効果時間が延長（5→10→15秒）し、ダメージや効果が増加します。TIME値は+1につき効果時間+2秒。'}
+              {t('survival.guideMagicIntro')}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-sans">
               <div className="bg-yellow-900/20 rounded-lg p-2 border border-yellow-500/20">
                 <div className="flex items-center gap-1 mb-1">
                   <span>⚡</span><span className="font-bold text-yellow-400">THUNDER</span>
                 </div>
-                <div className="text-gray-300">{isEnglishCopy ? 'Hits ALL enemies. Damage: 30/50/70 + Magic ATK' : '全敵にダメージ。威力: 30/50/70＋Magic ATKボーナス'}</div>
+                <div className="text-gray-300">{t('survival.guideMagicThunder')}</div>
               </div>
               <div className="bg-cyan-900/20 rounded-lg p-2 border border-cyan-500/20">
                 <div className="flex items-center gap-1 mb-1">
                   <span>❄️</span><span className="font-bold text-cyan-400">ICE</span>
                 </div>
-                <div className="text-gray-300">{isEnglishCopy ? 'Freezes all enemies. Duration scales with level' : '全敵を凍結。効果時間はレベルとTIMEで延長'}</div>
+                <div className="text-gray-300">{t('survival.guideMagicIce')}</div>
               </div>
               <div className="bg-red-900/20 rounded-lg p-2 border border-red-500/20">
                 <div className="flex items-center gap-1 mb-1">
                   <span>🔥</span><span className="font-bold text-red-400">FIRE</span>
                 </div>
-                <div className="text-gray-300">{isEnglishCopy ? 'Flame vortex around you. AoE: 130/160/190px. Damage: 25/40/55 + Magic ATK' : '周囲に炎の渦。範囲: 130/160/190px。威力: 25/40/55＋Magic ATK'}</div>
+                <div className="text-gray-300">{t('survival.guideMagicFire')}</div>
               </div>
               <div className="bg-green-900/20 rounded-lg p-2 border border-green-500/20">
                 <div className="flex items-center gap-1 mb-1">
                   <span>💚</span><span className="font-bold text-green-400">HEAL</span>
                 </div>
-                <div className="text-gray-300">{isEnglishCopy ? 'Recover HP. Amount: 30/40/50% of max HP' : 'HP回復。回復量: 最大HPの30/40/50%'}</div>
+                <div className="text-gray-300">{t('survival.guideMagicHeal')}</div>
               </div>
               <div className="bg-blue-900/20 rounded-lg p-2 border border-blue-500/20">
                 <div className="flex items-center gap-1 mb-1">
                   <span>⬆️</span><span className="font-bold text-blue-400">BUFFER</span>
                 </div>
-                <div className="text-gray-300">{isEnglishCopy ? 'Damage multiplier: 1.4x/1.8x/2.2x + capped Magic ATK bonus' : '攻撃倍率: 1.4/1.8/2.2倍＋Magic ATK補正（上限あり）'}</div>
+                <div className="text-gray-300">{t('survival.guideMagicBuffer')}</div>
               </div>
               <div className="bg-violet-900/20 rounded-lg p-2 border border-violet-500/20">
                 <div className="flex items-center gap-1 mb-1">
                   <span>⬇️</span><span className="font-bold text-violet-400">DEBUFFER</span>
                 </div>
-                <div className="text-gray-300">{isEnglishCopy ? 'Reduce enemy DEF and boost damage. Scales with level + Magic ATK (capped).' : '敵DEF低下＋与ダメ増加。レベルとMagic ATKで強化（上限あり）。'}</div>
+                <div className="text-gray-300">{t('survival.guideMagicDebuffer')}</div>
               </div>
               <div className="bg-amber-900/20 rounded-lg p-2 border border-amber-500/20 sm:col-span-2">
                 <div className="flex items-center gap-1 mb-1">
                   <span>💡</span><span className="font-bold text-amber-400">HINT</span>
                 </div>
-                <div className="text-gray-300">{isEnglishCopy ? 'Shows chord notes on keyboard. Highlights the current slot\'s composition notes.' : 'コードの構成音を鍵盤上にハイライト表示。入力中のスロットの構成音がわかるようになります。'}</div>
+                <div className="text-gray-300">{t('survival.guideMagicHint')}</div>
               </div>
             </div>
           </div>
@@ -818,31 +817,31 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
           {/* 条件付きスキル */}
           <div className="bg-gradient-to-br from-gray-800/60 to-gray-900/60 rounded-xl p-4 border border-amber-500/30">
             <h3 className="text-base font-bold text-amber-400 mb-3 font-sans flex items-center gap-2">
-              ⚔️ {isEnglishCopy ? 'Conditional Skills' : '条件付きスキル'}
+              ⚔️ {t('survival.guideCondSkills')}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-sans">
               <div className="bg-red-900/20 rounded-lg p-3 border border-red-500/20">
                 <div className="flex items-center gap-1 mb-2">
-                  <span>🩸</span><span className="font-bold text-red-400">{isEnglishCopy ? 'Haisui no Jin' : '背水の陣'}</span>
+                  <span>🩸</span><span className="font-bold text-red-400">{t('survival.skillLastStand')}</span>
                 </div>
-                <div className="text-gray-400 mb-1">{isEnglishCopy ? 'Trigger: HP ≤ 15%' : '発動条件: HP 15%以下'}</div>
+                <div className="text-gray-400 mb-1">{t('survival.condLastStandTrigger')}</div>
                 <ul className="text-gray-300 space-y-0.5 list-disc list-inside">
-                  <li>{isEnglishCopy ? 'ATK x1.6' : 'ABC攻撃力 1.6倍'}</li>
+                  <li>{t('survival.condLastStandAtk')}</li>
                   <li>{isEnglishCopy ? 'SPEED +6' : 'SPEED +6'}</li>
-                  <li>{isEnglishCopy ? 'RELOAD x0.7' : 'リロード0.7倍'}</li>
-                  <li>{isEnglishCopy ? 'TIME x1.6' : '効果時間1.6倍'}</li>
-                  <li className="text-red-400">{isEnglishCopy ? 'DEF = 0' : 'DEF 0（防御なし）'}</li>
+                  <li>{t('survival.condLastStandReload')}</li>
+                  <li>{t('survival.condLastStandTime')}</li>
+                  <li className="text-red-400">{t('survival.condLastStandDef')}</li>
                 </ul>
               </div>
               <div className="bg-yellow-900/20 rounded-lg p-3 border border-yellow-500/20">
                 <div className="flex items-center gap-1 mb-2">
-                  <span>😊</span><span className="font-bold text-yellow-400">{isEnglishCopy ? 'Peak Condition' : '絶好調'}</span>
+                  <span>😊</span><span className="font-bold text-yellow-400">{t('survival.skillPeak')}</span>
                 </div>
-                <div className="text-gray-400 mb-1">{isEnglishCopy ? 'Trigger: HP = MAX' : '発動条件: HP満タン'}</div>
+                <div className="text-gray-400 mb-1">{t('survival.condPeakTrigger')}</div>
                 <ul className="text-gray-300 space-y-0.5 list-disc list-inside">
-                  <li>{isEnglishCopy ? 'ATK x1.18' : 'ABC攻撃力 1.18倍'}</li>
-                  <li>{isEnglishCopy ? 'TIME x1.4' : '効果時間1.4倍'}</li>
-                  <li>{isEnglishCopy ? 'RELOAD x0.8' : 'リロード0.8倍'}</li>
+                  <li>{t('survival.condPeakAtk')}</li>
+                  <li>{t('survival.condPeakTime')}</li>
+                  <li>{t('survival.condPeakReload')}</li>
                 </ul>
               </div>
             </div>
@@ -851,18 +850,14 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
           {/* レベルアップ */}
           <div className="bg-gradient-to-br from-gray-800/60 to-gray-900/60 rounded-xl p-4 border border-yellow-500/30">
             <h3 className="text-base font-bold text-yellow-400 mb-3 font-sans flex items-center gap-2">
-              ⭐ {isEnglishCopy ? 'Level Up' : 'レベルアップ'}
+              ⭐ {t('survival.guideLevelUp')}
             </h3>
             <div className="space-y-2 text-xs text-gray-300 font-sans">
               <p>
-                {isEnglishCopy
-                  ? 'Defeat enemies to drop EXP coins. Collect them to level up. Each level-up lets you choose a bonus from 3 options (some characters get 5 options). Play the shown chord to select. 10-second time limit - no pick = no bonus.'
-                  : '敵を倒すとEXPコインが出現。拾うと経験値が溜まりレベルアップします。レベルアップ時に3つ（キャラによっては5つ）のボーナスから1つ選択できます。表示されたコードを演奏して選択。10秒で時間切れ（ボーナスなし）。'}
+                {t('survival.guideLevelUpDesc1')}
               </p>
               <p>
-                {isEnglishCopy
-                  ? 'Every 10 levels, character-specific bonuses are automatically applied. Build your stats and skills strategically!'
-                  : 'レベル10ごとにキャラクター固有のボーナスが自動付与されます。ステータスとスキルを戦略的に育てましょう！'}
+                {t('survival.guideLevelUpDesc2')}
               </p>
             </div>
           </div>
@@ -875,7 +870,7 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <button
             type="button"
-            aria-label={isEnglishCopy ? 'Close modal' : 'モーダルを閉じる'}
+            aria-label={t('survival.closeModalAria')}
             className="absolute inset-0 bg-black/70"
             onClick={() => setIsPlanRestrictionModalOpen(false)}
           />
@@ -886,10 +881,10 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
             className="relative w-full max-w-sm rounded-xl border border-yellow-500/40 bg-gray-900 p-5 text-white shadow-xl"
           >
             <h3 id="survival-plan-restriction-title" className="text-lg font-bold text-yellow-300 font-sans">
-              {isEnglishCopy ? 'Character Locked' : 'キャラクター制限'}
+              {t('survival.charLocked')}
             </h3>
             <p className="mt-3 text-sm text-gray-200 font-sans">
-              {isEnglishCopy ? 'Only Premium plan or higher can select this character.' : 'ファイ以外のキャラクターはプレミアムプラン以上のみ選択できます。'}
+              {t('survival.charLockedDesc')}
             </p>
             <div className="mt-5 flex justify-end gap-3">
               <button
@@ -900,14 +895,14 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
                 }}
                 className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-500"
               >
-                {isEnglishCopy ? 'Upgrade Plan' : 'プランのアップグレード'}
+                {t('survival.upgradePlan')}
               </button>
               <button
                 type="button"
                 onClick={() => setIsPlanRestrictionModalOpen(false)}
                 className="rounded-lg bg-yellow-500 px-4 py-2 text-sm font-semibold text-black transition-colors hover:bg-yellow-400"
               >
-                {isEnglishCopy ? 'Close' : '閉じる'}
+                {t('controls.close')}
               </button>
             </div>
           </div>
@@ -916,9 +911,7 @@ const SurvivalStageSelect: React.FC<SurvivalStageSelectProps> = ({
 
       {/* フッター */}
       <div className="text-center text-white text-xs sm:text-sm opacity-50 pb-6 font-sans">
-        {isEnglishCopy
-          ? 'Complete chords to unleash powerful attacks!'
-          : 'コードを完成させて強力な攻撃を放て！'}
+        {t('survival.tagline')}
       </div>
     </div>
   );

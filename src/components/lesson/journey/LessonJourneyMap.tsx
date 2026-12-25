@@ -7,6 +7,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import { Course, Lesson } from '@/types';
 import { lessonDisplayBlockName, lessonDisplayTitle } from '@/utils/lessonCopy';
 import { courseDisplayTitle } from '@/utils/courseCopy';
@@ -60,6 +61,7 @@ const LessonJourneyMap: React.FC<LessonJourneyMapProps> = ({
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const { t } = useTranslation(audienceLocale, 'learning');
   const viewportRef = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState({ width: JOURNEY_LOGICAL_WIDTH, height: VIEWPORT_FALLBACK_HEIGHT });
   const [isMobileLayout, setIsMobileLayout] = useState<boolean>(() => {
@@ -359,10 +361,10 @@ const LessonJourneyMap: React.FC<LessonJourneyMapProps> = ({
       if (!lesson) return '';
       const state = accessGraph.lessonStates[lessonId];
       const statusLabel = state?.isCompleted
-        ? isEnglishCopy ? 'cleared' : 'クリア済み'
+        ? t('quests.statusCleared')
         : state?.isUnlocked
-          ? isEnglishCopy ? 'available' : '挑戦可能'
-          : isEnglishCopy ? 'locked' : '未解放';
+          ? t('quests.statusAvailable')
+          : t('quests.statusLocked');
       return `${lessonDisplayTitle(lesson, isEnglishCopy, audienceLocale)} (${statusLabel})`;
     },
     [lessonsById, accessGraph, isEnglishCopy],
@@ -373,7 +375,7 @@ const LessonJourneyMap: React.FC<LessonJourneyMapProps> = ({
     [lessons, accessGraph],
   );
 
-  const goalLabel = isEnglishCopy ? 'Course Goal' : 'コースゴール';
+  const goalLabel = t('courses.goalLabel');
 
   return (
     <div className="relative w-full">
@@ -555,7 +557,7 @@ const LessonJourneyMap: React.FC<LessonJourneyMapProps> = ({
         <div className="fixed inset-0 z-40 flex items-end md:hidden" role="dialog" aria-modal="true">
           <button
             type="button"
-            aria-label={isEnglishCopy ? 'Close lesson detail' : 'レッスン詳細を閉じる'}
+            aria-label={t('quests.closeDetail')}
             className="absolute inset-0 bg-black/70"
             onClick={handleCloseMobileDetail}
           />

@@ -193,7 +193,7 @@ struct SurvivalGameView: View {
         GameLaunchLoadingOverlay(
             locale: locale,
             tint: .yellow,
-            message: locale == .ja ? "ステージを準備中…" : "Preparing stage…"
+            message: L10n.t("defense.preparingStage", locale: locale, namespace: "game")
         )
     }
 
@@ -202,10 +202,10 @@ struct SurvivalGameView: View {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 40))
                 .foregroundStyle(.yellow)
-            Text(loadError ?? (locale == .ja ? "読み込みに失敗しました" : "Failed to load"))
+            Text(loadError ?? (L10n.t("survival.loadFailed", locale: locale, namespace: "game")))
                 .foregroundStyle(.white)
             Button(action: { onClose() }) {
-                Text(locale == .ja ? "マップに戻る" : "Back to Map")
+                Text(L10n.t("survival.backToMap", locale: locale, namespace: "game"))
                     .font(.headline)
                     .foregroundStyle(.black)
                     .padding(.horizontal, 24)
@@ -1063,7 +1063,7 @@ private struct SurvivalCodeRunSettingsSheet: View {
                 VStack(spacing: 18) {
                     if let onApplyHintModeAndRestart {
                         Button(action: { onApplyHintModeAndRestart(!hintMode); onClose() }) {
-                            Text(hintMode ? (locale == .ja ? "本番で再開" : "Restart Performance") : (locale == .ja ? "HINTで再開" : "Restart with HINT"))
+                            Text(hintMode ? L10n.t("survival.restartPerformance", locale: locale, namespace: "game") : L10n.t("survival.restartHint", locale: locale, namespace: "game"))
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
                         }
@@ -1071,7 +1071,7 @@ private struct SurvivalCodeRunSettingsSheet: View {
                     }
                     SurvivalAudioVolumeSection(
                         locale: locale,
-                        title: locale == .ja ? "音量" : "Audio volume"
+                        title: L10n.t("survival.audioVolume", locale: locale, namespace: "game")
                     )
                     PianoKeyboardDisplayModeSection(
                         displayMode: $keyboardDisplayMode,
@@ -1102,12 +1102,12 @@ private struct SurvivalCodeRunSettingsSheet: View {
                     InputMethodSection(isEnglishCopy: locale != .ja)
                         .padding(12)
                         .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
-                    Button(locale == .ja ? "閉じる" : "Close", action: onClose)
+                    Button(L10n.t("controls.close", locale: locale, namespace: "game"), action: onClose)
                         .frame(maxWidth: .infinity)
                 }
                 .padding(20)
             }
-            .navigationTitle(locale == .ja ? "コードラン設定" : "Code Run Settings")
+            .navigationTitle(L10n.t("survival.codeRunSettings", locale: locale, namespace: "game"))
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
                 midiManager.refreshDevices()
@@ -1121,17 +1121,17 @@ private struct SurvivalCodeRunSettingsSheet: View {
     private var midiSettingsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label(locale == .ja ? "MIDI キーボード" : "MIDI Keyboard", systemImage: "pianokeys")
+                Label(L10n.t("survival.midiKeyboard", locale: locale, namespace: "game"), systemImage: "pianokeys")
                     .font(.headline)
                 Spacer()
-                Button(locale == .ja ? "再検出" : "Rescan") {
+                Button(L10n.t("survival.rescan", locale: locale, namespace: "game")) {
                     midiManager.refreshDevices()
                 }
                 .buttonStyle(.bordered)
             }
 
             if midiManager.availableDevices.isEmpty {
-                Text(locale == .ja ? "接続中の MIDI デバイスがありません。" : "No MIDI devices are connected.")
+                Text(L10n.t("survival.noMidiConnectedShort", locale: locale, namespace: "game"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -1499,7 +1499,7 @@ private struct SurvivalCodeRunGameContent: View {
                     VStack(spacing: 12) {
                         ProgressView()
                             .tint(.white)
-                        Text(locale == .ja ? "マイクを準備中…" : "Preparing microphone…")
+                        Text(L10n.t("survival.preparingMic", locale: locale, namespace: "game"))
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.white)
                     }
@@ -1552,8 +1552,8 @@ private struct SurvivalCodeRunGameContent: View {
 
     private var topButtons: some View {
         HStack(spacing: 8) {
-            codeRunChromeButton(title: locale == .ja ? "戻る" : "BACK", action: onClose)
-            codeRunChromeButton(title: locale == .ja ? "設定" : "SETTINGS", action: { showSettings = true })
+            codeRunChromeButton(title: L10n.t("controls.back", locale: locale, namespace: "game"), action: onClose)
+            codeRunChromeButton(title: L10n.t("controls.settings", locale: locale, namespace: "game"), action: { showSettings = true })
         }
         .padding(12)
     }
@@ -1656,7 +1656,7 @@ private struct SurvivalCodeRunGameContent: View {
                 GeometryReader { proxy in
                     ScrollView(.vertical, showsIndicators: false) {
                         VStack(spacing: 14) {
-                            Text(status == .clear ? "STAGE CLEAR!" : (locale == .ja ? "ゲームオーバー" : "GAME OVER"))
+                            Text(status == .clear ? L10n.t("fantasy.stageClearTitle", locale: locale, namespace: "game") : L10n.t("survival.gameOverTitle", locale: locale, namespace: "game"))
                                 .font(.title.bold())
                                 .foregroundStyle(status == .clear ? .green : .red)
                             Text(status == .clear
@@ -1664,9 +1664,9 @@ private struct SurvivalCodeRunGameContent: View {
                                  : (locale == .ja ? "経過時間: \(formatElapsed())" : "Elapsed time: \(formatElapsed())"))
                                 .font(.headline.monospacedDigit())
                             HStack(spacing: 12) {
-                                Button(locale == .ja ? "リトライ" : "Retry") { resetRun() }
+                                Button(L10n.t("survival.retryBtn", locale: locale, namespace: "game")) { resetRun() }
                                     .buttonStyle(.borderedProminent)
-                                Button(locale == .ja ? "戻る" : "Back") { onClose() }
+                                Button(L10n.t("controls.back", locale: locale, namespace: "game")) { onClose() }
                                     .buttonStyle(.bordered)
                             }
                         }
@@ -2412,12 +2412,12 @@ private final class SurvivalStageIntroUIModel: ObservableObject {
         })
     }
 
-    func loadAndSchedule(mapCategory: SurvivalMapCategory, usesEnglishCopy: Bool) async {
+    func loadAndSchedule(mapCategory: SurvivalMapCategory, locale: AppLocale) async {
         cancelAll()
         let script = await SupabaseService.shared.fetchSurvivalStageIntroScript(mapCategory: mapCategory)
         player.schedule(
             script: script,
-            usesEnglishCopy: usesEnglishCopy,
+            locale: locale,
             onFaiLine: { [weak self] text in self?.faiLine = text },
             onJajiiLine: { [weak self] text in self?.jajiiLine = text }
         )
@@ -2437,12 +2437,12 @@ private final class SurvivalBlockBossIntroUIModel: ObservableObject {
         })
     }
 
-    func loadAndSchedule(mapCategory: SurvivalMapCategory, usesEnglishCopy: Bool) async {
+    func loadAndSchedule(mapCategory: SurvivalMapCategory, locale: AppLocale) async {
         cancelAll()
         let script = await SupabaseService.shared.fetchSurvivalBlockBossIntroScript(mapCategory: mapCategory)
         player.schedule(
             script: script,
-            usesEnglishCopy: usesEnglishCopy,
+            locale: locale,
             onFaiLine: { [weak self] text in self?.faiLine = text },
             onJajiiLine: { [weak self] text in self?.jajiiLine = text }
         )
@@ -2465,26 +2465,26 @@ private final class SurvivalStagePlayDialogueUIModel: ObservableObject {
     func loadAndSchedule(
         mapCategory: SurvivalMapCategory,
         stageNumber: Int,
-        usesEnglishCopy: Bool
+        locale: AppLocale
     ) async {
         cancelAll()
         guard let script = await SupabaseService.shared.fetchSurvivalStagePlayDialogue(
             mapCategory: mapCategory,
             stageNumber: stageNumber
         ) else { return }
-        scheduleScript(script, usesEnglishCopy: usesEnglishCopy)
+        scheduleScript(script, locale: locale)
     }
 
-    func loadAndScheduleBalloonRush(stageId: UUID, usesEnglishCopy: Bool) async {
+    func loadAndScheduleBalloonRush(stageId: UUID, locale: AppLocale) async {
         cancelAll()
         guard let script = await SupabaseService.shared.fetchBalloonRushPlayDialogue(stageId: stageId) else { return }
-        scheduleScript(script, usesEnglishCopy: usesEnglishCopy)
+        scheduleScript(script, locale: locale)
     }
 
-    private func scheduleScript(_ script: SurvivalStageIntroScriptPayload, usesEnglishCopy: Bool) {
+    private func scheduleScript(_ script: SurvivalStageIntroScriptPayload, locale: AppLocale) {
         player.schedule(
             script: script,
-            usesEnglishCopy: usesEnglishCopy,
+            locale: locale,
             onFaiLine: { [weak self] text in self?.faiLine = text },
             onJajiiLine: { [weak self] text in self?.jajiiLine = text }
         )
@@ -2778,13 +2778,13 @@ struct SurvivalGameContent<Session: SurvivalPlaySession>: View {
                 if let brId = self.balloonRushPlayDialogueStageId {
                     await self.playDialogueUIModel.loadAndScheduleBalloonRush(
                         stageId: brId,
-                        usesEnglishCopy: self.locale != .ja
+                        locale: self.locale
                     )
                 } else {
                     await self.playDialogueUIModel.loadAndSchedule(
                         mapCategory: self.stage.mapCategory,
                         stageNumber: self.stage.stageNumber,
-                        usesEnglishCopy: self.locale != .ja
+                        locale: self.locale
                     )
                 }
             }
@@ -2804,7 +2804,7 @@ struct SurvivalGameContent<Session: SurvivalPlaySession>: View {
             Task { @MainActor in
                 await self.stageIntroUIModel.loadAndSchedule(
                     mapCategory: self.stage.mapCategory,
-                    usesEnglishCopy: self.locale != .ja
+                    locale: self.locale
                 )
             }
         }
@@ -2823,7 +2823,7 @@ struct SurvivalGameContent<Session: SurvivalPlaySession>: View {
             Task { @MainActor in
                 await self.blockBossIntroUIModel.loadAndSchedule(
                     mapCategory: self.stage.mapCategory,
-                    usesEnglishCopy: self.locale != .ja
+                    locale: self.locale
                 )
             }
         }
@@ -2913,8 +2913,8 @@ struct SurvivalGameContent<Session: SurvivalPlaySession>: View {
                 enemiesDefeated: vm.uiSnapshot.enemiesDefeated,
                 enemiesDefeatedQuota: session.playLoopFacade.effectiveStageKillQuota,
                 enemiesDefeatedLabel: balloonRushPlayDialogueStageId != nil
-                    ? (locale == .ja ? "風船" : "Balloons")
-                    : (locale == .ja ? "撃破数" : "Enemies"),
+                    ? L10n.t("survival.balloonsLabel", locale: locale, namespace: "game")
+                    : L10n.t("survival.enemiesDefeated", locale: locale, namespace: "game"),
                 elapsedSeconds: vm.uiSnapshot.elapsedSecondsRounded,
                 playerHp: vm.uiSnapshot.hp,
                 playerMaxHp: vm.uiSnapshot.maxHp,

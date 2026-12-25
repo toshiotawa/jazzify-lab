@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuthStore } from '@/stores/authStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useGeoStore } from '@/stores/geoStore';
 import { dashboardPath } from '@/utils/appNavigation';
 import { FaBars, FaTimes } from 'react-icons/fa';
@@ -9,11 +10,12 @@ const Header: React.FC = () => {
   const { user, profile } = useAuthStore();
   const geoCountry = useGeoStore(state => state.country);
   const [menuOpen, setMenuOpen] = useState(false);
-  const isEnglishCopy = shouldUseEnglishCopy({
+  const locale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale ?? null,
   });
+  const { t } = useTranslation(locale, 'common');
   // ログイン状態に移行したらゲストIDをクリーンアップ
   if (user) {
     try { localStorage.removeItem('guest_id'); } catch {}
@@ -34,20 +36,20 @@ const Header: React.FC = () => {
           {!user && (
             <>
               <button className="btn btn-sm btn-primary text-sm px-3 py-1.5" onClick={()=>{location.hash='#login';}}>
-                {isEnglishCopy ? 'Sign Up' : '会員登録'}
+                {t('auth.signUp')}
               </button>
               <button className="btn btn-sm btn-outline text-sm px-3 py-1.5" onClick={()=>{location.hash='#login';}}>
-                {isEnglishCopy ? 'Log In' : 'ログイン'}
+                {t('auth.logIn')}
               </button>
             </>
           )}
         {user && (
           <>
               <button className="btn btn-sm btn-primary text-sm px-3 py-1.5" onClick={()=>{location.href=dashboardPath()}}>
-                {isEnglishCopy ? 'Dashboard' : 'ダッシュボード'}
+                {t('nav.dashboard')}
             </button>
             <button className="btn btn-sm text-sm px-3 py-1.5" onClick={()=>{location.href='/main/account'}}>
-                {isEnglishCopy ? 'Account' : 'アカウント'}
+                {t('nav.account')}
             </button>
             
           </>
@@ -58,7 +60,7 @@ const Header: React.FC = () => {
       <button
         className="md:hidden p-2 text-white hover:text-blue-300 transition-colors"
         onClick={() => setMenuOpen(!menuOpen)}
-        aria-label={isEnglishCopy ? 'Menu' : 'メニュー'}
+        aria-label={t('common.menu')}
       >
         {menuOpen ? <FaTimes size={20} /> : <FaBars size={20} />}
       </button>
@@ -70,10 +72,10 @@ const Header: React.FC = () => {
             {!user && (
               <>
                   <button className="btn btn-sm btn-primary w-full text-left text-base" onClick={()=>{location.hash='#login'; setMenuOpen(false);}}>
-                    {isEnglishCopy ? 'Sign Up' : '会員登録'}
+                    {t('auth.signUp')}
                 </button>
                   <button className="btn btn-sm btn-outline w-full text-left text-base" onClick={()=>{location.hash='#login'; setMenuOpen(false);}}>
-                    {isEnglishCopy ? 'Log In' : 'ログイン'}
+                    {t('auth.logIn')}
                 </button>
               </>
             )}
@@ -83,15 +85,14 @@ const Header: React.FC = () => {
                     className="btn btn-sm btn-primary w-full text-left text-base" 
                     onClick={()=>{location.href=dashboardPath(); setMenuOpen(false);}}
                   >
-                    {isEnglishCopy ? 'Dashboard' : 'ダッシュボード'}
+                    {t('nav.dashboard')}
                   </button>
                   <button 
                     className="btn btn-sm w-full text-left text-base" 
                     onClick={()=>{location.href='/main/account'; setMenuOpen(false);}}
                   >
-                    {isEnglishCopy ? 'Account' : 'アカウント'}
+                    {t('nav.account')}
                   </button>
-                  
               </>
             )}
           </div>
@@ -101,4 +102,4 @@ const Header: React.FC = () => {
   );
 };
 
-export default Header; 
+export default Header;

@@ -37,21 +37,19 @@ struct SurvivalGameResultView: View {
             header
 
             VStack(spacing: 8) {
-                resultRow(label: locale == .ja ? "ステージ" : "Stage", value: stage.localizedName(locale))
+                resultRow(label: L10n.t("survival.stageLabel", locale: locale, namespace: "game"), value: stage.localizedName(locale))
                 // ボス戦は 1 体撃破なので撃破数表示を省略する
                 if !isBossStage {
                     let quota = enemiesDefeatedQuota ?? stage.stageKillQuota
-                    let label = enemiesDefeatedLabel ?? (locale == .ja ? "撃破数" : "Enemies")
+                    let label = enemiesDefeatedLabel ?? (L10n.t("survival.enemiesDefeated", locale: locale, namespace: "game"))
                     resultRow(label: label, value: "\(enemiesDefeated) / \(quota)")
                 }
-                resultRow(label: locale == .ja ? "生存時間" : "Survived", value: timeLabel)
+                resultRow(label: L10n.t("survival.survivalTime", locale: locale, namespace: "game"), value: timeLabel)
                 resultRow(label: "HP", value: "\(playerHp) / \(playerMaxHp)")
             }
 
             if hintMode {
-                Text(locale == .ja
-                     ? "ヒントモード中のためクリア記録は保存されません"
-                     : "Hint mode: clear record will not be saved")
+                Text(L10n.t("survival.hintNoRecord", locale: locale, namespace: "game"))
                     .font(.caption)
                     .foregroundStyle(.yellow)
                     .multilineTextAlignment(.center)
@@ -96,9 +94,9 @@ struct SurvivalGameResultView: View {
 
     private var title: String {
         if isCleared {
-            return locale == .ja ? "ステージクリア!" : "Stage Clear!"
+            return L10n.t("fantasy.stageClearTitle", locale: locale, namespace: "game")
         }
-        return locale == .ja ? "ゲームオーバー" : "Game Over"
+        return L10n.t("survival.gameOverTitle", locale: locale, namespace: "game")
     }
 
     // MARK: - Save status
@@ -108,7 +106,7 @@ struct SurvivalGameResultView: View {
         if clearReportInFlight {
             HStack(spacing: 8) {
                 ProgressView().tint(.white)
-                Text(locale == .ja ? "進捗を保存中..." : "Saving progress...")
+                Text(L10n.t("controls.saving", locale: locale, namespace: "game"))
                     .font(.caption)
                     .foregroundStyle(.white)
             }
@@ -118,7 +116,7 @@ struct SurvivalGameResultView: View {
                 .foregroundStyle(.red)
                 .multilineTextAlignment(.center)
         } else {
-            Text(locale == .ja ? "クリア記録を保存しました" : "Clear record saved")
+            Text(L10n.t("survival.clearSaved", locale: locale, namespace: "game"))
                 .font(.caption)
                 .foregroundStyle(.green)
         }
@@ -130,7 +128,7 @@ struct SurvivalGameResultView: View {
     private var actionButtons: some View {
         VStack(spacing: 10) {
             primaryButton(
-                label: locale == .ja ? "リトライ" : "Retry",
+                label: L10n.t("survival.retryBtn", locale: locale, namespace: "game"),
                 background: isCleared ? Color.green : Color.red,
                 action: onRetry
             )
@@ -179,9 +177,9 @@ struct SurvivalGameResultView: View {
     /// デモ中はマップ画面へ戻れないため、タイトル画面への遷移として表示する。
     private var exitLabel: String {
         if isDemo {
-            return locale == .ja ? "タイトルに戻る" : "Back to Title"
+            return L10n.t("survival.backToTitle", locale: locale, namespace: "game")
         }
-        return locale == .ja ? "マップに戻る" : "Back to Map"
+        return L10n.t("survival.backToMap", locale: locale, namespace: "game")
     }
 
     private var timeLabel: String {

@@ -8,7 +8,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { IconType } from 'react-icons';
 import { FaMap, FaMusic, FaQuoteLeft, FaVolumeMute, FaVolumeUp } from 'react-icons/fa';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import type { AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
+import { resolveAudienceLocale, resolveFallbackAppLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
 import { platform, getWindow } from '@/platform';
@@ -240,11 +242,13 @@ interface MapCategoryToggleProps {
   value: SurvivalMapCategory;
   onChange: (next: SurvivalMapCategory) => void;
   isEnglishCopy: boolean;
+  locale?: AppLocale;
   /** モバイル用の大型表示 */
   compact?: boolean;
 }
 
-const MapCategoryToggle: React.FC<MapCategoryToggleProps> = ({ value, onChange, isEnglishCopy, compact = false }) => {
+const MapCategoryToggle: React.FC<MapCategoryToggleProps> = ({ value, onChange, isEnglishCopy, locale, compact = false }) => {
+  const { t } = useTranslation(resolveFallbackAppLocale(isEnglishCopy, locale), 'game');
   const options: Array<{
     key: SurvivalMapCategory;
     label: string;
@@ -254,19 +258,19 @@ const MapCategoryToggle: React.FC<MapCategoryToggleProps> = ({ value, onChange, 
     {
       key: 'basic',
       label: 'Basic',
-      subLabel: isEnglishCopy ? 'Core' : '基礎',
+      subLabel: t('survival.mapTabCore'),
       Icon: FaMap,
     },
     {
       key: 'songs',
       label: 'Songs',
-      subLabel: isEnglishCopy ? 'Tunes' : '楽曲',
+      subLabel: t('survival.mapTabTunes'),
       Icon: FaMusic,
     },
     {
       key: 'phrases',
       label: 'Phrases',
-      subLabel: isEnglishCopy ? 'Lines' : 'フレーズ',
+      subLabel: t('survival.mapTabLines'),
       Icon: FaQuoteLeft,
     },
   ];
@@ -279,7 +283,7 @@ const MapCategoryToggle: React.FC<MapCategoryToggleProps> = ({ value, onChange, 
   return (
     <div
       role="group"
-      aria-label={isEnglishCopy ? 'Map category' : 'マップ種別'}
+      aria-label={t('survival.mapCategoryAria')}
       className={groupClass}
       style={{ boxShadow: '0 6px 20px rgba(0,0,0,0.55)' }}
     >
@@ -327,6 +331,12 @@ const SurvivalDescentMap: React.FC<SurvivalDescentMapProps> = ({
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const { t } = useTranslation(audienceLocale, 'game');
 
   const [loading, setLoading] = useState(true);
   const [staticDataReady, setStaticDataReady] = useState(false);
@@ -832,7 +842,7 @@ const SurvivalDescentMap: React.FC<SurvivalDescentMapProps> = ({
       <div className="flex items-center justify-center py-16">
         <div className="text-white text-center">
           <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-white mx-auto mb-4" />
-          <p className="text-lg font-sans">{isEnglishCopy ? 'Loading...' : '読み込み中...'}</p>
+          <p className="text-lg font-sans">{t('survival.loading')}</p>
         </div>
       </div>
     );
@@ -878,9 +888,7 @@ const SurvivalDescentMap: React.FC<SurvivalDescentMapProps> = ({
           className="mx-auto mb-3 block w-full max-w-[1280px] rounded-xl border border-amber-500/40 bg-amber-950/40 p-3 text-left text-sm text-amber-100 font-sans hover:bg-amber-950/60 hover:border-amber-500/60 transition-colors"
           onClick={() => setShowPaywall(true)}
         >
-          {isEnglishCopy
-            ? 'Free plan: play the first tier (first block) on Basic, Songs & Phrases maps. Tap for Premium →'
-            : 'フリープランは Basic / Songs / Phrases それぞれで第一階層（最初のブロック）までプレイ可能です。タップしてプレミアムプランを見る →'}
+          {t('survival.freePlanBanner')}
         </button>
       )}
 
@@ -967,6 +975,7 @@ const SurvivalDescentMap: React.FC<SurvivalDescentMapProps> = ({
 
           <div className="absolute bottom-4 right-4 z-30 hidden items-center gap-2 sm:flex">
             <MapCategoryToggle
+              locale={audienceLocale}
               value={mapCategory}
               onChange={handleSelectMapCategory}
               isEnglishCopy={isEnglishCopy}
@@ -977,8 +986,8 @@ const SurvivalDescentMap: React.FC<SurvivalDescentMapProps> = ({
               onPointerDown={(e) => e.stopPropagation()}
               onTouchStart={(e) => e.stopPropagation()}
               aria-label={soundMuted
-                ? (isEnglishCopy ? 'Unmute map sound' : 'マップのサウンドをオンにする')
-                : (isEnglishCopy ? 'Mute map sound' : 'マップのサウンドをオフにする')}
+                ? t('survival.unmuteMapSound')
+                : t('survival.muteMapSound')}
               aria-pressed={!soundMuted}
               className="flex items-center gap-2 rounded-full border border-amber-500/40 bg-black/55 px-4 py-2.5 text-sm font-semibold text-amber-100 backdrop-blur-sm transition-colors hover:bg-black/75 hover:border-amber-400/70 active:scale-95"
               style={{ boxShadow: '0 6px 20px rgba(0,0,0,0.55)' }}
@@ -990,8 +999,8 @@ const SurvivalDescentMap: React.FC<SurvivalDescentMapProps> = ({
               )}
               <span className="tracking-wide">
                 {soundMuted
-                  ? (isEnglishCopy ? 'Sound OFF' : 'サウンド OFF')
-                  : (isEnglishCopy ? 'Sound ON' : 'サウンド ON')}
+                  ? t('survival.soundOff')
+                  : t('survival.soundOn')}
               </span>
             </button>
           </div>
@@ -1002,8 +1011,8 @@ const SurvivalDescentMap: React.FC<SurvivalDescentMapProps> = ({
             onPointerDown={(e) => e.stopPropagation()}
             onTouchStart={(e) => e.stopPropagation()}
             aria-label={soundMuted
-              ? (isEnglishCopy ? 'Unmute map sound' : 'マップのサウンドをオンにする')
-              : (isEnglishCopy ? 'Mute map sound' : 'マップのサウンドをオフにする')}
+              ? t('survival.unmuteMapSound')
+              : t('survival.muteMapSound')}
             aria-pressed={!soundMuted}
             className="absolute bottom-3 right-3 z-30 flex items-center gap-2 rounded-full border border-amber-500/40 bg-black/55 px-3 py-2 text-xs font-semibold text-amber-100 backdrop-blur-sm transition-colors hover:bg-black/75 hover:border-amber-400/70 active:scale-95 sm:hidden"
             style={{ boxShadow: '0 6px 20px rgba(0,0,0,0.55)' }}
@@ -1015,8 +1024,8 @@ const SurvivalDescentMap: React.FC<SurvivalDescentMapProps> = ({
             )}
             <span className="tracking-wide">
               {soundMuted
-                ? (isEnglishCopy ? 'Sound OFF' : 'サウンド OFF')
-                : (isEnglishCopy ? 'Sound ON' : 'サウンド ON')}
+                ? t('survival.soundOff')
+                : t('survival.soundOn')}
             </span>
           </button>
 
@@ -1028,6 +1037,7 @@ const SurvivalDescentMap: React.FC<SurvivalDescentMapProps> = ({
           >
             <div className="pointer-events-auto">
               <MapCategoryToggle
+                locale={audienceLocale}
                 value={mapCategory}
                 onChange={handleSelectMapCategory}
                 isEnglishCopy={isEnglishCopy}
@@ -1071,7 +1081,7 @@ const SurvivalDescentMap: React.FC<SurvivalDescentMapProps> = ({
         <div className="fixed inset-0 z-40 flex items-end md:hidden" role="dialog" aria-modal="true">
           <button
             type="button"
-            aria-label={isEnglishCopy ? 'Close stage detail' : 'ステージ詳細を閉じる'}
+            aria-label={t('survival.closeStageDetail')}
             className="absolute inset-0 bg-black/70"
             onClick={handleCloseMobileDetail}
           />
@@ -1084,7 +1094,7 @@ const SurvivalDescentMap: React.FC<SurvivalDescentMapProps> = ({
             <button
               type="button"
               onClick={handleCloseMobileDetail}
-              aria-label={isEnglishCopy ? 'Close' : '閉じる'}
+              aria-label={t('controls.close')}
               className="absolute right-3 top-3 z-10 rounded-full bg-black/40 px-2 py-1 text-xs text-gray-200 hover:bg-black/60"
             >
               ✕

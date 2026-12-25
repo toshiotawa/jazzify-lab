@@ -1,3 +1,6 @@
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
+
 export type LessonCompletionCopyState = 'ready' | 'blocked' | 'completed' | 'submitting';
 
 type LessonCompletionStateInput = {
@@ -5,6 +8,9 @@ type LessonCompletionStateInput = {
   isSubmitting: boolean;
   allRequirementsCompleted: boolean;
 };
+
+const loc = (isEnglish: boolean, locale?: AppLocale): AppLocale =>
+  locale ?? (isEnglish ? 'en' : 'ja');
 
 export const isLessonDetailQuestCompleted = (input: {
   isPlayMapQuest: boolean;
@@ -30,11 +36,11 @@ export const resolveLessonCompletionState = ({
   return 'blocked';
 };
 
-export const playMapReturnToMapButtonCopy = (isEnglish: boolean): string =>
-  isEnglish ? 'Back to map' : 'マップに戻る';
+export const playMapReturnToMapButtonCopy = (isEnglish: boolean, locale?: AppLocale): string =>
+  translate(loc(isEnglish, locale), 'game', 'controls.backToMap');
 
-export const lessonCompletionSectionTitle = (isEnglish: boolean): string =>
-  isEnglish ? 'Final step' : '最後のステップ';
+export const lessonCompletionSectionTitle = (isEnglish: boolean, locale?: AppLocale): string =>
+  translate(loc(isEnglish, locale), 'learning', 'quest.finalStep');
 
 export type LessonCompletionButtonCopy = {
   primary: string;
@@ -44,24 +50,26 @@ export type LessonCompletionButtonCopy = {
 export const lessonCompletionButtonCopy = (
   state: LessonCompletionCopyState,
   isEnglish: boolean,
+  locale?: AppLocale,
 ): LessonCompletionButtonCopy => {
+  const l = loc(isEnglish, locale);
   switch (state) {
     case 'completed':
       return {
-        primary: isEnglish ? 'Quest completed' : 'クエスト完了済み',
+        primary: translate(l, 'learning', 'quest.questCompleted'),
       };
     case 'submitting':
       return {
-        primary: isEnglish ? 'Completing…' : '完了処理中…',
+        primary: translate(l, 'learning', 'quest.completing'),
       };
     case 'ready':
       return {
-        primary: isEnglish ? 'Complete this quest' : 'クエストを完了する',
-        secondary: isEnglish ? 'Unlock the next quest' : '次のクエストを解放',
+        primary: translate(l, 'learning', 'quest.completeQuestBtn'),
+        secondary: translate(l, 'learning', 'quest.unlockNext'),
       };
     case 'blocked':
       return {
-        primary: isEnglish ? 'Complete this quest' : 'クエストを完了する',
+        primary: translate(l, 'learning', 'quest.completeQuestBtn'),
       };
   }
 };
@@ -69,40 +77,40 @@ export const lessonCompletionButtonCopy = (
 export const lessonCompletionCalloutCopy = (
   state: LessonCompletionCopyState,
   isEnglish: boolean,
+  locale?: AppLocale,
 ): string => {
+  const l = loc(isEnglish, locale);
   switch (state) {
     case 'ready':
-      return isEnglish
-        ? 'Clearing tasks or watching videos alone does not finish the quest. Tap here to mark it complete and move on.'
-        : '課題のクリアや動画の視聴だけでは完了になりません。ここを押して初めてクエスト完了となり、次に進めます。';
+      return translate(l, 'learning', 'quest.forceClearDesc');
     case 'blocked':
-      return isEnglish
-        ? 'Clear all practice tasks first, then tap the button below to finish.'
-        : 'すべての実習課題をクリアしてから、下のボタンで完了してください。';
+      return translate(l, 'learning', 'quest.completeAllTasksFirst');
     case 'completed':
-      return isEnglish
-        ? 'This quest is already complete.'
-        : 'このクエストは完了済みです。';
+      return translate(l, 'learning', 'quest.alreadyCompleted');
     case 'submitting':
-      return isEnglish
-        ? 'Saving your progress…'
-        : '進捗を保存しています…';
+      return translate(l, 'learning', 'quest.savingProgress');
   }
 };
 
-export const lessonCompletionBlockedToastCopy = (isEnglish: boolean): string =>
-  isEnglish
-    ? 'Complete all practice tasks before marking this quest complete.'
-    : 'すべての実習課題を完了してからクエストを完了してください。';
+export const lessonCompletionBlockedToastCopy = (
+  isEnglish: boolean,
+  locale?: AppLocale,
+): string => translate(loc(isEnglish, locale), 'learning', 'quest.completeAllAlert');
 
-export const lessonCompletionSuccessToastCopy = (isEnglish: boolean): string =>
-  isEnglish ? 'Quest marked complete.' : 'クエストを完了しました！';
+export const lessonCompletionSuccessToastCopy = (
+  isEnglish: boolean,
+  locale?: AppLocale,
+): string => translate(loc(isEnglish, locale), 'learning', 'quest.questCompleted');
 
-export const lessonCompletionSuccessToastTitleCopy = (isEnglish: boolean): string =>
-  isEnglish ? '🎉 Done' : '🎉 完了';
+export const lessonCompletionSuccessToastTitleCopy = (
+  isEnglish: boolean,
+  locale?: AppLocale,
+): string => `🎉 ${translate(loc(isEnglish, locale), 'learning', 'quest.done')}`;
 
-export const lessonCompletionErrorToastCopy = (isEnglish: boolean): string =>
-  isEnglish ? 'Could not complete the quest.' : '完了処理に失敗しました。';
+export const lessonCompletionErrorToastCopy = (
+  isEnglish: boolean,
+  locale?: AppLocale,
+): string => translate(loc(isEnglish, locale), 'learning', 'quest.saveFailed');
 
 export type QuestReadyToCompletePromptCopy = {
   heading: string;
@@ -119,26 +127,24 @@ export type QuestReadyToCompletePromptOptions = {
 export const questReadyToCompletePromptCopy = (
   isEnglish: boolean,
   options?: QuestReadyToCompletePromptOptions,
+  locale?: AppLocale,
 ): QuestReadyToCompletePromptCopy => {
+  const l = loc(isEnglish, locale);
   if (options?.hasOptionalRemaining) {
     return {
-      heading: isEnglish ? 'Quest ready to complete!' : 'クエスト完了できます！',
-      body: isEnglish
-        ? 'All required tasks are complete. Remaining tasks are optional — you can finish the quest without clearing them.'
-        : '必修の課題はすべてクリアしました。残りはおまけ課題なので、クリアしなくても次に進めます。',
-      complete: isEnglish ? 'Complete this quest' : 'クエストを完了する',
-      later: isEnglish ? 'Later' : 'あとで',
-      tryOptionalTask: isEnglish ? 'Try optional task' : 'おまけ課題に挑戦',
+      heading: translate(l, 'learning', 'completion.readyTitle'),
+      body: translate(l, 'learning', 'completion.readyOptionalBody'),
+      complete: translate(l, 'learning', 'quest.completeQuestBtn'),
+      later: translate(l, 'common', 'common.later'),
+      tryOptionalTask: translate(l, 'learning', 'completion.tryOptional'),
     };
   }
 
   return {
-    heading: isEnglish ? 'Quest ready to complete!' : 'クエスト完了です！',
-    body: isEnglish
-      ? 'All practice tasks are complete. Ready to finish this quest!'
-      : '全ての課題が完了しました、クエスト完了です！',
-    complete: isEnglish ? 'Complete this quest' : 'クエストを完了する',
-    later: isEnglish ? 'Later' : 'あとで',
+    heading: translate(l, 'learning', 'completion.allDoneTitle'),
+    body: translate(l, 'learning', 'completion.allDoneBody'),
+    complete: translate(l, 'learning', 'quest.completeQuestBtn'),
+    later: translate(l, 'common', 'common.later'),
   };
 };
 
@@ -155,25 +161,23 @@ export type TaskClearNextStepPromptCopy = {
 export const taskClearNextStepPromptCopy = (
   isEnglish: boolean,
   mode: TaskClearPromptMode = 'afterClear',
+  locale?: AppLocale,
 ): TaskClearNextStepPromptCopy => {
+  const l = loc(isEnglish, locale);
   if (mode === 'entry') {
     return {
-      heading: isEnglish ? "Let's begin!" : '始めましょう',
-      body: isEnglish
-        ? 'Ready for the next task.'
-        : '次の課題に挑戦しましょう。',
-      nextTask: isEnglish ? 'Start' : '始める',
-      stopForToday: isEnglish ? 'Cancel' : 'やめる',
+      heading: translate(l, 'learning', 'completion.beginTitle'),
+      body: translate(l, 'learning', 'completion.beginBody'),
+      nextTask: translate(l, 'learning', 'completion.startBtn'),
+      stopForToday: translate(l, 'learning', 'completion.stopToday'),
       showCelebrationEmoji: false,
     };
   }
   return {
-    heading: isEnglish ? 'Task cleared!' : '課題クリア！',
-    body: isEnglish
-      ? 'Next up — keep the momentum going.'
-      : '次の課題に進みましょう。',
-    nextTask: isEnglish ? 'Next task' : '次の課題へ',
-    stopForToday: isEnglish ? 'Cancel' : 'やめる',
+    heading: translate(l, 'learning', 'completion.taskClearedTitle'),
+    body: translate(l, 'learning', 'completion.taskClearedBody'),
+    nextTask: translate(l, 'learning', 'completion.nextTaskBtn'),
+    stopForToday: translate(l, 'learning', 'completion.stopToday'),
     showCelebrationEmoji: true,
   };
 };

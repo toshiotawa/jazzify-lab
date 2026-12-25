@@ -3,6 +3,8 @@
  * requestAnimationFrameデバウンス付きで高性能な音量制御を実現
  */
 
+import { useTranslation } from '@/i18n/useTranslation';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import React, { useRef, useEffect, useCallback } from 'react';
 import { useGameStore, useSettings } from '@/stores/gameStore';
 import { updateGlobalVolume } from '@/utils/MidiController';
@@ -21,12 +23,14 @@ interface VolumeSliderProps {
 }
 
 export const VolumeSlider: React.FC<VolumeSliderProps> = ({
-  label = '音量',
+  label,
   type = 'midi',
   value,
   onChange,
   className = 'w-40'
 }) => {
+  const { t } = useTranslation(resolveAudienceLocale({}), 'common');
+  const effectiveLabel = label ?? t('volume.defaultLabel');
   const rafRef = useRef<number | undefined>();
   
   // デバウンス付き音量更新
@@ -80,7 +84,7 @@ export const VolumeSlider: React.FC<VolumeSliderProps> = ({
           value={value}
           onChange={handleVolumeChange}
           className={`${className} accent-amber-400 bg-gray-700 rounded-lg appearance-none h-2 slider`}
-          aria-label={`${label}調整`}
+          aria-label={t('volume.adjustAria', { label: effectiveLabel })}
         />
         <span className="text-xs w-8 text-right text-gray-300 flex-shrink-0 tabular-nums">
           {Math.round(value * 100)}%

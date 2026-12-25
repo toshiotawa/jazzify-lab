@@ -606,227 +606,227 @@ const HELP_IOS_MIDI_KO: HelpIosMidiCopy = {
   pageTitle: 'iPhone / iPad에서 MIDI 기기 사용하기',
   helmetTitle: 'iPhone / iPad MIDI — Jazzify',
   seoDescription:
-    'Comment connecter un clavier MIDI à Jazzify sur iPhone ou iPad. Étapes de connexion USB Type-C et Lightning et conseils pratiques.',
+    'iPhone 또는 iPad에서 MIDI 키보드를 Jazzify에 연결하는 방법. USB Type-C 및 Lightning 연결 절차와 팁을 안내합니다.',
   backButtonLabel: '← 뒤로',
   backButtonAria: '이전 페이지로 돌아가기',
   intro:
-    'Connecter un clavier MIDI (piano numérique) à votre iPhone ou iPad vous permet de vous entraîner dans des conditions proches d’un vrai instrument. Voici comment effectuer la connexion.',
-  usbcHeading: 'iPhone / iPad avec port USB Type-C',
+    'iPhone이나 iPad에 MIDI 키보드(디지털 피아노)를 연결하면 실제 연주에 가까운 환경으로 연습할 수 있어요. 연결 방법을 안내해 드릴게요.',
+  usbcHeading: 'USB Type-C 포트가 있는 iPhone / iPad',
   usbcBody:
-    'Sur les modèles d’iPhone ou d’iPad équipés d’un port USB-C, vous pouvez parfois vous connecter directement sans adaptateur caméra. Sur iPhone, l’USB-C est présent à partir de l’iPhone 15.',
+    'USB Type-C 포트가 있는 iPhone/iPad 모델은 카메라 어댑터 없이 직접 연결할 수 있는 경우가 많아요. iPhone은 iPhone 15 이후 모델부터 USB-C를 사용해요.',
   usbcExamples: [
     {
-      heading: 'iPhone — Option 1 (câble Type-C → Type-B)',
-      imageAlt: 'Exemple de connexion directe entre un iPhone USB-C et un clavier MIDI',
-      diagram: 'iPhone — Câble (Type-C ↔ Type-B) — Clavier MIDI',
+      heading: 'iPhone — 패턴 1 (Type-C → Type-B 케이블)',
+      imageAlt: 'USB-C iPhone과 MIDI 키보드를 직접 연결한 예시',
+      diagram: 'iPhone — 케이블 (Type-C ↔ Type-B) — MIDI 키보드',
       amazonLinks: [
-        { keyword: 'cable USB-C vers USB-B', linkLabel: 'Amazon에서 검색' },
+        { keyword: 'USB-C to USB-B cable', linkLabel: 'Amazon에서 검색' },
       ],
     },
     {
-      heading: 'iPhone — Option 2 (câble Type-A → Type-B + hub)',
-      imageAlt: 'Exemple de connexion d’un clavier MIDI via un hub USB-C sur iPhone',
-      diagram: 'iPhone — Hub Type-C — Câble (Type-A ↔ Type-B) — Clavier MIDI',
+      heading: 'iPhone — 패턴 2 (Type-A → Type-B 케이블 + 허브)',
+      imageAlt: 'USB-C 허브를 통해 iPhone과 MIDI 키보드를 연결한 예시',
+      diagram: 'iPhone — Type-C 허브 — 케이블 (Type-A ↔ Type-B) — MIDI 키보드',
       amazonLinks: [
-        { keyword: 'hub USB-C', linkLabel: 'Rechercher des hubs USB-C sur Amazon' },
-        { keyword: 'cable USB-A vers USB-B', linkLabel: 'Rechercher des câbles USB-A vers USB-B sur Amazon' },
+        { keyword: 'USB-C hub', linkLabel: 'Amazon에서 USB-C 허브 검색' },
+        { keyword: 'USB-A to USB-B cable', linkLabel: 'Amazon에서 USB-A to USB-B 케이블 검색' },
       ],
     },
     {
-      heading: 'iPad — Option 1 (câble Type-C → Type-B)',
-      imageAlt: 'Exemple de connexion directe entre un iPad USB-C et un clavier MIDI',
-      diagram: 'iPad — Câble (Type-C ↔ Type-B) — Clavier MIDI',
+      heading: 'iPad — 패턴 1 (Type-C → Type-B 케이블)',
+      imageAlt: 'USB-C iPad와 MIDI 키보드를 직접 연결한 예시',
+      diagram: 'iPad — 케이블 (Type-C ↔ Type-B) — MIDI 키보드',
       amazonLinks: [
-        { keyword: 'cable USB-C vers USB-B', linkLabel: 'Amazon에서 검색' },
+        { keyword: 'USB-C to USB-B cable', linkLabel: 'Amazon에서 검색' },
       ],
     },
     {
-      heading: 'iPad — Option 2 (câble Type-A → Type-B + hub)',
-      imageAlt: 'Exemple de connexion d’un clavier MIDI via un hub USB-C sur iPad',
-      diagram: 'iPad — Hub Type-C — Câble (Type-A ↔ Type-B) — Clavier MIDI',
+      heading: 'iPad — 패턴 2 (Type-A → Type-B 케이블 + 허브)',
+      imageAlt: 'USB-C 허브를 통해 iPad와 MIDI 키보드를 연결한 예시',
+      diagram: 'iPad — Type-C 허브 — 케이블 (Type-A ↔ Type-B) — MIDI 키보드',
       amazonLinks: [
-        { keyword: 'hub USB-C', linkLabel: 'Rechercher des hubs USB-C sur Amazon' },
-        { keyword: 'cable USB-A vers USB-B', linkLabel: 'Rechercher des câbles USB-A vers USB-B sur Amazon' },
+        { keyword: 'USB-C hub', linkLabel: 'Amazon에서 USB-C 허브 검색' },
+        { keyword: 'USB-A to USB-B cable', linkLabel: 'Amazon에서 USB-A to USB-B 케이블 검색' },
       ],
     },
   ],
-  usbcClosing: 'Choisissez le câble adapté aux connecteurs de votre clavier MIDI.',
-  lightningHeading: 'iPhone / iPad avec port Lightning',
+  usbcClosing: '사용 중인 MIDI 키보드의 포트 규격에 맞는 케이블을 선택해 주세요.',
+  lightningHeading: 'Lightning 포트가 있는 iPhone / iPad',
   lightningBody:
-    'Sur les modèles d’iPhone ou d’iPad avec port Lightning, vous avez besoin de l’« Adaptateur pour appareil photo Lightning vers USB » officiel d’Apple. Sur iPhone, le Lightning concerne l’iPhone 14 et les modèles antérieurs. Branchez dans l’ordre ci-dessous :',
+    'Lightning 포트가 있는 iPhone/iPad 모델은 Apple 정품 "Lightning-USB 카메라 어댑터"가 필요해요. iPhone은 iPhone 14 이전 모델이 Lightning 포트예요. 아래 순서대로 연결해 주세요.',
   lightningExamples: [
     {
-      heading: 'iPhone (port Lightning)',
-      imageAlt: 'Exemple de connexion entre un iPhone Lightning et un clavier MIDI',
-      diagram: 'iPhone — Adaptateur caméra — Câble (Type-A ↔ Type-B) — Clavier MIDI',
+      heading: 'iPhone (Lightning 포트)',
+      imageAlt: 'Lightning iPhone과 MIDI 키보드를 연결한 예시',
+      diagram: 'iPhone — 카메라 어댑터 — 케이블 (Type-A ↔ Type-B) — MIDI 키보드',
       amazonLinks: [
-        { keyword: 'adaptateur Lightning vers USB appareil photo', linkLabel: 'Rechercher des adaptateurs sur Amazon' },
-        { keyword: 'cable USB-A vers USB-B', linkLabel: 'Rechercher des câbles USB-A vers USB-B sur Amazon' },
+        { keyword: 'Lightning to USB Camera Adapter', linkLabel: 'Amazon에서 카메라 어댑터 검색' },
+        { keyword: 'USB-A to USB-B cable', linkLabel: 'Amazon에서 USB-A to USB-B 케이블 검색' },
       ],
     },
     {
-      heading: 'iPad (port Lightning)',
-      imageAlt: 'Exemple de connexion entre un iPad Lightning et un clavier MIDI',
-      diagram: 'iPad — Adaptateur caméra — Câble (Type-A ↔ Type-B) — Clavier MIDI',
+      heading: 'iPad (Lightning 포트)',
+      imageAlt: 'Lightning iPad와 MIDI 키보드를 연결한 예시',
+      diagram: 'iPad — 카메라 어댑터 — 케이블 (Type-A ↔ Type-B) — MIDI 키보드',
       amazonLinks: [
-        { keyword: 'adaptateur Lightning vers USB appareil photo', linkLabel: 'Rechercher des adaptateurs sur Amazon' },
-        { keyword: 'cable USB-A vers USB-B', linkLabel: 'Rechercher des câbles USB-A vers USB-B sur Amazon' },
+        { keyword: 'Lightning to USB Camera Adapter', linkLabel: 'Amazon에서 카메라 어댑터 검색' },
+        { keyword: 'USB-A to USB-B cable', linkLabel: 'Amazon에서 USB-A to USB-B 케이블 검색' },
       ],
     },
   ],
-  tipsHeading: 'Conseils de connexion',
+  tipsHeading: '연결 팁',
   tips: [
-    'Vérifiez que votre clavier MIDI est bien allumé.',
-    'Une fois branché, l’application détecte automatiquement votre appareil MIDI.',
-    'Si la connexion échoue, débranchez puis rebranchez le câble, ou redémarrez l’application.',
+    'MIDI 키보드 전원이 켜져 있는지 확인해 주세요.',
+    '연결하면 앱이 MIDI 기기를 자동으로 인식해요.',
+    '연결이 잘 안 되면 케이블을 뺐다가 다시 꽂거나 앱을 재시작해 보세요.',
   ],
-  midiChoiceLinkPrefix: 'Pour des conseils d’achat, consultez également ',
+  midiChoiceLinkPrefix: '키보드 선택 기준은 ',
   midiChoiceLinkLabel: 'MIDI 키보드 고르기',
-  midiChoiceLinkSuffix: '.',
-  contactLinkLabel: 'Formulaire de contact',
+  midiChoiceLinkSuffix: '도 함께 참고해 보세요.',
+  contactLinkLabel: '문의하기',
 };
 
 const HELP_IOS_MIDI_IT: HelpIosMidiCopy = {
-  pageTitle: 'Utiliser un appareil MIDI sur iPhone / iPad',
-  helmetTitle: 'MIDI sur iPhone / iPad — Jazzify',
+  pageTitle: 'Usare dispositivi MIDI su iPhone / iPad',
+  helmetTitle: 'MIDI su iPhone / iPad — Jazzify',
   seoDescription:
-    'Comment connecter un clavier MIDI à Jazzify sur iPhone ou iPad. Étapes de connexion USB Type-C et Lightning et conseils pratiques.',
-  backButtonLabel: '← Retour',
-  backButtonAria: 'Revenir à la page précédente',
+    'Come collegare una tastiera MIDI a Jazzify su iPhone o iPad. Passaggi di connessione USB Type-C e Lightning e consigli pratici.',
+  backButtonLabel: '← Indietro',
+  backButtonAria: 'Torna alla pagina precedente',
   intro:
-    'Connecter un clavier MIDI (piano numérique) à votre iPhone ou iPad vous permet de vous entraîner dans des conditions proches d’un vrai instrument. Voici comment effectuer la connexion.',
-  usbcHeading: 'iPhone / iPad avec port USB Type-C',
+    'Collegare una tastiera MIDI (o un pianoforte digitale) al tuo iPhone o iPad ti permette di esercitarti in modo più realistico. Questa pagina spiega come collegarla.',
+  usbcHeading: 'iPhone / iPad con porta USB Type-C',
   usbcBody:
-    'Sur les modèles d’iPhone ou d’iPad équipés d’un port USB-C, vous pouvez parfois vous connecter directement sans adaptateur caméra. Sur iPhone, l’USB-C est présent à partir de l’iPhone 15.',
+    'Sui modelli di iPhone e iPad con porta USB-C spesso puoi collegarti direttamente senza adattatore per fotocamera. Su iPhone, la porta USB-C è presente da iPhone 15 in poi.',
   usbcExamples: [
     {
-      heading: 'iPhone — Option 1 (câble Type-C → Type-B)',
-      imageAlt: 'Exemple de connexion directe entre un iPhone USB-C et un clavier MIDI',
-      diagram: 'iPhone — Câble (Type-C ↔ Type-B) — Clavier MIDI',
+      heading: 'iPhone — Schema 1 (cavo Type-C → Type-B)',
+      imageAlt: 'Esempio di connessione diretta tra un iPhone USB-C e una tastiera MIDI',
+      diagram: 'iPhone — Cavo (Type-C ↔ Type-B) — Tastiera MIDI',
       amazonLinks: [
-        { keyword: 'cable USB-C vers USB-B', linkLabel: 'Rechercher sur Amazon' },
+        { keyword: 'cavo USB-C a USB-B', linkLabel: 'Cerca su Amazon' },
       ],
     },
     {
-      heading: 'iPhone — Option 2 (câble Type-A → Type-B + hub)',
-      imageAlt: 'Exemple de connexion d’un clavier MIDI via un hub USB-C sur iPhone',
-      diagram: 'iPhone — Hub Type-C — Câble (Type-A ↔ Type-B) — Clavier MIDI',
+      heading: 'iPhone — Schema 2 (cavo Type-A → Type-B + hub)',
+      imageAlt: 'Esempio di connessione di una tastiera MIDI tramite hub USB-C su iPhone',
+      diagram: 'iPhone — Hub Type-C — Cavo (Type-A ↔ Type-B) — Tastiera MIDI',
       amazonLinks: [
-        { keyword: 'hub USB-C', linkLabel: 'Rechercher des hubs USB-C sur Amazon' },
-        { keyword: 'cable USB-A vers USB-B', linkLabel: 'Rechercher des câbles USB-A vers USB-B sur Amazon' },
+        { keyword: 'hub USB-C', linkLabel: 'Cerca hub USB-C su Amazon' },
+        { keyword: 'cavo USB-A a USB-B', linkLabel: 'Cerca cavi USB-A a USB-B su Amazon' },
       ],
     },
     {
-      heading: 'iPad — Option 1 (câble Type-C → Type-B)',
-      imageAlt: 'Exemple de connexion directe entre un iPad USB-C et un clavier MIDI',
-      diagram: 'iPad — Câble (Type-C ↔ Type-B) — Clavier MIDI',
+      heading: 'iPad — Schema 1 (cavo Type-C → Type-B)',
+      imageAlt: 'Esempio di connessione diretta tra un iPad USB-C e una tastiera MIDI',
+      diagram: 'iPad — Cavo (Type-C ↔ Type-B) — Tastiera MIDI',
       amazonLinks: [
-        { keyword: 'cable USB-C vers USB-B', linkLabel: 'Rechercher sur Amazon' },
+        { keyword: 'cavo USB-C a USB-B', linkLabel: 'Cerca su Amazon' },
       ],
     },
     {
-      heading: 'iPad — Option 2 (câble Type-A → Type-B + hub)',
-      imageAlt: 'Exemple de connexion d’un clavier MIDI via un hub USB-C sur iPad',
-      diagram: 'iPad — Hub Type-C — Câble (Type-A ↔ Type-B) — Clavier MIDI',
+      heading: 'iPad — Schema 2 (cavo Type-A → Type-B + hub)',
+      imageAlt: 'Esempio di connessione di una tastiera MIDI tramite hub USB-C su iPad',
+      diagram: 'iPad — Hub Type-C — Cavo (Type-A ↔ Type-B) — Tastiera MIDI',
       amazonLinks: [
-        { keyword: 'hub USB-C', linkLabel: 'Rechercher des hubs USB-C sur Amazon' },
-        { keyword: 'cable USB-A vers USB-B', linkLabel: 'Rechercher des câbles USB-A vers USB-B sur Amazon' },
+        { keyword: 'hub USB-C', linkLabel: 'Cerca hub USB-C su Amazon' },
+        { keyword: 'cavo USB-A a USB-B', linkLabel: 'Cerca cavi USB-A a USB-B su Amazon' },
       ],
     },
   ],
-  usbcClosing: 'Choisissez le câble adapté aux connecteurs de votre clavier MIDI.',
-  lightningHeading: 'iPhone / iPad avec port Lightning',
+  usbcClosing: 'Scegli il cavo compatibile con le porte della tua tastiera MIDI.',
+  lightningHeading: 'iPhone / iPad con porta Lightning',
   lightningBody:
-    'Sur les modèles d’iPhone ou d’iPad avec port Lightning, vous avez besoin de l’« Adaptateur pour appareil photo Lightning vers USB » officiel d’Apple. Sur iPhone, le Lightning concerne l’iPhone 14 et les modèles antérieurs. Branchez dans l’ordre ci-dessous :',
+    'Per i modelli di iPhone e iPad con porta Lightning serve l’adattatore ufficiale Apple «Adattatore da Lightning a fotocamera USB». Su iPhone, la porta Lightning è presente su iPhone 14 e modelli precedenti. Collega nell’ordine seguente:',
   lightningExamples: [
     {
-      heading: 'iPhone (port Lightning)',
-      imageAlt: 'Exemple de connexion entre un iPhone Lightning et un clavier MIDI',
-      diagram: 'iPhone — Adaptateur caméra — Câble (Type-A ↔ Type-B) — Clavier MIDI',
+      heading: 'iPhone (porta Lightning)',
+      imageAlt: 'Esempio di connessione tra un iPhone Lightning e una tastiera MIDI',
+      diagram: 'iPhone — Adattatore fotocamera — Cavo (Type-A ↔ Type-B) — Tastiera MIDI',
       amazonLinks: [
-        { keyword: 'adaptateur Lightning vers USB appareil photo', linkLabel: 'Rechercher des adaptateurs sur Amazon' },
-        { keyword: 'cable USB-A vers USB-B', linkLabel: 'Rechercher des câbles USB-A vers USB-B sur Amazon' },
+        { keyword: 'Adattatore da Lightning a fotocamera USB', linkLabel: 'Cerca adattatori su Amazon' },
+        { keyword: 'cavo USB-A a USB-B', linkLabel: 'Cerca cavi USB-A a USB-B su Amazon' },
       ],
     },
     {
-      heading: 'iPad (port Lightning)',
-      imageAlt: 'Exemple de connexion entre un iPad Lightning et un clavier MIDI',
-      diagram: 'iPad — Adaptateur caméra — Câble (Type-A ↔ Type-B) — Clavier MIDI',
+      heading: 'iPad (porta Lightning)',
+      imageAlt: 'Esempio di connessione tra un iPad Lightning e una tastiera MIDI',
+      diagram: 'iPad — Adattatore fotocamera — Cavo (Type-A ↔ Type-B) — Tastiera MIDI',
       amazonLinks: [
-        { keyword: 'adaptateur Lightning vers USB appareil photo', linkLabel: 'Rechercher des adaptateurs sur Amazon' },
-        { keyword: 'cable USB-A vers USB-B', linkLabel: 'Rechercher des câbles USB-A vers USB-B sur Amazon' },
+        { keyword: 'Adattatore da Lightning a fotocamera USB', linkLabel: 'Cerca adattatori su Amazon' },
+        { keyword: 'cavo USB-A a USB-B', linkLabel: 'Cerca cavi USB-A a USB-B su Amazon' },
       ],
     },
   ],
-  tipsHeading: 'Conseils de connexion',
+  tipsHeading: 'Consigli per la connessione',
   tips: [
-    'Vérifiez que votre clavier MIDI est bien allumé.',
-    'Une fois branché, l’application détecte automatiquement votre appareil MIDI.',
-    'Si la connexion échoue, débranchez puis rebranchez le câble, ou redémarrez l’application.',
+    'Assicurati che la tastiera MIDI sia accesa.',
+    'Una volta collegata, l’app rileva automaticamente il dispositivo MIDI.',
+    'Se la connessione non riesce, scollega e ricollega il cavo oppure riavvia l’app.',
   ],
-  midiChoiceLinkPrefix: 'Pour des conseils d’achat, consultez également ',
-  midiChoiceLinkLabel: 'Choisir un clavier MIDI',
+  midiChoiceLinkPrefix: 'Per consigli sulla scelta della tastiera, vedi anche ',
+  midiChoiceLinkLabel: 'Scegliere una tastiera MIDI',
   midiChoiceLinkSuffix: '.',
-  contactLinkLabel: 'Formulaire de contact',
+  contactLinkLabel: 'Modulo di contatto',
 };
 
 const HELP_MIDI_KEYBOARD_CHOICE_IT: HelpMidiKeyboardChoiceCopy = {
-  pageTitle: 'Choisir un clavier MIDI',
-  helmetTitle: 'Choisir un clavier MIDI — Jazzify',
+  pageTitle: 'Scegliere una tastiera MIDI',
+  helmetTitle: 'Scegliere una tastiera MIDI — Jazzify',
   seoDescription:
-    'Comment choisir un clavier MIDI pour Jazzify. Claviers compacts ou grand format, modèles de référence et conseils d’achat.',
-  backButtonLabel: '← Retour',
-  backButtonAria: 'Revenir à la page précédente',
-  conclusionHeading: 'En bref',
+    'Come scegliere una tastiera MIDI per Jazzify. Tastiere compatte o complete, modelli consigliati e suggerimenti per l’acquisto.',
+  backButtonLabel: '← Indietro',
+  backButtonAria: 'Torna alla pagina precedente',
+  conclusionHeading: 'Risposta rapida',
   conclusionLead:
-    'Pour profiter pleinement de Jazzify, nous recommandons un clavier MIDI d’au moins 49 touches. Si vous hésitez, choisissez 61 touches : le meilleur équilibre pour les accords, le jeu à deux mains et les voicings jazz.',
+    'Per un’esperienza solida con Jazzify consigliamo una tastiera MIDI con almeno 49 tasti. Se sei indeciso, scegli 61 tasti: il miglior equilibrio per accordi, studio a due mani e voicing jazz.',
   conclusionSmallKeyboard:
-    'Les claviers compacts de 25 à 37 touches fonctionnent aussi, mais leur tessiture réduite devient vite étroite pour les voicings à deux mains.',
+    'Le tastiere compatte da 25–37 tasti funzionano, ma l’estensione ridotta diventa presto stretta per i voicing a due mani.',
   conclusionFullSize:
-    '88 touches conviennent si vous souhaitez également travailler le piano classique ou produire de la musique.',
-  conclusionSummaryLabel: 'À retenir :',
-  conclusionSummary: 'En cas de doute : 61 touches. Pour débuter à petit budget : 49 touches minimum. 88 touches pour un toucher et une tessiture de piano complet.',
-  sizeHeading: 'Repères selon le nombre de touches',
-  sizeTable: `Touches    Usage                          Dans Jazzify
-25–37      Découverte / nomadisme         Fonctionne, mais étroit pour le jazz
-49         Minimum recommandé             Bon point de départ
-61         Meilleur compromis             Le choix idéal si vous hésitez
-88         Tessiture complète / polyval.  Recommandé pour un usage piano complet`,
+    '88 tasti sono ideali se vuoi anche studiare pianoforte in modo completo o fare produzione musicale.',
+  conclusionSummaryLabel: 'In sintesi:',
+  conclusionSummary: 'Indeciso? Scegli 61 tasti. Budget contenuto? Almeno 49 tasti. 88 tasti per chi cerca l’estensione completa del pianoforte.',
+  sizeHeading: 'Guida al numero di tasti',
+  sizeTable: `Tasti      Uso                            In Jazzify
+25–37      Prova / portatile              Funziona, ma stretta per il piano jazz
+49         Minimo consigliato             Buon punto di partenza
+61         Miglior compromesso            La scelta ideale se sei indeciso
+88         Estensione completa / DAW      Consigliata per uso pianistico completo`,
   sizeNote:
-    'Au piano jazz, la main gauche joue souvent les fondamentales et shell voicings pendant que la main droite assure les accords ou la mélodie : trop peu de touches deviennent vite limitantes.',
-  modelsHeading: 'Exemples de modèles (à titre indicatif)',
+    'Nel piano jazz la mano sinistra suona spesso fondamentali e shell voicing mentre la destra esegue accordi o melodia: pochi tasti diventano presto un limite.',
+  modelsHeading: 'Modelli di esempio (riferimento)',
   modelsIntro:
-    'Pour une solution USB-MIDI simple et fiable, la série M-Audio Keystation est un choix courant. Les prix variant selon les revendeurs et les stocks, vous pouvez consulter les résultats directement sur Amazon.',
+    'Come soluzione USB-MIDI semplice e affidabile, la serie M-Audio Keystation è molto diffusa. Poiché i prezzi variano in base a negozio e disponibilità, puoi consultare direttamente i risultati su Amazon.',
   models: [
     {
-      badge: 'Découverte / gain de place',
+      badge: 'Prova / salvaspazio',
       title: 'Keystation Mini 32',
-      imageAlt: 'Visuel Keystation Mini 32',
-      body: 'Pratique pour tester l’application ou voyager. Davantage pensé comme premier équipement que pour un travail intensif du jazz à deux mains.',
-      amazonSearch: { keyword: 'Keystation Mini 32', linkLabel: 'Voir sur Amazon' },
+      imageAlt: 'Immagine Keystation Mini 32',
+      body: 'Comoda per provare l’app o viaggiare. Più adatta per iniziare che per uno studio approfondito a due mani.',
+      amazonSearch: { keyword: 'Keystation Mini 32', linkLabel: 'Vedi su Amazon' },
     },
     {
-      badge: 'Meilleur choix par défaut',
+      badge: 'Migliore scelta predefinita',
       title: 'Keystation 61 MK3',
-      imageAlt: 'Visuel Keystation 61 MK3',
-      body: 'La taille la plus équilibrée pour travailler les accords et le jeu à deux mains dans Jazzify. Une valeur sûre si vous hésitez.',
-      amazonSearch: { keyword: 'Keystation 61 MK3', linkLabel: 'Voir sur Amazon' },
+      imageAlt: 'Immagine Keystation 61 MK3',
+      body: 'La misura più equilibrata per studiare accordi e lavoro a due mani su Jazzify. Una scelta sicura se sei indeciso.',
+      amazonSearch: { keyword: 'Keystation 61 MK3', linkLabel: 'Vedi su Amazon' },
     },
     {
-      badge: 'Tessiture complète / polyvalent',
+      badge: 'Estensione completa / versatile',
       title: 'Keystation 88 MK3',
-      imageAlt: 'Visuel Keystation 88 MK3',
-      body: 'Les 88 touches complètes pour des voicings larges à deux mains et des repères identiques au piano acoustique — également très pratique avec un DAW.',
-      amazonSearch: { keyword: 'Keystation 88 MK3', linkLabel: 'Voir sur Amazon' },
+      imageAlt: 'Immagine Keystation 88 MK3',
+      body: 'Tutti gli 88 tasti per voicing ampi a due mani e per abituarsi alla tastiera completa di un pianoforte; ottima anche con una DAW.',
+      amazonSearch: { keyword: 'Keystation 88 MK3', linkLabel: 'Vedi su Amazon' },
     },
   ],
-  disclaimerHeading: 'Un clavier MIDI ne produit pas de son tout seul',
+  disclaimerHeading: 'Una tastiera MIDI non produce suono da sola',
   disclaimerBody:
-    'Un clavier MIDI n’est pas nécessairement un piano numérique avec haut-parleurs intégrés. Vous le connectez à un iPhone, iPad, PC ou Mac afin d’entendre le son produit par une application ou un instrument virtuel.',
+    'Una tastiera MIDI non è necessariamente un pianoforte digitale con altoparlanti integrati. Va collegata a iPhone, iPad, PC o Mac per ascoltare il suono generato da un’app o da uno strumento virtuale. In Jazzify inizi a suonare appena il dispositivo riconosce la tastiera.',
   disclaimerNote:
-    'Beaucoup de fabricants les présentent comme des « contrôleurs USB-MIDI pour instruments virtuels ». Voyez-les comme un périphérique d’entrée envoyant vos notes à un générateur sonore.',
-  iosMidiCrossLinkPrefix: 'Pour les câbles et étapes de connexion, consultez aussi ',
-  iosMidiCrossLinkLabel: 'MIDI sur iPhone / iPad',
+    'Molti prodotti sono descritti come «controller USB-MIDI per strumenti virtuali»: considerali dispositivi di input che inviano le note a un generatore sonoro, non il generatore stesso.',
+  iosMidiCrossLinkPrefix: 'Per cavi e passaggi di collegamento, vedi anche ',
+  iosMidiCrossLinkLabel: 'MIDI su iPhone / iPad',
   iosMidiCrossLinkSuffix: '.',
 };
 
@@ -895,95 +895,348 @@ const HELP_MIDI_KEYBOARD_CHOICE_KO: HelpMidiKeyboardChoiceCopy = {
   pageTitle: 'MIDI 키보드 고르기',
   helmetTitle: 'MIDI 키보드 고르기 — Jazzify',
   seoDescription:
-    'Comment choisir un clavier MIDI pour Jazzify. Claviers compacts ou grand format, modèles de référence et conseils d’achat.',
+    'Jazzify용 MIDI 키보드 선택 가이드. 컴팩트형과 풀사이즈 비교, 추천 모델 및 구매 팁을 안내합니다.',
   backButtonLabel: '← 뒤로',
   backButtonAria: '이전 페이지로 돌아가기',
-  conclusionHeading: 'En bref',
+  conclusionHeading: '핵심 요약',
   conclusionLead:
-    'Pour profiter pleinement de Jazzify, nous recommandons un clavier MIDI d’au moins 49 touches. Si vous hésitez, choisissez 61 touches : le meilleur équilibre pour les accords, le jeu à deux mains et les voicings jazz.',
+    'Jazzify를 쾌적하게 즐기려면 최소 49건반 이상의 MIDI 키보드를 추천해요. 고민된다면 61건반을 선택하세요. 코드 연습, 양손 연습, 재즈 보이싱 연습까지 가장 균형 잡힌 크기예요.',
   conclusionSmallKeyboard:
-    'Les claviers compacts de 25 à 37 touches fonctionnent aussi, mais leur tessiture réduite devient vite étroite pour les voicings à deux mains.',
+    '25~37건반 소형 키보드도 연결은 되지만, 양손 연습이나 넓은 코드 보이싱을 하기에는 건반 수가 금방 부족해질 수 있어요.',
   conclusionFullSize:
-    '88 touches conviennent si vous souhaitez également travailler le piano classique ou produire de la musique.',
-  conclusionSummaryLabel: 'À retenir :',
-  conclusionSummary: 'En cas de doute : 61 touches. Pour débuter à petit budget : 49 touches minimum. 88 touches pour un toucher et une tessiture de piano complet.',
-  sizeHeading: 'Repères selon le nombre de touches',
-  sizeTable: `Touches    Usage                          Dans Jazzify
-25–37      Découverte / nomadisme         Fonctionne, mais étroit pour le jazz
-49         Minimum recommandé             Bon point de départ
-61         Meilleur compromis             Le choix idéal si vous hésitez
-88         Tessiture complète / polyval.  Recommandé pour un usage piano complet`,
+    '본격적인 피아노 연습이나 음악 작업(DAW)까지 함께 염두에 둔다면 88건반이 가장 좋아요.',
+  conclusionSummaryLabel: '한 줄 정리:',
+  conclusionSummary: '고민되면 61건반, 가성비 입문은 최소 49건반, 본격 피아노 용도는 88건반.',
+  sizeHeading: '건반 수별 가이드',
+  sizeTable: `건반 수    용도                           Jazzify에서
+25–37      입문 체험 / 휴대용             작동하지만 재즈 피아노 연습엔 좁음
+49         최소 권장                      앱 시작용으로 무난함
+61         가장 균형 잡힌 선택            고민된다면 이 크기 추천
+88         풀 피아노 / 다목적             넓은 음역이 필요하다면 추천`,
   sizeNote:
-    'Au piano jazz, la main gauche joue souvent les fondamentales et shell voicings pendant que la main droite assure les accords ou la mélodie : trop peu de touches deviennent vite limitantes.',
-  modelsHeading: 'Exemples de modèles (à titre indicatif)',
+    '재즈 피아노는 왼손으로 루트나 셸 보이싱을 치고 오른손으로 코드와 멜로디를 연주하는 경우가 많아, 건반 수가 적으면 금방 답답해져요.',
+  modelsHeading: '참고 모델 예시',
   modelsIntro:
-    'Pour une solution USB-MIDI simple et fiable, la série M-Audio Keystation est un choix courant. Les prix variant selon les revendeurs et les stocks, vous pouvez consulter les résultats directement sur Amazon.',
+    '간편한 USB-MIDI 키보드로는 M-Audio Keystation 시리즈를 많이 사용해요. 가격은 판매처와 재고에 따라 달라지므로 Amazon 검색 결과에서 최신 가격을 확인해 보세요.',
   models: [
     {
-      badge: 'Découverte / gain de place',
+      badge: '체험용 / 공간 절약',
       title: 'Keystation Mini 32',
-      imageAlt: 'Visuel Keystation Mini 32',
-      body: 'Pratique pour tester l’application ou voyager. Davantage pensé comme premier équipement que pour un travail intensif du jazz à deux mains.',
+      imageAlt: 'Keystation Mini 32 이미지',
+      body: '앱을 가볍게 체험하거나 이동 중 사용하기 좋아요. 본격적인 양손 재즈 피아노 연습보다는 가벼운 입문용에 가까워요.',
       amazonSearch: { keyword: 'Keystation Mini 32', linkLabel: 'Amazon에서 보기' },
     },
     {
-      badge: 'Meilleur choix par défaut',
+      badge: '가장 무난한 추천',
       title: 'Keystation 61 MK3',
-      imageAlt: 'Visuel Keystation 61 MK3',
-      body: 'La taille la plus équilibrée pour travailler les accords et le jeu à deux mains dans Jazzify. Une valeur sûre si vous hésitez.',
+      imageAlt: 'Keystation 61 MK3 이미지',
+      body: 'Jazzify에서 코드 연습과 양손 연습의 균형을 맞추기 가장 좋은 크기예요. 고민될 때 선택하면 실패가 적어요.',
       amazonSearch: { keyword: 'Keystation 61 MK3', linkLabel: 'Amazon에서 보기' },
     },
     {
-      badge: 'Tessiture complète / polyvalent',
+      badge: '풀 음역 / 다목적',
       title: 'Keystation 88 MK3',
-      imageAlt: 'Visuel Keystation 88 MK3',
-      body: 'Les 88 touches complètes pour des voicings larges à deux mains et des repères identiques au piano acoustique — également très pratique avec un DAW.',
+      imageAlt: 'Keystation 88 MK3 이미지',
+      body: '88건반 전체로 넓은 양손 보이싱과 풀 피아노 감각을 익힐 수 있어요. DAW 작업과도 잘 맞으며, 설치 공간과 예산을 함께 고려해 보세요.',
       amazonSearch: { keyword: 'Keystation 88 MK3', linkLabel: 'Amazon에서 보기' },
     },
   ],
-  disclaimerHeading: 'Un clavier MIDI ne produit pas de son tout seul',
+  disclaimerHeading: 'MIDI 키보드는 단독으로 소리가 나지 않아요',
   disclaimerBody:
-    'Un clavier MIDI n’est pas nécessairement un piano numérique avec haut-parleurs intégrés. Vous le connectez à un iPhone, iPad, PC ou Mac afin d’entendre le son produit par une application ou un instrument virtuel.',
+    'MIDI 키보드는 스피커가 내장된 디지털 피아노와 다를 수 있어요. iPhone, iPad, PC, Mac에 연결해 앱이나 가상 악기에서 소리를 내는 방식이에요. Jazzify에서는 기기가 MIDI 키보드를 인식한 뒤 바로 연습할 수 있어요.',
   disclaimerNote:
-    'Beaucoup de fabricants les présentent comme des « contrôleurs USB-MIDI pour instruments virtuels ». Voyez-les comme un périphérique d’entrée envoyant vos notes à un générateur sonore.',
-  iosMidiCrossLinkPrefix: 'Pour les câbles et étapes de connexion, consultez aussi ',
-  iosMidiCrossLinkLabel: 'MIDI sur iPhone / iPad',
-  iosMidiCrossLinkSuffix: '.',
+    '많은 제품이 "컴퓨터 가상 악기 연주용 USB-MIDI 컨트롤러"로 소개돼요. 스스로 소리를 내는 악기가 아니라 음원에 연주 신호를 보내는 입력 장치라고 생각하면 쉬워요.',
+  iosMidiCrossLinkPrefix: '케이블과 연결 방법은 ',
+  iosMidiCrossLinkLabel: 'iPhone / iPad에서 MIDI 기기 사용하기',
+  iosMidiCrossLinkSuffix: '도 함께 확인해 보세요.',
 };
 
 const HELP_IOS_MIDI_ZH_HANT: HelpIosMidiCopy = {
-  ...HELP_IOS_MIDI_EN,
   pageTitle: '在 iPhone / iPad 上使用 MIDI 裝置',
   helmetTitle: 'iPhone / iPad MIDI — Jazzify',
   seoDescription:
     '如何在 iPhone 或 iPad 上將 MIDI 鍵盤連接到 Jazzify。USB Type-C 與 Lightning 連線步驟與技巧。',
   backButtonLabel: '← 返回',
   backButtonAria: '返回上一頁',
+  intro:
+    '將 MIDI 鍵盤（或電鋼琴）連接到 iPhone 或 iPad，能以更接近真實樂器的手感進行練習。本頁說明具體的連接方式。',
+  usbcHeading: '配備 USB Type-C 連接埠的 iPhone / iPad',
+  usbcBody:
+    '配備 USB Type-C 的 iPhone/iPad 機型，通常無需相機轉接器即可直接連接。iPhone 自 iPhone 15 起改用 USB-C 介面。',
+  usbcExamples: [
+    {
+      heading: 'iPhone — 方式 1（Type-C → Type-B 傳輸線）',
+      imageAlt: 'USB-C iPhone 直接連接 MIDI 鍵盤的範例',
+      diagram: 'iPhone — 傳輸線 (Type-C ↔ Type-B) — MIDI 鍵盤',
+      amazonLinks: [
+        { keyword: 'USB-C to USB-B cable', linkLabel: '在 Amazon 搜尋' },
+      ],
+    },
+    {
+      heading: 'iPhone — 方式 2（Type-A → Type-B 傳輸線 + 集線器）',
+      imageAlt: '透過 USB-C 集線器將 MIDI 鍵盤連接至 iPhone 的範例',
+      diagram: 'iPhone — Type-C 集線器 — 傳輸線 (Type-A ↔ Type-B) — MIDI 鍵盤',
+      amazonLinks: [
+        { keyword: 'USB-C hub', linkLabel: '在 Amazon 搜尋 USB-C 集線器' },
+        { keyword: 'USB-A to USB-B cable', linkLabel: '在 Amazon 搜尋 USB-A 轉 USB-B 傳輸線' },
+      ],
+    },
+    {
+      heading: 'iPad — 方式 1（Type-C → Type-B 傳輸線）',
+      imageAlt: 'USB-C iPad 直接連接 MIDI 鍵盤的範例',
+      diagram: 'iPad — 傳輸線 (Type-C ↔ Type-B) — MIDI 鍵盤',
+      amazonLinks: [
+        { keyword: 'USB-C to USB-B cable', linkLabel: '在 Amazon 搜尋' },
+      ],
+    },
+    {
+      heading: 'iPad — 方式 2（Type-A → Type-B 傳輸線 + 集線器）',
+      imageAlt: '透過 USB-C 集線器將 MIDI 鍵盤連接至 iPad 的範例',
+      diagram: 'iPad — Type-C 集線器 — 傳輸線 (Type-A ↔ Type-B) — MIDI 鍵盤',
+      amazonLinks: [
+        { keyword: 'USB-C hub', linkLabel: '在 Amazon 搜尋 USB-C 集線器' },
+        { keyword: 'USB-A to USB-B cable', linkLabel: '在 Amazon 搜尋 USB-A 轉 USB-B 傳輸線' },
+      ],
+    },
+  ],
+  usbcClosing: '請依你的 MIDI 鍵盤連接埠規格挑選對應的傳輸線。',
+  lightningHeading: '配備 Lightning 連接埠的 iPhone / iPad',
+  lightningBody:
+    '配備 Lightning 連接埠的 iPhone/iPad 機型，需要 Apple 原廠「Lightning 對 USB 相機轉接器」。iPhone 14 及更早機型皆為 Lightning 介面。請依以下順序連接：',
+  lightningExamples: [
+    {
+      heading: 'iPhone（Lightning 連接埠）',
+      imageAlt: 'Lightning iPhone 連接 MIDI 鍵盤的範例',
+      diagram: 'iPhone — 相機轉接器 — 傳輸線 (Type-A ↔ Type-B) — MIDI 鍵盤',
+      amazonLinks: [
+        { keyword: 'Lightning to USB Camera Adapter', linkLabel: '在 Amazon 搜尋相機轉接器' },
+        { keyword: 'USB-A to USB-B cable', linkLabel: '在 Amazon 搜尋 USB-A 轉 USB-B 傳輸線' },
+      ],
+    },
+    {
+      heading: 'iPad（Lightning 連接埠）',
+      imageAlt: 'Lightning iPad 連接 MIDI 鍵盤的範例',
+      diagram: 'iPad — 相機轉接器 — 傳輸線 (Type-A ↔ Type-B) — MIDI 鍵盤',
+      amazonLinks: [
+        { keyword: 'Lightning to USB Camera Adapter', linkLabel: '在 Amazon 搜尋相機轉接器' },
+        { keyword: 'USB-A to USB-B cable', linkLabel: '在 Amazon 搜尋 USB-A 轉 USB-B 傳輸線' },
+      ],
+    },
+  ],
+  tipsHeading: '連線小提示',
+  tips: [
+    '請確認 MIDI 鍵盤已開啟電源。',
+    '連接完成後，App 通常會自動偵測你的 MIDI 裝置。',
+    '若連線失敗，請嘗試重新插拔傳輸線，或重新啟動 App。',
+  ],
+  midiChoiceLinkPrefix: '若想了解鍵盤選購建議，也請參考 ',
+  midiChoiceLinkLabel: '如何挑選 MIDI 鍵盤',
+  midiChoiceLinkSuffix: '。',
   contactLinkLabel: '聯絡表單',
 };
 
 const HELP_MIDI_KEYBOARD_CHOICE_ZH_HANT: HelpMidiKeyboardChoiceCopy = {
-  ...HELP_MIDI_KEYBOARD_CHOICE_EN,
   pageTitle: '如何挑選 MIDI 鍵盤',
   helmetTitle: 'MIDI 鍵盤選購 — Jazzify',
+  seoDescription:
+    '如何為 Jazzify 挑選 MIDI 鍵盤。迷你與標準尺寸比較、參考型號與選購建議。',
   backButtonLabel: '← 返回',
   backButtonAria: '返回上一頁',
+  conclusionHeading: '快速結論',
+  conclusionLead:
+    '想要流暢體驗 Jazzify，建議至少選擇 49 鍵以上的 MIDI 鍵盤。若猶豫不決，選 61 鍵最穩妥——在和弦練習、雙手配合與爵士 Voicing 之間取得最佳平衡。',
+  conclusionSmallKeyboard:
+    '25–37 鍵的迷你鍵盤雖然可以連線，但音域偏窄，練雙手與較寬的和弦 Voicing 時很快會覺得侷促。',
+  conclusionFullSize:
+    '如果同時想完整練鋼琴或進行編曲製作，88 鍵會是最合適的選擇。',
+  conclusionSummaryLabel: '一句話總結：',
+  conclusionSummary: '拿不定主意就選 61 鍵；預算有限至少 49 鍵；追求完整鋼琴體驗選 88 鍵。',
+  sizeHeading: '鍵數選擇指南',
+  sizeTable: `鍵數       定位                     在 Jazzify 中的體驗
+25–37      試玩 / 攜帶型            可用，但練爵士鋼琴會偏窄
+49         最低建議                 入門起步沒問題
+61         最均衡推薦               猶豫不決時的首選
+88         完整鋼琴 / 多用途        需要完整音域時值得入手`,
+  sizeNote:
+    '爵士鋼琴常需要左手彈根音或 Shell voicing、右手彈和弦或旋律，鍵數太少很快就會不夠用。',
+  modelsHeading: '參考型號範例',
+  modelsIntro:
+    '若想找簡單好用的 USB-MIDI 鍵盤，M-Audio Keystation 系列是很常見的選擇。因各通路價格與庫存時常變動，這裡不標示固定售價，可直接透過 Amazon 查看各型號。',
+  models: [
+    {
+      badge: '試玩 / 省空間',
+      title: 'Keystation Mini 32',
+      imageAlt: 'Keystation Mini 32 圖片',
+      body: '適合先體驗 App 或外出攜帶，偏重輕便上手，而非深入的雙手爵士鋼琴練習。',
+      amazonSearch: { keyword: 'Keystation Mini 32', linkLabel: '在 Amazon 查看' },
+    },
+    {
+      badge: '最推薦預設款',
+      title: 'Keystation 61 MK3',
+      imageAlt: 'Keystation 61 MK3 圖片',
+      body: '在 Jazzify 中最容易兼顧和弦與雙手練習的尺寸，拿不定主意時的安心首選。',
+      amazonSearch: { keyword: 'Keystation 61 MK3', linkLabel: '在 Amazon 查看' },
+    },
+    {
+      badge: '完整音域 / 多用途',
+      title: 'Keystation 88 MK3',
+      imageAlt: 'Keystation 88 MK3 圖片',
+      body: '完整 88 鍵適合寬廣的雙手 Voicing 與熟悉標準鋼琴配置，也非常適合搭配 DAW 使用，選購時請一併考量擺放空間與預算。',
+      amazonSearch: { keyword: 'Keystation 88 MK3', linkLabel: '在 Amazon 查看' },
+    },
+  ],
+  disclaimerHeading: 'MIDI 鍵盤本身不會發出聲音',
+  disclaimerBody:
+    'MIDI 鍵盤不一定像電鋼琴那樣內建喇叭，而是需要連接到 iPhone、iPad、PC 或 Mac，由相容的 App 或軟體音源發出聲音。在 Jazzify 中，只要裝置辨識到 MIDI 鍵盤即可開始練習。',
+  disclaimerNote:
+    '許多產品會標示為「用於電腦虛擬樂器的 USB-MIDI 控制器」。可以把它想成將演奏訊號傳給音源的輸入裝置，而不是發聲本體。',
+  iosMidiCrossLinkPrefix: '關於傳輸線與連線步驟，也請參考 ',
+  iosMidiCrossLinkLabel: '在 iPhone / iPad 上使用 MIDI 裝置',
+  iosMidiCrossLinkSuffix: '。',
 };
 
 const HELP_IOS_MIDI_ES: HelpIosMidiCopy = {
-  ...HELP_IOS_MIDI_FR,
-  pageTitle: 'MIDI en iPhone / iPad',
+  pageTitle: 'Usar dispositivos MIDI en iPhone / iPad',
   helmetTitle: 'MIDI en iPhone / iPad — Jazzify',
+  seoDescription:
+    'Cómo conectar un teclado MIDI a Jazzify en iPhone o iPad. Pasos y consejos para puertos USB Type-C y Lightning.',
   backButtonLabel: '← Volver',
   backButtonAria: 'Volver a la página anterior',
+  intro:
+    'Conectar un teclado MIDI (o piano digital) a tu iPhone o iPad te permite practicar de una forma mucho más realista. Aquí te explicamos cómo conectarlo.',
+  usbcHeading: 'iPhone / iPad con puerto USB Type-C',
+  usbcBody:
+    'En modelos de iPhone o iPad con USB Type-C, a menudo puedes conectarte directamente sin adaptador de cámara. En iPhone, el puerto USB-C está disponible desde el iPhone 15 en adelante.',
+  usbcExamples: [
+    {
+      heading: 'iPhone — Opción 1 (cable Type-C → Type-B)',
+      imageAlt: 'Ejemplo de conexión directa entre un iPhone USB-C y un teclado MIDI',
+      diagram: 'iPhone — Cable (Type-C ↔ Type-B) — Teclado MIDI',
+      amazonLinks: [
+        { keyword: 'cable USB-C a USB-B', linkLabel: 'Buscar en Amazon' },
+      ],
+    },
+    {
+      heading: 'iPhone — Opción 2 (cable Type-A → Type-B + hub)',
+      imageAlt: 'Ejemplo de conexión de un teclado MIDI mediante un hub USB-C en iPhone',
+      diagram: 'iPhone — Hub Type-C — Cable (Type-A ↔ Type-B) — Teclado MIDI',
+      amazonLinks: [
+        { keyword: 'hub USB-C', linkLabel: 'Buscar hubs USB-C en Amazon' },
+        { keyword: 'cable USB-A a USB-B', linkLabel: 'Buscar cables USB-A a USB-B en Amazon' },
+      ],
+    },
+    {
+      heading: 'iPad — Opción 1 (cable Type-C → Type-B)',
+      imageAlt: 'Ejemplo de conexión directa entre un iPad USB-C y un teclado MIDI',
+      diagram: 'iPad — Cable (Type-C ↔ Type-B) — Teclado MIDI',
+      amazonLinks: [
+        { keyword: 'cable USB-C a USB-B', linkLabel: 'Buscar en Amazon' },
+      ],
+    },
+    {
+      heading: 'iPad — Opción 2 (cable Type-A → Type-B + hub)',
+      imageAlt: 'Ejemplo de conexión de un teclado MIDI mediante un hub USB-C en iPad',
+      diagram: 'iPad — Hub Type-C — Cable (Type-A ↔ Type-B) — Teclado MIDI',
+      amazonLinks: [
+        { keyword: 'hub USB-C', linkLabel: 'Buscar hubs USB-C en Amazon' },
+        { keyword: 'cable USB-A a USB-B', linkLabel: 'Buscar cables USB-A a USB-B en Amazon' },
+      ],
+    },
+  ],
+  usbcClosing: 'Elige el cable que coincida con los puertos de tu teclado MIDI.',
+  lightningHeading: 'iPhone / iPad con puerto Lightning',
+  lightningBody:
+    'Para modelos de iPhone o iPad con puerto Lightning necesitas el «Adaptador de conector Lightning a USB para cámaras» oficial de Apple. En iPhone, el puerto Lightning corresponde al iPhone 14 y anteriores. Conecta en el orden siguiente:',
+  lightningExamples: [
+    {
+      heading: 'iPhone (puerto Lightning)',
+      imageAlt: 'Ejemplo de conexión entre un iPhone Lightning y un teclado MIDI',
+      diagram: 'iPhone — Adaptador de cámara — Cable (Type-A ↔ Type-B) — Teclado MIDI',
+      amazonLinks: [
+        { keyword: 'Adaptador Lightning a USB para camaras', linkLabel: 'Buscar adaptadores en Amazon' },
+        { keyword: 'cable USB-A a USB-B', linkLabel: 'Buscar cables USB-A a USB-B en Amazon' },
+      ],
+    },
+    {
+      heading: 'iPad (puerto Lightning)',
+      imageAlt: 'Ejemplo de conexión entre un iPad Lightning y un teclado MIDI',
+      diagram: 'iPad — Adaptador de cámara — Cable (Type-A ↔ Type-B) — Teclado MIDI',
+      amazonLinks: [
+        { keyword: 'Adaptador Lightning a USB para camaras', linkLabel: 'Buscar adaptadores en Amazon' },
+        { keyword: 'cable USB-A a USB-B', linkLabel: 'Buscar cables USB-A a USB-B en Amazon' },
+      ],
+    },
+  ],
+  tipsHeading: 'Consejos de conexión',
+  tips: [
+    'Asegúrate de que el teclado MIDI esté encendido.',
+    'Una vez conectado, la app detectará automáticamente tu dispositivo MIDI.',
+    'Si falla la conexión, desconecta y vuelve a conectar el cable o reinicia la app.',
+  ],
+  midiChoiceLinkPrefix: 'Para recomendaciones de compra, consulta también ',
+  midiChoiceLinkLabel: 'Elegir un teclado MIDI',
+  midiChoiceLinkSuffix: '.',
+  contactLinkLabel: 'Formulario de contacto',
 };
 
 const HELP_MIDI_KEYBOARD_CHOICE_ES: HelpMidiKeyboardChoiceCopy = {
-  ...HELP_MIDI_KEYBOARD_CHOICE_FR,
   pageTitle: 'Elegir un teclado MIDI',
   helmetTitle: 'Elegir un teclado MIDI — Jazzify',
+  seoDescription:
+    'Cómo elegir un teclado MIDI para Jazzify. Comparativa por número de teclas, modelos recomendados y consejos de compra.',
   backButtonLabel: '← Volver',
   backButtonAria: 'Volver a la página anterior',
+  conclusionHeading: 'Respuesta rápida',
+  conclusionLead:
+    'Para disfrutar bien de Jazzify recomendamos un teclado MIDI de al menos 49 teclas. Si tienes dudas, elige 61 teclas: el mejor equilibrio para acordes, práctica a dos manos y voicings de jazz.',
+  conclusionSmallKeyboard:
+    'Los teclados compactos de 25–37 teclas se pueden conectar, pero su rango reducido se queda corto pronto para voicings a dos manos.',
+  conclusionFullSize:
+    '88 teclas son ideales si además quieres practicar piano completo o producir música.',
+  conclusionSummaryLabel: 'En resumen:',
+  conclusionSummary: '¿Con dudas? 61 teclas. ¿Presupuesto ajustado? Al menos 49 teclas. 88 teclas si buscas rango completo de piano.',
+  sizeHeading: 'Guía según el número de teclas',
+  sizeTable: `Teclas     Uso                            En Jazzify
+25–37      Prueba / portátil              Funciona, pero estrecho para piano jazz
+49         Mínimo recomendado             Buen punto de partida
+61         Mejor equilibrio               La mejor opción si tienes dudas
+88         Piano completo / multiuso      Vale la pena si necesitas todo el rango`,
+  sizeNote:
+    'En el piano jazz la mano izquierda suele tocar fundamentales y shell voicings mientras la derecha toca acordes o melodía: pocas teclas limitan muy rápido.',
+  modelsHeading: 'Modelos de ejemplo (referencia)',
+  modelsIntro:
+    'Como opción USB-MIDI sencilla y fiable, la serie M-Audio Keystation es muy habitual. Como los precios cambian según tienda y stock, puedes consultar las búsquedas directamente en Amazon.',
+  models: [
+    {
+      badge: 'Probar / ahorrar espacio',
+      title: 'Keystation Mini 32',
+      imageAlt: 'Imagen de Keystation Mini 32',
+      body: 'Práctico para probar la app o viajar. Más pensado para empezar que para una práctica intensa a dos manos.',
+      amazonSearch: { keyword: 'Keystation Mini 32', linkLabel: 'Ver en Amazon' },
+    },
+    {
+      badge: 'Mejor opción general',
+      title: 'Keystation 61 MK3',
+      imageAlt: 'Imagen de Keystation 61 MK3',
+      body: 'El tamaño más equilibrado para trabajar acordes y dos manos en Jazzify. Una apuesta segura si dudas.',
+      amazonSearch: { keyword: 'Keystation 61 MK3', linkLabel: 'Ver en Amazon' },
+    },
+    {
+      badge: 'Rango completo / versátil',
+      title: 'Keystation 88 MK3',
+      imageAlt: 'Imagen de Keystation 88 MK3',
+      body: 'Las 88 teclas completas para voicings amplios a dos manos y acostumbrarte a un piano completo; también funciona genial con un DAW.',
+      amazonSearch: { keyword: 'Keystation 88 MK3', linkLabel: 'Ver en Amazon' },
+    },
+  ],
+  disclaimerHeading: 'Un teclado MIDI no produce sonido por sí solo',
+  disclaimerBody:
+    'Un teclado MIDI no siempre es un piano digital con altavoces integrados. Se conecta a un iPhone, iPad, PC o Mac para escuchar el sonido desde una app o instrumento virtual. En Jazzify practicas en cuanto el dispositivo reconoce tu teclado.',
+  disclaimerNote:
+    'Muchos productos se describen como «controladores USB-MIDI para instrumentos virtuales»: piénsalos como dispositivos de entrada que envían notas a un generador de sonido, no como el generador en sí.',
+  iosMidiCrossLinkPrefix: 'Para cables y pasos de conexión, consulta también ',
+  iosMidiCrossLinkLabel: 'MIDI en iPhone / iPad',
+  iosMidiCrossLinkSuffix: '.',
 };
 
 const HELP_IOS_MIDI_COPY: Partial<Record<HelpLocale, HelpIosMidiCopy>> & { ja: HelpIosMidiCopy; en: HelpIosMidiCopy } = {

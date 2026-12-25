@@ -12,6 +12,9 @@ import {
   type NotationInstrumentId,
 } from '@/utils/notationInstrument';
 import { NotationInstrumentSelect } from '@/components/settings/NotationInstrumentSelect';
+import { useGeoStore } from '@/stores/geoStore';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 
 interface NotationInstrumentSectionProps {
   isEnglishCopy: boolean;
@@ -20,6 +23,15 @@ interface NotationInstrumentSectionProps {
 export const NotationInstrumentSection: React.FC<NotationInstrumentSectionProps> = ({
   isEnglishCopy,
 }) => {
+  const profile = useAuthStore((state) => state.profile);
+  const geoCountry = useGeoStore((state) => state.country);
+  const resolvedLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale ?? null,
+  });
+  const effectiveLocale = isEnglishCopy && resolvedLocale === 'ja' ? 'en' : resolvedLocale;
+  const { t } = useTranslation(effectiveLocale, 'settings');
   const notationInstrumentId = useGameStore((state) => state.settings.notationInstrumentId);
   const notationOctaveShift = useGameStore((state) => state.settings.notationOctaveShift);
   const updateSettings = useGameStore((state) => state.updateSettings);
@@ -35,30 +47,29 @@ export const NotationInstrumentSection: React.FC<NotationInstrumentSectionProps>
   return (
     <section className="space-y-4 rounded-xl border border-slate-700 bg-slate-800/60 p-4">
       <h3 className="text-sm font-semibold text-slate-100">
-        {isEnglishCopy ? 'Notation instrument' : '移調楽器（記譜）'}
+        {t('notation.title')}
       </h3>
       <p className="text-xs text-slate-400">
-        {isEnglishCopy
-          ? 'Sheet music is transposed for your instrument. The on-screen piano always shows concert pitch.'
-          : '楽譜は選択した楽器向けの記譜で表示されます。画面上のピアノは常にコンサート（実音）です。'}
+        {t('notation.description')}
       </p>
       <label className="block">
         <span className="mb-1 block text-sm text-slate-200">
-          {isEnglishCopy ? 'Instrument' : '楽器'}
+          {t('notation.instrumentLabel')}
         </span>
         <NotationInstrumentSelect
           value={notationInstrumentId}
           onChange={handleInstrumentChange}
           isEnglishCopy={isEnglishCopy}
+          locale={effectiveLocale}
         />
       </label>
       <label className="block">
         <div className="mb-1 flex items-center justify-between text-sm text-slate-200">
-          <span>{isEnglishCopy ? 'Written octave shift' : '記譜オクターブ'}</span>
+          <span>{t('notation.octaveShift')}</span>
           <span>
             {notationOctaveShift > 0 ? '+' : ''}
             {notationOctaveShift}
-            {isEnglishCopy ? ' oct' : ' オクターブ'}
+            {t('notation.octUnit')}
           </span>
         </div>
         <input

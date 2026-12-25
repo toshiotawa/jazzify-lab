@@ -269,6 +269,20 @@ export const resolveAudienceLocale = (input?: ShouldUseEnglishCopyInput): AppLoc
   return detectPreferredLocale();
 };
 
+export const resolveFallbackAppLocale = (
+  isEnglishCopy: boolean,
+  locale?: AppLocale,
+): AppLocale => {
+  if (locale) {
+    return locale;
+  }
+  if (!isEnglishCopy) {
+    return LOCALE_JA;
+  }
+  const detected = resolveAudienceLocale();
+  return detected === LOCALE_JA ? LOCALE_EN : detected;
+};
+
 export const shouldUseEnglishCopy = (input?: ShouldUseEnglishCopyInput): boolean => (
   resolveAudienceLocale(input) !== LOCALE_JA
 );

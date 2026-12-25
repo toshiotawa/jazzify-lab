@@ -1,3 +1,4 @@
+import type { AppLocale } from '@/i18n/locales';
 import type {
   SurvivalTutorialV3DemoPlayScene,
   SurvivalTutorialV3UiOverrides,
@@ -6,6 +7,7 @@ import type {
 /** v3 SceneHost と各シーンへのコールバック束。親が OnboardingOverlay / CTA と同期する。 */
 export interface SurvivalTutorialV3Bindings {
   readonly isEnglishCopy: boolean;
+  readonly locale?: AppLocale;
   readonly ui: SurvivalTutorialV3UiOverrides;
   /** Onboarding のキャラセリフ（単色） */
   readonly setCharacterText: (text: string) => void;

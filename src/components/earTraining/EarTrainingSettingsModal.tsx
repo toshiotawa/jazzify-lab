@@ -1,4 +1,7 @@
 import React, { useMemo, useState, useEffect } from 'react';
+import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { InputMethodSelector } from '@/components/ui/InputMethodSelector';
 import { useGameStore } from '@/stores/gameStore';
 import { getEarTrainingSettingsModalCopy } from '@/utils/earTrainingUiCopy';
@@ -32,6 +35,7 @@ export type EarTrainingSettingsScope = 'battle' | 'tutorial';
 interface EarTrainingSettingsModalProps {
   isOpen: boolean;
   isEnglishCopy: boolean;
+  locale?: AppLocale;
   scope?: EarTrainingSettingsScope;
   onClose: () => void;
   onRestartFromBeginning?: () => void;
@@ -90,6 +94,7 @@ const SliderRow: React.FC<{
 const EarTrainingSettingsModal: React.FC<EarTrainingSettingsModalProps> = ({
   isOpen,
   isEnglishCopy,
+  locale,
   scope = 'battle',
   onClose,
   onRestartFromBeginning,
@@ -103,9 +108,11 @@ const EarTrainingSettingsModal: React.FC<EarTrainingSettingsModalProps> = ({
   onLaunchTimingAdjustment,
   precisionAutoPlay,
 }) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
+  const { t } = useTranslation(resolvedLocale, 'game');
   const isTutorialScope = scope === 'tutorial';
   const { settings, updateSettings } = useGameStore();
-  const ui = useMemo(() => getEarTrainingSettingsModalCopy(isEnglishCopy), [isEnglishCopy]);
+  const ui = useMemo(() => getEarTrainingSettingsModalCopy(isEnglishCopy, resolvedLocale), [isEnglishCopy, resolvedLocale]);
   const [practiceDraft, setPracticeDraft] = useState(practiceRunMode?.practiceMode ?? false);
   const [transposeDraft, setTransposeDraft] = useState(practiceTranspose?.appliedOffset ?? 0);
   const [speedDraft, setSpeedDraft] = useState(practiceSpeed?.appliedSpeedPercent ?? 100);
@@ -143,8 +150,8 @@ const EarTrainingSettingsModal: React.FC<EarTrainingSettingsModalProps> = ({
     ? getPracticeTransposeTargetKeyName(practiceTranspose.originalKeyFifths, normalizedTransposeDraft)
     : '—';
   const playbackSectionTitle = practiceTranspose?.enabled
-    ? (isEnglishCopy ? 'Transpose & Speed' : '移調 & 速度変更')
-    : (isEnglishCopy ? 'Speed' : '速度変更');
+    ? (t('earTraining.transposeAndSpeed'))
+    : (t('earTraining.speedOnly'));
 
   if (!isOpen) {
     return null;
@@ -179,7 +186,7 @@ const EarTrainingSettingsModal: React.FC<EarTrainingSettingsModalProps> = ({
           {!isTutorialScope && practiceRunMode ? (
             <section className="rounded-xl border border-cyan-600/40 bg-cyan-950/30 p-4">
               <h3 className="mb-2 text-sm font-semibold text-cyan-100">
-                {isEnglishCopy ? 'Practice / Performance' : '練習 / 本番'}
+                {t('earTraining.modeToggle')}
               </h3>
               <div className="mb-3 flex flex-col gap-2">
                 <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-200">
@@ -190,7 +197,7 @@ const EarTrainingSettingsModal: React.FC<EarTrainingSettingsModalProps> = ({
                     onChange={() => setPracticeDraft(false)}
                     className="radio radio-xs radio-info"
                   />
-                  {isEnglishCopy ? 'Performance' : '本番'}
+                  {t('controls.performance')}
                 </label>
                 <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-200">
                   <input
@@ -200,7 +207,7 @@ const EarTrainingSettingsModal: React.FC<EarTrainingSettingsModalProps> = ({
                     onChange={() => setPracticeDraft(true)}
                     className="radio radio-xs radio-info"
                   />
-                  {isEnglishCopy ? 'Practice' : '練習'}
+                  {t('controls.practice')}
                 </label>
               </div>
               <button
@@ -211,24 +218,18 @@ const EarTrainingSettingsModal: React.FC<EarTrainingSettingsModalProps> = ({
                   onClose();
                 }}
               >
-                {isEnglishCopy ? 'Restart from beginning' : '最初から挑戦'}
+                {t('earTraining.restartFromStart')}
               </button>
               <p className="mt-2 text-xs text-slate-400">
-                {isEnglishCopy
-                  ? 'Practice mode does not save lesson progress.'
-                  : '練習モードではレッスン進捗は保存されません。'}
+                {t('earTraining.practiceNoSave')}
               </p>
               {practiceSpeed ? (
                 <p className="mt-2 text-xs text-cyan-200/80">
-                  {isEnglishCopy
-                    ? 'In practice mode, you can change playback speed (and transpose when enabled for the task). Not available in performance mode.'
-                    : '練習モードでは再生速度を変更できます（移調を有効にした課題ではキーも変更可能。本番では利用できません）。'}
+                  {t('earTraining.practiceSpeedHint')}
                 </p>
               ) : practiceTranspose?.enabled ? (
                 <p className="mt-2 text-xs text-cyan-200/80">
-                  {isEnglishCopy
-                    ? 'In practice mode, you can transpose this stage when transposition is enabled for the task (not available in performance mode).'
-                    : '練習モードでは、移調を有効にした課題でキーを変更できます（本番では利用できません）。'}
+                  {t('earTraining.practiceKeyHint')}
                 </p>
               ) : null}
             </section>
@@ -283,7 +284,7 @@ const EarTrainingSettingsModal: React.FC<EarTrainingSettingsModalProps> = ({
               </p>
               <label className="block">
                 <div className="mb-1 flex items-center justify-between text-sm text-slate-200">
-                  <span>{isEnglishCopy ? 'Offset' : '補正量'}</span>
+                  <span>{t('earTraining.offset')}</span>
                   <span>{formatEarTrainingOsmdTimingAdjustmentLabel(timingAdjustmentDraft)}</span>
                 </div>
                 <input
@@ -347,7 +348,7 @@ const EarTrainingSettingsModal: React.FC<EarTrainingSettingsModalProps> = ({
               </h3>
               <label className="block">
                 <div className="mb-1 flex items-center justify-between text-sm text-slate-200">
-                  <span>{isEnglishCopy ? 'Speed' : '速度'}</span>
+                  <span>{t('earTraining.speed')}</span>
                   <span>{formatPracticeSpeedPercentLabel(speedDraft)}</span>
                 </div>
                 <input
@@ -366,13 +367,11 @@ const EarTrainingSettingsModal: React.FC<EarTrainingSettingsModalProps> = ({
               {practiceTranspose?.enabled ? (
                 <>
                   <p className="mb-3 mt-3 text-xs text-slate-300">
-                    {isEnglishCopy
-                      ? `Original key: ${practiceTranspose.originalKeyName} (0)`
-                      : `原調: ${practiceTranspose.originalKeyName} (0)`}
+                    {t('earTraining.originalKey', { key: practiceTranspose.originalKeyName })}
                   </p>
                   <label className="block">
                     <div className="mb-1 flex items-center justify-between text-sm text-slate-200">
-                      <span>{isEnglishCopy ? 'Semitones' : '半音'}</span>
+                      <span>{t('earTraining.semitones')}</span>
                       <span>
                         {normalizedTransposeDraft === 0
                           ? practiceTranspose.originalKeyName
@@ -396,9 +395,7 @@ const EarTrainingSettingsModal: React.FC<EarTrainingSettingsModalProps> = ({
               ) : null}
               {!playbackControlsActive ? (
                 <p className="mt-2 text-xs text-slate-400">
-                  {isEnglishCopy
-                    ? 'Switch to practice mode to change playback settings.'
-                    : '再生設定を変更するには練習モードに切り替えてください。'}
+                  {t('earTraining.switchPracticeToAdjust')}
                 </p>
               ) : null}
               <button
@@ -413,20 +410,16 @@ const EarTrainingSettingsModal: React.FC<EarTrainingSettingsModalProps> = ({
                   onClose();
                 }}
               >
-                {isEnglishCopy ? 'Apply and restart' : '適用して最初から'}
+                {t('earTraining.applyAndRestart')}
               </button>
               <p className="mt-2 text-xs text-slate-400">
-                {isEnglishCopy
-                  ? 'Applies to phrase audio and sheet music (when transposed), then restarts from the beginning.'
-                  : 'フレーズ音源と楽譜（移調時）に反映し、最初から再読み込みします。'}
+                {t('earTraining.applyHint')}
               </p>
             </section>
           ) : !isTutorialScope && practiceTranspose?.enabled ? (
             <section className="rounded-xl border border-violet-600/40 bg-violet-950/30 p-4">
               <p className="text-xs text-cyan-200/80">
-                {isEnglishCopy
-                  ? 'In practice mode, you can transpose this stage when transposition is enabled for the task (not available in performance mode).'
-                  : '練習モードでは、移調を有効にした課題でキーを変更できます（本番では利用できません）。'}
+                {t('earTraining.practiceKeyHint')}
               </p>
             </section>
           ) : null}
@@ -440,7 +433,7 @@ const EarTrainingSettingsModal: React.FC<EarTrainingSettingsModalProps> = ({
                 onClose();
               }}
             >
-              {isEnglishCopy ? 'Restart from beginning' : '最初からやり直す'}
+              {t('earTraining.restartFromStart')}
             </button>
           ) : null}
         </div>

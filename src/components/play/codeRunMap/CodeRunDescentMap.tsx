@@ -1,4 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import {
   fetchCodeRunRankThresholds,
   fetchPlayMapBlocks,
@@ -34,6 +37,7 @@ import {
 
 interface CodeRunDescentMapProps {
   isEnglishCopy: boolean;
+  locale?: AppLocale;
   isPremiumMember: boolean;
   onSelectNode: (node: PlayMapNode) => void;
   onSelectQuestNode: (node: PlayMapNode) => void;
@@ -67,10 +71,13 @@ const preloadCodeRunMapImages = (): Promise<void> => {
 
 const CodeRunDescentMap: React.FC<CodeRunDescentMapProps> = ({
   isEnglishCopy,
+  locale,
   isPremiumMember,
   onSelectNode,
   onSelectQuestNode,
 }) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
+  const { t } = useTranslation(resolvedLocale, 'game');
   const [tier, setTier] = useState<PlayMapTier>('basic');
   const [blocks, setBlocks] = useState<Awaited<ReturnType<typeof fetchPlayMapBlocks>>>([]);
   const [nodes, setNodes] = useState<Awaited<ReturnType<typeof fetchPlayMapNodes>>>([]);
@@ -501,9 +508,7 @@ const CodeRunDescentMap: React.FC<CodeRunDescentMapProps> = ({
 
           {lockedNotice && !selectedNode && (
             <div className="border-t border-amber-500/20 bg-[#120c18]/90 p-4 text-xs text-amber-100">
-              {isEnglishCopy
-                ? 'Clear the previous stage or quest to unlock the next node.'
-                : '前のステージ／クエストをクリアすると解放されます。'}
+              {t('play.clearPrevFirst')}
             </div>
           )}
         </div>
@@ -531,7 +536,7 @@ const CodeRunDescentMap: React.FC<CodeRunDescentMapProps> = ({
         <div className="fixed inset-0 z-40 flex items-end md:hidden" role="dialog" aria-modal="true">
           <button
             type="button"
-            aria-label={isEnglishCopy ? 'Close node detail' : 'ノード詳細を閉じる'}
+            aria-label={t('play.closeNodeDetail')}
             className="absolute inset-0 bg-black/50"
             onClick={() => setIsMobileDetailOpen(false)}
           />
@@ -542,7 +547,7 @@ const CodeRunDescentMap: React.FC<CodeRunDescentMapProps> = ({
             <button
               type="button"
               onClick={() => setIsMobileDetailOpen(false)}
-              aria-label={isEnglishCopy ? 'Close' : '閉じる'}
+              aria-label={t('controls.close')}
               className="absolute right-3 top-3 z-10 rounded-full bg-black/30 px-2 py-1 text-xs text-gray-200 hover:bg-black/50"
             >
               ✕

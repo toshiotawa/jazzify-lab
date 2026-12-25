@@ -203,7 +203,7 @@ struct TopView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(locale == .ja ? "おかえりなさい" : "Welcome back")
+                    Text(L10n.t("top.welcomeBack", locale: locale, namespace: "dashboard"))
                         .font(.subheadline)
                         .foregroundStyle(.gray)
                     Text(profile?.nickname ?? "Player")
@@ -229,7 +229,7 @@ struct TopView: View {
             if let snap = playerXpHub.snapshot {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text(locale == .ja ? "レベル" : "Level")
+                        Text(L10n.t("top.level", locale: locale, namespace: "dashboard"))
                             .font(.caption.bold())
                             .foregroundStyle(.gray)
                         Spacer()
@@ -250,9 +250,7 @@ struct TopView: View {
                         {
                             let cap = max(snap.nextLevelXp, 1)
                             let rem = max(cap - snap.inLevelXp, 0)
-                            return locale == .ja
-                                ? "次のレベルまで あと \(rem) EXP（\(snap.inLevelXp)/\(cap)）"
-                                : "\(rem) EXP to next (\(snap.inLevelXp)/\(cap))"
+                            return L10n.t("top.nextLevelXp", locale: locale, namespace: "dashboard", params: ["remaining": String(rem), "current": String(snap.inLevelXp), "cap": String(cap)])
                         }()
                     )
                         .font(.caption2)
@@ -270,15 +268,11 @@ struct TopView: View {
 
     private var membershipBanner: some View {
         VStack(spacing: 8) {
-            Text(locale == .ja
-                 ? "プレミアムプランで全機能をアンロック"
-                 : "Unlock all features with Premium")
+            Text(L10n.t("top.unlockPremiumTitle", locale: locale, namespace: "dashboard"))
                 .font(.subheadline.bold())
                 .foregroundStyle(.white)
 
-            Text(locale == .ja
-                 ? "全クエスト・全ステージ・全機能が使い放題"
-                 : "Access all quests, stages, and features")
+            Text(L10n.t("top.unlockPremiumSubtitle", locale: locale, namespace: "dashboard"))
                 .font(.caption)
                 .foregroundStyle(.gray)
         }
@@ -380,7 +374,7 @@ struct TopView: View {
                           ? "figure.strengthtraining.traditional"
                           : "gamecontroller.fill")
                         .foregroundStyle(.green)
-                    Text(locale == .ja ? "次におすすめ" : "Recommended next step")
+                    Text(L10n.t("guidance.recommendedNext", locale: locale, namespace: "dashboard"))
                         .font(.headline)
                         .foregroundStyle(.white)
                 }
@@ -455,7 +449,7 @@ struct TopView: View {
         Group {
             if let stats = userStats {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(locale == .ja ? "統計" : "Stats")
+                    Text(L10n.t("top.statsTitle", locale: locale, namespace: "dashboard"))
                         .font(.headline)
                         .foregroundStyle(.white)
 
@@ -463,19 +457,19 @@ struct TopView: View {
                         StatItem(
                             icon: "checkmark.circle.fill",
                             value: "\(stats.lessonCompletedCount)",
-                            label: locale == .ja ? "クエストクリア" : "Quests cleared",
+                            label: L10n.t("top.questsCleared", locale: locale, namespace: "dashboard"),
                             color: .green
                         )
                         StatItem(
                             icon: "shield.fill",
                             value: "\(stats.defenseClearCount)",
-                            label: locale == .ja ? "ディフェンスクリア" : "Defense cleared",
+                            label: L10n.t("top.defenseCleared", locale: locale, namespace: "dashboard"),
                             color: .mint
                         )
                         StatItem(
                             icon: "target",
                             value: "\(stats.trainingGoalClearCount)",
-                            label: locale == .ja ? "トレーニング目標" : "Training goals",
+                            label: L10n.t("top.trainingGoals", locale: locale, namespace: "dashboard"),
                             color: .indigo
                         )
                     }
@@ -494,7 +488,7 @@ struct TopView: View {
             HStack {
                 Image(systemName: "bell.fill")
                     .foregroundStyle(.yellow)
-                Text(locale == .ja ? "お知らせ" : "Announcements")
+                Text(L10n.t("dashboard.announcementsTitle", locale: locale))
                     .font(.headline)
                     .foregroundStyle(.white)
             }
@@ -535,9 +529,9 @@ struct TopView: View {
                     .cornerRadius(8)
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint(locale == .ja ? "タップして全文を表示" : "Tap to read full announcement")
+                .accessibilityHint(L10n.t("top.tapToReadAnnouncement", locale: locale, namespace: "dashboard"))
             } else {
-                Text(locale == .ja ? "お知らせはありません" : "No announcements")
+                Text(L10n.t("dashboard.noAnnouncements", locale: locale))
                     .font(.subheadline)
                     .foregroundStyle(.gray)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -548,7 +542,7 @@ struct TopView: View {
 
             NavigationLink(destination: AnnouncementListView()) {
                 HStack {
-                    Text(locale == .ja ? "一覧で見る" : "View all")
+                    Text(L10n.t("dashboard.viewAllAnnouncements", locale: locale))
                         .font(.subheadline)
                     Spacer()
                     Image(systemName: "chevron.right")
@@ -575,12 +569,10 @@ struct TopView: View {
                 .frame(width: 52, height: 52)
 
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(locale == .ja ? "取得称号" : "Earned Titles")
+                    Text(L10n.t("top.earnedTitles", locale: locale, namespace: "dashboard"))
                         .font(.headline)
                         .foregroundStyle(.white)
-                    Text(locale == .ja
-                         ? "\(AchievementBadgeCatalog.totalCount)個中 \(earnedBadges.count)個 獲得"
-                         : "\(earnedBadges.count)/\(AchievementBadgeCatalog.totalCount) titles earned")
+                    Text(L10n.t("top.titlesProgress", locale: locale, namespace: "dashboard", params: ["earned": String(earnedBadges.count), "total": String(AchievementBadgeCatalog.totalCount)]))
                         .font(.subheadline)
                         .foregroundStyle(.gray)
                 }
@@ -990,12 +982,10 @@ struct AchievementListView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(locale == .ja ? "称号一覧" : "Titles")
+                            Text(L10n.t("top.titlesList", locale: locale, namespace: "dashboard"))
                                 .font(.title2.bold())
                                 .foregroundStyle(.white)
-                            Text(locale == .ja
-                                 ? "\(AchievementBadgeCatalog.totalCount)個中 \(earnedBadges.count)個 獲得"
-                                 : "\(earnedBadges.count)/\(AchievementBadgeCatalog.totalCount) earned")
+                            Text(L10n.t("top.titlesProgress", locale: locale, namespace: "dashboard", params: ["earned": String(earnedBadges.count), "total": String(AchievementBadgeCatalog.totalCount)]))
                                 .font(.subheadline)
                                 .foregroundStyle(.gray)
                         }
@@ -1018,7 +1008,7 @@ struct AchievementListView: View {
                 .padding()
             }
         }
-        .navigationTitle(locale == .ja ? "称号" : "Titles")
+        .navigationTitle(L10n.t("top.titles", locale: locale, namespace: "dashboard"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbarBackground(Color(hex: "0f172a"), for: .navigationBar)
@@ -1087,7 +1077,7 @@ struct AchievementListView: View {
                         .font(.subheadline.bold())
                         .foregroundStyle(.white)
                         .multilineTextAlignment(.leading)
-                    Text(earned ? (locale == .ja ? "獲得済み" : "Earned") : (locale == .ja ? "未獲得" : "Locked"))
+                    Text(L10n.t(earned ? "top.earned" : "top.locked", locale: locale, namespace: "dashboard"))
                         .font(.caption)
                         .foregroundStyle(.gray)
                 }
@@ -1162,7 +1152,7 @@ private struct AchievementBadgeDetailSheet: View {
             Color(hex: "0f172a").ignoresSafeArea()
 
             VStack(spacing: 18) {
-                Text(locale == .ja ? "称号詳細" : "Title Detail")
+                Text(L10n.t("top.titleDetail", locale: locale, namespace: "dashboard"))
                     .font(.headline)
                     .foregroundStyle(Color(hex: "fde68a"))
 
@@ -1195,13 +1185,13 @@ private struct AchievementBadgeDetailSheet: View {
 
                 VStack(alignment: .leading, spacing: 12) {
                     detailRow(
-                        title: locale == .ja ? "獲得条件" : "Condition",
+                        title: L10n.t("top.condition", locale: locale, namespace: "dashboard"),
                         body: badge.localizedCondition(locale)
                     )
                     detailRow(
-                        title: locale == .ja ? "獲得日" : "Earned date",
+                        title: L10n.t("top.earnedDate", locale: locale, namespace: "dashboard"),
                         body: earnedBadge.map { formattedDate($0.earnedAt) }
-                            ?? (locale == .ja ? "未獲得" : "Not earned yet")
+                            ?? L10n.t("top.notEarnedYet", locale: locale, namespace: "dashboard")
                     )
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1235,7 +1225,7 @@ private struct AchievementBadgeDetailSheet: View {
         let parser = ISO8601DateFormatter()
         let date = parserWithFraction.date(from: raw) ?? parser.date(from: raw)
         guard let date else {
-            return locale == .ja ? "不明" : "Unknown"
+            return L10n.t("top.unknown", locale: locale, namespace: "dashboard")
         }
         return date.formatted(date: .abbreviated, time: .omitted)
     }

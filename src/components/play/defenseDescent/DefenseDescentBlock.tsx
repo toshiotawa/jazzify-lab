@@ -14,7 +14,8 @@ import type { PlayBlockLayout } from '@/components/play/defenseDescent/playDesce
 import { resolveLocalizedRecordField, type AppLocale } from '@/i18n/locales';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { resolveAudienceLocale, resolveFallbackAppLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 
 interface DefenseDescentBlockProps {
   layout: PlayBlockLayout;
@@ -86,9 +87,9 @@ export const DefenseDescentBlock: React.FC<DefenseDescentBlockProps> = ({
     return pairs;
   }, [layout.nodes, clearedNodeIds, unlockedNodeIds]);
 
-  const depthLabel = isEnglishCopy
-    ? `FLOOR ${layout.blockIndex + 1}`
-    : `第${layout.blockIndex + 1}階層`;
+  const effectiveLocale = resolveFallbackAppLocale(isEnglishCopy, audienceLocale);
+  const { t } = useTranslation(effectiveLocale, 'game');
+  const depthLabel = t('descent.floorLabel', { floor: layout.blockIndex + 1 });
 
   const headerXPx = LANE_X.C * scale;
   const headerYPx = layout.headerY * scale;

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/useTranslation';
 import React, { useEffect, useState } from 'react';
 import { FaCalendarAlt, FaHeart, FaChevronDown, FaEdit, FaTrash, FaSave, FaTimes, FaCrown, FaTrophy, FaGraduationCap, FaGem, FaStar, FaMedal, FaHatWizard, FaSkull } from 'react-icons/fa';
 import DiaryFeed from './DiaryFeed';
@@ -11,7 +12,7 @@ import GameHeader from '@/components/ui/GameHeader';
 import { DEFAULT_AVATAR_URL } from '@/utils/constants';
 import { DEFAULT_TITLE, type Title, TITLES, MISSION_TITLES, LESSON_TITLES, WIZARD_TITLES, getTitleRequirement } from '@/utils/titleConstants';
 import { fetchUserStats, UserStats } from '@/platform/supabaseUserStats';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { translateTitle, translateTitleRequirement } from '@/utils/titleTranslations';
 import { getMembershipLabel } from '@/utils/membership';
 
@@ -50,6 +51,12 @@ const DiaryPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const { user, profile: authProfile, optimisticAvatarUrl } = useAuthStore();
   const geoCountry = useGeoStore(s => s.country);
+  const audienceLocale = resolveAudienceLocale({
+    rank: authProfile?.rank,
+    country: authProfile?.country ?? geoCountry,
+    preferredLocale: authProfile?.preferred_locale,
+  });
+  const { t } = useTranslation(audienceLocale, 'community');
   const isStandardGlobal = authProfile?.rank === 'standard_global';
   const isEnglishCopy = shouldUseEnglishCopy({
     rank: authProfile?.rank,
@@ -108,7 +115,7 @@ const DiaryPage: React.FC = () => {
       setProfile(result.profile);
       setUserStats(stats);
     } catch (e: any) {
-      setError(e.message || 'データの読み込みに失敗しました');
+      setError(e.message || t('diary.dataLoadFailed'));
     } finally {
       setLoading(false);
     }
@@ -126,20 +133,20 @@ const DiaryPage: React.FC = () => {
       return (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-gradient-game">
           <div className="bg-slate-900 p-6 rounded-lg text-white space-y-4 max-w-md border border-slate-700 shadow-2xl">
-            <h4 className="text-lg font-bold text-center">コミュニティはログインユーザー専用です</h4>
-            <p className="text-center text-gray-300">コミュニティ機能を利用するにはログインが必要です。</p>
+            <h4 className="text-lg font-bold text-center">{t('diary.loginRequiredTitle')}</h4>
+            <p className="text-center text-gray-300">{t('diary.loginRequiredBody')}</p>
             <div className="flex flex-col gap-3">
               <button 
                 className="btn btn-sm btn-primary w-full" 
                 onClick={() => { window.location.hash = '#login'; }}
               >
-                ログイン / 会員登録
+                {t('shared.loginOrSignUp')}
               </button>
               <button 
                 className="btn btn-sm btn-outline w-full" 
                 onClick={() => { window.location.href = '/main#dashboard'; }}
               >
-                ダッシュボードに戻る
+                {t('shared.backToDashboard')}
               </button>
             </div>
           </div>
@@ -232,7 +239,7 @@ const DiaryPage: React.FC = () => {
           <div className="flex-1 overflow-y-auto">
             {loading ? (
               <div className="flex items-center justify-center h-full">
-                <p className="text-gray-400">{isEnglishCopy ? 'Loading...' : '読み込み中...'}</p>
+                <p className="text-gray-400">{t('diary.loading')}</p>
               </div>
             ) : error ? (
               <div className="flex items-center justify-center h-full">
@@ -245,10 +252,10 @@ const DiaryPage: React.FC = () => {
                   <div className="p-4 bg-slate-800 rounded-lg border border-slate-700">
                     <div className="flex items-center space-x-2 mb-1">
                       <FaCalendarAlt className="text-blue-400 text-sm" />
-                      <h3 className="text-sm font-semibold">練習日記</h3>
+                      <h3 className="text-sm font-semibold">{t('diary.title')}</h3>
                     </div>
                     <p className="text-gray-300 text-xs sm:text-sm">
-                      日々の練習内容を記録して振り返りましょう。テキストや画像で練習の成果を残すことができます。
+                      {t('diary.intro')}
                     </p>
                   </div>
                 </div>
@@ -295,24 +302,24 @@ const DiaryPage: React.FC = () => {
                             {getRankIcon(profile.rank)}
                             <span>{getMembershipLabel(profile.rank, isEnglishCopy ? 'en' : 'ja')}</span>
                           </div>
-                          <span>{isEnglishCopy ? 'Total XP' : '累計経験値'} {profile.xp?.toLocaleString() || '0'}</span>
+                          <span>{t('diary.totalXp')} {profile.xp?.toLocaleString() || '0'}</span>
                         </div>
-                        <div className="mt-2 grid grid-cols-2 gap-3 text-sm" role="group" aria-label={isEnglishCopy ? 'Achievements' : '達成状況'}>
-                          <div className="flex items-center space-x-2" aria-label={isEnglishCopy ? 'Missions Completed' : 'ミッション完了数'}>
+                        <div className="mt-2 grid grid-cols-2 gap-3 text-sm" role="group" aria-label={t('diary.achievementsAria')}>
+                          <div className="flex items-center space-x-2" aria-label={t('diary.missionsLabel')}>
                             <FaTrophy className="text-purple-400" aria-hidden="true" />
-                            <span className="text-gray-400">{isEnglishCopy ? 'Missions' : 'ミッション完了'}</span>
+                            <span className="text-gray-400">{t('diary.missionsLabel')}</span>
                             <span className="font-semibold text-white font-stat">{userStats?.missionCompletedCount ?? 0}</span>
                           </div>
-                          <div className="flex items-center space-x-2" aria-label={isEnglishCopy ? 'Quests Cleared' : 'クエストクリア数'}>
+                          <div className="flex items-center space-x-2" aria-label={t('diary.questsLabel')}>
                             <FaGraduationCap className="text-blue-400" aria-hidden="true" />
-                            <span className="text-gray-400">{isEnglishCopy ? 'Quests' : 'クエストクリア'}</span>
+                            <span className="text-gray-400">{t('diary.questsLabel')}</span>
                             <span className="font-semibold text-white font-stat">{userStats?.lessonCompletedCount ?? 0}</span>
                           </div>
                           {(userStats?.survivalBestTimeSeconds ?? 0) > 0 && (
-                            <div className="flex items-center space-x-2" aria-label={isEnglishCopy ? 'Survival Best Time' : 'サバイバル最高生存時間'}>
+                            <div className="flex items-center space-x-2" aria-label={t('diary.survivalLabel')}>
                               <FaSkull className="text-red-400" aria-hidden="true" />
-                              <span className="text-gray-400">{isEnglishCopy ? 'Survival' : 'サバイバル'}</span>
-                              <span className="font-semibold text-white">{Math.floor((userStats?.survivalBestTimeSeconds ?? 0) / 60)}{isEnglishCopy ? 'min' : '分'}</span>
+                              <span className="text-gray-400">{t('diary.survivalLabel')}</span>
+                              <span className="font-semibold text-white">{Math.floor((userStats?.survivalBestTimeSeconds ?? 0) / 60)}{t('diary.minutesUnit')}</span>
                             </div>
                           )}
                         </div>
@@ -341,7 +348,7 @@ const DiaryPage: React.FC = () => {
                 <div className="p-4 sm:p-6">
                   {diaries.length === 0 ? (
                     <p className="text-center text-gray-400 py-8">
-                      まだ日記が投稿されていません
+                      {t('diary.noDiaryYet')}
                     </p>
                   ) : (
                     <div className="space-y-4">
@@ -360,7 +367,7 @@ const DiaryPage: React.FC = () => {
                                   try{
                                     await like(diary.id);
                                     setDiaries(prev => prev.map(d => d.id===diary.id ? { ...d, likes: d.likes + 1 } : d));
-                                  }catch(e:any){ toast.error(e.message||'いいねに失敗しました'); }
+                                  }catch(e:any){ toast.error(e.message||t('diary.likeFailed')); }
                                 }}
                               >
                                 <FaHeart className="w-4 h-4 text-pink-400" />
@@ -373,7 +380,7 @@ const DiaryPage: React.FC = () => {
                                   setOpenSection(s=>({ ...s, [diary.id]: {likes:!s[diary.id]?.likes, comments: s[diary.id]?.comments||false} }));
                                 }}
                               >
-                                いいねした人
+                                {t('diary.likedBy')}
                                 <FaChevronDown className="ml-1" />
                               </button>
                             </div>
@@ -382,8 +389,8 @@ const DiaryPage: React.FC = () => {
                             <>
                               <textarea className="w-full bg-slate-700 p-2 rounded text-sm" rows={4} value={editText} onChange={e=>setEditText(e.target.value)} />
                               <div className="flex space-x-2 text-xs mt-2">
-                                <button className="btn btn-xs btn-primary flex items-center" onClick={async()=>{try{await update(diary.id, editText); setEditingId(null);}catch(e:any){toast.error(e.message);}}}><FaSave className="mr-1"/>保存</button>
-                                <button className="btn btn-xs btn-outline flex items-center" onClick={()=>setEditingId(null)}><FaTimes className="mr-1"/>キャンセル</button>
+                                <button className="btn btn-xs btn-primary flex items-center" onClick={async()=>{try{await update(diary.id, editText); setEditingId(null);}catch(e:any){toast.error(e.message);}}}><FaSave className="mr-1"/>{t('diary.save')}</button>
+                                <button className="btn btn-xs btn-outline flex items-center" onClick={()=>setEditingId(null)}><FaTimes className="mr-1"/>{t('diary.cancel')}</button>
                               </div>
                             </>
                           ) : (
@@ -393,7 +400,7 @@ const DiaryPage: React.FC = () => {
                                 <div className="mt-3">
                                   <img 
                                     src={diary.image_url} 
-                                    alt="日記画像" 
+                                    alt={t('diary.imageAlt')} 
                                     className="rounded-lg max-w-full h-auto"
                                     style={{ maxHeight: '400px' }}
                                   />
@@ -405,8 +412,8 @@ const DiaryPage: React.FC = () => {
                           {/* Owner controls */}
                           {user?.id === userId && editingId!==diary.id && (
                             <div className="flex space-x-3 text-xs mt-2">
-                              <button className="flex items-center text-blue-400 hover:text-blue-300" onClick={()=>{setEditingId(diary.id); setEditText(diary.content);}}><FaEdit className="mr-1"/>編集</button>
-                              <button className="flex items-center text-red-400 hover:text-red-300" onClick={async()=>{if(!confirm('削除しますか？'))return; try{await deleteDiary(diary.id); setDiaries(prev=>prev.filter(d=>d.id!==diary.id));}catch(e:any){toast.error(e.message);} }}><FaTrash className="mr-1"/>削除</button>
+                              <button className="flex items-center text-blue-400 hover:text-blue-300" onClick={()=>{setEditingId(diary.id); setEditText(diary.content);}}><FaEdit className="mr-1"/>{t('diary.edit')}</button>
+                              <button className="flex items-center text-red-400 hover:text-red-300" onClick={async()=>{if(!confirm(t('diary.deleteConfirm')))return; try{await deleteDiary(diary.id); setDiaries(prev=>prev.filter(d=>d.id!==diary.id));}catch(e:any){toast.error(e.message);} }}><FaTrash className="mr-1"/>{t('diary.delete')}</button>
                             </div>
                           )}
 
@@ -439,7 +446,7 @@ const DiaryPage: React.FC = () => {
                               setOpenSection(s=>({ ...s, [diary.id]: {comments:!s[diary.id]?.comments, likes:s[diary.id]?.likes||false} }));
                             }}
                           >
-                            返信 {comments[diary.id]?.length ?? diary.comment_count} <FaChevronDown className="ml-1" />
+                            {t('diary.replies')} {comments[diary.id]?.length ?? diary.comment_count} <FaChevronDown className="ml-1" />
                           </button>
                           {openSection[diary.id]?.comments && comments[diary.id] && (
                             <div className="mt-2 space-y-2">
@@ -453,8 +460,8 @@ const DiaryPage: React.FC = () => {
                                   <span className="text-[10px] text-gray-500 whitespace-nowrap">{new Date(c.created_at).toLocaleString('ja-JP', { year:'2-digit', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', timeZone:'Asia/Tokyo' })}</span>
                                   <button
                                     className="text-pink-400 hover:text-pink-300 disabled:opacity-50"
-                                    onClick={async ()=>{ try{ await likeComment(c.id, diary.id); }catch(e:any){ toast.error(e.message||'いいねに失敗しました'); } }}
-                                    title={c.user_id===user?.id ? '自分のコメントにはいいねできません' : 'いいね'}
+                                    onClick={async ()=>{ try{ await likeComment(c.id, diary.id); }catch(e:any){ toast.error(e.message||t('diary.likeFailed')); } }}
+                                    title={c.user_id===user?.id ? t('diary.cannotLikeOwnComment') : t('diary.like')}
                                     disabled={c.user_id===user?.id}
                                   >
                                     <FaHeart className="inline mr-1" /> {c.likes ?? 0}
@@ -466,7 +473,7 @@ const DiaryPage: React.FC = () => {
                                   className="flex-1 p-1 bg-slate-700 rounded"
                                   value={commentText[diary.id] || ''}
                                   onChange={e => setCommentText(prev => ({ ...prev, [diary.id]: e.target.value }))}
-                                  placeholder="コメントを追加..."
+                                  placeholder={t('diary.addCommentPlaceholder')}
                                   disabled={!user}
                                 />
                                 <button
@@ -478,10 +485,10 @@ const DiaryPage: React.FC = () => {
                                       await addComment(diary.id, text);
                                       setCommentText(prev=>({ ...prev, [diary.id]: '' }));
                                       await fetchComments(diary.id);
-                                    } catch(e:any){ toast.error(e.message||'コメントの追加に失敗しました'); }
+                                    } catch(e:any){ toast.error(e.message||t('diary.commentAddFailed')); }
                                   }}
                                   disabled={!commentText[diary.id]?.trim()}
-                                >送信</button>
+                                >{t('diary.send')}</button>
                               </div>
                             </div>
                           )}

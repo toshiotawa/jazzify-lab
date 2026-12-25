@@ -1,9 +1,14 @@
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
 import {
   coachingDayAccessState,
   resolveCoachingDayCompletionStatus,
   resolveCoachingTaskCompletionStatus,
   type CoachingDayProgressInput,
 } from '@/utils/coachingProgression';
+
+const resolveCoachingLocale = (localeOrEnglish: boolean | AppLocale): AppLocale =>
+  typeof localeOrEnglish === 'boolean' ? (localeOrEnglish ? 'en' : 'ja') : localeOrEnglish;
 import type {
   CoachingCompletionStatus,
   CoachingDayTaskType,
@@ -152,11 +157,12 @@ export const coachingBlockStepProgress = (
 
 export const coachingBlockStepProgressLabel = (
   progress: CoachingBlockStepProgressSummary,
-  isEnglishCopy: boolean,
+  localeOrEnglish: boolean | AppLocale,
 ): string =>
-  isEnglishCopy
-    ? `${progress.completedSteps} / ${progress.totalSteps} steps`
-    : `${progress.completedSteps} / ${progress.totalSteps} ステップ`;
+  translate(resolveCoachingLocale(localeOrEnglish), 'coaching', 'schedule.stepProgress', {
+    completed: progress.completedSteps,
+    total: progress.totalSteps,
+  });
 
 export const coachingUnpublishedNote = (
   slots: readonly CoachingBlockDaySlot[],
@@ -188,18 +194,15 @@ export const coachingUnpublishedNote = (
 
 export const coachingUnpublishedNoteText = (
   note: CoachingUnpublishedNote,
-  isEnglishCopy: boolean,
+  localeOrEnglish: boolean | AppLocale,
 ): string => {
-  if (note.isAwaitingPlan) {
-    if (isEnglishCopy) {
-      return `STEP ${note.fromDayNumber} and later are being prepared`;
-    }
-    return `STEP ${note.fromDayNumber} 以降のプランは準備中です`;
-  }
-  if (isEnglishCopy) {
-    return `STEP ${note.fromDayNumber} and later unlock sequentially`;
-  }
-  return `STEP ${note.fromDayNumber} 以降は順次解放されます`;
+  const locale = resolveCoachingLocale(localeOrEnglish);
+  return translate(
+    locale,
+    'coaching',
+    note.isAwaitingPlan ? 'schedule.unpublishedPreparing' : 'schedule.unpublishedSequential',
+    { step: note.fromDayNumber },
+  );
 };
 
 export const coachingStepLabel = (dayNumber: number): string => `STEP ${dayNumber}`;
@@ -209,9 +212,11 @@ export const coachingStepProgressLabel = (dayNumber: number): string =>
 
 export const coachingPracticeSectionHeading = (
   dayNumber: number,
-  isEnglishCopy: boolean,
+  localeOrEnglish: boolean | AppLocale,
 ): string =>
-  isEnglishCopy ? `STEP ${dayNumber} practice` : `STEP ${dayNumber} の練習`;
+  translate(resolveCoachingLocale(localeOrEnglish), 'coaching', 'plan.stepPracticeHeading', {
+    step: dayNumber,
+  });
 
 export const coachingTaskCompletionSummary = (
   tasks: readonly {
@@ -253,26 +258,30 @@ export const canSkipCoachingDayTask = (task: {
   return true;
 };
 
-export const coachingBlockNumberLabel = (cycleNumber: number, isEnglishCopy: boolean): string =>
-  isEnglishCopy ? `Block ${cycleNumber}` : `第${cycleNumber}ブロック`;
+export const coachingBlockNumberLabel = (
+  cycleNumber: number,
+  localeOrEnglish: boolean | AppLocale,
+): string =>
+  translate(resolveCoachingLocale(localeOrEnglish), 'coaching', 'schedule.blockNumber', {
+    number: cycleNumber,
+  });
 
 export const coachingCycleStatusBadge = (
   status: 'active' | 'completed' | 'upcoming',
-  isEnglishCopy: boolean,
+  localeOrEnglish: boolean | AppLocale,
 ): string | null => {
+  const locale = resolveCoachingLocale(localeOrEnglish);
   if (status === 'active') {
-    return isEnglishCopy ? 'In progress' : '進行中';
+    return translate(locale, 'coaching', 'schedule.statusActive');
   }
   if (status === 'completed') {
-    return isEnglishCopy ? 'Completed' : '完了';
+    return translate(locale, 'coaching', 'schedule.statusCompleted');
   }
   return null;
 };
 
-export const coachingPracticeNotePlaceholder = (isEnglishCopy: boolean): string =>
-  isEnglishCopy
-    ? 'Share how this practice felt and how the difficulty was (e.g., too easy or too hard).'
-    : '今回の感想や課題の難易度を教えてください。簡単すぎる/難しすぎるなどあれば教えてください。';
+export const coachingPracticeNotePlaceholder = (localeOrEnglish: boolean | AppLocale): string =>
+  translate(resolveCoachingLocale(localeOrEnglish), 'coaching', 'report.placeholder');
 
 export const coachingTaskDisplayTitle = (
   task: {
@@ -301,50 +310,35 @@ export const coachingSlideAssignmentNotice = (input: {
   readonly taskCompleted: boolean;
   readonly taskCompletionStatus?: CoachingCompletionStatus;
   readonly isEnglishCopy: boolean;
+  readonly locale?: AppLocale;
 }): string => {
+  const locale: AppLocale = input.locale ?? (input.isEnglishCopy ? 'en' : 'ja');
   const stepLabel = input.dayNumber !== null ? `STEP ${input.dayNumber}` : null;
   if (input.taskCompleted) {
     if (input.taskCompletionStatus === 'partial') {
-      if (input.isEnglishCopy) {
-        return stepLabel
-          ? `${stepLabel} assignment is partially cleared (△). Clear skipped game challenges to achieve ○.`
-          : 'This assignment is partially cleared (△). Clear skipped game challenges to achieve ○.';
-      }
       return stepLabel
-        ? `${stepLabel} の課題は一部クリア（△）です。スキップしたゲーム課題をクリアすると○になります。`
-        : 'この課題は一部クリア（△）です。スキップしたゲーム課題をクリアすると○になります。';
+        ? translate(locale, 'coaching', 'slides.noticePartialWithStep', { step: stepLabel })
+        : translate(locale, 'coaching', 'slides.noticePartial');
     }
-    if (input.isEnglishCopy) {
-      return stepLabel
-        ? `Your ${stepLabel} assignment is complete.`
-        : 'This practice plan assignment is complete.';
-    }
-    return stepLabel ? `${stepLabel} の課題はクリア済みです。` : 'このステップの課題はクリア済みです。';
+    return stepLabel
+      ? translate(locale, 'coaching', 'slides.noticeCompletedWithStep', { step: stepLabel })
+      : translate(locale, 'coaching', 'slides.noticeCompleted');
   }
   if (input.slideAlreadyCleared) {
-    if (input.isEnglishCopy) {
-      return stepLabel
-        ? `Please complete this again for your ${stepLabel} assignment.`
-        : 'Please complete this again for your practice plan assignment.';
-    }
     return stepLabel
-      ? `${stepLabel} の課題として、再度クリアしてください。`
-      : '練習プランの課題として、再度クリアしてください。';
-  }
-  if (input.isEnglishCopy) {
-    return stepLabel
-      ? `Complete this for your ${stepLabel} assignment.`
-      : 'Complete this for your practice plan assignment.';
+      ? translate(locale, 'coaching', 'slides.noticeRepeatWithStep', { step: stepLabel })
+      : translate(locale, 'coaching', 'slides.noticeRepeat');
   }
   return stepLabel
-    ? `${stepLabel} の課題としてクリアしてください。`
-    : '練習プランの課題としてクリアしてください。';
+    ? translate(locale, 'coaching', 'slides.noticeRequiredWithStep', { step: stepLabel })
+    : translate(locale, 'coaching', 'slides.noticeRequired');
 };
 
 export const coachingCompletionCountLabel = (
   summary: CoachingTaskCompletionSummary,
-  isEnglishCopy: boolean,
+  localeOrEnglish: boolean | AppLocale,
 ): string =>
-  isEnglishCopy
-    ? `${summary.completed} / ${summary.total} done`
-    : `${summary.completed} / ${summary.total}件完了`;
+  translate(resolveCoachingLocale(localeOrEnglish), 'coaching', 'plan.completionCount', {
+    completed: summary.completed,
+    total: summary.total,
+  });

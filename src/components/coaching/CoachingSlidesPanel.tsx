@@ -34,6 +34,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
 import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { resolveLocalizedRecordField, type AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
 import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
 import {
   resolveCatalogEffectiveAudience,
@@ -117,6 +118,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
   const audienceLocale: AppLocale = isEnglishCopy
     ? (resolvedLocale === 'ja' ? 'en' : resolvedLocale)
     : 'ja';
+  const { t } = useTranslation(audienceLocale, 'coaching');
   const location = useLocation();
 
   const [catalog, setCatalog] = useState<CoachingSlideCourseWithSlides[]>([]);
@@ -239,7 +241,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
       } catch {
         if (requestSeq === slideRequestSeqRef.current) {
           setDetailError(
-            isEnglishCopy ? 'Could not load this slide.' : 'スライドの読み込みに失敗しました。',
+            t('slides.loadFailed'),
           );
         }
       } finally {
@@ -287,9 +289,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
       } catch {
         if (!cancelled) {
           setCatalogError(
-            isEnglishCopy
-              ? 'Failed to load slide courses.'
-              : 'スライドコースの読み込みに失敗しました。',
+            t('slides.coursesLoadFailed'),
           );
         }
       } finally {
@@ -340,7 +340,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
       );
     } catch {
       setAudienceError(
-        isEnglishCopy ? 'Failed to update audience.' : '公開範囲の更新に失敗しました。',
+        t('slides.audienceUpdateFailed'),
       );
     } finally {
       setAudienceBusyCourseIds((prev) => {
@@ -470,9 +470,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
     const unanswered = questions.filter((question) => !answers[question.id]);
     if (unanswered.length > 0) {
       setQuizError(
-        isEnglishCopy
-          ? 'Please select an answer for every question before grading.'
-          : 'すべての設問を選択してから判定してください。',
+        t('slides.quizSelectAllError'),
       );
       return;
     }
@@ -503,7 +501,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
       }
     } catch {
       setQuizError(
-        isEnglishCopy ? 'Could not grade your answers.' : '採点に失敗しました。もう一度お試しください。',
+        t('slides.gradeFailed'),
       );
     } finally {
       setQuizBusy(false);
@@ -541,7 +539,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
       await refreshCatalog();
     } catch {
       setQuizError(
-        isEnglishCopy ? 'Could not mark this slide cleared.' : 'クリア記録に失敗しました。',
+        t('slides.markClearedFailed'),
       );
     } finally {
       setQuizBusy(false);
@@ -570,9 +568,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
           : typeof val !== 'string' || val.trim().length === 0;
       if (missing) {
         setQuestionnaireError(
-          isEnglishCopy
-            ? 'Please answer all required questions before submitting.'
-            : '必須項目をすべて入力・選択してから送信してください。',
+          t('slides.questionnaireRequiredError'),
         );
         return;
       }
@@ -610,9 +606,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
       await refreshCatalog();
     } catch {
       setQuestionnaireError(
-        isEnglishCopy
-          ? 'Could not submit your questionnaire. Please try again.'
-          : 'アンケートの送信に失敗しました。もう一度お試しください。',
+        t('slides.questionnaireSubmitFailed'),
       );
     } finally {
       setQuestionnaireBusy(false);
@@ -651,30 +645,24 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
         }
       } else if (result.reason === 'embedded_tasks_incomplete') {
         setCompleteError(
-          isEnglishCopy
-            ? `Complete ${result.remaining_embedded_count} more game challenge(s) before completing this slide.`
-            : `完了するにはゲーム課題をあと${result.remaining_embedded_count}個クリアしてください。`,
+          t('slides.completeNeedEmbedded', { count: result.remaining_embedded_count }),
         );
       } else if (result.reason === 'questionnaire_required') {
         setCompleteError(
-          isEnglishCopy
-            ? 'Please submit the questionnaire before completing this slide.'
-            : '先にアンケートを送信してから完了してください。',
+          t('slides.completeNeedQuestionnaire'),
         );
       } else if (result.reason === 'quiz_required') {
         setCompleteError(
-          isEnglishCopy
-            ? 'Please complete the check quiz before completing this slide.'
-            : '先に確認クイズに回答してから完了してください。',
+          t('slides.completeNeedQuiz'),
         );
       } else {
         setCompleteError(
-          isEnglishCopy ? 'Could not complete this slide.' : '完了記録に失敗しました。',
+          t('slides.completeFailed'),
         );
       }
     } catch {
       setCompleteError(
-        isEnglishCopy ? 'Could not complete this slide.' : '完了記録に失敗しました。',
+        t('slides.completeFailed'),
       );
     } finally {
       setCompleteBusy(false);
@@ -710,9 +698,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
       await refreshCatalog();
     } catch {
       setEmbeddedError(
-        isEnglishCopy
-          ? 'Could not skip this game challenge.'
-          : 'この課題のスキップに失敗しました。',
+        t('plan.skipFailed'),
       );
     } finally {
       setSkipEmbeddedBusyId(null);
@@ -736,7 +722,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
   if (loading) {
     return (
       <p className="text-gray-400 max-w-4xl mx-auto">
-        {isEnglishCopy ? 'Loading slides…' : 'スライドを読み込み中…'}
+        {t('slides.loading')}
       </p>
     );
   }
@@ -744,7 +730,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
   if (catalog.length === 0 && view !== 'slide') {
     return (
       <p className="text-gray-400 max-w-4xl mx-auto">
-        {isEnglishCopy ? 'No slide courses are published yet.' : '公開中のスライドコースはまだありません。'}
+        {t('slides.noCourses')}
       </p>
     );
   }
@@ -810,7 +796,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
     <div className="max-w-4xl mx-auto space-y-4">
       {/* 上部ナビゲーションバー（パンくず + 右アコーディオンメニューボタン） */}
       <nav
-        aria-label={isEnglishCopy ? 'Slide navigation' : 'スライドナビゲーション'}
+        aria-label={t('slides.navAria')}
         className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-2.5"
       >
         <ol className="flex flex-wrap items-center gap-1.5 text-sm min-w-0">
@@ -825,7 +811,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                   : 'text-gray-300 hover:text-white hover:bg-slate-700/70',
               )}
             >
-              {isEnglishCopy ? 'Courses' : 'コース一覧'}
+              {t('slides.courses')}
             </button>
           </li>
           {selectedCourseEntry && view !== 'courses' ? (
@@ -881,7 +867,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
           className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-600 bg-slate-900/70 hover:bg-slate-700 text-xs sm:text-sm font-semibold text-gray-200 transition-colors"
         >
           <FaBars aria-hidden />
-          <span>{isEnglishCopy ? 'Course menu' : 'コース一覧メニュー'}</span>
+          <span>{t('slides.courseMenu')}</span>
         </button>
       </nav>
 
@@ -905,12 +891,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                   })),
                   globalAudience,
                 }) === 'subscribers'
-                  ? isEnglishCopy
-                    ? 'Menu: members'
-                    : 'メニュー: 会員に公開'
-                  : isEnglishCopy
-                    ? 'Menu: admins only'
-                    : 'メニュー: 管理者のみ'}
+                  ? t('slides.menuMembers') : t('slides.menuAdmins')}
               </span>
               ) : null}
               {audienceError ? <span className="text-rose-300">{audienceError}</span> : null}
@@ -941,9 +922,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                       </h2>
                     </div>
                     <span className="shrink-0 text-xs font-medium text-slate-400 tabular-nums">
-                      {isEnglishCopy
-                        ? `${group.items.length} ${group.items.length === 1 ? 'course' : 'courses'} · ${groupClearedSlides}/${groupTotalSlides}`
-                        : `${group.items.length}コース · ${groupClearedSlides}/${groupTotalSlides}`}
+                      {group.items.length === 1 ? t('slides.groupProgressSingular', { cleared: groupClearedSlides, total: groupTotalSlides }) : t('slides.groupProgress', { courses: group.items.length, cleared: groupClearedSlides, total: groupTotalSlides })}
                     </span>
                   </header>
                 ) : null}
@@ -1029,23 +1008,16 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                             ) : null}
                             <div className="flex flex-wrap items-center gap-1.5 text-xs">
                               <span className="px-2 py-0.5 rounded-full bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 font-semibold tabular-nums">
-                                {isEnglishCopy
-                                  ? `Cleared ${clearedCount} / ${totalCount}`
-                                  : `クリア ${clearedCount} / ${totalCount}`}
+                                {t('slides.clearedProgressSpaced', { cleared: clearedCount, total: totalCount })}
                               </span>
                               {partialClearedCount > 0 ? (
                                 <span className="px-2 py-0.5 rounded-full bg-amber-950/60 border border-amber-500/40 text-amber-200 font-semibold tabular-nums">
-                                  {isEnglishCopy
-                                    ? `△ ${partialClearedCount}`
-                                    : `一部クリア △${partialClearedCount}`}
+                                  {t('slides.partialProgressCount', { count: partialClearedCount })}
                                 </span>
                               ) : null}
                               <span className="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-600 text-gray-300 tabular-nums">
                                 {accessibleCount > 0
-                                  ? (isEnglishCopy
-                                      ? `Available ${accessibleCount} / ${totalCount}`
-                                      : `閲覧可能 ${accessibleCount} / ${totalCount}`)
-                                  : (isEnglishCopy ? 'Locked' : '未解放')}
+                                  ? t('slides.availableProgressSpaced', { accessible: accessibleCount, total: totalCount }) : t('slides.locked')}
                               </span>
                             </div>
                           </div>
@@ -1058,12 +1030,12 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                               onChange={(event) => {
                                 void handleCourseAudienceChange(entry.course.id, event.target.value);
                               }}
-                              aria-label={isEnglishCopy ? 'Course audience' : 'コース公開範囲'}
+                              aria-label={t('slides.courseAudienceAria')}
                               className="rounded-md border border-slate-600 bg-slate-900 px-2 py-1 text-gray-100"
                             >
-                              <option value="">{isEnglishCopy ? 'Inherit' : '継承'}</option>
-                              <option value="admins_only">{isEnglishCopy ? 'Admins only' : '管理者のみ'}</option>
-                              <option value="subscribers">{isEnglishCopy ? 'Members' : '会員に公開'}</option>
+                              <option value="">{t('slides.audienceInherit')}</option>
+                              <option value="admins_only">{t('slides.audienceAdminsOnly')}</option>
+                              <option value="subscribers">{t('slides.audienceMembers')}</option>
                             </select>
                             {globalAudience !== null ? (
                               <span className="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-600">
@@ -1071,17 +1043,12 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                                   courseAudience: entry.course.audience,
                                   globalAudience,
                                 }) === 'subscribers'
-                                  ? isEnglishCopy
-                                    ? 'Effective: members'
-                                    : '実効: 会員に公開'
-                                  : isEnglishCopy
-                                    ? 'Effective: admins only'
-                                    : '実効: 管理者のみ'}
+                                  ? t('slides.effectiveMembers') : t('slides.effectiveAdmins')}
                               </span>
                             ) : null}
                             {entry.course.slug === 'onboarding-questionnaire' ? (
                               <span className="text-amber-200">
-                                {isEnglishCopy ? 'Onboarding exception' : 'オンボーディング特例'}
+                                {t('slides.onboardingException')}
                               </span>
                             ) : null}
                           </div>
@@ -1125,7 +1092,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
 
           {selectedCourseEntry.slides.length === 0 ? (
             <p className="text-sm text-gray-400">
-              {isEnglishCopy ? 'No slides in this course yet.' : 'このコースにスライドはまだありません。'}
+              {t('slides.noSlidesInCourse')}
             </p>
           ) : (
             <ul className="grid gap-2.5 sm:grid-cols-2">
@@ -1165,33 +1132,20 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                         </p>
                         <p className="text-xs mt-0.5 text-gray-400">
                           {status === 'cleared'
-                            ? isEnglishCopy
-                              ? 'Cleared (○)'
-                              : '完全クリア（○）'
-                            : status === 'partial'
-                              ? isEnglishCopy
-                                ? 'Partial (△)'
-                                : '一部クリア（△）'
-                              : status === 'unlocked'
-                                ? isEnglishCopy
-                                  ? 'Available'
-                                  : '閲覧可能'
-                                : isEnglishCopy
-                                  ? 'Locked'
-                                  : 'ロック中'}
+                            ? t('slides.statusFullAria') : status === 'partial' ? t('slides.statusPartialAria') : status === 'unlocked' ? t('slides.available') : t('readOnly.locked')}
                         </p>
                       </div>
                       {status === 'cleared' ? (
                         <span
                           className="text-emerald-400 font-extrabold text-base shrink-0"
-                          aria-label={isEnglishCopy ? 'Cleared' : '完全クリア'}
+                          aria-label={t('schedule.cleared')}
                         >
                           ○
                         </span>
                       ) : status === 'partial' ? (
                         <span
                           className="text-amber-300 font-extrabold text-base shrink-0"
-                          aria-label={isEnglishCopy ? 'Partial' : '一部クリア'}
+                          aria-label={t('schedule.partial')}
                         >
                           △
                         </span>
@@ -1213,7 +1167,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
       {view === 'slide' ? (
         <section className="rounded-xl border border-slate-700 bg-slate-800/80 p-4 sm:p-6 space-y-5">
           {loadingDetail ? (
-            <p className="text-gray-400">{isEnglishCopy ? 'Loading slide…' : 'スライドを読み込み中…'}</p>
+            <p className="text-gray-400">{t('slides.loadingOne')}</p>
           ) : detailError ? (
             <div className="space-y-3 py-6 text-center">
               <p className="text-rose-300 text-sm">{detailError}</p>
@@ -1225,16 +1179,14 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                     void openSlideById(selectedCourseId, activeSlideId, { taskId: activeTaskId })
                   }
                 >
-                  {isEnglishCopy ? 'Retry' : '再試行'}
+                  {t('common.retry')}
                 </button>
               ) : null}
             </div>
           ) : !detail || detail.locked ? (
             <div className="space-y-3 py-6 text-center">
               <p className="text-gray-300">
-                {isEnglishCopy
-                  ? 'This slide is currently locked.'
-                  : 'このスライドはまだ解放されていません。'}
+                {t('slides.lockedSlide')}
               </p>
               {selectedCourseEntry ? (
                 <button
@@ -1242,7 +1194,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                   className="btn btn-sm btn-outline"
                   onClick={() => openCourse(selectedCourseEntry.course.id)}
                 >
-                  {isEnglishCopy ? 'Back to slide list' : 'スライド一覧へ戻る'}
+                  {t('slides.backToSlideList')}
                 </button>
               ) : null}
             </div>
@@ -1264,12 +1216,12 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                 {currentCompletionStatus === 'full' ? (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 text-xs font-bold">
                     <span aria-hidden>○</span>
-                    {isEnglishCopy ? 'Cleared' : '完全クリア'}
+                    {t('schedule.cleared')}
                   </span>
                 ) : currentCompletionStatus === 'partial' ? (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-950/70 border border-amber-500/45 text-amber-200 text-xs font-bold">
                     <span aria-hidden>△</span>
-                    {isEnglishCopy ? 'Partial' : '一部クリア'}
+                    {t('schedule.partial')}
                   </span>
                 ) : null}
               </header>
@@ -1293,6 +1245,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                       taskCompleted: coachingTaskCleared,
                       taskCompletionStatus,
                       isEnglishCopy,
+                      locale: audienceLocale,
                     })}
                   </p>
                   {onReturnToPlan ? (
@@ -1301,7 +1254,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                       className="text-xs font-bold underline underline-offset-2 hover:opacity-80 shrink-0"
                       onClick={onReturnToPlan}
                     >
-                      {isEnglishCopy ? '← Back to practice plan' : '← 練習プランに戻る'}
+                      {t('slides.backToPlan')}
                     </button>
                   ) : null}
                 </div>
@@ -1321,24 +1274,14 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                 >
                   <span className="font-semibold">
                     {embeddedEffectiveRequiredCount === 0
-                      ? isEnglishCopy
-                        ? `Practice games: ${embeddedFullCompletedCount} / ${embeddedTotalCount} cleared (optional — you can complete this slide anytime)`
-                        : `ゲーム課題：${embeddedFullCompletedCount} / ${embeddedTotalCount} クリア（任意：クリアしなくても完了できます）`
+                      ? t('slides.embeddedOptionalSummary', { full: embeddedFullCompletedCount, total: embeddedTotalCount })
                       : embeddedTasksFullySatisfied
-                        ? isEnglishCopy
-                          ? `Game requirement cleared (${embeddedFullCompletedCount} / ${embeddedEffectiveRequiredCount} ○)`
-                          : `ゲーム課題のクリア条件を達成しました（${embeddedFullCompletedCount} / ${embeddedEffectiveRequiredCount} ○）`
+                        ? t('slides.embeddedMetSummary', { full: embeddedFullCompletedCount, required: embeddedEffectiveRequiredCount })
                         : embeddedTasksSatisfied
-                          ? isEnglishCopy
-                            ? `Ready to complete with skips (${embeddedFullCompletedCount} cleared, ${embeddedCompletedCount - embeddedFullCompletedCount} skipped — counts as △)`
-                            : `スキップを含めて完了可能です（通常クリア ${embeddedFullCompletedCount}・スキップ ${embeddedCompletedCount - embeddedFullCompletedCount} → △ 一部クリア）`
+                          ? t('slides.embeddedMetWithSkipSummary', { full: embeddedFullCompletedCount, skipped: embeddedCompletedCount - embeddedFullCompletedCount })
                           : embeddedEffectiveRequiredCount < embeddedTotalCount
-                            ? isEnglishCopy
-                              ? `Complete ${embeddedEffectiveRequiredCount} of ${embeddedTotalCount} game challenges to unlock completion (${embeddedCompletedCount} / ${embeddedEffectiveRequiredCount})`
-                              : `全${embeddedTotalCount}問中 ${embeddedEffectiveRequiredCount}問完了（スキップ可）で完了ボタンが押せます（現在 ${embeddedCompletedCount} / ${embeddedEffectiveRequiredCount}）`
-                            : isEnglishCopy
-                              ? `Complete all ${embeddedEffectiveRequiredCount} game challenges to unlock completion (${embeddedCompletedCount} / ${embeddedEffectiveRequiredCount})`
-                              : `全${embeddedEffectiveRequiredCount}問完了（スキップ可）で完了ボタンが押せます（現在 ${embeddedCompletedCount} / ${embeddedEffectiveRequiredCount}）`}
+                            ? t('slides.embeddedNeedSubsetSummary', { total: embeddedTotalCount, required: embeddedEffectiveRequiredCount, completed: embeddedCompletedCount })
+                            : t('slides.embeddedNeedAllSummary', { required: embeddedEffectiveRequiredCount, completed: embeddedCompletedCount })}
                   </span>
                 </div>
               ) : null}
@@ -1375,7 +1318,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                       'description',
                       audienceLocale,
                     );
-                    const typeLabel = coachingTaskTypeLabel(embeddedTask.taskType, isEnglishCopy);
+                    const typeLabel = coachingTaskTypeLabel(embeddedTask.taskType, audienceLocale);
                     const targetRankBadge = coachingTargetRankBadgeText(
                       resolveCoachingTaskTargetRank({
                         taskType: embeddedTask.taskType,
@@ -1384,8 +1327,8 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                         earTrainingMode: embeddedTask.earTrainingMode,
                         resolvedTargetRank: embeddedTask.resolvedTargetRank,
                       }),
-                      isEnglishCopy,
-                    );
+                      audienceLocale,
+      );
                     return (
                       <div
                         key={embeddedTask.id}
@@ -1413,12 +1356,12 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                           {isFullCleared ? (
                             <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-300">
                               <span aria-hidden>○</span>
-                              {isEnglishCopy ? 'Cleared' : 'クリア済み'}
+                              {t('slides.embeddedClearedBadge')}
                             </span>
                           ) : isSkipped ? (
                             <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-200">
                               <span aria-hidden>△</span>
-                              {isEnglishCopy ? 'Skipped' : 'スキップ済み'}
+                              {t('schedule.skipped')}
                             </span>
                           ) : null}
                         </div>
@@ -1442,16 +1385,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                             )}
                           >
                             {isFullCleared
-                              ? isEnglishCopy
-                                ? 'Play again'
-                                : 'もう一度プレイ'
-                              : isSkipped
-                                ? isEnglishCopy
-                                  ? 'Retry challenge →'
-                                  : '再挑戦する →'
-                                : isEnglishCopy
-                                  ? 'Start challenge →'
-                                  : '課題に挑戦する →'}
+                              ? t('slides.embeddedPlayAgain') : isSkipped ? t('slides.embeddedRetry') : t('slides.embeddedStart')}
                           </button>
                           {!isFullCleared && !isSkipped ? (
                             <button
@@ -1461,12 +1395,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                               className="text-xs text-gray-400 hover:text-gray-200 underline underline-offset-2 disabled:opacity-50"
                             >
                               {isSkippingThis
-                                ? isEnglishCopy
-                                  ? 'Skipping…'
-                                  : 'スキップ中…'
-                                : isEnglishCopy
-                                  ? 'Skip this task and continue'
-                                  : 'この課題をスキップして進む'}
+                                ? t('plan.skipping') : t('plan.skipTask')}
                             </button>
                           ) : null}
                         </div>
@@ -1546,7 +1475,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                         <button
                           type="button"
                           aria-label={
-                            caption || (isEnglishCopy ? 'Enlarge image' : '画像を拡大表示')
+                            caption || t('readOnly.enlargeImage')
                           }
                           onClick={() => setZoomImage({ url: imageUrl, caption })}
                           className="block w-full group"
@@ -1570,13 +1499,11 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                 <div className="space-y-4 border-t border-slate-600 pt-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="font-bold text-base">
-                      {isEnglishCopy ? 'Questionnaire' : 'アンケート'}
+                      {t('slides.questionnaire')}
                     </h3>
                     {(detail.questionnaire_submission_count ?? 0) > 0 ? (
                       <span className="text-xs text-emerald-300 font-semibold">
-                        {isEnglishCopy
-                          ? `Submitted ${detail.questionnaire_submission_count} time${detail.questionnaire_submission_count === 1 ? '' : 's'}`
-                          : `${detail.questionnaire_submission_count}回回答済み（何度でも追記送信できます）`}
+                        {t('slides.questionnaireSavedCount', { count: detail.questionnaire_submission_count ?? 0 })}
                       </span>
                     ) : null}
                   </div>
@@ -1598,7 +1525,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                           Q{qIndex + 1}. {promptText}
                           {question.required ? (
                             <span className="ml-1.5 text-xs text-amber-300">
-                              {isEnglishCopy ? '*Required' : '*必須'}
+                              {t('slides.requiredBadge')}
                             </span>
                           ) : null}
                         </legend>
@@ -1697,12 +1624,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                     >
                       <p className="text-sm font-bold text-white">
                         {questionnaireResult.cleared
-                          ? isEnglishCopy
-                            ? 'Response saved and marked complete!'
-                            : '回答を保存し、クリアになりました！'
-                          : isEnglishCopy
-                            ? `Response saved! Clear ${questionnaireResult.remaining_embedded_count} more game challenge(s), then press the complete button below.`
-                            : `回答を保存しました！ゲーム課題をあと${questionnaireResult.remaining_embedded_count}個クリアすると下の完了ボタンが押せます。`}
+                          ? t('slides.questionnaireSavedCleared') : t('slides.questionnaireSavedNeedEmbedded', { count: questionnaireResult.remaining_embedded_count })}
                       </p>
                       <button
                         type="button"
@@ -1712,7 +1634,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                           setQuestionnaireResult(null);
                         }}
                       >
-                        {isEnglishCopy ? 'Submit another response' : '新しくもう一度回答する'}
+                        {t('slides.submitAnotherResponse')}
                       </button>
                     </div>
                   ) : null}
@@ -1725,9 +1647,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                   >
                     {questionnaireBusy
                       ? '…'
-                      : isEnglishCopy
-                        ? 'Submit questionnaire'
-                        : 'アンケートを送信する'}
+                      : t('slides.submitQuestionnaire')}
                   </button>
                 </div>
               ) : null}
@@ -1737,12 +1657,10 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                 <div className="space-y-4 border-t border-slate-600 pt-5">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="font-bold text-base">
-                      {isEnglishCopy ? 'Check Quiz' : '確認クイズ'}
+                      {t('slides.checkQuiz')}
                     </h3>
                     <span className="text-xs text-gray-400">
-                      {isEnglishCopy
-                        ? `${questions.length} question${questions.length === 1 ? '' : 's'}`
-                        : `全 ${questions.length} 問`}
+                      {t('slides.quizQuestionCount', { count: questions.length })}
                     </span>
                   </div>
 
@@ -1803,12 +1721,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                             )}
                           >
                             {feedback.correct
-                              ? isEnglishCopy
-                                ? '✓ Correct'
-                                : '○ 正解'
-                              : isEnglishCopy
-                                ? '✕ Incorrect'
-                                : '× 不正解'}
+                              ? t('slides.correct') : t('slides.incorrect')}
                           </p>
                         ) : null}
                       </fieldset>
@@ -1829,19 +1742,15 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                     >
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <p className="text-base font-extrabold text-white">
-                          {isEnglishCopy
-                            ? `Score: ${quizResult.correct_count} / ${quizResult.total_count} correct`
-                            : `結果：${quizResult.total_count}問中 ${quizResult.correct_count}問 正解`}
+                          {t('slides.quizScore', { correct: quizResult.correct_count, total: quizResult.total_count })}
                         </p>
                         {quizResult.cleared ? (
                           <span className="text-xs font-bold text-emerald-300">
-                            {isEnglishCopy ? 'Slide cleared!' : 'このスライドをクリアしました！'}
+                            {t('slides.slideCleared')}
                           </span>
                         ) : !quizResult.embedded_tasks_satisfied ? (
                           <span className="text-xs font-bold text-amber-300">
-                            {isEnglishCopy
-                              ? `Clear ${quizResult.remaining_embedded_count} more game challenge(s), then press the complete button below.`
-                              : `ゲーム課題をあと${quizResult.remaining_embedded_count}個クリアすると下の完了ボタンが押せます。`}
+                            {t('slides.remainingEmbeddedForComplete', { count: quizResult.remaining_embedded_count })}
                           </span>
                         ) : null}
                       </div>
@@ -1853,7 +1762,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                           disabled={quizBusy}
                           onClick={handleRetryQuiz}
                         >
-                          {isEnglishCopy ? 'Play again' : 'もう一度'}
+                          {t('slides.playAgain')}
                         </button>
                       ) : null}
 
@@ -1865,7 +1774,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                             disabled={quizBusy}
                             onClick={handleRetryQuiz}
                           >
-                            {isEnglishCopy ? 'Try again' : 'もう一度挑戦する'}
+                            {t('slides.tryAgain')}
                           </button>
                           <button
                             type="button"
@@ -1875,9 +1784,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                           >
                             {quizBusy
                               ? '…'
-                              : isEnglishCopy
-                                ? 'Mark cleared and continue'
-                                : 'このままクリアにする'}
+                              : t('slides.markCleared')}
                           </button>
                         </div>
                       ) : null}
@@ -1891,9 +1798,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                     >
                       {quizBusy
                         ? '…'
-                        : isEnglishCopy
-                          ? 'Check answers'
-                          : '回答を判定する'}
+                        : t('slides.checkAnswers')}
                     </button>
                   )}
                 </div>
@@ -1913,9 +1818,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                 <div className="border-t border-slate-600 pt-4 space-y-2.5">
                   {!embeddedTasksSatisfied ? (
                     <p className="text-xs sm:text-sm text-amber-200 font-semibold">
-                      {isEnglishCopy
-                        ? `Complete ${remainingEmbeddedCount} more game challenge(s) above (or skip) to enable the complete button.`
-                        : `上のゲーム課題をあと${remainingEmbeddedCount}個クリア（またはスキップ）すると完了ボタンが押せます。`}
+                      {t('slides.remainingEmbeddedNotice', { count: remainingEmbeddedCount })}
                     </p>
                   ) : null}
                   {completeError ? <p className="text-xs text-rose-300">{completeError}</p> : null}
@@ -1933,16 +1836,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                     {completeBusy
                       ? '…'
                       : currentCompletionStatus === 'partial'
-                        ? isEnglishCopy
-                          ? 'Complete for ○'
-                          : '通常クリア（○）にする'
-                        : activeTaskId
-                          ? isEnglishCopy
-                            ? 'Complete this step’s slide task'
-                            : 'このステップのスライド課題を完了する'
-                          : isEnglishCopy
-                            ? 'Complete this slide'
-                            : 'このスライドを完了する'}
+                        ? t('slides.completeForFull') : activeTaskId ? t('slides.completeStepTask') : t('slides.completeSlide')}
                   </button>
                 </div>
               ) : null}
@@ -1969,12 +1863,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                       <FaChevronLeft className="text-xs shrink-0" aria-hidden />
                       <span className="truncate">
                         {adjacentSlides.prevLocked
-                          ? isEnglishCopy
-                            ? `Locked (#${prevSlide.order_index})`
-                            : `ロック中 (#${prevSlide.order_index})`
-                          : isEnglishCopy
-                            ? `Prev (#${prevSlide.order_index})`
-                            : `前へ (#${prevSlide.order_index})`}
+                          ? t('slides.lockedSlideIndex', { index: prevSlide.order_index }) : t('slides.prevSlide', { index: prevSlide.order_index })}
                       </span>
                       {!adjacentSlides.prevLocked && prevTitle ? (
                         <span className="hidden md:inline truncate text-xs font-normal opacity-80">
@@ -2004,12 +1893,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                     >
                       <span className="truncate">
                         {adjacentSlides.nextLocked
-                          ? isEnglishCopy
-                            ? `Locked (#${nextSlide.order_index})`
-                            : `ロック中 (#${nextSlide.order_index})`
-                          : isEnglishCopy
-                            ? `Next (#${nextSlide.order_index})`
-                            : `次へ (#${nextSlide.order_index})`}
+                          ? t('slides.lockedSlideIndex', { index: nextSlide.order_index }) : t('slides.nextSlide', { index: nextSlide.order_index })}
                       </span>
                       {!adjacentSlides.nextLocked && nextTitle ? (
                         <span className="hidden md:inline truncate text-xs font-normal opacity-90">
@@ -2031,18 +1915,18 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
             <div className="fixed inset-0 z-[75] flex justify-end bg-black/65" role="presentation">
           <button
             type="button"
-            aria-label={isEnglishCopy ? 'Close menu' : 'メニューを閉じる'}
+            aria-label={t('slides.closeMenu')}
             className="flex-1 cursor-default"
             onClick={() => setMenuOpen(false)}
           />
           <aside className="w-full max-w-sm h-full bg-slate-900 border-l border-slate-700 flex flex-col shadow-2xl">
             <div className="flex items-center justify-between px-4 py-3 border-b border-slate-700">
               <h3 className="font-bold text-sm text-white">
-                {isEnglishCopy ? 'Courses & Slides' : 'コース・スライドメニュー'}
+                {t('slides.coursesAndSlides')}
               </h3>
               <button
                 type="button"
-                aria-label={isEnglishCopy ? 'Close' : '閉じる'}
+                aria-label={t('common.close')}
                 className="p-1.5 rounded-lg text-gray-300 hover:text-white hover:bg-slate-800"
                 onClick={() => setMenuOpen(false)}
               >
@@ -2055,7 +1939,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                 onClick={openCoursesHome}
                 className="w-full text-left px-3 py-2 rounded-lg text-xs font-bold text-emerald-300 bg-emerald-950/50 border border-emerald-500/30 hover:bg-emerald-950"
               >
-                {isEnglishCopy ? 'All courses' : 'コース一覧トップへ'}
+                {t('slides.allCourses')}
               </button>
 
               {groupedCatalog.map((group) => (
@@ -2099,7 +1983,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                               onClick={() => openCourse(entry.course.id)}
                               className="w-full text-left px-2.5 py-1.5 rounded-md text-xs text-emerald-300 hover:bg-slate-800"
                             >
-                              {isEnglishCopy ? 'View slide list →' : 'このコースの一覧を見る →'}
+                              {t('slides.viewSlideList')}
                             </button>
                             {entry.slides.map((slide) => {
                               const status = getSlideStatus(slide, entry);
@@ -2129,14 +2013,14 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                                   {status === 'cleared' ? (
                                     <span
                                       className="text-emerald-400 font-extrabold shrink-0"
-                                      aria-label={isEnglishCopy ? 'Cleared' : '完全クリア'}
+                                      aria-label={t('schedule.cleared')}
                                     >
                                       ○
                                     </span>
                                   ) : status === 'partial' ? (
                                     <span
                                       className="text-amber-300 font-extrabold shrink-0"
-                                      aria-label={isEnglishCopy ? 'Partial' : '一部クリア'}
+                                      aria-label={t('schedule.partial')}
                                     >
                                       △
                                     </span>
@@ -2165,17 +2049,17 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
               className="fixed inset-0 z-[80] bg-black/85 flex items-center justify-center p-4"
               role="dialog"
               aria-modal="true"
-              aria-label={isEnglishCopy ? 'Enlarged image' : '拡大画像'}
+              aria-label={t('readOnly.enlargedImage')}
             >
               <button
                 type="button"
-                aria-label={isEnglishCopy ? 'Close image' : '閉じる'}
+                aria-label={t('common.close')}
                 className="absolute inset-0 cursor-default"
                 onClick={() => setZoomImage(null)}
               />
               <button
                 type="button"
-                aria-label={isEnglishCopy ? 'Close image' : '閉じる'}
+                aria-label={t('common.close')}
                 className="absolute top-4 right-4 z-10 btn btn-sm btn-circle bg-slate-900/90 border-slate-600 text-white"
                 onClick={() => setZoomImage(null)}
               >

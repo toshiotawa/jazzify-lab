@@ -180,15 +180,13 @@ struct CoachingTodayView: View {
                         ProgressView()
                             .frame(maxWidth: .infinity)
                     } else if selectedDay == nil {
-                        Text(locale == .ja ? "まだ課題がありません。" : "No assignments yet.")
+                        Text(L10n.t("plan.noAssignments", locale: locale, namespace: "coaching"))
                             .foregroundStyle(.secondary)
                     } else {
                         dayPracticeCard
                     }
                     Text(
-                        locale == .ja
-                            ? "※ 練習プランの課題は、この「練習プラン」タブの各課題から開いてプレイしないとクリア扱いになりません（スライドタブや通常メニューから直接プレイした場合は未完了の課題には反映されません）。"
-                            : "Note: Step assignments only count as cleared when opened from this Practice plan tab (playing directly from the Slides tab or main menu will not mark an unfinished step task as complete)."
+                        L10n.t("plan.noteOpenFromPlan", locale: locale, namespace: "coaching")
                     )
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -271,7 +269,7 @@ struct CoachingTodayView: View {
             )
         }
         .alert(
-            locale == .ja ? "お知らせ" : "Notice",
+            L10n.t("common.notice", locale: locale, namespace: "coaching"),
             isPresented: Binding(
                 get: { alertMessage != nil },
                 set: { if !$0 { alertMessage = nil } }
@@ -322,11 +320,11 @@ struct CoachingTodayView: View {
                 .padding()
             }
             .background(Color(hex: "0f172a").ignoresSafeArea())
-            .navigationTitle(locale == .ja ? "ブロックとステップ" : "Blocks & steps")
+            .navigationTitle(L10n.t("schedule.title", locale: locale, namespace: "coaching"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(locale == .ja ? "閉じる" : "Close") {
+                    Button(L10n.t("common.close", locale: locale, namespace: "coaching")) {
                         scheduleSheetPresented = false
                     }
                 }
@@ -348,7 +346,7 @@ struct CoachingTodayView: View {
         )
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text(locale == .ja ? "第\(cycle.cycleNumber)ブロック" : "Block \(cycle.cycleNumber)")
+                Text(L10n.t("schedule.blockNumber", locale: locale, namespace: "coaching", params: ["number": String(cycle.cycleNumber)]))
                     .font(.caption.bold())
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -356,7 +354,7 @@ struct CoachingTodayView: View {
                     .font(.caption.bold())
                     .foregroundStyle(Color(hex: "6ee7b7"))
             }
-            Text(locale == .ja ? "ブロックの目標" : "Block goal")
+            Text(L10n.t("schedule.blockGoal", locale: locale, namespace: "coaching"))
                 .font(.caption2.bold())
                 .foregroundStyle(.secondary)
                 .textCase(.uppercase)
@@ -367,7 +365,7 @@ struct CoachingTodayView: View {
             } label: {
                 HStack {
                     Label(
-                        locale == .ja ? "ブロックとステップを見る" : "View blocks & steps",
+                        L10n.t("schedule.viewBlocksAndSteps", locale: locale, namespace: "coaching"),
                         systemImage: "list.number"
                     )
                     Spacer()
@@ -402,7 +400,7 @@ struct CoachingTodayView: View {
             HStack(spacing: 8) {
                 Image(systemName: "arrow.clockwise.circle.fill")
                     .foregroundStyle(Color(hex: "c4b5fd"))
-                Text(locale == .ja ? "復習" : "Review")
+                Text(L10n.t("review.title", locale: locale, namespace: "coaching"))
                     .font(.headline.bold())
             }
 
@@ -416,7 +414,7 @@ struct CoachingTodayView: View {
                 HStack(spacing: 8) {
                     ProgressView()
                         .scaleEffect(0.85)
-                    Text(locale == .ja ? "復習課題を準備中…" : "Preparing review challenge…")
+                    Text(L10n.t("review.preparing", locale: locale, namespace: "coaching"))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -463,7 +461,7 @@ struct CoachingTodayView: View {
                             launchReviewItem(item)
                         } label: {
                             Label(
-                                locale == .ja ? "プレイ" : "Play",
+                                L10n.t("review.play", locale: locale, namespace: "coaching"),
                                 systemImage: "play.fill"
                             )
                             .font(.subheadline.bold())
@@ -475,7 +473,7 @@ struct CoachingTodayView: View {
                         Button(
                             reviewBusy
                                 ? "…"
-                                : (locale == .ja ? "この課題をスキップ" : "Skip this task")
+                                : (L10n.t("review.skip", locale: locale, namespace: "coaching"))
                         ) {
                             Task { await skipReviewItem(item) }
                         }
@@ -494,9 +492,7 @@ struct CoachingTodayView: View {
                 )
             } else {
                 Text(
-                    locale == .ja
-                        ? "現在復習できるゲーム課題はありません。次のステップの解放をお待ちください。"
-                        : "No reviewable game challenges yet. Wait for the next step to unlock."
+                    L10n.t("review.empty", locale: locale, namespace: "coaching")
                 )
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -539,7 +535,7 @@ struct CoachingTodayView: View {
                             .font(.caption.bold())
                             .foregroundStyle(.secondary)
                         if stepStatus == .full {
-                            Text(locale == .ja ? "○ 完全クリア" : "○ Cleared")
+                            Text("○ " + L10n.t("schedule.cleared", locale: locale, namespace: "coaching"))
                                 .font(.caption2.bold())
                                 .foregroundStyle(Color(hex: "6ee7b7"))
                                 .padding(.horizontal, 7)
@@ -547,7 +543,7 @@ struct CoachingTodayView: View {
                                 .background(Color.green.opacity(0.18))
                                 .clipShape(Capsule())
                         } else if stepStatus == .partial {
-                            Text(locale == .ja ? "△ 一部クリア" : "△ Partial")
+                            Text("△ " + L10n.t("schedule.partial", locale: locale, namespace: "coaching"))
                                 .font(.caption2.bold())
                                 .foregroundStyle(Color(hex: "fde68a"))
                                 .padding(.horizontal, 7)
@@ -565,7 +561,7 @@ struct CoachingTodayView: View {
                         Button {
                             returnToCurrentStep()
                         } label: {
-                            Text(locale == .ja ? "← 現在のステップに戻る" : "← Back to current step")
+                            Text(L10n.t("plan.backToCurrentStep", locale: locale, namespace: "coaching"))
                                 .font(.caption.bold())
                                 .foregroundStyle(Color(hex: "c4b5fd"))
                         }
@@ -577,7 +573,7 @@ struct CoachingTodayView: View {
             }
 
             if !dayTitle.isEmpty {
-                Text("\(locale == .ja ? "練習テーマ：" : "Theme: ")\(dayTitle)")
+                Text("\(L10n.t("plan.themePrefix", locale: locale, namespace: "coaching"))\(dayTitle)")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -622,12 +618,10 @@ struct CoachingTodayView: View {
                         .font(.caption2)
                     if let prev = prevTarget {
                         Text(
-                            locale == .ja
-                                ? "前のステップ（\(CoachingPlanLayout.stepLabel(prev.dayNumber))）"
-                                : "Prev (\(CoachingPlanLayout.stepLabel(prev.dayNumber)))"
+                            L10n.t("plan.prevStepWithLabel", locale: locale, namespace: "coaching", params: ["step": CoachingPlanLayout.stepLabel(prev.dayNumber)])
                         )
                     } else {
-                        Text(locale == .ja ? "前のステップ" : "Prev step")
+                        Text(L10n.t("plan.prevStep", locale: locale, namespace: "coaching"))
                     }
                 }
                 .font(.caption.bold())
@@ -650,22 +644,18 @@ struct CoachingTodayView: View {
                 HStack(spacing: 4) {
                     if let next = nextTarget {
                         Text(
-                            locale == .ja
-                                ? "次のステップ（\(CoachingPlanLayout.stepLabel(next.dayNumber))）"
-                                : "Next (\(CoachingPlanLayout.stepLabel(next.dayNumber)))"
+                            L10n.t("plan.nextStepWithLabel", locale: locale, namespace: "coaching", params: ["step": CoachingPlanLayout.stepLabel(next.dayNumber)])
                         )
                         Image(systemName: "chevron.right")
                             .font(.caption2)
                     } else if let lockedNext = adjacentDays.next {
                         Text(
-                            locale == .ja
-                                ? "次のステップ（\(CoachingPlanLayout.stepLabel(lockedNext.dayNumber))）"
-                                : "Next (\(CoachingPlanLayout.stepLabel(lockedNext.dayNumber)))"
+                            L10n.t("plan.nextStepWithLabel", locale: locale, namespace: "coaching", params: ["step": CoachingPlanLayout.stepLabel(lockedNext.dayNumber)])
                         )
                         Image(systemName: "lock.fill")
                             .font(.caption2)
                     } else {
-                        Text(locale == .ja ? "次のステップ" : "Next step")
+                        Text(L10n.t("plan.nextStep", locale: locale, namespace: "coaching"))
                         Image(systemName: "chevron.right")
                             .font(.caption2)
                     }
@@ -685,14 +675,14 @@ struct CoachingTodayView: View {
     private func taskActionLabel(task: CoachingDayTaskRow, status: CoachingCompletionStatus) -> String {
         switch status {
         case .full:
-            return locale == .ja ? "復習" : "Review"
+            return L10n.t("review.title", locale: locale, namespace: "coaching")
         case .partial:
-            return locale == .ja ? "再挑戦" : "Retry"
+            return L10n.t("plan.actionRetry", locale: locale, namespace: "coaching")
         case .incomplete:
             if task.taskType == "slide" {
-                return locale == .ja ? "開く" : "Open"
+                return L10n.t("plan.actionOpen", locale: locale, namespace: "coaching")
             }
-            return locale == .ja ? "始める" : "Start"
+            return L10n.t("plan.actionStart", locale: locale, namespace: "coaching")
         }
     }
 
@@ -752,9 +742,9 @@ struct CoachingTodayView: View {
                 if status == .partial {
                     let badgeLabel: String = {
                         if task.clearSource == "partial" {
-                            return locale == .ja ? "一部クリア" : "Partial"
+                            return L10n.t("schedule.partial", locale: locale, namespace: "coaching")
                         }
-                        return locale == .ja ? "スキップ済み" : "Skipped"
+                        return L10n.t("schedule.skipped", locale: locale, namespace: "coaching")
                     }()
                     Text(badgeLabel)
                         .font(.caption2.bold())
@@ -803,9 +793,9 @@ struct CoachingTodayView: View {
         let showSkip = !selectedDayLocked && CoachingPlanLayout.canSkipDayTask(task)
         let skipLabel: String = {
             if skipBusyTaskId == task.id {
-                return locale == .ja ? "スキップ中…" : "Skipping…"
+                return L10n.t("plan.skipping", locale: locale, namespace: "coaching")
             }
-            return locale == .ja ? "この課題をスキップして進む" : "Skip this task and continue"
+            return L10n.t("plan.skipTask", locale: locale, namespace: "coaching")
         }()
 
         return VStack(alignment: .trailing, spacing: 6) {
@@ -884,7 +874,7 @@ struct CoachingTodayView: View {
         let names = reportPracticeTaskLabels
         if !names.isEmpty {
             VStack(alignment: .leading, spacing: 3) {
-                Text(locale == .ja ? "この日の練習課題" : "Practice tasks for this day").bold()
+                Text(L10n.t("report.practiceTasksHeading", locale: locale, namespace: "coaching")).bold()
                 ForEach(names.indices, id: \.self) { index in
                     Text("• " + names[index])
                 }
@@ -896,7 +886,7 @@ struct CoachingTodayView: View {
 
     @ViewBuilder
     private func textReportRow(_ task: CoachingDayTaskRow) -> some View {
-        let label = locale == .ja ? "練習メモ" : "Practice note"
+        let label = L10n.t("report.label", locale: locale, namespace: "coaching")
         if task.isCompleted {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
@@ -907,7 +897,7 @@ struct CoachingTodayView: View {
                         .font(.subheadline)
                     Spacer()
                     if task.completionNote.isEmpty {
-                        Text(locale == .ja ? "未入力" : "Not entered")
+                        Text(L10n.t("report.notEntered", locale: locale, namespace: "coaching"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -933,8 +923,8 @@ struct CoachingTodayView: View {
                     Spacer()
                     Text(
                         task.launchConfig["requireNote"]?.boolValue == true
-                            ? (locale == .ja ? "入力必須" : "Required")
-                            : (locale == .ja ? "任意入力" : "Optional")
+                            ? (L10n.t("report.required", locale: locale, namespace: "coaching"))
+                            : (L10n.t("report.optional", locale: locale, namespace: "coaching"))
                     )
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -970,9 +960,7 @@ struct CoachingTodayView: View {
                             else { appOnlyReports.insert(task.id) }
                         }
                     )) {
-                        Text(locale == .ja
-                            ? "練習メモをDiscordの#\(destination.channelName)にも投稿する（チャンネルのメンバーに公開）"
-                            : "Also post this note in Discord #\(destination.channelName) (visible to channel members)")
+                        Text(L10n.t("report.shareDiscord", locale: locale, namespace: "coaching", params: ["channel": "#\(destination.channelName)"]))
                             .font(.caption)
                             .foregroundStyle(Color(hex: "f1f5f9"))
                     }
@@ -985,9 +973,7 @@ struct CoachingTodayView: View {
                                 else { includePracticeTasksReports.remove(task.id) }
                             }
                         )) {
-                            Text(locale == .ja
-                                ? "今日の練習課題もDiscordに送る（課題名のみ）"
-                                : "Also send today’s practice tasks to Discord (task names only)")
+                            Text(L10n.t("report.sharePracticeTasks", locale: locale, namespace: "coaching"))
                                 .font(.caption)
                                 .foregroundStyle(Color(hex: "f1f5f9"))
                         }
@@ -997,8 +983,8 @@ struct CoachingTodayView: View {
                 }
                 Button(
                     reportBusyId == task.id
-                        ? (locale == .ja ? "送信中…" : "Submitting…")
-                        : (locale == .ja ? "完了報告する" : "Submit note")
+                        ? (L10n.t("report.submitting", locale: locale, namespace: "coaching"))
+                        : (L10n.t("report.submit", locale: locale, namespace: "coaching"))
                 ) {
                     Task { await submitTextReport(task) }
                 }
@@ -1015,7 +1001,7 @@ struct CoachingTodayView: View {
     private var completionCountLabel: String {
         let summary = completionSummary
         if locale == .ja {
-            return "\(summary.completed) / \(summary.total)件完了"
+            return L10n.t("plan.completionCount", locale: locale, namespace: "coaching", params: ["completed": String(summary.completed), "total": String(summary.total)])
         }
         return "\(summary.completed) / \(summary.total) done"
     }
@@ -1034,17 +1020,17 @@ struct CoachingTodayView: View {
 
     private func taskTypeLabel(_ type: String) -> String {
         switch type {
-        case "slide": return locale == .ja ? "スライド" : "Slide"
-        case "text_report": return locale == .ja ? "完了報告" : "Report"
-        case "defense": return locale == .ja ? "フレーズディフェンス" : "Phrase Defense"
-        case "ear_training": return locale == .ja ? "譜面バトル" : "Staff battle"
-        case "survival": return locale == .ja ? "サバイバル" : "Survival"
-        case "training": return locale == .ja ? "トレーニング" : "Training"
-        case "training_goal_set": return locale == .ja ? "トレーニング目標" : "Training goals"
-        case "balloon_rush": return locale == .ja ? "バルーンラッシュ" : "Balloon Rush"
-        case "video_lesson": return locale == .ja ? "動画" : "Video"
-        case "fantasy": return locale == .ja ? "ファンタジー" : "Fantasy"
-        case "input_tutorial": return locale == .ja ? "入力チュートリアル" : "Input tutorial"
+        case "slide": return L10n.t("taskType.slide", locale: locale, namespace: "coaching")
+        case "text_report": return L10n.t("taskType.text_report", locale: locale, namespace: "coaching")
+        case "defense": return L10n.t("taskType.defense", locale: locale, namespace: "coaching")
+        case "ear_training": return L10n.t("taskType.ear_training", locale: locale, namespace: "coaching")
+        case "survival": return L10n.t("taskType.survival", locale: locale, namespace: "coaching")
+        case "training": return L10n.t("taskType.training", locale: locale, namespace: "coaching")
+        case "training_goal_set": return L10n.t("taskType.training_goal_set", locale: locale, namespace: "coaching")
+        case "balloon_rush": return L10n.t("taskType.balloon_rush", locale: locale, namespace: "coaching")
+        case "video_lesson": return L10n.t("taskType.video_lesson", locale: locale, namespace: "coaching")
+        case "fantasy": return L10n.t("taskType.fantasy", locale: locale, namespace: "coaching")
+        case "input_tutorial": return L10n.t("taskType.input_tutorial", locale: locale, namespace: "coaching")
         default: return type
         }
     }
@@ -1060,7 +1046,7 @@ struct CoachingTodayView: View {
         }
         if task.taskType == "fantasy" {
             guard let hash = CoachingTaskLaunch.webGameHash(for: task) else {
-                alertMessage = locale == .ja ? "起動できない課題です。" : "This task cannot be launched."
+                alertMessage = L10n.t("launcher.cannotLaunch", locale: locale, namespace: "coaching")
                 return
             }
             webGameLaunch = CoachingWebGameLaunch(hash: hash)
@@ -1071,7 +1057,7 @@ struct CoachingTodayView: View {
             return
         }
         guard let hash = CoachingTaskLaunch.webGameHash(for: task) else {
-            alertMessage = locale == .ja ? "起動できない課題です。" : "This task cannot be launched."
+            alertMessage = L10n.t("launcher.cannotLaunch", locale: locale, namespace: "coaching")
             return
         }
         webGameLaunch = CoachingWebGameLaunch(hash: hash)
@@ -1081,7 +1067,7 @@ struct CoachingTodayView: View {
         guard let cycleId = selectedCycle?.id, let userId = appState.profile?.id else { return }
         if item.taskType == "fantasy" {
             guard let hash = CoachingTaskLaunch.webGameHash(for: item, cycleId: cycleId, userId: userId) else {
-                alertMessage = locale == .ja ? "起動できない課題です。" : "This task cannot be launched."
+                alertMessage = L10n.t("launcher.cannotLaunch", locale: locale, namespace: "coaching")
                 return
             }
             webGameLaunch = CoachingWebGameLaunch(hash: hash)
@@ -1097,7 +1083,7 @@ struct CoachingTodayView: View {
             return
         }
         guard let hash = CoachingTaskLaunch.webGameHash(for: item, cycleId: cycleId, userId: userId) else {
-            alertMessage = locale == .ja ? "起動できない課題です。" : "This task cannot be launched."
+            alertMessage = L10n.t("launcher.cannotLaunch", locale: locale, namespace: "coaching")
             return
         }
         webGameLaunch = CoachingWebGameLaunch(hash: hash)
@@ -1121,7 +1107,7 @@ struct CoachingTodayView: View {
                 await reloadReview(cycleId: cycleId)
             }
         } catch {
-            reviewError = locale == .ja ? "復習課題のスキップに失敗しました。" : "Could not skip this review task."
+            reviewError = L10n.t("review.skipFailed", locale: locale, namespace: "coaching")
         }
     }
 
@@ -1139,7 +1125,7 @@ struct CoachingTodayView: View {
                 )
             }
         } catch {
-            alertMessage = locale == .ja ? "この課題のスキップに失敗しました。" : "Could not skip this task."
+            alertMessage = L10n.t("plan.skipFailed", locale: locale, namespace: "coaching")
         }
     }
 
@@ -1151,7 +1137,7 @@ struct CoachingTodayView: View {
         let includePracticeTasks = includePracticeTasksReports.contains(task.id) && !reportPracticeTaskLabels.isEmpty
         let note = (reportDrafts[task.id] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         if task.launchConfig["requireNote"]?.boolValue == true && note.isEmpty {
-            alertMessage = locale == .ja ? "完了メモを入力してください。" : "Please enter a note before submitting."
+            alertMessage = L10n.t("report.requireNoteError", locale: locale, namespace: "coaching")
             return
         }
         reportBusyId = task.id
@@ -1167,11 +1153,11 @@ struct CoachingTodayView: View {
                 let status = await SupabaseService.shared.shareCoachingPracticeNote(taskId: task.id, note: note, destination: destination, includePracticeTasks: includePracticeTasks)
                 switch status {
                 case .posted:
-                    reportDiscordNotice[task.id] = locale == .ja ? "練習メモを保存し、Discordにも投稿しました。" : "Practice note saved and posted to Discord."
+                    reportDiscordNotice[task.id] = L10n.t("report.savedAndPosted", locale: locale, namespace: "coaching")
                 case .notPosted:
-                    reportDiscordNotice[task.id] = locale == .ja ? "練習メモは保存しましたが、Discordには投稿できませんでした。" : "Practice note saved. It was not posted to Discord."
+                    reportDiscordNotice[task.id] = L10n.t("report.savedNotPosted", locale: locale, namespace: "coaching")
                 case .unconfirmed:
-                    reportDiscordNotice[task.id] = locale == .ja ? "練習メモは保存しました。Discordへの投稿は確認できませんでした。" : "Practice note saved. Discord delivery could not be confirmed."
+                    reportDiscordNotice[task.id] = L10n.t("report.savedUnconfirmed", locale: locale, namespace: "coaching")
                 }
             }
             await reloadStructure()
@@ -1182,7 +1168,7 @@ struct CoachingTodayView: View {
                 )
             }
         } catch {
-            alertMessage = locale == .ja ? "完了報告の送信に失敗しました。" : "Could not submit your report."
+            alertMessage = L10n.t("report.submitFailed", locale: locale, namespace: "coaching")
         }
     }
 
@@ -1265,7 +1251,7 @@ struct CoachingTodayView: View {
                 presentCelebrationIfFound(dayId: external.dayId, status: external.completionStatus)
             }
         } catch {
-            alertMessage = locale == .ja ? "読み込みに失敗しました。" : "Failed to load."
+            alertMessage = L10n.t("common.loadError", locale: locale, namespace: "coaching")
         }
     }
 
@@ -1296,7 +1282,7 @@ struct CoachingTodayView: View {
             }
         } catch {
             reviewState = nil
-            reviewError = locale == .ja ? "復習課題の読み込みに失敗しました。" : "Could not load review challenge."
+            reviewError = L10n.t("review.loadFailed", locale: locale, namespace: "coaching")
         }
     }
 
@@ -1567,23 +1553,21 @@ private struct CoachingStepCelebrationSheet: View {
             VStack(spacing: 8) {
                 Text(
                     isPartial
-                        ? (locale == .ja ? "STEP \(stepNumber) 完了！" : "STEP \(stepNumber) completed!")
-                        : (locale == .ja ? "STEP \(stepNumber) クリア！" : "STEP \(stepNumber) cleared!")
+                        ? (L10n.t("celebration.partialHeading", locale: locale, namespace: "coaching", params: ["step": String(stepNumber)]))
+                        : (L10n.t("celebration.clearedHeading", locale: locale, namespace: "coaching", params: ["step": String(stepNumber)]))
                 )
                 .font(.title2.bold())
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
 
-                Text(locale == .ja ? "練習お疲れさまでした！" : "Great job on your practice!")
+                Text(L10n.t("celebration.greatJob", locale: locale, namespace: "coaching"))
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.85))
                     .multilineTextAlignment(.center)
 
                 if isPartial {
                     Text(
-                        locale == .ja
-                            ? "スキップした課題はあとから再挑戦して○にできます。"
-                            : "You can retry skipped tasks anytime to earn ○."
+                        L10n.t("celebration.partialHint", locale: locale, namespace: "coaching")
                     )
                     .font(.caption)
                     .foregroundStyle(Color(hex: "fde68a"))
@@ -1592,13 +1576,13 @@ private struct CoachingStepCelebrationSheet: View {
             }
 
             VStack(spacing: 12) {
-                Button(locale == .ja ? "もう少し練習する" : "Practice more", action: onContinuePractice)
+                Button(L10n.t("celebration.practiceMore", locale: locale, namespace: "coaching"), action: onContinuePractice)
                     .buttonStyle(.borderedProminent)
                     .tint(Color(hex: "7c3aed"))
                     .controlSize(.large)
                     .frame(maxWidth: .infinity)
 
-                Button(locale == .ja ? "練習を終了する" : "Finish practice", action: onFinish)
+                Button(L10n.t("celebration.finishPractice", locale: locale, namespace: "coaching"), action: onFinish)
                     .buttonStyle(.bordered)
                     .controlSize(.large)
                     .frame(maxWidth: .infinity)

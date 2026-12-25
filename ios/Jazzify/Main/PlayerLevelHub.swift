@@ -57,16 +57,14 @@ final class PlayerLevelHub: ObservableObject {
 
         guard !raw.duplicate, raw.gainedXp > 0 else { return }
 
-        let ja = !usesEnglishUi
-        let gainTitle = ja ? "経験値" : "Experience"
-        let gainBody = ja ? "+\(raw.gainedXp) EXP を獲得しました" : "You earned +\(raw.gainedXp) EXP."
+        let loc = L10n.resolveFallbackLocale(isEnglishCopy: usesEnglishUi)
+        let gainTitle = L10n.t("xp.gainedTitle", locale: loc, namespace: "common")
+        let gainBody = L10n.t("xp.gainedBody", locale: loc, namespace: "common", params: ["xp": String(raw.gainedXp)])
         enqueueToast(ToastItem(title: gainTitle, subtitle: gainBody))
 
         if raw.leveledUp {
-            let upTitle = ja ? "レベルアップ" : "Level up!"
-            let upBody = ja
-                ? "レベル \(raw.newLevel) にレベルアップ！"
-                : "You've reached Level \(raw.newLevel)!"
+            let upTitle = L10n.t("xp.levelUpTitle", locale: loc, namespace: "common")
+            let upBody = L10n.t("xp.levelUpBody", locale: loc, namespace: "common", params: ["level": String(raw.newLevel)])
             enqueueToast(ToastItem(title: upTitle, subtitle: upBody))
         }
     }
@@ -74,14 +72,13 @@ final class PlayerLevelHub: ObservableObject {
     func ingestAchievementBadges(_ badges: [SupabaseService.UserBadgeRow], locale: AppLocale) {
         guard !badges.isEmpty else { return }
         AchievementBadgeStore.shared.ingestGranted(badges)
-        let ja = locale == .ja
         for badge in badges {
             guard let definition = AchievementBadgeCatalog.definition(id: badge.badgeId) else { continue }
             let name = definition.localizedName(locale)
             enqueueToast(
                 ToastItem(
-                    title: ja ? "称号獲得" : "Title earned",
-                    subtitle: ja ? "「\(name)」を獲得しました" : "You earned \"\(name)\"."
+                    title: L10n.t("badge.earnedTitle", locale: locale, namespace: "common"),
+                    subtitle: L10n.t("badge.earnedBody", locale: locale, namespace: "common", params: ["name": name])
                 )
             )
         }

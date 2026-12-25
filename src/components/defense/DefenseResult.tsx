@@ -2,6 +2,9 @@
  * Defense mode result screen.
  */
 import React, { useEffect, useRef, useState } from 'react';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+import type { AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import type { DefenseGameResult } from '@/game/defense/defenseTypes';
 import type { DefenseWeakPhraseItem } from '@/game/defense/defenseWeakPhrases';
@@ -22,6 +25,7 @@ interface DefenseResultProps {
   readonly skipStageClearPersist?: boolean;
   readonly backLabel?: string;
   readonly isEnglishCopy: boolean;
+  readonly locale?: AppLocale;
   readonly onRetry: () => void;
   readonly onBack: () => void;
   readonly nextStepLabel?: string;
@@ -44,6 +48,7 @@ export const DefenseResult: React.FC<DefenseResultProps> = ({
   skipStageClearPersist = false,
   backLabel,
   isEnglishCopy,
+  locale,
   onRetry,
   onBack,
   nextStepLabel,
@@ -52,6 +57,8 @@ export const DefenseResult: React.FC<DefenseResultProps> = ({
   weakQuestions = false,
   onStartWeakReview,
 }) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
+  const { t } = useTranslation(resolvedLocale, 'game');
   const userId = useAuthStore((state) => state.user?.id ?? null);
   const [saved, setSaved] = useState(practiceMode || skipStageClearPersist);
   const persistRef = useRef<{ key: string; promise: Promise<{ isFirstClear: boolean }> } | null>(null);
@@ -99,16 +106,14 @@ export const DefenseResult: React.FC<DefenseResultProps> = ({
           )}
         >
           {enteredEndless
-            ? (isEnglishCopy ? 'Endless Complete!' : 'エンドレス終了！')
+            ? (t('defense.endlessComplete'))
             : isClear
-              ? (isEnglishCopy ? 'Clear!' : 'クリア！')
-              : (isEnglishCopy ? 'Game Over' : 'ゲームオーバー')}
+              ? (t('defense.clear'))
+              : (t('defense.gameOver'))}
         </h2>
         <p className="mt-2 text-slate-300">{stageTitle}</p>
         <p className="mt-4 text-sm text-slate-400">
-          {isEnglishCopy
-            ? `Survived ${Math.floor(surviveSec)}s / Defeated ${enemiesDefeated}`
-            : `生存 ${Math.floor(surviveSec)}秒 / 撃破 ${enemiesDefeated}`}
+          {t('defense.summaryStats', { sec: Math.floor(surviveSec), kills: enemiesDefeated })}
         </p>
         {starRank != null && (
           <p className="mt-2 text-lg tracking-widest text-amber-200">
@@ -118,12 +123,12 @@ export const DefenseResult: React.FC<DefenseResultProps> = ({
         )}
         {enteredEndless && (
           <p className="mt-2 text-xs text-indigo-200">
-            {isEnglishCopy ? `Endless total KO: ${enemiesDefeated}` : `エンドレス撃破数: ${enemiesDefeated}`}
+            {t('defense.endlessTotalKo', { kills: enemiesDefeated })}
             {improvedEndlessBest && (
               <>
                 {' '}
                 ·
-                {isEnglishCopy ? ' New best!' : ' 自己ベスト更新！'}
+                {t('defense.newBest')}
               </>
             )}
           </p>
@@ -131,8 +136,8 @@ export const DefenseResult: React.FC<DefenseResultProps> = ({
         {!practiceMode && isStageCleared && (
           <p className="mt-2 text-xs text-slate-500">
             {saved
-              ? (isEnglishCopy ? 'Record saved' : '記録を保存しました')
-              : (isEnglishCopy ? 'Saving record…' : '記録を保存中…')}
+              ? (t('defense.recordSaved'))
+              : (t('defense.savingRecord'))}
           </p>
         )}
         {visibleWeakPhrases && (
@@ -142,8 +147,8 @@ export const DefenseResult: React.FC<DefenseResultProps> = ({
           >
             <p className="text-xs font-bold text-amber-300">
               {weakQuestions
-                ? (isEnglishCopy ? 'Weak questions' : '苦手な問題')
-                : (isEnglishCopy ? 'Weak phrases (3+ loops)' : '苦手なフレーズ（3周以上）')}
+                ? (t('defense.weakQuestions'))
+                : (t('defense.weakPhrases'))}
             </p>
             <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto text-sm">
               {visibleWeakPhrases.map((item, idx) => (
@@ -157,9 +162,9 @@ export const DefenseResult: React.FC<DefenseResultProps> = ({
                   </span>
                   <span className="shrink-0 font-mono text-xs font-semibold text-amber-300">
                     {weakQuestions
-                      ? (item.missCount ? (isEnglishCopy ? `${item.missCount} misses` : `ミス${item.missCount}回`)
-                        : (isEnglishCopy ? `${Math.floor(item.durationSec ?? 0)} sec` : `${Math.floor(item.durationSec ?? 0)}秒`))
-                      : (isEnglishCopy ? `${item.maxLoopsTaken} loops` : `${item.maxLoopsTaken}周`)}
+                      ? (item.missCount ? (t('defense.missesCount', { count: item.missCount }))
+                        : (t('defense.secondsShort', { sec: Math.floor(item.durationSec ?? 0) })))
+                      : (t('defense.loopsCount', { count: item.maxLoopsTaken }))}
                   </span>
                 </li>
               ))}
@@ -173,9 +178,7 @@ export const DefenseResult: React.FC<DefenseResultProps> = ({
               className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-500"
               onClick={onStartWeakReview}
             >
-              {isEnglishCopy
-                ? `Replay weak ${weakQuestions ? 'questions' : 'phrases'} (${visibleWeakPhrases.length})`
-                : `苦手な${weakQuestions ? '問題' : 'フレーズ'}だけ再プレイ（${visibleWeakPhrases.length}件）`}
+              {weakQuestions ? t('defense.replayWeakQuestions', { count: visibleWeakPhrases.length }) : t('defense.replayWeakPhrases', { count: visibleWeakPhrases.length })}
             </button>
           ) : null}
           {isStageCleared && nextStepLabel && onNextStep ? (
@@ -192,14 +195,14 @@ export const DefenseResult: React.FC<DefenseResultProps> = ({
             className="rounded-lg bg-slate-700 px-4 py-2 text-sm text-white hover:bg-slate-600"
             onClick={onRetry}
           >
-            {isEnglishCopy ? 'Retry' : 'もう一度'}
+            {t('controls.retry')}
           </button>
           <button
             type="button"
             className="rounded-lg bg-indigo-600 px-4 py-2 text-sm text-white hover:bg-indigo-500"
             onClick={onBack}
           >
-            {backLabel ?? (isEnglishCopy ? 'Back to map' : 'マップに戻る')}
+            {backLabel ?? t('controls.backToMap')}
           </button>
         </div>
       </div>

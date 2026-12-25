@@ -373,6 +373,7 @@ export const COPY_DE: LandingCopy = {
       'Bestehende monatliche Stripe-Premium-Mitglieder können sofort anteilig auf Premium + Coaching upgraden (ohne neuen 7-Tage-Trial).',
       'Jederzeit kündbar oder auf Premium zurückstufbar. Der Zugang bleibt bis zum Ende des bezahlten Zeitraums erhalten.',
       'Dasselbe Konto gilt für Web und iOS, aber die Abrechnung läuft exklusiv über eine Plattform.',
+      'Aktionsrabatte gelten nur für den Web-Checkout und nicht für iOS-App-Store-In-App-Käufe.',
       'Die Abrechnung erfolgt in US-Dollar (USD).',
     ],
   },

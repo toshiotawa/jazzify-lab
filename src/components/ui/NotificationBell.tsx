@@ -3,7 +3,8 @@ import { FaBell } from 'react-icons/fa';
 import { useNotificationStore } from '@/stores/notificationStore';
 import { useAuthStore } from '@/stores/authStore';
 import { DEFAULT_AVATAR_URL } from '@/utils/constants';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useGeoStore } from '@/stores/geoStore';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 
@@ -12,20 +13,27 @@ const NotificationBell: React.FC = () => {
   const { items, unread, open, fetch, setOpen, loading, markRead } = useNotificationStore();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const geoCountry = useGeoStore(state => state.country);
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale ?? null,
+  });
   const isEnglishCopy = shouldUseEnglishCopy({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale ?? null,
   });
+  const { t } = useTranslation(audienceLocale, 'account');
+  const { t: tCommon } = useTranslation(audienceLocale, 'common');
 
   const { isPremiumMember: allowedRank } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
   const canShow = !!user && allowedRank;
 
   // 翻訳テキスト
-  const notificationTitle = isEnglishCopy ? 'Notifications' : '通知';
-  const latestText = isEnglishCopy ? 'Latest 10' : '最新10件';
-  const loadingTextNotif = isEnglishCopy ? 'Loading...' : '読み込み中...';
-  const noNotificationsText = isEnglishCopy ? 'No new notifications' : '新しい通知はありません';
+  const notificationTitle = t('notifications.title');
+  const latestText = t('notifications.latest10');
+  const loadingTextNotif = tCommon('common.loading');
+  const noNotificationsText = t('notifications.empty');
 
   // 初回自動取得は削除し、開いた時のみ取得（API削減）
 
@@ -46,7 +54,7 @@ const NotificationBell: React.FC = () => {
     <div className="relative" ref={containerRef}>
       <button
         className="relative p-2 rounded hover:bg-slate-800 text-white"
-        aria-label="通知"
+        aria-label={notificationTitle}
         onClick={() => {
           const next = !open;
           setOpen(next);
@@ -85,7 +93,7 @@ const NotificationBell: React.FC = () => {
                           setOpen(false);
                         }}
                         className="shrink-0"
-                        aria-label={isEnglishCopy ? 'Go to user details' : 'ユーザー詳細へ'}
+                        aria-label={t('notifications.goToUser')}
                       >
                         <img
                           src={n.actor_avatar_url || DEFAULT_AVATAR_URL}
@@ -105,43 +113,25 @@ const NotificationBell: React.FC = () => {
                       >
                         <p className="text-sm text-white whitespace-normal break-words">
                           {n.type === 'diary_like' && (
-                            isEnglishCopy ? (
-                              <>
-                                <span className="font-semibold">{n.actor_nickname || 'User'}</span>
-                                <span> liked your diary</span>
-                              </>
-                            ) : (
-                              <>
-                                <span className="font-semibold">{n.actor_nickname || 'ユーザー'}</span>
-                                <span> さんがあなたの日記にいいねしました</span>
-                              </>
-                            )
+                            <span>
+                              {t('notifications.likedDiary', {
+                                actor: n.actor_nickname || t('notifications.defaultUser'),
+                              })}
+                            </span>
                           )}
                           {n.type === 'diary_comment' && (
-                            isEnglishCopy ? (
-                              <>
-                                <span className="font-semibold">{n.actor_nickname || 'User'}</span>
-                                <span> commented on your diary</span>
-                              </>
-                            ) : (
-                              <>
-                                <span className="font-semibold">{n.actor_nickname || 'ユーザー'}</span>
-                                <span> さんがあなたの日記にコメントしました</span>
-                              </>
-                            )
+                            <span>
+                              {t('notifications.commentedDiary', {
+                                actor: n.actor_nickname || t('notifications.defaultUser'),
+                              })}
+                            </span>
                           )}
                           {n.type === 'comment_thread_reply' && (
-                            isEnglishCopy ? (
-                              <>
-                                <span className="font-semibold">{n.actor_nickname || 'User'}</span>
-                                <span> replied to your comment</span>
-                              </>
-                            ) : (
-                              <>
-                                <span className="font-semibold">{n.actor_nickname || 'ユーザー'}</span>
-                                <span> さんがあなたのコメントに返信しました</span>
-                              </>
-                            )
+                            <span>
+                              {t('notifications.repliedComment', {
+                                actor: n.actor_nickname || t('notifications.defaultUser'),
+                              })}
+                            </span>
                           )}
                         </p>
                         <p className="text-xs text-gray-400 mt-0.5">

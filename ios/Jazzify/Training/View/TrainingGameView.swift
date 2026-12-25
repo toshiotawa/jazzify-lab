@@ -265,7 +265,7 @@ struct TrainingGameView<ResultContent: View>: View {
     private var trainingHud: some View {
         let leftLabel: String
         if session.isWeakReview {
-            leftLabel = locale != .ja ? "REVIEW" : "復習"
+            leftLabel = L10n.t("training.reviewUpper", locale: locale, namespace: "game")
         } else {
             leftLabel = "SCORE \(session.hud.score)"
         }
@@ -276,7 +276,7 @@ struct TrainingGameView<ResultContent: View>: View {
         } else if session.isWeakReview,
                   let remaining = session.hud.weakReviewRemaining,
                   let total = session.hud.weakReviewTotal {
-            timeLabel = locale != .ja ? "\(remaining)/\(total) left" : "残り \(remaining)/\(total)"
+            timeLabel = L10n.t("training.leftProgress", locale: locale, namespace: "game", params: ["remaining": String(remaining), "total": String(total)])
         } else if session.practiceMode {
             timeLabel = "∞"
         } else {
@@ -304,7 +304,7 @@ struct TrainingGameView<ResultContent: View>: View {
                     session.isPaused = true
                     isSettingsOpen = true
                 } label: {
-                    Text(locale != .ja ? "Settings" : "設定")
+                    Text(L10n.t("controls.settings", locale: locale, namespace: "game"))
                         .font(.caption.weight(.black))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
@@ -314,7 +314,7 @@ struct TrainingGameView<ResultContent: View>: View {
                 .buttonStyle(.plain)
 
                 Button(action: onClose) {
-                    Text(locale != .ja ? "Exit" : "終了")
+                    Text(L10n.t("controls.exit", locale: locale, namespace: "game"))
                         .font(.caption.weight(.black))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)

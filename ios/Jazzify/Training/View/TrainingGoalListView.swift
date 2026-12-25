@@ -19,11 +19,11 @@ struct TrainingGoalListView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Button(locale == .ja ? "← 戻る" : "← Back", action: onBack)
+                Button("← \(L10n.t("controls.back", locale: locale, namespace: "game"))", action: onBack)
                     .font(.subheadline)
                     .padding(.horizontal)
 
-                Text(locale == .ja ? "目標セット一覧" : "Goal Sets")
+                Text(L10n.t("training.goalSets", locale: locale, namespace: "game"))
                     .font(.title2.bold())
                     .padding(.horizontal)
 
@@ -43,7 +43,7 @@ struct TrainingGoalListView: View {
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     if isActive {
-                        Text(locale == .ja ? "現在の目標" : "CURRENT GOAL")
+                        Text(L10n.t("training.currentGoal", locale: locale, namespace: "game"))
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(Color(hex: "c7d2fe"))
                     }
@@ -57,7 +57,7 @@ struct TrainingGoalListView: View {
                 }
                 Spacer()
                 if !isActive {
-                    Button(locale == .ja ? "切り替える" : "Switch") {
+                    Button(L10n.t("training.switch", locale: locale, namespace: "game")) {
                         onSelectGoal(goalSet.id)
                     }
                     .buttonStyle(.borderedProminent)

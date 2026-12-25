@@ -626,10 +626,10 @@ struct LessonJourneyDetailSheet: View {
         let isUnlocked = accessState?.isUnlocked ?? false
         let isCompleted = accessState?.isCompleted ?? false
         let statusLabel: String = {
-            if isCompleted { return locale == .ja ? "クリア済み" : "Cleared" }
-            if isFrontier { return locale == .ja ? "現在地" : "Current" }
-            if isUnlocked { return locale == .ja ? "挑戦可能" : "Available" }
-            return locale == .ja ? "未解放" : "Locked"
+            if isCompleted { return L10n.t("quests.statusCleared", locale: locale, namespace: "learning") }
+            if isFrontier { return L10n.t("quests.statusCurrent", locale: locale, namespace: "learning") }
+            if isUnlocked { return L10n.t("quests.statusAvailable", locale: locale, namespace: "learning") }
+            return L10n.t("quests.statusLocked", locale: locale, namespace: "learning")
         }()
         let statusColor: Color = {
             if isCompleted { return Color(hex: "6ee7b7") }
@@ -671,8 +671,8 @@ struct LessonJourneyDetailSheet: View {
                 HStack {
                     Image(systemName: isCompleted ? "checkmark.circle.fill" : "play.fill")
                     Text(isCompleted
-                        ? (locale == .ja ? "もう一度挑戦する" : "Review quest")
-                        : (locale == .ja ? "クエストを開始" : "Start quest"))
+                        ? (L10n.t("quests.reviewQuest", locale: locale, namespace: "learning"))
+                        : (L10n.t("quests.startQuest", locale: locale, namespace: "learning")))
                         .font(.headline)
                 }
                 .frame(maxWidth: .infinity)
@@ -687,7 +687,7 @@ struct LessonJourneyDetailSheet: View {
             .opacity(isUnlocked ? 1 : 0.5)
 
             Button(action: onClose) {
-                Text(locale == .ja ? "閉じる" : "Close")
+                Text(L10n.t("quests.close", locale: locale, namespace: "learning"))
                     .font(.subheadline)
                     .foregroundStyle(Color(hex: "94a3b8"))
                     .frame(maxWidth: .infinity)
@@ -722,12 +722,12 @@ struct LessonJourneyListPanel: View {
         let percent = totalCount > 0 ? Int((Double(completedCount) / Double(totalCount)) * 100.0) : 0
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(locale == .ja ? "クエスト一覧" : "Quests")
+                Text(L10n.t("quests.listTitle", locale: locale, namespace: "learning"))
                     .font(.subheadline.bold())
                     .tracking(1.2)
                     .foregroundStyle(Color(hex: "c4b5fd"))
                 HStack {
-                    Text("\(completedCount)/\(totalCount) \(locale == .ja ? "完了" : "completed")")
+                    Text(L10n.t("courses.completedCount", locale: locale, namespace: "learning", params: ["completed": String(completedCount), "total": String(totalCount)]))
                         .font(.caption)
                         .foregroundStyle(Color(hex: "c4b5fd").opacity(0.8))
                     Spacer()
@@ -873,6 +873,6 @@ struct LessonJourneyListPanel: View {
     private func blockName(_ group: BlockGroup) -> String {
         if locale != .ja, let en = group.nameEn, !en.isEmpty { return en }
         if let n = group.name, !n.isEmpty { return n }
-        return locale == .ja ? "ブロック \(group.blockNumber)" : "Block \(group.blockNumber)"
+        return L10n.t("courses.blockLabel", locale: locale, namespace: "learning", params: ["number": String(group.blockNumber)])
     }
 }

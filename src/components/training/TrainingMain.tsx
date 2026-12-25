@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useSearchParams } from 'react-router-dom';
 
 import { TrainingCalendarPage } from '@/components/training/TrainingCalendarPage';
@@ -75,6 +77,7 @@ const TrainingMain: React.FC = () => {
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const { t } = useTranslation(audienceLocale, 'game');
   const { isPremiumMember: isPremium } = useBillingAwareMembership(isEnglish ? 'en' : 'ja');
   const timezone = resolveUserTimezone(profile);
 
@@ -256,7 +259,7 @@ const TrainingMain: React.FC = () => {
     }
     if (!forcedTrainingId) {
       setLessonTrainingError(
-        isEnglish ? 'Training is not configured.' : 'トレーニングが設定されていません。',
+        t('training.notConfigured'),
       );
       return undefined;
     }
@@ -279,7 +282,7 @@ const TrainingMain: React.FC = () => {
         }
         if (!training) {
           setLessonTrainingError(
-            isEnglish ? 'Training could not be loaded.' : 'トレーニングを読み込めませんでした。',
+            t('training.couldNotLoad'),
           );
           return;
         }
@@ -289,7 +292,7 @@ const TrainingMain: React.FC = () => {
       .catch(() => {
         if (!cancelled) {
           setLessonTrainingError(
-            isEnglish ? 'Failed to load training.' : 'トレーニングの取得に失敗しました。',
+            t('training.fetchFailed'),
           );
         }
       });
@@ -418,7 +421,7 @@ const TrainingMain: React.FC = () => {
       {screen === 'list' && lessonContext && (
         <div className="min-h-0 flex-1 overflow-y-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
           <div className="mx-auto max-w-lg px-4 py-6">
-            <h1 className="text-2xl font-bold">{isEnglish ? 'Training' : 'トレーニング'}</h1>
+            <h1 className="text-2xl font-bold">{t('training.title')}</h1>
             {lessonTrainingError && (
               <p className="mt-4 rounded bg-red-900/40 px-3 py-2 text-sm text-red-200">
                 {lessonTrainingError}
@@ -445,7 +448,7 @@ const TrainingMain: React.FC = () => {
                 leaveLessonIfNeeded();
               }}
             >
-              {isEnglish ? 'Back to quest' : 'クエストに戻る'}
+              {t('controls.backToQuest')}
             </button>
           </div>
         </div>
@@ -477,7 +480,7 @@ const TrainingMain: React.FC = () => {
               className="text-sm text-indigo-300 underline"
               onClick={() => setShowSettings((prev) => !prev)}
             >
-              {isEnglish ? 'Display settings' : '表示設定'}
+              {t('controls.displaySettings')}
             </button>
             {showSettings && (
               <div className="mt-3 rounded-xl border border-slate-700 bg-slate-900 p-4">
@@ -571,6 +574,7 @@ const TrainingMain: React.FC = () => {
         <TrainingGameScreen
           training={session.training}
           practiceMode={session.practiceMode}
+          locale={audienceLocale}
           onFinished={handleFinished}
           onApplyPracticeModeAndRestart={handlePracticeModeRestartFromSettings}
           onExit={() => {
@@ -598,6 +602,7 @@ const TrainingMain: React.FC = () => {
               coachingGoalLessonSongId={coachingGoalLessonSongId}
               coachingGoalSet={isCoachingContext && forcedGoalSetId ? displayedGoalSet : null}
               isEnglishCopy={isEnglish}
+              locale={audienceLocale}
               weakItems={weakItems}
               answerLogsPayload={answerLogsPayload}
               onStartWeakReview={onStartWeakReview}
@@ -621,11 +626,9 @@ const TrainingMain: React.FC = () => {
       <WebPaywallModal open={showPaywall} onClose={() => setShowPaywall(false)} isEnglishCopy={isEnglish} source="training" />
       {switchedGoalTitle && (
         <TrainingInfoModal
-          title={isEnglish ? 'Goal set switched' : '目標セットを切り替えました'}
+          title={t('training.goalSwitchedTitle')}
           description={
-            isEnglish
-              ? `Switched to "${switchedGoalTitle}".`
-              : `目標セットを「${switchedGoalTitle}」に切り替えました。`
+            t('training.goalSwitchedBody', { title: switchedGoalTitle })
           }
           onClose={() => setSwitchedGoalTitle(null)}
         />

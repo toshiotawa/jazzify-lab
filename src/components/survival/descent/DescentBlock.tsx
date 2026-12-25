@@ -18,6 +18,9 @@ import BlockSeal from './parts/BlockSeal';
 import BlockLantern from './parts/BlockLantern';
 import FloatingEmber from './parts/FloatingEmber';
 import BlockArch from './parts/BlockArch';
+import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 
 interface DescentBlockProps {
   layout: BlockLayout;
@@ -30,6 +33,7 @@ interface DescentBlockProps {
   blockLabel: string;
   blockLabelEn: string;
   isEnglishCopy: boolean;
+  locale?: AppLocale;
   frontierStageNumber: number;
   mapWidthPx: number;
   isFrontierBlock: boolean;
@@ -47,6 +51,7 @@ export const DescentBlock: React.FC<DescentBlockProps> = ({
   blockLabel,
   blockLabelEn,
   isEnglishCopy,
+  locale,
   frontierStageNumber,
   mapWidthPx,
   isFrontierBlock,
@@ -74,9 +79,8 @@ export const DescentBlock: React.FC<DescentBlockProps> = ({
     return pairs;
   }, [layout.stages, clearedStages, isStageUnlocked]);
 
-  const depthLabel = isEnglishCopy
-    ? `FLOOR ${layout.blockIndex + 1}`
-    : `第${layout.blockIndex + 1}階層`;
+  const { t } = useTranslation(resolveFallbackAppLocale(isEnglishCopy, locale), 'game');
+  const depthLabel = t('descent.floorLabel', { floor: layout.blockIndex + 1 });
 
   const headerXPx = LANE_X.C * scale;
   const headerYPx = layout.headerY * scale;

@@ -209,7 +209,7 @@ struct EarTrainingResultView<Host: EarTrainingLobbyPresentable>: View {
     }
 
     private var practiceToggle: some View {
-        Picker(host.isEnglishCopy ? "Mode" : "モード", selection: practiceBinding) {
+        Picker(L10n.t("earTraining.modeWord", locale: L10n.resolveFallbackLocale(isEnglishCopy: host.isEnglishCopy), namespace: "game"), selection: practiceBinding) {
             Text(host.lobbyNonPracticeModeLabel).tag(false)
             Text(host.lobbyPracticeModeLabel).tag(true)
         }

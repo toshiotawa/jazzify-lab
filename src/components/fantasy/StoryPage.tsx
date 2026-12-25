@@ -1,4 +1,7 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
+import { useGeoStore } from '@/stores/geoStore';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { useAuthStore } from '@/stores/authStore';
 import { fetchFantasyClearedStageCounts } from '@/platform/supabaseFantasyStages';
 
@@ -19,17 +22,29 @@ interface EpisodeItemProps {
   unlocked: boolean;
   active: boolean;
   requiredClears: number;
+  episodeLabel: string;
+  lockedAriaLabel: string;
+  requiredClearsLabel: string;
   onClick: (index: number) => void;
 }
 
-const EpisodeItem: React.FC<EpisodeItemProps> = ({ index, unlocked, active, requiredClears, onClick }) => {
+const EpisodeItem: React.FC<EpisodeItemProps> = ({
+  index,
+  unlocked,
+  active,
+  requiredClears: _requiredClears,
+  episodeLabel,
+  lockedAriaLabel,
+  requiredClearsLabel,
+  onClick,
+}) => {
   const handleClick = useCallback(() => {
     if (unlocked) onClick(index);
   }, [unlocked, index, onClick]);
 
   return (
     <button
-      aria-label={`第${index}話${unlocked ? '' : '（ロック中）'}`}
+      aria-label={lockedAriaLabel}
       onClick={handleClick}
       disabled={!unlocked}
       className={
@@ -41,15 +56,23 @@ const EpisodeItem: React.FC<EpisodeItemProps> = ({ index, unlocked, active, requ
       }
     >
       <div className="flex items-center justify-between gap-2">
-        <div className="font-medium">第{index}話</div>
+        <div className="font-medium">{episodeLabel}</div>
         {!unlocked && <span aria-hidden className="text-lg">🔒</span>}
       </div>
-      <div className="text-xs opacity-60 mt-0.5">必要クリア数: {requiredClears}</div>
+      <div className="text-xs opacity-60 mt-0.5">{requiredClearsLabel}</div>
     </button>
   );
 };
 
 const StoryPage: React.FC = () => {
+  const { profile: storyProfile } = useAuthStore();
+  const storyGeo = useGeoStore((state) => state.country);
+  const storyLocale = resolveAudienceLocale({
+    rank: storyProfile?.rank,
+    country: storyProfile?.country ?? storyGeo,
+    preferredLocale: storyProfile?.preferred_locale,
+  });
+  const { t } = useTranslation(storyLocale, 'game');
   const { profile } = useAuthStore();
   const [selected, setSelected] = useState<number>(1);
   const [unlockedCount, setUnlockedCount] = useState<number>(1);
@@ -98,7 +121,7 @@ const StoryPage: React.FC = () => {
       const text = await res.text();
       setContent(text);
     } catch (e) {
-      setError('本文の読み込みに失敗しました。しばらくしてから再度お試しください。');
+      setError(t('story.loadFailed'));
       setContent('');
     } finally {
       setLoading(false);
@@ -124,25 +147,25 @@ const StoryPage: React.FC = () => {
       {/* ヘッダー */}
       <div className="sticky top-0 z-10 p-4 sm:p-6 bg-gradient-to-b from-indigo-900/80 via-purple-900/80 to-pink-900/80 backdrop-blur">
         <div className="flex items-center justify-between gap-2">
-          <h1 className="text-2xl sm:text-3xl font-bold">ストーリー</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold">{t('story.title')}</h1>
           <div className="flex items-center gap-2">
             {/* スマホ: メニュー切り替え */}
             <button
               className="sm:hidden px-3 py-2 bg-white/10 hover:bg-white/20 rounded-md"
-              aria-label="エピソードメニューを開閉"
+              aria-label={t('story.menuAria')}
               onClick={() => setMenuOpen((m) => !m)}
             >
-              エピソード
+              {t('story.episodes')}
             </button>
             <button
               onClick={() => { window.location.hash = '#fantasy'; }}
               className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg font-medium"
             >
-              戻る
+              {t('controls.back')}
             </button>
           </div>
         </div>
-        <p className="mt-2 text-sm text-white/80">ファンタジーモードのクリア数に応じて物語が解放されます。</p>
+        <p className="mt-2 text-sm text-white/80">{t('story.subtitle')}</p>
       </div>
 
       {/* コンテンツ */}
@@ -165,6 +188,9 @@ const StoryPage: React.FC = () => {
                     unlocked={unlocked}
                     active={ep === selected}
                     requiredClears={required}
+                    episodeLabel={t('story.episode', { num: ep })}
+                    lockedAriaLabel={unlocked ? t('story.episode', { num: ep }) : t('story.episodeLockedAria', { num: ep })}
+                    requiredClearsLabel={t('story.requiredClears', { count: required })}
                     onClick={(i) => {
                       setSelected(i);
                       setMenuOpen(false);
@@ -180,7 +206,7 @@ const StoryPage: React.FC = () => {
         <main>
           <div className="bg-black/20 rounded-lg p-4 sm:p-6 max-h-[50vh] sm:max-h-[calc(100dvh-240px)] overflow-y-auto pr-2">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-xl sm:text-2xl font-semibold">第{selected}話</h2>
+              <h2 className="text-xl sm:text-2xl font-semibold">{t('story.episode', { num: selected })}</h2>
               {selected <= unlockedCount && (
                 <div className="hidden sm:flex gap-2">
                   <button
@@ -188,18 +214,18 @@ const StoryPage: React.FC = () => {
                     onClick={() => setSelected((s) => Math.max(1, s - 1))}
                     disabled={selected <= 1}
                   >
-                    前へ
+                    {t('story.prev')}
                   </button>
                 </div>
               )}
             </div>
 
             {selected > unlockedCount && (
-              <div className="text-sm text-yellow-200 mb-3">この話を読むには、合計クリア数が{getRequiredClears(selected)}に達している必要があります。</div>
+              <div className="text-sm text-yellow-200 mb-3">{t('story.unlockHint', { count: getRequiredClears(selected) })}</div>
             )}
 
             {loading ? (
-              <div className="text-center py-10">読み込み中...</div>
+              <div className="text-center py-10">{t('controls.loading')}</div>
             ) : error ? (
               <div className="text-red-300 text-sm">{error}</div>
             ) : (

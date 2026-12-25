@@ -1,4 +1,6 @@
 import React, { useEffect } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { useMissionStore } from '@/stores/missionStore';
 import { useAuthStore } from '@/stores/authStore';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
@@ -9,6 +11,8 @@ const ChallengeProgressWidget: React.FC = () => {
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore(state => state.country);
   const isEnglishCopy = shouldUseEnglishCopy({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const audienceLocale = resolveAudienceLocale({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const { t } = useTranslation(audienceLocale, 'learning');
 
   useEffect(() => {
     if (monthly.length === 0 && !loading) {
@@ -22,7 +26,7 @@ const ChallengeProgressWidget: React.FC = () => {
     <div className="space-y-6">
       {monthly.length > 0 && (
         <section>
-          <h3 className="font-bold mb-2 text-lg">{isEnglishCopy ? 'Monthly Missions' : 'マンスリーミッション'}</h3>
+          <h3 className="font-bold mb-2 text-lg">{t('missions.monthlyTitle')}</h3>
           <ul className="space-y-3">
             {monthly.map(ch => {
               const displayTitle = isEnglishCopy && ch.title_en ? ch.title_en : ch.title;
@@ -40,10 +44,10 @@ const ChallengeProgressWidget: React.FC = () => {
                     <div style={{ width: `${ratio*100}%` }} className="h-full bg-indigo-400" />
                   </div>
                   {prog?.completed ? (
-                    <span className="badge badge-success badge-sm">{isEnglishCopy ? 'Achieved' : '達成済み'}</span>
+                    <span className="badge badge-success badge-sm">{t('missions.achieved')}</span>
                   ) : (
                     current >= max ? (
-                      <button className="btn btn-xs btn-primary" onClick={()=>claim(ch.id)}>{isEnglishCopy ? 'Claim Reward' : '報酬を受け取る'}</button>
+                      <button className="btn btn-xs btn-primary" onClick={()=>claim(ch.id)}>{t('missions.claimReward')}</button>
                     ) : null
                   )}
                 </li>

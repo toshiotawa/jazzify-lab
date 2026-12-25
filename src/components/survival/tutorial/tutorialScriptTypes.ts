@@ -1,3 +1,4 @@
+import type { AppLocale } from '@/i18n/locales';
 import type { SurvivalScenarioOverrides } from '@/components/survival/scenario/survivalScenarioTypes';
 
 import type { TutorialAudioTracksMap } from './TutorialAudioController';
@@ -5,6 +6,25 @@ import type { TutorialAudioTracksMap } from './TutorialAudioController';
 export interface TutorialLocalizedText {
   readonly ja: string;
   readonly en: string;
+  readonly de?: string;
+  readonly fr?: string;
+  readonly ko?: string;
+  readonly 'zh-Hant'?: string;
+  readonly it?: string;
+  readonly es?: string;
+}
+
+export function resolveTutorialLocalizedText(
+  text: TutorialLocalizedText,
+  localeOrEnglish: AppLocale | boolean,
+): string {
+  const locale: AppLocale = typeof localeOrEnglish === 'boolean'
+    ? (localeOrEnglish ? 'en' : 'ja')
+    : localeOrEnglish;
+  const candidate = text[locale];
+  if (typeof candidate === 'string' && candidate.length > 0) return candidate;
+  if (text.en.length > 0) return text.en;
+  return text.ja;
 }
 
 export interface TutorialChordDef {

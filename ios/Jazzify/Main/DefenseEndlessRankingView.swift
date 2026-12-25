@@ -33,7 +33,7 @@ struct DefenseEndlessRankingView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 16) {
-                Picker(isEnglishCopy ? "Stage" : "ステージ", selection: $selectedNodeId) {
+                Picker(L10n.t("survival.stageLabel", locale: locale, namespace: "game"), selection: $selectedNodeId) {
                     ForEach(stageNodes) { node in
                         Text(node.localizedTitle(locale)).tag(node.id)
                     }
@@ -43,7 +43,7 @@ struct DefenseEndlessRankingView: View {
                 if loading {
                     ProgressView()
                 } else if rows.isEmpty {
-                    Text(isEnglishCopy ? "No records yet." : "まだ記録がありません。")
+                    Text(L10n.t("defenseRanking.empty", locale: locale, namespace: "game"))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -80,10 +80,10 @@ struct DefenseEndlessRankingView: View {
                 }
             }
             .padding()
-            .navigationTitle(isEnglishCopy ? "Endless Ranking" : "エンドレスランキング")
+            .navigationTitle(L10n.t("defenseRanking.title", locale: locale, namespace: "game"))
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button(isEnglishCopy ? "Back" : "戻る", action: onBack)
+                    Button(L10n.t("controls.back", locale: locale, namespace: "game"), action: onBack)
                 }
             }
             .task(id: selectedNodeId) {

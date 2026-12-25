@@ -1,8 +1,12 @@
 import React from 'react';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+import type { AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
 
 interface DefenseNextStageLaunchModalProps {
   readonly stageTitle: string;
   readonly isEnglishCopy: boolean;
+  readonly locale?: AppLocale;
   readonly onStartPerformance: () => void;
   readonly onStartPractice: () => void;
   readonly onClose: () => void;
@@ -11,10 +15,14 @@ interface DefenseNextStageLaunchModalProps {
 export const DefenseNextStageLaunchModal: React.FC<DefenseNextStageLaunchModalProps> = ({
   stageTitle,
   isEnglishCopy,
+  locale,
   onStartPerformance,
   onStartPractice,
   onClose,
-}) => (
+}) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
+  const { t } = useTranslation(resolvedLocale, 'game');
+  return (
   <div
     className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60"
     role="presentation"
@@ -34,23 +42,24 @@ export const DefenseNextStageLaunchModal: React.FC<DefenseNextStageLaunchModalPr
           className="w-full rounded-lg bg-indigo-600 px-4 py-3 text-sm font-bold text-white hover:bg-indigo-500"
           onClick={onStartPerformance}
         >
-          {isEnglishCopy ? 'Performance' : '本番'}
+          {t('controls.performance')}
         </button>
         <button
           type="button"
           className="w-full rounded-lg bg-emerald-700 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-600"
           onClick={onStartPractice}
         >
-          {isEnglishCopy ? 'Practice' : '練習'}
+          {t('controls.practice')}
         </button>
         <button
           type="button"
           className="w-full rounded-lg bg-slate-700/60 px-4 py-2 text-sm text-gray-400 hover:bg-slate-600 hover:text-gray-200"
           onClick={onClose}
         >
-          {isEnglishCopy ? 'Close' : '閉じる'}
+          {t('controls.close')}
         </button>
       </div>
     </div>
   </div>
 );
+};

@@ -1,4 +1,6 @@
 import React, { useEffect } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import type { MissionFantasyStageProgressItem } from '@/platform/supabaseChallengeFantasy';
 import { fetchMissionFantasyProgress } from '@/platform/supabaseChallengeFantasy';
 import { cn } from '@/utils/cn';
@@ -17,6 +19,8 @@ const MissionFantasyProgress: React.FC<Props> = ({ missionId, progressItems, onL
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore(state => state.country);
   const isEnglishCopy = shouldUseEnglishCopy({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const audienceLocale = resolveAudienceLocale({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const { t } = useTranslation(audienceLocale, 'learning');
   useEffect(() => {
     if (!progressItems) {
       void fetchMissionFantasyProgress(missionId).then(onLoad);
@@ -32,7 +36,7 @@ const MissionFantasyProgress: React.FC<Props> = ({ missionId, progressItems, onL
 
   if (!progressItems) {
     return (
-      <div className="text-center text-gray-400 py-4">{isEnglishCopy ? 'Loading...' : '読み込み中...'}</div>
+      <div className="text-center text-gray-400 py-4">{t('courses.loading')}</div>
     );
   }
 
@@ -54,7 +58,7 @@ const MissionFantasyProgress: React.FC<Props> = ({ missionId, progressItems, onL
                   {item.stage.stage_number} - {item.stage.name}
                 </div>
                 <div className="text-xs text-gray-400">
-                  {item.clear_count}/{item.required_count} {isEnglishCopy ? 'clears' : '回クリア'}
+                  {item.clear_count}/{item.required_count} {t('missions.clearsUnit')}
                 </div>
               </div>
             </div>
@@ -64,9 +68,9 @@ const MissionFantasyProgress: React.FC<Props> = ({ missionId, progressItems, onL
               className={cn('btn btn-sm', item.is_completed ? 'btn-success' : 'btn-primary')}
             >
               {item.is_completed ? (
-                <span className="flex items-center space-x-2"><FaCheck className="w-3 h-3" /><span>{isEnglishCopy ? 'Retry' : '再挑戦'}</span></span>
+                <span className="flex items-center space-x-2"><FaCheck className="w-3 h-3" /><span>{t('practice.retry')}</span></span>
               ) : (
-                <span className="flex items-center space-x-2"><FaPlay className="w-3 h-3" /><span>{isEnglishCopy ? 'Play' : 'プレイ'}</span></span>
+                <span className="flex items-center space-x-2"><FaPlay className="w-3 h-3" /><span>{t('missions.play')}</span></span>
               )}
             </button>
           </div>

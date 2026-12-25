@@ -254,7 +254,8 @@ import { duckBgmForVoiceInput } from '@/utils/voiceInputBgmDuck';
 import { playTutorialChordPreview } from '@/components/survival/tutorial/tutorialAudioUnlock';
 import { useAuthStore } from '@/stores/authStore';
 import { useGameStore } from '@/stores/gameStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useGeoStore } from '@/stores/geoStore';
 import { isIOSWebView, sendGameCallback, getIOSParam } from '@/utils/iosbridge';
 import {
@@ -515,6 +516,8 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
   const profile = useAuthStore(state => state.profile);
   const geoCountry = useGeoStore(state => state.country);
   const isEnglishCopy = shouldUseEnglishCopy({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const audienceLocale = resolveAudienceLocale({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const { t } = useTranslation(audienceLocale, 'game');
   const settings = useGameStore(state => state.settings);
   
   // ステージ1 / 第一ブロックボス のタイムドセリフ（本番のみ。両者は同時に走らせない）
@@ -2037,6 +2040,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
       stageIntroSchedulerRef.current = scheduleSurvivalStageIntroLines({
         script: scriptPayload,
         isEnglishCopy,
+        locale: audienceLocale,
         setFaiLine: (t) => {
           if (!cancelled) setStageIntroCharacterLine(t);
         },
@@ -2056,6 +2060,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
     gameState.isPlaying,
     gameState.isGameOver,
     isEnglishCopy,
+    audienceLocale,
     stageDefinition?.mapCategory,
     stageDefinition?.stageNumber,
   ]);
@@ -2083,6 +2088,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
       blockBossIntroSchedulerRef.current = scheduleSurvivalStageIntroLines({
         script: scriptPayload,
         isEnglishCopy,
+        locale: audienceLocale,
         setFaiLine: (t) => {
           if (!cancelled) setBlockBossIntroCharacterLine(t);
         },
@@ -2102,6 +2108,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
     gameState.isPlaying,
     gameState.isGameOver,
     isEnglishCopy,
+    audienceLocale,
     stageDefinition?.mapCategory,
     stageDefinition?.stageNumber,
     isBossStage,
@@ -2134,6 +2141,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
       playDialogueSchedulerRef.current = scheduleSurvivalStageIntroLines({
         script: scriptPayload,
         isEnglishCopy,
+        locale: audienceLocale,
         setFaiLine: (t) => {
           if (!cancelled) setPlayDialogueFaiLine(t);
         },
@@ -2153,6 +2161,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
     gameState.isPlaying,
     gameState.isGameOver,
     isEnglishCopy,
+    audienceLocale,
     stageDefinition?.mapCategory,
     stageDefinition?.stageNumber,
   ]);
@@ -2176,6 +2185,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
       playDialogueSchedulerRef.current = scheduleSurvivalStageIntroLines({
         script: scriptPayload,
         isEnglishCopy,
+        locale: audienceLocale,
         setFaiLine: (t) => {
           if (!cancelled) setPlayDialogueFaiLine(t);
         },
@@ -2196,6 +2206,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
     gameState.isPlaying,
     gameState.isGameOver,
     isEnglishCopy,
+    audienceLocale,
   ]);
 
   // キャラクター固有のボーナス除外リストとnoMagicフラグ
@@ -5473,7 +5484,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
             FantasySoundManager.playStageClear();
             setSkillNotifications(prev => [
               ...prev,
-              { id: `powerup_${Date.now()}`, icon: '⚡', displayName: isEnglishCopy ? 'All Stats Boost' : '全能力強化', startTime: Date.now() },
+              { id: `powerup_${Date.now()}`, icon: '⚡', displayName: t('survival.allStatsBoost'), startTime: Date.now() },
             ]);
           }
 
@@ -6697,15 +6708,15 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
                       setGameState(prev => ({ ...prev, isPaused: true }));
                     }}
                     className="p-1.5 min-w-[36px] min-h-[36px] md:min-w-[40px] md:min-h-[40px] flex items-center justify-center bg-gray-700/90 hover:bg-gray-600 rounded text-white touch-manipulation"
-                    title={isEnglishCopy ? 'Settings' : '設定'}
-                    aria-label={isEnglishCopy ? 'Settings' : '設定'}
+                    title={t('controls.settings')}
+                    aria-label={t('controls.settings')}
                   >
                     <span className="text-sm md:text-base">⚙️</span>
                   </button>
                   <button
                     onClick={() => setGameState(prev => ({ ...prev, isPaused: !prev.isPaused }))}
                     className="p-1.5 min-w-[36px] min-h-[36px] md:min-w-[40px] md:min-h-[40px] flex items-center justify-center bg-gray-700/90 hover:bg-gray-600 rounded text-white touch-manipulation"
-                    aria-label={gameState.isPaused ? (isEnglishCopy ? 'Resume' : '再開') : (isEnglishCopy ? 'Pause' : '一時停止')}
+                    aria-label={gameState.isPaused ? t('survival.resume') : t('survival.pause')}
                   >
                     <span className="text-sm md:text-base">{gameState.isPaused ? '▶️' : '⏸️'}</span>
                   </button>
@@ -6749,7 +6760,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
             <div
               className="absolute right-4 bottom-[140px] z-[8] pointer-events-none flex items-center gap-1 rounded-full border border-yellow-500/60 bg-black/55 px-2 py-0.5 font-sans tabular-nums"
               aria-live="polite"
-              aria-label={`コンボ ${gameState.comboCount}`}
+              aria-label={t('survival.comboAria', { count: gameState.comboCount })}
             >
               <span className="text-[10px] font-bold uppercase tracking-wide text-yellow-200 md:text-xs">
                 COMBO
@@ -6989,7 +7000,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
                       <span className="text-white font-sans">{gameState.player.stats.reloadMagic}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-blue-300 font-sans">💎 {isEnglishCopy ? 'Shot Bullets' : 'Shot弾数'}</span>
+                      <span className="text-blue-300 font-sans">💎 {t('survival.shotBullets')}</span>
                       <span className="text-white font-sans">{gameState.player.stats.aBulletCount}</span>
                     </div>
                   </div>
@@ -6998,20 +7009,20 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
                   {(() => {
                     const sk = gameState.player.skills;
                     const activeSkills: string[] = [];
-                    if (sk.aPenetration) activeSkills.push(isEnglishCopy ? '🔫 Penetrate' : '🔫 貫通');
-                    if (sk.bKnockbackBonus > 0) activeSkills.push(isEnglishCopy ? `👊 KB+${sk.bKnockbackBonus}` : `👊 ノックバック+${sk.bKnockbackBonus}`);
-                    if (sk.bRangeBonus > 0) activeSkills.push(isEnglishCopy ? `👊 Range+${sk.bRangeBonus}` : `👊 範囲+${sk.bRangeBonus}`);
-                    if (sk.bDeflect) activeSkills.push(isEnglishCopy ? '👊 Deflect' : '👊 弾消去');
-                    if (sk.multiHitLevel > 0) activeSkills.push(isEnglishCopy ? `⚔️ Multi Lv${sk.multiHitLevel}` : `⚔️ 多段Lv${sk.multiHitLevel}`);
+                    if (sk.aPenetration) activeSkills.push(`🔫 ${t('survival.skillPenetration')}`);
+                    if (sk.bKnockbackBonus > 0) activeSkills.push(`👊 ${t('survival.skillKnockback')}+${sk.bKnockbackBonus}`);
+                    if (sk.bRangeBonus > 0) activeSkills.push(`👊 ${t('survival.skillAtkRange')}+${sk.bRangeBonus}`);
+                    if (sk.bDeflect) activeSkills.push(`👊 ${t('survival.skillDeflect')}`);
+                    if (sk.multiHitLevel > 0) activeSkills.push(`⚔️ ${t('survival.skillMultiHit')} Lv${sk.multiHitLevel}`);
                     if (sk.expBonusLevel > 0) activeSkills.push(`✨ EXP+${sk.expBonusLevel}`);
-                    if (sk.haisuiNoJin || sk.alwaysHaisuiNoJin) activeSkills.push(isEnglishCopy ? `🔥 L.Stand${sk.alwaysHaisuiNoJin ? '(Always)' : ''}` : `🔥 背水${sk.alwaysHaisuiNoJin ? '(常時)' : ''}`);
-                    if (sk.zekkouchou || sk.alwaysZekkouchou) activeSkills.push(isEnglishCopy ? `⭐ Peak${sk.alwaysZekkouchou ? '(Always)' : ''}` : `⭐ 絶好調${sk.alwaysZekkouchou ? '(常時)' : ''}`);
-                    if (sk.autoSelect) activeSkills.push(isEnglishCopy ? '🤖 Auto' : '🤖 オート');
+                    if (sk.haisuiNoJin || sk.alwaysHaisuiNoJin) activeSkills.push(`🔥 ${t('survival.skillLastStand')}${sk.alwaysHaisuiNoJin ? t('survival.alwaysTag') : ''}`);
+                    if (sk.zekkouchou || sk.alwaysZekkouchou) activeSkills.push(`⭐ ${t('survival.skillPeak')}${sk.alwaysZekkouchou ? t('survival.alwaysTag') : ''}`);
+                    if (sk.autoSelect) activeSkills.push(`🤖 ${t('survival.skillAuto')}`);
                     
                     if (activeSkills.length === 0) return null;
                     return (
                       <div className="mb-2 pb-2 border-b border-gray-700">
-                        <div className="text-gray-500 text-xs font-sans mb-1">{isEnglishCopy ? 'SKILLS' : 'スキル'}</div>
+                        <div className="text-gray-500 text-xs font-sans mb-1">{t('survival.skillsHeading')}</div>
                         <div className="flex flex-wrap gap-1">
                           {activeSkills.map((s, i) => (
                             <span key={i} className="bg-gray-800 text-gray-200 px-2 py-0.5 rounded text-xs font-sans">{s}</span>
@@ -7025,17 +7036,17 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
                   {(() => {
                     const mg = gameState.player.magics;
                     const activeMagics: { name: string; level: number; icon: string }[] = [];
-                    if (mg.thunder > 0) activeMagics.push({ name: isEnglishCopy ? 'Thunder' : 'サンダー', level: mg.thunder, icon: '⚡' });
-                    if (mg.ice > 0) activeMagics.push({ name: isEnglishCopy ? 'Ice' : 'アイス', level: mg.ice, icon: '❄️' });
-                    if (mg.fire > 0) activeMagics.push({ name: isEnglishCopy ? 'Fire' : 'ファイア', level: mg.fire, icon: '🔥' });
-                    if (mg.heal > 0) activeMagics.push({ name: isEnglishCopy ? 'Heal' : 'ヒール', level: mg.heal, icon: '💚' });
-                    if (mg.buffer > 0) activeMagics.push({ name: isEnglishCopy ? 'Buffer' : 'バフ', level: mg.buffer, icon: '⬆️' });
-                    if (mg.hint > 0) activeMagics.push({ name: isEnglishCopy ? 'Hint' : 'ヒント', level: mg.hint, icon: '💡' });
+                    if (mg.thunder > 0) activeMagics.push({ name: t('survival.magicThunder'), level: mg.thunder, icon: '⚡' });
+                    if (mg.ice > 0) activeMagics.push({ name: t('survival.magicIce'), level: mg.ice, icon: '❄️' });
+                    if (mg.fire > 0) activeMagics.push({ name: t('survival.magicFire'), level: mg.fire, icon: '🔥' });
+                    if (mg.heal > 0) activeMagics.push({ name: t('survival.magicHeal'), level: mg.heal, icon: '💚' });
+                    if (mg.buffer > 0) activeMagics.push({ name: t('survival.magicBuffer'), level: mg.buffer, icon: '⬆️' });
+                    if (mg.hint > 0) activeMagics.push({ name: t('survival.magicHint'), level: mg.hint, icon: '💡' });
                     
                     if (activeMagics.length === 0) return null;
                     return (
                       <div>
-                        <div className="text-gray-500 text-xs font-sans mb-1">{isEnglishCopy ? 'MAGIC' : '魔法'}</div>
+                        <div className="text-gray-500 text-xs font-sans mb-1">{t('survival.magicHeading')}</div>
                         <div className="flex flex-wrap gap-1">
                           {activeMagics.map((m, i) => (
                             <span key={i} className="bg-gray-800 text-gray-200 px-2 py-0.5 rounded text-xs font-sans">
@@ -7053,13 +7064,13 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
                     onClick={() => setGameState(prev => ({ ...prev, isPaused: false }))}
                     className="px-6 py-3 bg-green-600 hover:bg-green-500 rounded-lg font-sans text-white"
                   >
-                    {isEnglishCopy ? 'Resume' : '再開'}
+                    {t('survival.resume')}
                   </button>
                   <button
                     onClick={() => setIsSettingsOpen(true)}
                     className="px-6 py-3 bg-gray-600 hover:bg-gray-500 rounded-lg font-sans text-white flex items-center gap-2"
                   >
-                    ⚙️ {isEnglishCopy ? 'Settings' : '設定'}
+                    ⚙️ {t('controls.settings')}
                   </button>
                   <button
                     onClick={() => {
@@ -7068,7 +7079,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
                     }}
                     className="px-6 py-3 bg-gray-600 hover:bg-gray-500 rounded-lg font-sans text-white"
                   >
-                    {isEnglishCopy ? 'Quit' : 'やめる'}
+                    {t('survival.quit')}
                   </button>
                 </div>
               </div>

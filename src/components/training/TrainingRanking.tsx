@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import type { TrainingCategoryWithTrainings, TrainingRankingEntry } from '@/game/training/trainingTypes';
 import { fetchMyTrainingSummary, fetchTrainingRanking } from '@/platform/supabaseTraining';
@@ -10,6 +12,7 @@ import { trainingDisplayTitle } from '@/utils/trainingCopy';
 interface TrainingRankingProps {
   readonly categories: readonly TrainingCategoryWithTrainings[];
   readonly isEnglish: boolean;
+  readonly locale?: AppLocale;
   readonly audienceLocale: AppLocale;
   readonly onBack: () => void;
 }
@@ -17,9 +20,12 @@ interface TrainingRankingProps {
 export const TrainingRanking: React.FC<TrainingRankingProps> = ({
   categories,
   isEnglish,
+  locale,
   audienceLocale,
   onBack,
 }) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglish, locale);
+  const { t } = useTranslation(resolvedLocale, 'game');
   const userId = useAuthStore((state) => state.user?.id ?? null);
   const allTrainings = useMemo(
     () => categories.flatMap((category) => category.trainings),
@@ -57,14 +63,14 @@ export const TrainingRanking: React.FC<TrainingRankingProps> = ({
   return (
     <div className="mx-auto max-w-3xl px-4 py-6">
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-white">{isEnglish ? 'Training Ranking' : 'トレーニングランキング'}</h1>
+        <h1 className="text-2xl font-bold text-white">{t('training.rankingTitle')}</h1>
         <button type="button" className="rounded-lg bg-slate-700 px-3 py-2 text-sm text-white" onClick={onBack}>
-          {isEnglish ? 'Back' : '戻る'}
+          {t('controls.back')}
         </button>
       </div>
 
       <label className="mb-4 block text-sm text-slate-300">
-        {isEnglish ? 'Training' : 'トレーニング'}
+        {t('training.title')}
         <select
           className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-white"
           value={selectedId}
@@ -80,10 +86,10 @@ export const TrainingRanking: React.FC<TrainingRankingProps> = ({
 
       {myRank != null && (
         <div className="mb-4 rounded-xl border border-indigo-500/40 bg-indigo-950/50 px-4 py-3 text-indigo-100">
-          {isEnglish ? 'Your rank …' : 'あなたの順位 …'}
+          {t('training.yourRankPrefix')}
           {' '}
           <span className="font-bold">{myRank}</span>
-          {isEnglish ? '' : '位'}
+          {t('training.rankSuffix')}
           {selectedTraining && (
             <span className="ml-2 text-sm text-indigo-200/80">
               ({trainingDisplayTitle(selectedTraining, audienceLocale)})
@@ -93,17 +99,17 @@ export const TrainingRanking: React.FC<TrainingRankingProps> = ({
       )}
 
       {loading ? (
-        <p className="text-slate-400">{isEnglish ? 'Loading…' : '読み込み中…'}</p>
+        <p className="text-slate-400">{t('controls.loading')}</p>
       ) : (
         <div className="overflow-hidden rounded-xl border border-slate-700">
           <table className="min-w-full text-left text-sm">
             <thead className="bg-slate-800 text-slate-300">
               <tr>
                 <th className="px-3 py-2">#</th>
-                <th className="px-3 py-2">{isEnglish ? 'Name' : 'ユーザー'}</th>
+                <th className="px-3 py-2">{t('training.colName')}</th>
                 <th className="px-3 py-2">Lv</th>
-                <th className="px-3 py-2">{isEnglish ? 'Score' : 'スコア'}</th>
-                <th className="px-3 py-2">{isEnglish ? 'Rank' : 'ランク'}</th>
+                <th className="px-3 py-2">{t('training.colScore')}</th>
+                <th className="px-3 py-2">{t('training.colRank')}</th>
               </tr>
             </thead>
             <tbody>
@@ -119,7 +125,7 @@ export const TrainingRanking: React.FC<TrainingRankingProps> = ({
               {rows.length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-3 py-6 text-center text-slate-500">
-                    {isEnglish ? 'No scores yet.' : 'まだスコアがありません。'}
+                    {t('training.noScores')}
                   </td>
                 </tr>
               )}

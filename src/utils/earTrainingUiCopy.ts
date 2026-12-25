@@ -1,7 +1,12 @@
+import { translate } from '@/i18n';
+import type { AppLocale } from '@/i18n/locales';
 import type { EarTrainingBattleHudLabels } from '@/game/earTraining/types';
 
-/** Supabase 等から投げられるバトルモード「未検出」メッセージ（UI で英語へマッピングする） */
+/** Supabase 等から投げられるバトルモード「未検出」メッセージ（UI で他言語へマッピングする） */
 export const EAR_TRAINING_STAGE_NOT_FOUND_MESSAGE_JA = 'バトルモードステージが見つかりません';
+
+const resolveLoc = (isEnglish: boolean, locale?: AppLocale): AppLocale =>
+  locale ?? (isEnglish ? 'en' : 'ja');
 
 export interface EarTrainingMainCopy {
   loading: string;
@@ -14,29 +19,22 @@ export interface EarTrainingMainCopy {
   stageNotFoundFromFetch: string;
 }
 
-export const getEarTrainingMainCopy = (isEnglish: boolean): EarTrainingMainCopy => (
-  isEnglish
-    ? {
-        loading: 'Loading battle mode…',
-        preparing: 'Preparing battle mode…',
-        title: 'Battle mode',
-        stageNotFound: 'Stage not found',
-        back: 'Back',
-        noStagesRegistered: 'No battle mode stages are available.',
-        loadFailedDefault: 'Failed to load battle mode stages.',
-        stageNotFoundFromFetch: 'Battle mode stage not found.',
-      }
-    : {
-        loading: 'バトルモードを読み込み中…',
-        preparing: 'バトルモードを準備中…',
-        title: 'バトルモード',
-        stageNotFound: 'ステージが見つかりません',
-        back: '戻る',
-        noStagesRegistered: 'バトルモードステージが登録されていません',
-        loadFailedDefault: 'バトルモードステージの読み込みに失敗しました',
-        stageNotFoundFromFetch: EAR_TRAINING_STAGE_NOT_FOUND_MESSAGE_JA,
-      }
-);
+export const getEarTrainingMainCopy = (
+  isEnglish: boolean,
+  locale?: AppLocale,
+): EarTrainingMainCopy => {
+  const loc = resolveLoc(isEnglish, locale);
+  return {
+    loading: translate(loc, 'game', 'earTrainingUi.loading'),
+    preparing: translate(loc, 'game', 'earTrainingUi.preparing'),
+    title: translate(loc, 'game', 'earTrainingUi.title'),
+    stageNotFound: translate(loc, 'game', 'earTrainingUi.stageNotFound'),
+    back: translate(loc, 'game', 'controls.back'),
+    noStagesRegistered: translate(loc, 'game', 'earTrainingUi.noStagesRegistered'),
+    loadFailedDefault: translate(loc, 'game', 'earTrainingUi.loadFailedDefault'),
+    stageNotFoundFromFetch: translate(loc, 'game', 'earTrainingUi.stageNotFoundFromFetch'),
+  };
+};
 
 export interface EarTrainingSettingsModalCopy {
   dialogAriaLabel: string;
@@ -61,57 +59,34 @@ export interface EarTrainingSettingsModalCopy {
   precisionAutoPlayLabel: string;
 }
 
-export const getEarTrainingSettingsModalCopy = (isEnglish: boolean): EarTrainingSettingsModalCopy => (
-  isEnglish
-    ? {
-        dialogAriaLabel: 'Battle mode settings',
-        title: 'Battle mode settings',
-        closeAriaLabel: 'Close settings',
-        close: 'Close',
-        midiHeading: 'MIDI device',
-        midiConnected: 'Connected',
-        midiDisconnected: 'Not connected or not selected',
-        volumeHeading: 'Volume',
-        master: 'Master',
-        phraseAudio: 'Phrase audio',
-        inputPiano: 'Input piano',
-        soundEffects: 'Sound effects',
-        osmdTimingAdjustmentHeading: 'Timing adjustment (judgment & effects)',
-        osmdTimingAdjustmentDescription:
-          'Shift judgment, hammers, and hints relative to phrase audio (earlier: −, later: +).',
-        osmdTimingAdjustmentEarlier: '(earlier)',
-        osmdTimingAdjustmentLater: '(later)',
-        openTimingAdjustmentMode: 'Adjust in timing calibration mode',
-        precisionAutoPlayHeading: 'Auto Play (admin)',
-        precisionAutoPlayDescription:
-          'Automatically plays notes at chart timing: keyboard highlight, vanish effects, and piano sound.',
-        precisionAutoPlayLabel: 'Auto Play',
-      }
-    : {
-        dialogAriaLabel: 'バトルモード設定',
-        title: 'バトルモード設定',
-        closeAriaLabel: '設定を閉じる',
-        close: '閉じる',
-        midiHeading: 'MIDIデバイス',
-        midiConnected: '接続済み',
-        midiDisconnected: '未接続または未選択',
-        volumeHeading: '音量',
-        master: 'マスター',
-        phraseAudio: 'フレーズ音源',
-        inputPiano: '入力ピアノ',
-        soundEffects: '効果音',
-        osmdTimingAdjustmentHeading: 'タイミング調整（判定・演出同期）',
-        osmdTimingAdjustmentDescription:
-          '音源に対して判定・ハンマー・ヒントを早く/遅く調整します（早く: −, 遅く: +）。',
-        osmdTimingAdjustmentEarlier: '(早く)',
-        osmdTimingAdjustmentLater: '(遅く)',
-        openTimingAdjustmentMode: 'タイミング調整モードで調整する',
-        precisionAutoPlayHeading: 'Auto Play（管理者）',
-        precisionAutoPlayDescription:
-          '譜面タイミングでノーツを自動演奏します（鍵盤ハイライト・消去エフェクト・ピアノ音）。',
-        precisionAutoPlayLabel: 'Auto Play',
-      }
-);
+export const getEarTrainingSettingsModalCopy = (
+  isEnglish: boolean,
+  locale?: AppLocale,
+): EarTrainingSettingsModalCopy => {
+  const loc = resolveLoc(isEnglish, locale);
+  return {
+    dialogAriaLabel: translate(loc, 'game', 'earTraining.battleSettings'),
+    title: translate(loc, 'game', 'earTraining.battleSettings'),
+    closeAriaLabel: translate(loc, 'game', 'earTrainingUi.closeSettingsAria'),
+    close: translate(loc, 'game', 'controls.close'),
+    midiHeading: translate(loc, 'game', 'earTrainingUi.midiDevice'),
+    midiConnected: translate(loc, 'game', 'earTrainingUi.connected'),
+    midiDisconnected: translate(loc, 'game', 'earTrainingUi.notConnected'),
+    volumeHeading: translate(loc, 'game', 'earTrainingUi.volume'),
+    master: translate(loc, 'game', 'survival.master'),
+    phraseAudio: translate(loc, 'game', 'earTraining.phraseAudio'),
+    inputPiano: translate(loc, 'game', 'earTraining.inputPiano'),
+    soundEffects: translate(loc, 'game', 'survival.sfxShort'),
+    osmdTimingAdjustmentHeading: translate(loc, 'game', 'earTraining.timingTitle'),
+    osmdTimingAdjustmentDescription: translate(loc, 'game', 'earTraining.timingDesc'),
+    osmdTimingAdjustmentEarlier: translate(loc, 'game', 'earTrainingUi.earlierParen'),
+    osmdTimingAdjustmentLater: translate(loc, 'game', 'earTrainingUi.laterParen'),
+    openTimingAdjustmentMode: translate(loc, 'game', 'earTraining.timingCalibBtn'),
+    precisionAutoPlayHeading: translate(loc, 'game', 'earTrainingUi.autoPlayHeading'),
+    precisionAutoPlayDescription: translate(loc, 'game', 'earTrainingUi.autoPlayDesc'),
+    precisionAutoPlayLabel: 'Auto Play',
+  };
+};
 
 export interface EarTrainingGameCopy {
   idlePrompt: string;
@@ -133,119 +108,115 @@ export interface EarTrainingGameCopy {
   phraseLabel: (indexOneBased: number) => string;
 }
 
-export const getEarTrainingGameCopy = (isEnglish: boolean): EarTrainingGameCopy => (
-  isEnglish
-    ? {
-        idlePrompt: 'Press START when you are ready.',
-        stageClear: 'Stage clear!',
-        gameOver: 'Game over',
-        timeOver: 'Time over',
-        failAdvance: 'Fail — moving to the next phrase',
-        noPhrases: 'No phrases are registered for this stage.',
-        audioFailed: 'Could not play audio. Please try starting again.',
-        countIn: 'Count-in',
-        transitionNextBar: rank => `${rank} — next phrase shortly before the bar line`,
-        correct: revealedNote => (revealedNote ? `Correct: ${revealedNote}` : 'Correct'),
-        chordCompleted: chordName => `Completed: ${chordName}`,
-        chordWindowFail: chordName => `Incomplete: ${chordName}`,
-        missEnemyAttack: 'Miss',
-        tryAgain: 'Try again',
-        lessonSaved: 'Lesson progress saved',
-        lessonSaving: 'Saving lesson progress…',
-        phraseLabel: indexOneBased => `Phrase ${indexOneBased}`,
-      }
-    : {
-        idlePrompt: '準備ができたら開始してください',
-        stageClear: 'ステージクリア！',
-        gameOver: 'ゲームオーバー',
-        timeOver: 'タイムオーバー',
-        failAdvance: 'Fail: 次のフレーズへ進みます',
-        noPhrases: 'フレーズが登録されていません',
-        audioFailed: '音源を再生できませんでした。もう一度開始してください。',
-        countIn: 'カウントイン',
-        transitionNextBar: rank => `${rank}: 小節末直前で次へ`,
-        correct: revealedNote => (revealedNote ? `正解: ${revealedNote}` : '正解'),
-        chordCompleted: chordName => `完成: ${chordName}`,
-        chordWindowFail: chordName => `未完成: ${chordName}`,
-        missEnemyAttack: 'ミス',
-        tryAgain: 'もう一度',
-        lessonSaved: 'レッスン進捗を保存しました',
-        lessonSaving: 'レッスン進捗を保存中…',
-        phraseLabel: indexOneBased => `フレーズ ${indexOneBased}`,
-      }
-);
+export const getEarTrainingGameCopy = (
+  isEnglish: boolean,
+  locale?: AppLocale,
+): EarTrainingGameCopy => {
+  const loc = resolveLoc(isEnglish, locale);
+  return {
+    idlePrompt: translate(loc, 'game', 'earTrainingUi.idlePrompt'),
+    stageClear: translate(loc, 'game', 'defense.stageClearTitle'),
+    gameOver: translate(loc, 'game', 'fantasy.gameOverTitle'),
+    timeOver: translate(loc, 'game', 'earTrainingUi.timeOver'),
+    failAdvance: translate(loc, 'game', 'earTrainingUi.failAdvance'),
+    noPhrases: translate(loc, 'game', 'earTraining.noPhrases'),
+    audioFailed: translate(loc, 'game', 'earTrainingUi.audioFailed'),
+    countIn: translate(loc, 'game', 'earTrainingUi.countIn'),
+    transitionNextBar: (rank) =>
+      translate(loc, 'game', 'earTrainingUi.transitionNextBar', { rank }),
+    correct: (revealedNote) =>
+      revealedNote
+        ? translate(loc, 'game', 'earTrainingUi.correctNote', { note: revealedNote })
+        : translate(loc, 'game', 'earTrainingUi.correct'),
+    chordCompleted: (chordName) =>
+      translate(loc, 'game', 'earTrainingUi.chordCompleted', { chord: chordName }),
+    chordWindowFail: (chordName) =>
+      translate(loc, 'game', 'earTrainingUi.chordWindowFail', { chord: chordName }),
+    missEnemyAttack: translate(loc, 'game', 'earTraining.miss'),
+    tryAgain: translate(loc, 'game', 'controls.retry'),
+    lessonSaved: translate(loc, 'game', 'earTrainingUi.lessonSaved'),
+    lessonSaving: translate(loc, 'game', 'earTrainingUi.lessonSaving'),
+    phraseLabel: (indexOneBased) =>
+      translate(loc, 'game', 'defense.phraseNum', { num: indexOneBased }),
+  };
+};
 
-export const getEarTrainingBattleHudLabels = (isEnglish: boolean): EarTrainingBattleHudLabels => (
-  isEnglish
-    ? {
-        settings: 'Settings',
-        backShort: 'Back',
-        practiceBadge: 'Practice',
-        battleMode: 'Battle',
-        practiceMode: 'Practice',
-        lobbyBack: 'Back',
-        resultWin: 'You win',
-        resultLose: 'You lose',
-        resultTimeOver: 'Time over',
-      }
-    : {
-        settings: '設定',
-        backShort: '戻る',
-        practiceBadge: '練習',
-        battleMode: 'バトル',
-        practiceMode: '練習',
-        lobbyBack: '戻る',
-        resultWin: '勝利',
-        resultLose: '敗北',
-        resultTimeOver: 'タイムオーバー',
-      }
-);
+export const getEarTrainingBattleHudLabels = (
+  isEnglish: boolean,
+  locale?: AppLocale,
+): EarTrainingBattleHudLabels => {
+  const loc = resolveLoc(isEnglish, locale);
+  return {
+    settings: translate(loc, 'game', 'controls.settings'),
+    backShort: translate(loc, 'game', 'controls.back'),
+    practiceBadge: translate(loc, 'game', 'controls.practice'),
+    battleMode: translate(loc, 'game', 'earTrainingUi.battleMode'),
+    practiceMode: translate(loc, 'game', 'controls.practice'),
+    lobbyBack: translate(loc, 'game', 'controls.back'),
+    resultWin: translate(loc, 'game', 'earTrainingUi.resultWin'),
+    resultLose: translate(loc, 'game', 'earTrainingUi.resultLose'),
+    resultTimeOver: translate(loc, 'game', 'earTrainingUi.timeOver'),
+  };
+};
 
 export const formatEarTrainingPhraseIntroLine = (
   isEnglish: boolean,
   phraseIndex: number,
   totalPhrases: number,
+  locale?: AppLocale,
 ): string => {
-  const current = phraseIndex + 1;
-  return isEnglish
-    ? `Phrase ${current} / ${totalPhrases}`
-    : `フレーズ ${current} / ${totalPhrases}`;
+  const loc = resolveLoc(isEnglish, locale);
+  return translate(loc, 'game', 'earTrainingUi.phraseIntro', {
+    current: phraseIndex + 1,
+    total: totalPhrases,
+  });
 };
 
 /** コードクイズ開始時の大バナー文言（必要正解数はステージ値をそのまま表示） */
 export const formatEarTrainingChordQuizIntroLine = (
   isEnglish: boolean,
   requiredCorrectCount: number,
+  locale?: AppLocale,
 ): string => {
-  if (isEnglish) {
-    return `Get ${requiredCorrectCount} correct to clear!`;
-  }
-  return `${requiredCorrectCount}問正解でクリア！`;
+  const loc = resolveLoc(isEnglish, locale);
+  return translate(loc, 'game', 'earTrainingUi.chordQuizIntro', {
+    count: requiredCorrectCount,
+  });
 };
 
-export const formatEarTrainingCountInDisplay = (isEnglish: boolean, countValue: number): string => (
-  isEnglish ? `Count ${countValue}` : `カウント ${countValue}`
-);
+export const formatEarTrainingCountInDisplay = (
+  isEnglish: boolean,
+  countValue: number,
+  locale?: AppLocale,
+): string => {
+  const loc = resolveLoc(isEnglish, locale);
+  return translate(loc, 'game', 'earTrainingUi.countDisplay', {
+    count: countValue,
+  });
+};
 
 /** chord_osmd ロビー開始案内（OSMD 等の内部用語は出さない） */
 export const getEarTrainingRhythmBattleStartCopy = (
   isEnglish: boolean,
   selfPaced: boolean,
+  locale?: AppLocale,
 ): string => {
-  if (selfPaced) {
-    return isEnglish
-      ? 'Press START for self-paced practice.'
-      : 'STARTでセルフペース練習を開始します';
-  }
-  return isEnglish
-    ? 'Press START to begin rhythm battle.'
-    : 'STARTでリズムバトルを開始します';
+  const loc = resolveLoc(isEnglish, locale);
+  return translate(
+    loc,
+    'game',
+    selfPaced ? 'earTrainingUi.startSelfPaced' : 'earTrainingUi.startRhythmBattle',
+  );
 };
 
 /** chord_osmd 画面の読み込み中表示 */
-export const getEarTrainingRhythmBattleLoadingCopy = (isEnglish: boolean): string => (
-  isEnglish ? 'Preparing battle…' : 'バトルを準備中…'
-);
+export const getEarTrainingRhythmBattleLoadingCopy = (
+  isEnglish: boolean,
+  locale?: AppLocale,
+): string => {
+  const loc = resolveLoc(isEnglish, locale);
+  return translate(loc, 'game', 'earTraining.preparingBattle');
+};
 
 export interface EarTrainingTimingAdjustmentCopy {
   title: string;
@@ -266,40 +237,23 @@ export interface EarTrainingTimingAdjustmentCopy {
 
 export const getEarTrainingTimingAdjustmentCopy = (
   isEnglish: boolean,
-): EarTrainingTimingAdjustmentCopy => (
-  isEnglish
-    ? {
-        title: 'OSMD Timing Adjustment Tutorial',
-        bluetoothNoticeTitle: 'About Bluetooth audio',
-        bluetoothNoticeBody:
-          'Bluetooth headphones, earbuds, or MIDI keyboards can add latency and make timing feel off. A wired connection is recommended.',
-        bluetoothNoticeOk: 'OK',
-        loopConfirmTitle: 'Finished one loop. How does the timing feel?',
-        loopConfirmOk: 'OK',
-        loopConfirmRetry: 'Try again',
-        sliderHeading: 'Timing adjustment',
-        sliderHammerEarlyHint: 'Hammers feel early → move right (+)',
-        sliderAudioEarlyHint: 'Audio feels early → move left (−)',
-        sliderOffsetLabel: 'Offset',
-        questAdvance: 'Continue',
-        questComplete: 'Complete',
-        settingsBack: 'Back',
-      }
-    : {
-        title: 'OSMDタイミング調整チュートリアル',
-        bluetoothNoticeTitle: 'Bluetooth接続について',
-        bluetoothNoticeBody:
-          'Bluetooth接続のイヤホン・ヘッドホン・MIDIキーボードでは遅延が出やすく、タイミングがずれて感じられることがあります。有線接続を推奨します。',
-        bluetoothNoticeOk: 'OK',
-        loopConfirmTitle: '1ループ終了。タイミングは合いましたか？',
-        loopConfirmOk: 'OK',
-        loopConfirmRetry: 'もう一度',
-        sliderHeading: 'タイミング調整',
-        sliderHammerEarlyHint: 'ハンマーが早い → 右へ（+）',
-        sliderAudioEarlyHint: '音が早い → 左へ（−）',
-        sliderOffsetLabel: '補正量',
-        questAdvance: '進む',
-        questComplete: '完了する',
-        settingsBack: '戻る',
-      }
-);
+  locale?: AppLocale,
+): EarTrainingTimingAdjustmentCopy => {
+  const loc = resolveLoc(isEnglish, locale);
+  return {
+    title: translate(loc, 'game', 'earTrainingUi.timingTitle'),
+    bluetoothNoticeTitle: translate(loc, 'game', 'earTrainingUi.btTitle'),
+    bluetoothNoticeBody: translate(loc, 'game', 'earTrainingUi.btBody'),
+    bluetoothNoticeOk: 'OK',
+    loopConfirmTitle: translate(loc, 'game', 'earTraining.loopCompleteAsk'),
+    loopConfirmOk: 'OK',
+    loopConfirmRetry: translate(loc, 'game', 'controls.retry'),
+    sliderHeading: translate(loc, 'game', 'earTraining.timingTitle'),
+    sliderHammerEarlyHint: translate(loc, 'game', 'earTrainingUi.hammerEarly'),
+    sliderAudioEarlyHint: translate(loc, 'game', 'earTrainingUi.audioEarly'),
+    sliderOffsetLabel: translate(loc, 'game', 'earTraining.offset'),
+    questAdvance: translate(loc, 'game', 'earTrainingUi.continue'),
+    questComplete: translate(loc, 'game', 'earTrainingUi.complete'),
+    settingsBack: translate(loc, 'game', 'controls.back'),
+  };
+};

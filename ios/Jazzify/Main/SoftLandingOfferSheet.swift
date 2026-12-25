@@ -14,7 +14,7 @@ struct SoftLandingOfferSheet: View {
                 .font(.system(size: 36))
                 .foregroundStyle(.green)
 
-            Text(isJapanese ? "次のコースへ進みますか？" : "Continue to the next course?")
+            Text(L10n.t("softLanding.title", locale: locale, namespace: "learning"))
                 .font(.title3.bold())
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
@@ -32,20 +32,18 @@ struct SoftLandingOfferSheet: View {
                     .lineLimit(4)
             }
 
-            Text(isJapanese
-                 ? "第1ブロックを無料で体験できます。"
-                 : "Block 1 is free to play.")
+            Text(L10n.t("softLanding.freeBlock1", locale: locale, namespace: "learning"))
                 .font(.subheadline)
                 .foregroundStyle(.green.opacity(0.9))
                 .multilineTextAlignment(.center)
 
             VStack(spacing: 12) {
-                Button(isJapanese ? "無料で始める" : "Start for free", action: onAccept)
+                Button(L10n.t("softLanding.startFree", locale: locale, namespace: "learning"), action: onAccept)
                     .buttonStyle(.borderedProminent)
                     .tint(.green)
                     .controlSize(.large)
                     .frame(maxWidth: .infinity)
-                Button(isJapanese ? "あとで" : "Later", action: onDismiss)
+                Button(L10n.t("common.later", locale: locale, namespace: "common"), action: onDismiss)
                     .buttonStyle(.bordered)
                     .frame(maxWidth: .infinity)
             }

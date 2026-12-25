@@ -34,20 +34,18 @@ struct DiscordCommunitySectionView: View {
             HStack(spacing: 8) {
                 Image(systemName: "bubble.left.and.bubble.right.fill")
                     .foregroundStyle(.indigo)
-                Text(isEnglishCopy ? "Members-only Discord Server" : "有料会員専用Discordサーバー")
+                Text(L10n.t("discord.title", locale: locale, namespace: "community"))
                     .font(.headline)
                     .foregroundStyle(.white)
             }
 
-            Text(isEnglishCopy
-                 ? "Connect with other Jazzify members, share practice logs, and join voice channels."
-                 : "他の Jazzify 会員と交流したり、練習日記を共有したり、音声チャンネルに参加できます。")
+            Text(L10n.t("discord.body", locale: locale, namespace: "community"))
                 .font(.subheadline)
                 .foregroundStyle(.gray)
                 .fixedSize(horizontal: false, vertical: true)
 
             if isLoading {
-                Text(isEnglishCopy ? "Loading Discord status..." : "Discord 連携状態を確認中...")
+                Text(L10n.t("discord.loadingStatus", locale: locale, namespace: "community"))
                     .font(.caption)
                     .foregroundStyle(.gray)
             } else if let membership {
@@ -57,7 +55,7 @@ struct DiscordCommunitySectionView: View {
                     }
                 } label: {
                     Label(
-                        isEnglishCopy ? "Open Discord" : "Discordを開く",
+                        L10n.t("discord.open", locale: locale, namespace: "community"),
                         systemImage: "arrow.up.right.square"
                     )
                     .font(.subheadline.bold())
@@ -74,8 +72,8 @@ struct DiscordCommunitySectionView: View {
                 } label: {
                     Label(
                         isLinking
-                            ? (isEnglishCopy ? "Connecting..." : "連携中...")
-                            : (isEnglishCopy ? "Join Discord Server" : "Discordサーバーに参加する"),
+                            ? (L10n.t("discord.connecting", locale: locale, namespace: "community"))
+                            : (L10n.t("discord.join", locale: locale, namespace: "community")),
                         systemImage: "bubble.left.and.bubble.right.fill"
                     )
                     .font(.subheadline.bold())
@@ -89,9 +87,7 @@ struct DiscordCommunitySectionView: View {
                 .disabled(isLinking)
             }
 
-            Text(isEnglishCopy
-                 ? "If your membership expires, you will be removed from the server automatically."
-                 : "有料会員でなくなると、自動的にサーバーから退出となります。")
+            Text(L10n.t("discord.leaveNote", locale: locale, namespace: "community"))
                 .font(.caption2)
                 .foregroundStyle(.gray)
         }
@@ -129,7 +125,7 @@ struct DiscordCommunitySectionView: View {
         }
         .animation(.spring(response: 0.45, dampingFraction: 0.85), value: toast)
         .alert(
-            isEnglishCopy ? "Discord error" : "Discord エラー",
+            L10n.t("discord.errorTitle", locale: locale, namespace: "community"),
             isPresented: Binding(
                 get: { alertMessage != nil },
                 set: { if !$0 { alertMessage = nil } }
@@ -147,9 +143,7 @@ struct DiscordCommunitySectionView: View {
         do {
             membership = try await SupabaseService.shared.fetchMyDiscordMembership(userId: userId)
         } catch {
-            alertMessage = isEnglishCopy
-                ? "Failed to load Discord status: \(error.localizedDescription)"
-                : "Discord 連携状態の取得に失敗しました: \(error.localizedDescription)"
+            alertMessage = L10n.t("discord.statusLoadFailed", locale: locale, namespace: "community", params: ["message": error.localizedDescription])
         }
     }
 
@@ -170,9 +164,7 @@ struct DiscordCommunitySectionView: View {
                 break
             }
         } catch {
-            alertMessage = isEnglishCopy
-                ? "Failed to start Discord link: \(error.localizedDescription)"
-                : "Discord 連携の開始に失敗しました: \(error.localizedDescription)"
+            alertMessage = L10n.t("discord.startFailed", locale: locale, namespace: "community", params: ["message": error.localizedDescription])
         }
     }
 
@@ -180,15 +172,11 @@ struct DiscordCommunitySectionView: View {
         toast = DiscordLinkToast(
             isError: isError,
             title: isError
-                ? (isEnglishCopy ? "Discord error" : "Discord エラー")
-                : (isEnglishCopy ? "Discord connected" : "Discord 連携完了"),
+                ? (L10n.t("discord.errorTitle", locale: locale, namespace: "community"))
+                : (L10n.t("discord.connectedTitle", locale: locale, namespace: "community")),
             message: isError
-                ? (isEnglishCopy
-                    ? "Could not connect to Discord. Please try again."
-                    : "Discord 連携に失敗しました。もう一度お試しください。")
-                : (isEnglishCopy
-                    ? "You joined the Discord server."
-                    : "Discordサーバーに参加しました。")
+                ? (L10n.t("discord.linkFailed", locale: locale, namespace: "community"))
+                : (L10n.t("discord.joinedBody", locale: locale, namespace: "community"))
         )
         Task {
             try? await Task.sleep(nanoseconds: 5_000_000_000)

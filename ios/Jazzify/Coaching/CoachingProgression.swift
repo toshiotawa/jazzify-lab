@@ -363,9 +363,7 @@ enum CoachingPlanLayout {
         _ summary: CoachingBlockStepProgressSummary,
         locale: AppLocale
     ) -> String {
-        locale != .ja
-            ? "\(summary.completedSteps) / \(summary.totalSteps) steps"
-            : "\(summary.completedSteps) / \(summary.totalSteps) ステップ"
+        L10n.t("schedule.stepProgress", locale: locale, namespace: "coaching", params: ["completed": "\(summary.completedSteps)", "total": "\(summary.totalSteps)"])
     }
 
     static func blockDayDate(
@@ -411,15 +409,9 @@ enum CoachingPlanLayout {
 
     static func unpublishedNoteText(_ note: CoachingUnpublishedNote, locale: AppLocale) -> String {
         if note.isAwaitingPlan {
-            if locale == .ja {
-                return "STEP \(note.fromDayNumber) 以降のプランは準備中です"
-            }
-            return "STEP \(note.fromDayNumber) and later are being prepared"
+            return L10n.t("schedule.unpublishedPreparing", locale: locale, namespace: "coaching", params: ["step": "\(note.fromDayNumber)"])
         }
-        if locale == .ja {
-            return "STEP \(note.fromDayNumber) 以降は順次解放されます"
-        }
-        return "STEP \(note.fromDayNumber) and later unlock sequentially"
+        return L10n.t("schedule.unpublishedSequential", locale: locale, namespace: "coaching", params: ["step": "\(note.fromDayNumber)"])
     }
 
     static func stepLabel(_ dayNumber: Int) -> String {
@@ -431,7 +423,7 @@ enum CoachingPlanLayout {
     }
 
     static func practiceSectionHeading(dayNumber: Int, locale: AppLocale) -> String {
-        locale != .ja ? "STEP \(dayNumber) practice" : "STEP \(dayNumber) の練習"
+        L10n.t("plan.stepPracticeHeading", locale: locale, namespace: "coaching", params: ["step": "\(dayNumber)"])
     }
 
     static func canSkipDayTask(_ task: CoachingDayTaskRow) -> Bool {
@@ -455,10 +447,7 @@ enum CoachingPlanLayout {
     }
 
     static func practiceNotePlaceholder(locale: AppLocale) -> String {
-        if locale != .ja {
-            return "Share how this practice felt and how the difficulty was (e.g., too easy or too hard)."
-        }
-        return "今回の感想や課題の難易度を教えてください。簡単すぎる/難しすぎるなどあれば教えてください。"
+        return L10n.t("report.placeholder", locale: locale, namespace: "coaching")
     }
 
     static func taskDisplayTitle(_ task: CoachingDayTaskRow, locale: AppLocale) -> String {
@@ -475,33 +464,14 @@ enum CoachingPlanLayout {
         let step = dayNumber.map { "STEP \($0)" }
         if taskCompleted {
             if taskCompletionStatus == .partial {
-                if locale != .ja {
-                    return step.map { "\($0) assignment is partially cleared (△). Clear skipped game challenges to achieve ○." }
-                        ?? "This assignment is partially cleared (△). Clear skipped game challenges to achieve ○."
-                }
-                return step.map { "\($0) の課題は一部クリア（△）です。スキップしたゲーム課題をクリアすると○になります。" }
-                    ?? "この課題は一部クリア（△）です。スキップしたゲーム課題をクリアすると○になります。"
+                return step.map { L10n.t("slides.noticePartialWithStep", locale: locale, namespace: "coaching", params: ["step": $0]) } ?? L10n.t("slides.noticePartial", locale: locale, namespace: "coaching")
             }
-            if locale != .ja {
-                return step.map { "Your \($0) assignment is complete." }
-                    ?? "This practice plan assignment is complete."
-            }
-            return step.map { "\($0) の課題はクリア済みです。" } ?? "このステップの課題はクリア済みです。"
+            return step.map { L10n.t("slides.noticeCompletedWithStep", locale: locale, namespace: "coaching", params: ["step": $0]) } ?? L10n.t("slides.noticeCompleted", locale: locale, namespace: "coaching")
         }
         if slideAlreadyCleared {
-            if locale != .ja {
-                return step.map { "Please complete this again for your \($0) assignment." }
-                    ?? "Please complete this again for your practice plan assignment."
-            }
-            return step.map { "\($0) の課題として、再度クリアしてください。" }
-                ?? "練習プランの課題として、再度クリアしてください。"
+            return step.map { L10n.t("slides.noticeRepeatWithStep", locale: locale, namespace: "coaching", params: ["step": $0]) } ?? L10n.t("slides.noticeRepeat", locale: locale, namespace: "coaching")
         }
-        if locale != .ja {
-            return step.map { "Complete this for your \($0) assignment." }
-                ?? "Complete this for your practice plan assignment."
-        }
-        return step.map { "\($0) の課題としてクリアしてください。" }
-            ?? "練習プランの課題としてクリアしてください。"
+        return step.map { L10n.t("slides.noticeRequiredWithStep", locale: locale, namespace: "coaching", params: ["step": $0]) } ?? L10n.t("slides.noticeRequired", locale: locale, namespace: "coaching")
     }
 }
 

@@ -1,4 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+import type { AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
 import { FaChevronRight, FaMedal } from 'react-icons/fa';
 import { BADGE_TOTAL_COUNT } from '@/utils/badgeDefinitions';
 import { BADGES_UPDATED_EVENT, fetchUserBadges } from '@/platform/supabaseBadges';
@@ -6,12 +9,16 @@ import { BADGES_UPDATED_EVENT, fetchUserBadges } from '@/platform/supabaseBadges
 interface AchievementSummarySectionProps {
   userId: string;
   isEnglishCopy: boolean;
+  readonly locale?: AppLocale;
 }
 
 const AchievementSummarySection: React.FC<AchievementSummarySectionProps> = ({
   userId,
   isEnglishCopy,
+  locale,
 }) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
+  const { t } = useTranslation(resolvedLocale, 'community');
   const [earnedCount, setEarnedCount] = useState(0);
 
   useEffect(() => {
@@ -51,12 +58,10 @@ const AchievementSummarySection: React.FC<AchievementSummarySectionProps> = ({
           </div>
           <div className="min-w-0">
             <h3 className="text-lg font-semibold text-white">
-              {isEnglishCopy ? 'Earned Titles' : '取得称号'}
+              {t('achievements.earnedTitles')}
             </h3>
             <p className="text-sm text-slate-300 mt-1">
-              {isEnglishCopy
-                ? `${earnedCount}/${BADGE_TOTAL_COUNT} titles earned`
-                : `${BADGE_TOTAL_COUNT}個中 ${earnedCount}個 獲得`}
+              {t('achievements.countSummary', { total: BADGE_TOTAL_COUNT, earned: earnedCount })}
             </p>
           </div>
         </div>
@@ -67,7 +72,7 @@ const AchievementSummarySection: React.FC<AchievementSummarySectionProps> = ({
             window.location.hash = '#achievements';
           }}
         >
-          <span>{isEnglishCopy ? 'View list' : '称号一覧へ'}</span>
+          <span>{t('achievements.viewList')}</span>
           <FaChevronRight className="w-3 h-3" aria-hidden />
         </button>
       </div>

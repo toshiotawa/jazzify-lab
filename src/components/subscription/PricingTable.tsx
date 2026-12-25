@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuthStore } from '@/stores/authStore';
 import { translate } from '@/i18n';
+import { useTranslation } from '@/i18n/useTranslation';
 import type { AppLocale } from '@/i18n/locales';
 import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { resolveLocaleMapValue } from '@/utils/localeMapCopy';
@@ -73,18 +74,18 @@ interface PlanPriceDisplay {
 const buildPriceDisplay = (
   amountJpy: number,
   amountUsd: number,
-  isEnglishCopy: boolean,
+  locale: AppLocale,
   billingCurrency: BillingCurrency,
 ): PlanPriceDisplay => {
   if (billingCurrency === 'USD') {
     return {
       monthly: formatUsdAmount(amountUsd),
-      monthlySuffix: isEnglishCopy ? '/ month' : '/ 月',
+      monthlySuffix: translate(locale, 'billing', 'pricing.perMonth'),
     };
   }
   return {
     monthly: formatAmountForCurrency(amountJpy, 'JPY'),
-    monthlySuffix: isEnglishCopy ? '/ month (tax incl.)' : '/月（税込）',
+    monthlySuffix: translate(locale, 'billing', 'pricing.perMonthTaxIncl'),
   };
 };
 
@@ -139,6 +140,9 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
     preferredLocale: profile?.preferred_locale ?? null,
   });
 
+  const { t: tBilling } = useTranslation(audienceLocale, 'billing');
+  const { t: tCommon } = useTranslation(audienceLocale, 'common');
+  const { t: tAccount } = useTranslation(audienceLocale, 'account');
   const localeCode = isEnglishCopy ? 'en' : 'ja';
   const { billingPayload: membershipPayload } = useBillingAwareMembership(localeCode);
 
@@ -204,10 +208,10 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
       buildPriceDisplay(
         PREMIUM_PRICING_JPY.monthly,
         PREMIUM_PRICING_USD.monthly,
-        isEnglishCopy,
+        audienceLocale,
         billingCurrency,
       ),
-    [isEnglishCopy, billingCurrency],
+    [audienceLocale, billingCurrency],
   );
 
   const bundlePrices = useMemo(
@@ -215,10 +219,10 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
       buildPriceDisplay(
         BUNDLE_PRICING_JPY.monthly,
         BUNDLE_PRICING_USD.monthly,
-        isEnglishCopy,
+        audienceLocale,
         billingCurrency,
       ),
-    [isEnglishCopy, billingCurrency],
+    [audienceLocale, billingCurrency],
   );
 
   const freeFeatures = useMemo(
@@ -328,7 +332,7 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
 
   const startPremiumFlow = (): void => {
     if (!profile) {
-      alert(isEnglishCopy ? 'You need to log in first.' : 'ログインが必要です');
+      alert(tAccount('mypage.loginRequired'));
       return;
     }
     if (profile.rank === 'free' && !isPaidPremiumOnly && !hasActiveCoachingSub) {
@@ -341,7 +345,7 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
 
   const startBundleFlow = (): void => {
     if (!profile) {
-      alert(isEnglishCopy ? 'You need to log in first.' : 'ログインが必要です');
+      alert(tAccount('mypage.loginRequired'));
       return;
     }
     if (hasActiveCoachingSub) {
@@ -369,9 +373,7 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
       <div className="w-full h-full flex items-center justify-center p-8">
         <div className="text-center text-gray-400">
           <p>
-            {isEnglishCopy
-              ? 'To manage or upgrade your subscription, use the iOS app or go to Settings → Apple ID → Subscriptions.'
-              : 'サブスクリプションの確認・変更・解約は、iOS アプリ内または設定 → Apple ID → サブスクリプションから行えます。'}
+            {tBilling('pricing.iosManageNote')}
           </p>
         </div>
       </div>
@@ -384,21 +386,13 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
         <div className="text-center max-w-md space-y-3">
           <div className="text-orange-400 text-lg font-bold">
             {isApplePaymentRetry
-              ? isEnglishCopy
-                ? 'App Store payment retry in progress'
-                : 'App Store でお支払い再試行中'
-              : isEnglishCopy
-                ? 'Subscribed via iOS app'
-                : 'iOS版アプリでサブスクリプション契約中'}
+              ? tBilling('pricing.appStoreRetryTitle')
+              : tBilling('pricing.iosSubscribedTitle')}
           </div>
           <p className="text-gray-300 text-sm leading-relaxed">
             {isApplePaymentRetry
-              ? isEnglishCopy
-                ? 'Your App Store subscription is currently retrying payment, so Web checkout is unavailable. Please review or update your payment method in Settings → Apple ID → Subscriptions.'
-                : 'iOS版アプリ（App Store）でのお支払い再試行中のため、Web からは新規契約できません。端末の 設定 → Apple ID → サブスクリプション からお支払い方法を確認・更新してください。'
-              : isEnglishCopy
-                ? 'Your subscription is active through the iOS app. Please manage or upgrade to Premium + Coaching inside the iOS app, or via Settings → Apple ID → Subscriptions.'
-                : 'iOS版アプリでサブスクリプション契約中のため、上位プラン（プレミアム＋コーチング）への変更や管理は iOS アプリ内、または端末の 設定 → Apple ID → サブスクリプション から行ってください。'}
+              ? tBilling('pricing.appStoreRetryBody')
+              : tBilling('pricing.iosSubscribedBody')}
           </p>
         </div>
       </div>
@@ -407,24 +401,14 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
 
   const pageTitle =
     mode === 'checkout'
-      ? isEnglishCopy
-        ? 'Choose your plan'
-        : 'プランを選択'
-      : isEnglishCopy
-        ? 'Plan comparison'
-        : 'プラン比較';
+      ? tBilling('pricing.choosePlan')
+      : tBilling('pricing.planComparison');
 
-  const leadCopy = isEnglishCopy
-    ? 'Unlock every game with Premium, or go further with Premium + Personal Coaching.'
-    : 'プレミアムで全ゲームを開放。プレミアム＋個別コーチングなら、専属の練習プランと教材まで。';
+  const leadCopy = tBilling('pricing.leadCopy');
 
   const bundlePriceDetail = canStartCoachingAddon
-    ? isEnglishCopy
-      ? 'Upgrade immediately from monthly Premium (prorated difference billed now)'
-      : '月額プレミアムから即時アップグレード可（差額のみ日割り請求）'
-    : isEnglishCopy
-      ? 'All Premium features + Personal Coaching in one monthly plan'
-      : 'Premium全機能＋個別コーチングを1つの上位プランで提供';
+    ? tBilling('pricing.upgradeImmediateNote')
+    : tBilling('pricing.bundleSubtitle');
 
   const campaignTexts = checkout.activeCampaignTexts;
   const campaignBody =
@@ -484,56 +468,30 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
     (!isPaidPremiumOnly && canCheckoutBundle && isTaxUnsupportedRegion);
 
   const premiumCtaLabel = isPaidPremiumOnly
-    ? isEnglishCopy
-      ? 'Current plan'
-      : '現在のプラン'
+    ? tBilling('pricing.currentPlan')
     : hasActiveCoachingSub
-      ? isEnglishCopy
-        ? 'Included in your plan'
-        : '上位プランに含まれます'
+      ? tBilling('pricing.includedInPlan')
       : isTaxUnsupportedRegion
-        ? isEnglishCopy
-          ? 'Unavailable on Web in your region'
-          : 'お住まいの地域では Web 決済非対応'
-        : isEnglishCopy
-          ? 'Start Premium'
-          : 'プレミアムを始める';
+        ? tBilling('pricing.unavailableWebRegion')
+        : tBilling('pricing.startPremium');
 
   const bundleCtaLabel = hasActiveCoachingSub
-    ? isEnglishCopy
-      ? 'Current plan'
-      : '現在のプラン'
+    ? tBilling('pricing.currentPlan')
     : isPaidPremiumOnly
       ? canStartCoachingAddon && canCheckoutCoaching
-        ? isEnglishCopy
-          ? 'Upgrade to Premium + Coaching'
-          : '上位プランへアップグレード'
-        : isEnglishCopy
-          ? 'View coaching'
-          : 'コーチングを見る'
+        ? tBilling('pricing.upgradeToHigherPlan')
+        : tBilling('pricing.viewCoaching')
       : canCheckoutBundle
         ? isTaxUnsupportedRegion
-          ? isEnglishCopy
-            ? 'Unavailable on Web in your region'
-            : 'お住まいの地域では Web 決済非対応'
+          ? tBilling('pricing.unavailableWebRegion')
           : checkout.redirecting
-            ? isEnglishCopy
-              ? 'Redirecting to checkout...'
-              : 'チェックアウトへ移動中...'
+            ? tBilling('pricing.redirectingCheckout')
             : checkout.loading
-              ? isEnglishCopy
-                ? 'Processing...'
-                : '処理中...'
+              ? tCommon('common.processing')
               : !trialUsedPreview
-                ? isEnglishCopy
-                  ? 'Start 7-day free trial'
-                  : '7日間無料で始める'
-                : isEnglishCopy
-                  ? 'Start Premium + Coaching'
-                  : 'プレミアム＋コーチングを始める'
-        : isEnglishCopy
-          ? 'View coaching'
-          : 'コーチングを見る';
+                ? tBilling('pricing.startFreeTrial7')
+                : tBilling('pricing.startBundle')
+        : tBilling('pricing.viewCoaching');
 
   return (
     <div className="w-full h-full flex flex-col overflow-hidden text-white">
@@ -549,7 +507,7 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
               onClick={handleBack}
             >
               <FaArrowLeft className="w-3 h-3" aria-hidden />
-              {isEnglishCopy ? 'Back' : '戻る'}
+              {tCommon('common.back')}
             </button>
           </div>
 
@@ -580,7 +538,7 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
               </div>
             ) : (
               <span className="iap-eyebrow mb-3 inline-block">
-                {isEnglishCopy ? 'Plans' : 'プラン'}
+                {tBilling('pricing.plansHeading')}
               </span>
             )}
             {showCampaignHero ? (
@@ -598,9 +556,7 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
               className="mt-3 text-xs max-w-xl mx-auto"
               style={{ color: 'var(--lp-ink-muted)' }}
             >
-              {isEnglishCopy
-                ? `Free includes ${freeFeatures.join(' · ')}.`
-                : `フリーには ${freeFeatures.join('・')} が含まれます。`}
+              {tBilling('pricing.freeIncludes', { features: freeFeatures.join(audienceLocale === 'ja' ? '・' : ' · ') })}
             </p>
           </div>
 
@@ -613,11 +569,11 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
             >
               <div className="flex min-h-8 items-end justify-center pb-3">
                 <span className="iap-pill iap-pill-muted">
-                  {isEnglishCopy ? 'Standard' : 'スタンダード'}
+                  {tBilling('pricing.standardBadge')}
                 </span>
               </div>
               <h2 className="text-lg font-bold" style={{ color: 'var(--lp-ink)' }}>
-                {isEnglishCopy ? 'Premium' : 'プレミアム'}
+                {tBilling('pricing.premiumName')}
               </h2>
               <p className="mt-3 iap-price text-4xl" style={{ color: 'var(--lp-ink)' }}>
                 {premiumPrices.monthly}
@@ -646,12 +602,8 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
               <div className="iap-pill-row">
                 <span className="iap-pill">
                   {!hasActiveCoachingSub && !isPaidPremiumOnly && !trialUsedPreview
-                    ? isEnglishCopy
-                      ? 'Recommended · 7-day free trial'
-                      : 'おすすめ · 7日間無料'
-                    : isEnglishCopy
-                      ? 'Recommended'
-                      : 'おすすめ'}
+                    ? tBilling('pricing.recommendedTrial7')
+                    : tBilling('pricing.recommended')}
                 </span>
                 {bundleCampaignCard != null ? (
                   <span className="iap-pill iap-pill-limited">
@@ -660,7 +612,7 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
                 ) : null}
               </div>
               <h2 className="text-lg font-bold" style={{ color: 'var(--lp-gold-deep)' }}>
-                {isEnglishCopy ? 'Premium + Coaching' : 'プレミアム＋コーチング'}
+                {tBilling('pricing.bundleName')}
               </h2>
               {bundleCampaignCard != null ? (
                 <div className="mt-3">
@@ -722,9 +674,7 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
                     style={{ color: 'var(--lp-gold-deep)' }}
                   >
                     <FaTag className="w-3 h-3 shrink-0" aria-hidden />
-                    {isEnglishCopy
-                      ? 'Discount applied automatically at checkout'
-                      : '割引は決済画面で自動適用されます'}
+                    {tBilling('pricing.discountAutoApplied')}
                   </p>
                   {campaignBody ? (
                     <p
@@ -739,9 +689,7 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
 
               {checkout.billingPending && (
                 <p role="status" className="text-center text-xs" style={{ color: 'var(--lp-ink-muted)' }}>
-                  {isEnglishCopy
-                    ? 'Checking your subscription status...'
-                    : '契約状態を確認しています...'}
+                  {tBilling('pricing.checkingStatus')}
                 </p>
               )}
 
@@ -751,9 +699,7 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
                   className="rounded-xl border border-rose-500/45 bg-rose-950/40 px-4 py-3 text-xs text-rose-100 space-y-2"
                 >
                   <p>
-                    {isEnglishCopy
-                      ? 'Could not verify your subscription status. Please reload and try again.'
-                      : '契約状態を確認できませんでした。再読み込みしてお試しください。'}
+                    {tBilling('pricing.verifyStatusFailed')}
                   </p>
                   <button
                     type="button"
@@ -761,7 +707,7 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
                     onClick={checkout.retryBilling}
                     disabled={checkout.checkoutBusy}
                   >
-                    {isEnglishCopy ? 'Retry' : '再試行'}
+                    {tCommon('common.retry')}
                   </button>
                 </div>
               )}
@@ -769,9 +715,7 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
               {checkout.showRegionSyncButton && (
                 <div className="rounded-xl border border-sky-500/40 bg-sky-950/35 px-4 py-3 space-y-2">
                   <p className="text-xs text-sky-100 leading-relaxed iap-keep">
-                    {isEnglishCopy
-                      ? `Your account region/currency does not match your current location (${checkout.normalizedGeoCountry} / ${checkout.expectedSyncCurrency}).`
-                      : `アカウントの居住国・課金通貨が現在の接続地域（${checkout.normalizedGeoCountry} / ${checkout.expectedSyncCurrency}）と一致していません。`}
+                    {tBilling('pricing.regionMismatchNotice', { country: checkout.normalizedGeoCountry ?? '', currency: checkout.expectedSyncCurrency ?? '' })}
                   </p>
                   <button
                     type="button"
@@ -780,12 +724,8 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
                     onClick={() => void checkout.handleSyncRegion()}
                   >
                     {checkout.syncingRegion
-                      ? isEnglishCopy
-                        ? 'Syncing region...'
-                        : '地域設定を更新中...'
-                      : isEnglishCopy
-                        ? `Sync account to ${checkout.normalizedGeoCountry} (${checkout.expectedSyncCurrency})`
-                        : `現在の地域（${checkout.normalizedGeoCountry} / ${checkout.expectedSyncCurrency}）に合わせる`}
+                      ? tBilling('pricing.syncingRegion')
+                      : tBilling('pricing.syncRegionButton', { country: checkout.normalizedGeoCountry ?? '', currency: checkout.expectedSyncCurrency ?? '' })}
                   </button>
                 </div>
               )}
@@ -822,9 +762,7 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
               className="mt-6 rounded-xl border border-amber-500/45 bg-amber-950/35 px-4 py-3 text-xs text-amber-100 max-w-2xl mx-auto text-center space-y-1"
             >
               <p className="font-semibold text-amber-200">
-                {isEnglishCopy
-                  ? `Web checkout unavailable (${effectiveBillingCountry ?? 'Unsupported region'})`
-                  : `Web 決済対象外地域（${effectiveBillingCountry ?? '非対応地域'}）`}
+                {tBilling('pricing.webCheckoutUnavailableTitle', { region: effectiveBillingCountry ?? tBilling('pricing.unsupportedRegionFallback') })}
               </p>
               <p>
                 {translate(audienceLocale, 'billing', 'regionBlock.unsupported_region_tax')}
@@ -837,18 +775,20 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
             style={{ color: 'var(--lp-ink-muted)' }}
           >
             {billingCurrency === 'USD'
-              ? isEnglishCopy
-                ? `Prices shown in USD. Premium ${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}/mo · Premium + Coaching ${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}/mo.`
-                : `表示価格は USD です。プレミアム ${formatUsdAmount(PREMIUM_PRICING_USD.monthly)}/月 · プレミアム＋コーチング ${formatUsdAmount(BUNDLE_PRICING_USD.monthly)}/月。`
-              : isEnglishCopy
-                ? `Prices shown in JPY (tax incl.). Premium ¥${PREMIUM_PRICING_JPY.monthly.toLocaleString('en-US')}/mo · Premium + Coaching ¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('en-US')}/mo.`
-                : `表示価格は円（税込）です。プレミアム 月額¥${PREMIUM_PRICING_JPY.monthly.toLocaleString('ja-JP')} · プレミアム＋コーチング 月額¥${BUNDLE_PRICING_JPY.monthly.toLocaleString('ja-JP')}。`}
+              ? tBilling('pricing.footerUsd', {
+                  premium: formatUsdAmount(PREMIUM_PRICING_USD.monthly),
+                  bundle: formatUsdAmount(BUNDLE_PRICING_USD.monthly),
+                })
+              : tBilling('pricing.footerJpy', {
+                  premium: PREMIUM_PRICING_JPY.monthly.toLocaleString(audienceLocale === 'ja' ? 'ja-JP' : 'en-US'),
+                  bundle: BUNDLE_PRICING_JPY.monthly.toLocaleString(audienceLocale === 'ja' ? 'ja-JP' : 'en-US'),
+                })}
           </p>
 
           {mode === 'view' && (
             <div className="text-center mt-8">
               <button type="button" className="iap-btn-outline max-w-xs mx-auto" onClick={handleBack}>
-                {isEnglishCopy ? 'Back' : '戻る'}
+                {tCommon('common.back')}
               </button>
             </div>
           )}

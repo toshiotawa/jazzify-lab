@@ -1,5 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import { FaChevronDown, FaChevronUp, FaLock } from 'react-icons/fa';
+import { useTranslation } from '@/i18n/useTranslation';
+import type { AppLocale } from '@/i18n/locales';
 import type { CoachingCycle, CoachingDay } from '@/platform/supabaseCoachingHub';
 import type { CoachingDayProgressInput } from '@/utils/coachingProgression';
 import {
@@ -21,6 +24,7 @@ interface CoachingBlockScheduleProps {
   readonly selectedDayId: string | null;
   readonly currentLessonDayId: string | null;
   readonly isEnglishCopy: boolean;
+  readonly locale?: AppLocale;
   readonly onSelectDay: (dayId: string) => void;
   readonly layout: 'sidebar' | 'sheet';
 }
@@ -40,9 +44,10 @@ const CoachingDayGrid: React.FC<{
   readonly selectedDayId: string | null;
   readonly currentLessonDayId: string | null;
   readonly userTodayIso: string;
-  readonly isEnglishCopy: boolean;
+  readonly locale: AppLocale;
   readonly onSelectDay: (dayId: string) => void;
-}> = ({ slots, selectedDayId, currentLessonDayId, userTodayIso, isEnglishCopy, onSelectDay }) => {
+}> = ({ slots, selectedDayId, currentLessonDayId, userTodayIso, locale, onSelectDay }) => {
+  const { t } = useTranslation(locale, 'coaching');
   const note = coachingUnpublishedNote(slots, userTodayIso);
   const selectable = (slot: CoachingBlockDaySlot): boolean =>
     slot.dayId !== null &&
@@ -53,8 +58,8 @@ const CoachingDayGrid: React.FC<{
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between text-xs text-gray-400">
-        <span>{isEnglishCopy ? 'Pick a step' : 'ステップを選ぶ'}</span>
-        <span>{isEnglishCopy ? '14 steps' : '全14ステップ'}</span>
+        <span>{t('schedule.pickStep')}</span>
+        <span>{t('schedule.totalSteps')}</span>
       </div>
       <div className="grid grid-cols-7 gap-1.5">
         {slots.map((slot) => {
@@ -107,7 +112,7 @@ const CoachingDayGrid: React.FC<{
                     isSelected ? 'text-violet-200' : 'text-violet-300',
                   )}
                 >
-                  {isEnglishCopy ? 'Now' : '挑戦中'}
+                  {t('schedule.now')}
                 </span>
               ) : null}
             </button>
@@ -117,17 +122,17 @@ const CoachingDayGrid: React.FC<{
       {note ? (
         <p className="flex items-center gap-2 text-xs text-gray-400">
           <FaLock className="shrink-0 opacity-70" aria-hidden />
-          {coachingUnpublishedNoteText(note, isEnglishCopy)}
+          {coachingUnpublishedNoteText(note, locale)}
         </p>
       ) : null}
       <div className="flex flex-wrap items-center gap-3 text-[11px] text-gray-400">
         <span className="inline-flex items-center gap-1">
           <span className="font-extrabold text-emerald-400" aria-hidden>○</span>
-          {isEnglishCopy ? 'Cleared' : '完全クリア'}
+          {t('schedule.cleared')}
         </span>
         <span className="inline-flex items-center gap-1">
           <span className="font-extrabold text-amber-300" aria-hidden>△</span>
-          {isEnglishCopy ? 'Partial' : '一部クリア'}
+          {t('schedule.partial')}
         </span>
       </div>
     </div>
@@ -141,9 +146,12 @@ const CoachingBlockSchedule: React.FC<CoachingBlockScheduleProps> = ({
   selectedDayId,
   currentLessonDayId,
   isEnglishCopy,
+  locale,
   onSelectDay,
   layout,
 }) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
+  const { t } = useTranslation(resolvedLocale, 'coaching');
   const orderedCycles = useMemo(
     () => [...cycles].sort((a, b) => b.cycle_number - a.cycle_number),
     [cycles],
@@ -169,7 +177,7 @@ const CoachingBlockSchedule: React.FC<CoachingBlockScheduleProps> = ({
   const daysForCycle = (cycleId: string): CoachingDay[] =>
     allDays.filter((day) => day.cycle_id === cycleId);
 
-  const sidebarTitle = isEnglishCopy ? 'Blocks & steps' : 'ブロックとステップ';
+  const sidebarTitle = t('schedule.title');
 
   return (
     <div className={cn(layout === 'sidebar' && 'space-y-3')}>
@@ -183,7 +191,7 @@ const CoachingBlockSchedule: React.FC<CoachingBlockScheduleProps> = ({
           const slots = buildCoachingBlockDaySlots(cycle.start_date, progress, userTodayIso);
           const stepProgress = coachingBlockStepProgress(progress, userTodayIso);
           const isOpen = expanded[cycle.id] === true;
-          const statusBadge = coachingCycleStatusBadge(cycle.status, isEnglishCopy);
+          const statusBadge = coachingCycleStatusBadge(cycle.status, resolvedLocale);
           const goal = isEnglishCopy
             ? cycle.goal_summary_en || cycle.goal_summary
             : cycle.goal_summary;
@@ -201,7 +209,7 @@ const CoachingBlockSchedule: React.FC<CoachingBlockScheduleProps> = ({
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-bold">
-                      {coachingBlockNumberLabel(cycle.cycle_number, isEnglishCopy)}
+                      {coachingBlockNumberLabel(cycle.cycle_number, resolvedLocale)}
                     </span>
                     {statusBadge ? (
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-600/30 text-violet-200">
@@ -210,7 +218,7 @@ const CoachingBlockSchedule: React.FC<CoachingBlockScheduleProps> = ({
                     ) : null}
                   </div>
                   <p className="text-xs text-gray-400 mt-0.5">
-                    {coachingBlockStepProgressLabel(stepProgress, isEnglishCopy)}
+                    {coachingBlockStepProgressLabel(stepProgress, resolvedLocale)}
                   </p>
                   {isOpen ? (
                     <p className="text-xs text-gray-300 mt-2 leading-snug">{goal}</p>
@@ -231,7 +239,7 @@ const CoachingBlockSchedule: React.FC<CoachingBlockScheduleProps> = ({
                     selectedDayId={selectedDayId}
                     currentLessonDayId={currentLessonDayId}
                     userTodayIso={userTodayIso}
-                    isEnglishCopy={isEnglishCopy}
+                    locale={resolvedLocale}
                     onSelectDay={onSelectDay}
                   />
                 </div>

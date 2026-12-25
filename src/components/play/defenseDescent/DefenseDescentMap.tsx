@@ -1,4 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import {
   fetchPlayMapBlocks,
   fetchPlayMapNodeClears,
@@ -34,6 +37,7 @@ const DEFENSE_MAP_TIER = 'advanced' as const;
 
 interface DefenseDescentMapProps {
   isEnglishCopy: boolean;
+  locale?: AppLocale;
   isPremiumMember: boolean;
   onSelectNode: (node: PlayMapNode, practiceMode: boolean) => void;
   onSelectQuestNode: (node: PlayMapNode) => void;
@@ -70,6 +74,7 @@ const preloadDescentImages = (): Promise<void> => {
 
 const DefenseDescentMap: React.FC<DefenseDescentMapProps> = ({
   isEnglishCopy,
+  locale,
   isPremiumMember,
   onSelectNode,
   onSelectQuestNode,
@@ -77,6 +82,8 @@ const DefenseDescentMap: React.FC<DefenseDescentMapProps> = ({
   pendingSelectNodeId,
   onPendingSelectNodeConsumed,
 }) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
+  const { t } = useTranslation(resolvedLocale, 'game');
   const [blocks, setBlocks] = useState<Awaited<ReturnType<typeof fetchPlayMapBlocks>>>([]);
   const [nodes, setNodes] = useState<Awaited<ReturnType<typeof fetchPlayMapNodes>>>([]);
   const [clears, setClears] = useState<Awaited<ReturnType<typeof fetchPlayMapNodeClears>>>([]);
@@ -535,9 +542,7 @@ const DefenseDescentMap: React.FC<DefenseDescentMapProps> = ({
 
           {lockedNotice && !selectedNode && (
             <div className="border-t border-white/10 bg-slate-950/95 p-4 text-xs text-amber-200">
-              {isEnglishCopy
-                ? 'Clear the previous stage or quest to unlock the next node.'
-                : '前のステージ／クエストをクリアすると解放されます。'}
+              {t('play.clearPrevFirst')}
             </div>
           )}
         </div>
@@ -569,7 +574,7 @@ const DefenseDescentMap: React.FC<DefenseDescentMapProps> = ({
         <div className="fixed inset-0 z-40 flex items-end md:hidden" role="dialog" aria-modal="true">
           <button
             type="button"
-            aria-label={isEnglishCopy ? 'Close node detail' : 'ノード詳細を閉じる'}
+            aria-label={t('play.closeNodeDetail')}
             className="absolute inset-0 bg-black/70"
             onClick={() => setIsMobileDetailOpen(false)}
           />
@@ -580,7 +585,7 @@ const DefenseDescentMap: React.FC<DefenseDescentMapProps> = ({
             <button
               type="button"
               onClick={() => setIsMobileDetailOpen(false)}
-              aria-label={isEnglishCopy ? 'Close' : '閉じる'}
+              aria-label={t('controls.close')}
               className="absolute right-3 top-3 z-10 rounded-full bg-black/40 px-2 py-1 text-xs text-gray-200 hover:bg-black/60"
             >
               ✕

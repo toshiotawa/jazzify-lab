@@ -1,0 +1,2 @@
+/* Microphone permission (system dialog when WebView requests getUserMedia) */
+"NSMicrophoneUsageDescription" = "음정 감지를 위해 마이크를 사용하여 연주 소리를 녹음합니다.";

@@ -43,7 +43,8 @@ import {
 import { TUTORIAL_STAGE_DEFINITION } from '@/components/survival/tutorial/tutorialOnboardingChords';
 import { useAuthStore } from '@/stores/authStore';
 import { FantasySoundManager } from '@/utils/FantasySoundManager';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import type { TutorialLocalizedText } from '@/components/survival/tutorial/tutorialScriptTypes';
 import { survivalTutorialLocalized } from '@/components/survival/tutorial/survivalTutorialV3Locales';
 import { SurvivalTutorialSeamlessSceneHost } from '@/components/survival/tutorial/SurvivalTutorialSeamlessSceneHost';
@@ -94,6 +95,12 @@ export const SurvivalLessonTutorialExperience: React.FC<
   onExit,
 }) => {
   const profile = useAuthStore((s) => s.profile);
+  const audienceLocale = resolveAudienceLocale({
+    preferredLocale: profile?.preferred_locale,
+    country: profile?.country,
+    rank: profile?.rank,
+  });
+  const { t } = useTranslation(audienceLocale, 'game');
   const isEnglishCopy = shouldUseEnglishCopy({
     preferredLocale: profile?.preferred_locale,
     country: profile?.country,
@@ -464,6 +471,7 @@ export const SurvivalLessonTutorialExperience: React.FC<
     startDemoBgmFromStartRef.current = startDemoBgmFromStart;
     return {
       isEnglishCopy,
+      locale: audienceLocale,
       ui: tutorialV3Payload.ui,
       setCharacterText: setV3CharacterText,
       setNarrationText: setV3NarrationText,
@@ -516,7 +524,7 @@ export const SurvivalLessonTutorialExperience: React.FC<
         }
       },
     };
-  }, [tutorialV3Payload, isEnglishCopy, finalizeLesson, onLessonTutorialCompleted, waitForTapOrTimeout]);
+  }, [tutorialV3Payload, isEnglishCopy, audienceLocale, finalizeLesson, onLessonTutorialCompleted, waitForTapOrTimeout]);
 
   const flushV3TapAdvance = useCallback(() => {
     v3TapResolverRef.current?.();
@@ -528,8 +536,8 @@ export const SurvivalLessonTutorialExperience: React.FC<
       setV2CharacterText(line.trim());
       return;
     }
-    setV2CharacterText(survivalTutorialLocalized(line, isEnglishCopy).trim());
-  }, [isEnglishCopy]);
+    setV2CharacterText(survivalTutorialLocalized(line, audienceLocale).trim());
+  }, [audienceLocale]);
 
   const onScenarioHandleReady = useCallback(
     (handle: SurvivalScenarioHandle) => {
@@ -612,6 +620,7 @@ export const SurvivalLessonTutorialExperience: React.FC<
 
         const params: RunTutorialIiViScriptParams = {
           isEnglishCopy,
+          locale: audienceLocale,
           ui: {
             setCharacterText: setRunnerCharacterOverlay,
             setNarrationText,
@@ -650,7 +659,7 @@ export const SurvivalLessonTutorialExperience: React.FC<
 
       void run();
     },
-    [finalizeLesson, gate, isEnglishCopy, loadedScript, scriptId, setRunnerCharacterOverlay, tutorialV3Payload],
+    [finalizeLesson, gate, isEnglishCopy, audienceLocale, loadedScript, scriptId, setRunnerCharacterOverlay, tutorialV3Payload],
   );
 
   const gameScreenKey = useMemo(
@@ -673,7 +682,7 @@ export const SurvivalLessonTutorialExperience: React.FC<
   if (gate === 'loading') {
     return (
       <div className="flex h-full min-h-[var(--dvh,100dvh)] w-full flex-col items-center justify-center gap-4 bg-black text-white">
-        <span className="text-sm">{isEnglishCopy ? 'Loading…' : '読み込み中…'}</span>
+        <span className="text-sm">{t('tutorial.loading')}</span>
       </div>
     );
   }
@@ -682,14 +691,14 @@ export const SurvivalLessonTutorialExperience: React.FC<
     return (
       <div className="flex h-full min-h-[var(--dvh,100dvh)] w-full flex-col items-center justify-center gap-4 bg-black px-6 text-center text-white">
         <p className="text-base font-semibold">
-          {isEnglishCopy ? 'Tutorial is not available for this lesson yet.' : 'この課題用のガイドはまだ準備中です。'}
+          {t('tutorial.unavailableLesson')}
         </p>
         <button
           type="button"
           onClick={() => onExit()}
           className="rounded-lg bg-gray-700 px-4 py-2 text-sm hover:bg-gray-600"
         >
-          {isEnglishCopy ? 'Back' : '戻る'}
+          {t('tutorial.back')}
         </button>
       </div>
     );
@@ -718,7 +727,7 @@ export const SurvivalLessonTutorialExperience: React.FC<
             onClick={() => handleSkip()}
             className="absolute right-[max(12px,env(safe-area-inset-right))] top-[max(12px,env(safe-area-inset-top))] z-[115] rounded-lg border border-white/20 bg-black/70 px-3 py-1.5 text-xs font-bold text-white hover:bg-black/90"
           >
-            {isEnglishCopy ? 'Exit' : '退出'}
+            {t('tutorial.exit')}
           </button>
         ) : null}
 
@@ -766,7 +775,7 @@ export const SurvivalLessonTutorialExperience: React.FC<
           <>
             <button
               type="button"
-              aria-label={isEnglishCopy ? 'Continue' : '次へ'}
+              aria-label={t('tutorial.continue')}
               className="absolute inset-x-0 top-0 bottom-36 z-[110] cursor-pointer bg-transparent"
               onClick={flushV3TapAdvance}
             />
@@ -781,7 +790,7 @@ export const SurvivalLessonTutorialExperience: React.FC<
               onClick={handleV3FinishCta}
               className="rounded-xl bg-purple-600 px-8 py-4 text-lg font-bold text-white shadow-lg hover:bg-purple-500"
             >
-              {survivalTutorialFinishCtaLabel(isEnglishCopy)}
+              {survivalTutorialFinishCtaLabel(audienceLocale)}
             </button>
           </div>
         ) : null}
@@ -827,7 +836,7 @@ export const SurvivalLessonTutorialExperience: React.FC<
         showCta={showCta}
         showSkip={showSkip}
         isEnglishCopy={isEnglishCopy}
-        ctaLabel={survivalTutorialDemoPlayCtaLabel(isEnglishCopy)}
+        ctaLabel={survivalTutorialDemoPlayCtaLabel(audienceLocale)}
         onCta={handleCta}
         onSkip={handleSkip}
       />

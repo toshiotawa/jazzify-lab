@@ -1,3 +1,4 @@
+import { translate } from '@/i18n';
 import React, { useEffect, useState } from 'react';
 import type { SurvivalLessonCompositeConfig, SurvivalLessonOverrides } from '@/types';
 import type { SurvivalMapCategory } from '@/components/survival/SurvivalTypes';
@@ -51,7 +52,7 @@ export const SurvivalRequirementDetailLines: React.FC<SurvivalRequirementDetailL
       const stageDef = survivalDisplay.lessonSongHasInlineComposite(survivalCompositeConfig)
         && survivalCompositeConfig
         ? survivalDisplay.buildLessonCompositeStageDefinition(
-          title ?? '複合フレーズ課題',
+          title ?? translate(isEnglishCopy ? 'en' : 'ja', 'learning', 'survivalReq.defaultTitle'),
           titleEn ?? 'Composite phrase lesson',
           survivalCompositeConfig,
         )
@@ -66,7 +67,7 @@ export const SurvivalRequirementDetailLines: React.FC<SurvivalRequirementDetailL
 
       const isBossEncounter = survivalDefs.survivalStageUsesCompositePhrasePattern(stageDef)
         || stageDef.blockKey === 'lesson_composite'
-        || survivalDefs.formatSurvivalEncounterLabel(stageDef, isEnglishCopy) === (isEnglishCopy ? 'Boss' : 'ボス');
+        || survivalDefs.formatSurvivalEncounterLabel(stageDef, isEnglishCopy) === (translate(isEnglishCopy ? 'en' : 'ja', 'learning', 'survivalReq.boss'));
       const timeLimitSec = survivalLessonOverrides?.timeLimitSec ?? survivalDefs.STAGE_TIME_LIMIT_SECONDS;
       const killQuota = survivalLessonOverrides?.killQuota
         ?? firstBlock.getStageKillQuotaForStage(stageDef);
@@ -111,9 +112,7 @@ export const SurvivalRequirementDetailLines: React.FC<SurvivalRequirementDetailL
     return (
       <div className="mb-3 text-sm">
         <div className="text-gray-500 text-xs mt-1">
-          {isEnglishCopy
-            ? 'Stage not configured (check map/stage number or composite config).'
-            : 'ステージ未設定（マップと番号、または複合フレーズ設定を確認してください）'}
+          {translate(isEnglishCopy ? 'en' : 'ja', 'learning', 'survivalReq.unconfigured')}
         </div>
       </div>
     );

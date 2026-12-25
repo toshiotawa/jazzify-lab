@@ -233,6 +233,7 @@ const CodeRunMapMain: React.FC = () => {
       <GameHeader />
       <CodeRunDescentMap
         isEnglishCopy={isEnglishCopy}
+        locale={audienceLocale}
         isPremiumMember={isPremiumMember}
         onSelectNode={(node) => { void startFromNode(node); }}
         onSelectQuestNode={(node) => { void startFromNode(node); }}

@@ -1,0 +1,2 @@
+/* Microphone permission (system dialog when WebView requests getUserMedia) */
+"NSMicrophoneUsageDescription" = "El micrófono se utiliza para captar tu interpretación y detectar la afinación.";

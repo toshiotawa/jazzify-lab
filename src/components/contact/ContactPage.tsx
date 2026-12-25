@@ -4,7 +4,7 @@ import SiteFooter from '@/components/common/SiteFooter';
 import { getContactPageCopy } from '@/components/contact/contactContent';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import PublicPageHelmet from '@/components/seo/PublicPageHelmet';
 import { getSupabaseClient } from '@/platform/supabaseClient';
 import { normalizeContactInput, validateContactInput } from '@/utils/contactSubmission';
@@ -20,8 +20,13 @@ const ContactPage: React.FC = () => {
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
-  const copy = getContactPageCopy(isEnglishCopy ? 'en' : 'ja');
-  const locale = isEnglishCopy ? 'en' : 'ja';
+  const audienceLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale,
+  });
+  const copy = getContactPageCopy(audienceLocale);
+  const locale = audienceLocale;
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -103,7 +108,7 @@ const ContactPage: React.FC = () => {
       <PublicPageHelmet
         title={copy.helmetTitle}
         description={copy.seoDescription}
-        htmlLang={isEnglishCopy ? 'en' : 'ja'}
+        htmlLang={audienceLocale}
       />
       <header className="border-b border-white/10 bg-slate-900/80 backdrop-blur">
         <div className="container mx-auto px-6 py-3">

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import {
   SurvivalRankingEntry,
   fetchSurvivalRanking,
@@ -12,7 +13,7 @@ import { useAuthStore } from '@/stores/authStore';
 import GameHeader from '@/components/ui/GameHeader';
 import { DEFAULT_AVATAR_URL } from '@/utils/constants';
 import { FaSearch, FaPlus, FaArrowLeft } from 'react-icons/fa';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { useGeoStore } from '@/stores/geoStore';
 
 type Difficulty = 'veryeasy' | 'easy' | 'normal' | 'hard' | 'extreme';
@@ -42,6 +43,8 @@ const SurvivalRanking: React.FC = () => {
   const { user, profile } = useAuthStore();
   const geoCountry = useGeoStore(state => state.country);
   const isEnglishCopy = shouldUseEnglishCopy({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const audienceLocale = resolveAudienceLocale({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const { t } = useTranslation(audienceLocale, 'community');
 
   useEffect(() => {
     const handler = () => setOpen(window.location.hash === '#survival-ranking');
@@ -111,7 +114,7 @@ const SurvivalRanking: React.FC = () => {
     try {
       const rank = await fetchUserSurvivalRank(difficulty, selectedCharacterId, user.id);
       if (!rank || rank <= 0) {
-        alert(isEnglishCopy ? 'You have no record for this combination.' : 'この組み合わせの記録がありません。');
+        alert(t('ranking.noRecordCombination'));
         return;
       }
       const targetOffset = Math.floor((rank - 1) / PAGE_SIZE) * PAGE_SIZE;
@@ -131,7 +134,7 @@ const SurvivalRanking: React.FC = () => {
         }
       }, 0);
     } catch {
-      alert(isEnglishCopy ? 'Failed to fetch rank.' : '順位の取得に失敗しました。');
+      alert(t('ranking.fetchFailed'));
     }
   };
 
@@ -146,20 +149,20 @@ const SurvivalRanking: React.FC = () => {
       <div className="fixed inset-0 z-40 flex items-center justify-center bg-gradient-game">
         <div className="bg-slate-900 p-6 rounded-lg text-white space-y-4 max-w-md border border-slate-700 shadow-2xl">
           <h4 className="text-lg font-bold text-center">
-            {isEnglishCopy ? 'Login required for rankings' : 'ランキングはログインユーザー専用です'}
+            {t('ranking.loginRequired')}
           </h4>
           <div className="flex flex-col gap-3">
             <button
               className="btn btn-sm btn-primary w-full"
               onClick={() => { window.location.hash = '#login'; }}
             >
-              {isEnglishCopy ? 'Login / Sign up' : 'ログイン / 会員登録'}
+              {t('shared.loginOrSignUp')}
             </button>
             <button
               className="btn btn-sm btn-outline w-full"
               onClick={handleClose}
             >
-              {isEnglishCopy ? 'Back' : '戻る'}
+              {t('ranking.back')}
             </button>
           </div>
         </div>
@@ -167,9 +170,9 @@ const SurvivalRanking: React.FC = () => {
     );
   }
 
-  const findMeText = isEnglishCopy ? 'Find Me' : '自分を探す';
-  const loadMoreText = isEnglishCopy ? 'Load More (50)' : 'さらに読み込む（50件）';
-  const allCharText = isEnglishCopy ? 'All' : '全キャラ';
+  const findMeText = t('ranking.findMe');
+  const loadMoreText = t('ranking.loadMore50');
+  const allCharText = t('ranking.allCharacters');
 
   return (
     <div className="w-full h-full flex flex-col bg-gradient-game text-white">
@@ -185,7 +188,7 @@ const SurvivalRanking: React.FC = () => {
             <FaArrowLeft className="text-sm" />
           </button>
           <h2 className="text-lg font-bold">
-            {isEnglishCopy ? 'Free Play Ranking' : 'フリープレイランキング'}
+            {t('ranking.freePlayTitle')}
           </h2>
         </div>
 
@@ -264,7 +267,7 @@ const SurvivalRanking: React.FC = () => {
           <p className="text-center text-gray-400">Loading...</p>
         ) : entries.length === 0 ? (
           <p className="text-center text-gray-400">
-            {isEnglishCopy ? 'No records yet.' : 'まだ記録がありません。'}
+            {t('ranking.noRecords')}
           </p>
         ) : (
           <div className="overflow-x-auto">
@@ -272,12 +275,12 @@ const SurvivalRanking: React.FC = () => {
               <thead>
                 <tr className="border-b border-slate-700 text-left">
                   <th className="py-3 px-2 min-w-[2.5rem]">#</th>
-                  <th className="py-3 px-2 min-w-[10rem]">{isEnglishCopy ? 'User' : 'ユーザー'}</th>
-                  <th className="py-3 px-2 min-w-[5rem]">{isEnglishCopy ? 'Character' : 'キャラ'}</th>
-                  <th className="py-3 px-2 min-w-[4rem]">{isEnglishCopy ? 'Time' : '生存時間'}</th>
+                  <th className="py-3 px-2 min-w-[10rem]">{t('ranking.colUser')}</th>
+                  <th className="py-3 px-2 min-w-[5rem]">{t('ranking.colCharacter')}</th>
+                  <th className="py-3 px-2 min-w-[4rem]">{t('ranking.colTime')}</th>
                   <th className="py-3 px-2 min-w-[2.5rem]">Lv</th>
-                  <th className="py-3 px-2 min-w-[3rem]">{isEnglishCopy ? 'Kills' : '撃破'}</th>
-                  <th className="py-3 px-2 min-w-[4rem]">{isEnglishCopy ? 'Rank' : 'ランク'}</th>
+                  <th className="py-3 px-2 min-w-[3rem]">{t('ranking.colKills')}</th>
+                  <th className="py-3 px-2 min-w-[4rem]">{t('ranking.colRank')}</th>
                 </tr>
               </thead>
               <tbody>

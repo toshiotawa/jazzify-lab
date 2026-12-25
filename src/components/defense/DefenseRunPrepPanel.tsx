@@ -1,4 +1,6 @@
 import React from 'react';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import type { AppLocale } from '@/i18n/locales';
 import { clampDefenseCallResponseTierLevel } from '@/game/defense/defenseCallResponseTier';
@@ -24,6 +26,8 @@ export const DefenseRunPrepPanel: React.FC<DefenseRunPrepPanelProps> = ({
   onStartPractice,
   onStartPerformance,
 }) => {
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, audienceLocale);
+  const { t } = useTranslation(resolvedLocale, 'game');
   const stageTitle = defenseStageDisplayTitle(stage, audienceLocale);
   const tierLevel = clampDefenseCallResponseTierLevel(stage.difficultyLevel);
   const earnedStars = bestStarRank ?? 0;
@@ -38,9 +42,9 @@ export const DefenseRunPrepPanel: React.FC<DefenseRunPrepPanelProps> = ({
       </div>
       <div className="mt-3 rounded-lg border border-slate-600/60 bg-black/25 p-3 text-left">
         <p className="text-[10px] font-bold tracking-wider text-slate-400">
-          {isEnglishCopy ? 'STAR RANK' : 'クリアランク'}
+          {t('defense.starRank')}
         </p>
-        <p className="mt-1 text-xs text-slate-300" aria-label={isEnglishCopy ? `${earnedStars} of 3 stars` : `星${earnedStars}/3`}>
+        <p className="mt-1 text-xs text-slate-300" aria-label={t('defense.starsAria', { count: earnedStars })}>
           {[1, 2, 3].map((index) => (
             <span
               key={index}
@@ -51,10 +55,10 @@ export const DefenseRunPrepPanel: React.FC<DefenseRunPrepPanelProps> = ({
           ))}
         </p>
         <p className="mt-3 text-[10px] font-bold tracking-wider text-slate-400">
-          {isEnglishCopy ? 'ENDLESS' : 'エンドレスモード'}
+          {t('defense.endlessMode')}
         </p>
         <p className="mt-1 text-xs text-amber-100">
-          {isEnglishCopy ? 'Your best: ' : '自己ベスト撃破数: '}
+          {t('defense.yourBestKo')}
           <span className="font-bold tabular-nums">
             {bestEndlessEnemiesDefeated ?? '—'}
           </span>
@@ -66,14 +70,14 @@ export const DefenseRunPrepPanel: React.FC<DefenseRunPrepPanelProps> = ({
           className="rounded-lg bg-emerald-700 px-4 py-2 text-sm hover:bg-emerald-600"
           onClick={onStartPractice}
         >
-          {isEnglishCopy ? 'Practice' : '練習'}
+          {t('controls.practice')}
         </button>
         <button
           type="button"
           className="rounded-lg bg-indigo-700 px-4 py-2 text-sm hover:bg-indigo-600"
           onClick={onStartPerformance}
         >
-          {isEnglishCopy ? 'Performance' : '本番'}
+          {t('controls.performance')}
         </button>
       </div>
     </section>

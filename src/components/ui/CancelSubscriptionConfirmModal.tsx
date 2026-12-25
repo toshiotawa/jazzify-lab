@@ -1,6 +1,8 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { FaTimes } from 'react-icons/fa';
+import type { AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
 
 export interface CancelSubscriptionConfirmModalProps {
   open: boolean;
@@ -9,6 +11,7 @@ export interface CancelSubscriptionConfirmModalProps {
   productKind?: 'premium' | 'coaching';
   hasBundledCoaching?: boolean;
   isEnglishCopy: boolean;
+  locale?: AppLocale;
   loading: boolean;
   onClose: () => void;
   onConfirm: () => void;
@@ -21,59 +24,40 @@ const CancelSubscriptionConfirmModal: React.FC<CancelSubscriptionConfirmModalPro
   productKind = 'premium',
   hasBundledCoaching = false,
   isEnglishCopy,
+  locale,
   loading,
   onClose,
   onConfirm,
 }) => {
+  const effectiveLocale: AppLocale = locale ?? (isEnglishCopy ? 'en' : 'ja');
+  const { t: tBilling } = useTranslation(effectiveLocale, 'billing');
+  const { t: tCommon } = useTranslation(effectiveLocale, 'common');
+
   if (!open) return null;
 
   const isCoaching = productKind === 'coaching';
 
   const title = isCoaching
-    ? isEnglishCopy
-      ? 'Cancel your coaching subscription?'
-      : '個別コーチングを解約しますか？'
-    : isEnglishCopy
-      ? 'Cancel your subscription?'
-      : 'サブスクリプションを解約しますか？';
+    ? tBilling('cancelModal.titleCoaching')
+    : tBilling('cancelModal.titlePremium');
 
   const bodyLines = isCoaching
-    ? isEnglishCopy
-      ? [
-          'Your downgrade to the monthly Premium plan will be scheduled for the end of the current billing period. You can keep using coaching until then.',
-          periodEndLabel ? `Coaching access until: ${periodEndLabel}` : null,
-        ]
-      : [
-          '現在の請求期間の終了時にプレミアム月額プランへ切り替える予約を行います。期間終了までは個別コーチングを利用でき、Premium契約はそのまま継続されます。',
-          periodEndLabel ? `コーチングの利用期限: ${periodEndLabel}` : null,
-        ]
-    : isEnglishCopy
-      ? [
-          'Your cancellation will be scheduled. You can keep using your current plan until the end of the current billing period.',
-          hasBundledCoaching
-            ? 'Coaching access included in your plan will also end at the end of the current period.'
-            : null,
-          periodEndLabel ? `Access until: ${periodEndLabel}` : null,
-          pendingPlanCode ? 'Your scheduled plan change will also be cancelled.' : null,
-        ]
-      : [
-          '解約を予約しても、現在の請求期間の終了日までは現在のプランを利用できます。期間終了後は自動更新されません。',
-          hasBundledCoaching
-            ? '上位プランに含まれる個別コーチングも同時に期間終了時に解約されます。'
-            : null,
-          periodEndLabel ? `利用期限: ${periodEndLabel}` : null,
-          pendingPlanCode ? '予約中のプラン変更も取り消されます。' : null,
-        ];
+    ? [
+        tBilling('cancelModal.coachingBody'),
+        periodEndLabel ? tBilling('cancelModal.coachingAccessUntil', { date: periodEndLabel }) : null,
+      ]
+    : [
+        tBilling('cancelModal.premiumBody'),
+        hasBundledCoaching ? tBilling('cancelModal.bundledCoachingEnds') : null,
+        periodEndLabel ? tBilling('cancelModal.accessUntil', { date: periodEndLabel }) : null,
+        pendingPlanCode ? tBilling('cancelModal.pendingPlanCancelled') : null,
+      ];
 
-  const cancelLabel = isEnglishCopy ? 'Keep subscription' : '解約しない';
+  const cancelLabel = tBilling('cancelModal.keepSubscription');
   const confirmLabel = isCoaching
-    ? isEnglishCopy
-      ? 'Cancel coaching'
-      : 'コーチングを解約する'
-    : isEnglishCopy
-      ? 'Cancel subscription'
-      : '解約する';
-  const closeLabel = isEnglishCopy ? 'Close' : '閉じる';
+    ? tBilling('cancelModal.confirmCoaching')
+    : tBilling('cancelModal.confirmPremium');
+  const closeLabel = tCommon('common.close');
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6 overflow-y-auto">
@@ -123,7 +107,7 @@ const CancelSubscriptionConfirmModal: React.FC<CancelSubscriptionConfirmModalPro
             disabled={loading}
             onClick={onConfirm}
           >
-            {loading ? (isEnglishCopy ? 'Processing…' : '処理中…') : confirmLabel}
+            {loading ? tCommon('common.processing') : confirmLabel}
           </button>
         </div>
       </div>

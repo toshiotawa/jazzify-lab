@@ -4,6 +4,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import { cn } from '@/utils/cn';
 import { SurvivalGameResult, SurvivalDifficulty } from './SurvivalTypes';
 import { useAuthStore } from '@/stores/authStore';
@@ -81,6 +82,7 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
     preferredLocale: profile?.preferred_locale,
   });
   const isEnglishCopy = audienceLocale !== 'ja';
+  const { t } = useTranslation(audienceLocale, 'game');
   const [isNewHighScore, setIsNewHighScore] = useState(false);
   const [stageSaved, setStageSaved] = useState(false);
   const toast = useToast();
@@ -107,6 +109,7 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
     ?? (stageDefinition ? getStageKillQuotaForStage(stageDefinition) : 150);
   const stageClearAchievementLabel = formatSurvivalStageClearAchievementLabel({
     isEnglish: isEnglishCopy,
+    locale: audienceLocale,
     isBossStage,
     isCodeRunStage,
     isBalloonRushStage,
@@ -243,14 +246,14 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
     .map(([type, level]) => ({ type, level }));
 
   const acquiredSkills: Array<{ name: string; value: string | number }> = [];
-  if (result.skills.aPenetration) acquiredSkills.push({ name: isEnglishCopy ? 'Penetration' : '貫通', value: '✓' });
-  if (result.skills.bKnockbackBonus > 0) acquiredSkills.push({ name: isEnglishCopy ? 'Knockback' : 'ノックバック', value: `+${result.skills.bKnockbackBonus}` });
-  if (result.skills.bRangeBonus > 0) acquiredSkills.push({ name: isEnglishCopy ? 'Atk Range' : '攻撃範囲', value: `+${result.skills.bRangeBonus}` });
-  if (result.skills.bDeflect) acquiredSkills.push({ name: isEnglishCopy ? 'Deflect' : '拳でかきけす', value: '✓' });
-  if (result.skills.multiHitLevel > 0) acquiredSkills.push({ name: isEnglishCopy ? 'Multi-Hit' : '多段攻撃', value: `Lv.${result.skills.multiHitLevel}` });
-  if (result.skills.expBonusLevel > 0) acquiredSkills.push({ name: isEnglishCopy ? 'EXP+' : '獲得経験値+', value: `Lv.${result.skills.expBonusLevel}` });
-  if (result.skills.haisuiNoJin) acquiredSkills.push({ name: isEnglishCopy ? 'Last Stand' : '背水の陣', value: '✓' });
-  if (result.skills.zekkouchou) acquiredSkills.push({ name: isEnglishCopy ? 'Peak Condition' : '絶好調', value: '✓' });
+  if (result.skills.aPenetration) acquiredSkills.push({ name: t('survival.skillPenetration'), value: '✓' });
+  if (result.skills.bKnockbackBonus > 0) acquiredSkills.push({ name: t('survival.skillKnockback'), value: `+${result.skills.bKnockbackBonus}` });
+  if (result.skills.bRangeBonus > 0) acquiredSkills.push({ name: t('survival.skillAtkRange'), value: `+${result.skills.bRangeBonus}` });
+  if (result.skills.bDeflect) acquiredSkills.push({ name: t('survival.skillDeflect'), value: '✓' });
+  if (result.skills.multiHitLevel > 0) acquiredSkills.push({ name: t('survival.skillMultiHit'), value: `Lv.${result.skills.multiHitLevel}` });
+  if (result.skills.expBonusLevel > 0) acquiredSkills.push({ name: t('survival.skillExpBonus'), value: `Lv.${result.skills.expBonusLevel}` });
+  if (result.skills.haisuiNoJin) acquiredSkills.push({ name: t('survival.skillLastStand'), value: '✓' });
+  if (result.skills.zekkouchou) acquiredSkills.push({ name: t('survival.skillPeak'), value: '✓' });
 
   const MAGIC_ICONS: Record<string, string> = {
     thunder: '⚡',
@@ -295,9 +298,7 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
                   {stageDisplayName}
                 </div>
                 <div className="text-xs text-yellow-200 mt-1">
-                  {isEnglishCopy
-                    ? 'HINT MODE - Not counted as official clear'
-                    : 'HINTモード - クリア記録には反映されません'}
+                  {t('survival.hintNoRecord')}
                 </div>
               </div>
             </>
@@ -305,13 +306,13 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
             <>
               <div className="text-4xl mb-2">💀</div>
               <div className="text-3xl font-bold text-red-500 font-sans mb-1">
-                {isEnglishCopy ? 'GAME OVER' : 'ゲームオーバー'}
+                {t('survival.gameOverTitle')}
               </div>
 
               {isNewHighScore && (
                 <div className="mt-2 px-4 py-2 bg-yellow-600/50 rounded-lg border border-yellow-400 animate-pulse">
                   <div className="text-yellow-300 font-bold font-sans">
-                    🏆 {isEnglishCopy ? 'NEW HIGH SCORE!' : 'ハイスコア更新！'}
+                    🏆 {t('survival.newHighScore')}
                   </div>
                 </div>
               )}
@@ -319,23 +320,19 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
               {isStageMode && waveFailedReason === 'quota_failed' ? (
                 <div className="mt-2 px-4 py-2 bg-red-900/50 rounded-lg border border-red-500/50">
                   <div className="text-red-400 font-bold font-sans">
-                    {isEnglishCopy ? 'KILL QUOTA FAILED!' : '撃破ノルマ未達成！'}
+                    {t('survival.killQuotaFailed')}
                   </div>
                   <div className="text-sm text-gray-400">
-                    {isEnglishCopy
-                      ? `Defeated ${result.enemiesDefeated}/${stageKillQuota} enemies`
-                      : `撃破数 ${result.enemiesDefeated}/${stageKillQuota}体`}
+                    {t('survival.killQuotaProgress', { kills: result.enemiesDefeated, quota: stageKillQuota })}
                   </div>
                 </div>
               ) : !isStageMode && waveFailedReason === 'quota_failed' ? (
                 <div className="mt-2 px-4 py-2 bg-red-900/50 rounded-lg border border-red-500/50">
                   <div className="text-red-400 font-bold font-sans">
-                    {isEnglishCopy ? 'WAVE QUOTA FAILED!' : 'WAVEノルマ達成ならず！'}
+                    {t('survival.waveQuotaFailed')}
                   </div>
                   <div className="text-sm text-gray-400">
-                    {isEnglishCopy
-                      ? `Failed to meet the quota in WAVE ${finalWave || 1}`
-                      : `WAVE ${finalWave || 1} のノルマを達成できませんでした`}
+                    {t('survival.waveQuotaBody', { wave: finalWave || 1 })}
                   </div>
                 </div>
               ) : null}
@@ -350,7 +347,7 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
 
               {!isStageMode && finalWave && (
                 <div className="mt-2 text-sm text-yellow-400">
-                  🏆 WAVE {finalWave} {isEnglishCopy ? 'reached' : '到達'}
+                  🏆 WAVE {finalWave} {t('survival.waveReached')}
                 </div>
               )}
             </>
@@ -367,9 +364,9 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
             <div className="text-[10px] text-gray-400">
               {isCodeRunStage
                 ? (result.isStageClear
-                  ? (isEnglishCopy ? 'Clear Time' : 'クリア時間')
-                  : (isEnglishCopy ? 'Elapsed Time' : '経過時間'))
-                : (isEnglishCopy ? 'Survival Time' : '生存時間')}
+                  ? (t('survival.clearTime'))
+                  : (t('survival.elapsedTime')))
+                : (t('survival.survivalTime'))}
             </div>
           </div>
 
@@ -380,7 +377,7 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
                 Lv.{result.finalLevel}
               </div>
               <div className="text-[10px] text-gray-400">
-                {isEnglishCopy ? 'Final Level' : '最終レベル'}
+                {t('survival.finalLevel')}
               </div>
             </div>
           )}
@@ -392,7 +389,7 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
               {result.enemiesDefeated}
             </div>
             <div className="text-[10px] text-gray-400">
-              {isEnglishCopy ? 'Enemies Defeated' : '撃破数'}
+              {t('survival.enemiesDefeated')}
             </div>
           </div>
           )}
@@ -403,7 +400,7 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
           <div className="grid grid-cols-2 gap-3 mb-4">
             <div className="bg-black/40 rounded-xl p-3 border border-gray-700">
               <div className="text-xs font-bold text-gray-300 mb-2 font-sans">
-                📊 {isEnglishCopy ? 'Final Stats' : '最終ステータス'}
+                📊 {t('survival.finalStats')}
               </div>
               <div className="grid grid-cols-2 gap-2 text-sm font-sans">
                 <div className="flex justify-between">
@@ -435,7 +432,7 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
 
             <div className="bg-black/40 rounded-xl p-3 border border-gray-700">
               <div className="text-xs font-bold text-gray-300 mb-2 font-sans">
-                ⚡ {isEnglishCopy ? 'Acquired Skills' : '取得スキル'}
+                ⚡ {t('survival.acquiredSkills')}
               </div>
               {acquiredSkills.length > 0 ? (
                 <div className="grid grid-cols-2 gap-2 text-sm font-sans">
@@ -448,7 +445,7 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
                 </div>
               ) : (
                 <div className="text-gray-500 text-sm">
-                  {isEnglishCopy ? 'None' : 'なし'}
+                  {t('survival.none')}
                 </div>
               )}
             </div>
@@ -458,7 +455,7 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
         {!isStageMode && acquiredMagics.length > 0 && (
           <div className="bg-black/40 rounded-xl p-3 border border-gray-700 mb-4">
             <div className="text-xs font-bold text-gray-300 mb-2 font-sans">
-              🪄 {isEnglishCopy ? 'Acquired Magic' : '取得魔法'}
+              🪄 {t('survival.acquiredMagic')}
             </div>
             <div className="flex flex-wrap gap-3">
               {acquiredMagics.map(({ type, level }) => (
@@ -485,15 +482,15 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
                     onClick={onNextStage}
                     className="w-full py-2.5 rounded-lg font-bold text-base font-sans transition-colors bg-green-600 hover:bg-green-500"
                   >
-                    {isEnglishCopy ? 'NEXT STAGE' : '次のステージに進む'}
+                    {t('survival.nextStage')}
                   </button>
                   <button
                     onClick={handleBackToSelect}
                     className="w-full py-2 bg-gray-700 hover:bg-gray-600 rounded-lg font-medium font-sans transition-colors"
                   >
                     {isLessonMode
-                      ? (isEnglishCopy ? 'Back to Lesson' : 'レッスンに戻る')
-                      : (isEnglishCopy ? 'Stage Select' : 'ステージ選択')}
+                      ? (t('survival.backToLesson'))
+                      : (t('survival.stageSelect'))}
                   </button>
                 </>
               ) : isStageClear && !onNextStage ? (
@@ -502,8 +499,8 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
                   className="w-full py-2.5 rounded-lg font-bold text-base font-sans transition-colors bg-green-600 hover:bg-green-500"
                 >
                   {isLessonMode
-                    ? (isEnglishCopy ? 'Back to Lesson' : 'レッスンに戻る')
-                    : (isEnglishCopy ? 'Stage Select' : 'ステージ選択')}
+                    ? (t('survival.backToLesson'))
+                    : (t('survival.stageSelect'))}
                 </button>
               ) : isStageClearHint && onRetryWithoutHint ? (
                 <>
@@ -511,15 +508,15 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
                     onClick={onRetryWithoutHint}
                     className="w-full py-2.5 rounded-lg font-bold text-base font-sans transition-colors bg-blue-600 hover:bg-blue-500"
                   >
-                    {isEnglishCopy ? 'TRY WITHOUT HINTS' : 'ヒントなしで挑戦'}
+                    {t('survival.tryNoHints')}
                   </button>
                   <button
                     onClick={handleBackToSelect}
                     className="w-full py-2 bg-gray-700 hover:bg-gray-600 rounded-lg font-medium font-sans transition-colors"
                   >
                     {isLessonMode
-                      ? (isEnglishCopy ? 'Back to Lesson' : 'レッスンに戻る')
-                      : (isEnglishCopy ? 'Stage Select' : 'ステージ選択')}
+                      ? (t('survival.backToLesson'))
+                      : (t('survival.stageSelect'))}
                   </button>
                 </>
               ) : !hintMode && !isStageClear && !isStageClearHint && onRetryWithHint ? (
@@ -528,21 +525,21 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
                     onClick={onRetry}
                     className="w-full py-2.5 rounded-lg font-bold text-base font-sans transition-colors bg-red-600 hover:bg-red-500"
                   >
-                    {isEnglishCopy ? 'RETRY' : 'リトライ'}
+                    {t('survival.retryBtn')}
                   </button>
                   <button
                     onClick={onRetryWithHint}
                     className="w-full py-2.5 rounded-lg font-bold text-base font-sans transition-colors bg-yellow-600 hover:bg-yellow-500"
                   >
-                    {isEnglishCopy ? 'RETRY WITH HINTS' : 'ヒントありで再挑戦'}
+                    {t('survival.retryWithHints')}
                   </button>
                   <button
                     onClick={handleBackToSelect}
                     className="w-full py-2 bg-gray-700 hover:bg-gray-600 rounded-lg font-medium font-sans transition-colors"
                   >
                     {isLessonMode
-                      ? (isEnglishCopy ? 'Back to Lesson' : 'レッスンに戻る')
-                      : (isEnglishCopy ? 'Stage Select' : 'ステージ選択')}
+                      ? (t('survival.backToLesson'))
+                      : (t('survival.stageSelect'))}
                   </button>
                 </>
               ) : (
@@ -551,15 +548,15 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
                     onClick={onRetry}
                     className="w-full py-2.5 rounded-lg font-bold text-base font-sans transition-colors bg-red-600 hover:bg-red-500"
                   >
-                    {isEnglishCopy ? 'RETRY' : 'リトライ'}
+                    {t('survival.retryBtn')}
                   </button>
                   <button
                     onClick={handleBackToSelect}
                     className="w-full py-2 bg-gray-700 hover:bg-gray-600 rounded-lg font-medium font-sans transition-colors"
                   >
                     {isLessonMode
-                      ? (isEnglishCopy ? 'Back to Lesson' : 'レッスンに戻る')
-                      : (isEnglishCopy ? 'Stage Select' : 'ステージ選択')}
+                      ? (t('survival.backToLesson'))
+                      : (t('survival.stageSelect'))}
                   </button>
                 </>
               )}
@@ -573,20 +570,20 @@ const SurvivalGameOver: React.FC<SurvivalGameOverProps> = ({
                   'bg-red-600 hover:bg-red-500'
                 )}
               >
-                {isEnglishCopy ? 'RETRY' : 'リトライ'}
+                {t('survival.retryBtn')}
               </button>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={handleBackToSelect}
                   className="py-2 bg-gray-700 hover:bg-gray-600 rounded-lg font-medium font-sans transition-colors"
                 >
-                  {isEnglishCopy ? 'Stage Select' : '難易度選択'}
+                  {t('survival.difficultySelect')}
                 </button>
                 <button
                   onClick={handleBackToMenu}
                   className="py-2 bg-gray-700 hover:bg-gray-600 rounded-lg font-medium font-sans transition-colors"
                 >
-                  {isEnglishCopy ? 'Back to Menu' : 'メニューへ'}
+                  {t('survival.backToMenu')}
                 </button>
               </div>
             </>

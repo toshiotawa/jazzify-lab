@@ -8,6 +8,7 @@ import {
 import type { TrainingGoalSet, TrainingScoreSummary } from '@/game/training/trainingTypes';
 import { cn } from '@/utils/cn';
 import type { AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
 import { trainingDisplayTitle } from '@/utils/trainingCopy';
 
 interface TrainingGoalListPageProps {
@@ -24,11 +25,12 @@ export const TrainingGoalListPage: React.FC<TrainingGoalListPageProps> = ({
   goalSets,
   activeGoalSetId,
   summaryByTrainingId,
-  isEnglish,
+  isEnglish: _isEnglish,
   audienceLocale,
   onBack,
   onSelectGoal,
 }) => {
+  const { t } = useTranslation(audienceLocale, 'game');
   const sortedSets = useMemo(() => {
     const activeId = activeGoalSetId ?? goalSets[0]?.id ?? null;
     const active = activeId ? goalSets.find((set) => set.id === activeId) : null;
@@ -39,11 +41,11 @@ export const TrainingGoalListPage: React.FC<TrainingGoalListPageProps> = ({
   return (
     <div className="mx-auto max-w-3xl px-4 py-6">
       <button type="button" className="mb-4 text-sm text-indigo-300 underline" onClick={onBack}>
-        {isEnglish ? 'Back' : '戻る'}
+        {t('controls.back')}
       </button>
 
       <h1 className="mb-6 text-2xl font-bold text-white">
-        {isEnglish ? 'Goal Sets' : '目標セット一覧'}
+        {t('training.goalSets')}
       </h1>
 
       <ul className="space-y-3">
@@ -62,7 +64,7 @@ export const TrainingGoalListPage: React.FC<TrainingGoalListPageProps> = ({
                   <div>
                     {isActive && (
                       <p className="mb-1 text-xs font-medium uppercase tracking-wider text-indigo-200">
-                        {isEnglish ? 'Current Goal' : '現在の目標'}
+                        {t('training.currentGoal')}
                       </p>
                     )}
                     <p className="font-semibold text-white">
@@ -78,7 +80,7 @@ export const TrainingGoalListPage: React.FC<TrainingGoalListPageProps> = ({
                       className="shrink-0 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
                       onClick={() => onSelectGoal(goalSet.id)}
                     >
-                      {isEnglish ? 'Switch' : '切り替える'}
+                      {t('training.switch')}
                     </button>
                   )}
                 </div>

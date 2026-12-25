@@ -1,148 +1,108 @@
 import React from 'react';
-
 import { createPortal } from 'react-dom';
-
 import { FaTimes } from 'react-icons/fa';
-
 import {
   formatBillingAmountLabel,
   formatAmountForCurrency,
-  planIntervalLabel,
   PREMIUM_PRICING_JPY,
   PREMIUM_PRICING_USD,
 } from '@/utils/premiumPricing';
-
 import type { BillingCurrency } from '@/utils/billingCurrency';
+import type { AppLocale } from '@/i18n/locales';
+import { useTranslation } from '@/i18n/useTranslation';
 
 export interface PlanChangeConfirmModalProps {
   open: boolean;
-
   target: 'monthly' | 'yearly';
-
   periodEndLabel: string | null;
-
   isEnglishCopy: boolean;
-
+  locale?: AppLocale;
   billingCurrency?: BillingCurrency;
-
   provider?: string | null;
-
   loading: boolean;
-
   onClose: () => void;
-
   onConfirm: () => void;
 }
 
 const PlanChangeConfirmModal: React.FC<PlanChangeConfirmModalProps> = ({
   open,
-
   target,
-
   periodEndLabel,
-
   isEnglishCopy,
-
+  locale,
   billingCurrency = 'JPY',
-
   provider = null,
-
   loading,
-
   onClose,
-
   onConfirm,
 }) => {
+  const effectiveLocale: AppLocale = locale ?? (isEnglishCopy ? 'en' : 'ja');
+  const { t: tBilling } = useTranslation(effectiveLocale, 'billing');
+  const { t: tCommon } = useTranslation(effectiveLocale, 'common');
+
   if (!open) return null;
 
   const targetPlanCode = target === 'yearly' ? 'core_yearly' : 'core_monthly';
-
-  const currentPlanCode = target === 'yearly' ? 'core_monthly' : 'core_yearly';
-
-  const targetInterval = planIntervalLabel(targetPlanCode, isEnglishCopy ? 'en' : 'ja');
-
-  const currentInterval = planIntervalLabel(currentPlanCode, isEnglishCopy ? 'en' : 'ja');
+  const targetInterval = tBilling(
+    target === 'yearly' ? 'planChange.intervalYearly' : 'planChange.intervalMonthly',
+  );
+  const currentInterval = tBilling(
+    target === 'yearly' ? 'planChange.intervalMonthly' : 'planChange.intervalYearly',
+  );
 
   const nextBillingLabel = formatBillingAmountLabel(
     targetPlanCode,
-
-    isEnglishCopy ? 'en' : 'ja',
-
+    effectiveLocale === 'ja' ? 'ja' : 'en',
     billingCurrency,
   );
 
-  const periodEnd = periodEndLabel ?? (isEnglishCopy ? 'your next renewal date' : '次回更新日');
-
+  const periodEnd = periodEndLabel ?? tBilling('planChange.nextRenewalFallback');
   const providerName = provider === 'stripe' ? 'Stripe' : 'Lemon Squeezy';
 
-  const title = isEnglishCopy
-    ? `Switch to the ${targetInterval} plan?`
-    : `${targetInterval}プランに変更しますか？`;
+  const title = tBilling('planChange.title', { target: targetInterval });
 
-  const bodyLines = isEnglishCopy
-    ? [
-        `Your current ${currentInterval} plan stays active until ${periodEnd}.`,
+  const bodyLines = [
+    tBilling('planChange.currentStaysActive', { current: currentInterval, date: periodEnd }),
+    tBilling('planChange.switchOnRenewal', { target: targetInterval }),
+    nextBillingLabel ? tBilling('planChange.nextCharge', { amount: nextBillingLabel }) : null,
+    target === 'monthly' ? tBilling('planChange.cannotSwitchBackYearly') : null,
+    tBilling('planChange.noChargeToday'),
+  ];
 
-        `You will switch to the ${targetInterval} plan on your next renewal date.`,
+  const cancelLabel = tCommon('common.cancel');
+  const confirmLabel = tBilling('planChange.confirm', { target: targetInterval });
+  const closeLabel = tCommon('common.close');
 
-        nextBillingLabel ? `Next charge: ${nextBillingLabel}` : null,
-
-        target === 'monthly'
-          ? 'You cannot switch back to the yearly plan after switching to monthly.'
-          : null,
-
-        'No additional charge today.',
-      ]
-    : [
-        `現在の${currentInterval}プランは${periodEnd}までそのまま利用できます。`,
-
-        `次回更新日から${targetInterval}プランに切り替わります。`,
-
-        nextBillingLabel ? `次回請求額：${nextBillingLabel}` : null,
-
-        target === 'monthly'
-          ? '月額プランへ切り替えた後は、年額プランへ戻すことはできません。'
-          : null,
-
-        '本日の追加請求：なし',
-      ];
-
-  const cancelLabel = isEnglishCopy ? 'Cancel' : 'キャンセル';
-
-  const confirmLabel = isEnglishCopy
-    ? `Switch to ${targetInterval} plan`
-    : `${targetInterval}プランに変更する`;
-
-  const closeLabel = isEnglishCopy ? 'Close' : '閉じる';
+  const currencyNote =
+    billingCurrency === 'USD'
+      ? tBilling('planChange.usdNote', {
+          amount: formatAmountForCurrency(PREMIUM_PRICING_USD.monthly, 'USD'),
+          provider: providerName,
+        })
+      : tBilling('planChange.jpyNote', {
+          amount: `¥${PREMIUM_PRICING_JPY.monthly.toLocaleString('en-US')}`,
+          provider: providerName,
+        });
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6 overflow-y-auto">
       <button
         type="button"
-
         aria-label={closeLabel}
-
         className="absolute inset-0 bg-black/75 backdrop-blur-sm"
-
         onClick={onClose}
       />
 
       <div
         role="dialog"
-
         aria-modal="true"
-
         aria-labelledby="plan-change-title"
-
         className="relative w-full max-w-md rounded-2xl border border-blue-700/35 bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 p-6 text-white shadow-2xl my-auto"
       >
         <button
           type="button"
-
           aria-label={closeLabel}
-
           className="absolute top-3 right-3 p-1.5 rounded-full text-gray-500 hover:text-gray-300 hover:bg-slate-800/80 transition-colors"
-
           onClick={onClose}
         >
           <FaTimes className="w-3.5 h-3.5" />
@@ -160,24 +120,13 @@ const PlanChangeConfirmModal: React.FC<PlanChangeConfirmModalProps> = ({
             ))}
         </div>
 
-        <p className="mt-3 text-xs text-gray-500">
-          {billingCurrency === 'USD'
-            ? isEnglishCopy
-              ? `Amounts shown in USD (${formatAmountForCurrency(PREMIUM_PRICING_USD.monthly, 'USD')} / month). Receipts follow ${providerName}.`
-              : `表示金額は米ドル建てです。決済・領収書は ${providerName} 上の表示に従います。`
-            : isEnglishCopy
-              ? `Amounts shown in JPY (¥${PREMIUM_PRICING_JPY.monthly.toLocaleString('en-US')} / month). Receipts follow ${providerName}.`
-              : `表示金額は円建てです。決済・領収書は ${providerName} 上の表示に従います。`}
-        </p>
+        <p className="mt-3 text-xs text-gray-500">{currencyNote}</p>
 
         <div className="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
           <button
             type="button"
-
             className="btn btn-sm btn-ghost"
-
             disabled={loading}
-
             onClick={onClose}
           >
             {cancelLabel}
@@ -185,19 +134,15 @@ const PlanChangeConfirmModal: React.FC<PlanChangeConfirmModalProps> = ({
 
           <button
             type="button"
-
             className="btn btn-sm btn-primary"
-
             disabled={loading}
-
             onClick={onConfirm}
           >
-            {loading ? (isEnglishCopy ? 'Processing…' : '処理中…') : confirmLabel}
+            {loading ? tCommon('common.processing') : confirmLabel}
           </button>
         </div>
       </div>
     </div>,
-
     document.body,
   );
 };

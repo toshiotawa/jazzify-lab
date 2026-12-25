@@ -90,13 +90,13 @@ struct SurvivalTutorialView: View {
         Group {
             switch container.gate {
             case .loading:
-                ProgressView(isJa ? "読み込み中…" : "Loading…")
+                ProgressView(L10n.t("tutorial.loading", locale: locale, namespace: "game"))
             case .failed:
                 VStack(spacing: 16) {
-                    Text(isJa ? "この課題用のガイドはまだ準備中です。" : "Tutorial is not available for this lesson yet.")
+                    Text(L10n.t("tutorial.unavailableLesson", locale: locale, namespace: "game"))
                         .font(.headline)
                         .multilineTextAlignment(.center)
-                    Button(isJa ? "戻る" : "Back") { onClose() }
+                    Button(L10n.t("tutorial.back", locale: locale, namespace: "game")) { onClose() }
                 }
                 .padding()
             case .readyV3(let scriptV3):

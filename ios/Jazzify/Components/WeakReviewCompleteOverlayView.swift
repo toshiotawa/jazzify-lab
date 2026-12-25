@@ -34,15 +34,15 @@ struct WeakReviewCompleteOverlayView: View {
     }
 
     private var resolvedTitle: String {
-        title ?? (locale == .ja ? "復習完了！" : "Review Complete!")
+        title ?? L10n.t("weakReview.heading", locale: locale, namespace: "game")
     }
 
     private var retryLabel: String {
-        locale == .ja ? "もう一度" : "One more time"
+        L10n.t("weakReview.retry", locale: locale, namespace: "game")
     }
 
     private var finishLabel: String {
-        locale == .ja ? "復習終了" : "Finish review"
+        L10n.t("weakReview.finish", locale: locale, namespace: "game")
     }
 
     var body: some View {
@@ -82,7 +82,7 @@ struct WeakReviewCompleteOverlayView: View {
         return HStack(alignment: .center, spacing: 24) {
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 10) {
-                    Text(locale == .ja ? "苦手復習" : "Weak Item Review")
+                    Text(L10n.t("weakReview.eyebrow", locale: locale, namespace: "game"))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.yellow.opacity(0.9))
 
@@ -143,7 +143,7 @@ struct WeakReviewCompleteOverlayView: View {
 
     private var portraitContent: some View {
         VStack(spacing: 16) {
-            Text(locale == .ja ? "苦手復習" : "Weak Item Review")
+            Text(L10n.t("weakReview.eyebrow", locale: locale, namespace: "game"))
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.yellow.opacity(0.9))
 

@@ -3,6 +3,7 @@
  * `#defense-lesson?lessonId=&lessonSongId=&stageId=&clearConditions=`
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import { DefenseGameScreen } from '@/components/defense/DefenseGameScreen';
 import { DefenseRunPrepPanel } from '@/components/defense/DefenseRunPrepPanel';
@@ -73,6 +74,7 @@ const DefenseMain: React.FC = () => {
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const { t } = useTranslation(audienceLocale, 'game');
 
   const params = useMemo(() => getAppRouteSearchParams(getWindow().location), []);
   const stageId = params.get('stageId')?.trim() ?? '';
@@ -100,7 +102,7 @@ const DefenseMain: React.FC = () => {
     let cancelled = false;
     const load = async (): Promise<void> => {
       if (!stageId) {
-        setError(isEnglishCopy ? 'Missing stage ID in URL.' : 'URL に stageId がありません。');
+        setError(t('defense.missingStageId'));
         setLoading(false);
         return;
       }
@@ -111,7 +113,7 @@ const DefenseMain: React.FC = () => {
         ]);
         if (cancelled) return;
         if (!detail || detail.phrases.length === 0) {
-          setError(isEnglishCopy ? 'Defense stage could not be loaded.' : 'ディフェンスステージを読み込めませんでした。');
+          setError(t('defense.stageLoadFailed'));
           return;
         }
         const tierLevel = clampDefenseCallResponseTierLevel(detail.difficultyLevel);
@@ -126,7 +128,7 @@ const DefenseMain: React.FC = () => {
         setLoaded({ stage: detail, difficulty, clearSummary });
       } catch {
         if (!cancelled) {
-          setError(isEnglishCopy ? 'Failed to load stage.' : 'ステージ取得に失敗しました。');
+          setError(t('defense.fetchFailed'));
         }
       } finally {
         if (!cancelled) {
@@ -240,7 +242,7 @@ const DefenseMain: React.FC = () => {
         onClear={handleLessonClear}
         onGameOver={handleLessonGameOver}
         onResultBack={handleBackToLesson}
-        resultBackLabel={isEnglishCopy ? 'Back to quest' : 'クエストに戻る'}
+        resultBackLabel={t('controls.backToQuest')}
         useCallResponseTierRecording
       />
     );
@@ -250,7 +252,7 @@ const DefenseMain: React.FC = () => {
     <div className="min-h-[100dvh] bg-slate-950 text-white">
       <GameHeader />
       <main className="mx-auto max-w-lg px-4 py-6">
-        <h1 className="text-2xl font-bold">{isEnglishCopy ? 'Defense' : 'ディフェンス'}</h1>
+        <h1 className="text-2xl font-bold">{t('defense.title')}</h1>
 
         {loading && <LoadingScreen compact />}
         {error && (
@@ -276,7 +278,7 @@ const DefenseMain: React.FC = () => {
           className="mt-6 text-sm text-slate-400 underline hover:text-slate-200"
           onClick={handleBackToLesson}
         >
-          {isEnglishCopy ? 'Back to quest' : 'クエストに戻る'}
+          {t('controls.backToQuest')}
         </button>
       </main>
     </div>

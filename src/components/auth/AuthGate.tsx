@@ -4,6 +4,7 @@ import { cn } from '@/utils/cn';
 import { Navigate, useLocation } from 'react-router-dom';
 import { getTermsContent, type TermsCopy, type TermsLocale } from '@/components/legal/termsContent';
 import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useGeoStore } from '@/stores/geoStore';
 import { isIOSWebView } from '@/utils/iosbridge';
 import { getMarketingEmailOptInCopy } from '@/utils/marketingEmailOptIn';
@@ -43,11 +44,10 @@ export const AuthGate: React.FC<AuthGateProps> = ({ children }) => {
     preferredLocale: authProfile?.preferred_locale ?? null,
   });
   const isEnglishCopy = locale !== 'ja';
+  const { t } = useTranslation(locale, 'common');
   const termsContent = getTermsContent({ variant: 'web', locale });
-  const errorTitle = isEnglishCopy ? 'Authentication Error' : '認証エラー';
-  const retryText = isEnglishCopy ? 'Retry' : '再試行';
-  const accountRegistrationHeading = isEnglishCopy ? 'Account Registration' : 'アカウント登録';
-  const profileConfirmedHeading = isEnglishCopy ? 'Profile Confirmation' : 'プロフィール確認';
+  const errorTitle = t('auth.errorTitle');
+  const retryText = t('common.retry');
 
   if (isIOSWebView()) {
     return <>{children}</>;
@@ -55,7 +55,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ children }) => {
 
   // ローディング中
   if (loading || (user && !profileResolved)) {
-    return <LoadingScreen compact message={isEnglishCopy ? 'Loading...' : '読み込み中...'} />;
+    return <LoadingScreen compact message={t('common.loading')} />;
   }
 
   // エラーがある場合は表示
@@ -63,13 +63,13 @@ export const AuthGate: React.FC<AuthGateProps> = ({ children }) => {
     return (
       <div className="w-full h-screen flex items-center justify-center bg-black/70 text-white">
         <div className="max-w-md mx-auto p-6 bg-red-900/20 border border-red-500/30 rounded-lg">
-            <h2 className="text-xl font-bold text-red-400 mb-4">{errorTitle}</h2>
+          <h2 className="text-xl font-bold text-red-400 mb-4">{errorTitle}</h2>
           <p className="text-red-200 mb-4">{error}</p>
           <button
             onClick={() => window.location.reload()}
-              className="px-4 py-2 bg-red-600 hover:bg-red-700 rounded text-white"
+            className="px-4 py-2 bg-red-600 hover:bg-red-700 rounded text-white"
           >
-              {retryText}
+            {retryText}
           </button>
         </div>
       </div>
@@ -94,16 +94,16 @@ export const AuthGate: React.FC<AuthGateProps> = ({ children }) => {
   // ログイン済みだがプロフィール未作成 -> モーダル
   if (user && !hasProfile) {
     console.log('⚠️ AuthGate: プロフィール未作成 - アカウント登録モーダル表示');
-      return (
-        <AccountRegistrationModal
-          onSubmit={createProfile}
-          error={error}
-          onRetry={fetchProfile}
-          isEnglishCopy={isEnglishCopy}
-          locale={locale}
-          termsContent={termsContent}
-        />
-      );
+    return (
+      <AccountRegistrationModal
+        onSubmit={createProfile}
+        error={error}
+        onRetry={fetchProfile}
+        isEnglishCopy={isEnglishCopy}
+        locale={locale}
+        termsContent={termsContent}
+      />
+    );
   }
 
   // 未ログイン: /login 系はゲート対象外（そのまま子コンポーネントを表示）
@@ -136,24 +136,25 @@ interface AccountModalProps {
 }
 
 const AccountRegistrationModal: React.FC<AccountModalProps> = ({ onSubmit, error, onRetry, isEnglishCopy, locale, termsContent }) => {
+  const { t } = useTranslation(locale, 'common');
   const [nickname, setNickname] = useState('');
   const [instrumentId, setInstrumentId] = useState<NotationInstrumentId>(DEFAULT_NOTATION_INSTRUMENT_ID);
   const [agreed, setAgreed] = useState(false);
   const [marketingEmailOptIn, setMarketingEmailOptIn] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const accountRegistrationHeading = isEnglishCopy ? 'Account Registration' : 'アカウント登録';
-  const profileConfirmedHeading = isEnglishCopy ? 'Profile Confirmation' : 'プロフィール確認';
-  const nicknamePlaceholder = isEnglishCopy ? 'Nickname (required)' : 'ニックネーム（必須）';
-  const summaryUpdatedLabel = isEnglishCopy ? 'Last updated:' : '最終更新日:';
-  const existingProfileButton = isEnglishCopy ? 'Start the game' : 'ゲームを開始';
-  const registerButtonLabel = isEnglishCopy ? 'Create profile' : '登録して開始';
-  const registeringLabel = isEnglishCopy ? 'Creating…' : '登録中...';
+  const accountRegistrationHeading = t('auth.accountRegistration');
+  const profileConfirmedHeading = t('auth.profileConfirmation');
+  const nicknamePlaceholder = t('auth.nicknameRequired');
+  const summaryUpdatedLabel = t('auth.lastUpdated');
+  const existingProfileButton = t('auth.startGame');
+  const registerButtonLabel = t('auth.createProfile');
+  const registeringLabel = t('auth.creatingProfile');
   const termsLinkLabel = termsContent.detailLinkLabel;
   const termsSummaryHeading = termsContent.summaryHeading;
   const marketingOptInCopy = getMarketingEmailOptInCopy(locale);
   const marketingOptInLabel = marketingOptInCopy.label;
   const marketingOptInDescription = marketingOptInCopy.signupDescription;
-  const instrumentLabel = isEnglishCopy ? 'Primary instrument' : '楽器';
+  const instrumentLabel = t('auth.primaryInstrument');
   const marketingOptInText = marketingOptInCopy.signupConsentText;
 
   const handleSubmit = async () => {
@@ -188,118 +189,119 @@ const AccountRegistrationModal: React.FC<AccountModalProps> = ({ onSubmit, error
   return (
     <div className="w-full h-screen flex items-center justify-center bg-black/70 p-6 overflow-y-auto">
       <div className="bg-slate-800 rounded-lg w-full max-w-md max-h-[90vh] overflow-y-auto p-8 text-white space-y-6">
-          <h2 className="text-xl font-bold text-center">
-            {isExistingProfileError ? profileConfirmedHeading : accountRegistrationHeading}
-          </h2>
+        <h2 className="text-xl font-bold text-center">
+          {isExistingProfileError ? profileConfirmedHeading : accountRegistrationHeading}
+        </h2>
         
         {isExistingProfileError ? (
           <div className="space-y-4">
-              <div className="bg-blue-900/50 p-4 rounded border-l-4 border-blue-400">
-                <p className="text-blue-200 text-sm">{error}</p>
-              </div>
-              <div className="flex space-x-3">
-                <button
-                  onClick={handleRetry}
-                  className="flex-1 py-2 px-4 bg-blue-600 hover:bg-blue-700 rounded font-semibold transition-colors"
-                >
-                  {existingProfileButton}
-                </button>
-              </div>
-          </div>
-          ) : (
-            <div className="space-y-4">
-              <input
-                type="text"
-                  placeholder={nicknamePlaceholder}
-                value={nickname}
-                onChange={e => setNickname(e.target.value)}
-                className="w-full px-4 py-2 rounded bg-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                disabled={submitting}
-              />
-              <label className="block space-y-1">
-                <span className="text-sm text-gray-200">{instrumentLabel}</span>
-                <NotationInstrumentSelect
-                  value={instrumentId}
-                  onChange={setInstrumentId}
-                  isEnglishCopy={isEnglishCopy}
-                />
-              </label>
-              <div className="border border-white/10 bg-slate-900/60 rounded-lg p-3 space-y-2">
-                <div className="flex items-baseline justify-between">
-                    <p className="text-sm font-semibold text-white">{termsSummaryHeading}</p>
-                    <span className="text-[10px] text-gray-400">{summaryUpdatedLabel} {termsContent.lastUpdated}</span>
-                </div>
-                <ul className="list-disc pl-5 space-y-1 text-xs text-gray-300">
-                    {termsContent.highlights.map(highlight => (
-                    <li key={highlight} className="leading-relaxed">{highlight}</li>
-                  ))}
-                </ul>
-                <p className="text-xs">
-                  <a href="/terms" target="_blank" rel="noreferrer" className="underline text-blue-300">
-                      {termsLinkLabel}
-                  </a>
-                </p>
-              </div>
-              <label className="flex items-start space-x-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={agreed}
-                  onChange={e => setAgreed(e.target.checked)}
-                  className="mt-1"
-                  disabled={submitting}
-                />
-                <span>
-                    {isEnglishCopy ? 'I agree to the ' : ''}
-                    <a href="/terms" target="_blank" rel="noreferrer" className="underline text-blue-300">
-                      {isEnglishCopy ? 'Terms of Service' : '利用規約'}
-                    </a>
-                    {isEnglishCopy ? ' and ' : ' と '}
-                    <a href="/privacy" target="_blank" rel="noreferrer" className="underline text-blue-300">
-                      {isEnglishCopy ? 'Privacy Policy' : 'プライバシーポリシー'}
-                    </a>
-                    {isEnglishCopy ? '.' : ' に同意します'}
-                </span>
-              </label>
-              <label className="flex items-start space-x-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={marketingEmailOptIn}
-                  onChange={e => setMarketingEmailOptIn(e.target.checked)}
-                  className="mt-1"
-                  disabled
-                />
-                <span className="leading-relaxed">
-                  <span className="block font-medium text-gray-100">{marketingOptInLabel}</span>
-                  <span className="block text-xs text-gray-400 mt-1">{marketingOptInDescription}</span>
-                </span>
-              </label>
-              {error && !isExistingProfileError && (
-                <div className="bg-red-900/50 p-3 rounded border-l-4 border-red-400">
-                  <p className="text-red-200 text-sm">{error}</p>
-                </div>
-              )}
+            <div className="bg-blue-900/50 p-4 rounded border-l-4 border-blue-400">
+              <p className="text-blue-200 text-sm">{error}</p>
+            </div>
+            <div className="flex space-x-3">
               <button
-                disabled={!nickname.trim() || !agreed || submitting}
-                onClick={handleSubmit}
-                className={cn(
-                  'w-full py-2 rounded font-semibold transition-colors flex items-center justify-center',
-                  nickname.trim() && agreed && !submitting
-                    ? 'bg-blue-600 hover:bg-blue-700'
-                    : 'bg-gray-500 cursor-not-allowed',
-                )}
+                onClick={handleRetry}
+                className="flex-1 py-2 px-4 bg-blue-600 hover:bg-blue-700 rounded font-semibold transition-colors"
               >
-                {submitting ? (
-                  <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                      {registeringLabel}
-                  </>
-                ) : (
-                    registerButtonLabel
-                )}
+                {existingProfileButton}
               </button>
             </div>
-          )}
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <input
+              type="text"
+              placeholder={nicknamePlaceholder}
+              value={nickname}
+              onChange={e => setNickname(e.target.value)}
+              className="w-full px-4 py-2 rounded bg-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              disabled={submitting}
+            />
+            <label className="block space-y-1">
+              <span className="text-sm text-gray-200">{instrumentLabel}</span>
+              <NotationInstrumentSelect
+                value={instrumentId}
+                onChange={setInstrumentId}
+                isEnglishCopy={isEnglishCopy}
+                locale={locale}
+              />
+            </label>
+            <div className="border border-white/10 bg-slate-900/60 rounded-lg p-3 space-y-2">
+              <div className="flex items-baseline justify-between">
+                <p className="text-sm font-semibold text-white">{termsSummaryHeading}</p>
+                <span className="text-[10px] text-gray-400">{summaryUpdatedLabel} {termsContent.lastUpdated}</span>
+              </div>
+              <ul className="list-disc pl-5 space-y-1 text-xs text-gray-300">
+                {termsContent.highlights.map(highlight => (
+                  <li key={highlight} className="leading-relaxed">{highlight}</li>
+                ))}
+              </ul>
+              <p className="text-xs">
+                <a href="/terms" target="_blank" rel="noreferrer" className="underline text-blue-300">
+                  {termsLinkLabel}
+                </a>
+              </p>
+            </div>
+            <label className="flex items-start space-x-2 text-sm">
+              <input
+                type="checkbox"
+                checked={agreed}
+                onChange={e => setAgreed(e.target.checked)}
+                className="mt-1"
+                disabled={submitting}
+              />
+              <span>
+                {t('auth.agreePrefix')}
+                <a href="/terms" target="_blank" rel="noreferrer" className="underline text-blue-300">
+                  {t('auth.termsOfService')}
+                </a>
+                {t('auth.agreeAnd')}
+                <a href="/privacy" target="_blank" rel="noreferrer" className="underline text-blue-300">
+                  {t('auth.privacyPolicy')}
+                </a>
+                {t('auth.agreeSuffix')}
+              </span>
+            </label>
+            <label className="flex items-start space-x-2 text-sm">
+              <input
+                type="checkbox"
+                checked={marketingEmailOptIn}
+                onChange={e => setMarketingEmailOptIn(e.target.checked)}
+                className="mt-1"
+                disabled
+              />
+              <span className="leading-relaxed">
+                <span className="block font-medium text-gray-100">{marketingOptInLabel}</span>
+                <span className="block text-xs text-gray-400 mt-1">{marketingOptInDescription}</span>
+              </span>
+            </label>
+            {error && !isExistingProfileError && (
+              <div className="bg-red-900/50 p-3 rounded border-l-4 border-red-400">
+                <p className="text-red-200 text-sm">{error}</p>
+              </div>
+            )}
+            <button
+              disabled={!nickname.trim() || !agreed || submitting}
+              onClick={handleSubmit}
+              className={cn(
+                'w-full py-2 rounded font-semibold transition-colors flex items-center justify-center',
+                nickname.trim() && agreed && !submitting
+                  ? 'bg-blue-600 hover:bg-blue-700'
+                  : 'bg-gray-500 cursor-not-allowed',
+              )}
+            >
+              {submitting ? (
+                <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                  {registeringLabel}
+                </>
+              ) : (
+                registerButtonLabel
+              )}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
-}; 
+};

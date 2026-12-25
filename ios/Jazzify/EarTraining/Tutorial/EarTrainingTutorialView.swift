@@ -43,12 +43,12 @@ struct EarTrainingTutorialView: View {
         Group {
             switch gate {
             case .loading:
-                ProgressView(isJa ? "読み込み中…" : "Loading…")
+                ProgressView(L10n.t("tutorial.loading", locale: locale, namespace: "game"))
             case .failed:
                 VStack(spacing: 16) {
-                    Text(isJa ? "チュートリアルを読み込めませんでした。" : "Could not load the tutorial.")
+                    Text(L10n.t("tutorial.unavailableEar", locale: locale, namespace: "game"))
                         .multilineTextAlignment(.center)
-                    Button(isJa ? "戻る" : "Back", action: onClose)
+                    Button(L10n.t("tutorial.back", locale: locale, namespace: "game"), action: onClose)
                 }
                 .padding()
             case .ready:
@@ -570,7 +570,7 @@ private struct EarTrainingLandscapeFinishCtaOverlay: View {
         Color.black.opacity(0.5)
             .frame(width: landscapeSize.width, height: landscapeSize.height)
             .overlay {
-                Button(isJapanese ? "完了する" : "Complete", action: onComplete)
+                Button(L10n.t("tutorial.complete", locale: isJapanese ? .ja : L10n.resolveFallbackLocale(isEnglishCopy: !isJapanese), namespace: "game"), action: onComplete)
                     .font(.system(size: 18, weight: .bold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 32)
@@ -595,7 +595,7 @@ private struct EarTrainingLandscapeTutorialOverlay: View {
             .allowsHitTesting(false)
             .overlay(alignment: .topTrailing) {
                 if showExit {
-                    Button(isJapanese ? "Exit" : "Exit", action: onExit)
+                    Button(L10n.t("tutorial.exit", locale: isJapanese ? .ja : L10n.resolveFallbackLocale(isEnglishCopy: !isJapanese), namespace: "game"), action: onExit)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 14)

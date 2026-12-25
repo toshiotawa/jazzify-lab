@@ -3,9 +3,55 @@ import Foundation
 struct TutorialLocalizedText: Decodable, Sendable {
     let ja: String
     let en: String
+    let de: String?
+    let fr: String?
+    let ko: String?
+    let zhHant: String?
+    let it: String?
+    let es: String?
+
+    enum CodingKeys: String, CodingKey {
+        case ja, en, de, fr, ko
+        case zhHant = "zh-Hant"
+        case it, es
+    }
+
+    init(
+        ja: String,
+        en: String,
+        de: String? = nil,
+        fr: String? = nil,
+        ko: String? = nil,
+        zhHant: String? = nil,
+        it: String? = nil,
+        es: String? = nil
+    ) {
+        self.ja = ja
+        self.en = en
+        self.de = de
+        self.fr = fr
+        self.ko = ko
+        self.zhHant = zhHant
+        self.it = it
+        self.es = es
+    }
 
     func localized(_ locale: AppLocale) -> String {
-        locale == .ja ? ja : en
+        let candidate: String? = {
+            switch locale {
+            case .ja: return ja
+            case .en: return en
+            case .de: return de
+            case .fr: return fr
+            case .ko: return ko
+            case .zhHant: return zhHant
+            case .it: return it
+            case .es: return es
+            }
+        }()
+        if let candidate, !candidate.isEmpty { return candidate }
+        if !en.isEmpty { return en }
+        return ja
     }
 }
 

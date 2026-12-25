@@ -27,7 +27,7 @@ struct FantasyStageView: View {
                         Image(systemName: "gamecontroller")
                             .font(.system(size: 48))
                             .foregroundStyle(.gray)
-                        Text(locale == .ja ? "ステージがありません" : "No stages available")
+                        Text(L10n.t("fantasy.noStages", locale: locale, namespace: "game"))
                             .foregroundStyle(.gray)
                     }
                 } else {
@@ -41,7 +41,7 @@ struct FantasyStageView: View {
                     }
                 }
             }
-            .navigationTitle(locale == .ja ? "ファンタジー" : "Fantasy")
+            .navigationTitle(L10n.t("fantasy.modeShort", locale: locale, namespace: "game"))
             .navigationBarTitleDisplayMode(.large)
             .toolbarColorScheme(.dark, for: .navigationBar)
             .task { await loadStages() }
@@ -64,7 +64,7 @@ struct FantasyStageView: View {
 
     private func rankSection(_ rank: Int, stages: [FantasyStage]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(locale == .ja ? "ランク \(rank)" : "Rank \(rank)")
+            Text(L10n.t("fantasy.rankTitle", locale: locale, namespace: "game", params: ["rank": String(rank)]))
                 .font(.title3.bold())
                 .foregroundStyle(.white)
 

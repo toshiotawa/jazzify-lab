@@ -29,13 +29,11 @@ struct OTPVerifyView: View {
                         .font(.system(size: 48))
                         .foregroundStyle(.purple)
 
-                    Text(locale == .ja ? "認証コードを入力" : "Enter verification code")
+                    Text(L10n.t("auth.enterCodeTitle", locale: locale, namespace: "account"))
                         .font(.title2.bold())
                         .foregroundStyle(.white)
 
-                    Text(locale == .ja
-                         ? "\(email) に送信された6桁のコードを入力してください"
-                         : "Enter the 6-digit code sent to \(email)")
+                    Text(L10n.t("auth.enterCodeSubtitle", locale: locale, namespace: "account", params: ["email": email]))
                         .font(.subheadline)
                         .foregroundStyle(.gray)
                         .multilineTextAlignment(.center)
@@ -72,7 +70,7 @@ struct OTPVerifyView: View {
                                 ProgressView()
                                     .tint(.white)
                             } else {
-                                Text(locale == .ja ? "認証する" : "Verify")
+                                Text(L10n.t("auth.verifyButton", locale: locale, namespace: "account"))
                             }
                         }
                         .frame(maxWidth: .infinity)
@@ -91,9 +89,12 @@ struct OTPVerifyView: View {
                 .padding(.horizontal, 32)
 
                 VStack(spacing: 8) {
-                    let lines = locale == .ja
-                        ? ["認証コードが届かない場合:", "1. スパムフォルダを確認", "2. メールアドレスを再確認", "3. 数分待ってから再試行"]
-                        : ["If the code does not arrive:", "1. Check your spam folder", "2. Confirm the email address", "3. Wait a few minutes and try again"]
+                    let lines = [
+                        L10n.t("auth.otpNotReceivedHeader", locale: locale, namespace: "account"),
+                        L10n.t("auth.otpNotReceivedStep1", locale: locale, namespace: "account"),
+                        L10n.t("auth.otpNotReceivedStep2", locale: locale, namespace: "account"),
+                        L10n.t("auth.otpNotReceivedStep3", locale: locale, namespace: "account"),
+                    ]
 
                     ForEach(lines, id: \.self) { line in
                         Text(line)
@@ -125,9 +126,7 @@ struct OTPVerifyView: View {
                 )
                 await appState.bootstrap()
             } catch {
-                errorMessage = locale == .ja
-                    ? "認証に失敗しました: \(error.localizedDescription)"
-                    : "Verification failed: \(error.localizedDescription)"
+                errorMessage = L10n.t("auth.verifyFailed", locale: locale, namespace: "account", params: ["message": error.localizedDescription])
             }
             isLoading = false
         }

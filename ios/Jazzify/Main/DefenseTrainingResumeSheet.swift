@@ -11,8 +11,8 @@ struct DefenseTrainingResumeSheet: View {
     private var isJapanese: Bool { locale == .ja }
     private var laterLabel: String {
         kind == .nextStep
-            ? (isJapanese ? "マップに戻る" : "Back to map")
-            : (isJapanese ? "あとで" : "Later")
+            ? L10n.t("survival.backToMap", locale: locale, namespace: "game")
+            : L10n.t("common.later", locale: locale, namespace: "common")
     }
 
     var body: some View {

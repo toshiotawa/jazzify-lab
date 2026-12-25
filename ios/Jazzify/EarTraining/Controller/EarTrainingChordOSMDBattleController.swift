@@ -115,6 +115,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
     let phrases: [EarTrainingPhraseDetail]
     let lessonContext: EarTrainingLessonContext?
     let isEnglishCopy: Bool
+    private var locale: AppLocale { L10n.resolveFallbackLocale(isEnglishCopy: isEnglishCopy) }
     let hudLabels: EarTrainingBattleHudLabels
     let copy: EarTrainingGameCopy
     let enemyId: String
@@ -445,7 +446,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
     }
 
     private var scoreLoadError: String {
-        isEnglishCopy ? "Could not prepare the score." : "譜面を準備できませんでした"
+        L10n.t("earTraining.prepareScoreFailed", locale: locale, namespace: "game")
     }
 
     func receiveBattleScoreState(runId: Int, state: EarTrainingOSMDScoreWebView.BattleScoreState) {
@@ -556,7 +557,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             guard !Task.isCancelled else { return }
             guard ready else {
                 self.lobbyFailed = true
-                self.statusText = self.isEnglishCopy ? "Could not load score or audio." : "譜面または音源を読み込めませんでした"
+                self.statusText = L10n.t("earTraining.scoreOrAudioFailed", locale: self.locale, namespace: "game")
                 return
             }
             guard let cached = self.musicXMLCache[Self.musicXmlCacheKey(phraseId: first.id)] else { return }
@@ -1116,7 +1117,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             _ = await audioPreparedTask
             guard !Task.isCancelled, phraseRunId == runId else { return }
             audio.emitNegativePhraseTimelineBeforeAnchor = false
-            finishGameOver(message: isEnglishCopy ? "No chord timings are registered." : "判定用コードタイミングが登録されていません")
+            finishGameOver(message: L10n.t("earTraining.noChordTimings", locale: locale, namespace: "game"))
             return
         }
 
@@ -1885,7 +1886,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
                 changed = true
                 resetParryChainState()
                 triggerFeedback(.miss)
-                statusText = isEnglishCopy ? "Miss" : "ミス"
+                statusText = L10n.t("earTraining.miss", locale: locale, namespace: "game")
             }
             nextMissTargetIndex += 1
         }
@@ -2939,8 +2940,8 @@ extension EarTrainingChordOSMDBattleController: EarTrainingLobbyPresentable {
     var startButtonDisabled: Bool { gameState == .idle && !lobbyReady && !lobbyFailed }
 
     var startButtonLabel: String {
-        if startButtonDisabled { return isEnglishCopy ? "LOADING" : "準備中…" }
-        if lobbyFailed { return isEnglishCopy ? "RELOAD" : "再読込" }
+        if startButtonDisabled { return L10n.t("earTraining.loadingUpper", locale: locale, namespace: "game") }
+        if lobbyFailed { return L10n.t("earTraining.reloadUpper", locale: locale, namespace: "game") }
         return gameState == .idle ? "START" : "RETRY"
     }
 

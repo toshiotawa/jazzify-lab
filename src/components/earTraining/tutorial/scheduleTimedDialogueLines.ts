@@ -1,3 +1,4 @@
+import type { AppLocale } from '@/i18n/locales';
 import type { TutorialLocalizedText } from './earTrainingTutorialScriptTypes';
 import { localizedText } from './earTrainingTutorialScriptTypes';
 
@@ -9,6 +10,7 @@ export interface ScheduleDialogueIntervalParams {
   lines: TutorialLocalizedText[];
   intervalSeconds: number;
   isEnglishCopy: boolean;
+  locale?: AppLocale;
   onLine: (text: string) => void;
 }
 
@@ -17,14 +19,15 @@ export const scheduleDialogueInterval = (
   params: ScheduleDialogueIntervalParams,
 ): DialogueScheduleHandle => {
   const timers: ReturnType<typeof setTimeout>[] = [];
-  const { lines, intervalSeconds, isEnglishCopy, onLine } = params;
+  const { lines, intervalSeconds, isEnglishCopy, locale, onLine } = params;
+  const resolvedLocale: AppLocale = locale ?? (isEnglishCopy ? 'en' : 'ja');
   if (lines.length === 0) {
     return { cancel: () => undefined };
   }
-  onLine(localizedText(lines[0], isEnglishCopy));
+  onLine(localizedText(lines[0], resolvedLocale));
   for (let i = 1; i < lines.length; i += 1) {
     const timer = setTimeout(() => {
-      onLine(localizedText(lines[i], isEnglishCopy));
+      onLine(localizedText(lines[i], resolvedLocale));
     }, i * intervalSeconds * 1000);
     timers.push(timer);
   }
@@ -47,6 +50,7 @@ export interface ScheduleOsmdTimedLinesParams {
   phraseLoopDurationSec: number;
   timedLines?: ReadonlyArray<OsmdTimedLine>;
   isEnglishCopy: boolean;
+  locale?: AppLocale;
   onLine: (text: string) => void;
   /** 2 ループ目以降はカウントイン省略 */
   skipCountInForLoop?: (loopIndex: number) => boolean;
@@ -104,7 +108,7 @@ export const scheduleOsmdTimedLinesForLoop = (
       continue;
     }
     const timer = setTimeout(() => {
-      params.onLine(localizedText(line.text, params.isEnglishCopy));
+      params.onLine(localizedText(line.text, params.locale ?? params.isEnglishCopy));
     }, delayMs);
     timers.push(timer);
   }
@@ -118,6 +122,7 @@ export const scheduleOsmdTimedLinesForLoop = (
 export interface ScheduleSelfPacedTimedLinesParams {
   lines: ReadonlyArray<{ afterLoopStartSeconds: number; text: TutorialLocalizedText }>;
   isEnglishCopy: boolean;
+  locale?: AppLocale;
   onLine: (text: string) => void;
 }
 
@@ -128,7 +133,7 @@ export const scheduleSelfPacedTimedLines = (
   for (const line of params.lines) {
     const delayMs = Math.max(0, line.afterLoopStartSeconds) * 1000;
     const timer = setTimeout(() => {
-      params.onLine(localizedText(line.text, params.isEnglishCopy));
+      params.onLine(localizedText(line.text, params.locale ?? params.isEnglishCopy));
     }, delayMs);
     timers.push(timer);
   }

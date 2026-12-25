@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import { createPortal } from 'react-dom';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { Course, Lesson } from '@/types';
@@ -61,6 +62,7 @@ const CoursePage: React.FC = () => {
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const { t } = useTranslation(audienceLocale, 'learning');
   const { effectiveRank, isPremiumMember } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
 
   useEffect(() => {
@@ -100,7 +102,7 @@ const CoursePage: React.FC = () => {
 
         if (cancelled) return;
         if (!courseData) {
-          toast.error(isEnglishCopy ? 'Course not found' : 'コースが見つかりません');
+          toast.error(t('courses.notFound'));
           goHash('#lessons');
           return;
         }
@@ -113,7 +115,7 @@ const CoursePage: React.FC = () => {
           audienceLocale,
         );
         if (accessResult.kind === 'denied') {
-          toast.warning(accessResult.reason || (isEnglishCopy ? 'Cannot access this course' : 'このコースにはアクセスできません'));
+          toast.warning(accessResult.reason || (t('courses.cannotAccess')));
           goHash('#lessons');
           return;
         }
@@ -167,7 +169,7 @@ const CoursePage: React.FC = () => {
         const reqMap = await fetchAggregatedRequirementsProgress(lessonIds);
         if (!cancelled) setLessonRequirementsProgress(reqMap);
       } catch {
-        toast.error(isEnglishCopy ? 'Failed to load course data' : 'コースデータの読み込みに失敗しました');
+        toast.error(t('courses.dataLoadFailed'));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -241,7 +243,7 @@ const CoursePage: React.FC = () => {
     const state = lessonAccessGraph.lessonStates[lessonId];
     if (!state?.isUnlocked) {
       toast.warning(
-        isEnglishCopy ? 'This quest is not yet unlocked' : 'このクエストはまだ解放されていません',
+        t('courses.questLocked'),
       );
       return;
     }
@@ -280,13 +282,13 @@ const CoursePage: React.FC = () => {
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-gradient-game">
         <div className="bg-slate-900 p-6 rounded-lg text-white space-y-4 max-w-md border border-slate-700 shadow-2xl">
           <h4 className="text-lg font-bold text-center">
-            {isEnglishCopy ? 'Login required' : 'ログインが必要です'}
+            {t('courses.loginRequired')}
           </h4>
           <button
             className="btn btn-sm btn-primary w-full"
             onClick={() => { goHash('#login'); }}
           >
-            {isEnglishCopy ? 'Log In / Sign Up' : 'ログイン / 会員登録'}
+            {t('courses.loginButton')}
           </button>
         </div>
       </div>,
@@ -315,7 +317,7 @@ const CoursePage: React.FC = () => {
               onClick={() => { goHash('#lessons'); }}
             >
               <FaArrowLeft className="text-xs" />
-              {isEnglishCopy ? 'Quests' : 'クエスト'}
+              {t('quests.title')}
             </button>
             <span className="opacity-50">/</span>
             <span className="text-violet-50 truncate">
@@ -328,7 +330,7 @@ const CoursePage: React.FC = () => {
               <div className="flex flex-col items-center gap-3">
                 <div className="w-8 h-8 border-2 border-violet-400 border-t-transparent rounded-full animate-spin" />
                 <p className="text-sm text-violet-200/75">
-                  {isEnglishCopy ? 'Loading...' : '読み込み中...'}
+                  {t('courses.loading')}
                 </p>
               </div>
             </div>
@@ -354,7 +356,7 @@ const CoursePage: React.FC = () => {
                         )}
                         {isSoftLandingCourse(course) ? (
                           <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 font-bold border border-emerald-400/30">
-                            {isEnglishCopy ? 'Block 1 free' : '第1ブロック無料'}
+                            {t('courses.block1Free')}
                           </span>
                         ) : course.premium_only ? (
                           <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 font-bold">
@@ -369,7 +371,7 @@ const CoursePage: React.FC = () => {
                     <div className="text-right shrink-0">
                       <span className="text-2xl font-bold text-amber-200">{courseProgress}%</span>
                       <p className="text-xs text-violet-200/70">
-                        {completedLessons}/{totalLessons} {isEnglishCopy ? 'completed' : '完了'}
+                        {t('courses.completedCount', { completed: completedLessons, total: totalLessons })}
                       </p>
                     </div>
                   </div>

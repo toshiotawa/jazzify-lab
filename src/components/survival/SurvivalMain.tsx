@@ -45,6 +45,7 @@ import { rebuildDescentBlocks } from './descent/descentBlocks';
 import { rebuildDescentLayouts } from './descent/descentLayout';
 import { useAuthStore } from '@/stores/authStore';
 import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { resolveLocalizedRecordField } from '@/i18n/locales';
 import { useGeoStore } from '@/stores/geoStore';
 import {
@@ -164,6 +165,7 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
     preferredLocale: profile?.preferred_locale,
   });
   const isEnglishCopy = audienceLocale !== 'ja';
+  const { t } = useTranslation(audienceLocale, 'game');
   const { isPremiumMember } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
 
   const [isIOSSurvival] = useState(() => !lessonMode && !demoMode && hasIOSParams());
@@ -415,7 +417,7 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
           return;
         }
         stageDef = buildLessonCompositeStageDefinition(
-          lessonSong.title ?? '複合フレーズ課題',
+          lessonSong.title ?? t('survival.compositeTaskFallback'),
           lessonSong.title_en ?? 'Composite phrase lesson',
           compositeConfig,
         );
@@ -721,18 +723,18 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
         <div className="text-white text-center">
           {iosInitError ? (
             <>
-              <p className="text-lg mb-4">{isEnglishCopy ? 'Loading failed' : '読み込みに失敗しました'}</p>
+              <p className="text-lg mb-4">{t('survival.loadFailed')}</p>
               <button
                 onClick={() => { setIosInitError(false); setIosInitialized(false); }}
                 className="px-6 py-3 bg-purple-600 hover:bg-purple-500 rounded-lg font-medium transition-colors font-sans"
               >
-                {isEnglishCopy ? 'Retry' : '再試行'}
+                {t('survival.retrySimple')}
               </button>
             </>
           ) : (
             <>
               <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-white mx-auto mb-4" />
-              <p className="text-lg">{isEnglishCopy ? 'Loading...' : '読み込み中...'}</p>
+              <p className="text-lg">{t('survival.loading')}</p>
             </>
           )}
         </div>
@@ -745,7 +747,7 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
       <div className="min-h-screen bg-gradient-to-b from-gray-900 via-purple-900 to-black flex items-center justify-center fantasy-game-screen">
         <div className="text-white text-center">
           <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-white mx-auto mb-4" />
-          <p className="text-lg">{isEnglishCopy ? 'Loading…' : '読み込み中...'}</p>
+          <p className="text-lg">{t('survival.loading')}</p>
         </div>
       </div>
     );

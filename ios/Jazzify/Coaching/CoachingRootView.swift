@@ -9,9 +9,9 @@ enum CoachingHubTab: String, CaseIterable, Identifiable {
 
     func label(locale: AppLocale) -> String {
         switch self {
-        case .today: return locale == .ja ? "練習プラン" : "Practice plan"
-        case .slides: return locale == .ja ? "スライド" : "Slides"
-        case .messages: return locale == .ja ? "メッセージ" : "Messages"
+        case .today: return L10n.t("tabs.today", locale: locale, namespace: "coaching")
+        case .slides: return L10n.t("tabs.slides", locale: locale, namespace: "coaching")
+        case .messages: return L10n.t("tabs.messages", locale: locale, namespace: "coaching")
         }
     }
 }
@@ -47,8 +47,8 @@ struct CoachingRootView: View {
         VStack(spacing: 0) {
             if accessFailed {
                 VStack(spacing: 12) {
-                    Text(locale == .ja ? "コーチングを読み込めませんでした。" : "Unable to load coaching.")
-                    Button(locale == .ja ? "再試行" : "Retry") { retry += 1 }
+                    Text(L10n.t("common.loadError", locale: locale, namespace: "coaching"))
+                    Button(L10n.t("common.retry", locale: locale, namespace: "coaching")) { retry += 1 }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if accessAllowed == nil {
@@ -66,9 +66,7 @@ struct CoachingRootView: View {
             } else if accessAllowed == false {
                 VStack(spacing: 12) {
                     Text(
-                        locale == .ja
-                            ? "コーチングは契約中の会員向けです。"
-                            : "Coaching is available to coaching subscribers."
+                        L10n.t("common.subscribersOnly", locale: locale, namespace: "coaching")
                     )
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -138,14 +136,14 @@ struct CoachingRootView: View {
             )
             .environmentObject(appState)
         }
-        .navigationTitle(locale == .ja ? "コーチング" : "Coaching")
+        .navigationTitle(L10n.t("nav.title", locale: locale, namespace: "coaching"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(coachingBackground, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(locale == .ja ? "閉じる" : "Close") { dismiss() }
+                Button(L10n.t("common.close", locale: locale, namespace: "coaching")) { dismiss() }
                     .tint(Color(hex: "ddd6fe"))
             }
         }
@@ -235,25 +233,23 @@ struct CoachingLaunchSheet: View {
 
     var body: some View {
         VStack(spacing: 20) {
-            Text(locale == .ja ? "コーチングを始めますか？" : "Start your coaching practice?")
+            Text(L10n.t("launchSheet.title", locale: locale, namespace: "coaching"))
                 .font(.title3.bold())
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
             Text(
-                locale == .ja
-                    ? "次のステップが準備できています。コーチングから続きを進められます。"
-                    : "Your next step is ready. Continue from coaching."
+                L10n.t("launchSheet.body", locale: locale, namespace: "coaching")
             )
             .font(.subheadline)
             .foregroundStyle(.white.opacity(0.75))
             .multilineTextAlignment(.center)
             VStack(spacing: 12) {
-                Button(locale == .ja ? "コーチングを開く" : "Open coaching", action: onOpen)
+                Button(L10n.t("launchSheet.open", locale: locale, namespace: "coaching"), action: onOpen)
                     .buttonStyle(.borderedProminent)
                     .tint(Color(hex: "059669"))
                     .controlSize(.large)
                     .frame(maxWidth: .infinity)
-                Button(locale == .ja ? "あとで" : "Later", action: onLater)
+                Button(L10n.t("launchSheet.later", locale: locale, namespace: "coaching"), action: onLater)
                     .buttonStyle(.bordered)
                     .frame(maxWidth: .infinity)
             }
@@ -420,8 +416,8 @@ private struct CoachingReadOnlyPanel: View {
             Divider()
             Button(action: onOpenInfo) {
                 Text(view.archive
-                    ? t("コーチングを再開する", "Resume coaching")
-                    : t("コーチングの詳細を見る", "Explore coaching"))
+                    ? L10n.t("readOnly.resume", locale: locale, namespace: "coaching")
+                    : L10n.t("readOnly.explore", locale: locale, namespace: "coaching"))
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 5)
@@ -451,7 +447,7 @@ private struct CoachingReadOnlyPanel: View {
                     }
                     .toolbar {
                         ToolbarItem(placement: .topBarTrailing) {
-                            Button(t("閉じる", "Close")) { zoomedImageURL = nil }
+                            Button(L10n.t("common.close", locale: locale, namespace: "coaching")) { zoomedImageURL = nil }
                                 .tint(.white)
                         }
                     }
@@ -465,17 +461,14 @@ private struct CoachingReadOnlyPanel: View {
     private var topBanner: some View {
         if view.archive {
             VStack(alignment: .leading, spacing: 8) {
-                Text(t("コーチングは現在お休み中です", "Coaching is currently paused"))
+                Text(L10n.t("readOnly.pausedTitle", locale: locale, namespace: "coaching"))
                     .font(.subheadline.bold())
                     .foregroundStyle(.white)
-                Text(t(
-                    "これまでの練習記録は保存されています。再開すると、これまでの進捗を引き継いで練習できます。",
-                    "Your practice history is saved. Resume anytime to continue right where you left off."
-                ))
+                Text(L10n.t("readOnly.pausedBody", locale: locale, namespace: "coaching"))
                 .font(.caption)
                 .foregroundStyle(Color(hex: "cbd5e1"))
                 Button(action: onOpenInfo) {
-                    Text(t("コーチングを再開する", "Resume coaching"))
+                    Text(L10n.t("readOnly.resume", locale: locale, namespace: "coaching"))
                         .font(.caption.bold())
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
@@ -493,7 +486,7 @@ private struct CoachingReadOnlyPanel: View {
             .padding(.horizontal)
             .padding(.vertical, 10)
         } else {
-            Text(t("コーチング体験版 · 架空の受講者の例です。", "Coaching preview · Example student"))
+            Text(L10n.t("readOnly.previewBanner", locale: locale, namespace: "coaching"))
                 .font(.footnote)
                 .foregroundStyle(Color(hex: "ddd6fe"))
                 .padding(12)
@@ -502,12 +495,12 @@ private struct CoachingReadOnlyPanel: View {
 
     @ViewBuilder private var plan: some View {
         if let day = view.days.first(where: { $0.id == selectedID }) ?? view.days.first {
-            Picker(t("練習日", "Practice day"), selection: Binding(
+            Picker(L10n.t("readOnly.practiceDayAria", locale: locale, namespace: "coaching"), selection: Binding(
                 get: { day.id }, set: { selectedID = $0 }
             )) {
                 ForEach(view.days) { item in
                     let date = item.date.map { $0 + " · " } ?? ""
-                    Text(date + t("ブロック", "Block ") + String(item.cycle) + " · " + dayProgressLabel(item))
+                    Text(date + L10n.t("schedule.blockNumber", locale: locale, namespace: "coaching", params: ["number": String(item.cycle)]) + " · " + dayProgressLabel(item))
                         .tag(item.id)
                 }
             }
@@ -515,14 +508,14 @@ private struct CoachingReadOnlyPanel: View {
             .tint(Color(hex: "ddd6fe"))
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Text(t("ブロック", "Block ") + String(day.cycle) + " · " + dayProgressLabel(day))
+                    Text(L10n.t("schedule.blockNumber", locale: locale, namespace: "coaching", params: ["number": String(day.cycle)]) + " · " + dayProgressLabel(day))
                         .font(.caption.bold())
                         .foregroundStyle(Color(hex: "ddd6fe"))
                     Spacer()
                 }
                 if !day.goal.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(t("🎯 今回の目標", "🎯 Current Goal"))
+                        Text(L10n.t("readOnly.currentGoal", locale: locale, namespace: "coaching"))
                             .font(.caption.bold())
                             .foregroundStyle(.mint)
                         Text(day.goal)
@@ -550,7 +543,7 @@ private struct CoachingReadOnlyPanel: View {
 
             if !view.archive {
                 Button(action: onOpenInfo) {
-                    Text(t("自分専用の練習プランを作ってもらう", "Get your personalized practice plan"))
+                    Text(L10n.t("readOnly.getPersonalizedPlan", locale: locale, namespace: "coaching"))
                         .font(.subheadline.bold())
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
@@ -559,7 +552,7 @@ private struct CoachingReadOnlyPanel: View {
                 .tint(Color(hex: "7c3aed"))
             }
         } else {
-            Text(t("練習記録はまだありません。", "No practice history yet."))
+            Text(L10n.t("readOnly.noPracticeHistory", locale: locale, namespace: "coaching"))
         }
     }
 
@@ -568,7 +561,7 @@ private struct CoachingReadOnlyPanel: View {
             previewSlideContent
         } else {
             if view.courses.isEmpty {
-                Text(t("公開中のコースはありません。", "No courses available."))
+                Text(L10n.t("readOnly.noCourses", locale: locale, namespace: "coaching"))
             }
             let groups = CoachingCourseGrouping.group(view.courses) { course in
                 (title: course.title, category: course.category)
@@ -586,9 +579,7 @@ private struct CoachingReadOnlyPanel: View {
                                 .lineLimit(1)
                             Spacer()
                             Text(
-                                locale == .ja
-                                    ? "\(group.items.count)コース"
-                                    : "\(group.items.count) \(group.items.count == 1 ? "course" : "courses")"
+                                group.items.count == 1 ? L10n.t("readOnly.courseCountSingular", locale: locale, namespace: "coaching") : L10n.t("readOnly.courseCount", locale: locale, namespace: "coaching", params: ["count": String(group.items.count)])
                             )
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(Color(hex: "94a3b8"))
@@ -628,7 +619,7 @@ private struct CoachingReadOnlyPanel: View {
                                                 .foregroundStyle(.white)
                                                 .multilineTextAlignment(.leading)
                                             Spacer()
-                                            Text(t("無料公開", "Free preview"))
+                                            Text(L10n.t("readOnly.freePreview", locale: locale, namespace: "coaching"))
                                                 .font(.caption2.bold())
                                                 .padding(.horizontal, 6)
                                                 .padding(.vertical, 3)
@@ -654,7 +645,7 @@ private struct CoachingReadOnlyPanel: View {
                                             .multilineTextAlignment(.leading)
                                         Spacer()
                                         if view.archive && lesson.cleared {
-                                            Text(t("クリア履歴あり", "Cleared before"))
+                                            Text(L10n.t("readOnly.clearedHistory", locale: locale, namespace: "coaching"))
                                                 .font(.caption2.bold())
                                                 .padding(.horizontal, 6)
                                                 .padding(.vertical, 3)
@@ -662,7 +653,7 @@ private struct CoachingReadOnlyPanel: View {
                                                 .foregroundStyle(.green)
                                                 .cornerRadius(4)
                                         } else if view.archive && lesson.unlocked {
-                                            Text(t("解放履歴あり", "Unlocked before"))
+                                            Text(L10n.t("readOnly.unlockedHistory", locale: locale, namespace: "coaching"))
                                                 .font(.caption2.bold())
                                                 .padding(.horizontal, 6)
                                                 .padding(.vertical, 3)
@@ -692,7 +683,7 @@ private struct CoachingReadOnlyPanel: View {
                                     .multilineTextAlignment(.leading)
                                 Spacer(minLength: 4)
                                 if hasFreePreview {
-                                    Text(t("無料公開あり", "Free preview"))
+                                    Text(L10n.t("readOnly.freePreviewAvailable", locale: locale, namespace: "coaching"))
                                         .font(.caption2.bold())
                                         .padding(.horizontal, 6)
                                         .padding(.vertical, 3)
@@ -719,7 +710,7 @@ private struct CoachingReadOnlyPanel: View {
         Button {
             clearPreviewSlide()
         } label: {
-            Label(t("コース一覧に戻る", "Back to courses"), systemImage: "chevron.left")
+            Label(L10n.t("readOnly.backToCourses", locale: locale, namespace: "coaching"), systemImage: "chevron.left")
                 .font(.subheadline.bold())
                 .foregroundStyle(Color(hex: "ddd6fe"))
         }
@@ -739,7 +730,7 @@ private struct CoachingReadOnlyPanel: View {
                     .font(.subheadline)
                     .foregroundStyle(.orange)
                 if let slideId = previewSlideId {
-                    Button(t("再試行", "Retry")) {
+                    Button(L10n.t("common.retry", locale: locale, namespace: "coaching")) {
                         Task { await loadPreviewSlide(id: slideId, fallbackTitle: previewFallbackTitle) }
                     }
                     .buttonStyle(.borderedProminent)
@@ -752,7 +743,7 @@ private struct CoachingReadOnlyPanel: View {
         } else if let slide = previewSlide {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(t("無料公開", "Free preview"))
+                    Text(L10n.t("readOnly.freePreview", locale: locale, namespace: "coaching"))
                         .font(.caption2.bold())
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
@@ -847,7 +838,7 @@ private struct CoachingReadOnlyPanel: View {
                     .font(.caption.bold())
                     .foregroundStyle(Color(hex: "ddd6fe"))
                 Spacer()
-                Text(t("体験見本", "Preview"))
+                Text(L10n.t("readOnly.previewBadge", locale: locale, namespace: "coaching"))
                     .font(.caption2.bold())
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
@@ -865,7 +856,7 @@ private struct CoachingReadOnlyPanel: View {
                     .font(.caption)
                     .foregroundStyle(Color(hex: "cbd5e1"))
             }
-            Text(t("プレミアム＋コーチングでプレイできます。", "Available to play with Premium + Coaching."))
+            Text(L10n.t("readOnly.subscribeToPlay", locale: locale, namespace: "coaching"))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
@@ -880,16 +871,16 @@ private struct CoachingReadOnlyPanel: View {
 
     private func previewTaskTypeLabel(_ type: String) -> String {
         switch type {
-        case "defense": return t("フレーズディフェンス", "Phrase Defense")
-        case "ear_training": return t("譜面バトル", "Staff battle")
-        case "survival": return t("サバイバル", "Survival")
-        case "training": return t("トレーニング", "Training")
-        case "training_goal_set": return t("トレーニング目標", "Training goals")
-        case "balloon_rush": return t("バルーンラッシュ", "Balloon Rush")
-        case "video_lesson": return t("動画", "Video")
-        case "fantasy": return t("ファンタジー", "Fantasy")
-        case "input_tutorial": return t("入力チュートリアル", "Input tutorial")
-        default: return type.isEmpty ? t("ゲーム課題", "Practice task") : type
+        case "defense": return L10n.t("taskType.defense", locale: locale, namespace: "coaching")
+        case "ear_training": return L10n.t("taskType.ear_training", locale: locale, namespace: "coaching")
+        case "survival": return L10n.t("taskType.survival", locale: locale, namespace: "coaching")
+        case "training": return L10n.t("taskType.training", locale: locale, namespace: "coaching")
+        case "training_goal_set": return L10n.t("taskType.training_goal_set", locale: locale, namespace: "coaching")
+        case "balloon_rush": return L10n.t("taskType.balloon_rush", locale: locale, namespace: "coaching")
+        case "video_lesson": return L10n.t("taskType.video_lesson", locale: locale, namespace: "coaching")
+        case "fantasy": return L10n.t("taskType.fantasy", locale: locale, namespace: "coaching")
+        case "input_tutorial": return L10n.t("taskType.input_tutorial", locale: locale, namespace: "coaching")
+        default: return type.isEmpty ? L10n.t("taskType.default", locale: locale, namespace: "coaching") : type
         }
     }
 
@@ -900,7 +891,7 @@ private struct CoachingReadOnlyPanel: View {
                 Image(systemName: "lock.fill")
                     .font(.caption)
                     .foregroundStyle(.orange)
-                Text(t("確認クイズ（閲覧のみ）", "Quiz (preview only)"))
+                Text(L10n.t("readOnly.quizPreviewOnly", locale: locale, namespace: "coaching"))
                     .font(.subheadline.bold())
                     .foregroundStyle(.white)
             }
@@ -924,10 +915,7 @@ private struct CoachingReadOnlyPanel: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 8))
             }
-            Text(t(
-                "確認クイズの回答・採点はプレミアム＋コーチングで利用できます。",
-                "Quiz submission and grading are available with Premium + Coaching."
-            ))
+            Text(L10n.t("readOnly.subscribeToGrade", locale: locale, namespace: "coaching"))
             .font(.caption2)
             .foregroundStyle(.secondary)
         }
@@ -952,10 +940,7 @@ private struct CoachingReadOnlyPanel: View {
         do {
             previewSlide = try await SupabaseService.shared.fetchCoachingFreePreviewSlide(slideId: id)
         } catch {
-            previewError = t(
-                "無料公開スライドを読み込めませんでした。",
-                "Could not load the free preview slide."
-            )
+            previewError = L10n.t("readOnly.previewLoadFailed", locale: locale, namespace: "coaching")
         }
     }
 
@@ -964,7 +949,7 @@ private struct CoachingReadOnlyPanel: View {
             ForEach(view.examples.indices, id: \.self) { index in
                 let student = index.isMultiple(of: 2)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(student ? t("受講者", "Student") : t("コーチ", "Coach"))
+                    Text(student ? L10n.t("messages.student", locale: locale, namespace: "coaching") : L10n.t("messages.coach", locale: locale, namespace: "coaching"))
                         .font(.caption.bold()).foregroundStyle(Color(hex: "ddd6fe"))
                     Text(view.examples[index])
                         .padding(12)
@@ -976,14 +961,8 @@ private struct CoachingReadOnlyPanel: View {
             }
             if !view.archive && !view.examples.isEmpty {
                 Text(coachingInJapan
-                    ? t(
-                        "※架空の会話例です。メッセージの返信は1日1回をめどに行い、約2週間に1度、ブロックが変わるタイミングで永吉俊雄がカリキュラムの調整や個別の返信も行います。",
-                        "Note: This is a fictional example. Messages are answered once a day, and your plan and assignments are updated roughly every two weeks at each block transition."
-                    )
-                    : t(
-                        "※架空の会話例です。メッセージの返信は1日1回をめどに行い、約2週間（ブロック切替）ごとにプラン・課題が調整されます。",
-                        "Note: This is a fictional example. Messages are answered once a day, and your plan and assignments are updated roughly every two weeks at each block transition."
-                    ))
+                    ? L10n.t("readOnly.exampleNoteJapan", locale: locale, namespace: "coaching")
+                    : L10n.t("readOnly.exampleNoteGlobal", locale: locale, namespace: "coaching"))
                 .font(.caption)
                 .foregroundStyle(Color(hex: "cbd5e1"))
                 .padding(12)

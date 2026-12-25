@@ -1,5 +1,7 @@
+import type { AppLocale } from '@/i18n/locales';
 import {
   resolveSurvivalStageIntroSpeaker,
+  resolveSurvivalStageIntroText,
   type SurvivalStageIntroScript,
   type SurvivalStageIntroSpeaker,
 } from './survivalStageIntroScriptTypes';
@@ -11,6 +13,7 @@ export interface SurvivalStageIntroScheduleHandle {
 export interface ScheduleSurvivalStageIntroLinesParams {
   readonly script: SurvivalStageIntroScript;
   readonly isEnglishCopy: boolean;
+  readonly locale?: AppLocale;
   /** 空文字は吹き出し非表示 */
   readonly setFaiLine: (text: string) => void;
   readonly setJajiiLine: (text: string) => void;
@@ -20,6 +23,7 @@ export interface ScheduleSurvivalStageIntroLinesParams {
 export interface ScheduleSurvivalStageIntroLinesLegacyParams {
   readonly script: SurvivalStageIntroScript;
   readonly isEnglishCopy: boolean;
+  readonly locale?: AppLocale;
   readonly setLine: (text: string) => void;
 }
 
@@ -45,7 +49,8 @@ const applySpeakerLine = (
 export const scheduleSurvivalStageIntroLines = (
   params: ScheduleSurvivalStageIntroLinesParams,
 ): SurvivalStageIntroScheduleHandle => {
-  const { script, isEnglishCopy, setFaiLine, setJajiiLine } = params;
+  const { script, isEnglishCopy, locale, setFaiLine, setJajiiLine } = params;
+  const resolvedLocale: AppLocale = locale ?? (isEnglishCopy ? 'en' : 'ja');
   const timers: ReturnType<typeof setTimeout>[] = [];
   let displayGeneration = 0;
   const durationMs = Math.max(100, Math.round(script.lineDurationSeconds * 1000));
@@ -60,7 +65,7 @@ export const scheduleSurvivalStageIntroLines = (
     const showTimer = setTimeout(() => {
       displayGeneration += 1;
       const gen = displayGeneration;
-      const t = isEnglishCopy ? line.text.en : line.text.ja;
+      const t = resolveSurvivalStageIntroText(line.text, resolvedLocale);
       applySpeakerLine(resolveSurvivalStageIntroSpeaker(line), t, setFaiLine, setJajiiLine);
       const hideTimer = setTimeout(() => {
         if (displayGeneration === gen) {
@@ -90,6 +95,7 @@ export const scheduleSurvivalStageIntroLinesLegacy = (
   scheduleSurvivalStageIntroLines({
     script: params.script,
     isEnglishCopy: params.isEnglishCopy,
+    locale: params.locale,
     setFaiLine: params.setLine,
     setJajiiLine: () => undefined,
   });

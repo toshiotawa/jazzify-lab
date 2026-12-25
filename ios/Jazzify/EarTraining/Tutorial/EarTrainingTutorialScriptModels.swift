@@ -3,9 +3,35 @@ import Foundation
 struct EarTrainingTutorialLocalizedText: Decodable, Sendable {
     let ja: String
     let en: String
+    let de: String?
+    let fr: String?
+    let ko: String?
+    let zhHant: String?
+    let it: String?
+    let es: String?
+
+    enum CodingKeys: String, CodingKey {
+        case ja, en, de, fr, ko
+        case zhHant = "zh-Hant"
+        case it, es
+    }
 
     func localized(_ locale: AppLocale) -> String {
-        locale == .ja ? ja : en
+        let candidate: String? = {
+            switch locale {
+            case .ja: return ja
+            case .en: return en
+            case .de: return de
+            case .fr: return fr
+            case .ko: return ko
+            case .zhHant: return zhHant
+            case .it: return it
+            case .es: return es
+            }
+        }()
+        if let candidate, !candidate.isEmpty { return candidate }
+        if !en.isEmpty { return en }
+        return ja
     }
 }
 
@@ -27,10 +53,36 @@ enum EarTrainingTutorialDialogueSpeaker: String, Codable, Sendable {
 struct EarTrainingTutorialDialogueLine: Decodable, Sendable {
     let ja: String
     let en: String
+    let de: String?
+    let fr: String?
+    let ko: String?
+    let zhHant: String?
+    let it: String?
+    let es: String?
     let speaker: EarTrainingTutorialDialogueSpeaker?
 
+    enum CodingKeys: String, CodingKey {
+        case ja, en, de, fr, ko
+        case zhHant = "zh-Hant"
+        case it, es, speaker
+    }
+
     func localized(_ locale: AppLocale) -> String {
-        locale == .ja ? ja : en
+        let candidate: String? = {
+            switch locale {
+            case .ja: return ja
+            case .en: return en
+            case .de: return de
+            case .fr: return fr
+            case .ko: return ko
+            case .zhHant: return zhHant
+            case .it: return it
+            case .es: return es
+            }
+        }()
+        if let candidate, !candidate.isEmpty { return candidate }
+        if !en.isEmpty { return en }
+        return ja
     }
 
     var resolvedSpeaker: EarTrainingTutorialDialogueSpeaker {

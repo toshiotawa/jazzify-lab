@@ -14,7 +14,7 @@ import {
   EAR_TRAINING_STAGE_NOT_FOUND_MESSAGE_JA,
   getEarTrainingMainCopy,
 } from '@/utils/earTrainingUiCopy';
-import { shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import {
   resolveEarTrainingBattleEnemy,
   type EarTrainingBattleEnemy,
@@ -85,7 +85,8 @@ const EarTrainingMain: React.FC = () => {
     [profile?.rank, profile?.country, profile?.preferred_locale, geoCountry],
   );
   const isEnglishCopy = shouldUseEnglishCopy(audienceContext);
-  const mainCopy = useMemo(() => getEarTrainingMainCopy(isEnglishCopy), [isEnglishCopy]);
+  const audienceLocale = resolveAudienceLocale(audienceContext);
+  const mainCopy = useMemo(() => getEarTrainingMainCopy(isEnglishCopy, audienceLocale), [isEnglishCopy, audienceLocale]);
 
   const [stage, setStage] = useState<EarTrainingStage | null>(null);
   const [stages, setStages] = useState<EarTrainingStage[]>([]);
@@ -172,7 +173,7 @@ const EarTrainingMain: React.FC = () => {
     const load = async () => {
       setLoading(true);
       setError(null);
-      const copy = getEarTrainingMainCopy(isEnglishCopy);
+      const copy = getEarTrainingMainCopy(isEnglishCopy, audienceLocale);
       try {
         const stageId = params.get('stageId');
         const [stageData, stageList] = await Promise.all([

@@ -18,14 +18,12 @@ struct TrainingHabitSectionView: View {
             HStack(spacing: 16) {
                 TrainingDonutView(percent: percent)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(locale == .ja
-                         ? "今週 \(activeThisWeek)/\(TrainingActivity.weeklyTarget)"
-                         : "This week \(activeThisWeek)/\(TrainingActivity.weeklyTarget)")
+                    Text(L10n.t("training.thisWeekRatio", locale: locale, namespace: "game", params: ["done": String(activeThisWeek), "target": String(TrainingActivity.weeklyTarget)]))
                         .font(.subheadline.weight(.semibold))
-                    Text(locale == .ja ? "目標: 週3日" : "Goal: 3 days per week")
+                    Text(L10n.t("training.goal3Days", locale: locale, namespace: "game"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Text(locale == .ja ? "\(streak)日連続" : "\(streak)-day streak")
+                    Text(L10n.t("training.streakDays", locale: locale, namespace: "game", params: ["count": String(streak)]))
                         .font(.subheadline)
                         .foregroundStyle(.indigo)
                         .padding(.top, 4)
@@ -35,7 +33,7 @@ struct TrainingHabitSectionView: View {
                     onOpenCalendar(todayKey)
                 } label: {
                     HStack(spacing: 2) {
-                        Text(locale == .ja ? "カレンダーを開く" : "Open calendar")
+                        Text(L10n.t("training.openCalendar", locale: locale, namespace: "game"))
                         Image(systemName: "chevron.right")
                             .font(.caption2.weight(.semibold))
                     }
@@ -73,7 +71,7 @@ struct TrainingHabitSectionView: View {
                         )
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("\(cell.key)\(active ? (locale == .ja ? " プレイ済み" : " played") : "")")
+                    .accessibilityLabel("\(cell.key)\(active ? (" " + L10n.t("training.played", locale: locale, namespace: "game")) : "")")
                 }
             }
         }

@@ -1,8 +1,11 @@
 import React from 'react';
-import { questReadyToCompletePromptCopy } from '@/utils/lessonCompletionCopy';
+import { useTranslation } from '@/i18n/useTranslation';
+import type { AppLocale } from '@/i18n/locales';
+import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 
 export interface QuestReadyToCompleteModalProps {
   isEnglishCopy: boolean;
+  locale?: AppLocale;
   hasOptionalRemaining?: boolean;
   optionalTaskTitle?: string;
   onComplete: () => void;
@@ -12,14 +15,21 @@ export interface QuestReadyToCompleteModalProps {
 
 export const QuestReadyToCompleteModal: React.FC<QuestReadyToCompleteModalProps> = ({
   isEnglishCopy,
+  locale,
   hasOptionalRemaining = false,
   optionalTaskTitle,
   onComplete,
   onLater,
   onTryOptionalTask,
 }) => {
-  const copy = questReadyToCompletePromptCopy(isEnglishCopy, { hasOptionalRemaining });
-  const showOptionalTaskButton = hasOptionalRemaining && onTryOptionalTask && copy.tryOptionalTask;
+  const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
+  const { t } = useTranslation(resolvedLocale, 'learning');
+  const heading = hasOptionalRemaining ? t('quests.readyTitleOptional') : t('quests.readyTitleAll');
+  const body = hasOptionalRemaining ? t('quests.readyBodyOptional') : t('quests.readyBodyAll');
+  const completeLabel = t('quests.completeQuest');
+  const laterLabel = t('quests.later');
+  const tryOptionalLabel = hasOptionalRemaining ? t('quests.tryOptionalTask') : undefined;
+  const showOptionalTaskButton = Boolean(hasOptionalRemaining && onTryOptionalTask && tryOptionalLabel);
 
   return (
     <div
@@ -29,7 +39,7 @@ export const QuestReadyToCompleteModal: React.FC<QuestReadyToCompleteModalProps>
       <button
         type="button"
         className="absolute inset-0 cursor-default"
-        aria-label={isEnglishCopy ? 'Close dialog' : 'ダイアログを閉じる'}
+        aria-label={t('quests.closeDialog')}
         onClick={onLater}
       />
       <div
@@ -43,9 +53,9 @@ export const QuestReadyToCompleteModal: React.FC<QuestReadyToCompleteModalProps>
             🎉
           </div>
           <h3 id="quest-ready-to-complete-modal-title" className="text-xl font-bold text-white">
-            {copy.heading}
+            {heading}
           </h3>
-          <p className="mt-2 text-sm text-gray-300">{copy.body}</p>
+          <p className="mt-2 text-sm text-gray-300">{body}</p>
           {optionalTaskTitle && showOptionalTaskButton ? (
             <p className="mt-1 text-sm font-medium text-blue-300">{optionalTaskTitle}</p>
           ) : null}
@@ -56,7 +66,7 @@ export const QuestReadyToCompleteModal: React.FC<QuestReadyToCompleteModalProps>
             onClick={onComplete}
             className="w-full rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 px-4 py-4 text-base font-bold text-white shadow-lg ring-2 ring-emerald-400/50 transition-colors hover:from-emerald-500 hover:to-green-500"
           >
-            {copy.complete}
+            {completeLabel}
           </button>
           {showOptionalTaskButton ? (
             <button
@@ -64,7 +74,7 @@ export const QuestReadyToCompleteModal: React.FC<QuestReadyToCompleteModalProps>
               onClick={onTryOptionalTask}
               className="w-full rounded-lg bg-slate-700 px-4 py-3 text-sm font-medium text-gray-200 transition-colors hover:bg-slate-600 hover:text-white"
             >
-              {copy.tryOptionalTask}
+              {tryOptionalLabel}
             </button>
           ) : null}
           <button
@@ -72,7 +82,7 @@ export const QuestReadyToCompleteModal: React.FC<QuestReadyToCompleteModalProps>
             onClick={onLater}
             className="w-full rounded-lg bg-slate-700 px-4 py-2 text-sm text-gray-300 transition-colors hover:bg-slate-600 hover:text-white"
           >
-            {copy.later}
+            {laterLabel}
           </button>
         </div>
       </div>

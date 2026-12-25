@@ -51,12 +51,12 @@ struct EarTrainingTimingAdjustmentView: View {
         Group {
             switch gate {
             case .loading:
-                ProgressView(isJa ? "読み込み中…" : "Loading…")
+                ProgressView(L10n.t("tutorial.loading", locale: locale, namespace: "game"))
             case .failed:
                 VStack(spacing: 16) {
-                    Text(isJa ? "タイミング調整チュートリアルを読み込めませんでした。" : "Could not load the timing adjustment tutorial.")
+                    Text(L10n.t("tutorial.unavailableTiming", locale: locale, namespace: "game"))
                         .multilineTextAlignment(.center)
-                    Button(isJa ? "戻る" : "Back", action: onClose)
+                    Button(L10n.t("tutorial.back", locale: locale, namespace: "game"), action: onClose)
                 }
                 .padding()
             case .ready:
@@ -143,7 +143,7 @@ struct EarTrainingTimingAdjustmentView: View {
                         }
                         if scenes.indices.contains(sceneIndex), case .finish = scenes[sceneIndex], showFinishCta {
                             Color.black
-                            Button(isJa ? "完了する" : "Complete") {
+                            Button(L10n.t("tutorial.complete", locale: locale, namespace: "game")) {
                                 Task {
                                     await onQuestComplete?()
                                     onClose()
@@ -249,12 +249,10 @@ struct EarTrainingTimingAdjustmentView: View {
             .frame(width: size.width, height: size.height)
             .overlay {
                 VStack(spacing: 16) {
-                    Text(isJa ? "Bluetooth接続について" : "About Bluetooth audio")
+                    Text(L10n.t("tutorial.btTitle", locale: locale, namespace: "game"))
                         .font(.title3.bold())
                         .foregroundStyle(.white)
-                    Text(isJa
-                         ? "Bluetooth接続のイヤホン・ヘッドホン・MIDIキーボードでは遅延が出やすく、タイミングがずれて感じられることがあります。有線接続を推奨します。"
-                         : "Bluetooth headphones, earbuds, or MIDI keyboards can add latency and make timing feel off. A wired connection is recommended.")
+                    Text(L10n.t("tutorial.btBody", locale: locale, namespace: "game"))
                         .font(.subheadline)
                         .multilineTextAlignment(.center)
                         .foregroundStyle(.secondary)
@@ -281,7 +279,7 @@ struct EarTrainingTimingAdjustmentView: View {
     }
 
     private var bottomCtaLabel: String {
-        entry == .quest ? (isJa ? "進む" : "Continue") : (isJa ? "戻る" : "Back")
+        entry == .quest ? L10n.t("tutorial.continue", locale: locale, namespace: "game") : L10n.t("tutorial.back", locale: locale, namespace: "game")
     }
 
     /// 進むはタイミング調整 OSMD の読み込み完了後のみ。完了 CTA は中央ボタンを使う

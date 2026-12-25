@@ -1,5 +1,9 @@
 import React, { useState, useRef } from 'react';
 import { DEFAULT_AVATAR_URL } from '@/utils/constants';
+import { useAuthStore } from '@/stores/authStore';
+import { useGeoStore } from '@/stores/geoStore';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 
 type AvatarCategory = 'characters' | 'monsters';
 
@@ -38,6 +42,16 @@ const AvatarSelectModal: React.FC<Props> = ({
   onClose,
   uploading,
 }) => {
+  const profile = useAuthStore((s) => s.profile);
+  const geoCountry = useGeoStore((s) => s.country);
+  const resolvedLocale = resolveAudienceLocale({
+    rank: profile?.rank,
+    country: profile?.country ?? geoCountry,
+    preferredLocale: profile?.preferred_locale ?? null,
+  });
+  const effectiveLocale = isEnglishCopy && resolvedLocale === 'ja' ? 'en' : resolvedLocale;
+  const { t } = useTranslation(effectiveLocale, 'account');
+  const { t: tCommon } = useTranslation(effectiveLocale, 'common');
   const [activeCategory, setActiveCategory] = useState<AvatarCategory>('characters');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -62,12 +76,12 @@ const AvatarSelectModal: React.FC<Props> = ({
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-700">
           <h3 className="text-lg font-bold text-white">
-            {isEnglishCopy ? 'Choose Avatar' : 'アバターを選択'}
+            {t('avatar.chooseTitle')}
           </h3>
           <button
             className="w-8 h-8 flex items-center justify-center rounded-full text-gray-400 hover:text-white hover:bg-slate-700 transition-colors"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={tCommon('common.close')}
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
               <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -85,7 +99,7 @@ const AvatarSelectModal: React.FC<Props> = ({
             }`}
             onClick={() => setActiveCategory('characters')}
           >
-            {isEnglishCopy ? 'Characters' : 'キャラクター'}
+            {t('avatar.characters')}
             {activeCategory === 'characters' && (
               <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary-400 rounded-full" />
             )}
@@ -98,7 +112,7 @@ const AvatarSelectModal: React.FC<Props> = ({
             }`}
             onClick={() => setActiveCategory('monsters')}
           >
-            {isEnglishCopy ? 'Monsters' : 'モンスター'}
+            {t('avatar.monsters')}
             {activeCategory === 'monsters' && (
               <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary-400 rounded-full" />
             )}
@@ -161,14 +175,14 @@ const AvatarSelectModal: React.FC<Props> = ({
               <path d="M8 3V13M3 8H13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
             {uploading
-              ? (isEnglishCopy ? 'Uploading...' : 'アップロード中...')
-              : (isEnglishCopy ? 'Upload Image' : '画像をアップロード')}
+              ? t('avatar.uploading')
+              : t('avatar.uploadImage')}
           </button>
           <button
             className="px-4 py-2 rounded-lg text-sm text-gray-400 hover:text-white transition-colors"
             onClick={onClose}
           >
-            {isEnglishCopy ? 'Cancel' : 'キャンセル'}
+            {tCommon('common.cancel')}
           </button>
         </div>
       </div>

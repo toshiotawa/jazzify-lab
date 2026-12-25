@@ -18,6 +18,7 @@ import {
 } from 'react-icons/fa';
 import GameHeader from '@/components/ui/GameHeader';
 import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useGeoStore } from '@/stores/geoStore';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 import { DEFAULT_AVATAR_URL } from '@/utils/constants';
@@ -50,11 +51,12 @@ const Dashboard: React.FC = () => {
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale ?? null,
   });
+  const { t } = useTranslation(audienceLocale, 'common');
   const { isPremiumMember, planLabel } = useBillingAwareMembership(isEnglishCopy ? 'en' : 'ja');
-  const announcementsTitle = isEnglishCopy ? 'Announcements' : 'お知らせ';
-  const noAnnouncementsText = isEnglishCopy ? 'No announcements at the moment' : '現在お知らせはありません';
-  const viewAllAnnouncementsText = isEnglishCopy ? 'View all announcements →' : 'すべてのお知らせを見る →';
-  const statsLoadingText = isEnglishCopy ? 'Loading stats...' : '統計を読み込み中...';
+  const announcementsTitle = t('dashboard.announcementsTitle');
+  const noAnnouncementsText = t('dashboard.noAnnouncements');
+  const viewAllAnnouncementsText = t('dashboard.viewAllAnnouncements');
+  const statsLoadingText = t('dashboard.loadingStats');
   const { stats: userStats, fetchStats, loading: statsLoading } = useUserStatsStore();
   const toast = useToast();
 
@@ -84,11 +86,9 @@ const Dashboard: React.FC = () => {
         .catch((announcementError: unknown) => {
           const message = announcementError instanceof Error ? announcementError.message : String(announcementError);
           toast.error(
-            isEnglishCopy
-              ? `Failed to load announcements: ${message}`
-              : `お知らせの読み込みに失敗しました: ${message}`,
+            t('dashboard.announcementsLoadFailed', { message }),
             {
-              title: isEnglishCopy ? 'Announcement error' : 'お知らせエラー',
+              title: t('dashboard.announcementsErrorTitle'),
               duration: 5000,
             },
           );
@@ -145,16 +145,14 @@ const Dashboard: React.FC = () => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3 className="text-base font-bold text-amber-100">
-                    {isEnglishCopy ? 'Upgrade to Premium' : 'プレミアムにアップグレード'}
+                    {t('dashboard.upgradeToPremium')}
                   </h3>
                   <p className="text-sm text-gray-400 mt-0.5">
-                    {isEnglishCopy
-                      ? 'Unlock all quests, modes, and features.'
-                      : 'すべてのクエスト・モード・機能を解放。'}
+                    {t('dashboard.upgradeSubtitle')}
                   </p>
                 </div>
                 <span className="text-amber-400 text-sm font-semibold shrink-0">
-                  {isEnglishCopy ? 'Details →' : '詳細 →'}
+                  {t('common.detailsArrow')}
                 </span>
               </div>
             </button>
@@ -191,14 +189,14 @@ const Dashboard: React.FC = () => {
                   ) : userStats ? (
                     <div className="flex items-center flex-wrap gap-x-4 gap-y-1 text-sm text-gray-400 mt-2 font-stat">
                       <span>
-                        {isEnglishCopy ? 'Quests cleared' : 'クエストクリア数'} {userStats.lessonCompletedCount}
+                        {t('dashboard.questsCleared')} {userStats.lessonCompletedCount}
                       </span>
                       <span>
-                        {isEnglishCopy ? 'Defense cleared' : 'ディフェンスクリア'}{' '}
+                        {t('dashboard.defenseCleared')}{' '}
                         {userStats.defenseClearCount}
                       </span>
                       <span>
-                        {isEnglishCopy ? 'Training goals cleared' : 'トレーニング目標クリア数'}{' '}
+                        {t('dashboard.trainingGoalsCleared')}{' '}
                         {userStats.trainingGoalClearCount}
                       </span>
                     </div>
@@ -244,8 +242,8 @@ const Dashboard: React.FC = () => {
                         {announcementDisplayLinkText(
                           latestAnnouncement,
                           isEnglishCopy,
-                          'Open link',
-                          'リンクを開く',
+                          t('common.openLink'),
+                          t('common.openLink'),
                           audienceLocale,
                         )}
                       </span>
@@ -253,7 +251,7 @@ const Dashboard: React.FC = () => {
                   )}
 
                   <div className="text-xs text-gray-500 mt-2">
-                    {new Date(latestAnnouncement.created_at).toLocaleDateString(isEnglishCopy ? 'en-US' : 'ja-JP')}
+                    {new Date(latestAnnouncement.created_at).toLocaleDateString(audienceLocale)}
                   </div>
 
                   <div className="mt-3">
@@ -276,6 +274,7 @@ const Dashboard: React.FC = () => {
             <AchievementSummarySection
               userId={profile.id}
               isEnglishCopy={isEnglishCopy}
+              locale={audienceLocale}
             />
           )}
         </div>

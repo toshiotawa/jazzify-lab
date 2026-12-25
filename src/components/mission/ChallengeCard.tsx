@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { Mission, UserMissionProgress } from '@/platform/supabaseMissions';
 import { useMissionStore } from '@/stores/missionStore';
 import { cn } from '@/utils/cn';
@@ -23,6 +25,8 @@ const ChallengeCard: React.FC<Props> = ({ mission, progress }) => {
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore(state => state.country);
   const isEnglishCopy = shouldUseEnglishCopy({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const audienceLocale = resolveAudienceLocale({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
+  const { t } = useTranslation(audienceLocale, 'learning');
 
   const displayTitle = isEnglishCopy && mission.title_en ? mission.title_en : mission.title;
   const displayDescription = isEnglishCopy && mission.description_en ? mission.description_en : mission.description;
@@ -81,8 +85,8 @@ const ChallengeCard: React.FC<Props> = ({ mission, progress }) => {
             {mission.type && (
               <div className="text-xs text-gray-400 mt-1">
                 {mission.type === 'weekly'
-                  ? (isEnglishCopy ? 'Weekly Challenge' : 'ウィークリーチャレンジ')
-                  : (isEnglishCopy ? 'Monthly Mission' : 'マンスリーミッション')}
+                  ? (t('missions.weeklyTitle'))
+                  : (t('missions.monthlySingular'))}
               </div>
             )}
           </div>
@@ -90,7 +94,7 @@ const ChallengeCard: React.FC<Props> = ({ mission, progress }) => {
         {completed && (
           <div className="flex items-center space-x-1 text-emerald-400">
             <FaCheck className="w-3 h-3" />
-            <span className="text-xs font-medium">{isEnglishCopy ? 'Done' : '完了'}</span>
+            <span className="text-xs font-medium">{t('missions.done')}</span>
           </div>
         )}
       </div>
@@ -104,10 +108,10 @@ const ChallengeCard: React.FC<Props> = ({ mission, progress }) => {
       {mission.category === 'diary' && totalDiary > 0 && (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-gray-400">{isEnglishCopy ? 'Diary posts' : '日記投稿'}</span>
+            <span className="text-xs text-gray-400">{t('missions.diaryPosts')}</span>
             <div className="flex items-center space-x-1">
               <FaCalendarAlt className="w-3 h-3 text-green-400" />
-              <span className="text-xs text-gray-300">{clearedDiary}/{totalDiary} {isEnglishCopy ? 'posts' : '件'}</span>
+              <span className="text-xs text-gray-300">{clearedDiary}/{totalDiary} {t('missions.postsUnit')}</span>
             </div>
           </div>
         </div>
@@ -124,8 +128,8 @@ const ChallengeCard: React.FC<Props> = ({ mission, progress }) => {
 
       <div className="space-y-2">
         <div className="flex justify-between items-center">
-          <span className="text-xs text-gray-400">{isEnglishCopy ? 'Progress' : '進捗状況'}</span>
-          <span className={cn('text-xs font-bold', completed ? 'text-emerald-400' : 'text-gray-300')}>{cleared}/{total} {mission.category === 'diary' ? (isEnglishCopy ? 'posts' : '件') : (isEnglishCopy ? 'tasks' : '課題')}</span>
+          <span className="text-xs text-gray-400">{t('missions.progress')}</span>
+          <span className={cn('text-xs font-bold', completed ? 'text-emerald-400' : 'text-gray-300')}>{cleared}/{total} {mission.category === 'diary' ? (t('missions.postsUnit')) : t('missions.tasksUnit')}</span>
         </div>
         <div className="relative h-3 bg-slate-700 rounded-full overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-r from-slate-700 to-slate-600" />
@@ -145,8 +149,8 @@ const ChallengeCard: React.FC<Props> = ({ mission, progress }) => {
           <div className={cn('flex items-center space-x-1', getRemainingDays() <= 3 ? 'text-red-400' : 'text-gray-400')}>
             <FaClock className="w-3 h-3" />
             <span>{getRemainingDays() > 0
-              ? (isEnglishCopy ? `${getRemainingDays()} days left` : `あと${getRemainingDays()}日`)
-              : (isEnglishCopy ? 'Expired' : '期限切れ')}</span>
+              ? (t('missions.daysLeft', { count: getRemainingDays() }))
+              : (t('missions.expired'))}</span>
           </div>
         </div>
         <div className={cn(
@@ -156,12 +160,12 @@ const ChallengeCard: React.FC<Props> = ({ mission, progress }) => {
               : (progressPercentage >= 80 ? 'bg-yellow-600/20 text-yellow-400 border border-yellow-500/30' : 'bg-slate-600/20 text-slate-400 border border-slate-500/30')),
         )}>
           {isRewardClaimed
-            ? (isEnglishCopy ? 'Claimed' : '報酬受取済み')
+            ? (t('missions.claimed'))
             : completed
-              ? (isEnglishCopy ? 'Achieved' : '達成済み')
+              ? (t('missions.achieved'))
               : progressPercentage >= 80
-                ? (isEnglishCopy ? 'Almost there' : 'もう少し')
-                : (isEnglishCopy ? 'In progress' : '進行中')}
+                ? (t('missions.almostThere'))
+                : (t('missions.inProgress'))}
         </div>
       </div>
 
@@ -174,10 +178,10 @@ const ChallengeCard: React.FC<Props> = ({ mission, progress }) => {
         )}
       >
         {isRewardClaimed
-          ? (isEnglishCopy ? 'Reward Claimed' : '報酬受取済み')
+          ? (t('missions.claimed'))
           : completed
-            ? (isEnglishCopy ? 'Claim Reward' : '報酬を受取る')
-            : (isEnglishCopy ? 'Not yet completed' : '条件未達成')}
+            ? (t('missions.claimReward'))
+            : (t('missions.notCompleted'))}
       </button>
     </div>
   );

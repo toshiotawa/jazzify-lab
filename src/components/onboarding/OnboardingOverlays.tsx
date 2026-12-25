@@ -1,4 +1,6 @@
 import React from 'react';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import type { TutorialResolvedTextSegment } from '@/types/tutorialStyledText';
 
 import { TutorialRichText } from '@/components/onboarding/TutorialRichText';
@@ -69,6 +71,9 @@ export const OnboardingOverlays: React.FC<OnboardingOverlaysProps> = ({
   earTutorialDialogPlacement = 'default',
   earTutorialVoicingSlotCount = 4,
 }) => {
+  const resolvedLocale = resolveAudienceLocale();
+  const effectiveLocale = isEnglishCopy && resolvedLocale === 'ja' ? 'en' : resolvedLocale;
+  const { t } = useTranslation(effectiveLocale, 'settings');
   const viewportShortEdgePx =
     typeof window !== 'undefined' ? Math.min(window.innerWidth, window.innerHeight) : 400;
   const segmentContent: readonly TutorialResolvedTextSegment[] | null =
@@ -212,7 +217,7 @@ export const OnboardingOverlays: React.FC<OnboardingOverlaysProps> = ({
           onClick={onCta}
           className="rounded-xl bg-purple-600 px-8 py-4 text-lg font-bold text-white shadow-lg hover:bg-purple-500"
         >
-          {ctaLabel ?? (isEnglishCopy ? 'Continue' : '続ける')}
+          {ctaLabel ?? t('onboarding.continue')}
         </button>
       </div>
     ) : null}
@@ -223,7 +228,7 @@ export const OnboardingOverlays: React.FC<OnboardingOverlaysProps> = ({
         onClick={onSkip}
         className="absolute right-3 top-[max(8px,env(safe-area-inset-top))] z-50 rounded-lg bg-black/50 px-3 py-1.5 text-xs text-white/90 hover:bg-black/70"
       >
-        {isEnglishCopy ? 'Skip' : 'スキップ'}
+        {t('onboarding.skip')}
       </button>
     ) : null}
   </>

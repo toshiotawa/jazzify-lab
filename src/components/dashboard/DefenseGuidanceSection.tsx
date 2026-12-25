@@ -8,6 +8,7 @@ import {
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
 import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 import {
   buildDefenseNodeHash,
@@ -111,7 +112,8 @@ const DefenseGuidanceSection: React.FC = () => {
     return null;
   }
 
-  const sectionTitle = audienceLocale === 'ja' ? '次におすすめ' : 'Recommended next step';
+  const { t: tDash } = useTranslation(audienceLocale, 'dashboard');
+  const sectionTitle = tDash('guidance.recommendedNext');
   const bodyCopy = defenseGuidanceBodyCopy(guidance, audienceLocale, todayStreakUpdated);
   const primaryLabel = guidance.kind === 'openDefense'
     ? defenseGuidancePrimaryLabel(guidance, audienceLocale)

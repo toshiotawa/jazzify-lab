@@ -5,6 +5,7 @@ import { getSupabaseClient } from '@/platform/supabaseClient';
 import { getMarketingEmailOptInCopy } from '@/utils/marketingEmailOptIn';
 import { useGeoStore } from '@/stores/geoStore';
 import { resolveAudienceLocale } from '@/utils/globalAudience';
+import { useTranslation } from '@/i18n/useTranslation';
 
 const OPT_IN_BANNER_SOURCE = 'dashboard_banner';
 const DISMISS_KEY = 'jazzify_marketing_opt_in_banner_dismissed';
@@ -32,7 +33,9 @@ const MarketingOptInBanner: React.FC<MarketingOptInBannerProps> = ({ isEnglishCo
     country: profile.country ?? geoCountry,
     preferredLocale: profile.preferred_locale,
   });
-  const optInCopy = getMarketingEmailOptInCopy(isEnglishCopy && locale === 'ja' ? 'en' : locale);
+  const effectiveLocale = isEnglishCopy && locale === 'ja' ? 'en' : locale;
+  const optInCopy = getMarketingEmailOptInCopy(effectiveLocale);
+  const { t } = useTranslation(effectiveLocale, 'dashboard');
   const label = optInCopy.label;
   const description = optInCopy.description;
   const consentText = optInCopy.bannerConsentText;
@@ -82,7 +85,7 @@ const MarketingOptInBanner: React.FC<MarketingOptInBannerProps> = ({ isEnglishCo
         type="button"
         className="absolute top-3 right-3 text-gray-400 hover:text-white"
         onClick={handleDismiss}
-        aria-label={isEnglishCopy ? 'Dismiss' : '閉じる'}
+        aria-label={t('marketing.dismiss')}
       >
         <FaTimes />
       </button>
@@ -101,8 +104,8 @@ const MarketingOptInBanner: React.FC<MarketingOptInBannerProps> = ({ isEnglishCo
           disabled={loading}
         >
           {loading
-            ? (isEnglishCopy ? 'Saving...' : '保存中...')
-            : (isEnglishCopy ? 'Get the PDF' : 'PDFを受け取る')}
+            ? t('marketing.saving')
+            : t('marketing.getPdf')}
         </button>
       </div>
     </div>

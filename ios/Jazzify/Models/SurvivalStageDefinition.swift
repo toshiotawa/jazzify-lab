@@ -72,13 +72,13 @@ enum SurvivalDifficulty: String, Codable, Sendable, CaseIterable {
     func displayName(_ locale: AppLocale) -> String {
         switch self {
         case .easy:
-            return locale == .ja ? "イージー" : "Easy"
+            return L10n.t("survival.diffEasy", locale: locale, namespace: "game")
         case .normal:
-            return locale == .ja ? "ノーマル" : "Normal"
+            return L10n.t("survival.diffNormal", locale: locale, namespace: "game")
         case .hard:
-            return locale == .ja ? "ハード" : "Hard"
+            return L10n.t("survival.diffHard", locale: locale, namespace: "game")
         case .extreme:
-            return locale == .ja ? "エクストリーム" : "Extreme"
+            return L10n.t("survival.diffExtreme", locale: locale, namespace: "game")
         }
     }
 }

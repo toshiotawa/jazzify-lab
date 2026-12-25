@@ -223,27 +223,25 @@ final class TutorialScriptInterpreter: ObservableObject {
         let hadDeviceInitially = !MIDIManager.shared.availableDevices.isEmpty
         let midiIn5s = await waitForMidiNoteOrTimeout(seconds: midiWaitSeconds)
         if midiIn5s || hadDeviceInitially {
-            narrationText = isJa ? "接続できました" : "Connected"
+            narrationText = L10n.t("tutorial.connected", locale: locale, namespace: "game")
             await sleep(0.6)
             let sel = MIDIManager.shared.selectedDeviceID
             let dev = MIDIManager.shared.availableDevices.first(where: { $0.uniqueID == sel })
                 ?? MIDIManager.shared.availableDevices.first
             if let name = dev?.displayName {
-                connectedDeviceLine = (isJa ? "接続: " : "Connected: ") + name
+                connectedDeviceLine = L10n.t("tutorial.connectedPrefix", locale: locale, namespace: "game", params: ["name": name])
             }
-            narrationText = isJa ? "鍵盤を1つ弾いてください" : "Play one key on your keyboard."
-            characterText = isJa ? "1音弾いてみよう。" : "Try playing one note."
+            narrationText = L10n.t("tutorial.playOneKey", locale: locale, namespace: "game")
+            characterText = L10n.t("tutorial.tryOneNote", locale: locale, namespace: "game")
             controller.applyMutation {
                 $0.blockMidiGameInput = false
                 $0.blockChordPadInput = true
             }
         } else {
-            narrationText = isJa ? "画面鍵盤で試しましょう" : "Let's use the on-screen keyboard."
+            narrationText = L10n.t("tutorial.useOnScreen", locale: locale, namespace: "game")
             await sleep(0.8)
-            narrationText = isJa
-                ? "まずは音を鳴らすところから。外部キーボードはあとで接続できます。"
-                : "Start by making sound. You can plug in a keyboard later."
-            characterText = isJa ? "1音弾いてみよう。" : "Try playing one note."
+            narrationText = L10n.t("tutorial.startWithSound", locale: locale, namespace: "game")
+            characterText = L10n.t("tutorial.tryOneNote", locale: locale, namespace: "game")
             controller.applyMutation {
                 $0.blockChordPadInput = false
                 $0.blockMidiGameInput = true

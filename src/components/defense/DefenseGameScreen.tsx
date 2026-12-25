@@ -13,6 +13,7 @@ import React, {
 } from 'react';
 
 import './DefenseCallResponseLayout.css';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import { DefenseCanvas, type DefenseCanvasHandle } from '@/components/defense/DefenseCanvas';
 import { DefenseChordProgressionHud } from '@/components/defense/DefenseChordProgressionHud';
@@ -503,6 +504,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     country: profile?.country ?? geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const { t } = useTranslation(audienceLocale, 'game');
   const localizedStageTitle = useMemo(
     () => defenseStageDisplayTitle(stage, audienceLocale),
     [audienceLocale, stage],
@@ -2870,6 +2872,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
       {showEndlessModal && (
         <DefenseEndlessContinueModal
           isEnglishCopy={isEnglishCopy}
+          locale={audienceLocale}
           starRankLabel={formatDefenseStarRank(confirmedStarRank)}
           onContinueEndless={continueIntoEndless}
           onFinish={finishAfterClearWithoutEndless}
@@ -2978,21 +2981,21 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
 
       {phase === 'loading' && (
         <p className="pointer-events-none absolute bottom-[96px] left-1/2 z-30 -translate-x-1/2 text-xs text-slate-400">
-          {isEnglishCopy ? 'Loading backing track…' : '伴奏を読み込み中…'}
+          {t('defense.loadingBacking')}
         </p>
       )}
 
       {phase === 'loadError' && (
         <div className="pointer-events-auto absolute inset-0 z-40 flex flex-col items-center justify-center gap-4 bg-black/60 px-6">
           <p className="text-center text-sm text-slate-200">
-            {isEnglishCopy ? 'Could not load backing track.' : '伴奏を読み込めませんでした。'}
+            {t('defense.backingLoadFailed')}
           </p>
           <button
             type="button"
             className="rounded-md bg-slate-700 px-4 py-2 text-sm text-white hover:bg-slate-600"
             onClick={() => restartInPlace()}
           >
-            {isEnglishCopy ? 'Retry' : '再試行'}
+            {t('controls.retry')}
           </button>
         </div>
       )}
@@ -3016,6 +3019,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
             phraseCount={drillRun?.items.length ?? (isChordVoicingStage ? (voicingKeyState?.keys.length ?? 1) : stage.phrases.length)}
             stepLabel={isTensionQuestion ? undefined : activeVoicingKey ?? undefined}
             isEnglishCopy={isEnglishCopy}
+            locale={audienceLocale}
             onPrevPhrase={handlePrevPhrase}
             onNextPhrase={handleNextPhrase}
             disabled={phase !== 'playing'}
@@ -3029,6 +3033,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
             <DefenseSpeedStepper
               speedPercent={practiceSpeedPercent}
               isEnglishCopy={isEnglishCopy}
+              locale={audienceLocale}
               onSpeedDown={handleSpeedDown}
               onSpeedUp={handleSpeedUp}
               disabled={phase !== 'playing'}
@@ -3037,6 +3042,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
           <DefenseOctaveStepper
             octaveShift={settings.notationOctaveShift}
             isEnglishCopy={isEnglishCopy}
+            locale={audienceLocale}
             onOctaveDown={handleOctaveDown}
             onOctaveUp={handleOctaveUp}
             disabled={phase !== 'playing'}
@@ -3046,14 +3052,14 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
             className="rounded border border-white/15 bg-slate-950/75 px-3 py-2 text-sm font-black text-slate-100"
             onClick={() => setIsSettingsOpen(true)}
           >
-            {isEnglishCopy ? 'Settings' : '設定'}
+            {t('controls.settings')}
           </button>
           <button
             type="button"
             className="rounded border border-white/15 bg-slate-950/75 px-3 py-2 text-sm font-black text-slate-100"
             onClick={onExit}
           >
-            {isEnglishCopy ? 'Back' : '戻る'}
+            {t('controls.back')}
           </button>
         </div>
       ) : null}
@@ -3090,9 +3096,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
         <WeakReviewCompleteOverlay
           subtitle={localizedStageTitle}
           summaryText={
-            isEnglishCopy
-              ? `Reviewed ${weakReviewQueueRef.current.items.length} weak ${stage.questionDrill ? 'questions' : 'phrases'}`
-              : `${weakReviewQueueRef.current.items.length}件の苦手な${stage.questionDrill ? '問題' : 'フレーズ'}を復習しました`
+            stage.questionDrill ? t('defense.reviewedWeakQuestions', { count: weakReviewQueueRef.current.items.length }) : t('defense.reviewedWeakPhrases', { count: weakReviewQueueRef.current.items.length })
           }
           isEnglishCopy={isEnglishCopy}
           onRetry={() => {
@@ -3117,6 +3121,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
           skipStageClearPersist={useCallResponseTierRecording}
           backLabel={resultBackLabel}
           isEnglishCopy={isEnglishCopy}
+          locale={audienceLocale}
           weakPhrases={practiceMode ? [] : finalStats.weakPhrases}
           weakQuestions={stage.questionDrill != null}
           onStartWeakReview={
