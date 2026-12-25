@@ -41,7 +41,20 @@ const collectLpGlyphs = () => {
     }
   }
 
-  for (const fileName of ['index.html', 'index-en.html']) {
+  const localeCopyGlobs = [
+    join(root, 'src', 'components', 'landing', 'copy', 'ko.ts'),
+    join(root, 'src', 'components', 'landing', 'copy', 'zh-Hant.ts'),
+    join(root, 'src', 'i18n', 'seo', 'ko.json'),
+    join(root, 'src', 'i18n', 'seo', 'zh-Hant.json'),
+  ];
+  for (const copyPath of localeCopyGlobs) {
+    if (!existsSync(copyPath)) continue;
+    for (const value of extractStringLiterals(readFileSync(copyPath, 'utf8'))) {
+      for (const char of value) glyphs.add(char);
+    }
+  }
+
+  for (const fileName of ['index.html', 'index-en.html', 'index-ko.html', 'index-zh-hant.html']) {
     const htmlPath = join(root, fileName);
     if (!existsSync(htmlPath)) continue;
     const html = readFileSync(htmlPath, 'utf8')
@@ -79,6 +92,18 @@ const fontSources = [
       'zen-kaku-gothic-new-japanese-700-normal.woff2',
     ],
     subset: (fileName) => fileName.includes('japanese'),
+  },
+  {
+    dir: join(root, 'node_modules', '@fontsource', 'noto-sans-kr', 'files'),
+    packageName: '@fontsource/noto-sans-kr',
+    files: ['noto-sans-kr-korean-400-normal.woff2'],
+    subset: () => true,
+  },
+  {
+    dir: join(root, 'node_modules', '@fontsource', 'noto-sans-tc', 'files'),
+    packageName: '@fontsource/noto-sans-tc',
+    files: ['noto-sans-tc-chinese-traditional-400-normal.woff2'],
+    subset: () => true,
   },
 ];
 

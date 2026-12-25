@@ -74,6 +74,21 @@
     Cache-Control = "public, max-age=0, must-revalidate"
 
 [[headers]]
+  for = "/index-ko.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/index-zh-hant.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/index-it.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
   for = "/assets/*"
   [headers.values]
     Cross-Origin-Embedder-Policy = "credentialless"
@@ -277,6 +292,74 @@
 [[redirects]]
   from = "https://fr.jazzify.jp/*"
   to = "/index-fr.html"
+  status = 200
+
+# ko.jazzify.jp: 한국어 블로그·LP·SPAフォールバック
+[[redirects]]
+  from = "https://ko.jazzify.jp/blog/*"
+  to = "/blog/ko/:splat"
+  status = 200
+
+[[redirects]]
+  from = "https://ko.jazzify.jp/"
+  to = "/index-ko.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://ko.jazzify.jp/*"
+  to = "/index-ko.html"
+  status = 200
+
+# zh-hant.jazzify.jp: 繁體中文ブログ・LP・SPAフォールバック
+[[redirects]]
+  from = "https://zh-hant.jazzify.jp/blog/*"
+  to = "/blog/zh-hant/:splat"
+  status = 200
+
+[[redirects]]
+  from = "https://zh-hant.jazzify.jp/"
+  to = "/index-zh-hant.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://zh-hant.jazzify.jp/*"
+  to = "/index-zh-hant.html"
+  status = 200
+
+# it.jazzify.jp: blog italiano, LP e fallback SPA
+[[redirects]]
+  from = "https://it.jazzify.jp/blog/*"
+  to = "/blog/it/:splat"
+  status = 200
+
+[[redirects]]
+  from = "https://it.jazzify.jp/"
+  to = "/index-it.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://it.jazzify.jp/*"
+  to = "/index-it.html"
+  status = 200
+
+# es.jazzify.jp: blog español, LP y fallback SPA
+[[redirects]]
+  from = "https://es.jazzify.jp/blog/*"
+  to = "/blog/es/:splat"
+  status = 200
+
+[[redirects]]
+  from = "https://es.jazzify.jp/"
+  to = "/index-es.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://es.jazzify.jp/*"
+  to = "/index-es.html"
   status = 200
 
 # SPAのキャッチオールリダイレクト（assetsを除くすべてのパス）

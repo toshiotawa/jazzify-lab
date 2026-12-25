@@ -1,0 +1,5 @@
+{
+  "regionBlock.unsupported_region_tax": "因當地稅務涵蓋範圍限制，您所在的地區目前無法使用網頁結帳。請改為透過 Jazzify iOS App（App Store）訂閱。若您使用 VPN，請先關閉後再試。",
+  "regionBlock.region_mismatch_use_japan": "您似乎位於日本，但帳戶地區或帳單幣別已設為全球（USD）結帳。請使用下方按鈕或帳戶設定將地區同步為日本（JPY）後再試。",
+  "regionBlock.region_mismatch_use_global": "您似乎不在日本，但帳戶地區或帳單幣別已設為日本（JPY）結帳。請使用下方按鈕或帳戶設定將地區同步為您目前所在位置（USD）後再試。若您使用 VPN，請先關閉後再試。"
+}

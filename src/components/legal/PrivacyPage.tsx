@@ -9,6 +9,7 @@ import { useGeoStore } from '@/stores/geoStore';
 import { resolveAudienceLocale } from '@/utils/globalAudience';
 import type { TermsLocale } from '@/components/legal/termsContent';
 import PublicPageHelmet from '@/components/seo/PublicPageHelmet';
+import { resolveLegalPageChrome } from '@/utils/legalPageChrome';
 
 const renderParagraphWithEmail = (text: string, key: string): React.ReactNode => {
   const marker = 'toshiotawa@me.com';
@@ -41,18 +42,13 @@ const PrivacyPage: React.FC<PrivacyPageProps> = ({ variant = 'web' }) => {
   const isEnglishCopy = locale !== 'ja';
   const isGerman = locale === 'de';
   const isFrench = locale === 'fr';
+  const legalChrome = resolveLegalPageChrome(locale);
   const copy = getPrivacyPageCopy({ variant, locale });
   const seo = getPrivacyPageSeo(variant, locale);
 
-  const backButtonLabel = isFrench ? '← Retour' : isGerman ? '← Zurück' : isEnglishCopy ? '← Back' : '← 戻る';
-  const backButtonAria = isFrench
-    ? 'Revenir à la page précédente'
-    : isGerman
-      ? 'Zur vorherigen Seite zurückkehren'
-      : isEnglishCopy
-        ? 'Go back to the previous page'
-        : '前のページに戻る';
-  const lastUpdatedLabel = isFrench ? 'Dernière mise à jour :' : isGerman ? 'Zuletzt aktualisiert:' : isEnglishCopy ? 'Last updated:' : '最終更新日:';
+  const backButtonLabel = legalChrome.backButtonLabel;
+  const backButtonAria = legalChrome.backButtonAria;
+  const lastUpdatedLabel = legalChrome.lastUpdatedLabel;
 
   const helmetTitle = seo.title;
 

@@ -1,0 +1,54 @@
+{
+  "locale": "zh-Hant",
+  "title": "Jazzify | 每天累積爵士實力的練習路線",
+  "description": "依問卷打造的 14 天練習計畫、每日課題，並可獲得一天一次的回饋。",
+  "keywords": "Jazzify,爵士學習遊戲,爵士鋼琴,線上學習,和弦,即興,MIDI,聽音",
+  "ogImage": "https://zh-hant.jazzify.jp/og/jazzify-controller-zh-hant.jpg",
+  "ogTitle": "Jazzify | 用樂器演奏學爵士",
+  "ogDescription": "彈奏吉他、薩克斯風或鋼琴，透過麥克風或 MIDI 即時獲得回饋。Jazzify 告訴你今天該練什麼。",
+  "ogImageAlt": "Jazzify | 你的樂器就是控制器。",
+  "noscript": "Jazzify 是適合鋼琴、吉他、薩克斯風等的互動爵士學習遊戲。使用本 App 需要啟用 JavaScript。",
+  "shell": {
+    "h1": "每天累積爵士實力的練習路線",
+    "sub": "練習計畫交給 Jazzify，你只管演奏樂器。",
+    "signup": "免費註冊",
+    "heroAlt": "Jazzify Survival 模式遊戲畫面",
+    "pricingHeading": "方案價格",
+    "pricingBody": "Premium 每月 $24.99，Premium + Coaching 每月 $59.99；從 Free 方案首次訂閱可享 7 天免費試用。",
+    "faqHeading": "常見問題",
+    "footerAria": "頁尾連結",
+    "blog": "部落格",
+    "iosMidi": "iPhone / iPad MIDI",
+    "midiChoice": "挑選 MIDI 鍵盤",
+    "contact": "聯絡我們",
+    "terms": "服務條款",
+    "privacy": "隱私權",
+    "legal": "法定揭露"
+  },
+  "faqs": [
+    {
+      "question": "麥克風輸入適用所有樂器嗎？",
+      "answer": "是。音量很小或音高不穩的樂器可能較難精準辨識。"
+    },
+    {
+      "question": "需要特別的麥克風嗎？",
+      "answer": "可先用手機或電腦內建麥克風。部分練習建議戴耳機，避免伴奏被誤判為你的演奏。"
+    },
+    {
+      "question": "我不會看譜可以嗎？",
+      "answer": "沒問題。許多課程用鍵盤視圖與聽覺練習，譜面會逐步加入。"
+    },
+    {
+      "question": "iPhone / iPad 能用 MIDI 嗎？",
+      "answer": "可以。在 Jazzify iOS App 以 USB 連接 MIDI 鍵盤。"
+    },
+    {
+      "question": "免費方案會自動扣款嗎？",
+      "answer": "不會。免費方案不需綁定信用卡。"
+    },
+    {
+      "question": "Web 與 iOS 能用同一帳號嗎？",
+      "answer": "可以，課程與進度會同步；付費訂閱仍只能在一個平台（Web 或 App Store）管理。"
+    }
+  ]
+}

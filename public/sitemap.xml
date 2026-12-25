@@ -7,6 +7,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/"/>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
@@ -17,6 +21,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/"/>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
@@ -27,6 +35,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/"/>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
@@ -37,6 +49,66 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/"/>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://ko.jazzify.jp/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/"/>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://zh-hant.jazzify.jp/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/"/>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://it.jazzify.jp/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/"/>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://es.jazzify.jp/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/"/>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
@@ -47,6 +119,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/signup"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/signup"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/signup"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/signup"/>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
@@ -57,6 +133,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/signup"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/signup"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/signup"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/signup"/>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
@@ -67,6 +147,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/signup"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/signup"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/signup"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/signup"/>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
@@ -77,6 +161,66 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/signup"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/signup"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/signup"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://ko.jazzify.jp/signup</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/signup"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://zh-hant.jazzify.jp/signup</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/signup"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://it.jazzify.jp/signup</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/signup"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://es.jazzify.jp/signup</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/signup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/signup"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/signup"/>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
@@ -87,6 +231,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/help/ios-midi"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/help/ios-midi"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/help/ios-midi"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/help/ios-midi"/>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -97,6 +245,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/help/ios-midi"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/help/ios-midi"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/help/ios-midi"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/help/ios-midi"/>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -107,6 +259,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/help/ios-midi"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/help/ios-midi"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/help/ios-midi"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/help/ios-midi"/>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -117,6 +273,66 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/help/ios-midi"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/help/ios-midi"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/help/ios-midi"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ko.jazzify.jp/help/ios-midi</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/help/ios-midi"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://zh-hant.jazzify.jp/help/ios-midi</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/help/ios-midi"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://it.jazzify.jp/help/ios-midi</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/help/ios-midi"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://es.jazzify.jp/help/ios-midi</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/help/ios-midi"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/help/ios-midi"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/help/ios-midi"/>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -127,6 +343,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/help/midi-keyboard-choice"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/help/midi-keyboard-choice"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/help/midi-keyboard-choice"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/help/midi-keyboard-choice"/>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -137,6 +357,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/help/midi-keyboard-choice"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/help/midi-keyboard-choice"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/help/midi-keyboard-choice"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/help/midi-keyboard-choice"/>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -147,6 +371,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/help/midi-keyboard-choice"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/help/midi-keyboard-choice"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/help/midi-keyboard-choice"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/help/midi-keyboard-choice"/>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -157,6 +385,66 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/help/midi-keyboard-choice"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/help/midi-keyboard-choice"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/help/midi-keyboard-choice"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ko.jazzify.jp/help/midi-keyboard-choice</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/help/midi-keyboard-choice"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://zh-hant.jazzify.jp/help/midi-keyboard-choice</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/help/midi-keyboard-choice"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://it.jazzify.jp/help/midi-keyboard-choice</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/help/midi-keyboard-choice"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://es.jazzify.jp/help/midi-keyboard-choice</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/help/midi-keyboard-choice"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/help/midi-keyboard-choice"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/help/midi-keyboard-choice"/>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -167,6 +455,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/contact"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/contact"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/contact"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/contact"/>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -177,6 +469,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/contact"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/contact"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/contact"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/contact"/>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -187,6 +483,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/contact"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/contact"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/contact"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/contact"/>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -197,6 +497,66 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/contact"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/contact"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/contact"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://ko.jazzify.jp/contact</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/contact"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://zh-hant.jazzify.jp/contact</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/contact"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://it.jazzify.jp/contact</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/contact"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://es.jazzify.jp/contact</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/contact"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/contact"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/contact"/>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -207,6 +567,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/terms"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/terms"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/terms"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/terms"/>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
@@ -217,6 +581,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/terms"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/terms"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/terms"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/terms"/>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
@@ -227,6 +595,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/terms"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/terms"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/terms"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/terms"/>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
@@ -237,6 +609,66 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/terms"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/terms"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/terms"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://ko.jazzify.jp/terms</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/terms"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://zh-hant.jazzify.jp/terms</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/terms"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://it.jazzify.jp/terms</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/terms"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://es.jazzify.jp/terms</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/terms"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/terms"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/terms"/>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
@@ -247,6 +679,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/privacy"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/privacy"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/privacy"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/privacy"/>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
@@ -257,6 +693,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/privacy"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/privacy"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/privacy"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/privacy"/>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
@@ -267,6 +707,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/privacy"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/privacy"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/privacy"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/privacy"/>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
@@ -277,6 +721,66 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/privacy"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/privacy"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/privacy"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://ko.jazzify.jp/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/privacy"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://zh-hant.jazzify.jp/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/privacy"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://it.jazzify.jp/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/privacy"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://es.jazzify.jp/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/privacy"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/privacy"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/privacy"/>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
@@ -287,6 +791,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/legal/tokushoho"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/legal/tokushoho"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/legal/tokushoho"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/legal/tokushoho"/>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
@@ -297,6 +805,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/legal/tokushoho"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/legal/tokushoho"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/legal/tokushoho"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/legal/tokushoho"/>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
@@ -307,6 +819,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/legal/tokushoho"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/legal/tokushoho"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/legal/tokushoho"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/legal/tokushoho"/>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
@@ -317,6 +833,66 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/legal/tokushoho"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/legal/tokushoho"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/legal/tokushoho"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://ko.jazzify.jp/legal/tokushoho</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/legal/tokushoho"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://zh-hant.jazzify.jp/legal/tokushoho</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/legal/tokushoho"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://it.jazzify.jp/legal/tokushoho</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/legal/tokushoho"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://es.jazzify.jp/legal/tokushoho</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://en.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://de.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fr.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ko.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://zh-hant.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://it.jazzify.jp/legal/tokushoho"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://es.jazzify.jp/legal/tokushoho"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://en.jazzify.jp/legal/tokushoho"/>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>

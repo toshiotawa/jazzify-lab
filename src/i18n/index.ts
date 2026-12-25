@@ -48,6 +48,14 @@ const dynamicImporters: Readonly<Record<string, () => Promise<{ default: Catalog
   'de:billing': () => import('@/i18n/catalogs/de/billing.json'),
   'fr:common': () => import('@/i18n/catalogs/fr/common.json'),
   'fr:billing': () => import('@/i18n/catalogs/fr/billing.json'),
+  'ko:common': () => import('@/i18n/catalogs/ko/common.json'),
+  'ko:billing': () => import('@/i18n/catalogs/ko/billing.json'),
+  'it:common': () => import('@/i18n/catalogs/it/common.json'),
+  'it:billing': () => import('@/i18n/catalogs/it/billing.json'),
+  'zh-Hant:common': () => import('@/i18n/catalogs/zh-Hant/common.json'),
+  'zh-Hant:billing': () => import('@/i18n/catalogs/zh-Hant/billing.json'),
+  'es:common': () => import('@/i18n/catalogs/es/common.json'),
+  'es:billing': () => import('@/i18n/catalogs/es/billing.json'),
 };
 
 const getLoadedCatalog = (locale: AppLocale, namespace: I18nNamespace): CatalogMap | undefined =>

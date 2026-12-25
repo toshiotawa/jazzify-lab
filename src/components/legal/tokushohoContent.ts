@@ -470,6 +470,42 @@ const IOS_TOKUSHOHO_FR: TokushohoPageCopy = {
   supplementalEntries: [],
 };
 
+const IOS_TOKUSHOHO_KO: TokushohoPageCopy = {
+  pageTitle: '법적 고지 (Specified Commercial Transactions Act) — iOS 앱',
+  subtitle:
+    '참고: 해석상 차이가 있으면 일본어 또는 영어 원본이 법적으로 우선합니다. App Store 구독(인앱 결제) 관련 정보입니다.',
+  supplementalHeading: 'Informations complémentaires',
+  backButtonLabel: '← Retour',
+  backButtonAria: 'Revenir à la page précédente',
+  seo: {
+    title: 'Mentions légales (app iOS) — Jazzify',
+    description: 'Mentions légales pour les abonnements iOS Jazzify via l’App Store.',
+  },
+  entries: [
+    { label: 'Éditeur', value: 'KindWords LLC (Godo Kaisha KindWords)' },
+    { label: 'Responsable', value: 'Toshio Tawa' },
+    {
+      label: 'Adresse',
+      value: 'Reffa Minami-Tokiwadai 101, 1-11-6 Minami-Tokiwadai, Itabashi-ku, Tokyo 174-0072, Japon',
+    },
+    { label: '문의', value: 'Veuillez nous contacter par e-mail.', href: 'mailto:toshiotawa@me.com' },
+    { label: 'URL', value: 'https://ko.jazzify.jp/', href: 'https://ko.jazzify.jp/' },
+    {
+      label: '요금 및 결제',
+      value: 'Premium(월간) 및 Premium + Coaching(월간)은 Apple 인앱 결제로 이용합니다. 가격·통화는 App Store 표시를 따릅니다. 관리·해지는 Apple 계정 설정에서 하며, 앱 삭제만으로는 구독이 해지되지 않습니다.',
+    },
+    {
+      label: '무료 체험',
+      value: 'Premium + Coaching 첫 가입 중 Apple 규칙상 자격이 되는 경우에만 7일 무료 체험이 적용됩니다.',
+    },
+    {
+      label: '환불',
+      value: 'Apple 정책에만 따릅니다.',
+    },
+  ],
+  supplementalEntries: [],
+};
+
 const WEB_TOKUSHOHO_FR: TokushohoPageCopy = {
   pageTitle: 'Mentions légales (Specified Commercial Transactions Act) — Web',
   subtitle:
@@ -512,9 +548,296 @@ const WEB_TOKUSHOHO_FR: TokushohoPageCopy = {
   ],
 };
 
+const WEB_TOKUSHOHO_ZH_HANT: TokushohoPageCopy = {
+  pageTitle: '法定揭露事項（Specified Commercial Transactions Act）— Web',
+  subtitle:
+    '備註：若解釋上有差異，以日文或英文原文為法律效力準據。適用於透過 Stripe 或 Lemon Squeezy 的網頁訂閱。',
+  supplementalHeading: '補充說明',
+  backButtonLabel: '← 返回',
+  backButtonAria: '返回上一頁',
+  seo: {
+    title: '法定揭露事項（Web）— Jazzify',
+    description: 'Jazzify 網頁訂閱（Stripe / Lemon Squeezy）相關法定揭露事項。',
+  },
+  entries: [
+    { label: '營運者', value: 'KindWords LLC (Godo Kaisha KindWords)' },
+    { label: '負責人', value: 'Toshio Tawa' },
+    {
+      label: '地址',
+      value: 'Reffa Minami-Tokiwadai 101, 1-11-6 Minami-Tokiwadai, Itabashi-ku, Tokyo 174-0072, Japan',
+    },
+    { label: '聯絡', value: '請透過電子郵件聯絡我們。', href: 'mailto:toshiotawa@me.com' },
+    { label: 'URL', value: 'https://zh-hant.jazzify.jp/', href: 'https://zh-hant.jazzify.jp/' },
+    {
+      label: '價格',
+      value: 'Premium：¥3,980/月或 $24.99/月。Premium + Coaching：¥9,960/月或 $59.99/月（依帳戶幣別）。年度方案已停止新訂閱。',
+    },
+    {
+      label: '付款',
+      value: '透過 Stripe 或 Lemon Squeezy 以信用卡等方式付款（自動續訂）。從 Free 首次訂閱 Premium + Coaching 可享 7 天免費試用。',
+    },
+    {
+      label: '取消與退款',
+      value: '可於帳戶中在下次扣款前取消。除法律規定外，已付款項目不另退款。',
+    },
+    {
+      label: '系統需求',
+      value: 'PC/平板需使用最新版 Google Chrome、Microsoft Edge 或 Safari，並具穩定網路連線。',
+    },
+  ],
+  supplementalEntries: [
+    { label: '支援', value: '主要以電子郵件支援；回覆時間可能因詢問量而異。' },
+  ],
+};
+
+const IOS_TOKUSHOHO_ZH_HANT: TokushohoPageCopy = {
+  pageTitle: '法定揭露事項（Specified Commercial Transactions Act）— iOS App',
+  subtitle:
+    '備註：若解釋上有差異，以日文或英文原文為法律效力準據。適用於 App Store 應用程式內購買訂閱。',
+  supplementalHeading: '補充說明',
+  backButtonLabel: '← 返回',
+  backButtonAria: '返回上一頁',
+  seo: {
+    title: '法定揭露事項（iOS App）— Jazzify',
+    description: 'Jazzify iOS App 透過 App Store 的訂閱相關法定揭露事項。',
+  },
+  entries: [
+    { label: '營運者', value: 'KindWords LLC (Godo Kaisha KindWords)' },
+    { label: '負責人', value: 'Toshio Tawa' },
+    { label: '聯絡', value: '請透過電子郵件聯絡我們。', href: 'mailto:toshiotawa@me.com' },
+    { label: 'URL', value: 'https://zh-hant.jazzify.jp/', href: 'https://zh-hant.jazzify.jp/' },
+    {
+      label: '價格與付款',
+      value: 'Premium（月付）與 Premium + Coaching（月付）透過 Apple 應用程式內購買。價格與幣別以 App Store 顯示為準。刪除 App 不會自動取消訂閱。',
+    },
+    {
+      label: '免費試用',
+      value: '符合 Apple 規則之 Premium + Coaching 首次訂閱可享 7 天免費試用。',
+    },
+    {
+      label: '退款',
+      value: '僅依 Apple 政策辦理。',
+    },
+  ],
+  supplementalEntries: [],
+};
+
+const WEB_TOKUSHOHO_KO: TokushohoPageCopy = {
+  pageTitle: '법적 고지 (Specified Commercial Transactions Act) — Web',
+  subtitle:
+    '참고: 해석상 차이가 있으면 일본어 또는 영어 원본이 법적으로 우선합니다. Stripe 또는 Lemon Squeezy를 통한 웹 구독에 적용됩니다.',
+  supplementalHeading: '추가 정보',
+  backButtonLabel: '← 뒤로',
+  backButtonAria: '이전 페이지로 돌아가기',
+  seo: {
+    title: '법적 고지 (Web) — Jazzify',
+    description: 'Jazzify 웹 구독(Stripe / Lemon Squeezy) 관련 법적 고지입니다.',
+  },
+  entries: [
+    { label: '운영자', value: 'KindWords LLC (Godo Kaisha KindWords)' },
+    { label: '대표', value: 'Toshio Tawa' },
+    {
+      label: '주소',
+      value: 'Reffa Minami-Tokiwadai 101, 1-11-6 Minami-Tokiwadai, Itabashi-ku, Tokyo 174-0072, Japan',
+    },
+    { label: '문의', value: '이메일로 문의해 주세요.', href: 'mailto:toshiotawa@me.com' },
+    { label: 'URL', value: 'https://ko.jazzify.jp/', href: 'https://ko.jazzify.jp/' },
+    {
+      label: '요금',
+      value: 'Premium: ¥3,980/월 또는 $24.99/월. Premium + Coaching: ¥9,960/월 또는 $59.99/월(계정 통화 기준). 연간 플랜은 신규 가입 종료.',
+    },
+    {
+      label: '해지 및 환불',
+      value: '계정에서 다음 결제일 전에 해지할 수 있습니다. 법적 의무가 없는 한 이미 결제된 금액은 환불되지 않습니다.',
+    },
+    {
+      label: '시스템 요구 사항',
+      value: 'PC/태블릿에서 최신 Google Chrome, Microsoft Edge 또는 Safari와 안정적인 인터넷 연결.',
+    },
+  ],
+  supplementalEntries: [
+    { label: '지원', value: '주로 이메일로 지원합니다. 응답 시간은 문의량에 따라 달라질 수 있습니다.' },
+  ],
+};
+
+const WEB_TOKUSHOHO_IT: TokushohoPageCopy = {
+  pageTitle: 'Mentions légales (Specified Commercial Transactions Act) — Web',
+  subtitle:
+    'Note : en cas de divergence, les versions originales japonaise ou anglaise font juridiquement foi. S’applique aux abonnements Web via Stripe ou Lemon Squeezy.',
+  supplementalHeading: 'Informations complémentaires',
+  backButtonLabel: '← Retour',
+  backButtonAria: 'Revenir à la page précédente',
+  seo: {
+    title: 'Mentions légales (Web) — Jazzify',
+    description: 'Mentions légales pour les abonnements Web Jazzify (Stripe / Lemon Squeezy).',
+  },
+  entries: [
+    { label: 'Éditeur', value: 'KindWords LLC (Godo Kaisha KindWords)' },
+    { label: 'Responsable', value: 'Toshio Tawa' },
+    {
+      label: 'Adresse',
+      value: 'Reffa Minami-Tokiwadai 101, 1-11-6 Minami-Tokiwadai, Itabashi-ku, Tokyo 174-0072, Japon',
+    },
+    { label: 'Contact', value: 'Veuillez nous contacter par e-mail.', href: 'mailto:toshiotawa@me.com' },
+    { label: 'URL', value: 'https://it.jazzify.jp/', href: 'https://it.jazzify.jp/' },
+    {
+      label: 'Tarifs',
+      value: 'Premium : ¥3,980/mois ou $24.99/mois. Premium + Coaching : ¥9,960/mois ou $59.99/mois (selon la devise du compte). Plans annuels fermés aux nouvelles inscriptions.',
+    },
+    {
+      label: 'Paiement',
+      value: 'Carte bancaire et autres moyens via Stripe ou Lemon Squeezy (renouvellement automatique). Essai gratuit de 7 jours réservé aux nouvelles souscriptions Premium + Coaching depuis Free.',
+    },
+    {
+      label: 'Résiliation et remboursements',
+      value: 'Résiliation avant la prochaine échéance depuis votre compte. Sauf obligation légale, les sommes déjà versées ne sont pas remboursables.',
+    },
+    {
+      label: 'Configuration requise',
+      value: 'Version récente de Google Chrome, Microsoft Edge ou Safari sur PC/tablette et connexion Internet stable.',
+    },
+  ],
+  supplementalEntries: [
+    { label: 'Support', value: 'Principalement par e-mail. Le délai de réponse peut varier selon la demande.' },
+  ],
+};
+
+const IOS_TOKUSHOHO_IT: TokushohoPageCopy = {
+  pageTitle: 'Mentions légales (Specified Commercial Transactions Act) — App iOS',
+  subtitle:
+    'Note : en cas de divergence, les versions originales japonaise ou anglaise font juridiquement foi. Informations relatives aux abonnements App Store (achats intégrés).',
+  supplementalHeading: 'Informations complémentaires',
+  backButtonLabel: '← Retour',
+  backButtonAria: 'Revenir à la page précédente',
+  seo: {
+    title: 'Mentions légales (app iOS) — Jazzify',
+    description: 'Mentions légales pour les abonnements iOS Jazzify via l’App Store.',
+  },
+  entries: [
+    { label: 'Éditeur', value: 'KindWords LLC (Godo Kaisha KindWords)' },
+    { label: 'Responsable', value: 'Toshio Tawa' },
+    {
+      label: 'Adresse',
+      value: 'Reffa Minami-Tokiwadai 101, 1-11-6 Minami-Tokiwadai, Itabashi-ku, Tokyo 174-0072, Japon',
+    },
+    { label: 'Contact', value: 'Veuillez nous contacter par e-mail.', href: 'mailto:toshiotawa@me.com' },
+    { label: 'URL', value: 'https://it.jazzify.jp/', href: 'https://it.jazzify.jp/' },
+    {
+      label: 'Offres et paiement',
+      value: 'Premium (mensuel) et Premium + Coaching (mensuel) via Apple In-App Purchase. Les prix et devises suivent l’affichage de l’App Store. La gestion et la résiliation se font dans vos réglages Apple Account ; supprimer l’app ne résilie pas l’abonnement.',
+    },
+    {
+      label: 'Essai gratuit',
+      value: '7 jours gratuits uniquement pour la première souscription éligible à Premium + Coaching, selon les règles d’Apple.',
+    },
+    {
+      label: 'Remboursements',
+      value: 'Soumis exclusivement à la politique d’Apple.',
+    },
+  ],
+  supplementalEntries: [],
+};
+
+const WEB_TOKUSHOHO_ES: TokushohoPageCopy = {
+  pageTitle: 'Aviso legal (Specified Commercial Transactions Act) — Web',
+  subtitle:
+    'Nota: si hay diferencias, prevalecen los originales en japonés o inglés. Aplica a suscripciones web vía Stripe o Lemon Squeezy.',
+  supplementalHeading: 'Información adicional',
+  backButtonLabel: '← Volver',
+  backButtonAria: 'Volver a la página anterior',
+  seo: {
+    title: 'Aviso legal (Web) — Jazzify',
+    description: 'Aviso legal para suscripciones web Jazzify (Stripe / Lemon Squeezy).',
+  },
+  entries: [
+    { label: 'Operador', value: 'KindWords LLC (Godo Kaisha KindWords)' },
+    { label: 'Representante', value: 'Toshio Tawa' },
+    {
+      label: 'Dirección',
+      value: 'Reffa Minami-Tokiwadai 101, 1-11-6 Minami-Tokiwadai, Itabashi-ku, Tokyo 174-0072, Japón',
+    },
+    { label: 'Contacto', value: 'Contáctanos por correo electrónico.', href: 'mailto:toshiotawa@me.com' },
+    { label: 'URL', value: 'https://es.jazzify.jp/', href: 'https://es.jazzify.jp/' },
+    {
+      label: 'Precios',
+      value: 'Premium: ¥3,980/mes o $24.99/mes. Premium + Coaching: ¥9,960/mes o $59.99/mes (según moneda de la cuenta). Planes anuales cerrados a nuevas altas.',
+    },
+    {
+      label: 'Pago',
+      value: 'Tarjeta y otros medios vía Stripe o Lemon Squeezy (renovación automática). Prueba gratis de 7 días solo para nuevas altas a Premium + Coaching desde Free.',
+    },
+    {
+      label: 'Cancelación y reembolsos',
+      value: 'Cancela antes del próximo cobro desde tu cuenta. Salvo obligación legal, no hay reembolsos de importes ya pagados.',
+    },
+    {
+      label: 'Requisitos del sistema',
+      value: 'Google Chrome, Microsoft Edge o Safari recientes en PC/tablet y conexión estable a Internet.',
+    },
+  ],
+  supplementalEntries: [
+    { label: 'Soporte', value: 'Principalmente por correo. El tiempo de respuesta puede variar.' },
+  ],
+};
+
+const IOS_TOKUSHOHO_ES: TokushohoPageCopy = {
+  pageTitle: 'Aviso legal (Specified Commercial Transactions Act) — App iOS',
+  subtitle:
+    'Nota: si hay diferencias, prevalecen los originales en japonés o inglés. Información sobre suscripciones App Store (compras integradas).',
+  supplementalHeading: 'Información adicional',
+  backButtonLabel: '← Volver',
+  backButtonAria: 'Volver a la página anterior',
+  seo: {
+    title: 'Aviso legal (app iOS) — Jazzify',
+    description: 'Aviso legal para suscripciones iOS Jazzify vía App Store.',
+  },
+  entries: [
+    { label: 'Operador', value: 'KindWords LLC (Godo Kaisha KindWords)' },
+    { label: 'Representante', value: 'Toshio Tawa' },
+    {
+      label: 'Dirección',
+      value: 'Reffa Minami-Tokiwadai 101, 1-11-6 Minami-Tokiwadai, Itabashi-ku, Tokyo 174-0072, Japón',
+    },
+    { label: 'Contacto', value: 'Contáctanos por correo electrónico.', href: 'mailto:toshiotawa@me.com' },
+    { label: 'URL', value: 'https://es.jazzify.jp/', href: 'https://es.jazzify.jp/' },
+    {
+      label: 'Ofertas y pago',
+      value: 'Premium (mensual) y Premium + Coaching (mensual) mediante compras integradas de Apple. Precios y moneda según App Store. Gestión y cancelación en ajustes de Apple ID; borrar la app no cancela la suscripción.',
+    },
+    {
+      label: 'Prueba gratis',
+      value: '7 días gratis solo en la primera alta elegible a Premium + Coaching según las reglas de Apple.',
+    },
+    {
+      label: 'Reembolsos',
+      value: 'Sometidos exclusivamente a la política de Apple.',
+    },
+  ],
+  supplementalEntries: [],
+};
+
+
 const TOKUSHOHO_COPY: Record<TokushohoVariant, Partial<Record<TermsLocale, TokushohoPageCopy>> & { ja: TokushohoPageCopy; en: TokushohoPageCopy }> = {
-  web: { ja: WEB_TOKUSHOHO_JA, en: WEB_TOKUSHOHO_EN, de: WEB_TOKUSHOHO_DE, fr: WEB_TOKUSHOHO_FR },
-  ios: { ja: IOS_TOKUSHOHO_JA, en: IOS_TOKUSHOHO_EN, de: IOS_TOKUSHOHO_DE, fr: IOS_TOKUSHOHO_FR },
+  web: {
+    ja: WEB_TOKUSHOHO_JA,
+    en: WEB_TOKUSHOHO_EN,
+    de: WEB_TOKUSHOHO_DE,
+    fr: WEB_TOKUSHOHO_FR,
+    ko: WEB_TOKUSHOHO_KO,
+    'zh-Hant': WEB_TOKUSHOHO_ZH_HANT,
+    it: WEB_TOKUSHOHO_IT,
+    es: WEB_TOKUSHOHO_ES,
+  },
+  ios: {
+    ja: IOS_TOKUSHOHO_JA,
+    en: IOS_TOKUSHOHO_EN,
+    de: IOS_TOKUSHOHO_DE,
+    fr: IOS_TOKUSHOHO_FR,
+    ko: IOS_TOKUSHOHO_KO,
+    'zh-Hant': IOS_TOKUSHOHO_ZH_HANT,
+    it: IOS_TOKUSHOHO_IT,
+    es: IOS_TOKUSHOHO_ES,
+  },
 };
 
 export const getTokushohoPageCopy = ({

@@ -1,0 +1,54 @@
+{
+  "locale": "es",
+  "title": "Jazzify | Tu camino diario para mejorar en jazz.",
+  "description": "Obtén un programa de 14 días y ejercicios diarios según tu cuestionario, con respuestas día a día.",
+  "keywords": "Jazzify,juego aprendizaje jazz,piano jazz,aprender online,acordes,improvisación,MIDI,entrenamiento auditivo",
+  "ogImage": "https://es.jazzify.jp/og/jazzify-controller-es.jpg",
+  "ogTitle": "Jazzify | Aprende jazz tocando tu instrumento",
+  "ogDescription": "Toca guitarra, saxofón o piano y recibe feedback al instante por micrófono o MIDI. Jazzify te guía sobre qué practicar hoy.",
+  "ogImageAlt": "Jazzify | Tu instrumento es el mando.",
+  "noscript": "Jazzify es un juego interactivo para aprender jazz en piano, guitarra, saxofón y más. Activa JavaScript para usar la aplicación.",
+  "shell": {
+    "h1": "Tu camino diario para mejorar en jazz.",
+    "sub": "Deja que Jazzify organice tus sesiones. Solo toca tu instrumento.",
+    "signup": "Registrarse gratis",
+    "heroAlt": "Gameplay del modo Survival de Jazzify",
+    "pricingHeading": "Precios",
+    "pricingBody": "Premium cuesta $24.99/mes. Premium + Coaching cuesta $59.99/mes con prueba gratis de 7 días para nuevas suscripciones desde Free.",
+    "faqHeading": "Preguntas frecuentes",
+    "footerAria": "Enlaces del pie",
+    "blog": "Blog",
+    "iosMidi": "MIDI en iPhone / iPad",
+    "midiChoice": "Elegir teclado MIDI",
+    "contact": "Contacto",
+    "terms": "Términos",
+    "privacy": "Privacidad",
+    "legal": "Aviso legal"
+  },
+  "faqs": [
+    {
+      "question": "¿Funciona la entrada de micrófono con todos los instrumentos?",
+      "answer": "Sí. Los instrumentos muy silenciosos o con altura inestable pueden detectarse con menos precisión."
+    },
+    {
+      "question": "¿Necesito un micrófono especial?",
+      "answer": "Puedes empezar con el micrófono integrado del móvil u ordenador. En algunos ejercicios hacen falta auriculares para que Jazzify no confunda la pista con tu interpretación."
+    },
+    {
+      "question": "No sé leer música. ¿Es un problema?",
+      "answer": "Para nada. Muchos ejercicios usan el oído y la vista de teclado; la notación se añade poco a poco."
+    },
+    {
+      "question": "¿Puedo usar MIDI en iPhone / iPad?",
+      "answer": "Sí. En la app iOS Jazzify puedes conectar un teclado MIDI por USB."
+    },
+    {
+      "question": "¿El plan gratis factura automáticamente?",
+      "answer": "No. No hace falta tarjeta para el plan gratis."
+    },
+    {
+      "question": "¿Puedo usar la misma cuenta en web e iOS?",
+      "answer": "Sí. Cursos y progreso se sincronizan. En cambio, una suscripción de pago solo se gestiona en una plataforma (web o App Store)."
+    }
+  ]
+}

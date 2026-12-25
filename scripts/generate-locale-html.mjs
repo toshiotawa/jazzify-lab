@@ -44,6 +44,15 @@ const escapeHtml = (value) =>
     .replace(/"/g, '&quot;');
 
 const fontPreloadsForPack = (fontPack) => {
+  if (fontPack === 'ko' || fontPack === 'zh-hant') {
+    const noto =
+      fontPack === 'ko' ? 'noto-sans-kr-korean-400-normal.woff2' : 'noto-sans-tc-chinese-traditional-400-normal.woff2';
+    return [
+      '/fonts/lp/space-grotesk-latin-600-normal.woff2',
+      '/fonts/lp/space-grotesk-latin-700-normal.woff2',
+      `/fonts/lp/${noto}`,
+    ];
+  }
   if (fontPack === 'latin-ext') {
     return [
       '/fonts/lp/space-grotesk-latin-600-normal.woff2',
@@ -66,6 +75,16 @@ const fontFaceCssForPack = (fontPack) => {
     `    @font-face { font-family: 'Zen Kaku Gothic New'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/lp/zen-kaku-gothic-new-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }`,
     `    @font-face { font-family: 'Zen Kaku Gothic New'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/lp/zen-kaku-gothic-new-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }`,
   ];
+  if (fontPack === 'ko') {
+    blocks.push(
+      `    @font-face { font-family: 'Noto Sans KR'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/lp/noto-sans-kr-korean-400-normal.woff2') format('woff2'); unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF; }`,
+    );
+  }
+  if (fontPack === 'zh-hant') {
+    blocks.push(
+      `    @font-face { font-family: 'Noto Sans TC'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/lp/noto-sans-tc-chinese-traditional-400-normal.woff2') format('woff2'); unicode-range: U+2E80-2EFF, U+3000-303F, U+31C0-31EF, U+3200-32FF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF; }`,
+    );
+  }
   if (fontPack === 'latin-ext') {
     blocks.push(
       `    @font-face { font-family: 'Zen Kaku Gothic New'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/lp/zen-kaku-gothic-new-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }`,
@@ -187,7 +206,7 @@ for (const locale of targetLocales) {
     output = output.split(token).join(value);
   }
 
-  const outFile = `index-${locale.toLowerCase()}.html`;
+  const outFile = locale === 'ja' ? 'index.html' : `index-${locale.toLowerCase()}.html`;
   writeFileSync(join(root, outFile), output, 'utf8');
   process.stdout.write(`Generated ${outFile} (${config.origin}/, fontPack=${config.fontPack})\n`);
 }

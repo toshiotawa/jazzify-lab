@@ -1,0 +1,5 @@
+{
+  "regionBlock.unsupported_region_tax": "El pago web no está disponible en tu región por limitaciones de cobertura fiscal local. Suscríbete desde la app iOS Jazzify (App Store). Si usas VPN, prueba a desactivarla.",
+  "regionBlock.region_mismatch_use_japan": "Parece que estás en Japón, pero tu región o moneda de facturación está en checkout global (USD). Sincroniza tu región a Japón (JPY) con el botón inferior o en Ajustes de cuenta y vuelve a intentarlo.",
+  "regionBlock.region_mismatch_use_global": "Parece que estás fuera de Japón, pero tu región o moneda de facturación está en Japón (JPY). Sincroniza tu región a tu ubicación actual (USD) con el botón inferior o en Ajustes de cuenta y vuelve a intentarlo. Si usas VPN, prueba a desactivarla."
+}

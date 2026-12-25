@@ -22,5 +22,29 @@
     "description": "Jouez de la guitare, du saxophone ou du piano et recevez un retour instantané via micro ou MIDI. Jazzify vous guide sur quoi pratiquer aujourd'hui.",
     "image": "https://fr.jazzify.jp/og/jazzify-controller-fr.jpg",
     "alt": "Jazzify | Votre instrument est le contrôleur."
+  },
+  "ko": {
+    "title": "Jazzify | 악기 연주로 배우는 재즈",
+    "description": "기타, 색소폰, 피아노를 연주하고 마이크나 MIDI로 즉시 피드백을 받으세요. 오늘 무엇을 연습할지 Jazzify가 안내해요.",
+    "image": "https://ko.jazzify.jp/og/jazzify-controller-ko.jpg",
+    "alt": "Jazzify | 당신의 악기가 컨트롤러예요."
+  },
+  "zh-Hant": {
+    "title": "Jazzify | 用樂器演奏學爵士",
+    "description": "彈奏吉他、薩克斯風或鋼琴，透過麥克風或 MIDI 即時獲得回饋。Jazzify 告訴你今天該練什麼。",
+    "image": "https://zh-hant.jazzify.jp/og/jazzify-controller-zh-hant.jpg",
+    "alt": "Jazzify | 你的樂器就是控制器。"
+  },
+  "it": {
+    "title": "Jazzify | Impara il jazz suonando il tuo strumento",
+    "description": "Suona chitarra, sassofono o piano e ricevi feedback immediato via microfono o MIDI. Jazzify ti guida su cosa praticare oggi.",
+    "image": "https://it.jazzify.jp/og/jazzify-controller-it.jpg",
+    "alt": "Jazzify | Il tuo strumento è il controller."
+  },
+  "es": {
+    "title": "Jazzify | Aprende jazz tocando tu instrumento",
+    "description": "Toca guitarra, saxofón o piano y recibe feedback al instante por micrófono o MIDI. Jazzify te guía sobre qué practicar hoy.",
+    "image": "https://es.jazzify.jp/og/jazzify-controller-es.jpg",
+    "alt": "Jazzify | Tu instrumento es el mando."
   }
 }

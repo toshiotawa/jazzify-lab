@@ -27,6 +27,9 @@ type LessonSongTitleFields = {
 const QUEST_TITLE_PREFIX_JA = /^クエスト\d+[：:]\s*/;
 const QUEST_TITLE_PREFIX_EN = /^Quest\s+\d+[：:]\s*/i;
 const QUEST_TITLE_PREFIX_FR = /^Quête\s+\d+\s*[：:]\s*/i;
+const QUEST_TITLE_PREFIX_KO = /^퀘스트\s*\d+\s*[：:]\s*/i;
+const QUEST_TITLE_PREFIX_IT = /^Missione\s+\d+\s*[：:]\s*/i;
+const QUEST_TITLE_PREFIX_ZH_HANT = /^任務\s*\d+\s*[：:]\s*/;
 /** 課題タイトル先頭の「1-1. 」など。UI がリスト番号を別途付けるため除去する。 */
 const LESSON_SONG_INDEX_PREFIX = /^\d+-\d+\.\s*/;
 
@@ -57,7 +60,13 @@ export const stripQuestTitlePrefix = (
   }
   const stripped = resolvedLocale === 'fr'
     ? title.replace(QUEST_TITLE_PREFIX_FR, '')
-    : title;
+    : resolvedLocale === 'ko'
+      ? title.replace(QUEST_TITLE_PREFIX_KO, '')
+      : resolvedLocale === 'zh-Hant'
+        ? title.replace(QUEST_TITLE_PREFIX_ZH_HANT, '')
+        : resolvedLocale === 'it'
+          ? title.replace(QUEST_TITLE_PREFIX_IT, '')
+          : title;
   return stripped.replace(QUEST_TITLE_PREFIX_EN, '').trim();
 };
 

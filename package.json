@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "dev": "vite",
-    "build": "npm run build:app && npm run build:blog && npm run build:blog:i18n -- --locale=de && npm run build:blog:i18n -- --locale=fr",
+    "build": "npm run build:app && npm run build:blog && npm run build:blog:i18n -- --locale=de && npm run build:blog:i18n -- --locale=fr && npm run build:blog:i18n -- --locale=ko && npm run build:blog:i18n -- --locale=zh-Hant && npm run build:blog:i18n -- --locale=it && npm run build:blog:i18n -- --locale=es",
     "build:app": "vite build --mode production && node ./scripts/verify-dist-no-r2-secrets.mjs",
     "verify:no-r2-secrets": "node ./scripts/verify-dist-no-r2-secrets.mjs",
     "generate:sitemap": "node ./scripts/generate-sitemap.mjs",
@@ -100,6 +100,8 @@
     "zustand": "^4.4.7"
   },
   "devDependencies": {
+    "@fontsource/noto-sans-kr": "^5.3.2",
+    "@fontsource/noto-sans-tc": "^5.3.2",
     "@fontsource/space-grotesk": "^5.2.10",
     "@fontsource/zen-kaku-gothic-new": "^5.2.7",
     "@playwright/test": "^1.65.2",

@@ -7,6 +7,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
 import { resolveAudienceLocale } from '@/utils/globalAudience';
 import PublicPageHelmet from '@/components/seo/PublicPageHelmet';
+import { resolveLegalPageChrome } from '@/utils/legalPageChrome';
 
 export interface TermsPageProps {
   variant?: TermsVariant;
@@ -24,24 +25,16 @@ const TermsPage: React.FC<TermsPageProps> = ({ variant = 'web' }) => {
   const isEnglishCopy = locale !== 'ja';
   const isGerman = locale === 'de';
   const isFrench = locale === 'fr';
+  const legalChrome = resolveLegalPageChrome(locale);
   const termsContent = getTermsContent({
     variant,
     locale,
   });
   const seo = getTermsPageSeo(variant, locale);
-  const backButtonLabel = isFrench ? '← Retour' : isGerman ? '← Zurück' : isEnglishCopy ? '← Back' : '← 戻る';
-  const backButtonAria = isFrench
-    ? 'Revenir à la page précédente'
-    : isGerman
-      ? 'Zur vorherigen Seite zurückkehren'
-      : isEnglishCopy
-        ? 'Go back to the previous page'
-        : '前のページに戻る';
-  const pageTitle =
-    variant === 'ios'
-      ? (isFrench ? 'Conditions d’utilisation (app iOS)' : isGerman ? 'Nutzungsbedingungen (iOS-App)' : isEnglishCopy ? 'Terms of Service (iOS App)' : '利用規約（iOSアプリ版）')
-      : (isFrench ? 'Conditions d’utilisation' : isGerman ? 'Nutzungsbedingungen' : isEnglishCopy ? 'Terms of Service' : '利用規約');
-  const lastUpdatedLabel = isFrench ? 'Dernière mise à jour :' : isGerman ? 'Zuletzt aktualisiert:' : isEnglishCopy ? 'Last updated:' : '最終更新日:';
+  const backButtonLabel = legalChrome.backButtonLabel;
+  const backButtonAria = legalChrome.backButtonAria;
+  const pageTitle = variant === 'ios' ? legalChrome.pageTitleIos : legalChrome.pageTitleWeb;
+  const lastUpdatedLabel = legalChrome.lastUpdatedLabel;
   const companyFooter = isEnglishCopy ? 'KindWords LLC (Godo Kaisha KindWords)' : '合同会社KindWords';
   const contactFooter = isFrench
     ? (

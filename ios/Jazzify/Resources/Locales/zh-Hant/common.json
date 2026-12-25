@@ -1,0 +1,12 @@
+{
+  "account.languageLabel": "語言",
+  "account.languageSave": "儲存",
+  "account.languageUpdated": "語言已更新",
+  "account.languageUpdateFailed": "無法更新語言：{{message}}",
+  "common.save": "儲存",
+  "common.cancel": "取消",
+  "common.close": "關閉",
+  "common.loading": "載入中…",
+  "common.retry": "重試",
+  "common.update": "更新"
+}

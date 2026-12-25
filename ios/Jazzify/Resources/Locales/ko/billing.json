@@ -1,0 +1,5 @@
+{
+  "regionBlock.unsupported_region_tax": "현재 지역 세금 적용 범위 제한으로 웹 결제를 이용할 수 없어요. Jazzify iOS 앱(App Store)에서 구독해 주세요. VPN을 사용 중이라면 끄고 다시 시도해 보세요.",
+  "regionBlock.region_mismatch_use_japan": "일본에서 접속한 것으로 보이지만, 계정 지역 또는 결제 통화가 글로벌(USD)로 설정되어 있어요. 아래 버튼이나 계정 설정에서 지역을 일본(JPY)으로 맞춘 뒤 다시 시도해 주세요.",
+  "regionBlock.region_mismatch_use_global": "일본 밖에서 접속한 것으로 보이지만, 계정 지역 또는 결제 통화가 일본(JPY)로 설정되어 있어요. 아래 버튼이나 계정 설정에서 현재 위치(USD)에 맞게 지역을 동기화한 뒤 다시 시도해 주세요. VPN을 사용 중이라면 끄고 다시 시도해 보세요."
+}

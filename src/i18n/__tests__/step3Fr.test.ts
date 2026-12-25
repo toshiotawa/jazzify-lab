@@ -21,14 +21,14 @@ describe('Step 3 fr locale integration', () => {
     expect(fr.pricing.monthly.price).toBe('$24.99');
     expect(fr.seo.title).toContain('Jazzify');
 
-    const itLocale = getLandingCopy(true, { locale: 'it', inJapan: false });
-    expect(itLocale.header.signup).toBe('Sign up');
+    const esLocale = getLandingCopy(true, { locale: 'es', inJapan: false });
+    expect(esLocale.header.signup).toBe('Registrarse');
   });
 
   it('returns French auth SEO metadata when locale=fr', () => {
     expect(getAuthLandingSeo('signup', true, 'fr').title).toContain('Inscription');
     expect(getAuthLandingSeo('login', true, 'fr').title).toContain('Connexion');
-    expect(getAuthLandingSeo('signup', true, 'it').title).toContain('Sign Up');
+    expect(getAuthLandingSeo('signup', true, 'es').title).toMatch(/Registr/i);
   });
 
   it('returns French Tier 1 legal, help, opt-in, and paywall copy', () => {

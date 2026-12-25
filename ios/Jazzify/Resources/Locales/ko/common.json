@@ -1,0 +1,12 @@
+{
+  "account.languageLabel": "언어",
+  "account.languageSave": "저장",
+  "account.languageUpdated": "언어가 업데이트되었어요",
+  "account.languageUpdateFailed": "언어 업데이트에 실패했어요: {{message}}",
+  "common.save": "저장",
+  "common.cancel": "취소",
+  "common.close": "닫기",
+  "common.loading": "로딩 중…",
+  "common.retry": "다시 시도",
+  "common.update": "업데이트"
+}

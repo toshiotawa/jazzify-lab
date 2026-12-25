@@ -1,0 +1,2 @@
+/* Microphone permission (system dialog when WebView requests getUserMedia) */
+"NSMicrophoneUsageDescription" = "麥克風用於錄製你的演奏，以進行音高辨識。";

@@ -152,6 +152,12 @@ if (!xDefaultOrigin) {
     if (['de', 'fr', 'it', 'es'].includes(stagedLocale) && (!stagedFontsMatch || !stagedFontsMatch[1].includes('latin-ext'))) {
       warnings.push(`[${stagedFile}] Missing latin-ext font preload`);
     }
+    if (stagedLocale === 'ko' && (!stagedFontsMatch || !stagedFontsMatch[1].includes('noto-sans-kr'))) {
+      warnings.push(`[${stagedFile}] Missing noto-sans-kr font preload`);
+    }
+    if (stagedLocale === 'zh-Hant' && (!stagedFontsMatch || !stagedFontsMatch[1].includes('noto-sans-tc'))) {
+      warnings.push(`[${stagedFile}] Missing noto-sans-tc font preload`);
+    }
   }
 
   const sitemapPath = join(root, 'public', 'sitemap.xml');

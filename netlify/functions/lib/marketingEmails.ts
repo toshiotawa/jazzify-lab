@@ -153,9 +153,87 @@ const FOOTER_COPY: Partial<Record<MarketingEmailLocale, {
     unsubscribe: 'Se désabonner',
     reason: 'Vous recevez cet e-mail car vous avez accepté de recevoir les messages Jazzify.',
   },
+  ko: {
+    openLabel: 'Jazzify에서 열기',
+    tokushohoLabel: '법적 고지',
+    unsubscribe: '수신 거부',
+    reason: 'Jazzify 이메일 수신에 동의하셨기 때문에 이 메일을 받고 있어요.',
+  },
+  'zh-Hant': {
+    openLabel: '在 Jazzify 中開啟',
+    tokushohoLabel: '法定揭露',
+    unsubscribe: '取消訂閱',
+    reason: '你會收到此郵件是因為已同意接收 Jazzify 電子郵件。',
+  },
+  it: {
+    openLabel: 'Apri in Jazzify',
+    tokushohoLabel: 'Note legali',
+    unsubscribe: 'Annulla iscrizione',
+    reason: 'Ricevi questa e-mail perché hai accettato i messaggi Jazzify.',
+  },
 };
 
 const paywallMessage = (input: MarketingEmailInput): { subject: string; body: string; path: string; label: string } => {
+  if (input.locale === 'zh-Hant') {
+    if (input.platform === 'ios') {
+      return {
+        subject: '查看方案價格',
+        body: input.includeTrialCta
+          ? '可在 Jazzify App「設定 → 訂閱項目」查看 Premium 與進階方案（符合資格可享 7 天免費試用）。'
+          : '可在 Jazzify App「設定 → 訂閱項目」訂閱 Premium。',
+        path: '/main',
+        label: '開啟 App',
+      };
+    }
+    return {
+      subject: '查看方案價格',
+      body: input.includeTrialCta
+        ? '可在帳戶頁面查看 Premium 與個人教練方案（首次訂閱可享 7 天免費試用）。'
+        : '可在帳戶頁面查看可用方案詳情。',
+      path: '/main/account',
+      label: '在 Jazzify 中開啟',
+    };
+  }
+  if (input.locale === 'it') {
+    if (input.platform === 'ios') {
+      return {
+        subject: 'Scopri i piani',
+        body: input.includeTrialCta
+          ? 'Premium e i piani superiori (con 7 giorni di prova gratuita se idoneo) sono in Impostazioni → Abbonamenti nell’app Jazzify.'
+          : 'Puoi abbonarti a Premium in Impostazioni → Abbonamenti nell’app Jazzify.',
+        path: '/main',
+        label: 'Apri app',
+      };
+    }
+    return {
+      subject: 'Scopri i piani',
+      body: input.includeTrialCta
+        ? 'Premium e coaching personale (7 giorni di prova gratuita per le prime iscrizioni da Free) sono nella schermata account.'
+        : 'I dettagli dei piani disponibili sono nella schermata account.',
+      path: '/main/account',
+      label: 'Apri in Jazzify',
+    };
+  }
+  if (input.locale === 'ko') {
+    if (input.platform === 'ios') {
+      return {
+        subject: '요금 플랜 보기',
+        body: input.includeTrialCta
+          ? 'Premium 및 상위 플랜(자격에 따라 7일 무료 체험)은 Jazzify 앱 설정 → 구독에서 확인할 수 있어요.'
+          : 'Jazzify 앱 설정 → 구독에서 Premium을 구독할 수 있어요.',
+        path: '/main',
+        label: '앱 열기',
+      };
+    }
+    return {
+      subject: '요금 플랜 보기',
+      body: input.includeTrialCta
+        ? 'Premium과 개인 코칭(첫 가입 시 7일 무료 체험) 안내는 계정 화면에서 확인할 수 있어요.'
+        : '이용 가능한 플랜 상세는 계정 화면에서 확인할 수 있어요.',
+      path: '/main/account',
+      label: 'Jazzify에서 열기',
+    };
+  }
   if (input.locale === 'fr') {
     if (input.platform === 'ios') {
       return {

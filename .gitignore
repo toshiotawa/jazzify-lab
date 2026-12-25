@@ -1,3 +1,6 @@
+# Jazz brush pack download scratch (samples/ and renders are committed)
+audio/jazz-brush/_pack/
+
 # Generated CLI export (regenerate via Supabase REST + --gen-migration-all-songs)
 scripts/data/survival-songs-stages-export.json
 

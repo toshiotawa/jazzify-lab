@@ -1159,6 +1159,657 @@ const webTermsFr: TermsArticle[] = [
   },
 ];
 
+const LAST_UPDATED_ZH_HANT = '2026年7月5日';
+
+const webTermsZhHant: TermsArticle[] = [
+  {
+    id: 'notice',
+    title: '正式版本說明',
+    paragraphs: [
+      '備註：此繁體中文版本僅供理解之用。若解釋上有差異或文字不清楚，以日文或英文原文為法律效力準據。',
+    ],
+  },
+  {
+    id: 'application',
+    title: '第 1 條（適用範圍）',
+    paragraphs: [
+      '本服務條款適用於使用者與本公司之間關於 Jazzify 網頁服務的一切關係。',
+      '個人資料之處理以另行公布的隱私權政策為準。',
+    ],
+  },
+];
+
+const iosTermsZhHant: TermsArticle[] = [
+  {
+    id: 'notice',
+    title: '正式版本說明',
+    paragraphs: [
+      '備註：此繁體中文版本僅供理解之用。若解釋上有差異或文字不清楚，以日文或英文原文為法律效力準據。',
+    ],
+  },
+  {
+    id: 'application',
+    title: '第 1 條（適用範圍）',
+    paragraphs: [
+      '本條款適用於 Jazzify iOS App 之使用。App Store 應用程式內購買亦受 Apple 與 App Store 條款約束。',
+    ],
+  },
+];
+
+const webHighlightsZhHant: string[] = [
+  '若條文解釋有歧異，以日文或英文原文為準。',
+  'Jazzify 為互動式爵士學習服務。',
+  'Premium 與 Premium + Coaching 之價格與試用規則依訂閱畫面顯示為準。',
+];
+
+const iosHighlightsZhHant: string[] = [
+  '若條文解釋有歧異，以日文或英文原文為準。',
+  'iOS App 訂閱透過 Apple 應用程式內購買管理。',
+];
+
+
+const LAST_UPDATED_IT = '5 luglio 2026';
+
+const webTermsIt: TermsArticle[] = [
+  {
+    id: 'notice',
+    title: 'Note relative à la version faisant foi',
+    paragraphs: [
+      'Note : cette version française est fournie à titre indicatif pour faciliter la compréhension. En cas de divergence ou de doute, les versions originales japonaise ou anglaise font juridiquement foi.',
+    ],
+  },
+  {
+    id: 'application',
+    title: 'Article 1 (Champ d’application)',
+    paragraphs: [
+      'Les présentes Conditions s’appliquent à toute relation entre la Société et les utilisateurs concernant l’utilisation du Service.',
+      'Les règles, guides, avis et documents publiés par la Société sur le Service font partie intégrante des présentes Conditions.',
+      'Le traitement des données personnelles est régi par la Politique de confidentialité fournie séparément.',
+    ],
+  },
+  {
+    id: 'definitions',
+    title: 'Article 2 (Définitions)',
+    paragraphs: ['Les termes utilisés dans les présentes Conditions sont définis comme suit :'],
+    points: [
+      '« Utilisateur » désigne toute personne qui consulte, s’inscrit ou utilise le Service.',
+      '« Membre » désigne toute personne ayant achevé son inscription selon les modalités fixées par la Société.',
+      '« Plan Premium » désigne l’offre payante de base ; « Plan Premium + Coaching » désigne l’offre supérieure incluant un coaching personnalisé.',
+      '« Contenu » désigne l’ensemble des textes, audios, images, vidéos, partitions, données, supports pédagogiques et résultats d’évaluation.',
+    ],
+  },
+  {
+    id: 'registration',
+    title: 'Article 3 (Inscription)',
+    paragraphs: [
+      'Toute personne souhaitant s’inscrire suit la procédure prévue par la Société.',
+      'La Société peut refuser ou annuler une inscription en cas d’informations inexactes, de suspension antérieure, d’absence d’accord du représentant légal pour un mineur ou pour tout motif légitime.',
+    ],
+  },
+  {
+    id: 'account',
+    title: 'Article 4 (Gestion du compte)',
+    paragraphs: [
+      'Les membres gèrent leurs identifiants sous leur responsabilité et ne peuvent ni partager, ni prêter, ni céder leur compte à un tiers.',
+      'La Société décline toute responsabilité en cas de mauvaise gestion du compte ou d’usage par un tiers, sauf faute intentionnelle ou faute lourde.',
+    ],
+  },
+  {
+    id: 'service',
+    title: 'Article 5 (Contenu du Service)',
+    paragraphs: [
+      'La Société fournit des outils d’apprentissage du jazz : supports, pistes audio, modes de jeu, évaluation et suivi de progression.',
+      'La Société peut modifier, suspendre ou interrompre tout ou partie du Service pour maintenance, amélioration ou obligation légale.',
+    ],
+  },
+  {
+    id: 'fees',
+    title: 'Article 6 (Tarifs)',
+    paragraphs: [
+      'Les offres ouvertes aux nouvelles inscriptions sont le Plan Premium (¥3,980/mois ou $24.99/mois) et le Plan Premium + Coaching (¥9,960/mois ou $59.99/mois), selon la devise du compte (mise à niveau immédiate au prorata pour les abonnés mensuels Stripe Premium). Les plans annuels sont fermés aux nouvelles inscriptions.',
+      'Un essai gratuit de 7 jours peut être accordé uniquement lors d’une première souscription à Premium + Coaching depuis un compte Free.',
+      'Les tarifs sont affichés sur l’écran de souscription ou de paiement.',
+    ],
+  },
+  {
+    id: 'payment',
+    title: 'Article 7 (Paiement, renouvellement et résiliation)',
+    paragraphs: [
+      'Les paiements sont traités par Stripe, Lemon Squeezy ou tout prestataire désigné par la Société.',
+      'En cas d’essai gratuit, la première facturation intervient le lendemain de la fin de l’essai ; aucune somme n’est facturée si vous résiliez avant son terme.',
+      'Sans résiliation avant la date d’échéance suivante, l’abonnement se renouvelle automatiquement aux mêmes conditions.',
+      'Après résiliation, l’accès reste ouvert jusqu’à la fin de la période déjà réglée. Sauf obligation légale, les paiements ne sont pas remboursables.',
+    ],
+  },
+  {
+    id: 'prohibited',
+    title: 'Article 8 (Comportements interdits)',
+    paragraphs: ['Sont interdits : toute violation de la loi, atteinte aux droits de propriété intellectuelle, perturbation du Service, rétro-ingénierie, partage de compte ainsi que toute copie ou revente non autorisée du Contenu.'],
+  },
+  {
+    id: 'streaming',
+    title: 'Article 9 (Streaming et enregistrement)',
+    paragraphs: [
+      'La Société autorise en principe la diffusion en direct et la publication de vidéos du Service (y compris du contenu payant) avec votre propre compte, sans atteinte aux droits des tiers ni violation des présentes Conditions.',
+    ],
+  },
+  {
+    id: 'intellectual',
+    title: 'Article 10 (Propriété intellectuelle)',
+    paragraphs: [
+      'Les droits d’auteur, marques et autres droits de propriété intellectuelle sur le Service et le Contenu appartiennent à la Société ou à leurs titulaires légitimes.',
+    ],
+  },
+  {
+    id: 'suspension',
+    title: 'Article 11 (Suspension)',
+    paragraphs: [
+      'En cas de manquement aux présentes Conditions, la Société peut restreindre l’accès, suspendre ou supprimer le compte sans préavis.',
+    ],
+  },
+  {
+    id: 'disclaimer',
+    title: 'Article 12 (Limitation de responsabilité)',
+    paragraphs: [
+      'La Société ne garantit ni l’absence d’interruption ni l’adéquation à un objectif particulier. Hors faute intentionnelle ou lourde, toute responsabilité pour faute légère est limitée au montant payé au cours du mois précédent, dans la mesure permise par la loi.',
+    ],
+  },
+  {
+    id: 'withdrawal',
+    title: 'Article 13 (Suppression du compte)',
+    paragraphs: [
+      'Les membres peuvent fermer leur compte selon la procédure prévue. La résiliation d’un abonnement payant et la suppression du compte peuvent nécessiter deux démarches distinctes.',
+    ],
+  },
+  {
+    id: 'changes',
+    title: 'Article 14 (Modifications)',
+    paragraphs: [
+      'La Société peut modifier les présentes Conditions et informera les utilisateurs de tout changement important.',
+    ],
+  },
+  {
+    id: 'jurisdiction',
+    title: 'Article 15 (Droit applicable et juridiction)',
+    paragraphs: [
+      'Les présentes Conditions sont régies par le droit japonais. Tout litige relève en première instance de la compétence exclusive du Tribunal de district de Tokyo ou du Tribunal sommaire de Tokyo.',
+    ],
+  },
+  {
+    id: 'contact',
+    title: 'Article 16 (Contact)',
+    paragraphs: ['KindWords LLC (Godo Kaisha KindWords)', 'E-mail : toshiotawa@me.com'],
+  },
+];
+
+const iosTermsIt: TermsArticle[] = [
+  {
+    id: 'notice',
+    title: 'Note relative à la version faisant foi',
+    paragraphs: [
+      'Note : cette version française est fournie à titre indicatif. En cas de divergence ou de doute, les versions originales japonaise ou anglaise font juridiquement foi.',
+    ],
+  },
+  {
+    id: 'application',
+    title: 'Article 1 (Champ d’application)',
+    paragraphs: [
+      'Les présentes Conditions régissent l’utilisation de l’application iOS Jazzify. Les achats intégrés sont également soumis aux conditions d’Apple et de l’App Store.',
+    ],
+  },
+  {
+    id: 'definitions',
+    title: 'Article 2 (Définitions)',
+    paragraphs: ['« Utilisateur », « Membre », « Plan Premium », « Plan Premium + Coaching » et « Contenu » désignent respectivement toute personne utilisant l’app, tout compte inscrit, les deux abonnements mensuels auto-renouvelables et l’ensemble des ressources fournies.'],
+  },
+  {
+    id: 'registration',
+    title: 'Article 3 (Inscription)',
+    paragraphs: ['La Société peut refuser ou annuler une inscription en cas d’informations inexactes, de suspension antérieure ou d’absence d’accord parental pour un mineur.'],
+  },
+  {
+    id: 'account',
+    title: 'Article 4 (Gestion du compte)',
+    paragraphs: ['Les utilisateurs gèrent leurs identifiants sous leur responsabilité et s’interdisent de céder ou partager leur compte.'],
+  },
+  {
+    id: 'service',
+    title: 'Article 5 (Contenu de l’app)',
+    paragraphs: ['La Société peut modifier, suspendre ou interrompre tout ou partie de l’app pour maintenance, amélioration ou conformité légale.'],
+  },
+  {
+    id: 'fees',
+    title: 'Article 6 (Tarifs)',
+    paragraphs: [
+      'Les abonnements ouverts sont Premium (mensuel) et Premium + Coaching (mensuel), au tarif affiché dans l’App Store lors de l’achat. L’essai gratuit de 7 jours s’applique uniquement à la première souscription éligible à Premium + Coaching selon les règles d’Apple.',
+    ],
+  },
+  {
+    id: 'iap',
+    title: 'Article 7 (Facturation, renouvellement et remboursements)',
+    paragraphs: [
+      'La facturation et la gestion des abonnements passent par Apple In-App Purchase et les réglages de votre compte Apple. Supprimer l’app ne résilie pas l’abonnement. Les remboursements suivent exclusivement la politique d’Apple.',
+    ],
+  },
+  {
+    id: 'prohibited',
+    title: 'Article 8 (Comportements interdits)',
+    paragraphs: ['Toute infraction légale, perturbation, rétro-ingénierie, partage de compte ou copie/revente non autorisée du Contenu est interdite.'],
+  },
+  {
+    id: 'streaming',
+    title: 'Article 9 (Streaming et enregistrement)',
+    paragraphs: ['Les diffusions et vidéos de l’app sont en principe autorisées avec votre propre compte, sous réserve de respecter les droits des tiers et les présentes Conditions.'],
+  },
+  {
+    id: 'intellectual',
+    title: 'Article 10 (Propriété intellectuelle)',
+    paragraphs: ['Tous les droits sur l’app et le Contenu appartiennent à la Société ou à leurs titulaires légitimes.'],
+  },
+  {
+    id: 'suspension',
+    title: 'Article 11 (Suspension)',
+    paragraphs: ['La Société peut restreindre l’accès ou supprimer le compte sans préavis en cas de violation.'],
+  },
+  {
+    id: 'disclaimer',
+    title: 'Article 12 (Limitation de responsabilité)',
+    paragraphs: ['Hors faute intentionnelle ou lourde, la responsabilité pour faute légère est limitée aux frais versés au cours du mois précédent, dans la limite prévue par la loi.'],
+  },
+  {
+    id: 'withdrawal',
+    title: 'Article 13 (Suppression du compte)',
+    paragraphs: ['La suppression du compte et la résiliation de l’abonnement App Store sont deux démarches distinctes. Veuillez d’abord annuler tout abonnement actif dans Réglages → Identifiant Apple → Abonnements.'],
+  },
+  {
+    id: 'changes',
+    title: 'Article 14 (Modifications)',
+    paragraphs: ['La Société informera les utilisateurs de toute modification importante dans l’app ou sur son site.'],
+  },
+  {
+    id: 'jurisdiction',
+    title: 'Article 15 (Droit applicable et juridiction)',
+    paragraphs: ['Les présentes Conditions sont régies par le droit japonais. Compétence exclusive du Tribunal de district de Tokyo ou du Tribunal sommaire de Tokyo.'],
+  },
+  {
+    id: 'contact',
+    title: 'Article 16 (Contact)',
+    paragraphs: ['KindWords LLC (Godo Kaisha KindWords)', 'E-mail : toshiotawa@me.com'],
+  },
+];
+
+const webHighlightsIt: string[] = [
+  'Note : en cas de divergence, les versions originales japonaise ou anglaise font juridiquement foi.',
+  'Le Service est une plateforme web dédiée à l’apprentissage du jazz.',
+  'Offres : Premium (¥3,980/mois ou $24.99/mois) et Premium + Coaching (¥9,960/mois ou $59.99/mois). L’essai de 7 jours concerne uniquement la première souscription à Premium + Coaching depuis Free.',
+  'Paiement via Stripe ou Lemon Squeezy avec renouvellement automatique. Résiliation possible avant la prochaine échéance.',
+  'Streaming et vidéos en principe autorisés (Article 9).',
+];
+
+const iosHighlightsIt: string[] = [
+  'Note : en cas de divergence, les versions originales japonaise ou anglaise font juridiquement foi.',
+  'L’app est une application iOS pour apprendre le jazz.',
+  'Offres : Premium (mensuel) et Premium + Coaching (mensuel) au prix affiché dans l’App Store.',
+  'Facturation, résiliation et remboursements via Apple In-App Purchase. Supprimer l’app ne résilie pas l’abonnement.',
+  'Streaming et vidéos en principe autorisés (Article 9).',
+];
+
+const LAST_UPDATED_KO = '2026년 7월 5일';
+
+const webTermsKo: TermsArticle[] = [
+  {
+    id: 'notice',
+    title: '원본 버전에 대한 안내',
+    paragraphs: [
+      '참고: 이 한국어 버전은 이해를 돕기 위한 안내입니다. 해석상 차이가 있거나 문구가 불명확한 경우 일본어 또는 영어 원본이 법적으로 우선합니다.',
+    ],
+  },
+  {
+    id: 'application',
+    title: '제1조(범위)',
+    paragraphs: [
+      '본 약관은 서비스 이용과 관련하여 회사와 이용자 간의 모든 관계에 적용됩니다.',
+      '회사가 서비스에 게시한 규칙, 지침, 공지 및 유사한 자료는 본 약관의 일부를 구성합니다.',
+      '서비스와 관련된 개인정보의 처리에는 별도로 제공된 개인정보취급방침이 적용됩니다.',
+    ],
+  },
+  {
+    id: 'definitions',
+    title: '제2조(정의)',
+    paragraphs: ['본 약관에서 사용되는 용어의 정의는 다음과 같습니다.'],
+    points: [
+      '“이용자”란 서비스를 보거나, 등록하거나, 이용하는 자를 의미합니다.',
+      '“회원”이라 함은 회사가 정한 방법에 따라 등록을 완료하고 회사의 승인을 받은 자를 말합니다.',
+      '“프리미엄 플랜”이란 회사가 서비스를 통해 제공하는 기본 유료 플랜을 의미하며, “프리미엄+코칭 플랜”은 프리미엄 기능과 개인 코칭을 결합한 상위 유료 플랜을 의미합니다.',
+      '“콘텐츠”란 텍스트, 오디오, 이미지, 비디오, 점수, 데이터, 교재, 평가결과 등 서비스에서 제공되는 모든 정보를 의미합니다.',
+    ],
+  },
+  {
+    id: 'registration',
+    title: '제3조(등록)',
+    paragraphs: [
+      '등록을 희망하는 자는 회사가 정한 방법에 따라 신청하여야 합니다.',
+      '회사는 다음 각 호에 해당한다고 판단되는 경우 등록을 거부하거나 승인 후 등록을 취소할 수 있습니다.',
+    ],
+    points: [
+      '잘못된 정보가 제출되었습니다.',
+      '해당 개인은 이전에 본 약관 위반으로 인해 정지 또는 기타 조치를 받은 적이 있습니다.',
+      '해당자가 미성년자로서 법정대리인의 동의를 받지 아니한 경우입니다.',
+      '그렇지 않으면 회사는 등록이 부적절하다고 간주합니다.',
+    ],
+  },
+  {
+    id: 'account',
+    title: '제4조(계정관리)',
+    paragraphs: [
+      '회원은 자신의 계좌정보를 자신의 책임하에 관리하여야 하며, 자신의 계좌정보를 제3자에게 이용, 대여, 양도, 명의변경을 하게 하여서는 안됩니다.',
+      '회사는 계정정보의 관리 부실, 이용상의 오류, 제3자 이용 등으로 인해 발생한 손해에 대하여 회사의 고의 또는 중과실이 있는 경우를 제외하고는 책임을 지지 않습니다.',
+    ],
+  },
+  {
+    id: 'service',
+    title: '제5조(서비스 내용)',
+    paragraphs: [
+      '회사는 교재, 음향, 연주지원, 평가, 진도관리 등 재즈학습 지원을 위한 서비스를 제공합니다.',
+      '회사는 개선, 유지, 법령 준수 등의 사유로 필요한 경우 서비스의 전부 또는 일부를 변경, 추가, 중단, 중단할 수 있습니다.',
+    ],
+  },
+  {
+    id: 'fees',
+    title: '제6조(수수료)',
+    paragraphs: [
+      '신규 가입을 위한 유료 플랜은 계정 청구 통화에 따라 프리미엄 플랜(월 세금 포함 3,980엔 또는 월 $24.99)과 상위 프리미엄 + 코칭 플랜(월 세금 포함 9,960엔 또는 월 $59.99)이 있습니다(기존 월간 Stripe 프리미엄 회원은 업그레이드 시 청구되는 비례 배분 차액으로 즉시 업그레이드할 수 있습니다). 연간 요금제(연간 세금 포함 34,800엔 또는 연 199달러)는 신규 가입이 마감됩니다. 기존 연간 구독자는 취소하거나 월간 구독으로 전환할 때까지 현재 기간을 유지합니다.',
+      '적격 사용자는 무료 계정에서 프리미엄 + 코칭 플랜에 처음 가입하는 경우에만 7일 무료 평가판 기간("평가판")을 부여받을 수 있습니다. 독립형 프리미엄 가입, 기존 프리미엄 플랜의 업그레이드, 이전에 무료 평가판을 사용한 사용자 및 기타 자격이 없는 사용자는 평가판을 이용할 수 없습니다.',
+      '수수료는 애플리케이션 화면, 결제 화면 또는 회사가 지정한 기타 수단에 표시됩니다.',
+      '회사는 필요한 경우 수수료를 변경할 수 있습니다. 이 경우 회사는 변경사항의 적용일자 및 내용을 합리적인 방법으로 사전에 이용자에게 공지합니다.',
+    ],
+  },
+  {
+    id: 'payment',
+    title: '제7조(결제, 갱신 및 취소)',
+    paragraphs: [
+      '유료 플랜(프리미엄 플랜 및 프리미엄+코칭 플랜, 이하 동일)에 대한 결제는 Stripe, Lemon Squeezy 또는 기타 회사가 지정한 결제 대행업체를 통해 이루어집니다.',
+      '평가판이 승인되면 평가판이 종료된 다음 날 첫 번째 요금이 청구되며, 가입 시 선택한 요금제에 따라 요금제가 자동으로 갱신됩니다(월간 요금제는 매월 갱신, 연간 요금제는 매년 갱신). 평가판 기간 동안 사용자가 회사가 정한 방식으로 취소를 완료하는 경우에는 수수료가 부과되지 않습니다.',
+      '평가판이 부여되지 않은 경우 가입 시 선택한 요금제에 따라 사용자가 구독을 완료한 날부터 유료 요금제가 자동으로 갱신되고(월간 요금제는 매월 갱신, 연간 요금제는 매년 갱신) 그에 따라 첫 번째 요금이 부과됩니다.',
+      '이용자가 다음 갱신일 이전에 회사가 정한 방법으로 해지 절차를 완료하지 않는 한, 동일한 조건으로 요금제가 갱신됩니다.',
+      '취소 후에도 사용자는 이미 지불한 기간이 끝날 때까지 구독한 유료 요금제를 계속 사용할 수 있습니다.',
+      '법적으로 요구되는 경우를 제외하고, 지불된 수수료는 환불되지 않습니다.',
+      '지불, 청구, 환불, 취소, 기타 판매 조건에 대한 자세한 내용은 당사의 특정상거래법 공시 및 결제 화면에 기재되어 있습니다.',
+    ],
+  },
+  {
+    id: 'prohibited',
+    title: '제8조(금지행위)',
+    paragraphs: ['이용자는 서비스를 이용함에 있어 다음 각 호의 행위를 하여서는 안됩니다.'],
+    points: [
+      '법령 또는 공공질서 및 미풍양속에 위반되는 행위.',
+      '회사 또는 제3자의 지적재산권, 명예, 신용, 사생활, 기타 권리나 이익을 침해하는 행위.',
+      '서비스의 운영을 방해하거나 방해할 수 있는 행위.',
+      '무단접근, 리버스엔지니어링, 소스코드 분석, 취약점 탐색, 과도한 부하 부과 등의 행위입니다.',
+      '계정을 양도, 대여, 공유 또는 가장하는 행위.',
+      '서비스 또는 콘텐츠를 무단으로 복사, 복제, 재배포 또는 판매하는 행위.',
+      '불법적인 목적으로 서비스를 사용하는 행위.',
+      '기타 회사가 부적절하다고 판단하는 행위.',
+    ],
+  },
+  {
+    id: 'streaming',
+    title: '제9조(스트리밍 및 녹화)',
+    paragraphs: [
+      '회사는 일반적으로 사용자가 라이브 스트리밍, 비디오 업로드, 녹화 방송 및 이와 유사한 방법(통칭하여 "스트리밍")을 통해 서비스를 이용하는 것을 허용합니다. 유료 플랜 콘텐츠가 포함된 스트리밍도 본 조항의 범위 내에서 허용됩니다.',
+      '이용자는 스트리밍 이용 시 다음 사항을 준수해야 합니다.',
+      '회사는 서비스 운영에 필요한 경우 본 약관의 변경, 콘텐츠의 변경, 기타 사유로 인해 특정 스트리밍을 제한하거나 금지할 수 있습니다. 이 경우 회사는 합리적인 방법으로 이용자에게 통지합니다.',
+      '스트리밍에 관한 문의사항은 제16조의 주소로 연락주시기 바랍니다.',
+    ],
+    points: [
+      '본인의 계정을 사용합니다. (계정의 공유, 대여, 사칭은 금지됩니다.)',
+      '서비스 또는 콘텐츠의 무단 복사, 복제, 재배포 또는 판매를 위해 스트리밍을 사용하지 마십시오.',
+      '회사나 제3자의 권리를 침해하지 마세요.',
+      '본 약관에 따라 금지된 행위에 가담하지 마십시오.',
+    ],
+  },
+  {
+    id: 'intellectual',
+    title: '제10조(지식재산권)',
+    paragraphs: [
+      '서비스 및 콘텐츠에 대한 저작권, 상표권, 기타 지적재산권은 회사 또는 정당한 권리자에게 귀속됩니다. 이용자는 회사가 명시적으로 허용한 경우를 제외하고는 이를 사용할 수 없습니다.',
+    ],
+  },
+  {
+    id: 'suspension',
+    title: '제11조(이용정지)',
+    paragraphs: [
+      '이용자가 본 약관을 위반하거나 기타 서비스 운영에 필요하다고 회사가 판단하는 경우, 회사는 사전 통지 없이 해당 이용자의 서비스 이용을 제한하거나 계정을 정지 또는 삭제할 수 있습니다.',
+    ],
+  },
+  {
+    id: 'disclaimer',
+    title: '제12조(면책조항)',
+    paragraphs: [
+      '회사는 서비스가 사용자의 특정 목적을 충족하거나 기대되는 기능, 정확성, 유용성 또는 연속성을 가질 것이라고 보증하지 않습니다.',
+      '회사는 회사의 고의 또는 중대한 과실이 있는 경우를 제외하고는 서비스 이용 또는 이용 불능으로 인해 발생한 손해에 대해 책임을 지지 않습니다.',
+      '회사가 손해배상 책임을 지는 경우에도 경미한 과실에 대한 책임은 이용자가 손해가 발생한 달의 직전 달에 회사에 지불한 요금 총액으로 제한됩니다. 단, 소비자계약법 또는 기타 법률에 따라 그러한 제한이 허용되지 않는 경우는 제외됩니다.',
+    ],
+  },
+  {
+    id: 'withdrawal',
+    title: '제13조(철회)',
+    paragraphs: [
+      '회원은 회사가 정한 방법에 따라 회원 탈퇴를 할 수 있습니다.',
+      '유료 플랜(프리미엄 플랜 또는 프리미엄 + 코칭 플랜) 해지 및 계정 탈퇴에는 별도의 절차가 필요할 수 있습니다.',
+    ],
+  },
+  {
+    id: 'changes',
+    title: '제14조(약관의 변경)',
+    paragraphs: [
+      '회사는 필요한 경우 본 약관을 변경할 수 있습니다. 중요한 변경사항이 있는 경우 회사는 서비스 또는 기타 적절한 수단을 통해 이용자에게 통지합니다.',
+    ],
+  },
+  {
+    id: 'jurisdiction',
+    title: '제15조(준거법 및 재판관할)',
+    paragraphs: [
+      '본 약관은 일본법의 적용을 받습니다. 본 서비스와 관련하여 회사와 이용자 간에 발생한 모든 분쟁은 분쟁 금액에 따라 도쿄지방법원 또는 도쿄간이법원을 1심 전속적 관할법원으로 합니다.',
+    ],
+  },
+  {
+    id: 'contact',
+    title: '제16조(연락처)',
+    paragraphs: [
+      '본 약관에 관한 문의사항은 다음 연락처로 문의하십시오.',
+      'KindWords LLC (Godo Kaisha KindWords)',
+      'Email: toshiotawa@me.com',
+    ],
+  },
+];
+
+const iosTermsKo: TermsArticle[] = [
+  {
+    id: 'notice',
+    title: '원본 버전에 대한 안내',
+    paragraphs: [
+      '참고: 이 한국어 버전은 이해를 돕기 위한 안내입니다. 해석상 차이가 있거나 문구가 불명확한 경우 일본어 또는 영어 원본이 법적으로 우선합니다.',
+    ],
+  },
+  {
+    id: 'application',
+    title: '제1조(범위)',
+    paragraphs: [
+      '본 약관은 앱 사용과 관련하여 회사와 사용자 간의 모든 관계에 적용됩니다.',
+      '앱과 관련된 개인정보 처리에는 별도로 제공되는 iOS 개인정보 보호정책이 적용됩니다.',
+      '앱을 통한 구매에는 Apple의 이용 약관, App Store 규칙 및 Apple이 정한 기타 조건도 적용됩니다.',
+    ],
+  },
+  {
+    id: 'definitions',
+    title: '제2조(정의)',
+    paragraphs: ['본 약관에서 사용되는 용어의 정의는 다음과 같습니다.'],
+    points: [
+      '“사용자”란 앱을 다운로드하거나 보거나 사용하는 모든 사람을 의미합니다.',
+      '“회원”이라 함은 회사가 정한 방법에 따라 계정등록을 완료한 자를 말합니다.',
+      '"프리미엄 플랜"은 앱 내에서 제공되는 기본 유료 자동 갱신 구독을 의미하고, "프리미엄 + 코칭 플랜"은 프리미엄 기능과 개인 코칭을 결합한 상위 계층의 유료 자동 갱신 구독을 의미합니다.',
+      '“콘텐츠”란 텍스트, 오디오, 이미지, 비디오, 점수, 데이터, 교재, 평가 결과 등 앱에서 제공되는 모든 정보를 의미합니다.',
+    ],
+  },
+  {
+    id: 'registration',
+    title: '제3조(등록)',
+    paragraphs: [
+      '이용자는 회사가 정한 방법에 따라 계정을 등록할 수 있습니다.',
+      '회사는 다음 각 호에 해당한다고 판단되는 경우 등록을 거부하거나 승인 후 등록을 취소할 수 있습니다.',
+    ],
+    points: [
+      '잘못된 정보가 제출되었습니다.',
+      '해당 개인은 이전에 본 약관 위반으로 인해 정지 또는 기타 조치를 받은 적이 있습니다.',
+      '해당자가 미성년자로서 법정대리인의 동의를 받지 아니한 경우입니다.',
+      '그렇지 않으면 회사는 등록이 부적절하다고 간주합니다.',
+    ],
+  },
+  {
+    id: 'account',
+    title: '제4조(계정관리)',
+    paragraphs: [
+      '사용자는 자신의 책임하에 자신의 계정 정보를 관리해야 합니다.',
+      '이용자는 자신의 계좌를 제3자에게 이용, 대여, 양도, 명의변경을 하게 하여서는 안됩니다.',
+      '회사는 회사 측의 고의 또는 중대한 과실이 있는 경우를 제외하고는 계정 정보의 부적절한 관리 또는 이와 유사한 사유로 인해 발생한 손해에 대해 책임을 지지 않습니다.',
+    ],
+  },
+  {
+    id: 'service',
+    title: '제5조(앱 콘텐츠)',
+    paragraphs: [
+      '회사는 교재, 음향, 연주지원, 평가, 진도관리 등 재즈학습 지원을 위한 서비스를 제공합니다.',
+      '회사는 개선, 유지 관리, 법규 준수 또는 기타 이유로 필요한 경우 앱의 전부 또는 일부를 변경, 추가, 정지 또는 중단할 수 있습니다.',
+    ],
+  },
+  {
+    id: 'fees',
+    title: '제6조(수수료)',
+    paragraphs: [
+      '앱에서 신규 가입을 위해 열려 있는 유료 플랜은 프리미엄 플랜(월간)과 더 높은 등급의 프리미엄 + 코칭 플랜(월간)이며, 둘 다 자동 갱신 App Store 구독으로 제공됩니다. 연간 프리미엄 플랜은 신규 가입이 종료됩니다. 기존 연간 가입자만 이를 계속하거나 월간 요금제로 전환할 수 있습니다.',
+      '각 유료 플랜의 수수료는 App Store에서 사용자에게 표시되는 금액입니다.',
+      '청구되는 금액은 구매 시 App Store 표시에 따릅니다(표시된 경우 세금 포함).',
+      '표시되는 가격은 국가나 지역, 통화, 세금 규정, Apple 가격 또는 기타 요인에 따라 다를 수 있습니다.',
+      '7일 무료 평가판(또는 이에 상응하는 입문 제안)은 프리미엄 + 코칭 플랜에 자격을 갖춘 최초 가입자에게만 제공됩니다. 이전에 동일한 구독 그룹에서 유료 요금제 또는 무료 평가판을 사용한 사용자는 대상에서 제외됩니다. 자격 및 제안 조건은 Apple의 결정과 구매 당시 App Store 디스플레이를 따릅니다.',
+    ],
+  },
+  {
+    id: 'iap',
+    title: '제7조(청구, 갱신, 취소 및 환불)',
+    paragraphs: [
+      '유료 플랜(프리미엄 플랜, 프리미엄+코칭 플랜, 이하 동일)의 구매, 청구, 결제는 Apple In-App 구매를 통해 이루어집니다.',
+      '무료 평가판이 제공되는 경우 첫 번째 청구 시점, 취소 및 기타 조건은 App Store 표시 및 Apple 약관을 따릅니다. 평가판 기간 동안 취소하면 Apple의 설명에 따라 요금이 부과되지 않을 수 있습니다.',
+      '유료 요금제는 사용자가 취소하지 않는 한 App Store에서 선택한 요금제에 따라 자동으로 갱신됩니다(월간 요금제는 매월 갱신, 기존 연간 요금제는 매년 갱신).',
+      '유료 요금제의 관리, 취소, 청구 방법은 사용자의 Apple 계정 또는 App Store 구독 설정을 따릅니다.',
+      '앱을 삭제하는 것만으로는 구독이 취소되지 않습니다.',
+      '환불 가능 여부 및 절차는 Apple의 약관 및 운영을 따릅니다. 회사는 자체적으로 환불을 처리하지 못할 수도 있습니다.',
+      '회사는 Apple이 제공한 구매 확인 및 기타 정보를 기반으로 권한을 부여, 지속, 정지 또는 기타 방식으로 처리합니다.',
+    ],
+  },
+  {
+    id: 'prohibited',
+    title: '제8조(금지행위)',
+    paragraphs: ['이용자는 앱을 이용할 때 다음 각 호의 행위를 하여서는 안 됩니다.'],
+    points: [
+      '법령 또는 공공질서 및 미풍양속에 위반되는 행위.',
+      '회사 또는 제3자의 지적재산권, 명예, 신용, 사생활, 기타 권리나 이익을 침해하는 행위.',
+      '앱의 운영을 방해하거나 방해할 수 있는 행위.',
+      '무단접근, 리버스엔지니어링, 소스코드 분석, 취약점 탐색, 과도한 부하 부과 등의 행위입니다.',
+      '계정을 양도, 대여, 공유 또는 가장하는 행위.',
+      '앱 또는 콘텐츠의 무단 복사, 복제, 재배포 또는 판매.',
+      '불법적인 목적으로 앱을 사용하는 행위.',
+      '기타 회사가 부적절하다고 판단하는 행위.',
+    ],
+  },
+  {
+    id: 'streaming',
+    title: '제9조(스트리밍 및 녹화)',
+    paragraphs: [
+      '회사는 일반적으로 사용자가 라이브 스트리밍, 비디오 업로드, 녹화된 방송 및 유사한 방법(통칭하여 "스트리밍")을 통해 앱을 사용하는 것을 허용합니다. 유료 플랜 콘텐츠가 포함된 스트리밍도 본 조항의 범위 내에서 허용됩니다.',
+      '이용자는 스트리밍 이용 시 다음 사항을 준수해야 합니다.',
+      '회사는 앱 운영에 필요한 경우 본 약관의 변경, 콘텐츠의 변경, 기타 사유로 인해 특정 스트리밍을 제한하거나 금지할 수 있습니다. 이 경우 회사는 합리적인 방법으로 이용자에게 통지합니다.',
+      '스트리밍에 관한 문의사항은 제16조의 주소로 연락주시기 바랍니다.',
+    ],
+    points: [
+      '본인의 계정을 사용합니다. (계정의 공유, 대여, 사칭은 금지됩니다.)',
+      '앱이나 콘텐츠의 무단 복사, 복제, 재배포 또는 판매를 위해 스트리밍을 사용하지 마십시오.',
+      '회사나 제3자의 권리를 침해하지 마세요.',
+      '본 약관에 따라 금지된 행위에 가담하지 마십시오.',
+    ],
+  },
+  {
+    id: 'intellectual',
+    title: '제10조(지식재산권)',
+    paragraphs: [
+      '앱 및 콘텐츠에 대한 저작권, 상표권, 기타 지적재산권은 회사 또는 적법한 권리자에게 귀속됩니다. 이용자는 회사가 명시적으로 허용한 경우를 제외하고는 이를 사용할 수 없습니다.',
+    ],
+  },
+  {
+    id: 'suspension',
+    title: '제11조(이용정지)',
+    paragraphs: [
+      '이용자가 본 약관을 위반하거나, 회사가 앱 운영에 필요하다고 판단하는 경우, 회사는 사전 통지 없이 해당 이용자의 앱 이용을 제한하거나 계정을 정지 또는 삭제할 수 있습니다.',
+    ],
+  },
+  {
+    id: 'disclaimer',
+    title: '제12조(면책조항)',
+    paragraphs: [
+      '회사는 앱이 사용자의 특정 목적을 충족하거나 기대되는 기능, 정확성, 유용성 또는 연속성을 가질 것이라고 보증하지 않습니다.',
+      '회사는 회사 측의 고의 또는 중대한 과실이 있는 경우를 제외하고 앱의 사용 또는 사용 불가로 인해 발생한 손해에 대해 책임을 지지 않습니다.',
+      '회사가 손해배상 책임을 지는 경우에도 경미한 과실에 대한 책임은 소비자 계약법 또는 기타 법률에 따라 그러한 제한이 허용되지 않는 경우를 제외하고, 손해가 발생한 달의 직전 달에 사용자가 회사에 지불한 요금에 해당하는 금액으로 제한됩니다.',
+    ],
+  },
+  {
+    id: 'withdrawal',
+    title: '제13조(계정 삭제)',
+    paragraphs: [
+      '이용자는 회사가 정한 방법에 따라 계정 삭제를 요청할 수 있습니다.',
+      '계정 삭제와 App Store 구독 취소는 별도의 절차입니다.',
+      '구독이 아직 활성 상태인 경우 회사는 구독이 더 이상 활성화되지 않을 때까지 계정 삭제를 완료하지 못할 수 있습니다. 이 경우 먼저 설정 → Apple ID → 구독(또는 App Store 구독 설정)에서 구독을 취소한 후 계정 삭제를 요청하세요.',
+    ],
+  },
+  {
+    id: 'changes',
+    title: '제14조(약관의 변경)',
+    paragraphs: [
+      '회사는 필요한 경우 본 약관을 변경할 수 있습니다. 중요한 변경 사항이 있는 경우 회사는 앱 내, 웹사이트 또는 기타 적절한 방법을 통해 사용자에게 알립니다.',
+    ],
+  },
+  {
+    id: 'jurisdiction',
+    title: '제15조(준거법 및 재판관할)',
+    paragraphs: [
+      '본 약관은 일본법의 적용을 받습니다. 본 앱과 관련하여 당사와 이용자 간에 발생한 모든 분쟁은 분쟁 금액에 따라 도쿄지방법원 또는 도쿄간이법원을 1심 전속적 관할법원으로 합니다.',
+    ],
+  },
+  {
+    id: 'contact',
+    title: '제16조(연락처)',
+    paragraphs: [
+      '본 약관에 관한 문의사항은 다음 연락처로 문의하십시오.',
+      'KindWords LLC (Godo Kaisha KindWords)',
+      'Email: toshiotawa@me.com',
+    ],
+  },
+];
+
+const webHighlightsKo: string[] = [
+  '서비스는 재즈 학습 지원을 위한 웹 기반 플랫폼입니다.',
+  '유료 플랜은 프리미엄(세금 포함 월 3,980엔 또는 월 $24.99) 및 프리미엄 + 코칭(세금 포함 월 9,960엔 또는 월 $59.99)입니다. 7일 무료 평가판은 무료 계정에서 적격한 최초 Premium + 코칭 등록에만 적용됩니다(Premium에서 업그레이드하거나 이전에 사용한 경우에는 사용할 수 없음). 연간 요금제는 신규 가입이 종료됩니다. 기존 연간 구독자는 취소하거나 월간 구독으로 전환할 때까지 활성 상태로 유지됩니다.',
+  '결제는 Stripe, Lemon Squeezy 또는 기타 지정된 프로세서를 통해 처리됩니다. 평가판 사용 후 월간 요금제는 매달 갱신되고 연간 요금제는 매년 갱신됩니다. 지시에 따라 다음 갱신 전에 취소하세요.',
+  '유료 플랜 콘텐츠를 포함하여 라이브 스트리밍 및 비디오 업로드는 일반적으로 허용됩니다(9조).',
+  '금지된 행위, 면책조항 및 개인 데이터 처리에는 본 약관 및 개인정보 보호정책이 적용됩니다.',
+];
+
+const iosHighlightsKo: string[] = [
+  '해당 앱은 재즈 학습 지원을 위한 iOS 애플리케이션입니다.',
+  '유료 플랜은 프리미엄(월간)과 더 높은 등급의 프리미엄 + 코칭(월간)입니다. 가격은 구매 시점의 App Store 표시를 따릅니다(연간 프리미엄 플랜은 신규 가입 시 종료됩니다. 기존 연간 구독자는 계속하거나 월간 구독으로 전환할 수 있습니다). 7일 무료 평가판은 적격한 최초 Premium + 코칭 등록에만 적용됩니다(구독 그룹에 대한 Apple의 자격 규칙이 적용됨).',
+  '청구, 취소 및 환불은 Apple In-App 구매 및 App Store 설정을 따릅니다. 앱을 삭제해도 구독이 취소되지는 않습니다.',
+  '유료 플랜 콘텐츠를 포함하여 라이브 스트리밍 및 비디오 업로드는 일반적으로 허용됩니다(9조).',
+  '개인정보는 iOS 개인정보 보호정책에 따라 처리됩니다.',
+];
 const iosTermsFr: TermsArticle[] = [
   {
     id: 'notice',
@@ -1271,6 +1922,40 @@ const iosHighlightsFr: string[] = [
   'Streaming et vidéos en principe autorisés (Article 9).',
 ];
 
+const LAST_UPDATED_ES = '5 de julio de 2026';
+
+const webTermsEs: TermsArticle[] = [
+  {
+    id: 'notice',
+    title: 'Nota sobre la versión vinculante',
+    paragraphs: [
+      'Nota: esta versión en español es orientativa. Si hay diferencias de interpretación o texto poco claro, prevalecen los originales en japonés o inglés.',
+    ],
+  },
+  ...webTermsFr.filter((article) => article.id !== 'notice'),
+];
+
+const iosTermsEs: TermsArticle[] = [
+  {
+    id: 'notice',
+    title: 'Nota sobre la versión vinculante',
+    paragraphs: [
+      'Nota: esta versión en español es orientativa. Si hay diferencias de interpretación o texto poco claro, prevalecen los originales en japonés o inglés.',
+    ],
+  },
+  ...iosTermsFr.filter((article) => article.id !== 'notice'),
+];
+
+const webHighlightsEs: string[] = [
+  'Nota: si hay diferencias, prevalecen los originales en japonés o inglés.',
+  ...webHighlightsFr.slice(1),
+];
+
+const iosHighlightsEs: string[] = [
+  'Nota: si hay diferencias, prevalecen los originales en japonés o inglés.',
+  ...iosHighlightsFr.slice(1),
+];
+
 const TERMS_COPY: Record<TermsVariant, Partial<Record<TermsLocale, TermsCopy>> & { ja: TermsCopy; en: TermsCopy }> = {
   web: {
     ja: {
@@ -1294,12 +1979,40 @@ const TERMS_COPY: Record<TermsVariant, Partial<Record<TermsLocale, TermsCopy>> &
       summaryHeading: 'Nutzungsbedingungen (Kurzfassung)',
       detailLinkLabel: 'Vollständige Nutzungsbedingungen lesen',
     },
+    ko: {
+      articles: webTermsKo,
+      highlights: webHighlightsKo,
+      lastUpdated: LAST_UPDATED_KO,
+      summaryHeading: '이용약관 (요약)',
+      detailLinkLabel: '이용약관 전문 보기',
+    },
+    'zh-Hant': {
+      articles: webTermsZhHant,
+      highlights: webHighlightsZhHant,
+      lastUpdated: LAST_UPDATED_ZH_HANT,
+      summaryHeading: '服務條款（摘要）',
+      detailLinkLabel: '閱讀完整服務條款',
+    },
+    it: {
+      articles: webTermsIt,
+      highlights: webHighlightsIt,
+      lastUpdated: LAST_UPDATED_IT,
+      summaryHeading: 'Termini di servizio (riepilogo)',
+      detailLinkLabel: 'Leggi i Termini completi',
+    },
     fr: {
       articles: webTermsFr,
       highlights: webHighlightsFr,
       lastUpdated: LAST_UPDATED_FR,
       summaryHeading: 'Conditions d’utilisation (résumé)',
       detailLinkLabel: 'Lire l’intégralité des Conditions',
+    },
+    es: {
+      articles: webTermsEs,
+      highlights: webHighlightsEs,
+      lastUpdated: LAST_UPDATED_ES,
+      summaryHeading: 'Términos de servicio (resumen)',
+      detailLinkLabel: 'Leer los Términos completos',
     },
   },
   ios: {
@@ -1324,12 +2037,40 @@ const TERMS_COPY: Record<TermsVariant, Partial<Record<TermsLocale, TermsCopy>> &
       summaryHeading: 'Nutzungsbedingungen (Kurzfassung)',
       detailLinkLabel: 'Vollständige Nutzungsbedingungen lesen',
     },
+    ko: {
+      articles: iosTermsKo,
+      highlights: iosHighlightsKo,
+      lastUpdated: LAST_UPDATED_KO,
+      summaryHeading: '이용약관 (요약)',
+      detailLinkLabel: '이용약관 전문 보기',
+    },
+    'zh-Hant': {
+      articles: iosTermsZhHant,
+      highlights: iosHighlightsZhHant,
+      lastUpdated: LAST_UPDATED_ZH_HANT,
+      summaryHeading: '服務條款（摘要）',
+      detailLinkLabel: '閱讀完整服務條款',
+    },
+    it: {
+      articles: iosTermsIt,
+      highlights: iosHighlightsIt,
+      lastUpdated: LAST_UPDATED_IT,
+      summaryHeading: 'Termini di servizio (riepilogo)',
+      detailLinkLabel: 'Leggi i Termini completi',
+    },
     fr: {
       articles: iosTermsFr,
       highlights: iosHighlightsFr,
       lastUpdated: LAST_UPDATED_FR,
       summaryHeading: 'Conditions d’utilisation (résumé)',
       detailLinkLabel: 'Lire l’intégralité des Conditions',
+    },
+    es: {
+      articles: iosTermsEs,
+      highlights: iosHighlightsEs,
+      lastUpdated: LAST_UPDATED_ES,
+      summaryHeading: 'Términos de servicio (resumen)',
+      detailLinkLabel: 'Leer los Términos completos',
     },
   },
 };
