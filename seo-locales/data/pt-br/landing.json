@@ -14,8 +14,8 @@
     "webPrimary": "Baixar na App Store (iOS)",
     "appStoreSecondary": "Baixar na App Store (iOS)",
     "appStorePrimary": "Baixar na App Store (iOS)",
-    "blogBoxHeading": "Pratique jazz no seu próprio instrumento com o app Jazzify para iOS",
-    "blogBoxBody": "Transforme teoria em prática real no iPhone e iPad com reconhecimento MIDI e de microfone em tempo real, modos de jogo e um plano estruturado de 14 dias."
+    "blogBoxHeading": "Orientação de jazz todos os dias",
+    "blogBoxBody": "Pratique no seu instrumento com um plano personalizado de 14 dias e tire suas dúvidas por mensagem."
   },
   "disclosures": {
     "uiLanguageTitle": "Idioma do aplicativo",
@@ -25,8 +25,8 @@
   },
   "hero": {
     "eyebrow": "Aplicativo de prática de jazz para iOS",
-    "title": "Saiba exatamente o que praticar hoje — no seu próprio instrumento.",
-    "subtitle": "O Jazzify combina um plano estruturado de 14 dias com modos de jogo interativos para acordes, improvisação, ouvido e ritmo. Cada nota tocada no seu instrumento é avaliada em tempo real.",
+    "title": "Orientação de jazz todos os dias",
+    "subtitle": "Pratique no seu instrumento com um plano personalizado de 14 dias e tire suas dúvidas por mensagem.",
     "imageAlt": "Tela do jogo Jazzify com reconhecimento de notas em tempo real"
   },
   "features": {

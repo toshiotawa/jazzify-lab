@@ -14,8 +14,8 @@
     "webPrimary": "Mula percuma di Web",
     "appStoreSecondary": "Muat turun di App Store (iOS)",
     "appStorePrimary": "Muat turun di App Store (iOS)",
-    "blogBoxHeading": "Berlatih jazz pada instrumen anda sendiri bersama Jazzify",
-    "blogBoxBody": "Tukarkan teori kepada permainan sebenar dengan pengesanan MIDI dan mikrofon masa nyata, mod permainan interaktif dan pelan latihan 14 hari."
+    "blogBoxHeading": "Bimbingan jazz setiap hari",
+    "blogBoxBody": "Berlatih dengan alat muzik anda mengikut pelan peribadi selama 14 hari dan ajukan soalan melalui mesej."
   },
   "disclosures": {
     "uiLanguageTitle": "Bahasa antaramuka aplikasi",
@@ -25,8 +25,8 @@
   },
   "hero": {
     "eyebrow": "Aplikasi latihan jazz untuk Web & iOS",
-    "title": "Tahu dengan tepat apa yang perlu dilatih hari ini — pada instrumen anda sendiri.",
-    "subtitle": "Jazzify menggabungkan pelan latihan berstruktur 14 hari dengan mod permainan interaktif bagi kord, improvisasi, pendengaran dan ritma. Setiap not dinilai secara langsung.",
+    "title": "Bimbingan jazz setiap hari",
+    "subtitle": "Berlatih dengan alat muzik anda mengikut pelan peribadi selama 14 hari dan ajukan soalan melalui mesej.",
     "imageAlt": "Skrin permainan Jazzify dengan pengesanan not masa nyata"
   },
   "features": {

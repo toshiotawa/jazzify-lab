@@ -27,7 +27,7 @@ export const KO_JAPAN_COACHING = {
 
 export const COPY_KO: LandingCopy = {
   seo: {
-    title: 'Jazzify | 재즈 실력을 향상시키기 위한 매일의 여정.',
+    title: 'Jazzify | 혼자 연습해도 매일 재즈 코칭을',
     description: KO_OVERSEAS_COACHING.seo,
   },
   header: {
@@ -41,8 +41,8 @@ export const COPY_KO: LandingCopy = {
     logoAlt: 'Jazzify 로고',
   },
   hero: {
-    titleLines: ['귀하의 일상 여정', '재즈 실력을 향상시키기 위해 말이죠.'],
-    subtitle: ['세션 준비는 Jazzify에 맡기세요. 그냥 악기를 연주하세요.'],
+    titleLines: ['혼자 연습해도', '매일 재즈 코칭을'],
+    subtitle: ['나만의 14일 연습 계획에 따라 내 악기로 오늘의 게임에 도전하세요. 막히는 부분은 메시지로 물어보세요.'],
     demoCta: '체험하기',
     signupCta: '가입하기',
     appStoreCta: 'App Store',

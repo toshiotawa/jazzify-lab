@@ -14,8 +14,8 @@
     "webPrimary": "Ingyenes kezdés a Weben",
     "appStoreSecondary": "Letöltés az App Store-ból (iOS)",
     "appStorePrimary": "Letöltés az App Store-ból (iOS)",
-    "blogBoxHeading": "Gyakorolj jazzt a saját hangszereden a Jazzify-jal",
-    "blogBoxBody": "Alakítsd az elméletet valódi játékká valós idejű MIDI- és mikrofonfelismeréssel, játékmódokkal és 14 napos gyakorlótervvel."
+    "blogBoxHeading": "Mindennapos jazzmentorálás",
+    "blogBoxBody": "Gyakorolj a saját hangszereden egy személyre szabott, 14 napos terv alapján, és kérdezz üzenetben."
   },
   "disclosures": {
     "uiLanguageTitle": "Az alkalmazás nyelve",
@@ -25,8 +25,8 @@
   },
   "hero": {
     "eyebrow": "Jazz gyakorlóalkalmazás Webre és iOS-re",
-    "title": "Tudd pontosan, mit gyakorolj ma — a saját hangszereden.",
-    "subtitle": "A Jazzify egy strukturált 14 napos gyakorlótervet ötvöz interaktív játékmódokkal akkordokhoz, improvizációhoz, hallásfejlesztéshez és ritmushoz. Minden leütött hangot valós időben értékel.",
+    "title": "Mindennapos jazzmentorálás",
+    "subtitle": "Gyakorolj a saját hangszereden egy személyre szabott, 14 napos terv alapján, és kérdezz üzenetben.",
     "imageAlt": "Jazzify játékfelület valós idejű hangfelismeréssel"
   },
   "features": {

@@ -27,7 +27,7 @@ export const DE_JAPAN_COACHING = {
 
 export const COPY_DE: LandingCopy = {
   seo: {
-    title: 'Jazzify | Dein täglicher Weg zu besserem Jazz.',
+    title: 'Jazzify | Jazz-Coaching für jeden Tag',
     description: DE_OVERSEAS_COACHING.seo,
   },
   header: {
@@ -41,8 +41,8 @@ export const COPY_DE: LandingCopy = {
     logoAlt: 'Jazzify Logo',
   },
   hero: {
-    titleLines: ['Dein täglicher Weg', 'zu besserem Jazz.'],
-    subtitle: ['Überlass die Übungsplanung Jazzify. Spiele einfach das Spiel auf deinem Instrument.'],
+    titleLines: ['Jazz-Coaching', 'für jeden Tag'],
+    subtitle: ['Übe mit deinem persönlichen 14-Tage-Plan auf deinem Instrument. Spiele die Tagesaufgabe und stelle Fragen per Nachricht.'],
     demoCta: 'Ausprobieren',
     signupCta: 'Registrieren',
     appStoreCta: 'App Store',

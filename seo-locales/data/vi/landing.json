@@ -14,8 +14,8 @@
     "webPrimary": "Bắt đầu miễn phí trên Web",
     "appStoreSecondary": "Tải trên App Store (iOS)",
     "appStorePrimary": "Tải trên App Store (iOS)",
-    "blogBoxHeading": "Luyện jazz trên chính nhạc cụ của bạn với Jazzify",
-    "blogBoxBody": "Biến lý thuyết thành kỹ năng chơi thực tế nhờ nhận diện MIDI và micro thời gian thực, chế độ game tương tác và lộ trình 14 ngày."
+    "blogBoxHeading": "Hướng dẫn chơi jazz mỗi ngày",
+    "blogBoxBody": "Luyện tập trên nhạc cụ của bạn theo kế hoạch cá nhân 14 ngày và gửi câu hỏi qua tin nhắn."
   },
   "disclosures": {
     "uiLanguageTitle": "Ngôn ngữ giao diện ứng dụng",
@@ -25,8 +25,8 @@
   },
   "hero": {
     "eyebrow": "Ứng dụng luyện nhạc jazz cho Web & iOS",
-    "title": "Biết chính xác hôm nay cần luyện gì — ngay trên nhạc cụ của bạn.",
-    "subtitle": "Jazzify kết hợp kế hoạch luyện tập bài bản 14 ngày với các chế độ chơi tương tác cho hợp âm, ngẫu hứng, cảm âm và tiết tấu. Từng nốt bạn đánh đều được phản hồi tức thì.",
+    "title": "Hướng dẫn chơi jazz mỗi ngày",
+    "subtitle": "Luyện tập trên nhạc cụ của bạn theo kế hoạch cá nhân 14 ngày và gửi câu hỏi qua tin nhắn.",
     "imageAlt": "Màn hình trò chơi Jazzify với nhận diện nốt nhạc theo thời gian thực"
   },
   "features": {

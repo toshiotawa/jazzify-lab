@@ -14,8 +14,8 @@
     "webPrimary": "Gratis starten op Web",
     "appStoreSecondary": "Download in de App Store (iOS)",
     "appStorePrimary": "Download in de App Store (iOS)",
-    "blogBoxHeading": "Oefen jazz direct op je eigen instrument met Jazzify",
-    "blogBoxBody": "Zet theorie om in echt spel met realtime MIDI- en microfoonherkenning, gamified drills en een persoonlijk 14-dagen plan."
+    "blogBoxHeading": "Elke dag persoonlijke jazzcoaching",
+    "blogBoxBody": "Oefen op je eigen instrument met een persoonlijk plan voor 14 dagen. Stel je vragen via een bericht."
   },
   "disclosures": {
     "uiLanguageTitle": "Taal van de app",
@@ -25,8 +25,8 @@
   },
   "hero": {
     "eyebrow": "Jazz oefenapp voor Web & iOS",
-    "title": "Weet elke dag precies wat je moet oefenen — op je eigen instrument.",
-    "subtitle": "Jazzify combineert een gestructureerd 14-dagen oefenplan met interactieve spelmodi voor akkoorden, improvisatie, gehoortraining en ritme. Elke noot wordt in realtime beoordeeld.",
+    "title": "Elke dag persoonlijke jazzcoaching",
+    "subtitle": "Oefen op je eigen instrument met een persoonlijk plan voor 14 dagen. Stel je vragen via een bericht.",
     "imageAlt": "Jazzify gameplay-scherm met realtime notenherkenning"
   },
   "features": {

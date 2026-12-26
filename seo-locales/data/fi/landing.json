@@ -14,8 +14,8 @@
     "webPrimary": "Aloita ilmaiseksi verkossa",
     "appStoreSecondary": "Lataa App Storesta (iOS)",
     "appStorePrimary": "Lataa App Storesta (iOS)",
-    "blogBoxHeading": "Harjoittele jazzia omalla soittimellasi Jazzifylla",
-    "blogBoxBody": "Muuta teoria oikeaksi soitoksi reaaliaikaisella MIDI- ja mikrofonitunnistuksella, pelillistetyillä harjoituksilla ja 14 päivän suunnitelmalla."
+    "blogBoxHeading": "Jazzvalmennusta joka päivä",
+    "blogBoxBody": "Harjoittele omalla soittimellasi 14 päivän henkilökohtaisen ohjelman mukaan ja kysy neuvoa viestillä."
   },
   "disclosures": {
     "uiLanguageTitle": "Sovelluksen käyttöliittymäkieli",
@@ -25,8 +25,8 @@
   },
   "hero": {
     "eyebrow": "Jazzharjoittelusovellus Web & iOS",
-    "title": "Tiedä tarkalleen mitä harjoitella tänään — omalla soittimellasi.",
-    "subtitle": "Jazzify yhdistää selkeän 14 päivän harjoitussuunnitelman ja vuorovaikutteiset pelitilat sointujen, improvisaation, sävelkorvan ja rytmin treenaamiseen. Jokainen ääni arvioidaan reaaliajassa.",
+    "title": "Jazzvalmennusta joka päivä",
+    "subtitle": "Harjoittele omalla soittimellasi 14 päivän henkilökohtaisen ohjelman mukaan ja kysy neuvoa viestillä.",
     "imageAlt": "Jazzifyn pelinäkymä reaaliaikaisella sävelentunnistuksella"
   },
   "features": {

@@ -14,8 +14,8 @@
     "webPrimary": "Sākt bez maksas tīmeklī (Web)",
     "appStoreSecondary": "Lejupielādēt App Store (iOS)",
     "appStorePrimary": "Lejupielādēt App Store (iOS)",
-    "blogBoxHeading": "Trenējiet džezu uz sava instrumenta ar Jazzify",
-    "blogBoxBody": "Pārvērtiet teoriju dzīvā spēlē ar reāllaika MIDI un mikrofona atpazīšanu, interaktīvām spēlēm un 14 dienu plānu."
+    "blogBoxHeading": "Atbalsts džeza apguvē katru dienu",
+    "blogBoxBody": "Vingrinies ar savu instrumentu pēc individuāla 14 dienu plāna un uzdod jautājumus ziņās."
   },
   "disclosures": {
     "uiLanguageTitle": "Lietotnes saskarnes valoda",
@@ -25,8 +25,8 @@
   },
   "hero": {
     "eyebrow": "Džeza prakses lietotne Web un iOS",
-    "title": "Ziniet precīzi, ko spēlēt šodien — uz sava paša instrumenta.",
-    "subtitle": "Jazzify apvieno strukturētu 14 dienu plānu ar interaktīviem spēles režīmiem akordiem, improvizācijai, dzirdei un ritmam. Katra nots tiek novērtēta uzreiz.",
+    "title": "Atbalsts džeza apguvē katru dienu",
+    "subtitle": "Vingrinies ar savu instrumentu pēc individuāla 14 dienu plāna un uzdod jautājumus ziņās.",
     "imageAlt": "Jazzify spēles ekrāns ar reāllaika nošu atpazīšanu"
   },
   "features": {

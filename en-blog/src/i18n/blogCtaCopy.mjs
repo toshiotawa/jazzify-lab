@@ -19,8 +19,8 @@ export const OVERSEAS_CAMPAIGN_ENDS_AT_MS = Date.parse('2027-01-31T23:59:59-08:0
 export const BLOG_CTA_COPY = {
   en: {
     eyebrow: 'Jazzify · Jazz piano practice',
-    headline: 'Know what to practice on your instrument',
-    lead: 'Personalized coaching for jazz musicians. Practice smarter. Play with more freedom.',
+    headline: 'Get daily jazz coaching',
+    lead: 'Play today’s challenge on your instrument. Get a personal 14-day plan and ask questions by message as you practice.',
     campaignOffer: 'Coaching plan campaign: 7-day free trial, then $13/mo for your first 2 months',
     campaignDeadline: 'Sign up by Jan 31, 2027, 11:59 PM PT',
     evergreenOffer: 'Coaching plan: 7-day free trial for first-time signups',
@@ -29,8 +29,8 @@ export const BLOG_CTA_COPY = {
   },
   de: {
     eyebrow: 'Jazzify · Jazz-Klavier üben',
-    headline: 'Wisse genau, was du an deinem Instrument üben solltest',
-    lead: 'Persönliches Coaching für Jazzmusiker. Smarter üben. Freier spielen.',
+    headline: 'Tägliches Jazz-Coaching für dich',
+    lead: 'Übe mit deinem persönlichen 14-Tage-Plan auf deinem Instrument. Spiele die Tagesaufgabe und stelle Fragen per Nachricht.',
     campaignOffer: 'Coaching-Tarif-Aktion: 7 Tage kostenlos testen, danach 2 Monate lang 13 $/Monat',
     campaignDeadline: 'Anmeldung bis 31. Januar 2027, 23:59 Uhr PT',
     evergreenOffer: 'Coaching-Tarif: 7 Tage kostenlos testen für Neuanmeldungen',
@@ -39,8 +39,8 @@ export const BLOG_CTA_COPY = {
   },
   fr: {
     eyebrow: 'Jazzify · Pratique du piano jazz',
-    headline: 'Sachez quoi travailler sur votre instrument',
-    lead: 'Un coaching personnalisé pour les musiciens de jazz. Travaillez plus intelligemment. Jouez plus librement.',
+    headline: 'Profitez d’un coaching jazz au quotidien',
+    lead: 'Relevez le défi du jour sur votre instrument avec un programme personnalisé de 14 jours. Posez vos questions par message.',
     campaignOffer: 'Offre formule Coaching : essai gratuit de 7 jours, puis 13 $/mois pendant vos 2 premiers mois',
     campaignDeadline: 'Inscription avant le 31 janvier 2027, 23 h 59 PT',
     evergreenOffer: 'Formule Coaching : essai gratuit de 7 jours pour une première inscription',
@@ -49,8 +49,8 @@ export const BLOG_CTA_COPY = {
   },
   ko: {
     eyebrow: 'Jazzify · 재즈 피아노 연습',
-    headline: '악기에서 무엇을 연습해야 할지 알아보세요',
-    lead: '재즈 뮤지션을 위한 맞춤 코칭. 더 스마트하게 연습하고, 더 자유롭게 연주하세요.',
+    headline: '매일 맞춤 재즈 코칭을 받아 보세요',
+    lead: '나만의 14일 연습 계획에 따라 내 악기로 오늘의 게임에 도전하세요. 막히는 부분은 메시지로 물어보세요.',
     campaignOffer: 'Coaching 플랜 캠페인: 7일 무료 체험 후 첫 2개월 동안 월 $13',
     campaignDeadline: '2027년 1월 31일 23:59(미국 태평양 시간)까지 신청',
     evergreenOffer: 'Coaching 플랜: 첫 구독 시 7일 무료 체험',
@@ -59,8 +59,8 @@ export const BLOG_CTA_COPY = {
   },
   'zh-Hant': {
     eyebrow: 'Jazzify · 爵士鋼琴練習',
-    headline: '知道自己該在樂器上練習什麼',
-    lead: '為爵士樂手打造的個人化指導。更聰明地練習，更自由地演奏。',
+    headline: '每天都能獲得專屬爵士指導',
+    lead: '跟著專屬的 14 天練習計畫，用自己的樂器挑戰每日遊戲。練習遇到困難，隨時可以傳訊息提問。',
     campaignOffer: 'Coaching 方案優惠：7 天免費試用，之後前 2 個月每月 $13',
     campaignDeadline: '請於 2027 年 1 月 31 日 23:59（美國太平洋時間）前訂閱',
     evergreenOffer: 'Coaching 方案：首次訂閱可享 7 天免費試用',
@@ -69,8 +69,8 @@ export const BLOG_CTA_COPY = {
   },
   it: {
     eyebrow: 'Jazzify · Pratica del pianoforte jazz',
-    headline: 'Scopri cosa esercitare sul tuo strumento',
-    lead: 'Coaching personalizzato per musicisti jazz. Esercitati in modo più intelligente. Suona con più libertà.',
+    headline: 'Ricevi ogni giorno il tuo coaching jazz',
+    lead: 'Segui il tuo piano personalizzato di 14 giorni e affronta la sfida quotidiana con il tuo strumento. Hai dubbi? Scrivici.',
     campaignOffer: 'Promozione piano Coaching: prova gratuita di 7 giorni, poi 13 $/mese per i primi 2 mesi',
     campaignDeadline: 'Iscriviti entro il 31 gennaio 2027, ore 23:59 PT',
     evergreenOffer: 'Piano Coaching: prova gratuita di 7 giorni per i nuovi iscritti',
@@ -79,8 +79,8 @@ export const BLOG_CTA_COPY = {
   },
   es: {
     eyebrow: 'Jazzify · Práctica de piano jazz',
-    headline: 'Descubre qué practicar en tu instrumento',
-    lead: 'Coaching personalizado para músicos de jazz. Practica de forma más inteligente. Toca con más libertad.',
+    headline: 'Recibe coaching de jazz cada día',
+    lead: 'Sigue tu plan personal de 14 días y supera el reto diario con tu instrumento. Si tienes dudas, pregunta por mensaje.',
     campaignOffer: 'Campaña del plan Coaching: prueba gratis de 7 días y luego 13 $/mes durante los primeros 2 meses',
     campaignDeadline: 'Suscríbete antes del 31 de enero de 2027, 23:59 PT',
     evergreenOffer: 'Plan Coaching: prueba gratis de 7 días para nuevas suscripciones',

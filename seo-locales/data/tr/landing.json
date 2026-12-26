@@ -14,8 +14,8 @@
     "webPrimary": "Web'de ücretsiz başla",
     "appStoreSecondary": "App Store'dan indir (iOS)",
     "appStorePrimary": "App Store'dan indir (iOS)",
-    "blogBoxHeading": "Jazzify ile kendi enstrümanınızda caz çalışın",
-    "blogBoxBody": "Gerçek zamanlı MIDI ve mikrofon algılama, etkileşimli oyun modları ve 14 günlük çalışma planıyla teoriyi gerçek çalıma dönüştürün."
+    "blogBoxHeading": "Her gün caz koçluğu",
+    "blogBoxBody": "Sana özel 14 günlük planla kendi enstrümanında pratik yap ve sorularını mesajla ilet."
   },
   "disclosures": {
     "uiLanguageTitle": "Uygulama arayüz dili",
@@ -25,8 +25,8 @@
   },
   "hero": {
     "eyebrow": "Web ve iOS için caz çalışma uygulaması",
-    "title": "Bugün tam olarak ne çalışacağınızı bilin — kendi enstrümanınızda.",
-    "subtitle": "Jazzify, 14 günlük yapılandırılmış çalışma planını akorlar, doğaçlama, kulak eğitimi ve ritim için etkileşimli oyun modlarıyla birleştirir. Çaldığınız her nota anlık olarak değerlendirilir.",
+    "title": "Her gün caz koçluğu",
+    "subtitle": "Sana özel 14 günlük planla kendi enstrümanında pratik yap ve sorularını mesajla ilet.",
     "imageAlt": "Gerçek zamanlı nota algılamalı Jazzify oyun ekranı"
   },
   "features": {
