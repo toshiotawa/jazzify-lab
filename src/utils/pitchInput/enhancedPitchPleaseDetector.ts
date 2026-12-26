@@ -284,6 +284,7 @@ export const createEnhancedPitchPleaseDetector = (
   weights: PitchPleaseParsedWeights,
   opts: CreateEnhancedPitchPleaseDetectorOptions,
 ): EnhancedPitchPleaseDetector => {
+  const pushScratch: EnhancedPitchPleaseFrame[] = [];
   const wasmModule = opts.wasmModule instanceof WebAssembly.Module
     ? opts.wasmModule
     : new WebAssembly.Module(opts.wasmModule);
@@ -791,7 +792,7 @@ export const createEnhancedPitchPleaseDetector = (
   };
 
   const feed22 = (y: Float32Array, emitOverride?: number): EnhancedPitchPleaseFrame[] => {
-    const out: EnhancedPitchPleaseFrame[] = [];
+    pushScratch.length = 0;
     ensure(0, WIN + nY + y.length, WIN + nY - 8192);
     const z = oct[0];
     const zb = obase[0];
@@ -1028,7 +1029,7 @@ export const createEnhancedPitchPleaseDetector = (
       prevProbs.set(probs);
       outputFrameCount += 1;
 
-      out.push({
+      pushScratch.push({
         t,
         emit,
         probs,
@@ -1049,7 +1050,7 @@ export const createEnhancedPitchPleaseDetector = (
         riseMaskHi,
       });
     }
-    return out;
+    return pushScratch;
   };
 
   const ensureScratch = (length: number): Float32Array => {
@@ -1084,15 +1085,6 @@ const frameProbsAsFloat32 = (probs: Float32Array | readonly number[]): Float32Ar
   probs instanceof Float32Array ? probs : Float32Array.from(probs)
 );
 
-const mapCochlearPushFrames = (frames: CochlearWrappablePitchFrame[]): EnhancedPitchPleaseFrame[] => {
-  const out: EnhancedPitchPleaseFrame[] = [];
-  for (const frame of frames) {
-    const t = typeof frame.t === 'number' && Number.isFinite(frame.t) ? frame.t : 0;
-    out.push({ t, emit: frame.emit, probs: frameProbsAsFloat32(frame.probs) });
-  }
-  return out;
-};
-
 export const wrapPitchDetectorWithCochlear = (
   inner: CochlearWrappablePitchDetector,
   inputRate: number,
@@ -1101,6 +1093,16 @@ export const wrapPitchDetectorWithCochlear = (
   const cochlear = new AdaptiveCochlearPreprocessor(inputRate);
   let cochlearStrength = cochlearStrengthForPitchSensitivity(initialSensitivity);
   let scratch: Float32Array = new Float32Array(0);
+  const pushScratch: EnhancedPitchPleaseFrame[] = [];
+
+  const mapCochlearPushFrames = (frames: CochlearWrappablePitchFrame[]): EnhancedPitchPleaseFrame[] => {
+    pushScratch.length = 0;
+    for (const frame of frames) {
+      const t = typeof frame.t === 'number' && Number.isFinite(frame.t) ? frame.t : 0;
+      pushScratch.push({ t, emit: frame.emit, probs: frameProbsAsFloat32(frame.probs) });
+    }
+    return pushScratch;
+  };
 
   const ensureScratch = (length: number): Float32Array => {
     if (scratch.length < length) {

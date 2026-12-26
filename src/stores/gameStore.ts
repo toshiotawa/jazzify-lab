@@ -15,6 +15,7 @@ import {
   clampNotationOctaveShift,
 } from '@/utils/notationInstrument';
 import type { GameSettings } from '@/types';
+import { normalizePerformanceMode } from '@/utils/gamePerformanceMode';
 
 const defaultSettings: GameSettings = {
   masterVolume: 0.8,
@@ -131,6 +132,7 @@ const validateSettings = (
   normalized.voiceSensitivity = Number.isFinite(normalized.voiceSensitivity)
     ? Math.max(1, Math.min(5, Math.round(normalized.voiceSensitivity)))
     : 3;
+  normalized.performanceMode = normalizePerformanceMode(normalized.performanceMode);
   return {
     valid: errors.length === 0,
     errors,

@@ -34,6 +34,7 @@ import {
   stopNote,
   updateGlobalVolume,
 } from '@/utils/MidiController';
+import { buildEarTrainingVoicingHintSignature } from '@/utils/earTrainingVoicingHintSignature';
 import { toCdnProxyUrl } from '@/utils/cdnProxy';
 import { preloadEarTrainingPianoOverlay } from '@/utils/preloadEarTrainingPianoOverlay';
 import {
@@ -484,6 +485,23 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   const lastInputAtByNoteRef = useRef<Map<number, number>>(new Map());
   const lastVoiceAcceptedAtMsRef = useRef<number | null>(null);
   const lastVoiceAcceptedPitchClassRef = useRef<number | null>(null);
+  const lastVoicingHintSignatureRef = useRef('');
+  const resetVoicingHintDisplay = useCallback(() => {
+    lastVoicingHintSignatureRef.current = '';
+    pianoOverlayRef.current?.clearVoicingHints();
+  }, []);
+  const applyVoicingHintMidis = useCallback((hintMidis: readonly number[]) => {
+    const signature = buildEarTrainingVoicingHintSignature(hintMidis);
+    if (signature === lastVoicingHintSignatureRef.current) {
+      return;
+    }
+    lastVoicingHintSignatureRef.current = signature;
+    if (hintMidis.length === 0) {
+      pianoOverlayRef.current?.clearVoicingHints();
+    } else {
+      pianoOverlayRef.current?.setVoicingHintsByIntensity([...hintMidis], [], [], []);
+    }
+  }, []);
   const voiceExpectedPitchCandidatesRef = useRef<ExpectedPitchCandidates>(EMPTY_EXPECTED_PITCH_CANDIDATES);
   const [voiceExpectedPitchCandidates, setVoiceExpectedPitchCandidates] = useState<ExpectedPitchCandidates>(
     EMPTY_EXPECTED_PITCH_CANDIDATES,
@@ -594,9 +612,9 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
 
   useEffect(() => {
     if (!practiceMode && !showKeyboardHintsInBattle) {
-      pianoOverlayRef.current?.clearVoicingHints();
+      resetVoicingHintDisplay();
     }
-  }, [practiceMode, showKeyboardHintsInBattle]);
+  }, [practiceMode, resetVoicingHintDisplay, showKeyboardHintsInBattle]);
 
   useEffect(() => {
     updateGlobalVolume(settings.midiVolume ?? 0.8);
@@ -683,16 +701,16 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     setActiveMeasureNumber(current => (current === nextMeasure ? current : nextMeasure));
 
     if (!showKeyboardHintsInBattleRef.current) {
-      pianoOverlayRef.current?.clearVoicingHints();
+      resetVoicingHintDisplay();
       return;
     }
     if (!firstTarget) {
-      pianoOverlayRef.current?.clearVoicingHints();
+      resetVoicingHintDisplay();
       return;
     }
     const state = runtimeByTargetIdRef.current.get(firstTarget.id);
     if (!state) {
-      pianoOverlayRef.current?.clearVoicingHints();
+      resetVoicingHintDisplay();
       return;
     }
     const hintMidis: number[] = [];
@@ -701,12 +719,8 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
         hintMidis.push(midi);
       }
     });
-    if (hintMidis.length === 0) {
-      pianoOverlayRef.current?.clearVoicingHints();
-      return;
-    }
-    pianoOverlayRef.current?.setVoicingHintsByIntensity(hintMidis, [], [], []);
-  }, [isTargetIncomplete]);
+    applyVoicingHintMidis(hintMidis);
+  }, [applyVoicingHintMidis, isTargetIncomplete, resetVoicingHintDisplay]);
 
   const syncPracticeVoicingHints = useCallback(() => {
     if (osmdSelfPacedRef.current) {
@@ -714,13 +728,13 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       return;
     }
     if (!practiceModeRef.current && !showKeyboardHintsInBattleRef.current) {
-      pianoOverlayRef.current?.clearVoicingHints();
+      resetVoicingHintDisplay();
       return;
     }
     const player = phrasePlayerRef.current;
     const phraseT = player?.getPhraseTimelineSec();
     if (phraseT == null || !Number.isFinite(phraseT)) {
-      pianoOverlayRef.current?.clearVoicingHints();
+      resetVoicingHintDisplay();
       return;
     }
     const hintDurationSec = resolveEffectiveTimingWindowSec(CHORD_OSMD_VOICING_HINT_DURATION_SEC);
@@ -740,12 +754,14 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
         }
       });
     }
-    if (hintMidis.length === 0) {
-      pianoOverlayRef.current?.clearVoicingHints();
-    } else {
-      pianoOverlayRef.current?.setVoicingHintsByIntensity(hintMidis, [], [], []);
-    }
-  }, [syncSelfPacedMeasureAndHints, resolveCalibratedTargetTimeSec, resolveEffectiveTimingWindowSec]);
+    applyVoicingHintMidis(hintMidis);
+  }, [
+    applyVoicingHintMidis,
+    resetVoicingHintDisplay,
+    syncSelfPacedMeasureAndHints,
+    resolveCalibratedTargetTimeSec,
+    resolveEffectiveTimingWindowSec,
+  ]);
 
   const stopPhraseAudio = useCallback(() => {
     phrasePlayerRef.current?.stop();
@@ -1112,10 +1128,10 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     targetsRef.current = [...nextTargets];
     runtimeByTargetIdRef.current = runtime;
     resetPhraseTimelineIndices();
-    pianoOverlayRef.current?.clearVoicingHints();
+    resetVoicingHintDisplay();
     setTargets([...nextTargets]);
     setCompletedTargetCount(0);
-  }, [resetPhraseTimelineIndices]);
+  }, [resetPhraseTimelineIndices, resetVoicingHintDisplay]);
 
   const resolveHammerLeadMeasures = useCallback(
     (): number => Math.max(1, stage.hammer_lead_measures ?? CHORD_OSMD_HAMMER_LEAD_MEASURES_DEFAULT),
@@ -1175,7 +1191,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
         dismissOsuCircleForState(state);
       }
     });
-    pianoOverlayRef.current?.clearVoicingHints();
+    resetVoicingHintDisplay();
     publishTargetStates();
     const phraseTotal = Math.max(1, phraseTargets.length);
     const accuracy = completed / phraseTotal;
@@ -1294,6 +1310,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     stopPhraseAudio,
     triggerBattleEffect,
     dismissOsuCircleForState,
+    resetVoicingHintDisplay,
   ]);
 
   const throwDueHammers = useCallback((phraseTimeSec: number) => {
@@ -2942,6 +2959,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
         practiceSpeed={tutorial ? undefined : practiceSpeedConfig}
         osmdTimingAdjustment={osmdTimingAdjustmentConfig}
         onLaunchTimingAdjustment={timingCalibrationMode ? undefined : handleLaunchTimingAdjustment}
+        showRecordingLightweightOption={!tutorial}
       />
     </div>
   );

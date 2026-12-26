@@ -170,9 +170,14 @@ import {
   buildDefenseProgressionChips,
   resolveDefenseFormBarCount,
   resolveDefensePhraseProgressionChords,
-  resolveDefenseProgressionActiveIndex,
+  resolveDefenseProgressionActiveIndexFromPrevious,
   type DefenseStageProgressionChord,
 } from '@/game/defense/defenseProgressionTimeline';
+import {
+  BATTLE_LIGHTWEIGHT_DRAW_INTERVAL_MS,
+  shouldSkipCanvasDrawForInterval,
+} from '@/utils/canvasOptimizations';
+import { isRecordingLightweightPerformanceMode } from '@/utils/gamePerformanceMode';
 import type { MutableDefenseSceneHud } from '@/game/defense/defenseSceneHud';
 import { DEFENSE_HUD_HEIGHT_PX, DEFENSE_PLAYER_X_RATIO } from '@/game/defense/defenseSceneLayout';
 import { createDefenseRuntime } from '@/game/defense/defenseTypes';
@@ -360,6 +365,8 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   const pendingPlaybackRef = useRef<DefensePhraseBackingPlayback | null>(null);
   const rafRef = useRef<number | null>(null);
   const lastFrameRef = useRef<number | null>(null);
+  const lastCanvasDrawMsRef = useRef(0);
+  const recordingLightweightRef = useRef(false);
   const elapsedIntRef = useRef(0);
   const pianoRef = useRef<EarTrainingPianoOverlayHandle | null>(null);
   const canvasRef = useRef<DefenseCanvasHandle | null>(null);
@@ -854,6 +861,9 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
 
   const settings = useGameStore((state) => state.settings);
   const updateSettings = useGameStore((state) => state.updateSettings);
+  useEffect(() => {
+    recordingLightweightRef.current = isRecordingLightweightPerformanceMode(settings.performanceMode);
+  }, [settings.performanceMode]);
   const effectiveInputMethod = tutorialInputMethod ?? settings.inputMethod;
   const voiceInput = effectiveInputMethod === 'voice';
   const voiceSequential = false;
@@ -1103,6 +1113,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
 
   useEffect(() => {
     effectiveProgressionChordsRef.current = effectiveProgressionChords;
+    progressionActiveIndexRef.current = -1;
   }, [effectiveProgressionChords]);
 
   const orderedAnswer = stage.answerLayout == null ? voiceSequential : stage.answerLayout === 'horizontal_ordered';
@@ -2476,8 +2487,9 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
             : isSharedProgressionStage
               ? defenseSharedProgressionDeck.getBeatInForm()
               : defenseBackingDeck.getBeatInLoop();
-          const nextActiveIndex = resolveDefenseProgressionActiveIndex(
+          const nextActiveIndex = resolveDefenseProgressionActiveIndexFromPrevious(
             hudProgressionChords,
+            progressionActiveIndexRef.current,
             beatInForm,
             formBarCount,
             stage.beatsPerBar,
@@ -2511,7 +2523,18 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
         ? Math.max(0, activeWeakQueue.items.length - weakReviewCursorRef.current)
         : null;
       hud.isEnglishCopy = isEnglishCopyRef.current;
-      canvasRef.current?.draw(runtime, hudRef.current);
+      const forceDefenseCanvasDraw = lastCanvasDrawMsRef.current <= 0;
+      const skipCanvasDraw = recordingLightweightRef.current
+        && shouldSkipCanvasDrawForInterval(
+          lastCanvasDrawMsRef.current,
+          now,
+          BATTLE_LIGHTWEIGHT_DRAW_INTERVAL_MS,
+          forceDefenseCanvasDraw,
+        );
+      if (!skipCanvasDraw) {
+        canvasRef.current?.draw(runtime, hudRef.current);
+        lastCanvasDrawMsRef.current = now;
+      }
 
       if (runtime.result !== 'playing' && !runtime.awaitingEndlessChoice) {
         if (isWeakReviewRef.current) {
@@ -3089,6 +3112,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
             practiceMode,
             onApplyPracticeModeAndRestart: (nextMode) => restartInPlace(nextMode),
           }}
+          showRecordingLightweightOption
         />
       ) : null}
 

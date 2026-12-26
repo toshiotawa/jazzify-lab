@@ -117,7 +117,7 @@ const defaultAudioContextFactory = (): AudioContext => {
   if (!Ctor) {
     throw new Error('AudioContext is not available');
   }
-  return new Ctor();
+  return new Ctor({ latencyHint: 'interactive' });
 };
 
 let sharedPhraseAudioContext: AudioContext | null = null;

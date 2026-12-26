@@ -3,7 +3,10 @@
  * so no React state changes per frame.
  */
 import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
-import { getEffectiveCanvasDpr } from '@/utils/canvasOptimizations';
+import {
+  applyWebCanvasShadowBlurGuard,
+  getEffectiveCanvasDpr,
+} from '@/utils/canvasOptimizations';
 
 import { BACKGROUND_IMAGE_URLS } from '@/game/earTraining/canvas/earTrainingBattleBackground';
 import { BATTLE_EFFECT_SPRITE_URLS } from '@/game/earTraining/canvas/earTrainingBattleImageAssets';
@@ -99,6 +102,7 @@ export const DefenseCanvas = forwardRef<DefenseCanvasHandle, DefenseCanvasProps>
       if (!canvas) return undefined;
       const ctx = canvas.getContext('2d', { alpha: false });
       if (!ctx) return undefined;
+      applyWebCanvasShadowBlurGuard(ctx);
       ctxRef.current = ctx;
 
       const resize = (): void => {

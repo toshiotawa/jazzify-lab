@@ -29,6 +29,7 @@ import {
 import { WebKeyboardDisplayModeSection } from '@/components/settings/WebKeyboardDisplayModeSection';
 import { NotationInstrumentSection } from '@/components/settings/NotationInstrumentSection';
 import { EnharmonicDisplaySection } from '@/components/settings/EnharmonicDisplaySection';
+import { isRecordingLightweightPerformanceMode } from '@/utils/gamePerformanceMode';
 
 export type EarTrainingSettingsScope = 'battle' | 'tutorial';
 
@@ -67,6 +68,7 @@ interface EarTrainingSettingsModalProps {
     enabled: boolean;
     onChange: (enabled: boolean) => void;
   };
+  showRecordingLightweightOption?: boolean;
 }
 
 const SliderRow: React.FC<{
@@ -107,6 +109,7 @@ const EarTrainingSettingsModal: React.FC<EarTrainingSettingsModalProps> = ({
   osmdTimingAdjustment,
   onLaunchTimingAdjustment,
   precisionAutoPlay,
+  showRecordingLightweightOption = false,
 }) => {
   const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
   const { t } = useTranslation(resolvedLocale, 'game');
@@ -152,6 +155,7 @@ const EarTrainingSettingsModal: React.FC<EarTrainingSettingsModalProps> = ({
   const playbackSectionTitle = practiceTranspose?.enabled
     ? (t('earTraining.transposeAndSpeed'))
     : (t('earTraining.speedOnly'));
+  const recordingLightweightEnabled = isRecordingLightweightPerformanceMode(settings.performanceMode);
 
   if (!isOpen) {
     return null;
@@ -421,6 +425,32 @@ const EarTrainingSettingsModal: React.FC<EarTrainingSettingsModalProps> = ({
               <p className="text-xs text-cyan-200/80">
                 {t('earTraining.practiceKeyHint')}
               </p>
+            </section>
+          ) : null}
+
+          {!isTutorialScope && showRecordingLightweightOption ? (
+            <section className="rounded-xl border border-slate-600/50 bg-slate-800/40 p-4">
+              <h3 className="mb-2 text-sm font-semibold text-slate-100">
+                {t('earTraining.recordingPerformanceHeading')}
+              </h3>
+              <p className="mb-3 text-xs text-slate-300">
+                {t('earTraining.recordingLightweightModeHint')}
+              </p>
+              <label className="flex cursor-pointer items-center justify-between gap-3">
+                <span className="text-sm text-slate-200">
+                  {t('earTraining.recordingLightweightMode')}
+                </span>
+                <input
+                  type="checkbox"
+                  className="toggle toggle-sm"
+                  checked={recordingLightweightEnabled}
+                  onChange={() => {
+                    updateSettings({
+                      performanceMode: recordingLightweightEnabled ? 'standard' : 'lightweight',
+                    });
+                  }}
+                />
+              </label>
             </section>
           ) : null}
 

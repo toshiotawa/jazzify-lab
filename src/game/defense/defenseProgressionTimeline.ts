@@ -49,6 +49,59 @@ export const resolveDefenseProgressionActiveIndex = (
   return 0;
 };
 
+/**
+ * 直前の active index から増減のみで更新する（毎フレームの末尾走査を避ける）。
+ * コード配列やフォームが変わったら `previousIndex` を -1 に戻す。
+ */
+export const resolveDefenseProgressionActiveIndexFromPrevious = (
+  chords: readonly DefenseStageProgressionChord[],
+  previousIndex: number,
+  beatInForm: number | null,
+  formBarCount: number,
+  beatsPerBar: number,
+): number => {
+  if (beatInForm === null) return -1;
+  if (chords.length === 0 || formBarCount <= 0 || beatsPerBar <= 0) {
+    return 0;
+  }
+  if (previousIndex < 0 || previousIndex >= chords.length) {
+    return resolveDefenseProgressionActiveIndex(chords, beatInForm, formBarCount, beatsPerBar);
+  }
+
+  const totalBeats = formBarCount * beatsPerBar;
+  const normalizedBeat = ((beatInForm % totalBeats) + totalBeats) % totalBeats;
+
+  let index = previousIndex;
+  while (index + 1 < chords.length) {
+    const nextStart = progressionChordStartBeat(chords[index + 1], beatsPerBar);
+    if (normalizedBeat + 1e-9 >= nextStart) {
+      index += 1;
+    } else {
+      break;
+    }
+  }
+  while (index > 0) {
+    const currentStart = progressionChordStartBeat(chords[index], beatsPerBar);
+    if (normalizedBeat + 1e-9 < currentStart) {
+      index -= 1;
+    } else {
+      break;
+    }
+  }
+
+  const chordStart = progressionChordStartBeat(chords[index], beatsPerBar);
+  if (normalizedBeat + 1e-9 < chordStart) {
+    return resolveDefenseProgressionActiveIndex(chords, beatInForm, formBarCount, beatsPerBar);
+  }
+  if (index + 1 < chords.length) {
+    const nextStart = progressionChordStartBeat(chords[index + 1], beatsPerBar);
+    if (normalizedBeat + 1e-9 >= nextStart) {
+      return resolveDefenseProgressionActiveIndex(chords, beatInForm, formBarCount, beatsPerBar);
+    }
+  }
+  return index;
+};
+
 export const DEFENSE_PROGRESSION_HUD_SLOT_COUNT = 4;
 
 /** Loop position in seconds → 0-based fractional beat within the loop. */

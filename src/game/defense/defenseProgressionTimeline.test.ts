@@ -5,6 +5,7 @@ import {
   resolveDefenseFormBarCount,
   resolveDefensePhraseProgressionChords,
   resolveDefenseProgressionActiveIndex,
+  resolveDefenseProgressionActiveIndexFromPrevious,
   resolveDefenseProgressionHudWindow,
   type DefenseStageProgressionChord,
 } from '@/game/defense/defenseProgressionTimeline';
@@ -35,6 +36,30 @@ describe('resolveDefenseProgressionActiveIndex', () => {
     ];
     expect(resolveDefenseProgressionActiveIndex(fourBar, 4, 2, 4)).toBe(1);
     expect(resolveDefenseProgressionActiveIndex(fourBar, 8, 2, 4)).toBe(0);
+  });
+});
+
+describe('resolveDefenseProgressionActiveIndexFromPrevious', () => {
+  it('matches full scan while beat advances', () => {
+    let prev = -1;
+    for (let beat = 0; beat <= 4; beat += 0.25) {
+      const full = resolveDefenseProgressionActiveIndex(twoBeatProgression, beat, 1, 4);
+      const next = resolveDefenseProgressionActiveIndexFromPrevious(
+        twoBeatProgression,
+        prev,
+        beat,
+        1,
+        4,
+      );
+      expect(next).toBe(full);
+      prev = next;
+    }
+  });
+
+  it('recovers after invalid previous index', () => {
+    expect(
+      resolveDefenseProgressionActiveIndexFromPrevious(twoBeatProgression, 99, 2, 1, 4),
+    ).toBe(1);
   });
 });
 

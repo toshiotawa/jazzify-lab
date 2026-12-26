@@ -14,7 +14,14 @@ import type {
   EarTrainingPlayerQuoteOptions,
   EarTrainingQuotePayload,
 } from '@/game/earTraining/types';
-import { applyIOSCanvasOptimizations, getEffectiveCanvasDpr } from '@/utils/canvasOptimizations';
+import {
+  applyWebCanvasShadowBlurGuard,
+  BATTLE_LIGHTWEIGHT_DRAW_INTERVAL_MS,
+  getEffectiveCanvasDpr,
+  shouldSkipCanvasDrawForInterval,
+} from '@/utils/canvasOptimizations';
+import { isRecordingLightweightPerformanceMode } from '@/utils/gamePerformanceMode';
+import { useGameStore } from '@/stores/gameStore';
 import { playFireMagicSe, preloadFireMagicSe } from '@/utils/earTrainingFireMagicSe';
 import { playOsmdParrySe, unlockOsmdParrySe } from '@/utils/earTrainingOsmdParrySe';
 import {
@@ -151,6 +158,15 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
   const hudHitRegionsRef = useRef<EarTrainingBattleDrawRuntime['hudHitRegions']>([]);
   const deferredImagesScheduledRef = useRef(false);
   const getPhraseTimelineSecRef = useRef(getPhraseTimelineSec);
+  const lastCanvasDrawMsRef = useRef(0);
+  const forceDrawRef = useRef(true);
+  const drawCtxRef = useRef<CanvasRenderingContext2D | null>(null);
+  const recordingLightweightRef = useRef(false);
+  const performanceMode = useGameStore((state) => state.settings.performanceMode);
+
+  useEffect(() => {
+    recordingLightweightRef.current = isRecordingLightweightPerformanceMode(performanceMode);
+  }, [performanceMode]);
 
   snapshotRef.current = snapshot;
   callbacksRef.current = callbacks;
@@ -166,6 +182,7 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
 
   const markDirty = useCallback(() => {
     dirtyRef.current = true;
+    forceDrawRef.current = true;
     scheduleDrawFrame();
   }, [scheduleDrawFrame]);
 
@@ -196,24 +213,19 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
   }, [battleMode]);
 
   const bindHudHitRegions = useCallback((runtime: EarTrainingBattleDrawRuntime) => {
-    runtime.hudHitRegions = runtime.hudHitRegions.map(region => {
+    for (const region of runtime.hudHitRegions) {
       if (region.id === 'settings') {
-        return { ...region, onClick: () => callbacksRef.current.onOpenSettings() };
+        region.onClick = () => callbacksRef.current.onOpenSettings();
+      } else if (region.id === 'back' || region.id === 'lobbyBack') {
+        region.onClick = () => callbacksRef.current.onBack();
+      } else if (region.id === 'start') {
+        region.onClick = () => callbacksRef.current.onStart();
+      } else if (region.id === 'battleMode') {
+        region.onClick = () => callbacksRef.current.onPracticeModeChange(false);
+      } else if (region.id === 'practiceMode') {
+        region.onClick = () => callbacksRef.current.onPracticeModeChange(true);
       }
-      if (region.id === 'back' || region.id === 'lobbyBack') {
-        return { ...region, onClick: () => callbacksRef.current.onBack() };
-      }
-      if (region.id === 'start') {
-        return { ...region, onClick: () => callbacksRef.current.onStart() };
-      }
-      if (region.id === 'battleMode') {
-        return { ...region, onClick: () => callbacksRef.current.onPracticeModeChange(false) };
-      }
-      if (region.id === 'practiceMode') {
-        return { ...region, onClick: () => callbacksRef.current.onPracticeModeChange(true) };
-      }
-      return region;
-    });
+    }
     hudHitRegionsRef.current = runtime.hudHitRegions;
   }, []);
 
@@ -414,6 +426,11 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
       canvas.height = height * dpr;
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
+      const ctx = canvas.getContext('2d', { alpha: false });
+      if (ctx) {
+        applyWebCanvasShadowBlurGuard(ctx);
+        drawCtxRef.current = ctx;
+      }
       ensureRuntime(width, height);
       markDirty();
     };
@@ -505,6 +522,8 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
 
       runtime.phraseTimelineSec = getPhraseTimelineSecRef.current?.() ?? null;
 
+      const forceDraw = forceDrawRef.current;
+
       const hasActiveMotion =
         runtime.player.motionState === 'walk'
         || runtime.enemy.motionState === 'walk'
@@ -529,7 +548,7 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
         || hasActiveParrySparks(runtime.parrySparkPool, now)
         || isJustParryBodyGlowActive(runtime.justParryBodyGlow, now);
 
-      if (!dirtyRef.current && !hasActiveMotion) {
+      if (!dirtyRef.current && !hasActiveMotion && !forceDraw) {
         rafRef.current = 0;
         if (idleWake === undefined && (getBattleIdleFrames(runtime.player.avatarUrl) || getBattleIdleFrames(runtime.enemy.avatarUrl))) {
           idleWake = window.setTimeout(() => {
@@ -540,28 +559,50 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
         return;
       }
 
-      dirtyRef.current = false;
-      pruneExpiredEffects(runtime, now);
-
-      const ctx = canvas.getContext('2d', { alpha: false });
-      if (!ctx) {
+      forceDrawRef.current = false;
+      const recordingLightweightDraw = recordingLightweightRef.current
+        && battleMode === 'chord_osmd';
+      if (
+        recordingLightweightDraw
+        && hasActiveMotion
+        && !forceDraw
+        && shouldSkipCanvasDrawForInterval(
+          lastCanvasDrawMsRef.current,
+          now,
+          BATTLE_LIGHTWEIGHT_DRAW_INTERVAL_MS,
+          false,
+        )
+      ) {
         rafRef.current = requestAnimationFrame(drawFrame);
         return;
       }
 
+      dirtyRef.current = false;
+      pruneExpiredEffects(runtime, now);
+
+      const ctx = drawCtxRef.current ?? canvas.getContext('2d', { alpha: false });
+      if (!ctx) {
+        rafRef.current = requestAnimationFrame(drawFrame);
+        return;
+      }
+      if (!drawCtxRef.current) {
+        applyWebCanvasShadowBlurGuard(ctx);
+        drawCtxRef.current = ctx;
+      }
+
       const dpr = getEffectiveCanvasDpr();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      applyIOSCanvasOptimizations(ctx);
       ctx.imageSmoothingEnabled = false;
 
       drawEarTrainingBattle(ctx, snapshotRef.current, runtime, now);
       bindHudHitRegions(runtime);
+      lastCanvasDrawMsRef.current = now;
 
       if (hasActiveMotion || runtime.effects.length > 0) {
-        dirtyRef.current = true;
+        rafRef.current = requestAnimationFrame(drawFrame);
+      } else {
+        rafRef.current = 0;
       }
-
-      rafRef.current = requestAnimationFrame(drawFrame);
     };
 
     drawFrameRef.current = drawFrame;
@@ -584,7 +625,7 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
         clearParryMotionTimers(runtimeRef.current);
       }
     };
-  }, [bindHudHitRegions, markDirty, scheduleDrawFrame]);
+  }, [battleMode, bindHudHitRegions, markDirty, scheduleDrawFrame]);
 
   const handlePointer = useCallback((clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
