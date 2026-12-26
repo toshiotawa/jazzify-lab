@@ -14,8 +14,8 @@
     "webPrimary": "Începe gratuit pe Web",
     "appStoreSecondary": "Descarcă din App Store (iOS)",
     "appStorePrimary": "Descarcă din App Store (iOS)",
-    "blogBoxHeading": "Exersează jazz direct pe instrumentul tău cu Jazzify",
-    "blogBoxBody": "Transformă teoria în cântat real prin recunoaștere MIDI și microfon în timp real, moduri de joc și un plan clar de 14 zile."
+    "blogBoxHeading": "Îndrumare zilnică în studiul jazzului",
+    "blogBoxBody": "Exersează la instrumentul tău după un plan personalizat de 14 zile și pune întrebări prin mesaje."
   },
   "disclosures": {
     "uiLanguageTitle": "Limba aplicației",
@@ -25,8 +25,8 @@
   },
   "hero": {
     "eyebrow": "Aplicație de studiu jazz pentru Web și iOS",
-    "title": "Știi exact ce să exersezi astăzi — pe propriul tău instrument.",
-    "subtitle": "Jazzify combină un plan structurat de 14 zile cu moduri interactive de joc pentru acorduri, improvizație, auz și ritm. Fiecare notă este evaluată în timp real.",
+    "title": "Îndrumare zilnică în studiul jazzului",
+    "subtitle": "Exersează la instrumentul tău după un plan personalizat de 14 zile și pune întrebări prin mesaje.",
     "imageAlt": "Ecran de joc Jazzify cu recunoaștere a notelor în timp real"
   },
   "features": {

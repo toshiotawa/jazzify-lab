@@ -406,13 +406,13 @@ const COMMUNITY_EN: LandingCommunityCopy = {
 
 const COPY_JA: LandingCopy = {
   seo: {
-    title: 'Jazzify | 毎日、ジャズがうまくなる道筋を。',
+    title: 'Jazzify | 毎日のジャズコーチング',
     description: '初回アンケートをもとに14日間の練習プランを作成。毎日の練習プランとメッセージサポート、講師のフィードバックで、ジャズの練習を続けられます。',
   },
   header: { nav: NAV_JA, login: 'ログイン', signup: '会員登録', logoAlt: 'Jazzify ロゴ' },
   hero: {
-    titleLines: ['毎日、', 'ジャズがうまくなる道筋を。'],
-    subtitle: ['何を練習するかはJazzifyに。あなたの楽器で、ゲームを楽しむだけ。'],
+    titleLines: ['独学にも、', 'コーチがいていい。'],
+    subtitle: ['毎日のジャズコーチングで、今日の課題がわかる。あなたの楽器でゲームに挑戦。つまずいたら、メッセージで相談できます。'],
     demoCta: '体験する', signupCta: '新規登録', appStoreCta: 'App Store',
     note: '無料登録はクレジットカード不要 / 画面鍵盤またはMIDIキーボードで体験',
     videoAlt: 'Jazzify サバイバルモードのプレイ映像', videoBadge: '演奏をリアルタイムで判定',
@@ -889,13 +889,13 @@ const COPY_JA: LandingCopy = {
 
 const COPY_EN: LandingCopy = {
   seo: {
-    title: 'Jazzify | A daily path to better jazz.',
+    title: 'Jazzify | Daily jazz coaching at your own pace',
     description: 'Get a 14-day jazz practice plan and daily tasks based on your questionnaire, with daily message replies along the way.',
   },
   header: { nav: NAV_EN, login: 'Log in', signup: 'Sign up', logoAlt: 'Jazzify logo' },
   hero: {
-    titleLines: ['A daily path', 'to better jazz.'],
-    subtitle: ['Leave what to practice to Jazzify. Just enjoy the game on your instrument.'],
+    titleLines: ['Daily jazz coaching', 'at your own pace'],
+    subtitle: ['Play today’s challenge on your instrument. Get a personal 14-day plan and ask questions by message as you practice.'],
     demoCta: 'Try it', signupCta: 'Sign up', appStoreCta: 'App Store',
     note: 'No credit card required for free signup / Use on-screen keys or connect a MIDI keyboard',
     videoAlt: 'Jazzify Survival mode gameplay video', videoBadge: 'Your playing judged in real time',
@@ -1432,7 +1432,9 @@ const applyMarketingCampaign = (
     ...copy,
     campaign: {
       eyebrow: campaignTexts.bannerEyebrow,
-      title: campaignTexts.bannerTitle,
+      title: !english && audience === 'domestic'
+        ? `${campaignTexts.bannerTitle}（1日約${Math.round(MARKETING_CAMPAIGN.priceJpy / 30)}円・月30日換算）`
+        : campaignTexts.bannerTitle,
       body: campaignTexts.bannerBody,
       cta: campaignTexts.bannerCta,
     },

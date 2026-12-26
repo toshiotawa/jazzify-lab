@@ -14,8 +14,8 @@
     "webPrimary": "前往 App Store 下载（iOS）",
     "appStoreSecondary": "前往 App Store 下载（iOS）",
     "appStorePrimary": "前往 App Store 下载（iOS）",
-    "blogBoxHeading": "使用 Jazzify iOS 应用在真实乐器上练习爵士",
-    "blogBoxBody": "在 iPhone 和 iPad 上通过实时 MIDI 与麦克风识别、互动游戏模式和 14 天结构化练习计划，将乐理转化为实际演奏。"
+    "blogBoxHeading": "每天都有专属爵士乐指导",
+    "blogBoxBody": "跟着为你定制的 14 天计划，用自己的乐器练习。遇到难题，随时发消息提问。"
   },
   "disclosures": {
     "uiLanguageTitle": "应用界面语言说明",
@@ -25,8 +25,8 @@
   },
   "hero": {
     "eyebrow": "面向 iOS 的爵士乐器实战练习应用",
-    "title": "每天打开就知道该练什么——就在你的真实乐器上。",
-    "subtitle": "Jazzify 将 14 天结构化练习计划与互动游戏模式结合，覆盖和弦、即兴、听觉训练与节奏。你弹奏的每一个音都会获得实时判定与反馈。",
+    "title": "每天都有专属爵士乐指导",
+    "subtitle": "跟着为你定制的 14 天计划，用自己的乐器练习。遇到难题，随时发消息提问。",
     "imageAlt": "具备实时音符识别的 Jazzify 游戏练习界面"
   },
   "features": {

@@ -10,6 +10,8 @@ describe('landing marketing campaign copy', () => {
     expect(ja.campaign).not.toBeNull();
     expect(ja.campaign?.title).toContain('コーチングプラン');
     expect(ja.campaign?.title).toContain('¥2,027');
+    expect(ja.campaign?.title).toContain('1日約68円・月30日換算');
+    expect(en.campaign?.title).not.toContain('68円');
     expect(ja.campaign?.body).toContain('Webからの決済のみ');
     expect(ja.pricing.notes.join(' ')).toContain('Webからの決済のみ');
     expect(ja.pricing.coachingBundle.price).toBe('¥2,027');

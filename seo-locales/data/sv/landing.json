@@ -14,8 +14,8 @@
     "webPrimary": "Börja gratis på webben",
     "appStoreSecondary": "Ladda ner i App Store (iOS)",
     "appStorePrimary": "Ladda ner i App Store (iOS)",
-    "blogBoxHeading": "Öva jazz direkt på ditt eget instrument med Jazzify",
-    "blogBoxBody": "Förvandla teori till verkligt spel med MIDI- och mikrofonigenkänning i realtid, spelbaserade övningar och en tydlig 14-dagarsplan."
+    "blogBoxHeading": "Personlig jazzcoachning varje dag",
+    "blogBoxBody": "Öva på ditt eget instrument med en personlig 14-dagarsplan och ställ frågor via meddelanden."
   },
   "disclosures": {
     "uiLanguageTitle": "Appens språk",
@@ -25,8 +25,8 @@
   },
   "hero": {
     "eyebrow": "Jazzövningsapp för Web & iOS",
-    "title": "Vet exakt vad du ska öva idag — på ditt eget instrument.",
-    "subtitle": "Jazzify kombinerar en strukturerad 14-dagars övningsplan med interaktiva spellägen för ackord, improvisation, gehör och rytm. Varje ton bedöms i realtid.",
+    "title": "Personlig jazzcoachning varje dag",
+    "subtitle": "Öva på ditt eget instrument med en personlig 14-dagarsplan och ställ frågor via meddelanden.",
     "imageAlt": "Jazzify-spelvy med notigenkänning i realtid"
   },
   "features": {

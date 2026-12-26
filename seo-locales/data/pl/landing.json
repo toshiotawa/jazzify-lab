@@ -14,8 +14,8 @@
     "webPrimary": "Zacznij za darmo w przeglądarce",
     "appStoreSecondary": "Pobierz w App Store (iOS)",
     "appStorePrimary": "Pobierz w App Store (iOS)",
-    "blogBoxHeading": "Ćwicz jazz na własnym instrumencie z Jazzify",
-    "blogBoxBody": "Zamień teorię w realną grę dzięki rozpoznawaniu MIDI i mikrofonu na żywo, trybom gry i 14-dniowemu planowi ćwiczeń."
+    "blogBoxHeading": "Codzienne wsparcie w nauce jazzu",
+    "blogBoxBody": "Ćwicz na swoim instrumencie według indywidualnego planu na 14 dni i zadawaj pytania w wiadomościach."
   },
   "disclosures": {
     "uiLanguageTitle": "Język aplikacji",
@@ -25,8 +25,8 @@
   },
   "hero": {
     "eyebrow": "Aplikacja do ćwiczenia jazzu na Web i iOS",
-    "title": "Wiedz dokładnie, co ćwiczyć dzisiaj — na swoim instrumencie.",
-    "subtitle": "Jazzify łączy 14-dniowy plan ćwiczeń z interaktywnymi trybami gry do nauki akordów, improwizacji, słuchu i rytmu. Każdy zagrany dźwięk jest oceniany w czasie rzeczywistym.",
+    "title": "Codzienne wsparcie w nauce jazzu",
+    "subtitle": "Ćwicz na swoim instrumencie według indywidualnego planu na 14 dni i zadawaj pytania w wiadomościach.",
     "imageAlt": "Ekran rozgrywki Jazzify z oceną gry w czasie rzeczywistym"
   },
   "features": {

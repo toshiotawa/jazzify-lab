@@ -14,8 +14,8 @@
     "webPrimary": "Alusta tasuta veebis",
     "appStoreSecondary": "Laadi alla App Store'ist (iOS)",
     "appStorePrimary": "Laadi alla App Store'ist (iOS)",
-    "blogBoxHeading": "Harjuta jazzi oma pillil koos Jazzifyga",
-    "blogBoxBody": "Muuda teooria päris mänguks reaalajas MIDI- ja mikrofonituvastuse, mängurežiimide ning 14-päevase harjutuskava abil."
+    "blogBoxHeading": "Personaalne džässiõpe iga päev",
+    "blogBoxBody": "Harjuta oma pillil isikliku 14-päevase kava järgi ja esita küsimusi sõnumiga."
   },
   "disclosures": {
     "uiLanguageTitle": "Rakenduse kasutajaliidese keel",
@@ -25,8 +25,8 @@
   },
   "hero": {
     "eyebrow": "Jazzi harjutusrakendus veebile ja iOS-ile",
-    "title": "Tea täpselt, mida täna harjutada — oma enda pillil.",
-    "subtitle": "Jazzify ühendab 14-päevase struktureeritud kava interaktiivsete mängurežiimidega akordide, improvisatsiooni, kuulmise ja rütmi jaoks. Iga noot hinnatakse kohe.",
+    "title": "Personaalne džässiõpe iga päev",
+    "subtitle": "Harjuta oma pillil isikliku 14-päevase kava järgi ja esita küsimusi sõnumiga.",
     "imageAlt": "Jazzify mänguekraan reaalajas noodituvastusega"
   },
   "features": {

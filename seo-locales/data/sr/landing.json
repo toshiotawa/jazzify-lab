@@ -14,8 +14,8 @@
     "webPrimary": "Započni besplatno na Webu",
     "appStoreSecondary": "Preuzmi na App Store-u (iOS)",
     "appStorePrimary": "Preuzmi na App Store-u (iOS)",
-    "blogBoxHeading": "Vežbajte džez na sopstvenom instrumentu uz Jazzify",
-    "blogBoxBody": "Pretvorite teoriju u pravo sviranje uz prepoznavanje MIDI-ja i mikrofona u realnom vremenu, interaktivne igre i 14-dnevni plan."
+    "blogBoxHeading": "Svakodnevno mentorstvo za džez",
+    "blogBoxBody": "Vežbaj na svom instrumentu prema ličnom planu za 14 dana i postavljaj pitanja putem poruka."
   },
   "disclosures": {
     "uiLanguageTitle": "Jezik interfejsa aplikacije",
@@ -25,8 +25,8 @@
   },
   "hero": {
     "eyebrow": "Aplikacija za vežbanje džeza za Web i iOS",
-    "title": "Znajte tačno šta danas da vežbate — na sopstvenom instrumentu.",
-    "subtitle": "Jazzify spaja strukturirani 14-dnevni plan sa interaktivnim režimima igre za akorde, improvizaciju, sluh i ritam. Svaki odsvirani ton ocenjuje se u realnom vremenu.",
+    "title": "Svakodnevno mentorstvo za džez",
+    "subtitle": "Vežbaj na svom instrumentu prema ličnom planu za 14 dana i postavljaj pitanja putem poruka.",
     "imageAlt": "Ekran igre Jazzify sa prepoznavanjem tonova u realnom vremenu"
   },
   "features": {

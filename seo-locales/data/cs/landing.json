@@ -14,8 +14,8 @@
     "webPrimary": "Začít zdarma na webu",
     "appStoreSecondary": "Stáhnout v App Store (iOS)",
     "appStorePrimary": "Stáhnout v App Store (iOS)",
-    "blogBoxHeading": "Cvičte jazz přímo na vlastním nástroji s Jazzify",
-    "blogBoxBody": "Proměňte teorii ve skutečnou hru díky rozpoznávání MIDI a mikrofonu v reálném čase, herním režimům a 14dennímu plánu cvičení."
+    "blogBoxHeading": "Každý den s jazzovým koučem",
+    "blogBoxBody": "Cvič na svůj nástroj podle osobního plánu na 14 dní a ptej se ve zprávách."
   },
   "disclosures": {
     "uiLanguageTitle": "Jazyk aplikace",
@@ -25,8 +25,8 @@
   },
   "hero": {
     "eyebrow": "Aplikace pro cvičení jazzu pro Web & iOS",
-    "title": "Vězte přesně, co dnes cvičit — na vašem vlastním nástroji.",
-    "subtitle": "Jazzify spojuje přehledný 14denní plán s interaktivními herními režimy pro akordy, improvizaci, sluch a rytmus. Každý zahraný tón je vyhodnocován v reálném čase.",
+    "title": "Každý den s jazzovým koučem",
+    "subtitle": "Cvič na svůj nástroj podle osobního plánu na 14 dní a ptej se ve zprávách.",
     "imageAlt": "Herní obrazovka Jazzify s rozpoznáváním tónů v reálném čase"
   },
   "features": {

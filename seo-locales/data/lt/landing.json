@@ -14,8 +14,8 @@
     "webPrimary": "Pradėti nemokamai žiniatinklyje",
     "appStoreSecondary": "Atsisiųsti iš App Store (iOS)",
     "appStorePrimary": "Atsisiųsti iš App Store (iOS)",
-    "blogBoxHeading": "Praktikuokite džiazą savo instrumentu su Jazzify",
-    "blogBoxBody": "Paverskite teoriją gyvu grojimu naudodami MIDI ir mikrofono atpažinimą realiuoju laiku, žaidimo režimus ir 14 dienų planą."
+    "blogBoxHeading": "Džiazo mokytojo pagalba kasdien",
+    "blogBoxBody": "Grok savo instrumentu pagal asmeninį 14 dienų planą ir užduok klausimus žinutėmis."
   },
   "disclosures": {
     "uiLanguageTitle": "Programėlės sąsajos kalba",
@@ -25,8 +25,8 @@
   },
   "hero": {
     "eyebrow": "Džiazo praktikos programėlė Web ir iOS",
-    "title": "Žinokite tiksliai, ką groti šiandien — savo paties instrumentu.",
-    "subtitle": "Jazzify sujungia struktūrizuotą 14 dienų planą su interaktyviais žaidimo režimais akordams, improvizacijai, klausai ir ritmui. Kiekviena nata įvertinama iškart.",
+    "title": "Džiazo mokytojo pagalba kasdien",
+    "subtitle": "Grok savo instrumentu pagal asmeninį 14 dienų planą ir užduok klausimus žinutėmis.",
     "imageAlt": "Jazzify žaidimo ekranas su natų atpažinimu realiuoju laiku"
   },
   "features": {

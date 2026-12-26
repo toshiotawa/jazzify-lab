@@ -27,7 +27,7 @@ export const ZH_HANT_JAPAN_COACHING = {
 
 export const COPY_ZH_HANT: LandingCopy = {
   seo: {
-    title: 'Jazzify | 每天一步步精進爵士的練習路線。',
+    title: 'Jazzify | 自學爵士，每天都有教練陪你。',
     description: ZH_HANT_OVERSEAS_COACHING.seo,
   },
   header: {
@@ -41,8 +41,8 @@ export const COPY_ZH_HANT: LandingCopy = {
     logoAlt: 'Jazzify 標誌',
   },
   hero: {
-    titleLines: ['每天一步步', '精進爵士的練習路線。'],
-    subtitle: ['把練習規劃交給 Jazzify，你只要拿起樂器開始演奏。'],
+    titleLines: ['自學爵士，', '每天都有教練陪你。'],
+    subtitle: ['跟著專屬的 14 天練習計畫，用自己的樂器挑戰每日遊戲。練習遇到困難，隨時可以傳訊息提問。'],
     demoCta: '立即試玩',
     signupCta: '免費註冊',
     appStoreCta: 'App Store',

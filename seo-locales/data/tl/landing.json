@@ -14,8 +14,8 @@
     "webPrimary": "Magsimula nang libre sa Web",
     "appStoreSecondary": "I-download sa App Store (iOS)",
     "appStorePrimary": "I-download sa App Store (iOS)",
-    "blogBoxHeading": "Mag-ensayo ng jazz sa sarili mong instrumento gamit ang Jazzify",
-    "blogBoxBody": "Gawing totoong pagtugtog ang teorya gamit ang real-time na MIDI at mikropono detection, mga interactive na laro, at 14-araw na plano."
+    "blogBoxHeading": "Araw-araw na jazz coaching",
+    "blogBoxBody": "Magsanay gamit ang sarili mong instrumento at personal na plano para sa 14 na araw. Magtanong sa pamamagitan ng mensahe."
   },
   "disclosures": {
     "uiLanguageTitle": "Wika ng app interface",
@@ -25,8 +25,8 @@
   },
   "hero": {
     "eyebrow": "Jazz practice app para sa Web at iOS",
-    "title": "Alamin kung ano mismo ang dapat ensayuhin ngayon — sa sarili mong instrumento.",
-    "subtitle": "Pinagsasama ng Jazzify ang nakabalangkas na 14-araw na plano at mga interactive na game mode para sa chords, improvisation, ear training, at ritmo. Bawat notang tugtugin mo ay sinusuri nang real-time.",
+    "title": "Araw-araw na jazz coaching",
+    "subtitle": "Magsanay gamit ang sarili mong instrumento at personal na plano para sa 14 na araw. Magtanong sa pamamagitan ng mensahe.",
     "imageAlt": "Screen ng larong Jazzify na may real-time na pagtukoy ng nota"
   },
   "features": {
