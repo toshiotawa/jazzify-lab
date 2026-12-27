@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>風船ロングトーン | Jazzify</title>
+</head>
+<body>
+  <div id="world"></div>
+  <div id="hud">
+    <div id="clock">1:00</div>
+    <div id="score">0</div>
+    <button id="pause" type="button" aria-label="一時停止" hidden>Ⅱ</button>
+    <div id="staff" role="img" aria-label="お題の音符"></div>
+    <p id="status" role="status"></p>
+    <button id="start" class="primary" type="button">マイクでスタート</button>
+  </div>
+
+  <dialog id="config" aria-labelledby="configTitle">
+    <button id="exitSetup" type="button" aria-label="閉じる" hidden>×</button>
+    <h2 id="configTitle">風船ロングトーン</h2>
+    <div id="options">
+      <label id="instrumentRow">楽器<select id="instrument"></select></label>
+      <label>移調<select id="transpose">
+        <option value="0">C管</option>
+        <option value="-2">B♭管</option>
+        <option value="-9">E♭管</option>
+        <option value="-7">F管</option>
+        <option value="-14">B♭管（テナー）</option>
+        <option value="3">E♭管（高音）</option>
+        <option value="-21">E♭管（バリトン）</option>
+        <option value="-12">C管（低音）</option>
+        <option value="-5">G管</option>
+        <option value="5">F管（高音）</option>
+        <option value="7">G管（高音）</option>
+        <option value="12">C管（高音）</option>
+      </select></label>
+      <label id="octaveRow">オクターブ違い<input type="checkbox" id="octaves" checked></label>
+    </div>
+    <div id="preview" hidden>
+      <div id="type"></div>
+      <div id="written"></div>
+      <div id="concert"></div>
+    </div>
+    <button class="primary" id="apply" type="button">マイクでスタート</button>
+  </dialog>
+
+  <dialog id="menu" aria-labelledby="menuTitle">
+    <h2 id="menuTitle">一時停止</h2>
+    <button class="primary" id="resume" type="button">再開</button>
+    <button class="primary" id="settings" type="button">設定</button>
+    <button class="primary" id="finish" type="button">終了する</button>
+  </dialog>
+
+  <dialog id="result">
+    <h2 id="message"></h2>
+    <p>ふくらませた風船</p>
+    <b id="total"></b>
+    <button class="primary" id="next" type="button">次へ</button>
+    <button class="primary" id="retry" type="button">もう一度</button>
+    <button class="primary" id="share" type="button">𝕏 でシェア</button>
+  </dialog>
+
+  <dialog id="promo">
+    <h2>Jazzify で練習を続けよう</h2>
+    <p>楽器に合った音域で、時間を気にせずロングトーンを練習できます。</p>
+    <a class="primary" href="https://jazzify.jp/" target="_blank" rel="noopener">Jazzify を開く</a>
+    <button class="primary" id="back" type="button">デモに戻る</button>
+  </dialog>
+
+  <script type="module" src="/src/game/balloonLongTone/main.ts"></script>
+</body>
+</html>

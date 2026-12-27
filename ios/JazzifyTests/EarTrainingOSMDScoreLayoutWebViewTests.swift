@@ -159,7 +159,8 @@ final class EarTrainingOSMDScoreLayoutWebViewTests: XCTestCase {
         let webView = makeWebView(handler: handler, size: CGSize(width: 360, height: 96))
         try await loadBattleScorePage(webView)
         try await prepareSampleSlot(webView, semitone: 0)
-        XCTAssertTrue(await handler.waitFor("slotReady"))
+        let firstSlotReady = await handler.waitFor("slotReady")
+        XCTAssertTrue(firstSlotReady)
 
         _ = try await evaluateJavaScriptString(webView, script: "window.JazzifyOSMD.setActiveScoreSlot(0);")
         let compactLayout = try await readLayout(webView)
@@ -184,11 +185,13 @@ final class EarTrainingOSMDScoreLayoutWebViewTests: XCTestCase {
         try await loadBattleScorePage(webView)
 
         try await prepareSampleSlot(webView, semitone: 0)
-        XCTAssertTrue(await handler.waitFor("slotReady"))
+        let cachedSlotReady = await handler.waitFor("slotReady")
+        XCTAssertTrue(cachedSlotReady)
         _ = try await evaluateJavaScriptString(webView, script: "window.JazzifyOSMD.setActiveScoreSlot(0);")
 
         try await prepareSampleSlot(webView, semitone: 1)
-        XCTAssertTrue(await handler.waitFor("slotReady"))
+        let backgroundSlotReady = await handler.waitFor("slotReady")
+        XCTAssertTrue(backgroundSlotReady)
 
         webView.frame = CGRect(x: 0, y: 0, width: 360, height: 220)
         try await Task.sleep(nanoseconds: 200_000_000)

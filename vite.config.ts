@@ -4,11 +4,13 @@ import react from '@vitejs/plugin-react'
 import { existsSync } from 'fs'
 import { resolve } from 'path'
 import { defenseSeparateTracksWorkletPlugin } from './vite.defense-worklet-plugin'
+import { balloonCaptureWorkletPlugin } from './vite.balloon-worklet-plugin'
 import { SUPPORTED_LOCALES } from './src/i18n/locales'
 
 const buildHtmlInputs = (): Record<string, string> => {
   const inputs: Record<string, string> = {
     main: resolve(__dirname, 'index.html'),
+    balloon: resolve(__dirname, 'games/balloon/index.html'),
   };
   for (const locale of SUPPORTED_LOCALES) {
     if (locale === 'ja') continue;
@@ -36,7 +38,7 @@ export default defineConfig(({ mode }) => {
       'VITE_META_',
       'VITE_INCLUDE_',
     ],
-    plugins: [react(), defenseSeparateTracksWorkletPlugin(), pestoModelAssetPlugin()],
+    plugins: [react(), defenseSeparateTracksWorkletPlugin(), balloonCaptureWorkletPlugin(), pestoModelAssetPlugin()],
     resolve: {
       alias: {
         '@': resolve(__dirname, './src'),
@@ -91,6 +93,9 @@ export default defineConfig(({ mode }) => {
             manualChunks(id) {
               if (id.includes('node_modules/phaser')) {
                 return 'phaser';
+              }
+              if (id.includes('commonjsHelpers')) {
+                return 'interop';
               }
               if (id.includes('node_modules/react-dom') || id.includes('node_modules/react/')) {
                 return 'react-vendor';

@@ -63,8 +63,7 @@ jobs:
             -resultBundlePath artifacts/VoiceSpeakerBleed.xcresult \
             -parallel-testing-enabled NO \
             -only-testing:JazzifyTests/DefenseSeparateTracksTransportTests/testVoiceInputDuckingIsAppliedBeforeFirstRender \
-            -only-testing:JazzifyTests/CoachingTaskLaunchTests/testLongToneCoachingPreservesNotesAndHasNoRank \
-            -only-testing:JazzifyTests/CoachingTaskLaunchTests/testLongToneTrainingIncludesCategoryAndNotationInstrument \
+            -only-testing:JazzifyTests/CoachingTaskLaunchTests/testBalloonWebLoginOpensTrainingAndCoaching \
             -only-testing:JazzifyTests/DefenseVoicingKeysTests \
             -only-testing:JazzifyTests/CoachingProgressionTests/testFirstFiveLessonsOpenWithoutGrantOrPriorClears \
             -only-testing:JazzifyTests/CoachingProgressionTests/testLessonSixStillRequiresGrantAndPreviousClears \
@@ -75,8 +74,7 @@ jobs:
             -only-testing:JazzifyTests/DefenseCallResponseTests/testEffectiveLapsConfiguredKeyDrillUsesSelectedKeysRoundsAndPhraseRepeats \
             -only-testing:JazzifyTests/DefenseCallResponseTests/testEffectiveLapsConfiguredChordDrillIgnoresPhraseRepeatsAndLegacyLaps \
             CODE_SIGNING_ALLOWED=NO SWIFT_VERSION=5 test 2>&1 | tee artifacts/xcodebuild-speaker-bleed.log
-          grep -E 'Test Case .*testLongToneCoachingPreservesNotesAndHasNoRank.*passed' artifacts/xcodebuild-speaker-bleed.log
-          grep -E 'Test Case .*testLongToneTrainingIncludesCategoryAndNotationInstrument.*passed' artifacts/xcodebuild-speaker-bleed.log
+          grep -E 'Test Case .*testBalloonWebLoginOpensTrainingAndCoaching.*passed' artifacts/xcodebuild-speaker-bleed.log
           grep -E 'Test Case .*testVoiceInputDuckingIsAppliedBeforeFirstRender.*passed' artifacts/xcodebuild-speaker-bleed.log
           grep -E 'Test Case .*testConfiguredDrillDisablesKillClearButStillDefeatsEnemies.*passed' artifacts/xcodebuild-speaker-bleed.log
           grep -E 'Test Case .*testEffectiveLapsConfiguredKeyDrillUsesSelectedKeysRoundsAndPhraseRepeats.*passed' artifacts/xcodebuild-speaker-bleed.log

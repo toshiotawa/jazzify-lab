@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 private struct CoachingDefensePrep: Identifiable {
     let id = UUID()
@@ -112,7 +113,7 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
 
     @EnvironmentObject private var appState: AppState
 
-    @State private var longTone: LongToneLaunch?
+    @State private var balloonWebPrompt = false
     @State private var loading = false
     @State private var loadError: String?
     @State private var defensePrep: CoachingDefensePrep?
@@ -358,8 +359,21 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
                 )
                 .environmentObject(appState)
             }
-            .fullScreenCover(item: $longTone) { launch in
-                LongToneGame(launch: launch, locale: locale, close: closeNative)
+            .alert(
+                L10n.t("training.webOnly", locale: locale, namespace: "game"),
+                isPresented: $balloonWebPrompt
+            ) {
+                Button(L10n.t("launcher.loginOnWeb", locale: locale, namespace: "coaching")) {
+                    if let url = BalloonWebLogin.url(locale: locale, redirect: "/main/coaching") {
+                        UIApplication.shared.open(url)
+                    }
+                    closeNative()
+                }
+                Button(L10n.t("controls.close", locale: locale, namespace: "game"), role: .cancel) {
+                    closeNative()
+                }
+            } message: {
+                Text(L10n.t("launcher.balloonWebOnly", locale: locale, namespace: "coaching"))
             }
             .fullScreenCover(item: $balloonLaunch) { launch in
                 BalloonRushGameView(
@@ -423,7 +437,7 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
     }
 
     private func closeNative() {
-        longTone = nil
+        balloonWebPrompt = false
         defenseLaunch = nil
         earTrainingLaunch = nil
         survivalTutorialLaunch = nil
@@ -478,11 +492,7 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
         let clearConditions = clearConditionsWithoutRank
 
         if task.taskType == "training", config["miniGame"]?.stringValue == "balloon_long_tone" {
-            guard let launch = LongToneLaunch.coaching(config, target: target) else {
-                fail(L10n.t("launcher.cannotLaunch", locale: locale, namespace: "coaching"))
-                return
-            }
-            longTone = launch
+            balloonWebPrompt = true
             return
         }
 

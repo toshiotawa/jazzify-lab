@@ -49,6 +49,15 @@
 # The training player embeds this same-origin game from /main/play/*, which sets
 # COEP credentialless. Nested documents must send a compatible COEP header.
 [[headers]]
+  for = "/games/balloon"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    Content-Security-Policy = "frame-ancestors 'self'"
+    Permissions-Policy = "microphone=(self), camera=()"
+    Cross-Origin-Embedder-Policy = "credentialless"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
   for = "/games/balloon/*"
   [headers.values]
     X-Frame-Options = "SAMEORIGIN"
@@ -377,6 +386,17 @@
 [[redirects]]
   from = "https://es.jazzify.jp/*"
   to = "/index-es.html"
+  status = 200
+
+# The balloon game is a separate Vite page. Serve it before the SPA fallback.
+[[redirects]]
+  from = "/games/balloon"
+  to = "/games/balloon/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/games/balloon/"
+  to = "/games/balloon/index.html"
   status = 200
 
 # SPAのキャッチオールリダイレクト（assetsを除くすべてのパス）

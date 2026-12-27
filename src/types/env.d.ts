@@ -5,6 +5,11 @@ declare module 'virtual:defense-separate-tracks-processor-url' {
   export default url;
 }
 
+declare module 'virtual:balloon-capture-worklet-url' {
+  const url: string;
+  export default url;
+}
+
 interface ImportMetaEnv {
   readonly VITE_APP_ENV?: 'development' | 'staging' | 'production'
   readonly VITE_INCLUDE_DEV_LESSON_COURSES?: string

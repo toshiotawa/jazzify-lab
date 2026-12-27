@@ -54,7 +54,8 @@
     "dist",
     "src/**/*.test.*",
     "src/**/*.spec.*",
-    "src/game/defense/audio/defenseSeparateTracksProcessor.entry.ts"
+    "src/game/defense/audio/defenseSeparateTracksProcessor.entry.ts",
+    "src/game/balloonLongTone/capture.worklet.ts"
   ],
   "references": [{ "path": "./tsconfig.node.json" }]
 } 

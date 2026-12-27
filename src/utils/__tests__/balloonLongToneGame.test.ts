@@ -1,34 +1,27 @@
 import { readFileSync } from 'node:fs'
-import { runInNewContext } from 'node:vm'
 import { describe, expect, it } from 'vitest'
+import {
+  advance,
+  balloons,
+  createDetector,
+  instruments,
+  matches,
+  parseNote,
+  targets,
+  type Instrument,
+  type WrittenNote,
+} from '@/game/balloonLongTone/rules'
 
-// Exercise the actual standalone script without relying on a DOM or microphone.
-interface WrittenNote {
-  midi: number
-  label: string
-  accidental: string
-  step: number
+// Exercise the game rules without a DOM or microphone.
+const rules = {
+  instruments,
+  targets,
+  parseNote,
+  matches,
+  advance,
+  detector: createDetector,
+  balloons,
 }
-interface Instrument {
-  id: string
-  label: string
-  transpose: number
-  low: number
-  high: number
-  clef: 'treble' | 'bass' | 'grand'
-}
-interface Rules {
-  instruments: Instrument[]
-  targets(instrument: Instrument | string, category: string, notes?: WrittenNote[]): WrittenNote[]
-  parseNote(raw: string): WrittenNote | null
-  matches(pitch: number | null, midi: number, transpose: number, octaves: boolean): boolean
-  advance(elapsed: number, dt: number, correct: boolean, duration: number): number
-  detector(rate: number, size: number): (samples: Float32Array) => number | null
-  balloons: { color: string; seconds: number; scale: number }[]
-}
-
-const script = readFileSync('public/games/balloon/logic.js', 'utf8')
-const rules: Rules = runInNewContext(script + '\nBalloonRules')
 
 describe('風船ロングトーン', () => {
   it('色の順に必要秒数とサイズが増える', () => {

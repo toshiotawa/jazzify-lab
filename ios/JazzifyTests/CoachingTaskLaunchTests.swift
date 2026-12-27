@@ -2,42 +2,19 @@ import XCTest
 @testable import Jazzify
 
 final class CoachingTaskLaunchTests: XCTestCase {
-    func testLongToneTrainingIncludesCategoryAndNotationInstrument() throws {
-        for category in ["white", "black", "mixed"] {
-            let preset = LongTonePreset(id: category, category: category, notes: ["C4", "F#4"],
-                                        note_order: "random", duration_seconds: 60, allow_octaves: true, transpose: 0)
-            for practice in [true, false] {
-                let url = try XCTUnwrap(LongToneLaunch.training(preset, practice: practice).url)
-                let items = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
-                XCTAssertEqual(items.first { $0.name == "category" }?.value, category)
-                XCTAssertEqual(items.first { $0.name == "instrument" }?.value, NotationInstrumentPreferences.loadInstrumentId())
-                XCTAssertEqual(items.first { $0.name == "mode" }?.value, practice ? "practice" : "challenge")
-            }
-        }
-    }
+    func testBalloonWebLoginOpensTrainingAndCoaching() throws {
+        let training = try XCTUnwrap(BalloonWebLogin.url(locale: .ja, redirect: "/main/play/training"))
+        XCTAssertEqual(training.host, "jazzify.jp")
+        XCTAssertEqual(training.path, "/login")
+        XCTAssertEqual(URLComponents(url: training, resolvingAgainstBaseURL: false)?.queryItems?.first?.value, "/main/play/training")
 
-    func testLongToneCoachingPreservesNotesAndHasNoRank() throws {
-        let data = Data(#"{"miniGame":"balloon_long_tone","notes":["C#4","G5"],"order":"ordered","seconds":45,"octaves":false,"transpose":-2}"#.utf8)
-        let config = try JSONDecoder().decode([String: CoachingJSONValue].self, from: data)
-        let target = AssignmentClearTarget.coachingTask(taskId: UUID())
-        let launch = try XCTUnwrap(LongToneLaunch.coaching(config, target: target))
-        XCTAssertEqual(launch.target, target)
-        let url = try XCTUnwrap(launch.url)
-        XCTAssertEqual(url.host, "jazzify.jp")
-        XCTAssertNil(url.fragment)
-        let items = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
-        XCTAssertEqual(Dictionary(uniqueKeysWithValues: items.map { ($0.name, $0.value ?? "") }), [
-            "mode": "challenge", "notes": "C#4,G5", "order": "ordered",
-            "seconds": "45", "octaves": "0", "transpose": "-2"
-        ])
+        let coaching = try XCTUnwrap(BalloonWebLogin.url(locale: .en, redirect: "/main/coaching"))
+        XCTAssertEqual(coaching.host, "en.jazzify.jp")
+        XCTAssertEqual(coaching.path, "/login")
+        XCTAssertEqual(URLComponents(url: coaching, resolvingAgainstBaseURL: false)?.queryItems?.first?.value, "/main/coaching")
+
+        let config: [String: CoachingJSONValue] = ["miniGame": .string("balloon_long_tone")]
         XCTAssertNil(CoachingTargetRank.resolve(taskType: "training", clearConditions: [:], launchConfig: config))
-        XCTAssertNil(LongToneLaunch.coaching(["notes": .strings([])], target: target))
-        XCTAssertNil(LongToneLaunch.coaching(["notes": .strings(["G7"])], target: target))
-        let defaults = try XCTUnwrap(LongToneLaunch.coaching(["notes": .strings(["Ab3"])], target: target))
-        XCTAssertEqual(defaults.preset.note_order, "ordered")
-        XCTAssertEqual(defaults.preset.duration_seconds, 60)
-        XCTAssertTrue(defaults.preset.allow_octaves)
-        XCTAssertEqual(defaults.preset.transpose, 0)
     }
 
     func testSupportsNativeLaunch_excludesFantasyAndSlide() {
