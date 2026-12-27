@@ -49,6 +49,7 @@ enum CoachingTargetRank {
         let rawRank = normalize(clearConditions?["rank"]?.stringValue)
 
         if taskType == "training" {
+            if launchConfig?["miniGame"]?.stringValue == "balloon_long_tone" { return nil }
             return normalize(resolvedTargetRank) ?? rawRank ?? "C"
         }
 

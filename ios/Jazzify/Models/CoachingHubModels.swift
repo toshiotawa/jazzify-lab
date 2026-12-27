@@ -512,6 +512,7 @@ struct CoachingStepCelebrationItem: Identifiable, Equatable, Sendable {
 
 enum CoachingJSONValue: Codable, Sendable, Hashable {
     case string(String)
+    case strings([String])
     case int(Int)
     case double(Double)
     case bool(Bool)
@@ -526,6 +527,8 @@ enum CoachingJSONValue: Codable, Sendable, Hashable {
             self = .double(value)
         } else if let value = try? container.decode(String.self) {
             self = .string(value)
+        } else if let values = try? container.decode([String].self) {
+            self = .strings(values)
         } else {
             self = .string("")
         }
@@ -535,6 +538,7 @@ enum CoachingJSONValue: Codable, Sendable, Hashable {
         var container = encoder.singleValueContainer()
         switch self {
         case .string(let value): try container.encode(value)
+        case .strings(let values): try container.encode(values)
         case .int(let value): try container.encode(value)
         case .double(let value): try container.encode(value)
         case .bool(let value): try container.encode(value)

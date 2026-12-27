@@ -1,4 +1,5 @@
 import SwiftUI
+import WebKit
 
 struct TrainingListView: View {
     private let forcedTrainingId: UUID?
@@ -312,6 +313,7 @@ struct TrainingListView: View {
                             )
                         }
                     }
+                    if !isLessonLaunch { LongToneCategory(locale: locale) }
                     ForEach(categories) { category in
                         section(category)
                     }
@@ -620,5 +622,263 @@ private struct TrainingCategoryInfoSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+}
+
+struct LongToneLaunch: Identifiable {
+    let id = UUID()
+    let preset: LongTonePreset
+    let practice: Bool
+    let target: AssignmentClearTarget?
+    let instrument: String?
+
+    static func training(_ preset: LongTonePreset, practice: Bool) -> Self {
+        Self(preset: preset, practice: practice, target: nil, instrument: NotationInstrumentPreferences.loadInstrumentId())
+    }
+
+    static func coaching(_ config: [String: CoachingJSONValue], target: AssignmentClearTarget) -> Self? {
+        guard case let .strings(notes)? = config["notes"], (1...128).contains(notes.count),
+              notes.allSatisfy({ $0.wholeMatch(of: #/^[A-G][#b]?[3-6]$/#) != nil }) else { return nil }
+        let preset = LongTonePreset(
+            id: "coaching", category: "custom", notes: notes,
+            note_order: config["order"]?.stringValue ?? "ordered",
+            duration_seconds: config["seconds"]?.intValue ?? 60,
+            allow_octaves: config["octaves"]?.boolValue ?? true,
+            transpose: config["transpose"]?.intValue ?? 0
+        )
+        guard ["ordered", "random"].contains(preset.note_order),
+              (1...3600).contains(preset.duration_seconds),
+              [-21, -14, -12, -9, -7, -5, -2, 0, 3, 5, 7, 12].contains(preset.transpose) else { return nil }
+        return Self(preset: preset, practice: false, target: target, instrument: nil)
+    }
+
+    var url: URL? {
+        var parts = URLComponents(string: "https://jazzify.jp/games/balloon/")
+        var items = [
+            URLQueryItem(name: "mode", value: practice ? "practice" : "challenge"),
+            URLQueryItem(name: "notes", value: preset.notes.joined(separator: ",")),
+            URLQueryItem(name: "order", value: preset.note_order),
+            URLQueryItem(name: "seconds", value: String(preset.duration_seconds)),
+            URLQueryItem(name: "octaves", value: preset.allow_octaves ? "1" : "0"),
+            URLQueryItem(name: "transpose", value: String(preset.transpose))
+        ]
+        if target == nil {
+            items.append(URLQueryItem(name: "category", value: preset.category))
+            items.append(URLQueryItem(name: "instrument", value: instrument))
+        }
+        parts?.queryItems = items
+        return parts?.url
+    }
+}
+
+private struct LongToneCategory: View {
+    let locale: AppLocale
+    @State private var expanded = false
+    @State private var presets: [LongTonePreset]?
+    @State private var launch: LongToneLaunch?
+
+    var body: some View {
+        DisclosureGroup(locale == .ja ? "ミニゲーム" : "Mini games", isExpanded: $expanded) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(locale == .ja ? "風船ロングトーン" : "Balloon Long Tones").font(.headline)
+                if let presets {
+                    if presets.isEmpty {
+                        Button(locale == .ja ? "再読み込み" : "Retry") { self.presets = nil }
+                    }
+                    ForEach(presets) { preset in
+                        Text(title(preset.category)).font(.subheadline.weight(.semibold))
+                        HStack {
+                            Button(locale == .ja ? "練習（エンドレス）" : "Practice (∞)") {
+                                launch = LongToneLaunch.training(preset, practice: true)
+                            }.buttonStyle(.bordered)
+                            Button(locale == .ja ? "本番（\(preset.duration_seconds)秒）" : "Play (\(preset.duration_seconds)s)") {
+                                launch = LongToneLaunch.training(preset, practice: false)
+                            }.buttonStyle(.borderedProminent)
+                        }
+                    }
+                } else {
+                    ProgressView().task {
+                        let rows = (try? await SupabaseService.shared.fetchLongTonePresets()) ?? []
+                        guard !Task.isCancelled else { return }
+                        presets = ["white", "black", "mixed"].compactMap { key in
+                            rows.first { $0.category == key }
+                        }
+                    }
+                }
+            }.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical)
+        }
+        .padding(.horizontal)
+        .fullScreenCover(item: $launch) { item in
+            LongToneGame(launch: item, locale: locale) { launch = nil }
+        }
+    }
+
+    private func title(_ key: String) -> String {
+        switch key {
+        case "white": return locale == .ja ? "臨時記号なし" : "No accidentals"
+        case "black": return locale == .ja ? "臨時記号あり" : "With accidentals"
+        default: return locale == .ja ? "混合" : "Mixed"
+        }
+    }
+}
+
+struct LongToneGame: View {
+    let launch: LongToneLaunch
+    let locale: AppLocale
+    let close: () -> Void
+    @State private var failed = false
+    @State private var saving = false
+    @State private var saveFailed = false
+    @State private var saved = false
+    @State private var playId = UUID()
+
+    var body: some View {
+        Group {
+            if let url = launch.url, !failed {
+                LongToneBrowser(url: url, onClose: { if !saving { close() } },
+                                onFailure: { failed = true }, onResult: record)
+            } else {
+                VStack {
+                    Text(locale == .ja ? "ゲームを読み込めませんでした" : "Could not load the game")
+                    Button(locale == .ja ? "閉じる" : "Close", action: close)
+                }
+            }
+        }
+        .overlay {
+            if saving {
+                ZStack {
+                    Color.black.opacity(0.35)
+                    ProgressView().tint(.white)
+                }
+            }
+        }
+        .alert(locale == .ja ? "達成を保存できませんでした" : "Could not save progress",
+               isPresented: $saveFailed) { Button("OK") {} }
+        .onAppear { OrientationManager.shared.lock(.portrait) }
+    }
+
+    private func record(_ score: Int) {
+        guard let target = launch.target, !launch.practice, !saving, !saved else { return }
+        saving = true
+        Task { @MainActor in
+            defer { saving = false }
+            let service = SupabaseService.shared
+            await service.recordAssignmentAttempt(
+                target: target, taskType: "training",
+                outcome: score > 0 ? .cleared : .conditionFailed,
+                score: score, metrics: ["miniGame": .string("balloon_long_tone")]
+            )
+            if score > 0 {
+                do {
+                    try await service.recordAssignmentProgress(
+                        target: target, rank: "done", clearConditions: nil, playId: playId
+                    )
+                    saved = true
+                } catch { saveFailed = true }
+            }
+        }
+    }
+}
+
+private struct LongToneBrowser: UIViewRepresentable {
+    let url: URL
+    let onClose: () -> Void
+    let onFailure: () -> Void
+    let onResult: (Int) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> WKWebView {
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = .nonPersistent()
+        config.allowsInlineMediaPlayback = true
+        config.userContentController.add(context.coordinator, name: "balloon")
+        let view = WKWebView(frame: .zero, configuration: config)
+        view.navigationDelegate = context.coordinator
+        view.uiDelegate = context.coordinator
+        view.scrollView.bounces = false
+        view.load(URLRequest(url: url))
+        return view
+    }
+
+    func updateUIView(_ view: WKWebView, context: Context) {
+        context.coordinator.parent = self
+    }
+
+    static func dismantleUIView(_ view: WKWebView, coordinator: Coordinator) {
+        view.configuration.userContentController.removeScriptMessageHandler(forName: "balloon")
+        view.navigationDelegate = nil
+        view.uiDelegate = nil
+        view.stopLoading()
+        view.setMicrophoneCaptureState(.none, completionHandler: nil)
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
+        var parent: LongToneBrowser
+        private var submitted = Set<String>()
+        init(_ parent: LongToneBrowser) { self.parent = parent }
+
+        private func trusted(_ frame: WKFrameInfo) -> Bool {
+            let origin = frame.securityOrigin
+            return frame.isMainFrame && origin.protocol == "https" && origin.host == "jazzify.jp"
+                && (origin.port == 0 || origin.port == 443)
+        }
+
+        func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                     decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+            let allowed = navigationAction.targetFrame?.isMainFrame == true
+                && navigationAction.request.url == parent.url
+            decisionHandler(allowed ? .allow : .cancel)
+            if !allowed && navigationAction.targetFrame?.isMainFrame == true { parent.onFailure() }
+        }
+
+        func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
+                     decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+            guard navigationResponse.isForMainFrame,
+                  let response = navigationResponse.response as? HTTPURLResponse,
+                  response.url == parent.url, (200..<300).contains(response.statusCode) else {
+                decisionHandler(.cancel)
+                parent.onFailure()
+                return
+            }
+            decisionHandler(.allow)
+        }
+
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!,
+                     withError error: Error) { parent.onFailure() }
+
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!,
+                     withError error: Error) { parent.onFailure() }
+
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { parent.onFailure() }
+
+        func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+                     initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType,
+                     decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+            decisionHandler(type == .microphone && trusted(frame) && webView.url == parent.url ? .prompt : .deny)
+        }
+
+        func userContentController(_ userContentController: WKUserContentController,
+                                   didReceive message: WKScriptMessage) {
+            guard trusted(message.frameInfo), message.webView?.url == parent.url,
+                  let body = message.body as? [String: Any],
+                  let type = body["type"] as? String else { return }
+            switch type {
+            case "balloon:close":
+                parent.onClose()
+            case "balloon:result":
+                guard body["mode"] as? String == "challenge",
+                      let score = body["score"] as? Int, score >= 0,
+                      submitted.insert(body["playId"] as? String ?? "session").inserted else { return }
+                parent.onResult(score)
+            case "balloon:share":
+                guard let text = body["text"] as? String else { return }
+                var share = URLComponents(string: "https://twitter.com/intent/tweet")
+                share?.queryItems = [URLQueryItem(name: "text", value: text)]
+                if let url = share?.url { UIApplication.shared.open(url) }
+            default: return
+            }
+        }
     }
 }

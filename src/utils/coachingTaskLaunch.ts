@@ -92,6 +92,7 @@ export const resolveCoachingTaskTargetRank = (input: {
   const rawRank = normalizeRankToken(input.clearConditions?.rank);
 
   if (input.taskType === 'training') {
+    if (input.launchConfig?.miniGame === 'balloon_long_tone') return null;
     const preResolved = normalizeRankToken(input.resolvedTargetRank);
     return preResolved ?? rawRank ?? 'C';
   }

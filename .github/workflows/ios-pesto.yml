@@ -15,6 +15,12 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+      - name: Install locked dependencies for Xcode PitchPlease resources
+        run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
       - name: Validate reproducible model generation
         run: python3 -m unittest discover -s scripts/pesto -p 'test_materialize_pesto_model.py' -v
       - name: Prepare simulator and build settings
@@ -57,6 +63,8 @@ jobs:
             -resultBundlePath artifacts/VoiceSpeakerBleed.xcresult \
             -parallel-testing-enabled NO \
             -only-testing:JazzifyTests/DefenseSeparateTracksTransportTests/testVoiceInputDuckingIsAppliedBeforeFirstRender \
+            -only-testing:JazzifyTests/CoachingTaskLaunchTests/testLongToneCoachingPreservesNotesAndHasNoRank \
+            -only-testing:JazzifyTests/CoachingTaskLaunchTests/testLongToneTrainingIncludesCategoryAndNotationInstrument \
             -only-testing:JazzifyTests/DefenseVoicingKeysTests \
             -only-testing:JazzifyTests/CoachingProgressionTests/testFirstFiveLessonsOpenWithoutGrantOrPriorClears \
             -only-testing:JazzifyTests/CoachingProgressionTests/testLessonSixStillRequiresGrantAndPreviousClears \
@@ -67,6 +75,8 @@ jobs:
             -only-testing:JazzifyTests/DefenseCallResponseTests/testEffectiveLapsConfiguredKeyDrillUsesSelectedKeysRoundsAndPhraseRepeats \
             -only-testing:JazzifyTests/DefenseCallResponseTests/testEffectiveLapsConfiguredChordDrillIgnoresPhraseRepeatsAndLegacyLaps \
             CODE_SIGNING_ALLOWED=NO SWIFT_VERSION=5 test 2>&1 | tee artifacts/xcodebuild-speaker-bleed.log
+          grep -E 'Test Case .*testLongToneCoachingPreservesNotesAndHasNoRank.*passed' artifacts/xcodebuild-speaker-bleed.log
+          grep -E 'Test Case .*testLongToneTrainingIncludesCategoryAndNotationInstrument.*passed' artifacts/xcodebuild-speaker-bleed.log
           grep -E 'Test Case .*testVoiceInputDuckingIsAppliedBeforeFirstRender.*passed' artifacts/xcodebuild-speaker-bleed.log
           grep -E 'Test Case .*testConfiguredDrillDisablesKillClearButStillDefeatsEnemies.*passed' artifacts/xcodebuild-speaker-bleed.log
           grep -E 'Test Case .*testEffectiveLapsConfiguredKeyDrillUsesSelectedKeysRoundsAndPhraseRepeats.*passed' artifacts/xcodebuild-speaker-bleed.log
