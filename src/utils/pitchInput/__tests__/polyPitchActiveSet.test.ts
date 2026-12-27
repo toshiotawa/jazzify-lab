@@ -295,13 +295,17 @@ describe('stepPolyOnsetTracker', () => {
     expect(blocked).not.toHaveBeenCalled();
   });
 
-  it('期待音の再打鍵で OFF のあと ON する（マスク 0 では出ない）', () => {
+  it('期待音の再打鍵は音響アタックがある場合だけ OFF のあと ON する（マスク 0 では出ない）', () => {
     const expectedMask = 1 << 5;
     const midi = 77;
-    const runRetrigger = (mask: number): { on: ReturnType<typeof vi.fn>; off: ReturnType<typeof vi.fn> } => {
+    const runRetrigger = (
+      mask: number,
+      attackOnRestrike: boolean,
+    ): { on: ReturnType<typeof vi.fn>; off: ReturnType<typeof vi.fn> } => {
       const tracker = createPolyOnsetTracker();
       const on = vi.fn();
       const off = vi.fn();
+      const sustainEv = { dominantMidi: midi, attackMidi: -1, peakDb: -40, riseDb: 0, riseMaskLo: 0, riseMaskHi: 0 };
       stepPolyOnsetTracker(
         tracker,
         stubLevels([[midi, 0.95]]),
@@ -310,8 +314,9 @@ describe('stepPolyOnsetTracker', () => {
         on,
         off,
         mask,
+        { ...sustainEv, attackMidi: midi, riseDb: 10 },
       );
-      for (let frame = 0; frame < DEFAULT_POLY_ONSET_CONFIG.retriggerMinFrames; frame += 1) {
+      for (let frame = 0; frame < DEFAULT_POLY_ONSET_CONFIG.retriggerMinFrames + 3; frame += 1) {
         stepPolyOnsetTracker(
           tracker,
           stubLevels([[midi, 0.5]]),
@@ -320,6 +325,7 @@ describe('stepPolyOnsetTracker', () => {
           on,
           off,
           mask,
+          sustainEv,
         );
       }
       stepPolyOnsetTracker(
@@ -330,6 +336,7 @@ describe('stepPolyOnsetTracker', () => {
         on,
         off,
         mask,
+        sustainEv,
       );
       on.mockClear();
       off.mockClear();
@@ -341,72 +348,104 @@ describe('stepPolyOnsetTracker', () => {
         on,
         off,
         mask,
+        attackOnRestrike ? { ...sustainEv, attackMidi: midi, riseDb: 10 } : sustainEv,
       );
       return { on, off };
     };
 
-    const withMask = runRetrigger(expectedMask);
-    expect(withMask.off).toHaveBeenCalledWith(midi);
-    expect(withMask.on).toHaveBeenCalledWith(midi);
+    const withMaskAndAttack = runRetrigger(expectedMask, true);
+    expect(withMaskAndAttack.off).toHaveBeenCalledWith(midi);
+    expect(withMaskAndAttack.on).toHaveBeenCalledWith(midi, -40);
 
-    const withoutMask = runRetrigger(0);
-    expect(withoutMask.off).not.toHaveBeenCalled();
-    expect(withoutMask.on).not.toHaveBeenCalled();
+    const withMaskNoAttack = runRetrigger(expectedMask, false);
+    expect(withMaskNoAttack.off).not.toHaveBeenCalled();
+    expect(withMaskNoAttack.on).not.toHaveBeenCalled();
+
+    const withoutMaskNoAttack = runRetrigger(0, false);
+    expect(withoutMaskNoAttack.off).not.toHaveBeenCalled();
+    expect(withoutMaskNoAttack.on).not.toHaveBeenCalled();
   });
 
-  it('録音抜粋: F5 の 0.56/0.61/0.50 のあと強い再打鍵を期待音で受理する', () => {
+  it('録音抜粋: F5 の 0.56/0.61/0.50 のあと明確な再打鍵を期待音で受理し、アタックなしでは誤再発音しない', () => {
     const midi = 77;
     const mask = 1 << 5;
-    const tracker = createPolyOnsetTracker();
-    const on = vi.fn();
-    const off = vi.fn();
-    const sequence = [0.95, 0.56, 0.61, 0.5, 0.2, 0.95];
-    for (const level of sequence) {
-      for (let warm = 0; warm < (level === 0.2 ? DEFAULT_POLY_ONSET_CONFIG.retriggerMinFrames : 0); warm += 1) {
+    const runSequence = (withAttack: boolean): { on: ReturnType<typeof vi.fn>; off: ReturnType<typeof vi.fn> } => {
+      const tracker = createPolyOnsetTracker();
+      const on = vi.fn();
+      const off = vi.fn();
+      const sequence = [0.95, 0.56, 0.61, 0.5, 0.2, 0.95];
+      sequence.forEach((level, idx) => {
+        for (let warm = 0; warm < (level === 0.2 ? DEFAULT_POLY_ONSET_CONFIG.retriggerMinFrames : 0); warm += 1) {
+          stepPolyOnsetTracker(
+            tracker,
+            stubLevels([[midi, 0.5]]),
+            PITCH_PLEASE_PIANO_THR,
+            DEFAULT_POLY_ONSET_CONFIG,
+            on,
+            off,
+            mask,
+            withAttack ? { dominantMidi: midi, attackMidi: -1, peakDb: -40, riseDb: 0 } : undefined,
+          );
+        }
+        const isRestrike = withAttack && idx === sequence.length - 1;
         stepPolyOnsetTracker(
           tracker,
-          stubLevels([[midi, 0.5]]),
+          stubLevels([[midi, level]]),
           PITCH_PLEASE_PIANO_THR,
           DEFAULT_POLY_ONSET_CONFIG,
           on,
           off,
           mask,
+          withAttack
+            ? { dominantMidi: midi, attackMidi: isRestrike || idx === 0 ? midi : -1, peakDb: -40, riseDb: isRestrike ? 10 : 0 }
+            : undefined,
         );
-      }
-      stepPolyOnsetTracker(
-        tracker,
-        stubLevels([[midi, level]]),
-        PITCH_PLEASE_PIANO_THR,
-        DEFAULT_POLY_ONSET_CONFIG,
-        on,
-        off,
-        mask,
-      );
-    }
-    expect(off).toHaveBeenCalled();
-    expect(on.mock.calls.length).toBeGreaterThanOrEqual(2);
+      });
+      return { on, off };
+    };
+
+    const attacked = runSequence(true);
+    expect(attacked.off).toHaveBeenCalledWith(midi);
+    expect(attacked.on.mock.calls.length).toBeGreaterThanOrEqual(2);
+
+    const noAttack = runSequence(false);
+    expect(noAttack.off).not.toHaveBeenCalled();
+    expect(noAttack.on).toHaveBeenCalledTimes(1);
   });
 
-  it('録音抜粋: E5 の持続中に dip 後 1.0 で再打鍵する', () => {
+  it('録音抜粋: E5 の持続中に dip 後 1.0 で音響アタックがあるときだけ再打鍵する', () => {
     const midi = 76;
     const mask = 1 << 4;
-    const tracker = createPolyOnsetTracker();
-    const on = vi.fn();
-    const off = vi.fn();
-    const sequence = [0.95, 0.48, 0.62, 0.19, 0.26, 0.25, 1, 1];
-    for (const level of sequence) {
-      stepPolyOnsetTracker(
-        tracker,
-        stubLevels([[midi, level]]),
-        PITCH_PLEASE_PIANO_THR,
-        DEFAULT_POLY_ONSET_CONFIG,
-        on,
-        off,
-        mask,
-      );
-    }
-    expect(off).toHaveBeenCalledWith(midi);
-    expect(on.mock.calls.filter((call) => call[0] === midi).length).toBeGreaterThanOrEqual(2);
+    const runSequence = (withAttack: boolean): { on: ReturnType<typeof vi.fn>; off: ReturnType<typeof vi.fn> } => {
+      const tracker = createPolyOnsetTracker();
+      const on = vi.fn();
+      const off = vi.fn();
+      const sequence = [0.95, 0.48, 0.62, 0.55, 0.52, 0.19, 0.26, 0.25, 1, 1];
+      sequence.forEach((level, idx) => {
+        const isRestrike = withAttack && idx === 8;
+        stepPolyOnsetTracker(
+          tracker,
+          stubLevels([[midi, level]]),
+          PITCH_PLEASE_PIANO_THR,
+          DEFAULT_POLY_ONSET_CONFIG,
+          on,
+          off,
+          mask,
+          withAttack
+            ? { dominantMidi: midi, attackMidi: isRestrike || idx === 0 ? midi : -1, peakDb: -40, riseDb: isRestrike ? 10 : 0 }
+            : undefined,
+        );
+      });
+      return { on, off };
+    };
+
+    const attacked = runSequence(true);
+    expect(attacked.off).toHaveBeenCalledWith(midi);
+    expect(attacked.on.mock.calls.filter((call) => call[0] === midi).length).toBeGreaterThanOrEqual(2);
+
+    const noAttack = runSequence(false);
+    expect(noAttack.off).not.toHaveBeenCalled();
+    expect(noAttack.on.mock.calls.filter((call) => call[0] === midi)).toHaveLength(1);
   });
 });
 
@@ -774,12 +813,19 @@ describe('Polyphonic chord evidence and harmonic rejection', () => {
     });
     on.mockClear();
     off.mockClear();
+    const nextPeaks = bitMask([60, 65, 69]);
     stepPolyOnsetTracker(tracker, stubLevels([[60, 0.8], [65, 0.95], [69, 0.95]]), thresholds, config, on, off, 0, {
       ...chordEv,
       dominantMidi: 65,
       attackMidi: 65,
       riseDb: 11,
       chordAttack: true,
+      peakMaskLo: nextPeaks.lo,
+      peakMaskHi: nextPeaks.hi,
+      brightMaskLo: nextPeaks.lo,
+      brightMaskHi: nextPeaks.hi,
+      riseMaskLo: nextPeaks.lo,
+      riseMaskHi: nextPeaks.hi,
     });
     expect(off).toHaveBeenCalledWith(60);
     expect(on.mock.calls.some((c) => c[0] === 60)).toBe(true);
@@ -787,5 +833,261 @@ describe('Polyphonic chord evidence and harmonic rejection', () => {
     resetPolyOnsetTracker(tracker);
     expect(tracker.chordWindow).toBe(0);
     expect(tracker.chordFromWide).toBe(false);
+  });
+});
+
+describe('sustained note carry-over guard', () => {
+  const bitMask = (midis: readonly number[]): { lo: number; hi: number } => {
+    let lo = 0;
+    let hi = 0;
+    for (const m of midis) {
+      if (m >= 32 && m < 64) lo |= 1 << (m & 31);
+      else if (m >= 64 && m < 96) hi |= 1 << (m & 31);
+    }
+    return { lo, hi };
+  };
+
+  it.each([0, 1 << 0])('does not retrigger a held note on a brief wobble or dip without per-note attack (mask=%i)', (nextMask) => {
+    const tracker = createPolyOnsetTracker();
+    const on = vi.fn();
+    const off = vi.fn();
+    const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+    const ev = { dominantMidi: 60, attackMidi: -1, peakDb: -40, riseDb: 0, riseMaskLo: 0, riseMaskHi: 0 };
+
+    stepPolyOnsetTracker(tracker, stubLevels([[60, 0.96]]), thresholds, config, on, off, 0, {
+      ...ev,
+      attackMidi: 60,
+      riseDb: 10,
+      riseMaskLo: bitMask([60]).lo,
+    });
+    for (let i = 0; i < 6; i += 1) {
+      stepPolyOnsetTracker(tracker, stubLevels([[60, 0.9]]), thresholds, config, on, off, 0, ev);
+    }
+    on.mockClear();
+    off.mockClear();
+
+    // Next question may turn the held pitch class into an expected note.
+    // Brief probability wobbles / a single-frame dip must not count as a new strike.
+    stepPolyOnsetTracker(tracker, stubLevels([[60, 0.55]]), thresholds, config, on, off, nextMask, ev);
+    stepPolyOnsetTracker(tracker, stubLevels([[60, 0.25]]), thresholds, config, on, off, nextMask, ev);
+    stepPolyOnsetTracker(tracker, stubLevels([[60, 0.97]]), thresholds, config, on, off, nextMask, ev);
+    for (let i = 0; i < 12; i += 1) {
+      stepPolyOnsetTracker(tracker, stubLevels([[60, 0.92]]), thresholds, config, on, off, nextMask, ev);
+    }
+    expect(off).not.toHaveBeenCalled();
+    expect(on).not.toHaveBeenCalled();
+  });
+
+  it.each([0, 1 << 0])('distinguishes short dropout from full release when acoustic evidence is absent (mask=%i)', (mask) => {
+    const tracker = createPolyOnsetTracker();
+    const on = vi.fn();
+    const off = vi.fn();
+    const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+
+    stepPolyOnsetTracker(tracker, stubLevels([[60, 0.95]]), thresholds, config, on, off, mask);
+    for (let i = 0; i < config.retriggerMinFrames; i += 1) {
+      stepPolyOnsetTracker(tracker, stubLevels([[60, 0.55]]), thresholds, config, on, off, mask);
+    }
+    on.mockClear();
+    off.mockClear();
+
+    // Fewer than releaseFrames below off is a dropout, not a release + restrike.
+    for (let i = 0; i < config.releaseFrames - 1; i += 1) {
+      stepPolyOnsetTracker(tracker, stubLevels([[60, 0.2]]), thresholds, config, on, off, mask);
+    }
+    stepPolyOnsetTracker(tracker, stubLevels([[60, 0.96]]), thresholds, config, on, off, mask);
+    expect(off).not.toHaveBeenCalled();
+    expect(on).not.toHaveBeenCalled();
+
+    // Stopping for >= releaseFrames emits noteOff, and the next strike emits noteOn.
+    for (let i = 0; i < config.releaseFrames; i += 1) {
+      stepPolyOnsetTracker(tracker, stubLevels([[60, 0.1]]), thresholds, config, on, off, mask);
+    }
+    expect(off).toHaveBeenCalledWith(60);
+    stepPolyOnsetTracker(tracker, stubLevels([[60, 0.95]]), thresholds, config, on, off, mask);
+    expect(on).toHaveBeenCalledWith(60);
+  });
+
+  it.each([
+    0,
+    (1 << 0) | (1 << 4) | (1 << 7) | (1 << 11),
+  ])('does not retrigger held shared tones when only other chord voices are struck (mask=%i)', (nextMask) => {
+    const tracker = createPolyOnsetTracker();
+    const on = vi.fn();
+    const off = vi.fn();
+    const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+    const initialPeaks = bitMask([60, 64]);
+    const initialBright = bitMask([60, 64]);
+    stepPolyOnsetTracker(tracker, stubLevels([[60, 0.95], [64, 0.95]]), thresholds, config, on, off, 0, {
+      dominantMidi: 60,
+      attackMidi: 60,
+      peakDb: -32,
+      riseDb: 12,
+      chordAttack: true,
+      peakMaskLo: initialPeaks.lo,
+      peakMaskHi: initialPeaks.hi,
+      brightMaskLo: initialBright.lo,
+      brightMaskHi: initialBright.hi,
+      riseMaskLo: initialPeaks.lo,
+      riseMaskHi: initialPeaks.hi,
+    });
+    for (let i = 0; i < 6; i += 1) {
+      stepPolyOnsetTracker(tracker, stubLevels([[60, 0.85], [64, 0.86]]), thresholds, config, on, off, 0, {
+        dominantMidi: 60,
+        attackMidi: -1,
+        peakDb: -35,
+        riseDb: 1,
+        chordAttack: false,
+        peakMaskLo: initialPeaks.lo,
+        peakMaskHi: initialPeaks.hi,
+        brightMaskLo: initialBright.lo,
+        brightMaskHi: initialBright.hi,
+        riseMaskLo: 0,
+        riseMaskHi: 0,
+      });
+    }
+    // Slight wobble on held voices sets recentDip.
+    stepPolyOnsetTracker(tracker, stubLevels([[60, 0.58], [64, 0.59]]), thresholds, config, on, off, nextMask, {
+      dominantMidi: 60,
+      attackMidi: -1,
+      peakDb: -36,
+      riseDb: 0,
+      chordAttack: false,
+      peakMaskLo: initialPeaks.lo,
+      peakMaskHi: initialPeaks.hi,
+      brightMaskLo: initialBright.lo,
+      brightMaskHi: initialBright.hi,
+      riseMaskLo: 0,
+      riseMaskHi: 0,
+    });
+    on.mockClear();
+    off.mockClear();
+
+    // Strike ONLY G4 (67) and B4 (71) while C4 (60) and E4 (64) keep ringing.
+    const allPeaks = bitMask([60, 64, 67, 71]);
+    const newRise = bitMask([67, 71]);
+    for (let i = 0; i < 3; i += 1) {
+      stepPolyOnsetTracker(tracker, stubLevels([[60, 0.82], [64, 0.81], [67, 0.96], [71, 0.95]]), thresholds, config, on, off, nextMask, {
+        dominantMidi: 67,
+        attackMidi: i === 0 ? 67 : -1,
+        peakDb: -28,
+        riseDb: i === 0 ? 11 : 1,
+        chordAttack: i === 0,
+        peakMaskLo: allPeaks.lo,
+        peakMaskHi: allPeaks.hi,
+        brightMaskLo: allPeaks.lo,
+        brightMaskHi: allPeaks.hi,
+        riseMaskLo: i === 0 ? newRise.lo : 0,
+        riseMaskHi: i === 0 ? newRise.hi : 0,
+      });
+    }
+
+    expect(on.mock.calls.map((c) => c[0]).sort((a, b) => a - b)).toEqual([67, 71]);
+    expect(off).not.toHaveBeenCalled();
+
+    // Also guard the secondary chordWindow + riseDb >= 9 branch without chordAttack.
+    stepPolyOnsetTracker(tracker, stubLevels([[60, 0.6], [64, 0.6], [67, 0.85], [71, 0.85]]), thresholds, config, on, off, nextMask, {
+      dominantMidi: 67,
+      attackMidi: -1,
+      peakDb: -34,
+      riseDb: 0,
+      chordAttack: false,
+      peakMaskLo: allPeaks.lo,
+      peakMaskHi: allPeaks.hi,
+      brightMaskLo: allPeaks.lo,
+      brightMaskHi: allPeaks.hi,
+      riseMaskLo: 0,
+      riseMaskHi: 0,
+    });
+    on.mockClear();
+    off.mockClear();
+    stepPolyOnsetTracker(tracker, stubLevels([[60, 0.8], [64, 0.8], [67, 0.85], [71, 0.85]]), thresholds, config, on, off, nextMask, {
+      dominantMidi: 67,
+      attackMidi: -1,
+      peakDb: -29,
+      riseDb: 10,
+      chordAttack: false,
+      peakMaskLo: allPeaks.lo,
+      peakMaskHi: allPeaks.hi,
+      brightMaskLo: allPeaks.lo,
+      brightMaskHi: allPeaks.hi,
+      riseMaskLo: 0,
+      riseMaskHi: 0,
+    });
+    expect(on).not.toHaveBeenCalled();
+    expect(off).not.toHaveBeenCalled();
+  });
+
+  it('does not re-emit a dropped-out sustained chord tail even when expected or when another note rises', () => {
+    const tracker = createPolyOnsetTracker();
+    const on = vi.fn();
+    const off = vi.fn();
+    const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+    const peaks = bitMask([60, 64]);
+    const evBase = {
+      dominantMidi: 64,
+      attackMidi: -1,
+      peakDb: -38,
+      riseDb: 1,
+      chordAttack: false,
+      peakMaskLo: peaks.lo,
+      peakMaskHi: peaks.hi,
+      brightMaskLo: peaks.lo,
+      brightMaskHi: peaks.hi,
+      riseMaskLo: 0,
+      riseMaskHi: 0,
+    };
+    stepPolyOnsetTracker(tracker, stubLevels([[60, 0.95], [64, 0.95]]), thresholds, config, on, off, 0, {
+      ...evBase,
+      attackMidi: 60,
+      riseDb: 11,
+      chordAttack: true,
+      riseMaskLo: peaks.lo,
+      riseMaskHi: peaks.hi,
+    });
+    // C4 (60) temporarily drops out for releaseFrames -> noteOff, releaseTail > 0.
+    for (let i = 0; i < config.releaseFrames; i += 1) {
+      stepPolyOnsetTracker(tracker, stubLevels([[60, 0.1], [64, 0.9]]), thresholds, config, on, off, 0, evBase);
+    }
+    expect(off).toHaveBeenCalledWith(60);
+    on.mockClear();
+    off.mockClear();
+
+    // Next question expects C4 (mask = 1 << 0). Fading tail reappears with NO per-note attack.
+    for (let i = 0; i < 8; i += 1) {
+      stepPolyOnsetTracker(tracker, stubLevels([[60, 0.72], [64, 0.88]]), thresholds, config, on, off, 1 << 0, evBase);
+    }
+    // Another note (G4 = 67) is struck, lifting global riseDb without rising C4.
+    const nextPeaks = bitMask([60, 64, 67]);
+    const nextRise = bitMask([67]);
+    for (let i = 0; i < 8; i += 1) {
+      stepPolyOnsetTracker(tracker, stubLevels([[60, 0.82], [64, 0.85], [67, 0.95]]), thresholds, config, on, off, 1 << 0, {
+        ...evBase,
+        dominantMidi: 67,
+        attackMidi: i === 0 ? 67 : -1,
+        riseDb: i === 0 ? 9 : 1,
+        chordAttack: i === 0,
+        peakMaskLo: nextPeaks.lo,
+        peakMaskHi: nextPeaks.hi,
+        brightMaskLo: nextPeaks.lo,
+        brightMaskHi: nextPeaks.hi,
+        riseMaskLo: i === 0 ? nextRise.lo : 0,
+        riseMaskHi: i === 0 ? nextRise.hi : 0,
+      });
+    }
+    expect(on.mock.calls.filter((c) => c[0] === 60)).toEqual([]);
+    expect(on.mock.calls.some((c) => c[0] === 67)).toBe(true);
+
+    // A genuine re-strike on C4 (with per-note attack/rise) is accepted immediately.
+    stepPolyOnsetTracker(tracker, stubLevels([[60, 0.95], [64, 0.85], [67, 0.85]]), thresholds, config, on, off, 1 << 0, {
+      ...evBase,
+      dominantMidi: 60,
+      attackMidi: 60,
+      riseDb: 9,
+      peakMaskLo: nextPeaks.lo,
+      peakMaskHi: nextPeaks.hi,
+      riseMaskLo: bitMask([60]).lo,
+    });
+    expect(on.mock.calls.filter((c) => c[0] === 60)).toHaveLength(1);
   });
 });

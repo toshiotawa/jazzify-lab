@@ -1,5 +1,10 @@
 import { PitchOnsetTracker } from '@/utils/pitchInput/pitchOnsetTracker';
 import {
+  createPolyOnsetTracker,
+  scalePolyOnsetForSensitivity,
+  stepPolyOnsetTracker,
+} from '@/utils/pitchInput/polyPitchActiveSet';
+import {
   createInitialPhraseJudgeState,
   evaluateDefensePhraseNoteOn,
   getDefenseExpectedPitchCandidates,
@@ -628,5 +633,275 @@ describe('defensePhraseJudge', () => {
     expect(extra.attack).toBe(false);
     expect(extra.phraseCompleted).toBe(false);
     expect(extra.nextState).toBe(cleared.nextState);
+  });
+
+  describe('mic sustained note carry-over integration', () => {
+    const stubLevels = (entries: readonly (readonly [number, number])[]): Float32Array => {
+      const levels = new Float32Array(128);
+      for (const [midi, level] of entries) levels[midi] = level;
+      return levels;
+    };
+
+    const bitMask = (midis: readonly number[]): { lo: number; hi: number } => {
+      let lo = 0;
+      let hi = 0;
+      for (const m of midis) {
+        if (m >= 32 && m < 64) lo |= 1 << (m & 31);
+        else if (m >= 64 && m < 96) hi |= 1 << (m & 31);
+      }
+      return { lo, hi };
+    };
+
+    const pendingMask = (phrases: readonly DefensePhrase[], state: ReturnType<typeof createInitialPhraseJudgeState>, ordered: boolean): number => {
+      let mask = 0;
+      for (const midi of getDefensePhraseKeyboardHints(phrases, state, ordered).pendingMidis) {
+        mask |= 1 << (((midi % 12) + 12) % 12);
+      }
+      return mask;
+    };
+
+    it('guards held shared tones across horizontal_unordered voicing switch (manual practice and auto-advance)', () => {
+      const voicingA: DefensePhrase = {
+        ...phraseA,
+        id: 'v-a',
+        orderIndex: 0,
+        chords: [{
+          id: 'va-c0',
+          orderIndex: 0,
+          chordName: 'C',
+          measureNumber: 1,
+          notes: [
+            { orderIndex: 0, pitchMidi: 60, pitchClass: 0, noteName: 'C4', staff: 1, stepIndex: 0 },
+            { orderIndex: 1, pitchMidi: 64, pitchClass: 4, noteName: 'E4', staff: 1, stepIndex: 0 },
+          ],
+        }],
+      };
+      const voicingB: DefensePhrase = {
+        ...phraseA,
+        id: 'v-b',
+        orderIndex: 1,
+        chords: [{
+          id: 'vb-c0',
+          orderIndex: 0,
+          chordName: 'Cmaj7',
+          measureNumber: 1,
+          notes: [
+            { orderIndex: 0, pitchMidi: 60, pitchClass: 0, noteName: 'C4', staff: 1, stepIndex: 0 },
+            { orderIndex: 1, pitchMidi: 64, pitchClass: 4, noteName: 'E4', staff: 1, stepIndex: 0 },
+            { orderIndex: 2, pitchMidi: 67, pitchClass: 7, noteName: 'G4', staff: 1, stepIndex: 0 },
+            { orderIndex: 3, pitchMidi: 71, pitchClass: 11, noteName: 'B4', staff: 1, stepIndex: 0 },
+          ],
+        }],
+      };
+
+      const runSwitch = (manualPracticeSwitch: boolean): void => {
+        const phrases = [voicingA, voicingB];
+        const tracker = createPolyOnsetTracker();
+        const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+        let state = createInitialPhraseJudgeState(0);
+        let accepted = 0;
+
+        const feed = (
+          entries: readonly (readonly [number, number])[],
+          evidence: Parameters<typeof stepPolyOnsetTracker>[7],
+        ): void => {
+          const mask = pendingMask(phrases, state, false);
+          stepPolyOnsetTracker(
+            tracker,
+            stubLevels(entries),
+            thresholds,
+            config,
+            (midi) => {
+              const res = evaluateDefensePhraseNoteOn(
+                phrases,
+                1,
+                state,
+                midi % 12,
+                false,
+                'note',
+                !manualPracticeSwitch,
+                'phrase',
+                false,
+                false,
+                true,
+              );
+              if (res.nextState === state) return;
+              accepted += 1;
+              state = res.pendingSwitch || (manualPracticeSwitch && res.phraseCompleted)
+                ? createInitialPhraseJudgeState(1)
+                : res.nextState;
+            },
+            () => undefined,
+            mask,
+            evidence,
+          );
+        };
+
+        const aPeaks = bitMask([60, 64]);
+        for (let i = 0; i < 3; i += 1) {
+          feed([[60, 0.95], [64, 0.95]], {
+            dominantMidi: 60, attackMidi: i === 0 ? 60 : -1, peakDb: -32, riseDb: i === 0 ? 12 : 1, chordAttack: i === 0,
+            peakMaskLo: aPeaks.lo, peakMaskHi: aPeaks.hi,
+            brightMaskLo: aPeaks.lo, brightMaskHi: aPeaks.hi,
+            riseMaskLo: i === 0 ? aPeaks.lo : 0, riseMaskHi: i === 0 ? aPeaks.hi : 0,
+          });
+        }
+        expect(state.phraseIndex).toBe(1);
+        expect(state.correctNoteIndices.size).toBe(0);
+        accepted = 0;
+
+        // Sustain C4/E4 with wobble/dip while voicingB expects all four pitch classes.
+        for (let i = 0; i < 6; i += 1) {
+          feed([[60, 0.85], [64, 0.85]], {
+            dominantMidi: 60, attackMidi: -1, peakDb: -35, riseDb: 0, chordAttack: false,
+            peakMaskLo: aPeaks.lo, peakMaskHi: aPeaks.hi, riseMaskLo: 0, riseMaskHi: 0,
+          });
+        }
+        feed([[60, 0.58], [64, 0.58]], {
+          dominantMidi: 60, attackMidi: -1, peakDb: -36, riseDb: 0, chordAttack: false,
+          peakMaskLo: aPeaks.lo, peakMaskHi: aPeaks.hi, riseMaskLo: 0, riseMaskHi: 0,
+        });
+        feed([[60, 0.25], [64, 0.25]], {
+          dominantMidi: 60, attackMidi: -1, peakDb: -40, riseDb: 0, chordAttack: false,
+          peakMaskLo: aPeaks.lo, peakMaskHi: aPeaks.hi, riseMaskLo: 0, riseMaskHi: 0,
+        });
+        feed([[60, 0.92], [64, 0.92]], {
+          dominantMidi: 60, attackMidi: -1, peakDb: -35, riseDb: 0, chordAttack: false,
+          peakMaskLo: aPeaks.lo, peakMaskHi: aPeaks.hi, riseMaskLo: 0, riseMaskHi: 0,
+        });
+        expect(accepted).toBe(0);
+        expect(state.correctNoteIndices.size).toBe(0);
+
+        // Strike ONLY G4 and B4 while holding C4 and E4.
+        feed([[60, 0.58], [64, 0.58]], {
+          dominantMidi: 60, attackMidi: -1, peakDb: -36, riseDb: 0, chordAttack: false,
+          peakMaskLo: aPeaks.lo, peakMaskHi: aPeaks.hi, riseMaskLo: 0, riseMaskHi: 0,
+        });
+        const allPeaks = bitMask([60, 64, 67, 71]);
+        const newRise = bitMask([67, 71]);
+        for (let i = 0; i < 3; i += 1) {
+          feed([[60, 0.82], [64, 0.82], [67, 0.96], [71, 0.95]], {
+            dominantMidi: 67, attackMidi: i === 0 ? 67 : -1, peakDb: -28, riseDb: i === 0 ? 11 : 1, chordAttack: i === 0,
+            peakMaskLo: allPeaks.lo, peakMaskHi: allPeaks.hi,
+            brightMaskLo: allPeaks.lo, brightMaskHi: allPeaks.hi,
+            riseMaskLo: i === 0 ? newRise.lo : 0, riseMaskHi: i === 0 ? newRise.hi : 0,
+          });
+        }
+        // Only G4 (idx 2) and B4 (idx 3) accepted once each.
+        expect(accepted).toBe(2);
+        expect([...state.correctNoteIndices].sort((a, b) => a - b)).toEqual([2, 3]);
+
+        // Re-strike C4 and E4 -> both accepted once and measure completes.
+        for (let i = 0; i < 6; i += 1) {
+          feed([[60, 0.85], [64, 0.85], [67, 0.85], [71, 0.85]], {
+            dominantMidi: 60, attackMidi: -1, peakDb: -35, riseDb: 0, chordAttack: false,
+            peakMaskLo: allPeaks.lo, peakMaskHi: allPeaks.hi, riseMaskLo: 0, riseMaskHi: 0,
+          });
+        }
+        feed([[60, 0.58], [64, 0.58], [67, 0.85], [71, 0.85]], {
+          dominantMidi: 60, attackMidi: -1, peakDb: -36, riseDb: 0, chordAttack: false,
+          peakMaskLo: allPeaks.lo, peakMaskHi: allPeaks.hi, riseMaskLo: 0, riseMaskHi: 0,
+        });
+        feed([[60, 0.92], [64, 0.92], [67, 0.85], [71, 0.85]], {
+          dominantMidi: 60, attackMidi: 60, peakDb: -28, riseDb: 11, chordAttack: true,
+          peakMaskLo: allPeaks.lo, peakMaskHi: allPeaks.hi,
+          brightMaskLo: allPeaks.lo, brightMaskHi: allPeaks.hi,
+          riseMaskLo: aPeaks.lo, riseMaskHi: aPeaks.hi,
+        });
+        expect(accepted).toBe(4);
+      };
+
+      runSwitch(true);
+      runSwitch(false);
+    });
+
+    it('guards held final note across sequential phrase switch while allowing genuine intra- and cross-phrase repeats', () => {
+      const p1: DefensePhrase = {
+        ...phraseA,
+        id: 'seq-1',
+        orderIndex: 0,
+        chords: [{
+          id: 's1-c0',
+          orderIndex: 0,
+          chordName: 'F',
+          measureNumber: 1,
+          notes: [
+            { orderIndex: 0, pitchMidi: 65, pitchClass: 5, noteName: 'F4', staff: 1, stepIndex: 0 },
+            { orderIndex: 1, pitchMidi: 65, pitchClass: 5, noteName: 'F4', staff: 1, stepIndex: 1 },
+            { orderIndex: 2, pitchMidi: 67, pitchClass: 7, noteName: 'G4', staff: 1, stepIndex: 2 },
+          ],
+        }],
+      };
+      const p2: DefensePhrase = {
+        ...phraseA,
+        id: 'seq-2',
+        orderIndex: 1,
+        chords: [{
+          id: 's2-c0',
+          orderIndex: 0,
+          chordName: 'G',
+          measureNumber: 1,
+          notes: [
+            { orderIndex: 0, pitchMidi: 67, pitchClass: 7, noteName: 'G4', staff: 1, stepIndex: 0 },
+            { orderIndex: 1, pitchMidi: 69, pitchClass: 9, noteName: 'A4', staff: 1, stepIndex: 1 },
+          ],
+        }],
+      };
+      const phrases = [p1, p2];
+      const tracker = createPolyOnsetTracker();
+      const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+      let state = createInitialPhraseJudgeState(0);
+      const feed = (
+        entries: readonly (readonly [number, number])[],
+        evidence: Parameters<typeof stepPolyOnsetTracker>[7],
+      ): void => {
+        const mask = pendingMask(phrases, state, true);
+        stepPolyOnsetTracker(
+          tracker,
+          stubLevels(entries),
+          thresholds,
+          config,
+          (midi) => {
+            const res = evaluateDefensePhraseNoteOn(phrases, 1, state, midi % 12, true);
+            if (res.nextState === state) return;
+            state = res.pendingSwitch ? createInitialPhraseJudgeState(1) : res.nextState;
+          },
+          () => undefined,
+          mask,
+          evidence,
+        );
+      };
+
+      const fMask = bitMask([65]);
+      const gMask = bitMask([67]);
+      // Intra-phrase same-note repeat: F4 -> F4.
+      feed([[65, 0.96]], { dominantMidi: 65, attackMidi: 65, peakDb: -34, riseDb: 10, riseMaskHi: fMask.hi });
+      expect(state.targetStepIndex).toBe(1);
+      for (let i = 0; i < 6; i += 1) {
+        feed([[65, 0.9]], { dominantMidi: 65, attackMidi: -1, peakDb: -36, riseDb: 0, riseMaskHi: 0 });
+      }
+      feed([[65, 0.25]], { dominantMidi: 65, attackMidi: -1, peakDb: -40, riseDb: 0, riseMaskHi: 0 });
+      feed([[65, 0.96]], { dominantMidi: 65, attackMidi: -1, peakDb: -36, riseDb: 0, riseMaskHi: 0 });
+      expect(state.targetStepIndex).toBe(1);
+      feed([[65, 0.96]], { dominantMidi: 65, attackMidi: 65, peakDb: -34, riseDb: 10, riseMaskHi: fMask.hi });
+      expect(state.targetStepIndex).toBe(2);
+
+      // Complete p1 on G4 -> auto-advances to p2 starting on G4.
+      feed([[67, 0.96]], { dominantMidi: 67, attackMidi: 67, peakDb: -34, riseDb: 10, riseMaskHi: gMask.hi });
+      expect(state.phraseIndex).toBe(1);
+      expect(state.targetStepIndex).toBe(0);
+
+      // Hold G4 with wobble/dip across phrase switch -> must NOT auto-clear p2 step 0.
+      for (let i = 0; i < 6; i += 1) {
+        feed([[67, 0.9]], { dominantMidi: 67, attackMidi: -1, peakDb: -36, riseDb: 0, riseMaskHi: 0 });
+      }
+      feed([[67, 0.25]], { dominantMidi: 67, attackMidi: -1, peakDb: -40, riseDb: 0, riseMaskHi: 0 });
+      feed([[67, 0.96]], { dominantMidi: 67, attackMidi: -1, peakDb: -36, riseDb: 0, riseMaskHi: 0 });
+      expect(state.targetStepIndex).toBe(0);
+
+      // Genuine cross-phrase re-strike on G4 advances p2 step 0 once.
+      feed([[67, 0.96]], { dominantMidi: 67, attackMidi: 67, peakDb: -34, riseDb: 10, riseMaskHi: gMask.hi });
+      expect(state.targetStepIndex).toBe(1);
+    });
   });
 });

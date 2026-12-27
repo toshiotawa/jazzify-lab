@@ -11,6 +11,11 @@ import {
 } from '@/game/training/trainingEngine';
 import { createInitialTrainingRuntime } from '@/game/training/trainingQuestionBuilder';
 import type { TrainingQuestion } from '@/game/training/trainingTypes';
+import {
+  createPolyOnsetTracker,
+  scalePolyOnsetForSensitivity,
+  stepPolyOnsetTracker,
+} from '@/utils/pitchInput/polyPitchActiveSet';
 
 const makeQuestion = (overrides?: Partial<TrainingQuestion>): TrainingQuestion => ({
   questionKey: 'test',
@@ -251,5 +256,201 @@ describe('trainingEngine', () => {
     expect(getTrainingKeyboardHintMidis(q, [], true)).toEqual([64]);
     expect(getTrainingKeyboardHintMidis(q, [], false)).toEqual([]);
     expect(getTrainingKeyboardHintMidis(q, [1], true)).toEqual([]);
+  });
+
+  describe('mic sustained note carry-over integration', () => {
+    const stubLevels = (entries: readonly (readonly [number, number])[]): Float32Array => {
+      const levels = new Float32Array(128);
+      for (const [midi, level] of entries) levels[midi] = level;
+      return levels;
+    };
+
+    const bitMask = (midis: readonly number[]): { lo: number; hi: number } => {
+      let lo = 0;
+      let hi = 0;
+      for (const m of midis) {
+        if (m >= 32 && m < 64) lo |= 1 << (m & 31);
+        else if (m >= 64 && m < 96) hi |= 1 << (m & 31);
+      }
+      return { lo, hi };
+    };
+
+    it('does not auto-clear next scale question first note from held final note wobble or short dropout', () => {
+      const scaleQ1 = makeQuestion({
+        questionKey: 'scale-1',
+        layout: 'horizontal',
+        ordered: true,
+        notes: [
+          { noteName: 'F4', midi: 65, pitchClass: 5, staff: 1, isTarget: true },
+          { noteName: 'G4', midi: 67, pitchClass: 7, staff: 1, isTarget: true },
+        ],
+      });
+      const scaleQ2 = makeQuestion({
+        questionKey: 'scale-2',
+        layout: 'horizontal',
+        ordered: true,
+        notes: [
+          { noteName: 'G4', midi: 67, pitchClass: 7, staff: 1, isTarget: true },
+          { noteName: 'A4', midi: 69, pitchClass: 9, staff: 1, isTarget: true },
+        ],
+      });
+      const tracker = createPolyOnsetTracker();
+      const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+      let activeQuestion = scaleQ1;
+      let correctIndices: number[] = [];
+      const feed = (
+        entries: readonly (readonly [number, number])[],
+        evidence?: Parameters<typeof stepPolyOnsetTracker>[7],
+      ): void => {
+        stepPolyOnsetTracker(
+          tracker,
+          stubLevels(entries),
+          thresholds,
+          config,
+          (midi) => {
+            const evalResult = evaluateTrainingNoteOn(activeQuestion, correctIndices, midi, false);
+            if (!evalResult.accepted) return;
+            correctIndices = evalResult.newCorrectIndices;
+            if (evalResult.completed) {
+              activeQuestion = scaleQ2;
+              correctIndices = [];
+            }
+          },
+          () => undefined,
+          0,
+          evidence,
+        );
+      };
+
+      const gMask = bitMask([67]);
+      feed([[65, 0.96]], { dominantMidi: 65, attackMidi: 65, peakDb: -35, riseDb: 10, riseMaskLo: 0, riseMaskHi: bitMask([65]).hi });
+      feed([[67, 0.96]], { dominantMidi: 67, attackMidi: 67, peakDb: -35, riseDb: 10, riseMaskLo: 0, riseMaskHi: gMask.hi });
+      expect(activeQuestion.questionKey).toBe('scale-2');
+      expect(correctIndices).toEqual([]);
+
+      // Hold G4 with wobble and brief dip -> must NOT advance scale-2.
+      for (let i = 0; i < 6; i += 1) {
+        feed([[67, 0.9]], { dominantMidi: 67, attackMidi: -1, peakDb: -38, riseDb: 0, riseMaskLo: 0, riseMaskHi: 0 });
+      }
+      feed([[67, 0.55]], { dominantMidi: 67, attackMidi: -1, peakDb: -39, riseDb: 0, riseMaskLo: 0, riseMaskHi: 0 });
+      feed([[67, 0.25]], { dominantMidi: 67, attackMidi: -1, peakDb: -42, riseDb: 0, riseMaskLo: 0, riseMaskHi: 0 });
+      feed([[67, 0.96]], { dominantMidi: 67, attackMidi: -1, peakDb: -36, riseDb: 0, riseMaskLo: 0, riseMaskHi: 0 });
+      expect(correctIndices).toEqual([]);
+
+      // Genuine re-strike on G4 advances index 0 once.
+      feed([[67, 0.96]], { dominantMidi: 67, attackMidi: 67, peakDb: -34, riseDb: 10, riseMaskLo: 0, riseMaskHi: gMask.hi });
+      expect(correctIndices).toEqual([0]);
+    });
+
+    it('advances only newly struck notes when holding shared tones across unordered voicing switch', () => {
+      const voicingQ1 = makeQuestion({
+        questionKey: 'voicing-1',
+        layout: 'stacked',
+        ordered: false,
+        notes: [
+          { noteName: 'C4', midi: 60, pitchClass: 0, staff: 1, isTarget: true },
+          { noteName: 'E4', midi: 64, pitchClass: 4, staff: 1, isTarget: true },
+        ],
+      });
+      const voicingQ2 = makeQuestion({
+        questionKey: 'voicing-2',
+        layout: 'stacked',
+        ordered: false,
+        notes: [
+          { noteName: 'C4', midi: 60, pitchClass: 0, staff: 1, isTarget: true },
+          { noteName: 'E4', midi: 64, pitchClass: 4, staff: 1, isTarget: true },
+          { noteName: 'G4', midi: 67, pitchClass: 7, staff: 1, isTarget: true },
+          { noteName: 'B4', midi: 71, pitchClass: 11, staff: 1, isTarget: true },
+        ],
+      });
+      const tracker = createPolyOnsetTracker();
+      const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+      let activeQuestion = voicingQ1;
+      let correctIndices: number[] = [];
+      const feed = (
+        entries: readonly (readonly [number, number])[],
+        evidence: Parameters<typeof stepPolyOnsetTracker>[7],
+      ): void => {
+        stepPolyOnsetTracker(
+          tracker,
+          stubLevels(entries),
+          thresholds,
+          config,
+          (midi) => {
+            const evalResult = evaluateTrainingNoteOn(activeQuestion, correctIndices, midi, false);
+            if (!evalResult.accepted) return;
+            correctIndices = evalResult.newCorrectIndices;
+            if (evalResult.completed) {
+              activeQuestion = voicingQ2;
+              correctIndices = [];
+            }
+          },
+          () => undefined,
+          0,
+          evidence,
+        );
+      };
+
+      const q1Peaks = bitMask([60, 64]);
+      for (let i = 0; i < 3; i += 1) {
+        feed([[60, 0.95], [64, 0.95]], {
+          dominantMidi: 60, attackMidi: i === 0 ? 60 : -1, peakDb: -32, riseDb: i === 0 ? 12 : 1, chordAttack: i === 0,
+          peakMaskLo: q1Peaks.lo, peakMaskHi: q1Peaks.hi,
+          brightMaskLo: q1Peaks.lo, brightMaskHi: q1Peaks.hi,
+          riseMaskLo: i === 0 ? q1Peaks.lo : 0, riseMaskHi: i === 0 ? q1Peaks.hi : 0,
+        });
+      }
+      expect(activeQuestion.questionKey).toBe('voicing-2');
+      expect(correctIndices).toEqual([]);
+
+      // Sustain C4/E4 long enough to wobble and set recentDip.
+      for (let i = 0; i < 6; i += 1) {
+        feed([[60, 0.85], [64, 0.85]], {
+          dominantMidi: 60, attackMidi: -1, peakDb: -35, riseDb: 0, chordAttack: false,
+          peakMaskLo: q1Peaks.lo, peakMaskHi: q1Peaks.hi, riseMaskLo: 0, riseMaskHi: 0,
+        });
+      }
+      feed([[60, 0.58], [64, 0.58]], {
+        dominantMidi: 60, attackMidi: -1, peakDb: -36, riseDb: 0, chordAttack: false,
+        peakMaskLo: q1Peaks.lo, peakMaskHi: q1Peaks.hi, riseMaskLo: 0, riseMaskHi: 0,
+      });
+
+      // Strike ONLY G4 and B4 while holding C4 and E4.
+      const allPeaks = bitMask([60, 64, 67, 71]);
+      const newRise = bitMask([67, 71]);
+      feed([[60, 0.82], [64, 0.82], [67, 0.96], [71, 0.95]], {
+        dominantMidi: 67, attackMidi: 67, peakDb: -28, riseDb: 11, chordAttack: true,
+        peakMaskLo: allPeaks.lo, peakMaskHi: allPeaks.hi,
+        brightMaskLo: allPeaks.lo, brightMaskHi: allPeaks.hi,
+        riseMaskLo: newRise.lo, riseMaskHi: newRise.hi,
+      });
+      // Only G4 (index 2) and B4 (index 3) advance; held C4 (0) and E4 (1) do not.
+      expect([...correctIndices].sort((a, b) => a - b)).toEqual([2, 3]);
+
+      // Re-striking C4 and E4 with per-note rise advances both once and completes the voicing.
+      feed([[60, 0.6], [64, 0.6], [67, 0.85], [71, 0.85]], {
+        dominantMidi: 67, attackMidi: -1, peakDb: -35, riseDb: 0, chordAttack: false,
+        peakMaskLo: allPeaks.lo, peakMaskHi: allPeaks.hi, riseMaskLo: 0, riseMaskHi: 0,
+      });
+      const restrike = bitMask([60, 64]);
+      for (let i = 0; i < 6; i += 1) {
+        feed([[60, 0.85], [64, 0.85], [67, 0.85], [71, 0.85]], {
+          dominantMidi: 60, attackMidi: -1, peakDb: -35, riseDb: 0, chordAttack: false,
+          peakMaskLo: allPeaks.lo, peakMaskHi: allPeaks.hi, riseMaskLo: 0, riseMaskHi: 0,
+        });
+      }
+      feed([[60, 0.58], [64, 0.58], [67, 0.85], [71, 0.85]], {
+        dominantMidi: 60, attackMidi: -1, peakDb: -36, riseDb: 0, chordAttack: false,
+        peakMaskLo: allPeaks.lo, peakMaskHi: allPeaks.hi, riseMaskLo: 0, riseMaskHi: 0,
+      });
+      feed([[60, 0.92], [64, 0.92], [67, 0.85], [71, 0.85]], {
+        dominantMidi: 60, attackMidi: 60, peakDb: -28, riseDb: 11, chordAttack: true,
+        peakMaskLo: allPeaks.lo, peakMaskHi: allPeaks.hi,
+        brightMaskLo: allPeaks.lo, brightMaskHi: allPeaks.hi,
+        riseMaskLo: restrike.lo, riseMaskHi: restrike.hi,
+      });
+      expect(correctIndices).toEqual([]);
+      expect(activeQuestion.questionKey).toBe('voicing-2');
+    });
   });
 });

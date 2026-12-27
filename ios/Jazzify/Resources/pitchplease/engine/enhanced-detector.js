@@ -278,6 +278,7 @@ var makeFFT = (n) => {
   };
 };
 var createEnhancedPitchPleaseDetector = (weights, opts) => {
+  const pushScratch = [];
   const wasmModule = opts.wasmModule instanceof WebAssembly.Module ? opts.wasmModule : new WebAssembly.Module(opts.wasmModule);
   const X = instantiateWasm(wasmModule);
   const mem = X.memory.buffer;
@@ -742,7 +743,7 @@ var createEnhancedPitchPleaseDetector = (weights, opts) => {
     return { frame: tLo, probs: Float32Array.from(wProbs) };
   };
   const feed22 = (y, emitOverride) => {
-    const out = [];
+    pushScratch.length = 0;
     ensure(0, WIN + nY + y.length, WIN + nY - 8192);
     const z = oct[0];
     const zb = obase[0];
@@ -910,7 +911,7 @@ var createEnhancedPitchPleaseDetector = (weights, opts) => {
       prevWideChord = wideChordRaw;
       prevProbs.set(probs);
       outputFrameCount += 1;
-      out.push({
+      pushScratch.push({
         t,
         emit,
         probs,
@@ -931,7 +932,7 @@ var createEnhancedPitchPleaseDetector = (weights, opts) => {
         riseMaskHi
       });
     }
-    return out;
+    return pushScratch;
   };
   const ensureScratch = (length) => {
     if (scratch48k.length < length) {
@@ -959,18 +960,19 @@ var createEnhancedPitchPleaseDetector = (weights, opts) => {
   };
 };
 var frameProbsAsFloat32 = (probs) => probs instanceof Float32Array ? probs : Float32Array.from(probs);
-var mapCochlearPushFrames = (frames) => {
-  const out = [];
-  for (const frame of frames) {
-    const t = typeof frame.t === "number" && Number.isFinite(frame.t) ? frame.t : 0;
-    out.push({ t, emit: frame.emit, probs: frameProbsAsFloat32(frame.probs) });
-  }
-  return out;
-};
 var wrapPitchDetectorWithCochlear = (inner, inputRate, initialSensitivity) => {
   const cochlear = new AdaptiveCochlearPreprocessor(inputRate);
   let cochlearStrength = cochlearStrengthForPitchSensitivity(initialSensitivity);
   let scratch = new Float32Array(0);
+  const pushScratch = [];
+  const mapCochlearPushFrames = (frames) => {
+    pushScratch.length = 0;
+    for (const frame of frames) {
+      const t = typeof frame.t === "number" && Number.isFinite(frame.t) ? frame.t : 0;
+      pushScratch.push({ t, emit: frame.emit, probs: frameProbsAsFloat32(frame.probs) });
+    }
+    return pushScratch;
+  };
   const ensureScratch = (length) => {
     if (scratch.length < length) {
       scratch = new Float32Array(Math.max(length, scratch.length * 2 || 480));
@@ -1118,6 +1120,7 @@ var createPolyOnsetTracker = () => ({
   framesSinceOn: new Int32Array(POLY_MIDI_COUNT),
   dipped: createPolyMidiMask(),
   recentDip: createPolyMidiMask(),
+  recentRise: createPolyMidiMask(),
   releaseTail: createPolyMidiMask(),
   harmonicCandidate: createPolyMidiMask(),
   chordWindow: 0,
@@ -1162,6 +1165,7 @@ var stepPolyOnsetTracker = (tracker, levels, thresholds, config, onNoteOn, onNot
   const brightMaskHi = evidence?.brightMaskHi ?? 0;
   const riseMaskLo = evidence?.riseMaskLo ?? 0;
   const riseMaskHi = evidence?.riseMaskHi ?? 0;
+  const hasPerNoteRise = evidence?.riseMaskLo !== void 0 || evidence?.riseMaskHi !== void 0;
   let strongKeys = 0;
   let candidateKeys = 0;
   let held = 0;
@@ -1169,6 +1173,7 @@ var stepPolyOnsetTracker = (tracker, levels, thresholds, config, onNoteOn, onNot
     if (levels[midi] >= 0.75) strongKeys += 1;
     if (levels[midi] >= thresholds.on) candidateKeys += 1;
     if (tracker.releaseTail[midi] > 0) tracker.releaseTail[midi] -= 1;
+    if (tracker.recentRise[midi] > 0) tracker.recentRise[midi] -= 1;
     if (tracker.emitted[midi] === 1) {
       held += 1;
       tracker.framesSinceOn[midi] += 1;
@@ -1201,6 +1206,8 @@ var stepPolyOnsetTracker = (tracker, levels, thresholds, config, onNoteOn, onNot
     const supported = hasMidiBit(peakMaskLo, peakMaskHi, midi);
     const octavePeak = midi >= 32 && midi < 84 && hasMidiBit(peakMaskLo, peakMaskHi, midi + 12);
     if (tracker.emitted[midi] !== 1) {
+      if (up || attacked) tracker.recentRise[midi] = 4;
+      const hasNoteRise = up || attacked || tracker.recentRise[midi] > 0;
       const lower12 = levelAt(levels, midi - 12);
       const lower19 = levelAt(levels, midi - 19);
       const lower24 = levelAt(levels, midi - 24);
@@ -1217,7 +1224,7 @@ var stepPolyOnsetTracker = (tracker, levels, thresholds, config, onNoteOn, onNot
       const stack = fresh && supported && octavePeak && isEmitted(tracker, midi - 12) && upper12 >= 0.35 && lower12 >= 0.4;
       const onThreshold = expected ? config.expectedOnLevel : assist || stack ? Math.min(Math.max(0.4, thresholds.on - 0.2), thresholds.on) : thresholds.on;
       const marginal = attacked && level >= onThreshold - 0.1 && level >= 0.5;
-      const staleChord = chord && tracker.releaseTail[midi] > 0 && lowRise && !attacked && !expected;
+      const staleChord = chord && tracker.releaseTail[midi] > 0 && !hasNoteRise && (lowRise || hasPerNoteRise);
       const quietTail = checkDominance && tracker.releaseTail[midi] > 0 && !attacked && (evidence?.peakDb ?? 0) < -60;
       if (staleChord || quietTail || level < onThreshold && !marginal) {
         tracker.confirmFrames[midi] = 0;
@@ -1310,6 +1317,7 @@ var stepPolyOnsetTracker = (tracker, levels, thresholds, config, onNoteOn, onNot
       tracker.framesSinceOn[midi] = 0;
       tracker.dipped[midi] = 0;
       tracker.recentDip[midi] = 0;
+      tracker.recentRise[midi] = 0;
       emitOnset(
         onNoteOn,
         midi,
@@ -1327,11 +1335,12 @@ var stepPolyOnsetTracker = (tracker, levels, thresholds, config, onNoteOn, onNot
     const clearRepeat = evidence?.clearAttackMidi === midi && strongKeys <= 1 && tracker.recentDip[midi] > 0;
     const isolatedClearRepeat = clearRepeat && strongKeys === 0 && candidateKeys === 1 && level >= Math.max(0.7, thresholds.on) && dominant === midi && (midi + 12 > MIDI_PIANO_MAX || levels[midi + 12] < POLY_SENSITIVITY_PERMISSIVE_OFF) && (midi + 19 > MIDI_PIANO_MAX || levels[midi + 19] < POLY_SENSITIVITY_PERMISSIVE_OFF);
     const repeatAttack = (renewedPartial || attacked && tracker.recentDip[midi] > 0) && tracker.framesSinceOn[midi] >= 6 && level >= Math.max(isolatedClearRepeat ? 0.7 : clearRepeat ? 0.75 : 0.85, thresholds.on) && !competingHarmonic(midi, level, levels);
-    const expectedRepeat = expected && tracker.dipped[midi] === 1 && level >= config.strongLevel && (evidence?.attackMidi === void 0 || attacked && tracker.framesSinceOn[midi] >= 6);
-    const chordRepeat = supported && tracker.recentDip[midi] > 0 && tracker.framesSinceOn[midi] >= 6 && level >= 0.72 && riseDb !== void 0 && (evidence?.chordAttack && riseDb >= 6 || chord && !tracker.chordFromWide && riseDb >= 9);
+    const expectedRepeat = expected && tracker.dipped[midi] === 1 && level >= config.strongLevel && attacked && tracker.framesSinceOn[midi] >= 6;
+    const chordRepeat = supported && (up || attacked) && tracker.recentDip[midi] > 0 && tracker.framesSinceOn[midi] >= 6 && level >= 0.72 && riseDb !== void 0 && (evidence?.chordAttack && riseDb >= 6 || chord && !tracker.chordFromWide && riseDb >= 9);
     const competingStrike = (repeatAttack || expectedRepeat) && (dominant !== void 0 || renewedPartial) && (isYoungStrike(midi + 12, levels, tracker, config) || isYoungStrike(midi + 19, levels, tracker, config) || isYoungStrike(midi - 1, levels, tracker, config) || isYoungStrike(midi + 1, levels, tracker, config));
     if ((repeatAttack || expectedRepeat || chordRepeat) && !competingStrike && !evidence?.repeatBlocked && (!chord || held < 2 || expected || attacked || chordRepeat || evidence?.chordAttack)) {
       tracker.recentDip[midi] = 0;
+      tracker.recentRise[midi] = 0;
       tracker.emitted[midi] = 0;
       tracker.releaseFrames[midi] = 0;
       tracker.confirmFrames[midi] = 0;
@@ -1359,6 +1368,7 @@ var stepPolyOnsetTracker = (tracker, levels, thresholds, config, onNoteOn, onNot
     tracker.confirmFrames[midi] = 0;
     tracker.framesSinceOn[midi] = 0;
     tracker.dipped[midi] = 0;
+    tracker.recentRise[midi] = 0;
     tracker.releaseTail[midi] = 86;
     onNoteOff(midi);
   }

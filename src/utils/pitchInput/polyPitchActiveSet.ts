@@ -181,6 +181,7 @@ export interface PolyOnsetTracker {
   readonly framesSinceOn: Int32Array;
   readonly dipped: Uint8Array;
   readonly recentDip: Uint8Array;
+  readonly recentRise: Uint8Array;
   readonly releaseTail: Uint8Array;
   readonly harmonicCandidate: Uint8Array;
   chordWindow: number;
@@ -194,6 +195,7 @@ export const createPolyOnsetTracker = (): PolyOnsetTracker => ({
   framesSinceOn: new Int32Array(POLY_MIDI_COUNT),
   dipped: createPolyMidiMask(),
   recentDip: createPolyMidiMask(),
+  recentRise: createPolyMidiMask(),
   releaseTail: createPolyMidiMask(),
   harmonicCandidate: createPolyMidiMask(),
   chordWindow: 0,
@@ -207,6 +209,7 @@ export const resetPolyOnsetTracker = (tracker: PolyOnsetTracker): void => {
   tracker.framesSinceOn.fill(0);
   tracker.dipped.fill(0);
   tracker.recentDip.fill(0);
+  tracker.recentRise.fill(0);
   tracker.releaseTail.fill(0);
   tracker.harmonicCandidate.fill(0);
   tracker.chordWindow = 0;
@@ -311,6 +314,7 @@ export const stepPolyOnsetTracker = (
   const brightMaskHi = evidence?.brightMaskHi ?? 0;
   const riseMaskLo = evidence?.riseMaskLo ?? 0;
   const riseMaskHi = evidence?.riseMaskHi ?? 0;
+  const hasPerNoteRise = evidence?.riseMaskLo !== undefined || evidence?.riseMaskHi !== undefined;
   let strongKeys = 0;
   let candidateKeys = 0;
   let held = 0;
@@ -318,6 +322,7 @@ export const stepPolyOnsetTracker = (
     if (levels[midi] >= 0.75) strongKeys += 1;
     if (levels[midi] >= thresholds.on) candidateKeys += 1;
     if (tracker.releaseTail[midi] > 0) tracker.releaseTail[midi] -= 1;
+    if (tracker.recentRise[midi] > 0) tracker.recentRise[midi] -= 1;
     if (tracker.emitted[midi] === 1) {
       held += 1;
       tracker.framesSinceOn[midi] += 1;
@@ -356,6 +361,8 @@ export const stepPolyOnsetTracker = (
     const octavePeak = midi >= 32 && midi < 84 && hasMidiBit(peakMaskLo, peakMaskHi, midi + 12);
 
     if (tracker.emitted[midi] !== 1) {
+      if (up || attacked) tracker.recentRise[midi] = 4;
+      const hasNoteRise = up || attacked || tracker.recentRise[midi] > 0;
       const lower12 = levelAt(levels, midi - 12);
       const lower19 = levelAt(levels, midi - 19);
       const lower24 = levelAt(levels, midi - 24);
@@ -401,9 +408,8 @@ export const stepPolyOnsetTracker = (
       // Do not turn that quiet tail into another key press.
       const staleChord = chord
         && tracker.releaseTail[midi] > 0
-        && lowRise
-        && !attacked
-        && !expected;
+        && !hasNoteRise
+        && (lowRise || hasPerNoteRise);
       const quietTail = checkDominance && tracker.releaseTail[midi] > 0
         && !attacked && (evidence?.peakDb ?? 0) < -60;
       if (staleChord || quietTail || (level < onThreshold && !marginal)) {
@@ -535,6 +541,7 @@ export const stepPolyOnsetTracker = (
       tracker.framesSinceOn[midi] = 0;
       tracker.dipped[midi] = 0;
       tracker.recentDip[midi] = 0;
+      tracker.recentRise[midi] = 0;
       emitOnset(onNoteOn, midi, attacked && level >= 0.75 ? evidence?.peakDb : undefined,
         evidence?.clearAttackMidi === midi && level >= 0.8 && strongKeys === 1);
       continue;
@@ -565,8 +572,9 @@ export const stepPolyOnsetTracker = (
       && tracker.framesSinceOn[midi] >= 6 && level >= Math.max(isolatedClearRepeat ? 0.7 : clearRepeat ? 0.75 : 0.85, thresholds.on)
       && !competingHarmonic(midi, level, levels);
     const expectedRepeat = expected && tracker.dipped[midi] === 1 && level >= config.strongLevel
-      && (evidence?.attackMidi === undefined || (attacked && tracker.framesSinceOn[midi] >= 6));
+      && attacked && tracker.framesSinceOn[midi] >= 6;
     const chordRepeat = supported
+      && (up || attacked)
       && tracker.recentDip[midi] > 0
       && tracker.framesSinceOn[midi] >= 6
       && level >= 0.72
@@ -583,6 +591,7 @@ export const stepPolyOnsetTracker = (
       && (!chord || held < 2 || expected || attacked || chordRepeat || evidence?.chordAttack)
     ) {
       tracker.recentDip[midi] = 0;
+      tracker.recentRise[midi] = 0;
       tracker.emitted[midi] = 0;
       tracker.releaseFrames[midi] = 0;
       tracker.confirmFrames[midi] = 0;
@@ -609,6 +618,7 @@ export const stepPolyOnsetTracker = (
     tracker.confirmFrames[midi] = 0;
     tracker.framesSinceOn[midi] = 0;
     tracker.dipped[midi] = 0;
+    tracker.recentRise[midi] = 0;
     tracker.releaseTail[midi] = 86; // ~1 second at the 256 / 22050 model hop
     onNoteOff(midi);
   }
