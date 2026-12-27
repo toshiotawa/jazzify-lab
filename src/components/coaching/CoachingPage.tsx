@@ -46,6 +46,8 @@ import {
   buildCoachingTaskLaunchHash,
 } from '@/utils/coachingTaskLaunch';
 import { consumePendingCoachingStepCelebration } from '@/utils/coachingTaskClearBridge';
+import { parseBalloonConfig } from '@/platform/balloonLongTone';
+import { CoachingBalloon, type BalloonAssignment } from './CoachingBalloon';
 import CoachingSlidesPanel from '@/components/coaching/CoachingSlidesPanel';
 import CoachingMessagesPanel from '@/components/coaching/CoachingMessagesPanel';
 import CoachingPlanPanel from '@/components/coaching/CoachingPlanPanel';
@@ -166,6 +168,7 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
   const [slideAudience, setSlideAudience] = useState<CoachingSlideCatalogAudience | null>(null);
 
   const [reviewState, setReviewState] = useState<CoachingBlockReviewState | null>(null);
+  const [balloon, setBalloon] = useState<BalloonAssignment | null>(null);
   const [reviewLoading, setReviewLoading] = useState(false);
   const [reviewBusy, setReviewBusy] = useState(false);
   const [reviewError, setReviewError] = useState<string | null>(null);
@@ -260,6 +263,7 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
   useEffect(() => {
     if (!open || !profile?.id) {
       setAllowed(null);
+      setBalloon(null);
       setReadOnly(null);
       return;
     }
@@ -545,6 +549,12 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
   };
 
   const launchTask = (task: CoachingDayTask): void => {
+    if (task.task_type === 'training' && task.launch_config.miniGame === 'balloon_long_tone') {
+      const config = parseBalloonConfig(task.launch_config);
+      setReportError(config ? null : t('common.loadError'));
+      if (config) setBalloon({ config, query: new URLSearchParams({ coachingTaskId: task.id }).toString(), review: false });
+      return;
+    }
     const hash = buildCoachingTaskLaunchHash(task);
     if (hash) {
       if (task.task_type === 'slide') {
@@ -601,6 +611,15 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
 
   const handleLaunchReviewItem = (item: CoachingReviewItem): void => {
     if (!selectedCycle) {
+      return;
+    }
+    if (item.task_type === 'training' && item.launch_config.miniGame === 'balloon_long_tone') {
+      const config = parseBalloonConfig(item.launch_config);
+      setReviewError(config ? null : t('common.loadError'));
+      const query = new URLSearchParams({
+        coachingReviewCycleId: selectedCycle.id, coachingReviewItemKey: item.item_key,
+      }).toString();
+      if (config) setBalloon({ config, query, review: true });
       return;
     }
     const hash = buildCoachingReviewItemLaunchHash(selectedCycle.id, item);
@@ -817,7 +836,19 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
           ) : null}
         </div>
       )}
-      {allowed && celebration ? (
+      {allowed && balloon ? (
+        <CoachingBalloon
+          assignment={balloon}
+          onClose={() => setBalloon(null)}
+          onError={() => (balloon.review ? setReviewError : setReportError)(t('report.submitFailed'))}
+          onCleared={async () => {
+            await loadTodayStructure();
+            if (selectedDayId) setTasks(await fetchCoachingDayTasks(selectedDayId));
+            if (balloon.review && selectedCycle) await loadReviewForCycle(selectedCycle.id);
+          }}
+        />
+      ) : null}
+      {allowed && !balloon && celebration ? (
         <CoachingStepCelebrationModal
           stepNumber={celebration.stepNumber}
           completionStatus={celebration.completionStatus}

@@ -112,6 +112,7 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
 
     @EnvironmentObject private var appState: AppState
 
+    @State private var longTone: LongToneLaunch?
     @State private var loading = false
     @State private var loadError: String?
     @State private var defensePrep: CoachingDefensePrep?
@@ -357,6 +358,9 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
                 )
                 .environmentObject(appState)
             }
+            .fullScreenCover(item: $longTone) { launch in
+                LongToneGame(launch: launch, locale: locale, close: closeNative)
+            }
             .fullScreenCover(item: $balloonLaunch) { launch in
                 BalloonRushGameView(
                     stage: launch.prep.stage,
@@ -419,6 +423,7 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
     }
 
     private func closeNative() {
+        longTone = nil
         defenseLaunch = nil
         earTrainingLaunch = nil
         survivalTutorialLaunch = nil
@@ -471,6 +476,15 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
             )
         }
         let clearConditions = clearConditionsWithoutRank
+
+        if task.taskType == "training", config["miniGame"]?.stringValue == "balloon_long_tone" {
+            guard let launch = LongToneLaunch.coaching(config, target: target) else {
+                fail(L10n.t("launcher.cannotLaunch", locale: locale, namespace: "coaching"))
+                return
+            }
+            longTone = launch
+            return
+        }
 
         if task.taskType != "video_lesson" {
             SurvivalGameAudio.shared.prewarmIfNeeded()

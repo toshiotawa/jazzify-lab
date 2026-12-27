@@ -46,6 +46,15 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Cache-Control = "public, max-age=0, must-revalidate"
 
+# The training player embeds only this same-origin, self-contained game.
+[[headers]]
+  for = "/games/balloon/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    Content-Security-Policy = "frame-ancestors 'self'"
+    Permissions-Policy = "microphone=(self), camera=()"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
 # index.html must not be cached long-term: stale shell loads old hashed JS bundles
 # and omits signup_platform / country on profile insert.
 [[headers]]

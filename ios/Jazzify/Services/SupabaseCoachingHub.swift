@@ -786,3 +786,21 @@ extension SupabaseService {
         return response?.status ?? .unconfirmed
     }
 }
+
+struct LongTonePreset: Decodable, Identifiable {
+    let id: String
+    let category: String
+    let notes: [String]
+    let note_order: String
+    let duration_seconds: Int
+    let allow_octaves: Bool
+    let transpose: Int
+}
+
+extension SupabaseService {
+    func fetchLongTonePresets() async throws -> [LongTonePreset] {
+        try await client.from("balloon_long_tone_presets")
+            .select("id,category,notes,note_order,duration_seconds,allow_octaves,transpose")
+            .execute().value
+    }
+}
