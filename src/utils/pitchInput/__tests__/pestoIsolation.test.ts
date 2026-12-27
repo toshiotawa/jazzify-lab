@@ -15,3 +15,11 @@ it('matches the deployed document paths and allows nested WASM workers', () => {
     expect(headers.split(`for = "${prefix}"`)[1].split('[[headers]]')[0]).toContain('Cross-Origin-Embedder-Policy = "credentialless"');
   }
 });
+it('lets isolated training documents embed the same-origin balloon game', () => {
+  const headers = readFileSync('netlify.toml', 'utf8');
+  const balloon = headers.split('for = "/games/balloon/*"')[1].split('[[headers]]')[0];
+  expect(balloon).toContain('Cross-Origin-Embedder-Policy = "credentialless"');
+  expect(balloon).toContain('X-Frame-Options = "SAMEORIGIN"');
+  expect(balloon).toContain('Permissions-Policy = "microphone=(self), camera=()"');
+  expect(balloon).not.toContain('Cross-Origin-Opener-Policy');
+});
