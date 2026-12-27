@@ -2,6 +2,20 @@ import XCTest
 @testable import Jazzify
 
 final class CoachingTaskLaunchTests: XCTestCase {
+    func testLongToneTrainingIncludesCategoryAndNotationInstrument() throws {
+        for category in ["white", "black", "mixed"] {
+            let preset = LongTonePreset(id: category, category: category, notes: ["C4", "F#4"],
+                                        note_order: "random", duration_seconds: 60, allow_octaves: true, transpose: 0)
+            for practice in [true, false] {
+                let url = try XCTUnwrap(LongToneLaunch.training(preset, practice: practice).url)
+                let items = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
+                XCTAssertEqual(items.first { $0.name == "category" }?.value, category)
+                XCTAssertEqual(items.first { $0.name == "instrument" }?.value, NotationInstrumentPreferences.loadInstrumentId())
+                XCTAssertEqual(items.first { $0.name == "mode" }?.value, practice ? "practice" : "challenge")
+            }
+        }
+    }
+
     func testLongToneCoachingPreservesNotesAndHasNoRank() throws {
         let data = Data(#"{"miniGame":"balloon_long_tone","notes":["C#4","G5"],"order":"ordered","seconds":45,"octaves":false,"transpose":-2}"#.utf8)
         let config = try JSONDecoder().decode([String: CoachingJSONValue].self, from: data)

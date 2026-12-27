@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useGameStore } from '@/stores/gameStore';
 import { useLocation } from 'react-router-dom';
 import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import { useTranslation } from '@/i18n/useTranslation';
@@ -63,6 +64,7 @@ export const TrainingList: React.FC<TrainingListProps> = ({
   onLocked,
 }) => {
   const location = useLocation();
+  const instrument = useGameStore(state => state.settings.notationInstrumentId);
   const resolvedLocale = resolveFallbackAppLocale(isEnglish, locale);
   const { t } = useTranslation(resolvedLocale, 'game');
   const [infoCategory, setInfoCategory] = useState<TrainingCategoryWithTrainings | null>(null);
@@ -147,7 +149,7 @@ export const TrainingList: React.FC<TrainingListProps> = ({
         onOpenCalendar={onOpenCalendar}
       />
 
-      <BalloonCategory key={location.key} isEnglish={isEnglish} />
+      <BalloonCategory key={location.key} instrument={instrument} isEnglish={isEnglish} />
 
       {categories.map((category) => {
         const collapsed = collapsedCategoryIds.has(category.id);

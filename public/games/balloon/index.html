@@ -76,13 +76,28 @@
 <div id="guide"><span>青 3秒</span><span>黄 4秒</span><span>緑 5秒</span><span>赤 6秒</span></div>
 </section>
 </main>
-<dialog id="config"><h2>設定</h2><div id="options">
-<label>移調楽器<select id="transpose"><option value="0">C管</option><option value="-2">B♭管</option><option value="-9">E♭管</option><option value="-7">F管</option><option value="-14">B♭管（テナー）</option><option value="3">E♭管（高音）</option><option value="-21">E♭管（バリトン）</option><option value="-12">C管（低音）</option><option value="-5">G管</option><option value="5">F管（高音）</option><option value="7">G管（高音）</option><option value="12">C管（高音）</option></select></label>
-<label>オクターブ違い<input type="checkbox" id="octaves" checked></label>
+<dialog id="config" aria-labelledby="configTitle">
+<button id="exitSetup" aria-label="閉じる" hidden>×</button>
+<div id="welcome" hidden>
+<svg viewBox="0 0 120 78" aria-hidden="true">
+<defs><g id="mini"><path d="M0 15Q5 21 0 26T-1 39" fill="none" stroke="#84a8cd" stroke-width="1.5"/><path d="M0 17C-23 4 -15 -17 0 -17S23 4 0 17L3 20H-3Z" fill="currentColor"/><path d="M-9 -5Q-8 -10 -3 -11" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/></g></defs>
+<use href="#mini" transform="translate(30 33) rotate(-25)" color="#ff5b72"/>
+<use href="#mini" transform="translate(88 32) rotate(27)" color="#ffbd24"/>
+<use href="#mini" transform="translate(60 24) scale(1.35)" color="#248ffd"/>
+</svg></div>
+<h2 id="configTitle" tabindex="-1" autofocus>設定</h2><div id="options">
+<label id="instrumentRow">楽器<select id="instrument"></select></label>
+<label>移調<select id="transpose"><option value="0">C管</option><option value="-2">B♭管</option><option value="-9">E♭管</option><option value="-7">F管</option><option value="-14">B♭管（テナー）</option><option value="3">E♭管（高音）</option><option value="-21">E♭管（バリトン）</option><option value="-12">C管（低音）</option><option value="-5">G管</option><option value="5">F管（高音）</option><option value="7">G管（高音）</option><option value="12">C管（高音）</option></select></label>
+<label id="octaveRow">オクターブ違い<input type="checkbox" id="octaves" checked></label>
+</div>
+<div id="preview" hidden>
+<div id="type"></div>
+<div id="written"></div>
+<div id="concert"></div>
 </div>
 <button class="primary" id="apply">閉じる</button></dialog>
 <dialog id="result"><h2 id="message"></h2><p>ふくらませた風船</p><b id="total"></b><button class="primary" id="next">次へ</button><button id="retry">もう一度</button><button id="share">𝕏 でシェア</button></dialog>
-<dialog id="promo"><h2>Jazzify で練習を続けよう</h2><p>白鍵・黒鍵・ミックスから選んで、時間を気にせずロングトーンを練習できます。</p><a class="primary" href="https://jazzify.jp/" target="_blank" rel="noopener">Jazzify を開く</a><button id="back">デモに戻る</button></dialog>
+<dialog id="promo"><h2>Jazzify で練習を続けよう</h2><p>楽器に合った音域で、時間を気にせずロングトーンを練習できます。</p><a class="primary" href="https://jazzify.jp/" target="_blank" rel="noopener">Jazzify を開く</a><button id="back">デモに戻る</button></dialog>
 <script src="logic.js"></script>
 <script src="game.js"></script>
 </body>

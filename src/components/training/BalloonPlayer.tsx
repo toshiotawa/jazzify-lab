@@ -1,9 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import type { BalloonConfig } from '@/platform/balloonLongTone';
+import type { BalloonConfig, BalloonPreset } from '@/platform/balloonLongTone';
 
 interface BalloonPlayerProps {
   readonly config: BalloonConfig;
+  readonly category?: BalloonPreset['category'];
+  readonly instrument?: string;
   readonly mode: 'practice' | 'challenge';
   readonly onResult: (score: number) => void;
   readonly onClose: () => void;
@@ -15,7 +17,7 @@ const shareResult = (text: string): void => {
   window.open(`https://twitter.com/intent/tweet?${query.toString()}`, '_blank', 'noopener,noreferrer');
 };
 
-export default function BalloonPlayer({ config, mode, onResult, onClose }: BalloonPlayerProps): React.ReactElement {
+export default function BalloonPlayer({ config, mode, category, instrument, onResult, onClose }: BalloonPlayerProps): React.ReactElement {
   const dialog = useRef<HTMLDialogElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const params = new URLSearchParams({
@@ -26,6 +28,10 @@ export default function BalloonPlayer({ config, mode, onResult, onClose }: Ballo
     octaves: config.octaves ? '1' : '0',
     transpose: String(config.transpose),
   });
+  if (category) {
+    params.set('category', category);
+    if (instrument) params.set('instrument', instrument);
+  }
 
   useEffect(() => {
     const modal = dialog.current;

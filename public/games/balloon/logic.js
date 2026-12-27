@@ -9,6 +9,62 @@
     { color: '赤', seconds: 6, scale: 1, light: '#ffbdc1', base: '#ff566a', dark: '#bf1049' }
   ]
 
+  // Written practice ranges, not absolute instrument limits. Other fields
+  // mirror notationInstrument.ts, folding octaveOffset into sounding pitch.
+  const instruments = [
+    { id: 'piano', label: 'ピアノ / キーボード', transpose: 0, low: 48, high: 84, clef: 'grand' },
+    { id: 'concert_melody', label: '単音楽器（コンサートキー）', transpose: 0, low: 60, high: 79, clef: 'treble' },
+    { id: 'flute', label: 'フルート', transpose: 0, low: 60, high: 84, clef: 'treble' },
+    { id: 'oboe', label: 'オーボエ', transpose: 0, low: 58, high: 86, clef: 'treble' },
+    { id: 'violin', label: 'ヴァイオリン', transpose: 0, low: 55, high: 88, clef: 'treble' },
+    { id: 'guitar', label: 'ギター', transpose: -12, low: 52, high: 88, clef: 'treble' },
+    { id: 'ukulele', label: 'ウクレレ', transpose: 0, low: 60, high: 81, clef: 'treble' },
+    { id: 'trumpet_bb', label: 'トランペット in B♭', transpose: -2, low: 54, high: 79, clef: 'treble' },
+    { id: 'clarinet_bb', label: 'クラリネット in B♭', transpose: -2, low: 52, high: 84, clef: 'treble' },
+    { id: 'soprano_sax', label: 'ソプラノサックス in B♭', transpose: -2, low: 58, high: 89, clef: 'treble' },
+    { id: 'alto_sax', label: 'アルトサックス in E♭', transpose: -9, low: 58, high: 89, clef: 'treble' },
+    { id: 'tenor_sax', label: 'テナーサックス in B♭', transpose: -14, low: 58, high: 89, clef: 'treble' },
+    { id: 'baritone_sax', label: 'バリトンサックス in E♭', transpose: -21, low: 57, high: 89, clef: 'treble' },
+    { id: 'french_horn_f', label: 'ホルン in F', transpose: -7, low: 55, high: 79, clef: 'treble' },
+    { id: 'bass_clarinet_bb', label: 'バスクラリネット in B♭', transpose: -14, low: 51, high: 79, clef: 'treble' },
+    { id: 'trombone', label: 'トロンボーン', transpose: 0, low: 40, high: 70, clef: 'bass' },
+    { id: 'euphonium', label: 'ユーフォニアム', transpose: 0, low: 40, high: 70, clef: 'bass' },
+    { id: 'tuba', label: 'チューバ', transpose: 0, low: 28, high: 53, clef: 'bass' },
+    { id: 'cello', label: 'チェロ', transpose: 0, low: 36, high: 67, clef: 'bass' },
+    { id: 'bassoon', label: 'ファゴット', transpose: 0, low: 34, high: 64, clef: 'bass' },
+    { id: 'electric_bass', label: 'エレキベース', transpose: -12, low: 40, high: 67, clef: 'bass' },
+    { id: 'double_bass', label: 'コントラバス', transpose: -12, low: 40, high: 67, clef: 'bass' },
+  ]
+
+  function targets(instrument, category, notes = []) {
+    const preset = typeof instrument === 'string' ? instruments.find(item => item.id === instrument) : instrument
+    if (!preset) return []
+    const { low, high, clef } = preset
+    if (category === 'demo') {
+      const octave = clef === 'bass' ? (high < 55 ? 2 : 3) : 4
+      return ['C', 'D', 'E', 'F', 'G'].map(name => parseNote(name + octave))
+        .filter(note => note.midi >= low && note.midi <= high)
+    }
+    if (!['white', 'black', 'mixed'].includes(category)) return []
+
+    // Keep the first DB spelling of each pitch class, even across B♯/C♭.
+    const spellings = new Map()
+    for (const note of notes) {
+      if (!note) continue
+      const pc = note.midi % 12
+      if (category !== 'mixed' && offsets.includes(pc) !== (category === 'white')) continue
+      if (!spellings.has(pc)) spellings.set(pc, note)
+    }
+    const result = []
+    for (let midi = low; midi <= high; midi++) {
+      const note = spellings.get(midi % 12)
+      if (!note) continue
+      const octave = 4 + Math.floor(note.step / 7) + (midi - note.midi) / 12
+      result.push(parseNote(note.label[0] + note.accidental + octave))
+    }
+    return result
+  }
+
   function parseNote(raw) {
     const match = /^([A-G])([#b♯♭]?)(-?\d)$/.exec(raw.trim())
     if (!match) return null
@@ -80,5 +136,5 @@
       return null
     }
   }
-  globalThis.BalloonRules = { parseNote, matches, advance, detector, balloons }
+  globalThis.BalloonRules = { parseNote, matches, advance, detector, balloons, instruments, targets }
 })()

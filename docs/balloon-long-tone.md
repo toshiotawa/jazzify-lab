@@ -1,8 +1,8 @@
 # 風船ロングトーン
 
-公開デモは `/games/balloon/`。マイクを使える HTTPS か localhost で開く。単独で動作し、認証も DB 接続も不要。C4 D4 E4 F4 G5 を繰り返す。1個につき1点で、10個以上なら「よっ風船大職人！」。60 BPM の1拍を1秒として青3、黄4、緑5、赤6拍。違う音と無音では半速で縮む。
+公開デモは `/games/balloon/`。マイクを使える HTTPS か localhost で開く。単独で動作し、認証も DB 接続も不要。開始前に楽器と移調を確認し、選択した楽器の記譜音でドレミファソを繰り返す。通常は C4〜G4、ヘ音楽器は C3〜G3、チューバは C2〜G2。トランペット in B♭ の場合、表示は C4 D4 E4 F4 G4、実音は B♭3 C4 D4 E♭4 F4。1個につき1点で、10個以上なら「よっ風船大職人！」。60 BPM の1拍を1秒として青3、黄4、緑5、赤6拍。違う音と無音では半速で縮む。
 
-Web版とiOS版のトレーニングは `balloon_long_tone_presets` の white、black、mixed を読む。変更する項目は notes、note_order（random または ordered）、duration_seconds（本番のみ）、allow_octaves、transpose。練習は終了操作まで続く。ランクとランキングは使わない。
+Web版とiOS版のトレーニングは `balloon_long_tone_presets` の white、black、mixed を読む。表示名は順に「臨時記号なし」「臨時記号あり」「混合」。区分は記譜音を基準にする。通常トレーニングの notes は候補音名として扱い、重複を除いて選択した楽器の練習音域内に展開する。B♭管で臨時記号なしなら実音はB♭メジャーの構成音になる。楽器IDはアプリの譜面設定を引き継ぎ、初期移調は楽器から決める。選択画面で変更可能。22種類の練習音域は public/games/balloon/logic.js で記譜MIDI音高の下限・上限を定義し、初心者〜中級者向けの目安としている。note_order は random または ordered（音域展開後の昇順）、duration_seconds は本番の秒数、allow_octaves はオクターブ違いを認めるかを指定する。コーチングでは音域展開を行わず notes と transpose をそのまま使用する。練習は終了操作まで続く。ランクとランキングは使わない。
 
 ## コーチングの設定例
 

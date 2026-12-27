@@ -29,18 +29,25 @@ describe('BalloonPlayer', () => {
     Object.defineProperties(prototype, original);
   });
 
-  it('loads the presets once on expansion and launches the selected keys', async () => {
+  it('loads the presets once on expansion and launches the selected accidental group', async () => {
     const base = { ...config, order: 'random', seconds: 60 } as const;
     vi.mocked(fetchBalloonPresets).mockResolvedValueOnce([
       { ...base, id: '1', category: 'white', notes: ['C4'] },
       { ...base, id: '2', category: 'black', notes: ['D#4'] },
       { ...base, id: '3', category: 'mixed' },
     ]);
-    render(<BalloonCategory isEnglish={false} />);
+    const { rerender } = render(<BalloonCategory instrument="flute" isEnglish={false} />);
     expect(fetchBalloonPresets).not.toHaveBeenCalled();
     const category = screen.getByText('ミニゲーム');
     fireEvent.click(category);
-    await screen.findByText('黒鍵のみ');
+    await screen.findByText('臨時記号あり');
+    screen.getByText('臨時記号なし');
+    screen.getByText('混合');
+    rerender(<BalloonCategory instrument="flute" isEnglish />);
+    screen.getByText('No accidentals');
+    screen.getByText('With accidentals');
+    screen.getByText('Mixed');
+    rerender(<BalloonCategory instrument="flute" isEnglish={false} />);
     fireEvent.click(category);
     fireEvent.click(category);
     expect(fetchBalloonPresets).toHaveBeenCalledTimes(1);
@@ -49,7 +56,7 @@ describe('BalloonPlayer', () => {
     const frame = screen.getByTitle('Balloon Long Tone');
     if (!(frame instanceof HTMLIFrameElement)) throw new Error('Missing balloon frame');
     expect(Object.fromEntries(new URL(frame.src).searchParams)).toMatchObject({
-      notes: 'D#4', mode: 'challenge', seconds: '60', order: 'random',
+      category: 'black', instrument: 'flute', notes: 'D#4', mode: 'challenge', seconds: '60', order: 'random',
     });
   });
 

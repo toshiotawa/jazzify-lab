@@ -630,6 +630,11 @@ struct LongToneLaunch: Identifiable {
     let preset: LongTonePreset
     let practice: Bool
     let target: AssignmentClearTarget?
+    let instrument: String?
+
+    static func training(_ preset: LongTonePreset, practice: Bool) -> Self {
+        Self(preset: preset, practice: practice, target: nil, instrument: NotationInstrumentPreferences.loadInstrumentId())
+    }
 
     static func coaching(_ config: [String: CoachingJSONValue], target: AssignmentClearTarget) -> Self? {
         guard case let .strings(notes)? = config["notes"], (1...128).contains(notes.count),
@@ -644,12 +649,12 @@ struct LongToneLaunch: Identifiable {
         guard ["ordered", "random"].contains(preset.note_order),
               (1...3600).contains(preset.duration_seconds),
               [-21, -14, -12, -9, -7, -5, -2, 0, 3, 5, 7, 12].contains(preset.transpose) else { return nil }
-        return Self(preset: preset, practice: false, target: target)
+        return Self(preset: preset, practice: false, target: target, instrument: nil)
     }
 
     var url: URL? {
         var parts = URLComponents(string: "https://jazzify.jp/games/balloon/")
-        parts?.queryItems = [
+        var items = [
             URLQueryItem(name: "mode", value: practice ? "practice" : "challenge"),
             URLQueryItem(name: "notes", value: preset.notes.joined(separator: ",")),
             URLQueryItem(name: "order", value: preset.note_order),
@@ -657,6 +662,11 @@ struct LongToneLaunch: Identifiable {
             URLQueryItem(name: "octaves", value: preset.allow_octaves ? "1" : "0"),
             URLQueryItem(name: "transpose", value: String(preset.transpose))
         ]
+        if target == nil {
+            items.append(URLQueryItem(name: "category", value: preset.category))
+            items.append(URLQueryItem(name: "instrument", value: instrument))
+        }
+        parts?.queryItems = items
         return parts?.url
     }
 }
@@ -679,10 +689,10 @@ private struct LongToneCategory: View {
                         Text(title(preset.category)).font(.subheadline.weight(.semibold))
                         HStack {
                             Button(locale == .ja ? "練習（エンドレス）" : "Practice (∞)") {
-                                launch = LongToneLaunch(preset: preset, practice: true, target: nil)
+                                launch = LongToneLaunch.training(preset, practice: true)
                             }.buttonStyle(.bordered)
                             Button(locale == .ja ? "本番（\(preset.duration_seconds)秒）" : "Play (\(preset.duration_seconds)s)") {
-                                launch = LongToneLaunch(preset: preset, practice: false, target: nil)
+                                launch = LongToneLaunch.training(preset, practice: false)
                             }.buttonStyle(.borderedProminent)
                         }
                     }
@@ -705,9 +715,9 @@ private struct LongToneCategory: View {
 
     private func title(_ key: String) -> String {
         switch key {
-        case "white": return locale == .ja ? "白鍵のみ" : "White keys"
-        case "black": return locale == .ja ? "黒鍵のみ" : "Black keys"
-        default: return locale == .ja ? "白鍵・黒鍵混合" : "Mixed"
+        case "white": return locale == .ja ? "臨時記号なし" : "No accidentals"
+        case "black": return locale == .ja ? "臨時記号あり" : "With accidentals"
+        default: return locale == .ja ? "混合" : "Mixed"
         }
     }
 }

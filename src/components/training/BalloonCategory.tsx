@@ -9,9 +9,9 @@ interface Selection {
 }
 
 const names = {
-  white: ['白鍵のみ', 'White keys'],
-  black: ['黒鍵のみ', 'Black keys'],
-  mixed: ['白鍵・黒鍵混合', 'White and black keys'],
+  white: ['臨時記号なし', 'No accidentals'],
+  black: ['臨時記号あり', 'With accidentals'],
+  mixed: ['混合', 'Mixed'],
 };
 
 const challengeLabel = (seconds: number, isEnglish: boolean): string => {
@@ -25,7 +25,7 @@ const ignoreResult = (): void => {
   // Standalone games have no coaching target or training leaderboard.
 };
 
-export const BalloonCategory: React.FC<{ isEnglish: boolean }> = ({ isEnglish }) => {
+export const BalloonCategory: React.FC<{ isEnglish: boolean; instrument?: string }> = ({ isEnglish, instrument }) => {
   const [expanded, setExpanded] = useState(false);
   const [presets, setPresets] = useState<BalloonPreset[]>([]);
   const [status, setStatus] = useState<'idle' | 'loading' | 'failed' | 'ready'>('idle');
@@ -98,7 +98,13 @@ export const BalloonCategory: React.FC<{ isEnglish: boolean }> = ({ isEnglish })
         </div>
       )}
       {selection && (
-        <BalloonPlayer {...selection} onClose={() => setSelection(null)} onResult={ignoreResult} />
+        <BalloonPlayer
+          {...selection}
+          category={selection.config.category}
+          instrument={instrument}
+          onClose={() => setSelection(null)}
+          onResult={ignoreResult}
+        />
       )}
     </section>
   );

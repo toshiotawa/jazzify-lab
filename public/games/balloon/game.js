@@ -1,6 +1,6 @@
 (() => {
   'use strict'
-  const { parseNote, matches, advance, detector, balloons } = globalThis.BalloonRules
+  const { parseNote, matches, advance, detector, balloons, instruments, targets } = globalThis.BalloonRules
   const byId = id => document.getElementById(id)
   const stage = byId('stage'), template = byId('piece')
   const start = byId('start'), status = byId('status'), close = byId('close')
@@ -13,13 +13,64 @@
   const demo = mode === 'demo', practice = mode === 'practice'
   const seconds = practice ? Infinity : demo ? 60 : Math.min(3600, Math.max(1, Math.floor(Number(params.get('seconds')) || 60)))
   const custom = (params.get('notes') || '').split(',', 128).map(parseNote).filter(note => note && /[3-6]$/.test(note.label))
-  const notes = !demo && custom.length ? custom : 'C4,D4,E4,F4,G5'.split(',').map(parseNote)
+  const categories = { white: '臨時記号なし', black: '臨時記号あり', mixed: '混合' }
+  const key = params.get('category')
+  const category = demo ? 'demo' : Object.hasOwn(categories, key) ? key : null
   const random = !demo && params.get('order') === 'random'
+  const selector = byId('instrument')
+  const preview = byId('preview')
+  const initial = instruments.find(item => item.id === params.get('instrument')) ||
+    instruments.find(item => item.id === 'flute')
+  let instrument = category ? initial : null
+  let notes = custom
+  let welcome = Boolean(category)
   close.hidden = demo
-  if (!demo) {
-    octaves.checked = params.get('octaves') !== '0'
+  byId('instrumentRow').hidden = !category
+  if (instrument) {
+    for (const item of instruments) selector.add(new Option(item.label.split(' in ')[0].replace('単音楽器（コンサートキー）', 'その他の単音楽器').replace('ピアノ / キーボード', 'ピアノ・鍵盤'), item.id))
+    selector.value = instrument.id
+    transpose.value = String(instrument.transpose)
+    notes = targets(instrument, category, custom)
+  } else {
     transpose.value = params.get('transpose') || '0'
     if (!transpose.value) transpose.value = '0'
+  }
+  octaves.checked = demo || params.get('octaves') !== '0'
+
+  function describeSetup() {
+    if (!category) return
+    const choice = instruments[selector.selectedIndex]
+    const pool = targets(choice, category, custom)
+    const shift = Number(transpose.value)
+    const flat = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B']
+    const sounding = n => flat[(n.midi + shift) % 12] + (Math.floor((n.midi + shift) / 12) - 1)
+    byId('apply').disabled = !pool.length
+    byId('type').textContent = demo ? '60秒チャレンジ' :
+      categories[category] + ' ・ ' + (practice ? '練習' : '本番 ' + seconds + '秒')
+    byId('written').textContent = !pool.length ? '音域内に出題できる音がありません' :
+      demo ? pool.map(n => n.label).join('  ') : pool[0].label + ' 〜 ' + pool.at(-1).label + '（' + pool.length + '音）'
+    byId('concert').textContent = !pool.length ? '' : demo ?
+      '実音　' + pool.map(sounding).join('  ') :
+      '実音　' + sounding(pool[0]) + ' 〜 ' + sounding(pool.at(-1)) +
+      (category === 'white' ? ' ・ ' + flat[(shift + 36) % 12] + 'メジャー' : '')
+  }
+
+  selector.onchange = () => {
+    transpose.value = String(instruments[selector.selectedIndex].transpose)
+    describeSetup()
+  }
+  transpose.onchange = describeSetup
+
+  function openSettings() {
+    byId('welcome').hidden = !welcome
+    byId('configTitle').textContent = welcome ? '風船ロングトーン' : '設定'
+    byId('exitSetup').hidden = !welcome || demo
+    byId('apply').textContent = welcome ? 'マイクでスタート' : '閉じる'
+    byId('octaveRow').hidden = welcome
+    selector.disabled = running
+    preview.hidden = !category
+    describeSetup()
+    config.showModal()
   }
 
   let pausedAt, resumeAfterConfig
@@ -36,12 +87,19 @@
 
   function drawNote(el, note) {
     el.querySelector('strong').textContent = note.label
-    const bass = note.step < 0
+    const bass = instrument && instrument.clef !== 'grand' ? instrument.clef === 'bass' : note.step < 0
     el.querySelector('.treble').style.display = bass ? 'none' : ''
     el.querySelector('.bass').style.display = bass ? '' : 'none'
-    const high = note.step > 14
-    el.querySelector('.high').style.display = high ? '' : 'none'
-    const y = (bass ? 20 : 80) - (note.step - (high ? 7 : 0)) * 5
+    const mark = el.querySelector('.high')
+    let y = (bass ? 20 : 80) - note.step * 5
+    let shift = 0
+    while (y < -5) { y += 35; shift++ }
+    while (y > 105) { y -= 35; shift-- }
+    mark.textContent = shift === 0 ? '' : shift > 1 ? '15ma' : shift < -1 ? '15mb' : shift > 0 ? '8va' : '8vb'
+    mark.setAttribute('x', '42')
+    mark.setAttribute('y', shift > 0 ? '17' : '92')
+    const margin = Math.max(0, 12 - y, y - 88)
+    if (margin) el.querySelector('.sheet svg').setAttribute('viewBox', '0 ' + -margin + ' 110 ' + (100 + 2 * margin))
     el.querySelector('.note').setAttribute('transform', 'translate(76 ' + y + ')')
     el.querySelector('.stem').setAttribute('d', y > 50 ? 'M6 0v-31' : 'M-6 0v31')
     el.querySelector('.accidental').textContent = note.accidental
@@ -271,12 +329,29 @@
   byId('settings').onclick = () => {
     resumeAfterConfig = running && pausedAt === null
     if (resumeAfterConfig) togglePause()
-    config.showModal()
+    openSettings()
   }
-  byId('apply').onclick = () => config.close()
+  byId('exitSetup').onclick = close.onclick = () => { stop(); notify('close') }
+  config.oncancel = event => {
+    if (welcome) {
+      event.preventDefault()
+      if (!demo) close.click()
+    } else if (instrument) selector.value = instrument.id
+  }
+  byId('apply').onclick = () => {
+    if (category && !running) {
+      instrument = instruments[selector.selectedIndex]
+      notes = targets(instrument, category, custom)
+      reset()
+    }
+    config.close()
+    if (welcome) {
+      welcome = false
+      void begin()
+    }
+  }
   config.onclose = () => { if (resumeAfterConfig && pausedAt !== null) togglePause() }
   start.onclick = () => running ? finish() : begin()
-  close.onclick = () => { stop(); notify('close') }
   result.oncancel = event => event.preventDefault()
   byId('retry').onclick = () => { result.close(); reset(); void begin() }
   byId('next').onclick = () => demo ? promo.showModal() : notify('close')
@@ -288,5 +363,12 @@
   }
   window.addEventListener('pagehide', stop)
   window.addEventListener('pageshow', event => { if (event.persisted) reset() })
-  reset()
+  if (!category && !notes.length) {
+    start.disabled = true
+    byId('settings').hidden = true
+    status.textContent = '出題する音がありません。課題の設定を確認してください。'
+    return
+  }
+  if (notes.length) reset()
+  if (welcome) openSettings()
 })()
