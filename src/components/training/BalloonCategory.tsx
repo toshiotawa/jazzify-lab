@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { FaChevronDown, FaChevronRight } from 'react-icons/fa';
 import { fetchBalloonPresets, type BalloonPreset } from '@/platform/balloonLongTone';
 import BalloonPlayer from './BalloonPlayer';
+import { RainbowCategory } from './RainbowCategory';
 
 interface Selection {
   readonly config: BalloonPreset;
@@ -95,6 +96,7 @@ export const BalloonCategory: React.FC<{ isEnglish: boolean; instrument?: string
               </div>
             </div>
           ))}
+          <RainbowCategory isEnglish={isEnglish} />
         </div>
       )}
       {selection && (

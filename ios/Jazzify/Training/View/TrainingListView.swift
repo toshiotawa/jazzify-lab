@@ -656,6 +656,22 @@ private struct LongToneCategory: View {
                 }
             }
             .buttonStyle(.borderedProminent)
+            HStack(spacing: 8) {
+                Text(L10n.t("training.fingeringRainbow", locale: locale, namespace: "game"))
+                    .font(.subheadline.weight(.semibold))
+                Text(L10n.t("training.webOnly", locale: locale, namespace: "game"))
+                    .font(.caption.weight(.semibold))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(Color.orange.opacity(0.16))
+                    .clipShape(Capsule())
+            }
+            Button(L10n.t("training.loginOnWeb", locale: locale, namespace: "game")) {
+                if let url = BalloonWebLogin.url(locale: locale, redirect: "/main/play/training") {
+                    openURL(url)
+                }
+            }
+            .buttonStyle(.borderedProminent)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()

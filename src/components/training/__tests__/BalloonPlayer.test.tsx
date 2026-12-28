@@ -51,7 +51,8 @@ describe('BalloonPlayer', () => {
     fireEvent.click(category);
     fireEvent.click(category);
     expect(fetchBalloonPresets).toHaveBeenCalledTimes(1);
-    expect(screen.getAllByText('練習（エンドレス）')).toHaveLength(3);
+    expect(screen.getAllByText('練習（エンドレス）')).toHaveLength(6);
+    screen.getByText('運指・レインボウ');
     fireEvent.click(screen.getAllByText('本番（1分）')[1]);
     const frame = screen.getByTitle('Balloon Long Tone');
     if (!(frame instanceof HTMLIFrameElement)) throw new Error('Missing balloon frame');

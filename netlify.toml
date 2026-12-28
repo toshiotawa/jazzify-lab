@@ -66,6 +66,24 @@
     Cross-Origin-Embedder-Policy = "credentialless"
     Cache-Control = "public, max-age=0, must-revalidate"
 
+[[headers]]
+  for = "/games/rainbow"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    Content-Security-Policy = "frame-ancestors 'self'"
+    Permissions-Policy = "microphone=(), camera=()"
+    Cross-Origin-Embedder-Policy = "credentialless"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/games/rainbow/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    Content-Security-Policy = "frame-ancestors 'self'"
+    Permissions-Policy = "microphone=(), camera=()"
+    Cross-Origin-Embedder-Policy = "credentialless"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
 # index.html must not be cached long-term: stale shell loads old hashed JS bundles
 # and omits signup_platform / country on profile insert.
 [[headers]]
@@ -397,6 +415,16 @@
 [[redirects]]
   from = "/games/balloon/"
   to = "/games/balloon/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/games/rainbow"
+  to = "/games/rainbow/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/games/rainbow/"
+  to = "/games/rainbow/index.html"
   status = 200
 
 # SPAのキャッチオールリダイレクト（assetsを除くすべてのパス）

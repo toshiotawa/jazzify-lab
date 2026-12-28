@@ -11,6 +11,7 @@ const buildHtmlInputs = (): Record<string, string> => {
   const inputs: Record<string, string> = {
     main: resolve(__dirname, 'index.html'),
     balloon: resolve(__dirname, 'games/balloon/index.html'),
+    rainbow: resolve(__dirname, 'games/rainbow/index.html'),
   };
   for (const locale of SUPPORTED_LOCALES) {
     if (locale === 'ja') continue;
